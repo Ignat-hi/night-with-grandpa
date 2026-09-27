@@ -1,0 +1,786 @@
+// Night with Grandpa — user graphics settings.
+// RT/PT/GI are USER-SELECTABLE at runtime (menu), covering shadows,
+// reflections and global illumination — not just lighting.
+//
+// Every console variable written from this file was verified against the
+// INSTALLED UE 5.8.3 source tree or the INSTALLED NVIDIA plugin source, by
+// locating the registration site and reading its declared type and
+// EConsoleVariableFlags. NOT documentation, NOT memory, NOT a boot log.
+// An invented cvar is a silent no-op and this project has already shipped four
+// of them (r.NGX.DLSSAA.Mode, r.NGX.DLSS.Quality, r.NGX.DLSSAA.DLAAEnable,
+// r.Streamline.DLSSRR.Enable — none of which exists in the DLSS plugin).
+// Therefore: anything plugin-provided is probed at runtime before it is
+// written, and there is always a verified-native fallback underneath it.
+//
+// CORRECTION 2026-09-26 (this comment previously said the DLSS plugin was not
+// installed, which was false and is what produced the dead probes below):
+// DLSS 4.5 IS installed at E:\GNight\Plugins\DLSS (plugin v8.8.0-SL2.14.1,
+// NGX 310.9.1), it is enabled in the .uproject, and the live cvar registry
+// answers to r.NGX.DLSS.* . The previous "not installed, login-gated" notes
+// came from reading the boot log, which proves nothing either way — see
+// Research/FOR_RESEARCHER.md F1 and REFUTED-1: `deferred - dummy variable
+// created` means "not yet registered when the ini was parsed", and the value
+// plus its priority are transferred when the real cvar registers.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/GameUserSettings.h"
+#include "GNGameUserSettings.generated.h"
+
+/** Global illumination backends. */
+UENUM(BlueprintType)
+enum class EGN_GIMode : uint8
+{
+	/** Lumen, software tracing (no RT hardware needed). */
+	LumenSW			UMETA(DisplayName = "Lumen (Software)"),
+	/** Lumen, hardware ray traced (RTX). */
+	LumenHW			UMETA(DisplayName = "Lumen (Hardware RT)"),
+	/** Full path tracing — reference image, needs beefy GPU. */
+	PathTracing		UMETA(DisplayName = "Path Tracing (Reference)")
+};
+
+/** Reflection method. */
+UENUM(BlueprintType)
+enum class EGN_Reflections : uint8
+{
+	/** Standalone screen-space reflections — cheapest, no Lumen cost. */
+	ScreenSpace		UMETA(DisplayName = "Screen Space"),
+	/** Lumen reflections (screen trace + software trace fallback). */
+	Lumen			UMETA(DisplayName = "Lumen"),
+	/** Lumen reflections with hardware ray tracing — sharpest. */
+	RayTraced		UMETA(DisplayName = "Ray Traced (HW)")
+};
+
+/**
+ * Anti-aliasing / upscaling.
+ *
+ * TSR is the default and the guaranteed-live path: it is UE-native, needs no
+ * RT cores, and therefore works on every supported tier including the
+ * no-RT floor.
+ *
+ * ⚠ WHAT THE DLSS ROWS ACTUALLY CONTROL IN DLSS 4.5 — read before wiring a
+ * menu to them. There is no cvar that selects a DLSS *quality mode* in this
+ * plugin generation. FDLSSTemporalUpscalerModularFeature::GetCustomSettings()
+ * returns null for any view the game has not explicitly configured
+ * (DLSSUpscalerModularFeature.cpp:265-278), and the plugin's own default is
+ * `Quality = Auto`, tooltip "Use Auto to select best quality setting for a
+ * given resolution" (DLSSUpscalerModularFeature.h:59). With that null, the
+ * mode is chosen by matching the screen percentage against each mode's
+ * supported resolution fraction (DLSSUpscaler.cpp:1284-1343, and
+ * GetAutoQualityModeFromPixels at :1356-1372). So:
+ *
+ *   * r.NGX.DLSS.Preset selects the neural MODEL, not the mode, and applies to
+ *     whichever mode the resolution happens to select
+ *     (DLSSUpscaler.cpp:409-413 — a non-zero value overrides the per-mode
+ *     default from UDLSSSettings for all modes).
+ *   * the input resolution therefore still decides Quality vs Performance vs
+ *     Ultra Performance, and that is engine-owned, not menu-owned.
+ *
+ * The rows below are kept (their uint8 ordinals are already persisted in
+ * GameUserSettings.ini on player disks and must never be renumbered) and they
+ * map onto the verified model presets. The menu must not promise a mode.
+ *
+ * ⛔ DECISION 2026-09-26 — THE SIX DLSS ROWS ARE ONE ROW. They were relabelled
+ * to name the ROUTE ("DLSS Super Resolution") rather than a quality mode, and
+ * every one of them now writes the same thing: r.NGX.DLSS.Enable=1 with
+ * r.NGX.DLSS.Preset=0 (Default), i.e. "Super Resolution on, model chosen by
+ * the plugin/SDK, quality mode chosen by the render resolution". The menu shows
+ * ONE DLSS row plus the separate Ray Reconstruction toggle.
+ *
+ * Why not keep six rows with honest labels: four of the six resolve to the
+ * SAME model (Quality, Balanced, Ultra Quality and DLAA all name preset K), so
+ * honest per-row labels would be four identical strings in a dropdown — worse
+ * than the lie, because it is unusable AND still wrong.
+ *
+ * Why preset 0 and not a forced K/L/M — this is also a CORRECTNESS fix, not only
+ * an honesty one. The old mapping wrote K for Quality/Balanced/UltraQuality/DLAA,
+ * M for Performance and L for UltraPerformance. But the class cannot know which
+ * of those modes the resolution will select, so forcing M on a "Performance"
+ * row would apply the Performance-tuned model to a frame that actually rendered
+ * in Quality. r.NGX.DLSS.Preset is an override on top of the per-mode default
+ * from UDLSSSettings (DLSSUpscaler.cpp:409-413), so writing 0 removes the
+ * override and lets each mode get the model NVIDIA's own worked example pairs
+ * with it: K for DLAA/Balanced/Quality, M for Performance, L for
+ * UltraPerformance (ProgrammingGuideDLSS.md v2.14.1, quoted in
+ * Research/FOR_RESEARCHER.md F14).
+ *
+ * A future wave CAN deliver the real modes: UDLSSLibrary exposes
+ * GetDLSSModeInformation(Mode, Resolution, bIsSupported, OptimalScreenPercentage,
+ * bIsFixed, Min, Max) and its own help text says verbatim "To select a DLSS-SR
+ * quality mode, set an appropriate upscale screen percentage with
+ * r.ScreenPercentage" (DLSSLibrary.h:91-92, :130-132). That needs a
+ * DLSSBlueprint module dependency, which this lane is not permitted to add — see
+ * the lane report, option (b).
+ */
+UENUM(BlueprintType)
+enum class EGN_AAMode : uint8
+{
+	Off				UMETA(DisplayName = "Off"),
+	TAA				UMETA(DisplayName = "TAA"),
+	TSR				UMETA(DisplayName = "TSR"),
+	DLSSQuality		UMETA(DisplayName = "DLSS Super Resolution"),
+	DLSSBalanced	UMETA(DisplayName = "DLSS Super Resolution (legacy Balanced)"),
+	DLSSPerformance UMETA(DisplayName = "DLSS Super Resolution (legacy Performance)"),
+	DLSSUltraPerf	UMETA(DisplayName = "DLSS Super Resolution (legacy Ultra Performance)"),
+	// --- appended; existing ordinals above must never be renumbered, they are
+	// --- already persisted by uint8 in GameUserSettings.ini on player disks.
+	DLSSUltraQuality	UMETA(DisplayName = "DLSS Super Resolution (legacy Ultra Quality)"),
+	DLSSDLAA			UMETA(DisplayName = "DLSS Super Resolution (legacy DLAA)"),
+	FSRQuality			UMETA(DisplayName = "FSR Quality"),
+	FSRBalanced			UMETA(DisplayName = "FSR Balanced"),
+	FSRPerformance		UMETA(DisplayName = "FSR Performance")
+};
+
+/** Shadow backend. */
+UENUM(BlueprintType)
+enum class EGN_Shadows : uint8
+{
+	/** Cascaded shadow maps — cheap classic, the only option without VSM. */
+	CSM				UMETA(DisplayName = "Shadow Maps (CSM)"),
+	/** Virtual shadow maps — Nanite-native. */
+	VSM				UMETA(DisplayName = "Virtual Shadow Maps"),
+	/** Hardware ray traced shadows — exact, soft. */
+	RayTraced		UMETA(DisplayName = "Ray Traced Shadows (HW)")
+};
+
+/**
+ * Hardware quality tier. Chosen as one unit by the player; maps onto the
+ * engine's own sg.* scalability levels, which the project's
+ * DefaultScalability.ini / DefaultDeviceProfiles.ini own. See the division of
+ * labour note in the .cpp.
+ *
+ * ⛔ A TIER IS A PERFORMANCE PRESET, NOT A HARDWARE ASSERTION, and these
+ * comments may therefore only describe what the tier ASKS FOR. Two claims that
+ * used to live here were removed because the class cannot keep them:
+ *
+ *   * "no FG" / "no DLSS" on Low and Reference. Frame Generation is gated on the
+ *     GPU, not on the tier — see IsFrameGenAvailable(). A player on a 50-series
+ *     card may pick the Reference preset for its frame cost and still be served
+ *     FG, and tying the two would remove capability the hardware really has.
+ *     (Research/FOR_RESEARCHER.md F11 + its addendum: no NVIDIA primary source
+ *     states an FG hardware floor at all, so "Ada and newer" must not be
+ *     presented as one. The runtime query is the only authority.)
+ *   * "plus full path tracing" on Ultra. r.PathTracing is ECVF_ReadOnly
+ *     (PathTracing.cpp:8) so no menu and no tier can request it; Ultra's actual
+ *     identity is sg level 3 plus ScalabilityQuality.ResolutionQuality = 100,
+ *     which is what ApplyQualityTier() does. IsPathTracingAvailable() exists so
+ *     the menu can grey the Path Tracing row instead of implying Ultra delivers
+ *     it.
+ */
+UENUM(BlueprintType)
+enum class EGN_QualityTier : uint8
+{
+	/** SM6 hardware with NO RT cores (GTX 1660 / RTX 2050 / GTX 1080 class).
+	 *  Asks for: GI off, CSM shadows, TSR, 2 GB streaming pool. */
+	Low				UMETA(DisplayName = "Low (No RTX Features)"),
+	/** i5-12400F + RTX 4060 8 GB. Asks for Lumen software tracing, Nanite, VSM. */
+	Medium			UMETA(DisplayName = "Medium"),
+	/** R7 5700X3D + RTX 5070 8 GB. Asks for Lumen HW RT, RT reflections + shadows. */
+	High			UMETA(DisplayName = "High"),
+	/** 2700X Plus + RTX 5080 16 GB. sg level 3, 100 % internal resolution,
+	 *  8 GB streaming pool. */
+	Ultra			UMETA(DisplayName = "Ultra"),
+	/** i7-12700 + RTX 3070 Ampere 8 GB — the dev box. sg level 2, Nanite +
+	 *  Lumen HW RT + VSM, 4 GB pool. */
+	Reference		UMETA(DisplayName = "Reference (Ampere 8 GB)")
+};
+
+/**
+ * DLSS Frame Generation mode.
+ *
+ * WHY THIS IS AN ENUM AND NOT A CVAR: in DLSS 3, ePresetB *was* Frame
+ * Generation — FG used to be a Super Resolution preset. In DLSS 4.5 it is not a
+ * preset at all. The Streamline 2.14.1 header (the exact generation the
+ * installed plugin ships) declares DLSSGMode as eOff / eAuto / eDynamic /
+ * 2X..6X, and UStreamlineLibraryDLSSG::SetDLSSGMode is the only way to select
+ * one — it writes r.Streamline.DLSSG.Enable and r.Streamline.DLSSG.FramesToGenerate
+ * itself. There is no cvar for the mode, so the ini cannot express it and this
+ * enum is the real control surface.
+ *
+ * The lettered preset ladder (A..O) belongs only to EDLSSPreset (SR) and
+ * EDLSSRRPreset (RR) — see r.NGX.DLSS.Preset / r.NGX.DLSSRR.Preset.
+ *
+ * ⚠ Auto AND Dynamic ARE MUTUALLY EXCLUSIVE BY CONSTRUCTION, and this is the
+ * single most important fact about the plugin's gate
+ * (StreamlineLibraryDLSSG.cpp:121-122, verbatim):
+ *
+ *     case EStreamlineDLSSGMode::OnDynamic: return IsStreamlineDynamicDLSSGAvailable();
+ *     case EStreamlineDLSSGMode::Auto:     return !IsStreamlineDynamicDLSSGAvailable();
+ *
+ * So a Dynamic-MFG GPU reports Auto as UNSUPPORTED and a non-MFG GPU reports
+ * Dynamic as UNSUPPORTED, and GetSupportedDLSSGModes() can therefore never
+ * contain both. GetDefaultDLSSGMode() follows from the same logic and returns
+ * Auto on a non-MFG card and **Off** on an MFG card — which is why it must not
+ * be used as a fallback (see ApplyFrameGenSettings()).
+ */
+UENUM(BlueprintType)
+enum class EGN_FrameGenMode : uint8
+{
+	Off		UMETA(DisplayName = "Off"),
+	/** DLSS-FG on, but the engine may disable it temporarily if it would cost
+	 *  frame rate. The conservative "just work" choice, and the only engine-chosen
+	 *  mode on hardware WITHOUT Dynamic MFG. */
+	Auto	UMETA(DisplayName = "Auto"),
+	/** Dynamic Multi Frame Generation (DLSS 4.5). The FG multiplier is scaled
+	 *  to the display refresh rate each frame, so the presented frame rate
+	 *  tracks the panel instead of a fixed multiple. The project default,
+	 *  requested by the project owner. NVIDIA's product page scopes MFG to
+	 *  GeForce RTX 50 / RTX PRO Blackwell, and the plugin's own profiling table
+	 *  populates its 4x-cost column for the 50-series only — but that table is
+	 *  INFERRED, not a stated requirement (Research/FOR_RESEARCHER.md F11
+	 *  addendum), so this enum never claims a hardware floor: the runtime
+	 *  per-mode query is the only authority. Falls back to Auto on hardware
+	 *  without MFG, which is the one substitution that is provably safe. */
+	Dynamic	UMETA(DisplayName = "Dynamic (scales to refresh rate)"),
+	/** An EXPLICIT multiplier. Unlike Auto/Dynamic these are never substituted:
+	 *  if the hardware cannot do the exact multiple the player asked for, the
+	 *  mode resolves to Off and the request is reported through
+	 *  GetUnappliedCVarNames(). Silently handing someone who pressed 4X a
+	 *  different multiplier is a lie by omission. */
+	X2		UMETA(DisplayName = "2X"),
+	X3		UMETA(DisplayName = "3X"),
+	X4		UMETA(DisplayName = "4X"),
+	X5		UMETA(DisplayName = "5X"),
+	X6		UMETA(DisplayName = "6X")
+};
+
+/**
+ * Persists graphics preferences (GameUserSettings.ini) and applies them
+ * through console variables at runtime — no editor settings touched.
+ *
+ * Apply path: the engine calls ApplyNonResolutionSettings() whenever settings
+ * are applied, so settings are live without any game-side caller. The menu
+ * may also call ApplyGraphicsSettings() directly after changing a value.
+ */
+UCLASS()
+class GRANDPANIGHT_API UGNGameUserSettings : public UGameUserSettings
+{
+	GENERATED_BODY()
+
+public:
+	static UGNGameUserSettings* GetGNSettings();
+
+	// --- GI ---
+	UFUNCTION(BlueprintCallable, Category = "Graphics")
+	void SetGIMode(EGN_GIMode Mode) { GIMode = Mode; }
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	EGN_GIMode GetGIMode() const { return GIMode; }
+
+	// --- Reflections ---
+	UFUNCTION(BlueprintCallable, Category = "Graphics")
+	void SetReflectionsMode(EGN_Reflections Mode) { ReflectionsMode = Mode; }
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	EGN_Reflections GetReflectionsMode() const { return ReflectionsMode; }
+
+	// --- Shadows ---
+	UFUNCTION(BlueprintCallable, Category = "Graphics")
+	void SetShadowsMode(EGN_Shadows Mode) { ShadowsMode = Mode; }
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	EGN_Shadows GetShadowsMode() const { return ShadowsMode; }
+
+	// --- AA / Upscaling ---
+	//
+	// ⚠ NOT A PLAIN FIELD WRITE ANY MORE. The AA row owns r.NGX.DLSS.Enable, so
+	// choosing a row is what transfers the DLSS surface from the project config
+	// to the player — see bGNDLSSSurfaceOwned. A one-line setter cannot do that
+	// and must not be inlined back to one.
+	UFUNCTION(BlueprintCallable, Category = "Graphics")
+	void SetAAMode(EGN_AAMode Mode);
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	EGN_AAMode GetAAMode() const { return AAMode; }
+
+	// --- DLSS Ray Reconstruction (denoiser) -----------------------------------
+	// The cvar is r.NGX.DLSS.DenoiserMode, registered at
+	// Plugins/DLSS/Source/DLSS/Private/DLSSUpscaler.cpp:135 (int32, 0 = SR /
+	//  1 = RR, ECVF_RenderThreadSafe). The name this used to write,
+	// r.Streamline.DLSSRR.Enable, does not exist anywhere in the installed
+	// DLSS or Streamline source — it is one of the project's dead cvars.
+	//
+	// Like SetAAMode, this takes ownership of the DLSS surface: the denoiser
+	// mode is only meaningful while DLSS is live, so deciding it is deciding
+	// DLSS state.
+	UFUNCTION(BlueprintCallable, Category = "Graphics")
+	void SetRayReconstruction(bool bEnabled);
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	bool IsRayReconstructionEnabled() const { return bRayReconstruction; }
+
+	// --- Hardware quality tier ---
+	UFUNCTION(BlueprintCallable, Category = "Graphics")
+	void SetQualityTier(EGN_QualityTier Tier) { QualityTier = Tier; }
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	EGN_QualityTier GetQualityTier() const { return QualityTier; }
+
+	/** Apply the tier's sg.* level, RT feature set and texture pool, then
+	 *  re-apply the user's own GI/reflection/shadow/AA choices on top. */
+	UFUNCTION(BlueprintCallable, Category = "Graphics")
+	void ApplyQualityTier();
+
+	// --- Runtime capability probes (drive menu enable/grey-out) ---
+
+	/** True if the DLSS plugin registered its cvars (r.NGX.DLSS.Enable,
+	 *  r.NGX.DLSS.Preset and r.NGX.DLSS.DenoiserMode). Fails OPEN to false:
+	 *  a missing cvar means the feature is not there, never a crash and never
+	 *  a false positive. */
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	bool IsDLSSAvailable() const;
+
+	/** True if an FSR upscaler plugin registered its cvar. False on this build. */
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	bool IsFSRAvailable() const;
+
+	/** True if the selected AA mode can actually be honoured right now. When
+	 *  false the frame is running TSR and the menu should say so. */
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	bool IsSelectedAAModeAvailable() const;
+
+	/**
+	 * True if a given row is one the player may be offered at all. This is the
+	 * per-row gate a menu greys with, and it is the ONLY place that decides
+	 * whether a row is a DLSS row or an FSR row — the writer, the row list and
+	 * this predicate all read the same two helpers, so the menu cannot drift
+	 * from what the class actually does.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	bool IsAAModeSelectable(EGN_AAMode Mode) const;
+
+	/**
+	 * The AA rows a menu should actually offer, already filtered by
+	 * availability and de-duplicated by delivered behaviour.
+	 *
+	 * This exists because EGN_AAMode keeps twelve rows for ordinal-compatibility
+	 * with configs already on player disks, while only a handful of them are
+	 * distinct things the class can do: the six DLSS rows all now write the same
+	 * cvar pair and are represented here by ONE row (EGN_AAMode::DLSSQuality,
+	 * the first DLSS ordinal), and the FSR rows collapse to one row the same way
+	 * once the plugin question is settled. Without this a menu either shows six
+	 * identical DLSS entries or has to re-derive the collapse itself and get it
+	 * wrong on the next build.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	TArray<EGN_AAMode> GetSelectableAAModes() const;
+
+	/**
+	 * True when the currently selected row's UPSCALING QUALITY is decided by the
+	 * render resolution rather than by this class, so the menu should show its
+	 * own explanatory line for it. No copy is supplied here on purpose: every
+	 * menu string in this project is still [DRAFT] and unapproved
+	 * (UI_SPEC.md §2), so writing English prose into the C++ lane would be
+	 * inventing copy that the UI lane owns.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	bool IsAAModeResolutionDriven() const;
+
+	/** True if hardware ray tracing is usable on this GPU at the current
+	 *  settings. Gates the DLSS Ray Reconstruction row. */
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	bool IsRayReconstructionAvailable() const;
+
+	/**
+	 * True only if EGN_GIMode::PathTracing can actually be delivered.
+	 *
+	 * The menu can never TURN IT ON. r.PathTracing is registered
+	 * ECVF_RenderThreadSafe | ECVF_ReadOnly
+	 * (Runtime/Renderer/Private/PathTracing.cpp:8), and IConsoleManager's
+	 * ProcessUserConsoleInput refuses a read-only cvar outright
+	 * (Core/Private/HAL/ConsoleManager.cpp:3221-3224, "Error: %s is read
+	 * only!"). The boot log carries four of those errors, one per apply,
+	 * including this one. It can only already BE on, if a boot-time source
+	 * asked for it — Config/DefaultEngine.ini [SystemSettings]
+	 * r.PathTracing=1, which the project currently sets to False at
+	 * DefaultEngine.ini:340 — because the ini path goes through
+	 * IConsoleVariable::Set directly (ConfigUtilities.cpp:365) and does not
+	 * consult the read-only flag. That is the whole difference between config
+	 * and menu: config can set it, the menu cannot.
+	 *
+	 * So this returns false on the shipped configuration, and the menu must
+	 * grey the Path Tracing row rather than offer a switch that does nothing.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	bool IsPathTracingAvailable() const;
+
+	// --- DLSS Frame Generation -------------------------------------------
+	// There is no cvar for the FG mode: UStreamlineLibraryDLSSG::SetDLSSGMode
+	// is the only control, and it writes the cvars itself. So the mode has to
+	// be applied from code, which is why this lives on the settings class
+	// rather than in DefaultEngine.ini.
+	//
+	// ⚠ LOAD ORDER. The StreamlineDLSSGBlueprint module is LoadingPhase
+	// PostEngineInit (StreamlineDLSSG.uplugin:20), so the feature query is only
+	// meaningful after engine init. Every FG entry point below therefore defers
+	// to the plugin's own query rather than caching a capability answer taken
+	// before the module existed, and ApplyFrameGenSettings() must be reached from
+	// the normal settings apply, which runs after init. It is also a game-thread
+	// API: SetDLSSGMode does check(IsInGameThread()) in every non-shipping build
+	// (StreamlineLibraryDLSSG.cpp:293).
+
+	/** True when the current GPU can run DLSS Frame Generation at all, asked of
+	 *  the plugin (slIsFeatureSupported behind IsDLSSGSupported) rather than
+	 *  inferred from a device name. False on this dev box: the boot log records
+	 *  SLisFeatureSupported(kFeatureDLSS_G) -> (6, eErrorNoSupportedAdapterFound)
+	 *  and "Disabling DLSS-G since it is not supported on current hardware".
+	 *  Grey the row on false.
+	 *
+	 *  ⛔ This deliberately states NO hardware floor. Research/FOR_RESEARCHER.md
+	 *  F11 and its addendum record that no NVIDIA primary source — including
+	 *  ProgrammingGuideDLSS_G.md, the guide shipped inside this very plugin —
+	 *  names a GPU/architecture requirement for DLSS-FG, and that "Ada and
+	 *  newer" is SECONDARY blog consensus. The runtime query is the authority;
+	 *  a comment that named a chipset would be an unsourced claim. */
+	UFUNCTION(BlueprintPure, Category = "Graphics|NVIDIA")
+	bool IsFrameGenAvailable() const;
+
+	/** True when the GPU supports Dynamic Multi Frame Generation specifically,
+	 *  i.e. whether the Dynamic entry of the mode enum can actually be honoured.
+	 *  The project default is Dynamic, so this is the check that decides
+	 *  whether the default survives or falls back to Auto. */
+	UFUNCTION(BlueprintPure, Category = "Graphics|NVIDIA")
+	bool IsDynamicFrameGenSupported() const;
+
+	/**
+	 * The modes the current GPU actually reports, for populating a dropdown.
+	 * Never hand the player a mode the hardware will refuse.
+	 *
+	 * Guaranteed to contain EGN_FrameGenMode::Off and to be non-empty, because
+	 * the plugin's own list is empty on a build where Streamline is compiled out
+	 * (WITH_STREAMLINE=0, i.e. anything that is not Windows x64 — see
+	 * StreamlineDLSSGBlueprint.build.cs:18-21 and the macro at
+	 * StreamlineLibraryDLSSG.cpp:41, which returns the still-empty local array
+	 * before the enumeration loop ever runs). An empty dropdown with no Off row
+	 * is unusable, so the floor is enforced here.
+	 *
+	 * The authoritative "is this feature usable at all" signal remains
+	 * IsFrameGenAvailable() — this list tells you which modes, not whether FG
+	 * exists. On a Dynamic-MFG GPU the list will not contain Auto, and on any
+	 * other FG GPU it will not contain Dynamic; that is the plugin's design
+	 * (StreamlineLibraryDLSSG.cpp:121-122), not a gap here.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Graphics|NVIDIA")
+	TArray<EGN_FrameGenMode> GetSupportedFrameGenModes() const;
+
+	UFUNCTION(BlueprintPure, Category = "Graphics|NVIDIA")
+	EGN_FrameGenMode GetFrameGenMode() const;
+
+	/** Stores the requested mode. Like every other Set* on this class it is a
+	 *  pure field write — it does NOT apply. Frame generation is carried by the
+	 *  normal settings apply, exactly like GI, shadows and AA, so a menu that
+	 *  changes FG and then calls ApplyGraphicsSettings() sees one consistent
+	 *  apply instead of a half-applied one. */
+	UFUNCTION(BlueprintCallable, Category = "Graphics|NVIDIA")
+	void SetFrameGenMode(EGN_FrameGenMode NewMode);
+
+	/**
+	 * Applies the frame generation mode, from the settings apply path.
+	 *
+	 * THE POLICY, because "downgrade" was ambiguous and the ambiguity is a lie:
+	 *
+	 *  * An EXPLICIT multiplier (X2..X6) is never substituted. If the hardware
+	 *    cannot do the exact multiple, the mode resolves to Off and the refusal
+	 *    is reported through GetUnappliedCVarNames() — the same channel the menu
+	 *    already reads for "requested but not applied" (UI_SPEC.md §6.9). A
+	 *    player who pressed 4X must never silently receive something else.
+	 *  * Auto and Dynamic are the engine-chosen modes and ARE substituted for
+	 *    each other, because the plugin defines them as exact complements
+	 *    (StreamlineLibraryDLSSG.cpp:121-122): if Dynamic is unsupported then
+	 *    Auto is supported, and vice versa. That is a proof, not a hope.
+	 *  * GetDefaultDLSSGMode() is deliberately NOT used. It returns Auto on a
+	 *    non-MFG card and Off on an MFG card (StreamlineLibraryDLSSG.cpp:342-351),
+	 *    so as a last resort it switches FG OFF on exactly the hardware that has
+	 *    the most of it.
+	 */
+	void ApplyFrameGenSettings();
+
+	/**
+	 * The mode in force, read live from the plugin rather than cached.
+	 *
+	 * ⚠ WHAT THIS IS NOT: it is not a hardware measurement. The plugin's
+	 * GetDLSSGMode() decodes the two cvars SetDLSSGMode() just wrote
+	 * (StreamlineLibraryDLSSG.cpp:320-335), so immediately after an apply it
+	 * necessarily equals what was requested. A previous revision cached the
+	 * result in a member and described it as a read-back that "differs from the
+	 * requested mode whenever the hardware could not honour it" — it cannot,
+	 * and as a member it also went stale across a restart, claiming Off before
+	 * anything had been applied. Querying live removes both problems. The
+	 * guarantee this class actually makes about FG is the one that is real:
+	 * the request is validated against the plugin's per-mode support query
+	 * BEFORE it is written, and any substitution is reported through
+	 * GetUnappliedCVarNames().
+	 */
+	UFUNCTION(BlueprintPure, Category = "Graphics|NVIDIA")
+	EGN_FrameGenMode GetAppliedFrameGenMode() const;
+
+	/**
+	 * The sg.* level actually in force, read back from the live registry.
+	 *
+	 * Research/FOR_RESEARCHER.md F2 records the interlock at
+	 * Core/Private/Misc/ConfigUtilities.cpp:337-346: an sg.* key whose target
+	 * cvar carries neither ECVF_Scalability nor ECVF_ScalabilityGroup is
+	 * silently DROPPED, with `ensureMsgf(false, "Scalability.ini can only set
+	 * ECVF_Scalability console variables ...")`. A tier can therefore be
+	 * selected and silently not delivered. This is the read-back that lets the
+	 * menu tell the player what is in effect instead of what was requested —
+	 * the exact gap UI_SPEC.md §6.9 asks to be closed.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	int32 GetAppliedScalabilityLevel() const;
+
+	/**
+	 * False when the last apply did not land. Each managed cvar is written and
+	 * then read back, because a write at ECVF_SetByGameSetting (0x03) loses
+	 * to [SystemSettings] (0x05) and to a device profile (0x07) — and when the
+	 * loser is a hand-edited ini the engine only logs the refusal at VERBOSE
+	 * (ConsoleManager.cpp:293-297), i.e. not at all in a normal log. The
+	 * settings class is therefore the only place that can notice.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	bool DidLastApplyTakeEffect() const { return bLastApplyVerified; }
+
+	/** Names of the cvars the last apply could not confirm, for the menu's
+	 *  "requested but not applied" line. Empty after a clean apply. */
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	const TArray<FString>& GetUnappliedCVarNames() const { return UnappliedCVarNames; }
+
+	/** Apply everything. Call after changing any setting. */
+	UFUNCTION(BlueprintCallable, Category = "Graphics")
+	void ApplyGraphicsSettings();
+
+	// --- HDR display output -------------------------------------------------
+	// Thin wrappers over the UE 5.8 UGameUserSettings HDR API. The parent
+	// already declares and persists every HDR field as UPROPERTY(config):
+	//   bUseHDRDisplayOutput, bUseHDRDisplayCalibration, HDRDisplayOutputNits,
+	//   HDRPaperWhiteNits, HDRUILuminanceNits, bIsHDRUILuminanceSeparate
+	// (GameUserSettings.h:598-620). They are deliberately NOT redeclared here:
+	// shadowing a parent config property desyncs persistence, which is why
+	// the first draft of this class would have been wrong. What is new here is
+	// the clamping policy and the confirm/revert snapshot the calibration
+	// screen needs.
+
+	/** Whether the running system/display can do HDR at all. On the dev box
+	 *  this is expected to be FALSE — both attached panels report no HDR. */
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	bool IsHDRAvailable() const { return SupportsHDRDisplayOutput(); }
+
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	bool IsHDROutputEnabled() const { return IsHDREnabled(); }
+
+	/** Nits actually being emitted right now; 0 when HDR is off/unsupported. */
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	int32 GetActiveDisplayNits() const { return GetCurrentHDRDisplayNits(); }
+
+	/** Enable/disable HDR output and set peak luminance in one call.
+	 *  Silently does nothing when the display reports no HDR support. */
+	UFUNCTION(BlueprintCallable, Category = "Graphics|HDR")
+	void SetHDROutput(bool bEnable, int32 PeakNits);
+
+	/** Peak luminance in nits, clamped to [MinPeakNits, MaxPeakNits]. */
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	int32 GetPeakNits() const { return GetMaximumHDRDisplayNits(); }
+	UFUNCTION(BlueprintCallable, Category = "Graphics|HDR")
+	void SetPeakNits(int32 Nits);
+
+	/** Paper white in nits, clamped to [MinPaperWhiteNits, MaxPaperWhiteNits].
+	 *  Controls scene brightness (and UI, unless UI luminance is separate). */
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	float GetPaperWhiteNits() const { return GetHDRPaperWhiteNits(); }
+	UFUNCTION(BlueprintCallable, Category = "Graphics|HDR")
+	void SetPaperWhiteNits(float Nits);
+
+	/** Give the HUD/subtitles their own luminance so they stay readable when
+	 *  the player drags scene paper white down — the horror-night case. */
+	UFUNCTION(BlueprintCallable, Category = "Graphics|HDR")
+	void SetUILuminance(bool bSeparate, float UINits);
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	bool IsUILuminanceSeparate() const { return IsHDRUILuminanceSeparate(); }
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	float GetUILuminanceNits() const { return GetHDRUILuminanceNits(); }
+
+	/** Push the HDR state into the swapchain and persist it. Degrades to a
+	 *  no-op on displays without HDR — the SDR path needs no code. */
+	UFUNCTION(BlueprintCallable, Category = "Graphics|HDR")
+	void ApplyHDRSettings();
+
+	/** Snapshot current HDR values before the calibration screen edits them. */
+	UFUNCTION(BlueprintCallable, Category = "Graphics|HDR")
+	void BeginHDROutputCalibration();
+	/** Restore the snapshot taken by BeginHDROutputCalibration and re-apply.
+	 *  Call this on Cancel and on the auto-revert timer — a swapchain
+	 *  colorspace change can black-flash, so the revert path must exist. */
+	UFUNCTION(BlueprintCallable, Category = "Graphics|HDR")
+	void RevertHDROutputCalibration();
+	/** True while an un-committed calibration session is open. */
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	bool IsHDROutputCalibrationOpen() const { return bHDROutputCalibrationOpen; }
+
+	/** Clamp bounds the calibration screen must use for its sliders. */
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	static int32 GetMinPeakNits() { return MinPeakNits; }
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	static int32 GetMaxPeakNits() { return MaxPeakNits; }
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	static float GetMinPaperWhiteNits() { return MinPaperWhiteNits; }
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	static float GetMaxPaperWhiteNits() { return MaxPaperWhiteNits; }
+
+	// --- last-apply verification state (transient, never persisted) --------
+	// Every cvar this class writes is written and then read back. The reason is
+	// a precedence fact, not defensiveness: the write goes in at
+	// ECVF_SetByGameSetting (0x03, the engine's own convention for a user
+	// preference — GameUserSettings.cpp:439/529/810) and that is WEAKER than
+	// [SystemSettings] (0x05) and than a device profile (0x07). IConsoleManager
+	// refuses the weaker write in CanChange (ConsoleManager.cpp:275-312) and,
+	// when the incumbent is a hand-edited ini, logs the refusal at VERBOSE only
+	// (:293-297) — so nothing reaches a normal log and the toggle simply does
+	// nothing. Reading the value back is the only way this class can tell the
+	// player the truth.
+	//
+	// Public because the file-local writer in the .cpp drains them at the end of
+	// an apply pass. Read them through DidLastApplyTakeEffect() and
+	// GetUnappliedCVarNames(), which are the Blueprint-facing surface.
+	//
+	// Frame generation reports through GetUnappliedCVarNames() too, so one
+	// "requested but not applied" line covers cvars and the FG mode alike.
+	bool bLastApplyVerified = false;
+	TArray<FString> UnappliedCVarNames;
+
+protected:
+	/** Engine hook — called whenever settings are applied, which is what makes
+	 *  this class live without a game-side caller. */
+	virtual void ApplyNonResolutionSettings() override;
+
+	/** Engine hook — the settings menu's "restore defaults" lands here. */
+	virtual void SetToDefaults() override;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Graphics")
+	EGN_GIMode GIMode = EGN_GIMode::LumenHW;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Graphics")
+	EGN_Reflections ReflectionsMode = EGN_Reflections::RayTraced;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Graphics")
+	EGN_Shadows ShadowsMode = EGN_Shadows::VSM;
+
+	/** TSR, not DLSSQuality. TSR is the only upscaler guaranteed live on every
+	 *  supported tier including the no-RT floor, and it is also what the DLSS
+	 *  plugin itself puts on the view when active (DLSSUpscalerModularFeature
+	 *  .cpp:300-302, "The TSR is required for the DLSS"). A DLSS default would
+	 *  depend on the plugin having loaded before this object was constructed. */
+	UPROPERTY(Config, EditAnywhere, Category = "Graphics")
+	EGN_AAMode AAMode = EGN_AAMode::TSR;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Graphics")
+	bool bRayReconstruction = true;
+
+	/** DLSS Frame Generation. Default Dynamic per the project owner: scale the
+	 *  FG multiplier to the display refresh rate. On hardware without Dynamic
+	 *  MFG this falls back to Auto, which the plugin guarantees is supported
+	 *  there; on hardware without FG at all (this dev box) it resolves to Off and
+	 *  the row greys out via IsFrameGenAvailable(). An explicitly requested
+	 *  multiplier is never substituted — see ApplyFrameGenSettings(). */
+	UPROPERTY(Config, EditAnywhere, Category = "Graphics|NVIDIA")
+	EGN_FrameGenMode FrameGenMode = EGN_FrameGenMode::Dynamic;
+
+	/** One-click hardware preset. Default Reference = this dev box
+	 *  (i7-12700 + RTX 3070 Ampere 8 GB). */
+	UPROPERTY(Config, EditAnywhere, Category = "Graphics")
+	EGN_QualityTier QualityTier = EGN_QualityTier::Reference;
+
+	/** Re-apply the persisted HDR output on the next settings apply, so a
+	 *  player who calibrated once does not have to redo it every launch. */
+	UPROPERTY(Config, EditAnywhere, Category = "Graphics|HDR")
+	bool bAutoApplyHDROutput = true;
+
+	// --- Audio loudness -------------------------------------------------------
+	//
+	// User-adjustable LINEAR loudness, in dB, applied as a gain multiplier on
+	// the master sound class. "Linear" is the whole point: the slider is a
+	// decibel scale, not a perceptual curve, so -6 dB is exactly half the
+	// amplitude of 0 dB. Range is -60..+12 dB, which spans mute (-60) to a
+	// modest +12 boost; 0 dB means "leave the mix exactly as REAPER rendered
+	// it", which is the correct default because the master bus already carries
+	// a true-peak limiter at -4 dBFS (see Research/AUDIO_MASTERING.md).
+	//
+	// Why SetTransientPrimaryVolume and not a cvar or a SoundClass: loudness is
+	// not a console variable in UE 5.8. Verified against this install:
+	// "AudioCompressionQuality" does not exist in engine source or BaseEngine.ini;
+	// FAudioDevice exposes no GetMasterSoundClass(); and the sound-class route
+	// (GetSoundClassCurrentProperties) needs a USoundClass asset, of which this
+	// project ships none — Content/ has zero SoundClass/SoundMix .uasset. The one
+	// sanctioned global gain that needs no asset is
+	// FAudioDevice::SetTransientPrimaryVolume, and its setter marshals itself onto
+	// the audio thread, so it is safe to call from a menu on the game thread.
+	//
+	// This is a GAIN, applied after REAPER's -4 dBFS true-peak ceiling. It can
+	// push peaks back over -4 dBFS if the user raises it; that is intentional and
+	// is why the limiter is the LAST thing on the master bus in REAPER, not this.
+	UPROPERTY(Config, EditAnywhere, Category = "Audio", meta = (ClampMin = "-60.0", ClampMax = "12.0", UIMin = "-60.0", UIMax = "12.0"))
+	float MasterLoudnessDb = 0.0f;
+
+	/** Set and immediately apply master loudness. Clamped to -60..+12 dB.
+	 *  Unlike the graphics setters this one has a side effect, because a volume
+	 *  slider that needs a separate "apply" press feels broken. */
+	UFUNCTION(BlueprintCallable, Category = "Audio")
+	void SetMasterLoudnessDb(float dB);
+
+	UFUNCTION(BlueprintPure, Category = "Audio")
+	float GetMasterLoudnessDb() const { return MasterLoudnessDb; }
+
+	/** Linear gain multiplier for the current MasterLoudnessDb, i.e.
+	 *  10^(dB/20). 0 dB -> 1.0, -6 dB -> 0.5. Exposed so the UI can show the
+	 *  equivalent percentage and so tests can assert the conversion. */
+	UFUNCTION(BlueprintPure, Category = "Audio")
+	float GetMasterLoudnessGain() const;
+
+	/** Push MasterLoudnessDb into the audio device. Called by
+	 *  SetMasterLoudnessDb and by ApplySettings on startup. Safe to call when
+	 *  no audio device exists (headless commandlet, server): it logs and
+	 *  returns rather than dereferencing a null mixer. */
+	UFUNCTION(BlueprintCallable, Category = "Audio")
+	void ApplyMasterLoudness();
+
+	// --- calibration session (transient, never persisted) ---
+	bool bHDROutputCalibrationOpen = false;
+	int32 SavedHDROutputNits = 0;
+	float SavedHDRPaperWhiteNits = 0.0f;
+	float SavedHDRUINits = 0.0f;
+	bool bSavedHDROutputEnabled = false;
+	bool bSavedHDRUISeparate = false;
+
+	// --- DLSS surface ownership (transient, never persisted) ------------------
+	// ⛔ THIS FLAG IS THE WHO DLSS-PRECEDENCE FIX. Read it before touching the
+	// AA or DLSS cvars.
+	//
+	// THE MECHANISM. Config/DefaultEngine.ini expresses the project's shipped
+	// DLSS default (r.NGX.DLSS.Enable=1, .Preset=12, r.NGX.DLSSRR.Preset=6,
+	// r.NGX.DLSS.DenoiserMode=1, .BuiltInDenoiserOverride=0) in [SystemSettings],
+	// which SystemSettings.cpp:80 writes at ECVF_SetBySystemSettingsIni (0x05).
+	// A user preference belongs at ECVF_SetByGameSetting (0x03), and 0x03 < 0x05,
+	// so every write this class made to those cvars was refused. Measured, not
+	// assumed — NightWithGrandpa.log:2525:
+	//   GN settings: 'r.NGX.DLSS.Preset' did not take - requested 0, effective 12
+	// and the same class of refusal is why selecting TSR could not switch DLSS
+	// off: nothing wrote r.NGX.DLSS.Enable=0, and a 0x03 write would have lost
+	// to 0x05 anyway. Full audit in _staging/build/DLSS_PRECEDENCE.md.
+	//
+	// WHY A FLAG AND NOT AN UNCONDITIONAL 0x0E WRITE. This class's default AA
+	// row is TSR (AAMode, below), and "TSR" now honestly means "TSR, DLSS off".
+	// An unconditional escalated write would therefore switch DLSS OFF at every
+	// boot and destroy the shipped, log-proven default (log:647-654,
+	// log:2813 DLSS-SR=1 DLSS-RR=1) for a player who never opened the menu —
+	// which the fix is explicitly required not to do. So the ini keeps sole
+	// authority until the player actually expresses a DLSS-relevant choice, and
+	// this flag is the handover point.
+	//
+	// Set to true by SetAAMode, SetRayReconstruction and SetToDefaults — the
+	// three places where the player states an intent about AA/DLSS. False
+	// everywhere else, and it is deliberately NOT a UPROPERTY, so it cannot come
+	// back from disk: every launch starts with the project default in force
+	// again. Same transient-by-design contract as bLastApplyVerified above.
+	bool bGNDLSSSurfaceOwned = false;
+
+	// --- nits clamp policy (compile-time constants, deliberately not config:
+	// --- these are correctness bounds, not player preferences) ---
+	static constexpr int32 MinPeakNits = 300;
+	static constexpr int32 MaxPeakNits = 4000;
+	static constexpr float MinPaperWhiteNits = 100.0f;
+	static constexpr float MaxPaperWhiteNits = 400.0f;
+};

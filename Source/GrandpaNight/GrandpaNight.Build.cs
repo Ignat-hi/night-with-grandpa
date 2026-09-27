@@ -1,0 +1,69 @@
+// Night with Grandpa — C++ gameplay module
+// FNAF4-inspired survival loop: listen -> peek/flash -> defend -> survive till 6 AM.
+
+using UnrealBuildTool;
+
+public class GrandpaNight : ModuleRules
+{
+    public GrandpaNight(ReadOnlyTargetRules Target) : base(Target)
+    {
+        PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+
+        PublicDependencyModuleNames.AddRange(new string[]
+        {
+            "Core",
+            "CoreUObject",
+            "Engine",
+            "InputCore",
+            "EnhancedInput",
+            "AIModule",
+            "NavigationSystem",
+            "UMG",
+            "Niagara",
+            // NVIDIA DLSS 4.5 plugin (E:\GNight\Plugins) - required for
+            // UStreamlineLibraryDLSSG, which is the ONLY way to select a
+            // Frame Generation mode: there is no cvar for it. The mode is
+            // exposed as EStreamlineDLSSGMode (Off/Auto/OnDynamic/2X..6X) and
+            // SetDLSSGMode() writes the cvars itself. Omit this and the
+            // Dynamic-MFG default below cannot compile.
+            "StreamlineDLSSGBlueprint"
+        });
+
+        PublicIncludePaths.Add("GrandpaNight");
+
+        PrivateDependencyModuleNames.AddRange(new string[]
+        {
+            "AudioMixer",
+            "GameplayTasks",
+            "Json",
+            // Cutscenes: CS_INTRO / CS_MID / CS_FIN (GDD.md:162-164). Module
+            // names read from the engine's own ModuleRules classes, not assumed:
+            //   "LevelSequence"    -> Engine/Source/Runtime/LevelSequence/LevelSequence.Build.cs:5
+            //   "MovieScene"       -> Engine/Source/Runtime/MovieScene/MovieScene.Build.cs:5
+            //   "MovieSceneTracks" -> Engine/Source/Runtime/MovieSceneTracks/MovieSceneTracks.Build.cs:5
+            // PRIVATE because no cutscene type crosses a public header of this
+            // module. MovieScene and MovieSceneTracks are also PUBLIC deps of
+            // LevelSequence (LevelSequence.Build.cs:14-15), so naming all three
+            // is redundant on purpose: another module's dependency list is not a
+            // contract we should be reading our own includes off. The Sequencer
+            // half of the cutscenes is still unbuilt — see
+            // Research/sequencer_event_track_workaround.md §7.2; AGNShotDirectorActor
+            // is the half that does not depend on any LevelSequence asset.
+            "LevelSequence",
+            "MovieScene",
+            "MovieSceneTracks",
+            // HDR nits calibration (GNNitCalibration). It reads the real framebuffer
+            // back through FSlateApplication::TakeHDRScreenshot and converts it with
+            // ConvertPixelDataToSCRGB, which is what turns a measured sample into
+            // nits. Those symbols live in Slate / RenderCore / RHI and Engine does
+            // NOT re-export them for a game module: omitting any of the three fails
+            // to LINK with LNK2001, not to compile, so a header-only check cannot
+            // find this. SlateCore comes with Slate; RHI is needed for GDynamicRHI
+            // and FDynamicRHI.
+            "Slate",
+            "SlateCore",
+            "RenderCore",
+            "RHI"
+        });
+    }
+}

@@ -1,0 +1,1029 @@
+// Night with Grandpa — player character (Ignat, a boy).
+// FNAF4-inspired kit: walk slowly, flashlight, stand still and LISTEN.
+// Flashlight scares him off at range — but light in his eyes up close is death.
+//
+// THE FEAR KIT IN ONE TABLE — the resource each verb spends and what it buys.
+// Two resources, four verbs, no overlap, and the pairing is the whole design:
+//
+//   verb     resource   gives you            costs you            key
+//   LISTEN   stamina    hearing (audio)      your sprint reserve  Ctrl
+//   PEEK     battery    sight (visual)       torch charge         ⛔ none
+//   LIGHT    battery    sight + the beam     torch charge         F
+//   SPRINT   stamina    escape               torch nothing        Shift
+//
+// WHY LISTEN MUST NOT COST BATTERY. It forces the light off
+// (AGNCharacter::SetListening), so if it also spent the battery then an empty
+// battery would delete the game's primary verb and the night would become
+// unwinnable. Listening is therefore the always-available floor: it is the one
+// ability that is free of the flashlight, which is exactly what makes the
+// flashlight a *pressure* rather than a *gate*. Asserted in
+// Tests/GNFearToolsTests.cpp ("ListenSurvivesAnEmptyBattery").
+//
+// WHY PEEK COSTS BATTERY. Peeking is the visual verb, and in this game looking
+// means the torch — GDD.md:28 hides you in bushes, the gazebo, the toilet and the
+// carousel, all of which you cannot see past without the beam. So peek spends
+// the same charge the beam does, and it is refused outright when the light is
+// off. That is what gives listen and peek different *meanings* and not merely
+// different animations: listening is the Factory verb (GDD.md:29, «Фонарик тут
+// почти бесполезен ... приходится идти на слух»), peeking is the Park verb.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+#include "GNCharacter.generated.h"
+
+class UCameraComponent;
+class USpotLightComponent;
+class UInputMappingContext;
+class UInputAction;
+
+/**
+ * Charge band. The four states the battery gauge in
+ * Research/ui_spec_2026-09-27.md §4.3 renders, as data.
+ *
+ * ⛔ WHY THIS ENUM IS HERE AND NOT IN GNGameTypes.h. That file is the project's
+ * declared home for shared enums (EGNProximity, EGNThreatState) and this one
+ * belongs beside them — but GNGameTypes.h is outside this change's write set, so
+ * the enum is declared here, above the UCLASS it is used by, and UHT is fine
+ * with that (the only structural rule is that `#include "*.generated.h"` stays
+ * the LAST include, which it is). FOLLOW-UP: move this to GNGameTypes.h and
+ * leave a forward declaration here. Nothing about the values may change when it
+ * moves.
+ *
+ * The boundaries are NOT arbitrary and must not be re-picked. They are the
+ * exact numbers the UI spec's own state table keys on (§4.3: `low` at
+ * < 20 %, `critical` at < 5 %), because a code threshold and a widget threshold
+ * that disagree produce a gauge that warns at 25 % while the beam is already
+ * stuttering at 19 %.
+ */
+UENUM(BlueprintType)
+enum class EGNBatteryBand : uint8
+{
+	/** At or above the low threshold. The beam is steady. */
+	Full,
+	/** Below the low threshold and at or above the critical one: 7 Hz flicker,
+	 *  the gauge turns amber, and a dying bulb makes a noise he can hear. */
+	Low,
+	/** Below the critical threshold: 12 Hz flicker, the last cell goes red. */
+	Critical,
+	/** No charge. The light is dead and cannot be re-armed until the charge
+	 *  climbs back to the low threshold. */
+	Empty
+};
+
+UCLASS()
+class GRANDPANIGHT_API AGNCharacter : public ACharacter
+{
+	GENERATED_BODY()
+
+public:
+	AGNCharacter();
+
+	/** First-person eye. Kid height: low camera. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Grandpa|Camera")
+	TObjectPtr<UCameraComponent> FirstPersonCamera;
+
+	/** Grandmother's old flashlight. The only defense. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Grandpa|Flashlight")
+	TObjectPtr<USpotLightComponent> Flashlight;
+
+	/** --- Enhanced Input --- */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
+	TObjectPtr<UInputMappingContext> DefaultMappingContext;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
+	TObjectPtr<UInputAction> MoveAction;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
+	TObjectPtr<UInputAction> LookAction;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
+	TObjectPtr<UInputAction> FlashlightAction;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
+	TObjectPtr<UInputAction> ListenAction;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
+	TObjectPtr<UInputAction> CrouchAction;
+
+	/** GDD §12: Shift. Only ever does anything while a chase is open — see
+	 *  SetChaseActive. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
+	TObjectPtr<UInputAction> SprintAction;
+
+	/** GDD.md:167: «прыгает по настилам» — the decking jumps the Tower is built
+	 *  around. SpaceBar, which GAMEPLAY_LOOP.md §6.5 reserves for breath-hold
+	 *  *inside a HideVolume*; that volume does not exist yet, so Space is free
+	 *  and a later breath-hold binding must defer to bCanJump the way §6.5
+	 *  option iii describes. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
+	TObjectPtr<UInputAction> JumpAction;
+
+	/** --- State queries for UI / audio --- */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Flashlight")
+	bool IsFlashlightOn() const { return bFlashlightOn; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Listen")
+	bool IsListening() const { return bListening; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Peek")
+	bool IsPeeking() const { return bPeeking; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Death")
+	bool IsDead() const { return bDead; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Flashlight")
+	float GetFlashlightRange() const { return FlashlightRange; }
+
+	// ---------------------------------------------------------------------
+	// Battery. THE GETTER UGNUIStatics IS WAITING FOR.
+	// ---------------------------------------------------------------------
+	//
+	// Research/ui_spec_2026-09-27.md §2.5 item N-1 files this exact signature as
+	// the missing thing, and GNUIStatics::GetBatteryNormalized() returns a
+	// hard-coded 0.0f with IsBatteryDataAvailable() hard-coded false
+	// (GNUIStatics.cpp:126-147) precisely because it did not exist. It exists
+	// now, so that pair needs a two-line change this file cannot make — see the
+	// header note and the summary.
+	//
+	// The contract UGNUIStatics.h:83-90 states for the old placeholder — "a
+	// 0 would render as 'you are exhausted', which is a gameplay statement this
+	// function has no evidence for" — is honoured here in the same direction:
+	// a zero-sized capacity returns 1.0f, full, because nothing is draining it.
+
+	/** Flashlight charge, 0..1. Zero-safe: returns 1.0f (full) when
+	 *  FlashlightBatteryCapacity is 0 rather than dividing by zero. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Flashlight")
+	float GetFlashlightBatteryNormalized() const;
+
+	/** Latched once the charge has reached zero. The light cannot be switched
+	 *  on again until the charge recovers to BatteryRearmFraction. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Flashlight")
+	bool IsBatteryExhausted() const { return bBatteryExhausted; }
+
+	/** The band the beam, the noise and the HUD gauge all key off. One
+	 *  classification, three consumers, so they cannot disagree. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Flashlight")
+	EGNBatteryBand GetBatteryBand() const;
+
+	// ---------------------------------------------------------------------
+	// State-change notifications.
+	//
+	// These exist because the beam, the noise the AI hears, and the HUD gauge
+	// are three consumers of one value, and three independent threshold tests in
+	// three places is exactly how a widget ends up amber while the beam is still
+	// steady. C++ fires the event and writes the [GNLog] line; a Blueprint only
+	// reacts. Every one is fired AFTER its own log/evidence write so a reaction
+	// can never precede the evidence it is reacting to.
+	// ---------------------------------------------------------------------
+
+	/** Fractional charge, 0..1, on every quantized change. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Flashlight")
+	void OnBatteryChanged(float NormalizedBattery);
+
+	/** Band crossed, with both sides so a widget can play the right transition. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Flashlight")
+	void OnBatteryBandChanged(EGNBatteryBand BandAfter, EGNBatteryBand BandBefore);
+
+	/** Charge reached zero and the latch closed. The beam cannot come back until
+	 *  it recovers past BatteryRearmFraction. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Flashlight")
+	void OnBatteryExhausted();
+
+	/** Peek opened or closed. Carries the new state rather than forcing the
+	 *  reader to poll, so the FOV blend and the HUD agree on the same frame. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Listen")
+	void OnPeekingChanged(bool bIsPeeking);
+
+	/** Seconds of continuous burn at FlashlightBatteryDrainRate, 0..capacity
+	 *  as spent. The HUD prints no number (ui_spec §4.4: "a шкала, not a
+	 *  readout"), but the dev overlay and the pickup volumes both need the
+	 *  capacity to scale a pickup's worth. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Flashlight")
+	float GetFlashlightBatteryCapacity() const { return FlashlightBatteryCapacity; }
+
+	/** Seconds of charge left, for the same callers. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Flashlight")
+	float GetFlashlightBatterySeconds() const { return FlashlightBatterySeconds; }
+
+	/**
+	 * Battery pickup. GDD.md:42 «батарейки собираются по уровню».
+	 *
+	 * ⛔ NO PICKUP ACTOR EXISTS and this file cannot make one — it would be a
+	 * .uasset under Content/, which is outside this change's write set. What
+	 *  this IS, concretely, is the callable a pickup volume's Blueprint calls,
+	 *  and it is not a stub: it clamps to the capacity, it clears the exhausted
+	 *  latch when it re-arms the light, and it logs. The precedent for public
+	 *  API that another class calls and no module-internal code does is
+	 *  RefillSprintStamina and SetChaseGateOpen, both of which
+	 *  AGrandpaNightGameMode calls and whose own doc names that caller.
+	 *
+	 * @param Seconds of charge to add. Negative values are ignored rather than
+	 *        clamped to zero-drain, so a mis-wired trigger cannot silently eat
+	 *        the battery it was meant to refill.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Flashlight")
+	void AddFlashlightCharge(float Seconds);
+
+	/**
+	 * The ONE place the battery changes. Called from Tick; public so the
+	 * automation suite can drive it.
+	 *
+	 * WHY IT IS PUBLIC, honestly: the tests cannot drive a Tick.
+	 * AGNCharacter::Tick is a protected override (this header, below), and the
+	 * headless fixture the suite uses — FScopedTestWorld, transcribed from
+	 * Epic's CQTest in Tests/GNNThreatCollisionTests.cpp — builds a UWorld that
+	 * nothing ever calls UWorld::Tick on, so a spawned pawn's Tick never runs.
+	 * Making this one step callable is what lets the battery assertions be about
+	 * the shipped arithmetic instead of about a re-implementation of it.
+	 *
+	 * It is also a legitimate hook in its own right: the audio lane needs to
+	 * force an evaluation when it rebuilds the mixer after a state change.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Flashlight")
+	void UpdateFlashlightBattery(float DeltaSeconds);
+
+	// ---------------------------------------------------------------------
+	// The model, as pure functions. World-free, side-effect-free, and the
+	// exact code Tick runs — the tests assert THESE, not a copy of them.
+	// ---------------------------------------------------------------------
+
+	/**
+	 * One integration step of the charge, in seconds.
+	 *
+	 * @param InCharge   seconds of charge now.
+	 * @param InCapacity FlashlightBatteryCapacity; also the clamp ceiling.
+	 * @param InRecoverSeconds FlashlightBatteryRecovery, passed as a TIME and not
+	 *        as a rate so the rate is derived here (Capacity / this). A caller
+	 *        therefore cannot desynchronise the recovery speed from the recovery
+	 *        time designers are shown, which is what keeps the 50 % break-even
+	 *        duty cycle in FlashlightBatteryRecovery's comment true.
+	 * @param InDrainRate FlashlightBatteryDrainRate, floored at 0 inside. The
+	 *        capacity is therefore "seconds of continuous burn AT THIS RATE",
+	 *        which is why the shipped 1.0 is what makes the capacity literally
+	 *        480 seconds of light and not merely 480 units of something.
+	 * @param bSpending  the beam is lit, or a peek is running.
+	 * @param bRecovering the torch is off and idle.
+	 *
+	 * Returns the new charge. Guarantees, each of which is asserted in
+	 * Tests/GNFearToolsTests.cpp:
+	 *   - never above InCapacity (recovery clamps at the top, not overshoots);
+	 *   - never below 0 (drain clamps at the floor, so a 10-second frame during
+	 *     a hitch cannot push the gauge negative and make the HUD read -300 %);
+	 *   - a non-positive or non-finite DeltaSeconds is a no-op, so a paused
+	 *     game, a dilated first frame or a NaN upstream cannot corrupt the
+	 *     state;
+	 *   - monotonic while spending: the result is <= the input, every frame,
+	 *     forever.
+	 */
+	static float IntegrateBatteryCharge(float InCharge, float InCapacity, float InRecoverSeconds,
+		float InDrainRate, bool bSpending, bool bRecovering, float DeltaSeconds);
+
+	/** Band for a normalized charge. Pure so the threshold boundaries can be
+	 *  asserted without a world; EGNBatteryBand's doc has the derivation. */
+	static EGNBatteryBand ClassifyBattery(float Normalized, float LowThreshold, float CriticalThreshold);
+
+	/**
+	 * The dying-bulb beam.
+	 *
+	 * @param FlickerPhase01 0..1 sawtooth, i.e. Frac(Seconds * Hz). Passed in
+	 *        rather than read from a clock so the function is pure and the
+	 *        flicker is reproducible frame-for-frame in a test and in a
+	 *        replay — an FMath::FRand per frame would make the beam
+	 *        unreproducible and the ui_spec §4.3 requirement that the widget
+	 *        strobe at the SAME rate as the beam impossible to honour.
+	 *
+	 * Returns BaseIntensity scaled into [BaseIntensity*FlickerFloor,
+	 * BaseIntensity]. Never 0: a hard blackout is a strobe, not a failing bulb,
+	 * and spec item N-8 (reduce flashing) is still unresolved, so the floor is
+	 * deliberately conservative.
+	 */
+	static float ComputeFlashlightIntensity(float BaseIntensity, float FlickerFloor, float FlickerPhase01);
+
+	/** --- Chase-only sprint (GDD §12) ---
+	 *
+	 *  Sprint is deliberately NOT part of the base loop. The constructor comment
+	 *  in the .cpp ("Sprint is not part of this game's vocabulary") is the rule
+	 *  for the СЛУШАЙ -> ДВИГАЙСЯ -> ОБОРОНЯЙСЯ cycle. GDD §12 carves out
+	 *  exactly one exception — "стамина-спринт (Shift только в chase)" — and
+	 *  §2.2 keys it to Shift. The gate is one boolean, bChaseGateOpen, evaluated
+	 *  in a single place in Tick. Do not add a second path to sprint.
+	 *
+	 *  OWNERSHIP, RESOLVED 2026-09-27. The gate used to be `bChaseActive` with a
+	 *  BlueprintCallable `SetChaseActive`, and that was a dead flag rather than
+	 *  a working one: the setter had ZERO callers in C++ (module-wide grep found
+	 *  only its own definition) and ZERO references in Content/ (a binary grep
+	 *  over every .uasset/.umap found none), so nothing could ever open it,
+	 *  `bSprintActive` was false forever, and the loudness axis topped out at
+	 *  walk 0.55 — below `AGNThreat::ChargeHearingThreshold` 0.75
+	 *  (GNThreat.h:67). Sprint, and with it the whole chase beat, was
+	 *  unreachable. The cause was ownership, not a missing wire: the thing that
+	 *  should have been raising the gate is a Chase state machine that did not
+	 *  exist anywhere in the module.
+	 *
+	 *  So the gate now has exactly ONE writer and it is not a Blueprint:
+	 *  AGrandpaNightGameMode, via SetChaseGateOpen below. The BlueprintCallable
+	 *  is gone rather than deprecated, because a deprecated setter is still a
+	 *  second writer and a flag with two writers is a bug waiting to happen.
+	 *  Verified safe to remove: Content/GrandpaNight/ contains no BP_GNCharacter
+	 *  at all, so this class has no Blueprint child to break, and the only
+	 *  Blueprint in the project, BP_Threat, does not reference it.
+	 */
+
+	/** True only while a chase is open AND stamina is left AND the body is not
+	 *  locked out from having just emptied the pool. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Sprint")
+	bool IsChaseSprintActive() const { return bSprintActive; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Sprint")
+	bool IsChaseActive() const { return bChaseGateOpen; }
+
+	/** 0..1 for the chase HUD bar. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Sprint")
+	float GetStaminaNormalized() const;
+
+	/** Seconds of sprint left, 0..pool. The HUD draws the bar from the
+	 *  normalized value; this is the raw number a chase log line quotes. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Sprint")
+	float GetSprintStaminaSeconds() const { return Stamina; }
+
+	/** Pool size in seconds. Exposed because the pool is per-chase (see
+	 *  SetSprintStaminaProfile), so it is not a constant the UI may bake. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Sprint")
+	float GetSprintStaminaPoolSeconds() const { return SprintStaminaPool; }
+
+	/** Seconds of NOT sprinting needed to refill the pool from empty. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Sprint")
+	float GetSprintStaminaRecoverySeconds() const { return SprintStaminaRecovery; }
+
+	/** Fraction of the pool that must be back before sprint resumes after an
+	 *  exhaustion. Exposed for the same reason as the pool and recovery above:
+	 *  it is a per-class design number, and GNChaseTests.cpp has to assert the
+	 *  real latch boundary rather than one it typed itself. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Sprint")
+	float GetSprintResumeStaminaFraction() const { return SprintResumeStaminaFraction; }
+
+	/** True once the pool has hit zero and the body is refusing sprint until
+	 *  it recovers past SprintResumeStaminaFraction. The HUD turns the bar red
+	 *  on this; it is also the flag the automation test asserts against, so it
+	 *  is a real contract rather than a cosmetic one. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Sprint")
+	bool IsStaminaExhausted() const { return bStaminaExhausted; }
+
+	// --- Noise ladder, read side ---
+	//
+	// These exist for the same reason GetFlashlightRange() does at the top of
+	// this class: the values are protected tunables whose only other reader is
+	// the code that consumes them, and GNChaseTests.cpp has to assert the
+	// GAIT-vs-THRESHOLD ordering against the real numbers rather than against
+	// literals it typed itself. A test that re-declares 0.55 and 0.75 tests its
+	// own arithmetic; a test that reads them off the CDO tests the design.
+	//
+	// GetGaitNoiseLoudness is the important one: it is the SAME expression
+	// EmitFootstepNoise evaluates, so asserting through it cannot pass while the
+	// shipped path computes something else. The multipliers are read-only here;
+	// nothing outside the class writes them.
+
+	/** Emitted loudness for a gait, exactly as EmitFootstepNoise computes it.
+	 *  0.2475 crouched, 0.55 walking, 1.65 sprinting at the shipped defaults. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Noise")
+	float GetGaitNoiseLoudness(bool bSprinting, bool bCrouched) const;
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Noise")
+	float GetFootstepNoiseLoudness() const { return FootstepNoiseLoudness; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Noise")
+	float GetSprintNoiseLoudnessMultiplier() const { return SprintNoiseLoudnessMultiplier; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Noise")
+	float GetCrouchedNoiseMultiplier() const { return CrouchedNoiseMultiplier; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Noise")
+	float GetLandingNoiseLoudness() const { return LandingNoiseLoudness; }
+
+	/** Centimetres of travel between footstep noise emissions. Paired with the
+	 *  speeds this yields the step cadence: 240/120 = 2.00 steps/s walking,
+	 *  400/120 = 3.33 steps/s sprinting. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Noise")
+	float GetFootstepIntervalDistance() const { return FootstepIntervalDistance; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Sprint")
+	float GetWalkSpeed() const { return WalkSpeed; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Sprint")
+	float GetSprintSpeed() const { return SprintSpeed; }
+
+	/** Opens/closes the chase window. Sprint is refused outright while false.
+	 *
+	 *  THE ONLY WRITER OF bChaseGateOpen. Deliberately NOT a UFUNCTION: the
+	 *  previous version was BlueprintCallable and that is precisely what let
+	 *  the gate drift into a state nobody ever set. Caller:
+	 *  AGrandpaNightGameMode::StartChaseBeat / EndChaseBeat, and nothing else.
+	 *  A level does not get to open a chase on its own — the night clock owns
+	 *  the beats (GDD §12 CHASE_1 at the Phase 1->2 handoff, CHASE_2 at
+	 *  Phase 3->4), and a beat opened by hand would be a beat no test can
+	 *  reproduce. */
+	void SetChaseGateOpen(bool bOpen);
+
+	/** Replaces the pool and recovery for the beat that is starting.
+	 *
+	 *  Per-beat because the two chases are not the same shape: CHASE_1 is 20 s
+	 *  of open yard against a 520 cm/s Charge, and CHASE_2 is 26 s of vertical
+	 *  tower deck where the player stands still more and has to spend stamina
+	 *  in short bursts on narrow decking. One shared profile fits neither. The
+	 *  numbers are the GameMode's, in FGNChaseBeatRule; the clamp is here
+	 *  because SprintStaminaPool is also a divisor (GetStaminaNormalized) and
+	 *  SprintStaminaRecovery is one in the recovery rate, and a zero in either
+	 *  would hand the HUD a NaN or divide by zero mid-chase. */
+	void SetSprintStaminaProfile(float InPoolSeconds, float InRecoverySeconds);
+
+	/** Refills the pool and clears the exhaustion latch. Called when a chase
+	 *  starts, so a player who emptied the bar in CHASE_1 does not open
+	 *  CHASE_2 already broken, and so the log line for a beat start always
+	 *  reports a comparable stamina figure. */
+	void RefillSprintStamina();
+
+	/** Bridge for a real Enhanced Input action once IMC assets exist
+	 *  (todo #0). Until then the runtime bootstrap in InitializeInputBootstrap
+	 *  binds Shift. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Sprint")
+	void SetSprintHeld(bool bHeld);
+
+	/** Toggle the flashlight. Notifies the GameMode so Grandpa can react. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Flashlight")
+	void SetFlashlight(bool bOn);
+
+	/** Hold-to-listen: stand still, ears open, flashlight forced off. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Listen")
+	void SetListening(bool bActive);
+
+	/**
+	 * Peek: lean out without stepping out.
+	 *
+	 * ⛔ ⛔ THERE IS NO KEY FOR THIS AND NONE IS INVENTED HERE. The seven real
+	 * bindings are Move (WASD+arrows), Look (mouse), Flashlight (F), Listen
+	 * (LeftControl), Crouch (C), Sprint (LeftShift), Jump (SpaceBar) —
+	 * InitializeInputBootstrap, and there is no eighth MapKey in it. E is NOT
+	 * bound: GDD.md:43 reserves E for cover/hide («Укрытия (E)»), and
+	 * ui_spec §2.5 item N-4 files that as a separate `GNIA_Interact` action plus
+	 * a HideVolume actor. Silently taking E here would collide with the GDD's
+	 * own verb and pre-empt N-4. Sharing Ctrl with listen would destroy the
+	 * distinction this function exists to create. So peek is shipped as a
+	 * complete, callable ability with no key, and the key is reported as an LO /
+	 * Config decision rather than guessed at.
+	 *
+	 * WHY NO `PeekAction` MEMBER EITHER. The runtime IMC is read back by
+	 * UGNUIStatics::FormatControlsList (GNUIStatics.cpp:367-448), which renders
+	 * one line per action and joins that action's keys — an action mapped to
+	 * nothing would render as a literal "Peek — " row in the Controls tab, i.e.
+	 * shipping a visible defect to avoid an invisible one. A Blueprint may
+	 * instead map a real GNIA_Peek asset onto this function from the level lane.
+	 *
+	 * Refused (each with its own [GNLog] line, and each a no-op rather than a
+	 * partial entry): while dead, while the battery is exhausted, and while the
+	 * light is off — peeking is looking, and looking here means the torch.
+	 * Ends by itself after PeekMaxDuration, on any movement input, when
+	 * listening starts, when the light goes out, and when the battery dies.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Peek")
+	void SetPeeking(bool bActive);
+
+	/** Called by the GameMode when Grandpa catches the player. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Death")
+	void TriggerDeath();
+
+	/** --- Blueprint hooks (audio / UI layer) --- */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Flashlight")
+	void OnFlashlightToggled(bool bOn);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Listen")
+	void OnListeningChanged(bool bActive);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Footsteps")
+	void OnFootstepTaken(bool bCrouched);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Death")
+	void OnDeath();
+
+	/** Chase HUD bar. Quantised to 20 steps in Tick so it is not called every
+	 *  frame. Caller: the chase stamina widget. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Sprint")
+	void OnStaminaChanged(float Normalized);
+
+protected:
+	// The test suite has to drive Tick by hand and read two tunables that are
+	// deliberately not public API, so it goes through one friended accessor
+	// rather than through 25 friend declarations - and rather than making Tick
+	// public, which would let gameplay code step a character outside the actor
+	// tick system. See Tests/GNTestAccessors.h.
+	#if WITH_DEV_AUTOMATION_TESTS
+	friend struct FGNCharacterTestAccessor;
+	#endif
+
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+
+	/** Builds the runtime IMC + 7 UInputActions. Called from the constructor and
+	 *  nowhere else: SetupPlayerInputComponent binds these actions, and the engine
+	 *  calls that BEFORE BeginPlay, so assets created in BeginPlay are still null
+	 *  at bind time and every keypress is silently dropped. AddMappingContext is
+	 *  the only half that needs BeginPlay, because it requires a LocalPlayer. */
+	void InitializeInputBootstrap();
+
+	/** Fires on every touchdown. Two jobs: the fall-death check and the landing
+	 *  noise. Overridden rather than polled from Tick because Landed() is the
+	 *  engine's own "the character is on the ground now" edge, and a fall-death
+	 *  rule that can fire twice per landing is not a rule. */
+	virtual void Landed(const FHitResult& Hit) override;
+
+	/** Records the height the current fall started from. MOVE_Falling is entered
+	 *  by every jump, every walk off a ledge and every stair, so this is the
+	 *  only place the fall's true drop can be measured from. */
+	virtual void OnMovementModeChanged(EMovementMode PreviousMovementMode, uint8 PreviousCustomMode) override;
+
+	/** Candles of the flashlight beam. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Flashlight")
+	float FlashlightIntensity = 26000.0f;
+
+	/** Effective beam reach for Grandpa's beam-hit test. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Flashlight")
+	float FlashlightRange = 2400.0f;
+
+	// ---------------------------------------------------------------------
+	// Battery (GDD.md:42, GDD.md:139) — every number justified against the
+	// shipped night length. Read that derivation before changing any of them;
+	// the whole set is a single argument and the numbers are not independent.
+	// ---------------------------------------------------------------------
+	//
+	// THE PACING ANCHOR, measured not guessed. AGrandpaNightGameMode advances
+	// the clock at `CurrentGameHour += DeltaSeconds / RealSecondsPerGameHour`
+	// (GrandpaNightGameMode.cpp:285) with
+	// `float RealSecondsPerGameHour = 60.0f` (GrandpaNightGameMode.h:301) and
+	// ends the night at `CurrentGameHour >= 6.0f` (GrandpaNightGameMode.cpp:306).
+	// So the shipped night is 6 x 60 = 360 s, and the GameMode's own comment at
+	// :278 states that wall-time figure independently ("`6 * RealSecondsPerGameHour`
+	// seconds of WALL time whatever the frame rate"). GDD.md:44 separately
+	// promises «фаза 2 — реальные 8 минут до 6:00», i.e. 480 s, so a
+	// designer-authored night may be up to 480 s. The battery is therefore sized
+	// against 480 and has to be survivable at 360.
+
+	/** Seconds of continuous burn at FlashlightBatteryDrainRate.
+	 *
+	 *  480 = exactly GDD.md:44's 8-minute night, and 1.33x the shipped 360 s.
+	 *  THE INVARIANT: a player who holds the beam on for the whole night
+	 *  reaches dawn, and at the worst legal night length reaches it at exactly
+	 *  zero. The battery may cost you margin; it may never cost you the night.
+	 *  A capacity under 360 s would make "light on all night" fatal, which
+	 *  contradicts GDD.md:44's «дожить» and turns a pacing pressure into a
+	 *  deathtrap with no counterplay.
+	 *
+	 *  Also exactly divisible by the 5-cell gauge of ui_spec §4.3 (96 s/cell),
+	 *  so one cell is a legible amount of time rather than a fifth of a
+	 *  fraction. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Flashlight")
+	float FlashlightBatteryCapacity = 480.0f;
+
+	/** Charge units burned per second while the beam is lit or a peek is
+	 *  running. 1.0 makes one unit one second, which is the same convention
+	 *  UpdateSprint already uses for the stamina pool ("One stamina unit is one
+	 *  second of sprint", GNCharacter.cpp:284-285), so the two resources are
+	 *  read the same way in the HUD and in the log. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Flashlight")
+	float FlashlightBatteryDrainRate = 1.0f;
+
+	/** Seconds of torch-off time to refill the capacity from empty, so the
+	 *  recovery rate is Capacity / this = 480 / 240 = 2.0 units/s.
+	 *
+	 *  240 makes the BREAK-EVEN DUTY CYCLE EXACTLY 50 %: over a 360 s night,
+	 *  180 s in the beam and 180 s in the dark is precisely neutral, above half
+	 *  you finish short and below half you finish ahead. That single number is
+	 *  what turns GDD.md:42's «экономь» into arithmetic a player can do in their
+	 *  head, instead of a vibe.
+	 *
+	 *  Recovery is 2x faster than drain on purpose: an overspend must be a
+	 *  scare inside one phase, never a death spiral. At 1:1 a single bad night
+	 *  segment would be unrecoverable before dawn, which is the failure mode the
+	 *  capacity invariant above exists to prevent. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Flashlight")
+	float FlashlightBatteryRecovery = 240.0f;
+
+	/** Normalized charge below which the beam flickers, the gauge goes amber
+	 *  and a dying bulb starts making noise he can hear. 0.20 is
+	 *  ui_spec §4.3's own `low` boundary, verbatim. Not re-picked. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Flashlight")
+	float BatteryLowFraction = 0.20f;
+
+	/** Normalized charge below which the flicker doubles in rate and the last
+	 *  gauge cell goes red. 0.05 is ui_spec §4.3's `critical`, verbatim. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Flashlight")
+	float BatteryCriticalFraction = 0.05f;
+
+	/** The charge must climb back to this before the light will fire again.
+	 *  Deliberately EQUAL to BatteryLowFraction: "warned" and "re-armed" are then
+	 *  one line in one place rather than two magic fractions that can drift. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Flashlight")
+	float BatteryRearmFraction = 0.20f;
+
+	/** Flicker rate in the low band. ui_spec §4.3 mandates the UI strip strobe
+	 *  at ~7 Hz here and requires it to share the beam's rate, so this is the
+	 *  single source and the widget must read it rather than own a copy. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Flashlight")
+	float BatteryFlickerHz = 7.0f;
+
+	/** Flicker rate in the critical band. ui_spec §4.3: ~12 Hz. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Flashlight")
+	float BatteryFlickerHzCritical = 12.0f;
+
+	/** Dimmest the beam ever gets, as a fraction of FlashlightIntensity.
+	 *  0.25 and not 0: a hard blackout is a strobe rather than a failing bulb,
+	 *  and ui_spec §2.5 item N-8 (a photosensitivity control) is still
+	 *  unresolved while GDD.md:46 mandates a red flash regardless, so the
+	 *  floor stays conservative until someone owns that decision. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Flashlight")
+	float BatteryFlickerFloor = 0.25f;
+
+	/** Loudness of the dying bulb, emitted through the verified
+	 *  UAISense_Hearing::ReportNoiseEvent path.
+	 *
+	 *  0.35 is ABOVE AGNThreat::StalkHearingThreshold 0.30 (GNThreat.h:51) and
+	 *  BELOW ChargeHearingThreshold 0.75 (GNThreat.h:67), so a dying flashlight
+	 *  makes him COME — and never makes him charge. Exactly one band, on
+	 *  purpose: the warning is «он идёт», not «ты уже мёртв». At the engine's
+	 *  shipped HearingRange 4000 cm that is an audible radius of 1400 cm = 14 m
+	 *  (audible distance is HearingRange * Loudness, linear —
+	 *  AISense_Hearing.cpp:147), which is a nuisance you can walk out of and
+	 *  not a death sentence. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Flashlight")
+	float DyingFlashlightNoiseLoudness = 0.35f;
+
+	/** Seconds between dying-bulb noise events, so the bulb is heard as a
+	 *  stuttering RHYTHM and not as a continuous hum: at 1.5 s that is 0.67
+	 *  events/s, and the gated burst on the band edge plus these repeats is
+	 *  what tells the player the light is dying even with the HUD collapsed. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Flashlight")
+	float DyingFlashlightNoiseInterval = 1.5f;
+
+	/** Walk speed outside a chase. Was hard-coded 240 in the constructor;
+	 *  promoted to a tunable so the chase sprint has something to fall back to. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Movement")
+	float WalkSpeed = 240.0f;
+
+	/** --- Chase sprint (GDD §12) ---
+	 *  Every number here is [PROPOSED] unless the comment says otherwise:
+	 *  GDD §12 names the sprint and its chase-only scope but gives no speeds,
+	 *  no pool size and no recovery rate. The 3.0 noise multiplier is the one
+	 *  value the GDD does pin down, via §2.2's 40 m / 120 m.
+	 */
+
+	/** [PROPOSED] Sprint speed, ~1.67x WalkSpeed. A kid sprinting for a few
+	 *  seconds. Never applied outside a chase — the gate is evaluated in Tick. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Sprint")
+	float SprintSpeed = 400.0f;
+
+	/** [PROPOSED] Seconds of continuous sprint the pool holds, outside a chase.
+	 *  CHASE_1 uses 6 and CHASE_2 uses 8 (FGNChaseBeatRule in
+	 *  GrandpaNightGameMode.h), so this default is what a player sees during
+	 *  traversal and before the first beat. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Sprint")
+	float SprintStaminaPool = 6.0f;
+
+	/** [PROPOSED] Seconds of not-sprinting to refill the pool from empty, outside
+	 *  a chase. CHASE_1 uses 12 and CHASE_2 uses 10. Twice the pool on a chase
+	 *  with flat ground, so a panicked sprint costs more than a clean one. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Sprint")
+	float SprintStaminaRecovery = 12.0f;
+
+	/** GDD §2.2: "Дед слышит на 40 м. Бег (Shift) — на 120 м, почти самоубийство."
+	 *  120/40 = 3.0, so sprinting triples the emitted footstep loudness. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Sprint")
+	float SprintNoiseLoudnessMultiplier = 3.0f;
+
+	// ---------------------------------------------------------------------
+	// LISTEN and PEEK — the two verbs, priced.
+	//
+	// They cost DIFFERENT resources on purpose, and the split is what makes them
+	// two abilities rather than one ability with two animations:
+	//
+	//   LISTEN  stamina. Free of the battery, and it forces the light OFF, so it
+	//           is the floor the game can never take away from the player.
+	//   PEEK    battery. Requires the light to be ON, so it is exactly as
+	 //           expensive as holding the beam and strictly cheaper than it,
+	 //           because peeking does not move you and makes no noise.
+	//
+	// A single stamina pool serves listen and sprint (ui_spec §4.4: «no second
+	// bar, no second widget»), so listening in the base loop rations the chase
+	 // sprint. That tension is free — it costs no new UI, no new bar and no new
+	// resource — and it is why listening is priced against the sprint's
+	// recovery time rather than against the night.
+	// ---------------------------------------------------------------------
+
+	/** Stamina units per second while listening. Sprint drains 1.0/s out of a
+	 *  SprintStaminaPool of 6 s, so the whole pool buys 6 / 0.35 = 17.1 s of
+	 *  continuous listening.
+	 *
+	 *  Two constraints pick 0.35 and neither is taste:
+	 *
+	 *  (1) It must exceed the sprint drain's 1.0 : 1.0 ratio or listening would
+	 *      be unaffordable. At 0.5 a full 6 s pool buys 12 s of listening and
+	 //      refilling costs SprintStaminaRecovery 12 s, so every listen session
+	 *      would finish the bar lower than it started and the verb would be
+	 *      usable only inside a chase — which is sprint's scope, not its own.
+	 //      At 0.35 the round trip is 12 s to spend 4.2 units and 12 s to
+	 //      recover them: sustainable at a ~29 % duty cycle, so listening is a
+	 //      tool you may use in the base loop at the cost of your escape
+	 //      reserve.
+	 *
+	 *  (2) It must not outlast the vignette's own designed arc. ui_spec §4.5
+	 *      ramps the heartbeat 62 -> 104 BPM over the first 6 s and then holds;
+	 //      17.1 s is ~2.8x that, so a listener gets the full arc and a bounded
+	 //      tail, and cannot camp in the state for the whole night.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Listen")
+	float ListenStaminaDrainRate = 0.35f;
+
+	/** Field of view while listening, in degrees. ui_spec §4.5 #1: 90 -> 74.
+	 *  The 90 is NOT hardcoded: BeginPlay reads FirstPersonCamera->FieldOfView so
+	 *  a level's own base FOV is respected. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Listen")
+	float ListenFOV = 74.0f;
+
+	/** Seconds for the listening FOV to travel the whole way in, and out.
+	 *  0.18 / 0.30 are ui_spec §4.5's Engaging and Releasing durations, verbatim.
+	 *  Release is deliberately slower than engage for the reason that spec states
+	 *  at :1139 — coming out is the vulnerable moment and a snap-off reads as a
+	 *  camera cut. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Listen")
+	float ListenEngageSeconds = 0.18f;
+
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Listen")
+	float ListenReleaseSeconds = 0.30f;
+
+	/** Seconds a single peek may last before it ends by itself. A lean, not a
+	 *  stance. [PROPOSED] 2.5 s buys 9.6 peeks out of one 5 % gauge cell (24 s
+	 *  of light), against 0.6 peeks if you hold the beam for the same 24 s —
+	 *  which is the pricing statement: looking is cheap, being seen while
+	 *  looking is what the beam costs you. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Peek")
+	float PeekMaxDuration = 2.5f;
+
+	/** Lateral camera offset at full lean, in cm. 40 cm clears a bush and the
+	 *  gazebo's edge (GDD.md:28's cover list) and stays a plausible lean rather
+	 *  than a teleport.
+	 *
+	 *  ⛔ THE PART THAT MATTERS IS WHAT DOES NOT MOVE. This offsets the CAMERA
+	 *  only; the actor's capsule and its rotation are untouched. Grandpa's beam
+	 *  test reads `Player->GetActorLocation()`, `Player->GetActorForwardVector()`,
+	 *  `Player->GetFlashlightRange()` and `Player->IsFlashlightOn()`
+	 *  (GNThreat.cpp:901-903, :891), so a leaned camera is genuinely invisible
+	 *  to it: you see around the corner and the aim cone has not moved a
+	 *  centimetre. That is "look without exposing yourself" as a real mechanical
+	 *  property of the current threat code, not a promise. The limit to report:
+	 *  making the capsule lean too would be a GNThreat.cpp + GNCharacter.h
+	 //  change outside this file set. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Peek")
+	float PeekLeanDistance = 40.0f;
+
+	/** Seconds for the lean to travel out and back. Faster than listening
+	 *  because a peek has to feel instant or it is a stance; still slower on
+	 *  the way back, for the same reason listen's release is. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Peek")
+	float PeekEngageSeconds = 0.15f;
+
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Peek")
+	float PeekReleaseSeconds = 0.25f;
+
+	/** The two ability prices, as getters. Same convention and same reason as the
+	 *  noise getters above: a price is a design value that a HUD, a dev overlay
+	 *  and Tests/GNFearToolsTests.cpp all have to be able to read, and reading it
+	 *  off a protected UPROPERTY is not an option for any of the three. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Listen")
+	float GetListenStaminaDrainRate() const { return ListenStaminaDrainRate; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Peek")
+	float GetPeekMaxDuration() const { return PeekMaxDuration; }
+
+private:
+	void HandleMove(const struct FInputActionValue& Value);
+	void HandleLook(const struct FInputActionValue& Value);
+	void HandleFlashlight();
+	void HandleListenStart();
+	void HandleListenEnd();
+	void HandleCrouch();
+	void HandleSprintStart();
+	void HandleSprintEnd();
+	void HandleJumpStart();
+	void HandleJumpEnd();
+	void EmitFootstepNoise();
+
+	/** Drains or recovers the pool for this frame and applies the speed, and
+	 *  owns every [GNLog] line about sprint. Split out of Tick so the two
+	 *  halves of a frame — the speed/stamina decision and the footstep noise
+	 *  that reads it — cannot drift into the wrong order again. */
+	void UpdateSprint(float DeltaSeconds);
+
+	/** Advances both ability blends, applies the camera, and owns every
+	 *  [GNLog] line about listen and peek. Split out of Tick for the same reason
+	 *  UpdateSprint was: the FOV and the lean are two writers on one component,
+	 *  and they must not be written from two places. */
+	void UpdateAbilities(float DeltaSeconds);
+
+	/** The single writer of FirstPersonCamera->FieldOfView and
+	 *  FirstPersonCamera->SetRelativeLocation. Called only from
+	 *  UpdateAbilities, and only when the composed value has actually moved, so
+	 *  a level that poses the camera is not fought every frame.
+	 *
+	 *  ⛔ THIS IS A DELIBERATE DEVIATION FROM ui_spec §4.5, and the widget lane
+	 *  needs to know. That table assigns effect #1 (FOV 90 -> 74) to a
+	 *  UWidgetAnimation, while naming `UCameraComponent::FieldOfView` on
+	 *  AGNCharacter::FirstPersonCamera as the property. Both cannot own it: a
+	 *  widget animation and a Tick-driven blend write the same float and the
+	 *  loser flickers. The camera is this class's, so this class owns it, and
+	 *  the vignette widget must animate only its own elements (the edge
+	 *  darkening, the letterbox, the pulse ring). */
+	void UpdateCameraForAbilities();
+
+	/** Kills the beam and fires OnFlashlightToggled + the GameMode hop, with no
+	 *  bDead guard. SetFlashlight() is guarded (a dead player may not toggle the
+	 *  light) but TriggerDeath() must still put the torch out *audibly* — the
+	 *  GDD.md:45 death beat is the light going dark. Before this helper existed
+	 *  the light-off was a silent no-op, because SetFlashlight() early-returns on
+	 *  bDead and TriggerDeath() calls it after latching. One code path, no
+	 *  ordering trap. */
+	void ForceFlashlightOff();
+
+	/** Hearing reports: real AI sense events. */
+	UFUNCTION()
+	void MakeNoiseForAI(float Loudness, FVector Location);
+
+	UPROPERTY()
+	bool bFlashlightOn = false;
+
+	UPROPERTY()
+	bool bListening = false;
+
+	/** Peek is engaged. Requires the light, so it can only ever be true while
+	 *  bFlashlightOn was true when it started — see SetPeeking. */
+	UPROPERTY()
+	bool bPeeking = false;
+
+	UPROPERTY()
+	bool bDead = false;
+
+	// ---------------------------------------------------------------------
+	// Battery state. Seconds of charge, not a fraction, so the drain rate is
+	// literally units-per-second and no conversion is ever done twice.
+	// ---------------------------------------------------------------------
+
+	/** Charge in seconds, 0..FlashlightBatteryCapacity. Filled in BeginPlay so
+	 *  the default always tracks the tunable rather than duplicating it, for
+	 *  the same reason Stamina is (see its declaration below). */
+	float FlashlightBatterySeconds = 0.0f;
+
+	/** Latched when the charge reaches zero. Cleared only by recovery past
+	 *  BatteryRearmFraction or by a battery pickup. Mirrors bStaminaExhausted
+	 *  in shape and for the same reason: `Seconds > 0` as a per-frame gate
+	 *  lets a player machine-gun the switch on a sliver of charge, and a beam
+	 *  that stutters on and off at the frame rate is strobing. */
+	UPROPERTY()
+	bool bBatteryExhausted = false;
+
+	/** Seconds accumulated toward the next dying-bulb noise report. */
+	float DyingNoiseTimer = 0.0f;
+
+	/** Last quantized battery value broadcast to OnBatteryChanged, 0..20, and
+	 *  -1 so the first UpdateFlashlightBattery broadcasts the full gauge. */
+	int32 LastBatteryStep = -1;
+
+	// ---------------------------------------------------------------------
+	// Ability state.
+	// ---------------------------------------------------------------------
+
+	/** 0..1 eased blend for the listening FOV. Driven by
+	 *  FMath::FInterpConstantTo (UnrealMathUtility.h:1490) at
+	 *  1 / ListenEngageSeconds or 1 / ListenReleaseSeconds, which makes the
+	 *  blend reach its target in exactly the authored number of seconds rather
+	 *  than asymptotically approaching it. */
+	float ListenBlend = 0.0f;
+
+	/** 0..1 eased blend for the peek lean. Same mechanism and same reason. */
+	float PeekBlend = 0.0f;
+
+	/** Seconds the current peek has been running, against PeekMaxDuration. */
+	float PeekElapsed = 0.0f;
+
+	/** The camera's own transform before either ability touches it, captured in
+	 *  BeginPlay. Composed, never overwritten: a level that poses the camera in
+	 *  its own Blueprint keeps its pose and the abilities are layered on top. */
+	FVector BaseCameraRelativeLocation = FVector::ZeroVector;
+	float BaseCameraFOV = 90.0f;
+
+	/** The last values written to the camera, so UpdateCameraForAbilities can
+	 *  stay quiet when nothing moved. Without this the blend would write two
+	 *  properties every frame for the whole night. */
+	FVector LastWrittenCameraLocation = FVector::ZeroVector;
+	float LastWrittenCameraFOV = 0.0f;
+
+	/** --- Chase sprint state (GDD §12) ---
+	 *  bChaseGateOpen is the master gate and the only thing that may open
+	 *  sprint. It is written by SetChaseGateOpen and by nothing else — see the
+	 *  ownership block above the public query functions. */
+	UPROPERTY()
+	bool bChaseGateOpen = false;
+
+	/** Shift is down. Meaningless unless bChaseGateOpen. */
+	UPROPERTY()
+	bool bSprintHeld = false;
+
+	/** Sprint is actually being applied this frame. BlueprintPure for the HUD. */
+	UPROPERTY()
+	bool bSprintActive = false;
+
+	/** True once the pool has emptied. Latches, and is what makes the pool a
+	 *  real limit rather than a per-frame test.
+	 *
+	 *  WHY THIS IS NOT JUST `Stamina > 0`. The pre-fix gate was
+	 *  `bSprintActive = bWantsSprint && Stamina > 0.0f`, which is a
+	 *  hysteretic failure of exactly one kind: a player mashing Shift on an
+	 *  empty bar re-enters sprint on the single frame after any recovery tick
+	 *  pushes Stamina off zero, drops it again the frame after, and so on. The
+	 *  body flickers between 240 and 400 cm/s at the frequency of the
+	 *  accumulator, and every one of those frames emits a sprint-loud footstep
+	 *  (0.55 x 3.0 = 1.65), which is above `ChargeHearingThreshold` 0.75. So a
+	 *  player who is too tired to run is repeatedly announcing to the whole park
+	 *  that they are trying to run. Latching until a real reserve is back is
+	 *  what turns the pool into a cost instead of a suggestion. */
+	UPROPERTY()
+	bool bStaminaExhausted = false;
+
+	/** Fraction of the pool that must be back before sprint is allowed again,
+	 *  measured against the pool in force when the lockout began. [PROPOSED]
+	 *  0.35 = 2.1 s of the 6 s CHASE_1 pool: long enough that a player who
+	 *  emptied the bar cannot trickle-sprint their way out of the lockout, short
+	 *  enough that the lockout never outlives the beat it happened in. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Sprint")
+	float SprintResumeStaminaFraction = 0.35f;
+
+	/** Seconds of sprint left, 0..SprintStaminaPool. Filled in BeginPlay so the
+	 *  default always tracks the tunable rather than duplicating it. */
+	float Stamina = 0.0f;
+
+	/** Last quantised value broadcast to OnStaminaChanged, 0..20. -1 forces the
+	 *  first Tick to broadcast the initial full bar. */
+	int32 LastStaminaStep = -1;
+
+	/** Loudness of the last gait whose footstep noise was logged, and -1 before
+	 *  the first one. Drives the gait-transition log only: a sprint step and a
+	 *  walk step are 3.0x apart, so the transition is the informative event,
+	 *  while a per-footstep line would be ~3/s of log for a whole night. */
+	float LastLoggedGaitLoudness = -1.0f;
+
+
+	/** Distance walked between footstep noise emissions. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Noise")
+	float FootstepIntervalDistance = 120.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Noise")
+	float FootstepNoiseLoudness = 0.55f;
+
+	/** Crouch halves emitted noise — hiding behind bushes and crates. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Noise")
+	float CrouchedNoiseMultiplier = 0.45f;
+
+	/** --- Falling (GDD.md:167 «падение = смерть») ---
+	 *
+	 *  GDD.md:167 says falling is death; LEVELS_TOWER_HOMEDAWN_SPEC.md §2.7.4
+	 *  fixes the tolerance at 1.5 m and is explicit that there is NO fall-damage
+	 *  curve — the threshold is binary. So this is a single height, not a ramp.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Movement")
+	float FallDeathHeight = 150.0f;
+
+	/** Noise of a two-foot landing, emitted through MakeNoiseForAI from Landed().
+	 *  This exists because enabling jumping (JumpZVelocity 0 -> 480) would
+	 *  otherwise hand the stealth layer a free verb: a silent hop over a gap
+	 *  beats walking, and LEVEL_BUILD_MASTER.md §1.2 is explicit that a jump
+	 *  must make noise. [PROPOSED] 0.9 sits deliberately between a walk (0.55)
+	 *  and a sprint (1.65), so the audible ordering is
+	 *  crouch 0.2475 < walk 0.55 < land 0.9 < sprint 1.65, and a landing is
+	 *  loud enough to cross ChargeHearingThreshold (0.75) but is not the
+	 *  cataclysm a full sprint is. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Noise")
+	float LandingNoiseLoudness = 0.9f;
+
+	/** Distance the player must be from a noise's ORIGIN for it to be considered
+	 *  a different noise, so the gait-transition log fires once per approach and
+	 *  not once per footstep. [PROPOSED] 100 cm is smaller than the 120 cm
+	 *  FootstepIntervalDistance, so it can never suppress a real transition. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Noise")
+	float FootstepLogCooldownDistance = 100.0f;
+
+	/** Actor Z when the current fall began; Landed() compares against it. */
+	float FallStartZ = 0.0f;
+
+	FVector LastFootstepLocation = FVector::ZeroVector;
+
+	/** Where the last logged footstep was emitted, for the cooldown above. */
+	FVector LastFootstepLogLocation = FVector::ZeroVector;
+};

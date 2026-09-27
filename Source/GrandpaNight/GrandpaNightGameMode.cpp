@@ -1,0 +1,1342 @@
+// Night with Grandpa — GameMode implementation.
+
+#include "GrandpaNightGameMode.h"
+
+#include "Character/GNCharacter.h"
+#include "GNAudioDirector.h"
+#include "GNThreat.h"
+#include "GNShotDirector.h"
+#include "Kismet/GameplayStatics.h"
+#include "NavigationSystem.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
+
+// The project's own log category, declared at GNAudioDirector.h:75. Every line
+// below is prefixed [GNLog] so one grep over Saved/Logs recovers the whole
+// terminal-state history — the same convention GNThreat.cpp uses.
+//
+// Stable per-state name. Not UEnum::GetValueAsString: that resolves
+// StaticEnum<EGNTerminalState>(), which does not link in this module, which is
+// the same reason GNThreat.cpp:26-37 hand-rolls its table.
+//
+// DELIBERATELY NOT NAMED GNTerminalStateName. AGrandpaNightGameMode declares a
+// static member of exactly that name (it is private, so it is not callable from
+// outside, but name lookup inside a member function does not care about
+// access — it finds the member first). A file-static function of the same name
+// would therefore be shadowed at every call site inside this class, and
+// AGrandpaNightGameMode::GNTerminalStateName's own body would resolve to itself.
+// The name differs by one letter for that reason and no other.
+static const TCHAR* GNTerminalStateLabel(EGNTerminalState State)
+{
+	switch (State)
+	{
+	case EGNTerminalState::None:      return TEXT("None");
+	case EGNTerminalState::Jumpscare: return TEXT("Jumpscare");
+	case EGNTerminalState::Death:     return TEXT("Death");
+	case EGNTerminalState::Win:       return TEXT("Win");
+	case EGNTerminalState::Lose:      return TEXT("Lose");
+	default:                          return TEXT("Unknown");
+	}
+}
+
+const TCHAR* AGrandpaNightGameMode::GNTerminalStateName(EGNTerminalState State)
+{
+	return GNTerminalStateLabel(State);
+}
+
+AGrandpaNightGameMode::AGrandpaNightGameMode()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	// Default pawn set in level Blueprint (BP_GNCharacter); keep Character here
+	// so any level can override with a Blueprint child without C++ changes.
+	DefaultPawnClass = AGNCharacter::StaticClass();
+
+	// Set here rather than as a UPROPERTY initializer: a UPROPERTY FName default
+	// is parsed by UHT out of the header text, and FName(TEXT("...")) is a
+	// constructor call rather than a literal UHT can round-trip.
+	JumpscareStingerClip = FName(TEXT("Stinger_Jumpscare"));
+
+	// --- GDD §12 chase beat table (GDD.md:166-170) ---
+	//
+	// Two rows, and they are two different beats rather than one beat twice.
+	// Set here, not as a UPROPERTY initializer, for the same reason as the FName
+	// above plus one more: a TArray of USTRUCTs cannot be written as a UHT
+	// initializer, and building it in the constructor is what makes the values
+	// greppable as literals instead of hiding them behind a default-constructed
+	// array that silently has zero rows.
+	//
+	// CHASE_1 — «подъезд закрыт на замок → 20с погоня через двор к воротам
+	// завода: Дед в Charge, стамина-спринт (Shift только в chase),
+	// heartbeat-музыка» (GDD.md:168).
+	//   Trigger 1.0 h   = the Phase 1->2 handoff the row's own text describes.
+	//   20 s            = verbatim from the GDD.
+	//   Charge          = verbatim ("Дед в Charge"). ChargeSpeed 520 against
+	//                     SprintSpeed 400, so he is 1.3x FASTER than a
+	//                     sprinting player: over 20 s he covers 10 400 cm and
+	//                     the player covers 8 000. That is the design — a
+	//                     chase you cannot win by running. You reach the gates
+	//                     or he catches you.
+	//   pool 6 / rec 12 = 2:1 recovery on open flat ground, so a panicked
+	//                     sprint costs more than a clean one.
+	//   escape 6000 cm  = 60 m from the beat origin, roughly the yard's long
+	//                     axis to the factory gates. NOT reachable by walking
+	//                     the whole beat (240 * 20 = 4800 cm), so the success
+	//                     gate is itself a sprint gate — which is only possible
+	//                     because StartChaseBeat opened the gate.
+	//   lose 4500 / 3 s = GDD.md:170 «Провал погони если Дед потерял
+	//                     (дистанция + время)». Note the direction: it is HE
+	//                     who loses YOU, so the beat punishes running away as
+	//                     hard as it punishes standing still. The 3 s grace
+	//                     stops one corner from ending a 20-second beat.
+	//
+	// CHASE_2 — «вертикальная погоня по башне: Дед лезет следом по лестнице,
+	// Игнат прыгает по настилам, падение = смерть» (GDD.md:169).
+	//   Trigger 3.0 h   = the Phase 3->4 handoff.
+	//   26 s            = longer than CHASE_1, deliberately. CHASE_2's danger
+	//                     is the DROP — FallDeathHeight 150 cm, GNCharacter.h
+	//                     — not the clock, so the beat must outlast the
+	//                     traversal instead of rushing it.
+	//   Stalk, NOT Charge = he climbs a ladder behind you. StalkSpeed 260 is
+	//                     half of ChargeSpeed, and a 520 cm/s endoskeleton on
+	//                     a water-tower ladder is not a chase, it is a bug that
+	//                     leaves no room for the traversal. This is the single
+	//                     most important difference between the two beats:
+	//                     CHASE_1 you outrun the noise, CHASE_2 you cannot
+	//                     outrun him at all — you only have to not fall.
+	//   pool 8 / rec 10 = INVERTED against CHASE_1: bigger pool, faster
+	//                     recovery, because tower decks are short and narrow
+	//                     and you stop constantly. The 2:1 yard recovery would
+	//                     leave a climbing player permanently locked out.
+	//   escape 2400 cm  = six 420 cm deck pitches (GNThreat.h:120), horizontal
+	//                     term ignored — a vertical gate.
+	//   The fall is CHASE_2's OTHER failure and it was already implemented:
+	//   AGNCharacter::Landed -> TriggerDeath above FallDeathHeight. Untouched
+	//   here; UpdateChase resolves the beat as Captured by polling IsDead().
+	ChaseBeatRules.SetNum(2);
+
+	FGNChaseBeatRule& Yard = ChaseBeatRules[0];
+	Yard.TriggerGameHour = 1.0f;
+	Yard.DurationSeconds = 20.0f;
+	Yard.ExpectedThreatState = EGNThreatState::Charge;
+	Yard.StaminaPoolSeconds = 6.0f;
+	Yard.StaminaRecoverySeconds = 12.0f;
+	Yard.EscapeRadiusCm = 6000.0f;
+	Yard.EscapeHeightCm = 0.0f;
+	Yard.LoseDistanceCm = 4500.0f;
+	Yard.LoseGraceSeconds = 3.0f;
+
+	FGNChaseBeatRule& Tower = ChaseBeatRules[1];
+	Tower.TriggerGameHour = 3.0f;
+	Tower.DurationSeconds = 26.0f;
+	Tower.ExpectedThreatState = EGNThreatState::Stalk;
+	Tower.StaminaPoolSeconds = 8.0f;
+	Tower.StaminaRecoverySeconds = 10.0f;
+	Tower.EscapeRadiusCm = 0.0f;
+	Tower.EscapeHeightCm = 2400.0f;
+	Tower.LoseDistanceCm = 3000.0f;
+	Tower.LoseGraceSeconds = 2.0f;
+}
+
+void AGrandpaNightGameMode::BeginPlay()
+{
+	Super::BeginPlay();
+
+	PlayerCharacter = Cast<AGNCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
+	SpawnThreat();
+}
+
+void AGrandpaNightGameMode::SpawnThreat()
+{
+	// ADOPT a hand-placed Grandpa before considering a spawn.
+	//
+	// Levels ship Grandpa as a placed BP_Threat (L_ParkNight's BP_Threat_C_0 is
+	// preserved working state, and it is the instance carrying the per-level
+	// tuning plus the anim overrides). ThreatClass is EditAnywhere with no
+	// default, so on a stock level it is null and this function used to return
+	// immediately — meaning the placed actor never received SetGameMode, its GM
+	// stayed null, and TransitionCheck bailed on its very first line
+	// (`GM ? GM->GetPlayerCharacter() : nullptr`). The antagonist was therefore
+	// completely inert in PIE: no hunting, no state changes, no audio cues.
+	// Spawning a second copy instead would leave the level's copy inert again
+	// and put two Grandpas in the park, so adoption is the only correct path.
+	if (!Threat)
+	{
+		for (TActorIterator<AGNThreat> It(GetWorld()); It; ++It)
+		{
+			Threat = *It;
+			break;
+		}
+		if (Threat)
+		{
+			// A placed actor wins outright, even when ThreatClass is also set:
+			// spawning as well would put two Grandpas in the level.
+			Threat->SetGameMode(this);
+			return;
+		}
+	}
+
+	if (!ThreatClass)
+	{
+		// Nothing placed and no class to spawn (e.g. menu level) — silent night.
+		return;
+	}
+
+	// Snap the requested spawn onto the navmesh before spawning. Same class of
+	// defensive fix as the IsAlreadyBound guard in GNThreat::BeginPlay: every
+	// later MoveToLocation fails from an off-navmesh point, so one bad floor
+	// height in a level would leave Grandpa unable to walk for the whole night.
+	FVector SpawnLocation = ThreatSpawnLocation;
+	if (UNavigationSystemV1* NavSys = UNavigationSystemV1::GetCurrent(GetWorld()))
+	{
+		FNavLocation Projected;
+		if (NavSys->ProjectPointToNavigation(ThreatSpawnLocation, Projected, FVector(ThreatSpawnNavSnapRadius)))
+		{
+			SpawnLocation = Projected.Location;
+		}
+	}
+
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+	Threat = GetWorld()->SpawnActor<AGNThreat>(ThreatClass, SpawnLocation, FRotator(0.0f, 0.0f, 0.0f), Params);
+	if (Threat)
+	{
+		Threat->SetGameMode(this);
+	}
+}
+
+void AGrandpaNightGameMode::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	// The scare beat runs FIRST and ABOVE the night-over early-out below.
+	//
+	// This ordering is load-bearing and is the fix for the scare having no
+	// length. Before this pass, NotifyPlayerDied() ended the night on the spot
+	// (FinishNight(false) -> SetThreatEnabled(false) -> SetActorHiddenInGame(true),
+	// GNThreat.cpp:326-332), so the Grab one-shot that GNThreat.cpp:444 had just
+	// been hoisted to issue was handed to an actor hidden in the same frame —
+	// the exact defect Research/threat_anim_pie_2026-09-27.md F9 measured, and the
+	// one its §5.2 calls "not fixable in C++" because the Blueprint was expected
+	// to un-hide him. It is fixable in C++ and it is fixed here, by giving the
+	// beat a duration instead of having the presentation fight the hide.
+	//
+	// The early-out itself is untouched, and that is deliberate: once the player
+	// is dead the night clock must stop, or a six-minute night could tick
+	// through to 6:00 during the scare and produce a WIN on the same frame as a
+	// death. The win/lose latch enforces the same thing a second time, from the
+	// other side.
+	if (TerminalState == EGNTerminalState::Jumpscare)
+	{
+		TickJumpscare(DeltaSeconds);
+	}
+
+	// The GDD §12 chase runs in the same place, for the same structural reason.
+	//
+	// A chase has to be able to RESOLVE after the night has a result. If he
+	// catches you mid-beat, the scare starts, bNotifiedDeath latches, and the
+	// early-out below starts refusing everything — so a chase polled below that
+	// gate would sit open forever, the player's sprint gate would stay open with
+	// it, and the one chase outcome a PIE run most needs to see is the one that
+	// can never be logged. UpdateChase resolves that as EGNChaseOutcome::Captured
+	// by polling PlayerCharacter->IsDead(), the same pattern
+	// AGNThreat::TransitionCheck uses (GNThreat.cpp:880), which also means this
+	// half needs no cooperation from NotifyPlayerDied and cannot be broken by
+	// however that function is shaped.
+	UpdateChase(DeltaSeconds);
+
+	if (bNightOver || bNotifiedDeath)
+	{
+		return;
+	}
+
+	// A non-positive rate makes `DeltaSeconds / RealSecondsPerGameHour` an
+	// infinity or a NaN, and CurrentGameHour then compares `>= 6.0f` true on the
+	// very first frame: a night that ends instantly and calls itself a win. One
+	// EditAnywhere float is all it takes, so the divide is guarded rather than
+	// trusted. Warned once, because this is a configuration mistake and 60
+	// identical warnings a second would bury the log.
+	if (RealSecondsPerGameHour <= 0.0f)
+	{
+		if (!bLoggedBadClockRate)
+		{
+			bLoggedBadClockRate = true;
+			UE_LOG(LogGNLog, Warning, TEXT("[GNLog] night clock stalled: RealSecondsPerGameHour=%.3f is not positive — the night will not reach 6:00 until it is fixed (GameMode.cpp Tick)."),
+				RealSecondsPerGameHour);
+		}
+		return;
+	}
+
+	// Advance the night clock: midnight (0h) to sunrise (6h).
+	//
+	// TIME based, not frame-count based, and that is the answer to "is the dawn
+	// timer frame-rate dependent?": it is not. Every frame contributes its own
+	// DeltaSeconds, so a 2.5 s hitch and forty 0.0625 s frames advance the night
+	// by the same amount, and the six-hour night lasts
+	// `6 * RealSecondsPerGameHour` seconds of WALL time whatever the frame rate.
+	// At the shipped default of 60.0 that is 360 s — six real minutes, which is
+	// what "FNAF pace" means in the header comment and what
+	// GDD.md:44 («фаза 2 — реальные 8 минут до 6:00») is a separate, larger
+	// number this project has not adopted. UNVERIFIED against a measured night:
+	// what would settle it is the S22/S23 `measured_total` in the harness, which
+	// compares the wall clock against `RealSecondsPerGameHour * 6`.
+	CurrentGameHour += DeltaSeconds / RealSecondsPerGameHour;
+
+	// The same DeltaSeconds into a seconds accumulator, so every terminal log
+	// line can report a real elapsed figure that is independent of the rate —
+	// the harness changes RealSecondsPerGameHour mid-night
+	// (verify_loop.py:1518-1519), which would make anything derived from
+	// CurrentGameHour disagree with the wall clock it claims to describe.
+	NightElapsedSeconds += DeltaSeconds;
+
+	CheckHourBoundary();
+
+	// GDD §12 trigger check. Below CheckHourBoundary so it reads the clock this
+	// frame advanced rather than last frame's, and above the dawn test so a beat
+	// whose trigger sits near 6:00 gets its chance before the night resolves.
+	CheckChaseTriggers();
+
+	// Proximity tier is a distance read, so it has to be sampled — a state
+	// change alone is not enough, because he closes distance while staying in
+	// one state. RefreshProximityTier only fires the event on an actual change.
+	RefreshProximityTier();
+
+	if (CurrentGameHour >= 6.0f)
+	{
+		// Exactly one win, however the frames land. Two independent reasons, and
+		// the second is the load-bearing one:
+		//   * CurrentGameHour is monotone and only ever grows, so the first frame
+		//     past 6.0 is the only frame that satisfies the test;
+		//   * ResolveWin latches bNightOver, and Tick returns on bNightOver from
+		//     the next frame on. Even a caller that reached ResolveWin by hand,
+		//     or a hitch that lands three game-hours in one frame, cannot produce
+		//     a second transition.
+		ResolveWin(FName(TEXT("dawn_timer")));
+	}
+}
+
+void AGrandpaNightGameMode::TickJumpscare(float DeltaSeconds)
+{
+	JumpscareElapsed += DeltaSeconds;
+
+	if (JumpscareElapsed < JumpscareDuration)
+	{
+		return;
+	}
+
+	// A negative or zero duration would make this fire on the first frame, which
+	// is legal but means the beat is not a beat. The UPROPERTY clamps at 0.05,
+	// but a clamp is editor-side and a C++ caller can assign the member directly.
+	const float Overshoot = JumpscareElapsed - JumpscareDuration;
+
+	// The hand-off. "Definite" is the whole point: the beat is not a timer that
+	// might be interrupted, it is a state transition with a destination, and the
+	// destination is the death beat. Overshoot is carried so a hitch does not
+	// silently add dead time to the night.
+	CommitDeath(FName(TEXT("jumpscare_handoff")));
+
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] night beat jumpscare complete duration=%.3fs overshoot=%.3fs handed_off_to=Death"),
+		JumpscareDuration, Overshoot);
+}
+
+void AGrandpaNightGameMode::BeginJumpscare(FName Trigger)
+{
+	// --- Guard 1: a result is already latched. ---
+	// This is the mutual-exclusion half, and it is the FIRST check on purpose.
+	// Dying after the sun has come up must not overwrite a win, and the scare is
+	// the only path that would try to.
+	//
+	// NOTE WHAT IS DELIBERATELY NOT CHECKED HERE: bNotifiedDeath. An earlier
+	// draft did, and it was a guaranteed-false guard rather than a subtle one —
+	// NotifyPlayerDied() sets bNotifiedDeath BEFORE calling this function, so
+	// every legitimate call arrived already latched and the beat never started.
+	// bNotifiedDeath is the re-entrancy latch for NotifyPlayerDied itself; the
+	// beat's own idempotency is Guard 2, and between them a second entry is
+	// refused on both the C++ path (the latch) and the Blueprint path (the state).
+	if (bNightOver)
+	{
+		LogTerminalRefused(TEXT("BeginJumpscare"), TEXT("night_already_has_a_result"));
+		return;
+	}
+
+	// --- Guard 2: a terminal state is already in progress. ---
+	// Idempotency proper: entering the beat twice must be a no-op, not a
+	// restart, or a caller that fires on a timer would hold the beat open
+	// forever and the death would never land.
+	if (TerminalState != EGNTerminalState::None)
+	{
+		LogTerminalRefused(TEXT("BeginJumpscare"), TEXT("terminal_state_already_set"));
+		return;
+	}
+
+	// --- Guard 3: the world is going away. ---
+	// HANDLED, not suppressed: the state latches and the line is written, so the
+	// log still records that a death was committed during teardown, but the
+	// presentation below is skipped because a camera fade and a queued audio
+	// clip both need a live world. See the comment on IsWorldUnavailable().
+	const bool bTeardown = IsWorldUnavailable();
+
+	TerminalState = EGNTerminalState::Jumpscare;
+	JumpscareElapsed = 0.0f;
+
+	// A zero-length beat is legal but is not a beat, and it is the shape a
+	// mis-set duration takes. Clamped to the property's own floor rather than
+	// rejected, so a designer who types 0 still gets the scare.
+	const float BeatSeconds = FMath::Max(JumpscareDuration, 0.05f);
+
+	// Log BEFORE the presentation, for the same reason GNThreat::SetState plays
+	// the voice cue before running the death path (GNThreat.cpp:242-243): a
+	// presentation call that faults or blocks must not be able to swallow the
+	// evidence that the beat started. The distance fields are the reachability
+	// evidence — they are what distinguishes "he closed to AttackDistance" from
+	// "he was placed there and never moved", which is the S13_THREAT_NAV
+	// failure this harness is most likely to hit.
+	{
+		float DistanceToThreat = -1.0f;
+		float AttackDistance = -1.0f;
+		if (Threat && PlayerCharacter)
+		{
+			DistanceToThreat = FVector::Dist(Threat->GetActorLocation(), PlayerCharacter->GetActorLocation());
+			AttackDistance = Threat->AttackDistance;
+		}
+		LogTerminal(EGNTerminalState::Jumpscare, *Trigger.ToString(), TEXT("Pending"));
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] night beat jumpscare duration=%.3fs dist_to_threat=%.1fcm attack_distance=%.1fcm threat=%s player=%s teardown=%d"),
+			BeatSeconds, DistanceToThreat, AttackDistance,
+			Threat ? *Threat->GetName() : TEXT("None"),
+			PlayerCharacter ? *PlayerCharacter->GetName() : TEXT("None"),
+			bTeardown ? 1 : 0);
+	}
+
+	if (bTeardown)
+	{
+		// The beat still hands off, because the hand-off is bookkeeping and
+		// bookkeeping works in a dying world. CommitDeath is reached from
+		// TickJumpscare on the next frame, and if this world never ticks again
+		// the night simply ends with the log saying exactly that.
+		return;
+	}
+
+	// Order: clear the cutscene, then camera, then audio, then the Blueprint
+	// hook. A cutscene has to be gone before the camera is touched, or the
+	// director's RestoreViewTarget would immediately undo the snap below.
+	ClearLiveCutscene();
+	PlayJumpscareCameraAction();
+	PlayJumpscareStinger();
+
+	// C++ first, Blueprint second — the same ordering contract as
+	// GNThreat::SetState, where PlayAnimForState runs at :444 and OnStateChanged
+	// at :501.
+	OnJumpscareStarted(BeatSeconds);
+}
+
+void AGrandpaNightGameMode::CommitDeath(FName Trigger)
+{
+	// The hand-off target. Legal from exactly two places: out of the scare beat,
+	// which is the normal path, or straight from None when a caller has no beat
+	// to run. Anything else is a double entry.
+	if (TerminalState != EGNTerminalState::Jumpscare && TerminalState != EGNTerminalState::None)
+	{
+		LogTerminalRefused(TEXT("CommitDeath"), TEXT("death_already_committed_or_night_already_resolved"));
+		return;
+	}
+
+	// A win already latched means the sun came up first. The scare is refused
+	// earlier (BeginJumpscare guard 2) but a direct CommitDeath would arrive
+	// here, so the check is repeated rather than assumed.
+	if (bNightOver)
+	{
+		LogTerminalRefused(TEXT("CommitDeath"), TEXT("night_already_has_a_result"));
+		return;
+	}
+
+	TerminalState = EGNTerminalState::Death;
+
+	// The line for the DEATH BEAT. It deliberately does NOT carry the
+	// "night failed" prose: that prose is the RESULT, it is emitted once by
+	// ResolveLose below, and putting it on both lines would make a grep for
+	// results count one death twice.
+	LogTerminal(EGNTerminalState::Death, *Trigger.ToString(), TEXT("Caught"));
+
+	// The fade out of the scare, per ui_spec_2026-09-27.md §3.5: red, then 1.2 s
+	// to black, and the document is explicit that cutting instantly throws the
+	// scare away and reads as a crash.
+	if (!IsWorldUnavailable())
+	{
+		PlayDeathFadeToBlack();
+	}
+
+	// Presentation hook, C++-first. Fires once because the guard above refuses
+	// every second entry.
+	//
+	// THE ORDERING HERE IS THE CONTRACT, and it is worth stating because Death
+	// is a state that does not persist. A Blueprint implementing this event reads
+	// GetTerminalState() == Death, and by the time anything runs after this
+	// function returns, ResolveLose below has already overwritten it with Lose.
+	// So: Death is what a death screen sees from inside its own hook, and the
+	// log line above is where it stays readable afterwards. Being caught IS the
+	// loss, and collapsing the two is why there is only ever one path to a
+	// result — CommitDeath calls ResolveLose itself.
+	OnDeathCommitted();
+
+	// A death is a loss. Same function the pre-pass code called directly from
+	// NotifyPlayerDied, so the night's result is recorded through one path only.
+	ResolveLose(Trigger);
+}
+
+void AGrandpaNightGameMode::ResolveWin(FName Trigger)
+{
+	// THE win/lose latch. Both resolvers test it and neither ever clears it, so
+	// the pair is mutually exclusive by construction rather than by
+	// convention, and both are idempotent: the second call is a no-op.
+	if (bNightOver)
+	{
+		LogTerminalRefused(TEXT("ResolveWin"), TEXT("night_already_has_a_result"));
+		return;
+	}
+
+	// A death beat in progress is a loss in progress. Refusing here is what
+	// stops a night that reached 6:00 in the same frame the player died from
+	// reporting a win.
+	if (TerminalState == EGNTerminalState::Jumpscare || TerminalState == EGNTerminalState::Death)
+	{
+		LogTerminalRefused(TEXT("ResolveWin"), TEXT("a_death_beat_is_in_progress"));
+		return;
+	}
+
+	// The result. Logged before the broadcast, so the evidence survives a
+	// Blueprint that faults inside its own event handler.
+	LogTerminal(EGNTerminalState::Win, *Trigger.ToString(), TEXT("Survived"));
+
+	// The terminal state is set before FinishNight, so anything FinishNight
+	// triggers — including a Blueprint event it fires — already reads Win and
+	// not None. A win screen that asks "what happened?" during OnNightSurvived
+	// gets the right answer.
+	TerminalState = EGNTerminalState::Win;
+	FinishNight(true);
+}
+
+void AGrandpaNightGameMode::ResolveLose(FName Trigger)
+{
+	// The same single latch as ResolveWin. Idempotent and mutually exclusive by
+	// the same construction.
+	if (bNightOver)
+	{
+		LogTerminalRefused(TEXT("ResolveLose"), TEXT("night_already_has_a_result"));
+		return;
+	}
+
+	// THE result line. This is one of the two the harness greps for: the prose
+	// "night failed" (lower-case, space-separated) and the exact event name
+	// "OnNightFailed". Both are required because
+	// verify_loop.py:1506 tests `"OnNightFailed" in l` OR
+	// `"night failed" in l.lower()`, and the second of those is a raw substring
+	// test on the lower-cased line, not the whitespace-insensitive LogCursor.has().
+	LogTerminal(EGNTerminalState::Lose, *Trigger.ToString(), TEXT("Caught"));
+
+	TerminalState = EGNTerminalState::Lose;
+	FinishNight(false);
+}
+
+void AGrandpaNightGameMode::CheckHourBoundary()
+{
+	const int32 Hour = FMath::FloorToInt(CurrentGameHour);
+	if (Hour > LastAnnouncedHour)
+	{
+		LastAnnouncedHour = Hour;
+		OnGameHourPassed(Hour);
+	}
+}
+
+float AGrandpaNightGameMode::GetNightProgress() const
+{
+	return FMath::Clamp(CurrentGameHour / 6.0f, 0.0f, 1.0f);
+}
+
+EGNNightOutcome AGrandpaNightGameMode::GetNightOutcome() const
+{
+	// Derived, not stored, and deliberately so: Win and Lose are the two states
+	// ResolveWin and ResolveLose latch, neither is ever replaced (both resolvers
+	// refuse once bNightOver is set), and Death is always immediately followed by
+	// Lose. A second stored variable could disagree with the state; this cannot.
+	//
+	// Note what this is NOT derived from: bNightOver alone would be true for both
+	// outcomes, and the player's IsDead() is not consulted either, because a
+	// player can be dead in a night whose clock had already passed 6:00 — the
+	// result is whichever resolver latched first, and this says so.
+	switch (TerminalState)
+	{
+	case EGNTerminalState::Win:
+		return EGNNightOutcome::Survived;
+	case EGNTerminalState::Lose:
+		return EGNNightOutcome::Caught;
+	case EGNTerminalState::None:
+	case EGNTerminalState::Jumpscare:
+	case EGNTerminalState::Death:
+	default:
+		return EGNNightOutcome::None;
+	}
+}
+
+// ===========================================================================
+// GDD §12 — ПОГОНИ. The whole chase state machine.
+//
+// BEFORE THIS PASS NONE OF THIS EXISTED. The module had no trigger, no
+// duration, no threat-state mapping and no failure test for either of the two
+// beats GDD.md:168-169 names. What it had instead was AGNCharacter's private
+// bChaseActive, defaulting to false, whose only writer was a BlueprintCallable
+// setter with no C++ caller and no reference in Content/. The consequence was
+// not a missing wire but a missing feature: with the gate shut, sprint never
+// engaged, the emitted footstep loudness topped out at walk 0.55, and 0.55 is
+// below AGNThreat::ChargeHearingThreshold 0.75 (GNThreat.h:67) — so Charge
+// itself was unreachable from footsteps and the whole chase vocabulary was
+// dead code wearing a working feature's name.
+//
+// Ownership is argued at length in the header. The short form: the GameMode
+// owns the gate because the gate's value is a level-design fact and this class
+// is the only object holding the clock, the threat and the player; the
+// character owns stamina because stamina is the body and its Tick already
+// integrates it and writes MaxWalkSpeed. One writer, and it is not a Blueprint.
+// ===========================================================================
+
+const TCHAR* AGrandpaNightGameMode::GNChaseBeatName(EGNChaseBeat Beat)
+{
+	// Hand-rolled for the same reason GNThreat.cpp:26 hand-rolled
+	// GNThreatStateName: UEnum::GetValueAsString resolves StaticEnum<T>(), which
+	// does not link in this module, and a table also pins one stable string per
+	// beat for the PIE greps.
+	switch (Beat)
+	{
+	case EGNChaseBeat::YardSprint: return TEXT("CHASE_1_YardSprint");
+	case EGNChaseBeat::TowerClimb: return TEXT("CHASE_2_TowerClimb");
+	case EGNChaseBeat::None:
+	default:                        return TEXT("None");
+	}
+}
+
+static const TCHAR* GNChaseOutcomeName(EGNChaseOutcome Outcome)
+{
+	// File-static, NOT a member: the class already declares a static member named
+	// GNTerminalStateName, and a file-static of a colliding name is shadowed at
+	// every call site inside a member function. Different name, no collision —
+	// but the reasoning is recorded because it is the trap the sibling function
+	// documents at the top of this file.
+	switch (Outcome)
+	{
+	case EGNChaseOutcome::Escape:   return TEXT("Escape");
+	case EGNChaseOutcome::LosesHim: return TEXT("LosesHim");
+	case EGNChaseOutcome::Timeout:  return TEXT("Timeout");
+	case EGNChaseOutcome::Captured: return TEXT("Captured");
+	case EGNChaseOutcome::None:
+	default:                        return TEXT("None");
+	}
+}
+
+/**
+ * The threat's live state as a stable string, for the chase log lines.
+ *
+ * AGNThreat cannot be asked for this: GNThreat.cpp:26-37 hand-rolls
+ * GNThreatStateName as a FILE-static, so there is no exported symbol to call, and
+ * re-deriving the enum by hand here would be a second table that can drift. The
+ * nested ternary is therefore written out once, here, and the two chase log
+ * lines both call this — which is the same discipline the sibling
+ * GNTerminalStateLabel applies, and the reason it is a function rather than
+ * inline in two UE_LOG calls.
+ *
+ * Returns None for a null threat, so a beat that opened before SpawnThreat
+ * adopted anybody still logs a complete line.
+ */
+static const TCHAR* GNChaseThreatStateName(const AGNThreat* InThreat)
+{
+	if (InThreat == nullptr)
+	{
+		return TEXT("None");
+	}
+
+	switch (InThreat->GetThreatState())
+	{
+	case EGNThreatState::Wander:  return TEXT("Wander");
+	case EGNThreatState::Stalk:   return TEXT("Stalk");
+	case EGNThreatState::Charge:  return TEXT("Charge");
+	case EGNThreatState::Attack:  return TEXT("Attack");
+	case EGNThreatState::Retreat: return TEXT("Retreat");
+	default:                      return TEXT("Unknown");
+	}
+}
+
+const FGNChaseBeatRule* AGrandpaNightGameMode::FindChaseBeatRule(EGNChaseBeat Beat) const
+{
+	// The index is the beat's ordinal, which is a coincidence of the two default
+	// rows and is NOT relied on: a level that reorders or trims ChaseBeatRules in
+	// the Details panel gets nullptr for the beats it no longer has, and
+	// CheckChaseTriggers skips a null rule rather than reading a shifted row.
+	// This is why the fired-record below is index-keyed to the array and not to
+	// the enum.
+	const int32 Index = static_cast<int32>(Beat);
+	return ChaseBeatRules.IsValidIndex(Index) ? &ChaseBeatRules[Index] : nullptr;
+}
+
+float AGrandpaNightGameMode::GetChaseContactDistance() const
+{
+	if (!Threat || !PlayerCharacter)
+	{
+		return 0.0f;
+	}
+	return FVector::Dist(Threat->GetActorLocation(), PlayerCharacter->GetActorLocation());
+}
+
+float AGrandpaNightGameMode::GetChaseProgress() const
+{
+	const FGNChaseBeatRule* Rule = FindChaseBeatRule(ActiveChaseBeat);
+	if (Rule == nullptr || Rule->DurationSeconds <= 0.0f)
+	{
+		return 0.0f;
+	}
+	return FMath::Clamp(ChaseElapsedSeconds / Rule->DurationSeconds, 0.0f, 1.0f);
+}
+
+void AGrandpaNightGameMode::CheckChaseTriggers()
+{
+	// The fired-record is sized HERE rather than in the constructor or BeginPlay,
+	// and that is not laziness. ChaseBeatRules is EditAnywhere and Blueprint-
+	// readable, so a level is free to trim it, extend it, or reorder it — at
+	// load, or from a console mid-night. Re-syncing on a size mismatch means the
+	// record can never be indexed out of range and can never silently address the
+	// wrong row, and a table that grew gets fresh unfired rows rather than
+	// inheriting the previous table's bookkeeping.
+	//
+	// The cost is one integer compare per frame, which is not a cost.
+	if (ChaseBeatsFired.Num() != ChaseBeatRules.Num())
+	{
+		ChaseBeatsFired.SetNumZeroed(ChaseBeatRules.Num());
+	}
+
+	// Two comparisons per frame against a clock that only grows. Each row of
+	// ChaseBeatRules whose TriggerGameHour the night has reached, and which has
+	// not fired, opens that beat — so adding a third beat is a data edit, not a
+	// code edit, and retiring one is a negative trigger hour.
+	for (int32 Index = 0; Index < ChaseBeatRules.Num(); ++Index)
+	{
+		if (ChaseBeatsFired[Index])
+		{
+			continue;
+		}
+
+		// An index only names a beat if it is one. EGNChaseBeat has exactly
+		// three enumerators, so a level that appends a third row to
+		// ChaseBeatRules lands here with an index that casts to a value the enum
+		// does not have — and GNChaseBeatName would print "None" for a beat that
+		// is very much running. Refused loudly instead, once, and the row is
+		// marked fired so the warning does not repeat 60 times a second. A real
+		// third beat means adding the enumerator, which is a one-line header
+		// edit and is deliberately not something a row count can do alone.
+		if (Index < static_cast<int32>(EGNChaseBeat::None) || Index > static_cast<int32>(EGNChaseBeat::TowerClimb))
+		{
+			ChaseBeatsFired[Index] = true;
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] chase trigger REFUSED index=%d reason=no-enumerator (EGNChaseBeat has 3 values; row %d of ChaseBeatRules has no name). Add the enumerator to the header."),
+				Index, Index);
+			continue;
+		}
+
+		const FGNChaseBeatRule& Rule = ChaseBeatRules[Index];
+		if (Rule.TriggerGameHour < 0.0f)
+		{
+			// Explicitly retired by the level. Marked fired so it is not
+			// re-examined 60 times a second for the rest of the night.
+			ChaseBeatsFired[Index] = true;
+			continue;
+		}
+
+		if (CurrentGameHour >= Rule.TriggerGameHour)
+		{
+			ChaseBeatsFired[Index] = true;
+			StartChaseBeat(static_cast<EGNChaseBeat>(Index));
+		}
+	}
+}
+
+void AGrandpaNightGameMode::StartChaseBeat(EGNChaseBeat Beat)
+{
+	const FGNChaseBeatRule* Rule = FindChaseBeatRule(Beat);
+	if (Rule == nullptr)
+	{
+		// A level that trimmed the table down and left a trigger pointing at a
+		// row that no longer exists. Logged, not fatal: the night still runs.
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] chase start REFUSED beat=%s reason=no-rule-row (ChaseBeatRules has %d rows)"),
+			GNChaseBeatName(Beat), ChaseBeatRules.Num());
+		return;
+	}
+
+	// One beat at a time. A second trigger while a beat is open (a level
+	// shortening the night so both handoffs land inside one run, say) refuses
+	// rather than replacing: swapping the gate out from under a player who is
+	// mid-sprint is the sort of thing that looks like a bug because it is one.
+	if (IsChaseActive())
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] chase start REFUSED beat=%s reason=already-active activeBeat=%s"),
+			GNChaseBeatName(Beat), GNChaseBeatName(ActiveChaseBeat));
+		return;
+	}
+
+	ActiveChaseBeat = Beat;
+	ChaseElapsedSeconds = 0.0f;
+	ChaseOutOfContactSeconds = 0.0f;
+	// The origin is the PLAYER at the moment the beat opens, not the threat and
+	// not the beat's author. Every escape gate is measured from here, so this is
+	// the only definition of "the gates" that does not need a level to hand one
+	// over — and it is the one that scales if a designer moves the trigger.
+	// AGameModeBase declares HIDE_ACTOR_TRANSFORM_FUNCTIONS(), so there is no
+	// GameMode location to ask for. With no pawn yet the only honest origin is
+	// the world origin, and a chase that opens before a pawn exists has no
+	// player-relative gate to measure against anyway.
+	ChaseOrigin = PlayerCharacter ? PlayerCharacter->GetActorLocation() : FVector::ZeroVector;
+
+	if (PlayerCharacter)
+	{
+		// The profile goes on BEFORE the refill, so a player who entered CHASE_2
+		// with 2 s left in a 6 s pool is rescaled into the 8 s pool by fraction
+		// (SetSprintStaminaProfile scales, it does not top up) and then refilled
+		// — starting a beat at full is correct, and starting it at a third of a
+		// pool nobody can navigate a tower with is not.
+		PlayerCharacter->SetSprintStaminaProfile(Rule->StaminaPoolSeconds, Rule->StaminaRecoverySeconds);
+		PlayerCharacter->RefillSprintStamina();
+
+		// THE ONE WRITER. AGNCharacter::SetChaseGateOpen is not a UFUNCTION and
+		// is called from this function and EndChaseBeat and nowhere else, which
+		// is what makes "is sprint reachable?" a question with an answer.
+		PlayerCharacter->SetChaseGateOpen(true);
+	}
+
+	// Both positions on the start line, plus what the threat is ACTUALLY doing
+	// beside what the beat expects. A PIE reader gets trigger, geometry and
+	// expected-vs-actual from one grep, and a mismatch is visible rather than
+	// inferred.
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] chase start beat=%s trigger=clock-%.2fh elapsed=%.1fs player=(%.0f,%.0f,%.0f) threat=(%.0f,%.0f,%.0f) contact=%.0fcm threatState=%s expectedState=%s pool=%.1fs recovery=%.1fs escape=%.0fcm/%.0fcm lose=%.0fcm/%.1fs gate=1"),
+		GNChaseBeatName(Beat),
+		Rule->TriggerGameHour,
+		NightElapsedSeconds,
+		ChaseOrigin.X, ChaseOrigin.Y, ChaseOrigin.Z,
+		Threat ? Threat->GetActorLocation().X : 0.0,
+		Threat ? Threat->GetActorLocation().Y : 0.0,
+		Threat ? Threat->GetActorLocation().Z : 0.0,
+		GetChaseContactDistance(),
+		GNChaseThreatStateName(Threat),
+		Rule->ExpectedThreatState == EGNThreatState::Charge ? TEXT("Charge") : TEXT("Stalk"),
+		Rule->StaminaPoolSeconds,
+		Rule->StaminaRecoverySeconds,
+		Rule->EscapeRadiusCm,
+		Rule->EscapeHeightCm,
+		Rule->LoseDistanceCm,
+		Rule->LoseGraceSeconds);
+
+	OnChaseBeatStarted(Beat);
+}
+
+void AGrandpaNightGameMode::EndChaseBeat(EGNChaseOutcome Outcome)
+{
+	if (!IsChaseActive())
+	{
+		return;
+	}
+
+	const EGNChaseBeat Finished = ActiveChaseBeat;
+	const FGNChaseBeatRule* Rule = FindChaseBeatRule(Finished);
+
+	ActiveChaseBeat = EGNChaseBeat::None;
+	LastChaseBeat = Finished;
+	LastChaseOutcome = Outcome;
+
+	if (PlayerCharacter)
+	{
+		PlayerCharacter->SetChaseGateOpen(false);
+	}
+
+	// The other half of the evidence pair with `chase start`: same two positions,
+	// the elapsed figure, the outcome, and the threat's state at the end. A chase
+	// you cannot grep for is not evidence, and an outcome you cannot attribute to
+	// a geometry is not a verdict.
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] chase end beat=%s outcome=%s elapsed=%.2fs of %.1fs player=(%.0f,%.0f,%.0f) threat=(%.0f,%.0f,%.0f) contact=%.0fcm threatState=%s outOfContact=%.2fs stamina=%.2f/%.2f gate=0"),
+		GNChaseBeatName(Finished),
+		GNChaseOutcomeName(Outcome),
+		ChaseElapsedSeconds,
+		Rule ? Rule->DurationSeconds : 0.0f,
+		PlayerCharacter ? PlayerCharacter->GetActorLocation().X : 0.0,
+		PlayerCharacter ? PlayerCharacter->GetActorLocation().Y : 0.0,
+		PlayerCharacter ? PlayerCharacter->GetActorLocation().Z : 0.0,
+		Threat ? Threat->GetActorLocation().X : 0.0,
+		Threat ? Threat->GetActorLocation().Y : 0.0,
+		Threat ? Threat->GetActorLocation().Z : 0.0,
+		GetChaseContactDistance(),
+		GNChaseThreatStateName(Threat),
+		ChaseOutOfContactSeconds,
+		PlayerCharacter ? PlayerCharacter->GetSprintStaminaSeconds() : 0.0,
+		PlayerCharacter ? PlayerCharacter->GetSprintStaminaPoolSeconds() : 0.0);
+
+	// The other stairwell: the next beat must not inherit this one's bookkeeping.
+	ChaseOutOfContactSeconds = 0.0f;
+
+	OnChaseBeatResolved(Finished, Outcome);
+}
+
+void AGrandpaNightGameMode::UpdateChase(float DeltaSeconds)
+{
+	if (!IsChaseActive())
+	{
+		return;
+	}
+
+	const FGNChaseBeatRule* Rule = FindChaseBeatRule(ActiveChaseBeat);
+	if (Rule == nullptr)
+	{
+		// The table was edited down mid-night from a console. Close the beat
+		// rather than leave the gate open with no rule to close it.
+		EndChaseBeat(EGNChaseOutcome::Timeout);
+		return;
+	}
+
+	ChaseElapsedSeconds += DeltaSeconds;
+
+	// --- Capture, by polling the player's own latch ---
+	//
+	// Not a call into NotifyPlayerDied, deliberately: that function is the
+	// terminal-state owner's and this pass does not get to decide its shape.
+	// IsDead() is already public BlueprintPure on AGNCharacter and
+	// GNThreat::TransitionCheck reads it the same way (GNThreat.cpp:880), so
+	// this resolves correctly whatever the death path looks like internally.
+	if (!PlayerCharacter || PlayerCharacter->IsDead())
+	{
+		EndChaseBeat(EGNChaseOutcome::Captured);
+		return;
+	}
+
+	const FVector PlayerLoc = PlayerCharacter->GetActorLocation();
+
+	// --- Success ---
+	//
+	// Two shapes, told apart by the rule rather than by a second enum. A
+	// non-zero EscapeHeightCm is a vertical gate and the horizontal term is
+	// ignored outright: on a tower, standing six decks up but still under the
+	// ladder you came up is not an escape, and a radial test would call it one.
+	if (Rule->EscapeHeightCm > 0.0f)
+	{
+		if ((PlayerLoc.Z - ChaseOrigin.Z) >= Rule->EscapeHeightCm)
+		{
+			EndChaseBeat(EGNChaseOutcome::Escape);
+			return;
+		}
+	}
+	else if (Rule->EscapeRadiusCm > 0.0f
+		&& FVector::Dist2D(PlayerLoc, ChaseOrigin) >= Rule->EscapeRadiusCm)
+	{
+		EndChaseBeat(EGNChaseOutcome::Escape);
+		return;
+	}
+
+	// --- Failure: he lost you (GDD.md:170) ---
+	//
+	// Player-to-threat, and the direction matters. The GDD says the chase FAILS
+	// if GRANDPA loses YOU, so a wide gap is the loss, not the win. That inverts
+	// the obvious reading and it is what makes the beat a decision rather than a
+	// footrace: sprint for the gates to escape, but not so far that you break
+	// contact. The grace period is what stops a single corner from ending it.
+	//
+	// A missing threat does not count as out of contact. If he failed to adopt
+	// or spawn, "he is far away" is a bug in SpawnThreat, and resolving the beat
+	// as LosesHim would report a gameplay outcome for a setup failure.
+	if (Threat && GetChaseContactDistance() > Rule->LoseDistanceCm)
+	{
+		ChaseOutOfContactSeconds += DeltaSeconds;
+		if (ChaseOutOfContactSeconds >= Rule->LoseGraceSeconds)
+		{
+			EndChaseBeat(EGNChaseOutcome::LosesHim);
+			return;
+		}
+	}
+	else
+	{
+		ChaseOutOfContactSeconds = 0.0f;
+	}
+
+	// --- Timeout ---
+	//
+	// Last, and only after the other three, so a beat that both reaches the
+	// gates and expires on the same frame resolves as the escape it was.
+	if (ChaseElapsedSeconds >= Rule->DurationSeconds)
+	{
+		EndChaseBeat(EGNChaseOutcome::Timeout);
+	}
+}
+
+float AGrandpaNightGameMode::GetJumpscareRemaining() const
+{
+	if (TerminalState != EGNTerminalState::Jumpscare)
+	{
+		return 0.0f;
+	}
+	return FMath::Max(JumpscareDuration - JumpscareElapsed, 0.0f);
+}
+
+void AGrandpaNightGameMode::NotifyFlashlightToggled(bool bOn, FVector PlayerLocation, FVector PlayerForward)
+{
+	if (Threat)
+	{
+		Threat->OnPlayerFlashlight(bOn, PlayerLocation, PlayerForward);
+	}
+}
+
+void AGrandpaNightGameMode::NotifyPlayerDied()
+{
+	// Re-entrancy latch, set BEFORE anything else so a re-entrant call from
+	// inside the beat cannot get past it. Two callers reach this in the same
+	// frame in the ordinary case: AGNCharacter::TriggerDeath (GNCharacter.cpp:601)
+	// and GNThreat::SetState(Attack)'s own fallback for the no-pawn case
+	// (GNThreat.cpp:480-487).
+	if (bNotifiedDeath)
+	{
+		LogTerminalRefused(TEXT("NotifyPlayerDied"), TEXT("death_path_already_ran"));
+		return;
+	}
+	bNotifiedDeath = true;
+
+	// Not FinishNight(false) any more. That call ended the night in the same
+	// frame the lunge was issued, which is precisely what made the Grab
+	// one-shot unrenderable (Research/threat_anim_pie_2026-09-27.md F9). The
+	// scare beat now runs first and hands off to CommitDeath -> ResolveLose, so
+	// the night's result is still recorded — one path, just not instantaneously.
+	BeginJumpscare(FName(TEXT("threat_attack")));
+}
+
+void AGrandpaNightGameMode::NotifyThreatStateChanged(EGNThreatState NewState)
+{
+	OnThreatStateChanged(NewState);
+
+	// A state change is the cheapest reliable moment to re-read the tier, and it
+	// is when the audio mix most wants to change.
+	RefreshProximityTier();
+}
+
+EGNProximity AGrandpaNightGameMode::GetProximityTier() const
+{
+	if (!Threat || !PlayerCharacter)
+	{
+		return EGNProximity::Far;
+	}
+
+	const float Distance = FVector::Dist(Threat->GetActorLocation(), PlayerCharacter->GetActorLocation());
+
+	// Near is tested first because a sane level has Close < Near; testing Close
+	// first would let a mis-set pair (Close > Near) swallow the Near tier whole.
+	if (Distance <= CloseProximityDistance)
+	{
+		return EGNProximity::Close;
+	}
+	if (Distance <= NearProximityDistance)
+	{
+		return EGNProximity::Near;
+	}
+	return EGNProximity::Far;
+}
+
+void AGrandpaNightGameMode::RefreshProximityTier()
+{
+	const EGNProximity NewTier = GetProximityTier();
+	if (NewTier != CurrentProximityTier)
+	{
+		CurrentProximityTier = NewTier;
+		OnProximityTierChanged(NewTier);
+	}
+}
+
+void AGrandpaNightGameMode::FinishNight(bool bSurvived)
+{
+	bNightOver = true;
+
+	if (Threat)
+	{
+		Threat->SetThreatEnabled(false);
+	}
+
+	if (bSurvived)
+	{
+		OnNightSurvived();
+	}
+	else
+	{
+		OnNightFailed();
+	}
+}
+
+bool AGrandpaNightGameMode::IsWorldUnavailable() const
+{
+	// UWorld::bIsTearingDown is public — Engine/Classes/Engine/World.h:1347,
+	// under the `public:` at :1323 — and this module already reads it:
+	// GNShotDirector.cpp:142 (PlayCutscene refuses) and :439 (SpawnShotActor
+	// refuses). Same test, same reason, so it is not a new convention here.
+	//
+	// A null world is folded into the same answer on purpose. Every consumer of
+	// this predicate is about to touch a camera, an audio device or a
+	// Blueprint, and all three are meaningless without a world, so "no world"
+	// and "the world is going away" need the same handling: skip the
+	// presentation, keep the bookkeeping, say so in the log.
+	const UWorld* World = GetWorld();
+	return World == nullptr || World->bIsTearingDown;
+}
+
+bool AGrandpaNightGameMode::ClearLiveCutscene()
+{
+	// A cutscene and a jumpscare both want the view target and the input, and
+	// only one of them can have them. The director is the project's own
+	// cutscene authority — three code-driven cutscenes that need no editor asset
+	// (GNShotDirector.h:1-12) — so it is also the right thing to ask.
+	//
+	// Found by iteration rather than by a UPROPERTY because a level may place
+	// any number of them, and because the harness spawns its own at runtime
+	// (verify_loop.py:1890-1897), so a cached pointer would be null in exactly
+	// the case that matters.
+	for (TActorIterator<AGNShotDirectorActor> It(GetWorld()); It; ++It)
+	{
+		AGNShotDirectorActor* Director = *It;
+		if (!Director || !Director->IsPlaying())
+		{
+			continue;
+		}
+
+		// StopCutscene(true) restores the input as well as the view target
+		// (GNShotDirector.h:169). Both are wanted: a player who is about to die
+		// must not be left unable to look around, and a death screen that cannot
+		// take the view target has nothing to show itself on.
+		//
+		// Safe to call during a live beat — the director tears a live cutscene
+		// down the same way when PlayCutscene re-enters it
+		// (GNShotDirector.cpp:165-168), and StopCutscene is a no-op when nothing
+		// is playing (:201-204).
+		Director->StopCutscene(true);
+
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] night beat jumpscare cutscene_cleared director='%s' input_restored=1"),
+			*Director->GetName());
+		return true;
+	}
+
+	return false;
+}
+
+void AGrandpaNightGameMode::PlayJumpscareCameraAction()
+{
+	APlayerController* const PC = UGameplayStatics::GetPlayerController(this, 0);
+	if (!PC)
+	{
+		// Not fatal and not silent. A jumpscare with no controller is a
+		// listen-server-less or pre-possession frame, and the beat still runs;
+		// it just has nothing to move.
+		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] night beat jumpscare camera skipped: no PlayerController (GetPlayerController(0) returned null)"));
+		return;
+	}
+
+	// Step 1 — snap the view onto Grandpa.
+	//
+	// GDD.md:46 asks for «лицо Деда с antag.png враскачку» — his face filling the
+	// frame. Nothing about the camera does that by itself: a first-person player
+	// who is looking at the floor when he is caught gets a jumpscare of their
+	// own boots. So the control rotation is put on him.
+	//
+	// Yaw only, deliberately. Pitch is left where the player put it: a
+	// first-person camera in this project sits at eye height, so a full
+	// LookAt would be correct at a standing eye level and wrong the moment the
+	// player is crouched, and a jumpscare is not the moment to discover that.
+	// FVector::Rotation() is Core/Public/Math/Vector.h:832, documented there as
+	// identical to ToOrientationRotator(), setting roll to zero.
+	bool bSnapped = false;
+	if (Threat)
+	{
+		// APlayerController::GetFocalLocation — Engine/Classes/GameFramework/
+		// PlayerController.h:2195, public (under the `public:` at :2013) and
+		// virtual. The pawn's own location would be wrong here: a first-person
+		// camera sits at eye height, and snapping to the capsule's centre would
+		// aim the view at Grandpa's shins.
+		const FVector ToThreat = Threat->GetActorLocation() - PC->GetFocalLocation();
+		if (!ToThreat.IsNearlyZero())
+		{
+			// AController::SetControlRotation — Engine/Classes/GameFramework/
+			// Controller.h:163, public and UFUNCTION(BlueprintCallable). It also
+			// writes the root component's rotation when that component is
+			// absolutely rotated, which is the correct behaviour for a camera
+			// move and the reason this is used instead of writing the pawn's
+			// rotation directly.
+			PC->SetControlRotation(FRotator(0.0f, ToThreat.Rotation().Yaw, 0.0f));
+			bSnapped = true;
+		}
+	}
+
+	// Step 2 — the red screen. GDD.md:46 names «красный экран» in the same breath
+	// as the scare, so this is the GDD's own beat and not a horror-genre
+	// embellishment.
+	//
+	// APlayerCameraManager::StartCameraFade —
+	// Engine/Classes/Camera/PlayerCameraManager.h:865:
+	//   ENGINE_API virtual void StartCameraFade(float FromAlpha, float ToAlpha,
+	//     float Duration, FLinearColor Color, bool bShouldFadeAudio = false,
+	//     bool bHoldWhenFinished = false);
+	// Duration is the JumpscareDuration, not half of it: the fade has to last as
+	// long as the beat or the hand-off cuts it off mid-ramp and the result is a
+	// flicker rather than a hold. bHoldWhenFinished is false because the death
+	// beat's own fade to black is what ends it, and a held fade would fight it.
+	bool bFaded = false;
+	if (APlayerCameraManager* const PCM = PC->PlayerCameraManager)
+	{
+		// 0.85 red, not 1.0: the clip on top of it is already the loudest file in
+		// the batch, and a fully saturated red at full alpha over it clips.
+		PCM->StartCameraFade(0.0f, 1.0f, FMath::Max(JumpscareDuration, 0.05f),
+			FLinearColor(0.85f, 0.0f, 0.0f, 1.0f), /*bShouldFadeAudio=*/false, /*bHoldWhenFinished=*/false);
+		bFaded = true;
+	}
+
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] night beat jumpscare camera snap=%d fade=%d fade_seconds=%.3f threat=%s"),
+		bSnapped ? 1 : 0, bFaded ? 1 : 0, JumpscareDuration,
+		Threat ? *Threat->GetName() : TEXT("None"));
+}
+
+void AGrandpaNightGameMode::PlayDeathFadeToBlack()
+{
+	APlayerController* const PC = UGameplayStatics::GetPlayerController(this, 0);
+	APlayerCameraManager* const PCM = PC ? PC->PlayerCameraManager : nullptr;
+	if (!PCM)
+	{
+		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] night beat death fade skipped: no APlayerCameraManager on the local controller"));
+		return;
+	}
+
+	// 1.0 -> 0.0 against black, from wherever the scare's red fade left the
+	// alpha, and over the 1.2 s ui_spec_2026-09-27.md §3.5 names.
+	PCM->StartCameraFade(1.0f, 0.0f, DeathFadeToBlackSeconds,
+		FLinearColor::Black, /*bShouldFadeAudio=*/false, /*bHoldWhenFinished=*/false);
+
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] night beat death fade_to_black seconds=%.3f"), DeathFadeToBlackSeconds);
+}
+
+void AGrandpaNightGameMode::PlayJumpscareStinger()
+{
+	// GDD.md:46's «белый шум». The clip is one of the 51 files in
+	// Audio/Generated/ (Stinger_Jumpscare.wav, 74 924 bytes) and it is in
+	// UGNAudioDirector's whitelist at GNAudioDirector.cpp:195, so ResolveClip()
+	// can find it — the whitelist is the only door to a clip
+	// (GNAudioDirector.h:437-440), which is also why no path outside
+	// Audio/Generated/ is reachable from here.
+	//
+	// The director is a GameInstance subsystem, so it is reached through the
+	// game instance rather than the world. Both are null-checked and both skips
+	// are logged: a headless test world has no game instance at all, and a
+	// commandlet has no audio device, and neither may be allowed to take the
+	// death beat down with it.
+	UGameInstance* const GameInstance = UGameplayStatics::GetGameInstance(this);
+	if (!GameInstance)
+	{
+		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] night beat jumpscare stinger skipped: no UGameInstance (GetGameInstance returned null)"));
+		return;
+	}
+
+	UGNAudioDirector* const Audio = GameInstance->GetSubsystem<UGNAudioDirector>();
+	if (!Audio)
+	{
+		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] night beat jumpscare stinger skipped: no UGNAudioDirector on the game instance"));
+		return;
+	}
+
+	// PlayOneShot(FName, float, float) — GNAudioDirector.h:319, on the dry 2D
+	// bus, which is the right bus for "this is happening to you". It returns
+	// bool and false is a normal outcome (an unknown id, a missing file), so a
+	// false is reported rather than treated as a fault.
+	const bool bPlayed = Audio->PlayOneShot(JumpscareStingerClip, JumpscareStingerGainDb);
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] night beat jumpscare stinger clip='%s' gain_db=%.2f played=%d"),
+		*JumpscareStingerClip.ToString(), JumpscareStingerGainDb, bPlayed ? 1 : 0);
+}
+
+void AGrandpaNightGameMode::LogTerminal(EGNTerminalState State, const TCHAR* Trigger, const TCHAR* Outcome) const
+{
+	// THE evidence line. One per transition, never per frame.
+	//
+	// The shape is fixed by a consumer, not chosen here.
+	// `_staging/build/verify_loop.py:1499-1511` (S21_TERMINAL_LOG_GAP) counts
+	// lines with
+	//     "OnNightSurvived" in l   or   "night survived" in l.lower()    # winners
+	//     "OnNightFailed"   in l   or   "night failed"   in l.lower()    # losers
+	// Two things follow, and both are load-bearing:
+	//
+	//   * `l.lower()` means the prose half must be LOWER CASE. The event name
+	//     alone does not satisfy the second test: "OnNightSurvived".lower() is
+	//     "onnightsurvived", which contains no space and therefore never matches
+	//     the needle "night survived".
+	//   * The test is a RAW substring on the line, NOT LogCursor.has() — and
+	//     has() is the whitespace-insensitive one (verify_loop.py:286-289,
+	//     :323-324). S21 does not use it. So the prose must be separated by a
+	//     single space, not a tab and not an underscore. `_norm` would have
+	//     accepted anything; the raw `in` will not.
+	//
+	// Hence the exact leading phrase, and hence `event=` carrying the exact
+	// casing of the Blueprint event that fires alongside it. The prose lead and
+	// the event name are the two independent halves of the same fact, and
+	// emitting both means the stage's two alternatives are each satisfiable.
+	//
+	// Everything after `outcome=` is for a human reading the log: the state, the
+	// trigger that caused it, the night time on two scales, and the result.
+	//
+	// NOTE ON WHAT S21 CAN AND CANNOT SEE, recorded here so the next reader does
+	// not have to rediscover it: S21 runs in the "jumpscare_and_death" PIE
+	// session (verify_loop.py:2596-2599), in which the player is KILLED. A win
+	// cannot occur in that session, so `survived_lines` will read 0 there and
+	// the win line is only ever observable in the later "dawn_and_win" session.
+	// The stage also returns FAIL unconditionally at :1507 — it is a hard-coded
+	// FAIL today, not a conditional one — so populating the counts is what this
+	// line can achieve; flipping the stage to PASS is a harness change and is
+	// out of scope for the C++.
+	const FString Prose = (State == EGNTerminalState::Win)
+		? TEXT("night survived")
+		: ((State == EGNTerminalState::Lose) ? TEXT("night failed") : TEXT("night terminal"));
+
+	const FString EventName = (State == EGNTerminalState::Win)
+		? TEXT("OnNightSurvived")
+		: ((State == EGNTerminalState::Lose) ? TEXT("OnNightFailed") : TEXT("None"));
+
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] %s state=%s trigger=%s outcome=%s night_hours=%.3f elapsed_s=%.3f event=%s"),
+		*Prose,
+		GNTerminalStateName(State),
+		(Trigger != nullptr && Trigger[0] != TEXT('\0')) ? Trigger : TEXT("unspecified"),
+		Outcome,
+		CurrentGameHour,
+		NightElapsedSeconds,
+		*EventName);
+}
+
+void AGrandpaNightGameMode::LogTerminalRefused(const TCHAR* What, const TCHAR* Reason) const
+{
+	// A guard that fires silently is indistinguishable from a guard that is not
+	// there, and every latch in this file exists to be load-bearing. These lines
+	// are also how "the beat was entered twice" is told apart from "the beat
+	// never started" — the state line cannot show either, because it correctly
+	// does not fire on a refusal.
+	//
+	// THREE FIELD NAMES ARE DELIBERATELY NOT SHARED WITH LogTerminal, and this is
+	// a contract, not a style choice:
+	//   * the message contains neither "night survived" nor "night failed", so a
+	//     grep counting results cannot count a refusal as a result;
+	//   * it prints `current_state=`, NOT `state=`, because the harness-facing
+	//     evidence is the substring "state=Lose" / "state=Win" / "state=Death" /
+	//     "state=Jumpscare" (see LogTerminal). A refusal that printed
+	//     "state=Lose" would be indistinguishable from the real loss line to any
+	//     counter reading `state=Lose`, and would double-count a loss that
+	//     happened exactly once;
+	//   * it prints neither `trigger=` nor `outcome=` nor `event=`, so the
+	//     per-line content assertions on a real terminal line cannot be
+	//     satisfied by a refusal line.
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] night terminal refused call=%s reason=%s current_state=%s night_over=%d elapsed_s=%.3f"),
+		What,
+		Reason,
+		GNTerminalStateName(TerminalState),
+		bNightOver ? 1 : 0,
+		NightElapsedSeconds);
+}

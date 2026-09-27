@@ -1,0 +1,15 @@
+Asphalt002 - ambientCG
+Source : https://ambientcg.com/a/Asphalt002
+API    : https://ambientcg.com/api/v2/full_json?id=Asphalt002
+File   : https://ambientcg.com/get?file=Asphalt002_1K-JPG.zip
+Licence: CC0 1.0 Universal (public domain dedication) - ambientCG's stated licence
+Retrieved: 2026-09-26, HTTP 200, 6,932,805 bytes
+Maps imported into the project:
+  T_Asphalt002_Color   (sRGB true)
+  T_Asphalt002_Normal  (sRGB false, NormalGL)
+  T_Asphalt002_Rough   (sRGB false)
+  T_Asphalt002_Disp    (sRGB false, imported, not yet wired)
+Built material: M_Asphalt002 (BaseColor<-Color, Normal<-Normal, Roughness<-Rough,
+TexCoord x6 -> all samples)
+Applied to: L_ParkNight StaticMeshActor_0 and _1 (the two ground Planes)
+Zero purchase. No Epic Marketplace account required.

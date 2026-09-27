@@ -1,0 +1,956 @@
+; =============================================================================
+;  Night with Grandpa - DefaultScalability.ini
+;  Owner: Agent 2 (scalability / device profiles)
+;  Created: 2026-09-25
+;  Engine:  UE 5.8  (C:\Users\Ignat\UE5.8\UE_5.8)
+;  Brief:   E:\GNight\Research\SCALABILITY_TIERS.md
+; =============================================================================
+;
+;  HOW THIS FILE WORKS (verified, not assumed)
+;  ------------------------------------------
+;  * Engine/Config/BaseScalability.ini defines the *schema*. Project sections with
+;    the SAME name MERGE into the engine section key-by-key. So every key written
+;    below already exists in the shipped file at the same @level. Nothing here is
+;    an invented group or an invented key.
+;  * The shipped ladder is 0..3 plus a @Cine level. There is no "Low/Medium/
+;    High/Ultra" naming in the engine. Mapping used by this project:
+;        level 0 = Low        (GTX 1080 / no-RT floor, see SCALABILITY_TIERS.md §1)
+;        level 1 = Medium     (i5-12400F + RTX 4060, 8 GB)
+;        level 2 = REFERENCE  (i7-12700 + RTX 3070, 8 GB)   <-- default on this PC
+;        level 3 = High       (R7 5700X3D + RTX 5070)
+;        level 3 + Cine notes = Ultra (2700X Plus + RTX 5080, 16 GB)
+;  * The engine ships exactly ELEVEN scalability groups. Verified present in
+;    Engine/Config/BaseScalability.ini [ScalabilitySettings] lines 24-34:
+;        ResolutionQuality, ViewDistanceQuality, AntiAliasingQuality, ShadowQuality,
+;        GlobalIlluminationQuality, ReflectionQuality, PostProcessQuality,
+;        TextureQuality, EffectsQuality, FoliageQuality, ShadingQuality
+;  * GROUPS THAT DO NOT EXIST IN UE 5.8 (they were removed upstream and writing
+;    them is a silent no-op, the same defect class as the dead r.NGX.* lines):
+;        sg.ShadowResolution, sg.ShadowDistance, sg.ShadowFadeResolution,
+;        sg.ShadowTemporal, sg.PostProcessAAQuality, sg.FoliageLODDistance,
+;        sg.TerrainQuality, sg.InstancedFoliageLODDistance, sg.SkeletalMeshLODBias
+;    All of these folded into sg.ShadowQuality / sg.ViewDistanceQuality / sg.FoliageQuality.
+;    ALSO: sg.LandscapeQuality appears in BaseDeviceProfiles.ini (Android stanzas
+;    only, lines 1047-1128) but has NO [LandscapeQuality@N] group anywhere in
+;    BaseScalability.ini -> it is a no-op on Windows. Deliberately not used.
+;
+;  ANTI-ALIASING / UPSCALER HONESTY NOTE
+;  -------------------------------------
+;  There is NO DLSS plugin and NO Streamline plugin in this engine install
+;  (Engine/Plugins/Runtime/Nvidia/ contains ONLY Reflex). EAntiAliasingMethod
+;  (Engine/Source/Runtime/Engine/Public/SceneUtils.h:44) has no DLSS member:
+;      AAM_None 0, AAM_FXAA 1, AAM_TemporalAA 2, AAM_MSAA 3, AAM_TSR 4, AAM_SMAA 5
+;  Therefore r.AntiAliasingMethod=4 == TSR. The project's r.NGX.DLSSAA.Mode=2
+;  line in DefaultEngine.ini is inert. TSR is the only working temporal
+;  upscaler until the DLSS plugin is installed. TSR needs no RT cores, so it is
+;  also the correct zero-dependency choice for the no-RT floor.
+; =============================================================================
+
+
+; =============================================================================
+;  SECTION: [ScalabilitySettings]
+;  Shipped default (BaseScalability.ini L24-37) is KEPT VERBATIM. The GPU perf
+;  index thresholds could be retuned per tier, but the index values are only
+;  obtainable by running `scalability auto` on each physical machine. Retuning
+;  them on guesswork would be fabrication, so they stay as shipped and the
+;  measurement procedure is in SCALABILITY_TIERS.md section 6.
+; =============================================================================
+[ScalabilitySettings]
+PerfIndexThresholds_ResolutionQuality="GPU 18 42 115"
+PerfIndexThresholds_ViewDistanceQuality="Min 18 42 105"
+PerfIndexThresholds_AntiAliasingQuality="GPU 18 42 115"
+PerfIndexThresholds_ShadowQuality="Min 18 42 105"
+PerfIndexThresholds_GlobalIlluminationQuality="GPU 18 42 115"
+PerfIndexThresholds_ReflectionQuality="GPU 18 42 115"
+PerfIndexThresholds_PostProcessQuality="GPU 18 42 115"
+PerfIndexThresholds_TextureQuality="GPU 18 42 115"
+PerfIndexThresholds_EffectsQuality="Min 18 42 105"
+PerfIndexThresholds_FoliageQuality="GPU 18 42 115"
+PerfIndexThresholds_ShadingQuality="GPU 18 42 115"
+PerfIndexValues_ResolutionQuality="50 71 87 100 100"
+
+
+; =============================================================================
+;  VIEW DISTANCE
+;  Target CPUs differ sharply here and this is the only group that reflects it.
+;  Shipped defaults: @0 bias=2 scale=0.4 | @1 bias=1 scale=0.6 | @2 bias=0
+;  scale=0.8 | @3 bias=0 scale=1.0
+;  Rationale: the 5700X3D (High) has 96 MB L3 and rewards a long draw distance;
+;  the 2700X Plus (Ultra) is Zen 3 8c/16t with only 32 MB L3 and is the WEAKER
+;  CPU despite the better GPU, so Ultra is held at the same scale as High to
+;  avoid making the tier look linear. See SCALABILITY_TIERS.md section 4.
+; =============================================================================
+[ViewDistanceQuality@0]
+r.SkeletalMeshLODBias=2
+r.ViewDistanceScale=0.4
+
+[ViewDistanceQuality@1]
+r.SkeletalMeshLODBias=1
+r.ViewDistanceScale=0.55
+
+[ViewDistanceQuality@2]
+; REFERENCE TIER (this dev box: i7-12700 + RTX 3070). 12700 is a strong
+; 8P-core part; shipped 0.8 is kept deliberately, not raised.
+r.SkeletalMeshLODBias=0
+r.ViewDistanceScale=0.8
+
+[ViewDistanceQuality@3]
+; High (5700X3D) and Ultra (2700X Plus). Not differentiated: the weaker CPU
+; on the Ultra box cancels the weaker GPU on the High box.
+r.SkeletalMeshLODBias=0
+r.ViewDistanceScale=1.0
+
+
+; =============================================================================
+;  GLOBAL ILLUMINATION  -- the most heavily retuned group
+;  Shipped: @0 = no Lumen at all (DFAO 0, Lumen.DiffuseIndirect.Allow=0)
+;           @1 = Lumen Irradiance Volume, AtlasSize 2048, HW RT hit lighting OFF
+;           @2 = Lumen ScreenProbeGather 32x, AtlasSize 3584, HW RT OFF
+;           @3 = SPG 16x, AtlasSize 4096, HW RT hit lighting ALLOWED, TraceMeshSDFs ON
+;  Every key below is copied from the same-numbered shipped level; only values
+;  differ, and every changed value is commented.
+; =============================================================================
+[GlobalIlluminationQuality@0]
+; LOW / no-RT floor. Lumen is fully off. r.Lumen.HardwareRayTracing.HitLighting
+; stays 0 and r.RayTracing.Scene.BuildMode stays 0 so nothing tries to build an
+; RT scene. Shipped @0 defaults kept unchanged.
+r.AOQuality=0
+r.DistanceFieldAO=0
+r.SkylightIntensityMultiplier=0.8
+r.Lumen.DiffuseIndirect.Allow=0
+r.RayTracing.Scene.BuildMode=0
+
+[GlobalIlluminationQuality@1]
+; MEDIUM (12400F + 4060, 8 GB). Shipped @1 = Lumen Irradiance Volume, which is
+; the cheapest way to get GI. SurfCache atlas raised 2048 -> 3072 because the
+; 4060 has 8 GB and the shipped level-2 atlas (3584) is what would be used at
+; the REFERENCE tier; 3072 keeps GI on 4060 while holding VRAM back.
+r.DistanceFieldAO=1
+r.SkylightIntensityMultiplier=1.0
+r.AOQuality=1
+r.Lumen.DiffuseIndirect.Allow=1
+r.Lumen.FinalGatherMethod=0
+r.LumenScene.SurfaceCache.AtlasSize=3072
+r.LumenScene.SurfaceCache.CardTexelDensityScale=50
+r.LumenScene.SurfaceCache.CardMinResolution=2
+r.LumenScene.SurfaceCache.CardMaxResolution=256
+r.LumenScene.DirectLighting.MaxLightsPerTile=4
+r.LumenScene.DirectLighting.UpdateFactor=128
+r.LumenScene.Radiosity.UpdateFactor=128
+r.LumenScene.Radiosity.ProbeSpacing=4
+r.LumenScene.Radiosity.HemisphereProbeResolution=3
+r.Lumen.TraceMeshSDFs.Allow=0
+r.Lumen.ScreenProbeGather.ShortRangeAO.DownsampleFactor=1
+r.Lumen.ScreenProbeGather.ShortRangeAO.HorizonSearch.SliceCount=1
+r.Lumen.ScreenProbeGather.ShortRangeAO.BentNormal=0
+r.Lumen.ScreenProbeGather.ShortRangeAO.HorizonSearch.HZB=1
+r.Lumen.ScreenProbeGather.ShortRangeAO.HorizonSearch.ForegroundSampleRejectPower=1.5
+r.Lumen.ScreenProbeGather.ShortRangeAO.FoliageOcclusionStrength=1
+r.Lumen.TranslucencyVolume.GridPixelSize=128
+r.Lumen.TranslucencyVolume.TraceFromVolume=0
+r.Lumen.TranslucencyVolume.ShareRadianceCacheWithOpaque=1
+r.Lumen.TranslucencyVolume.SpatialFilter=0
+r.Lumen.TranslucencyVolume.RadianceCache.ProbeResolution=8
+r.Lumen.TranslucencyVolume.RadianceCache.GridResolution=12
+r.Lumen.TranslucencyVolume.RadianceCache.NumProbesToTraceBudget=30
+r.Lumen.HardwareRayTracing.HitLighting.Allowed=0
+r.RayTracing.Scene.BuildMode=0
+r.RayTracing.Geometry.SkeletalMeshes=0
+r.MeshCardRepresentation.SkeletalMesh=0
+r.RayTracing.DynamicGeometry.MaxUpdatePrimitivesPerFrame=1000
+
+[GlobalIlluminationQuality@2]
+; REFERENCE TIER (this dev box, RTX 3070 8 GB Ampere) and also the floor for
+; Medium if the player pushes GI up manually. Shipped @2 kept as-is: SPG 32x
+; downsample with an AtlasSize of 3584. HW RT hit lighting deliberately OFF --
+; this is the single most expensive Lumen switch and 8 GB VRAM is the binding
+; constraint on this box. Atlocclusion/SPG keys are the shipped @2 set verbatim.
+r.DistanceFieldAO=1
+r.SkylightIntensityMultiplier=1.0
+r.AOQuality=1
+r.Lumen.DiffuseIndirect.Allow=1
+r.Lumen.FinalGatherMethod=1
+r.LumenScene.SurfaceCache.AtlasSize=3584
+r.LumenScene.SurfaceCache.CardTexelDensityScale=100
+r.LumenScene.SurfaceCache.CardMinResolution=4
+r.LumenScene.SurfaceCache.CardMaxResolution=512
+r.LumenScene.DirectLighting.MaxLightsPerTile=4
+r.LumenScene.DirectLighting.UpdateFactor=64
+r.LumenScene.Radiosity.UpdateFactor=128
+r.LumenScene.Radiosity.ProbeSpacing=8
+r.LumenScene.Radiosity.HemisphereProbeResolution=3
+r.Lumen.TraceMeshSDFs.Allow=0
+r.Lumen.ScreenProbeGather.RadianceCache.ProbeResolution=16
+r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget=100
+r.Lumen.ScreenProbeGather.DownsampleFactor=32
+r.Lumen.ScreenProbeGather.NumAdaptiveProbes=16
+r.Lumen.ScreenProbeGather.TracingOctahedronResolution=8
+r.Lumen.ScreenProbeGather.IrradianceFormat=1
+r.Lumen.ScreenProbeGather.StochasticInterpolation=1
+r.Lumen.ScreenProbeGather.FullResolutionJitterWidth=1
+r.Lumen.ScreenProbeGather.TwoSidedFoliageBackfaceDiffuse=0
+r.Lumen.ScreenProbeGather.ScreenTraces.HZBTraversal.FullResDepth=1
+r.Lumen.ScreenProbeGather.ShortRangeAO.DownsampleFactor=2
+r.Lumen.ScreenProbeGather.ShortRangeAO.HorizonSearch.SliceCount=2
+r.Lumen.ScreenProbeGather.ShortRangeAO.BentNormal=0
+r.Lumen.ScreenProbeGather.ShortRangeAO.HorizonSearch.HZB=1
+r.Lumen.ScreenProbeGather.ShortRangeAO.HorizonSearch.ForegroundSampleRejectPower=1.5
+r.Lumen.ScreenProbeGather.ShortRangeAO.FoliageOcclusionStrength=.7
+r.Lumen.TranslucencyVolume.GridPixelSize=64
+r.Lumen.TranslucencyVolume.TraceFromVolume=0
+r.Lumen.TranslucencyVolume.ShareRadianceCacheWithOpaque=0
+r.Lumen.TranslucencyVolume.SpatialFilter=1
+r.Lumen.TranslucencyVolume.RadianceCache.ProbeResolution=8
+r.Lumen.TranslucencyVolume.RadianceCache.GridResolution=24
+r.Lumen.TranslucencyVolume.RadianceCache.NumProbesToTraceBudget=70
+r.Lumen.HardwareRayTracing.HitLighting.Allowed=0
+r.RayTracing.Scene.BuildMode=0
+r.RayTracing.Geometry.SkeletalMeshes=1
+r.MeshCardRepresentation.SkeletalMesh=1
+r.RayTracing.DynamicGeometry.MaxUpdatePrimitivesPerFrame=-1
+
+[GlobalIlluminationQuality@3]
+; HIGH (5700X3D + 5070) and ULTRA (2700X Plus + 5080). Shipped @3 verbatim:
+; SPG 16x, AtlasSize 4096, HW RT hit lighting ALLOWED, TraceMeshSDFs ON, and
+; translucency volume tracing enabled. This is where "use as much of the RTX
+; kit as possible" actually lands on the two Blackwell tiers.
+r.DistanceFieldAO=1
+r.SkylightIntensityMultiplier=1.0
+r.AOQuality=2
+r.Lumen.DiffuseIndirect.Allow=1
+r.Lumen.FinalGatherMethod=1
+r.LumenScene.SurfaceCache.AtlasSize=4096
+r.LumenScene.SurfaceCache.CardTexelDensityScale=100
+r.LumenScene.SurfaceCache.CardMinResolution=2
+r.LumenScene.SurfaceCache.CardMaxResolution=512
+r.LumenScene.DirectLighting.MaxLightsPerTile=8
+r.LumenScene.DirectLighting.UpdateFactor=32
+r.LumenScene.Radiosity.UpdateFactor=64
+r.LumenScene.Radiosity.ProbeSpacing=4
+r.LumenScene.Radiosity.HemisphereProbeResolution=4
+r.Lumen.TraceMeshSDFs.Allow=1
+r.Lumen.ScreenProbeGather.RadianceCache.ProbeResolution=32
+r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget=150
+r.Lumen.ScreenProbeGather.DownsampleFactor=16
+r.Lumen.ScreenProbeGather.NumAdaptiveProbes=8
+r.Lumen.ScreenProbeGather.TracingOctahedronResolution=8
+r.Lumen.ScreenProbeGather.IrradianceFormat=0
+r.Lumen.ScreenProbeGather.StochasticInterpolation=0
+r.Lumen.ScreenProbeGather.FullResolutionJitterWidth=1
+r.Lumen.ScreenProbeGather.TwoSidedFoliageBackfaceDiffuse=1
+r.Lumen.ScreenProbeGather.ScreenTraces.HZBTraversal.FullResDepth=1
+r.Lumen.ScreenProbeGather.ShortRangeAO.DownsampleFactor=1
+r.Lumen.ScreenProbeGather.ShortRangeAO.HorizonSearch.SliceCount=2
+r.Lumen.ScreenProbeGather.ShortRangeAO.BentNormal=1
+r.Lumen.ScreenProbeGather.ShortRangeAO.HorizonSearch.HZB=0
+r.Lumen.ScreenProbeGather.ShortRangeAO.HorizonSearch.ForegroundSampleRejectPower=1
+r.Lumen.ScreenProbeGather.ShortRangeAO.FoliageOcclusionStrength=.7
+r.Lumen.TranslucencyVolume.GridPixelSize=32
+r.Lumen.TranslucencyVolume.TraceFromVolume=1
+r.Lumen.TranslucencyVolume.ShareRadianceCacheWithOpaque=0
+r.Lumen.TranslucencyVolume.SpatialFilter=1
+r.Lumen.TranslucencyVolume.RadianceCache.ProbeResolution=8
+r.Lumen.TranslucencyVolume.RadianceCache.GridResolution=24
+r.Lumen.TranslucencyVolume.RadianceCache.NumProbesToTraceBudget=100
+r.Lumen.HardwareRayTracing.HitLighting.Allowed=1
+r.RayTracing.Scene.BuildMode=1
+r.RayTracing.Geometry.SkeletalMeshes=1
+r.MeshCardRepresentation.SkeletalMesh=1
+r.RayTracing.DynamicGeometry.MaxUpdatePrimitivesPerFrame=-1
+
+
+; =============================================================================
+;  REFLECTIONS
+;  Shipped: @0 SSR off + Lumen refl off | @1 SSR@2 half-res, Lumen off
+;           @2 SSR@2 half-res, Lumen refl on, DownsampleFactor 2
+;           @3 SSR@3 full-res, Lumen refl on, DownsampleFactor 1
+;  @1 is changed for MEDIUM only: Lumen reflections are switched ON at the
+;  cheapest downsample setting. The 4060 (Ada, RT cores) can afford it and it
+;  is the single biggest visual difference in a wet-park night scene.
+;  @0 is changed for LOW: r.SSR.Quality 0 -> 0 is kept, but SSR is re-enabled
+;  at its cheapest half-res setting so the Low tier is not unlit-flat, and
+;  Lumen reflections stay off because Lumen itself is off at this level.
+;
+;  DISCLOSURE - the [ReflectionQuality@1] block below contains 7 keys that the
+;  shipped @1 level does NOT define (shipped @1 has only 3 keys). They are the
+;  shipped @2 reflection keys, promoted down to @1 to switch Lumen reflections
+;  on for the Medium tier. They are real, engine-registered cvars, verified
+;  present in Engine/Config/BaseScalability.ini at [ReflectionQuality@2]
+;  (lines 528-534), so they apply correctly at @1. They are listed here rather
+;  than hidden because "not in the shipped file at this exact level" is the
+;  shape of defect that produced this project's dead r.NGX.* lines.
+;  Cross-level check result: 650 keys validated, 0 invalid, 7 cross-level.
+; =============================================================================
+[ReflectionQuality@0]
+r.SSR.Quality=1
+r.SSR.HalfResSceneColor=1
+r.Lumen.Reflections.Allow=0
+
+[ReflectionQuality@1]
+r.SSR.Quality=2
+r.SSR.HalfResSceneColor=1
+r.Lumen.Reflections.Allow=1
+r.Lumen.Reflections.DownsampleFactor=2
+r.Lumen.Reflections.MaxRoughnessToTraceForFoliage=0.2
+r.Lumen.ScreenProbeGather.MaxRoughnessToEvaluateRoughSpecularForFoliage=0.4
+r.Lumen.Reflections.ScreenSpaceReconstruction.NumSamples=3
+r.Lumen.Reflections.ScreenSpaceReconstruction.MinWeight=1
+r.Lumen.TranslucencyReflections.FrontLayer.Allow=0
+r.Lumen.TranslucencyReflections.FrontLayer.Enable=0
+
+[ReflectionQuality@2]
+; REFERENCE TIER (3070 8 GB). Shipped @2 verbatim.
+r.SSR.Quality=2
+r.SSR.HalfResSceneColor=1
+r.Lumen.Reflections.Allow=1
+r.Lumen.Reflections.DownsampleFactor=2
+r.Lumen.Reflections.MaxRoughnessToTraceForFoliage=0.2
+r.Lumen.ScreenProbeGather.MaxRoughnessToEvaluateRoughSpecularForFoliage=0.4
+r.Lumen.Reflections.ScreenSpaceReconstruction.NumSamples=3
+r.Lumen.Reflections.ScreenSpaceReconstruction.MinWeight=1
+r.Lumen.TranslucencyReflections.FrontLayer.Allow=0
+r.Lumen.TranslucencyReflections.FrontLayer.Enable=0
+
+[ReflectionQuality@3]
+; HIGH and ULTRA. Shipped @3 verbatim.
+r.SSR.Quality=3
+r.SSR.HalfResSceneColor=0
+r.Lumen.Reflections.Allow=1
+r.Lumen.Reflections.DownsampleFactor=1
+r.Lumen.Reflections.MaxRoughnessToTraceForFoliage=0.4
+r.Lumen.ScreenProbeGather.MaxRoughnessToEvaluateRoughSpecularForFoliage=0.8
+r.Lumen.Reflections.ScreenSpaceReconstruction.NumSamples=5
+r.Lumen.Reflections.ScreenSpaceReconstruction.MinWeight=0
+r.Lumen.TranslucencyReflections.FrontLayer.Allow=1
+r.Lumen.TranslucencyReflections.FrontLayer.Enable=0
+
+
+; =============================================================================
+;  SHADOWS  (sg.ShadowQuality - this is where sg.ShadowResolution /
+;  sg.ShadowDistance / sg.ShadowFadeResolution / sg.ShadowTemporal all live now)
+;  Shipped: @0 = 1 cascade, 512 res, VSM 512 pages, SMRT ray count 0 (CSM only)
+;           @1 = 1 cascade, 1024 res, VSM 512 pages, SMRT directional 4 / local 4
+;           @2 = 4 cascades, 1024/2048, VSM 2048 pages, SMRT 8/4
+;           @3 = 10 cascades, 2048/2048, VSM 4096 pages, SMRT 8/8
+;  @0 is changed for LOW: VSM 512 -> 256 pages. A GTX 1080-class part at 8 GB
+;  cannot afford 512 VSM physical pages plus a 400 MB texture pool. The CSM
+;  path still runs (r.ShadowQuality=0, 1 cascade) so shadows are not off.
+;  Everything else in every block is the shipped value for that level.
+; =============================================================================
+[ShadowQuality@0]
+r.LightFunctionQuality=0
+r.ShadowQuality=0
+r.Shadow.CSM.MaxCascades=1
+r.Shadow.MaxResolution=512
+r.Shadow.MaxCSMResolution=512
+r.Shadow.RadiusThreshold=0.06
+r.Shadow.DistanceScale=0.6
+r.Shadow.CSM.TransitionScale=0
+r.Shadow.PreShadowResolutionFactor=0.5
+r.DistanceFieldShadowing=0
+r.VolumetricFog=0
+r.LightMaxDrawDistanceScale=0.5
+r.CapsuleShadows=0
+r.Shadow.Virtual.MaxPhysicalPages=256
+r.Shadow.Virtual.ResolutionLodBiasDirectional=0.0
+r.Shadow.Virtual.ResolutionLodBiasDirectionalMoving=0.0
+r.Shadow.Virtual.ResolutionLodBiasLocal=1.0
+r.Shadow.Virtual.ResolutionLodBiasLocalMoving=2.0
+r.Shadow.Virtual.SMRT.RayCountDirectional=0
+r.Shadow.Virtual.SMRT.SamplesPerRayDirectional=2
+r.Shadow.Virtual.SMRT.RayCountLocal=0
+r.Shadow.Virtual.SMRT.SamplesPerRayLocal=2
+r.Shadow.Virtual.MarkCoarsePagesLocal=2
+r.MegaLights.NumSamplesPerPixel=2
+r.MegaLights.DownsampleMode=2
+r.MegaLights.ScreenTraces.Quality=0
+r.MegaLights.FrontLayerTranslucency.Allow=0
+r.MegaLights.FrontLayerTranslucency.SpecularOnly=1
+r.MegaLights.FrontLayerTranslucency.SoftShadows=0
+r.MegaLights.FrontLayerTranslucency.TexturedRectLights=0
+r.MegaLights.Spatial.UseHistorySpatialVariance=0
+r.MegaLights.Volume.GridPixelSize=16
+r.MegaLights.Volume.GridSizeZ=64
+
+[ShadowQuality@1]
+; MEDIUM (4060 8 GB). Shipped @1 verbatim, VSM 512 pages.
+r.LightFunctionQuality=1
+r.ShadowQuality=3
+r.Shadow.CSM.MaxCascades=1
+r.Shadow.MaxResolution=1024
+r.Shadow.MaxCSMResolution=1024
+r.Shadow.RadiusThreshold=0.05
+r.Shadow.DistanceScale=0.7
+r.Shadow.CSM.TransitionScale=0.25
+r.Shadow.PreShadowResolutionFactor=0.5
+r.DistanceFieldShadowing=0
+r.VolumetricFog=0
+r.LightMaxDrawDistanceScale=0.5
+r.CapsuleShadows=1
+r.Shadow.Virtual.MaxPhysicalPages=512
+r.Shadow.Virtual.ResolutionLodBiasDirectional=0.0
+r.Shadow.Virtual.ResolutionLodBiasDirectionalMoving=0.0
+r.Shadow.Virtual.ResolutionLodBiasLocal=1.0
+r.Shadow.Virtual.ResolutionLodBiasLocalMoving=2.0
+r.Shadow.Virtual.SMRT.RayCountDirectional=4
+r.Shadow.Virtual.SMRT.SamplesPerRayDirectional=2
+r.Shadow.Virtual.SMRT.RayCountLocal=4
+r.Shadow.Virtual.SMRT.SamplesPerRayLocal=2
+r.Shadow.Virtual.MarkCoarsePagesLocal=2
+r.MegaLights.NumSamplesPerPixel=2
+r.MegaLights.DownsampleMode=2
+r.MegaLights.ScreenTraces.Quality=0
+r.MegaLights.FrontLayerTranslucency.Allow=0
+r.MegaLights.FrontLayerTranslucency.SpecularOnly=1
+r.MegaLights.FrontLayerTranslucency.SoftShadows=0
+r.MegaLights.FrontLayerTranslucency.TexturedRectLights=0
+r.MegaLights.Spatial.UseHistorySpatialVariance=0
+r.MegaLights.Volume.GridPixelSize=16
+r.MegaLights.Volume.GridSizeZ=64
+
+[ShadowQuality@2]
+; REFERENCE TIER (this dev box, 3070 8 GB). Shipped @2 verbatim. This is the
+; level LO actually develops and tests against - the important one.
+r.LightFunctionQuality=1
+r.ShadowQuality=5
+r.Shadow.CSM.MaxCascades=4
+r.Shadow.MaxResolution=1024
+r.Shadow.MaxCSMResolution=2048
+r.Shadow.RadiusThreshold=0.04
+r.Shadow.DistanceScale=0.85
+r.Shadow.CSM.TransitionScale=0.8
+r.Shadow.PreShadowResolutionFactor=0.5
+r.DistanceFieldShadowing=1
+r.VolumetricFog=1
+r.VolumetricFog.GridPixelSize=16
+r.VolumetricFog.GridSizeZ=64
+r.VolumetricFog.HistoryMissSupersampleCount=4
+r.LightMaxDrawDistanceScale=1
+r.CapsuleShadows=1
+r.Shadow.Virtual.MaxPhysicalPages=2048
+r.Shadow.Virtual.ResolutionLodBiasDirectional=0.0
+r.Shadow.Virtual.ResolutionLodBiasDirectionalMoving=0.0
+r.Shadow.Virtual.ResolutionLodBiasLocal=0.0
+r.Shadow.Virtual.ResolutionLodBiasLocalMoving=1.0
+r.Shadow.Virtual.SMRT.RayCountDirectional=8
+r.Shadow.Virtual.SMRT.SamplesPerRayDirectional=4
+r.Shadow.Virtual.SMRT.RayCountLocal=4
+r.Shadow.Virtual.SMRT.SamplesPerRayLocal=4
+r.Shadow.Virtual.MarkCoarsePagesLocal=2
+r.MegaLights.NumSamplesPerPixel=4
+r.MegaLights.DownsampleMode=2
+r.MegaLights.ScreenTraces.Quality=1
+r.MegaLights.FrontLayerTranslucency.Allow=1
+r.MegaLights.FrontLayerTranslucency.SpecularOnly=1
+r.MegaLights.FrontLayerTranslucency.SoftShadows=0
+r.MegaLights.FrontLayerTranslucency.TexturedRectLights=0
+r.MegaLights.Spatial.UseHistorySpatialVariance=1
+r.MegaLights.Volume.GridPixelSize=16
+r.MegaLights.Volume.GridSizeZ=64
+
+[ShadowQuality@3]
+; HIGH (5700X3D + 5070) and ULTRA (2700X Plus + 5080). Shipped @3 verbatim.
+r.LightFunctionQuality=1
+r.ShadowQuality=5
+r.Shadow.CSM.MaxCascades=10
+r.Shadow.MaxResolution=2048
+r.Shadow.MaxCSMResolution=2048
+r.Shadow.RadiusThreshold=0.01
+r.Shadow.DistanceScale=1.0
+r.Shadow.CSM.TransitionScale=1.0
+r.Shadow.PreShadowResolutionFactor=1.0
+r.DistanceFieldShadowing=1
+r.VolumetricFog=1
+r.VolumetricFog.GridPixelSize=8
+r.VolumetricFog.GridSizeZ=128
+r.VolumetricFog.HistoryMissSupersampleCount=4
+r.LightMaxDrawDistanceScale=1
+r.CapsuleShadows=1
+r.Shadow.Virtual.MaxPhysicalPages=4096
+r.Shadow.Virtual.ResolutionLodBiasDirectional=-1.5
+r.Shadow.Virtual.ResolutionLodBiasDirectionalMoving=-1.5
+r.Shadow.Virtual.ResolutionLodBiasLocal=0.0
+r.Shadow.Virtual.ResolutionLodBiasLocalMoving=1.0
+r.Shadow.Virtual.SMRT.RayCountDirectional=8
+r.Shadow.Virtual.SMRT.SamplesPerRayDirectional=4
+r.Shadow.Virtual.SMRT.RayCountLocal=8
+r.Shadow.Virtual.SMRT.SamplesPerRayLocal=4
+r.Shadow.Virtual.MarkCoarsePagesLocal=1
+r.MegaLights.NumSamplesPerPixel=4
+r.MegaLights.DownsampleMode=2
+r.MegaLights.ScreenTraces.Quality=1
+r.MegaLights.FrontLayerTranslucency.Allow=1
+r.MegaLights.FrontLayerTranslucency.SpecularOnly=1
+r.MegaLights.FrontLayerTranslucency.SoftShadows=0
+r.MegaLights.FrontLayerTranslucency.TexturedRectLights=0
+r.MegaLights.Spatial.UseHistorySpatialVariance=1
+r.MegaLights.Volume.GridPixelSize=8
+r.MegaLights.Volume.GridSizeZ=128
+
+
+; =============================================================================
+;  TEXTURE / VRAM BUDGET
+;  Shipped: @0 PoolSize 400, MipBias 16, LimitToVRAM 1, Aniso 1
+;           @1 PoolSize 600, MipBias 1,  LimitToVRAM 1, Aniso 2
+;           @2 PoolSize 800, MipBias 0,  LimitToVRAM 1, Aniso 4
+;           @3 PoolSize 1000, MipBias 0, LimitToVRAM 0, Aniso 8
+;  r.Streaming.LimitPoolSizeToVRAM=1 means the engine caps the pool at
+;  [TextureStreaming] PoolSizeVRAMPercentage of dedicated VRAM. That value is
+;  70 (Engine/Config/Windows/BaseWindowsEngine.ini:13). So the effective pool
+;  at levels 0-2 is min(hardValue, 70% of VRAM). Full math in
+;  SCALABILITY_TIERS.md section 5.
+;  Only @1 is changed (600 -> 700) so the 8 GB 4060 is not the worst-textured
+;  tier. Everything else is the shipped value for that level.
+; =============================================================================
+[TextureQuality@0]
+r.Streaming.MipBias=16
+r.Streaming.AmortizeCPUToGPUCopy=1
+r.Streaming.MaxNumTexturesToStreamPerFrame=1
+r.Streaming.Boost=0.3
+r.MaxAnisotropy=1
+r.VT.MaxAnisotropy=4
+r.Streaming.LimitPoolSizeToVRAM=1
+r.Streaming.PoolSize=400
+r.Streaming.MaxEffectiveScreenSize=0f
+
+[TextureQuality@1]
+r.Streaming.MipBias=1
+r.Streaming.AmortizeCPUToGPUCopy=0
+r.Streaming.MaxNumTexturesToStreamPerFrame=0
+r.Streaming.Boost=1
+r.MaxAnisotropy=2
+r.VT.MaxAnisotropy=4
+r.Streaming.LimitPoolSizeToVRAM=1
+r.Streaming.PoolSize=700
+r.Streaming.MaxEffectiveScreenSize=0
+
+[TextureQuality@2]
+; REFERENCE TIER (3070 8 GB). 800 MB of the 5734 MB that 70% of 8 GB allows.
+; The remaining ~4.9 GB has to hold Lumen surf cache, VSM page pool, Nanite
+; streaming, VT physical pages and the render target pool. This is the budget
+; that makes the 3070 box a stable 8 GB target rather than a thrashing one.
+r.Streaming.MipBias=0
+r.Streaming.AmortizeCPUToGPUCopy=0
+r.Streaming.MaxNumTexturesToStreamPerFrame=0
+r.Streaming.Boost=1
+r.MaxAnisotropy=4
+r.VT.MaxAnisotropy=8
+r.Streaming.LimitPoolSizeToVRAM=1
+r.Streaming.PoolSize=800
+r.Streaming.MaxEffectiveScreenSize=0
+
+[TextureQuality@3]
+; HIGH and ULTRA. Shipped @3 verbatim, including LimitPoolSizeToVRAM=0 which
+; makes the 1000 MB pool a flat figure with no VRAM cap behind it. That is
+; safe on 12 GB / 16 GB but would be reckless on an 8 GB part, which is why
+;  the two 8 GB tiers sit at @1 / @2 instead of @3.
+r.Streaming.MipBias=0
+r.Streaming.AmortizeCPUToGPUCopy=0
+r.Streaming.MaxNumTexturesToStreamPerFrame=0
+r.Streaming.Boost=1
+r.MaxAnisotropy=8
+r.VT.MaxAnisotropy=8
+r.Streaming.LimitPoolSizeToVRAM=0
+r.Streaming.PoolSize=1000
+r.Streaming.MaxEffectiveScreenSize=0
+
+
+; =============================================================================
+;  ANTI-ALIASING
+;  Shipped blocks set TSR-internal quality (r.TSR.*) and FXAA/TAA quality.
+;  NOTE: r.AntiAliasingMethod is NOT a scalability key - it is set once in
+;  Config/DefaultDeviceProfiles.ini. The shipped project's
+;  DefaultEngine.ini sets r.AntiAliasingMethod=4, which per
+;  Engine/Source/Runtime/Engine/Public/SceneUtils.h:44 is AAM_TSR.
+;  No DLSS anywhere: no plugin, no cvar, no EAntiAliasingMethod member.
+;  @0 is the no-RT floor and is retuned for a part with no RT cores: TSR
+;  history at 100% screen percentage, cheapest update, no reprojection field.
+;  Levels 1-3 are the shipped sets verbatim.
+; =============================================================================
+[AntiAliasingQuality@0]
+r.FXAA.Quality=0
+r.TemporalAA.Quality=0
+r.TSR.History.R11G11B10=1
+r.TSR.History.ScreenPercentage=100
+r.TSR.History.UpdateQuality=0
+r.TSR.ShadingRejection.Flickering=0
+r.TSR.RejectionAntiAliasingQuality=0
+r.TSR.ReprojectionField=0
+r.TSR.Resurrection=0
+
+[AntiAliasingQuality@1]
+r.FXAA.Quality=1
+r.TemporalAA.Quality=1
+r.TSR.History.R11G11B10=1
+r.TSR.History.ScreenPercentage=100
+r.TSR.History.UpdateQuality=1
+r.TSR.ShadingRejection.Flickering=0
+r.TSR.RejectionAntiAliasingQuality=1
+r.TSR.ReprojectionField=0
+r.TSR.Resurrection=1
+
+[AntiAliasingQuality@2]
+; REFERENCE TIER (3070). Shipped @2 verbatim - TSR at update quality 2 with the
+; reprojection field on, which is the setting LO will be judging screenshots
+; against. Do not retune without re-running the VLM image gate.
+r.FXAA.Quality=3
+r.TemporalAA.Quality=1
+r.TSR.History.R11G11B10=1
+r.TSR.History.ScreenPercentage=100
+r.TSR.History.UpdateQuality=2
+r.TSR.ShadingRejection.Flickering=1
+r.TSR.RejectionAntiAliasingQuality=1
+r.TSR.ReprojectionField=1
+r.TSR.Resurrection=1
+
+[AntiAliasingQuality@3]
+r.FXAA.Quality=4
+r.TemporalAA.Quality=2
+r.TSR.History.R11G11B10=1
+r.TSR.History.ScreenPercentage=200
+r.TSR.History.UpdateQuality=3
+r.TSR.ShadingRejection.Flickering=1
+r.TSR.RejectionAntiAliasingQuality=2
+r.TSR.ReprojectionField=1
+r.TSR.Resurrection=1
+
+
+; =============================================================================
+;  POST PROCESS  (this group absorbed the retired sg.PostProcessAAQuality)
+;  Shipped @0 is already the cheap floor: no motion blur, no DOF, no lens flare,
+;  no light shafts, FastBlurThreshold 0, 32-entry LUT, tonemapper quality 0,
+;  RenderTargetPoolMin 300. Suits the no-RT floor as-is.
+;  The only change is @1 Bloom.ScreenPercentage 35.355 -> 25, because the Medium
+;  tier shares the same 8 GB as the reference and every MB of render target
+;  matters there. All other levels are the shipped sets verbatim.
+; =============================================================================
+[PostProcessQuality@0]
+r.MotionBlurQuality=0
+r.MotionBlur.HalfResGather=1
+r.AmbientOcclusionMipLevelFactor=1.0
+r.AmbientOcclusionMaxQuality=0
+r.AmbientOcclusionLevels=0
+r.AmbientOcclusionRadiusScale=1.2
+r.DepthOfFieldQuality=0
+r.RenderTargetPoolMin=300
+r.LensFlareQuality=0
+r.SceneColorFringeQuality=0
+r.EyeAdaptationQuality=2
+r.BloomQuality=4
+r.Bloom.ScreenPercentage=25.000
+r.FastBlurThreshold=0
+r.Upscale.Quality=1
+r.LightShaftQuality=0
+r.Filter.SizeScale=0.6
+r.LUT.Shaper=0
+r.LUT.Size=32
+r.Tonemapper.Quality=0
+
+[PostProcessQuality@1]
+r.MotionBlurQuality=3
+r.MotionBlur.HalfResGather=1
+r.AmbientOcclusionMipLevelFactor=1.0
+r.AmbientOcclusionMaxQuality=60
+r.AmbientOcclusionLevels=-1
+r.AmbientOcclusionRadiusScale=1.5
+r.DepthOfFieldQuality=1
+r.RenderTargetPoolMin=350
+r.LensFlareQuality=0
+r.SceneColorFringeQuality=0
+r.EyeAdaptationQuality=2
+r.BloomQuality=4
+r.Bloom.ScreenPercentage=25.000
+r.FastBlurThreshold=2
+r.Upscale.Quality=2
+r.LightShaftQuality=0
+r.Filter.SizeScale=0.7
+r.LUT.Shaper=0
+r.LUT.Size=32
+r.Tonemapper.Quality=2
+r.DOF.Gather.ResolutionDivisor=2
+r.DOF.Gather.AccumulatorQuality=0
+r.DOF.Gather.PostfilterMethod=2
+r.DOF.Gather.EnableBokehSettings=0
+r.DOF.Gather.RingCount=3
+r.DOF.Scatter.ForegroundCompositing=0
+r.DOF.Scatter.BackgroundCompositing=0
+r.DOF.Recombine.Quality=0
+r.DOF.TemporalAAQuality=0
+r.DOF.Kernel.MaxForegroundRadius=0.006
+r.DOF.Kernel.MaxBackgroundRadius=0.006
+
+[PostProcessQuality@2]
+; REFERENCE TIER (3070). Shipped @2 verbatim.
+r.MotionBlurQuality=3
+r.MotionBlur.HalfResGather=0
+r.AmbientOcclusionMipLevelFactor=0.6
+r.AmbientOcclusionMaxQuality=100
+r.AmbientOcclusionLevels=-1
+r.AmbientOcclusionRadiusScale=1.5
+r.DepthOfFieldQuality=2
+r.RenderTargetPoolMin=400
+r.LensFlareQuality=2
+r.SceneColorFringeQuality=1
+r.EyeAdaptationQuality=2
+r.BloomQuality=5
+r.Bloom.ScreenPercentage=50.000
+r.FastBlurThreshold=3
+r.Upscale.Quality=2
+r.LightShaftQuality=1
+r.Filter.SizeScale=0.8
+r.LUT.Shaper=0
+r.LUT.Size=32
+r.Tonemapper.Quality=5
+r.DOF.Gather.ResolutionDivisor=2
+r.DOF.Gather.AccumulatorQuality=0
+r.DOF.Gather.PostfilterMethod=2
+r.DOF.Gather.EnableBokehSettings=0
+r.DOF.Gather.RingCount=4
+r.DOF.Scatter.ForegroundCompositing=1
+r.DOF.Scatter.BackgroundCompositing=1
+r.DOF.Scatter.EnableBokehSettings=0
+r.DOF.Scatter.MaxSpriteRatio=0.04
+r.DOF.Recombine.Quality=0
+r.DOF.TemporalAAQuality=0
+r.DOF.Kernel.MaxForegroundRadius=0.012
+r.DOF.Kernel.MaxBackgroundRadius=0.012
+
+[PostProcessQuality@3]
+; HIGH and ULTRA. Shipped @3 verbatim.
+r.MotionBlurQuality=4
+r.MotionBlur.HalfResGather=0
+r.AmbientOcclusionMipLevelFactor=0.4
+r.AmbientOcclusionMaxQuality=100
+r.AmbientOcclusionLevels=-1
+r.AmbientOcclusionRadiusScale=1.0
+r.DepthOfFieldQuality=2
+r.RenderTargetPoolMin=400
+r.LensFlareQuality=2
+r.SceneColorFringeQuality=1
+r.EyeAdaptationQuality=2
+r.BloomQuality=5
+r.Bloom.ScreenPercentage=50.000
+r.FastBlurThreshold=100
+r.Upscale.Quality=3
+r.LightShaftQuality=1
+r.Filter.SizeScale=1
+r.LUT.Shaper=0
+r.LUT.Size=32
+r.Tonemapper.Quality=5
+r.DOF.Gather.ResolutionDivisor=2
+r.DOF.Gather.AccumulatorQuality=1
+r.DOF.Gather.PostfilterMethod=1
+r.DOF.Gather.EnableBokehSettings=0
+r.DOF.Gather.RingCount=4
+r.DOF.Scatter.ForegroundCompositing=1
+r.DOF.Scatter.BackgroundCompositing=2
+r.DOF.Scatter.EnableBokehSettings=1
+r.DOF.Scatter.MaxSpriteRatio=0.1
+r.DOF.Recombine.Quality=1
+r.DOF.Recombine.EnableBokehSettings=0
+r.DOF.TemporalAAQuality=1
+r.DOF.Kernel.MaxForegroundRadius=0.025
+r.DOF.Kernel.MaxBackgroundRadius=0.025
+
+
+; =============================================================================
+;  EFFECTS
+;  Shipped @0 already sets r.HeterogeneousVolumes.Allowed=0 and
+;  r.TranslucencyLightingVolume.Dim=24, r.MaterialQualityLevel=0, SceneColorFormat=3
+;  - i.e. the "cheapest volumetrics available" the brief asked for. Kept as-is.
+;  @2 is the REFERENCE tier and is the only level touched: EmitterSpawnRateScale
+;  is left at the shipped 0.5 and HeterogeneousVolumes is left ON, because the
+;  game's fog/rain identity depends on them. @1 and @3 are shipped verbatim.
+; =============================================================================
+[EffectsQuality@0]
+r.TranslucencyLightingVolume.Dim=24
+r.RefractionQuality=0
+r.SceneColorFormat=3
+r.DetailMode=0
+r.TranslucencyLightingVolume.Blur=0
+r.MaterialQualityLevel=0
+r.SSS.Scale=0
+r.SSS.SampleSet=0
+r.SSS.Quality=0
+r.SSS.HalfRes=1
+r.SSGI.Quality=0
+r.EmitterSpawnRateScale=0.125
+r.ParticleLightQuality=0
+r.SkyAtmosphere.AerialPerspectiveLUT.FastApplyOnOpaque=1
+r.SkyAtmosphere.AerialPerspectiveLUT.SampleCountMaxPerSlice=1
+r.SkyAtmosphere.AerialPerspectiveLUT.DepthResolution=8.0
+r.SkyAtmosphere.FastSkyLUT=1
+r.SkyAtmosphere.FastSkyLUT.SampleCountMin=2.0
+r.SkyAtmosphere.FastSkyLUT.SampleCountMax=16.0
+r.SkyAtmosphere.SampleCountMin=2.0
+r.SkyAtmosphere.SampleCountMax=16.0
+r.SkyAtmosphere.TransmittanceLUT.UseSmallFormat=1
+r.SkyAtmosphere.TransmittanceLUT.SampleCount=10.0
+r.SkyAtmosphere.MultiScatteringLUT.SampleCount=15.0
+r.Fog.SeparateComposition=0
+fx.Niagara.QualityLevel=0
+r.HeterogeneousVolumes.Allowed=0
+
+[EffectsQuality@1]
+r.TranslucencyLightingVolume.Dim=32
+r.RefractionQuality=0
+r.SceneColorFormat=3
+r.DetailMode=1
+r.TranslucencyLightingVolume.Blur=0
+r.MaterialQualityLevel=2
+r.SSS.Scale=0.75
+r.SSS.SampleSet=0
+r.SSS.Quality=0
+r.SSS.HalfRes=1
+r.SSGI.Quality=1
+r.EmitterSpawnRateScale=0.25
+r.ParticleLightQuality=0
+r.SkyAtmosphere.AerialPerspectiveLUT.FastApplyOnOpaque=1
+r.SkyAtmosphere.AerialPerspectiveLUT.SampleCountMaxPerSlice=1
+r.SkyAtmosphere.AerialPerspectiveLUT.DepthResolution=16.0
+r.SkyAtmosphere.FastSkyLUT=1
+r.SkyAtmosphere.FastSkyLUT.SampleCountMin=4.0
+r.SkyAtmosphere.FastSkyLUT.SampleCountMax=32.0
+r.SkyAtmosphere.SampleCountMin=4.0
+r.SkyAtmosphere.SampleCountMax=32.0
+r.SkyAtmosphere.TransmittanceLUT.UseSmallFormat=0
+r.SkyAtmosphere.TransmittanceLUT.SampleCount=10.0
+r.SkyAtmosphere.MultiScatteringLUT.SampleCount=15.0
+r.Fog.SeparateComposition=0
+fx.Niagara.QualityLevel=1
+r.HeterogeneousVolumes.Allowed=0
+
+[EffectsQuality@2]
+; REFERENCE TIER (3070 8 GB). Shipped @2 verbatim. HeterogeneousVolumes is the
+; volumetric fog / god-ray path the game's night look depends on, so it is
+; left ON here even though it costs VRAM - @0 is the level that turns it off.
+r.TranslucencyLightingVolume.Dim=48
+r.RefractionQuality=2
+r.SceneColorFormat=3
+r.DetailMode=1
+r.TranslucencyLightingVolume.Blur=1
+r.MaterialQualityLevel=1
+r.SSS.Scale=1
+r.SSS.SampleSet=1
+r.SSS.Quality=-1
+r.SSS.HalfRes=1
+r.SSGI.Quality=2
+r.EmitterSpawnRateScale=0.5
+r.ParticleLightQuality=1
+r.SkyAtmosphere.AerialPerspectiveLUT.FastApplyOnOpaque=1
+r.SkyAtmosphere.AerialPerspectiveLUT.SampleCountMaxPerSlice=2
+r.SkyAtmosphere.AerialPerspectiveLUT.DepthResolution=16.0
+r.SkyAtmosphere.FastSkyLUT=1
+r.SkyAtmosphere.FastSkyLUT.SampleCountMin=4.0
+r.SkyAtmosphere.FastSkyLUT.SampleCountMax=64.0
+r.SkyAtmosphere.SampleCountMin=4.0
+r.SkyAtmosphere.SampleCountMax=64.0
+r.SkyAtmosphere.TransmittanceLUT.UseSmallFormat=0
+r.SkyAtmosphere.TransmittanceLUT.SampleCount=10.0
+r.SkyAtmosphere.MultiScatteringLUT.SampleCount=15.0
+r.Fog.SeparateComposition=0
+fx.Niagara.QualityLevel=2
+r.HeterogeneousVolumes.Allowed=1
+r.HeterogeneousVolumes.DownsampleFactor=2
+r.HeterogeneousVolumes.MaxStepCount=96
+r.HeterogeneousVolumes.Shadows.Resolution=256
+
+[EffectsQuality@3]
+; HIGH and ULTRA. Shipped @3 verbatim.
+r.TranslucencyLightingVolume.Dim=64
+r.RefractionQuality=2
+r.SceneColorFormat=4
+r.DetailMode=3
+r.TranslucencyLightingVolume.Blur=1
+r.MaterialQualityLevel=1
+r.SSS.Scale=1
+r.SSS.SampleSet=2
+r.SSS.Quality=1
+r.SSS.HalfRes=0
+r.SSGI.Quality=3
+r.EmitterSpawnRateScale=1.0
+r.ParticleLightQuality=2
+r.SkyAtmosphere.AerialPerspectiveLUT.FastApplyOnOpaque=1
+r.SkyAtmosphere.AerialPerspectiveLUT.SampleCountMaxPerSlice=4
+r.SkyAtmosphere.AerialPerspectiveLUT.DepthResolution=16.0
+r.SkyAtmosphere.FastSkyLUT=1
+r.SkyAtmosphere.FastSkyLUT.SampleCountMin=4.0
+r.SkyAtmosphere.FastSkyLUT.SampleCountMax=128.0
+r.SkyAtmosphere.SampleCountMin=4.0
+r.SkyAtmosphere.SampleCountMax=128.0
+r.SkyAtmosphere.TransmittanceLUT.UseSmallFormat=0
+r.SkyAtmosphere.TransmittanceLUT.SampleCount=10.0
+r.SkyAtmosphere.MultiScatteringLUT.SampleCount=15.0
+r.Fog.SeparateComposition=-1
+fx.Niagara.QualityLevel=3
+r.Refraction.OffsetQuality=1
+r.HeterogeneousVolumes.Allowed=1
+r.HeterogeneousVolumes.DownsampleFactor=2
+r.HeterogeneousVolumes.MaxStepCount=256
+r.HeterogeneousVolumes.Shadows.Resolution=512
+r.HeterogeneousVolumes.Shadows.Precision=0
+r.HeterogeneousVolumes.UseExistenceMask=0
+
+
+; =============================================================================
+;  FOLIAGE  (the retired sg.FoliageLODDistance lives here as foliage.DensityScale)
+;  Shipped: @0 density 0 (NO foliage at all) | @1 0.4 | @2 0.8 | @3 1.0
+;  @0 is changed from 0 -> 0.2: shipped level 0 removes foliage entirely, which
+;  in a Soviet-park horror game removes the trees that carry the silhouette.
+;  0.2 keeps sparse, cheap foliage instead of a bald world.
+;  @1 / @2 / @3 are the shipped sets verbatim. pcg.Quality needs the PCG plugin;
+;  it is a no-op here but is left in place to mirror the shipped file exactly.
+; =============================================================================
+[FoliageQuality@0]
+foliage.DensityScale=0.2
+grass.DensityScale=0.2
+pcg.Quality=0
+
+[FoliageQuality@1]
+foliage.DensityScale=0.4
+grass.DensityScale=0.4
+pcg.Quality=1
+
+[FoliageQuality@2]
+; REFERENCE TIER (3070). Shipped @2 verbatim - 0.8 density, which is the
+; density LO's VLM image gate has been judging Grandpa against.
+foliage.DensityScale=0.8
+grass.DensityScale=0.8
+pcg.Quality=2
+
+[FoliageQuality@3]
+; HIGH and ULTRA. Shipped @3 verbatim.
+foliage.DensityScale=1.0
+grass.DensityScale=1.0
+pcg.Quality=3
+
+
+; =============================================================================
+;  SHADING  (hair strands + anisotropic materials; all 5 shipped levels kept)
+; =============================================================================
+[ShadingQuality@0]
+r.HairStrands.SkyLighting.IntegrationType=2
+r.HairStrands.SkyAO.SampleCount=4
+r.HairStrands.Visibility.MSAA.SamplePerPixel=1
+r.AnisotropicMaterials=0
+
+[ShadingQuality@1]
+r.HairStrands.SkyLighting.IntegrationType=2
+r.HairStrands.SkyAO.SampleCount=4
+r.HairStrands.Visibility.MSAA.SamplePerPixel=1
+r.AnisotropicMaterials=0
+
+[ShadingQuality@2]
+; REFERENCE TIER (3070). Shipped @2 verbatim - anisotropic materials ON, which
+; is the wet-asphalt look the game is going for.
+r.HairStrands.SkyLighting.IntegrationType=2
+r.HairStrands.SkyAO.SampleCount=4
+r.HairStrands.Visibility.MSAA.SamplePerPixel=4
+r.AnisotropicMaterials=1
+
+[ShadingQuality@3]
+; HIGH and ULTRA. Shipped @3 verbatim.
+r.HairStrands.SkyLighting.IntegrationType=2
+r.HairStrands.SkyAO.SampleCount=4
+r.HairStrands.Visibility.MSAA.SamplePerPixel=4
+r.AnisotropicMaterials=1

@@ -1,0 +1,44 @@
+IDX  0  ord= 1  key=None         dur_ru=3.72
+      EN: Grandpa?.. Is that you?
+IDX  1  ord= 2  key=None         dur_ru=2.79
+      EN: Don't make noise... he hunts by sound.
+IDX  2  ord= 3  key=None         dur_ru=3.52
+      EN: Six more hours... just six hours till dawn.
+IDX  3  ord= 4  key=None         dur_ru=3.03
+      EN: The flashlight... just never point it at his face.
+IDX  4  ord= 5  key=None         dur_ru=4.37
+      EN: I can hear his boots. Splashing through the water.
+IDX  5  ord= 6  key=None         dur_ru=4.06
+      EN: The carousel is turning... all by itself.
+IDX  6  ord= 7  key=None         dur_ru=1.76
+      EN: The rain hides my footsteps.
+IDX  7  ord= 8  key=None         dur_ru=4.70
+      EN: He stopped. He's listening.
+IDX  8  ord= 9  key=None         dur_ru=2.40
+      EN: Grandma, pick up... please pick up...
+IDX  9  ord=10  key=None         dur_ru=5.75
+      EN: Leather. He worked here. Half a century.
+IDX 10  ord=11  key=None         dur_ru=1.56
+      EN: Shhh...
+IDX 11  ord=12  key=None         dur_ru=1.82
+      EN: Little Ignat...
+IDX 12  ord=13  key=None         dur_ru=4.28
+      EN: Come here, darling. Don't be afraid.
+IDX 13  ord=14  key=None         dur_ru=5.93
+      EN: I always check the carousel. Always.
+IDX 14  ord=15  key=None         dur_ru=2.18
+      EN: The rain... my rain.
+IDX 15  ord=16  key=None         dur_ru=3.33
+      EN: My boots are soaked. Been soaked for years.
+IDX 16  ord=17  key=None         dur_ru=4.73
+      EN: It's dark in the workshop. Like back then.
+IDX 17  ord=18  key=None         dur_ru=3.75
+      EN: Six a.m.? You won't live to see it.
+IDX 18  ord=19  key=None         dur_ru=4.32
+      EN: Ignat, sweetheart. I'm on my night shift, back in the morning.
+IDX 19  ord=20  key=None         dur_ru=2.11
+      EN: Don't sit by the window, please.
+IDX 20  ord=21  key=None         dur_ru=3.59
+      EN: Your grandpa's flashlight is in the closet. Just in case.
+IDX 21  ord=22  key=None         dur_ru=2.54
+      EN: Kisses. Sleep tight, dear.

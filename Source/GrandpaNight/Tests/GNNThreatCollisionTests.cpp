@@ -1,0 +1,705 @@
+// Night with Grandpa — unit tests for Grandpa's collision design.
+//
+// WHAT THIS FILE COVERS, AND WHAT IT DELIBERATELY DOES NOT
+// -------------------------------------------------------
+// Four contracts, in the order they matter:
+//
+//   1. The engine's "PhysicsActor" profile really is QueryAndPhysics + PhysicsBody
+//      and really does block both Pawn and WorldStatic. This is what makes it a
+//      usable BASE, and the WorldStatic half is also what proves the narrowing in
+//      AGNThreat::ApplyEndoskeletonCollision is doing real work rather than
+//      restating the profile. World-free: reads UCollisionProfile directly.
+//   2. Grandpa's movement capsule is R 44 / half-height 96, and the player's is
+//      R 34 / half-height 82. Needs a world — see the fixture.
+//   3. His mesh's profile and the whole channel table, as BeginPlay leaves it.
+//      Needs a world.
+//   4. That table is restored by a BeginPlay-style re-apply after something
+//      external has clobbered it. Needs a world.
+//
+// ⛔ THIS FILE DOES NOT TEST THE PHYSICS ASSET. It asserts the PROFILE, never the
+// number of bodies. `GN_Grandpa_PhysicsAsset.uasset` currently holds 2 bodies
+// (pelvis, spine_03) and the rebuild to 11 lives in
+// `_staging\build\rebuild_physics.py`, which has to run IN THE EDITOR. Two
+// reasons the profile tests cannot stand in for it:
+//
+//   * The C++ class never assigns a USkeletalMesh to GetMesh(). BP_Threat does.
+//     A spawned AGNThreat therefore has a mesh with NO PhysicsAsset and therefore
+//     ZERO collision bodies, before or after the rebuild. There is nothing here
+//     to count.
+//   * Even once 11 bodies exist, they are the DATA. These tests are the
+//     COMPONENT CONTRACT that makes those data able to do anything at all. The
+//     second half of PHYSICS_REBUILD.md 6.3 is the proof: with CharacterMesh —
+//     QueryOnly, Pawn=Ignore — 11 perfect bodies still do not stop the player.
+//
+//   So a green run of this file means "the profile is right". It does NOT mean
+//   "the physics is fixed". The two-step gate is in the summary that accompanied
+//   this file; the short form is: (1) run this suite, (2) then run
+//   rebuild_physics.py in the editor and confirm PHYSICS_REBUILD.md 7 V1 reports
+//   11 bodies, (3) then do the PIE walk-into-the-arm test from 7 V2, which is the
+//   only assertion in the whole chain that can observe all three at once.
+//
+// WHAT IS NOT COVERED HERE, AND WHY
+// ---------------------------------
+//   * PossessedBy's `SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore)` on the
+//     capsule (GNThreat.cpp:304). That needs a controller, and a controller needs
+//     an AI system and a navmesh — a level, not a unit test. It is a PIE
+//     regression, not a unit assertion.
+//   * Whether a limb rod actually stops the player's capsule in the solver. That
+//     needs two physics bodies and a swept move, i.e. a running game. This file
+//     asserts the configuration that makes it possible.
+//   * Chaos Cloth (todo #9). The PhysicsBody=Ignore entry in the table is argued
+//     from PHYSICS_REBUILD.md 3.3's own overlap figures, but cloth has no
+//     collision system in this project yet, so nothing can be asserted.
+//
+// TEST MACRO AND FLAGS, QUOTED FROM THE INSTALLED 5.8.3 HEADER
+// -----------------------------------------------------------
+// Engine/Source/Runtime/Core/Public/Misc/AutomationTest.h:4297-4302
+//
+//     #define IMPLEMENT_SIMPLE_AUTOMATION_TEST( TClass, PrettyName, TFlags ) \
+//         IMPLEMENT_SIMPLE_AUTOMATION_TEST_PRIVATE(TClass, FAutomationTestBase, \
+//             PrettyName, TFlags, __FILE__, __LINE__) \
+//         namespace { TClass TClass##AutomationTestInstance( TEXT(#TClass) ); }
+//
+// …which expands through the macro at :4121-4150. That one is where the two
+// static_asserts live, and they are the reason the flag choice below is not
+// arbitrary:
+//
+//   :4127  static_assert(!!((TFlags) & EAutomationTestFlags_ApplicationContextMask),
+//              "AutomationTest has no application flag. It shouldn't run.")
+//   :4128-4134  static_assert( one of exactly-one-of
+//              SmokeFilter | EngineFilter | ProductFilter | PerfFilter |
+//              StressFilter | NegativeFilter, from EAutomationTestFlags_FilterMask )
+//
+// and the masks, quoted:
+//
+//   :144  EAutomationTestFlags_ApplicationContextMask = EditorContext |
+//         ClientContext | ServerContext | CommandletContext | ProgramContext
+//   :149  EAutomationTestFlags_FilterMask = SmokeFilter | EngineFilter |
+//         ProductFilter | PerfFilter | StressFilter | NegativeFilter
+//
+// So: at least one application context (chosen below) and EXACTLY ONE filter
+// flag. ProductFilter, not EngineFilter, because these assert a PROJECT design
+// decision rather than engine behaviour — the same call GNAudioDirectorTests.cpp:89-92
+// makes. EditorContext | CommandletContext because the whole file is headless by
+// construction and needs nothing from a game window or a LocalPlayer, so
+// ClientContext is deliberately absent. It does NOT set NonNullRHI (:105), so it
+// stays runnable under a null-RHI commandlet.
+//
+// NO Build.cs CHANGE IS REQUIRED. GrandpaNight.Build.cs:32 already puts the flat
+// module root on the include path (PublicIncludePaths.Add("GrandpaNight")), which
+// is why this file writes "GNThreat.h" and not "../GNThreat.h" — the argument is
+// made at length in GNNitMathTests.cpp:27-39 and applies identically here.
+// Everything included below is in Core, CoreUObject or Engine, all of which are
+// already PUBLIC dependencies (Build.cs:14-16). The module's existing tests
+// establish that pattern, so no new symbol and no new link dependency is
+// introduced.
+//
+// NOT YET EXECUTED. This file was written in a pass where the build was off
+// limits, so it has been compiled by nothing and run by nothing. Every engine
+// API it calls has been read out of the installed 5.8.3 source and the citation
+// is in the comment at the call site, but a citation is not a compile.
+//
+// UNVERIFIED: that this file compiles. What would settle it: build the module
+// (GrandpaNight.Build.cs needs no change) and run
+//   Automation RunTests NightWithGrandpa.GNThreat.Collision
+// The three world-backed tests are the ones to watch — FScopedTestWorld is
+// modelled on CQTest's ActorTestSpawner, but it was transcribed from source
+// rather than executed, and a first run is what proves the transcription.
+// UNVERIFIED: that FScopedTestWorld builds a world with a non-null physics scene
+// in this project's editor and commandlet configurations. What would settle it:
+// the same run — if IsUsable() is false the tests do not fail, they SKIP with a
+// warning naming the reason, so a skipped run is itself the signal to
+// investigate rather than a pass.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+// "GNThreat.h" resolves against GrandpaNight.Build.cs:32 (see the file header).
+#include "GNThreat.h"
+// "Character/GNCharacter.h" — the same module root, one level down. GNCharacter
+// lives in Source/GrandpaNight/Character/, NOT in Source/GrandpaNight/; that
+// mistake is on PHYSICS_REBUILD.md's refuted list and is not repeated here.
+#include "Character/GNCharacter.h"
+
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/CollisionProfile.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "PhysicsEngine/PhysicsAsset.h"
+#include "UObject/Package.h"
+#include "UObject/UObjectGlobals.h"
+
+namespace GNNThreatCollisionTestPrivate
+{
+	// Quoted in the file header. Exactly one filter (ProductFilter, AutomationTest.h:133),
+	// at least one application context (:144).
+	static constexpr EAutomationTestFlags GNThreatCollisionTestFlags =
+		EAutomationTestFlags::EditorContext | EAutomationTestFlags::CommandletContext | EAutomationTestFlags::ProductFilter;
+
+	/**
+	 * A throwaway UWorld, built the way Epic's own harness builds one.
+	 *
+	 * The sequence is taken from
+	 * Engine/Source/Developer/CQTest/Private/Components/ActorTestSpawner.cpp:80-93
+	 * and :13-30, which is the engine's blessed headless pattern and the reason
+	 * this is not invented:
+	 *
+	 *   :83  FWorldContext& WorldContext = GEngine->CreateNewWorldContext(EWorldType::Game);
+	 *   :84  UWorld* Result = UWorld::CreateWorld(EWorldType::Game, false, WorldName, GetTransientPackage());
+	 *   :86  Result->AddToRoot();
+	 *   :87  WorldContext.SetCurrentWorld(Result);
+	 *   :89  Result->InitializeActorsForPlay(FURL());
+	 *   :90  check(Result->GetPhysicsScene() != nullptr);
+	 *
+	 * UWorld::CreateWorld's eight-argument form is World.h:3375 and
+	 * UWorld::InitializeActorsForPlay is World.h:3958.
+	 *
+	 * ONE ORDERING DEVIATION, and it is deliberate: CQTest creates the world
+	 * CONTEXT first, this creates the WORLD first. UWorld::CreateWorld is called
+	 * with bInformEngineOfWorld = false, and with that flag it never touches a
+	 * context (World.cpp:2817-2862 contains no CreateNewWorldContext and no
+	 * SetCurrentWorld), so the only ordering constraint is that the context must
+	 * exist before SetCurrentWorld. Creating the world first means that if it
+	 * fails there is no context to clean up, instead of a context that this
+	 * destructor cannot reach because it early-outs on a null World.
+	 *
+	 * AddToRoot is called explicitly even though CreateWorld's bAddToRoot defaults
+	 * to true and has therefore already done it (World.cpp:2859-2862).
+	 * UObjectBaseUtility::AddToRoot is guarded on !IsRooted(), so the second call
+	 * is a no-op rather than a double-registration.
+	 *
+	 * bDeferBeginPlay is the other addition, and it exists for test 4.
+	 * UWorld::InitializeActorsForPlay sets bActorsInitialized = true
+	 * (World.cpp:6021), and AActor::PostActorConstruction only dispatches
+	 * BeginPlay when `World->AreActorsInitialized()` is true (Actor.cpp:4436-4529).
+	 * Skipping that call therefore yields a world where a spawned actor has
+	 * components but has NOT begun play, which is exactly the window a
+	 * Blueprint's construction script writes into. AActor::DispatchBeginPlay is
+	 * public (Actor.h:2134-2136) and has no HasBegunPlay guard of its own
+	 * (Actor.cpp:4738-4767), so the test can close that window by hand.
+	 *
+	 * Teardown follows CQTest's order, including the AreActorsInitialized() guard
+	 * on the RouteEndPlay sweep — in a deferred world the actors never began play,
+	 * so routing EndPlay at them would be wrong. DestroyWorld is called with
+	 * bTriggerWorldDestroyCallbacks = false rather than CQTest's true: the
+	 * callbacks broadcast to editor-side listeners, and a unit test has no
+	 * business reaching them.
+	 *
+	 * If the world cannot be built, IsUsable() is false and the caller is
+	 * expected to SKIP LOUDLY (see SkipWithReason) rather than to pass quietly.
+	 * There is no configuration of this fixture in which "no world" and "the
+	 * design is correct" are the same outcome.
+	 */
+	struct FScopedTestWorld
+	{
+		FScopedTestWorld(const TCHAR* InDebugName, const bool bInDeferBeginPlay)
+			: DebugName(InDebugName)
+		{
+			if (GEngine == nullptr)
+			{
+				return;
+			}
+
+			const FName WorldName = MakeUniqueObjectName(
+				nullptr, UWorld::StaticClass(), NAME_None, EUniqueObjectNameOptions::GloballyUnique);
+
+			World = UWorld::CreateWorld(EWorldType::Game, false, WorldName, GetTransientPackage());
+			if (World == nullptr)
+			{
+				return;
+			}
+
+			World->AddToRoot();
+
+			// The context must exist before SetCurrentWorld, and only now that the
+			// world is known good.
+			WorldContext = &GEngine->CreateNewWorldContext(EWorldType::Game);
+			WorldContext->SetCurrentWorld(World);
+
+			if (!bInDeferBeginPlay)
+			{
+				World->InitializeActorsForPlay(FURL());
+			}
+		}
+
+		~FScopedTestWorld()
+		{
+			if (World == nullptr)
+			{
+				return;
+			}
+
+			if (World->AreActorsInitialized())
+			{
+				for (AActor* const Actor : FActorRange(World))
+				{
+					if (Actor)
+					{
+						Actor->RouteEndPlay(EEndPlayReason::LevelTransition);
+					}
+				}
+			}
+
+			if (GEngine != nullptr)
+			{
+				GEngine->ShutdownWorldNetDriver(World);
+			}
+			World->DestroyWorld(false);
+			World->SetPhysicsScene(nullptr);
+			if (GEngine != nullptr)
+			{
+				GEngine->DestroyWorldContext(World);
+			}
+			World->RemoveFromRoot();
+			World = nullptr;
+		}
+
+		FScopedTestWorld(const FScopedTestWorld&) = delete;
+		FScopedTestWorld& operator=(const FScopedTestWorld&) = delete;
+
+		/**
+		 * Usable means a world exists and it has a physics scene. The physics
+		 * scene is the condition CQTest checks at ActorTestSpawner.cpp:90 and the
+		 * precondition for any component to own a body at all, so a world without
+		 * one cannot verify anything about collision — deferred BeginPlay or not.
+		 * CreateWorld builds it via InitWorld, not InitializeActorsForPlay
+		 * (World.h:3346), which is why this check is unconditional.
+		 */
+		bool IsUsable() const
+		{
+			return World != nullptr && World->GetPhysicsScene() != nullptr;
+		}
+
+		/** One line naming what is missing, so a skipped test is self-explaining. */
+		FString UnusableReason() const
+		{
+			if (World == nullptr)
+			{
+				return FString::Printf(TEXT("no UWorld could be created for %s (GEngine null?)"), DebugName);
+			}
+			return FString::Printf(TEXT("%s has no physics scene, so no component in it can own a body"), DebugName);
+		}
+
+		/** The name this world was built under, used only in skip messages. */
+		const TCHAR* DebugName;
+		UWorld* World = nullptr;
+		FWorldContext* WorldContext = nullptr;
+	};
+
+	/**
+	 * Skips a test loudly. Returns true so RunTest can `return true` and the suite
+	 * stays green, but it registers a WARNING, which the automation report shows
+	 * next to the test name — the difference between "passes" and "was never
+	 * checked" has to be visible in the log, not in a comment.
+	 */
+	static bool SkipWithReason(FAutomationTestBase& Test, const FString& Reason)
+	{
+		Test.AddWarning(FString::Printf(
+			TEXT("SKIPPED, NOT VERIFIED: %s. This needs a headless UWorld with a physics scene; ")
+			TEXT("see FScopedTestWorld in this file. A skipped assertion is not a passing one."),
+			*Reason));
+		return true;
+	}
+
+	/**
+	 * The full table, read off a live component. Shared by tests 3 and 4 so the
+	 * two cannot drift apart and so a failure names the channel that moved.
+	 *
+	 * FAutomationTestBase::TestEqual reports "expected X, got Y"; the What string
+	 * therefore carries the channel and the reason it is that value, which is
+	 * what makes the report readable without this file open.
+	 */
+	static void ExpectNarrowedEndoskeletonTable(FAutomationTestBase& Test, const USkeletalMeshComponent* Mesh)
+	{
+		TestEqual(TEXT("profile is PhysicsActor (BaseEngine.ini:3113, QueryAndPhysics + PhysicsBody)"),
+			Mesh->GetCollisionProfileName(), UCollisionProfile::PhysicsActor_ProfileName);
+
+		// FAutomationTestBase::TestEqual has NO generic overload for enums
+		// (AutomationTest.h:1985-2003 lists int32, int64, SIZE_T, float, double,
+		// FVector, FTransform, FRotator, FColor, FLinearColor, TCHAR*,
+		// FStringView, FString, FUtf8StringView, FText, FName — and nothing
+		// else), so every enum comparison below is cast to int32 explicitly
+		// rather than relying on the enum-to-integral conversion picking an
+		// overload. The cast also makes a failure message unambiguous.
+		//
+		// QueryAndPhysics, not QueryOnly. EngineTypes.h:1811-1812 documents
+		// QueryOnly as "Only used for spatial queries (raycasts, sweeps, and
+		// overlaps). Cannot be used for simulation (rigid body, constraints)",
+		// and the intersection matrix at EngineTypes.h:1884 resolves
+		// QueryAndPhysics x QueryOnly to QueryOnly. A QueryOnly limb body
+		// against the player's QueryAndPhysics capsule therefore produces no
+		// contact constraint at all — it is detectable and it cannot obstruct.
+		TestEqual(TEXT("collision enabled is QueryAndPhysics, or the limbs cannot push"),
+			static_cast<int32>(Mesh->GetCollisionEnabled()),
+			static_cast<int32>(ECollisionEnabled::QueryAndPhysics));
+
+		TestEqual(TEXT("object type is PhysicsBody, which is what PhysicsActor declares"),
+			static_cast<int32>(Mesh->GetCollisionObjectType()),
+			static_cast<int32>(ECC_PhysicsBody));
+
+		// The one channel the whole change exists for.
+		TestEqual(TEXT("Pawn -> Block, so a limb rod stops the player's capsule"),
+			static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_Pawn)),
+			static_cast<int32>(ECR_Block));
+
+		// The narrowing. Each of these is IGNORE on purpose; the reasons are in
+		// ApplyEndoskeletonCollision and are not repeated here.
+		TestEqual(TEXT("WorldStatic -> Ignore, the R44/H96 movement capsule owns level geometry"),
+			static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_WorldStatic)),
+			static_cast<int32>(ECR_Ignore));
+		TestEqual(TEXT("WorldDynamic -> Ignore, same reason as WorldStatic"),
+			static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_WorldDynamic)),
+			static_cast<int32>(ECR_Ignore));
+		TestEqual(TEXT("Visibility -> Ignore, unchanged from CharacterMesh so no trace behaviour shifts"),
+			static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_Visibility)),
+			static_cast<int32>(ECR_Ignore));
+		TestEqual(TEXT("Camera -> Ignore, the player's capsule already blocks Camera"),
+			static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_Camera)),
+			static_cast<int32>(ECR_Ignore));
+		TestEqual(TEXT("PhysicsBody -> Ignore, or the animated skeleton collides with its own 11 bodies"),
+			static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_PhysicsBody)),
+			static_cast<int32>(ECR_Ignore));
+
+		// ACharacter::BeginPlay leaves this false (Character.cpp:132 sets it in
+		// the constructor and nothing in this project turns it back on). It is
+		// asserted rather than left implicit because the temptation to "just turn
+		// it on" is the obvious next thing someone will try, and it is wrong:
+		// blocking comes from the Pawn response, not from an overlap
+		// notification, so enabling it would only buy overlap bookkeeping that
+		// nothing consumes.
+		TestFalse(TEXT("Generate Overlap Events stays off; blocking does not need it"),
+			Mesh->GetGenerateOverlapEvents());
+	}
+}
+
+// ===========================================================================
+// 1. The base profile. World-free, and it runs first because if PhysicsActor
+//    stops being what BaseEngine.ini:3113 says, every other test here is
+//    asserting against a fiction.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNNThreatPhysicsActorBaseProfileTest,
+	"NightWithGrandpa.GNThreat.Collision.PhysicsActorIsTheRightBase",
+	GNNThreatCollisionTestPrivate::GNThreatCollisionTestFlags)
+
+bool FGNNThreatPhysicsActorBaseProfileTest::RunTest(const FString& Parameters)
+{
+	using namespace GNNThreatCollisionTestPrivate;
+
+	// UCollisionProfile::Get() is CollisionProfile.h:199 and
+	// GetProfileTemplate(FName, FCollisionResponseTemplate&) is :219. The
+	// template struct is CollisionProfile.h:44-69.
+	UCollisionProfile* const Profiles = UCollisionProfile::Get();
+	if (!TestNotNull(TEXT("UCollisionProfile::Get() is reachable"), Profiles))
+	{
+		return false;
+	}
+
+	FCollisionResponseTemplate Template;
+	const bool bFound = Profiles->GetProfileTemplate(UCollisionProfile::PhysicsActor_ProfileName, Template);
+	if (!TestTrue(TEXT("the PhysicsActor profile exists"), bFound))
+	{
+		return false;
+	}
+
+	TestEqual(TEXT("PhysicsActor CollisionEnabled is QueryAndPhysics"),
+		static_cast<int32>(Template.CollisionEnabled.GetValue()),
+		static_cast<int32>(ECollisionEnabled::QueryAndPhysics));
+	TestEqual(TEXT("PhysicsActor ObjectType is PhysicsBody"),
+		static_cast<int32>(Template.ObjectType.GetValue()),
+		static_cast<int32>(ECC_PhysicsBody));
+
+	// FCollisionResponseContainer::GetResponse is EngineTypes.h:1762. The
+	// profile's empty CustomResponses means every channel takes the default,
+	// which is ECR_Block (FCollisionResponseTemplate's ctor, EngineTypes.h:1428,
+	// with the note at :1748), so both of these hold — and the WorldStatic one is
+	// the assertion that makes AGNThreat::ApplyEndoskeletonCollision's narrowing
+	// load-bearing rather than decorative.
+	TestEqual(TEXT("PhysicsActor blocks Pawn, so it is sufficient for the fix on its own"),
+		static_cast<int32>(Template.ResponseToChannels.GetResponse(ECC_Pawn)),
+		static_cast<int32>(ECR_Block));
+	TestEqual(TEXT("PhysicsActor also blocks WorldStatic, which is over-broad and is why the table narrows it"),
+		static_cast<int32>(Template.ResponseToChannels.GetResponse(ECC_WorldStatic)),
+		static_cast<int32>(ECR_Block));
+
+	// The profile the constructor is replacing, so the regression this whole
+	// change exists to fix is pinned by a test rather than by a comment.
+	// BaseEngine.ini:3112, verbatim:
+	//   +Profiles=(Name="CharacterMesh",CollisionEnabled=QueryOnly,
+	//     ObjectTypeName="Pawn",CustomResponses=((Channel="Pawn",
+	//     Response=ECR_Ignore),(Channel="Vehicle",Response=ECR_Ignore),
+	//     (Channel="Visibility",Response=ECR_Ignore)),...)
+	FCollisionResponseTemplate CharacterMesh;
+	if (TestTrue(TEXT("the CharacterMesh profile exists"), Profiles->GetProfileTemplate(TEXT("CharacterMesh"), CharacterMesh)))
+	{
+		TestEqual(TEXT("CharacterMesh is QueryOnly, as ACharacter leaves the mesh (Character.cpp:130-131)"),
+			static_cast<int32>(CharacterMesh.CollisionEnabled.GetValue()),
+			static_cast<int32>(ECollisionEnabled::QueryOnly));
+		TestEqual(TEXT("CharacterMesh ignores Pawn, which is the blocker PHYSICS_REBUILD.md 6.3 was filed for"),
+			static_cast<int32>(CharacterMesh.ResponseToChannels.GetResponse(ECC_Pawn)),
+			static_cast<int32>(ECR_Ignore));
+	}
+
+	// And the player's capsule profile, which is what the limb bodies have to
+	// block. BaseEngine.ini:3110:
+	//   +Profiles=(Name="Pawn",CollisionEnabled=QueryAndPhysics,
+	//     ObjectTypeName="Pawn",CustomResponses=((Channel="Visibility",
+	//     Response=ECR_Ignore)),...)
+	FCollisionResponseTemplate PawnProfile;
+	if (TestTrue(TEXT("the Pawn profile exists"), Profiles->GetProfileTemplate(UCollisionProfile::Pawn_ProfileName, PawnProfile)))
+	{
+		TestEqual(TEXT("the player's capsule is QueryAndPhysics, so the limb bodies must be too"),
+			static_cast<int32>(PawnProfile.CollisionEnabled.GetValue()),
+			static_cast<int32>(ECollisionEnabled::QueryAndPhysics));
+		TestEqual(TEXT("the player's capsule blocks PhysicsBody, so a PhysicsActor-typed limb body is filtered against it"),
+			static_cast<int32>(PawnProfile.ResponseToChannels.GetResponse(ECC_PhysicsBody)),
+			static_cast<int32>(ECR_Block));
+	}
+
+	return true;
+}
+
+// ===========================================================================
+// 2. The two capsules. Needs a world, because a Character is an Actor and an
+//    Actor cannot be NewObject'd — it needs a ULevel as its Outer.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNNThreatCapsuleSizesTest,
+	"NightWithGrandpa.GNThreat.Collision.CapsuleSizes",
+	GNNThreatCollisionTestPrivate::GNThreatCollisionTestFlags)
+
+bool FGNNThreatCapsuleSizesTest::RunTest(const FString& Parameters)
+{
+	using namespace GNNThreatCollisionTestPrivate;
+
+	FScopedTestWorld World(TEXT("GNNThreatCapsuleSizes"), /*bInDeferBeginPlay=*/false);
+	if (!World.IsUsable())
+	{
+		return SkipWithReason(*this, World.UnusableReason());
+	}
+
+	// UWorld::SpawnActor template form, World.h:3788-3802. Always supply a
+	// transform; the default overload takes a nullable pointer (World.h:3765) and
+	// a null FVector is not a position anyone wants to reason about.
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+	AGNThreat* const Grandpa = World.World->SpawnActor<AGNThreat>(FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
+	if (!TestNotNull(TEXT("an AGNThreat spawned"), Grandpa))
+	{
+		return false;
+	}
+
+	// Assert that BeginPlay really ran, so a world that silently failed to
+	// initialize cannot turn every later assertion into a no-op that passes.
+	TestTrue(TEXT("BeginPlay has run on the spawned threat (else the collision table was never applied)"),
+		Grandpa->HasActorBegunPlay());
+
+	const UCapsuleComponent* const GrandpaCapsule = Grandpa->GetCapsuleComponent();
+	if (!TestNotNull(TEXT("the threat has a capsule"), GrandpaCapsule))
+	{
+		return false;
+	}
+
+	// GNThreat.cpp:44 — InitCapsuleSize(44.0f, 96.0f). UCapsuleComponent's
+	// accessor pair is CapsuleComponent.h:202 and :208.
+	TestEqual(TEXT("Grandpa capsule radius is 44"), GrandpaCapsule->GetScaledCapsuleRadius(), 44.0f);
+	TestEqual(TEXT("Grandpa capsule HALF-height is 96"), GrandpaCapsule->GetScaledCapsuleHalfHeight(), 96.0f);
+
+	// Stated separately and deliberately: 96 is the half-height, so 192 is the
+	// TOTAL. PHYSICS_REBUILD.md 6.3 records that an earlier audit read 192 as a
+	// half-height and was wrong by 2x; this assertion exists so that mistake
+	// cannot be reintroduced silently.
+	TestEqual(TEXT("Grandpa capsule total height is 192, NOT a half-height of 192"),
+		GrandpaCapsule->GetScaledCapsuleHalfHeight() * 2.0f, 192.0f);
+
+	// The other half of the pair, so the asymmetry the design leans on is pinned:
+	// a 192 cm antagonist against a 164 cm child, with the child's capsule
+	// 10 cm narrower.
+	AGNCharacter* const Player = World.World->SpawnActor<AGNCharacter>(FVector(500.0f, 0.0f, 0.0f), FRotator::ZeroRotator, SpawnParams);
+	if (!TestNotNull(TEXT("an AGNCharacter spawned"), Player))
+	{
+		return false;
+	}
+
+	const UCapsuleComponent* const PlayerCapsule = Player->GetCapsuleComponent();
+	if (!TestNotNull(TEXT("the player has a capsule"), PlayerCapsule))
+	{
+		return false;
+	}
+
+	// GNCharacter.cpp:23 — InitCapsuleSize(34.0f, 82.0f).
+	TestEqual(TEXT("player capsule radius is 34"), PlayerCapsule->GetScaledCapsuleRadius(), 34.0f);
+	TestEqual(TEXT("player capsule HALF-height is 82"), PlayerCapsule->GetScaledCapsuleHalfHeight(), 82.0f);
+	TestEqual(TEXT("player capsule total height is 164"),
+		PlayerCapsule->GetScaledCapsuleHalfHeight() * 2.0f, 164.0f);
+
+	// The property the whole blocking design depends on: the player's capsule
+	// must be a simulation participant, or nothing can ever stop it.
+	TestEqual(TEXT("the player's capsule collision is QueryAndPhysics, so a limb body can stop it"),
+		static_cast<int32>(PlayerCapsule->GetCollisionEnabled()),
+		static_cast<int32>(ECollisionEnabled::QueryAndPhysics));
+	TestEqual(TEXT("the player's capsule object type is Pawn"),
+		static_cast<int32>(PlayerCapsule->GetCollisionObjectType()),
+		static_cast<int32>(ECC_Pawn));
+
+	Grandpa->Destroy();
+	Player->Destroy();
+	return true;
+}
+
+// ===========================================================================
+// 3. The table, as BeginPlay leaves it.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNNThreatMeshCollisionTableTest,
+	"NightWithGrandpa.GNThreat.Collision.MeshBlocksPawnOnly",
+	GNNThreatCollisionTestPrivate::GNThreatCollisionTestFlags)
+
+bool FGNNThreatMeshCollisionTableTest::RunTest(const FString& Parameters)
+{
+	using namespace GNNThreatCollisionTestPrivate;
+
+	FScopedTestWorld World(TEXT("GNNThreatMeshCollisionTable"), /*bInDeferBeginPlay=*/false);
+	if (!World.IsUsable())
+	{
+		return SkipWithReason(*this, World.UnusableReason());
+	}
+
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+	AGNThreat* const Grandpa = World.World->SpawnActor<AGNThreat>(FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
+	if (!TestNotNull(TEXT("an AGNThreat spawned"), Grandpa))
+	{
+		return false;
+	}
+
+	TestTrue(TEXT("BeginPlay has run (else the re-apply never happened)"), Grandpa->HasActorBegunPlay());
+
+	const USkeletalMeshComponent* const Mesh = Grandpa->GetMesh();
+	if (!TestNotNull(TEXT("the threat has a mesh"), Mesh))
+	{
+		return false;
+	}
+
+	ExpectNarrowedEndoskeletonTable(*this, Mesh);
+
+	// The two-step gate, REPORTED rather than asserted, and the distinction is the
+	// point. This is a spawned C++ AGNThreat, whose GetMesh() has no USkeletalMesh
+	// assigned — the asset is BP_Threat's business — so it owns no collision
+	// bodies at all, whatever the physics asset says. Asserting "zero" would be a
+	// false failure the day someone assigns a mesh in C++, and asserting
+	// "eleven" would be a lie today. So the number is printed where a reader of
+	// the automation log will see it, and the gate is stated in the message:
+	// this suite is about the PROFILE, and the body count lives behind
+	// _staging\build\rebuild_physics.py.
+	//
+	// USkinnedMeshComponent::GetPhysicsAsset() is SkinnedMeshComponent.h:2205
+	// and the body array is the public UPhysicsAsset::SkeletalBodySetups
+	// (PhysicsAsset.h:213).
+	const UPhysicsAsset* const PhysicsAsset = Mesh->GetPhysicsAsset();
+	const int32 BodyCount = PhysicsAsset ? PhysicsAsset->SkeletalBodySetups.Num() : 0;
+	AddInfo(FString::Printf(
+		TEXT("collision bodies visible to this test: %d. This suite asserts the PROFILE ONLY. ")
+		TEXT("The 11-body rebuild is a separate gate: run _staging\\build\\rebuild_physics.py in the ")
+		TEXT("editor, confirm PHYSICS_REBUILD.md 7 V1 reports 11, then do the PIE walk-into-the-arm ")
+		TEXT("test from 7 V2. A green run here is NOT evidence that the physics is fixed."),
+		BodyCount));
+
+	Grandpa->Destroy();
+	return true;
+}
+
+// ===========================================================================
+// 4. The re-apply. This is the one that would have caught the deferred-profile
+//    wipe described in AGNThreat::BeginPlay: a constructor-time channel table is
+//    discarded by UPrimitiveComponent::PostInitProperties, and only the BeginPlay
+//    call actually lands it.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNNThreatCollisionSurvivesReapplyTest,
+	"NightWithGrandpa.GNThreat.Collision.ProfileSurvivesBeginPlayReapply",
+	GNNThreatCollisionTestPrivate::GNThreatCollisionTestFlags)
+
+bool FGNNThreatCollisionSurvivesReapplyTest::RunTest(const FString& Parameters)
+{
+	using namespace GNNThreatCollisionTestPrivate;
+
+	// Deferred: the actor must exist with its collision settled from the
+	// constructor, and must NOT have begun play yet. That is the window a
+	// Blueprint construction script writes into.
+	FScopedTestWorld World(TEXT("GNNThreatCollisionSurvivesReapply"), /*bInDeferBeginPlay=*/true);
+	if (!World.IsUsable())
+	{
+		return SkipWithReason(*this, World.UnusableReason());
+	}
+
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+	AGNThreat* const Grandpa = World.World->SpawnActor<AGNThreat>(FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
+	if (!TestNotNull(TEXT("an AGNThreat spawned"), Grandpa))
+	{
+		return false;
+	}
+
+	TestFalse(TEXT("the deferred world really did withhold BeginPlay (else this test proves nothing)"),
+		Grandpa->HasActorBegunPlay());
+
+	USkeletalMeshComponent* const Mesh = Grandpa->GetMesh();
+	if (!TestNotNull(TEXT("the threat has a mesh"), Mesh))
+	{
+		return false;
+	}
+
+	// STEP 1 — the constructor's own result, before BeginPlay. The profile NAME
+	// and CollisionEnabled survive, because the constructor's
+	// SetCollisionProfileName only records the name
+	// (PrimitiveComponentPhysics.cpp:1402-1407) and
+	// UPrimitiveComponent::PostInitProperties then resolves it
+	// (PrimitiveComponent.cpp:1802-1807). The channel table does NOT survive that
+	// resolution, which is why WorldStatic is Block here rather than Ignore.
+	//
+	// Asserting this is the point of the test: it is the difference between
+	// "the re-apply is a nicety" and "the re-apply is the only thing that works".
+	TestEqual(TEXT("the constructor's profile NAME survives PostInitProperties"),
+		Mesh->GetCollisionProfileName(), UCollisionProfile::PhysicsActor_ProfileName);
+	TestEqual(TEXT("the constructor's QueryAndPhysics survives PostInitProperties"),
+		static_cast<int32>(Mesh->GetCollisionEnabled()),
+		static_cast<int32>(ECollisionEnabled::QueryAndPhysics));
+	TestEqual(TEXT("the constructor's channel table does NOT survive — WorldStatic is back to Block"),
+		static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_WorldStatic)),
+		static_cast<int32>(ECR_Block));
+
+	// STEP 2 — clobber it the way a Blueprint's construction script would, and
+	// prove the clobber took. Without this assertion the test could pass with a
+	// no-op in the middle and prove nothing.
+	Mesh->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+	Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	TestEqual(TEXT("the simulated Blueprint override took (profile is now NoCollision)"),
+		Mesh->GetCollisionProfileName(), UCollisionProfile::NoCollision_ProfileName);
+	TestEqual(TEXT("the simulated Blueprint override took (Pawn is now Ignore)"),
+		static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_Pawn)),
+		static_cast<int32>(ECR_Ignore));
+
+	// STEP 3 — close the window. AActor::DispatchBeginPlay is public
+	// (Actor.h:2134-2136) and is what PostActorConstruction would have called had
+	// the world been initialized (Actor.cpp:4526-4530).
+	Grandpa->DispatchBeginPlay();
+
+	TestTrue(TEXT("BeginPlay has now run"), Grandpa->HasActorBegunPlay());
+
+	// STEP 4 — the design is authoritative again, in full. This is also the
+	// idempotence check, without a fabricated second call: in a real PIE session
+	// the constructor applies the table and BeginPlay applies it again, and this
+	// run is exactly that pair — STEP 1 read the post-constructor state, STEP 4
+	// reads the post-BeginPlay state, and both are asserted against the same
+	// expectations. ApplyEndoskeletonCollision is private, so there is no third
+	// application to make and none is invented.
+	ExpectNarrowedEndoskeletonTable(*this, Mesh);
+
+	Grandpa->Destroy();
+	return true;
+}
+
+#endif // WITH_DEV_AUTOMATION_TESTS

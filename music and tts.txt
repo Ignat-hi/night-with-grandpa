@@ -1,0 +1,50 @@
+TTS — voice cloning (zero-shot)
+Model	Params	Your 3070	Best quant	License	Commercial?	Quality signal
+Breeze TTS 2	3.47B	7.7 GiB eager, offload	bf16 (don't quant)	BreezeBlue Research & Non-Commercial ✅	❌ "not an open source license"	1205 Elo, #1 open-weights, beats ElevenLabs v3
+Fish Audio S2 Pro	4B	~24 GB → bnb_8bit	INT8 / bnb_nf4	Fish Audio Research ✅ (same family)	❌ separate written license	1122 Elo, 80+ langs, best control surface
+Voxtral 4B TTS	4B	16 GB, offload	bf16	CC BY-NC 4.0 ○	❌	1080 Elo, best on controlled-voice board
+IndexTTS-2.5	0.8B	6.0–7.6 GB measured ✅ native	bf16/fp16	bilibili Model Use ✅	❌ prior written auth; bans training other AI on it	Best avg WER (6.00) and SS (73.63) on CV3-Eval; best emotion control
+CosyVoice3-0.5B	0.5B	~4 GB ✅ native	bf16	Apache-2.0 ✅	✅	Best speaker similarity: 80.01 zh / 78.85 es
+VoxCPM2	2B	~3.3 GB ✅ native	BaseLM Q8_0 + Acoustic F16	Apache-2.0 ✅	✅	48 kHz (highest), 30 langs, 1.84% EN WER
+Qwen3-TTS 1.7B	1.7B	~6 GB ✅ native	Talker Q6_K + Predictor Q8_0 + Decoder F16	Apache-2.0 ✅	✅	Lowest EN WER (1.50)
+MOSS-TTS Local	1.7B	~8 GB, offload	bf16	Apache-2.0 ✅	✅	Best EN SIM 73.28 / ZH SIM 79.62 of any open model
+MOSS-TTS Delay	8B	heavy offload	bf16	Apache-2.0 ✅	✅	Best long-form stability, 31 langs
+Chatterbox	0.5B	7.5 GB peak	bf16	MIT ○	✅	1023 Elo — no independent cloning benchmark exists
+F5-TTS	0.3B	2,994 MB measured ✅	bf16	code MIT / weights CC-BY-NC ✅	❌	Lowest WER in the NC group (2.00), RTF ~0.15
+Fish Speech S1-mini	0.5B	4,029 MB measured	bf16	Fish Audio Research ✅	❌	55.0 EN SIM — worst in field
+Pocket TTS	100M	617 MB peak, CPU ✅	fp32/q8	MIT ✅	✅	UTMOS 4.10, only tiny model that clones, 6 langs
+XTTS-v2	467M	5,040 MB measured	bf16	CPML 1.0.0 ✅ (code MPL-2.0)	❌ Coqui dead, no license to buy	916 Elo (tied w/ 2016 WaveNet) but best ClonEval similarity 0.8356
+Higgs Audio v3	4B	~12 GB, offload	bf16	⚠️ conflict — repo ✅ Apache-2.0, AA ○ says non-commercial	⚠️ verify	1037 Elo, 100+ langs
+Step Audio EditX	—	—	bf16	Apache-2.0 ○	✅	1095 Elo
+TontaubeV1	2.9B	~200 ms TTFA	—	Tontaube Community Model License 1.0 ○	❌	Claims ElevenLabs-Flash parity on audiobook prosody; 3 wks old, zero independent validation
+Two conflicts to resolve yourself: Higgs Audio v3 — the GitHub LICENSE I fetched is verbatim Apache-2.0, but Artificial Analysis classifies it non-commercial and the HF v3 card returned 401 so I couldn't check. VibeVoice 1.5B — HF says MIT, Artificial Analysis says non-commercial. (Also relevant: Microsoft pulled VibeVoice code in Sept 2025 over misuse.)
+
+Magpie-Multilingual 357M (NVIDIA Open Model License, commercial ✅, 1063 Elo, 364M, only 569 MB F16 GGUF) is on this board's commercial list but removed zero-shot cloning in v2607 "for security reasons" — it's fixed-voice only now.
+
+TTS — preset / fixed voices
+Model	Params	Your 3070	Best quant	License	Commercial?	Notes
+Kokoro 82M	82M	<2 GB / CPU ✅	q8f16 (114 MB)	Apache-2.0 ✅	✅	1063 Elo, UTMOS 4.45, 11.7M downloads. Sounds "scripted" but zero rerolls
+Orpheus 3B	3B	~12 GB, offload	bf16	Apache-2.0 ✅	✅	Emotion tags, unverified on any leaderboard
+Supertonic 3	99M	CPU, ONNX ✅	native ONNX	OpenRAIL-M ○	⚠️ use restrictions	31 langs, 44.1 kHz, UTMOS 4.32 @5-step
+Piper	~15M	<1 GB ✅	native	GPL-3.0 (OHF fork) ○	✅ but copyleft	47+ langs; rhasspy original was MIT, archived Oct 2025
+Inflect-Nano-v1	4.6M	tiny ✅	fp32	Apache-2.0 ○	✅	UTMOS overrates it — buzzy by ear
+Music generation
+Model	Params	Your 3070	Best quant	License	Commercial?	Quality signal
+ACE-Step 1.5	2B / 4B XL	<4 GB ✅ / ~9 GB XL	fp16 + offload — never quant ✅	MIT ✅ (code + weights)	✅ "strictly use… for commercial purposes"	AudioBox CU 8.09 > Suno v5 7.69; best temporal consistency. Loses prompt adherence (39.1 vs 46.8)
+HeartMuLa oss-3B	3B	~16 GB → --lazy_load true	bf16	Apache-2.0 ✅	✅	12.5 Hz codec, best long-form structure. "May even sound better than ACE-Step"; prompt-stubborn
+LeVo 2 (SongGeneration v2)	4B	~16 GB	bf16	Tencent custom ✅	❌ "academic, research and education only"	Best-sounding in every head-to-head. HF card says license: unknown — misleading, real license is restrictive
+YuE s1-7B	7B	16 GB min	bf16 / GGUF	Apache-2.0 + attribution ○	✅ w/ credit	Segment-conditioned lineage; now weakest of the four on quality
+DiffRhythm 2	1B	low ✅	bf16	Apache-2.0 ○	✅	Very fast full-song, good backup
+MusicGen	3.3B	~8 GB ✅	bf16	CC BY-NC 4.0 ○	❌	Instrumental, ~30 s cap. The classic trap
+Stable Audio Open	1.1B	~12 GB	bf16	Stability Community ○	✅ only <$1M rev	SFX/stingers/loops ≤47 s. Not songs
+Muse	0.6B	small ✅	bf16	○	○	Only fully released training set (7,771 h synthetic Suno v5)
+Magenta RealTime	—	on-device ✅	—	Apache-2.0 code / CC-BY weights ○	✅ w/ credit	Live generative instrumentals
+Jukebox	—	hours/song	—	Non-commercial ○	❌	Archived, lo-fi. Historical only
+Three things that decide your build
+1. The quality/licensing split is real and you can't have both at the top. Every model scoring above ~1100 Elo is non-commercial. Every permissively-licensed model sits at 1063 or below. Breeze TTS 2 is the only open-weights model that beats ElevenLabs v3, and it says in plain text it isn't open source.
+
+2. Your card is sm_86 — no FP8, ever. Ampere has fast native INT8 tensor cores; emulated FP8 is slower than int8 GEMM on the same hardware (47 vs 118 TOPS measured on a 3090 Ti). Use Q8_0/Q6_K GGUF or bnb_8int8. Quantize the talker backbone only — never vocoders, audio tokenizers, or diffusion decoders. ACE-Step at Q4_0 was documented as producing audio that "sounded processed by some stem isolation software" with no sampler/CFG/seed fix, and its own author said "q4 is for fast test only."
+
+3. Lossless offload beats lossy quantization whenever you can afford it. You're not speed-constrained, so an 8B model in bf16 streamed from 32GB of RAM will sound better than the same model in Q4 — and it'll still finish in minutes.
+
+Start here: IndexTTS-2.5 (native, best benchmarks, emotion+duration control nothing else has) → VoxCPM2 Q8_0 (native, 48 kHz, clean GGUF) → Kokoro q8f16 (narrator) → Breeze TTS 2 when you build its Docker for sm86 → ACE-Step 1.5 fp16 + HeartMuLa for music.

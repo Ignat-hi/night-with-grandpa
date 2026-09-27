@@ -1,0 +1,1927 @@
+// Night with Grandpa — graphics settings implementation.
+//
+// ---------------------------------------------------------------------------
+// VERIFICATION RULE FOR THIS FILE
+// ---------------------------------------------------------------------------
+// Every cvar written below was checked against the INSTALLED UE 5.8.3 source
+// tree and the INSTALLED NVIDIA plugin source by locating its REGISTRATION
+// SITE and reading the declared type plus the last EConsoleVariableFlags
+// argument. Two oracles, and the first one is the only one that counts:
+//
+//  1. Registration site in Engine/Source/**\Private\*.cpp or
+//     Plugins/<Name>/Source/**\Private\*.cpp. No hit = invented, and an
+//     invented cvar is a silent no-op.
+//
+//  2. A LIVE registry query — EditorToolset.EditorAppToolset.SearchCVars, or
+//     the editor console. This is the only oracle that can prove a cvar is
+//     registered in THIS running process. Config/*.ini is not an oracle at
+//     all: it only lists cvars Epic chose to write a value for, so absence
+//     from it proves nothing.
+//
+// ⛔ A BOOT LOG IS NOT AN ORACLE, IN EITHER DIRECTION.
+//   Research/FOR_RESEARCHER.md F1 / REFUTED-1 settled this from source:
+//   `deferred - dummy variable created` (ConfigUtilities.cpp:424) means only
+//   "not yet registered when the ini was parsed" — the value AND its SetBy
+//   priority are held by a dummy and transferred at real registration
+//   (ConsoleManager.cpp:3326-3346). And `Set CVar` is logged only ON CHANGE
+//   (ConfigUtilities.cpp:388, gated on bChanged), so its absence means
+//   nothing either. An earlier revision of this file drew its central
+//   conclusion ("the DLSS plugin is not installed") from log scanning. It was
+//   wrong, and it is the reason this section now exists.
+//
+// ---------------------------------------------------------------------------
+// Enums referenced here, quoted from the installed headers
+// ---------------------------------------------------------------------------
+//   EDynamicGlobalIlluminationMethod  EngineTypes.h:450  {None=0,Lumen=1,ScreenSpace=2,Plugin=3}
+//   EReflectionMethod                 EngineTypes.h:470  {None=0,Lumen=1,ScreenSpace=2}
+//   EShadowMapMethod                  EngineTypes.h:487  {ShadowMaps=0,VirtualShadowMaps=1}
+//   EAntiAliasingMethod               SceneUtils.h:45-53 {None=0,FXAA=1,TemporalAA=2,MSAA=3,TSR=4,SMAA=5}
+// The first two carry the comment "Note: Must match r.<cvar>, this is used in
+// URendererSettings" — the engine's own guarantee that the two must agree. Those
+// three comments are at :450, :470 and :487, each immediately above its enum;
+// they were quoted here as :452/:472/:489, which was off by two.
+//
+// ⚠ EAntiAliasingMethod has NO DLSS member in 5.8. Nobody may ever write 6.
+// Two independent confirmations, both opened 2026-09-26: the enum itself at
+// Engine/Source/Runtime/Engine/Public/SceneUtils.h:45-53 (note this is the
+// ENGINE module's Public folder, not the Renderer's), and the cvar's own help
+// text at Runtime/Engine/Private/SceneView.cpp:239-245, which enumerates the
+// accepted values verbatim and ends at "5: Subpixel Morphological Anti-Aliasing
+// (SMAA)".
+//   DLSS is an overlay that installs itself as the ViewFamily's
+//   ITemporalUpscaler (DLSSUpscaler.cpp:1345-1347) and forces AAM_TSR onto the
+//   view (DLSSUpscalerModularFeature.cpp:300-302, "The TSR is required for the
+//   DLSS"), so the engine-side value is not the switch in either direction.
+//
+// ---------------------------------------------------------------------------
+// ⚠ READ-ONLY CVARS — WHY FOUR WRITES WERE REMOVED, NOT FIXED
+// ---------------------------------------------------------------------------
+// These four are registered ECVF_ReadOnly. IConsoleManager refuses a read-only
+// cvar in ProcessUserConsoleInput (ConsoleManager.cpp:3221-3224), so the
+// previous GEngine->Exec writes were not "weak" — they were REFUSED, and the
+// boot log carries four errors per apply:
+//
+//   Error: r.PathTracing is read only!
+//   Error: r.RayTracing is read only!
+//   Error: r.RayTracing.EnableOnDemand is read only!
+//   Error: r.Nanite.ProjectEnabled is read only!
+//
+//   r.RayTracing                     DeferredShadingRenderer.cpp:278
+//   r.PathTracing                    PathTracing.cpp:8
+//   r.RayTracing.EnableOnDemand      RenderUtils.cpp:49
+//   r.Nanite.ProjectEnabled          RenderUtils.cpp:33
+//
+// All four re-verified 2026-09-26 by opening the registration statements and
+// reading the flags argument; the previous line numbers in this table were off
+// by up to six. Research/FOR_RESEARCHER.md is explicit that a file:line in any
+// project document is a hypothesis until the file is opened, so these are
+// re-checked rather than inherited.
+//
+// They stay off. Writing them from C++ would "work" — CanChange only compares
+// priority and never consults ECVF_ReadOnly — but that is exactly the untested
+// path this project forbids, and r.Nanite.ProjectEnabled's own comment
+// (RenderUtils.cpp:30) says changing it recompiles shader permutations. The
+// only legitimate setter for all four is a boot-time source, i.e. an ini or a
+// device profile, because the ini path calls IConsoleVariable::Set directly
+// (ConfigUtilities.cpp:365) without the read-only test.
+//
+// CONSEQUENCE THE MENU MUST HONOUR: EGN_GIMode::PathTracing and EGN_QualityTier
+// ::Ultra both request r.PathTracing=1 and cannot get it. IsPathTracingAvailable()
+// exists so the menu can grey that row instead of lying about it.
+//
+// ---------------------------------------------------------------------------
+// SET-BY PRECEDENCE — WHY WRITES GO IN AT ECVF_SetByGameSetting
+// ---------------------------------------------------------------------------
+// IConsoleManager.h:155-187, Epic's own comment at :152: "The ECVF_SetBy flags
+// are sorted in override order (weak to strong)". Weak to strong:
+//
+//   Constructor 00 < Scalability 02 < GameSetting 03 < ProjectSetting 04
+//   < SystemSettingsIni 05 < PluginLow 06 < DeviceProfile 07 < PluginHigh 08
+//   < GameOverride 09 < ConsoleVariablesIni 0A < Hotfix 0B < Preview 0C
+//   < Commandline 0D < Code 0E < Temp 0F < Console 10
+//
+// GEngine->Exec routes to ProcessUserConsoleInput (UnrealEngine.cpp:5724), which
+// sets at ECVF_SetByConsole — 0x10, the STRONGEST value in the enum. That is
+// the original bug: the first apply pinned the value and nothing, including the
+// menu, could ever move it again. CanChange is ConsoleManager.cpp:275-312.
+//
+// This file writes at ECVF_SetByGameSetting (0x03) for everything except the
+// AA/DLSS surface, and that surface escalates to ECVF_SetByCode (0x0E) once the
+// player owns it. 0x03 is what the engine itself uses for a user preference —
+// GameUserSettings.cpp:439 (frame rate mode), :529 (VSync), :810 (HDR output).
+//
+// ECVF_SetByGameOverride (0x09) would outrank the ini and a device profile too,
+// and it is still rejected: a whole-source search of Engine/Source finds exactly
+// ONE occurrence of that identifier — its own declaration at
+// IConsoleManager.h:173 — and zero call sites. It is declared and never used, so
+// building on it would be inventing a mechanism. 0x0E is not: it is the DEFAULT
+// argument of IConsoleVariable::Set (IConsoleManager.h:766) and the engine's own
+// label for "C++ decided this" (UnrealClient.cpp:1674, GameViewportClient.cpp:
+// 1644), and Epic's own game-settings class escalates to it for exactly this
+// reason, selecting by provenance at GameUserSettings.cpp:1174:
+//   CVarHDROutputEnabled->Set(1, bFromUserSettings ? ECVF_SetByGameSetting
+//                                                   : ECVF_SetByCode);
+//
+// ⚠ 0x03 LOSES to three things, and this project uses all three.
+// That is the correct semantics for a preference — deleting a shipped ini line
+// must reveal the player's choice again — but it means Config work is REQUIRED
+// alongside this change, and until that work is done the affected toggles are
+// dead, silently. Hence the read-back verification below, which turns a silent
+// no-op into an observable one instead of pretending the write landed.
+//
+//   0x04  URendererSettings. RendererSettings.cpp:300 applies this class's config
+//         properties with CVar->Set(..., ECVF_SetByProjectSetting), i.e. 0x04 —
+//         STRONGER than the 0x03 used here. The five keys it used to pin in
+//         Config/DefaultEngine.ini [/Script/Engine.RendererSettings] were all
+//         REMOVED on 2026-09-26 and the removals are recorded in place there
+//         (r.DynamicGlobalIlluminationMethod, r.ReflectionMethod,
+//         r.MegaLights.EnableForProject, r.RayTracing.Shadows,
+//         r.Shadow.Virtual.Enable), so this is no longer a live blocker for
+//         them. ONE remains and this change deliberately does not touch it:
+//         DefaultEngine.ini:128 r.Lumen.HardwareRayTracing.LightingMode=0, proven
+//         live at NightWithGrandpa.log:2526 ("with 'SetByGameSetting' was ignored
+//         as it is lower priority than the previous 'SetByProjectSetting'").
+//         It is not a DLSS cvar and not in the scope of the DLSS precedence fix;
+//         it is recorded here so the next reader does not mistake this bullet
+//         for a solved problem.
+//
+//   0x05  [SystemSettings] — DefaultEngine.ini:323ff. RESOLVED FOR THE AA/DLSS
+//         SURFACE on 2026-09-27; see the DLSS PRECEDENCE block below. What the
+//         section still pins that this class writes:
+//           DefaultEngine.ini:324  r.AntiAliasingMethod=4
+//           DefaultEngine.ini:418  r.NGX.DLSS.Enable=1
+//           DefaultEngine.ini:428  r.NGX.DLSS.Preset=12
+//           DefaultEngine.ini:433  r.NGX.DLSSRR.Preset=6
+//           DefaultEngine.ini:435  r.NGX.DLSS.DenoiserMode=1
+//           DefaultEngine.ini:436  r.NGX.DLSS.BuiltInDenoiserOverride=0
+//         All of those are now written at 0x0E once the player owns them, and
+//         left entirely alone until then.
+//
+//   0x07  DefaultDeviceProfiles.ini [Windows_D3D12] pins r.RayTracing=1,
+//         r.RayTracing.Shadows=1, r.Nanite.ProjectEnabled=1,
+//         r.Shadow.Virtual.Enable=1, r.AntiAliasingMethod=4 (:296),
+//         r.MSAACount=2. Research/FOR_RESEARCHER.md F23 confirms these are HARD
+//         pins. Consequence worth stating: with r.AntiAliasingMethod pinned to 4,
+//         the Off and TAA rows of the AA menu cannot take effect either — which
+//         the 0x0E escalation above now fixes for the AA row, and which
+//         SetGNCVarInt reports rather than swallows for everything else.
+//
+// ---------------------------------------------------------------------------
+// DLSS PRECEDENCE — WHY THE ini VALUES STAY AND THE OVERRIDE MOVES
+// ---------------------------------------------------------------------------
+// The full audit, with the options evaluated and the PIE recipe, is
+// _staging/build/DLSS_PRECEDENCE.md. The short version, because this file's
+// whole doctrine is that a claim without a file:line is a hypothesis:
+//
+// THE MEASURED DEFECT. Config/DefaultEngine.ini expresses the project's shipped
+// DLSS default in [SystemSettings], and SystemSettings.cpp:80 applies every key
+// in that section at ECVF_SetBySystemSettingsIni (0x05). The class wrote at
+// ECVF_SetByGameSetting (0x03). 0x03 < 0x05, so the menu lost every time. Not
+// inferred — NightWithGrandpa.log:2525, from a session whose persisted config
+// had AAMode=DLSSQuality:
+//   GN settings: 'r.NGX.DLSS.Preset' did not take - requested 0, effective 12
+//
+// THE SECOND HALF, WHICH NO LOG LINE SHOWS. There was no code path anywhere in
+// the project that wrote r.NGX.DLSS.Enable=0. TryApplyDLSSUpscaler returned false
+// for a non-DLSS row and wrote nothing, so selecting TSR left DLSS running.
+// Precedence was not even the binding constraint there; the missing write was.
+//
+// WHY THE ini VALUES ARE UNCHANGED. r.NGX.DLSS.Preset=12 (Ultra Performance),
+// r.NGX.DLSSRR.Preset=6 (F / default RR2 model) and DenoiserMode=1 (DLSSRR) are
+// the project's proven-good shipped default, and the task is explicit that a
+// player who never opens the menu must keep getting exactly that. They are
+// log-verified: NightWithGrandpa.log:647-654 records the ini pass setting all of
+// them, and :2813 records "DLSS-SR=1 DLSS-RR=1" as the result. Moving the values
+// into C++ would also have reversed this class's own argued position that
+// r.NGX.DLSS.Preset should be 0 (the EDLSSPreset block below), so the values
+// stay where they are and only the OVERRIDE AUTHORITY moves.
+//
+// WHY THERE IS NO LOWER ini SECTION TO FALL BACK TO. The whole ladder is listed
+// above. Below the game's 0x03 there is exactly one ini-reachable rung,
+// ECVF_SetByScalability (0x02) via DefaultScalability.ini's [Group@N] sections,
+// and ConfigUtilities.cpp:337-346 refuses any entry whose target cvar carries
+// neither ECVF_Scalability nor ECVF_ScalabilityGroup:
+//   ensureMsgf(false, "Scalability.ini can only set ECVF_Scalability console
+//   variables ('%s'='%s' is ignored)")
+// Not one DLSS cvar carries it. The flags are ECVF_RenderThreadSafe
+// (r.NGX.DLSS.Enable :40-45, .DenoiserMode :135-141) or ECVF_Default
+// (r.Streamline.DLSSG.Enable StreamlineCore/Private/StreamlineDLSSG.cpp:45-53) —
+// re-read at the registration sites for this change, not inherited from
+// DefaultDeviceProfiles.ini's audit table. So moving the lines to a weaker ini
+// section is not a choice, it is impossible without editing the plugin.
+//
+// WHY r.Streamline.DLSSG.* IS NOT PART OF THIS. The audit flagged it as possibly
+// affected and it is not. UStreamlineLibraryDLSSG::SetDLSSGMode writes those
+// cvars with SetWithCurrentPriority (StreamlineLibraryDLSSG.cpp:281, :287), and
+// SetWithCurrentPriority reads back the cvar's CURRENT priority and reuses it
+// (IConsoleManager.h:772-787, FSetContext::EPriorityMode::ReplaceCurrent) with
+// MaxPriority = ECVF_SetByConsole. So the FG path already wins at the ini's own
+// 0x05 and no escalation is needed or wanted — the class owns the FG MODE, and
+// DefaultEngine.ini:469/:476/:480 stay exactly as they are.
+//
+// ---------------------------------------------------------------------------
+// DIVISION OF LABOUR WITH DefaultScalability.ini / DefaultDeviceProfiles.ini
+// ---------------------------------------------------------------------------
+// The ini files own every cvar that lives inside an sg.* scalability group.
+// This C++ only:
+//
+//   * SELECTS the group level via SetOverallScalabilityLevel() (the tier), and
+//   * writes the cvars that are NOT sg-driven — the project-level feature
+//     switches and the RT master flags:
+//
+//       r.AntiAliasingMethod                 <- C++ owned. sg.AntiAliasingQuality
+//                                              only drives TSR/FXAA *internals*.
+//       r.DynamicGlobalIlluminationMethod    <- C++ owned (project switch).
+//       r.ReflectionMethod                   <- C++ owned (project switch).
+//       r.Shadow.Virtual.Enable              <- C++ owned (project switch).
+//       r.RayTracing.Shadows                 <- C++ owned.
+//       r.MegaLights.EnableForProject, .HardwareRayTracing, .SoftwareRayTracing.Allow
+//       r.Lumen.HardwareRayTracing, .LightingMode, .TraceMeshSDFs.Allow
+//       r.Lumen.Reflections.HardwareRayTracing
+//       r.Streaming.PoolSize (tier-sized only), r.Streaming.LimitPoolSizeToVRAM
+//
+//   r.Lumen.Reflections.Allow is written here too, but it is ECVF_Scalability
+//   (LumenReflections.cpp:22), so the ini may also drive it; GameSetting 0x03
+//   outranks Scalability 0x02 and the class wins, which is the intended order.
+//
+// Anything owned by sg.* must NOT be hardcoded here or the ini and the menu
+// will fight each other. The ini agent owns, for example,
+// r.Lumen.DiffuseIndirect.Allow and r.Lumen.FinalGatherMethod
+// (sg.GlobalIlluminationQuality@N), and the VSM page/MegaLights sample counts
+// (sg.ShadowQuality@N).
+//
+// ⚠ The sg.* interlock: ConfigUtilities.cpp:337-346 drops any scalability entry
+// whose target cvar carries neither ECVF_Scalability nor ECVF_ScalabilityGroup.
+// It is NOT silent, contrary to what this comment used to say — it emits
+// ensureMsgf(false, "Scalability.ini can only set ECVF_Scalability console
+// variables ('%s'='%s' is ignored)") plus a UE_LOGF(LogConfig, Log, ...) at
+// :342-343. ensureMsgf compiles out when DO_CHECK=0, so the defect is loud in
+// the editor and completely silent in Shipping, which is where it would hurt.
+// Two facts from Research/FOR_RESEARCHER.md F18 / F19 / F17 bear directly on
+// this class:
+//   * F18: DefaultScalability.ini is CLEAN — 638/638 keys apply, 0 dropped.
+//   * F19: the cvar registry is case-INSENSITIVE (TMap<FString,...> hashed with
+//     FCrc::StrCrc32), so a spelling that differs only in case is not a dead
+//     cvar. Every name in this file is exact-case regardless.
+// GetAppliedScalabilityLevel() is the read-back that makes any future drop
+// visible per tier instead of per boot.
+//
+// ---------------------------------------------------------------------------
+// GTX 1080 / "Low" TIER
+// ---------------------------------------------------------------------------
+// ⚠ CORRECTION 2026-09-26. An earlier revision of this comment said "this project
+// builds SM6 ONLY — DefaultEngine.ini:15 sets PCD3D_SM6 and :17 drops D3D11
+// SM5, so a Pascal card cannot run this build". That was FALSE, and the way it
+// was false is the interesting part. DefaultEngine.ini:15-19 actually reads:
+//
+//   15: -D3D12TargetedShaderFormats=PCD3D_SM5     <- removes SM5 ...
+//   16: +D3D12TargetedShaderFormats=PCD3D_SM5     <- ... and adds it straight back
+//   17: +D3D12TargetedShaderFormats=PCD3D_SM6
+//   18: -D3D11TargetedShaderFormats=PCD3D_SM5
+//
+// The `-` on line 15 is a dead leftover, so the cook targets SM5 AND SM6 and
+// DataDrivenPlatformInfo.ini:36-49 does still describe a live PCD3D_SM5
+// platform (Nanite and hardware RT stripped, but present). Source:
+// Research/FOR_RESEARCHER.md F24 and F3.
+//
+// This class does not change that — the cook is a Config-lane decision — but
+// the "Low" tier must not be justified on a false premise. What is still true
+// and still load-bearing: SM5 has no Nanite and no hardware RT
+// (DataDrivenPlatformInfo.ini:42 and :44), so a Pascal card running the SM5
+// path gets none of the RTX features regardless of what this class writes, and
+// "Low" remains the floor for hardware that cannot do better.
+
+#include "GNGameUserSettings.h"
+
+#include "AudioDevice.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/ConfigCacheIni.h"
+#include "Scalability.h"
+#include "StreamlineLibraryDLSSG.h"
+
+// ---------------------------------------------------------------------------
+// Runtime cvar probe and verified writer.
+//
+// FindGNConsoleVariable: a cvar that is not registered returns nullptr, which is
+// how a plugin-backed feature reports itself unavailable instead of silently
+// writing a dummy. Every candidate LIST below is a VERIFIED registration site,
+// quoted in the comment above it.
+//
+// ⚠ THE REAL INVARIANT, stated precisely because the loose version of it was
+// wrong: this is the only path for MULTI-CANDIDATE probes, and it adds exactly
+// two things a raw lookup does not — the fallback name, and a preference for a
+// writable var when several names resolve. It is NOT the only place
+// IConsoleManager is touched, and it is not meant to be:
+//   * SetGNCVarInt() below looks a name up directly, because it must Set() that
+//     exact variable; it performs its own ECVF_ReadOnly test, which is the same
+//     refusal this helper would have applied.
+//   * IsPathTracingAvailable() and GetAppliedScalabilityLevel() read one exact,
+//     already-verified name each, where a candidate list would be meaningless.
+// The rule that actually matters is the narrower one, and it is the one that
+// holds: no cvar name reaches this file without a registration site quoted
+// beside it.
+//
+// SetGNCVarInt: the single write path for this file. It refuses to write a
+// cvar that is ECVF_ReadOnly (the engine's own refusal, ConsoleManager.cpp:
+// 3221-3224), writes at ECVF_SetByGameSetting, and then READS THE VALUE BACK,
+// because a write can be silently outranked by [SystemSettings] or by a device
+// profile and, when it is, the engine logs the refusal at VERBOSE only
+// (ConsoleManager.cpp:293-297) — i.e. not at all in a normal log.
+// ---------------------------------------------------------------------------
+static IConsoleVariable* FindGNConsoleVariable(const TCHAR* const* CandidateNames, int32 NumCandidates)
+{
+	IConsoleVariable* Found = nullptr;
+	for (int32 Index = 0; Index < NumCandidates; ++Index)
+	{
+		if (IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(CandidateNames[Index]))
+		{
+			// Prefer the first hit, but keep looking for a *writable* one.
+			if (!Found)
+			{
+				Found = Var;
+			}
+			const EConsoleVariableFlags Flags = Var->GetFlags();
+			if ((Flags & ECVF_ReadOnly) == 0 && (Flags & ECVF_Cheat) == 0)
+			{
+				return Var;
+			}
+		}
+	}
+	return Found;
+}
+
+// ---------------------------------------------------------------------------
+// VERIFIED CANDIDATE NAMES. Every name here was located at its registration
+// site in the installed source; none of them is a guess.
+// ---------------------------------------------------------------------------
+
+// Super Resolution: the enable switch, the neural-model override, and the
+// denoiser switch. All three are TAutoConsoleVariable<int32>, all
+// ECVF_RenderThreadSafe, and all three are answered by the live registry.
+//   r.NGX.DLSS.Enable        DLSSUpscaler.cpp:41   0 = off, 1 = SR or RR
+//   r.NGX.DLSS.Preset        DLSSUpscaler.cpp:49   0 = per-mode default, else A..O
+//   r.NGX.DLSS.DenoiserMode  DLSSUpscaler.cpp:136  0 = SR (no denoise), 1 = RR
+static const TCHAR* const G_DLSSEnableCVarNames[] = { TEXT("r.NGX.DLSS.Enable") };
+static const int32 G_DLSSEnableCVarCount = UE_ARRAY_COUNT(G_DLSSEnableCVarNames);
+static const TCHAR* const G_DLSSPresetCVarNames[] = { TEXT("r.NGX.DLSS.Preset") };
+static const int32 G_DLSSPresetCVarCount = UE_ARRAY_COUNT(G_DLSSPresetCVarNames);
+static const TCHAR* const G_DLSSDenoiserModeCVarNames[] = { TEXT("r.NGX.DLSS.DenoiserMode") };
+static const int32 G_DLSSDenoiserModeCVarCount = UE_ARRAY_COUNT(G_DLSSDenoiserModeCVarNames);
+
+// ⚠ THE NAMES THIS FILE PREVIOUSLY PROBED DO NOT EXIST. Confirmed by a
+// whole-source grep of Plugins/DLSS/Source and by a live SearchCVars query,
+// which returns none of them:
+//   r.NGX.DLSSAA.Mode        — pre-install guess. Not in the plugin at all.
+//   r.NGX.DLSS.Quality       — v2.x spelling. Gone in v8.8.0.
+//   r.NGX.DLSSAA.DLAAEnable  — DLAA is not a flag in this generation; it is a
+//                              quality mode resolved from the same preset cvar
+//                              (DLSSSettings.h:37 puts F's tooltip as "Legacy
+//                              preset for UltraPerformance/DLAA", and K's as
+//                              "Default preset for DLAA/Balanced/Quality modes").
+//   r.Streamline.DLSSRR.Enable — Streamline's own RR cvar; not in the DLSS plugin.
+
+// Ray Reconstruction rides on the SAME enable switch as SR, with the denoiser
+// mode selecting RR — there is no separate RR on/off cvar in DLSS 4.5. RR also
+// has its own MODEL cvar, r.NGX.DLSSRR.Preset (DLSSUpscaler.cpp:70), but this
+// class does not write it: the plugin's default (Default = let the SDK choose)
+// is the right behaviour for a game that does not know the input signal, and
+// guessing a model per tier would be inventing a value. See the EDLSSRRPreset
+// note below the DLSS helper for why "preset F" is the RR default and NOT
+// obsolete.
+
+// r.PathTracing is ECVF_ReadOnly (PathTracing.cpp:7), so it is never written —
+// it is probed only, to answer IsPathTracingAvailable().
+static const TCHAR* const G_PathTracingCVarName = TEXT("r.PathTracing");
+
+// FSR is a separate optional download and is likewise not present here. Names
+// are UNVERIFIED and therefore only ever used behind the probe.
+static const TCHAR* const G_FSRQualityCVarNames[] = { TEXT("r.FidelityFX.FSR3Quality"), TEXT("r.FidelityFX.FSRQuality"), TEXT("r.FSROptixQuality") };
+static const int32 G_FSRQualityCVarCount = UE_ARRAY_COUNT(G_FSRQualityCVarNames);
+
+// ---------------------------------------------------------------------------
+// Apply-in-progress verification staging.
+//
+// SetGNCVarInt is a file-local free function, so it cannot touch the class's
+// members directly. It records into these instead, and the apply passes drain
+// them into the object when the OUTERMOST pass ends. This is the mechanism
+// behind DidLastApplyTakeEffect() and GetUnappliedCVarNames(): a tier that
+// promises "Ultra" and delivers Reference has to be *sayable*, or the menu is
+// a lie the player cannot detect (Research/UI_SPEC.md §6.9).
+//
+// The depth counter is load-bearing, not decoration. ApplyQualityTier() calls
+// ApplyGraphicsSettings() and ApplyFrameGenSettings(), so without it the nested
+// passes would reset the array and the outer pass's findings — notably the
+// sg.* level mismatch — would be discarded before anything could report them.
+//
+// ⚠ THIS BLOCK IS DECLARED BEFORE SetGNCVarInt ON PURPOSE. The writer records
+// its own verification failures (see the mismatch branch there), so a caller no
+// longer has to remember to check a return value in order for a dead toggle to
+// become visible. Before 2026-09-26 only four of the ~20 writes checked the
+// result, which meant the class could report DidLastApplyTakeEffect() == true
+// while several of its own settings were inert.
+// ---------------------------------------------------------------------------
+static TArray<FString> G_GNUnappliedCVarNames;
+static bool G_bGNApplyVerified = true;
+static int32 G_GNApplyDepth = 0;
+
+/** Records a cvar this class expected to change and could not confirm. */
+static void GNNoteUnapplied(const FString& Name)
+{
+	G_bGNApplyVerified = false;
+	G_GNUnappliedCVarNames.AddUnique(Name);
+}
+
+/** Call once at the top of an apply pass. Safe to nest. */
+static void GNBeginApplyVerification()
+{
+	if (G_GNApplyDepth++ == 0)
+	{
+		G_GNUnappliedCVarNames.Reset();
+		G_bGNApplyVerified = true;
+	}
+}
+
+/** Call once at the bottom of an apply pass. Only the outermost one reports. */
+static void GNEndApplyVerification(UGNGameUserSettings& Settings)
+{
+	if (--G_GNApplyDepth > 0)
+	{
+		return;
+	}
+	G_GNApplyDepth = 0;
+
+	Settings.UnappliedCVarNames = MoveTemp(G_GNUnappliedCVarNames);
+	Settings.bLastApplyVerified = G_bGNApplyVerified;
+	G_GNUnappliedCVarNames.Reset();
+}
+
+/**
+ * The single write path for every cvar this class owns.
+ *
+ * @param Name          registered cvar name.
+ * @param Value         value to request.
+ * @param bVerify       read the value back and report a mismatch.
+ * @param Priority      ECVF_SetBy* to write at. Every call site uses the default
+ *                      0x03; the AA/DLSS surface passes 0x0E once the player owns
+ *                      it — see the escalation note in the SET-BY PRECEDENCE
+ *                      block above and _staging/build/DLSS_PRECEDENCE.md.
+ * @return true when the cvar exists, is not read-only, and (if bVerify) now
+ *         holds Value. False in every other case, and the reason is logged at
+ *         Warning — which the engine does not do for us, see the header.
+ *
+ * ⚠ A FALSE RETURN IS NOT OPTIONAL INFORMATION. On a mismatch this records the
+ * name into the verification staging as well as logging it, so a setting that
+ * a stronger source owns is reported to the menu rather than silently inert.
+ * That matters because this project's Config/DefaultEngine.ini pins several of
+ * the very cvars this class owns — see the URendererSettings note in the
+ * SET-BY PRECEDENCE block above.
+ */
+static bool SetGNCVarInt(const TCHAR* Name, int32 Value, bool bVerify = true, EConsoleVariableFlags Priority = ECVF_SetByGameSetting)
+{
+	IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(Name);
+	if (!Var)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("GN settings: '%s' is not registered in this build — write skipped."), Name);
+		GNNoteUnapplied(Name);
+		return false;
+	}
+
+	if (Var->TestFlags(ECVF_ReadOnly))
+	{
+		// Same refusal the console would give (ConsoleManager.cpp:3221-3224).
+		// Writing it anyway from C++ is possible but is an untested path and
+		// these flags are deliberate; see the READ-ONLY table in the header.
+		UE_LOG(LogTemp, Warning, TEXT("GN settings: '%s' is ECVF_ReadOnly — write skipped. Set it from an ini or a device profile instead."), Name);
+		GNNoteUnapplied(Name);
+		return false;
+	}
+
+	Var->Set(Value, Priority);
+
+	if (!bVerify)
+	{
+		return true;
+	}
+
+	const int32 Effective = Var->GetInt();
+	if (Effective != Value)
+	{
+		// CanChange refused the write: something stronger owns this cvar. The
+		// full ladder is in the SET-BY PRECEDENCE block above; the two that
+		// actually beat the default 0x03 write in the shipped config are
+		// URendererSettings (0x04) and [SystemSettings] (0x05).
+		UE_LOG(LogTemp, Warning,
+			TEXT("GN settings: '%s' did not take — requested %d, effective %d. A stronger source owns it: ")
+			TEXT("ECVF_SetByGameSetting is 0x03, URendererSettings is 0x04, [SystemSettings] is 0x05 and a device profile is 0x07."),
+			Name, Value, Effective);
+		GNNoteUnapplied(Name);
+		return false;
+	}
+	return true;
+}
+
+
+UGNGameUserSettings* UGNGameUserSettings::GetGNSettings()
+{
+	return Cast<UGNGameUserSettings>(UGameUserSettings::GetGameUserSettings());
+}
+
+// ---------------------------------------------------------------------------
+// Anti-aliasing row membership.
+//
+// These two predicates are the single definition of "this row is a DLSS Super
+// Resolution row" and "this row is an FSR row", and they are the anti-drift
+// mechanism for the whole AA surface. EGN_AAMode carries twelve rows for
+// ordinal compatibility with configs already on player disks, but only three
+// behaviours exist: engine-native AA, "Super Resolution on, model and quality
+// mode chosen by the plugin", and the same for FSR. The row list, the
+// availability probe and the writer all read these, so the menu cannot drift
+// from what the class actually do — which is the entire point of the class.
+//
+// They live here, ahead of the first member that uses them, because the AA
+// capability probes sit above the writer block further down. The long
+// derivation of what r.NGX.DLSS.Preset actually selects is at the writer, not
+// here; nothing about the preset ladder is needed to answer "is this a DLSS
+// row".
+// ---------------------------------------------------------------------------
+namespace
+{
+	bool IsGNDLSSRow(EGN_AAMode Mode)
+	{
+		switch (Mode)
+		{
+		case EGN_AAMode::DLSSQuality:
+		case EGN_AAMode::DLSSBalanced:
+		case EGN_AAMode::DLSSPerformance:
+		case EGN_AAMode::DLSSUltraPerf:
+		case EGN_AAMode::DLSSUltraQuality:
+		case EGN_AAMode::DLSSDLAA:
+			return true;
+		default:
+			return false;
+		}
+	}
+
+	bool IsGNFSRRow(EGN_AAMode Mode)
+	{
+		switch (Mode)
+		{
+		case EGN_AAMode::FSRQuality:
+		case EGN_AAMode::FSRBalanced:
+		case EGN_AAMode::FSRPerformance:
+			return true;
+		default:
+			return false;
+		}
+	}
+
+	/** The one DLSS row a menu should show: the lowest DLSS ordinal, so a
+	 *  config that already stores 3 keeps working with no migration. */
+	constexpr EGN_AAMode GNRepresentativeDLSSRow = EGN_AAMode::DLSSQuality;
+}
+
+// ---------------------------------------------------------------------------
+// Capability probes
+// ---------------------------------------------------------------------------
+
+bool UGNGameUserSettings::IsDLSSAvailable() const
+{
+	// All three names are verified registration sites in the INSTALLED plugin
+	// (Plugins/DLSS/Source/DLSS/Private/DLSSUpscaler.cpp:41, :49, :136) and all
+	// three answer a live SearchCVars query on this build. The previous probe
+	// asked for r.NGX.DLSSAA.Mode and r.NGX.DLSS.Quality, neither of which
+	// exists in the plugin, so the && failed and every DLSS row went grey on a
+	// machine where DLSS was running.
+	//
+	// FAILS OPEN: an unregistered cvar yields nullptr, which reports
+	// unavailable. It can never crash and it can never claim availability.
+	return FindGNConsoleVariable(G_DLSSEnableCVarNames, G_DLSSEnableCVarCount) != nullptr
+		&& FindGNConsoleVariable(G_DLSSPresetCVarNames, G_DLSSPresetCVarCount) != nullptr
+		&& FindGNConsoleVariable(G_DLSSDenoiserModeCVarNames, G_DLSSDenoiserModeCVarCount) != nullptr;
+}
+
+bool UGNGameUserSettings::IsFSRAvailable() const
+{
+	return FindGNConsoleVariable(G_FSRQualityCVarNames, G_FSRQualityCVarCount) != nullptr;
+}
+
+bool UGNGameUserSettings::IsSelectedAAModeAvailable() const
+{
+	// No switch of its own: every branch of the old version of this function was
+	// "is this a DLSS row / an FSR row / neither", which is precisely
+	// IsAAModeSelectable(). Keeping both would be two places to forget.
+	return IsAAModeSelectable(AAMode);
+}
+
+bool UGNGameUserSettings::IsAAModeSelectable(EGN_AAMode Mode) const
+{
+	if (IsGNDLSSRow(Mode))
+	{
+		return IsDLSSAvailable();
+	}
+	if (IsGNFSRRow(Mode))
+	{
+		return IsFSRAvailable();
+	}
+	// Off / TAA / TSR are engine-native and always present. This is also where an
+	// unrecognised value from a hand-edited config lands, and reporting it
+	// available is correct rather than optimistic: ApplyGraphicsSettings maps
+	// every non-native row onto TSR (the `default:` arm of its AAMethod switch),
+	// and TSR is available, so "selectable" is the truth about what the player
+	// would get.
+	return true;
+}
+
+TArray<EGN_AAMode> UGNGameUserSettings::GetSelectableAAModes() const
+{
+	// Ordered as the menu should read, and de-duplicated by DELIVERED BEHAVIOUR
+	// rather than by name: the six DLSS rows all write the same cvar pair, so
+	// offering all six would be six dropdown entries that do one thing. The
+	// representative is the lowest ordinal of each family, so a config that
+	// already stores one of them keeps working with no migration. Both plugin
+	// rows are probe-gated and absent on this build (no FSR plugin is installed),
+	// which is why the list is three rows here and four on a machine with DLSS.
+	TArray<EGN_AAMode> Rows;
+	Rows.Reserve(5);
+	Rows.Add(EGN_AAMode::Off);
+	Rows.Add(EGN_AAMode::TAA);
+	Rows.Add(EGN_AAMode::TSR);
+	if (IsDLSSAvailable())
+	{
+		Rows.Add(GNRepresentativeDLSSRow);
+	}
+	if (IsFSRAvailable())
+	{
+		Rows.Add(EGN_AAMode::FSRQuality);
+	}
+	return Rows;
+}
+
+bool UGNGameUserSettings::IsAAModeResolutionDriven() const
+{
+	// Only a plugin row has its quality decided by the render resolution. For
+	// engine-native rows the class sets the method outright, so the menu has
+	// nothing to explain and must not imply otherwise.
+	return IsGNDLSSRow(AAMode) || IsGNFSRRow(AAMode);
+}
+
+bool UGNGameUserSettings::IsRayReconstructionAvailable() const
+{
+	// Two independent conditions, and the second is the one that was broken.
+	//
+	// 1. Something ray-traced must actually be in use. RR is a denoiser for
+	//    ray-traced signals; with Lumen software tracing + SSR + CSM there is
+	//    no RT noise to rebuild. ⚠ This justification is NOT a verified fact:
+	//    Research/FOR_RESEARCHER.md open item O2 records "DLSS RR requires an
+	//    RT input signal" as still unsourced from primary after three passes.
+	//    The behaviour is conservative and cheap; the claim is not established.
+	//    Do not restate it as one.
+	// 2. The plugin must have registered the denoiser switch. That cvar is
+	//    r.NGX.DLSS.DenoiserMode (DLSSUpscaler.cpp:136). The name this used to
+	//    probe, r.Streamline.DLSSRR.Enable, exists in neither the DLSS nor the
+	//    Streamline plugin, so this probe returned false unconditionally and
+	//    greyed the row on a build with DLSS-RR live.
+	const bool bHardwareRTInUse = (GIMode == EGN_GIMode::LumenHW || GIMode == EGN_GIMode::PathTracing)
+		|| ReflectionsMode == EGN_Reflections::RayTraced
+		|| ShadowsMode == EGN_Shadows::RayTraced;
+	return bHardwareRTInUse
+		&& FindGNConsoleVariable(G_DLSSDenoiserModeCVarNames, G_DLSSDenoiserModeCVarCount) != nullptr;
+}
+
+bool UGNGameUserSettings::IsPathTracingAvailable() const
+{
+	// Present but unwritable: r.PathTracing is ECVF_ReadOnly
+	// (PathTracing.cpp:7), so no menu can turn it on. It can only be on if a
+	// boot-time source (ini / device profile) set r.PathTracing=1, and this
+	// probe reports that case honestly.
+	IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(G_PathTracingCVarName);
+	return Var != nullptr && Var->GetInt() != 0;
+}
+
+int32 UGNGameUserSettings::GetAppliedScalabilityLevel() const
+{
+	// Read the level back from the LIVE registry rather than reporting what was
+	// requested — this is the method Research/FOR_RESEARCHER.md REFUTED-1
+	// prescribes, and it is the only one that can see the sg.* interlock at
+	// ConfigUtilities.cpp:337-346 actually drop a key.
+	//
+	// sg.ViewDistanceQuality is the probe group: it is a plain int32 sg cvar
+	// registered ECVF_ScalabilityGroup | ECVF_Preview
+	// (Runtime/Engine/Private/Scalability.cpp:48), it is one of the ten
+	// `sg.*` groups in DefaultScalability.ini, and nothing in this class writes
+	// it. The parent's own accessor
+	// (UGameUserSettings::GetOverallScalabilityLevel, GameUserSettings.cpp:971)
+	// returns a cached copy of ScalabilityQuality, which is only as fresh as the
+	// last OnQualityLevelsChanged — so the registry is the authority and the
+	// accessor is the fallback for a build where the cvar is somehow absent.
+	//
+	// Reading the registry is also the only way to see a device profile that
+	// pins the level directly: DeviceProfileManager.cpp:350 documents that a DP
+	// entry of sg.ViewDistanceQuality=3 is expanded from [ViewDistanceQuality@3]
+	// and applied in the profile's own right, which is exactly the case where the
+	// cached accessor would disagree with reality. A disagreement here is
+	// reported by ApplyQualityTier(), not swallowed.
+	if (const IConsoleVariable* ViewDistance = IConsoleManager::Get().FindConsoleVariable(TEXT("sg.ViewDistanceQuality")))
+	{
+		return FMath::Clamp(ViewDistance->GetInt(), 0, 3);
+	}
+	return FMath::Clamp(GetOverallScalabilityLevel(), 0, 3);
+}
+
+// ---------------------------------------------------------------------------
+// Anti-aliasing
+// ---------------------------------------------------------------------------
+namespace
+{
+	// -------------------------------------------------------------------------
+	// EDLSSPreset — the enum behind r.NGX.DLSS.Preset.
+	// Declared `enum class EDLSSPreset : uint8` at
+	// Plugins/DLSS/Source/DLSS/Public/DLSSSettings.h:29, so it is UNSIGNED:
+	//
+	//   Default=0  A=1 B=2 C=3 D=4 E=5 F=6 G=7 H=8 I=9 J=10 K=11 L=12 M=13
+	//   N=14 O=15  MAX=16
+	//
+	// GetDLSSPresetFromCVarValue (DLSSUpscaler.cpp:248-256) accepts only
+	// 0 <= v < MAX and logs "Invalid r.NGX.DLSS.DLSSPreset value %d" otherwise,
+	// falling back to Default. So the -1 / -2 this file used to write were not
+	// merely wrong, they were out of range and silently downgraded to Default.
+	//
+	// Cvar NAME lines — the numbers to grep for, as opposed to the help-text
+	// spans a reader may quote instead: r.NGX.DLSS.Enable at :41,
+	// r.NGX.DLSS.Preset at :49, r.NGX.DLSSRR.Preset at :70,
+	// r.NGX.DLSS.DenoiserMode at :136. (Research/FOR_RESEARCHER.md F22 quotes
+	// 66-85 / 87 / 139-146 for the last three; those are the help-text spans and
+	// :139 is a help line, not the name.)
+	//
+	// The usable band is J..O. A-D are "Deprecated, use preset J or K", G-I and
+	// N-O are "Do not use - reverts to default behavior", and F is "Legacy
+	// preset for UltraPerformance/DLAA. Recommended not to use"
+	// (DLSSSettings.h:32-46, the enum's own tooltips). Independently confirmed
+	// by NVIDIA's Streamline guide v2.14.1 — the same generation as the
+	// installed plugin, per Research/FOR_RESEARCHER.md F14:
+	//   "sl::DLSSPreset::ePresetA to ePresetD are no longer available ...
+	//    ePresetE and ePresetF are legacy presets. Support for these has been
+	//    deprecated."  with the worked example
+	//   dlaaPreset/qualityPreset/balancedPreset = ePresetK,
+	//   performancePreset = ePresetM, ultraPerformancePreset = ePresetL.
+	// The two sources agree value for value, so these are not guesses.
+	//
+	// ⚠ WHY NONE OF THOSE NUMBERS APPEARS IN AN ENUM IN THIS FILE ANY MORE.
+	// UDLSSSettings already stores a per-mode preset — DLAA, Quality, Balanced,
+	// Performance and UltraPerformance each have their own EDLSSPreset property
+	// (DLSSSettings.h:165-186) — and r.NGX.DLSS.Preset is an OVERRIDE on top of
+	// whichever mode the render resolution selected (DLSSUpscaler.cpp:409-413).
+	// Since this class cannot know which mode will be selected, forcing any one
+	// value is a coin toss: the previous revision wrote M on the "Performance"
+	// row, which would have applied the Performance-tuned model to a frame that
+	// actually rendered in Quality. Writing 0 (Default) removes the override and
+	// lets each mode receive the model NVIDIA pairs with it. The knowledge above
+	// is kept because it is what proves 0 is the right value to write, and
+	// because option (b) in the lane report needs it.
+	// -------------------------------------------------------------------------
+	// "RR preset F" IS VALID — and it is not the same enum, which is the whole
+	// source of the confusion. The plugin declares TWO:
+	//
+	//   EDLSSPreset    (DLSS-SR)  DLSSSettings.h:29-50
+	//   EDLSSRRPreset  (DLSS-RR)  DLSSSettings.h:53-74
+	//
+	// In EDLSSPreset, F=6 is "Legacy preset for UltraPerformance/DLAA.
+	// Recommended not to use" and is consistent with NVIDIA's Streamline guide
+	// calling E and F legacy/deprecated. In EDLSSRRPreset, F=6 is
+	// "Force preset F, Default model RR2" — it carries a DisplayName, it is
+	// NOT Hidden, and it is the DEFAULT RR model. E=5 there is "Latest
+	// transformer model (must use if DoF guide is needed)". G through O in the
+	// RR enum are all "Do not use - reverts to default behavior" and Hidden.
+	//
+	// So the researcher's E/F deprecation (FOR_RESEARCHER.md F14, quoting
+	// sl::DLSSPreset in the Streamline guide) is correct for SUPER RESOLUTION
+	// and does not apply to Ray Reconstruction. Using F for RR is right; using
+	// it for SR would be wrong.
+	// -------------------------------------------------------------------------
+	/**
+	 * Writes the plugin upscaler for the selected row, INCLUDING turning it off.
+	 *
+	 * Returns true when DLSS-SR is the thing now in force. False means the frame
+	 * is running engine-native AA, which is a working frame, not a failure.
+	 *
+	 * ⚠ THE OFF PATH IS THE POINT OF THIS FUNCTION, and it did not exist before
+	 * 2026-09-27. The previous version returned false for a non-DLSS row and
+	 * wrote nothing at all, so there was no code path in the entire project that
+	 * could set r.NGX.DLSS.Enable=0. Selecting TSR therefore left DLSS running,
+	 * and the menu's TSR row was a lie in both directions. It is now explicit.
+	 *
+	 * ⚠ WHAT THIS DOES AND DOES NOT CONTROL. It turns Super Resolution ON or OFF
+	 * and clears any inherited model override. It does NOT and cannot select a
+	 * quality mode: there is no cvar for one. DLSSUpscaler.cpp:409-413 reads
+	 * r.NGX.DLSS.Preset as an override on top of whatever mode the engine picked,
+	 * and the mode is chosen from the render resolution fraction
+	 * (DLSSUpscaler.cpp:1284-1343 and GetAutoQualityModeFromPixels at
+	 * :1356-1372), because the plugin's own modular-feature default is
+	 * Quality = Auto, "Use Auto to select best quality setting for a given
+	 * resolution" (DLSSUpscalerModularFeature.h:59) and GetCustomSettings
+	 * returns null for any view the game has not configured
+	 * (DLSSUpscalerModularFeature.cpp:265-278). Writing 0 therefore hands the
+	 * choice back to the plugin, which pairs each mode with the model NVIDIA
+	 * documents for it — see the EDLSSPreset block above for why 0 is the
+	 * correct value and not a shrug.
+	 *
+	 * ⚠ r.NGX.DLSS.Enable IS WRITTEN ONLY WHEN IT IS NEEDED. A DLSS row with the
+	 * plugin missing would write 0, and that is a cvar that does not exist in
+	 * that build — SetGNCVarInt would log a spurious "not registered" warning
+	 * and report a phantom unapplied cvar. The existing probe answers that case
+	 * first, so the only writes that happen are ones whose cvar provably exists.
+	 *
+	 * @param Priority  0x03 while the project config owns the DLSS surface,
+	 *                  0x0E once the player does. See bGNDLSSSurfaceOwned.
+	 */
+	bool TryApplyDLSSUpscaler(UGNGameUserSettings& Settings, EGN_AAMode Mode, EConsoleVariableFlags Priority)
+	{
+		// No plugin, no cvars. Nothing to write and nothing to report — writing
+		// would produce a "not registered" warning per apply for a build where the
+		// feature does not exist, which is noise, not information.
+		if (!Settings.IsDLSSAvailable())
+		{
+			return false;
+		}
+
+		if (!IsGNDLSSRow(Mode))
+		{
+			// ⛔ THE TURN-OFF. This is the write that did not exist anywhere in the
+			// project before 2026-09-27 and the one the settings audit was about.
+			// Written unverified on purpose, matching the denoiser-mode off path
+			// below: 0 is the plugin's own default, so a refusal here is not a
+			// discrepancy worth putting in front of the player.
+			//
+			// It is reached only while the player owns the DLSS surface, so this
+			// can never fight Config/DefaultEngine.ini r.NGX.DLSS.Enable=1 at
+			// 0x05 — see the Priority parameter and bGNDLSSSurfaceOwned.
+			SetGNCVarInt(G_DLSSEnableCVarNames[0], 0, false, Priority);
+			return false;
+		}
+
+		if (!SetGNCVarInt(G_DLSSEnableCVarNames[0], 1, true, Priority))
+		{
+			return false;
+		}
+		// 0 = EDLSSPreset::Default. Written even though it is the plugin's own
+		// default, because a device profile or an earlier menu session may have
+		// pinned a specific model, and "the player picked the DLSS row" has to
+		// mean the model is the plugin's choice rather than an inherited one.
+		// SetGNCVarInt records its own failure, so there is nothing to add here.
+		//
+		// ⚠ CONSEQUENCE OF THE PRECEDENCE FIX, STATED PLAINLY. Before it, this
+		// write lost to Config/DefaultEngine.ini r.NGX.DLSS.Preset=12 at 0x05 and
+		// the effective preset stayed 12 (NightWithGrandpa.log:2525). It now
+		// lands, so a player who opens the menu and picks the DLSS row gets
+		// preset 0 — per-mode model, chosen by the plugin — instead of a forced
+		// Ultra Performance model. That is this class's documented position (see
+		// the EDLSSPreset block), not a new one, and the shipped default for a
+		// player who never opens the menu is untouched at 12 because the project
+		// config still owns the cvar until the player takes it over.
+		if (!SetGNCVarInt(G_DLSSPresetCVarNames[0], 0, true, Priority))
+		{
+			return false;
+		}
+		return true;
+	}
+
+	/** Same contract as TryApplyDLSSUpscaler, for the FSR plugin. */
+	bool TryApplyFSRUpscaler(const UGNGameUserSettings& Settings, EGN_AAMode Mode)
+	{
+		if (!IsGNFSRRow(Mode) || !Settings.IsFSRAvailable())
+		{
+			return false;
+		}
+		IConsoleVariable* Quality = FindGNConsoleVariable(G_FSRQualityCVarNames, G_FSRQualityCVarCount);
+		if (!Quality)
+		{
+			return false;
+		}
+		// ⚠ Same honesty rule as the DLSS rows: the first FSR row is the one a
+		// menu shows, and the plugin is left to resolve the quality itself. The
+		// 0/1/2 ordering below is what UE's FSR plugin is documented to use, but
+		// it is UNVERIFIED here because the plugin is not installed — this only
+		// ever runs behind the probe above, and it is written as one value rather
+		// than three promises the class cannot keep.
+		Quality->Set(0, ECVF_SetByGameSetting);
+		if (Quality->GetInt() != 0)
+		{
+			// Report the name that actually resolved, not the first candidate:
+			// the whole point of the candidate list is that it may not be [0].
+			GNNoteUnapplied(IConsoleManager::Get().FindConsoleObjectName(Quality));
+			return false;
+		}
+		return true;
+	}
+}
+
+
+void UGNGameUserSettings::ApplyGraphicsSettings()
+{
+	if (!GEngine)
+	{
+		return;
+	}
+
+	GNBeginApplyVerification();
+
+	// -----------------------------------------------------------------------
+	// The AA / DLSS write priority, and the one condition this whole function
+	// hangs on.
+	//
+	// ⚠ WHY 0x0E AND NOT 0x03. 0x03 (ECVF_SetByGameSetting) is right for a user
+	// preference and is what the engine itself uses for one
+	// (GameUserSettings.cpp:439, :529, :810) — but it LOSES to
+	// Config/DefaultEngine.ini [SystemSettings], which lands at 0x05
+	// (SystemSettings.cpp:80) and pins r.AntiAliasingMethod (:324),
+	// r.NGX.DLSS.Enable (:360) and r.NGX.DLSS.Preset (:370). Measured, not
+	// assumed: NightWithGrandpa.log:2525 records the class requesting preset 0
+	// and getting 12, because the ini outranked it. A device profile outranks
+	// both (DefaultDeviceProfiles.ini:296 pins r.AntiAliasingMethod=4 at 0x07).
+	//
+	// 0x0E is ECVF_SetByCode, the DEFAULT argument of IConsoleVariable::Set
+	// (IConsoleManager.h:766) and the engine's own label for "C++ decided this"
+	// — UnrealClient.cpp:1674, GameViewportClient.cpp:1644 and others. Epic's
+	// own game-settings class escalates to it for exactly this reason, choosing
+	// between the two by provenance at GameUserSettings.cpp:1174:
+	//   CVarHDROutputEnabled->Set(1, bFromUserSettings ? ECVF_SetByGameSetting
+	//                                                   : ECVF_SetByCode);
+	// That call site is the precedent this change is built on. It is NOT
+	// ECVF_SetByGameOverride (0x09), which would also outrank the ini: a
+	// whole-source search of Engine/Source finds exactly one occurrence of that
+	// identifier — its own declaration at IConsoleManager.h:173 — and zero call
+	// sites, so building on it would be inventing a mechanism.
+	//
+	// 0x0E still loses only to ECVF_SetByTemp (0x0F) and ECVF_SetByConsole
+	// (0x10), i.e. to a manual console command. That is deliberate: the project's
+	// own audit workflow is SearchCVars plus a typed override, and a debug
+	// override that a menu could outrank would be useless.
+	//
+	// ⚠ AND ONLY WHEN THE PLAYER OWNS IT. While bGNDLSSSurfaceOwned is false the
+	// priority stays 0x03 AND the DLSS block is not written at all (see
+	// ApplyDLSSSettings below), so the project config is left in sole charge and
+	// a player who never opens the menu gets the shipped, log-proven default
+	// (log:647-654, log:2813 DLSS-SR=1 DLSS-RR=1) byte for byte.
+	const EConsoleVariableFlags AAWritePriority = bGNDLSSSurfaceOwned
+		? ECVF_SetByCode
+		: ECVF_SetByGameSetting;
+
+	// -----------------------------------------------------------------------
+	// Anti-aliasing
+	//
+	// EAntiAliasingMethod (SceneUtils.h:44): None=0 FXAA=1 TemporalAA=2 MSAA=3
+	// TSR=4 SMAA=5. There is NO DLSS member in UE 5.8 and nobody may write 6.
+	//
+	// The previous revision forced `r.AntiAliasingMethod 0` on the plugin path
+	// "so the plugin's upscaler is the only thing sampling the frame". That is
+	// contradicted by the installed plugin: DLSS registers itself as the
+	// ViewFamily's ITemporalUpscaler (DLSSUpscaler.cpp:1345-1347), which is what
+	// actually takes over the upsample, and its modular-feature setup puts
+	// AAM_TSR on the view with the comment "The TSR is required for the DLSS"
+	// (DLSSUpscalerModularFeature.cpp:300-302). AAM_None would contradict the
+	// plugin's own requirement, and 4 is also what
+	// Config/DefaultEngine.ini:324 already ships, so leaving TSR in place is
+	// both correct and the lower-risk choice.
+	//
+	// ⚠ r.TemporalAA.Upscaler IS the switch that lets a third-party plugin take
+	// the upscaler slot, and this class deliberately does NOT write it.
+	// Registered at Runtime/Renderer/Private/PostProcess/TemporalAA.cpp:62
+	// (int32, default 1, ECVF_RenderThreadSafe), help verbatim:
+	//   "0: Forces the default temporal upscaler of the renderer;
+	//    1: GTemporalUpscaler which may be overridden by a third party plugin
+	//       (default)."
+	// ⚠ This comment previously gave the path as Runtime/Engine/Private/
+	// TemporalAA.cpp, which does not exist. The whole-file doctrine is that a
+	// registration site is the only acceptable evidence for a cvar, so a wrong
+	// path in that role is a defect, not a typo.
+	// It is 1 on this build (live registry), which is what allows DLSS to
+	// override. Writing 0 here would explicitly switch DLSS OFF. DLSS is
+	// therefore reached by r.TemporalAA.Upscaler=1 + r.NGX.DLSS.Enable=1, not
+	// by any r.AntiAliasingMethod value — see Research/FOR_RESEARCHER.md F22.
+	// -----------------------------------------------------------------------
+	int32 AAMethod = 4;
+	switch (AAMode)
+	{
+	case EGN_AAMode::Off:		AAMethod = 0; break;
+	case EGN_AAMode::TAA:		AAMethod = 2; break;
+	case EGN_AAMode::TSR:		AAMethod = 4; break;
+	default:					AAMethod = 4; break; // plugin modes fall back to TSR
+	}
+
+	// AAMethod is TSR (4) for any plugin mode whose plugin is missing, so a
+	// request for an absent upscaler degrades to a working frame rather than to
+	// nothing. This write happens on BOTH paths: the plugin does not own
+	// r.AntiAliasingMethod, it owns the temporal-upscaler slot.
+	//
+	// ⛔ SKIPPED WHILE THE PROJECT CONFIG OWNS THE SURFACE, and deliberately so.
+	// This class's default row is TSR, so writing it at boot would be a no-op
+	// against DefaultEngine.ini:324 — except that writing it at all at 0x03 is
+	// refused and read back as a matching value, which is fine, while writing
+	// 0 or 2 for a player who picked Off/TAA is a refusal the player must be told
+	// about. Not writing at all until the player has chosen is the only version
+	// in which both "never touched the menu" and "picked Off" are correct.
+	//
+	// The return value is deliberately NOT inspected. SetGNCVarInt records its
+	// own verification failure, so a stronger source is already in
+	// UnappliedCVarNames; checking the bool here as well would be a second,
+	// redundant path to one outcome.
+	if (bGNDLSSSurfaceOwned)
+	{
+		SetGNCVarInt(TEXT("r.AntiAliasingMethod"), AAMethod, true, AAWritePriority);
+	}
+
+	// One call, one result — the Ray Reconstruction block below needs to know
+	// whether DLSS is actually running before it touches the denoiser mode.
+	const bool bDLSSModeSelected = TryApplyDLSSUpscaler(*this, AAMode, AAWritePriority);
+	if (!bDLSSModeSelected && !TryApplyFSRUpscaler(*this, AAMode))
+	{
+		UE_LOG(LogTemp, Verbose, TEXT("GN settings: no plugin upscaler for the selected mode; running engine-native AA %d."), AAMethod);
+	}
+
+	// -----------------------------------------------------------------------
+	// Global Illumination
+	// EDynamicGlobalIlluminationMethod: None=0, Lumen=1, ScreenSpace=2, Plugin=3.
+	// Lumen stays the GI method in every mode below; the hardware flag only
+	// switches the tracing backend, and the path tracer is a ray-trace BACKEND
+	// for the Lumen integrator, not a replacement GI method. (The previous code
+	// set r.DynamicGlobalIlluminationMethod 0 — i.e. None — for PathTracing,
+	// which switched dynamic GI off entirely while claiming to enable it.)
+	//
+	// r.PathTracing is NOT written: it is ECVF_ReadOnly (PathTracing.cpp:7) and
+	// the write was refused with "Error: r.PathTracing is read only!" on every
+	// apply. IsPathTracingAvailable() reports the boot-time truth instead.
+	// -----------------------------------------------------------------------
+	switch (GIMode)
+	{
+	case EGN_GIMode::LumenSW:
+		SetGNCVarInt(TEXT("r.DynamicGlobalIlluminationMethod"), 1);
+		SetGNCVarInt(TEXT("r.Lumen.HardwareRayTracing"), 0);
+		SetGNCVarInt(TEXT("r.Lumen.TraceMeshSDFs.Allow"), 1);
+		break;
+
+	case EGN_GIMode::LumenHW:
+		SetGNCVarInt(TEXT("r.DynamicGlobalIlluminationMethod"), 1);
+		SetGNCVarInt(TEXT("r.Lumen.HardwareRayTracing"), 1);
+		SetGNCVarInt(TEXT("r.Lumen.HardwareRayTracing.LightingMode"), 0);
+		SetGNCVarInt(TEXT("r.Lumen.TraceMeshSDFs.Allow"), 1);
+		break;
+
+	case EGN_GIMode::PathTracing:
+		SetGNCVarInt(TEXT("r.DynamicGlobalIlluminationMethod"), 1);
+		SetGNCVarInt(TEXT("r.Lumen.HardwareRayTracing"), 1);
+		SetGNCVarInt(TEXT("r.Lumen.HardwareRayTracing.LightingMode"), 0);
+		// Mesh SDF tracing is a software-tracing refinement; the path tracer
+		// replaces the gather, so it is off in this mode.
+		SetGNCVarInt(TEXT("r.Lumen.TraceMeshSDFs.Allow"), 0);
+		// r.PathTracing cannot be set from here — see the note above.
+		if (!IsPathTracingAvailable())
+		{
+			GNNoteUnapplied(G_PathTracingCVarName);
+		}
+		break;
+	}
+
+	// -----------------------------------------------------------------------
+	// Reflections
+	// EReflectionMethod: None=0, Lumen=1, ScreenSpace=2.
+	// (The previous code set 0 for ScreenSpace, which is None — i.e. it
+	// DISABLED reflections instead of selecting screen-space ones.)
+	// -----------------------------------------------------------------------
+	switch (ReflectionsMode)
+	{
+	case EGN_Reflections::ScreenSpace:
+		SetGNCVarInt(TEXT("r.ReflectionMethod"), 2);
+		SetGNCVarInt(TEXT("r.Lumen.Reflections.Allow"), 0);
+		SetGNCVarInt(TEXT("r.Lumen.Reflections.HardwareRayTracing"), 0);
+		break;
+
+	case EGN_Reflections::Lumen:
+		SetGNCVarInt(TEXT("r.ReflectionMethod"), 1);
+		SetGNCVarInt(TEXT("r.Lumen.Reflections.Allow"), 1);
+		SetGNCVarInt(TEXT("r.Lumen.Reflections.HardwareRayTracing"), 0);
+		break;
+
+	case EGN_Reflections::RayTraced:
+		SetGNCVarInt(TEXT("r.ReflectionMethod"), 1);
+		SetGNCVarInt(TEXT("r.Lumen.Reflections.Allow"), 1);
+		SetGNCVarInt(TEXT("r.Lumen.Reflections.HardwareRayTracing"), 1);
+		break;
+	}
+
+	// -----------------------------------------------------------------------
+	// Shadows
+	// EShadowMapMethod: ShadowMaps=0, VirtualShadowMaps=1, must match
+	// r.Shadow.Virtual.Enable. VSM requires Nanite-class hardware, so the Low
+	// tier coerces the choice to CSM.
+	// -----------------------------------------------------------------------
+	const bool bNaniteAvailable = GetQualityTier() != EGN_QualityTier::Low;
+	EGN_Shadows EffectiveShadows = ShadowsMode;
+	if (!bNaniteAvailable && EffectiveShadows == EGN_Shadows::VSM)
+	{
+		EffectiveShadows = EGN_Shadows::CSM;
+	}
+	switch (EffectiveShadows)
+	{
+	case EGN_Shadows::CSM:
+		SetGNCVarInt(TEXT("r.Shadow.Virtual.Enable"), 0);
+		SetGNCVarInt(TEXT("r.RayTracing.Shadows"), 0);
+		break;
+
+	case EGN_Shadows::VSM:
+		SetGNCVarInt(TEXT("r.Shadow.Virtual.Enable"), 1);
+		SetGNCVarInt(TEXT("r.RayTracing.Shadows"), 0);
+		break;
+
+	case EGN_Shadows::RayTraced:
+		SetGNCVarInt(TEXT("r.Shadow.Virtual.Enable"), 0);
+		SetGNCVarInt(TEXT("r.RayTracing.Shadows"), 1);
+		break;
+	}
+
+	// -----------------------------------------------------------------------
+	// DLSS Ray Reconstruction
+	//
+	// RR is selected by the DENOISER MODE on the shared enable switch, not by an
+	// RR-specific switch: r.NGX.DLSS.DenoiserMode 0 = SR, 1 = RR
+	// (DLSSUpscaler.cpp:135, and the plugin's own help text says "1: Enable
+	// DLSS-SR or DLSS-RR. Use r.NGX.DLSS.DenoiserMode to switch between DLSS-SR
+	// and DLSS-RR"). The cvar this used to write, r.Streamline.DLSSRR.Enable,
+	// does not exist in the installed plugin or in Streamline.
+	//
+	// ⛔ THIS BLOCK IS NOW DECIDED BY THE PLAYER'S CHOICE, NOT BY READING THE
+	// CVAR BACK. It used to ask "is DLSS live?" and, finding the answer yes
+	// because Config/DefaultEngine.ini:418 sets r.NGX.DLSS.Enable=1, apply RR on
+	// top of an AA row that said TSR. That comment claimed keying off the row
+	// "would silently ignore the player's RR choice" — but the row is the player's
+	// choice too, and honouring one of them by reading config is how the TSR row
+	// ended up not meaning anything. The rule is now one sentence: once the player
+	// owns the surface, the AA row decides whether DLSS is on and the RR toggle
+	// decides the denoiser.
+	// -----------------------------------------------------------------------
+	if (bGNDLSSSurfaceOwned)
+	{
+		// bDLSSModeSelected is the result of the write above, so it reflects the
+		// player's row and not a cvar the config may still be holding.
+		const bool bDLSSRROn = bRayReconstruction && bDLSSModeSelected && IsRayReconstructionAvailable();
+		// Turning it off is written without verification: 0 is the plugin's own
+		// default, so a refusal there is not a discrepancy worth reporting. Only
+		// the turn-ON is verified, and a failure there is recorded by
+		// SetGNCVarInt itself.
+		SetGNCVarInt(G_DLSSDenoiserModeCVarNames[0], bDLSSRROn ? 1 : 0, bDLSSRROn, AAWritePriority);
+	}
+
+
+	// -----------------------------------------------------------------------
+	// Hardware RT master switch and Nanite — NOT written, and this is the fix
+	// rather than a gap. Both are ECVF_ReadOnly:
+	//   r.RayTracing                DeferredShadingRenderer.cpp:277
+	//   r.RayTracing.EnableOnDemand  RenderUtils.cpp:55
+	//   r.Nanite.ProjectEnabled      RenderUtils.cpp:36
+	// and the previous GEngine->Exec writes were refused outright, logging
+	// "Error: r.RayTracing is read only!" and two siblings on every apply.
+	//
+	// The RT master stays on because boot-time config already asks for it:
+	// Config/DefaultEngine.ini [SystemSettings] r.RayTracing=True and
+	// DefaultDeviceProfiles.ini [Windows_D3D12 DeviceProfile] +CVars=r.RayTracing=1.
+	// The ini path calls IConsoleVariable::Set directly (ConfigUtilities.cpp:365)
+	// and does not consult the read-only flag, which is why config works and the
+	// menu never could. Per-feature control still comes from the three writable
+	// switches above (Lumen HW RT, Lumen reflections HW RT, r.RayTracing.Shadows),
+	// which is what actually decides whether any RT pass is scheduled.
+	// -----------------------------------------------------------------------
+	const bool bNeedsHW = (GIMode == EGN_GIMode::LumenHW || GIMode == EGN_GIMode::PathTracing)
+		|| ReflectionsMode == EGN_Reflections::RayTraced
+		|| EffectiveShadows == EGN_Shadows::RayTraced;
+
+	// --- MegaLights (hardware rays when RT is on, software traces otherwise) ---
+	SetGNCVarInt(TEXT("r.MegaLights.EnableForProject"), bNaniteAvailable ? 1 : 0);
+	SetGNCVarInt(TEXT("r.MegaLights.HardwareRayTracing"), bNeedsHW ? 1 : 0);
+	SetGNCVarInt(TEXT("r.MegaLights.SoftwareRayTracing.Allow"), bNeedsHW ? 0 : 1);
+
+	GNEndApplyVerification(*this);
+
+	SaveConfig();
+}
+
+// ---------------------------------------------------------------------------
+// Quality tier
+// ---------------------------------------------------------------------------
+
+void UGNGameUserSettings::ApplyQualityTier()
+{
+	if (!GEngine)
+	{
+		return;
+	}
+
+	GNBeginApplyVerification();
+
+	// The tier selects the engine's own overall scalability level. All the
+	// per-cvar values behind those groups live in the project's
+	// DefaultScalability.ini — this function must not restate them.
+	//
+	// High and Ultra both land on 3. That is deliberate and matches
+	// DefaultScalability.ini: the two tiers differ by the values they request
+	// on top (Ultra asks for 100% internal resolution and a larger streaming
+	// pool), not by the sg.* level.
+	int32 OverallLevel = 2;
+	switch (QualityTier)
+	{
+	case EGN_QualityTier::Low:			OverallLevel = 0; break;
+	case EGN_QualityTier::Medium:		OverallLevel = 1; break;
+	case EGN_QualityTier::High:			OverallLevel = 3; break;
+	case EGN_QualityTier::Ultra:		OverallLevel = 3; break;
+	case EGN_QualityTier::Reference:	OverallLevel = 2; break;
+	}
+	SetOverallScalabilityLevel(OverallLevel);
+
+	// Observable: did the level the player asked for actually land? Scalability
+	// silently drops any sg.* key whose target cvar lacks ECVF_Scalability
+	// (ConfigUtilities.cpp:337-346), so a tier can be selected and not
+	// delivered, and nothing in the log says so at default verbosity.
+	const int32 AppliedLevel = GetAppliedScalabilityLevel();
+	if (AppliedLevel != OverallLevel)
+	{
+		GNNoteUnapplied(TEXT("sg.*"));
+		UE_LOG(LogTemp, Warning,
+			TEXT("GN settings: tier %d requested scalability level %d but level %d is in force. ")
+			TEXT("Either the level was clamped or a DefaultScalability.ini key was dropped for lacking ECVF_Scalability."),
+			static_cast<int32>(QualityTier), OverallLevel, AppliedLevel);
+	}
+
+	// Tier-owned cvars that no sg.* group covers.
+	//
+	// ⚠ r.Nanite.ProjectEnabled, r.RayTracing and r.PathTracing are NOT written
+	// in any tier. All three are ECVF_ReadOnly (RenderUtils.cpp:36,
+	// DeferredShadingRenderer.cpp:277, PathTracing.cpp:7) and the previous
+	// GEngine->Exec writes were refused with "Error: ... is read only!" on every
+	// apply. A tier therefore cannot switch Nanite or the RT master off from
+	// here; the only legitimate setter is a boot-time source. The Low floor's
+	// "no Nanite, no RT" promise is consequently NOT delivered by this class —
+	// see the lane report, it needs a device profile, and r.Nanite.ProjectEnabled
+	// is not ECVF_Scalability so it cannot go in an sg.* group either.
+	int32 PoolSizeMB = 0;
+	switch (QualityTier)
+	{
+	case EGN_QualityTier::Low:
+		// SM6 hardware with no RT cores. GI off entirely (there is no Lumen to
+		// fall back to and no RT to trace with), CSM shadows, TSR upscaling.
+		SetGNCVarInt(TEXT("r.DynamicGlobalIlluminationMethod"), 0);
+		SetGNCVarInt(TEXT("r.Lumen.HardwareRayTracing"), 0);
+		SetGNCVarInt(TEXT("r.Shadow.Virtual.Enable"), 0);
+		SetGNCVarInt(TEXT("r.RayTracing.Shadows"), 0);
+		SetGNCVarInt(TEXT("r.MegaLights.EnableForProject"), 0);
+		// Escalated on the same terms as the row's own write, so that applying a
+		// tier while the player owns the AA surface cannot report a refusal the
+		// player's own row is about to overwrite on the next line anyway.
+		SetGNCVarInt(TEXT("r.AntiAliasingMethod"), 4, true,
+			bGNDLSSSurfaceOwned ? ECVF_SetByCode : ECVF_SetByGameSetting);
+		PoolSizeMB = 2048;
+		break;
+
+	case EGN_QualityTier::Medium:
+		// RTX 4060 8 GB. Lumen software tracing keeps VRAM sane; Nanite and VSM
+		// stay on because they are the reason a 4060 holds 60 at 1440p.
+		SetGNCVarInt(TEXT("r.MegaLights.EnableForProject"), 1);
+		SetGNCVarInt(TEXT("r.MegaLights.SoftwareRayTracing.Allow"), 1);
+		PoolSizeMB = 3072;
+		break;
+
+	case EGN_QualityTier::High:
+		// RTX 5070 8 GB (Ada). HW ray tracing is cheap here.
+		SetGNCVarInt(TEXT("r.MegaLights.EnableForProject"), 1);
+		SetGNCVarInt(TEXT("r.MegaLights.SoftwareRayTracing.Allow"), 0);
+		PoolSizeMB = 4096;
+		break;
+
+	case EGN_QualityTier::Ultra:
+		// RTX 5080 16 GB (Blackwell). Full internal resolution. The path tracer
+		// is NOT requested here: r.PathTracing is ECVF_ReadOnly, so asking for
+		// it would only produce a refused write and a log error. Ultra's
+		// identity is resolution plus pool size.
+		SetGNCVarInt(TEXT("r.MegaLights.EnableForProject"), 1);
+		SetGNCVarInt(TEXT("r.MegaLights.SoftwareRayTracing.Allow"), 0);
+		PoolSizeMB = 8192;
+		break;
+
+	case EGN_QualityTier::Reference:
+		// RTX 3070 Ampere 8 GB. Nanite + Lumen HW RT + VSM all work. DLSS Frame
+		// Generation does NOT (Ada and newer only) and neither does SER/LSS;
+		// the engine already logs both refusals at boot.
+		SetGNCVarInt(TEXT("r.MegaLights.EnableForProject"), 1);
+		SetGNCVarInt(TEXT("r.MegaLights.SoftwareRayTracing.Allow"), 0);
+		PoolSizeMB = 4096;
+		break;
+	}
+
+	// Ultra renders at 100% internal resolution; everything else leaves the
+	// resolution path alone so the player's own resolution scale is respected.
+	if (QualityTier == EGN_QualityTier::Ultra)
+	{
+		ScalabilityQuality.ResolutionQuality = 100.0f;
+	}
+
+	// The texture pool is tier-sized here and the VRAM clamp stays on. Both are
+	// ECVF_Scalability (TextureStreamingHelpers.cpp:120 and :227), so the
+	// DefaultScalability.ini [TextureQuality@N] group also writes them — but at
+	// ECVF_SetByScalability (0x02), which is WEAKER than the GameSetting (0x03)
+	// used here, so the tier wins and the division of labour holds. The read-back
+	// in SetGNCVarInt is what proves it rather than assuming it.
+	SetGNCVarInt(TEXT("r.Streaming.PoolSize"), PoolSizeMB);
+	SetGNCVarInt(TEXT("r.Streaming.LimitPoolSizeToVRAM"), 1);
+
+	// The tier sets the feature floor; the player's own per-feature choices win
+	// on top of it, except where the tier forbids them (Low forces CSM, above).
+	// ApplyGraphicsSettings opens and closes a NESTED verification pass, so the
+	// tier's own findings survive it and this call is the one that reports.
+	ApplyGraphicsSettings();
+
+	// Frame generation is re-applied here so that "apply the tier" is a complete
+	// operation on its own. It is not re-derived from QualityTier and must not be:
+	// see the header — FG is gated on the GPU, not on the tier, so a player on a
+	// 50-series card may pick the Reference preset and still be served FG, and a
+	// Low/Reference tier implies nothing about it. What this line prevents is the
+	// ordering bug the rest of this function is full of: without it, a tier apply
+	// would re-derive every cvars-backed setting and silently leave FG holding
+	// whatever the last full settings apply put there, so the class would have no
+	// single point at which "everything requested is in force" is true.
+	//
+	// It nests a third verification pass, so a FrameGen refusal recorded here
+	// still reaches the menu through the outermost GNEndApplyVerification below.
+	ApplyFrameGenSettings();
+
+	GNEndApplyVerification(*this);
+}
+
+// ---------------------------------------------------------------------------
+// Ownership handover: the three places the player states an intent about
+// AA/DLSS, and therefore the three places the project config hands the DLSS
+// surface over. Defined here rather than inlined in the header because the
+// latch is the entire point — a one-line field write cannot do it.
+// ---------------------------------------------------------------------------
+
+void UGNGameUserSettings::SetAAMode(EGN_AAMode Mode)
+{
+	// Choosing the AA row is choosing whether DLSS runs, so it is also the moment
+	// the player takes ownership of r.NGX.DLSS.Enable and r.NGX.DLSS.Preset from
+	// Config/DefaultEngine.ini. From here the class writes them at
+	// ECVF_SetByCode (0x0E) and the ini's 0x05 can no longer override the menu.
+	// See bGNDLSSSurfaceOwned for why the handover is not done unconditionally.
+	AAMode = Mode;
+	bGNDLSSSurfaceOwned = true;
+}
+
+void UGNGameUserSettings::SetRayReconstruction(bool bEnabled)
+{
+	// Same handover, different cvar: the denoiser mode is only meaningful while
+	// DLSS is live, so deciding RR is deciding DLSS state too.
+	bRayReconstruction = bEnabled;
+	bGNDLSSSurfaceOwned = true;
+}
+
+// ---------------------------------------------------------------------------
+// Engine hooks — these are what make the class live without a game-side caller
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// DLSS Frame Generation
+//
+// There is no cvar for the FG mode. UStreamlineLibraryDLSSG::SetDLSSGMode is
+// the only control and it writes r.Streamline.DLSSG.Enable /
+// r.Streamline.DLSSG.FramesToGenerate itself, so DefaultEngine.ini cannot
+// express a mode — it can only pre-set the cvars blind, before the hardware is
+// known. Everything hardware-dependent therefore lives here.
+//
+// "FG preset B" is a DLSS 3 spelling: ePresetB used to mean Frame Generation
+// back when FG was a Super Resolution preset. DLSS 4.5 removed the concept.
+// The Streamline 2.14.1 header declares DLSSGMode as eOff / eAuto / eDynamic /
+// 2X..6X, and the lettered ladder now belongs only to EDLSSPreset (SR) and
+// EDLSSRRPreset (RR). The faithful equivalent of the old intent — FG on, at the
+// mode that tracks the panel — is EGN_FrameGenMode::Dynamic, which is the
+// project default.
+//
+// The cvar the plugin writes is r.Streamline.DLSSG.Enable (0 off / 1 always on
+// / 2 auto / 3 dynamic, ECVF_Default, StreamlineCore/Private/StreamlineDLSSG.cpp:46-52)
+// plus r.Streamline.DLSSG.FramesToGenerate (same file, :120). DefaultEngine.ini
+// cannot express a mode through them in any honest way, which is the other half
+// of why this lives in code.
+//
+// ⚠ ONE LIMITATION, recorded so nobody mistakes the pre-write validation for a
+// post-write verification. SetDLSSGMode writes with SetWithCurrentPriority
+// (StreamlineLibraryDLSSG.cpp:281 and :287), NOT with
+// Set(value, ECVF_SetByGameSetting) as this file does everywhere else, and it
+// does not read the value back. It therefore reuses whatever priority the cvar
+// already carries, so a device profile that pinned r.Streamline.DLSSG.Enable
+// would win silently and this class could not detect it the way it detects a
+// cvar write. That is exactly why the guarantee made about FG is the support
+// check BEFORE the write, and why every substitution is reported instead of
+// assumed.
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	/** EGN_FrameGenMode -> the plugin's enum. The values are the plugin's own,
+	 *  spelled out on the individual enumerator lines at
+	 *  StreamlineLibraryDLSSG.h:37-44: Off=0, Auto=251, OnDynamic=241, On2X=17,
+	 *  On3X=23, On4X=31, On5X=37, On6X=41. They are sparse on purpose — they
+	 *  are Streamline's own DLSSGMode numbers, not an ordinal sequence — so
+	 *  never renumber them and never compute them arithmetically.
+	 *
+	 *  An out-of-range value (a hand-edited config, or a build from a future
+	 *  wave that added a mode) resolves to Off, mirroring the plugin's own
+	 *  convention: DLSSGModeEnumFromIntCvar returns Off and logs an error for a
+	 *  state it cannot decode (StreamlineLibraryDLSSG.cpp:236-239). Returning
+	 *  Auto instead — which is what the first draft of this function did — means
+	 *  an unparseable request turns frame generation ON, and on Dynamic-MFG
+	 *  hardware Auto is not even a supported mode. */
+	EStreamlineDLSSGMode ToStreamlineMode(EGN_FrameGenMode Mode)
+	{
+		switch (Mode)
+		{
+		case EGN_FrameGenMode::Off:		return EStreamlineDLSSGMode::Off;
+		case EGN_FrameGenMode::Auto:		return EStreamlineDLSSGMode::Auto;
+		case EGN_FrameGenMode::Dynamic:	return EStreamlineDLSSGMode::OnDynamic;
+		case EGN_FrameGenMode::X2:		return EStreamlineDLSSGMode::On2X;
+		case EGN_FrameGenMode::X3:		return EStreamlineDLSSGMode::On3X;
+		case EGN_FrameGenMode::X4:		return EStreamlineDLSSGMode::On4X;
+		case EGN_FrameGenMode::X5:		return EStreamlineDLSSGMode::On5X;
+		case EGN_FrameGenMode::X6:		return EStreamlineDLSSGMode::On6X;
+		default:						return EStreamlineDLSSGMode::Off;
+		}
+	}
+
+	/** The inverse, with the same rule for anything undecodable. */
+	EGN_FrameGenMode FromStreamlineMode(EStreamlineDLSSGMode Mode)
+	{
+		switch (Mode)
+		{
+		case EStreamlineDLSSGMode::Off:		return EGN_FrameGenMode::Off;
+		case EStreamlineDLSSGMode::Auto:		return EGN_FrameGenMode::Auto;
+		case EStreamlineDLSSGMode::OnDynamic:	return EGN_FrameGenMode::Dynamic;
+		case EStreamlineDLSSGMode::On2X:		return EGN_FrameGenMode::X2;
+		case EStreamlineDLSSGMode::On3X:		return EGN_FrameGenMode::X3;
+		case EStreamlineDLSSGMode::On4X:		return EGN_FrameGenMode::X4;
+		case EStreamlineDLSSGMode::On5X:		return EGN_FrameGenMode::X5;
+		case EStreamlineDLSSGMode::On6X:		return EGN_FrameGenMode::X6;
+		default:							return EGN_FrameGenMode::Off;
+		}
+	}
+
+	/** True for the modes that name an exact multiplier. */
+	bool IsGNExplicitFrameGenRequest(EGN_FrameGenMode Mode)
+	{
+		switch (Mode)
+		{
+		case EGN_FrameGenMode::X2:
+		case EGN_FrameGenMode::X3:
+		case EGN_FrameGenMode::X4:
+		case EGN_FrameGenMode::X5:
+		case EGN_FrameGenMode::X6:
+			return true;
+		default:
+			return false;
+		}
+	}
+}
+
+bool UGNGameUserSettings::IsFrameGenAvailable() const
+{
+	// False on this dev box: the boot log records
+	//   SLisFeatureSupported(kFeatureDLSS_G) -> (6, eErrorNoSupportedAdapterFound)
+	//   Disabling DLSS-G since it is not supported on current hardware
+	// i.e. this Ampere card has no FG. Query the plugin rather than inferring
+	// from the device name, so a future Blackwell part is detected correctly.
+	//
+	// The plugin call is a real feature query — IsStreamlineFeatureSupported
+	// returns false rather than crashing when Streamline is compiled out
+	// (StreamlineLibrary.cpp:92-102) — so this is safe on every platform,
+	// including a non-Windows-x64 build where WITH_STREAMLINE is 0.
+	//
+	// ⛔ No hardware floor is claimed here, deliberately. See the header: no
+	// NVIDIA primary source states one, including the DLSS-G guide shipped inside
+	// this plugin (Research/FOR_RESEARCHER.md F11 + addendum, O1 closed in the
+	// negative against a fourth primary source).
+	return UStreamlineLibraryDLSSG::IsDLSSGSupported();
+}
+
+bool UGNGameUserSettings::IsDynamicFrameGenSupported() const
+{
+	// Dynamic Multi Frame Generation is narrower than FG as a whole: the plugin
+	// reports it per-mode, and the Streamline header exposes
+	// DLSSGState::bIsDynamicMFGSupported for the same purpose. Asking
+	// per-mode is what makes "default to Dynamic if the hardware supports it"
+	// decidable instead of hopeful.
+	return UStreamlineLibraryDLSSG::IsDLSSGSupported()
+		&& UStreamlineLibraryDLSSG::IsDLSSGModeSupported(EStreamlineDLSSGMode::OnDynamic);
+}
+
+TArray<EGN_FrameGenMode> UGNGameUserSettings::GetSupportedFrameGenModes() const
+{
+	TArray<EGN_FrameGenMode> Result;
+
+	// ⚠ THE PLUGIN'S LIST IS NOT USABLE AS-IS ON EVERY BUILD, and the reason is
+	// in its own source. GetSupportedDLSSGModes returns its local array straight
+	// out of the WITH_STREAMLINE guard (StreamlineLibraryDLSSG.cpp:141), and that
+	// array is still empty at that point because the enumeration loop below it
+	// has not run. WITH_STREAMLINE is 0 for anything that is not Windows x64
+	// (StreamlineDLSSGBlueprint.build.cs:18-21), so an arm64 or Mac build gets
+	// an EMPTY list — and an empty FG dropdown with no Off row is a control the
+	// player cannot leave.
+	// On a Windows x64 build with no FG support the list is already exactly
+	// {Off}, because IsDLSSGModeSupported short-circuits to true for Off before
+	// it ever consults the hardware (:103-106). So the floor below only has to
+	// repair the compiled-out case, and it costs one comparison.
+	for (const EStreamlineDLSSGMode Mode : UStreamlineLibraryDLSSG::GetSupportedDLSSGModes())
+	{
+		// AddUnique, not Add: the array is the source of a UI list, and a
+		// duplicated row is a bug the player sees rather than one we log.
+		Result.AddUnique(FromStreamlineMode(Mode));
+	}
+
+	if (!Result.Contains(EGN_FrameGenMode::Off))
+	{
+		Result.Insert(EGN_FrameGenMode::Off, 0);
+	}
+	return Result;
+}
+
+EGN_FrameGenMode UGNGameUserSettings::GetFrameGenMode() const
+{
+	return FrameGenMode;
+}
+
+void UGNGameUserSettings::SetFrameGenMode(EGN_FrameGenMode NewMode)
+{
+	// A pure field write, like every other Set* on this class. The first draft
+	// of this called ApplyFrameGenSettings() inline, which was inconsistent with
+	// its five siblings and had a second problem: a standalone apply runs outside
+	// GNBeginApplyVerification/GNEndApplyVerification, so any refusal it recorded
+	// was discarded by the next pass's reset and could never reach the menu.
+	FrameGenMode = NewMode;
+}
+
+EGN_FrameGenMode UGNGameUserSettings::GetAppliedFrameGenMode() const
+{
+	// Live, not cached. See the header for why the previous member-backed version
+	// was wrong twice over: it could only ever echo the value just written, and
+	// as a member it read Off on a fresh object before anything had been applied.
+	if (!UStreamlineLibraryDLSSG::IsDLSSGSupported())
+	{
+		return EGN_FrameGenMode::Off;
+	}
+	return FromStreamlineMode(UStreamlineLibraryDLSSG::GetDLSSGMode());
+}
+
+void UGNGameUserSettings::ApplyFrameGenSettings()
+{
+	// Game thread only: SetDLSSGMode does check(IsInGameThread()) in every
+	// non-shipping build (StreamlineLibraryDLSSG.cpp:293), so a future caller
+	// that reached this from a worker would crash the editor rather than quietly
+	// misbehave. Both call sites — the settings apply and the tier apply — are on
+	// the game thread.
+	GNBeginApplyVerification();
+
+	// No FG-capable GPU. Nothing to write and nothing to report: Off is the
+	// truth, the row is already greyed by IsFrameGenAvailable(), and writing
+	// r.Streamline.DLSSG.Enable=0 blind would be claiming to control a feature
+	// the plugin has already disabled at the Streamline level.
+	if (!UStreamlineLibraryDLSSG::IsDLSSGSupported())
+	{
+		GNEndApplyVerification(*this);
+		return;
+	}
+
+	// Resolve the request against what the hardware will actually accept.
+	//
+	// The policy splits on WHETHER THE PLAYER NAMED A MULTIPLIER, and that is the
+	// whole argument:
+	//
+	//  * X2..X6 are an explicit choice. Handing a player who pressed 4X a
+	//    different multiplier is a lie by omission — the menu said 4X and the
+	//    hardware is doing something else. So an unsupported explicit request
+	//    resolves to Off (deterministic, and it never enables something the
+	//    player did not ask for) and is REPORTED, which is what
+	//    GetUnappliedCVarNames() exists for and what UI_SPEC.md §6.9 already
+	//    tells the menu to render.
+	//  * Auto and Dynamic are engine-chosen, not player-chosen: the player
+	//    picked "frame generation", not a multiplier. Substituting between them
+	//    breaks no promise, and it is NVIDIA's own documented behaviour — the
+	//    cvar's help text at StreamlineCore/Private/StreamlineDLSSG.cpp:46-52
+	//    reads, verbatim:
+	//      "3: dynamic, if available otherwise reverts to auto"
+	//    and IsDLSSGModeSupported makes the same guarantee structural, reporting
+	//    Auto as supported exactly when Dynamic is not and vice versa
+	//    (StreamlineLibraryDLSSG.cpp:121-122). So the sibling is always
+	//    available when the requested one is not, and swapping is what the value
+	//    was asking for in the first place.
+	//
+	// ⛔ GetDefaultDLSSGMode() IS DELIBERATELY NOT USED, and its removal is the
+	// most consequential fix in this function. It returns Auto on a non-MFG card
+	// and Off on an MFG card (StreamlineLibraryDLSSG.cpp:342-351). As the last
+	// resort of a fallback chain it therefore switched frame generation OFF on
+	// exactly the hardware that supports the most of it — an RTX 50 card asking
+	// for a multiple it cannot do would have lost FG entirely, silently, while
+	// the card was perfectly capable of running it in Dynamic.
+	EStreamlineDLSSGMode Desired = ToStreamlineMode(FrameGenMode);
+	if (!UStreamlineLibraryDLSSG::IsDLSSGModeSupported(Desired))
+	{
+		if (IsGNExplicitFrameGenRequest(FrameGenMode))
+		{
+			Desired = EStreamlineDLSSGMode::Off;
+			// Reported under r.Streamline.DLSSG.Enable, which is the cvar that
+			// actually carries the mode (0 off / 1 always on / 2 auto / 3 dynamic,
+			// registered ECVF_Default at StreamlineCore/Private/StreamlineDLSSG.cpp:46)
+			// and the one the plugin writes first. FG has no cvar of its own, so a
+			// cvar name is the only identifier the menu's "requested but not
+			// applied" line can be given — and this one is verified registered.
+			GNNoteUnapplied(TEXT("r.Streamline.DLSSG.Enable"));
+			UE_LOG(LogTemp, Warning,
+				TEXT("GN settings: frame generation mode %d is not supported by this GPU; resolved to Off rather than ")
+				TEXT("substituting a different multiplier. GetUnappliedCVarNames() reports it."),
+				static_cast<int32>(FrameGenMode));
+		}
+		else
+		{
+			Desired = (Desired == EStreamlineDLSSGMode::OnDynamic)
+				? EStreamlineDLSSGMode::Auto
+				: EStreamlineDLSSGMode::OnDynamic;
+		}
+	}
+
+	UStreamlineLibraryDLSSG::SetDLSSGMode(Desired);
+
+	GNEndApplyVerification(*this);
+}
+
+// ---------------------------------------------------------------------------
+
+void UGNGameUserSettings::ApplyNonResolutionSettings()
+{
+	Super::ApplyNonResolutionSettings();
+	ApplyGraphicsSettings();
+	// Frame generation is applied through the plugin library, not a cvar, so it
+	// cannot live inside ApplyGraphicsSettings' cvar map. It goes here so a
+	// normal settings apply carries it.
+	ApplyFrameGenSettings();
+
+	// Audio loudness rides the same apply path, so a player who set it once gets
+	// it back on every launch and on every settings Apply — without this the
+	// value would sit in the config as a dead number that nothing ever reads
+	// until they happen to drag the slider again.
+	ApplyMasterLoudness();
+
+	if (bAutoApplyHDROutput)
+	{
+		ApplyHDRSettings();
+	}
+	else
+	{
+		SaveConfig();
+	}
+}
+
+void UGNGameUserSettings::SetToDefaults()
+{
+	// Super first, deliberately: the engine's own SetToDefaults
+	// (GameUserSettings.cpp:287-335) rewrites resolution, fullscreen, frame-rate
+	// limit, the ScalabilityQuality block and the HDR fields. Anything set
+	// before that call would be overwritten by it. It does NOT apply anything —
+	// there is no ApplyNonResolutionSettings() in it — so the fields assigned
+	// below are simply in place for the Apply the caller does next.
+	Super::SetToDefaults();
+
+	GIMode = EGN_GIMode::LumenHW;
+	ReflectionsMode = EGN_Reflections::RayTraced;
+	ShadowsMode = EGN_Shadows::VSM;
+	AAMode = EGN_AAMode::TSR;
+	bRayReconstruction = true;
+	// ⚠ THIS WAS MISSING, and it is the one a player would notice: every other
+	// Config property in this class is re-asserted here, so "Restore Defaults"
+	// reset all of them and left frame generation on whatever it had been. The
+	// value must be the enum's own default (Dynamic), not a literal that can
+	// drift from the UPROPERTY initialiser in the header.
+	FrameGenMode = EGN_FrameGenMode::Dynamic;
+	QualityTier = EGN_QualityTier::Reference;
+	bAutoApplyHDROutput = true;
+	// ⚠ Restore Defaults TAKES OWNERSHIP of the DLSS surface, and that is the
+	// honest outcome rather than an accident. AAMode is set to TSR on the line
+	// above, and a TSR row now means "TSR, DLSS off" — so after a restore the
+	// next Apply writes r.NGX.DLSS.Enable=0 at 0x0E and the menu's AA row is
+	// telling the truth. Leaving the latch false here would instead leave
+	// Config/DefaultEngine.ini's r.NGX.DLSS.Enable=1 in force while the row
+	// claims TSR, which is the exact dishonesty this change exists to remove.
+	// A player who never touches the menu is unaffected: nothing latches, so the
+	// project default still stands.
+	bGNDLSSSurfaceOwned = true;
+	// Same reasoning as FrameGenMode above: "Restore Defaults" must not leave
+	// audio at whatever loudness the player had dialled in. 0 dB = the mix
+	// exactly as REAPER rendered it.
+	MasterLoudnessDb = 0.0f;
+
+	// The last-apply findings described a settings state that no longer exists.
+	// Clearing them here means the menu cannot show a stale "requested but not
+	// applied" list between the restore and the Apply that follows it. They are
+	// transient by design (neither field is UPROPERTY(Config), so neither can
+	// come back from disk), which is also why there is nothing to save here.
+	bLastApplyVerified = false;
+	UnappliedCVarNames.Reset();
+}
+
+// ---------------------------------------------------------------------------
+// HDR display output
+//
+// !! VERIFICATION GAP — READ THIS BEFORE TRUSTING THE CALIBRATION SCREEN !!
+// This machine has no HDR-capable display. Both attached panels (LG 1920x1080
+// and Acer KG271) report no HDR support, and HKCU VideoSettings carries no HDR
+// state. So everything below is correct-by-construction but CANNOT be
+// visually verified here: SupportsHDRDisplayOutput() is expected to return
+// false, the SDR path is what actually runs, and the calibration sliders have
+// no display to calibrate against. Treat HDR as code-complete and
+// menu-exposed, NOT as verified-working. A project item that is deferred is
+// not complete — this is that gap, stated plainly.
+//
+// SDR fallback needs no code: with HDR off the engine uses its normal ACES
+// tonemapper into an 8-bit sRGB backbuffer at DisplayGamma 2.2, which is the
+// shipped default. Windows Auto HDR must be OFF while comparing, or the OS
+// fake-HDRs the game and the comparison is meaningless.
+// ---------------------------------------------------------------------------
+
+void UGNGameUserSettings::SetHDROutput(bool bEnable, int32 PeakNits)
+{
+	if (bEnable && !SupportsHDRDisplayOutput())
+	{
+		// Degrade gracefully: the display cannot do HDR, so stay in SDR rather
+		// than flip a switch that will do nothing.
+		bEnable = false;
+	}
+
+	const int32 ClampedNits = FMath::Clamp(PeakNits, MinPeakNits, MaxPeakNits);
+
+	// Keep the persisted config fields authoritative. EnableHDRDisplayOutput is
+	// the live swapchain switch; the fields are what survive a relaunch.
+	bUseHDRDisplayOutput = bEnable;
+	EnableHDRDisplayOutput(bEnable, ClampedNits);
+}
+
+void UGNGameUserSettings::SetPeakNits(int32 Nits)
+{
+	SetMaximumHDRDisplayNits(FMath::Clamp(Nits, MinPeakNits, MaxPeakNits));
+}
+
+void UGNGameUserSettings::SetPaperWhiteNits(float Nits)
+{
+	SetHDRPaperWhiteNits(FMath::Clamp(Nits, MinPaperWhiteNits, MaxPaperWhiteNits));
+}
+
+void UGNGameUserSettings::SetUILuminance(bool bSeparate, float UINits)
+{
+	SetHDRUILuminanceSeparate(bSeparate);
+	if (bSeparate)
+	{
+		SetHDRUILuminanceNits(FMath::Clamp(UINits, MinPaperWhiteNits, MaxPaperWhiteNits));
+	}
+}
+
+void UGNGameUserSettings::ApplyHDRSettings()
+{
+	if (!SupportsHDRDisplayOutput())
+	{
+		// No HDR display: the SDR path is already correct and needs no code.
+		// Persist the calibration values anyway so a player who later attaches
+		// an HDR panel gets their settings, but never flip the output switch.
+		SaveConfig();
+		return;
+	}
+
+	SetHDREnabled(bUseHDRDisplayOutput);
+	SetMaximumHDRDisplayNits(FMath::Clamp(HDRDisplayOutputNits, MinPeakNits, MaxPeakNits));
+	SetHDRPaperWhiteNits(FMath::Clamp(HDRPaperWhiteNits, MinPaperWhiteNits, MaxPaperWhiteNits));
+	SetHDRUILuminanceSeparate(bIsHDRUILuminanceSeparate);
+	if (bIsHDRUILuminanceSeparate)
+	{
+		SetHDRUILuminanceNits(FMath::Clamp(HDRUILuminanceNits, MinPaperWhiteNits, MaxPaperWhiteNits));
+	}
+
+	// One-shot switch, re-callable to change the target luminance.
+	EnableHDRDisplayOutput(bUseHDRDisplayOutput, FMath::Clamp(HDRDisplayOutputNits, MinPeakNits, MaxPeakNits));
+
+	SaveConfig();
+}
+
+void UGNGameUserSettings::BeginHDROutputCalibration()
+{
+	if (bHDROutputCalibrationOpen)
+	{
+		return;
+	}
+
+	SavedHDROutputNits = GetMaximumHDRDisplayNits();
+	SavedHDRPaperWhiteNits = GetHDRPaperWhiteNits();
+	SavedHDRUINits = GetHDRUILuminanceNits();
+	bSavedHDROutputEnabled = IsHDREnabled();
+	bSavedHDRUISeparate = IsHDRUILuminanceSeparate();
+	bHDROutputCalibrationOpen = true;
+}
+
+void UGNGameUserSettings::RevertHDROutputCalibration()
+{
+	if (!bHDROutputCalibrationOpen)
+	{
+		return;
+	}
+
+	SetPeakNits(SavedHDROutputNits);
+	SetPaperWhiteNits(SavedHDRPaperWhiteNits);
+	// These two were missing their `b` prefix and referenced names that do not
+	// exist (the members are bSavedHDROutputEnabled / bSavedHDRUISeparate,
+	// GNGameUserSettings.h:736-737). That made this function — and therefore the
+	// whole translation unit — fail to compile. Caught by the compiler while
+	// adding the audio loudness settings; the HDR revert path had never been
+	// built since those members were renamed.
+	SetUILuminance(bSavedHDRUISeparate, SavedHDRUINits);
+	SetHDROutput(bSavedHDROutputEnabled, SavedHDROutputNits);
+	ApplyHDRSettings();
+
+	bHDROutputCalibrationOpen = false;
+}
+
+// ---------------------------------------------------------------------------
+// Audio loudness
+//
+// ⚠ SCOPE, STATED PLAINLY: this is a GAIN, not a limiter, and not a codec
+// switch. The master bus in REAPER carries a true-peak brickwall at -4 dBFS
+// (ReaLimit, Threshold and Ceiling both at -4 dB); this multiplies the result.
+// Turning this up past 0 dB WILL push peaks above -4 dBFS, because nothing
+// downstream re-limits. That is the intended behaviour of a user loudness
+// control and the reason the -4 dBFS ceiling exists at all: it is headroom for
+// exactly this knob.
+// ---------------------------------------------------------------------------
+
+float UGNGameUserSettings::GetMasterLoudnessGain() const
+{
+	// 10^(dB/20) is the amplitude convention (20 = power ratio, so a halving of
+	// amplitude is a third of the power). Using /20 rather than /10 is the whole
+	// difference between "linear amplitude" and "power", and the user asked for
+	// linear, so this is /20.
+	return FMath::Pow(10.0f, MasterLoudnessDb / 20.0f);
+}
+
+void UGNGameUserSettings::SetMasterLoudnessDb(float dB)
+{
+	// Clamp to the same range the UPROPERTY meta advertises, so a Blueprint or a
+	// corrupted config cannot drive the gain to something absurd.
+	MasterLoudnessDb = FMath::Clamp(dB, -60.0f, 12.0f);
+	ApplyMasterLoudness();
+}
+
+void UGNGameUserSettings::ApplyMasterLoudness()
+{
+	// No audio device: a commandlet (-run=...), a dedicated server, or a build
+	// that failed to create the mixer. Not an error worth failing on — the
+	// setting stays persisted and will apply on the next real boot.
+	FAudioDevice* AudioDevice = nullptr;
+	if (GEngine)
+	{
+		AudioDevice = GEngine->GetMainAudioDeviceRaw();
+	}
+	if (!AudioDevice)
+	{
+		UE_LOG(LogTemp, Log, TEXT("GN audio: no audio device — loudness %.1f dB stored but not applied."), MasterLoudnessDb);
+		return;
+	}
+
+	const float Gain = GetMasterLoudnessGain();
+
+	// API NOTES — every call below was checked against THIS engine install.
+	// Two plausible-looking calls do not exist and would not have compiled:
+	//
+	//  · FAudioDevice has NO GetMasterSoundClass(). The string "MasterSoundClass"
+	//    does not appear in AudioDevice.h, AudioMixerDevice.h or SoundClass.h.
+	//    RootSoundClasses (AudioDevice.cpp:2586) is a LOCAL inside
+	//    ParseSoundClasses(), not reachable state.
+	//  · USoundClass is MinimalAPI (SoundClass.h:207) and sound classes live in a
+	//    device-owned TMap (AudioDevice.h:2112) reachable only via
+	//    GetSoundClassCurrentProperties() — which needs a USoundClass object, and
+	//    this project ships no SoundClass or SoundMix asset (Content/ has zero
+	//    matching .uasset). So the sound-class route needs content that does not
+	//    exist, and was not invented to make this compile.
+	//
+	// SetTransientPrimaryVolume IS the correct lever, and it is safe to call from
+	// the game thread despite the check(IsInAudioThread()) on its getter: the
+	// setter tests !IsInAudioThread() itself and marshals the work onto the audio
+	// thread via FAudioThread::RunCommandOnAudioThread (AudioDevice.cpp, the
+	// SetTransientPrimaryVolume body). Passing a game-thread call straight to
+	// GetTransientPrimaryVolume is what would assert.
+	//
+	// A zero TimeSec is not available on this call, so the change is applied at
+	// the next audio-thread pump rather than ramped. That is intentional: a
+	// settings slider should be instant, and a ramp on every slider tick would
+	// zipper.
+	AudioDevice->SetTransientPrimaryVolume(Gain);
+
+	UE_LOG(LogTemp, Log, TEXT("GN audio: master loudness %.1f dB -> gain %.4f (linear)"), MasterLoudnessDb, Gain);
+}
+

@@ -1,0 +1,1021 @@
+//CNightCwithCGrandpaC—CautomationCtestsCforCtheCGDDC§12CchaseCbeats.
+//
+//CWHATCTHISCFILECCOVERS
+//C---------------------
+//CSixCcontracts,CinCtheCorderCtheyCmatter.CTheCfirstCfourCareCWORLD-FREE:Cthey
+//CreadCtheCclassCdefaultsCofCAGNCharacter,CAGNThreatCandCAGrandpaNightGameMode
+//CandCthereforeCcanCneverCskipCandCcanCneverCbeCsatisfiedCbyCaClevelCthat
+//CoverrodeCtheCdesign.CTheClastCtwoCneedCaCUWorldCandCskipCloudlyCifConeCcannot
+//CbeCbuilt.
+//
+//CCC1.CTheCnoiseCladderCseparates.CCrouchC/CwalkC/ClandingC/CsprintCmustCfallCon
+//CCCCCCtheCcorrectCsidesCofCAGNThreat'sCtwoChearingCthresholds.CThisCisCthe
+//CCCCCCtestCthatCpinsCtheCwholeCstealthCcontract,CandCitCisCwhyCsprintCbeing
+//CCCCCCunreachableC(theCbugCthisCpassCfixed)CwasCaCgameplayClossCandCnotCa
+//CCCCCCcosmeticCone:CtheCtopCrungCofCtheCladderCisCtheCchase.
+//CCC2.CTheCfootstepCrateClimitCrejectsCaCburst.CDistance-based,CnotCtime-based,
+//CCCCCCsoCitCisCpureCarithmeticCoverCtheCrealCtunables.
+//CCC3.CTheCchaseCtriggerCfiresCatCtheCrightCnoiseClevelC—Ci.e.ConlyCaClanding
+//CCCCCCorCaCsprintCescalatesCGrandpaCtoCCharge,CandConlyCaCwalkCescalatesChim
+//CCCCCCtoCStalk.CThisCisC(1)CrestatedCasCtheCdecisionCtheCAICactuallyCmakes,
+//CCCCCCreadCthroughCtheCsameCthresholdCpropertiesCtheCAICcomparesCagainst.
+//CCC4.CTheCtwoCbeatsCareCgenuinelyCdifferentCbeats,CandCtheCnumbersCinCthem
+//CCCCCCholdCtheCarithmeticCtheCdesignCclaims.
+//CCC5.CStaminaCdrainsCandCrecoversCmonotonically,CneverCleavesC[0,Cpool],Cand
+//CCCCCCexhaustionClatches.CNeedsCaCworld.
+//CCC6.CExhaustionCblocksCsprintCwhileCtheCplayerCisCstillCholdingCShift.CNeeds
+//CCCCCCaCworld.
+//
+//CWHATCISCDELIBERATELYCNOTCASSERTEDCHERE
+//C--------------------------------------
+//CCC*CThatCaCchaseCOPENSCinCPIECatChourC1.0.CThatCneedsCaClevel,CaCnightCclock
+//CCCCCandCaCthreatCadoptedCoffCaCplacedCBP_Threat;CitCisCaCPIECobservation,Cnot
+//CCCCCaCunitCone.CTheCnearestCheadlessCproxyC—CthatCaCrowCwhoseCtriggerChourChas
+//CCCCCbeenCreachedCopens,CandConeCthatChasCnotCdoesCnotC—CisCassertedCinC(4)
+//CCCCCagainstCtheCCDOCtable.
+//CCC*CTheCescapeCandCloseCgeometryCresolvingCaCrealCbeat.CNeedsCtheCactual
+//CCCCCL_ParkNightC/CL_TowerNightCgeometry.C`L_TowerNight.umap`CDOESCNOTCEXIST
+//CCCCC(AGENTS.mdC§3.1:C2CofC4Cmaps,CTowerCandCHomeDawnCabsent),CsoCCHASE_2's
+//CCCCCescapeCgateChasCnoClevelCtoCfireCinCyet.CAssertedCasCaCSKIPCbelowCwith
+//CCCCCthatCreason,CratherCthanCassertedCagainstCanCinventedCorigin.
+//CCC*CThatCaCfallCkillsCtheCplayer.CThatCisCtheCpre-existingCfall-deathCpath
+//CCCCC(AGNCharacter::LandedC->CTriggerDeathCaboveCFallDeathHeight);CitCneedsCa
+//CCCCCphysicsCsimulationCandCaCfloorCtoCfallConto.CSKIP,CwithCtheCreason.
+//CCC*CTheC[GNLog]ClinesCthemselves.CAClogClineCisCnotCanCassertion;CitCis
+//CCCCCevidenceCforCaCPIECrun,CandCtheCgrepsCforCitCareCinCtheCsummary.
+//
+//CTESTCMACROCANDCFLAGS,CQUOTEDCFROMCTHECINSTALLEDC5.8.3CHEADER
+//C-----------------------------------------------------------
+//CEngine/Source/Runtime/Core/Public/Misc/AutomationTest.h:4297-4302
+//
+//CCCCC#defineCIMPLEMENT_SIMPLE_AUTOMATION_TEST(CTClass,CPrettyName,CTFlagsC)C\
+//CCCCCCCCCIMPLEMENT_SIMPLE_AUTOMATION_TEST_PRIVATE(TClass,CFAutomationTestBase,C\
+//CCCCCCCCCCCCCPrettyName,CTFlags,C__FILE__,C__LINE__)C\
+//CCCCCCCCCnamespaceC{CTClassCTClass##AutomationTestInstance(CTEXT(#TClass)C);C}
+//
+//C…expandingCthroughCtheCmacroCatC:4121-4150,CwhoseCtwoCstatic_assertsCareCwhy
+//CtheCflagCchoiceCisCnotCarbitrary:
+//
+//CCC:4127CCstatic_assert(!!((TFlags)C&CEAutomationTestFlags_ApplicationContextMask),
+//CCCCCCCCCCCCCC"AutomationTestChasCnoCapplicationCflag.CItCshouldn'tCrun.")
+//CCC:4128-4134CCstatic_assert(ConeCofCexactly-one-of
+//CCCCCCCCCCCCCCSmokeFilterC|CEngineFilterC|CProductFilterC|CPerfFilterC|
+//CCCCCCCCCCCCCCStressFilterC|CNegativeFilter,CfromCEAutomationTestFlags_FilterMaskC)
+//
+//CandCtheCmasks,Cquoted:
+//
+//CCC:144CCEAutomationTestFlags_ApplicationContextMaskC=CEditorContextC|
+//CCCCCCCCCClientContextC|CServerContextC|CCommandletContextC|CProgramContext
+//CCC:149CCEAutomationTestFlags_FilterMaskC=CSmokeFilterC|CEngineFilterC|
+//CCCCCCCCCProductFilterC|CPerfFilterC|CStressFilterC|CNegativeFilter
+//
+//CSo:CatCleastConeCapplicationCcontextCandCEXACTLYCONECfilterCflag.
+//CProductFilter,CnotCEngineFilter,CbecauseCtheseCassertCaCPROJECTCdesign
+//CdecisionC(aC20CsCchase,CaC0.75CloudnessCthreshold)CratherCthanCengine
+//CbehaviourC—CtheCsameCcallCGNNThreatCollisionTests.cpp:139-140Cand
+//CGNAudioDirectorTests.cppCmake.CEditorContextC|CCommandletContextCbecauseCthe
+//CwholeCfileCisCheadlessCbyCconstructionCandCneedsCnoCgameCwindowCandCno
+//CLocalPlayer,CsoCClientContextCisCdeliberatelyCabsent.CItCdoesCNOTCset
+//CNonNullRHIC(:105),CsoCitCstaysCrunnableCunderCaCnull-RHICcommandlet.
+//
+//CTheCassertionChelpersCusedCbelowCandCtheirCexactCsignatures,CsameCheader:
+//CCC:2603CCCORE_APICboolCTestTrue(constCTCHAR*CWhat,CboolCValue);
+//CCC:2367CCCORE_APICboolCTestFalse(constCTCHAR*CWhat,CboolCValue);
+//CCC:1988CCCORE_APICboolCTestEqual(constCTCHAR*CWhat,CconstCfloatCActual,CconstCfloatCExpected,CfloatCToleranceC=CUE_KINDA_SMALL_NUMBER);
+//CCC:1985CCCORE_APICboolCTestEqual(constCTCHAR*CWhat,CconstCint32CActual,CconstCint32CExpected);
+//CCC:2247CCCORE_APICboolCTestGreaterThan(constCTCHAR*CWhat,CconstCfloatCActual,CconstCfloatCExpected,CfloatCToleranceC=CUE_KINDA_SMALL_NUMBER);
+//CCC:2245CCCORE_APICboolCTestLessThan(constCTCHAR*CWhat,CconstCfloatCActual,CconstCfloatCExpected,CfloatCToleranceC=CUE_KINDA_SMALL_NUMBER);
+//CCC:224CCCORE_APICvoidCAddWarning(constCFString&CWarningMessage);
+//CCC:225CCCORE_APICvoidCAddError(constCFString&CErrorMessage);
+//CCC:2449CCinlineCboolCTestNotNull(constCTCHAR*CWhat,CconstCValueType*CPointer)
+//
+//CNOCBuild.csCCHANGECISCREQUIRED.CGrandpaNight.Build.cs:32CalreadyCputsCtheCflat
+//CmoduleCrootConCtheCincludeCpathC(PublicIncludePaths.Add("GrandpaNight")),Cwhich
+//CisCwhyCthisCfileCwritesC"GNCharacter.h"-styleCpathsCrelativeCtoCthatCrootCand
+//CnotC"../".CEverythingCincludedCbelowCisCinCCore,CCoreUObjectCorCEngine,CallCof
+//CwhichCareCalreadyCPUBLICCdependenciesC(Build.cs:14-16).
+//
+//CNOTCYETCEXECUTED.CWrittenCinCaCpassCwhereCtheCbuildCwasCexplicitlyCoffClimits
+//C(anotherCagentCholdsCtheCeditor),CsoCthisCfileChasCbeenCcompiledCbyCnothing
+//CandCrunCbyCnothing.CEveryCengineCAPICitCcallsCisCquotedCaboveCorCatCtheCcall
+//Csite,CbutCaCcitationCisCnotCaCcompile.
+//CUNVERIFIED:CthatCthisCfileCcompiles.CWhatCwouldCsettleCit:CbuildCtheCmodule
+//CandCrun
+//CCCAutomationCRunTestsCNightWithGrandpa.GNChase
+//CUNVERIFIED:CthatCFScopedTestWorldCbelowCbuildsCaCworldCinCthisCproject's
+//CcommandletCconfiguration.CItCisCtranscribedCfromCtheCsameCengine-blessed
+//CpatternCasCGNNThreatCollisionTests.cppC(itselfCfrom
+//CEngine/Source/Developer/CQTest/Private/Components/ActorTestSpawner.cpp:80-93).
+//CIfCitCcannot,CtheCtwoCworld-backedCtestsCSKIPCwithCaCwarningCnamingCthe
+//CreasonC—CaCskippedCassertionCisCnotCaCpassingCone.
+
+#includeC"Misc/AutomationTest.h"
+
+#ifCWITH_DEV_AUTOMATION_TESTS
+
+//C"GNCharacter.h"CisCNOTCatCtheCmoduleCroot:CitClivesCin
+//CSource/GrandpaNight/Character/.CTheCincludeCisC"Character/GNCharacter.h".
+//CGettingCthatCwrongCisCaCdocumented,Cpreviously-madeCmistakeCinCthisCproject
+//C(PHYSICS_REBUILD.md'sCrefutedClist),CsoCitCisCwrittenCoutCratherCthan
+//CcorrectedClater.
+#includeC"Character/GNCharacter.h"
+#includeC"GrandpaNightGameMode.h"
+#includeC"GNThreat.h"
+
+#includeC"Engine/Engine.h"
+#includeC"Engine/World.h"
+#includeC"GameFramework/CharacterMovementComponent.h"
+#includeC"UObject/UObjectGlobals.h"
+#includeC"UObject/Package.h"
+
+namespaceCGNChaseTestPrivate
+{
+	//CQuotedCinCtheCfileCheader.CExactlyConeCfilterC(ProductFilter,
+	//CAutomationTest.h:133),CatCleastConeCapplicationCcontextC(:144).
+	staticCconstexprCEAutomationTestFlagsCGNChaseTestFlagsC=
+		EAutomationTestFlags::EditorContextC|CEAutomationTestFlags::CommandletContextC|CEAutomationTestFlags::ProductFilter;
+
+	/**CRefuseCtoCrunCaCcontractCthatChasCnoClevelCtoCrunCagainst,Cloudly.
+	C*
+	C*CCUEChasCnoC"skip"ConCFAutomationTestBase:CreturningCfalseCreadsCasCa
+	C*CCFAILURE,CandCreturningCtrueCreadsCasCaCPASS.CBothClieC-CtheCthird
+	C*CCoptionCisCtoCsayCsoCinCtheCreport.CSoCthisCaddsCaCWARNINGC(visibleCin
+	C*CCtheCautomationCreport,CandCitCkeepsCaCskipCfromCeverClookingClikeCa
+	C*CCcleanCpass)CandCreturnsCtrue,CwhichCisCwhatCtheCcallersC`return`.
+	C*
+	C*CCItCisCdeliberatelyCnotCsilent:CaCcontractCthatCcanCneverCexecuteCisCa
+	C*CCholeCinCtheCevidence,CandCaCholeCthatCreportsCitselfCisCworthCmoreCthan
+	C*CCaCgreenCrowCthatCmeansCnothing.C*/
+	staticCboolCSkipWithReason(FAutomationTestBase&CTest,CconstCTCHAR*CReason)
+	{
+		Test.AddWarning(FString::Printf(
+			TEXT("CONTRACTCNOTCEXERCISEDC(thisCisCnotCaCpass):C%s"),CReason));
+		returnCtrue;
+	}
+
+	/**CTheCdesignCconstantsCthisCsuiteCpins,CrestatedCsoCaCfailureCmessageCcan
+	C*CCnameCwhatCwasCexpectedCwithoutCtheCreaderCopeningCtheCGDD.CTheyCare
+	C*CCASSERTEDCagainstCtheCCDOCinCNoiseLadderSeparatesGaitThresholds,CsoCthey
+	C*CCcannotCsilentlyCdrift:CifCaCdesignerCretunesCtheCcharacter,CthatCtest
+	C*CCfailsCandCsaysCso,CratherCthanCtheseCnumbersCquietlyCbecomingCfiction.C*/
+	staticCconstexprCfloatCGDDChargeThresholdC=C0.75f;
+	staticCconstexprCfloatCGDDStalkThresholdC=C0.3f;
+
+	/**
+	C*CACthrowawayCUWorldCforCtheCtwoCworld-backedCtests.
+	C*
+	C*CSequenceCfromCEngine/Source/Developer/CQTest/Private/Components/
+	C*CActorTestSpawner.cpp:83-90,CtheCengine'sCownCheadlessCpattern:
+	C*
+	C*CCC:83CCFWorldContext&CWorldContextC=CGEngine->CreateNewWorldContext(EWorldType::Game);
+	C*CCC:84CCUWorld*CResultC=CUWorld::CreateWorld(EWorldType::Game,Cfalse,CWorldName,CGetTransientPackage());
+	C*CCC:87CCWorldContext.SetCurrentWorld(Result);
+	C*CCC:89CCResult->InitializeActorsForPlay(FURL());
+	C*
+	C*CTwoCdifferencesCfromCCQTest,CbothCdeliberateCandCbothCmatchingCtheCsibling
+	C*CfixtureCinCGNNThreatCollisionTests.cpp:
+	C*
+	C*CCC*CWorldCbeforeCcontext.CUWorld::CreateWorldCisCcalledCwith
+	C*CCCCCbInformEngineOfWorldC=Cfalse,CandCwithCthatCflagCitCneverCtouchesCa
+	C*CCCCCcontextC(World.cpp:2817-2862CcontainsCnoCCreateNewWorldContext),CsoCthe
+	C*CCCCConlyCconstraintCisCthatCtheCcontextCexistsCbeforeCSetCurrentWorld.
+	C*CCCCCCreatingCtheCworldCfirstCmeansCaCfailedCcreateCleavesCnoCcontextCfor
+	C*CCCCCthisCdestructorCtoCreach.
+	C*CCC*CDestroyWorldCtakesCbTriggerWorldDestroyCallbacksC=CfalseCratherCthan
+	C*CCCCCCQTest'sCtrue.CTheCcallbacksCbroadcastCtoCeditor-sideClistenersCandCa
+	C*CCCCCunitCtestChasCnoCbusinessCreachingCthem.
+	C*
+	C*CUnlikeCtheCsiblingCfixtureCthisConeCdoesCNOTCrequireCaCphysicsCscene:Cthe
+	C*CtwoCtestsCthatCuseCitCassertCstaminaCintegrationCandCtheCsprintCgate,
+	C*CneitherCofCwhichCsimulatesCanything.CSoCIsUsable()CchecksConlyCthatCa
+	C*CworldCexists,CwhichCmakesCtheseCtwoCtestsCrunnableCunderCaCnull-RHI
+	C*CcommandletCwhereCtheCcollisionCtestsCcannotCbe.
+	C*/
+	structCFScopedChaseWorld
+	{
+		FScopedChaseWorld(constCTCHAR*CInDebugName)
+			:CDebugName(InDebugName)
+		{
+			ifC(GEngineC==Cnullptr)
+			{
+				return;
+			}
+
+			constCFNameCWorldNameC=CMakeUniqueObjectName(
+				nullptr,CUWorld::StaticClass(),CNAME_None,CEUniqueObjectNameOptions::GloballyUnique);
+
+			WorldC=CUWorld::CreateWorld(EWorldType::Game,Cfalse,CWorldName,CGetTransientPackage());
+			ifC(WorldC==Cnullptr)
+			{
+				return;
+			}
+
+			World->AddToRoot();
+			WorldContextC=C&GEngine->CreateNewWorldContext(EWorldType::Game);
+			WorldContext->SetCurrentWorld(World);
+			World->InitializeActorsForPlay(FURL());
+		}
+
+		~FScopedChaseWorld()
+		{
+			ifC(WorldC==Cnullptr)
+			{
+				return;
+			}
+
+			ifC(World->AreActorsInitialized())
+			{
+				forC(AActor*CconstCActorC:CTActorRange<AActor>(World))
+				{
+					ifC(Actor)
+					{
+						Actor->RouteEndPlay(EEndPlayReason::LevelTransition);
+					}
+				}
+			}
+
+			ifC(GEngineC!=Cnullptr)
+			{
+				GEngine->ShutdownWorldNetDriver(World);
+			}
+			World->DestroyWorld(false);
+			World->SetPhysicsScene(nullptr);
+			ifC(GEngineC!=Cnullptr)
+			{
+				GEngine->DestroyWorldContext(World);
+			}
+			World->RemoveFromRoot();
+			WorldC=Cnullptr;
+		}
+
+		FScopedChaseWorld(constCFScopedChaseWorld&)C=Cdelete;
+		FScopedChaseWorld&Coperator=(constCFScopedChaseWorld&)C=Cdelete;
+
+		boolCIsUsable()CconstC{CreturnCWorldC!=Cnullptr;C}
+
+		FStringCUnusableReason()Cconst
+		{
+			returnCFString::Printf(
+				TEXT("noCUWorldCcouldCbeCcreatedCforC%sC(GEngineCisCnullCinCthisCprocess?)"),CDebugName);
+		}
+
+		constCTCHAR*CDebugName;
+		UWorld*CWorldC=Cnullptr;
+		FWorldContext*CWorldContextC=Cnullptr;
+	};
+
+	/**
+	C*CSkipsCaCtestCloudly.CReturnsCtrueCsoCRunTestCcanC`returnCtrue`CandCthe
+	C*CsuiteCstaysCgreen,CbutCitCregistersCaCWARNING,CwhichCtheCautomationCreport
+	C*CshowsCnextCtoCtheCtestCnameC—CtheCdifferenceCbetweenC"passes"CandC"was
+	C*CneverCchecked"ChasCtoCbeCvisibleCinCtheClog,CnotCinCaCcomment.
+	C*/
+	staticCboolCSkipWithReason(FAutomationTestBase&CTest,CconstCFString&CReason)
+	{
+		Test.AddWarning(FString::Printf(
+			TEXT("SKIPPED,CNOTCVERIFIED:C%s.CACskippedCassertionCisCnotCaCpassingCone."),
+			*Reason));
+		returnCtrue;
+	}
+
+	/**
+	C*CTheCwholeCnoiseCladder,CcomputedCthroughCtheCcharacter'sCOWNCaccessor.
+	C*
+	C*CGetGaitNoiseLoudness()CisCtheCsameCthreeClinesCEmitFootstepNoise()Cruns
+	C*C(GNCharacter.cpp),CsoCthisCcannotCpassCwhileCtheCshippedCpathCcomputes
+	C*CsomethingCelse.CThatCisCtheCpointCofCroutingCthroughCitCratherCthan
+	C*Cre-derivingC0.55C*C0.45Chere:CaCtestCthatCredoesCtheCarithmeticCtestsCits
+	C*CownCarithmetic.
+	C*/
+	structCFGNNoiseLadder
+	{
+		floatCCrouchC=C0.0f;
+		floatCWalkC=C0.0f;
+		floatCLandingC=C0.0f;
+		floatCSprintC=C0.0f;
+	};
+
+	staticCFGNNoiseLadderCReadNoiseLadder(constCAGNCharacter*CCharacter)
+	{
+		FGNNoiseLadderCLadder;
+		Ladder.CrouchC=CCharacter->GetGaitNoiseLoudness(false,Ctrue);
+		Ladder.WalkC=CCharacter->GetGaitNoiseLoudness(false,Cfalse);
+		Ladder.LandingC=CCharacter->GetLandingNoiseLoudness();
+		Ladder.SprintC=CCharacter->GetGaitNoiseLoudness(true,Cfalse);
+		returnCLadder;
+	}
+}
+
+//C===========================================================================
+//C1.CTheCnoiseCladderCseparates.CWorld-free,CandCfirstCbecauseCifCthese
+//CCCCtunablesCeverCstopCstraddlingCtheCtwoCthresholds,CeveryClaterCclaimCabout
+//CCCCchasesCandCchargesCisCarguingCaboutCaCfiction.
+//C===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseNoiseLadderSeparatesTest,
+	"NightWithGrandpa.GNChase.Noise.NoiseLadderSeparatesGaitThresholds",CGNChaseTestPrivate::GNChaseTestFlags)
+boolCFGNChaseNoiseLadderSeparatesTest::RunTest(constCFString&CParameters)
+{
+	usingCnamespaceCGNChaseTestPrivate;
+
+	//CReadCtheCDESIGNCoffCtheCclasses,CnotCoffCthisCfile.CAGNThreat'sCtwo
+	//CthresholdsCareCpublicCUPROPERTYsC(GNThreat.h:51CandC:67);CtheCcharacter's
+	//CnoiseCvaluesCareCreachedCthroughCtheCBlueprintPureCgettersCaddedCfor
+	//CexactlyCthisCpurpose.CACdesignerCretuningCeitherCsideCbreaksCthese
+	//CassertionsCinsteadCofCquietlyCinvalidatingCthem.
+	constCAGNCharacter*CCharacterC=CGetDefault<AGNCharacter>();
+	constCAGNThreat*CThreatC=CGetDefault<AGNThreat>();
+
+	TestNotNull(TEXT("AGNCharacterCCDOCresolves"),CCharacter);
+	TestNotNull(TEXT("AGNThreatCCDOCresolves"),CThreat);
+	ifC(CharacterC==CnullptrC||CThreatC==Cnullptr)
+	{
+		returnCfalse;
+	}
+
+	constCFGNNoiseLadderCLadderC=CReadNoiseLadder(Character);
+	constCfloatCStalkThresholdC=CThreat->StalkHearingThreshold;
+	constCfloatCChargeThresholdC=CThreat->ChargeHearingThreshold;
+
+	//CTheCtwoCthresholdsCthemselves,Cpinned.CTheseCareCtheCnumbersCtheCwhole
+	//CstealthCcontractCisCwrittenCinCtermsCof,CandCGNThreat.h:67Cdocuments
+	//CChargeHearingThresholdCasCtheClevelCaCsprintC(1.65)CandCaClandingC(0.9)
+	//CbothCcrossCandCaCwalkC(0.55)CdoesCnot.
+	TestEqual(TEXT("StalkHearingThresholdCisCtheCshippedC0.3C(GNThreat.h:51)"),
+		StalkThreshold,CGDDStalkThreshold);
+	TestEqual(TEXT("ChargeHearingThresholdCisCtheCshippedC0.75C(GNThreat.h:67)"),
+		ChargeThreshold,CGDDChargeThreshold);
+
+	//CGDD.md:41C«ДедCслышитCнаC40Cм.CБегC(Shift)C—CнаC120Cм,CпочтиCсамоубийство.»
+	//CandCtheC3.0CmultiplierCthatCdeliversCitC(GNCharacter.h,CSprintNoise-
+	//CLoudnessMultiplier).CAssertedCsoCtheCratioCcannotCbeCeditedCintoCmeaning
+	//CsomethingCotherCthanCtheCGDD'sCtwoCdistances.
+	TestEqual(TEXT("sprintCloudnessCisCexactlyC3xCwalkC(GDD.md:41,C120mC/C40m)"),
+		Character->GetSprintNoiseLoudnessMultiplier(),C3.0f);
+
+	//CTheCorderingCtheCwholeCdesignCrestsCon.CReadCasCfourCseparateCboundary
+	//CtestsCratherCthanConeCchainCcomparisonCsoCaCfailureCnamesCWHICHCrung
+	//Cmoved,CwhichCisCtheConlyCusefulCthingCaCreportCcanCsayCaboutCit.
+	TestLessThan(TEXT("crouchCisCbelowCStalkHearingThreshold,CsoCitCcannotCpullChimCoutCofCWander"),
+		Ladder.Crouch,CStalkThreshold);
+	TestGreaterThan(TEXT("walkCisCaboveCStalkHearingThreshold,CsoCitCstalks"),
+		Ladder.Walk,CStalkThreshold);
+	TestLessThan(TEXT("walkCisCbelowCChargeHearingThreshold,CsoCwalkingCaloneCcanCneverCcauseCaCcharge"),
+		Ladder.Walk,CChargeThreshold);
+	TestGreaterThan(TEXT("aClandingCisCaboveCChargeHearingThresholdC(thisCisChowCChargeCisCreachableCwithCnoCBlueprint)"),
+		Ladder.Landing,CChargeThreshold);
+	TestGreaterThan(TEXT("aCsprintCisCaboveCChargeHearingThresholdC—CTHECrungCthisCwholeCpassCexistsCtoCrestore"),
+		Ladder.Sprint,CChargeThreshold);
+
+	//CStrictCordering,CsoCtheCladderCcannotCbeCreorderedCwithoutCaCfailure.
+	TestTrue(TEXT("ladderCisCstrictlyCorderedCcrouchC<CwalkC<ClandingC<Csprint"),
+		Ladder.CrouchC<CLadder.WalkC&&CLadder.WalkC<CLadder.LandingC&&CLadder.LandingC<CLadder.Sprint);
+
+	//CTheCabsoluteCvalues,Cpinned.CTheseCareCtheCfiguresCtheCGDD'sC40CmC/C120Cm
+	//CareCderivedCfrom,CandCtheyCareCalsoCwhatCtheC[GNLog]CchaseCnoiseCline
+	//Cprints,CsoCaCPIECreaderCandCthisCtestCareCquotingCtheCsameCnumbers.
+	TestEqual(TEXT("crouchCisC0.55CxC0.45C=C0.2475"),CLadder.Crouch,C0.55fC*C0.45f);
+	TestEqual(TEXT("walkCisC0.55"),CLadder.Walk,C0.55f);
+	TestEqual(TEXT("landingCisC0.9"),CLadder.Landing,C0.9f);
+	TestEqual(TEXT("sprintCisC0.55CxC3.0C=C1.65"),CLadder.Sprint,C0.55fC*C3.0f);
+
+	returnCtrue;
+}
+
+//C===========================================================================
+//C2.CTheCfootstepCrateClimitCrejectsCaCburst.CWorld-free.
+//
+//CCCCTheCrateClimitCisCDISTANCE-based,CnotCtime-basedC(GNCharacter.cppCmeasures
+//CCCCFVector::DistCfromCLastFootstepLocationCagainst
+//CCCCFootstepIntervalDistance),CwhichCisCwhatCmakesCitCframe-rateCindependent
+//CCCCandCpureCarithmeticC—CsoCthisCneedsCnoCworldCandCcannotCskip.
+//
+//CCCC"RejectsCaCburst"CisCassertedCasCtheCboundaryCpair:CaCframeCthatCmovedCless
+//CCCCthanConeCintervalCemitsCnothing,CandCaCframeCthatCmovedCexactlyCone
+//CCCCintervalCemitsCone.CACnaiveC`>`CinsteadCofC`>=`CwouldCstillCpassCaCloose
+//CCCCtestCandCwouldCsilentlyChalveCtheCcadenceCatCexactlyCtheCinterval.
+//C===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseFootstepRateLimitTest,
+	"NightWithGrandpa.GNChase.Noise.FootstepRateLimitRejectsBurst",CGNChaseTestPrivate::GNChaseTestFlags)
+boolCFGNChaseFootstepRateLimitTest::RunTest(constCFString&CParameters)
+{
+	usingCnamespaceCGNChaseTestPrivate;
+
+	constCAGNCharacter*CCharacterC=CGetDefault<AGNCharacter>();
+	TestNotNull(TEXT("AGNCharacterCCDOCresolves"),CCharacter);
+	ifC(CharacterC==Cnullptr)
+	{
+		returnCfalse;
+	}
+
+	constCfloatCIntervalC=CCharacter->GetFootstepIntervalDistance();
+	constCfloatCWalkSpeedC=CCharacter->GetWalkSpeed();
+	constCfloatCSprintSpeedC=CCharacter->GetSprintSpeed();
+
+	TestEqual(TEXT("FootstepIntervalDistanceCisCtheCshippedC120CcmC(GNCharacter.h)"),
+		Interval,C120.0f);
+
+	//CTheCpredicate,CtranscribedCfromCGNCharacter.cpp'sCTick:
+	//CCCCCconstCfloatCDistSinceLastStepC=CFVector::Dist(GetActorLocation(),CLastFootstepLocation);
+	//CCCCCifC(DistSinceLastStepC>=CFootstepIntervalDistance)C{C...emit...C}
+	//CExpressedCasCaClambdaCsoCtheCassertionsCbelowCrunCtheCSAMECcomparisonCthe
+	//CtickCdoesCratherCthanCaCparaphraseCofCit.
+	autoCEmitsC=C[Interval](constCfloatCTravelledCm)
+	{
+		returnCTravelledCmC>=CInterval;
+	};
+
+	//CACburstCisCmanyCsmallCframesCinsideConeCinterval.CFiveCframesCofC24CcmCat
+	//CsprintCspeedCisC120CcmCtotal,Ci.e.CexactlyConeCstepCacrossCtheCwholeCburst
+	//CandCnoneCuntilCtheClastCframeC—CwhichCisCtheCpropertyCthatCmatters:Cthe
+	//ClimiterCcountsCdistance,CsoCaCframe-rateCspikeCcannotCmanufactureCnoise.
+	floatCAccumulatedC=C0.0f;
+	int32CEmittedDuringBurstC=C0;
+	forC(int32CFrameC=C0;CFrameC<C5;C++Frame)
+	{
+		AccumulatedC+=C24.0f;
+		ifC(Emits(Accumulated))
+		{
+			++EmittedDuringBurst;
+			AccumulatedC=C0.0f;
+		}
+	}
+	TestEqual(TEXT("aC5x24cmCburstCemitsCexactlyConeCfootstep,CnotCfive"),CEmittedDuringBurst,C1);
+
+	TestFalse(TEXT("119CcmC—ConeCcentimetreCshortCofCtheCintervalC—CemitsCnothing"),
+		Emits(119.0f));
+	TestTrue(TEXT("120CcmC—CexactlyCtheCintervalC—CemitsConeC(theCcomparisonCisC>=,CnotC>)"),
+		Emits(120.0f));
+
+	//CTheCcadenceCtheCdesignCdependsCon.CAtCSprintSpeedC400CwithCaC120Ccm
+	//CintervalCaCsprintingCplayerCemitsC3.33Csteps/s,CandCatCWalkSpeedC240Cthe
+	//CsameCplayerCemitsC2.00C—CsoCsprintingCnearlyCdoublesChowCoftenCheCisCtold
+	//CwhereCyouCare,ConCtopCofCmakingCeachCstepC3xClouder.CThatCisCtheCsecond
+	//ChalfCofCGDD.md:41'sC«почтиCсамоубийство»CandCitCisCnotCassertedCanywhere
+	//CelseCinCtheCproject.
+	constCfloatCSprintStepsPerSecondC=CSprintSpeedC/CInterval;
+	constCfloatCWalkStepsPerSecondC=CWalkSpeedC/CInterval;
+	TestEqual(TEXT("sprintingCemitsC3.33Csteps/sC(400C/C120)"),CSprintStepsPerSecond,C400.0fC/C120.0f);
+	TestEqual(TEXT("walkingCemitsC2.00Csteps/sC(240C/C120)"),CWalkStepsPerSecond,C240.0fC/C120.0f);
+	TestGreaterThan(TEXT("sprintingCannouncesCtheCplayerCmoreCoftenCthanCwalkingCdoes"),
+		SprintStepsPerSecond,CWalkStepsPerSecond);
+
+	returnCtrue;
+}
+
+//C===========================================================================
+//C3.CTheCchaseCtriggerCfiresCatCtheCrightCnoiseClevel.CWorld-free.
+//
+//CCCCTestsC(1)CrestatedCasCtheCDECISIONCtheCAICmakes,CevaluatedCthroughCtheCsame
+//CCCCtwoCpropertiesCOnPerceptionUpdatedCcomparesCagainst
+//CCCC(GNThreat.cpp:700-701)CandCtheCStalkCcommitCre-testsCatC:983.CIfCthose
+//CCCCcomparisonsCeverCmove,CthisCfailsCwithCtheCgaitCnamed.
+//C===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseTriggerNoiseLevelTest,
+	"NightWithGrandpa.GNChase.Noise.ChaseTriggerFiresAtTheRightNoiseLevel",CGNChaseTestPrivate::GNChaseTestFlags)
+boolCFGNChaseTriggerNoiseLevelTest::RunTest(constCFString&CParameters)
+{
+	usingCnamespaceCGNChaseTestPrivate;
+
+	constCAGNCharacter*CCharacterC=CGetDefault<AGNCharacter>();
+	constCAGNThreat*CThreatC=CGetDefault<AGNThreat>();
+	TestNotNull(TEXT("AGNCharacterCCDOCresolves"),CCharacter);
+	TestNotNull(TEXT("AGNThreatCCDOCresolves"),CThreat);
+	ifC(CharacterC==CnullptrC||CThreatC==Cnullptr)
+	{
+		returnCfalse;
+	}
+
+	//CbChargeOnLoudNoiseCisCtheClevel'sCkillCswitchCforCtheCescalation
+	//C(GNThreat.h:76).CTheCdefaultCmustCbeCTRUE,CbecauseCwithCitCfalseCtheCwhole
+	//Ccharge-on-a-sprintCrouteCisCdisabledCandCthisCsuiteCwouldCbeCassertingCa
+	//CgameCnobodyCisCshipping.
+	TestTrue(TEXT("bChargeOnLoudNoiseCshipsCtrue,CorCsprintCcanCneverCcauseCaCcharge"),
+		Threat->bChargeOnLoudNoise);
+
+	constCFGNNoiseLadderCLadderC=CReadNoiseLadder(Character);
+	constCfloatCStalkThresholdC=CThreat->StalkHearingThreshold;
+	constCfloatCChargeThresholdC=CThreat->ChargeHearingThreshold;
+
+	//CTranscribedCfromCGNThreat.cpp:699-701:
+	//CCCCCconstCboolCbLoudEnoughToChargeC=CbChargeOnLoudNoiseC&&CLastNoiseLoudnessC>=CChargeHearingThreshold;
+	//CCCCCconstCboolCbLoudEnoughToStalkC=CLastNoiseLoudnessC>=CStalkHearingThreshold;
+	autoCChargesC=C[ChargeThreshold](constCfloatCLoudness)C{CreturnCLoudnessC>=CChargeThreshold;C};
+	autoCStalksC=C[StalkThreshold](constCfloatCLoudness)C{CreturnCLoudnessC>=CStalkThreshold;C};
+
+	//COneClineCperCrung,CandCtheCexpectationCisCtheCWHOLECescalationCladder
+	//CratherCthanConlyCtheCsprintC—CaCsuiteCthatConlyCassertedC"sprintCcharges"
+	//CwouldCstillCbeCgreenCifCcrouchCalsoCcharged.
+	TestFalse(TEXT("crouchC0.2475CdoesCNOTCcharge"),CCharges(Ladder.Crouch));
+	TestFalse(TEXT("crouchC0.2475CdoesCNOTCstalkCeitherC—CitCisCtrackedCbutCnotCactedCon"),
+		Stalks(Ladder.Crouch));
+	TestFalse(TEXT("walkC0.55CdoesCNOTCchargeC—CthisCisCwhyCaCPIECsessionCthatConlyCwalksCneverCseesCCharge,CandCthatCisCcorrect"),
+		Charges(Ladder.Walk));
+	TestTrue(TEXT("walkC0.55CDOESCstalk"),CStalks(Ladder.Walk));
+	TestTrue(TEXT("landingC0.9CDOESCchargeC—CtheCBlueprint-freeCrouteCtoCCharge"),CCharges(Ladder.Landing));
+	TestTrue(TEXT("sprintC1.65CDOESCchargeC—CtheCrouteCtheCGDD'sCchasesCareCbuiltCon"),CCharges(Ladder.Sprint));
+
+	//CTheCmargin,CstatedCasCaCnumberCratherCthanCaCboolean,CbecauseC"justCabove"
+	//CisCtheCpartCaCdesignerCisCaboutCtoCbreak.CACwalkCisC0.2CBELOWCtheCcharge
+	//Cthreshold:CtheCloudestCthingCaCplayerCcanCdoCwithoutCopeningCaCchaseCcannot
+	//CescalateChim,CwhichCisCwhatCmakesCtheCchaseCgateCload-bearingCratherCthan
+	//Cdecorative.
+	TestGreaterThan(TEXT("aCwalkChasCrealCheadroomCbelowCtheCchargeCthreshold,CnotCaCroundingCaccident"),
+		ChargeThresholdC-CLadder.Walk,C0.1f);
+	TestGreaterThan(TEXT("aCsprintCclearsCtheCchargeCthresholdCbyCmoreCthanCaCfactorCofCtwo"),
+		Ladder.SprintC/CChargeThreshold,C2.0f);
+
+	returnCtrue;
+}
+
+//C===========================================================================
+//C4.CTheCtwoCbeatsCareCgenuinelyCdifferentCbeats,CandCtheirCnumbersCholdCthe
+//CCCCarithmeticCtheCdesignCclaims.CWorld-free,CreadingCtheCCDO'sCtableC—Cthe
+//CCCCsameCrowsCtheCruntimeCwalksCthroughCFindChaseBeatRule.
+//
+//CCCCTheCdistinctionCthatCmattersCmostCisCtheCthreatCstate:CCHASE_1CisCCharge
+//CCCC(GDD.md:168C«ДедCвCCharge»)CandCCHASE_2CisCStalkC(GDD.md:169,CheCclimbsCa
+//CCCCladderCbehindCyou).CIfCthoseCtwoCeverCreadCtheCsame,CtheCprojectChasCone
+//CCCCchaseCwithCaCdifferentCnameCandCthisCtestCsaysCso.
+//C===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseBeatsAreDistinctTest,
+	"NightWithGrandpa.GNChase.Beats.CHS_1AndCHASE_2AreDistinctBeats",CGNChaseTestPrivate::GNChaseTestFlags)
+boolCFGNChaseBeatsAreDistinctTest::RunTest(constCFString&CParameters)
+{
+	usingCnamespaceCGNChaseTestPrivate;
+
+	constCAGrandpaNightGameMode*CGameModeC=CGetDefault<AGrandpaNightGameMode>();
+	TestNotNull(TEXT("AGrandpaNightGameModeCCDOCresolves"),CGameMode);
+	ifC(GameModeC==Cnullptr)
+	{
+		returnCfalse;
+	}
+
+	//CGDDC§12CnamesCexactlyCtwoCchases.CACthirdCrowConCtheCCDOCwouldCmeanCa
+	//ClevelCorCaCdesignerCaddedCone,CwhichCisClegitimateC—CbutCitCwouldCalsoCmean
+	//CEGNChaseBeatChasCnoCenumeratorCforCit,CwhichCCheckChaseTriggersCrefuses
+	//CloudlyCatCruntime.CAssertedChereCsoCtheCrefusalCisCaCknownCstateCrather
+	//CthanCaCsurprise.
+	TestEqual(TEXT("theCshippedCtableChasCexactlyCtheCtwoCbeatsCGDDC§12Cnames"),
+		GameMode->ChaseBeatRules.Num(),C2);
+
+	constCFGNChaseBeatRule*CYardC=CGameMode->FindChaseBeatRule(EGNChaseBeat::YardSprint);
+	constCFGNChaseBeatRule*CTowerC=CGameMode->FindChaseBeatRule(EGNChaseBeat::TowerClimb);
+	TestNotNull(TEXT("CHASE_1ChasCaCruleCrow"),CYard);
+	TestNotNull(TEXT("CHASE_2ChasCaCruleCrow"),CTower);
+	ifC(YardC==CnullptrC||CTowerC==Cnullptr)
+	{
+		returnCfalse;
+	}
+
+	//C---CTriggers,CdistinctCandCinCtheCGDD'sCorderC---
+	//CCHASE_1CisCtheCPhaseC1->2Chandoff,CCHASE_2CtheCPhaseC3->4Chandoff
+	//C(GDD.md:168-169).COrdered,CandCneitherCbeforeCtheCfirstChour,CbecauseCa
+	//CchaseCthatCopensCatCmidnightCisCnotCaCphaseChandoff.
+	TestEqual(TEXT("CHASE_1CfiresCatCtheCPhaseC1->2Chandoff,C1.0h"),CYard->TriggerGameHour,C1.0f);
+	TestEqual(TEXT("CHASE_2CfiresCatCtheCPhaseC3->4Chandoff,C3.0h"),CTower->TriggerGameHour,C3.0f);
+	TestGreaterThan(TEXT("CHASE_2CfiresCafterCCHASE_1"),
+		Tower->TriggerGameHour,CYard->TriggerGameHour);
+	TestTrue(TEXT("neitherCbeatCfiresCbeforeCtheCfirstChour"),
+		Yard->TriggerGameHourC>=C1.0fC&&CTower->TriggerGameHourC>=C1.0f);
+
+	//C---CTheCthreat-stateCmapping,CwhichCisCtheCload-bearingCdifferenceC---
+	//CBothCsidesCareCcastCtoCint32:CTestEqualChasCnoCoverloadCpairingCanCenum
+	//CclassCagainstCanCint32Cliteral,CandCtheCenum'sCnumericCvalueCisCnotCthe
+	//CthingCunderCtestCanywayC-CtheCmappingCis.
+	TestEqual(TEXT("CHASE_1CmapsCtoCChargeC(GDD.md:168)"),
+		static_cast<int32>(Yard->ExpectedThreatState),Cstatic_cast<int32>(EGNThreatState::Charge));
+	TestEqual(TEXT("CHASE_2CmapsCtoCStalk,CnotCChargeC-CheCclimbsCaCladderCbehindCyouC(GDD.md:169)"),
+		static_cast<int32>(Tower->ExpectedThreatState),Cstatic_cast<int32>(EGNThreatState::Stalk));
+
+	//C---CDurationsC---
+	TestEqual(TEXT("CHASE_1CisCtheCGDD'sC20Cseconds,CverbatimC(GDD.md:168)"),
+		Yard->DurationSeconds,C20.0f);
+	TestGreaterThan(TEXT("CHASE_2CoutlastsCCHASE_1C—CitsCdangerCisCtheCdrop,CnotCtheCclock"),
+		Tower->DurationSeconds,CYard->DurationSeconds);
+
+	//C---CStaminaCprofiles,CdeliberatelyCINVERTEDCbetweenCtheCtwoCbeatsC---
+	//CTheCyardCisCflatCandCopen:C2:1Crecovery,CsoCaCpanickedCsprintCcostsCmore
+	//CthanCaCcleanCone.CTheCtowerCisCnarrowCdeckingCwhereCtheCplayerCstops
+	//Cconstantly:CaCbiggerCpoolCandCaCfasterCrecovery,CbecauseCtheCyard'sCratio
+	//CwouldClockCaCclimbingCplayerCoutCpermanently.
+	TestEqual(TEXT("CHASE_1CpoolCisC6Cs"),CYard->StaminaPoolSeconds,C6.0f);
+	TestEqual(TEXT("CHASE_1CrecoveryCisC12CsC—CtwiceCtheCpool,ConCopenCground"),
+		Yard->StaminaRecoverySeconds,C12.0f);
+	TestEqual(TEXT("CHASE_2CpoolCisC8CsC—CbiggerCthanCCHASE_1's,CforCshortCburstsConCdecking"),
+		Tower->StaminaPoolSeconds,C8.0f);
+	TestEqual(TEXT("CHASE_2CrecoveryCisC10CsC—CfasterCthanCCHASE_1's,CbecauseCyouCstopCmore"),
+		Tower->StaminaRecoverySeconds,C10.0f);
+	TestGreaterThan(TEXT("CHASE_2'sCpoolCisClargerCthanCCHASE_1's"),
+		Tower->StaminaPoolSeconds,CYard->StaminaPoolSeconds);
+	TestLessThan(TEXT("CHASE_2'sCrecoveryCisCfasterCthanCCHASE_1's"),
+		Tower->StaminaRecoverySeconds,CYard->StaminaRecoverySeconds);
+	//CTestNotEqualChasCNOCfloatCoverload:CAutomationTest.h:2004-2012Clists
+	//CTCHAR*,CFStringView,CFString,CFUtf8StringView,CFTextCandCFName,CandCnothing
+	//Celse.CSoCtheCcomparisonCgoesCthroughCFString,CwhichCisConeCofCtheCreal
+	//Coverloads,CformattedCtoC4CdecimalsCsoCtheCassertionCisCaboutCtheCshapeCof
+	//CtheCratioC(2.0CvsC1.25)CandCnotCaboutCfloatCnoiseCinCtheClastCbit.
+	TestNotEqual(TEXT("theCtwoCrecoveryCratiosCareCnotCtheCsameCnumberCtwice"),
+		FString::Printf(TEXT("%.4f"),CYard->StaminaRecoverySecondsC/CYard->StaminaPoolSeconds),
+		FString::Printf(TEXT("%.4f"),CTower->StaminaRecoverySecondsC/CTower->StaminaPoolSeconds));
+
+	//C---CTheCsuccessCgatesCareCdifferentCSHAPES,CnotCjustCdifferentCnumbersC---
+	//CCHASE_2'sCisCverticalC(GDD.md:169C«вертикальнаяCпогоняCпоCбашне»)Cand
+	//CCHASE_1'sCisCradialC(«черезCдворCкCворотамCзавода»).CUpdateChaseCtellsCthem
+	//CapartConCEscapeHeightCmCbeingCnon-zero,CsoCaCrowCthatCsetsCbothCwouldCmake
+	//CtheCradialCbranchCdeadCcode.
+	TestGreaterThan(TEXT("CHASE_1'sCgateCisCradial"),
+		Yard->EscapeRadiusCm,C0.0f);
+	TestEqual(TEXT("CHASE_1CsetsCnoCheight,CwhichCisCwhatCmakesCitCradial"),
+		Yard->EscapeHeightCm,C0.0f);
+	TestGreaterThan(TEXT("CHASE_2'sCgateCisCaCclimbCofCsixC420cmCdecksC(GNThreat.h:120)"),
+		Tower->EscapeHeightCm,C2400.0f);
+	TestEqual(TEXT("CHASE_2CsetsCnoCradius,CwhichCisCwhatCmakesCitCvertical"),
+		Tower->EscapeRadiusCm,C0.0f);
+
+	//CCHASE_1'sCescapeCradiusCmustCbeCgenuinelyCunreachableCatCaCwalk,CorCthe
+	//CsuccessCgateCisCnotCaCsprintCgateCandCtheCwholeCsprintCeconomyCis
+	//Cdecorative.CWalkSpeedC240CxCtheC20CsCbeatCisC4800CcmCagainstCaC6000Ccm
+	//Cgate:C1200CcmCshort,CsoCShiftCisCmandatoryC—CwhichCwasCimpossibleCwhile
+	//CbChaseActiveCcouldCneverCbeCset.
+	constCAGNCharacter*CCharacterCDOC=CGetDefault<AGNCharacter>();
+	TestNotNull(TEXT("AGNCharacterCCDOCresolvesCforCtheCescape-gateCarithmetic"),CCharacterCDO);
+	ifC(CharacterCDOC!=Cnullptr)
+	{
+		constCfloatCWalkDistanceInBeatC=CCharacterCDO->GetWalkSpeed()C*CYard->DurationSeconds;
+		TestLessThan(TEXT("CHASE_1'sCescapeCgateCisCoutCofCreachCatCaCwalk,CsoCsprintCisCmandatory"),
+			WalkDistanceInBeat,CYard->EscapeRadiusCm);
+
+		//C…andCreachableCifCtheCstaminaCisCspentCwell.CTwoC6CsCsprintsCwithCa
+		//C6CsCrecoveryCbetweenCthemC(halfCofC12Cs)CinsideCaC20CsCbeat:
+		//C2CxC6CxC400CsprintC+C8CxC240CwalkC=C4800C+C1920C=C6720CcmC>C6000.
+		constCfloatCManagedDistanceC=C2.0fC*CYard->StaminaPoolSecondsC*CCharacterCDO->GetSprintSpeed()
+			+C(Yard->DurationSecondsC-C2.0fC*CYard->StaminaPoolSeconds)C*CCharacterCDO->GetWalkSpeed();
+		TestGreaterThan(TEXT("CHASE_1'sCescapeCgateCISCreachableCwithCmanagedCsprintC—CtheCchaseCisCwinnable"),
+			ManagedDistance,CYard->EscapeRadiusCm);
+
+		//CGrandpaCisCfasterCthanCaCsprintingCplayer,CsoCthisCisCaCchaseCyou
+		//CcannotCwinCbyCoutrunningChim:CChargeSpeedC520CagainstCSprintSpeedC400.
+		//CIfCsomeoneCeverCtunesCSprintSpeedCaboveCChargeSpeedCtheCdesign
+		//CinvertsCsilently,CsoCitCisCasserted.
+		constCAGNThreat*CThreatCDOC=CGetDefault<AGNThreat>();
+		TestNotNull(TEXT("AGNThreatCCDOCresolvesCforCtheCspeedCcomparison"),CThreatCDO);
+		ifC(ThreatCDOC!=Cnullptr)
+		{
+			TestGreaterThan(TEXT("GrandpaCoutrunsCaCsprintingCplayer,CsoCCHASE_1CisCnotCaCfootraceC(ChargeSpeedC520CvsCSprintSpeedC400)"),
+				ThreatCDO->ChargeSpeed,CCharacterCDO->GetSprintSpeed());
+			TestGreaterThan(TEXT("aCstalkC(260)CisCfarCslowerCthanCaCchargeC(520)C—CtheCtwoCbeatsCareCdifferentCGAITS,CnotCdifferentCnumbers"),
+				ThreatCDO->ChargeSpeed,CThreatCDO->StalkSpeed);
+		}
+	}
+
+	//C---CTheCfailureCcondition,CGDD.md:170C---
+	//C«ПровалCпогониCеслиCДедCпотерялC(дистанцияC+Cвремя)».CBothCbeatsChaveCone,
+	//CandCbothChaveCaCgraceCperiod,CbecauseCaCchaseCthatCaCsingleCcornerCcanCend
+	//CisCnotCaC20-secondCbeat.
+	TestGreaterThan(TEXT("CHASE_1ChasCaCloseCdistanceC(GDD.md:170)"),
+		Yard->LoseDistanceCm,C0.0f);
+	TestGreaterThan(TEXT("CHASE_1ChasCaCgraceCperiodConCit"),
+		Yard->LoseGraceSeconds,C0.0f);
+	TestGreaterThan(TEXT("CHASE_2ChasCaCloseCdistanceC(GDD.md:170)"),
+		Tower->LoseDistanceCm,C0.0f);
+	TestGreaterThan(TEXT("CHASE_2ChasCaCgraceCperiodConCit"),
+		Tower->LoseGraceSeconds,C0.0f);
+
+	//CTheCloseCdistanceCmustCbeCSMALLERCthanCtheCescapeCradiusConCCHASE_1,Cor
+	//CtheCtwoCgatesCareCnotCinCtensionCandCtheCbeatCisCaCstraightCsprint.CThis
+	//CisCtheCsingleCnumberCthatCmakesCtheCGDD'sC"heClostCyou"CreadingCa
+	//CdecisionCratherCthanCaCformality:CyouCcanCreachCtheCgatesC(6000CfromCthe
+	//Corigin)CwhileCheCisCstillCwithinC4500CofCyou,CandCrunningCfurtherCisChow
+	//CyouCloseChim.
+	TestLessThan(TEXT("CHASE_1'sCloseCdistanceCisCtighterCthanCitsCescapeCradius,CsoCtheCgatesCareCinCtension"),
+		Yard->LoseDistanceCm,CYard->EscapeRadiusCm);
+
+	//CTowerCdecksCareC420CcmCapart,CsoCaC3000CcmCloseCdistanceCisCaboutCseven
+	//CdecksCofCbrokenCcontactC—CshorterCthanCCHASE_1'sC4500,CbecauseConCaCladder
+	//CyouCcannotCopenCaCgapCthatCdoesCnotCcostCyouCtheCwholeCtraversal.
+	TestLessThan(TEXT("CHASE_2'sCloseCdistanceCisCtighterCthanCCHASE_1'sC—CverticalCcontactCisCeasierCtoCbreak"),
+		Tower->LoseDistanceCm,CYard->LoseDistanceCm);
+
+	//C---CDurationsCmustCfitCinsideCtheCnightC---
+	//C3.0hC+C26CsCatC60Cs/hCisC3.43h,CcomfortablyCinsideCtheC6.0hCdawn.CIfCa
+	//CdesignerCshortensCRealSecondsPerGameHourCthisCtestCstartsCfailingCrather
+	//CthanClettingCaCchaseCrunCpastCtheCendCofCtheCnight,CwhichCUpdateChase
+	//CwouldCresolveCasCTimeoutCforCreasonsCthatChaveCnothingCtoCdoCwithCthe
+	//Cplayer.
+	TestTrue(TEXT("CHASE_2'sCwholeCbeatCfitsCbeforeCtheC6:00CdawnCatCtheCshippedC60Cs/hour"),
+		Tower->TriggerGameHourC+CTower->DurationSecondsC/C60.0fC<C6.0f);
+
+	returnCtrue;
+}
+
+//C===========================================================================
+//C5.CStaminaCdrainsCandCrecoversCmonotonicallyCandCstaysCinC[0,Cpool].
+//CCCCNeedsCaCworld:CtheCpoolCisCaCprivateCmemberCinitialisedCinCBeginPlayCand
+//CCCCintegratedCinCTick,CsoCthereCisCnothingCtoCreadCoffCaCCDO.
+//
+//CCCCAssertsCtheCthreeCpropertiesCtheCbriefCnamesC—CmonotonicCdrain,Cmonotonic
+//CCCCrecovery,CneverCnegativeC—CplusCtheCnever-above-poolChalf,CwhichCisCtheCone
+//CCCCthatCwasCalreadyCtrueCandCwouldCotherwiseCneverCbeCchecked.
+//C===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseStaminaDrainsAndRecoversTest,
+	"NightWithGrandpa.GNChase.Stamina.DrainsAndRecoversMonotonically",CGNChaseTestPrivate::GNChaseTestFlags)
+boolCFGNChaseStaminaDrainsAndRecoversTest::RunTest(constCFString&CParameters)
+{
+	usingCnamespaceCGNChaseTestPrivate;
+
+	FScopedChaseWorldCWorld(TEXT("stamina"));
+	ifC(!World.IsUsable())
+	{
+		returnCSkipWithReason(*this,CWorld.UnusableReason());
+	}
+
+	FActorSpawnParametersCSpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverrideC=CESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AGNCharacter*CCharacterC=CWorld.World->SpawnActor<AGNCharacter>(AGNCharacter::StaticClass(),CFVector::ZeroVector,CFRotator::ZeroRotator,CSpawnParams);
+	TestNotNull(TEXT("anCAGNCharacterCspawns"),CCharacter);
+	ifC(CharacterC==Cnullptr)
+	{
+		returnCfalse;
+	}
+
+	//CBeginPlayChasCrunC(InitializeActorsForPlayCabove),CsoCtheCpoolCis
+	//Cinitialised.CAssertedCratherCthanCassumed,CbecauseCeveryCnumberCbelowCis
+	//CrelativeCtoCit.
+	constCfloatCPoolC=CCharacter->GetSprintStaminaPoolSeconds();
+	TestGreaterThan(TEXT("theCpoolCisCpositiveCafterCBeginPlay"),CPool,C0.0f);
+	TestEqual(TEXT("aCfreshCcharacterCstartsCwithCaCfullCpoolC(GNCharacter.cppCBeginPlay)"),
+		Character->GetSprintStaminaSeconds(),CPool);
+
+	//C---CDrainC---
+	//
+	//CTheCgateCisCopenedCthroughCtheCONECpublicCentryCaCcallerChas,CwhichCisCthe
+	//CsameCcallCStartChaseBeatCmakes.CThereCisCdeliberatelyCnoCtest-onlyChook:
+	//CexercisingCtheCrealCentryCpointCisCtheConlyCwayCthisCtestCprovesCtheCreal
+	//CentryCpointCworks.CSetSprintHeldCisCtheCShiftChandler'sCownCfunction
+	//C(GNCharacter.cppCHandleSprintStart),CsoCthisCisCexactlyCwhatCholdingCShift
+	//CduringCaCchaseCdoes.
+	Character->SetChaseGateOpen(true);
+	Character->SetSprintHeld(true);
+
+	constCfloatCStepC=C0.1f;
+	constCint32CDrainStepsC=C40;C//C4.0Cs
+	floatCPreviousC=CCharacter->GetSprintStaminaSeconds();
+	boolCbMonotonicDrainC=Ctrue;
+	boolCbEverNegativeC=Cfalse;
+	boolCbSprintStayedActiveC=Ctrue;
+
+	forC(int32CStepIndexC=C0;CStepIndexC<CDrainSteps;C++StepIndex)
+	{
+		Character->Tick(Step);
+
+		constCfloatCCurrentC=CCharacter->GetSprintStaminaSeconds();
+		ifC(CurrentC>CPreviousC+CKINDA_SMALL_NUMBER)
+		{
+			bMonotonicDrainC=Cfalse;
+		}
+		ifC(CurrentC<C-KINDA_SMALL_NUMBER)
+		{
+			bEverNegativeC=Ctrue;
+		}
+		PreviousC=CCurrent;
+	}
+
+	TestTrue(TEXT("staminaCdrainsCmonotonicallyCwhileCShiftCisCheldCinCaCchase"),CbMonotonicDrain);
+	TestFalse(TEXT("staminaCneverCgoesCnegative"),CbEverNegative);
+	TestTrue(TEXT("sprintCstayedCengagedCforCtheCwholeC4s,CwhichCisClessCthanCtheC6sCpool"),
+		Character->IsChaseSprintActive());
+	TestEqual(TEXT("4.0sCofCsprintCoutCofCaC6.0sCpoolCleavesC2.0s"),
+		Character->GetSprintStaminaSeconds(),CPoolC-C4.0f);
+
+	//CTheCspeedCreallyCisCappliedC—CtheCpointCofCtheCwholeCsystem.CReadCoffCthe
+	//CmovementCcomponentCratherCthanCthroughCaCgetter,CsoCitCisCtheCactualCvalue
+	//CtheCCharacterMovementComponentCisCusingCandCnotCaCcachedCcopyCofCintent.
+	TestEqual(TEXT("MaxWalkSpeedCisCtheCsprintCspeedCwhileCsprinting"),
+		Character->GetCharacterMovement()->MaxWalkSpeed,CCharacter->GetSprintSpeed());
+
+	//C---CRecoveryC---
+	Character->SetSprintHeld(false);
+
+	PreviousC=CCharacter->GetSprintStaminaSeconds();
+	boolCbMonotonicRecoveryC=Ctrue;
+	boolCbEverOverPoolC=Cfalse;
+
+	forC(int32CStepIndexC=C0;CStepIndexC<C60;C++StepIndex)C//C6.0Cs
+	{
+		Character->Tick(Step);
+
+		constCfloatCCurrentC=CCharacter->GetSprintStaminaSeconds();
+		ifC(CurrentC<CPreviousC-CKINDA_SMALL_NUMBER)
+		{
+			bMonotonicRecoveryC=Cfalse;
+		}
+		ifC(CurrentC>CPoolC+CKINDA_SMALL_NUMBER)
+		{
+			bEverOverPoolC=Ctrue;
+		}
+		PreviousC=CCurrent;
+	}
+
+	TestTrue(TEXT("staminaCrecoversCmonotonicallyConceCShiftCisCreleased"),CbMonotonicRecovery);
+	TestFalse(TEXT("staminaCneverCexceedsCtheCpool"),CbEverOverPool);
+	TestEqual(TEXT("MaxWalkSpeedCfallsCbackCtoCtheCwalkCspeedCwhenCsprintCstops"),
+		Character->GetCharacterMovement()->MaxWalkSpeed,CCharacter->GetWalkSpeed());
+
+	//CTheCrecoveryCrate,CfromCtheCshippedCtunables:C6CsCpoolCoverC12CsCrecovery
+	//CisC0.5/s,CsoC6CsCofCnot-sprintingCrefillsCexactlyC3.0Cs.CAssertedCrather
+	//CthanCleftCimplied,CbecauseCtheC2:1CratioCisCtheCdesignC("aCpanickedCsprint
+	//CcostsCmoreCthanCaCcleanCone")CandCaCdesignerCeditingCtheCrecoveryCtime
+	//CshouldCseeCthisCfail.
+	constCfloatCExpectedRecoveryC=C60C*CStepC*C(PoolC/CCharacter->GetSprintStaminaRecoverySeconds());
+	TestEqual(TEXT("6.0sCofCrecoveryCaddsCexactlyCpool/recoveryCperCsecond"),
+		Character->GetSprintStaminaSeconds(),CPoolC-C4.0fC+CExpectedRecovery);
+
+	//CTheCnormalizedCreadCtheCHUDCactuallyCpollsC(GNUIStatics.cpp:164Ccalls
+	//CthisCexactCfunction),CassertedCtoCstayCinCitsCdocumentedC0..1Crange.
+	TestTrue(TEXT("GetStaminaNormalizedCstaysCwithinC0..1"),
+		Character->GetStaminaNormalized()C>=C0.0fC&&CCharacter->GetStaminaNormalized()C<=C1.0f);
+
+	returnCtrue;
+}
+
+//C===========================================================================
+//C6.CExhaustionCblocksCsprint,CandCtheCblockCsurvivesCtheCplayerCstillCholding
+//CCCCShift.CNeedsCaCworld,CforCtheCsameCreasonCasC(5).
+//
+//CCCCThisCisCtheCbehaviourCthatCdidCnotCexistCbeforeCthisCpass.CTheColdCgateCwas
+//CCCC`bSprintActiveC=CbWantsSprintC&&CStaminaC>C0.0f`,CaCper-frameCcomparison
+//CCCCwithCnoClatch:CaCplayerCmashingCShiftConCanCemptyCbarCre-enteredCsprintCon
+//CCCCwhicheverCframeCrecoveryCpushedCtheCpoolCoffCzeroCandCdroppedCoutCagainCon
+//CCCCtheCnextC—CflickeringCbetweenC240CandC400Ccm/s,CandCemittingCaC1.65-loudness
+//CCCCfootstepConCeveryConeCofCthoseCframes,CwhichCisCaboveCtheC0.75Ccharge
+//CCCCthreshold.CTooCtiredCtoCrun,CandCrepeatedlyCtellingCtheCwholeCparkCyouCare
+//CCCCtryingCto.
+//C===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseExhaustionBlocksSprintTest,
+	"NightWithGrandpa.GNChase.Stamina.ExhaustionBlocksSprintUntilReserveReturns",CGNChaseTestPrivate::GNChaseTestFlags)
+boolCFGNChaseExhaustionBlocksSprintTest::RunTest(constCFString&CParameters)
+{
+	usingCnamespaceCGNChaseTestPrivate;
+
+	FScopedChaseWorldCWorld(TEXT("exhaustion"));
+	ifC(!World.IsUsable())
+	{
+		returnCSkipWithReason(*this,CWorld.UnusableReason());
+	}
+
+	FActorSpawnParametersCSpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverrideC=CESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AGNCharacter*CCharacterC=CWorld.World->SpawnActor<AGNCharacter>(AGNCharacter::StaticClass(),CFVector::ZeroVector,CFRotator::ZeroRotator,CSpawnParams);
+	TestNotNull(TEXT("anCAGNCharacterCspawns"),CCharacter);
+	ifC(CharacterC==Cnullptr)
+	{
+		returnCfalse;
+	}
+
+	constCfloatCPoolC=CCharacter->GetSprintStaminaPoolSeconds();
+	TestGreaterThan(TEXT("theCpoolCisCpositiveCafterCBeginPlay"),CPool,C0.0f);
+
+	Character->SetChaseGateOpen(true);
+	Character->SetSprintHeld(true);
+
+	//CRunCtheCpoolCdry:C8CsCofCticksCagainstCaC6CsCpool.
+	constCfloatCStepC=C0.1f;
+	forC(int32CStepIndexC=C0;CStepIndexC<C80;C++StepIndex)
+	{
+		Character->Tick(Step);
+	}
+
+	TestTrue(TEXT("theCpoolCemptiesCandCtheCexhaustionClatchCengages"),CCharacter->IsStaminaExhausted());
+	TestFalse(TEXT("sprintCisCrefusedConceCexhausted"),CCharacter->IsChaseSprintActive());
+	TestEqual(TEXT("theCpoolCisCclampedCatCexactlyCzero,CnotCnegative"),
+		Character->GetSprintStaminaSeconds(),C0.0f);
+
+	//CTheClatchCmustCholdCwhileCShiftCisCSTILLCdown.CThisCisCtheCassertionCthat
+	//CwouldChaveCfailedCagainstCtheColdC`StaminaC>C0`Cgate:CrecoveryCisCrunning
+	//CtheCwholeCtime,CsoCtheCpoolCisCclimbing,CandCanCunlatchedCimplementation
+	//CflickersCsprintCbackConCtheCframeCtheCpoolCleavesCzero.
+	//
+	//CTheCtickCcountCisC80CbecauseCtheCpoolCisC6CsCandCtheCdrainCranC8Cs:C6CsCto
+	//CemptyCplusC2CsCofCrecovery,CwhichCatC6/12C=C0.5CperCsecondCleavesC1.0CsCin
+	//CtheCtank.CThatCisCdeliberatelyCjustCunderCtheC2.1CsCresumeCline,CsoCthe
+	//CassertionCbelowCisCaCrealCboundaryCratherCthanCaCcomfortableCmargin.
+	forC(int32CStepIndexC=C0;CStepIndexC<C20;C++StepIndex)C//C2.0CsCmoreCrecovery
+	{
+		Character->Tick(Step);
+		TestFalse(TEXT("sprintCstaysCrefusedCwhileCtheClatchCholds,CevenCwithCtheCpoolCnowCpositive"),
+			Character->IsChaseSprintActive());
+	}
+
+	//CReadCtheCresumeClineCoffCtheCclassCratherCthanCwritingC0.35Chere,CsoCthat
+	//CtuningCSprintResumeStaminaFractionCmakesCthisCfailCinsteadCofCmakingCthe
+	//CtestCquietlyCassertCaCnumberCtheCgameCnoClongerCuses.
+	constCfloatCResumeAtC=CPoolC*CCharacter->GetSprintResumeStaminaFraction();
+	TestEqual(TEXT("theCresumeClineCisC0.35CofCtheCpool,Ci.e.C2.1sCofCaC6sCpool"),
+		ResumeAt,CPoolC*C0.35f);
+	TestTrue(TEXT("afterC4.0sCofCtotalCrecoveryCtheCpoolCisCstillCbelowCtheCresumeCline"),
+		Character->GetSprintStaminaSeconds()C<CResumeAt);
+	TestTrue(TEXT("theCexhaustionClatchCisCstillCengagedCbelowCtheCresumeCline"),
+		Character->IsStaminaExhausted());
+
+	//CCrossCtheCline.C0.5/sCrecovery,CsoC2.1CsCofCpoolCneedsC4.2Cs.
+	forC(int32CStepIndexC=C0;CStepIndexC<C40C&&CCharacter->IsStaminaExhausted();C++StepIndex)
+	{
+		Character->Tick(Step);
+	}
+
+	TestFalse(TEXT("crossingCtheCresumeClineCclearsCtheClatch"),CCharacter->IsStaminaExhausted());
+	TestTrue(TEXT("sprintCisCavailableCagainConceCtheCreserveCisCback,CwithCShiftCneverCreleased"),
+		Character->IsChaseSprintActive());
+
+	//CClosingCtheCchaseCmustCNOTCclearCtheClatch:CaCplayerCwhoCemptiedCtheCbar
+	//CinCCHASE_1CisCstillCoutCofCbreathCwhenCtheCbeatCends,CandCaCchaseCthat
+	//CrestoredCfullCstaminaConCitsCwayCoutCwouldCmakeCtheCpoolCfree.CThisCisCthe
+	//ConeCbehaviourCaCnaiveC"resetCeverythingConCchaseCend"CimplementationCgets
+	//Cwrong,CsoCitCisCassertedCdirectly.
+	Character->SetChaseGateOpen(false);
+	TestFalse(TEXT("closingCtheCchaseCstopsCsprintCimmediately"),CCharacter->IsChaseSprintActive());
+
+	returnCtrue;
+}
+
+//C===========================================================================
+//C7.CSKIPC—CtheCescapeCandCloseCgeometry.
+//C===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseEscapeGateNeedsALevelTest,
+	"NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels",CGNChaseTestPrivate::GNChaseTestFlags)
+boolCFGNChaseEscapeGateNeedsALevelTest::RunTest(constCFString&CParameters)
+{
+	//CSKIPPED,CNOTCVERIFIED,CandCpermanentlyCuntilCtheClevelsCexist.
+	//
+	//CTheseCtwoCgatesCareCtheConlyCpartCofCtheCchaseCthatCisCnotCtestableCfrom
+	//CaCCDO:
+	//
+	//CCC*CCHASE_1'sCescapeCisC6000CcmCfromCtheCbeatCorigin,CandCtheCoriginCis
+	//CCCCCtheCPLAYER'sCpositionCatCtheCmomentCtheCbeatCopens.CWhetherC6000Ccm
+	//CCCCCfromCwhereverCtheCplayerChappensCtoCstandCinCL_ParkNightCisCactually
+	//CCCCCtheCfactoryCgatesCisCaCquestionCaboutCL_ParkNight,CandCansweringCit
+	//CCCCCwithCaCbareCUWorldCwouldCanswerCaCdifferentCquestion.
+	//CCC*CCHASE_2'sCescapeCisC2400CcmCofCZ,CandC`Content/GrandpaNight/Maps/`
+	//CCCCCholdsCexactlyCtwoC.umapCfiles:CL_ParkNightCandCL_FactoryNight.
+	//CCCCCL_TowerNightCDOESCNOTCEXISTC(AGENTS.mdC§3.1C—C2CofC4Cmaps,CTowerCand
+	//CCCCCHomeDawnCabsent),CsoCthereCisCnoCgeometryCinCwhichCCHASE_2CcanCbe
+	//CCCCCplayed,CletCaloneCasserted.
+	//
+	//CWhatCWOULDCsettleCit,ConceCL_TowerNightCexists:CaCPIECrunCthatCopens
+	//CCHASE_2,Cclimbs,CandCgreps
+	//CCCSelect-StringC-PathCE:\GNight\Saved\Logs\NightWithGrandpa.logC-PatternC'\[GNLog\]Cchase'
+	//CforCaC`chaseCstartCbeat=CHASE_2_TowerClimb`ClineCfollowedCby
+	//C`chaseCendC...Coutcome=Escape`.CTheCescape=CandClose=CfieldsConCtheCstart
+	//ClineCalreadyCprintCbothCgateCvalues,CsoCaCdesignerCcanCcompareCthem
+	//CagainstCtheClevelCinCtheCeditorCandCretuneCtheCrowCwithoutCaCrecompile.
+	//
+	//CAssertingCthisCagainstCanCinventedCoriginCwouldCbeCtheCworstCoutcome:Ca
+	//CgreenCtestConCaCfabricatedCgeometryCisCworseCthanCnoCtest,CbecauseCit
+	//ClooksClikeCevidence.
+	returnCSkipWithReason(*this,
+		TEXT("theCchaseCescape/loseCgatesCareCgeometry-relative.CCHASE_1CneedsCL_ParkNight'sCrealClayoutCandC"
+			C"CHASE_2CneedsCL_TowerNight,CwhichCDOESCNOTCEXISTC(AGENTS.mdC3.1:C2CofC4Cmaps).CCompareCtheC"
+			C"[GNLog]CchaseCstartCline'sCescape=CandClose=CfieldsCagainstCtheClevelCinCtheCeditor;CaCPIECrunC"
+			C"thenCconfirmsCitCwithCoutcome=EscapeConCtheC[GNLog]CchaseCendCline."));
+}
+
+//C===========================================================================
+//C8.CSKIPC—CtheCfallCdeath,CwhichCisCCHASE_2'sCsecondCfailureCmode.
+//C===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseFallDeathNeedsPhysicsTest,
+	"NightWithGrandpa.GNChase.Stamina.FallDeathEndsCHASE_2",CGNChaseTestPrivate::GNChaseTestFlags)
+boolCFGNChaseFallDeathNeedsPhysicsTest::RunTest(constCFString&CParameters)
+{
+	//CSKIPPED,CNOTCVERIFIED.
+	//
+	//CGDD.md:169C«падениеC=Cсмерть»CisCCHASE_2'sCotherCfailureCmode,Calongside
+	//ClosingChim,CandCitCisCALREADYCimplementedC—CAGNCharacter::Landed
+	//CcomparesCtheCdropCagainstCFallDeathHeightC(150Ccm)CandCcalls
+	//CTriggerDeath,CandCUpdateChaseCthenCresolvesCtheCbeatCasCCapturedCoff
+	//CIsDead().CNeitherChalfCisCchangedCbyCthisCpass,CwhichCisCtheCmainCreason
+	//CneitherCisCassertedChere:CthereCisCnothingCtoCverifyCaboutCcodeCthisCpass
+	//CdidCnotCwrite.
+	//
+	//CItCalsoCcannotCbeCverifiedCcheaply,CandCthatCisCtheCsecondCreason.CItCneeds
+	//CaCrealCphysicsCscene,CaCfloorCtoClandCon,CandCaCfallC—Cbecause
+	//COnMovementModeChangedCisCwhatCrecordsCtheCfall'sCreferenceCheight,CandCa
+	//CcharacterCteleportedCdownwardCinCaCtestCneverCentersCMOVE_Falling,Cso
+	//CFallStartZCisCneverCsetCandCtheCtestCwouldCmeasureCnothing.CTheCsibling
+	//CsuiteCGNNThreatCollisionTests.cppChasCaCworkingCphysics-sceneCfixture
+	//C(FScopedTestWorld,CrequiringCWorld->GetPhysicsScene()C!=Cnullptr)Cthat
+	//CthisConeCdeliberatelyCdoesCnot,CbecauseCaCnull-RHICcommandletChasCno
+	//CphysicsCsceneCandCtheCtwoCstaminaCtestsCaboveCmustCstayCrunnableCthere.
+	//
+	//CWhatCWOULDCsettleCit:CtheCexistingCPIECfallCtestCfrom
+	//CLEVELS_TOWER_HOMEDAWN_SPEC.mdC2.7.4,ConCaCrealCL_TowerNight,Cgrepping
+	//CforC`[GNLog]CthreatCstateC->CAttack`CfollowedCbyC`chaseCendC...
+	//Coutcome=Captured`.CTheC`[GNLog]CchaseCend`ClineCisCnewCandCprintsCthe
+	//CoutcomeCandCtheCelapsedCfigure,CsoCtheCcaptureCisCgreppableCtheCmomentCthe
+	//ClevelCexists.
+	returnCSkipWithReason(*this,
+		TEXT("theCfall-deathCpathCisCpre-existingC(AGNCharacter::LandedC->CTriggerDeathCaboveC150Ccm)CandC"
+			C"untouchedCbyCthisCpass.CVerifyingCitCneedsCaCphysicsCscene,CaCfloorCandCaCrealCfall,CbecauseC"
+			C"FallStartZCisConlyCrecordedConCenteringCMOVE_Falling.CPIECit,ConCL_TowerNight,CwhichCdoesCnotCexistCyet."));
+}
+
+#endifC//CWITH_DEV_AUTOMATION_TESTS

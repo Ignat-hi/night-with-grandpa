@@ -1,0 +1,685 @@
+// Night with Grandpa — survival GameMode.
+// The loop: survive from midnight to 6 AM. Grandpa hunts by sound.
+// Flashlight at range scares him; light in his eyes up close kills you.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/GameModeBase.h"
+#include "GNGameTypes.h"
+#include "GrandpaNightGameMode.generated.h"
+
+class AGNCharacter;
+class AGNThreat;
+
+/**
+ * Where the night has got to.
+ *
+ * WHY THIS IS A NEW ENUM AND NOT A FLAG ON bNightOver
+ * ----------------------------------------------------
+ * `IsNightOver()` (GrandpaNightGameMode.h:45) has always been true for BOTH
+ * outcomes, because FinishNight() set it for both (GrandpaNightGameMode.cpp:185
+ * before this pass). That is exactly the gap the PIE harness reports at
+ * `_staging/build/verify_loop.py:1466-1467` ("IsNightOver() alone cannot tell a
+ * win from a loss") and again at :1585-1586, and it is why S20 and S24 each have
+ * to pair `is_night_over()` with `pawn.is_dead()` from the outside. A single
+ * bool cannot be a discriminator, so the state is a value.
+ *
+ * The four terminal beats and what each one is FOR:
+ *   Jumpscare — the scare. NOT terminal: the night is already lost, but the beat
+ *               still has to run, because the Grab one-shot it exists to show
+ *               needs real time on screen (Research/threat_anim_pie_2026-09-27.md
+ *               F9: SetState(Attack) used to hide Grandpa in the same frame the
+ *               lunge was issued).
+ *   Death     — the death beat is committed. Terminal for the beat chain.
+ *   Win       — survived to 6:00. Terminal.
+ *   Lose      — caught. Terminal, and mutually exclusive with Win.
+ *
+ * Death and Lose are two lines out of ONE transition on purpose. `state=Death`
+ * answers "is the death presentation committed?", `state=Lose` answers "what was
+ * the night's result?". They are different facts with different consumers — the
+ * death screen wants the first, a results/replay system wants the second — and
+ * the harness needs one greppable line each.
+ *
+ * Death does NOT persist as the reported state: CommitDeath sets it and then
+ * calls ResolveLose, which overwrites it, both inside one call chain. That is
+ * deliberate — being caught IS the loss, and collapsing them is what guarantees a
+ * single path to a single result. Death stays readable in two places, both of
+ * them deliberate: from inside OnDeathCommitted, which fires while the state is
+ * still Death, and in the `[GNLog] ... state=Death` line. Read
+ * GetNightOutcome() for the result; read GetTerminalState() for the phase.
+ *
+ * `bNightOver` remains the single RESULT latch and is deliberately not replaced
+ * by this enum: IsNightOver() is already public Blueprint API that the shipped
+ * Blueprint hooks and the harness both read, and changing its meaning would be a
+ * behaviour change. It keeps meaning "the night has a result".
+ */
+UENUM(BlueprintType)
+enum class EGNTerminalState : uint8
+{
+	/** The night is running. */
+	None		UMETA(DisplayName = "None (night running)"),
+	/** The scare beat is playing. Non-terminal. */
+	Jumpscare	UMETA(DisplayName = "Jumpscare (scare beat playing)"),
+	/** The death beat is committed; the night is lost. */
+	Death		UMETA(DisplayName = "Death (death beat committed)"),
+	/** Survived to 6:00. Terminal. */
+	Win			UMETA(DisplayName = "Win (survived to dawn)"),
+	/** Caught by Grandpa. Terminal. */
+	Lose		UMETA(DisplayName = "Lose (caught)")
+};
+
+/** The two chases of GDD §12 (GDD.md:166-170). None = no beat running. */
+UENUM(BlueprintType)
+enum class EGNChaseBeat : uint8
+{
+	None		UMETA(DisplayName = "None — no chase running"),
+	YardSprint	UMETA(DisplayName = "CHASE_1 — Phase 1 to 2, yard sprint to the factory gates"),
+	TowerClimb	UMETA(DisplayName = "CHASE_2 — Phase 3 to 4, vertical climb up the tower")
+};
+
+/** How a chase beat resolved. GDD.md:170 makes two of these losses. */
+UENUM(BlueprintType)
+enum class EGNChaseOutcome : uint8
+{
+	None		UMETA(DisplayName = "None — no chase has resolved yet"),
+	Escape		UMETA(DisplayName = "Escape — reached the gates / the top"),
+	LosesHim	UMETA(DisplayName = "Lost him — the gap grew past the limit"),
+	Timeout		UMETA(DisplayName = "Timeout — the beat ran out of time"),
+	Captured	UMETA(DisplayName = "Captured — he reached you")
+};
+
+/**
+ * Everything one chase beat needs, as data.
+ *
+ * A USTRUCT rather than a dozen named properties because the two beats are
+ * genuinely a TABLE — same columns, different values — and a table is the only
+ * shape in which "are CHASE_1 and CHASE_2 actually different beats?" is a
+ * question with an answer. AGrandpaNightGameMode::ChaseBeatRules is populated
+ * from the GDD in the constructor and is EditAnywhere, so a level can retune or
+ * add a beat with no recompile. GNChaseTests.cpp reads the CDO's array, so a
+ * designer changing a number here changes what the tests assert against: the
+ * test cannot drift from the design it is supposed to police.
+ */
+USTRUCT(BlueprintType)
+struct FGNChaseBeatRule
+{
+	GENERATED_BODY()
+
+	/** Game hour (0..6, 0 = midnight) at which this beat fires — the Phase 1->2
+	 *  and Phase 3->4 handoffs of GDD.md:168-169. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Chase")
+	float TriggerGameHour = 0.0f;
+
+	/** Seconds the beat lasts before it resolves as Timeout. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Chase")
+	float DurationSeconds = 20.0f;
+
+	/** The threat state this beat is DESIGNED around. Declared, logged and
+	 *  asserted — and deliberately NOT forced; see StartChaseBeat for why. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Chase")
+	EGNThreatState ExpectedThreatState = EGNThreatState::Charge;
+
+	/** Stamina pool in seconds for this beat. The two beats differ on purpose;
+	 *  see the header block on AGrandpaNightGameMode. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Chase")
+	float StaminaPoolSeconds = 6.0f;
+
+	/** Seconds of not-sprinting to refill the pool from empty. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Chase")
+	float StaminaRecoverySeconds = 12.0f;
+
+	/** Success gate as DISTANCE FROM THE BEAT'S ORIGIN, in cm. CHASE_1 is the
+	 *  yard — «через двор к воротам завода», GDD.md:168 — so it is a radius.
+	 *  CHASE_2 is the tower climb, so it is a HEIGHT and the horizontal term is
+	 *  ignored: the deck pitch is 420 cm (GNThreat.h:120), so 2400 cm is about
+	 *  six decks up. A zero height on a row is what tells the two shapes apart
+	 *  at runtime, which is why there is no second enum. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Chase")
+	float EscapeRadiusCm = 0.0f;
+
+	/** CHASE_2 only: how far up, in cm from the beat origin's Z, counts as
+	 *  escaped. Zero for a radial beat. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Chase")
+	float EscapeHeightCm = 0.0f;
+
+	/** GDD.md:170 «Провал погони если Дед потерял (дистанция + время)».
+	 *  Measured player-to-threat, NOT from the beat origin: it is HE who loses
+	 *  YOU. The two references are deliberately different, and the tension
+	 *  between them is the beat — run for the gates to escape, but not so far
+	 *  that you break contact. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Chase")
+	float LoseDistanceCm = 4500.0f;
+
+	/** Seconds the gap must stay open before it counts as losing him, so one
+	 *  bad corner cannot end a 20-second beat. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Chase")
+	float LoseGraceSeconds = 3.0f;
+};
+
+/**
+ * The night's RESULT, which is a strictly coarser thing than EGNTerminalState
+ * and is the only one of the two that never gets overwritten.
+ *
+ * It exists because Death is transient: CommitDeath sets Death and then calls
+ * ResolveLose, so the state a caller sees after the death chain finishes is Lose
+ * and never Death. A result screen that wants "did he make it" wants this, not
+ * the phase. Deriving it from EGNTerminalState is exact, not a guess — Win and
+ * Lose are both terminal and neither is ever replaced.
+ */
+UENUM(BlueprintType)
+enum class EGNNightOutcome : uint8
+{
+	/** The night is still running. */
+	None		UMETA(DisplayName = "None (night running)"),
+	/** Reached 6:00. */
+	Survived	UMETA(DisplayName = "Survived to dawn"),
+	/** Caught by Grandpa. */
+	Caught		UMETA(DisplayName = "Caught")
+};
+
+/**
+ * Master of the night. Owns the clock, the phases and the rules.
+ */
+UCLASS()
+class GRANDPANIGHT_API AGrandpaNightGameMode : public AGameModeBase
+{
+	GENERATED_BODY()
+
+public:
+	AGrandpaNightGameMode();
+
+	/** Player access for the threat. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Player")
+	AGNCharacter* GetPlayerCharacter() const { return PlayerCharacter; }
+
+	// ======================================================================
+	// GDD §12 — ПОГОНИ. See the EGNChaseBeat / FGNChaseBeatRule docs above.
+	//
+	// OWNERSHIP, ARGUED. The GameMode owns the gate; the character owns the
+	// body. In order of weight:
+	//
+	//  1. The gate's VALUE is a level-design fact — which beat, at which hour,
+	//     for how long. This class is the only object already holding all three
+	//     inputs: the night clock (CurrentGameHour), the threat (Threat) and
+	//     the player (PlayerCharacter). A gate owned by the character can only
+	//     be raised by something outside, and "something outside" is exactly
+	//     what was missing: before this pass nothing in the module ever called
+	//     the setter, so the loudness axis topped out at walk 0.55 against a
+	//     ChargeHearingThreshold of 0.75 and sprint was unreachable.
+	//  2. The competing owner was the character's own noise/stamina logic, and
+	//     it loses for a gameplay reason. GDD.md:41 makes sprint LOUD
+	//     («Бег (Shift) — на 120 м, почти самоубийство»): sprinting is what
+	//     CAUSES a charge, not what a chase is. If noise opened the chase,
+	//     every panicked sprint in the park would open a window and the beat
+	//     would become a symptom of the player's fear. Noise belongs to
+	//     AGNThreat and already works (GNThreat.cpp:700); untouched here.
+	//  3. Stamina stays in the character because stamina IS the body: its Tick
+	//     integrates the pool against DeltaSeconds and writes MaxWalkSpeed.
+	//     Hoisting it would create a second per-frame writer of body state —
+	//     a larger version of the bug being fixed.
+	//
+	// ONE WRITER. StartChaseBeat/EndChaseBeat are the only callers of
+	// AGNCharacter::SetChaseGateOpen, and that is the only writer of
+	// bChaseGateOpen. There is deliberately no BlueprintCallable on this half:
+	// a chase a level can open two different ways is a chase no test can
+	// reproduce, which is the exact shape of the flag that was dead.
+	// ======================================================================
+
+	/** The beat table. Two rows by default, from GDD §12. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Chase")
+	TArray<FGNChaseBeatRule> ChaseBeatRules;
+
+	/** True while a beat is running. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Chase")
+	bool IsChaseActive() const { return ActiveChaseBeat != EGNChaseBeat::None; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Chase")
+	EGNChaseBeat GetActiveChaseBeat() const { return ActiveChaseBeat; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Chase")
+	EGNChaseOutcome GetLastChaseOutcome() const { return LastChaseOutcome; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Chase")
+	EGNChaseBeat GetLastChaseBeat() const { return LastChaseBeat; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Chase")
+	float GetChaseElapsedSeconds() const { return ChaseElapsedSeconds; }
+
+	/** 0..1 through the running beat, for a chase HUD timer. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Chase")
+	float GetChaseProgress() const;
+
+	/** Player-to-threat distance right now, 0 when either actor is absent. One
+	 *  function rather than two expressions, because the chase log lines and
+	 *  the Lose test both read it and must not be able to disagree. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Chase")
+	float GetChaseContactDistance() const;
+
+	/** The rule row for a beat, or nullptr when the level authored none. Public
+	 *  so GNChaseTests.cpp walks the same accessor the runtime does — that is
+	 *  what stops the test asserting against a fiction.
+	 *
+	 *  Deliberately NOT a UFUNCTION. Blueprint cannot return a pointer to a
+	 *  USTRUCT, and UHT rejects the declaration outright ("Inappropriate '*'
+	 *  on variable of type 'FGNChaseBeatRule', cannot have an exposed pointer
+	 *  to this type"). Nothing in Blueprint needs it: the beat table is
+	 *  authored as data, and C++ is the only consumer. */
+	const FGNChaseBeatRule* FindChaseBeatRule(EGNChaseBeat Beat) const;
+
+	/** Opens a beat. Public, and C++-only by design: the night clock calls it
+	 *  automatically, and a level with a bespoke trigger can call it too, but
+	 *  there is exactly one entry and therefore exactly one writer of the
+	 *  character's gate.
+	 *
+	 *  Why the threat's state is DECLARED and not FORCED. GDD.md:168 puts
+	 *  CHASE_1 in Charge and GDD.md:169 has CHASE_2 following up a ladder.
+	 *  AGNThreat::SetState is private to GNThreat.cpp — outside this change set
+	 *  — and forcing it would be wrong anyway: a chase that dragged the AI into
+	 *  Charge by fiat would delete the noise ladder the stealth game runs on,
+	 *  and would make a chase reachable by a completely silent player. So the
+	 *  mapping is data, GNChaseTests.cpp asserts it, and the [GNLog] chase
+	 *  lines print the threat's ACTUAL state beside it — strictly more useful
+	 *  than a forced state, because a mismatch between "the beat wanted" and
+	 *  "he actually did" is exactly what a PIE run needs to see. */
+	void StartChaseBeat(EGNChaseBeat Beat);
+
+	/** Closes a beat and records how it went. The only caller of
+	 *  AGNCharacter::SetChaseGateOpen(false). */
+	void EndChaseBeat(EGNChaseOutcome Outcome);
+
+	/** Fired at the end of StartChaseBeat, AFTER the [GNLog] chase start line.
+	 *
+	 *  Why an event and not a log-only path: the beat table is data, so a level
+	 *  that wants a stinger, a camera move or a Sequencer cue on a specific beat
+	 *  should not have to edit C++. The evidence line is printed first so a
+	 *  Blueprint that reacts cannot precede the log entry it is reacting to. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Chase")
+	void OnChaseBeatStarted(EGNChaseBeat Beat);
+
+	/** Fired at the end of EndChaseBeat, AFTER the [GNLog] chase end line, with
+	 *  the beat that just closed and how it resolved. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Chase")
+	void OnChaseBeatResolved(EGNChaseBeat FinishedBeat, EGNChaseOutcome Outcome);
+
+	/** The chase half of Tick, split from the trigger half because the triggers
+	 *  are two comparisons against the clock that must run every frame while
+	 *  the update only does work while a beat is open. */
+	void CheckChaseTriggers();
+	void UpdateChase(float DeltaSeconds);
+
+	/** Stable, greppable beat name, mirroring GNThreat.cpp's GNThreatStateName.
+	 *  Same reason: UEnum::GetValueAsString resolves StaticEnum<T>(), which
+	 *  does not link in this module, and a hand-rolled table pins one string
+	 *  per beat for the PIE evidence. */
+	static const TCHAR* GNChaseBeatName(EGNChaseBeat Beat);
+
+	/** --- Night clock --- */
+	// One real minute = one game hour by default (6-minute nights, FNAF pace).
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Night")
+	float RealSecondsPerGameHour = 60.0f;
+
+	/** Current game hour, 0..6 where 0 = midnight. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Night")
+	float GetCurrentGameHour() const { return CurrentGameHour; }
+
+	/** Normalized night progress 0..1 for UI. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Night")
+	float GetNightProgress() const;
+
+	/** True once the clock passes 6 AM — the sun rises, you won. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Night")
+	bool IsNightOver() const { return bNightOver; }
+
+	/**
+	 * Where the night has got to. This is the discriminator IsNightOver() is
+	 * not: a win is Win, a caught death is Death-then-Lose, and None means the
+	 * night is still running.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Terminal")
+	EGNTerminalState GetTerminalState() const { return TerminalState; }
+
+	/**
+	 * The night's result, and the read a results screen should use.
+	 *
+	 * IsNightOver() cannot answer this — it is true for both outcomes — which is
+	 * the gap the PIE harness names at verify_loop.py:1466-1467 and :1585-1586,
+	 * where S20 and S24 each have to pair it with pawn.is_dead() from outside.
+	 * This is that discriminator, on the inside.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Terminal")
+	EGNNightOutcome GetNightOutcome() const;
+
+	/** Real seconds of night elapsed, accumulated from the same DeltaSeconds as
+	 *  CurrentGameHour. Reported in every terminal log line so a logged
+	 *  `elapsed_s` can be checked against RealSecondsPerGameHour * 6.
+	 *  A second accumulator rather than CurrentGameHour * RealSecondsPerGameHour
+	 *  because the rate is EditAnywhere and is changed mid-night by the PIE
+	 *  harness (verify_loop.py:1518-1519), which would make the derived figure
+	 *  disagree with the wall clock it is supposed to describe. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Night")
+	float GetNightElapsedSeconds() const { return NightElapsedSeconds; }
+
+	/** --- Terminal states: jumpscare, death, win, lose --- */
+
+	/**
+	 * Length of the scare beat, in seconds.
+	 *
+	 * 0.8 s is the Grab sequence's own length: the beat exists to give that
+	 * one-shot time to render (threat_anim_pie_2026-09-27.md F9), so it must not
+	 * be shorter than the clip. AGENTS.md §3.2 records Grab as 24 frames at
+	 * 30 fps = 0.80 s, and §6 step 3 of that diagnosis lists `len=0.80s` as the
+	 * value the runtime log must print.
+	 * UNVERIFIED: 0.80 s, because threat_anim_pie_2026-09-27.md §8 still marks
+	 * the sequence lengths as unmeasured from the binaries. What would settle
+	 * it: the `len=` field of the `[GNLog] threat anim play` line for
+	 * GN_Grandpa_Anim_GN_Endo_GN_Grab in one PIE run. If it comes out at a
+	 * different length, set this to that length — nothing else in the code
+	 * depends on the value.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Terminal", meta = (ClampMin = "0.05", Units = "s"))
+	float JumpscareDuration = 0.8f;
+
+	/** How long the screen stays black once the death beat lands. 1.2 s is the
+	 *  fade-to-black the death-screen spec names (ui_spec_2026-09-27.md §3.5
+	 *  "Timing: fade to black over 1.2 s"), and that document is explicit that
+	 *  the 1.2 s is load-bearing: cutting instantly throws the scare away. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Terminal", meta = (ClampMin = "0.0", Units = "s"))
+	float DeathFadeToBlackSeconds = 1.2f;
+
+	/** Clip played on the scare. A real member of the 51-file
+	 *  Audio/Generated/ batch, registered in UGNAudioDirector's whitelist at
+	 *  GNAudioDirector.cpp:195, so ResolveClip() will find it.
+	 *  GDD.md:46 asks for «белый шум, красный экран» on death. */
+	/** Default set in the constructor, not here: a UPROPERTY FName default is
+	 *  parsed by UHT out of the header text, and `FName(TEXT("..."))` is a
+	 *  constructor call rather than a literal it can round-trip. Every other
+	 *  tunable in this class is a plain scalar literal for the same reason. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Terminal")
+	FName JumpscareStingerClip;
+
+	/** Trim on the scare clip, in dB. 0.0 is not a neutral guess: it is what
+	 *  UGNAudioDirector::BuildStateMix already asks for on EGNThreatAudioState::
+	 *  Attack (GNAudioDirector.cpp:443-444), which records that the file is
+	 *  normalised on measured true peak to -1.50 dBTP and adding trim would only
+	 *  throw that headroom away. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Terminal", meta = (ClampMin = "-24.0", ClampMax = "12.0"))
+	float JumpscareStingerGainDb = 0.0f;
+
+	/** True while the scare beat is playing. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Terminal")
+	bool IsJumpscarePlaying() const { return TerminalState == EGNTerminalState::Jumpscare; }
+
+	/** Seconds into the scare beat, 0 when no beat is running. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Terminal")
+	float GetJumpscareElapsed() const { return JumpscareElapsed; }
+
+	/** Seconds left on the scare beat, 0 when no beat is running. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Terminal")
+	float GetJumpscareRemaining() const;
+
+	/**
+	 * Starts the scare beat. Idempotent: the second call in the same night is
+	 * refused and the refusal is logged, because a caller that cannot tell
+	 * whether it already fired is exactly the caller that will fire twice.
+	 *
+	 * This is BlueprintCallable because a level's chase trigger is a legitimate
+	 * second entry point. The three resolvers below deliberately are NOT.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Terminal")
+	void BeginJumpscare(FName Trigger);
+
+	/**
+	 * Commits the death beat. Reached two ways: by the scare beat's hand-off
+	 * (the normal path) or directly, when there is no beat to hand off from.
+	 */
+	void CommitDeath(FName Trigger);
+
+	/**
+	 * Records the night's result as Survived and broadcasts OnNightSurvived.
+	 *
+	 * NOT BlueprintCallable, and not for a UHT reason: a win must not be
+	 * declarable from a Blueprint. The only legal source of a win is the dawn
+	 * timer reaching 6:00, and a callable that ends the night on demand is an
+	 * outcome a level can fake. The public getter above is the read side; this is
+	 * deliberately write-only from C++.
+	 */
+	void ResolveWin(FName Trigger);
+
+	/** Records the night's result as Caught and broadcasts OnNightFailed. Same
+	 *  no-Blueprint reasoning as ResolveWin. */
+	void ResolveLose(FName Trigger);
+
+	/** --- Notifications from the character --- */
+	void NotifyFlashlightToggled(bool bOn, FVector PlayerLocation, FVector PlayerForward);
+
+	/**
+	 * The player died. Starts the scare beat rather than ending the night on the
+	 * spot — see the note in the .cpp for why the scare has to have a length.
+	 */
+	void NotifyPlayerDied();
+
+	/** Grandpa reports his state for audio/UI layer. */
+	void NotifyThreatStateChanged(EGNThreatState NewState);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Night")
+	void OnThreatStateChanged(EGNThreatState NewState);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Night")
+	void OnNightSurvived();
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Night")
+	void OnNightFailed();
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Night")
+	void OnGameHourPassed(int32 Hour);
+
+	/**
+	 * The scare beat has begun. The presentation hook for the future
+	 * jumpscare screen: this is where letterbox, the antag.png face and the
+	 * input lock belong. DurationSeconds is passed in so the screen can time
+	 * itself without polling.
+	 *
+	 * C++ has already done its half before this fires — camera snapped, red fade
+	 * started, stinger queued — so a Blueprint that implements nothing still
+	 * gets a real beat. See the ordering note in the .cpp.
+	 */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Terminal")
+	void OnJumpscareStarted(float DurationSeconds);
+
+	/**
+	 * The death beat is committed. Distinct from OnNightFailed, which is the
+	 * night's RESULT: the death screen wants this one, and it fires once, on the
+	 * hand-off out of the scare.
+	 */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Terminal")
+	void OnDeathCommitted();
+
+protected:
+	// Test-only accessor for the protected Tick, for the terminal-state and
+	// dawn-timer clock contracts. See Tests/GNTestAccessors.h.
+	#if WITH_DEV_AUTOMATION_TESTS
+	friend struct FGNGameModeTestAccessor;
+	#endif
+
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+
+	/** Grandpa class to spawn (set per-phase in level, or via SpawnThreat). */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Threat")
+	TSubclassOf<AGNThreat> ThreatClass;
+
+	/** Where Grandpa starts the phase. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Threat")
+	FVector ThreatSpawnLocation = FVector::ZeroVector;
+
+	/** Navmesh snap radius (cm) for the spawn point. Grandpa's only movement
+	 *  primitive is MoveToLocation, which fails from an off-navmesh point, so a
+	 *  spawn that lands a few cm inside a floor would leave him unable to walk
+	 *  at all. Projected onto the navmesh before spawning; the raw request is
+	 *  used unchanged if the projection fails. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Threat")
+	float ThreatSpawnNavSnapRadius = 200.0f;
+
+	/** How close Grandpa must be for the "close" audio tier. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Audio")
+	float CloseProximityDistance = 1200.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Audio")
+	float NearProximityDistance = 3600.0f;
+
+	/** Audio/UI tier for Grandpa's distance, resolved from the two properties
+	 *  above. LIVE as of this wiring: the two were UPROPERTY(EditAnywhere) with
+	 *  no BlueprintReadOnly and zero C++ readers, which made them decorative
+	 *  while LEVELS_TOWER_HOMEDAWN_SPEC.md §2.7.2/§3.7.2 built two per-level
+	 *  tables around setting them. EGNProximity already had the correct tier
+	 *  semantics (GNGameTypes.h) and only the reader was missing.
+	 *  Returns Far when either actor is absent, so it is safe to poll from
+	 *  anywhere. Caller: the audio Blueprint, and RefreshProximityTier() below. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Audio")
+	EGNProximity GetProximityTier() const;
+
+	/** Last tier broadcast, so the audio layer only reacts on a change. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Audio")
+	EGNProximity GetCurrentProximityTier() const { return CurrentProximityTier; }
+
+	/** Fired only when the tier actually changes. Mirrors the existing
+	 *  OnThreatStateChanged pattern rather than adding a per-frame event. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Audio")
+	void OnProximityTierChanged(EGNProximity NewTier);
+
+private:
+	void SpawnThreat();
+	void FinishNight(bool bSurvived);
+	void CheckHourBoundary();
+
+	// --- GDD §12 chase state (see the ownership block in the public section) ---
+
+	EGNChaseBeat ActiveChaseBeat = EGNChaseBeat::None;
+	EGNChaseBeat LastChaseBeat = EGNChaseBeat::None;
+	EGNChaseOutcome LastChaseOutcome = EGNChaseOutcome::None;
+	float ChaseElapsedSeconds = 0.0f;
+
+	/** Seconds the player-to-threat gap has been over the rule's LoseDistanceCm.
+	 *  Compared against LoseGraceSeconds, so one bad corner cannot end a
+	 *  20-second beat. */
+	float ChaseOutOfContactSeconds = 0.0f;
+
+	/** Where the beat began. The escape gate is measured from HERE, while the
+	 *  lose gate is measured from the threat — two different references on
+	 *  purpose, and the tension between them is the beat. */
+	FVector ChaseOrigin = FVector::ZeroVector;
+
+	/** Index-keyed record of which rows have already fired, so a trigger hour
+	 *  cannot fire twice and adding a third row to ChaseBeatRules needs no new
+	 *  member. A level retires a beat by setting its TriggerGameHour negative. */
+	TArray<bool> ChaseBeatsFired;
+
+	/** Re-reads GetProximityTier() and fires OnProximityTierChanged on a change.
+	 *  Gives the two distance properties a real C++ reader; call sites are
+	 *  NotifyThreatStateChanged and Tick. */
+	void RefreshProximityTier();
+
+	/** Advances the scare beat and hands off to CommitDeath when it runs out.
+	 *  Called from Tick ABOVE the night-over early-out, because its hand-off is
+	 *  the one thing that must still happen after the night has a result. */
+	void TickJumpscare(float DeltaSeconds);
+
+	/** Stops any live AGNShotDirectorActor cutscene and returns the view target
+	 *  and the input, so a dying player is never left inside a cinematic.
+	 *  Returns true if a cutscene was actually running. */
+	bool ClearLiveCutscene();
+
+	/** The camera half of the scare: snap the view onto Grandpa, then fade the
+	 *  screen red. Every step is guarded and every skip is logged, because a
+	 *  jumpscare that silently does nothing is the failure this whole beat
+	 *  exists to remove. */
+	void PlayJumpscareCameraAction();
+
+	/** Fades from whatever the fade currently is to black over
+	 *  DeathFadeToBlackSeconds. The 1.2 s comes from ui_spec_2026-09-27.md §3.5. */
+	void PlayDeathFadeToBlack();
+
+	/** Queues JumpscareStingerClip on the project's audio director. */
+	void PlayJumpscareStinger();
+
+	/**
+	 * True when there is no world, or the world is being dismantled.
+	 *
+	 * UWorld::bIsTearingDown is public (Engine/Classes/Engine/World.h:1347, under
+	 * the `public:` at :1323) and the module already reads it —
+	 * GNShotDirector.cpp:142 and :439 both guard on it — so this is the
+	 * project's own established teardown test, not a new one.
+	 */
+	bool IsWorldUnavailable() const;
+
+	/** Stable, greppable name per state. Deliberately a hand-rolled table, not
+	 *  UEnum::GetValueAsString, for the same reason GNThreat.cpp:26-37 has one:
+	 *  that template resolves StaticEnum<T>(), which does not link in this
+	 *  module, and a fixed string per state is what makes the log evidence
+	 *  stable across a UHT rename.
+	 *
+	 *  The table itself is a file-static free function in the .cpp, under a
+	 *  DIFFERENT name. A file-static function called GNTerminalStateName would be
+	 *  shadowed by this member inside every method of this class, so the member
+	 *  body would resolve the unqualified call to itself and recurse forever. */
+	static const TCHAR* GNTerminalStateName(EGNTerminalState State);
+
+	/**
+	 * THE evidence line. One per transition, never per frame.
+	 *
+	 * The format is a contract, not a style. `_staging/build/verify_loop.py:1505-1506`
+	 * counts a night as won by `"OnNightSurvived" in l or "night survived" in l.lower()`
+	 * and a night as lost by `"OnNightFailed" in l or "night failed" in l.lower()`
+	 * — note that the second test is a raw substring on the lower-cased line, NOT
+	 * whitespace-insensitive (that is LogCursor.has() at :323-324, which S21 does
+	 * not use). So the prose half must be lower-case AND space-separated, and the
+	 * event-name half must keep its exact casing. Both are emitted, so either
+	 * test can pass.
+	 *
+	 * Every line carries the four things the brief asks for: the state, the
+	 * trigger, the elapsed night time (game hour AND real seconds) and the
+	 * outcome.
+	 */
+	void LogTerminal(EGNTerminalState State, const TCHAR* Trigger, const TCHAR* Outcome) const;
+
+	/** One line for every refused transition. A guard that fires silently is
+	 *  indistinguishable from a guard that is not there, and the whole point of
+	 *  these latches is that they are load-bearing. */
+	void LogTerminalRefused(const TCHAR* What, const TCHAR* Reason) const;
+
+	float CurrentGameHour = 0.0f;
+
+	/** Real seconds of night, accumulated alongside CurrentGameHour. */
+	float NightElapsedSeconds = 0.0f;
+
+	/** The night's RESULT latch. True for a win and for a loss alike; see the
+	 *  enum comment for why GetTerminalState() exists alongside it. */
+	bool bNightOver = false;
+
+	/** The death path has run once. Re-entrancy latch for NotifyPlayerDied,
+	 *  which the character's own TriggerDeath already calls AND which
+	 *  GNThreat::SetState(Attack) calls again (GNThreat.cpp:480-487) — two
+	 *  callers, one night. */
+	bool bNotifiedDeath = false;
+
+	/** True once a non-positive RealSecondsPerGameHour has been reported, so the
+	 *  warning is a single line per night rather than 60 of them. */
+	bool bLoggedBadClockRate = false;
+
+	int32 LastAnnouncedHour = 0;
+
+	EGNProximity CurrentProximityTier = EGNProximity::Far;
+
+	EGNTerminalState TerminalState = EGNTerminalState::None;
+
+	/** Seconds into the scare beat. Reset to 0 by BeginJumpscare and left there
+	 *  once the beat is over, so a stale value cannot be read as a running one. */
+	float JumpscareElapsed = 0.0f;
+
+	UPROPERTY()
+	TObjectPtr<AGNThreat> Threat;
+
+	UPROPERTY()
+	TObjectPtr<AGNCharacter> PlayerCharacter;
+};

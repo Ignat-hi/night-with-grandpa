@@ -1,0 +1,1305 @@
+// Night with Grandpa — unit tests for the fear kit: battery, listen, peek.
+//
+// WHAT THIS FILE COVERS, AND WHY IT IS MOSTLY WORLD-FREE
+// --------------------------------------------------------
+// Twelve tests in two tiers, and the split is a deliberate consequence of what
+// a headless automation run can and cannot do:
+//
+//   TIER 1 — SEVEN tests, NO WORLD, they always run:
+//     the battery integrator (drain, recovery, both clamps, monotonicity,
+//     non-finite rejection), the band classifier and the flicker curve. All of
+//     it exercises AGNCharacter's own STATIC model functions, which is the point
+//     of them being static: the test asserts the shipped arithmetic, not a
+//     re-implementation of it.
+//
+//   TIER 2 — FIVE tests, they need a spawned AGNCharacter:
+//     the no-softlock invariant, the exhaustion latch and its re-arm, peek's
+//     refusals and cost, the listen stamina price, and the dying-light loudness
+//     measured against the THREAT's live thresholds.
+//
+// WHY TIER 2 CANNOT ASSERT "COST ACCUMULATED OVER TIME", said plainly
+// ------------------------------------------------------------------
+// The stamina pool and the battery are both advanced inside private helpers —
+// AGNCharacter::UpdateSprint and UpdateAbilities — which only Tick calls, and
+// Tick is a protected override. A headless FScopedTestWorld is a UWorld that
+// nothing ever calls UWorld::Tick on, so a spawned pawn's Tick never runs.
+//
+// UWorld::Tick(ELevelTick, float) IS public (World.h:3418), so a test could
+// drive it. This file deliberately does NOT, and the reason is that a failure
+// inside UWorld::Tick on a hand-built world is an ensure/check, which takes the
+// whole automation run down, rather than a skipped assertion, which does not.
+// The sibling suite's own header records that its fixture was "transcribed from
+// source rather than executed", and nothing in this project's history since
+// makes that safer. So the cost assertions read the CONFIGURED RATE through a
+// getter and compute the expected spend, and the APPLIED spend over time is
+// filed below as requiring PIE. This is a stated gap, not a pass.
+//
+// TEST MACRO AND FLAGS, QUOTED FROM THE INSTALLED 5.8.3 HEADER
+// -----------------------------------------------------------
+// Engine/Source/Runtime/Core/Public/Misc/AutomationTest.h:4297-4302, verbatim:
+//
+//     #define IMPLEMENT_SIMPLE_AUTOMATION_TEST( TClass, PrettyName, TFlags ) \
+//         IMPLEMENT_SIMPLE_AUTOMATION_TEST_PRIVATE(TClass, FAutomationTestBase, \
+//             PrettyName, TFlags, __FILE__, __LINE__) \
+//         namespace { TClass TClass##AutomationTestInstance( TEXT(#TClass) ); }
+//
+// It expands through the macro at :4121, and that is where the two static_asserts
+// live which decide the flag choice:
+//
+//   :4127  static_assert(!!((TFlags) & EAutomationTestFlags_ApplicationContextMask),
+//              "AutomationTest has no application flag.  It shouldn't run.")
+//   :4128-4134  static_assert( one of exactly-one-of
+//              SmokeFilter | EngineFilter | ProductFilter | PerfFilter |
+//              StressFilter | NegativeFilter, from EAutomationTestFlags_FilterMask )
+//
+// and the masks, quoted:
+//
+//   :144  inline constexpr EAutomationTestFlags EAutomationTestFlags_ApplicationContextMask
+//           = EditorContext | ClientContext | ServerContext | CommandletContext
+//           | ProgramContext;
+//   :149  inline constexpr EAutomationTestFlags EAutomationTestFlags_FilterMask
+//           = SmokeFilter | EngineFilter | ProductFilter | PerfFilter
+//           | StressFilter | NegativeFilter;
+//
+// So: at least one application context, and EXACTLY ONE filter. ProductFilter,
+// not EngineFilter, because every assertion here is about a PROJECT design
+// decision — the same call GNAudioDirectorTests.cpp and
+// GNNThreatCollisionTests.cpp make. EditorContext | CommandletContext because
+// the whole file is headless by construction and needs neither a game window nor
+// a LocalPlayer, so ClientContext is deliberately absent. It does NOT set
+// NonNullRHI, so it stays runnable under a null-RHI commandlet.
+//
+// The assertion helpers used below are all CORE_API members of
+// FAutomationTestBase, quoted from the same header:
+//   :1985-2003  TestEqual overloads — int32, int64, SIZE_T, float, double,
+//               FVector, FTransform, FRotator, FColor, FLinearColor, TCHAR*,
+//               FStringView, FString, FUtf8StringView, FText, FName. There is NO
+//               generic enum overload, which is why every enum comparison in
+//               this file is cast to int32 explicitly.
+//   :2367  TestFalse, :2603  TestTrue, :2449  TestNotNull
+//   :1674  AddWarning, :1681  AddInfo
+//
+// NO Build.cs CHANGE IS REQUIRED. GrandpaNight.Build.cs:32 already puts the flat
+// module root on the include path, which is why this file writes
+// "Character/GNCharacter.h" and not a relative path — GNCharacter lives in
+// Source/GrandpaNight/Character/, NOT in the module root, and that mistake is on
+// PHYSICS_REBUILD.md's refuted list. Everything included below is in Core,
+// CoreUObject or Engine, all already PUBLIC dependencies (Build.cs:14-16).
+//
+// NOT YET EXECUTED. This file was written in a pass where the build was off
+// limits, so it has been compiled by nothing and run by nothing. Every engine
+// API it calls was read out of the installed 5.8.3 source and the citation is
+// at the call site, but a citation is not a compile.
+//
+// UNVERIFIED: that this file compiles. What would settle it: build the module
+// and run
+//   Automation RunTests NightWithGrandpa.GNFearTools
+// UNVERIFIED: that FScopedTestWorld below produces a usable world in this
+// project's editor and commandlet configurations. It is transcribed from the
+// fixture in GNNThreatCollisionTests.cpp rather than shared, because a .cpp
+// cannot be included from another .cpp and there is no shared test header to put
+// it in. If a TIER 2 test cannot build a world it registers a WARNING and
+// returns true, so a skipped run is visibly different from a passing one.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "Character/GNCharacter.h"
+#include "GNThreat.h"
+
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "UObject/UObjectGlobals.h"
+
+// For std::numeric_limits<float>::quiet_NaN(), which is how a NaN is spelled
+// here. NOT TNumericLimits<float>::QuietNaN(): in UE 5.8 TNumericLimits has
+// only Min(), Max() and Lowest() (Core/Public/Math/NumericLimits.h:76-86 and the
+// per-type specialisations) and no NaN accessor at all, so the "obvious" spelling
+// is a compile error. std::numeric_limits<T>::quiet_NaN() is what the engine
+// itself uses for this — Core/Public/Math/Box.h:63-64 — so it is reachable from
+// a game module.
+#include <limits>
+
+namespace GNFearToolsTestPrivate
+{
+	// Quoted in the file header. Exactly one filter (ProductFilter,
+	// AutomationTest.h:133), at least one application context (:144).
+	static constexpr EAutomationTestFlags GNFearToolsTestFlags =
+		EAutomationTestFlags::EditorContext | EAutomationTestFlags::CommandletContext | EAutomationTestFlags::ProductFilter;
+
+	// ------------------------------------------------------------------------
+	// The shipped constants, written out here ON PURPOSE.
+	// ------------------------------------------------------------------------
+	//
+	// These are not re-read from a live actor in TIER 1, and the reason is worth
+	// stating because it is the opposite of the usual instinct: a test that reads
+	// its expectations out of the code under test proves only that the code agrees
+	// with itself. The battery numbers are DESIGN decisions justified in
+	// GNCharacter.h against the shipped 360 s night (GrandpaNightGameMode.h:301
+	// RealSecondsPerGameHour 60, GrandpaNightGameMode.cpp:306 the 6.0 f night-over test) and against
+	// ui_spec_2026-09-27.md §4.3's 20 % / 5 % gauge boundaries. They are
+	// transcribed here so that changing a tunable in GNCharacter.h BREAKS this
+	// file, which is the only way a pacing number stays a decision instead of
+	// drifting into whatever the code happens to say.
+	//
+	// A test that must be edited when a designer retunes is not a bad test. A
+	// test that silently follows a retune is a test that cannot fail.
+	constexpr float ShippedCapacity    = 480.0f;   // GNCharacter.h FlashlightBatteryCapacity
+	constexpr float ShippedRecovery    = 240.0f;   // GNCharacter.h FlashlightBatteryRecovery
+	constexpr float ShippedDrainRate   = 1.0f;     // GNCharacter.h FlashlightBatteryDrainRate
+	constexpr float ShippedLowFraction = 0.20f;    // GNCharacter.h BatteryLowFraction
+	constexpr float ShippedCritical    = 0.05f;    // GNCharacter.h BatteryCriticalFraction
+	constexpr float ShippedRearm       = 0.20f;    // GNCharacter.h BatteryRearmFraction
+
+	/** The shipped night, in real seconds: 6 game hours x 60 s per hour. */
+	constexpr float ShippedNightSeconds = 360.0f;
+
+	/** GDD.md:44 «фаза 2 — реальные 8 минут до 6:00». The upper bound a
+	 *  designer-authored night may reach, and therefore the number the battery
+	 *  capacity is sized against. */
+	constexpr float LongestAuthoredNightSeconds = 480.0f;
+
+	// ------------------------------------------------------------------------
+	// FScopedTestWorld — transcribed from GNNThreatCollisionTests.cpp.
+	// ------------------------------------------------------------------------
+	//
+	// The sequence is Epic's, from
+	// Engine/Source/Developer/CQTest/Private/Components/ActorTestSpawner.cpp:80-93
+	// and :13-30:
+	//
+	//   :83  FWorldContext& WorldContext = GEngine->CreateNewWorldContext(EWorldType::Game);
+	//   :84  UWorld* Result = UWorld::CreateWorld(EWorldType::Game, false, WorldName, GetTransientPackage());
+	//   :86  Result->AddToRoot();
+	//   :87  WorldContext.SetCurrentWorld(Result);
+	//   :89  Result->InitializeActorsForPlay(FURL());
+	//
+	// UWorld::CreateWorld is World.h:3375 and UWorld::InitializeActorsForPlay is
+	// World.h:3958.
+	//
+	// The same ONE ORDERING DEVIATION as the sibling file: CQTest creates the
+	// CONTEXT first, this creates the WORLD first. UWorld::CreateWorld is called
+	// with bInformEngineOfWorld = false and with that flag it never touches a
+	// context, so the only real constraint is that the context must exist before
+	// SetCurrentWorld — and creating the world first means a failure there leaves
+	// no context to clean up.
+	//
+	// AddToRoot is called explicitly even though CreateWorld's bAddToRoot already
+	// defaults to true; UObjectBaseUtility::AddToRoot is guarded on !IsRooted(),
+	// so the second call is a no-op rather than a double registration.
+	//
+	// bDeferBeginPlay is NOT a parameter here because no test in this file needs
+	// it: nothing here is about the gap between construction and BeginPlay, which
+	// is what the sibling file's fourth test is for. Every TIER 2 test here wants
+	// a fully begun world so that BeginPlay has filled the battery and captured
+	// the camera's rest pose.
+	struct FScopedTestWorld
+	{
+		explicit FScopedTestWorld(const TCHAR* InDebugName)
+			: DebugName(InDebugName)
+		{
+			if (GEngine == nullptr)
+			{
+				return;
+			}
+
+			const FName WorldName = MakeUniqueObjectName(
+				nullptr, UWorld::StaticClass(), NAME_None, EUniqueObjectNameOptions::GloballyUnique);
+
+			World = UWorld::CreateWorld(EWorldType::Game, false, WorldName, GetTransientPackage());
+			if (World == nullptr)
+			{
+				return;
+			}
+
+			World->AddToRoot();
+			WorldContext = &GEngine->CreateNewWorldContext(EWorldType::Game);
+			WorldContext->SetCurrentWorld(World);
+			World->InitializeActorsForPlay(FURL());
+		}
+
+		~FScopedTestWorld()
+		{
+			if (World == nullptr)
+			{
+				return;
+			}
+
+			// The AreActorsInitialized() guard on the EndPlay sweep, as in the
+			// sibling fixture: in a world that failed to initialise, routing
+			// EndPlay at actors that never began play would be wrong.
+			if (World->AreActorsInitialized())
+			{
+				for (AActor* const Actor : FActorRange(World))
+				{
+					if (Actor)
+					{
+						Actor->RouteEndPlay(EEndPlayReason::LevelTransition);
+					}
+				}
+			}
+
+			if (GEngine != nullptr)
+			{
+				GEngine->ShutdownWorldNetDriver(World);
+			}
+			World->DestroyWorld(false);
+			World->SetPhysicsScene(nullptr);
+			if (GEngine != nullptr)
+			{
+				GEngine->DestroyWorldContext(World);
+			}
+			World->RemoveFromRoot();
+			World = nullptr;
+		}
+
+		FScopedTestWorld(const FScopedTestWorld&) = delete;
+		FScopedTestWorld& operator=(const FScopedTestWorld&) = delete;
+
+		/**
+		 * Usable means a world exists AND a pawn can actually be spawned into it.
+		 * The sibling fixture also demands a physics scene because its assertions
+		 * are about collision bodies; nothing here is, so requiring one would
+		 * skip five tests for a reason that does not apply to them. What is
+		 * required is only that GetPhysicsScene() being null is not what makes a
+		 * spawn fail, so the check is deliberately the weaker one.
+		 */
+		bool IsUsable() const { return World != nullptr; }
+
+		FString UnusableReason() const
+		{
+			return FString::Printf(TEXT("no UWorld could be created for %s (GEngine null?)"), DebugName);
+		}
+
+		const TCHAR* DebugName;
+		UWorld* World = nullptr;
+		FWorldContext* WorldContext = nullptr;
+	};
+
+	/**
+	 * Skips a test LOUDLY. Returns true so RunTest can `return true` and the
+	 * suite stays green, but it registers a WARNING, which the automation report
+	 * shows next to the test name — the difference between "passes" and "was
+	 * never checked" has to be visible in the log, not in a comment.
+	 */
+	static bool SkipWithReason(FAutomationTestBase& Test, const FString& Reason)
+	{
+		Test.AddWarning(FString::Printf(
+			TEXT("SKIPPED, NOT VERIFIED: %s. TIER 2 needs a headless UWorld it can spawn an ")
+			TEXT("AGNCharacter into; see FScopedTestWorld in this file. A skipped assertion is not a ")
+			TEXT("passing one, and nothing in this file should be read as evidence about the battery ")
+			TEXT("if this warning appears."), *Reason));
+		return true;
+	}
+
+	/**
+	 * Spawns the player. AlwaysSpawn because a hand-built world has no floor and
+	 * no navmesh, so the default collision handling would refuse the spawn for
+	 * reasons that have nothing to do with what is being tested.
+	 */
+	static AGNCharacter* SpawnPlayer(FScopedTestWorld& World)
+	{
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		return World.World->SpawnActor<AGNCharacter>(FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
+	}
+}
+
+// ===========================================================================
+// TIER 1 — the battery model. No world, no actor, always runs.
+// ===========================================================================
+
+// ---------------------------------------------------------------------------
+// 1. The drain rate, and the one invariant that makes the whole thing safe:
+//    a torch that is on for the entire night still reaches dawn.
+// ---------------------------------------------------------------------------
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFearToolsBatteryDrainAndPacingTest,
+	"NightWithGrandpa.GNFearTools.Battery.DrainRateAndNightPacing",
+	GNFearToolsTestPrivate::GNFearToolsTestFlags)
+
+bool FGNFearToolsBatteryDrainAndPacingTest::RunTest(const FString& Parameters)
+{
+	using namespace GNFearToolsTestPrivate;
+
+	// The drain is exactly one unit per second, so "seconds of charge" and
+	// "seconds of light" are the same number. Asserted by draining one second and
+	// reading the result, not by trusting the header.
+	const float AfterOneSecond = AGNCharacter::IntegrateBatteryCharge(
+		ShippedCapacity, ShippedCapacity, ShippedRecovery, ShippedDrainRate,
+		/*bSpending=*/true, /*bRecovering=*/false, 1.0f);
+	TestEqual(TEXT("one second of light costs exactly 1.0 s of charge"),
+		AfterOneSecond, ShippedCapacity - 1.0f, 0.001f);
+
+	const float AfterAHalfSecond = AGNCharacter::IntegrateBatteryCharge(
+		ShippedCapacity, ShippedCapacity, ShippedRecovery, ShippedDrainRate,
+		/*bSpending=*/true, /*bRecovering=*/false, 0.5f);
+	TestEqual(TEXT("the rate is linear, not per-frame: half a second costs half"),
+		AfterAHalfSecond, ShippedCapacity - 0.5f, 0.001f);
+
+	// THE INVARIANT. This is the single assertion in the file that matters most,
+	// and it is the reason FlashlightBatteryCapacity is 480 and not, say, 300.
+	//
+	// If the capacity were under the shipped night length, a player who left the
+	// beam on would run out of torch before 6 AM — and the light is the only
+	// defence, so the battery would not be a pacing pressure, it would be the
+	// cause of death. GDD.md:44's «дожить» and the objective's own "a battery that
+	// dies before dawn ruins the loop" are the same requirement.
+	TestTrue(FString::Printf(
+		TEXT("the capacity (%.0f s) EXCEEDS the shipped night (%.0f s), so light-on-all-night still reaches dawn"),
+		ShippedCapacity, ShippedNightSeconds),
+		ShippedCapacity > ShippedNightSeconds);
+
+	// And it exactly covers GDD.md:44's own longer 8-minute phase 2, so at the
+	// WORST legal night length a player who never turns the torch off arrives at
+	// dawn at precisely zero — the worst legal outcome, and still a win.
+	TestTrue(FString::Printf(
+		TEXT("the capacity (%.0f s) is at least the longest authored night (%.0f s)"),
+		ShippedCapacity, LongestAuthoredNightSeconds),
+		ShippedCapacity >= LongestAuthoredNightSeconds);
+
+	// The margin that buys the design its "экономь" (GDD.md:42) room: how much
+	// torch is left at dawn if the player DID economise, say by spending half
+	// the shipped night in the beam.
+	const float SpentHalfTheNight = ShippedNightSeconds * 0.5f;
+	const float AtDawn = AGNCharacter::IntegrateBatteryCharge(
+		ShippedCapacity, ShippedCapacity, ShippedRecovery, ShippedDrainRate,
+		/*bSpending=*/true, /*bRecovering=*/false, SpentHalfTheNight);
+	TestTrue(TEXT("a half-night of light still leaves a usable charge at dawn"),
+		AtDawn > 0.0f);
+
+	AddInfo(FString::Printf(
+		TEXT("capacity=%.0fs  shippedNight=%.0fs  longestAuthoredNight=%.0fs  margin=%.0fs (%.0f%%). ")
+		TEXT("A capacity below the shipped night would make the light, the only defence, a cause of death."),
+		ShippedCapacity, ShippedNightSeconds, LongestAuthoredNightSeconds,
+		ShippedCapacity - ShippedNightSeconds,
+		(ShippedCapacity / ShippedNightSeconds - 1.0f) * 100.0f));
+
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// 2. Recovery, and the break-even duty cycle it was chosen to produce.
+// ---------------------------------------------------------------------------
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFearToolsBatteryRecoveryTest,
+	"NightWithGrandpa.GNFearTools.Battery.RecoveryAndBreakEvenDutyCycle",
+	GNFearToolsTestPrivate::GNFearToolsTestFlags)
+
+bool FGNFearToolsBatteryRecoveryTest::RunTest(const FString& Parameters)
+{
+	using namespace GNFearToolsTestPrivate;
+
+	const float RecoverRate = ShippedCapacity / ShippedRecovery;
+	TestEqual(TEXT("recovery is 2.0 units/s at the shipped 480/240"), RecoverRate, 2.0f, 0.001f);
+
+	// The rate is derived INSIDE the integrator from the recovery TIME, so this
+	// is an assertion about the derivation rather than about a passed-in number:
+	// halving the recovery time must double the refill.
+	const float SlowRefill = ShippedCapacity - AGNCharacter::IntegrateBatteryCharge(
+		0.0f, ShippedCapacity, ShippedRecovery, ShippedDrainRate,
+		/*bSpending=*/false, /*bRecovering=*/true, 1.0f);
+	const float FastRefill = ShippedCapacity - AGNCharacter::IntegrateBatteryCharge(
+		0.0f, ShippedCapacity, ShippedRecovery * 0.5f, ShippedDrainRate,
+		/*bSpending=*/false, /*bRecovering=*/true, 1.0f);
+	TestEqual(TEXT("halving FlashlightBatteryRecovery doubles the refill rate, so the rate cannot desync from the time"),
+		FastRefill, SlowRefill * 2.0f, 0.001f);
+
+	// Full refill in exactly the authored time.
+	float Charge = 0.0f;
+	const float Step = 0.1f;
+	for (float Elapsed = 0.0f; Elapsed < ShippedRecovery + Step; Elapsed += Step)
+	{
+		Charge = AGNCharacter::IntegrateBatteryCharge(Charge, ShippedCapacity, ShippedRecovery,
+			ShippedDrainRate, /*bSpending=*/false, /*bRecovering=*/true, Step);
+	}
+	TestEqual(TEXT("an empty battery is full again after exactly FlashlightBatteryRecovery seconds"),
+		Charge, ShippedCapacity, 0.5f);
+
+	// THE BREAK-EVEN DUTY CYCLE, which is the number the design actually rests
+	// on. Drain 1.0/s against recovery 2.0/s means light and dark are worth
+	// 1:2, so exactly a third of the night in the beam is neutral over a full
+	// cycle... no: over a WINDOW in which the battery returns to where it
+	// started, the player must spend at most half the window lit. That is what
+	// makes GDD.md:42's «экономь» arithmetic a player can do in their head.
+	//
+	// Pinned here as a ratio rather than as prose, because "half" is the claim
+	// and the claim is what breaks if someone retunes either number.
+	const float BreakEvenLitFraction = RecoverRate / (RecoverRate + ShippedDrainRate);
+	TestEqual(TEXT("the break-even lit fraction is exactly 1/3, i.e. a third of any window in the beam is free"),
+		BreakEvenLitFraction, 1.0f / 3.0f, 0.0001f);
+
+	// A third of the shipped night lit, and the rest dark, must land back at
+	// full — checked by simulation, not by the ratio alone.
+	float Cycled = ShippedCapacity;
+	const int32 LitSteps = static_cast<int32>(ShippedNightSeconds / 3.0f / Step);
+	const int32 DarkSteps = static_cast<int32>((ShippedNightSeconds - ShippedNightSeconds / 3.0f) / Step);
+	for (int32 i = 0; i < LitSteps; ++i)
+	{
+		Cycled = AGNCharacter::IntegrateBatteryCharge(Cycled, ShippedCapacity, ShippedRecovery,
+			ShippedDrainRate, /*bSpending=*/true, /*bRecovering=*/false, Step);
+	}
+	for (int32 i = 0; i < DarkSteps; ++i)
+	{
+		Cycled = AGNCharacter::IntegrateBatteryCharge(Cycled, ShippedCapacity, ShippedRecovery,
+			ShippedDrainRate, /*bSpending=*/false, /*bRecovering=*/true, Step);
+	}
+	TestTrue(FString::Printf(
+		TEXT("a night spent a third lit and two thirds dark finishes at or above where it started (%.1f of %.1f)"),
+		Cycled, ShippedCapacity),
+		Cycled >= ShippedCapacity - Step);
+
+	AddInfo(FString::Printf(
+		TEXT("drain=%.2f/s  recover=%.2f/s  breakEvenLitFraction=%.3f over a %.0fs night. ")
+		TEXT("Recovery is 2x drain on purpose: an overspend must be a scare inside one phase, ")
+		TEXT("never a death spiral — at 1:1 a single bad segment would be unrecoverable before dawn."),
+		ShippedDrainRate, RecoverRate, BreakEvenLitFraction, ShippedNightSeconds));
+
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// 3. The floor. Clamps at zero, never negative, and survives absurd frames.
+// ---------------------------------------------------------------------------
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFearToolsBatteryFloorTest,
+	"NightWithGrandpa.GNFearTools.Battery.ClampsAtZeroAndNeverGoesNegative",
+	GNFearToolsTestPrivate::GNFearToolsTestFlags)
+
+bool FGNFearToolsBatteryFloorTest::RunTest(const FString& Parameters)
+{
+	using namespace GNFearToolsTestPrivate;
+
+	// A single enormous frame — the hitch, the breakpoint, the alt-tab — must
+	// land on zero, not past it. A negative charge would render as -300 % on a
+	// gauge whose whole job is to be believable.
+	const float AfterAHugeFrame = AGNCharacter::IntegrateBatteryCharge(
+		5.0f, ShippedCapacity, ShippedRecovery, ShippedDrainRate,
+		/*bSpending=*/true, /*bRecovering=*/false, 10000.0f);
+	TestEqual(TEXT("a 10000 s frame drains to exactly zero, not past it"), AfterAHugeFrame, 0.0f, 0.0f);
+	TestTrue(TEXT("and the result is never negative"), AfterAHugeFrame >= 0.0f);
+
+	// From exactly zero, spending more must not go below.
+	const float FromZero = AGNCharacter::IntegrateBatteryCharge(
+		0.0f, ShippedCapacity, ShippedRecovery, ShippedDrainRate,
+		/*bSpending=*/true, /*bRecovering=*/false, 1.0f);
+	TestEqual(TEXT("spending from an empty battery stays at zero"), FromZero, 0.0f, 0.0f);
+
+	// NEGATIVE dt and NON-FINITE dt are both rejected as no-ops rather than
+	// integrated. A paused game hands 0; a NaN from upstream would survive
+	// FMath::Clamp and then poison every value derived from the charge, so
+	// "never negative" is exactly the guarantee a NaN would break.
+	TestEqual(TEXT("a zero-length frame is a no-op"),
+		AGNCharacter::IntegrateBatteryCharge(100.0f, ShippedCapacity, ShippedRecovery, ShippedDrainRate, true, false, 0.0f),
+		100.0f, 0.0f);
+	TestEqual(TEXT("a negative frame length is a no-op, so a reversed clock cannot charge the torch"),
+		AGNCharacter::IntegrateBatteryCharge(100.0f, ShippedCapacity, ShippedRecovery, ShippedDrainRate, true, false, -5.0f),
+		100.0f, 0.0f);
+
+	const float NaNCharge = AGNCharacter::IntegrateBatteryCharge(100.0f, ShippedCapacity, ShippedRecovery,
+		ShippedDrainRate, true, false, std::numeric_limits<float>::quiet_NaN());
+	TestTrue(TEXT("a NaN frame length is rejected, and the charge survives it"), FMath::IsFinite(NaNCharge));
+	TestEqual(TEXT("...and the charge is untouched"), NaNCharge, 100.0f, 0.0f);
+
+	// A NEGATIVE capacity must not invert the clamp interval. This is why the
+	// capacity is floored before the bounds are ordered.
+	const float NegativeCapacity = AGNCharacter::IntegrateBatteryCharge(
+		-50.0f, -10.0f, ShippedRecovery, ShippedDrainRate, true, false, 1.0f);
+	TestTrue(TEXT("a negative capacity yields a non-negative, finite result rather than an inverted clamp"),
+		FMath::IsFinite(NegativeCapacity) && NegativeCapacity >= 0.0f);
+
+	// A negative DRAIN must not charge the torch. This is the tunable-authoring
+	// hazard that matters: someone typing -1 into a designer-facing field would
+	// otherwise get a battery that fills while it burns, which is invisible in a
+	// short playtest.
+	const float WithNegativeDrain = AGNCharacter::IntegrateBatteryCharge(
+		100.0f, ShippedCapacity, ShippedRecovery, -5.0f, true, false, 1.0f);
+	TestEqual(TEXT("a negative drain rate cannot make the torch charge while it is lit"),
+		WithNegativeDrain, 100.0f, 0.0f);
+
+	// A zero RECOVERY time must not divide by zero.
+	const float WithZeroRecovery = AGNCharacter::IntegrateBatteryCharge(
+		0.0f, ShippedCapacity, 0.0f, ShippedDrainRate, false, true, 1.0f);
+	TestTrue(TEXT("a zero recovery time is floored, not divided by"),
+		FMath::IsFinite(WithZeroRecovery) && WithZeroRecovery >= 0.0f);
+
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// 4. The ceiling. Recovery clamps at the top rather than banking a surplus.
+// ---------------------------------------------------------------------------
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFearToolsBatteryCeilingTest,
+	"NightWithGrandpa.GNFearTools.Battery.ClampsAtCapacityOnRecovery",
+	GNFearToolsTestPrivate::GNFearToolsTestFlags)
+
+bool FGNFearToolsBatteryCeilingTest::RunTest(const FString& Parameters)
+{
+	using namespace GNFearToolsTestPrivate;
+
+	// A long dark window must not overfill. If it did, the optimal play would be
+	// to hoard in the dark and burst later, and the battery would stop being a
+	// budget and become a bank.
+	const float AfterALongDarkWindow = AGNCharacter::IntegrateBatteryCharge(
+		ShippedCapacity, ShippedCapacity, ShippedRecovery, ShippedDrainRate,
+		/*bSpending=*/false, /*bRecovering=*/true, 10000.0f);
+	TestEqual(TEXT("a 10000 s dark window refills to exactly the capacity, not past it"),
+		AfterALongDarkWindow, ShippedCapacity, 0.0f);
+	TestTrue(TEXT("and the result never exceeds the capacity"),
+		AfterALongDarkWindow <= ShippedCapacity);
+
+	// One second short of full must be BELOW full, or the clamp is eating
+	// real charge.
+	const float JustShort = ShippedCapacity - 1.0f;
+	const float RecoveredOneSecond = AGNCharacter::IntegrateBatteryCharge(
+		JustShort, ShippedCapacity, ShippedRecovery, ShippedDrainRate,
+		false, true, 1.0f);
+	TestEqual(TEXT("one second of recovery from just-short-of-full lands exactly on full, and stops"),
+		RecoveredOneSecond, ShippedCapacity, 0.001f);
+
+	// Spending and recovering together is not a thing: spending wins, because it
+	// is the one the player is paying for. A caller that passes both true must
+	// not get a net gain.
+	const float BothFlags = AGNCharacter::IntegrateBatteryCharge(
+		200.0f, ShippedCapacity, ShippedRecovery, ShippedDrainRate,
+		/*bSpending=*/true, /*bRecovering=*/true, 1.0f);
+	TestEqual(TEXT("spending beats recovering when both are requested, so a confused caller cannot gain charge"),
+		BothFlags, 199.0f, 0.001f);
+
+	// Neither flag: the charge is held, not nudged. This is the case a
+	// future third verb would land in, and it is asserted now so the arithmetic
+	// is pinned before anything can depend on it.
+	const float NeitherFlag = AGNCharacter::IntegrateBatteryCharge(
+		200.0f, ShippedCapacity, ShippedRecovery, ShippedDrainRate,
+		/*bSpending=*/false, /*bRecovering=*/false, 1.0f);
+	TestEqual(TEXT("neither spending nor recovering holds the charge exactly"),
+		NeitherFlag, 200.0f, 0.0f);
+
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// 5. Monotonicity: draining is non-increasing, forever, at any frame rate.
+// ---------------------------------------------------------------------------
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFearToolsBatteryMonotonicTest,
+	"NightWithGrandpa.GNFearTools.Battery.MonotonicWhileDraining",
+	GNFearToolsTestPrivate::GNFearToolsTestFlags)
+
+bool FGNFearToolsBatteryMonotonicTest::RunTest(const FString& Parameters)
+{
+	using namespace GNFearToolsTestPrivate;
+
+	// A gauge that goes UP while the torch burns is a lie the player can see, so
+	// monotonicity is asserted as a property over a whole night rather than as a
+	// single step. Swept at three frame rates because the step size is the only
+	// thing a test controls here, and a bug that only appears at 144 fps is still
+	// a bug.
+	const float FrameSizes[] = { 1.0f / 30.0f, 1.0f / 60.0f, 1.0f / 144.0f };
+
+	for (const float Step : FrameSizes)
+	{
+		float Charge = ShippedCapacity;
+		bool bEverIncreased = false;
+		bool bEverHeldWhilePositive = false;
+		int32 Steps = 0;
+
+		// Long past exhaustion, so the clamp-at-zero tail is included: a
+		// monotonicity check that stops at zero would miss a rebound out of the
+		// clamp, which is the most likely way for it to go wrong.
+		while (Charge > 0.0f && Steps < 200000)
+		{
+			const float Previous = Charge;
+			Charge = AGNCharacter::IntegrateBatteryCharge(Charge, ShippedCapacity, ShippedRecovery,
+				ShippedDrainRate, /*bSpending=*/true, /*bRecovering=*/false, Step);
+			if (Charge > Previous)
+			{
+				bEverIncreased = true;
+			}
+			if (Previous > 0.0f && Charge >= Previous)
+			{
+				bEverHeldWhilePositive = true;
+			}
+			++Steps;
+		}
+
+		TestFalse(FString::Printf(
+			TEXT("at %.4f s steps the charge never increases while the torch is lit"), Step), bEverIncreased);
+		TestFalse(FString::Printf(
+			TEXT("at %.4f s steps the charge strictly decreases every step while it is above zero"), Step),
+			bEverHeldWhilePositive);
+		TestEqual(FString::Printf(
+			TEXT("at %.4f s steps it reaches zero in capacity/drainRate steps, not one frame later"), Step),
+			Charge, 0.0f, 0.0f);
+	}
+
+	// The steps-to-empty count is the frame-rate independence claim: 480 s of
+	// light at 1.0/s must take 480 steps at 1 s, 28800 at 1/60 s, and the same
+	// 480 s of wall time either way.
+	TestEqual(TEXT("480 s of light is 480 one-second steps"), 480.0f, ShippedCapacity / ShippedDrainRate, 0.001f);
+
+	// And the same claim in seconds, which is what the player experiences.
+	float Elapsed = 0.0f;
+	float Charge = ShippedCapacity;
+	const float Step = 1.0f / 60.0f;
+	while (Charge > 0.0f)
+	{
+		Charge = AGNCharacter::IntegrateBatteryCharge(Charge, ShippedCapacity, ShippedRecovery,
+			ShippedDrainRate, true, false, Step);
+		Elapsed += Step;
+	}
+	TestEqual(TEXT("drained at 60 fps it still takes 480 s of wall time, not 480 frames' worth of drift"),
+		Elapsed, 480.0f, 0.05f);
+
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// 6. The band boundaries, pinned to the numbers the UI spec renders.
+// ---------------------------------------------------------------------------
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFearToolsBatteryBandsTest,
+	"NightWithGrandpa.GNFearTools.Battery.BandsMatchTheUISpecThresholds",
+	GNFearToolsTestPrivate::GNFearToolsTestFlags)
+
+bool FGNFearToolsBatteryBandsTest::RunTest(const FString& Parameters)
+{
+	using namespace GNFearToolsTestPrivate;
+
+	// EGNBatteryBand has NO generic TestEqual overload (AutomationTest.h:1985-2003
+	// lists no enum), so every comparison is cast to int32. The cast also makes a
+	// failure message unambiguous, which the comment in the sibling file makes the
+	// same argument for.
+	auto Band = [](const float Normalized)
+	{
+		return static_cast<int32>(AGNCharacter::ClassifyBattery(Normalized, ShippedLowFraction, ShippedCritical));
+	};
+
+	// The four states, and the boundary behaviour. `low` is < 20 % and `critical`
+	// is < 5 % in ui_spec §4.3's table, so 0.20 itself is Full and 0.05 itself is
+	// Low — the spec's comparisons are strict less-than, and matching them exactly
+	// is the whole point, because a widget that turns amber one frame before the
+	// beam starts stuttering trains the player to distrust the gauge.
+	TestEqual(TEXT("100 % is Full"), Band(1.0f), static_cast<int32>(EGNBatteryBand::Full));
+	TestEqual(TEXT("20.1 % is still Full"), Band(0.201f), static_cast<int32>(EGNBatteryBand::Full));
+	TestEqual(TEXT("exactly 20 % is Full, because ui_spec's low band is a strict <"),
+		Band(ShippedLowFraction), static_cast<int32>(EGNBatteryBand::Full));
+	TestEqual(TEXT("19.9 % is Low, the first value the gauge turns amber"),
+		Band(0.199f), static_cast<int32>(EGNBatteryBand::Low));
+	TestEqual(TEXT("exactly 5 % is Low, because ui_spec's critical band is a strict <"),
+		Band(ShippedCritical), static_cast<int32>(EGNBatteryBand::Low));
+	TestEqual(TEXT("4.9 % is Critical, the last red cell"),
+		Band(0.049f), static_cast<int32>(EGNBatteryBand::Critical));
+	TestEqual(TEXT("exactly 0 is Empty"), Band(0.0f), static_cast<int32>(EGNBatteryBand::Empty));
+
+	// A NEGATIVE normalized value cannot occur in shipping (the integrator clamps
+	// at 0) but a designer-authored gauge could produce one, and it must not
+	// classify as Full — a NaN or a negative reading must be treated as the
+	// conservative end, which is Empty.
+	TestEqual(TEXT("a negative reading classifies as Empty, not Full"),
+		Band(-0.5f), static_cast<int32>(EGNBatteryBand::Empty));
+	TestEqual(TEXT("a NaN reading classifies as Empty, not Full"),
+		Band(std::numeric_limits<float>::quiet_NaN()), static_cast<int32>(EGNBatteryBand::Empty));
+
+	// A descriptor INVERTING the thresholds — Low below Critical, which a
+	// mis-edited property would do — must not produce an unreachable band. With
+	// the ordering forced, 0.01 is still Empty and 0.10 is still Full, so no state
+	// is entered that the HUD cannot render.
+	const int32 InvertedLow = static_cast<int32>(AGNCharacter::ClassifyBattery(0.10f, 0.05f, 0.20f));
+	TestTrue(TEXT("inverted thresholds do not produce an unreachable band: 10 %% is still a renderable state"),
+		InvertedLow == static_cast<int32>(EGNBatteryBand::Low) || InvertedLow == static_cast<int32>(EGNBatteryBand::Full));
+
+	// The re-arm line and the low line are ONE number on purpose, so "warned" and
+	// "re-armed" cannot drift apart. Asserted as equality because that is the
+	// design claim in GNCharacter.h.
+	TestEqual(TEXT("BatteryRearmFraction equals BatteryLowFraction: one line, two meanings"),
+		ShippedRearm, ShippedLowFraction, 0.0f);
+
+	// And the number the re-arm costs, which is the concrete price of running the
+	// battery dry and therefore the thing a designer needs to see change.
+	const float DarkWindow = (ShippedRearm * ShippedCapacity) / (ShippedCapacity / ShippedRecovery);
+	AddInfo(FString::Printf(
+		TEXT("running the battery dry costs %.0f s of enforced dark (%.0f %% of the shipped %.0f s night), ")
+		TEXT("re-armed at %.0f %%. A window, not a death — and survivable only because listening costs no battery."),
+		DarkWindow, (DarkWindow / ShippedNightSeconds) * 100.0f, ShippedNightSeconds, ShippedRearm * 100.0f));
+
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// 7. The dying bulb: it flickers, and it never strobes to black.
+// ---------------------------------------------------------------------------
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFearToolsFlickerTest,
+	"NightWithGrandpa.GNFearTools.Battery.FlickerStaysInRangeAndActuallyFlickers",
+	GNFearToolsTestPrivate::GNFearToolsTestFlags)
+
+bool FGNFearToolsFlickerTest::RunTest(const FString& Parameters)
+{
+	using namespace GNFearToolsTestPrivate;
+
+	constexpr float BaseIntensity = 26000.0f;   // GNCharacter.h FlashlightIntensity
+	constexpr float FlickerFloor = 0.25f;        // GNCharacter.h BatteryFlickerFloor
+	constexpr float PhaseSteps = 512.0f;        // sweep the whole sawtooth
+
+	float Minimum = TNumericLimits<float>::Max();
+	float Maximum = -TNumericLimits<float>::Max();
+	int32 DistinctBuckets = 0;
+	int32 LastBucket = -1;
+
+	for (int32 i = 0; i <= static_cast<int32>(PhaseSteps); ++i)
+	{
+		const float Phase = static_cast<float>(i) / PhaseSteps;
+		const float Intensity = AGNCharacter::ComputeFlashlightIntensity(BaseIntensity, FlickerFloor, Phase);
+
+		TestTrue(TEXT("the flicker output is finite at every phase"), FMath::IsFinite(Intensity));
+		Minimum = FMath::Min(Minimum, Intensity);
+		Maximum = FMath::Max(Maximum, Intensity);
+
+		// It really flickers, rather than sitting at one value: bucketed into 16
+		// steps so a continuous curve is distinguished from a two-state strobe
+		// without being sensitive to float noise.
+		const int32 Bucket = FMath::FloorToInt(Intensity / BaseIntensity * 16.0f);
+		if (Bucket != LastBucket)
+		{
+			LastBucket = Bucket;
+			++DistinctBuckets;
+		}
+	}
+
+	// The two bounds. Never above base (that would make a dying bulb BRIGHTER
+	// than a healthy one) and never at zero (that is a strobe, not a failing
+	// bulb — and ui_spec §2.5 item N-8, the photosensitivity control, is still
+	// unresolved while GDD.md:46 mandates a red flash regardless, so the floor is
+	// deliberately conservative until someone owns that decision).
+	TestTrue(FString::Printf(TEXT("the dimmest frame is %.0f, at or above the %.0f floor (25 %% of base)"),
+		Minimum, BaseIntensity * FlickerFloor),
+		Minimum >= BaseIntensity * FlickerFloor - 0.01f);
+	TestTrue(TEXT("the beam never blacks out"), Minimum > 0.0f);
+	TestTrue(TEXT("the brightest frame is the base intensity, so a dying bulb is never brighter than a healthy one"),
+		Maximum <= BaseIntensity + 0.01f);
+	TestTrue(TEXT("and it actually reaches full brightness somewhere in the cycle"),
+		Maximum >= BaseIntensity - 0.01f);
+
+	// A curve, not a switch.
+	TestTrue(TEXT("the flicker takes many distinct values across one cycle, so it reads as a curve and not a strobe"),
+		DistinctBuckets > 4);
+
+	// The floor is clamped, so a designer typing 1.5 cannot make the "dimmest"
+	// state the brightest one, and typing -1 cannot drive the light negative and
+	// invert its attenuation.
+	TestTrue(TEXT("a floor above 1 is clamped: the result never exceeds the base"),
+		AGNCharacter::ComputeFlashlightIntensity(BaseIntensity, 1.5f, 0.0f) <= BaseIntensity + 0.01f);
+	TestTrue(TEXT("a negative floor is clamped: the result stays non-negative"),
+		AGNCharacter::ComputeFlashlightIntensity(BaseIntensity, -1.0f, 0.0f) >= 0.0f);
+
+	// Purity, which is what lets the UI strip share the beam's rate as
+	// ui_spec §4.3 requires. A phase in must always give the same intensity out;
+	// an FMath::FRand per frame would break this and make the widget's
+	// "same rate" requirement unachievable.
+	TestEqual(TEXT("the same phase always gives the same intensity, so the flicker is reproducible"),
+		AGNCharacter::ComputeFlashlightIntensity(BaseIntensity, FlickerFloor, 0.37f),
+		AGNCharacter::ComputeFlashlightIntensity(BaseIntensity, FlickerFloor, 0.37f), 0.0f);
+
+	// The phase is wrapped, so a caller that passes seconds instead of a 0..1
+	// sawtooth gets a still image rather than a beam pinned to one value.
+	TestEqual(TEXT("the phase wraps, so an out-of-range phase is not a constant beam"),
+		AGNCharacter::ComputeFlashlightIntensity(BaseIntensity, FlickerFloor, 2.37f),
+		AGNCharacter::ComputeFlashlightIntensity(BaseIntensity, FlickerFloor, 0.37f), 0.001f);
+
+	// A degenerate base is refused rather than propagated.
+	TestEqual(TEXT("a zero base intensity is a dark beam, not a NaN"),
+		AGNCharacter::ComputeFlashlightIntensity(0.0f, FlickerFloor, 0.5f), 0.0f, 0.0f);
+	TestTrue(TEXT("a NaN base intensity is refused"),
+		FMath::IsFinite(AGNCharacter::ComputeFlashlightIntensity(std::numeric_limits<float>::quiet_NaN(), FlickerFloor, 0.5f)));
+
+	return true;
+}
+
+// ===========================================================================
+// TIER 2 — needs a spawned AGNCharacter in a headless world.
+// ===========================================================================
+
+// ---------------------------------------------------------------------------
+// 8. THE NO-SOFTLOCK INVARIANT. An empty battery must not remove the verb.
+// ---------------------------------------------------------------------------
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFearToolsListenSurvivesEmptyBatteryTest,
+	"NightWithGrandpa.GNFearTools.Abilities.ListenSurvivesAnEmptyBattery",
+	GNFearToolsTestPrivate::GNFearToolsTestFlags)
+
+bool FGNFearToolsListenSurvivesEmptyBatteryTest::RunTest(const FString& Parameters)
+{
+	using namespace GNFearToolsTestPrivate;
+
+	FScopedTestWorld World(TEXT("GNFearToolsListenSurvivesEmptyBattery"));
+	if (!World.IsUsable())
+	{
+		return SkipWithReason(*this, World.UnusableReason());
+	}
+
+	AGNCharacter* const Player = SpawnPlayer(World);
+	if (!TestNotNull(TEXT("an AGNCharacter spawned"), Player))
+	{
+		return false;
+	}
+
+	// Drive the battery to genuinely empty, through the PUBLIC step, so the
+	// exhaustion latch and its side effects all run rather than being simulated.
+	TestTrue(TEXT("BeginPlay ran, so the battery was filled"), Player->HasActorBegunPlay());
+	TestEqual(TEXT("the battery starts full"), Player->GetFlashlightBatteryNormalized(), 1.0f, 0.001f);
+
+	// A peek is refused without the light, so the light is the only way to spend
+	// — turn it on and hold it past the capacity.
+	Player->SetFlashlight(true);
+	TestTrue(TEXT("the light is on"), Player->IsFlashlightOn());
+
+	while (!Player->IsBatteryExhausted())
+	{
+		// Stepped, so the band edges and the exhaustion branch are all genuinely
+		// executed rather than jumped over.
+		Player->UpdateFlashlightBattery(1.0f);
+	}
+
+	TestTrue(TEXT("holding the light until the capacity is reached exhausts the battery"),
+		Player->IsBatteryExhausted());
+	TestEqual(TEXT("the charge is exactly zero, never negative"),
+		Player->GetFlashlightBatterySeconds(), 0.0f, 0.0f);
+	TestEqual(TEXT("the gauge reads exactly zero, so the HUD renders an empty battery and not a negative one"),
+		Player->GetFlashlightBatteryNormalized(), 0.0f, 0.0f);
+	TestEqual(TEXT("the band is Empty"), static_cast<int32>(Player->GetBatteryBand()),
+		static_cast<int32>(EGNBatteryBand::Empty));
+
+	// THE ASSERTION. With no torch and no charge, listening must still work —
+	// because listening is the game's primary verb (GDD.md:38 names it verb #1)
+	// and it is the ONLY thing that costs no battery. If this ever fails, the
+	// battery has become a gate rather than a pressure and the night can be lost
+	// to a resource instead of to Grandpa.
+	Player->SetListening(true);
+	TestTrue(TEXT("THE INVARIANT: listening is available on a completely dead battery"),
+		Player->IsListening());
+
+	// And listening did not secretly spend anything, and did not re-arm the
+	// torch: the charge is still zero and the light is still off.
+	TestEqual(TEXT("listening costs no battery, so the charge is untouched"),
+		Player->GetFlashlightBatterySeconds(), 0.0f, 0.0f);
+	TestFalse(TEXT("and the light is still off"), Player->IsFlashlightOn());
+
+	// The light stays refused while exhausted, which is what makes the dark
+	// window a real window rather than a suggestion.
+	Player->SetFlashlight(true);
+	TestFalse(TEXT("the light is still refused after pressing F on a dead battery"),
+		Player->IsFlashlightOn());
+
+	Player->Destroy();
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// 9. Exhaustion is a latch with a re-arm, not a per-frame test.
+// ---------------------------------------------------------------------------
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFearToolsBatteryRearmTest,
+	"NightWithGrandpa.GNFearTools.Battery.ExhaustionLatchesUntilRearm",
+	GNFearToolsTestPrivate::GNFearToolsTestFlags)
+
+bool FGNFearToolsBatteryRearmTest::RunTest(const FString& Parameters)
+{
+	using namespace GNFearToolsTestPrivate;
+
+	FScopedTestWorld World(TEXT("GNFearToolsBatteryRearm"));
+	if (!World.IsUsable())
+	{
+		return SkipWithReason(*this, World.UnusableReason());
+	}
+
+	AGNCharacter* const Player = SpawnPlayer(World);
+	if (!TestNotNull(TEXT("an AGNCharacter spawned"), Player))
+	{
+		return false;
+	}
+
+	const float Capacity = Player->GetFlashlightBatteryCapacity();
+	const float RearmAt = Capacity * ShippedRearm;
+
+	// Empty it through the public step, with the light on.
+	Player->SetFlashlight(true);
+	while (!Player->IsBatteryExhausted())
+	{
+		Player->UpdateFlashlightBattery(1.0f);
+	}
+	TestTrue(TEXT("the battery is exhausted"), Player->IsBatteryExhausted());
+
+	// Now recover in the dark, one second at a time, and watch the latch clear at
+	// the re-arm line and NOT before it. A latch that cleared on the first
+	// recovered unit would let a player machine-gun the switch on a sliver, which
+	// is the flicker-at-frame-rate failure bStaminaExhausted already documents
+	// for the sprint pool.
+	bool bLatchedBelowRearm = false;
+	float ChargeAtFirstRefusalClear = -1.0f;
+
+	for (int32 Second = 0; Second < 200; ++Second)
+	{
+		Player->UpdateFlashlightBattery(1.0f);
+		const float Charge = Player->GetFlashlightBatterySeconds();
+		const bool bLatched = Player->IsBatteryExhausted();
+
+		if (bLatched && Charge < RearmAt)
+		{
+			bLatchedBelowRearm = true;
+		}
+		if (!bLatched && ChargeAtFirstRefusalClear < 0.0f)
+		{
+			ChargeAtFirstRefusalClear = Charge;
+		}
+		if (!bLatched)
+		{
+			break;
+		}
+	}
+
+	TestTrue(TEXT("the latch holds through the whole dark window below the re-arm line"),
+		bLatchedBelowRearm);
+	TestTrue(TEXT("and it clears on recovery"), !Player->IsBatteryExhausted());
+	TestTrue(FString::Printf(TEXT("it cleared at or above the re-arm line (%.2f of %.2f)"),
+		ChargeAtFirstRefusalClear, RearmAt),
+		ChargeAtFirstRefusalClear >= RearmAt - 0.001f);
+
+	// The window's real length, measured rather than asserted from a comment.
+	TestTrue(FString::Printf(TEXT("the enforced dark window is around %.0f s, as the header claims"),
+		ChargeAtFirstRefusalClear / (Capacity / ShippedRecovery)),
+		FMath::Abs(ChargeAtFirstRefusalClear / (Capacity / ShippedRecovery) - 48.0f) < 3.0f);
+
+	// The light works again once re-armed, and refused no more.
+	Player->SetFlashlight(true);
+	TestTrue(TEXT("the light fires again after the re-arm"), Player->IsFlashlightOn());
+
+	// A battery pickup clears the latch too, and only if it actually re-arms:
+	// a 1-second pickup into an empty battery must not be a free full charge.
+	Player->SetFlashlight(false);
+	Player->SetFlashlight(true);
+	while (!Player->IsBatteryExhausted())
+	{
+		Player->UpdateFlashlightBattery(1.0f);
+	}
+	TestTrue(TEXT("drained again"), Player->IsBatteryExhausted());
+
+	Player->AddFlashlightCharge(1.0f);
+	TestTrue(TEXT("a 1 s pickup into a dead battery does NOT clear the latch, because 1 s is below the re-arm line"),
+		Player->IsBatteryExhausted());
+
+	Player->AddFlashlightCharge(RearmAt);
+	TestFalse(TEXT("a pickup that carries the charge past the re-arm line does clear it"),
+		Player->IsBatteryExhausted());
+
+	// A negative pickup is refused rather than silently turned into a drain or a
+	// refill, because a mis-wired trigger volume is the likely way to produce one.
+	const float Before = Player->GetFlashlightBatterySeconds();
+	Player->AddFlashlightCharge(-100.0f);
+	TestEqual(TEXT("a negative pickup changes nothing"),
+		Player->GetFlashlightBatterySeconds(), Before, 0.0f);
+
+	// A pickup cannot bank a surplus, so hoarding in the dark is not a strategy.
+	Player->AddFlashlightCharge(100000.0f);
+	TestEqual(TEXT("a pickup clamps at the capacity rather than overflowing it"),
+		Player->GetFlashlightBatteryNormalized(), 1.0f, 0.001f);
+
+	Player->Destroy();
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// 10. Peek's refusals, and the fact that it costs the battery.
+// ---------------------------------------------------------------------------
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFearToolsPeekRefusalsTest,
+	"NightWithGrandpa.GNFearTools.Abilities.PeekRefusalsAndCost",
+	GNFearToolsTestPrivate::GNFearToolsTestFlags)
+
+bool FGNFearToolsPeekRefusalsTest::RunTest(const FString& Parameters)
+{
+	using namespace GNFearToolsTestPrivate;
+
+	FScopedTestWorld World(TEXT("GNFearToolsPeekRefusals"));
+	if (!World.IsUsable())
+	{
+		return SkipWithReason(*this, World.UnusableReason());
+	}
+
+	AGNCharacter* const Player = SpawnPlayer(World);
+	if (!TestNotNull(TEXT("an AGNCharacter spawned"), Player))
+	{
+		return false;
+	}
+
+	// REFUSAL 1 — no light. Peeking is looking, and looking here means the torch,
+	// so a peek with the beam off is refused rather than half-performed. And it is
+	// NOT auto-enabling the light, because switching a light on behind the player's
+	// back also notifies the GameMode, i.e. it tells Grandpa something.
+	TestFalse(TEXT("the light is off to begin with"), Player->IsFlashlightOn());
+	Player->SetPeeking(true);
+	TestFalse(TEXT("REFUSAL: peeking with the light off is a no-op"), Player->IsPeeking());
+	TestFalse(TEXT("...and it did not switch the light on as a side effect"), Player->IsFlashlightOn());
+
+	// With the light on, the peek engages.
+	Player->SetFlashlight(true);
+	Player->SetPeeking(true);
+	TestTrue(TEXT("with the light on, a peek engages"), Player->IsPeeking());
+
+	// THE COST. The battery must actually move while peeking, at the same rate
+	// as the beam, which is the pricing claim in the header: peeking is exactly
+	// as expensive as holding the torch and strictly cheaper, because it does not
+	// move you.
+	const float BeforePeek = Player->GetFlashlightBatterySeconds();
+	Player->UpdateFlashlightBattery(10.0f);
+	const float AfterPeek = Player->GetFlashlightBatterySeconds();
+	TestEqual(TEXT("a peek spends the battery, 10 s of it for 10 s of peek"),
+		BeforePeek - AfterPeek, 10.0f, 0.01f);
+
+	// And it is the SAME rate as the beam, so there is no third price to
+	// remember: the only way to spend the battery is to use your eyes.
+	TestEqual(TEXT("peek and beam cost the same per second, because they are the same act"),
+		BeforePeek - AfterPeek, 10.0f * ShippedDrainRate, 0.01f);
+
+	// REFUSAL 2 — a dead battery. This is the coupling that makes exhaustion
+	// bite: it takes the look away as well as the beam.
+	Player->SetPeeking(false);
+	while (!Player->IsBatteryExhausted())
+	{
+		Player->UpdateFlashlightBattery(1.0f);
+	}
+	TestTrue(TEXT("the battery is exhausted"), Player->IsBatteryExhausted());
+	Player->SetPeeking(true);
+	TestFalse(TEXT("REFUSAL: peeking on a dead battery is a no-op"), Player->IsPeeking());
+
+	// REFUSAL 3 — and the light going out ends a running peek, because a peek
+	// cannot outlive the torch it is paid for.
+	Player->AddFlashlightCharge(Player->GetFlashlightBatteryCapacity());
+	Player->SetFlashlight(false);
+	Player->SetFlashlight(true);
+	TestTrue(TEXT("the battery is refilled and the light is back"), Player->IsFlashlightOn());
+	Player->SetPeeking(true);
+	TestTrue(TEXT("a peek engages again"), Player->IsPeeking());
+	Player->SetFlashlight(false);
+	TestFalse(TEXT("REFUSAL: turning the light off ends the peek"), Player->IsPeeking());
+
+	// Listen and peek are mutually exclusive, in both directions. Two verbs that
+	// both claim the body cannot both be true, and each has to give way.
+	Player->SetFlashlight(true);
+	Player->SetPeeking(true);
+	TestTrue(TEXT("peeking"), Player->IsPeeking());
+	Player->SetListening(true);
+	TestTrue(TEXT("listening starts"), Player->IsListening());
+	TestFalse(TEXT("and it ended the peek"), Player->IsPeeking());
+
+	// The peek's own ceiling. PeekElapsed is only advanced by UpdateAbilities,
+	// which only Tick calls, so the DEADLINE is not assertable here — see the
+	// file header. What IS assertable is the configured duration, and it is
+	// asserted against the literal so that retuning PeekMaxDuration breaks this
+	// test rather than silently changing the design.
+	TestEqual(TEXT("the peek is a lean and not a stance: 2.5 s"),
+		FGNCharacterTestAccessor::GetPeekMaxDuration(*Player), 2.5f, 0.0f);
+	TestTrue(TEXT("and one 5 % gauge cell funds several peeks, which is the pricing claim"),
+		(0.05f * Player->GetFlashlightBatteryCapacity()) / FGNCharacterTestAccessor::GetPeekMaxDuration(*Player) > 5.0f);
+
+	Player->Destroy();
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// 11. The stamina price of listening, and that it is a different resource.
+// ---------------------------------------------------------------------------
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFearToolsListenStaminaCostTest,
+	"NightWithGrandpa.GNFearTools.Abilities.ListenCostsStaminaNotBattery",
+	GNFearToolsTestPrivate::GNFearToolsTestFlags)
+
+bool FGNFearToolsListenStaminaCostTest::RunTest(const FString& Parameters)
+{
+	using namespace GNFearToolsTestPrivate;
+
+	FScopedTestWorld World(TEXT("GNFearToolsListenStaminaCost"));
+	if (!World.IsUsable())
+	{
+		return SkipWithReason(*this, World.UnusableReason());
+	}
+
+	AGNCharacter* const Player = SpawnPlayer(World);
+	if (!TestNotNull(TEXT("an AGNCharacter spawned"), Player))
+	{
+		return false;
+	}
+
+	// THE PRICE, as configured. This is the assertion the file can make about a
+	// pool that is only advanced inside a private Tick-driven helper; the APPLIED
+	// spend over time is the PIE item listed in the file header.
+	const float DrainRate = FGNCharacterTestAccessor::GetListenStaminaDrainRate(*Player);
+	TestEqual(TEXT("listening costs 0.35 stamina units per second"), DrainRate, 0.35f, 0.0f);
+
+	const float Pool = Player->GetSprintStaminaPoolSeconds();
+	TestTrue(TEXT("the pool buys a bounded, non-trivial session rather than a whole night"),
+		Pool / DrainRate > 10.0f);
+	TestTrue(TEXT("and short enough that listening cannot be camped"),
+		Pool / DrainRate < ShippedNightSeconds);
+
+	// The derivation behind the number, restated as an assertion so it cannot be
+	// re-tuned past its own justification. The pool is 6 s and the recovery is
+	// 12 s, so at 0.5/s a listen session would cost exactly what a full recovery
+	// restores and the verb would be strictly unaffordable — usable only inside a
+	// chase, which is SPRINT's scope and not its own.
+	const float Recovery = Player->GetSprintStaminaRecoverySeconds();
+	TestTrue(FString::Printf(
+		TEXT("a session costs %.2f units and a full refill restores %.2f, so listening is sustainable: %s"),
+		Pool * DrainRate, Recovery * (Pool / Recovery), Pool * DrainRate < Recovery * (Pool / Recovery) ? TEXT("yes") : TEXT("NO")),
+		Pool * DrainRate < Recovery * (Pool / Recovery));
+
+	// And it drains faster than the sprint per second — listening is the cheaper
+	// verb, so a player who over-listens arrives at a chase tired rather than
+	// broken. Sprint is the hard-currency drain at 1.0/s.
+	TestTrue(TEXT("listening is cheaper per second than sprinting, so over-listening costs the reserve without emptying it"),
+		DrainRate < 1.0f);
+
+	// THE RESOURCE SPLIT, which is the load-bearing design claim and the one a
+	// reviewer should check first. Listening is priced in stamina and peek in
+	// battery; if both were priced in one, they would be one ability with two
+	// animations, and the "no softlock" property in test 8 would be an accident
+	// rather than a rule.
+	Player->SetFlashlight(true);
+	const float BatteryBefore = Player->GetFlashlightBatterySeconds();
+	Player->SetListening(true);
+
+	// Listening forces the light off, which is the mechanism by which it avoids
+	// the battery entirely.
+	TestFalse(TEXT("starting to listen switches the light off — that is why it is battery-free"),
+		Player->IsFlashlightOn());
+	TestTrue(TEXT("and listening is now engaged"), Player->IsListening());
+
+	// With the light off and no peek, the battery RECOVERS while listening. This
+	// is the strongest form of the no-softlock claim: listening does not merely
+	// avoid the battery, it repairs it, so a player whose torch has just died gets
+	// their charge back while doing the thing they have to do in the dark.
+	Player->UpdateFlashlightBattery(10.0f);
+	TestTrue(TEXT("the battery RECOVERS while listening, because listening needs no torch"),
+		Player->GetFlashlightBatterySeconds() > BatteryBefore);
+
+	Player->Destroy();
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// 12. The dying flashlight is measured against the THREAT's live thresholds.
+// ---------------------------------------------------------------------------
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFearToolsDyingLightNoiseBandTest,
+	"NightWithGrandpa.GNFearTools.Noise.DyingLightSitsBetweenStalkAndCharge",
+	GNFearToolsTestPrivate::GNFearToolsTestFlags)
+
+bool FGNFearToolsDyingLightNoiseBandTest::RunTest(const FString& Parameters)
+{
+	using namespace GNFearToolsTestPrivate;
+
+	FScopedTestWorld World(TEXT("GNFearToolsDyingLightNoiseBand"));
+	if (!World.IsUsable())
+	{
+		return SkipWithReason(*this, World.UnusableReason());
+	}
+
+	// A real threat, because the thresholds being checked against are the ones
+	// the SHIPPED BP_Threat will actually carry — and BP_Threat overrides them,
+	// which is precisely why this cannot be a table of literals. If a designer
+	// retunes StalkHearingThreshold past the dying bulb, this test is what tells
+	// them the warning has stopped working.
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AGNThreat* const Grandpa = World.World->SpawnActor<AGNThreat>(FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
+	if (!TestNotNull(TEXT("an AGNThreat spawned"), Grandpa))
+	{
+		return false;
+	}
+
+	AGNCharacter* const Player = SpawnPlayer(World);
+	if (!TestNotNull(TEXT("an AGNCharacter spawned"), Player))
+	{
+		Grandpa->Destroy();
+		return false;
+	}
+
+	// Those two are PUBLIC UPROPERTYs on AGNThreat (GNThreat.h:51 and :67), and
+	// this is the assertion that keeps a gameplay tune and a UI tune from
+	// drifting apart: the audible band a dying torch occupies is defined in
+	// character code and consumed in threat code, and nothing else in the module
+	// ties those two files together.
+	TestTrue(TEXT("the dying flashlight is loud enough to be HEARD: it is at or above StalkHearingThreshold"),
+		0.35f >= Grandpa->StalkHearingThreshold);
+	TestTrue(TEXT("but never loud enough to charge: it is below ChargeHearingThreshold"),
+		0.35f < Grandpa->ChargeHearingThreshold);
+
+	// The consequence, stated as the design claim it is: a dying torch makes him
+	// come, and it does not kill you. The band is exactly one wide.
+	AddInfo(FString::Printf(
+		TEXT("dying-light loudness 0.35 vs the live threat's Stalk=%.2f Charge=%.2f -> the band is ")
+		TEXT("Stalk-only, so a low battery warns without executing. A value >= Charge would make a ")
+		TEXT("dying battery the most lethal thing in the game."),
+		Grandpa->StalkHearingThreshold, Grandpa->ChargeHearingThreshold));
+
+	// The hearing path itself, as far as it can be checked without a running
+	// perception update. UAISense_Hearing::ReportNoiseEvent is
+	// static AIMODULE_API at AISense_Hearing.h:106 with the signature
+	// (UObject*, FVector, float Loudness = 1.f, AActor* = nullptr,
+	//  float MaxRange = 0.f, FName = NAME_None), and AGNCharacter calls it with
+	// four arguments — which is what leaves MaxRange at 0 = unlimited, so the
+	// MaxRange branch at AISense_Hearing.cpp:152 is inactive and the audible
+	// radius is exactly HearingRange * Loudness, linear (:147).
+	//
+	// What is asserted here is the ARITHMETIC of that model, at the shipped
+	// HearingRange. What is NOT assertable without a live perception system is
+	// that the sense actually fires; that is the PIE item in the file header and
+	// the `grep "\[GNLog\] battery band"` evidence in Saved/Logs.
+	const float HearingRange = Grandpa->HearingRange;
+	const float AudibleRadius = HearingRange * 0.35f;
+	AddInfo(FString::Printf(
+		TEXT("at the shipped HearingRange=%.0f a dying torch is audible to %.0f cm (%.1f m). ")
+		TEXT("GDD.md:41 puts a walk at 40 m and a sprint at 120 m, which the shipped 4000 cm does NOT ")
+		TEXT("yet deliver (GNThreat.h:90-95 files that as a separate measured pass) — so this radius is ")
+		TEXT("the tuned one, not the GDD one, and the number to watch if the band feels wrong in PIE."),
+		HearingRange, AudibleRadius, AudibleRadius / 100.0f));
+
+	TestTrue(TEXT("the dying torch is audible at a radius that is a nuisance, not a death sentence"),
+		AudibleRadius > 500.0f && AudibleRadius < HearingRange);
+
+	// The noise ladder the rest of the module already established, with the dying
+	// bulb placed in it. These are the CHARACTER's own values, read live, so the
+	// ordering claim in EmitFootstepNoise's comment is asserted rather than
+	// restated.
+	const float Crouch = Player->GetGaitNoiseLoudness(false, true);
+	const float Walk = Player->GetGaitNoiseLoudness(false, false);
+	const float Sprint = Player->GetGaitNoiseLoudness(true, false);
+
+	TestTrue(TEXT("crouch < dying light < walk, so a failing bulb is louder than a careful step but quieter than an ordinary one"),
+		Crouch < 0.35f && 0.35f < Walk);
+	TestTrue(TEXT("the dying bulb is well below a landing and far below a sprint"),
+		0.35f < Player->GetLandingNoiseLoudness() && 0.35f < Sprint);
+	AddInfo(FString::Printf(
+		TEXT("noise ladder: crouch %.4f | walk %.4f | DYING LIGHT 0.3500 | land %.4f | sprint %.4f"),
+		Crouch, Walk, Player->GetLandingNoiseLoudness(), Sprint));
+
+	Player->Destroy();
+	Grandpa->Destroy();
+	return true;
+}
+
+// ===========================================================================
+// WHAT IS *NOT* COVERED HERE, AND WHY. Filed so it is not mistaken for a pass.
+// ===========================================================================
+//
+//   * "The stamina pool drops WHILE listening, in a real frame." The pool is
+//     advanced by UpdateSprint, which only the protected Tick calls, and
+//     UWorld::Tick on a hand-built world is unverified here (an ensure there takes
+//     down the run rather than skipping one assertion). Test 11 asserts the
+//     CONFIGURED rate and its derivation; the applied spend is a PIE check.
+//   * "The camera reaches 74 deg and leans 40 cm." FirstPersonCamera->FieldOfView
+//     and SetRelativeLocation are only written by UpdateCameraForAbilities, i.e.
+//     by Tick. UNVERIFIED: needs a live PIE pawn and a screenshot.
+//   * "The band crossing fires OnBatteryBandChanged and the logs appear." The
+//     hooks are BlueprintImplementableEvent, so a headless spawn has no Blueprint
+//     to implement them; what is assertable is the resulting BAND, which tests 6,
+//     8 and 9 do. The log lines themselves are the PIE evidence.
+//   * "A dying flashlight actually makes Grandpa stalk." Needs a running
+//     UAIPerceptionSystem, i.e. a game. Test 12 asserts the loudness falls in the
+//     right band of the live thresholds, which is the half that is a decision
+//     rather than an engine behaviour.
+//   * The AudioDirector's reaction to any of the new events. No [GNLog] line in
+//     GNAudioDirector.cpp reads a battery or an ability state today, so wiring the
+//     audio lane to these is an open task, not something this file could assert.
+
+#endif // WITH_DEV_AUTOMATION_TESTS

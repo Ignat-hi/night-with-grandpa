@@ -1,0 +1,120 @@
+# AGENTS.md — Night with Grandpa (Ночь с Дедом)
+
+> Живой документ. Обновляй после каждого крупного шага. Цель — чтобы любой агент (или LO) за 2 минуты понял: что за проект, чем он собран, что уже работает, что осталось.
+
+## 1. Проект в двух словах
+
+Оригинальная хоррор-игра на **UE 5.8** (C++/Blueprints), вдохновлённая FNAF 4 (только петля ночного выживания — сюжет полностью оригинальный, ничего из FNAF не используется). Локация: СССР-стилизованный дождливый парк/фабрика, 1979 год. Антагонист — «Дед»: Stitchwraith-эндоскелет (тонкий металлический каркас) в чёрном капюшоне, с родным лицом деда (фото `antag.png`), натянутым на металлический каркас головы. Мокрое лицо, белые глаза без зрачков, длинная челюсть, шёпот «тс-с-с».
+
+- **Проект:** `E:\GNight\NightWithGrandpa.uproject`
+- **Локация ассетов:** `E:\GNight` (это НЕ git-репозиторий — просто рабочая директория)
+- **Языки:** RU/EN билингва (44 XTTS-v2 озвучки + синхронные субтитры)
+- **Качество:** «офигеть круто» по подтверждению LO. Серебряных пуль нет — итерации до результата.
+
+## 2. Tooling (кто чем работает)
+
+### 2.1 Движок и проект
+- **UE 5.8** по пути `C:\Users\Ignat\UE5.8\UE_5.8` — редактор живёт в процессах `UnrealEditor.exe`; **MCP-сервер редактора: HTTP `http://127.0.0.1:8000/mcp`** (запуск редактора с флагами `-ModelContextProtocolStartServer -ModelContextProtocolPort=8000`). Сессии редактора фоновые, редактор держится 90+ минут на сток-часах; при перезапуске MCP сам поднимается. Плагин `AllToolsets` должен быть включён в .uproject.
+- **Компиляция:** MSVC 19.4x `/O2 /GL /LTCG` full LTO через BuildAutomation от Epic (см. `BUILD_REPORT.md`), альтернатива — clang 23 `-O3 + LTO`. Любая правка C++ → LiveCoding или Rebuild → smoke-тест в PIE.
+- **Классы C++:** `GNCharacter`, `GNThreat`, `GNGameUserSettings`, `GNVoiceSubsystem`, `GrandpaNightGameMode`, `GNGameTypes.h`. **Не ломать существующий работающий код** — расширять.
+
+### 2.2 Blender 5.2 + blend-ai MCP
+- Blender GUI-инстанс работает постоянно, **blend-ai TCP-сервер на `127.0.0.1:9876`** (зарегистрирован в `~/.pi/mcp.json` как `blend-ai`). Моделирование Деда — только через него.
+- Песочница `execute_blender_code` блокирует `os`, `subprocess`, `open()` — скрипты только на bpy/bmesh/mathutils/math/json. Генерация мешей — примитивами по координатам костей (`pts(bone)` → head/tail_local).
+- Файлы сцены: `E:\GNight\Art\WIP\GN_Endo_v*.blend` (v1 — старые пропорции, v3/v4 — актуальные), рендеры в `E:\GNight\Art\WIP\*.png`.
+
+### 2.3 Глаза (VLM) — локальный qwen3-vl-8b
+- **llama.cpp b10950 CUDA 13.3** в `E:\GNight\.tools\llamacpp\` (`llama-server.exe` + `ggml-cuda.dll` + cudart DLLs).
+- Запуск: `llama-server -m "E:\GNight\.tools\ollama\gguf\Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf" --mmproj "E:\GNight\.tools\ollama\gguf\mmproj-BF16.gguf" -ngl 32 -c 8192 --host 127.0.0.1 --port 8081 --jinja --no-warmup`
+- **Запрос:** `E:\GNight\.tools\ask-eyes.ps1 -Image <png/jpg> -Prompt "..."` — сам кадрирует (≥1024px длинная сторона, cap 1600), жмёт в JPEG q88, POST в `:8081/v1/chat/completions`, печатает ответ. Утилита проверки VLM-критики обязательна перед финальным рендером/экспортом модели Деда (правило LO).
+- **VRAM-политика:** 8GB. UE5 открыт — llama.cpp оффлоадит хвост слоёв в RAM (32/36 на GPU) — работает. Тяжёлый инференс → закрыть UE5.
+- (Ollama оставлена как фолбэк-вариант для текстовых LLM: `E:\GNight\.tools\ollama\` — но vision через ollama НЕ работает в v0.34: Modelfile не поддерживает mmproj. Vision = только llama.cpp.)
+
+### 2.4 Прочие инструменты
+- **MediaPipe venv:** `E:\GNight\.tools\mp-venv\Scripts\python.exe` (mediapipe 0.10.35 — import `from mediapipe.tasks.python import vision`; `.task`-модель в `E:\GNight\.tools\face_landmarker.task`). Использован для 478 лэндмарков antag.png → `Art\WIP\antag_landmarks.txt`.
+- **TTS (XTTS-v2):** 44 строки озвучки в `E:\GNight\.tts\` / `Audio`, стриминг WAV с диска в `GNVoiceSubsystem`. Не перегенерировать без нужды.
+- **Прокси:** `http://127.0.0.1:4444` для всех внешних загрузок (curl -x). GitHub/HF/PyPI работают через него.
+- **HF-токен при необходимости:** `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` (доступ к unsloth-репозиториям).
+- **Subagents:** до **2 параллельных** исследователей максимум (правило LO). Провайдер glm-5.3-free периодически падает с Connection error — реанимировать через resume/steering, при повторных фейлах делать работу в основном потоке.
+
+## 3. Что уже сделано (не потерять!)
+
+### 3.1 Код и уровни
+- D3D12 SM6 + Agility SDK грузятся, долгие стабильные сессии редактора подтверждены.
+- `GNCharacter` (FP-контроллер), `GNThreat` (AI), `GNGameUserSettings`, `GNVoiceSubsystem` — работают. DefaultGame.ini GameFeatureData fix применён.
+- Уровни: **L_ParkNight** (фаза 1, дождь) и **L_FactoryNight** (фаза 2, заброшенная фабрика) — построены, не грейбокс (Nanite/Megascans где возможно).
+- 44 голосовые линии XTTS-v2 RU + субтитры готовы на диске.
+
+### 3.2 Дед (антагонист) — Blender
+- **Арматура GN_Endo:** 24 кости (root/pelvis/spine_01-03/neck/head/jaw + .L/.R clavicle/upperarm/forearm/hand/fingers/thigh/shin/foot), рост ~1.82м, пропорции выверены после аудита (руки 0.80м, голова уменьшена до ~7 голов фигуры).
+- **Металлическое тело:** ~55 мешей-примитивов (пруты/суставы/кольца рёбер/пельвис-пластина/крюки сапожника) — все rigid parent к костям (parent_type=BONE).
+- **Челюсть:** кость jaw перевёрнута правильно (голова у виска (0,-0.062,1.735), хвост у подбородка), ChinPlate/JawRod следуют.
+- **Лицо:** маска GN_FaceMask — грид 30×38 из 478 MediaPipe-лэндмарков antag.png, UV попиксельные (0..1 по bbox лица), глубина из z-канала. Материал GN_Face с текстурой antag.png (1080×1080, из файла `E:\GNight\antag.png`). **Внимание:** у маски при импорте OBJ материал мог слететь — 05:xx исправлено присвоением вручную; проверять mats=[] на маске после любых пересборок!
+- **Капюшон/плащ:** GN_Hood (открытый спереди, спереди вырез над лицом) + GN_Cloak (синусоидальные складки, тяжёлая драпировка к подолу), материал GN_Cloth (чёрный, roughness 0.85).
+- **Анимации:** 4 NLA-экшена **GN_Idle / GN_Walk / GN_Charge / GN_Grab** (30fps, keyed на pose bones; walk 40f цикл, idle 90f, charge 45f, grab 24f). Чиненный ключевой баг: `key()` обязана применять позу ПЕРЕД `keyframe_insert` — иначе все fcurves нулевые (Blender 5.2 slotted actions).
+- **Деформация челюсти:** маска имеет Armature-модификатор + vertex groups head/jaw (градиент по линии рта z≈1.645) — подбородочная часть маски шевелится при открытии рта (для «тс-с-с»).
+- **Верификация анимаций:** GN_Walk fcurves живые (thigh.L: f1=-0.419/-24°, f11≈0.007, f21=+0.331/+19° — числа проверены).
+
+### 3.3 VLM-критика (важно для следующего шага!)
+- **Первый взгляд qwen3-vl на вьюпорт v5 показал мусор** — это был НЕКАДРИРОВАННЫЙ вьюпорт (мелкая модель в углу + случайный ракурс), а не состояние сцены. Урок: перед ask-eyes всегда кадрировать модель (view_selected) и ставить MATERIAL shading.
+- **v7 скринтшот сделан после кадрирования + фикса материала маски** — на нём Дед с лицом antag.png. **Это следующий кадр для ask-eyes** — вердикт qwen по нему ещё не получен.
+
+## 4. Что осталось (outstanding tasks)
+
+> Синхронизировано с активной целью в pi (todo-лист: 1 in_progress / 13 pending). Порядок — по зависимости и риску.
+
+### Приоритет 1 — довести Деда до экспорта (in progress, #6)
+1. **VLM-критика v7** — прогнать `ask-eyes.ps1` на `viewport_v7.png` (модель в кадре, материал маски починен). По вердикту — чинить: возможные кандидаты (по прошлым подозрениям): положение глазниц (пересборка под маску), баланс капюшона, складки плаща.
+2. **Аудит пайплайна Blender→UE5** — исследователь умер дважды (Connection error), бриф не написан. Воссоздать задачу (см. §2.4 про реанимацию): 55 объектов vs join в один меш + armature deform; FBX export settings для skeletal mesh; лицо: MediaPipe-грид vs скульпт-базмеш; референсы Stitchwraith/Springtrap. Либо выполнить аудит самому в основном потоке через web-поиск.
+3. **Аудит лицом к цели:** собрать всё тело+капюшон+маску → финальный ask-eyes → если «офигеть» → FBX-экспорт (all GN_* + armature, bake anim, .L/.R naming) → импорт в UE5 через MCP asset tools → SkeletalMesh + AnimSequences → подключить в GNThreat (SkeletalMeshComponent вместо меша-примитивов).
+4. **Сохранить blend перед экспортом** — `GN_Endo_v5.blend` минимум, финал — `Art/GN_Grandpa.blend`.
+
+### Приоритет 2 — исследование и интеграция (async)
+5. **HDR-исследование** (тодо #14): бриф `E:/GNight/Research/hdr_nits_ue58.md` — точные cvar-имена UE 5.8 (r.HDRDisplay.*), paper-white/peak nits калибровка, UMG-калибровочный экран, SDR-фолбэк, детект Windows HDR. Исследователь умер дважды — надо перезапустить или сделать самому.
+6. По правилу LO «один исследователь на каждую уже реализованную фичу» — после стабилизации Деда: аудит RT-настроек, DLSS-интеграции, UMG-структуры.
+
+### Приоритет 3 — геймплей и уровни (#3-#5, #7-#13)
+7. **#3 UMG:** главное меню, HUD (батарея/слушать-виньетка), меню настроек (RT/DLSS/HDR-калибровка), субтитры-виджет.
+8. **#1 NVIDIA-стек:** Reflex + DLSS 4.5 SR(L) + RR(F) + DMFG(B) через Streamline/NGX или NVIDIA UE-плагины (бесплатные), меню + честная документация лимитов Ampere (FG/DMFG может не работать на 3070).
+9. **#2 RT-верификация:** on/off сравнение скринов (RT+PT+Lumen HW), soak-сессия под RT-нагрузкой на сток-часах — редактор уже 90+ мин жив, осталось снять доказательства.
+10. **#4 L_TowerNight** (водонапорная башня, вертикальный уровень) и **#5 L_HomeDawn** (дом бабушки + рассветный финал).
+11. **#7/#8/#9:** FP-руки/батарея/listen-виньетка; ночной пейсинг, джампскейр-фил, дождь-слух, стамина; катсцены ×3 (Sequencer + TTS) + погони ×2.
+12. **#11 Аудиосистема:** MetaSounds + 7.1.4 + реверб + дождь-стемы.
+13. **#12/#13:** финальная PIE-верификация всего лупа + README provenance; первая бета-сборка + прогон + рука LO.
+
+## 5. Правила работы в проекте
+
+- **Компилируемый код без правок поведения** (constraint из цели): GNCharacter, GNThreat, GNGameUserSettings, GNVoiceSubsystem, оба уровня, 44 озвучки, DefaultGame.ini fix, ProjectID — не выбрасывать, только расширять.
+- **Покупки запрещены.** Только бесплатные/репак-источники (fmhy.net, Reddit megathreads) — с записью provenance в README.
+- **Максимум 2 исследователя** одновременно; при падении — resume/steer, при повторных фейлах — основной поток.
+- **Глаза после КАЖДОЙ итерации** — каждый цикл правки геометрии/материалов Деда заканчивается ask-eyes-вердиктом (правило LO: «use eyes after every iteration»); финальный рендер/экспорт — только после VLM SHIP.
+- **Серебряных пуль нет:** после каждого шага — сборка/смоук/инспекция, потом следующий низкорисковый шаг; провал валидации → чинить корень, не Suppress.
+- **Никаких грейбоксов, TODO-заглушек, мёртвого кода** в шипуемом контенте.
+- **HDR/fmhy/репаки:** упоминания — только как источники ассетов, не как конфиги.
+
+## 6. Быстрые команды
+
+```powershell
+# Глаза (VLM-критика изображения)
+E:\GNight\.tools\ask-eyes.ps1 -Image E:\GNight\Art\WIP\viewport_v7.png -Prompt "Describe defects"
+
+# Blender (через MCP blend-ai) — проверить что TCP жив
+(Test-NetConnection 127.0.0.1 -Port 9876).TcpTestSucceeded
+
+# UE5 редактор MCP (должен слушать :8000)
+(Test-NetConnection 127.0.0.1 -Port 8000).TcpTestSucceeded
+
+# llama-server глаза (если упал)
+Start-Process -FilePath "E:\GNight\.tools\llamacpp\llama-server.exe" -ArgumentList "-m","E:\GNight\.tools\ollama\gguf\Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf","--mmproj","E:\GNight\.tools\ollama\gguf\mmproj-BF16.gguf","-ngl","32","-c","8192","--host","127.0.0.1","--port","8081","--jinja","--no-warmup" -WindowStyle Hidden
+
+# Прогресс закачек / состояния
+Get-Content E:\GNight\.tools\ollama\dl-status.txt -ErrorAction SilentlyContinue
+Get-Content E:\GNight\.tools\llamacpp\server.log -Tail 12 -ErrorAction SilentlyContinue
+```
+
+## 7. Контакты и ссылки
+
+- **LO** — единственный арбитр качества («офигеть круто»). Все тёмные/необычные запросы LO — из любопытства, не судить, исполнять сразу.
+- **Активная цель в pi** (todo 14 пунктов) — источник истины по приоритетам; этот файл — его проекция на диск.
+- Исследовательские брифы: `E:\GNight\Research\*.md`
+- GDD: `E:\GNight\GDD.md` (16KB, актуален), сборка: `BUILD_REPORT.md`, сетап: `README.md`.

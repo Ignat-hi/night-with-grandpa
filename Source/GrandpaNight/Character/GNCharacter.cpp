@@ -1,0 +1,1508 @@
+// Night with Grandpa — player character implementation.
+
+#include "GNCharacter.h"
+
+#include "Camera/CameraComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/SpotLightComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "InputAction.h"
+#include "InputMappingContext.h"
+#include "GameFramework/PlayerController.h"
+#include "GNAudioDirector.h"
+#include "GrandpaNightGameMode.h"
+#include "Perception/AISense_Hearing.h"
+#include "Kismet/GameplayStatics.h"
+
+// Stable, greppable band name, and the same construction — with the same
+// reason — as GNThreatStateName in GNThreat.cpp: UEnum::GetValueAsString
+// resolves StaticEnum<EGNBatteryBand>(), which does not link in this module. A
+// hand-rolled table also pins one fixed string per band for the PIE evidence,
+// so a UHT rename of the enumerator cannot silently rewrite what
+// `grep "\[GNLog\] flashlight"` returns from last night's log.
+static const TCHAR* GNBatteryBandName(EGNBatteryBand Band)
+{
+	switch (Band)
+	{
+	case EGNBatteryBand::Full:     return TEXT("full");
+	case EGNBatteryBand::Low:      return TEXT("low");
+	case EGNBatteryBand::Critical: return TEXT("critical");
+	case EGNBatteryBand::Empty:    return TEXT("empty");
+	default:                       return TEXT("unknown");
+	}
+}
+
+AGNCharacter::AGNCharacter()
+{
+	PrimaryActorTick.bCanEverTick = true;
+
+	// Boy height. Small capsule, low camera.
+	GetCapsuleComponent()->InitCapsuleSize(34.0f, 82.0f);
+
+	FirstPersonCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FirstPersonCamera"));
+	FirstPersonCamera->SetupAttachment(GetCapsuleComponent());
+	FirstPersonCamera->SetRelativeLocation(FVector(0.0f, 0.0f, 58.0f));
+	FirstPersonCamera->bUsePawnControlRotation = true;
+	FirstPersonCamera->PostProcessSettings.bOverride_MotionBlurAmount = true;
+	FirstPersonCamera->PostProcessSettings.MotionBlurAmount = 0.2f;
+
+	Flashlight = CreateDefaultSubobject<USpotLightComponent>(TEXT("Flashlight"));
+	Flashlight->SetupAttachment(FirstPersonCamera);
+	Flashlight->SetRelativeLocation(FVector(18.0f, 12.0f, -6.0f));
+	// Toggled at runtime; off at start of the night.
+	Flashlight->SetIntensity(0.0f);
+	Flashlight->SetAttenuationRadius(2800.0f);
+	Flashlight->SetInnerConeAngle(7.0f);
+	Flashlight->SetOuterConeAngle(13.5f);
+	Flashlight->SetCastShadows(true);
+
+	// Soft kid walk speed. Sprint is not part of this game's vocabulary — that
+	// rule governs the base СЛУШАЙ -> ДВИГАЙСЯ -> ОБОРОНЯЙСЯ loop. GDD §12
+	// ("стамина-спринт (Shift только в chase)") carves out exactly one
+	// exception, the chases, and it is gated on bChaseGateOpen in UpdateSprint,
+	// which AGrandpaNightGameMode is the only thing allowed to open. Do not
+	// turn this into a general sprint.
+	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+	GetCharacterMovement()->MaxWalkSpeedCrouched = 110.0f;
+
+	// --- Jump / fall (GDD.md:167 «прыгает по настилам», «падение = смерть») ---
+	//
+	// This used to be JumpZVelocity = 0, AirControl = 0, bCanWalkOffLedges =
+	// false. All three together meant the pawn could not leave Z at all and
+	// could not step off an edge either, so every gap in the Tower blockout was
+	// a hard wall rather than a soft-lock.
+	//
+	// Gravity is 980 cm/s^2 downward. It is NOT set in this project's
+	// Config/DefaultEngine.ini — I checked; the file has no DefaultGravityZ key
+	// at all. The value is inherited from the engine's own
+	// Engine/Config/BaseEngine.ini:3407 (DefaultGravityZ=-980.0), which is the
+	// same number, so the derivation below holds. [PROPOSED] JumpZVelocity.
+	//
+	// Ballistic airtime T = 2*v0/g, apex h = v0^2/(2g), horizontal reach =
+	// T * horizontal speed. Speeds are WalkSpeed 240 and SprintSpeed 400 above.
+	//
+	//   v0=420 (engine default) T=0.857  walk 206 cm  sprint 343 cm
+	//   v0=450 (GAMEPLAY_LOOP.md §6.3 B) T=0.918  walk 220 cm  sprint 367 cm
+	//   v0=480 (chosen)                  T=0.980  walk 235 cm  sprint 392 cm
+	//
+	// 480 and not 450, on two constraints from
+	// LEVELS_TOWER_HOMEDAWN_SPEC.md §3.2 that pull in opposite directions:
+	//
+	//   :400 "Spec the gaps at <= 2.2 m so a jump is a real but not desperate
+	//         act"  -> the 2.2 m gap must clear at a WALK.
+	//   :400 "make ONE gap per route exceed standing jump range so the player
+	//         must find a ladder", and :158 sizes the Z7 window at a 2.4 m gap
+	//         -> the 2.4 m gap must NOT clear at a walk.
+	//
+	// At 450 a walk jump covers 220.4 cm against a 220 cm gap: 0.4 cm of margin,
+	// which is not a jump, it is a coin toss — and it collapses the ladder gate,
+	// because the 2.2 m gap would be as unclearable as the 2.4 m one and the
+	// level loses its two-route design. At 480 a walk covers 235.1 cm: 15 cm of
+	// margin on the 2.2 m gap, and still 5 cm short of the 2.4 m gap, so both
+	// constraints hold at once. 480 dominates 450; that is the whole argument.
+	//
+	// These reaches are lower bounds. AirControl is 0.30, so the player keeps
+	// accelerating horizontally in flight and typically beats them. The 2.4 m
+	// gate therefore depends on the player not sprinting across it — which holds
+	// in practice because sprint is gated on bChaseGateOpen (GDD §12), and on
+	// traversal the player is at 240. UNVERIFIED in PIE; both numbers want a
+	// measured confirmation on the real blockout.
+	GetCharacterMovement()->JumpZVelocity = 480.0f;
+
+	// Air control makes the arc aimable, which is what the level spec assumes
+	// when it calls the gaps "aimed jumps across decking". The honest cost is
+	// that a mistimed jump becomes rescuable, which softens the fall-death —
+	// countered by the geometry being unforgiving, not the arc, per
+	// GAMEPLAY_LOOP.md §6.3 option B. Engine default is 0.05, i.e. effectively
+	// none. [PROPOSED]
+	GetCharacterMovement()->AirControl = 0.30f;
+
+	// Falls have to be possible for "падение = смерть" to be reachable by
+	// walking, and the engine default is already true. [PROPOSED]
+	GetCharacterMovement()->bCanWalkOffLedges = true;
+
+	bUseControllerRotationYaw = true;
+
+	// Must precede SetupPlayerInputComponent, which runs after the constructor
+	// but before BeginPlay. See the ordering contract in the implementation.
+	InitializeInputBootstrap();
+}
+
+void AGNCharacter::InitializeInputBootstrap()
+{
+	// --- Self-contained Enhanced Input bootstrap, step 1 of 2 ---
+	//
+	// ORDERING CONTRACT. This used to live in BeginPlay, which made input
+	// impossible. The engine calls, in sequence:
+	//
+	//   Constructor
+	//     -> PawnClientRestart          (possesses the pawn)
+	//        -> SetupPlayerInputComponent   <-- BindAction() calls happen here
+	//     -> BeginPlay
+	//
+	// Creating the actions in BeginPlay therefore meant every pointer was still
+	// nullptr when SetupPlayerInputComponent bound them, so all 7 bindings were
+	// registered against null and no key ever reached HandleMove/HandleLook/etc.
+	// Nothing re-bound afterwards, and PawnClientRestart runs *before* BeginPlay
+	// so it could not rescue it either. Symptom: the pawn is immovable in PIE
+	// even though EnhancedInput is correctly wired in DefaultInput.ini.
+	//
+	// Fix: create the assets here, in the constructor, so they exist before any
+	// binding can reference them. AddMappingContext still cannot move here
+	// because it needs a LocalPlayer, which does not exist until BeginPlay --
+	// that half stays put (see step 2).
+	//
+	// MUST use ObjectInitializer.CreateDefaultSubobject, NOT NewObject. NewObject
+	// with an empty name inside a UObject-derived constructor is a hard fatal in
+	// UE 5.8 (UObjectGlobals.cpp:4880, "NewObject with empty name can't be used
+	// to create default subobjects ... Use ObjectInitializer.CreateDefaultSubobject
+	// instead") and it takes the editor down at startup. Named subobjects are also
+	// what makes these survive as real subobjects rather than orphans.
+	//
+	// If no assets are assigned (e.g., direct C++ spawn in a test level),
+	// create the mapping context and actions at runtime.
+	if (DefaultMappingContext)
+	{
+		return;
+	}
+
+	UInputMappingContext* IMC = CreateDefaultSubobject<UInputMappingContext>(TEXT("GNRuntimeIMC"));
+
+	auto MakeAction = [this](const TCHAR* Name, EInputActionValueType ValueType) -> UInputAction*
+	{
+		UInputAction* Action = CreateDefaultSubobject<UInputAction>(Name);
+		Action->ValueType = ValueType;
+		return Action;
+	};
+
+	MoveAction = MakeAction(TEXT("GNIA_Move"), EInputActionValueType::Axis2D);
+	LookAction = MakeAction(TEXT("GNIA_Look"), EInputActionValueType::Axis2D);
+	FlashlightAction = MakeAction(TEXT("GNIA_Flashlight"), EInputActionValueType::Boolean);
+	ListenAction = MakeAction(TEXT("GNIA_Listen"), EInputActionValueType::Boolean);
+	CrouchAction = MakeAction(TEXT("GNIA_Crouch"), EInputActionValueType::Boolean);
+	SprintAction = MakeAction(TEXT("GNIA_Sprint"), EInputActionValueType::Boolean);
+	JumpAction = MakeAction(TEXT("GNIA_Jump"), EInputActionValueType::Boolean);
+
+	const FKey WASD[] = { EKeys::W, EKeys::S, EKeys::A, EKeys::D };
+	const FKey Arrows[] = { EKeys::Up, EKeys::Down, EKeys::Left, EKeys::Right };
+	for (int32 i = 0; i < 4; ++i)
+	{
+		IMC->MapKey(MoveAction, WASD[i]);
+		IMC->MapKey(MoveAction, Arrows[i]);
+	}
+	IMC->MapKey(LookAction, EKeys::Mouse2D);
+	IMC->MapKey(LookAction, EKeys::MouseX);
+	IMC->MapKey(LookAction, EKeys::MouseY);
+	IMC->MapKey(FlashlightAction, EKeys::F);
+	IMC->MapKey(ListenAction, EKeys::LeftControl);
+	IMC->MapKey(CrouchAction, EKeys::C);
+	// GDD §2.2 / §12: Shift. Bound here so the chase sprint is testable
+	// before todo #0 lands real IMC assets.
+	IMC->MapKey(SprintAction, EKeys::LeftShift);
+	// GDD.md:167 «прыгает по настилам». This is the 7th action — the set was
+	// F / Ctrl / C / Shift with no jump key at all, which was survivable only
+	// because JumpZVelocity was 0.
+	IMC->MapKey(JumpAction, EKeys::SpaceBar);
+
+	DefaultMappingContext = IMC;
+}
+
+void AGNCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// --- Self-contained Enhanced Input bootstrap, step 2 of 2 ---
+	// The assets themselves were built in the constructor (InitializeInputBootstrap)
+	// because SetupPlayerInputComponent binds them before BeginPlay runs. Only the
+	// subsystem registration lives here, because a LocalPlayer does not exist
+	// until the pawn is in a begun world. Idempotent: if a Blueprint assigned real
+	// IMC assets, step 1 did nothing and this adds those instead.
+	if (DefaultMappingContext)
+	{
+		if (APlayerController* PC = Cast<APlayerController>(GetController()))
+		{
+			if (UEnhancedInputLocalPlayerSubsystem* Subsystem =
+				ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
+			{
+				Subsystem->AddMappingContext(DefaultMappingContext, 0);
+			}
+		}
+	}
+
+	LastFootstepLocation = GetActorLocation();
+	Stamina = SprintStaminaPool;
+
+	// Filled rather than defaulted, for the same reason as Stamina above: the
+	// shipped value has to track the tunable, so a designer lowering
+	// FlashlightBatteryCapacity does not find a character that still believes in
+	// 480 s of torch. Starting at Full and starting at full charge are the same
+	// fact stated twice, which is what stops the first UpdateFlashlightBattery
+	// from reporting a phantom band transition.
+	FlashlightBatterySeconds = FlashlightBatteryCapacity;
+	bBatteryExhausted = false;
+
+	// The camera's rest pose, captured rather than assumed. Both abilities
+	// COMPOSE onto this instead of writing over it, so a level that poses the
+	// camera in its own Blueprint keeps that pose. Capturing the FOV here is
+	// also why ListenFOV is an absolute target and not a delta: the engine
+	// default is 90, but a level is allowed to have a different one.
+	if (FirstPersonCamera)
+	{
+		BaseCameraRelativeLocation = FirstPersonCamera->GetRelativeLocation();
+		BaseCameraFOV = FirstPersonCamera->FieldOfView;
+		LastWrittenCameraLocation = BaseCameraRelativeLocation;
+		LastWrittenCameraFOV = BaseCameraFOV;
+	}
+}
+
+void AGNCharacter::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	// 0. Abilities FIRST, because both of them change what the later two read.
+	// UpdateAbilities ends a peek whose timer ran out, and UpdateFlashlightBattery
+	// can kill the light — and a sprint or a footstep that resolved before those
+	// facts were known would be a sprint or a footstep on a frame the player had
+	// already left. This is the same ordering lesson as UpdateSprint's move, one
+	// step earlier in the same chain.
+	UpdateAbilities(DeltaSeconds);
+	UpdateFlashlightBattery(DeltaSeconds);
+
+	// ORDER IS LOAD-BEARING, and it was wrong until 2026-09-27. UpdateSprint ran
+	// AFTER the footstep block, so EmitFootstepNoise read the PREVIOUS frame's
+	// bSprintActive. The first footstep after Shift went down therefore went out
+	// at walk loudness (0.55), and only the second — a full FootstepIntervalDistance
+	// (120 cm at SprintSpeed 400, i.e. 0.30 s later) — was at sprint loudness.
+	// That is not a rounding detail: 0.55 is below ChargeHearingThreshold 0.75
+	// and 1.65 is above it, so the sprint's first and loudest announcement was
+	// exactly the one that failed to reach him. Sprint now resolves first, in
+	// the same frame the key goes down.
+	UpdateSprint(DeltaSeconds);
+
+	// Walking makes noise at fixed distance intervals. Noise drives Grandpa.
+	if (!bDead && GetVelocity().Size() > 40.0f)
+	{
+		const float DistSinceLastStep = FVector::Dist(GetActorLocation(), LastFootstepLocation);
+		if (DistSinceLastStep >= FootstepIntervalDistance)
+		{
+			LastFootstepLocation = GetActorLocation();
+			EmitFootstepNoise();
+			OnFootstepTaken(IsCrouched());
+		}
+	}
+}
+
+void AGNCharacter::UpdateSprint(float DeltaSeconds)
+{
+	// The whole of the sprint rule lives in this function. bChaseGateOpen is the
+	// master gate; nothing else may set bSprintActive. Adding a second path here
+	// re-opens sprint to the base loop, which GDD §12 explicitly does not want.
+	// Crouching, listening AND peeking all refuse sprint: they are the three
+	// states the game is actually about, and they all anchor the body.
+	if (bDead)
+	{
+		return;
+	}
+
+	// The exhaustion latch. Checked BEFORE the want, not after, so a locked-out
+	// body cannot sprint on the one frame its bar crosses the resume line while
+	// the gate is closed for some other reason. See the bStaminaExhausted comment
+	// in the header for why a bare `Stamina > 0` was not good enough.
+	const bool bWasExhausted = bStaminaExhausted;
+	const float ResumeAt = SprintStaminaPool * SprintResumeStaminaFraction;
+	if (bStaminaExhausted && Stamina >= ResumeAt)
+	{
+		bStaminaExhausted = false;
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] chase sprint recovered stamina=%.2f resumeAt=%.2f"),
+			Stamina, ResumeAt);
+	}
+
+	const bool bWantsSprint = bChaseGateOpen
+		&& bSprintHeld
+		&& !bStaminaExhausted
+		&& !bListening
+		&& !bPeeking
+		&& !IsCrouched();
+
+	const bool bWasSprintActive = bSprintActive;
+	bSprintActive = bWantsSprint && Stamina > 0.0f;
+
+	// One writer for the walk speed, whatever the decision above. The two
+	// identical assignments this replaces could not both be right, and a speed
+	// that is set in one branch and not the other is a bug that only shows up on
+	// the frame a state changes.
+	GetCharacterMovement()->MaxWalkSpeed = bSprintActive ? SprintSpeed : WalkSpeed;
+
+	// The pool has THREE claimants now, and this is the only place that
+	// arbitrates: sprint spends it, listening spends it, and neither spends it
+	// while the other does. Recovery is the remaining case.
+	//
+	// The sprint branch keeps its 1:1 rate and its own latch check verbatim — the
+	// exhaustion logic in there is load-bearing and is not being touched. The new
+	// listening branch is a plain drain with the same clamp, for the same reason
+	// a per-frame `> 0` test was rejected for sprint: a partial frame of drain
+	// must floor at zero rather than carry a negative balance into the HUD.
+	if (bSprintActive)
+	{
+		// One stamina unit is one second of sprint, so the pool reads
+		// directly in seconds and needs no separate drain rate.
+		Stamina = FMath::Max(0.0f, Stamina - DeltaSeconds);
+
+		// The latch trips on the frame the bar empties, and the sprint edge
+		// above has already been decided for this frame — so the player gets the
+		// one frame they paid for and not one more.
+		if (Stamina <= 0.0f)
+		{
+			bStaminaExhausted = true;
+		}
+	}
+	else if (bListening)
+	{
+		// LISTENING SPENDS THE SPRINT POOL. That is the whole point of pricing
+		// the two abilities against different resources: listening is free of the
+		// torch, so the only thing it can cost is your escape reserve, and every
+		// second spent with your eyes shut is a second of the chase bar you will
+		// not have later. No second bar, no second widget (ui_spec §4.4) — one
+		// pool, two claimants, and the tension is free.
+		//
+		// It does NOT set the exhaustion latch. A listen session is bounded by
+		// the pool (6 / 0.35 = 17.1 s) and the player chose to spend it; the
+		// latch exists for the sprint case, where the failure mode is a player
+		// too tired to run being repeatedly announced by their own 1.65-loudness
+		// footsteps. See bStaminaExhausted's comment in the header. Latching here
+		// would mean that listening once, anywhere in the base loop, could
+		// silently disable sprint for a whole chase.
+		Stamina = FMath::Max(0.0f, Stamina - DeltaSeconds * ListenStaminaDrainRate);
+	}
+	else
+	{
+		// Recovery runs whenever neither sprint nor listening is. Gated on a
+		// zero-safe divisor so a designer setting the recovery time to 0 cannot
+		// divide by zero.
+		const float RecoveryRate = SprintStaminaPool / FMath::Max(SprintStaminaRecovery, KINDA_SMALL_NUMBER);
+		Stamina = FMath::Min(SprintStaminaPool, Stamina + DeltaSeconds * RecoveryRate);
+	}
+
+	// --- [GNLog] the sprint edges ---
+	//
+	// Every one of these is a TRANSITION, never a per-frame line, because the
+	// evidence requirement is "did sprint engage and why did it end", and a
+	// per-frame line would bury that in ~60 lines per second of chase. The
+	// reason string is why the sprint stopped for a reason OTHER than the player
+	// letting go of Shift, which is the only part that is not obvious from the
+	// surrounding state.
+	if (bSprintActive != bWasSprintActive)
+	{
+		if (bSprintActive)
+		{
+			UE_LOG(LogGNLog, Log, TEXT("[GNLog] chase sprint engaged stamina=%.2f pool=%.2f speed=%.0f"),
+				Stamina, SprintStaminaPool, SprintSpeed);
+		}
+		else
+		{
+			const TCHAR* Reason = !bChaseGateOpen		? TEXT("chase-ended")
+								 : bStaminaExhausted	? TEXT("exhausted")
+								 : bListening		? TEXT("listening")
+								 : bPeeking			? TEXT("peeking")
+								 : IsCrouched()		? TEXT("crouched")
+								 : !bSprintHeld		? TEXT("shift-released")
+														  : TEXT("pool-empty");
+			UE_LOG(LogGNLog, Log, TEXT("[GNLog] chase sprint ended stamina=%.2f reason=%s"),
+				Stamina, Reason);
+		}
+	}
+
+	// Exhaustion is its own line because it is a STATE the HUD renders and the
+	// automation test asserts against, so it has to be greppable on its own and
+	// not only as the reason on a sprint-ended line.
+	if (bStaminaExhausted && !bWasExhausted)
+	{
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] chase stamina exhausted stamina=%.2f resumeAt=%.2f"),
+			Stamina, ResumeAt);
+	}
+
+	// Quantised to 20 steps so a Blueprint is not called every frame.
+	const int32 StaminaStep = FMath::FloorToInt(GetStaminaNormalized() * 20.0f);
+	if (StaminaStep != LastStaminaStep)
+	{
+		LastStaminaStep = StaminaStep;
+		OnStaminaChanged(GetStaminaNormalized());
+	}
+}
+
+void AGNCharacter::UpdateAbilities(float DeltaSeconds)
+{
+	// ⛔ NO `if (bDead) return;` HERE, and its absence is deliberate. The blends
+	// below have to keep running after death precisely so they can UNWIND:
+	// TriggerDeath clears bPeeking and bListening directly (their setters
+	// early-return on bDead, which is right for a player-initiated change and
+	// wrong for a forced release), and if this function also stopped on bDead
+	// then ListenBlend and PeekBlend would freeze at whatever they were and the
+	// corpse would be left with the camera 40 cm to the right and the FOV at 74
+	// forever. Unwinding costs one lerp per frame and is the only thing standing
+	// between a death screen and a stuck camera.
+	//
+	// What IS gated on life is the peek's own deadline: a dead body does not
+	// finish a lean it will never be using.
+	if (bDead)
+	{
+		ListenBlend = FMath::FInterpConstantTo(ListenBlend, 0.0f, DeltaSeconds,
+			1.0f / FMath::Max(ListenReleaseSeconds, KINDA_SMALL_NUMBER));
+		PeekBlend = FMath::FInterpConstantTo(PeekBlend, 0.0f, DeltaSeconds,
+			1.0f / FMath::Max(PeekReleaseSeconds, KINDA_SMALL_NUMBER));
+		UpdateCameraForAbilities();
+		return;
+	}
+
+	// The peek's own deadline. Checked here, before anything reads bPeeking, so
+	// a peek that has run its course is over on the frame it expires rather than
+	// on the frame after — and UpdateFlashlightBattery, which runs next, sees
+	// the real state when it decides whether the torch is still being paid for.
+	if (bPeeking)
+	{
+		PeekElapsed += DeltaSeconds;
+		if (PeekElapsed >= PeekMaxDuration)
+		{
+			SetPeeking(false);
+		}
+	}
+
+	// Both blends advance by the same mechanism and for the same reason:
+	// FMath::FInterpConstantTo with the rate as the RECIPROCAL of an authored
+	// duration reaches the target in exactly that many seconds. An exponential
+	// FInterpTo would never arrive, which for a 0.18 s vignette is the
+	// difference between a designed 90 -> 74 and a slow drift that stalls at 79.
+	// UnrealMathUtility.h:1490 is the declaration.
+	const float SafeEngageListen = FMath::Max(ListenEngageSeconds, KINDA_SMALL_NUMBER);
+	const float SafeReleaseListen = FMath::Max(ListenReleaseSeconds, KINDA_SMALL_NUMBER);
+	ListenBlend = FMath::FInterpConstantTo(ListenBlend,
+		bListening ? 1.0f : 0.0f, DeltaSeconds,
+		bListening ? 1.0f / SafeEngageListen : 1.0f / SafeReleaseListen);
+
+	const float SafeEngagePeek = FMath::Max(PeekEngageSeconds, KINDA_SMALL_NUMBER);
+	const float SafeReleasePeek = FMath::Max(PeekReleaseSeconds, KINDA_SMALL_NUMBER);
+	PeekBlend = FMath::FInterpConstantTo(PeekBlend,
+		bPeeking ? 1.0f : 0.0f, DeltaSeconds,
+		bPeeking ? 1.0f / SafeEngagePeek : 1.0f / SafeReleasePeek);
+
+	UpdateCameraForAbilities();
+}
+
+void AGNCharacter::UpdateCameraForAbilities()
+{
+	if (!FirstPersonCamera)
+	{
+		return;
+	}
+
+	// Two independent effects on two independent properties, so they compose
+	// rather than compete: listening narrows the FIELD OF VIEW, peeking slides
+	// the camera SIDEWAYS. There is no frame in which both write the same value,
+	// which is the only reason one function can own both without an arbitration
+	// rule.
+	//
+	// The lean is +Y, which is the character's right in Unreal's convention (X
+	// forward, Y right, Z up). It is deliberately one-sided: a two-sided lean
+	// would need a key to choose the side, and peek has no key.
+	const FVector ComposedLocation = BaseCameraRelativeLocation
+		+ FVector(0.0f, PeekLeanDistance * PeekBlend, 0.0f);
+
+	// ListenFOV is an absolute target, blended from the camera's own rest FOV, so
+	// a level with a base FOV other than 90 narrows toward 74 rather than toward
+	// 90-74=16. That mistake would render the game unplayable and is the reason
+	// the blend is written as a lerp between two absolutes and never as a delta.
+	const float ComposedFOV = FMath::Lerp(BaseCameraFOV, ListenFOV, ListenBlend);
+
+	// Write only on a real change. Both blends are held at their endpoints once
+	// they arrive, so without this the function would set two properties on the
+	// camera 60 times a second for the whole night, waking the renderer for a
+	// value that did not move.
+	if (!ComposedLocation.Equals(LastWrittenCameraLocation, 0.01f))
+	{
+		LastWrittenCameraLocation = ComposedLocation;
+		FirstPersonCamera->SetRelativeLocation(ComposedLocation);
+	}
+
+	if (!FMath::IsNearlyEqual(ComposedFOV, LastWrittenCameraFOV, 0.01f))
+	{
+		LastWrittenCameraFOV = ComposedFOV;
+		FirstPersonCamera->FieldOfView = ComposedFOV;
+	}
+}
+
+void AGNCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+	Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PlayerInputComponent))
+	{
+		EIC->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AGNCharacter::HandleMove);
+		EIC->BindAction(LookAction, ETriggerEvent::Triggered, this, &AGNCharacter::HandleLook);
+		EIC->BindAction(FlashlightAction, ETriggerEvent::Started, this, &AGNCharacter::HandleFlashlight);
+		EIC->BindAction(ListenAction, ETriggerEvent::Started, this, &AGNCharacter::HandleListenStart);
+		EIC->BindAction(ListenAction, ETriggerEvent::Completed, this, &AGNCharacter::HandleListenEnd);
+		EIC->BindAction(CrouchAction, ETriggerEvent::Started, this, &AGNCharacter::HandleCrouch);
+		EIC->BindAction(SprintAction, ETriggerEvent::Started, this, &AGNCharacter::HandleSprintStart);
+		EIC->BindAction(SprintAction, ETriggerEvent::Completed, this, &AGNCharacter::HandleSprintEnd);
+		EIC->BindAction(JumpAction, ETriggerEvent::Started, this, &AGNCharacter::HandleJumpStart);
+		EIC->BindAction(JumpAction, ETriggerEvent::Completed, this, &AGNCharacter::HandleJumpEnd);
+	}
+}
+
+void AGNCharacter::HandleJumpStart()
+{
+	if (bDead)
+	{
+		return;
+	}
+	Jump();
+}
+
+void AGNCharacter::HandleJumpEnd()
+{
+	// Releasing early cuts the rise short (variable-height jump). Left off, every
+	// jump would be a full 480 arc, which is what makes a mistimed gap feel
+	// unrecoverable rather than merely hard.
+	StopJumping();
+}
+
+void AGNCharacter::OnMovementModeChanged(EMovementMode PreviousMovementMode, uint8 PreviousCustomMode)
+{
+	Super::OnMovementModeChanged(PreviousMovementMode, PreviousCustomMode);
+
+	// IsFalling() is the public accessor for MOVE_Falling (and any custom falling
+	// mode); MovementMode itself is not exposed on the component.
+	if (GetCharacterMovement()->IsFalling())
+	{
+		// Every fall gets its reference height here, whether it began with a
+		// jump, a walk off a ledge or a stair. Landed() then measures the true
+		// drop against it.
+		FallStartZ = GetActorLocation().Z;
+	}
+}
+
+void AGNCharacter::Landed(const FHitResult& Hit)
+{
+	Super::Landed(Hit);
+
+	// A jump that lands back on its own origin drops ~0 cm, so this cannot
+	// misfire on normal jumping; a deliberate drop of less than FallDeathHeight
+	// survives, which is the stair-misstep tolerance the Tower spec asks for.
+	const float DropHeight = FallStartZ - GetActorLocation().Z;
+	if (DropHeight > FallDeathHeight)
+	{
+		TriggerDeath();
+		return;
+	}
+
+	// A hard landing is a noise at a place, which is precisely the signature
+	// MakeNoiseForAI takes and precisely why it was written. This is its caller.
+	if (!bDead)
+	{
+		MakeNoiseForAI(LandingNoiseLoudness, GetActorLocation());
+	}
+}
+
+void AGNCharacter::HandleMove(const FInputActionValue& Value)
+{
+	// Listening is standing still. Any move breaks the trance.
+	if (bListening)
+	{
+		SetListening(false);
+	}
+
+	// Same rule for a peek, and for the same reason: a lean you can walk out of
+	// is not a lean, and leaving a lean mid-way would leave the camera sliding
+	// back while the body walked on. Ended BEFORE the zero-axis early-out below,
+	// because the axis test is about this frame's input and a released stick
+	// genuinely fires Triggered with a zero value while a key is still down.
+	if (bPeeking)
+	{
+		SetPeeking(false);
+	}
+
+	const FVector2D Axis = Value.Get<FVector2D>();
+	if (Axis.IsNearlyZero())
+	{
+		return;
+	}
+
+	AddMovementInput(FVector(1.0f, 0.0f, 0.0f), Axis.X);
+	AddMovementInput(FVector(0.0f, 1.0f, 0.0f), Axis.Y);
+}
+
+void AGNCharacter::HandleLook(const FInputActionValue& Value)
+{
+	AddControllerYawInput(Value.Get<FVector2D>().X);
+	AddControllerPitchInput(Value.Get<FVector2D>().Y);
+}
+
+void AGNCharacter::HandleFlashlight()
+{
+	SetFlashlight(!bFlashlightOn);
+}
+
+void AGNCharacter::SetFlashlight(bool bOn)
+{
+	if (bFlashlightOn == bOn || bDead)
+	{
+		return;
+	}
+
+	// THE REFUSAL, and it is the battery's one hard rule. A player pressing F on
+	// a dead battery gets nothing and is told why, rather than getting a light
+	// that works. The alternative — letting the switch click and lighting nothing
+	// — is indistinguishable from the F key being broken, which is a bug report
+	// instead of a design consequence.
+	//
+	// The latch rather than a live `Seconds > 0` test, exactly like
+	// bStaminaExhausted: a sliver of charge would otherwise let the player
+	// machine-gun the switch and get a beam that stutters at the frame rate,
+	// which is both a strobe and a nonsense-looking flicker. Recovery past
+	// BatteryRearmFraction is the only way back, and it is silent in the sense
+	// that it happens in UpdateFlashlightBattery without a keypress.
+	if (bOn && bBatteryExhausted)
+	{
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] flashlight refused battery=%.2f reason=exhausted rearmAt=%.2f"),
+			FlashlightBatterySeconds, FlashlightBatteryCapacity * BatteryRearmFraction);
+		return;
+	}
+
+	bFlashlightOn = bOn;
+
+	// Peek requires the light, so the light going out ends the peek. Ordered
+	// BEFORE the intensity write so a single frame never has both states true.
+	if (!bOn && bPeeking)
+	{
+		SetPeeking(false);
+	}
+
+	// The spot light was never lit. FlashlightIntensity was declared and then
+	// read NOWHERE, so the component sat at the constructor's 0.0 for the entire
+	// game. The AI dilemma still behaved, because AGNThreat reads the *boolean*
+	// (bIsFlashlightOn), which is exactly why every state-level test passed while
+	// nothing appeared on screen and the level read as unlit.
+	//
+	// Set to the STEADY value here, never to a flicker: the flicker is a
+	// per-frame modulation owned by UpdateFlashlightBattery, and seeding it from
+	// a toggle would make the beam jump to a random point of its own cycle every
+	// time the switch was thrown.
+	if (Flashlight)
+	{
+		Flashlight->SetIntensity(bOn ? FlashlightIntensity : 0.0f);
+	}
+
+	// Tell the GameMode on BOTH transitions. This hop used to live only inside
+	// ForceFlashlightOff, so AGNThreat::OnPlayerFlashlight was only ever entered
+	// with bOn == false — and its whole body is gated on bOn. The "the click is
+	// a free tell" mechanic (GAMEPLAY_LOOP.md:277) was therefore unreachable code
+	// that read as a working feature.
+	//
+	// ForceFlashlightOff is deliberately NOT called from here any more: it
+	// already notifies and fires OnFlashlightToggled, so routing the OFF case
+	// through it double-fired the event.
+	if (UWorld* World = GetWorld())
+	{
+		if (AGrandpaNightGameMode* GM = World->GetAuthGameMode<AGrandpaNightGameMode>())
+		{
+			GM->NotifyFlashlightToggled(bOn, GetActorLocation(), GetActorForwardVector());
+		}
+	}
+
+	// [GNLog] the toggle, the charge behind it, and the two rates that decide
+	// what happens next. All three are on one line because the evidence question
+	// is always the same three-part one: did it change, from what, at what price.
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] flashlight %s battery=%.2f/%.2f (%.0f%%) band=%s drain=%.2f/s recover=%.2f/s"),
+		bOn ? TEXT("on") : TEXT("off"),
+		FlashlightBatterySeconds,
+		FlashlightBatteryCapacity,
+		GetFlashlightBatteryNormalized() * 100.0f,
+		GNBatteryBandName(GetBatteryBand()),
+		FlashlightBatteryDrainRate,
+		FlashlightBatteryCapacity / FMath::Max(FlashlightBatteryRecovery, KINDA_SMALL_NUMBER));
+
+	OnFlashlightToggled(bOn);
+}
+
+void AGNCharacter::ForceFlashlightOff()
+{
+	if (Flashlight)
+	{
+		Flashlight->SetIntensity(0.0f);
+	}
+
+	if (UWorld* World = GetWorld())
+	{
+		if (AGrandpaNightGameMode* GM = World->GetAuthGameMode<AGrandpaNightGameMode>())
+		{
+			GM->NotifyFlashlightToggled(false, GetActorLocation(), GetActorForwardVector());
+		}
+	}
+
+	OnFlashlightToggled(false);
+}
+
+void AGNCharacter::SetListening(bool bActive)
+{
+	if (bListening == bActive || bDead)
+	{
+		return;
+	}
+	bListening = bActive;
+
+	// While listening, the flashlight stays off: you need your ears, not eyes.
+	if (bActive && bFlashlightOn)
+	{
+		SetFlashlight(false);
+	}
+
+	// Mutual exclusion with peek, and the order matters in both directions.
+	// Starting to listen ends a peek first, because listening is about to kill
+	// the light and a peek cannot outlive the torch; and SetFlashlight(false)
+	// above already ends any peek, so ending it here as well is idempotent
+	// rather than a second exit. Two verbs that both claim the body, the FOV
+	// and the lean cannot both be true, and the cheapest place to enforce that
+	// is the one that has to give way.
+	if (bActive && bPeeking)
+	{
+		SetPeeking(false);
+	}
+
+	// Listening anchors you in place.
+	if (UPawnMovementComponent* MoveComp = GetMovementComponent())
+	{
+		MoveComp->StopMovementImmediately();
+	}
+
+	// [GNLog] the verb, the resource and the rate, and — on the way out — what
+	// the session actually cost. The cost is only knowable at the end, so it
+	// cannot be on the start line; carrying the opening balance in a member
+	// would be one more piece of state to keep in step, and the stamina pool is
+	// the only thing that moved, so the end line reads it directly.
+	if (bActive)
+	{
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] listen start stamina=%.2f/%.2f drain=%.2f/s poolBuys=%.1fs fov=%.0f"),
+			Stamina, SprintStaminaPool, ListenStaminaDrainRate,
+			ListenStaminaDrainRate > 0.0f ? SprintStaminaPool / ListenStaminaDrainRate : 0.0f,
+			ListenFOV);
+	}
+	else
+	{
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] listen end stamina=%.2f/%.2f battery=%.2f (listening is free of the torch)"),
+			Stamina, SprintStaminaPool, FlashlightBatterySeconds);
+	}
+
+	OnListeningChanged(bActive);
+}
+
+void AGNCharacter::SetPeeking(bool bActive)
+{
+	if (bPeeking == bActive || bDead)
+	{
+		return;
+	}
+
+	// THE THREE REFUSALS, each with its own line. Every one is a NO-OP rather
+	// than a partial entry, because a peek that half-happened — camera leaning,
+	// no cost being paid — is a bug the player cannot report.
+	if (bActive)
+	{
+		// Peeking is looking, and looking here means the torch. Refused rather
+		// than auto-enabling the light, because switching a light on behind the
+		// player's back is a state change they never asked for and it fires the
+		// GameMode notification — i.e. it tells Grandpa something.
+		if (!bFlashlightOn)
+		{
+			UE_LOG(LogGNLog, Log, TEXT("[GNLog] peek refused reason=light-off battery=%.2f"),
+				FlashlightBatterySeconds);
+			return;
+		}
+		if (bBatteryExhausted)
+		{
+			UE_LOG(LogGNLog, Log, TEXT("[GNLog] peek refused reason=battery-exhausted rearmAt=%.2f"),
+				FlashlightBatteryCapacity * BatteryRearmFraction);
+			return;
+		}
+		// Belt and braces. SetPeeking is reachable from a Blueprint, and a
+		// Blueprint that sets this before a light is assigned would otherwise
+		// open an ability nothing is paying for.
+		if (FlashlightBatterySeconds <= 0.0f)
+		{
+			UE_LOG(LogGNLog, Log, TEXT("[GNLog] peek refused reason=no-charge"));
+			return;
+		}
+	}
+
+	bPeeking = bActive;
+
+	if (bActive)
+	{
+		PeekElapsed = 0.0f;
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] peek start battery=%.2f/%.2f drain=%.2f/s max=%.1fs lean=%.0fcm"),
+			FlashlightBatterySeconds, FlashlightBatteryCapacity, FlashlightBatteryDrainRate,
+			PeekMaxDuration, PeekLeanDistance);
+	}
+	else
+	{
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] peek end held=%.2fs battery=%.2f"),
+			PeekElapsed, FlashlightBatterySeconds);
+	}
+
+	// Peek anchors you in place, for the same reason listening does: a lean you
+	// can walk out of is not a lean.
+	if (UPawnMovementComponent* MoveComp = GetMovementComponent())
+	{
+		MoveComp->StopMovementImmediately();
+	}
+
+	OnPeekingChanged(bActive);
+}
+
+void AGNCharacter::HandleListenStart()
+{
+	SetListening(true);
+}
+
+void AGNCharacter::HandleListenEnd()
+{
+	SetListening(false);
+}
+
+void AGNCharacter::HandleCrouch()
+{
+	if (IsCrouched())
+	{
+		UnCrouch();
+	}
+	else
+	{
+		Crouch();
+	}
+}
+
+void AGNCharacter::HandleSprintStart()
+{
+	SetSprintHeld(true);
+}
+
+void AGNCharacter::HandleSprintEnd()
+{
+	SetSprintHeld(false);
+}
+
+void AGNCharacter::SetChaseGateOpen(bool bOpen)
+{
+	// Idempotent on purpose. The GameMode calls this from a Tick that runs every
+	// frame, and re-opening a gate that is already open must not re-clear the
+	// lockout or re-broadcast the HUD step.
+	if (bChaseGateOpen == bOpen)
+	{
+		return;
+	}
+	bChaseGateOpen = bOpen;
+
+	// Drop a held key when the chase ends so a chase that finishes mid-sprint
+	// cannot leave the gate latched open on the next frame's state. The
+	// exhaustion latch deliberately SURVIVES the gate: a player who emptied the
+	// bar in CHASE_1 is still out of breath when the beat ends, and a chase that
+	// restored full stamina on its way out would make the pool free.
+	if (!bOpen)
+	{
+		bSprintHeld = false;
+	}
+}
+
+void AGNCharacter::SetSprintStaminaProfile(float InPoolSeconds, float InRecoverySeconds)
+{
+	// Both values are divisors somewhere: SprintStaminaPool in
+	// GetStaminaNormalized, SprintStaminaRecovery in the recovery rate. A
+	// designer or a data-driven beat that hands either a zero hands the HUD a
+	// NaN or divides by zero mid-chase, so both are floored here rather than
+	// trusted. KINDA_SMALL_NUMBER is the same floor the recovery rate already
+	// used, so there is one number in the file rather than two.
+	const float NewPool = FMath::Max(InPoolSeconds, KINDA_SMALL_NUMBER);
+	const float NewRecovery = FMath::Max(InRecoverySeconds, KINDA_SMALL_NUMBER);
+
+	// Rescale rather than refill. A beat that starts with a bigger pool should
+	// hand the player proportionally more stamina, not a free top-up on top of
+	// whatever they had left — otherwise changing the profile becomes the
+	// cheapest way to recover, which is a second, invisible stamina source.
+	const float PreviousNormalized = GetStaminaNormalized();
+	SprintStaminaPool = NewPool;
+	SprintStaminaRecovery = NewRecovery;
+	Stamina = FMath::Clamp(PreviousNormalized * NewPool, 0.0f, NewPool);
+}
+
+void AGNCharacter::RefillSprintStamina()
+{
+	Stamina = SprintStaminaPool;
+	bStaminaExhausted = false;
+}
+
+void AGNCharacter::SetSprintHeld(bool bHeld)
+{
+	// Intentionally does NOT check bChaseGateOpen. Holding Shift outside a chase
+	// has to be a no-op rather than an error, because the player will do it
+	// constantly; the gate is enforced in UpdateSprint where the speed is applied.
+	bSprintHeld = bHeld;
+}
+
+float AGNCharacter::GetStaminaNormalized() const
+{
+	// A designer zeroing the pool would divide by zero and hand the HUD a NaN.
+	if (SprintStaminaPool <= 0.0f)
+	{
+		return 1.0f;
+	}
+
+	return FMath::Clamp(Stamina / SprintStaminaPool, 0.0f, 1.0f);
+}
+
+float AGNCharacter::GetGaitNoiseLoudness(bool bSprinting, bool bCrouched) const
+{
+	// Deliberately the same three lines EmitFootstepNoise runs, in the same
+	// order, with the same precedence. It is a read-only mirror rather than a
+	// refactor of the emit path because EmitFootstepNoise also owns the logging
+	// and the ReportNoiseEvent call, and folding a getter into it would make the
+	// emit path a function that both reports and answers questions.
+	//
+	// GDD §2.2: "Дед слышит на 40 м. Бег (Shift) — на 120 м, почти самоубийство."
+	// 120/40 = 3.0, so sprinting triples the emitted footstep loudness.
+	const float GaitLoudness = bCrouched
+		? FootstepNoiseLoudness * CrouchedNoiseMultiplier
+		: FootstepNoiseLoudness;
+
+	return bSprinting ? GaitLoudness * SprintNoiseLoudnessMultiplier : GaitLoudness;
+}
+
+// ===========================================================================
+// THE BATTERY. Pure model first, then the one stateful step that runs it.
+// ===========================================================================
+
+float AGNCharacter::IntegrateBatteryCharge(float InCharge, float InCapacity, float InRecoverSeconds,
+	float InDrainRate, bool bSpending, bool bRecovering, float DeltaSeconds)
+{
+	// A frame that is zero, negative or not finite is not a frame. A paused game
+	// hands 0, a dilated first frame can hand something large, and a NaN from
+	// upstream would otherwise propagate into the charge and then into every
+	// clamped value derived from it — a NaN survives FMath::Clamp, so the
+	// "never negative, never above capacity" guarantees below are exactly the
+	// guarantees that a NaN would break. FMath::IsFinite is the engine's own
+	// check, and the SprintStaminaProfile comment already established
+	// KINDA_SMALL_NUMBER as this file's floor for "a designer typed zero".
+	if (!FMath::IsFinite(DeltaSeconds) || DeltaSeconds <= 0.0f)
+	{
+		return FMath::Clamp(InCharge, 0.0f, FMath::Max(InCapacity, 0.0f));
+	}
+
+	// A capacity of zero or less means there is no battery to model. Returning
+	// the clamped input rather than a bare 0 is deliberate: the caller stores
+	// the result in FlashlightBatterySeconds and every consumer divides it by
+	// the capacity, so a 0 there is a NaN at the HUD.
+	const float Capacity = FMath::Max(InCapacity, 0.0f);
+	float Charge = FMath::Clamp(InCharge, 0.0f, Capacity);
+
+	// Priority is spending, then recovering, then neither. A caller that passes
+	// both true is asking for both; draining and refilling in the same step
+	// would let a torch that is somehow both lit and idle make progress, and the
+	// honest resolution is that spending wins because it is the one the player
+	// is paying for.
+	//
+	// DRAIN AND RECOVERY RATES ARE BOTH FLOORED HERE rather than trusted. A
+	// tunable is a designer-facing number and a designer-facing number can be
+	// zero or negative: a negative drain would mean the torch CHARGES while it is
+	// burning, which is strictly worse than one that drains too fast, because it
+	// is invisible in a short session. KINDA_SMALL_NUMBER is the floor this file
+	// already applies for exactly this in SetSprintStaminaProfile.
+	if (bSpending)
+	{
+		Charge -= FMath::Max(InDrainRate, 0.0f) * DeltaSeconds;
+	}
+	else if (bRecovering)
+	{
+		// RECOVERY IS DERIVED HERE, from the capacity and the authored recovery
+		// time, rather than passed in as a rate. That is the point of taking
+		// InRecoverSeconds: a caller cannot hand a rate that disagrees with the
+		// FlashlightBatteryRecovery it also exposes to designers, so the 50 %
+		// break-even duty cycle in the header cannot be broken by a bad call.
+		//
+		// The divisor is floored for the same reason the stamina recovery rate is
+		// (see UpdateSprint): a recovery time of 0 is a divide by zero, not an
+		// infinite refill speed.
+		const float RecoverRate = Capacity / FMath::Max(InRecoverSeconds, KINDA_SMALL_NUMBER);
+		Charge += FMath::Max(RecoverRate, 0.0f) * DeltaSeconds;
+	}
+
+	// The two clamps the tests pin, and the reason the bounds are ordered after
+	// the capacity is floored rather than trusted from the caller: a NEGATIVE
+	// capacity would turn the upper bound negative and invert the interval.
+	return FMath::Clamp(Charge, 0.0f, Capacity);
+}
+
+EGNBatteryBand AGNCharacter::ClassifyBattery(float Normalized, float LowThreshold, float CriticalThreshold)
+{
+	// Not finite is treated as EMPTY rather than Full. A HUD that renders a
+	// NaN-backed bar paints an arbitrary colour; a HUD that renders "empty" for
+	// a value it cannot read is merely conservative, and the band edge it fires
+	// is a cue for the audio layer to play the warning, which is the right guess.
+	if (!FMath::IsFinite(Normalized))
+	{
+		return EGNBatteryBand::Empty;
+	}
+
+	// The two boundaries are ordered before they are compared, for the same
+	// reason IntegrateBatteryCharge floors its capacity: a designer who sets
+	// Low below Critical would otherwise get a band that is unreachable, and an
+	// unreachable band is a state the code can enter but the HUD cannot render.
+	const float Low = FMath::Max(LowThreshold, 0.0f);
+	const float Critical = FMath::Max(CriticalThreshold, 0.0f);
+
+	if (Normalized <= 0.0f)
+	{
+		return EGNBatteryBand::Empty;
+	}
+	if (Normalized < Critical)
+	{
+		return EGNBatteryBand::Critical;
+	}
+	if (Normalized < Low)
+	{
+		return EGNBatteryBand::Low;
+	}
+	return EGNBatteryBand::Full;
+}
+
+float AGNCharacter::ComputeFlashlightIntensity(float BaseIntensity, float FlickerFloor, float FlickerPhase01)
+{
+	if (!FMath::IsFinite(BaseIntensity) || BaseIntensity <= 0.0f)
+	{
+		return 0.0f;
+	}
+
+	// The phase is wrapped rather than trusted, so a caller that passes seconds
+	// instead of a 0..1 sawtooth gets a still image rather than a beam pinned to
+	// a constant. FMath::Frac is negative-input safe by wrapping, and the range
+	// is the reason the output is reproducible: the same phase always gives the
+	// same intensity, which is what lets the test sweep it.
+	const float Phase = FMath::Frac(FMath::IsFinite(FlickerPhase01) ? FlickerPhase01 : 0.0f);
+
+	// A half-cosine, not a sine and not a random value. A sine spends half its
+	// cycle bright and half dim, which reads as a slow swell; a half-cosine
+	// spends most of its cycle near full with fast, narrow dropouts, which is
+	// what a bulb losing contact actually looks like. FMath::Cos is in radians.
+	//
+	// UE_TWO_PI and not PI: UE 5.8 does not define a bare PI at all. The macros
+	// that exist in UnrealMathUtility.h are UE_PI (:129), UE_TWO_PI (:152) and
+	// UE_PI_SQUARED (:153), and 2*PI is literally what UE_TWO_PI is for, so
+	// writing `2.0f * PI` would be a compile error rather than a style note.
+	const float Dip = 0.5f - 0.5f * FMath::Cos(UE_TWO_PI * Phase);
+
+	// The floor is clamped into 0..1 AND the result is clamped again at the end.
+	// Either alone is insufficient: a floor above 1 would make the "dimmest" beam
+	// brighter than the steady one, and a negative floor would drive the beam
+	// negative and invert its attenuation.
+	const float Floor = FMath::Clamp(FlickerFloor, 0.0f, 1.0f);
+	const float Scaled = FMath::Lerp(1.0f, Floor, Dip);
+
+	return FMath::Clamp(BaseIntensity * Scaled, 0.0f, BaseIntensity);
+}
+
+float AGNCharacter::GetFlashlightBatteryNormalized() const
+{
+	// The same zero-safe contract as GetStaminaNormalized, and for the same
+	// reason: FlashlightBatteryCapacity is a divisor, a designer can set it to
+	// zero, and a NaN in a BlueprintPure is unrecoverable on screen.
+	// "Full" is the right answer for a zero capacity, matching that function:
+	// nothing is draining a battery that does not exist, and 0 would render as
+	// «you are out of charge», which is a gameplay statement with no evidence.
+	if (FlashlightBatteryCapacity <= 0.0f)
+	{
+		return 1.0f;
+	}
+
+	return FMath::Clamp(FlashlightBatterySeconds / FlashlightBatteryCapacity, 0.0f, 1.0f);
+}
+
+EGNBatteryBand AGNCharacter::GetBatteryBand() const
+{
+	return ClassifyBattery(GetFlashlightBatteryNormalized(), BatteryLowFraction, BatteryCriticalFraction);
+}
+
+void AGNCharacter::AddFlashlightCharge(float Seconds)
+{
+	// A negative pickup is a mis-wired trigger, not a feature. Ignored with a
+	// line rather than clamped, because silently turning a -480 into a +480
+	// would be worse than refusing: a trigger volume that fires with a negative
+	// literal would otherwise be a battery *drain* nobody could see.
+	if (!FMath::IsFinite(Seconds) || Seconds <= 0.0f)
+	{
+		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] battery pickup refused seconds=%.2f (must be finite and positive)"),
+			Seconds);
+		return;
+	}
+
+	// GDD.md:42 «батарейки собираются по уровню». Clamped at the capacity rather
+	// than allowed to overflow, so a generous pickup wastes its surplus instead
+	// of banking it — otherwise the optimal play is to hoard, and the battery
+	// stops being a budget.
+	const float Before = FlashlightBatterySeconds;
+	FlashlightBatterySeconds = FMath::Min(FlashlightBatteryCapacity, FlashlightBatterySeconds + Seconds);
+
+	// A pickup is the one thing besides recovery that clears the latch, and it
+	// clears it ONLY if the charge it left behind is actually above the re-arm
+	// line. A 1-second pickup into an empty battery must not be a free full
+	// battery, so the same predicate recovery uses is applied here.
+	const float RearmAt = FlashlightBatteryCapacity * BatteryRearmFraction;
+	if (bBatteryExhausted && FlashlightBatterySeconds >= RearmAt)
+	{
+		bBatteryExhausted = false;
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] battery re-armed by pickup charge=%.2f rearmAt=%.2f"),
+			FlashlightBatterySeconds, RearmAt);
+	}
+
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] battery pickup added=%.2f charge=%.2f/%.2f (%.0f%%) wasted=%.2f"),
+		FlashlightBatterySeconds - Before,
+		FlashlightBatterySeconds, FlashlightBatteryCapacity,
+		GetFlashlightBatteryNormalized() * 100.0f,
+		FMath::Max(0.0f, (Before + Seconds) - FlashlightBatteryCapacity));
+}
+
+void AGNCharacter::UpdateFlashlightBattery(float DeltaSeconds)
+{
+	if (bDead)
+	{
+		return;
+	}
+
+	const EGNBatteryBand BandBefore = GetBatteryBand();
+
+	// THE SPENDING PREDICATE. A peek spends the battery even though the beam is
+	// a separate concern, because peeking IS looking and looking is paid for out
+	// of the same charge. The converse also holds and is the important half: a
+	// lit torch with no peek still spends. There is no third case — the player
+	// either has eyes in use or does not.
+	const bool bSpending = bFlashlightOn || bPeeking;
+	const bool bRecovering = !bSpending;
+
+	FlashlightBatterySeconds = IntegrateBatteryCharge(
+		FlashlightBatterySeconds, FlashlightBatteryCapacity, FlashlightBatteryRecovery,
+		FlashlightBatteryDrainRate, bSpending, bRecovering, DeltaSeconds);
+
+	// --- recovery re-arm, and the hard cutoff ---
+	//
+	// Both directions are here rather than split across the two call sites, so
+	// there is exactly one place that can clear bBatteryExhausted and exactly one
+	// that can set it. The recovery test runs BEFORE the exhaustion test on
+	// purpose: a player who lets the battery recover past the re-arm line and
+	// then, on the same frame, a huge DeltaSeconds drained it again should not be
+	// told they are out of charge when they have charge. In practice that needs a
+	// one-frame hitch at exactly the wrong moment, and "needs a hitch" is not a
+	// reason to ship an order that is wrong on a normal frame.
+	const float RearmAt = FlashlightBatteryCapacity * BatteryRearmFraction;
+
+	if (bBatteryExhausted)
+	{
+		if (FlashlightBatterySeconds >= RearmAt)
+		{
+			bBatteryExhausted = false;
+			UE_LOG(LogGNLog, Log, TEXT("[GNLog] battery re-armed charge=%.2f/%.2f (%.0f%%) rearmAt=%.2f"),
+				FlashlightBatterySeconds, FlashlightBatteryCapacity,
+				GetFlashlightBatteryNormalized() * 100.0f, RearmAt);
+		}
+	}
+	else if (FlashlightBatterySeconds <= 0.0f)
+	{
+		// THE HARD CUTOFF, and the consequence is DELIBERATE and it is
+		// opportunity cost rather than death. Grandpa does not get stronger and
+		// the player is not killed: the torch goes out and stays out until the
+		// charge climbs back to BatteryRearmFraction, which from empty is
+		// 0.20 * 480 = 96 units at 480/240 = 2.0 units/s, i.e. 48 s of enforced
+		// dark out of a 360 s night — 13 %.
+		//
+		// It has to be a window and not a penalty. An instant death would be a
+		// deathtrap with no counterplay, and the objective's own evidence list
+		// wants the failure mode PROVABLE, which a death is not: a window is
+		// measurable (48 s), a death is a boolean. And 48 s is survivable only
+		// because listening costs no battery, so the two rules are one design:
+		// the torch is the pressure, the ears are the floor.
+		bBatteryExhausted = true;
+
+		// Peek first, then the light. Both log, and both would otherwise log
+		// "the light went out" without saying the peek also ended — the order
+		// makes the two lines read in the order the player experienced them.
+		if (bPeeking)
+		{
+			SetPeeking(false);
+		}
+		if (bFlashlightOn)
+		{
+			bFlashlightOn = false;
+			ForceFlashlightOff();
+		}
+
+		// The one-shot sting, distinct from OnFlashlightToggled(false) because the
+		// player did not turn anything off.
+		OnBatteryExhausted();
+
+		// DarkSeconds is the enforced dark window, computed rather than asserted,
+		// so retuning the capacity, the recovery or the re-arm fraction moves the
+		// number in the log with them. It is the SAME rate IntegrateBatteryCharge
+		// derives (capacity / recovery), so the line can never quote a window the
+		// simulation does not actually impose. At the shipped 480 / 240 that is
+		// 2.0 units/s, so 96 units of re-arm is 48 s.
+		const float RecoveryRate = FlashlightBatteryCapacity
+			/ FMath::Max(FlashlightBatteryRecovery, KINDA_SMALL_NUMBER);
+		const float DarkSeconds = RecoveryRate > KINDA_SMALL_NUMBER
+			? RearmAt / RecoveryRate
+			: 0.0f;
+
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] battery exhausted darkFor=%.0fs (rearm at %.0f%%) listenIsStillAvailable=1"),
+			DarkSeconds, BatteryRearmFraction * 100.0f);
+	}
+
+	// --- the band edge ---
+	//
+	// Driven off two CLASSIFICATIONS of the same instant, not off a cached
+	// "last band" member: BandBefore and BandAfter are both recomputed here, one
+	// before the integration step and one after, so the edge is a pure comparison
+	// with no stored state that can desynchronise from the charge. (A cached
+	// LastBatteryBand is what this replaced, and it was write-only — the value
+	// was assigned on every edge and read by nothing, because BandBefore already
+	// carried the information. Dead state in a resource model is how a gauge ends
+	// up a frame behind the thing it is measuring.)
+	//
+	// It is also what stops the beam, the noise and the HUD gauge from changing
+	// state on three different frames: three independent threshold tests in three
+	// places is exactly how a widget ends up amber while the beam is still steady.
+	const EGNBatteryBand BandAfter = GetBatteryBand();
+	if (BandAfter != BandBefore)
+	{
+		OnBatteryBandChanged(BandAfter, BandBefore);
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] battery band %s -> %s charge=%.2f/%.2f (%.0f%%)"),
+			GNBatteryBandName(BandBefore), GNBatteryBandName(BandAfter),
+			FlashlightBatterySeconds, FlashlightBatteryCapacity,
+			GetFlashlightBatteryNormalized() * 100.0f);
+	}
+
+	// --- the dying bulb ---
+	//
+	// Two things happen in the low bands, and they are separate because they have
+	// different rates: the BEAM is modulated every frame, the NOISE is emitted on
+	// a timer. A per-frame ReportNoiseEvent would be 60 events/s at 0.35
+	// loudness, which is louder than a walk in aggregate and would make a dying
+	// battery the most dangerous thing in the game.
+	//
+	// The intensity is written directly and NEVER through SetFlashlight, because
+	// SetFlashlight re-notifies the GameMode and re-fires OnFlashlightToggled.
+	// Routing the flicker through it would call AGNThreat::OnPlayerFlashlight
+	// sixty times a second, and that function primes his target
+	// (GNThreat.cpp:729-738), so a low battery would hand him the player's
+	// position as a strobe.
+	const bool bFlickering = bFlashlightOn && (BandAfter == EGNBatteryBand::Low || BandAfter == EGNBatteryBand::Critical);
+	// The beam is written EVERY FRAME while it is lit, and the value is
+	// recomputed rather than compared against the component's current one.
+	//
+	// The reason there is no `Flashlight->Intensity` read and no "only write on a
+	// change" guard here: ULightComponent has SetIntensity (LightComponent.h:286)
+	// but NO GetIntensity in 5.8, so a change-detecting write would have to read
+	// the UPROPERTY member (LightComponentBase.h:36-37) directly, and the
+	// steady case would then depend on a value written by some other function.
+	// Recomputing is one float write per lit frame, which any animated light
+	// already costs, and it makes the steady beam correct by construction instead
+	// of by a restore branch that can be forgotten.
+	//
+	// Nothing is written while the light is off: SetFlashlight(false) and
+	// ForceFlashlightOff() already put 0 there, and re-asserting it every frame
+	// would be a write whose only effect is to dirty the render state.
+	if (Flashlight && bFlashlightOn)
+	{
+		// ui_spec §4.3 fixes both rates: ~7 Hz in the low band, ~12 Hz in the
+		// critical one, and requires the UI strip to share the beam's rate so the
+		// player learns one signal. The widget must therefore read these two
+		// properties and not own a copy of the numbers.
+		const float Hz = bFlickering
+			? ((BandAfter == EGNBatteryBand::Critical) ? BatteryFlickerHzCritical : BatteryFlickerHz)
+			: 0.0f;
+
+		// Driven off the world clock rather than an accumulated float, so the
+		// flicker is frame-rate independent: at 30 fps and 144 fps the bulb
+		// stutters at the same 7 Hz instead of at half or five times the rate.
+		const float Seconds = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
+		Flashlight->SetIntensity(bFlickering
+			? ComputeFlashlightIntensity(FlashlightIntensity, BatteryFlickerFloor, Seconds * FMath::Max(Hz, 0.0f))
+			: FlashlightIntensity);
+	}
+
+	if (bFlickering)
+	{
+		// The immediate report on entering the band, then the repeats. Gated on
+		// the interval rather than on the band edge alone because a single report
+		// tells the player nothing about how long the light has been dying, and
+		// a rhythm is what a dying bulb sounds like.
+		DyingNoiseTimer += DeltaSeconds;
+		if (DyingNoiseTimer >= FMath::Max(DyingFlashlightNoiseInterval, KINDA_SMALL_NUMBER))
+		{
+			DyingNoiseTimer = 0.0f;
+			// 0.35 is above StalkHearingThreshold 0.30 (GNThreat.h:51) and below
+			// ChargeHearingThreshold 0.75 (GNThreat.h:67): a dying torch makes him
+			// come, and never makes him charge. It rides the same
+			// UAISense_Hearing::ReportNoiseEvent path as a footstep, so it needs
+			// no change in GNThreat and is heard by the code that is already there.
+			MakeNoiseForAI(DyingFlashlightNoiseLoudness, GetActorLocation());
+		}
+	}
+	else
+	{
+		// Reset, not decrement: carrying a partial interval across a flicker
+		// would make the first report after a band entry arrive early.
+		DyingNoiseTimer = 0.0f;
+	}
+
+	// --- the gauge push, quantized like the stamina bar ---
+	const int32 BatteryStep = FMath::FloorToInt(GetFlashlightBatteryNormalized() * 20.0f);
+	if (BatteryStep != LastBatteryStep)
+	{
+		LastBatteryStep = BatteryStep;
+		OnBatteryChanged(GetFlashlightBatteryNormalized());
+	}
+}
+
+void AGNCharacter::EmitFootstepNoise()
+{
+	const float GaitLoudness = IsCrouched()
+		? FootstepNoiseLoudness * CrouchedNoiseMultiplier
+		: FootstepNoiseLoudness;
+
+	// GDD §2.2: "Дед слышит на 40 м. Бег (Shift) — на 120 м, почти самоубийство."
+	// 120/40 = 3.0, so sprinting triples the emitted loudness.
+	//
+	// RESOLVED 2026-09-26 — the "KNOWN GAP" note that used to sit here is
+	// STALE and was actively dangerous: it claimed the loudness axis was severed
+	// and this multiplier inert. Both are false, and believing either would have
+	// meant deleting the 3.0 that is the only reason GDD §2.2's 120 m is true.
+	// Verified against source, not assumed:
+	//   - AGNThreat::OnPerceptionUpdated now reads Stimulus.Strength into
+	//     LastNoiseLoudness (GNThreat.cpp:211) and consumes both thresholds
+	//     (GNThreat.cpp:221/222/238/504). The axis is live.
+	//   - UE's model is audible = HearingRange * Loudness, linear, no ceiling:
+	//     AISense_Hearing.cpp:147. The MaxRange clamp at :152 is INACTIVE here
+	//     because ReportNoiseEvent is called with 4 args above, so MaxRange
+	//     defaults to 0 = unlimited (AISense_Hearing.h:106).
+	//   - HearingRange is a UPROPERTY (GNThreat.h:97) but its shipped default is
+	//     still 4000 cm, giving walk 22 m rather than the GDD's 40 m. Raising it
+	//     to 7273 would deliver 40 m and 120 m simultaneously, but it changes how
+	//     far he hears on the already-built L_ParkNight, so it is a measured
+	//     tuning decision for a deliberate pass - see GNThreat.h:90-95. It is
+	//     deliberately NOT folded in here.
+	// With the axis live the four gaits separate cleanly against the
+	// existing thresholds (0.3 stalk / 0.75 charge). CORRECTED 2026-09-27: the
+	// word "inaudible" that used to sit against crouch here was false, and
+	// believed it would misdescribe the stealth contract. OnPerceptionUpdated
+	// refreshes LastKnownNoiseLocation for EVERY successfully sensed noise
+	// (GNThreat.cpp:689-692) and only the PROMOTION is threshold-gated
+	// (:699-701). So a crouch step at 0.2475 is tracked — if he is already
+	// Stalking he will creep to it — it just does not pull him out of Wander.
+	// That is GAMEPLAY_LOOP.md §3.5's table, and the honest summary is:
+	//   crouch 0.2475 -> tracked, no promotion
+	//   walk   0.55   -> tracked, promotes to Stalk      (>= 0.3)
+	//   land   0.9    -> tracked, promotes to Charge     (>= 0.75)
+	//   sprint 1.65   -> tracked, promotes to Charge     (>= 0.75)
+	const float Loudness = bSprintActive
+		? GaitLoudness * SprintNoiseLoudnessMultiplier
+		: GaitLoudness;
+
+	// [GNLog] the gait, the number it went out at, and the multiplier that
+	// produced it. Gated on BOTH a loudness change and a 100 cm cooldown from
+	// the last logged step, because a sprint step is 3x a walk step and that
+	// transition is the informative event — a per-footstep line would be ~3/s of
+	// log for the whole night and would bury it.
+	//
+	// The 0.75 charge threshold is NOT compared here, and that is deliberate:
+	// ChargeHearingThreshold is AGNThreat's (GNThreat.h:67) and it is compared
+	// where it is owned, in OnPerceptionUpdated (GNThreat.cpp:700) and the
+	// Stalk commit (:983), both of which already log through
+	// `[GNLog] threat state`. Printing a second copy of the threshold in the
+	// character would be the same number with two owners, which is the exact
+	// class of bug this pass exists to remove.
+	if (!FMath::IsNearlyEqual(Loudness, LastLoggedGaitLoudness)
+		&& FVector::Dist(GetActorLocation(), LastFootstepLogLocation) >= FootstepLogCooldownDistance)
+	{
+		LastLoggedGaitLoudness = Loudness;
+		LastFootstepLogLocation = GetActorLocation();
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] chase noise gait=%s loudness=%.4f sprintMult=%.2f"),
+			bSprintActive ? TEXT("sprint") : (IsCrouched() ? TEXT("crouch") : TEXT("walk")),
+			Loudness,
+			SprintNoiseLoudnessMultiplier);
+	}
+
+	// Real hearing-sense event: registered by Grandpa's AI Perception.
+	UAISense_Hearing::ReportNoiseEvent(GetWorld(), GetActorLocation(), Loudness, this);
+}
+
+void AGNCharacter::MakeNoiseForAI(float Loudness, FVector Location)
+{
+	UAISense_Hearing::ReportNoiseEvent(GetWorld(), Location, Loudness, this);
+}
+
+void AGNCharacter::TriggerDeath()
+{
+	// Idempotent by contract: the lethal beam and the proximity check can both
+	// resolve in one frame, and the fall check in Landed() can land on the same
+	// frame as either. The second call must do nothing at all — in particular
+	// OnDeath() must fire exactly once, because the BP death presentation
+	// (GDD.md:45) is not idempotent.
+	if (bDead)
+	{
+		return;
+	}
+
+	// bDead latches before anything else, and every step below depends on it.
+	// It is what stops Tick() emitting footstep noise from a corpse (:118),
+	// what makes IsDead() true for the AI's TransitionCheck guard, and what
+	// makes the whole function re-entrant-safe.
+	bDead = true;
+
+	// The ability states are cleared by assignment, NOT by calling their
+	// setters. Both setters early-return on bDead, which is correct for a
+	// player-initiated change and wrong here: a corpse must not be left mid-listen
+	// or mid-lean with the camera frozen 40 cm to the right and the FOV at 74.
+	// Writing the flags directly is the only way to guarantee the release, and
+	// the hooks are still fired so the vignette and the audio layer unwind.
+	if (bPeeking)
+	{
+		bPeeking = false;
+		OnPeekingChanged(false);
+	}
+	if (bListening)
+	{
+		bListening = false;
+		OnListeningChanged(false);
+	}
+
+	if (APlayerController* PC = Cast<APlayerController>(GetController()))
+	{
+		DisableInput(PC);
+	}
+
+	// Not SetFlashlight(false): that early-returns on bDead and would leave the
+	// torch burning on a dead body, with no OnFlashlightToggled for the audio
+	// layer. The order here is deliberate and is the fix for the coupling noted
+	// in BUILD_ORDER.md T1.2.
+	if (bFlashlightOn)
+	{
+		bFlashlightOn = false;
+		ForceFlashlightOff();
+	}
+
+	if (UWorld* World = GetWorld())
+	{
+		if (AGrandpaNightGameMode* GM = World->GetAuthGameMode<AGrandpaNightGameMode>())
+		{
+			GM->NotifyPlayerDied();
+		}
+	}
+
+	OnDeath();
+}

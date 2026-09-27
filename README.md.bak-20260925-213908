@@ -1,0 +1,46 @@
+# NIGHT WITH GRANDPA (Ночь с Дедом)
+
+UE5.8 фан-игра: FNAF4-подобный луп выживания (слушай → замри → фонарик → доживи до утра), оригинальный сюжет. Протагонист — мальчик **Игнат**; антагонист — **Дед** (текстура лица: `antag.png`).
+
+## Текущий статус
+- ✅ C++ модуль `GrandpaNight` собирается (clang 19 / MSVC 14.44.35207, Win64 Development, exit 0)
+- ✅ GameMode ночи, персонаж, ИИ Деда (Wander→Stalk→Charge→Attack/Retreat, слух AI Perception)
+- 🚧 Уровни: парк-ночь-дождь (фаза 1), заброшенный завод (фаза 2)
+- 🚧 Аудио: 7 FLAC lossless уже скачано (см. `Audio/Raw/`)
+
+## Запуск
+1. Открыть `E:\GNight\NightWithGrandpa.uproject` (UE 5.8.2).
+2. Редактор стартует с MCP-сервером: `-ModelContextProtocolStartServer -ModelContextProtocolPort=8000` (флаги уже в ярлыке запуска из этого README-процесса).
+3. PIE (Play In Editor) → FNAF-луп: WASD тихо, C крадучись, Ctrl-зажать слушать, F фонарик.
+
+## Управление
+| Клавиша | Действие |
+|---|---|
+| WASD | идти (шум!) |
+| C | красться (тише в 2.2 раза) |
+| Ctrl (зажать) | слушать: замереть, звук Деда громче и точнее локализован |
+| F | фонарик (дальше 9 м — пугает; ближе 9 м в лицо — смерть) |
+| Shift | НЕ ДЛЯ БЕГА (нет) — просто идёт тихо; бег убран намеренно |
+
+## Рендер-стек
+- Hardware RT, Path Tracing (консоль `r.PathTracing 1`), DLSS+RR (`r.NGX.DLSS.Enable 1`) — конфиги в `Config/DefaultEngine.ini`
+- Nanite на всей статике; Megascans через Quixel Bridge (установлен)
+- **Экономный режим редактора** (чтобы не жарить GPU): в Editor Preferences → Graphics: Screen Percentage 50%, Lumen Final Gather Quality Low, Reflections SS. В игру печёное не меняется — все `[SystemSettings]` в DefaultEngine.ini применяются на старте игры, редакторские оверрайды живут только в превью.
+
+## Аудио-архитектура
+- Spatial Surround 7.1.4 через SpatialPluginName=ResonanceAudio? — нет: встроенный spatializer UE (Binaural+HRTF для наушников, 7.1 downmix). Submix Convolution Reverb (RT DSP) на дождь и цеха.
+- Источники (все lossless FLAC, провенанс в `Audio/Raw/`):
+  - `RainStorm_Night_Poland.flac` — ночной шторм, radio aporee (CC BY-NC 3.0)
+  - `RainOnBlinds_16min.flac` — ливень по жалюзи (CC BY-SA 3.0), интерьер завода
+  - `PuddleSplash_60s.flac` — шаги в лужах, Public Domain
+  - Sangam «Swallowed Into The Abyss» (4 трека) — dark ambient парка/завода (CC, с Bandcamp-источника на archive.org)
+
+## Провенанс ассетов
+| Ассет | Источник | Лицензия |
+|---|---|--- |
+| Megascans (парк/завод) | Fab/Quixel Bridge (встроен в 5.8) | Безплатно для UE-проектов |
+| FLAC-аудио | archive.org (radio aporee, geometriclullaby) | CC BY-NC / CC BY-SA / PD |
+| antag.png | локальный файл LO | — |
+
+## Дорожная карта
+См. `GDD.md` §7.

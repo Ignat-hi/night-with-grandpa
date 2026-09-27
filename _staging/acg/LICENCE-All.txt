@@ -1,0 +1,43 @@
+=====================================================================
+ambientCG asset provenance - Night with Grandpa
+All assets CC0 1.0 Universal (public-domain dedication), zero purchase,
+no Epic Marketplace account required. Retrieved 2026-09-26.
+=====================================================================
+
+[1] Asphalt002  ->  used in L_ParkNight (ground planes)
+    Source   : https://ambientcg.com/a/Asphalt002
+    Download : https://ambientcg.com/get?file=Asphalt002_1K-JPG.zip  (6,932,805 B)
+    Maps     : Color, NormalGL, NormalDX, Roughness, Displacement
+    Imported : T_Asphalt002_Color (sRGB true), _Normal (false), _Rough (false), _Disp (false)
+    Material : M_Asphalt002  - BaseColor<-Color, Normal<-Normal, Roughness<-Rough,
+                              TexCoord x6 -> all samples' UVs
+    Applied  : L_ParkNight StaticMeshActor_0, StaticMeshActor_1 (both Planes)
+
+[2] Concrete002 ->  used in L_FactoryNight (floor + building)
+    Source   : https://ambientcg.com/a/Concrete002
+    Download : https://ambientcg.com/get?file=Concrete002_1K-JPG.zip  (4,165,925 B)
+    Maps     : Color, Displacement, NormalGL, NormalDX, Roughness
+    Imported : T_Concrete002_Color (sRGB true), _Normal (false), _Rough (false)
+    Materials: M_Concrete002        (UV x4)  - walls, crates, structure
+               M_Concrete002_Ground (UV x26) - the ~400 m floor plane
+    Applied  : L_FactoryNight StaticMeshActor_10..20, 25, 26 (Plane + Cubes)
+
+[3] MetalPlates006 -> used in L_FactoryNight (pipes, chimneys)
+    Source   : https://ambientcg.com/a/MetalPlates006
+    Download : https://ambientcg.com/get?file=MetalPlates006_1K-JPG.zip  (5,247,281 B)
+    Maps     : Color, Displacement, Metalness, NormalGL, NormalDX, Roughness
+    Imported : T_MetalPlates006_Color (sRGB true), _Normal (false), _Rough (false)
+               (Metalness map present in the ZIP but NOT yet wired - Metallic is
+                currently unconnected on this material. Honest gap.)
+    Material : M_MetalPlates006 - BaseColor<-Color, Normal<-Normal, Roughness<-Rough, UV x3
+    Applied  : L_FactoryNight StaticMeshActor_21..24, 27..30 (Cylinders)
+
+=====================================================================
+KNOWN GAPS in the art lane, stated plainly
+- Every mesh in both levels is still /Engine/BasicShapes (Plane/Cube/Cylinder/Sphere).
+  Real materials on primitives is a large visual upgrade, but "no greybox" is NOT met:
+  the silhouettes are still spheres and boxes.
+- M_MetalPlates006 has no Metallic wired although a metalness map was downloaded.
+- L_TowerNight and L_HomeDawn do not exist at all.
+- Displacement maps downloaded but not wired (Nanite/parallax not set up).
+=====================================================================

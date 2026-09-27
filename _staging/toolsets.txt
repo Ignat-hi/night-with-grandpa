@@ -1,0 +1,182 @@
+- ToolsetRegistry.AgentSkillToolset: Предоставляет инструменты для перечисления, чтения и создания/обновления навыков.
+- AutomationTestToolset.AutomationTestToolset: Набор инструментов для обнаружения и выполнения автоматизированных тестов.
+
+Оборачивает API IAutomationControllerManager (ту же серверную часть, которую использует Session
+Frontend), чтобы позволить клиентам MCP перечислять доступные тесты, запускать их и
+получать результаты.
+
+Типичный рабочий процесс:
+ 1. DiscoverTests () один раз за сеанс для инициализации рабочих процессов и загрузки списка тестов.
+  2. ListTests() для поиска тестов по имени или тегу.
+  3. RunTests() с нужными именами тестов.
+  4. GetTestStatus() / GetTestResults() для мониторинга и получения результатов.
+  5. StopTests() для прерывания при необходимости.
+- ConfigSettingsToolset.ConfigSettingsToolset: Инструменты для просмотра, проверки и редактирования разделов настроек конфигурации
+- DataflowAgent.DataflowAgentToolset: Набор инструментов агента потока данных — предоставляет операции редактирования графа потока данных в качестве инструментов агента ИИ.
+- DataRegistryToolset.DataRegistryTools: Предоставляет инструменты для запроса и проверки реестров данных.
+- EditorToolset.EditorAppToolset: Инструменты для запроса и изменения состояния Unreal Editor: консольные переменные, создание изображений ресурсов,
+выбор акторов и ресурсов, камера окна просмотра, навигация по Каталогу ресурсов и управление сеансом
+игры в редакторе.
+- EditorToolset.LogsToolset: Предоставляет инструменты для чтения журнала вывода Unreal Engine и
+управления уровнем детализации категорий журнала.
+- GameFeaturesToolset.GameFeaturesToolset: Предоставляет инструменты для перечисления, активации и деактивации плагинов Game Feature.
+- GameplayTagsToolset.GameplayTagsToolset: Предоставляет инструменты для чтения тегов игрового процесса и управления ими в GameplayTagsManager проекта.
+- GASToolsets.GameplayCueToolset: Предоставляет инструменты для проверки, выполнения и управления геймплейными сигналами и их ресурсами уведомлений.
+- GASToolsets.AttributeSetToolset: Предоставляет инструменты для обнаружения классов AttributeSet и их атрибутов геймплея.
+- GASToolsets.AbilitySystemInspectorToolset: Предоставляет инструменты для проверки состояния среды выполнения AbilitySystemComponent.
+Каждая функция принимает прямой указатель на актор и вызывает ошибку сценария,
+если актор имеет значение null или не имеет AbilitySystemComponent.
+- PCGToolset.PCGToolset: Набор инструментов для создания и изменения графов PCG
+- PCGToolset.PCGSpatialToolset: PCGSpatial Toolset
+- NiagaraToolsets.NiagaraToolset_Info: Набор инструментов Niagara для получения общей информации и руководств по Niagara.
+
+Предоставляет:
+- поиск значений перечислений;
+- общую информацию об использовании
+
+Вызывайте эти функции, когда нужен контекст типов Niagara.
+- NiagaraToolsets.NiagaraToolset_Component: Набор инструментов Niagara для операций с компонентами Niagara.
+
+Используйте этот набор инструментов при:
+- работе с компонентами Niagara на акторах;
+- манипуляциях системами Niagara в среде выполнения;
+- переопределении пользовательских переменных в экземплярах компонентов;
+- операциях с эффектами на уровнях или в схемах Blueprint
+
+Это основной набор инструментов для операций Niagara в среде выполнения.
+- NiagaraToolsets.NiagaraToolset_Blueprint: Набор инструментов Niagara для интеграции Niagara и схем Blueprint.
+
+Предоставляет утилиты для создания адаптеров схем для систем Niagara,
+что упрощает представление эффектов Niagara в виде повторно используемых акторов схем.
+
+Используйте этот набор инструментов, когда нужно создавать акторы эффектов на базе схем из систем Niagara.
+- NiagaraToolsets.NiagaraToolset_System: Набор инструментов Niagara для работы с системами Niagara.
+
+Обеспечивает полный доступ к редактированию системы Niagara, включая:
+- создание и изменение систем, генераторов и модулей;
+- обнаружение схемы для понимания структуры;
+- проверку топологии и сводки для просмотра текущей конфигурации;
+- доступ к данным для чтения и записи свойств;
+- сбор сводных данных о зависимостях с помощью GetSystemDependencies;
+- обход цепочки динамических входов с помощью GetDynamicInputChain
+
+Это основной набор инструментов для работы с системами Niagara в редакторе.
+- NiagaraToolsets.NiagaraToolset_Assets: Набор инструментов Niagara для обнаружения ресурсов сценариев Niagara.
+
+Предоставляет:
+- GetAssetDiscoveryInfo: настроенные в проекте группы обнаружения ресурсов;
+- FindNiagaraScripts: поиск по реестру ресурсов с фильтрацией по использованию, видимости, имени и битовой маске использования модуля;
+- GetNiagaraScriptDigest: декодированные теги реестра ресурсов для одного сценария.
+
+Все функции считывают данные из реестра ресурсов без вызова LoadObject. Используйте в паре с
+NiagaraToolset_System.AddModule, чтобы добавлять найденные модули в стек.
+
+Примечание: JSON-сериализация структуры FAssetData не включает карту TagsAndValues (так как она
+не является UPROPERTY), поэтому вызывающим сторонам, которым требуются декодированные метаданные для строки результата из
+FindNiagaraScripts, необходимо сделать дополнительный запрос через GetNiagaraScriptDigest.
+- PhysicsToolsets.PhysicsAssetToolset: Предоставляет инструменты для создания физических ресурсов и управления ими.
+- PluginToolset.PluginToolset: Инструменты для создания, редактирования, включения плагинов Unreal и запроса сведений о них
+- SemanticSearchToolset.SemanticSearchToolset: Набор инструментов, предоставляющий доступ к гибридному вектору плагина SemanticSearch + поиску ресурсов BM25
+в реестре набора инструментов ИИ.
+- SlateInspectorToolset.SlateInspectorToolset: Набор инструментов для автоматизации пользовательского интерфейса монтажных кадров в стиле Playwright.
+
+Предоставляет инструменты для создания снимков состояния,
+скриншотов и взаимодействия, используемые для программного управления пользовательским интерфейсом Unreal Editor.  Зарегистрировано в UToolsetRegistry,
+поэтому плагин ModelContextProtocol подбирает их автоматически.
+
+Поверхностный корневой наблюдатель (глубина 0) непрерывно
+отслеживает окна верхнего уровня.  Перед работой с конкретным окном или панелью вызовите
+функцию Observe(), чтобы получить более глубокий охват виджета, а затем Unobserve(), когда
+всё будет готово.  Наблюдатели просматривают своё поддерево каждые ~100 мс,
+назначая ссылки на вновь появившиеся виджеты и поддерживая актуальность кэша ссылок.
+
+При симуляции ввода используются прямые API событий монтажных кадров (ProcessKeyCharEvent,
+ProcessMouseButtonDownEvent и т. д.), а не драйвер автоматизации,
+потому что синхронный API AutomationDriver блокируется при вызове из
+игрового потока (в котором выполняются вызовы инструментов MCP).
+- WorldConditionsToolset.WorldConditionTools: Проверить структуры условий мира (FWorldConditionQueryDefinition, FWorldConditionBase).
+- UMGToolSet.UMGToolSet: Набор инструментов виджетов UMG для создания виджетов с помощью ИИ и управления деревом.
+
+ВАЖНЫЙ РАБОЧИЙ ПРОЦЕСС — для каждого виджета и слота, возвращаемых этим набором инструментов:
+  1. Вызовите ObjectTools.list_properties(widget), чтобы узнать точные названия свойств.
+  2. Вызовите ObjectTools.get_properties(widget, [...]) с этими точными названиями.
+  3. Вызовите ObjectTools.set_properties(widget, {...}) с этими точными названиями.
+Названия свойств зависят от класса виджета, и их НЕЛЬЗЯ угадывать — требуется list_properties.
+Если пропустить шаг 1, set_properties может без сообщения об ошибке завершиться неудачей или задать неверные свойства.
+
+Возвращает указатели UObject — ToolsetRegistry автоматически сериализует их как {"refPath": "..."}.
+Передавайте возвращённые указатели Widget, Slot и Parent напрямую в ObjectTools или обратно в этот набор инструментов.
+- state_tree_toolset.toolsets.state_tree.StateTreeTools: Inspect StateTree (ST) assets.
+- editor_toolset.toolsets.actor.ActorTools: Provides tools for inspecting and modifying actors, including
+    their transforms, labels, parent-child relationships, and components.
+- editor_toolset.toolsets.asset.AssetTools: Provides tools for interacting with assets in the Unreal project and files on disk.
+- editor_toolset.toolsets.blueprint.BlueprintTools: Provides tools for working with Blueprints.
+- editor_toolset.toolsets.curve_table.CurveTableTools: Provides tools for creating and editing CurveTable assets.
+- editor_toolset.toolsets.data_asset.DataAssetTools: Provides tools for working with Data Assets.
+- editor_toolset.toolsets.data_table.DataTableTools: Provides tools for creating and editing DataTable assets.
+- editor_toolset.toolsets.material.MaterialTools: Provides tools for creating and editing Material and MaterialFunction assets.
+- editor_toolset.toolsets.material_instance.MaterialInstanceTools: Provides tools for creating and modifying MaterialInstanceConstant assets.
+- editor_toolset.toolsets.object.ObjectTools: Provides tools for inspecting and modifying the properties of
+    Unreal Objects and Unreal Classes, including those in Blueprints.
+    Also use this toolset to discover available classes and subclasses.
+- editor_toolset.toolsets.primitive.PrimitiveTools: Provides tools for adding primitive geometry components to actors.
+- editor_toolset.toolsets.scene.SceneTools: Provides tools for working with the currently loaded level, including
+    loading levels, placing and removing actors, controlling the level camera,
+    and organizing actors in the outliner.
+- editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools: Provides tools for inspecting and modifying skeletal mesh assets, including
+    the mesh/materials, bone hierarchies, and sockets.
+- editor_toolset.toolsets.static_mesh.StaticMeshTools: Provides tools for inspecting and modifying static mesh assets.
+- editor_toolset.toolsets.string_table.StringTableTools: Provides tools for creating and editing StringTable assets.
+- editor_toolset.toolsets.programmatic.ProgrammaticToolset: Batches calls to other registered tools through a small sandboxed Python
+    script that glues them together with custom logic. The script's purpose is
+    tool orchestration, not general Python execution.
+- editor_toolset.toolsets.texture.TextureTools: Provides tools for working with Texture assets.
+- conversation_toolset.toolsets.conversation.ConversationTools: Inspect Conversation Graph (UConversationDatabase) dialogue assets.
+- animation_toolset.toolsets.controlrig.ControlRigTools: Tools for creating and editing Control Rig assets, including hierarchy
+    management, graph operations, and node/pin manipulation.
+- animation_toolset.toolsets.sequencer.SequencerTools: Core tools for creating and editing Level Sequences in Sequencer. Use
+    whenever working with Sequencer - covers sequence lifecycle (create, open,
+    close), playback control (play, pause, scrub, speed, loop), sequence
+    properties (display rate, frame ranges, marked frames, tick resolution),
+    actor bindings (add actors, spawnables, cameras, find and manage bindings),
+    tracks (add, find, remove any track type), sections (range, easing, blend
+    type, completion mode), selection state, folder organization, sub-sequence
+    navigation, event tracks, track filters, and sequence locking. For
+    keyframing use SequencerKeyframingTools. For Control Rig use
+    SequencerControlRigTools. For outliner inspection use
+    SequencerOutlinerTools.
+- animation_toolset.toolsets.keyframing.SequencerKeyframingTools: Tools for keyframing and animating properties on the Sequencer
+    timeline. Use when adding, querying, or removing keyframes on channels,
+    setting default values, evaluating channels at specific times, working
+    with the Curve Editor, or managing channel selection. Covers float, bool,
+    integer, and string key types with configurable interpolation.
+- animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools: Tools for animating with Control Rig inside Sequencer. Use when adding
+    Control Rig tracks to bindings, getting or setting control values (bool,
+    float, int, position, rotator, scale, euler transform, transform), keying
+    controls, baking animation to Control Rig, managing layered rigs and
+    priority, masking controls per section, space switching (world, parent,
+    control, bone), tweening and blending between keys, snapping controls to
+    actors, mirroring poses, zeroing transforms, or managing animation layers
+    (add, delete, duplicate, reorder, merge, collapse).
+- animation_toolset.toolsets.outliner.SequencerOutlinerTools: Tools for inspecting and managing the Sequencer outliner tree. Use when
+    getting a snapshot of the outliner hierarchy, querying node children,
+    managing outliner selection, expanding or collapsing nodes, or toggling
+    node states like mute, solo, deactivate, lock, and pin. Also useful for
+    test verification of Sequencer UI state.
+- animation_toolset.toolsets.conditions.SequencerConditionTools: Tools for managing runtime conditions on Sequencer tracks, sections, and
+    track rows. Use when setting up dynamic conditions that control whether
+    tracks or sections evaluate at runtime based on platform, gameplay state,
+    or custom logic. Supports MovieScenePlatformCondition,
+    MovieSceneDirectorBlueprintCondition, and MovieSceneGroupCondition types.
+- animation_toolset.toolsets.custom_bindings.SequencerCustomBindingTools: Tools for converting and managing custom binding types in Sequencer. Use
+    when converting between possessable, spawnable, and custom/replaceable
+    bindings, querying what custom binding type a binding uses, accessing
+    custom binding objects for property inspection, or changing the actor
+    template class on spawnables/replaceables.
+- animation_toolset.toolsets.import_export.SequencerImportExportTools: Tools for importing and exporting animation data to and from Sequencer.
+    Use when exporting bindings or Control Rig animation to FBX files,
+    importing FBX animation onto bindings or Control Rig tracks, exporting
+    animation to AnimSequence assets, or linking AnimSequences for
+    auto-updates.
+- aimodule_toolset.toolsets.behavior_tree.BehaviorTreeTools: Inspect BehaviorTree (BT) assets.
+

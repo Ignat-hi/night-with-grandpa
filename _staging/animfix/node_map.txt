@@ -1,0 +1,108 @@
+=== EventGraph.K2Node_Event_0  |  Добавитьсобытие|СобытиеBeginPlay  |  pos=(0,0)
+   OUT [0] OutputDelegate : Делегировать  (unconnected)
+   OUT [1] then : Исполнение  (unconnected)
+
+=== EventGraph.K2Node_Event_1  |  Добавитьсобытие|Коллизия|СобытиеActorBeginOverlap  |  pos=(0,208)
+   OUT [0] OutputDelegate : Делегировать  (unconnected)
+   OUT [1] then : Исполнение  (unconnected)
+   OUT [2] OtherActor : Actor Ссылка на объект  (unconnected)
+
+=== EventGraph.K2Node_Event_2  |  Добавитьсобытие|СобытиеTick  |  pos=(0,416)
+   OUT [0] OutputDelegate : Делегировать  (unconnected)
+   OUT [1] then : Исполнение  (unconnected)
+   OUT [2] DeltaSeconds : Плавающее значение (с одиночной точностью)  (unconnected)
+
+=== EventGraph.K2Node_Event_7  |  Добавитьсобытие|Grandpa|State|СобытиеOnStateChanged  |  pos=(0,0)
+   OUT [0] OutputDelegate : Делегировать  (unconnected)
+   OUT [1] then : Исполнение  ==> EventGraph.K2Node_SwitchEnum_1#0
+   OUT [2] NewState : Перечисление EGNThreatState  ==> EventGraph.K2Node_SwitchEnum_1#1
+
+=== EventGraph.K2Node_VariableGet_1  |  |GetMesh  |  pos=(280,0)
+   OUT [0] Mesh : Skeletal Mesh Component Ссылка на объект  ==> EventGraph.K2Node_CallFunction_1#1 + EventGraph.K2Node_CallFunction_2#1 + EventGraph.K2Node_CallFunction_3#1 + EventGraph.K2Node_CallFunction_4#1 + EventGraph.K2Node_CallFunction_5#1
+
+=== EventGraph.K2Node_SwitchEnum_1  |  Утилиты|Контрольисполнения|Switch|SwitchonEGNThreatState  |  pos=(560,0)
+   IN  [0] execute : Исполнение  <== EventGraph.K2Node_Event_7#1
+   IN  [1] Selection : Перечисление EGNThreatState  = 'Wander'  <== EventGraph.K2Node_Event_7#2
+   OUT [0] Wander : Исполнение  ==> EventGraph.K2Node_CallFunction_1#0
+   OUT [1] Stalk : Исполнение  ==> EventGraph.K2Node_CallFunction_2#0
+   OUT [2] Charge : Исполнение  ==> EventGraph.K2Node_CallFunction_3#0
+   OUT [3] Attack : Исполнение  ==> EventGraph.K2Node_CallFunction_4#0
+   OUT [4] Retreat : Исполнение  ==> EventGraph.K2Node_CallFunction_5#0
+
+=== EventGraph.K2Node_CallFunction_1  |  Компоненты|Анимация|PlayAnimation  |  pos=(840,200)
+   IN  [0] execute : Исполнение  <== EventGraph.K2Node_SwitchEnum_1#0
+   IN  [1] self : Skeletal Mesh Component Ссылка на объект  <== EventGraph.K2Node_VariableGet_1#0
+   IN  [2] NewAnimToPlay : Animation Asset Ссылка на объект  = '/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Walk.GN_Grandpa_Anim_GN_Endo_GN_Walk'
+   IN  [3] bLooping : Булево значение  = 'true'
+   OUT [0] then : Исполнение  (unconnected)
+
+=== EventGraph.K2Node_CallFunction_2  |  Компоненты|Анимация|PlayAnimation  |  pos=(840,200)
+   IN  [0] execute : Исполнение  <== EventGraph.K2Node_SwitchEnum_1#1
+   IN  [1] self : Skeletal Mesh Component Ссылка на объект  <== EventGraph.K2Node_VariableGet_1#0
+   IN  [2] NewAnimToPlay : Animation Asset Ссылка на объект  = '/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Walk.GN_Grandpa_Anim_GN_Endo_GN_Walk'
+   IN  [3] bLooping : Булево значение  = 'true'
+   OUT [0] then : Исполнение  (unconnected)
+
+=== EventGraph.K2Node_CallFunction_3  |  Компоненты|Анимация|PlayAnimation  |  pos=(840,200)
+   IN  [0] execute : Исполнение  <== EventGraph.K2Node_SwitchEnum_1#2
+   IN  [1] self : Skeletal Mesh Component Ссылка на объект  <== EventGraph.K2Node_VariableGet_1#0
+   IN  [2] NewAnimToPlay : Animation Asset Ссылка на объект  = '/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Charge.GN_Grandpa_Anim_GN_Endo_GN_Charge'
+   IN  [3] bLooping : Булево значение  = 'true'
+   OUT [0] then : Исполнение  (unconnected)
+
+=== EventGraph.K2Node_CallFunction_4  |  Компоненты|Анимация|PlayAnimation  |  pos=(840,200)
+   IN  [0] execute : Исполнение  <== EventGraph.K2Node_SwitchEnum_1#3
+   IN  [1] self : Skeletal Mesh Component Ссылка на объект  <== EventGraph.K2Node_VariableGet_1#0
+   IN  [2] NewAnimToPlay : Animation Asset Ссылка на объект  = '/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Grab.GN_Grandpa_Anim_GN_Endo_GN_Grab'
+   IN  [3] bLooping : Булево значение  = 'false'
+   OUT [0] then : Исполнение  (unconnected)
+
+=== EventGraph.K2Node_CallFunction_5  |  Компоненты|Анимация|PlayAnimation  |  pos=(840,200)
+   IN  [0] execute : Исполнение  <== EventGraph.K2Node_SwitchEnum_1#4
+   IN  [1] self : Skeletal Mesh Component Ссылка на объект  <== EventGraph.K2Node_VariableGet_1#0
+   IN  [2] NewAnimToPlay : Animation Asset Ссылка на объект  = '/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Walk.GN_Grandpa_Anim_GN_Endo_GN_Walk'
+   IN  [3] bLooping : Булево значение  = 'true'
+   OUT [0] then : Исполнение  (unconnected)
+
+=== EventGraph.K2Node_Event_8  |  Добавитьсобытие|Grandpa|Attack|СобытиеOnAttackLunge  |  pos=(0,600)
+   OUT [0] OutputDelegate : Делегировать  (unconnected)
+   OUT [1] then : Исполнение  ==> EventGraph.K2Node_CallFunction_6#0
+
+=== EventGraph.K2Node_VariableGet_2  |  |GetMesh  |  pos=(280,600)
+   OUT [0] Mesh : Skeletal Mesh Component Ссылка на объект  ==> EventGraph.K2Node_CallFunction_6#1
+
+=== EventGraph.K2Node_CallFunction_6  |  Компоненты|Анимация|PlayAnimation  |  pos=(560,600)
+   IN  [0] execute : Исполнение  <== EventGraph.K2Node_Event_8#1
+   IN  [1] self : Skeletal Mesh Component Ссылка на объект  <== EventGraph.K2Node_VariableGet_2#0
+   IN  [2] NewAnimToPlay : Animation Asset Ссылка на объект  = '/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Grab.GN_Grandpa_Anim_GN_Endo_GN_Grab'
+   IN  [3] bLooping : Булево значение  = 'false'
+   OUT [0] then : Исполнение  (unconnected)
+
+=== EventGraph.K2Node_Event_9  |  Добавитьсобытие|Grandpa|Retreat|СобытиеOnScaredOff  |  pos=(0,1200)
+   OUT [0] OutputDelegate : Делегировать  (unconnected)
+   OUT [1] then : Исполнение  ==> EventGraph.K2Node_CallFunction_7#0
+
+=== EventGraph.K2Node_VariableGet_3  |  |GetMesh  |  pos=(280,1200)
+   OUT [0] Mesh : Skeletal Mesh Component Ссылка на объект  ==> EventGraph.K2Node_CallFunction_7#1
+
+=== EventGraph.K2Node_CallFunction_7  |  Компоненты|Анимация|PlayAnimation  |  pos=(560,1200)
+   IN  [0] execute : Исполнение  <== EventGraph.K2Node_Event_9#1
+   IN  [1] self : Skeletal Mesh Component Ссылка на объект  <== EventGraph.K2Node_VariableGet_3#0
+   IN  [2] NewAnimToPlay : Animation Asset Ссылка на объект  = '/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Idle.GN_Grandpa_Anim_GN_Endo_GN_Idle'
+   IN  [3] bLooping : Булево значение  = 'true'
+   OUT [0] then : Исполнение  (unconnected)
+
+=== EventGraph.K2Node_CallFunction_0  |  Grandpa|State|GetThreatState  |  pos=(-400,200)
+   IN  [0] self : GNThreat Ссылка на объект
+   OUT [0] ReturnValue : Перечисление EGNThreatState  (unconnected)
+
+=== EventGraph.K2Node_SwitchEnum_0  |  Утилиты|Контрольисполнения|Switch|SwitchonEGNThreatState  |  pos=(-100,200)
+   IN  [0] execute : Исполнение
+   IN  [1] Selection : Перечисление EGNThreatState  = 'Wander'
+   OUT [0] Wander : Исполнение  (unconnected)
+   OUT [1] Stalk : Исполнение  (unconnected)
+   OUT [2] Charge : Исполнение  (unconnected)
+   OUT [3] Attack : Исполнение  (unconnected)
+   OUT [4] Retreat : Исполнение  (unconnected)
+
+

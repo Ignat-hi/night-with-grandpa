@@ -1,0 +1,1373 @@
+<REAPER_PROJECT 0.1 "7.80/win64" 1790356439 0
+  RIPPLE 0 0
+  GROUPOVERRIDE 0 0 0 0
+  AUTOXFADE 129
+  ENVATTACH 3
+  POOLEDENVATTACH 0
+  TCPUIFLAGS 0
+  MIXERUIFLAGS 11 48 0
+  PEAKGAIN 1
+  FEEDBACK 0
+  PANLAW 1
+  PROJOFFS 0 0 0
+  MAXPROJLEN 0 600
+  GRID 3199 8 1 8 1 0 0 0
+  TIMEMODE 1 5 -1 30 0 0 -1 0
+  PANMODE 3
+  CURSOR 0
+  ZOOM 100 0 0
+  VZOOMEX 6 0
+  USE_REC_CFG 0
+  RECMODE 1
+  SMPTESYNC 0 30 100 40 1000 300 0 0 1 0 0
+  LOOP 0
+  LOOPGRAN 0 4
+  RECORD_PATH "" ""
+  <RECORD_CFG
+  >
+  <APPLYFX_CFG
+  >
+  RENDER_FILE "E:\GNight\Audio\REAPER\_renders\gn_bed_7_1_4.wav"
+  RENDER_FMT 0 12 0
+  RENDER_1X 0
+  RENDER_RANGE 0 0 0 0 0
+  RENDER_RESAMPLE 3 0 0
+  RENDER_ADDTOPROJ 0
+  RENDER_STEMS 0
+  RENDER_DITHER 0
+  RENDER_TRIM 0.000001 0.000001 0 0
+  TIMELOCKMODE 1
+  TEMPOENVLOCKMODE 1
+  ITEMMIX 1
+  DEFPITCHMODE 589824 0
+  TAKELANE 1
+  SAMPLERATE 48000 1 0
+  <RENDER_CFG
+  >
+  LOCK 1
+  GLOBAL_AUTO -1
+  TEMPO 60 4 4 0
+  PLAYRATE 1 0 0.25 4
+  SELECTION 0 0
+  SELECTION2 0 0
+  MASTERAUTOMODE 0
+  MASTERTRACKHEIGHT 0 0
+  MASTERPEAKCOL 16576
+  MASTERMUTESOLO 0
+  MASTERTRACKVIEW 0 0.6667 0.5 0.5 0 0 0 0 0 0 0 0 0 0 0
+  MASTERHWOUT 0 0 1 0 0 0 0 -1
+  MASTER_NCH 12 12
+  MASTER_VOLUME 1 0 -1 -1 1
+  MASTER_FX 1
+  MASTER_TRACKID {17C21BC2-09B4-4FA9-A69F-034E44158722}
+  MASTER_SEL 0
+  RULERHEIGHT 86 86
+  RULERLANE 1 4 "" 0 -1 0
+  RULERLANE 2 8 "" 0 -1 0
+  <PROJBAY
+  >
+  <TRACK {6F995A92-CC99-5936-99D4-AA572B011F76}
+    NAME BUS_7_1_4
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 1 1
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 12
+    FX 1
+    TRACKID {6F995A92-CC99-5936-99D4-AA572B011F76}
+    PERF 0
+    MIDIOUT -1 -1
+    MAINSEND 1 0
+  >
+  <TRACK {F18FF442-6D90-566B-AA18-21403C39E9AD}
+    NAME BUS_AMB_RAIN
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 12
+    FX 1
+    TRACKID {F18FF442-6D90-566B-AA18-21403C39E9AD}
+    PERF 0
+    MIDIOUT -1 -1
+    MAINSEND 1 1
+  >
+  <TRACK {D82B371C-8D8F-55B8-85C6-6D198BDA9E2C}
+    NAME BUS_AMB_PUDDLE
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 12
+    FX 1
+    TRACKID {D82B371C-8D8F-55B8-85C6-6D198BDA9E2C}
+    PERF 0
+    MIDIOUT -1 -1
+    MAINSEND 1 1
+  >
+  <TRACK {F3F2BF03-4108-523C-A8C7-C39D391A6630}
+    NAME BUS_AMB_STORM
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 12
+    FX 1
+    TRACKID {F3F2BF03-4108-523C-A8C7-C39D391A6630}
+    PERF 0
+    MIDIOUT -1 -1
+    MAINSEND 1 1
+  >
+  <TRACK {4DB44A1B-0B37-566E-A5C2-0788E7E7934E}
+    NAME BUS_VO
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 2 -1
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 12
+    FX 1
+    TRACKID {4DB44A1B-0B37-566E-A5C2-0788E7E7934E}
+    PERF 0
+    MIDIOUT -1 -1
+    MAINSEND 1 1
+  >
+  <TRACK {0B7B2345-D421-5E65-A2CC-524B44AA0B10}
+    NAME AMB_RAIN__SC_Bed
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {0B7B2345-D421-5E65-A2CC-524B44AA0B10}
+    PERF 0
+    MIDIOUT -1 -1
+    MAINSEND 1 2
+    <ITEM
+      POSITION 0.000000
+      SNAPOFFS 0
+      LENGTH 983.110000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {A060FC11-9F16-5514-AC95-99425AE4E0D0}
+      IID 500
+      NAME RainOnBlinds_16min.flac
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {729250F7-7DAE-5296-A869-73C230B70732}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Raw\RainOnBlinds_16min.flac"
+      >
+    >
+  >
+  <TRACK {07B3BB82-9DF3-5677-9BC1-A8908402BE03}
+    NAME AMB_PUDDLE__SC_Bed
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {07B3BB82-9DF3-5677-9BC1-A8908402BE03}
+    PERF 0
+    MIDIOUT -1 -1
+    MAINSEND 1 3
+    <ITEM
+      POSITION 0.000000
+      SNAPOFFS 0
+      LENGTH 60.000000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {185A928B-2348-505C-9C46-A10226F4241D}
+      IID 600
+      NAME PuddleSplash_60s.flac
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {047D0EBF-BD95-5B77-9DA7-8548D17E7B97}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Raw\PuddleSplash_60s.flac"
+      >
+    >
+  >
+  <TRACK {A5D09C4A-8B00-5A83-ADA7-FC9AE0958790}
+    NAME AMB_STORM__SC_Bed
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {A5D09C4A-8B00-5A83-ADA7-FC9AE0958790}
+    PERF 0
+    MIDIOUT -1 -1
+    MAINSEND 1 4
+    <ITEM
+      POSITION 0.000000
+      SNAPOFFS 0
+      LENGTH 280.080000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {6460CD15-04D6-51F2-A9F7-2BA815D6B1CA}
+      IID 700
+      NAME RainStorm_Night_Poland.flac
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {6A1639BB-1F48-5664-B502-5497D495FF94}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Raw\RainStorm_Night_Poland.flac"
+      >
+    >
+  >
+  <TRACK {E71A468B-6397-5156-B5FA-74C0494064F5}
+    NAME VO_RU__SC_Bed
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {E71A468B-6397-5156-B5FA-74C0494064F5}
+    PERF 0
+    MIDIOUT -1 -1
+    MAINSEND 1 5
+    <ITEM
+      POSITION 0.000000
+      SNAPOFFS 0
+      LENGTH 3.723000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {47A6C627-4CFC-57A1-97B3-FDBC58FCA3DE}
+      IID 800
+      NAME ignat_01_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {E1B86BA4-2D0C-5487-9B84-294C95BE2691}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_01_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 5.723000
+      SNAPOFFS 0
+      LENGTH 2.795000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {F9F9B23D-59D7-512E-A101-6B658E2BF43F}
+      IID 801
+      NAME ignat_02_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {010BFC9C-53F6-5849-BAB2-0BD472D30C3D}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_02_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 10.518000
+      SNAPOFFS 0
+      LENGTH 3.518000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {95499AAC-0AB2-5ABF-8746-B2061C642381}
+      IID 802
+      NAME ignat_03_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {A0FCCD3A-FE8D-5744-A119-79AD4FA21D25}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_03_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 16.036000
+      SNAPOFFS 0
+      LENGTH 3.026000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {A3D7C644-F8AC-594F-993F-33E34C713E23}
+      IID 803
+      NAME ignat_04_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {314F6AA6-8808-5ED6-BC8C-CA2B163068F3}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_04_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 21.062000
+      SNAPOFFS 0
+      LENGTH 4.372000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {E8DCC3AE-0D08-577A-A4C2-374ACC04CA87}
+      IID 804
+      NAME ignat_05_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {0528938F-1EC5-542E-ACA6-3BFFE574AC9B}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_05_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 27.434000
+      SNAPOFFS 0
+      LENGTH 4.058000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {7AD12FEC-26BA-5837-9515-DAE8A723469F}
+      IID 805
+      NAME ignat_06_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {A62BB558-9E89-5242-9077-DAC614FC99C3}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_06_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 33.492000
+      SNAPOFFS 0
+      LENGTH 1.758000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {73F5BD1F-331F-5C2A-A672-20C91004061E}
+      IID 806
+      NAME ignat_07_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {99F30722-FC30-5E26-8F64-37966D996BBC}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_07_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 37.250000
+      SNAPOFFS 0
+      LENGTH 4.699000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {20B01092-2F9B-5956-B0CE-9FB54D020765}
+      IID 807
+      NAME ignat_08_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {5E42D02E-A0BE-54D5-B77A-18CD5BB25AA7}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_08_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 43.949000
+      SNAPOFFS 0
+      LENGTH 2.402000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {450A99BA-A777-5337-B044-B2A0550B3546}
+      IID 808
+      NAME ignat_09_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {7ABAC10B-6451-5123-B2A5-1B4605D14BE5}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_09_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 48.351000
+      SNAPOFFS 0
+      LENGTH 5.749000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {E1AEC26D-8662-5A7C-A86B-4219C200BCF1}
+      IID 809
+      NAME ignat_10_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {8A23D8D2-9A26-59D0-B7E8-195A1D1F844B}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_10_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 56.100000
+      SNAPOFFS 0
+      LENGTH 1.560000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {CF2DD2FC-7A3F-5AB2-A9A6-F6EDB383310A}
+      IID 810
+      NAME grandpa_01_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {7B0A8F59-82C5-5D88-ADAB-2EE0BA1753EA}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandpa_01_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 59.660000
+      SNAPOFFS 0
+      LENGTH 1.825000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {643422B0-B1A6-579F-94C9-644314E361AC}
+      IID 811
+      NAME grandpa_02_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {2091302B-B236-59A7-B225-C0804A6AE9B6}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandpa_02_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 63.485000
+      SNAPOFFS 0
+      LENGTH 4.278000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {9A1E41E7-8A98-5A7F-9A85-52657CB51F26}
+      IID 812
+      NAME grandpa_03_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {7A63E7E8-1CA6-5A05-AC54-8B7AC1FA9136}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandpa_03_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 69.763000
+      SNAPOFFS 0
+      LENGTH 5.930000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {54820A6E-3DC0-540D-8605-51E8F5A0F9BE}
+      IID 813
+      NAME grandpa_04_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {18A20D90-EBA1-5B6D-BAE7-31523EED820E}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandpa_04_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 77.693000
+      SNAPOFFS 0
+      LENGTH 2.178000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {FCE07268-49D9-5F05-8D5A-2510CDCEADFF}
+      IID 814
+      NAME grandpa_05_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {1319F8BB-E87F-5485-80DE-9F2C24EC224E}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandpa_05_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 81.871000
+      SNAPOFFS 0
+      LENGTH 3.332000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {8AC32CE0-65E4-502E-937E-3C0390DFEFE4}
+      IID 815
+      NAME grandpa_06_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {DE19F440-B817-5E2C-950B-36AE7C877803}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandpa_06_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 87.203000
+      SNAPOFFS 0
+      LENGTH 4.732000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {FD53DD49-AEF6-5E6F-806B-7C813C26ADC6}
+      IID 816
+      NAME grandpa_07_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {F55FA4D7-01FF-5681-9764-E0830C78299E}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandpa_07_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 93.935000
+      SNAPOFFS 0
+      LENGTH 3.754000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {90326DA6-6A8D-5911-B167-2480F1E656C0}
+      IID 817
+      NAME grandpa_08_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {1D3DD8F8-3DCF-5F91-85ED-87FB72EB2CBC}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandpa_08_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 99.689000
+      SNAPOFFS 0
+      LENGTH 4.323000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {B7BBF08E-2E48-558B-989B-CD9B39454471}
+      IID 818
+      NAME grandma_01_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {E83F558C-5622-5FE8-923E-AAEBF5EAEC4F}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandma_01_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 106.012000
+      SNAPOFFS 0
+      LENGTH 2.107000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {8940B11F-1983-51E0-A38F-BB5F23BDFE2E}
+      IID 819
+      NAME grandma_02_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {5F95AD21-7D39-52C4-9277-6FF8E354C2A0}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandma_02_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 110.119000
+      SNAPOFFS 0
+      LENGTH 3.594000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {76D564D9-2BA9-5C2B-B9A1-113D32F4CBE1}
+      IID 820
+      NAME grandma_03_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {0A3F9733-8883-5ECF-9295-31595ABCAA64}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandma_03_ru.wav"
+      >
+    >
+    <ITEM
+      POSITION 115.713000
+      SNAPOFFS 0
+      LENGTH 2.540000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {B35391A7-A44E-52D8-A0A7-38198D0DCA87}
+      IID 821
+      NAME grandma_04_ru.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {3356F232-2C78-551B-ABAE-B3A7F0E0BD38}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandma_04_ru.wav"
+      >
+    >
+  >
+  <TRACK {9D217995-8827-5945-A892-24242CFA8D16}
+    NAME VO_EN__SC_Bed
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {9D217995-8827-5945-A892-24242CFA8D16}
+    PERF 0
+    MIDIOUT -1 -1
+    MAINSEND 1 5
+    <ITEM
+      POSITION 0.000000
+      SNAPOFFS 0
+      LENGTH 3.456000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {7036B251-3688-5EF0-84A4-5AB665C84F18}
+      IID 900
+      NAME ignat_01_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {2F907855-D041-5CCD-9A9F-8DD675FF82EF}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_01_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 5.456000
+      SNAPOFFS 0
+      LENGTH 2.857000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {A7E0BFA9-AF62-5E1C-A3BA-AC158AE02F5B}
+      IID 901
+      NAME ignat_02_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {3A69E532-2F8E-586E-AD9E-9E05504BEE65}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_02_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 10.313000
+      SNAPOFFS 0
+      LENGTH 3.105000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {05F661F4-9ECB-56CD-8852-0DA902B6ECE7}
+      IID 902
+      NAME ignat_03_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {0341D2FD-9BA0-5BFB-8B14-34F995FF230A}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_03_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 15.418000
+      SNAPOFFS 0
+      LENGTH 2.906000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {F8C92224-7F68-5C35-B39E-12A75F792720}
+      IID 903
+      NAME ignat_04_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {80B6CC3C-F45C-5B7B-9085-332DCDB67D56}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_04_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 20.324000
+      SNAPOFFS 0
+      LENGTH 4.131000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {5140A444-DE33-535C-8D69-532F60FB66E7}
+      IID 904
+      NAME ignat_05_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {B923E36A-6FDD-5915-8CB6-4ACCC833C898}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_05_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 26.455000
+      SNAPOFFS 0
+      LENGTH 2.701000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {CDFFB0B1-8F9F-5BA1-B8DF-1ECADD3ADC9E}
+      IID 905
+      NAME ignat_06_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {1804F3FA-A730-5B10-8BB8-B7814359CC69}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_06_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 31.156000
+      SNAPOFFS 0
+      LENGTH 1.652000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {6EF5AAC3-E1BB-5499-ABF6-E0F8642F2716}
+      IID 906
+      NAME ignat_07_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {182FCDEE-3F51-5BE8-8B20-C51B71F15C1D}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_07_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 34.808000
+      SNAPOFFS 0
+      LENGTH 2.071000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {1499DA05-669A-59B2-8A84-FF90B529BD59}
+      IID 907
+      NAME ignat_08_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {D0D798BC-B5E5-51EB-BDC0-5B968BC1F26F}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_08_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 38.879000
+      SNAPOFFS 0
+      LENGTH 2.596000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {7F02F4AB-509E-50FD-A919-69BEF7C30105}
+      IID 908
+      NAME ignat_09_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {D749CC42-8BF5-57E9-93C5-EEDD1EAB6908}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_09_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 43.475000
+      SNAPOFFS 0
+      LENGTH 3.809000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {A9CDD724-C365-5E0A-8327-4F9CD23B4287}
+      IID 909
+      NAME ignat_10_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {5C5ED7E2-EDC6-5443-875C-0F982D42672C}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\ignat_10_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 49.284000
+      SNAPOFFS 0
+      LENGTH 1.050000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {4E10ED71-B227-543D-B857-A7A373CEF2FC}
+      IID 910
+      NAME grandpa_01_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {4165BA20-1D27-5C7C-A19C-537C0088E4C5}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandpa_01_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 52.334000
+      SNAPOFFS 0
+      LENGTH 1.162000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {DF2D1C03-B965-5E9E-93FA-7A1A4982175F}
+      IID 911
+      NAME grandpa_02_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {D85E08A0-01E2-5CB3-A673-0BA9129B41FB}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandpa_02_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 55.496000
+      SNAPOFFS 0
+      LENGTH 3.002000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {1572884E-D536-5E2F-9D24-B64052E02382}
+      IID 912
+      NAME grandpa_03_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {CD5DF023-A3F2-5BC9-9BCE-1642480313CE}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandpa_03_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 60.498000
+      SNAPOFFS 0
+      LENGTH 3.073000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {5D9FC014-08AC-54E7-8B6E-757CABF1E2D1}
+      IID 913
+      NAME grandpa_04_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {54806D7D-0954-52A5-999C-79BC76C3A995}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandpa_04_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 65.571000
+      SNAPOFFS 0
+      LENGTH 1.845000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {3BC2B0A8-25D3-5812-B622-78FA38BF4338}
+      IID 914
+      NAME grandpa_05_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {DB03369F-5D66-57E7-8D19-53837248B9A7}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandpa_05_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 69.416000
+      SNAPOFFS 0
+      LENGTH 3.595000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {2EE046C8-0832-5A0E-AC1C-AC049707ED66}
+      IID 915
+      NAME grandpa_06_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {C6DCFE42-8C27-5961-A719-BF5D0B95A238}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandpa_06_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 75.011000
+      SNAPOFFS 0
+      LENGTH 2.914000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {0AE45E66-EBAD-5A66-8225-CD8DE19409A5}
+      IID 916
+      NAME grandpa_07_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {6CAFAC33-D0DA-58DB-93EC-9C6D16662E60}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandpa_07_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 79.925000
+      SNAPOFFS 0
+      LENGTH 2.831000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {6914527A-D6E7-5158-95D2-8C58F0B70FCB}
+      IID 917
+      NAME grandpa_08_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {0FBEA4D1-8B89-5146-8187-5398C82A4223}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandpa_08_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 84.756000
+      SNAPOFFS 0
+      LENGTH 3.973000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {E9FF8EC6-A9E1-59E5-9FDF-71D8A697E2AD}
+      IID 918
+      NAME grandma_01_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {9C637902-F95C-5964-A2A8-BADA30612C8C}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandma_01_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 90.729000
+      SNAPOFFS 0
+      LENGTH 2.722000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {86BD93E0-F7CA-5CAA-A0D2-6161A8C618D7}
+      IID 919
+      NAME grandma_02_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {8865A077-87AC-52C1-AEE8-4FFAA71A0D09}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandma_02_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 95.451000
+      SNAPOFFS 0
+      LENGTH 4.127000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {E9871466-887C-524E-843F-39458FEBFE7B}
+      IID 920
+      NAME grandma_03_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {BF6892F3-B53D-5C73-9F3D-625C9E007B23}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandma_03_en.wav"
+      >
+    >
+    <ITEM
+      POSITION 101.578000
+      SNAPOFFS 0
+      LENGTH 2.625000
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {5E18B7F6-AECD-597B-8D62-447F82146DF9}
+      IID 921
+      NAME grandma_04_en.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {81869FE1-910D-5C32-8763-213F98744D12}
+      <SOURCE WAVE
+        FILE "E:\GNight\Audio\Voice\grandma_04_en.wav"
+      >
+    >
+  >
+>

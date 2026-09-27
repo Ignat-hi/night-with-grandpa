@@ -1,0 +1,200 @@
+[
+ {
+  "file": "ignat_01_ru.wav",
+  "file_en": "ignat_01_en.wav",
+  "speaker": "Ignat",
+  "text_ru": "Дедушка?.. Это ты?",
+  "text_en": "Grandpa?.. Is that you?",
+  "dur_ru": 3.72,
+  "dur_en": 3.46
+ },
+ {
+  "file": "ignat_02_ru.wav",
+  "file_en": "ignat_02_en.wav",
+  "speaker": "Ignat",
+  "text_ru": "Только не шуми... он идёт на звук.",
+  "text_en": "Don't make noise... he hunts by sound.",
+  "dur_ru": 2.8,
+  "dur_en": 2.86
+ },
+ {
+  "file": "ignat_03_ru.wav",
+  "file_en": "ignat_03_en.wav",
+  "speaker": "Ignat",
+  "text_ru": "До шести утра... всего шесть часов.",
+  "text_en": "Six more hours... just six hours till dawn.",
+  "dur_ru": 3.52,
+  "dur_en": 3.1
+ },
+ {
+  "file": "ignat_04_ru.wav",
+  "file_en": "ignat_04_en.wav",
+  "speaker": "Ignat",
+  "text_ru": "Фонарик... только не светить в упор.",
+  "text_en": "The flashlight... just never point it at his face.",
+  "dur_ru": 3.03,
+  "dur_en": 2.91
+ },
+ {
+  "file": "ignat_05_ru.wav",
+  "file_en": "ignat_05_en.wav",
+  "speaker": "Ignat",
+  "text_ru": "Я слышу его сапоги. Они шлёпают по воде.",
+  "text_en": "I can hear his boots. Splashing through the water.",
+  "dur_ru": 4.37,
+  "dur_en": 4.13
+ },
+ {
+  "file": "ignat_06_ru.wav",
+  "file_en": "ignat_06_en.wav",
+  "speaker": "Ignat",
+  "text_ru": "Карусель крутится... сама по себе.",
+  "text_en": "The carousel is turning... all by itself.",
+  "dur_ru": 4.06,
+  "dur_en": 2.7
+ },
+ {
+  "file": "ignat_07_ru.wav",
+  "file_en": "ignat_07_en.wav",
+  "speaker": "Ignat",
+  "text_ru": "Дождь маскирует мои шаги.",
+  "text_en": "The rain hides my footsteps.",
+  "dur_ru": 1.76,
+  "dur_en": 1.65
+ },
+ {
+  "file": "ignat_08_ru.wav",
+  "file_en": "ignat_08_en.wav",
+  "speaker": "Ignat",
+  "text_ru": "Он остановился. Он слушает.",
+  "text_en": "He stopped. He's listening.",
+  "dur_ru": 4.7,
+  "dur_en": 2.07
+ },
+ {
+  "file": "ignat_09_ru.wav",
+  "file_en": "ignat_09_en.wav",
+  "speaker": "Ignat",
+  "text_ru": "Бабушка, возьми трубку... возьми же трубку...",
+  "text_en": "Grandma, pick up... please pick up...",
+  "dur_ru": 2.4,
+  "dur_en": 2.6
+ },
+ {
+  "file": "ignat_10_ru.wav",
+  "file_en": "ignat_10_en.wav",
+  "speaker": "Ignat",
+  "text_ru": "Запах кожи. Он работал здесь. Полвека.",
+  "text_en": "Leather. He worked here. Half a century.",
+  "dur_ru": 5.75,
+  "dur_en": 3.81
+ },
+ {
+  "file": "grandpa_01_ru.wav",
+  "file_en": "grandpa_01_en.wav",
+  "speaker": "Grandpa",
+  "text_ru": "Тс-с-с...",
+  "text_en": "Shhh...",
+  "dur_ru": 1.56,
+  "dur_en": 1.05
+ },
+ {
+  "file": "grandpa_02_ru.wav",
+  "file_en": "grandpa_02_en.wav",
+  "speaker": "Grandpa",
+  "text_ru": "Игнаточка...",
+  "text_en": "Little Ignat...",
+  "dur_ru": 1.83,
+  "dur_en": 1.16
+ },
+ {
+  "file": "grandpa_03_ru.wav",
+  "file_en": "grandpa_03_en.wav",
+  "speaker": "Grandpa",
+  "text_ru": "Иди сюда, милый. Не бойся.",
+  "text_en": "Come here, darling. Don't be afraid.",
+  "dur_ru": 4.28,
+  "dur_en": 3.0
+ },
+ {
+  "file": "grandpa_04_ru.wav",
+  "file_en": "grandpa_04_en.wav",
+  "speaker": "Grandpa",
+  "text_ru": "Я всегда проверяю карусели. Всегда.",
+  "text_en": "I always check the carousel. Always.",
+  "dur_ru": 5.93,
+  "dur_en": 3.07
+ },
+ {
+  "file": "grandpa_05_ru.wav",
+  "file_en": "grandpa_05_en.wav",
+  "speaker": "Grandpa",
+  "text_ru": "Дождь... мой дождь.",
+  "text_en": "The rain... my rain.",
+  "dur_ru": 2.18,
+  "dur_en": 1.84
+ },
+ {
+  "file": "grandpa_06_ru.wav",
+  "file_en": "grandpa_06_en.wav",
+  "speaker": "Grandpa",
+  "text_ru": "Сапоги промокли. Давно промокли.",
+  "text_en": "My boots are soaked. Been soaked for years.",
+  "dur_ru": 3.33,
+  "dur_en": 3.59
+ },
+ {
+  "file": "grandpa_07_ru.wav",
+  "file_en": "grandpa_07_en.wav",
+  "speaker": "Grandpa",
+  "text_ru": "В цеху темно. Как тогда.",
+  "text_en": "It's dark in the workshop. Like back then.",
+  "dur_ru": 4.73,
+  "dur_en": 2.91
+ },
+ {
+  "file": "grandpa_08_ru.wav",
+  "file_en": "grandpa_08_en.wav",
+  "speaker": "Grandpa",
+  "text_ru": "Шесть утра? Не дождёшься.",
+  "text_en": "Six a.m.? You won't live to see it.",
+  "dur_ru": 3.75,
+  "dur_en": 2.83
+ },
+ {
+  "file": "grandma_01_ru.wav",
+  "file_en": "grandma_01_en.wav",
+  "speaker": "Grandma",
+  "text_ru": "Игнаточка, солнышко. Я на смене, вернусь утром.",
+  "text_en": "Ignat, sweetheart. I'm on my night shift, back in the morning.",
+  "dur_ru": 4.32,
+  "dur_en": 3.97
+ },
+ {
+  "file": "grandma_02_ru.wav",
+  "file_en": "grandma_02_en.wav",
+  "speaker": "Grandma",
+  "text_ru": "Не сиди у окна, пожалуйста.",
+  "text_en": "Don't sit by the window, please.",
+  "dur_ru": 2.11,
+  "dur_en": 2.72
+ },
+ {
+  "file": "grandma_03_ru.wav",
+  "file_en": "grandma_03_en.wav",
+  "speaker": "Grandma",
+  "text_ru": "Фонарик деда в шкафу. Если что.",
+  "text_en": "Your grandpa's flashlight is in the closet. Just in case.",
+  "dur_ru": 3.59,
+  "dur_en": 4.13
+ },
+ {
+  "file": "grandma_04_ru.wav",
+  "file_en": "grandma_04_en.wav",
+  "speaker": "Grandma",
+  "text_ru": "Целую. Спи, родной.",
+  "text_en": "Kisses. Sleep tight, dear.",
+  "dur_ru": 2.54,
+  "dur_en": 2.63
+ }
+]

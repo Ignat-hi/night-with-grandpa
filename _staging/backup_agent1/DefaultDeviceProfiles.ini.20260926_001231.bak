@@ -1,0 +1,245 @@
+; =============================================================================
+;  Night with Grandpa - DefaultDeviceProfiles.ini
+;  Owner: Agent 2 (scalability / device profiles)
+;  Created: 2026-09-25
+;  Engine:  UE 5.8  (C:\Users\Ignat\UE5.8\UE_5.8)
+;  Brief:   E:\GNight\Research\SCALABILITY_TIERS.md
+; =============================================================================
+;
+;  ---------------------------------------------------------------------------
+;  READ THIS FIRST - WHY THERE ARE NO `Windows.RTX30xx` SECTIONS
+;  ---------------------------------------------------------------------------
+;  The brief asked for per-GPU stanzas (Windows.RTX30xx / RTX40xx / RTX50xx /
+;  GTX1080). UE 5.8 CANNOT DO THAT ON WINDOWS, and writing them would create
+;  exactly the silent-no-op defect class this project already suffers from four
+;  times over. The evidence, from the engine's own selector source:
+;
+;  Engine/Plugins/Runtime/WindowsDeviceProfileSelector/
+;    Source/WindowsDeviceProfileSelector/Private/WindowsDeviceProfileSelectorModule.cpp
+;
+;    line 34:
+;        FRegexPattern(FString::Printf(TEXT("^%s_(\w+) DeviceProfile$"), *BaseProfileName))
+;
+;    line 84:
+;        FString TmpProfileName = ProfileName + TCHAR('_') + GetSelectedDynamicRHIModuleName(false);
+;
+;    line 85-88: that name is used ONLY if it is present in the section list.
+;
+;  So the selector enumerates sections named `Windows_<SOMETHING> DeviceProfile`
+;  and then picks exactly one: `Windows_<RHI>`. The `<SOMETHING>` is the ACTIVE
+;  RHI MODULE NAME ("D3D12" or "Vulkan") - never a GPU model.
+;
+;  Consequences, stated plainly:
+;    * A section named `Windows_RTX3080 DeviceProfile` WOULD match the regex and
+;      WOULD be enumerated, but it would never be selected, because the runtime
+;      candidate is `Windows_D3D12`. It is dead config that looks alive.
+;    * There is no +CVarsForGPU, no DeviceMake key, no VRAM-threshold matching
+;      and no [+Script/WindowsDeviceProfileSelector.WindowsDeviceProfileMatchingRules]
+;      section anywhere in Engine/Config. (Confirmed: the only MatchingRules
+;      section in the whole engine config tree is the Android one, at
+;      BaseDeviceProfiles.ini line 893.)
+;    * The ONLY supported override is a Windows ConfigRules `Profile` variable
+;      (selector line 104, FPlatformMisc::GetConfigRulesVariable(TEXT("Profile"))).
+;
+;  WHAT ACTUALLY SOLVES THE PROBLEM: see Config/DefaultScalability.ini. The
+;  eleven `sg.*` groups are the real per-machine tiering mechanism, selected by
+;  the player in the settings menu (todo #3 UMG) or by `scalability auto`. All
+;  four of LO's target GPUs that can run this game have RT cores, so the single
+;  RHI-keyed profile below is CORRECT for every one of them, and the tier
+;  difference lives entirely in the sg.* ladder. Nothing is lost by not having
+;  GPU-named stanzas - and nothing is faked by having them.
+;
+;  ---------------------------------------------------------------------------
+;  WHAT IS DELIBERATELY NOT IN THIS FILE
+;  ---------------------------------------------------------------------------
+;  Not one of these appears here, because none of them exists in this engine
+;  install (verified: Engine/Source/**, Engine/Config/**, Engine/Plugins/**):
+;
+;    r.NGX.DLSS.Enable              no DLSS plugin in the install, no such cvar
+;    r.NGX.DLSSAA.Mode              same
+;    r.Streamline.DLSS.Enable        no Streamline plugin, no such cvar
+;    r.Streamline.DLSSSR.Enable      same
+;    r.Streamline.DLSSRR.Enable      same  <-- and it is ALREADY in DefaultEngine.ini,
+;                                              also inert there
+;    r.Streamline.DLSSFG.Enable      same
+;    r.Reflex.Enable                the Reflex plugin registers only t.* cvars
+;                                   (t.EnableReflexInEditor etc.) - no r.* enable
+;    r.RayTracing.Denoiser          no such cvar in UE 5.8
+;    r.RayTracing.Denoiser.Mode     no such cvar in UE 5.8
+;    r.SkyLightQuality              no such cvar in UE 5.8
+;    r.Lumen.Quality                no such cvar in UE 5.8
+;    r.Shadow.Virtual.HardwareOmniShadowMaps
+;                                   no such cvar; enumerated the complete VSM
+;                                   cvar set from VirtualShadowMapArray.cpp and
+;                                   related - it is not in it
+;    r.Shadow.Virtual.ResolutionLevel
+;                                   no such cvar (VSM uses r.Shadow.Virtual.DynamicRes.*).
+;                                   NOTE: this one is ALREADY in DefaultEngine.ini
+;                                   line 244 as =2, and it is inert there too.
+;    r.MegaLights.Enable            the real name is r.MegaLights.EnableForProject
+;
+;  Every cvar written below was verified by locating its registration site.
+;  File:line provenance is in SCALABILITY_TIERS.md section 7.
+; =============================================================================
+
+
+; =============================================================================
+;  REGISTRATION
+;  Mechanism confirmed in Engine/Config/BaseDeviceProfiles.ini lines 6-12:
+;      +DeviceProfileNameAndTypes=<ProfileName>,<DeviceType>
+;  Adding the stanzas below to this list is what makes them loadable at all.
+;  Skipping this step = a section that exists but is never resolved.
+; =============================================================================
+[DeviceProfiles]
++DeviceProfileNameAndTypes=Windows_D3D12,Windows
++DeviceProfileNameAndTypes=WindowsEditor_D3D12,Windows
+
+
+; =============================================================================
+;  [Windows_D3D12 DeviceProfile]  - the cooked game on D3D12
+;  BaseProfileName=Windows picks up Engine/Config/BaseDeviceProfiles.ini
+;  [Windows DeviceProfile] (line 214) for DeviceType and the SlateSDFText CVars.
+;
+;  SCOPE OF THIS PROFILE: "any PC that can run this build", i.e. anything with
+;  D3D12 FL12_0 / Shader Model 6 support. LO's Medium, High, Ultra and
+;  Reference machines are ALL in that set. The GTX 1080 is NOT, and cannot be
+;  made to be - see SCALABILITY_TIERS.md section 1 and 8.
+;
+;  This profile therefore enables the RTX-class features and lets the sg.*
+;  ladder decide how hard to push them. That is the correct division of labour:
+;  capabilities live here, cost lives in the scalability groups.
+; =============================================================================
+[Windows_D3D12 DeviceProfile]
+DeviceType=Windows
+BaseProfileName=Windows
+bIsVisibleForAssets=True
+
+; --- RAY TRACING ----------------------------------------------------------
+; r.RayTracing                 Renderer/Private/DeferredShadingRenderer.cpp:278
+; r.RayTracing.Shadows         Renderer/Private/LightRendering.cpp:84
+; r.RayTracing.Scene.BuildMode BaseScalability.ini:324
+; r.RayTracing.Geometry.SkeletalMeshes / r.MeshCardRepresentation.SkeletalMesh
+;                              BaseScalability.ini:365-366
+; Kept ON here because every GPU that reaches this profile has RT cores. The
+; per-tier cost control is r.Lumen.HardwareRayTracing.HitLighting.Allowed and
+; r.RayTracing.Scene.BuildMode, which the GI scalability group already drives
+; (0 at levels 0-2, 1 at level 3).
++CVars=r.RayTracing=1
++CVars=r.RayTracing.Shadows=1
+
+; --- LUMEN ----------------------------------------------------------------
+; r.Lumen.HardwareRayTracing     Renderer/Private/Lumen/LumenHardwareRayTracingCommon.cpp:17
+; r.Lumen.HardwareRayTracing.LightingMode
+;                                project DefaultEngine.ini:90 sets 0
+; Allowed: the RT cvar itself. WHICH quality it runs at is decided by
+; [GlobalIlluminationQuality@N] in DefaultScalability.ini, where
+; r.Lumen.HardwareRayTracing.HitLighting.Allowed is 0 for levels 0/1/2 and 1
+; for level 3. This split is deliberate: a capability flag here, a cost flag
+; there. Flipping HW RT off wholesale here would also kill Lumen software
+; tracing on the Low floor.
++CVars=r.Lumen.HardwareRayTracing=1
+
+; --- NANITE ---------------------------------------------------------------
+; r.Nanite.ProjectEnabled  RenderCore/Private/RenderUtils.cpp:33
+; r.Nanite.Foliage         Engine/Private/Rendering/NaniteResources.cpp:119
+; Both are already project-enabled (DefaultEngine.ini:105 and :225). Repeated
+; here so that the device profile is self-documenting about what the RTX tiers
+; depend on. Nanite fallback meshes are required for this to be safe at 8 GB -
+; see bGenerateNaniteFallbackMeshes=True in DefaultEngine.ini:19.
++CVars=r.Nanite.ProjectEnabled=1
+
+; --- VIRTUAL SHADOW MAPS --------------------------------------------------
+; r.Shadow.Virtual.Enable  Renderer/Private/VirtualShadowMaps/VirtualShadowMapArray.cpp:161
+; r.Shadow.Virtual.ShowStats  verified present in the VSM cvar set
+; ShowStats is left at 0 (off) for shipping but documented here because it is
+; the switch that makes `stat virtualshadowmaps` readable during the soak test
+; that todo #2 (RT verification) still owes. Flip it in the console, not here.
++CVars=r.Shadow.Virtual.Enable=1
+
+; --- ANTI-ALIASING --------------------------------------------------------
+; r.AntiAliasingMethod  Engine/Private/SceneView.cpp:237
+; r.MSAACount            Renderer/Private/SceneTextures.cpp:49
+; r.AntiAliasingMethod values (Engine/Source/Runtime/Engine/Public/SceneUtils.h:44):
+;     AAM_None 0, AAM_FXAA 1, AAM_TemporalAA 2, AAM_MSAA 3, AAM_TSR 4, AAM_SMAA 5
+; 4 = TSR. There is no DLSS member in that enum and no DLSS plugin in this
+; install, so TSR is the only temporal upscaler available on ALL of the target
+; machines including the 3070 reference box. Overrides the identical
+; r.AntiAliasingMethod=4 already in DefaultEngine.ini:132 and :236 so that the
+; value has exactly one authority: this file.
+; r.MSAACount=2 is irrelevant while the method is TSR (MSAA is forward-shading
+; only) and is set purely to keep the deferred default predictable if someone
+; ever switches the method to 3 in the console.
++CVars=r.AntiAliasingMethod=4
++CVars=r.MSAACount=2
+
+; --- SCREEN PERCENTAGE ----------------------------------------------------
+; r.ScreenPercentage is not set here on purpose. The 0..3 ladder maps to
+; PerfIndexValues_ResolutionQuality in DefaultScalability.ini (50/71/87/100),
+; i.e. the whole ladder renders below native and the resolution-quality group
+; owns that decision. Hard-coding a percentage here would fight that group.
+
+
+; =============================================================================
+;  [WindowsEditor_D3D12 DeviceProfile]  - the PIE / editor path
+;  Same feature posture, plus the one editor-only cvar the project's
+;  WindowsClient profile uses for trace budgets. LO develops in PIE, so this is
+;  the profile that actually governs the box in AGENTS.md section 3.1.
+; =============================================================================
+[WindowsEditor_D3D12 DeviceProfile]
+DeviceType=Windows
+BaseProfileName=Windows_D3D12
++CVars=AsyncTraceDelegateHitchThresholdMS=0.75
+
+
+; =============================================================================
+;  TIER NOTES - the honest substitute for the per-GPU stanzas that
+;  UE 5.8 Windows cannot have. Read with DefaultScalability.ini.
+; =============================================================================
+;
+;  LOW      i5-12100F + GTX 1080
+;           Does not run this build. SM6-only cook + Maxwell. No config value
+;           in any file can change that. See SCALABILITY_TIERS.md section 1.
+;           The sg.* level 0 block in DefaultScalability.ini is therefore the
+;           no-RT FLOOR for the weakest hardware that can actually start the
+;           game (SM6-capable, no RT cores - e.g. GTX 1660 / RTX 2050 class).
+;           Level 0 keeps: TSR, CSM 1-cascade shadows at 512, no Lumen, no RT,
+;           400 MB texture pool, no heterogeneous volumes, foliage at 0.2.
+;
+;  MEDIUM   i5-12400F + RTX 4060 (8 GB)
+;           sg.* levels: ViewDistance 1, GI 1, Reflection 1, Shadow 1,
+;           Texture 1 (700 MB), AA 1, Post 1, Effects 1, Foliage 1.
+;           RT hardware tracing is available and allowed; GI runs Lumen
+;           Irradiance Volume (cheapest final gather, FinalGatherMethod=0).
+;           DLSS SR / RR / FG: NOT AVAILABLE. Would require the DLSS plugin,
+;           which is not in this engine install. TSR stands in.
+;
+;  HIGH     R7 5700X3D + RTX 5070
+;           sg.* level 3 across the board. Lumen HW RT hit lighting ON,
+;           TraceMeshSDFs ON, translucency volume tracing ON, VSM 4096 pages,
+;           10 CSM cascades, 1000 MB texture pool with LimitPoolSizeToVRAM=0.
+;           The 5700X3D's 96 MB L3 is the reason ViewDistance 3 uses scale 1.0
+;           here rather than being pulled back.
+;
+;  ULTRA    2700X Plus + RTX 5080 (16 GB class)
+;           sg.* level 3, same as High, PLUS the shipped [ResolutionQuality]
+;           preset "Native" (ResolutionQuality=100.0) instead of the 87 that
+;           PerfIndexValues_ResolutionQuality gives level 3. The 2700X Plus is
+;           the weaker CPU in this tier (Zen 3 8c/16t, 32 MB L3, no 3D V-Cache
+;           advantage over the 5700X3D), so the tier is NOT assumed to scale
+;           linearly above High - it buys resolution, not simulation distance.
+;
+;  REFERENCE i7-12700 + RTX 3070 (8 GB, Ampere)  <-- this dev box, the default
+;           sg.* level 2 across the board. This is the tier every screenshot
+;           and every VLM image-gate verdict in this project is judged at.
+;           8 GB VRAM is the binding constraint and is budgeted explicitly:
+;             texture pool 800 MB (of the 5734 MB that 70% of 8 GB permits)
+;             Lumen surface cache atlas 3584
+;             VSM page pool 2048, SMRT 8 directional / 4 local rays
+;             Lumen HW RT hit lighting OFF (r.Lumen.HardwareRayTracing.
+;               HitLighting.Allowed=0) - the single most expensive switch in
+;               Lumen, and the first thing to re-enable if the 3070 proves it
+;               has headroom. That is a measurement todo, not a guess.
+;           Frame generation: NOT AVAILABLE. FG requires Ada/Blackwell. The 3070
+;           is Ampere. This is why Ultra and High can discuss FG and the
+;           reference tier cannot.
+; =============================================================================
