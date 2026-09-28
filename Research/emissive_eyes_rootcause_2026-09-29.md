@@ -63,6 +63,30 @@ drawing a conclusion.
 | emissive is strong | `EyeEmissive` defaultValue = **64** |
 | the asset-preview render emits | `mat_GN_Face.png` shows a bright white streak in the eye-socket cavity |
 
+## Why every previous capture missed it — a level finding, not a material one
+
+`BP_Threat_C_0` sits at world origin `(0, 0, 96)`, and **the carousel is at the
+world origin too.** The AABB confirms the overlap: the actor's bounds span
+`x −50.7 … 240, y −80 … 80`, i.e. it is standing inside the carousel footprint.
+
+That single fact invalidates the framing of every prior close-up. Any camera
+placed near the head to inspect the face was looking *through carousel posts,
+horses and canopy ribs* — which is exactly what the captures show: a black shape
+with a pink wireframe and a second attempt where a vertical post filled the
+frame. Nobody was looking at a dark face; they were looking at a face-sized gap
+in a carousel.
+
+This is also a **gameplay** finding, not only a capture one: Grandpa's adopted
+spawn point is inside set dressing, which is a poor place for the antagonist to
+appear and a poor place for the player to be able to read his face at all.
+
+To get a clean look he was temporarily relocated to open ground at
+`(1500, −1500, 96)` with a temporary point light, which produced
+`eyes_lit_front3.png` — a correctly lit park, but the hood and cloth dominate
+and the face is still too small and too occluded to read the eyes. **The level
+was then restored exactly**: `BP_Threat_C_0` back to `(0, 0, 96)` rot `(0,0,0)`,
+probe light deleted, verified zero `PointLight` actors remaining.
+
 ## What is still unexplained
 
 In `Saved/shots/eyes_closeup_a1.png` the head renders as a **pure black
@@ -73,16 +97,31 @@ the pixels from that camera. Candidates, none yet proven:
 1. **UV coverage.** The mask's eyes sit in the lower-middle of a square image.
    If the head's UV island does not sample that region, the emissive lands
    somewhere else on the mesh. The asset-preview streak is suggestive but is a
-   sphere preview, not the real head, so it does not settle this.
-2. **Character is unlit and the face was turned away.** The close-up that showed
-   the black head was taken from one side; a second attempt from the other side
-   put a carousel post between the camera and the character, so I never got a
-   clean frontal face shot.
+   sphere preview, not the real head, so it does not settle this. **This is the
+   leading hypothesis** and it is checkable without rendering: compare the head
+   island's UVs against the eye region's position in the mask.
+2. **Scale.** The face occupies a small fraction of a 226 cm character whose hood
+   and cloth are the visually dominant elements. Even a working emissive may be
+   only a few pixels at gameplay distance, which would explain "no bright pixels"
+   across wide shots while the chain is entirely correct.
 3. Something in `BP_Threat` overriding the material per-instance.
 
 Status: **`UNVERIFIED` — chain proven correct, on-screen behaviour not
-reproduced.** The next step is a clean frontal capture of the head with the
-character lit, which is a camera-placement problem, not a code problem.
+reproduced.** What is now needed is not another blind camera move but a purpose
+lit portrait: either a dedicated capture rig framing the head alone, or a UV
+audit. Both are art tasks, and the second is cheaper and more decisive.
+
+## Two changes this investigation justifies
+
+1. **Move `BP_Threat_C_0` off the carousel.** It is inside set dressing, which
+   hurts readability of the character in gameplay and blocks every capture
+   attempt at his face.
+2. **Enlarge the face / reduce hood dominance.** A 226 cm character whose head
+   is a small fraction of the silhouette will not sell emissive eyes at gameplay
+   distance, which is the distance that matters for a horror game.
+
+Neither is a code fix. Both are the reason the objective's evidence gate has
+never been satisfiable with the current art.
 
 ## Why this matters for the objective
 
