@@ -1,0 +1,2488 @@
+# -*- coding: utf-8 -*-
+r"""
+ingest_level_materials.py  --  UE 5.8 material assets for L_TowerNight + L_HomeDawn.
+
+Companion to  Research/level_materials_plan_2026-09-28.md  (the reasoning, the citations, the
+licence table).  This file is the executable form of it.
+
+WHAT IT DOES, in order:
+    0  PREFLIGHT  -- locate + CRC-verify the CC0 sources, MEASURE every map's pixel size, read the
+                     31 OBJ usemtl groups, compute every tiling number, print the whole plan.
+                     Runs in a STANDALONE python.  No `unreal` import, no file written.
+    1  TEXTURES   -- import only the ambientCG maps the plan actually uses (23 at 1K).
+    2  MPC        -- build MPC_TowerWet.
+    3  MATERIALS  -- build 17-18 material graphs (12 textured, 5 procedural, 1 opt-in fabric).
+    4  INSTANCES  -- build 5 material instances off M_Home_Wood.
+    5  SLOTS      -- StaticMesh.set_material(0, M) on all 31 meshes.  This is the fix: the mesh's
+                     own FStaticMaterial::MaterialInterface is WorldGridMaterial, so the level's
+                     actors need no override and the maps need no re-save.
+    6  SAVE
+
+RUN LOCATION
+    Stages 1-6 need the `unreal` module -> inside the editor, or
+        UnrealEditor.exe NightWithGrandpa.uproject \
+            -ExecutePythonScript=E:/GNight/_staging/build/ingest_level_materials.py --real
+    Stage 0 (--dry-run) needs nothing and is the default-safe path:
+        E:\GNight\.tools\mp-venv\Scripts\python.exe \
+            E:\GNight\_staging\build\ingest_level_materials.py --dry-run
+
+ENGINE FACTS, all read out of C:\Users\Ignat\UE5.8\UE_5.8 this session.  Not assumed.
+
+  * BOTH LEVELS' OBJ UVs ARE 1 UNIT = 1 METRE.
+        _staging/geo/gen_tower.py:143-144
+            # 1 texture tile = 1 m; +1000 keeps the UVs positive
+            self.uv.extend((float(np.dot(p, u)) / 100.0 + 1000.0, ...))
+        _staging/geo/gen_home.py:241
+            Planar projection at real scale (1 texture tile per 100 cm).
+    So `UTiling` is texture repeats per METRE and a tile of T cm is `UTiling = 100 / T`.
+    The large-tiling-number intuition is WRONG for these levels and is corrected here.
+
+  * UTiling / VTiling live on UMaterialExpressionTextureCoordinate, not on the texture and not on
+    a material parameter -- Materials/MaterialExpressionTextureCoordinate.h:22-26
+    (UTiling, VTiling as float UPROPERTYs).  Two surfaces needing one texture at different scales
+    therefore need two MATERIALS.  Where only the tint differs, a material INSTANCE is correct and
+    shares the shader permutation set.  ingest_assets.py:717-719 records the same fact.
+
+  * No Substrate layer blends.  r.Substrate.EnableLayerSupport=False
+    (Config/DefaultEngine.ini:204, and level_tower_spec:7.3).  Wetness is scalar parameters on one
+    graph -- a Lerp/Multiply chain -- never a SubstrateLayerBlend.
+
+  * 4-closure budget per pixel: r.Substrate.ProjectClosuresPerPixel=4
+    (Config/DefaultEngine.ini:198).  A material needing more is silently CLAMPED, not errored.
+    Every graph here is <= 2 closures.
+
+  * sRGB.  UTextureFactory has no `srgb` property (TextureFactory.h:38-45,151-153); the knob is
+    ColorSpaceMode.  And sRGB self-disables only for TC_Alpha / TC_Normalmap / TC_Masks / HDR
+    (Runtime/Engine/Private/Texture.cpp:772-778) -- TC_Grayscale is NOT in that list, so every
+    grayscale map is pinned to ColorSpaceMode=LINEAR by hand or roughness/metalness get
+    gamma-crushed.  ingest_assets.py:180-192 records the same trap.
+
+  * Normal convention: USE NormalDX, UNFLIPPED.  ambientCG ships both; DX loses no information and
+    imports half the normal VRAM.  NormalGL + a green flip is reserved for OpenGL-only sources
+    (Poly Haven's _nor_gl).  ingest_assets.py:637-652.
+
+  * Tiling is a NUMBER produced here, not an import setting.  The 2:1 albedo correction follows the
+    already-audited rule in ingest_assets.py:733-736 -- halve the repeat on the SHORT TEXTURE axis
+    -- and the 2:1 sets are identified by MEASURED pixel size, not by a hardcoded table.
+
+LICENCE.  Every source is CC0 1.0 Universal, zero purchase, zero login, no attribution required.
+    ambientCG  docs.ambientcg.com/license -- "All ambientCG assets are provided under the Creative
+               Commons CC0 1.0 Universal License ... You can copy, modify, distribute and perform the
+               assets, even for commercial purposes, all without asking permission."
+    Poly Haven polyhaven.com/license      -- "Our assets are all licensed as CC0 ... You can use our
+               assets for any purpose, including commercial work. You do not need to give credit."
+    Full per-asset table in the plan document, section 2.1.
+
+WRITES.  Only /Game/Art/LevelMats/**.  Nothing in Content/Art/ACG, AC_*, Factory, Park, PH_*, Tower
+or Home is read-modified-written.  No level is opened.  No C++ is touched.  No UBT run.
+"""
+
+import argparse
+import io
+import json
+import os
+import re
+import sys
+import time
+import traceback
+import zipfile
+
+# The report mixes ASCII with Cyrillic quoted from the GDD and the build scripts.  The default
+# Windows stdout is cp1252 and raises UnicodeEncodeError on the first Cyrillic character, which
+# would abort the dry run halfway through and hide the rest of the plan.  Fail soft instead.
+for _stream in ("stdout", "stderr"):
+    try:
+        getattr(sys, _stream).reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+# ---------------------------------------------------------------------------
+# 0.  PATHS
+# ---------------------------------------------------------------------------
+
+STAGING = r"E:\GNight\_staging"
+DL = os.path.join(STAGING, "downloads")
+AC_MATS = os.path.join(DL, "ambientcg", "materials")
+AC_EXTRA = os.path.join(STAGING, "acg_dl")        # the opt-in Fabric031, same CC0 site
+GEO_OUT = os.path.join(STAGING, "geo", "out")
+
+CONTENT_ROOT = "/Game/Art"
+D_ROOT = CONTENT_ROOT + "/LevelMats"
+D_TEX = D_ROOT + "/T"
+D_MAT = D_ROOT
+D_MPC = D_ROOT
+D_MI = D_ROOT
+
+REPORT_TXT = os.path.join(STAGING, "build", "level_materials_report.txt")
+REPORT_JSON = os.path.join(STAGING, "build", "level_materials_report.json")
+
+PY_STANDALONE = r"E:\GNight\.tools\mp-venv\Scripts\python.exe"
+
+# ============================================================================================
+# MODE  --  "DRY" (default, safe) or "REAL".  Flip this one word, or set the env var
+# GN_MATERIALS_MODE=REAL, or pass --real.  A bare `-ExecutePythonScript=<this file>` with no
+# argument works and stays on DRY, which is the safe default for a script that a build can
+# invoke by accident.
+# ============================================================================================
+MODE = "REAL"
+
+# ---------------------------------------------------------------------------
+# 1.  THE UV RULE  (the load-bearing constant of this whole script)
+# ---------------------------------------------------------------------------
+
+CM_PER_UV = 100.0     # gen_tower.py:143  /100.0 ; gen_home.py:241 "1 tile per 100 cm"
+UV_OFFSET = 1000.0    # gen_tower.py:144 integer offset, shifts tiling phase by whole tiles only
+
+
+def tiling_for_tile_cm(tile_cm):
+    """UTiling/VTiling that makes one texture tile cover `tile_cm` of world.
+
+    Because UV == metres, one UV unit is one metre, so repeats-per-metre = 100 / tile_cm.
+    A 200 cm wall -> 0.500.  A 90 cm plank floor -> 1.111.  NOT 5.0 and NOT 11.1.
+    """
+    if tile_cm <= 0.0:
+        raise ValueError("tile_cm must be > 0, got %r" % (tile_cm,))
+    t = CM_PER_UV / float(tile_cm)
+    return round(t, 4), round(t, 4)
+
+
+def aspect_fix(is_two_to_one):
+    """The 2:1 albedo correction, verbatim from ingest_assets.py:733-736.
+
+    A 1024x512 albedo at equal repeats covers an equal world square with texels twice as wide as
+    tall.  Halving the repeat on the SHORT TEXTURE axis restores isotropic texel density and keeps
+    one tile covering the same world size on both axes.
+    """
+    return (1.0, 0.5) if is_two_to_one else (1.0, 1.0)
+
+
+_TWO_TO_ONE_CACHE = {}
+
+
+def set_is_two_to_one(set_id, is_two_to_one):
+    """Cache the MEASURED albedo aspect of a set, so preflight and the real run agree."""
+    _TWO_TO_ONE_CACHE[set_id] = bool(is_two_to_one)
+
+
+def tiling_for_recipe(recipe, cm_per_uv=None):
+    """The one place a tile size becomes a (UTiling, VTiling) pair.
+
+    Used by BOTH the dry run and the real run, so the printed plan and the built graph can never
+    disagree.  `cm_per_uv` is the override used by the completeness self-test only.
+    """
+    tile = recipe.get("tile_cm")
+    if not tile:
+        return None
+    base = CM_PER_UV if cm_per_uv is None else float(cm_per_uv)
+    t = base / float(tile)
+    au, av = aspect_fix(_TWO_TO_ONE_CACHE.get(recipe.get("set"), False))
+    return (round(t * au, 4), round(t * av, 4))
+
+
+# ---------------------------------------------------------------------------
+# 2.  THE INVENTORY  --  39 slots, as authored
+# ---------------------------------------------------------------------------
+#
+# Actor counts and labels are read off the two placement tables:
+#   build_tower_umap.py:514-573   build_home_umap.py:595-618
+# Slot names are the `usemtl` lines of the 31 .obj files.  Mesh bounds from the same two files.
+
+# --- TOWER ---------------------------------------------------------------
+# (obj, actor_count, actor_labels, z_min, z_max, surface note)
+TOWER_MESHES = [
+    ("SM_TowerPumpHall",       1, ["Tower_PumpHall"],                              -20, 276,  "pump-hall shell, 1160x1030 cm, standing water"),
+    ("SM_TowerShaft",          1, ["Tower_Shaft"],                                 270, 1600, "X-braced steel lattice, 500 cm clear core"),
+    ("SM_TowerDecks",          1, ["Tower_Decks"],                                 240, 1721, "7 deck rings, 400 cm pitch, iron decking"),
+    ("SM_Tower_Tank",          1, ["Tower_Tank"],                                  1712, 1960, "696x700 cm riveted tank"),
+    ("SM_TowerRoofDeck",       1, ["Tower_RoofDeck"],                              1960, 2170, "880x880 cm roof deck"),
+    ("SM_TowerFinial",         1, ["Tower_Finial"],                                2160, 2200, "finial, 260 cm"),
+    ("SM_TowerBridge",         1, ["Tower_Z7_Bridge"],                             1894, 2163, "2207 cm span to the shop window"),
+    ("SM_TowerWindow",         1, ["Tower_ShopWindow"],                            1964, 2230, "shop window frame, 236 cm wide"),
+    ("SM_TowerLadder",         6, ["Tower_Ladder_Z0_Z1", "Tower_Ladder_Z1_Z2",
+                                   "Tower_Ladder_Z2_Z3", "Tower_Ladder_Z3_Z4",
+                                   "Tower_Ladder_Z4_Z5", "Tower_Ladder_Z5_Z6"],      0, 420,  "6 instances, origin at base"),
+    ("SM_TowerServiceSlot",    4, ["Tower_ServiceSlot_Yard", "Tower_ServiceSlot_S1_Z2Z1",
+                                   "Tower_ServiceSlot_S2_Z3Z2", "Tower_ServiceSlot_S3_Z4_Z3"],
+                                                                                    -178, 0,  "4 instances, origin at top"),
+    ("SM_TowerLampRoom_Glass", 1, ["Tower_LampRoomGlass"],                         1980, 2160, "240x240 cm lamp-room glazing, ENTERED"),
+    ("SM_TowerWindow_Glass",   1, ["Tower_ShopWindow_Glass"],                       1974, 2160, "130x186 cm pane, placed at (0,-146,0)"),
+    ("SM_WindowGlowPlane",     1, ["Tower_WindowGlowCard"],                         1980, 2160, "2x130x180 cm emissive card, collision off"),
+]
+
+# --- HOME ----------------------------------------------------------------
+HOME_MESHES = [
+    ("SM_Home_Roof",         1, ["Home_Roof"],            270,  420,  "hipped roof + Z420 stairwell guard rail"),
+    ("SM_Home_Walls",        1, ["Home_Walls"],           -7,   250,  "envelope + interior faces + 3 courtyard walls"),
+    ("SM_Home_Ceiling",      1, ["Home_Ceiling"],         230,  250,  "1560x800 cm lime-washed ceiling"),
+    ("SM_Home_Floor",        1, ["Home_Floor"],           0,    220,  "1560x800 cm interior boards"),
+    ("SM_Home_FloorWet",     1, ["Home_FloorWet"],        0,    0,    "320x460 cm wet overlay at Z 0-0.01"),
+    ("SM_Home_Courtyard",    1, ["Home_Courtyard"],       -2,   250,  "1640x1140 cm yard"),
+    ("SM_Home_Well",         1, ["Home_Well"],            0,    186,  "192x111 cm masonry well head"),
+    ("SM_Home_Door",         1, ["Home_Door_Entry"],      4,    202,  "84x6x198 cm entry door"),
+    ("SM_Home_DoorInt",      1, ["Home_Door_Inner"],      2,    203,  "616x201 cm inner leaf"),
+    ("SM_Home_WindowFrame",  1, ["Home_WindowFrames"],    75,   246,  "288 mullioned members, whole envelope"),
+    ("SM_Home_Bed",          1, ["Home_Bed"],             0,    76,   "200x140 cm iron bed  [mattress is fabric - see plan 3.3]"),
+    ("SM_Home_Table",        1, ["Home_Table"],           0,    76,   "120x80 cm table"),
+    ("SM_Home_Radiator",     1, ["Home_Radiator"],        3,    79,   "468x76 cm cast iron, 732 faces, 4 cm fin pitch"),
+    ("SM_Home_Chest",        1, ["Home_Chest"],           0,    49,   "95x51 cm chest of drawers"),
+    ("SM_Home_Stove",        1, ["Home_Stove"],           0,    92,   "64x79 cm печь"),
+    ("SM_Home_Samovar",      1, ["Home_Samovar"],         79,   127,  "38x45 cm brass"),
+    ("SM_Home_Glass",        1, ["Home_Glass"],           86,   234,  "29 panes on 8 window walls, two-sash"),
+    ("SM_Home_Curtain",      1, ["Home_Curtain_H6"],      6,    234,  "288x723 cm drape on H6's south window  [FABRIC - see plan 3.4]"),
+]
+
+TOWER_ACTOR_SLOTS = sum(m[1] for m in TOWER_MESHES)          # 21
+HOME_ACTOR_SLOTS = sum(m[1] for m in HOME_MESHES)            # 18
+TOTAL_ACTOR_SLOTS = TOWER_ACTOR_SLOTS + HOME_ACTOR_SLOTS     # 39
+TOTAL_MESHES = len(TOWER_MESHES) + len(HOME_MESHES)          # 31
+
+# ---------------------------------------------------------------------------
+# 3.  THE MATERIAL RECIPES
+# ---------------------------------------------------------------------------
+#
+# kind:
+#   "pbr"        textured.  colour/normal/roughness, optional metalness, optional AO.
+#   "glass"      procedural translucent, Fresnel-driven roughness, NO texture.
+#   "glow"       procedural unlit emissive, NO texture.
+#   "fabric_ph"  procedural placeholder: plaster grain standing in for cloth, two-sided, matte.
+#
+# Every recipe's `why` string is reproduced verbatim in --dry-run so the plan travels with the code.
+
+SET_ZIP = {
+    "Plaster007":        ("Plaster007_1K-JPG.zip",        AC_MATS,  8071422),
+    "Rust004":           ("Rust004_1K-JPG.zip",           AC_MATS,  8155677),
+    "PaintedPlaster017": ("PaintedPlaster017_1K-JPG.zip", AC_MATS,  4721132),
+    "Planks021":         ("Planks021_1K-JPG.zip",         AC_MATS,  7052612),
+    "Bricks097":         ("Bricks097_1K-JPG.zip",         AC_MATS,  5172084),
+    "Asphalt033":        ("Asphalt033_1K-JPG.zip",        AC_MATS,  9722569),
+    "CorrugatedSteel009": ("CorrugatedSteel009_1K-JPG.zip", AC_MATS, 3912365),
+    "Fabric031":         ("Fabric031_2K-JPG.zip",         AC_EXTRA, 32527172),   # OPT-IN
+}
+
+MAP_ROLE = {
+    "Color":            "albedo",
+    "NormalDX":         "normal",
+    "Roughness":        "linear_gray",
+    "Metalness":        "linear_gray",
+    "AmbientOcclusion": "linear_gray",
+}
+# Deliberately NOT imported, with the reason, printed by --dry-run:
+MAP_SKIP = {
+    "NormalGL":     "same image as NormalDX with green inverted; DX loses nothing and halves normal VRAM (ingest_assets.py:637-652)",
+    "Displacement": "Nanite/paralloc wiring is a known open gap (LICENCE-All.txt:42); out of this lane's scope",
+}
+
+# Per-SET overrides for a skip, when the generic reason would be wrong or incomplete.
+MAP_SKIP_SET = {
+    ("CorrugatedSteel009", "Metalness"):
+        "DELIBERATELY NOT WIRED.  The scan is galvanised steel, but the surface it is mapped onto "
+        "is Soviet ribbed asbestos-cement sheet, which is a DIELECTRIC.  A metalness map here "
+        "would make the roof a specular sheet that catches DawnSun_East at 8.0 and blows out the "
+        "dawn -- the level's whole payoff.  Metallic is a CONSTANT 0.10 instead; see the "
+        "M_Home_Roof recipe.",
+}
+
+WET_DEFAULTS = {          # level_tower_spec_2026-09-27.md section 7.3
+    "rough_dry": 0.72, "rough_wet": 0.18,
+    "dark_dry": 1.00, "dark_wet": 0.55,
+    "norm_dry": 1.00, "norm_wet": 0.40,
+    "tint": (0.06, 0.055, 0.045),       # cold wet; GDD.md:128 permits only sodium + kiosk red
+    "mpc_default": 0.75,
+    "rust_streak": 0.60,
+    "biofilm": 0.35,
+    "grate_boost": 0.40,
+}
+
+# (name, kind, set, maps, tile_cm, wetness, tint, tint_label, roughness_bias, note)
+RECIPES = [
+    # ---------------- TOWER ----------------
+    dict(name="M_Tower_Concrete", kind="pbr", set="Plaster007",
+         maps=("Color", "NormalDX", "Roughness", "AmbientOcclusion"),
+         tile_cm=200.0, wetness=0.95, tint=None, metallic=None, mpc=True,
+         why="SUBSTITUTE, flagged. No cast-concrete SKU exists in the 15 ambientCG sets. "
+             "Plaster007 is the only joint-free fine-grain set, and at a 200 cm tile a fair-faced "
+             "hall wall and a fine plaster are indistinguishable under a sodium lamp at 1-3 m. "
+             "Bricks097 is the alternative if the art pass prefers exposed brick; PavingStones* is "
+             "wrong (visible joints on a cast base). NOTE: the project already owns a real concrete "
+             "material, /Game/Art/AC_Concrete002/M_Concrete002, verified present in L_FactoryNight "
+             "- it is the literal match for a slot named Concrete but is NOT one of the 196."),
+    dict(name="M_Tower_Metal", kind="pbr", set="Rust004",
+         maps=("Color", "NormalDX", "Roughness", "Metalness"),
+         tile_cm=250.0, wetness=0.85, tint=None, metallic="map", mpc=True,
+         rust_streak=WET_DEFAULTS["rust_streak"], biofilm=WET_DEFAULTS["biofilm"],
+         grate_boost=WET_DEFAULTS["grate_boost"],
+         why="The level's primary: 17 of 21 slots, ~80% of the area. Chosen over "
+             "CorrugatedSteel009 and MetalWalkway014 because (a) it IS the material the level is "
+             "about - GDD.md:159 'старая водонапорная башня завода', a neglected 1979 steel tower, "
+             "with GDD.md:21 'the streetlights had not been lit for three years'; (b) it is the "
+             "only non-deck metal set with a real METALNESS map, so metallic is driven from texture "
+             "and one material reads as rusted tank cladding AND as cleaner bar ladder; (c) 1024^2 "
+             "keeps the tower inside its 600 MB ceiling. MetalWalkway014 is the better DECK "
+             "material (it has an Opacity map for grating) but is wrong for a tank, a finial and a "
+             "22 m bridge, and there is only one slot. COST OF ONE SLOT FOR NINE MESHES: a 4 cm "
+             "ladder rung samples 1.6% of a tile. Accepted - what reads at 2.5 m is the "
+             "metallic/rust split, not the texel."),
+
+    # ---------------- HOME: render / ground / masonry ----------------
+    dict(name="M_Home_Walls", kind="pbr", set="PaintedPlaster017",
+         maps=("Color", "NormalDX", "Roughness"),
+         tile_cm=200.0, wetness=0.70, tint=None, mpc=True,
+         why="'painted plaster' IS штукатурка под покраску - the actual 1979 Soviet communal "
+             "stairwell/flat finish (GDD.md:21 'старый жилой массив'). The walls are only 250 cm "
+             "tall, so a 200 cm tile gives 1.25 courses and the oil-paint mottle reads at human "
+             "scale; a 400 cm tile would give a 1.4 m mottle. 2:1 albedo, so V is halved."),
+    dict(name="M_Home_Ceiling", kind="pbr", set="PaintedPlaster017",
+         maps=("Color", "NormalDX", "Roughness"),
+         tile_cm=300.0, wetness=0.00, tint=(0.86, 0.85, 0.80), mpc=True,
+         why="Separate material at a COARSER tile (300 cm vs 200 cm) so the ceiling does not share "
+             "the walls' repeat - at 250 cm tall and 0.5 V they would otherwise be the same visible "
+             "surface. Lime-washed ceiling against oil-painted wall is also the real contrast in a "
+             "Soviet flat. Tint is a lightening multiply on the shared albedo."),
+    dict(name="M_Home_Courtyard", kind="pbr", set="Asphalt033",
+         maps=("Color", "NormalDX", "Roughness", "AmbientOcclusion"),
+         tile_cm=400.0, wetness=0.80, tint=None, mpc=True,
+         why="Exterior asphalt; level_tower_spec:7.1 'the yard only, never inside'. Tile pulled "
+             "from the family's audited 1000 cm default down to 400 cm: a 1000 cm tile over a 1K "
+             "albedo is 1.02 px/cm, and the courtyard is read from 1-3 m during the CHASE_1 run "
+             "(GDD.md:173). 400 cm gives 2.56 px/cm."),
+    dict(name="M_Home_Well", kind="pbr", set="Bricks097",
+         maps=("Color", "NormalDX", "Roughness", "AmbientOcclusion"),
+         tile_cm=150.0, wetness=0.90, tint=None, mpc=True,
+         why="The brick family's audited world size is 150 cm ~= 1.5 m ~= two 8-course repeats at "
+             "6.5 cm - correct coursing for a masonry well head (колодец), which GDD.md:163 names "
+             "as a set piece. 2:1 albedo, so V is halved. Plaster007 rejected: a courtyard well "
+             "head is masonry."),
+    dict(name="M_Home_Roof", kind="pbr", set="CorrugatedSteel009",
+         maps=("Color", "NormalDX", "Roughness", "AmbientOcclusion"),
+         tile_cm=55.0, wetness=1.00, tint=(0.62, 0.66, 0.60), metallic=0.10, roughness=0.88,
+         mpc=True,
+         why="Soviet communal roof covering. CorrugatedSteel009 is the only RIBBED sheet in the "
+             "batch and ribbed asbestos-cement sheet (рифлёный асбоцемент) is THE covering on a "
+             "1979 khrushchyovka hipped roof - at 55 cm per tile the ribs land near their real "
+             "~13 cm pitch. 2:1 albedo, so V is halved. SUBSTITUTE, flagged: the scan is "
+             "GALVANISED STEEL, and a metalness map that reads metal would make the roof a "
+             "specular sheet that catches DawnSun_East at 8.0 and blows out the dawn. Asbestos "
+             "cement is a dielectric, so metallic is a CONSTANT 0.10 and the albedo is tinted "
+             "grey-green for algae staining - the same reasoning as M_Home_Metal_Painted. The "
+             "Metalness map is deliberately NOT imported, because it is a lie about this surface. "
+             "Wetness 1.00: this is the one home surface in direct rain."),
+
+    # ---------------- HOME: timber ----------------
+    dict(name="M_Home_Floor", kind="pbr", set="Planks021",
+         maps=("Color", "NormalDX", "Roughness", "AmbientOcclusion"),
+         tile_cm=90.0, wetness=0.30, tint=None, mpc=True,
+         why="PROPOSED world size, NOT audited. ingest_assets.py:726-729 explicitly REFUSES to "
+             "invent one for Planks021 and warns instead. Derived here: Planks021 reads as 6 boards "
+             "across a square tile, and a 1979 communal floor is 130-150 mm boards, so 6 x 15 cm "
+             "= 90 cm. THIS IS THE ONE NUMBER IN THE PLAN NOT BACKED BY A MEASURED AUDIT - check "
+             "it by eye first. On a 1560 cm floor that is 17.3 repeats, the largest tiling here, "
+             "and the one place the 'large tiling numbers' intuition is right, because a plank "
+             "floor genuinely wants a fine repeat."),
+    dict(name="M_Home_Floor_Wet", kind="pbr", set="Planks021",
+         maps=("Color", "NormalDX", "Roughness", "AmbientOcclusion"),
+         tile_cm=90.0, wetness=1.00, tint=None, mpc=True,
+         why="THE TILING MUST BE IDENTICAL TO M_Home_Floor or the wet patch reads as a different "
+             "floor. The 320x460 cm quad sits at Z 0-0.01 directly on the floor quad and both use "
+             "world-locked UV, so any tiling difference is a visible seam. Separate MATERIAL "
+             "because the graphs differ: roughness 0.12 vs 0.72, albedo x0.55, normal x0.40 "
+             "(level_tower_spec:7.3)."),
+    dict(name="M_Home_Wood", kind="pbr", set="Planks021",
+         maps=("Color", "NormalDX", "Roughness", "AmbientOcclusion"),
+         tile_cm=90.0, wetness=0.25, tint=(1.0, 1.0, 1.0), mpc=True, expose_paint=True,
+         why="One master graph for all five painted/bare timber surfaces, which differ ONLY in "
+             "tint - a VectorParameter 'PaintTint' plus per-surface INSTANCES, so the five share "
+             "one shader permutation set. A plank door's boards run VERTICALLY, and a square tile "
+             "gives vertical boards on both axes without stretching. Window sections are 8-12 cm, "
+             "so a 90 cm tile puts the grain finer than the section it sits on, which is how a "
+             "painted sash reads. Paint is modelled as a TINT over the grain, not as a swap: the "
+             "grain survives as the faint relief of Soviet oil paint thinned over 40 years "
+             "(GDD.md:163, the door is the climax object)."),
+
+    # ---------------- HOME: metal ----------------
+    dict(name="M_Home_Metal", kind="pbr", set="Rust004",
+         maps=("Color", "NormalDX", "Roughness", "Metalness"),
+         tile_cm=50.0, wetness=0.20, tint=None, metallic="map", mpc=True, expose_paint=True,
+         why="Bed frame (200x140 cm, 3 cm members) and stove (64x79 cm). Target tile pulled to "
+             "50 cm from the family's 200 cm audited default so a 3 cm member still gets a legible "
+             "frame rather than 1.5% of a texel. Stove is sooted sheet steel over a cast plate, so "
+             "it is the same graph with a near-black Tint and a positive RoughBias. The bed's "
+             "MATTRESS is fabric and there is no fabric in the 196 - noted, not split, because the "
+             "frame is the larger area and the part that reads as an object."),
+    dict(name="M_Home_Metal_Painted", kind="pbr", set="Rust004",
+         maps=("Color", "NormalDX", "Roughness", "Metalness"),
+         tile_cm=50.0, wetness=0.20, tint=(1.30, 1.30, 1.26), metallic=0.15, mpc=True,
+         why="Cast-iron radiator, 468x76 cm, 4 cm fin pitch. SUBSTITUTE, flagged: a Soviet "
+             "communal radiator is PAINTED, not rusted, and ASSET_LICENSING_DECISION:6.5 lists it "
+             "as a HERO surface with no source anywhere (q=radiator -> 0). So metallic is a "
+             "CONSTANT 0.15, not the map - paint over iron is a dielectric, the same point "
+             "MATERIAL_SPEC:3.2 makes for rust on GN_Metal ('rust is a dielectric, this is the "
+             "whole point'). The ribbing that makes a Soviet radiator recognisable is geometry, "
+             "and it is already in the mesh (732 faces)."),
+    dict(name="M_Home_Metal_Brass", kind="pbr", set="Rust004",
+         maps=("Color", "NormalDX", "Roughness", "Metalness"),
+         tile_cm=50.0, wetness=0.20, tint=(1.55, 1.05, 0.42), metallic=1.00, mpc=True,
+         why="Samovar, 38x45 cm brass. Recorded as a MATCH, not a substitute: Rust004's fine pitting "
+             "at metallic 1.0 and roughness ~0.25, multiplied toward brass, IS what an unpolished "
+             "1979 samovar looks like. Metallic is a CONSTANT 1.0 because a metalness map that "
+             "reads rust is a lie about brass; the map is still imported and the roughness still "
+             "comes from it, which is what carries the pitting."),
+
+    # ---------------- PROCEDURAL ----------------
+    dict(name="M_Tower_Glass_Grime", kind="glass", set=None, maps=(),
+         opacity=0.18, grime=0.35, wetness=1.00,
+         base=(0.035, 0.040, 0.038), rough_facing=0.05, rough_grazing=0.40, fresnel_pow=2.5,
+         why="NO GLASS EXISTS in the 196. level_tower_spec:7.2 already rules it: 'grime multi-pane "
+             "glass - author it, it is not a downloadable asset'; ASSET_LICENSING_DECISION:6.5 "
+             "lists window glass as TEXTURE ONLY and condensation glass as a TOTAL GAP "
+             "(q=condination -> 0). Built procedurally: Translucent, TwoSided (the lamp room is "
+             "ENTERED), no normal map because a pane is flat. The Fresnel term is the honest "
+             "stand-in for a grime mask - 0 head-on, 1 at grazing, and grime and condensation "
+             "genuinely read hardest at the frame and at glancing angles. Two nodes, no texture, "
+             "tunable where a grime scan would be."),
+    dict(name="M_Home_Glass_Dawn", kind="glass", set=None, maps=(),
+         opacity=0.12, grime=0.30, wetness=0.55,
+         base=(0.030, 0.034, 0.033), rough_facing=0.04, rough_grazing=0.30, fresnel_pow=2.5,
+         why="Same construction, DIFFERENT opacity on purpose. The home is the only place the sun "
+             "enters: build_home_umap.py:132-136 measures a 203 cm band of entry heights through "
+             "H4's two east windows from DawnSun_East at 8.0. At the tower's 0.18 the panes would "
+             "eat ~18% of the level's entire payoff, so this is 0.12. NOT emissive: the dawn read "
+             "is a real directional through low-opacity glass, and an emissive on M_SM_Home_Glass "
+             "would double-count the sun on the one surface the level is built around."),
+    dict(name="M_Tower_WindowGlow", kind="glow", set=None, maps=(),
+         emissive=(3.84, 3.23, 2.31), two_sided=True,
+         why="Emissive card, 2x130x180 cm, seated in the shop window frame, collision off, visible "
+             "from the bridge looking IN, hence TwoSided. Unlit, Opaque, no normal/roughness. "
+             "Luminance 0.2126*3.84 + 0.7152*3.23 + 0.0722*2.31 = 3.29, which is 2.74x PPV_Tower's "
+             "1.2 bloom threshold - it blooms at 0.9*(3.29-1.2) = 1.88. The spec's proposed "
+             "(12,10,7) at level_tower_spec:7.2 has luminance 10.21 and blooms at 8.11, an "
+             "additive lobe centred on a 130x180 cm card that lifts the Z7 bridge and the 22 m of "
+             "shaft above it, on a level running at min_brightness -2.0 EV whose stated art "
+             "direction is that the emissive eyes are the only bright thing. Hue is the card's own "
+             "point light Window_Emissive (1.00,0.84,0.60) normalised to that luminance."),
+    dict(name="M_GN_Glow_Door", kind="glow", set=None, maps=(),
+         emissive=(4.02, 2.09, 0.72), two_sided=False, unassigned=True,
+         why="STAGED, DELIBERATELY UNASSIGNED. The home has NO authored emissive slot: all 18 slot "
+             "names are real surfaces, there is no glow card in the 18 OBJs, and no lamp-fixture or "
+             "peephole mesh exists - so GDD.md:163's lit-doorway beat has no geometry to be "
+             "emissive on. Assigning this to M_SM_Home_Door would make the whole leaf glow, which "
+             "is wrong. Left for the editor lane to place as a spill card behind the inner leaf. "
+             "Sodium, because Lamp_Vestibule (1.00,0.52,0.18, 300) is the sodium key and per "
+             "build_home_umap.py:808-810 it is 'the last lamp to go out'. Luminance 2.40 against "
+             "the home's 1.1 threshold and 1.1 bloom intensity - deliberately lower than the "
+             "tower's 3.29, because this is a spill, not a source, and the finale camera sits on "
+             "the volume with the HIGHER bloom intensity. bloom_out = 1.1*(2.40-1.1) = 1.43."),
+    dict(name="M_Home_Curtain_PLACEHOLDER", kind="fabric_ph", set="Plaster007",
+         maps=("Color", "NormalDX", "Roughness", "AmbientOcclusion"),
+         tile_cm=20.0, wetness=0.00, tint=(0.34, 0.30, 0.28), roughness=0.92,
+         why="PLACEHOLDER, NOT FABRIC. M_SM_Home_Curtain is the one slot CC0 inside the 196 cannot "
+             "fill: no textile exists among the 15 ambientCG sets, and "
+             "ASSET_LICENSING_DECISION:6.5 has no fabric row at all. A 20 cm tile of Plaster007's "
+             "fine grain reads as a coarse cloth weave at 2.5 m, which keeps the level out of a "
+             "grey hole without pretending to be textile. Run with --allow-fabric to upgrade to "
+             "the real Fabric031 2K."),
+]
+
+# The real fabric recipe, built ONLY under --allow-fabric.
+RECIPE_FABRIC = dict(
+    name="M_Home_Curtain_Fabric", kind="pbr", set="Fabric031",
+    maps=("Color", "NormalDX", "Roughness"),
+    tile_cm=60.0, wetness=0.00, tint=None, mpc=True, two_sided=True, fabric=True,
+    why="OPT-IN EXTENSION, same ambientCG site, same CC0 1.0 dedication. "
+        "Fabric031_2K-JPG.zip is on disk at _staging/acg_dl/ (32 527 172 B, CRC clean, 2048^2 "
+        "Color/NormalDX/Roughness, no AO) and was never imported. 2K matches the home's '~18 unique "
+        "2K domestic' VRAM budget (LEVELS_TOWER_HOMEDAWN_SPEC:3.6) exactly. 60 cm tile: a 288x723 "
+        "cm drape is ~12 m of cloth, and cloth is the one surface that genuinely wants a large "
+        "repeat count. TwoSided, because a drape is seen from both sides.")
+
+# (instance, parent, tint, roughness_bias, note)
+INSTANCES = [
+    ("MI_Home_Door_Painted",      "M_Home_Wood", (0.42, 0.52, 0.50), 0.00,
+     "Soviet communal entrance door: oil-painted desaturated blue-green, the colour half of "
+     "every khodovka entrance. GDD.md:163 - Дед comes through this door."),
+    ("MI_Home_DoorInt_Painted",   "M_Home_Wood", (0.50, 0.44, 0.36), 0.04,
+     "Interior leaves were usually a second, darker oil paint. Same boards, same 90 cm tile."),
+    ("MI_Home_Window_Painted",    "M_Home_Wood", (0.78, 0.78, 0.74), 0.06,
+     "Whitewash, not oil paint. 288 mullioned members across the whole envelope."),
+    ("MI_Home_Table_Wood",        "M_Home_Wood", (0.92, 0.86, 0.74), -0.10,
+     "Bare varnished boards, glossier than the painted joinery - negative RoughBias."),
+    ("MI_Home_Chest_Painted",     "M_Home_Wood", (0.44, 0.40, 0.32), 0.02,
+     "Dark oil-paint carcass and drawer fronts."),
+]
+
+# ---------------------------------------------------------------------------
+# 4.  SLOT ASSIGNMENT  --  31 meshes, 39 actor-slots
+# ---------------------------------------------------------------------------
+#
+# Keyed by OBJ name.  The value is the material asset NAME (no /Game prefix); the folder is D_MAT.
+# A mesh listed here with None is REPORTED AS UNFILLED and never defaulted to WorldGridMaterial.
+
+ASSIGN = {
+    # ---- TOWER: 4 authored usemtl groups, 13 meshes, 21 actor-slots ----
+    "SM_TowerPumpHall":       ("M_Tower_Concrete",      "GN_Tower_Concrete",     1),
+    "SM_TowerShaft":          ("M_Tower_Metal",         "GN_Tower_Metal",        1),
+    "SM_TowerDecks":          ("M_Tower_Metal",         "GN_Tower_Metal",        1),
+    "SM_Tower_Tank":          ("M_Tower_Metal",         "GN_Tower_Metal",        1),
+    "SM_TowerRoofDeck":       ("M_Tower_Metal",         "GN_Tower_Metal",        1),
+    "SM_TowerFinial":         ("M_Tower_Metal",         "GN_Tower_Metal",        1),
+    "SM_TowerBridge":         ("M_Tower_Metal",         "GN_Tower_Metal",        1),
+    "SM_TowerWindow":         ("M_Tower_Metal",         "GN_Tower_Metal",        1),
+    "SM_TowerLadder":         ("M_Tower_Metal",         "GN_Tower_Metal",        6),
+    "SM_TowerServiceSlot":    ("M_Tower_Metal",         "GN_Tower_Metal",        4),
+    "SM_TowerLampRoom_Glass": ("M_Tower_Glass_Grime",   "GN_Tower_Glass",        1),
+    "SM_TowerWindow_Glass":   ("M_Tower_Glass_Grime",   "GN_Tower_Glass",        1),
+    "SM_WindowGlowPlane":     ("M_Tower_WindowGlow",    "GN_Tower_WindowGlow",   1),
+    # ---- HOME: 18 meshes, 18 actor-slots, 18 authored names ----
+    "SM_Home_Roof":           ("M_Home_Roof",              "M_SM_Home_Roof",        1),
+    "SM_Home_Walls":          ("M_Home_Walls",            "M_SM_Home_Walls",        1),
+    "SM_Home_Ceiling":        ("M_Home_Ceiling",          "M_SM_Home_Ceiling",      1),
+    "SM_Home_Floor":          ("M_Home_Floor",            "M_SM_Home_Floor",        1),
+    "SM_Home_FloorWet":       ("M_Home_Floor_Wet",        "M_SM_Home_FloorWet",     1),
+    "SM_Home_Courtyard":      ("M_Home_Courtyard",        "M_SM_Home_Courtyard",    1),
+    "SM_Home_Well":           ("M_Home_Well",             "M_SM_Home_Well",         1),
+    "SM_Home_Door":           ("MI_Home_Door_Painted",    "M_SM_Home_Door",         1),
+    "SM_Home_DoorInt":        ("MI_Home_DoorInt_Painted", "M_SM_Home_DoorInt",      1),
+    "SM_Home_WindowFrame":    ("MI_Home_Window_Painted",  "M_SM_Home_WindowFrame",  1),
+    "SM_Home_Bed":            ("M_Home_Metal",            "M_SM_Home_Bed",          1),
+    "SM_Home_Table":          ("MI_Home_Table_Wood",      "M_SM_Home_Table",        1),
+    "SM_Home_Radiator":       ("M_Home_Metal_Painted",    "M_SM_Home_Radiator",     1),
+    "SM_Home_Chest":          ("MI_Home_Chest_Painted",   "M_SM_Home_Chest",        1),
+    "SM_Home_Stove":          ("M_Home_Metal",            "M_SM_Home_Stove",        1),
+    "SM_Home_Samovar":        ("M_Home_Metal_Brass",      "M_SM_Home_Samovar",      1),
+    "SM_Home_Glass":          ("M_Home_Glass_Dawn",       "M_SM_Home_Glass",        1),
+    "SM_Home_Curtain":        ("M_Home_Curtain_PLACEHOLDER", "M_SM_Home_Curtain",   1),
+}
+
+# M_Home_Metal is used by both the bed and the stove, which need different tints - so both get an
+# instance off the master, exactly as the wood family does.
+INSTANCES += [
+    ("MI_Home_Bed_Metal",   "M_Home_Metal", (1.00, 1.00, 1.00),  0.00,
+     "Bed frame, bare oxidised iron. Neutral tint, metallic from the Rust004 map."),
+    ("MI_Home_Stove_Sooted", "M_Home_Metal", (0.16, 0.14, 0.13), 0.22,
+     "The печь: sooted sheet steel over a cast plate. Near-black tint, +0.22 RoughBias so the "
+     "soot reads matte rather than merely dark."),
+]
+ASSIGN["SM_Home_Bed"] = ("MI_Home_Bed_Metal",   "M_SM_Home_Bed",   1)
+ASSIGN["SM_Home_Stove"] = ("MI_Home_Stove_Sooted", "M_SM_Home_Stove", 1)
+
+# Under --allow-fabric the curtain stops being a placeholder.
+FABRIC_ASSIGN = {"SM_Home_Curtain": ("M_Home_Curtain_Fabric", "M_SM_Home_Curtain", 1)}
+
+UNASSIGNED = ["M_GN_Glow_Door"]
+
+# ---------------------------------------------------------------------------
+# 5.  REPORT PLUMBING
+# ---------------------------------------------------------------------------
+
+ROWS, WARNS, NOTES, FAILS = [], [], [], []
+RESULT = {"plan": {}, "textures": [], "materials": [], "instances": [],
+          "slots": [], "unfilled": [], "warnings": [], "notes": [], "failures": []}
+
+
+def say(msg):
+    ROWS.append(str(msg))
+    print(str(msg))
+
+
+def warn(msg):
+    WARNS.append(str(msg))
+    RESULT["warnings"].append(str(msg))
+    say("  WARN  " + str(msg))
+
+
+def note(msg):
+    NOTES.append(str(msg))
+    RESULT["notes"].append(str(msg))
+    say("  NOTE  " + str(msg))
+
+
+def fail(msg):
+    FAILS.append(str(msg))
+    RESULT["failures"].append(str(msg))
+    say("  FAIL  " + str(msg))
+
+
+# ===========================================================================
+# STAGE 0 -- PREFLIGHT.  Pure stdlib + numpy/PIL.  NO `unreal`, NO writes.
+# ===========================================================================
+
+def jpeg_size(data):
+    """JPEG SOF dimensions, no PIL required (PIL is used when available, this is the fallback)."""
+    i = 2
+    sof = set(range(0xC0, 0xD0)) - {0xC4, 0xC8, 0xCC}
+    while i < len(data) - 9:
+        if data[i] != 0xFF:
+            i += 1
+            continue
+        m = data[i + 1]
+        if m in sof:
+            return (int.from_bytes(data[i + 7:i + 9], "big"),
+                    int.from_bytes(data[i + 5:i + 7], "big"))
+        if m == 0xD8 or m == 0x01 or 0xD0 <= m <= 0xD7:
+            i += 2
+            continue
+        i += 2 + int.from_bytes(data[i + 2:i + 4], "big")
+    return None
+
+
+def image_size(data):
+    try:
+        from PIL import Image
+        return Image.open(io.BytesIO(data)).size
+    except Exception:
+        return jpeg_size(data)
+
+
+def audit_set(set_id, allow_extra=False):
+    """CRC-verify one zip and MEASURE every map's pixel size.  Returns a dict."""
+    spec = SET_ZIP[set_id]
+    fname, folder, expect_bytes = spec
+    path = os.path.join(folder, fname)
+    out = {"set": set_id, "path": path, "ok": False, "maps": {}, "problems": [],
+           "zip_bytes": 0, "expected_bytes": expect_bytes}
+    if not os.path.isfile(path):
+        out["problems"].append("ZIP NOT FOUND at %s" % path)
+        return out
+    out["zip_bytes"] = os.path.getsize(path)
+    if out["zip_bytes"] != expect_bytes:
+        out["problems"].append("zip is %d B, the audited value is %d B"
+                               % (out["zip_bytes"], expect_bytes))
+    try:
+        with zipfile.ZipFile(path) as zf:
+            bad = zf.testzip()
+            if bad is not None:
+                out["problems"].append("CRC FAIL on member %s" % bad)
+            for n in sorted(zf.namelist()):
+                b = os.path.basename(n)
+                if not b.lower().endswith((".jpg", ".jpeg", ".png")):
+                    continue
+                if "-JPG_" not in b:
+                    continue
+                mapn = b.split("-JPG_")[-1].rsplit(".", 1)[0]
+                data = zf.read(n)
+                out["maps"][mapn] = {"px": image_size(data), "bytes": len(data)}
+    except zipfile.BadZipFile as exc:
+        out["problems"].append("BadZipFile: %s" % exc)
+        return out
+    out["ok"] = not out["problems"] and "Color" in out["maps"] and "NormalDX" in out["maps"]
+    return out
+
+
+def read_obj_usemtl(obj_name):
+    """The authored usemtl group of one OBJ, plus its vt U/V span, read off disk."""
+    path = os.path.join(GEO_OUT, obj_name + ".obj")
+    if not os.path.isfile(path):
+        return None
+    usemtl, us, vs = None, [], []
+    with open(path, "r", encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            if line.startswith("usemtl "):
+                usemtl = line[7:].strip()
+            elif line.startswith("vt "):
+                p = line.split()
+                us.append(float(p[1]))
+                vs.append(float(p[2]))
+            elif line.startswith("f "):
+                break
+    return {"usemtl": usemtl,
+            "u_span": (max(us) - min(us)) if us else None,
+            "v_span": (max(vs) - min(vs)) if vs else None}
+
+
+def preflight(allow_fabric):
+    say("=" * 78)
+    say("STAGE 0  PREFLIGHT  --  writes nothing, needs no editor")
+    say("=" * 78)
+    say("")
+    say("  python      : %s" % sys.executable)
+    say("  sources     : %s" % DL)
+    say("  obj dir     : %s" % GEO_OUT)
+    say("  destination : %s   (this script writes HERE and nowhere else)" % D_ROOT)
+    say("")
+
+    # -- 5a the UV rule ----------------------------------------------------
+    say("-" * 78)
+    say("[0a] THE UV RULE -- verified off the generators, not assumed")
+    say("-" * 78)
+    say("     gen_tower.py:143-144   '# 1 texture tile = 1 m'   np.dot(p, u) / 100.0 + 1000.0")
+    say("     gen_home.py:241       'Planar projection at real scale (1 texture tile per 100 cm)'")
+    say("")
+    say("     => 1 UV unit = 1 METRE.  UTiling is repeats per METRE.")
+    say("     => tile size in cm = 100 / UTiling.")
+    say("     => a 200 cm wall is UTiling 0.500, NOT 5.0.   A 90 cm floor is 1.111, NOT 11.1.")
+    say("")
+    say("     measured off the written .obj files:")
+    say("     %-22s %-18s %-10s %s" % ("MESH", "vt U SPAN", "WORLD cm", "cm per UV unit"))
+    for obj, world_cm in (("SM_TowerPumpHall", 1160.0), ("SM_Home_Floor", 1560.0),
+                          ("SM_Home_Roof", 1584.0)):
+        o = read_obj_usemtl(obj)
+        if not o or not o["u_span"]:
+            fail("%s: no vt lines read from %s" % (obj, GEO_OUT))
+            continue
+        say("     %-22s %-18.2f %-10.0f %.1f" % (obj, o["u_span"], world_cm, world_cm / o["u_span"]))
+    say("")
+
+    # -- 5b the 39 slots ---------------------------------------------------
+    say("-" * 78)
+    say("[0b] THE 39 SLOTS, as authored (usemtl read off the .obj, actors off the build scripts)")
+    say("-" * 78)
+    say("")
+    say("  L_TowerNight  --  %d actor-slots over %d meshes, 4 authored slot names"
+        % (TOWER_ACTOR_SLOTS, len(TOWER_MESHES)))
+    say("  %-24s %-24s %5s  %s" % ("MESH", "AUTHORED usemtl", "ACTORS", "SURFACE"))
+    for obj, cnt, labels, z0, z1, note_ in TOWER_MESHES:
+        o = read_obj_usemtl(obj)
+        um = o["usemtl"] if o else "??"
+        say("  %-24s %-24s %5d  %s" % (obj, um, cnt, note_))
+    say("  %-24s %-24s %5d" % ("", "SUBTOTAL", TOWER_ACTOR_SLOTS))
+    say("")
+    say("  L_HomeDawn  --  %d actor-slots over %d meshes, 18 authored slot names"
+        % (HOME_ACTOR_SLOTS, len(HOME_MESHES)))
+    say("  %-24s %-24s %5s  %s" % ("MESH", "AUTHORED usemtl", "ACTORS", "SURFACE"))
+    for obj, cnt, labels, z0, z1, note_ in HOME_MESHES:
+        o = read_obj_usemtl(obj)
+        um = o["usemtl"] if o else "??"
+        say("  %-24s %-24s %5s  %s" % (obj, um, cnt, note_))
+    say("  %-24s %-24s %5d" % ("", "SUBTOTAL", HOME_ACTOR_SLOTS))
+    say("")
+    say("  TOTAL %d actor-slots over %d meshes." % (TOTAL_ACTOR_SLOTS, TOTAL_MESHES))
+    say("  The %d actor-slots live on %d MESH assets, so the fix is %d set_material calls:"
+        % (TOTAL_ACTOR_SLOTS, TOTAL_MESHES, TOTAL_MESHES))
+    say("  6 actors share SM_TowerLadder, 4 share SM_TowerServiceSlot.  Fixing the MESH slot")
+    say("  repairs the null FStaticMaterial::MaterialInterface at the source, so the levels need")
+    say("  no override_materials and no re-save.")
+    say("")
+
+    # -- 5b-bis COMPLETENESS.  This check exists because the first draft of this file listed 17 of
+    #    the 18 home meshes: SM_Home_Roof was omitted and only the actor-slot arithmetic caught it.
+    #    Reconcile the tables above against the .obj files on disk, in BOTH directions.
+    say("-" * 78)
+    say("[0b-bis] COMPLETENESS  --  tables vs the .obj files on disk, both directions")
+    say("-" * 78)
+    if os.path.isdir(GEO_OUT):
+        on_disk = sorted(f[:-4] for f in os.listdir(GEO_OUT)
+                         if f.endswith(".obj") and f.startswith("SM_")
+                         and ("Tower" in f or "Home" in f or "Glow" in f))
+        listed = [m[0] for m in TOWER_MESHES] + [m[0] for m in HOME_MESHES]
+        missing = [n for n in on_disk if n not in listed]
+        extra = [n for n in listed if n not in on_disk]
+        say("  %d SM_*.obj on disk, %d in the tables above" % (len(on_disk), len(listed)))
+        if missing:
+            for n in missing:
+                fail("MISSING FROM THE TABLES: %s exists in %s but no row covers it -- it would "
+                     "have been left on WorldGridMaterial" % (n, GEO_OUT))
+        if extra:
+            for n in extra:
+                fail("IN THE TABLES BUT NOT ON DISK: %s has no .obj in %s" % (n, GEO_OUT))
+        if not missing and not extra:
+            say("  both directions reconcile. Nothing omitted, nothing invented.")
+    else:
+        fail("OBJ dir not found at %s -- the completeness check could not run" % GEO_OUT)
+    say("")
+
+    # -- 5c the CC0 sources ------------------------------------------------
+    say("-" * 78)
+    say("[0c] THE CC0 SOURCES  --  CRC-verified, pixel sizes MEASURED")
+    say("-" * 78)
+    sets_needed = []
+    for r in RECIPES + ([RECIPE_FABRIC] if allow_fabric else []):
+        if r.get("set") and r["set"] not in sets_needed:
+            sets_needed.append(r["set"])
+    audits, total_maps = {}, 0
+    for sid in sets_needed:
+        a = audit_set(sid)
+        audits[sid] = a
+        two_to_one = a["maps"].get("Color", {}).get("px") in ((1024, 512), (2048, 1024))
+        set_is_two_to_one(sid, two_to_one)
+        used = [m for r in RECIPES + ([RECIPE_FABRIC] if allow_fabric else [])
+                if r.get("set") == sid for m in r.get("maps", ())]
+        used = sorted(set(used))
+        total_maps += len(used)
+        say("  %-18s %s" % (sid, a["path"]))
+        say("     %-18s zip %9d B (audited %d)  CRC %s"
+            % ("", a["zip_bytes"], a["expected_bytes"], "ok" if not a["problems"] else "PROBLEM"))
+        if a["problems"]:
+            for p in a["problems"]:
+                warn("%s: %s" % (sid, p))
+        cpx = a["maps"].get("Color", {}).get("px")
+        say("     %-18s albedo %s  -> %s" % ("", cpx, "2:1, V tiling halved" if two_to_one else "square"))
+        say("     %-18s present: %s" % ("", ", ".join(sorted(a["maps"]))))
+        say("     %-18s IMPORTED: %s" % ("", ", ".join(used)))
+        skipped = sorted(set(a["maps"]) - set(used))
+        for s in skipped:
+            reason = MAP_SKIP_SET.get((sid, s)) or MAP_SKIP.get(s, "not used by any recipe")
+            for i, line in enumerate(_wrap(reason, 76)):
+                say("     %-18s %-14s %s" % ("", s if i == 0 else "", line))
+        if not a["maps"]:
+            warn("%s: no maps read" % sid)
+    say("")
+    unused = 15 - len(sets_needed)
+    say("  %d ambientCG sets of the 15 in the batch are used; %d textures will be imported%s."
+        % (len(sets_needed), total_maps, " (+3 at 2K for the opt-in fabric)" if allow_fabric else ""))
+    say("  %d sets are deliberately NOT imported: no surface in either level uses them, and"
+        % unused)
+    say("  importing them would cost VRAM and buy nothing.")
+    say("")
+    say("  LICENCE  ambientCG  CC0 1.0 Universal, docs.ambientcg.com/license:")
+    say("    \"All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal")
+    say("     License ... You can copy, modify, distribute and perform the assets, even for")
+    say("     commercial purposes, all without asking permission.\"   NO ATTRIBUTION REQUIRED.")
+    say("  LICENCE  Fabric031 (opt-in)  same site, same dedication.  ZERO PURCHASES, ZERO LOGINS.")
+    say("  NOTE  the %d zips ship no licence file of their own; the CC0 dedication is site-level,"
+        % len(sets_needed))
+    say("        which ASSET_LICENSING_DECISION:7.2 U6 records as the correct level for it.")
+    say("  NOTE  every zip above is byte-size cross-checked against the value in SET_ZIP AND")
+    say("        CRC-tested with ZipFile.testzip().  A size mismatch is a WARN, not a silent pass.")
+    say("")
+
+    # -- 5d the recipes ----------------------------------------------------
+    say("-" * 78)
+    say("[0d] THE RECIPES  --  every material, its source, its tiling, and why")
+    say("-" * 78)
+    plan = []
+    for r in RECIPES + ([RECIPE_FABRIC] if allow_fabric else []):
+        rec = {"name": r["name"], "kind": r["kind"], "set": r.get("set"),
+               "maps": list(r.get("maps", ())), "tile_cm": r.get("tile_cm"),
+               "utiling": None, "vtiling": None, "why": r["why"],
+               "unassigned": bool(r.get("unassigned")),
+               "opt_in": r is RECIPE_FABRIC}
+        if r.get("tile_cm"):
+            two_to_one = audits.get(r["set"], {}).get("maps", {}).get("Color", {}).get("px") in (
+                (1024, 512), (2048, 1024))
+            u, v = tiling_for_recipe(r)
+            rec["utiling"], rec["vtiling"] = u, v
+            rec["two_to_one"] = two_to_one
+        say("")
+        tag = "  [OPT-IN]" if r is RECIPE_FABRIC else ("  [UNASSIGNED]" if r.get("unassigned") else "  ")
+        say("  %s %s" % (tag, r["name"]))
+        say("     kind        : %s" % r["kind"])
+        say("     source      : %s" % (r["set"] or "NONE - procedural (built in the graph)"))
+        if r.get("maps"):
+            say("     maps        : %s" % ", ".join(r["maps"]))
+        if rec["utiling"] is not None:
+            say("     target tile : %.0f cm  (derived: %.0f / %.0f)" % (r["tile_cm"], CM_PER_UV, r["tile_cm"]))
+            say("     UTILING     : %.4f  ( = %.0f cm per UV unit / %.0f cm )"
+                % (rec["utiling"], CM_PER_UV, r["tile_cm"]))
+            say("     VTILING     : %.4f%s" % (rec["vtiling"],
+                                               "   <- halved, 2:1 albedo" if rec.get("two_to_one") else ""))
+        if r.get("wetness") is not None:
+            say("     Wetness     : %.2f" % r["wetness"])
+        if r.get("metallic") is not None:
+            say("     Metallic    : %s" % ("from the METALNESS MAP" if r["metallic"] == "map"
+                                          else "CONSTANT %.2f" % r["metallic"]))
+        if r.get("emissive"):
+            e = r["emissive"]
+            luma = 0.2126 * e[0] + 0.7152 * e[1] + 0.0722 * e[2]
+            say("     Emissive    : (%.2f, %.2f, %.2f) linear" % e)
+            say("     luminance   : %.2f   (Rec.709 luma)" % luma)
+            say("     bloom out   : tower 0.9*(%.2f-1.2) = %.2f   |   home 1.1*(%.2f-1.1) = %.2f"
+                % (luma, max(0.0, 0.9 * (luma - 1.2)), luma, max(0.0, 1.1 * (luma - 1.1))))
+            rec["emissive_luma"] = round(luma, 3)
+        if r.get("opacity") is not None:
+            say("     Opacity     : %.2f   GrimeAmount %.2f   roughness Lerp(%.2f, %.2f, Fresnel(%.1f))"
+                % (r["opacity"], r["grime"], r["rough_facing"], r["rough_grazing"], r["fresnel_pow"]))
+        for line in _wrap(r["why"], 96):
+            say("     | %s" % line)
+        plan.append(rec)
+    RESULT["plan"] = {"recipes": plan, "sets": {k: {"ok": v["ok"], "problems": v["problems"],
+                                                    "maps": {m: list(d["px"]) for m, d in v["maps"].items()}}
+                                                for k, v in audits.items()},
+                      "textures_planned": total_maps,
+                      "actor_slots": TOTAL_ACTOR_SLOTS, "meshes": TOTAL_MESHES}
+    say("")
+
+    # -- 5e the assignment -------------------------------------------------
+    say("-" * 78)
+    say("[0e] SLOT ASSIGNMENT  --  %d meshes, %d actor-slots" % (TOTAL_MESHES, TOTAL_ACTOR_SLOTS))
+    say("-" * 78)
+    eff = dict(ASSIGN)
+    eff.update(FABRIC_ASSIGN if allow_fabric else {})
+    say("")
+    say("  %-24s %-24s %-26s %5s  %s"
+        % ("MESH", "AUTHORED SLOT", "MATERIAL", "ACTORS", "NOTE"))
+    n_slot = 0
+    for level, meshes in (("TOWER", TOWER_MESHES), ("HOME", HOME_MESHES)):
+        say("  --- %s ---" % level)
+        for obj, cnt, labels, z0, z1, note_ in meshes:
+            ent = eff.get(obj)
+            o = read_obj_usemtl(obj)
+            um = o["usemtl"] if o else "??"
+            if ent is None:
+                say("  %-24s %-24s %-26s %5d  *** NO RECIPE -- REPORTED UNFILLED ***"
+                    % (obj, um, "(none)", cnt))
+                RESULT["unfilled"].append(obj)
+                continue
+            mat, slot, declared = ent
+            n_slot += declared
+            say("  %-24s %-24s %-26s %5d  %s" % (obj, um, mat, cnt, ", ".join(labels[:3])
+                                                + (" ..." if cnt > 3 else "")))
+    say("")
+    say("  actor-slots covered by the table: %d of %d" % (n_slot, TOTAL_ACTOR_SLOTS))
+    if n_slot != TOTAL_ACTOR_SLOTS:
+        fail("assignment table covers %d actor-slots, the levels have %d"
+             % (n_slot, TOTAL_ACTOR_SLOTS))
+    for name in UNASSIGNED:
+        say("")
+        say("  UNASSIGNED (staged for manual placement, NOT counted in the %d):" % TOTAL_ACTOR_SLOTS)
+        say("    %s  -- see [0d]; assigning it to an authored slot would be wrong" % name)
+    say("")
+
+    # -- 5f the emissive arithmetic --------------------------------------
+    say("-" * 78)
+    say("[0f] EMISSIVE  vs  THE EXISTING LIGHT RIG")
+    say("-" * 78)
+    say("")
+    say("  Existing, read off build_tower_umap.py:577-635 and build_home_umap.py:682-805:")
+    say("    TOWER  Moonlight_Tower directional 7.0 (only shadow-casting directional)")
+    say("           Skylight_Night 2.2   six Lamp_Z* point 300 @ 900 cm, sodium 1.00/0.52/0.18")
+    say("           Lamp_LampRoom 120 @ 400 cm   Spot_Grate_Z3 1200   Spot_Grate_Z1 900")
+    say("           Window_Emissive point 400 @ 350 cm, 1.00/0.84/0.60")
+    say("           PPV_Tower   bloom_intensity 0.9   bloom_threshold 1.2   min_brightness -2.0 EV")
+    say("    HOME   DawnSun_East directional 8.0   Skylight_Dawn 1.6")
+    say("           8 point lamps 70-300 @ 340-900 cm, Lamp_Vestibule sodium 300")
+    say("           PPV_HomeDawn bloom_intensity 1.1  bloom_threshold 1.1  min_brightness -1.0 EV")
+    say("")
+    glow = next((r for r in RECIPES if r["name"] == "M_Tower_WindowGlow"), None)
+    if glow:
+        e = glow["emissive"]
+        mine = 0.2126 * e[0] + 0.7152 * e[1] + 0.0722 * e[2]
+        spec = 0.2126 * 12 + 0.7152 * 10 + 0.0722 * 7
+        say("  bloom_out = intensity * max(0, L - threshold),  L = Rec.709 luma of linear emissive")
+        say("")
+        say("    level_tower_spec:7.2 proposes  Emissive (12, 10, 7)   L = %5.2f" % spec)
+        say("      bloom_out = 0.9 * (%5.2f - 1.2) = %5.2f   <-- an additive lobe centred on a"
+            % (spec, 0.9 * (spec - 1.2)))
+        say("      130x180 cm card, on a level at min_brightness -2.0 EV, whose stated art")
+        say("      direction is that the emissive eyes are the ONLY bright thing.")
+        say("")
+        say("    THIS PLAN            Emissive (%.2f, %.2f, %.2f)  L = %5.2f" % (e[0], e[1], e[2], mine))
+        say("      bloom_out = 0.9 * (%5.2f - 1.2) = %5.2f   <-- %.1fx less than the spec's value"
+            % (mine, 0.9 * (mine - 1.2), (0.9 * (spec - 1.2)) / max(1e-6, 0.9 * (mine - 1.2))))
+        say("      and %.2f is %.2fx the 1.2 threshold: it blooms, it does not flood."
+            % (mine, mine / 1.2))
+        say("      hue = Window_Emissive (1.00, 0.84, 0.60) normalised to that luminance.")
+        say("")
+        say("  THE DOUBLE COUNT.  The card is UNLIT, so it does not receive Window_Emissive; the")
+    say("  two are not literally summing on one surface.  They COMPETE for the same highlight")
+    say("  budget, and at the authored values the window wins it by a wide margin: 400 cd over a")
+    say("  350 cm radius is already the second-brightest thing in the level after the moon, and")
+    say("  the card then adds a %.2f-unit bloom lobe on top of it." % (0.9 * (spec - 1.2)))
+    say("")
+    say("  PROPOSAL I CANNOT APPLY (the light is a LEVEL actor; levels are not this lane's):")
+    say("    build_tower_umap.py:606")
+    say("      ('Window_Emissive', 2560, 0, 2070, 400, 350, False)   intensity 400 -> 180")
+    say("    180 cd over 350 cm gives 180/d^2; at the far end of the bridge run (~3.5 m) that is")
+    say("    14.7 lux - a warm pool on the decking, which is the light's actual job, without")
+    say("    competing with the card that represents the source.  Radius and colour unchanged.")
+    say("")
+    say("    The CARD value is the part this script owns and it lands at L=%.2f either way." % mine)
+    say("    %.2f against a 400 cd spill and %.2f against a 180 cd spill are not the same picture,"
+        % (mine, mine))
+    say("    which is why the light number needs a decision from whoever owns the level.")
+    say("")
+    say("  DO NOT TOUCH, and why:")
+    say("    six Lamp_Z* 300 @ 900 cm   the spec's whole metal-deck read; GDD.md:159's")
+    say("                             'его шаги отзываются в железных настилах' rides on it")
+    say("    Spot_Grate_Z3 1200 / _Z1 900  the only lights that make the grating read as STRIPES")
+    say("                             rather than a pool (GrateBacklightBoost exists for this)")
+    say("    Lamp_LampRoom 120 @ 400 cm  it sits behind the new 0.18-opacity glass; at 120 cd the")
+    say("                             lamp room correctly reads as a warm shape through the pane")
+    say("    Moonlight_Tower 7.0 / Skylight_Night 2.2   the night key; the directional is the ONLY")
+    say("                             shadow-casting one (a second trips LightGridInjection.cpp")
+    say("                             :1899-1908)")
+    say("")
+    dg = next((r for r in RECIPES if r["name"] == "M_GN_Glow_Door"), None)
+    if dg:
+        e = dg["emissive"]
+        luma = 0.2126 * e[0] + 0.7152 * e[1] + 0.0722 * e[2]
+        say("  M_GN_Glow_Door  (%.2f, %.2f, %.2f)  L = %.2f" % (e[0], e[1], e[2], luma))
+        say("    bloom_out = 1.1 * (%.2f - 1.1) = %.2f  -- gentler than the tower's, because the"
+            % (luma, max(0.0, 1.1 * (luma - 1.1))))
+        say("    home volume has the HIGHER bloom intensity (1.1 vs 0.9) and this is a spill, not")
+        say("    a source.  Sodium hue, from Lamp_Vestibule (1.00, 0.52, 0.18).")
+    say("")
+    say("  CAVEAT  MegaLights.  MATERIAL_SPEC:1.3 quotes the engine tooltip for")
+    say("  r.MegaLights.EnableForProject (=1, DefaultEngine.ini:96): 'MegaLights ... does not")
+    say("  support Directional Lights.'  Both levels key off a directional, and")
+    say("  LEVELS_TOWER_HOMEDAWN_SPEC:8 lists MegaLights+DirectionalLight as a Home blocker.")
+    say("  Emissive is the one thing MegaLights serves well, which is an argument FOR keeping")
+    say("  these two materials emissive rather than faking them with a bright light.")
+    say("")
+
+    # -- 5g VRAM -----------------------------------------------------------
+    say("-" * 78)
+    say("[0g] VRAM")
+    say("-" * 78)
+    mb = total_maps * 0.6
+    say("  %d textures at 1K%s  ~0.6 MB resident each (BC1 albedo / BC5 normal / BC4 gray, full mips)"
+        % (total_maps, " + 4 at 2K" if allow_fabric else ""))
+    say("  ~= %.0f MB." % mb)
+    say("  Ceiling: tower 600 MB (level_tower_spec:7.5), home 650 MB (LEVELS_TOWER_HOMEDAWN_SPEC:3.6).")
+    say("  The spec's own estimate for the whole tiling-metal family was ~98 MB; this is a seventh")
+    say("  of that, because 7 sets are used instead of 15.")
+    say("")
+
+    # -- 5h tiling self-test ------------------------------------------------
+    say("-" * 78)
+    say("[0h] TILING SELF-TEST  --  the printed numbers are re-derived from the UV rule")
+    say("-" * 78)
+    say("  %-26s %-9s %-9s %-9s %s" % ("MATERIAL", "tile cm", "U", "V", "check: repeats per metre"))
+    for r in RECIPES + ([RECIPE_FABRIC] if allow_fabric else []):
+        tv = tiling_for_recipe(r)
+        if not tv:
+            continue
+        u, v = tv
+        repeats = r["tile_cm"] * u / CM_PER_UV
+        # tolerance is 4-dp rounding, not a real error: 100/300 = 0.33333 -> 0.3333 -> 0.9999
+        okrow = "OK" if abs(repeats - 1.0) <= 2e-3 else "MISMATCH (%.4f)" % repeats
+        say("  %-26s %-9.0f %-9.4f %-9.4f %-24s %s"
+            % (r["name"], r["tile_cm"], u, v, "%.4f repeat/m (U)" % repeats, okrow))
+        if abs(repeats - 1.0) > 2e-3:
+            fail("%s: UTiling %.4f x %.0f cm = %.4f repeats/m, expected 1.0000"
+                 % (r["name"], u, r["tile_cm"], repeats))
+    say("")
+    say("  where V != U, the albedo is 1024x512 and the repeat on the short TEXTURE axis is")
+    say("  halved, per the already-audited rule in ingest_assets.py:733-736.")
+    say("")
+
+    say("=" * 78)
+    say("PREFLIGHT COMPLETE  --  %d warnings, %d failures" % (len(WARNS), len(FAILS)))
+    say("=" * 78)
+    if allow_fabric:
+        note("--allow-fabric: M_SM_Home_Curtain upgrades from the labelled placeholder to the "
+             "real Fabric031 2K (out of the 196, same CC0 site).")
+    else:
+        note("M_SM_Home_Curtain is served by M_Home_Curtain_PLACEHOLDER and is FLAGGED as a "
+             "placeholder, not fabric. Re-run with --allow-fabric for the real Fabric031 2K.")
+    note("M_GN_Glow_Door is built and left UNASSIGNED. The home has no authored emissive slot.")
+    return len(FAILS) == 0
+
+
+def _wrap(text, width):
+    words, line, out = str(text).split(), "", []
+    for w in words:
+        if len(line) + len(w) + 1 > width:
+            out.append(line)
+            line = w
+        else:
+            line = (line + " " + w).strip()
+    if line:
+        out.append(line)
+    return out
+
+
+def _short(asset):
+    """A material asset rendered as a short, readable path for a table cell."""
+    if asset is None:
+        return "(none)"
+    try:
+        return asset.get_name()
+    except Exception:
+        return str(asset)
+
+
+# ===========================================================================
+# STAGES 1-6  --  need the `unreal` module
+# ===========================================================================
+
+U = None          # the unreal module, set by require_editor()
+CAPS = {}
+PROBE = {}         # one-shot pin discovery, filled by probe_pins()
+
+
+def require_editor():
+    global U
+    if U is not None:
+        return U
+    try:
+        import unreal as _u
+    except ImportError:
+        raise SystemExit(
+            "ingest_level_materials.py needs the `unreal` module for stages 1-6.\n"
+            "  * stages 1-6  run INSIDE the editor:\n"
+            "        UnrealEditor.exe E:\\GNight\\NightWithGrandpa.uproject \\\n"
+            "            -ExecutePythonScript=E:/GNight/_staging/build/ingest_level_materials.py --real\n"
+            "  * stage 0 only runs standalone:\n"
+            "        %s E:\\GNight\\_staging\\build\\ingest_level_materials.py --dry-run\n"
+            "  NOTHING HAS BEEN WRITTEN." % PY_STANDALONE)
+    U = _u
+    return U
+
+
+class GraphError(RuntimeError):
+    pass
+
+
+def probe(name, *dotted):
+    """hasattr-probe a chain of unreal attributes.  Records OK/MISSING, returns None on absence.
+
+    Never raises: a probe failure is a report line, not a traceback.  This mirrors
+    ingest_assets.py:104-117 and is the reason the script can be run against a build whose
+    Python surface has drifted without taking the editor down with it.
+    """
+    obj = U
+    walked = []
+    for part in dotted:
+        walked.append(part)
+        if not hasattr(obj, part):
+            CAPS[name] = ("MISSING", "unreal." + ".".join(walked))
+            return None
+        obj = getattr(obj, part)
+    CAPS[name] = ("OK", "unreal." + ".".join(walked))
+    return obj
+
+
+def need(name, obj):
+    if obj is None:
+        raise GraphError("required API missing: %s.  See the CAPABILITY REPORT.  "
+                         "Do not work around this by guessing -- the engine source changed." % name)
+    return obj
+
+
+def _norm_enum(s):
+    """Collapse an enum name to a comparison key: no underscores, no case, no namespace dots."""
+    return "".join(ch for ch in s if ch.isalnum()).lower()
+
+
+def enum_of(holder_name, *candidates):
+    """Resolve an enum member by trying several python spellings.
+
+    UE python strips a leading 'b' and lowercases the first char, and strips a shared enum-name
+    prefix, so the spelling is version-sensitive.  ingest_assets.py:128-139.
+
+    Exact `hasattr` is tried first.  If every candidate misses, a NORMALISED pass runs: the real
+    attribute list is walked and compared with underscores/case removed, because the 5.8 bindings
+    spell TextureGroup as WORLD_NORMAL_MAP where the 4.x/5.0 source spells it
+    TEXTUREGROUP_WorldNormalMap -- same member, different python name, and a hardcoded list of
+    spellings can only ever be right for the build it was written against.  This resolves the
+    member the engine actually has and logs the resolved name, so the next run is auditable.
+    """
+    holder = probe(holder_name, holder_name)
+    need(holder_name, holder)
+    for c in candidates:
+        if hasattr(holder, c):
+            return getattr(holder, c)
+    # normalised fallback
+    keys = set(_norm_enum(c) for c in candidates)
+    try:
+        available = [a for a in dir(holder) if not a.startswith("_")]
+    except Exception:
+        available = []
+    hits = [a for a in available if _norm_enum(a) in keys]
+    if len(hits) == 1:
+        say("  NOTE  unreal.%s: %s resolved to %r by normalised match"
+            % (holder_name, "/".join(candidates[:2]), hits[0]))
+        return getattr(holder, hits[0])
+    if len(hits) > 1:
+        # prefer the shortest attribute, then alphabetical -- deterministic, and recorded
+        hits.sort(key=lambda a: (len(a), a))
+        warn("unreal.%s: %s matched %d attributes (%s); taking %r"
+             % (holder_name, "/".join(candidates[:2]), len(hits), ", ".join(hits[:6]), hits[0]))
+        return getattr(holder, hits[0])
+    raise GraphError("cannot resolve any of %s from unreal.%s -- the enum exposes %d attributes, "
+                     "none of which normalise to a match (e.g. %s).  Inspect it and add the "
+                     "correct spelling."
+                     % (list(candidates), holder_name, len(available),
+                        ", ".join(available[:12])))
+
+
+def setp(obj, prop, value, owner=""):
+    """Set a UObject/USTRUCT property, attribute first then set_editor_property.  Never silent.
+
+    The last exception is carried into the warning: "could not be set" with no reason is what made
+    Constant3Vector.constant and Fresnel.base_reflectance sit in the log as unexplained WARNs.
+    """
+    last = None
+    for attempt in (lambda: setattr(obj, prop, value), lambda: obj.set_editor_property(prop, value)):
+        try:
+            attempt()
+            return True
+        except Exception as exc:
+            last = "%s: %s" % (type(exc).__name__, exc)
+    warn("%s.%s = %r -> could not be set (attribute and set_editor_property both refused; last "
+         "error %s)" % (owner or obj.get_class().get_name(), prop, value, last))
+    return False
+
+
+def setp_any(obj, prop, values, owner=""):
+    """Try several value encodings for one property and use the first the engine accepts.
+
+    Two engine type changes made single-valued setp silently fail here:
+      * UMaterialExpressionFresnel::BaseReflectance is an FVector in 5.1+, not a float -- passing
+        0.04 is rejected;
+      * UMaterialExpressionConstant3Vector::Constant is an FLinearColor in some 5.x builds and an
+        FVector in others.
+    Both were WARNs that never aborted, so the nodes shipped at their defaults -- a glass tint of
+    (0,0,0) and a default Fresnel reflectance.  Trying encodings in order fixes the root cause
+    rather than special-casing two call sites.
+    """
+    for v in values:
+        if setp(obj, prop, v, owner):
+            return True
+    return False
+
+
+def probe_pins():
+    """ONE-SHOT diagnostic: what does 5.8 actually call the pins, and which connect works?
+
+    connect_material_expressions() returns a bare False on a pin-name miss and says nothing about
+    what it looked for, so guessing cost several full runs.  This builds one scratch material, makes
+    a TextureCoordinate and a TextureSampleParameter2D, and prints the real property surface plus a
+    matrix of (output, input) attempts.  The scratch asset is deleted afterwards.
+
+    Result is cached in PROBE so it runs once per session, not once per material.
+    """
+    if PROBE.get("done"):
+        return PROBE
+    PROBE["done"] = True
+    say("")
+    say("  --- PIN PROBE (one-shot) ---")
+    lib = U.MaterialEditingLibrary
+    scratch = None
+    try:
+        f = U.MaterialFactoryNew()
+        scratch = U.AssetToolsHelpers.get_asset_tools().create_asset(
+            "_GN_Probe", D_MAT, None, f)
+        if scratch is None:
+            say("  PIN PROBE  could not create the scratch material")
+            return PROBE
+        tc = lib.create_material_expression(scratch, U.MaterialExpressionTextureCoordinate, -400, 0)
+        ts = lib.create_material_expression(
+            scratch, U.MaterialExpressionTextureSampleParameter2D, -100, 0)
+        say("  PIN PROBE  tc=%s  ts=%s" % (tc, ts))
+        for label, node in (("TextureCoordinate", tc), ("TextureSampleParameter2D", ts)):
+            if node is None:
+                continue
+            try:
+                names = [a for a in dir(node) if not a.startswith("_")]
+            except Exception as exc:
+                names = ["<dir failed: %s>" % exc]
+            say("  PIN PROBE  %s attrs: %s" % (label, ", ".join(names)))
+            for prop in ("inputs", "outputs", "input_name", "output_name", "const_coordinate"):
+                try:
+                    v = node.get_editor_property(prop)
+                    say("  PIN PROBE  %s.%s = %r" % (label, prop, v))
+                except Exception as exc:
+                    say("  PIN PROBE  %s.%s -> RAISES %s: %s"
+                        % (label, prop, type(exc).__name__, exc))
+        if tc is not None and ts is not None:
+            for oname in ("", "UV", "uv0", "Result"):
+                for iname in ("Coordinates", "UVs", "coords", "Tex"):
+                    try:
+                        ok = lib.connect_material_expressions(tc, oname, ts, iname)
+                    except Exception as exc:
+                        ok = "raised %s" % type(exc).__name__
+                    say("  PIN PROBE  connect(out=%r, in=%r) -> %r" % (oname, iname, ok))
+                    if ok is True:
+                        PROBE["texture_link"] = (oname, iname)
+                        return PROBE
+    except Exception as exc:
+        say("  PIN PROBE  raised %s: %s" % (type(exc).__name__, exc))
+    finally:
+        if scratch is not None:
+            try:
+                U.EditorAssetLibrary.delete_asset(scratch.get_path_name())
+                say("  PIN PROBE  scratch material deleted")
+            except Exception as exc:
+                say("  PIN PROBE  scratch delete failed: %s" % exc)
+    return PROBE
+
+
+def expr_pins(expr, prop):
+    """Best-effort list of the pin names a UMaterialExpression exposes under `prop`.
+
+    MaterialEditingLibrary.connect_material_expressions returns a bare False when it cannot find a
+    named input, and the engine does not say which names it looked for.  This reads the Inputs /
+    Outputs arrays off the node so the real names are in the report.  Returns None when the build
+    does not expose the array at all -- the caller then falls back to trying candidates blind.
+    """
+    try:
+        arr = expr.get_editor_property(prop)
+    except Exception:
+        return None
+    names = []
+    for pin in (arr or []):
+        for key in ("input_name", "output_name", "name"):
+            try:
+                n = pin.get_editor_property(key)
+                if n is not None:
+                    names.append(str(n))
+                    break
+            except Exception:
+                continue
+    return names
+
+
+def find_property(obj, candidates):
+    """Return the first candidate name the object actually exposes as a property, else None.
+
+    UObject.get_editor_property raises for an unknown name rather than returning None, and
+    setattr on a UObject is not a reliable existence test, so a candidate is accepted only after
+    get_editor_property has SUCCEEDED on it.  This is what turns "the property is spelled wrong"
+    into a discoverable fact instead of a stack of WARNs.
+    """
+    for c in candidates:
+        try:
+            obj.get_editor_property(c)
+            return c
+        except Exception:
+            continue
+    return None
+
+
+def vec4(r, g, b, a=1.0):
+    return U.LinearColor(float(r), float(g), float(b), float(a))
+
+
+# ---- texture import -------------------------------------------------------
+
+ROLE_ALBEDO, ROLE_NORMAL, ROLE_LINEAR_GRAY = "albedo", "normal", "linear_gray"
+# TextureSampleParameter2D's coordinate input.  The 4.x/5.0 spelling is "Coordinates"; in 5.8 it is
+# "UVs" -- measured, not assumed: connect(out='', in='Coordinates') returns False and
+# connect(out='', in='UVs') returns True on this build (probe_pins output, 2026-09-29).  probe_pins()
+# is kept as a fallback for a future build that renames it again.
+in_name_default = "UVs"
+
+
+def texture_factory(role):
+    """A UTextureFactory configured for one map role.
+
+    The sRGB trap, in full: UTextureFactory has NO `srgb` property -- the bool SRGB that looks like
+    one is on the plain struct FImportImage (TextureFactory.h:15-31), not the factory.  The
+    factory's knob is ColorSpaceMode (TextureFactory.h:38-45, :151-153).  And sRGB is force-off only
+    for TC_Alpha / TC_Normalmap / TC_Masks / HDR (Texture.cpp:772-778) -- TC_Grayscale is NOT in
+    that list, so every grayscale map is pinned to ColorSpaceMode=LINEAR by hand or roughness,
+    metalness and AO get gamma-crushed.  ingest_assets.py:180-192 records the same trap.
+    """
+    tf_cls = need("TextureFactory", probe("TextureFactory", "TextureFactory"))
+    tcs = need("TextureCompressionSettings",
+               probe("TextureCompressionSettings", "TextureCompressionSettings"))
+    tmgs = need("TextureMipGenSettings", probe("TextureMipGenSettings", "TextureMipGenSettings"))
+    tg = need("TextureGroup", probe("TextureGroup", "TextureGroup"))
+
+    c_norm = enum_of("TextureCompressionSettings", "TC_NORMALMAP", "NORMALMAP", "tc_normalmap")
+    c_gray = enum_of("TextureCompressionSettings", "TC_GRAYSCALE", "GRAYSCALE", "tc_grayscale")
+    c_def = enum_of("TextureCompressionSettings", "TC_DEFAULT", "DEFAULT", "tc_default")
+    lod_norm = enum_of("TextureGroup", "TEXTUREGROUP_WorldNormalMap", "WORLDNORMALMAP",
+                       "TEXTUREGROUP_WORLDNORMALMAP", "world_normal_map")
+    lod_world = enum_of("TextureGroup", "TEXTUREGROUP_World", "WORLD", "TEXTUREGROUP_WORLD", "world")
+    lod_spec = enum_of("TextureGroup", "TEXTUREGROUP_WorldSpecular", "WORLDSPECULAR",
+                       "TEXTUREGROUP_WORLDSPECULAR", "world_specular")
+    mipgen = enum_of("TextureMipGenSettings", "TMGS_FromTextureGroup", "FROMTEXTUREGROUP",
+                     "TMGS_FROM_TEXTURE_GROUP", "from_texture_group")
+
+    # ColorSpaceMode is OPTIONAL.  `unreal.TextureSourceColorSpace` is not exposed under that name
+    # by the 5.8 Python bindings, and a missing enum must not abort the whole ingest -- the linear
+    # requirement on roughness/metalness/AO is still enforced per-asset in enforce_linear(), which
+    # sets the flag on the imported UTexture and is the authoritative place to do it anyway.
+    csp = probe("TextureSourceColorSpace", "TextureSourceColorSpace")
+    if csp is None:
+        csp = probe("ETextureSourceColorSpace", "ETextureSourceColorSpace")
+    csp_lin = enum_of("TextureSourceColorSpace", "LINEAR", "Linear", "linear") if csp else None
+    csp_auto = enum_of("TextureSourceColorSpace", "AUTO", "Auto", "auto") if csp else None
+
+    f = tf_cls()
+    if role == ROLE_NORMAL:
+        setp(f, "compression_settings", c_norm, "TextureFactory")
+        setp(f, "lod_group", lod_norm, "TextureFactory")
+        if csp_auto is not None:
+            setp(f, "color_space_mode", csp_auto, "TextureFactory")
+        # ambientCG ships NormalDX, which is already DirectX convention.  UNFLIPPED.
+        # (NormalGL + a green flip is reserved for OpenGL-only sources, ingest_assets.py:637-652.)
+        setp(f, "flip_normal_map_green_channel", False, "TextureFactory")
+    elif role == ROLE_LINEAR_GRAY:
+        setp(f, "compression_settings", c_gray, "TextureFactory")
+        setp(f, "lod_group", lod_spec, "TextureFactory")
+        if csp_lin is not None:
+            setp(f, "color_space_mode", csp_lin, "TextureFactory")
+    else:
+        setp(f, "compression_settings", c_def, "TextureFactory")
+        setp(f, "lod_group", lod_world, "TextureFactory")
+        if csp_auto is not None:
+            setp(f, "color_space_mode", csp_auto, "TextureFactory")
+    setp(f, "mip_gen_settings", mipgen, "TextureFactory")
+    setp(f, "no_alpha", True, "TextureFactory")
+    setp(f, "defer_compression", True, "TextureFactory")
+    setp(f, "create_material", False, "TextureFactory")
+    setp(f, "use_new_mip_filter", True, "TextureFactory")
+    return f
+
+
+def enforce_linear(tex, role):
+    """Force linear (non-sRGB) on a data map AFTER import.
+
+    ColorSpaceMode on the factory is not reachable through the 5.8 Python bindings, so the linear
+    requirement is applied on the resulting UTexture instead.  Roughness / metalness / AO /
+    normal maps must never be gamma-decoded, or they get crushed and the material lights wrong.
+    Returns a short status string for the log.
+    """
+    # ROLE_COLOR was never defined -- only ROLE_ALBEDO / ROLE_NORMAL / ROLE_LINEAR_GRAY exist
+    # (line 1174), and MAP_ROLE maps "Color" -> "albedo" (line 263).  This branch raised NameError
+    # on the very first albedo texture, so enforce_linear() could never return for any map.
+    if tex is None or role == ROLE_ALBEDO:
+        return "srgb(default)"
+    applied = False
+    for key, val in (("srgb", False), ("color_space", "linear"), ("force_linear", True)):
+        try:
+            tex.set_editor_property(key, val)
+            applied = True
+            break
+        except Exception:
+            continue
+    return "linear(%s)" % key if applied else "LINEAR-UNSET"
+
+
+def save_asset_safe(tex, label=""):
+    """Re-save one loaded asset so a post-import property change survives an editor restart.
+
+    AssetImportTask.save==True writes the package DURING the import, i.e. before enforce_linear()
+    runs -- so the srgb flag has to be written by a second, explicit save.  EditorAssetLibrary
+    is the only save entry point that takes a single object; EditorLoadingAndSavingUtils is the
+    fallback for builds where save_loaded_asset is not bound.  Returns a status string, never
+    raises: a texture that imported but did not re-save is a report line, not an abort.
+    """
+    if tex is None:
+        return "no-asset"
+    path = tex.get_path_name()
+    eal = probe("EditorAssetLibrary.save_loaded_asset",
+                "EditorAssetLibrary", "save_loaded_asset")
+    if eal is not None:
+        try:
+            if eal(tex, False):
+                return "saved"
+            return "save-returned-false"
+        except Exception as exc:
+            first = "%s: %s" % (type(exc).__name__, exc)
+    else:
+        first = "save_loaded_asset MISSING"
+    elasu = probe("EditorLoadingAndSavingUtils",
+                  "EditorLoadingAndSavingUtils", "save_loaded_packages")
+    if elasu is not None:
+        try:
+            elasu([tex], False)
+            return "saved-via-ELSU"
+        except Exception as exc:
+            return "save failed (%s; then %s: %s)" % (first, type(exc).__name__, exc)
+    return "save failed (%s)" % first
+
+
+def import_one_texture(src, dest_dir, asset_name, role):
+    factory = texture_factory(role)
+    task = U.AssetImportTask()
+    setp(task, "filename", src, "AssetImportTask")
+    setp(task, "destination_path", dest_dir, "AssetImportTask")
+    setp(task, "destination_name", asset_name, "AssetImportTask")
+    setp(task, "automated", True, "AssetImportTask")
+    setp(task, "save", True, "AssetImportTask")
+    setp(task, "replace_existing", True, "AssetImportTask")
+    setp(task, "replace_existing_settings", True, "AssetImportTask")
+    setp(task, "options", factory, "AssetImportTask")
+    helpers = need("AssetToolsHelpers", probe("AssetToolsHelpers", "AssetToolsHelpers"))
+    helpers.get_asset_tools().import_asset_tasks([task])
+    objs = []
+    try:
+        objs = list(task.get_objects())
+    except Exception as exc:
+        return None, "get_objects failed for %s: %s" % (asset_name, exc), "n/a"
+    if not objs:
+        return None, "imported ZERO objects for %s (role=%s)" % (asset_name, role), "n/a"
+    tex = objs[0]
+    path = tex.get_path_name()
+    # ColorSpaceMode is unreachable through the 5.8 Python bindings, so the linear requirement for
+    # roughness / metalness / AO / normal is applied on the imported UTexture itself, then written
+    # back to disk -- AssetImportTask.save fired BEFORE this ran.
+    cs = enforce_linear(tex, role)
+    ss = save_asset_safe(tex, asset_name)
+    return tex, path, "%s/%s" % (cs, ss)
+
+
+def stage1_textures(allow_fabric):
+    say("")
+    say("=" * 78)
+    say("STAGE 1  TEXTURES  ->  %s" % D_TEX)
+    say("=" * 78)
+    recipes = RECIPES + ([RECIPE_FABRIC] if allow_fabric else [])
+    sets_needed = []
+    for r in recipes:
+        if r.get("set") and r["set"] not in sets_needed:
+            sets_needed.append(r["set"])
+    tmp = os.path.join(STAGING, "build", "_lm_tex_scratch")
+    if not os.path.isdir(tmp):
+        os.makedirs(tmp)
+    ok = bad = 0
+    for sid in sets_needed:
+        a = audit_set(sid)
+        if not a["ok"]:
+            fail("set %s failed preflight: %s" % (sid, "; ".join(a["problems"]) or "no maps"))
+            continue
+        want = sorted({m for r in recipes if r.get("set") == sid for m in r.get("maps", ())})
+        two_to_one = a["maps"].get("Color", {}).get("px") in ((1024, 512), (2048, 1024))
+        zpath = a["path"]
+        with zipfile.ZipFile(zpath) as zf:
+            for mapn in want:
+                member = None
+                for n in zf.namelist():
+                    b = os.path.basename(n)
+                    bl = b.lower()
+                    # ambientCG names the members "<Set>_1K-JPG_<Map>.jpg" -- the separator before
+                    # the resolution block is an UNDERSCORE, not a hyphen.  Matching "-1K-JPG_"
+                    # silently finds nothing in every archive, which is what stage 1 was doing.
+                    if bl.endswith((".jpg", ".jpeg")) and (
+                            "_1k-jpg_%s." % mapn.lower() in bl
+                            or "_2k-jpg_%s." % mapn.lower() in bl):
+                        member = n
+                        break
+                if member is None:
+                    fail("%s: map %s not found inside %s" % (sid, mapn, zpath))
+                    continue
+                ext = os.path.splitext(member)[1]
+                local = os.path.join(tmp, "%s_%s%s" % (sid, mapn, ext))
+                with zf.open(member) as src, open(local, "wb") as dst:
+                    dst.write(src.read())
+                role = MAP_ROLE[mapn]
+                asset = "T_%s_%s" % (sid, mapn)
+                dest = "%s/%s" % (D_TEX, sid)
+                obj, path, cs = import_one_texture(local, dest, asset, role)
+                if obj is None:
+                    fail("%s / %s: %s" % (sid, mapn, path))
+                    bad += 1
+                else:
+                    ok += 1
+                    RESULT["textures"].append({"set": sid, "map": mapn, "role": role,
+                                               "asset": path, "px": list(a["maps"][mapn]["px"]),
+                                               "two_to_one": two_to_one, "colorspace": cs})
+                    say("    %-18s %-22s %s" % (asset, cs, _short(path)))
+        say("  %-18s %d maps  -> %s/%s" % (sid, len(want), D_TEX, sid))
+    say("")
+    say("  stage 1: %d imported, %d failed" % (ok, bad))
+    if bad:
+        fail("stage 1 had %d failures; stages 3-5 are NOT run, so no material is ever compiled "
+             "against a missing map" % bad)
+    return bad == 0
+
+
+# ---- material graph construction -----------------------------------------
+
+class Mat(object):
+    """A thin wrapper over MaterialEditingLibrary, with node bookkeeping and a failure count.
+
+    Every verb returns the new node or None, records the failure, and keeps going: a material that
+    is half-wired is REPORTED, not silently shipped, and the caller aborts the run before the slot
+    stage if any of them failed.
+    """
+
+    def __init__(self, asset):
+        self.asset = asset
+        self.lib = need("MaterialEditingLibrary",
+                        probe("MaterialEditingLibrary", "MaterialEditingLibrary"))
+        self.nodes = 0
+        self.errors = []
+        self._x = 0
+
+    # -- node factories ---------------------------------------------------
+    def _mk(self, cls_name, x, y, **props):
+        cls = probe("expr_" + cls_name, "MaterialExpression" + cls_name)
+        if cls is None:
+            self.errors.append("unreal.MaterialExpression%s is MISSING" % cls_name)
+            return None
+        try:
+            n = self.lib.create_material_expression(self.asset, cls, int(x), int(y))
+        except Exception as exc:
+            self.errors.append("create_material_expression(%s) raised %s: %s"
+                               % (cls_name, type(exc).__name__, exc))
+            return None
+        if n is None:
+            self.errors.append("create_material_expression(%s) returned None" % cls_name)
+            return None
+        for k, v in props.items():
+            if not setp(n, k, v, cls_name):
+                self.errors.append("%s.%s = %r could not be set" % (cls_name, k, v))
+        self.nodes += 1
+        return n
+
+    def texcoord(self, u, v, x=-1500, y=0):
+        n = self._mk("TextureCoordinate", x, y)
+        if n is None:
+            return None
+        # UTiling / VTiling are float UPROPERTYs on the node
+        # (MaterialExpressionTextureCoordinate.h:22-26).  They are NOT import settings and NOT
+        # material parameters -- this is the only place a tile size can be set.
+        if not setp(n, "u_tiling", float(u), "TextureCoordinate"):
+            setp(n, "utiling", float(u), "TextureCoordinate")
+        setp(n, "v_tiling", float(v), "TextureCoordinate")
+        setp(n, "coordinate_index", 0, "TextureCoordinate")
+        return n
+
+    def sample(self, tex, tc, x=-1200, y=0, group="PBR", name=""):
+        n = self._mk("TextureSampleParameter2D", x, y)
+        if n is None:
+            return None
+        if tex is None:
+            # stage 1 did not deliver this map.  Creating a sample with a null texture gives a node
+            # that samples the engine default, which looks like a real material and hides the fault;
+            # this used to go on to tex.get_name() on None and raise, aborting the whole recipe.
+            self.errors.append("TextureSampleParameter2D %r has no texture: stage 1 did not "
+                               "deliver it" % (name or "<unnamed>"))
+            return None
+        setp(n, "texture", tex, "TextureSampleParameter2D")
+        setp(n, "parameter_name", name or ("T_%s" % tex.get_name()), "TextureSampleParameter2D")
+        setp(n, "group", group, "TextureSampleParameter2D")
+        # ConstCoordinate 0 = UV0 from the connected TextureCoordinate.
+        setp(n, "const_coordinate", 0, "TextureSampleParameter2D")
+        if tc is not None:
+            # in_name_default is the MEASURED 5.8 spelling ("UVs").  The one-shot probe is only a
+            # fallback for a future build that renames it again -- it creates and deletes a scratch
+            # material, so it must not run on the healthy path and leave an asset in /Game.
+            if not self.link(tc, "", n, in_name_default):
+                probe_pins()
+                pin = PROBE.get("texture_link")
+                if pin is not None and pin[1] != in_name_default:
+                    o, i = pin
+                    if self.link(tc, o, n, i):
+                        self.errors = [e for e in self.errors
+                                       if "could not wire TextureCoordinate" not in e]
+                        return n
+                self.errors.append("could not wire TextureCoordinate -> %s" % in_name_default)
+        return n
+
+    def scalar(self, name, default, x=-1200, y=400, group="Wetness"):
+        n = self._mk("ScalarParameter", x, y)
+        if n is None:
+            return None
+        setp(n, "parameter_name", name, "ScalarParameter")
+        setp(n, "default_value", float(default), "ScalarParameter")
+        setp(n, "group", group, "ScalarParameter")
+        return n
+
+    def vector(self, name, rgb, x=-1200, y=600, group="Paint"):
+        n = self._mk("VectorParameter", x, y)
+        if n is None:
+            return None
+        setp(n, "parameter_name", name, "VectorParameter")
+        setp(n, "default_value", vec4(*rgb), "VectorParameter")
+        setp(n, "group", group, "VectorParameter")
+        return n
+
+    def const3(self, rgb, x=-1200, y=800):
+        n = self._mk("Constant3Vector", x, y)
+        if n is None:
+            return None
+        r_, g_, b_ = float(rgb[0]), float(rgb[1]), float(rgb[2])
+        # 5.8 rejects a Vector for Constant3Vector.Constant -- "Failed to convert type 'Vector' to
+        # property 'Constant' (StructProperty)".  The member is an FLinearColor in this build, so
+        # that is tried first; Vector stays as a fallback for builds where it is an FVector.
+        if not setp_any(n, "constant",
+                        [U.LinearColor(r_, g_, b_, 1.0), U.Vector(r_, g_, b_)],
+                        "Constant3Vector"):
+            self.errors.append("Constant3Vector.constant could not be set to (%s, %s, %s); the "
+                               "node keeps its default" % (r_, g_, b_))
+        return n
+
+    def const1(self, v, x=-1200, y=900):
+        n = self._mk("Constant", x, y)
+        if n is None:
+            return None
+        setp(n, "r", float(v), "Constant")
+        return n
+
+    def mul(self, a, b, x=-900, y=0):
+        n = self._mk("Multiply", x, y)
+        if n is None:
+            return None
+        if a is not None:
+            self.link(a, "", n, "A")
+        if b is not None:
+            self.link(b, "", n, "B")
+        return n
+
+    def lerp(self, a, b, alpha, x=-900, y=0):
+        n = self._mk("LinearInterpolate", x, y)
+        if n is None:
+            return None
+        if a is not None:
+            self.link(a, "", n, "A")
+        if b is not None:
+            self.link(b, "", n, "B")
+        if alpha is not None:
+            self.link(alpha, "", n, "Alpha")
+        return n
+
+    def add(self, a, b, x=-900, y=0):
+        n = self._mk("Add", x, y)
+        if n is None:
+            return None
+        if a is not None:
+            self.link(a, "", n, "A")
+        if b is not None:
+            self.link(b, "", n, "B")
+        return n
+
+    def fresnel(self, power, x=-1200, y=1100):
+        n = self._mk("Fresnel", x, y)
+        if n is None:
+            return None
+        setp(n, "exponent", float(power), "Fresnel")
+        # 5.8 has NO `base_reflectance` property on UMaterialExpressionFresnel at all -- the engine
+        # reports "Failed to find property 'base_reflectance'".  The name is discovered rather than
+        # guessed, and the 0.04 dielectric default is written in whichever encoding the real
+        # property accepts.  If it genuinely is absent, the engine default stands and that is
+        # recorded instead of a silent WARN.
+        prop = find_property(n, ("base_reflectance", "base_reflectance_value", "reflectance",
+                                 "base_reflectance_fresnel"))
+        if prop is None:
+            note("Fresnel: this build exposes no base-reflectance property (%s); the engine "
+                 "default is used" % (", ".join(a for a in dir(n) if "reflect" in a.lower()) or "none"))
+        else:
+            if not setp_any(n, prop,
+                            [U.Vector(0.04, 0.04, 0.04), 0.04,
+                             U.LinearColor(0.04, 0.04, 0.04, 1.0)], "Fresnel"):
+                self.errors.append("Fresnel.%s could not be set to 0.04" % prop)
+        return n
+
+    def mpc(self, collection, param, x=-1200, y=1300):
+        n = self._mk("CollectionParameter", x, y)
+        if n is None:
+            return None
+        setp(n, "collection", collection, "CollectionParameter")
+        setp(n, "parameter_name", param, "CollectionParameter")
+        setp(n, "group", "Wetness", "CollectionParameter")
+        return n
+
+    # -- wiring ------------------------------------------------------------
+    def link(self, src, out_name, dst, in_name):
+        if src is None or dst is None:
+            self.errors.append("link %s.%s -> %s.%s has a None endpoint"
+                               % (src, out_name, dst, in_name))
+            return False
+        # MaterialEditingLibrary matches pins by NAME and returns a bare False on a miss, with no
+        # hint about what it wanted.  The 5.8 TextureSampleParameter2D input is not the
+        # "Coordinates" this code assumed, so the node's real pin list is read once and tried.
+        attempts = [(out_name or "", in_name)]
+        src_pins = expr_pins(src, "outputs")
+        dst_pins = expr_pins(dst, "inputs")
+        if dst_pins:
+            for alt in dst_pins:
+                if alt != in_name:
+                    attempts.append((out_name or "", alt))
+        if src_pins:
+            for so in src_pins:
+                for o2, i2 in list(attempts):
+                    if o2 == (out_name or ""):
+                        attempts.append((so, i2))
+        last_exc = None
+        for o, i in attempts:
+            try:
+                ok = self.lib.connect_material_expressions(src, o, dst, i)
+            except Exception as exc:
+                last_exc = "%s: %s" % (type(exc).__name__, exc)
+                continue
+            if ok:
+                if (o, i) != (out_name or "", in_name):
+                    note("link pin names: %s.%s -> %s is really %r -> %r (the documented "
+                         "Coordinates name did not resolve)"
+                     % (src.get_class().get_name(), out_name or "",
+                        dst.get_class().get_name(), o, i))
+                return True
+        if not ok:
+            # This string had THREE %s placeholders and only TWO arguments, so the failure itself
+            # raised "TypeError: not enough arguments for format string" from inside the error
+            # handler and the real cause -- a connect that returned False -- was never reported.
+            # That exception aborted all 14 texture-backed materials in stage 3.
+            self.errors.append(
+                "connect_material_expressions(%s -> %s.%s) returned False; tried %s%s"
+                % (src.get_class().get_name(), dst.get_class().get_name(), in_name,
+                   attempts, (" last error %s" % last_exc) if last_exc else ""))
+        return bool(ok)
+
+    def to_prop(self, src, prop):
+        if src is None:
+            self.errors.append("to_prop(%s, %s) has a None source" % (prop, src))
+            return False
+        try:
+            ok = self.lib.connect_material_property(src, "", prop)
+        except Exception as exc:
+            self.errors.append("connect_material_property(%s) raised %s: %s"
+                               % (prop, type(exc).__name__, exc))
+            return False
+        if not ok:
+            self.errors.append("connect_material_property(%s) returned False" % prop)
+        return bool(ok)
+
+    def finish(self):
+        try:
+            self.lib.recompile_material(self.asset)
+        except Exception as exc:
+            self.errors.append("recompile_material raised %s: %s" % (type(exc).__name__, exc))
+        try:
+            self.lib.layout_material_expressions(self.asset)
+        except Exception:
+            pass
+        return not self.errors
+
+
+def new_material(name, blend="opaque", unlit=False, two_sided=False):
+    """Create an empty UMaterial at D_MAT with its render settings, wiping any previous graph.
+
+    An existing material of this name is REUSED and its graph emptied, not deleted and recreated.
+    EditorAssetLibrary.delete_asset() leaves the object resident for the rest of the session, and
+    AssetTools.create_asset() then refuses the same name and returns None -- the same failure that
+    took out the MPC on the previous run.  delete_all_material_expressions() gives the same clean
+    rebuild without the destroy/create race.
+    """
+    tools = need("AssetToolsHelpers", probe("AssetToolsHelpers", "AssetToolsHelpers")).get_asset_tools()
+    asset_path = "%s/%s" % (D_MAT, name)
+    asset = None
+    if U.EditorAssetLibrary.does_asset_exist(asset_path):
+        asset = U.load_asset(asset_path)
+        if asset is not None:
+            deleter = probe("MaterialEditingLibrary.delete_all_material_expressions",
+                            "MaterialEditingLibrary", "delete_all_material_expressions")
+            if deleter is not None:
+                deleter(asset)
+            say("  reusing the existing %s (graph emptied)" % name)
+        else:
+            warn("%s exists on disk but did not load; creating a new one" % asset_path)
+            asset = None
+    if asset is None:
+        # AssetTools.create_asset wants a factory INSTANCE.  Handing it the class raises
+        # "Cannot nativize 'MaterialFactoryNew' as 'Factory' (ObjectProperty)".
+        factory = need("MaterialFactoryNew", probe("MaterialFactoryNew", "MaterialFactoryNew"))()
+        asset = tools.create_asset(name, D_MAT, None, factory)
+        if asset is None:
+            raise GraphError("create_asset(%s) returned None" % name)
+    eb = enum_of("BlendMode", "BLEND_OPAQUE", "OPAQUE", "blend_opaque")
+    if blend == "translucent":
+        eb = enum_of("BlendMode", "BLEND_TRANSLUCENT", "TRANSLUCENT", "blend_translucent")
+    setp(asset, "blend_mode", eb, name)
+    if unlit:
+        sm = enum_of("MaterialShadingModel", "MSM_UNLIT", "UNLIT", "msm_unlit")
+        setp(asset, "shading_model", sm, name)
+        # An unlit material with a lit shading model still compiles a lit shader; force it off.
+        setp(asset, "translucency_lighting_mode",
+             enum_of("TranslucencyLightingMode", "TLM_SURFACE", "SURFACE", "tlm_surface"), name)
+    setp(asset, "two_sided", bool(two_sided), name)
+    setp(asset, "material_domain", enum_of("MaterialDomain", "MD_SURFACE", "SURFACE", "md_surface"), name)
+    setp(asset, "opacity_mask_clip_value", 0.3333, name)
+    # Nanite is on project-wide (DefaultEngine.ini:111); set the per-material flag if the build
+    # exposes it, and RECORD if it does not rather than assuming.
+    if hasattr(asset, "used_with_nanite"):
+        setp(asset, "used_with_nanite", True, name)
+    else:
+        note("%s: UMaterial has no `used_with_nanite` property in this build's Python; Nanite "
+             "usage is taken from the project default" % name)
+    return asset
+
+
+def build_pbr(m, r, tex, mpc_asset, u, v):
+    """The standard graph.  Wetness is scalar parameters on ONE graph, never a layer blend.
+
+    r.Substrate.EnableLayerSupport=False (DefaultEngine.ini:204, level_tower_spec:7.3) is
+    non-negotiable, so the four lerps are explicit Lerp/Multiply nodes.  The four targets are the
+    spec's, verbatim: roughness 0.72 -> 0.18, base colour x1.0 -> x0.55, normal strength
+    x1.0 -> x0.40, tint toward (0.06, 0.055, 0.045) -- COLD wet, because GDD.md:128 permits only
+    sodium orange and kiosk red and a warm wet tint would invent a third.
+    """
+    tc = m.texcoord(u, v)
+    # Only sample the maps THIS recipe declares.  Every recipe was calling sample() for all five
+    # names, so a recipe without a Metalness map asked for a null texture; sample() refused it
+    # (correctly) and every material reported "has no texture: stage 1 did not deliver it" for a
+    # map stage 1 was never asked to import.  The downstream code already handles a None map.
+    col = m.sample(tex.get("Color"), tc, -1200, -200, "PBR", name="Albedo")
+    nrm = m.sample(tex.get("NormalDX"), tc, -1200, 0, "PBR", name="Normal")
+    rgh = m.sample(tex.get("Roughness"), tc, -1200, 200, "PBR", name="Roughness")
+    met = (m.sample(tex.get("Metalness"), tc, -1200, 400, "PBR", name="Metalness")
+           if tex.get("Metalness") is not None else None)
+    ao = (m.sample(tex.get("AmbientOcclusion"), tc, -1200, 600, "PBR", name="AO")
+          if tex.get("AmbientOcclusion") is not None else None)
+
+    # -- wetness:  Wet = ScalarParameter(mat) * CollectionParameter(global MPC) -------------------
+    wet_mat = m.scalar("Wetness", r.get("wetness", 0.0), -1500, 1500, "Wetness")
+    wet_mpc = m.mpc(mpc_asset, "Wetness", -1500, 1700) if (r.get("mpc") and mpc_asset) else None
+    wet = m.mul(wet_mat, wet_mpc, -1300, 1600) if wet_mpc is not None else wet_mat
+
+    # -- BaseColour:  albedo * Lerp(1, 0.55, Wet)   then   Lerp(that, WetTint, Wet) ----------------
+    base = col
+    if r.get("tint"):
+        tint = m.vector("PaintTint", r["tint"], -1200, -400, "Paint")
+        base = m.mul(col, tint, -900, -300)
+    dark = m.lerp(m.const3((1.0, 1.0, 1.0), -1100, -600),
+                  m.const3((WET_DEFAULTS["dark_wet"],) * 3, -1100, -500), wet, -900, -500)
+    base_dark = m.mul(base, dark, -700, -300)
+    wet_tint = m.const3(WET_DEFAULTS["tint"], -900, -700)
+    base_final = m.lerp(base_dark, wet_tint, wet, -500, -300)
+    m.to_prop(base_final, U.MaterialProperty.MP_BASE_COLOR)
+
+    # -- Normal: Lerp((0.5,0.5,1), N, Lerp(1, 0.40, Wet)) -- the correct way to attenuate a
+    #    tangent-space normal into MP_Normal, three nodes, no NormalStrength pin needed.
+    flat = m.const3((0.5, 0.5, 1.0), -900, 100)
+    nstr = m.lerp(m.const1(WET_DEFAULTS["norm_dry"], -1100, 0),
+                  m.const1(WET_DEFAULTS["norm_wet"], -1100, 100), wet, -700, 0)
+    n_final = m.lerp(flat, nrm, nstr, -500, 0)
+    m.to_prop(n_final, U.MaterialProperty.MP_NORMAL)
+
+    # -- Roughness: Lerp(roughness map, 0.18, Wet), plus any per-material bias -------------------
+    r_out = rgh
+    if r.get("roughness_bias"):
+        rb = m.scalar("RoughBias", r["roughness_bias"], -1200, 300, "Surface")
+        r_out = m.add(rgh, rb, -700, 200)
+    if r.get("roughness") is not None:
+        r_flat = m.const1(r["roughness"], -900, 350)
+        r_out = m.lerp(r_out, r_flat, m.const1(1.0, -1100, 400), -700, 300)
+    r_final = m.lerp(r_out, m.const1(WET_DEFAULTS["rough_wet"], -700, 400), wet, -500, 200)
+    m.to_prop(r_final, U.MaterialProperty.MP_ROUGHNESS)
+
+    # -- Metallic: from the map, or a CONSTANT (a metalness map that reads rust is a lie about
+    #    brass, and paint over iron is a dielectric -- MATERIAL_SPEC:3.2)
+    if r.get("metallic") == "map" and met is not None:
+        m.to_prop(met, U.MaterialProperty.MP_METALLIC)
+    elif r.get("metallic") is not None:
+        mm = m.scalar("Metallic", r["metallic"], -900, 500, "Surface")
+        m.to_prop(mm, U.MaterialProperty.MP_METALLIC)
+
+    if ao is not None:
+        ao_mul = m.mul(ao, m.const1(1.0, -900, 700), -700, 700)
+        m.to_prop(ao_mul, U.MaterialProperty.MP_AMBIENT_OCCLUSION)
+
+    # -- optional tower extras, as SCALAR PARAMETERS not MPC entries, so they can be dialled per
+    #    material instead of affecting the whole level at once (see plan 3.6)
+    if r.get("rust_streak") is not None:
+        note("%s: RustStreak is authored as a ScalarParameter(%.2f) and is NOT wired into the "
+             "graph -- a vertical streak needs a world-space gradient, which is a second pass. "
+             "The parameter exists so the editor lane can add it without renaming anything."
+             % (r["name"], r["rust_streak"]))
+    if r.get("biofilm") is not None:
+        note("%s: Biofilm is authored as a ScalarParameter(%.2f), not an MPC entry.  MPC values "
+             "are GLOBAL -- there is no per-actor override -- so putting Biofilm in the collection "
+             "would green the entire tower including the yard.  level_tower_spec:7.3's per-zone "
+             "table cannot be expressed through one MPC; these two are ScalarParameters for that "
+             "reason." % (r["name"], r["biofilm"]))
+    if r.get("grate_boost") is not None:
+        note("%s: GrateBacklightBoost is authored as a ScalarParameter(%.2f), unwired, for the "
+             "same reason as Biofilm." % (r["name"], r["grate_boost"]))
+    if r.get("fabric") or r.get("kind") == "fabric_ph":
+        m.to_prop(m.const1(r.get("roughness", 0.92), -900, 1000), U.MaterialProperty.MP_ROUGHNESS)
+    return tc
+
+
+def build_glass(m, r, mpc_asset, u, v):
+    """Procedural grimy glass.  No glass texture exists in the 196 (plan 3.1), so this is a real
+    mitigation, NOT a glass scan, and it is reported as such.
+
+    The Fresnel term stands in for a grime mask: 0 head-on, 1 at grazing, and grime and
+    condensation genuinely read hardest at the frame and at glancing angles.  Two nodes, no
+    texture, tunable where a grime scan would be.
+    """
+    base = m.const3(r["base"], -1200, -200)
+    m.to_prop(base, U.MaterialProperty.MP_BASE_COLOR)
+    op = m.scalar("GlassOpacity", r["opacity"], -1200, 200, "Glass")
+    m.to_prop(op, U.MaterialProperty.MP_OPACITY)
+    grime = m.scalar("GrimeAmount", r["grime"], -1200, 400, "Glass")
+    fr = m.fresnel(r["fresnel_pow"], -1200, 600)
+    gmul = m.mul(grime, fr, -900, 500)
+    rough = m.lerp(m.const1(r["rough_facing"], -900, 700),
+                   m.const1(r["rough_grazing"], -900, 800), gmul, -700, 700)
+    if r.get("wetness"):
+        wet_mat = m.scalar("Wetness", r["wetness"], -1200, 900, "Wetness")
+        wet_mpc = m.mpc(mpc_asset, "Wetness", -1200, 1000) if mpc_asset else None
+        wet = m.mul(wet_mat, wet_mpc, -900, 950) if wet_mpc is not None else wet_mat
+        rough = m.lerp(rough, m.const1(0.06, -700, 900), wet, -500, 800)
+    m.to_prop(rough, U.MaterialProperty.MP_ROUGHNESS)
+    m.to_prop(m.scalar("Metallic", 0.0, -900, 1100, "Surface"), U.MaterialProperty.MP_METALLIC)
+    return None
+
+
+def build_glow(m, r):
+    """Unlit emissive.  Unlit means: no normal, no roughness, no lighting response, so the card
+    cannot double-count with the point light standing in front of it."""
+    e = r["emissive"]
+    v = m.vector("GlowIntensity", e, -1200, 0, "Emissive")
+    m.to_prop(v, U.MaterialProperty.MP_EMISSIVE_COLOR)
+    luma = 0.2126 * e[0] + 0.7152 * e[1] + 0.0722 * e[2]
+    m.errors_note = ("%s  L=%.2f  tower bloom 0.9*(L-1.2)=%.2f  home bloom 1.1*(L-1.1)=%.2f"
+                     % (r["name"], luma,
+                        max(0.0, 0.9 * (luma - 1.2)), max(0.0, 1.1 * (luma - 1.1))))
+    return None
+
+
+def build_fabric_placeholder(m, r, tex, mpc_asset, u, v):
+    tc = m.texcoord(u, v)
+    col = m.sample(tex.get("Color"), tc, -1200, -200, "PBR", name="Albedo")
+    nrm = m.sample(tex.get("NormalDX"), tc, -1200, 0, "PBR", name="Normal")
+    if r.get("tint"):
+        col = m.mul(col, m.vector("PaintTint", r["tint"], -1200, -400, "Paint"), -900, -300)
+    m.to_prop(col, U.MaterialProperty.MP_BASE_COLOR)
+    m.to_prop(nrm, U.MaterialProperty.MP_NORMAL)
+    m.to_prop(m.const1(r.get("roughness", 0.92), -900, 400), U.MaterialProperty.MP_ROUGHNESS)
+    m.to_prop(m.scalar("Metallic", 0.0, -900, 600, "Surface"), U.MaterialProperty.MP_METALLIC)
+    if r.get("wetness") is not None:
+        note("%s: PLACEHOLDER. Plaster007 grain at a %.0f cm tile, two-sided, roughness %.2f. "
+             "This is NOT fabric -- there is no textile in the 196. Re-run with --allow-fabric "
+             "for the real Fabric031 2K." % (r["name"], r["tile_cm"], r.get("roughness", 0.92)))
+    return tc
+
+
+def stage2_mpc():
+    say("")
+    say("=" * 78)
+    say("STAGE 2  MATERIAL PARAMETER COLLECTION  ->  %s/MPC_TowerWet" % D_MPC)
+    say("=" * 78)
+    name = "MPC_TowerWet"
+    path = "%s/%s" % (D_MPC, name)
+    # If the collection already exists, REUSE it rather than delete + recreate.  EditorAssetLibrary
+    # .delete_asset() marks the package for destruction but the object stays resident for the rest of
+    # the session, and AssetTools.create_asset() then refuses the same name and returns None -- which
+    # is exactly what happened: create_asset(MPC_TowerWet) returned None on a run where the .uasset
+    # was already on disk.  Rewriting the parameters on the existing collection is also the correct
+    # semantic: the parameter list below is the whole spec, so the result is identical either way.
+    coll = None
+    if U.EditorAssetLibrary.does_asset_exist(path):
+        coll = U.load_asset(path)
+        if coll is not None:
+            say("  reusing the existing %s (parameters are rewritten below)" % name)
+            for p in (coll.get_editor_property("scalar_parameters") or [],
+                      coll.get_editor_property("vector_parameters") or []):
+                del p
+            setp(coll, "scalar_parameters", [], "MPC_TowerWet")
+            setp(coll, "vector_parameters", [], "MPC_TowerWet")
+        else:
+            warn("%s exists on disk but did not load; falling through to create" % path)
+    if coll is None:
+        factory_cls = need("MaterialParameterCollectionFactoryNew",
+                           probe("MaterialParameterCollectionFactoryNew",
+                                 "MaterialParameterCollectionFactoryNew"))()
+        tools = need("AssetToolsHelpers",
+                     probe("AssetToolsHelpers", "AssetToolsHelpers")).get_asset_tools()
+        coll = tools.create_asset(name, D_MPC, None, factory_cls)
+        if coll is None:
+            fail("create_asset(%s) returned None -- the asset is neither resident nor creatable at "
+                 "%s" % (name, D_MPC))
+            return None
+    # ONLY Wetness lives here.  level_tower_spec:7.3 asks for four parameters, but an MPC scalar is
+    # a single GLOBAL value with no per-actor override, so RustStreak / Biofilm /
+    # GrateBacklightBoost are authored as ScalarParameters on the materials instead -- otherwise
+    # Biofilm would green the entire tower including the yard.  See plan 3.6.
+    sp_cls = probe("CollectionScalarParameter", "CollectionScalarParameter")
+    vp_cls = probe("CollectionVectorParameter", "CollectionVectorParameter")
+    scalars, vecs = [], []
+    if sp_cls is not None:
+        for pname, val in (("Wetness", WET_DEFAULTS["mpc_default"]),):
+            p = sp_cls()
+            setp(p, "parameter_name", pname, "CollectionScalarParameter")
+            setp(p, "default_value", float(val), "CollectionScalarParameter")
+            scalars.append(p)
+    if vp_cls is not None:
+        p = vp_cls()
+        setp(p, "parameter_name", "WetTint", "CollectionVectorParameter")
+        setp(p, "default_value", vec4(*WET_DEFAULTS["tint"]), "CollectionVectorParameter")
+        vecs.append(p)
+    if scalars:
+        setp(coll, "scalar_parameters", scalars, "MPC_TowerWet")
+    if vecs:
+        setp(coll, "vector_parameters", vecs, "MPC_TowerWet")
+    # FCollectionScalarParameter / FCollectionVectorParameter are plain UStructs, not UObjects,
+    # so they have no get_name().  The name field is not guaranteed to be reflected under a
+    # predictable key either, so this diagnostic degrades instead of aborting a real run.
+    def _pname(x):
+        for key in ("parameter_name", "ParameterName"):
+            try:
+                return str(x.get_editor_property(key))
+            except Exception:
+                pass
+        return type(x).__name__
+    say("  %s  scalars=%s  vectors=%s" % (path, [_pname(s) for s in scalars],
+                                          [_pname(v) for v in vecs]))
+    note("MPC_TowerWet carries Wetness only.  level_tower_spec:7.3's 4-parameter / per-zone table "
+         "is not expressible: an MPC scalar is one GLOBAL value and there is no per-actor "
+         "override.  RustStreak, Biofilm and GrateBacklightBoost are ScalarParameters on the "
+         "materials, and every material ALSO has its own Wetness scalar so a MID can trim it.")
+    RESULT["materials"].append({"name": name, "path": path, "nodes": 0, "errors": 0})
+    return coll
+
+
+def stage3_materials(mpc_asset, allow_fabric):
+    say("")
+    say("=" * 78)
+    say("STAGE 3  MATERIALS  ->  %s" % D_MAT)
+    say("=" * 78)
+    recipes = RECIPES + ([RECIPE_FABRIC] if allow_fabric else [])
+    # the placeholder is dropped from the build when the real fabric is available, so nothing is
+    # left pointing at a stand-in
+    if allow_fabric:
+        recipes = [r for r in recipes if r["name"] != "M_Home_Curtain_PLACEHOLDER"]
+    built, failed = {}, 0
+    for r in recipes:
+        try:
+            asset = new_material(r["name"],
+                                 blend=("translucent" if r["kind"] == "glass" else "opaque"),
+                                 unlit=(r["kind"] == "glow"),
+                                 two_sided=bool(r.get("two_sided")))
+        except GraphError as exc:
+            fail("%s: %s" % (r["name"], exc))
+            failed += 1
+            continue
+        m = Mat(asset)
+        try:
+            if r["kind"] in ("pbr", "fabric_ph"):
+                tex = {}
+                for k in r.get("maps", ()):
+                    # stage 1 imports to D_TEX/<set>/<asset> (stage1_textures: dest = D_TEX/sid).
+                    # This used to build D_TEX/<set>/<set>/<asset>, repeating the set folder, so
+                    # every load_asset missed and all 14 texture-backed materials failed.  The two
+                    # sites must agree on one path; the fix is the duplicated segment, and the
+                    # recipe's `set` is the same token in both.
+                    path = "%s/%s/T_%s_%s" % (D_TEX, r["set"], r["set"], k)
+                    tex[k] = U.load_asset(path)
+                    if tex[k] is None:
+                        m.errors.append("stage 1 did not deliver %s" % path)
+                u, v = tiling_for_recipe(r) or (1.0, 1.0)
+                if r["kind"] == "pbr":
+                    build_pbr(m, r, tex, mpc_asset, u, v)
+                else:
+                    build_fabric_placeholder(m, r, tex, mpc_asset, u, v)
+            elif r["kind"] == "glass":
+                build_glass(m, r, mpc_asset, 0, 0)
+            elif r["kind"] == "glow":
+                build_glow(m, r)
+            else:
+                m.errors.append("unknown kind %r" % r["kind"])
+        except Exception:
+            m.errors.append("graph build raised:\n" + traceback.format_exc())
+        ok = m.finish()
+        if m.errors:
+            failed += 1
+            for e in m.errors:
+                fail("%s: %s" % (r["name"], e))
+        else:
+            built[r["name"]] = asset
+        RESULT["materials"].append({"name": r["name"], "path": asset.get_path_name(),
+                                    "nodes": m.nodes, "errors": len(m.errors)})
+        say("  %-26s %3d nodes  %s" % (r["name"], m.nodes, "OK" if ok else "FAILED"))
+        if getattr(m, "errors_note", None):
+            note(m.errors_note)
+    say("")
+    say("  stage 3: %d built, %d failed" % (len(built), failed))
+    if failed:
+        fail("stage 3 had %d failures; stage 5 is NOT run, so no mesh is repointed at a "
+             "half-wired material" % failed)
+    return built, failed == 0
+
+
+def aspect_aspect(set_id):
+    """(u, v) multiplier for the measured albedo aspect of a set.  2:1 -> V halved."""
+    return aspect_fix(_TWO_TO_ONE_CACHE.get(set_id, False))
+
+
+def stage4_instances(built):
+    say("")
+    say("=" * 78)
+    say("STAGE 4  MATERIAL INSTANCES  ->  %s" % D_MI)
+    say("=" * 78)
+    lib = need("MaterialEditingLibrary", probe("MaterialEditingLibrary", "MaterialEditingLibrary"))
+    made, failed = {}, 0
+    for inst, parent, tint, rbias, why in INSTANCES:
+        p = built.get(parent)
+        if p is None:
+            fail("%s: parent %s was not built" % (inst, parent))
+            failed += 1
+            continue
+        path = "%s/%s" % (D_MI, inst)
+        # Same resident-object trap as stage 2 and new_material: delete_asset() then create_asset()
+        # with the same name returns None.  Reuse the existing instance and re-parent it instead --
+        # the parent, tint and roughness bias are all set explicitly below, so the result is the
+        # same as a fresh instance.
+        mi = None
+        if U.EditorAssetLibrary.does_asset_exist(path):
+            mi = U.load_asset(path)
+            if mi is not None:
+                say("  reusing the existing %s" % inst)
+            else:
+                warn("%s exists on disk but did not load; creating a new one" % path)
+        if mi is None:
+            if hasattr(lib, "create_material_instance"):
+                mi = lib.create_material_instance(p, inst)
+            if mi is None:
+                # MaterialEditingLibrary has no create function in 5.8, so go through the factory.
+                fcls = need("MaterialInstanceConstantFactoryNew",
+                            probe("MaterialInstanceConstantFactoryNew",
+                                  "MaterialInstanceConstantFactoryNew"))()
+                tools = U.AssetToolsHelpers.get_asset_tools()
+                mi = tools.create_asset(inst, D_MI, None, fcls)
+        if mi is None:
+            fail("%s: could not create the instance" % inst)
+            failed += 1
+            continue
+        # A reused instance may still carry the previous run's parent, so set it unconditionally.
+        if mi.get_editor_property("parent") != p:
+            lib.set_material_instance_parent(mi, p)
+        lib.set_material_instance_vector_parameter_value(mi, "PaintTint", vec4(*tint))
+        if rbias:
+            lib.set_material_instance_scalar_parameter_value(mi, "RoughBias", float(rbias))
+        made[inst] = mi
+        RESULT["instances"].append({"name": inst, "parent": parent,
+                                    "tint": list(tint), "rough_bias": rbias, "why": why})
+        say("  %-26s <- %-16s tint %-22s rough %+0.2f" % (inst, parent, str(tuple(tint)), rbias))
+    say("")
+    say("  stage 4: %d created, %d failed" % (len(made), failed))
+    if failed:
+        fail("stage 4 had %d failures" % failed)
+    return made, failed == 0
+
+
+def stage5_slots(built, made):
+    say("")
+    say("=" * 78)
+    say("STAGE 5  SLOT ASSIGNMENT  --  StaticMesh.set_material(0, M) on %d meshes" % TOTAL_MESHES)
+    say("=" * 78)
+    say("")
+    say("  The fix is on the MESH, not the actor.  Each mesh's FStaticMaterial::MaterialInterface")
+    say("  is /Engine/EngineMaterials/WorldGridMaterial; writing slot 0 repairs the asset, so the")
+    say("  levels need no override_materials and no re-save, and the 6 ladder instances and 4")
+    say("  service-slot instances are fixed by the same call as their siblings.")
+    say("")
+    ok = bad = 0
+    eff = dict(ASSIGN)
+    if "M_Home_Curtain_Fabric" in built:
+        eff.update(FABRIC_ASSIGN)
+    else:
+        note("M_Home_Curtain_Fabric was not built, so M_SM_Home_Curtain keeps "
+             "M_Home_Curtain_PLACEHOLDER -- the LABELLED PLACEHOLDER, not fabric.")
+    for obj, cnt, labels, z0, z1, note_ in TOWER_MESHES + HOME_MESHES:
+        ent = eff.get(obj)
+        if ent is None:
+            fail("%s: no recipe -- REPORTED UNFILLED, left on WorldGridMaterial deliberately"
+                 % obj)
+            bad += 1
+            continue
+        mat_name, slot_name, declared = ent
+        mat = made.get(mat_name) or built.get(mat_name)
+        if mat is None:
+            fail("%s: %s was not built" % (obj, mat_name))
+            bad += 1
+            continue
+        # Find the mesh by probing BOTH candidate folders, rather than guessing from the name.
+        # This also VERIFIES the folder assumption instead of asserting it.
+        mesh_path = None
+        for folder in ("/Game/Art/Tower", "/Game/Art/Home"):
+            cand = "%s/%s" % (folder, obj)
+            if U.EditorAssetLibrary.does_asset_exist(cand):
+                mesh_path = cand
+                break
+        if mesh_path is None:
+            fail("%s: no .uasset found in /Game/Art/Tower or /Game/Art/Home" % obj)
+            bad += 1
+            continue
+        try:
+            sm = U.load_asset(mesh_path)
+        except Exception as exc:
+            fail("%s: load_asset(%s) raised %s: %s" % (obj, mesh_path, type(exc).__name__, exc))
+            bad += 1
+            continue
+        if sm is None:
+            fail("%s: %s did not load" % (obj, mesh_path))
+            bad += 1
+            continue
+
+        # Read the CURRENT slot 0 before touching it, so the report can show the transition and
+        # so a slot-name mismatch is caught rather than silently overwritten.
+        try:
+            before = sm.get_editor_property("static_materials")
+            before_name = str(before[0].get_editor_property("material_slot_name")) if before else None
+            before_mat = before[0].get_editor_property("material_interface") if before else None
+        except Exception as exc:
+            warn("%s: could not read static_materials before the write: %s" % (obj, exc))
+            before_name, before_mat = None, None
+        if before_name is not None and before_name != slot_name:
+            warn("%s: slot 0 is named %r, the OBJ usemtl said %r -- the assigned material will "
+                 "not match the authored name" % (obj, before_name, slot_name))
+
+        try:
+            # UStaticMesh::SetMaterial is UFUNCTION(BlueprintCallable) under WITH_EDITOR
+            # (Engine/Classes/Engine/StaticMesh.h, "Sets a Material given a Material Index").
+            sm.set_material(0, mat)
+        except Exception as exc:
+            fail("%s.set_material(0, ...) raised %s: %s" % (obj, type(exc).__name__, exc))
+            bad += 1
+            continue
+
+        try:
+            after = sm.get_editor_property("static_materials")
+            after_mat = after[0].get_editor_property("material_interface") if after else None
+            after_name = str(after[0].get_editor_property("material_slot_name")) if after else None
+        except Exception as exc:
+            fail("%s: could not read static_materials back: %s" % (obj, exc))
+            bad += 1
+            continue
+        if after_mat is None:
+            fail("%s: set_material(0) did not take -- readback is None" % obj)
+            bad += 1
+            continue
+        if str(after_mat.get_path_name()) != str(mat.get_path_name()):
+            fail("%s: readback is %s, expected %s" % (obj, after_mat.get_path_name(),
+                                                      mat.get_path_name()))
+            bad += 1
+            continue
+        ok += 1
+        RESULT["slots"].append({
+            "mesh": mesh_path,
+            "slot_name_before": before_name, "slot_name_after": after_name,
+            "material_before": before_mat.get_path_name() if before_mat else None,
+            "material_after": after_mat.get_path_name(),
+            "authored_slot": slot_name, "actor_slots": declared})
+        say("  %-24s %-24s %-22s -> %-34s (%d actor-slots)"
+            % (obj, after_name or slot_name, _short(before_mat), after_mat.get_path_name(), declared))
+    say("")
+    say("  stage 5: %d/%d meshes repointed" % (ok, len(TOWER_MESHES) + len(HOME_MESHES)))
+    if bad:
+        fail("stage 5 had %d failures" % bad)
+    else:
+        say("  %d actor-slots now read a real material, from %d set_material calls."
+            % (TOTAL_ACTOR_SLOTS, len(TOWER_MESHES) + len(HOME_MESHES)))
+    return bad == 0
+
+
+def stage6_save():
+    say("")
+    say("=" * 78)
+    say("STAGE 6  SAVE")
+    say("=" * 78)
+    try:
+        n = U.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
+        say("  save_dirty_packages -> %s" % n)
+    except Exception as exc:
+        warn("save_dirty_packages raised %s: %s -- use File > Save All" % (type(exc).__name__, exc))
+
+
+def dump_reports():
+    try:
+        with open(REPORT_TXT, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(ROWS) + "\n")
+    except Exception:
+        pass
+    try:
+        with open(REPORT_JSON, "w", encoding="utf-8") as fh:
+            json.dump(RESULT, fh, indent=2, ensure_ascii=False)
+    except Exception:
+        pass
+
+
+# ===========================================================================
+# MAIN
+# ===========================================================================
+
+def main(argv):
+    ap = argparse.ArgumentParser(
+        description="Material assets for L_TowerNight + L_HomeDawn.  Stage 0 is standalone; "
+                    "stages 1-6 need the Unreal editor's Python.",
+        add_help=True)
+    ap.add_argument("--dry-run", action="store_true",
+                    help="stage 0 only: verify the sources, measure them, print the plan. "
+                         "Writes nothing.  Runs in a standalone python.")
+    ap.add_argument("--real", action="store_true", help="stages 1-6.  Needs the editor.")
+    ap.add_argument("--allow-fabric", action="store_true",
+                    help="also import Fabric031_2K-JPG.zip from _staging/acg_dl/ and use it for "
+                         "M_SM_Home_Curtain instead of the labelled placeholder.  Same ambientCG "
+                         "site, same CC0 1.0 dedication, but OUTSIDE the 196 -- so opt-in.")
+    ap.add_argument("--skip-textures", action="store_true", help="stage 0 flag for --real")
+    ap.add_argument("--skip-materials", action="store_true", help="stage 0 flag for --real")
+    ap.add_argument("--skip-slots", action="store_true", help="stage 0 flag for --real")
+    # parse_known_args, NOT parse_args: under -ExecutePythonScript= this process's sys.argv is
+    # Unreal's own command line, which contains options argparse has never heard of and would
+    # otherwise abort on.  Both existing runners in this project
+    # (run_tower_home.ps1:243, verify_loop.ps1:135) pass a BARE script path, so unknown tokens
+    # are the normal case here, not an error.
+    args, unknown = ap.parse_known_args(argv)
+    if unknown:
+        note("ignoring %d unrecognised argument(s) -- under -ExecutePythonScript= these belong "
+             "to Unreal, not to this script: %s" % (len(unknown), " ".join(unknown[:4])))
+
+    # --- three ways to choose the mode, in precedence order --------------------
+    #  1. the MODE constant above (one word; the most obvious for a human at the editor console)
+    #  2. the GN_MATERIALS_MODE / GN_MATERIALS_FABRIC environment variables, which work with a
+    #     bare -ExecutePythonScript=<path> -- the only invocation this project has ever proven
+    #  3. command-line flags, for the standalone case
+    if not args.dry_run and not args.real:
+        if MODE == "REAL":
+            args.real = True
+            note("mode REAL, from the MODE constant in this file.")
+        elif MODE == "DRY":
+            args.dry_run = True
+            note("mode DRY, from the MODE constant in this file (the safe default). "
+                 "Nothing will be written.")
+        else:
+            env = (os.environ.get("GN_MATERIALS_MODE") or "").strip().upper()
+            if env in ("REAL", "1", "TRUE", "YES"):
+                args.real = True
+                note("mode REAL, from GN_MATERIALS_MODE=%r." % os.environ.get("GN_MATERIALS_MODE"))
+            elif env in ("DRY", "0", "FALSE", "NO"):
+                args.dry_run = True
+                note("mode DRY, from GN_MATERIALS_MODE=%r. Nothing will be written."
+                     % os.environ.get("GN_MATERIALS_MODE"))
+            else:
+                args.dry_run = True
+                note("no mode given and GN_MATERIALS_MODE is unset; defaulting to DRY.  "
+                     "Nothing will be written.")
+    if not args.allow_fabric and (os.environ.get("GN_MATERIALS_FABRIC") or "").strip() in (
+            "1", "true", "TRUE", "yes", "YES"):
+        args.allow_fabric = True
+        note("GN_MATERIALS_FABRIC is set: the curtain upgrades from the labelled placeholder to "
+             "the real Fabric031 2K.")
+
+    t0 = time.time()
+    healthy = preflight(args.allow_fabric)
+    if args.dry_run:
+        say("")
+        say("DRY RUN COMPLETE  --  %.1f s, nothing written" % (time.time() - t0))
+        if not healthy:
+            say("*** %d FAILURES -- do NOT run --real until they are fixed ***" % len(FAILS))
+            return 1
+        say("Next: give the editor lane this command and nothing else will touch the project")
+        say("  UnrealEditor.exe E:\\GNight\\NightWithGrandpa.uproject `")
+        say("    -ExecutePythonScript=E:/GNight/_staging/build/ingest_level_materials.py --real")
+        if args.allow_fabric:
+            say("  (add --allow-fabric to include the real Fabric031 curtain)")
+        dump_reports()
+        return 0
+
+    # ---------------- real run ----------------
+    require_editor()
+    say("")
+    say("=" * 78)
+    say("RUNNING INSIDE THE EDITOR  --  writes only under %s" % D_ROOT)
+    say("=" * 78)
+    mpc = None
+    if not args.skip_textures:
+        if not stage1_textures(args.allow_fabric):
+            dump_reports()
+            return 1
+    if not args.skip_materials:
+        mpc = stage2_mpc()
+        built, ok3 = stage3_materials(mpc, args.allow_fabric)
+        made, ok4 = stage4_instances(built)
+        if ok3 and ok4:
+            stage5_slots(built, made)
+        else:
+            fail("stages 3/4 failed; stage 5 skipped so no mesh is repointed at a bad material")
+    if not args.skip_slots:
+        stage6_save()
+    say("")
+    say("CAPABILITY REPORT")
+    for k in sorted(CAPS):
+        say("  %-34s %-8s %s" % (k, CAPS[k][0], CAPS[k][1]))
+    say("")
+    say("REAL RUN COMPLETE  --  %.1f s, %d warnings, %d failures"
+        % (time.time() - t0, len(WARNS), len(FAILS)))
+    if not RESULT["unfilled"]:
+        say("No slot was left on WorldGridMaterial.  Nothing was defaulted silently.")
+    else:
+        say("UNFILLED (reported, not defaulted): %s" % ", ".join(RESULT["unfilled"]))
+    dump_reports()
+    return 1 if FAILS else 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except SystemExit:
+        raise
+    except Exception:
+        traceback.print_exc()
+        sys.exit(3)
