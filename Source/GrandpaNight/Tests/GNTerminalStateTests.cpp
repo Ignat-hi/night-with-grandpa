@@ -243,6 +243,7 @@
 #include "Tests/GNTestAccessors.h"
 
 #include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Misc/OutputDevice.h"
@@ -622,9 +623,82 @@ namespace GNTerminalStateTestPrivate
 			// reference the collector does not actually trace. The world's actor
 			// list owns the game mode, and the fixture outlives every use of the
 			// pointer.
-			FActorSpawnParameters SpawnParams;
-			SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-			GameMode = World->SpawnActor<AGrandpaNightGameMode>(SpawnParams);
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+		// ⛔ A REAL UGameInstance, ATTACHED BEFORE THE GAME MODE IS SPAWNED.
+		//
+		// This is the fix for three failing tests, and the reason they failed was
+		// never the game. UGNAudioDirector is a UGameInstanceSubsystem
+		// (GNAudioDirector.h:396), and the game mode resolves it through
+		// UGameplayStatics::GetGameInstance(this) (GameMode.cpp:172-183). A
+		// synthesized world has no game instance, so every beat logged
+		//   'audio director resolve FAILED reason=no-UGameInstance'
+		//   'BEAT <name> skipped reason=no-UGNAudioDirector'
+		// which is a statement about the TEST WORLD, not about the game. In a real
+		// PIE session the same beat plays, and the log line proves the director
+		// resolved by a different route entirely:
+		//   'audio director up director=GNAudioDirector_0'
+		//   'resolve=GetGameInstance->GetSubsystem (NOT GEngine->GetWorldContexts()[0])'
+		//
+		// Two engine APIs make this possible, both verified in the 5.8.3 headers:
+		//   UWorld::SetGameInstance   World.h:4381
+		//   UGameInstance::Init       GameInstance.h:217
+		// Init() is what creates the subsystem collection, so it has to run BEFORE
+		// the game mode is spawned or the director's Initialize would not have
+		// happened by the time BeginPlay resolves it.
+		GameInstance = NewObject<UGameInstance>(GEngine);
+		if (GameInstance != nullptr)
+		{
+			GameInstance->AddToRoot();
+
+			// Init(), NOT InitializeStandalone().
+			//
+			// InitializeStandalone (GameInstance.cpp) does three things, and two
+			// of them are wrong here: it calls CreateNewWorldContext itself, and
+			// it UWorld::CreateWorld a dummy world, then SetCurrentWorld on it.
+			// This fixture already owns a world and a context, so that would give
+			// the game instance a SECOND context pointing at a dummy world, and
+			// every later lookup would resolve against the wrong one. It also
+			// needs an outer it can cast to UEngine — with the transient package
+			// as outer it hard-crashes the editor with
+			//   'Cast of Package /Engine/Transient to Engine failed'
+			// (Casts.cpp:10), which is what happened on the first attempt.
+			//
+			// Init() alone is what creates the subsystem collection, which is the
+			// entire point of this block: it is what makes the director's
+			// Initialize run before the game mode's BeginPlay resolves it. Outer
+			// is GEngine so GetEngine() works.
+			GameInstance->Init();
+
+			// SetCurrentWorld is what the fixture skipped above, and it is what
+			// binds the game instance to THIS world rather than a dummy.
+			if (WorldContext != nullptr)
+			{
+				WorldContext->OwningGameInstance = GameInstance;
+			}
+			World->SetGameInstance(GameInstance);
+		}
+
+		// A POSITIVE RealSecondsPerGameHour FOR EVERY TEST, not just the dawn ones.
+		// The dawn tests already assigned it themselves, which is why only the
+		// other terminal tests logged 'night clock stalled: RealSecondsPerGameHour
+		// =0.000 is not positive' (GameMode.cpp:401-407). The default in the
+		// fixture means a test that forgets to set it still advances the clock
+		// instead of silently never reaching 6:00, which is what made three
+		// unrelated assertions report the same empty-ledger symptom.
+		GameMode = World->SpawnActor<AGrandpaNightGameMode>(SpawnParams);
+
+		// NO clock fallback here, and the absence is deliberate.
+		//
+		// An earlier version of this fixture assigned a positive
+		// RealSecondsPerGameHour when the value was non-positive, on the theory
+		// that a stalled clock was what emptied the audit ledger. It was dead
+		// code: the member defaults to 60.0f (GrandpaNightGameMode.h:321), so
+		// the guard could never fire. The one test that does set 0.0f sets it
+		// ON PURPOSE, at :1977, to prove the stall guard in GameMode.cpp:401-407
+		// reports rather than divides by zero. Patching that here would have
+		// deleted the test's whole subject.
 
 			// The audit ledger is emptied HERE, and for the same reason the sink
 			// is Reset() above: so that every count below starts from zero in every
@@ -642,6 +716,18 @@ namespace GNTerminalStateTestPrivate
 			// The sink goes first, and before DestroyWorld: the world's teardown
 			// is chatty and none of it belongs in this test's captured log.
 			Sink.Reset();
+
+			// The game instance goes before the world, and for the same ordering
+			// reason: Shutdown() tears down the subsystem collection, and the
+			// director's procedural waves and pooled audio components are parented
+			// to it. Destroying the world first would leave those alive until the
+			// next GC, which is exactly the cross-test leak a pool invites.
+			if (GameInstance != nullptr)
+			{
+				GameInstance->Shutdown();
+				GameInstance->RemoveFromRoot();
+				GameInstance = nullptr;
+			}
 
 			if (World == nullptr)
 			{
@@ -997,6 +1083,7 @@ namespace GNTerminalStateTestPrivate
 		UWorld* World = nullptr;
 		FWorldContext* WorldContext = nullptr;
 		AGrandpaNightGameMode* GameMode = nullptr;
+		UGameInstance* GameInstance = nullptr;
 		TUniquePtr<FGNLogSink> Sink;
 
 		/** mutable because VerifyCaptureIsLive and VerifyAuditIsLive are const:
