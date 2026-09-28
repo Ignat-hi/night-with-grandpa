@@ -603,6 +603,55 @@ private:
 	/** Queues JumpscareStingerClip on the project's audio director. */
 	void PlayJumpscareStinger();
 
+	// =========================================================================
+	// Audio beat wiring — ADDED 2026-09-28
+	//
+	// What this class does NOT do is the point. It owns the night clock and the
+	// chase state machine, and those are the only two places in the game where a
+	// beat fires on a schedule rather than in response to a player action, so
+	// they are the only two this class is allowed to trigger audio from. Every
+	// other beat is either player-driven (a footstep, a torch click) or
+	// enemy-driven (his steps, his voice), and those call sites belong to
+	// AGNCharacter and AGNThreat — neither of which this wave may edit. The
+	// exact required change in each is in the audio report; the beats they need
+	// already exist in UGNAudioPlayMap and are reachable from Blueprint today.
+	//
+	// Each helper is a thin forward: it resolves a beat and fires it. No audio
+	// decision — trim, bus, crossfade, voice choice — lives in this file, because
+	// the moment it does, the trigger map is no longer the single place a design
+	// beat can be read from.
+	// =========================================================================
+
+	/**
+	 * The night clock's audible half. GDD.md:49 makes the scale and the
+	 * on-screen clock the night's only progress bar, and row 1 of the coverage
+	 * matrix records seven boundaries with nothing attached.
+	 *
+	 * Hour 0 gets HourZeroMark (ignat_03, "just six hours till dawn" — the one
+	 * line in the pack that is about the clock). Later hours get HourMark, which
+	 * is currently SILENT and says so in the log: there is no clock-tick asset
+	 * in any lane, and faking one out of an unrelated prop would be worse than
+	 * the gap.
+	 */
+	void PlayNightClockBeat(int32 Hour);
+
+	/**
+	 * The chase's music. GDD.md:173 wants "heartbeat-музыка" for CHASE_1 and
+	 * GDD.md:174 a vertical climb for CHASE_2; the cues exist and until now
+	 * nothing in the engine could reach Audio/Music/ at all.
+	 */
+	void PlayChaseMusicBeat(EGNChaseBeat Beat);
+
+	/**
+	 * The other half of a chase, and the fail state. GDD.md:51 designs death to
+	 * end in silence, so an ESCAPE stops the music and a CAPTURE fires
+	 * DeathSilence, which plays nothing on purpose.
+	 */
+	void PlayChaseResolveBeat(EGNChaseOutcome Outcome);
+
+	/** The win stinger. GDD.md:53. */
+	void PlayWinBeat();
+
 	/**
 	 * True when there is no world, or the world is being dismantled.
 	 *

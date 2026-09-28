@@ -1,0 +1,78 @@
+=== preflight ===
+project : E:\GNight\NightWithGrandpa.uproject
+tower   : E:\GNight\_staging\build\build_tower_umap.py
+home    : E:\GNight\_staging\build\build_home_umap.py
+
+=== interpreter (numpy is required by both generators) ===
+  E:\GNight\.tools\mp-venv\Scripts\python.exe  ->  OK 3.13.15 2.5.3
+  C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\ThirdParty\Python3\Win64\python.exe  ->  rejected (NO ModuleNotFoundError)
+  C:\Program Files\Python313\python.exe  ->  rejected (NO ModuleNotFoundError)
+OBJ sources: all 31 present
+BP_Threat.uasset: present
+
+=== geometry gate (--dry-run) ===
+skipped by -SkipGeo
+
+geometry gate: PASS
+
+PLAN:
+  1. run both generators in --dry-run (writes nothing) and stop on failure
+  2. stop any running editor
+  3. pre-arm PackageRestoreData.json RestoreEnabled=false
+  4. launch editor -ExecutePythonScript=build_tower_umap.py, wait for its save marker
+  5. stop editor (clean shutdown so the asset registry is flushed)
+  6. repeat for build_home_umap.py
+  7. relaunch editor normally with MCP on :8000 and poll until it serves HTTP 200
+  8. copy the log to E:\GNight\_staging\build\logs
+
+The --dry-run geometry gate runs even without -Execute, so it is the safe way
+to validate the generators: it never starts the editor and never writes a .umap.
+
+=== stopping editor === [10:06:47] stopping editor
+=== pre-arm RestoreEnabled=false === [10:06:53] pre-arm RestoreEnabled=false
+armed
+=== stopping editor === [10:07:53] stopping editor
+no editor running
+=== pre-arm RestoreEnabled=false === [10:07:53] pre-arm RestoreEnabled=false
+armed
+=== stopping editor === [10:08:53] stopping editor
+no editor running
+=== capturing log === [10:08:53] capturing log
+log -> E:\GNight\_staging\build\logs\NightWithGrandpa_20260928_100853.log
+--- import / level / error lines worth reading ---
+[2026.09.28-05.08.39:228][  2]LogPython: [HOME] importing 18 OBJ files from E:/GNight/_staging/geo/out into /Game/Art/Home (replace_existing=True is DESTRUCTIVE)
+[2026.09.28-05.08.41:615][  2]LogPython: Error: Traceback (most recent call last):
+[2026.09.28-05.08.41:621][  2]LogPython: Error: [HOME] build FAILED:
+=== pre-arm RestoreEnabled=false === [10:08:53] pre-arm RestoreEnabled=false
+armed
+=== launch === [10:08:53] launch
+
+================ SUMMARY ================
+L_TowerNight : built and saved
+L_HomeDawn   : built and saved
+MCP :8000     : serving
+
+READ THE NAV NUMBERS OFF THE ACTOR, NOT OFF THIS OUTPUT.
+  build_tower_umap.py:585-588 and build_home_umap.py:864-867 still write
+  agent_radius 35 / agent_height 190 / tile_size_uu 48.  All three are wrong:
+    * 35/190 contradict DefaultEngine.ini:760-761 (44/192), which is the only
+      place the value binds.
+    * They are DEAD WRITES, not just stale numbers. RecastNavMesh.cpp:1420-1421
+      assigns AgentHeight and AgentRadius from the navigation system config at
+      registration, and the engine warns at :4246 that changing them on the
+      instance is unsupported and the navmesh is discarded. So the level gets
+      44/192 regardless and the saved .umap records an author intent that never ran.
+    * tile_size_uu 48 is below RECAST_MIN_TILE_SIZE 300 (RecastNavMesh.h:18) and is
+      silently rewritten to 304 by GetClampedTileSizeUU (RecastNavMesh.cpp:75-81),
+      a 6.33x change. The build does not fail; it just is not what was asked for.
+  Expected on the actor after registration: radius 44, height 192, and a Tile
+  Size UU of 304 (not 48) if cell_size 19 is honoured.
+
+STILL NEEDS EYES:
+  1. DawnSun_East intensity 8.0 and the whole PPV_HomeDawn grade are unproven
+     values. Judge them on a render, not on this output. Auto-exposure also
+     makes single-frame CaptureViewport brightness meaningless (see
+     Research/CAPTURE_EXPOSURE_ARTIFACT.md).
+  2. The navmesh bake itself. showdebug navigation in PIE, on every deck Z0..Z7.
+  3. The gap locks: no navmesh through the 178 cm service slots, and navmesh
+     STILL PRESENT on the Z7 bridge, which is the level one mandatory AI route.

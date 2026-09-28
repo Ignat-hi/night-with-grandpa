@@ -1,0 +1,17 @@
+  [PASS] T-A 24-bit sign extension exact                7 probes incl 0x800000/0xFFFFFF, max err 0
+  [PASS] T-A probe reads 0.000 dBFS not +6.02           peak 0.000000000 dBFS
+  [PASS] T-B 8 kHz @ -2.25 dBFS (peak between samples)  sample -3.499  true -2.250 dBTP  gap +1.249 (want +1.25 / -2.25)
+  [PASS] T-B 200 Hz @ -1.00 dBFS (nothing between)      sample -1.000  true -1.000 dBTP  gap +0.000 (want +0.00 / -1.00)
+  [PASS] T-B 3 kHz @ -6.00 dBFS, 90 deg phase           sample -6.000  true -6.000 dBTP  gap +0.000 (want +0.00 / -6.00)
+  [PASS] T-B2 crest offset 0.00 sample                  sample -6.000 dBFS (gap +0.00 dB)  true -6.000 dBTP  (want -6.000)
+  [PASS] T-B2 crest offset 0.10 sample                  sample -6.001 dBFS (gap +0.00 dB)  true -6.000 dBTP  (want -6.000)
+  [PASS] T-B2 crest offset 0.25 sample                  sample -6.005 dBFS (gap +0.00 dB)  true -6.000 dBTP  (want -6.000)
+  [PASS] T-B2 crest offset 0.40 sample                  sample -6.012 dBFS (gap +0.01 dB)  true -6.000 dBTP  (want -6.000)
+  [PASS] T-B2 crest offset 0.50 sample                  sample -6.019 dBFS (gap +0.02 dB)  true -6.000 dBTP  (want -6.000)
+  [PASS] T-B3 997 Hz over 249 cycles (non-periodic)     reads -5.999 dBTP, 0.00 dB above its -6.000 dBFS amplitude -- ring, not signal
+  [PASS] T-C chunked==single-block, ch1                 single -1.3306  chunked(8-blk) -1.3305 dBTP  delta 0.00015 dB
+  [PASS] T-C chunked==single-block, ch2                 single 0.2836  chunked(8-blk) 0.2836 dBTP  delta -0.00000 dB
+  [PASS] T-D 4x..64x converge (3 s, real music)         4x -13.376 8x -13.376 16x -13.376 32x -13.376 64x -13.376  spread 0.0002 dB
+  [PASS] T-E gain applied exactly                       before 0.0334  after -5.0896  delta -5.1230 dB (applied -5.123)
+  [PASS] T-F 16-bit write/read shape                    bits=16 shape=(2880000, 2)
+  [selfcheck] ALL PASS

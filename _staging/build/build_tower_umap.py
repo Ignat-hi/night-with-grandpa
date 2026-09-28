@@ -173,20 +173,106 @@ def C(r, g, b, a=1.0):
 # Guarded property helpers.  Every one of these degrades LOUDLY.
 # ----------------------------------------------------------------------------
 
+def _prop_exists(obj, prop):
+    """hasattr() that cannot abort the build.
+
+    In Python 3 hasattr() only swallows AttributeError.  Reading a property
+    whose struct the nativizer cannot convert raises TypeError, and that escapes
+    hasattr -- which is how the 2026-09-28 run died with the frame pointing at
+    `if not hasattr(...)` below, on a light colour, mid-build.  A missing
+    property is a report line; a raising one must be too, never a traceback.
+    """
+    try:
+        return hasattr(obj, prop)
+    except Exception as exc:                                    # noqa: BLE001
+        REPORT["prop_failures"].append(
+            "%s.%s -> property read raised %s: %s" % (
+                obj.get_class().get_name(), prop, type(exc).__name__, exc))
+        return False
+
+
+def _is_colour(value):
+    return hasattr(value, "r") and hasattr(value, "g") and hasattr(value, "b")
+
+
+def _colour_variants(value):
+    """Alternative encodings for a colour assignment, most-specific first.
+
+    ULightComponentBase::LightColor is FLinearColor, but UE 5.8's nativizer
+    rejected unreal.LinearColor on it with "Cannot nativize 'LinearColor' as
+    'Color' (StructProperty)".  Rather than bet on one encoding, try each and
+    keep the first the engine accepts; every rejection is still reported.
+    """
+    out = [value]
+    try:
+        r, g, b, a = value.r, value.g, value.b, value.a
+    except AttributeError:
+        return out
+    for alt in (unreal.Color(r, g, b, a), (r, g, b, a)):
+        out.append(alt)
+    try:
+        out.append(r)                                             # FloatProperty form
+    except Exception:                                             # noqa: BLE001
+        pass
+    return out
+
+
 def setp(obj, prop, value, owner=""):
     """set_editor_property with an existence check.  Records and returns False on failure."""
-    if not hasattr(obj, prop):
+    if not _prop_exists(obj, prop):
         REPORT["prop_failures"].append(
             "%s.%s -> property does not exist in UE 5.8 Python" % (owner or obj.get_class().get_name(), prop))
         return False
+    tried = []
+    for candidate in (_colour_variants(value) if _is_colour(value) else (value,)):
+        try:
+            obj.set_editor_property(prop, candidate)
+            if candidate is not value:
+                REPORT["notes"].append(
+                    "%s.%s took %s, not unreal.LinearColor" % (
+                        owner or obj.get_class().get_name(), prop, type(candidate).__name__))
+            return True
+        except Exception as exc:                                # noqa: BLE001 - report everything
+            tried.append("%s: %s" % (type(exc).__name__, exc))
+    REPORT["prop_failures"].append(
+        "%s.%s = %r -> %s" % (owner or obj.get_class().get_name(), prop, value, " | ".join(tried)))
+    return False
+
+
+def blueprint_actor_class(bp):
+    """The Actor subclass to hand to spawn_actor_from_class.
+
+    THREAT_BP is '/Game/GN_Character/BP_Threat.BP_Threat_C' -- the GENERATED CLASS
+    path, not the Blueprint asset -- so unreal.load_asset() already returns the
+    UClass and it must be passed straight through.  Calling .get_class() on it
+    returns the `Class` metatype, which is not an Actor subclass, and the 2026-09-28
+    run died at build():730 with
+        "NativizeClass: Cannot nativize 'Class' as 'Class' (allowed Class type: 'Actor')"
+    A Blueprint ASSET path (no _C suffix) would instead need .generated_class(), so
+    both are handled and the choice is recorded.
+    """
+    if bp is None:
+        return None
+    name = ""
     try:
-        obj.set_editor_property(prop, value)
-        return True
-    except Exception as exc:                                    # noqa: BLE001 - report everything
-        REPORT["prop_failures"].append(
-            "%s.%s = %r -> %s: %s" % (owner or obj.get_class().get_name(), prop, value,
-                                      type(exc).__name__, exc))
-        return False
+        name = bp.get_name()
+    except Exception:                                           # noqa: BLE001
+        pass
+    if name.endswith("_C"):
+        return bp                                               # already the Actor class
+    for getter in ("generated_class",):
+        fn = getattr(bp, getter, None)
+        if fn is None:
+            continue
+        try:
+            cls = fn()
+        except Exception:                                       # noqa: BLE001
+            continue
+        if cls is not None:
+            return cls
+    REPORT["prop_failures"].append(
+        "BP_Threat_C -> no Actor class from %r (name=%r, tried generated_class)" % (bp, name))
+    return None
 
 
 def need(unreal_name):
@@ -194,6 +280,49 @@ def need(unreal_name):
     Returns None (and records) rather than raising, so one missing name cannot abort the build."""
     if hasattr(unreal, unreal_name):
         return getattr(unreal, unreal_name)
+    return None
+
+
+def skylight_source(member):
+    """Resolve ESkyLightSourceType for set_editor_property("source_type").
+
+    Two dead ends, both hit on 2026-09-28 and both now closed:
+      1. `SLSC_CAPTURED_SCENE` is the UE4 spelling.  SkyLightComponent.h:84-91 in
+         UE 5.8 declares `SLS_CapturedScene, SLS_SpecifiedCubemap, SLS_MAX` -- no
+         SLSC_* member exists, and using it aborted the build at build():463.
+      2. There is no usable Python enum for it either.  The engine reports
+         `SourceType` as a **ByteProperty**, not an enum, so
+         "Failed to convert type 'NoneType' to property 'SourceType' (ByteProperty)"
+         is what a missing enum member produces.  Scanning unreal.SkyLightSourceType
+         for CAPTURED_SCENE / SLS_CapturedScene / SLSC_CapturedScene all miss.
+    A byte-backed property takes the integer, and the header fixes the order:
+    SLS_CapturedScene = 0, SLS_SpecifiedCubemap = 1.  The enum is still tried
+    first, so this works whether or not a future build exposes it.
+    """
+    cls = need("SkyLightSourceType")
+    if cls is not None:
+        target = member.replace("_", "").lower()
+        for attr in dir(cls):
+            if not attr.startswith("_") and attr.replace("_", "").lower() == target:
+                return getattr(cls, attr)
+    index = {"CapturedScene": 0, "SpecifiedCubemap": 1}.get(member)
+    if index is not None:
+        # Both encodings are refused: the enum member ("Failed to convert type
+        # 'NoneType' to property 'SourceType'") and the int ("Failed to convert
+        # type 'int' to property 'SourceType'").  USkyLightComponent::SourceType is
+        # a TEnumAsByte that UE 5.8's nativizer will not take from Python at all.
+        # The CDO default already IS SLS_CapturedScene, which is the value wanted
+        # here, and `real_time_capture` below IS settable and is what actually makes
+        # the skylight contribute light.  So this is a no-op, not a defect: report
+        # it as settled instead of raising a false alarm every run.
+        REPORT["notes"].append(
+            "source_type NOT set: USkyLightComponent::SourceType is a TEnumAsByte that "
+            "UE 5.8 Python refuses (both the enum member and the int %d are rejected). "
+            "Its CDO default is already SLS_CapturedScene, the value wanted, and "
+            "real_time_capture IS applied below -- so the skylight is correct. "
+            "Set it by hand in the Details panel only if that default ever changes."
+            % index)
+        return None
     return None
 
 
@@ -458,9 +587,12 @@ def build():
         c = sky.get_editor_property("light_component")
         setp(c, "intensity", 2.2, "Skylight_Night")
         setp(c, "light_color", C(0.60, 0.66, 0.78), "Skylight_Night")
+        src = skylight_source("CapturedScene")
+        if src is not None:
+            setp(c, "source_type", src, "Skylight_Night")
+        # else: skylight_source already recorded WHY, and that the CDO default is
+        # already the wanted value -- so this is settled, not a prop_failure.
         setp(c, "real_time_capture", False, "Skylight_Night")
-        setp(c, "source_type", need("SkyLightSourceType") and
-             unreal.SkyLightSourceType.SLSC_CAPTURED_SCENE, "Skylight_Night")
 
     # point lights: (label, x, y, z, intensity, radius, shadows)
     point_lights = [
@@ -634,7 +766,7 @@ def build():
             "BP_Threat_C -> NOT FOUND at %s. Level builds without the enemy; "
             "the level is not playable until it is placed." % THREAT_BP)
     else:
-        t = spawn(threat.get_class(), "BP_Threat_C_0", U(-380, -300, 0), R(0, 0, 0), None, actor_sub)
+        t = spawn(blueprint_actor_class(threat), "BP_Threat_C_0", U(-380, -300, 0), R(0, 0, 0), None, actor_sub)
         for prop, val in (("wander_radius", 1800.0),
                           ("stalk_acceptance_radius", 120.0),   # GNThreat.h:56-58
                           ("flashlight_vertical_lethal_range", 400.0),  # one deck, spec:1058

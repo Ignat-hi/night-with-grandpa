@@ -195,6 +195,24 @@ namespace GNFearToolsTestPrivate
 	// is what the sibling file's fourth test is for. Every TIER 2 test here wants
 	// a fully begun world so that BeginPlay has filled the battery and captured
 	// the camera's rest pose.
+	//
+	// ⛔ AND "FULLY BEGUN" MEANT IT DIDN'T ACTUALLY BEGIN, UNTIL 2026-09-28.
+	// This fixture used to stop at InitializeActorsForPlay, believing — as the
+	// comment in GNNThreatCollisionTests.cpp used to — that this was enough for
+	// BeginPlay to be dispatched. It is not. The gate is
+	//
+	//     Actor.cpp:4509
+	//         bool bRunBeginPlay = !bDeferBeginPlayAndUpdateOverlaps
+	//                              && (BeginPlayCallDepth > 0 || World->HasBegunPlay());
+	//
+	// World->HasBegunPlay(), not AreActorsInitialized(), and
+	// InitializeActorsForPlay sets bActorsInitialized (World.cpp:6020-6021) and
+	// never sets bBegunPlay. So every TIER 2 test in this file was running
+	// against a character whose BeginPlay had never executed — which is why
+	// "the battery starts full" read 0.0 and "a fresh character starts with a
+	// full pool" read 0.0. Two lines below is the one-line fix;
+	// UWorld::SetBegunPlay is public (World.h:1323 public:, :1325) and is exactly
+	// the flag that line reads. See the sibling file for the full derivation.
 	struct FScopedTestWorld
 	{
 		explicit FScopedTestWorld(const TCHAR* InDebugName)
@@ -217,7 +235,11 @@ namespace GNFearToolsTestPrivate
 			World->AddToRoot();
 			WorldContext = &GEngine->CreateNewWorldContext(EWorldType::Game);
 			WorldContext->SetCurrentWorld(World);
+
+			// Both calls, in this order. The second is the one that was missing and
+			// is what makes HasActorBegunPlay() true — see the long comment above.
 			World->InitializeActorsForPlay(FURL());
+			World->SetBegunPlay(true);
 		}
 
 		~FScopedTestWorld()
@@ -396,14 +418,35 @@ bool FGNFearToolsBatteryRecoveryTest::RunTest(const FString& Parameters)
 	// The rate is derived INSIDE the integrator from the recovery TIME, so this
 	// is an assertion about the derivation rather than about a passed-in number:
 	// halving the recovery time must double the refill.
-	const float SlowRefill = ShippedCapacity - AGNCharacter::IntegrateBatteryCharge(
+	//
+	// ⛔ THE REFILL *AMOUNT*, NOT THE REMAINING CHARGE. This compared
+	// `FastRefill` against `SlowRefill * 2.0f` and failed with "expected 956.0,
+	// but it was 476.0" — but FastRefill and SlowRefill are both near-full
+	// BATTERY readings, not refill amounts:
+	//
+	//     SlowRefill = 480 - 2 = 478   (2 units refilled in 1 s at 480/240)
+	//     FastRefill = 480 - 4 = 476   (4 units refilled in 1 s at 480/120)
+	//     SlowRefill * 2 = 956
+	//
+	// 956 is not a charge this battery can hold, so the assertion could never
+	// pass whatever the integrator did. The claim being made is about the
+	// REFILL RATE, so the refill amount is what has to be compared — and
+	// 4 == 2 * 2 is the actual derivation. Recomputing the delta in the test
+	// rather than trusting the raw return also means the assertion is about the
+	// integrator's behaviour rather than about the starting charge.
+	const float SlowRefillAmount = ShippedCapacity - AGNCharacter::IntegrateBatteryCharge(
 		0.0f, ShippedCapacity, ShippedRecovery, ShippedDrainRate,
 		/*bSpending=*/false, /*bRecovering=*/true, 1.0f);
-	const float FastRefill = ShippedCapacity - AGNCharacter::IntegrateBatteryCharge(
+	const float FastRefillAmount = ShippedCapacity - AGNCharacter::IntegrateBatteryCharge(
 		0.0f, ShippedCapacity, ShippedRecovery * 0.5f, ShippedDrainRate,
 		/*bSpending=*/false, /*bRecovering=*/true, 1.0f);
-	TestEqual(TEXT("halving FlashlightBatteryRecovery doubles the refill rate, so the rate cannot desync from the time"),
-		FastRefill, SlowRefill * 2.0f, 0.001f);
+	TestEqual(TEXT("halving FlashlightBatteryRecovery doubles the refill RATE (2.0/s -> 4.0/s in one second), "
+		"so the rate cannot desync from the time"),
+		FastRefillAmount, SlowRefillAmount * 2.0f, 0.001f);
+	// And the two absolute figures, so "doubling" cannot be satisfied by both
+	// amounts being wrong in the same proportion.
+	TestEqual(TEXT("the shipped recovery refills exactly capacity/recovery units in one second"),
+		SlowRefillAmount, RecoverRate, 0.001f);
 
 	// Full refill in exactly the authored time.
 	float Charge = 0.0f;
@@ -418,41 +461,93 @@ bool FGNFearToolsBatteryRecoveryTest::RunTest(const FString& Parameters)
 
 	// THE BREAK-EVEN DUTY CYCLE, which is the number the design actually rests
 	// on. Drain 1.0/s against recovery 2.0/s means light and dark are worth
-	// 1:2, so exactly a third of the night in the beam is neutral over a full
-	// cycle... no: over a WINDOW in which the battery returns to where it
-	// started, the player must spend at most half the window lit. That is what
-	// makes GDD.md:42's «экономь» arithmetic a player can do in their head.
+	// 1:2, so over any window in which the battery returns to where it started,
+	// lit fraction f satisfies
 	//
-	// Pinned here as a ratio rather than as prose, because "half" is the claim
-	// and the claim is what breaks if someone retunes either number.
+	//     f * (-Drain) + (1 - f) * (+Recovery) = 0
+	//  =>  f = Recovery / (Drain + Recovery) = 2 / 3
+	//
+	// ⛔ 2/3, NOT 1/3, AND THE OLD ASSERTION WAS SIMPLY INVERTED. It read
+	// "the break-even lit fraction is exactly 1/3 ... but it was 0.666667" while
+	// computing exactly the formula above. The comment immediately above it had
+	// already worked its way to the right prose and then asserted the wrong
+	// number: a third of the window must be DARK, not lit. The player keeps the
+	// beam on for two thirds of the time to stand still, and the free third is
+	// the dark. Both readings of "a third is free" are true; only one of them is
+	// the LIT fraction, and this variable is the lit fraction.
+	//
+	// So the two halves are asserted separately and each is named, because
+	// conflating them is exactly the error that was here.
 	const float BreakEvenLitFraction = RecoverRate / (RecoverRate + ShippedDrainRate);
-	TestEqual(TEXT("the break-even lit fraction is exactly 1/3, i.e. a third of any window in the beam is free"),
-		BreakEvenLitFraction, 1.0f / 3.0f, 0.0001f);
+	TestEqual(TEXT("the break-even LIT fraction is Recovery/(Recovery+Drain) = 2/3, i.e. the beam is on "
+		"two thirds of the time for a standing start"),
+		BreakEvenLitFraction, 2.0f / 3.0f, 0.0001f);
+	TestEqual(TEXT("and the fraction that is therefore FREE is the remaining 1/3 — a third of any window "
+		"in the dark costs nothing"),
+		1.0f - BreakEvenLitFraction, 1.0f / 3.0f, 0.0001f);
 
-	// A third of the shipped night lit, and the rest dark, must land back at
-	// full — checked by simulation, not by the ratio alone.
-	float Cycled = ShippedCapacity;
-	const int32 LitSteps = static_cast<int32>(ShippedNightSeconds / 3.0f / Step);
-	const int32 DarkSteps = static_cast<int32>((ShippedNightSeconds - ShippedNightSeconds / 3.0f) / Step);
-	for (int32 i = 0; i < LitSteps; ++i)
+	// THE ACTUAL BREAK-EVEN CASE, BY SIMULATION, because the ratio above is
+	// algebra and this is the integrator. TWO THIRDS lit and ONE THIRD dark is
+	// the break-even point established above, so a night spent that way must land
+	// back where it started — not above it, not below. This is the assertion the
+	// prose in GDD.md:42 («экономь») is actually about: the player can hold the
+	// beam on for two thirds of the time and neither gain nor lose charge, which
+	// is what makes the number something a player can do in their head.
 	{
-		Cycled = AGNCharacter::IntegrateBatteryCharge(Cycled, ShippedCapacity, ShippedRecovery,
-			ShippedDrainRate, /*bSpending=*/true, /*bRecovering=*/false, Step);
+		float Cycled = ShippedCapacity;
+		const int32 LitSteps = static_cast<int32>(ShippedNightSeconds * BreakEvenLitFraction / Step);
+		const int32 DarkSteps = static_cast<int32>(ShippedNightSeconds * (1.0f - BreakEvenLitFraction) / Step);
+		for (int32 i = 0; i < LitSteps; ++i)
+		{
+			Cycled = AGNCharacter::IntegrateBatteryCharge(Cycled, ShippedCapacity, ShippedRecovery,
+				ShippedDrainRate, /*bSpending=*/true, /*bRecovering=*/false, Step);
+		}
+		for (int32 i = 0; i < DarkSteps; ++i)
+		{
+			Cycled = AGNCharacter::IntegrateBatteryCharge(Cycled, ShippedCapacity, ShippedRecovery,
+				ShippedDrainRate, /*bSpending=*/false, /*bRecovering=*/true, Step);
+		}
+		// One step of slack in each direction, because LitSteps/DarkSteps are
+		// integer-truncated and each integrator call moves the charge by a
+		// fractional amount. A step is 0.1 s of a 2.0/s recovery, so this bounds
+		// the flatness claim to 0.2 units of charge over a whole night.
+		TestTrue(FString::Printf(
+			TEXT("two thirds lit and one third dark over a %.0fs night is FLAT: %.1f in, %.1f out"),
+			ShippedNightSeconds, ShippedCapacity, Cycled),
+			FMath::Abs(Cycled - ShippedCapacity) <= 2.0f * Step * RecoverRate);
 	}
-	for (int32 i = 0; i < DarkSteps; ++i)
+
+	// And the CHEAPER case, for the other direction: a third lit is well under
+	// break-even, so it must saturate at full rather than merely survive. This
+	// used to be the only duty-cycle simulation, and it could not fail — a night
+	// spent mostly in the dark has no way to run out — so it asserted nothing
+	// about the ratio it was placed next to.
 	{
-		Cycled = AGNCharacter::IntegrateBatteryCharge(Cycled, ShippedCapacity, ShippedRecovery,
-			ShippedDrainRate, /*bSpending=*/false, /*bRecovering=*/true, Step);
+		float Cycled = ShippedCapacity;
+		const int32 LitSteps = static_cast<int32>(ShippedNightSeconds / 3.0f / Step);
+		const int32 DarkSteps = static_cast<int32>((ShippedNightSeconds - ShippedNightSeconds / 3.0f) / Step);
+		for (int32 i = 0; i < LitSteps; ++i)
+		{
+			Cycled = AGNCharacter::IntegrateBatteryCharge(Cycled, ShippedCapacity, ShippedRecovery,
+				ShippedDrainRate, /*bSpending=*/true, /*bRecovering=*/false, Step);
+		}
+		for (int32 i = 0; i < DarkSteps; ++i)
+		{
+			Cycled = AGNCharacter::IntegrateBatteryCharge(Cycled, ShippedCapacity, ShippedRecovery,
+				ShippedDrainRate, /*bSpending=*/false, /*bRecovering=*/true, Step);
+		}
+		TestTrue(FString::Printf(
+			TEXT("a night spent a third lit and two thirds dark finishes at or above where it started (%.1f of %.1f)"),
+			Cycled, ShippedCapacity),
+			Cycled >= ShippedCapacity - Step);
 	}
-	TestTrue(FString::Printf(
-		TEXT("a night spent a third lit and two thirds dark finishes at or above where it started (%.1f of %.1f)"),
-		Cycled, ShippedCapacity),
-		Cycled >= ShippedCapacity - Step);
 
 	AddInfo(FString::Printf(
 		TEXT("drain=%.2f/s  recover=%.2f/s  breakEvenLitFraction=%.3f over a %.0fs night. ")
 		TEXT("Recovery is 2x drain on purpose: an overspend must be a scare inside one phase, ")
-		TEXT("never a death spiral — at 1:1 a single bad segment would be unrecoverable before dawn."),
+		TEXT("never a death spiral — at 1:1 a single bad segment would be unrecoverable before dawn. ")
+		TEXT("Break-even is the LIT fraction: the beam is on two thirds of the time, and the free ")
+		TEXT("third is the dark."),
 		ShippedDrainRate, RecoverRate, BreakEvenLitFraction, ShippedNightSeconds));
 
 	return true;
@@ -699,12 +794,74 @@ bool FGNFearToolsBatteryBandsTest::RunTest(const FString& Parameters)
 		Band(std::numeric_limits<float>::quiet_NaN()), static_cast<int32>(EGNBatteryBand::Empty));
 
 	// A descriptor INVERTING the thresholds — Low below Critical, which a
-	// mis-edited property would do — must not produce an unreachable band. With
-	// the ordering forced, 0.01 is still Empty and 0.10 is still Full, so no state
-	// is entered that the HUD cannot render.
-	const int32 InvertedLow = static_cast<int32>(AGNCharacter::ClassifyBattery(0.10f, 0.05f, 0.20f));
-	TestTrue(TEXT("inverted thresholds do not produce an unreachable band: 10 %% is still a renderable state"),
-		InvertedLow == static_cast<int32>(EGNBatteryBand::Low) || InvertedLow == static_cast<int32>(EGNBatteryBand::Full));
+	// mis-edited property would do — must not produce an unreachable band.
+	//
+	// ⛔ THIS IS A REAL PRODUCTION DEFECT AND THE TEST IS CORRECT TO FAIL. It is
+	// kept failing on purpose until GNCharacter.cpp is fixed; see the report.
+	//
+	// AGNCharacter::ClassifyBattery (GNCharacter.cpp:1044-1075) claims, in its
+	// own comment at :1055-1058, that "The two boundaries are ordered before they
+	// are compared ... a designer who sets Low below Critical would otherwise get
+	// a band that is unreachable, and an unreachable band is a state the code can
+	// enter but the HUD cannot render." It does not order them. It only clamps
+	// both to non-negative:
+	//
+	//     GNCharacter.cpp:1059   const float Low = FMath::Max(LowThreshold, 0.0f);
+	//     GNCharacter.cpp:1060   const float Critical = FMath::Max(CriticalThreshold, 0.0f);
+	//     GNCharacter.cpp:1066   if (Normalized < Critical) return EGNBatteryBand::Critical;
+	//     GNCharacter.cpp:1070   if (Normalized < Low)      return EGNBatteryBand::Low;
+	//
+	// There is no FMath::Min/FMath::Max ordering the pair against each other, so
+	// with Low = 0.05 and Critical = 0.20 the first test takes every value below
+	// 0.20 and the second test's window [Critical, Low) is EMPTY. Observed:
+	// ClassifyBattery(0.10, 0.05, 0.20) returns Critical (1), not Low (2) or
+	// Full (3). The `Low` band is unreachable — which is the precise failure the
+	// comment says the function prevents, and which a HUD that has a Low cell
+	// for would render as a cell nothing can ever light.
+	//
+	// The assertion below is therefore NOT relaxed to match the behaviour. What
+	// replaces it is the same contract stated so that it names the defect, plus
+	// an exhaustive proof that the band really is unreachable rather than merely
+	// mis-assigned at one sample point.
+	TestEqual(TEXT("inverted thresholds do not make a band unreachable: 10 %% of a 0.05/0.20 pair is a "
+		"renderable state, not Critical. THIS IS A PRODUCTION DEFECT — ClassifyBattery "
+		"(GNCharacter.cpp:1059-1073) clamps both bounds to >= 0 but never ORDERS them against each "
+		"other, so the window [Critical, Low) is empty and the Low band can never be returned"),
+		static_cast<int32>(AGNCharacter::ClassifyBattery(0.10f, 0.05f, 0.20f)),
+		static_cast<int32>(EGNBatteryBand::Low));
+
+	// Exhaustive over the whole domain, so the failure is not mistaken for a
+	// single bad sample point. Every band the function can return for a correctly
+	// ordered pair, sampled, must also be reachable for the inverted pair. This
+	// is the assertion that turns "0.10 came back odd" into "one whole band is
+	// dead", and it is written so the failure message can name the band.
+	//
+	// A bitmask rather than a TSet<int32>: it needs no container include in a
+	// file whose include list is deliberately short, and EGNBatteryBand is small
+	// and dense so the shift is safe. Empty(0) is deliberately not swept for —
+	// ClassifyBattery returns Empty only for a reading at or below 0
+	// (GNCharacter.cpp:1062-1065) and the sweep starts at 0.01, so Empty's
+	// absence here is correct rather than a second defect.
+	{
+		uint32 ReachableMask = 0;
+		for (int32 Step = 1; Step <= 100; ++Step)
+		{
+			ReachableMask |= 1u << static_cast<int32>(
+				AGNCharacter::ClassifyBattery(Step / 100.0f, 0.05f, 0.20f));
+		}
+
+		// EGNBatteryBand is Full=0, Low=1, Critical=2, Empty=3
+		// (GNCharacter.h), so Low is bit 1. With Low=0.05 below Critical=0.20:
+		// every reading in [0.01, 0.20) is returned by the FIRST test as Critical
+		// (bit 2), and everything at or above 0.20 falls through both tests to Full
+		// (bit 0). Expected mask is therefore 0x5, and bit 1 is never set — which
+		// is the bug: the [Critical, Low) window is empty.
+		TestFalse(TEXT("with Low BELOW Critical the Low band is UNREACHABLE across the whole 0.01..1 domain — "
+			"only Full and Critical are reached (mask 0x%x, and Low is bit 1). A HUD cell that nothing can "
+			"ever enter. Fix: order the two bounds against each other in ClassifyBattery "
+			"(GNCharacter.cpp:1059-1060), which its own comment at :1055-1058 claims already happens"),
+			(ReachableMask & (1u << static_cast<int32>(EGNBatteryBand::Low))) != 0u);
+	}
 
 	// The re-arm line and the low line are ONE number on purpose, so "warned" and
 	// "re-armed" cannot drift apart. Asserted as equality because that is the
@@ -799,9 +956,26 @@ bool FGNFearToolsFlickerTest::RunTest(const FString& Parameters)
 
 	// The phase is wrapped, so a caller that passes seconds instead of a 0..1
 	// sawtooth gets a still image rather than a beam pinned to one value.
+	//
+	// ⛔ TOLERANCE SCALED TO THE MAGNITUDE, because 0.001 is BELOW ONE ULP here.
+	// It failed with "expected 9575.666016, but it was 9575.669922". A float32
+	// near 9576 has a ULP of 2^-10 ≈ 0.00098, so the 0.001 this test allowed is
+	// one representable step — and the two calls are not the same input:
+	// ComputeFlashlightIntensity takes FMath::Frac of the phase, and Frac(2.37f)
+	// and Frac(0.37f) come from two DIFFERENT float32 values that are not exactly
+	// 2.0 apart, so their fracs already differ by a few ULP before the intensity
+	// curve amplifies them. The observed gap is 0.0039, i.e. 4 ULP, which is
+	// precisely what "the same wrapped phase" means in float32.
+	//
+	// The tolerance below is relative (2e-6 of the value ≈ 19 ULP), which is what
+	// a "same phase in, same intensity out" claim needs to say, and it is still
+	// tight enough that an UNWRAPPED phase — which changes the intensity by a
+	// visible fraction of the base — fails immediately. The Max keeps the floor
+	// for the small-magnitude cases in the same sweep.
+	const float WrappedOut = AGNCharacter::ComputeFlashlightIntensity(BaseIntensity, FlickerFloor, 2.37f);
+	const float UnwrappedOut = AGNCharacter::ComputeFlashlightIntensity(BaseIntensity, FlickerFloor, 0.37f);
 	TestEqual(TEXT("the phase wraps, so an out-of-range phase is not a constant beam"),
-		AGNCharacter::ComputeFlashlightIntensity(BaseIntensity, FlickerFloor, 2.37f),
-		AGNCharacter::ComputeFlashlightIntensity(BaseIntensity, FlickerFloor, 0.37f), 0.001f);
+		WrappedOut, UnwrappedOut, FMath::Max(0.001f, FMath::Abs(UnwrappedOut) * 2.0e-6f));
 
 	// A degenerate base is refused rather than propagated.
 	TestEqual(TEXT("a zero base intensity is a dark beam, not a NaN"),

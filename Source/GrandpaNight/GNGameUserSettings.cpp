@@ -293,14 +293,49 @@
 
 #include "GNGameUserSettings.h"
 
+// AssetRegistry: the lossy-tier availability probe. Reachable WITHOUT touching
+// GrandpaNight.Build.cs because Engine lists AssetRegistry as a PUBLIC dependency
+// (Engine.Build.cs:98, with Epic's own comment "Here until we update all modules
+// using AssetRegistry to add a dependency on it"), and this module lists Engine
+// as a public dependency — so it is on both the include and the link path.
+// AssetData.h is separate and required: ARFilter.h only forward-declares
+// FAssetData, and TArray<FAssetData> is instantiated below.
+#include "AssetRegistry/AssetData.h"
+#include "AssetRegistry/IAssetRegistry.h"
 #include "AudioDevice.h"
+#include "Components/AudioComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/ConfigCacheIni.h"
+#include "Misc/PackageName.h"
 #include "Scalability.h"
+#include "Sound/SoundWave.h"
+#include "Sound/SoundWaveProcedural.h"
 #include "StreamlineLibraryDLSSG.h"
+
+// ---------------------------------------------------------------------------
+// Audio tier content roots.
+//
+// Defined here, next to the includes, rather than at the foot of the audio
+// section with the code that reads them, so that no other translation unit can
+// observe them uninitialised by calling the inline accessors from a static
+// initialiser of its own.
+//
+// THE RULE IS "same package name, different root": /Game/Audio/SFX/foo and
+// /Game/Audio_Lossy/SFX/foo are the two tiers of one cue. Both roots are named
+// in exactly one place, so a rename is a one-line change rather than a
+// convention that quietly stops matching its content.
+//
+// NEITHER ROOT IS ASSUMED TO EXIST. Content/ currently ships no audio folder at
+// all, and the lossy set is being produced in parallel by another lane, so the
+// lossy root is probed through the asset registry on every query and an absent
+// root simply makes EGN_AudioQuality::Lossy unavailable. The class never assumes
+// a specific path is present and never falls back to one.
+// ---------------------------------------------------------------------------
+const FName UGNGameUserSettings::LosslessAudioRoot(TEXT("/Game/Audio"));
+const FName UGNGameUserSettings::LossyAudioRoot(TEXT("/Game/Audio_Lossy"));
 
 // ---------------------------------------------------------------------------
 // Runtime cvar probe and verified writer.
@@ -1673,6 +1708,17 @@ void UGNGameUserSettings::ApplyNonResolutionSettings()
 	// until they happen to drag the slider again.
 	ApplyMasterLoudness();
 
+	// The audio TIER rides it for the same reason and one more: without this the
+	// persisted EGN_AudioQuality would never be validated against what is
+	// actually importable, so a player who chose Lossy on a machine where the
+	// lossy assets are missing would be told nothing at all and would sit
+	// listening to lossless audio believing they had not. ApplyAudioQuality()
+	// turns exactly that case into a visible refusal through
+	// GetUnappliedCVarNames() at BOOT, not at the moment they happen to drag
+	// the slider — which is the whole difference between a setting that reports
+	// itself and one that does not.
+	ApplyAudioQuality();
+
 	if (bAutoApplyHDROutput)
 	{
 		ApplyHDRSettings();
@@ -1720,6 +1766,21 @@ void UGNGameUserSettings::SetToDefaults()
 	// audio at whatever loudness the player had dialled in. 0 dB = the mix
 	// exactly as REAPER rendered it.
 	MasterLoudnessDb = 0.0f;
+	// ⛔ AND IT MUST NOT LEAVE THE CODEC TIER ON A LOSSY SET THAT THIS BUILD
+	// DOES NOT EVEN CONTAIN, which is worse than leaving the loudness alone
+	// because a tier is not a number the player dials — it is a claim about
+	// which assets exist. The default is the enum's own default (Lossless, the
+	// project's shipped PCM import) and matches the UPROPERTY initialiser, for
+	// the same drift reason FrameGenMode uses the enum rather than a literal.
+	//
+	// The memo is cleared as well, or the restore would keep answering "this
+	// package has no lossy counterpart" from a probe taken under the old tier —
+	// and the availability cache with it, so the restored Lossless default is
+	// judged against what is actually importable rather than what was true when
+	// the player last chose Lossy.
+	AudioQuality = EGN_AudioQuality::Lossless;
+	UnresolvedAudioTierPackages.Reset();
+	bLossyTierImportedCacheValid = false;
 
 	// The last-apply findings described a settings state that no longer exists.
 	// Clearing them here means the menu cannot show a stale "requested but not
@@ -1923,5 +1984,462 @@ void UGNGameUserSettings::ApplyMasterLoudness()
 	AudioDevice->SetTransientPrimaryVolume(Gain);
 
 	UE_LOG(LogTemp, Log, TEXT("GN audio: master loudness %.1f dB -> gain %.4f (linear)"), MasterLoudnessDb, Gain);
+}
+
+// ---------------------------------------------------------------------------
+// Audio quality tier
+//
+// ⛔ WHAT THIS SECTION IS NOT, restated once here because the whole file's
+// doctrine is that a claim without a file:line is a hypothesis.
+//
+// It is NOT a codec switch. It is a SELECTION BETWEEN TWO ALREADY-IMPORTED
+// ASSET SETS. The distinction is not pedantry; it is the difference between a
+// feature that works and a settings row that lies:
+//
+//  · USoundWave::CompressionQuality is read at IMPORT/COOK only. Its sole
+//    consumer is the cook — AudioDerivedData.cpp:1678 lifts it into the build
+//    inputs, :1916 / :2168 fold it into QualityInfo.Quality through
+//    CalculateModifiedCompressionQuality (clamped 1..100, :1717-1720), and :210
+//    hashes it into the DDC key so a change invalidates the cached compressed
+//    audio.
+//  · The only code that writes it after load is
+//    USoundWave::PostEditChangeProperty (SoundWave.cpp:3391-3402), and that
+//    override is declared inside #if WITH_EDITOR (SoundWave.h:1155-1156). In a
+//    cooked build the override does not exist.
+//  · ⛔ THE DECISIVE ONE: USoundWave::SetSoundAssetCompressionType is the
+//    engine's only public codec setter and its ENTIRE BODY is inside
+//    #if WITH_EDITOR — SoundWave.cpp:1565-1592, #if at :1567, #endif at :1591.
+//    Outside the editor it is an empty function. Not a hidden switch, not an
+//    expensive one: no function.
+//  · Mutating UAudioSettings::DefaultAudioCompressionType at runtime would not
+//    help either. GetSoundAssetCompressionType's non-editor branch caches it in
+//    a function-local static, ONCE (SoundWave.cpp:1541-1551), so a later write
+//    is never consulted.
+//  · No cvar exists to fall back on: nothing matching Audio.*ompress is
+//    registered anywhere in Engine/Source/Runtime, and the literal
+//    "AudioCompressionQuality" has ZERO hits in Engine/Source — which
+//    Config/DefaultEngine.ini:619 already recorded. The one other quality knob,
+//    CompressionQualityModifier (AudioCompressionSettingsUtils.cpp:156-159), is
+//    read out of a PLATFORM ini and multiplied into that same cook-time value.
+//
+// So there is no cvar to write here, and writing one would be exactly the
+// silent no-op this file exists to prevent. What the tier does instead is choose
+// which asset is played — which IS something a runtime setting can honestly do.
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	/**
+	 * The name audio-tier refusals are reported under.
+	 *
+	 * ⛔ NOT A CVAR, and the name says so — it is a pseudo-name in the same
+	 * channel, on purpose. The class already reports two non-cvar findings
+	 * through GetUnappliedCVarNames(): the sg.* group (a tier whose
+	 * scalability level did not land) and the frame generation mode (a
+	 * multiplier the GPU refused). The header states the design intent in so
+	 * many words: "Frame generation reports through GetUnappliedCVarNames()
+	 * too, so one 'requested but not applied' line covers cvars and the FG mode
+	 * alike." Adding audio is not a new concept for the menu, it is a third
+	 * member of an existing list, and a separate channel would be a UI change
+	 * the menu owner has not asked for.
+	 */
+	const TCHAR* const G_AudioTierName = TEXT("Audio.LossyTierAssets");
+
+	/**
+	 * True when Path is Root itself or lies underneath it.
+	 *
+	 * ⚠ THE SEPARATOR TEST IS LOAD-BEARING, AND THIS IS A BUG THAT ONLY EXISTS
+	 * ONCE THE FEATURE WORKS. "/Game/Audio" is a plain PREFIX of
+	 * "/Game/Audio_Lossy", so a bare StartsWith would classify a lossy asset as
+	 * lossless and rewrite its path into "/Game/Audio_Lossy_Lossy/SFX/foo" —
+	 * resolving to nothing, on the one path the tier exists to serve. Before the
+	 * parallel lossy import lands there is no lossy asset to misclassify and the
+	 * bug is invisible; the moment the feature starts working it is in the log.
+	 * A separator (or end-of-string) after the root is what makes the two roots
+	 * genuinely disjoint.
+	 */
+	bool IsPathUnderAudioRoot(const FString& Path, const FString& Root)
+	{
+		// ESearchCase is spelled out rather than left to the default, which is
+		// IgnoreCase (UnrealString.h.inl:1517). It makes no difference to the
+		// result here and that is worth saying: the only caller passes
+		// USoundWave::GetOutermost()->GetName(), which is the canonical name of
+		// an already-loaded package, so the case is whatever the package system
+		// says it is and the roots are compared in the same convention. Spelled
+		// out because a reader of this file should never have to guess which
+		// default a path comparison is relying on.
+		if (!Path.StartsWith(Root, ESearchCase::IgnoreCase))
+		{
+			return false;
+		}
+		return Path.Len() == Root.Len() || Path[Root.Len()] == TCHAR('/');
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Availability
+// ---------------------------------------------------------------------------
+
+bool UGNGameUserSettings::IsLossyAudioTierImported() const
+{
+	// Cached for the lifetime of an apply, because this is a recursive
+	// asset-registry query and the resolve path calls it per cue. The cache is
+	// invalidated by ApplyAudioQuality() and SetAudioQuality() and by nothing
+	// else, so the answer is at most one apply stale — the same contract
+	// bLastApplyVerified already has, and the reason it is NOT a live query is
+	// written on the cache's declaration.
+	if (bLossyTierImportedCacheValid)
+	{
+		return bLossyTierImportedCached;
+	}
+
+	// FAILS CLOSED. A missing asset registry, an unmounted content root or an
+	// empty folder all report "not imported", because a feature that cannot be
+	// proven present must not be offered. This is the opposite default from
+	// IsDLSSAvailable(), which also fails closed but is describing a cvar that
+	// either exists or does not; here the answer decides whether the player is
+	// shown a codec they cannot actually hear, so silence is the safe answer.
+	const IAssetRegistry* Registry = IAssetRegistry::Get();
+	if (!Registry)
+	{
+		// A commandlet that never started asset scanning, or a build with the
+		// module compiled out. Not an error worth failing on.
+		return false;
+	}
+
+	FARFilter Filter;
+	Filter.PackagePaths.Add(GetLossyAudioRoot());
+	Filter.ClassPaths.Add(USoundWave::StaticClass()->GetClassPathName());
+	Filter.bRecursivePaths = true;
+	// ⛔ THIS FLAG IS WHY THE ANSWER IS TRUSTWORTHY IN A PACKAGED BUILD.
+	// bIncludeOnlyOnDiskAssets restricts the query to gathered data rather than
+	// scanning live UObjects, so it answers "is this in THIS build's content" —
+	// which is true for an asset inside a pak and false for one that was merely
+	// open in the editor on the machine that made the build. Any other flag
+	// would let a developer's unsaved session make a lossy tier look shippable.
+	Filter.bIncludeOnlyOnDiskAssets = true;
+
+	TArray<FAssetData> Found;
+	if (!Registry->GetAssets(Filter, Found))
+	{
+		// The query itself failed — the registry is mid-load, or the module is
+		// present but not initialised. Found is then meaningless, so the honest
+		// answer is "not proven present" and the cache is deliberately NOT
+		// written: leaving it invalid means the next call re-asks, and a failed
+		// query is a transient condition that a later one may well not share.
+		return false;
+	}
+
+	bLossyTierImportedCached = Found.Num() > 0;
+	bLossyTierImportedCacheValid = true;
+	return bLossyTierImportedCached;
+}
+
+bool UGNGameUserSettings::IsAudioQualitySelectable(EGN_AudioQuality Quality) const
+{
+	switch (Quality)
+	{
+	case EGN_AudioQuality::Lossless:
+		// Always offered, and not as a convenience. This is the tier the project
+		// already ships (Config/DefaultEngine.ini:632
+		// DefaultAudioCompressionType=PCM), it is what the 44 XTTS voice lines
+		// already are on disk (fmt tag 1, 48 kHz, 16-bit, per
+		// DefaultEngine.ini:614-618), and there is nothing to configure — so
+		// there is nothing that could fail. Letting a lossy probe error take the
+		// lossless row down with it would leave a player with no audio tier at
+		// all, which is a worse outcome than one extra row.
+		return true;
+
+	case EGN_AudioQuality::Lossy:
+		return IsLossyAudioTierImported();
+
+	default:
+		// A hand-edited config or a value from a future build. Reported as not
+		// selectable rather than optimistically selectable, because
+		// GetAppliedAudioQuality() will fall back to Lossless and the menu has to
+		// be able to see that difference. Same rule as IsAAModeSelectable()'s
+		// tail: an unrecognised row resolves to a working fallback and the gap
+		// between request and delivery is reported, never hidden.
+		return false;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// The setting
+// ---------------------------------------------------------------------------
+
+void UGNGameUserSettings::SetAudioQuality(EGN_AudioQuality Quality)
+{
+	// A pure field write, matching SetFrameGenMode and the five graphics
+	// setters. No cvar is written because no cvar can express this — the
+	// evidence is at the top of this section.
+	//
+	// The memo IS cleared here, and deliberately: a player switching to Lossy
+	// must not be answered from a negative that was recorded before the tier
+	// changed, and a content import during PIE must not be masked by a miss
+	// recorded before it. The availability cache is invalidated for the same
+	// reason and in the same breath — leaving it valid would report the OLD
+	// tier's answer to a question about the new one, which is the one staleness
+	// this class cannot afford, because it is the difference between the menu
+	// greying a row that just became usable and greying one that just became
+	// unusable.
+	AudioQuality = Quality;
+	UnresolvedAudioTierPackages.Reset();
+	bLossyTierImportedCacheValid = false;
+}
+
+EGN_AudioQuality UGNGameUserSettings::GetAppliedAudioQuality() const
+{
+	// A read-back with teeth, NOT an echo — which is the only reason it exists
+	// and the one thing the other two GetApplied* functions on this class cannot
+	// offer. GetAppliedFrameGenMode() reads the plugin's own cvars back and
+	// therefore necessarily equals what was just written; GetAppliedScalability-
+	// Level() reads a registry value the class did not write. This tier has no
+	// cvar and no registry value of its own, so the only honest read-back is
+	// AVAILABILITY: what the class would actually play right now. A player who
+	// picked Lossy while the lossy assets are absent gets Lossless here, and the
+	// menu can render what is in effect rather than what was asked for — the gap
+	// UI_SPEC.md §6.9 asks to be closed.
+	return IsAudioQualitySelectable(AudioQuality) ? AudioQuality : EGN_AudioQuality::Lossless;
+}
+
+void UGNGameUserSettings::ApplyAudioQuality()
+{
+	GNBeginApplyVerification();
+
+	// Nothing is written, and the absence is the implementation rather than a
+	// gap: the codec of an imported SoundWave is fixed at import/cook and this
+	// engine generation has no runtime codec switch. See the block at the top of
+	// this section for the five pieces of evidence, the decisive one being that
+	// USoundWave::SetSoundAssetCompressionType is an empty function outside
+	// WITH_EDITOR (SoundWave.cpp:1565-1592).
+	//
+	// What the apply does instead, all three of which are observable:
+	//   1. re-probes the resolution memo, so a content import that happened after
+	//      the last apply is seen rather than answered from a stale negative;
+	//   2. re-probes the lossy availability cache, for the same reason — this is
+	//      the point in the frame where "is the lossy set here" is allowed to
+	//      change, and it is why the cache's staleness window is one apply
+	//      rather than "until restart";
+	//   3. records a refusal when the selected tier is not deliverable, which puts
+	//      it in front of the player through GetUnappliedCVarNames() and flips
+	//      DidLastApplyTakeEffect() — the same channel the graphics settings use
+	//      for a cvar a stronger source owns, and the same one frame generation
+	//      uses for a multiplier the GPU refused.
+	UnresolvedAudioTierPackages.Reset();
+	bLossyTierImportedCacheValid = false;
+
+	if (!IsAudioQualitySelectable(AudioQuality))
+	{
+		GNNoteUnapplied(G_AudioTierName);
+		UE_LOG(LogTemp, Warning,
+			TEXT("GN audio: tier %d is selected but not deliverable, so the lossless asset is played instead. ")
+			TEXT("A SoundWave's codec cannot be changed at runtime in UE 5.8.3 — the lossy set has to be IMPORTED ")
+			TEXT("under '%s' with SoundAssetCompressionType=OGG and CompressionQuality=100 (best quality; 1 is the ")
+			TEXT("SMALLEST file). GetUnappliedCVarNames() reports it."),
+			static_cast<int32>(AudioQuality), *GetLossyAudioRoot().ToString());
+	}
+
+	// Persisted by the ENCLOSING apply, exactly like MasterLoudnessDb above: the
+	// two audio settings deliberately share one SaveConfig rather than each
+	// writing the file on every slider tick.
+	GNEndApplyVerification(*this);
+}
+
+// ---------------------------------------------------------------------------
+// Resolution — the function the tier exists to feed
+// ---------------------------------------------------------------------------
+
+void UGNGameUserSettings::NoteAudioTierMiss(const FString& PackagePath, const FString& Reason)
+{
+	if (UnresolvedAudioTierPackages.Contains(PackagePath))
+	{
+		return;
+	}
+	UnresolvedAudioTierPackages.Add(PackagePath);
+
+	GNNoteUnapplied(G_AudioTierName);
+	UE_LOG(LogTemp, Warning,
+		TEXT("GN audio: '%s' stays on its current asset — %s. The lossless asset is played rather than ")
+		TEXT("silencing the cue. GetUnappliedCVarNames() reports it."),
+		*PackagePath, *Reason);
+}
+
+USoundWave* UGNGameUserSettings::ResolveAudioTierWave(USoundWave* Wave)
+{
+	// Null in, null out. A caller with nothing to play has nothing to re-tier,
+	// and substituting a sound here would be inventing content.
+	if (!Wave)
+	{
+		return nullptr;
+	}
+
+	// ⛔ A PROCEDURAL WAVE IS NOT A RE-TIERABLE ASSET, and this early-out exists
+	// because getting it wrong is a live defect in THIS project rather than a
+	// hypothetical. GNVoiceSubsystem.cpp:561 builds the 44 XTTS voice lines as
+	// NewObject<USoundWaveProcedural>(GetTransientPackage()) and queues the PCM
+	// it read from disk, so their package is /Engine/Transient — under neither
+	// content root. Without this check every voice line would fall through to
+	// the "not under either root" branch below and raise a refusal, which would
+	// pin DidLastApplyTakeEffect() to false and leave a permanent "requested but
+	// not applied" line in the audio menu on a build where audio is perfectly
+	// fine. A refusal channel that cries wolf is worse than no refusal channel.
+	//
+	// And the tier genuinely does not apply: those samples are handed to the
+	// mixer as PCM by the game itself, so they are bit-exact whatever the tier
+	// says — in fact they are the most lossless audio in the project, which is
+	// worth saying because a reader looking for the tier's effect on the voice
+	// lines deserves the answer "none, and never".
+	if (Wave->IsA<USoundWaveProcedural>())
+	{
+		return Wave;
+	}
+
+	const FString PackagePath = Wave->GetOutermost()->GetName();
+
+	// WHICH TIER DOES THE CALLER ALREADY HOLD? Derived from the path, and NOT
+	// from the asset's codec property. GetSoundAssetCompressionType()
+	// (SoundWave.cpp:1531) is the only accessor for the codec and it cannot be
+	// trusted at runtime: its non-editor branch reads
+	// UAudioSettings::DefaultAudioCompressionType out of a function-local
+	// static, once (:1541-1551), so it reports the PROJECT default rather than
+	// this asset's actual type. The path is the only thing here that cannot lie
+	// about it.
+	EGN_AudioQuality WaveTier;
+	if (IsPathUnderAudioRoot(PackagePath, GetLosslessAudioRoot().ToString()))
+	{
+		WaveTier = EGN_AudioQuality::Lossless;
+	}
+	else if (IsPathUnderAudioRoot(PackagePath, GetLossyAudioRoot().ToString()))
+	{
+		WaveTier = EGN_AudioQuality::Lossy;
+	}
+	else
+	{
+		// A cooked cue authored outside both roots, so the tier convention does
+		// not cover it. Reporting this once is deliberate and is the useful half
+		// of the case: it tells the content lane that this cue has no counterpart
+		// in either tier set, which is exactly the sort of gap that is otherwise
+		// invisible until a player picks Lossy and hears no change. The report
+		// also names the package, so the fix is a move rather than an
+		// investigation. Handing back what the caller had rather than inventing a
+		// path for it is the other half.
+		NoteAudioTierMiss(PackagePath, TEXT("it is not under either audio tier content root"));
+		return Wave;
+	}
+
+	const EGN_AudioQuality TargetTier = GetAppliedAudioQuality();
+	if (WaveTier == TargetTier)
+	{
+		// Already what would be played. This is the lossless default's normal
+		// path — every lossless cue resolves to itself — and it returns the
+		// CALLER'S OWN OBJECT rather than a redundant load of the same package,
+		// so a swap on an already-correct component is a genuine no-op instead of
+		// a pointer-identity change that would restart the cue.
+		return Wave;
+	}
+
+	// The selected tier is not deliverable. Report it once and play what the
+	// caller already has. Returning nullptr here would silence a cue outright,
+	// which is a far worse failure than the wrong codec — and a far less
+	// honest one, because a silent cue looks like a broken game rather than a
+	// missing import.
+	if (!IsAudioQualitySelectable(TargetTier))
+	{
+		NoteAudioTierMiss(PackagePath, TEXT("the selected audio tier is not deliverable"));
+		return Wave;
+	}
+
+	// THE MEMO CHECK COMES FIRST, before any path work, and it is what keeps a
+	// caller that resolves a missing cue every frame from re-attempting the load:
+	// StaticLoadObject logs a warning on every failed attempt, so an unmemoed
+	// resolver would bury the one message that matters under sixty identical
+	// ones a second.
+	if (UnresolvedAudioTierPackages.Contains(PackagePath))
+	{
+		return Wave;
+	}
+
+	// The counterpart is the same package name under the OTHER root. Which root
+	// to swap away from is already known — the if/else above classified it — so
+	// this is a straight substitution and not a second guess at the same
+	// question. TargetPackage is non-empty by construction: FromRoot is one of
+	// the two roots and the path is under it, so RightChop consumes at most its
+	// whole length.
+	const FString FromRoot = (WaveTier == EGN_AudioQuality::Lossless)
+		? GetLosslessAudioRoot().ToString()
+		: GetLossyAudioRoot().ToString();
+	const FString ToRoot = (WaveTier == EGN_AudioQuality::Lossless)
+		? GetLossyAudioRoot().ToString()
+		: GetLosslessAudioRoot().ToString();
+	const FString TargetPackage = ToRoot + PackagePath.RightChop(FromRoot.Len());
+
+	// StaticLoadObject with a null Outer is the project's EXISTING lazy-load
+	// idiom for content that is allowed not to exist — GNThreat.cpp:252-255
+	// resolves Grandpa's four AnimSequences through it and skips a missing one
+	// rather than asserting. It returns null for an absent package.
+	//
+	// ⚠ AND THIS IS THE WHOLE OF "APPLIES AT RUNTIME WITHOUT A FULL RELOAD".
+	// USoundWave is meta LoadBehavior = "LazyOnDemand" (SoundWave.h:420), so the
+	// first resolve of a tier is one load and every later one is a lookup against
+	// a package the engine keeps hot. Nothing is re-imported, re-cooked or
+	// reloaded, because the only thing that changes is WHICH PACKAGE is asked
+	// for — which is the most a runtime setting can honestly do about a codec.
+	USoundWave* Counterpart = Cast<USoundWave>(
+		StaticLoadObject(USoundWave::StaticClass(), nullptr, *TargetPackage));
+	if (!Counterpart)
+	{
+		NoteAudioTierMiss(PackagePath, FString::Printf(
+			TEXT("no counterpart asset at '%s' (the lossy half of this cue has not been imported)"),
+			*TargetPackage));
+		return Wave;
+	}
+
+	return Counterpart;
+}
+
+// ---------------------------------------------------------------------------
+// The runtime swap
+// ---------------------------------------------------------------------------
+
+bool UGNGameUserSettings::ApplyAudioQualityToComponent(UAudioComponent* Component, USoundWave* Wave)
+{
+	if (!Component || !Wave)
+	{
+		return false;
+	}
+
+	USoundWave* Target = ResolveAudioTierWave(Wave);
+	if (!Target)
+	{
+		// Unreachable: ResolveAudioTierWave returns null only for a null input,
+		// and Wave is not null. It is here so that loosening that contract later
+		// cannot turn into a null reaching SetSound.
+		return false;
+	}
+
+	if (Target == Wave)
+	{
+		// Already in the selected tier — INCLUDING the case where the tier is
+		// undeliverable and the resolver deliberately handed back the caller's
+		// own asset. Reporting that as a failure would be wrong twice over: the
+		// component is holding the right asset, and the real problem has already
+		// been reported through GetUnappliedCVarNames() with a reason in the log.
+		return true;
+	}
+
+	// UAudioComponent::SetSound — Components/AudioComponent.h:489, body
+	// AudioComponent.cpp:362-387. It stops the outgoing sound when the component
+	// is single-instance, assigns the new one, and re-plays if it was playing.
+	//
+	// ⚠ ITS TWO LIMITS ARE DOCUMENTED ON THE DECLARATION AND CANNOT BE FIXED
+	// FROM HERE, so they are not papered over here either: it RESTARTS the cue
+	// from the beginning, because :383-386 calls Play() with no StartTime and
+	// UAudioComponent has no playback-position getter in 5.8.3 to pass one; and
+	// it is not a swap at all on a component with "Play Multiple Instances" set,
+	// because :370-373 then skips the Stop and the outgoing instance keeps
+	// playing underneath the new one. The correct call site is BEFORE Play().
+	Component->SetSound(Target);
+	return true;
 }
 

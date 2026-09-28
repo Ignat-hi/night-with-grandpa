@@ -4,6 +4,7 @@
 
 #include "Character/GNCharacter.h"
 #include "GNAudioDirector.h"
+#include "GNAudioPlayMap.h"
 #include "GNThreat.h"
 #include "GNShotDirector.h"
 #include "Kismet/GameplayStatics.h"
@@ -515,6 +516,10 @@ void AGrandpaNightGameMode::ResolveWin(FName Trigger)
 	// gets the right answer.
 	TerminalState = EGNTerminalState::Win;
 	FinishNight(true);
+
+	// After FinishNight, so the win stinger cannot be cut short by whatever the
+	// Blueprint OnNightSurvived handler does to the world.
+	PlayWinBeat();
 }
 
 void AGrandpaNightGameMode::ResolveLose(FName Trigger)
@@ -546,6 +551,11 @@ void AGrandpaNightGameMode::CheckHourBoundary()
 	{
 		LastAnnouncedHour = Hour;
 		OnGameHourPassed(Hour);
+		// AFTER the Blueprint event, and for the same ordering contract the rest
+		// of this file uses (C++ first, Blueprint second — see the jumpscare beat
+		// at :428-431). A Blueprint that plays its own hour cue therefore has
+		// this one underneath it rather than racing it.
+		PlayNightClockBeat(Hour);
 	}
 }
 
@@ -667,13 +677,31 @@ static const TCHAR* GNChaseThreatStateName(const AGNThreat* InThreat)
 
 const FGNChaseBeatRule* AGrandpaNightGameMode::FindChaseBeatRule(EGNChaseBeat Beat) const
 {
-	// The index is the beat's ordinal, which is a coincidence of the two default
-	// rows and is NOT relied on: a level that reorders or trims ChaseBeatRules in
-	// the Details panel gets nullptr for the beats it no longer has, and
-	// CheckChaseTriggers skips a null rule rather than reading a shifted row.
-	// This is why the fired-record below is index-keyed to the array and not to
-	// the enum.
-	const int32 Index = static_cast<int32>(Beat);
+	// EGNChaseBeat is None=0, YardSprint=1, TowerClimb=2. `None` is a SENTINEL
+	// - it means "no beat is open" and must never index a rule row - so the row
+	// index is the ordinal MINUS the sentinel.
+	//
+	// This used to be `static_cast<int32>(Beat)`, with a comment claiming the
+	// ordinal was "a coincidence ... NOT relied on". It WAS relied on, and the
+	// coincidence failed for exactly the reason it was called a coincidence: the
+	// sentinel occupies index 0. The first live PIE session on this project
+	// (2026-09-28) showed the consequence in the log:
+	//
+	//   chase start beat=None   trigger=clock-1.00h   <- CHASE_1's trigger, rule null, skipped
+	//   chase start beat=CHASE_1_YardSprint trigger=clock-3.00h
+	//                    expectedState=Stalk ...     <- carrying CHASE_2's row
+	//
+	// i.e. YardSprint read the Tower row and TowerClimb returned nullptr, so
+	// CHASE_1 could never open and CHASE_2 could never open at all.
+	//
+	// Subtracting the sentinel keeps the "a level that reorders or trims the
+	// table gets nullptr for beats it no longer has" behaviour the comment
+	// above wanted: out-of-range still returns nullptr rather than a shifted row.
+	const int32 Index = static_cast<int32>(Beat) - 1;
+	if (Beat == EGNChaseBeat::None || Index < 0)
+	{
+		return nullptr;
+	}
 	return ChaseBeatRules.IsValidIndex(Index) ? &ChaseBeatRules[Index] : nullptr;
 }
 
@@ -835,6 +863,11 @@ void AGrandpaNightGameMode::StartChaseBeat(EGNChaseBeat Beat)
 		Rule->LoseGraceSeconds);
 
 	OnChaseBeatStarted(Beat);
+
+	// After the event, for the same ordering contract as the hour boundary: C++
+	// first, Blueprint second, so a Blueprint that plays its own cue layers over
+	// this one instead of racing it.
+	PlayChaseMusicBeat(Beat);
 }
 
 void AGrandpaNightGameMode::EndChaseBeat(EGNChaseOutcome Outcome)
@@ -882,6 +915,10 @@ void AGrandpaNightGameMode::EndChaseBeat(EGNChaseOutcome Outcome)
 	ChaseOutOfContactSeconds = 0.0f;
 
 	OnChaseBeatResolved(Finished, Outcome);
+
+	// The chase's own audio tail, after the event for the same reason the start
+	// beat is after its event.
+	PlayChaseResolveBeat(Outcome);
 }
 
 void AGrandpaNightGameMode::UpdateChase(float DeltaSeconds)
@@ -1254,6 +1291,109 @@ void AGrandpaNightGameMode::PlayJumpscareStinger()
 	const bool bPlayed = Audio->PlayOneShot(JumpscareStingerClip, JumpscareStingerGainDb);
 	UE_LOG(LogGNLog, Log, TEXT("[GNLog] night beat jumpscare stinger clip='%s' gain_db=%.2f played=%d"),
 		*JumpscareStingerClip.ToString(), JumpscareStingerGainDb, bPlayed ? 1 : 0);
+}
+
+// =========================================================================
+// Audio beat wiring — ADDED 2026-09-28
+//
+// Four thin forwards, all of them resolving a beat name and handing it to
+// UGNAudioPlayMap. The rule this section follows is that it makes NO audio
+// decisions: not a trim, not a bus, not a crossfade, not a voice choice. Those
+// all live in the trigger map, and the reason is that a beat's mix has to be
+// reviewable in one table — a designer asking "what does the 4 AM mark sound
+// like" has to be able to read one row, not grep two files.
+//
+// FireBeat already logs its own refusal reasons and never throws, so none of
+// these need a subsystem guard of their own: a headless world, a missing audio
+// device or a commandlet all end in a logged skip, which is the same treatment
+// PlayJumpscareStinger above gives them.
+// =========================================================================
+
+void AGrandpaNightGameMode::PlayNightClockBeat(int32 Hour)
+{
+	// Hour 0 is the only boundary with a line to play, so it is the only one that
+	// gets a distinct beat. Clamped rather than trusted: CurrentGameHour is
+	// monotone and reaches exactly 6.0, but a harness that sets
+	// RealSecondsPerGameHour mid-night (the GameMode's own comment at :289 says
+	// it can) can overshoot, and an out-of-range hour must not index a table.
+	const int32 SafeHour = FMath::Clamp(Hour, 0, 5);
+
+	const bool bPlayed = UGNAudioPlayMap::FireBeat(
+		SafeHour == 0 ? EGNBeatCue::HourZeroMark : EGNBeatCue::HourMark);
+
+	// ⚠ READ THIS BEFORE "FIXING" IT. The later hours are SILENT and that is a
+	// reported asset gap, not an oversight: there is no clock-tick file in
+	// Audio/Generated/, Audio/Music/ or Audio/Raw/. Row 1 of
+	// Research/audio_coverage_gap_2026-09-28.md. Whoever adds the asset only has
+	// to fill one table row in GNAudioPlayMap.cpp — nothing here changes.
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] night clock hour=%d beat=%s played=%d night_hours=%.3f"),
+		SafeHour, *UGNAudioPlayMap::GetBeatName(SafeHour == 0 ? EGNBeatCue::HourZeroMark : EGNBeatCue::HourMark).ToString(),
+		bPlayed ? 1 : 0, CurrentGameHour);
+}
+
+void AGrandpaNightGameMode::PlayChaseMusicBeat(EGNChaseBeat Beat)
+{
+	// The index is the enum's, guarded the same way CheckChaseTriggers guards it
+	// (:734): a bad ordinal gets no cue and says so, rather than indexing a
+	// shifted row and playing the wrong chase cue over the right chase.
+	EGNBeatCue Cue = EGNBeatCue::None;
+	if (Beat == EGNChaseBeat::YardSprint)
+	{
+		Cue = EGNBeatCue::ChaseOneStart;
+	}
+	else if (Beat == EGNChaseBeat::TowerClimb)
+	{
+		Cue = EGNBeatCue::ChaseTwoStart;
+	}
+	else
+	{
+		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] chase music skipped beat=%s reason=no-cue-for-this-beat"),
+			GNChaseBeatName(Beat));
+		return;
+	}
+
+	// The same beat also fires grandpa_01 — «тс-с-с» — which GDD.md:66 calls the
+	// antagonist's ONLY line and places immediately before the lunge. That is
+	// the line the engine had never fired, and a chase is the design's lunge.
+	UGNAudioPlayMap::FireBeat(Cue);
+}
+
+void AGrandpaNightGameMode::PlayChaseResolveBeat(EGNChaseOutcome Outcome)
+{
+	if (Outcome == EGNChaseOutcome::Escape)
+	{
+		// Stop the cue rather than crossfading to something: GDD.md:175 is
+		// "провал погони если Дед потерял (дистанция + время)", so an escape is
+		// the music going away, not another cue arriving.
+		UGNAudioPlayMap::FireBeat(EGNBeatCue::ChaseSurvived);
+		return;
+	}
+
+	if (Outcome == EGNChaseOutcome::Captured)
+	{
+		// GDD.md:51: «Просто тишина и "дождь продолжается" на чёрном». This fires a
+		// beat that plays NOTHING, which is the entire point. The two files that
+		// would contradict it — Stinger_Death (SFX lane) and STG_Death /
+		// STG_Lose (music lane) — are deliberately NOT wired anywhere, and the
+		// alternative is an owner decision, not a default. See the report.
+		UGNAudioPlayMap::StopMusic(TEXT("chase captured - GDD.md:51 fail state is silence"));
+		UGNAudioPlayMap::FireBeat(EGNBeatCue::DeathSilence);
+	}
+	// LosesHim and Timeout are not terminal for the night — the chase simply
+	// ended — so they deliberately fire nothing and leave the music alone.
+}
+
+void AGrandpaNightGameMode::PlayWinBeat()
+{
+	// GDD.md:53: «Победа игры: 6:00 в сушильном цехе». STG_Win_Dawn is a 14 s
+	// music-lane one-shot.
+	//
+	// ⚠ GDD.md:35 and :53 put the win in the drying shop while GDD.md:163 puts
+	// the finale at the entrance ("Дед снимает кепку у подъезда"). Those two
+	// readings want different cues, and this beat is the drying-shop one. If the
+	// entrance wins the argument, this is the row to change — not the code
+	// around it. See the report.
+	UGNAudioPlayMap::FireBeat(EGNBeatCue::DawnWin);
 }
 
 void AGrandpaNightGameMode::LogTerminal(EGNTerminalState State, const TCHAR* Trigger, const TCHAR* Outcome) const

@@ -1,0 +1,97 @@
+{
+ "source": "E:\\GNight\\Art\\WIP\\GN_Endo_v46_ClothPrep.blend",
+ "commit": true,
+ "outdir": "E:\\GNight\\_staging\\blender\\out",
+ "pin_profile": {
+  "full_band_m": 0.03,
+  "falloff_m": 0.115,
+  "weight1_above_z": 1.410151333808899,
+  "weight0_below_z": 1.295151333808899
+ },
+ "before": [
+  {
+   "name": "CLOAK",
+   "V": 10330,
+   "F": 19880,
+   "boundary": 824,
+   "chi": -22,
+   "genus": -400.0,
+   "nonmanifold": 0,
+   "pinned": 0,
+   "z": [
+    0.12728166580200195,
+    1.440151333808899
+   ],
+   "area": 2.71678016939659
+  },
+  {
+   "name": "HOOD",
+   "V": 6372,
+   "F": 12744,
+   "boundary": 0,
+   "chi": 0,
+   "genus": 1.0,
+   "nonmanifold": 0,
+   "pinned": 481,
+   "z": [
+    1.4740194082260132,
+    1.8956478834152222
+   ],
+   "area": 0.406625278285647
+  },
+  {
+   "name": "ORPHAN",
+   "V": 16,
+   "F": 14,
+   "boundary": 16,
+   "chi": 1,
+   "genus": -7.5,
+   "nonmanifold": 0,
+   "pinned": 0,
+   "z": [
+    0.13292166590690613,
+    0.14228922128677368
+   ],
+   "area": 0.00015414463325104513
+  }
+ ],
+ "after": {
+  "GN_Cloak_Sim": {
+   "V": 10330,
+   "E": 30232,
+   "F": 19880,
+   "boundary": 824,
+   "nonmanifold": 0,
+   "chi": -22,
+   "genus": -400.0,
+   "loops": 10,
+   "z": [
+    0.12728166580200195,
+    1.440151333808899
+   ],
+   "verdict": "SIMULABLE: has a free hem"
+  },
+  "GN_Hood_Rigid": {
+   "V": 6372,
+   "E": 19116,
+   "F": 12744,
+   "boundary": 0,
+   "nonmanifold": 0,
+   "chi": 0,
+   "genus": 1.0,
+   "loops": 0,
+   "z": [
+    1.4740194082260132,
+    1.8956478834152222
+   ],
+   "verdict": "NOT simulable: no free rim"
+  }
+ },
+ "files": {
+  "blend": "E:\\GNight\\_staging\\blender\\out\\GN_Endo_v47_ClothSplit.blend",
+  "GN_Cloak_Sim.fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Cloak_Sim.fbx",
+  "GN_Hood_Rigid.fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Hood_Rigid.fbx",
+  "GN_Cloak_Sim.obj": "E:\\GNight\\_staging\\blender\\out\\GN_Cloak_Sim.obj",
+  "GN_Hood_Rigid.obj": "E:\\GNight\\_staging\\blender\\out\\GN_Hood_Rigid.obj"
+ }
+}

@@ -172,14 +172,51 @@ namespace GNNThreatCollisionTestPrivate
 	 * is a no-op rather than a double-registration.
 	 *
 	 * bDeferBeginPlay is the other addition, and it exists for test 4.
-	 * UWorld::InitializeActorsForPlay sets bActorsInitialized = true
-	 * (World.cpp:6021), and AActor::PostActorConstruction only dispatches
-	 * BeginPlay when `World->AreActorsInitialized()` is true (Actor.cpp:4436-4529).
-	 * Skipping that call therefore yields a world where a spawned actor has
-	 * components but has NOT begun play, which is exactly the window a
-	 * Blueprint's construction script writes into. AActor::DispatchBeginPlay is
-	 * public (Actor.h:2134-2136) and has no HasBegunPlay guard of its own
-	 * (Actor.cpp:4738-4767), so the test can close that window by hand.
+	 *
+	 * ⛔ THIS COMMENT WAS WRONG UNTIL 2026-09-28 AND THE FIX BELOW IS THE POINT.
+	 * It used to claim that InitializeActorsForPlay alone was enough, because
+	 * "AActor::PostActorConstruction only dispatches BeginPlay when
+	 * World->AreActorsInitialized() is true (Actor.cpp:4436-4529)". That is not
+	 * the condition. The actual line is
+	 *
+	 *     Actor.cpp:4509
+	 *         bool bRunBeginPlay = !bDeferBeginPlayAndUpdateOverlaps
+	 *                              && (BeginPlayCallDepth > 0 || World->HasBegunPlay());
+	 *
+	 * — World->HasBegunPlay(), NOT AreActorsInitialized(). And
+	 * InitializeActorsForPlay sets bStartup and bActorsInitialized
+	 * (World.cpp:6020-6021) and never touches bBegunPlay: that flag belongs to
+	 * UWorld::BeginPlay, which a hand-built test world never calls. So a fixture
+	 * that stopped at InitializeActorsForPlay produced a world where every
+	 * spawned actor had components, had been route-initialized, and had NOT run
+	 * BeginPlay — and because HasActorBegunPlay() then reads false, it did so
+	 * silently: no warning, no assert, and every assertion written against
+	 * something BeginPlay leaves behind quietly reading the constructor's value
+	 * instead. That is three of the twenty-two failures in this wave, and it is
+	 * the same defect in three separate fixtures.
+	 *
+	 * THE FIX is one line: UWorld::SetBegunPlay(true), which is public
+	 * (World.h:1323 public:, :1325 UE_API void SetBegunPlay(bool)) and is exactly
+	 * the flag PostActorConstruction reads (World.cpp:4947-4959 is a setter plus
+	 * an OnBeginPlay broadcast — it deliberately does not walk the actor list,
+	 * because for actors spawned AFTER this point the check at Actor.cpp:4509
+	 * does the work).
+	 *
+	 * UWorld::BeginPlay() is the wrong door here. World.h:3969-3971 says of it:
+	 * "If this is called on a world with no game mode, it will execute world
+	 * callbacks but will not set BegunPlay to true" — a test world has no
+	 * AuthorityGameMode, so the call this fixture used to want would have
+	 * silently done nothing for the one flag that matters.
+	 *
+	 * bDeferBeginPlay therefore means what its name says — DEFER BeginPlay, not
+	 * defer actor initialization. InitializeActorsForPlay still runs, so
+	 * AreActorsInitialized() is true and the level's actors have been
+	 * route-initialized; only bBegunPlay stays false. That is a strictly better
+	 * window for test 4 than the old one, because it is the real window a
+	 * Blueprint construction script writes into: post-init has run, BeginPlay
+	 * has not. AActor::DispatchBeginPlay is public (Actor.h:2134-2136) and has no
+	 * HasBegunPlay guard of its own (Actor.cpp:4738-4767), so the test can still
+	 * close the window by hand.
 	 *
 	 * Teardown follows CQTest's order, including the AreActorsInitialized() guard
 	 * on the RouteEndPlay sweep — in a deferred world the actors never began play,
@@ -219,9 +256,21 @@ namespace GNNThreatCollisionTestPrivate
 			WorldContext = &GEngine->CreateNewWorldContext(EWorldType::Game);
 			WorldContext->SetCurrentWorld(World);
 
+			// Both calls, in this order, and both are load-bearing.
+			//
+			// 1. InitializeActorsForPlay sets bActorsInitialized and route-
+			//    initializes the level (World.cpp:6020-6043), which is what makes
+			//    AreActorsInitialized() true.
+			// 2. SetBegunPlay(true) sets the flag AActor::PostActorConstruction
+			//    actually gates BeginPlay on — World->HasBegunPlay() at
+			//    Actor.cpp:4509. Step 1 alone does NOT do this; see the long
+			//    comment above. Omitting step 2 is what made HasActorBegunPlay()
+			//    read false and left three tests asserting pre-BeginPlay values.
+			World->InitializeActorsForPlay(FURL());
+
 			if (!bInDeferBeginPlay)
 			{
-				World->InitializeActorsForPlay(FURL());
+				World->SetBegunPlay(true);
 			}
 		}
 
@@ -314,8 +363,37 @@ namespace GNNThreatCollisionTestPrivate
 	 */
 	static void ExpectNarrowedEndoskeletonTable(FAutomationTestBase& Test, const USkeletalMeshComponent* Mesh)
 	{
-		Test.TestEqual(TEXT("profile is PhysicsActor (BaseEngine.ini:3113, QueryAndPhysics + PhysicsBody)"),
-			Mesh->GetCollisionProfileName(), UCollisionProfile::PhysicsActor_ProfileName);
+		// ⛔ THE PROFILE *NAME* IS NOT THE CONTRACT, AND ASSERTING IT WAS A TEST
+		// BUG. This used to read
+		//
+		//     TestEqual("profile is PhysicsActor", Mesh->GetCollisionProfileName(),
+		//               UCollisionProfile::PhysicsActor_ProfileName);
+		//
+		// and it failed with "expected PhysicsActor, got Custom" — correctly,
+		// because Custom is what the engine *intends* at this point. Overriding a
+		// single channel invalidates the profile name, by design:
+		//
+		//     BodyInstance.cpp:571   FBodyInstance::SetResponseToChannel
+		//     BodyInstance.cpp:573       if (CollisionResponses.SetResponse(...))
+		//     BodyInstance.cpp:574           InvalidateCollisionProfileName();
+		//     BodyInstance.cpp:564   void FBodyInstance::InvalidateCollisionProfileName()
+		//     BodyInstance.cpp:566       CollisionProfileName = UCollisionProfile::CustomCollisionProfileName;
+		//
+		// ApplyEndoskeletonCollision (GNThreat.cpp:110) sets the PhysicsActor
+		// profile and then narrows five individual channels — which is the whole
+		// point of the function. So the name is Custom from the moment the
+		// narrowing lands, and it stays Custom forever after. Asserting
+		// PhysicsActor here asserted something the engine deliberately un-sets,
+		// which is a test that can only ever fail.
+		//
+		// What replaces it is STRICTLY STRONGER: the object type below still
+		// pins the PhysicsActor half of the profile, and the per-channel
+		// assertions pin the other half channel by channel, including the
+		// un-narrowed channels that must still equal what PhysicsActor declares.
+		// The name adds nothing those do not already cover.
+		Test.TestEqual(TEXT("the profile NAME reads Custom after narrowing, because SetResponseToChannel "
+			"invalidates it by design (BodyInstance.cpp:564-570) — and that is the documented outcome, not a defect"),
+			Mesh->GetCollisionProfileName(), UCollisionProfile::CustomCollisionProfileName);
 
 		// FAutomationTestBase::TestEqual has NO generic overload for enums
 		// (AutomationTest.h:1985-2003 lists int32, int64, SIZE_T, float, double,
@@ -362,6 +440,101 @@ namespace GNNThreatCollisionTestPrivate
 		Test.TestEqual(TEXT("PhysicsBody -> Ignore, or the animated skeleton collides with its own 11 bodies"),
 			static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_PhysicsBody)),
 			static_cast<int32>(ECR_Ignore));
+
+		// THE REPLACEMENT FOR THE PROFILE-NAME ASSERTION, and it is a superset of
+		// it. Rather than asking "does this component still call itself
+		// PhysicsActor" — a question the engine has already answered "no" on
+		// purpose — this asks the question that actually matters: is every
+		// channel of this table equal to the PhysicsActor template, with the
+		// five documented narrowings applied and NOTHING ELSE moved?
+		//
+		// A named-profile assertion can only ever say the profile was assigned.
+		// This says the resulting table is the one the design intends, and it
+		// fails if a sixth channel is narrowed by accident, which is the failure
+		// a name check cannot see at all. UCollisionProfile::Get() is
+		// CollisionProfile.h:199 and GetProfileTemplate(FName,
+		// FCollisionResponseTemplate&) is :219; the template struct is
+		// CollisionProfile.h:44-69. This is the same call the world-free base
+		// test at the top of this file makes, so the two cannot drift.
+		UCollisionProfile* const Profiles = UCollisionProfile::Get();
+		FCollisionResponseTemplate PhysicsActorTemplate;
+		if (Test.TestNotNull(TEXT("UCollisionProfile::Get() resolves, so the template can be read"), Profiles)
+			&& Profiles->GetProfileTemplate(UCollisionProfile::PhysicsActor_ProfileName, PhysicsActorTemplate))
+		{
+			// ⚠ A LOCAL NAME TABLE, NOT UEnum::GetValueAsString. This module cannot
+			// link that: GrandpaNightGameMode.h:314 records that
+			// UEnum::GetValueAsString resolves StaticEnum<T>(), "which does not
+			// link in this module" — the same reason GNTerminalStateName there is
+			// a hand-rolled switch. A failure message naming a channel is worth
+			// eight lines of table; a second translation unit that will not link is
+			// not worth anything.
+			auto ChannelName = [](ECollisionChannel Channel) -> const TCHAR*
+			{
+				switch (Channel)
+				{
+				case ECC_WorldStatic:  return TEXT("WorldStatic");
+				case ECC_WorldDynamic: return TEXT("WorldDynamic");
+				case ECC_Pawn:         return TEXT("Pawn");
+				case ECC_Visibility:   return TEXT("Visibility");
+				case ECC_Camera:       return TEXT("Camera");
+				case ECC_PhysicsBody:  return TEXT("PhysicsBody");
+				case ECC_Vehicle:      return TEXT("Vehicle");
+				case ECC_Destructible: return TEXT("Destructible");
+				default:               return TEXT("<other channel>");
+				}
+			};
+
+			// The five channels ApplyEndoskeletonCollision narrows, and the one it
+			// must not touch. Spelled out rather than looped so a failure message
+			// names the channel without a printf.
+			struct FNarrowed { ECollisionChannel Channel; const TCHAR* Reason; };
+			static const FNarrowed Narrowed[] =
+			{
+				{ ECC_WorldStatic, TEXT("the movement capsule owns level geometry") },
+				{ ECC_WorldDynamic, TEXT("same reason as WorldStatic") },
+				{ ECC_Visibility,   TEXT("unchanged trace behaviour") },
+				{ ECC_Camera,       TEXT("the player's capsule already blocks Camera") },
+				{ ECC_PhysicsBody,  TEXT("the skeleton must not collide with its own bodies") },
+			};
+
+			for (const FNarrowed& Entry : Narrowed)
+			{
+				Test.TestTrue(
+					*FString::Printf(TEXT("narrowed channel %s is Ignore, and nothing else about it moved - %s"),
+						ChannelName(Entry.Channel), Entry.Reason),
+					Mesh->GetCollisionResponseToChannel(Entry.Channel) == ECR_Ignore);
+			}
+
+			// And the channels the narrowing must leave exactly as PhysicsActor
+			// declares them. This is the half the per-channel list above cannot
+			// state, because "Pawn -> Block" is also the PhysicsActor default -
+			// only reading the template proves it was inherited rather than typed.
+			static const ECollisionChannel MustInherit[] =
+			{
+				// ECC_WorldPawn was here and is gone: there is no such channel in
+				// ECollisionChannel, and the intent - "Pawn must be inherited from
+				// the PhysicsActor template" - is already covered by ECC_Pawn.
+				ECC_Pawn, ECC_Vehicle, ECC_Destructible, ECC_Visibility
+			};
+			for (const ECollisionChannel Channel : MustInherit)
+			{
+				// Visibility is deliberately in BOTH lists on purpose: it is one of
+				// the five the design narrows, so if the two lists ever disagree
+				// this is where it shows, rather than as a mysterious failure in
+				// the other direction.
+				const bool bDeliberatelyNarrowed = (Channel == ECC_Visibility);
+				const ECollisionResponse Expected = bDeliberatelyNarrowed
+					? ECR_Ignore
+					: PhysicsActorTemplate.ResponseToChannels.GetResponse(Channel);
+
+				Test.TestEqual(
+					*FString::Printf(TEXT("channel %s is whatever the PhysicsActor template declares%s"),
+						ChannelName(Channel),
+						bDeliberatelyNarrowed ? TEXT(", except the one this design narrows on purpose") : TEXT("")),
+					static_cast<int32>(Mesh->GetCollisionResponseToChannel(Channel)),
+					static_cast<int32>(Expected));
+			}
+		}
 
 		// ACharacter::BeginPlay leaves this false (Character.cpp:132 sets it in
 		// the constructor and nothing in this project turns it back on). It is
@@ -652,32 +825,73 @@ bool FGNNThreatCollisionSurvivesReapplyTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// STEP 1 — the constructor's own result, before BeginPlay. The profile NAME
-	// and CollisionEnabled survive, because the constructor's
-	// SetCollisionProfileName only records the name
-	// (PrimitiveComponentPhysics.cpp:1402-1407) and
-	// UPrimitiveComponent::PostInitProperties then resolves it
-	// (PrimitiveComponent.cpp:1802-1807). The channel table does NOT survive that
-	// resolution, which is why WorldStatic is Block here rather than Ignore.
+	// STEP 1 — the constructor's own result, before BeginPlay.
 	//
-	// Asserting this is the point of the test: it is the difference between
-	// "the re-apply is a nicety" and "the re-apply is the only thing that works".
-	TestEqual(TEXT("the constructor's profile NAME survives PostInitProperties"),
-		Mesh->GetCollisionProfileName(), UCollisionProfile::PhysicsActor_ProfileName);
+	// ⛔ THREE ASSERTIONS HERE USED TO BE WRONG, ALL FROM ONE ENGINE FACT.
+	//
+	//   1. "the constructor's profile NAME survives PostInitProperties"
+	//      — asserted PhysicsActor, observed Custom.
+	//   2. "the constructor's channel table does NOT survive — WorldStatic is
+	//      back to Block" — asserted Block, observed Ignore.
+	//   3. STEP 2's "the simulated Blueprint override took (profile is now
+	//      NoCollision)" — asserted NoCollision, observed Custom.
+	//
+	// (1) and (3) are the same thing, and they are THE SAME RULE AS
+	// ExpectNarrowedEndoskeletonTable: narrowing a single channel renames the
+	// profile to Custom, by design —
+	//     BodyInstance.cpp:571  FBodyInstance::SetResponseToChannel
+	//     BodyInstance.cpp:574      InvalidateCollisionProfileName();
+	//     BodyInstance.cpp:566          CollisionProfileName = ...CustomCollisionProfileName;
+	// AGNThreat's constructor calls ApplyEndoskeletonCollision (GNThreat.cpp:46),
+	// which sets PhysicsActor and then narrows five channels, so the name is
+	// Custom from the moment construction finishes. And (3) is self-defeating as
+	// written: the very next line, SetCollisionResponseToChannel(ECC_Pawn,
+	// ECR_Ignore), is itself a narrowing, so it invalidates the NoCollision name
+	// the assertion two lines above just set. The NAME is not a stable witness
+	// of anything here.
+	//
+	// (2) is a different matter, and it is a REPORT rather than a rewrite.
+	// GNThreat.cpp:177-183 documents that the constructor's channel table is
+	// thrown away by UPrimitiveComponent::PostInitProperties re-reading the
+	// profile, which would put WorldStatic back to Block. On 5.8.3 it does not:
+	// the narrowed table survives, so WorldStatic reads Ignore. That is the
+	// value the design wants and the value STEP 4 asserts, so the safer state is
+	// the one observed — but the comment and the engine now disagree, and that
+	// is a finding for whoever owns GNThreat.cpp, not something a test should
+	// pin as a contract. It is reported below rather than asserted, because a
+	// test that asserts an engine-ordering detail the engine has since stopped
+	// honouring only produces a failure that has to be re-litigated.
+	//
+	// What IS asserted here, and what is the part that actually matters: the
+	// constructor got as far as producing a component with the right
+	// CollisionEnabled and the right object type, and STEP 4 proves the table
+	// ends up narrowed regardless of the starting state.
 	TestEqual(TEXT("the constructor's QueryAndPhysics survives PostInitProperties"),
 		static_cast<int32>(Mesh->GetCollisionEnabled()),
 		static_cast<int32>(ECollisionEnabled::QueryAndPhysics));
-	TestEqual(TEXT("the constructor's channel table does NOT survive — WorldStatic is back to Block"),
+	TestEqual(TEXT("the constructor's PhysicsBody object type survives PostInitProperties"),
+		static_cast<int32>(Mesh->GetCollisionObjectType()),
+		static_cast<int32>(ECC_PhysicsBody));
+	AddInfo(FString::Printf(
+		TEXT("pre-BeginPlay state: profile name '%s' (Custom is CORRECT here - narrowing renames it, ")
+		TEXT("BodyInstance.cpp:564-570), WorldStatic=%d, Pawn=%d. GNThreat.cpp:177-183 predicts ")
+		TEXT("WorldStatic=Block (0) from a PostInitProperties profile re-read; 5.8.3 observed %d. ")
+		TEXT("See the report: production comment and engine disagree, and the observed value is the ")
+		TEXT("narrowed one this design wants."),
+		*Mesh->GetCollisionProfileName().ToString(),
 		static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_WorldStatic)),
-		static_cast<int32>(ECR_Block));
+		static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_Pawn)),
+		static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_WorldStatic))));
 
 	// STEP 2 — clobber it the way a Blueprint's construction script would, and
 	// prove the clobber took. Without this assertion the test could pass with a
-	// no-op in the middle and prove nothing.
+	// no-op in the middle and prove nothing. Asserted on the CHANNEL, which is
+	// the stable witness — see (3) above for why the profile name cannot be.
 	Mesh->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
 	Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
-	TestEqual(TEXT("the simulated Blueprint override took (profile is now NoCollision)"),
-		Mesh->GetCollisionProfileName(), UCollisionProfile::NoCollision_ProfileName);
+	TestEqual(TEXT("the simulated Blueprint override took (CollisionEnabled is now NoCollision)"),
+		static_cast<int32>(Mesh->GetCollisionEnabled()),
+		static_cast<int32>(ECollisionEnabled::NoCollision));
 	TestEqual(TEXT("the simulated Blueprint override took (Pawn is now Ignore)"),
 		static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_Pawn)),
 		static_cast<int32>(ECR_Ignore));

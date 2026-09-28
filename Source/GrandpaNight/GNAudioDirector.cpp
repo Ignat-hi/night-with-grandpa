@@ -13,6 +13,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GNUIStatics.h"
+#include "HAL/FileManager.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -71,11 +72,45 @@ namespace GNDirectorPrivate
 	constexpr uint32 ChunkIdFmt = 0x20746D66;   // "fmt "
 	constexpr uint32 ChunkIdData = 0x61746164;  // "data"
 
-	bool ParsePcmWav(const TArray<uint8>& Bytes, TArray<uint8>& OutPcm, int32& OutSampleRate, int32& OutChannels)
+	/**
+	 * 24-bit signed -> 16-bit signed, keeping the top two bytes.
+	 *
+	 * A 24-bit sample is stored little-endian as lo/mid/hi bytes, so the 16 bits
+	 * that matter are the MID and HI bytes and the low byte is the fraction that
+	 * does not fit. Dropping the low byte is a truncation, not a rounding — the
+	 * worst case is half an LSB of 16-bit noise, which for a music bed at
+	 * -18 dBFS is roughly -96 dBFS and therefore inaudible. The alternative,
+	 * rounding on the low byte, would cost a branch per sample across 24 million
+	 * samples per stereo cue for a difference nobody can hear; the truncation is
+	 * the standard conversion and is what is done here.
+	 */
+	FORCEINLINE int16 Narrow24To16(const uint8* Sample)
+	{
+		return static_cast<int16>(static_cast<uint16>(Sample[1]) |
+			(static_cast<uint16>(Sample[2]) << 8));
+	}
+
+	/**
+	 * Parses a PCM WAV, accepting 16- or 24-bit, 1-8 channels.
+	 *
+	 * 24-bit support is ADDED 2026-09-28 because the music lane needed it: all
+	 * 12 cues in Audio/Music/ are 48 kHz / 24-bit / stereo, and this parser
+	 * hard-required 16 bits, so every music file was rejected at load. A 24-bit
+	 * file is downconverted to 16 here, into OutPcm, so everything downstream
+	 * (the Duration arithmetic in BytesPerSecond, USoundWaveProcedural's
+	 * NumChannels, and the engine's own 16-bit gate) is unchanged and correct.
+	 *
+	 * @param OutSourceBitDepth 16 or 24 — what the FILE was, reported so the
+	 *                           load log can distinguish a 24-bit master from a
+	 *                           16-bit one.
+	 */
+	bool ParsePcmWav(const TArray<uint8>& Bytes, TArray<uint8>& OutPcm, int32& OutSampleRate,
+		int32& OutChannels, int32& OutSourceBitDepth)
 	{
 		OutPcm.Reset();
 		OutSampleRate = 48000;
 		OutChannels = 1;
+		OutSourceBitDepth = 16;
 
 		if (Bytes.Num() < 44)
 		{
@@ -98,6 +133,15 @@ namespace GNDirectorPrivate
 		}
 
 		bool bFoundFmt = false;
+		int32 BitsPerSample = 16;
+		// A second pass is needed because in a canonical WAV the "data" chunk
+		// comes AFTER "fmt ", but a chunked writer may emit them the other way
+		// round and the depth is not known until "fmt " has been read. The raw
+		// data is captured either way and converted once the header is complete.
+		TArray<uint8> RawData;
+		int32 RawSampleRate = 48000;
+		int32 RawChannels = 1;
+
 		while (P + 8 <= End)
 		{
 			const uint32 ChunkId = ReadU32Le(P);
@@ -120,7 +164,12 @@ namespace GNDirectorPrivate
 				OutSampleRate = static_cast<int32>(ReadU32Le(Q));
 				ReadU32Le(Q);                                  // byte rate
 				ReadU16Le(Q);                                  // block align
-				if (ReadU16Le(Q) != 16)                        // engine gate, see the header
+				BitsPerSample = static_cast<int32>(ReadU16Le(Q));
+				// engine gate, see the header. 16 passes through untouched; 24 is
+				// accepted and narrowed below because Audio/Music/ is 24-bit and
+				// rejecting it made all 12 cues unloadable. Anything else (8-bit
+				// PCM, 32-bit float, ADPCM) is refused rather than guessed at.
+				if (BitsPerSample != 16 && BitsPerSample != 24)
 				{
 					return false;
 				}
@@ -135,11 +184,46 @@ namespace GNDirectorPrivate
 			}
 			else if (ChunkId == ChunkIdData)
 			{
-				OutPcm.Append(ChunkData, static_cast<int32>(ChunkSize));
+				RawData.Append(ChunkData, static_cast<int32>(ChunkSize));
 			}
 		}
 
-		return bFoundFmt && OutSampleRate > 0 && OutPcm.Num() > 0;
+		if (!bFoundFmt || OutSampleRate <= 0 || RawData.Num() == 0)
+		{
+			return false;
+		}
+
+		OutSourceBitDepth = BitsPerSample;
+		RawChannels = OutChannels;
+
+		if (BitsPerSample == 16)
+		{
+			// The generated lane: already the engine's format, so it is copied
+			// byte for byte and Duration arithmetic is unchanged.
+			OutPcm = MoveTemp(RawData);
+			return true;
+		}
+
+		// 24-bit -> 16-bit. Interleaved, so one sample is 3 bytes and the
+		// per-channel sample count is RawData.Num() / (3 * channels). A trailing
+		// partial sample (a malformed file) is dropped rather than read past.
+		const int32 BytesPerSample = 3;
+		const int32 FrameBytes = BytesPerSample * RawChannels;
+		if (FrameBytes <= 0 || RawData.Num() < FrameBytes)
+		{
+			return false;
+		}
+		const int32 SampleCount = RawData.Num() / FrameBytes;
+		OutPcm.SetNumUninitialized(SampleCount * 2);
+
+		const uint8* Src = RawData.GetData();
+		uint8* Dst = OutPcm.GetData();
+		for (int32 Index = 0; Index < SampleCount; ++Index)
+		{
+			const int16 Narrowed = Narrow24To16(Src + static_cast<int64>(Index) * 3);
+			FMemory::Memcpy(Dst + static_cast<int64>(Index) * 2, &Narrowed, sizeof(int16));
+		}
+		return true;
 	}
 
 	// --- Clip registry ----------------------------------------------------
@@ -160,53 +244,89 @@ namespace GNDirectorPrivate
 	{
 		const TCHAR* Id;
 		bool bLooped;
+		EGNClipLane Lane;
 	};
 
 	const FGNClipEntry GClipTable[] =
 	{
 		// --- 6 looping ambience beds (MANIFEST.md §1, all PASS) ---
-		{ TEXT("Park_Ambience"),       true },
-		{ TEXT("Rain_Bed_Medium"),     true },
-		{ TEXT("Rain_Bed_Heavy"),      true },
-		{ TEXT("Wind_Bed_Low"),        true },
-		{ TEXT("Wind_Bed_Gusty"),      true },
-		{ TEXT("Factory_RoomTone"),    true },
+		{ TEXT("Park_Ambience"),       true, EGNClipLane::Generated },
+		{ TEXT("Rain_Bed_Medium"),     true, EGNClipLane::Generated },
+		{ TEXT("Rain_Bed_Heavy"),      true, EGNClipLane::Generated },
+		{ TEXT("Wind_Bed_Low"),        true, EGNClipLane::Generated },
+		{ TEXT("Wind_Bed_Gusty"),      true, EGNClipLane::Generated },
+		{ TEXT("Factory_RoomTone"),    true, EGNClipLane::Generated },
 
 		// --- 18 footsteps: 3 surfaces x 6 variants (MANIFEST.md §2) ---
-		{ TEXT("Footstep_WetConcrete_01"), false }, { TEXT("Footstep_WetConcrete_02"), false },
-		{ TEXT("Footstep_WetConcrete_03"), false }, { TEXT("Footstep_WetConcrete_04"), false },
-		{ TEXT("Footstep_WetConcrete_05"), false }, { TEXT("Footstep_WetConcrete_06"), false },
-		{ TEXT("Footstep_Gravel_01"),      false }, { TEXT("Footstep_Gravel_02"),      false },
-		{ TEXT("Footstep_Gravel_03"),      false }, { TEXT("Footstep_Gravel_04"),      false },
-		{ TEXT("Footstep_Gravel_05"),      false }, { TEXT("Footstep_Gravel_06"),      false },
-		{ TEXT("Footstep_MetalGrate_01"),  false }, { TEXT("Footstep_MetalGrate_02"),  false },
-		{ TEXT("Footstep_MetalGrate_03"),  false }, { TEXT("Footstep_MetalGrate_04"),  false },
-		{ TEXT("Footstep_MetalGrate_05"),  false }, { TEXT("Footstep_MetalGrate_06"),  false },
+		{ TEXT("Footstep_WetConcrete_01"), false, EGNClipLane::Generated }, { TEXT("Footstep_WetConcrete_02"), false, EGNClipLane::Generated },
+		{ TEXT("Footstep_WetConcrete_03"), false, EGNClipLane::Generated }, { TEXT("Footstep_WetConcrete_04"), false, EGNClipLane::Generated },
+		{ TEXT("Footstep_WetConcrete_05"), false, EGNClipLane::Generated }, { TEXT("Footstep_WetConcrete_06"), false, EGNClipLane::Generated },
+		{ TEXT("Footstep_Gravel_01"),      false, EGNClipLane::Generated }, { TEXT("Footstep_Gravel_02"),      false, EGNClipLane::Generated },
+		{ TEXT("Footstep_Gravel_03"),      false, EGNClipLane::Generated }, { TEXT("Footstep_Gravel_04"),      false, EGNClipLane::Generated },
+		{ TEXT("Footstep_Gravel_05"),      false, EGNClipLane::Generated }, { TEXT("Footstep_Gravel_06"),      false, EGNClipLane::Generated },
+		{ TEXT("Footstep_MetalGrate_01"),  false, EGNClipLane::Generated }, { TEXT("Footstep_MetalGrate_02"),  false, EGNClipLane::Generated },
+		{ TEXT("Footstep_MetalGrate_03"),  false, EGNClipLane::Generated }, { TEXT("Footstep_MetalGrate_04"),  false, EGNClipLane::Generated },
+		{ TEXT("Footstep_MetalGrate_05"),  false, EGNClipLane::Generated }, { TEXT("Footstep_MetalGrate_06"),  false, EGNClipLane::Generated },
 
 		// --- 11 props (MANIFEST.md §2) ---
-		{ TEXT("Metal_Creak_01"), false }, { TEXT("Metal_Creak_02"), false }, { TEXT("Metal_Creak_03"), false },
-		{ TEXT("Door_Swing"),      false }, { TEXT("Chain_Rattle"),   false }, { TEXT("Valve_Hiss"),     false },
-		{ TEXT("Ratchet_Clank"),   false }, { TEXT("Paper_Rustle"),   false }, { TEXT("Glass_Break"),    false },
-		{ TEXT("Bucket_Drop"),    false }, { TEXT("Ladder_Rung"),    false },
+		{ TEXT("Metal_Creak_01"), false, EGNClipLane::Generated }, { TEXT("Metal_Creak_02"), false, EGNClipLane::Generated }, { TEXT("Metal_Creak_03"), false, EGNClipLane::Generated },
+		{ TEXT("Door_Swing"),      false, EGNClipLane::Generated }, { TEXT("Chain_Rattle"),   false, EGNClipLane::Generated }, { TEXT("Valve_Hiss"),     false, EGNClipLane::Generated },
+		{ TEXT("Ratchet_Clank"),   false, EGNClipLane::Generated }, { TEXT("Paper_Rustle"),   false, EGNClipLane::Generated }, { TEXT("Glass_Break"),    false, EGNClipLane::Generated },
+		{ TEXT("Bucket_Drop"),    false, EGNClipLane::Generated }, { TEXT("Ladder_Rung"),    false, EGNClipLane::Generated },
 
 		// --- 4 stingers (MANIFEST.md §2) ---
-		{ TEXT("Stinger_Approach"),   false },
-		{ TEXT("Stinger_Whisper"),    false },
-		{ TEXT("Stinger_Jumpscare"), false },
-		{ TEXT("Stinger_Death"),     false },
+		{ TEXT("Stinger_Approach"),   false, EGNClipLane::Generated },
+		{ TEXT("Stinger_Whisper"),    false, EGNClipLane::Generated },
+		{ TEXT("Stinger_Jumpscare"), false, EGNClipLane::Generated },
+		{ TEXT("Stinger_Death"),     false, EGNClipLane::Generated },
 
 		// --- 8 Endo layers (MANIFEST.md §2) ---
-		{ TEXT("Endo_Step_Metal_01"), false }, { TEXT("Endo_Step_Metal_02"), false },
-		{ TEXT("Endo_Step_Metal_03"), false }, { TEXT("Endo_Step_Metal_04"), false },
-		{ TEXT("Endo_Servo_Whine"),   false }, { TEXT("Endo_Jaw_Open"),       false },
-		{ TEXT("Endo_Jaw_Clack"),     false }, { TEXT("Endo_Metal_Impact"),   false },
+		{ TEXT("Endo_Step_Metal_01"), false, EGNClipLane::Generated }, { TEXT("Endo_Step_Metal_02"), false, EGNClipLane::Generated },
+		{ TEXT("Endo_Step_Metal_03"), false, EGNClipLane::Generated }, { TEXT("Endo_Step_Metal_04"), false, EGNClipLane::Generated },
+		{ TEXT("Endo_Servo_Whine"),   false, EGNClipLane::Generated }, { TEXT("Endo_Jaw_Open"),       false, EGNClipLane::Generated },
+		{ TEXT("Endo_Jaw_Clack"),     false, EGNClipLane::Generated }, { TEXT("Endo_Metal_Impact"),   false, EGNClipLane::Generated },
 
 		// --- 2 thunder one-shots (MANIFEST.md §2) ---
 		// Wired as reachable one-shots, deliberately NOT scheduled: a thunder
 		// roll wants weather state the project does not have, and a timer here
 		// would be a guess. PlayOneShot("Distant_Thunder_Close") fires it.
-		{ TEXT("Distant_Thunder"),       false },
-		{ TEXT("Distant_Thunder_Close"), false },
+		{ TEXT("Distant_Thunder"),       false, EGNClipLane::Generated },
+		{ TEXT("Distant_Thunder_Close"), false, EGNClipLane::Generated },
+
+		// =================================================================
+		// MUSIC LANE — Audio/Music/, 12 cues, 48 kHz / 24-bit / stereo.
+		//
+		// ADDED 2026-09-28. Before this lane existed the whole music folder was
+		// unreachable from the engine: ClipFilePath could only spell a path
+		// under Audio/Generated/, so all 12 cues — the two ambience beds, both
+		// chases, the three cutscene cues, the three death/win stingers and the
+		// menu title — were dead content. A second blocker sat behind the first:
+		// every one of them is 24-BIT, and the parser required 16. Both are fixed
+		// (EGNClipLane, Narrow24To16).
+		//
+		// bLooped means "re-queued on a circular timeline by PumpVoiceLoop", and
+		// it is set here for a REASON, not copied from the generator: the five
+		// bed-ish cues are looped, the seven stingers and cutscene cues play
+		// once. The one place this is arguable is CS_FINALE_Escape_Dawn, which
+		// the music lane marked loopable on its own judgement
+		// (Research/music_generation_2026-09-28.md:119-124) — a 86 s credits cue
+		// that restarts into its own opening. It is treated as a ONE-SHOT here
+		// because it is the credits bed, and a credits cue that loops is a bug.
+		// If the owner wants it to loop under the credits, that is a one-word
+		// change in this table.
+		// =================================================================
+		{ TEXT("MUS_Ambient_Park"),            true,  EGNClipLane::Music },
+		{ TEXT("MUS_Ambient_Factory"),         true,  EGNClipLane::Music },
+		{ TEXT("MUS_Chase_1"),                 true,  EGNClipLane::Music },
+		{ TEXT("MUS_Chase_2"),                 true,  EGNClipLane::Music },
+		{ TEXT("MUS_Menu_Title"),              true,  EGNClipLane::Music },
+		{ TEXT("CS_INTRO_Arrival"),            false, EGNClipLane::Music },
+		{ TEXT("CS_MIDPOINT_Discovery"),       false, EGNClipLane::Music },
+		{ TEXT("CS_FINALE_Escape_Dawn"),       false, EGNClipLane::Music },
+		{ TEXT("STG_Jumpscare"),               false, EGNClipLane::Music },
+		{ TEXT("STG_Death"),                   false, EGNClipLane::Music },
+		{ TEXT("STG_Lose"),                    false, EGNClipLane::Music },
+		{ TEXT("STG_Win_Dawn"),                false, EGNClipLane::Music },
 	};
 
 	constexpr int32 GClipTableCount = UE_ARRAY_COUNT(GClipTable);
@@ -236,10 +356,16 @@ void UGNAudioDirector::Initialize(FSubsystemCollectionBase& Collection)
 	Super::Initialize(Collection);
 
 	KnownClips.Reserve(GNDirectorPrivate::GClipTableCount);
+	int32 GeneratedCount = 0;
+	int32 MusicCount = 0;
 	for (int32 Index = 0; Index < GNDirectorPrivate::GClipTableCount; ++Index)
 	{
 		const GNDirectorPrivate::FGNClipEntry& Entry = GNDirectorPrivate::GClipTable[Index];
-		KnownClips.Add(FName(Entry.Id), Entry.bLooped);
+		FGNDKnownClip Known;
+		Known.bLooped = Entry.bLooped;
+		Known.Lane = Entry.Lane;
+		KnownClips.Add(FName(Entry.Id), Known);
+		Entry.Lane == EGNClipLane::Music ? ++MusicCount : ++GeneratedCount;
 	}
 
 	BedChannels.SetNum(static_cast<uint8>(EGNAmbienceChannel::Count));
@@ -267,8 +393,10 @@ void UGNAudioDirector::Initialize(FSubsystemCollectionBase& Collection)
 	bInitialized = true;
 
 	UE_LOG(LogGNLog, Log,
-		TEXT("[GNLog] director up: registry=%d clips, footstep variants=%d over %d surfaces, one-shot pool=%d, beds=%d, spatial=%d, path=%s"),
+		TEXT("[GNLog] director up: registry=%d clips (generated=%d music=%d), footstep variants=%d over %d surfaces, one-shot pool=%d, beds=%d, spatial=%d, path=%s"),
 		KnownClips.Num(),
+		GeneratedCount,
+		MusicCount,
 		FootstepVariantCount,
 		PopulatedSurfaces,
 		OneShots.Num(),
@@ -304,6 +432,9 @@ void UGNAudioDirector::Deinitialize()
 	ClipCache.Reset();
 	KnownClips.Reset();
 	FootstepVariants.Reset();
+	DestroyVoice(MusicChannel.Incoming);
+	DestroyVoice(MusicChannel.Outgoing);
+	bEarMode = false;
 	bMixStarted = false;
 	bInitialized = false;
 
@@ -354,6 +485,13 @@ void UGNAudioDirector::Tick(float /*DeltaTime*/)
 
 	UpdateListener();
 	PumpBedLoops();
+	// The music bus is a looped bed like any other and starves the same way if
+	// nobody re-queues it: a 60 s chase cue played once through a
+	// USoundWaveProcedural FIFO runs dry after the samples that were queued at
+	// load are consumed. PumpVoiceLoop is a no-op for a non-looped voice, so this
+	// also covers the crossfade's outgoing music voice for free.
+	PumpVoiceLoop(MusicChannel.Incoming);
+	PumpVoiceLoop(MusicChannel.Outgoing);
 	RetireFinishedBedFades();
 }
 
@@ -564,7 +702,8 @@ void UGNAudioDirector::SetChannelClip(EGNAmbienceChannel Which, FName ClipId, fl
 
 	if (!StartClipOnVoice(Channel.Incoming, ClipId, GainDb, 1.0f,
 		/*bLooped*/ true, /*bDry2D*/ true, CrossfadeSeconds,
-		/*WorldLocation*/ FVector::ZeroVector, /*FalloffCm*/ 0.0f))
+		/*WorldLocation*/ FVector::ZeroVector, /*FalloffCm*/ 0.0f,
+		/*Role*/ EGNVoiceRole::Bed))
 	{
 		// A bed that cannot be loaded leaves Incoming EMPTY rather than sitting
 		// at its target gain in silence — an unplayable channel must read as
@@ -785,7 +924,188 @@ bool UGNAudioDirector::PlayFootstep(EGNSurface Surface)
 	// the camera, which is what makes the floor feel like a floor.
 	return StartClipOnVoice(*Voice, ClipId, VolumeDb, Pitch,
 		/*bLooped*/ false, /*bDry2D*/ false, /*FadeSeconds*/ 0.0f,
-		StepLocation, FootstepFalloffCm);
+		StepLocation, FootstepFalloffCm, EGNVoiceRole::Footstep);
+}
+
+// =========================================================================
+// Puddle / gait — GDD.md:46
+// =========================================================================
+
+bool UGNAudioDirector::PlaySurfaceStep(const FGNStepContext& Context)
+{
+	// The rate limit is PlayFootstep's, and it is deliberately SHARED rather than
+	// duplicated: two independent gates would let a caller that reports both a
+	// raw step and a context step in one frame get two audible steps out of one
+	// movement event. So the context path routes through the same gate by
+	// stamping LastFootstepTimeSeconds here and calling the gated code below.
+	const double Now = FPlatformTime::Seconds();
+	if (Now - LastFootstepTimeSeconds < MinFootstepIntervalSeconds)
+	{
+		return false;
+	}
+
+	// Resolve the surface BEFORE the gate is stamped, so a call with no
+	// variants for its surface is refused cleanly and the gate stays open for
+	// the next real step instead of being consumed by a no-op.
+	const TArray<FName>* Variants = FootstepVariants.IsValidIndex(static_cast<uint8>(Context.Surface))
+		? &FootstepVariants[static_cast<uint8>(Context.Surface)]
+		: nullptr;
+	if (!Variants || Variants->Num() == 0)
+	{
+		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] surface step REFUSED surface=%d reason=no-variants"),
+			static_cast<int32>(Context.Surface));
+		return false;
+	}
+
+	EGNSurface Surface = Context.Surface;
+	float VolumeDb = FootstepGainDb + SurfaceGainOffsetDb(Surface);
+	float Pitch = 1.0f;
+
+	if (Context.bCrouched)
+	{
+		VolumeDb += CrouchGainDb;
+		// Also slightly darker: crouching is "quiet AND low", and a quieter but
+		// identically bright step does not read as a different gait.
+		Pitch *= 0.94f;
+	}
+	if (Context.bSprinting)
+	{
+		// Loud on purpose — GDD.md:46 makes sprint a 120 m noise radius, i.e.
+		// near-suicide, so it should be audible as a mistake.
+		VolumeDb += SprintGainDb;
+		Pitch *= 1.06f;
+	}
+
+	// ⚠ THE PUDDLE IS A SUBLIMATION, NOT A FILE SET, and this is the honest
+	// version of GDD.md:46's "собственная лужь под ногами звенит".
+	//
+	// There is no StandingWater set. Audio/Generated/MANIFEST.md §7 lists
+	// WetAsphalt, WoodPlank and StandingWater as still missing, and the 18
+	// footsteps on disk cover exactly WetConcrete / Gravel / MetalGrate. The
+	// GDD's Phase 1 ground is wet asphalt and puddles (GDD.md:33), and Phase 2
+	// is "всё отражается в лужах" (GDD.md:34).
+	//
+	// So a puddle step is the WetConcrete set with a documented wet transform:
+	// louder, brighter, and always logged as a substitution. The alternative
+	// readings were both rejected on purpose: adding a StandingWater enumerator
+	// with no files behind it would make PlaySurfaceStep return false for a
+	// perfectly ordinary park step and the failure would look like a broken
+	// gate; and silently routing a puddle to a plain concrete step would make
+	// the mechanic inaudible while appearing to work. The log line is what keeps
+	// the gap visible until the asset exists.
+	if (Context.bInPuddle && Context.PuddleStrength > 0.0f)
+	{
+		Surface = EGNSurface::WetConcrete;
+		const float Strength = FMath::Clamp(Context.PuddleStrength, 0.0f, 1.0f);
+		VolumeDb += PuddleGainDb * Strength;
+		// Pitch interpolated toward the lift, so wading in is a ramp and not a
+		// switch: FMath::Lerp(1, PuddlePitchScale, Strength).
+		Pitch *= FMath::Lerp(1.0f, PuddlePitchScale, Strength);
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] surface step PUDDLE strength=%.2f surface=WetConcrete gain_db=%+.2f pitch=%.3f reason=no-StandingWater-set (MANIFEST.md 7)"),
+			Strength, VolumeDb, Pitch);
+	}
+
+	LastFootstepTimeSeconds = Now;
+
+	// The variant is drawn AFTER the surface is resolved, so a puddle really
+	// does draw from the wet-concrete pool rather than from whatever the caller
+	// asked for.
+	// FootstepVariants is TArray<TArray<FName>>, so the element indexes to a
+	// TArray<FName>& directly - there is nothing to dereference, and `*` on a
+	// TArray is a hard compile error. Bounds-checked the same way as the other
+	// three call sites in this file (:878, :950, :1062) rather than trusting the
+	// enum, because a bad Surface would otherwise index off the end.
+	static const TArray<FName> EmptyPool;
+	const TArray<FName>* PoolPtr =
+		FootstepVariants.IsValidIndex(static_cast<uint8>(Surface))
+			? &FootstepVariants[static_cast<uint8>(Surface)]
+			: &EmptyPool;
+	const TArray<FName>& Pool = *PoolPtr;
+	const FName ClipId = Pool.Num() > 0 ? Pool[RandStream.RandRange(0, Pool.Num() - 1)] : NAME_None;
+
+	VolumeDb += RandStream.FRandRange(-FootstepVolumeJitterDb, FootstepVolumeJitterDb);
+	Pitch = FMath::Clamp(Pitch * (1.0f + RandStream.FRandRange(-FootstepPitchJitter, FootstepPitchJitter)),
+		0.05f, 4.0f);
+
+	FVector StepLocation = FVector::ZeroVector;
+	if (const APlayerController* PC = ResolveLocalPlayerController())
+	{
+		if (const APawn* Pawn = PC->GetPawn())
+		{
+			StepLocation = Pawn->GetActorLocation();
+		}
+		else
+		{
+			FRotator UnusedRotation;
+			PC->GetPlayerViewPoint(StepLocation, UnusedRotation);
+		}
+	}
+
+	FGNDirectorVoice* Voice = AcquireOneShotVoice();
+	if (!Voice)
+	{
+		return false;
+	}
+
+	UE_LOG(LogGNLog, Verbose,
+		TEXT("[GNLog] surface step surface=%d crouched=%d sprinting=%d clip='%s'"),
+		static_cast<int32>(Surface), Context.bCrouched ? 1 : 0, Context.bSprinting ? 1 : 0,
+		*ClipId.ToString());
+
+	return StartClipOnVoice(*Voice, ClipId, VolumeDb, Pitch,
+		/*bLooped*/ false, /*bDry2D*/ false, /*FadeSeconds*/ 0.0f,
+		StepLocation, FootstepFalloffCm, EGNVoiceRole::Footstep);
+}
+
+bool UGNAudioDirector::PlayPuddleSplash(float Strength, float VolumeDb)
+{
+	const float Clamped = FMath::Clamp(Strength, 0.0f, 1.0f);
+	if (Clamped <= 0.0f)
+	{
+		return false;
+	}
+
+	// Deliberately NOT rate-limited like a footstep: a splash is its own event
+	// (wading in, a pipe, something falling in), and gating it against the
+	// player's own steps would swallow it whenever they were walking.
+	const TArray<FName>* Pool = FootstepVariants.IsValidIndex(static_cast<uint8>(EGNSurface::WetConcrete))
+		? &FootstepVariants[static_cast<uint8>(EGNSurface::WetConcrete)]
+		: nullptr;
+	if (!Pool || Pool->Num() == 0)
+	{
+		return false;
+	}
+
+	const FName ClipId = (*Pool)[RandStream.RandRange(0, Pool->Num() - 1)];
+	const float Gain = VolumeDb + PuddleGainDb * Clamped
+		+ RandStream.FRandRange(-FootstepVolumeJitterDb, FootstepVolumeJitterDb);
+	const float Pitch = FMath::Clamp(
+		FMath::Lerp(1.0f, PuddlePitchScale, Clamped)
+		* (1.0f + RandStream.FRandRange(-FootstepPitchJitter, FootstepPitchJitter)), 0.05f, 4.0f);
+
+	FVector SplashLocation = FVector::ZeroVector;
+	if (const APlayerController* PC = ResolveLocalPlayerController())
+	{
+		if (const APawn* Pawn = PC->GetPawn())
+		{
+			SplashLocation = Pawn->GetActorLocation();
+		}
+	}
+
+	FGNDirectorVoice* Voice = AcquireOneShotVoice();
+	if (!Voice)
+	{
+		return false;
+	}
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] puddle splash strength=%.2f clip='%s' gain_db=%+.2f reason=no-StandingWater-set (MANIFEST.md 7)"),
+		Clamped, *ClipId.ToString(), Gain);
+
+	return StartClipOnVoice(*Voice, ClipId, Gain, Pitch,
+		/*bLooped*/ false, /*bDry2D*/ false, /*FadeSeconds*/ 0.0f,
+		SplashLocation, FootstepFalloffCm, EGNVoiceRole::Footstep);
 }
 
 // =========================================================================
@@ -807,7 +1127,7 @@ bool UGNAudioDirector::PlayOneShot(FName ClipId, float VolumeDb, float Pitch)
 
 	return StartClipOnVoice(*Voice, ClipId, VolumeDb, Pitch,
 		/*bLooped*/ false, /*bDry2D*/ true, /*FadeSeconds*/ 0.0f,
-		FVector::ZeroVector, /*FalloffCm*/ 0.0f);
+		FVector::ZeroVector, /*FalloffCm*/ 0.0f, EGNVoiceRole::Prop);
 }
 
 bool UGNAudioDirector::PlayEndoOneShot(FName ClipId, const FVector& WorldLocation, float VolumeDb, float Pitch)
@@ -841,9 +1161,276 @@ bool UGNAudioDirector::PlayEndoOneShot(FName ClipId, const FVector& WorldLocatio
 	// DISTANCE-aware (a real sphere with a log falloff, applied in code with no
 	// attenuation asset) but not occlusion-aware, and pretending otherwise
 	// would be a claim the level cannot currently support.
+	//
+	// The falloff IS ear-mode aware, because that is the one place the listen
+	// mechanic can express RANGE — and EarModeRangeScale ships at 1.0, so by
+	// default this is exactly EndoFalloffCm. A value above 1 would make him
+	// audible FARTHER AWAY, which is the opposite of what GDD.md:45 promises
+	// (the world narrows, HIS steps get louder); the knob is here so an owner
+	// who disagrees can move it without touching this function.
+	const float EffectiveFalloff = bEarMode
+		? EndoFalloffCm * FMath::Clamp(EarModeRangeScale, 0.25f, 4.0f)
+		: EndoFalloffCm;
+
 	return StartClipOnVoice(*Voice, ClipId, VolumeDb, JitteredPitch,
 		/*bLooped*/ false, /*bDry2D*/ false, /*FadeSeconds*/ 0.0f,
-		WorldLocation, EndoFalloffCm);
+		WorldLocation, EffectiveFalloff, EGNVoiceRole::Endo);
+}
+
+// =========================================================================
+// Music bus
+// =========================================================================
+
+float UGNAudioDirector::ResolveMusicFade(float FadeSeconds) const
+{
+	return FadeSeconds < 0.0f ? MusicCrossfadeSeconds : FadeSeconds;
+}
+
+bool UGNAudioDirector::SetMusicBed(FName MusicClipId, float GainDb, float FadeSeconds)
+{
+	if (!ResolveWorld())
+	{
+		return false;
+	}
+
+	if (MusicClipId.IsNone())
+	{
+		StopMusicBed(FadeSeconds);
+		return true;
+	}
+
+	const float Fade = ResolveMusicFade(FadeSeconds);
+
+	// A one-shot cue (a stinger, a cutscene bed) asked for as a BED would loop
+	// for the rest of the night, which is not what any beat in the matrix wants.
+	// Refused loudly rather than quietly looped.
+	if (const FGNDKnownClip* Known = KnownClips.Find(MusicClipId))
+	{
+		if (Known->Lane != EGNClipLane::Music)
+		{
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] music bed REFUSED clip='%s' reason=not-in-music-lane — a generated clip belongs on PlayOneShot"),
+				*MusicClipId.ToString());
+			return false;
+		}
+		if (!Known->bLooped)
+		{
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] music bed REFUSED clip='%s' reason=not-looped — use PlayMusicOneShot for a one-shot cue"),
+				*MusicClipId.ToString());
+			return false;
+		}
+	}
+
+	if (MusicChannel.Incoming.ClipId == MusicClipId)
+	{
+		// Same idempotence contract as SetChannelClip: re-assert the level, do
+		// not restart the fade. A Blueprint that reports its music state every
+		// frame is the documented caller.
+		if (MusicChannel.Incoming.Component)
+		{
+			const float Effective = GainDb + EarModeGainAdjustmentDb(EGNVoiceRole::Music);
+			MusicChannel.Incoming.Component->SetVolumeMultiplier(1.0f);
+			MusicChannel.Incoming.Component->AdjustVolume(Fade,
+				GNDirectorPrivate::DbToLinear(Effective), EAudioFaderCurve::SCurve);
+			MusicChannel.Incoming.TargetGainDb = Effective;
+		}
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] music bed reassert clip='%s' gain_db=%.2f fade=%.2f"),
+			*MusicClipId.ToString(), GainDb, Fade);
+		return true;
+	}
+
+	// Same retire-into-Outgoing shape as a bed channel: a UAudioComponent holds
+	// one wave, so a crossfade needs the outgoing voice alive.
+	RetireChannel(MusicChannel);
+
+	const bool bStarted = StartClipOnVoice(MusicChannel.Incoming, MusicClipId, GainDb, 1.0f,
+		/*bLooped*/ true, /*bDry2D*/ true, Fade,
+		/*WorldLocation*/ FVector::ZeroVector, /*FalloffCm*/ 0.0f,
+		/*Role*/ EGNVoiceRole::Music);
+
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] music bed clip='%s' gain_db=%.2f fade=%.2f ear=%d started=%d"),
+		*MusicClipId.ToString(), GainDb, Fade, bEarMode ? 1 : 0, bStarted ? 1 : 0);
+	return bStarted;
+}
+
+void UGNAudioDirector::StopMusicBed(float FadeSeconds)
+{
+	if (MusicChannel.Incoming.ClipId.IsNone())
+	{
+		return;
+	}
+	const float Fade = ResolveMusicFade(FadeSeconds);
+	const FName Stopped = MusicChannel.Incoming.ClipId;
+
+	if (MusicChannel.Incoming.Component)
+	{
+		MusicChannel.Incoming.Component->FadeOut(Fade, 0.0f, EAudioFaderCurve::SCurve);
+	}
+	if (MusicChannel.Outgoing.Component)
+	{
+		ReleaseVoice(MusicChannel.Outgoing);
+	}
+	MusicChannel.Outgoing = MusicChannel.Incoming;
+	MusicChannel.Incoming = FGNDirectorVoice();
+
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] music bed stop clip='%s' fade=%.2f"), *Stopped.ToString(), Fade);
+}
+
+bool UGNAudioDirector::IsMusicPlaying() const
+{
+	return !MusicChannel.Incoming.ClipId.IsNone()
+		&& MusicChannel.Incoming.Component != nullptr
+		&& MusicChannel.Incoming.Component->IsPlaying();
+}
+
+bool UGNAudioDirector::PlayMusicOneShot(FName MusicClipId, float VolumeDb, float Pitch)
+{
+	if (!ResolveWorld())
+	{
+		return false;
+	}
+
+	// A generated-lane id is refused rather than quietly played: the two lanes
+	// are different buses with different sound groups, and a caller that mixed
+	// them up should hear about it rather than get an SFX clip out of a music
+	// call.
+	if (const FGNDKnownClip* Known = KnownClips.Find(MusicClipId))
+	{
+		if (Known->Lane != EGNClipLane::Music)
+		{
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] music one-shot REFUSED clip='%s' reason=not-in-music-lane — use PlayOneShot for a generated clip"),
+				*MusicClipId.ToString());
+			return false;
+		}
+	}
+
+	// The one-shot ring, deliberately: a stinger is short (the jumpscare cue is
+	// 5.12 s, the win cue 14 s) and a one-shot is what the ring is for. Music
+	// BEDS never come here — they would be stolen by the player's own footsteps,
+	// which fire up to 5/s and take the oldest slot when the ring is full.
+	FGNDirectorVoice* Voice = AcquireOneShotVoice();
+	if (!Voice)
+	{
+		return false;
+	}
+
+	const bool bPlayed = StartClipOnVoice(*Voice, MusicClipId, VolumeDb, Pitch,
+		/*bLooped*/ false, /*bDry2D*/ true, /*FadeSeconds*/ 0.0f,
+		FVector::ZeroVector, /*FalloffCm*/ 0.0f, EGNVoiceRole::Music);
+
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] music one-shot clip='%s' gain_db=%.2f pitch=%.2f played=%d"),
+		*MusicClipId.ToString(), VolumeDb, Pitch, bPlayed ? 1 : 0);
+	return bPlayed;
+}
+
+// =========================================================================
+// Listen / ear mode — GDD.md:45
+// =========================================================================
+
+float UGNAudioDirector::EarModeGainAdjustmentDb(EGNVoiceRole Role) const
+{
+	if (!bEarMode)
+	{
+		return 0.0f;
+	}
+
+	// The two halves of GDD.md:45's single sentence, on OPPOSITE signs: the
+	// world narrows, and HE gets louder. Ducking the antagonist along with the
+	// rain would delete the point of the mechanic, which is that listening makes
+	// EXISTING information resolvable rather than adding any.
+	switch (Role)
+	{
+	case EGNVoiceRole::Endo:
+		return EarModeEndoBoostDb;
+	case EGNVoiceRole::Bed:
+	case EGNVoiceRole::Music:
+	case EGNVoiceRole::Prop:
+		return EarModeWorldDuckDb;
+	case EGNVoiceRole::Footstep:
+		// The player's OWN step is the one thing that must not change: the
+		// sprint and puddle cues already carry that information, and filtering
+		// your own footstep while trying to hear the world is the classic way
+		// to make a listen mode feel broken.
+		return 0.0f;
+	default:
+		return 0.0f;
+	}
+}
+
+void UGNAudioDirector::ApplyEarModeTo(UAudioComponent& Component, EGNVoiceRole Role)
+{
+	// The engine's own per-component filter, not a submix and not an asset:
+	// SetLowPassFilterEnabled / SetLowPassFilterFrequency (AudioComponent.h:702,
+	// :715) are BlueprintCallable, take effect on instances that are ALREADY
+	// playing, and need neither a ReverbVolume nor a Content/ asset — which
+	// matters because Content/ holds zero audio assets and this wave was not
+	// allowed to add any.
+	//
+	// Written in BOTH directions on every play, not only while listening. A
+	// pooled component low-passed by a bed during a listen would otherwise stay
+	// filtered for the next footstep landing on the same ring slot, which is a
+	// bug that only reproduces when the player happens to be holding Ctrl.
+	const bool bWorld = (Role == EGNVoiceRole::Bed || Role == EGNVoiceRole::Music
+		|| Role == EGNVoiceRole::Prop);
+	const bool bFilterNow = bEarMode && bWorld;
+
+	if (bFilterNow)
+	{
+		Component.SetLowPassFilterFrequency(EarModeLowPassHz);
+		Component.SetLowPassFilterEnabled(true);
+	}
+	else
+	{
+		// A frequency of 0.0 is the device sample rate and bypasses the filter
+		// (AudioComponent.h:367), so disabling AND zeroing leaves nothing
+		// residual for the next play on this pooled component to inherit.
+		Component.SetLowPassFilterEnabled(false);
+		Component.SetLowPassFilterFrequency(0.0f);
+	}
+}
+
+void UGNAudioDirector::SetEarMode(bool bEnabled)
+{
+	// Guarded against the member, not a cvar, so a Blueprint that mirrors the
+	// input axis every tick costs one comparison and emits no log spam.
+	if (bEarMode == bEnabled)
+	{
+		return;
+	}
+	bEarMode = bEnabled;
+
+	// The long voices need re-aiming: a bed that has been up for two minutes
+	// does not hear about a mode change through StartClipOnVoice.
+	ReapplyEarModeToLiveVoices();
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] EAR mode=%d lowpass_hz=%.0f world_duck_db=%.1f endo_boost_db=%.1f range_scale=%.2f"),
+		bEarMode ? 1 : 0, EarModeLowPassHz, EarModeWorldDuckDb, EarModeEndoBoostDb, EarModeRangeScale);
+}
+
+void UGNAudioDirector::ReapplyEarModeToLiveVoices()
+{
+	// Only the voices long enough to still be audible. Incoming and Outgoing
+	// alike, because during a crossfade both are real voices at real levels and
+	// filtering only the incoming one would leave the outgoing bed at the old
+	// filter for the whole fade.
+	auto Reaim = [this](FGNDirectorVoice& Voice)
+	{
+		if (Voice.Component != nullptr && !Voice.ClipId.IsNone())
+		{
+			ApplyEarModeTo(*Voice.Component, Voice.Role);
+		}
+	};
+
+	for (FGNAmbienceChannel& Channel : BedChannels)
+	{
+		Reaim(Channel.Incoming);
+		Reaim(Channel.Outgoing);
+	}
+	Reaim(MusicChannel.Incoming);
+	Reaim(MusicChannel.Outgoing);
 }
 
 // =========================================================================
@@ -919,7 +1506,8 @@ void UGNAudioDirector::DestroyVoice(FGNDirectorVoice& Voice)
 }
 
 bool UGNAudioDirector::StartClipOnVoice(FGNDirectorVoice& Voice, FName ClipId, float VolumeDb, float Pitch,
-	bool bLooped, bool bDry2D, float FadeSeconds, const FVector& WorldLocation, float FalloffCm)
+	bool bLooped, bool bDry2D, float FadeSeconds, const FVector& WorldLocation, float FalloffCm,
+	EGNVoiceRole Role)
 {
 	UWorld* World = ResolveWorld();
 	if (!World)
@@ -941,7 +1529,9 @@ bool UGNAudioDirector::StartClipOnVoice(FGNDirectorVoice& Voice, FName ClipId, f
 		// leak one wave per clip. Parented here, they die together.
 		Voice.Wave = NewObject<USoundWaveProcedural>(this);
 		Voice.Wave->bCanProcessAsync = true;
-		Voice.Wave->SoundGroup = SOUNDGROUP_Effects;
+		Voice.Wave->SoundGroup = (Role == EGNVoiceRole::Music)
+			? SOUNDGROUP_Music
+			: SOUNDGROUP_Effects;
 	}
 	else
 	{
@@ -953,6 +1543,11 @@ bool UGNAudioDirector::StartClipOnVoice(FGNDirectorVoice& Voice, FName ClipId, f
 		// start over"). A one-shot that stopped 30 ms into a 3.4 s stinger
 		// would otherwise leak 3.37 s of it into the next prop.
 		Voice.Wave->ResetAudio();
+		// Same reasoning for the sound group: a pooled component that played an
+		// effect last time must not carry SOUNDGROUP_Effects into a music bus.
+		Voice.Wave->SoundGroup = (Role == EGNVoiceRole::Music)
+			? SOUNDGROUP_Music
+			: SOUNDGROUP_Effects;
 	}
 
 	Voice.Wave->SetSampleRate(static_cast<uint32>(Clip->SampleRate));
@@ -999,6 +1594,20 @@ bool UGNAudioDirector::StartClipOnVoice(FGNDirectorVoice& Voice, FName ClipId, f
 	// than merely inert.
 	ApplySpatialAttenuation(Component, bDry2D ? 0.0f : FalloffCm);
 
+	// The listen transform, at play time. A pooled component may have been left
+	// low-passed by a previous play while the player was listening, so this is
+	// written unconditionally in both directions rather than only when the mode
+	// is on. See ApplyEarModeTo.
+	ApplyEarModeTo(Component, Role);
+
+	// The ear-mode boost/duck rides on the GAIN, not on the multiplier, for the
+	// same reason the state's own trim does (FActiveSound::GetVolume multiplies
+	// VolumeMultiplier by ComponentVolumeFader): adding it to VolumeDb here
+	// means it goes down the same single carrier as the trim and the two cannot
+	// square. For the Endo this is the GDD.md:45 payoff — he gets LOUDER while
+	// the world gets quieter.
+	VolumeDb += EarModeGainAdjustmentDb(Role);
+
 	Component.SetPitchMultiplier(FMath::Clamp(Pitch, 0.05f, 4.0f));
 
 	if (FadeSeconds > 0.0f)
@@ -1025,6 +1634,7 @@ bool UGNAudioDirector::StartClipOnVoice(FGNDirectorVoice& Voice, FName ClipId, f
 	}
 
 	Voice.ClipId = ClipId;
+	Voice.Role = Role;
 	// The one place a voice's level is recorded. Reached only on success, so a
 	// clip that failed to load leaves a voice that claims nothing.
 	Voice.TargetGainDb = VolumeDb;
@@ -1083,7 +1693,7 @@ void UGNAudioDirector::ApplySpatialAttenuation(UAudioComponent& Component, float
 // Clip resolution — the only door to audio data
 // =========================================================================
 
-FString UGNAudioDirector::ClipFilePath(FName ClipId) const
+FString UGNAudioDirector::ClipFilePath(FName ClipId, EGNClipLane Lane) const
 {
 	// ABSOLUTE, and derived from FPaths::ProjectDir() exactly the way
 	// UGNVoiceSubsystem does it at GNVoiceSubsystem.cpp:203 and :296
@@ -1102,24 +1712,82 @@ FString UGNAudioDirector::ClipFilePath(FName ClipId) const
 	//      subsystem's own comment describes.
 	// It is NOT relative to FPaths::BaseDir(), which in the editor is the
 	// project root but under a packaged build is the executable's directory.
+	//
+	// THE LANE IS A SWITCH, NOT A STRING. The folder comes from the
+	// enumerator and is spelled by this function; the caller never supplies a
+	// path. That is what keeps the traversal guard meaningful now that a second
+	// folder exists — there is no way for a caller to reach Audio/Voice/ (there
+	// is no lane for it) or Audio/Raw/ or anywhere else, by construction rather
+	// than by a substring check that a crafted id could defeat.
+	//
+	// The ClipId is still sanitised, and not only for tidiness: FName carries
+	// arbitrary text, and "../Voice/ignat_01" is a legal FName. The registry
+	// lookup in ResolveClip already refuses any id that is not one of the 61
+	// literal names in GClipTable, so this is the second of two independent
+	// guards rather than the only one.
 	const FString BaseDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir());
-	return BaseDir / TEXT("Audio/Generated") / (ClipId.ToString() + TEXT(".wav"));
+	const TCHAR* Folder = TEXT("");
+	switch (Lane)
+	{
+	case EGNClipLane::Generated: Folder = TEXT("Audio/Generated"); break;
+	case EGNClipLane::Music:     Folder = TEXT("Audio/Music");     break;
+	default:
+		// No enumerator, no folder. Unreachable while EGNClipLane has exactly
+		// these two values, and returning an empty path is what makes it
+		// unreachable rather than merely unlikely.
+		return FString();
+	}
+
+	const FString Id = ClipId.ToString();
+	if (Id.IsEmpty() || Id.Contains(TEXT("/")) || Id.Contains(TEXT("\\")) || Id.Contains(TEXT("..")))
+	{
+		return FString();
+	}
+
+	if (Lane == EGNClipLane::Music)
+	{
+		// PREFER A 16-BIT COPY IF ONE EXISTS.
+		//
+		// Audio/Music/ holds 24-bit stereo masters, which the engine's 16-bit gate
+		// does not accept, so ParsePcmWav narrows them on load. A sibling audio
+		// lane also produces 16-bit conversions under Audio/Music/PCM16/, and
+		// using those when they are there saves the conversion entirely and the
+		// memory that holding both copies costs.
+		//
+		// This is a PREFERENCE, not a dependency, and deliberately so: PCM16/ is
+		// another wave's in-flight output, and this lane has to work on a tree
+		// where it was never generated. If the file is absent the 24-bit original
+		// is read and narrowed exactly as before, so the only difference is CPU
+		// and no behaviour at all. The existence test costs one stat and runs
+		// only on a cache miss, because ResolveClip returns from ClipCache before
+		// it ever gets here.
+		//
+		// The load log prints the full path, so a run that used PCM16 and a run
+		// that narrowed in-engine are distinguishable from the log alone.
+		const FString Pcm16 = BaseDir / TEXT("Audio/Music/PCM16") / (Id + TEXT(".wav"));
+		if (IFileManager::Get().FileExists(*Pcm16))
+		{
+			return Pcm16;
+		}
+	}
+
+	return BaseDir / Folder / (Id + TEXT(".wav"));
 }
 
 const FGNDirectorClip* UGNAudioDirector::ResolveClip(FName ClipId)
 {
-	// THE VOICE GUARD. KnownClips is built exclusively from the 49 ids in
-	// Audio/Generated/, and ClipFilePath can only ever build a path under
-	// Audio/Generated/. A voice id — "ignat_01", "grandpa_03_ru" — has no
-	// registry entry, so it cannot be queued, spatialised, or mixed into the
-	// ambience bus. That is a structural guarantee rather than a comment: the
-	// only caller of QueueAudio in this file is StartClipOnVoice, and
+	// THE VOICE GUARD. The registry is built exclusively from the 61 literal ids
+	// in GClipTable, spanning two lanes, and Audio/Voice/ is NEITHER of them — so
+	// a voice id ("ignat_01", "grandpa_03_ru") has no registry row, cannot be
+	// queued, cannot be spatialised, and cannot be mixed into the ambience or
+	// music bus. That is a structural guarantee rather than a comment: the only
+	// caller of QueueAudio in this file is StartClipOnVoice, and
 	// StartClipOnVoice only ever gets here.
-	const bool* bLooped = KnownClips.Find(ClipId);
-	if (!bLooped)
+	const FGNDKnownClip* Known = KnownClips.Find(ClipId);
+	if (!Known)
 	{
 		UE_LOG(LogGNLog, Warning,
-			TEXT("[GNLog] unknown clip '%s' — not in Audio/Generated (voice ids are owned by UGNVoiceSubsystem and are deliberately not routable here)"),
+			TEXT("[GNLog] unknown clip '%s' — not in Audio/Generated or Audio/Music (voice ids are owned by UGNVoiceSubsystem and are deliberately not routable here)"),
 			*ClipId.ToString());
 		return nullptr;
 	}
@@ -1131,8 +1799,14 @@ const FGNDirectorClip* UGNAudioDirector::ResolveClip(FName ClipId)
 
 	// Lazy first read. The whole library is 9.5 MB on disk (MANIFEST.md §4) and
 	// the six beds alone are 6.15 MB, so this cache is bounded by the size of
-	// the source folder and can never grow without limit.
-	const FString WavPath = ClipFilePath(ClipId);
+	// the source folders and can never grow without limit.
+	const FString WavPath = ClipFilePath(ClipId, Known->Lane);
+	if (WavPath.IsEmpty())
+	{
+		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] clip '%s' has no resolvable path for its lane"), *ClipId.ToString());
+		return nullptr;
+	}
+
 	TArray<uint8> Bytes;
 	if (!FFileHelper::LoadFileToArray(Bytes, *WavPath))
 	{
@@ -1141,22 +1815,182 @@ const FGNDirectorClip* UGNAudioDirector::ResolveClip(FName ClipId)
 	}
 
 	TSharedPtr<FGNDirectorClip> Clip = MakeShared<FGNDirectorClip>();
-	if (!GNDirectorPrivate::ParsePcmWav(Bytes, Clip->Pcm, Clip->SampleRate, Clip->Channels))
+	if (!GNDirectorPrivate::ParsePcmWav(Bytes, Clip->Pcm, Clip->SampleRate, Clip->Channels, Clip->SourceBitDepth))
 	{
-		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] %s is not 1-8ch / 16-bit PCM"), *WavPath);
+		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] %s is not 1-8ch / 16-or-24-bit PCM"), *WavPath);
 		return nullptr;
 	}
 
+	// Pcm is ALWAYS 16-bit by this point — ParsePcmWav narrows 24-bit masters —
+	// so the duration arithmetic is the same expression for both lanes. That is
+	// the whole reason the conversion lives in the parser rather than here.
 	Clip->Duration = static_cast<float>(Clip->Pcm.Num())
 		/ static_cast<float>(GNDirectorPrivate::BytesPerSecond(Clip->SampleRate, Clip->Channels));
-	Clip->bLooped = *bLooped;
+	Clip->bLooped = Known->bLooped;
 
-	UE_LOG(LogGNLog, Log, TEXT("[GNLog] loaded %s: %d ch, %d Hz, %.2f s, %d KB%s"),
+	// The source depth is in the line on purpose: a 24-bit music master arriving
+	// as 16-bit is a change to the audio that happened in this function, and a
+	// log that reported only the output format would hide it.
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] loaded %s: %d ch, %d Hz, %.2f s, %d KB, source %d-bit -> 16-bit%s"),
 		*WavPath, Clip->Channels, Clip->SampleRate, Clip->Duration, Clip->Pcm.Num() / 1024,
-		Clip->bLooped ? TEXT(" (looped)") : TEXT(""));
+		Clip->SourceBitDepth, Clip->bLooped ? TEXT(" (looped)") : TEXT(""));
 
 	ClipCache.Add(ClipId, Clip);
+
+	// The music lane made this cache an order of magnitude bigger, so it now has
+	// a bound and a trim. See TrimMusicCache for the numbers.
+	//
+	// JustLoaded is passed because the clip being returned is NOT yet on any
+	// voice: StartClipOnVoice sets Voice.ClipId only after this returns, so
+	// without naming it here the trim could evict the largest music clip — which
+	// on a cold cache is exactly the one just added — and ResolveClip would then
+	// return a pointer into a TSharedPtr that only a soon-to-destroy local was
+	// holding. That is a use-after-free, not a subtle quality issue.
+	if (Known->Lane == EGNClipLane::Music)
+	{
+		TrimMusicCache(ClipId);
+	}
+
 	return Clip.Get();
+}
+
+void UGNAudioDirector::TrimMusicCache(const FName& JustLoaded)
+{
+	// WHY THIS EXISTS. The header used to say the cache is "bounded by the size of
+	// the source library — 9.5 MB on disk (MANIFEST.md §4)". That was true for
+	// Audio/Generated/ and stopped being true the moment the music lane was added:
+	// Audio/Music/ is 163.7 MB of 24-bit stereo, which is ~109 MB once narrowed
+	// to the 16 bits USoundWaveProcedural accepts. A night that touches the park
+	// bed, the factory bed, both chases, the menu and the three cutscene cues
+	// would hold ~109 MB of PCM for the whole game instance, and a looped bed
+	// re-queues from this cache every second, so the data has to STAY resident
+	// while it plays.
+	//
+	// So the cache is capped and trimmed, rather than left to grow. Eviction is
+	// LARGEST-FIRST among music clips that no live voice is using, which is
+	// chosen over least-recently-used because it converges in one pass and needs
+	// no per-entry timestamp — a music clip is 9-16 MB, so dropping the biggest
+	// is almost always the single clip that brings the cache back under the cap.
+	//
+	// A generated clip is NEVER evicted: all 49 together are 9.5 MB, and the
+	// footstep and stinger lanes are the ones that must never miss.
+	//
+	// A live voice is never evicted, and "live" is built from every voice this
+	// class owns — the three bed channels' Incoming and Outgoing, the music
+	// channel's Incoming and Outgoing, and all twelve one-shot ring slots. A
+	// bed that was evicted while playing would starve its own re-queue loop and
+	// die mid-note, which is the failure this whole function exists to prevent.
+	const int64 CapBytes = static_cast<int64>(MaxMusicCacheMb * 1024.0 * 1024.0);
+	if (CapBytes <= 0)
+	{
+		return;   // 0 disables the bound entirely, which is a legitimate choice
+	}
+
+	auto TotalMusicBytes = [this]()
+	{
+		int64 Total = 0;
+		for (const TPair<FName, TSharedPtr<const FGNDirectorClip>>& Pair : ClipCache)
+		{
+			const FGNDKnownClip* Known = KnownClips.Find(Pair.Key);
+			if (Known && Known->Lane == EGNClipLane::Music && Pair.Value.IsValid())
+			{
+				Total += Pair.Value->Pcm.Num();
+			}
+		}
+		return Total;
+	};
+
+	int64 Total = TotalMusicBytes();
+	if (Total <= CapBytes)
+	{
+		return;
+	}
+
+	// The live set, gathered once. JustLoaded is pre-seeded: the caller is still
+	// holding the only reference to it and no voice has claimed it yet.
+	TSet<FName> Live;
+	if (!JustLoaded.IsNone())
+	{
+		Live.Add(JustLoaded);
+	}
+	auto MarkLive = [&Live](const FGNDirectorVoice& Voice)
+	{
+		if (!Voice.ClipId.IsNone())
+		{
+			Live.Add(Voice.ClipId);
+		}
+	};
+	for (const FGNAmbienceChannel& Channel : BedChannels)
+	{
+		MarkLive(Channel.Incoming);
+		MarkLive(Channel.Outgoing);
+	}
+	MarkLive(MusicChannel.Incoming);
+	MarkLive(MusicChannel.Outgoing);
+	for (const FGNDirectorVoice& Voice : OneShots)
+	{
+		MarkLive(Voice);
+	}
+
+	// Largest first, so the fewest possible clips leave the cache.
+	TArray<FName> Evictable;
+	int64 EvictableBytes = 0;
+	for (const TPair<FName, TSharedPtr<const FGNDirectorClip>>& Pair : ClipCache)
+	{
+		const FGNDKnownClip* Known = KnownClips.Find(Pair.Key);
+		if (Known && Known->Lane == EGNClipLane::Music && Pair.Value.IsValid() && !Live.Contains(Pair.Key))
+		{
+			Evictable.Add(Pair.Key);
+			EvictableBytes += Pair.Value->Pcm.Num();
+		}
+	}
+	Evictable.Sort([this](const FName& A, const FName& B)
+	{
+		const TSharedPtr<const FGNDirectorClip>* Pa = ClipCache.Find(A);
+		const TSharedPtr<const FGNDirectorClip>* Pb = ClipCache.Find(B);
+		const int32 SizeA = (Pa && Pa->IsValid()) ? (*Pa)->Pcm.Num() : 0;
+		const int32 SizeB = (Pb && Pb->IsValid()) ? (*Pb)->Pcm.Num() : 0;
+		return SizeA > SizeB;
+	});
+
+	// Captured BEFORE the removals, so the log line reports a real before/after
+	// pair rather than the same number twice.
+	const int64 BeforeBytes = Total;
+
+	int32 Evicted = 0;
+	for (const FName& Id : Evictable)
+	{
+		if (Total <= CapBytes)
+		{
+			break;
+		}
+		if (const TSharedPtr<const FGNDirectorClip>* Found = ClipCache.Find(Id))
+		{
+			if (Found->IsValid())
+			{
+				Total -= (*Found)->Pcm.Num();
+			}
+			ClipCache.Remove(Id);
+			++Evicted;
+		}
+	}
+
+	// A cap that could not be met — every music clip is live — is worth saying
+	// out loud, because the alternative is a silent return to "the music just
+	// stopped appearing" with nothing in the log to explain it.
+	if (Total > CapBytes)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] music cache OVER CAP after trim: %.1fMB > %.1fMB, every remaining music clip is playing. The cap is a tuning value (MaxMusicCacheMb), not a hard limit."),
+			static_cast<double>(Total) / (1024.0 * 1024.0), MaxMusicCacheMb);
+	}
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] music cache trimmed evicted=%d live_protected=%d before=%.1fMB after=%.1fMB cap=%.1fMB (evictable was %.1fMB)"),
+		Evicted, Live.Num(),
+		static_cast<double>(BeforeBytes) / (1024.0 * 1024.0),
+		static_cast<double>(Total) / (1024.0 * 1024.0),
+		MaxMusicCacheMb, static_cast<double>(EvictableBytes) / (1024.0 * 1024.0));
 }
 
 // =========================================================================
@@ -1370,23 +2204,35 @@ void UGNAudioDirector::DumpMixerState()
 	const double StepGateRemaining = FMath::Max(0.0,
 		MinFootstepIntervalSeconds - (FPlatformTime::Seconds() - LastFootstepTimeSeconds));
 
+	// The music bus, in the same token shape as a bed so a reader who already
+	// parses `[<channel>:<clip>@<n>dB]` needs no second grammar. Reported on the
+	// SAME line as the beds rather than on its own, because the interesting
+	// question is always relational: a chase cue only makes sense next to the
+	// rain it is chasing you through.
+	const FString MusicToken = MusicChannel.Incoming.ClipId.IsNone()
+		? FString(TEXT("[music:silent]"))
+		: FString::Printf(TEXT("[music:%s@%.1fdB]"),
+			*MusicChannel.Incoming.ClipId.ToString(), MusicChannel.Incoming.TargetGainDb);
+
 	// ONE line, so `grep "\[GNLog\] MIXER"` in Saved/Logs reconstructs the whole
 	// mix at every state change instead of needing a debugger attached. The two
 	// bed lists are kept separate rather than interleaved per channel so that
 	// `[<channel>:<clip>@<n>dB]` stays a self-contained token: a gain is
 	// terminated by its own "dB]" and never by the next bed's name.
 	UE_LOG(LogGNLog, Log,
-		TEXT("[GNLog] MIXER state=%s xfade=%d beds=%s retiring=%d retiring_beds=%s pool=%d/%d cached=%d/%.2fMB spatial=%d listener=%s step_gate=%.2fs"),
+		TEXT("[GNLog] MIXER state=%s xfade=%d beds=%s retiring=%d retiring_beds=%s %s pool=%d/%d cached=%d/%.2fMB spatial=%d ear=%d listener=%s step_gate=%.2fs"),
 		*UEnum::GetValueAsString(ThreatState),
 		IsCrossfading() ? 1 : 0,
 		*Beds,
 		RetiringCount,
 		*RetiringBeds,
+		*MusicToken,
 		PoolBusy,
 		OneShots.Num(),
 		ClipCache.Num(),
 		static_cast<double>(CachedBytes) / (1024.0 * 1024.0),
 		IsSpatializationEnabled() ? 1 : 0,
+		bEarMode ? 1 : 0,
 		*GetNameSafe(ListenerTarget.Get()),
 		StepGateRemaining);
 }
@@ -1401,6 +2247,12 @@ void UGNAudioDirector::DumpMixerState()
 //
 //   gn.audio.state <0-4>                 force a threat-audio state
 //   gn.audio.step  <0-2>                 fire one footstep
+//   gn.audio.step2 <0-2> <flags>          fire a contextual footstep
+//                                        (flags bit0=crouch bit1=sprint bit2=puddle)
+//   gn.audio.splash [strength]           one puddle splash
+//   gn.audio.ear   <0|1>                  the GDD.md:45 listen-mode toggle
+//   gn.audio.music <clipid|stop> [gain]   crossfade a music bed
+//   gn.audio.musicshot <clipid> [gain]    play a music sting / cutscene cue once
 //   gn.audio.endo  <clipid> [distance]   fire an Endo layer in front of the view
 //   gn.audio.spatial <0|1>               the 3D-audio toggle
 //   gn.audio.dump                        print the mixer state
@@ -1542,4 +2394,153 @@ static FAutoConsoleCommand GNAudioDumpCmd(
 		{
 			UE_LOG(LogGNLog, Warning, TEXT("[GNLog] no game instance / subsystem"));
 		}
+	}));
+
+// --- Listen / ear mode, and the contextual step ---------------------------
+//
+// These two exist because they are the two beats whose acceptance is "does it
+// sound like the mechanic", and neither can be judged from a state table: a
+// low-pass you cannot toggle and compare is a claim, and a puddle you cannot
+// fire on demand is a claim. Both are single console calls with no editor
+// round-trip, which is what makes an ear-mode A/B possible in one PIE session.
+
+static FAutoConsoleCommand GNAudioEarCmd(
+	TEXT("gn.audio.ear"),
+	TEXT("Listen mode (GDD.md:45). 0 = off, 1 = on. No argument prints the current mode."),
+	FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
+	{
+		UGNAudioDirector* Director = GNAudioDirectorForConsole();
+		if (!Director)
+		{
+			UE_LOG(LogGNLog, Warning, TEXT("[GNLog] no game instance / subsystem"));
+			return;
+		}
+		if (Args.Num() < 1)
+		{
+			UE_LOG(LogGNLog, Log, TEXT("[GNLog] ear mode = %d"), Director->IsEarMode() ? 1 : 0);
+			return;
+		}
+		Director->SetEarMode(FCString::Atoi(*Args[0]) != 0);
+		// The dump is emitted with the mode change on purpose: one line then
+		// carries both the new state and the mix it produced.
+		Director->DumpMixerState();
+	}));
+
+static FAutoConsoleCommand GNAudioStepContextCmd(
+	TEXT("gn.audio.step2"),
+	TEXT("Fire a contextual footstep: gn.audio.step2 <0-2 surface> [flags]. ")
+	TEXT("flags bit0=crouched bit1=sprinting bit2=in-puddle (GDD.md:46)."),
+	FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
+	{
+		UGNAudioDirector* Director = GNAudioDirectorForConsole();
+		if (!Director)
+		{
+			UE_LOG(LogGNLog, Warning, TEXT("[GNLog] no game instance / subsystem"));
+			return;
+		}
+		if (Args.Num() < 1)
+		{
+			UE_LOG(LogGNLog, Warning, TEXT("[GNLog] usage: gn.audio.step2 <0-2 surface> [flags]"));
+			return;
+		}
+		const int32 Ordinal = FCString::Atoi(*Args[0]);
+		if (Ordinal < 0 || Ordinal > static_cast<int32>(EGNSurface::MetalGrate))
+		{
+			UE_LOG(LogGNLog, Warning, TEXT("[GNLog] surface out of range: %d"), Ordinal);
+			return;
+		}
+
+		FGNStepContext Context;
+		Context.Surface = static_cast<EGNSurface>(Ordinal);
+		int32 Flags = 0;
+		if (Args.Num() > 1)
+		{
+			Flags = FCString::Atoi(*Args[1]);
+		}
+		Context.bCrouched = (Flags & 1) != 0;
+		Context.bSprinting = (Flags & 2) != 0;
+		Context.bInPuddle = (Flags & 4) != 0;
+
+		Director->PlaySurfaceStep(Context);
+	}));
+
+static FAutoConsoleCommand GNAudioSplashCmd(
+	TEXT("gn.audio.splash"),
+	TEXT("One puddle splash (GDD.md:46), no footstep required. gn.audio.splash [strength 0-1]"),
+	FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
+	{
+		UGNAudioDirector* Director = GNAudioDirectorForConsole();
+		if (!Director)
+		{
+			UE_LOG(LogGNLog, Warning, TEXT("[GNLog] no game instance / subsystem"));
+			return;
+		}
+		float Strength = 1.0f;
+		if (Args.Num() > 0)
+		{
+			Strength = FCString::Atof(*Args[0]);
+		}
+		Director->PlayPuddleSplash(Strength);
+	}));
+
+// --- Music ---------------------------------------------------------------
+
+static FAutoConsoleCommand GNAudioMusicCmd(
+	TEXT("gn.audio.music"),
+	TEXT("Crossfade a music bed: gn.audio.music <clipid|stop> [gain_db]. ")
+	TEXT("e.g. MUS_Ambient_Park, MUS_Chase_1, stop."),
+	FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
+	{
+		UGNAudioDirector* Director = GNAudioDirectorForConsole();
+		if (!Director)
+		{
+			UE_LOG(LogGNLog, Warning, TEXT("[GNLog] no game instance / subsystem"));
+			return;
+		}
+		if (Args.Num() < 1)
+		{
+			UE_LOG(LogGNLog, Log, TEXT("[GNLog] music = '%s' playing=%d"),
+				*Director->GetPlayingMusicId().ToString(), Director->IsMusicPlaying() ? 1 : 0);
+			return;
+		}
+		if (Args[0].Equals(TEXT("stop"), ESearchCase::IgnoreCase))
+		{
+			Director->StopMusicBed();
+			return;
+		}
+		float Gain = 0.0f;
+		if (Args.Num() > 1)
+		{
+			Gain = FCString::Atof(*Args[1]);
+		}
+		Director->SetMusicBed(FName(*Args[0]), Gain);
+	}));
+
+static FAutoConsoleCommand GNAudioMusicShotCmd(
+	TEXT("gn.audio.musicshot"),
+	TEXT("Play a music sting / cutscene cue once: gn.audio.musicshot <clipid> [gain_db] [pitch]"),
+	FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
+	{
+		UGNAudioDirector* Director = GNAudioDirectorForConsole();
+		if (!Director)
+		{
+			UE_LOG(LogGNLog, Warning, TEXT("[GNLog] no game instance / subsystem"));
+			return;
+		}
+		if (Args.Num() < 1)
+		{
+			UE_LOG(LogGNLog, Warning, TEXT("[GNLog] usage: gn.audio.musicshot <clipid> [gain_db] [pitch]"));
+			return;
+		}
+		float Gain = 0.0f;
+		float Pitch = 1.0f;
+		if (Args.Num() > 1)
+		{
+			Gain = FCString::Atof(*Args[1]);
+		}
+		if (Args.Num() > 2)
+		{
+			Pitch = FCString::Atof(*Args[2]);
+		}
+		Director->PlayMusicOneShot(FName(*Args[0]), Gain, Pitch);
 	}));

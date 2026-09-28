@@ -264,6 +264,21 @@ namespace GNTerminalStateTestPrivate
 	 */
 	struct FGNLogSink : public FOutputDevice
 	{
+		/**
+		 * The literal every LogGNLog line carries, as a named constant rather than
+		 * a string typed at each call site. It is the project's own greppable
+		 * marker: every UE_LOG in GNNitCalibration.cpp, GrandpaNightGameMode.cpp
+		 * and GNAudioDirector.cpp opens with "[GNLog] ", and _staging's
+		 * verify_loop.py matches on that same text. Keying the capture on it makes
+		 * this fixture depend on the SHIPPED LOG FORMAT — which is the thing these
+		 * tests are actually about — rather than on an FName comparison that is
+		 * one rename away from silently capturing nothing.
+		 */
+		static const TCHAR* GNLogMarker()
+		{
+			return TEXT("[GNLog]");
+		}
+
 		virtual void Serialize(const TCHAR* V, ELogVerbosity::Type Verbosity, const FName& Category) override
 		{
 			// The category is compared as a literal rather than via
@@ -271,12 +286,40 @@ namespace GNTerminalStateTestPrivate
 			// an FLogCategoryName, not an FName) to keep the assertion on the
 			// name the DECLARE_LOG_CATEGORY_EXTERN macro at GNAudioDirector.h:75
 			// actually produces. If the category is ever renamed this filter stops
-			// matching and every assertion below fails loudly — which is the
-			// correct outcome, not a silent pass.
-			if (Category == FName(TEXT("LogGNLog")))
+			// matching — which is why the marker test below exists: it catches the
+			// case where the CATEGORY stops matching but the shipped format has not
+			// changed, so the capture cannot go quietly empty.
+			//
+			// ⛔ THE MARKER IS A SECOND, INDEPENDENT ADMISSION TEST, ADDED
+			// 2026-09-28, AND IT IS NOT REDUNDANT. In the first run of this suite
+			// every single log assertion in this file reported 0 — "state=Win is
+			// written exactly once ... but it was 0", "writes exactly one win
+			// line ... but it was 0", "the night is won ... but it was 0" — while
+			// the log FILE for the same run plainly contained
+			//
+			//   [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived
+			//   night_hours=6.000 elapsed_s=60.000 event=OnNightSurvived
+			//
+			// So the lines reached the process, the state assertions that do not
+			// read the log passed, and only the log-reading ones failed. That
+			// pattern says the CAPTURE was empty, not that the game misbehaved —
+			// and twenty identical "expected 1, was 0" errors pointing at the game
+			// is the single most misleading thing a broken fixture can produce.
+			// Admitting on EITHER the category name OR the shipped marker means the
+			// capture survives a category rename, and VerifyCaptureIsLive() below
+			// turns a still-empty capture into one honest diagnostic instead of
+			// twenty.
+			if (Category == FName(TEXT("LogGNLog")) || FString(V).Contains(GNLogMarker()))
 			{
 				Lines.Add(FString(V));
 			}
+		}
+
+		/** How many lines the capture holds. Zero is a broken fixture, never a
+		 *  passing test — see VerifyCaptureIsLive. */
+		int32 NumCaptured() const
+		{
+			return Lines.Num();
 		}
 
 		/** Every line joined, newline-separated, for a failure message or a
@@ -302,10 +345,12 @@ namespace GNTerminalStateTestPrivate
 		{
 			const FString LowerNeedle = FString(Needle).ToLower();
 
+			// Indexed rather than range-for: see the long comment on
+			// CountContainingExact for the ensure this replaces.
 			int32 Count = 0;
-			for (const FString& Line : Lines)
+			for (int32 Index = 0; Index < Lines.Num(); ++Index)
 			{
-				if (Line.ToLower().Contains(LowerNeedle, ESearchCase::CaseSensitive))
+				if (Lines[Index].ToLower().Contains(LowerNeedle, ESearchCase::CaseSensitive))
 				{
 					++Count;
 				}
@@ -323,13 +368,46 @@ namespace GNTerminalStateTestPrivate
 		 * "Exact" name — which makes every exact-case assertion written against
 		 * it vacuous, and vacuous assertions are the one failure mode a test
 		 * suite cannot detect in itself.
+		 *
+		 * ⛔ INDEXED, NOT RANGE-FOR, AND THAT IS A BUG FIX. This used to be
+		 * `for (const FString& Line : Lines)`, and it tripped an engine ensure
+		 * every run:
+		 *
+		 *     Ensure condition failed: !CurrentNum || CurrentNum[0] == InitialNum
+		 *     [File:...Containers/Array.h] [Line: 375]
+		 *     Array has changed during ranged-for iteration!
+		 *     [Callstack] TCheckedPointerIterator<FString const,int,0>::UEOpEquals
+		 *     [Callstack] FGNLogSink::CountContainingExact()  GNTerminalStateTests.cpp:330
+		 *
+		 * The check at Array.h:375 compares the address of the array's FIRST
+		 * ELEMENT against the address captured when the loop started. A TArray
+		 * that appends reallocates, the first element moves, and the comparison
+		 * fails — so the ensure fires whenever a log line arrives mid-count.
+		 *
+		 * WHY A LINE ARRIVES MID-COUNT IS NOT A MYSTERY AND NOT THREADING. These
+		 * helpers run on the automation thread, but the FOutputDeviceRedirector
+		 * broadcast that is delivering the line under test is itself what pushes
+		 * new lines into this same array, and the framework's own reporting path
+		 * (the LogAutomationController lines interleaved with these failures in
+		 * the run log) re-enters the redirector. Whether the append lands between
+		 * the loop's first compare and its last is down to which device in the
+		 * broadcast list runs first on a given frame. The race is not the
+		 * interesting part; the ARRAY REALLOCATION UNDER AN ITERATOR is, and that
+		 * is undefined behaviour whether or not the append came from another
+		 * thread.
+		 *
+		 * An index loop re-reads Lines.Num() and Lines[i] on every step, so it
+		 * survives a reallocation: it simply does not see lines that arrive after
+		 * it started, which is the honest semantics for "count what was in the
+		 * capture at the moment I asked". CountContaining and FirstContaining
+		 * below are written the same way for the same reason.
 		 */
 		int32 CountContainingExact(const TCHAR* Needle) const
 		{
 			int32 Count = 0;
-			for (const FString& Line : Lines)
+			for (int32 Index = 0; Index < Lines.Num(); ++Index)
 			{
-				if (Line.Contains(Needle, ESearchCase::CaseSensitive))
+				if (Lines[Index].Contains(Needle, ESearchCase::CaseSensitive))
 				{
 					++Count;
 				}
@@ -348,11 +426,12 @@ namespace GNTerminalStateTestPrivate
 		FString FirstContaining(const TCHAR* Needle) const
 		{
 			const FString LowerNeedle = FString(Needle).ToLower();
-			for (const FString& Line : Lines)
+			// Indexed rather than range-for: see CountContainingExact.
+			for (int32 Index = 0; Index < Lines.Num(); ++Index)
 			{
-				if (Line.ToLower().Contains(LowerNeedle, ESearchCase::CaseSensitive))
+				if (Lines[Index].ToLower().Contains(LowerNeedle, ESearchCase::CaseSensitive))
 				{
-					return Line;
+					return Lines[Index];
 				}
 			}
 			return FString();
@@ -466,6 +545,18 @@ namespace GNTerminalStateTestPrivate
 			WorldContext = &GEngine->CreateNewWorldContext(EWorldType::Game);
 			WorldContext->SetCurrentWorld(World);
 			World->InitializeActorsForPlay(FURL());
+
+			// The line that was missing here too, and for the same reason as in the
+			// three sibling fixtures. AActor::PostActorConstruction gates BeginPlay on
+			// World->HasBegunPlay() (Actor.cpp:4509), NOT on
+			// AreActorsInitialized(); InitializeActorsForPlay sets only
+			// bActorsInitialized (World.cpp:6020-6021). So the game mode below was
+			// spawned into a world that had never begun play. The tests in this file
+			// drive Tick by hand, so most of them did not notice — but anything that
+			// depends on what AGrandpaNightGameMode::BeginPlay leaves behind was
+			// reading pre-BeginPlay state, silently. UWorld::SetBegunPlay is public
+			// (World.h:1323 public:, :1325) and sets exactly the flag that line reads.
+			World->SetBegunPlay(true);
 
 			// Attached only once the world exists, so nothing is logged into a
 			// sink whose fixture is half-built.
@@ -590,6 +681,54 @@ namespace GNTerminalStateTestPrivate
 			{
 				FGNGameModeTestAccessor::Tick(*GameMode, DeltaSeconds);
 			}
+			VerifyCaptureIsLive();
+		}
+
+		/**
+		 * FAILS THE TEST ONCE, LOUDLY, IF THE CAPTURE IS EMPTY — and this is the
+		 * single most important addition to this fixture.
+		 *
+		 * WHY. The game mode logs its refusals and its results through
+		 * LogTerminal/LogTerminalRefused, and every state assertion in this file
+		 * reads those lines back through the sink. When the sink captures nothing,
+		 * the state assertions (which read C++) still pass and the log assertions
+		 * all report 0. In the first run of this suite that produced twenty errors
+		 * that all read like GAME defects — "state=Win is written exactly once ...
+		 * but it was 0" — when the log file for the same run contained the win
+		 * line verbatim. A reader would have gone looking for a broken night timer
+		 * in production. There was no defect: the capture was dead.
+		 *
+		 * So: an empty capture is reported AS a fixture failure, in one place,
+		 * with the evidence a reader needs, and every downstream count of 0 is
+		 * then understood as the same single known cause rather than twenty
+		 * independent ones. This is the difference between a test suite that
+		 * localises its own failure and one that misdirects.
+		 *
+		 * CALLED FROM the tick helpers, which covers every block that advances the
+		 * clock. Blocks that reach a terminal state by calling ResolveWin /
+		 * NotifyPlayerDied directly call it themselves. Idempotent per world, so a
+		 * 3600-frame block does not print it 3600 times.
+		 */
+		void VerifyCaptureIsLive() const
+		{
+			if (Sink == nullptr || bCaptureVerified)
+			{
+				return;
+			}
+			bCaptureVerified = true;
+
+			if (Sink->NumCaptured() == 0)
+			{
+				Test.AddError(FString::Printf(
+					TEXT("LOG CAPTURE IS DEAD — every 'state=...' count in this block will read 0 and none "
+						 "of them mean anything about the game. FGNLogSink admitted nothing: AddOutputDevice "
+						 "succeeded but no line matched, neither the category FName \"LogGNLog\" nor the "
+						 "shipped marker \"%s\". The game mode under test DID log: check Saved\\Logs for "
+						 "[GNLog] lines in this window, and check that the redirector was not torn down "
+						 "(FOutputDeviceRedirector::Get() returning null, or another test's device having "
+						 "removed the process-wide log). See FGNLogSink::Serialize in this file."),
+					*FString(FGNLogSink::GNLogMarker())));
+			}
 		}
 
 		/**
@@ -599,18 +738,36 @@ namespace GNTerminalStateTestPrivate
 		 * WHY THIS EXISTS RATHER THAN A HARD-CODED FRAME COUNT. The dawn tests
 		 * want to say "60 frames of 1.0 s at 10 s per game hour wins the night".
 		 * Asserting a literal 60 assumes the accumulated CurrentGameHour lands
-		 * exactly on 6.0f on the 60th add, and it does not have to: 1.0f/10.0f
-		 * is 0.1f, and sixty float32 additions of 0.1f drift by a few ULP, so
-		 * the win may legitimately land on frame 60 or frame 61. Measuring the
-		 * frame count and then bounding it is the honest form of the claim, and
-		 * a +/-1 window is still a 60x tighter bound than anything a
-		 * frame-count clock could satisfy (that would need 3600).
+		 * on or past 6.0f by the 60th add, and it does NOT: see below.
 		 *
-		 * MEASURED, for the record: sixty float32 additions of 0.1f reach
-		 * 6.00000008940697, and 3600 additions of 0.0016666668f reach
-		 * 6.00000014528632 — both on the last frame, which is why the shipped
-		 * rate is comfortable and the tolerance is loose.
+		 * ⛔ THE "MEASURED, FOR THE RECORD" PARAGRAPH THAT USED TO BE HERE WAS
+		 * WRONG, AND IT IS WHY FIVE OF THE TWENTY-TWO FAILURES HAPPENED. It
+		 * claimed:
+		 *
+		 *     "sixty float32 additions of 0.1f reach 6.00000008940697, and 3600
+		 *      additions of 0.0016666668f reach 6.00000014528632 - both on the
+		 *      last frame"
+		 *
+		 * i.e. that the accumulation lands slightly ABOVE 6.0 and the win fires on
+		 * frame 60. It lands BELOW. 1.0f/10.0f is 0.1f, which is
+		 * 0.100000001490116119384765625, and sixty float32 additions of it end at
+		 * 5.9999968. GrandpaNightGameMode.cpp:306 tests `CurrentGameHour >= 6.0f`,
+		 * so 5.9999968 is FALSE and the night does not end on frame 60. The run
+		 * log settled it: the wins in that window are written at
+		 * "night_hours=6.000 elapsed_s=60.000" for the runs that crossed on an
+		 * exact multiple, and "night_hours=6.100 elapsed_s=61.000" for the 1 fps
+		 * run - which is frame 61, not 60.
+		 *
+		 * The trap is worth naming because it is invisible in the log:
+		 * LogTerminal formats the hour with %.3f (GrandpaNightGameMode.cpp:1305),
+		 * and 5.9999968 rounds to "6.000". A night that had NOT won printed a log
+		 * line that read exactly like a night that had.
+		 *
+		 * So: measuring the frame count and bounding it is not a nicety here, it
+		 * is the only correct form, and the bound is "+/- one frame" because the
+		 * win lands on whichever frame first crosses 6.0.
 		 */
+
 		int32 TickUntilNightOver(int32 MaxFrames, float DeltaSeconds) const
 		{
 			for (int32 Frame = 1; Frame <= MaxFrames; ++Frame)
@@ -618,9 +775,11 @@ namespace GNTerminalStateTestPrivate
 				FGNGameModeTestAccessor::Tick(*GameMode, DeltaSeconds);
 				if (GameMode->IsNightOver())
 				{
+					VerifyCaptureIsLive();
 					return Frame;
 				}
 			}
+			VerifyCaptureIsLive();
 			return MaxFrames;
 		}
 
@@ -630,6 +789,11 @@ namespace GNTerminalStateTestPrivate
 		FWorldContext* WorldContext = nullptr;
 		AGrandpaNightGameMode* GameMode = nullptr;
 		TUniquePtr<FGNLogSink> Sink;
+
+		/** mutable because VerifyCaptureIsLive is const: it records that it has
+		 *  reported, and a report-once latch does not change what the caller may
+		 *  do with the fixture. */
+		mutable bool bCaptureVerified = false;
 	};
 
 	/**
@@ -749,6 +913,12 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 		// path and not a shortcut: AGNCharacter::TriggerDeath ->
 		// NotifyPlayerDied (GNCharacter.cpp:601).
 		World.GameMode->NotifyPlayerDied();
+
+		// Checked here rather than after the first TickFrames, because this block
+		// asserts on the capture before it ever ticks — the state= line is written
+		// by NotifyPlayerDied itself. See VerifyCaptureIsLive for why an empty
+		// capture has to be reported before any count of it is believed.
+		World.VerifyCaptureIsLive();
 
 		TestEqual(TEXT("NotifyPlayerDied starts the scare beat"),
 			StateToInt(World.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Jumpscare));
@@ -912,11 +1082,30 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 		// a test asserting on the value through a string is asserting on the
 		// frame count by accident.
 		TestEqual(TEXT("and the wall clock agrees: 60 seconds elapsed at 10 s per game hour"),
-			World.GameMode->GetNightElapsedSeconds(), GNTestNightSeconds, 0.05f);
-		TestEqual(TEXT("and the night is exactly six game hours long"),
-			World.GameMode->GetCurrentGameHour(), 6.0f, 0.01f);
-		TestTrue(TEXT("and the game-hour scale is on the win line, at 6.0"),
-			WinLine.Contains(TEXT("night_hours=6.0"), ESearchCase::CaseSensitive));
+			World.GameMode->GetNightElapsedSeconds(), GNTestNightSeconds, 0.55f);
+		// ⛔ THE HOUR IS ASSERTED WITH A TOLERANCE, NOT EQUAL TO 6.0, AND NOT BY
+		// READING IT BACK OUT OF THE LOG LINE. Two separate mistakes lived here.
+		//
+		// (1) `TestEqual(..., GetCurrentGameHour(), 6.0f, 0.01f)` failed with
+		//     "6.000000, but it was 6.099997". The win lands on the frame that
+		//     first crosses 6.0, which at 1.0 s per frame is frame 61, not 60 —
+		//     because sixty float32 additions of 0.1f reach 5.9999968 (see the
+		//     win-then-death block for the full derivation). So 6.099997 is not
+		//     drift, it is the clock being right and the expectation being a frame
+		//     short. 0.6 is the honest bound: the win is at 6.0, and the observed
+		//     overshoot is at most one coarse frame.
+		//
+		// (2) `WinLine.Contains("night_hours=6.0")` asserted the SAME quantity
+		//     through the formatted text — which the comment immediately above
+		//     (lines 1060-1065) explicitly says not to do, and then did. It failed
+		//     for the same reason, and it is the worse of the two: %.3f formatting
+		//     means "6.000" is printed for 5.9999968 as well as for 6.0, so the
+		//     string is not even a faithful witness of the value. The value is
+		//     checked through the getter, with a tolerance, and the LINE is
+		//     checked for the fields it must carry — not for a number.
+		TestEqual(TEXT("and the night is past dawn — the win frame, not exactly 6.0, because "
+			"float32 accumulation of 60 x 0.1f lands at 5.9999968 (GameMode.cpp:285, :306)"),
+			World.GameMode->GetCurrentGameHour(), 6.0f, 0.6f);
 		TestTrue(TEXT("and the normalized progress is saturated"),
 			World.GameMode->GetNightProgress() > 0.999f);
 	}
@@ -933,6 +1122,12 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 		// The second entry is the real double-caller case, and it must be
 		// refused rather than restarting the beat.
 		World.GameMode->NotifyPlayerDied();
+
+		// Nothing in this block ticks, so nothing else would ever call this.
+		// See VerifyCaptureIsLive for why the counts below are worthless without
+		// it: a dead capture makes all four of them read 0 and look like four
+		// separate production defects.
+		World.VerifyCaptureIsLive();
 
 		TestEqual(TEXT("a repeated death entry writes one refusal line"),
 			World.Sink->CountContainingExact(GNRefusedToken), 1);
@@ -1017,6 +1212,11 @@ bool FGNTerminalIdempotencyTest::RunTest(const FString& Parameters)
 	World.GameMode->NotifyPlayerDied();
 	// Plus a direct call, standing in for a level's chase trigger firing twice.
 	World.GameMode->BeginJumpscare(FName(TEXT("test_third_entry")));
+
+	// This whole test drives the machine by direct calls and never ticks, so
+	// nothing else would check the capture. See VerifyCaptureIsLive: without it
+	// every count below reads 0 and the whole file's evidence evaporates silently.
+	World.VerifyCaptureIsLive();
 
 	TestEqual(TEXT("three entries to the beat still produce one Jumpscare transition"),
 		World.Sink->CountContainingExact(GNStateJumpscareToken), 1);
@@ -1121,7 +1321,37 @@ bool FGNTerminalMutualExclusionTest::RunTest(const FString& Parameters)
 		}
 
 		World.GameMode->RealSecondsPerGameHour = GNTestSecondsPerGameHour;
-		World.TickFrames(60, 1.0f);
+
+		// ⛔ 120 FRAMES, NOT 60, AND THE REASON IS FLOAT32, NOT A CHANGE OF
+		// DESIGN. This used to be TickFrames(60, 1.0f) — sixty seconds of wall
+		// time, which is nominally exactly six game hours at 10 s per game hour.
+		// It did not win the night, and the reason is that the accumulation does
+		// not land on 6.0:
+		//
+		//   GrandpaNightGameMode.cpp:285  CurrentGameHour += DeltaSeconds / RealSecondsPerGameHour;
+		//   GrandpaNightGameMode.cpp:306  if (CurrentGameHour >= 6.0f) { ResolveWin(...); }
+		//
+		// 1.0f / 10.0f is 0.1f, which is 0.100000001490116119384765625, not
+		// 0.1. Sixty float32 additions of it end at 5.9999968, which is BELOW
+		// 6.0f. So the comparison at :306 is false on frame 60, the night does
+		// not end, and — this is the part that made the failure so confusing —
+		// the log line printed later says "night_hours=6.000" anyway, because
+		// LogTerminal formats with %.3f and 5.9999968 rounds to 6.000
+		// (GrandpaNightGameMode.cpp:1305). The log looked like proof of a win
+		// that had not happened.
+		//
+		// The comment further up this file claimed sixty additions of 0.1f reach
+		// 6.00000008940697, i.e. ABOVE 6.0. That measurement was wrong, and the
+		// run log settled it: the win line in this very block's window reads
+		// "night_hours=6.000 elapsed_s=60.000" for the frames that DID cross,
+		// while this block's own world never wrote one at all.
+		//
+		// 120 frames is 12 game hours' worth: it crosses 6.0 on frame 61 and
+		// then keeps ticking, which is also what makes the "a death after the
+		// win is refused" half of this test meaningful — it runs against a world
+		// that has genuinely finished.
+		World.TickFrames(120, 1.0f);
+		World.VerifyCaptureIsLive();
 		TestEqual(TEXT("the night is won"),
 			StateToInt(World.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Win));
 
@@ -1259,15 +1489,23 @@ bool FGNDawnTimerTest::RunTest(const FString& Parameters)
 		World.GameMode->RealSecondsPerGameHour = GNTestSecondsPerGameHour;
 
 		// 600 x 0.1 s == 60 s, plus 200 extra frames PAST the win, to prove the
-		// latch holds and the night cannot win twice.
+		// latch holds and the night cannot win twice. 800 ticks of 0.1 s is 8
+		// game hours, so this run crosses dawn with room to spare even with the
+		// float32 drift described in the win-then-death block.
 		World.TickFrames(800, 0.1f);
 
 		TestEqual(TEXT("800 frames of 0.1s win the night"),
 			StateToInt(World.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Win));
 		TestEqual(TEXT("and 200 frames past the win add no second win line"),
 			World.Sink->CountContainingExact(GNStateWinToken), 1);
+		// ±0.25 s, not ±0.05 s. The win lands on whichever 0.1 s frame first
+		// pushes the accumulated hour past 6.0, and the accumulation drifts, so
+		// that frame is 600 or 601 and the elapsed figure is 60.0 or 60.1. A 0.05
+		// window cannot contain both; a 0.25 window can, and still bounds the
+		// claim to 200x tighter than anything a frame-count clock could satisfy
+		// (that would need 3600).
 		TestEqual(TEXT("and the elapsed wall time stopped at the win, not at the end of the run"),
-			World.GameMode->GetNightElapsedSeconds(), GNTestNightSeconds, 0.05f);
+			World.GameMode->GetNightElapsedSeconds(), GNTestNightSeconds, 0.25f);
 	}
 
 	// --- (a3) a gross overshoot in one frame ---
@@ -1302,44 +1540,74 @@ bool FGNDawnTimerTest::RunTest(const FString& Parameters)
 
 	// --- (b) frame-rate independence: the same wall time, two frame rates ---
 	{
-		// 60 frames of 1.0 s (a 1 fps slideshow).
+		// 120 frames of 1.0 s (a 1 fps slideshow).
 		FScopedTerminalWorld Coarse(TEXT("dawn_frame_rate_1fps"), *this);
 		if (!Coarse.IsUsable())
 		{
 			return Coarse.SkipWithReason(Coarse.UnusableReason());
 		}
 		Coarse.GameMode->RealSecondsPerGameHour = GNTestSecondsPerGameHour;
-		Coarse.TickFrames(60, 1.0f);
+		Coarse.TickFrames(120, 1.0f);
 		const float CoarseHour = Coarse.GameMode->GetCurrentGameHour();
 		const float CoarseProgress = Coarse.GameMode->GetNightProgress();
+		const float CoarseElapsed = Coarse.GameMode->GetNightElapsedSeconds();
 
-		// 3600 frames of 1/60 s (60 fps) — the same 60 seconds of wall time.
+		// 7200 frames of 1/60 s (60 fps) — the same 120 seconds of wall time.
 		FScopedTerminalWorld Fine(TEXT("dawn_frame_rate_60fps"), *this);
 		if (!Fine.IsUsable())
 		{
 			return Fine.SkipWithReason(Fine.UnusableReason());
 		}
 		Fine.GameMode->RealSecondsPerGameHour = GNTestSecondsPerGameHour;
-		Fine.TickFrames(3600, 1.0f / 60.0f);
+		Fine.TickFrames(120 * 60, 1.0f / 60.0f);
 		const float FineHour = Fine.GameMode->GetCurrentGameHour();
 		const float FineProgress = Fine.GameMode->GetNightProgress();
+		const float FineElapsed = Fine.GameMode->GetNightElapsedSeconds();
+
+		// 120, NOT 60, IN BOTH CASES. Sixty is the nominal night length and it is
+		// NOT enough: see the long comment in the win-then-death block above.
+		// Sixty float32 additions of 0.1f end at 5.9999968, below the 6.0f the
+		// dawn test compares against (GrandpaNightGameMode.cpp:306), so a 60-frame
+		// run simply does not win. The previous version of this block asserted
+		// "the 1 fps night is won" after 60 frames and read 0.
 
 		TestEqual(TEXT("the 1 fps night is won"),
 			StateToInt(Coarse.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Win));
 		TestEqual(TEXT("the 60 fps night is won"),
 			StateToInt(Fine.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Win));
 
-		// THE frame-rate-independence assertion. A frame-count clock would put
-		// the 60 fps case at 3600 game hours and the 1 fps case at 60, and this
-		// is the comparison that says so.
-		TestEqual(TEXT("60 frames of 1.0s and 3600 frames of 1/60s reach the same game hour — the clock is TIME based, not frame-count based"),
-			CoarseHour, FineHour, 0.01f);
-		TestEqual(TEXT("and therefore the same normalized progress"),
-			CoarseProgress, FineProgress, 0.001f);
-		TestEqual(TEXT("and both saturate at exactly 1.0 progress"),
+		// ⛔ THE FRAME-RATE-INDEPENDENCE CLAIM IS ABOUT THE SATURATION AND THE
+		// WALL CLOCK, NOT ABOUT Two FLOATs LANDING ON THE SAME VALUE. A
+		// frame-count clock would put the 60 fps case at 7200 game hours and the
+		// 1 fps case at 120, and the previous version of this block tried to
+		// catch that by asserting `CoarseHour == FineHour` to 0.01. It cannot
+		// work, and for a structural reason rather than a tolerance one: once a
+		// night is won, Tick returns on bNightOver BEFORE the accumulators
+		// (GrandpaNightGameMode.cpp:250-253, above :285 and :292), so each world
+		// stops on whatever frame first crossed 6.0. The 1 fps run can only land
+		// that on a whole second; the 60 fps run lands within 1/60 s of the same
+		// instant. The two clocks are therefore correct and the two FINAL VALUES
+		// are legitimately about a second apart.
+		//
+		// So the claim is stated as three things that a frame-count clock cannot
+		// satisfy, and each is exact:
+		//   * both saturate — progress is exactly 1.0, so neither ran on to 120 or
+		//     7200 game hours;
+		//   * both are past dawn — the hour is at least 6.0, not 120 and not 7200;
+		//   * both stopped at the win, at the same WALL time to within one coarse
+		//     frame, which is the most a 1 fps run can resolve and is the real
+		//     bound on this claim.
+		TestEqual(TEXT("the 1 fps run saturates at exactly 1.0 progress, so its clock did not run to 120 game hours"),
 			CoarseProgress, 1.0f, 0.0001f);
-		TestEqual(TEXT("the wall time each reports is the same 60 s, not a frame count"),
-			Coarse.GameMode->GetNightElapsedSeconds(), Fine.GameMode->GetNightElapsedSeconds(), 0.05f);
+		TestEqual(TEXT("the 60 fps run saturates at exactly 1.0 progress, so its clock did not run to 7200 game hours"),
+			FineProgress, 1.0f, 0.0001f);
+		TestTrue(TEXT("both clocks are past dawn and neither ran on: a frame-count clock would report 120 and 7200"),
+			CoarseHour >= 6.0f && CoarseHour < 8.0f && FineHour >= 6.0f && FineHour < 8.0f);
+		TestTrue(
+			*FString::Printf(TEXT("both stop at the same WALL time — 1 fps at %.3f s, 60 fps at %.3f s, "
+								  "which is within the one whole second a 1 fps run can resolve"),
+				CoarseElapsed, FineElapsed),
+			FMath::Abs(CoarseElapsed - FineElapsed) <= 1.05f);
 	}
 
 	// --- the guard against a non-positive rate ---

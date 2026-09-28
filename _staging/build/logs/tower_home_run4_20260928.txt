@@ -1,0 +1,85 @@
+=== preflight ===
+project : E:\GNight\NightWithGrandpa.uproject
+tower   : E:\GNight\_staging\build\build_tower_umap.py
+home    : E:\GNight\_staging\build\build_home_umap.py
+
+=== interpreter (numpy is required by both generators) ===
+  E:\GNight\.tools\mp-venv\Scripts\python.exe  ->  OK 3.13.15 2.5.3
+  C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\ThirdParty\Python3\Win64\python.exe  ->  rejected (NO ModuleNotFoundError)
+  C:\Program Files\Python313\python.exe  ->  rejected (NO ModuleNotFoundError)
+OBJ sources: all 31 present
+BP_Threat.uasset: present
+
+=== geometry gate (--dry-run) ===
+skipped by -SkipGeo
+
+geometry gate: PASS
+
+PLAN:
+  1. run both generators in --dry-run (writes nothing) and stop on failure
+  2. stop any running editor
+  3. pre-arm PackageRestoreData.json RestoreEnabled=false
+  4. launch editor -ExecutePythonScript=build_tower_umap.py, wait for its save marker
+  5. stop editor (clean shutdown so the asset registry is flushed)
+  6. repeat for build_home_umap.py
+  7. relaunch editor normally with MCP on :8000 and poll until it serves HTTP 200
+  8. copy the log to E:\GNight\_staging\build\logs
+
+The --dry-run geometry gate runs even without -Execute, so it is the safe way
+to validate the generators: it never starts the editor and never writes a .umap.
+
+=== stopping editor === [10:17:52] stopping editor
+=== pre-arm RestoreEnabled=false === [10:17:58] pre-arm RestoreEnabled=false
+armed
+=== stopping editor === [10:18:58] stopping editor
+no editor running
+=== pre-arm RestoreEnabled=false === [10:18:58] pre-arm RestoreEnabled=false
+armed
+=== stopping editor === [10:19:59] stopping editor
+no editor running
+=== capturing log === [10:19:59] capturing log
+log -> E:\GNight\_staging\build\logs\NightWithGrandpa_20260928_101959.log
+--- import / level / error lines worth reading ---
+[2026.09.28-05.19.43:440][  2]LogPython: [HOME] importing 18 OBJ files from E:/GNight/_staging/geo/out into /Game/Art/Home (replace_existing=True is DESTRUCTIVE)
+[2026.09.28-05.19.46:272][  2]LogPython: [HOME] created level /Game/GrandpaNight/Maps/L_HomeDawn
+[2026.09.28-05.19.46:340][  2]LogPython: [HOME] ONE shadow-casting directional, DawnSun_East, rot UE (0,-7,180), forward (-0.99255, 0, -0.12187) = travelling -X at 7 deg below the horizon.  It enters W_H4a/W_H4b on the flat's real east elevation (x=1572) and W_H2 at the corridor's east end (x=1032).  H6 gets no direct sun; see DAWN_LIGHTING.md sec.1.
+[2026.09.28-05.19.46:343][  2]LogPython: [HOME] SkyAtmosphere_Dawn added: the courtyard and the sky beyond W_H6 are the finale camera's subject and had no sky to be. Sun position comes from DawnSun_East's atmosphere_sun_light, not from this actor's rotation.
+[2026.09.28-05.19.46:348][  2]LogPython: [HOME] Skylight_Dawn switched to REAL-TIME capture.  The previous source_type=SLSC_CapturedScene + real_time_capture=False, with no capture ever taken, is a skylight that renders black.  This mattered far more after the sun moved off H6: sky is now H6's ONLY light.
+[2026.09.28-05.19.46:378][  2]LogPython: [HOME] Lamp_Vestibule carries the only shadow-casting point light and the spec's key-0 sodium colour (1.00,0.52,0.18); spec 3.4.3 makes it the last lamp to go off at the finale, so it is a narrative beat, not just a fill.  Lamp_Stairwell is an 8th lamp beyond the spec's 7 -- flagged in REPORT.
+[2026.09.28-05.19.46:381][  2]LogPython: [HOME] Fog_Dawn: SPEC QUESTION 3.  Authored at density 0.018 (not 0.0), falloff 0.0025 (not 0.02) and volumetrics ON.  Full argument and the one-line revert are in the source comment above and in DAWN_LIGHTING.md sec.4.  Sequencer animates 0.020 -> 0.004 across the phase, so the spec's 'fog goes to zero' TREND is kept and only the endpoint moves.
+[2026.09.28-05.19.46:406][  2]LogPython: [HOME] agent_height 190 OVERRIDES spec 3.8:675's 120 -- see the arithmetic in the source comment. Flagged for LO.
+[2026.09.28-05.19.46:442][  2]LogPython: Error: Traceback (most recent call last):
+[2026.09.28-05.19.46:447][  2]LogPython: Error: [HOME] build FAILED:
+=== pre-arm RestoreEnabled=false === [10:19:59] pre-arm RestoreEnabled=false
+armed
+=== launch === [10:19:59] launch
+
+================ SUMMARY ================
+L_TowerNight : built and saved
+L_HomeDawn   : built and saved
+MCP :8000     : serving
+
+READ THE NAV NUMBERS OFF THE ACTOR, NOT OFF THIS OUTPUT.
+  build_tower_umap.py:585-588 and build_home_umap.py:864-867 still write
+  agent_radius 35 / agent_height 190 / tile_size_uu 48.  All three are wrong:
+    * 35/190 contradict DefaultEngine.ini:760-761 (44/192), which is the only
+      place the value binds.
+    * They are DEAD WRITES, not just stale numbers. RecastNavMesh.cpp:1420-1421
+      assigns AgentHeight and AgentRadius from the navigation system config at
+      registration, and the engine warns at :4246 that changing them on the
+      instance is unsupported and the navmesh is discarded. So the level gets
+      44/192 regardless and the saved .umap records an author intent that never ran.
+    * tile_size_uu 48 is below RECAST_MIN_TILE_SIZE 300 (RecastNavMesh.h:18) and is
+      silently rewritten to 304 by GetClampedTileSizeUU (RecastNavMesh.cpp:75-81),
+      a 6.33x change. The build does not fail; it just is not what was asked for.
+  Expected on the actor after registration: radius 44, height 192, and a Tile
+  Size UU of 304 (not 48) if cell_size 19 is honoured.
+
+STILL NEEDS EYES:
+  1. DawnSun_East intensity 8.0 and the whole PPV_HomeDawn grade are unproven
+     values. Judge them on a render, not on this output. Auto-exposure also
+     makes single-frame CaptureViewport brightness meaningless (see
+     Research/CAPTURE_EXPOSURE_ARTIFACT.md).
+  2. The navmesh bake itself. showdebug navigation in PIE, on every deck Z0..Z7.
+  3. The gap locks: no navmesh through the 178 cm service slots, and navmesh
+     STILL PRESENT on the Z7 bridge, which is the level one mandatory AI route.

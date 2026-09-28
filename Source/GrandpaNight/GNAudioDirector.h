@@ -21,17 +21,23 @@
 //    Runtime/Engine/Private/SoundWave.cpp:1812-1817 `Expected 16bit audio`,
 //    :1822-1823 `check(ChannelOffsets.Num() == SPEAKER_Count)`). A 7.1.4 bed is
 //    therefore NOT representable as a single UE sound, and 12-channel is not
-//    representable at all. Every clip here is 1 ch / 48 kHz / 16-bit, which is
-//    the format the engine gate accepts and the format the generator emitted
-//    (Audio/Generated/MANIFEST.md §0). Spatialisation is done per-source in
-//    engine, which is strictly more useful than a pre-baked channel bed.
+//    representable at all.
+//    ADDED 2026-09-28: the 49 generated clips are 1 ch / 48 kHz / 16-bit, and
+//    the 12 MUSIC cues are 2 ch / 48 kHz / 24-bit (measured off the fmt chunk,
+//    not taken from a doc). 2 ch is inside the 1..8 window, but 24-bit is NOT
+//    past the engine's 16-bit gate, so the music lane is downconverted to 16-bit
+//    on load and the source depth is logged. That is a real, irreversible
+//    change to the masters on their way in, which is why it is reported per
+//    file rather than left as a silent step. Spatialisation is done per-source
+//    in engine, which is strictly more useful than a pre-baked channel bed.
 //  * `AudioMaxChannels=32` is a simultaneous-VOICE cap
 //    (WindowsTargetSettings.h:97), not a channel count. It is NOT touched here
 //    and no cvar is added to change it. It IS why the one-shot pool below is a
 //    fixed ring rather than "NewObject per call": 3 beds x 2 voices (a
-//    crossfade needs the outgoing bed alive) + 12 one-shots = 18 concurrent
-//    sources, so the 32-voice cap can never be the thing that silently eats a
-//    footstep.
+//    crossfade needs the outgoing bed alive) + 1 music bus x 2 + 12 one-shots
+//    = 20 concurrent sources, so the 32-voice cap can never be the thing that
+//    silently eats a footstep. (The 18-source figure in the tests predates the
+//    music bus; 20 is the current number and is still comfortably under 32.)
 //  * Spatialisation is ALREADY configured project-wide:
 //    Config/DefaultEngine.ini:28 `SpatializationPlugin=Resonance Audio`,
 //    :30 `ReverbPlugin=Resonance Audio`, :471 `bSpatializeAllSources=True`.
@@ -54,6 +60,22 @@
 // (bAllowSpatialization=false, bIsUISound=true) — the same two flags
 // UGNVoiceSubsystem already uses at GNVoiceSubsystem.cpp:327-328 for the
 // "2D - voice-over-style" voice line.
+//
+// CORRECTED 2026-09-28. This header used to claim two things about the registry
+// that were not both true, and adding the music lane made the difference
+// impossible to ignore:
+//   1. "built ONLY from Audio/Generated/" — was true, no longer is. It is now
+//      two lanes wide (EGNClipLane: Generated and Music). The guarantee that
+//      matters is narrower and survives: Audio/Voice/ IS NOT A LANE, so a voice
+//      id has no registry row and cannot be resolved. See EGNClipLane.
+//   2. "ResolveClip() additionally refuses any id whose file would have to come
+//      from Audio/Voice/" — WAS FALSE, and is now removed rather than kept as
+//      a claim. There was never a second check; there was only the absence of a
+//      row, which is a stronger guarantee anyway, because a check that reads a
+//      path can be defeated by a path while a missing row cannot. A comment
+//      describing a code path that does not exist is worse than no comment:
+//      it tells the next reader the property is defended twice when it is
+//      defended once.
 
 #pragma once
 
@@ -133,13 +155,71 @@ enum class EGNAmbienceChannel : uint8
 };
 
 /**
+ * Which on-disk folder a clip id resolves into.
+ *
+ * ADDED 2026-09-28. The registry used to be a single lane by construction —
+ * ClipFilePath could only ever build a path under Audio/Generated/, and that
+ * hard structural guarantee is exactly what kept the 44 XTTS lines out of the
+ * spatial bed (see the header comment above). Widening the registry for the
+ * music lane must NOT widen it to "any id", so the lane became an explicit
+ * field rather than an open path:
+ *
+ *   Generated -> Audio/Generated/  (the 49 SFX, 16-bit mono)
+ *   Music     -> Audio/Music/      (the 12 ACE-Step cues, 24-bit stereo)
+ *
+ * Audio/Voice/ has NO lane. That is the point: a voice id still has no registry
+ * entry, so ResolveClip still refuses it and the dry/2D separation between the
+ * voice bus and the ambience bus survives this change. The guarantee is now
+ * carried by the absence of a third enumerator plus the path builder's hard
+ * lane switch, rather than by there being only one path to spell.
+ */
+enum class EGNClipLane : uint8
+{
+	/** Audio/Generated/ — 49 clips, 48 kHz / 16-bit / mono PCM. */
+	Generated,
+	/** Audio/Music/ — 12 cues, 48 kHz / 24-bit / stereo PCM. */
+	Music
+};
+
+/** One registry row: the looped flag, and which folder the id resolves into. */
+struct FGNDKnownClip
+{
+	bool bLooped = false;
+	EGNClipLane Lane = EGNClipLane::Generated;
+};
+
+/**
+ * What a voice is playing, for mix and ear-mode purposes.
+ *
+ * The three ambience roles are treated identically (duck + low-pass when the
+ * player listens); Endo is treated in the OPPOSITE direction, because
+ * GDD.md:45's whole sentence is "the world narrows, Grandpa's steps get louder
+ * and more directional" — a duck on him would contradict the same clause that
+ * asks for the duck on the world.
+ */
+enum class EGNVoiceRole : uint8
+{
+	/** An ambience bed (rain / wind / room tone). */
+	Bed,
+	/** A music bed. Its own bus, but the same ear-mode treatment as ambience. */
+	Music,
+	/** A prop, stinger or anything else on the dry 2D bus. */
+	Prop,
+	/** An Endo layer: spatial, boosted and never low-passed when listening. */
+	Endo,
+	/** The player's own footstep. */
+	Footstep
+};
+
+/**
  * One decoded clip, cached for the lifetime of the game instance.
  *
  * Deliberately a plain struct held by TSharedPtr and NOT a UPROPERTY: PCM is
  * raw sample data with no business in the reflection system or in a save game.
- * The cache is bounded by the size of the source library — the whole 49-clip
- * batch is 9.5 MB on disk (MANIFEST.md §4) — so "everything ever played" is a
- * worst case, not an estimate.
+ *
+ * The music lane makes this a bounded cache rather than "everything ever
+ * played" — see MaxMusicCacheMb and TrimMusicCache. The 49 generated clips
+ * (9.5 MB) are never evicted; the 12 music cues (~109 MB as 16-bit) are.
  */
 struct FGNDirectorClip
 {
@@ -152,6 +232,68 @@ struct FGNDirectorClip
 	float Duration = 0.f;
 	/** True for the six circular beds, which need the re-queue loop pump. */
 	bool bLooped = false;
+
+	/**
+	 * The bit depth the FILE was in, which is not always the bit depth Pcm is.
+	 * All 49 generated clips are 16-bit; all 12 music cues are 24-bit and are
+	 * downconverted to 16 on load (the engine gate is
+	 * SoundWave.cpp:1812-1817 "Expected 16bit audio"). Recorded so the load log
+	 * line can report what was actually on disk, which is the only way a reader
+	 * can tell a 24-bit master from a 16-bit one after the fact.
+	 */
+	int32 SourceBitDepth = 16;
+};
+
+/**
+ * Everything a footstep needs beyond the surface, so the ONE call site a
+ * character has to make can express the whole GDD.md:46 step rather than four
+ * separate ones the caller has to remember to pair up.
+ *
+ * ADDED 2026-09-28. AGNCharacter has no EPhysicalSurface seam (see the report),
+ * so the fields that describe the step are all this can offer until the next
+ * wave adds one. Every field is a plain bool/float, never a UObject pointer, so
+ * this stays cheap to fill in from a Blueprint movement tick.
+ */
+USTRUCT(BlueprintType)
+struct FGNStepContext
+{
+	GENERATED_BODY()
+
+	/** Which of the three generated surfaces the foot is on. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Step")
+	EGNSurface Surface = EGNSurface::WetConcrete;
+
+	/**
+	 * Crouched (C). GDD.md:46 wants crouch to be AUDIBLY quieter, not just
+	 * visually slower, and the generated batch has no separate crouch set — so
+	 * this is a trim, not a different file. See CrouchGainDb.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Step")
+	bool bCrouched = false;
+
+	/** Sprinting (Shift). GDD.md:46: 120 m noise radius, near-suicide. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Step")
+	bool bSprinting = false;
+
+	/**
+	 * Standing in a puddle. GDD.md:46 calls this "уникальная механика дождя"
+	 * and says the puddle under your own feet "звенит" (rings) while the downpour
+	 * masks everything else.
+	 *
+	 * ⚠ NO StandingWater FILE SET EXISTS. Audio/Generated/MANIFEST.md §7 lists
+	 * WetAsphalt, WoodPlank and StandingWater as still missing, and the 18
+	 * footsteps on disk cover exactly 3 surfaces. So this flag does NOT switch
+	 * to a different file: it applies a documented wet transform (brighter,
+	 * louder, and a splash tail) to the WetConcrete set, and PlaySurfaceStep
+	 * logs the substitution every time so the gap stays visible in the log
+	 * rather than being papered over. See the puddle block in the .cpp.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Step")
+	bool bInPuddle = false;
+
+	/** 0..1. Scales the puddle transform, for wading in and out of depth. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Step", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float PuddleStrength = 1.0f;
 };
 
 /**
@@ -204,6 +346,18 @@ struct FGNDirectorVoice
 
 	/** Set for bed voices so Tick re-queues the PCM before the audio thread starves. */
 	bool bLooped = false;
+
+	/**
+	 * What this voice is FOR, which is what the ear-mode transform keys off.
+	 *
+	 * ADDED 2026-09-28. GDD.md:45 asks for the world to narrow while the player
+	 * listens, and for the antagonist's steps to get louder and MORE
+	 * DIRECTIONAL — i.e. the bed and the Endo need OPPOSITE treatment in the same
+	 * instant. A pooled component cannot carry that decision implicitly, because
+	 * the same slot plays a footstep, a prop and a stinger in turn, so the role
+	 * is recorded per play and the transform is re-derived from it.
+	 */
+	EGNVoiceRole Role = EGNVoiceRole::Prop;
 
 	/** FPlatformTime::Seconds() at Play(), used to steal the oldest ring slot. */
 	double StartTimeSeconds = -1.0;
@@ -299,6 +453,31 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Audio|Ambience")
 	bool PlayFootstep(EGNSurface Surface);
 
+	/**
+	 * The ONE call a character movement tick has to make.
+	 *
+	 * Plays one step with the gait, the surface and the puddle all folded in,
+	 * so the caller cannot forget the puddle (GDD.md:46's "уникальная механика
+	 * дождя", which is the mechanic the whole rain design rests on). Subject to
+	 * the same MinFootstepIntervalSeconds rate limit as PlayFootstep — they share
+	 * one gate, so calling both in a frame cannot stack two steps.
+	 *
+	 * Returns false when the rate limiter rejected it or the surface had no
+	 * variants, exactly like PlayFootstep. A rejected call is a no-op, not an
+	 * error: see the note on MinFootstepIntervalSeconds.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Audio|Ambience")
+	bool PlaySurfaceStep(const FGNStepContext& Context);
+
+	/**
+	 * The puddle splice, exposed on its own because it is also the RIGHT way to
+	 * play a one-off splash (wading into a puddle, a leaking pipe) without
+	 * pretending a footstep happened. Uses the WetConcrete set with the wet
+	 * transform applied.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Audio|Ambience")
+	bool PlayPuddleSplash(float Strength = 1.0f, float VolumeDb = 0.0f);
+
 	/** Global trim on the footstep bus, on top of the per-surface offsets. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Ambience", meta = (ClampMin = "-24.0", ClampMax = "12.0"))
 	float FootstepGainDb = 0.0f;
@@ -325,6 +504,124 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Audio|OneShot")
 	bool PlayEndoOneShot(FName ClipId, const FVector& WorldLocation, float VolumeDb = 0.0f, float Pitch = 1.0f);
+
+	// --- Music bus ---
+	//
+	// A SEPARATE bus from the three ambience channels, and separate for two
+	// reasons that are both load-bearing rather than tidiness:
+	//
+	//  1. The one-shot ring STEALS its oldest voice when it is full
+	//     (AcquireOneShotVoice, and the 12-slot pool is deliberately small so a
+	//     footstep is never lost to AudioMaxChannels' 32-voice cap). A 60 s chase
+	//     cue sharing that ring would be stolen by the player's own footsteps,
+	//     which fire up to 5/s. Music gets its own crossfade pair for the same
+	//     reason the beds do: a UAudioComponent holds one wave, so a swap needs
+	//     the outgoing voice alive.
+	//  2. Music and ambience need independent trims. Ducking music 6 dB for a
+	//     chase must not duck the rain the chase happens in.
+	//
+	// The three EGNAmbienceChannel enumerators are deliberately NOT extended with
+	// a "Music" value: that enum is the index into BedChannels and its size is
+	// part of the mixer's documented shape (and of the automation tests' channel
+	// token expectations). Music is a sibling of BedChannels, not a member.
+
+	/**
+	 * Crossfades the music bus to a new looped cue.
+	 *
+	 * A negative FadeSeconds means "use MusicCrossfadeSeconds". Idempotent in the
+	 * same way SetThreatState is: re-requesting the clip that is already playing
+	 * re-asserts the gain and does NOT restart the fade, so a caller that reports
+	 * its music state every frame is safe.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Audio|Music")
+	bool SetMusicBed(FName MusicClipId, float GainDb = 0.0f, float FadeSeconds = -1.0f);
+
+	/**
+	 * Fades the music bus out. Used at chase end (GDD.md:173) and whenever a cue
+	 * has to give way — see GNAudioPlayMap, which owns the beat table.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Audio|Music")
+	void StopMusicBed(float FadeSeconds = -1.0f);
+
+	UFUNCTION(BlueprintPure, Category = "Audio|Music")
+	bool IsMusicPlaying() const;
+
+	/** The music cue currently on the bus, or NAME_None. */
+	UFUNCTION(BlueprintPure, Category = "Audio|Music")
+	FName GetPlayingMusicId() const { return MusicChannel.Incoming.ClipId; }
+
+	/**
+	 * Plays a music-lane clip ONCE, on the dry 2D bus — the stingers and the
+	 * three cutscene cues, which are not beds.
+	 *
+	 * 24-bit stereo sources are downconverted to 16-bit on load, because the
+	 * engine gate is 16-bit-only (SoundWave.cpp:1812-1817). That is a real
+	 * change to the masters, so it is logged with the source depth rather than
+	 * being silent about it.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Audio|Music")
+	bool PlayMusicOneShot(FName MusicClipId, float VolumeDb = 0.0f, float Pitch = 1.0f);
+
+	// --- Listen / ear mode (GDD.md:45) ---
+	//
+	// "Слушай (зажатый Ctrl / ear-режим): Игнат замирает, мир «сужается»: экран
+	// затемняется по краям, шаги Деда становятся громче/направленнее." The screen
+	// darkening is GNCharacter's; the half that is audio is HERE, and it is the
+	// highest-value thing in the audio layer because it is the mechanic the whole
+	// design is built on and it had no sound at all.
+	//
+	// Implemented with the engine's OWN per-component filter rather than an
+	// asset or a submix: UAudioComponent::SetLowPassFilterEnabled /
+	// SetLowPassFilterFrequency (AudioComponent.h:702,:715) are BlueprintCallable
+	// and take effect on instances that are ALREADY playing, which is what makes
+	// this a toggle on a live mix rather than a restart. No ReverbVolume, no
+	// submix graph, no Content/ asset is required.
+	//
+	// Two opposite transforms, because the GDD sentence asks for both halves in
+	// one breath:
+	//   * the world narrows  -> beds, music and props get a low-pass AND a duck;
+	//   * HE gets louder      -> Endo layers get a gain boost and NO low-pass, so
+	//                           his direction survives while the world closes in.
+
+	/**
+	 * The Ctrl ear-mode toggle. Idempotent and safe to call every frame — the
+	 * guard is against the member, not the cvar, so a Blueprint that mirrors the
+	 * input axis every tick costs one comparison.
+	 *
+	 * Re-applies the transform to the voices that are ALREADY playing (the beds
+	 * and the music bus, which are long), and to the ear-mode-dependent part of
+	 * new plays inside StartClipOnVoice.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Audio|Listen")
+	void SetEarMode(bool bEnabled);
+
+	UFUNCTION(BlueprintPure, Category = "Audio|Listen")
+	bool IsEarMode() const { return bEarMode; }
+
+	/**
+	 * Cutoff the world's own sounds are filtered down to while listening, in Hz.
+	 * 850 Hz is roughly where a 10-12 s rain bed (MANIFEST.md §1: broadband,
+	 * energy mostly under 2 kHz) stops being "weather" and starts being "a
+	 * blanket over everything else", which is the GDD's "мир сужается".
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Listen", meta = (ClampMin = "100.0", ClampMax = "20000.0"))
+	float EarModeLowPassHz = 850.0f;
+
+	/**
+	 * How far the world ducks while listening, in dB. Negative. Small on purpose:
+	 * the filter does the narrowing, and a big duck on top would fight the Endo
+	 * boost and collapse the contrast the mechanic is built on.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Listen", meta = (ClampMin = "-24.0", ClampMax = "0.0"))
+	float EarModeWorldDuckDb = -4.0f;
+
+	/**
+	 * How much louder the antagonist gets while listening, in dB. This is the
+	 * GDD.md:45 payoff: the player is not given new information, the EXISTING
+	 * information is made easier to resolve.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Listen", meta = (ClampMin = "0.0", ClampMax = "18.0"))
+	float EarModeEndoBoostDb = 7.0f;
 
 	// --- User-facing 3D-audio toggle ---
 
@@ -429,18 +726,91 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Tuning", meta = (ClampMin = "100.0"))
 	float EndoFalloffCm = 6000.0f;
 
+	/**
+	 * Music bus crossfade. Longer than CrossfadeSeconds on purpose: the two
+	 * ambience beds are 10-12 s loops, so a 2.5 s fade is a quarter of the loop,
+	 * but the park and factory music beds are both 86 s (the music lane's own
+	 * closing note), and a shorter crossfade between two long beds is audibly a
+	 * jump rather than a move.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Tuning", meta = (ClampMin = "0.1", ClampMax = "12.0"))
+	float MusicCrossfadeSeconds = 4.0f;
+
+	// --- Puddle / gait trims (GDD.md:46) ---
+
+	/** Crouched steps are quieter. Negative, and small: this is the audible half of crouch. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Tuning", meta = (ClampMin = "-24.0", ClampMax = "0.0"))
+	float CrouchGainDb = -5.0f;
+
+	/** Sprinting steps are louder, because GDD.md:46 makes sprint near-suicide. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Tuning", meta = (ClampMin = "0.0", ClampMax = "12.0"))
+	float SprintGainDb = 2.0f;
+
+	/** Full-strength puddle transform, in dB, over the plain WetConcrete step. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Tuning", meta = (ClampMin = "-6.0", ClampMax = "12.0"))
+	float PuddleGainDb = 3.5f;
+
+	/**
+	 * Puddle pitch lift, as a multiplier at full strength. Water is brighter than
+	 * the concrete it sits on, and a step that only got louder would read as a
+	 * louder footstep rather than a different substance.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Tuning", meta = (ClampMin = "1.0", ClampMax = "2.0"))
+	float PuddlePitchScale = 1.35f;
+
+	/**
+	 * How far the Endo reaches while listening, as a MULTIPLIER on EndoFalloffCm
+	 * rather than a raw cm value, so the two cannot drift apart when the base
+	 * falloff is retuned.
+	 *
+	 * ⚠ SHIPPED AT 1.0 DELIBERATELY, and it is not a missing feature. A larger
+	 * falloff makes him audible FARTHER AWAY, which is the opposite of a horror
+	 * mechanic: GDD.md:45's promise is that listening lets you resolve a
+	 * direction you could already just barely hear, not that it gives you a
+	 * bigger hearing radius. The knob is here so an owner who disagrees can move
+	 * it without a recompile — not because more is recommended.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Tuning", meta = (ClampMin = "0.25", ClampMax = "4.0"))
+	float EarModeRangeScale = 1.0f;
+
+	/**
+	 * Ceiling on the music half of the decoded-clip cache, in MB. 0 disables the
+	 * bound.
+	 *
+	 * ⚠ WHY A CAP EXISTS AT ALL. Audio/Generated/ is 9.5 MB, but Audio/Music/ is
+	 * 163.7 MB of 24-bit stereo — about 109 MB once narrowed to the 16 bits
+	 * USoundWaveProcedural accepts. The music cues are long (60-86 s each), so
+	 * they cannot be trimmed at the source, and a looped bed re-queues from this
+	 * cache roughly once a second, so its PCM has to stay resident while it
+	 * plays. Without a cap, a night that touched every music cue would hold
+	 * ~109 MB of PCM for the whole game instance.
+	 *
+	 * 48 MB holds three concurrent music clips, which is the most that can be
+	 * live at once anyway: the music bus's Incoming and Outgoing, and whatever a
+	 * crossfade leaves behind. The rest is re-read from disk on next use, which
+	 * costs a one-off load of a file the player is about to hear.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Tuning", meta = (ClampMin = "0.0", ClampMax = "512.0"))
+	float MaxMusicCacheMb = 48.0f;
+
 private:
 	// --- Clip resolution / lazy loading ---
 
 	/**
 	 * The only door to audio data. Returns the cached clip, reading it off disk
-	 * on first use. A voice id has no registry entry, so the 44 XTTS lines are
-	 * unreachable from this subsystem by construction, not by convention.
+	 * on first use. A voice id has no registry entry — Audio/Voice/ is not a
+	 * lane at all — so the 44 XTTS lines are unreachable from this subsystem by
+	 * construction, not by convention.
 	 */
 	const FGNDirectorClip* ResolveClip(FName ClipId);
 
-	/** Absolute path of a clip. Mirrors UGNVoiceSubsystem exactly — see .cpp. */
-	FString ClipFilePath(FName ClipId) const;
+	/**
+	 * Absolute path of a clip in a named lane. A voice line can be named here but
+	 * cannot be REACHED, because EGNClipLane has no Voice enumerator: the
+	 * switch below returns an empty path for anything it does not know, and
+	 * ResolveClip only ever asks with a lane it got out of the registry.
+	 */
+	FString ClipFilePath(FName ClipId, EGNClipLane Lane) const;
 
 	// --- Voice plumbing ---
 
@@ -475,8 +845,30 @@ private:
 	 *                   pooled component cannot carry a previous spatial
 	 *                   falloff onto a 2D prop.
 	 */
+	/**
+	 * The one path a clip is ever started on. Every caller passes a Role, which
+	 * is what the ear-mode transform and the mixer dump key off — a voice can
+	 * therefore never be playing without a role having been recorded, and the
+	 * "world ducks, he does not" rule cannot be applied by guesswork.
+	 *
+	 * @param bLooped    bed voices only: the PCM is re-queued as it drains.
+	 * @param bDry2D     true = bAllowSpatialization=false + bIsUISound=true, i.e.
+	 *                   no world reverb, no occlusion, no panning. false = the
+	 *                   spatial bus.
+	 * @param FadeSeconds > 0 fades in via UAudioComponent::FadeIn; 0 plays at
+	 *                   full level immediately.
+	 * @param WorldLocation where the source sits. Ignored when bDry2D.
+	 * @param FalloffCm  sphere falloff in cm for a spatial source. 0 applies a
+	 *                   deliberately neutral attenuation block instead, so a
+	 *                   pooled component cannot carry a previous spatial
+	 *                   falloff onto a 2D prop.
+	 * @param Role       what this play is FOR, which decides its sound group,
+	 *                   its ear-mode treatment and what DumpMixerState can say
+	 *                   about it.
+	 */
 	bool StartClipOnVoice(FGNDirectorVoice& Voice, FName ClipId, float VolumeDb, float Pitch,
-		bool bLooped, bool bDry2D, float FadeSeconds, const FVector& WorldLocation, float FalloffCm);
+		bool bLooped, bool bDry2D, float FadeSeconds, const FVector& WorldLocation, float FalloffCm,
+		EGNVoiceRole Role);
 
 	/** Swaps a bed channel onto a new clip, crossfading through Outgoing. */
 	void SetChannelClip(EGNAmbienceChannel Channel, FName ClipId, float GainDb);
@@ -486,6 +878,48 @@ private:
 
 	/** Applies a spatial sphere + log falloff to a component. */
 	void ApplySpatialAttenuation(UAudioComponent& Component, float FalloffCm);
+
+	// --- Ear mode ---
+
+	/**
+	 * The one place the listen transform is defined. Every path that can be
+	 * affected by SetEarMode goes through it — new plays (StartClipOnVoice) and
+	 * already-playing long voices (ReapplyEarModeToLiveVoices) — so a toggle can
+	 * never leave a bed filtered and the next one not.
+	 */
+	void ApplyEarModeTo(UAudioComponent& Component, EGNVoiceRole Role);
+
+	/** The gain, in dB, that a role plays at while ear mode is ON. */
+	float EarModeGainAdjustmentDb(EGNVoiceRole Role) const;
+
+	/**
+	 * Re-aims the voices that are already playing when the mode changes. Only
+	 * the long ones (three beds + the music bus, plus the outgoing voice of each
+	 * during a crossfade) can still be heard long enough for this to matter; a
+	 * one-shot is under 4 s and gets its transform at start.
+	 */
+	void ReapplyEarModeToLiveVoices();
+
+	/** Resolves a negative fade argument to MusicCrossfadeSeconds. */
+	float ResolveMusicFade(float FadeSeconds) const;
+
+	/**
+	 * Keeps the music half of the clip cache under MaxMusicCacheMb, dropping the
+	 * LARGEST music clip that no live voice is currently using.
+	 *
+	 * Called only after a music clip is loaded, because only then can the cache
+	 * have grown. A generated clip is never evicted and a playing voice is never
+	 * evicted — a looped bed re-queues from this cache every second, so evicting
+	 * one would starve it and kill the bed mid-note.
+	 *
+	 * @param JustLoaded the clip ResolveClip is about to return. It MUST be named
+	 *        here: it is not on any voice yet, and on a cold cache it is the
+	 *        largest music clip in the map, so without this the trim would evict
+	 *        the pointer the caller is holding and ResolveClip would return a
+	 *        dangling pointer. Passing NAME_None from anywhere else is a latent
+	 *        use-after-free, so this function is private and has one caller.
+	 */
+	void TrimMusicCache(const FName& JustLoaded);
 
 	// --- Tick work ---
 
@@ -542,17 +976,34 @@ private:
 	UPROPERTY(Transient)
 	TArray<FGNDirectorVoice> OneShots;
 
-	/** Clip id -> decoded PCM. Not a UPROPERTY: raw sample data, not a UObject. */
+	/**
+	 * The music bus: a crossfade pair, sibling to (not member of) BedChannels.
+	 * See the "Music bus" comment above for why it is not a fourth
+	 * EGNAmbienceChannel. Uses the same FGNAmbienceChannel struct because the
+	 * crossfade shape is identical — the type is a pair of voices, not a channel.
+	 */
+	UPROPERTY(Transient)
+	FGNAmbienceChannel MusicChannel;
+
+	/**
+	 * Clip id -> decoded PCM. Not a UPROPERTY: raw sample data, not a UObject.
+	 *
+	 * BOUNDED, not "everything ever played". The generated lane is small enough
+	 * to keep (9.5 MB for all 49) but Audio/Music/ is ~109 MB as 16-bit PCM, so
+	 * TrimMusicCache drops the largest unused music clip past MaxMusicCacheMb.
+	 */
 	TMap<FName, TSharedPtr<const FGNDirectorClip>> ClipCache;
 
 	/**
-	 * The whitelist. Built in Initialize() from the 49 explicit ids in the .cpp
-	 * and never extended at runtime, so ResolveClip() can only ever return a
-	 * clip from Audio/Generated/ — which is what makes the 44 TTS lines
-	 * unreachable from this subsystem by construction.
-	 * Value is the clip's looped flag.
+	 * The whitelist, two lanes wide. Built in Initialize() from the 49 generated
+	 * ids and the 12 music ids in the .cpp and never extended at runtime, so
+	 * ResolveClip() can only ever return a clip from Audio/Generated/ or
+	 * Audio/Music/. Audio/Voice/ has no lane, which is what keeps the 44 TTS
+	 * lines unreachable from this subsystem by construction.
+	 *
+	 * Value is the clip's looped flag AND its lane.
 	 */
-	TMap<FName, bool> KnownClips;
+	TMap<FName, FGNDKnownClip> KnownClips;
 
 	/**
 	 * Surface -> its six variant ids, built once by BuildFootstepTable().
@@ -569,6 +1020,16 @@ private:
 	bool bMixStarted = false;
 
 	EGNThreatAudioState ThreatState = EGNThreatAudioState::Wander;
+
+	/**
+	 * Whether the player is listening (GDD.md:45). Drives the low-pass on the
+	 * world and the boost on the antagonist; see SetEarMode.
+	 *
+	 * A plain member and NOT a UPROPERTY: it is not a bool the designer needs to
+	 * see in a details panel — the tuning values it acts on are the UPROPERTYs,
+	 * and the mode itself is a runtime input, not content.
+	 */
+	bool bEarMode = false;
 
 	/**
 	 * Explicit listener override. Weak on purpose: a strong UPROPERTY here

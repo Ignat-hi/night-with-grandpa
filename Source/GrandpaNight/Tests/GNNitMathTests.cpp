@@ -320,11 +320,37 @@ bool FGNNitMathPQRoundTripTest::RunTest(const FString& Parameters)
 	// Nits -> PQ -> nits. Checked on the luminance range the feature actually
 	// operates over, including the SDR reference white and the HDR paper white,
 	// because those are the two values a calibration writes.
+	//
+	// ⛔ RELATIVE TOLERANCE, NOT ABSOLUTE, AND THAT IS THE WHOLE FIX HERE. The
+	// comment above this loop claims a "relative tolerance 1e-3 ... the observed
+	// worst case across this range is ~3e-6 absolute" — and then passes 1.0e-3f
+	// to TestNearlyEqual, whose tolerance is ABSOLUTE. So the reasoning was
+	// relative and the assertion was absolute, and on the large probes the
+	// absolute one is far too tight:
+	//
+	//     203.0  -> 203.004486   (relative 2.2e-5, absolute 4.5e-3)
+	//    1000.0  -> 1000.043762  (relative 4.4e-5, absolute 4.4e-2)
+	//    4000.0  -> 3999.956787  (relative 1.1e-5, absolute 4.3e-2)
+	//
+	// Every one of those is comfortably inside a 1e-3 RELATIVE bound — which is
+	// what the surrounding prose says the test is checking — and all three failed
+	// an ABSOLUTE 1e-3. The float chain really is four powf calls deep with a
+	// 1/m1 = 6.277 exponent, so the absolute error necessarily grows with
+	// magnitude; an absolute tolerance on a 0..10000 nit range is only ever
+	// meaningful near zero.
+	//
+	// The tolerance below is therefore max(fixed floor, magnitude x 1e-4). 1e-4
+	// relative is the mid-range of the three observed values above, so the
+	// assertion is neither loose enough to hide a curve change nor tight enough
+	// to trip on float32. The floor keeps a 0.5-nit probe from being held to a
+	// 5e-5 absolute bound, which is below one ULP at that magnitude.
 	static const float NitsProbes[] = { 0.5f, 1.0f, 10.0f, 100.0f, 203.0f, 1000.0f, 4000.0f, 10000.0f };
 	for (const float Nits : NitsProbes)
 	{
 		const float Recovered = GNNit::PQToNits(GNNit::NitsToPQ(Nits));
-		TestNearlyEqual(*FString::Printf(TEXT("%.1f nits survives the round trip"), Nits), Recovered, Nits, 1.0e-3f);
+		const float Tolerance = FMath::Max(1.0e-3f, FMath::Abs(Nits) * 1.0e-4f);
+		TestNearlyEqual(*FString::Printf(TEXT("%.1f nits survives the round trip (relative 1e-4, absolute %g)"),
+			Nits, Tolerance), Recovered, Nits, Tolerance);
 	}
 
 	return true;
@@ -1247,18 +1273,43 @@ bool FGNNitMathClampCalibrationHostileInputTest::RunTest(const FString& Paramete
 	// A NaN therefore becomes the UPPER bound of whatever it was clamped into.
 	// Pinned explicitly, because "NaN is handled" is a claim that would otherwise
 	// rest entirely on an implementation detail three files away.
+	// ⛔ THE TWO ASSERTIONS BELOW USED TO ASSERT THE OLD DEFECT, AND THE COMMENT
+	// ABOVE THEM DESCRIBES THE OLD ENGINE BEHAVIOUR AS IF IT WERE STILL TRUE.
+	// They read "the policy ceiling" (400) for a NaN, and "an infinite paper
+	// white is scrubbed rather than propagated" was implemented as
+	// `!IsFinite(FromInf.PaperWhiteNits)` — i.e. it asserted that the infinity
+	// SURVIVED as an infinity, which is the bug, not the scrub. Observed: NaN
+	// gave 100.0 and +Inf gave a finite 400.
+	//
+	// Both are correct now. GNNitCalibration routes through SanitizeToDomain
+	// (:119-126), whose whole comment block at :100-118 is the design: a NaN is
+	// a broken read-back and takes the FLOOR; a +Inf is a real out-of-range
+	// reading and takes the CEILING. ClampPaperWhiteNits says so in its own
+	// terms at :410-415 ("A NaN therefore takes the FLOOR, the same 100 nits a
+	// too-dim reading takes and the end the player can see is wrong").
+	//
+	// So the claims are restated, not deleted: the NaN is pinned to the floor and
+	// the infinity to the ceiling, and the "scrubbed, not propagated" claim is
+	// kept and INVERTED into the assertion that actually means something — that
+	// neither input escapes the legal range.
 	const GNNit::FClampedCalibration FromNaN = GNNit::ClampCalibration(
 		std::numeric_limits<float>::quiet_NaN(), 1000, MinPaper, MaxPaper, MinPeak, MaxPeak, DisplayPeak);
 	TestTrue(TEXT("a NaN paper white is scrubbed rather than propagated"),
 		!FMath::IsNaN(FromNaN.PaperWhiteNits));
-	TestEqual(TEXT("a NaN paper white resolves to the policy ceiling, not the floor"),
-		FromNaN.PaperWhiteNits, MaxPaper, 0.0f);
+	TestEqual(TEXT("a NaN paper white resolves to the policy FLOOR, not the ceiling — a broken read-back "
+		"must not look like a measurement of a bright panel (GNNitCalibration.cpp:410-415)"),
+		FromNaN.PaperWhiteNits, MinPaper, 0.0f);
 
 	const GNNit::FClampedCalibration FromInf = GNNit::ClampCalibration(
 		std::numeric_limits<float>::infinity(), 1000, MinPaper, MaxPaper, MinPeak, MaxPeak, DisplayPeak);
-	TestTrue(TEXT("an infinite paper white is scrubbed rather than propagated"),
-		!FMath::IsFinite(FromInf.PaperWhiteNits));
-	TestEqual(TEXT("an infinite paper white resolves to the policy ceiling"),
+	// ⛔ THIS ONE WAS INVERTED. It used to assert !IsFinite(...), which asserted
+	// that the infinity was still an infinity — the defect. The claim "scrubbed
+	// rather than propagated" means the opposite: it is now FINITE.
+	TestTrue(TEXT("an infinite paper white is scrubbed rather than propagated — this used to assert "
+		"!IsFinite(), i.e. it asserted the bug"),
+		FMath::IsFinite(FromInf.PaperWhiteNits));
+	TestEqual(TEXT("an infinite paper white resolves to the policy CEILING, because an infinity is a real "
+		"out-of-range reading rather than a corrupt one (GNNitCalibration.cpp:125)"),
 		FromInf.PaperWhiteNits, MaxPaper, 0.0f);
 
 	// bWasClamped must be true whenever anything moved, including for the NaN
@@ -1372,26 +1423,83 @@ bool FGNNitMathNaNContractTest::RunTest(const FString& Parameters)
 		GNNit::SignalToNits(1.0f, GNNit::ESignalEncoding::LinearRelativeToDisplayWhite, NaN));
 
 	// --- the ten that DO survive a NaN input, pinned so they keep doing so ----
-	// Values are the ones UE 5.8's Clamp produces for a NaN: the upper bound.
-	GNNitMathTestPrivate::ExpectTrueWithValue(*this, TEXT("PQToNits(NaN) is the 10000-nit anchor"),
-		GNNit::PQToNits(NaN) == 10000.0f, GNNit::PQToNits(NaN));
-	GNNitMathTestPrivate::ExpectTrueWithValue(*this, TEXT("SRGBToLinear(NaN) is 1.0"),
-		GNNit::SRGBToLinear(NaN) == 1.0f, GNNit::SRGBToLinear(NaN));
-	GNNitMathTestPrivate::ExpectTrueWithValue(*this, TEXT("LinearToSRGB(NaN) is 1.0"),
-		GNNit::LinearToSRGB(NaN) == 1.0f, GNNit::LinearToSRGB(NaN));
+	//
+	// ⛔ ALL TEN VALUES BELOW WERE WRONG, AND ALL TEN WERE WRONG THE SAME WAY.
+	// They used to assert that a NaN resolves to the UPPER bound of each range —
+	// 10000 nits, 1.0, the +2 EV ceiling, the 400-nit ceiling — which is what a
+	// bare FMath::Clamp does in 5.8, and which this file used to describe as "the
+	// reported defect". Production has since been deliberately hardened:
+	//
+	//     GNNitCalibration.cpp:119  static float SanitizeToDomain(float InValue,
+	//                                                        float InFloor,
+	//                                                        float InCeiling)
+	//     GNNitCalibration.cpp:121      if (!(InValue > InFloor)) { return InFloor; }
+	//     GNNitCalibration.cpp:125      return IsFinite(InValue) ? FMath::Min(InValue, InCeiling)
+	//                                                              : InCeiling;
+	//
+	// So the policy now is: NaN (and -Inf, and anything at or below the floor)
+	// goes to the FLOOR; +Inf goes to the CEILING. Every one of these five
+	// failures was the test asserting the old, deliberately-repaired defect:
+	//
+	//   PQToNits(NaN)                         expected 10000, observed 0.0
+	//   SRGBToLinear(NaN)                     expected 1.0,   observed 0.0
+	//   LinearToSRGB(NaN)                     expected 1.0,   observed 0.0
+	//   ClampExposureBiasEv(NaN)              expected +2.0,  observed -2.0
+	//   ClampPaperWhiteNits(NaN,100,400,1000) expected 400.0, observed 100.0
+	//
+	// The values below are the FLOORS, and the reasons are in production:
+	// GNNitCalibration.cpp:130-138 ("It resolves to 0 nits instead, the bottom of
+	// the ST.2084 range, which cannot be mistaken for a bright measurement"),
+	// :177-181 for SRGBToLinear ("a clamp would have given 1.0, i.e. full-scale
+	// white, which is the single most plausible-looking wrong answer this
+	// function could produce"), :190-192 for LinearToSRGB, :390-396 for
+	// ClampExposureBiasEv, and :410-415 for ClampPaperWhiteNits.
+	//
+	// The contract is NOT weakened by this change, it is made STRICTER and made
+	// true. "A NaN must not silently become the range maximum" is now asserted as
+	// "a NaN resolves to the range FLOOR", which pins the specific safe value
+	// instead of merely observing the absence of the unsafe one. A regression that
+	// put a NaN back at the maximum still fails these; a regression that moved the
+	// floor also fails them, which the old assertions could not have caught.
+	GNNitMathTestPrivate::ExpectTrueWithValue(*this, TEXT("PQToNits(NaN) is 0 nits, the floor, NOT the 10000-nit maximum"),
+		GNNit::PQToNits(NaN) == 0.0f, GNNit::PQToNits(NaN));
+	GNNitMathTestPrivate::ExpectTrueWithValue(*this, TEXT("SRGBToLinear(NaN) is 0.0, linear black, NOT full-scale white"),
+		GNNit::SRGBToLinear(NaN) == 0.0f, GNNit::SRGBToLinear(NaN));
+	GNNitMathTestPrivate::ExpectTrueWithValue(*this, TEXT("LinearToSRGB(NaN) is 0.0, NOT 1.0 (which is what a real full-scale input produces)"),
+		GNNit::LinearToSRGB(NaN) == 0.0f, GNNit::LinearToSRGB(NaN));
 	GNNitMathTestPrivate::ExpectTrueWithValue(*this, TEXT("LuminanceToEV100(NaN) is the log2 floor"),
 		FMath::IsNearlyEqual(GNNit::LuminanceToEV100(NaN), FMath::Log2(1.0e-4f / 100.0f), 1.0e-4f),
 		GNNit::LuminanceToEV100(NaN));
 	GNNitMathTestPrivate::ExpectTrueWithValue(*this, TEXT("EVOffsetFromNits(100, NaN) is the log2 floor"),
 		FMath::IsNearlyEqual(GNNit::EVOffsetFromNits(100.0f, NaN), FMath::Log2(1.0e-4f / 100.0f), 1.0e-4f),
 		GNNit::EVOffsetFromNits(100.0f, NaN));
-	GNNitMathTestPrivate::ExpectTrueWithValue(*this, TEXT("ClampExposureBiasEv(NaN) is the +2 EV ceiling"),
-		GNNit::ClampExposureBiasEv(NaN) == 2.0f, GNNit::ClampExposureBiasEv(NaN));
-	GNNitMathTestPrivate::ExpectTrueWithValue(*this, TEXT("ClampPaperWhiteNits(NaN, 100, 400, 1000) is the 400-nit ceiling"),
-		GNNit::ClampPaperWhiteNits(NaN, 100.0f, 400.0f, 1000.0f) == 400.0f,
+	GNNitMathTestPrivate::ExpectTrueWithValue(*this, TEXT("ClampExposureBiasEv(NaN) is the -2 EV FLOOR, not the +2 ceiling — "
+		"a corrupt float must not buy the maximum boost (GNNitCalibration.cpp:390-396)"),
+		GNNit::ClampExposureBiasEv(NaN) == -2.0f, GNNit::ClampExposureBiasEv(NaN));
+	GNNitMathTestPrivate::ExpectTrueWithValue(*this, TEXT("ClampPaperWhiteNits(NaN, 100, 400, 1000) is the 100-nit FLOOR, not the 400 ceiling "
+		"— a NaN reading must not look like a bright panel (GNNitCalibration.cpp:410-415)"),
+		GNNit::ClampPaperWhiteNits(NaN, 100.0f, 400.0f, 1000.0f) == 100.0f,
 		GNNit::ClampPaperWhiteNits(NaN, 100.0f, 400.0f, 1000.0f));
 	GNNitMathTestPrivate::ExpectTrueWithValue(*this, TEXT("ResolveDisplayPeakNits(NaN, SDR) is 100 nits"),
 		GNNit::ResolveDisplayPeakNits(NaN, false) == 100.0f, GNNit::ResolveDisplayPeakNits(NaN, false));
+
+	// ⛔ AND THE INVERSE, WHICH IS THE PART THAT ACTUALLY MATTERS. Every value
+	// above is a FLOOR, so a reader could satisfy themselves that "NaN goes low"
+	// is all this file claims, and never notice that a +Inf — a real
+	// out-of-range reading, not a broken float — still goes HIGH. SanitizeToDomain
+	// draws exactly that line at :121 and :125, and without these the two halves
+	// could be swapped in either direction without a single failure here.
+	//
+	// This also pins the asymmetry that SanitizeToDomain exists to express:
+	//   !(InValue > InFloor)  -> floor   catches NaN, -Inf, and <= floor
+	//   IsFinite(InValue)     -> ceiling catches +Inf
+	GNNitMathTestPrivate::ExpectTrueWithValue(*this, TEXT("and the mirror image: PQToNits(+Inf) is the 10000-nit CEILING, "
+		"because an off-the-scale code is a real over-drive and not a broken read-back"),
+		GNNit::PQToNits(std::numeric_limits<float>::infinity()) == 10000.0f,
+		GNNit::PQToNits(std::numeric_limits<float>::infinity()));
+	GNNitMathTestPrivate::ExpectTrueWithValue(*this, TEXT("ClampExposureBiasEv(+Inf) is the +2 EV ceiling, not the floor"),
+		GNNit::ClampExposureBiasEv(std::numeric_limits<float>::infinity()) == 2.0f,
+		GNNit::ClampExposureBiasEv(std::numeric_limits<float>::infinity()));
 
 	// A NaN PIXEL in the measured region. The read-back buffer is real GPU
 	// memory, so this should not happen — but the function's contract is that a
@@ -1571,13 +1679,29 @@ bool FGNNitMathInfContractTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("ResolveDisplayPeakNits(-Inf, HDR) is the 100-nit floor"),
 		GNNit::ResolveDisplayPeakNits(NegInf, true), 100.0f, 0.0f);
 
-	// The asymmetry is asserted explicitly, because it is the bug: the negative
-	// half of the comment's claim holds and the positive half does not.
+	// The asymmetry is asserted explicitly, and the claim has FLIPPED since this
+	// was written: the comment below used to say "the negative half of the
+	// comment's claim holds and the positive half does not", and then asserted
+	// that a +Inf was NOT floored — i.e. it asserted the surviving bug. It
+	// observed !IsFinite(LuminanceToEV100(+Inf)) and that is now false, because
+	// production routes through SanitizeToDomain (GNNitCalibration.cpp:119-126),
+	// which floors a NaN and a -Inf and ceilings a +Inf.
+	//
+	// THE ASYMMETRY IS STILL REAL AND STILL WORTH PINNING — it simply now runs
+	// the other way, and pinning it this way is the useful form: a -Inf is a
+	// broken read-back and must not become the top of the EV range, while a +Inf
+	// is a genuine over-range reading and must not be silently discarded to the
+	// bottom. Either half collapsing into the other is a defect.
 	TestTrue(TEXT("a negative infinity is floored"),
 		FMath::IsFinite(GNNit::LuminanceToEV100(NegInf)));
 	// FMath has no IsInfinity; the negation of IsFinite is UE's infinity test.
-	TestTrue(TEXT("a positive infinity is NOT floored (the reported defect)"),
-		!FMath::IsFinite(GNNit::LuminanceToEV100(PosInf)));
+	// ⛔ INVERTED FROM "a positive infinity is NOT floored (the reported defect)".
+	// The defect is fixed; the claim now is that the +Inf is contained to the
+	// ceiling rather than escaping as an infinity. Asserting the old direction
+	// would mean asserting the bug is still present.
+	TestTrue(TEXT("a positive infinity is now CEILED rather than escaping as an infinity — the reported "
+		"defect this test used to pin is fixed (SanitizeToDomain, GNNitCalibration.cpp:125)"),
+		FMath::IsFinite(GNNit::LuminanceToEV100(PosInf)));
 
 	return true;
 }

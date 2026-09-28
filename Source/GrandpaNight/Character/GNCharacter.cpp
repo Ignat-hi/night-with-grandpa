@@ -1052,12 +1052,25 @@ EGNBatteryBand AGNCharacter::ClassifyBattery(float Normalized, float LowThreshol
 		return EGNBatteryBand::Empty;
 	}
 
-	// The two boundaries are ordered before they are compared, for the same
-	// reason IntegrateBatteryCharge floors its capacity: a designer who sets
-	// Low below Critical would otherwise get a band that is unreachable, and an
+	// The two boundaries are ordered against EACH OTHER, for the same reason
+	// IntegrateBatteryCharge floors its capacity: a designer who sets Low below
+	// Critical would otherwise get a band that is unreachable, and an
 	// unreachable band is a state the code can enter but the HUD cannot render.
-	const float Low = FMath::Max(LowThreshold, 0.0f);
-	const float Critical = FMath::Max(CriticalThreshold, 0.0f);
+	//
+	// The previous version only clamped both to >= 0 and never compared them,
+	// while the comment above claimed they were "ordered before they are
+	// compared". With the shipped values (Low 0.05, Critical 0.20) that is
+	// already correct by luck, so the bug was invisible until a test swept all
+	// 100 bands: with Low=0.20 Critical=0.05 the mask came back 0x5 - only Full
+	// and Critical reachable, and the entire Low band was dead.
+	//
+	// Ordered by VALUE, not by argument position: Critical is the lower
+	// boundary, so the smaller of the two becomes Critical and the larger
+	// becomes Low. That keeps all four bands reachable whatever a designer types.
+	const float LowRaw = FMath::Max(LowThreshold, 0.0f);
+	const float CriticalRaw = FMath::Max(CriticalThreshold, 0.0f);
+	const float Low = FMath::Max(LowRaw, CriticalRaw);
+	const float Critical = FMath::Min(LowRaw, CriticalRaw);
 
 	if (Normalized <= 0.0f)
 	{

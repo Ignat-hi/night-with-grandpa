@@ -28,6 +28,16 @@
 #include "GameFramework/GameUserSettings.h"
 #include "GNGameUserSettings.generated.h"
 
+// Forward declarations for the audio tier surface. Deliberately NOT included:
+// SoundWave.h and AudioComponent.h are both large Engine headers and nothing
+// in this file needs their members — only UObject pointers across the
+// Blueprint boundary, which is what these two lines are for. UHT resolves the
+// property types from the engine's own reflection data, not from a C++ include,
+// so the generated code is identical either way. The real headers are included
+// by the .cpp, where the members are actually touched.
+class USoundWave;
+class UAudioComponent;
+
 /** Global illumination backends. */
 UENUM(BlueprintType)
 enum class EGN_GIMode : uint8
@@ -243,6 +253,98 @@ enum class EGN_FrameGenMode : uint8
 	X4		UMETA(DisplayName = "4X"),
 	X5		UMETA(DisplayName = "5X"),
 	X6		UMETA(DisplayName = "6X")
+};
+
+/**
+ * Audio source codec tier.
+ *
+ * ⛔ THIS IS AN IMPORT-TIME PROPERTY. A CODEC CANNOT BE SWITCHED AT RUNTIME,
+ * and the class that owns this enum is the one place in the project allowed to
+ * say so, so read this before wiring a menu row to it. The owner's requirement
+ * is verbatim: "we have to have lossless sources & lossless quality in engine +
+ * lossy quality level selectable". The first half already ships
+ * (Config/DefaultEngine.ini:632 DefaultAudioCompressionType=PCM). The second
+ * half cannot be a cvar, and the five reasons are evidence, not opinion:
+ *
+ *  1. USoundWave::CompressionQuality is never READ at runtime. Its only
+ *     consumer is the cook: AudioDerivedData.cpp:1678 copies it into the build
+ *     inputs, :1916 and :2168 turn it into QualityInfo.Quality via
+ *     CalculateModifiedCompressionQuality (clamped to 1..100, :1717-1720), and
+ *     :210 folds it into the DDC key so a changed value invalidates the cached
+ *     compressed audio. That is import/cook machinery.
+ *  2. The only code that ever WRITES the field after load is
+ *     USoundWave::PostEditChangeProperty (SoundWave.cpp:3391-3402), and that
+ *     override is declared inside #if WITH_EDITOR (SoundWave.h:1155-1156). In a
+ *     cooked build the function does not exist at all.
+ *  3. ⛔ THE DECISIVE ONE. The engine's only public codec setter is
+ *     USoundWave::SetSoundAssetCompressionType, and its ENTIRE BODY sits inside
+ *     #if WITH_EDITOR — SoundWave.cpp:1565-1592, the #if at :1567 and the #endif
+ *     at :1591. In a shipped build it compiles to an empty function. There is no
+ *     runtime codec switch: not a hidden one, and not an expensive one.
+ *  4. MUTATING THE PROJECT DEFAULT WOULD NOT HELP EITHER.
+ *     USoundWave::GetSoundAssetCompressionType's non-editor branch caches
+ *     UAudioSettings::DefaultAudioCompressionType in a function-local static,
+ *     once (SoundWave.cpp:1541-1551), so the value is frozen at the first query
+ *     and later writes are never consulted.
+ *  5. There is no cvar to fall back on. No cvar matching Audio.*ompress exists
+ *     anywhere in Engine/Source/Runtime, and the literal string
+ *     "AudioCompressionQuality" has ZERO hits in Engine/Source — which is what
+ *     Config/DefaultEngine.ini:619 already recorded. The one other quality knob,
+ *     CompressionQualityModifier (AudioCompressionSettingsUtils.cpp:156-159),
+ *     is read out of a PLATFORM ini and multiplied into that same cook-time
+ *     value.
+ *
+ * ⛔ AND THE 1..100 SCALE IS INVERTED IN THE PROJECT'S OWN CONFIG COMMENT, so
+ * never author an import script from it. SoundWave.h:427 reads verbatim:
+ * "1..100 with 1 being best compression and 100 being best quality" — 1 is the
+ * SMALLEST file, 100 is the BEST quality. Config/DefaultEngine.ini:622-623 says
+ * "1 = BEST QUALITY", which is backwards; the Vorbis encoder corroborates the
+ * header, because AudioFormatOgg.cpp:79-84 passes
+ * QualityInfo.Quality * 0.85 / 100 straight into vorbis_encode_init_vbr, so a
+ * higher CompressionQuality is more bits and better audio. (That Config file is
+ * not this lane's to edit; the inversion is reported to the Config lane.)
+ *
+ * The engine also states in three separate places that the field is MEANINGLESS
+ * for the two lossless-ish codecs:
+ *   * the same header sentence — "ADPCM and PCM sound asset compression types
+ *     ignore this parameter" (SoundWave.h:427);
+ *   * the EditCondition on :428, which greys the field out for PCM and ADPCM;
+ *   * USoundWave::GetCompressionQuality (SoundWave.cpp:4209-4218) hard-returns
+ *     100 for PCM and never reads the member.
+ * So "Lossless" is not "CompressionQuality=1" — it is the CODEC that is lossless.
+ *
+ * ⛔ THEREFORE A SELECTABLE TIER MEANS TWO IMPORTED ASSET SETS AND A RUNTIME
+ * SWAP, which is what this class implements: ResolveAudioTierWave() maps a cue
+ * onto the asset of the selected tier, ApplyAudioQualityToComponent() puts it
+ * on a live audio component, and a tier whose assets are not on disk degrades
+ * to the lossless asset and is REPORTED through GetUnappliedCVarNames() instead
+ * of being silently ignored. A slider that cannot do anything is worse than no
+ * slider, because it looks like the feature exists.
+ *
+ * ⛔ ORDINALS ARE DATA. This enum is persisted by uint8 in GameUserSettings.ini
+ * on player disks from the moment it ships, so rows may be APPENDED to and
+ * never renumbered — the same rule EGN_AAMode carries for its twelve rows.
+ */
+UENUM(BlueprintType)
+enum class EGN_AudioQuality : uint8
+{
+	/**
+	 * Uncompressed PCM. Bit-exact, and what the project already ships
+	 * (DefaultEngine.ini:632) and what the 44 XTTS voice lines already are on
+	 * disk — RIFF fmt tag 1, 48 kHz, 16-bit, mono, per DefaultEngine.ini:614-618
+	 * and GNVoiceSubsystem.cpp:25. The default, per the project owner.
+	 */
+	Lossless	UMETA(DisplayName = "Lossless (PCM)"),
+	/**
+	 * Vorbis / OGG: smaller download, real decode cost, audibly lossy.
+	 *
+	 * NOT AVAILABLE until a lossy asset set is imported under the lossy content
+	 * root (GetLossyAudioRoot()). IsAudioQualitySelectable() greys the row while
+	 * that set is absent, so the menu can never offer a tier that resolves to
+	 * nothing. This is a genuine codec and not a resample: the engine ships the
+	 * OGG importer at Developer/AudioFormatOgg.
+	 */
+	Lossy		UMETA(DisplayName = "Lossy (Vorbis / OGG)")
 };
 
 /**
@@ -715,6 +817,76 @@ protected:
 	UPROPERTY(Config, EditAnywhere, Category = "Audio", meta = (ClampMin = "-60.0", ClampMax = "12.0", UIMin = "-60.0", UIMax = "12.0"))
 	float MasterLoudnessDb = 0.0f;
 
+	/**
+	 * Which imported audio asset set the game plays from.
+	 *
+	 * Default Lossless, per the project owner ("we have to have lossless sources
+	 * & lossless quality in engine + lossy quality level selectable"), and per
+	 * what the project already ships: Config/DefaultEngine.ini:632
+	 * DefaultAudioCompressionType=PCM, with the 44 XTTS voice lines already
+	 * bit-exact PCM on disk (DefaultEngine.ini:614-618).
+	 *
+	 * ⚠ THIS PERSISTS AN ASSET CHOICE, NOT A CODEC. Setting it to Lossy does not
+	 * re-encode anything; it makes ResolveAudioTierWave() hand back the
+	 * counterpart asset from the lossy content root. If that set has not been
+	 * imported, the value persists anyway, IsAudioQualitySelectable() reports
+	 * the row unavailable, and GetAppliedAudioQuality() reports Lossless — so a
+	 * config that says Lossy is never mistaken for a build that is playing
+	 * Vorbis. See the EGN_AudioQuality doc block for the engine evidence.
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = "Audio")
+	EGN_AudioQuality AudioQuality = EGN_AudioQuality::Lossless;
+
+	// --- audio tier content roots (compile-time constants, deliberately not
+	// --- config: these are where content LIVES, not a player preference) ---
+	//
+	// The tier mapping rule is "same package name, different root", so
+	// /Game/Audio/SFX/foo and /Game/Audio_Lossy/SFX/foo are the two tiers of one
+	// cue. Both roots are read from one place so a rename is a one-line change
+	// rather than a convention that quietly stops matching. Neither is assumed
+	// to exist: the lossy root is probed through the asset registry every time
+	// the menu asks, and an absent root simply makes the Lossy row unavailable.
+	static const FName LosslessAudioRoot;
+	static const FName LossyAudioRoot;
+
+	// --- audio tier resolution memo (transient, never persisted) -------------
+	//
+	// Package names already looked up and found absent, so a caller that probes
+	// every frame cannot make StaticLoadObject log a warning every frame.
+	// Deliberately a set of STRINGS and not a cache of USoundWave pointers: a
+	// raw pointer held outside the GC graph can be collected, and holding a
+	// reference here would mean the class owns the lifetime of a content asset
+	// for no gain — the engine's own package system already keeps a loaded
+	// package hot, and USoundWave is LoadBehavior = "LazyOnDemand"
+	// (SoundWave.h:420), so re-resolving a loaded wave is a lookup.
+	//
+	// Reset by ApplyAudioQuality() and SetAudioQuality() so that a tier change,
+	// or a content import during PIE, is re-probed honestly instead of being
+	// answered from a stale negative.
+	TSet<FString> UnresolvedAudioTierPackages;
+
+	// --- lossy-import probe cache (transient, never persisted) ---------------
+	//
+	// GetAppliedAudioQuality() asks IsAudioQualitySelectable(), which asks
+	// IsLossyAudioTierImported(), which is a RECURSIVE asset-registry query. That
+	// is the right query for a menu row the player just clicked, and the wrong
+	// one for the resolve path: ResolveAudioTierWave() runs per cue, so an
+	// ambience bed re-resolved every frame would walk the content tree 60 times
+	// a second to learn something that has not changed since the last apply.
+	//
+	// So the answer is cached for the lifetime of an apply and invalidated by
+	// exactly the two events that can change it — a settings apply, and a tier
+	// change. That is the same contract as bLastApplyVerified above, which is
+	// explicitly "after an apply", and it is stated on the accessor's doc
+	// comment so nobody reads the cache as a live query.
+	//
+	// The two bools rather than a TOptional because the tri-state has to be
+	// "not probed yet", which is different from "probed, and the answer was
+	// false" — collapsing those two would make the first call after startup
+	// report the default instead of the truth.
+	mutable bool bLossyTierImportedCached = false;
+	mutable bool bLossyTierImportedCacheValid = false;
+
 	/** Set and immediately apply master loudness. Clamped to -60..+12 dB.
 	 *  Unlike the graphics setters this one has a side effect, because a volume
 	 *  slider that needs a separate "apply" press feels broken. */
@@ -736,6 +908,225 @@ protected:
 	 *  returns rather than dereferencing a null mixer. */
 	UFUNCTION(BlueprintCallable, Category = "Audio")
 	void ApplyMasterLoudness();
+
+	// --- audio quality tier ---------------------------------------------------
+	//
+	// ⛔ READ THE EGN_AudioQuality DOC BLOCK BEFORE USING ANY OF THIS. The short
+	// version: a SoundWave's codec is decided when the asset is imported and
+	// cooked, and UE 5.8.3 offers NO runtime codec switch. The engine's only
+	// public codec setter, USoundWave::SetSoundAssetCompressionType, has its
+	// whole body inside #if WITH_EDITOR (SoundWave.cpp:1565-1592, #if at :1567,
+	// #endif at :1591) and is an empty function in a shipped build. So a tier
+	// selection here is an ASSET SELECTION between two already-imported asset
+	// sets, not a cvar write. Everything below is that and nothing more.
+	//
+	// WHAT THE OWNER MUST DO AT IMPORT/COOK TIME, which is the part that is not
+	// code and therefore cannot be done from here:
+	//
+	//   1. Lossless tier (the default, and what the project already ships):
+	//      import each cue with SoundAssetCompressionType = PCM, or leave it on
+	//      ProjectDefined and let Config/DefaultEngine.ini:632
+	//      DefaultAudioCompressionType=PCM resolve it. PCM is bit-exact.
+	//   2. Lossy tier: import the SAME cue a second time, into the lossy content
+	//      root (GetLossyAudioRoot()), with SoundAssetCompressionType = OGG and
+	//      CompressionQuality = N where N is 1..100 with 100 the BEST quality
+	//      (SoundWave.h:427 — 1 is the smallest file, NOT the best quality;
+	//      Config/DefaultEngine.ini:622-623 has that backwards and the Config
+	//      lane owns the fix). The two tiers must be DIFFERENT ASSETS, because
+	//      one asset can only be one codec.
+	//   3. Cook both sets into the same build. The engine does this by itself as
+	//      long as both asset sets are reachable and referenced; nothing in this
+	//      class can substitute for step 2.
+	//
+	// Until step 2 is done the Lossy row is NOT offered:
+	// IsAudioQualitySelectable() returns false for it and the reason is visible
+	// to the player through GetUnappliedCVarNames(), so a half-imported tier can
+	// never present as a working setting.
+
+	/** Stores the requested tier. Like SetFrameGenMode this is a pure field
+	 *  write — it does NOT apply. The tier is carried by the normal settings
+	 *  apply, exactly like GI, shadows and AA, so a menu that changes the tier
+	 *  and then calls ApplyGraphicsSettings() sees one consistent apply instead
+	 *  of a half-applied one. */
+	UFUNCTION(BlueprintCallable, Category = "Audio")
+	void SetAudioQuality(EGN_AudioQuality Quality);
+
+	UFUNCTION(BlueprintPure, Category = "Audio")
+	EGN_AudioQuality GetAudioQuality() const { return AudioQuality; }
+
+	/**
+	 * The tier the class would actually deliver right now, which is NOT always
+	 * the tier that was requested.
+	 *
+	 * ⚠ THIS IS NOT A PLAIN ECHO, which is the whole point of it. A player who
+	 * picked Lossy while no lossy assets are imported gets Lossless here, and the
+	 * menu can therefore render what is in effect rather than what was asked
+	 * for — the same gap UI_SPEC.md §6.9 asks to be closed, and the same
+	 * treatment GetAppliedFrameGenMode() and GetAppliedScalabilityLevel() get.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Audio")
+	EGN_AudioQuality GetAppliedAudioQuality() const;
+
+	/**
+	 * Applies the tier, from the settings apply path.
+	 *
+	 * There is deliberately almost nothing to write here. A codec cannot be
+	 * written (see the top of this block), so applying the tier means: validate
+	 * that the selected tier is actually deliverable, clear the resolution memo
+	 * so the next resolve is honest, and record a refusal if the tier is not
+	 * deliverable. What the tier DOES change is which asset
+	 * ResolveAudioTierWave() hands back from that point on.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Audio")
+	void ApplyAudioQuality();
+
+	/**
+	 * True if a row is one the player may be offered at all. This is the per-row
+	 * gate the menu greys with, and it is the ONLY place that decides whether
+	 * Lossy is offered, so the row list and the writer cannot drift apart.
+	 *
+	 * Lossless is always selectable: it is the tier the project already ships
+	 * (Config/DefaultEngine.ini:632) and there is nothing to configure, so
+	 * there is nothing that could make it unavailable.
+	 *
+	 * Lossy is selectable only when the asset registry actually holds at least
+	 * one USoundWave under the lossy content root. That is a real query, not an
+	 * assumption, and it fails CLOSED — an absent registry, an unmounted
+	 * content root or an empty folder all report unavailable rather than
+	 * offering a row that resolves to nothing.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Audio")
+	bool IsAudioQualitySelectable(EGN_AudioQuality Quality) const;
+
+	/**
+	 * ALWAYS false, and that is the feature.
+	 *
+	 * The menu keys its explanatory line off this predicate: the answer to "can
+	 * this menu change the codec of an already-imported SoundWave?" is no, in
+	 * UE 5.8.3, and it will not start being yes. See the EGN_AudioQuality doc
+	 * block for the five pieces of engine evidence.
+	 *
+	 * It is a constant, and it is deliberately exposed as a callable rather than
+	 * left as a comment, because a comment is invisible to the menu: a player
+	 * looking at a codec dropdown needs the UI to be able to SAY that the
+	 * selection picks an asset set rather than re-encoding anything. No English
+	 * copy is supplied here on purpose — every menu string in this project is
+	 * still [DRAFT] and unapproved (UI_SPEC.md §2), so writing the sentence
+	 * would be inventing copy that the UI lane owns. This mirrors
+	 * IsAAModeResolutionDriven() exactly.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Audio")
+	bool IsAudioQualityCodecRuntimeSelectable() const { return false; }
+
+	/**
+	 * True when the lossy asset set is actually on disk under the lossy content
+	 * root. The menu shows its "import-time only" line off the negation of this
+	 * and greys the row with IsAudioQualitySelectable().
+	 *
+	 * ⚠ THIS IS CACHED, NOT LIVE, and the window is one apply: the underlying
+	 * check is a recursive asset-registry query, and this is called per cue from
+	 * the resolve path, so a live query would walk the content tree once per
+	 * ambience bed per frame. The cache is invalidated by ApplyAudioQuality(),
+	 * SetAudioQuality() and SetToDefaults() — the three points at which the
+	 * answer is allowed to change. That is the same "valid after an apply"
+	 * contract bLastApplyVerified() has, and it is stated here so a caller does
+	 * not read a one-apply-stale answer as a live one. A player who imports the
+	 * lossy set during PIE sees it on the next apply, not before.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Audio")
+	bool IsLossyAudioTierImported() const;
+
+	/** The content root each tier is authored under, so the menu and the
+	 *  import tooling read the real folder instead of hardcoding a string that
+	 *  can drift from the code. */
+	UFUNCTION(BlueprintPure, Category = "Audio")
+	static FName GetLosslessAudioRoot() { return LosslessAudioRoot; }
+	UFUNCTION(BlueprintPure, Category = "Audio")
+	static FName GetLossyAudioRoot() { return LossyAudioRoot; }
+
+	/**
+	 * The asset of the CURRENTLY SELECTED tier for a given cue. This is the
+	 * function the whole tier exists to feed.
+	 *
+	 * @param Wave  the cue's SoundWave in whichever tier the caller already
+	 *              holds. Its own path says which tier that is.
+	 * @return the same cue in the selected tier, or Wave itself when the swap
+	 *         is unnecessary or impossible. NEVER null when Wave is non-null:
+	 *         degrading to the wave the caller already has is the only safe
+	 *         answer, because a null here would silence a cue outright.
+	 *
+	 * The counterpart path is derived by swapping the tier root, so
+	 * /Game/Audio/SFX/foo and /Game/Audio_Lossy/SFX/foo are the same cue in the
+	 * two tiers. A missing counterpart is not an error the caller has to handle:
+	 * it is recorded once, reported through GetUnappliedCVarNames(), and the
+	 * caller's own wave is returned.
+	 *
+	 * Loading is LAZY and cached by the engine's package system
+	 * (USoundWave is meta LoadBehavior = "LazyOnDemand", SoundWave.h:420), so
+	 * resolving a tier costs one load the first time and a lookup afterwards.
+	 * Nothing is ever re-imported, re-cooked or reloaded: that is what "applies
+	 * at runtime without a full reload" can honestly mean for a codec.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Audio")
+	USoundWave* ResolveAudioTierWave(USoundWave* Wave);
+
+	/**
+	 * Records that one cue could not be moved into the selected tier, and
+	 * surfaces it through the existing refusal channel.
+	 *
+	 * ONCE per package, because a caller that resolves every frame must not
+	 * make this log a warning every frame — and because a genuine defect that
+	 * repeats sixty times a second is a defect nobody reads. Every call also
+	 * goes into UnappliedCVarNames(), so the menu's existing "requested but not
+	 * applied" line reports the audio tier exactly as it reports a cvar a
+	 * stronger source owns and a frame-gen mode the hardware refused. There is
+	 * no new reporting channel and no new UI concept.
+	 *
+	 * @param PackagePath the cue that stayed on its own asset, for the log line.
+	 * @param Reason      why, in the log line's own words — the difference
+	 *                    between "not under either content root" and "no asset
+	 *                    at /Game/Audio_Lossy/..." is the difference between a
+	 *                    content placement mistake and an unfinished import.
+	 */
+	void NoteAudioTierMiss(const FString& PackagePath, const FString& Reason);
+
+	/**
+	 * Puts the selected tier's asset onto a live audio component.
+	 *
+	 * This is the runtime swap, and it is UAudioComponent::SetSound
+	 * (Components/AudioComponent.h:489, body AudioComponent.cpp:362-387): it
+	 * stops the current sound, assigns the new one, and re-plays if it was
+	 * playing (:383-386).
+	 *
+	 * ⚠ TWO LIMITATIONS, both of them the engine's and neither fixable here.
+	 * Say them out loud rather than let a caller assume otherwise:
+	 *
+	 *  * IT RESTARTS THE CUE FROM ITS BEGINNING. SetSound re-plays with
+	 *    UAudioComponent::Play() and NO StartTime (AudioComponent.cpp:385), and
+	 *    UAudioComponent has no playback-position getter in 5.8.3 — Play(float
+	 *    StartTime) exists at :499 but nothing reads the current time to feed it
+	 *    — so a position-preserving mid-cue retarget is not expressible through
+	 *    the public API. THE CORRECT USE IS THEREFORE TO CALL THIS BEFORE
+	 *    Play(), or to accept the restart. For a horror game the ambience beds
+	 *    are long, so the menu should describe this as applying to cues started
+	 *    from now on rather than promising a seamless switch.
+	 *  * IT IS NOT A SWAP ON A MULTI-INSTANCE COMPONENT. SetSound only stops the
+	 *    outgoing sound when bCanPlayMultipleInstances is false
+	 *    (AudioComponent.cpp:370-373), so on a component with "Play Multiple
+	 *    Instances" enabled the old instance keeps playing and the new one
+	 *    layers on top of it. The bit is a UPROPERTY the engine never touches
+	 *    from outside AudioComponent.cpp, so it is not read here; this function
+	 *    reports the call as successful and the caller owns the component mode.
+	 *
+	 * @return false only when it could not do the work at all — a null
+	 *         component, or a wave that is already in the selected tier (nothing
+	 *         to swap, which is not a failure). A tier whose assets are missing
+	 *         returns true and changes nothing, having been reported through
+	 *         GetUnappliedCVarNames(); that keeps "the tier you picked" and "the
+	 *         asset you are hearing" from being silently different.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Audio")
+	bool ApplyAudioQualityToComponent(UAudioComponent* Component, USoundWave* Wave);
 
 	// --- calibration session (transient, never persisted) ---
 	bool bHDROutputCalibrationOpen = false;

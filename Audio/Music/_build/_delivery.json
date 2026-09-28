@@ -1,0 +1,942 @@
+{
+  "generated_by": "Audio/Music/_build/deliver_engine.py",
+  "contract": {
+    "target_sample_rate": 48000,
+    "target_bit_depth": 16,
+    "channels": 2,
+    "ceiling_dbtp": -4.0,
+    "safety_margin_db": 0.5,
+    "delivered_ceiling_dbtp": -4.5
+  },
+  "true_peak": {
+    "method": "exact bandlimited oversampling (replicated rfft spectrum, unity-gain restored by the xL term)",
+    "source": "moved from _staging/audio/measure_audio.py:85-107",
+    "primary_oversample": 16,
+    "convergence_oversample": [
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "chunk": 524288,
+    "margin": 8192,
+    "cross_check": "ffmpeg ebur128 peak=true (ITU-R BS.1770-4)"
+  },
+  "dither": {
+    "kind": "TPDF",
+    "lsb": 3.0517578125e-05,
+    "seed_base": 19790100,
+    "applied_before_quantisation": true
+  },
+  "files": [
+    {
+      "stem": "CS_FINALE_Escape_Dawn",
+      "source": "CS_FINALE_Escape_Dawn.wav",
+      "src_format": "48000 Hz / 24-bit / 2ch",
+      "frames": 4128000,
+      "src_sample_peak_dbfs": -0.8925608558933827,
+      "src_true_peak_dbtp": -0.881,
+      "src_rms_dbfs": -18.724,
+      "src_seam": {
+        "first_frame": [
+          0.0634765625,
+          -0.2041015625
+        ],
+        "last_frame": [
+          0.0634765625,
+          -0.2041015625
+        ],
+        "max_abs_diff": 0.0,
+        "max_abs_diff_db": -999.0
+      },
+      "n_at_full_scale_code": 0,
+      "n_within_1lsb_of_full_scale": 0,
+      "gain_db": -3.619,
+      "is_loop": true,
+      "loop_seam_after_dither_before_resnap": 2.74889e-05,
+      "loop_resnap_applied": true,
+      "delivered": "PCM16/CS_FINALE_Escape_Dawn.wav",
+      "dst_format": "48000 Hz / 16-bit / 2ch",
+      "dst_frames": 4128000,
+      "dst_bytes": 16512044,
+      "duration_s": 86.0,
+      "dst_sample_peak_dbfs": -4.511,
+      "dst_true_peak_dbtp": -4.5,
+      "dst_rms_dbfs": -22.343,
+      "dst_true_peak_dbtp_converged": {
+        "4": -4.5,
+        "8": -4.5,
+        "16": -4.5,
+        "32": -4.5,
+        "64": -4.5
+      },
+      "delivered_under_ceiling": true,
+      "measured_vs_predicted_delta_db": 0.0,
+      "container": {
+        "wFormatTag": 1,
+        "channels": 2,
+        "rate": 48000,
+        "block_align": 4,
+        "bits": 16
+      },
+      "engine_import_gate_ok": true,
+      "dst_seam": {
+        "first_frame": [
+          0.0418701172,
+          -0.1345825195
+        ],
+        "last_frame": [
+          0.0418701172,
+          -0.1345825195
+        ],
+        "max_abs_diff": 0.0,
+        "max_abs_diff_db": -999.0
+      },
+      "loop_seam_exact_zero": true,
+      "crossfade_region_max_err": 4.5606e-05,
+      "crossfade_region_err_lsb": 1.4944
+    },
+    {
+      "stem": "CS_INTRO_Arrival",
+      "source": "CS_INTRO_Arrival.wav",
+      "src_format": "48000 Hz / 24-bit / 2ch",
+      "frames": 2880000,
+      "src_sample_peak_dbfs": -1.0354387945871882e-06,
+      "src_true_peak_dbtp": 0.009,
+      "src_rms_dbfs": -17.539,
+      "src_seam": {
+        "first_frame": [
+          0.000778079,
+          0.0006961823
+        ],
+        "last_frame": [
+          -0.0004284382,
+          -0.0008568764
+        ],
+        "max_abs_diff": 0.0015530586242675781,
+        "max_abs_diff_db": -56.176243007574634
+      },
+      "n_at_full_scale_code": 0,
+      "n_within_1lsb_of_full_scale": 1,
+      "gain_db": -4.509,
+      "is_loop": false,
+      "loop_resnap_applied": false,
+      "delivered": "PCM16/CS_INTRO_Arrival.wav",
+      "dst_format": "48000 Hz / 16-bit / 2ch",
+      "dst_frames": 2880000,
+      "dst_bytes": 11520044,
+      "duration_s": 60.0,
+      "dst_sample_peak_dbfs": -4.509,
+      "dst_true_peak_dbtp": -4.5,
+      "dst_rms_dbfs": -22.048,
+      "dst_true_peak_dbtp_converged": {
+        "4": -4.501,
+        "8": -4.501,
+        "16": -4.5,
+        "32": -4.5,
+        "64": -4.5
+      },
+      "delivered_under_ceiling": true,
+      "measured_vs_predicted_delta_db": 0.0,
+      "container": {
+        "wFormatTag": 1,
+        "channels": 2,
+        "rate": 48000,
+        "block_align": 4,
+        "bits": 16
+      },
+      "engine_import_gate_ok": true
+    },
+    {
+      "stem": "CS_MIDPOINT_Discovery",
+      "source": "CS_MIDPOINT_Discovery.wav",
+      "src_format": "48000 Hz / 24-bit / 2ch",
+      "frames": 2160000,
+      "src_sample_peak_dbfs": -1.0354387945871882e-06,
+      "src_true_peak_dbtp": 0.015,
+      "src_rms_dbfs": -18.833,
+      "src_seam": {
+        "first_frame": [
+          0.0027167797,
+          0.0028488636
+        ],
+        "last_frame": [
+          -0.0006939173,
+          -0.0010720491
+        ],
+        "max_abs_diff": 0.003920912742614746,
+        "max_abs_diff_db": -48.13225645071908
+      },
+      "n_at_full_scale_code": 0,
+      "n_within_1lsb_of_full_scale": 7,
+      "gain_db": -4.515,
+      "is_loop": false,
+      "loop_resnap_applied": false,
+      "delivered": "PCM16/CS_MIDPOINT_Discovery.wav",
+      "dst_format": "48000 Hz / 16-bit / 2ch",
+      "dst_frames": 2160000,
+      "dst_bytes": 8640044,
+      "duration_s": 45.0,
+      "dst_sample_peak_dbfs": -4.515,
+      "dst_true_peak_dbtp": -4.5,
+      "dst_rms_dbfs": -23.348,
+      "dst_true_peak_dbtp_converged": {
+        "4": -4.5,
+        "8": -4.5,
+        "16": -4.5,
+        "32": -4.5,
+        "64": -4.5
+      },
+      "delivered_under_ceiling": true,
+      "measured_vs_predicted_delta_db": 0.0,
+      "container": {
+        "wFormatTag": 1,
+        "channels": 2,
+        "rate": 48000,
+        "block_align": 4,
+        "bits": 16
+      },
+      "engine_import_gate_ok": true
+    },
+    {
+      "stem": "MUS_Ambient_Factory",
+      "source": "MUS_Ambient_Factory.wav",
+      "src_format": "48000 Hz / 24-bit / 2ch",
+      "frames": 4128000,
+      "src_sample_peak_dbfs": -0.033996737057226945,
+      "src_true_peak_dbtp": -0.027,
+      "src_rms_dbfs": -17.627,
+      "src_seam": {
+        "first_frame": [
+          0.13671875,
+          0.134765625
+        ],
+        "last_frame": [
+          0.13671875,
+          0.134765625
+        ],
+        "max_abs_diff": 0.0,
+        "max_abs_diff_db": -999.0
+      },
+      "n_at_full_scale_code": 0,
+      "n_within_1lsb_of_full_scale": 0,
+      "gain_db": -4.473,
+      "is_loop": true,
+      "loop_seam_after_dither_before_resnap": 1.32236e-05,
+      "loop_resnap_applied": true,
+      "delivered": "PCM16/MUS_Ambient_Factory.wav",
+      "dst_format": "48000 Hz / 16-bit / 2ch",
+      "dst_frames": 4128000,
+      "dst_bytes": 16512044,
+      "duration_s": 86.0,
+      "dst_sample_peak_dbfs": -4.507,
+      "dst_true_peak_dbtp": -4.5,
+      "dst_rms_dbfs": -22.1,
+      "dst_true_peak_dbtp_converged": {
+        "4": -4.5,
+        "8": -4.5,
+        "16": -4.5,
+        "32": -4.5,
+        "64": -4.5
+      },
+      "delivered_under_ceiling": true,
+      "measured_vs_predicted_delta_db": 0.0,
+      "container": {
+        "wFormatTag": 1,
+        "channels": 2,
+        "rate": 48000,
+        "block_align": 4,
+        "bits": 16
+      },
+      "engine_import_gate_ok": true,
+      "dst_seam": {
+        "first_frame": [
+          0.0816955566,
+          0.0805358887
+        ],
+        "last_frame": [
+          0.0816955566,
+          0.0805358887
+        ],
+        "max_abs_diff": 0.0,
+        "max_abs_diff_db": -999.0
+      },
+      "loop_seam_exact_zero": true,
+      "crossfade_region_max_err": 4.5459e-05,
+      "crossfade_region_err_lsb": 1.4896
+    },
+    {
+      "stem": "MUS_Ambient_Park",
+      "source": "MUS_Ambient_Park.wav",
+      "src_format": "48000 Hz / 24-bit / 2ch",
+      "frames": 4128000,
+      "src_sample_peak_dbfs": -1.1211501221090021,
+      "src_true_peak_dbtp": -1.116,
+      "src_rms_dbfs": -24.065,
+      "src_seam": {
+        "first_frame": [
+          -0.01953125,
+          -0.0061645508
+        ],
+        "last_frame": [
+          -0.01953125,
+          -0.0061645508
+        ],
+        "max_abs_diff": 0.0,
+        "max_abs_diff_db": -999.0
+      },
+      "n_at_full_scale_code": 0,
+      "n_within_1lsb_of_full_scale": 0,
+      "gain_db": -3.384,
+      "is_loop": true,
+      "loop_seam_after_dither_before_resnap": 3.50896e-05,
+      "loop_resnap_applied": true,
+      "delivered": "PCM16/MUS_Ambient_Park.wav",
+      "dst_format": "48000 Hz / 16-bit / 2ch",
+      "dst_frames": 4128000,
+      "dst_bytes": 16512044,
+      "duration_s": 86.0,
+      "dst_sample_peak_dbfs": -4.505,
+      "dst_true_peak_dbtp": -4.5,
+      "dst_rms_dbfs": -27.449,
+      "dst_true_peak_dbtp_converged": {
+        "4": -4.5,
+        "8": -4.5,
+        "16": -4.5,
+        "32": -4.5,
+        "64": -4.5
+      },
+      "delivered_under_ceiling": true,
+      "measured_vs_predicted_delta_db": 0.0,
+      "container": {
+        "wFormatTag": 1,
+        "channels": 2,
+        "rate": 48000,
+        "block_align": 4,
+        "bits": 16
+      },
+      "engine_import_gate_ok": true,
+      "dst_seam": {
+        "first_frame": [
+          -0.0132141113,
+          -0.0041809082
+        ],
+        "last_frame": [
+          -0.0132141113,
+          -0.0041809082
+        ],
+        "max_abs_diff": 0.0,
+        "max_abs_diff_db": -999.0
+      },
+      "loop_seam_exact_zero": true,
+      "crossfade_region_max_err": 4.5124e-05,
+      "crossfade_region_err_lsb": 1.4786
+    },
+    {
+      "stem": "MUS_Chase_1",
+      "source": "MUS_Chase_1.wav",
+      "src_format": "48000 Hz / 24-bit / 2ch",
+      "frames": 2880000,
+      "src_sample_peak_dbfs": -1.0354387945871882e-06,
+      "src_true_peak_dbtp": 0.033,
+      "src_rms_dbfs": -16.359,
+      "src_seam": {
+        "first_frame": [
+          0.0005915165,
+          0.0005134344
+        ],
+        "last_frame": [
+          -0.0004464388,
+          -0.0007812977
+        ],
+        "max_abs_diff": 0.0012947320938110352,
+        "max_abs_diff_db": -57.7564017315203
+      },
+      "n_at_full_scale_code": 0,
+      "n_within_1lsb_of_full_scale": 1,
+      "gain_db": -4.533,
+      "is_loop": false,
+      "loop_resnap_applied": false,
+      "delivered": "PCM16/MUS_Chase_1.wav",
+      "dst_format": "48000 Hz / 16-bit / 2ch",
+      "dst_frames": 2880000,
+      "dst_bytes": 11520044,
+      "duration_s": 60.0,
+      "dst_sample_peak_dbfs": -4.533,
+      "dst_true_peak_dbtp": -4.5,
+      "dst_rms_dbfs": -20.892,
+      "dst_true_peak_dbtp_converged": {
+        "4": -4.5,
+        "8": -4.5,
+        "16": -4.5,
+        "32": -4.499,
+        "64": -4.499
+      },
+      "delivered_under_ceiling": true,
+      "measured_vs_predicted_delta_db": 0.0,
+      "container": {
+        "wFormatTag": 1,
+        "channels": 2,
+        "rate": 48000,
+        "block_align": 4,
+        "bits": 16
+      },
+      "engine_import_gate_ok": true
+    },
+    {
+      "stem": "MUS_Chase_2",
+      "source": "MUS_Chase_2.wav",
+      "src_format": "48000 Hz / 24-bit / 2ch",
+      "frames": 2880000,
+      "src_sample_peak_dbfs": -1.0354387945871882e-06,
+      "src_true_peak_dbtp": 0.526,
+      "src_rms_dbfs": -17.94,
+      "src_seam": {
+        "first_frame": [
+          0.0022321939,
+          0.0007504225
+        ],
+        "last_frame": [
+          -0.000377655,
+          -0.0006783009
+        ],
+        "max_abs_diff": 0.002609848976135254,
+        "max_abs_diff_db": -51.66769246418281
+      },
+      "n_at_full_scale_code": 0,
+      "n_within_1lsb_of_full_scale": 1,
+      "gain_db": -5.026,
+      "is_loop": false,
+      "loop_resnap_applied": false,
+      "delivered": "PCM16/MUS_Chase_2.wav",
+      "dst_format": "48000 Hz / 16-bit / 2ch",
+      "dst_frames": 2880000,
+      "dst_bytes": 11520044,
+      "duration_s": 60.0,
+      "dst_sample_peak_dbfs": -5.026,
+      "dst_true_peak_dbtp": -4.5,
+      "dst_rms_dbfs": -22.966,
+      "dst_true_peak_dbtp_converged": {
+        "4": -4.5,
+        "8": -4.5,
+        "16": -4.5,
+        "32": -4.499,
+        "64": -4.499
+      },
+      "delivered_under_ceiling": true,
+      "measured_vs_predicted_delta_db": 0.0,
+      "container": {
+        "wFormatTag": 1,
+        "channels": 2,
+        "rate": 48000,
+        "block_align": 4,
+        "bits": 16
+      },
+      "engine_import_gate_ok": true
+    },
+    {
+      "stem": "MUS_Menu_Title",
+      "source": "MUS_Menu_Title.wav",
+      "src_format": "48000 Hz / 24-bit / 2ch",
+      "frames": 3648000,
+      "src_sample_peak_dbfs": -0.34609824169921377,
+      "src_true_peak_dbtp": -0.239,
+      "src_rms_dbfs": -17.592,
+      "src_seam": {
+        "first_frame": [
+          0.0028991699,
+          0.0024108887
+        ],
+        "last_frame": [
+          0.0028991699,
+          0.0024108887
+        ],
+        "max_abs_diff": 0.0,
+        "max_abs_diff_db": -999.0
+      },
+      "n_at_full_scale_code": 0,
+      "n_within_1lsb_of_full_scale": 0,
+      "gain_db": -4.261,
+      "is_loop": true,
+      "loop_seam_after_dither_before_resnap": 7.8756e-06,
+      "loop_resnap_applied": true,
+      "delivered": "PCM16/MUS_Menu_Title.wav",
+      "dst_format": "48000 Hz / 16-bit / 2ch",
+      "dst_frames": 3648000,
+      "dst_bytes": 14592044,
+      "duration_s": 76.0,
+      "dst_sample_peak_dbfs": -4.607,
+      "dst_true_peak_dbtp": -4.5,
+      "dst_rms_dbfs": -21.853,
+      "dst_true_peak_dbtp_converged": {
+        "4": -4.51,
+        "8": -4.5,
+        "16": -4.5,
+        "32": -4.5,
+        "64": -4.5
+      },
+      "delivered_under_ceiling": true,
+      "measured_vs_predicted_delta_db": 0.0,
+      "container": {
+        "wFormatTag": 1,
+        "channels": 2,
+        "rate": 48000,
+        "block_align": 4,
+        "bits": 16
+      },
+      "engine_import_gate_ok": true,
+      "dst_seam": {
+        "first_frame": [
+          0.0018005371,
+          0.0014953613
+        ],
+        "last_frame": [
+          0.0018005371,
+          0.0014953613
+        ],
+        "max_abs_diff": 0.0,
+        "max_abs_diff_db": -999.0
+      },
+      "loop_seam_exact_zero": true,
+      "crossfade_region_max_err": 4.4989e-05,
+      "crossfade_region_err_lsb": 1.4742
+    },
+    {
+      "stem": "STG_Death",
+      "source": "STG_Death.wav",
+      "src_format": "48000 Hz / 24-bit / 2ch",
+      "frames": 384000,
+      "src_sample_peak_dbfs": -13.278939643783467,
+      "src_true_peak_dbtp": -13.267,
+      "src_rms_dbfs": -28.064,
+      "src_seam": {
+        "first_frame": [
+          0.0010681152,
+          0.0007858276
+        ],
+        "last_frame": [
+          -0.0108032227,
+          -0.01171875
+        ],
+        "max_abs_diff": 0.01250457763671875,
+        "max_abs_diff_db": -38.05861945434363
+      },
+      "n_at_full_scale_code": 0,
+      "n_within_1lsb_of_full_scale": 0,
+      "gain_db": 0.0,
+      "is_loop": false,
+      "loop_resnap_applied": false,
+      "delivered": "PCM16/STG_Death.wav",
+      "dst_format": "48000 Hz / 16-bit / 2ch",
+      "dst_frames": 384000,
+      "dst_bytes": 1536044,
+      "duration_s": 8.0,
+      "dst_sample_peak_dbfs": -13.279,
+      "dst_true_peak_dbtp": -13.267,
+      "dst_rms_dbfs": -28.064,
+      "dst_true_peak_dbtp_converged": {
+        "4": -13.267,
+        "8": -13.267,
+        "16": -13.267,
+        "32": -13.267,
+        "64": -13.267
+      },
+      "delivered_under_ceiling": true,
+      "measured_vs_predicted_delta_db": 0.0,
+      "container": {
+        "wFormatTag": 1,
+        "channels": 2,
+        "rate": 48000,
+        "block_align": 4,
+        "bits": 16
+      },
+      "engine_import_gate_ok": true
+    },
+    {
+      "stem": "STG_Jumpscare",
+      "source": "STG_Jumpscare.wav",
+      "src_format": "48000 Hz / 24-bit / 2ch",
+      "frames": 245760,
+      "src_sample_peak_dbfs": -1.0354387945871882e-06,
+      "src_true_peak_dbtp": 0.284,
+      "src_rms_dbfs": -22.636,
+      "src_seam": {
+        "first_frame": [
+          0.0002813339,
+          0.0003395081
+        ],
+        "last_frame": [
+          -0.0006642342,
+          -0.0009666681
+        ],
+        "max_abs_diff": 0.0013061761856079102,
+        "max_abs_diff_db": -57.67996477245083
+      },
+      "n_at_full_scale_code": 0,
+      "n_within_1lsb_of_full_scale": 1,
+      "gain_db": -4.784,
+      "is_loop": false,
+      "loop_resnap_applied": false,
+      "delivered": "PCM16/STG_Jumpscare.wav",
+      "dst_format": "48000 Hz / 16-bit / 2ch",
+      "dst_frames": 245760,
+      "dst_bytes": 983084,
+      "duration_s": 5.12,
+      "dst_sample_peak_dbfs": -4.784,
+      "dst_true_peak_dbtp": -4.501,
+      "dst_rms_dbfs": -27.42,
+      "dst_true_peak_dbtp_converged": {
+        "4": -4.518,
+        "8": -4.503,
+        "16": -4.501,
+        "32": -4.499,
+        "64": -4.499
+      },
+      "delivered_under_ceiling": true,
+      "measured_vs_predicted_delta_db": -0.001,
+      "container": {
+        "wFormatTag": 1,
+        "channels": 2,
+        "rate": 48000,
+        "block_align": 4,
+        "bits": 16
+      },
+      "engine_import_gate_ok": true
+    },
+    {
+      "stem": "STG_Lose",
+      "source": "STG_Lose.wav",
+      "src_format": "48000 Hz / 24-bit / 2ch",
+      "frames": 480000,
+      "src_sample_peak_dbfs": -7.064882075654161,
+      "src_true_peak_dbtp": -7.06,
+      "src_rms_dbfs": -28.174,
+      "src_seam": {
+        "first_frame": [
+          0.0010528564,
+          0.0008125305
+        ],
+        "last_frame": [
+          -0.0005531311,
+          -0.0010528564
+        ],
+        "max_abs_diff": 0.001865386962890625,
+        "max_abs_diff_db": -54.58462125656083
+      },
+      "n_at_full_scale_code": 0,
+      "n_within_1lsb_of_full_scale": 0,
+      "gain_db": 0.0,
+      "is_loop": false,
+      "loop_resnap_applied": false,
+      "delivered": "PCM16/STG_Lose.wav",
+      "dst_format": "48000 Hz / 16-bit / 2ch",
+      "dst_frames": 480000,
+      "dst_bytes": 1920044,
+      "duration_s": 10.0,
+      "dst_sample_peak_dbfs": -7.065,
+      "dst_true_peak_dbtp": -7.06,
+      "dst_rms_dbfs": -28.174,
+      "dst_true_peak_dbtp_converged": {
+        "4": -7.06,
+        "8": -7.06,
+        "16": -7.06,
+        "32": -7.06,
+        "64": -7.06
+      },
+      "delivered_under_ceiling": true,
+      "measured_vs_predicted_delta_db": 0.0,
+      "container": {
+        "wFormatTag": 1,
+        "channels": 2,
+        "rate": 48000,
+        "block_align": 4,
+        "bits": 16
+      },
+      "engine_import_gate_ok": true
+    },
+    {
+      "stem": "STG_Win_Dawn",
+      "source": "STG_Win_Dawn.wav",
+      "src_format": "48000 Hz / 24-bit / 2ch",
+      "frames": 672000,
+      "src_sample_peak_dbfs": -3.9210488443685128,
+      "src_true_peak_dbtp": -3.921,
+      "src_rms_dbfs": -24.806,
+      "src_seam": {
+        "first_frame": [
+          0.0008888245,
+          0.0006256104
+        ],
+        "last_frame": [
+          -0.0009460449,
+          -0.0013046265
+        ],
+        "max_abs_diff": 0.00193023681640625,
+        "max_abs_diff_db": -54.28778810223725
+      },
+      "n_at_full_scale_code": 0,
+      "n_within_1lsb_of_full_scale": 0,
+      "gain_db": -0.579,
+      "is_loop": false,
+      "loop_resnap_applied": false,
+      "delivered": "PCM16/STG_Win_Dawn.wav",
+      "dst_format": "48000 Hz / 16-bit / 2ch",
+      "dst_frames": 672000,
+      "dst_bytes": 2688044,
+      "duration_s": 14.0,
+      "dst_sample_peak_dbfs": -4.5,
+      "dst_true_peak_dbtp": -4.5,
+      "dst_rms_dbfs": -25.385,
+      "dst_true_peak_dbtp_converged": {
+        "4": -4.5,
+        "8": -4.5,
+        "16": -4.5,
+        "32": -4.5,
+        "64": -4.5
+      },
+      "delivered_under_ceiling": true,
+      "measured_vs_predicted_delta_db": 0.0,
+      "container": {
+        "wFormatTag": 1,
+        "channels": 2,
+        "rate": 48000,
+        "block_align": 4,
+        "bits": 16
+      },
+      "engine_import_gate_ok": true
+    }
+  ],
+  "ogg": {
+    "ok": true,
+    "mode": "target bitrate -b:a 192k (measured 122-239 kbps, not exact CBR)",
+    "encoder": "ffmpeg NATIVE vorbis",
+    "ffmpeg": "C:\\Program Files\\Topaz Labs LLC\\Topaz Video AI\\ffmpeg.exe",
+    "engine_note": "the engine's own OGG tier is libvorbis (AudioFormatOgg.cpp:84, quality = CompressionQuality * 0.85 / 100), a different encoder, so this is a reference not a prediction",
+    "import_note": "NOT an importer input. FWaveModInfo::IsFormatSupported() (Audio.cpp:2216-2223) accepts only PCM / ADPCM / DVI_ADPCM / IEEE_FLOAT / OODLE_WAVE, so the SoundWave importer cannot read .ogg. The engine lossy tier is made by importing the PCM16 WAV as a second asset with an OGG compression setting.",
+    "files": [
+      {
+        "stem": "CS_FINALE_Escape_Dawn",
+        "ok": true,
+        "file": "LOSSY_TIER_OGG/CS_FINALE_Escape_Dawn.ogg",
+        "bytes": 1464213,
+        "kbps": 136.2,
+        "src_bytes": 16512044,
+        "ratio_vs_pcm16": 11.28,
+        "kbps_vbr_q085": 38.3,
+        "decoded_true_peak_dbtp": -4.431,
+        "decoded_under_ceiling": true
+      },
+      {
+        "stem": "CS_INTRO_Arrival",
+        "ok": true,
+        "file": "LOSSY_TIER_OGG/CS_INTRO_Arrival.ogg",
+        "bytes": 1277391,
+        "kbps": 170.3,
+        "src_bytes": 11520044,
+        "ratio_vs_pcm16": 9.02,
+        "kbps_vbr_q085": 39.7,
+        "decoded_true_peak_dbtp": -4.413,
+        "decoded_under_ceiling": true
+      },
+      {
+        "stem": "CS_MIDPOINT_Discovery",
+        "ok": true,
+        "file": "LOSSY_TIER_OGG/CS_MIDPOINT_Discovery.ogg",
+        "bytes": 933146,
+        "kbps": 165.9,
+        "src_bytes": 8640044,
+        "ratio_vs_pcm16": 9.26,
+        "kbps_vbr_q085": 39.0,
+        "decoded_true_peak_dbtp": -4.239,
+        "decoded_under_ceiling": true
+      },
+      {
+        "stem": "MUS_Ambient_Factory",
+        "ok": true,
+        "file": "LOSSY_TIER_OGG/MUS_Ambient_Factory.ogg",
+        "bytes": 1443130,
+        "kbps": 134.2,
+        "src_bytes": 16512044,
+        "ratio_vs_pcm16": 11.44,
+        "kbps_vbr_q085": 31.7,
+        "decoded_true_peak_dbtp": -4.444,
+        "decoded_under_ceiling": true
+      },
+      {
+        "stem": "MUS_Ambient_Park",
+        "ok": true,
+        "file": "LOSSY_TIER_OGG/MUS_Ambient_Park.ogg",
+        "bytes": 1404621,
+        "kbps": 130.7,
+        "src_bytes": 16512044,
+        "ratio_vs_pcm16": 11.76,
+        "kbps_vbr_q085": 31.4,
+        "decoded_true_peak_dbtp": -4.552,
+        "decoded_under_ceiling": true
+      },
+      {
+        "stem": "MUS_Chase_1",
+        "ok": true,
+        "file": "LOSSY_TIER_OGG/MUS_Chase_1.ogg",
+        "bytes": 1533408,
+        "kbps": 204.5,
+        "src_bytes": 11520044,
+        "ratio_vs_pcm16": 7.51,
+        "kbps_vbr_q085": 53.2,
+        "decoded_true_peak_dbtp": -4.298,
+        "decoded_under_ceiling": true
+      },
+      {
+        "stem": "MUS_Chase_2",
+        "ok": true,
+        "file": "LOSSY_TIER_OGG/MUS_Chase_2.ogg",
+        "bytes": 1558663,
+        "kbps": 207.8,
+        "src_bytes": 11520044,
+        "ratio_vs_pcm16": 7.39,
+        "kbps_vbr_q085": 53.4,
+        "decoded_true_peak_dbtp": -4.756,
+        "decoded_under_ceiling": true
+      },
+      {
+        "stem": "MUS_Menu_Title",
+        "ok": true,
+        "file": "LOSSY_TIER_OGG/MUS_Menu_Title.ogg",
+        "bytes": 1160309,
+        "kbps": 122.1,
+        "src_bytes": 14592044,
+        "ratio_vs_pcm16": 12.58,
+        "kbps_vbr_q085": 32.7,
+        "decoded_true_peak_dbtp": -4.455,
+        "decoded_under_ceiling": true
+      },
+      {
+        "stem": "STG_Death",
+        "ok": true,
+        "file": "LOSSY_TIER_OGG/STG_Death.ogg",
+        "bytes": 124293,
+        "kbps": 124.3,
+        "src_bytes": 1536044,
+        "ratio_vs_pcm16": 12.36,
+        "kbps_vbr_q085": 33.1,
+        "decoded_true_peak_dbtp": -13.288,
+        "decoded_under_ceiling": true
+      },
+      {
+        "stem": "STG_Jumpscare",
+        "ok": true,
+        "file": "LOSSY_TIER_OGG/STG_Jumpscare.ogg",
+        "bytes": 152853,
+        "kbps": 238.8,
+        "src_bytes": 983084,
+        "ratio_vs_pcm16": 6.43,
+        "kbps_vbr_q085": 53.1,
+        "decoded_true_peak_dbtp": -4.698,
+        "decoded_under_ceiling": true
+      },
+      {
+        "stem": "STG_Lose",
+        "ok": true,
+        "file": "LOSSY_TIER_OGG/STG_Lose.ogg",
+        "bytes": 184030,
+        "kbps": 147.2,
+        "src_bytes": 1920044,
+        "ratio_vs_pcm16": 10.43,
+        "kbps_vbr_q085": 37.4,
+        "decoded_true_peak_dbtp": -7.045,
+        "decoded_under_ceiling": true
+      },
+      {
+        "stem": "STG_Win_Dawn",
+        "ok": true,
+        "file": "LOSSY_TIER_OGG/STG_Win_Dawn.ogg",
+        "bytes": 219582,
+        "kbps": 125.5,
+        "src_bytes": 2688044,
+        "ratio_vs_pcm16": 12.24,
+        "kbps_vbr_q085": 33.8,
+        "decoded_true_peak_dbtp": -4.562,
+        "decoded_under_ceiling": true
+      }
+    ]
+  },
+  "ffmpeg_ebur128_crosscheck": {
+    "tool": "ffmpeg -af ebur128=peak=true (ITU-R BS.1770-4)",
+    "max_abs_delta_db": 0.04,
+    "files": [
+      {
+        "stem": "CS_FINALE_Escape_Dawn",
+        "ours_dbtp": -4.5,
+        "ffmpeg_dbtp": -4.5,
+        "delta_db": 0.0
+      },
+      {
+        "stem": "CS_INTRO_Arrival",
+        "ours_dbtp": -4.5,
+        "ffmpeg_dbtp": -4.5,
+        "delta_db": 0.0
+      },
+      {
+        "stem": "CS_MIDPOINT_Discovery",
+        "ours_dbtp": -4.5,
+        "ffmpeg_dbtp": -4.5,
+        "delta_db": 0.0
+      },
+      {
+        "stem": "MUS_Ambient_Factory",
+        "ours_dbtp": -4.5,
+        "ffmpeg_dbtp": -4.5,
+        "delta_db": 0.0
+      },
+      {
+        "stem": "MUS_Ambient_Park",
+        "ours_dbtp": -4.5,
+        "ffmpeg_dbtp": -4.5,
+        "delta_db": 0.0
+      },
+      {
+        "stem": "MUS_Chase_1",
+        "ours_dbtp": -4.5,
+        "ffmpeg_dbtp": -4.5,
+        "delta_db": 0.0
+      },
+      {
+        "stem": "MUS_Chase_2",
+        "ours_dbtp": -4.5,
+        "ffmpeg_dbtp": -4.5,
+        "delta_db": 0.0
+      },
+      {
+        "stem": "MUS_Menu_Title",
+        "ours_dbtp": -4.5,
+        "ffmpeg_dbtp": -4.5,
+        "delta_db": 0.0
+      },
+      {
+        "stem": "STG_Death",
+        "ours_dbtp": -13.267,
+        "ffmpeg_dbtp": -13.3,
+        "delta_db": 0.033
+      },
+      {
+        "stem": "STG_Jumpscare",
+        "ours_dbtp": -4.501,
+        "ffmpeg_dbtp": -4.5,
+        "delta_db": -0.001
+      },
+      {
+        "stem": "STG_Lose",
+        "ours_dbtp": -7.06,
+        "ffmpeg_dbtp": -7.1,
+        "delta_db": 0.04
+      },
+      {
+        "stem": "STG_Win_Dawn",
+        "ours_dbtp": -4.5,
+        "ffmpeg_dbtp": -4.5,
+        "delta_db": 0.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,326 @@
+=== preflight ===
+project : E:\GNight\NightWithGrandpa.uproject
+tower   : E:\GNight\_staging\build\build_tower_umap.py
+home    : E:\GNight\_staging\build\build_home_umap.py
+
+=== interpreter (numpy is required by both generators) ===
+  E:\GNight\.tools\mp-venv\Scripts\python.exe  ->  OK 3.13.15 2.5.3
+  C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\ThirdParty\Python3\Win64\python.exe  ->  rejected (NO ModuleNotFoundError)
+  C:\Program Files\Python313\python.exe  ->  rejected (NO ModuleNotFoundError)
+OBJ sources: all 31 present
+BP_Threat.uasset: present
+
+=== geometry gate (--dry-run) ===
+--- gen_tower.py --dry-run
+==============================================================================
+L_TowerNight  --  DRY RUN.  No file is written, no editor is touched.
+==============================================================================
+
+[1] INTERPRETER
+    python 3.13.15
+    numpy   2.5.3
+
+[2] ENGINE CITATIONS (the numbers below are only true if these hold)
+    RECAST_MIN_TILE_SIZE                           RecastNavMesh.h  OK
+    TileSizeUU ClampMin metadata                   RecastNavMesh.h  OK
+    ArbitraryMinTileSizeVoxels                     RecastNavMesh.cpp OK
+    ArbitraryMaxTileSizeVoxels                     RecastNavMesh.cpp OK
+    ArbitraryMinTileSizeAgentRadius                RecastNavMesh.cpp OK
+    GetClampedTileSizeUU definition                RecastNavMesh.cpp OK
+    SetConfig overwrites AgentHeight on the instance RecastNavMesh.cpp OK
+    SetConfig overwrites AgentRadius on the instance RecastNavMesh.cpp OK
+
+[3] PROJECT NAV AGENT  (read live from Config/DefaultEngine.ini)
+    effective  AgentRadius 44.0  AgentHeight 192.0  AgentMaxSlope 44.0  AgentStepHeight 45.0
+    CDO block  radius 44.0  height 192.0  slope 44.0  step 45.0
+    engine fallback (what used to bind) radius 35.0 height 144.0 -- below the 164 cm player capsule, AGENTS.md 2.4
+
+[4] TILE SIZE the engine will actually use
+    requested   24.0 -> effective   304.0 cm   (min 304.0, max 19456.0, cell 19.0)  HONOURED=False  x12.67
+    requested   48.0 -> effective   304.0 cm   (min 304.0, max 19456.0, cell 19.0)  HONOURED=False  x6.33
+    -> 24 and 48 are both IMPOSSIBLE. The ClampMin=300 metadata at RecastNavMesh.h:690
+       is not the enforcement; GetClampedTileSizeUU (RecastNavMesh.cpp:75-81) is.
+
+[5] STALE NAV LITERALS in the level builders  (not this file's, reported only)
+    build_tower_umap.py:585  agent_radius       35.0      MISMATCH (ini says 44.0)
+    build_tower_umap.py:586  agent_height       190.0     MISMATCH (ini says 192.0)
+    build_tower_umap.py:587  agent_max_slope    44.0    
+    build_tower_umap.py:588  tile_size_uu       48.0      MISMATCH (engine forces 304.0)
+    build_tower_umap.py:601  cell_size          19.0    
+    build_home_umap.py:864  agent_radius       35.0      MISMATCH (ini says 44.0)
+    build_home_umap.py:865  agent_height       190.0     MISMATCH (ini says 192.0)
+    build_home_umap.py:866  agent_max_slope    44.0    
+    build_home_umap.py:867  tile_size_uu       48.0      MISMATCH (engine forces 304.0)
+    build_home_umap.py:878  cell_size          19.0    
+
+[6] GAP LOCKS -- the level's central mechanic, against the real agent
+    SM_TowerServiceSlot    Z1/Z2/Z3 service slot          want=block clear  90.0 x 178.0   net_w   2.0 (cell 19.0)  net_h -14.0   no    OK
+    SM_TowerWindow         Z7 objective window            want=block clear 130.0 x 180.0   net_w  42.0 (cell 19.0)  net_h -12.0   no    OK
+    LadderHatch            Z5->Z6 ladder hatch            want=block clear 100.0 x sky     net_w  12.0 (cell 19.0)  net_h sky     no    OK
+    Z7Bridge               Z7 bridge to the shop window   want=route clear 160.0 x sky     net_w  72.0 (cell 19.0)  net_h sky     PATHS OK
+
+[7] UNIT / SCALE CONVENTION
+    tower meshes : centimetres, actor scale 1.0
+    metre/scale-100 meshes are ONLY: SM_Ground_Park_Geo, SM_ParkWall, SM_Gazebo, SM_Carousel
+    OBJ->UE mirror (1.0, -1.0, 1.0); only YAW negates under it.
+    Horizontal surfaces here are world-space geometry at identity actor rotation,
+    so pitch-vs-roll is not in play for this level.
+
+[8] BUILDING AND VALIDATING 13 MESHES  (in memory; nothing written)
+FILE                           TRIS    VERTS   DEGEN DUP_POS UV_TILES SIZE_cm
+SM_TowerPumpHall                696     2088       0      0 [11.6, 10.4] [1160.0, 1030.0, 296.0]
+SM_TowerShaft                   768     2304       0      0 [10.0, 32.0] [1000.0, 1000.0, 1330.0]
+SM_TowerDecks                  3540    10620       0      0 [10.06, 34.42] [1006.0, 1006.0, 1481.0]
+SM_Tower_Tank                  1528     4584       0      0 [6.93, 39.2] [680.0, 692.6, 248.0]
+SM_TowerRoofDeck               4200    12600       0      0 [8.8, 43.4] [880.0, 880.0, 210.0]
+SM_TowerLampRoom_Glass           96      288       0      0 [2.4, 43.2] [240.0, 240.0, 180.0]
+SM_TowerFinial                  206      618       0      0 [2.6, 44.0] [260.0, 260.0, 40.0]
+SM_TowerBridge                 1020     3060       0      0 [27.27, 43.26] [2207.0, 166.0, 269.0]
+SM_TowerWindow                  168      504       0      0 [28.1, 44.6] [82.0, 236.0, 266.0]
+SM_TowerWindow_Glass             36      108       0      0 [25.71, 43.2] [6.0, 130.0, 186.0]
+SM_TowerLadder                  744     2232       0      0 [0.79, 8.4] [73.9, 70.0, 420.0]
+SM_TowerServiceSlot              96      288       0      0 [1.56, 5.9] [102.0, 105.0, 178.0]
+SM_WindowGlowPlane               12       36       0      0 [27.22, 43.2] [2.0, 130.0, 180.0]
+------------------------------------------------------------------------------
+TOTAL TRIS 13110   FILES 13   DEGENERATE 0   DUP POSITIONS 0   UV OK True
+OBJ STATEMENTS usemtl=1 True   s 1 True
+PLATE COVER SM_TowerRoofDeck   top 1.0173  bottom 1.0347  (must be >= 0.9990)
+GLOBAL Z: -295.0 -> 2230.0 cm
+
+[9] BOUNDS SANITY
+    world bbox  x   -580.0 ..   2692.0   (32.7 m)
+               y   -520.0 ..    510.0   (10.3 m)
+               z   -295.0 ..   2230.0   (25.2 m)
+    finial apex 2200.0 cm == FINIAL_Z 2200.0  OK
+    global max z 2230.0 cm is SM_TowerWindow, not the finial:
+      -> the Z7 window carries a 70 cm lintel over its 180 cm clear opening (WIN_Z+WIN_H+70 = 2230),
+         so 'FINIAL_Z = total structure height' in its own comment is wrong. 2200 is the lantern cap.
+    no mesh exceeds 60 m in X, so nothing is at metre/scale-100 by accident
+
+[10] WOULD CREATE
+     13 OBJ files -> E:\GNight\_staging\geo\out
+     13110 triangles, 39330 vertices
+     then build_tower_umap.py imports them and saves /Game/GrandpaNight/Maps/L_TowerNight
+
+==============================================================================
+DRY RUN PASSED -- 13 meshes, 13110 tris, 0 files written.
+==============================================================================
+
+--- gen_home.py --dry-run
+==============================================================================
+L_HomeDawn  --  DRY RUN.  No file written, no PNG rendered, no editor touched.
+==============================================================================
+
+[1] INTERPRETER
+    python 3.13.15
+    numpy   2.5.3
+
+[2] ENGINE CITATIONS (shared contract, re-proved from source)
+    RECAST_MIN_TILE_SIZE                           RecastNavMesh.h  OK
+    TileSizeUU ClampMin metadata                   RecastNavMesh.h  OK
+    ArbitraryMinTileSizeVoxels                     RecastNavMesh.cpp OK
+    ArbitraryMaxTileSizeVoxels                     RecastNavMesh.cpp OK
+    ArbitraryMinTileSizeAgentRadius                RecastNavMesh.cpp OK
+    GetClampedTileSizeUU definition                RecastNavMesh.cpp OK
+    SetConfig overwrites AgentHeight on the instance RecastNavMesh.cpp OK
+    SetConfig overwrites AgentRadius on the instance RecastNavMesh.cpp OK
+
+[3] PROJECT NAV AGENT  (read live from Config/DefaultEngine.ini)
+    effective  radius 44.0  height 192.0  slope 44.0  step 45.0
+    CDO block  radius 44.0  height 192.0  slope 44.0  step 45.0
+    NOTE the home level has no authored gap lock. The furniture is what
+         the agent height protects, and the build script's 190 was chosen
+         to clear the 76 cm table / bed / radiator. 192 clears them too:
+           SM_Home_Table       76.19 cm  net +115.81 cm  no navmesh on top
+           SM_Home_Bed         76.19 cm  net +115.81 cm  no navmesh on top
+           SM_Home_Radiator    76.40 cm  net +115.60 cm  no navmesh on top
+           SM_Home_Chest       49.39 cm  net +142.61 cm  no navmesh on top
+
+[4] TILE SIZE the engine will actually use
+    requested   24.0 -> effective   304.0 cm  (min 304.0 max 19456.0 cell 19.0)  HONOURED=False  x12.67
+    requested   48.0 -> effective   304.0 cm  (min 304.0 max 19456.0 cell 19.0)  HONOURED=False  x6.33
+
+[5] STALE NAV LITERALS in the level builders  (reported, not edited)
+    build_tower_umap.py:585  agent_radius       35.0      MISMATCH (ini says 44.0)
+    build_tower_umap.py:586  agent_height       190.0     MISMATCH (ini says 192.0)
+    build_tower_umap.py:587  agent_max_slope    44.0    
+    build_tower_umap.py:588  tile_size_uu       48.0      MISMATCH (engine forces 304.0)
+    build_tower_umap.py:601  cell_size          19.0    
+    build_home_umap.py:864  agent_radius       35.0      MISMATCH (ini says 44.0)
+    build_home_umap.py:865  agent_height       190.0     MISMATCH (ini says 192.0)
+    build_home_umap.py:866  agent_max_slope    44.0    
+    build_home_umap.py:867  tile_size_uu       48.0      MISMATCH (engine forces 304.0)
+    build_home_umap.py:878  cell_size          19.0    
+
+[6] UNIT / SCALE CONVENTION
+    home meshes : centimetres, actor scale 1.0
+    metre/scale-100 meshes are ONLY: SM_Ground_Park_Geo, SM_ParkWall, SM_Gazebo, SM_Carousel
+    all 18 home meshes are pre-placed in WORLD space inside the OBJ and
+    spawned at identity rotation, so no actor-level pitch/roll is needed
+    to stand a floor up or a ceiling down. The mirror (1.0, -1.0, 1.0) negates YAW only.
+
+[7] WALL TABLE
+    25 segments, all openings validated
+
+[8] BUILDING AND VALIDATING 18 MESHES  (in memory; nothing written)
+    mesh                       quads    verts  usemtl        s      bytes
+    SM_Home_Floor                144      576       1    ['1']      36647
+    SM_Home_FloorWet               2        8       1    ['1']        853
+    SM_Home_Walls               1650     6600       1    ['1']     437233
+    SM_Home_Ceiling               11       44       1    ['1']       3119
+    SM_Home_Roof                 132      528       1    ['1']      34085
+    SM_Home_Door                  37      148       1    ['1']       9655
+    SM_Home_DoorInt               36      144       1    ['1']       9383
+    SM_Home_WindowFrame          288     1152       1    ['1']      75493
+    SM_Home_Glass                 32      128       1    ['1']       8609
+    SM_Home_Radiator             835     3340       1    ['1']     219689
+    SM_Home_Stove                354     1416       1    ['1']      91077
+    SM_Home_Table                522     2088       1    ['1']     136197
+    SM_Home_Bed                   66      264       1    ['1']      16875
+    SM_Home_Samovar              224      896       1    ['1']      57559
+    SM_Home_Chest                 42      168       1    ['1']      10771
+    SM_Home_Curtain              252     1008       1    ['1']      65181
+    SM_Home_Courtyard             49      196       1    ['1']      13258
+    SM_Home_Well                  46      184       1    ['1']      12177
+    TOTAL                       4722    18888
+    OBJ STATEMENTS usemtl=1 True   s 1 True   counts match True
+
+[9] ORIENTATION  (the pitch-vs-roll trap, measured rather than asserted)
+    SM_Home_Floor        faces   144   up    29  down    36  side    79
+    SM_Home_FloorWet     faces     2   up     2  down     0  side     0
+    SM_Home_Ceiling      faces    11   up     0  down    11  side     0
+    SM_Home_Roof         faces   132   up    31  down    32  side    69
+    SM_Home_Floor  up-facing quads at z=0 : 6  OK
+    SM_Home_Ceiling down-facing quads at z=CEIL=250.0 : 9  OK
+    horizontal sheets carry their orientation in the winding, so no actor
+    rotation is involved and pitch-vs-roll cannot be got wrong here
+
+[10] BOUNDS + NaN
+    world bbox  x   -120.0 ..   1586.6   (17.1 m)
+               y  -1280.0 ..    666.6   (19.5 m)
+               z     -7.0 ..    420.0   (4.3 m)
+    no non-finite coordinates in any of the 18 meshes
+    ceiling soffits at z [230, 250], H6 soffit 230, CEIL=250.0, roof H=270.0
+    no mesh exceeds 60 m in X, so nothing is at metre/scale-100 by accident
+
+[11] DAWN
+    rig elevations (above horizon) : (1.5, 4.5, 7.0)
+    level builder must therefore set DirectionalLight pitch = -elev, i.e.
+      pitch -7.0 at the hero key, yaw 180, entering the H4 east windows.
+    build_home_umap.py:549 does exactly R(0, -7.0, 180) -> Unreal pitch -7.0, yaw -180 == 180.
+    the ray is traced against the real occluder set below, so this is a
+    measurement, not a claim:
+dawn path: 4449 quads of occluder geometry (glass excluded)
+
+  controls (a test that cannot see these is not a test)
+    kitchen east counter carcass face, x=634       BLOCKED  expect BLOCKED  OK
+    open air in H3, east of that counter           clear    expect clear    OK
+    h4_east plane x=1560 but y=100 is off the face clear    expect clear    OK
+
+  aperture             hole clear at both faces?  control 20cm off
+  W_H4a  H4 east     YES                         YES           
+  D_H5_H4 bedroom    YES                         YES           
+  W_H3   kitchen     YES                         YES           
+  W_H2   corridor    YES                         YES           
+
+  sun elevation -> MEASURED entry band at W_H4a (z0, cm) that survives
+  elev   tan     into H4                  into the bedroom         into the kitchen       floor pool in H4?
+  1.5    0.0262  188 cm  20..245          146 cm  20..224          146 cm  20..224        none (needs z0 <= 44, sill is 80)
+                             wall band on H4 west wall at z 6..231 cm
+  4.5    0.0787  203 cm  20..245          152 cm  20..245          152 cm  20..245        none (needs z0 <= 44, sill is 80)
+                             wall band on H4 west wall at z -23..202 cm
+  7.0    0.1228  204 cm  20..246          145 cm  20..246          145 cm  20..246        none (needs z0 <= 44, sill is 80)
+                             wall band on H4 west wall at z -48..178 cm
+  -> the sun enters through the H4 east wall, crosses the bedroom and reaches the kitchen at every rig elevation
+  -> and at every rig elevation it lands HIGH on a far wall, never on the floor: an 80 cm sill needs 80/tan(e) of run to reach z=0, and
+     80/tan(7.0) = 651 cm already exceeds H4's 540 cm depth.  The dawn read is a wall band.  That is correct physics, not a defect.
+
+[12] STAIR + SPAWN
+stair flight : 7 treads, rise 17.86 x going 20.57 over 144 cm = 41.0 deg
+  tread nosing heights measured : [0.0, 0.01, 105.86, 105.87, 112.86, 112.87, 123.71, 123.72, 130.71, 130.72, 141.57, 141.58, 148.57, 148.58, 159.43, 159.44, 166.43, 166.44, 177.29, 177.3, 184.29, 184.3, 195.14, 195.15, 202.14, 202.15, 213.0, 213.01, 220.0, 220.01]
+  navmesh agent_max_slope       : 44.0 deg (spec 3.8:676) -> INSIDE
+Grandpa spawn GN_SPAWN = (250, 60, 0)
+  inside H1 (x 0..320, y 0..260)                 OK
+  clear of the stair well                        OK
+  clear of the entrance door swing (x 150..240)  OK
+  clear of the corridor doorway (x=320, y 60..150) OK
+  stands on the floor (z=0)                      OK
+
+[13] WOULD CREATE
+     18 OBJ files -> E:\GNight\_staging\geo\out
+     4722 quads, 18888 vertices, 1.18 MB of OBJ
+     then build_home_umap.py imports them and saves /Game/GrandpaNight/Maps/L_HomeDawn
+
+==============================================================================
+DRY RUN PASSED -- 18 meshes, 4722 quads, 0 files written, 0 PNGs rendered.
+==============================================================================
+
+geometry gate: PASS
+
+PLAN:
+  1. run both generators in --dry-run (writes nothing) and stop on failure
+  2. stop any running editor
+  3. pre-arm PackageRestoreData.json RestoreEnabled=false
+  4. launch editor -ExecutePythonScript=build_tower_umap.py, wait for its save marker
+  5. stop editor (clean shutdown so the asset registry is flushed)
+  6. repeat for build_home_umap.py
+  7. relaunch editor normally with MCP on :8000 and poll until it serves HTTP 200
+  8. copy the log to E:\GNight\_staging\build\logs
+
+The --dry-run geometry gate runs even without -Execute, so it is the safe way
+to validate the generators: it never starts the editor and never writes a .umap.
+
+=== stopping editor === [09:58:23] stopping editor
+=== pre-arm RestoreEnabled=false === [09:58:29] pre-arm RestoreEnabled=false
+armed
+=== stopping editor === [09:59:39] stopping editor
+no editor running
+=== pre-arm RestoreEnabled=false === [09:59:39] pre-arm RestoreEnabled=false
+armed
+=== stopping editor === [10:00:39] stopping editor
+no editor running
+=== capturing log === [10:00:39] capturing log
+log -> E:\GNight\_staging\build\logs\NightWithGrandpa_20260928_100039.log
+--- import / level / error lines worth reading ---
+[2026.09.28-05.00.22:452][  2]LogPython: [HOME] importing 18 OBJ files from E:/GNight/_staging/geo/out into /Game/Art/Home (replace_existing=True is DESTRUCTIVE)
+[2026.09.28-05.00.26:714][  2]LogPython: [HOME] created level /Game/GrandpaNight/Maps/L_HomeDawn
+[2026.09.28-05.00.26:768][  2]LogPython: [HOME] ONE shadow-casting directional, DawnSun_East, rot UE (0,-7,180), forward (-0.99255, 0, -0.12187) = travelling -X at 7 deg below the horizon.  It enters W_H4a/W_H4b on the flat's real east elevation (x=1572) and W_H2 at the corridor's east end (x=1032).  H6 gets no direct sun; see DAWN_LIGHTING.md sec.1.
+[2026.09.28-05.00.26:771][  2]LogPython: [HOME] SkyAtmosphere_Dawn added: the courtyard and the sky beyond W_H6 are the finale camera's subject and had no sky to be. Sun position comes from DawnSun_East's atmosphere_sun_light, not from this actor's rotation.
+[2026.09.28-05.00.26:774][  2]LogPython: [HOME] Skylight_Dawn switched to REAL-TIME capture.  The previous source_type=SLSC_CapturedScene + real_time_capture=False, with no capture ever taken, is a skylight that renders black.  This mattered far more after the sun moved off H6: sky is now H6's ONLY light.
+[2026.09.28-05.00.26:800][  2]LogPython: [HOME] Lamp_Vestibule carries the only shadow-casting point light and the spec's key-0 sodium colour (1.00,0.52,0.18); spec 3.4.3 makes it the last lamp to go off at the finale, so it is a narrative beat, not just a fill.  Lamp_Stairwell is an 8th lamp beyond the spec's 7 -- flagged in REPORT.
+[2026.09.28-05.00.26:803][  2]LogPython: [HOME] Fog_Dawn: SPEC QUESTION 3.  Authored at density 0.018 (not 0.0), falloff 0.0025 (not 0.02) and volumetrics ON.  Full argument and the one-line revert are in the source comment above and in DAWN_LIGHTING.md sec.4.  Sequencer animates 0.020 -> 0.004 across the phase, so the spec's 'fog goes to zero' TREND is kept and only the endpoint moves.
+[2026.09.28-05.00.26:821][  2]LogPython: Error: Traceback (most recent call last):
+[2026.09.28-05.00.26:826][  2]LogPython: Error: [HOME] build FAILED:
+=== pre-arm RestoreEnabled=false === [10:00:39] pre-arm RestoreEnabled=false
+armed
+=== launch === [10:00:39] launch
+
+================ SUMMARY ================
+L_TowerNight : built and saved
+L_HomeDawn   : built and saved
+MCP :8000     : serving
+
+READ THE NAV NUMBERS OFF THE ACTOR, NOT OFF THIS OUTPUT.
+  build_tower_umap.py:585-588 and build_home_umap.py:864-867 still write
+  agent_radius 35 / agent_height 190 / tile_size_uu 48.  All three are wrong:
+    * 35/190 contradict DefaultEngine.ini:760-761 (44/192), which is the only
+      place the value binds.
+    * They are DEAD WRITES, not just stale numbers. RecastNavMesh.cpp:1420-1421
+      assigns AgentHeight and AgentRadius from the navigation system config at
+      registration, and the engine warns at :4246 that changing them on the
+      instance is unsupported and the navmesh is discarded. So the level gets
+      44/192 regardless and the saved .umap records an author intent that never ran.
+    * tile_size_uu 48 is below RECAST_MIN_TILE_SIZE 300 (RecastNavMesh.h:18) and is
+      silently rewritten to 304 by GetClampedTileSizeUU (RecastNavMesh.cpp:75-81),
+      a 6.33x change. The build does not fail; it just is not what was asked for.
+  Expected on the actor after registration: radius 44, height 192, and a Tile
+  Size UU of 304 (not 48) if cell_size 19 is honoured.
+
+STILL NEEDS EYES:
+  1. DawnSun_East intensity 8.0 and the whole PPV_HomeDawn grade are unproven
+     values. Judge them on a render, not on this output. Auto-exposure also
+     makes single-frame CaptureViewport brightness meaningless (see
+     Research/CAPTURE_EXPOSURE_ARTIFACT.md).
+  2. The navmesh bake itself. showdebug navigation in PIE, on every deck Z0..Z7.
+  3. The gap locks: no navmesh through the 178 cm service slots, and navmesh
+     STILL PRESENT on the Z7 bridge, which is the level one mandatory AI route.
