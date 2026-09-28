@@ -12,6 +12,8 @@
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "GNAudio24.h"
+#include "GNSpatialDownmix.h"
 #include "GNUIStatics.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformTime.h"
@@ -372,6 +374,34 @@ void UGNAudioDirector::Initialize(FSubsystemCollectionBase& Collection)
 	OneShots.SetNum(GNDirectorPrivate::GOneShotPoolSize);
 
 	BuildFootstepTable();
+
+	// THE OUTPUT STAGE. Attached here, once, on purpose.
+	//
+	// GNSpatialDownmix is a submix effect: a binaural fold for headphones, an
+	// LFE-managed matrix fold for speakers, and a bypass when the device is
+	// already surround. The owner asked for binaural on non-surround output and a
+	// channel-count crossover, and this is the only place in the audio path that
+	// can deliver either — a per-voice panner cannot, because the fold has to
+	// happen after the mixer has summed the bus.
+	//
+	// nullptr is the master submix (UGNSpatialDownmix.h:505-516). The call is
+	// idempotent-by-intent, not by construction: attaching twice puts two
+	// identical kernels on the chain, which is why it is here in Initialize and
+	// nowhere else. A failure is LOGGED and not fatal — an unresolvable audio
+	// device at this point in startup must not stop the game from booting, and
+	// the log line is what tells an acceptance pass why the fold is missing.
+	{
+		const bool bOutputStageAttached = UGNSpatialDownmixLibrary::AttachToMasterSubmix(nullptr);
+		// DescribeGNSpatialOutputState already carries the mode, the resolved mode,
+		// the real device width, the fold target and the bypass verdict
+		// (GNSpatialDownmix.h:522-528), so this one line is the whole diagnosis
+		// and a screenshot of it is the evidence.
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] output stage %s device_channels=%d state=[%s]"),
+			bOutputStageAttached ? TEXT("attached") : TEXT("FAILED"),
+			UGNSpatialDownmixLibrary::GetGNActiveDeviceChannelCount(),
+			*UGNSpatialDownmixLibrary::DescribeGNSpatialOutputState());
+	}
 
 	int32 FootstepVariantCount = 0;
 	int32 PopulatedSurfaces = 0;
@@ -1521,13 +1551,24 @@ bool UGNAudioDirector::StartClipOnVoice(FGNDirectorVoice& Voice, FName ClipId, f
 		return false;
 	}
 
+	// Does this clip carry a float payload, i.e. was its source deeper than the
+	// 16-bit the engine gate allows? Decided once, here, because it has to be
+	// known BEFORE the wave is created AND it has to be re-checked for a pooled
+	// wave, because the pool is not typed: a music channel that played a 16-bit
+	// bed and then a 24-bit cue would otherwise queue float bytes over a wave
+	// that still claims Int16, and the mixer would read the payload at half the
+	// width - noise, not a subtle error.
+	const bool bClipHasFloat = Clip->FloatPcm.Num() > 0;
+
 	if (!Voice.Wave)
 	{
 		// Outer is this subsystem, not GetTransientPackage() as
 		// GNVoiceSubsystem.cpp:310 does: a wave parented to the transient
 		// package outlives the subsystem that made it, and a phase change would
 		// leak one wave per clip. Parented here, they die together.
-		Voice.Wave = NewObject<USoundWaveProcedural>(this);
+		Voice.Wave = bClipHasFloat
+			? NewObject<UGNFloatProceduralWave>(this)
+			: NewObject<USoundWaveProcedural>(this);
 		Voice.Wave->bCanProcessAsync = true;
 		Voice.Wave->SoundGroup = (Role == EGNVoiceRole::Music)
 			? SOUNDGROUP_Music
@@ -1535,6 +1576,17 @@ bool UGNAudioDirector::StartClipOnVoice(FGNDirectorVoice& Voice, FName ClipId, f
 	}
 	else
 	{
+		// A POOLED WAVE OF THE WRONG CLASS. See bClipHasFloat above: the pool
+		// hands back whatever this channel last used, and only the float subclass
+		// declares Float from GetGeneratedPCMDataFormat. Replacing the wave is
+		// cheap - it is a subobject of this subsystem, and the component below is
+		// re-pointed at whatever Wave ends up being - whereas queueing float
+		// bytes into an Int16 wave is silent corruption.
+		if (bClipHasFloat && !Cast<UGNFloatProceduralWave>(Voice.Wave.Get()))
+		{
+			Voice.Wave = NewObject<UGNFloatProceduralWave>(this);
+		}
+
 		// A recycled slot still holds whatever the PREVIOUS clip left queued —
 		// Stop() halts the instance but does not drain the wave's FIFO, so
 		// queueing on top would play the tail of the old clip first. This is the
@@ -1555,7 +1607,24 @@ bool UGNAudioDirector::StartClipOnVoice(FGNDirectorVoice& Voice, FName ClipId, f
 	// Real duration, no infinite looping: the beds are looped by re-queue, not
 	// by lying about the length.
 	Voice.Wave->Duration = Clip->Duration;
-	Voice.Wave->QueueAudio(Clip->Pcm.GetData(), Clip->Pcm.Num());
+	// THE QUEUE CALL, which is where 24-bit audio actually either survives or
+	// does not.
+	//
+	// QueueAudio takes bytes either way (SoundWaveProcedural.h:84) and decides
+	// the payload width from GetGeneratedPCMDataFormat, which a plain procedural
+	// wave does not override. So the float path is not a different function - it
+	// is the same function over a wave whose declared format is Float, and the
+	// bytes are float32 either side. One branch, chosen by what the loader found.
+	if (bClipHasFloat)
+	{
+		Voice.Wave->QueueAudio(
+			reinterpret_cast<const uint8*>(Clip->FloatPcm.GetData()),
+			Clip->FloatPcm.Num() * static_cast<int32>(sizeof(float)));
+	}
+	else
+	{
+		Voice.Wave->QueueAudio(Clip->Pcm.GetData(), Clip->Pcm.Num());
+	}
 
 	if (!Voice.Component)
 	{
@@ -1746,29 +1815,21 @@ FString UGNAudioDirector::ClipFilePath(FName ClipId, EGNClipLane Lane) const
 
 	if (Lane == EGNClipLane::Music)
 	{
-		// PREFER A 16-BIT COPY IF ONE EXISTS.
+		// THE 24-BIT MASTER IS PREFERRED, and this inverts the earlier preference
+		// for a 16-bit copy.
 		//
-		// Audio/Music/ holds 24-bit stereo masters, which the engine's 16-bit gate
-		// does not accept, so ParsePcmWav narrows them on load. A sibling audio
-		// lane also produces 16-bit conversions under Audio/Music/PCM16/, and
-		// using those when they are there saves the conversion entirely and the
-		// memory that holding both copies costs.
+		// The old rule returned Audio/Music/PCM16/<id>.wav whenever that file
+		// existed, because ParsePcmWav would then narrow the 24-bit original to
+		// 16 bits anyway and the pre-converted copy saved the conversion. With
+		// FGNWaveReader in play that trade is no longer free: it costs EIGHT BITS
+		// of every music cue, permanently, in exchange for a little CPU on one
+		// load. The owner's requirement is that the engine take 24-bit/48 kHz
+		// audio, so the deeper file wins.
 		//
-		// This is a PREFERENCE, not a dependency, and deliberately so: PCM16/ is
-		// another wave's in-flight output, and this lane has to work on a tree
-		// where it was never generated. If the file is absent the 24-bit original
-		// is read and narrowed exactly as before, so the only difference is CPU
-		// and no behaviour at all. The existence test costs one stat and runs
-		// only on a cache miss, because ResolveClip returns from ClipCache before
-		// it ever gets here.
-		//
-		// The load log prints the full path, so a run that used PCM16 and a run
-		// that narrowed in-engine are distinguishable from the log alone.
-		const FString Pcm16 = BaseDir / TEXT("Audio/Music/PCM16") / (Id + TEXT(".wav"));
-		if (IFileManager::Get().FileExists(*Pcm16))
-		{
-			return Pcm16;
-		}
+		// PCM16/ is not deleted and not ignored — it is the fallback for a tree
+		// where the 24-bit original is missing, because the read below fails
+		// closed on an absent file and ResolveClip then has no clip at all.
+		// Nothing here is a hard dependency on PCM16/ existing.
 	}
 
 	return BaseDir / Folder / (Id + TEXT(".wav"));
@@ -1827,6 +1888,42 @@ const FGNDirectorClip* UGNAudioDirector::ResolveClip(FName ClipId)
 	Clip->Duration = static_cast<float>(Clip->Pcm.Num())
 		/ static_cast<float>(GNDirectorPrivate::BytesPerSecond(Clip->SampleRate, Clip->Channels));
 	Clip->bLooped = Known->bLooped;
+
+	// FULL-PRECISION READ, for the clips that HAVE more than 16 bits to lose.
+	//
+	// ParsePcmWav has already produced a working 16-bit Pcm by this point, so
+	// this is strictly additive: if the float read fails for any reason the clip
+	// still plays, at 16 bits, exactly as before. Nothing below is on the
+	// critical path to a playable sound.
+	//
+	// A float payload is 4 bytes per sample where Pcm is 2, so this doubles the
+	// memory a music bed holds. That is the deliberate cost of not throwing away
+	// eight bits, and it is why the read is attempted only when
+	// SourceBitDepth says there is something to preserve: the 49 generated SFX
+	// are 16-bit on disk and never enter this branch.
+	if (Clip->SourceBitDepth > 16)
+	{
+		FString FfError;
+		FGNWaveInfo FfInfo;
+		// ReadHeader first, and pass ITS output to the payload read: the reader
+		// re-parses the header and refuses a payload whose format disagrees with
+		// the Info it was handed (GNAudio24.cpp:351), so a default-constructed
+		// struct would fail every time and the branch would be dead by accident.
+		if (FGNWaveReader::ReadHeader(WavPath, FfInfo, FfError)
+			&& FGNWaveReader::ReadInterleavedFloats(WavPath, FfInfo, Clip->FloatPcm, FfError))
+		{
+			// Duration must come from the float payload, not from Pcm, or the wave
+			// is told it is shorter than the audio it is about to be handed.
+			Clip->Duration = static_cast<float>(Clip->FloatPcm.Num())
+				/ static_cast<float>(FMath::Max(1, Clip->Channels * Clip->SampleRate));
+		}
+		else
+		{
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] %s is %d-bit on disk but the float read failed (%s) - playing it narrowed to 16-bit"),
+				*WavPath, Clip->SourceBitDepth, *FfError);
+		}
+	}
 
 	// The source depth is in the line on purpose: a 24-bit music master arriving
 	// as 16-bit is a change to the audio that happened in this function, and a

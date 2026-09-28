@@ -147,6 +147,56 @@ void AGrandpaNightGameMode::BeginPlay()
 
 	PlayerCharacter = Cast<AGNCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
 	SpawnThreat();
+
+	// Third, and last: the director. Order matters only in that the audio bed
+	// should not come up before there is a world to play into, and BeginPlay is
+	// the first frame there is one. The call is self-contained — it resolves,
+	// caches and logs — so nothing below has to know whether it succeeded.
+	ResolveAudioDirector();
+}
+
+UGNAudioDirector* AGrandpaNightGameMode::ResolveAudioDirector()
+{
+	// The one guard, so no caller can forget it and so a second instance can
+	// never be produced: this is a UGameInstanceSubsystem (GNAudioDirector.h:396),
+	// which the engine's subsystem collection has already created and owns, so
+	// there is nothing to duplicate. IsValid() rather than a bare null test
+	// because the cached pointer is a UPROPERTY over a whole game instance and a
+	// teardown between two beats must read as "gone", not as a dangling call.
+	if (IsValid(AudioDirector))
+	{
+		return AudioDirector;
+	}
+
+	// The SAME two-step PlayJumpscareStinger has always used, and it is the
+	// correct one: UGameplayStatics::GetGameInstance(this) walks out of THIS
+	// actor to the game instance that owns this world. Both nulls are logged,
+	// because a headless test world has no game instance and a commandlet has no
+	// audio device, and neither may fail silently.
+	UGameInstance* const GameInstance = UGameplayStatics::GetGameInstance(this);
+	if (!GameInstance)
+	{
+		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] audio director resolve FAILED reason=no-UGameInstance (GetGameInstance returned null)"));
+		return nullptr;
+	}
+
+	UGNAudioDirector* const Found = GameInstance->GetSubsystem<UGNAudioDirector>();
+	if (!Found)
+	{
+		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] audio director resolve FAILED reason=no-UGNAudioDirector-subsystem on the game instance"));
+		return nullptr;
+	}
+
+	AudioDirector = Found;
+
+	// ONE line per night, and it is the line that distinguishes the three
+	// possible "no audio" states from each other: this one says the mixer is up
+	// and names it, so a later `BEAT ... no-UGNAudioDirector` can be read as the
+	// resolver defect it is rather than as a missing instance.
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] audio director up director='%s' resolve=GetGameInstance->GetSubsystem (NOT GEngine->GetWorldContexts()[0])"),
+		*Found->GetName());
+
+	return AudioDirector;
 }
 
 void AGrandpaNightGameMode::SpawnThreat()
@@ -172,11 +222,13 @@ void AGrandpaNightGameMode::SpawnThreat()
 		}
 		if (Threat)
 		{
-			// A placed actor wins outright, even when ThreatClass is also set:
-			// spawning as well would put two Grandpas in the level.
-			Threat->SetGameMode(this);
-			return;
-		}
+	// A placed actor wins outright, even when ThreatClass is also set:
+		// spawning as well would put two Grandpas in the level.
+		Threat->SetGameMode(this);
+		ProjectAdoptedThreatOntoNavMesh(*Threat);
+		return;
+	}
+
 	}
 
 	if (!ThreatClass)
@@ -206,6 +258,93 @@ void AGrandpaNightGameMode::SpawnThreat()
 	{
 		Threat->SetGameMode(this);
 	}
+}
+
+void AGrandpaNightGameMode::ProjectAdoptedThreatOntoNavMesh(AGNThreat& InThreat)
+{
+	// THE ADOPTION BRANCH HAD NO PROJECTION, AND THE HEADER SAYS IT SHOULD HAVE.
+	//
+	// GrandpaNightGameMode.h:516-522 states the invariant without qualification:
+	// "Grandpa's only movement primitive is MoveToLocation, which fails from an
+	// off-navmesh point, so a spawn that lands a few cm inside a floor would leave
+	// him unable to walk at all. Projected onto the navmesh before spawning."
+	// GNThreat.h:299-301 repeats it for the other end of the same problem
+	// (FindRetreatDestination returns false rather than issue a hopeless request).
+	//
+	// The implementation honoured that for exactly ONE of the two ways a threat
+	// comes into existence. The spawn path at :192-200 projects
+	// ThreatSpawnLocation. The adoption path — the one L_ParkNight actually uses,
+	// because BP_Threat_C_0 is placed and ThreatClass has no default
+	// (header:159-161) — returned at :178 with the actor wherever the level
+	// author put it, unprojected. So the documented protection did not exist for
+	// the only Grandpa this project ships, and a placed actor a few cm inside the
+	// gazebo floor would be unable to walk for the entire night.
+	//
+	// THE SYMPTOM THIS EXPLAINS, from the 2026-09-28 10:22:55 PIE session
+	// (Saved/Logs/NightWithGrandpa_2.log):
+	//   chase start beat=CHASE_1_YardSprint ... threat=(0,0,96) contact=2970cm
+	//   chase end   beat=CHASE_1_YardSprint outcome=Timeout ... threat=(0,0,96)
+	//   chase start beat=CHASE_2_TowerClimb ... threat=(0,0,96) contact=2970cm
+	//   chase end   beat=CHASE_2_TowerClimb outcome=Timeout ... threat=(0,0,96)
+	// threat=(0,0,96) is byte-identical at 1 h and at 3 h. Z=96 is the CENTRE of
+	// an R44/H192 capsule, i.e. a pawn standing on ground at Z=0. The world
+	// origin of L_ParkNight is the gazebo (GNThreat.h:320-325), so he is standing
+	// on the gazebo, and a gazebo platform authored at actor scale 100 is exactly
+	// the kind of geometry that carries no navmesh polygon.
+	//
+	// Note the Z this requests. GetActorLocation() on an ACharacter is the
+	// capsule CENTRE, not the feet, so a point at Z=96 is 96 cm above the floor
+	// it is standing on. ProjectPointToNavigation's own query extent is
+	// DefaultQueryExtent Z=250 (Config/DefaultEngine.ini:778), so that is inside
+	// the extent and is not itself a reason a projection would fail — but the
+	// projection is what turns "96 cm above whatever is down there" into "on the
+	// polygon that is actually there".
+	//
+	// The failure is LOGGED, not swallowed, because a failed projection is the
+	// single most informative line this whole diagnosis can produce: it is the
+	// difference between "he is on the navmesh and something else stopped him"
+	// and "there is no navmesh under him", and nothing in GNThreat can tell the
+	// two apart (all four MoveToLocation calls at GNThreat.cpp:792, :803, :815,
+	// :833 discard their EPathFollowingRequestResult, so a Failed request is
+	// completely silent).
+	const FVector Requested = InThreat.GetActorLocation();
+
+	FVector Projected = Requested;
+	bool bProjected = false;
+
+	if (UNavigationSystemV1* const NavSys = UNavigationSystemV1::GetCurrent(GetWorld()))
+	{
+		FNavLocation Hit;
+		if (NavSys->ProjectPointToNavigation(Requested, Hit, FVector(ThreatSpawnNavSnapRadius)))
+		{
+			Projected = Hit.Location;
+			bProjected = true;
+		}
+	}
+
+	if (!bProjected)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] threat nav projection FAILED threat='%s' requested=(%.0f,%.0f,%.0f) snap_radius=%.0fcm — MoveToLocation will fail from here (no navmesh polygon within reach). GrandpaNightGameMode.cpp ProjectAdoptedThreatOntoNavMesh."),
+			*InThreat.GetName(), Requested.X, Requested.Y, Requested.Z, ThreatSpawnNavSnapRadius);
+		return;
+	}
+
+	// Same rule as the spawn branch's: the raw request is used unchanged if the
+	// projection fails, so a level that has no nav system at all is not made
+	// worse by this. And the actor is only MOVED when the projection actually
+	// landed somewhere, because SetActorLocation on an adopted, level-authored
+	// actor with an identical target is a needless physics notification.
+	const bool bMoved = !Projected.Equals(Requested);
+	if (bMoved)
+	{
+		InThreat.SetActorLocation(Projected, /*bSweep*/ false, nullptr, ETeleportType::TeleportPhysics);
+	}
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] threat nav projection threat='%s' requested=(%.0f,%.0f,%.0f) projected=(%.0f,%.0f,%.0f) moved=%d snap_radius=%.0fcm"),
+		*InThreat.GetName(), Requested.X, Requested.Y, Requested.Z,
+		Projected.X, Projected.Y, Projected.Z, bMoved ? 1 : 0, ThreatSpawnNavSnapRadius);
 }
 
 void AGrandpaNightGameMode::Tick(float DeltaSeconds)
@@ -1066,6 +1205,30 @@ void AGrandpaNightGameMode::NotifyThreatStateChanged(EGNThreatState NewState)
 	// A state change is the cheapest reliable moment to re-read the tier, and it
 	// is when the audio mix most wants to change.
 	RefreshProximityTier();
+
+	// The mirror the director's own header names as the intended wiring:
+	// GNAudioDirector.h:426-436 points at THIS function ("the intended wiring is
+	// AGrandpaNightGameMode::NotifyThreatStateChanged (GrandpaNightGameMode.h:53)
+	// forwarding EGNThreatState straight in"), and the wire did not exist. Until
+	// it did, the beds were frozen on whatever state last called
+	// SetThreatState — the 2026-09-28 10:22:55 PIE session shows
+	// "MIXER state=EGNThreatAudioState::Wander" and no second mixer line in the
+	// following 6 minutes, while the threat's own state line never changed
+	// either.
+	//
+	// MirrorThreatState is a cast, not a table: the static_asserts at
+	// GNAudioDirector.h:121-126 pin EGNThreatAudioState to EGNThreatState
+	// element-for-element, so a new AI state fails to compile rather than
+	// silently mapping onto the wrong mix.
+	//
+	// AFTER the Blueprint event, for the same C++-first/Blueprint-second
+	// contract this file uses everywhere else (see the jumpscare ordering note at
+	// :428-431): a Blueprint that plays its own stinger layers under the
+	// director's mix instead of racing it.
+	if (UGNAudioDirector* const Audio = ResolveAudioDirector())
+	{
+		Audio->MirrorThreatState(NewState);
+	}
 }
 
 EGNProximity AGrandpaNightGameMode::GetProximityTier() const
@@ -1276,18 +1439,16 @@ void AGrandpaNightGameMode::PlayJumpscareStinger()
 	// Audio/Generated/ is reachable from here.
 	//
 	// The director is a GameInstance subsystem, so it is reached through the
-	// game instance rather than the world. Both are null-checked and both skips
-	// are logged: a headless test world has no game instance at all, and a
+	// game instance rather than the world. Both null-checks and both skips are
+	// logged: a headless test world has no game instance at all, and a
 	// commandlet has no audio device, and neither may be allowed to take the
 	// death beat down with it.
-	UGameInstance* const GameInstance = UGameplayStatics::GetGameInstance(this);
-	if (!GameInstance)
-	{
-		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] night beat jumpscare stinger skipped: no UGameInstance (GetGameInstance returned null)"));
-		return;
-	}
-
-	UGNAudioDirector* const Audio = GameInstance->GetSubsystem<UGNAudioDirector>();
+	//
+	// Now the CACHED resolver rather than an inline resolve, so this function
+	// and BeginPlay cannot disagree about whether the mixer exists. The
+	// resolver itself owns the two logged null cases (added with the cache);
+	// this function only decides what a missing mixer means for a jump.
+	UGNAudioDirector* const Audio = ResolveAudioDirector();
 	if (!Audio)
 	{
 		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] night beat jumpscare stinger skipped: no UGNAudioDirector on the game instance"));

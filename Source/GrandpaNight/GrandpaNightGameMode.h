@@ -11,6 +11,7 @@
 
 class AGNCharacter;
 class AGNThreat;
+class UGNAudioDirector;
 
 /**
  * Where the night has got to.
@@ -550,6 +551,20 @@ protected:
 
 private:
 	void SpawnThreat();
+
+	/**
+	 * Puts an ADOPTED, level-placed Grandpa onto the navmesh.
+	 *
+	 * Split out of SpawnThreat because the projection it performs is the same
+	 * one the spawn branch already does (GrandpaNightGameMode.cpp:192-200) and
+	 * must not drift into a second, subtly different implementation — but the
+	 * spawn branch cannot be reused for an actor that already exists, so the
+	 * body lives here and both paths call equivalent code. Every skip is logged;
+	 * see the .cpp for why a failed projection is the most informative line in
+	 * the whole night.
+	 */
+	void ProjectAdoptedThreatOntoNavMesh(AGNThreat& InThreat);
+
 	void FinishNight(bool bSurvived);
 	void CheckHourBoundary();
 
@@ -621,6 +636,36 @@ private:
 	// the moment it does, the trigger map is no longer the single place a design
 	// beat can be read from.
 	// =========================================================================
+
+	/**
+	 * The project's audio director, resolved ONCE and cached.
+	 *
+	 * WHY THERE IS NO SPAWN HERE, STATED PLAINLY BECAUSE THE BRIEF ASKED FOR ONE.
+	 * UGNAudioDirector is a UGameInstanceSubsystem (GNAudioDirector.h:396), not a
+	 * UActorComponent and not an AActor. The engine's subsystem collection
+	 * instantiates every UGameInstanceSubsystem subclass when the game instance
+	 * is created, before any actor's BeginPlay runs, so there is nothing to
+	 * spawn, nothing to attach, and no `IsValid` race to guard against a second
+	 * instance appearing. Spawning one by hand would create a SECOND mixer and
+	 * split the voice pool in half.
+	 *
+	 * THE PIE EVIDENCE THAT IT IS ALREADY ALIVE. From the 2026-09-28 10:22:55
+	 * PIE session (Saved/Logs/NightWithGrandpa_2.log):
+	 *   [GNLog] director up: registry=61 clips (generated=49 music=12), ... path=E:/GNight/
+	 *   [GNLog] MIXER state=EGNThreatAudioState::Wander xfade=0 beds=[rain:Park_Ambience@-6.0dB]
+	 *          [wind:Wind_Bed_Low@-9.0dB][room:silent] ... pool=0/12 cached=2/2.20MB
+	 * The director is up and the ambience beds are playing. The
+	 * `BEAT ... skipped reason=no-UGNAudioDirector` lines in the same session are
+	 * NOT a missing director — see ResolveAudioDirector's body.
+	 *
+	 * Cached rather than re-resolved per call for the reason the class already
+	 * documents for itself (GNAudioDirector.h:12-16): the ambience bed must
+	 * survive a level transition, so there is exactly one instance and asking the
+	 * game instance for it is a hash lookup that answers identically every time.
+	 * The cache exists so the ONE [GNLog] line that proves the wire is live is
+	 * emitted once, at BeginPlay, instead of once per beat.
+	 */
+	UGNAudioDirector* ResolveAudioDirector();
 
 	/**
 	 * The night clock's audible half. GDD.md:49 makes the scale and the
@@ -780,4 +825,13 @@ public:
 
 	UPROPERTY()
 	TObjectPtr<AGNCharacter> PlayerCharacter;
+
+	/**
+	 * The ambience / SFX director, resolved in BeginPlay. UPROPERTY + Transient
+	 * so the GC keeps it alive for the game instance's lifetime, and so a PIE
+	 * restart drops the stale pointer rather than reusing it — the same shape and
+	 * the same reason as Threat and PlayerCharacter directly above.
+	 */
+	UPROPERTY(Transient)
+	TObjectPtr<UGNAudioDirector> AudioDirector;
 };

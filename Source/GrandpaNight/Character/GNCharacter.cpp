@@ -296,11 +296,17 @@ void AGNCharacter::Tick(float DeltaSeconds)
 
 void AGNCharacter::UpdateSprint(float DeltaSeconds)
 {
-	// The whole of the sprint rule lives in this function. bChaseGateOpen is the
-	// master gate; nothing else may set bSprintActive. Adding a second path here
-	// re-opens sprint to the base loop, which GDD §12 explicitly does not want.
-	// Crouching, listening AND peeking all refuse sprint: they are the three
-	// states the game is actually about, and they all anchor the body.
+	// The gait decision and the walk/sprint speed live in ApplySprintGait, and
+	// this function arbitrates the pool that decision spends. The split is
+	// because they have TWO callers, and the second one is the fix for a
+	// production defect: SetChaseGateOpen has to re-resolve the gait on the frame
+	// a chase RESOLVES, not on the frame after. See ApplySprintGait's own header.
+	//
+	// bChaseGateOpen remains the master gate and nothing but ApplySprintGait may
+	// set bSprintActive. Adding a second path re-opens sprint to the base loop,
+	// which GDD §12 explicitly does not want. Crouching, listening AND peeking all
+	// refuse sprint: they are the three states the game is actually about, and
+	// they all anchor the body.
 	if (bDead)
 	{
 		return;
@@ -319,21 +325,11 @@ void AGNCharacter::UpdateSprint(float DeltaSeconds)
 			Stamina, ResumeAt);
 	}
 
-	const bool bWantsSprint = bChaseGateOpen
-		&& bSprintHeld
-		&& !bStaminaExhausted
-		&& !bListening
-		&& !bPeeking
-		&& !IsCrouched();
-
-	const bool bWasSprintActive = bSprintActive;
-	bSprintActive = bWantsSprint && Stamina > 0.0f;
-
-	// One writer for the walk speed, whatever the decision above. The two
-	// identical assignments this replaces could not both be right, and a speed
-	// that is set in one branch and not the other is a bug that only shows up on
-	// the frame a state changes.
-	GetCharacterMovement()->MaxWalkSpeed = bSprintActive ? SprintSpeed : WalkSpeed;
+	// The gait itself, delegated rather than decided here. The want-test, the
+	// one write of MaxWalkSpeed and the [GNLog] edges are all in there, so a
+	// caller cannot take half of the decision and leave the other half for the
+	// next Tick to finish.
+	ApplySprintGait();
 
 	// The pool has THREE claimants now, and this is the only place that
 	// arbitrates: sprint spends it, listening spends it, and neither spends it
@@ -350,12 +346,28 @@ void AGNCharacter::UpdateSprint(float DeltaSeconds)
 		// directly in seconds and needs no separate drain rate.
 		Stamina = FMath::Max(0.0f, Stamina - DeltaSeconds);
 
-		// The latch trips on the frame the bar empties, and the sprint edge
-		// above has already been decided for this frame — so the player gets the
-		// one frame they paid for and not one more.
+		// The latch trips on the frame the bar empties, and the gait must be
+		// RE-DECIDED here rather than on the next Tick.
+		//
+		// ApplySprintGait() at the top of this function ran before the pool was
+		// spent, so on the exhausting frame its want-test still saw Stamina > 0
+		// and left bSprintActive true and MaxWalkSpeed at SprintSpeed 400. The
+		// player would have kept sprinting for one whole frame after the bar
+		// read empty, and anything reading the character on that frame — the
+		// HUD, the footsteps, the chase tests — would disagree with the latch
+		// that had already engaged. GrandpaNightGameMode.h:303 states the
+		// intended contract, that a chase RESOLVES on the frame it resolves and
+		// not the frame after, and NightWithGrandpa.GNChase.Stamina.
+		// ExhaustionBlocksSprintUntilReserveReturns asserts it directly.
+		//
+		// Only the transition calls it, so this is not a second per-frame gait
+		// evaluation: an ordinary frame drains normally and keeps the single
+		// write. Both [GNLog] edges on the exhausting frame are genuine, and
+		// both are wanted — engaged, then disengaged by exhaustion.
 		if (Stamina <= 0.0f)
 		{
 			bStaminaExhausted = true;
+			ApplySprintGait();
 		}
 	}
 	else if (bListening)
@@ -385,6 +397,81 @@ void AGNCharacter::UpdateSprint(float DeltaSeconds)
 		Stamina = FMath::Min(SprintStaminaPool, Stamina + DeltaSeconds * RecoveryRate);
 	}
 
+	// The sprint edges are NOT logged here: they belong to the decision that
+	// caused them, so ApplySprintGait owns them. Two owners of one log line is
+	// the exact class of bug this file is arranged to prevent — a widget that
+	// ends up amber while the beam is still steady is the same shape.
+
+	// Exhaustion is its own line because it is a STATE the HUD renders and the
+	// automation test asserts against, so it has to be greppable on its own and
+	// not only as the reason on a sprint-ended line. It stays here rather than
+	// moving to ApplySprintGait because it is a property of the POOL, and the
+	// pool is what this function arbitrates.
+	if (bStaminaExhausted && !bWasExhausted)
+	{
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] chase stamina exhausted stamina=%.2f resumeAt=%.2f"),
+			Stamina, ResumeAt);
+	}
+
+
+	// Quantised to 20 steps so a Blueprint is not called every frame.
+	const int32 StaminaStep = FMath::FloorToInt(GetStaminaNormalized() * 20.0f);
+	if (StaminaStep != LastStaminaStep)
+	{
+		LastStaminaStep = StaminaStep;
+		OnStaminaChanged(GetStaminaNormalized());
+	}
+}
+
+// ===========================================================================
+// THE GAIT. The walk-or-sprint decision, the one write of MaxWalkSpeed, and the
+// [GNLog] edges of both.
+//
+// WHY IT IS NOT INSIDE UpdateSprint: it has two callers, and the second one is
+// the whole point.
+//
+// Before this was extracted, the ONLY thing SetChaseGateOpen(false) did was drop
+// a held Shift. bSprintActive and MaxWalkSpeed were then still whatever the last
+// Tick had decided, because both are written in exactly one place and that place
+// is the per-frame path. So for the rest of that frame — up to a full 16 ms at
+// 60 fps, and for the whole of the frame in a test that never ticks — the
+// character reported IsChaseSprintActive() == true and moved at SprintSpeed 400
+// with the gate shut. That is a state lie, not a rounding detail:
+//
+//   * the GameMode closes a beat and then asks the player whether he is still
+//     sprinting, and is told yes;
+//   * the chase HUD draws a sprint bar for a chase that no longer exists;
+//   * a body at 400 cm/s does not get slower for the frame the danger ends.
+//
+// The obvious fix — write MaxWalkSpeed from SetChaseGateOpen too — is exactly
+// what the comment above this function used to forbid ("One writer for the walk
+// speed ... a speed that is set in one branch and not the other is a bug that
+// only shows up on the frame a state changes"), and it would be right to forbid
+// it: two writers means the opening edge and the closing edge could disagree
+// about what "sprint" means, and only one of them would be right.
+//
+// So the writer is NAMED, and both callers go through it. One writer, two
+// callers — which is the difference between a second writer and a second entry
+// point, and is why the decision and the speed write had to move together.
+// ===========================================================================
+void AGNCharacter::ApplySprintGait()
+{
+	const bool bWantsSprint = bChaseGateOpen
+		&& bSprintHeld
+		&& !bStaminaExhausted
+		&& !bListening
+		&& !bPeeking
+		&& !IsCrouched();
+
+	const bool bWasSprintActive = bSprintActive;
+	bSprintActive = bWantsSprint && Stamina > 0.0f;
+
+	// One writer for the walk speed, whatever the decision above. The two
+	// identical assignments this replaces could not both be right, and a speed
+	// that is set in one branch and not the other is a bug that only shows up on
+	// the frame a state changes.
+	GetCharacterMovement()->MaxWalkSpeed = bSprintActive ? SprintSpeed : WalkSpeed;
+
 	// --- [GNLog] the sprint edges ---
 	//
 	// Every one of these is a TRANSITION, never a per-frame line, because the
@@ -393,6 +480,14 @@ void AGNCharacter::UpdateSprint(float DeltaSeconds)
 	// reason string is why the sprint stopped for a reason OTHER than the player
 	// letting go of Shift, which is the only part that is not obvious from the
 	// surrounding state.
+	//
+	// ⛔ THE STAMINA FIGURE ON THESE TWO LINES IS NOW THE PRE-DRAIN BALANCE,
+	// because this function runs before UpdateSprint spends the pool, where the
+	// log used to be. It is a one-frame difference (5.9 where it used to print
+	// 6.0 on the engaging frame) and it is an improvement rather than a loss:
+	// the printed number is now the balance the want-test above was actually
+	// decided against, instead of one that had already been charged for the
+	// frame being reported.
 	if (bSprintActive != bWasSprintActive)
 	{
 		if (bSprintActive)
@@ -408,27 +503,10 @@ void AGNCharacter::UpdateSprint(float DeltaSeconds)
 								 : bPeeking			? TEXT("peeking")
 								 : IsCrouched()		? TEXT("crouched")
 								 : !bSprintHeld		? TEXT("shift-released")
-														  : TEXT("pool-empty");
+													  : TEXT("pool-empty");
 			UE_LOG(LogGNLog, Log, TEXT("[GNLog] chase sprint ended stamina=%.2f reason=%s"),
 				Stamina, Reason);
 		}
-	}
-
-	// Exhaustion is its own line because it is a STATE the HUD renders and the
-	// automation test asserts against, so it has to be greppable on its own and
-	// not only as the reason on a sprint-ended line.
-	if (bStaminaExhausted && !bWasExhausted)
-	{
-		UE_LOG(LogGNLog, Log, TEXT("[GNLog] chase stamina exhausted stamina=%.2f resumeAt=%.2f"),
-			Stamina, ResumeAt);
-	}
-
-	// Quantised to 20 steps so a Blueprint is not called every frame.
-	const int32 StaminaStep = FMath::FloorToInt(GetStaminaNormalized() * 20.0f);
-	if (StaminaStep != LastStaminaStep)
-	{
-		LastStaminaStep = StaminaStep;
-		OnStaminaChanged(GetStaminaNormalized());
 	}
 }
 
@@ -908,9 +986,39 @@ void AGNCharacter::SetChaseGateOpen(bool bOpen)
 	// exhaustion latch deliberately SURVIVES the gate: a player who emptied the
 	// bar in CHASE_1 is still out of breath when the beat ends, and a chase that
 	// restored full stamina on its way out would make the pool free.
+	//
+	// ⛔ AND THEN RE-RESOLVE THE GAIT, because dropping the key is only half of
+	// what "the chase has ended" means. The old code stopped here, and the block
+	// above delivers exactly what it promises and no more: the NEXT frame cannot
+	// re-sprint. The frame the gate closed on was left holding whatever the last
+	// Tick decided — bSprintActive stayed true and MaxWalkSpeed stayed 400, so
+	// the character reported IsChaseSprintActive() == true and moved at sprint
+	// speed with the gate shut. A state that is only corrected on the following
+	// tick is a state that is briefly a lie, and the caller that just closed the
+	// beat is entitled to ask the player whether he is still sprinting.
+	//
+	// ApplySprintGait is the same function UpdateSprint calls, NOT a second
+	// write of MaxWalkSpeed. That is the whole reason it was extracted: one
+	// writer, two entry points.
+	//
+	// This is deliberately the CLOSING edge only. The opening edge is left to the
+	// next Tick on purpose — re-resolving there would engage bSprintActive
+	// before UpdateSprint has run, UpdateSprint would then see no transition,
+	// and the "[GNLog] chase sprint engaged" line would never print for a chase
+	// that begins while Shift is already held. A one-frame delay on opening
+	// delays the verb the player is trying to use, in the direction that costs
+	// them nothing; a one-frame delay on closing leaves them moving at 400 cm/s
+	// after the danger has ended, which is the defect this fixes.
 	if (!bOpen)
 	{
 		bSprintHeld = false;
+
+		// Unconditional, with no bDead guard, so the postcondition is
+		// unconditional: after this returns, IsChaseSprintActive() is false and
+		// the speed is the walk speed. A dead body reporting a live sprint is the
+		// same class of lie, and UpdateSprint's bDead early-out would otherwise
+		// leave bSprintActive stuck true forever for a pawn that died mid-sprint.
+		ApplySprintGait();
 	}
 }
 

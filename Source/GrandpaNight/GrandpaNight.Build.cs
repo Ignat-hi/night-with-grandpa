@@ -52,6 +52,20 @@ public class GrandpaNight : ModuleRules
             "LevelSequence",
             "MovieScene",
             "MovieSceneTracks",
+            // Audio: USoundWave declares `public IAudioProxyDataFactory`
+            // (Engine/Source/Runtime/Engine/Classes/Sound/SoundWave.h:421), and that
+            // interface's key function CreateNewProxyData is NOT exported by Engine:
+            // it is defined in the owning module at
+            // Engine/Source/Runtime/AudioExtensions/Private/IAudioProxyInitializer.cpp:12
+            // (declared AudioExtensions/Public/IAudioProxyInitializer.h:277). Any
+            // translation unit that emits the vtable of a USoundWave subclass -
+            // UGNFloatProceduralWave in GNAudio24.h, which routes a genuine 24-bit
+            // / 48 kHz master through a float procedural voice - therefore needs the
+            // AudioExtensions module linked. It fails at LINK with LNK2001 on
+            // __imp_?CreateNewProxyData@IAudioProxyDataFactory, not at compile, so a
+            // header-only check cannot find it. Same class of problem as the
+            // Slate/RenderCore/RHI trio above.
+            "AudioExtensions",
             // HDR nits calibration (GNNitCalibration). It reads the real framebuffer
             // back through FSlateApplication::TakeHDRScreenshot and converts it with
             // ConvertPixelDataToSCRGB, which is what turns a measured sample into

@@ -99,6 +99,47 @@
 // guarantee that both tokens exist in the format the stage greps for, so that
 // fixing the harness is a one-line change rather than an archaeology exercise.
 //
+// THE TWO OBSERVATION CHANNELS, AND WHICH CLAIM USES WHICH
+// --------------------------------------------------------
+// Every assertion in this file used to read the process log through FGNLogSink.
+// That works in a PIE session and DOES NOT WORK under the automation controller:
+// the controller owns log capture, FOutputDeviceRedirector never dispatches
+// Serialize to our device, and five tests read 0 from every count while the game
+// was provably correct — the same lines are in Saved\Logs. The failure signature
+// was unmistakable and completely misleading: twenty errors reading
+// "state=Win is written exactly once ... but it was 0" all pointing at production.
+//
+// AGrandpaNightGameMode now records the SAME lines in memory, on the object that
+// produced them, with byte-identical text (GrandpaNightGameMode.h:700-747). So
+// the game is observed two ways, and each claim goes to the channel that can
+// actually answer it:
+//
+//   "HOW MANY times did this happen?"  ->  the AUDIT LEDGER. Counts, always run.
+//        Read through CountTerminalAuditContaining, which is CASE-SENSITIVE
+//        (GrandpaNightGameMode.cpp:1487 passes ESearchCase::CaseSensitive
+//        explicitly — FString::Contains defaults to IgnoreCase, and a helper that
+//        looks exact but is not has already caused one false pass in this project).
+//
+//   "What FIELDS did the line carry?"  ->  the LOG SINK, GATED. Asserted whenever
+//        the sink is alive; when it is not, RequireLogShape registers a
+//        "CONTRACT NOT EXERCISED (this is not a pass):" warning naming the claim.
+//        Never silently dropped, never counted as a pass.
+//
+// WHY THE SPLIT IS THE RIGHT SHAPE AND NOT A COMPROMISE. The ledger can count
+// but cannot hand a line back — the game mode's public surface is deliberately
+// exactly three functions (count, clear, is-live), because a test needs to COUNT
+// and to CLEAR, never to rewrite or re-read the ledger. So per-line field claims
+// have exactly one possible channel, and that channel is the one the harness can
+// switch off. The right response to "the harness took my channel away" is to say
+// so once, loudly, per claim — not to delete the contract and not to fail the
+// suite over a property of the runner.
+//
+// Dead-channel discipline, unchanged in spirit and now applied to both: one named
+// error for a dead LEDGER (an object on the object under test has no
+// configuration in which it is empty), one warning for a dead SINK (the
+// controller owning capture is a documented property of the controller). Never
+// N counts of 0 presented as N game defects.
+//
 // THE WORLD: DEFERRED / SYNTHESISED, AND SAID SO
 // These tests do not use PIE, a loaded level, or UWorld::SetGameMode. Each gets
 // a throwaway UWorld built the way Epic's own harness builds one
@@ -320,13 +361,6 @@ namespace GNTerminalStateTestPrivate
 		int32 NumCaptured() const
 		{
 			return Lines.Num();
-		}
-
-		/** Every line joined, newline-separated, for a failure message or a
-		 *  debugger. Used directly by the hand-off test. Defined ONCE. */
-		FString Dump() const
-		{
-			return FString::Join(Lines, TEXT("\n"));
 		}
 
 		/** Drop the capture. Defined ONCE. */
@@ -591,6 +625,16 @@ namespace GNTerminalStateTestPrivate
 			FActorSpawnParameters SpawnParams;
 			SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 			GameMode = World->SpawnActor<AGrandpaNightGameMode>(SpawnParams);
+
+			// The audit ledger is emptied HERE, and for the same reason the sink
+			// is Reset() above: so that every count below starts from zero in every
+			// configuration, including one where a future BeginPlay decides to log
+			// something. A count is only evidence if the thing it counts could not
+			// have been recorded before the phase started.
+			if (GameMode != nullptr)
+			{
+				GameMode->ClearTerminalAuditLog();
+			}
 		}
 
 		~FScopedTerminalWorld()
@@ -681,33 +725,196 @@ namespace GNTerminalStateTestPrivate
 			{
 				FGNGameModeTestAccessor::Tick(*GameMode, DeltaSeconds);
 			}
+			VerifyObservationChannels();
+		}
+
+		// ======================================================================
+		// THE TWO OBSERVATION CHANNELS, AND WHICH ONE EACH CLAIM BELOW USES.
+		//
+		// A test in this file can ask two different questions of a terminal
+		// transition, and they are answered by two different mechanisms, for a
+		// reason that is not a matter of taste.
+		//
+		//   "HOW MANY times did this happen?"       ->  the LEDGER.
+		//   "What FIELDS did the line carry?"       ->  the LOG SINK.
+		//
+		// The ledger is AGrandpaNightGameMode's own in-memory record of every
+		// LogTerminal and LogTerminalRefused line (GrandpaNightGameMode.h:700-747),
+		// written by the same function that writes the UE_LOG and with byte-identical
+		// text, and read back through CountTerminalAuditContaining. It works under
+		// the automation controller.
+		//
+		// The sink is an FOutputDevice on FOutputDeviceRedirector, and under the
+		// automation controller the controller owns log capture: Serialize is never
+		// dispatched to it and every count reads 0 while the game is provably
+		// correct. It is kept because it is the only thing that proves the SHIPPED
+		// LINE FORMAT is unchanged — a count of "night failed" cannot tell whether
+		// the line still says "night failed" or has become "night\tfailed", and the
+		// PIE harness at _staging/build/verify_loop.py:1505-1506 is a real consumer
+		// of that exact byte layout.
+		//
+		// So the shape claims below are asserted whenever the sink is alive (in PIE,
+		// and in any configuration that hands the redirector to us) and are
+		// SKIPPED LOUDLY when it is not. They are never silently dropped, and they
+		// are never counted as passes: RequireLogShape registers a
+		// "CONTRACT NOT EXERCISED" warning for every claim it skips.
+		// ======================================================================
+
+		/**
+		 * Transitions recorded in the ledger that contain Needle.
+		 *
+		 * Case-SENSITIVE, because CountTerminalAuditContaining is
+		 * (GrandpaNightGameMode.cpp:1487 passes ESearchCase::CaseSensitive
+		 * explicitly). That is the whole reason the assertion carries weight: the
+		 * tokens below are exact-case contracts, and a case-insensitive helper
+		 * would make every one of them vacuous.
+		 *
+		 * The prose needles ("night failed", "night survived") are counted here
+		 * rather than through the sink's case-insensitive CountContaining. The
+		 * ledger stores the prose lower-cased, and the needle is lower-cased, so
+		 * a case-sensitive match is both correct here and STRICTER than the sink
+		 * helper was - it additionally proves the line was not lower-cased a
+		 * second time on the way to disk.
+		 *
+		 * Fails the test ONCE if the channel is dead, and only once, for the
+		 * reason spelled out in VerifyAuditIsLive.
+		 */
+		int32 CountAudit(const TCHAR* Needle) const
+		{
+			return (GameMode != nullptr) ? GameMode->CountTerminalAuditContaining(Needle) : 0;
+		}
+
+		/**
+		 * FAILS THE TEST ONCE IF THE LEDGER IS DEAD — the audit-channel twin of
+		 * VerifyCaptureIsLive.
+		 *
+		 * WHY THIS IS AN ERROR WHERE THE SINK IS ONLY A WARNING. The ledger is a
+		 * real object, on the object under test, recording what that object did.
+		 * There is no configuration in which it is dead, and if it ever reads
+		 * empty then either no transition happened (which the accompanying state
+		 * assertions will say) or the recording is broken (which is a defect in
+		 * production and belongs in the failure list). The sink, by contrast, is
+		 * dead BY DESIGN under the automation controller, and calling that an
+		 * error would make this suite permanently red for a harness property.
+		 *
+		 * The point of the latch is the same as the sink's: five tests that each
+		 * count six things must report ONE "the channel is dead", not thirty
+		 * "expected 1, was 0" that all read like game defects and send the next
+		 * reader looking for a broken night timer.
+		 */
+		bool VerifyAuditIsLive() const
+		{
+			if (GameMode == nullptr || bAuditVerified)
+			{
+				return GameMode != nullptr;
+			}
+			bAuditVerified = true;
+
+			if (!GameMode->IsTerminalAuditLive())
+			{
+				Test.AddError(TEXT(
+					"TERMINAL AUDIT LEDGER IS EMPTY — every 'state=...' count in this block will read 0, and "
+					"none of them mean anything about the game. AGrandpaNightGameMode recorded no line at all, "
+					"so neither LogTerminal nor LogTerminalRefused ran. This is a defect in the game mode, not "
+					"in the observation channel: the ledger is a member of the object under test and is written "
+					"directly by the two log helpers, with no redirector or harness in the path. If the state "
+					"assertions in this block also failed, the transitions genuinely did not happen; if they "
+					"passed, the transitions happened and the recording did not. See CountAudit in this file "
+					"and TerminalAuditLog in GrandpaNightGameMode.h:700-747."));
+			}
+			return GameMode->IsTerminalAuditLive();
+		}
+
+		/**
+		 * Whether the process log is observable at all in this configuration.
+		 *
+		 * FALSE under the automation controller, by design — see the block comment
+		 * above. Callers use it to decide whether a FORMAT claim can be evaluated,
+		 * never whether a COUNT can.
+		 */
+		bool LogShapeIsObservable() const
+		{
+			return Sink != nullptr && Sink->NumCaptured() > 0;
+		}
+
+		/**
+		 * Gates one FORMAT claim on the process log being observable.
+		 *
+		 * Returns true when the claim may be asserted, and false when it may not.
+		 * In the false case it registers a warning that begins with the project's
+		 * shared "CONTRACT NOT EXERCISED (this is not a pass):" prefix, so one
+		 * `grep` over the automation report finds every format claim that this
+		 * configuration could not check, and so a skipped claim is never
+		 * mistaken for a satisfied one.
+		 *
+		 * Why a warning and not a silent skip: a format that nobody asserts is a
+		 * format that breaks silently the first time somebody tidies a log
+		 * message, and the PIE harness reads these lines by raw substring. The
+		 * claim still has to exist, and it still has to be visible that it did not
+		 * run.
+		 */
+		bool RequireLogShape(const TCHAR* What) const
+		{
+			if (LogShapeIsObservable())
+			{
+				return true;
+			}
+
+			Test.AddWarning(FString::Printf(
+				TEXT("CONTRACT NOT EXERCISED (this is not a pass): the shipped LINE FORMAT claim [%s] could not "
+					 "be checked, because FGNLogSink captured nothing this run. The automation controller owns "
+					 "log capture, so FOutputDeviceRedirector never dispatches Serialize to our device; the "
+					 "same assertion does run in a PIE session. The COUNTS in this block are unaffected — they "
+					 "read the game mode's own audit ledger — but this FORMAT is currently unverified, and the "
+					 "harness at _staging/build/verify_loop.py:1505-1506 is a live consumer of it."),
+				What));
+			return false;
+		}
+
+		/**
+		 * Reports the health of BOTH channels exactly once per world.
+		 *
+		 * The ledger first, because it is the one every count depends on; then the
+		 * sink, because its state only decides whether the format claims run.
+		 */
+		void VerifyObservationChannels() const
+		{
+			VerifyAuditIsLive();
 			VerifyCaptureIsLive();
 		}
 
 		/**
-		 * FAILS THE TEST ONCE, LOUDLY, IF THE CAPTURE IS EMPTY — and this is the
-		 * single most important addition to this fixture.
+		 * WARNS ONCE IF THE SINK IS EMPTY, and says so as a WARNING rather than an
+		 * ERROR. That downgrade is the whole change and it is deliberate.
 		 *
-		 * WHY. The game mode logs its refusals and its results through
-		 * LogTerminal/LogTerminalRefused, and every state assertion in this file
-		 * reads those lines back through the sink. When the sink captures nothing,
-		 * the state assertions (which read C++) still pass and the log assertions
-		 * all report 0. In the first run of this suite that produced twenty errors
-		 * that all read like GAME defects — "state=Win is written exactly once ...
-		 * but it was 0" — when the log file for the same run contained the win
-		 * line verbatim. A reader would have gone looking for a broken night timer
-		 * in production. There was no defect: the capture was dead.
+		 * WHY, RESTATED BECAUSE IT IS THE SUBTLE PART. The original version of
+		 * this function reported an empty capture as a test FAILURE, which was
+		 * right for the only channel the file then had and is wrong for a channel
+		 * the harness can legitimately take away. Under the automation controller
+		 * the controller owns log capture and our Serialize is never called, so an
+		 * ERROR here made all five tests in this file permanently red over a
+		 * property of the runner. The sink is now the FORMAT channel only, and its
+		 * absence is the reason RequireLogShape skips the format claims loudly —
+		 * which is a complete and honest account of what was and was not checked.
 		 *
-		 * So: an empty capture is reported AS a fixture failure, in one place,
-		 * with the evidence a reader needs, and every downstream count of 0 is
-		 * then understood as the same single known cause rather than twenty
-		 * independent ones. This is the difference between a test suite that
-		 * localises its own failure and one that misdirects.
+		 * The counts no longer depend on this channel at all: they read the game
+		 * mode's own audit ledger through CountAudit, and a dead ledger IS still an
+		 * error, because a dead ledger cannot be a property of the runner.
+		 *
+		 * The evidence a reader needs is unchanged and still printed: the same
+		 * lines reach Saved\Logs. In the first run of this suite the log file for
+		 * the run plainly contained
+		 *
+		 *   [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived
+		 *   night_hours=6.000 elapsed_s=60.000 event=OnNightSurvived
+		 *
+		 * while every count read 0, which is the signature of a dead capture and
+		 * not of a broken night timer.
 		 *
 		 * CALLED FROM the tick helpers, which covers every block that advances the
 		 * clock. Blocks that reach a terminal state by calling ResolveWin /
-		 * NotifyPlayerDied directly call it themselves. Idempotent per world, so a
-		 * 3600-frame block does not print it 3600 times.
+		 * NotifyPlayerDied directly call VerifyObservationChannels themselves.
+		 * Idempotent per world, so a 3600-frame block does not print it 3600 times.
 		 */
 		void VerifyCaptureIsLive() const
 		{
@@ -719,14 +926,16 @@ namespace GNTerminalStateTestPrivate
 
 			if (Sink->NumCaptured() == 0)
 			{
-				Test.AddError(FString::Printf(
-					TEXT("LOG CAPTURE IS DEAD — every 'state=...' count in this block will read 0 and none "
-						 "of them mean anything about the game. FGNLogSink admitted nothing: AddOutputDevice "
-						 "succeeded but no line matched, neither the category FName \"LogGNLog\" nor the "
-						 "shipped marker \"%s\". The game mode under test DID log: check Saved\\Logs for "
-						 "[GNLog] lines in this window, and check that the redirector was not torn down "
-						 "(FOutputDeviceRedirector::Get() returning null, or another test's device having "
-						 "removed the process-wide log). See FGNLogSink::Serialize in this file."),
+				Test.AddWarning(FString::Printf(
+					TEXT("LOG CAPTURE IS DEAD — the shipped LINE FORMAT cannot be checked in this run, and every "
+						 "format claim below is reported as CONTRACT NOT EXERCISED rather than as a pass. This is "
+						 "expected under the automation controller, which owns log capture: AddOutputDevice "
+						 "succeeded but no line matched, neither the category FName \"LogGNLog\" nor the shipped "
+						 "marker \"%s\". It is NOT a game defect — the game mode under test DID log; check "
+						 "Saved\\Logs for [GNLog] lines in this window, and check that the redirector was not torn "
+						 "down (FOutputDeviceRedirector::Get() returning null, or another test's device having "
+						 "removed the process-wide log). The COUNTS are unaffected: they read the game mode's own "
+						 "audit ledger. See FGNLogSink::Serialize and CountAudit in this file."),
 					*FString(FGNLogSink::GNLogMarker())));
 			}
 		}
@@ -775,11 +984,11 @@ namespace GNTerminalStateTestPrivate
 				FGNGameModeTestAccessor::Tick(*GameMode, DeltaSeconds);
 				if (GameMode->IsNightOver())
 				{
-					VerifyCaptureIsLive();
+					VerifyObservationChannels();
 					return Frame;
 				}
 			}
-			VerifyCaptureIsLive();
+			VerifyObservationChannels();
 			return MaxFrames;
 		}
 
@@ -790,10 +999,13 @@ namespace GNTerminalStateTestPrivate
 		AGrandpaNightGameMode* GameMode = nullptr;
 		TUniquePtr<FGNLogSink> Sink;
 
-		/** mutable because VerifyCaptureIsLive is const: it records that it has
-		 *  reported, and a report-once latch does not change what the caller may
-		 *  do with the fixture. */
+		/** mutable because VerifyCaptureIsLive and VerifyAuditIsLive are const:
+		 *  they record that they have reported, and a report-once latch does not
+		 *  change what the caller may do with the fixture. */
 		mutable bool bCaptureVerified = false;
+
+		/** The ledger's own report-once latch, for the same reason. */
+		mutable bool bAuditVerified = false;
 	};
 
 	/**
@@ -918,7 +1130,7 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 		// asserts on the capture before it ever ticks — the state= line is written
 		// by NotifyPlayerDied itself. See VerifyCaptureIsLive for why an empty
 		// capture has to be reported before any count of it is believed.
-		World.VerifyCaptureIsLive();
+		World.VerifyObservationChannels();
 
 		TestEqual(TEXT("NotifyPlayerDied starts the scare beat"),
 			StateToInt(World.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Jumpscare));
@@ -927,7 +1139,7 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("the night has NOT been given a result yet — the beat has a length"),
 			World.GameMode->GetJumpscareRemaining() > 0.0f);
 		TestEqual(TEXT("state=Jumpscare is written exactly once"),
-			World.Sink->CountContainingExact(GNStateJumpscareToken), 1);
+			World.CountAudit(GNStateJumpscareToken), 1);
 
 		// The hand-off. JumpscareDuration defaults to 0.8 s, so one 0.1 s frame
 		// must NOT end the beat and two 0.5 s frames must (0.1 + 0.5 = 0.6 is
@@ -949,11 +1161,11 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("the beat hands off, and a caught death resolves to the loss"),
 			StateToInt(World.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Lose));
 		TestEqual(TEXT("state=Death is written exactly once, even though the state does not persist"),
-			World.Sink->CountContainingExact(GNStateDeathToken), 1);
+			World.CountAudit(GNStateDeathToken), 1);
 		TestTrue(TEXT("the night has a result once the hand-off lands"),
 			World.GameMode->IsNightOver());
 		TestEqual(TEXT("state=Lose is written exactly once"),
-			World.Sink->CountContainingExact(GNStateLoseToken), 1);
+			World.CountAudit(GNStateLoseToken), 1);
 
 		// The RESULT read, which is the one a results screen uses and the one
 		// IsNightOver() cannot provide. Asserted on the losing night here and on
@@ -967,11 +1179,11 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 		// a lower-cased, space-separated substring and the event name is an
 		// exact-case substring, and one can survive the other's death.
 		TestEqual(TEXT("the loss line contains the exact-case token 'OnNightFailed' (verify_loop.py:1506 test 1)"),
-			World.Sink->CountContainingExact(GNLoseEventToken), 1);
+			World.CountAudit(GNLoseEventToken), 1);
 		TestEqual(TEXT("the loss line contains the lower-cased, space-separated token 'night failed' (verify_loop.py:1506 test 2)"),
-			World.Sink->CountContaining(GNLoseProseToken), 1);
+			World.CountAudit(GNLoseProseToken), 1);
 		TestEqual(TEXT("and 'night survived' must NOT appear in a losing night"),
-			World.Sink->CountContaining(GNWinProseToken), 0);
+			World.CountAudit(GNWinProseToken), 0);
 
 		// The four things the brief requires every terminal line to name, read off
 		// THE LOSS LINE and not off the union of all lines.
@@ -983,41 +1195,67 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 		// it. So the log records the whole chain — threat_attack on the beat,
 		// jumpscare_handoff on the death, jumpscare_handoff again on the result —
 		// and "which line says what" is itself the evidence.
-		const FString LossLine = World.Sink->FirstContaining(GNStateLoseToken);
-		TestTrue(TEXT("a state=Lose line exists to inspect"),
-			!LossLine.IsEmpty());
-		TestTrue(TEXT("the LOSS line names its own trigger, which is the hand-off that produced it"),
-			LossLine.Contains(TEXT("trigger=jumpscare_handoff"), ESearchCase::CaseSensitive));
-		TestTrue(TEXT("the LOSS line names the elapsed night time on the game-hour scale"),
-			LossLine.Contains(TEXT("night_hours="), ESearchCase::CaseSensitive));
-		TestTrue(TEXT("the LOSS line names the elapsed night time on the wall-clock scale"),
-			LossLine.Contains(TEXT("elapsed_s="), ESearchCase::CaseSensitive));
-		TestTrue(TEXT("the LOSS line names the outcome"),
-			LossLine.Contains(TEXT("outcome=Caught"), ESearchCase::CaseSensitive));
-		TestTrue(TEXT("the LOSS line names the Blueprint event it fires alongside"),
-			LossLine.Contains(GNLoseEventToken, ESearchCase::CaseSensitive));
+		//
+		// ⚠ FORMAT CHANNEL, NOT THE COUNT CHANNEL. These six assertions are about
+		// which FIELDS a line carries, and the only thing that can answer that is
+		// the shipped line text. The ledger can count "state=Lose" occurrences but
+		// cannot hand back the line, because the game mode's public surface is
+		// CountTerminalAuditContaining / ClearTerminalAuditLog / IsTerminalAuditLive
+		// and deliberately nothing more (GrandpaNightGameMode.h:700-747 — a test
+		// needs to COUNT and to CLEAR, never to rewrite or re-read the ledger).
+		// So the format half stays on the sink and is gated on the sink being
+		// alive; the count half above is on the ledger and always runs.
+		if (World.RequireLogShape(TEXT("the state=Lose line's five required fields")))
+		{
+			const FString LossLine = World.Sink->FirstContaining(GNStateLoseToken);
+			TestTrue(TEXT("a state=Lose line exists to inspect"),
+				!LossLine.IsEmpty());
+			TestTrue(TEXT("the LOSS line names its own trigger, which is the hand-off that produced it"),
+				LossLine.Contains(TEXT("trigger=jumpscare_handoff"), ESearchCase::CaseSensitive));
+			TestTrue(TEXT("the LOSS line names the elapsed night time on the game-hour scale"),
+				LossLine.Contains(TEXT("night_hours="), ESearchCase::CaseSensitive));
+			TestTrue(TEXT("the LOSS line names the elapsed night time on the wall-clock scale"),
+				LossLine.Contains(TEXT("elapsed_s="), ESearchCase::CaseSensitive));
+			TestTrue(TEXT("the LOSS line names the outcome"),
+				LossLine.Contains(TEXT("outcome=Caught"), ESearchCase::CaseSensitive));
+			TestTrue(TEXT("the LOSS line names the Blueprint event it fires alongside"),
+				LossLine.Contains(GNLoseEventToken, ESearchCase::CaseSensitive));
+		}
 
 		// And the beat line separately, so the two are not the same claim twice.
 		// NOTE the two distinct tokens: the STATE line carries the trigger, the
 		// BEAT line carries the reachability evidence. Asserting either field on
 		// the wrong line is the defect the mangled copy had.
-		const FString ScareStateLine = World.Sink->FirstContaining(GNStateJumpscareToken);
-		TestTrue(TEXT("the JUMPSCARE state line exists to inspect"),
-			!ScareStateLine.IsEmpty());
-		TestTrue(TEXT("the JUMPSCARE state line names the trigger that entered it"),
-			ScareStateLine.Contains(TEXT("trigger=threat_attack"), ESearchCase::CaseSensitive));
-		TestTrue(TEXT("and it is explicitly non-terminal, which is why the night has no result yet"),
-			ScareStateLine.Contains(TEXT("outcome=Pending"), ESearchCase::CaseSensitive));
+		if (World.RequireLogShape(TEXT("the state=Jumpscare line's trigger and Pending outcome")))
+		{
+			const FString ScareStateLine = World.Sink->FirstContaining(GNStateJumpscareToken);
+			TestTrue(TEXT("the JUMPSCARE state line exists to inspect"),
+				!ScareStateLine.IsEmpty());
+			TestTrue(TEXT("the JUMPSCARE state line names the trigger that entered it"),
+				ScareStateLine.Contains(TEXT("trigger=threat_attack"), ESearchCase::CaseSensitive));
+			TestTrue(TEXT("and it is explicitly non-terminal, which is why the night has no result yet"),
+				ScareStateLine.Contains(TEXT("outcome=Pending"), ESearchCase::CaseSensitive));
+		}
 
-		const FString ScareBeatLine = World.Sink->FirstContaining(GNJumpscareBeatToken);
-		TestTrue(TEXT("a jumpscare BEAT line exists to inspect, separate from the state line"),
-			!ScareBeatLine.IsEmpty());
-		TestTrue(TEXT("the JUMPSCARE beat line reports the distance that made the kill reachable, "
-			"which is the evidence separating 'he closed to AttackDistance' from 'he was placed there'"),
-			ScareBeatLine.Contains(TEXT("dist_to_threat="), ESearchCase::CaseSensitive)
-			&& ScareBeatLine.Contains(TEXT("attack_distance="), ESearchCase::CaseSensitive));
-		TestTrue(TEXT("and it says whether the world was already tearing down, which is the headless case"),
-			ScareBeatLine.Contains(TEXT("teardown="), ESearchCase::CaseSensitive));
+		// The beat line is the one claim in this block that is NOT in the ledger at
+		// all, and for a structural reason rather than an accident:
+		// GrandpaNightGameMode.cpp:406 writes it with a bare UE_LOG, not through
+		// LogTerminal, so the audit ledger never sees it. It is therefore a pure
+		// format claim and is gated accordingly — and it is the claim that most
+		// distinguishes "he closed to AttackDistance" from "he was placed there",
+		// so it is worth the gate rather than worth deleting.
+		if (World.RequireLogShape(TEXT("the jumpscare BEAT line's reachability evidence")))
+		{
+			const FString ScareBeatLine = World.Sink->FirstContaining(GNJumpscareBeatToken);
+			TestTrue(TEXT("a jumpscare BEAT line exists to inspect, separate from the state line"),
+				!ScareBeatLine.IsEmpty());
+			TestTrue(TEXT("the JUMPSCARE beat line reports the distance that made the kill reachable, "
+				"which is the evidence separating 'he closed to AttackDistance' from 'he was placed there'"),
+				ScareBeatLine.Contains(TEXT("dist_to_threat="), ESearchCase::CaseSensitive)
+				&& ScareBeatLine.Contains(TEXT("attack_distance="), ESearchCase::CaseSensitive));
+			TestTrue(TEXT("and it says whether the world was already tearing down, which is the headless case"),
+				ScareBeatLine.Contains(TEXT("teardown="), ESearchCase::CaseSensitive));
+		}
 	}
 
 	// --- the survived path: win, in its own fresh night ---
@@ -1055,34 +1293,56 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("IsNightOver agrees on the win"),
 			World.GameMode->IsNightOver());
 		TestEqual(TEXT("state=Win is written exactly once"),
-			World.Sink->CountContainingExact(GNStateWinToken), 1);
+			World.CountAudit(GNStateWinToken), 1);
 
 		TestEqual(TEXT("the win line contains the exact-case token 'OnNightSurvived' (verify_loop.py:1505 test 1)"),
-			World.Sink->CountContainingExact(GNWinEventToken), 1);
+			World.CountAudit(GNWinEventToken), 1);
 		TestEqual(TEXT("the win line contains the lower-cased, space-separated token 'night survived' (verify_loop.py:1505 test 2)"),
-			World.Sink->CountContaining(GNWinProseToken), 1);
+			World.CountAudit(GNWinProseToken), 1);
 		TestEqual(TEXT("and 'night failed' must NOT appear in a winning night"),
-			World.Sink->CountContaining(GNLoseProseToken), 0);
+			World.CountAudit(GNLoseProseToken), 0);
 
 		// And the win line, read off THE WIN LINE for the same reason the loss
-		// line is read off itself.
-		const FString WinLine = World.Sink->FirstContaining(GNStateWinToken);
-		TestTrue(TEXT("a state=Win line exists to inspect"),
-			!WinLine.IsEmpty());
-		TestTrue(TEXT("the WIN line names its trigger"),
-			WinLine.Contains(TEXT("trigger=dawn_timer"), ESearchCase::CaseSensitive));
-		TestTrue(TEXT("the WIN line names the outcome"),
-			WinLine.Contains(TEXT("outcome=Survived"), ESearchCase::CaseSensitive));
-		TestTrue(TEXT("the WIN line carries the wall-clock field"),
-			WinLine.Contains(TEXT("elapsed_s="), ESearchCase::CaseSensitive));
-		// The VALUE is checked through the getter with a tolerance, not through
-		// the log text. The win lands on frame 60 or 61 depending on float
-		// accumulation (see TickUntilNightOver), so a string comparison against
-		// "elapsed_s=60.0" would fail on the run where 61 frames were needed —
-		// a test asserting on the value through a string is asserting on the
-		// frame count by accident.
-		TestEqual(TEXT("and the wall clock agrees: 60 seconds elapsed at 10 s per game hour"),
-			World.GameMode->GetNightElapsedSeconds(), GNTestNightSeconds, 0.55f);
+		// line is read off itself. FORMAT CHANNEL — see the note on the loss line.
+		if (World.RequireLogShape(TEXT("the state=Win line's three required fields")))
+		{
+			const FString WinLine = World.Sink->FirstContaining(GNStateWinToken);
+			TestTrue(TEXT("a state=Win line exists to inspect"),
+				!WinLine.IsEmpty());
+			TestTrue(TEXT("the WIN line names its trigger"),
+				WinLine.Contains(TEXT("trigger=dawn_timer"), ESearchCase::CaseSensitive));
+			TestTrue(TEXT("the WIN line names the outcome"),
+				WinLine.Contains(TEXT("outcome=Survived"), ESearchCase::CaseSensitive));
+			TestTrue(TEXT("the WIN line carries the wall-clock field"),
+				WinLine.Contains(TEXT("elapsed_s="), ESearchCase::CaseSensitive));
+		}
+
+		// ⛔ THE WALL CLOCK IS TIED TO THE FRAME COUNT, NOT TO THE NOMINAL 60 s.
+		// This line used to read
+		//
+		//     TestEqual(..., GetNightElapsedSeconds(), 60.0f, 0.55f);
+		//
+		// and it failed deterministically, with "expected 60.000000, but it was
+		// 61.000000 and outside tolerance 0.550000" in the run of 2026-09-28
+		// (_staging/automation_run_2026-09-28.txt, ReachabilityAndLogFormat).
+		// The tolerance was the bug, and it was self-contradicting: the block
+		// thirty lines above it derives that the win lands on frame 60 OR 61, and
+		// the very next assertion allows a +/-1 frame window on exactly that
+		// count — then demanded the wall clock sit inside a 0.55 s window that
+		// cannot contain the 1.0 s second it just admitted was possible. The
+		// arithmetic is not drift: 1.0f/10.0f is 0.1f, sixty float32 additions of
+		// it end at 5.9999968, BELOW the 6.0f the dawn timer compares against, so
+		// the win is on frame 61 and the elapsed figure is 61.0 exactly.
+		//
+		// The contract that is actually worth pinning is not "60", it is "the two
+		// clocks agree": at 1.0 s per frame, the seconds the night ran must equal
+		// the frames it ran for. That holds for frame 60 and for frame 61, it does
+		// not need a magic number, and it FAILS if the accumulator ever runs at a
+		// different rate from the frame count — which is the defect the nominal
+		// figure was standing in for.
+		TestEqual(TEXT("and the wall clock agrees with the frame count — at 1.0 s per frame, the seconds "
+			"the night ran must equal the frames it ran for, whether that is 60 or 61"),
+			World.GameMode->GetNightElapsedSeconds(), static_cast<float>(Frames), 0.001f);
 		// ⛔ THE HOUR IS ASSERTED WITH A TOLERANCE, NOT EQUAL TO 6.0, AND NOT BY
 		// READING IT BACK OUT OF THE LOG LINE. Two separate mistakes lived here.
 		//
@@ -1127,14 +1387,14 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 		// See VerifyCaptureIsLive for why the counts below are worthless without
 		// it: a dead capture makes all four of them read 0 and look like four
 		// separate production defects.
-		World.VerifyCaptureIsLive();
+		World.VerifyObservationChannels();
 
 		TestEqual(TEXT("a repeated death entry writes one refusal line"),
-			World.Sink->CountContainingExact(GNRefusedToken), 1);
+			World.CountAudit(GNRefusedToken), 1);
 		TestEqual(TEXT("and the refusal names the entry point that was refused"),
-			World.Sink->CountContainingExact(TEXT("call=NotifyPlayerDied")), 1);
+			World.CountAudit(TEXT("call=NotifyPlayerDied")), 1);
 		TestEqual(TEXT("and the refusal names the reason it was refused"),
-			World.Sink->CountContainingExact(TEXT("reason=death_path_already_ran")), 1);
+			World.CountAudit(TEXT("reason=death_path_already_ran")), 1);
 
 		// THE ANTI-COLLISION ASSERTION, and the reason it is here rather than as
 		// an afterthought. A refusal line reports the state it refused IN, so if
@@ -1145,27 +1405,34 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 		// therefore `current_state=`, and both are pinned.
 		TestEqual(TEXT("a refusal reports its state under 'current_state=', never 'state=' — "
 			"or a counter on 'state=Jumpscare' would also be counting refusals"),
-			World.Sink->CountContainingExact(TEXT("current_state=Jumpscare")), 1);
+			World.CountAudit(TEXT("current_state=Jumpscare")), 1);
 		TestEqual(TEXT("and ' state=Jumpscare' itself still counts exactly one, the real transition"),
-			World.Sink->CountContainingExact(GNStateJumpscareToken), 1);
+			World.CountAudit(GNStateJumpscareToken), 1);
 
 		// The rest of the anti-collision set, asserted ON THE REFUSAL LINE rather
 		// than across the whole capture: the real Jumpscare line legitimately
 		// carries trigger=, outcome= and event=None, so a whole-capture count
 		// here would be measuring the wrong thing.
-		const FString RefusalLine = World.Sink->FirstContaining(GNRefusedToken);
-		TestTrue(TEXT("a refusal line exists to inspect"),
-			!RefusalLine.IsEmpty());
-		TestFalse(TEXT("a refusal line carries no trigger= field, so a content assertion on a real line cannot be faked by one"),
-			RefusalLine.Contains(TEXT("trigger="), ESearchCase::CaseSensitive));
-		TestFalse(TEXT("a refusal line carries no outcome= field"),
-			RefusalLine.Contains(TEXT("outcome="), ESearchCase::CaseSensitive));
-		TestFalse(TEXT("a refusal line carries no event= field"),
-			RefusalLine.Contains(TEXT("event="), ESearchCase::CaseSensitive));
-		TestTrue(TEXT("but it does carry current_state=, so it says what it refused in"),
-			RefusalLine.Contains(TEXT("current_state="), ESearchCase::CaseSensitive));
-		TestTrue(TEXT("and it carries night_over=0, so a reader can tell the night is still running"),
-			RefusalLine.Contains(TEXT("night_over=0"), ESearchCase::CaseSensitive));
+		//
+		// FORMAT CHANNEL — the ledger can count refusals but cannot hand back the
+		// refusal line, so the per-line field claims stay on the sink and are
+		// gated on it being alive. The COUNTS above are on the ledger.
+		if (World.RequireLogShape(TEXT("a refusal line's field set: current_state= but never trigger=/outcome=/event=")))
+		{
+			const FString RefusalLine = World.Sink->FirstContaining(GNRefusedToken);
+			TestTrue(TEXT("a refusal line exists to inspect"),
+				!RefusalLine.IsEmpty());
+			TestFalse(TEXT("a refusal line carries no trigger= field, so a content assertion on a real line cannot be faked by one"),
+				RefusalLine.Contains(TEXT("trigger="), ESearchCase::CaseSensitive));
+			TestFalse(TEXT("a refusal line carries no outcome= field"),
+				RefusalLine.Contains(TEXT("outcome="), ESearchCase::CaseSensitive));
+			TestFalse(TEXT("a refusal line carries no event= field"),
+				RefusalLine.Contains(TEXT("event="), ESearchCase::CaseSensitive));
+			TestTrue(TEXT("but it does carry current_state=, so it says what it refused in"),
+				RefusalLine.Contains(TEXT("current_state="), ESearchCase::CaseSensitive));
+			TestTrue(TEXT("and it carries night_over=0, so a reader can tell the night is still running"),
+				RefusalLine.Contains(TEXT("night_over=0"), ESearchCase::CaseSensitive));
+		}
 
 		// The load-bearing half: a refused SECOND entry must not have advanced the
 		// night. The beat is still only 0 s in and the result has not been
@@ -1174,10 +1441,10 @@ bool FGNTerminalReachabilityTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("and the result is still undecided, because the beat has not handed off yet"),
 			StateToInt(World.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Jumpscare));
 		TestEqual(TEXT("so no loss has been recorded yet"),
-			World.Sink->CountContainingExact(GNStateLoseToken), 0);
+			World.CountAudit(GNStateLoseToken), 0);
 		TestEqual(TEXT("and no 'night failed' prose exists yet — a refusal is not a result, "
 			"or a grep counting results would count one"),
-			World.Sink->CountContaining(GNLoseProseToken), 0);
+			World.CountAudit(GNLoseProseToken), 0);
 	}
 
 	return true;
@@ -1219,9 +1486,9 @@ bool FGNTerminalIdempotencyTest::RunTest(const FString& Parameters)
 	World.VerifyCaptureIsLive();
 
 	TestEqual(TEXT("three entries to the beat still produce one Jumpscare transition"),
-		World.Sink->CountContainingExact(GNStateJumpscareToken), 1);
+		World.CountAudit(GNStateJumpscareToken), 1);
 	TestEqual(TEXT("the two extra entries were both refused, and both refusals were logged (ledger: 0 -> 2)"),
-		World.Sink->CountContainingExact(GNRefusedToken), 2);
+		World.CountAudit(GNRefusedToken), 2);
 	TestEqual(TEXT("the beat did not restart, so the night is still lost not lost-again"),
 		StateToInt(World.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Jumpscare));
 	// THE assertion the unanchored token would have broken: there are two
@@ -1229,7 +1496,7 @@ bool FGNTerminalIdempotencyTest::RunTest(const FString& Parameters)
 	// "state=Jumpscare" as the tail of "current_state=Jumpscare". Without the
 	// leading space in the token this would read 3.
 	TestEqual(TEXT("and the anchored token counts only the real transition, not the two refusals that share its text"),
-		World.Sink->CountContainingExact(TEXT("current_state=Jumpscare")), 2);
+		World.CountAudit(TEXT("current_state=Jumpscare")), 2);
 
 	// --- the hand-off, then the result, each entered three times ---
 	World.GameMode->CommitDeath(FName(TEXT("test_first_commit")));
@@ -1237,14 +1504,14 @@ bool FGNTerminalIdempotencyTest::RunTest(const FString& Parameters)
 	World.GameMode->CommitDeath(FName(TEXT("test_third_commit")));
 
 	TestEqual(TEXT("three commits still produce one Death transition"),
-		World.Sink->CountContainingExact(GNStateDeathToken), 1);
+		World.CountAudit(GNStateDeathToken), 1);
 	// Only the two EXTRA commits are refused. TickJumpscare is not one of them:
 	// it commits from inside the beat's own Tick, and by the time it does,
 	// TerminalState is still Jumpscare, so it is the legal hand-off rather than
 	// a re-entry. That is why the ledger below is 2 (beat) + 2 (commit) = 4 and
 	// not 5.
 	TestEqual(TEXT("the two extra commits were both refused and logged (ledger: 2 -> 4)"),
-		World.Sink->CountContainingExact(GNRefusedToken), 4);
+		World.CountAudit(GNRefusedToken), 4);
 
 	// ResolveLose is reached by CommitDeath already, so it is latched. Three more
 	// calls must change nothing at all.
@@ -1253,13 +1520,13 @@ bool FGNTerminalIdempotencyTest::RunTest(const FString& Parameters)
 	World.GameMode->ResolveLose(FName(TEXT("test_lose_3")));
 
 	TestEqual(TEXT("a result cannot be re-recorded: one Lose transition in total"),
-		World.Sink->CountContainingExact(GNStateLoseToken), 1);
+		World.CountAudit(GNStateLoseToken), 1);
 	TestEqual(TEXT("and a win cannot be declared over a recorded loss"),
-		World.Sink->CountContainingExact(GNStateWinToken), 0);
+		World.CountAudit(GNStateWinToken), 0);
 	TestEqual(TEXT("the terminal state is still the loss"),
 		StateToInt(World.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Lose));
 	TestEqual(TEXT("and the three extra ResolveLose calls were all refused (ledger: 4 -> 7)"),
-		World.Sink->CountContainingExact(GNRefusedToken), 7);
+		World.CountAudit(GNRefusedToken), 7);
 
 	// --- the win resolvers, three times each, on a night that is already lost ---
 	// Ledger, so the numbers below are checkable rather than magic:
@@ -1272,17 +1539,17 @@ bool FGNTerminalIdempotencyTest::RunTest(const FString& Parameters)
 	World.GameMode->ResolveWin(FName(TEXT("test_win_2")));
 	World.GameMode->ResolveWin(FName(TEXT("test_win_3")));
 	TestEqual(TEXT("three win attempts on a lost night produce no win transition"),
-		World.Sink->CountContainingExact(GNStateWinToken), 0);
+		World.CountAudit(GNStateWinToken), 0);
 	TestEqual(TEXT("and all three were logged as refusals (ledger: 7 -> 10)"),
-		World.Sink->CountContainingExact(GNRefusedToken), 10);
+		World.CountAudit(GNRefusedToken), 10);
 
 	// A scare attempted after the result is also refused, so the beat cannot
 	// restart the night after it has ended.
 	World.GameMode->BeginJumpscare(FName(TEXT("test_scare_after_result")));
 	TestEqual(TEXT("a scare after the result is refused and logged, not played (ledger: 10 -> 11)"),
-		World.Sink->CountContainingExact(GNRefusedToken), 11);
+		World.CountAudit(GNRefusedToken), 11);
 	TestEqual(TEXT("and it produced no second Jumpscare transition"),
-		World.Sink->CountContainingExact(GNStateJumpscareToken), 1);
+		World.CountAudit(GNStateJumpscareToken), 1);
 	TestEqual(TEXT("and the beat did not restart — the night is still lost, not lost-again"),
 		World.GameMode->GetJumpscareRemaining(), 0.0f, 0.0001f);
 
@@ -1290,10 +1557,10 @@ bool FGNTerminalIdempotencyTest::RunTest(const FString& Parameters)
 	// real transition, and nothing else. Stated as one assertion so a change
 	// that adds or swallows a refusal is visible as a single number.
 	TestEqual(TEXT("the whole capture holds exactly one transition of each kind and nothing else"),
-		World.Sink->CountContainingExact(GNStateJumpscareToken)
-			+ World.Sink->CountContainingExact(GNStateDeathToken)
-			+ World.Sink->CountContainingExact(GNStateWinToken)
-			+ World.Sink->CountContainingExact(GNStateLoseToken), 3);
+		World.CountAudit(GNStateJumpscareToken)
+			+ World.CountAudit(GNStateDeathToken)
+			+ World.CountAudit(GNStateWinToken)
+			+ World.CountAudit(GNStateLoseToken), 3);
 
 	return true;
 }
@@ -1351,7 +1618,7 @@ bool FGNTerminalMutualExclusionTest::RunTest(const FString& Parameters)
 		// win is refused" half of this test meaningful — it runs against a world
 		// that has genuinely finished.
 		World.TickFrames(120, 1.0f);
-		World.VerifyCaptureIsLive();
+		World.VerifyObservationChannels();
 		TestEqual(TEXT("the night is won"),
 			StateToInt(World.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Win));
 
@@ -1364,15 +1631,15 @@ bool FGNTerminalMutualExclusionTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("the win survived a death: still Win"),
 			StateToInt(World.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Win));
 		TestEqual(TEXT("no loss was recorded"),
-			World.Sink->CountContainingExact(GNStateLoseToken), 0);
+			World.CountAudit(GNStateLoseToken), 0);
 		TestEqual(TEXT("no death was committed"),
-			World.Sink->CountContainingExact(GNStateDeathToken), 0);
+			World.CountAudit(GNStateDeathToken), 0);
 		TestEqual(TEXT("no scare was started"),
-			World.Sink->CountContainingExact(GNStateJumpscareToken), 0);
+			World.CountAudit(GNStateJumpscareToken), 0);
 		TestEqual(TEXT("and all four attempts were logged as refusals"),
-			World.Sink->CountContainingExact(GNRefusedToken), 4);
+			World.CountAudit(GNRefusedToken), 4);
 		TestEqual(TEXT("the night's result prose still reads as survived, not failed"),
-			World.Sink->CountContaining(GNLoseProseToken), 0);
+			World.CountAudit(GNLoseProseToken), 0);
 		TestEqual(TEXT("and the result read agrees"),
 			OutcomeToInt(World.GameMode->GetNightOutcome()), OutcomeToInt(EGNNightOutcome::Survived));
 	}
@@ -1401,11 +1668,11 @@ bool FGNTerminalMutualExclusionTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("the loss survived a win: still Lose"),
 			StateToInt(World.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Lose));
 		TestEqual(TEXT("no win was recorded"),
-			World.Sink->CountContainingExact(GNStateWinToken), 0);
+			World.CountAudit(GNStateWinToken), 0);
 		TestEqual(TEXT("the night's result prose still reads as failed, not survived"),
-			World.Sink->CountContaining(GNWinProseToken), 0);
+			World.CountAudit(GNWinProseToken), 0);
 		TestEqual(TEXT("and the refusal says why — a death beat is in progress, or a night with a result"),
-			World.Sink->CountContainingExact(TEXT("reason=night_already_has_a_result")), 1);
+			World.CountAudit(TEXT("reason=night_already_has_a_result")), 1);
 
 		// The clock itself: after a death, 600 further frames must not produce a
 		// win, because Tick returns on bNotifiedDeath before the clock advances.
@@ -1414,7 +1681,7 @@ bool FGNTerminalMutualExclusionTest::RunTest(const FString& Parameters)
 		World.GameMode->RealSecondsPerGameHour = GNTestSecondsPerGameHour;
 		World.TickFrames(600, 1.0f);
 		TestEqual(TEXT("600 further seconds of ticking after a death produce no win"),
-			World.Sink->CountContainingExact(GNStateWinToken), 0);
+			World.CountAudit(GNStateWinToken), 0);
 		TestEqual(TEXT("and the night is still lost"),
 			StateToInt(World.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Lose));
 
@@ -1474,7 +1741,7 @@ bool FGNDawnTimerTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("a single frame of exactly the night length wins"),
 			StateToInt(World.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Win));
 		TestEqual(TEXT("and writes exactly one win line"),
-			World.Sink->CountContainingExact(GNStateWinToken), 1);
+			World.CountAudit(GNStateWinToken), 1);
 		TestTrue(TEXT("the night is over"),
 			World.GameMode->IsNightOver());
 	}
@@ -1497,7 +1764,7 @@ bool FGNDawnTimerTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("800 frames of 0.1s win the night"),
 			StateToInt(World.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Win));
 		TestEqual(TEXT("and 200 frames past the win add no second win line"),
-			World.Sink->CountContainingExact(GNStateWinToken), 1);
+			World.CountAudit(GNStateWinToken), 1);
 		// ±0.25 s, not ±0.05 s. The win lands on whichever 0.1 s frame first
 		// pushes the accumulated hour past 6.0, and the accumulation drifts, so
 		// that frame is 600 or 601 and the elapsed figure is 60.0 or 60.1. A 0.05
@@ -1525,7 +1792,7 @@ bool FGNDawnTimerTest::RunTest(const FString& Parameters)
 		World.TickFrames(50, 1000.0f);
 
 		TestEqual(TEXT("a 16x overshoot in a single frame still wins exactly once"),
-			World.Sink->CountContainingExact(GNStateWinToken), 1);
+			World.CountAudit(GNStateWinToken), 1);
 		TestEqual(TEXT("and the state is the win"),
 			StateToInt(World.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::Win));
 
@@ -1627,15 +1894,45 @@ bool FGNDawnTimerTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("a zero rate stalls the night instead of winning it on frame one"),
 			StateToInt(World.GameMode->GetTerminalState()), StateToInt(EGNTerminalState::None));
 		TestEqual(TEXT("and no win line was written"),
-			World.Sink->CountContainingExact(GNStateWinToken), 0);
+			World.CountAudit(GNStateWinToken), 0);
 		TestFalse(TEXT("and the night is not over"),
 			World.GameMode->IsNightOver());
 		TestTrue(TEXT("and the game hour has not moved off midnight"),
 			World.GameMode->GetCurrentGameHour() == 0.0f);
 		// The stall has to be reported, once, or a broken night is a silent one.
 		// bLoggedBadClockRate exists for exactly this (GrandpaNightGameMode.h:667).
-		TestEqual(TEXT("and the stalled clock says so in the log, once"),
-			World.Sink->CountContainingExact(TEXT("night clock stalled")), 1);
+		//
+		// ⚠ PURE FORMAT CLAIM, AND THE GATE IS LOAD-BEARING HERE RATHER THAN
+		// COSMETIC. This line is a bare UE_LOG at GrandpaNightGameMode.cpp:267, not
+		// a LogTerminal line, so the audit ledger does not hold it and it can only
+		// be read off the sink.
+		if (World.RequireLogShape(TEXT("the stalled clock's own warning, exactly once")))
+		{
+			TestEqual(TEXT("and the stalled clock says so in the log, once"),
+				World.Sink->CountContainingExact(TEXT("night clock stalled")), 1);
+		}
+
+		// ⛔ THE POSITIVE CONTROL, AND IT IS WHAT MAKES THE TWO COUNTS ABOVE
+		// EVIDENCE. This is the one phase in the file that expects NOTHING to be
+		// written, and an empty expectation cannot distinguish "the game correctly
+		// wrote nothing" from "the observation channel is dead" — both read as an
+		// empty ledger and an empty sink. So the phase first drives one real
+		// transition, which proves both channels are live at this point in the
+		// phase, and only then are the zero counts worth anything.
+		//
+		// BeginJumpscare is the right probe: from TerminalState == None and
+		// bNightOver == false it is the legal entry (GrandpaNightGameMode.cpp:361,
+		// :371 are the two guards that would refuse it), it writes a real
+		// " state=Jumpscare" line into the ledger, and it happens AFTER every
+		// stalled frame, so it cannot have influenced the clock assertions above.
+		World.GameMode->BeginJumpscare(FName(TEXT("test_positive_control")));
+		TestTrue(TEXT("POSITIVE CONTROL: the ledger is live, so the 'no win line' count above is a real "
+			"absence and not a dead channel"),
+			World.GameMode->IsTerminalAuditLive());
+		TestEqual(TEXT("and the ledger really did take the control transition"),
+			World.CountAudit(GNStateJumpscareToken), 1);
+		TestEqual(TEXT("and even with the channel proven live, the stall still wrote no win"),
+			World.CountAudit(GNStateWinToken), 0);
 	}
 
 	return true;
@@ -1688,9 +1985,9 @@ bool FGNJumpscareHandoffTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("the night still has no result, so the clock is stopped and cannot win during the scare"),
 		World.GameMode->IsNightOver());
 	TestEqual(TEXT("no death has been committed yet"),
-		World.Sink->CountContainingExact(GNStateDeathToken), 0);
+		World.CountAudit(GNStateDeathToken), 0);
 	TestEqual(TEXT("no loss has been recorded yet"),
-		World.Sink->CountContainingExact(GNStateLoseToken), 0);
+		World.CountAudit(GNStateLoseToken), 0);
 
 	// The remaining half. 1.0 + 1.0 = 2.0, which meets the duration.
 	World.TickFrames(1, 1.0f);
@@ -1712,7 +2009,7 @@ bool FGNJumpscareHandoffTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("and Death is NOT left readable as the state — it never persists past the same call chain"),
 		World.GameMode->GetTerminalState() == EGNTerminalState::Death);
 	TestEqual(TEXT("Death was written exactly once"),
-		World.Sink->CountContainingExact(GNStateDeathToken), 1);
+		World.CountAudit(GNStateDeathToken), 1);
 	TestFalse(TEXT("the beat is no longer playing"),
 		World.GameMode->IsJumpscarePlaying());
 	TestTrue(TEXT("the night has a result"),
@@ -1724,31 +2021,39 @@ bool FGNJumpscareHandoffTest::RunTest(const FString& Parameters)
 
 	// The Death line's own trigger, which is the hand-off and not
 	// `threat_attack` — the death beat is committed BY the scare finishing.
-	const FString DeathLine = World.Sink->FirstContaining(GNStateDeathToken);
-	TestTrue(TEXT("a state=Death line exists to inspect"),
-		!DeathLine.IsEmpty());
-	TestTrue(TEXT("and it names the hand-off that produced it"),
-		DeathLine.Contains(TEXT("trigger=jumpscare_handoff"), ESearchCase::CaseSensitive));
-	// And it deliberately does NOT carry the result prose: that belongs to the
-	// loss line alone, or a grep counting results counts one death twice
-	// (GrandpaNightGameMode.cpp:456-460).
-	TestFalse(TEXT("and the death line carries no result prose, or a result counter would count one death twice"),
-		DeathLine.Contains(GNLoseProseToken, ESearchCase::CaseSensitive));
+	// FORMAT CHANNEL: the ledger counts the " state=Death" line but cannot hand
+	// it back, so the per-line field claims are gated on the sink. The COUNT of
+	// that line is on the ledger, two assertions up.
+	if (World.RequireLogShape(TEXT("the state=Death line's trigger, and its lack of result prose")))
+	{
+		const FString DeathLine = World.Sink->FirstContaining(GNStateDeathToken);
+		TestTrue(TEXT("a state=Death line exists to inspect"),
+			!DeathLine.IsEmpty());
+		TestTrue(TEXT("and it names the hand-off that produced it"),
+			DeathLine.Contains(TEXT("trigger=jumpscare_handoff"), ESearchCase::CaseSensitive));
+		// And it deliberately does NOT carry the result prose: that belongs to the
+		// loss line alone, or a grep counting results counts one death twice
+		// (GrandpaNightGameMode.cpp:456-460).
+		TestFalse(TEXT("and the death line carries no result prose, or a result counter would count one death twice"),
+			DeathLine.Contains(GNLoseProseToken, ESearchCase::CaseSensitive));
 
-	// The hand-off line names the destination, so "the beat ended" and "the beat
-	// ended IN death" are distinguishable in the log.
-	TestTrue(TEXT("the beat's completion line names the state it handed off to"),
-		World.Sink->FirstContaining(GNJumpscareHandoffToken).Contains(
-			TEXT("handed_off_to=Death"), ESearchCase::CaseSensitive));
+		// The hand-off line names the destination, so "the beat ended" and "the beat
+		// ended IN death" are distinguishable in the log. This one is written with a
+		// bare UE_LOG at GrandpaNightGameMode.cpp:341 and is therefore never in the
+		// audit ledger at all — a pure format claim, and the reason the gate exists.
+		TestTrue(TEXT("the beat's completion line names the state it handed off to"),
+			World.Sink->FirstContaining(GNJumpscareHandoffToken).Contains(
+				TEXT("handed_off_to=Death"), ESearchCase::CaseSensitive));
+	}
 
 	// And a beat longer than the world will ever tick still hands off: the
 	// hand-off is driven by the beat's own elapsed time, not by a frame count,
 	// so a paused world freezes the beat rather than skipping it.
 	World.TickFrames(100, 1000.0f);
 	TestEqual(TEXT("and further ticking cannot hand off twice"),
-		World.Sink->CountContainingExact(GNStateDeathToken), 1);
+		World.CountAudit(GNStateDeathToken), 1);
 	TestEqual(TEXT("nor produce a second result line"),
-		World.Sink->CountContainingExact(GNStateLoseToken), 1);
+		World.CountAudit(GNStateLoseToken), 1);
 
 	return true;
 }

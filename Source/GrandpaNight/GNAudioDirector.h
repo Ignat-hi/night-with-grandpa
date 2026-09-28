@@ -242,6 +242,23 @@ struct FGNDirectorClip
 	 * can tell a 24-bit master from a 16-bit one after the fact.
 	 */
 	int32 SourceBitDepth = 16;
+
+	/**
+	 * Full-precision samples, interleaved, 32-bit float — populated ONLY when the
+	 * source file was deeper than 16 bits and the float read succeeded. When this
+	 * is empty the clip plays from Pcm, which is always 16-bit.
+	 *
+	 * The narrowing in ParsePcmWav is a property of USoundWave, not of the mixer:
+	 * the engine's asset gate is 16-bit, so a 24-bit master imported as an asset
+	 * loses eight bits. A procedural voice does not go through that gate.
+	 * USoundWaveProcedural::QueueAudio takes bytes (SoundWaveProcedural.h:84) and
+	 * picks the payload width from GetGeneratedPCMDataFormat, which a plain
+	 * procedural wave does not override and which therefore reports Int16.
+	 * UGNFloatProceduralWave overrides it to report Float, and on the same queue
+	 * call the payload is then read as float32 - so the 24 bits survive into the
+	 * mixer at full mixer precision.
+	 */
+	TArray<float> FloatPcm;
 };
 
 /**
