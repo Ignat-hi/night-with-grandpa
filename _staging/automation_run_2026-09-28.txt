@@ -1,0 +1,879 @@
+[2026.09.28-07.38.51:243][131]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.38.51:243][131]LogModelContextProtocol: Initializing new session: 6c1c6c4f4f5f28e613a0bf8b378ac7f6
+[2026.09.28-07.38.51:576][132]LogModelContextProtocol: Session initialized: 6c1c6c4f4f5f28e613a0bf8b378ac7f6
+[2026.09.28-07.38.51:910][133]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.38.51:910][133]LogModelContextProtocol: Dispatching toolset tool: 'AutomationTestToolset.AutomationTestToolset.RunTests'
+[2026.09.28-07.39.07:577][180]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.39.07:577][180]LogModelContextProtocol: Initializing new session: d43f6f9d4f60131dcbc6319979035e36
+[2026.09.28-07.39.07:910][181]LogModelContextProtocol: Session initialized: d43f6f9d4f60131dcbc6319979035e36
+[2026.09.28-07.39.08:243][182]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.39.08:243][182]LogModelContextProtocol: Dispatching toolset tool: 'AutomationTestToolset.AutomationTestToolset.RunTests'
+[2026.09.28-07.39.08:245][182]LogAutomationController: Sending StopTests to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.08:251][182]LogAutomationController: Sending StartTestSession to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.08:251][182]LogAutomationController: Display: Clearing E:/GNight/Saved/Automation/Logs/ and E:/GNight/Saved/Automation/Tmp/
+[2026.09.28-07.39.08:251][182]AutomationTestingLog: -----Test Run 3----
+[2026.09.28-07.39.08:251][182]LogAutomationController: Sending RunTest CHASE_1AndCHASE_2AreDistinctBeats to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.08:251][182]LogAutomationController: Display: Test Started. Name={CHASE_1AndCHASE_2AreDistinctBeats} Path={NightWithGrandpa.GNChase.Beats.CHASE_1AndCHASE_2AreDistinctBeats}
+[2026.09.28-07.39.08:579][183]LogAutomationWorker: Received StopTests from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.08:579][183]LogAutomationWorker: Received StartTestSession from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.08:579][183]LogAutomationWorker: Received RunTests CHASE_1AndCHASE_2AreDistinctBeats from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.08:726][184]LogAutomationController: Error: Test Completed. Result={Fail} Name={CHASE_1AndCHASE_2AreDistinctBeats} Path={NightWithGrandpa.GNChase.Beats.CHASE_1AndCHASE_2AreDistinctBeats}
+[2026.09.28-07.39.08:726][184]LogAutomationController: BeginEvents: NightWithGrandpa.GNChase.Beats.CHASE_1AndCHASE_2AreDistinctBeats
+[2026.09.28-07.39.08:726][184]LogAutomationController: Error: CHASE BEAT TABLE IS OFF BY ONE (production defect, GrandpaNightGameMode.cpp:676-677). EGNChaseBeat has three enumerators (None=0, YardSprint=1, TowerClimb=2) but ChaseBeatRules has two rows written at [0]=CHASE_1 and [1]=CHASE_2, and FindChaseBeatRule uses the ordinal as the index. So YardSprint(1) reads the CHASE_2 row and TowerClimb(2) is out of range and returns null. Observed: table has 2 rows, YardSprint resolves to the row with trigger 3.00h / Stalk / pool 8.0s, TowerClimb resolves to a row. Effect: CHASE_1 never opens (its 1.0h trigger reads a 3.0h rule and skips) and CHASE_2 never opens at all. Fix: index the table by ordinal minus the None enumerator, or give FGNChaseBeatRule an explicit row index. [E:\GNight\Source\GrandpaNight\Tests\GNChaseTests.cpp(329)]
+[2026.09.28-07.39.08:726][184]LogAutomationController: FINDING: GrandpaNightGameMode.cpp:113 describes 2400 cm as 'six 420 cm deck pitches', but 6 x 420 = 2520. The shipped value is 2400 = 5.71 pitches. The VALUE is a fine climb gate and is asserted above; the COMMENT is off by one pitch and should be corrected there rather than the number here.
+[2026.09.28-07.39.08:726][184]LogAutomationController: EndEvents: NightWithGrandpa.GNChase.Beats.CHASE_1AndCHASE_2AreDistinctBeats
+[2026.09.28-07.39.08:727][184]LogAutomationController: Sending RunTest DrainPlanArithmeticIsSelfConsistent to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.08:727][184]LogAutomationController: Display: Test Started. Name={DrainPlanArithmeticIsSelfConsistent} Path={NightWithGrandpa.GNChase.Beats.DrainPlanArithmeticIsSelfConsistent}
+[2026.09.28-07.39.09:062][185]LogAutomationWorker: Received RunTests DrainPlanArithmeticIsSelfConsistent from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.09:068][186]LogAutomationController: Error: Test Completed. Result={Fail} Name={DrainPlanArithmeticIsSelfConsistent} Path={NightWithGrandpa.GNChase.Beats.DrainPlanArithmeticIsSelfConsistent}
+[2026.09.28-07.39.09:068][186]LogAutomationController: BeginEvents: NightWithGrandpa.GNChase.Beats.DrainPlanArithmeticIsSelfConsistent
+[2026.09.28-07.39.09:068][186]LogAutomationController: Error: CHASE BEAT TABLE IS OFF BY ONE (production defect, GrandpaNightGameMode.cpp:676-677). EGNChaseBeat has three enumerators (None=0, YardSprint=1, TowerClimb=2) but ChaseBeatRules has two rows written at [0]=CHASE_1 and [1]=CHASE_2, and FindChaseBeatRule uses the ordinal as the index. So YardSprint(1) reads the CHASE_2 row and TowerClimb(2) is out of range and returns null. Observed: table has 2 rows, YardSprint resolves to the row with trigger 3.00h / Stalk / pool 8.0s, TowerClimb resolves to a row. Effect: CHASE_1 never opens (its 1.0h trigger reads a 3.0h rule and skips) and CHASE_2 never opens at all. Fix: index the table by ordinal minus the None enumerator, or give FGNChaseBeatRule an explicit row index. [E:\GNight\Source\GrandpaNight\Tests\GNChaseTests.cpp(329)]
+[2026.09.28-07.39.09:068][186]LogAutomationController: FINDING: the minimum clock rate for CHASE_1 to resolve before CHASE_2's trigger hour is 10.0 s per game hour; the shipped value is 60.0. A night would have to be compressed 0.2x before StartChaseBeat started refusing CHASE_2 as already-active (GrandpaNightGameMode.cpp:777-783), and that refusal loses the beat for the whole night without an error.
+[2026.09.28-07.39.09:068][186]LogAutomationController: FINDING: CHASE_1's only winning stamina plan covers 6080 cm against a 6000 cm gate: 80 cm of slack, 1.33 %. Reaching the gates needs one full 6 s pool spent, a full 12 s recovery, and a 2.0 s second sprint. Two retunes make CHASE_1 silently UNWINNABLE and nothing else in the project would notice: shortening DurationSeconds below 19.80 s, or narrowing EscapeRadiusCm below 5920 cm. Widening the gate instead makes the one-sprint plan work at 5760 cm, which removes the beat's whole decision — the gate and the lose distance are supposed to be in tension (GDD.md:170), and a gate that one clean sprint clears is not a gate.
+[2026.09.28-07.39.09:069][186]LogAutomationController: FINDING: CHASE_2's 2400 cm climb CANNOT be checked against a traversal time by this file, because the module has no vertical-speed tunable of any kind — no climb rate, no ladder speed, no mantle time. The beat's feasibility is therefore UNVERIFIED by construction until L_TowerNight exists and someone measures a climb in PIE. See the Geometry test below for what would close it.
+[2026.09.28-07.39.09:069][186]LogAutomationController: EndEvents: NightWithGrandpa.GNChase.Beats.DrainPlanArithmeticIsSelfConsistent
+[2026.09.28-07.39.09:069][186]LogAutomationController: Sending RunTest ThreatStateMappingIsDeclaredNotForced to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.09:069][186]LogAutomationController: Display: Test Started. Name={ThreatStateMappingIsDeclaredNotForced} Path={NightWithGrandpa.GNChase.Beats.ThreatStateMappingIsDeclaredNotForced}
+[2026.09.28-07.39.09:404][187]LogAutomationWorker: Received RunTests ThreatStateMappingIsDeclaredNotForced from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.09:404][187]LogChaosDD: Creating Chaos Debug Draw Scene for world World_0
+[2026.09.28-07.39.09:409][187]LogWorld: Bringing World /Engine/Transient.World_0 up for play (max tick rate 120) at 2026.09.28-12.39.09
+[2026.09.28-07.39.09:409][187]LogWorld: Bringing up level for play took: 0.000146
+[2026.09.28-07.39.09:410][187]LogGNLog: [GNLog] threat collision profile=Custom enabled=3 objectType=5 pawn=2 worldStatic=0 physicsBody=0
+[2026.09.28-07.39.09:410][187]LogGNLog: [GNLog] threat state -> Wander
+[2026.09.28-07.39.09:410][187]LogGNLog: [GNLog] threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1
+[2026.09.28-07.39.09:410][187]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='None'
+[2026.09.28-07.39.09:411][187]LogGNLog: [GNLog] chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=0.0s player=(0,0,0) threat=(1500,0,0) contact=0cm threatState=Wander expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1
+[2026.09.28-07.39.09:411][187]LogGNLog: Warning: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.09:411][187]LogGNLog: [GNLog] chase end beat=CHASE_1_YardSprint outcome=Timeout elapsed=0.00s of 20.0s player=(0,0,0) threat=(1500,0,0) contact=0cm threatState=Wander outOfContact=0.00s stamina=0.00/0.00 gate=0
+[2026.09.28-07.39.09:411][187]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_0)
+[2026.09.28-07.39.09:411][187]LogWorld: UWorld::CleanupWorld for World_0, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.09:411][187]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.09:428][188]LogAutomationController: Error: Test Completed. Result={Fail} Name={ThreatStateMappingIsDeclaredNotForced} Path={NightWithGrandpa.GNChase.Beats.ThreatStateMappingIsDeclaredNotForced}
+[2026.09.28-07.39.09:428][188]LogAutomationController: BeginEvents: NightWithGrandpa.GNChase.Beats.ThreatStateMappingIsDeclaredNotForced
+[2026.09.28-07.39.09:428][188]LogAutomationController: Error: CHASE BEAT TABLE IS OFF BY ONE (production defect, GrandpaNightGameMode.cpp:676-677). EGNChaseBeat has three enumerators (None=0, YardSprint=1, TowerClimb=2) but ChaseBeatRules has two rows written at [0]=CHASE_1 and [1]=CHASE_2, and FindChaseBeatRule uses the ordinal as the index. So YardSprint(1) reads the CHASE_2 row and TowerClimb(2) is out of range and returns null. Observed: table has 2 rows, YardSprint resolves to the row with trigger 3.00h / Stalk / pool 8.0s, TowerClimb resolves to a row. Effect: CHASE_1 never opens (its 1.0h trigger reads a 3.0h rule and skips) and CHASE_2 never opens at all. Fix: index the table by ordinal minus the None enumerator, or give FGNChaseBeatRule an explicit row index. [E:\GNight\Source\GrandpaNight\Tests\GNChaseTests.cpp(329)]
+[2026.09.28-07.39.09:428][188]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.09:429][188]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_0) [log] 
+[2026.09.28-07.39.09:429][188]LogAutomationController: EndEvents: NightWithGrandpa.GNChase.Beats.ThreatStateMappingIsDeclaredNotForced
+[2026.09.28-07.39.09:429][188]LogAutomationController: Sending RunTest EscapeAndLoseGatesResolveAgainstRealLevels to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.09:429][188]LogAutomationController: Display: Test Started. Name={EscapeAndLoseGatesResolveAgainstRealLevels} Path={NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels}
+[2026.09.28-07.39.09:761][189]LogAutomationWorker: Received RunTests EscapeAndLoseGatesResolveAgainstRealLevels from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.09:774][190]LogAutomationController: Display: Test Completed. Result={Success} Name={EscapeAndLoseGatesResolveAgainstRealLevels} Path={NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels}
+[2026.09.28-07.39.09:775][190]LogAutomationController: BeginEvents: NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels
+[2026.09.28-07.39.09:775][190]LogAutomationController: Warning: CONTRACT NOT EXERCISED (this is not a pass): the chase escape/lose gates are geometry-relative. CHASE_1 needs L_ParkNight's real layout and CHASE_2 needs L_TowerNight, which DOES NOT EXIST (AGENTS.md 3.1: 2 of 4 maps). Compare the [GNLog] chase start line's escape= and lose= fields against the level in the editor; a PIE run then confirms it with outcome=Escape on the [GNLog] chase end line. [E:\GNight\Source\GrandpaNight\Tests\GNChaseTests.cpp(1642)]
+[2026.09.28-07.39.09:775][190]LogAutomationController: EndEvents: NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels
+[2026.09.28-07.39.09:775][190]LogAutomationController: Sending RunTest ChaseTriggerFiresAtTheRightNoiseLevel to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.09:775][190]LogAutomationController: Display: Test Started. Name={ChaseTriggerFiresAtTheRightNoiseLevel} Path={NightWithGrandpa.GNChase.Noise.ChaseTriggerFiresAtTheRightNoiseLevel}
+[2026.09.28-07.39.10:108][191]LogAutomationWorker: Received RunTests ChaseTriggerFiresAtTheRightNoiseLevel from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.10:115][192]LogAutomationController: Display: Test Completed. Result={Success} Name={ChaseTriggerFiresAtTheRightNoiseLevel} Path={NightWithGrandpa.GNChase.Noise.ChaseTriggerFiresAtTheRightNoiseLevel}
+[2026.09.28-07.39.10:115][192]LogAutomationController: BeginEvents: NightWithGrandpa.GNChase.Noise.ChaseTriggerFiresAtTheRightNoiseLevel
+[2026.09.28-07.39.10:115][192]LogAutomationController: EndEvents: NightWithGrandpa.GNChase.Noise.ChaseTriggerFiresAtTheRightNoiseLevel
+[2026.09.28-07.39.10:116][192]LogAutomationController: Sending RunTest FootstepRateLimitRejectsBurst to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.10:116][192]LogAutomationController: Display: Test Started. Name={FootstepRateLimitRejectsBurst} Path={NightWithGrandpa.GNChase.Noise.FootstepRateLimitRejectsBurst}
+[2026.09.28-07.39.10:449][193]LogAutomationWorker: Received RunTests FootstepRateLimitRejectsBurst from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.10:458][194]LogAutomationController: Display: Test Completed. Result={Success} Name={FootstepRateLimitRejectsBurst} Path={NightWithGrandpa.GNChase.Noise.FootstepRateLimitRejectsBurst}
+[2026.09.28-07.39.10:458][194]LogAutomationController: BeginEvents: NightWithGrandpa.GNChase.Noise.FootstepRateLimitRejectsBurst
+[2026.09.28-07.39.10:458][194]LogAutomationController: EndEvents: NightWithGrandpa.GNChase.Noise.FootstepRateLimitRejectsBurst
+[2026.09.28-07.39.10:458][194]LogAutomationController: Sending RunTest NoiseLadderSeparatesGaitThresholds to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.10:458][194]LogAutomationController: Display: Test Started. Name={NoiseLadderSeparatesGaitThresholds} Path={NightWithGrandpa.GNChase.Noise.NoiseLadderSeparatesGaitThresholds}
+[2026.09.28-07.39.10:791][195]LogAutomationWorker: Received RunTests NoiseLadderSeparatesGaitThresholds from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.10:799][196]LogAutomationController: Display: Test Completed. Result={Success} Name={NoiseLadderSeparatesGaitThresholds} Path={NightWithGrandpa.GNChase.Noise.NoiseLadderSeparatesGaitThresholds}
+[2026.09.28-07.39.10:799][196]LogAutomationController: BeginEvents: NightWithGrandpa.GNChase.Noise.NoiseLadderSeparatesGaitThresholds
+[2026.09.28-07.39.10:799][196]LogAutomationController: FINDING: GDD.md:40 promises «Дед слышит на 40 м. Бег (Shift) — на 120 м», and the shipped numbers give 22 m walking and 66 m sprinting. Both are SHORT, and the walk by a factor of 1.8, not a rounding margin. Hitting the GDD needs HearingRange 7273 (+82 %): walk 22 m -> 40 m, sprint 66 m -> 120 m. GNThreat.h:93-98 defers that to a per-BP_Threat, PIE-measured change and says explicitly 'Do not fold the two', so the value is NOT changed here — but every PIE reading of «he hears me across the park» is currently measuring against 22 m, not 40 m.
+[2026.09.28-07.39.10:799][196]LogAutomationController: EndEvents: NightWithGrandpa.GNChase.Noise.NoiseLadderSeparatesGaitThresholds
+[2026.09.28-07.39.10:799][196]LogAutomationController: Sending RunTest DrainsAndRecoversMonotonically to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.10:799][196]LogAutomationController: Display: Test Started. Name={DrainsAndRecoversMonotonically} Path={NightWithGrandpa.GNChase.Stamina.DrainsAndRecoversMonotonically}
+[2026.09.28-07.39.11:134][197]LogAutomationWorker: Received RunTests DrainsAndRecoversMonotonically from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.11:134][197]LogChaosDD: Creating Chaos Debug Draw Scene for world World_1
+[2026.09.28-07.39.11:137][197]LogWorld: Bringing World /Engine/Transient.World_1 up for play (max tick rate 120) at 2026.09.28-12.39.11
+[2026.09.28-07.39.11:137][197]LogWorld: Bringing up level for play took: 0.000137
+[2026.09.28-07.39.11:138][197]LogGNLog: [GNLog] chase sprint engaged stamina=5.90 pool=6.00 speed=400
+[2026.09.28-07.39.11:138][197]LogGNLog: [GNLog] chase sprint ended stamina=2.05 reason=shift-released
+[2026.09.28-07.39.11:138][197]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_1)
+[2026.09.28-07.39.11:138][197]LogWorld: UWorld::CleanupWorld for World_1, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.11:138][197]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.11:477][199]LogAutomationController: Display: Test Completed. Result={Success} Name={DrainsAndRecoversMonotonically} Path={NightWithGrandpa.GNChase.Stamina.DrainsAndRecoversMonotonically}
+[2026.09.28-07.39.11:477][199]LogAutomationController: BeginEvents: NightWithGrandpa.GNChase.Stamina.DrainsAndRecoversMonotonically
+[2026.09.28-07.39.11:477][199]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_1) [log] 
+[2026.09.28-07.39.11:477][199]LogAutomationController: EndEvents: NightWithGrandpa.GNChase.Stamina.DrainsAndRecoversMonotonically
+[2026.09.28-07.39.11:483][199]LogAutomationController: Sending RunTest ExhaustionBlocksSprintUntilReserveReturns to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.11:483][199]LogAutomationController: Display: Test Started. Name={ExhaustionBlocksSprintUntilReserveReturns} Path={NightWithGrandpa.GNChase.Stamina.ExhaustionBlocksSprintUntilReserveReturns}
+[2026.09.28-07.39.11:811][200]LogAutomationWorker: Received RunTests ExhaustionBlocksSprintUntilReserveReturns from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.11:811][200]LogChaosDD: Creating Chaos Debug Draw Scene for world World_2
+[2026.09.28-07.39.11:814][200]LogWorld: Bringing World /Engine/Transient.World_2 up for play (max tick rate 120) at 2026.09.28-12.39.11
+[2026.09.28-07.39.11:814][200]LogWorld: Bringing up level for play took: 0.000107
+[2026.09.28-07.39.11:815][200]LogGNLog: [GNLog] chase sprint engaged stamina=5.90 pool=6.00 speed=400
+[2026.09.28-07.39.11:815][200]LogGNLog: [GNLog] chase stamina exhausted stamina=0.00 resumeAt=2.10
+[2026.09.28-07.39.11:815][200]LogGNLog: [GNLog] chase sprint ended stamina=0.05 reason=exhausted
+[2026.09.28-07.39.11:819][200]LogGNLog: [GNLog] chase sprint recovered stamina=2.15 resumeAt=2.10
+[2026.09.28-07.39.11:819][200]LogGNLog: [GNLog] chase sprint engaged stamina=2.05 pool=6.00 speed=400
+[2026.09.28-07.39.11:820][200]LogGNLog: [GNLog] chase stamina exhausted stamina=0.00 resumeAt=2.10
+[2026.09.28-07.39.11:820][200]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_2)
+[2026.09.28-07.39.11:820][200]LogWorld: UWorld::CleanupWorld for World_2, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.11:820][200]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.11:830][201]LogAutomationController: Error: Test Completed. Result={Fail} Name={ExhaustionBlocksSprintUntilReserveReturns} Path={NightWithGrandpa.GNChase.Stamina.ExhaustionBlocksSprintUntilReserveReturns}
+[2026.09.28-07.39.11:830][201]LogAutomationController: BeginEvents: NightWithGrandpa.GNChase.Stamina.ExhaustionBlocksSprintUntilReserveReturns
+[2026.09.28-07.39.11:830][201]LogAutomationController: Error: Expected 'the pool is clamped at exactly zero, not negative' to be 0.000000, but it was 0.950000 and outside tolerance 0.001000. [E:\GNight\Source\GrandpaNight\Tests\GNChaseTests.cpp(1514)]
+[2026.09.28-07.39.11:830][201]LogAutomationController: Error: Expected 'closing the chase stops sprint immediately' to be false. [E:\GNight\Source\GrandpaNight\Tests\GNChaseTests.cpp(1565)]
+[2026.09.28-07.39.11:830][201]LogAutomationController: Error: Expected 'and the speed falls back to the walk speed' to be 240.000000, but it was 400.000000 and outside tolerance 0.000100. [E:\GNight\Source\GrandpaNight\Tests\GNChaseTests.cpp(1573)]
+[2026.09.28-07.39.11:830][201]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_2) [log] 
+[2026.09.28-07.39.11:830][201]LogAutomationController: EndEvents: NightWithGrandpa.GNChase.Stamina.ExhaustionBlocksSprintUntilReserveReturns
+[2026.09.28-07.39.11:830][201]LogAutomationController: Sending RunTest FallDeathEndsCHASE_2 to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.11:830][201]LogAutomationController: Display: Test Started. Name={FallDeathEndsCHASE_2} Path={NightWithGrandpa.GNChase.Stamina.FallDeathEndsCHASE_2}
+[2026.09.28-07.39.12:166][202]LogAutomationWorker: Received RunTests FallDeathEndsCHASE_2 from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.12:175][203]LogAutomationController: Display: Test Completed. Result={Success} Name={FallDeathEndsCHASE_2} Path={NightWithGrandpa.GNChase.Stamina.FallDeathEndsCHASE_2}
+[2026.09.28-07.39.12:175][203]LogAutomationController: BeginEvents: NightWithGrandpa.GNChase.Stamina.FallDeathEndsCHASE_2
+[2026.09.28-07.39.12:175][203]LogAutomationController: Warning: CONTRACT NOT EXERCISED (this is not a pass): the fall-death path is pre-existing (AGNCharacter::Landed -> TriggerDeath above 150 cm) and untouched by this work. Verifying it needs a physics scene, a floor and a real fall, because FallStartZ is only recorded on entering MOVE_Falling. PIE it, on L_TowerNight, which does not exist yet. [E:\GNight\Source\GrandpaNight\Tests\GNChaseTests.cpp(1684)]
+[2026.09.28-07.39.12:175][203]LogAutomationController: EndEvents: NightWithGrandpa.GNChase.Stamina.FallDeathEndsCHASE_2
+[2026.09.28-07.39.12:175][203]LogAutomationController: Sending RunTest ListenCostsStaminaNotBattery to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.12:175][203]LogAutomationController: Display: Test Started. Name={ListenCostsStaminaNotBattery} Path={NightWithGrandpa.GNFearTools.Abilities.ListenCostsStaminaNotBattery}
+[2026.09.28-07.39.12:507][204]LogAutomationWorker: Received RunTests ListenCostsStaminaNotBattery from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.12:508][204]LogChaosDD: Creating Chaos Debug Draw Scene for world World_3
+[2026.09.28-07.39.12:511][204]LogWorld: Bringing World /Engine/Transient.World_3 up for play (max tick rate 120) at 2026.09.28-12.39.12
+[2026.09.28-07.39.12:511][204]LogWorld: Bringing up level for play took: 0.000138
+[2026.09.28-07.39.12:512][204]LogGNLog: [GNLog] flashlight on battery=480.00/480.00 (100%) band=full drain=1.00/s recover=2.00/s
+[2026.09.28-07.39.12:512][204]LogGNLog: [GNLog] flashlight off battery=480.00/480.00 (100%) band=full drain=1.00/s recover=2.00/s
+[2026.09.28-07.39.12:512][204]LogGNLog: [GNLog] listen start stamina=6.00/6.00 drain=0.35/s poolBuys=17.1s fov=74
+[2026.09.28-07.39.12:513][204]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_3)
+[2026.09.28-07.39.12:513][204]LogWorld: UWorld::CleanupWorld for World_3, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.12:514][204]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.12:523][205]LogAutomationController: Error: Test Completed. Result={Fail} Name={ListenCostsStaminaNotBattery} Path={NightWithGrandpa.GNFearTools.Abilities.ListenCostsStaminaNotBattery}
+[2026.09.28-07.39.12:523][205]LogAutomationController: BeginEvents: NightWithGrandpa.GNFearTools.Abilities.ListenCostsStaminaNotBattery
+[2026.09.28-07.39.12:523][205]LogAutomationController: Error: Expected 'the battery RECOVERS while listening, because listening needs no torch' to be true. [E:\GNight\Source\GrandpaNight\Tests\GNFearToolsTests.cpp(1351)]
+[2026.09.28-07.39.12:523][205]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_3) [log] 
+[2026.09.28-07.39.12:523][205]LogAutomationController: EndEvents: NightWithGrandpa.GNFearTools.Abilities.ListenCostsStaminaNotBattery
+[2026.09.28-07.39.12:524][205]LogAutomationController: Sending RunTest ListenSurvivesAnEmptyBattery to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.12:524][205]LogAutomationController: Display: Test Started. Name={ListenSurvivesAnEmptyBattery} Path={NightWithGrandpa.GNFearTools.Abilities.ListenSurvivesAnEmptyBattery}
+[2026.09.28-07.39.12:859][206]LogAutomationWorker: Received RunTests ListenSurvivesAnEmptyBattery from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.12:859][206]LogChaosDD: Creating Chaos Debug Draw Scene for world World_4
+[2026.09.28-07.39.12:862][206]LogWorld: Bringing World /Engine/Transient.World_4 up for play (max tick rate 120) at 2026.09.28-12.39.12
+[2026.09.28-07.39.12:862][206]LogWorld: Bringing up level for play took: 0.000100
+[2026.09.28-07.39.12:863][206]LogGNLog: [GNLog] flashlight on battery=480.00/480.00 (100%) band=full drain=1.00/s recover=2.00/s
+[2026.09.28-07.39.12:863][206]LogGNLog: [GNLog] battery band full -> low charge=95.00/480.00 (20%)
+[2026.09.28-07.39.12:863][206]LogGNLog: [GNLog] battery band low -> critical charge=23.00/480.00 (5%)
+[2026.09.28-07.39.12:863][206]LogGNLog: [GNLog] battery exhausted darkFor=48s (rearm at 20%) listenIsStillAvailable=1
+[2026.09.28-07.39.12:863][206]LogGNLog: [GNLog] battery band critical -> empty charge=0.00/480.00 (0%)
+[2026.09.28-07.39.12:863][206]LogGNLog: [GNLog] listen start stamina=6.00/6.00 drain=0.35/s poolBuys=17.1s fov=74
+[2026.09.28-07.39.12:863][206]LogGNLog: [GNLog] flashlight refused battery=0.00 reason=exhausted rearmAt=96.00
+[2026.09.28-07.39.12:863][206]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_4)
+[2026.09.28-07.39.12:863][206]LogWorld: UWorld::CleanupWorld for World_4, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.12:863][206]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.12:872][207]LogAutomationController: Display: Test Completed. Result={Success} Name={ListenSurvivesAnEmptyBattery} Path={NightWithGrandpa.GNFearTools.Abilities.ListenSurvivesAnEmptyBattery}
+[2026.09.28-07.39.12:872][207]LogAutomationController: BeginEvents: NightWithGrandpa.GNFearTools.Abilities.ListenSurvivesAnEmptyBattery
+[2026.09.28-07.39.12:872][207]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_4) [log] 
+[2026.09.28-07.39.12:872][207]LogAutomationController: EndEvents: NightWithGrandpa.GNFearTools.Abilities.ListenSurvivesAnEmptyBattery
+[2026.09.28-07.39.12:873][207]LogAutomationController: Sending RunTest PeekRefusalsAndCost to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.12:873][207]LogAutomationController: Display: Test Started. Name={PeekRefusalsAndCost} Path={NightWithGrandpa.GNFearTools.Abilities.PeekRefusalsAndCost}
+[2026.09.28-07.39.13:207][208]LogAutomationWorker: Received RunTests PeekRefusalsAndCost from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.13:207][208]LogChaosDD: Creating Chaos Debug Draw Scene for world World_5
+[2026.09.28-07.39.13:210][208]LogWorld: Bringing World /Engine/Transient.World_5 up for play (max tick rate 120) at 2026.09.28-12.39.13
+[2026.09.28-07.39.13:210][208]LogWorld: Bringing up level for play took: 0.000158
+[2026.09.28-07.39.13:210][208]LogGNLog: [GNLog] peek refused reason=light-off battery=480.00
+[2026.09.28-07.39.13:210][208]LogGNLog: [GNLog] flashlight on battery=480.00/480.00 (100%) band=full drain=1.00/s recover=2.00/s
+[2026.09.28-07.39.13:210][208]LogGNLog: [GNLog] peek start battery=480.00/480.00 drain=1.00/s max=2.5s lean=40cm
+[2026.09.28-07.39.13:210][208]LogGNLog: [GNLog] peek end held=0.00s battery=470.00
+[2026.09.28-07.39.13:211][208]LogGNLog: [GNLog] battery band full -> low charge=95.00/480.00 (20%)
+[2026.09.28-07.39.13:211][208]LogGNLog: [GNLog] battery band low -> critical charge=23.00/480.00 (5%)
+[2026.09.28-07.39.13:211][208]LogGNLog: [GNLog] battery exhausted darkFor=48s (rearm at 20%) listenIsStillAvailable=1
+[2026.09.28-07.39.13:211][208]LogGNLog: [GNLog] battery band critical -> empty charge=0.00/480.00 (0%)
+[2026.09.28-07.39.13:211][208]LogGNLog: [GNLog] peek refused reason=light-off battery=0.00
+[2026.09.28-07.39.13:211][208]LogGNLog: [GNLog] battery re-armed by pickup charge=480.00 rearmAt=96.00
+[2026.09.28-07.39.13:211][208]LogGNLog: [GNLog] battery pickup added=480.00 charge=480.00/480.00 (100%) wasted=0.00
+[2026.09.28-07.39.13:211][208]LogGNLog: [GNLog] flashlight on battery=480.00/480.00 (100%) band=full drain=1.00/s recover=2.00/s
+[2026.09.28-07.39.13:211][208]LogGNLog: [GNLog] peek start battery=480.00/480.00 drain=1.00/s max=2.5s lean=40cm
+[2026.09.28-07.39.13:211][208]LogGNLog: [GNLog] peek end held=0.00s battery=480.00
+[2026.09.28-07.39.13:211][208]LogGNLog: [GNLog] flashlight off battery=480.00/480.00 (100%) band=full drain=1.00/s recover=2.00/s
+[2026.09.28-07.39.13:211][208]LogGNLog: [GNLog] flashlight on battery=480.00/480.00 (100%) band=full drain=1.00/s recover=2.00/s
+[2026.09.28-07.39.13:211][208]LogGNLog: [GNLog] peek start battery=480.00/480.00 drain=1.00/s max=2.5s lean=40cm
+[2026.09.28-07.39.13:211][208]LogGNLog: [GNLog] peek end held=0.00s battery=480.00
+[2026.09.28-07.39.13:211][208]LogGNLog: [GNLog] flashlight off battery=480.00/480.00 (100%) band=full drain=1.00/s recover=2.00/s
+[2026.09.28-07.39.13:211][208]LogGNLog: [GNLog] listen start stamina=6.00/6.00 drain=0.35/s poolBuys=17.1s fov=74
+[2026.09.28-07.39.13:211][208]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_5)
+[2026.09.28-07.39.13:211][208]LogWorld: UWorld::CleanupWorld for World_5, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.13:211][208]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.13:219][209]LogAutomationController: Display: Test Completed. Result={Success} Name={PeekRefusalsAndCost} Path={NightWithGrandpa.GNFearTools.Abilities.PeekRefusalsAndCost}
+[2026.09.28-07.39.13:219][209]LogAutomationController: BeginEvents: NightWithGrandpa.GNFearTools.Abilities.PeekRefusalsAndCost
+[2026.09.28-07.39.13:219][209]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_5) [log] 
+[2026.09.28-07.39.13:219][209]LogAutomationController: EndEvents: NightWithGrandpa.GNFearTools.Abilities.PeekRefusalsAndCost
+[2026.09.28-07.39.13:219][209]LogAutomationController: Sending RunTest BandsMatchTheUISpecThresholds to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.13:219][209]LogAutomationController: Display: Test Started. Name={BandsMatchTheUISpecThresholds} Path={NightWithGrandpa.GNFearTools.Battery.BandsMatchTheUISpecThresholds}
+[2026.09.28-07.39.13:552][210]LogAutomationWorker: Received RunTests BandsMatchTheUISpecThresholds from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.13:560][211]LogAutomationController: Error: Test Completed. Result={Fail} Name={BandsMatchTheUISpecThresholds} Path={NightWithGrandpa.GNFearTools.Battery.BandsMatchTheUISpecThresholds}
+[2026.09.28-07.39.13:560][211]LogAutomationController: BeginEvents: NightWithGrandpa.GNFearTools.Battery.BandsMatchTheUISpecThresholds
+[2026.09.28-07.39.13:560][211]LogAutomationController: Error: Expected 'with Low BELOW Critical the Low band is UNREACHABLE across the whole 0.01..1 domain — only Full and Critical are reached (mask 0x%x, and Low is bit 1). A HUD cell that nothing can ever enter. Fix: order the two bounds against each other in ClassifyBattery (GNCharacter.cpp:1059-1060), which its own comment at :1055-1058 claims already happens' to be false. [E:\GNight\Source\GrandpaNight\Tests\GNFearToolsTests.cpp(869)]
+[2026.09.28-07.39.13:560][211]LogAutomationController: running the battery dry costs 48 s of enforced dark (13 % of the shipped 360 s night), re-armed at 20 %. A window, not a death — and survivable only because listening costs no battery.
+[2026.09.28-07.39.13:560][211]LogAutomationController: EndEvents: NightWithGrandpa.GNFearTools.Battery.BandsMatchTheUISpecThresholds
+[2026.09.28-07.39.13:561][211]LogAutomationController: Sending RunTest ClampsAtCapacityOnRecovery to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.13:561][211]LogAutomationController: Display: Test Started. Name={ClampsAtCapacityOnRecovery} Path={NightWithGrandpa.GNFearTools.Battery.ClampsAtCapacityOnRecovery}
+[2026.09.28-07.39.13:893][212]LogAutomationWorker: Received RunTests ClampsAtCapacityOnRecovery from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.13:901][213]LogAutomationController: Display: Test Completed. Result={Success} Name={ClampsAtCapacityOnRecovery} Path={NightWithGrandpa.GNFearTools.Battery.ClampsAtCapacityOnRecovery}
+[2026.09.28-07.39.13:901][213]LogAutomationController: BeginEvents: NightWithGrandpa.GNFearTools.Battery.ClampsAtCapacityOnRecovery
+[2026.09.28-07.39.13:901][213]LogAutomationController: EndEvents: NightWithGrandpa.GNFearTools.Battery.ClampsAtCapacityOnRecovery
+[2026.09.28-07.39.13:901][213]LogAutomationController: Sending RunTest ClampsAtZeroAndNeverGoesNegative to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.13:901][213]LogAutomationController: Display: Test Started. Name={ClampsAtZeroAndNeverGoesNegative} Path={NightWithGrandpa.GNFearTools.Battery.ClampsAtZeroAndNeverGoesNegative}
+[2026.09.28-07.39.14:234][214]LogAutomationWorker: Received RunTests ClampsAtZeroAndNeverGoesNegative from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.14:242][215]LogAutomationController: Display: Test Completed. Result={Success} Name={ClampsAtZeroAndNeverGoesNegative} Path={NightWithGrandpa.GNFearTools.Battery.ClampsAtZeroAndNeverGoesNegative}
+[2026.09.28-07.39.14:242][215]LogAutomationController: BeginEvents: NightWithGrandpa.GNFearTools.Battery.ClampsAtZeroAndNeverGoesNegative
+[2026.09.28-07.39.14:242][215]LogAutomationController: EndEvents: NightWithGrandpa.GNFearTools.Battery.ClampsAtZeroAndNeverGoesNegative
+[2026.09.28-07.39.14:243][215]LogAutomationController: Sending RunTest DrainRateAndNightPacing to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.14:243][215]LogAutomationController: Display: Test Started. Name={DrainRateAndNightPacing} Path={NightWithGrandpa.GNFearTools.Battery.DrainRateAndNightPacing}
+[2026.09.28-07.39.14:576][216]LogAutomationWorker: Received RunTests DrainRateAndNightPacing from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.14:584][217]LogAutomationController: Display: Test Completed. Result={Success} Name={DrainRateAndNightPacing} Path={NightWithGrandpa.GNFearTools.Battery.DrainRateAndNightPacing}
+[2026.09.28-07.39.14:584][217]LogAutomationController: BeginEvents: NightWithGrandpa.GNFearTools.Battery.DrainRateAndNightPacing
+[2026.09.28-07.39.14:584][217]LogAutomationController: capacity=480s  shippedNight=360s  longestAuthoredNight=480s  margin=120s (33%). A capacity below the shipped night would make the light, the only defence, a cause of death.
+[2026.09.28-07.39.14:584][217]LogAutomationController: EndEvents: NightWithGrandpa.GNFearTools.Battery.DrainRateAndNightPacing
+[2026.09.28-07.39.14:585][217]LogAutomationController: Sending RunTest ExhaustionLatchesUntilRearm to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.14:585][217]LogAutomationController: Display: Test Started. Name={ExhaustionLatchesUntilRearm} Path={NightWithGrandpa.GNFearTools.Battery.ExhaustionLatchesUntilRearm}
+[2026.09.28-07.39.14:918][218]LogAutomationWorker: Received RunTests ExhaustionLatchesUntilRearm from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.14:919][218]LogChaosDD: Creating Chaos Debug Draw Scene for world World_6
+[2026.09.28-07.39.14:921][218]LogWorld: Bringing World /Engine/Transient.World_6 up for play (max tick rate 120) at 2026.09.28-12.39.14
+[2026.09.28-07.39.14:921][218]LogWorld: Bringing up level for play took: 0.000109
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] flashlight on battery=480.00/480.00 (100%) band=full drain=1.00/s recover=2.00/s
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] battery band full -> low charge=95.00/480.00 (20%)
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] battery band low -> critical charge=23.00/480.00 (5%)
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] battery exhausted darkFor=48s (rearm at 20%) listenIsStillAvailable=1
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] battery band critical -> empty charge=0.00/480.00 (0%)
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] battery band empty -> critical charge=2.00/480.00 (0%)
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] battery band critical -> low charge=24.00/480.00 (5%)
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] battery re-armed charge=96.00/480.00 (20%) rearmAt=96.00
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] battery band low -> full charge=96.00/480.00 (20%)
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] flashlight on battery=96.00/480.00 (20%) band=full drain=1.00/s recover=2.00/s
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] flashlight off battery=96.00/480.00 (20%) band=full drain=1.00/s recover=2.00/s
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] flashlight on battery=96.00/480.00 (20%) band=full drain=1.00/s recover=2.00/s
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] battery band full -> low charge=95.00/480.00 (20%)
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] battery band low -> critical charge=23.00/480.00 (5%)
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] battery exhausted darkFor=48s (rearm at 20%) listenIsStillAvailable=1
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] battery band critical -> empty charge=0.00/480.00 (0%)
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] battery pickup added=1.00 charge=1.00/480.00 (0%) wasted=0.00
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] battery re-armed by pickup charge=97.00 rearmAt=96.00
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] battery pickup added=96.00 charge=97.00/480.00 (20%) wasted=0.00
+[2026.09.28-07.39.14:921][218]LogGNLog: Warning: [GNLog] battery pickup refused seconds=-100.00 (must be finite and positive)
+[2026.09.28-07.39.14:921][218]LogGNLog: [GNLog] battery pickup added=383.00 charge=480.00/480.00 (100%) wasted=99617.00
+[2026.09.28-07.39.14:922][218]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_6)
+[2026.09.28-07.39.14:922][218]LogWorld: UWorld::CleanupWorld for World_6, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.14:922][218]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.14:930][219]LogAutomationController: Display: Test Completed. Result={Success} Name={ExhaustionLatchesUntilRearm} Path={NightWithGrandpa.GNFearTools.Battery.ExhaustionLatchesUntilRearm}
+[2026.09.28-07.39.14:930][219]LogAutomationController: BeginEvents: NightWithGrandpa.GNFearTools.Battery.ExhaustionLatchesUntilRearm
+[2026.09.28-07.39.14:931][219]LogAutomationController: Warning: LogGNLog: [GNLog] battery pickup refused seconds=-100.00 (must be finite and positive) [log] 
+[2026.09.28-07.39.14:931][219]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_6) [log] 
+[2026.09.28-07.39.14:931][219]LogAutomationController: EndEvents: NightWithGrandpa.GNFearTools.Battery.ExhaustionLatchesUntilRearm
+[2026.09.28-07.39.14:932][219]LogAutomationController: Sending RunTest FlickerStaysInRangeAndActuallyFlickers to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.14:932][219]LogAutomationController: Display: Test Started. Name={FlickerStaysInRangeAndActuallyFlickers} Path={NightWithGrandpa.GNFearTools.Battery.FlickerStaysInRangeAndActuallyFlickers}
+[2026.09.28-07.39.15:263][220]LogAutomationWorker: Received RunTests FlickerStaysInRangeAndActuallyFlickers from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.15:271][221]LogAutomationController: Display: Test Completed. Result={Success} Name={FlickerStaysInRangeAndActuallyFlickers} Path={NightWithGrandpa.GNFearTools.Battery.FlickerStaysInRangeAndActuallyFlickers}
+[2026.09.28-07.39.15:271][221]LogAutomationController: BeginEvents: NightWithGrandpa.GNFearTools.Battery.FlickerStaysInRangeAndActuallyFlickers
+[2026.09.28-07.39.15:271][221]LogAutomationController: EndEvents: NightWithGrandpa.GNFearTools.Battery.FlickerStaysInRangeAndActuallyFlickers
+[2026.09.28-07.39.15:272][221]LogAutomationController: Sending RunTest MonotonicWhileDraining to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.15:272][221]LogAutomationController: Display: Test Started. Name={MonotonicWhileDraining} Path={NightWithGrandpa.GNFearTools.Battery.MonotonicWhileDraining}
+[2026.09.28-07.39.15:603][222]LogAutomationWorker: Received RunTests MonotonicWhileDraining from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.15:612][223]LogAutomationController: Display: Test Completed. Result={Success} Name={MonotonicWhileDraining} Path={NightWithGrandpa.GNFearTools.Battery.MonotonicWhileDraining}
+[2026.09.28-07.39.15:612][223]LogAutomationController: BeginEvents: NightWithGrandpa.GNFearTools.Battery.MonotonicWhileDraining
+[2026.09.28-07.39.15:612][223]LogAutomationController: EndEvents: NightWithGrandpa.GNFearTools.Battery.MonotonicWhileDraining
+[2026.09.28-07.39.15:612][223]LogAutomationController: Sending RunTest RecoveryAndBreakEvenDutyCycle to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.15:612][223]LogAutomationController: Display: Test Started. Name={RecoveryAndBreakEvenDutyCycle} Path={NightWithGrandpa.GNFearTools.Battery.RecoveryAndBreakEvenDutyCycle}
+[2026.09.28-07.39.15:945][224]LogAutomationWorker: Received RunTests RecoveryAndBreakEvenDutyCycle from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.15:954][225]LogAutomationController: Error: Test Completed. Result={Fail} Name={RecoveryAndBreakEvenDutyCycle} Path={NightWithGrandpa.GNFearTools.Battery.RecoveryAndBreakEvenDutyCycle}
+[2026.09.28-07.39.15:954][225]LogAutomationController: BeginEvents: NightWithGrandpa.GNFearTools.Battery.RecoveryAndBreakEvenDutyCycle
+[2026.09.28-07.39.15:954][225]LogAutomationController: Error: Expected 'halving FlashlightBatteryRecovery doubles the refill RATE (2.0/s -> 4.0/s in one second), so the rate cannot desync from the time' to be 956.000000, but it was 476.000000 and outside tolerance 0.001000. [E:\GNight\Source\GrandpaNight\Tests\GNFearToolsTests.cpp(448)]
+[2026.09.28-07.39.15:954][225]LogAutomationController: Error: Expected 'the shipped recovery refills exactly capacity/recovery units in one second' to be 2.000000, but it was 478.000000 and outside tolerance 0.001000. [E:\GNight\Source\GrandpaNight\Tests\GNFearToolsTests.cpp(448)]
+[2026.09.28-07.39.15:954][225]LogAutomationController: drain=1.00/s  recover=2.00/s  breakEvenLitFraction=0.667 over a 360s night. Recovery is 2x drain on purpose: an overspend must be a scare inside one phase, never a death spiral — at 1:1 a single bad segment would be unrecoverable before dawn. Break-even is the LIT fraction: the beam is on two thirds of the time, and the free third is the dark.
+[2026.09.28-07.39.15:954][225]LogAutomationController: EndEvents: NightWithGrandpa.GNFearTools.Battery.RecoveryAndBreakEvenDutyCycle
+[2026.09.28-07.39.15:955][225]LogAutomationController: Sending RunTest DyingLightSitsBetweenStalkAndCharge to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.15:955][225]LogAutomationController: Display: Test Started. Name={DyingLightSitsBetweenStalkAndCharge} Path={NightWithGrandpa.GNFearTools.Noise.DyingLightSitsBetweenStalkAndCharge}
+[2026.09.28-07.39.16:288][226]LogAutomationWorker: Received RunTests DyingLightSitsBetweenStalkAndCharge from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.16:288][226]LogChaosDD: Creating Chaos Debug Draw Scene for world World_7
+[2026.09.28-07.39.16:292][226]LogWorld: Bringing World /Engine/Transient.World_7 up for play (max tick rate 120) at 2026.09.28-12.39.16
+[2026.09.28-07.39.16:292][226]LogWorld: Bringing up level for play took: 0.000097
+[2026.09.28-07.39.16:292][226]LogGNLog: [GNLog] threat collision profile=Custom enabled=3 objectType=5 pawn=2 worldStatic=0 physicsBody=0
+[2026.09.28-07.39.16:292][226]LogGNLog: [GNLog] threat state -> Wander
+[2026.09.28-07.39.16:292][226]LogGNLog: [GNLog] threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1
+[2026.09.28-07.39.16:292][226]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='None'
+[2026.09.28-07.39.16:293][226]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_7)
+[2026.09.28-07.39.16:293][226]LogWorld: UWorld::CleanupWorld for World_7, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.16:293][226]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.16:300][227]LogAutomationController: Display: Test Completed. Result={Success} Name={DyingLightSitsBetweenStalkAndCharge} Path={NightWithGrandpa.GNFearTools.Noise.DyingLightSitsBetweenStalkAndCharge}
+[2026.09.28-07.39.16:300][227]LogAutomationController: BeginEvents: NightWithGrandpa.GNFearTools.Noise.DyingLightSitsBetweenStalkAndCharge
+[2026.09.28-07.39.16:300][227]LogAutomationController: dying-light loudness 0.35 vs the live threat's Stalk=0.30 Charge=0.75 -> the band is Stalk-only, so a low battery warns without executing. A value >= Charge would make a dying battery the most lethal thing in the game.
+[2026.09.28-07.39.16:300][227]LogAutomationController: at the shipped HearingRange=4000 a dying torch is audible to 1400 cm (14.0 m). GDD.md:41 puts a walk at 40 m and a sprint at 120 m, which the shipped 4000 cm does NOT yet deliver (GNThreat.h:90-95 files that as a separate measured pass) — so this radius is the tuned one, not the GDD one, and the number to watch if the band feels wrong in PIE.
+[2026.09.28-07.39.16:300][227]LogAutomationController: noise ladder: crouch 0.2475 | walk 0.5500 | DYING LIGHT 0.3500 | land 0.9000 | sprint 1.6500
+[2026.09.28-07.39.16:301][227]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_7) [log] 
+[2026.09.28-07.39.16:301][227]LogAutomationController: EndEvents: NightWithGrandpa.GNFearTools.Noise.DyingLightSitsBetweenStalkAndCharge
+[2026.09.28-07.39.16:301][227]LogAutomationController: Sending RunTest CalibrationHostileInput to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.16:301][227]LogAutomationController: Display: Test Started. Name={CalibrationHostileInput} Path={NightWithGrandpa.GNNit.Clamping.CalibrationHostileInput}
+[2026.09.28-07.39.16:634][228]LogAutomationWorker: Received RunTests CalibrationHostileInput from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.16:642][229]LogAutomationController: Display: Test Completed. Result={Success} Name={CalibrationHostileInput} Path={NightWithGrandpa.GNNit.Clamping.CalibrationHostileInput}
+[2026.09.28-07.39.16:642][229]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.Clamping.CalibrationHostileInput
+[2026.09.28-07.39.16:642][229]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.Clamping.CalibrationHostileInput
+[2026.09.28-07.39.16:643][229]LogAutomationController: Sending RunTest ExposureBias to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.16:643][229]LogAutomationController: Display: Test Started. Name={ExposureBias} Path={NightWithGrandpa.GNNit.Clamping.ExposureBias}
+[2026.09.28-07.39.16:975][230]LogAutomationWorker: Received RunTests ExposureBias from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.16:982][231]LogAutomationController: Display: Test Completed. Result={Success} Name={ExposureBias} Path={NightWithGrandpa.GNNit.Clamping.ExposureBias}
+[2026.09.28-07.39.16:983][231]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.Clamping.ExposureBias
+[2026.09.28-07.39.16:983][231]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.Clamping.ExposureBias
+[2026.09.28-07.39.16:983][231]LogAutomationController: Sending RunTest PaperWhite to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.16:983][231]LogAutomationController: Display: Test Started. Name={PaperWhite} Path={NightWithGrandpa.GNNit.Clamping.PaperWhite}
+[2026.09.28-07.39.17:316][232]LogAutomationWorker: Received RunTests PaperWhite from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.17:324][233]LogAutomationController: Display: Test Completed. Result={Success} Name={PaperWhite} Path={NightWithGrandpa.GNNit.Clamping.PaperWhite}
+[2026.09.28-07.39.17:324][233]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.Clamping.PaperWhite
+[2026.09.28-07.39.17:324][233]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.Clamping.PaperWhite
+[2026.09.28-07.39.17:325][233]LogAutomationController: Sending RunTest Peak to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.17:325][234]LogAutomationController: Display: Test Started. Name={Peak} Path={NightWithGrandpa.GNNit.Clamping.Peak}
+[2026.09.28-07.39.17:658][234]LogAutomationWorker: Received RunTests Peak from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.17:666][235]LogAutomationController: Display: Test Completed. Result={Success} Name={Peak} Path={NightWithGrandpa.GNNit.Clamping.Peak}
+[2026.09.28-07.39.17:666][235]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.Clamping.Peak
+[2026.09.28-07.39.17:666][235]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.Clamping.Peak
+[2026.09.28-07.39.17:667][235]LogAutomationController: Sending RunTest AverageLinearLuminanceClipping to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.17:667][235]LogAutomationController: Display: Test Started. Name={AverageLinearLuminanceClipping} Path={NightWithGrandpa.GNNit.Measurement.AverageLinearLuminanceClipping}
+[2026.09.28-07.39.18:000][236]LogAutomationWorker: Received RunTests AverageLinearLuminanceClipping from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.18:008][237]LogAutomationController: Display: Test Completed. Result={Success} Name={AverageLinearLuminanceClipping} Path={NightWithGrandpa.GNNit.Measurement.AverageLinearLuminanceClipping}
+[2026.09.28-07.39.18:008][237]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.Measurement.AverageLinearLuminanceClipping
+[2026.09.28-07.39.18:008][237]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.Measurement.AverageLinearLuminanceClipping
+[2026.09.28-07.39.18:008][237]LogAutomationController: Sending RunTest AverageLinearLuminanceStride to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.18:008][237]LogAutomationController: Display: Test Started. Name={AverageLinearLuminanceStride} Path={NightWithGrandpa.GNNit.Measurement.AverageLinearLuminanceStride}
+[2026.09.28-07.39.18:341][238]LogAutomationWorker: Received RunTests AverageLinearLuminanceStride from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.18:682][240]LogAutomationController: Display: Test Completed. Result={Success} Name={AverageLinearLuminanceStride} Path={NightWithGrandpa.GNNit.Measurement.AverageLinearLuminanceStride}
+[2026.09.28-07.39.18:683][240]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.Measurement.AverageLinearLuminanceStride
+[2026.09.28-07.39.18:683][240]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.Measurement.AverageLinearLuminanceStride
+[2026.09.28-07.39.18:683][240]LogAutomationController: Sending RunTest ResolveDisplayPeakNits to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.18:683][240]LogAutomationController: Display: Test Started. Name={ResolveDisplayPeakNits} Path={NightWithGrandpa.GNNit.Measurement.ResolveDisplayPeakNits}
+[2026.09.28-07.39.19:016][241]LogAutomationWorker: Received RunTests ResolveDisplayPeakNits from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.19:024][242]LogAutomationController: Display: Test Completed. Result={Success} Name={ResolveDisplayPeakNits} Path={NightWithGrandpa.GNNit.Measurement.ResolveDisplayPeakNits}
+[2026.09.28-07.39.19:024][242]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.Measurement.ResolveDisplayPeakNits
+[2026.09.28-07.39.19:024][242]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.Measurement.ResolveDisplayPeakNits
+[2026.09.28-07.39.19:025][242]LogAutomationController: Sending RunTest ClampPeakNaNPaperWhite to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.19:025][242]LogAutomationController: Display: Test Started. Name={ClampPeakNaNPaperWhite} Path={NightWithGrandpa.GNNit.Robustness.ClampPeakNaNPaperWhite}
+[2026.09.28-07.39.19:358][243]LogAutomationWorker: Received RunTests ClampPeakNaNPaperWhite from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.19:696][245]LogAutomationController: Display: Test Completed. Result={Success} Name={ClampPeakNaNPaperWhite} Path={NightWithGrandpa.GNNit.Robustness.ClampPeakNaNPaperWhite}
+[2026.09.28-07.39.19:696][245]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.Robustness.ClampPeakNaNPaperWhite
+[2026.09.28-07.39.19:696][245]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.Robustness.ClampPeakNaNPaperWhite
+[2026.09.28-07.39.19:701][245]LogAutomationController: Sending RunTest InfContract to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.19:701][245]LogAutomationController: Display: Test Started. Name={InfContract} Path={NightWithGrandpa.GNNit.Robustness.InfContract}
+[2026.09.28-07.39.20:033][246]LogAutomationWorker: Received RunTests InfContract from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.20:040][247]LogAutomationController: Display: Test Completed. Result={Success} Name={InfContract} Path={NightWithGrandpa.GNNit.Robustness.InfContract}
+[2026.09.28-07.39.20:040][247]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.Robustness.InfContract
+[2026.09.28-07.39.20:040][247]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.Robustness.InfContract
+[2026.09.28-07.39.20:041][247]LogAutomationController: Sending RunTest NaNContract to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.20:041][247]LogAutomationController: Display: Test Started. Name={NaNContract} Path={NightWithGrandpa.GNNit.Robustness.NaNContract}
+[2026.09.28-07.39.20:374][248]LogAutomationWorker: Received RunTests NaNContract from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.20:383][249]LogAutomationController: Display: Test Completed. Result={Success} Name={NaNContract} Path={NightWithGrandpa.GNNit.Robustness.NaNContract}
+[2026.09.28-07.39.20:383][249]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.Robustness.NaNContract
+[2026.09.28-07.39.20:383][249]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.Robustness.NaNContract
+[2026.09.28-07.39.20:384][249]LogAutomationController: Sending RunTest NaNNotSilentlyMaximised to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.20:384][249]LogAutomationController: Display: Test Started. Name={NaNNotSilentlyMaximised} Path={NightWithGrandpa.GNNit.Robustness.NaNNotSilentlyMaximised}
+[2026.09.28-07.39.20:716][250]LogAutomationWorker: Received RunTests NaNNotSilentlyMaximised from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.20:725][251]LogAutomationController: Display: Test Completed. Result={Success} Name={NaNNotSilentlyMaximised} Path={NightWithGrandpa.GNNit.Robustness.NaNNotSilentlyMaximised}
+[2026.09.28-07.39.20:725][251]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.Robustness.NaNNotSilentlyMaximised
+[2026.09.28-07.39.20:725][251]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.Robustness.NaNNotSilentlyMaximised
+[2026.09.28-07.39.20:726][251]LogAutomationController: Sending RunTest Constants to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.20:726][251]LogAutomationController: Display: Test Started. Name={Constants} Path={NightWithGrandpa.GNNit.TransferFunctions.Constants}
+[2026.09.28-07.39.21:058][252]LogAutomationWorker: Received RunTests Constants from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.21:066][253]LogAutomationController: Display: Test Completed. Result={Success} Name={Constants} Path={NightWithGrandpa.GNNit.TransferFunctions.Constants}
+[2026.09.28-07.39.21:066][253]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.TransferFunctions.Constants
+[2026.09.28-07.39.21:066][253]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.TransferFunctions.Constants
+[2026.09.28-07.39.21:067][253]LogAutomationController: Sending RunTest EV100Reference to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.21:067][253]LogAutomationController: Display: Test Started. Name={EV100Reference} Path={NightWithGrandpa.GNNit.TransferFunctions.EV100Reference}
+[2026.09.28-07.39.21:400][254]LogAutomationWorker: Received RunTests EV100Reference from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.21:408][255]LogAutomationController: Display: Test Completed. Result={Success} Name={EV100Reference} Path={NightWithGrandpa.GNNit.TransferFunctions.EV100Reference}
+[2026.09.28-07.39.21:408][255]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.TransferFunctions.EV100Reference
+[2026.09.28-07.39.21:408][255]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.TransferFunctions.EV100Reference
+[2026.09.28-07.39.21:408][255]LogAutomationController: Sending RunTest EVRoundTrip to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.21:409][255]LogAutomationController: Display: Test Started. Name={EVRoundTrip} Path={NightWithGrandpa.GNNit.TransferFunctions.EVRoundTrip}
+[2026.09.28-07.39.21:741][256]LogAutomationWorker: Received RunTests EVRoundTrip from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.21:749][257]LogAutomationController: Display: Test Completed. Result={Success} Name={EVRoundTrip} Path={NightWithGrandpa.GNNit.TransferFunctions.EVRoundTrip}
+[2026.09.28-07.39.21:749][257]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.TransferFunctions.EVRoundTrip
+[2026.09.28-07.39.21:749][257]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.TransferFunctions.EVRoundTrip
+[2026.09.28-07.39.21:750][257]LogAutomationController: Sending RunTest ExposureBiasCodeLanding to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.21:750][258]LogAutomationController: Display: Test Started. Name={ExposureBiasCodeLanding} Path={NightWithGrandpa.GNNit.TransferFunctions.ExposureBiasCodeLanding}
+[2026.09.28-07.39.22:083][258]LogAutomationWorker: Received RunTests ExposureBiasCodeLanding from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.22:091][259]LogAutomationController: Display: Test Completed. Result={Success} Name={ExposureBiasCodeLanding} Path={NightWithGrandpa.GNNit.TransferFunctions.ExposureBiasCodeLanding}
+[2026.09.28-07.39.22:091][259]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.TransferFunctions.ExposureBiasCodeLanding
+[2026.09.28-07.39.22:091][259]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.TransferFunctions.ExposureBiasCodeLanding
+[2026.09.28-07.39.22:092][259]LogAutomationController: Sending RunTest PQDomainHandling to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.22:092][259]LogAutomationController: Display: Test Started. Name={PQDomainHandling} Path={NightWithGrandpa.GNNit.TransferFunctions.PQDomainHandling}
+[2026.09.28-07.39.22:425][260]LogAutomationWorker: Received RunTests PQDomainHandling from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.22:433][261]LogAutomationController: Display: Test Completed. Result={Success} Name={PQDomainHandling} Path={NightWithGrandpa.GNNit.TransferFunctions.PQDomainHandling}
+[2026.09.28-07.39.22:433][261]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.TransferFunctions.PQDomainHandling
+[2026.09.28-07.39.22:433][261]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.TransferFunctions.PQDomainHandling
+[2026.09.28-07.39.22:433][261]LogAutomationController: Sending RunTest PQPublishedAnchors to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.22:433][261]LogAutomationController: Display: Test Started. Name={PQPublishedAnchors} Path={NightWithGrandpa.GNNit.TransferFunctions.PQPublishedAnchors}
+[2026.09.28-07.39.22:766][262]LogAutomationWorker: Received RunTests PQPublishedAnchors from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.22:773][263]LogAutomationController: Display: Test Completed. Result={Success} Name={PQPublishedAnchors} Path={NightWithGrandpa.GNNit.TransferFunctions.PQPublishedAnchors}
+[2026.09.28-07.39.22:773][263]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.TransferFunctions.PQPublishedAnchors
+[2026.09.28-07.39.22:773][263]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.TransferFunctions.PQPublishedAnchors
+[2026.09.28-07.39.22:775][263]LogAutomationController: Sending RunTest PQRoundTrip to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.22:775][263]LogAutomationController: Display: Test Started. Name={PQRoundTrip} Path={NightWithGrandpa.GNNit.TransferFunctions.PQRoundTrip}
+[2026.09.28-07.39.23:107][264]LogAutomationWorker: Received RunTests PQRoundTrip from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.23:115][265]LogAutomationController: Display: Test Completed. Result={Success} Name={PQRoundTrip} Path={NightWithGrandpa.GNNit.TransferFunctions.PQRoundTrip}
+[2026.09.28-07.39.23:116][265]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.TransferFunctions.PQRoundTrip
+[2026.09.28-07.39.23:116][265]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.TransferFunctions.PQRoundTrip
+[2026.09.28-07.39.23:117][265]LogAutomationController: Sending RunTest SignalToNits to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.23:117][265]LogAutomationController: Display: Test Started. Name={SignalToNits} Path={NightWithGrandpa.GNNit.TransferFunctions.SignalToNits}
+[2026.09.28-07.39.23:450][266]LogAutomationWorker: Received RunTests SignalToNits from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.23:457][267]LogAutomationController: Display: Test Completed. Result={Success} Name={SignalToNits} Path={NightWithGrandpa.GNNit.TransferFunctions.SignalToNits}
+[2026.09.28-07.39.23:457][267]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.TransferFunctions.SignalToNits
+[2026.09.28-07.39.23:457][267]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.TransferFunctions.SignalToNits
+[2026.09.28-07.39.23:458][267]LogAutomationController: Sending RunTest SRGBPublishedValues to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.23:458][267]LogAutomationController: Display: Test Started. Name={SRGBPublishedValues} Path={NightWithGrandpa.GNNit.TransferFunctions.SRGBPublishedValues}
+[2026.09.28-07.39.23:791][268]LogAutomationWorker: Received RunTests SRGBPublishedValues from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.23:799][269]LogAutomationController: Display: Test Completed. Result={Success} Name={SRGBPublishedValues} Path={NightWithGrandpa.GNNit.TransferFunctions.SRGBPublishedValues}
+[2026.09.28-07.39.23:799][269]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.TransferFunctions.SRGBPublishedValues
+[2026.09.28-07.39.23:799][269]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.TransferFunctions.SRGBPublishedValues
+[2026.09.28-07.39.23:800][269]LogAutomationController: Sending RunTest SRGBRoundTrip to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.23:800][269]LogAutomationController: Display: Test Started. Name={SRGBRoundTrip} Path={NightWithGrandpa.GNNit.TransferFunctions.SRGBRoundTrip}
+[2026.09.28-07.39.24:132][270]LogAutomationWorker: Received RunTests SRGBRoundTrip from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.24:141][271]LogAutomationController: Display: Test Completed. Result={Success} Name={SRGBRoundTrip} Path={NightWithGrandpa.GNNit.TransferFunctions.SRGBRoundTrip}
+[2026.09.28-07.39.24:141][271]LogAutomationController: BeginEvents: NightWithGrandpa.GNNit.TransferFunctions.SRGBRoundTrip
+[2026.09.28-07.39.24:141][271]LogAutomationController: EndEvents: NightWithGrandpa.GNNit.TransferFunctions.SRGBRoundTrip
+[2026.09.28-07.39.24:141][271]LogAutomationController: Sending RunTest DawnTimerIsTimeBasedAndWinsExactlyOnce to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.24:141][271]LogAutomationController: Display: Test Started. Name={DawnTimerIsTimeBasedAndWinsExactlyOnce} Path={NightWithGrandpa.GNTerminal.DawnTimerIsTimeBasedAndWinsExactlyOnce}
+[2026.09.28-07.39.24:474][272]LogAutomationWorker: Received RunTests DawnTimerIsTimeBasedAndWinsExactlyOnce from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.24:474][272]LogChaosDD: Creating Chaos Debug Draw Scene for world World_8
+[2026.09.28-07.39.24:477][272]LogWorld: Bringing World /Engine/Transient.World_8 up for play (max tick rate 120) at 2026.09.28-12.39.24
+[2026.09.28-07.39.24:477][272]LogWorld: Bringing up level for play took: 0.000133
+[2026.09.28-07.39.24:477][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:477][272]LogGNLog: [GNLog] night clock hour=5 beat=HourMark played=0 night_hours=6.000
+[2026.09.28-07.39.24:477][272]LogGNLog: Warning: [GNLog] chase start REFUSED beat=None reason=no-rule-row (ChaseBeatRules has 2 rows)
+[2026.09.28-07.39.24:477][272]LogGNLog: [GNLog] chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=60.0s player=(0,0,0) threat=(0,0,0) contact=0cm threatState=None expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1
+[2026.09.28-07.39.24:477][272]LogGNLog: Warning: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:477][272]LogGNLog: [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.000 elapsed_s=60.000 event=OnNightSurvived
+[2026.09.28-07.39.24:477][272]LogGNLog: Warning: [GNLog] BEAT DawnWin gdd=GDD.md:53 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:483][272]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_8)
+[2026.09.28-07.39.24:483][272]LogWorld: UWorld::CleanupWorld for World_8, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.24:483][272]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.24:485][272]LogChaosDD: Creating Chaos Debug Draw Scene for world World_9
+[2026.09.28-07.39.24:487][272]LogWorld: Bringing World /Engine/Transient.World_9 up for play (max tick rate 120) at 2026.09.28-12.39.24
+[2026.09.28-07.39.24:487][272]LogWorld: Bringing up level for play took: 0.000452
+[2026.09.28-07.39.24:488][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:488][272]LogGNLog: [GNLog] night clock hour=1 beat=HourMark played=0 night_hours=1.010
+[2026.09.28-07.39.24:488][272]LogGNLog: Warning: [GNLog] chase start REFUSED beat=None reason=no-rule-row (ChaseBeatRules has 2 rows)
+[2026.09.28-07.39.24:488][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:488][272]LogGNLog: [GNLog] night clock hour=2 beat=HourMark played=0 night_hours=2.010
+[2026.09.28-07.39.24:488][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:488][272]LogGNLog: [GNLog] night clock hour=3 beat=HourMark played=0 night_hours=3.010
+[2026.09.28-07.39.24:488][272]LogGNLog: [GNLog] chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=30.1s player=(0,0,0) threat=(0,0,0) contact=0cm threatState=None expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1
+[2026.09.28-07.39.24:488][272]LogGNLog: Warning: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:488][272]LogGNLog: [GNLog] chase end beat=CHASE_1_YardSprint outcome=Captured elapsed=0.10s of 20.0s player=(0,0,0) threat=(0,0,0) contact=0cm threatState=None outOfContact=0.00s stamina=0.00/0.00 gate=0
+[2026.09.28-07.39.24:488][272]LogGNLog: Warning: [GNLog] music stop skipped reason='chase captured - GDD.md:51 fail state is silence' cause=no-UGNAudioDirector
+[2026.09.28-07.39.24:488][272]LogGNLog: Warning: [GNLog] BEAT DeathSilence gdd=GDD.md:51 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:488][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:488][272]LogGNLog: [GNLog] night clock hour=4 beat=HourMark played=0 night_hours=4.010
+[2026.09.28-07.39.24:488][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:488][272]LogGNLog: [GNLog] night clock hour=5 beat=HourMark played=0 night_hours=5.000
+[2026.09.28-07.39.24:488][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:488][272]LogGNLog: [GNLog] night clock hour=5 beat=HourMark played=0 night_hours=6.000
+[2026.09.28-07.39.24:488][272]LogGNLog: [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.000 elapsed_s=60.000 event=OnNightSurvived
+[2026.09.28-07.39.24:488][272]LogGNLog: Warning: [GNLog] BEAT DawnWin gdd=GDD.md:53 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:489][272]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_9)
+[2026.09.28-07.39.24:489][272]LogWorld: UWorld::CleanupWorld for World_9, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.24:489][272]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.24:490][272]LogChaosDD: Creating Chaos Debug Draw Scene for world World_10
+[2026.09.28-07.39.24:493][272]LogWorld: Bringing World /Engine/Transient.World_10 up for play (max tick rate 120) at 2026.09.28-12.39.24
+[2026.09.28-07.39.24:493][272]LogWorld: Bringing up level for play took: 0.000286
+[2026.09.28-07.39.24:493][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:493][272]LogGNLog: [GNLog] night clock hour=5 beat=HourMark played=0 night_hours=100.000
+[2026.09.28-07.39.24:493][272]LogGNLog: Warning: [GNLog] chase start REFUSED beat=None reason=no-rule-row (ChaseBeatRules has 2 rows)
+[2026.09.28-07.39.24:493][272]LogGNLog: [GNLog] chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=1000.0s player=(0,0,0) threat=(0,0,0) contact=0cm threatState=None expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1
+[2026.09.28-07.39.24:493][272]LogGNLog: Warning: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:493][272]LogGNLog: [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=100.000 elapsed_s=1000.000 event=OnNightSurvived
+[2026.09.28-07.39.24:493][272]LogGNLog: Warning: [GNLog] BEAT DawnWin gdd=GDD.md:53 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:493][272]LogGNLog: [GNLog] chase end beat=CHASE_1_YardSprint outcome=Captured elapsed=1000.00s of 20.0s player=(0,0,0) threat=(0,0,0) contact=0cm threatState=None outOfContact=0.00s stamina=0.00/0.00 gate=0
+[2026.09.28-07.39.24:493][272]LogGNLog: Warning: [GNLog] music stop skipped reason='chase captured - GDD.md:51 fail state is silence' cause=no-UGNAudioDirector
+[2026.09.28-07.39.24:493][272]LogGNLog: Warning: [GNLog] BEAT DeathSilence gdd=GDD.md:51 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:494][272]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_10)
+[2026.09.28-07.39.24:494][272]LogWorld: UWorld::CleanupWorld for World_10, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.24:494][272]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.24:496][272]LogChaosDD: Creating Chaos Debug Draw Scene for world World_11
+[2026.09.28-07.39.24:499][272]LogWorld: Bringing World /Engine/Transient.World_11 up for play (max tick rate 120) at 2026.09.28-12.39.24
+[2026.09.28-07.39.24:499][272]LogWorld: Bringing up level for play took: 0.000773
+[2026.09.28-07.39.24:499][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:499][272]LogGNLog: [GNLog] night clock hour=1 beat=HourMark played=0 night_hours=1.000
+[2026.09.28-07.39.24:499][272]LogGNLog: Warning: [GNLog] chase start REFUSED beat=None reason=no-rule-row (ChaseBeatRules has 2 rows)
+[2026.09.28-07.39.24:499][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:500][272]LogGNLog: [GNLog] night clock hour=2 beat=HourMark played=0 night_hours=2.000
+[2026.09.28-07.39.24:500][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:500][272]LogGNLog: [GNLog] night clock hour=3 beat=HourMark played=0 night_hours=3.100
+[2026.09.28-07.39.24:500][272]LogGNLog: [GNLog] chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=31.0s player=(0,0,0) threat=(0,0,0) contact=0cm threatState=None expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1
+[2026.09.28-07.39.24:500][272]LogGNLog: Warning: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:500][272]LogGNLog: [GNLog] chase end beat=CHASE_1_YardSprint outcome=Captured elapsed=1.00s of 20.0s player=(0,0,0) threat=(0,0,0) contact=0cm threatState=None outOfContact=0.00s stamina=0.00/0.00 gate=0
+[2026.09.28-07.39.24:500][272]LogGNLog: Warning: [GNLog] music stop skipped reason='chase captured - GDD.md:51 fail state is silence' cause=no-UGNAudioDirector
+[2026.09.28-07.39.24:500][272]LogGNLog: Warning: [GNLog] BEAT DeathSilence gdd=GDD.md:51 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:500][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:500][272]LogGNLog: [GNLog] night clock hour=4 beat=HourMark played=0 night_hours=4.100
+[2026.09.28-07.39.24:500][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:500][272]LogGNLog: [GNLog] night clock hour=5 beat=HourMark played=0 night_hours=5.100
+[2026.09.28-07.39.24:500][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:500][272]LogGNLog: [GNLog] night clock hour=5 beat=HourMark played=0 night_hours=6.100
+[2026.09.28-07.39.24:500][272]LogGNLog: [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.100 elapsed_s=61.000 event=OnNightSurvived
+[2026.09.28-07.39.24:500][272]LogGNLog: Warning: [GNLog] BEAT DawnWin gdd=GDD.md:53 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:500][272]LogChaosDD: Creating Chaos Debug Draw Scene for world World_12
+[2026.09.28-07.39.24:502][272]LogWorld: Bringing World /Engine/Transient.World_12 up for play (max tick rate 120) at 2026.09.28-12.39.24
+[2026.09.28-07.39.24:502][272]LogWorld: Bringing up level for play took: 0.000253
+[2026.09.28-07.39.24:503][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:503][272]LogGNLog: [GNLog] night clock hour=1 beat=HourMark played=0 night_hours=1.002
+[2026.09.28-07.39.24:503][272]LogGNLog: Warning: [GNLog] chase start REFUSED beat=None reason=no-rule-row (ChaseBeatRules has 2 rows)
+[2026.09.28-07.39.24:503][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:503][272]LogGNLog: [GNLog] night clock hour=2 beat=HourMark played=0 night_hours=2.002
+[2026.09.28-07.39.24:503][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:503][272]LogGNLog: [GNLog] night clock hour=3 beat=HourMark played=0 night_hours=3.000
+[2026.09.28-07.39.24:503][272]LogGNLog: [GNLog] chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=30.0s player=(0,0,0) threat=(0,0,0) contact=0cm threatState=None expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1
+[2026.09.28-07.39.24:503][272]LogGNLog: Warning: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:503][272]LogGNLog: [GNLog] chase end beat=CHASE_1_YardSprint outcome=Captured elapsed=0.02s of 20.0s player=(0,0,0) threat=(0,0,0) contact=0cm threatState=None outOfContact=0.00s stamina=0.00/0.00 gate=0
+[2026.09.28-07.39.24:503][272]LogGNLog: Warning: [GNLog] music stop skipped reason='chase captured - GDD.md:51 fail state is silence' cause=no-UGNAudioDirector
+[2026.09.28-07.39.24:503][272]LogGNLog: Warning: [GNLog] BEAT DeathSilence gdd=GDD.md:51 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:503][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:503][272]LogGNLog: [GNLog] night clock hour=4 beat=HourMark played=0 night_hours=4.000
+[2026.09.28-07.39.24:503][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:503][272]LogGNLog: [GNLog] night clock hour=5 beat=HourMark played=0 night_hours=5.000
+[2026.09.28-07.39.24:503][272]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:503][272]LogGNLog: [GNLog] night clock hour=5 beat=HourMark played=0 night_hours=6.002
+[2026.09.28-07.39.24:503][272]LogGNLog: [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.002 elapsed_s=60.016 event=OnNightSurvived
+[2026.09.28-07.39.24:503][272]LogGNLog: Warning: [GNLog] BEAT DawnWin gdd=GDD.md:53 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.24:503][272]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_12)
+[2026.09.28-07.39.24:503][272]LogWorld: UWorld::CleanupWorld for World_12, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.24:503][272]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.24:504][272]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_11)
+[2026.09.28-07.39.24:504][272]LogWorld: UWorld::CleanupWorld for World_11, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.24:504][272]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.24:505][272]LogChaosDD: Creating Chaos Debug Draw Scene for world World_13
+[2026.09.28-07.39.24:520][272]LogWorld: Bringing World /Engine/Transient.World_13 up for play (max tick rate 120) at 2026.09.28-12.39.24
+[2026.09.28-07.39.24:520][272]LogWorld: Bringing up level for play took: 0.012892
+[2026.09.28-07.39.24:520][272]LogGNLog: Warning: [GNLog] night clock stalled: RealSecondsPerGameHour=0.000 is not positive — the night will not reach 6:00 until it is fixed (GameMode.cpp Tick).
+[2026.09.28-07.39.24:523][272]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_13)
+[2026.09.28-07.39.24:523][272]LogWorld: UWorld::CleanupWorld for World_13, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.24:523][272]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.24:532][273]LogAutomationController: Error: Test Completed. Result={Fail} Name={DawnTimerIsTimeBasedAndWinsExactlyOnce} Path={NightWithGrandpa.GNTerminal.DawnTimerIsTimeBasedAndWinsExactlyOnce}
+[2026.09.28-07.39.24:532][273]LogAutomationController: BeginEvents: NightWithGrandpa.GNTerminal.DawnTimerIsTimeBasedAndWinsExactlyOnce
+[2026.09.28-07.39.24:532][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:532][273]LogAutomationController: Warning: LogGNLog: [GNLog] chase start REFUSED beat=None reason=no-rule-row (ChaseBeatRules has 2 rows) [log] 
+[2026.09.28-07.39.24:532][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT DawnWin gdd=GDD.md:53 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Error: Expected 'and writes exactly one win line' to be 1, but it was 0. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(1478)]
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_8) [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] chase start REFUSED beat=None reason=no-rule-row (ChaseBeatRules has 2 rows) [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] music stop skipped reason='chase captured - GDD.md:51 fail state is silence' cause=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT DeathSilence gdd=GDD.md:51 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT DawnWin gdd=GDD.md:53 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Error: Expected 'and 200 frames past the win add no second win line' to be 1, but it was 0. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(1507)]
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_9) [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] chase start REFUSED beat=None reason=no-rule-row (ChaseBeatRules has 2 rows) [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT DawnWin gdd=GDD.md:53 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] music stop skipped reason='chase captured - GDD.md:51 fail state is silence' cause=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT DeathSilence gdd=GDD.md:51 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Error: Expected 'a 16x overshoot in a single frame still wins exactly once' to be 1, but it was 0. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(1529)]
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_10) [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] chase start REFUSED beat=None reason=no-rule-row (ChaseBeatRules has 2 rows) [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] music stop skipped reason='chase captured - GDD.md:51 fail state is silence' cause=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT DeathSilence gdd=GDD.md:51 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT DawnWin gdd=GDD.md:53 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] chase start REFUSED beat=None reason=no-rule-row (ChaseBeatRules has 2 rows) [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] music stop skipped reason='chase captured - GDD.md:51 fail state is silence' cause=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT DeathSilence gdd=GDD.md:51 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT DawnWin gdd=GDD.md:53 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_12) [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_11) [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogGNLog: [GNLog] night clock stalled: RealSecondsPerGameHour=0.000 is not positive — the night will not reach 6:00 until it is fixed (GameMode.cpp Tick). [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: Error: LOG CAPTURE IS DEAD — every 'state=...' count in this block will read 0 and none of them mean anything about the game. FGNLogSink admitted nothing: AddOutputDevice succeeded but no line matched, neither the category FName "LogGNLog" nor the shipped marker "[GNLog]". The game mode under test DID log: check Saved\Logs for [GNLog] lines in this window, and check that the redirector was not torn down (FOutputDeviceRedirector::Get() returning null, or another test's device having removed the process-wide log). See FGNLogSink::Serialize in this file. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(684)]
+[2026.09.28-07.39.24:533][273]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_13) [log] 
+[2026.09.28-07.39.24:533][273]LogAutomationController: EndEvents: NightWithGrandpa.GNTerminal.DawnTimerIsTimeBasedAndWinsExactlyOnce
+[2026.09.28-07.39.24:534][273]LogAutomationController: Sending RunTest IdempotentUnderReentry to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.24:534][273]LogAutomationController: Display: Test Started. Name={IdempotentUnderReentry} Path={NightWithGrandpa.GNTerminal.IdempotentUnderReentry}
+[2026.09.28-07.39.24:867][274]LogAutomationWorker: Received RunTests IdempotentUnderReentry from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.24:867][274]LogChaosDD: Creating Chaos Debug Draw Scene for world World_14
+[2026.09.28-07.39.24:872][274]LogWorld: Bringing World /Engine/Transient.World_14 up for play (max tick rate 120) at 2026.09.28-12.39.24
+[2026.09.28-07.39.24:872][274]LogWorld: Bringing up level for play took: 0.000438
+[2026.09.28-07.39.24:872][274]LogGNLog: [GNLog] night terminal state=Jumpscare trigger=threat_attack outcome=Pending night_hours=0.000 elapsed_s=0.000 event=None
+[2026.09.28-07.39.24:872][274]LogGNLog: [GNLog] night beat jumpscare duration=0.800s dist_to_threat=-1.0cm attack_distance=-1.0cm threat=None player=None teardown=0
+[2026.09.28-07.39.24:872][274]LogGNLog: Warning: [GNLog] night beat jumpscare camera skipped: no PlayerController (GetPlayerController(0) returned null)
+[2026.09.28-07.39.24:872][274]LogGNLog: Warning: [GNLog] night beat jumpscare stinger skipped: no UGameInstance (GetGameInstance returned null)
+[2026.09.28-07.39.24:872][274]LogGNLog: [GNLog] night terminal refused call=NotifyPlayerDied reason=death_path_already_ran current_state=Jumpscare night_over=0 elapsed_s=0.000
+[2026.09.28-07.39.24:872][274]LogGNLog: [GNLog] night terminal refused call=BeginJumpscare reason=terminal_state_already_set current_state=Jumpscare night_over=0 elapsed_s=0.000
+[2026.09.28-07.39.24:875][274]LogGNLog: [GNLog] night terminal state=Death trigger=test_first_commit outcome=Caught night_hours=0.000 elapsed_s=0.000 event=None
+[2026.09.28-07.39.24:875][274]LogGNLog: Warning: [GNLog] night beat death fade skipped: no APlayerCameraManager on the local controller
+[2026.09.28-07.39.24:875][274]LogGNLog: [GNLog] night failed state=Lose trigger=test_first_commit outcome=Caught night_hours=0.000 elapsed_s=0.000 event=OnNightFailed
+[2026.09.28-07.39.24:875][274]LogGNLog: [GNLog] night terminal refused call=CommitDeath reason=death_already_committed_or_night_already_resolved current_state=Lose night_over=1 elapsed_s=0.000
+[2026.09.28-07.39.24:875][274]LogGNLog: [GNLog] night terminal refused call=CommitDeath reason=death_already_committed_or_night_already_resolved current_state=Lose night_over=1 elapsed_s=0.000
+[2026.09.28-07.39.24:876][274]LogGNLog: [GNLog] night terminal refused call=ResolveLose reason=night_already_has_a_result current_state=Lose night_over=1 elapsed_s=0.000
+[2026.09.28-07.39.24:876][274]LogGNLog: [GNLog] night terminal refused call=ResolveLose reason=night_already_has_a_result current_state=Lose night_over=1 elapsed_s=0.000
+[2026.09.28-07.39.24:876][274]LogGNLog: [GNLog] night terminal refused call=ResolveLose reason=night_already_has_a_result current_state=Lose night_over=1 elapsed_s=0.000
+[2026.09.28-07.39.24:877][274]LogGNLog: [GNLog] night terminal refused call=ResolveWin reason=night_already_has_a_result current_state=Lose night_over=1 elapsed_s=0.000
+[2026.09.28-07.39.24:877][274]LogGNLog: [GNLog] night terminal refused call=ResolveWin reason=night_already_has_a_result current_state=Lose night_over=1 elapsed_s=0.000
+[2026.09.28-07.39.24:877][274]LogGNLog: [GNLog] night terminal refused call=ResolveWin reason=night_already_has_a_result current_state=Lose night_over=1 elapsed_s=0.000
+[2026.09.28-07.39.24:877][274]LogGNLog: [GNLog] night terminal refused call=BeginJumpscare reason=night_already_has_a_result current_state=Lose night_over=1 elapsed_s=0.000
+[2026.09.28-07.39.24:878][274]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_14)
+[2026.09.28-07.39.24:878][274]LogWorld: UWorld::CleanupWorld for World_14, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.24:878][274]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.24:887][275]LogAutomationController: Error: Test Completed. Result={Fail} Name={IdempotentUnderReentry} Path={NightWithGrandpa.GNTerminal.IdempotentUnderReentry}
+[2026.09.28-07.39.24:887][275]LogAutomationController: BeginEvents: NightWithGrandpa.GNTerminal.IdempotentUnderReentry
+[2026.09.28-07.39.24:887][275]LogAutomationController: Warning: LogGNLog: [GNLog] night beat jumpscare camera skipped: no PlayerController (GetPlayerController(0) returned null) [log] 
+[2026.09.28-07.39.24:887][275]LogAutomationController: Warning: LogGNLog: [GNLog] night beat jumpscare stinger skipped: no UGameInstance (GetGameInstance returned null) [log] 
+[2026.09.28-07.39.24:887][275]LogAutomationController: Error: Expected 'the two extra entries were both refused, and both refusals were logged (ledger: 0 -> 2)' to be 2, but it was 0. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(1225)]
+[2026.09.28-07.39.24:887][275]LogAutomationController: Warning: LogGNLog: [GNLog] night beat death fade skipped: no APlayerCameraManager on the local controller [log] 
+[2026.09.28-07.39.24:887][275]LogAutomationController: Error: Expected 'three commits still produce one Death transition' to be 1, but it was 0. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(1246)]
+[2026.09.28-07.39.24:887][275]LogAutomationController: Error: Expected 'and the three extra ResolveLose calls were all refused (ledger: 4 -> 7)' to be 7, but it was 4. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(1271)]
+[2026.09.28-07.39.24:887][275]LogAutomationController: Error: Expected 'and all three were logged as refusals (ledger: 7 -> 10)' to be 10, but it was 7. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(1281)]
+[2026.09.28-07.39.24:887][275]LogAutomationController: Error: Expected 'a scare after the result is refused and logged, not played (ledger: 10 -> 11)' to be 11, but it was 10. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(1284)]
+[2026.09.28-07.39.24:887][275]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_14) [log] 
+[2026.09.28-07.39.24:887][275]LogAutomationController: EndEvents: NightWithGrandpa.GNTerminal.IdempotentUnderReentry
+[2026.09.28-07.39.24:887][275]LogAutomationController: Sending RunTest JumpscareHasADurationAndHandsOffToDeath to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.24:887][275]LogAutomationController: Display: Test Started. Name={JumpscareHasADurationAndHandsOffToDeath} Path={NightWithGrandpa.GNTerminal.JumpscareHasADurationAndHandsOffToDeath}
+[2026.09.28-07.39.25:220][276]LogAutomationWorker: Received RunTests JumpscareHasADurationAndHandsOffToDeath from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.25:220][276]LogChaosDD: Creating Chaos Debug Draw Scene for world World_15
+[2026.09.28-07.39.25:224][276]LogWorld: Bringing World /Engine/Transient.World_15 up for play (max tick rate 120) at 2026.09.28-12.39.25
+[2026.09.28-07.39.25:224][276]LogWorld: Bringing up level for play took: 0.000134
+[2026.09.28-07.39.25:224][276]LogGNLog: [GNLog] night terminal state=Jumpscare trigger=threat_attack outcome=Pending night_hours=0.000 elapsed_s=0.000 event=None
+[2026.09.28-07.39.25:224][276]LogGNLog: [GNLog] night beat jumpscare duration=2.000s dist_to_threat=-1.0cm attack_distance=-1.0cm threat=None player=None teardown=0
+[2026.09.28-07.39.25:224][276]LogGNLog: Warning: [GNLog] night beat jumpscare camera skipped: no PlayerController (GetPlayerController(0) returned null)
+[2026.09.28-07.39.25:224][276]LogGNLog: Warning: [GNLog] night beat jumpscare stinger skipped: no UGameInstance (GetGameInstance returned null)
+[2026.09.28-07.39.25:224][276]LogGNLog: [GNLog] night terminal state=Death trigger=jumpscare_handoff outcome=Caught night_hours=0.000 elapsed_s=0.000 event=None
+[2026.09.28-07.39.25:224][276]LogGNLog: Warning: [GNLog] night beat death fade skipped: no APlayerCameraManager on the local controller
+[2026.09.28-07.39.25:224][276]LogGNLog: [GNLog] night failed state=Lose trigger=jumpscare_handoff outcome=Caught night_hours=0.000 elapsed_s=0.000 event=OnNightFailed
+[2026.09.28-07.39.25:224][276]LogGNLog: [GNLog] night beat jumpscare complete duration=2.000s overshoot=0.000s handed_off_to=Death
+[2026.09.28-07.39.25:227][276]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_15)
+[2026.09.28-07.39.25:227][276]LogWorld: UWorld::CleanupWorld for World_15, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.25:227][276]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.25:567][278]LogAutomationController: Error: Test Completed. Result={Fail} Name={JumpscareHasADurationAndHandsOffToDeath} Path={NightWithGrandpa.GNTerminal.JumpscareHasADurationAndHandsOffToDeath}
+[2026.09.28-07.39.25:567][278]LogAutomationController: BeginEvents: NightWithGrandpa.GNTerminal.JumpscareHasADurationAndHandsOffToDeath
+[2026.09.28-07.39.25:567][278]LogAutomationController: Warning: LogGNLog: [GNLog] night beat jumpscare camera skipped: no PlayerController (GetPlayerController(0) returned null) [log] 
+[2026.09.28-07.39.25:567][278]LogAutomationController: Warning: LogGNLog: [GNLog] night beat jumpscare stinger skipped: no UGameInstance (GetGameInstance returned null) [log] 
+[2026.09.28-07.39.25:568][278]LogAutomationController: Warning: LogGNLog: [GNLog] night beat death fade skipped: no APlayerCameraManager on the local controller [log] 
+[2026.09.28-07.39.25:568][278]LogAutomationController: Error: Expected 'Death was written exactly once' to be 1, but it was 0. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(1716)]
+[2026.09.28-07.39.25:568][278]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_15) [log] 
+[2026.09.28-07.39.25:568][278]LogAutomationController: EndEvents: NightWithGrandpa.GNTerminal.JumpscareHasADurationAndHandsOffToDeath
+[2026.09.28-07.39.25:568][278]LogAutomationController: Sending RunTest ReachabilityAndLogFormat to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.25:568][278]LogAutomationController: Display: Test Started. Name={ReachabilityAndLogFormat} Path={NightWithGrandpa.GNTerminal.ReachabilityAndLogFormat}
+[2026.09.28-07.39.25:902][279]LogAutomationWorker: Received RunTests ReachabilityAndLogFormat from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.25:902][279]LogChaosDD: Creating Chaos Debug Draw Scene for world World_16
+[2026.09.28-07.39.25:907][279]LogWorld: Bringing World /Engine/Transient.World_16 up for play (max tick rate 120) at 2026.09.28-12.39.25
+[2026.09.28-07.39.25:907][279]LogWorld: Bringing up level for play took: 0.001234
+[2026.09.28-07.39.25:907][279]LogGNLog: [GNLog] night terminal state=Jumpscare trigger=threat_attack outcome=Pending night_hours=0.000 elapsed_s=0.000 event=None
+[2026.09.28-07.39.25:907][279]LogGNLog: [GNLog] night beat jumpscare duration=0.800s dist_to_threat=-1.0cm attack_distance=-1.0cm threat=None player=None teardown=0
+[2026.09.28-07.39.25:907][279]LogGNLog: Warning: [GNLog] night beat jumpscare camera skipped: no PlayerController (GetPlayerController(0) returned null)
+[2026.09.28-07.39.25:907][279]LogGNLog: Warning: [GNLog] night beat jumpscare stinger skipped: no UGameInstance (GetGameInstance returned null)
+[2026.09.28-07.39.25:908][279]LogGNLog: [GNLog] night terminal state=Death trigger=jumpscare_handoff outcome=Caught night_hours=0.000 elapsed_s=0.000 event=None
+[2026.09.28-07.39.25:908][279]LogGNLog: Warning: [GNLog] night beat death fade skipped: no APlayerCameraManager on the local controller
+[2026.09.28-07.39.25:908][279]LogGNLog: [GNLog] night failed state=Lose trigger=jumpscare_handoff outcome=Caught night_hours=0.000 elapsed_s=0.000 event=OnNightFailed
+[2026.09.28-07.39.25:908][279]LogGNLog: [GNLog] night beat jumpscare complete duration=0.800s overshoot=0.300s handed_off_to=Death
+[2026.09.28-07.39.25:912][279]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_16)
+[2026.09.28-07.39.25:912][279]LogWorld: UWorld::CleanupWorld for World_16, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.25:912][279]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.25:914][279]LogChaosDD: Creating Chaos Debug Draw Scene for world World_17
+[2026.09.28-07.39.25:917][279]LogWorld: Bringing World /Engine/Transient.World_17 up for play (max tick rate 120) at 2026.09.28-12.39.25
+[2026.09.28-07.39.25:917][279]LogWorld: Bringing up level for play took: 0.000198
+[2026.09.28-07.39.25:917][279]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.25:917][279]LogGNLog: [GNLog] night clock hour=1 beat=HourMark played=0 night_hours=1.000
+[2026.09.28-07.39.25:917][279]LogGNLog: Warning: [GNLog] chase start REFUSED beat=None reason=no-rule-row (ChaseBeatRules has 2 rows)
+[2026.09.28-07.39.25:917][279]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.25:917][279]LogGNLog: [GNLog] night clock hour=2 beat=HourMark played=0 night_hours=2.000
+[2026.09.28-07.39.25:917][279]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.25:917][279]LogGNLog: [GNLog] night clock hour=3 beat=HourMark played=0 night_hours=3.100
+[2026.09.28-07.39.25:917][279]LogGNLog: [GNLog] chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=31.0s player=(0,0,0) threat=(0,0,0) contact=0cm threatState=None expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1
+[2026.09.28-07.39.25:917][279]LogGNLog: Warning: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.25:917][279]LogGNLog: [GNLog] chase end beat=CHASE_1_YardSprint outcome=Captured elapsed=1.00s of 20.0s player=(0,0,0) threat=(0,0,0) contact=0cm threatState=None outOfContact=0.00s stamina=0.00/0.00 gate=0
+[2026.09.28-07.39.25:917][279]LogGNLog: Warning: [GNLog] music stop skipped reason='chase captured - GDD.md:51 fail state is silence' cause=no-UGNAudioDirector
+[2026.09.28-07.39.25:917][279]LogGNLog: Warning: [GNLog] BEAT DeathSilence gdd=GDD.md:51 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.25:917][279]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.25:917][279]LogGNLog: [GNLog] night clock hour=4 beat=HourMark played=0 night_hours=4.100
+[2026.09.28-07.39.25:917][279]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.25:917][279]LogGNLog: [GNLog] night clock hour=5 beat=HourMark played=0 night_hours=5.100
+[2026.09.28-07.39.25:917][279]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.25:917][279]LogGNLog: [GNLog] night clock hour=5 beat=HourMark played=0 night_hours=6.100
+[2026.09.28-07.39.25:917][279]LogGNLog: [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.100 elapsed_s=61.000 event=OnNightSurvived
+[2026.09.28-07.39.25:917][279]LogGNLog: Warning: [GNLog] BEAT DawnWin gdd=GDD.md:53 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.25:919][279]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_17)
+[2026.09.28-07.39.25:919][279]LogWorld: UWorld::CleanupWorld for World_17, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.25:919][279]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.25:920][279]LogChaosDD: Creating Chaos Debug Draw Scene for world World_18
+[2026.09.28-07.39.25:923][279]LogWorld: Bringing World /Engine/Transient.World_18 up for play (max tick rate 120) at 2026.09.28-12.39.25
+[2026.09.28-07.39.25:923][279]LogWorld: Bringing up level for play took: 0.000091
+[2026.09.28-07.39.25:923][279]LogGNLog: [GNLog] night terminal state=Jumpscare trigger=threat_attack outcome=Pending night_hours=0.000 elapsed_s=0.000 event=None
+[2026.09.28-07.39.25:923][279]LogGNLog: [GNLog] night beat jumpscare duration=0.800s dist_to_threat=-1.0cm attack_distance=-1.0cm threat=None player=None teardown=0
+[2026.09.28-07.39.25:923][279]LogGNLog: Warning: [GNLog] night beat jumpscare camera skipped: no PlayerController (GetPlayerController(0) returned null)
+[2026.09.28-07.39.25:923][279]LogGNLog: Warning: [GNLog] night beat jumpscare stinger skipped: no UGameInstance (GetGameInstance returned null)
+[2026.09.28-07.39.25:923][279]LogGNLog: [GNLog] night terminal refused call=NotifyPlayerDied reason=death_path_already_ran current_state=Jumpscare night_over=0 elapsed_s=0.000
+[2026.09.28-07.39.25:923][279]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_18)
+[2026.09.28-07.39.25:923][279]LogWorld: UWorld::CleanupWorld for World_18, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.25:923][279]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.25:934][280]LogAutomationController: Error: Test Completed. Result={Fail} Name={ReachabilityAndLogFormat} Path={NightWithGrandpa.GNTerminal.ReachabilityAndLogFormat}
+[2026.09.28-07.39.25:934][280]LogAutomationController: BeginEvents: NightWithGrandpa.GNTerminal.ReachabilityAndLogFormat
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogGNLog: [GNLog] night beat jumpscare camera skipped: no PlayerController (GetPlayerController(0) returned null) [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogGNLog: [GNLog] night beat jumpscare stinger skipped: no UGameInstance (GetGameInstance returned null) [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Error: LOG CAPTURE IS DEAD — every 'state=...' count in this block will read 0 and none of them mean anything about the game. FGNLogSink admitted nothing: AddOutputDevice succeeded but no line matched, neither the category FName "LogGNLog" nor the shipped marker "[GNLog]". The game mode under test DID log: check Saved\Logs for [GNLog] lines in this window, and check that the redirector was not torn down (FOutputDeviceRedirector::Get() returning null, or another test's device having removed the process-wide log). See FGNLogSink::Serialize in this file. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(722)]
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogGNLog: [GNLog] night beat death fade skipped: no APlayerCameraManager on the local controller [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Error: Expected 'state=Death is written exactly once, even though the state does not persist' to be 1, but it was 0. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(953)]
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_16) [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogGNLog: [GNLog] chase start REFUSED beat=None reason=no-rule-row (ChaseBeatRules has 2 rows) [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogGNLog: [GNLog] music stop skipped reason='chase captured - GDD.md:51 fail state is silence' cause=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT DeathSilence gdd=GDD.md:51 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT DawnWin gdd=GDD.md:53 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Error: Expected 'state=Win is written exactly once' to be 1, but it was 0. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(1060)]
+[2026.09.28-07.39.25:934][280]LogAutomationController: Error: Expected 'and the wall clock agrees: 60 seconds elapsed at 10 s per game hour' to be 60.000000, but it was 61.000000 and outside tolerance 0.550000. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(1106)]
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_17) [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogGNLog: [GNLog] night beat jumpscare camera skipped: no PlayerController (GetPlayerController(0) returned null) [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogGNLog: [GNLog] night beat jumpscare stinger skipped: no UGameInstance (GetGameInstance returned null) [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: Error: LOG CAPTURE IS DEAD — every 'state=...' count in this block will read 0 and none of them mean anything about the game. FGNLogSink admitted nothing: AddOutputDevice succeeded but no line matched, neither the category FName "LogGNLog" nor the shipped marker "[GNLog]". The game mode under test DID log: check Saved\Logs for [GNLog] lines in this window, and check that the redirector was not torn down (FOutputDeviceRedirector::Get() returning null, or another test's device having removed the process-wide log). See FGNLogSink::Serialize in this file. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(722)]
+[2026.09.28-07.39.25:934][280]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_18) [log] 
+[2026.09.28-07.39.25:934][280]LogAutomationController: EndEvents: NightWithGrandpa.GNTerminal.ReachabilityAndLogFormat
+[2026.09.28-07.39.25:934][280]LogAutomationController: Sending RunTest WinAndLoseAreMutuallyExclusive to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.25:934][280]LogAutomationController: Display: Test Started. Name={WinAndLoseAreMutuallyExclusive} Path={NightWithGrandpa.GNTerminal.WinAndLoseAreMutuallyExclusive}
+[2026.09.28-07.39.26:268][281]LogAutomationWorker: Received RunTests WinAndLoseAreMutuallyExclusive from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.26:268][281]LogChaosDD: Creating Chaos Debug Draw Scene for world World_19
+[2026.09.28-07.39.26:271][281]LogWorld: Bringing World /Engine/Transient.World_19 up for play (max tick rate 120) at 2026.09.28-12.39.26
+[2026.09.28-07.39.26:272][281]LogWorld: Bringing up level for play took: 0.000331
+[2026.09.28-07.39.26:272][281]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.26:272][281]LogGNLog: [GNLog] night clock hour=1 beat=HourMark played=0 night_hours=1.000
+[2026.09.28-07.39.26:272][281]LogGNLog: Warning: [GNLog] chase start REFUSED beat=None reason=no-rule-row (ChaseBeatRules has 2 rows)
+[2026.09.28-07.39.26:272][281]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.26:272][281]LogGNLog: [GNLog] night clock hour=2 beat=HourMark played=0 night_hours=2.000
+[2026.09.28-07.39.26:272][281]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.26:272][281]LogGNLog: [GNLog] night clock hour=3 beat=HourMark played=0 night_hours=3.100
+[2026.09.28-07.39.26:272][281]LogGNLog: [GNLog] chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=31.0s player=(0,0,0) threat=(0,0,0) contact=0cm threatState=None expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1
+[2026.09.28-07.39.26:272][281]LogGNLog: Warning: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.26:272][281]LogGNLog: [GNLog] chase end beat=CHASE_1_YardSprint outcome=Captured elapsed=1.00s of 20.0s player=(0,0,0) threat=(0,0,0) contact=0cm threatState=None outOfContact=0.00s stamina=0.00/0.00 gate=0
+[2026.09.28-07.39.26:272][281]LogGNLog: Warning: [GNLog] music stop skipped reason='chase captured - GDD.md:51 fail state is silence' cause=no-UGNAudioDirector
+[2026.09.28-07.39.26:272][281]LogGNLog: Warning: [GNLog] BEAT DeathSilence gdd=GDD.md:51 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.26:272][281]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.26:272][281]LogGNLog: [GNLog] night clock hour=4 beat=HourMark played=0 night_hours=4.100
+[2026.09.28-07.39.26:272][281]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.26:272][281]LogGNLog: [GNLog] night clock hour=5 beat=HourMark played=0 night_hours=5.100
+[2026.09.28-07.39.26:272][281]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.26:272][281]LogGNLog: [GNLog] night clock hour=5 beat=HourMark played=0 night_hours=6.100
+[2026.09.28-07.39.26:272][281]LogGNLog: [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.100 elapsed_s=61.000 event=OnNightSurvived
+[2026.09.28-07.39.26:272][281]LogGNLog: Warning: [GNLog] BEAT DawnWin gdd=GDD.md:53 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.39.26:272][281]LogGNLog: [GNLog] night terminal refused call=BeginJumpscare reason=night_already_has_a_result current_state=Win night_over=1 elapsed_s=61.000
+[2026.09.28-07.39.26:272][281]LogGNLog: [GNLog] night terminal refused call=BeginJumpscare reason=night_already_has_a_result current_state=Win night_over=1 elapsed_s=61.000
+[2026.09.28-07.39.26:272][281]LogGNLog: [GNLog] night terminal refused call=CommitDeath reason=death_already_committed_or_night_already_resolved current_state=Win night_over=1 elapsed_s=61.000
+[2026.09.28-07.39.26:272][281]LogGNLog: [GNLog] night terminal refused call=ResolveLose reason=night_already_has_a_result current_state=Win night_over=1 elapsed_s=61.000
+[2026.09.28-07.39.26:274][281]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_19)
+[2026.09.28-07.39.26:274][281]LogWorld: UWorld::CleanupWorld for World_19, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.26:274][281]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.26:276][281]LogChaosDD: Creating Chaos Debug Draw Scene for world World_20
+[2026.09.28-07.39.26:279][281]LogWorld: Bringing World /Engine/Transient.World_20 up for play (max tick rate 120) at 2026.09.28-12.39.26
+[2026.09.28-07.39.26:279][281]LogWorld: Bringing up level for play took: 0.000100
+[2026.09.28-07.39.26:279][281]LogGNLog: [GNLog] night terminal state=Jumpscare trigger=threat_attack outcome=Pending night_hours=0.000 elapsed_s=0.000 event=None
+[2026.09.28-07.39.26:279][281]LogGNLog: [GNLog] night beat jumpscare duration=0.800s dist_to_threat=-1.0cm attack_distance=-1.0cm threat=None player=None teardown=0
+[2026.09.28-07.39.26:279][281]LogGNLog: Warning: [GNLog] night beat jumpscare camera skipped: no PlayerController (GetPlayerController(0) returned null)
+[2026.09.28-07.39.26:279][281]LogGNLog: Warning: [GNLog] night beat jumpscare stinger skipped: no UGameInstance (GetGameInstance returned null)
+[2026.09.28-07.39.26:279][281]LogGNLog: [GNLog] night terminal state=Death trigger=jumpscare_handoff outcome=Caught night_hours=0.000 elapsed_s=0.000 event=None
+[2026.09.28-07.39.26:279][281]LogGNLog: Warning: [GNLog] night beat death fade skipped: no APlayerCameraManager on the local controller
+[2026.09.28-07.39.26:279][281]LogGNLog: [GNLog] night failed state=Lose trigger=jumpscare_handoff outcome=Caught night_hours=0.000 elapsed_s=0.000 event=OnNightFailed
+[2026.09.28-07.39.26:279][281]LogGNLog: [GNLog] night beat jumpscare complete duration=0.800s overshoot=0.200s handed_off_to=Death
+[2026.09.28-07.39.26:280][281]LogGNLog: [GNLog] night terminal refused call=ResolveWin reason=night_already_has_a_result current_state=Lose night_over=1 elapsed_s=0.000
+[2026.09.28-07.39.26:281][281]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_20)
+[2026.09.28-07.39.26:281][281]LogWorld: UWorld::CleanupWorld for World_20, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.26:281][281]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.26:289][282]LogAutomationController: Error: Test Completed. Result={Fail} Name={WinAndLoseAreMutuallyExclusive} Path={NightWithGrandpa.GNTerminal.WinAndLoseAreMutuallyExclusive}
+[2026.09.28-07.39.26:290][282]LogAutomationController: BeginEvents: NightWithGrandpa.GNTerminal.WinAndLoseAreMutuallyExclusive
+[2026.09.28-07.39.26:290][282]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.26:290][282]LogAutomationController: Warning: LogGNLog: [GNLog] chase start REFUSED beat=None reason=no-rule-row (ChaseBeatRules has 2 rows) [log] 
+[2026.09.28-07.39.26:290][282]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.26:290][282]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.26:290][282]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.26:290][282]LogAutomationController: Warning: LogGNLog: [GNLog] music stop skipped reason='chase captured - GDD.md:51 fail state is silence' cause=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.26:290][282]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT DeathSilence gdd=GDD.md:51 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.26:290][282]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.26:290][282]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.26:290][282]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.26:290][282]LogAutomationController: Warning: LogGNLog: [GNLog] BEAT DawnWin gdd=GDD.md:53 skipped reason=no-UGNAudioDirector [log] 
+[2026.09.28-07.39.26:290][282]LogAutomationController: Error: Expected 'and all four attempts were logged as refusals' to be 4, but it was 0. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(1374)]
+[2026.09.28-07.39.26:290][282]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_19) [log] 
+[2026.09.28-07.39.26:290][282]LogAutomationController: Warning: LogGNLog: [GNLog] night beat jumpscare camera skipped: no PlayerController (GetPlayerController(0) returned null) [log] 
+[2026.09.28-07.39.26:290][282]LogAutomationController: Warning: LogGNLog: [GNLog] night beat jumpscare stinger skipped: no UGameInstance (GetGameInstance returned null) [log] 
+[2026.09.28-07.39.26:290][282]LogAutomationController: Warning: LogGNLog: [GNLog] night beat death fade skipped: no APlayerCameraManager on the local controller [log] 
+[2026.09.28-07.39.26:290][282]LogAutomationController: Error: LOG CAPTURE IS DEAD — every 'state=...' count in this block will read 0 and none of them mean anything about the game. FGNLogSink admitted nothing: AddOutputDevice succeeded but no line matched, neither the category FName "LogGNLog" nor the shipped marker "[GNLog]". The game mode under test DID log: check Saved\Logs for [GNLog] lines in this window, and check that the redirector was not torn down (FOutputDeviceRedirector::Get() returning null, or another test's device having removed the process-wide log). See FGNLogSink::Serialize in this file. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(684)]
+[2026.09.28-07.39.26:290][282]LogAutomationController: Error: Expected 'and the refusal says why — a death beat is in progress, or a night with a result' to be 1, but it was 0. [E:\GNight\Source\GrandpaNight\Tests\GNTerminalStateTests.cpp(1414)]
+[2026.09.28-07.39.26:290][282]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_20) [log] 
+[2026.09.28-07.39.26:290][282]LogAutomationController: EndEvents: NightWithGrandpa.GNTerminal.WinAndLoseAreMutuallyExclusive
+[2026.09.28-07.39.26:290][282]LogAutomationController: Sending RunTest CapsuleSizes to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.26:290][282]LogAutomationController: Display: Test Started. Name={CapsuleSizes} Path={NightWithGrandpa.GNThreat.Collision.CapsuleSizes}
+[2026.09.28-07.39.26:624][283]LogAutomationWorker: Received RunTests CapsuleSizes from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.26:624][283]LogChaosDD: Creating Chaos Debug Draw Scene for world World_21
+[2026.09.28-07.39.26:627][283]LogWorld: Bringing World /Engine/Transient.World_21 up for play (max tick rate 120) at 2026.09.28-12.39.26
+[2026.09.28-07.39.26:627][283]LogWorld: Bringing up level for play took: 0.000103
+[2026.09.28-07.39.26:627][283]LogGNLog: [GNLog] threat collision profile=Custom enabled=3 objectType=5 pawn=2 worldStatic=0 physicsBody=0
+[2026.09.28-07.39.26:627][283]LogGNLog: [GNLog] threat state -> Wander
+[2026.09.28-07.39.26:627][283]LogGNLog: [GNLog] threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1
+[2026.09.28-07.39.26:627][283]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='None'
+[2026.09.28-07.39.26:627][283]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_21)
+[2026.09.28-07.39.26:627][283]LogWorld: UWorld::CleanupWorld for World_21, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.26:628][283]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.26:638][284]LogAutomationController: Display: Test Completed. Result={Success} Name={CapsuleSizes} Path={NightWithGrandpa.GNThreat.Collision.CapsuleSizes}
+[2026.09.28-07.39.26:638][284]LogAutomationController: BeginEvents: NightWithGrandpa.GNThreat.Collision.CapsuleSizes
+[2026.09.28-07.39.26:638][284]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_21) [log] 
+[2026.09.28-07.39.26:638][284]LogAutomationController: EndEvents: NightWithGrandpa.GNThreat.Collision.CapsuleSizes
+[2026.09.28-07.39.26:639][284]LogAutomationController: Sending RunTest MeshBlocksPawnOnly to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.26:639][284]LogAutomationController: Display: Test Started. Name={MeshBlocksPawnOnly} Path={NightWithGrandpa.GNThreat.Collision.MeshBlocksPawnOnly}
+[2026.09.28-07.39.26:973][285]LogAutomationWorker: Received RunTests MeshBlocksPawnOnly from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.26:973][285]LogChaosDD: Creating Chaos Debug Draw Scene for world World_22
+[2026.09.28-07.39.26:976][285]LogWorld: Bringing World /Engine/Transient.World_22 up for play (max tick rate 120) at 2026.09.28-12.39.26
+[2026.09.28-07.39.26:976][285]LogWorld: Bringing up level for play took: 0.000173
+[2026.09.28-07.39.26:977][285]LogGNLog: [GNLog] threat collision profile=Custom enabled=3 objectType=5 pawn=2 worldStatic=0 physicsBody=0
+[2026.09.28-07.39.26:977][285]LogGNLog: [GNLog] threat state -> Wander
+[2026.09.28-07.39.26:977][285]LogGNLog: [GNLog] threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1
+[2026.09.28-07.39.26:977][285]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='None'
+[2026.09.28-07.39.26:977][285]LogWorld: Warning: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_22)
+[2026.09.28-07.39.26:977][285]LogWorld: UWorld::CleanupWorld for World_22, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.26:977][285]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.26:985][286]LogAutomationController: Display: Test Completed. Result={Success} Name={MeshBlocksPawnOnly} Path={NightWithGrandpa.GNThreat.Collision.MeshBlocksPawnOnly}
+[2026.09.28-07.39.26:985][286]LogAutomationController: BeginEvents: NightWithGrandpa.GNThreat.Collision.MeshBlocksPawnOnly
+[2026.09.28-07.39.26:985][286]LogAutomationController: collision bodies visible to this test: 0. This suite asserts the PROFILE ONLY. The 11-body rebuild is a separate gate: run _staging\build\rebuild_physics.py in the editor, confirm PHYSICS_REBUILD.md 7 V1 reports 11, then do the PIE walk-into-the-arm test from 7 V2. A green run here is NOT evidence that the physics is fixed.
+[2026.09.28-07.39.26:985][286]LogAutomationController: Warning: LogWorld: UWorld::CleanupWorld called on a world that has begun play, missing call to EndPlay (World_22) [log] 
+[2026.09.28-07.39.26:985][286]LogAutomationController: EndEvents: NightWithGrandpa.GNThreat.Collision.MeshBlocksPawnOnly
+[2026.09.28-07.39.26:986][286]LogAutomationController: Sending RunTest PhysicsActorIsTheRightBase to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.26:986][286]LogAutomationController: Display: Test Started. Name={PhysicsActorIsTheRightBase} Path={NightWithGrandpa.GNThreat.Collision.PhysicsActorIsTheRightBase}
+[2026.09.28-07.39.27:318][287]LogAutomationWorker: Received RunTests PhysicsActorIsTheRightBase from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.27:326][288]LogAutomationController: Display: Test Completed. Result={Success} Name={PhysicsActorIsTheRightBase} Path={NightWithGrandpa.GNThreat.Collision.PhysicsActorIsTheRightBase}
+[2026.09.28-07.39.27:326][288]LogAutomationController: BeginEvents: NightWithGrandpa.GNThreat.Collision.PhysicsActorIsTheRightBase
+[2026.09.28-07.39.27:326][288]LogAutomationController: EndEvents: NightWithGrandpa.GNThreat.Collision.PhysicsActorIsTheRightBase
+[2026.09.28-07.39.27:327][288]LogAutomationController: Sending RunTest ProfileSurvivesBeginPlayReapply to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.27:327][288]LogAutomationController: Display: Test Started. Name={ProfileSurvivesBeginPlayReapply} Path={NightWithGrandpa.GNThreat.Collision.ProfileSurvivesBeginPlayReapply}
+[2026.09.28-07.39.27:659][289]LogAutomationWorker: Received RunTests ProfileSurvivesBeginPlayReapply from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.27:659][289]LogChaosDD: Creating Chaos Debug Draw Scene for world World_23
+[2026.09.28-07.39.27:663][289]LogWorld: Bringing World /Engine/Transient.World_23 up for play (max tick rate 120) at 2026.09.28-12.39.27
+[2026.09.28-07.39.27:663][289]LogWorld: Bringing up level for play took: 0.000100
+[2026.09.28-07.39.27:663][289]LogGNLog: [GNLog] threat collision profile=Custom enabled=3 objectType=5 pawn=2 worldStatic=0 physicsBody=0
+[2026.09.28-07.39.27:663][289]LogGNLog: [GNLog] threat state -> Wander
+[2026.09.28-07.39.27:663][289]LogGNLog: [GNLog] threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1
+[2026.09.28-07.39.27:663][289]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='None'
+[2026.09.28-07.39.27:663][289]LogWorld: UWorld::CleanupWorld for World_23, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.39.27:663][289]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.39.27:672][290]LogAutomationController: Display: Test Completed. Result={Success} Name={ProfileSurvivesBeginPlayReapply} Path={NightWithGrandpa.GNThreat.Collision.ProfileSurvivesBeginPlayReapply}
+[2026.09.28-07.39.27:672][290]LogAutomationController: BeginEvents: NightWithGrandpa.GNThreat.Collision.ProfileSurvivesBeginPlayReapply
+[2026.09.28-07.39.27:672][290]LogAutomationController: pre-BeginPlay state: profile name 'Custom' (Custom is CORRECT here - narrowing renames it, BodyInstance.cpp:564-570), WorldStatic=0, Pawn=2. GNThreat.cpp:177-183 predicts WorldStatic=Block (0) from a PostInitProperties profile re-read; 5.8.3 observed 0. See the report: production comment and engine disagree, and the observed value is the narrowed one this design wants.
+[2026.09.28-07.39.27:672][290]LogAutomationController: EndEvents: NightWithGrandpa.GNThreat.Collision.ProfileSurvivesBeginPlayReapply
+[2026.09.28-07.39.27:673][290]LogAutomationController: Sending StopTestSession to 67B477D54881DF49D68BC8B0930CCF15
+[2026.09.28-07.39.28:005][291]LogAutomationWorker: Received StopTestSession from BDE0ADB1499669A065FB5B9F19C00264
+[2026.09.28-07.39.48:003][351]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.39.48:004][352]LogModelContextProtocol: Initializing new session: 5054089947d70969d46ddabf6ef2f291
+[2026.09.28-07.39.48:337][352]LogModelContextProtocol: Session initialized: 5054089947d70969d46ddabf6ef2f291
+[2026.09.28-07.39.48:670][353]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.39.48:670][353]LogModelContextProtocol: Dispatching toolset tool: 'AutomationTestToolset.AutomationTestToolset.GetTestStatus'
+

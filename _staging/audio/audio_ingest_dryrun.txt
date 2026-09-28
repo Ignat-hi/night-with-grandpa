@@ -1,0 +1,154 @@
+################ AUDIO INGEST START (DRY) ################
+
+==============================================================================
+SELF-TEST -- every refusal rule must fire on a synthetic file
+==============================================================================
+  true-peak: reused _staging/audio/measure_audio.py (3/3 self-test cases PASS)
+  scratch: C:\Users\Ignat\AppData\Local\Temp\gn_audio_selftest_z6n26va4
+  not-a-riff     PASS  refused at READ: ValueError: not a RIFF/WAVE file (first 12 bytes: b'NOTARIFF\x00\x00\x00\x00')
+  silence        PASS  reasons: dead channel(s) [1]: a silent channel in the file is a mis-wired export, not content; digital silence: peak -inf dBFS <= -80 dBFS
+  hard-clip      PASS  reasons: hard clipping: 99.9792 % of samples at full scale (>= 0.10 %); inter-sample clipping: true peak 2.19 dBTP > 0.5 dBTP
+  wrong-rate     PASS  reasons: sample rate 44100 != 48000 (the project is 48 kHz end to end: DefaultEngine.ini:23, :653)
+  three-channel  PASS  reasons: 3 channels; this project is mono/stereo and 7.1.4 is impossible here (SoundWave.cpp caps at SPEAKER_Count=8, GNAudioDirector.cpp:179 refuses >8, and :1806 reports it)
+  too-short      PASS  reasons: duration 0.000 s < 0.05 s -- a click is not a cue
+  dead-channel   PASS  reasons: dead channel(s) [2]: a silent channel in the file is a mis-wired export, not content
+  odd-depth      PASS  refused at READ: ValueError: unsupported bit depth 32 for measurement
+
+  8/8 refusal rules fired
+  self-test PASS
+==============================================================================
+AUDIO INGEST -- PLAN / DRY RUN  (imports nothing)
+==============================================================================
+
+-- 0. environment --
+  project          E:\GNight
+  interpreter      E:\GNight\.tools\mp-venv\Scripts\python.exe
+  numpy            2.5.3
+  wav sources      E:\GNight\Audio\Generated
+                    E:\GNight\Audio\Music\PCM16 (preferred, 16-bit)
+                    E:\GNight\Audio\Music (fallback, 24-bit)
+  clip table       E:\GNight\Source\GrandpaNight\GNAudioDirector.cpp  (READ ONLY)
+
+-- 1. clip table, parsed from GNAudioDirector.cpp --
+  61 rows parsed: Generated=49, Music=12
+  looped=11  one-shot=50
+  EXCLUDED: 44 voice line(s) in Audio/Voice -- they are USoundWaveProcedural streams built by GNVoiceSubsystem, never SoundWave assets, and ResolveAudioTierWave() early-outs on them by design (GNGameUserSettings.cpp:2277-2296). No asset can exist for them.
+  EXCLUDED by design: 12 file(s) in Audio\Music\LOSSY_TIER_OGG -- NOT an importer input. FWaveModInfo accepts only PCM / ADPCM / DVI_ADPCM / IEEE_FLOAT / OODLE_WAVE, so USoundFactory cannot read .ogg at all (MUSIC_MANIFEST.md:180-186), and they are ffmpeg Vorbis while the engine's tier is libvorbis. They are an A/B reference target. The lossy TIER is a second import of the same 16-bit WAV under a different root, not a different file.
+
+-- 2. source discovery --
+  61/61 clip ids have a file on disk
+  0 orphan file(s) on disk with no clip id
+
+-- 3. measurement + validation --
+
+  clip id                        lane         ch   bits    dur s peak dBFS  rms dBFS  tp dBTP  loop
+  Park_Ambience                  Generated     1     16    12.00    -13.00    -33.64   -13.00  LOOP
+  Rain_Bed_Medium                Generated     1     16    10.00    -14.00    -36.00   -13.88  LOOP
+  Rain_Bed_Heavy                 Generated     1     16    11.00    -11.00    -29.98   -10.90  LOOP
+  Wind_Bed_Low                   Generated     1     16    12.00    -19.00    -32.19   -18.92  LOOP
+  Wind_Bed_Gusty                 Generated     1     16    10.00    -16.00    -29.60   -15.99  LOOP
+  Factory_RoomTone               Generated     1     16     9.00    -26.00    -33.99   -26.00  LOOP
+  Footstep_WetConcrete_01        Generated     1     16     0.31     -9.50    -31.21    -9.45  -
+  Footstep_WetConcrete_02        Generated     1     16     0.32     -9.50    -30.31    -9.45  -
+  Footstep_WetConcrete_03        Generated     1     16     0.33     -9.50    -31.77    -8.69  -
+  Footstep_WetConcrete_04        Generated     1     16     0.32     -9.50    -34.91    -9.42  -
+  Footstep_WetConcrete_05        Generated     1     16     0.30     -9.50    -31.11    -9.50  -
+  Footstep_WetConcrete_06        Generated     1     16     0.33     -9.50    -30.93    -9.47  -
+  Footstep_Gravel_01             Generated     1     16     0.30    -11.00    -31.53   -10.51  -
+  Footstep_Gravel_02             Generated     1     16     0.30    -11.00    -30.55   -10.24  -
+  Footstep_Gravel_03             Generated     1     16     0.31    -11.00    -32.99   -11.00  -
+  Footstep_Gravel_04             Generated     1     16     0.32    -11.00    -31.55   -10.68  -
+  Footstep_Gravel_05             Generated     1     16     0.34    -11.00    -31.38   -10.79  -
+  Footstep_Gravel_06             Generated     1     16     0.31    -11.00    -32.06   -10.78  -
+  Footstep_MetalGrate_01         Generated     1     16     0.32     -7.50    -29.26    -6.83  -
+  Footstep_MetalGrate_02         Generated     1     16     0.34     -7.50    -29.66    -7.29  -
+  Footstep_MetalGrate_03         Generated     1     16     0.35     -7.50    -27.82    -6.66  -
+  Footstep_MetalGrate_04         Generated     1     16     0.33     -7.50    -27.07    -7.50  -
+  Footstep_MetalGrate_05         Generated     1     16     0.33     -7.50    -23.62    -7.38  -
+  Footstep_MetalGrate_06         Generated     1     16     0.33     -7.50    -29.21    -7.50  -
+  Metal_Creak_01                 Generated     1     16     0.92    -12.00    -26.30   -12.00  -
+  Metal_Creak_02                 Generated     1     16     1.27    -12.00    -30.88   -12.00  -
+  Metal_Creak_03                 Generated     1     16     1.60    -12.00    -25.50   -12.00  -
+  Door_Swing                     Generated     1     16     1.25    -11.00    -39.30   -10.45  -
+  Chain_Rattle                   Generated     1     16     0.72    -10.00    -25.99    -8.69  -
+  Valve_Hiss                     Generated     1     16     0.62    -13.00    -31.04   -12.72  -
+  Ratchet_Clank                  Generated     1     16     0.40     -8.50    -23.16    -5.97  -
+  Paper_Rustle                   Generated     1     16     0.42    -14.00    -34.02   -14.00  -
+  Glass_Break                    Generated     1     16     0.95     -6.50    -26.88    -5.03  -
+  Bucket_Drop                    Generated     1     16     0.78     -7.00    -18.15    -6.94  -
+  Ladder_Rung                    Generated     1     16     0.44     -8.00    -22.15    -7.73  -
+  Stinger_Approach               Generated     1     16     3.40     -6.00    -15.05    -6.00  -
+  Stinger_Whisper                Generated     1     16     1.90    -17.00    -34.55   -16.76  -
+  Stinger_Jumpscare              Generated     1     16     0.78     -6.49    -12.86    -1.50  -
+  Stinger_Death                  Generated     1     16     3.60     -5.00    -11.93    -5.00  -
+  Endo_Step_Metal_01             Generated     1     16     0.63     -8.00    -25.51    -7.94  -
+  Endo_Step_Metal_02             Generated     1     16     0.65     -8.00    -25.56    -7.99  -
+  Endo_Step_Metal_03             Generated     1     16     0.64     -8.00    -25.51    -7.62  -
+  Endo_Step_Metal_04             Generated     1     16     0.67     -8.00    -24.23    -7.89  -
+  Endo_Servo_Whine               Generated     1     16     0.95    -14.00    -22.06   -13.53  -
+  Endo_Jaw_Open                  Generated     1     16     1.05     -9.00    -16.41    -6.12  -
+  Endo_Jaw_Clack                 Generated     1     16     0.28     -8.00    -27.40    -7.32  -
+  Endo_Metal_Impact              Generated     1     16     1.25     -5.50    -23.66    -5.48  -
+  Distant_Thunder                Generated     1     16     5.20    -12.00    -33.07   -12.00  -
+  Distant_Thunder_Close          Generated     1     16     4.00     -5.00    -27.50    -5.00  -
+  MUS_Ambient_Park               Music         2     16    86.00     -4.50    -27.45    -4.50  LOOP
+  MUS_Ambient_Factory            Music         2     16    86.00     -4.51    -22.10    -4.50  LOOP
+  MUS_Chase_1                    Music         2     16    60.00     -4.53    -20.89    -4.50  LOOP
+  MUS_Chase_2                    Music         2     16    60.00     -5.03    -22.97    -4.50  LOOP
+  MUS_Menu_Title                 Music         2     16    76.00     -4.61    -21.85    -4.51  LOOP
+  CS_INTRO_Arrival               Music         2     16    60.00     -4.51    -22.05    -4.50  -
+  CS_MIDPOINT_Discovery          Music         2     16    45.00     -4.51    -23.35    -4.50  -
+  CS_FINALE_Escape_Dawn          Music         2     16    86.00     -4.51    -22.34    -4.50  -
+  STG_Jumpscare                  Music         2     16     5.12     -4.78    -27.42    -4.52  -
+  STG_Death                      Music         2     16     8.00    -13.28    -28.06   -13.27  -
+  STG_Lose                       Music         2     16    10.00     -7.07    -28.17    -7.06  -
+  STG_Win_Dawn                   Music         2     16    14.00     -4.50    -25.39    -4.50  -
+
+  -- loop seam, the lane's own test (MANIFEST.md:30-32: the seam step must not exceed the file's OWN p99.9 interior step) --
+  clip id                         seam dBFS  interior p%     ratio edge dip dB
+  Park_Ambience                      -90.31       0.0519     0.00x     -13.89
+  Rain_Bed_Medium                    -44.42       0.0484     0.12x    -32.547
+  Rain_Bed_Heavy                     -52.92       0.0662     0.03x    -20.854
+  Wind_Bed_Low                       -49.17       0.0206     0.17x     -8.519
+  Wind_Bed_Gusty                     -51.03       0.0358     0.08x    -12.859
+  Factory_RoomTone                   -62.01      0.00137     0.58x     -5.884
+  MUS_Ambient_Park                     -inf      0.00931     0.00x     -5.818
+  MUS_Ambient_Factory                  -inf       0.0481     0.00x    -10.031
+  MUS_Chase_1                        -62.35       0.0619     0.01x      30.02
+  MUS_Chase_2                        -56.68        0.107     0.01x     -0.879
+  MUS_Menu_Title                       -inf        0.067     0.00x     23.171
+
+  -- 7 Music-lane one-shots, listed not warned: CS_INTRO_Arrival, CS_MIDPOINT_Discovery, CS_FINALE_Escape_Dawn, STG_Jumpscare, STG_Death, STG_Lose, STG_Win_Dawn --
+     These are the 3 cutscene cues (GDD: ~60/~45/~90 s) and 5 stingers, so their length is the DESIGN, not a defect. A length warning here would be noise; they are printed so a human confirms each one is where GDD says it belongs.
+
+-- 4. the two content trees --
+  LOSSLESS  /Game/Audio/<{SFX,Music}>/<Id>   SoundAssetCompressionType=PCM, CompressionQuality=100 (ignored by PCM, set anyway so a later flip is already at best quality)
+  LOSSY     /Game/Audio_Lossy/<{SFX,Music}>/<Id>   SoundAssetCompressionType=OPUS, CompressionQuality=100 (100 = BEST quality per SoundWave.h:427; OGG is NOT a member of ESoundAssetCompressionType in 5.8)
+  SoundGroup mirrors the director: Music lane -> MUSIC, everything else -> EFFECTS (GNAudioDirector.cpp:1532-1534, :1548-1550)
+  bLooping comes from the C++ table, not from a guess: 11 looped, 50 one-shot. The director re-queues procedurally today, so a looping node in the SoundCue would double-loop; bAutoCreateCue is therefore False.
+
+-- 5. counts --
+  files found under the two lanes and named by GClipTable : 61
+  measured and ACCEPTED (would import)                      : 61
+  REFUSED                                                    : 0
+  clip ids with no file at all                              : 0
+  assets a real run would create (accepted x 2 tiers)      : 122
+  warnings                                                   : 0
+  by lane: Generated=49, Music=12
+
+-- 6. artefacts --
+  E:\GNight\_staging\audio\audio_clip_manifest.json   (61 clips)
+  E:\GNight\_staging\audio\audio_clip_manifest_cpp.txt   (paste-ready C++, 61 rows)
+  E:\GNight\_staging\audio\audio_ingest_plan.json   (per-clip validation record)
+
+-- 7. to actually import --
+  This run imported NOTHING. That was the point.
+  Inside the editor:
+    exec(open(r"E:\GNight\_staging\build\ingest_audio.py").read())
+    main(mode="execute")
+  Or headless (this still needs an editor session, because the
+  import path is unreal.SoundFactory + UEditorAssetSubsystem):
+    E:\GNight\.tools\mp-venv\Scripts\python.exe E:\GNight\_staging\build\ingest_audio.py --execute
+
+################ AUDIO INGEST END (9.6 s) ################
+could not write E:\GNight\_staging\audio\audio_ingest_dryrun.txt: [Errno 13] Permission denied: 'E:\\GNight\\_staging\\audio\\audio_ingest_dryrun.txt'

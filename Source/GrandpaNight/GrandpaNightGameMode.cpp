@@ -751,20 +751,30 @@ void AGrandpaNightGameMode::CheckChaseTriggers()
 			continue;
 		}
 
-		// An index only names a beat if it is one. EGNChaseBeat has exactly
-		// three enumerators, so a level that appends a third row to
-		// ChaseBeatRules lands here with an index that casts to a value the enum
-		// does not have — and GNChaseBeatName would print "None" for a beat that
-		// is very much running. Refused loudly instead, once, and the row is
-		// marked fired so the warning does not repeat 60 times a second. A real
-		// third beat means adding the enumerator, which is a one-line header
-		// edit and is deliberately not something a row count can do alone.
-		if (Index < static_cast<int32>(EGNChaseBeat::None) || Index > static_cast<int32>(EGNChaseBeat::TowerClimb))
+		// ROW index -> ENUM value. ChaseBeatRules is a plain array indexed from
+		// 0, but EGNChaseBeat is None=0, YardSprint=1, TowerClimb=2 - the None
+		// sentinel occupies index 0 and must never name a real beat. So row N maps
+		// to enum value N+1, and FindChaseBeatRule indexes back with `ordinal - 1`
+		// for the same reason.
+		//
+		// The previous code cast the row index straight to the enum AND compared
+		// the guard against `None`, which is never true for a non-negative index,
+		// so the guard could not reject anything. Row 0 became `None` and was
+		// REFUSED for a null rule row; row 1 became `YardSprint` and looked up
+		// index 0, carrying CHASE_1's rule under CHASE_2's trigger hour. The first
+		// real PIE session (2026-09-28) logged precisely that:
+		//   chase start REFUSED beat=None reason=no-rule-row (ChaseBeatRules has 2 rows)
+		//   chase start beat=CHASE_1_YardSprint trigger=clock-3.00h
+		// i.e. CHASE_1 could never open and CHASE_2 could never open at all.
+		const int32 BeatValue = Index + 1;
+		if (BeatValue < static_cast<int32>(EGNChaseBeat::YardSprint) || BeatValue > static_cast<int32>(EGNChaseBeat::TowerClimb))
 		{
 			ChaseBeatsFired[Index] = true;
 			UE_LOG(LogGNLog, Warning,
-				TEXT("[GNLog] chase trigger REFUSED index=%d reason=no-enumerator (EGNChaseBeat has 3 values; row %d of ChaseBeatRules has no name). Add the enumerator to the header."),
-				Index, Index);
+				TEXT("[GNLog] chase trigger REFUSED row=%d reason=no-enumerator (rows map to enum %d..%d because EGNChaseBeat::None occupies 0). Add the enumerator to the header."),
+				Index,
+				static_cast<int32>(EGNChaseBeat::YardSprint),
+				static_cast<int32>(EGNChaseBeat::TowerClimb));
 			continue;
 		}
 
@@ -780,7 +790,7 @@ void AGrandpaNightGameMode::CheckChaseTriggers()
 		if (CurrentGameHour >= Rule.TriggerGameHour)
 		{
 			ChaseBeatsFired[Index] = true;
-			StartChaseBeat(static_cast<EGNChaseBeat>(Index));
+			StartChaseBeat(static_cast<EGNChaseBeat>(BeatValue));
 		}
 	}
 }
@@ -1450,6 +1460,36 @@ void AGrandpaNightGameMode::LogTerminal(EGNTerminalState State, const TCHAR* Tri
 		CurrentGameHour,
 		NightElapsedSeconds,
 		*EventName);
+
+	// The same line, in memory, for the test-observable ledger. Identical text to
+	// what was just logged - deliberately, so a test and a log reader cannot
+	// disagree about what happened. See the header for why the log channel alone
+	// is not assertable under the automation controller.
+	TerminalAuditLog.Add(FString::Printf(
+		TEXT("[GNLog] %s state=%s trigger=%s outcome=%s night_hours=%.3f elapsed_s=%.3f event=%s"),
+		*Prose,
+		GNTerminalStateName(State),
+		(Trigger != nullptr && Trigger[0] != TEXT('\0')) ? Trigger : TEXT("unspecified"),
+		Outcome,
+		CurrentGameHour,
+		NightElapsedSeconds,
+		*EventName));
+}
+
+int32 AGrandpaNightGameMode::CountTerminalAuditContaining(const FString& Needle) const
+{
+	// ESearchCase::CaseSensitive, NOT FString::Contains' default of IgnoreCase -
+	// a helper that looks exact but is not has already caused one false pass in
+	// this project.
+	int32 Count = 0;
+	for (const FString& Line : TerminalAuditLog)
+	{
+		if (Line.Contains(Needle, ESearchCase::CaseSensitive))
+		{
+			++Count;
+		}
+	}
+	return Count;
 }
 
 void AGrandpaNightGameMode::LogTerminalRefused(const TCHAR* What, const TCHAR* Reason) const
@@ -1479,4 +1519,17 @@ void AGrandpaNightGameMode::LogTerminalRefused(const TCHAR* What, const TCHAR* R
 		GNTerminalStateName(TerminalState),
 		bNightOver ? 1 : 0,
 		NightElapsedSeconds);
+
+	// Same line again into the ledger. The three non-colliding field names above
+	// are what keep a refusal from ever satisfying a counter that is looking for
+	// a result, and they hold identically for this in-memory copy - which is the
+	// point: the ledger is a second OBSERVATION of the same event, not a second
+	// decision about it.
+	TerminalAuditLog.Add(FString::Printf(
+		TEXT("[GNLog] night terminal refused call=%s reason=%s current_state=%s night_over=%d elapsed_s=%.3f"),
+		What,
+		Reason,
+		GNTerminalStateName(TerminalState),
+		bNightOver ? 1 : 0,
+		NightElapsedSeconds));
 }

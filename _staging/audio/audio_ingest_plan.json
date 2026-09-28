@@ -1,0 +1,1939 @@
+{
+  "generated_by": "_staging/build/ingest_audio.py",
+  "generated_at": "2026-09-28T12:34:14",
+  "interpreter": "E:\\GNight\\.tools\\mp-venv\\Scripts\\python.exe",
+  "measurement_enabled": true,
+  "mode": "plan-only; NOTHING was imported by this run",
+  "gates": {
+    "target_sample_rate_hz": 48000,
+    "min_duration_s": 0.05,
+    "max_duration_s": 300.0,
+    "silence_peak_dbfs": -80.0,
+    "silence_rms_dbfs": -80.0,
+    "hard_clip_fraction_of_samples": 0.001,
+    "true_peak_refuse_dbtp": 0.5,
+    "true_peak_warn_dbtp": -1.0,
+    "crest_warn_db": 45.0,
+    "oneshot_warn_max_s_generated_lane": 30.0,
+    "loop_seam_percentile": 99.9,
+    "loop_seam_rule": "seam step must not exceed the file's OWN p99.9 interior step -- Audio/Generated/MANIFEST.md:30-32, which rejects an absolute dB limit for exactly this reason",
+    "true_peak_implementation": "imported from _staging/audio/measure_audio.py, 3-case self-test run on every run (measure_audio.py:110-141). NOT reimplemented here.",
+    "measurement_enabled": true
+  },
+  "import_contract": {
+    "lossless_root": "/Game/Audio",
+    "lossy_root": "/Game/Audio_Lossy",
+    "lossless_codec": "PCM",
+    "lossy_codec": "OPUS",
+    "lossy_compression_quality": 100,
+    "quality_direction": "100 = BEST quality, 1 = smallest -- SoundWave.h:427; PCM/ADPCM ignore it",
+    "ogg_unavailable": "ESoundAssetCompressionType (SoundWave.h:347-372) has no OGG member in 5.8",
+    "sound_group_rule": "Music lane -> MUSIC, everything else -> EFFECTS (GNAudioDirector.cpp:1532-1534, :1548-1550)",
+    "save_order": "task.save=False; the codec/quality/loop/group are written after the import and the package is saved by UEditorAssetSubsystem::SaveLoadedAsset (EditorAssetSubsystem.h:277). EditorAssetLibrary is unavailable -- EditorScriptingUtilities is EnabledByDefault:false and absent from NightWithGrandpa.uproject:16-77."
+  },
+  "counts": {
+    "clip_ids_in_cpp": 61,
+    "accepted": 61,
+    "refused": 0,
+    "warnings": 0,
+    "assets_a_real_run_creates": 122
+  },
+  "accepted": [
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Park_Ambience.wav",
+      "bytes": 1152044,
+      "mtime": "2026-09-27T03:23:09",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 576000,
+      "duration_s": 12.0,
+      "peak_dbfs": -13.0,
+      "rms_dbfs": -33.643,
+      "crest_db": 20.644,
+      "per_channel_peak_dbfs": [
+        -13.0
+      ],
+      "true_peak_dbtp": -12.996,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "loop": {
+        "seam_step": 3.0517578125e-05,
+        "seam_step_dbfs": -90.309,
+        "interior_p99.9_step": 0.0519104,
+        "seam_vs_interior_ratio": 0.0005878894767783657,
+        "edge_max_abs": 0.029449,
+        "interior_median_abs": 0.005951,
+        "edge_dip_db": -13.89
+      },
+      "source": "E:\\GNight\\Audio\\Generated\\Park_Ambience.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Park_Ambience",
+        "looped": true,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Rain_Bed_Medium.wav",
+      "bytes": 960044,
+      "mtime": "2026-09-27T03:23:03",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 480000,
+      "duration_s": 10.0,
+      "peak_dbfs": -14.0,
+      "rms_dbfs": -35.996,
+      "crest_db": 21.996,
+      "per_channel_peak_dbfs": [
+        -14.0
+      ],
+      "true_peak_dbtp": -13.884,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "loop": {
+        "seam_step": 0.006011962890625,
+        "seam_step_dbfs": -44.42,
+        "interior_p99.9_step": 0.048431396,
+        "seam_vs_interior_ratio": 0.12413358538122243,
+        "edge_max_abs": 0.094452,
+        "interior_median_abs": 0.002228,
+        "edge_dip_db": -32.547
+      },
+      "source": "E:\\GNight\\Audio\\Generated\\Rain_Bed_Medium.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Rain_Bed_Medium",
+        "looped": true,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Rain_Bed_Heavy.wav",
+      "bytes": 1056044,
+      "mtime": "2026-09-27T03:23:04",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 528000,
+      "duration_s": 11.0,
+      "peak_dbfs": -11.0,
+      "rms_dbfs": -29.981,
+      "crest_db": 18.981,
+      "per_channel_peak_dbfs": [
+        -11.0
+      ],
+      "true_peak_dbtp": -10.896,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "loop": {
+        "seam_step": 0.00225830078125,
+        "seam_step_dbfs": -52.924,
+        "interior_p99.9_step": 0.066162109,
+        "seam_vs_interior_ratio": 0.03413284132841329,
+        "edge_max_abs": 0.130981,
+        "interior_median_abs": 0.011871,
+        "edge_dip_db": -20.854
+      },
+      "source": "E:\\GNight\\Audio\\Generated\\Rain_Bed_Heavy.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Rain_Bed_Heavy",
+        "looped": true,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Wind_Bed_Low.wav",
+      "bytes": 1152044,
+      "mtime": "2026-09-27T03:23:05",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 576000,
+      "duration_s": 12.0,
+      "peak_dbfs": -18.999,
+      "rms_dbfs": -32.194,
+      "crest_db": 13.195,
+      "per_channel_peak_dbfs": [
+        -18.999
+      ],
+      "true_peak_dbtp": -18.923,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "loop": {
+        "seam_step": 0.00347900390625,
+        "seam_step_dbfs": -49.171,
+        "interior_p99.9_step": 0.020568848,
+        "seam_vs_interior_ratio": 0.16913946587537093,
+        "edge_max_abs": 0.044189,
+        "interior_median_abs": 0.016571,
+        "edge_dip_db": -8.519
+      },
+      "source": "E:\\GNight\\Audio\\Generated\\Wind_Bed_Low.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Wind_Bed_Low",
+        "looped": true,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Wind_Bed_Gusty.wav",
+      "bytes": 960044,
+      "mtime": "2026-09-27T03:23:07",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 480000,
+      "duration_s": 10.0,
+      "peak_dbfs": -16.001,
+      "rms_dbfs": -29.599,
+      "crest_db": 13.598,
+      "per_channel_peak_dbfs": [
+        -16.001
+      ],
+      "true_peak_dbtp": -15.988,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "loop": {
+        "seam_step": 0.0028076171875,
+        "seam_step_dbfs": -51.033,
+        "interior_p99.9_step": 0.035797119,
+        "seam_vs_interior_ratio": 0.0784313725490196,
+        "edge_max_abs": 0.098175,
+        "interior_median_abs": 0.022339,
+        "edge_dip_db": -12.859
+      },
+      "source": "E:\\GNight\\Audio\\Generated\\Wind_Bed_Gusty.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Wind_Bed_Gusty",
+        "looped": true,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Factory_RoomTone.wav",
+      "bytes": 864044,
+      "mtime": "2026-09-27T03:23:08",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 432000,
+      "duration_s": 9.0,
+      "peak_dbfs": -26.002,
+      "rms_dbfs": -33.986,
+      "crest_db": 7.984,
+      "per_channel_peak_dbfs": [
+        -26.002
+      ],
+      "true_peak_dbtp": -25.999,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "loop": {
+        "seam_step": 0.00079345703125,
+        "seam_step_dbfs": -62.01,
+        "interior_p99.9_step": 0.001373291,
+        "seam_vs_interior_ratio": 0.5777777777777777,
+        "edge_max_abs": 0.032623,
+        "interior_median_abs": 0.016571,
+        "edge_dip_db": -5.884
+      },
+      "source": "E:\\GNight\\Audio\\Generated\\Factory_RoomTone.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Factory_RoomTone",
+        "looped": true,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_01.wav",
+      "bytes": 29736,
+      "mtime": "2026-09-27T03:23:10",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 14846,
+      "duration_s": 0.3093,
+      "peak_dbfs": -9.5,
+      "rms_dbfs": -31.215,
+      "crest_db": 21.714,
+      "per_channel_peak_dbfs": [
+        -9.5
+      ],
+      "true_peak_dbtp": -9.453,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_01.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_WetConcrete_01",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_02.wav",
+      "bytes": 30432,
+      "mtime": "2026-09-27T03:23:10",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 15194,
+      "duration_s": 0.3165,
+      "peak_dbfs": -9.5,
+      "rms_dbfs": -30.313,
+      "crest_db": 20.813,
+      "per_channel_peak_dbfs": [
+        -9.5
+      ],
+      "true_peak_dbtp": -9.45,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_02.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_WetConcrete_02",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_03.wav",
+      "bytes": 31404,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 15680,
+      "duration_s": 0.3267,
+      "peak_dbfs": -9.5,
+      "rms_dbfs": -31.774,
+      "crest_db": 22.274,
+      "per_channel_peak_dbfs": [
+        -9.5
+      ],
+      "true_peak_dbtp": -8.69,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_03.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_WetConcrete_03",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_04.wav",
+      "bytes": 31132,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 15544,
+      "duration_s": 0.3238,
+      "peak_dbfs": -9.5,
+      "rms_dbfs": -34.91,
+      "crest_db": 25.41,
+      "per_channel_peak_dbfs": [
+        -9.5
+      ],
+      "true_peak_dbtp": -9.422,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_04.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_WetConcrete_04",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_05.wav",
+      "bytes": 28882,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 14419,
+      "duration_s": 0.3004,
+      "peak_dbfs": -9.5,
+      "rms_dbfs": -31.111,
+      "crest_db": 21.611,
+      "per_channel_peak_dbfs": [
+        -9.5
+      ],
+      "true_peak_dbtp": -9.5,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_05.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_WetConcrete_05",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_06.wav",
+      "bytes": 31280,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 15618,
+      "duration_s": 0.3254,
+      "peak_dbfs": -9.5,
+      "rms_dbfs": -30.93,
+      "crest_db": 21.43,
+      "per_channel_peak_dbfs": [
+        -9.5
+      ],
+      "true_peak_dbtp": -9.468,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_WetConcrete_06.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_WetConcrete_06",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_01.wav",
+      "bytes": 29046,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 14501,
+      "duration_s": 0.3021,
+      "peak_dbfs": -11.0,
+      "rms_dbfs": -31.528,
+      "crest_db": 20.528,
+      "per_channel_peak_dbfs": [
+        -11.0
+      ],
+      "true_peak_dbtp": -10.512,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_01.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_Gravel_01",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_02.wav",
+      "bytes": 29180,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 14568,
+      "duration_s": 0.3035,
+      "peak_dbfs": -11.0,
+      "rms_dbfs": -30.554,
+      "crest_db": 19.553,
+      "per_channel_peak_dbfs": [
+        -11.0
+      ],
+      "true_peak_dbtp": -10.236,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_02.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_Gravel_02",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_03.wav",
+      "bytes": 29784,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 14870,
+      "duration_s": 0.3098,
+      "peak_dbfs": -11.0,
+      "rms_dbfs": -32.995,
+      "crest_db": 21.995,
+      "per_channel_peak_dbfs": [
+        -11.0
+      ],
+      "true_peak_dbtp": -11.0,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_03.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_Gravel_03",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_04.wav",
+      "bytes": 30560,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 15258,
+      "duration_s": 0.3179,
+      "peak_dbfs": -11.0,
+      "rms_dbfs": -31.552,
+      "crest_db": 20.552,
+      "per_channel_peak_dbfs": [
+        -11.0
+      ],
+      "true_peak_dbtp": -10.679,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_04.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_Gravel_04",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_05.wav",
+      "bytes": 32212,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 16084,
+      "duration_s": 0.3351,
+      "peak_dbfs": -11.0,
+      "rms_dbfs": -31.383,
+      "crest_db": 20.383,
+      "per_channel_peak_dbfs": [
+        -11.0
+      ],
+      "true_peak_dbtp": -10.786,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_05.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_Gravel_05",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_06.wav",
+      "bytes": 29518,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 14737,
+      "duration_s": 0.307,
+      "peak_dbfs": -11.0,
+      "rms_dbfs": -32.065,
+      "crest_db": 21.064,
+      "per_channel_peak_dbfs": [
+        -11.0
+      ],
+      "true_peak_dbtp": -10.775,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_Gravel_06.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_Gravel_06",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_01.wav",
+      "bytes": 30450,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 15203,
+      "duration_s": 0.3167,
+      "peak_dbfs": -7.5,
+      "rms_dbfs": -29.258,
+      "crest_db": 21.758,
+      "per_channel_peak_dbfs": [
+        -7.5
+      ],
+      "true_peak_dbtp": -6.831,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_01.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_MetalGrate_01",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_02.wav",
+      "bytes": 32956,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 16456,
+      "duration_s": 0.3428,
+      "peak_dbfs": -7.5,
+      "rms_dbfs": -29.656,
+      "crest_db": 22.156,
+      "per_channel_peak_dbfs": [
+        -7.5
+      ],
+      "true_peak_dbtp": -7.295,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_02.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_MetalGrate_02",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_03.wav",
+      "bytes": 33348,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 16652,
+      "duration_s": 0.3469,
+      "peak_dbfs": -7.5,
+      "rms_dbfs": -27.816,
+      "crest_db": 20.316,
+      "per_channel_peak_dbfs": [
+        -7.5
+      ],
+      "true_peak_dbtp": -6.663,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_03.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_MetalGrate_03",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_04.wav",
+      "bytes": 31556,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 15756,
+      "duration_s": 0.3282,
+      "peak_dbfs": -7.5,
+      "rms_dbfs": -27.066,
+      "crest_db": 19.566,
+      "per_channel_peak_dbfs": [
+        -7.5
+      ],
+      "true_peak_dbtp": -7.502,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_04.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_MetalGrate_04",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_05.wav",
+      "bytes": 32012,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 15984,
+      "duration_s": 0.333,
+      "peak_dbfs": -7.5,
+      "rms_dbfs": -23.618,
+      "crest_db": 16.118,
+      "per_channel_peak_dbfs": [
+        -7.5
+      ],
+      "true_peak_dbtp": -7.378,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_05.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_MetalGrate_05",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_06.wav",
+      "bytes": 32150,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 16053,
+      "duration_s": 0.3344,
+      "peak_dbfs": -7.5,
+      "rms_dbfs": -29.208,
+      "crest_db": 21.708,
+      "per_channel_peak_dbfs": [
+        -7.5
+      ],
+      "true_peak_dbtp": -7.5,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Footstep_MetalGrate_06.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Footstep_MetalGrate_06",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Metal_Creak_01.wav",
+      "bytes": 88310,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 44133,
+      "duration_s": 0.9194,
+      "peak_dbfs": -12.0,
+      "rms_dbfs": -26.295,
+      "crest_db": 14.295,
+      "per_channel_peak_dbfs": [
+        -12.0
+      ],
+      "true_peak_dbtp": -12.0,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Metal_Creak_01.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Metal_Creak_01",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Metal_Creak_02.wav",
+      "bytes": 121518,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 60737,
+      "duration_s": 1.2654,
+      "peak_dbfs": -12.0,
+      "rms_dbfs": -30.876,
+      "crest_db": 18.876,
+      "per_channel_peak_dbfs": [
+        -12.0
+      ],
+      "true_peak_dbtp": -12.0,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Metal_Creak_02.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Metal_Creak_02",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Metal_Creak_03.wav",
+      "bytes": 153984,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 76970,
+      "duration_s": 1.6035,
+      "peak_dbfs": -12.0,
+      "rms_dbfs": -25.498,
+      "crest_db": 13.498,
+      "per_channel_peak_dbfs": [
+        -12.0
+      ],
+      "true_peak_dbtp": -12.0,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Metal_Creak_03.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Metal_Creak_03",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Door_Swing.wav",
+      "bytes": 120044,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 60000,
+      "duration_s": 1.25,
+      "peak_dbfs": -11.0,
+      "rms_dbfs": -39.295,
+      "crest_db": 28.295,
+      "per_channel_peak_dbfs": [
+        -11.0
+      ],
+      "true_peak_dbtp": -10.451,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Door_Swing.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Door_Swing",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Chain_Rattle.wav",
+      "bytes": 69164,
+      "mtime": "2026-09-27T03:23:11",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 34560,
+      "duration_s": 0.72,
+      "peak_dbfs": -10.0,
+      "rms_dbfs": -25.986,
+      "crest_db": 15.986,
+      "per_channel_peak_dbfs": [
+        -10.0
+      ],
+      "true_peak_dbtp": -8.693,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Chain_Rattle.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Chain_Rattle",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Valve_Hiss.wav",
+      "bytes": 59564,
+      "mtime": "2026-09-27T03:23:12",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 29760,
+      "duration_s": 0.62,
+      "peak_dbfs": -13.0,
+      "rms_dbfs": -31.038,
+      "crest_db": 18.038,
+      "per_channel_peak_dbfs": [
+        -13.0
+      ],
+      "true_peak_dbtp": -12.725,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Valve_Hiss.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Valve_Hiss",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Ratchet_Clank.wav",
+      "bytes": 38444,
+      "mtime": "2026-09-27T03:23:12",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 19200,
+      "duration_s": 0.4,
+      "peak_dbfs": -8.5,
+      "rms_dbfs": -23.16,
+      "crest_db": 14.659,
+      "per_channel_peak_dbfs": [
+        -8.5
+      ],
+      "true_peak_dbtp": -5.975,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Ratchet_Clank.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Ratchet_Clank",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Paper_Rustle.wav",
+      "bytes": 40364,
+      "mtime": "2026-09-27T03:23:12",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 20160,
+      "duration_s": 0.42,
+      "peak_dbfs": -14.0,
+      "rms_dbfs": -34.025,
+      "crest_db": 20.025,
+      "per_channel_peak_dbfs": [
+        -14.0
+      ],
+      "true_peak_dbtp": -13.997,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Paper_Rustle.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Paper_Rustle",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Glass_Break.wav",
+      "bytes": 91244,
+      "mtime": "2026-09-27T03:23:12",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 45600,
+      "duration_s": 0.95,
+      "peak_dbfs": -6.5,
+      "rms_dbfs": -26.877,
+      "crest_db": 20.377,
+      "per_channel_peak_dbfs": [
+        -6.5
+      ],
+      "true_peak_dbtp": -5.026,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Glass_Break.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Glass_Break",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Bucket_Drop.wav",
+      "bytes": 74924,
+      "mtime": "2026-09-27T03:23:12",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 37440,
+      "duration_s": 0.78,
+      "peak_dbfs": -7.001,
+      "rms_dbfs": -18.15,
+      "crest_db": 11.149,
+      "per_channel_peak_dbfs": [
+        -7.001
+      ],
+      "true_peak_dbtp": -6.944,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Bucket_Drop.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Bucket_Drop",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Ladder_Rung.wav",
+      "bytes": 42284,
+      "mtime": "2026-09-27T03:23:12",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 21120,
+      "duration_s": 0.44,
+      "peak_dbfs": -8.0,
+      "rms_dbfs": -22.151,
+      "crest_db": 14.151,
+      "per_channel_peak_dbfs": [
+        -8.0
+      ],
+      "true_peak_dbtp": -7.731,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Ladder_Rung.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Ladder_Rung",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Stinger_Approach.wav",
+      "bytes": 326444,
+      "mtime": "2026-09-27T03:23:12",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 163200,
+      "duration_s": 3.4,
+      "peak_dbfs": -6.0,
+      "rms_dbfs": -15.052,
+      "crest_db": 9.052,
+      "per_channel_peak_dbfs": [
+        -6.0
+      ],
+      "true_peak_dbtp": -6.0,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Stinger_Approach.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Stinger_Approach",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Stinger_Whisper.wav",
+      "bytes": 182444,
+      "mtime": "2026-09-27T03:23:13",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 91200,
+      "duration_s": 1.9,
+      "peak_dbfs": -17.001,
+      "rms_dbfs": -34.548,
+      "crest_db": 17.547,
+      "per_channel_peak_dbfs": [
+        -17.001
+      ],
+      "true_peak_dbtp": -16.763,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Stinger_Whisper.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Stinger_Whisper",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Stinger_Jumpscare.wav",
+      "bytes": 74924,
+      "mtime": "2026-09-27T03:23:13",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 37440,
+      "duration_s": 0.78,
+      "peak_dbfs": -6.486,
+      "rms_dbfs": -12.861,
+      "crest_db": 6.375,
+      "per_channel_peak_dbfs": [
+        -6.486
+      ],
+      "true_peak_dbtp": -1.5,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Stinger_Jumpscare.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Stinger_Jumpscare",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Stinger_Death.wav",
+      "bytes": 345644,
+      "mtime": "2026-09-27T03:23:13",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 172800,
+      "duration_s": 3.6,
+      "peak_dbfs": -5.0,
+      "rms_dbfs": -11.928,
+      "crest_db": 6.928,
+      "per_channel_peak_dbfs": [
+        -5.0
+      ],
+      "true_peak_dbtp": -5.0,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Stinger_Death.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Stinger_Death",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Endo_Step_Metal_01.wav",
+      "bytes": 60304,
+      "mtime": "2026-09-27T03:23:14",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 30130,
+      "duration_s": 0.6277,
+      "peak_dbfs": -8.0,
+      "rms_dbfs": -25.513,
+      "crest_db": 17.513,
+      "per_channel_peak_dbfs": [
+        -8.0
+      ],
+      "true_peak_dbtp": -7.939,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Endo_Step_Metal_01.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Endo_Step_Metal_01",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Endo_Step_Metal_02.wav",
+      "bytes": 62440,
+      "mtime": "2026-09-27T03:23:14",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 31198,
+      "duration_s": 0.65,
+      "peak_dbfs": -8.0,
+      "rms_dbfs": -25.562,
+      "crest_db": 17.562,
+      "per_channel_peak_dbfs": [
+        -8.0
+      ],
+      "true_peak_dbtp": -7.994,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Endo_Step_Metal_02.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Endo_Step_Metal_02",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Endo_Step_Metal_03.wav",
+      "bytes": 61804,
+      "mtime": "2026-09-27T03:23:14",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 30880,
+      "duration_s": 0.6433,
+      "peak_dbfs": -8.0,
+      "rms_dbfs": -25.511,
+      "crest_db": 17.511,
+      "per_channel_peak_dbfs": [
+        -8.0
+      ],
+      "true_peak_dbtp": -7.616,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Endo_Step_Metal_03.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Endo_Step_Metal_03",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Endo_Step_Metal_04.wav",
+      "bytes": 64466,
+      "mtime": "2026-09-27T03:23:14",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 32211,
+      "duration_s": 0.6711,
+      "peak_dbfs": -8.0,
+      "rms_dbfs": -24.228,
+      "crest_db": 16.228,
+      "per_channel_peak_dbfs": [
+        -8.0
+      ],
+      "true_peak_dbtp": -7.895,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Endo_Step_Metal_04.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Endo_Step_Metal_04",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Endo_Servo_Whine.wav",
+      "bytes": 91244,
+      "mtime": "2026-09-27T03:23:14",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 45600,
+      "duration_s": 0.95,
+      "peak_dbfs": -14.0,
+      "rms_dbfs": -22.061,
+      "crest_db": 8.061,
+      "per_channel_peak_dbfs": [
+        -14.0
+      ],
+      "true_peak_dbtp": -13.529,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Endo_Servo_Whine.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Endo_Servo_Whine",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Endo_Jaw_Open.wav",
+      "bytes": 100844,
+      "mtime": "2026-09-27T03:23:14",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 50400,
+      "duration_s": 1.05,
+      "peak_dbfs": -9.0,
+      "rms_dbfs": -16.415,
+      "crest_db": 7.415,
+      "per_channel_peak_dbfs": [
+        -9.0
+      ],
+      "true_peak_dbtp": -6.123,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Endo_Jaw_Open.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Endo_Jaw_Open",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Endo_Jaw_Clack.wav",
+      "bytes": 26924,
+      "mtime": "2026-09-27T03:23:14",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 13440,
+      "duration_s": 0.28,
+      "peak_dbfs": -8.0,
+      "rms_dbfs": -27.403,
+      "crest_db": 19.403,
+      "per_channel_peak_dbfs": [
+        -8.0
+      ],
+      "true_peak_dbtp": -7.319,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Endo_Jaw_Clack.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Endo_Jaw_Clack",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Endo_Metal_Impact.wav",
+      "bytes": 120044,
+      "mtime": "2026-09-27T03:23:14",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 60000,
+      "duration_s": 1.25,
+      "peak_dbfs": -5.501,
+      "rms_dbfs": -23.655,
+      "crest_db": 18.155,
+      "per_channel_peak_dbfs": [
+        -5.501
+      ],
+      "true_peak_dbtp": -5.482,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Endo_Metal_Impact.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Endo_Metal_Impact",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Distant_Thunder.wav",
+      "bytes": 499244,
+      "mtime": "2026-09-27T03:23:08",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 249600,
+      "duration_s": 5.2,
+      "peak_dbfs": -12.0,
+      "rms_dbfs": -33.073,
+      "crest_db": 21.073,
+      "per_channel_peak_dbfs": [
+        -12.0
+      ],
+      "true_peak_dbtp": -11.998,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Distant_Thunder.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Distant_Thunder",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Generated\\Distant_Thunder_Close.wav",
+      "bytes": 384044,
+      "mtime": "2026-09-27T03:23:08",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 1,
+      "frames": 192000,
+      "duration_s": 4.0,
+      "peak_dbfs": -5.0,
+      "rms_dbfs": -27.504,
+      "crest_db": 22.504,
+      "per_channel_peak_dbfs": [
+        -5.0
+      ],
+      "true_peak_dbtp": -5.0,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "source": "E:\\GNight\\Audio\\Generated\\Distant_Thunder_Close.wav",
+      "source_note": "16-bit master (Audio/Generated)",
+      "clip": {
+        "id": "Distant_Thunder_Close",
+        "looped": false,
+        "lane": "Generated"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Music\\PCM16\\MUS_Ambient_Park.wav",
+      "bytes": 16512044,
+      "mtime": "2026-09-28T10:58:21",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 2,
+      "frames": 4128000,
+      "duration_s": 86.0,
+      "peak_dbfs": -4.505,
+      "rms_dbfs": -27.449,
+      "crest_db": 22.944,
+      "per_channel_peak_dbfs": [
+        -4.505,
+        -4.7
+      ],
+      "true_peak_dbtp": -4.5,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "duplicate_channels": [],
+      "loop": {
+        "seam_step": 0.0,
+        "seam_step_dbfs": -Infinity,
+        "interior_p99.9_step": 0.009307861,
+        "seam_vs_interior_ratio": 0.0,
+        "edge_max_abs": 0.02713,
+        "interior_median_abs": 0.013885,
+        "edge_dip_db": -5.818
+      },
+      "source": "E:\\GNight\\Audio\\Music\\PCM16\\MUS_Ambient_Park.wav",
+      "source_note": "16-bit delivery (Audio/Music/PCM16)",
+      "clip": {
+        "id": "MUS_Ambient_Park",
+        "looped": true,
+        "lane": "Music"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Music\\PCM16\\MUS_Ambient_Factory.wav",
+      "bytes": 16512044,
+      "mtime": "2026-09-28T10:57:03",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 2,
+      "frames": 4128000,
+      "duration_s": 86.0,
+      "peak_dbfs": -4.507,
+      "rms_dbfs": -22.1,
+      "crest_db": 17.593,
+      "per_channel_peak_dbfs": [
+        -4.507,
+        -4.61
+      ],
+      "true_peak_dbtp": -4.5,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "duplicate_channels": [],
+      "loop": {
+        "seam_step": 0.0,
+        "seam_step_dbfs": -Infinity,
+        "interior_p99.9_step": 0.048126221,
+        "seam_vs_interior_ratio": 0.0,
+        "edge_max_abs": 0.089294,
+        "interior_median_abs": 0.028137,
+        "edge_dip_db": -10.031
+      },
+      "source": "E:\\GNight\\Audio\\Music\\PCM16\\MUS_Ambient_Factory.wav",
+      "source_note": "16-bit delivery (Audio/Music/PCM16)",
+      "clip": {
+        "id": "MUS_Ambient_Factory",
+        "looped": true,
+        "lane": "Music"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Music\\PCM16\\MUS_Chase_1.wav",
+      "bytes": 11520044,
+      "mtime": "2026-09-28T10:59:38",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 2,
+      "frames": 2880000,
+      "duration_s": 60.0,
+      "peak_dbfs": -4.533,
+      "rms_dbfs": -20.892,
+      "crest_db": 16.358,
+      "per_channel_peak_dbfs": [
+        -4.533,
+        -5.366
+      ],
+      "true_peak_dbtp": -4.5,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "duplicate_channels": [],
+      "loop": {
+        "seam_step": 0.000762939453125,
+        "seam_step_dbfs": -62.35,
+        "interior_p99.9_step": 0.061889648,
+        "seam_vs_interior_ratio": 0.01232741617357002,
+        "edge_max_abs": 0.001404,
+        "interior_median_abs": 0.044495,
+        "edge_dip_db": 30.02
+      },
+      "source": "E:\\GNight\\Audio\\Music\\PCM16\\MUS_Chase_1.wav",
+      "source_note": "16-bit delivery (Audio/Music/PCM16)",
+      "clip": {
+        "id": "MUS_Chase_1",
+        "looped": true,
+        "lane": "Music"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Music\\PCM16\\MUS_Chase_2.wav",
+      "bytes": 11520044,
+      "mtime": "2026-09-28T11:00:05",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 2,
+      "frames": 2880000,
+      "duration_s": 60.0,
+      "peak_dbfs": -5.026,
+      "rms_dbfs": -22.966,
+      "crest_db": 17.94,
+      "per_channel_peak_dbfs": [
+        -6.266,
+        -5.026
+      ],
+      "true_peak_dbtp": -4.5,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "duplicate_channels": [],
+      "loop": {
+        "seam_step": 0.00146484375,
+        "seam_step_dbfs": -56.684,
+        "interior_p99.9_step": 0.107025146,
+        "seam_vs_interior_ratio": 0.013686911890504704,
+        "edge_max_abs": 0.023468,
+        "interior_median_abs": 0.02121,
+        "edge_dip_db": -0.879
+      },
+      "source": "E:\\GNight\\Audio\\Music\\PCM16\\MUS_Chase_2.wav",
+      "source_note": "16-bit delivery (Audio/Music/PCM16)",
+      "clip": {
+        "id": "MUS_Chase_2",
+        "looped": true,
+        "lane": "Music"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Music\\PCM16\\MUS_Menu_Title.wav",
+      "bytes": 14592044,
+      "mtime": "2026-09-28T11:00:32",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 2,
+      "frames": 3648000,
+      "duration_s": 76.0,
+      "peak_dbfs": -4.607,
+      "rms_dbfs": -21.853,
+      "crest_db": 17.246,
+      "per_channel_peak_dbfs": [
+        -4.607,
+        -4.749
+      ],
+      "true_peak_dbtp": -4.51,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "duplicate_channels": [],
+      "loop": {
+        "seam_step": 0.0,
+        "seam_step_dbfs": -Infinity,
+        "interior_p99.9_step": 0.066955566,
+        "seam_vs_interior_ratio": 0.0,
+        "edge_max_abs": 0.001953,
+        "interior_median_abs": 0.028137,
+        "edge_dip_db": 23.171
+      },
+      "source": "E:\\GNight\\Audio\\Music\\PCM16\\MUS_Menu_Title.wav",
+      "source_note": "16-bit delivery (Audio/Music/PCM16)",
+      "clip": {
+        "id": "MUS_Menu_Title",
+        "looped": true,
+        "lane": "Music"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Music\\PCM16\\CS_INTRO_Arrival.wav",
+      "bytes": 11520044,
+      "mtime": "2026-09-28T10:56:10",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 2,
+      "frames": 2880000,
+      "duration_s": 60.0,
+      "peak_dbfs": -4.509,
+      "rms_dbfs": -22.048,
+      "crest_db": 17.539,
+      "per_channel_peak_dbfs": [
+        -4.509,
+        -4.852
+      ],
+      "true_peak_dbtp": -4.501,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "duplicate_channels": [],
+      "source": "E:\\GNight\\Audio\\Music\\PCM16\\CS_INTRO_Arrival.wav",
+      "source_note": "16-bit delivery (Audio/Music/PCM16)",
+      "clip": {
+        "id": "CS_INTRO_Arrival",
+        "looped": false,
+        "lane": "Music"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Music\\PCM16\\CS_MIDPOINT_Discovery.wav",
+      "bytes": 8640044,
+      "mtime": "2026-09-28T10:56:36",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 2,
+      "frames": 2160000,
+      "duration_s": 45.0,
+      "peak_dbfs": -4.515,
+      "rms_dbfs": -23.348,
+      "crest_db": 18.834,
+      "per_channel_peak_dbfs": [
+        -4.713,
+        -4.515
+      ],
+      "true_peak_dbtp": -4.5,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "duplicate_channels": [],
+      "source": "E:\\GNight\\Audio\\Music\\PCM16\\CS_MIDPOINT_Discovery.wav",
+      "source_note": "16-bit delivery (Audio/Music/PCM16)",
+      "clip": {
+        "id": "CS_MIDPOINT_Discovery",
+        "looped": false,
+        "lane": "Music"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Music\\PCM16\\CS_FINALE_Escape_Dawn.wav",
+      "bytes": 16512044,
+      "mtime": "2026-09-28T10:54:53",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 2,
+      "frames": 4128000,
+      "duration_s": 86.0,
+      "peak_dbfs": -4.511,
+      "rms_dbfs": -22.343,
+      "crest_db": 17.832,
+      "per_channel_peak_dbfs": [
+        -4.511,
+        -6.824
+      ],
+      "true_peak_dbtp": -4.5,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "duplicate_channels": [],
+      "source": "E:\\GNight\\Audio\\Music\\PCM16\\CS_FINALE_Escape_Dawn.wav",
+      "source_note": "16-bit delivery (Audio/Music/PCM16)",
+      "clip": {
+        "id": "CS_FINALE_Escape_Dawn",
+        "looped": false,
+        "lane": "Music"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Music\\PCM16\\STG_Jumpscare.wav",
+      "bytes": 983084,
+      "mtime": "2026-09-28T11:01:06",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 2,
+      "frames": 245760,
+      "duration_s": 5.12,
+      "peak_dbfs": -4.784,
+      "rms_dbfs": -27.42,
+      "crest_db": 22.635,
+      "per_channel_peak_dbfs": [
+        -6.483,
+        -4.784
+      ],
+      "true_peak_dbtp": -4.518,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "duplicate_channels": [],
+      "source": "E:\\GNight\\Audio\\Music\\PCM16\\STG_Jumpscare.wav",
+      "source_note": "16-bit delivery (Audio/Music/PCM16)",
+      "clip": {
+        "id": "STG_Jumpscare",
+        "looped": false,
+        "lane": "Music"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Music\\PCM16\\STG_Death.wav",
+      "bytes": 1536044,
+      "mtime": "2026-09-28T11:01:03",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 2,
+      "frames": 384000,
+      "duration_s": 8.0,
+      "peak_dbfs": -13.279,
+      "rms_dbfs": -28.064,
+      "crest_db": 14.785,
+      "per_channel_peak_dbfs": [
+        -13.279,
+        -14.185
+      ],
+      "true_peak_dbtp": -13.267,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "duplicate_channels": [],
+      "source": "E:\\GNight\\Audio\\Music\\PCM16\\STG_Death.wav",
+      "source_note": "16-bit delivery (Audio/Music/PCM16)",
+      "clip": {
+        "id": "STG_Death",
+        "looped": false,
+        "lane": "Music"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Music\\PCM16\\STG_Lose.wav",
+      "bytes": 1920044,
+      "mtime": "2026-09-28T11:01:08",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 2,
+      "frames": 480000,
+      "duration_s": 10.0,
+      "peak_dbfs": -7.065,
+      "rms_dbfs": -28.174,
+      "crest_db": 21.109,
+      "per_channel_peak_dbfs": [
+        -8.519,
+        -7.065
+      ],
+      "true_peak_dbtp": -7.06,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "duplicate_channels": [],
+      "source": "E:\\GNight\\Audio\\Music\\PCM16\\STG_Lose.wav",
+      "source_note": "16-bit delivery (Audio/Music/PCM16)",
+      "clip": {
+        "id": "STG_Lose",
+        "looped": false,
+        "lane": "Music"
+      },
+      "verdict": "ACCEPT"
+    },
+    {
+      "path": "E:\\GNight\\Audio\\Music\\PCM16\\STG_Win_Dawn.wav",
+      "bytes": 2688044,
+      "mtime": "2026-09-28T11:01:12",
+      "format_tag": 1,
+      "sample_rate": 48000,
+      "bits": 16,
+      "channels": 2,
+      "frames": 672000,
+      "duration_s": 14.0,
+      "peak_dbfs": -4.5,
+      "rms_dbfs": -25.385,
+      "crest_db": 20.885,
+      "per_channel_peak_dbfs": [
+        -4.607,
+        -4.5
+      ],
+      "true_peak_dbtp": -4.5,
+      "n_full_scale": 0,
+      "pct_full_scale": 0.0,
+      "dead_channels": [],
+      "duplicate_channels": [],
+      "source": "E:\\GNight\\Audio\\Music\\PCM16\\STG_Win_Dawn.wav",
+      "source_note": "16-bit delivery (Audio/Music/PCM16)",
+      "clip": {
+        "id": "STG_Win_Dawn",
+        "looped": false,
+        "lane": "Music"
+      },
+      "verdict": "ACCEPT"
+    }
+  ],
+  "refused": [],
+  "warnings": [],
+  "notes": [],
+  "capabilities": {}
+}

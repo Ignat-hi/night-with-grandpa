@@ -1,0 +1,377 @@
+[2026.09.28-07.29.10:662][389]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.29.10:662][390]LogModelContextProtocol: Initializing new session: 272a87904d1a97d851d9b5b3b9e0c698
+[2026.09.28-07.29.10:996][391]LogModelContextProtocol: Session initialized: 272a87904d1a97d851d9b5b3b9e0c698
+[2026.09.28-07.29.11:329][391]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.29.11:329][391]LogModelContextProtocol: Dispatching toolset tool: 'EditorToolset.EditorAppToolset.StartPIE'
+[2026.09.28-07.29.11:665][392]LogCameraSystemEditor: No camera objects needed building (inspected 0 objects)
+[2026.09.28-07.29.11:667][392]LogStreamlineRHI: Warning: PIE mode (PlayMode_InViewPort) is not supported for Streamline features that require swap chain hooking in the editor process. Please use PlayMode_InEditorFloating single player instead, or PlayMode_InNewProcess.
+[2026.09.28-07.29.11:667][392]LogPlayLevel: PlayLevel: No blueprints needed recompiling
+[2026.09.28-07.29.11:678][392]LogOnline: OSS: Created online subsystem instance for: NULL
+[2026.09.28-07.29.11:679][392]LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.09.28-07.29.11:679][392]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight
+[2026.09.28-07.29.11:689][392]LogPlayLevel: PIE: StaticDuplicateObject took: (0.009776s)
+[2026.09.28-07.29.11:689][392]LogPlayLevel: PIE: Created PIE world by copying editor world from /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight to /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight (0.009870s)
+[2026.09.28-07.29.11:719][392]LogUObjectHash: Compacting FUObjectHashTables data took   0.62ms
+[2026.09.28-07.29.11:722][392]LogGNLog: [GNLog] director up: registry=61 clips (generated=49 music=12), footstep variants=18 over 3 surfaces, one-shot pool=12, beds=3, spatial=1, path=E:/GNight/
+[2026.09.28-07.29.11:722][392]LogChaosDD: Creating Chaos Debug Draw Scene for world L_ParkNight
+[2026.09.28-07.29.11:727][392]LogPlayLevel: PIE: World Init took: (0.004895s)
+[2026.09.28-07.29.11:728][392]LogAudio: Display: Creating Audio Device:                 Id: 2, Scope: Unique, Realtime: True
+[2026.09.28-07.29.11:728][392]LogAudioMixer: Display: bUseRenderScheduler set to true.
+[2026.09.28-07.29.11:728][392]LogAudioMixer: Display: Audio Mixer Platform Settings:
+[2026.09.28-07.29.11:728][392]LogAudioMixer: Display: 	Sample Rate:						  48000
+[2026.09.28-07.29.11:728][392]LogAudioMixer: Display: 	Callback Buffer Frame Size Requested: 1024
+[2026.09.28-07.29.11:728][392]LogAudioMixer: Display: 	Callback Buffer Frame Size To Use:	  1024
+[2026.09.28-07.29.11:728][392]LogAudioMixer: Display: 	Number of buffers to queue:			  1
+[2026.09.28-07.29.11:728][392]LogAudioMixer: Display: 	Max Channels (voices):				  32
+[2026.09.28-07.29.11:728][392]LogAudioMixer: Display: 	Number of Async Source Workers:		  4
+[2026.09.28-07.29.11:728][392]LogAudio: Display: AudioDevice MaxSources: 32
+[2026.09.28-07.29.11:728][392]LogAudio: Display: Audio Spatialization Plugin: Resonance Audio is external send: 1
+[2026.09.28-07.29.11:728][392]LogAudio: Display: Audio Reverb Plugin: Resonance Audio
+[2026.09.28-07.29.11:728][392]LogAudio: Display: Audio Occlusion Plugin: None (built-in).
+[2026.09.28-07.29.11:728][392]LogAudioEnumeration: Display: Refreshing FWindowsMMDeviceCache
+[2026.09.28-07.29.11:736][392]LogAudioEnumeration: Display: FWindowsMMDeviceCache: Default Render Role='Console', Device='KG271 (NVIDIA High Definition Audio)'
+[2026.09.28-07.29.11:737][392]LogAudioEnumeration: Display: FWindowsMMDeviceCache: Default Capture Role='Console', Device='Microphone (Sonic Studio Virtual Mixer)'
+[2026.09.28-07.29.11:738][392]LogAudioEnumeration: Display: FWindowsMMDeviceCache: Default Render Role='Multimedia', Device='KG271 (NVIDIA High Definition Audio)'
+[2026.09.28-07.29.11:740][392]LogAudioEnumeration: Display: FWindowsMMDeviceCache: Default Capture Role='Multimedia', Device='Microphone (Sonic Studio Virtual Mixer)'
+[2026.09.28-07.29.11:741][392]LogAudioEnumeration: Display: FWindowsMMDeviceCache: Default Render Role='Communications', Device='LG TV (NVIDIA High Definition Audio)'
+[2026.09.28-07.29.11:742][392]LogAudioEnumeration: Display: FWindowsMMDeviceCache: Default Capture Role='Communications', Device='Microphone (Sonic Studio Virtual Mixer)'
+[2026.09.28-07.29.11:749][392]LogAudioMixerWasapi: Display: FWasapiServiceWatcher started.
+[2026.09.28-07.29.11:749][392]LogAudioMixer: Display: Initializing audio mixer using platform API: 'WASAPIMixer'
+[2026.09.28-07.29.11:749][392]LogAudioMixerWasapi: Display: FWasapiServiceWatcher initial state: Audiosrv=RUNNING, AudioEndpointBuilder=RUNNING
+[2026.09.28-07.29.11:750][392]LogAudioMixerWasapi: FAudioMixerWasapiRenderStream::InitializeHardware DefaultDevicePeriod: 480 requesting buffer size: 1920
+[2026.09.28-07.29.11:753][392]LogAudioMixerWasapi: Display: FAudioMixerWasapiRenderStream::InitializeHardware audio mixer requested num channels: 2, Wasapi render stream hardware supports num channels: 2
+[2026.09.28-07.29.11:753][392]LogAudioMixerWasapi: Display: FAudioMixerWasapiRenderStream::InitializeHardware succeeded with sample rate: 48000, buffer period: 1024
+[2026.09.28-07.29.11:753][392]LogAudioMixer: Display: FAudioMixerWasapi initialized: SampleRate=48000 NumChannels=2 NumDirectOutChannels=0 bIsAggregateDevice=0 StreamParams.Num()=1
+[2026.09.28-07.29.11:754][392]LogAudioMixer: Display: Using Audio Hardware Device KG271 (NVIDIA High Definition Audio)
+[2026.09.28-07.29.11:754][392]LogAudioMixer: Display: Initializing Sound Submixes...
+[2026.09.28-07.29.11:754][392]LogAudioMixer: Display: Creating Master Submix 'MasterSubmixDefault'
+[2026.09.28-07.29.11:754][392]LogAudioMixer: Display: Creating Master Submix 'MasterReverbSubmixDefault'
+[2026.09.28-07.29.11:755][392]LogAudioMixer: Display: Output buffers initialized: Frames=1024, Channels=2, Samples=2048, InstanceID=2
+[2026.09.28-07.29.11:758][392]LogAudioMixer: Display: Starting AudioMixerPlatformInterface::RunInternal(), InstanceID=2
+[2026.09.28-07.29.11:761][392]LogInit: FAudioDevice initialized with ID 2.
+[2026.09.28-07.29.11:761][392]LogAudio: Display: Audio Device (ID: 2) registered with world 'L_ParkNight'.
+[2026.09.28-07.29.11:761][392]LogAudioMixer: Initializing Audio Bus Subsystem for audio device with ID 2
+[2026.09.28-07.29.11:765][392]LogSlate: Updating window title bar state: overlay mode, drag disabled, window buttons hidden, title bar hidden
+[2026.09.28-07.29.11:767][392]LogLoad: Game class is 'GrandpaNightGameMode'
+[2026.09.28-07.29.11:770][392]LogWorld: Bringing World /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight up for play (max tick rate 3) at 2026.09.28-12.29.11
+[2026.09.28-07.29.11:782][392]LogWorld: Bringing up level for play took: 0.013745
+[2026.09.28-07.29.11:785][392]LogOnline: OSS: Created online subsystem instance for: :Context_1
+[2026.09.28-07.29.11:794][392]LogWindows: WindowsPlatformFeatures enabled
+[2026.09.28-07.29.11:795][392]LogEnhancedInput: Enhanced Input local player subsystem has initialized the user settings!
+[2026.09.28-07.29.11:797][392]LogModuleManager: InternalLoadLibrary: 'Voice' ('C:/Users/Ignat/UE5.8/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Voice.dll')
+[2026.09.28-07.29.11:798][392]LogModuleManager: InternalLoadLibrary: 'MovieSceneCapture' ('C:/Users/Ignat/UE5.8/UE_5.8/Engine/Binaries/Win64/UnrealEditor-MovieSceneCapture.dll')
+[2026.09.28-07.29.11:817][392]LogGNLog: [GNLog] threat collision profile=Custom enabled=3 objectType=5 pawn=2 worldStatic=0 physicsBody=0
+[2026.09.28-07.29.11:817][392]LogStreaming: Display: FlushAsyncLoading(391): 1 QueuedPackages, 0 AsyncPackages
+[2026.09.28-07.29.11:819][392]LogGNLog: [GNLog] threat state -> Wander
+[2026.09.28-07.29.11:819][392]LogGNLog: [GNLog] threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1
+[2026.09.28-07.29.11:819][392]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'
+[2026.09.28-07.29.11:820][392]PIE: Сервер вошел в систему
+[2026.09.28-07.29.11:821][392]PIE: Общее время запуска игры в редакторе: 0,162
+[2026.09.28-07.29.11:829][392]LogDLSS: Warning: r.ScreenPercentage for DLSS quality mode will be ignored because overridden by editor settings (r.Editor.Viewport.OverridePIEScreenPercentage). Change this behavior in Edit -> Editor Preferences -> Performance
+[2026.09.28-07.29.11:855][392]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Park_Ambience.wav: 1 ch, 48000 Hz, 12.00 s, 1125 KB, source 16-bit -> 16-bit (looped)
+[2026.09.28-07.29.11:856][392]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Wind_Bed_Low.wav: 1 ch, 48000 Hz, 12.00 s, 1125 KB, source 16-bit -> 16-bit (looped)
+[2026.09.28-07.29.11:856][392]LogGNLog: [GNLog] state -> EGNThreatAudioState::Wander
+[2026.09.28-07.29.11:856][392]LogGNLog: [GNLog] MIXER state=EGNThreatAudioState::Wander xfade=0 beds=[rain:Park_Ambience@-6.0dB][wind:Wind_Bed_Low@-9.0dB][room:silent] retiring=0 retiring_beds= [music:silent] pool=0/12 cached=2/2.20MB spatial=1 ear=0 listener=None step_gate=0.00s
+[2026.09.28-07.29.11:864][392]LogGNLog: [GNLog] voice subtitle widget added to viewport
+[2026.09.28-07.29.11:884][392]LogResonanceAudio: Display: Resonance Audio Listener is initialized
+[2026.09.28-07.29.11:895][392]LogSlate: Display: Font face '../../Content/Slate/Fonts/Roboto-Bold.ttf' subface index 0 successfully added to font face map in Game thread.
+[2026.09.28-07.29.11:933][393]LogRenderer: Recreating Persistent SBTs due to initializer changes: 
+		NumShaderSlotsPerGeometrySegment changed: current: 1 - new: 2
+		NumGeometrySegments changed: current: 0 - new: 512
+[2026.09.28-07.29.12:162][394]LogDLSSNGX: [Core]: [2026-09-28 12:29:12] [NVSDK_NGX_CreateFeature_Validate:729] app id is 141207476
+[2026.09.28-07.29.12:162][394]LogDLSSNGX: [DLSS-SR]: [2026-09-28 12:29:12] [tid:96920][NgxRayReconstruction::FillCreationParams::<lambda_b0895ca935aef9108dfb8dd26596eee7>::operator ():1803] Info: (DLAA) Using DRS Overridden Preset Preset_F
+[2026.09.28-07.29.12:162][394]LogDLSSNGX: [DLSS-SR]: [2026-09-28 12:29:12] [tid:96920][NgxRayReconstruction::FillCreationParams::<lambda_b0895ca935aef9108dfb8dd26596eee7>::operator ():1803] Info: (Quality) Using DRS Overridden Preset Preset_F
+[2026.09.28-07.29.12:162][394]LogDLSSNGX: [DLSS-SR]: [2026-09-28 12:29:12] [tid:96920][NgxRayReconstruction::FillCreationParams::<lambda_b0895ca935aef9108dfb8dd26596eee7>::operator ():1803] Info: (Balanced) Using DRS Overridden Preset Preset_F
+[2026.09.28-07.29.12:162][394]LogDLSSNGX: [DLSS-SR]: [2026-09-28 12:29:12] [tid:96920][NgxRayReconstruction::FillCreationParams::<lambda_b0895ca935aef9108dfb8dd26596eee7>::operator ():1803] Info: (Perf) Using DRS Overridden Preset Preset_F
+[2026.09.28-07.29.12:162][394]LogDLSSNGX: [DLSS-SR]: [2026-09-28 12:29:12] [tid:96920][NgxRayReconstruction::FillCreationParams::<lambda_b0895ca935aef9108dfb8dd26596eee7>::operator ():1803] Info: (UltraPerf) Using DRS Overridden Preset Preset_F
+[2026.09.28-07.29.12:162][394]LogDLSSNGX: [DLSS-SR]: [2026-09-28 12:29:12] [tid:96920][NgxRayReconstruction::FillCreationParams::<lambda_b0895ca935aef9108dfb8dd26596eee7>::operator ():1803] Info: (UltraQuality) Using DRS Overridden Preset Preset_F
+[2026.09.28-07.29.12:236][394]LogDLSSNGX: [Core]: [2026-09-28 12:29:12] [NGXOverrideStatusCallback:2189] Feature [SuperSamplingDenoising] Override Reported: ScalingFactor, Value: 0.000000, Requested: Yes, Applied: No, Is Latest: No
+[2026.09.28-07.29.12:236][394]LogDLSSNGX: [Core]: [2026-09-28 12:29:12] [NGXOverrideStatusCallback:2189] Feature [SuperSamplingDenoising] Override Reported: ModelPreset, Value: 6, Requested: Yes, Applied: Yes, Is Latest: No
+[2026.09.28-07.29.12:236][394]LogDLSSNGXRHI: Creating   NGX DLSS Feature  SrcRect=[0x0->1526x548], DestRect=[0x0->1526x548], ScaleX=1.000000, ScaleY=1.000000, NGXDLSSPreset=Default(0), NGXDLSSRRPreset=Preset F(6), NGXPerfQuality=DLAA(5), bUseAutoExposure=1, bEnableAlphaUpscaling=0, bReleaseMemoryOnDelete=1, GPUNode=0, GPUVisibility=0x1, DenoiseMode=DLSSRR 
+[2026.09.28-07.29.20:243][418]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.29.20:243][418]LogModelContextProtocol: Initializing new session: 3dd9fec240cf0572a51b5c86d1124bd3
+[2026.09.28-07.29.20:577][419]LogModelContextProtocol: Session initialized: 3dd9fec240cf0572a51b5c86d1124bd3
+[2026.09.28-07.29.20:911][420]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.29.20:911][420]LogModelContextProtocol: Dispatching toolset tool: 'EditorToolset.EditorAppToolset.IsPIERunning'
+[2026.09.28-07.29.40:578][479]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.29.40:578][479]LogModelContextProtocol: Initializing new session: 2c7342e24f7675f71cb71c92b1eba691
+[2026.09.28-07.29.40:911][480]LogModelContextProtocol: Session initialized: 2c7342e24f7675f71cb71c92b1eba691
+[2026.09.28-07.29.41:243][481]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.29.41:243][481]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.30.11:573][572]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.30.11:573][572]LogGNLog: [GNLog] night clock hour=1 beat=HourMark played=0 night_hours=1.004
+[2026.09.28-07.30.11:573][572]LogGNLog: Warning: [GNLog] chase start REFUSED beat=None reason=no-rule-row (ChaseBeatRules has 2 rows)
+[2026.09.28-07.30.27:911][621]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.30.27:911][621]LogModelContextProtocol: Initializing new session: adf1ef4346d94162dcda1a8890fea949
+[2026.09.28-07.30.28:244][622]LogModelContextProtocol: Session initialized: adf1ef4346d94162dcda1a8890fea949
+[2026.09.28-07.30.28:578][623]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.30.28:578][623]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.30.28:911][624]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.30.28:911][624]LogModelContextProtocol: Initializing new session: 61bfa42b44bdae11cb9ff38dbb9ff7fd
+[2026.09.28-07.30.29:244][625]LogModelContextProtocol: Session initialized: 61bfa42b44bdae11cb9ff38dbb9ff7fd
+[2026.09.28-07.30.29:578][626]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.30.29:578][626]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.30.29:578][626]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.30.43:910][669]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.30.43:910][669]LogModelContextProtocol: Initializing new session: 6fb08bdf49b4b97028ec76b1916da223
+[2026.09.28-07.30.44:244][670]LogModelContextProtocol: Session initialized: 6fb08bdf49b4b97028ec76b1916da223
+[2026.09.28-07.30.44:577][671]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.30.44:577][671]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.30.44:911][672]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.30.44:911][672]LogModelContextProtocol: Initializing new session: 692194be456d94bb741b8798d3992031
+[2026.09.28-07.30.45:243][673]LogModelContextProtocol: Session initialized: 692194be456d94bb741b8798d3992031
+[2026.09.28-07.30.45:578][674]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.30.45:578][674]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.30.45:578][674]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.30.59:912][717]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.30.59:912][717]LogModelContextProtocol: Initializing new session: ea460df9496f1200f4f049bed8d3feda
+[2026.09.28-07.31.00:244][718]LogModelContextProtocol: Session initialized: ea460df9496f1200f4f049bed8d3feda
+[2026.09.28-07.31.00:577][719]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.31.00:577][719]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.31.00:912][720]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.31.00:912][720]LogModelContextProtocol: Initializing new session: 230729db4a76b192cb65e68778df013c
+[2026.09.28-07.31.01:243][721]LogModelContextProtocol: Session initialized: 230729db4a76b192cb65e68778df013c
+[2026.09.28-07.31.01:577][722]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.31.01:577][722]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.31.01:577][722]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.31.11:573][752]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.31.11:573][752]LogGNLog: [GNLog] night clock hour=2 beat=HourMark played=0 night_hours=2.004
+[2026.09.28-07.31.15:912][765]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.31.15:913][765]LogModelContextProtocol: Initializing new session: 1a1be37f44793301dd3c268e6df6f6ac
+[2026.09.28-07.31.16:246][766]LogModelContextProtocol: Session initialized: 1a1be37f44793301dd3c268e6df6f6ac
+[2026.09.28-07.31.16:579][767]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.31.16:579][767]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.31.16:911][768]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.31.16:911][768]LogModelContextProtocol: Initializing new session: caf2db00449edafeb82a30b10f37cda0
+[2026.09.28-07.31.17:244][769]LogModelContextProtocol: Session initialized: caf2db00449edafeb82a30b10f37cda0
+[2026.09.28-07.31.17:578][770]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.31.17:578][770]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.31.17:578][770]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.31.31:911][813]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.31.31:911][813]LogModelContextProtocol: Initializing new session: 55d722fa4f8be20ac15099a8d2435536
+[2026.09.28-07.31.32:244][814]LogModelContextProtocol: Session initialized: 55d722fa4f8be20ac15099a8d2435536
+[2026.09.28-07.31.32:578][815]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.31.32:578][815]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.31.32:911][816]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.31.32:911][816]LogModelContextProtocol: Initializing new session: 343a87ad42771fa265519e92d18f23c5
+[2026.09.28-07.31.33:244][817]LogModelContextProtocol: Session initialized: 343a87ad42771fa265519e92d18f23c5
+[2026.09.28-07.31.33:577][818]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.31.33:577][818]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.31.33:577][818]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.31.47:911][861]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.31.47:911][861]LogModelContextProtocol: Initializing new session: 01ee13eb4565b27cd16760a48bd19624
+[2026.09.28-07.31.48:244][862]LogModelContextProtocol: Session initialized: 01ee13eb4565b27cd16760a48bd19624
+[2026.09.28-07.31.48:577][863]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.31.48:577][863]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.31.48:913][864]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.31.48:913][864]LogModelContextProtocol: Initializing new session: e0f586444ea083375d2017981d8f4f65
+[2026.09.28-07.31.49:244][865]LogModelContextProtocol: Session initialized: e0f586444ea083375d2017981d8f4f65
+[2026.09.28-07.31.49:578][866]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.31.49:578][866]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.31.49:578][866]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.32.03:912][909]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.32.03:912][909]LogModelContextProtocol: Initializing new session: bd554a054f07a099a11c3aba611a1e07
+[2026.09.28-07.32.04:245][910]LogModelContextProtocol: Session initialized: bd554a054f07a099a11c3aba611a1e07
+[2026.09.28-07.32.04:578][911]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.32.04:578][911]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.32.04:912][912]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.32.04:912][912]LogModelContextProtocol: Initializing new session: b786285a4273f316119b72819437590d
+[2026.09.28-07.32.05:244][913]LogModelContextProtocol: Session initialized: b786285a4273f316119b72819437590d
+[2026.09.28-07.32.05:578][914]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.32.05:578][914]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.32.05:578][914]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.32.05:911][915]LogEOSSDK: LogEOS: Updating Product SDK Config, Time: 1309.354248
+[2026.09.28-07.32.06:912][918]LogEOSSDK: LogEOS: SDK Config Product Update Request Completed - No Change
+[2026.09.28-07.32.06:912][918]LogEOSSDK: LogEOS: ScheduleNextSDKConfigDataUpdate - Time: 1310.020264, Update Interval: 355.643799
+[2026.09.28-07.32.11:573][932]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.32.11:573][932]LogGNLog: [GNLog] night clock hour=3 beat=HourMark played=0 night_hours=3.004
+[2026.09.28-07.32.11:573][932]LogGNLog: [GNLog] chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=180.2s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1
+[2026.09.28-07.32.11:573][932]LogGNLog: Warning: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.32.19:912][957]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.32.19:912][957]LogModelContextProtocol: Initializing new session: 46e6963d4dc5ee1d609ef9b48b9b60a4
+[2026.09.28-07.32.20:245][958]LogModelContextProtocol: Session initialized: 46e6963d4dc5ee1d609ef9b48b9b60a4
+[2026.09.28-07.32.20:578][959]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.32.20:578][959]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.32.20:912][960]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.32.20:912][960]LogModelContextProtocol: Initializing new session: 4f36cfaf45a74a4e8d1a149a29c670a9
+[2026.09.28-07.32.21:245][961]LogModelContextProtocol: Session initialized: 4f36cfaf45a74a4e8d1a149a29c670a9
+[2026.09.28-07.32.21:577][962]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.32.21:577][962]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.32.21:577][962]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.32.31:573][992]LogGNLog: [GNLog] chase end beat=CHASE_1_YardSprint outcome=Timeout elapsed=20.00s of 20.0s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander outOfContact=0.00s stamina=6.00/6.00 gate=0
+[2026.09.28-07.32.35:911][  5]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.32.35:911][  5]LogModelContextProtocol: Initializing new session: 7846d5e84d166c76c9ebf5889c6f3102
+[2026.09.28-07.32.36:244][  6]LogModelContextProtocol: Session initialized: 7846d5e84d166c76c9ebf5889c6f3102
+[2026.09.28-07.32.36:578][  7]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.32.36:578][  7]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.32.36:911][  8]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.32.36:911][  8]LogModelContextProtocol: Initializing new session: 5484b34945b09db066d410863587bd87
+[2026.09.28-07.32.37:244][  9]LogModelContextProtocol: Session initialized: 5484b34945b09db066d410863587bd87
+[2026.09.28-07.32.37:577][ 10]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.32.37:577][ 10]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.32.37:577][ 10]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.32.51:911][ 53]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.32.51:911][ 53]LogModelContextProtocol: Initializing new session: 2f62e4314006982ca8d608a017577030
+[2026.09.28-07.32.52:244][ 54]LogModelContextProtocol: Session initialized: 2f62e4314006982ca8d608a017577030
+[2026.09.28-07.32.52:577][ 55]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.32.52:577][ 55]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.32.52:911][ 56]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.32.52:911][ 56]LogModelContextProtocol: Initializing new session: ea2d5cca41694b00659d7692e9177313
+[2026.09.28-07.32.53:244][ 57]LogModelContextProtocol: Session initialized: ea2d5cca41694b00659d7692e9177313
+[2026.09.28-07.32.53:578][ 58]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.32.53:578][ 58]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.32.53:578][ 58]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.33.07:911][101]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.33.07:911][101]LogModelContextProtocol: Initializing new session: fce70197449ad37ca44fdf8a4f64479c
+[2026.09.28-07.33.08:244][102]LogModelContextProtocol: Session initialized: fce70197449ad37ca44fdf8a4f64479c
+[2026.09.28-07.33.08:577][103]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.33.08:577][103]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.33.08:911][104]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.33.08:911][104]LogModelContextProtocol: Initializing new session: 9b02a5a849d431063dd38982a8619fe2
+[2026.09.28-07.33.09:244][105]LogModelContextProtocol: Session initialized: 9b02a5a849d431063dd38982a8619fe2
+[2026.09.28-07.33.09:578][106]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.33.09:578][106]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.33.09:578][106]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.33.11:573][112]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.33.11:573][112]LogGNLog: [GNLog] night clock hour=4 beat=HourMark played=0 night_hours=4.004
+[2026.09.28-07.33.23:912][149]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.33.23:912][149]LogModelContextProtocol: Initializing new session: 23e4a19d418f2214970d2b8fb8c823e0
+[2026.09.28-07.33.24:245][150]LogModelContextProtocol: Session initialized: 23e4a19d418f2214970d2b8fb8c823e0
+[2026.09.28-07.33.24:578][151]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.33.24:578][151]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.33.24:912][152]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.33.24:912][152]LogModelContextProtocol: Initializing new session: 21b1d4af40d3c9b7415e7e8b2bf2861d
+[2026.09.28-07.33.25:245][153]LogModelContextProtocol: Session initialized: 21b1d4af40d3c9b7415e7e8b2bf2861d
+[2026.09.28-07.33.25:579][154]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.33.25:579][154]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.33.25:579][154]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.33.39:911][197]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.33.39:911][197]LogModelContextProtocol: Initializing new session: 6f879c424bc6cc9935ad61810e287102
+[2026.09.28-07.33.40:244][198]LogModelContextProtocol: Session initialized: 6f879c424bc6cc9935ad61810e287102
+[2026.09.28-07.33.40:578][199]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.33.40:578][199]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.33.40:913][200]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.33.40:913][200]LogModelContextProtocol: Initializing new session: aff092e148ddf06afa08689352dc2c18
+[2026.09.28-07.33.41:245][201]LogModelContextProtocol: Session initialized: aff092e148ddf06afa08689352dc2c18
+[2026.09.28-07.33.41:577][202]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.33.41:577][202]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.33.41:577][202]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.33.55:911][245]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.33.55:911][245]LogModelContextProtocol: Initializing new session: e71f97864e53828c5a5bd2bdac8807be
+[2026.09.28-07.33.56:244][246]LogModelContextProtocol: Session initialized: e71f97864e53828c5a5bd2bdac8807be
+[2026.09.28-07.33.56:578][247]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.33.56:578][247]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.33.56:911][248]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.33.56:911][248]LogModelContextProtocol: Initializing new session: 8b74730d465cd6a57735c1aad36258f3
+[2026.09.28-07.33.57:245][249]LogModelContextProtocol: Session initialized: 8b74730d465cd6a57735c1aad36258f3
+[2026.09.28-07.33.57:578][250]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.33.57:578][250]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.33.57:578][250]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.34.11:573][292]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.34.11:573][292]LogGNLog: [GNLog] night clock hour=5 beat=HourMark played=0 night_hours=5.004
+[2026.09.28-07.34.11:913][293]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.34.11:913][293]LogModelContextProtocol: Initializing new session: 63d769aa456ede6e764424bed8509edd
+[2026.09.28-07.34.12:245][294]LogModelContextProtocol: Session initialized: 63d769aa456ede6e764424bed8509edd
+[2026.09.28-07.34.12:579][295]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.34.12:579][295]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.34.12:912][296]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.34.12:912][296]LogModelContextProtocol: Initializing new session: 5fe6f3704174545e58583683609d3e04
+[2026.09.28-07.34.13:245][297]LogModelContextProtocol: Session initialized: 5fe6f3704174545e58583683609d3e04
+[2026.09.28-07.34.13:579][298]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.34.13:579][298]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.34.13:579][298]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.34.27:913][341]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.34.27:913][341]LogModelContextProtocol: Initializing new session: bf1fcdd84f5c40d9ec4495b84aae2200
+[2026.09.28-07.34.28:246][342]LogModelContextProtocol: Session initialized: bf1fcdd84f5c40d9ec4495b84aae2200
+[2026.09.28-07.34.28:578][343]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.34.28:578][343]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.34.28:912][344]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.34.28:912][344]LogModelContextProtocol: Initializing new session: 6987048246e8c901a93d5997b8f6025e
+[2026.09.28-07.34.29:244][345]LogModelContextProtocol: Session initialized: 6987048246e8c901a93d5997b8f6025e
+[2026.09.28-07.34.29:577][346]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.34.29:577][346]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.34.29:577][346]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.34.43:912][389]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.34.43:912][389]LogModelContextProtocol: Initializing new session: b93331344080119611c19db3aea4beea
+[2026.09.28-07.34.44:245][390]LogModelContextProtocol: Session initialized: b93331344080119611c19db3aea4beea
+[2026.09.28-07.34.44:578][391]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.34.44:578][391]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.34.44:912][392]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.34.44:912][392]LogModelContextProtocol: Initializing new session: bc4bb16242523f9a3df0079165183fd7
+[2026.09.28-07.34.45:245][393]LogModelContextProtocol: Session initialized: bc4bb16242523f9a3df0079165183fd7
+[2026.09.28-07.34.45:578][394]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.34.45:578][394]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.34.45:578][394]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.34.59:911][437]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.34.59:911][437]LogModelContextProtocol: Initializing new session: ccd205234afe8ba799626fa50fe9adef
+[2026.09.28-07.35.00:245][438]LogModelContextProtocol: Session initialized: ccd205234afe8ba799626fa50fe9adef
+[2026.09.28-07.35.00:578][439]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.35.00:578][439]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.35.00:911][440]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.35.00:911][440]LogModelContextProtocol: Initializing new session: fc9c7c9e49c3f6cde4ec59906147d9c6
+[2026.09.28-07.35.01:244][441]LogModelContextProtocol: Session initialized: fc9c7c9e49c3f6cde4ec59906147d9c6
+[2026.09.28-07.35.01:578][442]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.35.01:578][442]LogModelContextProtocol: Dispatching toolset tool: 'editor_toolset.toolsets.actor.ActorTools.get_actor_transform'
+[2026.09.28-07.35.01:578][442]LogScript: Warning: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight:PersistentLevel.Pawn_1 is not valid Actor for property 'actor'
+	PythonGeneratedClass /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools
+	Function /EditorToolset/Python/editor_toolset/toolsets/actor_PY.ActorTools:get_actor_transform:64X
+[2026.09.28-07.35.11:573][472]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.35.11:573][472]LogGNLog: [GNLog] night clock hour=5 beat=HourMark played=0 night_hours=6.004
+[2026.09.28-07.35.11:573][472]LogGNLog: [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.004 elapsed_s=360.248 event=OnNightSurvived
+[2026.09.28-07.35.11:573][472]LogGNLog: Warning: [GNLog] BEAT DawnWin gdd=GDD.md:53 skipped reason=no-UGNAudioDirector
+[2026.09.28-07.35.29:244][525]LogModelContextProtocol: Display: Client requested protocol version '2025-06-18', negotiated '2025-06-18'
+[2026.09.28-07.35.29:244][525]LogModelContextProtocol: Initializing new session: 68e205304cebbff5749228ac0c8d9ba3
+[2026.09.28-07.35.29:577][526]LogModelContextProtocol: Session initialized: 68e205304cebbff5749228ac0c8d9ba3
+[2026.09.28-07.35.29:911][527]LogModelContextProtocol: Running tool: 'call_tool'
+[2026.09.28-07.35.29:911][527]LogModelContextProtocol: Dispatching toolset tool: 'EditorToolset.EditorAppToolset.StopPIE'
+[2026.09.28-07.35.30:273][528]LogSlate: Updating window title bar state: overlay mode, drag disabled, window buttons hidden, title bar hidden
+[2026.09.28-07.35.30:273][528]LogWorld: BeginTearingDown for /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight
+[2026.09.28-07.35.30:273][528]LogCrowdFollowing: Warning: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance
+[2026.09.28-07.35.30:276][528]LogWorld: UWorld::CleanupWorld for L_ParkNight, bSessionEnded=true, bCleanupResources=true
+[2026.09.28-07.35.30:278][528]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.35.30:280][528]LogPlayLevel: Display: Shutting down PIE online subsystems
+[2026.09.28-07.35.30:284][528]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.09.28-07.35.30:312][528]LogAudio: Display: Audio Device unregistered from world 'L_ParkNight'.
+[2026.09.28-07.35.30:314][528]LogAudioMixer: Deinitializing Audio Bus Subsystem for audio device with ID 2
+[2026.09.28-07.35.30:314][528]LogResonanceAudio: Display: Resonance Audio Listener is shutdown
+[2026.09.28-07.35.30:315][528]LogAudioMixer: Display: FAudioMixerWasapi::StopAudioStream() InstanceID=2, StreamState=4
+[2026.09.28-07.35.30:326][528]LogAudioMixerWasapi: Display: FWasapiServiceWatcher stopped.
+[2026.09.28-07.35.30:333][528]LogSlate: Updating window title bar state: overlay mode, drag disabled, window buttons hidden, title bar hidden
+[2026.09.28-07.35.30:342][528]LogUObjectHash: Compacting FUObjectHashTables data took   0.70ms
+[2026.09.28-07.35.30:575][529]LogPlayLevel: Display: Destroying online subsystem :Context_1
+[2026.09.28-07.35.31:619][533]LogDLSSNGXRHI: Destroying NGX DLSS Feature SrcRect=[0x0->1526x548], DestRect=[0x0->1526x548], ScaleX=1.000000, ScaleY=1.000000, NGXDLSSPreset=Default(0), NGXDLSSRRPreset=Preset F(6), NGXPerfQuality=DLAA(5), bUseAutoExposure=1, bEnableAlphaUpscaling=0, bReleaseMemoryOnDelete=1, GPUNode=0, GPUVisibility=0x1, DenoiseMode=DLSSRR 
+

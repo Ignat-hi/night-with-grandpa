@@ -1,0 +1,21 @@
+{
+  "Carousel_SpinUp.wav": "machine",
+  "Carousel_Running.wav": "loop",
+  "Carousel_Stop.wav": "machine",
+  "Carousel_HorseCreak.wav": "transient",
+  "Carousel_OrganStrain.wav": "swell",
+  "Flashlight_Click.wav": "transient",
+  "Player_Breath_Idle.wav": "loop",
+  "Player_Breath_Fast.wav": "loop",
+  "Clock_Tick.wav": "transient",
+  "Door_Hold_Loop.wav": "loop",
+  "Footstep_StandingWater_01.wav": "transient",
+  "Footstep_StandingWater_02.wav": "transient",
+  "Footstep_StandingWater_03.wav": "transient",
+  "Footstep_StandingWater_04.wav": "transient",
+  "Footstep_StandingWater_05.wav": "transient",
+  "Footstep_StandingWater_06.wav": "transient",
+  "Tower_Bed.wav": "loop",
+  "Flat_Bed.wav": "loop",
+  "Rain_Heavy_Loop.wav": "loop"
+}

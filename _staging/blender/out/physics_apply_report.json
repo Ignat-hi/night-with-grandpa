@@ -1,0 +1,461 @@
+{
+ "when": "2026-09-28 12:36:18",
+ "script": "physics_apply_ue_v2.py",
+ "mode": "fresh",
+ "mesh": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+ "params_source": "E:\\GNight\\_staging\\blender\\out\\physics_apply_params.json",
+ "params_applied_total_kg": 42.0,
+ "params_advertised_total_kg": 42.0,
+ "failures": [
+  "read-back mismatch: pelvis: radius wrote 8.500 reads 3.000",
+  "read-back mismatch: spine_01: radius wrote 7.000 reads 3.000",
+  "read-back mismatch: spine_02: radius wrote 7.000 reads 3.000",
+  "read-back mismatch: spine_03: radius wrote 7.000 reads 3.000",
+  "read-back mismatch: head: radius wrote 8.000 reads 3.000",
+  "read-back mismatch: clavicle_L: radius wrote 3.500 reads 3.000",
+  "read-back mismatch: upperarm_L: radius wrote 3.200 reads 3.000",
+  "read-back mismatch: forearm_L: radius wrote 2.800 reads 3.000",
+  "read-back mismatch: hand_L: radius wrote 2.600 reads 3.000",
+  "read-back mismatch: thigh_L: radius wrote 3.800 reads 3.000",
+  "read-back mismatch: shin_L: radius wrote 3.200 reads 3.000",
+  "read-back mismatch: thigh_R: radius wrote 3.800 reads 3.000",
+  "read-back mismatch: shin_R: radius wrote 3.200 reads 3.000",
+  "read-back mismatch: clavicle_R: radius wrote 3.500 reads 3.000",
+  "read-back mismatch: upperarm_R: radius wrote 3.200 reads 3.000",
+  "read-back mismatch: forearm_R: radius wrote 2.800 reads 3.000",
+  "read-back mismatch: hand_R: radius wrote 2.600 reads 3.000"
+ ],
+ "log": [
+  "======================================================================",
+  "physics_apply_ue_v2  mode=fresh  (from GN_PHYSICS_MODE)",
+  "======================================================================",
+  "argv tail: ['physics_apply_ue_v2.py']",
+  "to change the mode: edit DEFAULT_MODE at the top of this file, or",
+  "  GUI   : add  --  --mode probe   after the filename",
+  "  batch : set  GN_PHYSICS_MODE=probe",
+  "params: 24 rows, applied total 42.000 kg, stature 177.0 cm",
+  "params: authored 42.000 kg vs Chaos-implied 25.75 kg at 1.0 g/cm3",
+  "======================================================================",
+  "STEP 0  resolve the enum spellings (D5: never trust them)",
+  "======================================================================",
+  "CollisionEnabled.QUERY_AND_PHYSICS -> QueryAndPhysics",
+  "CollisionEnabled.NO_COLLISION     -> NoCollision",
+  "CollisionTraceFlag.USE_SIMPLE_AS_COMPLEX -> UseSimpleAsComplex",
+  "mesh: GN_Grandpa",
+  "EXISTING asset: 0 bodies -> []",
+  "======================================================================",
+  "STEP 1  generate / create the asset",
+  "======================================================================",
+  "deleted GN_Grandpa_PhysicsAsset (fresh mode: this is what keeps CollisionDisableTable populated)",
+  "GENERATED 19 bodies:",
+  "   clavicle_L",
+  "   clavicle_R",
+  "   foot_L",
+  "   foot_R",
+  "   forearm_L",
+  "   forearm_R",
+  "   hand_L",
+  "   hand_R",
+  "   head",
+  "   pelvis",
+  "   shin_L",
+  "   shin_R",
+  "   spine_01",
+  "   spine_02",
+  "   spine_03",
+  "   thigh_L",
+  "   thigh_R",
+  "   upperarm_L",
+  "   upperarm_R",
+  "======================================================================",
+  "STEP 2  THE GENERATOR-SKIP VERDICT (this is the point of the run)",
+  "======================================================================",
+  "",
+  "  the claim under test: 'the 5 bones the generator skips are exactly",
+  "  the 5 the table gives NoCollision, so no compensation is needed'.",
+  "  cloth_physics_plan_2026-09-28.md:50-52, :435-437.",
+  "",
+  "  generator produced      : 19 bodies",
+  "  table wants QueryAndPhys: 18  -> present 17, ABSENT 1",
+  "  table wants NoCollision : 6  -> present 2, absent 4",
+  "",
+  "  NoCollision bones the generator DID make: foot_L, foot_R",
+  "    -> harmless. Step 3 empties them. This is the direction the",
+  "       claim worried about and it is the safe one.",
+  "",
+  "  VERDICT: the claim is REFUTED for this run. 1 bone(s) the table",
+  "  wants as real QueryAndPhysics bodies have none: neck",
+  "  Cause (verified, PhysicsAssetUtils.cpp:325-353): a bone whose",
+  "  vertex AABB diagonal is under MinBoneSize=20 cm is WELDED INTO",
+  "  ITS PARENT, not skipped. The parent's body then carries the",
+  "  merged geometry, and the v2 reshape replaces that geometry with",
+  "  the table's own capsule -- so the shape is right but the body",
+  "  name the table wanted is gone.",
+  "  FALLBACK: Project Settings > Physics Asset Generation >",
+  "  Minimum Bone Size 20 -> 5, regenerate, re-run with --mode fresh,",
+  "  then put it back to 20. Header has the full procedure.",
+  "  Severity per bone:",
+  "    neck         MEDIUM the column between spine_03 and head thins out; head R8 still caps the top",
+  "",
+  "  and the offline prediction, for the record:",
+  "    predicted present: 19 bones",
+  "    predicted absent : fingers_L, fingers_R, foot_L, foot_R, jaw",
+  "    actual absent    : fingers_L, fingers_R, jaw, neck, root",
+  "    the prediction used REST BONE LENGTH; the engine uses a MESH AABB",
+  "    DIAGONAL. Agreement here is luck, not derivation.",
+  "======================================================================",
+  "STEP 3  write the table onto the bodies that exist",
+  "======================================================================",
+  "reshaped 17 QueryAndPhysics bodies, emptied 2 NoCollision bodies",
+  "emptied (NoCollision): foot_L, foot_R",
+  "   clavicle_L     R  3.50  L 12.248  kept rot [0.0, 0.0, 17.5]",
+  "   clavicle_R     R  3.50  L 12.248  kept rot [0.0, 0.0, 17.5]",
+  "   forearm_L      R  2.80  L 25.511  kept rot [0.0, 0.0, 17.5]",
+  "   forearm_R      R  2.80  L 25.511  kept rot [0.0, 0.0, 17.5]",
+  "   hand_L         R  2.60  L  9.862  kept rot [0.0, 0.0, 17.5]",
+  "   hand_R         R  2.60  L  9.862  kept rot [0.0, 0.0, 17.5]",
+  "   head           R  8.00  L  9.091  kept rot [0.0, 0.0, 17.5]",
+  "   pelvis         R  8.50  L  0.000  kept rot [0.0, 0.0, 17.5]",
+  "   shin_L         R  3.20  L 38.612  kept rot [0.0, 0.0, 17.5]",
+  "   shin_R         R  3.20  L 38.612  kept rot [0.0, 0.0, 17.5]",
+  "   spine_01       R  7.00  L  5.125  kept rot [0.0, 0.0, 17.5]",
+  "   spine_02       R  7.00  L  5.125  kept rot [0.0, 0.0, 17.5]",
+  "   spine_03       R  7.00  L  3.036  kept rot [0.0, 0.0, 17.5]",
+  "   thigh_L        R  3.80  L 36.424  kept rot [0.0, 0.0, 17.5]",
+  "   thigh_R        R  3.80  L 36.424  kept rot [0.0, 0.0, 17.5]",
+  "   upperarm_L     R  3.20  L 26.683  kept rot [0.0, 0.0, 17.5]",
+  "   upperarm_R     R  3.20  L 26.683  kept rot [0.0, 0.0, 17.5]",
+  "======================================================================",
+  "STEP 4  POST-CONDITION READ-BACK (this is what makes it re-runnable)",
+  "======================================================================",
+  "all bodies read back, including the ones left untouched above",
+  "verified 2 of 19 bodies against the table",
+  "(a body counts as verified only if a re-read of the live object",
+  " matches the table -- this is what makes a second run a no-op)",
+  "======================================================================",
+  "STEP 5  save",
+  "======================================================================",
+  "======================================================================",
+  "NOT SAVING -- 17 failure(s) above. Fix them and re-run; the run is idempotent so re-running is the correct response.",
+  "======================================================================"
+ ],
+ "generated": [
+  "pelvis",
+  "spine_01",
+  "spine_02",
+  "spine_03",
+  "head",
+  "clavicle_L",
+  "upperarm_L",
+  "forearm_L",
+  "hand_L",
+  "thigh_L",
+  "shin_L",
+  "foot_L",
+  "thigh_R",
+  "shin_R",
+  "foot_R",
+  "clavicle_R",
+  "upperarm_R",
+  "forearm_R",
+  "hand_R"
+ ],
+ "applied": [
+  {
+   "bone": "pelvis",
+   "radius_cm": 8.5,
+   "length_cm": 0.0,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  },
+  {
+   "bone": "spine_01",
+   "radius_cm": 7.0,
+   "length_cm": 5.125,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  },
+  {
+   "bone": "spine_02",
+   "radius_cm": 7.0,
+   "length_cm": 5.125,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  },
+  {
+   "bone": "spine_03",
+   "radius_cm": 7.0,
+   "length_cm": 3.036,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  },
+  {
+   "bone": "head",
+   "radius_cm": 8.0,
+   "length_cm": 9.091,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  },
+  {
+   "bone": "clavicle_L",
+   "radius_cm": 3.5,
+   "length_cm": 12.248,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  },
+  {
+   "bone": "upperarm_L",
+   "radius_cm": 3.2,
+   "length_cm": 26.683,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  },
+  {
+   "bone": "forearm_L",
+   "radius_cm": 2.8,
+   "length_cm": 25.511,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  },
+  {
+   "bone": "hand_L",
+   "radius_cm": 2.6,
+   "length_cm": 9.862,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  },
+  {
+   "bone": "thigh_L",
+   "radius_cm": 3.8,
+   "length_cm": 36.424,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  },
+  {
+   "bone": "shin_L",
+   "radius_cm": 3.2,
+   "length_cm": 38.612,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  },
+  {
+   "bone": "thigh_R",
+   "radius_cm": 3.8,
+   "length_cm": 36.424,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  },
+  {
+   "bone": "shin_R",
+   "radius_cm": 3.2,
+   "length_cm": 38.612,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  },
+  {
+   "bone": "clavicle_R",
+   "radius_cm": 3.5,
+   "length_cm": 12.248,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  },
+  {
+   "bone": "upperarm_R",
+   "radius_cm": 3.2,
+   "length_cm": 26.683,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  },
+  {
+   "bone": "forearm_R",
+   "radius_cm": 2.8,
+   "length_cm": 25.511,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  },
+  {
+   "bone": "hand_R",
+   "radius_cm": 2.6,
+   "length_cm": 9.862,
+   "kept_rotation": [
+    0.0,
+    0.0,
+    17.5
+   ],
+   "generator_sphyl_count": 1
+  }
+ ],
+ "emptied": [
+  "foot_L",
+  "foot_R"
+ ],
+ "untouched": [],
+ "verified": 2,
+ "mismatched": [
+  "pelvis: radius wrote 8.500 reads 3.000",
+  "spine_01: radius wrote 7.000 reads 3.000",
+  "spine_02: radius wrote 7.000 reads 3.000",
+  "spine_03: radius wrote 7.000 reads 3.000",
+  "head: radius wrote 8.000 reads 3.000",
+  "clavicle_L: radius wrote 3.500 reads 3.000",
+  "upperarm_L: radius wrote 3.200 reads 3.000",
+  "forearm_L: radius wrote 2.800 reads 3.000",
+  "hand_L: radius wrote 2.600 reads 3.000",
+  "thigh_L: radius wrote 3.800 reads 3.000",
+  "shin_L: radius wrote 3.200 reads 3.000",
+  "thigh_R: radius wrote 3.800 reads 3.000",
+  "shin_R: radius wrote 3.200 reads 3.000",
+  "clavicle_R: radius wrote 3.500 reads 3.000",
+  "upperarm_R: radius wrote 3.200 reads 3.000",
+  "forearm_R: radius wrote 2.800 reads 3.000",
+  "hand_R: radius wrote 2.600 reads 3.000"
+ ],
+ "verdict": {
+  "generated": [
+   "clavicle_L",
+   "clavicle_R",
+   "foot_L",
+   "foot_R",
+   "forearm_L",
+   "forearm_R",
+   "hand_L",
+   "hand_R",
+   "head",
+   "pelvis",
+   "shin_L",
+   "shin_R",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "thigh_L",
+   "thigh_R",
+   "upperarm_L",
+   "upperarm_R"
+  ],
+  "want_qap": [
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck",
+   "head",
+   "clavicle_L",
+   "upperarm_L",
+   "forearm_L",
+   "hand_L",
+   "thigh_L",
+   "shin_L",
+   "thigh_R",
+   "shin_R",
+   "clavicle_R",
+   "upperarm_R",
+   "forearm_R",
+   "hand_R"
+  ],
+  "want_nc": [
+   "root",
+   "jaw",
+   "fingers_L",
+   "foot_L",
+   "foot_R",
+   "fingers_R"
+  ],
+  "have_qap": [
+   "clavicle_L",
+   "clavicle_R",
+   "forearm_L",
+   "forearm_R",
+   "hand_L",
+   "hand_R",
+   "head",
+   "pelvis",
+   "shin_L",
+   "shin_R",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "thigh_L",
+   "thigh_R",
+   "upperarm_L",
+   "upperarm_R"
+  ],
+  "missing_qap": [
+   "neck"
+  ],
+  "have_nc": [
+   "foot_L",
+   "foot_R"
+  ],
+  "missing_nc": [
+   "root",
+   "jaw",
+   "fingers_L",
+   "fingers_R"
+  ],
+  "conclusion_holds": false
+ }
+}

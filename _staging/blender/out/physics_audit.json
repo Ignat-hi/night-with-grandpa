@@ -1,0 +1,96 @@
+{
+ "input_table": "E:\\GNight\\_staging\\blender\\out\\physics_table_24.json",
+ "bone_measurements": "E:\\GNight\\_staging\\blender\\out\\bone_rest_measurements.json",
+ "advertised_total_kg": 42.0,
+ "applied_total_kg": 42.0,
+ "joint_overlap_cm": 1.5,
+ "applied_mass_kg": {
+  "pelvis": 4.1963,
+  "spine_01": 3.6306,
+  "spine_02": 3.6306,
+  "spine_03": 3.106,
+  "neck": 1.6696,
+  "head": 6.4801,
+  "clavicle_L": 1.0619,
+  "upperarm_L": 1.6242,
+  "forearm_L": 1.175,
+  "hand_L": 0.4617,
+  "thigh_L": 3.0704,
+  "shin_L": 2.2502,
+  "thigh_R": 3.0704,
+  "shin_R": 2.2502,
+  "clavicle_R": 1.0619,
+  "upperarm_R": 1.6242,
+  "forearm_R": 1.175,
+  "hand_R": 0.4617
+ },
+ "com_rest_pose_cm": [
+  0.0,
+  -2.48,
+  109.99
+ ],
+ "checks": [
+  {
+   "id": "C1",
+   "name": "total == Length + 2*Radius",
+   "pass_": true,
+   "detail": "mismatches: none, 18/18 QAP rows consistent"
+  },
+  {
+   "id": "C2",
+   "name": "Length == span - 2R + 2*1.5",
+   "pass_": true,
+   "detail": "mismatches: none, formula reproduces every row"
+  },
+  {
+   "id": "C3",
+   "name": "mass = 42 * vol / sum(ALL vol), incl. NoCollision rows",
+   "pass_": true,
+   "detail": "mismatches: none\n         authored column sums to 41.998 kg"
+  },
+  {
+   "id": "C4",
+   "name": "authored mass column == mass the QAP shapes carry",
+   "pass_": false,
+   "detail": "authored column sums to 41.998 kg over 24 rows, but the 6\n         NoCollision rows are emptied by the applier and carry\n         nothing. QAP rows carry 38.385 kg -> 8.6% short.\n         FIX (record only): normalise over QAP volume, which is\n         what physics_apply_params.json does.\n         Chaos-side truth at 1.0 g/cm3: 25.75 kg, needing\n         1.631 g/cm^3 to hit 42 kg. No simulation path exists\n         in this project, so this is documentation, not physics."
+  },
+  {
+   "id": "C5",
+   "name": "no single body over 20% of applied mass",
+   "pass_": true,
+   "detail": "heaviest head = 15.43% (limit 20%). OK"
+  },
+  {
+   "id": "C6",
+   "name": "COM height within 0.50-1.00 H",
+   "pass_": true,
+   "detail": "COM at 0.621 H = 110.0 cm (band 0.50-1.00 H = 88.5-177.0 cm).\n         Lateral offset 0.00 cm, symmetric"
+  },
+  {
+   "id": "C7",
+   "name": "COM enclosed by the movement capsule",
+   "pass_": true,
+   "detail": "capsule half-height 96 (total 192 cm) spans z 0.0..192.0 cm.\n         COM z 110.0 cm is 110.0 cm above the sole and 82.0 cm below\n         the top. Fully enclosed. No float/tip risk, and inert\n         anyway because nothing simulates this asset."
+  },
+  {
+   "id": "C8",
+   "name": "every QAP->QAP joint overlaps (no negative overlap)",
+   "pass_": true,
+   "detail": "gaps: NONE, 12 chain joints overlap"
+  },
+  {
+   "id": "C9",
+   "name": "limb radii are rod-thin, not anthropometric",
+   "pass_": true,
+   "detail": "upper arm 1.02x anthropometric, chest 1.01x (both inflated on\n         purpose, the frame must carry a cloak). Head/chest 1.14x.\n         No limb is over 5% of H in diameter. OK"
+  },
+  {
+   "id": "C10",
+   "name": "generator-skip claim",
+   "pass_": false,
+   "detail": "REFUTED as derived. MinBoneSize=20 is right, but the tested\n         quantity is a per-bone MESH AABB diagonal, not a rest bone\n         length, and small bones are WELDED UPWARD rather than\n         skipped. bWalkPastSmall is a dead flag. Needs one editor\n         run to settle; physics_apply_ue_v2.py prints the verdict."
+  }
+ ],
+ "passed": 8,
+ "failed": 2
+}

@@ -697,6 +697,55 @@ private:
 	 *  these latches is that they are load-bearing. */
 	void LogTerminalRefused(const TCHAR* What, const TCHAR* Reason) const;
 
+	// ---------------------------------------------------------------------
+	// Test-observable audit ledger.
+	//
+	// WHY THIS EXISTS. The terminal contracts (exactly one win line, N refusals,
+	// mutual exclusion, idempotence) were asserted by capturing the process log
+	// through an `FOutputDevice` attached to `FOutputDeviceRedirector`. That
+	// works in a PIE session and DOES NOT WORK under the automation controller:
+	// the controller owns log capture, `Serialize` is never dispatched to our
+	// device, and five tests read 0 from every count. The game was provably
+	// correct - the same lines appear in `Saved\Logs` and in the test's own
+	// captured warnings - but the test was measuring a channel the harness had
+	// taken away.
+	//
+	// So the ledger records the SAME lines the log records, in memory, on the
+	// object that produced them. The UE_LOG stays exactly as it is: this is an
+	// observation seam, not a second source of truth about the design, and
+	// nothing branches on it.
+	//
+	// `mutable` because both log helpers are const. One entry per transition
+	// and per refusal - never per frame, same as the log lines.
+	//
+	// Deliberately NOT a UPROPERTY. This sits in a private section, and UHT
+	// rejects `BlueprintReadOnly` on a private member outright. The three
+	// accessors below are the entire public surface, which is the right shape
+	// anyway: a test needs to COUNT and to CLEAR, never to rewrite the ledger.
+	mutable TArray<FString> TerminalAuditLog;
+
+public:
+	/** Entries in TerminalAuditLog containing Needle, case-SENSITIVE.
+	 *
+	 *  Case-sensitive on purpose: FString::Contains defaults to IgnoreCase, so a
+	 *  helper written with it is silently case-insensitive and an "exact token"
+	 *  assertion stops being one. The tokens themselves carry a leading space
+	 *  (" state=Win") so they cannot be matched as substrings of a longer key
+	 *  such as "current_state=". */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Debug")
+	int32 CountTerminalAuditContaining(const FString& Needle) const;
+
+	/** Drops every entry. Test fixtures call this between phases so a count can
+	 *  never see a previous phase's lines. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Debug")
+	void ClearTerminalAuditLog() { TerminalAuditLog.Reset(); }
+
+	/** True when the ledger has seen any line at all. A test that expects five
+	 *  transitions and gets zero should be told the CHANNEL is dead, not left to
+	 *  read five zeroes as five game defects. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Debug")
+	bool IsTerminalAuditLive() const { return TerminalAuditLog.Num() > 0; }
+
 	float CurrentGameHour = 0.0f;
 
 	/** Real seconds of night, accumulated alongside CurrentGameHour. */
