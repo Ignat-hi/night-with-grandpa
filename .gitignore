@@ -60,6 +60,11 @@ Art/**/*.tga
 # that MEASURE them stay tracked, so the evidence survives without the bulk.
 Audio/Rendered/*.wav
 Audio/Rendered/**/*.wav
+# REAPER's own waveform peak cache. It is DERIVED, per project, and REAPER
+# regenerates it on open, so tracking it only adds churn and merge conflicts.
+# The .wav masters it describes are tracked above; only the .reapeaks sidecars
+# are ignored here.
+*.reapeaks
 Audio/Raw/
 Audio/REAPER/**/*.wav
 Audio/REAPER/**/*.flac
