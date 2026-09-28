@@ -112,20 +112,47 @@ turned roof finial, carousel with horses and canopy ribs, perimeter fence on all
 four sides, benches, textless ground, no annotation overlay, no floating props
 in the mid-ground, and the axis gizmo is the only UI.
 
-**Two defects, both from the annotated capture (`park_w3_01_annot.png`):**
+**Two apparent defects — BOTH REFUTED by the transform data. Corrected below.**
 
-1. **A yellow wire arcs across the sky.** The annotated pass labels it
-   `PARKWALL_N1 0(-7.15,0.3)` and `PARKWALL_N2 0(0.0,15.0)` — the perimeter
-   wall actors, whose **Z is 0.3 cm and 0.15 cm** while the fence they are meant
-   to match renders at full height. The wall geometry is scaled flat and the
-   emissive/edge line is what survives at this distance. The park reads as
-   having a lit wire, not a wall.
-2. **A brown box floats ~1.5 m above the ground** right of the carousel
-   (`PARKBARREL_B`, with `PARKBARREL_A` and `C` nearby). Barrels are present but
-   not snapped to the ground plane, so at least one is levitating.
+My first read of `park_w3_01_annot.png` claimed the perimeter walls sit at
+Z≈0.3 cm and that a barrel floats 1.5 m. **I was wrong, and the way I was wrong
+is worth recording.**
 
-Neither is a texture or lighting problem. Both are transform problems on
-authored actors, which is the cheap class of fix.
+I read the annotation overlay's `PARK_WALL_N1 0(-7.15,0.3)` as a world Z value.
+Those bracketed numbers are the label's **grid intersection in metres**, not the
+actor's Z. Querying the actual transforms refutes the claim:
+
+| actor | label | location | scale | bounds Z |
+|---|---|---|---|---|
+| StaticMeshActor_2 | ParkWall_N0 | (-1440, 1500, **0**) | (100,100,100) | 0 → 220 cm |
+| StaticMeshActor_3 | ParkWall_N1 | (-720, 1500, **0**) | (100,100,100) | 0 → 220 cm |
+| StaticMeshActor_4 | ParkWall_N2 | (0, 1500, **0**) | (100,100,100) | 0 → 220 cm |
+| StaticMeshActor_10 | ParkBarrel_A | (420, -300, **0**) | (1,1,1) | -0.7 → 87.3 cm |
+| StaticMeshActor_11 | ParkBarrel_B | (-380, 260, **0**) | (1,1,1) | -0.7 → 87.3 cm |
+| StaticMeshActor_12 | ParkBarrel_C | (180, 520, **0**) | (1,1,1) | -0.7 → 87.3 cm |
+
+Every wall is at Z=0, 220 cm tall, uniformly scaled (100,100,100) — the
+metre-authored scale, correct per AGENTS.md §2.2. Every barrel sits on the
+ground with a 0.7 cm sink, which is normal for a placed prop. A sweep of all
+visible actors for anything floating (`bounds.min.z > 40 cm`) or absurdly tall
+(`> 900 cm`) returned **zero hits**.
+
+So what I actually saw is a lighting/legibility artefact, not a transform
+defect: at this camera distance the fence pickets and the lamp strings
+alias into thin bright lines, and the brown "floating box" is a barrel seen
+against a dark patch of ground with no contact shadow, which reads as levitation
+in a single pre-exposure frame.
+
+**The honest conclusion is that the Park has no confirmed transform defect at
+all.** What it does have is a lighting-presentation problem: props lack contact
+shadows, so they read as floating. That is a real finding and a different fix —
+it needs shadow-casting or AO on the props, not a transform change. And per the
+exposure rule, a single frame cannot separate "no contact shadow" from "this
+frame is under-exposed", so the honest status is `UNVERIFIED` pending a settled
+capture with shadows on.
+
+This is a correction of my own earlier claim, made because the transform data
+contradicted it and the data wins.
 
 ## Test and build state
 
