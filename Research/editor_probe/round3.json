@@ -1,0 +1,221 @@
+{
+  "cvars": {
+    "r.NGX.DLSS.Enable": {
+      "int": 1,
+      "str": "1",
+      "float": 1.0,
+      "bool": true
+    },
+    "r.NGX.DLSS.Preset": {
+      "int": 12,
+      "str": "12",
+      "float": 12.0,
+      "bool": true
+    },
+    "r.NGX.DLSSRR.Preset": {
+      "int": 6,
+      "str": "6",
+      "float": 6.0,
+      "bool": true
+    },
+    "r.NGX.DLSS.DenoiserMode": {
+      "int": 1,
+      "str": "1",
+      "float": 1.0,
+      "bool": true
+    },
+    "r.Streamline.DLSSG.Enable": {
+      "int": 1,
+      "str": "1",
+      "float": 1.0,
+      "bool": true
+    },
+    "r.Streamline.DLSSG.FramesToGenerate": {
+      "int": 2,
+      "str": "2",
+      "float": 2.0,
+      "bool": true
+    },
+    "r.AntiAliasingMethod": {
+      "int": 4,
+      "str": "4",
+      "float": 4.0,
+      "bool": true
+    },
+    "r.Lumen.HardwareRayTracing": {
+      "int": 1,
+      "str": "1",
+      "float": 1.0,
+      "bool": true
+    },
+    "r.RayTracing": {
+      "int": 1,
+      "str": "1",
+      "float": 1.0,
+      "bool": true
+    },
+    "r.RayTracing.Shadows": {
+      "int": 1,
+      "str": "1",
+      "float": 1.0,
+      "bool": true
+    },
+    "r.DynamicGlobalIlluminationMethod": {
+      "int": 3,
+      "str": "3",
+      "float": 3.0,
+      "bool": true
+    },
+    "r.Nanite.ProjectEnabled": {
+      "int": 1,
+      "str": "1",
+      "float": 1.0,
+      "bool": true
+    },
+    "r.Shadow.Virtual.Enable": {
+      "int": 1,
+      "str": "1",
+      "float": 1.0,
+      "bool": true
+    },
+    "r.TemporalAA.Upscaler": {
+      "int": 1,
+      "str": "1",
+      "float": 1.0,
+      "bool": true
+    },
+    "r.ScreenPercentage": {
+      "int": 0,
+      "str": "0",
+      "float": 0.0,
+      "bool": false
+    },
+    "r.ScalabilityQuality": {
+      "int": 0,
+      "str": "",
+      "float": 0.0,
+      "bool": false
+    },
+    "r.ReflectionMethod": {
+      "int": 1,
+      "str": "1",
+      "float": 1.0,
+      "bool": true
+    },
+    "r.Shadow.MaxResolution": {
+      "int": 2048,
+      "str": "2048",
+      "float": 2048.0,
+      "bool": true
+    },
+    "r.MSAA.CurLevel": {
+      "int": 0,
+      "str": "",
+      "float": 0.0,
+      "bool": false
+    },
+    "r.Shadow.Virtual.MaxPhysicalPages": {
+      "int": 4096,
+      "str": "4096",
+      "float": 4096.0,
+      "bool": true
+    },
+    "r.NGX.DLSS.BuiltInDenoiserOverride": {
+      "int": 0,
+      "str": "0",
+      "float": 0.0,
+      "bool": false
+    }
+  },
+  "control": {
+    "r.AntiAliasingMethod_expect_4": 4,
+    "r.RayTracing_expect_1": 1,
+    "r.Shadow.Virtual.Enable_expect_1": 1,
+    "r.RayTracing.Shadows_expect_1": 1,
+    "r.Nanite.ProjectEnabled_expect_1": 1
+  },
+  "findings": {
+    "subtitle_widget": {
+      "hasattr:SubtitleWidget": false,
+      "hasattr:GNSubtitleWidget": true,
+      "load:/Script/GrandpaNight.SubtitleWidget": "None",
+      "load:/Script/GrandpaNight.GNSubtitleWidget": "<Object '/Script/GrandpaNight.GNSubtitleWidget' (0x00000000864C9380) Class 'Class'>",
+      "unreal_attrs_subtitle": [
+        "GNSubtitleWidget",
+        "OnQueueSubtitles",
+        "SubtitleAssetData",
+        "SubtitleAssetUserData",
+        "SubtitleCue",
+        "SubtitleDurationType",
+        "SubtitleType"
+      ]
+    },
+    "dll_symbol_scan": {
+      "size": 588800,
+      "GNSubtitleWidget": {
+        "ascii": 28,
+        "utf16": 2
+      },
+      "TriggerDeath": {
+        "ascii": 3,
+        "utf16": 0
+      },
+      "IsDead": {
+        "ascii": 3,
+        "utf16": 0
+      },
+      "SprintNoiseLoudnessMultiplier": {
+        "ascii": 1,
+        "utf16": 0
+      },
+      "Stimulus": {
+        "ascii": 6,
+        "utf16": 0
+      },
+      "GNThreat": {
+        "ascii": 50,
+        "utf16": 3
+      },
+      "GNGameUserSettings": {
+        "ascii": 119,
+        "utf16": 2
+      },
+      "GNCharacter": {
+        "ascii": 71,
+        "utf16": 2
+      },
+      "GNVoiceSubsystem": {
+        "ascii": 13,
+        "utf16": 2
+      }
+    },
+    "content_files": {
+      "/GN_Character/antag_eye_mask_4k.uasset": 31375,
+      "/GN_Character/antag_face_4k.uasset": 12448667,
+      "/GN_Character/BP_Threat.uasset": 77735,
+      "/GN_Character/GN_Cloth.uasset": 4963,
+      "/GN_Character/GN_Face.uasset": 20113,
+      "/GN_Character/GN_Grandpa.uasset": 77400936,
+      "/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Charge.uasset": 58788,
+      "/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Grab.uasset": 46518,
+      "/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Idle.uasset": 47113,
+      "/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Walk.uasset": 49734,
+      "/GN_Character/GN_Grandpa_PhysicsAsset.uasset": 5248,
+      "/GN_Character/GN_Grandpa_Skeleton.uasset": 6794,
+      "/GN_Character/GN_Grandpa_v43.uasset": 6410524,
+      "/GN_Character/GN_Metal.uasset": 4963,
+      "/GrandpaNight/Maps/L_FactoryNight.umap": 100175,
+      "/GrandpaNight/Maps/L_ParkNight.umap": 101255
+    },
+    "asset_registry_control": {
+      "/Game": {
+        "count": 16
+      },
+      "/Game/GN_Character": {
+        "count": 14
+      }
+    }
+  },
+  "errors": [],
+  "note": "cvarlist issued; see log"
+}

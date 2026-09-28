@@ -14,7 +14,12 @@
 Binaries/
 Intermediate/
 DerivedDataCache/
-Build/
+# UE's generated Build/ tree is at the project ROOT only. This MUST stay
+# anchored: an unanchored `Build/` also matched `_staging/build/`, which holds
+# the level generators (gen_tower.py, gen_home.py), run_tower_home.ps1 and
+# verify_loop.py - i.e. the scripts that CREATE the game levels. A recovery repo
+# that cannot rebuild its own levels is not a recovery repo.
+/Build/
 *.VC.db
 *.opensdf
 *.sdf
@@ -94,11 +99,13 @@ _staging/textures/
 !Content/**/*.png
 
 # --- Scrape/working files from research passes ----------------------
-# One-off JSON/HTML dumps of marketplace search responses. Every asset they
-# pointed at is recorded in Research/*.md with its licence.
-*.json
+# One-off JSON/HTML dumps of marketplace search responses, all at the project
+# ROOT. Every asset they pointed at is recorded in Research/*.md with its
+# licence. Anchored on purpose: an unanchored `*.json` was also swallowing
+# Audio/Voice/subtitles.json - the 44 RU/EN subtitle pairs, which is game data.
+/*.json
 !package.json
-*.html
+/*.html
 abs.json
 bk.json
 

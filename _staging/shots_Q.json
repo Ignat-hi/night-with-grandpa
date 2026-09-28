@@ -1,0 +1,6 @@
+[
+  { "out": "E:\\GNight\\Research\\shots\\Q1_fromNegX.png", "x": -120, "y":   0, "z": 358.6, "pitch": -6.0, "yaw":   0.0, "roll": 0 },
+  { "out": "E:\\GNight\\Research\\shots\\Q2_fromPosX.png", "x":  120, "y":   0, "z": 358.6, "pitch": -6.0, "yaw": 180.0, "roll": 0 },
+  { "out": "E:\\GNight\\Research\\shots\\Q3_sidePosY.png", "x":    0, "y": 120, "z": 358.6, "pitch": -6.0, "yaw": 270.0, "roll": 0 },
+  { "out": "E:\\GNight\\Research\\shots\\Q4_threeQtr.png",  "x":  -85, "y": -85, "z": 358.6, "pitch": -6.0, "yaw":  45.0, "roll": 0 }
+]

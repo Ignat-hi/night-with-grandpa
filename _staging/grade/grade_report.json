@@ -1,0 +1,845 @@
+{
+  "layout": {
+    "source": [
+      "Engine/Shaders/Private/PostProcessCommon.ush:242-256",
+      "Engine/Shaders/Private/PostProcessCombineLUTs.usf:193-225",
+      "Engine/Source/Runtime/Engine/Classes/Engine/Scene.h:2298-2300",
+      "Engine/Source/Runtime/Renderer/Private/PostProcess/PostProcessCombineLUTs.cpp:1190-1205"
+    ],
+    "png_size": [
+      256,
+      16
+    ],
+    "volume": [
+      16,
+      16,
+      16
+    ],
+    "blue_axis": "tile index b, x = b*16",
+    "red_axis": "local u within tile, x % 16",
+    "green_axis": "image row y",
+    "sample_position": "i/15 (UVW = g*(15/16) + 0.5/16)",
+    "color_space": "sRGB / gamma, engine does LinearToSrgb then sRGBToLinear",
+    "input_clamped": "saturate() to 0..1 -- LDR only, no HDR roll-off possible",
+    "filtering": "trilinear (SF_Bilinear + manual blue-slice lerp)",
+    "1d_supported": false,
+    "atlas_16x256x16_supported": false
+  },
+  "luts": {
+    "GN_Grade_NightRain_1D": {
+      "desc": "separable 1D-style grade in UE's 256x16 volume encoding",
+      "png": "E:\\GNight\\_staging\\grade\\GN_Grade_NightRain_1D.png",
+      "bytes": 12655,
+      "size": [
+        256,
+        16
+      ],
+      "disk_matches_intent": true,
+      "pack_roundtrip_maxerr": 0.001960520588417558,
+      "pack_roundtrip_mismatched_bytes": 0,
+      "grid_monotonicity_violations": 0,
+      "neutral_diagonal_codes": [
+        7.3,
+        26.0,
+        41.0,
+        55.3,
+        71.3,
+        87.0,
+        103.0,
+        119.3,
+        135.0,
+        150.0,
+        165.0,
+        179.3,
+        193.3,
+        206.7,
+        220.7,
+        236.0
+      ],
+      "neutral_diagonal_max_spread_codes": 24.0,
+      "grid": {
+        "r": {
+          "diag_codes": [
+            6,
+            24,
+            38,
+            52,
+            68,
+            83,
+            99,
+            115,
+            131,
+            148,
+            165,
+            182,
+            199,
+            215,
+            230,
+            246
+          ],
+          "monotonicity_violations": 0,
+          "diag_zero_steps": 0,
+          "worst_case_zero_steps": 0
+        },
+        "g": {
+          "diag_codes": [
+            7,
+            25,
+            40,
+            54,
+            70,
+            86,
+            102,
+            118,
+            134,
+            149,
+            165,
+            181,
+            196,
+            210,
+            224,
+            240
+          ],
+          "monotonicity_violations": 0,
+          "diag_zero_steps": 0,
+          "worst_case_zero_steps": 3
+        },
+        "b": {
+          "diag_codes": [
+            9,
+            29,
+            45,
+            60,
+            76,
+            92,
+            108,
+            125,
+            140,
+            153,
+            165,
+            175,
+            185,
+            195,
+            208,
+            222
+          ],
+          "monotonicity_violations": 0,
+          "diag_zero_steps": 0,
+          "worst_case_zero_steps": 15
+        }
+      },
+      "neutral_ramp": {
+        "r": {
+          "collisions_0_255": 16,
+          "max_plateau": 2,
+          "distinct_levels": 240,
+          "collisions_shadow_0_48": 5,
+          "max_plateau_shadow": 2,
+          "distinct_levels_shadow": 44,
+          "f0": 6,
+          "f8": 15,
+          "f32": 36,
+          "f128": 123,
+          "f192": 187,
+          "f255": 246
+        },
+        "g": {
+          "collisions_0_255": 23,
+          "max_plateau": 2,
+          "distinct_levels": 233,
+          "collisions_shadow_0_48": 4,
+          "max_plateau_shadow": 2,
+          "distinct_levels_shadow": 45,
+          "f0": 7,
+          "f8": 15,
+          "f32": 38,
+          "f128": 126,
+          "f192": 185,
+          "f255": 240
+        },
+        "b": {
+          "collisions_0_255": 45,
+          "max_plateau": 2,
+          "distinct_levels": 211,
+          "collisions_shadow_0_48": 3,
+          "max_plateau_shadow": 2,
+          "distinct_levels_shadow": 46,
+          "f0": 9,
+          "f8": 18,
+          "f32": 43,
+          "f128": 133,
+          "f192": 178,
+          "f255": 222
+        }
+      }
+    },
+    "GN_Grade_NightRain_3D": {
+      "desc": "non-separable grade, luma-dependent 3x3 cross-channel matrix",
+      "png": "E:\\GNight\\_staging\\grade\\GN_Grade_NightRain_3D.png",
+      "bytes": 12441,
+      "size": [
+        256,
+        16
+      ],
+      "disk_matches_intent": true,
+      "pack_roundtrip_maxerr": 0.0019607812526218904,
+      "pack_roundtrip_mismatched_bytes": 0,
+      "grid_monotonicity_violations": 0,
+      "neutral_diagonal_codes": [
+        7.3,
+        25.7,
+        40.3,
+        54.7,
+        70.7,
+        86.7,
+        103.0,
+        119.3,
+        135.7,
+        151.0,
+        166.7,
+        182.3,
+        196.7,
+        210.7,
+        226.0,
+        234.7
+      ],
+      "neutral_diagonal_max_spread_codes": 38.0,
+      "grid": {
+        "r": {
+          "diag_codes": [
+            6,
+            23,
+            37,
+            51,
+            67,
+            83,
+            99,
+            115,
+            133,
+            151,
+            170,
+            190,
+            208,
+            225,
+            242,
+            251
+          ],
+          "monotonicity_violations": 0,
+          "diag_zero_steps": 0,
+          "worst_case_zero_steps": 0
+        },
+        "g": {
+          "diag_codes": [
+            7,
+            25,
+            40,
+            54,
+            70,
+            86,
+            102,
+            118,
+            134,
+            149,
+            165,
+            181,
+            196,
+            210,
+            224,
+            240
+          ],
+          "monotonicity_violations": 0,
+          "diag_zero_steps": 0,
+          "worst_case_zero_steps": 9
+        },
+        "b": {
+          "diag_codes": [
+            9,
+            29,
+            44,
+            59,
+            75,
+            91,
+            108,
+            125,
+            140,
+            153,
+            165,
+            176,
+            186,
+            197,
+            212,
+            213
+          ],
+          "monotonicity_violations": 0,
+          "diag_zero_steps": 0,
+          "worst_case_zero_steps": 14
+        }
+      },
+      "neutral_ramp": {
+        "r": {
+          "collisions_0_255": 18,
+          "max_plateau": 3,
+          "distinct_levels": 238,
+          "collisions_shadow_0_48": 6,
+          "max_plateau_shadow": 2,
+          "distinct_levels_shadow": 43,
+          "f0": 6,
+          "f8": 14,
+          "f32": 35,
+          "f128": 124,
+          "f192": 195,
+          "f255": 251
+        },
+        "g": {
+          "collisions_0_255": 23,
+          "max_plateau": 2,
+          "distinct_levels": 233,
+          "collisions_shadow_0_48": 4,
+          "max_plateau_shadow": 2,
+          "distinct_levels_shadow": 45,
+          "f0": 7,
+          "f8": 15,
+          "f32": 38,
+          "f128": 126,
+          "f192": 186,
+          "f255": 240
+        },
+        "b": {
+          "collisions_0_255": 54,
+          "max_plateau": 14,
+          "distinct_levels": 202,
+          "collisions_shadow_0_48": 4,
+          "max_plateau_shadow": 2,
+          "distinct_levels_shadow": 45,
+          "f0": 9,
+          "f8": 18,
+          "f32": 42,
+          "f128": 133,
+          "f192": 179,
+          "f255": 213
+        }
+      }
+    },
+    "GN_Grade_Dawn": {
+      "desc": "warm dawn grade for L_HomeDawn with skin protection",
+      "png": "E:\\GNight\\_staging\\grade\\GN_Grade_Dawn.png",
+      "bytes": 11281,
+      "size": [
+        256,
+        16
+      ],
+      "disk_matches_intent": true,
+      "pack_roundtrip_maxerr": 0.0019604875405325184,
+      "pack_roundtrip_mismatched_bytes": 0,
+      "grid_monotonicity_violations": 0,
+      "neutral_diagonal_codes": [
+        10.0,
+        29.3,
+        46.0,
+        62.0,
+        77.3,
+        92.0,
+        107.7,
+        123.3,
+        138.3,
+        152.3,
+        165.7,
+        178.3,
+        190.7,
+        202.3,
+        214.7,
+        225.7
+      ],
+      "neutral_diagonal_max_spread_codes": 42.0,
+      "grid": {
+        "r": {
+          "diag_codes": [
+            10,
+            29,
+            46,
+            63,
+            81,
+            98,
+            116,
+            133,
+            149,
+            164,
+            180,
+            196,
+            210,
+            221,
+            232,
+            243
+          ],
+          "monotonicity_violations": 0,
+          "diag_zero_steps": 0,
+          "worst_case_zero_steps": 1
+        },
+        "g": {
+          "diag_codes": [
+            10,
+            29,
+            46,
+            62,
+            78,
+            93,
+            109,
+            125,
+            140,
+            154,
+            168,
+            181,
+            194,
+            207,
+            220,
+            231
+          ],
+          "monotonicity_violations": 0,
+          "diag_zero_steps": 0,
+          "worst_case_zero_steps": 11
+        },
+        "b": {
+          "diag_codes": [
+            10,
+            30,
+            46,
+            61,
+            73,
+            85,
+            98,
+            112,
+            126,
+            139,
+            149,
+            158,
+            168,
+            179,
+            192,
+            203
+          ],
+          "monotonicity_violations": 0,
+          "diag_zero_steps": 0,
+          "worst_case_zero_steps": 14
+        }
+      },
+      "neutral_ramp": {
+        "r": {
+          "collisions_0_255": 26,
+          "max_plateau": 2,
+          "distinct_levels": 230,
+          "collisions_shadow_0_48": 0,
+          "max_plateau_shadow": 1,
+          "distinct_levels_shadow": 49,
+          "f0": 10,
+          "f8": 19,
+          "f32": 44,
+          "f128": 142,
+          "f192": 200,
+          "f255": 243
+        },
+        "g": {
+          "collisions_0_255": 36,
+          "max_plateau": 2,
+          "distinct_levels": 220,
+          "collisions_shadow_0_48": 0,
+          "max_plateau_shadow": 1,
+          "distinct_levels_shadow": 49,
+          "f0": 10,
+          "f8": 19,
+          "f32": 44,
+          "f128": 133,
+          "f192": 185,
+          "f255": 231
+        },
+        "b": {
+          "collisions_0_255": 65,
+          "max_plateau": 2,
+          "distinct_levels": 191,
+          "collisions_shadow_0_48": 3,
+          "max_plateau_shadow": 2,
+          "distinct_levels_shadow": 46,
+          "f0": 10,
+          "f8": 20,
+          "f32": 44,
+          "f128": 120,
+          "f192": 161,
+          "f255": 203
+        }
+      }
+    }
+  },
+  "captures": {
+    "fac_wide": {
+      "path": "E:\\GNight\\Saved\\shots\\fac_wide.png",
+      "shape": [
+        544,
+        753,
+        3
+      ],
+      "metrics": {
+        "mean_luma": 0.1845131490818732,
+        "p01_luma": 0.0002831372549019608,
+        "p99_luma": 0.5407819607843137,
+        "p50_luma": 0.19244,
+        "clip255_R": 0.0,
+        "clip250_R": 0.0,
+        "crush0_R": 1.1210061713928599,
+        "clip255_G": 0.0,
+        "clip250_G": 0.0,
+        "crush0_G": 1.2855440981173347,
+        "clip255_B": 0.0,
+        "clip250_B": 0.0,
+        "crush0_B": 1.2496582298257948,
+        "pct_blown_any_ch": 0.0,
+        "pct_near_black_any_ch": 3.638875869072729
+      },
+      "luts": {
+        "GN_Grade_NightRain_1D": {
+          "ab_png": "E:\\GNight\\_staging\\preview\\grade_fac_wide_GN_Grade_NightRain_1D.png",
+          "bytes": 584640,
+          "metrics": {
+            "mean_luma": 0.19985656181502365,
+            "p01_luma": 0.027183529411764704,
+            "p99_luma": 0.5289788235294117,
+            "p50_luma": 0.2070407843137255,
+            "clip255_R": 0.0,
+            "clip250_R": 0.0,
+            "crush0_R": 0.0,
+            "clip255_G": 0.0,
+            "clip250_G": 0.0,
+            "crush0_G": 0.0,
+            "clip255_B": 0.0,
+            "clip250_B": 0.0,
+            "crush0_B": 0.0,
+            "pct_blown_any_ch": 0.0,
+            "pct_near_black_any_ch": 0.0
+          },
+          "delta_mean_luma": 0.015343412733150458
+        },
+        "GN_Grade_NightRain_3D": {
+          "ab_png": "E:\\GNight\\_staging\\preview\\grade_fac_wide_GN_Grade_NightRain_3D.png",
+          "bytes": 586915,
+          "metrics": {
+            "mean_luma": 0.19871004930872432,
+            "p01_luma": 0.027183529411764704,
+            "p99_luma": 0.5317003921568627,
+            "p50_luma": 0.20572392156862745,
+            "clip255_R": 0.0,
+            "clip250_R": 0.0,
+            "crush0_R": 0.0,
+            "clip255_G": 0.0,
+            "clip250_G": 0.0,
+            "crush0_G": 0.0,
+            "clip255_B": 0.0,
+            "clip250_B": 0.0,
+            "crush0_B": 0.0,
+            "pct_blown_any_ch": 0.0,
+            "pct_near_black_any_ch": 0.0
+          },
+          "delta_mean_luma": 0.014196900226851134
+        },
+        "GN_Grade_Dawn": {
+          "ab_png": "E:\\GNight\\_staging\\preview\\grade_fac_wide_GN_Grade_Dawn.png",
+          "bytes": 598660,
+          "metrics": {
+            "mean_luma": 0.2279370281752651,
+            "p01_luma": 0.03949882352941176,
+            "p99_luma": 0.5618007843137254,
+            "p50_luma": 0.23893254901960784,
+            "clip255_R": 0.0,
+            "clip250_R": 0.0,
+            "crush0_R": 0.0,
+            "clip255_G": 0.0,
+            "clip250_G": 0.0,
+            "crush0_G": 0.0,
+            "clip255_B": 0.0,
+            "clip250_B": 0.0,
+            "crush0_B": 0.0,
+            "pct_blown_any_ch": 0.0,
+            "pct_near_black_any_ch": 0.0
+          },
+          "delta_mean_luma": 0.043423879093391904
+        }
+      }
+    },
+    "fac_noshadow": {
+      "path": "E:\\GNight\\Saved\\shots\\fac_noshadow.png",
+      "shape": [
+        544,
+        753,
+        3
+      ],
+      "metrics": {
+        "mean_luma": 0.17660829897825078,
+        "p01_luma": 0.0036384313725490195,
+        "p99_luma": 0.5273529254901973,
+        "p50_luma": 0.18514745098039218,
+        "clip255_R": 0.004882431060073432,
+        "clip250_R": 0.008300132802124834,
+        "crush0_R": 0.3788766502616983,
+        "clip255_G": 0.0007323646590110148,
+        "clip250_G": 0.001708850871025701,
+        "crush0_G": 0.9139910944457464,
+        "clip255_B": 0.0,
+        "clip250_B": 0.00024412155300367158,
+        "crush0_B": 1.2496582298257948,
+        "pct_blown_any_ch": 0.004882431060073432,
+        "pct_near_black_any_ch": 2.745879228185298
+      },
+      "luts": {
+        "GN_Grade_NightRain_1D": {
+          "ab_png": "E:\\GNight\\_staging\\preview\\grade_fac_noshadow_GN_Grade_NightRain_1D.png",
+          "bytes": 704137,
+          "metrics": {
+            "mean_luma": 0.1929400721680751,
+            "p01_luma": 0.030821960784313724,
+            "p99_luma": 0.5159892470588242,
+            "p50_luma": 0.20003137254901962,
+            "clip255_R": 0.0,
+            "clip250_R": 0.0,
+            "crush0_R": 0.0,
+            "clip255_G": 0.0,
+            "clip250_G": 0.0,
+            "crush0_G": 0.0,
+            "clip255_B": 0.0,
+            "clip250_B": 0.0,
+            "crush0_B": 0.0,
+            "pct_blown_any_ch": 0.0,
+            "pct_near_black_any_ch": 0.0
+          },
+          "delta_mean_luma": 0.016331773189824317
+        },
+        "GN_Grade_NightRain_3D": {
+          "ab_png": "E:\\GNight\\_staging\\preview\\grade_fac_noshadow_GN_Grade_NightRain_3D.png",
+          "bytes": 705340,
+          "metrics": {
+            "mean_luma": 0.19179365903552265,
+            "p01_luma": 0.030821960784313724,
+            "p99_luma": 0.5172765568627455,
+            "p50_luma": 0.19891450980392159,
+            "clip255_R": 0.0,
+            "clip250_R": 0.005614795719084446,
+            "crush0_R": 0.0,
+            "clip255_G": 0.0,
+            "clip250_G": 0.0,
+            "crush0_G": 0.0,
+            "clip255_B": 0.0,
+            "clip250_B": 0.0,
+            "crush0_B": 0.0,
+            "pct_blown_any_ch": 0.0,
+            "pct_near_black_any_ch": 0.0
+          },
+          "delta_mean_luma": 0.015185360057271863
+        },
+        "GN_Grade_Dawn": {
+          "ab_png": "E:\\GNight\\_staging\\preview\\grade_fac_noshadow_GN_Grade_Dawn.png",
+          "bytes": 719727,
+          "metrics": {
+            "mean_luma": 0.22031086797370303,
+            "p01_luma": 0.043137254901960784,
+            "p99_luma": 0.549980705882353,
+            "p50_luma": 0.23137254901960785,
+            "clip255_R": 0.0,
+            "clip250_R": 0.0,
+            "crush0_R": 0.0,
+            "clip255_G": 0.0,
+            "clip250_G": 0.0,
+            "crush0_G": 0.0,
+            "clip255_B": 0.0,
+            "clip250_B": 0.0,
+            "crush0_B": 0.0,
+            "pct_blown_any_ch": 0.0,
+            "pct_near_black_any_ch": 0.0
+          },
+          "delta_mean_luma": 0.043702568995452246
+        }
+      }
+    },
+    "scale_wide": {
+      "path": "E:\\GNight\\Saved\\shots\\park_art_2026-09-26\\scale_wide.png",
+      "shape": [
+        544,
+        753,
+        3
+      ],
+      "metrics": {
+        "mean_luma": 0.20261755766246814,
+        "p01_luma": 0.010627450980392156,
+        "p99_luma": 0.5420916078431373,
+        "p50_luma": 0.2059349019607843,
+        "clip255_R": 0.0,
+        "clip250_R": 0.00024412155300367158,
+        "crush0_R": 0.0,
+        "clip255_G": 0.0,
+        "clip250_G": 0.0,
+        "crush0_G": 0.0,
+        "clip255_B": 0.0,
+        "clip250_B": 0.0,
+        "crush0_B": 0.016600265604249667,
+        "pct_blown_any_ch": 0.0,
+        "pct_near_black_any_ch": 0.12621084290289822
+      },
+      "luts": {
+        "GN_Grade_NightRain_1D": {
+          "ab_png": "E:\\GNight\\_staging\\preview\\grade_scale_wide_GN_Grade_NightRain_1D.png",
+          "bytes": 1165517,
+          "metrics": {
+            "mean_luma": 0.21699862962031152,
+            "p01_luma": 0.03781098039215686,
+            "p99_luma": 0.5296737254901961,
+            "p50_luma": 0.21780549019607842,
+            "clip255_R": 0.0,
+            "clip250_R": 0.0,
+            "crush0_R": 0.0,
+            "clip255_G": 0.0,
+            "clip250_G": 0.0,
+            "crush0_G": 0.0,
+            "clip255_B": 0.0,
+            "clip250_B": 0.0,
+            "crush0_B": 0.0,
+            "pct_blown_any_ch": 0.0,
+            "pct_near_black_any_ch": 0.0
+          },
+          "delta_mean_luma": 0.014381071957843383
+        },
+        "GN_Grade_NightRain_3D": {
+          "ab_png": "E:\\GNight\\_staging\\preview\\grade_scale_wide_GN_Grade_NightRain_3D.png",
+          "bytes": 1176927,
+          "metrics": {
+            "mean_luma": 0.21602133894640585,
+            "p01_luma": 0.03697725490196078,
+            "p99_luma": 0.53184,
+            "p50_luma": 0.2165827450980392,
+            "clip255_R": 0.0,
+            "clip250_R": 0.0,
+            "crush0_R": 0.0,
+            "clip255_G": 0.0,
+            "clip250_G": 0.0,
+            "crush0_G": 0.0,
+            "clip255_B": 0.0,
+            "clip250_B": 0.0,
+            "crush0_B": 0.0,
+            "pct_blown_any_ch": 0.0,
+            "pct_near_black_any_ch": 0.0
+          },
+          "delta_mean_luma": 0.01340378128393771
+        },
+        "GN_Grade_Dawn": {
+          "ab_png": "E:\\GNight\\_staging\\preview\\grade_scale_wide_GN_Grade_Dawn.png",
+          "bytes": 1198439,
+          "metrics": {
+            "mean_luma": 0.24277312865607925,
+            "p01_luma": 0.052930980392156865,
+            "p99_luma": 0.5605247058823529,
+            "p50_luma": 0.24989490196078432,
+            "clip255_R": 0.0,
+            "clip250_R": 0.0,
+            "crush0_R": 0.0,
+            "clip255_G": 0.0,
+            "clip250_G": 0.0,
+            "crush0_G": 0.0,
+            "clip255_B": 0.0,
+            "clip250_B": 0.0,
+            "crush0_B": 0.0,
+            "pct_blown_any_ch": 0.0,
+            "pct_near_black_any_ch": 0.0
+          },
+          "delta_mean_luma": 0.04015557099361111
+        }
+      }
+    },
+    "scale_eye": {
+      "path": "E:\\GNight\\Saved\\shots\\park_art_2026-09-26\\scale_eye.png",
+      "shape": [
+        544,
+        753,
+        3
+      ],
+      "metrics": {
+        "mean_luma": 0.18344165799891554,
+        "p01_luma": 0.020138039215686274,
+        "p99_luma": 0.5236415686274509,
+        "p50_luma": 0.20007843137254902,
+        "clip255_R": 0.0,
+        "clip250_R": 0.0,
+        "crush0_R": 0.0,
+        "clip255_G": 0.0,
+        "clip250_G": 0.0,
+        "crush0_G": 0.0,
+        "clip255_B": 0.0,
+        "clip250_B": 0.0,
+        "crush0_B": 0.013670806968205608,
+        "pct_blown_any_ch": 0.0,
+        "pct_near_black_any_ch": 0.0
+      },
+      "luts": {
+        "GN_Grade_NightRain_1D": {
+          "ab_png": "E:\\GNight\\_staging\\preview\\grade_scale_eye_GN_Grade_NightRain_1D.png",
+          "bytes": 922115,
+          "metrics": {
+            "mean_luma": 0.19929161766429096,
+            "p01_luma": 0.0495756862745098,
+            "p99_luma": 0.5125874509803922,
+            "p50_luma": 0.21267686274509803,
+            "clip255_R": 0.0,
+            "clip250_R": 0.0,
+            "crush0_R": 0.0,
+            "clip255_G": 0.0,
+            "clip250_G": 0.0,
+            "crush0_G": 0.0,
+            "clip255_B": 0.0,
+            "clip250_B": 0.0,
+            "crush0_B": 0.0,
+            "pct_blown_any_ch": 0.0,
+            "pct_near_black_any_ch": 0.0
+          },
+          "delta_mean_luma": 0.015849959665375418
+        },
+        "GN_Grade_NightRain_3D": {
+          "ab_png": "E:\\GNight\\_staging\\preview\\grade_scale_eye_GN_Grade_NightRain_3D.png",
+          "bytes": 926964,
+          "metrics": {
+            "mean_luma": 0.1983924096003529,
+            "p01_luma": 0.04929254901960784,
+            "p99_luma": 0.5137308235294117,
+            "p50_luma": 0.2110094117647059,
+            "clip255_R": 0.0,
+            "clip250_R": 0.0,
+            "crush0_R": 0.0,
+            "clip255_G": 0.0,
+            "clip250_G": 0.0,
+            "crush0_G": 0.0,
+            "clip255_B": 0.0,
+            "clip250_B": 0.0,
+            "crush0_B": 0.0,
+            "pct_blown_any_ch": 0.0,
+            "pct_near_black_any_ch": 0.0
+          },
+          "delta_mean_luma": 0.014950751601437356
+        },
+        "GN_Grade_Dawn": {
+          "ab_png": "E:\\GNight\\_staging\\preview\\grade_scale_eye_GN_Grade_Dawn.png",
+          "bytes": 946103,
+          "metrics": {
+            "mean_luma": 0.22305323351729567,
+            "p01_luma": 0.06244156862745098,
+            "p99_luma": 0.5448745098039215,
+            "p50_luma": 0.24400235294117648,
+            "clip255_R": 0.0,
+            "clip250_R": 0.0,
+            "crush0_R": 0.0,
+            "clip255_G": 0.0,
+            "clip250_G": 0.0,
+            "crush0_G": 0.0,
+            "clip255_B": 0.0,
+            "clip250_B": 0.0,
+            "crush0_B": 0.0,
+            "pct_blown_any_ch": 0.0,
+            "pct_near_black_any_ch": 0.0
+          },
+          "delta_mean_luma": 0.03961157551838013
+        }
+      }
+    }
+  }
+}

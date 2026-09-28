@@ -1,0 +1,111 @@
+[tp selfcheck] 8000 Hz -2.25 dBFS     sample   -3.499 dBFS  true   -2.250 dBTP  gap +1.249 dB (expect +1.25 gap / -2.25 dBTP) OK
+[tp selfcheck] 200 Hz -1.00 dBFS      sample   -1.000 dBFS  true   -1.000 dBTP  gap +0.000 dB (expect +0.00 gap / -1.00 dBTP) OK
+[tp selfcheck] 3000 Hz 90deg phase    sample   -6.000 dBFS  true   -6.000 dBTP  gap +0.000 dB (expect +0.00 gap / -6.00 dBTP) OK
+[tp selfcheck] PASS (3/3)
+
+| file | ch | SR | bits | dur s | worst peak dBFS | worst TP dBTP | clip samples | silent | dup | L/R corr |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `EVIDENCE_inREAPER_2.0_foldbus_render_MATRIX_NOT_APPLIED.wav` | 2 | 48000 | 24 | 180.000 | -4.81 | -4.08 | 0 | none | none | 0.8909 |
+| `EVIDENCE_inREAPER_5.1_foldbus_render_LEGS_7_8_DROPPED.wav` | 6 | 48000 | 24 | 180.000 | -4.81 | -4.07 | 0 | [3, 4, 5, 6] | [(3, 4), (3, 5), (3, 6), (4, 5), (4, 6), (5, 6)] | 0.9718 |
+| `EVIDENCE_inREAPER_binaural_foldbus_render_MATRIX_NOT_APPLIED.wav` | 2 | 48000 | 24 | 180.000 | -4.81 | -4.06 | 0 | none | none | 0.9494 |
+| `gn_fold_2_0_SPEAKER_16bit.wav` | 2 | 48000 | 16 | 180.000 | -4.00 | -4.00 | 0 | none | none | 0.6234 |
+| `gn_fold_5_1_SPEAKER_16bit.wav` | 6 | 48000 | 16 | 180.000 | -4.81 | -4.04 | 0 | none | none | 0.7600 |
+| `gn_fold_7_1_MASTER_48k_16bit_UEimport.wav` | 8 | 48000 | 16 | 180.000 | -4.81 | -4.04 | 0 | none | none | 0.7600 |
+| `gn_fold_7_1_MASTER_render.wav` | 8 | 48000 | 24 | 180.000 | -4.81 | -4.04 | 0 | none | none | 0.7600 |
+| `gn_fold_BINAURAL_16bit.wav` | 2 | 48000 | 16 | 180.000 | -4.00 | -4.00 | 0 | none | none | 0.8685 |
+
+### per channel ###
+
+**`EVIDENCE_inREAPER_2.0_foldbus_render_MATRIX_NOT_APPLIED.wav`** (2 ch, 48000 Hz, 24-bit, 180.000 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -4.81 | -20.36 | -4.17 | +15.56 | +0.000174 | 0 | 0 | 0.000 |
+| 2 | -4.81 | -20.56 | -4.08 | +15.75 | +0.000173 | 0 | 0 | 0.000 |
+
+- true peak headroom to a -4 dBTP ceiling: **0.08 dB of headroom, limiter idle**
+
+**`EVIDENCE_inREAPER_5.1_foldbus_render_LEGS_7_8_DROPPED.wav`** (6 ch, 48000 Hz, 24-bit, 180.000 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -4.81 | -20.63 | -4.15 | +15.83 | +0.000174 | 0 | 0 | 0.000 |
+| 2 | -4.81 | -20.47 | -4.07 | +15.66 | +0.000173 | 0 | 0 | 0.000 |
+| 3 | -inf | -inf | -inf | +inf | +0.000000 | 0 | 0 | 0.000 |
+| 4 | -inf | -inf | -inf | +inf | +0.000000 | 0 | 0 | 0.000 |
+| 5 | -inf | -inf | -inf | +inf | +0.000000 | 0 | 0 | 0.000 |
+| 6 | -inf | -inf | -inf | +inf | +0.000000 | 0 | 0 | 0.000 |
+
+- true peak headroom to a -4 dBTP ceiling: **0.07 dB of headroom, limiter idle**
+
+**`EVIDENCE_inREAPER_binaural_foldbus_render_MATRIX_NOT_APPLIED.wav`** (2 ch, 48000 Hz, 24-bit, 180.000 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -4.81 | -20.17 | -4.17 | +15.36 | +0.000176 | 0 | 0 | 0.000 |
+| 2 | -4.81 | -20.36 | -4.06 | +15.55 | +0.000176 | 0 | 0 | 0.000 |
+
+- true peak headroom to a -4 dBTP ceiling: **0.06 dB of headroom, limiter idle**
+
+**`gn_fold_2_0_SPEAKER_16bit.wav`** (2 ch, 48000 Hz, 16-bit, 180.000 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -4.49 | -24.14 | -4.49 | +19.66 | +0.000089 | 0 | 0 | 0.000 |
+| 2 | -4.00 | -24.66 | -4.00 | +20.66 | +0.000089 | 0 | 0 | 0.000 |
+
+- true peak headroom to a -4 dBTP ceiling: **0.00 dB of headroom, limiter idle**
+
+**`gn_fold_5_1_SPEAKER_16bit.wav`** (6 ch, 48000 Hz, 16-bit, 180.000 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -4.81 | -19.39 | -4.04 | +14.58 | +0.000185 | 0 | 0 | 0.000 |
+| 2 | -4.81 | -19.82 | -4.09 | +15.01 | +0.000183 | 0 | 0 | 0.000 |
+| 3 | -9.99 | -38.51 | -9.99 | +28.52 | +0.000001 | 0 | 0 | 0.000 |
+| 4 | -16.02 | -43.12 | -16.02 | +27.10 | +0.000001 | 0 | 0 | 0.000 |
+| 5 | -6.97 | -30.84 | -6.97 | +23.87 | -0.000001 | 0 | 0 | 0.000 |
+| 6 | -5.83 | -30.72 | -5.82 | +24.89 | +0.000001 | 0 | 0 | 0.000 |
+
+- true peak headroom to a -4 dBTP ceiling: **0.04 dB of headroom, limiter idle**
+
+**`gn_fold_7_1_MASTER_48k_16bit_UEimport.wav`** (8 ch, 48000 Hz, 16-bit, 180.000 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -4.81 | -19.39 | -4.04 | +14.58 | +0.000185 | 0 | 0 | 0.000 |
+| 2 | -4.81 | -19.82 | -4.09 | +15.01 | +0.000183 | 0 | 0 | 0.000 |
+| 3 | -9.99 | -38.51 | -9.99 | +28.52 | +0.000001 | 0 | 0 | 0.000 |
+| 4 | -16.02 | -43.12 | -16.02 | +27.10 | +0.000001 | 0 | 0 | 0.000 |
+| 5 | -10.92 | -33.60 | -10.92 | +22.69 | -0.000001 | 0 | 0 | 0.000 |
+| 6 | -8.16 | -32.01 | -8.14 | +23.85 | +0.000001 | 0 | 0 | 0.000 |
+| 7 | -9.14 | -33.27 | -9.13 | +24.13 | -0.000001 | 0 | 0 | 0.000 |
+| 8 | -9.57 | -34.52 | -9.57 | +24.95 | +0.000000 | 0 | 0 | 0.000 |
+
+- true peak headroom to a -4 dBTP ceiling: **0.04 dB of headroom, limiter idle**
+
+**`gn_fold_7_1_MASTER_render.wav`** (8 ch, 48000 Hz, 24-bit, 180.000 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -4.81 | -19.39 | -4.04 | +14.58 | +0.000185 | 0 | 0 | 0.000 |
+| 2 | -4.81 | -19.82 | -4.09 | +15.01 | +0.000183 | 0 | 0 | 0.000 |
+| 3 | -9.99 | -38.51 | -9.99 | +28.52 | +0.000001 | 0 | 0 | 0.000 |
+| 4 | -16.01 | -43.12 | -16.01 | +27.10 | +0.000001 | 0 | 0 | 0.000 |
+| 5 | -10.91 | -33.60 | -10.91 | +22.69 | -0.000001 | 0 | 0 | 0.000 |
+| 6 | -8.16 | -32.01 | -8.14 | +23.85 | +0.000001 | 0 | 0 | 0.000 |
+| 7 | -9.14 | -33.27 | -9.13 | +24.13 | -0.000001 | 0 | 0 | 0.000 |
+| 8 | -9.57 | -34.52 | -9.57 | +24.95 | +0.000000 | 0 | 0 | 0.000 |
+
+- true peak headroom to a -4 dBTP ceiling: **0.04 dB of headroom, limiter idle**
+
+**`gn_fold_BINAURAL_16bit.wav`** (2 ch, 48000 Hz, 16-bit, 180.000 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -4.67 | -25.15 | -4.67 | +20.48 | +0.000084 | 0 | 0 | 0.000 |
+| 2 | -4.00 | -25.40 | -4.00 | +21.40 | +0.000085 | 0 | 0 | 0.000 |
+
+- true peak headroom to a -4 dBTP ceiling: **0.00 dB of headroom, limiter idle**
+
+json -> E:\GNight\_staging\audio\measurements.json

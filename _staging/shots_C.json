@@ -1,0 +1,4 @@
+[
+  { "out": "E:\\GNight\\Research\\shots\\C1_pie_wide.png", "x": 500, "y": -200, "z": 400, "pitch":  -9, "yaw": 132, "roll": 0 },
+  { "out": "E:\\GNight\\Research\\shots\\C2_pie_wide2.png", "x": 500, "y": -200, "z": 400, "pitch": -9, "yaw": 132, "roll": 0, "sleepAfter": 700 }
+]

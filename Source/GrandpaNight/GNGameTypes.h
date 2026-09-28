@@ -4,6 +4,13 @@
 
 #include "CoreMinimal.h"
 
+// MANDATORY, and it must be the LAST include in the file. Without it UHT never
+// emits the `template<> UEnum* StaticEnum<EGNThreatState>()` specialisations, so
+// any call to StaticEnum<EGNThreatState>() binds to the deleted fallback and
+// fails with C2280 "attempting to reference a deleted function" - which reads
+// like "the enum is not reflected" and is not.
+#include "GNGameTypes.generated.h"
+
 /** Threat AI state machine states. */
 UENUM(BlueprintType)
 enum class EGNThreatState : uint8

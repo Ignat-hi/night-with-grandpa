@@ -1,0 +1,30 @@
+{
+ "grandpa_01_ru.wav": {
+  "dur": 1.05,
+  "gen_s": 37.73,
+  "rtf": 35.932,
+  "vram_peak_gib": 5.38,
+  "mode": "reference"
+ },
+ "grandpa_01_en.wav": {
+  "dur": 1.05,
+  "gen_s": 5.93,
+  "rtf": 5.644,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ },
+ "grandpa_08_ru.wav": {
+  "dur": 1.732,
+  "gen_s": 9.27,
+  "rtf": 5.351,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ },
+ "grandpa_08_en.wav": {
+  "dur": 2.823,
+  "gen_s": 15.19,
+  "rtf": 5.379,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ }
+}

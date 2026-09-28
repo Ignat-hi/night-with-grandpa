@@ -1,0 +1,52 @@
+[
+  {
+    "Actor": "StaticMeshActor_0",
+    "Label": "SM_Ground_Park",
+    "Mesh": "/Engine/BasicShapes/Plane.Plane"
+  },
+  {
+    "Actor": "StaticMeshActor_1",
+    "Label": "SM_Path_Ring",
+    "Mesh": "/Engine/BasicShapes/Plane.Plane"
+  },
+  {
+    "Actor": "StaticMeshActor_2",
+    "Label": "SM_Bush_0",
+    "Mesh": "/Engine/BasicShapes/Sphere.Sphere"
+  },
+  {
+    "Actor": "StaticMeshActor_3",
+    "Label": "SM_Bush_1",
+    "Mesh": "/Engine/BasicShapes/Sphere.Sphere"
+  },
+  {
+    "Actor": "StaticMeshActor_4",
+    "Label": "SM_Bush_2",
+    "Mesh": "/Engine/BasicShapes/Sphere.Sphere"
+  },
+  {
+    "Actor": "StaticMeshActor_5",
+    "Label": "SM_Bush_3",
+    "Mesh": "/Engine/BasicShapes/Sphere.Sphere"
+  },
+  {
+    "Actor": "StaticMeshActor_6",
+    "Label": "SM_Bush_4",
+    "Mesh": "/Engine/BasicShapes/Sphere.Sphere"
+  },
+  {
+    "Actor": "StaticMeshActor_7",
+    "Label": "SM_Bush_5",
+    "Mesh": "/Engine/BasicShapes/Sphere.Sphere"
+  },
+  {
+    "Actor": "StaticMeshActor_8",
+    "Label": "SM_Gazebo",
+    "Mesh": "/Engine/BasicShapes/Cylinder.Cylinder"
+  },
+  {
+    "Actor": "StaticMeshActor_9",
+    "Label": "SM_Carousel",
+    "Mesh": "/Engine/BasicShapes/Cylinder.Cylinder"
+  }
+]

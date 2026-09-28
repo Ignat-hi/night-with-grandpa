@@ -1,0 +1,12 @@
+﻿powershell.exe : E:\GNight\_staging\unreal_mcp.ps1 : Cannot process argument transformation on parameter 'Params'. Cann
+ot convert the "S
+At E:\GNight\_staging\dump_toolsets.ps1:27 char:10
++   $raw = & powershell -NoProfile -ExecutionPolicy Bypass -File 'E:\GN ...
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (E:\GNight\_stag... convert the "S:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ystem.Collections.Hashtable" value of type "System.String" to type "System.Collections.Hashtable".
+    + CategoryInfo          : InvalidData: (:) [unreal_mcp.ps1], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : ParameterArgumentTransformationError,unreal_mcp.ps1
+ 

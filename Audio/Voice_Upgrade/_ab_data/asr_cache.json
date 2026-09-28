@@ -1,0 +1,550 @@
+{
+ "xtts_v2_baseline|grandma_01_en": {
+  "hyp": "Ignat, sweetheart. I'm on my night shift, back in the morning.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandma_01_ru": {
+  "hyp": "Игнаточка, солнышко, я на смене вернусь утром.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandma_02_en": {
+  "hyp": "Don't sit by the window, please.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandma_02_ru": {
+  "hyp": "Не сиди у окна, пожалуйста.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandma_03_en": {
+  "hyp": "Your grandpa's flashlight is in the closet, just in case.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandma_03_ru": {
+  "hyp": "Фонарик деда в шкафу понто я.  Если что.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandma_04_en": {
+  "hyp": "Kisses.  Sleep tight, dear.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandma_04_ru": {
+  "hyp": "Целую.  Спи, родной.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandpa_01_en": {
+  "hyp": "",
+  "skip": true
+ },
+ "xtts_v2_baseline|grandpa_01_ru": {
+  "hyp": "СПОКОЙНАЯ МЕЛОДИЯ",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandpa_02_en": {
+  "hyp": "Little Ignat.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandpa_02_ru": {
+  "hyp": "Игнаточка",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandpa_03_en": {
+  "hyp": "Come here, darling. Don't be afraid.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandpa_03_ru": {
+  "hyp": "Иди сюда, милый тар, не бойся.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandpa_04_en": {
+  "hyp": "I always check the carousel, always.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandpa_04_ru": {
+  "hyp": "Я всегда проверяю карусели.  Всегда.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandpa_05_en": {
+  "hyp": "The rain. My rain.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandpa_05_ru": {
+  "hyp": "Дождь. Мой дождь.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandpa_06_en": {
+  "hyp": "My boots are soaked.  Been soaked for years.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandpa_06_ru": {
+  "hyp": "Сапоги промокри. Давно промокри.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandpa_07_en": {
+  "hyp": "Stark in the workshop. Like back then.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandpa_07_ru": {
+  "hyp": "С цеху, темно.  Как тогда?",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandpa_08_en": {
+  "hyp": "6 a.m. You won't lose to see it.",
+  "skip": false
+ },
+ "xtts_v2_baseline|grandpa_08_ru": {
+  "hyp": "Шесть утра. Не дождешься.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_01_en": {
+  "hyp": "Grandpa, then is that you?",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_01_ru": {
+  "hyp": "Дедушка?  Это ты?",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_05_en": {
+  "hyp": "I can hear his boots splashing through the water.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_05_ru": {
+  "hyp": "Я слышу его сапоги понёли, они шлёпают по воде тоняя.",
+  "skip": false
+ },
+ "voxcpm2_pilot|grandpa_01_en": {
+  "hyp": "",
+  "skip": true
+ },
+ "voxcpm2_pilot|grandpa_01_ru": {
+  "hyp": "Секус!",
+  "skip": false
+ },
+ "voxcpm2_pilot|grandpa_08_en": {
+  "hyp": "6 a.m.? You won't live to see it.",
+  "skip": false
+ },
+ "voxcpm2_pilot|grandpa_08_ru": {
+  "hyp": "Шесть утра. Не дождешься.",
+  "skip": false
+ },
+ "voxcpm2|grandma_01_en": {
+  "hyp": "Ignat, sweetheart. I'm on my night shift back in the morning.",
+  "skip": false
+ },
+ "voxcpm2|grandma_01_ru": {
+  "hyp": "Игнаточка Солнышко, я на смене, вернусь утром.",
+  "skip": false
+ },
+ "voxcpm2|grandma_02_en": {
+  "hyp": "Don't sit by the window, please.",
+  "skip": false
+ },
+ "voxcpm2|grandma_02_ru": {
+  "hyp": "Не сиди у окна! Пожалуйста!",
+  "skip": false
+ },
+ "voxcpm2|grandma_03_en": {
+  "hyp": "Your grandpa's flashlight is in the closet, just in case.",
+  "skip": false
+ },
+ "voxcpm2|grandma_03_ru": {
+  "hyp": "Фонарик деда в шкафу, если что.",
+  "skip": false
+ },
+ "voxcpm2|grandma_04_en": {
+  "hyp": "Kisses. Sleep tight, dear.",
+  "skip": false
+ },
+ "voxcpm2|grandma_04_ru": {
+  "hyp": "Целую, спи, родной.",
+  "skip": false
+ },
+ "voxcpm2|grandpa_01_en": {
+  "hyp": "",
+  "skip": true
+ },
+ "voxcpm2|grandpa_01_ru": {
+  "hyp": "ТССС!",
+  "skip": false
+ },
+ "voxcpm2|grandpa_02_en": {
+  "hyp": "Little Ignite.",
+  "skip": false
+ },
+ "voxcpm2|grandpa_02_ru": {
+  "hyp": "Игнаточка!",
+  "skip": false
+ },
+ "voxcpm2|grandpa_03_en": {
+  "hyp": "Come here darling, don't be afraid.",
+  "skip": false
+ },
+ "voxcpm2|grandpa_03_ru": {
+  "hyp": "Иди сюда, милый, не бойся.",
+  "skip": false
+ },
+ "voxcpm2|grandpa_04_en": {
+  "hyp": "I always check the carousel, always.",
+  "skip": false
+ },
+ "voxcpm2|grandpa_04_ru": {
+  "hyp": "Я всегда проверяю карусели. Всегда.",
+  "skip": false
+ },
+ "voxcpm2|grandpa_05_en": {
+  "hyp": "The rain, my rain.",
+  "skip": false
+ },
+ "voxcpm2|grandpa_05_ru": {
+  "hyp": "Дождь, мой дождь.",
+  "skip": false
+ },
+ "voxcpm2|grandpa_06_en": {
+  "hyp": "My boots are soaked, been soaked for years.",
+  "skip": false
+ },
+ "voxcpm2|grandpa_06_ru": {
+  "hyp": "Сапоги промокли, давно промокли.",
+  "skip": false
+ },
+ "voxcpm2|grandpa_07_en": {
+  "hyp": "It's dark in the workshop. Like back then.",
+  "skip": false
+ },
+ "voxcpm2|grandpa_07_ru": {
+  "hyp": "В цеху темно. Как тогда?",
+  "skip": false
+ },
+ "voxcpm2|grandpa_08_en": {
+  "hyp": "6 a.m.? You won't live to see it.",
+  "skip": false
+ },
+ "voxcpm2|grandpa_08_ru": {
+  "hyp": "Шесть утра, не дождёшься.",
+  "skip": false
+ },
+ "voxcpm2|ignat_01_en": {
+  "hyp": "Grandpa? Is that you?",
+  "skip": false
+ },
+ "voxcpm2|ignat_01_ru": {
+  "hyp": "Дедушка, это ты?",
+  "skip": false
+ },
+ "voxcpm2|ignat_05_en": {
+  "hyp": "I can hear his boots. Splashing through the water.",
+  "skip": false
+ },
+ "voxcpm2|ignat_05_ru": {
+  "hyp": "Я слышу его сапоги, они шлепают по воде.",
+  "skip": false
+ },
+ "chatterbox|grandma_01_en": {
+  "hyp": "Ignat, sweetheart, I'm on my night shift back in the morning.",
+  "skip": false
+ },
+ "chatterbox|grandma_01_ru": {
+  "hyp": "И гнаточка солнышко, я на смене, вернусь утром.",
+  "skip": false
+ },
+ "chatterbox|grandma_02_en": {
+  "hyp": "Don't sit by the window please.",
+  "skip": false
+ },
+ "chatterbox|grandma_02_ru": {
+  "hyp": "Не сиди у окна, пожалуйста.",
+  "skip": false
+ },
+ "chatterbox|grandma_03_en": {
+  "hyp": "AR Grandpa's flashlight is in the closet, just in case.",
+  "skip": false
+ },
+ "chatterbox|grandma_03_ru": {
+  "hyp": "Фонарик деда в шкафу, если что.",
+  "skip": false
+ },
+ "chatterbox|grandma_04_en": {
+  "hyp": "Wait tight there.  I gonna find the same calm pink.  Kisses.",
+  "skip": false
+ },
+ "chatterbox|grandma_04_ru": {
+  "hyp": "Силу, спи, родной.",
+  "skip": false
+ },
+ "chatterbox|grandpa_01_en": {
+  "hyp": "",
+  "skip": true
+ },
+ "chatterbox|grandpa_01_ru": {
+  "hyp": "Тсссс!",
+  "skip": false
+ },
+ "chatterbox|grandpa_02_en": {
+  "hyp": "Little Ignite.  Little Ignite.",
+  "skip": false
+ },
+ "chatterbox|grandpa_02_ru": {
+  "hyp": "Игнаточка!",
+  "skip": false
+ },
+ "chatterbox|grandpa_03_en": {
+  "hyp": "Come here darling, don't be afraid.",
+  "skip": false
+ },
+ "chatterbox|grandpa_03_ru": {
+  "hyp": "Иди сюда, милый, не бойся.",
+  "skip": false
+ },
+ "chatterbox|grandpa_04_en": {
+  "hyp": "I always check the carousel. Always.",
+  "skip": false
+ },
+ "chatterbox|grandpa_04_ru": {
+  "hyp": "Я всегда проверяю карусель. Всегда.",
+  "skip": false
+ },
+ "chatterbox|grandpa_05_en": {
+  "hyp": "The rain, my rain.",
+  "skip": false
+ },
+ "chatterbox|grandpa_05_ru": {
+  "hyp": "Дождь! Мой дождь!",
+  "skip": false
+ },
+ "chatterbox|grandpa_06_en": {
+  "hyp": "My boots are soaked, been soaked for years.",
+  "skip": false
+ },
+ "chatterbox|grandpa_06_ru": {
+  "hyp": "Супое промокие. Давно промокие.",
+  "skip": false
+ },
+ "chatterbox|grandpa_07_en": {
+  "hyp": "It's dark in the workshop, light back then, light back.",
+  "skip": false
+ },
+ "chatterbox|grandpa_07_ru": {
+  "hyp": "Цехутим, как тогда?",
+  "skip": false
+ },
+ "chatterbox|grandpa_08_en": {
+  "hyp": "6am you won't live to see it",
+  "skip": false
+ },
+ "chatterbox|grandpa_08_ru": {
+  "hyp": "Шесть утра. Не дождешься.",
+  "skip": false
+ },
+ "chatterbox|ignat_01_en": {
+  "hyp": "Grandpa, is that you?",
+  "skip": false
+ },
+ "chatterbox|ignat_01_ru": {
+  "hyp": "Дедушка, это ты!",
+  "skip": false
+ },
+ "chatterbox|ignat_05_en": {
+  "hyp": "I can hear his boots splashing through the water.",
+  "skip": false
+ },
+ "chatterbox|ignat_05_ru": {
+  "hyp": "Я слушаю его сапоги, они швепают по воде.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_02_en": {
+  "hyp": "Don't make noise. He hunts by sound.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_02_ru": {
+  "hyp": "Только не шуми, он идет на звук.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_03_en": {
+  "hyp": "Six more hours. Just six hours till dawn.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_03_ru": {
+  "hyp": "До шести утра, всего шесть часов.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_04_en": {
+  "hyp": "The flashlight just never pointed at his face.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_04_ru": {
+  "hyp": "Фонарик, только не светить в упор.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_06_en": {
+  "hyp": "The carousel is turning, all by itself.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_06_ru": {
+  "hyp": "Карусель крутится, сама по себе.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_07_en": {
+  "hyp": "The rain hides my footsteps.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_07_ru": {
+  "hyp": "Дождь маскирует мои шаги.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_08_en": {
+  "hyp": "He stopped.  He's listening.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_08_ru": {
+  "hyp": "Он остановился.  Он слушает.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_09_en": {
+  "hyp": "Grandma, pick up. Please pick up.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_09_ru": {
+  "hyp": "Бабушка, возьми трубку, возьми же трубку.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_10_en": {
+  "hyp": "Leather. He worked here. Half a century.",
+  "skip": false
+ },
+ "xtts_v2_baseline|ignat_10_ru": {
+  "hyp": "запах кожи он работал здесь пол века",
+  "skip": false
+ },
+ "voxcpm2|ignat_02_en": {
+  "hyp": "Don't make noise. He hunts by sound.",
+  "skip": false
+ },
+ "voxcpm2|ignat_02_ru": {
+  "hyp": "Только не шуми, он идет на звук.",
+  "skip": false
+ },
+ "voxcpm2|ignat_03_en": {
+  "hyp": "Six more hours. Just six hours till dawn.",
+  "skip": false
+ },
+ "voxcpm2|ignat_03_ru": {
+  "hyp": "Да, 6 утра. Всего 6 часов.",
+  "skip": false
+ },
+ "voxcpm2|ignat_04_en": {
+  "hyp": "The flashlight just never pointed at his face.",
+  "skip": false
+ },
+ "voxcpm2|ignat_04_ru": {
+  "hyp": "Фонарик, только не светить в упор.",
+  "skip": false
+ },
+ "voxcpm2|ignat_06_en": {
+  "hyp": "The carousel is turning. All by itself.",
+  "skip": false
+ },
+ "voxcpm2|ignat_06_ru": {
+  "hyp": "Корусей крутится, сама по себе.",
+  "skip": false
+ },
+ "voxcpm2|ignat_07_en": {
+  "hyp": "The rain hides my footsteps.",
+  "skip": false
+ },
+ "voxcpm2|ignat_07_ru": {
+  "hyp": "Дождь маскирует мои шаги.",
+  "skip": false
+ },
+ "voxcpm2|ignat_08_en": {
+  "hyp": "He stopped.  He's listening.",
+  "skip": false
+ },
+ "voxcpm2|ignat_08_ru": {
+  "hyp": "Он остановился, он слушает.",
+  "skip": false
+ },
+ "voxcpm2|ignat_09_en": {
+  "hyp": "Grandma, pick up, ha, please pick up.",
+  "skip": false
+ },
+ "voxcpm2|ignat_09_ru": {
+  "hyp": "Бабушка, возьми трубку.  Возьми же трубку.",
+  "skip": false
+ },
+ "voxcpm2|ignat_10_en": {
+  "hyp": "Leather. He worked here. Half a century.",
+  "skip": false
+ },
+ "voxcpm2|ignat_10_ru": {
+  "hyp": "Запах кожи, он работал здесь, пол века.",
+  "skip": false
+ },
+ "chatterbox|ignat_02_en": {
+  "hyp": "Don't make noise. He hunts by sound.",
+  "skip": false
+ },
+ "chatterbox|ignat_02_ru": {
+  "hyp": "Только не шуми, он идёт на звук.",
+  "skip": false
+ },
+ "chatterbox|ignat_03_en": {
+  "hyp": "six more hours. Just six hours till dawn.",
+  "skip": false
+ },
+ "chatterbox|ignat_03_ru": {
+  "hyp": "До 6 утра всего 6 часов.",
+  "skip": false
+ },
+ "chatterbox|ignat_04_en": {
+  "hyp": "the flashlight just never pointed at his face.",
+  "skip": false
+ },
+ "chatterbox|ignat_04_ru": {
+  "hyp": "Фонарик только не светит в упор.",
+  "skip": false
+ },
+ "chatterbox|ignat_06_en": {
+  "hyp": "Paracel is turning all by itself.",
+  "skip": false
+ },
+ "chatterbox|ignat_06_ru": {
+  "hyp": "Корусель крутится, само по себе.",
+  "skip": false
+ },
+ "chatterbox|ignat_07_en": {
+  "hyp": "The rain hides my footsteps.",
+  "skip": false
+ },
+ "chatterbox|ignat_07_ru": {
+  "hyp": "дождь маскирует мои шаги",
+  "skip": false
+ },
+ "chatterbox|ignat_08_en": {
+  "hyp": "He stopped.  He's listening.",
+  "skip": false
+ },
+ "chatterbox|ignat_08_ru": {
+  "hyp": "Он остановился, он слушает.",
+  "skip": false
+ },
+ "chatterbox|ignat_09_en": {
+  "hyp": "Grandma, pick up, please pick up.",
+  "skip": false
+ },
+ "chatterbox|ignat_09_ru": {
+  "hyp": "Бабушка, возьми трубку, возьми же трубку.",
+  "skip": false
+ },
+ "chatterbox|ignat_10_en": {
+  "hyp": "Leather. He worked here, half a century.",
+  "skip": false
+ },
+ "chatterbox|ignat_10_ru": {
+  "hyp": "Запах кажи, он работал здесь пол века.",
+  "skip": false
+ },
+ "procedural|grandpa_01_ru": {
+  "hyp": "Субтитры субтитров А.Синецкая",
+  "skip": false
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "grandpa_01_ru": {
+  "sr": 48000,
+  "ch": 1,
+  "subtype": "PCM_16",
+  "dur": 0.87,
+  "peak_dbfs": -1.41,
+  "rms_dbfs": -23.55,
+  "dc_offset": 0.000507,
+  "clipped": 0,
+  "clip_pct": 0.0,
+  "lead_sil_s": 0.0,
+  "trail_sil_s": 0.002,
+  "interior_sil_s": 0.111,
+  "max_sil_run_s": 0.006,
+  "ok_48k_mono_16": true,
+  "model": "procedural",
+  "dir": "procedural",
+  "line": "grandpa_01_ru",
+  "lang": "ru",
+  "ref": "Тс-с-с...",
+  "asr": "Субтитры субтитров А.Синецкая",
+  "skip_asr": false,
+  "sim": 0.286,
+  "wer": 1.3333
+ }
+}

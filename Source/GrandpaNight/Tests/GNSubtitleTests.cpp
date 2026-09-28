@@ -257,10 +257,14 @@ namespace GNVoiceTestPrivate
 		{
 			// No value means the file never existed or had no key, and RU is the
 			// subsystem's own default, so writing RU restores a first-run state.
-			// Both ternary arms must be the same type: `Saved` is FString, so the
-			// literal arm has to be an FString too, not a const TCHAR*.
-			GConfig->SetString(TEXT("Audio"), TEXT("Language"),
-				bHadValue ? Saved : FString(TEXT("ru")), IniPath);
+			//
+			// Two type traps in one line. The ternary arms must match, or the
+			// unselected arm decides the result type: `Saved` is FString, so the
+			// literal arm must be an FString, not a bare TEXT(). And
+			// FConfigCacheIni::SetString takes the VALUE as `const TCHAR*`, not
+			// FString, so the FString has to be dereferenced at the call.
+			const FString ValueToRestore = bHadValue ? Saved : FString(TEXT("ru"));
+			GConfig->SetString(TEXT("Audio"), TEXT("Language"), *ValueToRestore, IniPath);
 			GConfig->Flush(false, IniPath);
 		}
 

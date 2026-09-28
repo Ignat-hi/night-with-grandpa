@@ -102,6 +102,7 @@
 // returns true, so a skipped run is visibly different from a passing one.
 
 #include "Misc/AutomationTest.h"
+#include "Tests/GNTestAccessors.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 

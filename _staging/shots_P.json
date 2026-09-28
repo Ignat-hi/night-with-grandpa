@@ -1,0 +1,6 @@
+[
+  { "out": "E:\\GNight\\Research\\shots\\P1_3q_right.png", "x": 103.0, "y":  86.4, "z": 357.8, "pitch": -5.0, "yaw": 220.0, "roll": 0 },
+  { "out": "E:\\GNight\\Research\\shots\\P2_3q_left.png",  "x": 103.0, "y": -86.4, "z": 357.8, "pitch": -5.0, "yaw": 140.0, "roll": 0 },
+  { "out": "E:\\GNight\\Research\\shots\\P3_side.png",     "x":   0.0, "y": 134.4, "z": 357.8, "pitch": -5.0, "yaw": 270.0, "roll": 0 },
+  { "out": "E:\\GNight\\Research\\shots\\P4_side160.png",  "x":   0.0, "y": 160.0, "z": 360.0, "pitch": -4.3, "yaw": 270.0, "roll": 0 }
+]

@@ -314,7 +314,7 @@ namespace GNNThreatCollisionTestPrivate
 	 */
 	static void ExpectNarrowedEndoskeletonTable(FAutomationTestBase& Test, const USkeletalMeshComponent* Mesh)
 	{
-		TestEqual(TEXT("profile is PhysicsActor (BaseEngine.ini:3113, QueryAndPhysics + PhysicsBody)"),
+		Test.TestEqual(TEXT("profile is PhysicsActor (BaseEngine.ini:3113, QueryAndPhysics + PhysicsBody)"),
 			Mesh->GetCollisionProfileName(), UCollisionProfile::PhysicsActor_ProfileName);
 
 		// FAutomationTestBase::TestEqual has NO generic overload for enums
@@ -332,34 +332,34 @@ namespace GNNThreatCollisionTestPrivate
 		// QueryAndPhysics x QueryOnly to QueryOnly. A QueryOnly limb body
 		// against the player's QueryAndPhysics capsule therefore produces no
 		// contact constraint at all — it is detectable and it cannot obstruct.
-		TestEqual(TEXT("collision enabled is QueryAndPhysics, or the limbs cannot push"),
+		Test.TestEqual(TEXT("collision enabled is QueryAndPhysics, or the limbs cannot push"),
 			static_cast<int32>(Mesh->GetCollisionEnabled()),
 			static_cast<int32>(ECollisionEnabled::QueryAndPhysics));
 
-		TestEqual(TEXT("object type is PhysicsBody, which is what PhysicsActor declares"),
+		Test.TestEqual(TEXT("object type is PhysicsBody, which is what PhysicsActor declares"),
 			static_cast<int32>(Mesh->GetCollisionObjectType()),
 			static_cast<int32>(ECC_PhysicsBody));
 
 		// The one channel the whole change exists for.
-		TestEqual(TEXT("Pawn -> Block, so a limb rod stops the player's capsule"),
+		Test.TestEqual(TEXT("Pawn -> Block, so a limb rod stops the player's capsule"),
 			static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_Pawn)),
 			static_cast<int32>(ECR_Block));
 
 		// The narrowing. Each of these is IGNORE on purpose; the reasons are in
 		// ApplyEndoskeletonCollision and are not repeated here.
-		TestEqual(TEXT("WorldStatic -> Ignore, the R44/H96 movement capsule owns level geometry"),
+		Test.TestEqual(TEXT("WorldStatic -> Ignore, the R44/H96 movement capsule owns level geometry"),
 			static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_WorldStatic)),
 			static_cast<int32>(ECR_Ignore));
-		TestEqual(TEXT("WorldDynamic -> Ignore, same reason as WorldStatic"),
+		Test.TestEqual(TEXT("WorldDynamic -> Ignore, same reason as WorldStatic"),
 			static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_WorldDynamic)),
 			static_cast<int32>(ECR_Ignore));
-		TestEqual(TEXT("Visibility -> Ignore, unchanged from CharacterMesh so no trace behaviour shifts"),
+		Test.TestEqual(TEXT("Visibility -> Ignore, unchanged from CharacterMesh so no trace behaviour shifts"),
 			static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_Visibility)),
 			static_cast<int32>(ECR_Ignore));
-		TestEqual(TEXT("Camera -> Ignore, the player's capsule already blocks Camera"),
+		Test.TestEqual(TEXT("Camera -> Ignore, the player's capsule already blocks Camera"),
 			static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_Camera)),
 			static_cast<int32>(ECR_Ignore));
-		TestEqual(TEXT("PhysicsBody -> Ignore, or the animated skeleton collides with its own 11 bodies"),
+		Test.TestEqual(TEXT("PhysicsBody -> Ignore, or the animated skeleton collides with its own 11 bodies"),
 			static_cast<int32>(Mesh->GetCollisionResponseToChannel(ECC_PhysicsBody)),
 			static_cast<int32>(ECR_Ignore));
 
@@ -370,7 +370,7 @@ namespace GNNThreatCollisionTestPrivate
 		// blocking comes from the Pawn response, not from an overlap
 		// notification, so enabling it would only buy overlap bookkeeping that
 		// nothing consumes.
-		TestFalse(TEXT("Generate Overlap Events stays off; blocking does not need it"),
+		Test.TestFalse(TEXT("Generate Overlap Events stays off; blocking does not need it"),
 			Mesh->GetGenerateOverlapEvents());
 	}
 }

@@ -1,0 +1,222 @@
+{
+ "ignat_01_ru.wav": {
+  "dur": 3.72,
+  "src": "xtts",
+  "att": "retry ref=ignat_05_ru.wav speed=1.05 t=0.9"
+ },
+ "ignat_01_en.wav": {
+  "dur": 3.46,
+  "src": "xtts",
+  "att": "retry ref=ignat_01_ru.wav speed=1.0 t=0.6"
+ },
+ "ignat_02_ru.wav": {
+  "dur": 2.8,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_02_en.wav": {
+  "dur": 2.86,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_03_ru.wav": {
+  "dur": 3.52,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_03_en.wav": {
+  "dur": 3.1,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_04_ru.wav": {
+  "dur": 3.03,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_04_en.wav": {
+  "dur": 2.91,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_05_ru.wav": {
+  "dur": 4.37,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_05_en.wav": {
+  "dur": 4.13,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_06_ru.wav": {
+  "dur": 4.06,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_06_en.wav": {
+  "dur": 2.7,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_07_ru.wav": {
+  "dur": 1.76,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_07_en.wav": {
+  "dur": 1.65,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_08_ru.wav": {
+  "dur": 4.7,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_08_en.wav": {
+  "dur": 2.07,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_09_ru.wav": {
+  "dur": 2.4,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_09_en.wav": {
+  "dur": 2.6,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_10_ru.wav": {
+  "dur": 5.75,
+  "src": "xtts",
+  "att": 1
+ },
+ "ignat_10_en.wav": {
+  "dur": 3.81,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandpa_01_ru.wav": {
+  "dur": 1.56,
+  "src": "xtts",
+  "att": "retry ref=grandpa_06_ru.wav speed=0.9 t=0.9"
+ },
+ "grandpa_01_en.wav": {
+  "dur": 1.05,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandpa_02_ru.wav": {
+  "dur": 1.83,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandpa_02_en.wav": {
+  "dur": 1.16,
+  "src": "xtts",
+  "att": "retry ref=grandpa_02_ru.wav speed=1.0 t=0.9"
+ },
+ "grandpa_03_ru.wav": {
+  "dur": 4.28,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandpa_03_en.wav": {
+  "dur": 3.0,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandpa_04_ru.wav": {
+  "dur": 5.93,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandpa_04_en.wav": {
+  "dur": 3.07,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandpa_05_ru.wav": {
+  "dur": 2.18,
+  "src": "xtts",
+  "att": "retry ref=grandpa_06_ru.wav speed=1.0 t=0.75"
+ },
+ "grandpa_05_en.wav": {
+  "dur": 1.84,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandpa_06_ru.wav": {
+  "dur": 3.33,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandpa_06_en.wav": {
+  "dur": 3.59,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandpa_07_ru.wav": {
+  "dur": 4.73,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandpa_07_en.wav": {
+  "dur": 2.91,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandpa_08_ru.wav": {
+  "dur": 3.75,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandpa_08_en.wav": {
+  "dur": 2.83,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandma_01_ru.wav": {
+  "dur": 4.32,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandma_01_en.wav": {
+  "dur": 3.97,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandma_02_ru.wav": {
+  "dur": 2.11,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandma_02_en.wav": {
+  "dur": 2.72,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandma_03_ru.wav": {
+  "dur": 3.59,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandma_03_en.wav": {
+  "dur": 4.13,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandma_04_ru.wav": {
+  "dur": 2.54,
+  "src": "xtts",
+  "att": 1
+ },
+ "grandma_04_en.wav": {
+  "dur": 2.63,
+  "src": "xtts",
+  "att": 1
+ }
+}

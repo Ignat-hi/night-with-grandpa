@@ -1,0 +1,470 @@
+[
+ {
+  "path": "E:\\GNight\\Audio\\Music\\CS_FINALE_Escape_Dawn.wav",
+  "name": "CS_FINALE_Escape_Dawn.wav",
+  "sr": 48000,
+  "bits": 24,
+  "nch": 2,
+  "frames": 4128000,
+  "dur": 86.0,
+  "corr_lr": 0.5321698848521463,
+  "worst_peak_dbfs": -0.8925608558933827,
+  "worst_tp_db": -0.8812981461521003,
+  "total_clip": 0,
+  "silent": [],
+  "dupes": [],
+  "chans": [
+   {
+    "ch": 1,
+    "peak_dbfs": -0.8925608558933827,
+    "rms_dbfs": -17.72095570056549,
+    "dc": 0.0015393621786100459,
+    "tp_db": -0.8812981461521003,
+    "n_clip": 0,
+    "n_over_minus4": 1940,
+    "pct_over_minus4": 0.04699612403100775,
+    "crest_db": 16.828394844672108
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -3.205335476584692,
+    "rms_dbfs": -20.03112150373952,
+    "dc": 0.002307638127703306,
+    "tp_db": -3.190388076842269,
+    "n_clip": 0,
+    "n_over_minus4": 45,
+    "pct_over_minus4": 0.0010901162790697674,
+    "crest_db": 16.825786027154827
+   }
+  ]
+ },
+ {
+  "path": "E:\\GNight\\Audio\\Music\\CS_INTRO_Arrival.wav",
+  "name": "CS_INTRO_Arrival.wav",
+  "sr": 48000,
+  "bits": 24,
+  "nch": 2,
+  "frames": 2880000,
+  "dur": 60.0,
+  "corr_lr": 0.6094747031715436,
+  "worst_peak_dbfs": -1.0354387945871882e-06,
+  "worst_tp_db": 0.00837435444948888,
+  "total_clip": 1,
+  "silent": [],
+  "dupes": [],
+  "chans": [
+   {
+    "ch": 1,
+    "peak_dbfs": -1.0354387945871882e-06,
+    "rms_dbfs": -16.804727660230817,
+    "dc": 0.0014477461042503516,
+    "tp_db": 0.00837435444948888,
+    "n_clip": 1,
+    "n_over_minus4": 24445,
+    "pct_over_minus4": 0.8487847222222222,
+    "crest_db": 16.80472662479202
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -0.34290933873047746,
+    "rms_dbfs": -18.42245520416948,
+    "dc": 0.0017190323990666204,
+    "tp_db": -0.3377289752327238,
+    "n_clip": 0,
+    "n_over_minus4": 11687,
+    "pct_over_minus4": 0.4057986111111111,
+    "crest_db": 18.079545865439
+   }
+  ]
+ },
+ {
+  "path": "E:\\GNight\\Audio\\Music\\CS_MIDPOINT_Discovery.wav",
+  "name": "CS_MIDPOINT_Discovery.wav",
+  "sr": 48000,
+  "bits": 24,
+  "nch": 2,
+  "frames": 2160000,
+  "dur": 45.0,
+  "corr_lr": 0.7311306444492236,
+  "worst_peak_dbfs": -1.0354387945871882e-06,
+  "worst_tp_db": 0.014883540645905895,
+  "total_clip": 7,
+  "silent": [],
+  "dupes": [],
+  "chans": [
+   {
+    "ch": 1,
+    "peak_dbfs": -0.19816606790677868,
+    "rms_dbfs": -18.577879985498186,
+    "dc": 0.0011929484518589796,
+    "tp_db": -0.1940736286811395,
+    "n_clip": 0,
+    "n_over_minus4": 2949,
+    "pct_over_minus4": 0.13652777777777778,
+    "crest_db": 18.379713917591406
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -1.0354387945871882e-06,
+    "rms_dbfs": -19.104690317300474,
+    "dc": 0.0014280466605667715,
+    "tp_db": 0.014883540645905895,
+    "n_clip": 7,
+    "n_over_minus4": 2873,
+    "pct_over_minus4": 0.13300925925925927,
+    "crest_db": 19.104689281861678
+   }
+  ]
+ },
+ {
+  "path": "E:\\GNight\\Audio\\Music\\MUS_Ambient_Factory.wav",
+  "name": "MUS_Ambient_Factory.wav",
+  "sr": 48000,
+  "bits": 24,
+  "nch": 2,
+  "frames": 4128000,
+  "dur": 86.0,
+  "corr_lr": 0.9292844677034366,
+  "worst_peak_dbfs": -0.033996737057226945,
+  "worst_tp_db": -0.027336692507666138,
+  "total_clip": 0,
+  "silent": [],
+  "dupes": [],
+  "chans": [
+   {
+    "ch": 1,
+    "peak_dbfs": -0.033996737057226945,
+    "rms_dbfs": -17.56983926521375,
+    "dc": 0.0015341315836927226,
+    "tp_db": -0.027336692507666138,
+    "n_clip": 0,
+    "n_over_minus4": 17630,
+    "pct_over_minus4": 0.4270833333333333,
+    "crest_db": 17.535842528156525
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -0.1367895424804413,
+    "rms_dbfs": -17.68467221202213,
+    "dc": 0.002020553693492976,
+    "tp_db": -0.12963944389182633,
+    "n_clip": 0,
+    "n_over_minus4": 16347,
+    "pct_over_minus4": 0.3960029069767442,
+    "crest_db": 17.547882669541686
+   }
+  ]
+ },
+ {
+  "path": "E:\\GNight\\Audio\\Music\\MUS_Ambient_Park.wav",
+  "name": "MUS_Ambient_Park.wav",
+  "sr": 48000,
+  "bits": 24,
+  "nch": 2,
+  "frames": 4128000,
+  "dur": 86.0,
+  "corr_lr": 0.771626487368161,
+  "worst_peak_dbfs": -1.1211501221090021,
+  "worst_tp_db": -1.1160231012712813,
+  "total_clip": 0,
+  "silent": [],
+  "dupes": [],
+  "chans": [
+   {
+    "ch": 1,
+    "peak_dbfs": -1.1211501221090021,
+    "rms_dbfs": -23.56410387978659,
+    "dc": 0.0015762343942079433,
+    "tp_db": -1.1160231012712813,
+    "n_clip": 0,
+    "n_over_minus4": 2070,
+    "pct_over_minus4": 0.0501453488372093,
+    "crest_db": 22.442953757677586
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -1.316346894667112,
+    "rms_dbfs": -24.63085904772273,
+    "dc": 0.0018102428748221822,
+    "tp_db": -1.3075899553916455,
+    "n_clip": 0,
+    "n_over_minus4": 1877,
+    "pct_over_minus4": 0.04546996124031008,
+    "crest_db": 23.314512153055617
+   }
+  ]
+ },
+ {
+  "path": "E:\\GNight\\Audio\\Music\\MUS_Chase_1.wav",
+  "name": "MUS_Chase_1.wav",
+  "sr": 48000,
+  "bits": 24,
+  "nch": 2,
+  "frames": 2880000,
+  "dur": 60.0,
+  "corr_lr": 0.5585035428597,
+  "worst_peak_dbfs": -1.0354387945871882e-06,
+  "worst_tp_db": 0.03341320062278109,
+  "total_clip": 1,
+  "silent": [],
+  "dupes": [],
+  "chans": [
+   {
+    "ch": 1,
+    "peak_dbfs": -1.0354387945871882e-06,
+    "rms_dbfs": -15.5282347624366,
+    "dc": 0.0010410336427390575,
+    "tp_db": 0.03341320062278109,
+    "n_clip": 1,
+    "n_over_minus4": 4479,
+    "pct_over_minus4": 0.15552083333333333,
+    "crest_db": 15.528233726997806
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -0.832819118999631,
+    "rms_dbfs": -17.386530809664347,
+    "dc": 0.0014448209069255326,
+    "tp_db": -0.8328157075746546,
+    "n_clip": 0,
+    "n_over_minus4": 467,
+    "pct_over_minus4": 0.016215277777777776,
+    "crest_db": 16.553711690664716
+   }
+  ]
+ },
+ {
+  "path": "E:\\GNight\\Audio\\Music\\MUS_Chase_2.wav",
+  "name": "MUS_Chase_2.wav",
+  "sr": 48000,
+  "bits": 24,
+  "nch": 2,
+  "frames": 2880000,
+  "dur": 60.0,
+  "corr_lr": 0.6970407301925683,
+  "worst_peak_dbfs": -1.0354387945871882e-06,
+  "worst_tp_db": 0.5257854698569562,
+  "total_clip": 1,
+  "silent": [],
+  "dupes": [],
+  "chans": [
+   {
+    "ch": 1,
+    "peak_dbfs": -1.239668372705128,
+    "rms_dbfs": -17.503515988589434,
+    "dc": 0.0008662958569410775,
+    "tp_db": -0.9790095902880684,
+    "n_clip": 0,
+    "n_over_minus4": 730,
+    "pct_over_minus4": 0.025347222222222222,
+    "crest_db": 16.263847615884305
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -1.0354387945871882e-06,
+    "rms_dbfs": -18.425745331257673,
+    "dc": 0.0008875097944090764,
+    "tp_db": 0.5257854698569562,
+    "n_clip": 1,
+    "n_over_minus4": 299,
+    "pct_over_minus4": 0.010381944444444444,
+    "crest_db": 18.425744295818877
+   }
+  ]
+ },
+ {
+  "path": "E:\\GNight\\Audio\\Music\\MUS_Menu_Title.wav",
+  "name": "MUS_Menu_Title.wav",
+  "sr": 48000,
+  "bits": 24,
+  "nch": 2,
+  "frames": 3648000,
+  "dur": 76.0,
+  "corr_lr": 0.9106307570095502,
+  "worst_peak_dbfs": -0.34609824169921377,
+  "worst_tp_db": -0.24905334573054644,
+  "total_clip": 0,
+  "silent": [],
+  "dupes": [],
+  "chans": [
+   {
+    "ch": 1,
+    "peak_dbfs": -0.34609824169921377,
+    "rms_dbfs": -17.27189274647365,
+    "dc": 0.0016403875908438574,
+    "tp_db": -0.24905334573054644,
+    "n_clip": 0,
+    "n_over_minus4": 7362,
+    "pct_over_minus4": 0.20180921052631579,
+    "crest_db": 16.925794504774437
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -0.4884930819685819,
+    "rms_dbfs": -17.936862966801208,
+    "dc": 0.0025491800294176006,
+    "tp_db": -0.38534340877973583,
+    "n_clip": 0,
+    "n_over_minus4": 5682,
+    "pct_over_minus4": 0.1557565789473684,
+    "crest_db": 17.448369884832626
+   }
+  ]
+ },
+ {
+  "path": "E:\\GNight\\Audio\\Music\\STG_Death.wav",
+  "name": "STG_Death.wav",
+  "sr": 48000,
+  "bits": 24,
+  "nch": 2,
+  "frames": 384000,
+  "dur": 8.0,
+  "corr_lr": 0.917240493901389,
+  "worst_peak_dbfs": -13.278939643783467,
+  "worst_tp_db": -13.267132498581496,
+  "total_clip": 0,
+  "silent": [],
+  "dupes": [],
+  "chans": [
+   {
+    "ch": 1,
+    "peak_dbfs": -13.278939643783467,
+    "rms_dbfs": -28.070972626613234,
+    "dc": 0.0016431410166745384,
+    "tp_db": -13.267132498581496,
+    "n_clip": 0,
+    "n_over_minus4": 0,
+    "pct_over_minus4": 0.0,
+    "crest_db": 14.792032982829767
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -14.185399219516615,
+    "rms_dbfs": -28.05618219883517,
+    "dc": 0.001606002346612513,
+    "tp_db": -14.180528939495328,
+    "n_clip": 0,
+    "n_over_minus4": 0,
+    "pct_over_minus4": 0.0,
+    "crest_db": 13.870782979318555
+   }
+  ]
+ },
+ {
+  "path": "E:\\GNight\\Audio\\Music\\STG_Jumpscare.wav",
+  "name": "STG_Jumpscare.wav",
+  "sr": 48000,
+  "bits": 24,
+  "nch": 2,
+  "frames": 245760,
+  "dur": 5.12,
+  "corr_lr": 0.8570494179608892,
+  "worst_peak_dbfs": -1.0354387945871882e-06,
+  "worst_tp_db": 0.26597857685617654,
+  "total_clip": 1,
+  "silent": [],
+  "dupes": [],
+  "chans": [
+   {
+    "ch": 1,
+    "peak_dbfs": -1.699025708838299,
+    "rms_dbfs": -22.678887526282985,
+    "dc": 0.0005614686839786979,
+    "tp_db": -1.3651772324178335,
+    "n_clip": 0,
+    "n_over_minus4": 16,
+    "pct_over_minus4": 0.006510416666666667,
+    "crest_db": 20.979861817444686
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -1.0354387945871882e-06,
+    "rms_dbfs": -22.593178935531043,
+    "dc": 0.0007108419003391948,
+    "tp_db": 0.26597857685617654,
+    "n_clip": 1,
+    "n_over_minus4": 56,
+    "pct_over_minus4": 0.022786458333333332,
+    "crest_db": 22.593177900092247
+   }
+  ]
+ },
+ {
+  "path": "E:\\GNight\\Audio\\Music\\STG_Lose.wav",
+  "name": "STG_Lose.wav",
+  "sr": 48000,
+  "bits": 24,
+  "nch": 2,
+  "frames": 480000,
+  "dur": 10.0,
+  "corr_lr": 0.014333528050415384,
+  "worst_peak_dbfs": -7.064882075654161,
+  "worst_tp_db": -7.060505290519958,
+  "total_clip": 0,
+  "silent": [],
+  "dupes": [],
+  "chans": [
+   {
+    "ch": 1,
+    "peak_dbfs": -8.519374645445623,
+    "rms_dbfs": -27.626357033017626,
+    "dc": 0.0017642009973526,
+    "tp_db": -8.519371537910464,
+    "n_clip": 0,
+    "n_over_minus4": 0,
+    "pct_over_minus4": 0.0,
+    "crest_db": 19.106982387572003
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -7.064882075654161,
+    "rms_dbfs": -28.80063799205214,
+    "dc": 0.0015302358254790306,
+    "tp_db": -7.060505290519958,
+    "n_clip": 0,
+    "n_over_minus4": 0,
+    "pct_over_minus4": 0.0,
+    "crest_db": 21.735755916397977
+   }
+  ]
+ },
+ {
+  "path": "E:\\GNight\\Audio\\Music\\STG_Win_Dawn.wav",
+  "name": "STG_Win_Dawn.wav",
+  "sr": 48000,
+  "bits": 24,
+  "nch": 2,
+  "frames": 672000,
+  "dur": 14.0,
+  "corr_lr": 0.5566901037992135,
+  "worst_peak_dbfs": -3.9210488443685128,
+  "worst_tp_db": -3.92104069447399,
+  "total_clip": 0,
+  "silent": [],
+  "dupes": [],
+  "chans": [
+   {
+    "ch": 1,
+    "peak_dbfs": -4.028283432012051,
+    "rms_dbfs": -25.033431248625163,
+    "dc": 0.0014643075975279013,
+    "tp_db": -4.028245604948234,
+    "n_clip": 0,
+    "n_over_minus4": 0,
+    "pct_over_minus4": 0.0,
+    "crest_db": 21.00514781661311
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -3.9210488443685128,
+    "rms_dbfs": -24.590367717771514,
+    "dc": 0.0017053457851566019,
+    "tp_db": -3.92104069447399,
+    "n_clip": 0,
+    "n_over_minus4": 6,
+    "pct_over_minus4": 0.0008928571428571428,
+    "crest_db": 20.669318873403
+   }
+  ]
+ }
+]

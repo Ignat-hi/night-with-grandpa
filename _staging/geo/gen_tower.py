@@ -24,9 +24,11 @@ IMPORT CONTRACT (task brief + park_art_pass:39-48 + fbx_tangent_mikktspace_optio
 """
 import os
 import math
+import sys
 import numpy as np
 
 OUTDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # ---------------------------------------------------------------------------
 # SPEC CONSTANTS (cm).  [tag] = dimension id in level_tower_spec_2026-09-27
@@ -477,7 +479,13 @@ class Mesh:
                     lo=[round(float(x), 2) for x in p.min(axis=0)],
                     hi=[round(float(x), 2) for x in p.max(axis=0)])
 
-    def write(self, path):
+    def obj_text(self):
+        """The exact bytes write() would put on disk, as a string.
+
+        Split out so --dry-run can validate the real import contract -- usemtl
+        group, smoothing group, vertex/UV counts, the 7-decimal precision that
+        keeps the per-element epsilon alive -- without writing anything.
+        """
         # SMOOTHING -- why "s 1" and not "s off".  FFbxImporter::CheckSmoothingInfo
         # (FbxMainImport.cpp:3250) warns when layer 0 carries no eSmoothing element.
         # The FBX SDK's OBJ reader does build that element, but only for a NON-ZERO
@@ -507,8 +515,11 @@ class Mesh:
         for (a, b, c) in self.face:
             L.append("f %d/%d %d/%d %d/%d"
                      % (a + 1, a + 1, b + 1, b + 1, c + 1, c + 1))
+        return "\n".join(L) + "\n"
+
+    def write(self, path):
         with open(path, "w", newline="\n") as f:
-            f.write("\n".join(L) + "\n")
+            f.write(self.obj_text())
         return self.stats()
 
 
@@ -1178,10 +1189,24 @@ def build_window_glow():
 # ==========================================================================
 # VERIFY + MAIN
 # ==========================================================================
-def verify(m, path):
-    """Gate the exact failure modes the task brief calls out."""
+def verify(m, text=None, path=None):
+    """Gate the exact failure modes the task brief calls out.
+
+    Takes the OBJ text (--dry-run) or a path (a real run) and checks the same
+    things either way, so the dry run is not a weaker instrument than the
+    build.  `text` is what write() would have written; reading it back is the
+    point -- the usemtl and smoothing counts below come off the real output,
+    not off the generator's intent.
+    """
     p = np.asarray(m.pos, float).reshape(-1, 3)
     idx = np.asarray(m.face, int)
+    if not len(idx):
+        raise SystemExit("%s: builder produced zero faces" % m.name)
+    if not np.isfinite(p).all():
+        n = int((~np.isfinite(p)).sum())
+        first = p[~np.isfinite(p).all(axis=1)][0]
+        raise SystemExit("%s: %d non-finite coordinate(s) in %d vertices, "
+                         "first at %s" % (m.name, n, len(p), first.tolist()))
     a, b, c = p[idx[:, 0]], p[idx[:, 1]], p[idx[:, 2]]
     area = 0.5 * np.linalg.norm(np.cross(b - a, c - a), axis=1)
     raw = np.round(p, 7).astype(np.float64).view([('', np.float64)] * 3).ravel()
@@ -1193,6 +1218,8 @@ def verify(m, path):
         worst.append((int(cnt[i]), sorted(set(el[where].tolist())), p[where[0]]))
     worst.sort(key=lambda t: -t[0])
     uv = np.asarray(m.uv, float).reshape(-1, 2)
+    if not np.isfinite(uv).all():
+        raise SystemExit("%s: non-finite UV" % m.name)
     # plate coverage gate: a punched plate must cover disc-minus-hole exactly
     cover = None
     if getattr(m, "plate", None):
@@ -1212,13 +1239,28 @@ def verify(m, path):
         cover_ok = cover[0] >= 0.999 and cover[1] >= 0.999
     else:
         cover, cover_ok = None, True
-    # read the statement header back off disk rather than asserting it: usemtl and
-    # the non-zero smoothing group are the only OBJ lines the FBX reader acts on
-    # beyond v/vt/f, and a dropped "s 1" is invisible until UE warns at import
-    with open(path, encoding="utf-8") as fh:
-        head = [ln for ln in fh if not ln.startswith(("#", "v ", "f ", "\n"))]
+    # read the statement header back off the real output rather than asserting
+    # it: usemtl and the non-zero smoothing group are the only OBJ lines the
+    # FBX reader acts on beyond v/vt/f, and a dropped "s 1" is invisible until
+    # UE warns at import
+    if text is None:
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+    # NB: `ln.startswith("")` is always True, so a blank line must be dropped
+    # with an explicit emptiness test, not by adding "" to the startswith tuple.
+    # splitlines() strips the "\n" the file-object form used to leave attached,
+    # which is what made that old tuple work.
+    head = [ln for ln in text.splitlines()
+            if ln and not ln.startswith(("#", "v ", "f "))]
     usemtl = sum(1 for ln in head if ln.startswith("usemtl"))
     sm = [ln.split()[1] for ln in head if ln.startswith("s ") and len(ln.split()) > 1]
+    nlines = dict(v=sum(1 for ln in text.splitlines() if ln.startswith("v ")),
+                  vt=sum(1 for ln in text.splitlines() if ln.startswith("vt ")),
+                  f=sum(1 for ln in text.splitlines() if ln.startswith("f ")))
+    # the counts must agree with the mesh the builder produced, or the file on
+    # disk is not the file that was validated
+    count_ok = (nlines["v"] == len(p) and nlines["vt"] == len(uv)
+                and nlines["f"] == len(idx))
     return dict(
         name=m.name, tris=int(len(idx)), verts=int(len(p)),
         degenerate=int((area < 1e-9).sum()),
@@ -1227,43 +1269,51 @@ def verify(m, path):
         uv_ok=(len(uv) == 3 * len(idx)),
         uv_span=[round(float(np.ptp(uv[:, 0])), 2),
                  round(float(np.ptp(uv[:, 1])), 2)],
-        cover=cover,
+        cover=cover, cover_ok=cover_ok, count_ok=count_ok, lines=nlines,
         bbox_lo=[round(float(x), 2) for x in p.min(axis=0)],
         bbox_hi=[round(float(x), 2) for x in p.max(axis=0)],
-        usemtl=usemtl, smoothing=sm, path=os.path.basename(path))
+        usemtl=usemtl, smoothing=sm, path=os.path.basename(path or "-"))
 
 
-def main():
-    if not os.path.isdir(OUTDIR):
-        os.makedirs(OUTDIR)
-    builders = [
-        ("SM_TowerPumpHall", build_pumphall),
-        ("SM_TowerShaft", build_shaft),
-        ("SM_TowerDecks", build_decks),
-        ("SM_Tower_Tank", build_tank),
-        ("SM_TowerRoofDeck", build_roofdeck),
-        ("SM_TowerLampRoom_Glass", build_lamproom_glass),
-        ("SM_TowerFinial", build_finial),
-        ("SM_TowerBridge", build_bridge),
-        ("SM_TowerWindow", build_window),
-        ("SM_TowerWindow_Glass", build_window_glass),
-        ("SM_TowerLadder", build_ladder),
-        ("SM_TowerServiceSlot", build_serviceslot),
-        ("SM_WindowGlowPlane", build_window_glow),
-    ]
+BUILDERS = [
+    ("SM_TowerPumpHall", build_pumphall),
+    ("SM_TowerShaft", build_shaft),
+    ("SM_TowerDecks", build_decks),
+    ("SM_Tower_Tank", build_tank),
+    ("SM_TowerRoofDeck", build_roofdeck),
+    ("SM_TowerLampRoom_Glass", build_lamproom_glass),
+    ("SM_TowerFinial", build_finial),
+    ("SM_TowerBridge", build_bridge),
+    ("SM_TowerWindow", build_window),
+    ("SM_TowerWindow_Glass", build_window_glass),
+    ("SM_TowerLadder", build_ladder),
+    ("SM_TowerServiceSlot", build_serviceslot),
+    ("SM_WindowGlowPlane", build_window_glow),
+]
+
+
+def _build_all(write):
+    """Build all 13 meshes. `write` False keeps them in memory only."""
     rows = []
-    for (name, fn) in builders:
+    for (name, fn) in BUILDERS:
         m = fn()
-        path = os.path.join(OUTDIR, name + ".obj")
-        m.write(path)
-        rows.append(verify(m, path))
+        text = m.obj_text()
+        path = None
+        if write:
+            if not os.path.isdir(OUTDIR):
+                os.makedirs(OUTDIR)
+            path = os.path.join(OUTDIR, name + ".obj")
+            m.write(path)
+        rows.append(verify(m, text=text, path=path))
+    return rows
 
+
+def _report(rows):
     print("%-26s %8s %8s %7s %6s %8s %6s" %
           ("FILE", "TRIS", "VERTS", "DEGEN", "DUP_POS", "UV_TILES", "SIZE_cm"))
     tot = 0
     for r in rows:
-        st = r["bbox_hi"]
-        lo = r["bbox_lo"]
+        st, lo = r["bbox_hi"], r["bbox_lo"]
         size = [round(st[i] - lo[i], 1) for i in range(3)]
         tot += r["tris"]
         print("%-26s %8d %8d %7d %6d %8s %6s" %
@@ -1274,26 +1324,182 @@ def main():
           (tot, len(rows), sum(r["degenerate"] for r in rows),
            sum(r["dup_positions"] for r in rows),
            all(r["uv_ok"] for r in rows)))
-    # OBJ statement contract, read back off disk: one usemtl group and one
-    # non-zero smoothing group per file, or the FBX reader builds no smoothing
-    # layer and UE's CheckSmoothingInfo warns on every import
+    # OBJ statement contract, read back off the real output: one usemtl group
+    # and one non-zero smoothing group per file, or the FBX reader builds no
+    # smoothing layer and UE's CheckSmoothingInfo warns on every import
     bad = [r["name"] for r in rows if r["usemtl"] != 1 or r["smoothing"] != ["1"]]
     print("OBJ STATEMENTS usemtl=1 %s   s 1 %s" %
           (all(r["usemtl"] == 1 for r in rows),
            all(r["smoothing"] == ["1"] for r in rows)))
     if bad:
         raise SystemExit("usemtl/smoothing contract broken in: %s" % ", ".join(bad))
+    bad = [r["name"] for r in rows if not r["count_ok"]]
+    if bad:
+        raise SystemExit("emitted line counts disagree with the mesh in: %s"
+                         % ", ".join(bad))
     for r in rows:
         if r["cover"]:
             print("PLATE COVER %-18s top %.4f  bottom %.4f  (must be >= 0.9990)"
                   % (r["name"], r["cover"][0], r["cover"][1]))
+        if r["cover"] and not r["cover_ok"]:
+            raise SystemExit("%s: plate coverage below 0.9990 -- a punched plate "
+                             "has a hole in it" % r["name"])
         for d in r["dup_detail"]:
             print("   DUP x%d %s elem=%s at %s" % (d[0], r["name"], d[1],
                                                    [round(x, 3) for x in d[2]]))
     print("GLOBAL Z: %.1f -> %.1f cm" %
           (min(r["bbox_lo"][2] for r in rows), max(r["bbox_hi"][2] for r in rows)))
+    return tot
+
+
+def main():
+    rows = _build_all(write=True)
+    tot = _report(rows)
+    print("WROTE %d OBJ files to %s" % (len(rows), OUTDIR))
+    return rows
+
+
+# --------------------------------------------------------------------------
+# DRY RUN -- validate everything, write nothing, touch no editor.
+# --------------------------------------------------------------------------
+def dry_run():
+
+    import gn_levelgen_contract as K
+
+    print("=" * 78)
+    print("L_TowerNight  --  DRY RUN.  No file is written, no editor is touched.")
+    print("=" * 78)
+
+    print("\n[1] INTERPRETER")
+    import sys
+    print("    python %s" % sys.version.split()[0])
+    print("    numpy   %s" % np.__version__)
+    if sys.version_info[:2] < (3, 8):
+        raise SystemExit("dry_run: need Python 3.8+ for the f-string-free "
+                         "format paths used here")
+
+    print("\n[2] ENGINE CITATIONS (the numbers below are only true if these hold)")
+    cites = K.verify_engine_citations()
+    for r in cites:
+        print("    %-46s %-16s %s" % (r["label"], r["file"],
+                                      "OK" if r["ok"] else "FAIL exp=%s found=%s"
+                                      % (r["expected"], r["found"])))
+    cite_bad = [r for r in cites if not r["ok"]]
+    if cite_bad:
+        raise SystemExit("dry_run: %d engine citation(s) no longer match the engine "
+                         "source. The contract in gn_levelgen_contract.py is stale."
+                         % len(cite_bad))
+
+    print("\n[3] PROJECT NAV AGENT  (read live from Config/DefaultEngine.ini)")
+    agent = K.read_project_agent()
+    print("    effective  AgentRadius %.1f  AgentHeight %.1f  AgentMaxSlope %.1f  "
+          "AgentStepHeight %.1f" % (agent.radius, agent.height, agent.slope, agent.step))
+    print("    CDO block  radius %s  height %s  slope %s  step %s"
+          % (agent.cdo_radius, agent.cdo_height, agent.cdo_slope, agent.cdo_step))
+    print("    engine fallback (what used to bind) radius %.1f height %.1f -- "
+          "below the 164 cm player capsule, AGENTS.md 2.4"
+          % (agent.fallback[0], agent.fallback[1]))
+
+    print("\n[4] TILE SIZE the engine will actually use")
+    for req in (24.0, 48.0):
+        v = K.tile_size_verdict(req, agent.cell_size, agent.radius)
+        print("    requested %6.1f -> effective %7.1f cm   (min %.1f, max %.1f, "
+              "cell %.1f)  HONOURED=%s  x%.2f"
+              % (v["requested"], v["effective"], v["min_tile"], v["max_tile"],
+                 agent.cell_size, v["honoured"], v["ratio"]))
+    print("    -> 24 and 48 are both IMPOSSIBLE. The ClampMin=300 metadata at "
+          "RecastNavMesh.h:690\n       is not the enforcement; "
+          "GetClampedTileSizeUU (RecastNavMesh.cpp:75-81) is.")
+
+    print("\n[5] STALE NAV LITERALS in the level builders  (not this file's, reported only)")
+    stale = K.scan_build_scripts()
+    for s in stale:
+        bad = ""
+        if s["prop"] == "agent_radius" and s["value"] != agent.radius:
+            bad = "  MISMATCH (ini says %.1f)" % agent.radius
+        elif s["prop"] == "agent_height" and s["value"] != agent.height:
+            bad = "  MISMATCH (ini says %.1f)" % agent.height
+        elif s["prop"] == "tile_size_uu":
+            v = K.tile_size_verdict(s["value"], agent.cell_size, agent.radius)
+            bad = ("  MISMATCH (engine forces %.1f)" % v["effective"]) \
+                if not v["honoured"] else "  ok"
+        print("    %s:%-4d %-18s %-8s%s"
+              % (s["file"], s["line"], s["prop"], s["value"], bad))
+
+    print("\n[6] GAP LOCKS -- the level's central mechanic, against the real agent")
+    gap_fail = []
+    for g in K.TOWER_GAP_LOCKS:
+        r = g.as_row(agent)
+        print("    %-22s %-30s want=%-5s clear %5.1f x %-6s  net_w %5.1f "
+              "(cell %4.1f)  net_h %-6s  %-5s %s"
+              % (r["name"], r["where"], r["want"], r["clear_w"],
+                 ("%.1f" % r["clear_h"]) if r["clear_h"] is not None else "sky",
+                 r["net_w"], agent.cell_size,
+                 ("%.1f" % r["net_h"]) if r["net_h"] is not None else "sky",
+                 "PATHS" if r["walkable"] else "no", "OK" if r["ok"] else "FAIL"))
+        gap_fail += g.failures(agent)
+    for f in gap_fail:
+        print("    !! %s" % f)
+    if gap_fail:
+        raise SystemExit("dry_run: %d gap lock(s) broken" % len(gap_fail))
+
+    print("\n[7] UNIT / SCALE CONVENTION")
+    print("    tower meshes : %s" % K.TOWER_MESHES_UNIT)
+    print("    metre/scale-100 meshes are ONLY: %s"
+          % ", ".join(K.METER_SCALE_100_MESHES))
+    print("    OBJ->UE mirror %s; only YAW negates under it." % (K.OBJ_TO_UE_MIRROR,))
+    print("    Horizontal surfaces here are world-space geometry at identity "
+          "actor rotation,\n    so pitch-vs-roll is not in play for this level.")
+
+    print("\n[8] BUILDING AND VALIDATING 13 MESHES  (in memory; nothing written)")
+    rows = _build_all(write=False)
+    tot = _report(rows)
+
+    print("\n[9] BOUNDS SANITY")
+    lo = [min(r["bbox_lo"][i] for r in rows) for i in range(3)]
+    hi = [max(r["bbox_hi"][i] for r in rows) for i in range(3)]
+    print("    world bbox  x %8.1f .. %8.1f   (%.1f m)" % (lo[0], hi[0], (hi[0] - lo[0]) / 100))
+    print("               y %8.1f .. %8.1f   (%.1f m)" % (lo[1], hi[1], (hi[1] - lo[1]) / 100))
+    print("               z %8.1f .. %8.1f   (%.1f m)" % (lo[2], hi[2], (hi[2] - lo[2]) / 100))
+    # The finial's own apex must land on FINIAL_Z.  The GLOBAL max is NOT the
+    # finial: the Z7 window carries a 70 cm lintel over its 180 cm opening
+    # (gen_tower.py:1072-1073, WIN_Z+WIN_H+70 = 2230) and that head is the
+    # tallest thing on the tower, 30 cm above the finial apex.  FINIAL_Z's own
+    # comment calls it "apex / total structure height", which is inaccurate --
+    # 2200 is the LANTERN cap, not the total.  Asserted on the finial alone.
+    fin = [r for r in rows if r["name"] == "SM_TowerFinial"][0]
+    if abs(fin["bbox_hi"][2] - FINIAL_Z) > 1.0:
+        raise SystemExit("dry_run: SM_TowerFinial tops out at %.1f cm, FINIAL_Z "
+                         "says %.1f" % (fin["bbox_hi"][2], FINIAL_Z))
+    tallest = max(rows, key=lambda r: r["bbox_hi"][2])
+    print("    finial apex %.1f cm == FINIAL_Z %.1f  OK" % (fin["bbox_hi"][2], FINIAL_Z))
+    print("    global max z %.1f cm is %s, not the finial:"
+          % (hi[2], tallest["name"]))
+    print("      -> the Z7 window carries a 70 cm lintel over its 180 cm clear "
+          "opening (WIN_Z+WIN_H+70 = 2230),\n         so 'FINIAL_Z = total "
+          "structure height' in its own comment is wrong. 2200 is the lantern "
+          "cap.")
+    big = [r["name"] for r in rows
+           if (r["bbox_hi"][0] - r["bbox_lo"][0]) > 6000.0]
+    if big:
+        raise SystemExit("dry_run: mesh(es) wider than 60 m, check the scale "
+                         "convention: %s" % ", ".join(big))
+    print("    no mesh exceeds 60 m in X, so nothing is at metre/scale-100 by accident")
+
+    print("\n[10] WOULD CREATE")
+    print("     13 OBJ files -> %s" % OUTDIR)
+    print("     %d triangles, %d vertices" % (tot, sum(r["verts"] for r in rows)))
+    print("     then build_tower_umap.py imports them and saves "
+          "/Game/GrandpaNight/Maps/L_TowerNight")
+
+    print("\n" + "=" * 78)
+    print("DRY RUN PASSED -- %d meshes, %d tris, 0 files written." % (len(rows), tot))
+    print("=" * 78)
     return rows
 
 
 if __name__ == "__main__":
-    main()
+    if "--dry-run" in sys.argv:
+        dry_run()
+    else:
+        main()

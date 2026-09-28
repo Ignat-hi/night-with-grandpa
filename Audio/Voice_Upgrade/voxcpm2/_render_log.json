@@ -1,0 +1,114 @@
+{
+ "ignat_02_ru.wav": {
+  "dur": 2.239,
+  "gen_s": 18.81,
+  "rtf": 8.403,
+  "vram_peak_gib": 5.37,
+  "mode": "reference"
+ },
+ "ignat_02_en.wav": {
+  "dur": 2.973,
+  "gen_s": 16.13,
+  "rtf": 5.427,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ },
+ "ignat_03_ru.wav": {
+  "dur": 2.796,
+  "gen_s": 15.33,
+  "rtf": 5.485,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ },
+ "ignat_03_en.wav": {
+  "dur": 3.065,
+  "gen_s": 17.87,
+  "rtf": 5.832,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ },
+ "ignat_04_ru.wav": {
+  "dur": 2.68,
+  "gen_s": 14.43,
+  "rtf": 5.386,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ },
+ "ignat_04_en.wav": {
+  "dur": 2.929,
+  "gen_s": 16.1,
+  "rtf": 5.498,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ },
+ "ignat_06_ru.wav": {
+  "dur": 2.251,
+  "gen_s": 12.69,
+  "rtf": 5.639,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ },
+ "ignat_06_en.wav": {
+  "dur": 3.19,
+  "gen_s": 17.8,
+  "rtf": 5.58,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ },
+ "ignat_07_ru.wav": {
+  "dur": 1.688,
+  "gen_s": 9.22,
+  "rtf": 5.463,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ },
+ "ignat_07_en.wav": {
+  "dur": 1.788,
+  "gen_s": 10.07,
+  "rtf": 5.634,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ },
+ "ignat_08_ru.wav": {
+  "dur": 2.289,
+  "gen_s": 12.69,
+  "rtf": 5.544,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ },
+ "ignat_08_en.wav": {
+  "dur": 2.205,
+  "gen_s": 11.83,
+  "rtf": 5.362,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ },
+ "ignat_09_ru.wav": {
+  "dur": 3.518,
+  "gen_s": 19.66,
+  "rtf": 5.59,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ },
+ "ignat_09_en.wav": {
+  "dur": 2.355,
+  "gen_s": 17.85,
+  "rtf": 7.58,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ },
+ "ignat_10_ru.wav": {
+  "dur": 2.92,
+  "gen_s": 16.16,
+  "rtf": 5.535,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ },
+ "ignat_10_en.wav": {
+  "dur": 3.211,
+  "gen_s": 17.76,
+  "rtf": 5.531,
+  "vram_peak_gib": 5.51,
+  "mode": "reference"
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "xtts_v2 (shipped)": {
+  "dur": 1.56,
+  "content_s": 1.501,
+  "pad_s": 0.116,
+  "fric_ratio": 0.25,
+  "voiced_frac": 0.0,
+  "dur_voiced": 0.0,
+  "mod_db": 15.54,
+  "n_peaks": 2
+ },
+ "voxcpm2": {
+  "dur": 1.154,
+  "content_s": 1.087,
+  "pad_s": 0.151,
+  "fric_ratio": 0.042,
+  "voiced_frac": 0.0,
+  "dur_voiced": 0.0,
+  "mod_db": 25.33,
+  "n_peaks": 4
+ },
+ "chatterbox": {
+  "dur": 1.05,
+  "content_s": 0.768,
+  "pad_s": 0.353,
+  "fric_ratio": 0.795,
+  "voiced_frac": 0.0,
+  "dur_voiced": 0.0,
+  "mod_db": 22.34,
+  "n_peaks": 3
+ },
+ "procedural (no TTS)": {
+  "dur": 0.87,
+  "content_s": 0.867,
+  "pad_s": 0.114,
+  "fric_ratio": 0.838,
+  "voiced_frac": 0.0,
+  "dur_voiced": 0.0,
+  "mod_db": 26.36,
+  "n_peaks": 4
+ },
+ "silero ref (grandpa_04_ru)": {
+  "dur": 2.903,
+  "content_s": 2.463,
+  "pad_s": 0.964,
+  "fric_ratio": 0.027,
+  "voiced_frac": 0.0,
+  "dur_voiced": 0.0,
+  "mod_db": 59.05,
+  "n_peaks": 6
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "ignat_02_ru.wav": {
+  "dur": 4.159,
+  "gen_s": 6.96,
+  "rtf": 1.673,
+  "vram_peak_gib": 3.2,
+  "resampled": "24000->48000"
+ },
+ "ignat_02_en.wav": {
+  "dur": 2.46,
+  "gen_s": 1.99,
+  "rtf": 0.81,
+  "vram_peak_gib": 3.23,
+  "resampled": "24000->48000"
+ },
+ "ignat_03_ru.wav": {
+  "dur": 4.594,
+  "gen_s": 3.25,
+  "rtf": 0.708,
+  "vram_peak_gib": 3.23,
+  "resampled": "24000->48000"
+ },
+ "ignat_03_en.wav": {
+  "dur": 2.83,
+  "gen_s": 2.18,
+  "rtf": 0.772,
+  "vram_peak_gib": 3.23,
+  "resampled": "24000->48000"
+ },
+ "ignat_04_ru.wav": {
+  "dur": 1.996,
+  "gen_s": 2.18,
+  "rtf": 1.093,
+  "vram_peak_gib": 3.23,
+  "resampled": "24000->48000"
+ },
+ "ignat_04_en.wav": {
+  "dur": 3.02,
+  "gen_s": 2.29,
+  "rtf": 0.757,
+  "vram_peak_gib": 3.23,
+  "resampled": "24000->48000"
+ },
+ "ignat_06_ru.wav": {
+  "dur": 3.874,
+  "gen_s": 2.92,
+  "rtf": 0.753,
+  "vram_peak_gib": 3.23,
+  "resampled": "24000->48000"
+ },
+ "ignat_06_en.wav": {
+  "dur": 3.132,
+  "gen_s": 2.44,
+  "rtf": 0.779,
+  "vram_peak_gib": 3.23,
+  "resampled": "24000->48000"
+ },
+ "ignat_07_ru.wav": {
+  "dur": 4.51,
+  "gen_s": 3.19,
+  "rtf": 0.708,
+  "vram_peak_gib": 3.24,
+  "resampled": "24000->48000"
+ },
+ "ignat_07_en.wav": {
+  "dur": 2.818,
+  "gen_s": 2.27,
+  "rtf": 0.806,
+  "vram_peak_gib": 3.23,
+  "resampled": "24000->48000"
+ },
+ "ignat_08_ru.wav": {
+  "dur": 2.047,
+  "gen_s": 1.86,
+  "rtf": 0.908,
+  "vram_peak_gib": 3.23,
+  "resampled": "24000->48000"
+ },
+ "ignat_08_en.wav": {
+  "dur": 2.66,
+  "gen_s": 2.1,
+  "rtf": 0.789,
+  "vram_peak_gib": 3.23,
+  "resampled": "24000->48000"
+ },
+ "ignat_09_ru.wav": {
+  "dur": 2.634,
+  "gen_s": 2.67,
+  "rtf": 1.015,
+  "vram_peak_gib": 3.23,
+  "resampled": "24000->48000"
+ },
+ "ignat_09_en.wav": {
+  "dur": 2.46,
+  "gen_s": 1.98,
+  "rtf": 0.807,
+  "vram_peak_gib": 3.24,
+  "resampled": "24000->48000"
+ },
+ "ignat_10_ru.wav": {
+  "dur": 2.921,
+  "gen_s": 2.56,
+  "rtf": 0.876,
+  "vram_peak_gib": 3.24,
+  "resampled": "24000->48000"
+ },
+ "ignat_10_en.wav": {
+  "dur": 5.58,
+  "gen_s": 3.88,
+  "rtf": 0.696,
+  "vram_peak_gib": 3.23,
+  "resampled": "24000->48000"
+ }
+}

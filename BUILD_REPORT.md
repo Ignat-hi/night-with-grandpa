@@ -24,6 +24,30 @@
 > `Content/Art/Factory/` **now exists** (§0.13.1), the Content inventory is **72** `.uasset`, not 13
 > or 62 (§0.13.1), and the "smoothing-group warning on every OBJ import" is **not supported by the
 > evidence cited for it** (§0.13.6).
+>
+> ---
+>
+> > ## ⚠ 2026-09-28 — DOCUMENTATION RESTRUCTURE PASS. **No compiler ran.**
+> >
+> > `AGENTS.md` was rewritten lean and its detail moved to `docs/topic/` (9 files). **This file was
+> > corrected in place, not restructured** — per the rule of marking rather than deleting, every
+> > correction below is visible as a correction, with the retracted claim preserved.
+> >
+> > **Four factual corrections were made to this file:**
+> >
+> > | # | The false claim | Where | Correction |
+> > |---|---|---|---|
+> > | 1 | "Every `RecastNavMesh` carries explicit `AgentRadius 35` / `AgentHeight 190` **serialised on the actor**" | **§0.13.3** | **Wrong three ways.** Live value was **144/35**, and 144 is the **engine constructor default** (`NavigationTypes.cpp:26-27`), so nothing was ever serialised. Correct authored value is **44/192** (matched to `BP_Threat`'s capsule, `GNThreat.cpp:44`). **And the fix location is a config property that does not exist** — `ARecastNavMesh` has **no `SupportedAgents`**; correct location is `[/Script/NavigationSystem.NavigationSystemV1] SupportedAgents`; `RecastNavMesh.cpp:4246` says outright that changing `AgentRadius` on the instance is unsupported **and that such a navmesh is discarded at registration**, so the old rule could not have worked even if executed |
+> > | 2 | "The park sky / factory interior brightness figures" | **§0.13.7** rows 3–4 | **Measurement artifacts, not defects** — `Research/CAPTURE_EXPOSURE_ARTIFACT.md` A/B-proves auto-exposure renders one frame before the eye adapts, and that the authored and boosted settled frames are visually indistinguishable |
+> > | 3 | "`set_properties` values is a JSON string" (incomplete) | **§0.13.4** row 1 | The call is **all-or-nothing**, and **`get_properties` returns a JSON string and is all-or-nothing per call**. Plus a new row: **`set_actor_transform` treats OMITTED fields as IDENTITY** — a scale-only call silently zeroed 27 factory actors |
+> > | 4 | "44 voice lines cannot ship" | **§0.13.7** row 7 | **The owner states the game is for friends, not commercially shipped (2026-09-28).** That is a **change of gate, not of licence**: CPML and CC BY-NC-SA 4.0 both permit non-commercial distribution with attribution. **The 4 Sangam tracks stay `NO`,** and `antag.png` is **not** a licensing question at all and stays `UNRESOLVED` |
+> >
+> > **Also updated:** §0.13.9 `UNVERIFIED` items 4 and 5 (both now name the correct closing action).
+> >
+> > **⚠ One contradiction found and NOT resolved:** §0.8 carries a "~30 m uncovered perimeter" floor
+> > gap as an open defect, while `CLAIMS_LEDGER.md:1891-1906` **refuted exactly that claim by
+> > measurement.** The two entries were never reconciled. **§0.8 was left in place rather than
+> > deleted on a guess.** See `docs/topic/known-false-claims.md` §13.
 
 ## 0. Current build receipt — 2026-09-26
 
@@ -1096,26 +1120,65 @@ the same world**. A wall that is 2.2 units tall passes every mesh-level assertio
 > ```
 > Expect the park's prop actors on `(100.0, 100.0, 100.0)` and the factory's on `(1.0, 1.0, 1.0)`.
 
-### 0.13.3 ⛔ Both `RecastNavMesh` agents were SHORTER THAN THE PLAYER CAPSULE
+### 0.13.3 ⛔ Both `RecastNavMesh` agents ran at the ENGINE DEFAULT 144 — below the player capsule
+
+> **⚠ RETRACTED 2026-09-28. The rule stated in this section was wrong three ways, and following it
+> would have produced a silent no-op that reads exactly like a fix.** The section is preserved
+> with the correction inline rather than deleted, because the reasoning is the useful part.
 
 Two independent level audits hit the same defect in the same pass, on both levels that exist.
 
-| | `AgentHeight` was | Should be | Consequence while it was wrong |
+| | Live value | Correct authored value | Consequence while it was wrong |
 |---|---|---|---|
-| `L_ParkNight` → `RecastNavMesh-Default` | **144** (UE class default — nothing was serialised on the actor) | **190** | Recast generates navmesh under gaps the player physically cannot walk through |
-| `L_FactoryNight` → `RecastNavMesh-Default` | **144** | **190** | same |
+| `L_ParkNight` → `RecastNavMesh-Default` | **144 / 35** — the engine constructor default, and **nothing was ever serialised on the actor** | **44 / 192**, in `NavigationSystemV1 > SupportedAgents` | Recast generates navmesh under gaps the player physically cannot walk through |
+| `L_FactoryNight` → `RecastNavMesh-Default` | **144 / 35** | **44 / 192** | same |
+
+**The three errors in the old rule:**
+
+1. **The live value was 144, not 190.** Radius 35, height 144.
+2. **Nothing was serialised on the actor — 144 IS the engine constructor default.**
+   `Engine/Source/Runtime/Engine/Private/AI/Navigation/NavigationTypes.cpp:26-27` —
+   `FallbackAgentRadius = 35.f`, `FallbackAgentHeight = 144.f`, the default-argument pair of
+   `FNavDataConfig` (`NavigationTypes.h:539`). So "explicit values serialised on the actor" was
+   never true at any point.
+3. **35/190 were the wrong numbers.** The correct authored value is **44 / 192**, matched to
+   `BP_Threat`'s collision capsule. The navmesh must represent the *largest* agent that must
+   traverse it, and `FNavigationSystem` picks nav data by the biggest agent
+   (`NavigationSystem.cpp:6332`).
+
+> ⛔ **And the fix location was a config property that does not exist.**
+> **`ARecastNavMesh` has no `SupportedAgents` property at all** — writing one there produces
+> **two lines of silent no-op that read like a fix.** The only nearby `SupportedAgents` is on
+> **`ANavMeshBoundsVolume`** (`NavMeshBoundsVolume.h:22`), and it is a **`FNavAgentSelector` — an
+> agent-*index selector***: it says *which* supported agent the volume applies to, not what its
+> radius is. A different thing entirely, and an easy one to mistake for the right one.
+>
+> The **correct** location is `[/Script/NavigationSystem.NavigationSystemV1] SupportedAgents` —
+> `UNavigationSystemV1::SupportedAgents`, a `TArray<FNavDataConfig>` (`NavigationSystem.h:418`),
+> which is what Project Settings › Navigation System › Supported Agents edits.
+>
+> **The engine says so in plain text.** `RecastNavMesh.cpp:4246`, verbatim:
+> ```
+> Changing AgentRadius directly on RecastNavMesh instance is unsupported. Please use
+> Project Settings > NavigationSystem > SupportedAgents to change AgentRadius
+> ```
+> The comment above it (`:4240-4245`) gives the reason: a navmesh built on a hand-edited
+> `AgentRadius` **is discarded during registration with the navigation system.** So the old rule
+> could not have worked even if it had been executed — the value set on the actor does not
+> survive.
 
 **The numbers, all read out of source, not out of a doc:**
 
 - Player capsule **r 34 / h 164** — `GNCharacter.cpp:42` `InitCapsuleSize(34.0f, 82.0f)`.
-- Grandpa capsule **r 44 / h 192** — `GNThreat.cpp:24` `InitCapsuleSize(44.0f, 96.0f)`
+- Grandpa capsule **r 44 / h 192** — `GNThreat.cpp:44` `InitCapsuleSize(44.0f, 96.0f)`
   (cited `_staging/navmesh/NAV_VALIDATION.md:180`, which read it from the compiled source).
-- UE's `ARecastNavMesh` class defaults are **radius 34, height 144, step 45, climb 40**
-  (`NAV_VALIDATION.md:567-568`).
+- `FNavDataConfig` engine defaults — **radius 35, height 144**
+  (`NavigationTypes.cpp:26-27`; `step 45, climb 40` is the *testing actor's*, not the config
+  default — `NavigationTestingActor.cpp:45-46`).
 - `_staging/navmesh/NAV_VALIDATION.md:563-566` — the 514-byte export block for
   `RecastNavMesh-Default` in `L_ParkNight.umap` **contains exactly one float32 in the 1–1000
-  range (32.0) and no 34.0, 35.0, 144.0 or 190.0**, so **no agent value was ever written on the
-  actor** and both levels ran on the class default.
+  range (32.0) and no 34.0, 35.0, 144.0 or 190.0**, confirming that **no agent value was ever
+  written on the actor.**
 
 > ### The general lesson, which is worth more than either number
 >
@@ -1133,18 +1196,16 @@ Two independent level audits hit the same defect in the same pass, on both level
 > 3. **Grandpa's 192 cm capsule is never represented**, so the gap between what the AI may traverse
 >    and what his body may traverse is unmanaged.
 >
-> **The rule: every `RecastNavMesh` in this project carries explicit `AgentRadius 35` and
-> `AgentHeight 190` serialised on the actor, and is re-baked after any art pass.**
-> 35 is the player's radius plus 1 cm of margin (`NAV_VALIDATION.md:357`); 190 sits just under
-> Grandpa's 192 and just over the 178 band, which is the only window in which the mechanic holds.
-> `LEVEL_BUILD_MASTER.md:447-450` already proposed 35/190 for all four levels — **the values were
-> right in the spec and never reached the actors.**
-
-> ⚠ **`UNVERIFIED` — that 190 is now actually on both actors.** The fix is reported as applied
-> today; I have no log line and no file that records it, and the `.umap` I can read still shows
-> nothing serialised. Close it exactly as `_staging/navmesh/NAV_VALIDATION.md:596-613` prescribes:
-> read `nav_data_config.agent_radius` / `agent_height` on `RecastNavMesh-Default` in each level,
-> then `showdebug navigation` in PIE and confirm green covers the field and stops at the walls.
+> **The corrected rule: author agent values in `NavigationSystemV1 > SupportedAgents` — never on
+> the `RecastNavMesh` actor — then re-bake, and verify with `showdebug navigation` in PIE.**
+> ⚠ `NAV_VALIDATION.md` §12 and `level_tower_spec_2026-09-27.md:730` also propose 35/190; for the
+> same reason those never reached a valid location.
+>
+> ⚠ **`UNVERIFIED` — that any agent value is currently correct in the running build.** Nothing is
+> authored in `NavigationSystemV1 > SupportedAgents` yet. Close it exactly as
+> `_staging/navmesh/NAV_VALIDATION.md:596-613` prescribes, plus a read of
+> `nav_data_config.agent_radius` / `agent_height` on `RecastNavMesh-Default` in each level and
+> `showdebug navigation` in PIE.
 >
 > ⚠ **Four further navmesh defects are open and none of them is this one** — all from
 > `NAV_VALIDATION.md` §11, all measured, all still unfixed: the Tower bounds volume is short the
@@ -1160,11 +1221,27 @@ The editor MCP is the project's primary instrument. These are the shapes that br
 
 | # | Contract | Why it costs hours |
 |---|---|---|
-| **1** | **`set_properties` `values` is a JSON *string*, not an object.** | A dict is accepted-shaped and silently ignored, or throws far from the call site. The failure reads as "the property did not change", which is indistinguishable from a read-only property. |
+| **1** | **`set_properties` `values` is a JSON *string*, not an object — and the call is all-or-nothing.** | A dict is accepted-shaped and silently ignored, or throws far from the call site. The failure reads as "the property did not change", which is indistinguishable from a read-only property. **A partial batch is applied whole or refused whole**, so one bad entry silently takes down the other 26. `get_properties` is the same contract in reverse: it returns a **JSON string, not a dict**, and is all-or-nothing per call — a caller that indexes the return reads `None` for every field, which looks like "the property is unset", a different and equally wrong conclusion. **Parse it; do not index it.** |
 | **2** | **Array arguments are mangled on direct tool calls; the programmatic toolset is required.** | Confirmed by the shape of the log: **every single** MCP dispatch in `NightWithGrandpa.log` went through `editor_toolset.toolsets.programmatic.ProgrammaticToolset.execute_tool_script` — `log:3196`, `:3214`, `:3255`, `:3289`, `:3291`, `:3294`, `:3299`, `:3301`, `:3304`, `:3327`, `:3329`, `:3334`, `:3355`, `:3393`, `:3398`, `:3428`, `:3430`, `:3436`, `:3443`, `:3445`, `:3450`, `:3477`, `:3630`, `:3684`, `:3840`, `:3843`, `:3845`, `:4165`, `:4168`, `:4173`, `:4175`, `:4177`, `:4179`, `:4187`, `:4192`, `:4195`, `:4199`, `:4206`, `:4214` — plus two `get_execution_environment` probes at `log:3191` and `:3837`. **Zero direct `ActorTools.*` / `ObjectTools.*` dispatches.** Use the toolset; do not fight the marshalling. |
 | **3** | **`CaptureViewport` requires all six `annotations` keys.** | A partial object fails the schema, and the returned image is a *different frame* than the one you asked for. `Research/GAMEPLAY_LOOP.md:895` — *"**requires** both `captureTransform` **and** `annotations`; zero the annotations for a clean frame; parse `content[0].text` as JSON → `returnValue.image.data`"*. |
 | **4** | **Light properties live on the COMPONENT, not the actor.** | `DirectionalLight_0` has no `Intensity`; `DirectionalLightComponent_0` does. `log:3305`, `:3308`, `:3311` show the actor-level read failing on three `StaticMeshActor` components for exactly this class of property, and `log:4297` / `:4303` show the MCP honestly reporting `ForwardShadingPriority` as unreadable **on the actor**. |
 | **5** | **Both levels' `PostProcessVolume` are `bUnbound`, so brush size is irrelevant.** | The instinct is to resize the brush; the flag makes the volume apply everywhere and the size is a red herring. `BUILD_REPORT.md` §0.4 recorded `bUnbound = true, bEnabled = true` live in PIE, and `CLAIMS_LEDGER.md:1267` re-read it from the same level. **Touching the brush changes nothing and looks like it did.** |
+
+> #### ⚠ And the one that is the most destructive, added 2026-09-28
+>
+> **`set_actor_transform` treats OMITTED fields as IDENTITY, not as "no change."** The tool does
+> not merge: a field you leave out is **not** "leave it alone", it is **"set it to identity"** —
+> location (0,0,0), rotation 0, scale 1.
+>
+> **A scale-only call therefore silently zeroed 27 factory actors** — their locations and
+> rotations were set to zero — and the call returned success. Nothing in the log said otherwise.
+> The damage is invisible until someone looks at the level.
+>
+> **Rule: always send the complete transform.** Read the current transform, change only the field
+> you mean, send all of it back. This is also why the 27-factory / 19-park scale counts in
+> §0.13.2 are unconfirmed beyond the missing-log reason: the counters were the same class of
+> operation, and it has already done damage once. Recount by measuring the current
+> `get_actor_scale3d()` on every actor.
 
 > #### And the one that is not a contract but behaves like one
 >
@@ -1242,11 +1319,11 @@ unverified item, which by the objective's own AUDIT rule **is not complete**.
 |---|---|---|---|
 | 1 | **4 playable levels** | ❌ **2 of 4 exist.** `L_ParkNight`, `L_FactoryNight`. | `glob Content/**/*.umap` → exactly 2. `L_TowerNight` / `L_HomeDawn` **do not exist as `.umap` at all.** Blocker: not a bug, an unbuilt level — and the geometry is the *lesser* half. `BUILD_TOWER_HOME.md:186` — the Home is **one 1560×800 room** where the spec wants eight zones; the Tower is missing **61 of 82** prop actors the spec lists. §0.13.6 marks the "1560×800" measurement superseded *as a level claim* |
 | 2 | **Park is not a greybox** | 🚧 **Materially advanced, verdict still `UNVERIFIED`.** Art landed on disk: 5 park meshes, 20 Poly Haven props, 3 ambientCG material sets, the ground material applied, scale corrected (§0.13.2). **The one artefact that settled it — the 26.09 `park_native.png` greybox read — is 20 hours stale and predates every one of those changes**, and `Research/.actors_raw.txt` is dated **15.09**, twelve days before the last save. | Blocker: no actor roster after today's saves. Close it with `list_actors` via MCP `:8000` on the open map, or open `_staging\shots\park_scale100.png` and `park_D_sky.png` and judge those frames. **Until then, neither "greybox" nor "not greybox" may be cited as fact** — this supersedes `AGENTS.md` §3.1's ⚠ in the same direction it already went |
-| 3 | **Park sky** | ⏳ **UNVERIFIED — the report of a pure black sky is not one I could confirm.** No log line, no measurement, no roster in this pass. The 26.09 measurement is the closest thing on record and it is about *exposure*, not sky: `BUILD_REPORT.md` §0.4 — park EV100 **1**, mean 22.8, **36.8 % of pixels crushed**; factory EV100 **9**, mean 34.1, 1.5 % crushed. Both predate today's art pass. | Blocker: needs one capture + pixel statistics on the current level, and a read of `SkyAtmosphere_0` / `SkyLight_0` / `PostProcessVolume_0` state. Note `DAWN_LIGHTING.md:313` — **on the Home level a genuinely missing `SkyAtmosphere` was itself a bug that was found and fixed**; the same class of defect on the park is not excluded |
-| 4 | **Factory interior** | ⏳ **UNVERIFIED — the "~95 % black" figure is not one I could confirm.** The 26.09 factory measurement is 1.5 % crushed, i.e. **not** 95 % black, but that frame predates the ground material, the scale fix and 10 imported meshes. `BUILD_REPORT.md` §0.8 carries an unrepaired **floor gap**: walls at `x/y = ±6000` over a ground plane spanning only `±3000`, a ~30 m uncovered perimeter band. | Blocker: re-measure on the current level, and repair the floor gap — a 30 m hole around the room's edge is a real defect independent of exposure |
+| 3 | **Park sky** | ⏳ **UNVERIFIED — the report of a pure black sky is not one I could confirm.** ⚠ **2026-09-28: every brightness figure quoted in this table was a MEASUREMENT ARTIFACT, not a defect.** `r.DefaultFeature.AutoExposure` is on, both `PostProcessVolume_0`s override nothing tonal, and `CaptureViewport` renders one frame before the eye converges. A/B proof: authored 7 lux settled and boosted 15 lux settled are visually indistinguishable (2 336 564 B vs 2 393 672 B) — **the park lighting was never broken.** `Research/CAPTURE_EXPOSURE_ARTIFACT.md` | Blocker: one capture **after exposure has settled** (sleep ≥10 s, or 3+ successive captures, read the last) plus a read of `SkyAtmosphere_0` / `SkyLight_0` / `PostProcessVolume_0` state. Note `DAWN_LIGHTING.md:313` — **on the Home level a genuinely missing `SkyAtmosphere` was itself a bug that was found and fixed**; the same class of defect on the park is not excluded |
+| 4 | **Factory interior** | ⏳ **UNVERIFIED — and the "~95 % black" figure is now known to be an artifact**, named as such in `CAPTURE_EXPOSURE_ARTIFACT.md`. | Blocker: re-measure **with settled exposure**. ⚠ **And a separate, still-open contradiction, reported not resolved:** §0.8 carries an unrepaired "~30 m uncovered perimeter" floor gap, while `CLAIMS_LEDGER.md:1891-1906` **refuted exactly that claim by measurement** (the Plane base mesh is 100×100 cm = ±50, times actor scale 120 = ±6 000, meeting the walls at ±6 000). **The two entries were never reconciled and this pass did not resolve which is right** — §0.8 was left in place rather than deleted on a guess. `docs/topic/known-false-claims.md` §13 |
 | 5 | **Park has trees** | ❌ **No tree asset is in `Content/`.** The 72 `.uasset` (§0.13.1) contain no foliage mesh; the park's own props are all manufactured. The birch gap is now **closed on existence and licence, blocked on retrieval**: five CC BY birch trunks exist on Sketchfab, and **anonymous download returns HTTP 401** — it needs an account token. Zenodo and Objaverse are **genuinely empty** for birch: `betula` = 0, `береза` = 0 with a working Cyrillic control (`дерево` = 5), and **0 birch objects in 30,000 sampled** Objaverse entries. | Blocker: **one free Sketchfab account, which is LO's decision and not an agent's** — the lane that closed this was forbidden from creating one. The authored fallback (`SM_GapBirchClump`, cream-white bark + near-black lenticels) exists and is correct but plain. Two further wood sources are dead: `10377361` is a **pear**, `10355649` a **rabbit sculpture** |
 | 6 | **Cloth hood drapes** | ❌ **The hood is a SEALED SHELL and cannot be a draped pattern.** Measured on the face-adjacency graph: the hood sheet has **12,744 faces / 6,372 verts / 0.4066 m² and — 0 boundary edges.** A closed dome has no free rim, so there is nothing to hang it from. It also **shares no vertices with the cloak**: all 840 boundary edges belong to the cloak (824) and a 14-triangle orphan (16). | Blocker: the geometry must change, not the settings. `chaos_cloth_setup_spec` assumes a hanging sheet. Also open: `GN_Cloth` is still `BLEND_Opaque` and must become `BLEND_Masked` + Two Sided, and the `ChaosClothAssetDataflowNodes` plugin is still absent. ⚠ `HOOD_FIX.md` read the same 0 boundary edges as *good news* — "it proved the apex was not a hole". **Both readings are correct and they are in conflict**; the seam has to be cut before anything simulates |
-| 7 | **44 voice lines shippable** | ❌ **No. CPML is non-commercial.** `huggingface.co/coqui/XTTS-v2` → `coqui-public-model-license`; CPML forbids commercial use. The `Audio\Voice\silero_backup\` fallback is **CC BY-NC-SA 4.0** — also non-commercial, plus attribution and share-alike. | Blocker: a licence, not a task. **The project in its current form cannot be sold.** 4 Sangam tracks are `NO`; 3 rain FLACs are `REPLACE` with no provenance in `VORBIS_COMMENT` |
+| 7 | **44 voice lines shippable** | 🟡 **For friends, yes, with attribution. For sale, no.** ⚠ **2026-09-28: the owner states the game is for friends, not commercially shipped — a change of gate, not of licence.** | `huggingface.co/coqui/XTTS-v2` → `coqui-public-model-license`; CPML permits **non-commercial** use only, and obliges you to pass its terms/URL to anyone who receives the output. The `Audio\Voice\silero_backup\` fallback is **CC BY-NC-SA 4.0** — also non-commercial, plus attribution and share-alike. **The project still cannot be sold with this voice pack; that has not changed.** 4 Sangam tracks stay `NO` (a commercial album, and the git repo is shared); 3 rain FLACs stay `REPLACE` with no provenance. `docs/topic/licensing-and-provenance.md` §0 |
 | 8 | **`antag.png` provenance** | ❌ **Shipping blocker, not a footnote.** An unattributed photograph of an identifiable private person, 1080×1080, at `E:\GNight\antag.png` plus 11 derivatives in `Art/WIP/`. It is the sole source for `GN_Face` / `antag_face_4k` — the antagonist's face, and the one asset in the project that cannot be replaced if it is unlawful. | Blocker: **LO must state its origin and the basis for its use.** Self-made, generated, or photographed with the subject's consent are three different answers with three different obligations. **The face cannot ship in any form until then** |
 | 9 | **C++ builds green** | ✅ **`Result: Succeeded`, 11.17 s**, four new pairs compile and link. | `ubt_direct.log:53-54`; §0.12.1 for the UBT no-op proof |
 | 10 | **Controls bound** | ✅ **7 actions, 10 `BindAction`, verified in source this pass** — and the README's line numbers for them are **stale by 20 lines** (§0.13.8). | `GNCharacter.cpp:180-186` (7 actions), `:188-207` (keys), `:229` (`AddMappingContext`), `:535` (`SetupPlayerInputComponent`), `:541-550` (10 binds). **No `EKeys::E` anywhere in the file** — `E` is *not* bound |
@@ -1284,8 +1361,8 @@ counts every one of them as not-complete.**
 | 1 | **What shader hung, in which pass, in the two `DEVICE_HUNG` crashes** | Never decoded. The decoder was believed missing for eleven days | `& 'C:\Program Files\NVIDIA Corporation\Nsight Graphics 2026.3.1\host\windows-desktop-nomad-x64\nv-aftermath-format.exe' -j "<bundle>\*.nv-gpudmp"` on **both** bundles — `rtx_kit_ue58_adoption_map.md` §6.2 Step 1 |
 | 2 | **Which mesh form the factory actors point at — base or `_v2` — and whether `L_FactoryNight` still carries a missing-package reference** | The 10 meshes now exist in `Content/Art/Factory/`, but §0.11.5's broken-reference worry was never re-tested against them, and a raw string scan of the `.umap` is an upper bound (`INGEST.md:428-436` found 11 raw `SM_Factory*` and 10 `_v2` occurrences) | Open `L_FactoryNight` and read the Message Log for missing packages; enumerate actors at runtime |
 | 3 | **The 27 factory / 19 park actor-scale counts, and the on-disk scale of every actor** | No log line: every MCP call went through `execute_tool_script`, whose arguments are not logged | The in-editor `Counter` over `get_actor_scale3d()` given in §0.13.2 |
-| 4 | **That `AgentHeight 190` is serialised on both `RecastNavMesh-Default` actors** | Reported as applied; the readable `.umap` still shows no agent floats | `NAV_VALIDATION.md:596-613` verbatim, then `showdebug navigation` in PIE |
-| 5 | **The park sky state and the factory interior's black percentage** | No measurement this pass; the 26.09 figures predate every 27.09 change | One capture + pixel statistics per level on the current build, plus the `SkyAtmosphere_0` / `PostProcessVolume_0` state read |
+| 4 | **That the navmesh agent is authored in the correct place with the correct value** | Nothing is authored in `NavigationSystemV1 > SupportedAgents` yet. **The old 190-on-the-actor "fix" could not have worked even if executed** — the engine discards it at registration (`RecastNavMesh.cpp:4240-4246`). Correct value is **44/192** | Author `[/Script/NavigationSystem.NavigationSystemV1] SupportedAgents` with 44/192, re-bake, then `NAV_VALIDATION.md:596-613` verbatim and `showdebug navigation` in PIE. See §0.13.3 |
+| 5 | **The park sky state and the factory interior's black percentage** | **The cited numbers were measurement artifacts, not readings** — `Research/CAPTURE_EXPOSURE_ARTIFACT.md` A/B-proves that auto-exposure renders one frame before the eye adapts, and that authored-7-lux-settled and boosted-15-lux-settled are visually indistinguishable. **Do not re-measure single frames.** | Per the artifact's rule: hold the camera, sleep ≥10 s or take 3+ captures, **read the last one**. Plus the `SkyAtmosphere_0` / `PostProcessVolume_0` state read |
 | 6 | **The park actor roster — greybox or not** | `Research/.actors_raw.txt` is 12 days older than the map; `park_native.png` is 20 hours stale and was not opened in this pass | `list_actors` via MCP `:8000` on the open `L_ParkNight` after a fresh save, or open `_staging\shots\park_scale100.png` and `park_D_sky.png` with the eye |
 | 7 | **Whether the OBJ smoothing-group warning can fire at all** | The engine-source case against it is strong, but **no OBJ import ran this session**, so it is doubt, not closure | Import one OBJ and grep the log for `NoSmoothingGroup` — the command is `INGEST.md:525` |
 | 8 | **Why the dev box boots at `sg.*@3` rather than the Reference tier's `@2`** | Twelve `sg.*` groups all apply at `@3` (`rtx_kit_ue58_adoption_map.md:334-346`); neither the editor device profile nor `[ScalabilitySettings]` states a level | `Get-Content "E:\GNight\Saved\Config\WindowsEditor\GameUserSettings.ini" \| Select-String 'sg\.'` plus `GetAppliedScalabilityLevel()` (`GNGameUserSettings.h:524`) |

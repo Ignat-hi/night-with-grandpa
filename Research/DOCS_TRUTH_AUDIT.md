@@ -1,5 +1,66 @@
 # DOCS TRUTH AUDIT — Night with Grandpa
 
+> ## ⚡ 2026-09-28 — DOCUMENTATION RESTRUCTURE PASS (newest; read this section first)
+>
+> **No compiler ran. No editor was opened. `Source/`, `Config/`, `Content/`, `Art/`, `Audio/` and
+> the `.uproject` were not touched.** This pass read documents and engine source, and wrote
+> documents.
+>
+> ### What was done
+>
+> `AGENTS.md` was rewritten **lean** — rules, a general overview, pointers — and its accumulated
+> detail moved into **`E:\GNight\docs\topic\`** (9 new files, each with a one-line description in
+> `AGENTS.md` §5). `README.md`, `BUILD_REPORT.md` and `GDD.md` were **corrected in place, not
+> restructured**, per the project's rule of marking rather than deleting.
+>
+> **The honest-verification culture is the point of this project, so it was preserved as a
+> durable artefact rather than dissolved:** every retracted claim now lives in
+> **`docs/topic/known-false-claims.md`** with its evidence. **Nothing was deleted.**
+>
+> ### Claim → verdict → evidence → what changed
+>
+> | # | Claim as it stood | Verdict | Evidence | What changed |
+> |---|---|---|---|---|
+>
+> | **D-1** | `AGENTS.md` §5, `README.md` §1.2, `BUILD_REPORT.md` §0.13.3: *"Each `RecastNavMesh` carries explicit `AgentRadius 35` / `AgentHeight 190`, **serialised on the actor**."* | **FALSE — three independent ways, and the fix location is a property that does not exist** | **① Live value was 144/35, not 190.** **② 144 is the engine constructor default:** `Engine/Source/Runtime/Engine/Private/AI/Navigation/NavigationTypes.cpp:26-27` — `FallbackAgentRadius = 35.f`, `FallbackAgentHeight = 144.f`, the default-argument pair of `FNavDataConfig` (`NavigationTypes.h:539`). So **no agent value was ever serialised on either actor.** **③ 35/190 were the wrong numbers:** the correct authored value is **44/192**, matched to `BP_Threat`'s collision capsule — `GNThreat.cpp:44` `InitCapsuleSize(44.0f, 96.0f)`. **④ `ARecastNavMesh` has no `SupportedAgents` property at all** (grep of `RecastNavMesh.h` finds only `AgentRadius:730` and `AgentHeight:734`); the only nearby one is `FNavAgentSelector SupportedAgents` on `ANavMeshBoundsVolume` (`NavMeshBoundsVolume.h:22`), an agent-*index selector*. The correct location is `[/Script/NavigationSystem.NavigationSystemV1] SupportedAgents` = `UNavigationSystemV1::SupportedAgents`, `TArray<FNavDataConfig>` (`NavigationSystem.h:418`). **⑤ And the engine says so outright** — `RecastNavMesh.cpp:4246`, verbatim: *"Changing AgentRadius directly on RecastNavMesh instance is unsupported. Please use Project Settings > NavigationSystem > SupportedAgents to change AgentRadius"*; the comment at `:4240-4245` adds that such a navmesh **is discarded during registration**, so the old rule could not have worked even if executed | Rewritten in all three files, marked as a retraction in place. Full derivation `docs/topic/ai-and-npc.md` §2. **The whole point: moving a fix to a non-existent config property produces two lines of silent no-op that read like a fix** |
+> | **D-2** | `AGENTS.md` §3.1, `README.md` §1.3 rows 3–4, `BUILD_REPORT.md` §0.13.7 rows 3–4: the park sky is **86.7–89% pure black**, the factory interior **~95% black**, with EV100/mean/crushed figures | **NOT A DEFECT — measurement artifacts** | `Research/CAPTURE_EXPOSURE_ARTIFACT.md`, VERIFIED by A/B with settled exposure. `r.DefaultFeature.AutoExposure` is on; both `PostProcessVolume_0` are `bUnbound` and override nothing tonal; `CaptureViewport` renders **one instantaneous frame**, which carries the eye's *previous* adaptation state. Measured: authored 7 lux settled = 2 336 564 B, boosted 15 lux settled = 2 393 672 B — **visually indistinguishable; the park lighting was never broken.** A 6.4× change (7 → 45 lux) was needed to make the unadapted frame look blown out | Numbers removed and replaced with a link to the artifact file. **The false figures are not restated anywhere**, per the owner's instruction. Rule recorded in `docs/topic/levels-and-art.md` §4 and `rendering-and-dlss.md` §5 |
+> | **D-3** | `README.md` §1.1: the 27-factory / 19-park actor scale counts are merely unconfirmable because the log lacks `set_actor_transform` dispatches | **UNDERSTATED — and the operation itself is destructive** | `ActorTools.set_actor_transform` **treats OMITTED fields as IDENTITY, not "no change."** A scale-only call **silently zeroed 27 factory actors** (location 0,0,0; rotation 0) and returned success. This is a memory-recorded fact from the owner, and it explains why the counters — the same class of operation — cannot be trusted at all | Added to `README.md` §1.1, `BUILD_REPORT.md` §0.13.4 (new row), `AGENTS.md` §2.5, and `docs/topic/tooling-contracts.md` §2.1. **Rule: always send the complete transform** |
+> | **D-4** | `README.md` §1.4, `BUILD_REPORT.md` §0.13.4: *"`set_properties`: `values` is a JSON string"* | **INCOMPLETE** | The call is **all-or-nothing per call** — one bad entry silently discards the other 26. And **`get_properties` returns a JSON string, not a dict, and is all-or-nothing per call**: a caller that indexes the return reads `None` for every field, which reads as "the property is unset" — a different and equally wrong conclusion | Both facts added to `README.md` §1.4 and `BUILD_REPORT.md` §0.13.4, and to `docs/topic/tooling-contracts.md` §1 |
+> | **D-5** | `AGENTS.md` §1: *"Asset location: `E:\GNight` (**this is NOT a git repository** — just a working directory)"* | **FALSE** | `E:\GNight\.gitignore` exists and **documents its own purpose in its header**: recovery of authored work — C++, config, cooked content, docs, and the generating scripts. It is a real git repository with a deliberate exclusion policy and a stated rule: *"If you add a path, put the reason next to it. 'Excluded' is a claim that someone can reconstruct it; without a reason it is just data loss."* It also carries the quarantine rule for the 4 `NO`-status commercial tracks — *"the repo is shared"* | Corrected. Full inventory, with the reason for each exclusion, is now `docs/topic/build-and-toolchain.md` §4. Retraction recorded in `known-false-claims.md` §19 |
+> | **D-6** | Voice pack = hard release blocker; *"the project in its current form cannot be sold"* | **GATE CHANGED, LICENCE UNCHANGED** | Owner statement 2026-09-28: **the project is for friends, not commercially shipped.** CPML and CC BY-NC-SA 4.0 **both permit non-commercial distribution**; CPML's only extra obligation is passing its terms/URL to anyone who receives the output | Reclassified in `README.md` §1.3 row 7, §6.7 and `GDD.md` header, with the obligation stated rather than glossed. **4 Sangam tracks stay `NO`** — distributing a commercial album to friends is still redistribution of a paid release, and the shared repo must not contain them — **and they have been replaced** by 12 MIT ACE-Step cues (`Research/music_generation_2026-09-28.md`). **`antag.png` is NOT resolved by this:** consent to be photographed is not a commercial-use question, and a private distribution to friends is still distribution of a real person's face without consent. `docs/topic/licensing-and-provenance.md` §0, §4 |
+> | **D-7** | `README.md` §6.6 / `AUDIO_SOURCES.md`: audio assets are on disk and "waiting to be imported" | **UNDERSTATED — the blocker is wiring, not import** | Grep for `PlaySoundAtLocation\|PlaySound2D\|USoundBase` over `Source\GrandpaNight\*.cpp` and `Source\GrandpaNight\Character\*.cpp` → **0 matches.** The only audio the engine can emit is the voice pack via `GNVoiceSubsystem::PlayVoiceLine` (`GNVoiceSubsystem.cpp:487`); only **4 of 22** voice lines have a hard-coded trigger (`GNThreat.cpp:371,376,382,387`). **The 61 non-voice files are unreachable, and so are 18 of the 22 voice lines.** `Research/audio_coverage_gap_2026-09-28.md` §0 | `README.md` §6.6 corrected. Also: `Audio\Voice_Upgrade\` **does not exist at all** (not empty, not partial) |
+> | **D-8** | `README.md` §6.6: 49 SFX + 4 masters on disk — the music lane implied pending | **STALE** | 28.09 delivered **12 of 12** music cues in `Audio\Music\` via ACE-Step 1.5 (MIT), format-verified. `Research/music_generation_2026-09-28.md`. **Musical quality is `UNVERIFIED` — nobody has listened** | Inventory updated; the quality gate stated explicitly |
+
+---
+
+## K. Contradiction found in this pass and NOT resolved
+
+Recorded because the rule is *report, do not guess*.
+
+| # | Contradiction | Detail |
+|---|---|---|
+| **K-1** | **The factory floor gap exists in two places with opposite verdicts** | `BUILD_REPORT.md` §0.8 carries a **"~30 m uncovered perimeter"** floor gap as an **open defect** — walls at `x/y = ±6000` over a ground plane spanning `±3000`. `Research/CLAIMS_LEDGER.md:1891-1906` **refutes exactly that claim by measurement**: the Plane base mesh is **100 × 100 cm = ±50**, not ±100, so at actor scale 120 the floor spans **±6 000** — meeting the four walls at ±6 000 **exactly**. **The two entries were never reconciled and this pass did not resolve which is right.** §0.8 was **left in place** rather than deleted, and `README.md` §1.3 row 4 now carries both. **Closing command:** re-measure the factory floor on the current build and read the ground plane's actual bounds and actor scale. |
+
+## L. What this pass did NOT do
+
+- ❌ Did not run UBT, `UnrealEditor.exe`, `llama-server`, REAPER, or the editor MCP.
+- ❌ Did not touch `Source/`, `Config/`, `Content/`, `Art/`, `Audio/`, `.uproject`, `_staging/`.
+- ❌ Did not delete any file, including the retracted `.umap` question (already closed 27.09).
+- ❌ Did not edit any `Research/` file other than this one. ⚠ **Two known-stale Research claims are
+  therefore still live in place and must be read with the retractions:**
+  `SCALABILITY_TIERS.md:279-282` (the retracted "deferred = dead cvar" rule) and
+  `hdr_execution_plan.md:15` (engine 5.8.2). Both are flagged in
+  `docs/topic/known-false-claims.md`.
+- ❌ Did not resolve **K-1** above, and did not guess at it.
+
+---
+
+> ## Original audit, 2026-09-25 (Agent 6, documentation lane) — preserved in full below
+>
+> **Что ниже — историческая запись от 25.09, а не текущая истина.** Several of its findings were
+> themselves later retracted; the retractions live in `docs/topic/known-false-claims.md`. Keep it
+> for provenance, not for citation.
+
 > **Кто:** Agent 6 (документационная линия волны). **Когда:** 2026-09-25, 21:39–22:0x.
 > **Зачем:** todo **#12 «Финальная верификация: PIE-смоук + provenance»** и Outcome 11
 > **«GDD.md + README.md: setup, controls, full free-asset provenance»** требуют честных доков.

@@ -1,0 +1,321 @@
+# Audio and music
+
+> Moved out of `AGENTS.md` 2026-09-28. Evidence preserved; nothing deleted.
+> Related: [`licensing-and-provenance.md`](licensing-and-provenance.md) · [`known-false-claims.md`](known-false-claims.md)
+
+## 0. The reframe: "is the file present?" is the wrong question
+
+```
+Select-String 'PlaySoundAtLocation|PlaySound2D|USoundBase' over
+  Source\GrandpaNight\*.cpp  +  Source\GrandpaNight\Character\*.cpp
+  → 0 matches
+```
+
+**The C++ source contains zero calls to any sound-playback API.** The only audio the engine can
+emit today is the voice pack, via `UGNVoiceSubsystem::PlayVoiceLine` (`GNVoiceSubsystem.cpp:487`,
+which builds a `USoundWaveProcedural` itself). Of the 22 voice lines, exactly **4** have a
+hard-coded trigger (`GNThreat.cpp:371,376,382,387`).
+
+**So the 61 non-voice files (49 SFX + 12 music) are unreachable from the engine, and 18 of the
+22 voice lines are unreachable too.** A coverage matrix that scores "is a file present?"
+measures the wrong thing. `Research/audio_coverage_gap_2026-09-28.md` scores both: *is the file
+present* **and** *can the game reach it*.
+
+## 1. What UE 5.8.3 can and cannot do — three closed answers
+
+> These are **closed, not TODO.** Reopening them wastes a pass.
+> `Research/audio_integration_gap_2026-09-27.md`, `Research/rt_audio_3d_ue58_2026-09-27.md`.
+
+| Impossible | Evidence | What it means for us |
+|---|---|---|
+| **7.1.4 (12 channels)** | `Engine/Source/Runtime/Engine/Public/Audio/AudioSpeakers.h:5-16` — `SPEAKER_Count = 8`, and the enum contains **no height speaker at all** | The 7.1.4 goal is unreachable **in principle**. Not "hard", not "needs a plugin" — the enum has eight members. **RETRACTED as a goal.** |
+| **24-bit multichannel** | `SoundWave.cpp:1812-1817` — `if (Bits != 16) return false;` | 24 bits are rejected. Mix in 24, **export in 16**. |
+| **Choosing a 2.0 / 5.1 / 7.1 output layout** | `Runtime/Windows/AudioMixerXAudio2/Private/AudioMixerPlatformXAudio2.cpp:621` — `OutInfo.NumChannels = FMath::Clamp((int32)WaveFormatEx->nChannels, 2, 8)`, the channel count is read **from the OS device**; the comment at `:624-625` says XAudio2 does the conversion | **No cvar, no ini key, no property exists on this path.** A menu row reading "output layout: 2.0 / 5.1 / 7.1" would be a lie in a project that already shipped four dead cvars. The honest row is **"Open Windows sound settings."** |
+
+**The only formats the engine accepts:** mono, stereo, or **8-channel 7.1** at 48 kHz / 16-bit.
+The multichannel test is an exact equality
+(`check(ChannelOffsets.Num() == SPEAKER_Count)`, `SoundWave.cpp:1822-1823`), so 6-channel and
+2-channel files do not import as multichannel `USoundWave` **at all**.
+
+### 1.1 `AudioMaxChannels=32` — RETRACTED, settled, do not touch
+
+`DefaultEngine.ini:26` = 32, and 32 is correct. It is a limit on simultaneous **voices**, not a
+channel layout: `WindowsTargetSettings.h:96-99` — *"The max number of channels (**voices**) to
+limit for this platform"*; `AudioMixerTypes.h:73` — *"(simultaneous voices)"*.
+
+> ⛔ **The instruction "raise `AudioMaxChannels` 8 → 96" in `Research/audio_execution_plan.md` is
+> WRONG and must be deleted, not executed.** It was born from a value of 8 that is no longer in
+> the file (raised to 32 on 25.09) and from a false premise that this is a channel limit. 96
+> next to `MaxChannels=96` is a category error: mixing a voice cap with a device channel count.
+> **Conclusion: 32 stays. No action.** Full reasoning: `Research/AudioMaxChannels_SETTLED.md`.
+
+### 1.2 3D audio is already on, and the toggle is one cvar
+
+On disk: `DefaultEngine.ini:28` `SpatializationPlugin=Resonance Audio`, `:30`
+`ReverbPlugin=Resonance Audio`, `:471` `bSpatializeAllSources=True`.
+
+**The "3D audio" toggle is the single cvar `au.AllowAudioSpatialization`**
+(`Engine/Source/Runtime/Engine/Private/Audio.cpp:76`), and it is **re-read on the audio thread
+every buffer** (`AudioMixerSource.cpp:2161`, `:2311`) — so a menu can toggle it live, with no
+restart and no device re-initialisation.
+
+⚠ **Grey the row out if `FAudioDevice::IsSpatializationPluginEnabled()` returned false** — or you
+get a dead switch, exactly like the four this project already has.
+
+> ⚠ **Correction to a recurring misreading of `au.itd.SetHeadWidth`.** The claim "it is consumed
+> as a *radius*" is **wrong**: the cvar's own doc string says *"head width from ear to ear, in
+> centimeters"*, and the code divides it by two **correctly** —
+> `HeadRadius = (HeadWidthCVar / 100.0f) * 0.5f`. The real problem is the **value**: the default
+> `34.0f` gives a 17 cm radius against a psychoacoustic ~8.75 cm.
+>
+> | Model | Max ITD at the default 34 cm | At `au.itd.SetHeadWidth 17.5` |
+> |---|---|---|
+> | Woodworth far field `(a/c)(1+π/2)`, a = 17 cm | 1274 µs | 656 µs |
+> | What the code actually computes — `2·HeadRadius/c = 0.34/343` | 991 µs | 510 µs |
+> | Measured human maximum | 600–700 µs | — |
+>
+> **And chiefly: this cvar currently does nothing at all**, because `au.itd.*` belongs to the
+> `Spatialization` ("Simple ITD") plugin, which is not enabled and not selected — this project
+> uses **Resonance Audio**. Recorded so nobody "fixes" it a third time.
+
+### 1.3 "Ray-traced audio" does not exist
+
+NVIDIA's own `developer.nvidia.com/rtx-kit` page lists **14** RTX technologies and **no audio
+one**; the UE 5.8 release notes have **0** matches for `RTX Audio`, `spatializ`, `binaural`,
+`HRTF`. The only NVIDIA audio SDK is Maxine AFX, and it is declared *"for **broadcast** use
+cases"* with explicit "use outside these scenarios is officially unsupported."
+
+**The nearest real thing is Steam Audio**, and its core is already on this machine:
+`Engine\Source\ThirdParty\libPhonon\` (Steam Audio **2.0.17**; `phonon.dll` /
+`RadeonRays.dll` / `GPUUtilities.dll` / `tanrt64.dll` in
+`Engine\Binaries\ThirdParty\Phonon\Win64\`). Current Valve build: **Apache 2.0, no account**.
+⚠ **Epic's bundled copy must not be shipped** — it labels itself *"Steam Audio (Deprecated)"*
+and `LibPhonon.tps` says *"Custom agreement between Valve/Epic"*. If taken, use the zip from
+Valve.
+
+## 2. What is on disk
+
+| Lane | Path | Count | Format | Written |
+|---|---|---:|---|---|
+| **SFX / ambience** | `Audio\Generated\` | **49 `.wav`** | 48 kHz / 16-bit / mono PCM | 27.09 03:23 |
+| **Music + stingers** | `Audio\Music\` | **12 `.wav`** | 48 kHz / **24-bit** / stereo PCM | 28.09 07:36 |
+| **Voice** | `Audio\Voice\` | **44 `.wav`** | PCM fmt=1, 48 kHz, 16-bit, 1 ch | 13.09 |
+| Voice backup | `Audio\Voice\silero_backup\` | 44 `.wav` | — | 13.09 |
+| **REAPER masters** | `Audio\Rendered\` | 4 folds: 7.1 / 5.1 / 2.0 / binaural | 48 kHz / 16-bit, all **−4.00 dBTP** | — |
+| **In `Content/`** | — | **0** | — | — |
+
+⛔ **`E:\GNight\Audio\Voice_Upgrade\` does not exist.** Not empty, not partial — the directory is
+not on disk. No `.tools` script references it. **Status: absent, not mid-flight.** Every
+evaluation of that lane has to be re-run from zero.
+
+**49 synthesised SFX** = 6 loopers, 2 thunder, 18 footsteps (3 surfaces × 6), 11 props,
+4 stingers, 8 Grandpa layers. Synthesis is **pure arithmetic**: no sample, no download, no
+purchase (`Audio/Generated/MANIFEST.md`, generator `_staging/audio/gen_audio.py`).
+
+### 2.1 Loop construction, and what "loop point" means
+
+The 6 looping beds are **not** crossfaded. They are built on a **circular timeline**, so each
+is mathematically periodic with period N: every noise field is a circular buffer; every filter is
+an **exact-length circular FFT convolution**; one-shot events wrap their tails back to index 0;
+slow LFOs use an integer cycle count or band-limited `smooth_noise()`.
+
+`MANIFEST.md` reports four measures per bed — seam step vs the file's own interior p99.9 step
+percentile, edge-window dip, endpoint vs the file's own 1st-percentile floor, and r64/r256
+sample motion. **Two of those columns exist because the first build of the batch failed them**:
+`fade_edges()` was applied to the beds, fading both ends to digital zero, so the seam step
+measured exactly 0 dB and a step-only test passed **while every loop had an audible hole**. The
+end-dip and end-vs-floor columns were added to catch exactly that class of failure.
+
+The 12 music cues use a different, explicit method: a **4.0 s equal-power `sqrt()` crossfade
+wrap**, so a cue requested at 80 s ships as 76.0 s. Measured first-vs-last frame difference is
+**bit-for-bit 0.0** for all four loopable cues, confirmed by two independent code paths.
+
+## 3. Music — ACE-Step 1.5, 12 of 12
+
+`Research/music_generation_2026-09-28.md` is the full report. One model, one pin:
+
+| Component | Identity | Licence |
+|---|---|---|
+| ACE-Step 1.5 code | `github.com/ace-step/ACE-Step-1.5`, commit `ca1e85fe9430179831e6bc6be790c332190a3866` (2026-08-29) | **MIT** |
+| Weights (DiT + VAE + text encoder) | `huggingface.co/ACE-Step/Ace-Step1.5`, `gated = False` | **MIT** |
+| DiT `acestep-v15-turbo` | 2 B bf16, 4 787 825 604 B | MIT |
+| VAE | 337 MB | MIT |
+| Text encoder `Qwen3-Embedding-0.6B` | 1.19 GB | MIT **as redistributed inside the MIT repo** |
+
+**Quantisation: none, anywhere.** `initialize_service(quantization=None)` is the library default
+and was left at it — satisfying the hard rule *"never quantize a vocoder, audio tokenizer or
+diffusion decoder"* literally rather than by argument. Weights ran bf16 with
+`offload_dit_to_cpu=True`; observed `offload_time_cost ≈ 16.2 s` per cue against
+`total_time_cost ≈ 3.7 s` of real compute, **GPU peak 4.62 GB** — it fits in 8 GB with room over.
+
+Three alternatives were deliberately **not** used, each for a stated reason: HeartMuLa oss-3B
+(~16 GB, worse trade under UE5 residency), DiffRhythm 2 (the backup — never needed, ACE-Step
+did not fail), Stable Audio Open (capped at ≤47 s, and 8 of 12 cues exceed 47 s).
+
+**All 12 files are 48 kHz / 24-bit / stereo lossless WAV**, 171 683 088 B total, `is_silent =
+False` for every one. Every cue used a **fixed seed** (`1979010N`); four cues were generated
+twice and landed on byte-identical filenames, so reproduction is tested rather than assumed.
+
+⚠ **The three `CS_*` cutscene bed filenames are invented** — plausible names derived from
+`GDD.md` §11's one-line descriptions, not transcriptions of authored cue names. Rename freely
+when the cutscenes get authored.
+
+### 3.1 Two caveats that are deviations from the brief
+
+- **`STG_Jumpscare` is 5.120 s, not the 4 s requested.** Every other duration came back exact to
+  the sample. The likely cause is the DiT quantising duration onto its 5 Hz latent grid — but
+  that is **inference, not verified**. For a jumpscare this is arguably better (impact plus
+  tail); trim it if not.
+- **Batch generation crashes upstream, and the workaround is in the build.** All 12 cues in one
+  interpreter hard-crashed with `GEN_EXIT = -1073741819` = `0xC0000005` on the 5th generation,
+  inside the CUDA load/offload cycle. It is not a Python exception and not a cue problem: the
+  cue that crashed rendered fine alone, and the offload helper reports `RSS: 0 MB` for **every**
+  load and offload, so its bookkeeping is broken and repeated cycles accumulate until native
+  code dereferences something freed. **The fix is one cue per process** (`run_batch.ps1`), which
+  removes the faulty path from the batch rather than retrying around it. All 12 shipped files
+  came from single-cue runs with `exit=0`. **Anyone regenerating the score must keep that
+  isolation; dropping it will crash.** This is an upstream bug in ACE-Step 1.5's offload path,
+  not introduced here, and **not filed upstream by that pass.**
+
+Also: the 1.7 B `acestep-5Hz-lm-1.7B` was **never downloaded** — `thinking=False` with
+`llm_handler=None` is the documented "No LM — you do the planning" path. The trade is real and
+stated: prompts are obeyed literally instead of being rewritten by a planner, and the repo's own
+docs warn this model "loses prompt adherence". That is why prompt wording matters more than
+usual for these cues.
+
+### 3.2 ⛔ Musical quality is UNVERIFIED — nobody has listened
+
+Everything above proves the files **exist, are the right format, the right length, contain
+signal, and loop cleanly.** It proves **nothing** about whether they sound like a Soviet-era
+1979 horror score. Unproven specifically: whether the brief was obeyed (detuned analogue, tape
+warble, low strings, industrial percussion, sparse, no heroic brass, no pop structure, no
+drops); whether the names match what a listener would call "Menu" or "Chase 1"; whether the
+chases actually escalate; whether the looped beds are boring **in the right way** over ten
+minutes of play, which is the only test that matters for an ambient bed; and whether the
+timbres sit with the 49 procedural SFX and the 44 voice lines.
+
+**Approval pending a human listen.** First targets: `MUS_Menu_Title` (it carries the whole tone)
+and the `MUS_Chase_1` → `MUS_Chase_2` pair.
+
+### 3.3 Two things flagged for the mix pass
+
+- **Five files sit at exactly 0.00 dBFS peak.** Checked and **not** clipping: pre-write
+  inspection of every staged source found **0 samples above 1.0 out of 65.1 M** — ACE-Step
+  normalises its own output to full scale. The level is the model's, not a truncation
+  introduced here. **But it means zero headroom**, so any gain ride on these will clip; they
+  want a limiter or a trim.
+- **RMS spread is 11 dB** (−16.36 to −28.17). Deliberate gain staging, left alone deliberately —
+  that is an audio-pass decision, not a generation one.
+
+### 3.4 A measurement tool that had a real bug, worth recording
+
+The first verification pass reported **every file peaking at exactly +6.02 dBFS** with positive
+RMS — physically impossible, and a reliable sign the tool was wrong. It was: the 24-bit decoder
+**zero-extended bit 23 instead of sign-extending it**, so every negative sample read as a large
+positive one. Caught by round-tripping a probe of `0.0 / ±0.5 / ±1.0 / 0.25`, which must read
+0.00 dBFS peak. Two further bugs in the loop-seam metric were found the same way: one compared
+the right channel of the last frame against the left channel of the first, and one took a
+`max()` over the whole file, reporting the loudest transient as the "seam".
+
+The verifier is now checked three ways and the fix is not taken on trust: the known-value probe
+reads 0.00 dBFS peak and −2.50 dBFS seam; two pre-existing project files produce
+**byte-identical** readings to before the fix; and first-vs-last frame difference is
+independently confirmed as `0.0` via `soundfile` for all four loopable cues.
+
+## 4. The four fold masters — honestly not what they look like
+
+Convolution matrices are **declared as numbers in the `.rpp`**, but **in-REAPER fold buses do not
+render their own matrices** — the output coefficients do not match the declared ones, and the
+byte output is identical under three different slider encodings. So the delivered files are the
+**declared matrices applied to the bytes of the measured 7.1 master**, verified at
+**0.000e+00 maximum absolute error**. The defective in-REAPER renders are kept alongside under
+names beginning `EVIDENCE_…` **so they can be seen rather than hunted for**.
+
+**Two defects are not fixed:** (1) fold buses do not apply matrices; (2) a true 5.1 fold is
+**inexpressible in REAPER** with stock devices — there is no 8→6 matrix, and `set_host_numchan`
+has neither an `.rpp` field nor an MCP parameter. Full detail:
+`Audio/Rendered/FOLD_DOWN_MIX_REPORT.md` §7.3, §7.4.
+
+**Two corrections to existing documents, not mere additions:**
+- `Research/AUDIO_MASTERING.md` claims the MCP render does not execute VST. **Refuted by
+  measurement:** `JS: Volume Adjustment` at −60 dB moved the render by **−60.21 dB** across five
+  consecutive windows.
+- A *different* error of the same bridge is alive: **the render ignores bit depth.** The
+  project asks for 16-bit, REAPER reads and overwrites that value, and the bridge still emits
+  24-bit — so every delivered file had to be requantised offline.
+- ⛔ **The −4 dBFS ceiling is testable and holds.** `"unverifiable"` in `AUDIO_MASTERING.md:236`
+  is no longer true.
+
+## 5. Format reality of the raw FLACs
+
+STREAMINFO headers in `Audio/Raw/` were read directly:
+
+| File | Actual format | Duration |
+|---|---|---|
+| `RainStorm_Night_Poland.flac` | **44 100 Hz / 2 ch / 16 bit** | 280.08 s |
+| `RainOnBlinds_16min.flac` | **96 000 Hz** / 2 ch / 24 bit | 983.11 s |
+| `PuddleSplash_60s.flac` | 48 000 Hz / 2 ch / 24 bit | 60.00 s |
+| `Sangam … 01 Inclement (Intro).flac` | **44 100 Hz / 2 ch / 16 bit** | 108.17 s |
+| `Sangam … 02 Broken Town.flac` | **44 100 Hz / 2 ch / 16 bit** | 293.20 s |
+| `Sangam … 05 Motorway Mist.flac` | **44 100 Hz / 2 ch / 16 bit** | 231.94 s |
+| `Sangam … 06 Signals Over Town.flac` | **44 100 Hz / 2 ch / 16 bit** | 154.64 s |
+
+**"All FLAC lossless 48 kHz / 24 bit" is wrong on 5 files of 7**, with one unexpectedly at
+96 kHz. "Lossless" is true **only** for the 44 XTTS voice lines, which stream from disk as PCM
+and are never imported into UE (`GNVoiceSubsystem.cpp:25`).
+
+`DefaultEngine.ini:500` is now `DefaultAudioCompressionType=PCM` (lossless), switched from
+`RADAudio` (lossy) on 26.09. `:35` `bResampleForDevice=False` — **the engine will not
+resample for you.**
+
+⚠ `DefaultEngine.ini:506` `AudioMixerMaxChannels` = 96 is **probably inert**: a recursive search
+of `Engine\Source` gives **0** matches for that literal. Strictly `UNVERIFIED` — but **do not
+"fix" it to 12**; that would be the same class of no-op as `r.NGX.DLSS.*`.
+
+## 6. Voice
+
+44 lines, 22 lines × RU/EN, 48 kHz PCM_16 mono, 138.4 s total. Full pipeline:
+`Audio/Voice/TTS_REPORT.md`.
+
+Two layers: **Silero** as the base timbres and guaranteed fallback (all 44 preserved in
+`silero_backup\`), then **Coqui XTTS-v2** cloning each character/language voice from a fixed
+Silero reference clip for consistent identity. Speeds: Grandpa 0.85, Ignat 1.0, Grandma 1.0.
+
+**QA was real, not asserted:** every file checked for duration vs syllable count, RMS, and
+clipping; then an **ASR audit** (whisper-small on CUDA) transcribed all 44 — text similarity
+≥ 0.85 for 41/42 checkable files. The two interjection lines ("Tsss…" / "Shhh…") cannot be
+ASR-scored; the RU hush was verified as a single sustained fricative by envelope shape instead.
+3 initially bad files (hallucinated repeats, wrong words) were regenerated via
+temperature/speed/reference sweeps until they passed. **Result: 44/44 final files are XTTS-v2;
+0 needed the Silero fallback.**
+
+> `v4_en` **no longer exists** in the official Silero `models.yml` — the EN set is
+> `v3_en` (119 speakers `en_0..en_117`).
+> Also: the old repo `snakers4/silero-tts` is gone/private; the entrypoint lives in
+> `snakers4/silero-models`, on branch `master` **not** `main`.
+
+## 7. Open items
+
+1. **Import audio into `Content/`** — 49 clips, 12 music cues and 44 voice lines are on disk
+   and the engine has **zero** audio assets. The full list with names is
+   `Research/audio_integration_gap_2026-09-27.md` §3.8: 4 MetaSound · ~84 SoundWave ·
+   4 ReverbEffect · 4-8 AudioVolume · 6 SoundClass · 5 Submix · 1 SoundMix · 3 Attenuation.
+   **None of it exists.**
+2. **Wire playback.** Zero playback calls in C++ — see §0. This is the actual blocker, not the
+   import.
+3. **The step matrix is incomplete.** The plan asks 5 surfaces × 5 states × ≥3 variants = 75+;
+   there are **3 surfaces × 6 variants, with no state axis** (`GNCharacter` has only walking,
+   no `EPhysicalSurface`). Three surfaces are absent entirely: WetAsphalt, WoodPlank,
+   StandingWater. **Honestly: 18 of 75, forty percent.**
+4. **The rain beds are a stopgap, not a master.** 10–12 s beds repeat **30–50× per 6-minute
+   night** (`MANIFEST.md:207`, the SFX lane's own words). Synthesis removes the licence blocker,
+   not the sound-design task. LUFS is unmeasured.
+5. **A real contradiction, unresolved:** the GDD says the night is 8 real minutes to 06:00
+   (`GDD.md:44`), but `RealSecondsPerGameHour = 60.0f` (`GrandpaNightGameMode.h:320`) ⇒
+   **6 real minutes**. Any bed or music length budgeted to 8 minutes is 25% long. **Reported,
+   not guessed** — this needs an LO ruling.
+6. **Cross-fade decision at the level boundary.** Park and factory beds are both 86 s and
+   same-key-family, so a hard cut is likely to be audible
+   (`Research/music_generation_2026-09-28.md:334-336`).
+7. **Add 12 rows to `AUDIO_SOURCES.md`**, one per music file, per `SFX_SOURCING_PLAN.md` §6.
+   The licence basis is the MIT ledger in `music_generation_2026-09-28.md` §5.

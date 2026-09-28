@@ -1,0 +1,178 @@
+{
+  "cvar_write_test": {
+    "r.Lumen.HardwareRayTracing": {
+      "before": 1,
+      "after_set_0": 0,
+      "after_restore_1": 1,
+      "writable": true
+    }
+  },
+  "findings": {
+    "bp_threat_asset": {
+      "loaded": true,
+      "cls": "Blueprint"
+    },
+    "bp_threat_cdo": {
+      "label": "BP_Threat CDO",
+      "cdo_class": "BP_Threat_C",
+      "mesh_count": 1,
+      "mesh_name": "CharacterMesh0",
+      "rel_rot": [
+        0.0,
+        180.0,
+        0.0
+      ],
+      "rel_loc": [
+        0.0,
+        0.0,
+        -96.0
+      ],
+      "animation_mode": "<AnimationMode.ANIMATION_BLUEPRINT: 0>",
+      "anim_class": "None",
+      "skeletal_mesh": "GN_Grandpa",
+      "pause_animation": "n/a",
+      "visibility_based_anim_tick_option": "<VisibilityBasedAnimTickOption.ALWAYS_TICK_POSE: 1>",
+      "capsule_half_height": 96.0,
+      "capsule_radius": 44.0,
+      "jump_z_velocity": 0.0,
+      "air_control": 0.05000000074505806,
+      "gravity_scale": 1.0,
+      "max_walk_speed": 170.0,
+      "max_walk_speed_crouched": 300.0,
+      "crouched_half_height": 40.0,
+      "air_resistance": "n/a",
+      "max_jump_height": "n/a",
+      "jump_max_count": "n/a",
+      "perception_count": 1,
+      "perc_err": "AIPerceptionComponent: Failed to find property 'hearing_config' for attribute 'hearing_config' on 'AIPerceptionComponent'",
+      "gn_props": {
+        "hearing_range": "4000.0"
+      },
+      "dir_hits": []
+    },
+    "GNCharacter": {
+      "python_class": "<class 'GNCharacter'>",
+      "cdo": {
+        "label": "GNCharacter native CDO",
+        "cdo_class": "GNCharacter",
+        "mesh_count": 1,
+        "mesh_name": "CharacterMesh0",
+        "rel_rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rel_loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "animation_mode": "<AnimationMode.ANIMATION_BLUEPRINT: 0>",
+        "anim_class": "None",
+        "skeletal_mesh": "None",
+        "pause_animation": "n/a",
+        "visibility_based_anim_tick_option": "<VisibilityBasedAnimTickOption.ALWAYS_TICK_POSE: 1>",
+        "capsule_half_height": 82.0,
+        "capsule_radius": 34.0,
+        "jump_z_velocity": 480.0,
+        "air_control": 0.30000001192092896,
+        "gravity_scale": 1.0,
+        "max_walk_speed": 240.0,
+        "max_walk_speed_crouched": 110.0,
+        "crouched_half_height": 40.0,
+        "air_resistance": "n/a",
+        "max_jump_height": "n/a",
+        "jump_max_count": "n/a",
+        "perception_count": 0,
+        "gn_props": {
+          "sprint_noise_loudness_multiplier": "3.0",
+          "SprintNoiseLoudnessMultiplier": "3.0"
+        },
+        "dir_hits": [
+          "is_dead"
+        ]
+      }
+    },
+    "GNThreat": {
+      "python_class": "<class 'GNThreat'>",
+      "cdo": {
+        "label": "GNThreat native CDO",
+        "cdo_class": "GNThreat",
+        "mesh_count": 1,
+        "mesh_name": "CharacterMesh0",
+        "rel_rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rel_loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "animation_mode": "<AnimationMode.ANIMATION_BLUEPRINT: 0>",
+        "anim_class": "None",
+        "skeletal_mesh": "None",
+        "pause_animation": "n/a",
+        "visibility_based_anim_tick_option": "<VisibilityBasedAnimTickOption.ALWAYS_TICK_POSE: 1>",
+        "capsule_half_height": 96.0,
+        "capsule_radius": 44.0,
+        "jump_z_velocity": 0.0,
+        "air_control": 0.05000000074505806,
+        "gravity_scale": 1.0,
+        "max_walk_speed": 170.0,
+        "max_walk_speed_crouched": 300.0,
+        "crouched_half_height": 40.0,
+        "air_resistance": "n/a",
+        "max_jump_height": "n/a",
+        "jump_max_count": "n/a",
+        "perception_count": 1,
+        "perc_err": "AIPerceptionComponent: Failed to find property 'hearing_config' for attribute 'hearing_config' on 'AIPerceptionComponent'",
+        "gn_props": {
+          "hearing_range": "4000.0"
+        },
+        "dir_hits": []
+      }
+    },
+    "GNGameUserSettings": {
+      "python_class": "<class 'GNGameUserSettings'>",
+      "cdo_present": true
+    },
+    "GNSubtitleWidget": {
+      "python_class": "<class 'GNSubtitleWidget'>",
+      "cdo_present": true
+    },
+    "gamemode": {
+      "/Script/GrandpaNight.GrandpaNightGameMode": {
+        "loaded": true,
+        "cls": "Class",
+        "hud_class": "<Object '/Script/Engine.HUD' (0x00007FF47E0F8EF0) Class 'Class'>",
+        "player_controller_class": "<Object '/Script/Engine.PlayerController' (0x00007FF47E0EBF70) Class 'Class'>",
+        "default_pawn_class": "<Object '/Script/GrandpaNight.GNCharacter' (0x00000000803FBE00) Class 'Class'>"
+      }
+    },
+    "all_assets": [
+      "/Game/GN_Character/BP_Threat.BP_Threat",
+      "/Game/GN_Character/GN_Cloth.GN_Cloth",
+      "/Game/GN_Character/GN_Face.GN_Face",
+      "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+      "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Charge.GN_Grandpa_Anim_GN_Endo_GN_Charge",
+      "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Grab.GN_Grandpa_Anim_GN_Endo_GN_Grab",
+      "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Idle.GN_Grandpa_Anim_GN_Endo_GN_Idle",
+      "/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Walk.GN_Grandpa_Anim_GN_Endo_GN_Walk",
+      "/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset",
+      "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+      "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43",
+      "/Game/GN_Character/GN_Metal.GN_Metal",
+      "/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k",
+      "/Game/GN_Character/antag_face_4k.antag_face_4k",
+      "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight",
+      "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight"
+    ],
+    "maps": [
+      "E:/GNight/Content/GrandpaNight/Maps/L_FactoryNight.umap",
+      "E:/GNight/Content/GrandpaNight/Maps/L_ParkNight.umap"
+    ]
+  },
+  "errors": []
+}

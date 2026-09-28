@@ -35,8 +35,12 @@
 
 #include "CoreMinimal.h"
 
-class AGNCharacter;
-class AGrandpaNightGameMode;
+// Real includes, not forward declarations. A forward declaration is enough to
+// name a type but NOT to call a member on it, so the inline definitions below
+// need the complete type - otherwise every accessor body fails with
+// C2027 "use of undefined type 'AGNCharacter'".
+#include "Character/GNCharacter.h"
+#include "GrandpaNightGameMode.h"
 
 struct FGNCharacterTestAccessor
 {

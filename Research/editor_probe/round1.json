@@ -1,0 +1,50 @@
+{
+  "cvars": {},
+  "log_delta": "",
+  "findings": {
+    "unreal_cvar_api": [
+      "ConcertCVarSynchronization",
+      "ConsoleVariablesAsset",
+      "ConsoleVariablesEditorAssetSaveData",
+      "ConsoleVariablesEditorFactory",
+      "ConsoleVariablesEditorFunctionLibrary",
+      "ConsoleVariablesEditorPresetImportMode",
+      "ConsoleVariablesEditorRowDisplayType",
+      "DataDrivenCVarEngineSubsystem",
+      "DataDrivenCVarEngineSubsystem_OnDataDrivenCVarChanged",
+      "DataDrivenConsoleVariable",
+      "FDataDrivenCVarType",
+      "GeometryScriptMeshSimplificationQuadricVariant",
+      "MovieSceneCVarOverrides",
+      "MovieSceneCVarSection",
+      "MovieSceneCVarTrack",
+      "MovieSceneConsoleVariableCollection",
+      "MovieSceneNumericVariant",
+      "NiagaraCVarConditionResponse",
+      "NiagaraPlatformSetCVarCondition",
+      "PCGGetConsoleVariableSettings"
+    ],
+    "systemlibrary_api": [
+      "execute_console_command",
+      "get_console_variable_bool_value",
+      "get_console_variable_float_value",
+      "get_console_variable_int_value",
+      "get_console_variable_string_value"
+    ],
+    "subtitle_widget": {
+      "SubtitleWidget": false,
+      "GNSubtitleWidget": false,
+      "SubtitleWidgetBase": false,
+      "load:/Script/GrandpaNight.SubtitleWidget": "None",
+      "load:/Script/GrandpaNight.GNSubtitleWidget": "None"
+    },
+    "gn_character_assets": [],
+    "bp_threat": {
+      "path": "/Game/GN_Character/BP_Threat",
+      "loaded": false
+    }
+  },
+  "errors": [],
+  "log_file": "../../../../../AppData/Local/UnrealEngine/5.8/Saved/Logs\\Unreal.log",
+  "log_delta_bytes": 0
+}

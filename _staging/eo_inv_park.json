@@ -1,0 +1,272 @@
+[
+  {
+    "Name": "WorldSettings",
+    "Class": "Engine.WorldSettings}}",
+    "Label": "WorldSettings",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 0.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "Brush_0",
+    "Class": "Engine.Brush}}",
+    "Label": "Brush0",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 0.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "StaticMeshActor_0",
+    "Class": "Engine.StaticMeshActor}}",
+    "Label": "SM_Ground_Park",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 0.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "StaticMeshActor_1",
+    "Class": "Engine.StaticMeshActor}}",
+    "Label": "SM_Path_Ring",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 12.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "StaticMeshActor_2",
+    "Class": "Engine.StaticMeshActor}}",
+    "Label": "SM_Bush_0",
+    "X": 1800.0,
+    "Y": 0.0,
+    "Z": 100.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "StaticMeshActor_3",
+    "Class": "Engine.StaticMeshActor}}",
+    "Label": "SM_Bush_1",
+    "X": 900.0,
+    "Y": 1558.8,
+    "Z": 100.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "StaticMeshActor_4",
+    "Class": "Engine.StaticMeshActor}}",
+    "Label": "SM_Bush_2",
+    "X": -900.0,
+    "Y": 1558.8,
+    "Z": 100.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "StaticMeshActor_5",
+    "Class": "Engine.StaticMeshActor}}",
+    "Label": "SM_Bush_3",
+    "X": -1800.0,
+    "Y": 0.0,
+    "Z": 100.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "StaticMeshActor_6",
+    "Class": "Engine.StaticMeshActor}}",
+    "Label": "SM_Bush_4",
+    "X": -900.0,
+    "Y": -1558.8,
+    "Z": 100.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "StaticMeshActor_7",
+    "Class": "Engine.StaticMeshActor}}",
+    "Label": "SM_Bush_5",
+    "X": 900.0,
+    "Y": -1558.8,
+    "Z": 100.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "StaticMeshActor_8",
+    "Class": "Engine.StaticMeshActor}}",
+    "Label": "SM_Gazebo",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 100.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "StaticMeshActor_9",
+    "Class": "Engine.StaticMeshActor}}",
+    "Label": "SM_Carousel",
+    "X": -1500.0,
+    "Y": 900.0,
+    "Z": 100.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "PlayerStart_0",
+    "Class": "Engine.PlayerStart}}",
+    "Label": "PS_Ignat",
+    "X": 2100.0,
+    "Y": -2100.0,
+    "Z": 200.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "TargetPoint_0",
+    "Class": "Engine.TargetPoint}}",
+    "Label": "TP_GrandpaSpawn",
+    "X": -2100.0,
+    "Y": -2100.0,
+    "Z": 200.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "PointLight_0",
+    "Class": "Engine.PointLight}}",
+    "Label": "Lamp_0",
+    "X": 989.9,
+    "Y": 989.9,
+    "Z": 700.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "PointLight_1",
+    "Class": "Engine.PointLight}}",
+    "Label": "Lamp_1",
+    "X": -989.9,
+    "Y": 989.9,
+    "Z": 700.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "PointLight_2",
+    "Class": "Engine.PointLight}}",
+    "Label": "Lamp_2",
+    "X": -989.9,
+    "Y": -989.9,
+    "Z": 700.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "PointLight_3",
+    "Class": "Engine.PointLight}}",
+    "Label": "Lamp_3",
+    "X": 989.9,
+    "Y": -989.9,
+    "Z": 700.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "DirectionalLight_0",
+    "Class": "Engine.DirectionalLight}}",
+    "Label": "Moonlight",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 3000.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "SkyAtmosphere_0",
+    "Class": "Engine.SkyAtmosphere}}",
+    "Label": "SkyAtmo",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 0.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "SkyLight_0",
+    "Class": "Engine.SkyLight}}",
+    "Label": "Skylight_Weak",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 540.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "ExponentialHeightFog_0",
+    "Class": "Engine.ExponentialHeightFog}}",
+    "Label": "NightFog",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 0.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "NavMeshBoundsVolume_0",
+    "Class": "NavigationSystem.NavMeshBoundsVolume}}",
+    "Label": "NavMeshBounds_Park",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 100.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "RecastNavMesh-Default",
+    "Class": "NavigationSystem.RecastNavMesh}}",
+    "Label": "RecastNavMesh-Default",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 0.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "BP_Threat_C_0",
+    "Class": "BP_Threat.BP_Threat_C}}",
+    "Label": "GN_Grandpa_Threat",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 346.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "BuoyancyManager_0",
+    "Class": "Water.BuoyancyManager}}",
+    "Label": "BuoyancyManager0",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 0.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "DefaultPhysicsVolume_0",
+    "Class": "Engine.DefaultPhysicsVolume}}",
+    "Label": "DefaultPhysicsVolume0",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 0.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "GameplayDebuggerPlayerManager_0",
+    "Class": "GameplayDebugger.GameplayDebuggerPlayerManager}}",
+    "Label": "GameplayDebuggerPlayerManager0",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 0.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "ChaosDebugDrawActor",
+    "Class": "Engine.Actor}}",
+    "Label": "Actor",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 0.0,
+    "Mesh": ""
+  },
+  {
+    "Name": "AbstractNavData-Default",
+    "Class": "NavigationSystem.AbstractNavData}}",
+    "Label": "AbstractNavData-Default",
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 0.0,
+    "Mesh": ""
+  }
+]

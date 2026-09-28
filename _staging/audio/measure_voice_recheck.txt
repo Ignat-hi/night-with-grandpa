@@ -1,0 +1,407 @@
+[tp selfcheck] 8000 Hz -2.25 dBFS     sample   -3.499 dBFS  true   -2.250 dBTP  gap +1.249 dB (expect +1.25 gap / -2.25 dBTP) OK
+[tp selfcheck] 200 Hz -1.00 dBFS      sample   -1.000 dBFS  true   -1.000 dBTP  gap +0.000 dB (expect +0.00 gap / -1.00 dBTP) OK
+[tp selfcheck] 3000 Hz 90deg phase    sample   -6.000 dBFS  true   -6.000 dBTP  gap +0.000 dB (expect +0.00 gap / -6.00 dBTP) OK
+[tp selfcheck] PASS (3/3)
+
+| file | ch | SR | bits | dur s | worst peak dBFS | worst TP dBTP | clip samples | silent | dup | L/R corr |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `grandma_01_en.wav` | 1 | 48000 | 16 | 3.973 | -1.41 | -1.34 | 0 | none | none | n/a |
+| `grandma_01_ru.wav` | 1 | 48000 | 16 | 4.323 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `grandma_02_en.wav` | 1 | 48000 | 16 | 2.722 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `grandma_02_ru.wav` | 1 | 48000 | 16 | 2.107 | -1.41 | -1.39 | 0 | none | none | n/a |
+| `grandma_03_en.wav` | 1 | 48000 | 16 | 4.127 | -1.41 | -1.40 | 0 | none | none | n/a |
+| `grandma_03_ru.wav` | 1 | 48000 | 16 | 3.594 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `grandma_04_en.wav` | 1 | 48000 | 16 | 2.625 | -1.41 | -1.39 | 0 | none | none | n/a |
+| `grandma_04_ru.wav` | 1 | 48000 | 16 | 2.540 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `grandpa_01_en.wav` | 1 | 48000 | 16 | 1.050 | -1.41 | -1.33 | 0 | none | none | n/a |
+| `grandpa_01_ru.wav` | 1 | 48000 | 16 | 1.560 | -1.41 | -1.36 | 0 | none | none | n/a |
+| `grandpa_02_en.wav` | 1 | 48000 | 16 | 1.162 | -1.41 | -1.39 | 0 | none | none | n/a |
+| `grandpa_02_ru.wav` | 1 | 48000 | 16 | 1.825 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `grandpa_03_en.wav` | 1 | 48000 | 16 | 3.002 | -1.41 | -1.40 | 0 | none | none | n/a |
+| `grandpa_03_ru.wav` | 1 | 48000 | 16 | 4.278 | -1.41 | -1.40 | 0 | none | none | n/a |
+| `grandpa_04_en.wav` | 1 | 48000 | 16 | 3.073 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `grandpa_04_ru.wav` | 1 | 48000 | 16 | 5.930 | -1.41 | -1.39 | 0 | none | none | n/a |
+| `grandpa_05_en.wav` | 1 | 48000 | 16 | 1.845 | -1.41 | -1.40 | 0 | none | none | n/a |
+| `grandpa_05_ru.wav` | 1 | 48000 | 16 | 2.178 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `grandpa_06_en.wav` | 1 | 48000 | 16 | 3.595 | -1.41 | -1.40 | 0 | none | none | n/a |
+| `grandpa_06_ru.wav` | 1 | 48000 | 16 | 3.332 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `grandpa_07_en.wav` | 1 | 48000 | 16 | 2.914 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `grandpa_07_ru.wav` | 1 | 48000 | 16 | 4.732 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `grandpa_08_en.wav` | 1 | 48000 | 16 | 2.831 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `grandpa_08_ru.wav` | 1 | 48000 | 16 | 3.754 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `ignat_01_en.wav` | 1 | 48000 | 16 | 3.456 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `ignat_01_ru.wav` | 1 | 48000 | 16 | 3.723 | -1.41 | -1.40 | 0 | none | none | n/a |
+| `ignat_02_en.wav` | 1 | 48000 | 16 | 2.857 | -1.41 | -1.39 | 0 | none | none | n/a |
+| `ignat_02_ru.wav` | 1 | 48000 | 16 | 2.795 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `ignat_03_en.wav` | 1 | 48000 | 16 | 3.105 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `ignat_03_ru.wav` | 1 | 48000 | 16 | 3.518 | -1.41 | -1.40 | 0 | none | none | n/a |
+| `ignat_04_en.wav` | 1 | 48000 | 16 | 2.906 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `ignat_04_ru.wav` | 1 | 48000 | 16 | 3.026 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `ignat_05_en.wav` | 1 | 48000 | 16 | 4.131 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `ignat_05_ru.wav` | 1 | 48000 | 16 | 4.372 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `ignat_06_en.wav` | 1 | 48000 | 16 | 2.701 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `ignat_06_ru.wav` | 1 | 48000 | 16 | 4.058 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `ignat_07_en.wav` | 1 | 48000 | 16 | 1.652 | -1.41 | -1.40 | 0 | none | none | n/a |
+| `ignat_07_ru.wav` | 1 | 48000 | 16 | 1.758 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `ignat_08_en.wav` | 1 | 48000 | 16 | 2.071 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `ignat_08_ru.wav` | 1 | 48000 | 16 | 4.699 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `ignat_09_en.wav` | 1 | 48000 | 16 | 2.596 | -1.41 | -1.40 | 0 | none | none | n/a |
+| `ignat_09_ru.wav` | 1 | 48000 | 16 | 2.402 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `ignat_10_en.wav` | 1 | 48000 | 16 | 3.809 | -1.41 | -1.41 | 0 | none | none | n/a |
+| `ignat_10_ru.wav` | 1 | 48000 | 16 | 5.749 | -1.41 | -1.41 | 0 | none | none | n/a |
+
+### per channel ###
+
+**`grandma_01_en.wav`** (1 ch, 48000 Hz, 16-bit, 3.973 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -18.58 | -1.34 | +17.16 | -0.000246 | 0 | 381 | 0.200 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.66 dB**
+
+**`grandma_01_ru.wav`** (1 ch, 48000 Hz, 16-bit, 4.323 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -16.71 | -1.41 | +15.30 | +0.000892 | 0 | 673 | 0.324 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`grandma_02_en.wav`** (1 ch, 48000 Hz, 16-bit, 2.722 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -17.85 | -1.41 | +16.44 | +0.000029 | 0 | 399 | 0.305 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`grandma_02_ru.wav`** (1 ch, 48000 Hz, 16-bit, 2.107 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -14.54 | -1.39 | +13.13 | -0.000019 | 0 | 633 | 0.626 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.61 dB**
+
+**`grandma_03_en.wav`** (1 ch, 48000 Hz, 16-bit, 4.127 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -19.25 | -1.40 | +17.84 | +0.000103 | 0 | 356 | 0.180 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.60 dB**
+
+**`grandma_03_ru.wav`** (1 ch, 48000 Hz, 16-bit, 3.594 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -15.86 | -1.41 | +14.44 | +0.001331 | 0 | 512 | 0.297 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`grandma_04_en.wav`** (1 ch, 48000 Hz, 16-bit, 2.625 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -19.19 | -1.39 | +17.78 | -0.000704 | 0 | 345 | 0.274 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.61 dB**
+
+**`grandma_04_ru.wav`** (1 ch, 48000 Hz, 16-bit, 2.540 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -15.66 | -1.41 | +14.25 | +0.001438 | 0 | 388 | 0.318 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`grandpa_01_en.wav`** (1 ch, 48000 Hz, 16-bit, 1.050 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -18.78 | -1.33 | +17.37 | +0.011697 | 0 | 45 | 0.089 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.67 dB**
+
+**`grandpa_01_ru.wav`** (1 ch, 48000 Hz, 16-bit, 1.560 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -17.59 | -1.36 | +16.18 | +0.000567 | 0 | 77 | 0.103 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.64 dB**
+
+**`grandpa_02_en.wav`** (1 ch, 48000 Hz, 16-bit, 1.162 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -18.65 | -1.39 | +17.24 | -0.000854 | 0 | 89 | 0.160 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.61 dB**
+
+**`grandpa_02_ru.wav`** (1 ch, 48000 Hz, 16-bit, 1.825 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -18.80 | -1.41 | +17.39 | +0.000007 | 0 | 303 | 0.346 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`grandpa_03_en.wav`** (1 ch, 48000 Hz, 16-bit, 3.002 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -17.85 | -1.40 | +16.44 | -0.000083 | 0 | 307 | 0.213 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.60 dB**
+
+**`grandpa_03_ru.wav`** (1 ch, 48000 Hz, 16-bit, 4.278 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -19.63 | -1.40 | +18.21 | +0.000202 | 0 | 350 | 0.170 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.60 dB**
+
+**`grandpa_04_en.wav`** (1 ch, 48000 Hz, 16-bit, 3.073 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -18.02 | -1.41 | +16.61 | -0.000157 | 0 | 428 | 0.290 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`grandpa_04_ru.wav`** (1 ch, 48000 Hz, 16-bit, 5.930 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -21.06 | -1.39 | +19.65 | -0.000090 | 0 | 551 | 0.194 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.61 dB**
+
+**`grandpa_05_en.wav`** (1 ch, 48000 Hz, 16-bit, 1.845 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -18.51 | -1.40 | +17.10 | +0.000813 | 0 | 137 | 0.155 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.60 dB**
+
+**`grandpa_05_ru.wav`** (1 ch, 48000 Hz, 16-bit, 2.178 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -18.44 | -1.41 | +17.03 | -0.000014 | 0 | 529 | 0.506 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`grandpa_06_en.wav`** (1 ch, 48000 Hz, 16-bit, 3.595 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -18.91 | -1.40 | +17.49 | +0.000935 | 0 | 274 | 0.159 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.60 dB**
+
+**`grandpa_06_ru.wav`** (1 ch, 48000 Hz, 16-bit, 3.332 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -18.44 | -1.41 | +17.03 | -0.000115 | 0 | 684 | 0.428 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`grandpa_07_en.wav`** (1 ch, 48000 Hz, 16-bit, 2.914 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -18.67 | -1.41 | +17.25 | -0.000225 | 0 | 514 | 0.367 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`grandpa_07_ru.wav`** (1 ch, 48000 Hz, 16-bit, 4.732 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -21.30 | -1.41 | +19.88 | -0.000333 | 0 | 273 | 0.120 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`grandpa_08_en.wav`** (1 ch, 48000 Hz, 16-bit, 2.831 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -17.92 | -1.41 | +16.50 | -0.000078 | 0 | 331 | 0.244 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`grandpa_08_ru.wav`** (1 ch, 48000 Hz, 16-bit, 3.754 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -19.53 | -1.41 | +18.12 | -0.000341 | 0 | 356 | 0.198 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`ignat_01_en.wav`** (1 ch, 48000 Hz, 16-bit, 3.456 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -18.62 | -1.41 | +17.21 | -0.000280 | 0 | 484 | 0.292 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`ignat_01_ru.wav`** (1 ch, 48000 Hz, 16-bit, 3.723 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -20.14 | -1.40 | +18.73 | +0.000354 | 0 | 311 | 0.174 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.60 dB**
+
+**`ignat_02_en.wav`** (1 ch, 48000 Hz, 16-bit, 2.857 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -15.47 | -1.39 | +14.06 | +0.000559 | 0 | 406 | 0.296 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.61 dB**
+
+**`ignat_02_ru.wav`** (1 ch, 48000 Hz, 16-bit, 2.795 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -16.29 | -1.41 | +14.87 | +0.001122 | 0 | 513 | 0.382 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`ignat_03_en.wav`** (1 ch, 48000 Hz, 16-bit, 3.105 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -16.30 | -1.41 | +14.89 | +0.000596 | 0 | 672 | 0.451 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`ignat_03_ru.wav`** (1 ch, 48000 Hz, 16-bit, 3.518 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -18.04 | -1.40 | +16.62 | +0.001070 | 0 | 417 | 0.247 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.60 dB**
+
+**`ignat_04_en.wav`** (1 ch, 48000 Hz, 16-bit, 2.906 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -18.03 | -1.41 | +16.62 | -0.001212 | 0 | 393 | 0.282 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`ignat_04_ru.wav`** (1 ch, 48000 Hz, 16-bit, 3.026 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -17.96 | -1.41 | +16.54 | +0.000325 | 0 | 491 | 0.338 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`ignat_05_en.wav`** (1 ch, 48000 Hz, 16-bit, 4.131 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -17.24 | -1.41 | +15.83 | +0.000518 | 0 | 336 | 0.169 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`ignat_05_ru.wav`** (1 ch, 48000 Hz, 16-bit, 4.372 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -17.12 | -1.41 | +15.71 | +0.000629 | 0 | 535 | 0.255 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`ignat_06_en.wav`** (1 ch, 48000 Hz, 16-bit, 2.701 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -16.92 | -1.41 | +15.50 | -0.000379 | 0 | 160 | 0.123 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`ignat_06_ru.wav`** (1 ch, 48000 Hz, 16-bit, 4.058 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -18.34 | -1.41 | +16.93 | +0.000245 | 0 | 618 | 0.317 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`ignat_07_en.wav`** (1 ch, 48000 Hz, 16-bit, 1.652 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -16.07 | -1.40 | +14.66 | -0.000157 | 0 | 570 | 0.719 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.60 dB**
+
+**`ignat_07_ru.wav`** (1 ch, 48000 Hz, 16-bit, 1.758 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -16.43 | -1.41 | +15.02 | -0.000478 | 0 | 461 | 0.546 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`ignat_08_en.wav`** (1 ch, 48000 Hz, 16-bit, 2.071 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -18.14 | -1.41 | +16.72 | -0.000128 | 0 | 165 | 0.166 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`ignat_08_ru.wav`** (1 ch, 48000 Hz, 16-bit, 4.699 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -18.74 | -1.41 | +17.33 | +0.000829 | 0 | 810 | 0.359 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`ignat_09_en.wav`** (1 ch, 48000 Hz, 16-bit, 2.596 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -17.33 | -1.40 | +15.92 | +0.000068 | 0 | 188 | 0.151 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.60 dB**
+
+**`ignat_09_ru.wav`** (1 ch, 48000 Hz, 16-bit, 2.402 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -15.39 | -1.41 | +13.97 | +0.000470 | 0 | 796 | 0.690 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`ignat_10_en.wav`** (1 ch, 48000 Hz, 16-bit, 3.809 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -17.80 | -1.41 | +16.39 | -0.000118 | 0 | 157 | 0.086 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+**`ignat_10_ru.wav`** (1 ch, 48000 Hz, 16-bit, 5.749 s)
+
+| ch | peak dBFS | rms dBFS | TP 4x dBTP | crest dB | DC | samples >= 0 dBFS | samples >= -4 dBFS | % >= -4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | -1.41 | -19.23 | -1.41 | +17.82 | +0.000132 | 0 | 386 | 0.140 |
+
+- true peak headroom to a -4 dBTP ceiling: **already at/over the ceiling, limiter must pull 2.59 dB**
+
+json -> E:\GNight\_staging\audio\measurements.json

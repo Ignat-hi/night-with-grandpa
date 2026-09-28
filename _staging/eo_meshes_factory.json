@@ -1,0 +1,107 @@
+[
+  {
+    "Actor": "StaticMeshActor_10",
+    "Label": "SM_FactoryFloor",
+    "Mesh": "/Engine/BasicShapes/Plane.Plane"
+  },
+  {
+    "Actor": "StaticMeshActor_11",
+    "Label": "SM_Wall_N",
+    "Mesh": "/Engine/BasicShapes/Cube.Cube"
+  },
+  {
+    "Actor": "StaticMeshActor_12",
+    "Label": "SM_Wall_S",
+    "Mesh": "/Engine/BasicShapes/Cube.Cube"
+  },
+  {
+    "Actor": "StaticMeshActor_13",
+    "Label": "SM_Wall_W",
+    "Mesh": "/Engine/BasicShapes/Cube.Cube"
+  },
+  {
+    "Actor": "StaticMeshActor_14",
+    "Label": "SM_Wall_E",
+    "Mesh": "/Engine/BasicShapes/Cube.Cube"
+  },
+  {
+    "Actor": "StaticMeshActor_15",
+    "Label": "SM_Machine_0",
+    "Mesh": "/Engine/BasicShapes/Cube.Cube"
+  },
+  {
+    "Actor": "StaticMeshActor_16",
+    "Label": "SM_Machine_1",
+    "Mesh": "/Engine/BasicShapes/Cube.Cube"
+  },
+  {
+    "Actor": "StaticMeshActor_17",
+    "Label": "SM_Machine_2",
+    "Mesh": "/Engine/BasicShapes/Cube.Cube"
+  },
+  {
+    "Actor": "StaticMeshActor_18",
+    "Label": "SM_Machine_3",
+    "Mesh": "/Engine/BasicShapes/Cube.Cube"
+  },
+  {
+    "Actor": "StaticMeshActor_19",
+    "Label": "SM_Machine_4",
+    "Mesh": "/Engine/BasicShapes/Cube.Cube"
+  },
+  {
+    "Actor": "StaticMeshActor_20",
+    "Label": "SM_Machine_5",
+    "Mesh": "/Engine/BasicShapes/Cube.Cube"
+  },
+  {
+    "Actor": "StaticMeshActor_21",
+    "Label": "SM_Barrel_0",
+    "Mesh": "/Engine/BasicShapes/Cylinder.Cylinder"
+  },
+  {
+    "Actor": "StaticMeshActor_22",
+    "Label": "SM_Barrel_1",
+    "Mesh": "/Engine/BasicShapes/Cylinder.Cylinder"
+  },
+  {
+    "Actor": "StaticMeshActor_23",
+    "Label": "SM_Barrel_2",
+    "Mesh": "/Engine/BasicShapes/Cylinder.Cylinder"
+  },
+  {
+    "Actor": "StaticMeshActor_24",
+    "Label": "SM_Barrel_3",
+    "Mesh": "/Engine/BasicShapes/Cylinder.Cylinder"
+  },
+  {
+    "Actor": "StaticMeshActor_25",
+    "Label": "SM_Shelf_NW",
+    "Mesh": "/Engine/BasicShapes/Cube.Cube"
+  },
+  {
+    "Actor": "StaticMeshActor_26",
+    "Label": "SM_Shelf_SE",
+    "Mesh": "/Engine/BasicShapes/Cube.Cube"
+  },
+  {
+    "Actor": "StaticMeshActor_27",
+    "Label": "SM_Pillar_0",
+    "Mesh": "/Engine/BasicShapes/Cylinder.Cylinder"
+  },
+  {
+    "Actor": "StaticMeshActor_28",
+    "Label": "SM_Pillar_1",
+    "Mesh": "/Engine/BasicShapes/Cylinder.Cylinder"
+  },
+  {
+    "Actor": "StaticMeshActor_29",
+    "Label": "SM_Pillar_2",
+    "Mesh": "/Engine/BasicShapes/Cylinder.Cylinder"
+  },
+  {
+    "Actor": "StaticMeshActor_30",
+    "Label": "SM_Pillar_3",
+    "Mesh": "/Engine/BasicShapes/Cylinder.Cylinder"
+  }
+]

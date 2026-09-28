@@ -1,320 +1,247 @@
 # AGENTS.md — Night with Grandpa (Ночь с Дедом)
 
-> Живой документ. Обновляй после каждого крупного шага. Цель — чтобы любой агент (или LO) за 2 минуты понял: что за проект, чем он собран, что уже работает, что осталось.
-
-## 1. Проект в двух словах
-
-Оригинальная хоррор-игра на **UE 5.8** (C++/Blueprints), вдохновлённая FNAF 4 (только петля ночного выживания — сюжет полностью оригинальный, ничего из FNAF не используется). Локация: СССР-стилизованный дождливый парк/фабрика, 1979 год. Антагонист — «Дед»: Stitchwraith-эндоскелет (тонкий металлический каркас) в чёрном капюшоне, с родным лицом деда (фото `antag.png`), натянутым на металлический каркас головы. Мокрое лицо, белые глаза без зрачков, длинная челюсть, шёпот «тс-с-с».
-
-- **Проект:** `E:\GNight\NightWithGrandpa.uproject`
-- **Движок:** **UE 5.8.3**, `++UE5+Release-5.8`, CL **58210709** (`Engine/Build/Build.version`, перечитан 27.09: `MajorVersion 5 / MinorVersion 8 / PatchVersion 3 / Changelist 58210709 / BranchName ++UE5+Release-5.8`). ⚠ ~~Раньше во всех доках стояло «5.8.2» / CL 56702186 — **это устарело**: Launcher обновил движок **2026-09-20**, после чего и README, и GDD, и `BUILD_REPORT.md` не обновляли.~~ **RETRACTED 27.09:** хвост «доки не обновляли» неверен — все три привели к 5.8.3 ещё 25.09 (`README.md:13`, `GDD.md:5`, `BUILD_REPORT.md:1`, `:20`). Сам факт «5.8.2 / CL 56702186 = прошлый движок» остаётся верным. Не пиши «5.8.2».
-- **Локация ассетов:** `E:\GNight` (это НЕ git-репозиторий — просто рабочая директория)
-- **Языки:** RU/EN билингва (44 XTTS-v2 озвучки + синхронные субтитры)
-- **Качество:** «офигеть круто» по подтверждению LO. Серебряных пуль нет — итерации до результата.
-- **Аудит документации:** `Research/DOCS_TRUTH_AUDIT.md` — таблица «утверждение → вердикт → доказательство». Любая новая правка доков обязана сначала доказаться на диске или в логе. Непроверенное = `UNVERIFIED`, не «наверное».
-
-> ### 🔥 Три вещи, которые сегодня сломалось и которые нельзя узнать из кода
+> **Lean entry point.** Orientation, rules, and pointers. Everything else lives in
+> `docs/topic/`. If a fact is not here, it is in a topic file — do not re-derive it.
 >
-> 1. **Масштаб мешей.** Парк авторингован в **метрах** (scale **100**), всё остальное — в
->    **сантиметрах** (scale **1**). Ошибка невидима для mesh-bounds. Правило — **§5**, разбор — §3.1.
-> 2. **`RecastNavMesh` был 144 см против капсулы игрока 164 см** — тихий блокер ИИ. Правило — **§5**.
-> 3. **Сборка после запущенного редактора падает за 0.95 с с нулём ошибок компиляции.** Порядок
->    **kill → build → relaunch** обязателен, скрипт есть — **§6**.
->
-> Таблица состояния по каждому outcome с блокером — `README.md` §1.3. Контракты MCP-инструментов —
-> `README.md` §1.4. Полный разбор сессии — `BUILD_REPORT.md` §0.13.
+> **Rewrite 2026-09-28.** The previous AGENTS.md was 320 lines mixing rules, current state,
+> per-topic reference and retracted claims. It is now **247 lines** of orientation; the detail
+> moved to `docs/topic/` (9 files) with its evidence intact. Nothing was deleted — including the
+> retractions, which are preserved as retractions, not as silence.
+> **Truth audit:** `Research/DOCS_TRUTH_AUDIT.md` · **Retractions:** `docs/topic/known-false-claims.md`
 
-## 2. Tooling (кто чем работает)
+---
 
-### 2.1 Движок и проект
-- **UE 5.8** по пути `C:\Users\Ignat\UE5.8\UE_5.8` — редактор живёт в процессах `UnrealEditor.exe`; **MCP-сервер редактора: HTTP `http://127.0.0.1:8000/mcp`** (запуск редактора с флагами `-ModelContextProtocolStartServer -ModelContextProtocolPort=8000`). Сессии редактора фоновые, редактор держится 90+ минут на сток-часах; при перезапуске MCP сам поднимается. Плагин `AllToolsets` должен быть включён в .uproject.
-  - ✅ **РЕШЕНО 26.09 — почему MCP молчал.** Редактор стартовал, привязывал порт 8000, но **не входил в `FEngineLoop::Tick()`**, а значит не обслуживал HTTP. Причина: `Saved/Autosaves/PackageRestoreData.json` содержал `"RestoreEnabled": true`, и UE пытался восстановить **54 автосохранённых пакета на игровом потоке при старте** и не успевал. Фикс — `"RestoreEnabled": false` (файлы автосохранений не удалены; бэкап оригинала в `_staging/PackageRestoreData.json.orig`). Доказано A/B/A: `true` → reset, `false` → `HTTP 200` + `Mcp-Session-Id`, `true` → reset. Полный разбор с шестью опровергнутыми гипотезами — `Research/MCP_EDITOR_8000_DIAGNOSIS.md`. **Если MCP снова молчит — проверять этот файл первым.**
-- **Компиляция:** MSVC 19.4x `/O2 /GL /LTCG` full LTO через BuildAutomation от Epic (см. `BUILD_REPORT.md`), альтернатива — clang 23 `-O3 + LTO`. Любая правка C++ → LiveCoding или Rebuild → smoke-тест в PIE.
-- **Классы C++:** `GNCharacter`, `GNThreat`, `GNGameUserSettings`, `GNVoiceSubsystem`, `GrandpaNightGameMode`, `GNGameTypes.h`. **Не ломать существующий работающий код** — расширять.
+## 1. The project
 
-### 2.2 Blender 5.2 + blend-ai MCP
-- Blender GUI-инстанс работает постоянно, **blend-ai TCP-сервер на `127.0.0.1:9876`** (зарегистрирован в `~/.pi/mcp.json` как `blend-ai`). Моделирование Деда — только через него.
-- Песочница `execute_blender_code` блокирует `os`, `subprocess`, `open()` — скрипты только на bpy/bmesh/mathutils/math/json. Генерация мешей — примитивами по координатам костей (`pts(bone)` → head/tail_local).
-- Файлы сцены: `E:\GNight\Art\WIP\GN_Endo_v*.blend` (v1 — старые пропорции, v3/v4 — актуальные), рендеры в `E:\GNight\Art\WIP\*.png`.
-- **⚠ АКТУАЛЬНАЯ СЦЕНА — `Art\WIP\GN_Endo_v44.blend`.** На диске **43** `.blend` (не 80): v1…v44 с пропусками, плюс `_join`-варианты (v33, v34). `GN_Endo_v40.blend` (15.09 04:46) — **устарел**: `Research/ARCHITECTURE.md:552` уже 25.09 23:41 называл LIVE `v43`, а v44 новее обоих. ⚠ Точные mtime/размеры — `UNVERIFIED` в этом проходе (нет доступа к метаданным ФС): закрой `Get-Item E:\GNight\Art\WIP\*.blend | Sort-Object LastWriteTime -Descending | Select -First 3`. Отдельно: работа с текстурами глаз/рта дошла до **v45** (`antag_face_4k_v45eyes.png`, `antag_eye_mask_1024_v45.png`), тогда как последний сохранённый `.blend` — **v44**. **`Art\GN_Grandpa.blend` НЕ СУЩЕСТВУЕТ. `GN_Endo_v5.blend` НЕ СУЩЕСТВУЕТ** (ближайшее — `GN_Endo_v5rc1.blend`).
+Original first-person survival-horror game on **UE 5.8.3** (C++ + Blueprints), inspired by
+FNAF 4's night-survival loop only — the story is entirely original and nothing from FNAF is used.
+Setting: a rain-soaked Soviet-styled park and leather factory, 1979. The antagonist is
+**Дед / Grandpa**: a Stitchwraith-style thin metal endoskeleton in a black hood, with his own
+grandfather's face (`antag.png`) stretched over the metal skull. Wet face, white eyes without
+pupils, an over-long jaw, a "тс-с-с" whisper.
 
-### 2.3 Глаза (VLM) — ⚠ СТАТУС ГЕЙТА ИЗМЕНЁН
-> **Правило изменилось 2026-09-25.** `ask-eyes.ps1` / `llama-server` **выведены из роли обязательного гейта изображений.** Оркестратор теперь смотрит рендеры **нативным зрением через инструмент `read`**. Ниже инструмент остаётся **доступным** и описан, но больше не является блокирующей проверкой.
-- Правило LO «use eyes after every iteration» **сильнее и выше любого стенда** — оно выполняется нативным зрением. Не заворачивай рендер в чужой VLM, чтобы «прогнать гейт»: гейт теперь ты.
-- **llama.cpp b10950 CUDA 13.3** в `E:\GNight\.tools\llamacpp\` (`llama-server.exe` + `ggml-cuda.dll` + cudart DLLs).
-- Запуск: `llama-server -m "E:\GNight\.tools\ollama\gguf\Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf" --mmproj "E:\GNight\.tools\ollama\gguf\mmproj-BF16.gguf" -ngl 32 -c 8192 --host 127.0.0.1 --port 8081 --jinja --no-warmup`
-- **Запрос (если всё-таки нужен):** `E:\GNight\.tools\ask-eyes.ps1 -Image <png/jpg> -Prompt "..."` — сам кадрирует (≥1024px длинная сторона, cap 1600), жмёт в JPEG q88, POST в `:8081/v1/chat/completions`, печатает ответ.
-- **⚠ Урок, который стоит сохранить:** первый взгляд qwen3-vl на `viewport_v5` показал мусор — это был **некадрированный вьюпорт** (мелкая модель в углу + случайный ракурс), а не состояние сцены. **Перед ЛЮБЫМ рендером под суд: `view_selected` + MATERIAL shading.** Это правило не устарело вместе с гейтом.
-- **VRAM-политика:** 8GB. UE5 открыт — llama.cpp оффлоадит хвост слоёв в RAM (32/36 на GPU) — работает. Тяжёлый инференс → закрыть UE5.
-- (Ollama оставлена как фолбэк-вариант для текстовых LLM: `E:\GNight\.tools\ollama\` — но vision через ollama НЕ работает в v0.34: Modelfile не поддерживает mmproj. Vision = только llama.cpp.)
+| | |
+|---|---|
+| Project | `E:\GNight\NightWithGrandpa.uproject` |
+| Engine | **UE 5.8.3**, `++UE5+Release-5.8`, CL **58210709** (`Engine/Build/Build.version`) |
+| Toolchain | MSVC 14.44.35207, `/Ox /Ot /GL` + `/LTCG` — **the only working path** (clang is a dead end) |
+| Assets | `E:\GNight` — **this is a git repo** (recovery of authored work, see `.gitignore`'s own header) |
+| Languages | RU/EN bilingual, 44 XTTS-v2 voice lines + synchronised subtitles |
+| Distribution | **For friends, not commercially shipped** (owner, 2026-09-28) — see `docs/topic/licensing-and-provenance.md` |
+| Quality bar | "офигеть круто" per LO. No silver bullets — iterate to result. |
 
+**C++ classes — do not break, only extend:** `GNCharacter` (FP controller, in
+`Source/GrandpaNight/Character/`), `GNThreat` (AI), `GNGameUserSettings`, `GNVoiceSubsystem`,
+`GrandpaNightGameMode`, plus `GNShotDirector`, `GNAudioDirector`, `GNNitCalibration`,
+`GNUIStatics`, `GNSubtitleWidget`, and 8 test files under `Source/GrandpaNight/Tests/`.
 
-### 2.4 Прочие инструменты
-- **MediaPipe venv:** `E:\GNight\.tools\mp-venv\Scripts\python.exe` (mediapipe 0.10.35 — import `from mediapipe.tasks.python import vision`; `.task`-модель в `E:\GNight\.tools\face_landmarker.task`). Использован для 478 лэндмарков antag.png → `Art\WIP\antag_landmarks.txt`.
-- **TTS (XTTS-v2):** 44 строки озвучки в `E:\GNight\.tts\` / `Audio`, стриминг WAV с диска в `GNVoiceSubsystem`. Не перегенерировать без нужды.
-- **Прокси:** `http://127.0.0.1:4444` для всех внешних загрузок (curl -x). GitHub/HF/PyPI работают через него.
-- **HF-токен при необходимости:** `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` (доступ к unsloth-репозиториям).
-- **Subagents:** до **2 параллельных** исследователей максимум (правило LO). Провайдер glm-5.3-free периодически падает с Connection error — реанимировать через resume/steering, при повторных фейлах делать работу в основном потоке.
+---
 
-### 2.5 Целевые железные таргеты и качественные тиры (заданы LO 2026-09-25)
-> Каждый таргет должен уметь **разные рендереры**, а не один рендерер с разными галочками.
+## 2. Hard rules
 
-| Таргет | CPU | GPU | VRAM | Что включено | Апскейл |
-|---|---|---|---|---|---|
-| **Ultra** | 2700X Plus | RTX 5080 | 16 ГБ класс | `sg.*@3` + ResQual 100. Nanite + Lumen HW-RT + VSM + HW-RT тени/отражения + DLSS SR/RR + **DLSS FG (MFG)** | DLSS Quality/Ultra |
-| **High** | R7 5700X3D | RTX 5070 | 8 ГБ класс | `sg.*@3`. То же + DLSS FG (Ada/Blackwell — доступен) | DLSS Balanced |
-| **Medium** | i5-12400F | RTX 4060 | 8 ГБ | `sg.*@1`. Nanite + Lumen (Irradiance Volume) + VSM, **без FG**, RT-тени ниже | DLSS SR/RR |
-| **Low** | i5-12100F | **GTX 1080** | 8 ГБ | ⚠ **НЕ ЗАПУСТИТ ЭТОТ БИЛД** (Pascal SM 5.1, а кук только SM6). `sg.*@0` = пол для SM6-железа без RT | TSR |
-| **Reference (dev)** | i7-12700 | RTX 3070 | 8 ГБ | Ampere: Nanite + Lumen HW-RT + VSM работают, **FG недоступен**. `sg.*@2` — **дефолт** | DLSS SR/RR *(когда плагин появится)* |
+### 2.1 🚀 RUN 8 AGENTS IN PARALLEL, EVERY WAVE
 
-**⚠ ЗАЯВЛЕННЫЙ LOW-ТАРГЕТ НЕ ЗАПУСТИТ ЭТОТ БИЛД. Это не «низкие настройки», это тупик.**
+> **Owner rule, permanent, 2026-09-28.** Supersedes the earlier "max 2 subagents" and the
+> intermediate "8 in one turn" wording. This is now the default shape of every wave of work.
 
-LO задал Low = `i5-12100F + GTX 1080`. GTX 1080 = Pascal = **SM 5.1**, а проект **варит только SM6**: `Config/DefaultEngine.ini:15` явно делает `-D3D12TargetedShaderFormats=PCD3D_SM5` / `+…PCD3D_SM6`, и `:17` убирает D3D11 SM5. **Никакой конфиг это не обойдёт** — нужен либо отдельный SM5-коук, либо смена таргета LO. Нет также Nanite, Lumen, VSM, HW-RT и DLSS (нужны RT-ядра). **Разбор: `Research/SCALABILITY_TIERS.md` §1 (Agent 2, 25.09).**
+1. **All 8 launch in a single wave, together.** Not 8 staggered, not "4 then 4". One wave,
+   one batch. The main thread continues its own task in parallel with them.
+2. **STRICT single-owner file paths per agent. Two agents must NEVER write the same file.**
+   Ownership is not ceremony — it is the whole rule. This has already failed twice in this
+   project:
+   - two agents concurrently edited `GNCharacter.*` and `GrandpaNightGameMode.*`;
+   - a PowerShell batch edit collapsed a nested array and destroyed two test files.
+   Each agent's brief must name the exact paths it owns, and the orchestrator must reject any
+   brief with an overlapping path before launching. Read-only lanes (research, audit,
+   web-verification) are the default; a write lane must justify its file list.
+3. **Exactly ONE editor lane per wave.** The Unreal editor is a single shared resource and
+   **UBT refuses to run while it is open**. The editor lane therefore owns **the build OR the
+   editor, never both in the same wave.** No second agent may touch the editor, MCP `:8000`,
+   UBT, or `Config/`.
+4. **Build-green gates the editor.** Do not open the editor on a broken build. Order is
+   always **kill → build → relaunch** (see §2.3). A failed build ends the editor lane; it does
+   not escalate into "let me try it in the editor anyway".
+5. **No agent abandons a lane.** If a provider fails (429, empty cold-start, connection
+   error), revive it through resume/steering, or **serialise** the remaining work. Silently
+   dropping the lane is a failure; finishing the work serially is a legitimate fallback.
+6. **One web-verification agent per wave, mandatory.** Not "search the internet a bit" — each
+   claim gets a link to a primary source, confirming or refuting the other agents' findings.
+7. **Read-only by default.** Agents do not touch the editor, MCP, the build, or project files
+   unless their brief says so. The editor's PID belongs to the main thread.
+8. **Every agent returns `file:line` / log-line citations** and marks anything it cannot check
+   as `UNVERIFIED` rather than guessing.
+9. **Update the todo list after EACH agent finishes**, not at the end of the wave.
 
-**Что реально сделано 25.09** (Agent 2, конфиг): `Config/DefaultScalability.ini` (11 групп `sg.*` × @0..@3) + `Config/DefaultDeviceProfiles.ini` (`Windows_D3D12` / `WindowsEditor_D3D12`). Раскладка: `0` = Low-пол для **SM6-железа без RT-ядер** (GTX 1660 / RTX 2050 класс: TSR, CSM 512, Lumen выкл, пул 400 МБ, фолиаж 0.2) · `1` = Medium · `2` = **Reference, дефолт на этом боксе** · `3` = High и Ultra. Валидация: 650 ключей, 0 невалидных, 7 меж-уровневых (честно раскрыты в файле).
+### 2.2 📏 Units and actor scale
 
-**Апскейлер — TSR, не DLSS.** `EAntiAliasingMethod` (`SceneUtils.h:44`) не имеет DLSS-члена: `AAM_None 0, AAM_FXAA 1, AAM_TemporalAA 2, AAM_MSAA 3, AAM_TSR 4, AAM_SMAA 5`. **TSR обязателен как база** — DLSS включается *поверх* него через `r.TemporalAA.Upscaler=1`, а не отдельным членем перечисления (`DefaultEngine.ini:345-347`, комментарий со ссылкой на `DLSSUpscalerModularFeature.cpp:300-302`: «The TSR is required for the DLSS»). ~~Плагина DLSS в инсталле нет.~~ **RETRACTED 27.09** — плагин стоит в `E:\GNight\Plugins\DLSS` (`log:2750`, `:2764`); см. §2.6. TSR не требует RT-ядер, поэтому он же остаётся правильным выбором для no-RT-пола.
-### 2.6 NVIDIA-стек: что достижимо, а что нет (проверено 2026-09-25, **перепроверено 27.09 по свежему бутлогу**)
+1. **1 UE unit = 1 cm. Always.** `2.2 m` → `220`, never `2.2`.
+2. **Park meshes are authored in METRES and must sit at actor scale 100**: `SM_Ground_Park_Geo`,
+   `SM_ParkWall`, `SM_Gazebo`, `SM_Carousel`. Do not "normalise" them to 1.
+3. **Everything else is authored in CENTIMETRES at scale 1**: factory, tower, house, all
+   `gap_props`, all imported Poly Haven and ambientCG meshes.
+4. **Mesh bounds do not check scale.** The error exists only *relative to actor scale* and is
+   only visible next to an object of known size. Acceptance step: place the new mesh beside
+   the player capsule (164 cm) or a factory wall (9 m) and look.
+5. **Never "fix" scale by reading bounds and dividing.** That mistake is already documented
+   at `Research/ground_checkerboard_root_cause.md:9-12`: ground read as 120 was treated as
+   120 m, "fixed" to 1, and collapsed to 1.2 m.
 
-| Фича | Статус | Доказательство |
-|---|---|---|
-| **Reflex** | ✅ **работает сейчас** | `t.Streamline.Reflex.Enable=1` + `t.Streamline.Reflex.Mode=1` (`DefaultEngine.ini:441-442`), плагин `StreamlineReflex` смонтирован (`log:416`), хуки зарегистрированы (`log:2832`, `:2844`), `lowLatencyAvailable=1` (`log:2842`). ⚠ Префикс — **`t.`**, не `r.`; `r.Streamline.Reflex.*` — namespace старого Epic-плагина, в этом инсталле не существует |
-| **DLSS SR** | ✅ **достижимо и работает** | `E:\GNight\Plugins\DLSS` v8.8.0 (`log:543`); `Set CVar` на `r.NGX.DLSS.*` (`log:650-654`); `log:2813` `DLSS-SR=1` |
-| **DLSS RR** | ✅ **работает** | `r.NGX.DLSSRR.Preset=6` (`DefaultEngine.ini:375`); `DenoiseMode=DLSSRR` в реально созданной фиче (`log:3643`) |
-| **DLSS FG** | ❌ и на 3070/4060 | Ada/Blackwell only. `log:1593` `SupportedFeatures = kFeatureReflex (3), kFeatureDeepDVC (5)` — `kFeatureDLSS_G` в списке нет |
-| **Multi Frame Gen** | ❌ | Blackwell-эксклюзив |
-| **SER / LSS** | ❌ на Ampere | Бутлог: `NVIDIA Shader Execution Reordering NOT supported!`, `LSS not supported on this device.` |
-| **NVIDIA Image Scaling (NIS)** | ✅ **плагин установлен** | `E:\GNight\Plugins\NIS` v8.8.0 / EngineVersion 5.8.0; в списке загруженных плагинов `log:2388`. ⚠ Не хватает не технологии, а строки в меню: ни одной `r.NIS*`-cvar ни в одном ini, ни одной строки в `GNGameUserSettings` | нужен один вызов `UPNISLibrary`. **Единственный честный апскейлер Low-тира** — не требует ни RT-, ни Tensor-ядер |
-| **DeepDVC** | 🟡 загружен, не настроен | `StreamlineDeepDVC` в списке плагинов, `log:2545`; ни одной cvar от проекта | **Оставить выключенным** — контента, который бы им двигал, нет |
-| **FSR** | ❌ **отсутствует в билде движка целиком** | Ни плагина, ни `r.FidelityFX.*`. `IsFSRAvailable()` → false, три строки FSR в `GNGameUserSettings.h:130-132` **мертвы по замыслу** |
-| **NRD** | 🟡 интерфейс есть, сам NRD не скомпилирован | `r.PathTracing.Denoiser.Name` по умолчанию `NNEDenoiser`, а help-текст прямо говорит, что это имя, **регистрируемое denoiser-плагином**. ⚠ `r.Lumen.Intersight` и `r.RayTracing.Denoiser` **в UE 5.8 не существуют** — не писать их ни в один ini |
-| **MegaLights** | 🚧 **выключен на старте** | C++-дефолт `0`; ini-строка убрана 26.09 как пин `0x04`; `Set CVar [[r.MegaLights.EnableForProject…]]` в логе **нет вообще**. ⚠ **Помечает: «requires Hardware Ray Tracing, and does not support Directional Lights»** — а дождливое небо и есть directional light, то есть ключевой сценарий фичи здесь неприменим | включается только из класса настроек (`GNGameUserSettings.cpp:1200`) |
-| **Virtual Shadow Maps / RT-тени** | 🚧 **выключены на старте** | C++-дефолт `0` у обоих, ini-строки убраны 26.09. Бюджет страниц VSM **уже выставлен на 4096** (`log:964`), то есть платится за то, что не работает. ⚠ `rt_evidence.md:80` («RT-тени живы») — устарело, это было до удаления строки | включаются из класса настроек; ⚠ `DefaultDeviceProfiles.ini:278-280` утверждает, что VSM в `sg.*`-группах — **это неверно, grep даёт 0 совпадений** |
-| **NVIDIA Image Scaling / всё прочее из кита** | — | — | — |
+Full detail: `docs/topic/levels-and-art.md`.
 
-**Доказательство работоспособности — бутлог, дословно** (`Saved/Logs/NightWithGrandpa.log`, сессия 2026-09-26 19:03):
-```
-543: LogDLSSBlueprint: Loaded DLSS-SR plugin version 8.8.0-NGX310.9.1
-650: LogConfig: Set CVar [[r.NGX.DLSS.Enable:1]]
-651: LogConfig: Set CVar [[r.NGX.DLSS.Preset:12]]
-652: LogConfig: Set CVar [[r.NGX.DLSSRR.Preset:6]]
-653: LogConfig: Set CVar [[r.NGX.DLSS.DenoiserMode:1]]
-654: LogConfig: Set CVar [[r.NGX.DLSS.BuiltInDenoiserOverride:0]]
-2813: LogDLSS: NVIDIA NGX DLSS supported DLSS-SR=1 DLSS-RR=1
-3643: LogDLSSNGXRHI: Creating NGX DLSS Feature … NGXDLSSPreset=Preset L(12),
-       NGXDLSSRRPreset=Preset F(6), NGXPerfQuality=DLAA(5), DenoiseMode=DLSSRR
-```
-⚠ **Прежние строки 614-616 и «плагин за логин-гейтом» были верны только 74 минуты.** Плагины NVIDIA поставлены 25.09 в **22:49-22:50**, а процитированный бутлог — от **21:35:41**, то есть **до** их установки (`Research/ARCHITECTURE.md:721-726`). Одна ошибка с таймстампом была размазана по девяти строкам в четырёх доках.
+### 2.3 🔨 Build order is not optional
 
-⚠ **`deferred - dummy variable created` НЕ означает «мёртвый cvar».** Строка буквально значит «запись отложена» — значение и его `SetBy`-приоритет хранит dummy и переносит на реальный cvar при регистрации (`ConsoleManager.cpp:3326-3346`). Cvar плагина не зарегистрирован, пока модуль плагина не загрузился, а это происходит **после** прохода `[SystemSettings]` — то есть **любой** cvar плагина в этом проекте логировал `deferred` и потом работал. Собственное доказательство из того же бутлога: `t.Streamline.Reflex.Enable` — `log:659-660` пишет `deferred`, а `log:2842` доказывает, что Reflex включился. Обратная сторона: `Set CVar` пишется **только при изменении** (`ConfigUtilities.cpp:388`), поэтому cvar, уже держащий целевое значение, не логируется вовсе. **Бутлог не может установить состояние cvar ни в одну сторону.** Единственный корректный метод — `SearchCVars <name>` в консоли редактора (даёт значение и `ECVF_SetBy`). Разбор: `Research/UI_SPEC.md:39`, `Research/ARCHITECTURE.md` §8.1, `Research/FOR_RESEARCHER.md` REFUTED-1.
+A live `UnrealEditor.exe` holds the Live Coding mutex. Any UBT run after it **fails in under
+a second** with `Unable to build while Live Coding is active`, `Failed (OtherCompilationError)`,
+and **zero compile errors**. Nothing is wrong with the code.
 
-**RTX Kit 2026.3:** ⚠ **`UNVERIFIED` — на этой машине НЕ НАЙДЕН.** Инструкция утверждала «установлен, 44 ГБ». Поиск `C:\` (глубина ≤2), `C:\Program Files\NVIDIA Corporation`, `C:\ProgramData`, `E:\` не дал ни одной папки `RTX Kit`. Установленное NVIDIA-присутствие = Nsight Compute 2025.1.0 / Nsight Graphics 2026.3.1 / Nsight Systems 2024.6.2 + 2026.4.1 / NVIDIA App / Texture Tools / FrameViewSDK. **Не утверждай, что RTX Kit стоит, пока не найдёшь папку и не покажешь её содержимое.** Если он и есть — это *research bundle* нейро-рендеринга, а **не** плагин DLSS: ~~плагин живёт за логин-гейтом `developer.nvidia.com/dlss-plugin`, а GitHub-репозитории NVIDIA/DLSS-*-Unreal-Engine отдают 404~~ **RETRACTED 27.09** — плагин живёт в `E:\GNight\Plugins\` и никакого аккаунта NVIDIA не требовал (`log:2750` `PluginBaseDir E:/GNight/Plugins/DLSS`, `:2764` `nvngx_dlss.dll found`, `DefaultEngine.ini:308-311` с именем пакета `2026.09.15_UE5.8_DLSS4.5Plugin_v8.8.0.zip` и SHA256). Карта внедрения: `Research/rtx_kit_ue58_adoption_map.md` — ✅ **ГОТОВА 27.09, 846 строк, §3–§7 заполнены.**
-> ⚠ **SUPERSEDED 27.09 (помечено, не удалено):** строка раньше читалась «в работе, скелет 2.5 КБ, §3/§4/§5/§6/§7 пустые». **Это неверно.** Карта теперь несёт: таблицу вердиктов по **каждому** тумблеру настроек — **14 WORKS · 1 SILENTLY IGNORED · 4 NOT IMPLEMENTED** (§4.2), аудит отсутствия кита на машине, вердикт по тому, что «Lumen software fallback» означает в 5.8.3 (это (b) — Lumen остаётся методом GI, меняется только трассировка), полный инвентарь **7** краш-бандлов с колонками `RHI.DRED` / `RHI.Aftermath`, VRAM-цифры, колонку по каждому из четырёх таргетов LO, и **собственный реестр из 14 `UNVERIFIED`** (§9). Три факта оттуда, которых не было в доках: **NIS-плагин установлен** (`E:\GNight\Plugins\NIS`), **VSM / RT-тени / MegaLights выключены на старте** (C++-дефолт `0`, ini-строки убраны 26.09), и **бокс грузится на `sg.*@3`**, а не на Reference `@2`, заявленном в device profile.
+**Order: kill → build → relaunch.** `E:\GNight\_staging\rebuild_and_launch.ps1` already does
+exactly this (`:9-10` kills and waits 6 s, `:14` builds, `:24-32` re-arms
+`PackageRestoreData.json`, `:35-51` relaunches and polls for a real HTTP 200).
+**Run the script. Do not hand-roll a UBT invocation after it.**
 
-⚠ **Ещё одна устаревшая Research-строка, которую я не могу починить из этой линии:** `Research/SCALABILITY_TIERS.md:279-282` до сих пор утверждает как живое правило *«Anything matching `deferred - dummy variable created` is dead»* — то есть ровно то правило, которое RETRACTED выше. Правильная версия есть в `Research/SCALABILITY_AUDIT.md:98,200`. Это Research-файл, редактировать его в этой линии нельзя; **при чтении `SCALABILITY_TIERS.md` §… строку :282 считай опровергнутой** и сверяйся с §2.6 выше.
+Full detail and the log evidence: `docs/topic/build-and-toolchain.md`.
 
-**HDR-панель:** на машине **два** дисплея (`\\.\DISPLAY1` 1920×1080 GSM/LG TV, `\\.\DISPLAY2` 1920×1080 ACR/Acer KG271), `bUseHDRDisplayOutput=False`. ⚠ Утверждение «оба не поддерживают HDR на уровне EDID» — **`UNVERIFIED`**: WMI отдал `NO DESCRIPTOR` на обоих, сырой EDID с машины не читается. Косвенно `WmiMonitorListedSupportedSourceModes` не показывает HDR-режимов, KG271 — модель 2016 г. Но **LG-панель исключить нельзя**. Проверка — 2 минуты в Параметры→Дисплей. **Пока не проверено, калибровка нитов непроверяема на этом железе — это пробел верификации, а не фича.**
+### 2.4 🧭 Navmesh agent — corrected rule
 
-## 3. Что уже сделано (не потерять!)
+**The live value was 144 / 35**, and 144 is the *engine* default
+(`Engine/Source/Runtime/Engine/Private/AI/Navigation/NavigationTypes.cpp:26-27`:
+`FallbackAgentRadius = 35.f`, `FallbackAgentHeight = 144.f`), so **no agent value was ever
+serialised on either `RecastNavMesh`**. It ran shorter than the player's 164 cm capsule — a
+silent AI blocker that presents as "the AI is dumb": no error, no log line, no assert.
 
-### 3.1 Код и уровни
-- D3D12 SM6 + Agility SDK грузятся. **Формулировка про стабильность исправлена: стабильно ПОСЛЕ стартовых крашей 14.09, а не «крашей не было».** В `E:\GNight\Saved\Crashes\` лежат **7 реальных бандлов, а не 6** (пересчитано 27.09 вечером: `glob Saved/Crashes/*/CrashContext.runtime-xml` → ровно 7), разобранных по `CrashContext.runtime-xml`:
+**The correct authored value is 44 / 192**, matched to `BP_Threat`'s collision capsule
+(`Source/GrandpaNight/GNThreat.cpp:44` `InitCapsuleSize(44.0f, 96.0f)` → 44 r / 192 h).
 
-| Время | `CrashType` | Сообщение / артефакт |
-|---|---|---|
-| 14.09 02:27 | `Crash` | `EXCEPTION_ACCESS_VIOLATION` чтение `0x0b8` |
-| 14.09 02:38 | `Assert` | `Fatal error: PipelineStateCache.cpp] [Line: 730]` |
-| 14.09 02:51 | **`GPUCrash`** | `D3D12.0.2026.09.14-02.51.07.nv-gpudmp`, `D3DDeviceRemovedReason -2005270522` |
-| 14.09 03:02 | `Crash` | `EXCEPTION_ACCESS_VIOLATION` чтение `0x0` |
-| 14.09 03:14 | **`GPUCrash`** | `D3D12.0.2026.09.14-03.14.52.nv-gpudmp`, `-2005270522` |
-| 15.09 10:07 | `Ensure` | `InvocationList[ CurFunctionIndex ] != InDelegate` — `ScriptDelegates.h:1551` |
-| **26.09 05:03** | **`Assert`** | **седьмой, новый; единственный после 15.09** |
+**The correct config location is `[/Script/NavigationSystem.NavigationSystemV1] SupportedAgents`.**
+`ARecastNavMesh` has **no `SupportedAgents` property at all** — writing one there produces two
+lines of silent no-op that read like a fix. The only nearby `SupportedAgents` is an
+agent-*index selector* on `ANavMeshBoundsVolume` (`NavMeshBoundsVolume.h:22`), a different
+thing entirely. And `RecastNavMesh.cpp:4246` says outright:
+*"Changing AgentRadius directly on RecastNavMesh instance is unsupported. Please use
+Project Settings > NavigationSystem > SupportedAgents to change AgentRadius."*
 
-  > ⚠ **Правка 27.09 — седьмой бандл меняет диагноз, а не только счёт.** В нём
-  > `RHI.DRED=true`, тогда как **оба** GPU-дампа сняты **с Aftermath, но без DRED**
-  > (`RHI.DREDHasBreadcrumbData=false`) — именно поэтому нет command-list breadcrumbs и истории
-  > аллокаций, и причина не установлена за 12 дней. Старое утверждение «DRED никогда не
-  > включался» — **неверно**; верно, что **два дампа, которые решили бы вопрос, сняты до того, как
-  > DRED включили**, и что последующая сессия его включила и не упала.
-  > Оба дампа читаются как **`DEVICE_HUNG`** (`-2005270522` = `0x887A0006` как unsigned 32-bit), а
-  > не как page fault. ⚠ **Ни один не декодирован — и это теперь две команды в две минуты**:
-  > декодер, который считали отсутствующим 11 дней, установлен —
-  > `C:\Program Files\NVIDIA Corporation\Nsight Graphics 2026.3.1\host\windows-desktop-nomad-x64\nv-aftermath-format.exe`
-  > (`-j` для JSON). Это **самый высокий по ценности и самый неблокированный** следующий шаг во всём
-  > проекте. `Ensure` от 15.09 закрывается гардом `IsAlreadyBound` (`GNThreat.cpp:51-57`), который
-  > **скомпилирован 25.09, но не проверен в PIE** (`BUILD_REPORT.md` §1.3). 17-часовая сессия из
-  > `rt_evidence.md` §45/§73 реальна, но началась **после** GPU-крашей.
-- `GNCharacter` (FP-контроллер), `GNThreat` (AI), `GNGameUserSettings`, `GNVoiceSubsystem` — работают. DefaultGame.ini GameFeatureData fix применён; 25.09 добавлен `GameUserSettingsClassName` (без него `GetGNSettings()` был `nullptr`). ⚠ **`GNCharacter` лежит в подпапке `Source/GrandpaNight/Character/`, а не в корне `Source/GrandpaNight/`** — агент, грепающий `Source/GrandpaNight/*.cpp`, его не найдёт (проверено 27.09).
-- ✅ **УПРАВЛЕНИЕ ЗАБИНДЕНО (исправлено и проверено в PIE 26.09, строки пересчитаны 27.09).** Старое утверждение «в PIE нельзя ходить» было **неверным по причине, которую никто не нашёл**: actions создавались в `BeginPlay`, а `SetupPlayerInputComponent` (где идёт `BindAction`) вызывается движком **раньше** — порядок `Constructor → PawnClientRestart → SetupPlayerInputComponent → BeginPlay`. Все 7 биндов регистрировались против `nullptr`. Исправлено: создание в конструкторе, `InitializeInputBootstrap()` через `CreateDefaultSubobject` (`NewObject` в конструкторе — hard fatal, `UObjectGlobals.cpp:4880`). **Проверено на живом PIE-пешке:** все 7 actions + `GNRuntimeIMC` не-null. Осталась непроверенной только доставка синтетических клавиш в PIE-вьюпорт (`SlateInspector` шлёт в окно редактора, не в игровое).
-  > ⚠ **Все номера строк в `README.md` §3 были на 20 ниже реальных и 27.09 пересчитаны.**
-  > Правильные: `GNCharacter.cpp:130` (вызов `InitializeInputBootstrap`), `:171` (создание IMC),
-  > `:180-186` (7 actions), `:188-207` (раскладка клавиш), `:229` (`AddMappingContext`),
-  > `:535` + `:541-550` (`SetupPlayerInputComponent` и 10 `BindAction`). Значения были верны всегда —
-  > неверны были ссылки. Полный список расхождений по трём файлам — `BUILD_REPORT.md` §0.13.8.
-  > **`E` не забиндинен** — `EKeys::E` не встречается в файле ни разу; **`Space` — прыжок** (`:207`).
-- ⛔ **⚠ ИНВЕНТАРЬ `Content/` ПЕРЕСЧИТАН 27.09 ВЕЧЕРОМ: 72 `.uasset`, а не 13 и не 62.** `Content/Art/Factory/` **СУЩЕСТВУЕТ** и содержит **10** фабричных мешей (`SM_Factory{Wall,Shelf,Machine,Floor,Column}` в базовой и `_v2` форме) + `defaultMat`. **Это закрывает блокер №1** из §4. Остальное содержимое: `GN_Character/` 21 · `Art/PH_Props/` 10 · `Art/PH_Industrial/` 10 · `Art/Park/` 5 · `Art/AC_MetalPlates006/` 5 · `Art/AC_Concrete002/` 5 · `Art/AC_Asphalt002/` 5. **Ноль аудиоассетов — это не меняется**, все 72 файла это меши, материалы и текстуры. ⚠ **Что осталось открытым:** на какую форму (базовую или `_v2`) указывают актёры карты и остались ли в ней ссылки на отсутствующие пакеты — `UNVERIFIED`, команда в `BUILD_REPORT.md` §0.13.9 item 2. Раскладка по папкам — `BUILD_REPORT.md` §0.13.1.
-- ⛔ **ПРАВИЛО ЕДИНИЦ И МАСШТАБА (записано 27.09 как правило проекта, §5).** Парк авторингован в **МЕТРАХ** и стоит на actor scale **100**; фабрика, башня, дом, `gap_props` и все импорты — в **САНТИМЕТРАХ** и стоят на scale **1**. При scale 1 стены парка были **2.2 см**, беседка **5.06 см**, карусель **5.40 см**; при scale 100 колонны фабрики были **160 м** и полки **36 м** внутри 9-метрового здания. **Bounds-меша это не видно** — меш правильный, ошибка существует только относительно actor scale. ⚠ Счётчики «27 фабричных / 19 парковых» **подтвердить не удалось**: в текущем бутлоге нет ни одного диспатча `set_actor_transform`, потому что все MCP-вызовы ушли через `execute_tool_script`, чьи аргументы не логируются. Скриншот-подтверждение есть: `_staging/shots/park_scale100.png`.
-- ⛔ **ОБА `RecastNavMesh` БЫЛИ НИЖЕ КАПСУЛЫ ИГРОКА — `AgentHeight 144` против капсулы 164.** Значений агента на актёрах **не было сериализовано никогда**, оба уровня шли на дефолт класса UE (radius 34, height 144, step 45, climb 40); экспортный блок `RecastNavMesh-Default` в `L_ParkNight.umap` содержит ровно один float32 в диапазоне 1–1000 (`32.0`) и ни одного 34/35/144/190 (`_staging/navmesh/NAV_VALIDATION.md:563-566`). Оба переведены на **190**. **Общий урок: навмеш-агент короче пешки — это тихий блокер ИИ, который выглядит как «ИИ тупой»**, без ошибки, без строки в логе, без assert'а. Полный разбор и ещё **четыре открытых дефекта навмеша** (главный — бокс дома упирается в z 700 против лестницы в 900, то есть хребет уровня вне навмеша) — `README.md` §1.2 и `NAV_VALIDATION.md` §11.
-- Уровни: **2 из 4 реально существуют** — `Content/GrandpaNight/Maps/L_ParkNight.umap` (103 678 Б) и `L_FactoryNight.umap` (75 180 Б). `L_TowerNight` и `L_HomeDawn` **не существуют как `.umap` вообще**.
-  - ✅ **Правка 27.09 вечером: «весь уровень — грейбокс» снято как факт в обе стороны, и опора стала тоньше.** За день в `Content/` легли 5 мешей парка, 20 пропов Poly Haven, 3 набора материалов ambientCG, наложен материал земли и починен масштаб, поэтому `park_native.png` от 26.09 **теперь предшествует всем этим изменениям на 20 часов и не доказывает ничего про текущее состояние**. `Research/.actors_raw.txt` датирован **15.09**, на 12 дней раньше последнего сохранения карты, и `RESEARCH_INDEX.md:120` независимо помечает его «Wrong». Закрыть можно двумя шагами: **(1)** открыть глазами `_staging/shots/park_scale100.png` и `park_D_sky.png`; **(2)** снять свежий ростер актёров **после** нового сохранения `L_ParkNight` — `list_actors` через MCP `:8000`. **До этого ни «весь уровень — грейбокс», ни «уровень не грейбокс» не цитировать как факт.** В любом случае арт-проход (#10) нужен независимо от этого вердикта.
-  - ⛔ **Что точно не сделано и не будет сделано само:** **в парке нет ни одного дерева** (в 72 файлах `Content/` нет ни одного фолложного меша), **небо парка не измерено** (`UNVERIFIED`; ближайшие цифры — EV100 1, mean 22.8, 36.8 % crushed от 26.09, до всего сегодняшнего), **интерьер фабрики не измерен** (тогда 1.5 % crushed, тоже до арт-прохода), и у фабрики **не закрыт дефект щели пола**: стены на `x/y = ±6000`, земля покрывает только `±3000`, то есть **~30 м непокрытого периметра** (`BUILD_REPORT.md` §0.8). Таблица состояния по каждому outcome — `README.md` §1.3.
-  - ⛔ ~~**ВЕСЬ УРОВЕНЬ — ГРЕЙБОКС (доказано скриншотом 26.09).** `Research/rt_evidence.md` §7 фиксировал только world-origin; **полная картина хуже**. Скриншот `E:\GNight\_staging\shots\park_native.png` (753×544, снят через MCP `CaptureViewport`) показывает: шахматный пол шаблона UE, три **движковых плейсхолдера** — `SM_BUSH_0 @(18,0,1)`, `SM_BUSH_1 @(9,16,1)`, `LAMP_0 @(10,10,7)`, и одну точечную лампу. Ни стен, ни реквизита, ни Megascans, ни Nanite-деталей. Кадр выжжен в оранжевый до клиппинга. **Goal 4 («4 уровня, no greybox») НЕ ВЫПОЛНЕН.** Любой текст вида «построен, не грейбокс» / «art pass готов» — ложь.~~ **⚠ СУПЕРСЕДЕД 27.09 ВЕЧЕРОМ (помечено, не удалено).** **Скриншот, на котором стоит это утверждение, теперь на 20 часов старше всех изменений уровня** — за день легли 5 мешей парка, 20 пропов Poly Haven, 3 набора материалов ambientCG, наложен материал земли и починен масштаб. Он остаётся верным **для 26.09** и не говорит ничего о текущем состоянии. **Формулировка «Goal 4 не выполнен» тем более верна** (2 уровня из 4 не существуют), но **обоснование сменилось**: не «весь уровень — грейбокс», а «уровень не проверен, и блокер не в арте, а в двух отсутствующих картах». Правильный статус — строка выше.
-  > ⚠ **27.09 — статус понижен до `UNVERIFIED` В ОБЕ СТОРОНЫ** (строка 33 `Research/docs_truth_consolidation_2026-09-27.md`). У утверждения выше **нет артефакта, проверяемого с диска**: единственный опорный файл по мировому началу — `Research/.actors_raw.txt`, датированный **15.09**, то есть на 12 дней старше последнего сохранения карты; `Research/RESEARCH_INDEX.md:120` независимо помечает его «Wrong». Скриншот `park_native.png` **файл-факт — существует** (проверено 27.09, в каталоге `_staging\shots\`), но в этом проходе я его **не открывал**, поэтому не могу ни подтвердить, ни опровергнуть ни шахматный пол, ни список плейсхолдеров. **Закрыть можно двумя шагами:** (1) открыть `E:\GNight\_staging\shots\park_native.png` глазами; (2) снять свежий ростер акторов **после** нового сохранения `L_ParkNight` — `Get-Content E:\GNight\Research\.actors_raw.txt` (свежий дамп) либо `list_actors` через MCP `:8000` на открытой карте. **До этого ни «весь уровень — грейбокс», ни «уровень не грейбокс» не цитировать как факт.** В любом случае арт-проход (#10) нужен независимо от этого вердикта.
-  - ✅ **Инвентарь карт, перепроверен 27.09 рекурсивным поиском `Content\**\*.umap` — ровно 2 файла, оба под `GrandpaNight\Maps\`:**
-    | Файл (реальный путь) | Размер | Статус |
-    |---|---|---|
-    | `E:\GNight\Content\GrandpaNight\Maps\L_ParkNight.umap` | 103 678 Б *(самоотчёт, `UNVERIFIED` — нет инструмента метаданных)* | рабочая карта, на неё указывает `GameDefaultMap` |
-    | `E:\GNight\Content\GrandpaNight\Maps\L_FactoryNight.umap` | 75 180 Б *(самоотчёт, `UNVERIFIED`)* | рабочая карта |
-  - ~~⚠ **Странный дубль:** `Content/L_ParkNight.umap` (41 103 Б, 13.09) лежит в корне `Content/`, а рабочая карта — `Content/GrandpaNight/Maps/L_ParkNight.umap` (103 678 Б). `GameDefaultMap` указывает на правильную. Решение об удалении — за LO.~~ **ФАКТ ОПРОВЕРГНУТ 27.09 (строка 31):** рекурсивный поиск `Content\**\*.umap` даёт **ровно 2 файла**, оба под `GrandpaNight\Maps\`. **Никакого `.umap` в корне `Content\` нет** — файл, вероятно, уже удалён. Утверждение «41 103 Б, 13.09, дубль» было **независимо «подтверждено»** в `Research/DOCS_TRUTH_AUDIT.md:43,67,194`; это подтверждает только несуществующий файл. **Ничего удалять не нужно; вопрос закрыт.** Закрыть размеры: `Get-Item E:\GNight\Content\GrandpaNight\Maps\*.umap | Select Name,Length,LastWriteTime`.
-- 44 голосовые линии XTTS-v2 RU/EN + субтитры готовы на диске; стримятся как PCM 48 кГц/16 бит/моно и **никогда не импортируются в UE** (см. `GNVoiceSubsystem.cpp:25`).
+**Rule:** author agent values in `NavigationSystemV1 > SupportedAgents`, re-bake after any
+art pass, and verify with `showdebug navigation` in PIE.
+Full derivation: `docs/topic/ai-and-npc.md`.
 
-### 3.2 Дед (антагонист) — Blender
-- **Арматура GN_Endo:** 24 кости (root/pelvis/spine_01-03/neck/head/jaw + .L/.R clavicle/upperarm/forearm/hand/fingers/thigh/shin/foot), рост ~1.82м, пропорции выверены после аудита (руки 0.80м, голова уменьшена до ~7 голов фигуры).
-- **Металлическое тело:** ~55 мешей-примитивов (пруты/суставы/кольца рёбер/пельвис-пластина/крюки сапожника) — все rigid parent к костям (parent_type=BONE).
-- **Челюсть:** кость jaw перевёрнута правильно (голова у виска (0,-0.062,1.735), хвост у подбородка), ChinPlate/JawRod следуют.
-- **Лицо:** маска GN_FaceMask — грид 30×38 из 478 MediaPipe-лэндмарков antag.png, UV попиксельные (0..1 по bbox лица), глубина из z-канала. Материал GN_Face с текстурой antag.png (1080×1080, из файла `E:\GNight\antag.png`). **Внимание:** у маски при импорте OBJ материал мог слететь — 05:xx исправлено присвоением вручную; проверять mats=[] на маске после любых пересборок!
-- **Капюшон/плащ:** GN_Hood (открытый спереди, спереди вырез над лицом) + GN_Cloak (синусоидальные складки, тяжёлая драпировка к подолу), материал GN_Cloth (чёрный, roughness 0.85).
-- **Анимации:** 4 NLA-экшена **GN_Idle / GN_Walk / GN_Charge / GN_Grab** (30fps, keyed на pose bones; walk 40f цикл, idle 90f, charge 45f, grab 24f). Чиненный ключевой баг: `key()` обязана применять позу ПЕРЕД `keyframe_insert` — иначе все fcurves нулевые (Blender 5.2 slotted actions).
-- **Деформация челюсти:** маска имеет Armature-модификатор + vertex groups head/jaw (градиент по линии рта z≈1.645) — подбородочная часть маски шевелится при открытии рта (для «тс-с-с»).
-- **Верификация анимаций:** GN_Walk fcurves живые (thigh.L: f1=-0.419/-24°, f11≈0.007, f21=+0.331/+19° — числа проверены).
+### 2.5 🔌 MCP tool contracts — five shapes that break the editor bridge
 
-### 3.3 VLM-критика: где мы на самом деле (переписано 2026-09-25)
-- **Первый взгляд qwen3-vl на вьюпорт v5 показал мусор** — это был НЕКАДРИРОВАННЫЙ вьюпорт (мелкая модель в углу + случайный ракурс), а не состояние сцены. Урок: перед ask-eyes всегда кадрировать модель (view_selected) и ставить MATERIAL shading.
-- ⚠ **`viewport_v7.png` — НЕ «следующий кадр для гейта».** Эта формулировка висела в AGENTS.md 12 дней. v7 датирован **2026-09-14 07:21**, и с тех пор рендер-семейство ушло далеко вперёд.
+Each cost hours. Each is a class, not a one-off. Full detail and log evidence:
+`docs/topic/tooling-contracts.md`.
 
-### 3.4 Дед: актуальное состояние (переписано 2026-09-25)
-- **Актуальная Blender-сцена:** `Art/WIP/GN_Endo_v44.blend` — **v40 устарел** (15.09 04:46, 9 846 382 Б; `ARCHITECTURE.md:552` называл LIVE v43 ещё 25.09 23:41). ⚠ Точные mtime/размеры v44 — `UNVERIFIED` в этом проходе: `Get-Item E:\GNight\Art\WIP\*.blend | Sort-Object LastWriteTime -Descending | Select -First 3`.
-- **Рендер-семейство по датам (НЕ по номерам):** `viewport_v7` 14.09 07:21 → `endo_v30_pov/front` 14.09 10:52 → `joined_front`/`joined_walk_f1`/`joined_grab_f14` 14.09 20:21 (первый join) → `joined2_front`/`joined2_pov`/`joined2_walk_f1`/`joined2_grab_f14` 14.09 21:10 → `joined2_grab_f14_sym`/`joined2_pov_rest` 14.09 21:21 → `jaw_open`/`jaw_whisper` 14.09 22:39 → `jaw2_*` 22:43 → `jaw3_*` 22:52 (+`jaw3_open_crop`) → `jaw4_*` 23:01 (+crop) → **`jaw5_closed`/`jaw5_whisper`/`jaw5_open` 14.09 23:09, `jaw5_open_crop` + `jaw5_whisper_crop` 23:10, `jaw5_gameplay` 23:13** — самая свежая пара. **Порядок: v7 — начало цепочки, не конец.**
-- **⚠ Дед УЖЕ ИМПОРТИРОВАН В UE 5.8** (14.09 23:04), в `Content/GN_Character/`: `GN_Grandpa.uasset` (77 400 936 Б, skeletal mesh), `GN_Grandpa_Skeleton`, `GN_Grandpa_PhysicsAsset`, 4 AnimSequence (`GN_Grandpa_Anim_GN_Endo_GN_Idle/Walk/Charge/Grab`), 3 материала (`GN_Face` / `GN_Metal` / `GN_Cloth`), `antag_face_4k.uasset` (12 448 667 Б), `antag_eye_mask_4k.uasset`. Blueprint — `BP_Threat.uasset` (79 202 Б, 25.09 20:01). Подробности: `Research/aaa_detail_execution_plan.md` (271k вертов, 24 кости, 21 skin-группа, 3 слота, 189 см, import scale 1:1).
-- **Итог по «довести Деда до экспорта»:** экспорт ✅, импорт ✅, осталось **воспроизведение анимаций в PIE** (не задокументировано) + финальный вердикт глазами.
-- **⚠ `Art/GN_Grandpa.blend` и `GN_Endo_v5.blend` НЕ СУЩЕСТВУЮТ.** Не ссылайся на них как на файлы.
+| # | Contract |
+|---|---|
+| 1 | `set_properties` `values` is a **JSON string**, and the call is **all-or-nothing** |
+| 2 | Array arguments are mangled on direct calls — use the programmatic toolset |
+| 3 | `CaptureViewport` requires **all six** `annotations` keys |
+| 4 | Light properties live on the **component**, not the actor |
+| 5 | Both `PostProcessVolume`s are `bUnbound`; brush size is irrelevant |
 
-## 4. Что осталось (outstanding tasks)
+Plus two that behave like contracts:
+- **`set_actor_transform` treats OMITTED fields as IDENTITY, not "no change".** A scale-only
+  call silently zeroed 27 factory actors. Always send the complete transform.
+- **Actor paths must use the world's real outer name**, or the tool returns `null`, not an error.
 
-> Синхронизировано с активной целью. **Состояние на 2026-09-27 вечером** (пересобрано в третий раз): управление **забиндинено** (§3.1), блокер `Content/Art/Factory/` **закрыт** (§3.1), `rtx_kit_ue58_adoption_map.md` **сдан** (§2.6), масштаб мешей **починен** (§3.1, §5), навмеш **починен**. Осталось: 2 уровня из 4, ноль аудиоассетов, ноль деревьев, ноль катсцен, лицензии, `antag.png`. **Таблица состояния по каждому outcome с блокером — `README.md` §1.3; реестр `UNVERIFIED` — `BUILD_REPORT.md` §0.13.9.** Полный аудит правдивости доков: `Research/DOCS_TRUTH_AUDIT.md`.
+### 2.6 Other standing rules
 
-### Приоритет 0 — то, что блокирует или почти блокирует остальное
-0. ~~**⚠ ЗАБИНДИТЬ УПРАВЛЕНИЕ.** В `Config/DefaultInput.ini` ноль `+ActionMappings`, в PIE нельзя ходить.~~ ✅ **ЗАКРЫТО 26.09, строки пересчитаны 27.09** — в C++, 7 actions / 10 `BindAction` / 1 IMC, `GNCharacter.cpp:130`, `:171`, `:180-186`, `:188-207`, `:229`, `:535`, `:541-550`. Ноль `+ActionMappings` в `DefaultInput.ini` **не имеет значения**: Enhanced Input не требует ассетов в `Content/`. Осталась непроверенной только доставка синтетических клавиш в PIE-вьюпорт. **Не начинать заново.**
-1. **🆕 ДЕКОДИРОВАТЬ ДВА `.nv-gpudmp`.** Декодер `nv-aftermath-format.exe` установлен (Nsight Graphics 2026.3.1), 11 дней его считали отсутствующим. **Две команды, две минуты, без запуска движка и без правки конфига** — `BUILD_REPORT.md` §0.13.9 item 1. Это единственный неблокированный высокоценный следующий шаг во всём проекте.
-2. **🆕 СНЯТЬ СВЕЖИЙ РОСТЕР АКТЁРОВ `L_ParkNight`.** Единственная опора на «грейбокс / не грейбокс» устарела на 20 часов, текстовая — на 12 дней (§3.1). `list_actors` через MCP `:8000` после свежего сохранения, либо открыть глазами `_staging/shots/park_scale100.png` и `park_D_sky.png`. **Дешёвый и разблокированный.**
+- **Do not break working code.** GNCharacter, GNThreat, GNGameUserSettings, GNVoiceSubsystem,
+  both existing levels, the 44 voice lines, the `DefaultGame.ini` fixes, the ProjectID —
+  extend, never discard.
+- **Purchases are forbidden.** Free/repack sources only (fmhy.net, Reddit megathreads), with
+  provenance recorded. A free giveaway under a marketplace EULA is still a licence: read it
+  *before* inserting the asset (`Research/megascans_asset_list.md` §11).
+- **No logins without the owner's say-so.** Sketchfab returns `HTTP 401` anonymously; one free
+  account would unblock the birches. **That decision is LO's, not an agent's.**
+- **Truth in docs beats convenience.** Any claim not backed by a file, a command, or a boot
+  log is marked `UNVERIFIED`. It is a hole in the register, not a rounding error.
+- **No greyboxes, no TODO stubs, no dead code** in shipped content.
+- **Eyes after every iteration.** Every geometry/material iteration on Grandpa ends with a
+  verdict on a render. Since 2026-09-25 the gate is the orchestrator's **native vision** via
+  `read`, not `ask-eyes.ps1`. Before judging: `view_selected` + MATERIAL shading.
+- **No silver bullets.** Build/smoke/inspect after every step; fix the root cause on failure,
+  never suppress.
+- **HDR/fmhy/repacks** are asset sources only, never config.
 
-### Приоритет 1 — Дед: довести до PIE (сделано больше, чем думали)
-3. **Воспроизведение анимаций в PIE** — SkeletalMesh, 4 AnimSequence и PhysicsAsset уже в `Content/GN_Character/`, но воспроизведение **не задокументировано**. ⚠ **Диагноз уже есть, чинить не вслепую:** `bLooping=false` на 12-секундном Charge замораживал последний кадр, и `SetActorHiddenInGame(true)` прячет атакующего в тот же кадр, так что one-shot Grab отрендерить не может. Гипотеза `BlueprintAssignable` **опровергнута** — `Research/threat_anim_pie_2026-09-27.md`.
-4. **🆕 ПРОРЕЗАТЬ ШОВ В КАПЮШОНЕ.** Он **замкнутая оболочка: 0 граничных рёбер** — драпироваться нечему, и с плащом не делит ни одной вершины (`_staging/build/CLOTH_PREP.md:32-40`). Пока шов не резан, `chaos_cloth_setup_spec` исходит из несуществующей геометрии.
-5. **Финальный вердикт глазами по рендерам `jaw5_*`** (23:10–23:13) — это самая свежая пара, а не `viewport_v7` (07:21). Гейт теперь нативное зрение (§2.3).
-6. **Сохранить blend под финальным именем** — `Art/GN_Grandpa.blend` **не существует**. Актуальная сцена `Art/WIP/GN_Endo_v44.blend` (на диске 43 `.blend`, макс. ревизия v44).
-7. **Аудит пайплайна Blender→UE5** — брифа нет. Контракт ре-экспорта уже расписан в `threat_anim_pie_2026-09-27.md` §7.
-8. **🆕 ПЕРЕСОБРАТЬ PhysicsAsset** — 2 тела (`pelvis`, `spine_03`) на 24 кости. И даже 11 идеальных тел не остановят игрока: `CharacterMesh` = `QueryOnly`, `Pawn` игнорирует `Pawn` → нужен профиль `GN_Endoskeleton` в `Config/` (`PHYSICS_REBUILD.md`).
+---
 
-### Приоритет 2 — провенанс и лицензии (блокер публичной сборки)
-9. **⛔ Аудио-провенанс — три блокера.** Реестр **создан 25.09 21:43**: `E:\GNight\AUDIO_SOURCES.md` (51 исходник: 44 YES / 4 NO / 3 REPLACE). (a) **4 трека Sangam** — **коммерческий альбом**, статус **NO**, заменить. (b) **3 дождевых FLAC — REPLACE**: в VORBIS_COMMENT только строка libFLAC, провенанса нет. (c) **⚠ ВСЕ 44 голосовые линии XTTS-v2 = CPML, NON-COMMERCIAL** (`coqui/XTTS-v2` → `coqui-public-model-license`); фолбэк `silero_backup\` = CC BY-NC-SA 4.0. **Проект в нынешнем виде нельзя продать.**
-10. **⛔ `antag.png` — блокер релиза, а не сноска.** Неатрибутированная фотография узнаваемого частного лица, 1080×1080, и она — единственный источник `GN_Face` / `antag_face_4k`, то есть **лица антагониста**. **LO должен назвать происхождение и основание использования**; три разных ответа дают три разных обязательства. Подробности — `README.md` §7.4.
-11. **Снять лицензии Fab-ассетов или перейти на ambientCG CC0.** ⚠ **27.09: лицензия там — Fab Standard License, а не CC0, и она требует аккаунт Epic**, что нарушает правило «без логина». Единственная настоящая public-domain строка — ambientCG (CC0 1.0). ⚠ **Правка URL:** per-asset — `https://ambientcg.com/view?id=<ID>`, `/a/<ID>` только редиректит (301).
-12. **🆕 Решить, давать ли один бесплатный аккаунт Sketchfab.** Пять CC BY берёз существуют и известны по UID, анонимная загрузка отдаёт **`HTTP 401`**. **Это решение LO, не агента** — и оно одно закрывает дыру с листвой, которая иначе остаётся авторской. ⚠ `by-nc`/`by-nc-sa`/`by-sa` из Objaverse (11.1 % корпуса) **исключены навсегда** — они сделали бы с 3D-артом ровно то же, что 44 линии XTTS делают со звуком.
-13. **🆕 НЕ КАЧАТЬ ambientCG 2K-набор** (67 803 728 Б) — гейт выполнен и говорит «нет»: узкое место не в разрешении, а в маджента-грейде, **нематериализованной стене**, UV-тайлинге и AF-mip-смазе. Все четыре — бесплатные настройки, ноль байт. `birch_and_final_manifest_2026-09-27.md` §5.3.
-14. **Провенанс дождя/луж перепроверить у источника** — старые записи «radio aporee / geometriclullaby» в README **не подтверждены ничем на диске**. ⚠ **Лужа при этом закрыта как WON'T-FIX навсегда:** она не поверхность, а зеркальное отражение окружения на вогнутой плоскости; скан поймал бы один момент с одним набором запечённых отражений, неверных, как только двинется фонарик, — **а движущийся фонарик это вся механика игры**.
+## 3. The three traps that cannot be learned from the code
 
-### Приоритет 3 — исследование и интеграция (async)
-15. **#14 HDR.** План доставлен: `Research/hdr_execution_plan.md` (23 382 Б). ⚠ **Бриф `Research/hdr_nits_ue58.md` НЕ существует.** ⚠ План утверждает «1 attached monitor» — на машине **два**. Блокер: **калибровать ниты нечем, пока не подтверждена HDR-панель** (§2.6).
-16. **#1 NVIDIA-стек.** Смотри §2.6: DLSS SR/RR **работают сейчас**. FG/MFG — ограничение железа, не конфига. ⚠ **Добавлено 27.09: NIS-плагин стоит и ждёт одну строку в меню** — единственный честный апскейлер Low-тира. ⚠ И **вторая мёртвая строка того же класса**, что починенная DLSS: `r.Lumen.HardwareRayTracing.LightingMode` закреплена на `0x04` (`DefaultEngine.ini:128`), меню пишет `0x03`, запись **молча отбрасывается** (`log:2526`).
-17. ~~**RTX Kit adoption map — в работе, скелет 2.5 КБ.**~~ ✅ **СДАНО 27.09**: 846 строк, §3–§7 заполнены, свой реестр из 14 `UNVERIFIED`. Не переписывать заново; см. §2.6.
-18. **#2 RT-верификация.** on/off скрины против **реального парка**, не против шаблона (§3.1) + soak-сессия. ⚠ **И сначала решить, почему бокс грузится на `sg.*@3`, а не на Reference `@2`**, иначе ни одно измерение на нём нельзя приписать своему таргету (`rtx_kit_ue58_adoption_map.md` §3.2).
+1. **Mesh scale** — park in metres, everything else in centimetres. Invisible to bounds
+   checks. Rule — §2.2, detail — `docs/topic/levels-and-art.md`.
+2. **Navmesh agent** — ran at 144 against a 164 cm capsule. Silent AI blocker. Rule — §2.4,
+   detail — `docs/topic/ai-and-npc.md`.
+3. **Build after launching the editor** — fails in 0.95 s with zero compile errors. Rule — §2.3.
 
-### Приоритет 4 — геймплей и уровни (#3-#5, #7-#13)
-19. **#10 Мегасканы/арт-проход.** ⚠ **Вердикт по «грейбокс / не грейбокс» сейчас `UNVERIFIED` в обе стороны** (§3.1) — и арт-проход нужен независимо от него. VRAM: 4566 МБ пул, 8 ГБ карта.
-20. **#3 UMG:** главное меню, HUD (батарея/слушать-виньетка), меню настроек (RT/DLSS/HDR-калибровка), субтитры-виджет. ⚠ **Не обещать в UI то, что cvar не даст** — см. «Итог-3» в `README.md` §1.
-21. **#4 L_TowerNight** и **#5 L_HomeDawn**. **Оба `.umap` не существуют.** ⚠ И у обоих **не хватает содержимого, и это не «доделать», а спроектировать**: башне не хватает 61 актора из 82, дом — одна комната 1560×800 вместо восьми зон.
-22. **#7/#8/#9:** FP-руки/батарея/listen-виньетка; ночной пейсинг, джампскейр-фил, дождь-слух, стамина; **катсцены ×3 (Sequencer + TTS) + погони ×2 — ни одного не существует** в `Content` (72 `.uasset`, из них ноль ассетов катсцены).
-23. **#11 Аудиосистема:** MetaSounds + реверб + дождь-стемы. ⛔ **7.1.4 невозможен, а не «не настроен»** — `SPEAKER_Count = 8`, верхних динамиков в enum нет. Честная строка меню — «открыть настройки звука Windows».
-24. **#12/#13:** финальная PIE-верификация всего лупа; первая бета-сборка + прогон + рука LO. ~~Заблокировано Приоритетом 0 (управление)~~ ✅ **управление больше не блокер**; теперь блокируют отсутствующие уровни и лицензии.
+Plus a fourth that is not a defect but a measurement trap:
 
-### Диагностика (открытый риск)
-25. **Причина двух GPU-крашей 14.09 не найдена** (`DEVICE_HUNG`, два `.nv-gpudmp` в `Saved/Crashes/`). ⚠ **Сняты с Aftermath, но без DRED** — поэтому нет breadcrumbs. Декодер установлен; команды в §4 п.1. Пока не диагностировано — 17-часовая сессия держится на «стабильно после стартовых крашей», а не на «крашей не было».
+4. **Auto-exposure makes single-frame screenshots unmeasurable.** `CaptureViewport` renders one
+   frame before the eye adapts, so a dark scene reads as pure black. The 26.09 "park sky is
+   86.7-89% pure black" and factory "95% black" figures were **measurement artifacts, not
+   defects**. Rule and measured table: `Research/CAPTURE_EXPOSURE_ARTIFACT.md`.
 
-## 5. Правила работы в проекте
+---
 
-- **Компилируемый код без правок поведения** (constraint из цели): GNCharacter, GNThreat, GNGameUserSettings, GNVoiceSubsystem, оба уровня, 44 озвучки, DefaultGame.ini fix, ProjectID — не выбрасывать, только расширять.
-- 📏 **ЕДИНИЦЫ И ACTOR SCALE — ПРАВИЛО ПРОЕКТА (записано 27.09 после дефекта масштаба, §3.1).**
-  1. **1 UE unit = 1 см. Всегда.** `2.2 m` → `220`, никогда `2.2`.
-  2. **Меши парка (`SM_Ground_Park_Geo`, `SM_ParkWall`, `SM_Gazebo`, `SM_Carousel`) авторингованы в МЕТРАХ и обязаны стоять на actor scale 100.** Не «нормализовать» их к 1 — это и было дефектом.
-  3. **Всё остальное** — фабрика, башня, дом, `gap_props`, импортированные Poly Haven и ambientCG — **в САНТИМЕТРАХ, scale 1.**
-  4. **Bounds-меша масштаб не проверяет.** Ошибка существует только относительно actor scale и видна только рядом с объектом известного размера. Ставить новый меш рядом с капсулой игрока (164 см) или стеной фабрики (9 м) — обязательный шаг приёмки.
-  5. **Не «чинить» масштаб чтением bounds и делением** — это ошибка, уже совершённая и описанная в `ground_checkerboard_root_cause.md:9-12`.
-- 🧭 **НАВМЕШ: агент короче пешки = тихий блокер ИИ.** Каждый `RecastNavMesh` несёт **явные `AgentRadius 35` / `AgentHeight 190`, сериализованные на актёре**, и перезапекается после любого арт-прохода. Дефолт класса UE (144) **ниже капсулы игрока 164** и выглядит как «ИИ тупой», а не как ошибка. Разбор — `README.md` §1.2.
-- 🧰 **Контракты MCP-инструментов** (стоили часов, 27.09): `set_properties` `values` — **JSON-строка**; массивы требуют **программного тулсета** (`execute_tool_script`), прямые вызовы мнут аргументы; `CaptureViewport` требует **все шесть ключей `annotations`**; свойства света — на **компоненте**, не на акторе; оба `PostProcessVolume` — `bUnbound`, размер кисти нерелевантен. И: путь к актёру должен использовать **настоящее внешнее имя мира**, иначе инструмент отдаёт `null`, а не ошибку. Полный разбор с log-ссылками — `README.md` §1.4 и `BUILD_REPORT.md` §0.13.4.
-- **Сборка: kill → build → relaunch, порядок обязателен.** Живой `UnrealEditor.exe` держит мьютекс Live Coding, и UBT после него падает **меньше чем за секунду** с `Unable to build while Live Coding is active`, `Failed (OtherCompilationError)` и **нулём ошибок компиляции**. Готовый скрипт уже делает это правильно (`_staging/rebuild_and_launch.ps1`: `:9-10` убивает, `:14` собирает, `:35` запускает) — **не пиши сборку руками после него.** Разбор — `BUILD_REPORT.md` §0.12.4.
-- **Покупки запрещены.** Только бесплатные/репак-источники (fmhy.net, Reddit megathreads) — с записью provenance в README.
-- ~~**Максимум 2 исследователя** одновременно~~ → **ПЕРЕОПРЕДЕЛЕНО LO 2026-09-26: до 8 субагентов одновременно, все в одном ходе.** Сериализация «один агент после падений» сохраняется только для повторных провайдерских сбоев (429 / пустой cold-start) — см. ниже.
-- **ПОСТОЯННЫЙ WORKFLOW-ПЕРЕОПРЕДЕЛЕНИЕ (LO, 2026-09-26). Действует во все будущие сессии:**
-  1. **8 субагентов за ход**, оркестрация всех в одном ходе, main thread параллельно ведёт свою задачу.
-  2. **Обязательно один агент на каждый прогон — веб-верификация.** Агент, который **ищет в вебе** и подтверждает/опровергает находки остальных агентов этого и предыдущего хода. Не «поищи в интернете», а конкретно:每 проверка со ссылкой на первоисточник.
-  3. **После КАЖДОГО завершившегося агента — обновлять todo-лист** (статусы + новые блокеры), а не «в конце хода».
-  4. Агенты — **read-only по умолчанию**: не трогать UE-редактор, MCP, сборку и файлы проекта, если в брифе не сказано иное. Редактор (PID) держит main thread.
-  5. Каждый агент обязан вернуть **цитаты `file:line` / `log-line`** и помечать непроверяемое как `UNVERIFIED`, а не угадывать.
-- **Глаза после КАЖДОЙ итерации** — каждый цикл правки геометрии/материалов Деда заканчивается вердиктом по рендеру (правило LO: «use eyes after every iteration»). **Гейт с 2026-09-25 — нативное зрение оркестратора через `read`**, не `ask-eyes.ps1` (§2.3). Перед вердиктом: `view_selected` + MATERIAL shading. Финальный рендер/экспорт — только после вердикта.
-- **Правда в доках важнее удобства.** Любое утверждение в `README.md`/`AGENTS.md`/`GDD.md`, которое не подтверждено файлом, командой или бутлогом, помечается `UNVERIFIED`. Непроверенное = не «наверное», а явная дырка в реестре (`Research/DOCS_TRUTH_AUDIT.md`).
-- **Серебряных пуль нет:** после каждого шага — сборка/смоук/инспекция, потом следующий низкорисковый шаг; провал валидации → чинить корень, не Suppress.
-- **Никаких грейбоксов, TODO-заглушек, мёртвого кода** в шипуемом контенте. ⚠ Прямо сейчас нарушено: `L_TowerNight` и `L_HomeDawn` **не существуют как `.umap`**, а вердикт «парк — грейбокс или нет» `UNVERIFIED` в обе стороны (§3.1).
-- **HDR/fmhy/репаки:** упоминания — только как источники ассетов, не как конфиги.
-- **Покупка = отказ.** Даже бесплатная раздача под EULA маркетплейса — это лицензия, которую надо прочитать до вставки ассета, а не после (`Research/megascans_asset_list.md` §11).
+## 4. Current state (short — details in the topic files)
 
-## 6. Быстрые команды
+**Works, verified on disk or in a log:** C++ builds green (`Result: Succeeded`, four new pairs
+compile and link) · controls bound in C++ (7 actions, 10 `BindAction`, verified in source) ·
+night GameMode and Grandpa's AI (`Wander→Stalk→Charge→Attack/Retreat`, hearing on AI Perception)
+· Grandpa imported as a SkeletalMesh with 4 AnimSequences and `BP_Threat` · DLSS SR/RR and
+Reflex working · 72 `.uasset` in `Content/` · 2 of 4 levels exist · 49 synthesised SFX, 12
+music cues, 44 voice lines on disk.
 
-```powershell
-# Глаза (VLM-критика изображения) — ⚠ гейтом больше НЕ является, но инструмент жив
-E:\GNight\.tools\ask-eyes.ps1 -Image E:\GNight\Art\WIP\jaw5_whisper_crop.png -Prompt "Describe defects"
+**Does not work, or unverified:**
 
-# Blender (через MCP blend-ai) — проверить что TCP жив
-(Test-NetConnection 127.0.0.1 -Port 9876).TcpTestSucceeded
+| Area | State |
+|---|---|
+| Levels | **2 of 4.** `L_TowerNight` and `L_HomeDawn` do not exist as `.umap` at all. Geometry for both is written (31 `.obj`) |
+| Park art | `UNVERIFIED` **in both directions.** The only artefact that settled "greybox" is 20 h stale; the actor roster is 12 days stale. Cite neither verdict |
+| Audio in `Content/` | **Zero.** 49 SFX + 12 music + 44 voice files on disk, nothing imported, and the C++ makes **zero** sound-playback calls |
+| Audio in-engine | 7.1.4 is **impossible**, not "unconfigured" — `SPEAKER_Count = 8`, no height speakers |
+| Settings menu | Not built. Toggle scoreboard: 14 WORKS / 1 SILENTLY IGNORED / 4 NOT IMPLEMENTED |
+| Cutscenes / chases | **None exist.** Sequencer cannot author an event key with a payload — engine limitation |
+| Trees in the park | None. Birch closed on existence and licence, blocked on retrieval (`HTTP 401`) |
+| Navmesh | Agent values not yet authored in the correct config; 4 further navmesh defects open |
+| PhysicsAsset | 2 bodies on 24 bones; and `CharacterMesh` is `QueryOnly` so it cannot block the player anyway |
+| PIE | **Has never run on this machine** — 0 PIE markers across all 12 logs. Every "it fails in PIE" claim is really a "never-PIE" observation |
+| GPU crashes | 7 crash bundles; the two `DEVICE_HUNG` dumps are decoded by nobody, but the decoder is installed — two commands, two minutes |
+| HDR | Never calibrated; two displays, neither confirmed HDR-capable |
+| `antag.png` | **Unresolved.** Unattributed photograph of an identifiable person, sole source of the antagonist's face |
 
-# UE5 редактор MCP (должен слушать :8000)
-(Test-NetConnection 127.0.0.1 -Port 8000).TcpTestSucceeded
+**Highest-value unblocked next steps** (no build, no editor, no config):
+1. Decode the two `.nv-gpudmp` bundles — the decoder is installed and this is the only
+   undiagnosed hardware fault left. Commands: `docs/topic/build-and-toolchain.md`.
+2. Take a fresh `list_actors` roster of `L_ParkNight` after a save, or open
+   `_staging/shots/park_scale100.png` and `park_D_sky.png` with your eyes.
 
-# Аудит: cvar живой? (по логу НЕ определить — см. §2.6; канонический метод — SearchCVars в консоли)
-Select-String -Path E:\GNight\Saved\Logs\NightWithGrandpa.log -Pattern 'Set CVar \[\[t\.Streamline|dummy variable created'
+**Full per-outcome state with a blocker for each incomplete item:** `README.md` §1.3.
+**Nine-item `UNVERIFIED` register:** `BUILD_REPORT.md` §0.13.9.
 
-# Аудит: реальная карта плагинов NVIDIA (доказательство §2.6)
-Select-String -Path E:\GNight\Saved\Logs\NightWithGrandpa.log -Pattern 'PluginBaseDir|DLSS supported|lowLatencyAvailable|NGX DLSS Feature'
+---
 
-# Аудит: сколько ассетов реально есть (27.09: 72 .uasset + 2 .umap)
-Get-ChildItem E:\GNight\Content -Recurse -Include *.uasset,*.umap -File | Measure-Object
+## 5. Topic file index
 
-# Аудит: сколько краш-бандлов (27.09: ровно 7)
-Get-ChildItem E:\GNight\Saved\Crashes -Directory | Measure-Object
+| File | What it holds |
+|---|---|
+| [`docs/topic/build-and-toolchain.md`](docs/topic/build-and-toolchain.md) | Engine version, MSVC/LTO build, the Live Coding mutex, editor MCP and its `PackageRestoreData` fix, the git recovery repo, crash inventory, decode commands |
+| [`docs/topic/levels-and-art.md`](docs/topic/levels-and-art.md) | The scale defect in full, `Content/` inventory, which levels exist, art pipeline, ambientCG/Poly Haven ingest, trees, puddles, exposure rule |
+| [`docs/topic/audio-and-music.md`](docs/topic/audio-and-music.md) | What UE 5.8.3 can and cannot do, format contract, 49 SFX + 12 music + 44 voice, REAPER fold-down, the zero-playback-calls finding, MetaSounds gap |
+| [`docs/topic/ai-and-npc.md`](docs/topic/ai-and-npc.md) | `GNThreat` state machine, the corrected navmesh-agent derivation, Grandpa's Blender rig, physics asset, cloth prep, animation-in-PIE diagnosis |
+| [`docs/topic/rendering-and-dlss.md`](docs/topic/rendering-and-dlss.md) | Hardware targets and quality tiers, the NVIDIA feature-by-feature verdict with log lines, TSR vs DLSS, cvar precedence traps, HDR |
+| [`docs/topic/horror-mechanics.md`](docs/topic/horror-mechanics.md) | The core loop, player parameters, chase and cutscene specs, difficulty, movement verbs, what exists in code |
+| [`docs/topic/licensing-and-provenance.md`](docs/topic/licensing-and-provenance.md) | Every licence verdict with its primary source, the "for friends" distribution decision, `antag.png`, the Sangam exclusion, asset credits |
+| [`docs/topic/tooling-contracts.md`](docs/topic/tooling-contracts.md) | The five MCP contracts plus the identity-transform and null-return traps, Blender sandbox limits, VLM gate status, proxy and tooling inventory |
+| [`docs/topic/known-false-claims.md`](docs/topic/known-false-claims.md) | **Retractions and known-false claims, preserved as retractions.** Read before citing anything that sounds authoritative |
 
-# Декодировать два .nv-gpudmp — ДВЕ КОМАНДЫ, ДВЕ МИНУТЫ, без запуска движка (§4 п.1)
-$af = 'C:\Program Files\NVIDIA Corporation\Nsight Graphics 2026.3.1\host\windows-desktop-nomad-x64\nv-aftermath-format.exe'
-& $af -j "E:\GNight\Saved\Crashes\UECC-Windows-4AA7F7FC4A17527B5CBAA09B49CF84FB_0000\D3D12.0.2026.09.14-03.14.52.nv-gpudmp"
-& $af -j "E:\GNight\Saved\Crashes\UECC-Windows-2A8DF38341C4FB0EE078C19918934802_0000\D3D12.0.2026.09.14-02.51.07.nv-gpudmp"
+### Project documents (not owned by this restructure)
 
-# Сборка — СНАЧАЛА УБИТЬ РЕДАКТОР (иначе мьютекс Live Coding: 0.95 с, ноль ошибок компиляции)
-& "E:\GNight\_staging\rebuild_and_launch.ps1"   # kill → build → relaunch, канонический путь
-# вручную: Stop-Process -Name UnrealEditor -Force; Start-Sleep 6; затем Build.bat … -WaitMutex -2022
-
-# llama-server глаза (если упал)
-Start-Process -FilePath "E:\GNight\.tools\llamacpp\llama-server.exe" -ArgumentList "-m","E:\GNight\.tools\ollama\gguf\Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf","--mmproj","E:\GNight\.tools\ollama\gguf\mmproj-BF16.gguf","-ngl","32","-c","8192","--host","127.0.0.1","--port","8081","--jinja","--no-warmup" -WindowStyle Hidden
-
-# Прогресс закачек / состояния
-Get-Content E:\GNight\.tools\ollama\dl-status.txt -ErrorAction SilentlyContinue
-Get-Content E:\GNight\.tools\llamacpp\server.log -Tail 12 -ErrorAction SilentlyContinue
-```
-
-## 7. Контакты и ссылки
-
-- **LO** — единственный арбитр качества («офигеть круто»). Все тёмные/необычные запросы LO — из любопытства, не судить, исполнять сразу.
-- **Активная цель в pi** (todo 14 пунктов) — источник истины по приоритетам; этот файл — его проекция на диск.
-- Исследовательские брифы: `E:\GNight\Research\*.md` — **на 27.09 их 60**. Доставлены и значимы:
-  `rtx_kit_ue58_adoption_map.md` (846 строк, §3–§7 полные),
-  `birch_and_final_manifest_2026-09-27.md` (манифест загрузок + берёза + лужа),
-  `threat_anim_pie_2026-09-27.md` (диагноз Charge/Grab),
-  `level_tower_spec_2026-09-27.md`, `chaos_cloth_setup_spec_2026-09-27.md`,
-  `ui_spec_2026-09-27.md`, `audio_integration_gap_2026-09-27.md`,
-  `objaverse_candidates_verified_2026-09-27.md`, `scan_props_shortlist_2026-09-27.md`,
-  `scan_sources_round3/round4`, `scan_download_verification_2026-09-27.md`,
-  `fbx_tangent_mikktspace_options.md`, `sequencer_event_track_workaround.md`,
-  `docs_truth_consolidation_2026-09-27.md`, `ground_checkerboard_root_cause.md`.
-  Сводные разборы в `_staging/`: `navmesh/NAV_VALIDATION.md`, `build/GEOMETRY_GAPS.md`,
-  `build/CLOTH_PREP.md`, `build/UPROJECT_PATCH.md`, `build/INGEST.md`, `build/DAWN_LIGHTING.md`.
-  **Отсутствует:** `hdr_nits_ue58.md` (на него раньше ссылался §4).
-- **Аудит документации:** `E:\GNight\Research\DOCS_TRUTH_AUDIT.md` — источник истины о том, что доки говорят и где врут. **Реестр `UNVERIFIED` этого прохода — `BUILD_REPORT.md` §0.13.9, девять пунктов.**
-- GDD: `E:\GNight\GDD.md` (16 KB; §3 частично вытеснен §8 — читай пометки), сборка: `BUILD_REPORT.md` — заголовок **5.8.3** и совпадает с движком (старый ⚠ про «5.8.2» в заголовке — **RETRACTED 27.09**, `BUILD_REPORT.md:1`), сетап: `README.md`.
+| File | What |
+|---|---|
+| [`GDD.md`](GDD.md) | Design document. Story and lore — do not rewrite. §3 partially superseded by §8 |
+| [`README.md`](README.md) | Honest status report, per-outcome state table, controls table, asset provenance |
+| [`BUILD_REPORT.md`](BUILD_REPORT.md) | Build receipt and the session-by-session record. §0.13 is the latest pass |
+| [`AUDIO_SOURCES.md`](AUDIO_SOURCES.md) | 51-source audio provenance registry: 44 YES / 4 NO / 3 REPLACE |
+| [`Research/DOCS_TRUTH_AUDIT.md`](Research/DOCS_TRUTH_AUDIT.md) | Claim → verdict → evidence → what changed. The source of truth about the docs |
+| [`Research/CAPTURE_EXPOSURE_ARTIFACT.md`](Research/CAPTURE_EXPOSURE_ARTIFACT.md) | Why single-frame brightness readings are meaningless, with the measured proof |
+| `Research/*.md` (60 files) | Research briefs. Index: `Research/RESEARCH_INDEX.md` |
+| `_staging/` | Build logs, validation reports, capture evidence, scripts |

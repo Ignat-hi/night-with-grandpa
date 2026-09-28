@@ -676,12 +676,16 @@ namespace GNAudioTestPrivate
 			{
 				continue;   // the editor world, and any earlier test world
 			}
-			const USoundWave* Wave = Component->Sound.Get();
-			if (!Wave || Wave->Duration <= 0.0f)
+			// UAudioComponent::Sound is a TObjectPtr<USoundBase>, so .Get() yields
+			// USoundBase*, NOT USoundWave*. USoundBase has no public `Duration`
+			// member - length comes from GetDuration(), which is virtual and
+			// reads the real stream rather than the editor-only cached value.
+			const USoundBase* Wave = Component->Sound.Get();
+			if (!Wave || Wave->GetDuration() <= 0.0f)
 			{
 				continue;
 			}
-			ByteCounts.Add(FMath::RoundToInt(static_cast<double>(Wave->Duration) * GPcmBytesPerSecond));
+			ByteCounts.Add(FMath::RoundToInt(static_cast<double>(Wave->GetDuration()) * GPcmBytesPerSecond));
 		}
 		return ByteCounts;
 	}
