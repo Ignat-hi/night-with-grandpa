@@ -180,25 +180,71 @@ a **false negative** — the string has zero line hits in all 14 logs; it was th
 MCP bridge reading legacy `AnimationData.AnimToPlay`, which `PlayAnimation` never
 writes.
 
-## 8. HDR nits calibration screen — **PARTIAL, moved 2026-09-29 (wave 27)**
+## 8. HDR nits calibration screen — **PARTIAL, moved 2026-09-29 (wave 28)**
 
-`GNNitCalibration` compiles, its maths is tested, and `UGNNitCalibrationWidget`
-(`GNNitCalibration.h:552`) is a real C++ `UUserWidget` base that
-`GNMenuSystem::SetCalibrationWidgetClass` accepts.
+```
+_staging/build_calibtests3.log   Result: Succeeded, 26.98 s
+_staging/testrun_calib2.log      63 Success, 0 Fail  (57 pre-existing + 6 new)
+_staging/build_shipping5.log     Result: Succeeded, 45.04 s
+                                 GrandpaNight-Win64-Shipping.exe  180,340,224 B
+```
 
-**What changed:** this outcome and #5 were blocked by the *same* fact — zero
-WidgetBlueprints — and #5's blocker is now removed. `UGNNitCalibrationWidget`
-needs the identical treatment `UGNMenuWidget` just got: a self-healing
-`BuildTree()` that allocates its own `WidgetTree` in `Initialize()` and never in
-`NativeConstruct()`. The pattern is written down and the seam already exists
-(`PresentScreen` / `SetCalibrationWidgetClass`), so this is the shortest
-remaining path to a screen that renders.
+**The gap was not "no widget".** `UGNNitCalibrationWidget` was a finished,
+heavily-tested state machine whose four `BlueprintImplementableEvent`s
+(`OnStepChanged`, `OnMeasuredValue`, `OnApplied`, `OnSDRFallbackNotice`) had **no
+implementation anywhere**. `OnStepChanged` fired into nothing, so the screen never
+turned a page while the class reported the correct step. Strictly worse than no
+class: every log line said the feature worked.
 
-**Still not met:** the widget still has no `WidgetTree`, so there is nothing on
-screen. **No nits calibration screen has ever been displayed, and no HDR
-calibration has been performed** — the attached displays report HDR unsupported
-anyway (see Blocked), so even a finished screen could only be validated against
-the SDR fallback path until real HDR hardware is available.
+Wave 28 gives it a real tree — `GNNitCalibrationWidget.inl`, 9 widgets: the
+patch, step title, reason notice, measured value, manual-entry box, and
+Measure / Next / Apply / Cancel.
+
+**The hooks could not be given C++ bodies the obvious way.** Declaring
+`Func_Implementation` with `override` fails C3668, and the generated header
+settles it: `…/UHT/GNNitCalibration.generated.h` contains **no
+`_Implementation` and not one of the four event names** — UHT emits no virtual
+`_Implementation` for a BIEP on this build. So the display is refreshed at the
+**seven state-transition sites** in `GNNitCalibration.cpp`, immediately *before*
+each event fires. The event still fires for a future WBP. Refreshing at the
+transition site cannot fail, because it is not a hook anything has to implement.
+
+**The constraint that decided the layout:** `MeasurePatchNits()` samples the
+**centre of this widget's framebuffer**. So the white patch carries **nothing**
+drawn over it — not a number, not a label, not an outline — because anything
+there lands inside the sample and corrupts the measurement it exists to take.
+The backdrop is black for the same reason: calibration is judged by eye against
+the patch, and a light surround changes the reader's judgement of the one thing
+the screen must not distort.
+
+The screen now distinguishes **three** gates with different copy, in this order:
+1. the **project** has HDR compiled out (`r.AllowHDR` is `ECVF_ReadOnly`, default
+   0 → true on this box) — one ini line from being different;
+2. the **display** reports no HDR — unfixable in settings;
+3. the **framebuffer cannot be read back** → the number is typed, and it says
+   "typed by hand" rather than implying a measurement.
+
+Folding 1 and 2 together is what the header warns against: they need different
+words and different fixes.
+
+**One correction to a test of mine, in the class's favour.** I asserted
+`SubmitManualNits(180)` records 180. It failed — *"Expected 180.000000, but it
+was 100.000000"*. The class is right: it clamps through the same
+`ClampPaperWhiteNits` policy the **measured** path uses
+(`GNNitCalibration.cpp:1128-1132`) so a typed and a measured number cannot land
+in different ranges; with no display in a commandlet the ceiling is the SDR
+reference white of 100. Asserting the clamp is the better test — a passthrough
+would let a player type a number their panel cannot produce and calibrate to it.
+
+**STILL NOT MET, and the remainder is a hardware blocker, not a code gap:**
+- **No calibration has ever been performed** and the screen has never been seen
+  on a display. The attached monitors report HDR unsupported, so only the SDR
+  branch is reachable here.
+- The read-back path (`FSlateApplication::TakeHDRScreenshot` →
+  `ConvertPixelDataToSCRGB`) is **untested at runtime**, and that is the part
+  that actually measures. `MeasureFailsCleanlyOutsideAWindow` proves it returns
+  `false` rather than inventing a number with no live window — that is the
+  contract, not the measurement.
 
 ## 9. Chaos Cloth hood/cloak — **NOT MET**
 
