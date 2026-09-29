@@ -1,0 +1,36 @@
+{
+ "source_blend": "E:\\GNight\\_staging\\blender\\out\\GN_Endo_v47_ClothSplit.blend",
+ "output_fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Cloak_Sim_PinFix.fbx",
+ "pin_vertex_group": "GN_ClothPin",
+ "colour_channel": "MaxDistance",
+ "solver_weightmap_name": "MaxDistance",
+ "blender": "5.2.1 LTS",
+ "cloak": {
+  "verts": 10330,
+  "pinned": 2757,
+  "wmin": 0.17,
+  "wmax": 1.0,
+  "distinct": 158
+ },
+ "hood": {
+  "verts": 6372,
+  "pinned": 481,
+  "channel_written": false
+ },
+ "fbx_bytes": 2784268,
+ "fbx_string_counts": {
+  "LayerElementColor": 2,
+  "MaxDistance": 1,
+  "GN_ClothPin": 0,
+  "LayerElementWeight": 0,
+  "GN_Cloak_Sim": 3
+ },
+ "verified": true,
+ "checked": 10330,
+ "recovered": 2757,
+ "max_abs_error": 0.003432,
+ "lost": 0,
+ "spurious": 0,
+ "unvisited": 0,
+ "quantisation_step": 0.00392156862745098
+}

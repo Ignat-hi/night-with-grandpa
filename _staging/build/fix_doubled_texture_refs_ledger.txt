@@ -1,0 +1,12 @@
+  NOTE  mode DRY, from the MODE constant (the safe default).  Nothing will be written.
+==============================================================================
+fix_doubled_texture_refs.py   mode=DRY   fix_orphan_names=False
+  LevelMats : E:\GNight\Content\Art\LevelMats
+==============================================================================
+
+==============================================================================
+DRY AUDIT  --  reads Content/Art/LevelMats/**.uasset bytes.  No `unreal`, no writes.
+==============================================================================
+  FAIL  INJECTED FAULT (GN_FIX_FAULT=missing-dir): pretending E:\GNight\Content\Art\LevelMats is absent
+
+DRY COMPLETE  --  0.0 s, 0 warnings, 1 failures

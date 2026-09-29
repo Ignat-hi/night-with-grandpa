@@ -1,0 +1,89 @@
+{
+ "blend": "E:\\GNight\\_staging\\blender\\out\\GN_Endo_v47_ClothSplit.blend",
+ "solver_pin_weightmap_name": "MaxDistance",
+ "blender_vertex_group_name": "GN_ClothPin",
+ "GN_Cloak_Sim": {
+  "verts": 10330,
+  "vertex_groups": [
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck",
+   "head",
+   "jaw",
+   "clavicle.L",
+   "upperarm.L",
+   "forearm.L",
+   "hand.L",
+   "fingers.L",
+   "clavicle.R",
+   "upperarm.R",
+   "forearm.R",
+   "hand.R",
+   "fingers.R",
+   "thigh.L",
+   "shin.L",
+   "foot.L",
+   "thigh.R",
+   "shin.R",
+   "foot.R",
+   "GN_ClothPin"
+  ],
+  "pin_stats": {
+   "present": true,
+   "count": 2757,
+   "wmin": 0.17,
+   "wmax": 1.0,
+   "distinct": 158
+  }
+ },
+ "GN_Hood_Rigid": {
+  "verts": 6372,
+  "vertex_groups": [
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck",
+   "head",
+   "jaw",
+   "clavicle.L",
+   "upperarm.L",
+   "forearm.L",
+   "hand.L",
+   "fingers.L",
+   "clavicle.R",
+   "upperarm.R",
+   "forearm.R",
+   "hand.R",
+   "fingers.R",
+   "thigh.L",
+   "shin.L",
+   "foot.L",
+   "thigh.R",
+   "shin.R",
+   "foot.R",
+   "GN_ClothPin"
+  ],
+  "pin_stats": {
+   "present": true,
+   "count": 481,
+   "wmin": 1.0,
+   "wmax": 1.0,
+   "distinct": 1
+  }
+ },
+ "probe_fbx": {
+  "path": "E:\\GNight\\_staging\\blender\\out\\_pinprobe_Cloak.fbx",
+  "size": 2761132,
+  "counts": {
+   "LayerElement": 24,
+   "LayerElementWeight": 0,
+   "GN_ClothPin": 0
+  }
+ },
+ "name_mismatch": true,
+ "data_in_blend": true,
+ "weights_reach_fbx": false
+}

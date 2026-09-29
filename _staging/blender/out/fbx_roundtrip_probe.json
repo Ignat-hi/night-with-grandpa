@@ -1,0 +1,28 @@
+{
+ "source_fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Cloak_Sim.fbx",
+ "expected_pin": "GN_ClothPin",
+ "solver_pin_weightmap_name": "MaxDistance",
+ "meshes": [
+  "GN_Cloak_Sim"
+ ],
+ "mesh_vert_counts": {
+  "GN_Cloak_Sim": 10330
+ },
+ "per_mesh": {
+  "GN_Cloak_Sim": {
+   "vertex_groups": [
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "clavicle.L",
+    "clavicle.R"
+   ],
+   "pin_present": false,
+   "pin_weighted_verts": 0,
+   "pin_weight_range": null
+  }
+ },
+ "pin_survived_roundtrip": false,
+ "name_mismatch": true
+}

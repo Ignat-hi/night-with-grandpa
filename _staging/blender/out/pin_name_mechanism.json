@@ -1,0 +1,50 @@
+{
+ "A": {
+  "label": "A as-is, armature",
+  "fbx": "E:\\GNight\\_staging\\blender\\out\\_pinmech\\A_as_is.fbx",
+  "meshes": {
+   "GN_Cloak_Sim": {
+    "n_groups": 6,
+    "groups": [
+     "pelvis",
+     "spine_01",
+     "spine_02",
+     "spine_03",
+     "clavicle.L",
+     "clavicle.R"
+    ],
+    "tracked_verts": 0
+   }
+  }
+ },
+ "B": {
+  "label": "B renamed to a bone name",
+  "fbx": "E:\\GNight\\_staging\\blender\\out\\_pinmech\\B_moved_to_bone.fbx",
+  "meshes": {
+   "GN_Cloak_Sim": {
+    "n_groups": 7,
+    "groups": [
+     "pelvis",
+     "spine_01",
+     "spine_02",
+     "spine_03",
+     "head",
+     "clavicle.L",
+     "clavicle.R"
+    ],
+    "tracked_verts": 2757
+   }
+  }
+ },
+ "C": {
+  "label": "C as-is, no armature",
+  "fbx": "E:\\GNight\\_staging\\blender\\out\\_pinmech\\C_no_armature.fbx",
+  "meshes": {
+   "GN_Cloak_Sim": {
+    "n_groups": 0,
+    "groups": [],
+    "tracked_verts": 0
+   }
+  }
+ }
+}

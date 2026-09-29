@@ -1,0 +1,1207 @@
+{
+ "generated_utc": "2026-09-29T01:25:48Z",
+ "generator": "_staging/geo/gen_level_shells.py",
+ "source_of_truth": "Research/tower_home_shell_plan_2026-09-29.md",
+ "scope": "GEOMETRY ONLY -- the T_T_* material checkerboard is a separate lane (plan sec. 4.2) and is NOT touched here",
+ "units": "CENTIMETRES, Z-up, actor scale 1.0 (1 UE unit = 1 cm). Nothing normalised to metres. OBJ (x,y,z) -> UE (x,-y,z); every mesh here is symmetric in Y so the mirror is a no-op.",
+ "import_contract": {
+  "one_usemtl_group_per_file": true,
+  "vt_always_present": true,
+  "uv": "planar, 1 texture tile per 100 cm (gen_tower.py:143-144, gen_home.py:241)",
+  "vertex_sharing": "none -- one quad per face, four fresh vertices",
+  "weld_defeat": "every emitted vertex is offset in X/Y by a unique value in +0.010..+0.054 cm; Z is left exact so a horizontal plane lands on its spec'd z",
+  "smoothing": "'s 1' so the FBX reader builds the smoothing layer",
+  "usemtl_naming": "GN_-prefixed so the import-time stand-in material cannot shadow the real asset it targets"
+ },
+ "deviations_from_the_plan": [
+  {
+   "id": "A1",
+   "what": "top cap at z 1692..1712 added",
+   "why": "the plan's 20 cm walls leave the shaft open at the top, and the space above the Z4 deck (z 1600..1712) is open outside the plinth's 300 cm radius and outside SM_TowerRoofDeck's 440 cm: measured, 9 of 11 straight-up rays from z=1650 and 5 of 11 at 45 deg from z=900 escape to sky without a lid, and 0 of 11 with it. See ray_escape.a1_vertical_probe",
+   "changes_a_spec_number": false,
+   "note": "the outer size and the 270->1712 span are unchanged; the cap sits between them. The interior clear height becomes 1422 rather than 1442 because the cap is the lid."
+  },
+  {
+   "id": "A2",
+   "what": "one 100x200 hole in the cap, x -50..50, y -300..-100",
+   "why": "ladder actors _15/_16 span z 1600..1960 and pass through z=1712; a solid cap would sever the only vertical route to the tank. The footprint is the plinth's own service recess (gen_tower.py:721), so it is the passage the existing geometry already documents, not a new opening. Not a sky path: the plinth surrounds it and SM_TowerRoofDeck closes the tank above.",
+   "changes_a_spec_number": false,
+   "pre_existing_conflict": "ladder _15/_16 sit at OBJ y -42..28, which lines up with neither this recess (y -300..-100) nor the roof-deck hatch (y -350..-250). NOT fixed here -- the plan forbids moving _11.._20 (plan:350)."
+  },
+  {
+   "id": "A3",
+   "what": "the bottom is left OPEN at z=270",
+   "why": "a floor there would cap the 500x500 roof opening of SM_TowerPumpHall and sever the caged ladder that rises z 0->420 through it. Nothing escapes downward: the pump hall is already laterally closed on all eight bearings.",
+   "changes_a_spec_number": false
+  },
+  {
+   "id": "A4",
+   "what": "SM_Home_Ground is given M_Home_Courtyard, not M_Concrete002_Ground",
+   "why": "the plan offers both and calls it an art call (plan:365). The courtyard surface at z=-2 is what the new ground meets at the property edge, so continuity is the better default for the EYES GATE.",
+   "changes_a_spec_number": false,
+   "how_to_flip": "HOME_GROUND_MAT / HOME_GROUND_TARGET at the top of this file, one line each"
+  }
+ ],
+ "not_done": [
+  "NOT imported into Unreal -- that needs an editor window, and this lane does not hold one (AGENTS.md 2.1.5).",
+  "NOT seen in a render. No EYES GATE verdict is claimed here.",
+  "No nav re-bake. A ground plane is a navmesh event, and the plan sequences the bake last, exactly once (plan:398-415).",
+  "Brush_0 is NOT deleted (plan:350) -- that is an editor-lane action.",
+  "No actor was created or transformed; the transforms in this report are for the placing lane to apply."
+ ],
+ "spec": {
+  "SM_Tower_ShaftShell": {
+   "interior_clear_cm": [
+    1000.0,
+    1000.0
+   ],
+   "wall_thickness_cm": 20.0,
+   "outer_cm": [
+    1040.0,
+    1040.0
+   ],
+   "z_world_cm": [
+    270.0,
+    1712.0
+   ],
+   "height_cm": 1442.0,
+   "actor_location": [
+    0.0,
+    0.0,
+    991.0
+   ],
+   "source": "plan:310-326"
+  },
+  "SM_Tower_Ground": {
+   "size_cm": [
+    8000.0,
+    8000.0
+   ],
+   "thickness_cm": 22.0,
+   "top_face_z_cm": -22.0,
+   "bottom_z_cm": -44.0,
+   "actor_location": [
+    0.0,
+    0.0,
+    -33.0
+   ],
+   "source": "plan:331-346"
+  },
+  "SM_Home_Ground": {
+   "size_cm": [
+    8000.0,
+    8000.0
+   ],
+   "thickness_cm": 20.0,
+   "top_face_z_cm": -4.0,
+   "bottom_z_cm": -24.0,
+   "actor_location": [
+    400.0,
+    0.0,
+    -14.0
+   ],
+   "source": "plan:354-381"
+  }
+ },
+ "meshes": [
+  {
+   "name": "SM_Tower_ShaftShell",
+   "material_group": "GN_Tower_Metal",
+   "target_material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "obj": "SM_Tower_ShaftShell.obj",
+   "vertices": 80,
+   "quads": 20,
+   "triangles_after_import": 40,
+   "uvs": 80,
+   "actor_location": [
+    0.0,
+    0.0,
+    991.0
+   ],
+   "actor_rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "actor_scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_local": {
+    "min": [
+     -520.0,
+     -520.0,
+     -721.0
+    ],
+    "max": [
+     520.0,
+     520.0,
+     721.0
+    ],
+    "size": [
+     1040.0,
+     1040.0,
+     1442.0
+    ]
+   },
+   "bounds_local_emitted": {
+    "min": [
+     -520.0,
+     -520.0,
+     -721.0
+    ],
+    "max": [
+     520.054,
+     520.014,
+     721.0
+    ],
+    "size": [
+     1040.054,
+     1040.014,
+     1442.0
+    ]
+   },
+   "bounds_world": {
+    "min": [
+     -520.0,
+     -520.0,
+     270.0
+    ],
+    "max": [
+     520.0,
+     520.0,
+     1712.0
+    ],
+    "size": [
+     1040.0,
+     1040.0,
+     1442.0
+    ]
+   },
+   "bounds_world_emitted": {
+    "min": [
+     -520.0,
+     -520.0,
+     270.0
+    ],
+    "max": [
+     520.054,
+     520.014,
+     1712.0
+    ],
+    "size": [
+     1040.054,
+     1040.014,
+     1442.0
+    ]
+   },
+   "spec_local": {
+    "min": [
+     -520.0,
+     -520.0,
+     -721.0
+    ],
+    "max": [
+     520.0,
+     520.0,
+     721.0
+    ]
+   },
+   "spec_world": {
+    "min": [
+     -520.0,
+     -520.0,
+     270.0
+    ],
+    "max": [
+     520.0,
+     520.0,
+     1712.0
+    ]
+   },
+   "max_local_bounds_deviation_cm": 0.0,
+   "max_world_bounds_deviation_cm": 0.0,
+   "epsilon_envelope_cm": [
+    0.054,
+    0.026,
+    0.0
+   ],
+   "duplicate_vertex_positions": 0,
+   "max_epsilon_offset_cm": 0.054,
+   "winding": {
+    "faces_checked": 20,
+    "violations": 0,
+    "groups": {
+     "outer_+X": {
+      "faces": 1,
+      "want": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 1499680.0
+     },
+     "outer_-X": {
+      "faces": 1,
+      "want": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 1499680.0
+     },
+     "outer_+Y": {
+      "faces": 1,
+      "want": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 1499680.0
+     },
+     "outer_-Y": {
+      "faces": 1,
+      "want": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 1499680.0
+     },
+     "inner_+X": {
+      "faces": 1,
+      "want": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 1422000.0
+     },
+     "inner_-X": {
+      "faces": 1,
+      "want": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 1422000.0
+     },
+     "inner_+Y": {
+      "faces": 1,
+      "want": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 1422000.0
+     },
+     "inner_-Y": {
+      "faces": 1,
+      "want": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 1422000.0
+     },
+     "cap_top": {
+      "faces": 4,
+      "want": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 1061600.0
+     },
+     "cap_underside": {
+      "faces": 4,
+      "want": [
+       0.0,
+       0.0,
+       -1.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 980000.0
+     },
+     "hole_+X": {
+      "faces": 1,
+      "want": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 4000.0
+     },
+     "hole_-X": {
+      "faces": 1,
+      "want": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 4000.0
+     },
+     "hole_+Y": {
+      "faces": 1,
+      "want": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 2000.0
+     },
+     "hole_-Y": {
+      "faces": 1,
+      "want": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 2000.0
+     }
+    }
+   },
+   "min_face_area_cm2": 2000.0,
+   "total_area_cm2": 13740320.0,
+   "manifold_authored_open": {
+    "verts": 32,
+    "edges": 60,
+    "faces": 20,
+    "euler_chi": -8,
+    "boundary_edges": 40,
+    "nonmanifold_edges": 0
+   },
+   "manifold_authored_closed": {
+    "verts": 36,
+    "edges": 72,
+    "faces": 24,
+    "euler_chi": -12,
+    "boundary_edges": 48,
+    "nonmanifold_edges": 0
+   },
+   "edge_note": "the 8 edges on the z=270 mouth are real and intentional; the rest are T-junction subdivisions where the cap ring's 10-segment boundary meets the walls' 4-segment top edges, and where the cavity ceiling meets the inner walls' full-height edges. Those are artefacts of authoring independent quad patches, not holes -- see signed_volume and ray_escape",
+   "signed_volume_cm3": 137267200.0,
+   "analytic_volume_cm3": 137267200.0,
+   "signed_volume_rel_error": 0.0,
+   "signed_volume_note": "the mouth is open by design (A3), so the 20 cm bottom rim is added virtually to close the surface; a missing or reversed wall moves this number by hundreds of millions of cm3, so the 0.5% gate is not a formality",
+   "file": {
+    "bytes": 5848,
+    "sha256": "0c35eb1c73c0d3065d488a9c001638e9cfba2ed53b65e7ec56c1d77cd72ab240",
+    "lines": {
+     "v": 80,
+     "vt": 80,
+     "f": 20
+    },
+    "counts_match_mesh": true,
+    "usemtl_count": 1,
+    "usemtl": [
+     "GN_Tower_Metal"
+    ],
+    "smoothing": [
+     "1"
+    ],
+    "object": [
+     "SM_Tower_ShaftShell"
+    ],
+    "vt_1to1_with_v": true
+   }
+  },
+  {
+   "name": "SM_Tower_Ground",
+   "material_group": "GN_Ground_Concrete002",
+   "target_material": "/Game/Art/AC_Concrete002/M_Concrete002_Ground",
+   "obj": "SM_Tower_Ground.obj",
+   "vertices": 24,
+   "quads": 6,
+   "triangles_after_import": 12,
+   "uvs": 24,
+   "actor_location": [
+    0.0,
+    0.0,
+    -33.0
+   ],
+   "actor_rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "actor_scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_local": {
+    "min": [
+     -4000.0,
+     -4000.0,
+     -11.0
+    ],
+    "max": [
+     4000.0,
+     4000.0,
+     11.0
+    ],
+    "size": [
+     8000.0,
+     8000.0,
+     22.0
+    ]
+   },
+   "bounds_local_emitted": {
+    "min": [
+     -4000.0,
+     -4000.0,
+     -11.0
+    ],
+    "max": [
+     4000.054,
+     4000.014,
+     11.0
+    ],
+    "size": [
+     8000.054,
+     8000.014,
+     22.0
+    ]
+   },
+   "bounds_world": {
+    "min": [
+     -4000.0,
+     -4000.0,
+     -44.0
+    ],
+    "max": [
+     4000.0,
+     4000.0,
+     -22.0
+    ],
+    "size": [
+     8000.0,
+     8000.0,
+     22.0
+    ]
+   },
+   "bounds_world_emitted": {
+    "min": [
+     -4000.0,
+     -4000.0,
+     -44.0
+    ],
+    "max": [
+     4000.054,
+     4000.014,
+     -22.0
+    ],
+    "size": [
+     8000.054,
+     8000.014,
+     22.0
+    ]
+   },
+   "spec_local": {
+    "min": [
+     -4000.0,
+     -4000.0,
+     -11.0
+    ],
+    "max": [
+     4000.0,
+     4000.0,
+     11.0
+    ]
+   },
+   "spec_world": {
+    "min": [
+     -4000.0,
+     -4000.0,
+     -44.0
+    ],
+    "max": [
+     4000.0,
+     4000.0,
+     -22.0
+    ]
+   },
+   "max_local_bounds_deviation_cm": 0.0,
+   "max_world_bounds_deviation_cm": 0.0,
+   "epsilon_envelope_cm": [
+    0.054,
+    0.014,
+    0.0
+   ],
+   "duplicate_vertex_positions": 0,
+   "max_epsilon_offset_cm": 0.054,
+   "winding": {
+    "faces_checked": 6,
+    "violations": 0,
+    "groups": {
+     "side_+X": {
+      "faces": 1,
+      "want": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 176000.0
+     },
+     "side_-X": {
+      "faces": 1,
+      "want": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 176000.0
+     },
+     "side_+Y": {
+      "faces": 1,
+      "want": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 176000.0
+     },
+     "side_-Y": {
+      "faces": 1,
+      "want": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 176000.0
+     },
+     "top": {
+      "faces": 1,
+      "want": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 64000000.0
+     },
+     "bottom": {
+      "faces": 1,
+      "want": [
+       0.0,
+       0.0,
+       -1.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 64000000.0
+     }
+    }
+   },
+   "min_face_area_cm2": 176000.0,
+   "total_area_cm2": 128704000.0,
+   "manifold_authored_open": {
+    "verts": 8,
+    "edges": 12,
+    "faces": 6,
+    "euler_chi": 2,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0
+   },
+   "edge_note": "six quads, every edge shared exactly twice, chi = 2: a closed sphere topologically. This is the exact test and it holds.",
+   "signed_volume_cm3": 1408000000.0,
+   "analytic_volume_cm3": 1408000000.0,
+   "signed_volume_rel_error": 0.0,
+   "signed_volume_note": "a closed box, so the signed volume is the slab's own volume",
+   "file": {
+    "bytes": 2167,
+    "sha256": "dfd2251a730f7d06f64ae15c6ac52f7c51b6948f2eaf8c692d1f1695f2134cc9",
+    "lines": {
+     "v": 24,
+     "vt": 24,
+     "f": 6
+    },
+    "counts_match_mesh": true,
+    "usemtl_count": 1,
+    "usemtl": [
+     "GN_Ground_Concrete002"
+    ],
+    "smoothing": [
+     "1"
+    ],
+    "object": [
+     "SM_Tower_Ground"
+    ],
+    "vt_1to1_with_v": true
+   }
+  },
+  {
+   "name": "SM_Home_Ground",
+   "material_group": "GN_Ground_Courtyard",
+   "target_material": "/Game/Art/LevelMats/M_Home_Courtyard",
+   "obj": "SM_Home_Ground.obj",
+   "vertices": 24,
+   "quads": 6,
+   "triangles_after_import": 12,
+   "uvs": 24,
+   "actor_location": [
+    400.0,
+    0.0,
+    -14.0
+   ],
+   "actor_rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "actor_scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bounds_local": {
+    "min": [
+     -4000.0,
+     -4000.0,
+     -10.0
+    ],
+    "max": [
+     4000.0,
+     4000.0,
+     10.0
+    ],
+    "size": [
+     8000.0,
+     8000.0,
+     20.0
+    ]
+   },
+   "bounds_local_emitted": {
+    "min": [
+     -4000.0,
+     -4000.0,
+     -10.0
+    ],
+    "max": [
+     4000.054,
+     4000.014,
+     10.0
+    ],
+    "size": [
+     8000.054,
+     8000.014,
+     20.0
+    ]
+   },
+   "bounds_world": {
+    "min": [
+     -3600.0,
+     -4000.0,
+     -24.0
+    ],
+    "max": [
+     4400.0,
+     4000.0,
+     -4.0
+    ],
+    "size": [
+     8000.0,
+     8000.0,
+     20.0
+    ]
+   },
+   "bounds_world_emitted": {
+    "min": [
+     -3600.0,
+     -4000.0,
+     -24.0
+    ],
+    "max": [
+     4400.054,
+     4000.014,
+     -4.0
+    ],
+    "size": [
+     8000.054,
+     8000.014,
+     20.0
+    ]
+   },
+   "spec_local": {
+    "min": [
+     -4000.0,
+     -4000.0,
+     -10.0
+    ],
+    "max": [
+     4000.0,
+     4000.0,
+     10.0
+    ]
+   },
+   "spec_world": {
+    "min": [
+     -3600.0,
+     -4000.0,
+     -24.0
+    ],
+    "max": [
+     4400.0,
+     4000.0,
+     -4.0
+    ]
+   },
+   "max_local_bounds_deviation_cm": 0.0,
+   "max_world_bounds_deviation_cm": 0.0,
+   "epsilon_envelope_cm": [
+    0.054,
+    0.014,
+    0.0
+   ],
+   "duplicate_vertex_positions": 0,
+   "max_epsilon_offset_cm": 0.054,
+   "winding": {
+    "faces_checked": 6,
+    "violations": 0,
+    "groups": {
+     "side_+X": {
+      "faces": 1,
+      "want": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 160000.0
+     },
+     "side_-X": {
+      "faces": 1,
+      "want": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 160000.0
+     },
+     "side_+Y": {
+      "faces": 1,
+      "want": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 160000.0
+     },
+     "side_-Y": {
+      "faces": 1,
+      "want": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 160000.0
+     },
+     "top": {
+      "faces": 1,
+      "want": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 64000000.0
+     },
+     "bottom": {
+      "faces": 1,
+      "want": [
+       0.0,
+       0.0,
+       -1.0
+      ],
+      "min_dot": 1.0,
+      "area_cm2": 64000000.0
+     }
+    }
+   },
+   "min_face_area_cm2": 160000.0,
+   "total_area_cm2": 128640000.0,
+   "manifold_authored_open": {
+    "verts": 8,
+    "edges": 12,
+    "faces": 6,
+    "euler_chi": 2,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0
+   },
+   "edge_note": "six quads, every edge shared exactly twice, chi = 2: a closed sphere topologically. This is the exact test and it holds.",
+   "signed_volume_cm3": 1280000000.0,
+   "analytic_volume_cm3": 1280000000.0,
+   "signed_volume_rel_error": 0.0,
+   "signed_volume_note": "a closed box, so the signed volume is the slab's own volume",
+   "file": {
+    "bytes": 2163,
+    "sha256": "4872cf7a8fa1b07a0d3bbb2692e5ad70b12c19a1a917b2865b606051dd85608e",
+    "lines": {
+     "v": 24,
+     "vt": 24,
+     "f": 6
+    },
+    "counts_match_mesh": true,
+    "usemtl_count": 1,
+    "usemtl": [
+     "GN_Ground_Courtyard"
+    ],
+    "smoothing": [
+     "1"
+    ],
+    "object": [
+     "SM_Home_Ground"
+    ],
+    "vt_1to1_with_v": true
+   }
+  }
+ ],
+ "totals": {
+  "files": 3,
+  "vertices": 128,
+  "quads": 32,
+  "triangles_after_import": 64,
+  "degenerate_faces": 0,
+  "duplicate_vertex_positions": 0,
+  "winding_violations": 0,
+  "nonmanifold_edges": 0
+ },
+ "ray_escape": {
+  "method": "Moller-Trumbore, 24 azimuths, tmax 20000 cm, OBJ->UE Y mirror applied to meshes AND camera (plan:26-29)",
+  "plan_reference": "Research/tower_home_shell_plan_2026-09-29.md",
+  "tower": [
+   {
+    "eye": [
+     0.0,
+     0.0,
+     340.0
+    ],
+    "elev_deg": 0.0,
+    "plan_escaped": 17,
+    "before_escaped": 17,
+    "after_escaped": 0,
+    "after_first_blocker": {
+     "SM_Tower_ShaftShell": 17,
+     "SM_TowerDecks": 6,
+     "SM_TowerShaft": 1
+    }
+   },
+   {
+    "eye": [
+     0.0,
+     0.0,
+     340.0
+    ],
+    "elev_deg": 20.0,
+    "plan_escaped": 6,
+    "before_escaped": 6,
+    "after_escaped": 0,
+    "after_first_blocker": {
+     "SM_TowerDecks": 16,
+     "SM_Tower_ShaftShell": 6,
+     "SM_TowerShaft": 2
+    }
+   },
+   {
+    "eye": [
+     0.0,
+     0.0,
+     900.0
+    ],
+    "elev_deg": 0.0,
+    "plan_escaped": 18,
+    "before_escaped": 18,
+    "after_escaped": 0,
+    "after_first_blocker": {
+     "SM_Tower_ShaftShell": 18,
+     "SM_TowerDecks": 6
+    }
+   },
+   {
+    "eye": [
+     0.0,
+     0.0,
+     900.0
+    ],
+    "elev_deg": 20.0,
+    "plan_escaped": 22,
+    "before_escaped": 22,
+    "after_escaped": 0,
+    "after_first_blocker": {
+     "SM_Tower_ShaftShell": 22,
+     "SM_TowerShaft": 2
+    }
+   },
+   {
+    "eye": [
+     0.0,
+     0.0,
+     1500.0
+    ],
+    "elev_deg": 0.0,
+    "plan_escaped": 16,
+    "before_escaped": 16,
+    "after_escaped": 0,
+    "after_first_blocker": {
+     "SM_Tower_ShaftShell": 16,
+     "SM_TowerShaft": 8
+    }
+   }
+  ],
+  "a1_vertical_probe": {
+   "xy_cm": [
+    [
+     -450.0,
+     -450.0
+    ],
+    [
+     -450.0,
+     0.0
+    ],
+    [
+     -450.0,
+     450.0
+    ],
+    [
+     0.0,
+     -450.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     450.0
+    ],
+    [
+     380.0,
+     -380.0
+    ],
+    [
+     380.0,
+     0.0
+    ],
+    [
+     380.0,
+     380.0
+    ],
+    [
+     450.0,
+     450.0
+    ],
+    [
+     -490.0,
+     490.0
+    ]
+   ],
+   "rows": [
+    {
+     "z_cm": 300.0,
+     "elev_deg": 90.0,
+     "rays": 11,
+     "escaped_before": 0,
+     "escaped_after": 0,
+     "after_first_blocker": {}
+    },
+    {
+     "z_cm": 600.0,
+     "elev_deg": 90.0,
+     "rays": 11,
+     "escaped_before": 0,
+     "escaped_after": 0,
+     "after_first_blocker": {}
+    },
+    {
+     "z_cm": 1000.0,
+     "elev_deg": 90.0,
+     "rays": 11,
+     "escaped_before": 0,
+     "escaped_after": 0,
+     "after_first_blocker": {}
+    },
+    {
+     "z_cm": 1400.0,
+     "elev_deg": 90.0,
+     "rays": 11,
+     "escaped_before": 0,
+     "escaped_after": 0,
+     "after_first_blocker": {}
+    },
+    {
+     "z_cm": 1650.0,
+     "elev_deg": 90.0,
+     "rays": 11,
+     "escaped_before": 9,
+     "escaped_after": 0,
+     "after_first_blocker": {}
+    },
+    {
+     "z_cm": 900.0,
+     "elev_deg": 45.0,
+     "rays": 11,
+     "escaped_before": 5,
+     "escaped_after": 0,
+     "after_first_blocker": {}
+    },
+    {
+     "z_cm": 1500.0,
+     "elev_deg": 45.0,
+     "rays": 11,
+     "escaped_before": 1,
+     "escaped_after": 0,
+     "after_first_blocker": {}
+    }
+   ],
+   "finding": "z=1650 straight up and z=900 at 45 deg are the rows that leak: the space above the Z4 deck (z 1600..1712) is open outside the plinth's 300 cm radius and outside SM_TowerRoofDeck's 440 cm, so those rays reach sky through the shell's missing lid. The cap drives every probe row to zero."
+  },
+  "home": {
+   "eye": [
+    780.0,
+    -900.0,
+    400.0
+   ],
+   "before": [
+    {
+     "eye": [
+      780.0,
+      -900.0,
+      400.0
+     ],
+     "elev_deg": -20.0,
+     "azimuths": 24,
+     "blocked": 9,
+     "escaped_to_sky": 15,
+     "first_blocker": {
+      "SM_Home_Roof": 7,
+      "SM_Home_Walls": 1,
+      "SM_Home_Curtain": 1
+     }
+    },
+    {
+     "eye": [
+      780.0,
+      -900.0,
+      400.0
+     ],
+     "elev_deg": 0.0,
+     "azimuths": 24,
+     "blocked": 0,
+     "escaped_to_sky": 24,
+     "first_blocker": {}
+    },
+    {
+     "eye": [
+      780.0,
+      -900.0,
+      400.0
+     ],
+     "elev_deg": 20.0,
+     "azimuths": 24,
+     "blocked": 0,
+     "escaped_to_sky": 24,
+     "first_blocker": {}
+    },
+    {
+     "eye": [
+      780.0,
+      -900.0,
+      400.0
+     ],
+     "elev_deg": 45.0,
+     "azimuths": 24,
+     "blocked": 0,
+     "escaped_to_sky": 24,
+     "first_blocker": {}
+    }
+   ],
+   "after": [
+    {
+     "eye": [
+      780.0,
+      -900.0,
+      400.0
+     ],
+     "elev_deg": -20.0,
+     "azimuths": 24,
+     "blocked": 24,
+     "escaped_to_sky": 0,
+     "first_blocker": {
+      "SM_Home_Ground": 15,
+      "SM_Home_Roof": 7,
+      "SM_Home_Walls": 1
+     }
+    },
+    {
+     "eye": [
+      780.0,
+      -900.0,
+      400.0
+     ],
+     "elev_deg": 0.0,
+     "azimuths": 24,
+     "blocked": 0,
+     "escaped_to_sky": 24,
+     "first_blocker": {}
+    },
+    {
+     "eye": [
+      780.0,
+      -900.0,
+      400.0
+     ],
+     "elev_deg": 20.0,
+     "azimuths": 24,
+     "blocked": 0,
+     "escaped_to_sky": 24,
+     "first_blocker": {}
+    },
+    {
+     "eye": [
+      780.0,
+      -900.0,
+      400.0
+     ],
+     "elev_deg": 45.0,
+     "azimuths": 24,
+     "blocked": 0,
+     "escaped_to_sky": 24,
+     "first_blocker": {}
+    }
+   ]
+  },
+  "home_horizon": {
+   "plane_half_cm": 4000.0,
+   "eye_z_cm": 400.0,
+   "ground_top_z_cm": -4.0,
+   "edge_below_horizon_deg": 5.767,
+   "note": "a horizontal ray does not touch a ground plane, so the 0 deg row above still reports escapes: the ground fixes the WORLD-GRID horizon and every downward view, not the sky above the plane's own edge. L_HomeDawn has NO ExponentialHeightFog and NO LocalFogVolume (plan:445), unlike the Tower, so the fix for what is left is fog or a bigger plane -- NOT geometry, and not this lane's call."
+  }
+ },
+ "unverified": [
+  "In-engine bounds, material slots and collision are UNVERIFIED: no import happened. get_bounds/get_triangle_count return STALE values on a reused asset path, so the placing lane must import under a FRESH name, read the bounds back, and only then move it into place.",
+  "Actor rotation for the existing level actors is still unmeasured (plan:439). The three new meshes need none: identity.",
+  "The Home ground turns walkable coverage in the nav volume from 18.1% to ~100%, which invalidates the current bake. Whether the nav projection failure (snap_radius=200cm) survives that is the nav lane's call, not this lane's (plan:405-413)."
+ ]
+}

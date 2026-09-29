@@ -1,7 +1,7 @@
 {
   "generated_by": "_staging/build/ingest_audio.py",
-  "generated_at": "2026-09-28T12:34:14",
-  "interpreter": "E:\\GNight\\.tools\\mp-venv\\Scripts\\python.exe",
+  "generated_at": "2026-09-28T15:48:50",
+  "interpreter": "C:\\Users\\Ignat\\UE5.8\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor.exe",
   "measurement_enabled": true,
   "mode": "plan-only; NOTHING was imported by this run",
   "gates": {

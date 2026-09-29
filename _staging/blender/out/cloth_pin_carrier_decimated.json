@@ -1,0 +1,66 @@
+{
+ "decimated_obj": "E:\\GNight\\_staging\\blender\\out\\GN_Cloak_Sim_Decimated.obj",
+ "output_fbx": "E:\\GNight\\_staging\\blender\\out\\GN_Cloak_Sim_Decimated_PinFix.fbx",
+ "colour_channel": "MaxDistance",
+ "solver_weightmap_name": "MaxDistance",
+ "pin_vertex_group": "GN_ClothPin",
+ "blender": "5.2.1 LTS",
+ "source_blend": "E:\\GNight\\_staging\\blender\\out\\GN_Endo_v47_ClothSplit.blend",
+ "source_verts": 10330,
+ "bounds_delta_per_axis": [
+  0.00147,
+  0.03134,
+  0.06084,
+  0.0022,
+  0.0004,
+  0.0003
+ ],
+ "frame_aligned": true,
+ "decimated_verts": 299,
+ "nearest_source_dist": {
+  "min": 7.82310962677002e-08,
+  "median": 6.138934622867964e-07,
+  "max": 0.0765957459807396
+ },
+ "bone_influences": 299,
+ "orphan_verts": 0,
+ "pin_carried": 11,
+ "pin_carried_fraction": 0.03678929765886288,
+ "pin_vs_analytic_agree": 296,
+ "pin_vs_analytic_max_delta": 0.08507463601319758,
+ "fbx_bytes": 94556,
+ "fbx_string_counts": {
+  "LayerElementColor": 2,
+  "MaxDistance": 1,
+  "GN_ClothPin": 0,
+  "LayerElementWeight": 0,
+  "GN_Cloak_Sim_Dec": 3
+ },
+ "roundtrip_verts": 299,
+ "roundtrip_vgroups": 5,
+ "roundtrip_group_names": [
+  "pelvis",
+  "spine_01",
+  "spine_03",
+  "clavicle.L",
+  "clavicle.R"
+ ],
+ "roundtrip_armature": true,
+ "roundtrip_uv_layers": 1,
+ "verified": true,
+ "checked": 299,
+ "recovered": 11,
+ "max_abs_error": 0.001489,
+ "lost": 0,
+ "spurious": 0,
+ "unvisited": 0,
+ "quantisation_step": 0.00392156862745098,
+ "source_bone_influences": 10330,
+ "source_bones_used": 6,
+ "coarse_pinned_xy_extent": [
+  -0.2242806,
+  0.2338608,
+  -0.2062075,
+  0.1690155
+ ]
+}

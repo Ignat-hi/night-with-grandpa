@@ -124,7 +124,88 @@ PY_STANDALONE = r"E:\GNight\.tools\mp-venv\Scripts\python.exe"
 # argument works and stays on DRY, which is the safe default for a script that a build can
 # invoke by accident.
 # ============================================================================================
+# LIVE AS OF 2026-09-29 04:51.  Do not flip this back to DRY reflexively: it is the only switch
+# that survives UE's argv mangling, because a bare
+# `-ExecutePythonScript=<this file>` hands this process Unreal's own command line and the
+# GN_MATERIALS_MODE / --real paths are exactly the ones that get lost (see main():2397-2401).
+# It was set REAL deliberately because a re-run is wanted shortly.  To dry-run, pass
+# `--dry-run` EXPLICITLY: that argument outranks the constant (main():2402 tests it first).
 MODE = "REAL"
+
+# ---------------------------------------------------------------------------
+# 0b.  THE TEXTURE-NAME RULE  (the second load-bearing constant of this file)
+# ---------------------------------------------------------------------------
+#
+# A level texture is named `T_<set>_<map>` and imported to `/Game/Art/LevelMats/T/<set>/`.
+# Three places used to spell that name INDEPENDENTLY, and they drifted apart:
+#
+#   stage 1      asset = "T_%s_%s" % (sid, mapn)                     (import_one_texture)
+#   stage 3      path  = "%s/%s/T_%s_%s" % (D_TEX, r["set"], ...)   (stage3_materials)
+#   Mat.sample   setp(n, "parameter_name", name or ("T_%s" % tex.get_name()), ...)
+#
+# `tex.get_name()` on an imported UTexture2D ALREADY returns the full asset name stage 1
+# created -- T_Rust004_Color -- so the literal "T_" in the third site doubled the prefix and
+# produced <T_><T_>Rust004_Color.  A byte scan of the 18 materials under Content/Art/LevelMats
+# finds that doubled FName in 13 of them; in M_Home_Roof.uasset the `ParameterName`
+# property tags resolve to BOTH `Albedo` and `<T_><T_>CorrugatedSteel009_Color` for the same
+# texture, i.e. two live sampling nodes share one texture under two parameter names.
+#
+# There is now exactly ONE construction site.  texture_asset_name() is called by stage 1, by
+# stage 3, by Mat.sample's parameter-name fallback, and by the [0h-bis] self-check.  It RAISES
+# on a set id that already carries the prefix rather than silently repairing it: a set id of
+# `T_Rust004` is a typo in RECIPES/SET_ZIP, and repairing it at the point of use is what
+# hides the next divergence.  (AGENTS.md 2.6: no silent fixes; a wrong name is a report line.)
+
+TEX_PREFIX = "T_"
+
+
+def texture_asset_name(set_id, map_name):
+    """`T_<set>_<map>` -- the ONE spelling of a level texture asset name.
+
+    Both stages go through here, so they cannot disagree about what stage 1 imported or stage 3
+    will load.  Raises on a set id / map that already carries TEX_PREFIX: that is a table typo,
+    not a runtime condition to be papered over.
+    """
+    sid = str(set_id or "")
+    mapn = str(map_name or "")
+    if not sid or not mapn:
+        raise ValueError("texture_asset_name needs a set id AND a map name, got set=%r map=%r"
+                         % (set_id, map_name))
+    if sid.startswith(TEX_PREFIX) or mapn.startswith(TEX_PREFIX):
+        raise ValueError(
+            "set id / map name already carry the %r prefix: set=%r map=%r.  RECIPES and SET_ZIP "
+            "are keyed on the BARE ambientCG name (Rust004, Color -- not T_Rust004, T_Color).  "
+            "Fix the table; this call site will not repair it for you." % (TEX_PREFIX, set_id, map_name))
+    return "%s%s_%s" % (TEX_PREFIX, sid, mapn)
+
+
+def texture_dir(set_id):
+    """`/Game/Art/LevelMats/T/<set>` -- the folder stage 1 imports into and stage 3 reads."""
+    return "%s/%s" % (D_TEX, set_id)
+
+
+def texture_asset_path(set_id, map_name):
+    """The package path stage 3 loads.  load_asset() wants `<folder>/<name>`, not `<name>.<name>`."""
+    return "%s/%s" % (texture_dir(set_id), texture_asset_name(set_id, map_name))
+
+
+def texture_object_name(tex):
+    """The asset name of an ALREADY-IMPORTED texture, asserted to be the one spelling.
+
+    The old line was `name or ("T_%s" % tex.get_name())`.  get_name() already returns
+    T_Rust004_Color, so the literal T_ produced <T_><T_>Rust004_Color -- the FName that shipped
+    into 13 materials.  The name is now used VERBATIM, and a doubled prefix is a hard error
+    rather than a silent wrong label: it means a stale texture package is on disk and stage 1
+    has to re-import it.
+    """
+    name = str(tex.get_name())
+    if name.startswith(TEX_PREFIX + TEX_PREFIX):
+        raise ValueError(
+            "imported texture is named %r, i.e. a doubled %r prefix.  The only site that can "
+            "produce one is gone (see texture_object_name); the package on disk is stale -- "
+            "delete Content/Art/LevelMats/T and re-run stage 1." % (name, TEX_PREFIX))
+    return name
+
 
 # ---------------------------------------------------------------------------
 # 1.  THE UV RULE  (the load-bearing constant of this whole script)
@@ -667,6 +748,161 @@ def audit_set(set_id, allow_extra=False):
     return out
 
 
+_AUDIT_CACHE = {}
+
+
+def audit_set_cached(set_id):
+    """audit_set() memoised for the length of one run, so the [0-gate] naming check and the [0c]
+    source audit read each zip once instead of twice.  A fresh module means a fresh cache."""
+    if set_id not in _AUDIT_CACHE:
+        _AUDIT_CACHE[set_id] = audit_set(set_id)
+    return _AUDIT_CACHE[set_id]
+
+
+def stage1_import_plan(recipes):
+    """Exactly the (set, map) -> asset-name table stage 1 will import, in stage-1 order.
+
+    Reconstructed from the two inputs stage 1 actually reads: the recipe table's `set` tokens
+    and the union of their `maps`.  Nothing here looks at what stage 3 does, which is the point:
+    the check below compares the two plans, it does not compare two calls into one helper.
+    """
+    sets_needed = []
+    for r in recipes:
+        if r.get("set") and r["set"] not in sets_needed:
+            sets_needed.append(r["set"])
+    plan = {}
+    for sid in sets_needed:
+        want = sorted({m for r in recipes if r.get("set") == sid for m in r.get("maps", ())})
+        for mapn in want:
+            plan[(sid, mapn)] = texture_asset_name(sid, mapn)
+    return plan
+
+
+def stage3_load_plan(recipes):
+    """Exactly the package paths stage 3 will load_asset(), in recipe order.
+
+    Built from the recipe table ALONE -- which is all stage 3 has.  If stage 3 and stage 1 ever
+    disagree about a name or a folder, the two dictionaries stop matching here.
+    """
+    plan = []
+    for r in recipes:
+        if r["kind"] not in ("pbr", "fabric_ph"):
+            continue
+        for mapn in r.get("maps", ()):
+            plan.append((r["name"], mapn, texture_asset_path(r["set"], mapn)))
+    return plan
+
+
+def crossstage_texture_selfcheck(recipes, audits=None):
+    """[0-gate] Assert every path stage 3 loads is a name stage 1 imports.  FAILS the dry run.
+
+    This is the check that did not exist when the doubled prefix shipped.  It runs FIRST in
+    preflight, before anything reads a zip, because the failure it is built to catch -- a set id
+    that is misspelled or already carries the prefix -- is exactly the kind that makes a LATER
+    stage raise KeyError.  A gate that runs after the thing it guards is not a gate.
+
+    Five legs:
+      1. TYPOLOGY    the stage-1 plan and the stage-3 plan are built through SEPARATE functions
+                     (from the recipe table, and from the recipe table again) and must agree
+                     pairwise.  A doubled prefix, a repeated folder segment or a renamed map
+                     breaks the agreement.
+      2. NO DOUBLING nothing either plan generates may carry the prefix twice.  That is the
+                     literal signature of the bug this replaces.
+      3. SOURCE      every set a recipe names must be a key of SET_ZIP, and every map it asks
+                     for must be present in the audited zip -- otherwise stage 1 imports nothing
+                     for it and stage 3 binds a null texture, which renders as the engine
+                     default and looks like a working material.
+      4. DISK        where Content/Art/LevelMats/T/<set>/ already exists, every name the plan
+                     derives must be present as a .uasset.  This is an oracle that is NOT this
+                     script: it is the output of the run that actually happened.
+      5. SELF        texture_asset_path() must agree with texture_asset_name(), so a future edit
+                     to either helper is caught by using the other.
+
+    Returns (pairs_checked, paths_checked).  Every failure is reported through fail(), so
+    preflight() returns False and main() exits 1.
+    """
+    problems = 0
+
+    # -- leg 3a first, and as a table problem rather than a ValueError out of the helper with
+    #    no context: a set id that is not in SET_ZIP would make [0c] raise KeyError next.
+    for r in recipes:
+        sid = r.get("set")
+        if not sid:
+            continue
+        if sid not in SET_ZIP:
+            fail("RECIPE %s: set %r is not a key of SET_ZIP (keys: %s) -- stage 1 cannot import "
+                 "it and stage 3 would load a null texture"
+                 % (r["name"], sid, ", ".join(sorted(SET_ZIP))))
+            problems += 1
+    if problems:
+        return 0, 0
+
+    try:
+        s1 = stage1_import_plan(recipes)
+        s3 = stage3_load_plan(recipes)
+    except ValueError as exc:
+        fail("texture naming rule rejected a recipe: %s" % exc)
+        return 0, 0
+
+    # -- leg 1: pairwise agreement ------------------------------------------
+    s1_by_dir = {}
+    for (sid, mapn), asset in s1.items():
+        s1_by_dir.setdefault(texture_dir(sid), set()).add(asset)
+    for rname, mapn, path in s3:
+        folder, _, asset = path.rpartition("/")
+        if asset not in s1_by_dir.get(folder, ()):
+            fail("%s / %s: stage 3 would load %s, but stage 1 imports no asset of that name into "
+                 "%s.  The two stages disagree." % (rname, mapn, path, folder))
+            problems += 1
+
+    # -- leg 2: the literal signature of the bug this replaces ---------------
+    # spelled as two TEX_PREFIX literals so this file, and the dry-run output it prints, contain
+    # no instance of the doubled token for a byte-scan to trip over.
+    doubled = TEX_PREFIX + TEX_PREFIX
+    for (sid, mapn), asset in s1.items():
+        if doubled in asset or doubled in texture_asset_path(sid, mapn):
+            fail("%s / %s: derived name/path carries the prefix twice -- the doubled-prefix bug "
+                 "is BACK" % (sid, mapn))
+            problems += 1
+    for rname, mapn, path in s3:
+        if doubled in path:
+            fail("%s / %s: stage 3 path %s carries the prefix twice" % (rname, mapn, path))
+            problems += 1
+
+    # -- leg 3b: the map has to be in the zip stage 1 reads ------------------
+    for (sid, mapn), asset in sorted(s1.items()):
+        a = (audits or {}).get(sid) or audit_set_cached(sid)
+        if mapn not in (a.get("maps") or {}):
+            fail("%s / %s: not present in %s -- stage 1 imports nothing, so stage 3 binds a null "
+                 "texture" % (sid, mapn, SET_ZIP[sid][0]))
+            problems += 1
+
+    # -- leg 5: the two helpers must agree with each other --------------------
+    for (sid, mapn), asset in s1.items():
+        want = texture_asset_path(sid, mapn)
+        if "%s/%s" % (texture_dir(sid), asset) != want:
+            fail("%s / %s: texture_asset_path() is not self-consistent with texture_asset_name() "
+                 "(%s)" % (sid, mapn, want))
+            problems += 1
+
+    # -- leg 4: the packages on disk ----------------------------------------
+    # STAGING is E:\GNight\_staging, so one dirname up is the project root.  This is an oracle
+    # that is NOT this script: it is the output of the run that actually happened.
+    disk_root = os.path.join(os.path.dirname(STAGING), "Content", "Art", "LevelMats", "T")
+    for (sid, mapn), asset in sorted(s1.items()):
+        sdir = os.path.join(disk_root, sid)
+        if not os.path.isdir(sdir):
+            warn("%s / %s: %s does not exist yet (set never imported); the disk leg of the "
+                 "cross-stage check could not run for it" % (sid, mapn, sdir))
+            continue
+        upath = os.path.join(sdir, asset + ".uasset")
+        if not os.path.isfile(upath):
+            fail("%s / %s: %s exists on disk but %s does not, so the name the plan derives is "
+                 "not the name the last run wrote" % (sid, mapn, sdir, asset + ".uasset"))
+            problems += 1
+    return len(s1), len(s3)
+
+
 def read_obj_usemtl(obj_name):
     """The authored usemtl group of one OBJ, plus its vt U/V span, read off disk."""
     path = os.path.join(GEO_OUT, obj_name + ".obj")
@@ -698,6 +934,57 @@ def preflight(allow_fabric):
     say("  obj dir     : %s" % GEO_OUT)
     say("  destination : %s   (this script writes HERE and nowhere else)" % D_ROOT)
     say("")
+
+    # -- 0-GATE the cross-stage texture-naming check.  FIRST, on purpose ----------
+    say("-" * 78)
+    say("[0-gate] CROSS-STAGE TEXTURE-NAME SELF-CHECK")
+    say("              stage 1 imports a name; stage 3 loads a name.  Same name, or nothing runs.")
+    say("-" * 78)
+    say("  This check runs BEFORE anything reads a zip, because the fault it exists to catch -- a")
+    say("  set id that is misspelled, or that already carries the prefix -- is exactly what makes")
+    say("  a later stage raise.  A gate that runs after the thing it guards is not a gate.")
+    say("  It exists because 13 of the 18 shipped materials carried a DOUBLED %s prefix on a"
+        % TEX_PREFIX)
+    say("  TextureSampleParameter2D -- a name spelled <%s><%s><set>_<map>, the prefix twice -- and"
+        % (TEX_PREFIX, TEX_PREFIX))
+    say("  nothing in stage 0 would have said so.  It is a FAIL, not a warning: an unchecked name")
+    say("  is the class of fault that renders as a plausible-looking material.")
+    say("")
+    fails_before = len(FAILS)
+    n_pairs, n_paths = crossstage_texture_selfcheck(
+        RECIPES + ([RECIPE_FABRIC] if allow_fabric else []))
+    say("  %-20s %-18s %-36s %s" % ("SET", "MAP", "STAGE 1 IMPORTS == STAGE 3 LOADS", "ON DISK"))
+    for r in RECIPES + ([RECIPE_FABRIC] if allow_fabric else []):
+        sid = r.get("set")
+        if not sid:
+            continue
+        for mapn in r.get("maps", ()):
+            try:
+                asset = texture_asset_name(sid, mapn)
+            except ValueError as exc:
+                say("  %-20s %-18s %s" % (sid, mapn, exc))
+                continue
+            upath = os.path.join(os.path.dirname(STAGING), "Content", "Art", "LevelMats",
+                                 "T", sid, asset + ".uasset")
+            say("  %-20s %-18s %-36s %s"
+                % (sid, mapn, texture_asset_path(sid, mapn),
+                   "yes" if os.path.isfile(upath) else "NOT YET"))
+    say("")
+    say("  %d (set, map) pairs and %d stage-3 load paths reconciled; %d failures so far."
+        % (n_pairs, n_paths, len(FAILS)))
+    say("")
+    if len(FAILS) > fails_before:
+        # Stop here.  Every section below re-reads the same recipe table -- [0c] builds
+        # sets_needed from it and calls audit_set(sid), which indexes SET_ZIP -- so a bad set id
+        # would come back as a bare KeyError with the recipe name nowhere in the traceback.  The
+        # gate exists to convert that into a named failure, and it is only a gate if the run
+        # actually stops on it.
+        say("*** CROSS-STAGE TEXTURE-NAME CHECK FAILED.  Stopping preflight here: every section")
+        say("*** below re-reads the same recipe table and would raise on it without naming it.  ***")
+        say("")
+        say("PREFLIGHT COMPLETE  --  %d warnings, %d failures" % (len(WARNS), len(FAILS)))
+        say("=" * 78)
+        return False
 
     # -- 5a the UV rule ----------------------------------------------------
     say("-" * 78)
@@ -789,7 +1076,7 @@ def preflight(allow_fabric):
             sets_needed.append(r["set"])
     audits, total_maps = {}, 0
     for sid in sets_needed:
-        a = audit_set(sid)
+        a = audit_set_cached(sid)          # [0-gate] already read this zip; do not read it twice
         audits[sid] = a
         two_to_one = a["maps"].get("Color", {}).get("px") in ((1024, 512), (2048, 1024))
         set_is_two_to_one(sid, two_to_one)
@@ -1435,10 +1722,28 @@ def save_asset_safe(tex, label=""):
     """Re-save one loaded asset so a post-import property change survives an editor restart.
 
     AssetImportTask.save==True writes the package DURING the import, i.e. before enforce_linear()
-    runs -- so the srgb flag has to be written by a second, explicit save.  EditorAssetLibrary
-    is the only save entry point that takes a single object; EditorLoadingAndSavingUtils is the
-    fallback for builds where save_loaded_asset is not bound.  Returns a status string, never
-    raises: a texture that imported but did not re-save is a report line, not an abort.
+    runs -- so the srgb flag has to be written by a second, explicit save.  Returns a status
+    string, never raises: a texture that imported but did not re-save is a report line, not an
+    abort.
+
+    The API that actually exists on this build, in order of preference:
+      EditorAssetLibrary::SaveLoadedAsset  EditorAssetLibrary.h:262  (takes the UObject)
+      EditorAssetLibrary::SaveAsset        EditorAssetLibrary.h:281  (takes the path)
+      EditorAssetLibrary::SaveDirectory    EditorAssetLibrary.h:292  (bulk, recursive)
+    All three are UFUNCTION(BlueprintCallable) in the EditorScriptingUtilities plugin and all
+    three are present in this engine -- the last run's CAPABILITY REPORT records
+    "EditorAssetLibrary.save_loaded_asset OK" for the first.
+
+    REMOVED 2026-09-29: a fallback to `EditorLoadingAndSavingUtils.save_loaded_packages([tex],
+    False)`.  It could never run.  The class is real (UCLASS(transient), UnrealEd/Public/
+    FileHelpers.h:38-39) but exposes NO SaveLoadedPackages: the complete member list at
+    FileHelpers.h:44-192 is NewBlankMap, NewMapFromTemplate, LoadMapWithDialog, LoadMap, SaveMap,
+    SavePackages, SavePackagesWithDialog, SaveDirtyPackages, SaveDirtyPackagesWithDialog,
+    SaveCurrentLevel, GetDirtyMapPackages, GetDirtyContentPackages, ImportScene, ExportScene,
+    UnloadPackages, ReloadPackages, FullyLoadPackages, FullyLoadAssets.  The probe returned None
+    every time, so the branch was a silent no-op that could only ever report a failure.  Note
+    that stage 6's `EditorLoadingAndSavingUtils.save_dirty_packages` IS real (FileHelpers.h:108)
+    and is still used there.
     """
     if tex is None:
         return "no-asset"
@@ -1454,15 +1759,18 @@ def save_asset_safe(tex, label=""):
             first = "%s: %s" % (type(exc).__name__, exc)
     else:
         first = "save_loaded_asset MISSING"
-    elasu = probe("EditorLoadingAndSavingUtils",
-                  "EditorLoadingAndSavingUtils", "save_loaded_packages")
-    if elasu is not None:
+    # save_loaded_asset is absent or unhappy: fall back to the path form, which is the same
+    # operation with a string instead of a UObject (EditorAssetLibrary.h:281).
+    saver = probe("EditorAssetLibrary.save_asset", "EditorAssetLibrary", "save_asset")
+    if saver is not None:
         try:
-            elasu([tex], False)
-            return "saved-via-ELSU"
+            if saver(path, False):
+                return "saved-via-save_asset"
+            return "save_asset-returned-false"
         except Exception as exc:
-            return "save failed (%s; then %s: %s)" % (first, type(exc).__name__, exc)
-    return "save failed (%s)" % first
+            return "save failed (%s; then save_asset: %s: %s)" % (
+                first, type(exc).__name__, exc)
+    return "save failed (%s; save_asset MISSING too -- use File > Save All)" % first
 
 
 def import_one_texture(src, dest_dir, asset_name, role):
@@ -1539,8 +1847,10 @@ def stage1_textures(allow_fabric):
                 with zf.open(member) as src, open(local, "wb") as dst:
                     dst.write(src.read())
                 role = MAP_ROLE[mapn]
-                asset = "T_%s_%s" % (sid, mapn)
-                dest = "%s/%s" % (D_TEX, sid)
+                # the ONE name: texture_asset_name() is also what stage 3 loads and what the
+                # [0h-bis] self-check verifies.  Do not re-spell it here.
+                asset = texture_asset_name(sid, mapn)
+                dest = texture_dir(sid)
                 obj, path, cs = import_one_texture(local, dest, asset, role)
                 if obj is None:
                     fail("%s / %s: %s" % (sid, mapn, path))
@@ -1624,7 +1934,12 @@ class Mat(object):
                                "deliver it" % (name or "<unnamed>"))
             return None
         setp(n, "texture", tex, "TextureSampleParameter2D")
-        setp(n, "parameter_name", name or ("T_%s" % tex.get_name()), "TextureSampleParameter2D")
+        # The parameter name is a LABEL, not a second asset name.  It used to be
+        # `name or ("T_%s" % tex.get_name())`, and get_name() is ALREADY T_Rust004_Color, so the
+        # literal T_ doubled the prefix: <T_><T_>Rust004_Color is the FName a byte scan finds in 13 of
+        # the 18 shipped materials, live, on the same texture that another node labels `Albedo`.
+        # texture_object_name() returns the asset name unchanged and raises on a doubled one.
+        setp(n, "parameter_name", name or texture_object_name(tex), "TextureSampleParameter2D")
         setp(n, "group", group, "TextureSampleParameter2D")
         # ConstCoordinate 0 = UV0 from the connected TextureCoordinate.
         setp(n, "const_coordinate", 0, "TextureSampleParameter2D")
@@ -1825,8 +2140,12 @@ def new_material(name, blend="opaque", unlit=False, two_sided=False):
     An existing material of this name is REUSED and its graph emptied, not deleted and recreated.
     EditorAssetLibrary.delete_asset() leaves the object resident for the rest of the session, and
     AssetTools.create_asset() then refuses the same name and returns None -- the same failure that
-    took out the MPC on the previous run.  delete_all_material_expressions() gives the same clean
-    rebuild without the destroy/create race.
+    took out the MPC on the previous run.  delete_all_material_expressions() is the intended way to
+    get a clean rebuild without the destroy/create race -- but it is VERIFIED here rather than
+    assumed, and a per-node delete is the fallback.  See the comment inside: the previous version
+    printed "(graph emptied)" whether or not the deleter had done anything, and a byte scan proves
+    it had not.  Unverified rebuilds are how two TextureSampleParameter2D nodes ended up sharing
+    one texture in 13 of the 18 shipped materials.
     """
     tools = need("AssetToolsHelpers", probe("AssetToolsHelpers", "AssetToolsHelpers")).get_asset_tools()
     asset_path = "%s/%s" % (D_MAT, name)
@@ -1834,11 +2153,73 @@ def new_material(name, blend="opaque", unlit=False, two_sided=False):
     if U.EditorAssetLibrary.does_asset_exist(asset_path):
         asset = U.load_asset(asset_path)
         if asset is not None:
+            say("  reusing the existing %s" % name)
+            # The graph is emptied and then VERIFIED, because the old code printed
+            # "(graph emptied)" unconditionally -- outside the `if deleter is not None` -- and so
+            # claimed a clean rebuild whether or not the deleter existed or did anything.  It did
+            # leave expressions behind: a byte scan of M_Home_Roof.uasset finds TWO live
+            # TextureSampleParameter2D nodes for the same albedo texture, one labelled `Albedo`
+            # and one labelled `<T_><T_>CorrugatedSteel009_Color`, which is only possible if a
+            # previous run's nodes survived.  Both counting entry points are real in 5.8
+            # (MaterialEditingLibrary.h:141 GetMaterialExpressions, :145 GetNumMaterialExpressions).
+            before = None
+            counter = probe("MaterialEditingLibrary.get_num_material_expressions",
+                            "MaterialEditingLibrary", "get_num_material_expressions")
+            if counter is not None:
+                try:
+                    before = int(counter(asset))
+                except Exception:
+                    before = None
             deleter = probe("MaterialEditingLibrary.delete_all_material_expressions",
                             "MaterialEditingLibrary", "delete_all_material_expressions")
             if deleter is not None:
-                deleter(asset)
-            say("  reusing the existing %s (graph emptied)" % name)
+                try:
+                    deleter(asset)
+                except Exception as exc:
+                    warn("%s: delete_all_material_expressions raised %s: %s"
+                         % (name, type(exc).__name__, exc))
+            if before:
+                after = int(counter(asset)) if counter is not None else None
+                say("     graph emptied: %d expressions before, %s after"
+                    % (before, "unknown" if after is None else after))
+                if after:
+                    # per-node removal, because a bulk call that silently no-ops is exactly the
+                    # failure being defended against
+                    lister = probe("MaterialEditingLibrary.get_material_expressions",
+                                   "MaterialEditingLibrary", "get_material_expressions")
+                    one = probe("MaterialEditingLibrary.delete_material_expression",
+                                "MaterialEditingLibrary", "delete_material_expression")
+                    if lister is not None and one is not None:
+                        for e in list(lister(asset)):
+                            try:
+                                one(asset, e)
+                            except Exception as exc:
+                                warn("%s: delete_material_expression raised %s: %s"
+                                     % (name, type(exc).__name__, exc))
+                        left = int(counter(asset)) if counter is not None else None
+                        say("     per-node removal: %s expressions left%s"
+                            % ("unknown" if left is None else left,
+                               "  <-- ABORTING, the graph is NOT clean" if left else ""))
+                        if left:
+                            # GraphError, not fail(): stage 3 catches it for this material, marks
+                            # it failed, and therefore SKIPS stage 5 -- so no mesh is ever
+                            # repointed at a material whose graph still holds another run's nodes.
+                            # A fail() here would only colour the exit code and would let stage 5
+                            # proceed with the dirty graph.
+                            raise GraphError(
+                                "%d material expressions survived both the bulk and the per-node "
+                                "delete, so the rebuilt graph would contain the OLD nodes "
+                                "alongside the new ones.  Rebuild this material from a fresh "
+                                "asset (delete it in the editor first) -- do not ship it." % left)
+                    else:
+                        raise GraphError(
+                            "%d material expressions survived delete_all_material_expressions and "
+                            "this build exposes no per-node delete to finish the job.  Rebuild "
+                            "this material from a fresh asset (delete it in the editor first)."
+                            % after)
+            else:
+                say("     graph emptied: no expression count available on this build; the bulk "
+                    "deleter was %s" % ("called" if deleter is not None else "NOT BOUND"))
         else:
             warn("%s exists on disk but did not load; creating a new one" % asset_path)
             asset = None
@@ -2124,12 +2505,13 @@ def stage3_materials(mpc_asset, allow_fabric):
             if r["kind"] in ("pbr", "fabric_ph"):
                 tex = {}
                 for k in r.get("maps", ()):
-                    # stage 1 imports to D_TEX/<set>/<asset> (stage1_textures: dest = D_TEX/sid).
-                    # This used to build D_TEX/<set>/<set>/<asset>, repeating the set folder, so
-                    # every load_asset missed and all 14 texture-backed materials failed.  The two
-                    # sites must agree on one path; the fix is the duplicated segment, and the
-                    # recipe's `set` is the same token in both.
-                    path = "%s/%s/T_%s_%s" % (D_TEX, r["set"], r["set"], k)
+                    # stage 1 imports to texture_dir(sid) as texture_asset_name(sid, mapn)
+                    # (stage1_textures); this loads the SAME two values, produced by the same
+                    # helper.  That is the whole fix: an earlier draft built
+                    # D_TEX/<set>/<set>/<asset> here, repeating the set folder, and every
+                    # load_asset missed.  A second, independent spelling of either half is what
+                    # let that happen; [0h-bis] now fails the dry run if the two ever diverge.
+                    path = texture_asset_path(r["set"], k)
                     tex[k] = U.load_asset(path)
                     if tex[k] is None:
                         m.errors.append("stage 1 did not deliver %s" % path)

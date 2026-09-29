@@ -22,8 +22,12 @@
 // This machine has two 1920x1080 panels and BOTH report HDR unsupported. That is
 // not a reason to stub the HDR branch; it is the reason the SDR branch is the
 // DEFAULT and the only one that can be verified here. IsHDRAvailable() does a
-// real runtime query and answers false on this box, for two independent reasons,
-// both of which the widget can report separately:
+// real runtime query and answers false on this box, and the display half of it
+// is UGNGameUserSettings::IsHDRDisplayCapable (GNGameUserSettings.h:771), i.e.
+// GRHISupportsHDROutput — NOT UGNGameUserSettings::IsHDRAvailable, which is the
+// engine's SupportsHDRDisplayOutput and returns a hard-coded true on Windows.
+// On this box the policy gate is the half that actually returns first, so the
+// display query is never reached; both are reported separately all the same:
 //   1. the display/RHI gate — GRHISupportsHDROutput, filled by enumerating DXGI
 //      outputs and requiring DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020
 //      (WindowsD3D12Device.cpp:594), and
@@ -582,13 +586,37 @@ public:
 
 	/**
 	 * Real runtime HDR detection. True only when BOTH gates pass:
-	 *   - the attached display reports HDR (UGNGameUserSettings::IsHDRAvailable,
-	 *     which is UGameUserSettings::SupportsHDRDisplayOutput,
-	 *     GameUserSettings.h:387), and
+	 *   - the attached display can actually do HDR, which is
+	 *     UGNGameUserSettings::IsHDRDisplayCapable (GNGameUserSettings.h:771) and
+	 *     nothing else — it resolves to GRHISupportsHDROutput, the raw DXGI
+	 *     verdict (GNGameUserSettings.cpp:2004-2011), and
 	 *   - the project permits HDR (IsHDRAllowed, HDRHelper.h:9). On this box that
 	 *     is false: r.AllowHDR is ECVF_ReadOnly with default 0
 	 *     (RenderCore.cpp:321-327) and this project never sets it.
 	 * IsHDRBlockedByProjectPolicy() separates the two so the UI can say which.
+	 *
+	 * ⚠ THE DISPLAY GATE IS NOT IsHDRAvailable(), AND THIS FUNCTION'S NAME SAYS
+	 * NOTHING ABOUT THAT. UGNGameUserSettings::IsHDRAvailable
+	 * (GNGameUserSettings.h:706) is UGameUserSettings::SupportsHDRDisplayOutput
+	 * (GameUserSettings.h:387), whose entire body is
+	 *     #if PLATFORM_USES_DYNAMIC_HDR_SETTING  return true;
+	 *     #else                                  return GRHISupportsHDROutput;
+	 * (GameUserSettings.cpp:1145-1152) with PLATFORM_USES_DYNAMIC_HDR_SETTING
+	 * defined to 1 on Windows (HAL/Windows/WindowsPlatform.h:103), not 0. The
+	 * #else is the console path, where the platform owns the setting, so on this
+	 * target the DXGI verdict is never consulted and the predicate is a constant
+	 * true — "yes" on a box that cannot do HDR. Gating on it silently walks the
+	 * HDR branch and calibrates nothing. Full derivation and the log line that
+	 * hid it: GNGameUserSettings.h:708-749.
+	 *
+	 * It is equally deliberately NOT IsHDRActive() / IsHDROutputCalibrationSupported
+	 * (GNGameUserSettings.h:782), which ask whether HDR is ON RIGHT NOW. This
+	 * branch exists to turn it on, so gating an enable on the post-enable state
+	 * makes HDR permanently unrequestable on a real panel with the switch off.
+	 *
+	 * The name of this function is kept anyway, because it is a BlueprintPure and
+	 * a UMG binding to it by name would break on a rename. Read the gates, not
+	 * the name.
 	 */
 	UFUNCTION(BlueprintPure, Category = "Calibration")
 	bool IsHDRAvailable() const;

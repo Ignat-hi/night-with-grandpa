@@ -1,6 +1,6 @@
 {
   "generated_by": "_staging/build/ingest_audio.py",
-  "generated_at": "2026-09-28T12:34:14",
+  "generated_at": "2026-09-28T15:48:50",
   "clip_table_source": "Source/GrandpaNight/GNAudioDirector.cpp :: GClipTable",
   "roots": {
     "lossless": "/Game/Audio",

@@ -1,0 +1,21 @@
+{
+ "absent_in_ue_5_8_3": {
+  "b_auto_create_cue": "SoundFactory.b_auto_create_cue = False refused. set_editor_property said: Exception: SoundFactory: Failed to find property 'b_auto_create_cue' for attribute 'b_auto_create_cue' on 'SoundFactory'; setattr said: AttributeError: 'SoundFactory' object has no attribute 'b_auto_create_cue'",
+  "b_include_attenuation_node": "SoundFactory.b_include_attenuation_node = False refused. set_editor_property said: Exception: SoundFactory: Failed to find property 'b_include_attenuation_node' for attribute 'b_include_attenuation_node' on 'SoundFactory'; setattr said: AttributeError: 'SoundFactory' object has no attribute 'b_include_attenuation_node'",
+  "b_include_looping_node": "SoundFactory.b_include_looping_node = False refused. set_editor_property said: Exception: SoundFactory: Failed to find property 'b_include_looping_node' for attribute 'b_include_looping_node' on 'SoundFactory'; setattr said: AttributeError: 'SoundFactory' object has no attribute 'b_include_looping_node'",
+  "b_include_modulator_node": "SoundFactory.b_include_modulator_node = False refused. set_editor_property said: Exception: SoundFactory: Failed to find property 'b_include_modulator_node' for attribute 'b_include_modulator_node' on 'SoundFactory'; setattr said: AttributeError: 'SoundFactory' object has no attribute 'b_include_modulator_node'"
+ },
+ "note": "USoundFactory in UE 5.8.3-58210709 exposes none of these; the driver's b_auto_create_cue=False intent could not be applied. Whether a SoundCue is auto-created per clip is measured after the import, not assumed.",
+ "soundfactory_probe": [
+  "asset_import_task",
+  "automated_import_data",
+  "context_class",
+  "create_new",
+  "edit_after_new",
+  "editor_import",
+  "formats",
+  "supported_class",
+  "supported_workflows",
+  "text"
+ ]
+}

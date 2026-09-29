@@ -1,0 +1,11 @@
+{
+ "worked": true,
+ "channel": "MaxDistance",
+ "source_pinned": 2757,
+ "recovered_nonzero": 2757,
+ "max_abs_error": 0.0034317374229431152,
+ "quantisation_step": 0.00392156862745098,
+ "lost": 0,
+ "spurious": 0,
+ "fbx": "E:\\GNight\\_staging\\blender\\out\\_pinfix\\GN_Cloak_Sim_pinfix.fbx"
+}

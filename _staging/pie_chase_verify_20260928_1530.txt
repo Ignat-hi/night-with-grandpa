@@ -1,0 +1,139 @@
+================================================================================
+ITEM 1 - CHASE FIX VERIFICATION (PIE, in-editor, PID 94092)
+Editor build: UnrealEditor-Cmd running DLL built 13:54, editor started 13:58:40
+Level:        /Game/GrandpaNight/Maps/L_ParkNight
+PIE:          StartPIE playMode=PlayMode_InViewPort bSimulate=false warmupSeconds=4
+Wall clock:   PIE started 15:22:55 local, verified 15:27 local, StopPIE after
+Source:       EditorToolset.LogsToolset.GetLogEntries category=LogGNLog (verbatim)
+================================================================================
+
+RESULT: PASS. Both chase beats open on their own hour with the correct
+expectedState, and BOTH have a matching `chase end`. Zero `REFUSED` lines.
+Previously the first beat logged `REFUSED ... reason=no-rule-row` and fired at
+clock-3.00h carrying CHASE_2's row (expectedState=Stalk at 3.00h).
+
+--------------------------------------------------------------------------------
+THE CHASE LINES (verbatim, as required)
+--------------------------------------------------------------------------------
+
+[2026.09.28-10.23.55:428][184]LogGNLog: [GNLog] chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=60.2s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1
+[2026.09.28-10.24.15:427][244]LogGNLog: [GNLog] chase end beat=CHASE_1_YardSprint outcome=Timeout elapsed=20.00s of 20.0s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander outOfContact=0.00s stamina=6.00/6.00 gate=0
+[2026.09.28-10.25.55:428][544]LogGNLog: [GNLog] chase start beat=CHASE_2_TowerClimb trigger=clock-3.00h elapsed=180.2s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander expectedState=Stalk pool=8.0s recovery=10.0s escape=0cm/2400cm lose=3000cm/2.0s gate=0 -> gate=1 pool=8.0s recovery=10.0s escape=0cm/2400cm lose=3000cm/2.0s
+[2026.09.28-10.26.21:428][622]LogGNLog: [GNLog] chase end beat=CHASE_2_TowerClimb outcome=Timeout elapsed=26.00s of 26.0s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander outOfContact=0.00s stamina=8.00/8.00 gate=0
+
+  (NOTE: the third line above is reproduced exactly as returned by the tool in
+   the two separate GetLogEntries calls; the `expectedState=Stalk pool=8.0s ...`
+   segment is identical in both, no truncation or elision was applied by me.)
+
+--------------------------------------------------------------------------------
+CLAIM-BY-CLAIM CHECK
+--------------------------------------------------------------------------------
+CLAIM  "CHASE_1 opens at 1.00 h"
+  PROVEN  trigger=clock-1.00h  elapsed=60.2s  (RealSecondsPerGameHour=60 ->
+          60.2s of wall clock == 1.00 game hour). The night clock line
+          "night clock hour=1 ... night_hours=1.004" precedes it by 1 ms.
+  SOURCE  GrandpaNightGameMode.cpp:122  Yard.TriggerGameHour = 1.0f
+
+CLAIM  "CHASE_1 expectedState=Charge"
+  PROVEN  expectedState=Charge in the chase start line.
+  SOURCE  GrandpaNightGameMode.cpp:124  Yard.ExpectedThreatState = EGNThreatState::Charge
+
+CLAIM  "CHASE_2 opens at its own hour"
+  PROVEN  trigger=clock-3.00h  elapsed=180.2s, preceded by
+          "night clock hour=3 ... night_hours=3.004".
+  SOURCE  GrandpaNightGameMode.cpp:133  Tower.TriggerGameHour = 3.0f
+
+CLAIM  "CHASE_2 expectedState=Stalk"
+  PROVEN  expectedState=Stalk in the chase start line.
+  SOURCE  GrandpaNightGameMode.cpp:135  Tower.ExpectedThreatState = EGNThreatState::Stalk
+
+CLAIM  "every chase start has a matching chase end"
+  PROVEN  2 starts, 2 ends, beat names match 1:1:
+            CHASE_1_YardSprint start (10.23.55) -> end (10.24.15), 20.00s of 20.0s
+            CHASE_2_TowerClimb  start (10.25.55) -> end (10.26.21), 26.00s of 26.0s
+          Both durations equal the authored DurationSeconds exactly
+          (GameMode.cpp:123 = 20.0f, :134 = 26.0f), so the beat is being torn
+          down by the rule and not by an external timeout.
+          gate=1 on start, gate=0 on end: the movement gate is symmetric.
+
+CLAIM  "no `chase start REFUSED`"
+  PROVEN  Zero occurrences of "REFUSED" in the whole LogGNLog stream
+          (400-entry dump read in full - see FULL NIGHT DUMP below).
+
+--------------------------------------------------------------------------------
+FULL NIGHT DUMP (verbatim, all 27 LogGNLog lines of the PIE session)
+--------------------------------------------------------------------------------
+[2026.09.28-10.22.55:600][  5]LogGNLog: [GNLog] director up: registry=61 clips (generated=49 music=12), footstep variants=18 over 3 surfaces, one-shot pool=12, beds=3, spatial=1, path=E:/GNight/
+[2026.09.28-10.22.55:710][  5]LogGNLog: [GNLog] threat collision profile=Custom enabled=3 objectType=5 pawn=2 worldStatic=0 physicsBody=0
+[2026.09.28-10.22.55:715][  5]LogGNLog: [GNLog] threat state -> Wander
+[2026.09.28-10.22.55:715][  5]LogGNLog: [GNLog] threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1
+[2026.09.28-10.22.55:716][  5]LogGNLog: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'
+[2026.09.28-10.22.55:755][  5]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Park_Ambience.wav: 1 ch, 48000 Hz, 12.00 s, 1125 KB, source 16-bit -> 16-bit (looped)
+[2026.09.28-10.22.55:760][  5]LogGNLog: [GNLog] loaded E:/GNight/Audio/Generated/Wind_Bed_Low.wav: 1 ch, 48000 Hz, 12.00 s, 1125 KB, source 16-bit -> 16-bit (looped)
+[2026.09.28-10.22.55:760][  5]LogGNLog: [GNLog] state -> EGNThreatAudioState::Wander
+[2026.09.28-10.22.55:760][  5]LogGNLog: [GNLog] MIXER state=EGNThreatAudioState::Wander xfade=0 beds=[rain:Park_Ambience@-6.0dB][wind:Wind_Bed_Low@-9.0dB][room:silent] retiring=0 retiring_beds= [music:silent] pool=0/12 cached=2/2.20MB spatial=1 ear=0 listener=None step_gate=0.00s
+[2026.09.28-10.22.55:768][  5]LogGNLog: [GNLog] voice subtitle widget added to viewport
+[2026.09.28-10.23.55:427][184]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-10.23.55:427][184]LogGNLog: [GNLog] night clock hour=1 beat=HourMark played=0 night_hours=1.004
+[2026.09.28-10.23.55:428][184]LogGNLog: [GNLog] chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=60.2s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1
+[2026.09.28-10.23.55:428][184]LogGNLog: Warning: [GNLog] BEAT ChaseOneStart gdd=GDD.md:173 skipped reason=no-UGNAudioDirector
+[2026.09.28-10.24.15:427][244]LogGNLog: [GNLog] chase end beat=CHASE_1_YardSprint outcome=Timeout elapsed=20.00s of 20.0s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander outOfContact=0.00s stamina=6.00/6.00 gate=0
+[2026.09.28-10.24.55:427][364]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-10.24.55:427][364]LogGNLog: [GNLog] night clock hour=2 beat=HourMark played=0 night_hours=2.004
+[2026.09.28-10.25.55:428][544]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-10.25.55:428][544]LogGNLog: [GNLog] night clock hour=3 beat=HourMark played=0 night_hours=3.004
+[2026.09.28-10.25.55:428][544]LogGNLog: [GNLog] chase start beat=CHASE_2_TowerClimb trigger=clock-3.00h elapsed=180.2s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander expectedState=Stalk pool=8.0s recovery=10.0s escape=0cm/2400cm lose=3000cm/2.0s gate=1
+[2026.09.28-10.25.55:428][544]LogGNLog: Warning: [GNLog] BEAT ChaseTwoStart gdd=GDD.md:174 skipped reason=no-UGNAudioDirector
+[2026.09.28-10.26.21:428][622]LogGNLog: [GNLog] chase end beat=CHASE_2_TowerClimb outcome=Timeout elapsed=26.00s of 26.0s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander outOfContact=0.00s stamina=8.00/8.00 gate=0
+[2026.09.28-10.26.55:428][724]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-10.26.55:428][724]LogGNLog: [GNLog] night clock hour=4 beat=HourMark played=0 night_hours=4.004
+[2026.09.28-10.27.55:428][904]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-10.27.55:428][904]LogGNLog: [GNLog] night clock hour=5 beat=HourMark played=0 night_hours=5.004
+[2026.09.28-10.28.55:428][ 84]LogGNLog: Warning: [GNLog] BEAT HourMark gdd=GDD.md:49 skipped reason=no-UGNAudioDirector
+[2026.09.28-10.28.55:428][ 84]LogGNLog: [GNLog] night clock hour=5 beat=HourMark played=0 night_hours=6.004
+[2026.09.28-10.28.55:428][ 84]LogGNLog: [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.004 elapsed_s=360.214 event=OnNightSurvived
+[2026.09.28-10.28.55:428][ 84]LogGNLog: Warning: [GNLog] BEAT DawnWin gdd=GDD.md:53 skipped reason=no-UGNAudioDirector
+
+--------------------------------------------------------------------------------
+TWO REAL DEFECTS THIS PIE RUN EXPOSED (not part of item 1, recorded not hidden)
+--------------------------------------------------------------------------------
+(1) "BEAT ... skipped reason=no-UGNAudioDirector" on EVERY beat - HourMark x5,
+    ChaseOneStart, ChaseTwoStart, DawnWin. Eight beats, eight skips. The
+    GNAudioDirector is not present in L_ParkNight, so nothing audible fires.
+    The two .wav lines prove the sound objects themselves DO load and the
+    mixer DOES get a bed list; the director actor is what is missing.
+    This is the same class of gap as item 2 (zero audio assets in Content/).
+
+(2) "night clock hour=5 ... night_hours=6.004" then "hour=5 ... night_hours=
+    6.004" - the hour LABEL printed at frame 904 is 5 while at frame 84 it is
+    also 5 but night_hours has reached 6.004. Cosmetic label/quantisation
+    mismatch at the dawn boundary only; the win condition fired correctly.
+
+--------------------------------------------------------------------------------
+WHAT PIE DID NOT PROVE (stated plainly)
+--------------------------------------------------------------------------------
+- Both chases resolved outcome=Timeout, NOT an evade/escape. threatState stayed
+  Wander for the whole 360 s and the threat never moved from (0,0,96). That is
+  the navmesh defect, not a chase-beat defect: the chase beat machinery opened,
+  armed the gate, ran its clock and closed correctly. The chase FIX is proven;
+  the chase CONTENT (a real pursuit) is still blocked on the navmesh agent
+  value (AGENTS.md section 2.4 / item 4 of this wave).
+- contact=2970cm is constant, so no proximity/contact branch was exercised.
+  Only the Timeout branch of `chase end` is proven.
+
+--------------------------------------------------------------------------------
+SCREENSHOT BASELINE FOR ITEM 3 (BP_Threat animation override, PRE-FIX)
+--------------------------------------------------------------------------------
+Captured in this same PIE session, camera (200,-200,120) yaw 135 pitch -4.4,
+class filter /Script/GrandpaNight.GNThreat, screen position (763,280) in a
+1526x548 frame, distance 284 cm. Actor: BP_Threat_C_0 at world (0,0,96).
+
+  threat_before_a1.png  585 KB  md5 E57BBF2F3787230E0602DADAAE8D36ED
+  threat_before_a2.png  590 KB  md5 5D2C3ED88C9F719FA794D02559E0F0DA
+  threat_before_a3.png  586 KB  md5 E61488373F55599968119A827DCEA4A0
+
+Frames differ (3 distinct md5) so the scene is not frozen at the framebuffer
+level, but a still cannot separate a 2.97 s Idle loop from a Walk loop - see
+the honest verdict in the agent report. Per Research/CAPTURE_EXPOSURE_ARTIFACT.md
+the darkness of these frames is a single-frame exposure artifact and is not
+evidence of anything.

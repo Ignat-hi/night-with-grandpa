@@ -1,0 +1,235 @@
+{
+ "script": "decimate_cloth_sim.py",
+ "mesh": "E:\\GNight\\_staging\\blender\\out\\GN_Cloak_Sim.obj",
+ "target_verts": 300,
+ "pin_mode": "region",
+ "out_scale": 1.0,
+ "dry_run": false,
+ "before": {
+  "V": 10330,
+  "E": 30232,
+  "F": 19880,
+  "boundary_edges": 824,
+  "boundary_verts": 816,
+  "boundary_loops": 10,
+  "loop_sizes": [
+   280,
+   144,
+   64,
+   64,
+   56,
+   48,
+   48,
+   48,
+   40,
+   32
+  ],
+  "loop_z_ranges": [
+   [
+    0.129665,
+    0.278725
+   ],
+   [
+    0.130896,
+    0.278714
+   ],
+   [
+    0.152946,
+    0.278732
+   ],
+   [
+    0.136732,
+    0.277965
+   ],
+   [
+    0.127282,
+    0.27783
+   ],
+   [
+    0.131363,
+    0.278359
+   ],
+   [
+    0.129855,
+    0.278138
+   ],
+   [
+    0.140429,
+    0.276499
+   ],
+   [
+    0.146935,
+    0.277645
+   ],
+   [
+    0.15401,
+    0.278509
+   ]
+  ],
+  "nonmanifold_edges": 0,
+  "components": 1,
+  "chi": -22,
+  "genus_from_loops": 7.0,
+  "coincident_positions": 0,
+  "max_coincident_multiplicity": 1,
+  "area_m2": 2.716780357180155,
+  "bounds_min": [
+   -0.343508,
+   -0.219269,
+   0.127282
+  ],
+  "bounds_max": [
+   0.368992,
+   0.252996,
+   1.440151
+  ],
+  "z_range": [
+   0.127282,
+   1.440151
+  ]
+ },
+ "source_obj": {
+  "o": [
+   "GN_Cloak_Sim"
+  ],
+  "usemtl": [
+   "GN_Cloth"
+  ],
+  "s": [
+   "s 1"
+  ],
+  "mtllib": [],
+  "vt": 11018,
+  "polys": 19880,
+  "tris": 19880
+ },
+ "pin_profile": {
+  "weight1_above_z": 1.410151333808899,
+  "weight0_below_z": 1.295151333808899,
+  "pinned_expected": 2757
+ },
+ "pin_provenance": {
+  "split_report": "E:\\GNight\\_staging\\geo\\..\\blender\\out\\cloth_split_report.json",
+  "split_report_read": true,
+  "carrier_report": "E:\\GNight\\_staging\\geo\\..\\blender\\out\\cloth_pin_carrier.json",
+  "carrier_report_read": true
+ },
+ "pin_census_before": {
+  "weight_1_verts": 1248,
+  "falloff_verts": 1509,
+  "free_verts": 7573,
+  "pinned_verts": 2757,
+  "pinned_fraction": 0.266892545982575
+ },
+ "pin_census_matches_carrier": true,
+ "after": {
+  "V": 299,
+  "E": 691,
+  "F": 372,
+  "boundary_edges": 266,
+  "boundary_verts": 260,
+  "boundary_loops": 10,
+  "loop_sizes": [
+   92,
+   30,
+   27,
+   27,
+   24,
+   22,
+   17,
+   13,
+   8,
+   6
+  ],
+  "loop_z_ranges": [
+   [
+    0.06643911923505713,
+    0.29910098812522445
+   ],
+   [
+    0.141256,
+    0.276499
+   ],
+   [
+    0.12431045836102733,
+    0.276746
+   ],
+   [
+    0.130249,
+    0.4564379553437052
+   ],
+   [
+    0.13591957647244715,
+    0.3054286064304807
+   ],
+   [
+    0.146935,
+    0.277197
+   ],
+   [
+    0.1527077466797581,
+    0.2814756882469252
+   ],
+   [
+    0.14125069960012396,
+    0.28496057045454026
+   ],
+   [
+    0.13175469278001195,
+    0.3762865243215612
+   ],
+   [
+    0.152946,
+    0.27425878209847143
+   ]
+  ],
+  "nonmanifold_edges": 0,
+  "components": 1,
+  "chi": -20,
+  "genus_from_loops": 6.0,
+  "coincident_positions": 0,
+  "max_coincident_multiplicity": 1,
+  "area_m2": 3.1370574783480873,
+  "bounds_min": [
+   -0.342035,
+   -0.2506051138959258,
+   0.06643911923505713
+  ],
+  "bounds_max": [
+   0.36679155869040664,
+   0.2533918639255471,
+   1.4398523953035103
+  ],
+  "z_range": [
+   0.06643911923505713,
+   1.4398523953035103
+  ]
+ },
+ "decimator_stats": {
+  "collapses": 10031,
+  "rejected": {
+   "pinch": 20395,
+   "rim_interior": 16371,
+   "rim_pinch": 2531,
+   "degenerate": 727,
+   "nonmanifold": 2297,
+   "rigid": 0,
+   "rim_annihilate": 0
+  }
+ },
+ "rim_policy": "protect",
+ "target_met": true,
+ "rims_preserved": true,
+ "pin_census_after": {
+  "weight_1_verts": 7,
+  "falloff_verts": 4,
+  "free_verts": 288,
+  "pinned_verts": 11,
+  "pinned_fraction": 0.03678929765886288
+ },
+ "max_vert_deviation": 0.07667632690501336,
+ "mean_vert_deviation": 0.007497771752856757,
+ "out": "E:\\GNight\\_staging\\blender\\out\\GN_Cloak_Sim_Decimated.obj",
+ "out_bytes": 46753,
+ "status": "OK"
+}

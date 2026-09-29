@@ -1,0 +1,20 @@
+{
+  "mode": "DRY",
+  "started": "2026-09-29 06:09:18",
+  "textures_indexed": [],
+  "materials": [],
+  "null_textures_repaired": 0,
+  "orphan_names_found": [],
+  "orphan_names_renamed": 0,
+  "dangling_paths": [],
+  "warnings": [],
+  "notes": [
+    "mode DRY, from the MODE constant (the safe default).  Nothing will be written."
+  ],
+  "failures": [
+    "INJECTED FAULT (GN_FIX_FAULT=missing-dir): pretending E:\\GNight\\Content\\Art\\LevelMats is absent"
+  ],
+  "fix_orphan_names": false,
+  "warnings_count": 0,
+  "failures_count": 1
+}

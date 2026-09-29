@@ -317,7 +317,7 @@ namespace GNPlayMapPrivate
 	 * mixer was provably up (GrandpaNightGameMode.cpp:196 logs the director as
 	 * resolved, and says so by naming this pattern as the wrong one).
 	 *
-	 * The director is a UGameInstanceSubsystem (GNAudioDirector.h:413), so the only
+	 * The director is a UGameInstanceSubsystem (GNAudioDirector.h:433), so the only
 	 * context worth returning is one that actually HAS a game instance — which is
 	 * exactly the resolution the working path uses, GetGameInstance() then
 	 * GetSubsystem<> (GrandpaNightGameMode.cpp:176-183). Same loop idiom as

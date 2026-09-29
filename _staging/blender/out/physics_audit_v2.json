@@ -1,0 +1,115 @@
+{
+ "input_table": "E:\\GNight\\_staging\\blender\\out\\physics_table_24.json",
+ "bone_measurements": "E:\\GNight\\_staging\\blender\\out\\bone_rest_measurements.json",
+ "agreed_mass_kg": 42.0,
+ "inherited_mass_all_rows": 41.998,
+ "inherited_mass_qap_rows": 38.382,
+ "chaos_implied_kg": 25.747,
+ "joint_overlap_cm": {
+  "uniform": 3.0,
+  "pelvis": 10.0,
+  "chains": 13
+ },
+ "applied_mass_kg": {
+  "pelvis": 4.1963,
+  "spine_01": 3.6306,
+  "spine_02": 3.6306,
+  "spine_03": 3.106,
+  "neck": 1.6696,
+  "head": 6.4801,
+  "clavicle_L": 1.0619,
+  "upperarm_L": 1.6242,
+  "forearm_L": 1.175,
+  "hand_L": 0.4617,
+  "thigh_L": 3.0704,
+  "shin_L": 2.2502,
+  "thigh_R": 3.0704,
+  "shin_R": 2.2502,
+  "clavicle_R": 1.0619,
+  "upperarm_R": 1.6242,
+  "forearm_R": 1.175,
+  "hand_R": 0.4617
+ },
+ "com_rest_pose_cm": [
+  0.0,
+  -2.48,
+  109.99
+ ],
+ "checks": [
+  {
+   "id": "C1",
+   "name": "total == Length + 2*Radius",
+   "result": "PASS",
+   "pass_": true,
+   "detail": "mismatches: none, 18/18 QAP rows consistent"
+  },
+  {
+   "id": "C2",
+   "name": "Length == span - 2R + 2*1.5",
+   "result": "PASS",
+   "pass_": true,
+   "detail": "mismatches: none, formula reproduces every row"
+  },
+  {
+   "id": "C3",
+   "name": "inherited column == 42 * vol / sum(ALL vol), faithfully",
+   "result": "PASS",
+   "pass_": true,
+   "detail": "mismatches: none\n         inherited column sums to 41.998 kg over 24 rows"
+  },
+  {
+   "id": "C4",
+   "name": "18 live bodies carry the full 42.000 kg design target",
+   "result": "PASS",
+   "pass_": true,
+   "detail": "applied total 42.000 kg over 18 QAP rows, against the inherited\n         column's 41.998 kg over 24 rows. The 6 NoCollision rows are\n         emptied by the applier (empty_elements) and carry nothing,\n         so normalising over all 24 silently discarded 8.6% of the\n         mass. Renormalising over QAP volume recovers it exactly and\n         leaves the distribution (mass proportional to volume) intact.\n         Chaos at default density would read 25.75 kg; that is a\n         consequence of the shapes, not a rival target.\n         Inert at runtime: nothing in this project simulates the asset."
+  },
+  {
+   "id": "C5",
+   "name": "no single body over 20% of applied mass",
+   "result": "PASS",
+   "pass_": true,
+   "detail": "heaviest head = 15.43% (limit 20%). OK"
+  },
+  {
+   "id": "C6",
+   "name": "COM height within 0.50-1.00 H",
+   "result": "PASS",
+   "pass_": true,
+   "detail": "COM at 0.621 H = 110.0 cm (band 88.5-177.0 cm). Lateral offset 0.00 cm, symmetric"
+  },
+  {
+   "id": "C7",
+   "name": "COM enclosed by the movement capsule",
+   "result": "PASS",
+   "pass_": true,
+   "detail": "GNThreat.cpp:44 InitCapsuleSize(R44, H96) -> half-height 96, so\n         sole-referenced it spans z 0.0..192.0 cm. COM z 110.0 cm is\n         110.0 cm above the sole and 82.0 cm below the top: INSIDE.\n         A 177 cm character on a 192 cm capsule is normal -- the\n         capsule proxies wall/floor contact, it is not a body. And\n         nothing reads the asset's COM: CharacterMovement works from\n         the capsule and no code here simulates the asset."
+  },
+  {
+   "id": "C8",
+   "name": "every QAP->QAP joint overlaps (no negative overlap)",
+   "result": "PASS",
+   "pass_": true,
+   "detail": "gaps: none\n         13 joints, none negative. 12 are +3.00 cm; pelvis is\n         +10.00 cm because its length clamps to zero and the capsule\n         becomes a 17.00 cm sphere. Quoting a single uniform figure is\n         incorrect: cloth_physics_plan_2026-09-28.md 5.2 proposes\n         '+6.0 cm' and '+13.0 cm at the pelvis', and BOTH are wrong."
+  },
+  {
+   "id": "C9",
+   "name": "limb radii are rod-thin, not anthropometric",
+   "result": "PASS",
+   "pass_": true,
+   "detail": "no limb over 5% of H in diameter. OK"
+  }
+ ],
+ "verdicts": [
+  {
+   "id": "C10",
+   "name": "generator-skip claim",
+   "result": "REFUTED",
+   "pass_": null,
+   "detail": "REFUTED as derived, and still refuted. Carried as a VERDICT, not a\n         check: v1 hardcoded this to False, so it could never pass\n         and only added a permanent FAIL to the tally.\n         FPhysAssetCreateParams::MinBoneSize = 20.0f\n           PhysicsAssetUtils.h:46\n         But the tested quantity is the AABB DIAGONAL OF THE MESH\n         VERTICES DOMINANT-WEIGHTED TO THE BONE, not a bone length:\n           PhysicsAssetUtils.cpp:160-177  CalcBoneInfoLength()\n             return BoneBox.GetExtent().Size();  // box diagonal\n           PhysicsAssetUtils.cpp:307  CalcBoneVertInfos(...EVW_DominantWeight...)\n         And the mechanism is WELD TO PARENT, not skip:\n           PhysicsAssetUtils.cpp:325-353  leaves upward, merging small\n             bones into the parent's FBoneVertInfo\n           PhysicsAssetUtils.cpp:379-398  ShouldMakeBone: MergedSizes[i] > MinBoneSize\n         bWalkPastSmall (PhysicsAssetUtils.h:54, :105) is DEAD: declared\n         and never read anywhere in Engine/Source. A prior script treated\n         it as effective.\n         Two bones the table WANTS as real bodies sit in the danger band:\n           hand_L/R  span 12.06 cm, R 2.6  -> diagonal ~14 cm   < 20\n           neck      span 10.05 cm, R 6.0  -> diagonal ~19.7 cm < 20\n         A hand welded into the forearm is invisible (the forearm capsule\n         already blocks). A NECK welded into spine_03 is not harmless.\n         The intended outcome may still occur, but not for the reason\n         given, and not at a predictable margin.\n         SETTLED BY: one editor run -- physics_apply_ue_v2.py prints the\n         body list UE actually produced. Still UNVERIFIED without it."
+  }
+ ],
+ "passed": 9,
+ "failed": 0,
+ "refuted": 1
+}
