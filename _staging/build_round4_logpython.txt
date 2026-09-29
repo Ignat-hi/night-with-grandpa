@@ -1,0 +1,946 @@
+[2026.09.29-02.53.16:280][  0]LogPython: Python enabled via IPythonScriptPlugin::ForceEnablePythonAtRuntime: D:\build\++UE5\Sync\Engine\Plugins\Experimental\PythonScriptPlugin\Source\PythonScriptPlugin\Private\EditorUtilities\EditorPythonExecuter.cpp(193:32) void __cdecl FEditorPythonExecuter::OnStartupModule(void)
+[2026.09.29-02.53.17:794][  0]LogPython: Using Python 3.11.8
+[2026.09.29-02.53.17:826][  0]LogPython: Running python command: python -c "import pkg_resources;dist=pkg_resources.working_set.find(pkg_resources.Requirement.parse('ue-pipinstall-utils'));exit(dist.version!='0.1.5' if dist is not None else 1)"
+[2026.09.29-02.53.18:003][  0]LogPython: Running python command: python -m ue_parse_plugin_reqs  -vv "E:/GNight/Intermediate/PipInstall/merged_requirements.in" "E:/GNight/Intermediate/PipInstall/merged_requirements.txt"
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: opencv-python 4.5.5.62 <=> opencv-python==4.5.5.62
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: certifi 2023.7.22 <=> certifi==2023.7.22
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: chardet 3.0.4 <=> chardet==3.0.4
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: charset-normalizer 2.1.1 <=> charset-normalizer==2.1.1
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: filelock 3.13.1 <=> filelock==3.13.1
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: fsspec 2023.10.0 <=> fsspec==2023.10.0
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: idna 2.10 <=> idna==2.10
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: Jinja2 3.1.2 <=> Jinja2==3.1.2
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: MarkupSafe 2.1.3 <=> MarkupSafe==2.1.3
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: mpmath 1.3.0 <=> mpmath==1.3.0
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: networkx 3.2.1 <=> networkx==3.2.1
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: numpy 1.26.4 <=> numpy==1.26.4
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: Pillow 10.1.0 <=> Pillow==10.1.0
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: protobuf 4.24.0 <=> protobuf==4.24.0
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: requests 2.28.1 <=> requests==2.28.1
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: scipy 1.11.4 <=> scipy==1.11.4
+[2026.09.29-02.53.18:154][  0]LogPython: DEBUG:root:Found matching installed version: sympy 1.13.1 <=> sympy==1.13.1
+[2026.09.29-02.53.18:163][  0]LogPython: DEBUG:root:Found matching installed version: typing-extensions 4.12.2 <=> typing-extensions==4.12.2
+[2026.09.29-02.53.18:163][  0]LogPython: DEBUG:root:Found matching installed version: urllib3 1.25.11 <=> urllib3==1.25.11
+[2026.09.29-02.53.20:726][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/StateTreeToolset/Content/Python/init_unreal.py… started...
+[2026.09.29-02.53.20:770][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/StateTreeToolset/Content/Python/init_unreal.py… took 43.852 ms
+[2026.09.29-02.53.20:770][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/NiagaraToolsets/Content/Python/init_unreal.py… started...
+[2026.09.29-02.53.20:773][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/NiagaraToolsets/Content/Python/init_unreal.py… took 2.624 ms (total: 46.477 ms)
+[2026.09.29-02.53.20:773][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/EditorToolset/Content/Python/init_unreal.py… started...
+[2026.09.29-02.53.20:818][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/EditorToolset/Content/Python/init_unreal.py… took 45.388 ms (total: 91.866 ms)
+[2026.09.29-02.53.20:818][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/AnimationAssistantToolset/Content/Python/init_unreal.py… started...
+[2026.09.29-02.53.20:868][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/AnimationAssistantToolset/Content/Python/init_unreal.py… took 50.196 ms (total: 142.062 ms)
+[2026.09.29-02.53.20:906][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/ConversationToolset/Content/Python/init_unreal.py… started...
+[2026.09.29-02.53.20:910][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/ConversationToolset/Content/Python/init_unreal.py… took 3.127 ms (total: 145.190 ms)
+[2026.09.29-02.53.20:927][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/AIModuleToolset/Content/Python/init_unreal.py… started...
+[2026.09.29-02.53.20:931][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/AIModuleToolset/Content/Python/init_unreal.py… took 3.234 ms (total: 148.424 ms)
+[2026.09.29-02.53.20:945][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/ToolsetRegistry/Content/Python/init_unreal.py… started...
+[2026.09.29-02.53.20:945][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/ToolsetRegistry/Content/Python/init_unreal.py… took 378 us (total: 148.802 ms)
+[2026.09.29-02.53.20:957][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py… started...
+[2026.09.29-02.53.20:959][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py… took 2.297 ms (total: 151.099 ms)
+[2026.09.29-02.53.20:964][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py… started...
+[2026.09.29-02.53.20:973][  0]LogPython: registering <class 'ControlRigWorkflows.workflow_deformation_rig_preset.provider'>
+[2026.09.29-02.53.20:980][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py… took 16.197 ms (total: 167.297 ms)
+[2026.09.29-02.53.20:985][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/MovieScene/MovieRenderPipeline/Content/Python/init_unreal.py… started...
+[2026.09.29-02.53.20:987][  0]LogPython: Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/MovieScene/MovieRenderPipeline/Content/Python/init_unreal.py… took 1.661 ms (total: 168.959 ms)
+[2026.09.29-02.53.21:758][  2]LogPython:   NOTE  mode REAL, from the MODE constant in this file.
+[2026.09.29-02.53.21:768][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.21:778][  2]LogPython: STAGE 0  PREFLIGHT  --  writes nothing, needs no editor
+[2026.09.29-02.53.21:789][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.21:809][  2]LogPython:   python      : C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe
+[2026.09.29-02.53.21:819][  2]LogPython:   sources     : E:\GNight\_staging\downloads
+[2026.09.29-02.53.21:829][  2]LogPython:   obj dir     : E:\GNight\_staging\geo\out
+[2026.09.29-02.53.21:839][  2]LogPython:   destination : /Game/Art/LevelMats   (this script writes HERE and nowhere else)
+[2026.09.29-02.53.21:859][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.21:869][  2]LogPython: [0-gate] CROSS-STAGE TEXTURE-NAME SELF-CHECK
+[2026.09.29-02.53.21:880][  2]LogPython:               stage 1 imports a name; stage 3 loads a name.  Same name, or nothing runs.
+[2026.09.29-02.53.21:890][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.21:900][  2]LogPython:   This check runs BEFORE anything reads a zip, because the fault it exists to catch -- a
+[2026.09.29-02.53.21:910][  2]LogPython:   set id that is misspelled, or that already carries the prefix -- is exactly what makes
+[2026.09.29-02.53.21:920][  2]LogPython:   a later stage raise.  A gate that runs after the thing it guards is not a gate.
+[2026.09.29-02.53.21:931][  2]LogPython:   It exists because 13 of the 18 shipped materials carried a DOUBLED T_ prefix on a
+[2026.09.29-02.53.21:940][  2]LogPython:   TextureSampleParameter2D -- a name spelled <T_><T_><set>_<map>, the prefix twice -- and
+[2026.09.29-02.53.21:950][  2]LogPython:   nothing in stage 0 would have said so.  It is a FAIL, not a warning: an unchecked name
+[2026.09.29-02.53.21:960][  2]LogPython:   is the class of fault that renders as a plausible-looking material.
+[2026.09.29-02.53.22:051][  2]LogPython:   SET                  MAP                STAGE 1 IMPORTS == STAGE 3 LOADS     ON DISK
+[2026.09.29-02.53.22:056][  2]LogPython:   Plaster007           Color              /Game/Art/LevelMats/T/Plaster007/T_Plaster007_Color yes
+[2026.09.29-02.53.22:067][  2]LogPython:   Plaster007           NormalDX           /Game/Art/LevelMats/T/Plaster007/T_Plaster007_NormalDX yes
+[2026.09.29-02.53.22:079][  2]LogPython:   Plaster007           Roughness          /Game/Art/LevelMats/T/Plaster007/T_Plaster007_Roughness yes
+[2026.09.29-02.53.22:089][  2]LogPython:   Plaster007           AmbientOcclusion   /Game/Art/LevelMats/T/Plaster007/T_Plaster007_AmbientOcclusion yes
+[2026.09.29-02.53.22:151][  2]LogPython:   Rust004              Color              /Game/Art/LevelMats/T/Rust004/T_Rust004_Color yes
+[2026.09.29-02.53.22:163][  2]LogPython:   Rust004              NormalDX           /Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX yes
+[2026.09.29-02.53.22:174][  2]LogPython:   Rust004              Roughness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Roughness yes
+[2026.09.29-02.53.22:184][  2]LogPython:   Rust004              Metalness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Metalness yes
+[2026.09.29-02.53.22:195][  2]LogPython:   PaintedPlaster017    Color              /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Color yes
+[2026.09.29-02.53.22:207][  2]LogPython:   PaintedPlaster017    NormalDX           /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_NormalDX yes
+[2026.09.29-02.53.22:219][  2]LogPython:   PaintedPlaster017    Roughness          /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Roughness yes
+[2026.09.29-02.53.22:229][  2]LogPython:   PaintedPlaster017    Color              /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Color yes
+[2026.09.29-02.53.22:240][  2]LogPython:   PaintedPlaster017    NormalDX           /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_NormalDX yes
+[2026.09.29-02.53.22:252][  2]LogPython:   PaintedPlaster017    Roughness          /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Roughness yes
+[2026.09.29-02.53.22:263][  2]LogPython:   Asphalt033           Color              /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_Color yes
+[2026.09.29-02.53.22:275][  2]LogPython:   Asphalt033           NormalDX           /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_NormalDX yes
+[2026.09.29-02.53.22:287][  2]LogPython:   Asphalt033           Roughness          /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_Roughness yes
+[2026.09.29-02.53.22:298][  2]LogPython:   Asphalt033           AmbientOcclusion   /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_AmbientOcclusion yes
+[2026.09.29-02.53.22:309][  2]LogPython:   Bricks097            Color              /Game/Art/LevelMats/T/Bricks097/T_Bricks097_Color yes
+[2026.09.29-02.53.22:320][  2]LogPython:   Bricks097            NormalDX           /Game/Art/LevelMats/T/Bricks097/T_Bricks097_NormalDX yes
+[2026.09.29-02.53.22:331][  2]LogPython:   Bricks097            Roughness          /Game/Art/LevelMats/T/Bricks097/T_Bricks097_Roughness yes
+[2026.09.29-02.53.22:342][  2]LogPython:   Bricks097            AmbientOcclusion   /Game/Art/LevelMats/T/Bricks097/T_Bricks097_AmbientOcclusion yes
+[2026.09.29-02.53.22:353][  2]LogPython:   CorrugatedSteel009   Color              /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_Color yes
+[2026.09.29-02.53.22:368][  2]LogPython:   CorrugatedSteel009   NormalDX           /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_NormalDX yes
+[2026.09.29-02.53.22:379][  2]LogPython:   CorrugatedSteel009   Roughness          /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_Roughness yes
+[2026.09.29-02.53.22:390][  2]LogPython:   CorrugatedSteel009   AmbientOcclusion   /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_AmbientOcclusion yes
+[2026.09.29-02.53.22:402][  2]LogPython:   Planks021            Color              /Game/Art/LevelMats/T/Planks021/T_Planks021_Color yes
+[2026.09.29-02.53.22:413][  2]LogPython:   Planks021            NormalDX           /Game/Art/LevelMats/T/Planks021/T_Planks021_NormalDX yes
+[2026.09.29-02.53.22:424][  2]LogPython:   Planks021            Roughness          /Game/Art/LevelMats/T/Planks021/T_Planks021_Roughness yes
+[2026.09.29-02.53.22:440][  2]LogPython:   Planks021            AmbientOcclusion   /Game/Art/LevelMats/T/Planks021/T_Planks021_AmbientOcclusion yes
+[2026.09.29-02.53.22:477][  2]LogPython:   Planks021            Color              /Game/Art/LevelMats/T/Planks021/T_Planks021_Color yes
+[2026.09.29-02.53.22:487][  2]LogPython:   Planks021            NormalDX           /Game/Art/LevelMats/T/Planks021/T_Planks021_NormalDX yes
+[2026.09.29-02.53.22:497][  2]LogPython:   Planks021            Roughness          /Game/Art/LevelMats/T/Planks021/T_Planks021_Roughness yes
+[2026.09.29-02.53.22:514][  2]LogPython:   Planks021            AmbientOcclusion   /Game/Art/LevelMats/T/Planks021/T_Planks021_AmbientOcclusion yes
+[2026.09.29-02.53.22:525][  2]LogPython:   Planks021            Color              /Game/Art/LevelMats/T/Planks021/T_Planks021_Color yes
+[2026.09.29-02.53.22:534][  2]LogPython:   Planks021            NormalDX           /Game/Art/LevelMats/T/Planks021/T_Planks021_NormalDX yes
+[2026.09.29-02.53.22:545][  2]LogPython:   Planks021            Roughness          /Game/Art/LevelMats/T/Planks021/T_Planks021_Roughness yes
+[2026.09.29-02.53.22:555][  2]LogPython:   Planks021            AmbientOcclusion   /Game/Art/LevelMats/T/Planks021/T_Planks021_AmbientOcclusion yes
+[2026.09.29-02.53.22:565][  2]LogPython:   Rust004              Color              /Game/Art/LevelMats/T/Rust004/T_Rust004_Color yes
+[2026.09.29-02.53.22:575][  2]LogPython:   Rust004              NormalDX           /Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX yes
+[2026.09.29-02.53.22:585][  2]LogPython:   Rust004              Roughness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Roughness yes
+[2026.09.29-02.53.22:596][  2]LogPython:   Rust004              Metalness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Metalness yes
+[2026.09.29-02.53.22:606][  2]LogPython:   Rust004              Color              /Game/Art/LevelMats/T/Rust004/T_Rust004_Color yes
+[2026.09.29-02.53.22:616][  2]LogPython:   Rust004              NormalDX           /Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX yes
+[2026.09.29-02.53.22:627][  2]LogPython:   Rust004              Roughness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Roughness yes
+[2026.09.29-02.53.22:637][  2]LogPython:   Rust004              Metalness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Metalness yes
+[2026.09.29-02.53.22:647][  2]LogPython:   Rust004              Color              /Game/Art/LevelMats/T/Rust004/T_Rust004_Color yes
+[2026.09.29-02.53.22:657][  2]LogPython:   Rust004              NormalDX           /Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX yes
+[2026.09.29-02.53.22:667][  2]LogPython:   Rust004              Roughness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Roughness yes
+[2026.09.29-02.53.22:678][  2]LogPython:   Rust004              Metalness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Metalness yes
+[2026.09.29-02.53.22:688][  2]LogPython:   Plaster007           Color              /Game/Art/LevelMats/T/Plaster007/T_Plaster007_Color yes
+[2026.09.29-02.53.22:698][  2]LogPython:   Plaster007           NormalDX           /Game/Art/LevelMats/T/Plaster007/T_Plaster007_NormalDX yes
+[2026.09.29-02.53.22:708][  2]LogPython:   Plaster007           Roughness          /Game/Art/LevelMats/T/Plaster007/T_Plaster007_Roughness yes
+[2026.09.29-02.53.22:718][  2]LogPython:   Plaster007           AmbientOcclusion   /Game/Art/LevelMats/T/Plaster007/T_Plaster007_AmbientOcclusion yes
+[2026.09.29-02.53.22:738][  2]LogPython:   27 (set, map) pairs and 54 stage-3 load paths reconciled; 0 failures so far.
+[2026.09.29-02.53.22:757][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.22:767][  2]LogPython: [0a] THE UV RULE -- verified off the generators, not assumed
+[2026.09.29-02.53.22:777][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.22:787][  2]LogPython:      gen_tower.py:143-144   '# 1 texture tile = 1 m'   np.dot(p, u) / 100.0 + 1000.0
+[2026.09.29-02.53.22:796][  2]LogPython:      gen_home.py:241       'Planar projection at real scale (1 texture tile per 100 cm)'
+[2026.09.29-02.53.22:816][  2]LogPython:      => 1 UV unit = 1 METRE.  UTiling is repeats per METRE.
+[2026.09.29-02.53.22:826][  2]LogPython:      => tile size in cm = 100 / UTiling.
+[2026.09.29-02.53.22:836][  2]LogPython:      => a 200 cm wall is UTiling 0.500, NOT 5.0.   A 90 cm floor is 1.111, NOT 11.1.
+[2026.09.29-02.53.22:856][  2]LogPython:      measured off the written .obj files:
+[2026.09.29-02.53.22:866][  2]LogPython:      MESH                   vt U SPAN          WORLD cm   cm per UV unit
+[2026.09.29-02.53.22:878][  2]LogPython:      SM_TowerPumpHall       11.60              1160       100.0
+[2026.09.29-02.53.22:887][  2]LogPython:      SM_Home_Floor          15.60              1560       100.0
+[2026.09.29-02.53.22:898][  2]LogPython:      SM_Home_Roof           17.68              1584       89.6
+[2026.09.29-02.53.22:917][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.22:927][  2]LogPython: [0b] THE 42 SLOTS, as authored (usemtl read off the .obj, actors off the build scripts)
+[2026.09.29-02.53.22:938][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.23:005][  2]LogPython:   L_TowerNight  --  23 actor-slots over 15 meshes, 5 authored slot names
+[2026.09.29-02.53.23:014][  2]LogPython:   MESH                     AUTHORED usemtl          ACTORS  SURFACE
+[2026.09.29-02.53.23:024][  2]LogPython:   SM_Tower_Ground          GN_Ground_Concrete002        1  8000x8000 cm site slab, 22 cm thick, top face z -22
+[2026.09.29-02.53.23:035][  2]LogPython:   SM_TowerPumpHall         GN_Tower_Concrete            1  pump-hall shell, 1160x1030 cm, standing water
+[2026.09.29-02.53.23:046][  2]LogPython:   SM_TowerShaft            GN_Tower_Metal               1  X-braced steel lattice, 500 cm clear core
+[2026.09.29-02.53.23:055][  2]LogPython:   SM_Tower_ShaftShell      GN_Tower_Metal               1  1000 cm clear x 1442 cm tall, 20 cm walls, encloses the shaft -- NEW SURFACE, did not exist before this session
+[2026.09.29-02.53.23:071][  2]LogPython:   SM_TowerDecks            GN_Tower_Metal               1  7 deck rings, 400 cm pitch, iron decking
+[2026.09.29-02.53.23:077][  2]LogPython:   SM_Tower_Tank            GN_Tower_Metal               1  696x700 cm riveted tank
+[2026.09.29-02.53.23:093][  2]LogPython:   SM_TowerRoofDeck         GN_Tower_Metal               1  880x880 cm roof deck
+[2026.09.29-02.53.23:096][  2]LogPython:   SM_TowerFinial           GN_Tower_Metal               1  finial, 260 cm
+[2026.09.29-02.53.23:107][  2]LogPython:   SM_TowerBridge           GN_Tower_Metal               1  2207 cm span to the shop window
+[2026.09.29-02.53.23:116][  2]LogPython:   SM_TowerWindow           GN_Tower_Metal               1  shop window frame, 236 cm wide
+[2026.09.29-02.53.23:127][  2]LogPython:   SM_TowerLadder           GN_Tower_Metal               6  6 instances, origin at base
+[2026.09.29-02.53.23:136][  2]LogPython:   SM_TowerServiceSlot      GN_Tower_Metal               4  4 instances, origin at top
+[2026.09.29-02.53.23:147][  2]LogPython:   SM_TowerLampRoom_Glass   GN_Tower_Glass               1  240x240 cm lamp-room glazing, ENTERED
+[2026.09.29-02.53.23:157][  2]LogPython:   SM_TowerWindow_Glass     GN_Tower_Glass               1  130x186 cm pane, placed at (0,-146,0)
+[2026.09.29-02.53.23:166][  2]LogPython:   SM_WindowGlowPlane       GN_Tower_WindowGlow          1  2x130x180 cm emissive card, collision off
+[2026.09.29-02.53.23:176][  2]LogPython:                            SUBTOTAL                    23
+[2026.09.29-02.53.23:219][  2]LogPython:   L_HomeDawn  --  19 actor-slots over 19 meshes, 19 authored slot names
+[2026.09.29-02.53.23:224][  2]LogPython:   MESH                     AUTHORED usemtl          ACTORS  SURFACE
+[2026.09.29-02.53.23:234][  2]LogPython:   SM_Home_Ground           GN_Ground_Courtyard          1  8000x8000 cm site slab, 20 cm thick, top face z -4
+[2026.09.29-02.53.23:245][  2]LogPython:   SM_Home_Roof             M_SM_Home_Roof               1  hipped roof + Z420 stairwell guard rail
+[2026.09.29-02.53.23:258][  2]LogPython:   SM_Home_Walls            M_SM_Home_Walls              1  envelope + interior faces + 3 courtyard walls
+[2026.09.29-02.53.23:265][  2]LogPython:   SM_Home_Ceiling          M_SM_Home_Ceiling            1  1560x800 cm lime-washed ceiling
+[2026.09.29-02.53.23:275][  2]LogPython:   SM_Home_Floor            M_SM_Home_Floor              1  1560x800 cm interior boards
+[2026.09.29-02.53.23:285][  2]LogPython:   SM_Home_FloorWet         M_SM_Home_FloorWet           1  320x460 cm wet overlay at Z 0-0.01
+[2026.09.29-02.53.23:295][  2]LogPython:   SM_Home_Courtyard        M_SM_Home_Courtyard          1  1640x1140 cm yard
+[2026.09.29-02.53.23:305][  2]LogPython:   SM_Home_Well             M_SM_Home_Well               1  192x111 cm masonry well head
+[2026.09.29-02.53.23:315][  2]LogPython:   SM_Home_Door             M_SM_Home_Door               1  84x6x198 cm entry door
+[2026.09.29-02.53.23:325][  2]LogPython:   SM_Home_DoorInt          M_SM_Home_DoorInt            1  616x201 cm inner leaf
+[2026.09.29-02.53.23:336][  2]LogPython:   SM_Home_WindowFrame      M_SM_Home_WindowFrame        1  288 mullioned members, whole envelope
+[2026.09.29-02.53.23:346][  2]LogPython:   SM_Home_Bed              M_SM_Home_Bed                1  200x140 cm iron bed  [mattress is fabric - see plan 3.3]
+[2026.09.29-02.53.23:356][  2]LogPython:   SM_Home_Table            M_SM_Home_Table              1  120x80 cm table
+[2026.09.29-02.53.23:367][  2]LogPython:   SM_Home_Radiator         M_SM_Home_Radiator           1  468x76 cm cast iron, 732 faces, 4 cm fin pitch
+[2026.09.29-02.53.23:376][  2]LogPython:   SM_Home_Chest            M_SM_Home_Chest              1  95x51 cm chest of drawers
+[2026.09.29-02.53.23:386][  2]LogPython:   SM_Home_Stove            M_SM_Home_Stove              1  64x79 cm печь
+[2026.09.29-02.53.23:396][  2]LogPython:   SM_Home_Samovar          M_SM_Home_Samovar            1  38x45 cm brass
+[2026.09.29-02.53.23:406][  2]LogPython:   SM_Home_Glass            M_SM_Home_Glass              1  29 panes on 8 window walls, two-sash
+[2026.09.29-02.53.23:417][  2]LogPython:   SM_Home_Curtain          M_SM_Home_Curtain            1  288x723 cm drape on H6's south window  [FABRIC - see plan 3.4]
+[2026.09.29-02.53.23:426][  2]LogPython:                            SUBTOTAL                    19
+[2026.09.29-02.53.23:446][  2]LogPython:   TOTAL 42 actor-slots over 34 meshes.
+[2026.09.29-02.53.23:455][  2]LogPython:   The 42 actor-slots live on 34 MESH assets, so the fix is 34 set_material calls:
+[2026.09.29-02.53.23:465][  2]LogPython:   6 actors share SM_TowerLadder, 4 share SM_TowerServiceSlot.  Fixing the MESH slot
+[2026.09.29-02.53.23:476][  2]LogPython:   repairs the null FStaticMaterial::MaterialInterface at the source, so the levels need
+[2026.09.29-02.53.23:486][  2]LogPython:   no override_materials and no re-save.
+[2026.09.29-02.53.23:506][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.23:517][  2]LogPython: [0b-bis] COMPLETENESS  --  tables vs the .obj files on disk, both directions
+[2026.09.29-02.53.23:527][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.23:537][  2]LogPython:   34 SM_*.obj on disk, 34 in the tables above
+[2026.09.29-02.53.23:547][  2]LogPython:   both directions reconcile. Nothing omitted, nothing invented.
+[2026.09.29-02.53.23:566][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.23:576][  2]LogPython: [0b-ter] BORROWED MATERIALS  --  already in the project, read-only, NOT rebuilt here
+[2026.09.29-02.53.23:587][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.23:596][  2]LogPython:   SM_Tower_Ground          /Game/Art/AC_Concrete002/M_Concrete002_Ground  yes, 19403 B
+[2026.09.29-02.53.23:606][  2]LogPython:   NOTE  SM_Tower_Ground uses the project's existing /Game/Art/AC_Concrete002/M_Concrete002_Ground by reference. This run does not rebuild it and does not write to /Game/Art/AC_Concrete002.
+[2026.09.29-02.53.23:626][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.23:636][  2]LogPython: [0b-qua] TABLE ROWS WITH NO .uasset YET  --  an editor-lane action, not a script fault
+[2026.09.29-02.53.23:646][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.23:658][  2]LogPython:   NOTE  SM_Tower_Ground has a .obj in E:\GNight\_staging\geo\out and a row above, but no .uasset in /Game/Art/Tower or /Game/Art/Home yet. Stage 5 hard-fails on a missing mesh, so this must be imported and saved before the --real run reaches stage 5.
+[2026.09.29-02.53.23:667][  2]LogPython:   NOTE  SM_Tower_ShaftShell has a .obj in E:\GNight\_staging\geo\out and a row above, but no .uasset in /Game/Art/Tower or /Game/Art/Home yet. Stage 5 hard-fails on a missing mesh, so this must be imported and saved before the --real run reaches stage 5.
+[2026.09.29-02.53.23:677][  2]LogPython:   NOTE  SM_Home_Ground has a .obj in E:\GNight\_staging\geo\out and a row above, but no .uasset in /Game/Art/Tower or /Game/Art/Home yet. Stage 5 hard-fails on a missing mesh, so this must be imported and saved before the --real run reaches stage 5.
+[2026.09.29-02.53.23:697][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.23:706][  2]LogPython: [0c] THE CC0 SOURCES  --  CRC-verified, pixel sizes MEASURED
+[2026.09.29-02.53.23:716][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.23:727][  2]LogPython:   Plaster007         E:\GNight\_staging\downloads\ambientcg\materials\Plaster007_1K-JPG.zip
+[2026.09.29-02.53.23:738][  2]LogPython:                         zip   8071422 B (audited 8071422)  CRC ok
+[2026.09.29-02.53.23:748][  2]LogPython:                         albedo (1024, 1024)  -> square
+[2026.09.29-02.53.23:758][  2]LogPython:                         present: AmbientOcclusion, Color, Displacement, NormalDX, NormalGL, Roughness
+[2026.09.29-02.53.23:768][  2]LogPython:                         IMPORTED: AmbientOcclusion, Color, NormalDX, Roughness
+[2026.09.29-02.53.23:779][  2]LogPython:                         Displacement   Nanite/paralloc wiring is a known open gap (LICENCE-All.txt:42); out of this
+[2026.09.29-02.53.23:789][  2]LogPython:                                        lane's scope
+[2026.09.29-02.53.23:799][  2]LogPython:                         NormalGL       same image as NormalDX with green inverted; DX loses nothing and halves
+[2026.09.29-02.53.23:810][  2]LogPython:                                        normal VRAM (ingest_assets.py:637-652)
+[2026.09.29-02.53.23:820][  2]LogPython:   Rust004            E:\GNight\_staging\downloads\ambientcg\materials\Rust004_1K-JPG.zip
+[2026.09.29-02.53.23:830][  2]LogPython:                         zip   8155677 B (audited 8155677)  CRC ok
+[2026.09.29-02.53.23:840][  2]LogPython:                         albedo (1024, 1024)  -> square
+[2026.09.29-02.53.23:850][  2]LogPython:                         present: Color, Displacement, Metalness, NormalDX, NormalGL, Roughness
+[2026.09.29-02.53.23:860][  2]LogPython:                         IMPORTED: Color, Metalness, NormalDX, Roughness
+[2026.09.29-02.53.23:870][  2]LogPython:                         Displacement   Nanite/paralloc wiring is a known open gap (LICENCE-All.txt:42); out of this
+[2026.09.29-02.53.23:880][  2]LogPython:                                        lane's scope
+[2026.09.29-02.53.23:890][  2]LogPython:                         NormalGL       same image as NormalDX with green inverted; DX loses nothing and halves
+[2026.09.29-02.53.23:900][  2]LogPython:                                        normal VRAM (ingest_assets.py:637-652)
+[2026.09.29-02.53.23:910][  2]LogPython:   PaintedPlaster017  E:\GNight\_staging\downloads\ambientcg\materials\PaintedPlaster017_1K-JPG.zip
+[2026.09.29-02.53.23:921][  2]LogPython:                         zip   4721132 B (audited 4721132)  CRC ok
+[2026.09.29-02.53.23:930][  2]LogPython:                         albedo (1024, 512)  -> 2:1, V tiling halved
+[2026.09.29-02.53.23:941][  2]LogPython:                         present: Color, Displacement, NormalDX, NormalGL, Roughness
+[2026.09.29-02.53.23:952][  2]LogPython:                         IMPORTED: Color, NormalDX, Roughness
+[2026.09.29-02.53.23:962][  2]LogPython:                         Displacement   Nanite/paralloc wiring is a known open gap (LICENCE-All.txt:42); out of this
+[2026.09.29-02.53.23:972][  2]LogPython:                                        lane's scope
+[2026.09.29-02.53.23:982][  2]LogPython:                         NormalGL       same image as NormalDX with green inverted; DX loses nothing and halves
+[2026.09.29-02.53.23:993][  2]LogPython:                                        normal VRAM (ingest_assets.py:637-652)
+[2026.09.29-02.53.24:003][  2]LogPython:   Asphalt033         E:\GNight\_staging\downloads\ambientcg\materials\Asphalt033_1K-JPG.zip
+[2026.09.29-02.53.24:014][  2]LogPython:                         zip   9722569 B (audited 9722569)  CRC ok
+[2026.09.29-02.53.24:024][  2]LogPython:                         albedo (1024, 1024)  -> square
+[2026.09.29-02.53.24:034][  2]LogPython:                         present: AmbientOcclusion, Color, Displacement, NormalDX, NormalGL, Roughness
+[2026.09.29-02.53.24:044][  2]LogPython:                         IMPORTED: AmbientOcclusion, Color, NormalDX, Roughness
+[2026.09.29-02.53.24:054][  2]LogPython:                         Displacement   Nanite/paralloc wiring is a known open gap (LICENCE-All.txt:42); out of this
+[2026.09.29-02.53.24:064][  2]LogPython:                                        lane's scope
+[2026.09.29-02.53.24:074][  2]LogPython:                         NormalGL       same image as NormalDX with green inverted; DX loses nothing and halves
+[2026.09.29-02.53.24:084][  2]LogPython:                                        normal VRAM (ingest_assets.py:637-652)
+[2026.09.29-02.53.24:095][  2]LogPython:   Bricks097          E:\GNight\_staging\downloads\ambientcg\materials\Bricks097_1K-JPG.zip
+[2026.09.29-02.53.24:105][  2]LogPython:                         zip   5172084 B (audited 5172084)  CRC ok
+[2026.09.29-02.53.24:116][  2]LogPython:                         albedo (1024, 512)  -> 2:1, V tiling halved
+[2026.09.29-02.53.24:125][  2]LogPython:                         present: AmbientOcclusion, Color, Displacement, NormalDX, NormalGL, Roughness
+[2026.09.29-02.53.24:136][  2]LogPython:                         IMPORTED: AmbientOcclusion, Color, NormalDX, Roughness
+[2026.09.29-02.53.24:146][  2]LogPython:                         Displacement   Nanite/paralloc wiring is a known open gap (LICENCE-All.txt:42); out of this
+[2026.09.29-02.53.24:157][  2]LogPython:                                        lane's scope
+[2026.09.29-02.53.24:167][  2]LogPython:                         NormalGL       same image as NormalDX with green inverted; DX loses nothing and halves
+[2026.09.29-02.53.24:177][  2]LogPython:                                        normal VRAM (ingest_assets.py:637-652)
+[2026.09.29-02.53.24:187][  2]LogPython:   CorrugatedSteel009 E:\GNight\_staging\downloads\ambientcg\materials\CorrugatedSteel009_1K-JPG.zip
+[2026.09.29-02.53.24:198][  2]LogPython:                         zip   3912365 B (audited 3912365)  CRC ok
+[2026.09.29-02.53.24:208][  2]LogPython:                         albedo (1024, 512)  -> 2:1, V tiling halved
+[2026.09.29-02.53.24:218][  2]LogPython:                         present: AmbientOcclusion, Color, Displacement, Metalness, NormalDX, NormalGL, Roughness
+[2026.09.29-02.53.24:228][  2]LogPython:                         IMPORTED: AmbientOcclusion, Color, NormalDX, Roughness
+[2026.09.29-02.53.24:238][  2]LogPython:                         Displacement   Nanite/paralloc wiring is a known open gap (LICENCE-All.txt:42); out of this
+[2026.09.29-02.53.24:248][  2]LogPython:                                        lane's scope
+[2026.09.29-02.53.24:258][  2]LogPython:                         Metalness      DELIBERATELY NOT WIRED. The scan is galvanised steel, but the surface it is
+[2026.09.29-02.53.24:268][  2]LogPython:                                        mapped onto is Soviet ribbed asbestos-cement sheet, which is a DIELECTRIC. A
+[2026.09.29-02.53.24:278][  2]LogPython:                                        metalness map here would make the roof a specular sheet that catches
+[2026.09.29-02.53.24:288][  2]LogPython:                                        DawnSun_East at 8.0 and blows out the dawn -- the level's whole payoff.
+[2026.09.29-02.53.24:298][  2]LogPython:                                        Metallic is a CONSTANT 0.10 instead; see the M_Home_Roof recipe.
+[2026.09.29-02.53.24:308][  2]LogPython:                         NormalGL       same image as NormalDX with green inverted; DX loses nothing and halves
+[2026.09.29-02.53.24:318][  2]LogPython:                                        normal VRAM (ingest_assets.py:637-652)
+[2026.09.29-02.53.24:328][  2]LogPython:   Planks021          E:\GNight\_staging\downloads\ambientcg\materials\Planks021_1K-JPG.zip
+[2026.09.29-02.53.24:338][  2]LogPython:                         zip   7052612 B (audited 7052612)  CRC ok
+[2026.09.29-02.53.24:348][  2]LogPython:                         albedo (1024, 1024)  -> square
+[2026.09.29-02.53.24:359][  2]LogPython:                         present: AmbientOcclusion, Color, Displacement, NormalDX, NormalGL, Roughness
+[2026.09.29-02.53.24:369][  2]LogPython:                         IMPORTED: AmbientOcclusion, Color, NormalDX, Roughness
+[2026.09.29-02.53.24:379][  2]LogPython:                         Displacement   Nanite/paralloc wiring is a known open gap (LICENCE-All.txt:42); out of this
+[2026.09.29-02.53.24:390][  2]LogPython:                                        lane's scope
+[2026.09.29-02.53.24:399][  2]LogPython:                         NormalGL       same image as NormalDX with green inverted; DX loses nothing and halves
+[2026.09.29-02.53.24:409][  2]LogPython:                                        normal VRAM (ingest_assets.py:637-652)
+[2026.09.29-02.53.24:429][  2]LogPython:   7 ambientCG sets of the 15 in the batch are used; 27 textures will be imported.
+[2026.09.29-02.53.24:438][  2]LogPython:   8 sets are deliberately NOT imported: no surface in either level uses them, and
+[2026.09.29-02.53.24:449][  2]LogPython:   importing them would cost VRAM and buy nothing.
+[2026.09.29-02.53.24:468][  2]LogPython:   LICENCE  ambientCG  CC0 1.0 Universal, docs.ambientcg.com/license:
+[2026.09.29-02.53.24:477][  2]LogPython:     "All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal
+[2026.09.29-02.53.24:488][  2]LogPython:      License ... You can copy, modify, distribute and perform the assets, even for
+[2026.09.29-02.53.24:498][  2]LogPython:      commercial purposes, all without asking permission."   NO ATTRIBUTION REQUIRED.
+[2026.09.29-02.53.24:508][  2]LogPython:   LICENCE  Fabric031 (opt-in)  same site, same dedication.  ZERO PURCHASES, ZERO LOGINS.
+[2026.09.29-02.53.24:519][  2]LogPython:   NOTE  the 7 zips ship no licence file of their own; the CC0 dedication is site-level,
+[2026.09.29-02.53.24:529][  2]LogPython:         which ASSET_LICENSING_DECISION:7.2 U6 records as the correct level for it.
+[2026.09.29-02.53.24:539][  2]LogPython:   NOTE  every zip above is byte-size cross-checked against the value in SET_ZIP AND
+[2026.09.29-02.53.24:549][  2]LogPython:         CRC-tested with ZipFile.testzip().  A size mismatch is a WARN, not a silent pass.
+[2026.09.29-02.53.24:569][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.24:579][  2]LogPython: [0d] THE RECIPES  --  every material, its source, its tiling, and why
+[2026.09.29-02.53.24:589][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.24:609][  2]LogPython:      M_Tower_Concrete
+[2026.09.29-02.53.24:618][  2]LogPython:      kind        : pbr
+[2026.09.29-02.53.24:628][  2]LogPython:      source      : Plaster007
+[2026.09.29-02.53.24:639][  2]LogPython:      maps        : Color, NormalDX, Roughness, AmbientOcclusion
+[2026.09.29-02.53.24:649][  2]LogPython:      target tile : 200 cm  (derived: 100 / 200)
+[2026.09.29-02.53.24:659][  2]LogPython:      UTILING     : 0.5000  ( = 100 cm per UV unit / 200 cm )
+[2026.09.29-02.53.24:669][  2]LogPython:      VTILING     : 0.5000
+[2026.09.29-02.53.24:679][  2]LogPython:      Wetness     : 0.95
+[2026.09.29-02.53.24:689][  2]LogPython:      | SUBSTITUTE, flagged. No cast-concrete SKU exists in the 15 ambientCG sets. Plaster007 is the
+[2026.09.29-02.53.24:699][  2]LogPython:      | only joint-free fine-grain set, and at a 200 cm tile a fair-faced hall wall and a fine plaster
+[2026.09.29-02.53.24:709][  2]LogPython:      | are indistinguishable under a sodium lamp at 1-3 m. Bricks097 is the alternative if the art pass
+[2026.09.29-02.53.24:719][  2]LogPython:      | prefers exposed brick; PavingStones* is wrong (visible joints on a cast base). NOTE: the project
+[2026.09.29-02.53.24:730][  2]LogPython:      | already owns a real concrete material, /Game/Art/AC_Concrete002/M_Concrete002, verified present
+[2026.09.29-02.53.24:740][  2]LogPython:      | in L_FactoryNight - it is the literal match for a slot named Concrete but is NOT one of the 196.
+[2026.09.29-02.53.24:760][  2]LogPython:      M_Tower_Metal
+[2026.09.29-02.53.24:770][  2]LogPython:      kind        : pbr
+[2026.09.29-02.53.24:779][  2]LogPython:      source      : Rust004
+[2026.09.29-02.53.24:790][  2]LogPython:      maps        : Color, NormalDX, Roughness, Metalness
+[2026.09.29-02.53.24:800][  2]LogPython:      target tile : 250 cm  (derived: 100 / 250)
+[2026.09.29-02.53.24:811][  2]LogPython:      UTILING     : 0.4000  ( = 100 cm per UV unit / 250 cm )
+[2026.09.29-02.53.24:821][  2]LogPython:      VTILING     : 0.4000
+[2026.09.29-02.53.24:831][  2]LogPython:      Wetness     : 0.85
+[2026.09.29-02.53.24:841][  2]LogPython:      Metallic    : from the METALNESS MAP
+[2026.09.29-02.53.24:852][  2]LogPython:      | The level's primary: 19 of 23 tower slots, ~80% of the area. Chosen over CorrugatedSteel009 and
+[2026.09.29-02.53.24:862][  2]LogPython:      | MetalWalkway014 because (a) it IS the material the level is about - GDD.md:159 'старая
+[2026.09.29-02.53.24:872][  2]LogPython:      | водонапорная башня завода', a neglected 1979 steel tower, with GDD.md:21 'the streetlights had
+[2026.09.29-02.53.24:882][  2]LogPython:      | not been lit for three years'; (b) it is the only non-deck metal set with a real METALNESS map,
+[2026.09.29-02.53.24:893][  2]LogPython:      | so metallic is driven from texture and one material reads as rusted tank cladding AND as cleaner
+[2026.09.29-02.53.24:903][  2]LogPython:      | bar ladder; (c) 1024^2 keeps the tower inside its 600 MB ceiling. MetalWalkway014 is the better
+[2026.09.29-02.53.24:913][  2]LogPython:      | DECK material (it has an Opacity map for grating) but is wrong for a tank, a finial and a 22 m
+[2026.09.29-02.53.24:923][  2]LogPython:      | bridge, and there is only one slot. COST OF ONE SLOT FOR NINE MESHES: a 4 cm ladder rung samples
+[2026.09.29-02.53.24:934][  2]LogPython:      | 1.6% of a tile. Accepted - what reads at 2.5 m is the metallic/rust split, not the texel.
+[2026.09.29-02.53.24:953][  2]LogPython:      M_Home_Walls
+[2026.09.29-02.53.24:963][  2]LogPython:      kind        : pbr
+[2026.09.29-02.53.24:973][  2]LogPython:      source      : PaintedPlaster017
+[2026.09.29-02.53.24:983][  2]LogPython:      maps        : Color, NormalDX, Roughness
+[2026.09.29-02.53.24:994][  2]LogPython:      target tile : 200 cm  (derived: 100 / 200)
+[2026.09.29-02.53.25:004][  2]LogPython:      UTILING     : 0.5000  ( = 100 cm per UV unit / 200 cm )
+[2026.09.29-02.53.25:015][  2]LogPython:      VTILING     : 0.2500   <- halved, 2:1 albedo
+[2026.09.29-02.53.25:025][  2]LogPython:      Wetness     : 0.70
+[2026.09.29-02.53.25:035][  2]LogPython:      | 'painted plaster' IS штукатурка под покраску - the actual 1979 Soviet communal stairwell/flat
+[2026.09.29-02.53.25:045][  2]LogPython:      | finish (GDD.md:21 'старый жилой массив'). The walls are only 250 cm tall, so a 200 cm tile gives
+[2026.09.29-02.53.25:056][  2]LogPython:      | 1.25 courses and the oil-paint mottle reads at human scale; a 400 cm tile would give a 1.4 m
+[2026.09.29-02.53.25:066][  2]LogPython:      | mottle. 2:1 albedo, so V is halved.
+[2026.09.29-02.53.25:086][  2]LogPython:      M_Home_Ceiling
+[2026.09.29-02.53.25:096][  2]LogPython:      kind        : pbr
+[2026.09.29-02.53.25:107][  2]LogPython:      source      : PaintedPlaster017
+[2026.09.29-02.53.25:117][  2]LogPython:      maps        : Color, NormalDX, Roughness
+[2026.09.29-02.53.25:127][  2]LogPython:      target tile : 300 cm  (derived: 100 / 300)
+[2026.09.29-02.53.25:137][  2]LogPython:      UTILING     : 0.3333  ( = 100 cm per UV unit / 300 cm )
+[2026.09.29-02.53.25:147][  2]LogPython:      VTILING     : 0.1667   <- halved, 2:1 albedo
+[2026.09.29-02.53.25:157][  2]LogPython:      Wetness     : 0.00
+[2026.09.29-02.53.25:167][  2]LogPython:      | Separate material at a COARSER tile (300 cm vs 200 cm) so the ceiling does not share the walls'
+[2026.09.29-02.53.25:178][  2]LogPython:      | repeat - at 250 cm tall and 0.5 V they would otherwise be the same visible surface. Lime-washed
+[2026.09.29-02.53.25:189][  2]LogPython:      | ceiling against oil-painted wall is also the real contrast in a Soviet flat. Tint is a
+[2026.09.29-02.53.25:199][  2]LogPython:      | lightening multiply on the shared albedo.
+[2026.09.29-02.53.25:218][  2]LogPython:      M_Home_Courtyard
+[2026.09.29-02.53.25:228][  2]LogPython:      kind        : pbr
+[2026.09.29-02.53.25:238][  2]LogPython:      source      : Asphalt033
+[2026.09.29-02.53.25:248][  2]LogPython:      maps        : Color, NormalDX, Roughness, AmbientOcclusion
+[2026.09.29-02.53.25:258][  2]LogPython:      target tile : 400 cm  (derived: 100 / 400)
+[2026.09.29-02.53.25:268][  2]LogPython:      UTILING     : 0.2500  ( = 100 cm per UV unit / 400 cm )
+[2026.09.29-02.53.25:278][  2]LogPython:      VTILING     : 0.2500
+[2026.09.29-02.53.25:288][  2]LogPython:      Wetness     : 0.80
+[2026.09.29-02.53.25:298][  2]LogPython:      | Exterior asphalt; level_tower_spec:7.1 'the yard only, never inside'. Tile pulled from the
+[2026.09.29-02.53.25:309][  2]LogPython:      | family's audited 1000 cm default down to 400 cm: a 1000 cm tile over a 1K albedo is 1.02 px/cm,
+[2026.09.29-02.53.25:318][  2]LogPython:      | and the courtyard is read from 1-3 m during the CHASE_1 run (GDD.md:173). 400 cm gives 2.56
+[2026.09.29-02.53.25:329][  2]LogPython:      | px/cm.
+[2026.09.29-02.53.25:349][  2]LogPython:      M_Home_Well
+[2026.09.29-02.53.25:359][  2]LogPython:      kind        : pbr
+[2026.09.29-02.53.25:368][  2]LogPython:      source      : Bricks097
+[2026.09.29-02.53.25:378][  2]LogPython:      maps        : Color, NormalDX, Roughness, AmbientOcclusion
+[2026.09.29-02.53.25:389][  2]LogPython:      target tile : 150 cm  (derived: 100 / 150)
+[2026.09.29-02.53.25:400][  2]LogPython:      UTILING     : 0.6667  ( = 100 cm per UV unit / 150 cm )
+[2026.09.29-02.53.25:410][  2]LogPython:      VTILING     : 0.3333   <- halved, 2:1 albedo
+[2026.09.29-02.53.25:419][  2]LogPython:      Wetness     : 0.90
+[2026.09.29-02.53.25:430][  2]LogPython:      | The brick family's audited world size is 150 cm ~= 1.5 m ~= two 8-course repeats at 6.5 cm -
+[2026.09.29-02.53.25:440][  2]LogPython:      | correct coursing for a masonry well head (колодец), which GDD.md:163 names as a set piece. 2:1
+[2026.09.29-02.53.25:450][  2]LogPython:      | albedo, so V is halved. Plaster007 rejected: a courtyard well head is masonry.
+[2026.09.29-02.53.25:469][  2]LogPython:      M_Home_Roof
+[2026.09.29-02.53.25:479][  2]LogPython:      kind        : pbr
+[2026.09.29-02.53.25:490][  2]LogPython:      source      : CorrugatedSteel009
+[2026.09.29-02.53.25:500][  2]LogPython:      maps        : Color, NormalDX, Roughness, AmbientOcclusion
+[2026.09.29-02.53.25:510][  2]LogPython:      target tile : 55 cm  (derived: 100 / 55)
+[2026.09.29-02.53.25:520][  2]LogPython:      UTILING     : 1.8182  ( = 100 cm per UV unit / 55 cm )
+[2026.09.29-02.53.25:531][  2]LogPython:      VTILING     : 0.9091   <- halved, 2:1 albedo
+[2026.09.29-02.53.25:541][  2]LogPython:      Wetness     : 1.00
+[2026.09.29-02.53.25:551][  2]LogPython:      Metallic    : CONSTANT 0.10
+[2026.09.29-02.53.25:561][  2]LogPython:      | Soviet communal roof covering. CorrugatedSteel009 is the only RIBBED sheet in the batch and
+[2026.09.29-02.53.25:571][  2]LogPython:      | ribbed asbestos-cement sheet (рифлёный асбоцемент) is THE covering on a 1979 khrushchyovka
+[2026.09.29-02.53.25:582][  2]LogPython:      | hipped roof - at 55 cm per tile the ribs land near their real ~13 cm pitch. 2:1 albedo, so V is
+[2026.09.29-02.53.25:592][  2]LogPython:      | halved. SUBSTITUTE, flagged: the scan is GALVANISED STEEL, and a metalness map that reads metal
+[2026.09.29-02.53.25:602][  2]LogPython:      | would make the roof a specular sheet that catches DawnSun_East at 8.0 and blows out the dawn.
+[2026.09.29-02.53.25:611][  2]LogPython:      | Asbestos cement is a dielectric, so metallic is a CONSTANT 0.10 and the albedo is tinted
+[2026.09.29-02.53.25:622][  2]LogPython:      | grey-green for algae staining - the same reasoning as M_Home_Metal_Painted. The Metalness map is
+[2026.09.29-02.53.25:632][  2]LogPython:      | deliberately NOT imported, because it is a lie about this surface. Wetness 1.00: this is the one
+[2026.09.29-02.53.25:642][  2]LogPython:      | home surface in direct rain.
+[2026.09.29-02.53.25:662][  2]LogPython:      M_Home_Floor
+[2026.09.29-02.53.25:672][  2]LogPython:      kind        : pbr
+[2026.09.29-02.53.25:682][  2]LogPython:      source      : Planks021
+[2026.09.29-02.53.25:692][  2]LogPython:      maps        : Color, NormalDX, Roughness, AmbientOcclusion
+[2026.09.29-02.53.25:702][  2]LogPython:      target tile : 90 cm  (derived: 100 / 90)
+[2026.09.29-02.53.25:712][  2]LogPython:      UTILING     : 1.1111  ( = 100 cm per UV unit / 90 cm )
+[2026.09.29-02.53.25:723][  2]LogPython:      VTILING     : 1.1111
+[2026.09.29-02.53.25:733][  2]LogPython:      Wetness     : 0.30
+[2026.09.29-02.53.25:742][  2]LogPython:      | PROPOSED world size, NOT audited. ingest_assets.py:726-729 explicitly REFUSES to invent one for
+[2026.09.29-02.53.25:753][  2]LogPython:      | Planks021 and warns instead. Derived here: Planks021 reads as 6 boards across a square tile, and
+[2026.09.29-02.53.25:763][  2]LogPython:      | a 1979 communal floor is 130-150 mm boards, so 6 x 15 cm = 90 cm. THIS IS THE ONE NUMBER IN THE
+[2026.09.29-02.53.25:773][  2]LogPython:      | PLAN NOT BACKED BY A MEASURED AUDIT - check it by eye first. On a 1560 cm floor that is 17.3
+[2026.09.29-02.53.25:783][  2]LogPython:      | repeats, the largest tiling here, and the one place the 'large tiling numbers' intuition is
+[2026.09.29-02.53.25:793][  2]LogPython:      | right, because a plank floor genuinely wants a fine repeat.
+[2026.09.29-02.53.25:812][  2]LogPython:      M_Home_Floor_Wet
+[2026.09.29-02.53.25:822][  2]LogPython:      kind        : pbr
+[2026.09.29-02.53.25:832][  2]LogPython:      source      : Planks021
+[2026.09.29-02.53.25:842][  2]LogPython:      maps        : Color, NormalDX, Roughness, AmbientOcclusion
+[2026.09.29-02.53.25:853][  2]LogPython:      target tile : 90 cm  (derived: 100 / 90)
+[2026.09.29-02.53.25:863][  2]LogPython:      UTILING     : 1.1111  ( = 100 cm per UV unit / 90 cm )
+[2026.09.29-02.53.25:873][  2]LogPython:      VTILING     : 1.1111
+[2026.09.29-02.53.25:883][  2]LogPython:      Wetness     : 1.00
+[2026.09.29-02.53.25:893][  2]LogPython:      | THE TILING MUST BE IDENTICAL TO M_Home_Floor or the wet patch reads as a different floor. The
+[2026.09.29-02.53.25:903][  2]LogPython:      | 320x460 cm quad sits at Z 0-0.01 directly on the floor quad and both use world-locked UV, so any
+[2026.09.29-02.53.25:913][  2]LogPython:      | tiling difference is a visible seam. Separate MATERIAL because the graphs differ: roughness 0.12
+[2026.09.29-02.53.25:923][  2]LogPython:      | vs 0.72, albedo x0.55, normal x0.40 (level_tower_spec:7.3).
+[2026.09.29-02.53.25:944][  2]LogPython:      M_Home_Wood
+[2026.09.29-02.53.25:954][  2]LogPython:      kind        : pbr
+[2026.09.29-02.53.25:964][  2]LogPython:      source      : Planks021
+[2026.09.29-02.53.25:974][  2]LogPython:      maps        : Color, NormalDX, Roughness, AmbientOcclusion
+[2026.09.29-02.53.25:984][  2]LogPython:      target tile : 90 cm  (derived: 100 / 90)
+[2026.09.29-02.53.25:994][  2]LogPython:      UTILING     : 1.1111  ( = 100 cm per UV unit / 90 cm )
+[2026.09.29-02.53.26:004][  2]LogPython:      VTILING     : 1.1111
+[2026.09.29-02.53.26:015][  2]LogPython:      Wetness     : 0.25
+[2026.09.29-02.53.26:025][  2]LogPython:      | One master graph for all five painted/bare timber surfaces, which differ ONLY in tint - a
+[2026.09.29-02.53.26:035][  2]LogPython:      | VectorParameter 'PaintTint' plus per-surface INSTANCES, so the five share one shader permutation
+[2026.09.29-02.53.26:045][  2]LogPython:      | set. A plank door's boards run VERTICALLY, and a square tile gives vertical boards on both axes
+[2026.09.29-02.53.26:055][  2]LogPython:      | without stretching. Window sections are 8-12 cm, so a 90 cm tile puts the grain finer than the
+[2026.09.29-02.53.26:064][  2]LogPython:      | section it sits on, which is how a painted sash reads. Paint is modelled as a TINT over the
+[2026.09.29-02.53.26:075][  2]LogPython:      | grain, not as a swap: the grain survives as the faint relief of Soviet oil paint thinned over 40
+[2026.09.29-02.53.26:086][  2]LogPython:      | years (GDD.md:163, the door is the climax object).
+[2026.09.29-02.53.26:106][  2]LogPython:      M_Home_Metal
+[2026.09.29-02.53.26:116][  2]LogPython:      kind        : pbr
+[2026.09.29-02.53.26:126][  2]LogPython:      source      : Rust004
+[2026.09.29-02.53.26:136][  2]LogPython:      maps        : Color, NormalDX, Roughness, Metalness
+[2026.09.29-02.53.26:146][  2]LogPython:      target tile : 50 cm  (derived: 100 / 50)
+[2026.09.29-02.53.26:156][  2]LogPython:      UTILING     : 2.0000  ( = 100 cm per UV unit / 50 cm )
+[2026.09.29-02.53.26:166][  2]LogPython:      VTILING     : 2.0000
+[2026.09.29-02.53.26:177][  2]LogPython:      Wetness     : 0.20
+[2026.09.29-02.53.26:187][  2]LogPython:      Metallic    : from the METALNESS MAP
+[2026.09.29-02.53.26:198][  2]LogPython:      | Bed frame (200x140 cm, 3 cm members) and stove (64x79 cm). Target tile pulled to 50 cm from the
+[2026.09.29-02.53.26:208][  2]LogPython:      | family's 200 cm audited default so a 3 cm member still gets a legible frame rather than 1.5% of
+[2026.09.29-02.53.26:219][  2]LogPython:      | a texel. Stove is sooted sheet steel over a cast plate, so it is the same graph with a
+[2026.09.29-02.53.26:229][  2]LogPython:      | near-black Tint and a positive RoughBias. The bed's MATTRESS is fabric and there is no fabric in
+[2026.09.29-02.53.26:239][  2]LogPython:      | the 196 - noted, not split, because the frame is the larger area and the part that reads as an
+[2026.09.29-02.53.26:249][  2]LogPython:      | object.
+[2026.09.29-02.53.26:269][  2]LogPython:      M_Home_Metal_Painted
+[2026.09.29-02.53.26:278][  2]LogPython:      kind        : pbr
+[2026.09.29-02.53.26:288][  2]LogPython:      source      : Rust004
+[2026.09.29-02.53.26:299][  2]LogPython:      maps        : Color, NormalDX, Roughness, Metalness
+[2026.09.29-02.53.26:309][  2]LogPython:      target tile : 50 cm  (derived: 100 / 50)
+[2026.09.29-02.53.26:319][  2]LogPython:      UTILING     : 2.0000  ( = 100 cm per UV unit / 50 cm )
+[2026.09.29-02.53.26:329][  2]LogPython:      VTILING     : 2.0000
+[2026.09.29-02.53.26:339][  2]LogPython:      Wetness     : 0.20
+[2026.09.29-02.53.26:349][  2]LogPython:      Metallic    : CONSTANT 0.15
+[2026.09.29-02.53.26:359][  2]LogPython:      | Cast-iron radiator, 468x76 cm, 4 cm fin pitch. SUBSTITUTE, flagged: a Soviet communal radiator
+[2026.09.29-02.53.26:369][  2]LogPython:      | is PAINTED, not rusted, and ASSET_LICENSING_DECISION:6.5 lists it as a HERO surface with no
+[2026.09.29-02.53.26:379][  2]LogPython:      | source anywhere (q=radiator -> 0). So metallic is a CONSTANT 0.15, not the map - paint over iron
+[2026.09.29-02.53.26:389][  2]LogPython:      | is a dielectric, the same point MATERIAL_SPEC:3.2 makes for rust on GN_Metal ('rust is a
+[2026.09.29-02.53.26:399][  2]LogPython:      | dielectric, this is the whole point'). The ribbing that makes a Soviet radiator recognisable is
+[2026.09.29-02.53.26:409][  2]LogPython:      | geometry, and it is already in the mesh (732 faces).
+[2026.09.29-02.53.26:429][  2]LogPython:      M_Home_Metal_Brass
+[2026.09.29-02.53.26:439][  2]LogPython:      kind        : pbr
+[2026.09.29-02.53.26:449][  2]LogPython:      source      : Rust004
+[2026.09.29-02.53.26:459][  2]LogPython:      maps        : Color, NormalDX, Roughness, Metalness
+[2026.09.29-02.53.26:470][  2]LogPython:      target tile : 50 cm  (derived: 100 / 50)
+[2026.09.29-02.53.26:480][  2]LogPython:      UTILING     : 2.0000  ( = 100 cm per UV unit / 50 cm )
+[2026.09.29-02.53.26:490][  2]LogPython:      VTILING     : 2.0000
+[2026.09.29-02.53.26:500][  2]LogPython:      Wetness     : 0.20
+[2026.09.29-02.53.26:510][  2]LogPython:      Metallic    : CONSTANT 1.00
+[2026.09.29-02.53.26:520][  2]LogPython:      | Samovar, 38x45 cm brass. Recorded as a MATCH, not a substitute: Rust004's fine pitting at
+[2026.09.29-02.53.26:530][  2]LogPython:      | metallic 1.0 and roughness ~0.25, multiplied toward brass, IS what an unpolished 1979 samovar
+[2026.09.29-02.53.26:540][  2]LogPython:      | looks like. Metallic is a CONSTANT 1.0 because a metalness map that reads rust is a lie about
+[2026.09.29-02.53.26:550][  2]LogPython:      | brass; the map is still imported and the roughness still comes from it, which is what carries
+[2026.09.29-02.53.26:560][  2]LogPython:      | the pitting.
+[2026.09.29-02.53.26:580][  2]LogPython:      M_Tower_Glass_Grime
+[2026.09.29-02.53.26:590][  2]LogPython:      kind        : glass
+[2026.09.29-02.53.26:600][  2]LogPython:      source      : NONE - procedural (built in the graph)
+[2026.09.29-02.53.26:611][  2]LogPython:      Wetness     : 1.00
+[2026.09.29-02.53.26:621][  2]LogPython:      Opacity     : 0.18   GrimeAmount 0.35   roughness Lerp(0.05, 0.40, Fresnel(2.5))
+[2026.09.29-02.53.26:631][  2]LogPython:      | NO GLASS EXISTS in the 196. level_tower_spec:7.2 already rules it: 'grime multi-pane glass -
+[2026.09.29-02.53.26:641][  2]LogPython:      | author it, it is not a downloadable asset'; ASSET_LICENSING_DECISION:6.5 lists window glass as
+[2026.09.29-02.53.26:651][  2]LogPython:      | TEXTURE ONLY and condensation glass as a TOTAL GAP (q=condination -> 0). Built procedurally:
+[2026.09.29-02.53.26:661][  2]LogPython:      | Translucent, TwoSided (the lamp room is ENTERED), no normal map because a pane is flat. The
+[2026.09.29-02.53.26:672][  2]LogPython:      | Fresnel term is the honest stand-in for a grime mask - 0 head-on, 1 at grazing, and grime and
+[2026.09.29-02.53.26:682][  2]LogPython:      | condensation genuinely read hardest at the frame and at glancing angles. Two nodes, no texture,
+[2026.09.29-02.53.26:692][  2]LogPython:      | tunable where a grime scan would be.
+[2026.09.29-02.53.26:712][  2]LogPython:      M_Home_Glass_Dawn
+[2026.09.29-02.53.26:722][  2]LogPython:      kind        : glass
+[2026.09.29-02.53.26:732][  2]LogPython:      source      : NONE - procedural (built in the graph)
+[2026.09.29-02.53.26:742][  2]LogPython:      Wetness     : 0.55
+[2026.09.29-02.53.26:753][  2]LogPython:      Opacity     : 0.12   GrimeAmount 0.30   roughness Lerp(0.04, 0.30, Fresnel(2.5))
+[2026.09.29-02.53.26:763][  2]LogPython:      | Same construction, DIFFERENT opacity on purpose. The home is the only place the sun enters:
+[2026.09.29-02.53.26:773][  2]LogPython:      | build_home_umap.py:132-136 measures a 203 cm band of entry heights through H4's two east windows
+[2026.09.29-02.53.26:783][  2]LogPython:      | from DawnSun_East at 8.0. At the tower's 0.18 the panes would eat ~18% of the level's entire
+[2026.09.29-02.53.26:793][  2]LogPython:      | payoff, so this is 0.12. NOT emissive: the dawn read is a real directional through low-opacity
+[2026.09.29-02.53.26:803][  2]LogPython:      | glass, and an emissive on M_SM_Home_Glass would double-count the sun on the one surface the
+[2026.09.29-02.53.26:813][  2]LogPython:      | level is built around.
+[2026.09.29-02.53.26:833][  2]LogPython:      M_Tower_WindowGlow
+[2026.09.29-02.53.26:842][  2]LogPython:      kind        : glow
+[2026.09.29-02.53.26:853][  2]LogPython:      source      : NONE - procedural (built in the graph)
+[2026.09.29-02.53.26:863][  2]LogPython:      Emissive    : (3.84, 3.23, 2.31) linear
+[2026.09.29-02.53.26:873][  2]LogPython:      luminance   : 3.29   (Rec.709 luma)
+[2026.09.29-02.53.26:884][  2]LogPython:      bloom out   : tower 0.9*(3.29-1.2) = 1.88   |   home 1.1*(3.29-1.1) = 2.41
+[2026.09.29-02.53.26:894][  2]LogPython:      | Emissive card, 2x130x180 cm, seated in the shop window frame, collision off, visible from the
+[2026.09.29-02.53.26:904][  2]LogPython:      | bridge looking IN, hence TwoSided. Unlit, Opaque, no normal/roughness. Luminance 0.2126*3.84 +
+[2026.09.29-02.53.26:914][  2]LogPython:      | 0.7152*3.23 + 0.0722*2.31 = 3.29, which is 2.74x PPV_Tower's 1.2 bloom threshold - it blooms at
+[2026.09.29-02.53.26:925][  2]LogPython:      | 0.9*(3.29-1.2) = 1.88. The spec's proposed (12,10,7) at level_tower_spec:7.2 has luminance 10.21
+[2026.09.29-02.53.26:934][  2]LogPython:      | and blooms at 8.11, an additive lobe centred on a 130x180 cm card that lifts the Z7 bridge and
+[2026.09.29-02.53.26:945][  2]LogPython:      | the 22 m of shaft above it, on a level running at min_brightness -2.0 EV whose stated art
+[2026.09.29-02.53.26:954][  2]LogPython:      | direction is that the emissive eyes are the only bright thing. Hue is the card's own point light
+[2026.09.29-02.53.26:964][  2]LogPython:      | Window_Emissive (1.00,0.84,0.60) normalised to that luminance.
+[2026.09.29-02.53.26:985][  2]LogPython:     [UNASSIGNED] M_GN_Glow_Door
+[2026.09.29-02.53.26:994][  2]LogPython:      kind        : glow
+[2026.09.29-02.53.27:004][  2]LogPython:      source      : NONE - procedural (built in the graph)
+[2026.09.29-02.53.27:015][  2]LogPython:      Emissive    : (4.02, 2.09, 0.72) linear
+[2026.09.29-02.53.27:025][  2]LogPython:      luminance   : 2.40   (Rec.709 luma)
+[2026.09.29-02.53.27:035][  2]LogPython:      bloom out   : tower 0.9*(2.40-1.2) = 1.08   |   home 1.1*(2.40-1.1) = 1.43
+[2026.09.29-02.53.27:045][  2]LogPython:      | STAGED, DELIBERATELY UNASSIGNED. The home has NO authored emissive slot: all 18 slot names are
+[2026.09.29-02.53.27:055][  2]LogPython:      | real surfaces, there is no glow card in the 18 OBJs, and no lamp-fixture or peephole mesh exists
+[2026.09.29-02.53.27:064][  2]LogPython:      | - so GDD.md:163's lit-doorway beat has no geometry to be emissive on. Assigning this to
+[2026.09.29-02.53.27:075][  2]LogPython:      | M_SM_Home_Door would make the whole leaf glow, which is wrong. Left for the editor lane to place
+[2026.09.29-02.53.27:085][  2]LogPython:      | as a spill card behind the inner leaf. Sodium, because Lamp_Vestibule (1.00,0.52,0.18, 300) is
+[2026.09.29-02.53.27:095][  2]LogPython:      | the sodium key and per build_home_umap.py:808-810 it is 'the last lamp to go out'. Luminance
+[2026.09.29-02.53.27:105][  2]LogPython:      | 2.40 against the home's 1.1 threshold and 1.1 bloom intensity - deliberately lower than the
+[2026.09.29-02.53.27:115][  2]LogPython:      | tower's 3.29, because this is a spill, not a source, and the finale camera sits on the volume
+[2026.09.29-02.53.27:126][  2]LogPython:      | with the HIGHER bloom intensity. bloom_out = 1.1*(2.40-1.1) = 1.43.
+[2026.09.29-02.53.27:146][  2]LogPython:      M_Home_Curtain_PLACEHOLDER
+[2026.09.29-02.53.27:155][  2]LogPython:      kind        : fabric_ph
+[2026.09.29-02.53.27:165][  2]LogPython:      source      : Plaster007
+[2026.09.29-02.53.27:176][  2]LogPython:      maps        : Color, NormalDX, Roughness, AmbientOcclusion
+[2026.09.29-02.53.27:186][  2]LogPython:      target tile : 20 cm  (derived: 100 / 20)
+[2026.09.29-02.53.27:196][  2]LogPython:      UTILING     : 5.0000  ( = 100 cm per UV unit / 20 cm )
+[2026.09.29-02.53.27:206][  2]LogPython:      VTILING     : 5.0000
+[2026.09.29-02.53.27:216][  2]LogPython:      Wetness     : 0.00
+[2026.09.29-02.53.27:226][  2]LogPython:      | PLACEHOLDER, NOT FABRIC. M_SM_Home_Curtain is the one slot CC0 inside the 196 cannot fill: no
+[2026.09.29-02.53.27:236][  2]LogPython:      | textile exists among the 15 ambientCG sets, and ASSET_LICENSING_DECISION:6.5 has no fabric row
+[2026.09.29-02.53.27:247][  2]LogPython:      | at all. A 20 cm tile of Plaster007's fine grain reads as a coarse cloth weave at 2.5 m, which
+[2026.09.29-02.53.27:257][  2]LogPython:      | keeps the level out of a grey hole without pretending to be textile. Run with --allow-fabric to
+[2026.09.29-02.53.27:267][  2]LogPython:      | upgrade to the real Fabric031 2K.
+[2026.09.29-02.53.27:287][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.27:297][  2]LogPython: [0e] SLOT ASSIGNMENT  --  34 meshes, 42 actor-slots
+[2026.09.29-02.53.27:307][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.27:327][  2]LogPython:   MESH                     AUTHORED SLOT            MATERIAL                   ACTORS  NOTE
+[2026.09.29-02.53.27:336][  2]LogPython:   --- TOWER ---
+[2026.09.29-02.53.27:347][  2]LogPython:   SM_Tower_Ground          GN_Ground_Concrete002    M_Concrete002_Ground           1  Tower_Ground
+[2026.09.29-02.53.27:358][  2]LogPython:   SM_TowerPumpHall         GN_Tower_Concrete        M_Tower_Concrete               1  Tower_PumpHall
+[2026.09.29-02.53.27:368][  2]LogPython:   SM_TowerShaft            GN_Tower_Metal           M_Tower_Metal                  1  Tower_Shaft
+[2026.09.29-02.53.27:377][  2]LogPython:   SM_Tower_ShaftShell      GN_Tower_Metal           M_Tower_Metal                  1  Tower_ShaftShell
+[2026.09.29-02.53.27:393][  2]LogPython:   SM_TowerDecks            GN_Tower_Metal           M_Tower_Metal                  1  Tower_Decks
+[2026.09.29-02.53.27:400][  2]LogPython:   SM_Tower_Tank            GN_Tower_Metal           M_Tower_Metal                  1  Tower_Tank
+[2026.09.29-02.53.27:416][  2]LogPython:   SM_TowerRoofDeck         GN_Tower_Metal           M_Tower_Metal                  1  Tower_RoofDeck
+[2026.09.29-02.53.27:418][  2]LogPython:   SM_TowerFinial           GN_Tower_Metal           M_Tower_Metal                  1  Tower_Finial
+[2026.09.29-02.53.27:430][  2]LogPython:   SM_TowerBridge           GN_Tower_Metal           M_Tower_Metal                  1  Tower_Z7_Bridge
+[2026.09.29-02.53.27:439][  2]LogPython:   SM_TowerWindow           GN_Tower_Metal           M_Tower_Metal                  1  Tower_ShopWindow
+[2026.09.29-02.53.27:450][  2]LogPython:   SM_TowerLadder           GN_Tower_Metal           M_Tower_Metal                  6  Tower_Ladder_Z0_Z1, Tower_Ladder_Z1_Z2, Tower_Ladder_Z2_Z3 ...
+[2026.09.29-02.53.27:459][  2]LogPython:   SM_TowerServiceSlot      GN_Tower_Metal           M_Tower_Metal                  4  Tower_ServiceSlot_Yard, Tower_ServiceSlot_S1_Z2Z1, Tower_ServiceSlot_S2_Z3Z2 ...
+[2026.09.29-02.53.27:469][  2]LogPython:   SM_TowerLampRoom_Glass   GN_Tower_Glass           M_Tower_Glass_Grime            1  Tower_LampRoomGlass
+[2026.09.29-02.53.27:479][  2]LogPython:   SM_TowerWindow_Glass     GN_Tower_Glass           M_Tower_Glass_Grime            1  Tower_ShopWindow_Glass
+[2026.09.29-02.53.27:489][  2]LogPython:   SM_WindowGlowPlane       GN_Tower_WindowGlow      M_Tower_WindowGlow             1  Tower_WindowGlowCard
+[2026.09.29-02.53.27:499][  2]LogPython:   --- HOME ---
+[2026.09.29-02.53.27:510][  2]LogPython:   SM_Home_Ground           GN_Ground_Courtyard      M_Home_Courtyard               1  Home_Ground
+[2026.09.29-02.53.27:520][  2]LogPython:   SM_Home_Roof             M_SM_Home_Roof           M_Home_Roof                    1  Home_Roof
+[2026.09.29-02.53.27:534][  2]LogPython:   SM_Home_Walls            M_SM_Home_Walls          M_Home_Walls                   1  Home_Walls
+[2026.09.29-02.53.27:540][  2]LogPython:   SM_Home_Ceiling          M_SM_Home_Ceiling        M_Home_Ceiling                 1  Home_Ceiling
+[2026.09.29-02.53.27:550][  2]LogPython:   SM_Home_Floor            M_SM_Home_Floor          M_Home_Floor                   1  Home_Floor
+[2026.09.29-02.53.27:560][  2]LogPython:   SM_Home_FloorWet         M_SM_Home_FloorWet       M_Home_Floor_Wet               1  Home_FloorWet
+[2026.09.29-02.53.27:571][  2]LogPython:   SM_Home_Courtyard        M_SM_Home_Courtyard      M_Home_Courtyard               1  Home_Courtyard
+[2026.09.29-02.53.27:581][  2]LogPython:   SM_Home_Well             M_SM_Home_Well           M_Home_Well                    1  Home_Well
+[2026.09.29-02.53.27:591][  2]LogPython:   SM_Home_Door             M_SM_Home_Door           MI_Home_Door_Painted           1  Home_Door_Entry
+[2026.09.29-02.53.27:601][  2]LogPython:   SM_Home_DoorInt          M_SM_Home_DoorInt        MI_Home_DoorInt_Painted        1  Home_Door_Inner
+[2026.09.29-02.53.27:612][  2]LogPython:   SM_Home_WindowFrame      M_SM_Home_WindowFrame    MI_Home_Window_Painted         1  Home_WindowFrames
+[2026.09.29-02.53.27:622][  2]LogPython:   SM_Home_Bed              M_SM_Home_Bed            MI_Home_Bed_Metal              1  Home_Bed
+[2026.09.29-02.53.27:633][  2]LogPython:   SM_Home_Table            M_SM_Home_Table          MI_Home_Table_Wood             1  Home_Table
+[2026.09.29-02.53.27:644][  2]LogPython:   SM_Home_Radiator         M_SM_Home_Radiator       M_Home_Metal_Painted           1  Home_Radiator
+[2026.09.29-02.53.27:652][  2]LogPython:   SM_Home_Chest            M_SM_Home_Chest          MI_Home_Chest_Painted          1  Home_Chest
+[2026.09.29-02.53.27:663][  2]LogPython:   SM_Home_Stove            M_SM_Home_Stove          MI_Home_Stove_Sooted           1  Home_Stove
+[2026.09.29-02.53.27:673][  2]LogPython:   SM_Home_Samovar          M_SM_Home_Samovar        M_Home_Metal_Brass             1  Home_Samovar
+[2026.09.29-02.53.27:683][  2]LogPython:   SM_Home_Glass            M_SM_Home_Glass          M_Home_Glass_Dawn              1  Home_Glass
+[2026.09.29-02.53.27:694][  2]LogPython:   SM_Home_Curtain          M_SM_Home_Curtain        M_Home_Curtain_PLACEHOLDER     1  Home_Curtain_H6
+[2026.09.29-02.53.27:713][  2]LogPython:   actor-slots covered by the table: 42 of 42
+[2026.09.29-02.53.27:732][  2]LogPython:   UNASSIGNED (staged for manual placement, NOT counted in the 42):
+[2026.09.29-02.53.27:742][  2]LogPython:     M_GN_Glow_Door  -- see [0d]; assigning it to an authored slot would be wrong
+[2026.09.29-02.53.27:762][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.27:771][  2]LogPython: [0f] EMISSIVE  vs  THE EXISTING LIGHT RIG
+[2026.09.29-02.53.27:782][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.27:802][  2]LogPython:   Existing, read off build_tower_umap.py:577-635 and build_home_umap.py:682-805:
+[2026.09.29-02.53.27:812][  2]LogPython:     TOWER  Moonlight_Tower directional 7.0 (only shadow-casting directional)
+[2026.09.29-02.53.27:822][  2]LogPython:            Skylight_Night 2.2   six Lamp_Z* point 300 @ 900 cm, sodium 1.00/0.52/0.18
+[2026.09.29-02.53.27:832][  2]LogPython:            Lamp_LampRoom 120 @ 400 cm   Spot_Grate_Z3 1200   Spot_Grate_Z1 900
+[2026.09.29-02.53.27:843][  2]LogPython:            Window_Emissive point 400 @ 350 cm, 1.00/0.84/0.60
+[2026.09.29-02.53.27:853][  2]LogPython:            PPV_Tower   bloom_intensity 0.9   bloom_threshold 1.2   min_brightness -2.0 EV
+[2026.09.29-02.53.27:864][  2]LogPython:     HOME   DawnSun_East directional 8.0   Skylight_Dawn 1.6
+[2026.09.29-02.53.27:874][  2]LogPython:            8 point lamps 70-300 @ 340-900 cm, Lamp_Vestibule sodium 300
+[2026.09.29-02.53.27:884][  2]LogPython:            PPV_HomeDawn bloom_intensity 1.1  bloom_threshold 1.1  min_brightness -1.0 EV
+[2026.09.29-02.53.27:904][  2]LogPython:   bloom_out = intensity * max(0, L - threshold),  L = Rec.709 luma of linear emissive
+[2026.09.29-02.53.27:923][  2]LogPython:     level_tower_spec:7.2 proposes  Emissive (12, 10, 7)   L = 10.21
+[2026.09.29-02.53.27:933][  2]LogPython:       bloom_out = 0.9 * (10.21 - 1.2) =  8.11   <-- an additive lobe centred on a
+[2026.09.29-02.53.27:943][  2]LogPython:       130x180 cm card, on a level at min_brightness -2.0 EV, whose stated art
+[2026.09.29-02.53.27:953][  2]LogPython:       direction is that the emissive eyes are the ONLY bright thing.
+[2026.09.29-02.53.27:973][  2]LogPython:     THIS PLAN            Emissive (3.84, 3.23, 2.31)  L =  3.29
+[2026.09.29-02.53.27:983][  2]LogPython:       bloom_out = 0.9 * ( 3.29 - 1.2) =  1.88   <-- 4.3x less than the spec's value
+[2026.09.29-02.53.27:993][  2]LogPython:       and 3.29 is 2.74x the 1.2 threshold: it blooms, it does not flood.
+[2026.09.29-02.53.28:003][  2]LogPython:       hue = Window_Emissive (1.00, 0.84, 0.60) normalised to that luminance.
+[2026.09.29-02.53.28:023][  2]LogPython:   THE DOUBLE COUNT.  The card is UNLIT, so it does not receive Window_Emissive; the
+[2026.09.29-02.53.28:033][  2]LogPython:   two are not literally summing on one surface.  They COMPETE for the same highlight
+[2026.09.29-02.53.28:044][  2]LogPython:   budget, and at the authored values the window wins it by a wide margin: 400 cd over a
+[2026.09.29-02.53.28:053][  2]LogPython:   350 cm radius is already the second-brightest thing in the level after the moon, and
+[2026.09.29-02.53.28:063][  2]LogPython:   the card then adds a 8.11-unit bloom lobe on top of it.
+[2026.09.29-02.53.28:084][  2]LogPython:   PROPOSAL I CANNOT APPLY (the light is a LEVEL actor; levels are not this lane's):
+[2026.09.29-02.53.28:093][  2]LogPython:     build_tower_umap.py:606
+[2026.09.29-02.53.28:104][  2]LogPython:       ('Window_Emissive', 2560, 0, 2070, 400, 350, False)   intensity 400 -> 180
+[2026.09.29-02.53.28:115][  2]LogPython:     180 cd over 350 cm gives 180/d^2; at the far end of the bridge run (~3.5 m) that is
+[2026.09.29-02.53.28:125][  2]LogPython:     14.7 lux - a warm pool on the decking, which is the light's actual job, without
+[2026.09.29-02.53.28:135][  2]LogPython:     competing with the card that represents the source.  Radius and colour unchanged.
+[2026.09.29-02.53.28:156][  2]LogPython:     The CARD value is the part this script owns and it lands at L=3.29 either way.
+[2026.09.29-02.53.28:165][  2]LogPython:     3.29 against a 400 cd spill and 3.29 against a 180 cd spill are not the same picture,
+[2026.09.29-02.53.28:176][  2]LogPython:     which is why the light number needs a decision from whoever owns the level.
+[2026.09.29-02.53.28:195][  2]LogPython:   DO NOT TOUCH, and why:
+[2026.09.29-02.53.28:205][  2]LogPython:     six Lamp_Z* 300 @ 900 cm   the spec's whole metal-deck read; GDD.md:159's
+[2026.09.29-02.53.28:216][  2]LogPython:                              'его шаги отзываются в железных настилах' rides on it
+[2026.09.29-02.53.28:226][  2]LogPython:     Spot_Grate_Z3 1200 / _Z1 900  the only lights that make the grating read as STRIPES
+[2026.09.29-02.53.28:236][  2]LogPython:                              rather than a pool (GrateBacklightBoost exists for this)
+[2026.09.29-02.53.28:246][  2]LogPython:     Lamp_LampRoom 120 @ 400 cm  it sits behind the new 0.18-opacity glass; at 120 cd the
+[2026.09.29-02.53.28:256][  2]LogPython:                              lamp room correctly reads as a warm shape through the pane
+[2026.09.29-02.53.28:266][  2]LogPython:     Moonlight_Tower 7.0 / Skylight_Night 2.2   the night key; the directional is the ONLY
+[2026.09.29-02.53.28:277][  2]LogPython:                              shadow-casting one (a second trips LightGridInjection.cpp
+[2026.09.29-02.53.28:287][  2]LogPython:                              :1899-1908)
+[2026.09.29-02.53.28:307][  2]LogPython:   M_GN_Glow_Door  (4.02, 2.09, 0.72)  L = 2.40
+[2026.09.29-02.53.28:318][  2]LogPython:     bloom_out = 1.1 * (2.40 - 1.1) = 1.43  -- gentler than the tower's, because the
+[2026.09.29-02.53.28:328][  2]LogPython:     home volume has the HIGHER bloom intensity (1.1 vs 0.9) and this is a spill, not
+[2026.09.29-02.53.28:338][  2]LogPython:     a source.  Sodium hue, from Lamp_Vestibule (1.00, 0.52, 0.18).
+[2026.09.29-02.53.28:357][  2]LogPython:   CAVEAT  MegaLights.  MATERIAL_SPEC:1.3 quotes the engine tooltip for
+[2026.09.29-02.53.28:368][  2]LogPython:   r.MegaLights.EnableForProject (=1, DefaultEngine.ini:96): 'MegaLights ... does not
+[2026.09.29-02.53.28:377][  2]LogPython:   support Directional Lights.'  Both levels key off a directional, and
+[2026.09.29-02.53.28:388][  2]LogPython:   LEVELS_TOWER_HOMEDAWN_SPEC:8 lists MegaLights+DirectionalLight as a Home blocker.
+[2026.09.29-02.53.28:398][  2]LogPython:   Emissive is the one thing MegaLights serves well, which is an argument FOR keeping
+[2026.09.29-02.53.28:408][  2]LogPython:   these two materials emissive rather than faking them with a bright light.
+[2026.09.29-02.53.28:428][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.28:438][  2]LogPython: [0g] VRAM
+[2026.09.29-02.53.28:448][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.28:458][  2]LogPython:   27 textures at 1K  ~0.6 MB resident each (BC1 albedo / BC5 normal / BC4 gray, full mips)
+[2026.09.29-02.53.28:468][  2]LogPython:   ~= 16 MB.
+[2026.09.29-02.53.28:479][  2]LogPython:   Ceiling: tower 600 MB (level_tower_spec:7.5), home 650 MB (LEVELS_TOWER_HOMEDAWN_SPEC:3.6).
+[2026.09.29-02.53.28:489][  2]LogPython:   The spec's own estimate for the whole tiling-metal family was ~98 MB; this is a seventh
+[2026.09.29-02.53.28:499][  2]LogPython:   of that, because 7 sets are used instead of 15.
+[2026.09.29-02.53.28:519][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.28:542][  2]LogPython: [0h] TILING SELF-TEST  --  the printed numbers are re-derived from the UV rule
+[2026.09.29-02.53.28:552][  2]LogPython: ------------------------------------------------------------------------------
+[2026.09.29-02.53.28:563][  2]LogPython:   MATERIAL                   tile cm   U         V         check: repeats per metre
+[2026.09.29-02.53.28:573][  2]LogPython:   M_Tower_Concrete           200       0.5000    0.5000    1.0000 repeat/m (U)      OK
+[2026.09.29-02.53.28:583][  2]LogPython:   M_Tower_Metal              250       0.4000    0.4000    1.0000 repeat/m (U)      OK
+[2026.09.29-02.53.28:593][  2]LogPython:   M_Home_Walls               200       0.5000    0.2500    1.0000 repeat/m (U)      OK
+[2026.09.29-02.53.28:603][  2]LogPython:   M_Home_Ceiling             300       0.3333    0.1667    0.9999 repeat/m (U)      OK
+[2026.09.29-02.53.28:613][  2]LogPython:   M_Home_Courtyard           400       0.2500    0.2500    1.0000 repeat/m (U)      OK
+[2026.09.29-02.53.28:623][  2]LogPython:   M_Home_Well                150       0.6667    0.3333    1.0000 repeat/m (U)      OK
+[2026.09.29-02.53.28:633][  2]LogPython:   M_Home_Roof                55        1.8182    0.9091    1.0000 repeat/m (U)      OK
+[2026.09.29-02.53.28:643][  2]LogPython:   M_Home_Floor               90        1.1111    1.1111    1.0000 repeat/m (U)      OK
+[2026.09.29-02.53.28:653][  2]LogPython:   M_Home_Floor_Wet           90        1.1111    1.1111    1.0000 repeat/m (U)      OK
+[2026.09.29-02.53.28:664][  2]LogPython:   M_Home_Wood                90        1.1111    1.1111    1.0000 repeat/m (U)      OK
+[2026.09.29-02.53.28:674][  2]LogPython:   M_Home_Metal               50        2.0000    2.0000    1.0000 repeat/m (U)      OK
+[2026.09.29-02.53.28:685][  2]LogPython:   M_Home_Metal_Painted       50        2.0000    2.0000    1.0000 repeat/m (U)      OK
+[2026.09.29-02.53.28:694][  2]LogPython:   M_Home_Metal_Brass         50        2.0000    2.0000    1.0000 repeat/m (U)      OK
+[2026.09.29-02.53.28:704][  2]LogPython:   M_Home_Curtain_PLACEHOLDER 20        5.0000    5.0000    1.0000 repeat/m (U)      OK
+[2026.09.29-02.53.28:726][  2]LogPython:   where V != U, the albedo is 1024x512 and the repeat on the short TEXTURE axis is
+[2026.09.29-02.53.28:736][  2]LogPython:   halved, per the already-audited rule in ingest_assets.py:733-736.
+[2026.09.29-02.53.28:755][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.28:765][  2]LogPython: PREFLIGHT COMPLETE  --  0 warnings, 0 failures
+[2026.09.29-02.53.28:775][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.28:785][  2]LogPython:   NOTE  M_SM_Home_Curtain is served by M_Home_Curtain_PLACEHOLDER and is FLAGGED as a placeholder, not fabric. Re-run with --allow-fabric for the real Fabric031 2K.
+[2026.09.29-02.53.28:795][  2]LogPython:   NOTE  M_GN_Glow_Door is built and left UNASSIGNED. The home has no authored emissive slot.
+[2026.09.29-02.53.28:815][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.28:826][  2]LogPython: RUNNING INSIDE THE EDITOR  --  writes only under /Game/Art/LevelMats
+[2026.09.29-02.53.28:836][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.28:856][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.28:865][  2]LogPython: STAGE 1  TEXTURES  ->  /Game/Art/LevelMats/T
+[2026.09.29-02.53.28:876][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.28:898][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.28:907][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.29:282][  2]LogPython:     T_Plaster007_AmbientOcclusion linear(srgb)/saved     /Game/Art/LevelMats/T/Plaster007/T_Plaster007_AmbientOcclusion.T_Plaster007_AmbientOcclusion
+[2026.09.29-02.53.29:296][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.29:302][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.29:553][  2]LogPython:     T_Plaster007_Color srgb(default)/saved    /Game/Art/LevelMats/T/Plaster007/T_Plaster007_Color.T_Plaster007_Color
+[2026.09.29-02.53.29:563][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.29:567][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.29:803][  2]LogPython:     T_Plaster007_NormalDX linear(srgb)/saved     /Game/Art/LevelMats/T/Plaster007/T_Plaster007_NormalDX.T_Plaster007_NormalDX
+[2026.09.29-02.53.29:811][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.29:818][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.30:108][  2]LogPython:     T_Plaster007_Roughness linear(srgb)/saved     /Game/Art/LevelMats/T/Plaster007/T_Plaster007_Roughness.T_Plaster007_Roughness
+[2026.09.29-02.53.30:110][  2]LogPython:   Plaster007         4 maps  -> /Game/Art/LevelMats/T/Plaster007
+[2026.09.29-02.53.30:134][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.30:140][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.30:303][  2]LogPython:     T_Rust004_Color    srgb(default)/saved    /Game/Art/LevelMats/T/Rust004/T_Rust004_Color.T_Rust004_Color
+[2026.09.29-02.53.30:312][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.30:320][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.30:449][  2]LogPython:     T_Rust004_Metalness linear(srgb)/saved     /Game/Art/LevelMats/T/Rust004/T_Rust004_Metalness.T_Rust004_Metalness
+[2026.09.29-02.53.30:460][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.30:463][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.30:609][  2]LogPython:     T_Rust004_NormalDX linear(srgb)/saved     /Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX.T_Rust004_NormalDX
+[2026.09.29-02.53.30:618][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.30:625][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.30:754][  2]LogPython:     T_Rust004_Roughness linear(srgb)/saved     /Game/Art/LevelMats/T/Rust004/T_Rust004_Roughness.T_Rust004_Roughness
+[2026.09.29-02.53.30:759][  2]LogPython:   Rust004            4 maps  -> /Game/Art/LevelMats/T/Rust004
+[2026.09.29-02.53.30:777][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.30:780][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.30:907][  2]LogPython:     T_PaintedPlaster017_Color srgb(default)/saved    /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Color.T_PaintedPlaster017_Color
+[2026.09.29-02.53.30:917][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.30:923][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.31:060][  2]LogPython:     T_PaintedPlaster017_NormalDX linear(srgb)/saved     /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_NormalDX.T_PaintedPlaster017_NormalDX
+[2026.09.29-02.53.31:066][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.31:075][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.31:200][  2]LogPython:     T_PaintedPlaster017_Roughness linear(srgb)/saved     /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Roughness.T_PaintedPlaster017_Roughness
+[2026.09.29-02.53.31:206][  2]LogPython:   PaintedPlaster017  3 maps  -> /Game/Art/LevelMats/T/PaintedPlaster017
+[2026.09.29-02.53.31:230][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.31:236][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.31:366][  2]LogPython:     T_Asphalt033_AmbientOcclusion linear(srgb)/saved     /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_AmbientOcclusion.T_Asphalt033_AmbientOcclusion
+[2026.09.29-02.53.31:374][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.31:380][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.31:518][  2]LogPython:     T_Asphalt033_Color srgb(default)/saved    /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_Color.T_Asphalt033_Color
+[2026.09.29-02.53.31:529][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.31:532][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.31:685][  2]LogPython:     T_Asphalt033_NormalDX linear(srgb)/saved     /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_NormalDX.T_Asphalt033_NormalDX
+[2026.09.29-02.53.31:696][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.31:704][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.31:838][  2]LogPython:     T_Asphalt033_Roughness linear(srgb)/saved     /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_Roughness.T_Asphalt033_Roughness
+[2026.09.29-02.53.31:846][  2]LogPython:   Asphalt033         4 maps  -> /Game/Art/LevelMats/T/Asphalt033
+[2026.09.29-02.53.31:884][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.31:894][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.32:025][  2]LogPython:     T_Bricks097_AmbientOcclusion linear(srgb)/saved     /Game/Art/LevelMats/T/Bricks097/T_Bricks097_AmbientOcclusion.T_Bricks097_AmbientOcclusion
+[2026.09.29-02.53.32:031][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.32:038][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.32:171][  2]LogPython:     T_Bricks097_Color  srgb(default)/saved    /Game/Art/LevelMats/T/Bricks097/T_Bricks097_Color.T_Bricks097_Color
+[2026.09.29-02.53.32:183][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.32:189][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.32:324][  2]LogPython:     T_Bricks097_NormalDX linear(srgb)/saved     /Game/Art/LevelMats/T/Bricks097/T_Bricks097_NormalDX.T_Bricks097_NormalDX
+[2026.09.29-02.53.32:332][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.32:340][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.32:470][  2]LogPython:     T_Bricks097_Roughness linear(srgb)/saved     /Game/Art/LevelMats/T/Bricks097/T_Bricks097_Roughness.T_Bricks097_Roughness
+[2026.09.29-02.53.32:472][  2]LogPython:   Bricks097          4 maps  -> /Game/Art/LevelMats/T/Bricks097
+[2026.09.29-02.53.32:488][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.32:493][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.32:616][  2]LogPython:     T_CorrugatedSteel009_AmbientOcclusion linear(srgb)/saved     /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_AmbientOcclusion.T_CorrugatedSteel009_AmbientOcclusion
+[2026.09.29-02.53.32:627][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.32:634][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.32:769][  2]LogPython:     T_CorrugatedSteel009_Color srgb(default)/saved    /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_Color.T_CorrugatedSteel009_Color
+[2026.09.29-02.53.32:780][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.32:788][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.32:922][  2]LogPython:     T_CorrugatedSteel009_NormalDX linear(srgb)/saved     /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_NormalDX.T_CorrugatedSteel009_NormalDX
+[2026.09.29-02.53.32:933][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.32:942][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.33:069][  2]LogPython:     T_CorrugatedSteel009_Roughness linear(srgb)/saved     /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_Roughness.T_CorrugatedSteel009_Roughness
+[2026.09.29-02.53.33:073][  2]LogPython:   CorrugatedSteel009 4 maps  -> /Game/Art/LevelMats/T/CorrugatedSteel009
+[2026.09.29-02.53.33:094][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.33:103][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.33:237][  2]LogPython:     T_Planks021_AmbientOcclusion linear(srgb)/saved     /Game/Art/LevelMats/T/Planks021/T_Planks021_AmbientOcclusion.T_Planks021_AmbientOcclusion
+[2026.09.29-02.53.33:251][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.33:257][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.33:394][  2]LogPython:     T_Planks021_Color  srgb(default)/saved    /Game/Art/LevelMats/T/Planks021/T_Planks021_Color.T_Planks021_Color
+[2026.09.29-02.53.33:404][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.33:409][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.33:554][  2]LogPython:     T_Planks021_NormalDX linear(srgb)/saved     /Game/Art/LevelMats/T/Planks021/T_Planks021_NormalDX.T_Planks021_NormalDX
+[2026.09.29-02.53.33:564][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
+[2026.09.29-02.53.33:571][  2]LogPython:   NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
+[2026.09.29-02.53.33:706][  2]LogPython:     T_Planks021_Roughness linear(srgb)/saved     /Game/Art/LevelMats/T/Planks021/T_Planks021_Roughness.T_Planks021_Roughness
+[2026.09.29-02.53.33:714][  2]LogPython:   Planks021          4 maps  -> /Game/Art/LevelMats/T/Planks021
+[2026.09.29-02.53.33:734][  2]LogPython:   stage 1: 27 imported, 0 failed
+[2026.09.29-02.53.33:753][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.33:763][  2]LogPython: STAGE 2  MATERIAL PARAMETER COLLECTION  ->  /Game/Art/LevelMats/MPC_TowerWet
+[2026.09.29-02.53.33:773][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.33:784][  2]LogPython:   reusing the existing MPC_TowerWet (parameters are rewritten below)
+[2026.09.29-02.53.33:807][  2]LogPython:   /Game/Art/LevelMats/MPC_TowerWet  scalars=['Wetness']  vectors=['WetTint']
+[2026.09.29-02.53.33:814][  2]LogPython:   NOTE  MPC_TowerWet carries Wetness only.  level_tower_spec:7.3's 4-parameter / per-zone table is not expressible: an MPC scalar is one GLOBAL value and there is no per-actor override.  RustStreak, Biofilm and GrateBacklightBoost are ScalarParameters on the materials, and every material ALSO has its own Wetness scalar so a MID can trim it.
+[2026.09.29-02.53.33:834][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.33:843][  2]LogPython: STAGE 3  MATERIALS  ->  /Game/Art/LevelMats
+[2026.09.29-02.53.33:853][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.33:869][  2]LogPython:   reusing the existing M_Tower_Concrete
+[2026.09.29-02.53.33:874][  2]LogPython:      graph emptied: 23 expressions before, 11 after
+[2026.09.29-02.53.33:884][  2]LogPython:      per-node removal: 0 expressions left
+[2026.09.29-02.53.34:098][  2]LogPython:   M_Tower_Concrete            23 nodes  OK
+[2026.09.29-02.53.34:102][  2]LogPython:   reusing the existing M_Tower_Metal
+[2026.09.29-02.53.34:110][  2]LogPython:      graph emptied: 21 expressions before, 10 after
+[2026.09.29-02.53.34:120][  2]LogPython:      per-node removal: 0 expressions left
+[2026.09.29-02.53.34:185][  2]LogPython:   NOTE  M_Tower_Metal: RustStreak is authored as a ScalarParameter(0.60) and is NOT wired into the graph -- a vertical streak needs a world-space gradient, which is a second pass. The parameter exists so the editor lane can add it without renaming anything.
+[2026.09.29-02.53.34:187][  2]LogPython:   NOTE  M_Tower_Metal: Biofilm is authored as a ScalarParameter(0.35), not an MPC entry.  MPC values are GLOBAL -- there is no per-actor override -- so putting Biofilm in the collection would green the entire tower including the yard.  level_tower_spec:7.3's per-zone table cannot be expressed through one MPC; these two are ScalarParameters for that reason.
+[2026.09.29-02.53.34:197][  2]LogPython:   NOTE  M_Tower_Metal: GrateBacklightBoost is authored as a ScalarParameter(0.40), unwired, for the same reason as Biofilm.
+[2026.09.29-02.53.34:306][  2]LogPython:   M_Tower_Metal               21 nodes  OK
+[2026.09.29-02.53.34:313][  2]LogPython:   reusing the existing M_Home_Walls
+[2026.09.29-02.53.34:320][  2]LogPython:      graph emptied: 20 expressions before, 9 after
+[2026.09.29-02.53.34:330][  2]LogPython:      per-node removal: 0 expressions left
+[2026.09.29-02.53.34:499][  2]LogPython:   M_Home_Walls                20 nodes  OK
+[2026.09.29-02.53.34:504][  2]LogPython:   reusing the existing M_Home_Ceiling
+[2026.09.29-02.53.34:513][  2]LogPython:      graph emptied: 22 expressions before, 10 after
+[2026.09.29-02.53.34:523][  2]LogPython:      per-node removal: 0 expressions left
+[2026.09.29-02.53.34:691][  2]LogPython:   M_Home_Ceiling              22 nodes  OK
+[2026.09.29-02.53.34:702][  2]LogPython:   reusing the existing M_Home_Courtyard
+[2026.09.29-02.53.34:710][  2]LogPython:      graph emptied: 23 expressions before, 11 after
+[2026.09.29-02.53.34:720][  2]LogPython:      per-node removal: 0 expressions left
+[2026.09.29-02.53.34:905][  2]LogPython:   M_Home_Courtyard            23 nodes  OK
+[2026.09.29-02.53.34:912][  2]LogPython:   reusing the existing M_Home_Well
+[2026.09.29-02.53.34:919][  2]LogPython:      graph emptied: 23 expressions before, 11 after
+[2026.09.29-02.53.34:929][  2]LogPython:      per-node removal: 0 expressions left
+[2026.09.29-02.53.35:100][  2]LogPython:   M_Home_Well                 23 nodes  OK
+[2026.09.29-02.53.35:112][  2]LogPython:   reusing the existing M_Home_Roof
+[2026.09.29-02.53.35:119][  2]LogPython:      graph emptied: 29 expressions before, 14 after
+[2026.09.29-02.53.35:129][  2]LogPython:      per-node removal: 0 expressions left
+[2026.09.29-02.53.35:312][  2]LogPython:   M_Home_Roof                 29 nodes  OK
+[2026.09.29-02.53.35:324][  2]LogPython:   reusing the existing M_Home_Floor
+[2026.09.29-02.53.35:332][  2]LogPython:      graph emptied: 23 expressions before, 11 after
+[2026.09.29-02.53.35:342][  2]LogPython:      per-node removal: 0 expressions left
+[2026.09.29-02.53.35:509][  2]LogPython:   M_Home_Floor                23 nodes  OK
+[2026.09.29-02.53.35:517][  2]LogPython:   reusing the existing M_Home_Floor_Wet
+[2026.09.29-02.53.35:526][  2]LogPython:      graph emptied: 23 expressions before, 11 after
+[2026.09.29-02.53.35:536][  2]LogPython:      per-node removal: 0 expressions left
+[2026.09.29-02.53.35:699][  2]LogPython:   M_Home_Floor_Wet            23 nodes  OK
+[2026.09.29-02.53.35:706][  2]LogPython:   reusing the existing M_Home_Wood
+[2026.09.29-02.53.35:714][  2]LogPython:      graph emptied: 25 expressions before, 12 after
+[2026.09.29-02.53.35:724][  2]LogPython:      per-node removal: 0 expressions left
+[2026.09.29-02.53.35:906][  2]LogPython:   M_Home_Wood                 25 nodes  OK
+[2026.09.29-02.53.35:916][  2]LogPython:   reusing the existing M_Home_Metal
+[2026.09.29-02.53.35:924][  2]LogPython:      graph emptied: 21 expressions before, 10 after
+[2026.09.29-02.53.35:935][  2]LogPython:      per-node removal: 0 expressions left
+[2026.09.29-02.53.36:096][  2]LogPython:   M_Home_Metal                21 nodes  OK
+[2026.09.29-02.53.36:107][  2]LogPython:   reusing the existing M_Home_Metal_Painted
+[2026.09.29-02.53.36:115][  2]LogPython:      graph emptied: 24 expressions before, 11 after
+[2026.09.29-02.53.36:125][  2]LogPython:      per-node removal: 0 expressions left
+[2026.09.29-02.53.36:311][  2]LogPython:   M_Home_Metal_Painted        24 nodes  OK
+[2026.09.29-02.53.36:315][  2]LogPython:   reusing the existing M_Home_Metal_Brass
+[2026.09.29-02.53.36:324][  2]LogPython:      graph emptied: 24 expressions before, 11 after
+[2026.09.29-02.53.36:334][  2]LogPython:      per-node removal: 0 expressions left
+[2026.09.29-02.53.36:515][  2]LogPython:   M_Home_Metal_Brass          24 nodes  OK
+[2026.09.29-02.53.36:525][  2]LogPython:   reusing the existing M_Tower_Glass_Grime
+[2026.09.29-02.53.36:532][  2]LogPython:      graph emptied: 14 expressions before, 6 after
+[2026.09.29-02.53.36:542][  2]LogPython:      per-node removal: 0 expressions left
+[2026.09.29-02.53.36:584][  2]LogPython:   NOTE  Fresnel: this build exposes no base-reflectance property (none); the engine default is used
+[2026.09.29-02.53.36:825][  2]LogPython:   M_Tower_Glass_Grime         14 nodes  OK
+[2026.09.29-02.53.36:834][  2]LogPython:   reusing the existing M_Home_Glass_Dawn
+[2026.09.29-02.53.36:842][  2]LogPython:      graph emptied: 14 expressions before, 6 after
+[2026.09.29-02.53.36:852][  2]LogPython:      per-node removal: 0 expressions left
+[2026.09.29-02.53.36:889][  2]LogPython:   NOTE  Fresnel: this build exposes no base-reflectance property (none); the engine default is used
+[2026.09.29-02.53.37:123][  2]LogPython:   M_Home_Glass_Dawn           14 nodes  OK
+[2026.09.29-02.53.37:134][  2]LogPython:   reusing the existing M_Tower_WindowGlow
+[2026.09.29-02.53.37:137][  2]LogPython:      graph emptied: 1 expressions before, 0 after
+[2026.09.29-02.53.37:378][  2]LogPython:   M_Tower_WindowGlow           1 nodes  OK
+[2026.09.29-02.53.37:384][  2]LogPython:   NOTE  M_Tower_WindowGlow  L=3.29  tower bloom 0.9*(L-1.2)=1.88  home bloom 1.1*(L-1.1)=2.41
+[2026.09.29-02.53.37:400][  2]LogPython:   reusing the existing M_GN_Glow_Door
+[2026.09.29-02.53.37:404][  2]LogPython:      graph emptied: 1 expressions before, 0 after
+[2026.09.29-02.53.37:643][  2]LogPython:   M_GN_Glow_Door               1 nodes  OK
+[2026.09.29-02.53.37:649][  2]LogPython:   NOTE  M_GN_Glow_Door  L=2.40  tower bloom 0.9*(L-1.2)=1.08  home bloom 1.1*(L-1.1)=1.43
+[2026.09.29-02.53.37:661][  2]LogPython:   reusing the existing M_Home_Curtain_PLACEHOLDER
+[2026.09.29-02.53.37:670][  2]LogPython:      graph emptied: 7 expressions before, 3 after
+[2026.09.29-02.53.37:680][  2]LogPython:      per-node removal: 0 expressions left
+[2026.09.29-02.53.37:724][  2]LogPython:   NOTE  M_Home_Curtain_PLACEHOLDER: PLACEHOLDER. Plaster007 grain at a 20 cm tile, two-sided, roughness 0.92. This is NOT fabric -- there is no textile in the 196. Re-run with --allow-fabric for the real Fabric031 2K.
+[2026.09.29-02.53.37:848][  2]LogPython:   M_Home_Curtain_PLACEHOLDER   7 nodes  OK
+[2026.09.29-02.53.37:862][  2]LogPython:   stage 3: 18 built, 0 failed
+[2026.09.29-02.53.37:881][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.37:891][  2]LogPython: STAGE 4  MATERIAL INSTANCES  ->  /Game/Art/LevelMats
+[2026.09.29-02.53.37:901][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.37:911][  2]LogPython:   reusing the existing MI_Home_Door_Painted
+[2026.09.29-02.53.37:924][  2]LogPython:   MI_Home_Door_Painted       <- M_Home_Wood      tint (0.42, 0.52, 0.5)      rough +0.00
+[2026.09.29-02.53.37:932][  2]LogPython:   reusing the existing MI_Home_DoorInt_Painted
+[2026.09.29-02.53.37:947][  2]LogPython:   MI_Home_DoorInt_Painted    <- M_Home_Wood      tint (0.5, 0.44, 0.36)      rough +0.04
+[2026.09.29-02.53.37:952][  2]LogPython:   reusing the existing MI_Home_Window_Painted
+[2026.09.29-02.53.37:968][  2]LogPython:   MI_Home_Window_Painted     <- M_Home_Wood      tint (0.78, 0.78, 0.74)     rough +0.06
+[2026.09.29-02.53.37:974][  2]LogPython:   reusing the existing MI_Home_Table_Wood
+[2026.09.29-02.53.37:989][  2]LogPython:   MI_Home_Table_Wood         <- M_Home_Wood      tint (0.92, 0.86, 0.74)     rough -0.10
+[2026.09.29-02.53.37:994][  2]LogPython:   reusing the existing MI_Home_Chest_Painted
+[2026.09.29-02.53.38:010][  2]LogPython:   MI_Home_Chest_Painted      <- M_Home_Wood      tint (0.44, 0.4, 0.32)      rough +0.02
+[2026.09.29-02.53.38:015][  2]LogPython:   reusing the existing MI_Home_Bed_Metal
+[2026.09.29-02.53.38:027][  2]LogPython:   MI_Home_Bed_Metal          <- M_Home_Metal     tint (1.0, 1.0, 1.0)        rough +0.00
+[2026.09.29-02.53.38:035][  2]LogPython:   reusing the existing MI_Home_Stove_Sooted
+[2026.09.29-02.53.38:051][  2]LogPython:   MI_Home_Stove_Sooted       <- M_Home_Metal     tint (0.16, 0.14, 0.13)     rough +0.22
+[2026.09.29-02.53.38:064][  2]LogPython:   stage 4: 7 created, 0 failed
+[2026.09.29-02.53.38:083][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.38:093][  2]LogPython: STAGE 5  SLOT ASSIGNMENT  --  StaticMesh.set_material(0, M) on 34 meshes
+[2026.09.29-02.53.38:103][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.38:123][  2]LogPython:   The fix is on the MESH, not the actor.  Each mesh's FStaticMaterial::MaterialInterface
+[2026.09.29-02.53.38:133][  2]LogPython:   is /Engine/EngineMaterials/WorldGridMaterial; writing slot 0 repairs the asset, so the
+[2026.09.29-02.53.38:143][  2]LogPython:   levels need no override_materials and no re-save, and the 6 ladder instances and 4
+[2026.09.29-02.53.38:153][  2]LogPython:   service-slot instances are fixed by the same call as their siblings.
+[2026.09.29-02.53.38:174][  2]LogPython:   NOTE  M_Home_Curtain_Fabric was not built, so M_SM_Home_Curtain keeps M_Home_Curtain_PLACEHOLDER -- the LABELLED PLACEHOLDER, not fabric.
+[2026.09.29-02.53.38:186][  2]LogPython:   (borrowed, not built: /Game/Art/AC_Concrete002/M_Concrete002_Ground)
+[2026.09.29-02.53.38:194][  2]LogPython:   FAIL  SM_Tower_Ground: no .uasset found in /Game/Art/Tower or /Game/Art/Home
+[2026.09.29-02.53.38:212][  2]LogPython:   SM_TowerPumpHall         GN_Tower_Concrete        M_Tower_Concrete       -> /Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete (1 actor-slots)
+[2026.09.29-02.53.38:223][  2]LogPython:   SM_TowerShaft            GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (1 actor-slots)
+[2026.09.29-02.53.38:224][  2]LogPython:   FAIL  SM_Tower_ShaftShell: no .uasset found in /Game/Art/Tower or /Game/Art/Home
+[2026.09.29-02.53.38:257][  2]LogPython:   SM_TowerDecks            GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (1 actor-slots)
+[2026.09.29-02.53.38:274][  2]LogPython:   SM_Tower_Tank            GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (1 actor-slots)
+[2026.09.29-02.53.38:308][  2]LogPython:   SM_TowerRoofDeck         GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (1 actor-slots)
+[2026.09.29-02.53.38:315][  2]LogPython:   SM_TowerFinial           GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (1 actor-slots)
+[2026.09.29-02.53.38:330][  2]LogPython:   SM_TowerBridge           GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (1 actor-slots)
+[2026.09.29-02.53.38:335][  2]LogPython:   SM_TowerWindow           GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (1 actor-slots)
+[2026.09.29-02.53.38:348][  2]LogPython:   SM_TowerLadder           GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (6 actor-slots)
+[2026.09.29-02.53.38:355][  2]LogPython:   SM_TowerServiceSlot      GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (4 actor-slots)
+[2026.09.29-02.53.38:365][  2]LogPython:   SM_TowerLampRoom_Glass   GN_Tower_Glass           M_Tower_Glass_Grime    -> /Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime (1 actor-slots)
+[2026.09.29-02.53.38:376][  2]LogPython:   SM_TowerWindow_Glass     GN_Tower_Glass           M_Tower_Glass_Grime    -> /Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime (1 actor-slots)
+[2026.09.29-02.53.38:386][  2]LogPython:   SM_WindowGlowPlane       GN_Tower_WindowGlow      M_Tower_WindowGlow     -> /Game/Art/LevelMats/M_Tower_WindowGlow.M_Tower_WindowGlow (1 actor-slots)
+[2026.09.29-02.53.38:394][  2]LogPython:   FAIL  SM_Home_Ground: no .uasset found in /Game/Art/Tower or /Game/Art/Home
+[2026.09.29-02.53.38:408][  2]LogPython:   SM_Home_Roof             M_SM_Home_Roof           M_Home_Roof            -> /Game/Art/LevelMats/M_Home_Roof.M_Home_Roof (1 actor-slots)
+[2026.09.29-02.53.38:431][  2]LogPython:   SM_Home_Walls            M_SM_Home_Walls          M_Home_Walls           -> /Game/Art/LevelMats/M_Home_Walls.M_Home_Walls (1 actor-slots)
+[2026.09.29-02.53.38:436][  2]LogPython:   SM_Home_Ceiling          M_SM_Home_Ceiling        M_Home_Ceiling         -> /Game/Art/LevelMats/M_Home_Ceiling.M_Home_Ceiling (1 actor-slots)
+[2026.09.29-02.53.38:448][  2]LogPython:   SM_Home_Floor            M_SM_Home_Floor          M_Home_Floor           -> /Game/Art/LevelMats/M_Home_Floor.M_Home_Floor (1 actor-slots)
+[2026.09.29-02.53.38:457][  2]LogPython:   SM_Home_FloorWet         M_SM_Home_FloorWet       M_Home_Floor_Wet       -> /Game/Art/LevelMats/M_Home_Floor_Wet.M_Home_Floor_Wet (1 actor-slots)
+[2026.09.29-02.53.38:468][  2]LogPython:   SM_Home_Courtyard        M_SM_Home_Courtyard      M_Home_Courtyard       -> /Game/Art/LevelMats/M_Home_Courtyard.M_Home_Courtyard (1 actor-slots)
+[2026.09.29-02.53.38:478][  2]LogPython:   SM_Home_Well             M_SM_Home_Well           M_Home_Well            -> /Game/Art/LevelMats/M_Home_Well.M_Home_Well (1 actor-slots)
+[2026.09.29-02.53.38:487][  2]LogPython:   SM_Home_Door             M_SM_Home_Door           MI_Home_Door_Painted   -> /Game/Art/LevelMats/MI_Home_Door_Painted.MI_Home_Door_Painted (1 actor-slots)
+[2026.09.29-02.53.38:498][  2]LogPython:   SM_Home_DoorInt          M_SM_Home_DoorInt        MI_Home_DoorInt_Painted -> /Game/Art/LevelMats/MI_Home_DoorInt_Painted.MI_Home_DoorInt_Painted (1 actor-slots)
+[2026.09.29-02.53.38:510][  2]LogPython:   SM_Home_WindowFrame      M_SM_Home_WindowFrame    MI_Home_Window_Painted -> /Game/Art/LevelMats/MI_Home_Window_Painted.MI_Home_Window_Painted (1 actor-slots)
+[2026.09.29-02.53.38:518][  2]LogPython:   SM_Home_Bed              M_SM_Home_Bed            MI_Home_Bed_Metal      -> /Game/Art/LevelMats/MI_Home_Bed_Metal.MI_Home_Bed_Metal (1 actor-slots)
+[2026.09.29-02.53.38:532][  2]LogPython:   SM_Home_Table            M_SM_Home_Table          MI_Home_Table_Wood     -> /Game/Art/LevelMats/MI_Home_Table_Wood.MI_Home_Table_Wood (1 actor-slots)
+[2026.09.29-02.53.38:550][  2]LogPython:   SM_Home_Radiator         M_SM_Home_Radiator       M_Home_Metal_Painted   -> /Game/Art/LevelMats/M_Home_Metal_Painted.M_Home_Metal_Painted (1 actor-slots)
+[2026.09.29-02.53.38:562][  2]LogPython:   SM_Home_Chest            M_SM_Home_Chest          MI_Home_Chest_Painted  -> /Game/Art/LevelMats/MI_Home_Chest_Painted.MI_Home_Chest_Painted (1 actor-slots)
+[2026.09.29-02.53.38:582][  2]LogPython:   SM_Home_Stove            M_SM_Home_Stove          MI_Home_Stove_Sooted   -> /Game/Art/LevelMats/MI_Home_Stove_Sooted.MI_Home_Stove_Sooted (1 actor-slots)
+[2026.09.29-02.53.38:601][  2]LogPython:   SM_Home_Samovar          M_SM_Home_Samovar        M_Home_Metal_Brass     -> /Game/Art/LevelMats/M_Home_Metal_Brass.M_Home_Metal_Brass (1 actor-slots)
+[2026.09.29-02.53.38:610][  2]LogPython:   SM_Home_Glass            M_SM_Home_Glass          M_Home_Glass_Dawn      -> /Game/Art/LevelMats/M_Home_Glass_Dawn.M_Home_Glass_Dawn (1 actor-slots)
+[2026.09.29-02.53.38:622][  2]LogPython:   SM_Home_Curtain          M_SM_Home_Curtain        M_Home_Curtain_PLACEHOLDER -> /Game/Art/LevelMats/M_Home_Curtain_PLACEHOLDER.M_Home_Curtain_PLACEHOLDER (1 actor-slots)
+[2026.09.29-02.53.38:636][  2]LogPython:   stage 5: 31/34 meshes repointed
+[2026.09.29-02.53.38:646][  2]LogPython:   FAIL  stage 5 had 3 failures
+[2026.09.29-02.53.38:666][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.38:676][  2]LogPython: STAGE 6  SAVE
+[2026.09.29-02.53.38:686][  2]LogPython: ==============================================================================
+[2026.09.29-02.53.41:379][  2]LogPython:   save_dirty_packages -> True
+[2026.09.29-02.53.41:397][  2]LogPython: CAPABILITY REPORT
+[2026.09.29-02.53.41:407][  2]LogPython:   AssetToolsHelpers                  OK       unreal.AssetToolsHelpers
+[2026.09.29-02.53.41:417][  2]LogPython:   BlendMode                          OK       unreal.BlendMode
+[2026.09.29-02.53.41:426][  2]LogPython:   CollectionScalarParameter          OK       unreal.CollectionScalarParameter
+[2026.09.29-02.53.41:438][  2]LogPython:   CollectionVectorParameter          OK       unreal.CollectionVectorParameter
+[2026.09.29-02.53.41:447][  2]LogPython:   ETextureSourceColorSpace           MISSING  unreal.ETextureSourceColorSpace
+[2026.09.29-02.53.41:457][  2]LogPython:   EditorAssetLibrary.save_loaded_asset OK       unreal.EditorAssetLibrary.save_loaded_asset
+[2026.09.29-02.53.41:468][  2]LogPython:   MaterialDomain                     OK       unreal.MaterialDomain
+[2026.09.29-02.53.41:478][  2]LogPython:   MaterialEditingLibrary             OK       unreal.MaterialEditingLibrary
+[2026.09.29-02.53.41:488][  2]LogPython:   MaterialEditingLibrary.delete_all_material_expressions OK       unreal.MaterialEditingLibrary.delete_all_material_expressions
+[2026.09.29-02.53.41:498][  2]LogPython:   MaterialEditingLibrary.delete_material_expression OK       unreal.MaterialEditingLibrary.delete_material_expression
+[2026.09.29-02.53.41:508][  2]LogPython:   MaterialEditingLibrary.get_material_expressions OK       unreal.MaterialEditingLibrary.get_material_expressions
+[2026.09.29-02.53.41:519][  2]LogPython:   MaterialEditingLibrary.get_num_material_expressions OK       unreal.MaterialEditingLibrary.get_num_material_expressions
+[2026.09.29-02.53.41:528][  2]LogPython:   MaterialShadingModel               OK       unreal.MaterialShadingModel
+[2026.09.29-02.53.41:538][  2]LogPython:   TextureCompressionSettings         OK       unreal.TextureCompressionSettings
+[2026.09.29-02.53.41:548][  2]LogPython:   TextureFactory                     OK       unreal.TextureFactory
+[2026.09.29-02.53.41:558][  2]LogPython:   TextureGroup                       OK       unreal.TextureGroup
+[2026.09.29-02.53.41:569][  2]LogPython:   TextureMipGenSettings              OK       unreal.TextureMipGenSettings
+[2026.09.29-02.53.41:579][  2]LogPython:   TextureSourceColorSpace            MISSING  unreal.TextureSourceColorSpace
+[2026.09.29-02.53.41:589][  2]LogPython:   TranslucencyLightingMode           OK       unreal.TranslucencyLightingMode
+[2026.09.29-02.53.41:599][  2]LogPython:   expr_CollectionParameter           OK       unreal.MaterialExpressionCollectionParameter
+[2026.09.29-02.53.41:609][  2]LogPython:   expr_Constant                      OK       unreal.MaterialExpressionConstant
+[2026.09.29-02.53.41:619][  2]LogPython:   expr_Constant3Vector               OK       unreal.MaterialExpressionConstant3Vector
+[2026.09.29-02.53.41:629][  2]LogPython:   expr_Fresnel                       OK       unreal.MaterialExpressionFresnel
+[2026.09.29-02.53.41:639][  2]LogPython:   expr_LinearInterpolate             OK       unreal.MaterialExpressionLinearInterpolate
+[2026.09.29-02.53.41:649][  2]LogPython:   expr_Multiply                      OK       unreal.MaterialExpressionMultiply
+[2026.09.29-02.53.41:659][  2]LogPython:   expr_ScalarParameter               OK       unreal.MaterialExpressionScalarParameter
+[2026.09.29-02.53.41:670][  2]LogPython:   expr_TextureCoordinate             OK       unreal.MaterialExpressionTextureCoordinate
+[2026.09.29-02.53.41:680][  2]LogPython:   expr_TextureSampleParameter2D      OK       unreal.MaterialExpressionTextureSampleParameter2D
+[2026.09.29-02.53.41:690][  2]LogPython:   expr_VectorParameter               OK       unreal.MaterialExpressionVectorParameter
+[2026.09.29-02.53.41:710][  2]LogPython: REAL RUN COMPLETE  --  19.9 s, 0 warnings, 4 failures
+[2026.09.29-02.53.41:720][  2]LogPython: No slot was left on WorldGridMaterial.  Nothing was defaulted silently.
+[2026.09.29-02.53.41:733][  2]LogPython: Error: Traceback (most recent call last):
+[2026.09.29-02.53.41:733][  2]LogPython: Error:   File "E:/GNight/_staging/build/ingest_level_materials.py", line 3036, in <module>
+[2026.09.29-02.53.41:733][  2]LogPython: Error:     sys.exit(main(sys.argv[1:]))
+[2026.09.29-02.53.41:733][  2]LogPython: Error: SystemExit: 1

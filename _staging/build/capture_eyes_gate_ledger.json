@@ -1,0 +1,40 @@
+{
+  "mode": "REAL",
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "level": "L_TowerNight",
+  "gate_id": "towernight_20260929_r1",
+  "started_utc": "2026-09-29T03:01:44Z",
+  "elapsed_s": 994.33,
+  "cvars_before": {},
+  "cvars_neutral": {},
+  "cvars_after": {},
+  "temporal": {},
+  "level_load": {},
+  "actor_roster": {},
+  "mcp_contracts_applied": [
+    "CaptureViewport: all SIX annotations keys sent every call (gridSpacing, gridExtent, gridHeight, maxLabelDistance, classFilter, maxLabels). A partial object fails the schema and returns a different frame than the one asked for.",
+    "annotations.classFilter is a UCLASS refPath (/Script/Engine.StaticMeshActor), never an actor path -- an actor refPath raises \"is not valid Class for property 'ClassFilter'\".",
+    "Payload read at returnValue.image.data. returnValue.image is a DICT, so len() on it is 2 and looks exactly like an empty capture.",
+    "returnValue accepted as an object OR as a JSON string; the transport decides which and the script says which it got instead of assuming.",
+    "text/event-stream unwrapped: the JSON is on a 'data:' line.",
+    "Proxies disabled for the loopback endpoint (empty ProxyHandler), matching -NoProxy in the PowerShell wrapper.",
+    "set_actor_transform is NEVER called -- it treats omitted fields as identity and once zeroed 27 actors. SetCameraTransform is used instead, and GetCameraTransform reads it back.",
+    "base64 never leaves this process: decoded to bytes, measured, written as .png, and dropped."
+  ],
+  "shots": [],
+  "warnings": [],
+  "notes": [
+    "mode REAL, from the MODE constant in this file."
+  ],
+  "failures": [
+    "MCP endpoint http://127.0.0.1:8000/mcp never answered after 10 attempts: URLError: <urlopen error [WinError 10061] Подключение не установлено, т.к. конечный компьютер отверг запрос на подключение>"
+  ],
+  "capabilities": {
+    "get_engine_version": [
+      "OK",
+      "unreal.SystemLibrary.get_engine_version"
+    ]
+  },
+  "warnings_count": 0,
+  "failures_count": 1
+}

@@ -1,0 +1,32 @@
+Using bundled DotNet SDK version: 10.0 win-x64
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" GrandpaNightEditor Win64 Development -Project=E:\GNight\NightWithGrandpa.uproject -WaitMutex -2022
+Log file: C:\Users\Ignat\AppData\Local\UnrealBuildTool\Log.txt
+Determining max actions to execute in parallel (12 physical cores, 20 logical cores)
+  Executing up to 12 processes, one per physical core
+Using 'git status' to determine working set for adaptive non-unity build (E:\GNight).
+UbaServer - Listening on 0.0.0.0:1345
+UHT compiled-in object format Default
+Building GrandpaNightEditor...
+===== Toolchain Information =====
+Using ISPC compiler (C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
+Using Visual Studio 2022 14.44.35228 toolchain (C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207) and Windows 10.0.22621.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+=================================
+Using Unreal Build Accelerator local executor to run 5 action(s)
+  CPU 12 physical cores, 20 logical cores
+  Memory 31.74 GB physical, 19.08 GB/47.37 GB committed
+  UBA Storage capacity 40 GB
+[1/5] Compile [x64] Module.GrandpaNight.2.cpp
+[2/5] Compile [x64] Module.GrandpaNight.1.cpp
+[3/5] Link [x64] UnrealEditor-GrandpaNight.lib
+[4/5] Link [x64] UnrealEditor-GrandpaNight.dll
+Generating code
+Finished generating code
+[5/5] WriteMetadata GrandpaNightEditor.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 25.11 seconds
+Output binary: C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
+
+Result: Succeeded
+Total execution time: 27.67 seconds
+Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 8.1kb

@@ -1,0 +1,101 @@
+Python enabled via IPythonScriptPlugin::ForceEnablePythonAtRuntime: D:\build\++UE5\Sync\Engine\Plugins\Experimental\PythonScriptPlugin\Source\PythonScriptPlugin\Private\EditorUtilities\EditorPythonExecuter.cpp(193:32) void __cdecl FEditorPythonExecuter::OnStartupModule(void)
+Using Python 3.11.8
+Running python command: python -c "import pkg_resources;dist=pkg_resources.working_set.find(pkg_resources.Requirement.parse('ue-pipinstall-utils'));exit(dist.version!='0.1.5' if dist is not None else 1)"
+Running python command: python -m ue_parse_plugin_reqs  -vv "E:/GNight/Intermediate/PipInstall/merged_requirements.in" "E:/GNight/Intermediate/PipInstall/merged_requirements.txt"
+DEBUG:root:Found matching installed version: certifi 2023.7.22 <=> certifi==2023.7.22
+DEBUG:root:Found matching installed version: chardet 3.0.4 <=> chardet==3.0.4
+DEBUG:root:Found matching installed version: charset-normalizer 2.1.1 <=> charset-normalizer==2.1.1
+DEBUG:root:Found matching installed version: filelock 3.13.1 <=> filelock==3.13.1
+DEBUG:root:Found matching installed version: fsspec 2023.10.0 <=> fsspec==2023.10.0
+DEBUG:root:Found matching installed version: idna 2.10 <=> idna==2.10
+DEBUG:root:Found matching installed version: Jinja2 3.1.2 <=> Jinja2==3.1.2
+DEBUG:root:Found matching installed version: MarkupSafe 2.1.3 <=> MarkupSafe==2.1.3
+DEBUG:root:Found matching installed version: mpmath 1.3.0 <=> mpmath==1.3.0
+DEBUG:root:Found matching installed version: networkx 3.2.1 <=> networkx==3.2.1
+DEBUG:root:Found matching installed version: numpy 1.26.4 <=> numpy==1.26.4
+DEBUG:root:Found matching installed version: Pillow 10.1.0 <=> Pillow==10.1.0
+DEBUG:root:Found matching installed version: protobuf 4.24.0 <=> protobuf==4.24.0
+DEBUG:root:Found matching installed version: requests 2.28.1 <=> requests==2.28.1
+DEBUG:root:Found matching installed version: scipy 1.11.4 <=> scipy==1.11.4
+DEBUG:root:Found matching installed version: sympy 1.13.1 <=> sympy==1.13.1
+DEBUG:root:Found matching installed version: typing-extensions 4.12.2 <=> typing-extensions==4.12.2
+DEBUG:root:Found matching installed version: urllib3 1.25.11 <=> urllib3==1.25.11
+DEBUG:root:Found matching installed version: opencv-python 4.5.5.62 <=> opencv-python==4.5.5.62
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/StateTreeToolset/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/StateTreeToolset/Content/Python/init_unreal.py… took 43.957 ms
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/NiagaraToolsets/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/NiagaraToolsets/Content/Python/init_unreal.py… took 2.939 ms (total: 46.897 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/EditorToolset/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/EditorToolset/Content/Python/init_unreal.py… took 56.281 ms (total: 103.178 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/ConversationToolset/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/ConversationToolset/Content/Python/init_unreal.py… took 3.704 ms (total: 106.882 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/AnimationAssistantToolset/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/AnimationAssistantToolset/Content/Python/init_unreal.py… took 63.499 ms (total: 170.382 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/AIModuleToolset/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/AIModuleToolset/Content/Python/init_unreal.py… took 2.938 ms (total: 173.321 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/MovieScene/MovieRenderPipeline/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/MovieScene/MovieRenderPipeline/Content/Python/init_unreal.py… took 1.414 ms (total: 174.735 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py… took 2.360 ms (total: 177.095 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py… started...
+registering <class 'ControlRigWorkflows.workflow_deformation_rig_preset.provider'>
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py… took 14.258 ms (total: 191.354 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/ToolsetRegistry/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/ToolsetRegistry/Content/Python/init_unreal.py… took 490 us (total: 191.845 ms)
+NOTE  mode REAL, from the MODE constant in this file.
+==============================================================================
+REAL RUN -- capture_eyes_gate.py   MODE=REAL
+==============================================================================
+writes only E:\GNight\Saved\shots\gate_*.png, E:\GNight\Saved\shots\gate_*.txt and E:\GNight\_staging\build\capture_eyes_gate_ledger.json
+touches no .uasset, no .umap, no Config/ and no Source/ file.  Cvar writes are session
+only and are restored before this script returns.
+engine          : 5.8.3-58210709+++UE5+Release-5.8
+engine          : 5.8.3-58210709+++UE5+Release-5.8
+gate_id        : towernight_20260929_r1
+gate_id        : towernight_20260929_r1
+shots          : 4
+shots          : 4
+artifacts      : E:\GNight\Saved\shots\gate_towernight_<NN>_<slug>.png + .txt
+artifacts      : E:\GNight\Saved\shots\gate_towernight_<NN>_<slug>.png + .txt
+settle         : 6 frames, last kept, 0.70s apart, eps 2.00
+settle         : 6 frames, last kept, 0.70s apart, eps 2.00
+near-black     : settled mean <= 8.0 is reported as a CAMERA bug, not a dark scene
+near-black     : settled mean <= 8.0 is reported as a CAMERA bug, not a dark scene
+FAIL  MCP endpoint http://127.0.0.1:8000/mcp never answered after 10 attempts: URLError: <urlopen error [WinError 10061] Подключение не установлено, т.к. конечный компьютер отверг запрос на подключение>
+FAIL  MCP endpoint http://127.0.0.1:8000/mcp never answered after 10 attempts: URLError: <urlopen error [WinError 10061] Подключение не установлено, т.к. конечный компьютер отверг запрос на подключение>
+==============================================================================
+==============================================================================
+CAPABILITY REPORT
+CAPABILITY REPORT
+==============================================================================
+==============================================================================
+get_engine_version                 OK       unreal.SystemLibrary.get_engine_version
+get_engine_version                 OK       unreal.SystemLibrary.get_engine_version
+REAL RUN COMPLETE  --  994.3 s, 0 shots captured, 0 warnings, 1 failures
+REAL RUN COMPLETE  --  994.3 s, 0 shots captured, 0 warnings, 1 failures
+HOW TO READ THE RESULT
+HOW TO READ THE RESULT
+1. Open every sidecar FIRST.  frame_verdict must be OK before the image means anything.
+1. Open every sidecar FIRST.  frame_verdict must be OK before the image means anything.
+2. temporal_neutralised must be True.  If it is False, no material verdict may be read
+2. temporal_neutralised must be True.  If it is False, no material verdict may be read
+from these frames -- fix the cvars (the sidecar names the ini lines) and re-run.
+from these frames -- fix the cvars (the sidecar names the ini lines) and re-run.
+3. Then read material_census per actor.  One actor on a different material than its
+3. Then read material_census per actor.  One actor on a different material than its
+neighbours is a PER-ACTOR fault (an unassigned slot, an override).  Every actor on
+neighbours is a PER-ACTOR fault (an unassigned slot, an override).  Every actor on
+a wrong material is a PER-MATERIAL fault (the graph itself).  That split is the
+a wrong material is a PER-MATERIAL fault (the graph itself).  That split is the
+whole point of the census column.
+whole point of the census column.
+4. Editor gizmos leak into every capture even with bShowUI=false.  Not content.
+4. Editor gizmos leak into every capture even with bShowUI=false.  Not content.
+ledger -> E:\GNight\_staging\build\capture_eyes_gate_ledger.json
+ledger -> E:\GNight\_staging\build\capture_eyes_gate_ledger.json
+*** NOT CLEAN.  The exit code is non-zero and the ledger lists every failure. ***
+*** NOT CLEAN.  The exit code is non-zero and the ledger lists every failure. ***
+Error: Traceback (most recent call last):
+Error:   File "E:/GNight/_staging/build/capture_eyes_gate.py", line 1823, in <module>
+Error:     sys.exit(main(sys.argv[1:]))
+Error: SystemExit: 1

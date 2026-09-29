@@ -242,7 +242,7 @@ for _stream in ("stdout", "stderr"):
 # into this process, so a flag-only script runs its dry path inside the editor and looks like it
 # did nothing.  Same reasoning as setup_cloak_cloth.py:28-32 and author_audio_zones.py:29-34.
 # ============================================================================================
-MODE = "DRY"
+MODE = "REAL"
 
 
 # ---------------------------------------------------------------------------

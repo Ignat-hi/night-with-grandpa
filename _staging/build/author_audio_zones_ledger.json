@@ -1,0 +1,410 @@
+{
+  "mode": "REAL",
+  "preflight": {
+    "maps": {
+      "L_ParkNight": {
+        "bytes": 191515,
+        "meshes": [
+          "SM_Barrel_01",
+          "SM_Carousel",
+          "SM_Gazebo",
+          "SM_Ground_Park",
+          "SM_Ground_Park_Geo",
+          "SM_ParkWall",
+          "SM_concrete_road_barrier",
+          "SM_dry_branches_medium_01",
+          "SM_fern_02",
+          "SM_grass_medium_01",
+          "SM_horse_statue_01",
+          "SM_large_iron_gate",
+          "SM_marble_bust_01",
+          "SM_nettle_plant"
+        ]
+      },
+      "L_FactoryNight": {
+        "bytes": 342840,
+        "meshes": [
+          "SM_Barrel_0",
+          "SM_Barrel_01",
+          "SM_Barrel_1",
+          "SM_Barrel_2",
+          "SM_Barrel_3",
+          "SM_Ceiling_00",
+          "SM_Ceiling_01",
+          "SM_Ceiling_02",
+          "SM_Ceiling_03",
+          "SM_Ceiling_04",
+          "SM_Ceiling_05",
+          "SM_Ceiling_06",
+          "SM_Ceiling_07",
+          "SM_Ceiling_08",
+          "SM_Ceiling_09",
+          "SM_Ceiling_10",
+          "SM_Ceiling_11",
+          "SM_Ceiling_12",
+          "SM_Duct_0_0",
+          "SM_Duct_0_1",
+          "SM_Duct_0_2",
+          "SM_Duct_0_3",
+          "SM_Duct_0_4",
+          "SM_Duct_1_0",
+          "SM_Duct_1_1",
+          "SM_Duct_1_2",
+          "SM_Duct_1_3",
+          "SM_Duct_1_4",
+          "SM_Duct_2_0",
+          "SM_Duct_2_1",
+          "SM_Duct_2_2",
+          "SM_Duct_2_3",
+          "SM_Duct_2_4",
+          "SM_Duct_3_0",
+          "SM_Duct_3_1",
+          "SM_Duct_3_2",
+          "SM_Duct_3_3",
+          "SM_Duct_3_4",
+          "SM_Duct_4_0",
+          "SM_Duct_4_1",
+          "SM_Duct_4_2",
+          "SM_Duct_4_3",
+          "SM_Duct_4_4",
+          "SM_FactoryColumn_v2",
+          "SM_FactoryFloor",
+          "SM_FactoryFloor_v2",
+          "SM_FactoryMachine_v2",
+          "SM_FactoryShelf_v2",
+          "SM_FactoryWall_v2",
+          "SM_Machine_0",
+          "SM_Machine_1",
+          "SM_Machine_2",
+          "SM_Machine_3",
+          "SM_Machine_4",
+          "SM_Machine_5",
+          "SM_Machine_B0",
+          "SM_Machine_B1",
+          "SM_Machine_B2",
+          "SM_Machine_B3",
+          "SM_Machine_B4",
+          "SM_Machine_B5",
+          "SM_Pillar_0",
+          "SM_Pillar_1",
+          "SM_Pillar_2",
+          "SM_Pillar_3",
+          "SM_Shelf_B0",
+          "SM_Shelf_B1",
+          "SM_Shelf_NW",
+          "SM_Shelf_SE",
+          "SM_Wall_E",
+          "SM_Wall_N",
+          "SM_Wall_S",
+          "SM_Wall_W",
+          "SM_concrete_road_barrier",
+          "SM_industrial_caged_sconce",
+          "SM_industrial_wall_lamp",
+          "SM_large_iron_gate",
+          "SM_modular_airduct_rectangular_01",
+          "SM_modular_factory_facade",
+          "SM_overhead_crane",
+          "SM_rollershutter_door",
+          "SM_wooden_ladder"
+        ]
+      },
+      "L_TowerNight": {
+        "bytes": 114544,
+        "meshes": [
+          "SM_TowerBridge",
+          "SM_TowerDecks",
+          "SM_TowerFinial",
+          "SM_TowerLadder",
+          "SM_TowerLampRoom_Glass",
+          "SM_TowerPumpHall",
+          "SM_TowerRoofDeck",
+          "SM_TowerServiceSlot",
+          "SM_TowerShaft",
+          "SM_TowerWindow",
+          "SM_TowerWindow_Glass",
+          "SM_Tower_Ground",
+          "SM_Tower_Ground_W3",
+          "SM_Tower_ShaftShell",
+          "SM_Tower_ShaftShell_W3",
+          "SM_Tower_Tank",
+          "SM_WindowGlowPlane"
+        ]
+      },
+      "L_HomeDawn": {
+        "bytes": 104697,
+        "meshes": [
+          "SM_Home_Bed",
+          "SM_Home_Ceiling",
+          "SM_Home_Chest",
+          "SM_Home_Courtyard",
+          "SM_Home_Curtain",
+          "SM_Home_Door",
+          "SM_Home_DoorInt",
+          "SM_Home_Floor",
+          "SM_Home_FloorWet",
+          "SM_Home_Glass",
+          "SM_Home_Ground",
+          "SM_Home_Ground_W3",
+          "SM_Home_Radiator",
+          "SM_Home_Roof",
+          "SM_Home_Samovar",
+          "SM_Home_Stove",
+          "SM_Home_Table",
+          "SM_Home_Walls",
+          "SM_Home_Well",
+          "SM_Home_WindowFrame"
+        ]
+      }
+    },
+    "zones": 13,
+    "reverbs": 9,
+    "audio_uasset_count": 74,
+    "missing_waves": [],
+    "loops_present": 8,
+    "metasounds": 4,
+    "healthy": true,
+    "census": {
+      "reverbs": [
+        "RE_GN_Park_Outdoor",
+        "RE_GN_Park_Gazebo",
+        "RE_GN_Factory_Hall",
+        "RE_GN_Factory_Bay",
+        "RE_GN_Tower_Shaft",
+        "RE_GN_Tower_Hall",
+        "RE_GN_Home_Room",
+        "RE_GN_Home_Bathroom",
+        "RE_GN_Home_Courtyard"
+      ],
+      "attenuations": [
+        "ATT_GN_Park_Open",
+        "ATT_GN_Factory_Open",
+        "ATT_GN_Tower_Close",
+        "ATT_GN_Home_Close"
+      ],
+      "metasounds": []
+    }
+  },
+  "reverbs": [
+    {
+      "name": "RE_GN_Park_Outdoor",
+      "how": "reused",
+      "save": "saved",
+      "decay_authored": 0.3,
+      "decay_readback": 0.30000001192092896,
+      "rt60": 0.3,
+      "alpha": 0.035,
+      "bypass": "off (set_editor_properties)",
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Park_Outdoor.RE_GN_Park_Outdoor' (0x00000001A7ECFC70) Class 'ReverbEffect'>"
+    },
+    {
+      "name": "RE_GN_Park_Gazebo",
+      "how": "reused",
+      "save": "saved",
+      "decay_authored": 0.8,
+      "decay_readback": 0.800000011920929,
+      "rt60": 0.8,
+      "alpha": 0.09,
+      "bypass": "off (set_editor_properties)",
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Park_Gazebo.RE_GN_Park_Gazebo' (0x000000019FF7FAB0) Class 'ReverbEffect'>"
+    },
+    {
+      "name": "RE_GN_Factory_Hall",
+      "how": "reused",
+      "save": "saved",
+      "decay_authored": 2.6,
+      "decay_readback": 2.5999999046325684,
+      "rt60": 2.6,
+      "alpha": 0.055,
+      "bypass": "off (set_editor_properties)",
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Factory_Hall.RE_GN_Factory_Hall' (0x00000001AB362760) Class 'ReverbEffect'>"
+    },
+    {
+      "name": "RE_GN_Factory_Bay",
+      "how": "reused",
+      "save": "saved",
+      "decay_authored": 1.9,
+      "decay_readback": 1.899999976158142,
+      "rt60": 1.9,
+      "alpha": 0.07,
+      "bypass": "off (set_editor_properties)",
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Factory_Bay.RE_GN_Factory_Bay' (0x00000001AB3679A0) Class 'ReverbEffect'>"
+    },
+    {
+      "name": "RE_GN_Tower_Shaft",
+      "how": "reused",
+      "save": "saved",
+      "decay_authored": 3.2,
+      "decay_readback": 3.200000047683716,
+      "rt60": 3.2,
+      "alpha": 0.05,
+      "bypass": "off (set_editor_properties)",
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Tower_Shaft.RE_GN_Tower_Shaft' (0x00000001AB360A10) Class 'ReverbEffect'>"
+    },
+    {
+      "name": "RE_GN_Tower_Hall",
+      "how": "reused",
+      "save": "saved",
+      "decay_authored": 1.6,
+      "decay_readback": 1.600000023841858,
+      "rt60": 1.6,
+      "alpha": 0.085,
+      "bypass": "off (set_editor_properties)",
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Tower_Hall.RE_GN_Tower_Hall' (0x00000001AB366C80) Class 'ReverbEffect'>"
+    },
+    {
+      "name": "RE_GN_Home_Room",
+      "how": "reused",
+      "save": "saved",
+      "decay_authored": 0.55,
+      "decay_readback": 0.550000011920929,
+      "rt60": 0.55,
+      "alpha": 0.22,
+      "bypass": "off (set_editor_properties)",
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Room.RE_GN_Home_Room' (0x00000001AB3678C0) Class 'ReverbEffect'>"
+    },
+    {
+      "name": "RE_GN_Home_Bathroom",
+      "how": "reused",
+      "save": "saved",
+      "decay_authored": 0.95,
+      "decay_readback": 0.949999988079071,
+      "rt60": 0.95,
+      "alpha": 0.1,
+      "bypass": "off (set_editor_properties)",
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Bathroom.RE_GN_Home_Bathroom' (0x00000001AB366350) Class 'ReverbEffect'>"
+    },
+    {
+      "name": "RE_GN_Home_Courtyard",
+      "how": "reused",
+      "save": "saved",
+      "decay_authored": 0.35,
+      "decay_readback": 0.3499999940395355,
+      "rt60": 0.35,
+      "alpha": 0.03,
+      "bypass": "off (set_editor_properties)",
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Courtyard.RE_GN_Home_Courtyard' (0x00000001AB368AB0) Class 'ReverbEffect'>"
+    }
+  ],
+  "attenuations": [
+    {
+      "name": "ATT_GN_Park_Open",
+      "how": "reused",
+      "save": "saved",
+      "falloff_cm": 6000.0,
+      "inner_cm": 600.0
+    },
+    {
+      "name": "ATT_GN_Factory_Open",
+      "how": "reused",
+      "save": "saved",
+      "falloff_cm": 4500.0,
+      "inner_cm": 400.0
+    },
+    {
+      "name": "ATT_GN_Tower_Close",
+      "how": "reused",
+      "save": "saved",
+      "falloff_cm": 1800.0,
+      "inner_cm": 250.0
+    },
+    {
+      "name": "ATT_GN_Home_Close",
+      "how": "reused",
+      "save": "saved",
+      "falloff_cm": 900.0,
+      "inner_cm": 180.0
+    }
+  ],
+  "metasounds": [],
+  "zones": [],
+  "loops": [],
+  "capabilities": {
+    "EditorAssetLibrary": [
+      "OK",
+      "unreal.EditorAssetLibrary"
+    ],
+    "ReverbEffect": [
+      "OK",
+      "unreal.ReverbEffect"
+    ],
+    "ReverbEffectFactory": [
+      "OK",
+      "unreal.ReverbEffectFactory"
+    ],
+    "EditorAssetLibrary.save_loaded_asset": [
+      "OK",
+      "unreal.EditorAssetLibrary.save_loaded_asset"
+    ],
+    "SoundAttenuation": [
+      "OK",
+      "unreal.SoundAttenuation"
+    ],
+    "SoundAttenuationFactory": [
+      "OK",
+      "unreal.SoundAttenuationFactory"
+    ],
+    "MetaSoundBuilderSubsystem": [
+      "OK",
+      "unreal.MetaSoundBuilderSubsystem"
+    ],
+    "get_engine_subsystem": [
+      "OK",
+      "unreal.get_engine_subsystem"
+    ],
+    "MetasoundOutputAudioFormat": [
+      "MISSING",
+      "bare UENUM() at MetasoundOutputFormatInterfaces.h:15; ShouldExportEnum PyGenUtil.cpp:1795-1797 has no OR clause. output_format OMITTED -> engine default Mono (MetasoundBuilderSubsystem.h:188)"
+    ],
+    "AudioVolume": [
+      "OK",
+      "unreal.AudioVolume"
+    ],
+    "EditorActorSubsystem": [
+      "OK",
+      "unreal.EditorActorSubsystem"
+    ],
+    "get_editor_subsystem": [
+      "OK",
+      "unreal.get_editor_subsystem"
+    ],
+    "EditorActorSubsystem.spawn_actor_from_class": [
+      "OK",
+      "unreal.EditorActorSubsystem.spawn_actor_from_class"
+    ]
+  },
+  "warnings": [
+    "expected 61 audio .uasset on disk (AGENTS.md section 4, log:3251 registry=61 clips) but counted 74. The count is evidence, not a hard gate -- continue, but every dependency below is checked individually.",
+    "ATT_GN_Park_Open.b_attenuate = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate')",
+    "ATT_GN_Park_Open.b_spatialize = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_spatialize')",
+    "ATT_GN_Park_Open.b_attenuate_with_lpf = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate_with_lpf')",
+    "ATT_GN_Park_Open.falloff_distance = 6000.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'falloff_distance')",
+    "ATT_GN_Park_Open.inner_radius = 600.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'inner_radius')",
+    "ATT_GN_Factory_Open.b_attenuate = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate')",
+    "ATT_GN_Factory_Open.b_spatialize = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_spatialize')",
+    "ATT_GN_Factory_Open.b_attenuate_with_lpf = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate_with_lpf')",
+    "ATT_GN_Factory_Open.falloff_distance = 4500.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'falloff_distance')",
+    "ATT_GN_Factory_Open.inner_radius = 400.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'inner_radius')",
+    "ATT_GN_Tower_Close.b_attenuate = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate')",
+    "ATT_GN_Tower_Close.b_spatialize = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_spatialize')",
+    "ATT_GN_Tower_Close.b_attenuate_with_lpf = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate_with_lpf')",
+    "ATT_GN_Tower_Close.falloff_distance = 1800.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'falloff_distance')",
+    "ATT_GN_Tower_Close.inner_radius = 250.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'inner_radius')",
+    "ATT_GN_Home_Close.b_attenuate = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate')",
+    "ATT_GN_Home_Close.b_spatialize = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_spatialize')",
+    "ATT_GN_Home_Close.b_attenuate_with_lpf = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate_with_lpf')",
+    "ATT_GN_Home_Close.falloff_distance = 900.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'falloff_distance')",
+    "ATT_GN_Home_Close.inner_radius = 180.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'inner_radius')"
+  ],
+  "notes": [
+    "mode REAL, from the MODE constant in this file."
+  ],
+  "failures": [
+    "STAGE 3 (metasounds) aborted with an unhandled TypeError: create_source_builder() 'b_is_one_shot' is an invalid keyword argument for this function",
+    "L_ParkNight: could not open -- MissingAPI: load_map -- cannot open /Game/GrandpaNight/Maps/L_ParkNight, so its zones cannot be authored",
+    "L_FactoryNight: could not open -- MissingAPI: load_map -- cannot open /Game/GrandpaNight/Maps/L_FactoryNight, so its zones cannot be authored",
+    "L_TowerNight: could not open -- MissingAPI: load_map -- cannot open /Game/GrandpaNight/Maps/L_TowerNight, so its zones cannot be authored",
+    "L_HomeDawn: could not open -- MissingAPI: load_map -- cannot open /Game/GrandpaNight/Maps/L_HomeDawn, so its zones cannot be authored"
+  ],
+  "warnings_count": 21,
+  "failures_count": 5
+}

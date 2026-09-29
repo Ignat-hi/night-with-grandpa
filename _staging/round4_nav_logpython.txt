@@ -1,0 +1,212 @@
+Python enabled via IPythonScriptPlugin::ForceEnablePythonAtRuntime: D:\build\++UE5\Sync\Engine\Plugins\Experimental\PythonScriptPlugin\Source\PythonScriptPlugin\Private\EditorUtilities\EditorPythonExecuter.cpp(193:32) void __cdecl FEditorPythonExecuter::OnStartupModule(void)
+Using Python 3.11.8
+Running python command: python -c "import pkg_resources;dist=pkg_resources.working_set.find(pkg_resources.Requirement.parse('ue-pipinstall-utils'));exit(dist.version!='0.1.5' if dist is not None else 1)"
+Running python command: python -m ue_parse_plugin_reqs  -vv "E:/GNight/Intermediate/PipInstall/merged_requirements.in" "E:/GNight/Intermediate/PipInstall/merged_requirements.txt"
+DEBUG:root:Found matching installed version: certifi 2023.7.22 <=> certifi==2023.7.22
+DEBUG:root:Found matching installed version: chardet 3.0.4 <=> chardet==3.0.4
+DEBUG:root:Found matching installed version: charset-normalizer 2.1.1 <=> charset-normalizer==2.1.1
+DEBUG:root:Found matching installed version: filelock 3.13.1 <=> filelock==3.13.1
+DEBUG:root:Found matching installed version: fsspec 2023.10.0 <=> fsspec==2023.10.0
+DEBUG:root:Found matching installed version: idna 2.10 <=> idna==2.10
+DEBUG:root:Found matching installed version: Jinja2 3.1.2 <=> Jinja2==3.1.2
+DEBUG:root:Found matching installed version: MarkupSafe 2.1.3 <=> MarkupSafe==2.1.3
+DEBUG:root:Found matching installed version: mpmath 1.3.0 <=> mpmath==1.3.0
+DEBUG:root:Found matching installed version: networkx 3.2.1 <=> networkx==3.2.1
+DEBUG:root:Found matching installed version: numpy 1.26.4 <=> numpy==1.26.4
+DEBUG:root:Found matching installed version: Pillow 10.1.0 <=> Pillow==10.1.0
+DEBUG:root:Found matching installed version: protobuf 4.24.0 <=> protobuf==4.24.0
+DEBUG:root:Found matching installed version: requests 2.28.1 <=> requests==2.28.1
+DEBUG:root:Found matching installed version: scipy 1.11.4 <=> scipy==1.11.4
+DEBUG:root:Found matching installed version: sympy 1.13.1 <=> sympy==1.13.1
+DEBUG:root:Found matching installed version: typing-extensions 4.12.2 <=> typing-extensions==4.12.2
+DEBUG:root:Found matching installed version: urllib3 1.25.11 <=> urllib3==1.25.11
+DEBUG:root:Found matching installed version: opencv-python 4.5.5.62 <=> opencv-python==4.5.5.62
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/StateTreeToolset/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/StateTreeToolset/Content/Python/init_unreal.py… took 40.562 ms
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/NiagaraToolsets/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/NiagaraToolsets/Content/Python/init_unreal.py… took 2.787 ms (total: 43.349 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/ConversationToolset/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/ConversationToolset/Content/Python/init_unreal.py… took 2.248 ms (total: 45.598 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/EditorToolset/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/EditorToolset/Content/Python/init_unreal.py… took 46.794 ms (total: 92.393 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/AnimationAssistantToolset/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/AnimationAssistantToolset/Content/Python/init_unreal.py… took 48.458 ms (total: 140.851 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/AIModuleToolset/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/AIModuleToolset/Content/Python/init_unreal.py… took 3.855 ms (total: 144.707 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py… took 2.964 ms (total: 147.671 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py… started...
+registering <class 'ControlRigWorkflows.workflow_deformation_rig_preset.provider'>
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py… took 18.526 ms (total: 166.197 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/MovieScene/MovieRenderPipeline/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/MovieScene/MovieRenderPipeline/Content/Python/init_unreal.py… took 1.744 ms (total: 167.942 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/ToolsetRegistry/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/ToolsetRegistry/Content/Python/init_unreal.py… took 284 us (total: 168.226 ms)
+fix_navmesh.py  --  mode=REAL  fault=''  use_recomputed=True
+margin 200 cm  scale step 100 cm  ladder 200/600/1500 cm  min margin 1.0 cm
+==============================================================================
+ORDERING DEPENDENCY -- READ BEFORE TRUSTING ANY OUTPUT BELOW
+A sibling lane is adding an 8000x8000 GROUND PLANE to L_TowerNight and
+L_HomeDawn, plus a tower shaft shell, in the same wave as this script.
+ADDING GEOMETRY INVALIDATES ANY NAVMESH BUILT BEFORE IT.
+This script therefore:
+* forces its own build on every level on every run (RebuildNavigation),
+so it never depends on a serialised bake surviving into a PIE world;
+* re-derives the walkable extent from the live level instead of
+trusting the 2026-09-29 numbers, and WARNS when they have moved;
+* must be RE-RUN AFTER THAT GEOMETRY LANE SAVES.  A run before it
+lands bakes over geometry that is about to change, and that bake is
+stale the moment the other lane saves.
+==============================================================================
+STAGE A  --  capability probe
+CAPABILITY REPORT  (every name below was read out of the engine source)
+LevelEditorSubsystem                           Editor/LevelEditor/Public/LevelEditorSubsystem.h -- NOT under UnrealEd/Public/Subsystems/.  UCLASS(MinimalAPI) at :37, no BlueprintType, exported anyway via the second half of the OR at PyGenUtil.cpp:1771.  :166-167 LoadLevel / :173-174 SaveCurrentLevel, BOTH non-static UFUNCTIONs, so BOTH need an instance.
+EditorActorSubsystem                           Editor/UnrealEd/Public/Subsystems/EditorActorSubsystem.h:48-49 UCLASS(MinimalAPI); :165-166 GetAllLevelActors, a NON-static UFUNCTION, so it needs an instance.
+UnrealEditorSubsystem                          Editor/UnrealEd/Public/Subsystems/UnrealEditorSubsystem.h:16-17 UCLASS(MinimalAPI); :48-49 GetEditorWorld, a NON-static UFUNCTION, so it needs an instance.
+get_editor_subsystem                           PythonScriptPlugin/Private/PyEditor.cpp:206, registered on the unreal module as "get_editor_subsystem(subsystem : Union[Class, type[...]]) -> Optional[...]".  Nativises the argument against UEditorSubsystem::StaticClass() at :187 and returns GEditor->GetEditorSubsystemBase(Class) at :195.  THIS IS WHAT SUPPLIES `self` for the three subsystems above.
+THE UNBOUND-DESCRIPTOR RULE                    PyWrapperObject.cpp:1833-1841 sets METH_CLASS iff the UFUNCTION is `static`, and nothing else.  METH_CLASS descriptors self-bind on class access (PyMethodWithClosure.cpp:703) so an unbound call is legal; non-static ones return the bare descriptor (PyMethodWithClosure.cpp:584-589) and calling one raises at PyMethodWithClosure.cpp:576.  probe(kind=...) and bind_member() enforce this instead of letting it surface three stages later.
+NavigationSystemV1.project_point_to_navigation NavigationSystem.h:505-506 K2_ProjectPointToNavigation, ScriptName=ProjectPointToNavigation.  It IS `static` (the `static` keyword is on :506), so METH_CLASS applies and the class-bound call is legal.  UNavigationSystemBlueprintLibrary DOES NOT EXIST in 5.8.3 -- zero files in the whole Engine tree.
+NavigationSystemV1.build                       DELIBERATELY NOT CALLED.  UNavigationSystemV1::Build() is NavigationSystem.h:1072 and is NOT a UFUNCTION, so it is not reachable from Python by either call shape.  The reachable path is the console command RebuildNavigation (NavigationSystem.cpp:5659-5662) via UKismetSystemLibrary::ExecuteConsoleCommand (KismetSystemLibrary.h:604).
+SystemLibrary.execute_console_command          KismetSystemLibrary.h:604, python-named by UCLASS(meta=(ScriptName="SystemLibrary")) at :101.  A `static` UFUNCTION, hence METH_CLASS, hence legal off the class.  TWO ARGS ONLY -- see Saved/nav_rebuild.json for the three-arg failure.
+RuntimeGenerationType.DYNAMIC                  NavigationData.h:581-583 (UPROPERTY) and :522-533 (UENUM).  Member name is PythonizeName(EntryName, Upper) = DYNAMIC (PyGenUtil.cpp:3161).
+Actor.set_actor_transform                      Actor.h:1798-1799 K2_SetActorTransform.  Atomic for location AND scale.  This is the unreal.Actor method, NOT the MCP set_actor_transform tool which treats omitted fields as identity (AGENTS.md 2.5).
+Actor.get_actor_bounds                         Actor.h:1610-1611 GetActorBounds -> (origin, box_extent).
+probe EditorActorSubsystem            ('OK', 'unreal.EditorActorSubsystem  ->  INSTANCE via get_editor_subsystem')
+probe LevelEditorSubsystem            ('OK', 'unreal.LevelEditorSubsystem  ->  INSTANCE via get_editor_subsystem')
+probe UnrealEditorSubsystem           ('OK', 'unreal.UnrealEditorSubsystem  ->  INSTANCE via get_editor_subsystem')
+probe NavigationSystemV1              ('OK', 'unreal.NavigationSystemV1')
+probe .project_point_to_navigation    ('OK', 'unreal.NavigationSystemV1.project_point_to_navigation  (static UFUNCTION, classmethod descriptor)')
+probe execute_console_command         ('OK', 'unreal.SystemLibrary.execute_console_command  (static UFUNCTION, classmethod descriptor)')
+probe RuntimeGenerationType.DYNAMIC   OK  value=<RuntimeGenerationType.DYNAMIC: 2>
+bound 4 instance methods against subsystem INSTANCES: bound-method, bound-method, bound-method, bound-method
+STAGE B  --  per level: measure, plan, apply
+=== L_ParkNight ===
+measured walkable geometry from 38 StaticMeshActors
+now    loc (0, 0, 100)  scale (60, 60, 10)  [half 6000, 6000, 1000]
+now    box X -6000.00..6000.00  Y -6000.00..6000.00  Z -900.00..1100.00
+geom   X -6000.00..6000.00  Y -6000.00..6000.00  Z -15.11..540.00
+deficit cm  x-+0.00  x++0.00  y-+0.00  y++0.00  z--884.89  z+-560.00
+covered_now TRUE   tightest margin -884.89 cm  AABB coverage 100.0%
+target  loc (0, 0, 100)  scale (60, 60, 10)  [half 6000, 6000, 1000]
+source  re-derived from the measured geometry
+STAGE C  --  apply, force the build, verify  [L_ParkNight]
+transform already at the target; nothing written (idempotent re-run)
+RuntimeGeneration <RuntimeGenerationType.DYNAMIC: 2> -> <RuntimeGenerationType.DYNAMIC: 2>
+FAIL  L_ParkNight: RuntimeGeneration reads back <RuntimeGenerationType.DYNAMIC: 2>, not Dynamic.  The enum member resolved but the property did not take.
+console RebuildNavigation issued (synchronous build, EnsureBuildCompletion is inside Build())
+post-hoc projection, 44 points, ladder 200/600/1500 cm (GrandpaNightGameMode.cpp:369 from ThreatSpawnNavSnapRadius=200)
+GRANDPA BP_Threat_C_0              rung0 MISS  this is the exact failure GrandpaNightGameMode.cpp:405-409 logs
+rung0 hits 0/44   any-rung hits 0/44   (return shape: bare)
+FAIL  L_ParkNight: no point projected at rung 0 (200 cm, the level author's own number) out of 44 tested.  The navmesh is still empty under the geometry, so the fix did not take.
+=== L_FactoryNight ===
+measured walkable geometry from 87 StaticMeshActors
+FAIL  L_FactoryNight x+: the audit tabulates a shortfall of +716.00 cm and the shortfall measured against the live level is +214.62 cm (delta -501.38 cm).  The geometry under this level has moved since 2026-09-29 -- most likely the ground-geometry lane.  A face the audit calls covered is not.
+FAIL  L_FactoryNight y-: the audit tabulates a shortfall of +716.00 cm and the shortfall measured against the live level is +220.00 cm (delta -496.00 cm).  The geometry under this level has moved since 2026-09-29 -- most likely the ground-geometry lane.  A face the audit calls covered is not.
+now    loc (0, 0, 100)  scale (62, 62, 10)  [half 6200, 6200, 1000]
+now    box X -6200.00..6200.00  Y -6200.00..6200.00  Z -900.00..1100.00
+geom   X -6143.70..6414.62  Y -6420.00..6030.00  Z -200.00..2700.00
+deficit cm  x--56.30  x++214.62  y-+220.00  y+-170.00  z--700.00  z++1600.00
+covered_now FALSE  tightest margin -700.00 cm  AABB coverage 43.3%
+target  loc (0, 0, 100)  scale (67, 67, 28)  [half 6700, 6700, 2800]
+source  re-derived from the measured geometry
+STAGE C  --  apply, force the build, verify  [L_FactoryNight]
+applied  loc (0, 0, 100)  scale (67, 67, 28)  [half 6700, 6700, 2800]
+readback X -6700.00..6700.00  Y -6700.00..6700.00  Z -2700.00..2900.00   (matches the plan to 0.00 cm)
+RuntimeGeneration <RuntimeGenerationType.DYNAMIC: 2> -> <RuntimeGenerationType.DYNAMIC: 2>
+FAIL  L_FactoryNight: RuntimeGeneration reads back <RuntimeGenerationType.DYNAMIC: 2>, not Dynamic.  The enum member resolved but the property did not take.
+console RebuildNavigation issued (synchronous build, EnsureBuildCompletion is inside Build())
+post-hoc projection, 93 points, ladder 200/600/1500 cm (GrandpaNightGameMode.cpp:369 from ThreatSpawnNavSnapRadius=200)
+GRANDPA BP_Threat_C_0              rung0 MISS  this is the exact failure GrandpaNightGameMode.cpp:405-409 logs
+rung0 hits 0/93   any-rung hits 0/93   (return shape: bare)
+FAIL  L_FactoryNight: no point projected at rung 0 (200 cm, the level author's own number) out of 93 tested.  The navmesh is still empty under the geometry, so the fix did not take.
+=== L_TowerNight ===
+measured walkable geometry from 23 StaticMeshActors
+FAIL  L_TowerNight x-: the audit tabulates a shortfall of +0.00 cm and the shortfall measured against the live level is +2900.00 cm (delta +2900.00 cm).  The geometry under this level has moved since 2026-09-29 -- most likely the ground-geometry lane.  A face the audit calls covered is not.
+FAIL  L_TowerNight x+: the audit tabulates a shortfall of +1592.02 cm and the shortfall measured against the live level is +2900.05 cm (delta +1308.03 cm).  The geometry under this level has moved since 2026-09-29 -- most likely the ground-geometry lane.  A face the audit calls covered is not.
+FAIL  L_TowerNight y-: the audit tabulates a shortfall of +0.00 cm and the shortfall measured against the live level is +2900.01 cm (delta +2900.01 cm).  The geometry under this level has moved since 2026-09-29 -- most likely the ground-geometry lane.  A face the audit calls covered is not.
+FAIL  L_TowerNight y+: the audit tabulates a shortfall of +0.00 cm and the shortfall measured against the live level is +2900.00 cm (delta +2900.00 cm).  The geometry under this level has moved since 2026-09-29 -- most likely the ground-geometry lane.  A face the audit calls covered is not.
+FAIL  L_TowerNight: the authored target X -1048.00..2752.00  Y -1100.00..1100.00  Z -1350.00..3450.00 does NOT cover the measured geometry X -4000.00..4000.05  Y -4000.01..4000.00  Z -294.99..2230.01.  The 2026-09-29 plan is stale for this level.  Recomputed target is X -4300.00..4300.00  Y -4300.00..4300.00  Z -1350.00..3450.00 -- set USE_RECOMPUTED_TARGET = True at the top of this file to apply it, or re-measure the level and correct the baseline.
+now    loc (0, 0, 1050)  scale (11, 11, 24)  [half 1100, 1100, 2400]
+now    box X -1100.00..1100.00  Y -1100.00..1100.00  Z -1350.00..3450.00
+geom   X -4000.00..4000.05  Y -4000.01..4000.00  Z -294.99..2230.01
+deficit cm  x-+2900.00  x++2900.05  y-+2900.01  y++2900.00  z--1055.01  z+-1219.99
+covered_now FALSE  tightest margin -1219.99 cm  AABB coverage 7.6%
+target  loc (0, 0, 1050)  scale (43, 43, 24)  [half 4300, 4300, 2400]
+source  re-derived from the measured geometry
+STAGE C  --  apply, force the build, verify  [L_TowerNight]
+applied  loc (0, 0, 1050)  scale (43, 43, 24)  [half 4300, 4300, 2400]
+readback X -4300.00..4300.00  Y -4300.00..4300.00  Z -1350.00..3450.00   (matches the plan to 0.00 cm)
+RuntimeGeneration <RuntimeGenerationType.DYNAMIC: 2> -> <RuntimeGenerationType.DYNAMIC: 2>
+FAIL  L_TowerNight: RuntimeGeneration reads back <RuntimeGenerationType.DYNAMIC: 2>, not Dynamic.  The enum member resolved but the property did not take.
+console RebuildNavigation issued (synchronous build, EnsureBuildCompletion is inside Build())
+post-hoc projection, 29 points, ladder 200/600/1500 cm (GrandpaNightGameMode.cpp:369 from ThreatSpawnNavSnapRadius=200)
+GRANDPA BP_Threat_C_0              rung0 MISS  this is the exact failure GrandpaNightGameMode.cpp:405-409 logs
+rung0 hits 11/29   any-rung hits 22/29   (return shape: bare)
+L_TowerNight: rung0 11/29, any-rung 22/29  PASS
+=== L_HomeDawn ===
+measured walkable geometry from 19 StaticMeshActors
+now    loc (400, 0, 250)  scale (43, 43, 4.5)  [half 4300, 4300, 450]
+now    box X -3900.00..4700.00  Y -4300.00..4300.00  Z -200.00..700.00
+geom   X -3600.00..4400.05  Y -4000.01..4000.00  Z -24.00..420.01
+deficit cm  x--300.00  x+-299.95  y--299.99  y+-300.00  z--176.00  z+-279.99
+covered_now TRUE   tightest margin -300.00 cm  AABB coverage 100.0%
+target  loc (400, 0, 250)  scale (43, 43, 4.5)  [half 4300, 4300, 450]
+source  re-derived from the measured geometry
+STAGE C  --  apply, force the build, verify  [L_HomeDawn]
+transform already at the target; nothing written (idempotent re-run)
+RuntimeGeneration <RuntimeGenerationType.DYNAMIC: 2> -> <RuntimeGenerationType.DYNAMIC: 2>
+FAIL  L_HomeDawn: RuntimeGeneration reads back <RuntimeGenerationType.DYNAMIC: 2>, not Dynamic.  The enum member resolved but the property did not take.
+console RebuildNavigation issued (synchronous build, EnsureBuildCompletion is inside Build())
+post-hoc projection, 25 points, ladder 200/600/1500 cm (GrandpaNightGameMode.cpp:369 from ThreatSpawnNavSnapRadius=200)
+GRANDPA BP_Threat_C_0              rung0 MISS  this is the exact failure GrandpaNightGameMode.cpp:405-409 logs
+rung0 hits 0/25   any-rung hits 0/25   (return shape: bare)
+FAIL  L_HomeDawn: no point projected at rung 0 (200 cm, the level author's own number) out of 25 tested.  The navmesh is still empty under the geometry, so the fix did not take.
+STAGE D  --  save
+current level saved with its nav data and the Dynamic flag
+STAGE E  --  summary
+level            cov before  cov after      rung0   any rung
+L_ParkNight          100.0%     100.0%       0/44       0/44
+L_FactoryNight        43.3%     100.0%       0/93       0/93
+L_TowerNight           7.6%     100.0%      11/29      22/29
+L_HomeDawn           100.0%     100.0%       0/25       0/25
+------------------------------------------------------------------------------
+THE PLAN'S 18.1% -> ~100% CLAIM
+Metric used here: fraction of the walkable-geometry AABB VOLUME that the
+NavMeshBoundsVolume contains, 0..100+, computed as
+prod(min(hi_box,hi_geom) - max(lo_box,lo_geom)) / prod(hi_geom-lo_geom)
+Under this metric the audit's own numbers do NOT produce 18.1% for any
+level.  Corrected figures, from the audit's table:
+level                  before        after
+L_ParkNight            100.0%       100.0%
+L_FactoryNight          43.3%       100.0%
+L_TowerNight             7.6%       100.0%
+L_HomeDawn             100.0%       100.0%
+VERDICT: the 18.1% figure is NOT REPRODUCIBLE from any measurement in
+Research/nav_bounds_coverage_2026-09-29.md.  It is carried in this script
+as CLAIM_BASELINE_PCT purely so the refutation is on the record.  The
+numbers above are the ones to act on.
+------------------------------------------------------------------------------
+>>> THIS RUN BAKED OVER WHATEVER GEOMETRY WAS ON DISK AT THIS MOMENT.
+>>> IF THE GROUND-GEOMETRY LANE HAS NOT SAVED YET, RE-RUN THIS SCRIPT
+>>> AFTER IT HAS.  A bake taken now is stale the moment that lane saves.
+==============================================================================
+RESULT: FAILED  --  14 failure(s), 0 warning(s), 0 note(s)
+FAIL  L_ParkNight: RuntimeGeneration reads back <RuntimeGenerationType.DYNAMIC: 2>, not Dynamic.  The enum member resolved but the property did not take.
+FAIL  L_ParkNight: no point projected at rung 0 (200 cm, the level author's own number) out of 44 tested.  The navmesh is still empty under the geometry, so the fix did not take.
+FAIL  L_FactoryNight x+: the audit tabulates a shortfall of +716.00 cm and the shortfall measured against the live level is +214.62 cm (delta -501.38 cm).  The geometry under this level has moved since 2026-09-29 -- most likely the ground-geometry lane.  A face the audit calls covered is not.
+FAIL  L_FactoryNight y-: the audit tabulates a shortfall of +716.00 cm and the shortfall measured against the live level is +220.00 cm (delta -496.00 cm).  The geometry under this level has moved since 2026-09-29 -- most likely the ground-geometry lane.  A face the audit calls covered is not.
+FAIL  L_FactoryNight: RuntimeGeneration reads back <RuntimeGenerationType.DYNAMIC: 2>, not Dynamic.  The enum member resolved but the property did not take.
+FAIL  L_FactoryNight: no point projected at rung 0 (200 cm, the level author's own number) out of 93 tested.  The navmesh is still empty under the geometry, so the fix did not take.
+FAIL  L_TowerNight x-: the audit tabulates a shortfall of +0.00 cm and the shortfall measured against the live level is +2900.00 cm (delta +2900.00 cm).  The geometry under this level has moved since 2026-09-29 -- most likely the ground-geometry lane.  A face the audit calls covered is not.
+FAIL  L_TowerNight x+: the audit tabulates a shortfall of +1592.02 cm and the shortfall measured against the live level is +2900.05 cm (delta +1308.03 cm).  The geometry under this level has moved since 2026-09-29 -- most likely the ground-geometry lane.  A face the audit calls covered is not.
+FAIL  L_TowerNight y-: the audit tabulates a shortfall of +0.00 cm and the shortfall measured against the live level is +2900.01 cm (delta +2900.01 cm).  The geometry under this level has moved since 2026-09-29 -- most likely the ground-geometry lane.  A face the audit calls covered is not.
+FAIL  L_TowerNight y+: the audit tabulates a shortfall of +0.00 cm and the shortfall measured against the live level is +2900.00 cm (delta +2900.00 cm).  The geometry under this level has moved since 2026-09-29 -- most likely the ground-geometry lane.  A face the audit calls covered is not.
+FAIL  L_TowerNight: the authored target X -1048.00..2752.00  Y -1100.00..1100.00  Z -1350.00..3450.00 does NOT cover the measured geometry X -4000.00..4000.05  Y -4000.01..4000.00  Z -294.99..2230.01.  The 2026-09-29 plan is stale for this level.  Recomputed target is X -4300.00..4300.00  Y -4300.00..4300.00  Z -1350.00..3450.00 -- set USE_RECOMPUTED_TARGET = True at the top of this file to apply it, or re-measure the level and correct the baseline.
+FAIL  L_TowerNight: RuntimeGeneration reads back <RuntimeGenerationType.DYNAMIC: 2>, not Dynamic.  The enum member resolved but the property did not take.
+FAIL  L_HomeDawn: RuntimeGeneration reads back <RuntimeGenerationType.DYNAMIC: 2>, not Dynamic.  The enum member resolved but the property did not take.
+FAIL  L_HomeDawn: no point projected at rung 0 (200 cm, the level author's own number) out of 25 tested.  The navmesh is still empty under the geometry, so the fix did not take.
+Nothing is claimed to be fixed.  Fix the cause above and re-run; this script is re-runnable and writes nothing until the plan is sound.
+Error: Traceback (most recent call last):
+Error:   File "E:/GNight/_staging/build/fix_navmesh.py", line 2018, in <module>
+Error:     sys.exit(main(sys.argv[1:]))
+Error: SystemExit: 1

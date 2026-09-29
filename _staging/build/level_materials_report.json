@@ -518,19 +518,833 @@
     "actor_slots": 42,
     "meshes": 34
   },
-  "textures": [],
-  "materials": [],
-  "instances": [],
-  "slots": [],
+  "textures": [
+    {
+      "set": "Plaster007",
+      "map": "AmbientOcclusion",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Plaster007/T_Plaster007_AmbientOcclusion.T_Plaster007_AmbientOcclusion",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Plaster007",
+      "map": "Color",
+      "role": "albedo",
+      "asset": "/Game/Art/LevelMats/T/Plaster007/T_Plaster007_Color.T_Plaster007_Color",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "srgb(default)/saved"
+    },
+    {
+      "set": "Plaster007",
+      "map": "NormalDX",
+      "role": "normal",
+      "asset": "/Game/Art/LevelMats/T/Plaster007/T_Plaster007_NormalDX.T_Plaster007_NormalDX",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Plaster007",
+      "map": "Roughness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Plaster007/T_Plaster007_Roughness.T_Plaster007_Roughness",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Rust004",
+      "map": "Color",
+      "role": "albedo",
+      "asset": "/Game/Art/LevelMats/T/Rust004/T_Rust004_Color.T_Rust004_Color",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "srgb(default)/saved"
+    },
+    {
+      "set": "Rust004",
+      "map": "Metalness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Rust004/T_Rust004_Metalness.T_Rust004_Metalness",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Rust004",
+      "map": "NormalDX",
+      "role": "normal",
+      "asset": "/Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX.T_Rust004_NormalDX",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Rust004",
+      "map": "Roughness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Rust004/T_Rust004_Roughness.T_Rust004_Roughness",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "PaintedPlaster017",
+      "map": "Color",
+      "role": "albedo",
+      "asset": "/Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Color.T_PaintedPlaster017_Color",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "srgb(default)/saved"
+    },
+    {
+      "set": "PaintedPlaster017",
+      "map": "NormalDX",
+      "role": "normal",
+      "asset": "/Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_NormalDX.T_PaintedPlaster017_NormalDX",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "PaintedPlaster017",
+      "map": "Roughness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Roughness.T_PaintedPlaster017_Roughness",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Asphalt033",
+      "map": "AmbientOcclusion",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_AmbientOcclusion.T_Asphalt033_AmbientOcclusion",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Asphalt033",
+      "map": "Color",
+      "role": "albedo",
+      "asset": "/Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_Color.T_Asphalt033_Color",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "srgb(default)/saved"
+    },
+    {
+      "set": "Asphalt033",
+      "map": "NormalDX",
+      "role": "normal",
+      "asset": "/Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_NormalDX.T_Asphalt033_NormalDX",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Asphalt033",
+      "map": "Roughness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_Roughness.T_Asphalt033_Roughness",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Bricks097",
+      "map": "AmbientOcclusion",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Bricks097/T_Bricks097_AmbientOcclusion.T_Bricks097_AmbientOcclusion",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Bricks097",
+      "map": "Color",
+      "role": "albedo",
+      "asset": "/Game/Art/LevelMats/T/Bricks097/T_Bricks097_Color.T_Bricks097_Color",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "srgb(default)/saved"
+    },
+    {
+      "set": "Bricks097",
+      "map": "NormalDX",
+      "role": "normal",
+      "asset": "/Game/Art/LevelMats/T/Bricks097/T_Bricks097_NormalDX.T_Bricks097_NormalDX",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Bricks097",
+      "map": "Roughness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Bricks097/T_Bricks097_Roughness.T_Bricks097_Roughness",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "CorrugatedSteel009",
+      "map": "AmbientOcclusion",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_AmbientOcclusion.T_CorrugatedSteel009_AmbientOcclusion",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "CorrugatedSteel009",
+      "map": "Color",
+      "role": "albedo",
+      "asset": "/Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_Color.T_CorrugatedSteel009_Color",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "srgb(default)/saved"
+    },
+    {
+      "set": "CorrugatedSteel009",
+      "map": "NormalDX",
+      "role": "normal",
+      "asset": "/Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_NormalDX.T_CorrugatedSteel009_NormalDX",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "CorrugatedSteel009",
+      "map": "Roughness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_Roughness.T_CorrugatedSteel009_Roughness",
+      "px": [
+        1024,
+        512
+      ],
+      "two_to_one": true,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Planks021",
+      "map": "AmbientOcclusion",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Planks021/T_Planks021_AmbientOcclusion.T_Planks021_AmbientOcclusion",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Planks021",
+      "map": "Color",
+      "role": "albedo",
+      "asset": "/Game/Art/LevelMats/T/Planks021/T_Planks021_Color.T_Planks021_Color",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "srgb(default)/saved"
+    },
+    {
+      "set": "Planks021",
+      "map": "NormalDX",
+      "role": "normal",
+      "asset": "/Game/Art/LevelMats/T/Planks021/T_Planks021_NormalDX.T_Planks021_NormalDX",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    },
+    {
+      "set": "Planks021",
+      "map": "Roughness",
+      "role": "linear_gray",
+      "asset": "/Game/Art/LevelMats/T/Planks021/T_Planks021_Roughness.T_Planks021_Roughness",
+      "px": [
+        1024,
+        1024
+      ],
+      "two_to_one": false,
+      "colorspace": "linear(srgb)/saved"
+    }
+  ],
+  "materials": [
+    {
+      "name": "MPC_TowerWet",
+      "path": "/Game/Art/LevelMats/MPC_TowerWet",
+      "nodes": 0,
+      "errors": 0
+    },
+    {
+      "name": "M_Tower_Concrete",
+      "path": "/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete",
+      "nodes": 23,
+      "errors": 0
+    },
+    {
+      "name": "M_Tower_Metal",
+      "path": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "nodes": 21,
+      "errors": 0
+    },
+    {
+      "name": "M_Home_Walls",
+      "path": "/Game/Art/LevelMats/M_Home_Walls.M_Home_Walls",
+      "nodes": 20,
+      "errors": 0
+    },
+    {
+      "name": "M_Home_Ceiling",
+      "path": "/Game/Art/LevelMats/M_Home_Ceiling.M_Home_Ceiling",
+      "nodes": 22,
+      "errors": 0
+    },
+    {
+      "name": "M_Home_Courtyard",
+      "path": "/Game/Art/LevelMats/M_Home_Courtyard.M_Home_Courtyard",
+      "nodes": 23,
+      "errors": 0
+    },
+    {
+      "name": "M_Home_Well",
+      "path": "/Game/Art/LevelMats/M_Home_Well.M_Home_Well",
+      "nodes": 23,
+      "errors": 0
+    },
+    {
+      "name": "M_Home_Roof",
+      "path": "/Game/Art/LevelMats/M_Home_Roof.M_Home_Roof",
+      "nodes": 29,
+      "errors": 0
+    },
+    {
+      "name": "M_Home_Floor",
+      "path": "/Game/Art/LevelMats/M_Home_Floor.M_Home_Floor",
+      "nodes": 23,
+      "errors": 0
+    },
+    {
+      "name": "M_Home_Floor_Wet",
+      "path": "/Game/Art/LevelMats/M_Home_Floor_Wet.M_Home_Floor_Wet",
+      "nodes": 23,
+      "errors": 0
+    },
+    {
+      "name": "M_Home_Wood",
+      "path": "/Game/Art/LevelMats/M_Home_Wood.M_Home_Wood",
+      "nodes": 25,
+      "errors": 0
+    },
+    {
+      "name": "M_Home_Metal",
+      "path": "/Game/Art/LevelMats/M_Home_Metal.M_Home_Metal",
+      "nodes": 21,
+      "errors": 0
+    },
+    {
+      "name": "M_Home_Metal_Painted",
+      "path": "/Game/Art/LevelMats/M_Home_Metal_Painted.M_Home_Metal_Painted",
+      "nodes": 24,
+      "errors": 0
+    },
+    {
+      "name": "M_Home_Metal_Brass",
+      "path": "/Game/Art/LevelMats/M_Home_Metal_Brass.M_Home_Metal_Brass",
+      "nodes": 24,
+      "errors": 0
+    },
+    {
+      "name": "M_Tower_Glass_Grime",
+      "path": "/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime",
+      "nodes": 14,
+      "errors": 0
+    },
+    {
+      "name": "M_Home_Glass_Dawn",
+      "path": "/Game/Art/LevelMats/M_Home_Glass_Dawn.M_Home_Glass_Dawn",
+      "nodes": 14,
+      "errors": 0
+    },
+    {
+      "name": "M_Tower_WindowGlow",
+      "path": "/Game/Art/LevelMats/M_Tower_WindowGlow.M_Tower_WindowGlow",
+      "nodes": 1,
+      "errors": 0
+    },
+    {
+      "name": "M_GN_Glow_Door",
+      "path": "/Game/Art/LevelMats/M_GN_Glow_Door.M_GN_Glow_Door",
+      "nodes": 1,
+      "errors": 0
+    },
+    {
+      "name": "M_Home_Curtain_PLACEHOLDER",
+      "path": "/Game/Art/LevelMats/M_Home_Curtain_PLACEHOLDER.M_Home_Curtain_PLACEHOLDER",
+      "nodes": 7,
+      "errors": 0
+    }
+  ],
+  "instances": [
+    {
+      "name": "MI_Home_Door_Painted",
+      "parent": "M_Home_Wood",
+      "tint": [
+        0.42,
+        0.52,
+        0.5
+      ],
+      "rough_bias": 0.0,
+      "why": "Soviet communal entrance door: oil-painted desaturated blue-green, the colour half of every khodovka entrance. GDD.md:163 - Дед comes through this door."
+    },
+    {
+      "name": "MI_Home_DoorInt_Painted",
+      "parent": "M_Home_Wood",
+      "tint": [
+        0.5,
+        0.44,
+        0.36
+      ],
+      "rough_bias": 0.04,
+      "why": "Interior leaves were usually a second, darker oil paint. Same boards, same 90 cm tile."
+    },
+    {
+      "name": "MI_Home_Window_Painted",
+      "parent": "M_Home_Wood",
+      "tint": [
+        0.78,
+        0.78,
+        0.74
+      ],
+      "rough_bias": 0.06,
+      "why": "Whitewash, not oil paint. 288 mullioned members across the whole envelope."
+    },
+    {
+      "name": "MI_Home_Table_Wood",
+      "parent": "M_Home_Wood",
+      "tint": [
+        0.92,
+        0.86,
+        0.74
+      ],
+      "rough_bias": -0.1,
+      "why": "Bare varnished boards, glossier than the painted joinery - negative RoughBias."
+    },
+    {
+      "name": "MI_Home_Chest_Painted",
+      "parent": "M_Home_Wood",
+      "tint": [
+        0.44,
+        0.4,
+        0.32
+      ],
+      "rough_bias": 0.02,
+      "why": "Dark oil-paint carcass and drawer fronts."
+    },
+    {
+      "name": "MI_Home_Bed_Metal",
+      "parent": "M_Home_Metal",
+      "tint": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "rough_bias": 0.0,
+      "why": "Bed frame, bare oxidised iron. Neutral tint, metallic from the Rust004 map."
+    },
+    {
+      "name": "MI_Home_Stove_Sooted",
+      "parent": "M_Home_Metal",
+      "tint": [
+        0.16,
+        0.14,
+        0.13
+      ],
+      "rough_bias": 0.22,
+      "why": "The печь: sooted sheet steel over a cast plate. Near-black tint, +0.22 RoughBias so the soot reads matte rather than merely dark."
+    }
+  ],
+  "slots": [
+    {
+      "mesh": "/Game/Art/Tower/SM_TowerPumpHall",
+      "slot_name_before": "GN_Tower_Concrete",
+      "slot_name_after": "GN_Tower_Concrete",
+      "material_before": "/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete",
+      "material_after": "/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete",
+      "authored_slot": "GN_Tower_Concrete",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Tower/SM_TowerShaft",
+      "slot_name_before": "GN_Tower_Metal",
+      "slot_name_after": "GN_Tower_Metal",
+      "material_before": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "material_after": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "authored_slot": "GN_Tower_Metal",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Tower/SM_TowerDecks",
+      "slot_name_before": "GN_Tower_Metal",
+      "slot_name_after": "GN_Tower_Metal",
+      "material_before": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "material_after": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "authored_slot": "GN_Tower_Metal",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Tower/SM_Tower_Tank",
+      "slot_name_before": "GN_Tower_Metal",
+      "slot_name_after": "GN_Tower_Metal",
+      "material_before": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "material_after": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "authored_slot": "GN_Tower_Metal",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Tower/SM_TowerRoofDeck",
+      "slot_name_before": "GN_Tower_Metal",
+      "slot_name_after": "GN_Tower_Metal",
+      "material_before": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "material_after": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "authored_slot": "GN_Tower_Metal",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Tower/SM_TowerFinial",
+      "slot_name_before": "GN_Tower_Metal",
+      "slot_name_after": "GN_Tower_Metal",
+      "material_before": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "material_after": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "authored_slot": "GN_Tower_Metal",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Tower/SM_TowerBridge",
+      "slot_name_before": "GN_Tower_Metal",
+      "slot_name_after": "GN_Tower_Metal",
+      "material_before": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "material_after": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "authored_slot": "GN_Tower_Metal",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Tower/SM_TowerWindow",
+      "slot_name_before": "GN_Tower_Metal",
+      "slot_name_after": "GN_Tower_Metal",
+      "material_before": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "material_after": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "authored_slot": "GN_Tower_Metal",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Tower/SM_TowerLadder",
+      "slot_name_before": "GN_Tower_Metal",
+      "slot_name_after": "GN_Tower_Metal",
+      "material_before": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "material_after": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "authored_slot": "GN_Tower_Metal",
+      "actor_slots": 6
+    },
+    {
+      "mesh": "/Game/Art/Tower/SM_TowerServiceSlot",
+      "slot_name_before": "GN_Tower_Metal",
+      "slot_name_after": "GN_Tower_Metal",
+      "material_before": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "material_after": "/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal",
+      "authored_slot": "GN_Tower_Metal",
+      "actor_slots": 4
+    },
+    {
+      "mesh": "/Game/Art/Tower/SM_TowerLampRoom_Glass",
+      "slot_name_before": "GN_Tower_Glass",
+      "slot_name_after": "GN_Tower_Glass",
+      "material_before": "/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime",
+      "material_after": "/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime",
+      "authored_slot": "GN_Tower_Glass",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Tower/SM_TowerWindow_Glass",
+      "slot_name_before": "GN_Tower_Glass",
+      "slot_name_after": "GN_Tower_Glass",
+      "material_before": "/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime",
+      "material_after": "/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime",
+      "authored_slot": "GN_Tower_Glass",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Tower/SM_WindowGlowPlane",
+      "slot_name_before": "GN_Tower_WindowGlow",
+      "slot_name_after": "GN_Tower_WindowGlow",
+      "material_before": "/Game/Art/LevelMats/M_Tower_WindowGlow.M_Tower_WindowGlow",
+      "material_after": "/Game/Art/LevelMats/M_Tower_WindowGlow.M_Tower_WindowGlow",
+      "authored_slot": "GN_Tower_WindowGlow",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_Roof",
+      "slot_name_before": "M_SM_Home_Roof",
+      "slot_name_after": "M_SM_Home_Roof",
+      "material_before": "/Game/Art/LevelMats/M_Home_Roof.M_Home_Roof",
+      "material_after": "/Game/Art/LevelMats/M_Home_Roof.M_Home_Roof",
+      "authored_slot": "M_SM_Home_Roof",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_Walls",
+      "slot_name_before": "M_SM_Home_Walls",
+      "slot_name_after": "M_SM_Home_Walls",
+      "material_before": "/Game/Art/LevelMats/M_Home_Walls.M_Home_Walls",
+      "material_after": "/Game/Art/LevelMats/M_Home_Walls.M_Home_Walls",
+      "authored_slot": "M_SM_Home_Walls",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_Ceiling",
+      "slot_name_before": "M_SM_Home_Ceiling",
+      "slot_name_after": "M_SM_Home_Ceiling",
+      "material_before": "/Game/Art/LevelMats/M_Home_Ceiling.M_Home_Ceiling",
+      "material_after": "/Game/Art/LevelMats/M_Home_Ceiling.M_Home_Ceiling",
+      "authored_slot": "M_SM_Home_Ceiling",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_Floor",
+      "slot_name_before": "M_SM_Home_Floor",
+      "slot_name_after": "M_SM_Home_Floor",
+      "material_before": "/Game/Art/LevelMats/M_Home_Floor.M_Home_Floor",
+      "material_after": "/Game/Art/LevelMats/M_Home_Floor.M_Home_Floor",
+      "authored_slot": "M_SM_Home_Floor",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_FloorWet",
+      "slot_name_before": "M_SM_Home_FloorWet",
+      "slot_name_after": "M_SM_Home_FloorWet",
+      "material_before": "/Game/Art/LevelMats/M_Home_Floor_Wet.M_Home_Floor_Wet",
+      "material_after": "/Game/Art/LevelMats/M_Home_Floor_Wet.M_Home_Floor_Wet",
+      "authored_slot": "M_SM_Home_FloorWet",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_Courtyard",
+      "slot_name_before": "M_SM_Home_Courtyard",
+      "slot_name_after": "M_SM_Home_Courtyard",
+      "material_before": "/Game/Art/LevelMats/M_Home_Courtyard.M_Home_Courtyard",
+      "material_after": "/Game/Art/LevelMats/M_Home_Courtyard.M_Home_Courtyard",
+      "authored_slot": "M_SM_Home_Courtyard",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_Well",
+      "slot_name_before": "M_SM_Home_Well",
+      "slot_name_after": "M_SM_Home_Well",
+      "material_before": "/Game/Art/LevelMats/M_Home_Well.M_Home_Well",
+      "material_after": "/Game/Art/LevelMats/M_Home_Well.M_Home_Well",
+      "authored_slot": "M_SM_Home_Well",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_Door",
+      "slot_name_before": "M_SM_Home_Door",
+      "slot_name_after": "M_SM_Home_Door",
+      "material_before": "/Game/Art/LevelMats/MI_Home_Door_Painted.MI_Home_Door_Painted",
+      "material_after": "/Game/Art/LevelMats/MI_Home_Door_Painted.MI_Home_Door_Painted",
+      "authored_slot": "M_SM_Home_Door",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_DoorInt",
+      "slot_name_before": "M_SM_Home_DoorInt",
+      "slot_name_after": "M_SM_Home_DoorInt",
+      "material_before": "/Game/Art/LevelMats/MI_Home_DoorInt_Painted.MI_Home_DoorInt_Painted",
+      "material_after": "/Game/Art/LevelMats/MI_Home_DoorInt_Painted.MI_Home_DoorInt_Painted",
+      "authored_slot": "M_SM_Home_DoorInt",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_WindowFrame",
+      "slot_name_before": "M_SM_Home_WindowFrame",
+      "slot_name_after": "M_SM_Home_WindowFrame",
+      "material_before": "/Game/Art/LevelMats/MI_Home_Window_Painted.MI_Home_Window_Painted",
+      "material_after": "/Game/Art/LevelMats/MI_Home_Window_Painted.MI_Home_Window_Painted",
+      "authored_slot": "M_SM_Home_WindowFrame",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_Bed",
+      "slot_name_before": "M_SM_Home_Bed",
+      "slot_name_after": "M_SM_Home_Bed",
+      "material_before": "/Game/Art/LevelMats/MI_Home_Bed_Metal.MI_Home_Bed_Metal",
+      "material_after": "/Game/Art/LevelMats/MI_Home_Bed_Metal.MI_Home_Bed_Metal",
+      "authored_slot": "M_SM_Home_Bed",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_Table",
+      "slot_name_before": "M_SM_Home_Table",
+      "slot_name_after": "M_SM_Home_Table",
+      "material_before": "/Game/Art/LevelMats/MI_Home_Table_Wood.MI_Home_Table_Wood",
+      "material_after": "/Game/Art/LevelMats/MI_Home_Table_Wood.MI_Home_Table_Wood",
+      "authored_slot": "M_SM_Home_Table",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_Radiator",
+      "slot_name_before": "M_SM_Home_Radiator",
+      "slot_name_after": "M_SM_Home_Radiator",
+      "material_before": "/Game/Art/LevelMats/M_Home_Metal_Painted.M_Home_Metal_Painted",
+      "material_after": "/Game/Art/LevelMats/M_Home_Metal_Painted.M_Home_Metal_Painted",
+      "authored_slot": "M_SM_Home_Radiator",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_Chest",
+      "slot_name_before": "M_SM_Home_Chest",
+      "slot_name_after": "M_SM_Home_Chest",
+      "material_before": "/Game/Art/LevelMats/MI_Home_Chest_Painted.MI_Home_Chest_Painted",
+      "material_after": "/Game/Art/LevelMats/MI_Home_Chest_Painted.MI_Home_Chest_Painted",
+      "authored_slot": "M_SM_Home_Chest",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_Stove",
+      "slot_name_before": "M_SM_Home_Stove",
+      "slot_name_after": "M_SM_Home_Stove",
+      "material_before": "/Game/Art/LevelMats/MI_Home_Stove_Sooted.MI_Home_Stove_Sooted",
+      "material_after": "/Game/Art/LevelMats/MI_Home_Stove_Sooted.MI_Home_Stove_Sooted",
+      "authored_slot": "M_SM_Home_Stove",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_Samovar",
+      "slot_name_before": "M_SM_Home_Samovar",
+      "slot_name_after": "M_SM_Home_Samovar",
+      "material_before": "/Game/Art/LevelMats/M_Home_Metal_Brass.M_Home_Metal_Brass",
+      "material_after": "/Game/Art/LevelMats/M_Home_Metal_Brass.M_Home_Metal_Brass",
+      "authored_slot": "M_SM_Home_Samovar",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_Glass",
+      "slot_name_before": "M_SM_Home_Glass",
+      "slot_name_after": "M_SM_Home_Glass",
+      "material_before": "/Game/Art/LevelMats/M_Home_Glass_Dawn.M_Home_Glass_Dawn",
+      "material_after": "/Game/Art/LevelMats/M_Home_Glass_Dawn.M_Home_Glass_Dawn",
+      "authored_slot": "M_SM_Home_Glass",
+      "actor_slots": 1
+    },
+    {
+      "mesh": "/Game/Art/Home/SM_Home_Curtain",
+      "slot_name_before": "M_SM_Home_Curtain",
+      "slot_name_after": "M_SM_Home_Curtain",
+      "material_before": "/Game/Art/LevelMats/M_Home_Curtain_PLACEHOLDER.M_Home_Curtain_PLACEHOLDER",
+      "material_after": "/Game/Art/LevelMats/M_Home_Curtain_PLACEHOLDER.M_Home_Curtain_PLACEHOLDER",
+      "authored_slot": "M_SM_Home_Curtain",
+      "actor_slots": 1
+    }
+  ],
   "unfilled": [],
   "warnings": [],
   "notes": [
+    "mode REAL, from the MODE constant in this file.",
     "SM_Tower_Ground uses the project's existing /Game/Art/AC_Concrete002/M_Concrete002_Ground by reference. This run does not rebuild it and does not write to /Game/Art/AC_Concrete002.",
     "SM_Tower_Ground has a .obj in E:\\GNight\\_staging\\geo\\out and a row above, but no .uasset in /Game/Art/Tower or /Game/Art/Home yet. Stage 5 hard-fails on a missing mesh, so this must be imported and saved before the --real run reaches stage 5.",
     "SM_Tower_ShaftShell has a .obj in E:\\GNight\\_staging\\geo\\out and a row above, but no .uasset in /Game/Art/Tower or /Game/Art/Home yet. Stage 5 hard-fails on a missing mesh, so this must be imported and saved before the --real run reaches stage 5.",
     "SM_Home_Ground has a .obj in E:\\GNight\\_staging\\geo\\out and a row above, but no .uasset in /Game/Art/Tower or /Game/Art/Home yet. Stage 5 hard-fails on a missing mesh, so this must be imported and saved before the --real run reaches stage 5.",
     "M_SM_Home_Curtain is served by M_Home_Curtain_PLACEHOLDER and is FLAGGED as a placeholder, not fabric. Re-run with --allow-fabric for the real Fabric031 2K.",
-    "M_GN_Glow_Door is built and left UNASSIGNED. The home has no authored emissive slot."
+    "M_GN_Glow_Door is built and left UNASSIGNED. The home has no authored emissive slot.",
+    "MPC_TowerWet carries Wetness only.  level_tower_spec:7.3's 4-parameter / per-zone table is not expressible: an MPC scalar is one GLOBAL value and there is no per-actor override.  RustStreak, Biofilm and GrateBacklightBoost are ScalarParameters on the materials, and every material ALSO has its own Wetness scalar so a MID can trim it.",
+    "M_Tower_Metal: RustStreak is authored as a ScalarParameter(0.60) and is NOT wired into the graph -- a vertical streak needs a world-space gradient, which is a second pass. The parameter exists so the editor lane can add it without renaming anything.",
+    "M_Tower_Metal: Biofilm is authored as a ScalarParameter(0.35), not an MPC entry.  MPC values are GLOBAL -- there is no per-actor override -- so putting Biofilm in the collection would green the entire tower including the yard.  level_tower_spec:7.3's per-zone table cannot be expressed through one MPC; these two are ScalarParameters for that reason.",
+    "M_Tower_Metal: GrateBacklightBoost is authored as a ScalarParameter(0.40), unwired, for the same reason as Biofilm.",
+    "Fresnel: this build exposes no base-reflectance property (none); the engine default is used",
+    "Fresnel: this build exposes no base-reflectance property (none); the engine default is used",
+    "M_Tower_WindowGlow  L=3.29  tower bloom 0.9*(L-1.2)=1.88  home bloom 1.1*(L-1.1)=2.41",
+    "M_GN_Glow_Door  L=2.40  tower bloom 0.9*(L-1.2)=1.08  home bloom 1.1*(L-1.1)=1.43",
+    "M_Home_Curtain_PLACEHOLDER: PLACEHOLDER. Plaster007 grain at a 20 cm tile, two-sided, roughness 0.92. This is NOT fabric -- there is no textile in the 196. Re-run with --allow-fabric for the real Fabric031 2K.",
+    "M_Home_Curtain_Fabric was not built, so M_SM_Home_Curtain keeps M_Home_Curtain_PLACEHOLDER -- the LABELLED PLACEHOLDER, not fabric."
   ],
-  "failures": []
+  "failures": [
+    "SM_Tower_Ground: no .uasset found in /Game/Art/Tower or /Game/Art/Home",
+    "SM_Tower_ShaftShell: no .uasset found in /Game/Art/Tower or /Game/Art/Home",
+    "SM_Home_Ground: no .uasset found in /Game/Art/Tower or /Game/Art/Home",
+    "stage 5 had 3 failures"
+  ]
 }

@@ -1,0 +1,434 @@
+Python enabled via IPythonScriptPlugin::ForceEnablePythonAtRuntime: D:\build\++UE5\Sync\Engine\Plugins\Experimental\PythonScriptPlugin\Source\PythonScriptPlugin\Private\EditorUtilities\EditorPythonExecuter.cpp(193:32) void __cdecl FEditorPythonExecuter::OnStartupModule(void)
+Using Python 3.11.8
+Running python command: python -c "import pkg_resources;dist=pkg_resources.working_set.find(pkg_resources.Requirement.parse('ue-pipinstall-utils'));exit(dist.version!='0.1.5' if dist is not None else 1)"
+Running python command: python -m ue_parse_plugin_reqs  -vv "E:/GNight/Intermediate/PipInstall/merged_requirements.in" "E:/GNight/Intermediate/PipInstall/merged_requirements.txt"
+DEBUG:root:Found matching installed version: certifi 2023.7.22 <=> certifi==2023.7.22
+DEBUG:root:Found matching installed version: chardet 3.0.4 <=> chardet==3.0.4
+DEBUG:root:Found matching installed version: charset-normalizer 2.1.1 <=> charset-normalizer==2.1.1
+DEBUG:root:Found matching installed version: filelock 3.13.1 <=> filelock==3.13.1
+DEBUG:root:Found matching installed version: fsspec 2023.10.0 <=> fsspec==2023.10.0
+DEBUG:root:Found matching installed version: idna 2.10 <=> idna==2.10
+DEBUG:root:Found matching installed version: Jinja2 3.1.2 <=> Jinja2==3.1.2
+DEBUG:root:Found matching installed version: MarkupSafe 2.1.3 <=> MarkupSafe==2.1.3
+DEBUG:root:Found matching installed version: mpmath 1.3.0 <=> mpmath==1.3.0
+DEBUG:root:Found matching installed version: networkx 3.2.1 <=> networkx==3.2.1
+DEBUG:root:Found matching installed version: numpy 1.26.4 <=> numpy==1.26.4
+DEBUG:root:Found matching installed version: Pillow 10.1.0 <=> Pillow==10.1.0
+DEBUG:root:Found matching installed version: protobuf 4.24.0 <=> protobuf==4.24.0
+DEBUG:root:Found matching installed version: requests 2.28.1 <=> requests==2.28.1
+DEBUG:root:Found matching installed version: scipy 1.11.4 <=> scipy==1.11.4
+DEBUG:root:Found matching installed version: sympy 1.13.1 <=> sympy==1.13.1
+DEBUG:root:Found matching installed version: typing-extensions 4.12.2 <=> typing-extensions==4.12.2
+DEBUG:root:Found matching installed version: urllib3 1.25.11 <=> urllib3==1.25.11
+DEBUG:root:Found matching installed version: opencv-python 4.5.5.62 <=> opencv-python==4.5.5.62
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/StateTreeToolset/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/StateTreeToolset/Content/Python/init_unreal.py… took 66.541 ms
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/NiagaraToolsets/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/NiagaraToolsets/Content/Python/init_unreal.py… took 5.181 ms (total: 71.722 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/EditorToolset/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/EditorToolset/Content/Python/init_unreal.py… took 59.063 ms (total: 130.785 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/ConversationToolset/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/ConversationToolset/Content/Python/init_unreal.py… took 3.700 ms (total: 134.485 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/AIModuleToolset/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/AIModuleToolset/Content/Python/init_unreal.py… took 4.398 ms (total: 138.883 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/AnimationAssistantToolset/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/Toolsets/AnimationAssistantToolset/Content/Python/init_unreal.py… took 65.592 ms (total: 204.476 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/ToolsetRegistry/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Experimental/ToolsetRegistry/Content/Python/init_unreal.py… took 436 us (total: 204.912 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py… took 3.340 ms (total: 208.253 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py… started...
+registering <class 'ControlRigWorkflows.workflow_deformation_rig_preset.provider'>
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py… took 21.587 ms (total: 229.840 ms)
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/MovieScene/MovieRenderPipeline/Content/Python/init_unreal.py… started...
+Display: Выполняется сценарий запуска C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/MovieScene/MovieRenderPipeline/Content/Python/init_unreal.py… took 2.154 ms (total: 231.995 ms)
+NOTE  mode REAL, from the MODE constant in this file.
+==============================================================================
+STAGE 0  PREFLIGHT  --  no `unreal` import, nothing written
+==============================================================================
+[0.1] MAPS
+L_ParkNight        191515 B   14 static meshes
+L_FactoryNight     342840 B   82 static meshes
+L_TowerNight       114544 B   17 static meshes
+L_HomeDawn         104697 B   20 static meshes
+[0.2] ZONE PLAN  (level, size in cm, volume in m3, Sabine RT60, authored DecayTime)
+A zone is only correct if it matches the space it is named for. The authored
+DecayTime and the Sabine number are printed together on purpose: if they
+disagree wildly, one of the two is wrong and this is where it shows.
+PZ_Open_Ground   L_ParkNight         12000 x  12000 x    800  115200.0 m3  sabine 16.24 s -> authored 0.30 s
+centre (0, 0, 400)  vol 0.18  fade 1.50  extLPF 18000  intVol 0.35
+^ Sabine is NOT meaningful here: this volume has no roof. The 16.24 s
+above is the fiction of a closed box. Authored 0.30 s stands on its own.
+PZ_Gazebo        L_ParkNight          3000 x   3000 x    340    3060.0 m3  sabine 2.48 s -> authored 0.80 s
+centre (0, 0, 170)  vol 0.55  fade 0.80  extLPF 7000  intVol 0.55
+PZ_Carousel      L_ParkNight          2000 x   2000 x    420    1680.0 m3  sabine 2.65 s -> authored 0.80 s
+centre (0, 0, 210)  vol 0.50  fade 0.80  extLPF 8000  intVol 0.55
+FZ_Hall_Main     L_FactoryNight       6000 x   6000 x    900   32400.0 m3  sabine 10.13 s -> authored 2.60 s
+centre (0, 0, 450)  vol 0.72  fade 1.20  extLPF 6000  intVol 0.60
+FZ_Duct_Bay      L_FactoryNight       3000 x   3000 x    420    3780.0 m3  sabine 3.77 s -> authored 1.90 s
+centre (0, 0, 210)  vol 0.80  fade 0.90  extLPF 5500  intVol 0.60
+TZ_PumpHall      L_TowerNight         1100 x    900 x    296     293.0 m3  sabine 1.75 s -> authored 1.60 s
+centre (0, 0, 128)  vol 0.65  fade 1.00  extLPF 5000  intVol 0.55
+TZ_Shaft         L_TowerNight          500 x    500 x   1481     370.2 m3  sabine 3.44 s -> authored 3.20 s
+centre (0, 0, 980)  vol 0.85  fade 1.50  extLPF 4000  intVol 0.70
+TZ_DeckRing      L_TowerNight          820 x    820 x    500     336.2 m3  sabine 3.63 s -> authored 3.20 s
+centre (0, 0, 1850)  vol 0.60  fade 1.00  extLPF 4500  intVol 0.65
+HZ_H4_MainRoom   L_HomeDawn            540 x    460 x    250      62.1 m3  sabine 0.46 s -> authored 0.55 s
+centre (1290, 410, 125)  vol 0.45  fade 0.60  extLPF 5000  intVol 0.45
+HZ_H5_Bedroom    L_HomeDawn            380 x    340 x    250      32.3 m3  sabine 0.38 s -> authored 0.55 s
+centre (830, 350, 125)  vol 0.40  fade 0.50  extLPF 4800  intVol 0.40
+HZ_H2_Corridor   L_HomeDawn            700 x    180 x    250      31.5 m3  sabine 0.33 s -> authored 0.55 s
+centre (670, 90, 125)  vol 0.42  fade 0.50  extLPF 5000  intVol 0.45
+HZ_H7_Bathroom   L_HomeDawn            180 x    160 x    250       7.2 m3  sabine 0.51 s -> authored 0.95 s
+centre (410, 560, 125)  vol 0.62  fade 0.60  extLPF 6000  intVol 0.40
+HZ_H0_Courtyard  L_HomeDawn           1400 x   1100 x    600     924.0 m3  sabine 8.16 s -> authored 0.35 s
+centre (700, -710, 300)  vol 0.35  fade 1.50  extLPF 16000  intVol 0.35
+^ Sabine is NOT meaningful here: this volume has no roof. The 8.16 s
+above is the fiction of a closed box. Authored 0.35 s stands on its own.
+[0.3] REVERB EFFECTS  (every value inside the UPROPERTY clamp in ReverbEffect.h)
+RE_GN_Park_Outdoor   (rt60 0.30 s, alpha 0.035 -- open air, no bounding surface)
+decay_time               0.3000   clamp 0.100..20.000
+reflections_delay        0.0110   clamp 0.000..0.300
+reflections_gain         0.4100   clamp 0.000..3.160
+gain_hf                  0.8900   clamp 0.000..1.000
+late_delay               0.0110   clamp 0.000..0.100
+late_gain                0.2537   clamp 0.000..10.000
+gain                     0.0644   clamp 0.000..1.000
+density                  0.3885   clamp 0.000..1.000
+diffusion                0.8755   clamp 0.000..1.000
+air_absorption_gain_hf   0.7730   clamp 0.000..1.000
+decay_hf_ratio           0.9940   clamp 0.100..2.000
+RE_GN_Park_Gazebo   (rt60 0.80 s, alpha 0.090 -- painted timber roof, open sides)
+decay_time               0.8000   clamp 0.100..20.000
+reflections_delay        0.0160   clamp 0.000..0.300
+reflections_gain         1.0100   clamp 0.000..3.160
+gain_hf                  0.8900   clamp 0.000..1.000
+late_delay               0.0110   clamp 0.000..0.100
+late_gain                0.6765   clamp 0.000..10.000
+gain                     0.1718   clamp 0.000..1.000
+density                  0.4490   clamp 0.000..1.000
+diffusion                0.8370   clamp 0.000..1.000
+air_absorption_gain_hf   0.6520   clamp 0.000..1.000
+decay_hf_ratio           0.9060   clamp 0.100..2.000
+RE_GN_Factory_Hall   (rt60 2.60 s, alpha 0.055 -- concrete slab, steel columns, sheet-metal roof, machine housings)
+decay_time               2.6000   clamp 0.100..20.000
+reflections_delay        0.0340   clamp 0.000..0.300
+reflections_gain         3.1600   clamp 0.000..3.160
+gain_hf                  0.8900   clamp 0.000..1.000
+late_delay               0.0110   clamp 0.000..0.100
+late_gain                2.1987   clamp 0.000..10.000
+gain                     0.5584   clamp 0.000..1.000
+density                  0.4105   clamp 0.000..1.000
+diffusion                0.8615   clamp 0.000..1.000
+air_absorption_gain_hf   0.7290   clamp 0.000..1.000
+decay_hf_ratio           0.9620   clamp 0.100..2.000
+RE_GN_Factory_Bay   (rt60 1.90 s, alpha 0.070 -- duct runs and machine housings close in)
+decay_time               1.9000   clamp 0.100..20.000
+reflections_delay        0.0270   clamp 0.000..0.300
+reflections_gain         2.3300   clamp 0.000..3.160
+gain_hf                  0.8900   clamp 0.000..1.000
+late_delay               0.0110   clamp 0.000..0.100
+late_gain                1.6067   clamp 0.000..10.000
+gain                     0.4081   clamp 0.000..1.000
+density                  0.4270   clamp 0.000..1.000
+diffusion                0.8510   clamp 0.000..1.000
+air_absorption_gain_hf   0.6960   clamp 0.000..1.000
+decay_hf_ratio           0.9380   clamp 0.100..2.000
+RE_GN_Tower_Shaft   (rt60 3.20 s, alpha 0.050 -- bare concrete shaft, steel ladder, four deck rings)
+decay_time               3.2000   clamp 0.100..20.000
+reflections_delay        0.0400   clamp 0.000..0.300
+reflections_gain         3.1600   clamp 0.000..3.160
+gain_hf                  0.8900   clamp 0.000..1.000
+late_delay               0.0110   clamp 0.000..0.100
+late_gain                2.7060   clamp 0.000..10.000
+gain                     0.6872   clamp 0.000..1.000
+density                  0.4050   clamp 0.000..1.000
+diffusion                0.8650   clamp 0.000..1.000
+air_absorption_gain_hf   0.7400   clamp 0.000..1.000
+decay_hf_ratio           0.9700   clamp 0.100..2.000
+RE_GN_Tower_Hall   (rt60 1.60 s, alpha 0.085 -- brick pump hall, warm sodium light)
+decay_time               1.6000   clamp 0.100..20.000
+reflections_delay        0.0240   clamp 0.000..0.300
+reflections_gain         1.9700   clamp 0.000..3.160
+gain_hf                  0.8900   clamp 0.000..1.000
+late_delay               0.0110   clamp 0.000..0.100
+late_gain                1.3530   clamp 0.000..10.000
+gain                     0.3436   clamp 0.000..1.000
+density                  0.4435   clamp 0.000..1.000
+diffusion                0.8405   clamp 0.000..1.000
+air_absorption_gain_hf   0.6630   clamp 0.000..1.000
+decay_hf_ratio           0.9140   clamp 0.100..2.000
+RE_GN_Home_Room   (rt60 0.55 s, alpha 0.220 -- plastered brick, limewash, timber floor, soft furnishings)
+decay_time               0.5500   clamp 0.100..20.000
+reflections_delay        0.0135   clamp 0.000..0.300
+reflections_gain         0.7100   clamp 0.000..3.160
+gain_hf                  0.8900   clamp 0.000..1.000
+late_delay               0.0110   clamp 0.000..0.100
+late_gain                0.4651   clamp 0.000..10.000
+gain                     0.1181   clamp 0.000..1.000
+density                  0.5920   clamp 0.000..1.000
+diffusion                0.7460   clamp 0.000..1.000
+air_absorption_gain_hf   0.3660   clamp 0.000..1.000
+decay_hf_ratio           0.6980   clamp 0.100..2.000
+RE_GN_Home_Bathroom   (rt60 0.95 s, alpha 0.100 -- tile, enamel, hard fixtures, 1.8 x 1.6 m)
+decay_time               0.9500   clamp 0.100..20.000
+reflections_delay        0.0175   clamp 0.000..0.300
+reflections_gain         1.1900   clamp 0.000..3.160
+gain_hf                  0.8900   clamp 0.000..1.000
+late_delay               0.0110   clamp 0.000..0.100
+late_gain                0.8034   clamp 0.000..10.000
+gain                     0.2040   clamp 0.000..1.000
+density                  0.4600   clamp 0.000..1.000
+diffusion                0.8300   clamp 0.000..1.000
+air_absorption_gain_hf   0.6300   clamp 0.000..1.000
+decay_hf_ratio           0.8900   clamp 0.100..2.000
+RE_GN_Home_Courtyard   (rt60 0.35 s, alpha 0.030 -- open yard, brick boundary wall, dawn sky)
+decay_time               0.3500   clamp 0.100..20.000
+reflections_delay        0.0115   clamp 0.000..0.300
+reflections_gain         0.4700   clamp 0.000..3.160
+gain_hf                  0.8900   clamp 0.000..1.000
+late_delay               0.0110   clamp 0.000..0.100
+late_gain                0.2960   clamp 0.000..10.000
+gain                     0.0752   clamp 0.000..1.000
+density                  0.3830   clamp 0.000..1.000
+diffusion                0.8790   clamp 0.000..1.000
+air_absorption_gain_hf   0.7840   clamp 0.000..1.000
+decay_hf_ratio           1.0020   clamp 0.100..2.000
+[0.4] AUDIO ON DISK
+74 .uasset under E:\GNight\Content\Audio
+WARN  expected 61 audio .uasset on disk (AGENTS.md section 4, log:3251 registry=61 clips) but counted 74. The count is evidence, not a hard gate -- continue, but every dependency below is checked individually.
+present  Factory_RoomTone
+present  Footstep_WetConcrete_01
+present  MUS_Ambient_Factory
+present  MUS_Ambient_Park
+present  Park_Ambience
+present  Rain_Bed_Heavy
+present  Rain_Bed_Medium
+present  Stinger_Jumpscare
+present  Stinger_Whisper
+present  Wind_Bed_Gusty
+present  Wind_Bed_Low
+[4b] RAIN / WIND LOOPS  -- do they exist, or does this file need to say they do not
+ON DISK  Rain_Bed_Heavy         -> L_ParkNight      MS_GN_Ambience
+ON DISK  Rain_Bed_Medium        -> L_ParkNight      MS_GN_Ambience
+ON DISK  Wind_Bed_Gusty         -> L_TowerNight     MS_GN_Ambience
+ON DISK  Wind_Bed_Low           -> L_TowerNight     MS_GN_Ambience
+ON DISK  Park_Ambience          -> L_ParkNight      MS_GN_Ambience
+ON DISK  Factory_RoomTone       -> L_FactoryNight   MS_GN_Ambience
+ON DISK  MUS_Ambient_Park       -> L_ParkNight      (music cue, not a MetaSound)
+ON DISK  MUS_Ambient_Factory    -> L_FactoryNight   (music cue, not a MetaSound)
+8 of 8 loop/cue assets present
+[0.5] METASOUND FAMILIES
+Graph shape, identical for all four:
+[On Play] --(provided by CreateSourceBuilder)--> [Audio Out]
+[Wave Player] --(added here, Wave Asset set)-----^
+Wave Player class name and pins, all read out of the engine:
+MetasoundWavePlayerNode.cpp:147  { 'UE', 'Wave Player', <channel variant> }
+:28 'Wave Asset'   :31 'Loop'   :33 'Loop Duration'   :47 'Out Left'
+MS_GN_Footstep     wave=Footstep_WetConcrete_01 loop=False one_shot=True 
+The surface family. Default wave is the wet-concrete set because the park is the first level
+and it is raining. A single Wave Player is the whole first graph; the six-variant randomiser
+is the documented next step.
+deferred: add_node_by_class_name(unreal.MetasoundFrontendClassName(class_name='Array Random
+Get' / 'Audio Random')) over the 18 Footstep_* waves, then a switch on a surface Audio
+Parameter
+deferred: graph input 'Surface' (Audio Parameter) + a Delay/Mix node to crossfade between
+wet-concrete / gravel / metal-grate rather than hard-switching
+MS_GN_Whisper      wave=Stinger_Whisper        loop=False one_shot=True 
+Antagonist vocal family. One Wave Player, 6 dB down, fired by the director rather than by
+the On Play default -- which is why the meta sound exists at all instead of the director
+playing the raw wave.
+deferred: route the 4 voice lines through the meta sound instead of a raw SoundWave, so a
+whisper inherits the meta sound's attenuation and reverb send
+deferred: a Random node on pitch for the same line repeated without an identical edge
+MS_GN_Stinger      wave=Stinger_Jumpscare      loop=False one_shot=True 
+Stingers. The jumpscare is the loudest thing in the game and it is also the asset most
+likely to be re-picked; defaulting it to the real Stinger_Jumpscare that is already imported
+keeps the family playable today.
+deferred: one meta sound per stinger (Approach / Death / Jumpscare / Lose / Win_Dawn) so
+each can carry its own level and reverb send
+deferred: a Ramp node on the gain so a stinger can duck the music bed under it
+MS_GN_Ambience     wave=Rain_Bed_Heavy         loop=True  one_shot=False
+The looping family, and the only one built with bIsOneShot=False so the graph behaves as a
+bed rather than an event. Loop=True on the Wave Player's own Loop pin, Loop Duration left at
+its class default (negative == loop the whole wave, per MetasoundWavePlayerNode.cpp:33).
+This is the node the rain/wind wiring in stage 3b points at.
+deferred: blend Rain_Bed_Heavy / Wind_Bed_Low / Park_Ambience / Factory_RoomTone on an
+'Exteriority' Audio Parameter so one ambience asset serves all four levels
+deferred: LFO on the wind gain for gusting instead of the static Wind_Bed_Gusty wave
+[0.6] WRITE SURFACE  (dry run touches none of this)
+assets  /Game/Audio/Reverb  (9 reverb effects)
+/Game/Audio/Attenuation  (4 attenuations)
+/Game/Audio/MetaSound  (4 meta sounds)
+levels  L_FactoryNight, L_HomeDawn, L_ParkNight, L_TowerNight  (13 AAudioVolume actors, tagged AZ_)
+NOT written: Config/, Source/, any existing audio .uasset, any other script.
+Every actor is tagged 'AZ' and every asset is load-or-create, so a second run is a
+no-op rather than a duplicate. EditorAssetLibrary.delete_asset leaves the object
+RESIDENT and the next create_asset then refuses the name (three ingest bugs);
+nothing in this file deletes anything.
+==============================================================================
+RUNNING INSIDE THE EDITOR
+writes only /Game/Audio/Reverb, /Game/Audio/Attenuation, /Game/Audio/MetaSound and AAudioVolume actors in the four maps
+==============================================================================
+==============================================================================
+STAGE 0b  CENSUS OF WHAT IS ALREADY ON DISK  (read-only; creates nothing)
+==============================================================================
+reverbs         9 of  9 present  -> RE_GN_Park_Outdoor, RE_GN_Park_Gazebo, RE_GN_Factory_Hall, RE_GN_Factory_Bay, RE_GN_Tower_Shaft, RE_GN_Tower_Hall, RE_GN_Home_Room, RE_GN_Home_Bathroom, RE_GN_Home_Courtyard
+attenuations    4 of  4 present  -> ATT_GN_Park_Open, ATT_GN_Factory_Open, ATT_GN_Tower_Close, ATT_GN_Home_Close
+metasounds      0 of  4 present
+This run will REUSE all 13 existing assets and author what is missing.  EditorAssetLibrary.delete_asset is NOT reachable from this
+file: nothing here deletes, and load_or_create loads before it creates.
+==============================================================================
+STAGE 1  REVERB EFFECTS  ->  /Game/Audio/Reverb
+==============================================================================
+RE_GN_Park_Outdoor       reused   saved          decay 0.30 s  bypass off (set_editor_properties)
+OUTDOORS. The park has no roof and no close walls, so the physically honest answer is almost
+no reverb. This exists so that the InteriorSettings on the park volume has a coherent tail
+to duck into, and so a walk from under the gazebo out into the rain has something to leave
+behind. DecayTime 0.30 s is already generous for open ground; the audible effect is the
+duck, not the tail.
+RE_GN_Park_Gazebo        reused   saved          decay 0.80 s  bypass off (set_editor_properties)
+The gazebo is the one roofed space in the park. A hard roof over an open square gives a
+short, bright flutter rather than a smooth tail -- hence a relatively high ReflectionsGain
+and Density but a modest 0.80 s decay.
+RE_GN_Factory_Hall       reused   saved          decay 2.60 s  bypass off (set_editor_properties)
+Largest interior in the game (see FZ_Hall_Main). Hard, parallel, barely-absorbing surfaces
+-> a long metallic tail. AirAbsorptionGainHF is pulled down hard: a shed this size loses its
+top end within a few metres of travel, and that HF loss IS the factory's sound as much as
+the tail is.
+RE_GN_Factory_Bay        reused   saved          decay 1.90 s  bypass off (set_editor_properties)
+A tighter pocket of the same shed where SM_Duct_* and SM_Machine_* crowd the floor. Same
+material, less volume, so a shorter decay and more early reflection: the difference between
+'big empty hall' and 'clamped between ducts' has to be audible or the factory is one space
+instead of two.
+RE_GN_Tower_Shaft        reused   saved          decay 3.20 s  bypass off (set_editor_properties)
+The signature space of the game. A 5 x 5 x 13 m concrete shaft, 270..1600 cm per the audit,
+is a near-ideal flutter echo: every surface is parallel to every other one. Longest decay in
+the project, and DecayHFRatio is kept high because the ladders and deck rings are bare steel
+and return the top end.
+RE_GN_Tower_Hall         reused   saved          decay 1.60 s  bypass off (set_editor_properties)
+The audit calls the hall real brick geometry. Brick is porous enough to matter and small
+enough to matter -- this is the one interior in the tower that is NOT a flutter chamber, and
+the drop from 3.20 s to 1.60 s on walking out of the shaft is the single most important
+transition in the level's audio.
+RE_GN_Home_Room          reused   saved          decay 0.55 s  bypass off (set_editor_properties)
+A 1979 Khrushchyovka flat: plaster, paper, a bed, a samovar. Tiny rooms and very absorptive.
+0.55 s is the sound of a domestic interior at night -- you hear the room, not the tail. This
+is deliberately the opposite of the tower.
+RE_GN_Home_Bathroom      reused   saved          decay 0.95 s  bypass off (set_editor_properties)
+The one room in the flat that is SMALLER but MORE reverberant: H7 is 1.8 x 1.6 m of tile per
+gen_home.py:264, and tile does not absorb. Sabine would say this is the driest room in the
+flat; it audibly is the wettest. That inversion is the whole point of authoring the numbers
+by material and not by volume alone.
+RE_GN_Home_Courtyard     reused   saved          decay 0.35 s  bypass off (set_editor_properties)
+The finale opens into H0, a 14 x 11 m yard (gen_home.py:274). Outdoors again, so the same
+argument as the park: almost no tail, and the value of the zone is the boundary wall's
+single reflection, not a decay.
+==============================================================================
+STAGE 2  ATTENUATION  ->  /Game/Audio/Attenuation
+==============================================================================
+A reverb zone cannot carry attenuation in 5.8 (ReverbSettings.h:47-50 has no such
+field). It is a separate USoundAttenuation asset (SoundAttenuation.h:452) and is
+assigned per-SOUND. These four are authored so each space's sounds share a curve.
+WARN  ATT_GN_Park_Open.b_attenuate = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate')
+WARN  ATT_GN_Park_Open.b_spatialize = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_spatialize')
+WARN  ATT_GN_Park_Open.b_attenuate_with_lpf = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate_with_lpf')
+WARN  ATT_GN_Park_Open.falloff_distance = 6000.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'falloff_distance')
+WARN  ATT_GN_Park_Open.inner_radius = 600.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'inner_radius')
+ATT_GN_Park_Open         reused   saved          falloff 6000 cm, inner 600 cm
+Park is open ground: keep sounds audible across the whole 120 m span so a distant threat is
+still a threat, but do not let it be a HUD. 60 m natural rolloff.
+WARN  ATT_GN_Factory_Open.b_attenuate = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate')
+WARN  ATT_GN_Factory_Open.b_spatialize = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_spatialize')
+WARN  ATT_GN_Factory_Open.b_attenuate_with_lpf = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate_with_lpf')
+WARN  ATT_GN_Factory_Open.falloff_distance = 4500.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'falloff_distance')
+WARN  ATT_GN_Factory_Open.inner_radius = 400.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'inner_radius')
+ATT_GN_Factory_Open      reused   saved          falloff 4500 cm, inner 400 cm
+The factory hall is 60 m across. Machines need to be localisable but a machine on the far
+side of the hall must still be heard as a threat, not a memory.
+WARN  ATT_GN_Tower_Close.b_attenuate = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate')
+WARN  ATT_GN_Tower_Close.b_spatialize = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_spatialize')
+WARN  ATT_GN_Tower_Close.b_attenuate_with_lpf = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate_with_lpf')
+WARN  ATT_GN_Tower_Close.falloff_distance = 1800.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'falloff_distance')
+WARN  ATT_GN_Tower_Close.inner_radius = 250.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'inner_radius')
+ATT_GN_Tower_Close       reused   saved          falloff 1800 cm, inner 250 cm
+The tower shaft is 5 m across and 13 m tall. Sound here is close and immediate; a 60 m
+rolloff would make the ladder meaningless.
+WARN  ATT_GN_Home_Close.b_attenuate = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate')
+WARN  ATT_GN_Home_Close.b_spatialize = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_spatialize')
+WARN  ATT_GN_Home_Close.b_attenuate_with_lpf = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate_with_lpf')
+WARN  ATT_GN_Home_Close.falloff_distance = 900.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'falloff_distance')
+WARN  ATT_GN_Home_Close.inner_radius = 180.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'inner_radius')
+ATT_GN_Home_Close        reused   saved          falloff 900 cm, inner 180 cm
+The flat's largest room is 5.4 x 4.6 m (gen_home.py:266). 9 m rolloff. You are always close
+to the thing making the noise, and that is the point of a flat.
+==============================================================================
+STAGE 3  METASOUNDS  ->  /Game/Audio/MetaSound
+==============================================================================
+This stage uses unreal.MetaSoundBuilderSubsystem, which setup_metasound.py:52-59
+reported as NOT script-exposed. That report is wrong: ShouldExportClass
+(PyGenUtil.cpp:1771) is `IsScriptExposedClass || HasScriptExposedFields`, the
+subsystem carries BlueprintCallable members (MetasoundBuilderSubsystem.h:178+), and
+so it IS exported. The capability block below is the proof either way, read live.
+subsystem: MetaSoundBuilderSubsystem
+create_source_builder resolved to 'create_source_builder'
+MetasoundOutputAudioFormat: MISSING
+MetasoundOutputFormatInterfaces.h:15 is a bare UENUM() with no BlueprintType,
+and ShouldExportEnum (PyGenUtil.cpp:1795-1797) is a bare IsScriptExposedEnum
+with no OR clause, so the value cannot be NAMED from Python. The
+CreateSourceBuilder default is Mono (MetasoundBuilderSubsystem.h:188), which is
+what all four families want, so the argument is omitted unless the enum turns
+out to be exported -- and the run says which of the two happened.
+argument shape actually used:
+create_source_builder(builder_name, b_is_one_shot=...) -- b_is_one_shot BY
+NAME, because positional argument 2 is output_format, not b_is_one_shot. The
+four non-const-reference parameters in between (MetasoundBuilderSubsystem.h:184-187)
+are OUTPUT parameters and are absent from the Python input list (PyUtil.cpp:593-599).
+--- MS_GN_Footstep ---
+The surface family. Default wave is the wet-concrete set because the park is the first level
+and it is raining. A single Wave Player is the whole first graph; the six-variant randomiser
+is the documented next step.
+wave asset: Footstep_WetConcrete_01 -> SoundWave
+FAIL  STAGE 3 (metasounds) aborted with an unhandled TypeError: create_source_builder() 'b_is_one_shot' is an invalid keyword argument for this function
+==============================================================================
+STAGE 4  REVERB ZONES  ->  AAudioVolume actors in each level
+==============================================================================
+There is no AReverbZone in 5.8 (it was folded into AAudioVolume,
+Sound/AudioVolume.h:151-152) and FReverbSettings in 5.8 (Sound/ReverbSettings.h:
+47-50) has no bEnableInSpace, no Attenuation and no decay.  What it does have is
+bApplyReverb, ReverbEffect, ReverbPluginEffect, Volume and FadeTime, plus
+AAudioVolume's FInteriorSettings, which is the modern 'in space' behaviour.  That
+is what is authored below, and the decay lives in the UReverbEffect from stage 1.
+Every volume is tagged 'AZ' so a re-run finds and updates it instead of duplicating.
+9 of 9 reverb effects resolved to point the volumes at
+spawning through: EditorActorSubsystem
+--- L_ParkNight  (3 zone(s)) ---
+FAIL  L_ParkNight: could not open -- MissingAPI: load_map -- cannot open /Game/GrandpaNight/Maps/L_ParkNight, so its zones cannot be authored
+--- L_FactoryNight  (2 zone(s)) ---
+FAIL  L_FactoryNight: could not open -- MissingAPI: load_map -- cannot open /Game/GrandpaNight/Maps/L_FactoryNight, so its zones cannot be authored
+--- L_TowerNight  (3 zone(s)) ---
+FAIL  L_TowerNight: could not open -- MissingAPI: load_map -- cannot open /Game/GrandpaNight/Maps/L_TowerNight, so its zones cannot be authored
+--- L_HomeDawn  (5 zone(s)) ---
+FAIL  L_HomeDawn: could not open -- MissingAPI: load_map -- cannot open /Game/GrandpaNight/Maps/L_HomeDawn, so its zones cannot be authored
+0 of 13 zones authored.
+CAPABILITY REPORT
+AudioVolume                                    OK       unreal.AudioVolume
+EditorActorSubsystem                           OK       unreal.EditorActorSubsystem
+EditorActorSubsystem.spawn_actor_from_class    OK       unreal.EditorActorSubsystem.spawn_actor_from_class
+EditorAssetLibrary                             OK       unreal.EditorAssetLibrary
+EditorAssetLibrary.save_loaded_asset           OK       unreal.EditorAssetLibrary.save_loaded_asset
+MetaSoundBuilderSubsystem                      OK       unreal.MetaSoundBuilderSubsystem
+MetasoundOutputAudioFormat                     MISSING  bare UENUM() at MetasoundOutputFormatInterfaces.h:15; ShouldExportEnum PyGenUtil.cpp:1795-1797 has no OR clause. output_format OMITTED -> engine default Mono (MetasoundBuilderSubsystem.h:188)
+ReverbEffect                                   OK       unreal.ReverbEffect
+ReverbEffectFactory                            OK       unreal.ReverbEffectFactory
+SoundAttenuation                               OK       unreal.SoundAttenuation
+SoundAttenuationFactory                        OK       unreal.SoundAttenuationFactory
+get_editor_subsystem                           OK       unreal.get_editor_subsystem
+get_engine_subsystem                           OK       unreal.get_engine_subsystem
+REAL RUN COMPLETE  --  6.1 s, 21 warnings, 5 failures
+*** NOT CLEAN. The exit code is non-zero and the ledger lists every failure. ***
+ledger -> E:\GNight\_staging\build\author_audio_zones_ledger.json
+Error: Traceback (most recent call last):
+Error:   File "E:/GNight/_staging/build/author_audio_zones.py", line 2731, in <module>
+Error:     sys.exit(main(sys.argv[1:]))
+Error: SystemExit: 1
