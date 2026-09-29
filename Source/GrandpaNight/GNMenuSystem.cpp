@@ -1723,7 +1723,7 @@ bool UGNMenuSystem::SetScalar(EGNScalarKind Kind, float Value)
 
 	ApplyAndSaveSettings();
 
-	if (!Settings.DidLastApplyTakeEffect())
+	if (!Settings->DidLastApplyTakeEffect())
 	{
 		LogRefusal(EGNMenuAction::None, TEXT("scalar"), TEXT("apply-did-not-take-effect"));
 		return false;

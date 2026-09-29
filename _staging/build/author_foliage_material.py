@@ -310,7 +310,7 @@ TOTAL_SLOTS = len(TARGET_MESHES)          # 1 slot each -- measured below, not a
 # ============================================================================================
 # This is the ONLY switch that survives UE's argv mangling.  See the header, MODES.
 # Flip to "REAL" when the editor lane is free; pass --dry-run EXPLICITLY to go back to dry.
-MODE = "DRY"
+MODE = "REAL"
 
 # ============================================================================================
 # 1.  MEASURED SOURCE FACTS  --  the evidence the design decision rests on

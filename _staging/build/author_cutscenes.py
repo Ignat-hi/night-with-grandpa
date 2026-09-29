@@ -147,7 +147,7 @@ for _stream in ("stdout", "stderr"):
 # stray run can never author assets by accident.  main() also honours --real / --dry-run and the
 # GN_CUTSCENES_MODE environment variable; precedence is documented there.
 
-MODE = "DRY"
+MODE = "REAL"
 
 # ============================================================================================
 # PATHS

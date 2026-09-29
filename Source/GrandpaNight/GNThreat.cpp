@@ -329,6 +329,53 @@ static void GNLogNavRequest(const AActor& Threat, EGNThreatState State,
 }
 
 
+/** Projects a move destination onto the navmesh BEFORE the request is made.
+ *
+ *  AAIController::MoveToLocation does not do this for us. AIController.h's
+ *  bProjectDestinationToNavigation parameter defaults to FALSE, so the engine
+ *  hands the raw point straight to the pathfinder, and the query it builds
+ *  sets bRequireNavigableEndLocation(true) (NavigationSystemTypes.h:47). A
+ *  random Wander point therefore has to land on a polygon by luck, and it
+ *  usually does not: the walkable surface is eroded by the agent radius, with
+ *  walkableRadius = ceil(AgentRadius / CellSize) = ceil(44/38) = 2 voxels x
+ *  38 cm = 76 cm. Measured goals sat 50, 74, 105 and 113 cm outside it, which
+ *  is exactly the goal_nav_travel range in the failure logs, and every one of
+ *  those requests came back Failed.
+ *
+ *  GNNavProbeExtentCm is used deliberately instead of letting the engine do the
+ *  projection. The engine projects with INVALID_NAVEXTENT, which
+ *  NavigationSystem.cpp:2194 resolves to FNavDataConfig::DefaultQueryExtent, a
+ *  hardcoded (50, 50, 250) from NavigationTypes.h:17-18. 50 cm of horizontal
+ *  reach cannot reach a 105 cm goal, so flipping
+ *  bProjectDestinationToNavigation=true is NOT sufficient: measured live in
+ *  PIE it still returned Failed for 3 of 4 goals, while this projection
+ *  returned RequestSuccessful for 4 of 4 (_staging/nav_proof_report.txt).
+ *
+ *  @return false when nothing was within reach, in which case the caller must
+ *          issue NO request at all -- handing the path following component a
+ *          hopeless request is the failure the Retreat branch already
+ *          documents (see UpdateMovement). */
+static bool GNProjectMoveDestination(const AActor& Threat, const FVector& Desired,
+	FVector& OutDestination)
+{
+	UNavigationSystemV1* const NavSys = UNavigationSystemV1::GetCurrent(Threat.GetWorld());
+	if (!NavSys)
+	{
+		return false;
+	}
+
+	FNavLocation Projected;
+	if (!NavSys->ProjectPointToNavigation(Desired, Projected,
+		FVector(GNNavProbeExtentCm, GNNavProbeExtentCm, GNNavProbeExtentCm)))
+	{
+		return false;
+	}
+
+	OutDestination = Projected.Location;
+	return true;
+}
+
+
 AGNThreat::AGNThreat()
 {
 	PrimaryActorTick.bCanEverTick = true;
@@ -1081,11 +1128,22 @@ void AGNThreat::UpdateMovement(float DeltaSeconds)
 			RandStream.FRandRange(-WanderRadius, WanderRadius),
 			RandStream.FRandRange(-WanderRadius, WanderRadius),
 			0.0f);
-		// The result is captured as an argument, so the request is issued exactly
-		// once, at exactly the same point in the frame as before — this observes
-		// the call, it does not add one.
-		GNLogNavRequest(*this, State, AIC->MoveToLocation(RandPoint, -1.0f),
-			RandPoint, -1.0f, GNNavProbeExtentCm);
+
+		// Projected, not raw: this random point is off the walkable surface
+		// almost every time, and an unprojected goal cannot be pathed to. See
+		// GNProjectMoveDestination for the whole chain, and for why the engine's
+		// own bProjectDestinationToNavigation flag is not enough.
+		FVector Destination;
+		if (GNProjectMoveDestination(*this, RandPoint, Destination))
+		{
+			// The result is captured as an argument, so the request is issued exactly
+			// once, at exactly the same point in the frame as before — this observes
+			// the call, it does not add one.
+			GNLogNavRequest(*this, State, AIC->MoveToLocation(Destination, -1.0f),
+				Destination, -1.0f, GNNavProbeExtentCm);
+		}
+		// Otherwise issue nothing and keep whatever the path following component
+		// already had, rather than restarting a move that cannot be planned.
 		break;
 	}
 
@@ -1096,8 +1154,14 @@ void AGNThreat::UpdateMovement(float DeltaSeconds)
 		// gone idle. Re-issuing every frame deleted that pause.
 		if (bMoveIdle && bHasNoiseLocation)
 		{
-			GNLogNavRequest(*this, State, AIC->MoveToLocation(LastKnownNoiseLocation, StalkAcceptanceRadius),
-				LastKnownNoiseLocation, StalkAcceptanceRadius, GNNavProbeExtentCm);
+			// Projected for the same reason Wander is: a noise location can land
+			// inside a prop, and an unprojectable goal fails the path query.
+			FVector Destination;
+			if (GNProjectMoveDestination(*this, LastKnownNoiseLocation, Destination))
+			{
+				GNLogNavRequest(*this, State, AIC->MoveToLocation(Destination, StalkAcceptanceRadius),
+					Destination, StalkAcceptanceRadius, GNNavProbeExtentCm);
+			}
 		}
 		break;
 
@@ -1109,9 +1173,16 @@ void AGNThreat::UpdateMovement(float DeltaSeconds)
 		// distance, so a charge that reaches its destination ends the night.
 		if (bMoveIdle && Player)
 		{
+			// Projected like the other two states. A player capsule centre is a
+			// valid point to aim at, but the acceptance radius is AttackDistance,
+			// so the goal must still be a polygon the pathfinder can end on.
 			const FVector PlayerLoc = Player->GetActorLocation();
-			GNLogNavRequest(*this, State, AIC->MoveToLocation(PlayerLoc, AttackDistance),
-				PlayerLoc, AttackDistance, GNNavProbeExtentCm);
+			FVector Destination;
+			if (GNProjectMoveDestination(*this, PlayerLoc, Destination))
+			{
+				GNLogNavRequest(*this, State, AIC->MoveToLocation(Destination, AttackDistance),
+					Destination, AttackDistance, GNNavProbeExtentCm);
+			}
 		}
 		break;
 

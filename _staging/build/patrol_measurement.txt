@@ -1,0 +1,109 @@
+PATROL MEASUREMENT -- read-only, changes no asset
+map=/Game/GrandpaNight/Maps/L_ParkNight  duration=60s  period=0.25s
+=== REFLECTION PROBE (expectation only -- see the note in the source) ===
+  class-level hasattr() is UNRELIABLE in UE Python and is reported below
+  for completeness only. The authoritative reading is the per-sample call.
+  unreal.AIController.GetMoveStatus                  class_attr=False   UFUNCTION(BlueprintCallable) -> the path-following status
+  unreal.AIController.HasPartialPath                 class_attr=False   UFUNCTION(BlueprintCallable) -> path-reaches-destination proxy
+  unreal.AIController.GetPathFollowingComponent      class_attr=False   UFUNCTION(BlueprintCallable)
+  unreal.AIController.GetStatus                      class_attr=False   PathFollowingComponent.h INLINE -> genuinely NOT reflected
+  unreal.AIController.GetStatusDesc                  class_attr=False   no UFUNCTION -> genuinely NOT reflected
+  unreal.AIController.HasValidPath                   class_attr=False   PathFollowingComponent.h INLINE -> genuinely NOT reflected
+
+=== LOADING MAP ===
+  load_map(/Game/GrandpaNight/Maps/L_ParkNight) -> <Object '/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight' (0x000000025A647E00) Class 'World'>
+
+=== STARTING PIE ===
+  LevelEditorSubsystem play-ish methods: ['editor_play_simulate', 'editor_request_begin_play', 'editor_request_end_play', 'is_in_play_in_editor']
+  UnrealEdSubsystem: module 'unreal' has no attribute 'UnrealEdSubsystem'
+  using unreal.EditorLevelLibrary.editor_play_simulate()
+  PIE start call returned
+  pie_world -> L_ParkNight
+
+=== DOES THE PIE WORLD TICK WHILE THIS SCRIPT BLOCKS? ===
+  world time before sleep = 0.0
+  world time after  3.0s = 0.0
+  WORLD IS ADVANCING: False  (delta=0.0)
+  *** WORLD DOES NOT TICK. A blocking loop would measure a frozen
+  *** world and every position would be identical BY CONSTRUCTION.
+  *** Any 'x range = 0' produced that way is an ARTIFACT of the
+  *** measurement, not evidence about the bug. Reported as such.
+
+=== SAMPLING (blocking, 60 s) ===
+  found pawn: BP_Threat_C_0  class=BP_Threat_C
+  t=   7.4s  {"n": 0, "t": 7.39, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=   9.9s  {"n": 10, "t": 9.89, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  12.4s  {"n": 20, "t": 12.4, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  14.9s  {"n": 30, "t": 14.9, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  17.4s  {"n": 40, "t": 17.41, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  19.9s  {"n": 50, "t": 19.91, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  22.4s  {"n": 60, "t": 22.41, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  24.9s  {"n": 70, "t": 24.92, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  27.4s  {"n": 80, "t": 27.42, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  29.9s  {"n": 90, "t": 29.93, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  32.4s  {"n": 100, "t": 32.43, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  34.9s  {"n": 110, "t": 34.93, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  37.4s  {"n": 120, "t": 37.44, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  39.9s  {"n": 130, "t": 39.94, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  42.4s  {"n": 140, "t": 42.44, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  45.0s  {"n": 150, "t": 44.95, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  47.5s  {"n": 160, "t": 47.45, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  50.0s  {"n": 170, "t": 49.96, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  52.5s  {"n": 180, "t": 52.46, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  55.0s  {"n": 190, "t": 54.96, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  57.5s  {"n": 200, "t": 57.47, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  60.0s  {"n": 210, "t": 59.97, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  62.5s  {"n": 220, "t": 62.47, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  t=  65.0s  {"n": 230, "t": 64.98, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  collected 240 samples
+
+=== RESULT ===
+samples collected: 240 over 60 s
+samples with a position: 240
+x range = 0.0 cm   (min 0.0  max 0.0)
+y range = 0.0 cm   (min 0.0  max 0.0)
+z range = 0.0 cm   (min 96.0  max 96.0)
+max distance from start = 0.0 cm
+START  x=0.0 y=0.0 z=96.0
+END    x=0.0 y=0.0 z=96.0
+cumulative path length walked = 0.0 cm
+
+--- PATH FOLLOWING (the decisive measurement) ---
+GetMoveStatus() histogram          : {}
+  (0=Idle 1=Waiting 2=Paused 3=Moving -- verify against EPathFollowingStatus)
+HasPartialPath() histogram         : {}
+HasPathFollowingComponent histogram: {}
+pfc exposes get_status()           : {}
+pfc exposes has_valid_path()       : {}
+
+--- FLOOR HIT (the third measurement) ---
+CurrentFloor.bWalkableFloor        : {}
+CurrentFloor.LineDist histogram    : {}
+
+--- SAMPLE ERRORS (if any) ---
+  err_ctrl: {"no controller": 240}
+
+--- first 12 raw samples ---
+  {"n": 0, "t": 7.39, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  {"n": 1, "t": 7.64, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  {"n": 2, "t": 7.89, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  {"n": 3, "t": 8.14, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  {"n": 4, "t": 8.39, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  {"n": 5, "t": 8.64, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  {"n": 6, "t": 8.89, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  {"n": 7, "t": 9.14, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  {"n": 8, "t": 9.39, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  {"n": 9, "t": 9.64, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  {"n": 10, "t": 9.89, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  {"n": 11, "t": 10.14, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+--- last 6 raw samples ---
+  {"n": 234, "t": 65.98, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  {"n": 235, "t": 66.23, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  {"n": 236, "t": 66.48, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  {"n": 237, "t": 66.73, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  {"n": 238, "t": 66.98, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+  {"n": 239, "t": 67.23, "x": 0.0, "y": 0.0, "z": 96.0, "err_ctrl": "no controller"}
+
+--- VERDICT ON THE TWO HYPOTHESES ---
+  INCONCLUSIVE -- read the histograms above; neither (A) nor (B) matched cleanly.
+  bWalkableFloor histogram: {}

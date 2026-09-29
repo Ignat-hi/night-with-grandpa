@@ -629,14 +629,32 @@ public:
 	void OnMenuHidden();
 
 	/** A request was refused. The reason is in the [GNLog] line, not here, for
-	 *  the same reason FGNSettingsRow::Label is empty. */
+	 *  the same reason FGNSettingsRow::Label is empty.
+	 *
+	 *  ⛔ CONST IS LOAD-BEARING, and it is not decoration. This event reports to
+	 *  the Blueprint layer and mutates nothing in this object, so it is a
+	 *  logically const operation. LogRefusal is const (:694) because it is
+	 *  called from DescribeSetting and DescribeScalar, which MUST stay const
+	 *  because they are BlueprintPure queries. If this event were non-const,
+	 *  the whole chain would have to lose const to fire a notification, which
+	 *  is backwards: a refusal has to be reportable from a pure query. */
 	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Menu")
-	void OnActionRefused(EGNMenuAction RefusedAction);
+	void OnActionRefused(EGNMenuAction RefusedAction) const;
 
 	/** A widget was put on screen. Fires even for the null widget, so a
-	 *  Blueprint can run its own "nothing is presented" state. */
+	 *  Blueprint can run its own "nothing is presented" state.
+	 *
+	 *  ⛔ The parameter is InWidget, NOT PresentedWidget, and the name is load-
+	 *  bearing. UHT copies the declared parameter name verbatim into the
+	 *  generated definition (GNMenuSystem.gen.cpp:2494), so a parameter named
+	 *  PresentedWidget shadows the private state member of the same name (:752)
+	 *  INSIDE generated code that this file cannot annotate, which MSVC rejects
+	 *  with C4458. InWidget is also this class's own convention for an inbound
+	 *  argument (see PresentScreen at :502). Renaming a BlueprintImplementableEvent
+	 *  parameter is invisible to Blueprint: a graph binds by position and type,
+	 *  not by parameter name. */
 	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Menu")
-	void OnScreenPresented(UUserWidget* PresentedWidget);
+	void OnScreenPresented(UUserWidget* InWidget);
 
 private:
 	// ---------------------------------------------------------------------

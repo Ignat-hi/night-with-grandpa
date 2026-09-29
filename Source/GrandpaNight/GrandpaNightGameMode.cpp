@@ -409,19 +409,47 @@ void AGrandpaNightGameMode::ProjectAdoptedThreatOntoNavMesh(AGNThreat& InThreat)
 		return;
 	}
 
+	// GetActorLocation() on an ACharacter is the capsule CENTRE, not the feet,
+	// while Projected is a point ON the polygon's surface. Setting the actor
+	// there buries him: with InitCapsuleSize(44, 96) (GNThreat.cpp:336) the
+	// capsule bottom lands 96 cm BELOW the floor, and bCanWalkOffLedges=false
+	// (GNThreat.cpp:356) then forbids moving off a floor he does not have.
+	//
+	// MEASURED, in a live PIE session, on the 2026-09-29 build: four
+	// MoveToLocation requests each returned RequestSuccessful and Grandpa
+	// travelled 0 cm, because he was embedded. Raising him by the capsule half
+	// height and re-issuing made him walk 2265 cm on his own Wander legs
+	// (_staging/nav_proof_report.txt, arms C and D). The requests were never
+	// the problem; he simply could not take a step.
+	//
+	// Read the half height from the actor rather than hardcoding 96, so a
+	// change to InitCapsuleSize cannot silently reintroduce the burial.
+	//
+	// NOT the same thing as clearance, and an offset was tried and removed: a
+	// 5 cm lift here is entirely consumed by falling on the first tick, and
+	// measured resting heights came out identical with and without it (bottom at
+	// Z=17.1 against a polygon at Z=20, _staging/nav_patrol_report.txt). The
+	// residual few centimetres of resting penetration is a floor problem, not a
+	// placement problem, and is handled by bAlwaysCheckForFloor in the
+	// AGNThreat constructor rather than by guessing a number here.
+	const float CapsuleHalfHeight = InThreat.GetSimpleCollisionHalfHeight();
+	const FVector StandingLocation(Projected.X, Projected.Y, Projected.Z + CapsuleHalfHeight);
+
 	// Same rule as before, and the actor is still only MOVED when the projection
 	// actually landed somewhere: SetActorLocation on an adopted, level-authored
 	// actor with an identical target is a needless physics notification.
-	const bool bMoved = !Projected.Equals(Requested);
+	const bool bMoved = !StandingLocation.Equals(Requested);
 	if (bMoved)
 	{
-		InThreat.SetActorLocation(Projected, /*bSweep*/ false, nullptr, ETeleportType::TeleportPhysics);
+		InThreat.SetActorLocation(StandingLocation, /*bSweep*/ false, nullptr, ETeleportType::TeleportPhysics);
 	}
 
 	UE_LOG(LogGNLog, Log,
-		TEXT("[GNLog] threat nav projection threat='%s' requested=(%.0f,%.0f,%.0f) projected=(%.0f,%.0f,%.0f) moved=%d rung=%d searched_extent=%.0fcm travelled=%.0fcm%s"),
+		TEXT("[GNLog] threat nav projection threat='%s' requested=(%.0f,%.0f,%.0f) projected=(%.0f,%.0f,%.0f) standing=(%.0f,%.0f,%.0f) capsule_half_height=%.0fcm moved=%d rung=%d searched_extent=%.0fcm travelled=%.0fcm%s"),
 		*InThreat.GetName(), Requested.X, Requested.Y, Requested.Z,
-		Projected.X, Projected.Y, Projected.Z, bMoved ? 1 : 0,
+		Projected.X, Projected.Y, Projected.Z,
+		StandingLocation.X, StandingLocation.Y, StandingLocation.Z, CapsuleHalfHeight,
+		bMoved ? 1 : 0,
 		LandedRung, ExtentLadder[LandedRung], FVector::Dist(Requested, Projected),
 		// rung 0 is the healthy case and says nothing more; any later rung means
 		// the level placed him somewhere navigation does not cover, which the log

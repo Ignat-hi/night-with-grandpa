@@ -1253,6 +1253,33 @@ protected:
 	mutable bool bLossyTierImportedCached = false;
 	mutable bool bLossyTierImportedCacheValid = false;
 
+	// ⛔ PUBLIC FROM HERE TO THE END OF THE CLASS, and that is the point of it.
+	//
+	// The whole audio surface below is UFUNCTION(BlueprintCallable/BlueprintPure),
+	// which means it is *meant* to be reachable — a UFUNCTION under `protected`
+	// is invisible to Blueprint, so accessibility is not a stylistic choice here,
+	// it is the difference between a working menu row and a dead one.
+	// UGNMenuSystem reads MasterLoudness, the quality tier and the nits bounds
+	// from this class and cannot bind a single one of them while this section is
+	// protected; see GNMenuSystem.h:86-100, which documents this gap and states
+	// that closing it is the ONLY change that file needs.
+	//
+	// SCOPE, verified rather than assumed: the two members above
+	// (bLossyTierImportedCached / bLossyTierImportedCacheValid) stay protected —
+	// they are the tier-query cache and nothing outside should touch them. What
+	// this specifier newly exposes is: SetMasterLoudnessDb, GetMasterLoudnessDb,
+	// GetMasterLoudnessGain, ApplyMasterLoudness, the entire EGN_AudioQuality API
+	// (SetAudioQuality, GetAudioQuality, GetAppliedAudioQuality,
+	// ApplyAudioQuality, IsAudioQualitySelectable, IsAudioQualityCodecRuntimeSelectable,
+	// IsLossyAudioTierImported, GetLosslessAudioRoot, GetLossyAudioRoot,
+	// ResolveAudioTierWave, ApplyAudioQualityToComponent), the NoteAudioTierMiss
+	// log helper, and the four nits-bounds constants. NoteAudioTierMiss is the one
+	// non-UFUNCTION name in the set; it is a logging helper, so exposing it is
+	// harmless, and it is left in place rather than split off with a second
+	// specifier, because a second `protected:` would have to be maintained by
+	// hand and would rot the first time a function was added below it.
+	public:
+
 	/** Set and immediately apply master loudness. Clamped to -60..+12 dB.
 	 *  Unlike the graphics setters this one has a side effect, because a volume
 	 *  slider that needs a separate "apply" press feels broken. */

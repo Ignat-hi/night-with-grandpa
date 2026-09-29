@@ -3,7 +3,7 @@
   "preflight": {
     "maps": {
       "L_ParkNight": {
-        "bytes": 191515,
+        "bytes": 191663,
         "meshes": [
           "SM_Barrel_01",
           "SM_Carousel",
@@ -109,7 +109,7 @@
         ]
       },
       "L_TowerNight": {
-        "bytes": 114544,
+        "bytes": 131719,
         "meshes": [
           "SM_TowerBridge",
           "SM_TowerDecks",
@@ -123,9 +123,8 @@
           "SM_TowerWindow",
           "SM_TowerWindow_Glass",
           "SM_Tower_Ground",
-          "SM_Tower_Ground_W3",
           "SM_Tower_ShaftShell",
-          "SM_Tower_ShaftShell_W3",
+          "SM_Tower_ShaftShell_V2",
           "SM_Tower_Tank",
           "SM_WindowGlowPlane"
         ]
@@ -194,7 +193,7 @@
       "rt60": 0.3,
       "alpha": 0.035,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Park_Outdoor.RE_GN_Park_Outdoor' (0x00000001A7ECFC70) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Park_Outdoor.RE_GN_Park_Outdoor' (0x00000002DD272300) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Park_Gazebo",
@@ -205,7 +204,7 @@
       "rt60": 0.8,
       "alpha": 0.09,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Park_Gazebo.RE_GN_Park_Gazebo' (0x000000019FF7FAB0) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Park_Gazebo.RE_GN_Park_Gazebo' (0x00000002DD277460) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Factory_Hall",
@@ -216,7 +215,7 @@
       "rt60": 2.6,
       "alpha": 0.055,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Factory_Hall.RE_GN_Factory_Hall' (0x00000001AB362760) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Factory_Hall.RE_GN_Factory_Hall' (0x00000002DD277540) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Factory_Bay",
@@ -227,7 +226,7 @@
       "rt60": 1.9,
       "alpha": 0.07,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Factory_Bay.RE_GN_Factory_Bay' (0x00000001AB3679A0) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Factory_Bay.RE_GN_Factory_Bay' (0x00000002DD2774D0) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Tower_Shaft",
@@ -238,7 +237,7 @@
       "rt60": 3.2,
       "alpha": 0.05,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Tower_Shaft.RE_GN_Tower_Shaft' (0x00000001AB360A10) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Tower_Shaft.RE_GN_Tower_Shaft' (0x00000002DD271F10) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Tower_Hall",
@@ -249,7 +248,7 @@
       "rt60": 1.6,
       "alpha": 0.085,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Tower_Hall.RE_GN_Tower_Hall' (0x00000001AB366C80) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Tower_Hall.RE_GN_Tower_Hall' (0x00000002DD277C40) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Home_Room",
@@ -260,7 +259,7 @@
       "rt60": 0.55,
       "alpha": 0.22,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Room.RE_GN_Home_Room' (0x00000001AB3678C0) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Room.RE_GN_Home_Room' (0x00000002DD275FD0) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Home_Bathroom",
@@ -271,7 +270,7 @@
       "rt60": 0.95,
       "alpha": 0.1,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Bathroom.RE_GN_Home_Bathroom' (0x00000001AB366350) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Bathroom.RE_GN_Home_Bathroom' (0x00000002DD2789D0) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Home_Courtyard",
@@ -282,7 +281,7 @@
       "rt60": 0.35,
       "alpha": 0.03,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Courtyard.RE_GN_Home_Courtyard' (0x00000001AB368AB0) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Courtyard.RE_GN_Home_Courtyard' (0x00000002DD2779A0) Class 'ReverbEffect'>"
     }
   ],
   "attenuations": [
@@ -315,7 +314,92 @@
       "inner_cm": 180.0
     }
   ],
-  "metasounds": [],
+  "metasounds": [
+    {
+      "name": "MS_GN_Footstep",
+      "wave": "Footstep_WetConcrete_01",
+      "loop": false,
+      "one_shot": true,
+      "graph": "",
+      "nodes": [
+        "On Play (root trigger, created by CreateSourceBuilder)"
+      ],
+      "problems": [
+        "add_node_by_class_name({UE, 'Wave Player', Mono}) returned (<Struct 'MetaSoundNodeHandle' (0x00000001FFBC6520) {}>, <MetaSoundBuilderResult.SUCCEEDED: 0>). The registered name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this build, add_node_by_class_name will fail here and nowhere else will say why."
+      ],
+      "wave_path": "/Game/Audio/SFX/Footstep_WetConcrete_01",
+      "returns": {
+        "builder": "MetaSoundSourceBuilder",
+        "on_play": null,
+        "on_finished": null,
+        "audio_out_inputs": 0,
+        "out_result": "None"
+      }
+    },
+    {
+      "name": "MS_GN_Whisper",
+      "wave": "Stinger_Whisper",
+      "loop": false,
+      "one_shot": true,
+      "graph": "",
+      "nodes": [
+        "On Play (root trigger, created by CreateSourceBuilder)"
+      ],
+      "problems": [
+        "add_node_by_class_name({UE, 'Wave Player', Mono}) returned (<Struct 'MetaSoundNodeHandle' (0x00000001FFBC6320) {}>, <MetaSoundBuilderResult.SUCCEEDED: 0>). The registered name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this build, add_node_by_class_name will fail here and nowhere else will say why."
+      ],
+      "wave_path": "/Game/Audio/SFX/Stinger_Whisper",
+      "returns": {
+        "builder": "MetaSoundSourceBuilder",
+        "on_play": null,
+        "on_finished": null,
+        "audio_out_inputs": 0,
+        "out_result": "None"
+      }
+    },
+    {
+      "name": "MS_GN_Stinger",
+      "wave": "Stinger_Jumpscare",
+      "loop": false,
+      "one_shot": true,
+      "graph": "",
+      "nodes": [
+        "On Play (root trigger, created by CreateSourceBuilder)"
+      ],
+      "problems": [
+        "add_node_by_class_name({UE, 'Wave Player', Mono}) returned (<Struct 'MetaSoundNodeHandle' (0x00000001FFBC5FD0) {}>, <MetaSoundBuilderResult.SUCCEEDED: 0>). The registered name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this build, add_node_by_class_name will fail here and nowhere else will say why."
+      ],
+      "wave_path": "/Game/Audio/SFX/Stinger_Jumpscare",
+      "returns": {
+        "builder": "MetaSoundSourceBuilder",
+        "on_play": null,
+        "on_finished": null,
+        "audio_out_inputs": 0,
+        "out_result": "None"
+      }
+    },
+    {
+      "name": "MS_GN_Ambience",
+      "wave": "Rain_Bed_Heavy",
+      "loop": true,
+      "one_shot": false,
+      "graph": "",
+      "nodes": [
+        "On Play (root trigger, created by CreateSourceBuilder)"
+      ],
+      "problems": [
+        "add_node_by_class_name({UE, 'Wave Player', Mono}) returned (<Struct 'MetaSoundNodeHandle' (0x00000001FFBC5630) {}>, <MetaSoundBuilderResult.SUCCEEDED: 0>). The registered name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this build, add_node_by_class_name will fail here and nowhere else will say why."
+      ],
+      "wave_path": "/Game/Audio/SFX/Rain_Bed_Heavy",
+      "returns": {
+        "builder": "MetaSoundSourceBuilder",
+        "on_play": null,
+        "on_finished": null,
+        "audio_out_inputs": 0,
+        "out_result": "None"
+      }
+    }
+  ],
   "zones": [],
   "loops": [],
   "capabilities": {
@@ -351,17 +435,41 @@
       "OK",
       "unreal.get_engine_subsystem"
     ],
+    "out-handle:FMetaSoundBuilderNodeOutputHandle": [
+      "OK",
+      "unreal.MetaSoundBuilderNodeOutputHandle"
+    ],
+    "out-handle:FMetaSoundBuilderNodeInputHandle": [
+      "OK",
+      "unreal.MetaSoundBuilderNodeInputHandle"
+    ],
+    "out-handle:TArray<FMetaSoundBuilderNodeInputHandle>": [
+      "OK",
+      "unreal.MetaSoundBuilderNodeInputHandle"
+    ],
+    "out-handle:EMetaSoundBuilderResult": [
+      "OK",
+      "unreal.MetaSoundBuilderResult"
+    ],
     "MetasoundOutputAudioFormat": [
       "MISSING",
       "bare UENUM() at MetasoundOutputFormatInterfaces.h:15; ShouldExportEnum PyGenUtil.cpp:1795-1797 has no OR clause. output_format OMITTED -> engine default Mono (MetasoundBuilderSubsystem.h:188)"
+    ],
+    "create_source_builder.one-shot keyword": [
+      "OK",
+      "'is_one_shot'  [read out of the callable's own docstring]"
+    ],
+    "MetasoundFrontendClassName": [
+      "OK",
+      "unreal.MetasoundFrontendClassName"
     ],
     "AudioVolume": [
       "OK",
       "unreal.AudioVolume"
     ],
-    "EditorActorSubsystem": [
+    "EditorSubsystem:EditorActorSubsystem": [
       "OK",
-      "unreal.EditorActorSubsystem"
+      "unreal.EditorActorSubsystem -> INSTANCE via get_editor_subsystem  [Editor/UnrealEd/Public/Subsystems/EditorActorSubsystem.h -- the header IS under UnrealEd/Public/Subsystems/, unlike LevelEditorSubsystem.h which is under Editor/LevelEditor/Public/]"
     ],
     "get_editor_subsystem": [
       "OK",
@@ -369,7 +477,31 @@
     ],
     "EditorActorSubsystem.spawn_actor_from_class": [
       "OK",
-      "unreal.EditorActorSubsystem.spawn_actor_from_class"
+      "unreal.EditorActorSubsystem.spawn_actor_from_class on an INSTANCE (bound-method)"
+    ],
+    "EditorSubsystem:LevelEditorSubsystem": [
+      "OK",
+      "unreal.LevelEditorSubsystem -> INSTANCE via get_editor_subsystem  [Editor/LevelEditor/Public/LevelEditorSubsystem.h -- NOT under UnrealEd/Public/Subsystems/]"
+    ],
+    "LevelEditorSubsystem.load_level": [
+      "OK",
+      "unreal.LevelEditorSubsystem.load_level on an INSTANCE (bound-method)"
+    ],
+    "EditorActorSubsystem.get_all_level_actors": [
+      "OK",
+      "unreal.EditorActorSubsystem.get_all_level_actors on an INSTANCE (bound-method)"
+    ],
+    "Vector": [
+      "OK",
+      "unreal.Vector"
+    ],
+    "Rotator": [
+      "OK",
+      "unreal.Rotator"
+    ],
+    "LevelEditorSubsystem.save_current_level": [
+      "OK",
+      "unreal.LevelEditorSubsystem.save_current_level on an INSTANCE (bound-method)"
     ]
   },
   "warnings": [
@@ -399,12 +531,25 @@
     "mode REAL, from the MODE constant in this file."
   ],
   "failures": [
-    "STAGE 3 (metasounds) aborted with an unhandled TypeError: create_source_builder() 'b_is_one_shot' is an invalid keyword argument for this function",
-    "L_ParkNight: could not open -- MissingAPI: load_map -- cannot open /Game/GrandpaNight/Maps/L_ParkNight, so its zones cannot be authored",
-    "L_FactoryNight: could not open -- MissingAPI: load_map -- cannot open /Game/GrandpaNight/Maps/L_FactoryNight, so its zones cannot be authored",
-    "L_TowerNight: could not open -- MissingAPI: load_map -- cannot open /Game/GrandpaNight/Maps/L_TowerNight, so its zones cannot be authored",
-    "L_HomeDawn: could not open -- MissingAPI: load_map -- cannot open /Game/GrandpaNight/Maps/L_HomeDawn, so its zones cannot be authored"
+    "METASOUND MS_GN_Footstep: add_node_by_class_name({UE, 'Wave Player', Mono}) returned (<Struct 'MetaSoundNodeHandle' (0x00000001FFBC6520) {}>, <MetaSoundBuilderResult.SUCCEEDED: 0>). The registered name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this build, add_node_by_class_name will fail here and nowhere else will say why.",
+    "METASOUND MS_GN_Whisper: add_node_by_class_name({UE, 'Wave Player', Mono}) returned (<Struct 'MetaSoundNodeHandle' (0x00000001FFBC6320) {}>, <MetaSoundBuilderResult.SUCCEEDED: 0>). The registered name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this build, add_node_by_class_name will fail here and nowhere else will say why.",
+    "METASOUND MS_GN_Stinger: add_node_by_class_name({UE, 'Wave Player', Mono}) returned (<Struct 'MetaSoundNodeHandle' (0x00000001FFBC5FD0) {}>, <MetaSoundBuilderResult.SUCCEEDED: 0>). The registered name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this build, add_node_by_class_name will fail here and nowhere else will say why.",
+    "METASOUND MS_GN_Ambience: add_node_by_class_name({UE, 'Wave Player', Mono}) returned (<Struct 'MetaSoundNodeHandle' (0x00000001FFBC5630) {}>, <MetaSoundBuilderResult.SUCCEEDED: 0>). The registered name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this build, add_node_by_class_name will fail here and nowhere else will say why.",
+    "only 0 of 4 MetaSound families built a real graph; see the DEFERRED lines above. Outcome 12's MetaSound half is NOT met by this run.",
+    "PZ_Open_Ground: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
+    "PZ_Gazebo: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
+    "PZ_Carousel: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
+    "FZ_Hall_Main: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
+    "FZ_Duct_Bay: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
+    "TZ_PumpHall: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
+    "TZ_Shaft: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
+    "TZ_DeckRing: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
+    "HZ_H4_MainRoom: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
+    "HZ_H5_Bedroom: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
+    "HZ_H2_Corridor: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
+    "HZ_H7_Bathroom: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
+    "HZ_H0_Courtyard: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'"
   ],
   "warnings_count": 21,
-  "failures_count": 5
+  "failures_count": 18
 }
