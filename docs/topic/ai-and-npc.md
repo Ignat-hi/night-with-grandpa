@@ -242,8 +242,13 @@ working** in UE 5.8 — the value lives on the `SingleNodeInstance`, and
 `USkeletalMeshComponent::SetAnimation()` writes it there. **Never cite `animToPlay` as
 evidence of anything.** Any future diagnosis that trusts that field is reading noise.
 
-⚠ One log line exists and is a **test artifact**, not gameplay: `NightWithGrandpa.log:4215-4217`
-is the only `threat anim` evidence ever produced, and it came from a harness probe.
+⚠ 🚨 **`NightWithGrandpa.log:4215-4217` cannot be cited — it does not exist as a reachable
+range** (that log was 3646 lines on 29.09; it has never reached 4215), and `live='None'`
+appears in **0 of the 13** logs in `Saved\Logs\`. That claim, and the "it came from a harness
+probe" reading built on it, are **`UNVERIFIED`**. **The real, citable animation evidence is
+`NightWithGrandpa_2.log:3304`** — `threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle'
+looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'` — the only `threat anim
+play` line in the retained set, and its `live=` **is** populated.
 
 **Consequence for the plan:** the highest-value next action is not a code change. It is **one
 PIE session** with the already-built instrumentation live. The runtime-only suspects the

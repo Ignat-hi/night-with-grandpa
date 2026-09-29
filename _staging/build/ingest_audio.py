@@ -244,6 +244,26 @@ AUDIO_VOICE = os.path.join(PROJECT, "Audio", "Voice")
 # The C++ file is READ, never written. It is the authority for the clip table.
 CLIP_TABLE_CPP = os.path.join(PROJECT, "Source", "GrandpaNight", "GNAudioDirector.cpp")
 
+# MODE -- LOAD-BEARING, NOT COSMETIC
+#
+# This script imports 61 SoundWave assets into /Game/Audio and /Game/Audio_Lossy.
+# The switch that decides whether to do that must be one that actually arrives.
+#
+# It did not.  Until now the ONLY write switch was the --execute flag, and under
+# Tools > Execute Python Script... (equivalently -ExecutePythonScript=<file>) UE
+# forwards NEITHER trailing command-line arguments NOR the environment block into
+# the script's process.  sys.argv there is Unreal's own command line, so
+# --execute is never present and the import could not be requested that way at
+# all -- while a bare argparse.parse_args() on UE's tokens raised and exited 2.
+# Neither outcome is a working interface.
+#
+# The constant is the only channel that reliably arrives, and DRY is the default,
+# so forgetting to set it means "import nothing", never "import everything".
+# Set MODE = "REAL" for a real import.  The --execute flag is still honoured for
+# standalone use, but it can no longer ALONE authorise a write under the editor.
+# Same convention as setup_rain.py, setup_cloak_cloth.py, rebuild_physics.py.
+MODE = "DRY"
+
 # Content roots. The lossy root is a LITERAL, and IsPathUnderAudioRoot()
 # (GNGameUserSettings.cpp:2061-2076) is separator-aware precisely because
 # "/Game/Audio" is a plain prefix of "/Game/Audio_Lossy".
@@ -1660,18 +1680,46 @@ if __name__ == "__main__":
                      help="synthesise one bad file per refusal rule and assert "
                           "the rule fires. Runs before the plan. A gate that "
                           "cannot reject is not a gate (MANIFEST.md:215).")
-    _args = _ap.parse_args()
+    # parse_known_args, NOT parse_args.  Under -ExecutePythonScript= sys.argv is
+    # Unreal's own command line, and a strict parser exits 2 with a usage error
+    # on the first token it does not recognise.  Every sibling script in this
+    # tree already uses parse_known_args for exactly this reason
+    # (author_cutscenes.py:1363, setup_cloak_cloth.py:1969,
+    # ingest_level_materials.py:2387, fix_doubled_texture_refs.py:701); this
+    # file was the one outlier.  Unknown tokens are reported, not fatal.
+    _args, _unknown = _ap.parse_known_args()
+    if _unknown:
+        say("NOTE: %d unrecognised argument(s) ignored (this is expected under "
+            "-ExecutePythonScript=, where sys.argv is Unreal's own command "
+            "line): %s" % (len(_unknown), " ".join(_unknown[:6])))
 
-    _mode = "execute" if _args.execute else "dry"
-    if _args.execute:
+    # MODE is the authority.  --execute can only ever ADD a write on top of
+    # MODE = "REAL"; on its own it can no longer authorise one, because the
+    # editor cannot deliver it and a flag that arrives only sometimes is not a
+    # guard.
+    execute = bool(_args.execute)
+    if MODE == "DRY" and execute:
+        say("!! MODE = \"DRY\" at the top of ingest_audio.py, so --execute is "
+            "REFUSED: nothing will be imported.")
+        say("!! Set MODE = \"REAL\" in the file to import. Do not do that until "
+            "the dry-run report has been read.")
+        execute = False
+
+    if MODE not in ("DRY", "REAL"):
+        raise SystemExit('MODE must be "DRY" or "REAL", got %r' % (MODE,))
+
+    _mode = "execute" if execute else "dry"
+    if execute:
         # Deliberate hard stop: `unreal` only exists inside the editor, and an
         # "execute" that silently degraded into a dry run would be the worst
         # possible failure for a script whose whole job is to be trustworthy.
+        # Note this tests the EFFECTIVE flag, not _args.execute, so the
+        # SystemExit cannot fire after MODE = "DRY" already refused the write.
         try:
             import unreal                                          # noqa: F401
         except ImportError:
             raise SystemExit(
-                "--execute needs the Unreal editor's Python. Run it from the "
+                "An import needs the Unreal editor's Python. Run it from the "
                 "editor's Python console instead:\n"
                 '  exec(open(r"%s").read())\n'
                 '  main(mode="execute")' % os.path.abspath(__file__))

@@ -433,11 +433,16 @@ intent: *"OnStateChanged still runs last, at the bottom of this function, so the
 Blueprint ordering holds."* **The ordering is correct. The problem is that there are two drivers,
 and the second one wins.**
 
-The C++ side is **proven working**: `NightWithGrandpa.log:4215-4217` shows
-`seq=GN_Grandpa_Anim_GN_Endo_GN_Idle len=2.97s` with `mode=1` — resolve, load and
-`SetAnimationMode(AnimationSingleNode)` all took. The `live='None'` on that line is a test-harness
-artifact (a bare `SpawnActor<AGNThreat>()` with no SkeletalMesh), not a game defect — see
-`threat_anim_diagnosis` §3.2, which I find correct and well-evidenced.
+The C++ side is **proven working**: 🚨 **the citation given here is `UNVERIFIED` —
+`NightWithGrandpa.log:4215-4217` cannot be opened** (that log is 3646 lines; it does not reach
+4215), and `live='None'` appears in **0 of the 13** logs in `Saved\Logs\` (swept this session).
+**The claim itself is fine and is now provable from a citation that does exist:**
+`NightWithGrandpa_2.log:3304` — `threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1
+len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'` — shows `seq=… len=2.97s` with
+`mode=1` **and a populated `live=`**, which is stronger than the old line: resolve, load,
+`SetAnimationMode(AnimationSingleNode)` *and* playback all took. The "don't read `live=` as a
+verdict without checking it" caution from `threat_anim_diagnosis` §3.2 still stands, but that
+section's own evidence is unverifiable — cite `NightWithGrandpa_2.log:3304`, not `:4215-4217`.
 
 `BP_Threat.uasset`'s name table contains `K2Node_Event_NewState`, `K2Node_SwitchEnum`,
 `PlayAnimation`, and references to `Charge` / `Grab` / `Walk` — **and no `Idle`**.

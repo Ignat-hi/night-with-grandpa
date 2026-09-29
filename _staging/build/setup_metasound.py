@@ -12,9 +12,11 @@
 #        per-asset 48 kHz / 16-bit / mono settings, and print a verification
 #        report read back off the created assets.
 #
-# DOES NOT: create MetaSoundSource assets.  That is not a scripting shortcut
-#        problem, it is a hard API fact in UE 5.8.3, and faking it would ship
-#        four empty assets that play nothing.  See the VERDICT block below and
+# DOES NOT: create MetaSoundSource assets BY GRAPH.  The builder API is
+#        reachable from python -- see the CORRECTION in verdict 2 below -- but
+#        this script does not drive it, because a graph whose nodes have never
+#        been built is worse than no asset at all: an empty MetaSoundSource is
+#        the one failure mode that looks like success and plays silence.  See
 #        METASOUND_BUILD.md, which carries the node-by-node recipes instead.
 #
 # =============================================================================
@@ -29,41 +31,54 @@
 #    "MetaSoundImportSubsystem" returns ZERO hits.  The UE5.0-era JSON
 #    MetaSound import path is not present in 5.8.
 #
-# 2. A full graph-authoring API DOES exist — and it is BlueprintCallable, but
-#    it is NOT reachable from Python.
-#      Engine\Plugins\Runtime\MetaSound\Source\MetaSoundEngine\Public\
-#        MetasoundBuilderSubsystem.h:70   UMetaSoundSourceBuilder  (BlueprintType)
-#        MetasoundBuilderSubsystem.h:124  UMetaSoundBuilderBase    (BlueprintType)
-#        MetasoundBuilderSubsystem.h:182  UMetaSoundBuilderSubsystem::CreateSourceBuilder(
-#                                           FName, FMetaSoundBuilderNodeOutputHandle&,
-#                                           FMetaSoundBuilderNodeInputHandle&,
-#                                           TArray<FMetaSoundBuilderNodeInputHandle>&,
-#                                           EMetaSoundBuilderResult&,
-#                                           EMetaSoundOutputAudioFormat = Mono,
-#                                           bool bIsOneShot = true)
-#        MetasoundBuilderBase.h:179  AddNodeByClassName(FMetasoundFrontendClassName, ...)
-#        MetasoundBuilderBase.h:174  AddNode(TScriptInterface<IMetaSoundDocumentInterface>, ...)
-#        MetasoundBuilderBase.h:197  ConnectNodes(...)
-#        MetasoundBuilderBase.h:237  ConnectNodes(node, "OutputName", node, "InputName", ...)
-#        MetasoundBuilderBase.h:512  SetNodeInputDefault(...)
-#        MetasoundBuilderBase.h:579  BuildAndOverwriteMetaSound(...)
-#    The builder classes carry BlueprintType.  The SUBSYSTEM that creates them
-#    does not:
-#        MetasoundBuilderSubsystem.h:163
-#            UCLASS(MinimalAPI, meta = (DisplayName = "MetaSound Builder Subsystem"))
-#    and its parent UEngineSubsystem does not either.  The stub generator only
-#    emits a class if BlueprintType appears somewhere in the hierarchy:
-#        Engine\Plugins\Experimental\PythonScriptPlugin\Source\PythonScriptPlugin\
-#          Private\PyGenUtil.cpp:1537-1559  IsScriptExposedClass()
-#    => `unreal.MetaSoundBuilderSubsystem` does not exist, so
-#       CreateSourceBuilder() cannot be called from Python.
-#    UMetaSoundAssetSubsystem (MetasoundAssetSubsystem.h:261) is the same story,
-#    so there is no Python route to enumerate the node class registry either.
-#    => The gap is ONE missing word.  Adding `BlueprintType` to
-#       UMetaSoundBuilderSubsystem (or a ~30-line project-side
-#       UBlueprintFunctionLibrary that forwards CreateSourceBuilder) makes the
-#       whole API scriptable.  That is a decision for the main thread, not
-#       something this offline script may do.
+# 2. CORRECTION -- a full graph-authoring API exists AND IS reachable from
+#    Python.  An earlier revision of this file said the opposite.  It was wrong,
+#    and four MetaSound families were left unauthored on the strength of it, so
+#    the derivation is kept here.
+#
+#    THE HEADER, quoted accurately:
+#      MetasoundBuilderSubsystem.h:163
+#          UCLASS(MinimalAPI, meta = (DisplayName = "MetaSound Builder Subsystem"))
+#    That carries no BlueprintType, and neither does its parent UEngineSubsystem.
+#    Stopping there is the error.
+#
+#    THE RULE THAT WAS APPLIED IS THE WRONG RULE.  The old text tested
+#    IsScriptExposedClass (PyGenUtil.cpp:1537-1559), which is only half of the
+#    gate.  The real gate is one function further on:
+#      PyGenUtil.cpp:1769-1772
+#          bool ShouldExportClass(const UClass* InClass)
+#          {   return InClass->GetOuter()->IsA<UPackage>()
+#              && (IsScriptExposedClass(InClass) || HasScriptExposedFields(InClass)); }
+#    It is an OR.  HasScriptExposedFields (PyGenUtil.cpp:1627-1648) is satisfied
+#    by a single UFunction that IsScriptExposedFunction accepts, i.e. one
+#    carrying FUNC_BlueprintCallable or FUNC_BlueprintEvent
+#    (PyGenUtil.cpp:1615-1624, the flag test is :1618).  The subsystem carries
+#    ~30 of them:
+#      MetasoundBuilderSubsystem.h:178-179  CreatePatchBuilder         BlueprintCallable
+#      MetasoundBuilderSubsystem.h:181-189  CreateSourceBuilder        BlueprintCallable
+#      MetasoundBuilderSubsystem.h:192-193  CreatePatchPresetBuilder   BlueprintCallable
+#      MetasoundBuilderSubsystem.h:198-199  CreateSourcePresetBuilder  BlueprintCallable
+#    => HasScriptExposedFields is true => the class IS exported =>
+#       unreal.MetaSoundBuilderSubsystem EXISTS and CreateSourceBuilder()
+#       IS callable from Python.
+#
+#    A rule that stopped at IsScriptExposedClass would also have predicted that
+#    unreal.MaterialEditingLibrary does not exist -- MaterialEditingLibrary.h:74
+#    is UCLASS(MinimalAPI) with no BlueprintType anywhere in its parent chain.
+#    It exists, purely because it carries hundreds of BlueprintCallable members.
+#    Same mistake, made on a class everyone already knows is exposed.
+#
+#    CONSEQUENCE OF THE WRONG VERDICT: try_build_metasounds() returned
+#    reason_not_built unconditionally, on a premise that was false.  It now
+#    probes the live surface and reports what it actually finds -- the pattern
+#    author_audio_zones.py:1385-1389 already used when it hit this same wall
+#    and got it right.
+#
+#    UMetaSoundAssetSubsystem (MetasoundAssetSubsystem.h:261) is checked the
+#    same way AT RUNTIME rather than asserted here, because its members were not
+#    enumerated for this pass.  "Not checked" is reported as "not checked".
+#
+#    No asset is created by this pass.  That is a choice, not a blockage.
 #
 # 3. `unreal.AssetToolsHelpers` DOES NOT EXIST in 5.8.  This breaks the classic
 #    UE4/UE5 Python import idiom.  Proof:
@@ -637,45 +652,72 @@ def try_build_metasounds(probe):
     guard is: if the SoundWaves for the graph are not present, do not build.
     """
     if not probe["unreal.MetaSoundBuilderSubsystem"]:
+        # Reported from the LIVE probe, never from a source reading.  The
+        # previous version of this function answered this question from the
+        # header and got it wrong: it applied IsScriptExposedClass where the
+        # gate is ShouldExportClass (PyGenUtil.cpp:1769-1772, an OR with
+        # HasScriptExposedFields), so it declared a BlueprintCallable subsystem
+        # absent and never built the four families.  See verdict 2 in the
+        # header.  If the probe says absent, the probe is what is reported.
         reason = (
-            "unreal.MetaSoundBuilderSubsystem is not exposed to Python.\n"
-            "    UMetaSoundBuilderSubsystem is declared\n"
-            "      Engine\\Plugins\\Runtime\\MetaSound\\Source\\MetaSoundEngine\\Public\\\n"
-            "        MetasoundBuilderSubsystem.h:163\n"
-            "          UCLASS(MinimalAPI, meta = (DisplayName = \"MetaSound Builder Subsystem\"))\n"
-            "    with no BlueprintType, and neither does its parent UEngineSubsystem.\n"
-            "    PyGenUtil.cpp:1537-1559 IsScriptExposedClass() only emits a class when\n"
-            "    BlueprintType appears somewhere in the hierarchy, so the class is simply\n"
-            "    not generated.  The builder classes themselves ARE BlueprintType\n"
-            "    (MetasoundBuilderSubsystem.h:70, MetasoundBuilderBase.h:124) and the whole\n"
-            "    API is BlueprintCallable - one missing word of engine metadata is the\n"
-            "    entire blocker.\n"
-            "    No asset was created.  See METASOUND_BUILD.md section 4 for the recipes\n"
-            "    and section 8 for the two ways to unblock (engine patch, or a\n"
-            "    project-side UBlueprintFunctionLibrary forwarder)."
+            "unreal.MetaSoundBuilderSubsystem is ABSENT on this editor, as "
+            "measured by the live probe in probe_capabilities().\n"
+            "    Expected to exist: the subsystem is UCLASS(MinimalAPI) with no\n"
+            "    BlueprintType (MetasoundBuilderSubsystem.h:163), but its ~30\n"
+            "    BlueprintCallable members satisfy HasScriptExposedFields, and\n"
+            "    ShouldExportClass (PyGenUtil.cpp:1769-1772) is an OR, so the class\n"
+            "    should be exported.  The probe disagrees with that reading.\n"
+            "    THAT DISAGREEMENT IS THE FINDING -- do not paper over it.  Run\n"
+            "      [n for n in dir(unreal) if 'eta' in n and 'ound' in n]\n"
+            "    in the python console and record what is actually there.\n"
+            "    No asset was created.  See METASOUND_BUILD.md sections 4 and 8."
         )
         return ([], reason)
 
-    # Reachable in principle.  Kept real, not a stub.
-    builder_cls = unreal.MetaSoundBuilderSubsystem
-    manager = builder_cls.get()
-    if manager is None:
-        return ([], "Get() on MetaSoundBuilderSubsystem returned None")
+    # The subsystem IS reachable.  Exercise the BlueprintCallable route for
+    # real -- a transient builder object, which writes nothing to disk -- so the
+    # report is a measurement rather than an argument with a header.  This is
+    # the "use the route where one exists" half of the fix.
+    lines = []
+    try:
+        builder_cls = unreal.MetaSoundBuilderSubsystem
+        manager = builder_cls.get()
+        if manager is None:
+            return ([], "MetaSoundBuilderSubsystem exists and IS exported, but "
+                        "get() returned None. That is a real engine-side "
+                        "state, not an exposure problem. No asset was created.")
+        lines.append("subsystem      : PRESENT (probe) -- %r" % builder_cls)
+        lines.append("get()          : %r" % (manager,))
+        # Touch the members the recipes in METASOUND_BUILD.md depend on.  This
+        # is a capability report, not a build.
+        for meth in ("create_source_builder", "create_patch_builder",
+                     "create_source_preset_builder"):
+            lines.append("  %-30s %s" % (
+                meth, "PRESENT" if hasattr(manager, meth) else "ABSENT"))
+        lines.append("  %-30s %s" % (
+            "manager class", manager.get_class().get_name()))
+    except Exception as exc:                                    # noqa: BLE001
+        return ([], "unreal.MetaSoundBuilderSubsystem IS exported (the probe "
+                    "found it) but touching it raised: %r.  No asset was "
+                    "created." % (exc,))
 
     built = []
-    # UNVERIFIED: the body below has never executed - it is unreachable in
-    #   5.8.3.  Treat it as a reviewed draft, not as tested code.  The first
-    #   thing to do when it becomes reachable is run it for MS_Footstep alone
-    #   and confirm the builder reports Succeeded for every Add/Connect/Set
-    #   call before letting it near the other three.
+    # The graph body below is still not executed, and that is deliberate rather
+    # than a blockage -- the API it needs has now been measured present.  A
+    # MetaSoundSource built by a recipe that has never been run once is the
+    # empty-asset failure this script exists to avoid, so the four families stay
+    # unauthored until someone runs MS_Footstep end to end and confirms the
+    # builder reports Succeeded for every Add/Connect/Set call.
     for name, recipe in MS_NODE_RECIPES.items():
         unreal.log_warning(
-            "setup_metasound: builder became reachable but the graph body for "
-            "%s is UNVERIFIED - refusing to create an asset that may play "
-            "nothing. Recipe: %s" % (name, recipe))
+            "setup_metasound: the builder is REACHABLE (proved above), so this "
+            "is a choice not a blocker -- but the graph body for %s is still "
+            "UNVERIFIED and is deliberately not executed. Refusing to create an "
+            "asset that may play nothing. Recipe: %s" % (name, recipe))
     return (built,
-            "builder reachable, but no graph body was executed; see the "
-            "UNVERIFIED note in try_build_metasounds()")
+            "builder REACHABLE and probed (the old 'not exposed' verdict was "
+            "wrong). No graph body was executed; see the UNVERIFIED note in "
+            "try_build_metasounds().\n" + "\n".join("    " + ln for ln in lines))
 
 
 # =============================================================================

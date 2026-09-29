@@ -88,7 +88,7 @@ UE5 фан-игра: FNAF4-подобный луп выживания (слуш�
 > | **Уровни** | ✅ **все четыре `.umap` существуют и открываются** — `L_ParkNight`, `L_FactoryNight`, `L_TowerNight`, `L_HomeDawn` в `Content/GrandpaNight/Maps/`. Башня и дом получили настоящие материалы (39/39 слотов сняты с `WorldGridMaterial`), **но визуально не подписаны** — глазами их ещё не смотрели |
 > | **PIE** | ✅ **запускался.** Ночной цикл отыгран целиком: обе погони стартовали и завершились, `night survived state=Win trigger=dawn_timer outcome=Survived` (`Saved/Logs/NightWithGrandpa_2.log`) |
 > | **Сборка** | ✅ `Result: Succeeded`, 29.98 с, DLL 1 946 624 Б. ⚠ **Доказательства полного LTO на диске нет** — `/GL` есть в `GrandpaNight.Shared.rsp:24`, `/LTCG` в `…GrandpaNight.dll.rsp:14`, но лог последней сборки их не печатает, а UBT **не пишет код возврата в лог**. Это `UNVERIFIED`, а не «подтверждено» |
-> | **Известный открытый дефект ИИ** | ⛔ **Проекция на навмеш.** В сессии `threat nav projection FAILED … snap_radius=200cm — MoveToLocation will fail from here`, и обе погони завершились `Timeout … threatState=Wander` (`Research/bpthreat_anim_2026-09-29.md:329-340`). Размер агента **не при чём** — он уже 44/192; причина — bake/покрытие, и **какая именно из двух, `UNVERIFIED`** |
+> | **Известный открытый дефект ИИ** | ⛔ **Проекция на навмеш.** 🚨 **В указанной строке лога нет ничего: `snap_radius` даёт 0 совпадений по всем 13 логам в `Saved\Logs\`.** Это комментарий в исходнике (`GrandpaNightGameMode.cpp:313-315`), а живая строка формата (`:406`) печатает `rungs=`, а не `snap_radius=`. **Сам симптом подтверждён на диске:** обе погони завершились `outcome=Timeout … threatState=Wander`, `threat=(0,0,96)` (`NightWithGrandpa_2.log:3335` и `:3342`), плюс `:3402` `Unable to find RecastNavMesh instance`. Размер агента **не при чём** — он уже 44/192 (`NightWithGrandpa_2.log:2941`); причина — bake/покрытие, и **какая именно из двух, `UNVERIFIED`** |
 > | **Что читать дальше** | `BUILD_REPORT.md` — подробное состояние по каждому outcome. Здесь оно **намеренно не дублируется** |
 >
 > ⚠ **Честная оговорка о «играбельны».** `.umap` существует и уровень грузится — это проверено
@@ -367,15 +367,23 @@ tall»*; `Research/park_art_pass_2026-09-26.md:95-96` — *«`SM_Gazebo` | **5.0
 ✅ **ПРАВКА 2026-09-29: это `UNVERIFIED` ЗАКРЫТО, и в правильном месте.**
 `Config/DefaultEngine.ini:797-798` несёт `!SupportedAgents=ClearArray` и
 `+SupportedAgents=(Name="Default",…AgentRadius=44.000000,AgentHeight=192.000000,…)`, и
-бутлог это подтверждает: `NightWithGrandpa.log:2981` `RebuildAll building NavData: Name Default
-class /Script/NavigationSystem.RecastNavMesh **agent radius 44.0**`. `BUILD_REPORT.md`
+бутлог это подтверждает: `NightWithGrandpa_2.log:2941` (и `:2981` во всех
+десяти бэкапах 23.x, а также `NightWithGrandpa_2.log:2941`)
+`RebuildAll building NavData: Name Default
+class /Script/NavigationSystem.RecastNavMesh **agent radius 44.0**`. 🚨 **Поправка 2026-09-29:** раньше
+здесь стояло `NightWithGrandpa.log:2981`, но в **живом** логе на этой строке — запись
+`InsightsEditor module auto-connecting…`; запекание там на `NightWithGrandpa.log:2997`. Всегда
+указывай полное имя файла. `BUILD_REPORT.md`
 §0.13.9 item 4 **надо вычеркнуть** — он утверждает ровно обратное.
 `ClearArray` обязателен: одиночный `+` оставил бы индекс 0 на дефолте 35/144.
 
 ⛔ **НО размер агента — не причина текущего сбоя ИИ, и это важно не перепутать.**
-Открытый сегодня дефект другой: `threat nav projection FAILED … snap_radius=200cm —
-MoveToLocation will fail from here`, обе погони `Timeout … threatState=Wander`
-(`Research/bpthreat_anim_2026-09-29.md:337-345`). Агент совпадает с капсулой (`GNThreat.cpp:44`),
+Открытый сегодня дефект другой: 🚨 **строки `threat nav projection FAILED … snap_radius=200cm —
+MoveToLocation will fail from here` в логе НЕТ** (0 совпадений по всем 13 логам; это комментарий
+`GrandpaNightGameMode.cpp:313-315`, а живая строка формата на `:406` печатает `rungs=`).
+**Симптом же подтверждён:** обе погони `outcome=Timeout … threatState=Wander`, `threat=(0,0,96)` —
+`NightWithGrandpa_2.log:3335` и `:3342`, плюс `:3402` `Unable to find RecastNavMesh instance`.
+Агент совпадает с капсулой (`GNThreat.cpp:44`),
 и `NavMeshBoundsVolume` есть во всех четырёх `.umap`. **Причина — bake или покрытие, и какая
 из двух — `UNVERIFIED`.** Лечится это не правкой числа, а перезапеканием или расширением бокса.
 ⚠ **Ещё четыре дефекта навмеша открыты, и ни один из них — не этот** (`NAV_VALIDATION.md` §11):
@@ -1348,8 +1356,11 @@ AF-mip-смаз. Все четыре — бесплатные настройки
   `Generic_Mesh_NoSmoothingGroup` встречается в движке **ровно в одном месте**,
   `FbxMainImport.cpp:3253`. **В UE 5.8 вообще нет `ObjFactory`** — OBJ идёт через
   `UInterchangeOBJTranslator`, где **ноль** кода про smoothing. И строки, которые BUILD_REPORT
-  §0.11.2 приводил как `log:3904…:3939`, лежат **не в текущем логе**, а в
-  `NightWithGrandpa-backup-2026.09.27-08.16.32.log`, и каждая помечена `FBXImport:`. ⚠ **Импорт
+   §0.11.2 приводил как `log:3904…:3939`, 🚨 **не лежат ни в одном из 13 текущих логов, а файл
+   `NightWithGrandpa-backup-2026.09.27-08.16.32.log`, которому их приписывали, тоже не существует** —
+   так что эти номера строк **непроверяемы** (`UNVERIFIED`), а не просто «переехали»; утверждение,
+   что каждая помечена `FBXImport:`, сегодня воспроизвести нельзя (свип по всем 13 логам даёт
+   0 совпадений). ⚠ **Импорт
   OBJ в эту сессию не запускался, поэтому это сомнение, а не закрытие.** `s 1` писать всё равно
   стоит — как страховку от того, что эти файлы когда-нибудь пойдут через FBX; критерий успеха —
   **не «меньше предупреждений», а «5 мешей переимпортированы и актёры указывают на `_v3`»**

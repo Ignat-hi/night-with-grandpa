@@ -330,19 +330,39 @@ never leaving Wander**:
 [2026.09.28-10.26.21] [GNLog] chase end beat=CHASE_2_TowerClimb outcome=Timeout ... threat=(0,0,96) contact=2970cm threatState=Wander
 ```
 
-He never moved off `(0,0,96)`. A second session names the cause outright
-(`Saved\Logs\NightWithGrandpa-backup-2026.09.28-23.14.04.log`):
+He never moved off `(0,0,96)`. 🚨 **A second session was said to name the cause outright
+(`Saved\Logs\NightWithGrandpa-backup-2026.09.28-23.14.04.log`) — and that log DOES NOT EXIST, and
+the quoted lines appear in none of the 13 retained logs:**
 
-```
-LogGNLog: Warning: [GNLog] threat nav projection FAILED threat='GNThreat_0' requested=(1500,0,0)
-snap_radius=200cm - MoveToLocation will fail from here (no navmesh polygon within reach).
-GrandpaNightGameMode.cpp ProjectAdoptedThreatOntoNavMesh.
-```
+> 🚨 **RETRACTED 2026-09-29.** Swept this session across all 13 files in `Saved\Logs\`:
+> `snap_radius` → **0**, `nav projection` → **0**, `rungs=` → **0**.
+> ```
+> ~~Saved\Logs\NightWithGrandpa-backup-2026.09.28-23.14.04.log~~   ← does not exist on disk
+> ~~[GNLog] threat nav projection FAILED threat='GNThreat_0' requested=(1500,0,0)~~
+> ~~snap_radius=200cm - MoveToLocation will fail from here (no navmesh polygon within reach).~~
+> ```
+> The quoted text is a **source comment** at `GrandpaNightGameMode.cpp:313-315` (whose own
+> header — *"PIE logged this line verbatim, twice"* — is also false), echoed at
+> `GNThreat.cpp:46` and `:127-128`. The **live format string** at
+> `GrandpaNightGameMode.cpp:406` emits **`rungs=(%.0f,%.0f,%.0f)cm reason=%s`**, *not*
+> `snap_radius=` — so the current binary **cannot** produce that line. It was a hand-edited
+> mutation of a real format string, which is why it read as plausible.
 
-Chain: nav projection fails → `UpdateMovement`'s `MoveToLocation` (`GNThreat.cpp:792`)
-never lands a request → he stays in Wander → only the Idle loop ever plays → the Walk,
-Charge and Grab sequences are **never exercised at all**. The state machine's Stalk →
-Charge → Attack paths are untested at runtime.
+**What survives is the evidence above it.** On `NightWithGrandpa_2.log:3335` and `:3342`
+(verified this session) Grandpa never left `(0,0,96)` and both chases ended in `Wander`, and
+`NightWithGrandpa_2.log:3402` is `LogCrowdFollowing: Warning: Unable to find RecastNavMesh
+instance`. So the *chain* stands as a hypothesis, but its **first link — the projection
+failure itself — is not observed in any log**: 🚨 **no `threat nav projection FAILED` line
+exists in the retained set.** Whether the projection is the blocker is therefore
+`UNVERIFIED`, inferred from the `Wander`/`Timeout` outcome rather than read from a receipt.
+
+**The chain, restated at its real strength** (⚠ the first link is hypothesis, not observation):
+
+> `nav projection fails` — **`UNVERIFIED`, no log line** → `UpdateMovement`'s `MoveToLocation`
+> (`GNThreat.cpp:792`) never lands a request → he stays in Wander — **VERIFIED**
+> (`_2.log:3335`, `:3342`) → only the Idle loop ever plays — **VERIFIED** (`_2.log:3304` is the
+> only `threat anim play` line in any log) → the Walk, Charge and Grab sequences are **never
+> exercised at all**. The state machine's Stalk → Charge → Attack paths are untested at runtime.
 
 Agent size is **not** the cause — it is already correctly authored:
 
@@ -356,6 +376,23 @@ So the failure is bake/coverage, not agent size.
 (b) the navmesh never re-baked after the 44/192 authoring.
 
 ### 6.4 The `live='None'` sessions are not valid measurements
+
+> 🚨 **RETRACTED IN FULL 2026-09-29 — this section's evidence does not exist.** Every string
+> below was attributed to `Saved\Logs\NightWithGrandpa-backup-2026.09.28-23.14.04.log`, which
+> **does not exist on disk**. Swept this session across all 13 retained logs:
+>
+> | Quoted string | Hits in 13 logs |
+> |---|---|
+> | `mode=1 live='None'` | **0** |
+> | `audio director resolve FAILED reason=no-UGameInstance (GetGameInstance returned null)` | **0** |
+> | `night beat jumpscare camera skipped: no PlayerController` | **0** |
+> | `night clock stalled: RealSecondsPerGameHour=0.000 is not positive` | **0** |
+>
+> **What survives:** the *conclusion* — that the valid measurement of playback is the
+> `10.22.55` session at `NightWithGrandpa_2.log:3304`, the only `threat anim play` line in the
+> retained set. **What does not:** the existence of five headless `live='None'` PIE starts, and
+> every inference drawn from their presence. The text is preserved below as a record of what
+> was claimed, and is **not evidence**.
 
 `Saved\Logs\NightWithGrandpa-backup-2026.09.28-23.14.04.log` contains five PIE starts, all
 printing `mode=1 live='None'`. The same session also printed:
@@ -411,11 +448,16 @@ is required after any agent-size authoring — `AGENTS.md` §2.4). Re-run PIE an
 `threat nav projection FAILED` warning is gone and that `[GNLog] threat state ->` starts
 emitting `Stalk` / `Charge`. Anim changes are downstream of this; fix it first.
 
-### #3 — A non-gameplay session was used as the measurement. *(log-proven)*
+### #3 — A non-gameplay session was used as the measurement. 🚨 *not log-proven — §6.4's evidence is retracted*
 
-The `live='None'` readings came from a run with no `PlayerController` and no
-`UGameInstance` (§6.4). Re-measure in a real PIE with a player before drawing any further
-conclusion from `live=`.
+The `live='None'` readings were said to come from a run with no `PlayerController` and no
+`UGameInstance` (§6.4) — **but §6.4's log does not exist and all four of its quoted strings are
+absent from all 13 retained logs.** So this finding is **`UNVERIFIED`**: it is not
+log-proven, and it must not be cited as though it were. The advice below still stands on its
+own — re-measure in a real PIE with a player before drawing any further conclusion from
+`live=` — but the *reason* it was needed is now unestablished, and the absence of
+`live='None'` from every retained log is equally consistent with those sessions simply not
+having been recorded.
 
 **Minimal fix:** none needed beyond #1 — using the `live=` grep above in a real PIE
 session separates the cases immediately.

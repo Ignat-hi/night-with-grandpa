@@ -53,6 +53,28 @@ From `Saved\Logs\NightWithGrandpa.log`, real PIE, not the automation harness:
   cached=2/2.20MB spatial=1 ear=0 listener=None
 ```
 
+> 🚨🚨 **THREE OF THE LINES ABOVE ARE FABRICATED — corrected 2026-09-29. Do not cite this block.**
+> Re-verified this session across **all 13** logs in `Saved\Logs\`:
+>
+> | Quoted line | Hits |
+> |---|---|
+> | `audio director up director='GNAudioDirector_0' resolve=GetGameInstance->GetSubsystem (NOT GEngine->GetWorldContexts()[0])` | **0** |
+> | `threat nav projection … projected=(53,-106,20) moved=1 snap_radius=200cm` | **0** (`snap_radius` 0, `nav projection` 0, `rungs=` 0) |
+>
+> **Source of both:**
+> - `audio director up` is a **live format string** at `GrandpaNightGameMode.cpp:196` — the binary
+>   *could* emit it; it never did in a retained session.
+> - The projection line is a **source comment** at `GrandpaNightGameMode.cpp:313-315`, echoed at
+>   `GNThreat.cpp:46`/`:127-128`. The **live format string** at `:406` emits
+>   `rungs=(%.0f,%.0f,%.0f)cm reason=%s`, **not** `snap_radius=`. The quoted text is a hand-edited
+>   mutation of a real format string, which is why it looked plausible.
+>
+> **Lines 43-44, 49-50 and 51-53 above ARE real** and do verify:
+> `NightWithGrandpa_2.log:3252` (the registry line — quoted in full it continues
+> `, path=E:/GNight/`) and `:3311` (the MIXER line). The MIXER line also carries
+> `spatial=1 ear=0 listener=None`, which is the same underlying finding as the fabricated
+> "spatial" tail — reached by a line that actually exists.
+
 Three things this settles that were previously unknown:
 
 1. **The binaural output stage is live and folding.** `fold->2`, `bypass=no`,
@@ -76,6 +98,16 @@ path so the two cases are distinguishable from the log alone.
 
 ## Why the 3 remaining test failures are one harness artefact, not three bugs
 
+> 🚨 **UNVERIFIED — corrected 2026-09-29. There is no retained evidence for any of this.**
+> All four quoted lines below return **0 hits across all 13 logs** in `Saved\Logs\` (swept this
+> session), and **`GNTerminal` and `Test Completed` are also 0/13** — so the run this section
+> describes is not retained anywhere, and "the 3 remaining test failures" are themselves
+> **`UNVERIFIED`**. See `Research/gnterminal_failures_2026-09-29.md`, which is **retracted in
+> full** for the same reason: it rests on
+> `NightWithGrandpa-backup-2026.09.28-23.14.04.log`, a file that does not exist. **The harness
+> diagnosis below may be correct; it is not evidenced.** Preserve it as a hypothesis to re-test,
+> not as a finding.
+
 Every failing `GNTerminal` test reads the game's own audit ledger and finds it
 empty. The cause is visible in the same run: the automation worlds have **no
 `UGameInstance`**, so
@@ -84,6 +116,8 @@ empty. The cause is visible in the same run: the automation worlds have **no
 - `night clock stalled: RealSecondsPerGameHour=0.000 is not positive`
 - `player=(0,0,0) threat=(0,0,0) contact=0cm threatState=None`
 - `night beat jumpscare camera skipped: no PlayerController`
+
+> ↑ **Preserved as a hypothesis. 0/13 hits for all four.**
 
 With no player and a stalled clock there is no night, so no terminal transition
 can occur, so the ledger that records transitions stays empty. The tests assert

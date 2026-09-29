@@ -53,8 +53,26 @@ namespace GNPlayMapPrivate
 	// quality is UNVERIFIED. No one has listened to these files." The same report
 	// records that five of the twelve cues ship at exactly 0.00 dBFS peak, 4 dB
 	// ABOVE the REAPER master bus's -4 dBFS true-peak ceiling
-	// (GNGameUserSettings.cpp:1854-1860), contradicting the SFX lane's published
-	// -1.50 dBTP standard (MANIFEST.md §4).
+	// (GNGameUserSettings.cpp:2464-2470, the "Audio loudness" section comment
+	// above UGNGameUserSettings::GetMasterLoudnessGain), contradicting the SFX
+	// lane's published -1.50 dBTP standard (MANIFEST.md §4).
+	//
+	// WHY THAT ANCHOR AND NOT THE OTHER TWO. The class mentions -4 dBFS in three
+	// places, and only this one ESTABLISHES the ceiling rather than leaning on it:
+	// it names the bus, the tool and both parameters — "a true-peak brickwall at
+	// -4 dBFS (ReaLimit, Threshold and Ceiling both at -4 dB)" — and closes on
+	// "the reason the -4 dBFS ceiling exists at all". The other two are both in
+	// GNGameUserSettings.h, and both are deliberately cited here BY CONTENT
+	// RATHER THAN BY LINE, which is not squeamishness: while this comment was
+	// being written another agent inserted an HDR block into that header and both
+	// mentions slid 18 lines (:1150 -> :1168, :1162 -> :1180). One is a passing
+	// aside that justifies a UPROPERTY default and hands off to
+	// Research/AUDIO_MASTERING.md; the other is a back-reference from the gain to a
+	// ceiling already established elsewhere. Citing either would be citing a
+	// reference to the source, and citing either by number would have shipped two
+	// fresh stale pointers inside the very change meant to delete them. The .cpp
+	// number above is verified current and the symbol beside it is the durable
+	// half.
 	//
 	// So these gains are NOT a mix decision. They are a conservative trim chosen
 	// so an unmeasured cue cannot swamp a measured one, and every row carrying a
@@ -225,8 +243,17 @@ namespace GNPlayMapPrivate
 		{ EGNBeatCue::ChaseOneStart, TEXT("ChaseOneStart"), TEXT("GDD.md:173"),
 			FName(TEXT("MUS_Chase_1")), GMusicBedTrimDb, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Grandpa01 },
 
-		// Serves L_TowerNight, which DOES NOT EXIST as a .umap. The cue is
-		// orphan-by-reality (row 25).
+		// Serves L_TowerNight, which DOES exist as a .umap. The note that used to
+		// sit here said it did not, and it was wrong in the same way a stale line
+		// number is wrong: a claim that was true when it was written and that
+		// nobody re-checked afterwards. Content/L_TowerNight.umap is 109 063 bytes
+		// on disk, the size AGENTS.md §4 records, alongside SM_TowerLadder — the
+		// ladder the row above drives — and MUS_Chase_2.uasset is imported at
+		// 6.5 MB. So the cue is NOT orphan-by-reality (row 25's premise is void).
+		// What remains genuinely open is narrower and is not a table defect: no
+		// PIE session has been logged in the tower, and AGENTS.md §2.4 leaves the
+		// open navmesh item unresolved — Grandpa does not leave spawn — so
+		// whether this row ever fires there is UNVERIFIED either way.
 		{ EGNBeatCue::ChaseTwoStart, TEXT("ChaseTwoStart"), TEXT("GDD.md:174"),
 			FName(TEXT("MUS_Chase_2")), GMusicBedTrimDb, false, NAME_None, 0.0f, NAME_None, 0.0f, EGNVoiceLineId::Grandpa01 },
 		{ EGNBeatCue::ChaseSurvived, TEXT("ChaseSurvived"), TEXT("GDD.md:175"),
@@ -288,7 +315,22 @@ namespace GNPlayMapPrivate
 	 * makes a future reordering of either list harmless.
 	 *
 	 * The bounds check is kept because an out-of-range ordinal must not read past
-	 * the table, matching the guard style used at GrandpaNightGameMode.cpp:734.
+	 * the table, matching the guard style of
+	 * AGrandpaNightGameMode::FindChaseBeatRule (GrandpaNightGameMode.cpp): an
+	 * early `return nullptr` for a value the table has no row for, in the same
+	 * lookup-a-value-for-a-row shape as the function above, and documented there
+	 * as "out-of-range still returns nullptr rather than a shifted row".
+	 *
+	 * NOT :734, which is what this line used to cite. That is a prose comment
+	 * inside ResolveWin about setting the terminal state before FinishNight — no
+	 * guard, not even a guard-shaped statement. The bad number was PROPAGATED
+	 * rather than invented here: PlayChaseMusicBeat's own comment
+	 * (GrandpaNightGameMode.cpp:1590) points at "the same way CheckChaseTriggers
+	 * guards it (:734)" for the identical shifted-row rationale, so one wrong
+	 * pointer was copied into a second file. :926 in that function is the wrong
+	 * shape as well — a ternary-return-nullptr, where this is an early return —
+	 * which is why the fix was to find the true guard and name it, not to shift a
+	 * number. Symbol-anchored: the next edit to that file cannot rot this.
 	 */
 	const FGNBeatRow* FindRow(EGNBeatCue Beat)
 	{
@@ -317,10 +359,13 @@ namespace GNPlayMapPrivate
 	 * mixer was provably up (GrandpaNightGameMode.cpp:196 logs the director as
 	 * resolved, and says so by naming this pattern as the wrong one).
 	 *
-	 * The director is a UGameInstanceSubsystem (GNAudioDirector.h:433), so the only
-	 * context worth returning is one that actually HAS a game instance — which is
-	 * exactly the resolution the working path uses, GetGameInstance() then
-	 * GetSubsystem<> (GrandpaNightGameMode.cpp:176-183). Same loop idiom as
+	 * The director is a UGameInstanceSubsystem (GNAudioDirector.h:433,
+	 * re-verified against `class GRANDPANIGHT_API UGNAudioDirector : public
+	 * UGameInstanceSubsystem` — the number is still current, and the symbol is
+	 * what to re-check after the next edit to that much-edited header), so the
+	 * only context worth returning is one that actually HAS a game instance —
+	 * which is exactly the resolution the working path uses, GetGameInstance()
+	 * then GetSubsystem<> (GrandpaNightGameMode.cpp:176-183). Same loop idiom as
 	 * GNSpatialDownmix.cpp:719. FWorldContext::World() is Engine.h:478,
 	 * UWorld::GetGameInstance() is World.h:4386.
 	 *
@@ -519,10 +564,13 @@ bool UGNAudioPlayMap::PlayVoiceLine(EGNVoiceLineId LineId)
 	}
 
 	// The OWNER of the voice lane. UGNVoiceSubsystem is a UTickableWorldSubsystem
-	// (GNVoiceSubsystem.h:77), so it is reached from the world, not from the game
-	// instance the director lives on. Routing through it rather than through the
-	// director is the whole point: the director's registry has no voice lane
-	// precisely so a voice line can never be mixed into the spatial bed.
+	// (GNVoiceSubsystem.h, `class UGNVoiceSubsystem` — the previous pointer, :77,
+	// was GRANDPANIGHT_API int32 GNNumVoiceLineIds(), a free function; symbol-
+	// anchored so the next edit to that header cannot rot it), so it is reached
+	// from the world, not from the game instance the director lives on. Routing
+	// through it rather than through the director is the whole point: the
+	// director's registry has no voice lane precisely so a voice line can never
+	// be mixed into the spatial bed.
 	UGNVoiceSubsystem* const Voice = World->GetSubsystem<UGNVoiceSubsystem>();
 	if (!Voice)
 	{

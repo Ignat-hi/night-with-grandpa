@@ -1,6 +1,6 @@
 {
   "generated_by": "_staging/build/ingest_audio.py",
-  "generated_at": "2026-09-28T15:48:50",
+  "generated_at": "2026-09-29T06:46:48",
   "clip_table_source": "Source/GrandpaNight/GNAudioDirector.cpp :: GClipTable",
   "roots": {
     "lossless": "/Game/Audio",
@@ -42,7 +42,7 @@
       "true_peak_dbtp": -6.944,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-27T03:23:12"
+      "mtime": "2026-09-29T02:26:20"
     },
     {
       "clip_id": "CS_FINALE_Escape_Dawn",
@@ -65,7 +65,7 @@
       "true_peak_dbtp": -4.5,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-28T10:54:53"
+      "mtime": "2026-09-29T02:26:22"
     },
     {
       "clip_id": "CS_INTRO_Arrival",
@@ -88,7 +88,7 @@
       "true_peak_dbtp": -4.501,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-28T10:56:10"
+      "mtime": "2026-09-29T02:26:22"
     },
     {
       "clip_id": "CS_MIDPOINT_Discovery",
@@ -111,7 +111,7 @@
       "true_peak_dbtp": -4.5,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-28T10:56:36"
+      "mtime": "2026-09-29T02:26:22"
     },
     {
       "clip_id": "Chain_Rattle",
@@ -893,7 +893,7 @@
       "true_peak_dbtp": -4.5,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-28T10:57:03"
+      "mtime": "2026-09-29T02:26:22"
     },
     {
       "clip_id": "MUS_Ambient_Park",
@@ -916,7 +916,7 @@
       "true_peak_dbtp": -4.5,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-28T10:58:21"
+      "mtime": "2026-09-29T02:26:22"
     },
     {
       "clip_id": "MUS_Chase_1",
@@ -939,7 +939,7 @@
       "true_peak_dbtp": -4.5,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-28T10:59:38"
+      "mtime": "2026-09-29T02:26:23"
     },
     {
       "clip_id": "MUS_Chase_2",
@@ -962,7 +962,7 @@
       "true_peak_dbtp": -4.5,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-28T11:00:05"
+      "mtime": "2026-09-29T02:26:23"
     },
     {
       "clip_id": "MUS_Menu_Title",
@@ -985,7 +985,7 @@
       "true_peak_dbtp": -4.51,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-28T11:00:32"
+      "mtime": "2026-09-29T02:26:23"
     },
     {
       "clip_id": "Metal_Creak_01",
@@ -1192,7 +1192,7 @@
       "true_peak_dbtp": -13.267,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-28T11:01:03"
+      "mtime": "2026-09-29T02:26:23"
     },
     {
       "clip_id": "STG_Jumpscare",
@@ -1215,7 +1215,7 @@
       "true_peak_dbtp": -4.518,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-28T11:01:06"
+      "mtime": "2026-09-29T02:26:23"
     },
     {
       "clip_id": "STG_Lose",
@@ -1238,7 +1238,7 @@
       "true_peak_dbtp": -7.06,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-28T11:01:08"
+      "mtime": "2026-09-29T02:26:23"
     },
     {
       "clip_id": "STG_Win_Dawn",
@@ -1261,7 +1261,7 @@
       "true_peak_dbtp": -4.5,
       "n_full_scale": 0,
       "pct_full_scale": 0.0,
-      "mtime": "2026-09-28T11:01:12"
+      "mtime": "2026-09-29T02:26:23"
     },
     {
       "clip_id": "Stinger_Approach",

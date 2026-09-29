@@ -71,14 +71,28 @@ DOES NOT EXIST IN 5.8.3 -- corrected here so nobody writes 5.0-era code against 
     STRING.  `LineId` = "grandpa_01" resolves at runtime to Audio/Voice/grandpa_01_ru.wav via
     UGNVoiceSubsystem::PlayVoiceLine, which is already a UFUNCTION(BlueprintCallable)
     (GNVoiceSubsystem.h:134) and already keys its table off exactly these strings
-    (GNVoiceSubsystem.cpp:394 `KeyFromWavName`, keys built by stripping "_ru").  The ids in this
+    (GNVoiceSubsystem.cpp:394 `KeyFromWavName`, keys built by stripping "_ru"). The ids in this
     file were read off Audio/Voice/subtitles.json and are VALIDATED against that file at preflight
     -- a line id that is not in the manifest is a hard FAIL, not a warning.
     The id->enum hop (EGNVoiceLineId) is a C++ concern and is deliberately NOT in this file.
 
+    THE SAME ARGUMENT MAKES THE CUE IDs STRINGS TOO, so they carry the SAME validation.  A CueId
+    is a row id from UGNAudioDirector's GClipTable (GNAudioDirector.cpp:252-332) and nothing else;
+    an id with no row is refused at runtime by UGNCutsceneReceiver::PlayCueById with a Warning and
+    NO SOUND (GNCutsceneReceiver.cpp:499-527), which is the same silent-by-construction failure as
+    a bad LineId and equally invisible in a render.  So the table is PARSED at preflight and every
+    CueId this file emits is checked against it -- as a hard FAIL.  KnownClips is private with no
+    public "is this id known" query, so parsing the source is the closest a standalone python gets
+    to asking the engine; the same pass reads the three ACTION strings, the six FLAG names and the
+    six OnCutsceneEvent PIN NAMES out of GNCutsceneReceiver, because a payload key with no
+    matching pin is stripped at Blueprint compile and reported only as a Message Log NOTE.
+
+
 WHAT IT DOES
-    0  PREFLIGHT  -- read subtitles.json, validate every line id, print the whole plan, print the
-                     payload contract.  Runs in a STANDALONE python.  NO `unreal` import,
+    0  PREFLIGHT  --  read subtitles.json, read GClipTable out of GNAudioDirector.cpp, read the
+                     contract out of GNCutsceneReceiver.{h,cpp}; validate every line id, every cue
+                     id, every action, every flag and the payload pin names; print the whole plan;
+                     print the payload contract.  Runs in a STANDALONE python.  NO `unreal` import,
                      writes NOTHING.
     1  CREATE     -- build the 3 LevelSequence assets under /Game/GrandpaNight/Cutscenes/,
                      idempotently: an existing asset is REUSED, not deleted and recreated.
@@ -110,6 +124,7 @@ RUN LOCATION
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import traceback
@@ -143,6 +158,18 @@ VOICE_MANIFEST = os.path.join(ROOT, "Audio", "Voice", "subtitles.json")
 PY_STANDALONE = r"E:\GNight\.tools\mp-venv\Scripts\python.exe"
 UPROJECT = os.path.join(ROOT, "NightWithGrandpa.uproject")
 
+# The C++ sources that DEFINE the other two thirds of the payload contract, parsed at preflight
+# for the same reason subtitles.json is read rather than transcribed: a hand-written copy of a
+# 61-row registry is a second naming scheme that drifts, and the drift here is silent.  These are
+# read-only; this script never writes to Source\.
+#
+#   KnownClips is PRIVATE (GNAudioDirector.h:1043) with no public "is this id known" query, so
+#   there is no engine-side oracle to ask at authoring time -- the table is the only statement of
+#   what exists, and reading IT is the closest a standalone python can get to a real query.
+AUDIO_DIRECTOR_SRC = os.path.join(ROOT, "Source", "GrandpaNight", "GNAudioDirector.cpp")
+RECEIVER_SRC = os.path.join(ROOT, "Source", "GrandpaNight", "GNCutsceneReceiver.cpp")
+RECEIVER_HDR = os.path.join(ROOT, "Source", "GrandpaNight", "GNCutsceneReceiver.h")
+
 DEST = "/Game/GrandpaNight/Cutscenes"
 
 # ============================================================================================
@@ -168,7 +195,10 @@ TICK_RESOLUTION = 24000.0
 # Action         WHICH receiver to call.  One of the 4 below.   String   Blueprint dispatcher
 # LineId         UGNVoiceSubsystem::PlayVoiceLine id, i.e. the
 #                manifest key from subtitles.json                String   Blueprint -> C++
-# CueId          name of a sting/music cue in GNAudioDirector   String   Blueprint -> C++
+# CueId          a row id from UGNAudioDirector's GClipTable,                 String   Blueprint -> C++
+#                (GNAudioDirector.cpp:252-332).  VALIDATED at preflight against
+#                that file, the same discipline LineId gets against
+#                subtitles.json -- see [0c].
 # Flag           a gameplay flag name (see FLAG_* below)        String   Blueprint -> C++
 # Value          scalar argument, decimal string                String   Blueprint parses
 # IntArg         integer argument, decimal string               String   Blueprint parses
@@ -242,8 +272,12 @@ C = {
              "the hush. 0.87 s RU, so it is over well before the next key"),
             (30,  ACTION_SET_FLAG, {"Flag": FLAG_INPUT_FREE},
              "hand the player back EARLY, before the cut ends: he is walking, not a cutscene"),
-            (48,  ACTION_PLAY_STING, {"CueId": "sting_park_distant"},
-             "one low swell under the push, not on the line"),
+            (48,  ACTION_PLAY_STING, {"CueId": "CS_INTRO_Arrival"},
+             "one low swell under the push, not on the line. CS_INTRO_Arrival is the act's own "
+             "cue (GNAudioPlayMap.cpp:262 wires EGNBeatCue::CutsceneIntro to exactly this id, and "
+             "GDD.md:167 is this beat -- the camera arrives and he is behind it). The SFX-lane "
+             "Stinger_Approach was the other candidate and is the WRONG one: GNAudioDirector.cpp:587 "
+             "already plays it on EGNThreatAudioState::Stalk, so a cutscene key would double it"),
             (96,  ACTION_PLAY_VOICE, {"LineId": "ignat_02"},
              "he hunts by sound. the instruction, before the player can act on it"),
             (150, ACTION_PLAY_VOICE, {"LineId": "ignat_03"},
@@ -271,8 +305,14 @@ C = {
             (0,   ACTION_SET_FLAG, {"Flag": FLAG_INPUT_LOCKED}, "lock"),
             (20,  ACTION_PLAY_VOICE, {"LineId": "ignat_05"},
              "his boots in the water. the sound cue the player is being trained to listen for"),
-            (80,  ACTION_PLAY_STING, {"CueId": "sting_factory_press"},
-             "the tannery press starts: the room gets louder so the whisper has to work harder"),
+            (80,  ACTION_PLAY_STING, {"CueId": "CS_MIDPOINT_Discovery"},
+             "the room gets louder so the whisper has to work harder. CS_MIDPOINT_Discovery is "
+             "the midpoint's own cue (GNAudioPlayMap.cpp:264 pairs EGNBeatCue::CutsceneMidpoint "
+             "with it, over GDD.md:168's factory beat). NOTE: there is no press clip in the "
+             "registry -- nothing under Metal_Creak_*/Ratchet_Clank/Valve_Hiss is one -- so this "
+             "key raises the act, it does not start a machine. Add a SECOND PlaySting beat on a "
+             "real prop id if the press itself is wanted. Stinger_Whisper is not it either: "
+             "GNAudioDirector.cpp:598 already plays that one on Charge"),
             (140, ACTION_SET_FLAG, {"Flag": FLAG_CHASE, "IntArg": "1"},
              "THE gameplay beat. IntArg is the chase level, 0..3; 1 = Wander->Stalk only. "
              "The AI stays legible at midpoint -- full Charge arrives in act III"),
@@ -304,8 +344,16 @@ C = {
             (0,   ACTION_SET_FLAG, {"Flag": FLAG_INPUT_LOCKED}, "lock"),
             (24,  ACTION_PLAY_VOICE, {"LineId": "grandma_03"},
              "his flashlight is in the closet. the object the whole night was about, named once"),
-            (100, ACTION_PLAY_STING, {"CueId": "sting_dawn_riser"},
-             "the only rising cue in the project"),
+            (100, ACTION_PLAY_STING, {"CueId": "CS_FINALE_Escape_Dawn"},
+             "the only rising cue in the project, and the act's own: GNAudioPlayMap.cpp:269 "
+             "wires EGNBeatCue::CutsceneFinale to it over GDD.md:169's dawn. There is NO stinger "
+             "that fits -- the four are Approach/Whisper/Jumpscare/Death (GNAudioDirector.cpp:"
+             "280-283) and three of those are owned by the AI state machine. The name is a lie "
+             "the audio lane already flagged (GNAudioPlayMap.cpp:265-267: the suffix 'Escape' "
+             "names a different game; this finale is Ignat at a window and nothing violent), but "
+             "the FILE is right and the registry is the only place an id can come from. The id is "
+             "validated against GNAudioDirector.cpp at preflight, so the name cannot be quietly "
+             "'corrected' into an id that does not exist"),
             (140, ACTION_SET_FLAG, {"Flag": FLAG_DAWN},
              "terminal mirror. receiver: GetNightOutcome() -> Survived"),
             (170, ACTION_SET_FLAG, {"Flag": FLAG_SCARE_ARMED, "Value": "0.75"},
@@ -475,6 +523,110 @@ def read_manifest():
     return out
 
 
+# ============================================================================================
+# THE THREE REAL VALIDATION SOURCES
+# ============================================================================================
+#
+# A CueId that the registry has no row for is refused at runtime by
+# UGNCutsceneReceiver::PlayCueById with a Warning and NOTHING is played
+# (GNCutsceneReceiver.cpp:499-527).  That is the same shape of failure as a bad LineId, and it
+# is invisible in a render: a cutscene with three missing stings looks like a cutscene whose
+# stings were mixed quietly.  So it is checked here, and checked against the C++ source rather
+# than against a list typed into this file.
+
+# Cue lengths as stated in the project's own C++ comments.  NOT measured here and NOT read from
+# the WAVs -- the music lane's folder is the authority for that -- so they are labelled as
+# comment-derived wherever they are printed.  They exist to size the overrun in [0c].
+CUE_LENGTH_COMMENT = {
+    "CS_INTRO_Arrival": (60.0,
+                         "GNAudioPlayMap.cpp:260 -- '60 s cue for a ~60 s beat'"),
+    "CS_MIDPOINT_Discovery": (45.0,
+                              "GNAudioPlayMap.cpp:260 -- '45 for 45'"),
+    "CS_FINALE_Escape_Dawn": (86.0,
+                              "GNAudioDirector.cpp:314 -- 'a 86 s credits cue'"),
+}
+
+# The music-lane prefixes the receiver uses to pick a lane from an id, because KnownClips is
+# private (GNCutsceneReceiver.cpp:488-501).  Mirrored so a mismatch in a CS_ id can be reported
+# here instead of waiting to be a runtime refusal.
+MUSIC_PREFIXES = ("MUS_", "CS_", "STG_")
+
+_ROW_RE = r'\{\s*TEXT\(\s*"([^"]+)"\s*\)\s*,\s*(true|false)\s*,\s*EGNClipLane::(\w+)\s*\}'
+# The lookbehind is load-bearing, not decoration: `ActionSetGameplayFlag = TEXT("SetGameplayFlag")`
+# ENDS in "Flag", so an unanchored `Flag\w*` also matches it and the flag list comes back as
+# seven entries with a non-flag in it.  The count is printed and compared, so the bug would have
+# been visible -- but a wrong set in a validator is worse than no set.
+_ACTION_RE = r'(?<![A-Za-z0-9_])Action\w*\s*=\s*TEXT\(\s*"([^"]+)"\s*\)'
+_FLAG_RE = r'(?<![A-Za-z0-9_])Flag\w*\s*=\s*TEXT\(\s*"([^"]+)"\s*\)'
+_SIG_RE = r'void\s+OnCutsceneEvent\s*\(([^;]*?)\)\s*;'
+_PIN_RE = r'const\s+FString\s*&\s*(\w+)'
+
+
+def read_cue_registry():
+    """GClipTable (GNAudioDirector.cpp) -> {id: {"lane": "Generated"|"Music", "looped": bool}}.
+
+    The literal 61 rows, parsed out of the table itself.  This is the same move as
+    read_manifest() -- validation against the file that decides at runtime rather than against a
+    copy of it -- and it is the closest a standalone python gets to a real "is this id known"
+    query, because KnownClips is private with no public accessor (GNCutsceneReceiver.cpp:488-491).
+
+    The parse is scoped to the GClipTable block so a TEXT("...") row elsewhere in a 2600-line
+    file cannot inflate the set, and a row that does not match the expected shape is a silent
+    miss.  So the count is reported against the 61 the receiver's own refusal message names, and
+    a mismatch is a FAIL: a registry that parsed to 57 rows would otherwise validate 57 ids and
+    call it clean.
+    """
+    out = {}
+    if not os.path.isfile(AUDIO_DIRECTOR_SRC):
+        return out
+    with open(AUDIO_DIRECTOR_SRC, "r", encoding="utf-8", errors="replace") as fh:
+        src = fh.read()
+    start = src.find("GClipTable[]")
+    if start < 0:
+        return out
+    end = src.find("};", start)
+    if end < 0:
+        return out
+    for cid, looped, lane in re.findall(_ROW_RE, src[start:end]):
+        out[cid] = {"lane": lane, "looped": looped == "true"}
+    return out
+
+
+def read_receiver_contract():
+    """The receiving half of the contract, read out of GNCutsceneReceiver.
+
+    Three separate things live in that pair of files and all three are silent when wrong:
+      * ACTIONS   -- the three dispatch strings (GNCutsceneReceiver.cpp:248-250).  An unknown
+        action is a Warning, so it is at least visible; an unrecognised one still refuses.
+      * FLAGS     -- the six names (GNCutsceneReceiver.cpp:252-257).  Only GN_InputLocked and
+        GN_InputFree have a C++ target (SetPlayerInputLocked, :548-557); the other four are
+        recognised and broadcast on OnGameplayFlag, and an UNRECOGNISED name is refused at
+        :559+ with a Warning.  Either way it does nothing useful.
+      * PAYLOAD PINS -- the parameter names of OnCutsceneEvent
+        (GNCutsceneReceiver.h:138-140).  A payload key with no matching pin is stripped on
+        Blueprint COMPILE and reported only as a Message Log Note
+        (MovieSceneDirectorBlueprintUtils.cpp:337-347), which is the lowest-visibility
+        diagnostic in the whole pipeline.  This is the check that earns its keep.
+
+    Returns None if either file is unreadable, so the caller can fail rather than validate
+    against a half-answer.
+    """
+    if not (os.path.isfile(RECEIVER_SRC) and os.path.isfile(RECEIVER_HDR)):
+        return None
+    with open(RECEIVER_SRC, "r", encoding="utf-8", errors="replace") as fh:
+        cpp = fh.read()
+    with open(RECEIVER_HDR, "r", encoding="utf-8", errors="replace") as fh:
+        hdr = fh.read()
+    sig = re.search(_SIG_RE, hdr, re.S)
+    if not sig:
+        return None
+    return {
+        "actions": re.findall(_ACTION_RE, cpp),
+        "flags": re.findall(_FLAG_RE, cpp),
+        "pins": re.findall(_PIN_RE, sig.group(1)),
+    }
+
+
 def preflight():
     say("=" * 78)
     say("STAGE 0  PREFLIGHT  --  writes nothing, needs no editor, imports no `unreal`")
@@ -540,10 +692,222 @@ def preflight():
         say("  %d of %d manifest lines are used.  The rest stay available for gameplay triggers -- "
             "this file does not consume the pack." % (len(used), len(man)))
 
-    # -- 0c the beats -------------------------------------------------------
+    # -- 0c cue ids, against the real registry -------------------------------
     say("")
     say("-" * 78)
-    say("[0c] THE THREE CUTSCENES, AS AUTHORED")
+    say("[0c] CUE-ID VALIDATION  --  the plan against GNAudioDirector's GClipTable, both directions")
+    say("-" * 78)
+    reg = read_cue_registry()
+    RESULT["cue_registry"] = {"path": AUDIO_DIRECTOR_SRC, "rows": len(reg)}
+    if not reg:
+        fail("could not parse GClipTable out of %s -- no CueId can be validated, and an "
+             "unvalidated CueId is refused at runtime by UGNCutsceneReceiver::PlayCueById with a "
+             "Warning and no sound (GNCutsceneReceiver.cpp:499-527)"
+             % os.path.basename(AUDIO_DIRECTOR_SRC))
+        healthy = False
+    else:
+        lanes = {}
+        for r in reg.values():
+            lanes[r["lane"]] = lanes.get(r["lane"], 0) + 1
+        say("  %d registry rows in %s: %s.  This is the whole valid id set -- KnownClips is "
+            "PRIVATE (GNAudioDirector.h:1043) with no public 'is this id known' query, so the "
+            "table is the only statement of what exists."
+            % (len(reg), os.path.basename(AUDIO_DIRECTOR_SRC),
+               ", ".join("%d %s" % (n, k) for k, n in sorted(lanes.items()))))
+        # The receiver's own refusal message names 61 rows (GNCutsceneReceiver.cpp:525).  A parse
+        # that quietly found fewer would validate a SUBSET and report clean, so the count is
+        # checked against the number the other side quotes.
+        if len(reg) != 61:
+            fail("parsed %d rows out of GClipTable but the receiver's refusal message names 61 "
+                 "(GNCutsceneReceiver.cpp:525).  A short parse silently shrinks the valid id set, "
+                 "so this is a FAIL until the regex and the table agree" % len(reg))
+            healthy = False
+        else:
+            say("  row count 61 matches the 61 the receiver names in its own refusal message, so "
+                "the parse did not miss a row shape.")
+
+        cused, cbad, cseen = [], [], []
+        for cs in CUTSCENES:
+            for frame, action, extra, _why in cs["beats"]:
+                cid = extra.get("CueId")
+                if not cid:
+                    continue
+                if cid not in cseen:
+                    cseen.append(cid)
+                if cid not in cused:
+                    cused.append(cid)
+                if cid not in reg:
+                    cbad.append((cs["title"], frame, cid))
+        say("")
+        say("  %-2s %-26s %-6s %-7s %-9s %s"
+            % ("#", "CUEID", "IN REG", "LANE", "LOOPED", "USED AT"))
+        for i, cid in enumerate(cused, 1):
+            row = reg.get(cid)
+            at = ["%s f%d" % (t, f) for t, f, c in cbad if c == cid]
+            for cs in CUTSCENES:
+                for frame, _a, extra, _w in cs["beats"]:
+                    if extra.get("CueId") == cid and ("%s f%d" % (cs["title"], frame)) not in at:
+                        at.append("%s f%d" % (cs["title"], frame))
+            say("  %-2d %-26s %-6s %-7s %-9s %s"
+                % (i, cid, "yes" if row else "NO", row["lane"] if row else "-",
+                   str(row["looped"]) if row else "-", ", ".join(at)))
+        say("")
+        if cbad:
+            for title, frame, cid in cbad:
+                near = [k for k in sorted(reg) if cid and (cid.split("_")[0] in k)]
+                fail("%s frame %d: CueId %r has NO ROW in GClipTable (%s) -- at runtime "
+                     "UGNCutsceneReceiver::PlayCueById would resolve it, the director would "
+                     "refuse it with `unknown clip`, and the beat would be SILENT.  %s"
+                     % (title, frame, cid, os.path.basename(AUDIO_DIRECTOR_SRC),
+                        ("ids sharing this prefix in the registry: " + ", ".join(near)) if near
+                        else "no id in the registry shares this prefix."))
+            healthy = False
+        elif cused:
+            say("  every CueId the plan emits is a real registry row.")
+        # The receiver picks a lane from the PREFIX, so a CS_ id on a generated-lane-only
+        # expectation is the failure this catches; assert the rule rather than trusting it.
+        # ONLY over ids that are in the registry: reg.get(), not reg[c].  An unguarded lookup here
+        # turns the failure above into a KeyError traceback, which is a worse report than the
+        # FAIL it is supposed to follow -- and it aborts before [0d] runs, so the payload-key
+        # check would be skipped on the one run that most needed it.
+        bad_prefix = [c for c in cused
+                      if c in reg
+                      and (c.startswith(MUSIC_PREFIXES)) != (reg[c]["lane"] == "Music")]
+        if bad_prefix:
+            for c in bad_prefix:
+                fail("CueId %r: the prefix test in GNCutsceneReceiver.cpp:501 (MUS_/CS_/STG_ -> "
+                     "PlayMusicOneShot) does not agree with its registry lane %s.  A disagreement "
+                     "here means the receiver would call the wrong function and the director "
+                     "would refuse the call" % (c, reg[c]["lane"]))
+            healthy = False
+        else:
+            say("  and the receiver's prefix test (MUS_/CS_/STG_ -> PlayMusicOneShot, "
+                "GNCutsceneReceiver.cpp:501) agrees with every id above on its lane, so no key "
+                "would reach the wrong function.")
+        if cused:
+            say("")
+            say("  %d distinct CueIds of %d registry rows.  The rest are reachable from gameplay "
+                "(GNAudioPlayMap wires the MUS_/STG_ beds and the threat-state stingers) -- this "
+                "file does not consume the registry." % (len(cused), len(reg)))
+            # Length honesty.  A CS_ cue is a 45-86 s bed and a cutscene here is 9-11 s, and the
+            # receiver's PlayMusicOneShot has no sequence-end fade.  That is a DESIGN decision
+            # for the owner, not a defect, so it is reported and not failed.
+            over = []
+            for cid in cused:
+                if cid in CUE_LENGTH_COMMENT:
+                    secs, where = CUE_LENGTH_COMMENT[cid]
+                    for cs in CUTSCENES:
+                        for frame, _a, extra, _w in cs["beats"]:
+                            if extra.get("CueId") == cid:
+                                cut_s = cs["end_frame"] / DISPLAY_RATE
+                                key_s = frame / DISPLAY_RATE
+                                over.append((cid, cs["title"], frame, cut_s, secs, secs - (cut_s - key_s), where))
+            for cid, title, frame, cut_s, secs, tail, where in over:
+                note("%s f%d: %s is a ~%.0f s bed and %s is %.1f s, so the cue runs about %.0f s "
+                     "PAST the end of the sequence.  UGNCutsceneReceiver routes it to "
+                     "PlayMusicOneShot with no fade (GNCutsceneReceiver.cpp:503-505), so it will "
+                     "be heard over gameplay.  That may be intended -- a cutscene bed bleeding "
+                     "into the level is normal -- but it is the owner's call, not a default.  "
+                     "Lengths are comment-derived, not measured: %s"
+                     % (title, frame, cid, secs, title, cut_s, tail, where))
+            if not over:
+                say("")
+                say("  (no CS_/MUS_/STG_ bed is placed in a sequence, so no cue outlives its cut)")
+
+    # -- 0d the receiver half of the contract -------------------------------
+    say("")
+    say("-" * 78)
+    say("[0d] RECEIVER CONTRACT  --  actions, flags and payload pins read out of GNCutsceneReceiver")
+    say("-" * 78)
+    rc = read_receiver_contract()
+    RESULT["receiver"] = rc
+    if rc is None:
+        fail("could not read the receiver contract out of %s / %s -- the Action strings, the flag "
+             "names and the payload pin names all live there, and none of the three is visible "
+             "from a Sequencer payload when it is wrong"
+             % (os.path.basename(RECEIVER_SRC), os.path.basename(RECEIVER_HDR)))
+        healthy = False
+    else:
+        say("  ACTION   the receiver dispatches on: %s" % ", ".join(rc["actions"]))
+        say("  FLAG     the receiver recognises: %s" % ", ".join(rc["flags"]))
+        say("  PINS     OnCutsceneEvent takes: %s" % ", ".join(rc["pins"]))
+        say("")
+        # -- actions
+        for a in (ACTION_PLAY_VOICE, ACTION_PLAY_STING, ACTION_SET_FLAG):
+            if a not in rc["actions"]:
+                fail("Action %r is not one of the receiver's dispatch strings -- the key would "
+                     "reach HandleCutsceneEvent and be refused as unknown-action"
+                     % a)
+                healthy = False
+        used_actions = {a for cs in CUTSCENES for _f, a, _e, _w in cs["beats"]}
+        extra_actions = sorted(used_actions - set(rc["actions"]))
+        for a in extra_actions:
+            fail("this plan emits Action %r, which the receiver does not dispatch on" % a)
+            healthy = False
+        if not (set(used_actions) - set(rc["actions"])) and used_actions <= set(rc["actions"]):
+            say("  every Action this plan emits is dispatched by the receiver.  %d of the %d it "
+                "dispatches on are used; the unused ones cost nothing and are left in place."
+                % (len(used_actions), len(rc["actions"])))
+        # -- flags
+        declared_flags = (FLAG_INPUT_LOCKED, FLAG_INPUT_FREE, FLAG_CAROUSEL, FLAG_CHASE,
+                          FLAG_SCARE_ARMED, FLAG_DAWN)
+        for f in declared_flags:
+            if f not in rc["flags"]:
+                fail("Flag %r is declared here but the receiver does not recognise it -- "
+                     "ApplyGameplayFlag would refuse it by name" % f)
+                healthy = False
+        used_flags = {e.get("Flag") for cs in CUTSCENES
+                      for _f, a, e, _w in cs["beats"] if a == ACTION_SET_FLAG}
+        for f in sorted(used_flags - set(rc["flags"])):
+            fail("this plan emits Flag %r, which the receiver does not recognise" % f)
+            healthy = False
+        unused = [f for f in declared_flags if f not in used_flags]
+        if unused:
+            note("declared but not emitted by any of the three sequences: %s.  They are valid "
+                 "receiver names and are kept for the level/Blueprint side, so this is a NOTE, "
+                 "not a FAIL" % ", ".join(unused))
+        cxx = [f for f in used_flags if f in (FLAG_INPUT_LOCKED, FLAG_INPUT_FREE)]
+        rest = sorted(used_flags - set(cxx))
+        if used_flags:
+            say("  %d of the %d receiver flags are emitted.  %s have a real C++ target "
+                "(SetPlayerInputLocked, GNCutsceneReceiver.cpp:548-557); %s are recognised and "
+                "broadcast on OnGameplayFlag with no C++ target, so they only do something if a "
+                "Blueprint is listening."
+                % (len(used_flags), len(rc["flags"]),
+                   "/".join(sorted(cxx)) if cxx else "(none)",
+                   "/".join(rest) if rest else "(none)"))
+        # -- payload pins, the one that fails as a Message Log NOTE
+        if tuple(rc["pins"]) != tuple(PAYLOAD_KEYS):
+            only_here = [k for k in PAYLOAD_KEYS if k not in rc["pins"]]
+            only_there = [k for k in rc["pins"] if k not in PAYLOAD_KEYS]
+            if only_here:
+                fail("payload key(s) %s are declared here but are NOT parameters of the "
+                     "receiver's OnCutsceneEvent (%s).  The engine strips a payload key with no "
+                     "matching pin at Blueprint COMPILE and reports it only as a Message Log NOTE "
+                     "(MovieSceneDirectorBlueprintUtils.cpp:337-347), so the beat would arrive "
+                     "with an empty argument and nothing would say why"
+                     % (", ".join(only_here), ", ".join(rc["pins"])))
+                healthy = False
+            if only_there:
+                fail("the receiver's OnCutsceneEvent takes %s, which this file does not declare.  "
+                     "Not fatal -- a payload simply leaves an undeclared pin empty -- but the two "
+                     "halves of the contract have drifted, and the fix belongs in whichever side "
+                     "is wrong" % ", ".join(only_there))
+                healthy = False
+        else:
+            say("")
+            say("  PAYLOAD KEYS MATCH THE RECEIVER EXACTLY, in order: %s" % ", ".join(rc["pins"]))
+            say("  This is the check with the worst failure mode in the pipeline -- a stale key is "
+                "a Blueprint Message Log NOTE, not an error -- so it is compared against the "
+                "receiver's own signature rather than against a list typed here.")
+            say("  %d of 8 payload keys used (MovieSceneDirectorBlueprintUtils.cpp:293 refuses an "
+                "array pin outright), and every value is a String, which is what "
+                "FMovieSceneEventPayloadVariable::Value forces." % len(rc["pins"]))
+
+    # -- 0e the beats -------------------------------------------------------
+    say("")
+    say("-" * 78)
+    say("[0e] THE THREE CUTSCENES, AS AUTHORED")
     say("-" * 78)
     for cs in CUTSCENES:
         secs = cs["end_frame"] / DISPLAY_RATE
@@ -568,10 +932,10 @@ def preflight():
             for line in _wrap(why, 60):
                 say("             %s" % line)
 
-    # -- 0d structural self-checks -----------------------------------------
+    # -- 0f structural self-checks -----------------------------------------
     say("")
     say("-" * 78)
-    say("[0d] STRUCTURAL SELF-CHECKS  --  the things that would only fail at runtime")
+    say("[0f] STRUCTURAL SELF-CHECKS  --  the things that would only fail at runtime")
     say("-" * 78)
     for cs in CUTSCENES:
         name = cs["title"]
@@ -631,16 +995,16 @@ def preflight():
         say("  %-16s %2d event keys, %2d camera keys, %d frames (%.1f s)"
             % (name, len(beats), len(cams), cs["end_frame"], cs["end_frame"] / DISPLAY_RATE))
 
-    # -- 0e the payload contract -------------------------------------------
+    # -- 0g the payload contract -------------------------------------------
     say("")
     say("-" * 78)
-    say("[0e] THE PAYLOAD CONTRACT  --  what a receiver has to parse")
+    say("[0g] THE PAYLOAD CONTRACT  --  what a receiver has to parse")
     say("-" * 78)
     say("  %-10s %-46s %s" % ("KEY", "MEANING", "TYPE"))
     contract = [
         ("Action", "which receiver to call: PlayVoiceLine / PlaySting / SetGameplayFlag", "String"),
         ("LineId", "UGNVoiceSubsystem::PlayVoiceLine id == the manifest key", "String"),
-        ("CueId", "sting/music cue name, resolved by GNAudioDirector", "String"),
+        ("CueId", "a GClipTable row id (GNAudioDirector.cpp:252-332), validated in [0c]", "String"),
         ("Flag", "gameplay flag name; receiver maps it to AGrandpaNightGameMode state", "String"),
         ("Value", "scalar argument; the receiver parses it to float", "String"),
         ("IntArg", "integer argument; the receiver parses it to int", "String"),
@@ -658,18 +1022,25 @@ def preflight():
     say("    BlueprintCallable and already keyed off exactly these strings.")
     say("    An int is written \"3\", a float \"0.75\", a bool \"1\"/\"0\". The receiver parses.")
     say("")
-    say("  THE REMAINING WORK IS NOT IN THIS FILE.  A payload is INERT until it is bound to an")
-    say("  Event Endpoint in the sequence's Director Blueprint, and the payload key NAMES must")
-    say("  equal the endpoint's PIN NAMES (MovieSceneEvent.h:84; the generated function signature")
-    say("  is rebuilt from the payload set when the Blueprint compiles).  A key with no matching")
-    say("  pin is dropped on compile, SILENTLY.  So each sequence needs a Director Blueprint")
-    say("  declaring a superset of these six pins.  Proposed endpoint, all strings:")
-    say("      GN_OnCutsceneEvent(Action:String, LineId:String, CueId:String,")
-    say("                         Flag:String, Value:String, IntArg:String)   -> void")
-    say("  One endpoint, one dispatcher, per sequence.  Dispatch on Action:")
-    say("      PlayVoiceLine  -> PlayVoiceLine(EGNVoiceLineId)  [the LineId->enum hop is C++]")
-    say("      PlaySting      -> GNAudioDirector sting by CueId")
-    say("      SetGameplayFlag-> the flag table below")
+    say("  THE RECEIVER ALREADY EXISTS.  It is not a Blueprint graph this file has to propose any")
+    say("  more: UGNCutsceneReceiver (GNCutsceneReceiver.h:116-140) is a BlueprintSpawnable")
+    say("  UActorComponent whose OnCutsceneEvent is exactly")
+    say("      OnCutsceneEvent(Action:String, LineId:String, CueId:String,")
+    say("                        Flag:String, Value:String, IntArg:String)   -> void")
+    say("  BlueprintNativeEvent, so a Director Blueprint may override it and still work.  The six")
+    say("  pin names above are compared against that signature in [0d], not against a list here.")
+    say("")
+    say("  WHAT IS STILL INERT, and it is not this file's job.  A payload does nothing until the")
+    say("  sequence's Event track is bound to an Event Endpoint on an object carrying that")
+    say("  component (GNCutsceneReceiver.h:19-42, with the engine's own line numbers).  Until an")
+    say("  editor lane does that, these keys are correct data that nothing reads.")
+    say("")
+    say("  Dispatch on Action, all in the receiver already:")
+    say("      PlayVoiceLine   -> UGNVoiceSubsystem::PlayVoiceLine, keyed off LineId")
+    say("      PlaySting       -> UGNAudioDirector, CueId, lane chosen from the id's PREFIX")
+    say("                        (GNCutsceneReceiver.cpp:501: MUS_/CS_/STG_ -> PlayMusicOneShot,")
+    say("                        everything else -> PlayOneShot)")
+    say("      SetGameplayFlag -> the flag table below")
     say("")
     say("  FLAG NAMES this file authors (names, not paths; the receiver resolves them):")
     for f, meaning in (
@@ -682,10 +1053,10 @@ def preflight():
     ):
         say("      %-18s %s" % (f, meaning))
 
-    # -- 0f the engine symbols ----------------------------------------------
+    # -- 0h the engine symbols ----------------------------------------------
     say("")
     say("-" * 78)
-    say("[0f] ENGINE SYMBOLS  --  each read out of C:\\Users\\Ignat\\UE5.8\\UE_5.8 this session")
+    say("[0h] ENGINE SYMBOLS  --  each read out of C:\\Users\\Ignat\\UE5.8\\UE_5.8 this session")
     say("-" * 78)
     say("  [%d symbols this file calls, each with the engine file:line it was read from]"
         % len(SYMBOLS))
@@ -1412,8 +1783,9 @@ def main(argv):
         say("    -ExecutePythonScript=E:/GNight/_staging/build/author_cutscenes.py")
         say("")
         say("Then bind the payloads: each sequence needs a Director Blueprint event endpoint")
-        say("with String pins named Action, LineId, CueId, Flag, Value, IntArg.  Until that is")
-        say("done the keys are correct data that nothing reads.")
+        say("on an object carrying UGNCutsceneReceiver, with the six String pins its")
+        say("OnCutsceneEvent already declares (Action, LineId, CueId, Flag, Value, IntArg).")
+        say("Until that is done the keys are correct data that nothing reads.")
         return 0
 
     # ---------------- real run ----------------

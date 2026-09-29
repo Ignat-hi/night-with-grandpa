@@ -239,9 +239,12 @@ the other twelve**:
 
 Two more things the same run proves, both of which other entries had declared impossible:
 
-- `[NightWithGrandpa_2.log:3251]` `[GNLog] director up: registry=61 clips (generated=49
-  music=12), footstep variants=18 over 3 surfaces, one-shot pool=12, beds=3, spatial=1` — the
-  **audio director came up inside PIE** with 61 clips. See §15.
+- `[NightWithGrandpa_2.log:3252]` `[GNLog] director up: registry=61 clips (generated=49
+  music=12), footstep variants=18 over 3 surfaces, one-shot pool=12, beds=3, spatial=1, path=E:/GNight/`
+  — the **audio director came up inside PIE** with 61 clips. See §15.
+  *(`:3252`, not `:3251` — `:3251` is an unrelated `LogUObjectHash: Compacting FUObjectHashTables`
+  line. Corrected 2026-09-29; the line is also quoted in full here, the earlier citations
+  truncated it at `spatial=1`.)*
 - `[NightWithGrandpa_2.log:3304]` `[GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle'
   looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'` — **Grandpa's animation
   plays.** See §26.
@@ -265,9 +268,11 @@ an incomplete file set is indistinguishable from a real null** — see standing 
 > **Not on disk, so not cited as evidence:** the line
 > `audio director up director='GNAudioDirector_0' resolve=GetGameInstance->GetSubsystem (NOT
 > GEngine->GetWorldContexts()[0])` does **not** appear in any of the 13 current logs — a sweep for
-> `audio director` and `GetGameInstance` returns 0. The `:3251` line above carries the same
+> `audio director` and `GetGameInstance` returns 0. The `:3252` line above carries the same
 > conclusion from a line that is verifiably present. **Marked `UNVERIFIED`; do not quote the
-> resolve line as a log citation.** `Saved\Logs\` is also actively rotating — a
+> resolve line as a log citation.** The quoted text is a **live format string** at
+> `GrandpaNightGameMode.cpp:196`, not a log observation — the binary *could* emit it, but never
+> did in any retained session. `Saved\Logs\` is also actively rotating — a
 > `…-2026.09.28-23.14.04.log` quoted by
 > `Research/bpthreat_anim_2026-09-29.md` §6.3 no longer exists on disk.
 
@@ -322,11 +327,13 @@ unreachable too.** Import is not the blocker; **wiring is.**
 > ⚠ **"Nothing is imported" is superseded 2026-09-29 — the count and the wiring are both wrong
 > now.** `Content\Audio\SFX\` **49** + `Content\Audio\Music\` **12** = **61** audio `.uasset` are
 > on disk, and the director came up **inside PIE** with all 61:
-> `[NightWithGrandpa_2.log:3251]` `[GNLog] director up: registry=61 clips (generated=49 music=12),
-> footstep variants=18 over 3 surfaces, one-shot pool=12, beds=3, spatial=1`. The registry count
+> `[NightWithGrandpa_2.log:3252]` `[GNLog] director up: registry=61 clips (generated=49 music=12),
+> footstep variants=18 over 3 surfaces, one-shot pool=12, beds=3, spatial=1, path=E:/GNight/`.
+> *(`:3252`, corrected 2026-09-29; the earlier `:3251` citation landed on an unrelated
+> `LogUObjectHash` line.)* The registry count
 > matching the folder count is the receipt. **What remains open is not import and not registry
 > resolution but per-beat playback** — the same session logs
-> `BEAT HourMark … skipped reason=no-UGNAudioDirector` at `:3331,3336,3338,3343,3360,3371,3374`,
+> `BEAT HourMark … skipped reason=no-UGNAudioDirector` at `NightWithGrandpa_2.log:3331,3336,3338,3343,3360,3371,3374`,
 > so the beats are not reaching the director. **That gap is a fresh one, and this entry does not
 > close it.** See §12 for the run.
 
@@ -492,15 +499,40 @@ the path. The animation plays.**
 rather than intent. Read the log, not the property. See §12 for why the run itself was
 previously denied.
 
-**The real blocker is the navmesh, not the animation.** `threat nav projection FAILED
-threat='GNThreat_0' requested=(1500,0,0) snap_radius=200cm` — the projection finds no navmesh
-polygon within 200 cm, so `MoveToLocation` never lands, Grandpa never leaves `Wander`, and the
-Idle loop is the **only** animation that ever plays. Walk, Charge and Grab are never reached, so
-the visible symptom ("the animation is broken") and the actual defect are different things.
-⚠ **The sub-cause is `UNVERIFIED`:** bounds-volume coverage vs. a stale bake — the agent size is
+**The real blocker is the navmesh, not the animation** — but 🚨 **the log line this entry
+cited as the receipt for that does not exist.**
+
+> 🚨 **RETRACTED 2026-09-29.** The line
+> `threat nav projection FAILED threat='GNThreat_0' requested=(1500,0,0) snap_radius=200cm`
+> **appears in 0 of the 13 retained logs.** Swept this session:
+> `snap_radius` → 0, `nav projection` → 0, `rungs=` → 0 across all of `Saved\Logs\*.log`.
+> The quoted text is a **source comment** at `GrandpaNightGameMode.cpp:313-315`
+> (`// PIE logged this line verbatim, twice…` — itself a false claim) and is repeated at
+> `GNThreat.cpp:46` and `:127-128`. The **live format string** at
+> `GrandpaNightGameMode.cpp:406` emits **`rungs=(%.0f,%.0f,%.0f)cm reason=%s`**, *not*
+> `snap_radius=` — so the current binary **cannot** produce the quoted line. What was quoted
+> is a hand-edited mutation of a real format string, which is why it survived review.
+
+**The conclusion survives; the chain's first link did not.** "Grandpa never leaves spawn"
+is **VERIFIED** on disk, without the invented receipt:
+
+- `NightWithGrandpa_2.log:3335` — `chase end beat=CHASE_1_YardSprint outcome=Timeout elapsed=20.00s
+  of 20.0s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander`
+- `NightWithGrandpa_2.log:3342` — same shape, `beat=CHASE_2_TowerClimb`, `threat=(0,0,96)`,
+  `threatState=Wander`
+- `NightWithGrandpa_2.log:3402` — `LogCrowdFollowing: Warning: Unable to find RecastNavMesh
+  instance while trying to create UCrowdManager instance`
+
+He never moved off `(0,0,96)` and both chases timed out in `Wander`. So the *mechanism*
+(MoveToLocation never lands → stuck in Wander → only Idle ever plays) remains the best
+explanation and the visible symptom and the actual defect are still different things.
+⚠ **The sub-cause is `UNVERIFIED`:** no `threat nav projection FAILED` line exists in any
+retained log, so whether the projection is the blocker is inferred from the `Wander`/`Timeout`
+evidence, not observed. Bounds-volume coverage vs. a stale bake remains open — the agent size is
 already correct (§2 of this file's navmesh entry is about *where* to author it; the value is
-authored and baked). Full derivation, module-wide delegate inventory and the BP `.uasset`
-string-table analysis: [`Research/bpthreat_anim_2026-09-29.md`](../../Research/bpthreat_anim_2026-09-29.md).
+authored and baked, `agent radius 44.0` at `NightWithGrandpa_2.log:2941`). Full derivation,
+module-wide delegate inventory and the BP `.uasset` string-table analysis:
+[`Research/bpthreat_anim_2026-09-29.md`](../../Research/bpthreat_anim_2026-09-29.md).
 
 ## 27. 🧱 "BSP `Brush_0` must be deleted from the levels"
 

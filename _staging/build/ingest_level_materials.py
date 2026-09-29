@@ -7,13 +7,15 @@ licence table).  This file is the executable form of it.
 
 WHAT IT DOES, in order:
     0  PREFLIGHT  -- locate + CRC-verify the CC0 sources, MEASURE every map's pixel size, read the
-                     31 OBJ usemtl groups, compute every tiling number, print the whole plan.
-                     Runs in a STANDALONE python.  No `unreal` import, no file written.
+                     34 OBJ usemtl groups, compute every tiling number, print the whole plan.
+                     Runs in a STANDALONE python.  No `unreal` import and no ASSET written -- but
+                     see RUN LOCATION: a --dry-run does write the two report files, because
+                     dump_reports() is on the dry path too.
     1  TEXTURES   -- import only the ambientCG maps the plan actually uses (23 at 1K).
     2  MPC        -- build MPC_TowerWet.
     3  MATERIALS  -- build 17-18 material graphs (12 textured, 5 procedural, 1 opt-in fabric).
     4  INSTANCES  -- build 5 material instances off M_Home_Wood.
-    5  SLOTS      -- StaticMesh.set_material(0, M) on all 31 meshes.  This is the fix: the mesh's
+    5  SLOTS      -- StaticMesh.set_material(0, M) on all 34 meshes.  This is the fix: the mesh's
                      own FStaticMaterial::MaterialInterface is WorldGridMaterial, so the level's
                      actors need no override and the maps need no re-save.
     6  SAVE
@@ -25,6 +27,11 @@ RUN LOCATION
     Stage 0 (--dry-run) needs nothing and is the default-safe path:
         E:\GNight\.tools\mp-venv\Scripts\python.exe \
             E:\GNight\_staging\build\ingest_level_materials.py --dry-run
+        It touches no .uasset, no .umap and no Config, but it DOES rewrite
+        _staging/build/level_materials_report.txt and .json, because dump_reports() is called on
+        the dry path as well as on every real-stage exit.  Measured 2026-09-29: the earlier claim in
+        this header that a dry run "writes no file" was wrong.  Two files, both in _staging, both
+        pure output.
 
 ENGINE FACTS, all read out of C:\Users\Ignat\UE5.8\UE_5.8 this session.  Not assumed.
 
@@ -74,7 +81,9 @@ LICENCE.  Every source is CC0 1.0 Universal, zero purchase, zero login, no attri
     Full per-asset table in the plan document, section 2.1.
 
 WRITES.  Only /Game/Art/LevelMats/**.  Nothing in Content/Art/ACG, AC_*, Factory, Park, PH_*, Tower
-or Home is read-modified-written.  No level is opened.  No C++ is touched.  No UBT run.
+or Home is read-modified-written.  One READ-ONLY exception is now referenced, by full package
+path, and never written:  /Game/Art/AC_Concrete002/M_Concrete002_Ground  -- see BORROW below.  No
+level is opened.  No C++ is touched.  No UBT run.
 """
 
 import argparse
@@ -261,18 +270,35 @@ def tiling_for_recipe(recipe, cm_per_uv=None):
 
 
 # ---------------------------------------------------------------------------
-# 2.  THE INVENTORY  --  39 slots, as authored
+# 2.  THE INVENTORY  --  42 slots, as authored
 # ---------------------------------------------------------------------------
 #
 # Actor counts and labels are read off the two placement tables:
 #   build_tower_umap.py:514-573   build_home_umap.py:595-618
-# Slot names are the `usemtl` lines of the 31 .obj files.  Mesh bounds from the same two files.
+# Slot names are the `usemtl` lines of the 34 .obj files.  Mesh bounds from the same two files.
+#
+# 2026-09-29  THE ARITHMETIC MOVED, 31 -> 34 meshes and 39 -> 42 actor-slots.  Three meshes were
+# generated this session by _staging/geo/gen_level_shells.py (GEOMETRY ONLY -- it created no actor
+# and no material) and the [0b-bis] completeness gate correctly refused the run while they had no
+# rows.  Documents that quote "39 actor-slots" are now stale by 3; the reconciliation is
+#   TOWER  13 -> 15 meshes, 21 -> 23 actor-slots        (SM_Tower_Ground, SM_Tower_ShaftShell)
+#   HOME   18 -> 19 meshes, 18 -> 19 actor-slots        (SM_Home_Ground)
+# The set_material call count rises with the MESH count, not the slot count: 31 -> 34.
+#
+# PROVENANCE CAVEAT, and it is a real one: the three new rows are NOT in either placement table
+# yet -- grep for ShaftShell / Tower_Ground / Home_Ground in build_tower_umap.py and
+# build_home_umap.py returns nothing.  Their actor LABELS below are the names this file proposes by
+# the existing Tower_*/Home_* convention, not names a placing lane has authored, and their z ranges
+# are read off gen_level_shells_report.json (spec.z_world_cm), not off a placement table.  The
+# material wiring is real and correct either way; only the actor names are provisional.
 
 # --- TOWER ---------------------------------------------------------------
 # (obj, actor_count, actor_labels, z_min, z_max, surface note)
 TOWER_MESHES = [
+    ("SM_Tower_Ground",        1, ["Tower_Ground"],                                  -44,  -22,  "8000x8000 cm site slab, 22 cm thick, top face z -22"),
     ("SM_TowerPumpHall",       1, ["Tower_PumpHall"],                              -20, 276,  "pump-hall shell, 1160x1030 cm, standing water"),
     ("SM_TowerShaft",          1, ["Tower_Shaft"],                                 270, 1600, "X-braced steel lattice, 500 cm clear core"),
+    ("SM_Tower_ShaftShell",    1, ["Tower_ShaftShell"],                            270, 1712, "1000 cm clear x 1442 cm tall, 20 cm walls, encloses the shaft -- NEW SURFACE, did not exist before this session"),
     ("SM_TowerDecks",          1, ["Tower_Decks"],                                 240, 1721, "7 deck rings, 400 cm pitch, iron decking"),
     ("SM_Tower_Tank",          1, ["Tower_Tank"],                                  1712, 1960, "696x700 cm riveted tank"),
     ("SM_TowerRoofDeck",       1, ["Tower_RoofDeck"],                              1960, 2170, "880x880 cm roof deck"),
@@ -292,6 +318,7 @@ TOWER_MESHES = [
 
 # --- HOME ----------------------------------------------------------------
 HOME_MESHES = [
+    ("SM_Home_Ground",        1, ["Home_Ground"],             -24,  -4,  "8000x8000 cm site slab, 20 cm thick, top face z -4"),
     ("SM_Home_Roof",         1, ["Home_Roof"],            270,  420,  "hipped roof + Z420 stairwell guard rail"),
     ("SM_Home_Walls",        1, ["Home_Walls"],           -7,   250,  "envelope + interior faces + 3 courtyard walls"),
     ("SM_Home_Ceiling",      1, ["Home_Ceiling"],         230,  250,  "1560x800 cm lime-washed ceiling"),
@@ -312,10 +339,10 @@ HOME_MESHES = [
     ("SM_Home_Curtain",      1, ["Home_Curtain_H6"],      6,    234,  "288x723 cm drape on H6's south window  [FABRIC - see plan 3.4]"),
 ]
 
-TOWER_ACTOR_SLOTS = sum(m[1] for m in TOWER_MESHES)          # 21
-HOME_ACTOR_SLOTS = sum(m[1] for m in HOME_MESHES)            # 18
-TOTAL_ACTOR_SLOTS = TOWER_ACTOR_SLOTS + HOME_ACTOR_SLOTS     # 39
-TOTAL_MESHES = len(TOWER_MESHES) + len(HOME_MESHES)          # 31
+TOWER_ACTOR_SLOTS = sum(m[1] for m in TOWER_MESHES)          # 23
+HOME_ACTOR_SLOTS = sum(m[1] for m in HOME_MESHES)            # 19
+TOTAL_ACTOR_SLOTS = TOWER_ACTOR_SLOTS + HOME_ACTOR_SLOTS     # 42
+TOTAL_MESHES = len(TOWER_MESHES) + len(HOME_MESHES)          # 34
 
 # ---------------------------------------------------------------------------
 # 3.  THE MATERIAL RECIPES
@@ -392,7 +419,7 @@ RECIPES = [
          tile_cm=250.0, wetness=0.85, tint=None, metallic="map", mpc=True,
          rust_streak=WET_DEFAULTS["rust_streak"], biofilm=WET_DEFAULTS["biofilm"],
          grate_boost=WET_DEFAULTS["grate_boost"],
-         why="The level's primary: 17 of 21 slots, ~80% of the area. Chosen over "
+         why="The level's primary: 19 of 23 tower slots, ~80% of the area. Chosen over "
              "CorrugatedSteel009 and MetalWalkway014 because (a) it IS the material the level is "
              "about - GDD.md:159 'старая водонапорная башня завода', a neglected 1979 steel tower, "
              "with GDD.md:21 'the streetlights had not been lit for three years'; (b) it is the "
@@ -591,16 +618,23 @@ INSTANCES = [
 ]
 
 # ---------------------------------------------------------------------------
-# 4.  SLOT ASSIGNMENT  --  31 meshes, 39 actor-slots
+# 4.  SLOT ASSIGNMENT  --  34 meshes, 42 actor-slots
 # ---------------------------------------------------------------------------
 #
 # Keyed by OBJ name.  The value is the material asset NAME (no /Game prefix); the folder is D_MAT.
 # A mesh listed here with None is REPORTED AS UNFILLED and never defaulted to WorldGridMaterial.
+#
+# The second element of each triple is the OBJ's own `usemtl` line, which is what the FBX importer
+# writes into FStaticMaterial::MaterialSlotName.  Stage 5 reads that name back and WARNS on a
+# mismatch, so a wrong second element is caught rather than silently overwritten.
 
 ASSIGN = {
-    # ---- TOWER: 4 authored usemtl groups, 13 meshes, 21 actor-slots ----
+    # ---- TOWER: 5 authored usemtl groups, 15 meshes, 23 actor-slots ----
+    # SM_Tower_Ground borrows the project's existing concrete -- see BORROW below.
+    "SM_Tower_Ground":        ("M_Concrete002_Ground",  "GN_Ground_Concrete002",   1),
     "SM_TowerPumpHall":       ("M_Tower_Concrete",      "GN_Tower_Concrete",     1),
     "SM_TowerShaft":          ("M_Tower_Metal",         "GN_Tower_Metal",        1),
+    "SM_Tower_ShaftShell":    ("M_Tower_Metal",         "GN_Tower_Metal",        1),
     "SM_TowerDecks":          ("M_Tower_Metal",         "GN_Tower_Metal",        1),
     "SM_Tower_Tank":          ("M_Tower_Metal",         "GN_Tower_Metal",        1),
     "SM_TowerRoofDeck":       ("M_Tower_Metal",         "GN_Tower_Metal",        1),
@@ -612,7 +646,8 @@ ASSIGN = {
     "SM_TowerLampRoom_Glass": ("M_Tower_Glass_Grime",   "GN_Tower_Glass",        1),
     "SM_TowerWindow_Glass":   ("M_Tower_Glass_Grime",   "GN_Tower_Glass",        1),
     "SM_WindowGlowPlane":     ("M_Tower_WindowGlow",    "GN_Tower_WindowGlow",   1),
-    # ---- HOME: 18 meshes, 18 actor-slots, 18 authored names ----
+    # ---- HOME: 19 meshes, 19 actor-slots, 19 authored names ----
+    "SM_Home_Ground":         ("M_Home_Courtyard",        "GN_Ground_Courtyard",  1),
     "SM_Home_Roof":           ("M_Home_Roof",              "M_SM_Home_Roof",        1),
     "SM_Home_Walls":          ("M_Home_Walls",            "M_SM_Home_Walls",        1),
     "SM_Home_Ceiling":        ("M_Home_Ceiling",          "M_SM_Home_Ceiling",      1),
@@ -649,6 +684,47 @@ ASSIGN["SM_Home_Stove"] = ("MI_Home_Stove_Sooted", "M_SM_Home_Stove", 1)
 FABRIC_ASSIGN = {"SM_Home_Curtain": ("M_Home_Curtain_Fabric", "M_SM_Home_Curtain", 1)}
 
 UNASSIGNED = ["M_GN_Glow_Door"]
+
+# ---------------------------------------------------------------------------
+# 4b. BORROW  --  slot materials that already exist in the project and are NOT rebuilt here
+# ---------------------------------------------------------------------------
+#
+# Keyed by OBJ name, value = the FOLDER the material already lives in.  Stage 5 resolves the full
+# path `<folder>/<material name from ASSIGN>` with does_asset_exist() and then load_asset().  It is
+# READ-ONLY: this script never writes outside /Game/Art/LevelMats (see the header).
+#
+# WHY THIS TABLE EXISTS AT ALL.  Stage 5 resolves a slot material out of `built`/`made`, i.e. out of
+# what THIS RUN created, and hard-fails with "<name> was not built" otherwise.  That is the right
+# default -- it is what caught the doubled-prefix class of fault -- but it makes a second material
+# with an already-correct name impossible, and the alternative (adding a recipe for it) is WORSE:
+# it would write /Game/Art/LevelMats/M_Concrete002_Ground, a SECOND asset of the same short name
+# as one the project already ships, duplicating a shader permutation set and VRAM to no end, and
+# the tower ground would stop matching the park ground it is supposed to continue.
+#
+#   SM_Tower_Ground -> M_Concrete002_Ground
+#       gen_level_shells_report.json assigns this mesh /Game/Art/AC_Concrete002/M_Concrete002_Ground
+#       (meshes[1].target_material), OBJ usemtl GN_Ground_Concrete002.  The asset exists on disk,
+#       19403 B, and is already in use on the park ground SM_Ground_Park_Geo.  The recipe for it
+#       is NOT one of the 196 in this file and must not become one -- same reasoning the
+#       M_Tower_Concrete `why` already records about /Game/Art/AC_Concrete002/M_Concrete002.
+#
+#   OPEN, FLAGGED, NOT DECIDED HERE: that material was built for the park, whose meshes are authored
+#   in METRES at actor scale 100 (AGENTS.md 2.2), while SM_Tower_Ground is centimetres at scale 1
+#   with 1 texture tile per 100 cm.  UTiling is texture repeats per METRE (header, engine facts), so
+#   the SAME material shows a different repeat on the two.  A render is needed to say whether that
+#   reads as wrong.  If it does, the fix is a second concrete material at the scale-1 tile, NOT a
+#   change to this borrow -- and that is an art call for the EYES GATE, not for this lane.
+#
+# NOT HERE, DELIBERATELY:
+#   SM_Tower_ShaftShell  -> M_Tower_Metal   is a recipe in this file (Rust004, 250 cm tile).  Wired
+#                                                   like any other tower metal mesh.  No borrow.
+#   SM_Home_Ground       -> M_Home_Courtyard is a recipe in this file (Asphalt033, 400 cm tile).
+#                                                   No borrow.  The courtyard and its surrounding
+#                                                   ground sharing one asphalt is the plan's call
+#                                                   (gen_level_shells_report.json deviations A4).
+BORROW = {
+    "SM_Tower_Ground": "/Game/Art/AC_Concrete002",
+}
 
 # ---------------------------------------------------------------------------
 # 5.  REPORT PLUMBING
@@ -924,6 +1000,24 @@ def read_obj_usemtl(obj_name):
             "v_span": (max(vs) - min(vs)) if vs else None}
 
 
+def content_path_to_disk(package_path):
+    """`/Game/Art/AC_Concrete002/M_Concrete002_Ground` -> the .uasset on disk, or None.
+
+    The mapping is `/Game` -> <project root>/Content, which is the mount point for a project's
+    Content folder, so `/Game/Art/...` lands under `Content/Art/...`.  That is the same mapping
+    [0-gate] leg 4 and [0b-qua] already rely on (Content, Art, LevelMats, T, <set>).
+
+    This exists so stage 0 can check a BORROWED asset without importing `unreal`: Content/ on disk
+    is an oracle that is NOT this script, and it is the same oracle the cross-stage texture check
+    already trusts at ingests:960.  Returns None for anything that is not under /Game, rather than
+    raising -- a caller that gets None must treat the asset as absent, never as present.
+    """
+    if not package_path.startswith("/Game/"):
+        return None
+    return os.path.join(os.path.dirname(STAGING), "Content",
+                        *package_path[len("/Game/"):].split("/")) + ".uasset"
+
+
 def preflight(allow_fabric):
     say("=" * 78)
     say("STAGE 0  PREFLIGHT  --  writes nothing, needs no editor")
@@ -1008,13 +1102,20 @@ def preflight(allow_fabric):
         say("     %-22s %-18.2f %-10.0f %.1f" % (obj, o["u_span"], world_cm, world_cm / o["u_span"]))
     say("")
 
-    # -- 5b the 39 slots ---------------------------------------------------
+    # -- 5b the 42 slots ---------------------------------------------------
+    #    The authored-slot-name count is COUNTED off the .obj files, never hardcoded: it was "4"
+    #    when the tower had four usemtl groups and went stale the moment a fifth arrived.  Same
+    #    reasoning as the [0b-bis] gate -- a number in this file is a claim, and a claim that
+    #    cannot be recomputed is a claim that will lie.
+    def _slot_names(meshes):
+        return {read_obj_usemtl(m[0])["usemtl"] for m in meshes if read_obj_usemtl(m[0])}
+
     say("-" * 78)
-    say("[0b] THE 39 SLOTS, as authored (usemtl read off the .obj, actors off the build scripts)")
+    say("[0b] THE 42 SLOTS, as authored (usemtl read off the .obj, actors off the build scripts)")
     say("-" * 78)
     say("")
-    say("  L_TowerNight  --  %d actor-slots over %d meshes, 4 authored slot names"
-        % (TOWER_ACTOR_SLOTS, len(TOWER_MESHES)))
+    say("  L_TowerNight  --  %d actor-slots over %d meshes, %d authored slot names"
+        % (TOWER_ACTOR_SLOTS, len(TOWER_MESHES), len(_slot_names(TOWER_MESHES))))
     say("  %-24s %-24s %5s  %s" % ("MESH", "AUTHORED usemtl", "ACTORS", "SURFACE"))
     for obj, cnt, labels, z0, z1, note_ in TOWER_MESHES:
         o = read_obj_usemtl(obj)
@@ -1022,8 +1123,8 @@ def preflight(allow_fabric):
         say("  %-24s %-24s %5d  %s" % (obj, um, cnt, note_))
     say("  %-24s %-24s %5d" % ("", "SUBTOTAL", TOWER_ACTOR_SLOTS))
     say("")
-    say("  L_HomeDawn  --  %d actor-slots over %d meshes, 18 authored slot names"
-        % (HOME_ACTOR_SLOTS, len(HOME_MESHES)))
+    say("  L_HomeDawn  --  %d actor-slots over %d meshes, %d authored slot names"
+        % (HOME_ACTOR_SLOTS, len(HOME_MESHES), len(_slot_names(HOME_MESHES))))
     say("  %-24s %-24s %5s  %s" % ("MESH", "AUTHORED usemtl", "ACTORS", "SURFACE"))
     for obj, cnt, labels, z0, z1, note_ in HOME_MESHES:
         o = read_obj_usemtl(obj)
@@ -1064,6 +1165,59 @@ def preflight(allow_fabric):
             say("  both directions reconcile. Nothing omitted, nothing invented.")
     else:
         fail("OBJ dir not found at %s -- the completeness check could not run" % GEO_OUT)
+    say("")
+
+    # -- 5b-ter THE BORROWED MATERIALS.  Leg 4 of [0-gate] is the precedent: Content/ is an oracle
+    #    that is NOT this script, so a borrow can be checked here without `unreal`.  A borrow that
+    #    silently resolves to nothing is precisely the fault that renders as the engine default and
+    #    looks like a working material, so a missing borrowed asset is a FAIL, not a warning.
+    say("-" * 78)
+    say("[0b-ter] BORROWED MATERIALS  --  already in the project, read-only, NOT rebuilt here")
+    say("-" * 78)
+    if not BORROW:
+        say("  none -- every slot material is a recipe in this file.")
+    for obj, folder in sorted(BORROW.items()):
+        ent = ASSIGN.get(obj)
+        if ent is None:
+            fail("%s is in BORROW but has no row in ASSIGN -- the borrow names nothing" % obj)
+            continue
+        mat_name = ent[0]
+        pkg = "%s/%s" % (folder, mat_name)
+        upath = content_path_to_disk(pkg)
+        if not upath or not os.path.isfile(upath):
+            fail("%s borrows %s, which is not on disk at %s -- stage 5 would set a null material "
+                 "and the mesh would render as the engine default"
+                 % (obj, pkg, upath or "<not a /Game path>"))
+            continue
+        say("  %-24s %-46s %s" % (obj, pkg, "yes, %d B" % os.path.getsize(upath)))
+        note("%s uses the project's existing %s by reference. This run does not rebuild it and "
+             "does not write to %s." % (obj, pkg, folder))
+    say("")
+
+    # -- 5b-qua NOT YET IMPORTED.  The three rows added 2026-09-29 have .obj on disk but no .uasset
+    #    in Content/Art -- gen_level_shells_report.json "not_done" says so outright, and it created
+    #    no actor either.  Stage 5 will hard-fail on a missing mesh, so say it here in the dry run
+    #    rather than letting the first real run discover it.  A NOTE, not a FAIL: importing them is
+    #    an editor-lane action and blocking stage 0 on it would block the dry run forever.
+    say("-" * 78)
+    say("[0b-qua] TABLE ROWS WITH NO .uasset YET  --  an editor-lane action, not a script fault")
+    say("-" * 78)
+    not_imported = []
+    for obj in [m[0] for m in TOWER_MESHES] + [m[0] for m in HOME_MESHES]:
+        found = False
+        for folder in ("Tower", "Home"):
+            if os.path.isfile(os.path.join(os.path.dirname(STAGING), "Content", "Art", folder,
+                                           obj + ".uasset")):
+                found = True
+                break
+        if not found:
+            not_imported.append(obj)
+    if not not_imported:
+        say("  every row in the tables has its mesh asset in /Game/Art/Tower or /Game/Art/Home.")
+    for obj in not_imported:
+        note("%s has a .obj in %s and a row above, but no .uasset in /Game/Art/Tower or "
+             "/Game/Art/Home yet. Stage 5 hard-fails on a missing mesh, so this must be imported "
+             "and saved before the --real run reaches stage 5." % (obj, GEO_OUT))
     say("")
 
     # -- 5c the CC0 sources ------------------------------------------------
@@ -2636,8 +2790,25 @@ def stage5_slots(built, made):
             continue
         mat_name, slot_name, declared = ent
         mat = made.get(mat_name) or built.get(mat_name)
+        if mat is None and obj in BORROW:
+            # A BORROW: the material already exists in the project, in a folder outside D_MAT and
+            # outside this script's write scope, so it is in neither `built` nor `made`.  Resolve it
+            # by full package path and READ it.  Never rebuilt, never written -- see BORROW.
+            borrowed = "%s/%s" % (BORROW[obj], mat_name)
+            if not U.EditorAssetLibrary.does_asset_exist(borrowed):
+                fail("%s borrows %s, which does not exist -- stage 5 will not write a null "
+                     "material" % (obj, borrowed))
+                bad += 1
+                continue
+            mat = U.load_asset(borrowed)
+            if mat is None:
+                fail("%s: load_asset(%s) returned None" % (obj, borrowed))
+                bad += 1
+                continue
+            say("  (borrowed, not built: %s)" % borrowed)
         if mat is None:
-            fail("%s: %s was not built" % (obj, mat_name))
+            fail("%s: %s was not built, and %s is not in BORROW -- a slot material this script "
+                 "cannot account for" % (obj, mat_name, obj))
             bad += 1
             continue
         # Find the mesh by probing BOTH candidate folders, rather than guessing from the name.

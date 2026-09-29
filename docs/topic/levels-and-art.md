@@ -295,9 +295,12 @@ the same conclusion independently via procedural baking.
   (`FbxStaticMeshImport.cpp:1737`, `FbxSkeletalMeshImport.cpp:1801`), and
   `Generic_Mesh_NoSmoothingGroup` occurs in exactly one place in the engine,
   `FbxMainImport.cpp:3253`. **UE 5.8 has no `ObjFactory` at all** — OBJ goes through
-  `UInterchangeOBJTranslator`, which contains zero smoothing handling. And the log lines cited
-  earlier are **not in the current log** — they are in
-  `NightWithGrandpa-backup-2026.09.27-08.16.32.log` and every one is prefixed **`FBXImport:`**.
+   `UInterchangeOBJTranslator`, which contains zero smoothing handling. 🚨 **And the log lines
+   cited earlier are unverifiable** — they were attributed to
+   `NightWithGrandpa-backup-2026.09.27-08.16.32.log`, which **is not in `Saved\Logs\`**, and a
+   sweep of all 13 current logs for `сглаживания|NoSmoothingGroup|smoothing` returns **0**. So
+   they are not "in the current log", they are simply **gone**; the `FBXImport:` prefix claim
+   cannot be reproduced today.
   ⚠ **No OBJ import ran in that session, so this is doubt, not closure.** Write `s 1` anyway as
   insurance; the success criterion is **"5 meshes reimported and actors point at `_v3`"**, not
   "fewer warnings".

@@ -1,12 +1,81 @@
-  NOTE  mode REAL, from the MODE constant in this file.
 ==============================================================================
 STAGE 0  PREFLIGHT  --  writes nothing, needs no editor
 ==============================================================================
 
-  python      : C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
+  python      : E:\GNight\.tools\mp-venv\Scripts\python.exe
   sources     : E:\GNight\_staging\downloads
   obj dir     : E:\GNight\_staging\geo\out
   destination : /Game/Art/LevelMats   (this script writes HERE and nowhere else)
+
+------------------------------------------------------------------------------
+[0-gate] CROSS-STAGE TEXTURE-NAME SELF-CHECK
+              stage 1 imports a name; stage 3 loads a name.  Same name, or nothing runs.
+------------------------------------------------------------------------------
+  This check runs BEFORE anything reads a zip, because the fault it exists to catch -- a
+  set id that is misspelled, or that already carries the prefix -- is exactly what makes
+  a later stage raise.  A gate that runs after the thing it guards is not a gate.
+  It exists because 13 of the 18 shipped materials carried a DOUBLED T_ prefix on a
+  TextureSampleParameter2D -- a name spelled <T_><T_><set>_<map>, the prefix twice -- and
+  nothing in stage 0 would have said so.  It is a FAIL, not a warning: an unchecked name
+  is the class of fault that renders as a plausible-looking material.
+
+  SET                  MAP                STAGE 1 IMPORTS == STAGE 3 LOADS     ON DISK
+  Plaster007           Color              /Game/Art/LevelMats/T/Plaster007/T_Plaster007_Color yes
+  Plaster007           NormalDX           /Game/Art/LevelMats/T/Plaster007/T_Plaster007_NormalDX yes
+  Plaster007           Roughness          /Game/Art/LevelMats/T/Plaster007/T_Plaster007_Roughness yes
+  Plaster007           AmbientOcclusion   /Game/Art/LevelMats/T/Plaster007/T_Plaster007_AmbientOcclusion yes
+  Rust004              Color              /Game/Art/LevelMats/T/Rust004/T_Rust004_Color yes
+  Rust004              NormalDX           /Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX yes
+  Rust004              Roughness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Roughness yes
+  Rust004              Metalness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Metalness yes
+  PaintedPlaster017    Color              /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Color yes
+  PaintedPlaster017    NormalDX           /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_NormalDX yes
+  PaintedPlaster017    Roughness          /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Roughness yes
+  PaintedPlaster017    Color              /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Color yes
+  PaintedPlaster017    NormalDX           /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_NormalDX yes
+  PaintedPlaster017    Roughness          /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Roughness yes
+  Asphalt033           Color              /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_Color yes
+  Asphalt033           NormalDX           /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_NormalDX yes
+  Asphalt033           Roughness          /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_Roughness yes
+  Asphalt033           AmbientOcclusion   /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_AmbientOcclusion yes
+  Bricks097            Color              /Game/Art/LevelMats/T/Bricks097/T_Bricks097_Color yes
+  Bricks097            NormalDX           /Game/Art/LevelMats/T/Bricks097/T_Bricks097_NormalDX yes
+  Bricks097            Roughness          /Game/Art/LevelMats/T/Bricks097/T_Bricks097_Roughness yes
+  Bricks097            AmbientOcclusion   /Game/Art/LevelMats/T/Bricks097/T_Bricks097_AmbientOcclusion yes
+  CorrugatedSteel009   Color              /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_Color yes
+  CorrugatedSteel009   NormalDX           /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_NormalDX yes
+  CorrugatedSteel009   Roughness          /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_Roughness yes
+  CorrugatedSteel009   AmbientOcclusion   /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_AmbientOcclusion yes
+  Planks021            Color              /Game/Art/LevelMats/T/Planks021/T_Planks021_Color yes
+  Planks021            NormalDX           /Game/Art/LevelMats/T/Planks021/T_Planks021_NormalDX yes
+  Planks021            Roughness          /Game/Art/LevelMats/T/Planks021/T_Planks021_Roughness yes
+  Planks021            AmbientOcclusion   /Game/Art/LevelMats/T/Planks021/T_Planks021_AmbientOcclusion yes
+  Planks021            Color              /Game/Art/LevelMats/T/Planks021/T_Planks021_Color yes
+  Planks021            NormalDX           /Game/Art/LevelMats/T/Planks021/T_Planks021_NormalDX yes
+  Planks021            Roughness          /Game/Art/LevelMats/T/Planks021/T_Planks021_Roughness yes
+  Planks021            AmbientOcclusion   /Game/Art/LevelMats/T/Planks021/T_Planks021_AmbientOcclusion yes
+  Planks021            Color              /Game/Art/LevelMats/T/Planks021/T_Planks021_Color yes
+  Planks021            NormalDX           /Game/Art/LevelMats/T/Planks021/T_Planks021_NormalDX yes
+  Planks021            Roughness          /Game/Art/LevelMats/T/Planks021/T_Planks021_Roughness yes
+  Planks021            AmbientOcclusion   /Game/Art/LevelMats/T/Planks021/T_Planks021_AmbientOcclusion yes
+  Rust004              Color              /Game/Art/LevelMats/T/Rust004/T_Rust004_Color yes
+  Rust004              NormalDX           /Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX yes
+  Rust004              Roughness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Roughness yes
+  Rust004              Metalness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Metalness yes
+  Rust004              Color              /Game/Art/LevelMats/T/Rust004/T_Rust004_Color yes
+  Rust004              NormalDX           /Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX yes
+  Rust004              Roughness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Roughness yes
+  Rust004              Metalness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Metalness yes
+  Rust004              Color              /Game/Art/LevelMats/T/Rust004/T_Rust004_Color yes
+  Rust004              NormalDX           /Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX yes
+  Rust004              Roughness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Roughness yes
+  Rust004              Metalness          /Game/Art/LevelMats/T/Rust004/T_Rust004_Metalness yes
+  Plaster007           Color              /Game/Art/LevelMats/T/Plaster007/T_Plaster007_Color yes
+  Plaster007           NormalDX           /Game/Art/LevelMats/T/Plaster007/T_Plaster007_NormalDX yes
+  Plaster007           Roughness          /Game/Art/LevelMats/T/Plaster007/T_Plaster007_Roughness yes
+  Plaster007           AmbientOcclusion   /Game/Art/LevelMats/T/Plaster007/T_Plaster007_AmbientOcclusion yes
+
+  27 (set, map) pairs and 54 stage-3 load paths reconciled; 0 failures so far.
 
 ------------------------------------------------------------------------------
 [0a] THE UV RULE -- verified off the generators, not assumed
@@ -25,13 +94,15 @@ STAGE 0  PREFLIGHT  --  writes nothing, needs no editor
      SM_Home_Roof           17.68              1584       89.6
 
 ------------------------------------------------------------------------------
-[0b] THE 39 SLOTS, as authored (usemtl read off the .obj, actors off the build scripts)
+[0b] THE 42 SLOTS, as authored (usemtl read off the .obj, actors off the build scripts)
 ------------------------------------------------------------------------------
 
-  L_TowerNight  --  21 actor-slots over 13 meshes, 4 authored slot names
+  L_TowerNight  --  23 actor-slots over 15 meshes, 5 authored slot names
   MESH                     AUTHORED usemtl          ACTORS  SURFACE
+  SM_Tower_Ground          GN_Ground_Concrete002        1  8000x8000 cm site slab, 22 cm thick, top face z -22
   SM_TowerPumpHall         GN_Tower_Concrete            1  pump-hall shell, 1160x1030 cm, standing water
   SM_TowerShaft            GN_Tower_Metal               1  X-braced steel lattice, 500 cm clear core
+  SM_Tower_ShaftShell      GN_Tower_Metal               1  1000 cm clear x 1442 cm tall, 20 cm walls, encloses the shaft -- NEW SURFACE, did not exist before this session
   SM_TowerDecks            GN_Tower_Metal               1  7 deck rings, 400 cm pitch, iron decking
   SM_Tower_Tank            GN_Tower_Metal               1  696x700 cm riveted tank
   SM_TowerRoofDeck         GN_Tower_Metal               1  880x880 cm roof deck
@@ -43,10 +114,11 @@ STAGE 0  PREFLIGHT  --  writes nothing, needs no editor
   SM_TowerLampRoom_Glass   GN_Tower_Glass               1  240x240 cm lamp-room glazing, ENTERED
   SM_TowerWindow_Glass     GN_Tower_Glass               1  130x186 cm pane, placed at (0,-146,0)
   SM_WindowGlowPlane       GN_Tower_WindowGlow          1  2x130x180 cm emissive card, collision off
-                           SUBTOTAL                    21
+                           SUBTOTAL                    23
 
-  L_HomeDawn  --  18 actor-slots over 18 meshes, 18 authored slot names
+  L_HomeDawn  --  19 actor-slots over 19 meshes, 19 authored slot names
   MESH                     AUTHORED usemtl          ACTORS  SURFACE
+  SM_Home_Ground           GN_Ground_Courtyard          1  8000x8000 cm site slab, 20 cm thick, top face z -4
   SM_Home_Roof             M_SM_Home_Roof               1  hipped roof + Z420 stairwell guard rail
   SM_Home_Walls            M_SM_Home_Walls              1  envelope + interior faces + 3 courtyard walls
   SM_Home_Ceiling          M_SM_Home_Ceiling            1  1560x800 cm lime-washed ceiling
@@ -65,10 +137,10 @@ STAGE 0  PREFLIGHT  --  writes nothing, needs no editor
   SM_Home_Samovar          M_SM_Home_Samovar            1  38x45 cm brass
   SM_Home_Glass            M_SM_Home_Glass              1  29 panes on 8 window walls, two-sash
   SM_Home_Curtain          M_SM_Home_Curtain            1  288x723 cm drape on H6's south window  [FABRIC - see plan 3.4]
-                           SUBTOTAL                    18
+                           SUBTOTAL                    19
 
-  TOTAL 39 actor-slots over 31 meshes.
-  The 39 actor-slots live on 31 MESH assets, so the fix is 31 set_material calls:
+  TOTAL 42 actor-slots over 34 meshes.
+  The 42 actor-slots live on 34 MESH assets, so the fix is 34 set_material calls:
   6 actors share SM_TowerLadder, 4 share SM_TowerServiceSlot.  Fixing the MESH slot
   repairs the null FStaticMaterial::MaterialInterface at the source, so the levels need
   no override_materials and no re-save.
@@ -76,8 +148,21 @@ STAGE 0  PREFLIGHT  --  writes nothing, needs no editor
 ------------------------------------------------------------------------------
 [0b-bis] COMPLETENESS  --  tables vs the .obj files on disk, both directions
 ------------------------------------------------------------------------------
-  31 SM_*.obj on disk, 31 in the tables above
+  34 SM_*.obj on disk, 34 in the tables above
   both directions reconcile. Nothing omitted, nothing invented.
+
+------------------------------------------------------------------------------
+[0b-ter] BORROWED MATERIALS  --  already in the project, read-only, NOT rebuilt here
+------------------------------------------------------------------------------
+  SM_Tower_Ground          /Game/Art/AC_Concrete002/M_Concrete002_Ground  yes, 19403 B
+  NOTE  SM_Tower_Ground uses the project's existing /Game/Art/AC_Concrete002/M_Concrete002_Ground by reference. This run does not rebuild it and does not write to /Game/Art/AC_Concrete002.
+
+------------------------------------------------------------------------------
+[0b-qua] TABLE ROWS WITH NO .uasset YET  --  an editor-lane action, not a script fault
+------------------------------------------------------------------------------
+  NOTE  SM_Tower_Ground has a .obj in E:\GNight\_staging\geo\out and a row above, but no .uasset in /Game/Art/Tower or /Game/Art/Home yet. Stage 5 hard-fails on a missing mesh, so this must be imported and saved before the --real run reaches stage 5.
+  NOTE  SM_Tower_ShaftShell has a .obj in E:\GNight\_staging\geo\out and a row above, but no .uasset in /Game/Art/Tower or /Game/Art/Home yet. Stage 5 hard-fails on a missing mesh, so this must be imported and saved before the --real run reaches stage 5.
+  NOTE  SM_Home_Ground has a .obj in E:\GNight\_staging\geo\out and a row above, but no .uasset in /Game/Art/Tower or /Game/Art/Home yet. Stage 5 hard-fails on a missing mesh, so this must be imported and saved before the --real run reaches stage 5.
 
 ------------------------------------------------------------------------------
 [0c] THE CC0 SOURCES  --  CRC-verified, pixel sizes MEASURED
@@ -193,7 +278,7 @@ STAGE 0  PREFLIGHT  --  writes nothing, needs no editor
      VTILING     : 0.4000
      Wetness     : 0.85
      Metallic    : from the METALNESS MAP
-     | The level's primary: 17 of 21 slots, ~80% of the area. Chosen over CorrugatedSteel009 and
+     | The level's primary: 19 of 23 tower slots, ~80% of the area. Chosen over CorrugatedSteel009 and
      | MetalWalkway014 because (a) it IS the material the level is about - GDD.md:159 'старая
      | водонапорная башня завода', a neglected 1979 steel tower, with GDD.md:21 'the streetlights had
      | not been lit for three years'; (b) it is the only non-deck metal set with a real METALNESS map,
@@ -435,13 +520,15 @@ STAGE 0  PREFLIGHT  --  writes nothing, needs no editor
      | upgrade to the real Fabric031 2K.
 
 ------------------------------------------------------------------------------
-[0e] SLOT ASSIGNMENT  --  31 meshes, 39 actor-slots
+[0e] SLOT ASSIGNMENT  --  34 meshes, 42 actor-slots
 ------------------------------------------------------------------------------
 
   MESH                     AUTHORED SLOT            MATERIAL                   ACTORS  NOTE
   --- TOWER ---
+  SM_Tower_Ground          GN_Ground_Concrete002    M_Concrete002_Ground           1  Tower_Ground
   SM_TowerPumpHall         GN_Tower_Concrete        M_Tower_Concrete               1  Tower_PumpHall
   SM_TowerShaft            GN_Tower_Metal           M_Tower_Metal                  1  Tower_Shaft
+  SM_Tower_ShaftShell      GN_Tower_Metal           M_Tower_Metal                  1  Tower_ShaftShell
   SM_TowerDecks            GN_Tower_Metal           M_Tower_Metal                  1  Tower_Decks
   SM_Tower_Tank            GN_Tower_Metal           M_Tower_Metal                  1  Tower_Tank
   SM_TowerRoofDeck         GN_Tower_Metal           M_Tower_Metal                  1  Tower_RoofDeck
@@ -454,6 +541,7 @@ STAGE 0  PREFLIGHT  --  writes nothing, needs no editor
   SM_TowerWindow_Glass     GN_Tower_Glass           M_Tower_Glass_Grime            1  Tower_ShopWindow_Glass
   SM_WindowGlowPlane       GN_Tower_WindowGlow      M_Tower_WindowGlow             1  Tower_WindowGlowCard
   --- HOME ---
+  SM_Home_Ground           GN_Ground_Courtyard      M_Home_Courtyard               1  Home_Ground
   SM_Home_Roof             M_SM_Home_Roof           M_Home_Roof                    1  Home_Roof
   SM_Home_Walls            M_SM_Home_Walls          M_Home_Walls                   1  Home_Walls
   SM_Home_Ceiling          M_SM_Home_Ceiling        M_Home_Ceiling                 1  Home_Ceiling
@@ -473,9 +561,9 @@ STAGE 0  PREFLIGHT  --  writes nothing, needs no editor
   SM_Home_Glass            M_SM_Home_Glass          M_Home_Glass_Dawn              1  Home_Glass
   SM_Home_Curtain          M_SM_Home_Curtain        M_Home_Curtain_PLACEHOLDER     1  Home_Curtain_H6
 
-  actor-slots covered by the table: 39 of 39
+  actor-slots covered by the table: 42 of 42
 
-  UNASSIGNED (staged for manual placement, NOT counted in the 39):
+  UNASSIGNED (staged for manual placement, NOT counted in the 42):
     M_GN_Glow_Door  -- see [0d]; assigning it to an authored slot would be wrong
 
 ------------------------------------------------------------------------------
@@ -581,258 +669,7 @@ PREFLIGHT COMPLETE  --  0 warnings, 0 failures
   NOTE  M_SM_Home_Curtain is served by M_Home_Curtain_PLACEHOLDER and is FLAGGED as a placeholder, not fabric. Re-run with --allow-fabric for the real Fabric031 2K.
   NOTE  M_GN_Glow_Door is built and left UNASSIGNED. The home has no authored emissive slot.
 
-==============================================================================
-RUNNING INSIDE THE EDITOR  --  writes only under /Game/Art/LevelMats
-==============================================================================
-
-==============================================================================
-STAGE 1  TEXTURES  ->  /Game/Art/LevelMats/T
-==============================================================================
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Plaster007_AmbientOcclusion linear(srgb)/saved     /Game/Art/LevelMats/T/Plaster007/T_Plaster007_AmbientOcclusion.T_Plaster007_AmbientOcclusion
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Plaster007_Color srgb(default)/saved    /Game/Art/LevelMats/T/Plaster007/T_Plaster007_Color.T_Plaster007_Color
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Plaster007_NormalDX linear(srgb)/saved     /Game/Art/LevelMats/T/Plaster007/T_Plaster007_NormalDX.T_Plaster007_NormalDX
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Plaster007_Roughness linear(srgb)/saved     /Game/Art/LevelMats/T/Plaster007/T_Plaster007_Roughness.T_Plaster007_Roughness
-  Plaster007         4 maps  -> /Game/Art/LevelMats/T/Plaster007
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Rust004_Color    srgb(default)/saved    /Game/Art/LevelMats/T/Rust004/T_Rust004_Color.T_Rust004_Color
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Rust004_Metalness linear(srgb)/saved     /Game/Art/LevelMats/T/Rust004/T_Rust004_Metalness.T_Rust004_Metalness
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Rust004_NormalDX linear(srgb)/saved     /Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX.T_Rust004_NormalDX
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Rust004_Roughness linear(srgb)/saved     /Game/Art/LevelMats/T/Rust004/T_Rust004_Roughness.T_Rust004_Roughness
-  Rust004            4 maps  -> /Game/Art/LevelMats/T/Rust004
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_PaintedPlaster017_Color srgb(default)/saved    /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Color.T_PaintedPlaster017_Color
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_PaintedPlaster017_NormalDX linear(srgb)/saved     /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_NormalDX.T_PaintedPlaster017_NormalDX
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_PaintedPlaster017_Roughness linear(srgb)/saved     /Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Roughness.T_PaintedPlaster017_Roughness
-  PaintedPlaster017  3 maps  -> /Game/Art/LevelMats/T/PaintedPlaster017
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Asphalt033_AmbientOcclusion linear(srgb)/saved     /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_AmbientOcclusion.T_Asphalt033_AmbientOcclusion
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Asphalt033_Color srgb(default)/saved    /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_Color.T_Asphalt033_Color
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Asphalt033_NormalDX linear(srgb)/saved     /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_NormalDX.T_Asphalt033_NormalDX
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Asphalt033_Roughness linear(srgb)/saved     /Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_Roughness.T_Asphalt033_Roughness
-  Asphalt033         4 maps  -> /Game/Art/LevelMats/T/Asphalt033
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Bricks097_AmbientOcclusion linear(srgb)/saved     /Game/Art/LevelMats/T/Bricks097/T_Bricks097_AmbientOcclusion.T_Bricks097_AmbientOcclusion
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Bricks097_Color  srgb(default)/saved    /Game/Art/LevelMats/T/Bricks097/T_Bricks097_Color.T_Bricks097_Color
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Bricks097_NormalDX linear(srgb)/saved     /Game/Art/LevelMats/T/Bricks097/T_Bricks097_NormalDX.T_Bricks097_NormalDX
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Bricks097_Roughness linear(srgb)/saved     /Game/Art/LevelMats/T/Bricks097/T_Bricks097_Roughness.T_Bricks097_Roughness
-  Bricks097          4 maps  -> /Game/Art/LevelMats/T/Bricks097
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_CorrugatedSteel009_AmbientOcclusion linear(srgb)/saved     /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_AmbientOcclusion.T_CorrugatedSteel009_AmbientOcclusion
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_CorrugatedSteel009_Color srgb(default)/saved    /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_Color.T_CorrugatedSteel009_Color
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_CorrugatedSteel009_NormalDX linear(srgb)/saved     /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_NormalDX.T_CorrugatedSteel009_NormalDX
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_CorrugatedSteel009_Roughness linear(srgb)/saved     /Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_Roughness.T_CorrugatedSteel009_Roughness
-  CorrugatedSteel009 4 maps  -> /Game/Art/LevelMats/T/CorrugatedSteel009
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Planks021_AmbientOcclusion linear(srgb)/saved     /Game/Art/LevelMats/T/Planks021/T_Planks021_AmbientOcclusion.T_Planks021_AmbientOcclusion
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Planks021_Color  srgb(default)/saved    /Game/Art/LevelMats/T/Planks021/T_Planks021_Color.T_Planks021_Color
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Planks021_NormalDX linear(srgb)/saved     /Game/Art/LevelMats/T/Planks021/T_Planks021_NormalDX.T_Planks021_NormalDX
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldNormalMap/WORLDNORMALMAP resolved to 'TEXTUREGROUP_WORLD_NORMAL_MAP' by normalised match
-  NOTE  unreal.TextureGroup: TEXTUREGROUP_WorldSpecular/WORLDSPECULAR resolved to 'TEXTUREGROUP_WORLD_SPECULAR' by normalised match
-    T_Planks021_Roughness linear(srgb)/saved     /Game/Art/LevelMats/T/Planks021/T_Planks021_Roughness.T_Planks021_Roughness
-  Planks021          4 maps  -> /Game/Art/LevelMats/T/Planks021
-
-  stage 1: 27 imported, 0 failed
-
-==============================================================================
-STAGE 2  MATERIAL PARAMETER COLLECTION  ->  /Game/Art/LevelMats/MPC_TowerWet
-==============================================================================
-  reusing the existing MPC_TowerWet (parameters are rewritten below)
-  /Game/Art/LevelMats/MPC_TowerWet  scalars=['Wetness']  vectors=['WetTint']
-  NOTE  MPC_TowerWet carries Wetness only.  level_tower_spec:7.3's 4-parameter / per-zone table is not expressible: an MPC scalar is one GLOBAL value and there is no per-actor override.  RustStreak, Biofilm and GrateBacklightBoost are ScalarParameters on the materials, and every material ALSO has its own Wetness scalar so a MID can trim it.
-
-==============================================================================
-STAGE 3  MATERIALS  ->  /Game/Art/LevelMats
-==============================================================================
-  reusing the existing M_Tower_Concrete (graph emptied)
-  M_Tower_Concrete            23 nodes  OK
-  reusing the existing M_Tower_Metal (graph emptied)
-  NOTE  M_Tower_Metal: RustStreak is authored as a ScalarParameter(0.60) and is NOT wired into the graph -- a vertical streak needs a world-space gradient, which is a second pass. The parameter exists so the editor lane can add it without renaming anything.
-  NOTE  M_Tower_Metal: Biofilm is authored as a ScalarParameter(0.35), not an MPC entry.  MPC values are GLOBAL -- there is no per-actor override -- so putting Biofilm in the collection would green the entire tower including the yard.  level_tower_spec:7.3's per-zone table cannot be expressed through one MPC; these two are ScalarParameters for that reason.
-  NOTE  M_Tower_Metal: GrateBacklightBoost is authored as a ScalarParameter(0.40), unwired, for the same reason as Biofilm.
-  M_Tower_Metal               21 nodes  OK
-  reusing the existing M_Home_Walls (graph emptied)
-  M_Home_Walls                20 nodes  OK
-  reusing the existing M_Home_Ceiling (graph emptied)
-  M_Home_Ceiling              22 nodes  OK
-  reusing the existing M_Home_Courtyard (graph emptied)
-  M_Home_Courtyard            23 nodes  OK
-  reusing the existing M_Home_Well (graph emptied)
-  M_Home_Well                 23 nodes  OK
-  reusing the existing M_Home_Roof (graph emptied)
-  M_Home_Roof                 29 nodes  OK
-  reusing the existing M_Home_Floor (graph emptied)
-  M_Home_Floor                23 nodes  OK
-  reusing the existing M_Home_Floor_Wet (graph emptied)
-  M_Home_Floor_Wet            23 nodes  OK
-  reusing the existing M_Home_Wood (graph emptied)
-  M_Home_Wood                 25 nodes  OK
-  reusing the existing M_Home_Metal (graph emptied)
-  M_Home_Metal                21 nodes  OK
-  reusing the existing M_Home_Metal_Painted (graph emptied)
-  M_Home_Metal_Painted        24 nodes  OK
-  reusing the existing M_Home_Metal_Brass (graph emptied)
-  M_Home_Metal_Brass          24 nodes  OK
-  reusing the existing M_Tower_Glass_Grime (graph emptied)
-  NOTE  Fresnel: this build exposes no base-reflectance property (none); the engine default is used
-  M_Tower_Glass_Grime         14 nodes  OK
-  reusing the existing M_Home_Glass_Dawn (graph emptied)
-  NOTE  Fresnel: this build exposes no base-reflectance property (none); the engine default is used
-  M_Home_Glass_Dawn           14 nodes  OK
-  reusing the existing M_Tower_WindowGlow (graph emptied)
-  M_Tower_WindowGlow           1 nodes  OK
-  NOTE  M_Tower_WindowGlow  L=3.29  tower bloom 0.9*(L-1.2)=1.88  home bloom 1.1*(L-1.1)=2.41
-  reusing the existing M_GN_Glow_Door (graph emptied)
-  M_GN_Glow_Door               1 nodes  OK
-  NOTE  M_GN_Glow_Door  L=2.40  tower bloom 0.9*(L-1.2)=1.08  home bloom 1.1*(L-1.1)=1.43
-  reusing the existing M_Home_Curtain_PLACEHOLDER (graph emptied)
-  NOTE  M_Home_Curtain_PLACEHOLDER: PLACEHOLDER. Plaster007 grain at a 20 cm tile, two-sided, roughness 0.92. This is NOT fabric -- there is no textile in the 196. Re-run with --allow-fabric for the real Fabric031 2K.
-  M_Home_Curtain_PLACEHOLDER   7 nodes  OK
-
-  stage 3: 18 built, 0 failed
-
-==============================================================================
-STAGE 4  MATERIAL INSTANCES  ->  /Game/Art/LevelMats
-==============================================================================
-  reusing the existing MI_Home_Door_Painted
-  MI_Home_Door_Painted       <- M_Home_Wood      tint (0.42, 0.52, 0.5)      rough +0.00
-  reusing the existing MI_Home_DoorInt_Painted
-  MI_Home_DoorInt_Painted    <- M_Home_Wood      tint (0.5, 0.44, 0.36)      rough +0.04
-  reusing the existing MI_Home_Window_Painted
-  MI_Home_Window_Painted     <- M_Home_Wood      tint (0.78, 0.78, 0.74)     rough +0.06
-  reusing the existing MI_Home_Table_Wood
-  MI_Home_Table_Wood         <- M_Home_Wood      tint (0.92, 0.86, 0.74)     rough -0.10
-  reusing the existing MI_Home_Chest_Painted
-  MI_Home_Chest_Painted      <- M_Home_Wood      tint (0.44, 0.4, 0.32)      rough +0.02
-  reusing the existing MI_Home_Bed_Metal
-  MI_Home_Bed_Metal          <- M_Home_Metal     tint (1.0, 1.0, 1.0)        rough +0.00
-  reusing the existing MI_Home_Stove_Sooted
-  MI_Home_Stove_Sooted       <- M_Home_Metal     tint (0.16, 0.14, 0.13)     rough +0.22
-
-  stage 4: 7 created, 0 failed
-
-==============================================================================
-STAGE 5  SLOT ASSIGNMENT  --  StaticMesh.set_material(0, M) on 31 meshes
-==============================================================================
-
-  The fix is on the MESH, not the actor.  Each mesh's FStaticMaterial::MaterialInterface
-  is /Engine/EngineMaterials/WorldGridMaterial; writing slot 0 repairs the asset, so the
-  levels need no override_materials and no re-save, and the 6 ladder instances and 4
-  service-slot instances are fixed by the same call as their siblings.
-
-  NOTE  M_Home_Curtain_Fabric was not built, so M_SM_Home_Curtain keeps M_Home_Curtain_PLACEHOLDER -- the LABELLED PLACEHOLDER, not fabric.
-  SM_TowerPumpHall         GN_Tower_Concrete        M_Tower_Concrete       -> /Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete (1 actor-slots)
-  SM_TowerShaft            GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (1 actor-slots)
-  SM_TowerDecks            GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (1 actor-slots)
-  SM_Tower_Tank            GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (1 actor-slots)
-  SM_TowerRoofDeck         GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (1 actor-slots)
-  SM_TowerFinial           GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (1 actor-slots)
-  SM_TowerBridge           GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (1 actor-slots)
-  SM_TowerWindow           GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (1 actor-slots)
-  SM_TowerLadder           GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (6 actor-slots)
-  SM_TowerServiceSlot      GN_Tower_Metal           M_Tower_Metal          -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal (4 actor-slots)
-  SM_TowerLampRoom_Glass   GN_Tower_Glass           M_Tower_Glass_Grime    -> /Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime (1 actor-slots)
-  SM_TowerWindow_Glass     GN_Tower_Glass           M_Tower_Glass_Grime    -> /Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime (1 actor-slots)
-  SM_WindowGlowPlane       GN_Tower_WindowGlow      M_Tower_WindowGlow     -> /Game/Art/LevelMats/M_Tower_WindowGlow.M_Tower_WindowGlow (1 actor-slots)
-  SM_Home_Roof             M_SM_Home_Roof           M_Home_Roof            -> /Game/Art/LevelMats/M_Home_Roof.M_Home_Roof (1 actor-slots)
-  SM_Home_Walls            M_SM_Home_Walls          M_Home_Walls           -> /Game/Art/LevelMats/M_Home_Walls.M_Home_Walls (1 actor-slots)
-  SM_Home_Ceiling          M_SM_Home_Ceiling        M_Home_Ceiling         -> /Game/Art/LevelMats/M_Home_Ceiling.M_Home_Ceiling (1 actor-slots)
-  SM_Home_Floor            M_SM_Home_Floor          M_Home_Floor           -> /Game/Art/LevelMats/M_Home_Floor.M_Home_Floor (1 actor-slots)
-  SM_Home_FloorWet         M_SM_Home_FloorWet       M_Home_Floor_Wet       -> /Game/Art/LevelMats/M_Home_Floor_Wet.M_Home_Floor_Wet (1 actor-slots)
-  SM_Home_Courtyard        M_SM_Home_Courtyard      M_Home_Courtyard       -> /Game/Art/LevelMats/M_Home_Courtyard.M_Home_Courtyard (1 actor-slots)
-  SM_Home_Well             M_SM_Home_Well           M_Home_Well            -> /Game/Art/LevelMats/M_Home_Well.M_Home_Well (1 actor-slots)
-  SM_Home_Door             M_SM_Home_Door           MI_Home_Door_Painted   -> /Game/Art/LevelMats/MI_Home_Door_Painted.MI_Home_Door_Painted (1 actor-slots)
-  SM_Home_DoorInt          M_SM_Home_DoorInt        MI_Home_DoorInt_Painted -> /Game/Art/LevelMats/MI_Home_DoorInt_Painted.MI_Home_DoorInt_Painted (1 actor-slots)
-  SM_Home_WindowFrame      M_SM_Home_WindowFrame    MI_Home_Window_Painted -> /Game/Art/LevelMats/MI_Home_Window_Painted.MI_Home_Window_Painted (1 actor-slots)
-  SM_Home_Bed              M_SM_Home_Bed            MI_Home_Bed_Metal      -> /Game/Art/LevelMats/MI_Home_Bed_Metal.MI_Home_Bed_Metal (1 actor-slots)
-  SM_Home_Table            M_SM_Home_Table          MI_Home_Table_Wood     -> /Game/Art/LevelMats/MI_Home_Table_Wood.MI_Home_Table_Wood (1 actor-slots)
-  SM_Home_Radiator         M_SM_Home_Radiator       M_Home_Metal_Painted   -> /Game/Art/LevelMats/M_Home_Metal_Painted.M_Home_Metal_Painted (1 actor-slots)
-  SM_Home_Chest            M_SM_Home_Chest          MI_Home_Chest_Painted  -> /Game/Art/LevelMats/MI_Home_Chest_Painted.MI_Home_Chest_Painted (1 actor-slots)
-  SM_Home_Stove            M_SM_Home_Stove          MI_Home_Stove_Sooted   -> /Game/Art/LevelMats/MI_Home_Stove_Sooted.MI_Home_Stove_Sooted (1 actor-slots)
-  SM_Home_Samovar          M_SM_Home_Samovar        M_Home_Metal_Brass     -> /Game/Art/LevelMats/M_Home_Metal_Brass.M_Home_Metal_Brass (1 actor-slots)
-  SM_Home_Glass            M_SM_Home_Glass          M_Home_Glass_Dawn      -> /Game/Art/LevelMats/M_Home_Glass_Dawn.M_Home_Glass_Dawn (1 actor-slots)
-  SM_Home_Curtain          M_SM_Home_Curtain        M_Home_Curtain_PLACEHOLDER -> /Game/Art/LevelMats/M_Home_Curtain_PLACEHOLDER.M_Home_Curtain_PLACEHOLDER (1 actor-slots)
-
-  stage 5: 31/31 meshes repointed
-  39 actor-slots now read a real material, from 31 set_material calls.
-
-==============================================================================
-STAGE 6  SAVE
-==============================================================================
-  save_dirty_packages -> True
-
-CAPABILITY REPORT
-  AssetToolsHelpers                  OK       unreal.AssetToolsHelpers
-  BlendMode                          OK       unreal.BlendMode
-  CollectionScalarParameter          OK       unreal.CollectionScalarParameter
-  CollectionVectorParameter          OK       unreal.CollectionVectorParameter
-  ETextureSourceColorSpace           MISSING  unreal.ETextureSourceColorSpace
-  EditorAssetLibrary.save_loaded_asset OK       unreal.EditorAssetLibrary.save_loaded_asset
-  MaterialDomain                     OK       unreal.MaterialDomain
-  MaterialEditingLibrary             OK       unreal.MaterialEditingLibrary
-  MaterialEditingLibrary.delete_all_material_expressions OK       unreal.MaterialEditingLibrary.delete_all_material_expressions
-  MaterialShadingModel               OK       unreal.MaterialShadingModel
-  TextureCompressionSettings         OK       unreal.TextureCompressionSettings
-  TextureFactory                     OK       unreal.TextureFactory
-  TextureGroup                       OK       unreal.TextureGroup
-  TextureMipGenSettings              OK       unreal.TextureMipGenSettings
-  TextureSourceColorSpace            MISSING  unreal.TextureSourceColorSpace
-  TranslucencyLightingMode           OK       unreal.TranslucencyLightingMode
-  expr_CollectionParameter           OK       unreal.MaterialExpressionCollectionParameter
-  expr_Constant                      OK       unreal.MaterialExpressionConstant
-  expr_Constant3Vector               OK       unreal.MaterialExpressionConstant3Vector
-  expr_Fresnel                       OK       unreal.MaterialExpressionFresnel
-  expr_LinearInterpolate             OK       unreal.MaterialExpressionLinearInterpolate
-  expr_Multiply                      OK       unreal.MaterialExpressionMultiply
-  expr_ScalarParameter               OK       unreal.MaterialExpressionScalarParameter
-  expr_TextureCoordinate             OK       unreal.MaterialExpressionTextureCoordinate
-  expr_TextureSampleParameter2D      OK       unreal.MaterialExpressionTextureSampleParameter2D
-  expr_VectorParameter               OK       unreal.MaterialExpressionVectorParameter
-
-REAL RUN COMPLETE  --  21.3 s, 0 warnings, 0 failures
-No slot was left on WorldGridMaterial.  Nothing was defaulted silently.
+DRY RUN COMPLETE  --  0.2 s, nothing written
+Next: give the editor lane this command and nothing else will touch the project
+  UnrealEditor.exe E:\GNight\NightWithGrandpa.uproject `
+    -ExecutePythonScript=E:/GNight/_staging/build/ingest_level_materials.py --real

@@ -39,7 +39,7 @@ are **false** and are corrected below rather than repeated.
 | `:355`, `:692`, `:922`, `:2303` | DLL byte count `UNVERIFIED`, "second/third consecutive pass" | **Measured: 1 946 624 B** | this pass | **CLOSEABLE — the row should be closed, not carried a fourth time** |
 | `:1024-1037` (§0.13.1) | Content = **72 `.uasset`** + **2 `.umap`** | **271 `.uasset` + 4 `.umap`** | `Content\` glob this pass: `Audio\SFX 49`, `Audio\Music 12`, `Audio_Lossy\SFX 49`, `Audio_Lossy\Music 12`, `GN_Character 21`, `Art\LevelMats 19` (+5 texture subfolders ×4), `Art\Home 18`, `Art\Tower 13`, `Art\Factory 11`, `Art\PH_Props 10`, `Art\PH_Industrial 10`, `Art\Park 5`, 3 × ambientCG 5. **4 maps**: `L_ParkNight`, `L_FactoryNight`, `L_TowerNight` (29.09 04:14), `L_HomeDawn` (29.09 04:13) | **FALSE — off by 199 assets and 2 whole levels** |
 | `:1047-1050` | "Zero audio assets in `Content/`" | **FALSE — 61 audio `.uasset` (12 music + 49 SFX), plus a 61-file `Audio_Lossy` mirror** | `Content\Audio\Music\MUS_*.uasset` (5) + `MUS_Chase_1/2`, `MUS_Ambient_Park/Factory`, `MUS_Menu_Title`; `Content\Audio\SFX\` 49 `SoundWave`s; each `MUS_*` and `Footstep_Gravel_01` contains the string `SoundWave` | **FALSE** — the single most consequential stale row in the report |
-| `:1123-1216` (§0.13.3) navmesh | "Live 144/35, nothing authored, `UNVERIFIED` — nothing is in `NavigationSystemV1 > SupportedAgents` yet" | **FIXED AND BAKED.** `DefaultEngine.ini:797-798` carries `!SupportedAgents=ClearArray` + `+SupportedAgents=(…AgentRadius=44.000000,AgentHeight=192.000000…)`; the boot log proves it took: `Saved\Logs\NightWithGrandpa.log:2981` `RebuildAll building NavData: Name Default class /Script/NavigationSystem.RecastNavMesh **agent radius 44.0**` | `Config\DefaultEngine.ini:772-799`; log `:2981` | **STALE → now CLOSED.** §9 item 4 must be struck |
+| `:1123-1216` (§0.13.3) navmesh | "Live 144/35, nothing authored, `UNVERIFIED` — nothing is in `NavigationSystemV1 > SupportedAgents` yet" | **FIXED AND BAKED.** `DefaultEngine.ini:797-798` carries `!SupportedAgents=ClearArray` + `+SupportedAgents=(…AgentRadius=44.000000,AgentHeight=192.000000…)`; the boot log proves it took: `Saved\Logs\NightWithGrandpa_2.log:2941` `RebuildAll building NavData: Name Default class /Script/NavigationSystem.RecastNavMesh **agent radius 44.0**` | `Config\DefaultEngine.ini:772-799`; log `NightWithGrandpa_2.log:2941` | **STALE → now CLOSED.** §9 item 4 must be struck |
 | `:1320`, `:1354` | Outcome 1 "4 playable levels" ❌ **2 of 4** | **4 of 4 exist as `.umap`** | `Content\GrandpaNight\Maps\` — `L_ParkNight.umap` 191 663 B, `L_FactoryNight.umap` 342 988 B, `L_TowerNight.umap` 109 063 B, `L_HomeDawn.umap` 102 542 B | **FALSE** — "does not exist as `.umap` at all" is refuted for both |
 | `:1329` | Controls: `GNCharacter.cpp:180-186` (7 actions), `:188-207` (keys), `:229`, `:535`, `:541-550` (10 binds) | Line numbers **all moved again**: actions `:180-186` ✅, keys `:188-207` ✅, `AddMappingContext` `:229` ✅, `SetupPlayerInputComponent` **`:613`** (was 535), binds **`:619-628`** (was 541-550) | `Character\GNCharacter.cpp:130,171,180-186,188-207,229,613,619-628`; `EIC->BindAction` count = **10**; `EKeys::E` = **0 hits** | **STALE by ~78 lines on the bind block** |
 | `:1330` | Outcome 11 "Audio in `Content/`" ❌ zero | ❌→ **false premise; audio IS imported and playing** | see §1.2 row above + `NightWithGrandpa_2.log:3252` `director up: registry=61 clips (generated=49 music=12)`, `:3308-3309` two `loaded … .wav` lines, `:3311` `MIXER state=Wander` | **FALSE** |
@@ -171,10 +171,20 @@ Report `:1204-1208` and §9 item 4 `:1364` both say *"Nothing is authored in
 DefaultEngine.ini:797  !SupportedAgents=ClearArray
 DefaultEngine.ini:798  +SupportedAgents=(Name="Default",…NavDataClass="/Script/NavigationSystem.RecastNavMesh",
                        AgentRadius=44.000000,AgentHeight=192.000000,AgentStepHeight=45.000000,…)
-NightWithGrandpa.log:2981  RebuildAll building NavData: Name Default class
+NightWithGrandpa_2.log:2941  RebuildAll building NavData: Name Default class
                            /Script/NavigationSystem.RecastNavMesh agent radius 44.0
 ```
 
+> 🚨 **Corrected 2026-09-29 (class E — right line number, wrong file).** This block cited
+> `NightWithGrandpa.log:2981`. That is the **live** log, and its `:2981` is
+> `LogCore: Display: InsightsEditor module auto-connecting to local trace server...` — **not** the
+> bake. `:2981` *was* correct in the **ten 23.x backup logs** (verified in all ten earlier the
+> same day) — but ⚠ **all ten have since been deleted by the editor's own rotation, roughly one
+> file per 90 s.** The citation that survives is **`NightWithGrandpa_2.log:2941`**, verified
+> twice in this session. **Always name the full filename — and re-check it still exists**, or the
+> citation is dead on arrival. ⚠ The live
+> `NightWithGrandpa.log` is a moving target: its bake line read `:2997` early on 29.09 and
+> `:2990` later the same day. Do not cite the live log by line number at all.
 The ini even carries the full correction narrative at `:738-764`, including the `RecastNavMesh.cpp:4246`
 quote and the note that a bare `+` would leave index 0 at the 35/144 default. **§0.13.9 item 4 must
 be struck and replaced with the closing evidence.** Note the report's own framing was right: the fix
@@ -270,7 +280,8 @@ Add **§0.0 — CURRENT RECEIPT, 2026-09-29**, ~40 lines, and add a pointer in t
 (`Log.txt:115-116`); **DLL 1 946 624 B / 2026-09-29 03:37:16**; toolchain VS2022 14.44.35228 /
 MSVC 14.44.35207 / SDK 10.0.22621.0 (`Log.txt:48-50`); `/Ox /Ot /GF /GL` + `/LTCG` (rsp); 76 tests
 in 7 files; **271 `.uasset` + 4 `.umap`**; 61 audio assets; navmesh **44/192 baked**
-(`log:2981`); D3D12 SM6 + Agility SDK (`log:546-563`); DLSS SR/RR/Reflex live
+(`NightWithGrandpa_2.log:2941`; the live log's line number moves);
+D3D12 SM6 + Agility SDK (`log:546-563`); DLSS SR/RR/Reflex live
 (`log:2911,2937,3061`), FG declined at runtime (`log:1546`).
 **This single addition closes outcome 1's "current" requirement.**
 
@@ -279,7 +290,7 @@ in 7 files; **271 `.uasset` + 4 `.umap`**; 61 audio assets; navmesh **44/192 bak
 |---|---|
 | `:1320` (outcome 1, "2 of 4 … do not exist") | Mark superseded; all four `.umap` exist with sizes. Keep the old text. |
 | `:1047-1050`, `:545`, `:712-714`, `:1330` ("zero audio") | Mark superseded; 61 audio `.uasset` + 61 `Audio_Lossy`, director playing at `NightWithGrandpa_2.log:3252,3308-3309,3311`. |
-| `:1204-1208` and §9 item 4 `:1364` (navmesh "nothing authored") | Mark **CLOSED**; cite `DefaultEngine.ini:797-798` + `log:2981` `agent radius 44.0`. |
+| `:1204-1208` and §9 item 4 `:1364` (navmesh "nothing authored") | Mark **CLOSED**; cite `DefaultEngine.ini:797-798` + `NightWithGrandpa_2.log:2941` `agent radius 44.0`. |
 | `known-false-claims.md` §12 "PIE has never run" | **This is the highest-value edit in the whole report and it is in the sibling file.** 7 PIE markers in `NightWithGrandpa_2.log:3248-3254`. The retraction's *method* was right; its *conclusion* is now false. Marking it here also un-breaks every "it fails in PIE" claim downstream. |
 
 ### Step 2 — close the four `UNVERIFIED` rows that are now closable

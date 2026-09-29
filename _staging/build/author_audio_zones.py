@@ -192,8 +192,8 @@ Not assumed, not carried over from setup_metasound.py (see the RETRACTIONS block
        A BlueprintImplementableEvent carries FUNC_BlueprintEvent, which PyGenUtil.cpp:1618
        accepts, and none of the exclusion metadata at :1619-1624.  So HasScriptExposedFields
        is true for UFactory and therefore for UReverbEffectFactory
-       (Editor/AudioEditor/Classes/Factories/ReverbEffectFactory.h:18) and
-       UFactorySoundAttenuation (SoundAttenuationFactory.h:18) even though both are
+       (Editor/AudioEditor/Classes/Factories/ReverbEffectFactory.h:21-22) and
+       UFactorySoundAttenuation (SoundAttenuationFactory.h:21-22) even though both are
        `UCLASS(MinimalAPI, hidecategories=Object)` with no BlueprintType.
 
  10. THE LEVEL-SPAWN PATH.  `unreal.EditorLevelLibrary` (EditorScriptingUtilities) is marked
@@ -219,12 +219,55 @@ Not assumed, not carried over from setup_metasound.py (see the RETRACTIONS block
        EditorLevelLibrary.h:94 marks every function there
        DeprecatedFunction "Use the function in Editor Actor Utilities Subsystem".
 
- 10b. `EditorLoadingAndSavingUtils` DOES NOT EXIST IN THIS ENGINE.  A recursive search of
-     Engine/ and Engine/Plugins for EditorLoadingAndSavingUtils.h returns nothing.  So
-     `unreal.EditorLoadingAndSavingUtils` is unavailable and the save fallback below can
-     never fire; `EditorAssetLibrary.save_loaded_asset` is the only save path.  This is worth
-     knowing outside this file: ingest_level_materials.py:1457-1464 lists the same fallback
-     as if it worked, and it is dead code on this build.
+ 10b. `EditorLoadingAndSavingUtils` DOES EXIST, and the save fallback below is still
+      dead -- for a different reason, and the difference is the whole point of this item.
+
+      THE CLASS IS THERE.  A file search misses it because the HEADER IS NOT NAMED AFTER
+      THE CLASS:
+        Source/Editor/UnrealEd/Public/FileHelpers.h:38-39
+            UCLASS(transient)
+            class UEditorLoadingAndSavingUtils : public UObject
+      There is no FileHelpers-named `EditorLoadingAndSavingUtils.h` to find, and an earlier
+      dead-code audit in this project read that empty search as "the class does not exist"
+      and deleted a working fallback on the strength of it.  The class carries 18
+      `UFUNCTION(BlueprintCallable)` members over :44-192 -- NewBlankMap, LoadMap, SaveMap,
+      SavePackages, SaveDirtyPackages, ReloadPackages, FullyLoadAssets and the rest.
+
+      WHY A UCLASS WITH NO BLUETYPE IS STILL EXPORTED.  The gate is an OR, not a single
+      test, and this is the subtlety that has already produced a wrong verdict in BOTH
+      directions in this project:
+        PythonScriptPlugin/Private/PyGenUtil.cpp:1769-1771
+            bool ShouldExportClass(const UClass* InClass)
+              return InClass->GetOuter()->IsA<UPackage>()
+                     && (IsScriptExposedClass(InClass) || HasScriptExposedFields(InClass));
+      IsScriptExposedClass is the BlueprintType test (:1537-1558).  HasScriptExposedFields
+      (:1627-1648) walks UFunctions for IsScriptExposedFunction, which accepts
+      FUNC_BlueprintCallable | FUNC_BlueprintEvent (:1618).  So the 18 BlueprintCallable
+      members satisfy the SECOND half of the OR and `unreal.EditorLoadingAndSavingUtils` is
+      exported even though `UCLASS(transient)` carries no BlueprintType.  NEVER conclude a
+      UCLASS is unexported merely for lacking BlueprintType -- test both halves.  (A prior
+      lane tested only the first half and four MetaSound families went unauthored over it.)
+      Note the contrast with item 6: `ShouldExportEnum` at :1797 is a BARE
+      IsScriptExposedEnum with no OR, so a bare UENUM really is unreachable from Python.
+
+      THE METHOD NAME WAS WRONG, and that is the only reason the call was dead.  The real
+      member is `SavePackages`, not `save_loaded_packages`:
+        FileHelpers.h:85-86
+            UFUNCTION(BlueprintCallable, Category = "Editor Scripting | Editor Loading and Saving")
+            static UNREALED_API bool SavePackages(const TArray<UPackage*>& PackagesToSave, bool bOnlyDirty);
+      `save_loaded_packages` matches no name anywhere in Engine/Source, and
+      `SaveDirtyPackages`/`SavePackagesWithDialog` (:96-108) are the near neighbours a
+      plausible rename would have hit.  So the class was fine, the call was not: a
+      right conclusion reached by a wrong route, which is the worst kind to propagate.
+
+      This file therefore keeps `EditorAssetLibrary` as its only save path, and not because
+      the other route is absent -- because `SavePackages` wants a TArray<UPackage*>, which
+      Python cannot hand it.  EditorAssetLibrary takes the asset directly:
+        EditorScriptingUtilities/Public/EditorAssetLibrary.h:262  SaveLoadedAsset
+        :281  SaveAsset        :292  SaveDirectory
+      (`UCLASS(MinimalAPI)` at :25, no BlueprintType -- again exported by the second half of
+      the OR, not the first.)  ingest_level_materials.py no longer depends on any of this;
+      it was moved onto the EditorAssetLibrary methods above, which is sound.
 
 
  11. IDEMPOTENCY.  EditorAssetLibrary.delete_asset leaves the object RESIDENT, so a following
@@ -272,7 +315,7 @@ LEDGER_JSON = os.path.join(STAGING, "build", "author_audio_zones_ledger.json")
 # ============================================================================================
 # MODE  --  "DRY" (default, writes nothing) or "REAL".  Flip this one word to go live.
 # ============================================================================================
-MODE = "DRY"
+MODE = "REAL"
 
 
 # ---------------------------------------------------------------------------

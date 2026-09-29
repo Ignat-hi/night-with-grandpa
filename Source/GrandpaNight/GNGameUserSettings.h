@@ -700,8 +700,26 @@ public:
 	// the clamping policy and the confirm/revert snapshot the calibration
 	// screen needs.
 
-	/** Whether the running system/display can do HDR at all. On the dev box
-	 *  this is expected to be FALSE — both attached panels report no HDR. */
+	/** ⚠ ALWAYS TRUE ON WINDOWS — this is not a display check, whatever the
+	 *  panels report. UGameUserSettings::SupportsHDRDisplayOutput() is
+	 *      #if PLATFORM_USES_DYNAMIC_HDR_SETTING  return true;
+	 *      #else                                  return GRHISupportsHDROutput;
+	 *      #endif
+	 *  (GameUserSettings.cpp:1145-1152), and PLATFORM_USES_DYNAMIC_HDR_SETTING
+	 *  is 1 on Windows (Runtime/Core/Public/Windows/WindowsPlatform.h:103),
+	 *  overriding the generic 0 at Runtime/Core/Public/HAL/Platform.h:635. The
+	 *  macro being 1 is exactly what selects the hard-coded `true`; the
+	 *  GRHISupportsHDROutput branch is the console path, where the platform owns
+	 *  the setting. A previous version of this comment read "expected to be
+	 *  FALSE — both attached panels report no HDR", a value this function
+	 *  cannot return on this target.
+	 *
+	 *  ⚠ KEPT VERBATIM IN NAME, SIGNATURE AND BLUEPRINT EXPOSURE: it is a
+	 *  UFUNCTION(BlueprintPure) that a UMG binding references by name, so
+	 *  renaming it breaks the asset. It is left callable because other code may
+	 *  call it, but nothing new may. The two real gates are below —
+	 *  IsHDRDisplayCapable() for "can this display" and IsHDRActive() for "is
+	 *  HDR actually being emitted right now". */
 	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
 	bool IsHDRAvailable() const { return SupportsHDRDisplayOutput(); }
 

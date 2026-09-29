@@ -6,14 +6,31 @@
 #   Tools > Execute Python Script...  >  physics_apply_ue_v2.py
 #
 # MODE, in precedence order:
-#   1. env  GN_PHYSICS_MODE=probe|reuse|fresh
-#   2. argv physics_apply_ue_v2.py -- --mode probe|reuse|fresh
-#      (the '--' separator is required; see parse_args)
-#   3. DEFAULT_MODE at the top of this file
-#   Default is 'fresh'. Start with 'probe': it writes nothing and prints the
-#   generator verdict this whole pass exists to settle.
+#   1. MODE at the top of this file -- "DRY" or "REAL".  THIS IS THE ONLY
+#      CHANNEL THAT WORKS.  It is the default and it is the only one the editor
+#      can be relied on to deliver.
+#   2. Under MODE = "REAL" only, env  GN_PHYSICS_MODE=probe|reuse|fresh
+#   3. Under MODE = "REAL" only, argv after '--':  --mode probe|reuse|fresh
+#   4. DEFAULT_MODE, below.
 #
-# PYTHON: the editor's Python 3, with PythonScriptPlugin mounted (it is -- see
+# WHY 1 IS FIRST, AND WHY IT USED TO BE LAST -- this is the whole defect:
+# the old header said "Default is 'fresh'. Start with 'probe'", and
+# DEFAULT_MODE was "fresh": a WRITE mode.  The two ranking channels (env and
+# argv) were ranked ABOVE the constant, so they were the intended controls --
+# but UE's -ExecutePythonScript= forwards NEITHER the environment block NOR
+# trailing argv into the script's process.  Both therefore always read as
+# unset, the chain fell through to DEFAULT_MODE, and the script DELETED AND
+# REGENERATED the physics asset every single time it was run from the editor.
+# The two channels that looked like the safe interface were the two that could
+# never fire, and the default underneath them wrote.  A guard nobody can
+# reach is not a guard.
+#
+# Now: MODE = "DRY" is the default and pins the run to a probe, so no value of
+# GN_PHYSICS_MODE and no argv token can promote it to a write.  Set
+# MODE = "REAL" in the file to permit writes, then the sub-mode decides which
+# kind.  'probe' is always safe.
+#
+# PYTHON: the editor's Python 3, with PythonScriptPlugin mounted (it is --
 # cloth_physics_plan_2026-09-28.md section 3.1, read off the boot log).
 # It uses NO third-party modules. It imports stdlib json/os/sys/time only.
 #
@@ -181,26 +198,40 @@ def rule(t):
 
 # The mode, and how to change it.
 #
-#   DEFAULT_MODE is the fallback. argv is consulted ONLY for tokens that appear
-#   after a literal '--', because in a -run=pythonscript commandlet
-#   sys.argv holds UE's whole command line and a bare token like '-n' would
-#   otherwise be mistaken for a script argument. GN_PHYSICS_MODE in the
-#   environment wins over both, which is the only reliable channel for a
-#   headless run. In the GUI, editing DEFAULT_MODE is the most predictable
-#   option of the three.
+# MODE (above) is the only switch that reliably arrives.  It is NOT here: it is
+# in the header, deliberately, so that the one constant an operator has to edit
+# is the one place the header points them at.  DRY pins the run to a probe.
 #
-#   fresh : delete the asset, then create it. The DEFAULT, and the only mode
-#           that keeps CollisionDisableTable populated. See D3 in the header.
-#   reuse : regenerate in place. Idempotent for the bodies, but it empties
-#           CollisionDisableTable and saves that. Logs a loud warning.
-#   probe : read and report, write nothing. Start here.
-DEFAULT_MODE = "fresh"
+# DEFAULT_MODE is the sub-mode used once MODE = "REAL" has permitted writes.  It
+# used to be "fresh", which is a WRITE mode, and because the two channels the
+# header ranked above it could never fire under -ExecutePythonScript=, the
+# script regenerated and deleted the asset on every editor run.  It is now
+# "probe", so the destructive sub-mode has to be named deliberately.
+#
+#   fresh : delete the asset, then create it.  A WRITE mode, and the only mode
+#           that keeps CollisionDisableTable populated.  See D3 in the header.
+#   reuse : regenerate in place.  A WRITE mode.  Idempotent for the bodies, but
+#           it empties CollisionDisableTable and saves that.  Logs loudly.
+#   probe : read and report, write nothing.  The default, and the only one that
+#           can be reached while MODE = "DRY".
+DEFAULT_MODE = "probe"
 VALID_MODES = ("fresh", "reuse", "probe")
+
+# The only switch that decides whether writing is permitted at all.  "DRY" is
+# the default and is the reason a stray env var or a stray argv token can no
+# longer cause a write.
+MODE = "DRY"
 
 
 def parse_args(argv):
-    mode = os.environ.get("GN_PHYSICS_MODE", "").strip() or DEFAULT_MODE
-    source = "GN_PHYSICS_MODE" if os.environ.get("GN_PHYSICS_MODE") else "DEFAULT_MODE"
+    # MODE first, and it is not a preference -- it is a gate.  Under "DRY" the
+    # env var and argv are still read, so that the log shows what the operator
+    # THINKS they asked for, and are then deliberately ignored.  Logging a
+    # request that was not honoured is the difference between a dry run and a
+    # mystery.
+    requested_mode = os.environ.get("GN_PHYSICS_MODE", "").strip()
+    source = "GN_PHYSICS_MODE" if requested_mode else "DEFAULT_MODE"
+    mode = requested_mode or DEFAULT_MODE
     try:
         argv = list(argv)
     except TypeError:
@@ -219,7 +250,18 @@ def parse_args(argv):
     if mode not in VALID_MODES:
         raise SystemExit("mode must be one of %s, got %r (from %s)"
                          % (list(VALID_MODES), mode, source))
-    return mode, source
+    if MODE == "DRY":
+        # The gate.  A hostile or stale GN_PHYSICS_MODE=fresh, or an argv
+        # --mode fresh, lands here and is overridden -- deliberately, and
+        # without raising, because raising would look like the script refusing
+        # to run rather than refusing to write.
+        if mode != "probe":
+            return ("probe", "MODE=DRY OVERRODE %s (asked for %r)"
+                    % (source, mode))
+        return ("probe", "MODE=DRY (from the MODE constant at the top)")
+    if MODE not in ("DRY", "REAL"):
+        raise SystemExit('MODE must be "DRY" or "REAL", got %r' % (MODE,))
+    return (mode, source)
 
 
 def resolve_enum(enum_name, candidates):
@@ -307,9 +349,15 @@ def main():
     mode, mode_src = parse_args(argv)
     rule("physics_apply_ue_v2  mode=%s  (from %s)" % (mode, mode_src))
     log("argv tail: %s" % (list(argv)[-4:] if argv else "argv unavailable"))
-    log("to change the mode: edit DEFAULT_MODE at the top of this file, or")
-    log("  GUI   : add  --  --mode probe   after the filename")
-    log("  batch : set  GN_PHYSICS_MODE=probe")
+    log("MODE constant: %r  <- the only channel that reliably arrives under "
+        "-ExecutePythonScript=" % (MODE,))
+    if MODE == "DRY":
+        log("  env GN_PHYSICS_MODE and argv --mode are being IGNORED for write "
+            "purposes while MODE = \"DRY\".")
+        log("  to change the mode: edit MODE at the top of this file. There is "
+            "no flag that works from the editor,")
+        log("  because UE forwards neither argv nor the environment into an "
+            "-ExecutePythonScript= run.")
 
     # ---- inputs ------------------------------------------------------------
     if not os.path.exists(PARAMS):

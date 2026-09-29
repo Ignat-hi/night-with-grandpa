@@ -236,6 +236,38 @@ import sys
 import unreal
 
 # ---------------------------------------------------------------------------
+# MODE -- LOAD-BEARING, NOT COSMETIC
+# ---------------------------------------------------------------------------
+# This constant is the ONLY thing that selects which mode main() runs.
+#
+# It used to be `main(sys.argv[1] if len(sys.argv) > 1 else "all")` at the
+# bottom of this file, which is a loaded gun under the editor: UE's
+# -ExecutePythonScript= does NOT forward trailing command-line arguments into
+# the script's sys.argv.  sys.argv there is UNREAL'S OWN command line, so
+# argv[1] is whatever token UE passed -- for example the project path, or
+# -game, or a plugin flag -- and that string was fed straight into the `modes`
+# dispatch.  At best it hit the `else` and raised SystemExit; at worst it landed
+# on an arbitrary branch of an asset-writing sequence.  A mode selector that
+# reads a value it was never given is not a mode selector.
+#
+# Same three-tier precedence as setup_cloak_cloth.py and
+# ingest_level_materials.py.  Set to "REAL" for a real run.
+MODE = "DRY"
+
+# The modes main() accepts.  "all" is a valid request, not an accident.
+VALID_MODES = (
+    "all", "preflight", "textures", "rainmat", "wetness", "graph",
+    "niagara", "finish", "manifest", "save",
+)
+
+# Which of those actually write assets.  DRY refuses all of them, loudly,
+# rather than silently running a subset -- "it did nothing" must never be
+# something the operator has to guess at.
+WRITING_MODES = frozenset((
+    "all", "textures", "rainmat", "wetness", "graph", "finish", "save",
+))
+
+# ---------------------------------------------------------------------------
 # Paths and constants
 # ---------------------------------------------------------------------------
 TEX_SRC = r"E:\GNight\_staging\textures\out"
@@ -457,16 +489,53 @@ def preflight():
         hasattr(unreal, "MaterialExpressionPower"),
         "tail fade shape, inputs 'Base','Exponent'")
     chk("unreal.BlendMode", hasattr(unreal, "BlendMode"),
-        "BLEND_ADDITIVE -- EngineTypes.h:250")
-    chk("unreal.TranslucencyLightingMode",
-        hasattr(unreal, "TranslucencyLightingMode"),
-        "TLM_SURFACE_PER_PIXEL_LIGHTING -- EngineTypes.h:354")
+        "BLEND_ADDITIVE -- EngineTypes.h:244 is UENUM(BlueprintType)")
+
+    # ---- the two rows that used to print NO and then get used anyway --------
+    # Both used to be checked here with a bare hasattr and no comment, so the
+    # preflight printed a clean "NO" for each and the code went on to use them
+    # four and twenty lines later.  A row that says NO and is then used anyway
+    # is worse than no row: it reads as a documented limitation instead of a bug.
+    # The honest label is a verdict, not a yes/no.
+    _log("")
+    _log("  NOT SETTABLE FROM PYTHON -- engine gap, not a spelling error:")
+    _log("    unreal.TranslucencyLightingMode  -- EMaterialTranslucencyLightingMode is")
+    _log("                                      bare UENUM() (EngineTypes.h:315-316).")
+    _log("                                      Enums gate on BlueprintType ONLY")
+    _log("                                      (PyGenUtil.cpp:1583-1601), no")
+    _log("                                      HasScriptExposedFields fallback, so")
+    _log("                                      no python name exists.  Default")
+    _log("                                      TLM_SurfacePerPixelLighting is")
+    _log("                                      already correct.")
+    _log("    unreal.MaterialShadingModel       -- EMaterialShadingModel is bare")
+    _log("                                      UENUM() (EngineTypes.h:706-707),")
+    _log("                                      same rule.  Default MSM_DefaultLit")
+    _log("                                      is already correct.")
+    _log("    -> both are READ BACK in rain_material() and never assigned.")
+    _log("    -> CONTROL that proves the rule is real: in the SAME header,")
+    _log("       EBlendMode at EngineTypes.h:244 IS UENUM(BlueprintType) and")
+    _log("       unreal.BlendMode genuinely works.  Same rule, same file,")
+    _log("       opposite outcome.  A grep for 'UENUM(' cannot tell them apart;")
+    _log("       only the presence of BlueprintType can.")
+    _log("")
+
     chk("unreal.MaterialUsage", hasattr(unreal, "MaterialUsage"),
         "MATUSAGE_NIAGARA_SPRITES -- MaterialInterface.h:99")
-    chk("unreal.SpriteAlignment", hasattr(unreal, "SpriteAlignment"),
-        "VELOCITY_ALIGNED -- NiagaraSpriteRendererProperties.h:22")
-    chk("unreal.SpriteFacingMode", hasattr(unreal, "SpriteFacingMode"),
-        "FACE_CAMERA -- NiagaraSpriteRendererProperties.h:36")
+    # Was "unreal.SpriteAlignment" / "unreal.SpriteFacingMode".  Both the label
+    # AND the premise were wrong.  The enums are ENiagaraSpriteAlignment /
+    # ENiagaraSpriteFacingMode (NiagaraSpriteRendererProperties.h:17, :33) and
+    # both are bare UENUM() (:16, :32), so no python attribute exists for them
+    # under any name.  Checking `hasattr(unreal, "SpriteAlignment")` printed NO
+    # for a name that was never going to be the right one, which made the check
+    # look like it had verified something.
+    _log("    unreal.ENiagaraSpriteAlignment      -- DOES NOT EXIST, bare UENUM()")
+    _log("                                      (NiagaraSpriteRendererProperties.h:16-17).")
+    _log("    unreal.ENiagaraSpriteFacingMode    -- DOES NOT EXIST, bare UENUM()")
+    _log("                                      (NiagaraSpriteRendererProperties.h:32-33).")
+    _log("    -> Alignment / FacingMode are a HUMAN step in the .niagara asset.")
+    _log("       finish_renderers() reads them back and warns; it does not set them.")
+    _log("")
+
     chk("unreal.NiagaraEmitter", hasattr(unreal, "NiagaraEmitter"),
         "reachable from a system via emitter_handles[].versioned_instance."
         ".emitter -- every hop is a plain UPROPERTY "
@@ -903,13 +972,45 @@ def rain_material(textures=None):
     mat.set_editor_property(
         "blend_mode", _enum(unreal.BlendMode, "BLEND_ADDITIVE", "ADDITIVE"))
     mat.set_editor_property("two_sided", True)          # Material.h:561
-    mat.set_editor_property(
-        "shading_model",
-        _enum(unreal.MaterialShadingModel, "MSM_DEFAULT_LIT", "DEFAULT_LIT"))
-    mat.set_editor_property(
-        "translucency_lighting_mode",
-        _enum(unreal.TranslucencyLightingMode,
-              "TLM_SURFACE_PER_PIXEL_LIGHTING", "SURFACE_PER_PIXEL_LIGHTING"))
+
+    # REMOVED: shading_model = _enum(unreal.MaterialShadingModel, ...)
+    # REMOVED: translucency_lighting_mode = _enum(unreal.TranslucencyLightingMode, ...)
+    #
+    # Both of those lines were a guaranteed AttributeError, and the reason is
+    # worth writing down because it is not "the enum is spelled wrong":
+    #
+    # ENUMS HAVE NO FALLBACK GATE.  PyGenUtil.cpp:1583-1601 IsScriptExposedEnum()
+    # returns true for a UBlueprintGeneratedEnum, else for BlueprintType metadata,
+    # else FALSE.  There is no `|| HasScriptExposedFields` clause -- that OR only
+    # exists for classes (PyGenUtil.cpp:1769-1772).  So a bare `UENUM()` is
+    # simply never generated, under any spelling.
+    #
+    #   EngineTypes.h:706-707   UENUM()  enum EMaterialShadingModel
+    #   EngineTypes.h:315-316   UENUM()  enum ETranslucencyLightingMode
+    #
+    # THE CONTROL, IN THE SAME HEADER, IS WHAT PROVES THE RULE AND IS WORTH
+    # KEEPING -- a reader who only greps for "UENUM(" will get this wrong again:
+    #
+    #   EngineTypes.h:244   UENUM(BlueprintType)   enum EBlendMode
+    #   EngineTypes.h:250   BLEND_Additive
+    #   => unreal.BlendMode EXISTS, and the line above uses it.
+    #
+    # Same file, same rule, opposite outcomes.  That asymmetry is the whole
+    # proof; do not re-derive it.
+    #
+    # No Python name is generated for either property's enum, so there is nothing
+    # to set and nothing to fix here.  Both values are already correct:
+    #   shading_model              UMaterial's constructor default IS MSM_DefaultLit
+    #   translucency_lighting_mode  default IS TLM_SurfacePerPixelLighting
+    # so this material is correct as authored.  Read back and reported, not set.
+    try:
+        _log("shading_model (factory default, no python enum exists to set "
+             "it)   : %s" % str(mat.get_editor_property("shading_model")))
+        _log("translucency_lighting_mode (same)                  : %s"
+             % str(mat.get_editor_property("translucency_lighting_mode")))
+    except Exception as exc:                                       # noqa: BLE001
+        _warn("could not read back shading_model / "
+              "translucency_lighting_mode: %s" % exc)
 
     # Use-with-Niagara-Sprites.  set_material_usage is
     # MaterialEditingLibrary.h:188 and its third parameter is an OUT param
@@ -1108,8 +1209,32 @@ def finish_renderers(set_values=True):
     _require_editor()
     lib = _need(unreal, "EditorAssetLibrary", "EditorAssetLibrary.h:280")
     mic = lib.load_asset(RAIN_MIC)
-    align = _enum(unreal.SpriteAlignment, "VELOCITY_ALIGNED", "VELOCITYALIGNED")
-    facing = _enum(unreal.SpriteFacingMode, "FACE_CAMERA", "FACECAMERA")
+
+    # REMOVED:
+    #   align = _enum(unreal.SpriteAlignment, "VELOCITY_ALIGNED", "VELOCITYALIGNED")
+    #   facing = _enum(unreal.SpriteFacingMode, "FACE_CAMERA", "FACECAMERA")
+    #
+    # BOTH were wrong twice over, and no candidate spelling can rescue them:
+    #
+    #  1. The NAMES are wrong.  The enums are ENiagaraSpriteAlignment and
+    #     ENiagaraSpriteFacingMode, not SpriteAlignment / SpriteFacingMode.
+    #  2. They are bare UENUM() anyway:
+    #       NiagaraSpriteRendererProperties.h:16-17  UENUM() enum class ENiagaraSpriteAlignment
+    #       NiagaraSpriteRendererProperties.h:32-33  UENUM() enum class ENiagaraSpriteFacingMode
+    #     so per PyGenUtil.cpp:1583-1601 (BlueprintType ONLY, no
+    #     HasScriptExposedFields fallback) NEITHER is exported under ANY name.
+    #     `dir(unreal)` has no attribute for these at all.
+    #
+    # This is a real engine gap, not a naming slip.  Alignment and FacingMode
+    # are therefore a HUMAN step: set them in the .niagara asset per
+    # RAIN_EMITTER_GUIDE.md S2.  The read-back below still reports their current
+    # values, so the verification half of this function is intact -- and the
+    # custom-alignment warning still fires, because it only needs to READ.
+    _warn("DEFERRED -- Alignment and FacingMode cannot be set from python on "
+          "this build (both enums are bare UENUM(), not exported). Set them in "
+          "the .niagara asset: Alignment=VelocityAligned, "
+          "FacingMode=FaceCamera. Guide S2. Current values are read back "
+          "below.")
 
     report = {}
     for (path, want_emitter) in RAIN_SYSTEMS:
@@ -1141,9 +1266,13 @@ def finish_renderers(set_values=True):
             }
             changed = []
             if set_values:
-                for prop, val in (("alignment", align),
-                                  ("facing_mode", facing),
-                                  ("cast_shadows", False),
+                # Only the two properties this build can actually name.  The
+                # other two are read-only here (see the DEFERRED note above);
+                # passing a bogus value for them would raise inside
+                # set_editor_property and be swallowed by the except below,
+                # which is the silent-no-op failure mode this script exists to
+                # avoid.
+                for prop, val in (("cast_shadows", False),
                                   ("material", mic)):
                     try:
                         cur = r.get_editor_property(prop)
@@ -1175,6 +1304,13 @@ def finish_renderers(set_values=True):
                       "Particles.SpriteFacing/Alignment, which makes Automatic "
                       "resolve to CustomAlignment. DELETE THAT MODULE. "
                       "Guide S2.3.")
+            if "VelocityAligned" not in str(after["alignment"]):
+                _warn("    ^^^ alignment is NOT VelocityAligned. Automatic "
+                      "can never resolve to it, so this needs the HUMAN step "
+                      "(see the DEFERRED note at the top of "
+                      "finish_renderers). Guide S2.")
+            if "FaceCamera" not in str(after["facing_mode"]):
+                _warn("    ^^^ facing_mode is not FaceCamera. Same HUMAN step.")
             if after["material"] is None:
                 _warn("    ^^^ no material assigned. Run main('rainmat').")
         report[path] = rows
@@ -1515,6 +1651,25 @@ def save_all():
 
 # ---------------------------------------------------------------------------
 def main(mode="all"):
+    # The guard lives INSIDE main(), not only at the __main__ entry point, so
+    # that an interactive `setup_rain.main("all")` from the python console --
+    # which is the invocation the module docstring tells people to use -- obeys
+    # the same switch.  A guard that only the entry point honours is not a guard.
+    mode = MODE if MODE == "DRY" else mode
+    if mode not in VALID_MODES:
+        raise SystemExit(
+            "unknown mode %r -- one of: %s" % (mode, ", ".join(VALID_MODES)))
+    if MODE == "DRY" and mode in WRITING_MODES:
+        _warn("=" * 70)
+        _warn("MODE = \"DRY\" at the top of setup_rain.py -- %r writes assets, "
+              "so it was NOT run." % mode)
+        _warn("Read-only modes: preflight, niagara, manifest.")
+        _warn("To actually write, set MODE = \"REAL\" in the file. Do not do "
+              "that casually: this script creates materials, material "
+              "instances and constant overrides under /Game/Art/Wet and /Game/FX.")
+        _warn("=" * 70)
+        return None
+
     modes = (["preflight", "textures", "rainmat", "wetness", "graph",
               "niagara", "finish", "manifest", "save"]
              if mode == "all" else [mode])
@@ -1569,5 +1724,7 @@ def main(mode="all"):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "all")
+    # MODE, never sys.argv.  See the MODE block at the top of this file for why
+    # argv is not a usable channel here.
+    main(MODE)
 

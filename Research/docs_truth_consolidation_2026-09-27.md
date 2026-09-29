@@ -121,6 +121,14 @@ reasoning once; do not re-research.
 >   в `E:\GNight\Plugins\DLSS`; Streamline 2.14.1 / NGX 310.9.1. Бутлог: `NightWithGrandpa.log:543`
 >   `Loaded DLSS-SR plugin version 8.8.0-NGX310.9.1`, `:650-654` — пять строк `Set CVar`, `:2813`
 >   `DLSS supported DLSS-SR=1 DLSS-RR=1`, `:3643` — фича реально создаётся, `DenoiseMode=DLSSRR`.
+>   🚨 **Поправка 2026-09-29:** номера строк выше (`:543`, `:650-654`, `:2813`, **`:3643`**) даны для
+>   `NightWithGrandpa.log`, который на момент проверки содержал 3646 строки и продолжал расти.
+>   `:3643` в диапазоне, но **сдвигается вместе с сессией** — живой лог нельзя цитировать по номеру
+>   строки. **Проверяемая цитата:** `NightWithGrandpa_2.log:2871`
+>   `LogDLSS: NVIDIA NGX DLSS supported DLSS-SR=1 DLSS-RR=1`. `Creating NGX DLSS Feature`
+>   в текущих 13 логах **не найдена вовсе** (0 совпадений) — на 29.09 сохранился только
+>   `NightWithGrandpa_2-backup-2026.09.25-23.30.09.log` (напр. `:2766-2803`); этот старый лог
+>   содержит и `DLSS supported` на `:2817`. Старые номера — `UNVERIFIED`.
 >   ⚠ **При `ScreenPercentage 100` плагин честно рапортует `NGXPerfQuality=DLAA(5)`, `ScaleX=ScaleY=1.0`
 >   — это DLAA на натуральном разрешении, а НЕ Super Resolution.** Реальный SR включается рендером
 >   ниже натурального. Не читай `DLSS-SR=1` как доказательство апскейла.

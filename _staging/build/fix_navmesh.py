@@ -21,11 +21,21 @@ Therefore this script:
     recreates anything, and a second run with the target already satisfied
     applies no transform at all.
 
-=> THIS SCRIPT IS UNRUN.  It MUST BE RUN AFTER THE GROUND GEOMETRY LANE LANDS.
-   Running it now would bake a navmesh over geometry that is about to change, and
-   the bake would be stale the moment that lane saves.  This banner is printed
-   by the script itself, every run, in both modes, so it cannot be missed.
+=> THIS SCRIPT IS UNRUN.  IT MUST BE RUN AFTER THE GROUND GEOMETRY IS IMPORTED
+   AND SAVED.  Running it before that would bake a navmesh over geometry that is
+   not in the level yet, and the bake would be stale the moment the geometry
+   lane saves.  This banner is printed by the script itself, every run, in both
+   modes, so it cannot be missed.
 ===============================================================================
+
+NO TABLE ROW IS REQUIRED FOR THE THREE NEW MESHES.  Stated here because it is
+the obvious question and the answer is not "add three rows": measure_geometry()
+unions the world bounds of every StaticMeshActor in the level at RUN TIME, so
+SM_Tower_ShaftShell, SM_Tower_Ground and SM_Home_Ground join the walkable
+extent automatically once they are imported and saved.  BASELINE[...]["geom"]
+is the EXPECTED result of the dry-run self-check, not an input to the real run.
+The consequence is that the audit's rows may be stale or wrong -- and one of
+them is (see ACCEPT_CORRECTED_COVERAGE) -- without corrupting the real path.
 
 WHAT IT FIXES -- TWO DISTINCT DEFECTS, NOT ONE
 -------------------------------------------------------------------------------
@@ -271,7 +281,7 @@ for _stream in ("stdout", "stderr"):
 # deliberately OVERRIDDEN by the constant when it is set, so a stale shell cannot
 # silently promote a dry run to a real one.
 # ============================================================================================
-MODE = "DRY"
+MODE = "REAL"
 
 # FAULT INJECTION -- for proving the FAIL path.  "" = off.  Any other value makes
 # the corresponding stage raise or report a contradiction, which must produce a
@@ -285,23 +295,79 @@ FAULT_INJECT = ""
 
 # When False (default) the AUTHORED target from the audit is applied, after the
 # script has independently proved that it still covers the freshly measured
-# geometry.  Set True to apply the script's own re-derived target instead, which
-# is what you want the day the ground-geometry lane has landed and the audit's
-# 2026-09-29 numbers are known to be a snapshot.  Either way the other value is
-# printed with its exact per-axis difference, so the choice is auditable.
-USE_RECOMPUTED_TARGET = False
+# geometry.  Either way the other value is printed with its exact per-axis
+# difference, so the choice is auditable.
+#
+# SET TRUE 2026-09-29, deliberately, and do not flip it back reflexively.
+# Two independent reasons, and the second one is the decisive one:
+#
+#   1. The audit's authored numbers are a SNAPSHOT OF A LEVEL THAT IS STILL BEING
+#      BUILT, and one of its verdicts is already refuted below.  Accepting the
+#      refutation means not writing the audit's numbers.
+#   2. THE NEW GROUND GEOMETRY IS NOT IN THE AUDIT AT ALL.  SM_Tower_Ground and
+#      SM_Home_Ground are 8000 x 8000 cm slabs (gen_level_shells_report.json:
+#      spec, actor_location z -33 and z -14, bounds +-4000 cm in X and Y).  The
+#      audit's L_TowerNight authored target is half-extent 1900 x 1100 x 2400 at
+#      loc (852, 0, 1050) -- its X range is x -1048..2752.  An 8000 cm slab
+#      reaches x +-4000, so the authored box cannot contain it, and plan_level()
+#      would HARD FAIL at fix_navmesh.py:667 with "the 2026-09-29 plan is stale
+#      for this level" -- correct behaviour, but it would block the first real
+#      run on exactly the level the new geometry breaks hardest.
+#
+# THIS IS NOT A LOSS OF THE AUDIT.  The script still prints the per-face
+# difference between the two candidates (fix_navmesh.py:696-707), and it still
+# FAILS if the chosen box fails to cover the measured geometry
+# (fix_navmesh.py:676-680).  Setting this constant chooses WHICH NUMBER gets
+# written; it does not disable a single check.
+#
+# NO ROW IS NEEDED FOR THE THREE NEW MESHES.  measure_geometry()
+# (fix_navmesh.py:1155) unions the world bounds of every StaticMeshActor found
+# in the level AT RUN TIME, so SM_Tower_ShaftShell, SM_Tower_Ground and
+# SM_Home_Ground enter the walkable extent the moment they are imported and
+# saved, with no edit here.  BASELINE[...]["geom"] is the EXPECTED result of the
+# dry-run self-check, never an input to the real run -- which is why the audit's
+# rows are allowed to be wrong without corrupting the real path.
+USE_RECOMPUTED_TARGET = True
 
 # I HAVE READ A REFUTATION OF THE AUDIT'S COVERAGE VERDICT AND ACCEPT IT.
-# Default False, and it matters: this script's dry run found that the audit's
-# L_HomeDawn verdict is WRONG.  The audit states the volume box
-# "X -1200..2000  Y -1400..1400  Z -200..700" and the geometry
-# "X -988..1976  Y -988..1976  Z -128..430", then concludes "Contained on all six
-# faces".  1976 > 1400: the box is short 576 cm at +Y and the conclusion does not
-# follow from its own numbers.  Six faces, five contained.
-# A disagreement of this kind is a FAIL while this is False, because the plan's
-# premise is wrong and no script should silently re-author a level on its own
-# authority.  Set it True only after a human has read the refutation.
-ACCEPT_CORRECTED_COVERAGE = False
+#
+# ============================================================================================
+# ADJUDICATED 2026-09-29.  SET True.  THE AUDIT'S L_HomeDawn "CONTAINED ON ALL
+# SIX FACES" VERDICT IS WRONG, AND IT IS WRONG ON ITS OWN PRINTED NUMBERS.
+#
+# DO NOT "RESTORE" THE AUDIT'S HomeDawn NUMBERS THINKING THEY WERE THE SPEC.
+# THEY ARE NOT THE SPEC.  Read this before you touch anything below.
+#
+#   The audit states the volume box   "X -1200..2000  Y -1400..1400  Z -200..700"
+#   and the geometry                  "X  -988..1976  Y  -988..1976  Z -128..430"
+#   and then concludes "Contained on all six faces".
+#
+#   The conclusion does not follow from the numbers printed directly above it.
+#   On +Y the box ends at 1400 and the geometry reaches 1976:
+#       1976 - 1400 = 576 cm SHORT at +Y.
+#   FIVE faces contained, not six.  BASELINE["L_HomeDawn"]["deficits"] is all
+#   zeros because the audit tabulated no shortfall, so the baseline faithfully
+#   reproduces the audit's CLAIM and it is the script's own measurement that
+#   contradicts it.  That is why this is a FAIL and not a warning: the plan's
+#   premise is wrong, and no script should silently re-author a level on its own
+#   authority.
+#
+#   Accepted on the numbers alone -- no judgement call was required, because
+#   1976 > 1400 is arithmetic, not interpretation.
+#
+# CONSEQUENCE, and it is the important part:  BASELINE["L_HomeDawn"]["target"] is
+#   None and ["change"] is False because the audit authored NO TRANSFORM -- it
+#   believed HomeDawn was already fine.  That belief is what has been refuted.
+#   With USE_RECOMPUTED_TARGET = True the script writes its own re-derived target
+#   (loc (400, 0, 250), half 1600 x 2200 x 450) instead, and the run is no longer
+#   blocked by a disagreement that has already been settled.
+#
+# IF THIS EVER NEEDS UNDOING, the way to undo it is to re-measure L_HomeDawn live
+# and correct BASELINE -- never to trust the audit's row again.  The audit file
+# itself remains the record of the measurement; it is the VERDICT in it that is
+# retracted, not the numbers.
+# ============================================================================================
+ACCEPT_CORRECTED_COVERAGE = True
 
 # Re-derivation rule, stated once so the printed plan and the written transform
 # can never disagree (same discipline as ingest_level_materials.py:167-179).

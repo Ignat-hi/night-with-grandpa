@@ -138,10 +138,24 @@ art pass, and verify with `showdebug navigation` in PIE.
 Full derivation: `docs/topic/ai-and-npc.md`.
 
 > ✅ **This one is DONE, 2026-09-29.** Authored at `Config\DefaultEngine.ini:797-798` as **44 r /
-> 192 h** (matching `BP_Threat`'s capsule) and baked — `log:2941` `agent radius 44.0`, and the
-> same line at `:2981` in every 23.x session. **Do not redo it.** The *open* navmesh problem is
-> different and downstream: `threat nav projection FAILED … snap_radius=200cm`, sub-cause
-> `UNVERIFIED`. §4 and `known-false-claims.md` §26.
+> 192 h** (matching `BP_Threat`'s capsule) and baked —
+> **`NightWithGrandpa_2.log:2941`** `LogNavigationDataBuild: Display: … agent radius 44.0.`
+> **Do not redo it.**
+>
+> **Always name the full filename, and re-check it still exists.** During one correction
+> session on 29.09 the editor deleted **all ten** of the 23.x backup logs that carried the same
+> line at `:2981` — roughly one file per 90 s — and the live `NightWithGrandpa.log` holds the
+> bake at a line number that **moves** as the session grows (`:2997` early, `:2990` later, and
+> it has since grown past 4200 lines). **A citation naming a rotating log is dead on arrival.**
+> `NightWithGrandpa_2.log` is the only stable anchor: it is not the live file and it holds every
+> gameplay line cited anywhere in this project.
+>
+> The *open* navmesh problem is different and downstream: Grandpa never leaves spawn,
+> **VERIFIED** at `NightWithGrandpa_2.log:3335` and `:3342` — both chases end
+> `outcome=Timeout … threatState=Wander` with `threat=(0,0,96)` — plus
+> `NightWithGrandpa_2.log:3402` `Unable to find RecastNavMesh instance`. The **sub-cause is
+> `UNVERIFIED`**: there is no `threat nav projection FAILED` line in any retained log, so the
+> claimed `snap_radius=200cm` receipt does not exist. See `known-false-claims.md` §26.
 
 ### 2.5 🔌 MCP tool contracts — five shapes that break the editor bridge
 
@@ -233,12 +247,12 @@ disk **and imported** · **PIE runs** and a full six-hour night completes to `On
 |---|---|
 | Levels | **4 of 4 exist** — `L_ParkNight` 191 663 B, `L_FactoryNight` 342 988 B, `L_TowerNight` 109 063 B, `L_HomeDawn` 102 542 B. The real gap is **partially built**, not missing: Tower/Home lack an enclosing shell and the 39-slot material plan has never been run. Audit: `Research/level_reality_audit_2026-09-29.md` |
 | Park art | `UNVERIFIED` **in both directions.** The only artefact that settled "greybox" is 20 h stale; the actor roster is 12 days stale. Cite neither verdict |
-| Audio in `Content/` | **61 imported** — `Content\Audio\SFX\` 49 + `Content\Audio\Music\` 12, matching the director's `registry=61 clips` (`log:3251`). The open gap is per-beat playback: `BEAT HourMark … skipped reason=no-UGNAudioDirector` (`log:3331,3336,3338,3343,3360,3371,3374`) |
+| Audio in `Content/` | **61 imported** — `Content\Audio\SFX\` 49 + `Content\Audio\Music\` 12, matching the director's `registry=61 clips` (`NightWithGrandpa_2.log:3252`). The open gap is per-beat playback: `BEAT HourMark … skipped reason=no-UGNAudioDirector` (`NightWithGrandpa_2.log:3331,3336,3338,3343,3360,3371,3374`) |
 | Audio in-engine | 7.1.4 is **impossible**, not "unconfigured" — `SPEAKER_Count = 8`, no height speakers |
 | Settings menu | Not built. Toggle scoreboard: 14 WORKS / 1 SILENTLY IGNORED / 4 NOT IMPLEMENTED |
 | Cutscenes / chases | **None exist.** Sequencer **can** author an event key with a payload in 5.8 — `add_event_trigger_section()` → `get_channels_by_type(MovieSceneScriptingEventChannel)` → `add_key()`. The gap is **our MCP bridge**, not the engine; payloads are strings-only from Python. `docs/topic/known-false-claims.md` §25 |
 | Trees in the park | None. Birch closed on existence and licence, blocked on retrieval (`HTTP 401`) |
-| Navmesh | **Agent values are authored and baked: 44/192** at `Config\DefaultEngine.ini:797-798`, bake confirmed by `agent radius 44.0` (`log:2941`, and `:2981` in the 23.x sessions). **Open:** `threat nav projection FAILED … snap_radius=200cm` — Grandpa never leaves spawn; sub-cause `UNVERIFIED` (bounds coverage vs. stale bake) |
+| Navmesh | **Agent values are authored and baked: 44/192** at `Config\DefaultEngine.ini:797-798`, bake confirmed by `agent radius 44.0` (`NightWithGrandpa_2.log:2941`; **never cite the live `NightWithGrandpa.log` by line number** — it rotates, and all ten 23.x backups were deleted by the editor on 29.09 — it read `:2997` early on 29.09 and `:2990` later). **Open:** Grandpa never leaves spawn — **VERIFIED** at `NightWithGrandpa_2.log:3335` and `:3342` (`outcome=Timeout … threatState=Wander`, `threat=(0,0,96)`) plus `:3402` `Unable to find RecastNavMesh instance`. **Sub-cause `UNVERIFIED`** — no `threat nav projection FAILED` line exists in any retained log |
 | PhysicsAsset | 2 bodies on 24 bones; and `CharacterMesh` is `QueryOnly` so it cannot block the player anyway |
 | PIE | **Has run, and succeeded** — 7 PIE markers, 28.09 10:22, `UEDPIE_0_L_ParkNight`; a full night ended `night survived … event=OnNightSurvived` (`log:3373`) after 360.2 s. "Has never run" is retracted — `known-false-claims.md` §12 |
 | GPU crashes | **15** crash bundles, each with a `.dmp`; the two `DEVICE_HUNG` dumps are decoded by nobody, but the decoder is installed — two commands, two minutes |

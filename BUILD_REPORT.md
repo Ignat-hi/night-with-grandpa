@@ -228,7 +228,7 @@ Recursive listing of `E:\GNight\Content` this pass:
 | **Reflex live** | `:2935` `FStreamlineLatencyBase::IsStreamlineReflexSupported sl::ReflexState::lowLatencyAvailable=1` |
 | DLSS active at runtime | `:3061` `Creating NGX DLSS Feature … NGXDLSSPreset=Default(0), NGXDLSSRRPreset=Preset F(6), NGXPerfQuality=DLAA(5) … DenoiseMode=DLSSRR` |
 | **DLSS-G declined at runtime** | `:1515` `featuresToLoad = {kFeatureReflex, kFeatureDeepDVC, kFeatureDLSS_G}`; `:1546` `Disabling DLSS-G since it is not supported on current hardware`; `:1637` `Feature dlssg, denial value 0 for Cms ID 86aa7b4`; `:1707` `SupportedFeatures = kFeatureReflex, kFeatureDeepDVC` |
-| **Navmesh agent 44 baked** | `:2981` `RebuildAll building NavData: Name Default class /Script/NavigationSystem.RecastNavMesh **agent radius 44.0**` |
+| **Navmesh agent 44 baked** | `NightWithGrandpa_2.log:2941` `RebuildAll building NavData: Name Default class /Script/NavigationSystem.RecastNavMesh **agent radius 44.0**` — *(corrected 2026-09-29: the bare `:2981` originally here was re-attributed to the live log, where that line is an `InsightsEditor` line. The ten 23.x backups that did carry `:2981` were all **deleted by the editor's rotation mid-correction**, and the live log's line number moves (`:2997` early, `:2990` later). `NightWithGrandpa_2.log:2941` is the durable citation.)* |
 | **gc regression, boot-proven** | `:880` `Set CVar [[gc.AssetClustreringEnabled:0]]` — see §4.3 |
 
 Config side of the same stack: `Config\DefaultEngine.ini:14` `DefaultGraphicsRHI=DefaultGraphicsRHI_DX12`,
@@ -669,10 +669,15 @@ else before the faces).
 
 > ⚠⚠ **SUPERSEDED 27.09 evening — this paragraph's premise is now in doubt, and so are its five
 > log citations.** Marked, not deleted.
-> **(1) The cited lines are not in the current log.** `log:3904`, `:3912`, `:3923`, `:3931`,
-> `:3939` live in **`NightWithGrandpa-backup-2026.09.27-08.16.32.log`**, not in
-> `NightWithGrandpa.log`. A grep of all 12 logs for `сглаживания|NoSmoothingGroup|smoothing`
-> returns 32 hits, and **every one is prefixed `FBXImport:`** and reads *"В этой сцене **FBX** …"*.
+> **(1) The cited lines are not in the current log set — and the file they were attributed to no
+> longer exists either.** `log:3904`, `:3912`, `:3923`, `:3931`, `:3939` were said to live in
+> **`NightWithGrandpa-backup-2026.09.27-08.16.32.log`**, which is **not in `Saved\Logs\`** and
+> cannot be opened. 🚨 **Corrected 2026-09-29:** a sweep of all **13** current logs for
+> `сглаживания|NoSmoothingGroup|smoothing` now returns **0 hits** (it returned 32 when written,
+> against a larger and older file set). So these five line numbers are **unverifiable — neither
+> present in the current logs nor recoverable from a file that exists. `UNVERIFIED`, and they
+> must not be cited as evidence for or against anything.** The earlier reading — that every hit
+> is prefixed `FBXImport:` and reads *"В этой сцене **FBX** …"* — cannot be re-checked today.
 > **(2) The message cannot fire for an OBJ import at all.** `CheckSmoothingInfo` is declared at
 > `UnrealEd/Public/FbxImporter.h:1720` and implemented at `UnrealEd/Private/Fbx/FbxMainImport.cpp:3243-3256`
 > (the emit at `:3253`); its **only two callers are FBX-SDK paths** — `FbxStaticMeshImport.cpp:1737`
@@ -1515,13 +1520,19 @@ Two independent level audits hit the same defect in the same pass, on both level
 > |---|---|
 > | Authored at | `Config\DefaultEngine.ini:797` `!SupportedAgents=ClearArray` · `:798` `+SupportedAgents=(Name="Default", …, NavDataClass="/Script/NavigationSystem.RecastNavMesh", **AgentRadius=44.000000, AgentHeight=192.000000**, AgentStepHeight=45.000000, …)` — in `[/Script/NavigationSystem.NavigationSystemV1]`, section header at `:772` |
 > | The `ClearArray` is **mandatory and it is there** | `DefaultEngine.ini:790-796` carries the derivation in the file's own comment: `UNavigationSystemV1` seeds `SupportedAgents` with one engine entry (35/144) in its constructor, a bare `+` **appends**, leaving index 0 at the short agent, and *"the navmesh builds and queries agent index 0"*. Clear first, then append. **Whoever wrote that understood the trap this section spent 400 lines describing** |
-> | Baked, proven by the boot log | `Saved\Logs\NightWithGrandpa.log:2981` `RebuildAll building NavData: Name Default class /Script/NavigationSystem.RecastNavMesh **agent radius 44.0**.` |
+> | Baked, proven by the boot log | `Saved\Logs\NightWithGrandpa_2.log:2941` `RebuildAll building NavData: Name Default class /Script/NavigationSystem.RecastNavMesh **agent radius 44.0**.` — and the same line at `:2981` in the 23.x backup logs, verified this session in the two that survive rotation (`…23.51.02.log`, `…23.53.18.log`); the other eight were **deleted by the editor mid-session**. The live log's line number **moves** (`:2997` early on 29.09, `:2990` later) and `:2981` there is an `InsightsEditor` line. *(Corrected 2026-09-29 — this cited the live log's line number, which was the backup's.)* |
 >
 > **So: 44/192 is authored, in the section that actually decides agent size, cleared before
 > appended, and the bake took.** §0.13.9 item 4 is struck accordingly.
 >
 > ⚠ **What is still open is downstream and different, and must not be confused with this item:**
-> `threat nav projection FAILED … snap_radius=200cm` — Grandpa does not leave spawn. Sub-cause
+> Grandpa does not leave spawn — **VERIFIED** at `NightWithGrandpa_2.log:3335` and `:3342`
+> (`outcome=Timeout … threatState=Wander`, `threat=(0,0,96)`) and `:3402`
+> `Unable to find RecastNavMesh instance`. 🚨 **The line
+> `threat nav projection FAILED … snap_radius=200cm` previously given here as the receipt
+> DOES NOT EXIST** — 0 hits in all 13 retained logs; it is a source comment at
+> `GrandpaNightGameMode.cpp:313-315`, and the live format string (`:406`) emits `rungs=`.
+> Sub-cause
 > **`UNVERIFIED`**: navmesh bounds coverage vs. a stale bake. And the **four further navmesh defects
 > listed below remain open** (Tower bounds short the yard by 400 cm in X; the Home volume tops out
 > at z 700 against a 900 cm stairwell; six `NavLinkProxy` at 60 cm wide; those links registered at
@@ -1682,7 +1693,7 @@ text claims.
 | `README.md` §3 "Параметры" table | `GNCharacter.cpp:48` `MaxWalkSpeedCrouched`, `:92` `JumpZVelocity`, `:100` `AirControl`, `:104` `bCanWalkOffLedges`, `:37` attenuation 2800 | Real lines per the 27.09 re-anchor: **`:68`**, **`:112`**, **`:120`**, **`:124`**, **`:56`** (same +20 offset). ⚠ **Not re-measured on 29.09** — the file has been edited since, so treat these as the 27.09 values and re-anchor before citing. (`:42` `InitCapsuleSize(34.0f, 82.0f)` **was** re-confirmed 29.09) |
 | `README.md` §3 | `SetupPlayerInputComponent` binds "10 обработчиков (`:282-291`)" | Confirmed: exactly **10**. ⚠ **Now at `:619-628`, not `:541-550` and not `:282-291`.** And **`E` is absent** — `EKeys::E` returns **0 hits** in the file (re-confirmed 29.09). The README already says `E` is not bound, and that is right |
 | `README.md` §3 and `AGENTS.md` §3.1 | `GNCharacter` cited as if it lived in `Source/GrandpaNight/` | It lives in **`Source/GrandpaNight/Character/GNCharacter.cpp`** — a subfolder. `AGENTS.md` §2.1 lists the class without the path, so an agent that globs `Source/GrandpaNight/*.cpp` will not find it |
-| `BUILD_REPORT.md` §0.11.2 / §0.11.8.4 | "the smoothing-group warning is still live (`log:3904`, `:3912`, …)" | Those lines are **not in `NightWithGrandpa.log`** — they are in `NightWithGrandpa-backup-2026.09.27-08.16.32.log` and are prefixed **`FBXImport:`**. See §0.13.6 |
+| `BUILD_REPORT.md` §0.11.2 / §0.11.8.4 | "the smoothing-group warning is still live (`log:3904`, `:3912`, …)" | Those lines are **not in any of the 13 current logs**, and the backup they were attributed to (`NightWithGrandpa-backup-2026.09.27-08.16.32.log`) **no longer exists either** — so they are **unverifiable**, not merely relocated. They were reported as prefixed **`FBXImport:`**, which would contradict an OBJ import. See §0.13.6 |
 | `README.md` §1, `AGENTS.md` §3.1 | "6 crash bundles" | **7** on 27.09 (§0.13.6) → **12** at the audit → **15, measured 29.09**: 6 `Crash`, 4 `Assert`, 3 `Ensure`, 2 `GPUCrash` |
 | `AGENTS.md` §2.6 / §4.11, `README.md` §4 / §10 | the RTX Kit map is "a 2.5 KB skeleton, §3/§4/§5/§6/§7 empty" | **846 lines, complete** — see §0.13.6 |
 | `AGENTS.md` §3.1, `README.md` §1/§9 | "13 `.uasset`" in `Content` | **72** on 27.09 (§0.13.1) → **278, measured 29.09** (§0.0.3) |
@@ -1700,7 +1711,7 @@ counts every one of them as not-complete.**
 | 1 | **What shader hung, in which pass, in the two `DEVICE_HUNG` crashes** | Never decoded. The decoder was believed missing for eleven days | `& 'C:\Program Files\NVIDIA Corporation\Nsight Graphics 2026.3.1\host\windows-desktop-nomad-x64\nv-aftermath-format.exe' -j "<bundle>\*.nv-gpudmp"` on **both** bundles — `rtx_kit_ue58_adoption_map.md` §6.2 Step 1 |
 | 2 | **Which mesh form the factory actors point at — base or `_v2` — and whether `L_FactoryNight` still carries a missing-package reference** | The 10 meshes now exist in `Content/Art/Factory/`, but §0.11.5's broken-reference worry was never re-tested against them, and a raw string scan of the `.umap` is an upper bound (`INGEST.md:428-436` found 11 raw `SM_Factory*` and 10 `_v2` occurrences) | Open `L_FactoryNight` and read the Message Log for missing packages; enumerate actors at runtime |
 | 3 | **The 27 factory / 19 park actor-scale counts, and the on-disk scale of every actor** | No log line: every MCP call went through `execute_tool_script`, whose arguments are not logged | The in-editor `Counter` over `get_actor_scale3d()` given in §0.13.2 |
-| 4 | ~~**That the navmesh agent is authored in the correct place with the correct value**~~ | ✅ **CLOSED 2026-09-29.** `DefaultEngine.ini:797-798` carries `!SupportedAgents=ClearArray` + `+SupportedAgents=(… NavDataClass="/Script/NavigationSystem.RecastNavMesh", AgentRadius=44.000000, AgentHeight=192.000000 …)` in the `NavigationSystemV1` section, and `NightWithGrandpa.log:2981` proves the bake took: `agent radius 44.0`. See §0.13.3 for the closing evidence and §0.14.3. **Do not redo this item.** The *open* navmesh problem is different and downstream: `threat nav projection FAILED … snap_radius=200cm` — Grandpa does not leave spawn; sub-cause `UNVERIFIED` |
+| 4 | ~~**That the navmesh agent is authored in the correct place with the correct value**~~ | ✅ **CLOSED 2026-09-29.** `DefaultEngine.ini:797-798` carries `!SupportedAgents=ClearArray` + `+SupportedAgents=(… NavDataClass="/Script/NavigationSystem.RecastNavMesh", AgentRadius=44.000000, AgentHeight=192.000000 …)` in the `NavigationSystemV1` section, and `NightWithGrandpa_2.log:2941` proves the bake took: `agent radius 44.0`. See §0.13.3 for the closing evidence and §0.14.3. **Do not redo this item.** The *open* navmesh problem is different and downstream: **Grandpa never leaves spawn — VERIFIED** at `NightWithGrandpa_2.log:3335` and `:3342` (`outcome=Timeout … threatState=Wander`, `threat=(0,0,96)`) and `:3402` `Unable to find RecastNavMesh instance`. 🚨 **The `threat nav projection FAILED … snap_radius=200cm` line previously given here as the receipt does not exist** — 0 hits across all 13 logs; it is a source comment at `GrandpaNightGameMode.cpp:313-315`, and the live format string at `:406` emits `rungs=`, not `snap_radius=`. **Sub-cause remains `UNVERIFIED`** |
 | 5 | **The park sky state and the factory interior's black percentage** | **The cited numbers were measurement artifacts, not readings** — `Research/CAPTURE_EXPOSURE_ARTIFACT.md` A/B-proves that auto-exposure renders one frame before the eye adapts, and that authored-7-lux-settled and boosted-15-lux-settled are visually indistinguishable. **Do not re-measure single frames.** | Per the artifact's rule: hold the camera, sleep ≥10 s or take 3+ captures, **read the last one**. Plus the `SkyAtmosphere_0` / `PostProcessVolume_0` state read |
 | 6 | **The park actor roster — greybox or not** | `Research/.actors_raw.txt` is 12 days older than the map; `park_native.png` is 20 hours stale and was not opened in this pass | `list_actors` via MCP `:8000` on the open `L_ParkNight` after a fresh save, or open `_staging\shots\park_scale100.png` and `park_D_sky.png` with the eye |
 | 7 | **Whether the OBJ smoothing-group warning can fire at all** | The engine-source case against it is strong, but **no OBJ import ran this session**, so it is doubt, not closure | Import one OBJ and grep the log for `NoSmoothingGroup` — the command is `INGEST.md:525` |
@@ -1708,7 +1719,7 @@ counts every one of them as not-complete.**
 | 9 | **The cost of `HitLighting.Allowed=1`, the `@3` VSM budget of 4096 pages, and whether DLSS is actually *upscaling*** | All three are on at boot or requested and have never been measured on this box. ⚠ **Re-confirmed 29.09 and still open:** `NightWithGrandpa.log:3061` `SrcRect=[0x0->1526x548], DestRect=[0x0->1526x548], ScaleX=1.000000, ScaleY=1.000000, NGXPerfQuality=DLAA(5), DenoiseMode=DLSSRR` — **DLAA at native, denoising, not upscaling.** This is the single most-cited open item in the project and it survives every rewrite because it was never a config question | `rtx_kit_ue58_adoption_map.md` §9 items 1, 7, 10 — the commands are listed there verbatim |
 | 10 | ⚠ **NEW 29.09 — the test-suite result** | **No automation result line survives in any of the 13 `Saved\Logs\*.log`.** The 7 test files carry **81 lines** with `IMPLEMENT_SIMPLE_AUTOMATION_TEST` and **71 distinct test names**; `_staging\test_names.txt` lists **68** and is **7.5 h older than the newest test file** (`GNTerminalStateTests.cpp`, 29.09 03:36 — the very file the current build compiled at `Log.txt:61`). A self-reported "49 passed / 3 failed / 52 total" exists in `_staging/build/wave3_findings_2026-09-29.md` and is **not** corroborated by any log line | Re-enumerate the roster, run `-ExecCmds="Automation RunTests GrandpaNight"`, **and capture the result line to a file.** Until then no pass count may be cited. §0.15.3 item 4 |
 | 11 | ⚠ **NEW 29.09 — the 19-body PhysicsAsset** | Attempted and **refused by its own read-back gate**: `physics_apply_report.json:139` "NOT SAVING -- 17 failure(s) above", `verified: 2`, `conclusion_holds: false`. The 17 failures share one signature — every body reads back at the **default 3.000 cm radius** no matter what was written. That points at one cause (a write that does not land, or a read-back that reads the wrong property), not at 17 | Re-run `physics_apply_ue_v2.py` — it says itself it is idempotent and re-running is the correct response — and settle whether `radius_cm` is being written to a `KSphylElem` field that a 5.8 physics-asset read-back cannot see. ⚠ **The `Config/` `GN_Endoskeleton` profile remains the durable fix** and is not this lane's file |
-| 12 | ⚠ **NEW 29.09 — material shader compilation after the successful ingest** | The `LevelMats` materials were **rebuilt at 04:53** and there is **no boot log after that** to prove they now compile. What is on record is the opposite: at **23:53:07–23:53:11**, before the fix, ~180 warnings of the form `M_Home_Roof.uasset: Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game` and 10 more for `MI_*` instances (`NightWithGrandpa.log:4961-5679`). **The ingest reported 0 warnings — but that is the ingest script's own counter, not the shader compiler's** | Boot the editor and read the Message Log for `Failed to compile Material`. ⚠ **Do not read the ingest's "0 warnings, 0 failures" as proof the materials compile** — the two counters measure different things, and that distinction is the whole finding. §0.15.3 item 6 |
+| 12 | ⚠ **NEW 29.09 — material shader compilation after the successful ingest** | The `LevelMats` materials were **rebuilt at 04:53** and there is **no boot log after that** to prove they now compile. What is on record is the opposite: `Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game` warnings in the corpus from **before** the fix. 🚨 **The original citation `…23.53.18.log:4961-5679` (mis-labelled as the live `NightWithGrandpa.log`, ~1600 lines past its end — the "23:53" timestamp in the text was the tell that it was a backup) is `UNVERIFIED`: that file has since been deleted by the editor's rotation, and the "137 + 12" counts died with it.** Verifiable 2026-09-29 06:58: `NightWithGrandpa-backup-2026.09.29-01.34.18.log:3175-3293` ⚠ **and this file too is rotating — re-check it before citing** — 14 warnings, 0 instance warnings. **Counts are per-session; re-measure.** **The ingest reported 0 warnings — but that is the ingest script's own counter, not the shader compiler's** | Boot the editor and read the Message Log for `Failed to compile Material`. ⚠ **Do not read the ingest's "0 warnings, 0 failures" as proof the materials compile** — the two counters measure different things, and that distinction is the whole finding. §0.15.3 item 6 |
 | 13 | ⚠ **NEW 29.09 — the newest crash** | `Saved\Crashes\UECC-Windows-894003894B422463C5E32CBC33AFC391_0000`, 29.09 04:53:18, `CrashType Crash`, `EXCEPTION_ACCESS_VIOLATION reading address 0x0000000000000064`, call stack top **`UnrealEditor_SemanticSearch`**. Four seconds after `level_materials_report.json` was written. **Not diagnosed, and it is a different subsystem from the two GPU crashes** | Open the bundle's `CrashContext.runtime-xml` and the minidump. ⚠ Note `UnrealEditor_SemanticSearch` is the content-browser/asset-search module, and the ingest had just created 53 assets and issued 31 `set_material` calls — a *plausible* correlation, **not a demonstrated one** |
 | 14 | ⚠ **NEW 29.09 — panel HDR capability** | Unchanged from §0.13.7 row 17 and still the reason HDR calibration cannot run. Two displays, neither confirmed HDR-capable, WMI returned `NO DESCRIPTOR` on both. **This lane made no WMI call**, so the figure is carried forward rather than re-measured | Query the display's HDR capability through the Windows display API, or attach a known-HDR panel. **Until then no paper-white / peak-nits calibration number can exist, and none may be written** |
 
@@ -1750,7 +1761,7 @@ counts every one of them as not-complete.**
 |---|---|---|
 | 1 | PIE launched through the toolset | `:3242` `Dispatching toolset tool: 'EditorToolset.EditorAppToolset.StartPIE'` |
 | 2 | Play world created | `:3248` `Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight` · `:3250` `PIE: Created PIE world by copying editor world from …L_ParkNight to …UEDPIE_0_L_ParkNight (0.017879s)` |
-| 3 | **Audio director up in the PIE world** | `:3252` `[GNLog] director up: registry=61 clips (generated=49 music=12), footstep variants=18 over 3 surfaces, one-shot pool=12, beds=3, spatial=1` |
+| 3 | **Audio director up in the PIE world** | `NightWithGrandpa_2.log:3252` `[GNLog] director up: registry=61 clips (generated=49 music=12), footstep variants=18 over 3 surfaces, one-shot pool=12, beds=3, spatial=1` *(trimmed here at `spatial=1`; the line continues `, path=E:/GNight/`)*. ⚠ **Do not confuse this with the string `audio director up`**, which is a *format string* at `GrandpaNightGameMode.cpp:196` and appears in **0 of 13 logs** |
 | 4 | **World init** | `:3254` `PIE: World Init took: (0.006417s)` |
 | 5 | **Antagonist alive and animating** | `:3302` `threat state -> Wander` · `:3303` `threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1` · `:3304` `threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live=…` |
 | 6 | **Audio playing** | `:3308` `loaded E:/GNight/Audio/Generated/Park_Ambience.wav: 1 ch, 48000 Hz, 12.00 s … (looped)` · `:3309` the wind bed · `:3310` `state -> EGNThreatAudioState::Wander` · `:3311` the full `MIXER` line |
@@ -1788,14 +1799,20 @@ and not diagnosed.** §0.15.3 item 7.
 ### 0.14.3 Navmesh — closed, and it is closed correctly
 
 Authored at `DefaultEngine.ini:797-798` with the `ClearArray` at `:797` and 44/192 at `:798`, in the
-`NavigationSystemV1` section (`:772`); baked, proven at `NightWithGrandpa.log:2981`
+`NavigationSystemV1` section (`:772`); baked, proven at
+`NightWithGrandpa_2.log:2941` — the 23.x backups that also carried it at `:2981` were
+all **deleted by the editor during this correction session**; the live log's line number moves)
 `RebuildAll building NavData: … agent radius 44.0`. **The `!SupportedAgents=ClearArray` is present,
 and it is the part that is easy to get wrong** — without it a bare `+` appends behind the engine's
 seeded 35/144 entry and the navmesh keeps querying agent index 0, i.e. the short agent. The
 derivation is written into the ini's own comment at `:790-796`. Full evidence §0.13.3.
 
-⚠ **The open navmesh problem is downstream and is a different one:** `threat nav projection FAILED …
-snap_radius=200cm` — Grandpa does not leave spawn, and the sub-cause is **`UNVERIFIED`** (bounds
+⚠ **The open navmesh problem is downstream and is a different one:** Grandpa does not leave
+spawn — **VERIFIED** at `NightWithGrandpa_2.log:3335` / `:3342` (`threat=(0,0,96)`,
+`threatState=Wander`, `outcome=Timeout`) and `:3402`. 🚨 **The
+`threat nav projection FAILED … snap_radius=200cm` line previously cited here as the receipt
+DOES NOT EXIST** (0/13 logs; a source comment at `GrandpaNightGameMode.cpp:313-315`, while
+the live format string at `:406` emits `rungs=`). The sub-cause is **`UNVERIFIED`** (bounds
 coverage vs. stale bake). The **four further navmesh defects** listed in §0.13.3 are also still open,
 and the Home volume one is still the worst of them.
 
@@ -1831,11 +1848,14 @@ and the Home volume one is still the worst of them.
 | verdict | **`REAL RUN COMPLETE -- 21.3 s, 0 warnings, 0 failures`** · *"No slot was left on WorldGridMaterial. Nothing was defaulted silently."* | `:837-838` |
 
 > ⚠ **The caveat, and it matters: "0 warnings" is the ingest script's own counter, not the shader
-> compiler's.** The current boot log records, at **23:53:07–23:53:11** — *before* this 04:53 run —
-> roughly 180 warnings of the form
-> `Content\Art\LevelMats\M_Home_Roof.uasset: Failed to compile Material for platform PCD3D_SM6,
-> Default Material will be used in game`, plus ten more for `MI_*` instances
-> (`NightWithGrandpa.log:4961-5679`). **There is no boot log after 04:53**, so the rebuild's shader
+> compiler's.** 🚨 **The exact line numbers and counts originally given here are now
+> `UNVERIFIED` — the file they came from, `…23.53.18.log:4961-5679`, was DELETED by the editor's
+> rotation mid-correction (it had been mis-cited as the live `NightWithGrandpa.log`, which never
+> had those lines).** The `Failed to compile Material for platform PCD3D_SM6, Default Material
+> will be used in game` warnings are real and still present in the corpus; what is verifiable at
+> **2026-09-29 06:58** is `NightWithGrandpa-backup-2026.09.29-01.34.18.log:3175-3293` ⚠ **and this file too is rotating — re-check it before citing** —
+> **14** non-instance warnings, **0** instance warnings. **The counts are per-session; re-measure,
+> never inherit.** **There is no boot log after 04:53**, so the rebuild's shader
 > compilation is **`UNVERIFIED`**. Read the two counters as different measurements, not as one
 > success. §0.13.9 item 12.
 
@@ -1922,7 +1942,7 @@ Per `known-false-claims.md` standing rule 9, a deferred or unverified item **is 
 | 5 | **The 30 m factory floor gap** | Refuted by measurement in `CLAIMS_LEDGER.md:1891-1906` and never reconciled with §0.8. **This lane made no MCP call**, so it is neither confirmed nor struck | One live `get_bounds` + `get_actor_scale3d` on `StaticMeshActor_10`. **Until then §0.8's old row stays struck, not deleted** |
 | 6 | **Whether the rebuilt `LevelMats` materials now compile for `PCD3D_SM6`** | The ingest's "0 warnings" is its own counter. The shader compiler's verdict is from **before** the 04:53 rebuild, and there is no boot log after it | Boot the editor; read the Message Log for `Failed to compile Material` |
 | 7 | **Why every night beat reports `no-UGNAudioDirector` while the director is up and mixing** | The director is provably live at `NightWithGrandpa_2.log:3252`, `:3311`, and the beat map provably cannot find it at `:3331`–`:3374`. **This lane did not open `GNAudioPlayMap.cpp`** | Read `GNAudioPlayMap`'s lookup and compare it with the director's ownership |
-| 8 | **`threat nav projection FAILED … snap_radius=200cm` — why Grandpa never leaves spawn** | Sub-cause not established. Bounds coverage vs. stale bake are both consistent with the log | `showdebug navigation` in PIE, plus a navmesh-bounds read per level |
+| 8 | **Why Grandpa never leaves spawn** — *the symptom is VERIFIED; the log line previously cited for it is not.* `threat nav projection FAILED … snap_radius=200cm` **does not exist in any retained log** (0/13 — it is a source comment at `GrandpaNightGameMode.cpp:313-315`, and the live format string at `:406` emits `rungs=`) | Sub-cause not established. What *is* on disk: `NightWithGrandpa_2.log:3335` and `:3342` both end `outcome=Timeout … threat=(0,0,96) … threatState=Wander`, and `:3402` is `Unable to find RecastNavMesh instance`. Bounds coverage vs. stale bake are both still consistent with that | `showdebug navigation` in PIE, plus a navmesh-bounds read per level |
 | 9 | **Whether DLSS actually upscales** | `log:3061` reports `SrcRect == DestRect`, `ScaleX=1.000000`, `NGXPerfQuality=DLAA(5)` at `r.ScreenPercentage.Default:100` (`log:757`) — **DLAA at native, denoising only** | Set a sub-native render target and re-read the `Creating NGX DLSS Feature` line |
 | 10 | **Whether the rebuilt 19-body PhysicsAsset can land at all** | Refused by its own read-back gate: 17 of 19 read back at the default 3.000 cm. One cause, not seventeen | Re-run `physics_apply_ue_v2.py` (it says it is idempotent) and settle whether `radius_cm` reaches a field the 5.8 read-back can see |
 | 11 | **The newest crash — `UnrealEditor_SemanticSearch`, AV read 0x64, 29.09 04:53:18** | Not decoded. 4 s after the ingest created 53 assets — a *plausible* correlation, **not a demonstrated one** | Open that bundle's minidump and `CrashContext.runtime-xml` |
@@ -2936,9 +2956,15 @@ is owned by another lane.
     night_hours=6.004 elapsed_s=360.214 event=OnNightSurvived`. ⚠ **But both chases ended in
     `outcome=Timeout` with `outOfContact=0.00s`** (`:3335`, `:3342`) and the threat never left
     `Wander`, so **the chase half of the loop is not proven to work — only to fire.**
-15. ⚠ **NEW 29.09 — materials rebuilt at 04:53, shader compilation unverified.** ~180
-    `Failed to compile Material for platform PCD3D_SM6` warnings exist at `log:4961-5679`, from
-    **23:53, before** the successful ingest. The ingest's own counter says "0 warnings", and that
+15. ⚠ **NEW 29.09 — materials rebuilt at 04:53, shader compilation unverified.**
+    `Failed to compile Material for platform PCD3D_SM6` warnings exist in the log corpus from
+    **before** the successful ingest. 🚨 **The original citation
+    (`…23.53.18.log:4961-5679`, mis-labelled as the live `NightWithGrandpa.log`, ~1600 lines past
+    its end) is `UNVERIFIED` — that backup has since been DELETED by the editor's rotation, and
+    the "137 + 12" counts were read from it.** Verifiable at 2026-09-29 06:58:
+    `NightWithGrandpa-backup-2026.09.29-01.34.18.log:3175-3293` ⚠ **and this file too is rotating — re-check it before citing**, 14 warnings, 0 instance
+    warnings. **Counts are per-session; re-measure.** The ingest's own counter says "0 warnings",
+    and that
     counter does not measure the shader compiler. No boot log exists after the rebuild.
     §0.15.3 item 6.
 

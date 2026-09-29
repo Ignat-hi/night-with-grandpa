@@ -213,61 +213,119 @@ is the ground that is missing.
 Re-importing would change nothing. The good news is that only **one** volume needs it
 (§2.2), not the whole tower.
 
-### 4.2 The checkerboard — the actual root cause, and it is not what anyone assumed
+### 4.2 The checkerboard — 🚨 **the root cause claimed here was WRONG. Retracted 2026-09-29.**
 
-`eyes_tower_home_2026-09-29.md:161-171` left the checkerboard's identity `UNVERIFIED` and
-listed three candidates: engine default material, unassigned slot, or a deliberately
-authored checker. **It is the first one, and the mechanism is a naming bug — not an
-authoring choice.**
+> 🚨 **RETRACTION — this section previously asserted, as established fact, that the materials
+> "sample a non-existent texture so UE substitutes the default checkerboard", and that the
+> `T_T_` doubled prefix *was* the mechanism. That is REFUTED. The material graphs are
+> functionally correct; the `T_T_*` literals are orphaned parameter names that cannot draw a
+> pixel. The real remaining defect is **per-actor material-slot assignment** in the level, not
+> anything inside the material assets. Everything below is corrected in place; the retracted
+> reasoning is preserved so the error is not re-derived.**
 
-Every material in `Content\Art\LevelMats\` samples its textures through a name that has
-**the `T_` prefix doubled**:
+**What is true (re-verified this session by byte scan of `Content\Art\LevelMats\*.uasset`):**
 
-| Correct asset (exists) | What the material actually samples | Renders as |
+- **13 of the 18 Tower/Home materials contain a `T_T_*` literal.** The list below is right.
+- **Zero `T_T_*.uasset` files exist** — the only `T_T_*` paths on the whole tree are seven
+  `fontTools/ttLib/tables/T_T_F_A_.py` files inside Python venvs, which are unrelated.
+- **The undoubled real assets all exist and are present**, e.g. `T_Rust004_Color`,
+  `T_Plaster007_Color`, `T_Planks021_Color`, `T_CorrugatedSteel009_Color`,
+  `T_Asphalt033_Color`, `T_Bricks097_Color`, `T_PaintedPlaster017_Color` — 61 `T_*.uasset`
+  on disk.
+- **Both names sit in the same FName table.** A raw byte scan shows `T_Rust004_Color` and
+  `T_T_Rust004_Color` as neighbouring name entries in `M_Tower_Metal`, so the doubled name is
+  *stored* — but a byte scan cannot say which property each is bound to. That distinction is
+  what decides the question, and it is settled below by graph reachability, not by strings.
+
+| Correct asset (exists) | Doubled literal also stored in the material | Reachable from an output? |
 |---|---|---|
-| `T_Rust004_Color` | **`T_T_Rust004_Color`** | `GDefaultTexture` |
-| `T_Plaster007_Color` | **`T_T_Plaster007_Color`** | `GDefaultTexture` |
-| `T_PaintedPlaster017_Color` | **`T_T_PaintedPlaster017_Color`** | `GDefaultTexture` |
-| `T_Planks021_Color` / `_AO` | **`T_T_Planks021_Color` / `_AO`** | `GDefaultTexture` |
-| `T_CorrugatedSteel009_Color` / `_AO` | **`T_T_…`** | `GDefaultTexture` |
-| `T_Asphalt033_Color` / `_AO` | **`T_T_…`** | `GDefaultTexture` |
-| `T_Bricks097_Color` / `_AO` | **`T_T_…`** | `GDefaultTexture` |
+| `T_Rust004_Color` | `T_T_Rust004_Color` | **NO — orphan** |
+| `T_Plaster007_Color` | `T_T_Plaster007_Color` | **NO — orphan** |
+| `T_PaintedPlaster017_Color` | `T_T_PaintedPlaster017_Color` | **NO — orphan** |
+| `T_Planks021_Color` / `_AmbientOcclusion` | `T_T_Planks021_*` | **NO — orphan** |
+| `T_CorrugatedSteel009_Color` / `_AO` | `T_T_CorrugatedSteel009_*` | **NO — orphan** |
+| `T_Asphalt033_Color` / `_AO` | `T_T_Asphalt033_*` | **NO — orphan** |
+| `T_Bricks097_Color` / `_AO` | `T_T_Bricks097_*` | **NO — orphan** |
 
-- **13 of 25** materials carry a bogus `T_T_*` reference; **12** distinct bogus names.
-- **Zero** `T_T_*` assets exist anywhere in `Content\` (verified by full-tree search).
-- Every affected material also contains a **`DefaultTexture`** reference — UE's own
-  fallback, which **is the checkerboard**.
-- The bug hits **only `Color` and `AmbientOcclusion`**. `NormalDX`, `Roughness` and
-  `Metalness` are all correct.
+**The reachability measurement** — from `Research/eyes_gate_materials_2026-09-29.md` §1-2, run
+in the live editor over all 18 materials, and **not re-run by this lane** (it needs the editor,
+and this lane touched no editor): a **forward graph walk from all nine material outputs**
+(`MP_BaseColor`, `MP_Normal`, `MP_Roughness`, `MP_Metallic`, `MP_EmissiveColor`,
+`MP_AmbientOcclusion`, `MP_Opacity`, `MP_Specular`, `MP_Anisotropy`) found **every live sample
+resolving to a real, correct asset**, and **0** `T_T_*` samples reachable from any output.
 
-**This last row explains the whole confusing pattern in the verdict, including the "good"
-shots.** A surface with a checkerboard albedo but a *real normal map*, *real roughness* and
-*real metalness* still has correct surface relief and correct specular. So:
+```
+M_Tower_Metal   MP_BaseColor <- S0  Albedo    /T/Rust004/T_Rust004_Color
+                MP_Metallic  <- S11 Metalness /T/Rust004/T_Rust004_Metalness
+                MP_Normal    <- S6  Normal    /T/Rust004/T_Rust004_NormalDX
+                MP_Roughness <- S8  Roughness /T/Rust004/T_Rust004_Roughness
+```
 
-- `tower_04`'s "corrugated-metal wall with visible vertical striations" = **the Rust004
-  NORMAL map working**, over a checkerboard albedo the eye read as dark siding.
-- `tower_04`'s "genuine fine speckle (rough metal)" on the rail = **real roughness map**.
-- `tower_02`'s "checkerboard on the posts and beam ends, but the rail's inner face shows
-  genuine speckle" = same material, same object, the checker only where the albedo faces
-  the camera square-on.
-- `home_02`'s "the floor shows a directional plank texture that may be a genuine material"
-  = **the Planks021 normal map** on a checkerboard albedo.
+**Where the literal actually is — a parameter NAME, not a texture path:**
 
-> **Therefore the "genuinely good" tower top and the Home exterior are good in *relief*
-> but still carry a checkerboard *albedo*.** This is the one place I extend the eyes
-> verdict, and it is a correction in the *pessimistic* direction: `tower_04` is not a
-> full pass, it is a partial one. **Do not delete the catwalk geometry** — it is the
-> right geometry and the right textures, and fixing the material will finish it. The
-> verdict's instruction to preserve it is correct.
+```
+M_Tower_Metal / S1  parameterName="T_T_Rust004_Color"  group=PBR
+                    texture=/Game/Art/LevelMats/T/Rust004/T_Rust004_Color.T_Rust004_Color
+```
 
-Affected materials, in full: `M_Tower_Metal`, `M_Tower_Concrete`, `M_Home_Walls`,
-`M_Home_Ceiling`, `M_Home_Courtyard`, `M_Home_Floor`, `M_Home_Floor_Wet`, `M_Home_Roof`,
-`M_Home_Well`, `M_Home_Wood`, `M_Home_Metal`, `M_Home_Metal_Brass`, `M_Home_Metal_Painted`.
-Unaffected (no `T_T_*`): `M_GN_Glow_Door`, `M_Home_Curtain_PLACEHOLDER`,
+Origin: `ingest_level_materials.py`, `Mat.sample()` — `setp(n, "parameter_name", name or ("T_%s"
+% tex.get_name()), …)`. When `name` is empty the fallback is `"T_" + texture.get_name()`, and the
+texture is *already* `T_Rust004_Color`, hence `T_T_Rust004_Color`. **Cosmetic, and it is a
+generator defect** (`ingest_level_materials.py` is the owner), but it **cannot affect a rendered
+pixel** because the node is unreachable.
+
+**Why the orphans exist:** `stage3_materials` calls `new_material(r["name"])` on every run. On an
+existing asset that returns the *existing* material and the graph is rebuilt on top of itself —
+hence 8 texture samples in a 4-map PBR graph and duplicate parameter names (`S0`+`S2` both
+`Albedo`, `S10`+`S11` both `Metalness`, `S7`+`S9` both `Roughness`). A rebuild-accumulation bug.
+
+#### 4.2.1 What the checkerboard actually is: **per-actor material-slot assignment**
+
+`/Engine/EngineResources/DefaultTexture` **is** UE's grey/white checkerboard, and six of the
+thirteen materials do carry an orphan sample on it (`pN=Param`/`Param_1`, `group=None`):
+`M_Tower_Metal S9`, `M_Home_Walls S8`, `M_Home_Ceiling S8`, `M_Home_Metal S9`,
+`M_Home_Metal_Painted S9`, `M_Home_Metal_Brass S9`. **All are unreachable, so they do not draw
+today.**
+
+But the renders show a real checkerboard, and the decisive observation is that it is
+**per-actor, not per-material-graph**:
+
+| `Saved/shots/` | Checkerboard? |
+|---|---|
+| `gate_tower_01_wide_interior.png` | **plenty** |
+| `gate_tower_02_catwalk_close.png` | **none** |
+| `gate_tower_03_void_check.png` | **plenty** |
+
+**Same level, same moment.** One material graph cannot behave three different ways at once — so
+the difference cannot live in the material. It lives at the **actor / mesh material-slot**
+layer: some `StaticMeshActor`s are not assigned one of the materials at all, and fall back to
+the engine default.
+
+⚠ **`UNVERIFIED`:** the per-actor slot list was **not measured.** `ObjectTools.get_properties`
+rejects `root_component` on `StaticMeshActor`, and `SceneTools.find_actors` requires
+`name`/`tag`/`collision_channels`. **This is the first thing the next lane should read**, and it
+belongs to the geometry/authoring lane.
+
+> **Therefore, retracted:** ~~"the fix belongs in the material assets, not in the level"~~ and
+> ~~"fixing the material will finish it"~~ and the whole "checkerboard *albedo* over real
+> relief" reading of `tower_04` / `home_02`. Those were inferences from a **refuted** mechanism
+> — the eyes' "corrugated striations" and "fine speckle" are explained by the real normal and
+> roughness maps those surfaces genuinely use, **not** by a substituted albedo. **Renaming
+> `T_T_*` → `T_*` would change no pixels.** The `OverrideMaterials` observation below stands as
+> a fact about *overrides*, but it is now the wrong inference: the missing assignment is in the
+> **material slots**, which is a different property from `OverrideMaterials`.
+
+Affected materials, in full (the 13 carrying the literal — **cosmetic, not a rendering bug**):
+`M_Tower_Metal`, `M_Tower_Concrete`, `M_Home_Walls`, `M_Home_Ceiling`, `M_Home_Courtyard`,
+`M_Home_Floor`, `M_Home_Floor_Wet`, `M_Home_Roof`, `M_Home_Well`, `M_Home_Wood`, `M_Home_Metal`,
+`M_Home_Metal_Brass`, `M_Home_Metal_Painted`.
+Unaffected (no `T_T_*` literal): `M_GN_Glow_Door`, `M_Home_Curtain_PLACEHOLDER`,
 `M_Home_Glass_Dawn`, `M_Tower_Glass_Grime`, `M_Tower_WindowGlow`, and all 7 `MI_*`.
 
-**`OverrideMaterials` is `[]` on all 21 Tower actors**, so nothing is overriding the mesh
-slot — the fix belongs in the material assets, not in the level.
+**`OverrideMaterials` is `[]` on all 21 Tower actors** — no *override* is in play, so nothing is
+overriding the mesh slot from the level side. That does **not** establish that the material
+assets are at fault: 🚨 the per-actor **material slot** assignment was never read
+(`UNVERIFIED`), and it is the layer the render evidence points at.
 
 ### 4.3 One correction to the audit's framing
 
@@ -286,7 +344,23 @@ the actor transform that places them. Every `set_actor_transform` call must send
 **complete** transform — omitted fields are read as IDENTITY, not "no change"
 (`AGENTS.md` §2.5).
 
-### 5.0 Step A — MATERIAL REWIRE (do this first; it is 20 minutes and it changes every judgement)
+### 5.0 Step A — 🚨 **WITHDRAWN. This step was built on a refuted premise and will change no pixels.**
+
+> 🚨 **RETRACTED 2026-09-29.** "Step A — MATERIAL REWIRE" instructed repointing
+> `T_T_<Set>_Color` → `T/<Set>_Color` across 13 materials, on the theory that the samples were
+> broken. **They are not.** Per §4.2 as corrected, every `T_T_*` node is an **orphan
+> `parameterName`** unreachable from any output, and every live sample already resolves to the
+> correct real asset. **Renaming would change zero rendered pixels and burn a material-rebuild
+> pass.** Its supporting claims are also false as written: the slots are *not*
+> `/Game/Art/LevelMats/T_T_<Set>_Color` (no such asset exists), and "re-saving the material
+> clears the `DefaultTexture` fallback automatically" does not follow from anything measured.
+> The cosmetic `T_T_*` rename is a **generator** fix
+> (`ingest_level_materials.py`, `Mat.sample()`'s `"T_%s" % tex.get_name()` fallback) and belongs
+> in the backlog, not in a 20-minute rendering pass.
+>
+> **Step A is replaced by the real one:** read the **per-actor material-slot assignment** on the
+> Tower actors (§4.2.1) and assign the material where a slot is empty. That is the
+> geometry/authoring lane, and it is what closes the checkerboard.
 
 **13 material assets, 12 slot references. No geometry, no nav, no build.**
 
@@ -407,7 +481,12 @@ on all sides, and the eyes verdict agrees (`home_03`: "the room IS properly encl
   AI-relevant surfaces changes status. A bake taken before the ground exists is not merely
   stale, it is measuring a different level.
 - **A separate lane is currently diagnosing nav coverage** (`AGENTS.md` §4,
-  `threat nav projection FAILED … snap_radius=200cm`, sub-cause `UNVERIFIED`). **That
+  🚨 **the `snap_radius=200cm` line it was given does not exist** — 0 hits in all 13 logs, a
+  source comment at `GrandpaNightGameMode.cpp:313-315`; the live format string at `:406` emits
+  `rungs=`. What *is* on disk is `NightWithGrandpa_2.log:3335`/`:3342`
+  `outcome=Timeout … threatState=Wander` with `threat=(0,0,96)`, and `:3402`
+  `Unable to find RecastNavMesh instance` — sub-cause `UNVERIFIED`).
+  **That
   lane's problem statement changes under it.** Tell it: a ground plane is landing in both
   levels, its bake will be invalidated, and it should diagnose on the current bake but
   re-verify after step 6 rather than re-deriving.
@@ -427,8 +506,11 @@ on all sides, and the eyes verdict agrees (`home_03`: "the room IS properly encl
 `RecastNavMesh-Default`'s stored bounds are **z 280 → 2210**, while
 `NavMeshBoundsVolume_0` spans **z −1350 → 3450**. The baked navmesh **starts at z = 280** —
 that is, **above the pump-hall floor at z = 0**. On its face the ground floor the player
-spawns on is not covered. This is a strong candidate for the `snap_radius=200cm` projection
-failure and should be checked before the re-bake, so the re-bake is not run twice.
+spawns on is not covered. 🚨 This was called "a strong candidate for the `snap_radius=200cm`
+projection failure" — **no such failure is recorded in any retained log** (§4.2 above), so it
+cannot be linked to an observed event. It remains a **legitimate independent observation**
+about bounds coverage and is worth checking before the re-bake, so the re-bake is not run
+twice — just not as a candidate for a fabricated line.
 
 ---
 
@@ -438,14 +520,14 @@ failure and should be checked before the re-bake, so the re-bake is not run twic
 |---|---|---|---|
 | 1 | **Actor rotation** for all 21 Tower actors | The roster captured loc and scale but not rotation; treated as identity | Editor — `list_actors` / `get_transform` |
 | 2 | **Home actor→mesh index** for the 11 rows marked `?` | `.umap` transforms are `FQuat4d`+`FVector3d`+`FVector3d` inside a compressed package; not parseable without a UE package reader. The 6 ✅ rows are proven by exact bounds match | Editor — `list_actors` |
-| 3 | Whether `GDefaultTexture` is literally the checker seen | Inferred from the `DefaultTexture` ref + `T_T_*` + zero `T_T_*` assets. Extremely strong, but the render is the final proof | Editor — open `M_Tower_Metal`, inspect the Color slot |
+| 3 | 🚨 ~~Whether `GDefaultTexture` is literally the checker seen~~ **RESOLVED as "no" for the materials** | The inference (`DefaultTexture` ref + `T_T_*` + zero `T_T_*` assets) is **refuted**: those `DefaultTexture` samples are **orphans, unreachable from any output**, and every live sample resolves to a real asset (`eyes_gate_materials_2026-09-29.md` §1-2). The remaining question is the **per-actor material-slot assignment**, not the material's Color slot | Editor — read the **material slots** on the Tower actors (§4.2.1) |
 | 4 | In-render topology / whether any face is degenerate or single-sided | OBJ analysis is source-side; UE may have altered it at import | Editor — `SM_TowerShaft` → Modelling mode |
 | 5 | Whether `M_Home_Curtain_PLACEHOLDER` is intentional or another placeholder | Named `_PLACEHOLDER`; has valid texture refs and no `T_T_*` | Author intent — LO |
 | 6 | Optimal tower shaft Z span | 270→1712 is derived from the pump-hall roof and the tank underside. Aesthetically the shell may want to start at the pump-hall floor (0) instead | Art call, then measure |
 | 7 | Whether 80 m of ground is enough to hide the horizon in Home | `L_HomeDawn`'s name table has **no fog actor** (unlike the Tower's `ExponentialHeightFog_0` + `LocalFogVolume_0`). Without fog, an 80 m plane may still show grid at its edge | Editor — re-shoot `home_04` |
-| 8 | The `snap_radius=200cm` nav sub-cause | Owned by the separate nav lane | Nav lane |
+| 8 | 🚨 The nav sub-cause — **there is no `snap_radius=200cm` line in any log** to diagnose. The open facts are `_2.log:3335`/`:3342` (`threatState=Wander`, `threat=(0,0,96)`) and `:3402` (`Unable to find RecastNavMesh instance`) | Owned by the separate nav lane | Nav lane |
 | 9 | Whether `_17` (z −295…−117, below the floor) is intentional or mis-placed | `SM_TowerServiceSlot` hanging below the world origin | Art call |
-| 10 | The `T_T_` prefix origin in the ingest pipeline | `_staging\build\ingest_level_materials.py` (2488 lines) does not contain a literal `T_` prefix construction; names are composed indirectly. **The material fix is specified precisely, but the script that produced the bug has not been located** | Grep the script / the plan doc |
+| 10 | ~~The `T_T_` prefix origin in the ingest pipeline~~ **RESOLVED — and the generator is already fixed** | 🚨 **Found, 2026-09-29.** `_staging\build\ingest_level_materials.py` documents it in its own header (`:151-156`) and fixed it: the old line was `setp(n, "parameter_name", name or ("T_%s" % tex.get_name()), …)`, and **`get_name()` already returns `T_Rust004_Color`**, so the literal `T_` doubled the prefix. The current code at **`:2096`** is `setp(n, "parameter_name", name or texture_object_name(tex), "TextureSampleParameter2D")` — no doubling. `TEX_PREFIX = "T_"` remains at `:168` for the *asset* path, which is correct. **So there is no script to go find, and the cosmetics need no further work — only the 20 stale `parameterName` strings already baked into the 13 assets** | Cosmetic backlog only; does not affect rendering (§4.2) |
 
 ---
 

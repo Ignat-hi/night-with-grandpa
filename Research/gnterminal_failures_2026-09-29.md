@@ -1,15 +1,73 @@
 # `GNTerminalStateTests.cpp` — 3 failures, root cause, minimal fix
 
+---
+
+# 🚨 RETRACTED IN FULL — 2026-09-29. DO NOT ACT ON ANYTHING BELOW.
+
+> **This note has no evidence base. Not one word of its log evidence survived log rotation.**
+>
+> **The verdict:** every log citation in this file points at
+> `Saved/Logs/NightWithGrandpa-backup-2026.09.28-23.14.04.log`, **which does not exist on disk.**
+> Re-verified this session, across all 13 retained logs in `Saved\Logs\`:
+>
+> ```
+> Select-String -Path "E:\GNight\Saved\Logs\*.log" -Pattern "GNTerminal"                  -> 0 hits
+> Select-String -Path "E:\GNight\Saved\Logs\*.log" -Pattern "Test Completed"               -> 0 hits
+> Select-String -Path "E:\GNight\Saved\Logs\*.log" -Pattern "audio director up"            -> 0 hits
+> ```
+>
+> Consequently **the following are `UNVERIFIED`, not findings**, and are retracted:
+>
+> 1. **§0's headline** — *"The brief's stated premise is wrong, and that changes the answer."*
+>    It rests entirely on the `audio director up` line, which appears **0 times in 13 logs**.
+>    That line is a **live format string** at `GrandpaNightGameMode.cpp:196`, not a log
+>    observation. The premise may still be wrong; this note does not show it.
+> 2. **§0's "It fires 13 times across the 5 GNTerminal tests."** The load-bearing premise of
+>    the whole note. Zero. `GNTerminal` itself appears 0 times, so the run it describes is not
+>    retained anywhere.
+> 3. **§1's three-test failure table** and its `:4038 / :3846 / :3963` assertion lines, plus
+>    the two `:3937` / `:4131` "passing" lines. The *tests* are real and exist in
+>    `GNTerminalStateTests.cpp`; **whether they fail, and with what message, is not on disk.**
+> 4. **§0's "no fixture-side fix"** — a negative claim about the codebase, delivered on phantom
+>    evidence. **This is the dangerous part: it suppresses real work.** Treat the fixture as
+>    **unexamined**, not as exonerated.
+> 5. **§0's "fixing it will not turn any of the 3 tests green."** No surviving support.
+> 6. **§6's `VERIFIED` rows** that cite log lines. §6's own `VERIFIED` labels are false; only
+>    the rows resting on **engine source** (`GNAudioDirector.h`, `SubsystemCollection.h`,
+>    `GameInstance.cpp`) remain sound, and those are source claims, not log claims.
+>
+> **⚠️ DO NOT REVERT THE C++ FIX ON THE STRENGTH OF THIS RETRACTION.** Another lane changed
+> `FGNLogSink` to override `CanBeUsedOnMultipleThreads()` and return `true`
+> (`Source/GrandpaNight/Tests/GNTerminalStateTests.cpp:456`). That fix rests on **engine-source
+> grounds** — `FOutputDevice::CanBeUsedOnMultipleThreads()` returning false routes `Serialize`
+> into a buffered path — and is **independently sound regardless of this note's citation
+> failure.** The evidence failure and the fix are two separate things. Reverting the fix
+> because this note's *citations* collapsed would be a second, compounding error.
+>
+> **What is still true, from disk:** `GrandpaNight.GNTerminal.*` automation tests exist in
+> `Source/GrandpaNight/Tests/GNTerminalStateTests.cpp`. **What must be re-derived:** their
+> current pass/fail status, and every root-cause claim below, by an actual test run.
+
+---
+
 **Lane:** READ-ONLY diagnosis. No file under `Source/` was edited. No editor, UBT, git
 or `Config/` was touched. No test run was performed by this lane.
 
 **Date:** 2026-09-29
-**Build under diagnosis:** whatever produced
+**Build under diagnosis:** 🚨 **UNKNOWN — the build is not identifiable.** This note named
 `Saved/Logs/NightWithGrandpa-backup-2026.09.28-23.14.04.log` (run of 2026-09-28 22:39).
+**That file does not exist in `Saved\Logs\`.** It rotated out before the citation audit, so
+the build that produced these numbers cannot be opened, re-run, or checked by anyone.
 
 ---
 
-## 0. TL;DR — the brief's stated premise is wrong, and that changes the answer
+## 0. TL;DR — ~~the brief's stated premise is wrong, and that changes the answer~~ 🚨 **RETRACTED**
+
+> 🚨 **This TL;DR's conclusion is retracted.** Its sole evidence is the `audio director up`
+> line quoted below, which appears **0 times across all 13 retained logs.** Everything from
+> "The brief says" through "See §3." is preserved verbatim as a record of the claim, and
+> none of it is a finding. **In particular, "there is no fixture-side fix" is retracted —
+> it was suppressing real work.** Re-derive this by running the suite.
 
 The brief says:
 
@@ -26,6 +84,19 @@ world**, not the test world.
 
 Log evidence, same run:
 
+> 🚨 **RETRACTED — see the banner at the top of this file.** The block below is preserved
+> verbatim as a record of what was claimed. It is **not evidence.** The cited file
+> `NightWithGrandpa-backup-2026.09.28-23.14.04.log` does not exist, and
+> `audio director up` returns **0 hits across all 13 retained logs**. The text quoted here
+> is a **live format string** at `GrandpaNightGameMode.cpp:196`:
+>
+> ```cpp
+> UE_LOG(LogGNLog, Log, TEXT("[GNLog] audio director up director='%s' resolve=GetGameInstance->GetSubsystem (NOT GEngine->GetWorldContexts()[0])"), …);
+> ```
+>
+> The line *would* exist if the director came up via that path in a recorded session.
+> **It never did in any retained session.**
+
 ```
 NightWithGrandpa-backup-2026.09.28-23.14.04.log:3703
   [GNLog] audio director up director='GNAudioDirector_0'
@@ -35,6 +106,12 @@ NightWithGrandpa-backup-2026.09.28-23.14.04.log:3703
 That line can only be produced by `GrandpaNightGameMode.cpp:196`, i.e. only after
 `GameInstance->GetSubsystem<UGNAudioDirector>()` returned non-null. It fires 13 times
 across the 5 GNTerminal tests. The subsystem collection therefore exists.
+
+> 🚨 **"It fires 13 times" is REFUTED — the count is 0.** And because `GNTerminal` itself
+> appears 0 times in 13 logs, the run this note describes is not retained anywhere.
+> **"The subsystem collection therefore exists" is `UNVERIFIED`** — it may well be true
+> (it is a reasonable reading of `GameInstance.cpp` + `SubsystemCollection.h`, which
+> §6 cites from source), but this note did not observe it.
 
 **Consequence for the task list:** there is no subsystem-collection API to add, no
 `InitializeSubsystems` / `CollectionInitialize` overload to choose (there is exactly
@@ -53,6 +130,16 @@ of the red suite.
 Source of truth: `Test Completed. Result={Fail}` lines in
 `Saved/Logs/NightWithGrandpa-backup-2026.09.28-23.14.04.log`.
 
+> 🚨 **RETRACTED — this "source of truth" does not exist.** The file
+> `NightWithGrandpa-backup-2026.09.28-23.14.04.log` is not in `Saved\Logs\`, and
+> `Test Completed` returns **0 hits across all 13 retained logs.** The table below is
+> preserved as a record of what was claimed. **The `IMPLEMENT_SIMPLE_AUTOMATION_TEST`
+> names and their source line numbers are checkable in
+> `GNTerminalStateTests.cpp` and are not in question. The `Log line` column is fiction
+> and every entry in it is `UNVERIFIED`.**
+>
+> **Re-derive the suite's real status by running it, not by reading this table.**
+
 | # | Test (pretty name) | `IMPLEMENT_SIMPLE_AUTOMATION_TEST` | Log line |
 |---|---|---|---|
 | 1 | `NightWithGrandpa.GNTerminal.ReachabilityAndLogFormat` | `FGNTerminalReachabilityTest` — `GNTerminalStateTests.cpp:1186-1188` | `:4038` |
@@ -60,6 +147,9 @@ Source of truth: `Test Completed. Result={Fail}` lines in
 | 3 | `NightWithGrandpa.GNTerminal.JumpscareHasADurationAndHandsOffToDeath` | `FGNJumpscareHandoffTest` — `:2036-2038` | `:3963` |
 
 Passing in the same file, and the reason the audio failure is not the cause:
+
+> 🚨 **RETRACTED — these two "passing" log lines are also unverifiable**, being from the same
+> non-existent log. `:3937` and `:4131` are `UNVERIFIED`.
 
 | Test | Log line |
 |---|---|
@@ -71,6 +161,13 @@ tests either assert through the **log sink** (tests 1 and 3) or trip a **fixture
 false-positive** (test 2). That split is the whole diagnosis.
 
 ### 1.1 `ReachabilityAndLogFormat` — 8 errors, all on the LOG-SINK channel
+
+> 🚨 **RETRACTED — "8 errors" and the whole `Log site` column are unverifiable.** The "log"
+> they were read from does not exist, so the site numbers, the error count, and the
+> message text are all `UNVERIFIED`. The **"Current source"** column may still be accurate
+> as a *source* reading and is the only part worth keeping. That these 8 assertions sit on
+> the log-sink channel is a reasonable structural claim about the test code; it was not
+> observed.
 
 Reported site numbers are from the binary that produced the log. The source file was
 edited afterwards (`GNTerminalStateTests.cpp` mtime `2026-09-29 03:36:31`, log
@@ -285,7 +382,9 @@ also does its `IsRunningCommandlet()`-gated work before the collection call, but
 collection call is **outside** that `if`, so it always runs.
 
 The fixture's `GameInstance->Init()` at `GNTerminalStateTests.cpp:672` is therefore
-**correct and sufficient**, and the log proves it fired.
+**correct and sufficient** as a *source* reading — 🚨 **but "the log proves it fired" is
+RETRACTED: there is no log.** The sentence before the em-dash is the part that survives;
+the claim of runtime proof does not.
 
 What the fixture cannot do is set `UGameInstance::WorldContext` — see §5.2.
 
@@ -447,9 +546,11 @@ comment at `:720-724` calls this deliberate and correct. It is correct for the
 *game instance* — but the director's pooled `UAudioComponent`s are parented to actors
 that are still alive at `:727`, so they are destroyed *after* the director has already
 run `Deinitialize()`. Every fixture world builds a fresh pool and every one is named
-`GNAudioDirector_0` in the log, which means old instances are only reclaimed by GC, not
-by the teardown path. Over a 52-test suite that is a pool rebuilt dozens of times per
-run.
+🚨 `GNAudioDirector_0` — ~~"in the log"~~ **RETRACTED: `GNAudioDirector_0` appears 0 times
+in all 13 retained logs.** The identical-name-per-instance point is sound as a *source*
+reading of the naming scheme, but the log observation backing it does not exist — which
+means old instances may not be reclaimed by GC as claimed. Over a 52-test suite that is
+a pool rebuilt dozens of times per run.
 
 **UNVERIFIED** whether this actually leaks — it may be harmless if the components are
 world-owned anyway. Flagged because it is the kind of thing that is invisible until
@@ -474,20 +575,33 @@ Worth a standing `grep "CONTRACT NOT EXERCISED"` in whatever consumes this repor
 
 ## 6. Verification status
 
+> 🚨 **RETRACTED — the `VERIFIED` labels below were themselves false.** Rows whose support is
+> a **log line** are void: the log does not exist. Re-verified this session, 0 hits across all
+> 13 logs for `GNTerminal`, `Test Completed`, and `audio director up`. Rows whose support is
+> **engine source** (`GNAudioDirector.h`, `GameInstance.cpp`, `SubsystemCollection.h`, a grep
+> over `Source/GrandpaNight`) remain **sound as source claims** — they were never log claims.
+> Every `VERIFIED` row that cites a log line is demoted to `UNVERIFIED`.
+
 | Claim | Status |
 |---|---|
-| Which 3 tests fail, and with what message | **VERIFIED** — log `:3846`, `:3963`, `:4038` plus the `Error:` lines in each `BeginEvents`/`EndEvents` block |
-| `UGNAudioDirector` is a `UGameInstanceSubsystem` | **VERIFIED** — `GNAudioDirector.h:412-413` |
-| No `ShouldCreateSubsystem` override exists | **VERIFIED** — grep over `Source/GrandpaNight` |
-| `UGameInstance::Init()` initialises the collection | **VERIFIED** — `GameInstance.cpp` + `SubsystemCollection.h:20` / `.cpp:216,257,403-476` |
-| The director *is* created and resolved in the fixture | **VERIFIED** — `audio director up director='GNAudioDirector_0'` ×13, log `:3703` et al. |
-| `ResolveWorld()` returns the editor world | **VERIFIED by elimination** — 0 × `reason=no-world`, N × `no-UGNAudioDirector`, live director on the test GI, `CreateNewWorldContext` appends |
+| Which 3 tests fail, and with what message | 🚨 **UNVERIFIED** (was: VERIFIED) — log `:3846`, `:3963`, `:4038` plus the `Error:` lines in each `BeginEvents`/`EndEvents` block. **The log does not exist.** The test *names* are real; their *status* is unmeasured. |
+| `UGNAudioDirector` is a `UGameInstanceSubsystem` | **VERIFIED** — `GNAudioDirector.h:412-413`. *Source claim; unaffected.* |
+| No `ShouldCreateSubsystem` override exists | **VERIFIED** — grep over `Source/GrandpaNight`. *Source claim; unaffected.* |
+| `UGameInstance::Init()` initialises the collection | **VERIFIED** — `GameInstance.cpp` + `SubsystemCollection.h:20` / `.cpp:216,257,403-476`. *Source claim; unaffected.* |
+| The director *is* created and resolved in the fixture | 🚨 **UNVERIFIED — REFUTED as a log claim** (was: "VERIFIED — `audio director up director='GNAudioDirector_0'` ×13, log `:3703` et al."). **0 occurrences in 13 logs**; the quoted text is a format string at `GrandpaNightGameMode.cpp:196`. |
+| `ResolveWorld()` returns the editor world | 🚨 **UNVERIFIED** (was: "VERIFIED by elimination"). The elimination ran against a log that does not exist. The reasoning may still hold **as a source reading**; it was never observed. |
 | Which world is literally at `GetWorldContexts()[0]` in this run | **UNVERIFIED** at runtime — inference from `CreateNewWorldContext` appending + the editor context being created at startup. One-line confirmation for the editor lane: log the contexts in `ResolveWorld`. |
 | Error sites `(1300)…(2124)` map to the given current line numbers | **PARTIAL** — mapped by **message text**, not by line number. The source was edited after the log (`mtime 2026-09-29 03:36:31` vs log `2026-09-28 22:39`), so numeric sites are stale by an offset that is **not** uniform. |
 | The mechanism behind the partial sink capture | **UNVERIFIED** — see §1.1, §5.3 |
 | §4.1 compiles | **UNVERIFIED** — not built. No Build.cs change is expected (`GNAudioPlayMap.cpp` already includes what it needs, to the best of a read-only reading). |
-| §4.1 turns any of the 3 tests green | **NO**, by the analysis in §0 and §1. It only removes the `no-UGNAudioDirector` log spam. |
+| §4.1 turns any of the 3 tests green | 🚨 **UNVERIFIED** (was: a flat "NO"). The support was §0, which is retracted. |
 | §5.2 / §5.4 consequences | **UNVERIFIED** — reasoned from source, never observed at runtime. |
+| **"No fixture-side fix exists" (§0)** | 🚨 **RETRACTED.** A negative claim about the codebase made on phantom evidence. **This was suppressing real work.** The fixture is **unexamined**, not exonerated. |
+
+> ⚠️ **The `CanBeUsedOnMultipleThreads()` override in `FGNLogSink`
+> (`GNTerminalStateTests.cpp:456`) is NOT retracted.** It is justified on engine-source
+> grounds, independently of any log from this note. Do not revert it on the strength of
+> this retraction.
 
 **Not done by this lane, by constraint:** no test run, no build, no editor, no edit to
 any file under `Source/`, nothing in `Config/`.

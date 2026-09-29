@@ -39,8 +39,12 @@ Get-ChildItem E:\GNight\Saved\Logs -Filter *.log | ForEach-Object {
      'RunUnderOneProcess','bIsRunningPIE','PIEInstance' | Measure-Object).Count }
 ```
 
-**All 12 `.log` files → `hits=0`.** Including the 17-hour session
-(`NightWithGrandpa-backup-2026.09.26-19.02.07.log`, 952,270 B) and the current one.
+**All `.log` files → `hits=0`.** 🚨 Including the 17-hour session, named here as
+`NightWithGrandpa-backup-2026.09.26-19.02.07.log` (952,270 B) — **corrected 2026-09-29: that
+file is not in `Saved\Logs\` and cannot be opened.** Re-checked this session against the
+**13** logs that do exist: still `0`. (This file also predates `NightWithGrandpa_2.log`, which
+*does* contain a `threat anim play` line at `:3304` — see §3. Its "no PIE, ever" verdict is
+retracted in `known-false-claims.md` §12.)
 A 6-marker sweep, not one string.
 
 Consequences, and they are not small:
@@ -64,6 +68,20 @@ It is *one PIE session* with the already-built instrumentation live. §7.
 
 ## 3. The log line everyone will point at is a TEST artifact
 
+> 🚨 **EVIDENCE UNVERIFIABLE — corrected 2026-09-29.** This section's entire argument rests on
+> `NightWithGrandpa.log:4215-4217`, quoted in full below. **That log is far shorter than 4215
+> lines** — the live `NightWithGrandpa.log` held 3646 lines when re-checked this session — so
+> **the three lines cannot be opened, and `UNVERIFIED` is the only honest status for them.**
+> Worse, 🚨 **`live='None'` appears in 0 of the 13 logs in `Saved\Logs\`** (swept this session),
+> and so does the section's premise that this is "the only `threat anim` evidence that has ever
+> been produced": **`NightWithGrandpa_2.log:3304` is a real `threat anim play` line, with
+> `live='GN_Grandpa_Anim_GN_Endo_GN_Idle'`.** This section was written before that run.
+>
+> **So the conclusion "don't read `live='None'` as playback failure" may well still be right** —
+> it is a good argument — **but its evidence is not on disk and the file it names does not reach
+> those lines.** The `NightWithGrandpa_2.log:3304` reading, with a *populated* `live=`, is the
+> citation to use instead. **Do not cite `:4215-4217` for anything.**
+
 `NightWithGrandpa.log:4215-4217` is the only `threat anim` evidence that has ever
 been produced:
 
@@ -72,6 +90,9 @@ been produced:
 4216: [GNLog] threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1
 4217: [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='None'
 ```
+
+> ↑ **Preserved as a record of what was claimed. Unverifiable — the file does not reach
+> line 4215, and `live='None'` occurs in none of the 13 retained logs.**
 
 Read naively, `live='None'` says "the single-node instance holds nothing —
 playback failed." **It does not mean that.** It is fully explained, and the
@@ -433,7 +454,7 @@ Do not re-derive any of this next wave.
 | Claim | Source |
 |---|---|
 | No PIE, ever, 12 `.log` files | 6-marker sweep, §2 |
-| `mode=1 live='None'` + resolve OK | `NightWithGrandpa.log:4215-4217` |
+| `mode=1 live='None'` + resolve OK | 🚨 **`UNVERIFIED`** — was `NightWithGrandpa.log:4215-4217`, a range that file does not reach; `live='None'` is in 0 of 13 logs. **Use `NightWithGrandpa_2.log:3304` instead** (`live='GN_Grandpa_Anim_GN_Endo_GN_Idle'`, populated) |
 | That line is a test artifact | `GNNThreatCollisionTests.cpp:488/572/640` + `SkeletalMeshComponent.cpp:4257,4264,4291-4329` |
 | C++ never assigns a mesh | grep of `GNThreat.cpp:40-72`, zero hits |
 | Warning never fired | grep, zero hits in main log |
