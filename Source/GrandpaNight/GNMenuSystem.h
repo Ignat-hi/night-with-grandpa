@@ -1,0 +1,762 @@
+// Night with Grandpa — the menu state machine.
+//
+// WHAT THIS FILE IS, AND WHAT IT DELIBERATELY IS NOT
+// ====================================================
+// Outcome 5 ("main menu + pause + settings") had LITERAL ZERO presentation:
+// no menu, no pause, no settings screen. The DATA layer underneath is large and
+// finished — UGNGameUserSettings is a real UGameUserSettings subclass with HDR
+// calibration, DLSS/Reflex, Lumen and audio tiers, and UGNNitCalibration is a
+// finished calibration screen. So the gap is PRESENTATION, and the correct move
+// is to bind what exists rather than re-implement any of it.
+//
+// Therefore: this class owns NO setting value, writes NO console variable and
+// holds NO copy of a display mode. Every row it offers is read from, and written
+// through, UGNGameUserSettings and UGameUserSettings. One owner per cvar is the
+// project's standing rule (GNGameUserSettings.h:1-23 documents four dead cvars
+// this project shipped by writing one twice), and a second writer from a menu
+// would be exactly that mistake again.
+//
+// It owns the four things the data layer genuinely has no opinion about:
+//   * WHICH screen is up (main / pause / settings / closed)
+//   * whether the world is PAUSED, as a real pause
+//   * the input mode that matches, including before a PlayerController exists
+//   * the order of an apply, and the refusal reporting
+//
+// WHY A UGameInstanceSubsystem, AGAINST AHUD / APlayerController
+// =============================================================
+// Considered and rejected:
+//
+//  1. AHUD. A HUD is spawned per-world and dies with it. A menu that must
+//     survive OpenLevel — which is exactly what "ABANDON NIGHT" does — cannot
+//     live there. A HUD is also not created until a PlayerController exists, and
+//     the main menu is up BEFORE a pawn is possessed, i.e. often before a
+//     PlayerController. The whole "cannot be dismissed" hazard lives inside
+//     that design.
+//  2. A UActorComponent on an APlayerController. Also per-world, so it has the
+//     same travel problem, AND it cannot be reached at all before a
+//     PlayerController exists — which is the one moment the menu is needed.
+//  3. UGameInstanceSubsystem. Instantiated by the engine's subsystem collection
+//     when the UGameInstance is created (FSubsystemCollectionBase walks
+//     UGameInstance::InitializeSubsystems), which is BEFORE any world has a
+//     PlayerController and therefore before any pawn. Its lifetime is the
+//     game instance's, so it spans every travel. The project already has one
+//     (UGNAudioDirector, GNAudioDirector.h:462) and the same argument is
+//     documented there at :436-457.
+//
+//     The cost is real and is stated rather than hidden: input mode and pause
+//     can ONLY be applied through a PlayerController, so "the menu is up" and
+//     "the world is paused" are two different facts for the first few frames of
+//     boot. Both are held as INTENT here and applied by a retry loop
+//     (TryApplyPendingState) until a PlayerController appears, which is why
+//     this class can be asked to open the main menu at a point where there is
+//     nothing to pause yet and still end up correctly paused.
+//
+// WHY THE PAUSE DOES NOT BREAK THE TIMED NIGHT
+// =============================================
+// AGrandpaNightGameMode advances its clock from Tick:
+//     CurrentGameHour += DeltaSeconds / RealSecondsPerGameHour
+// and accumulates NightElapsedSeconds from the SAME DeltaSeconds
+// (GrandpaNightGameMode.h:354-362 says the two are deliberately integrated
+// separately so a mid-night rate change cannot desync the reported figure).
+// A REAL pause — APlayerController::SetPause — stops the world tick, so the
+// clock stops, the chase timers stop, and the audio director's beds (driven by
+// state-change notifications, not by an unscaled clock) hold. Nothing in that
+// class needs to be changed, and this class changes none of it: it only ever
+// READS AGrandpaNightGameMode, to refuse a pause over a night that already has
+// a result. That read is the entire coupling, and it is a read.
+//
+// The overlay-that-lets-the-world-run alternative is refused outright: a
+// six-minute night with the clock ticking behind a settings screen is not a
+// pause, it is a bug that costs the player their night.
+//
+// WHAT IS DELIBERATELY NOT HERE
+// =============================
+//  * No UMG. A C++ UUserWidget subclass with no authored WidgetTree is an empty
+//    box, and a half-authored widget is worse than none. Every screen is a
+//    state plus a BlueprintImplementableEvent seam; PresentScreen() is how a
+//    later lane hands this class a widget without editing it.
+//  * No player-facing copy. Every FText this class fills in a row or an event
+//    is left EMPTY, on the same rule UGNNitCalibration::OnStepChanged already
+//    follows ("Instruction is passed EMPTY and that is deliberate, not a stub",
+//    GNNitCalibration.h:652-655): the UI lane owns every string (UI_SPEC.md §2).
+//    Instead of prose, rows carry an EGNSettingBlocker, which is a value the UI
+//    maps to its own localized sentence.
+//  * No duplicate ownership of a cvar. See the top of this file.
+//
+// ACCESS-SPECIFIER NOTE, because it bit this session
+// ==================================================
+// UGNGameUserSettings declares `public:` at GNGameUserSettings.h:406 and
+// `protected:` at :1057, and there is no third specifier before the class ends
+// at :1578. So everything from ApplyNonResolutionSettings (:1060) onward is
+// PROTECTED — including the ENTIRE audio surface: SetMasterLoudnessDb (:1260),
+// GetMasterLoudnessDb (:1263), SetAudioQuality (:1318), GetAudioQuality
+// (:1321), GetAppliedAudioQuality (:1334), ApplyAudioQuality (:1347),
+// IsAudioQualitySelectable (:1365), IsLossyAudioTierImported (:1403),
+// GetLosslessAudioRoot (:1409), GetLossyAudioRoot (:1412),
+// ResolveAudioTierWave (:1437) and ApplyAudioQualityToComponent (:1495).
+// This class therefore CANNOT bind master loudness or the audio quality tier,
+// and does not pretend to. See Research/menu_system_plan_2026-09-29.md §6 —
+// making those rows reachable is a one-word change to a file this lane does not
+// own, and this header is written so that change is the ONLY thing needed.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Containers/Ticker.h"
+#include "Subsystems/GameInstanceSubsystem.h"
+#include "GNGameUserSettings.h"
+#include "GNMenuSystem.generated.h"
+
+class AGrandpaNightGameMode;
+class APlayerController;
+class UGNNitCalibrationWidget;
+class UUserWidget;
+class UWorld;
+
+/** Which menu is on screen. Closed is the only state that leaves the game
+ *  unpaused, so "is the world frozen" is a comparison against one value rather
+ *  than a separate flag that could disagree with the screen. */
+UENUM(BlueprintType)
+enum class EGNMenuScreen : uint8
+{
+	/** No menu. Input is game-only and the world is running. */
+	Closed			UMETA(DisplayName = "Closed"),
+	/** Title, PLAY, SETTINGS, QUIT. */
+	MainMenu		UMETA(DisplayName = "Main Menu"),
+	/** RESUME, SETTINGS, ABANDON NIGHT. */
+	PauseMenu		UMETA(DisplayName = "Pause Menu"),
+	/** The graphics/display screen. Reachable from either menu. */
+	Settings		UMETA(DisplayName = "Settings")
+};
+
+/** A thing the player pressed. One enum rather than a function per button, so a
+ *  UMG list can bind every row to the same dispatcher. */
+UENUM(BlueprintType)
+enum class EGNMenuAction : uint8
+{
+	/** Never dispatched; makes an unbound row a no-op instead of a wrong jump. */
+	None				UMETA(DisplayName = "None"),
+	Play				UMETA(DisplayName = "Play"),
+	OpenSettings		UMETA(DisplayName = "Open Settings"),
+	Quit				UMETA(DisplayName = "Quit"),
+	Resume				UMETA(DisplayName = "Resume"),
+	AbandonNight		UMETA(DisplayName = "Abandon Night"),
+	Back				UMETA(DisplayName = "Back"),
+	NitsCalibration		UMETA(DisplayName = "Nits Calibration")
+};
+
+/** Why a row cannot be used. A value, not a sentence: the UI owns the words. */
+UENUM(BlueprintType)
+enum class EGNSettingBlocker : uint8
+{
+	/** Usable. */
+	Available				UMETA(DisplayName = "Available"),
+	/** The feature is not on this machine (no RT, no DLSS plugin, no FG). */
+	NotOnThisHardware		UMETA(DisplayName = "Not available on this hardware"),
+	/** The display or the project is not delivering the feature right now. */
+	NotActiveOnThisDisplay	UMETA(DisplayName = "Not active on this display"),
+	/** The engine query that should produce the options failed, so there is
+	 *  nothing to offer and guessing would be worse than grey. */
+	QueryFailed				UMETA(DisplayName = "The platform query failed")
+};
+
+/** Why a MENU action would be refused. Distinct from EGNSettingBlocker on
+ *  purpose: "the night already has a result" and "this GPU has no RT" are not
+ *  the same kind of sentence, and a UI that gets one enum for both has to
+ *  write copy for the union. */
+UENUM(BlueprintType)
+enum class EGNMenuBlocker : uint8
+{
+	/** Would be accepted. */
+	Available				UMETA(DisplayName = "Available"),
+	/** No world, so nothing can be paused or travelled in. */
+	NoWorld					UMETA(DisplayName = "No world"),
+	/** No local PlayerController yet, so the pause has nowhere to land. */
+	NoPlayerController		UMETA(DisplayName = "No local player yet"),
+	/** The night already has a result; a win or a death screen owns the frame. */
+	NightAlreadyOver		UMETA(DisplayName = "The night already has a result"),
+	/** The loaded map is not AGrandpaNightGameMode, so there is no night to
+	 *  abandon and this is not the pause menu's business. */
+	NotANightLevel			UMETA(DisplayName = "This map is not a night level"),
+	/** No destination level name has been supplied. See SetDestinationLevelName. */
+	NoDestinationLevel		UMETA(DisplayName = "No destination level set")
+};
+
+/** Discrete settings, i.e. everything the player picks one option out of.
+ *
+ *  THE ROW LIST IS DATA, NOT CONTROL FLOW, so adding a setting cannot require
+ *  touching the screen logic, and the same reason
+ *  UGNGameUserSettings::GetSelectableAAModes exists: the enum keeps its rows for
+ *  ordinal compatibility with configs already on player disks while only a
+ *  handful are distinct behaviours, and re-deriving that collapse in a second
+ *  place is how a menu drifts from what the class actually does. */
+UENUM(BlueprintType)
+enum class EGNSettingKind : uint8
+{
+	/** EWindowMode::Type. Fullscreen / borderless / windowed. */
+	DisplayMode			UMETA(DisplayName = "Display Mode"),
+	/** Native resolution, from the display's own list. */
+	Resolution			UMETA(DisplayName = "Resolution"),
+	/** Render scale, as a percentage of the display mode. */
+	ResolutionScale		UMETA(DisplayName = "Resolution Scale"),
+	VSync				UMETA(DisplayName = "VSync"),
+	/** 0 = uncapped. */
+	FrameRateLimit		UMETA(DisplayName = "Frame Rate Limit"),
+	/** EGN_QualityTier, the one-click hardware preset. */
+	QualityTier			UMETA(DisplayName = "Quality Tier"),
+	/** ⚠ A COMPOSITE, and named as one. See DescribeSetting. */
+	HardwareRayTracing	UMETA(DisplayName = "Hardware Ray Tracing (composite)"),
+	/** EGN_GIMode. Its Path Tracing option is refused by the settings class. */
+	GlobalIllumination	UMETA(DisplayName = "Global Illumination"),
+	Reflections			UMETA(DisplayName = "Reflections"),
+	Shadows				UMETA(DisplayName = "Shadows"),
+	/** EGN_AAMode, already filtered by the settings class. This is the row that
+	 *  owns r.NGX.DLSS.Enable, so choosing it transfers the DLSS surface from
+	 *  the project config to the player (GNGameUserSettings.h:429-434). */
+	AntiAliasing		UMETA(DisplayName = "Anti-Aliasing / Upscaling"),
+	/** The DLSS denoiser. Gated on real RT hardware. */
+	RayReconstruction	UMETA(DisplayName = "DLSS Ray Reconstruction"),
+	/** EGN_FrameGenMode, already filtered by the plugin's own support query. */
+	FrameGeneration		UMETA(DisplayName = "DLSS Frame Generation"),
+	/** HDR swapchain output on/off. */
+	HDROutput			UMETA(DisplayName = "HDR Output")
+};
+
+/** Continuous settings. Split from EGNSettingKind because a slider cannot be
+ *  expressed as an option index without inventing a fake step count. */
+UENUM(BlueprintType)
+enum class EGNScalarKind : uint8
+{
+	HDRPaperWhiteNits	UMETA(DisplayName = "HDR Paper White (nits)"),
+	HDRPeakNits			UMETA(DisplayName = "HDR Peak Brightness (nits)"),
+	/** r.HDR.UI.Level. 1.0 is the engine default and reads washed out; 1.5-2
+	 *  is Epic's recommendation, and this is a GAIN multiplied into UI
+	 *  luminance, not a replacement for it (GNGameUserSettings.h:954-958). */
+	HDRUILevel			UMETA(DisplayName = "HDR UI Level")
+};
+
+/** One discrete row, resolved: the options, which one is stored, and whether
+ *  the row can be used at all. */
+USTRUCT(BlueprintType)
+struct FGNSettingsRow
+{
+	GENERATED_BODY()
+
+	/** Echoes the request, so a UI list can carry one struct per row. */
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Menu")
+	EGNSettingKind Kind = EGNSettingKind::DisplayMode;
+
+	/** ⛔ ALWAYS EMPTY, on purpose. Every player-facing string in this project
+	 *  belongs to the UI lane (UI_SPEC.md §2), so this C++ layer supplies the
+	 *  value and the widget supplies the sentence. Same rule as
+	 *  UGNNitCalibration::OnStepChanged (GNNitCalibration.h:652-655). */
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Menu")
+	FText Label;
+
+	/** Option values in display order, cast to this kind's own underlying
+	 *  type. Resolution is packed (see GetResolutionValue); ResolutionScale and
+	 *  FrameRateLimit are plain numbers; every other row is an enum ordinal. */
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Menu")
+	TArray<int32> OptionValues;
+
+	/** Index into OptionValues of what is stored right now, or INDEX_NONE when
+	 *  the stored value is not one of the options — which is a real case, not a
+	 *  bug: a config written by a build whose option list was longer will land
+	 *  here, and rendering "no option selected" is the honest answer. */
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Menu")
+	int32 SelectedIndex = INDEX_NONE;
+
+	/** Index of the single option this row refuses, or INDEX_NONE. One per row
+	 *  by construction: the GI row's Path Tracing option is the only such case
+	 *  in the shipped set, because r.PathTracing is ECVF_ReadOnly and only a
+	 *  boot-time config can ever turn it on (GNGameUserSettings.h:524-545). */
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Menu")
+	int32 UnavailableIndex = INDEX_NONE;
+
+	/** False when the WHOLE row must be greyed. */
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Menu")
+	bool bSelectable = false;
+
+	/** Why bSelectable is false. Available when it is true. */
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Menu")
+	EGNSettingBlocker Blocker = EGNSettingBlocker::Available;
+};
+
+/** One continuous row, resolved. */
+USTRUCT(BlueprintType)
+struct FGNScalarSetting
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Menu")
+	EGNScalarKind Kind = EGNScalarKind::HDRPaperWhiteNits;
+
+	/** ⛔ ALWAYS EMPTY. See FGNSettingsRow::Label. */
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Menu")
+	FText Label;
+
+	/** Current stored value, already clamped into [MinValue, MaxValue]. */
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Menu")
+	float Value = 0.0f;
+
+	/** The bounds the SETTINGS class itself enforces, not numbers invented
+	 *  here. Peak nits are 1000..2000 because those are the only PQ output
+	 *  nit values r.HDR.Display.OutputDevice can encode
+	 *  (GNGameUserSettings.h:1543-1570); paper white is 100..400. */
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Menu")
+	float MinValue = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Menu")
+	float MaxValue = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Menu")
+	bool bSelectable = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Menu")
+	EGNSettingBlocker Blocker = EGNSettingBlocker::Available;
+};
+
+/**
+ * Owns the menu state machine, the real pause, the input-mode switch and the
+ * binding of UGNGameUserSettings onto a settings screen. See the header block
+ * for the reasoning and, in particular, for the access-specifier gap that
+ * keeps the audio rows out.
+ */
+UCLASS(BlueprintType)
+class GRANDPANIGHT_API UGNMenuSystem : public UGameInstanceSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	// ---------------------------------------------------------------------
+	// USubsystem
+	// ---------------------------------------------------------------------
+
+	/** A dedicated server has no viewport, no input and no player, so a menu
+	 *  there is a second copy of a thing nobody can see. Skipping it also keeps
+	 *  the subsystem off the object a replication test would otherwise have to
+	 *  account for. */
+	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
+
+	/** Arms the world-initialisation hook that retries a pending input-mode and
+	 *  pause request across a PIE start or a travel, while there is no
+	 *  PlayerController to apply it to. */
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+
+	/** Unarms both the world hook and the retry ticker, and drops the widget
+	 *  reference. A subsystem that survives its own teardown is a crash in a
+	 *  commandlet. */
+	virtual void Deinitialize() override;
+
+	// ---------------------------------------------------------------------
+	// Lookup
+	// ---------------------------------------------------------------------
+
+	/**
+	 * The menu system for the game instance that owns WorldContextObject.
+	 *
+	 * ⛔ NULL-SAFE ON PURPOSE, and this is the function a widget binds.
+	 * GetWorldFromContextObject can return null (a widget in the asset editor, a
+	 *  commandlet, an editor-preview world), and GetSubsystem can return null
+	 * (Subsystem.h:50-52 requires exactly this null check for any subsystem
+	 * whose ShouldCreateSubsystem can return false). A UMG node that
+	 *  dereferences null takes the whole game with it; returning null shows an
+	 *  empty panel.
+	 *
+	 * The WorldContext meta is what makes this callable from a Widget Blueprint
+	 * without a hand-written GetGameInstance hop, and what lets the engine pass
+	 * the right world in a PIE world. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu", meta = (WorldContext = "WorldContextObject"))
+	static UGNMenuSystem* GetMenuSystem(const UObject* WorldContextObject);
+
+	// ---------------------------------------------------------------------
+	// Where PLAY and ABANDON NIGHT go
+	// ---------------------------------------------------------------------
+
+	/**
+	 * The map both PLAY and ABANDON NIGHT travel to.
+	 *
+	 * ⛔ THIS IS NOT GUESSED AND IT IS NOT READ FROM ENGINE SETTINGS.
+	 * UGameMapsSettings lives in the EngineSettings module, which is NOT a
+	 * dependency of GrandpaNight (GrandpaNight.Build.cs:12-30), and reading the
+	 * project's own default map would mean an INI the game owns instead of a
+	 * fact this class can be sure of. So the name is supplied by the lane that
+	 * owns level selection, and until it does, PLAY and ABANDON NIGHT refuse
+	 * with a [GNLog] line and a BlueprintImplementableEvent rather than
+	 * travelling somewhere arbitrary. See Research/menu_system_plan_2026-09-29.md
+	 * §7 — this is the one value a menu cannot invent, and a menu that invents it
+	 * is a menu that launches the wrong level.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void SetDestinationLevelName(FName InLevelName);
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu")
+	FName GetDestinationLevelName() const { return DestinationLevelName; }
+
+	// ---------------------------------------------------------------------
+	// Screen control
+	// ---------------------------------------------------------------------
+
+	/** Title / PLAY / SETTINGS / QUIT. Idempotent, and safe before any
+	 *  PlayerController exists. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void OpenMainMenu();
+
+	/** RESUME / SETTINGS / ABANDON NIGHT. Refused while a night already has a
+	 *  result — a win or a death screen owns that frame, and a pause over it
+	 *  would freeze the presentation it exists to end. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void OpenPauseMenu();
+
+	/** The settings screen. Records which menu it came from, so BackFromSettings
+	 *  returns there rather than dropping the player out of a menu entirely. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void OpenSettings();
+
+	/** Closes whichever screen is up: restores game-only input, unpauses, and
+	 *  fires OnMenuHidden. Refuses when nothing is open. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void CloseMenu();
+
+	/** Back out of settings to the menu it was opened from. Same end state as
+	 *  CloseMenu when the origin was the main menu. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void BackFromSettings();
+
+	/** The one call a UMG button makes. Every refusal inside is logged, so a
+	 *  button that does nothing is never silent. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void TriggerAction(EGNMenuAction Action);
+
+	// ---------------------------------------------------------------------
+	// The three confirmations, separated from TriggerAction so a caller that
+	// already knows the context does not have to go through the dispatcher
+	// ---------------------------------------------------------------------
+
+	/** Leave the menu and start the night. Refuses with no destination name. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void ConfirmPlay();
+
+	/** Give up the current night and travel to the destination map. Unpauses
+	 *  first, because a travel while paused is a travel the loading screen
+	 *  cannot animate. Refuses when the night has no GameMode, or no
+	 *  destination. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void ConfirmAbandonNight();
+
+	/** Quit the game. Goes through the platform's own request, which is what
+	 *  honours a console's close button and the engine's own save-on-exit. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void ConfirmQuit();
+
+	// ---------------------------------------------------------------------
+	// The nits calibration screen, which already exists
+	// ---------------------------------------------------------------------
+
+	/** The widget class to instantiate for the calibration screen. NULL until a
+	 *  lane sets it, and OpenNitsCalibration refuses without it. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void SetCalibrationWidgetClass(TSubclassOf<UGNNitCalibrationWidget> InClass);
+
+	/**
+	 * Opens the project's existing UGNNitCalibrationWidget over the settings
+	 * screen and calls its BeginCalibration().
+	 *
+	 * ⚠ The widget is NOT a menu screen and is deliberately not in EGNMenuScreen:
+	 * it is a modal leaf, it has no menu state of its own, and adding it to the
+	 * screen enum would give it a CloseMenu() path that has nothing to close.
+	 * It inherits the pause and the mouse-visible input mode the settings screen
+	 * already set, which is why it can never let the night run.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	bool OpenNitsCalibration();
+
+	/** Cancels the calibration, which restores its own snapshot exactly
+	 *  (GNNitCalibration.h:549, :576-578), and drops the widget. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void CloseNitsCalibration();
+
+	// ---------------------------------------------------------------------
+	// Presentation. See the header block on why there is no UMG here.
+	// ---------------------------------------------------------------------
+
+	/**
+	 * Hands this class the widget for the current screen: adds it to the
+	 * viewport and re-applies the input mode so the new widget is what gets
+	 * keyboard focus.
+	 *
+	 * @param InWidget  the widget to present. NULL detaches whatever is up.
+	 * @param ZOrder    viewport Z order. 100 by default, above a HUD, and a
+	 *                  parameter rather than a constant so a death card can
+	 *                  come later without a C++ edit.
+	 * @return true when a widget is presented and in the viewport right now.
+	 *         false for a NULL request and for an add that did not land — a
+	 *         headless run and a detached menu are the same answer here, and
+	 *         both are honest.
+	 *
+	 * Not a BlueprintImplementableEvent on purpose: a BI cannot take an argument
+	 * it has to store, and the widget is state this class must own so that GC
+	 * keeps it alive and CloseMenu can remove it.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	bool PresentScreen(UUserWidget* InWidget, int32 ZOrder = 100);
+
+	/** The widget currently presented, or null. UPROPERTY, so the garbage
+	 *  collector keeps it alive between PresentScreen and the next one. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu")
+	UUserWidget* GetPresentedWidget() const { return PresentedWidget; }
+
+	// ---------------------------------------------------------------------
+	// State
+	// ---------------------------------------------------------------------
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu")
+	EGNMenuScreen GetActiveScreen() const { return ActiveScreen; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu")
+	bool IsMenuOpen() const { return ActiveScreen != EGNMenuScreen::Closed; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu")
+	bool IsNitsCalibrationOpen() const { return CalibrationWidget != nullptr; }
+
+	/** True while the world is supposed to be frozen but there is no
+	 *  PlayerController to freeze it through yet. A UI can show "waiting"
+	 *  instead of pretending the world is already stopped. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu")
+	bool IsAwaitingPlayerControl() const { return bStatePending; }
+
+	/** Whether the world is actually paused right now, as the engine reports
+	 *  it. False when there is no world. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu")
+	bool IsWorldPaused() const;
+
+	/** Whether OpenPauseMenu would be accepted, and why not. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu")
+	EGNMenuBlocker GetPauseBlocker() const;
+
+	/** Whether ConfirmAbandonNight would be accepted, and why not. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu")
+	EGNMenuBlocker GetAbandonBlocker() const;
+
+	// ---------------------------------------------------------------------
+	// Settings binding. Every value is read from and written to
+	// UGNGameUserSettings / UGameUserSettings; none is cached here.
+	// ---------------------------------------------------------------------
+
+	/** The rows a settings screen should draw, in a sensible reading order.
+	 *  Data, so the screen logic never has to know the list. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu|Graphics")
+	TArray<EGNSettingKind> GetDiscreteSettingRows() const;
+
+	/** Resolve one row: options, selected, availability. Never asserts, never
+	 *  null-derefs: a missing settings object yields an empty, unselectable row
+	 *  rather than a crash, because this is called from widget construction. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu|Graphics")
+	FGNSettingsRow DescribeSetting(EGNSettingKind Kind) const;
+
+	/** Apply one option.
+	 *
+	 *  @return true when the value was written AND the apply pass ran. false on
+	 *          a bad index, an unavailable option, a missing settings object, or
+	 *          an apply the settings class reported as not taking effect — and
+	 *          in every one of those cases there is a [GNLog] line, so a toggle
+	 *          that visibly does nothing is always diagnosable.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu|Graphics")
+	bool SelectSetting(EGNSettingKind Kind, int32 OptionIndex);
+
+	/** The scalar rows, same contract as the discrete list. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu|Graphics")
+	TArray<EGNScalarKind> GetScalarSettingRows() const;
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu|Graphics")
+	FGNScalarSetting DescribeScalar(EGNScalarKind Kind) const;
+
+	/** Write a scalar, clamped into the settings class's own bounds, then
+	 *  apply. Returns false when the value was not finite — a NaN reaching a
+	 *  clamp becomes the TOP of the range in 5.8 (UnrealMathUtility.h:594 with
+	 *  GenericPlatformMath.h:949-971), which is the failure mode
+	 *  GNNitCalibration.h:129-174 exists to remove. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu|Graphics")
+	bool SetScalar(EGNScalarKind Kind, float Value);
+
+	/** The full, single apply path. UGameUserSettings::ApplySettings reaches
+	 *  ApplyNonResolutionSettings(), which is UGNGameUserSettings' own override
+	 *  (GNGameUserSettings.cpp:1810-1844) and therefore carries graphics, frame
+	 *  generation, audio loudness, audio tier and HDR in ONE pass.
+	 *
+	 *  Command-line overrides are deliberately NOT honoured (the argument is
+	 *  false): a menu choice is the player's most recent statement of intent
+	 *  and must not lose to a -dpcvars= line they typed once. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu|Graphics")
+	void ApplyAndSaveSettings();
+
+	/** What the last apply could not confirm, in the settings class's own words.
+	 *  Empty after a clean apply. This is the one line a settings screen needs
+	 *  for "requested but not applied" (UI_SPEC.md §6.9). */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu|Graphics")
+	TArray<FString> GetUnappliedSettingNames() const;
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu|Graphics")
+	bool DidLastApplyTakeEffect() const;
+
+	/** Pack/unpack a resolution for the TArray<int32> option list. X * 10000 + Y
+	 *  fits int32 for any real mode (3840 * 10000 = 38,400,000). The packing is
+	 *  public because a UI list has to be able to read the row it was handed. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu|Graphics")
+	static int32 GetResolutionValue(FIntPoint Resolution);
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu|Graphics")
+	static FIntPoint GetResolutionForValue(int32 Value);
+
+	// ---------------------------------------------------------------------
+	// The UMG seams. One per screen, so a later lane attaches visuals without
+	// editing this file. All of them are optional: an unimplemented event is a
+	// no-op and the state machine still runs, which is why a menu with no UMG
+	// yet is a menu that is invisible but correct rather than broken.
+	// ---------------------------------------------------------------------
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Menu")
+	void OnMainMenuShown();
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Menu")
+	void OnPauseMenuShown();
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Menu")
+	void OnSettingsShown();
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Menu")
+	void OnMenuHidden();
+
+	/** A request was refused. The reason is in the [GNLog] line, not here, for
+	 *  the same reason FGNSettingsRow::Label is empty. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Menu")
+	void OnActionRefused(EGNMenuAction RefusedAction);
+
+	/** A widget was put on screen. Fires even for the null widget, so a
+	 *  Blueprint can run its own "nothing is presented" state. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Menu")
+	void OnScreenPresented(UUserWidget* PresentedWidget);
+
+private:
+	// ---------------------------------------------------------------------
+	// Resolution helpers. Every one of these can legitimately come back null:
+	// there is no PlayerController in a commandlet, in the editor's thumbnail,
+	// or in the frame between a travel and the next one.
+	// ---------------------------------------------------------------------
+
+	UWorld* ResolveWorld() const;
+	APlayerController* ResolveLocalPlayerController() const;
+	AGrandpaNightGameMode* ResolveNightGameMode() const;
+	UGNGameUserSettings* ResolveSettings() const;
+
+	/** The single writer of ActiveScreen, bPauseRequested and the dirty flags.
+	 *  Split out so the four public screen calls cannot disagree about the
+	 *  pause, which is the one piece of state a player would notice. */
+	void SetScreen(EGNMenuScreen NewScreen);
+
+	/** Asks for the pause, and applies it if there is a controller. */
+	void RequestPause(bool bShouldBePaused);
+
+	/** Swaps the input mode to match the current screen. Only ever called from
+	 *  TryApplyPendingState, and only when bInputModeDirty is set, because
+	 *  re-applying an input mode re-seats keyboard focus and doing it every
+	 *  frame would eat the keypress that opened the menu. */
+	void ApplyInputMode(APlayerController& PC);
+
+	/** One attempt at the two deferred pieces of state. Returns true when both
+	 *  landed, which is what the retry loop is waiting for. */
+	bool TryApplyPendingState();
+
+	/** Ticker body. Returns true to keep ticking. */
+	bool TickPendingState(float DeltaSeconds);
+
+	void ArmPendingStateTicker();
+	void DisarmPendingStateTicker();
+
+	/** Logs one refusal and fires OnActionRefused. Every refused path in this
+	 *  class goes through here, because a refusal that only shows up as a
+	 *  missing reaction is indistinguishable from a button that is not wired.
+	 *
+	 *  @param Action  the menu action the Blueprint is told about. None for a
+	 *                 settings refusal, because a settings row is not a menu
+	 *                 action and inventing one would be a lie the UI would
+	 *                 have to guess around.
+	 *  @param What    a stable, greppable token — an action name for a menu
+	 *                 refusal, a row name for a settings refusal. Both are
+	 *                 hand-rolled table entries rather than
+	 *                 UEnum::GetValueAsString, for the reason the project
+	 *                 already gives at GNThreat.cpp:26-37: a fixed string per
+	 *                 value is what makes the log evidence stable across a UHT
+	 *                 rename.
+	 *  @param Reason  a fixed token, not prose. The log is machine evidence and
+	 *                 the player-facing sentence belongs to the UI lane. */
+	void LogRefusal(EGNMenuAction Action, const TCHAR* What, const TCHAR* Reason) const;
+
+	// ---------------------------------------------------------------------
+	// Settings binding internals
+	// ---------------------------------------------------------------------
+
+	/** Builds a row with no options and no selection, so every path returns the
+	 *  same shape even when it fails. */
+	FGNSettingsRow MakeEmptyRow(EGNSettingKind Kind) const;
+
+	/** The one write path for a discrete row: bounds-check, call the settings
+	 *  class's setter, apply, save, and report. */
+	bool CommitRow(const TCHAR* What, UGNGameUserSettings& Settings, const FGNSettingsRow& Row, int32 OptionIndex);
+
+	/** Stable name per action and per screen, for the [GNLog] lines. */
+	static const TCHAR* GNMenuActionName(EGNMenuAction Action);
+	static const TCHAR* GNMenuScreenName(EGNMenuScreen Screen);
+	static const TCHAR* GNSettingKindName(EGNSettingKind Kind);
+
+	// ---------------------------------------------------------------------
+	// State
+	// ---------------------------------------------------------------------
+
+	EGNMenuScreen ActiveScreen = EGNMenuScreen::Closed;
+
+	/** The menu the settings screen was opened from, so BackFromSettings has
+	 *  somewhere real to go. */
+	EGNMenuScreen SettingsOriginScreen = EGNMenuScreen::Closed;
+
+	/** The world is supposed to be frozen exactly when a screen is up. Stated
+	 *  as a separate fact from ActiveScreen anyway, so the two cannot be
+	 *  changed in different places and drift. */
+	bool bPauseRequested = false;
+
+	/** Set when the pause did not take, so the retry loop keeps trying. */
+	bool bStatePending = false;
+
+	/** Input mode only needs re-applying when the SCREEN changed, not every
+	 *  frame: re-applying resets which widget has keyboard focus, so doing it
+	 *  unconditionally would eat a keypress a moment after the player pressed it. */
+	bool bInputModeDirty = true;
+
+	/** Seconds the retry loop has been running. Bounds the wait, so a session
+	 *  that never gets a PlayerController logs once instead of spinning forever. */
+	float PendingStateSeconds = 0.0f;
+
+	FTSTicker::FDelegateHandle PendingTickerHandle;
+
+	/** FWorldDelegates::OnPostWorldInitialization, so a PIE start or a travel
+	 *  gets one immediate retry instead of waiting for the next tick. */
+	FDelegateHandle WorldInitHandle;
+
+	/** The widget on screen. A UPROPERTY because the garbage collector knows
+	 *  nothing about a widget pointer this class happens to hold. No in-class
+	 *  initialiser, matching the project's other TObjectPtr UPROPERTYs
+	 *  (GrandpaNightGameMode.h:823-836) — TObjectPtr already default-constructs
+	 *  to null, so the initialiser would be a second spelling of nothing. */
+	UPROPERTY(Transient)
+	TObjectPtr<UUserWidget> PresentedWidget;
+
+	/** The calibration modal, same lifetime reasoning as PresentedWidget. */
+	UPROPERTY(Transient)
+	TObjectPtr<UGNNitCalibrationWidget> CalibrationWidget;
+
+	UPROPERTY(Transient)
+	TSubclassOf<UGNNitCalibrationWidget> CalibrationWidgetClass;
+
+	FName DestinationLevelName = NAME_None;
+};

@@ -223,6 +223,15 @@ was run against a file set that did not yet contain the log that proves it.**
 `NightWithGrandpa_2.log`, is the one carrying the run. Seven markers, all in that file, **0 in
 the other twelve**:
 
+> 🚨 **CITATION ANCHOR RETIRED 2026-09-29, LATE. The line numbers below are still correct; the
+> FILENAME IS NOT.** `NightWithGrandpa_2.log` has since **rotated** — it now opens
+> `Log file open, 09/29/26 07:55:53`, is 3 211 lines, and returns **0** matches for
+> `[GNLog] chase` and **0** for `threat move request`. `:3335`, `:3342`, `:3373` and `:3402` in
+> that file are now **empty lines**. The run survives in
+> **`Saved\Logs\NightWithGrandpa_2-backup-2026.09.28-11.10.03.log`** (10 424 lines, opens
+> `09/28/26 13:58:40`), at the **identical line numbers** — verified by re-reading each one this
+> session. `Saved\Logs\` holds **14** `.log` files today. See **§30**.
+
 | Line | Log text (trimmed) |
 |---|---|
 | `:3249` | `LogPlayLevel: PIE: StaticDuplicateObject took: (0.017606s)` |
@@ -234,20 +243,22 @@ the other twelve**:
 
 **The session is a complete, successful night — 10:22.55 → 10:31.53:**
 
-> `[NightWithGrandpa_2.log:3373]` `[GNLog] night survived state=Win trigger=dawn_timer
-> outcome=Survived night_hours=6.004 elapsed_s=360.214 event=OnNightSurvived`
+> `[NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3373]`
+> `[GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.004
+> elapsed_s=360.214 event=OnNightSurvived`
 
 Two more things the same run proves, both of which other entries had declared impossible:
 
-- `[NightWithGrandpa_2.log:3252]` `[GNLog] director up: registry=61 clips (generated=49
-  music=12), footstep variants=18 over 3 surfaces, one-shot pool=12, beds=3, spatial=1, path=E:/GNight/`
+- `[NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3252]` `[GNLog] director up: registry=61
+  clips (generated=49 music=12), footstep variants=18 over 3 surfaces, one-shot pool=12, beds=3,
+  spatial=1, path=E:/GNight/`
   — the **audio director came up inside PIE** with 61 clips. See §15.
   *(`:3252`, not `:3251` — `:3251` is an unrelated `LogUObjectHash: Compacting FUObjectHashTables`
   line. Corrected 2026-09-29; the line is also quoted in full here, the earlier citations
   truncated it at `spatial=1`.)*
-- `[NightWithGrandpa_2.log:3304]` `[GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle'
-  looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'` — **Grandpa's animation
-  plays.** See §26.
+- `[NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3304]` `[GNLog] threat anim play
+  'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1
+  live='GN_Grandpa_Anim_GN_Endo_GN_Idle'` — **Grandpa's animation plays.** See §26.
 
 **What replaces it.** The runtime-only suspects this entry listed (`IsValid` on a component,
 `HasActorBegendPlay`, CDO-vs-instance, editor-only delegate binding) are **now evaluable and
@@ -268,7 +279,9 @@ an incomplete file set is indistinguishable from a real null** — see standing 
 > **Not on disk, so not cited as evidence:** the line
 > `audio director up director='GNAudioDirector_0' resolve=GetGameInstance->GetSubsystem (NOT
 > GEngine->GetWorldContexts()[0])` does **not** appear in any of the 13 current logs — a sweep for
-> `audio director` and `GetGameInstance` returns 0. The `:3252` line above carries the same
+> `audio director` and `GetGameInstance` returns 0. *(The count **13 is stale — 14 today**, and the
+> file set has turned over since; see §30. The `0` stands for the set that was swept, not for
+> all time.)* The `:3252` line above carries the same
 > conclusion from a line that is verifiably present. **Marked `UNVERIFIED`; do not quote the
 > resolve line as a log citation.** The quoted text is a **live format string** at
 > `GrandpaNightGameMode.cpp:196`, not a log observation — the binary *could* emit it, but never
@@ -327,15 +340,40 @@ unreachable too.** Import is not the blocker; **wiring is.**
 > ⚠ **"Nothing is imported" is superseded 2026-09-29 — the count and the wiring are both wrong
 > now.** `Content\Audio\SFX\` **49** + `Content\Audio\Music\` **12** = **61** audio `.uasset` are
 > on disk, and the director came up **inside PIE** with all 61:
-> `[NightWithGrandpa_2.log:3252]` `[GNLog] director up: registry=61 clips (generated=49 music=12),
-> footstep variants=18 over 3 surfaces, one-shot pool=12, beds=3, spatial=1, path=E:/GNight/`.
+> `[NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3252]` `[GNLog] director up: registry=61
+> clips (generated=49 music=12), footstep variants=18 over 3 surfaces, one-shot pool=12, beds=3,
+> spatial=1, path=E:/GNight/`.
 > *(`:3252`, corrected 2026-09-29; the earlier `:3251` citation landed on an unrelated
-> `LogUObjectHash` line.)* The registry count
+> `LogUObjectHash` line. Filename corrected again 2026-09-29 — see §30.)* The registry count
 > matching the folder count is the receipt. **What remains open is not import and not registry
 > resolution but per-beat playback** — the same session logs
-> `BEAT HourMark … skipped reason=no-UGNAudioDirector` at `NightWithGrandpa_2.log:3331,3336,3338,3343,3360,3371,3374`,
+> `BEAT HourMark … skipped reason=no-UGNAudioDirector` at
+> `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3331,3336,3338,3343,3360,3371,3374`,
 > so the beats are not reaching the director. **That gap is a fresh one, and this entry does not
 > close it.** See §12 for the run.
+
+> 🚨 **THE PARAGRAPH ABOVE IS NOW SUPERSEDED AGAIN, 2026-09-29 (late), BY A LIVE PIE RUN.**
+> The `no-UGNAudioDirector` gap **is closed — the beats now fire, the beds start, and the VOICE
+> LINES PLAY.** Do not read it as an open defect. Measured on
+> `Saved\Logs\NightWithGrandpa.log` this session:
+>
+> | Line | Text |
+> |---|---|
+> | `:3934` | `[GNLog] music bed clip='MUS_Chase_1' gain_db=-8.00 fade=4.00 ear=0 started=1` |
+> | `:3939` | `[GNLog] BEAT name=ChaseOneStart gdd=GDD.md:173 music=MUS_Chase_1@-8.0dB stinger=none sfx=none voice=EGNVoiceLineId::Grandpa01 played=1` |
+> | `:3949` | `[GNLog] music bed clip='MUS_Chase_2' gain_db=-8.00 fade=4.00 ear=0 started=1` |
+> | `:3952` | `[GNLog] BEAT name=ChaseTwoStart gdd=GDD.md:174 music=MUS_Chase_2@-8.0dB stinger=none sfx=none voice=EGNVoiceLineId::Grandpa01 played=1` |
+> | `:3970` | `[GNLog] BEAT name=DawnWin gdd=GDD.md:53 music=none stinger=STG_Win_Dawn@-3.0dB sfx=none voice=none played=1` |
+>
+> `played=1` on a beat that carries a `voice=` id is the receipt that **`GNVoiceSubsystem` produces
+> audible output** — the subsystem this file's §15 called the only audio the engine could emit,
+> and the one `AGENTS.md` §4 said had "never produced audio". **The 9 `no-UGNAudioDirector` hits
+> in the 28.09 log are the only ones in `Saved\Logs\`; the live log has 0.**
+> ⚠ **`played=0` is not a failure.** The `HourMark` beat logs `played=0` at
+> `NightWithGrandpa.log:3930,3943,3945,3957,3960,3965` because that beat has
+> `music=none stinger=none sfx=none-no-clock-tick-asset voice=none` — there is no asset assigned
+> to it, and the beat is logging its own emptiness honestly. Read the payload before reading
+> `played=0`.
 
 ## 16. 🔊 "The Music lane is pending" / `Audio/Voice_Upgrade/` is mid-flight
 
@@ -490,7 +528,7 @@ the path. The animation plays.**
 | a BP event node must be bound | the handover is **`BlueprintImplementableEvent`** — `GNThreat.h:246-253` — invoked **unguarded** at `GNThreat.cpp:501,463,492`, so an unimplemented one is a legal no-op |
 | `animToPlay=None` means the animation is broken | **a FALSE NEGATIVE.** It reads `AnimationData.AnimToPlay`, which `PlayAnimation` never writes in 5.8 |
 
-**It demonstrably plays** — `Saved\Logs\NightWithGrandpa_2.log:3304`:
+**It demonstrably plays** — `Saved\Logs\NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3304`:
 
 > `[GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'`
 
@@ -516,12 +554,14 @@ cited as the receipt for that does not exist.**
 **The conclusion survives; the chain's first link did not.** "Grandpa never leaves spawn"
 is **VERIFIED** on disk, without the invented receipt:
 
-- `NightWithGrandpa_2.log:3335` — `chase end beat=CHASE_1_YardSprint outcome=Timeout elapsed=20.00s
-  of 20.0s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander`
-- `NightWithGrandpa_2.log:3342` — same shape, `beat=CHASE_2_TowerClimb`, `threat=(0,0,96)`,
-  `threatState=Wander`
-- `NightWithGrandpa_2.log:3402` — `LogCrowdFollowing: Warning: Unable to find RecastNavMesh
-  instance while trying to create UCrowdManager instance`
+- `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3335` — `chase end beat=CHASE_1_YardSprint
+  outcome=Timeout elapsed=20.00s of 20.0s player=(2100,-2100,101) threat=(0,0,96)
+  contact=2970cm threatState=Wander`
+- `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3342` — same shape,
+  `beat=CHASE_2_TowerClimb`, `threat=(0,0,96)`, `threatState=Wander`
+- `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3402` —
+  `LogCrowdFollowing: Warning: Unable to find RecastNavMesh instance while trying to create
+  UCrowdManager instance`
 
 He never moved off `(0,0,96)` and both chases timed out in `Wander`. So the *mechanism*
 (MoveToLocation never lands → stuck in Wander → only Idle ever plays) remains the best
@@ -530,9 +570,30 @@ explanation and the visible symptom and the actual defect are still different th
 retained log, so whether the projection is the blocker is inferred from the `Wander`/`Timeout`
 evidence, not observed. Bounds-volume coverage vs. a stale bake remains open — the agent size is
 already correct (§2 of this file's navmesh entry is about *where* to author it; the value is
-authored and baked, `agent radius 44.0` at `NightWithGrandpa_2.log:2941`). Full derivation,
+authored and baked, `agent radius 44.0` at
+`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:2941`). Full derivation,
 module-wide delegate inventory and the BP `.uasset` string-table analysis:
 [`Research/bpthreat_anim_2026-09-29.md`](../../Research/bpthreat_anim_2026-09-29.md).
+
+> 🚨🚨 **BOTH PARAGRAPHS ABOVE ARE NOW SUPERSEDED, 2026-09-29 (late). Three separate claims in
+> them are false, and the sweep that killed the fabricated line is itself now out of date.**
+> Measured on `Saved\Logs\NightWithGrandpa.log` this session:
+>
+> 1. **`nav projection` → 1, not 0.** A **real, successful** projection line exists:
+>    `:3907` `[GNLog] threat nav projection threat='BP_Threat_C_0' requested=(0,0,96)
+>    projected=(53,-106,20) moved=1 rung=0 searched_extent=200cm travelled=141cm`.
+>    `moved=1` and `travelled=141cm`. **The projection is not the blocker — it works.**
+> 2. **"He never moved off `(0,0,96)`" is now false.** In this run he **does** move, to
+>    `(53,-106,20)`. The live chase lines carry `threat=(53,-106,20)`, not `(0,0,96)`:
+>    `:3942` and `:3956`, both still `outcome=Timeout … threatState=Wander`. So he moves 141 cm
+>    and then stops. **The symptom is real; the sentence describing it was wrong.**
+> 3. **The 28.09 chase lines are cited to the wrong file.** All three
+>    (`NightWithGrandpa_2.log:3335/:3342/:3402`) are now **empty lines** in a rotated file.
+>    Repointed to `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log`, same numbers, each
+>    re-read this session. See §30.
+>
+> **What replaces "the sub-cause is UNVERIFIED":** the fault is **disconnection, not
+> projection, and not the agent value.** See **§28**.
 
 ## 27. 🧱 "BSP `Brush_0` must be deleted from the levels"
 
@@ -568,6 +629,178 @@ silently no-opping on an actor that does not exist.**
 already filters `ABrush` (`LevelEditorOutlinerSettings.cpp:301`). Do not spend lanes on it.
 Source: [`Research/bsp_brush_deletion_2026-09-29.md`](../../Research/bsp_brush_deletion_2026-09-29.md).
 
+## 28. 🧭 "Grandpa is off-navmesh" / "there is no navmesh under Grandpa"
+
+~~"Grandpa is **off-navmesh**; the antagonist cannot project to the navmesh, so `MoveToLocation`
+fails from his spawn point."~~ ~~"The navmesh is **empty under the geometry**, so the fix did not
+take."~~
+**→ RETRACTED 2026-09-29 (late). He projects. Both endpoints are on-mesh. The fault is
+DISCONNECTION.**
+
+This is the project's **first real AI diagnostic**, produced by a live PIE run on
+`L_ParkNight`. Every move request the night issued is logged, and all three say the same thing.
+`Saved\Logs\NightWithGrandpa.log`:
+
+- `:3920` `dest=(-5,1461,20) dist=1569cm … threat_nav=on-mesh threat_nav_travel=0cm
+  goal_nav=on-mesh goal_nav_travel=74cm probe=200cm cause=both-on-navmesh-but-no-path`
+- `:3955` `dest=(1814,1215,20) dist=2201cm … threat_nav=on-mesh threat_nav_travel=0cm
+  goal_nav=on-mesh goal_nav_travel=105cm probe=200cm cause=both-on-navmesh-but-no-path`
+- `:3959` `dest=(810,1502,20) dist=1778cm … threat_nav=on-mesh threat_nav_travel=0cm
+  goal_nav=on-mesh goal_nav_travel=113cm probe=200cm cause=both-on-navmesh-but-no-path`
+
+The engine's own words, on every one: *`both endpoints project, so this is disconnection rather
+than coverage: separate navmesh islands, a goal inside geometry the walkability filter rejects,
+or a stale bake`.*
+
+**The projection is separately proven to work** — `NightWithGrandpa.log:3907`:
+`[GNLog] threat nav projection threat='BP_Threat_C_0' requested=(0,0,96) projected=(53,-106,20)
+moved=1 rung=0 searched_extent=200cm travelled=141cm`. `moved=1`, `travelled=141cm`, **at rung 0
+(the 200 cm rung)**. So "cannot project" is not merely unsupported — it is contradicted by a
+line showing a successful projection on the first try.
+
+**What the fix must target, and what it must not:**
+
+| Target | Why |
+|---|---|
+| **navmesh island disconnection** | The stated `cause`. Both endpoints land on *some* polygon; `travel=0` on the threat side and a valid `goal_nav_travel` say there is no **path** between them. |
+| **the goal `TargetPoint` sitting inside geometry** | Named by the log. A goal the walkability filter rejects projects to a nearby spot and then strands the path. |
+| **`ANavModifierVolume` / `NavArea_Null` coverage** | The likeliest concrete island-maker: a modifier volume in the park would carve a hole and split the mesh. |
+| **a stale bake** | Named by the log. The bake at `NightWithGrandpa.log:3836` is real and current, but a bake predating the last art pass is not refuted by the existence of a later one. |
+| ⛔ **the agent values** | **NOT the cause.** 44/192 is authored and baked, and the bake is in this very run: `NightWithGrandpa.log:3836` `RebuildAll building NavData: Name Default class /Script/NavigationSystem.RecastNavMesh agent radius 44.0.` Do not reopen §2 of this file on the strength of a failure that is downstream of it. |
+
+**Also retracted here:** "Grandpa never leaves spawn" (see §26). In this run he **does** leave
+it — `(0,0,96)` → `(53,-106,20)`, 141 cm — and *still* times out in `Wander`
+(`NightWithGrandpa.log:3942`, `:3956`). The accurate sentence is **"he moves 141 cm and then
+stops"**, not "he never moves".
+
+> ⚠ **UNRESOLVED CONFLICT, reported not resolved — and it matters.** `README.md` §1 carries the
+> opposite measurement for the same build, from an editor-side sweep that ran *later* the same
+> day (`_staging\round4_nav_logpython.txt`, modified 07:56:18, after the 06:50 PIE run):
+> `:168` `L_ParkNight 100.0% 100.0% 0/44 0/44`, and `:163` verbatim
+> `The navmesh is still empty under the geometry, so the fix did not take.`
+> **0/44 park points project, while the live PIE run says `threat_nav=on-mesh` and
+> `goal_nav=on-mesh`.** Both cannot be true of the same build. Note the sweep flags its own
+> contract at `:144` and `:162` — **`(return shape: bare)`** — which is the same "a tool returning
+> empty has more often been called wrong" shape as standing rule 5. **The next lane to touch
+> navigation must settle which measurement is right before changing anything.** Do not resolve it
+> by preferring the newer file.
+
+## 29. 📏 "`probe=200cm` / `snap_radius=200cm` is `UNVERIFIED` — no receipt exists"
+
+~~"The 200 cm nav-snap receipt could not be found in any log, so it is `UNVERIFIED`."~~
+**→ RESOLVED 2026-09-29 (late). The receipt EXISTS. It is spelled `probe`, and the log-line
+format changed.**
+
+The earlier session was right to mark it `UNVERIFIED`, and for the right reason: the quoted text
+existed only in a **source comment** (`GrandpaNightGameMode.cpp:313-315`, itself a false claim
+— see §26). There was no line to find. **That has changed.** The value is now real runtime output,
+and the binary emits it under two different names depending on which line is logging:
+
+| Name | Where | Verified |
+|---|---|---|
+| `searched_extent=200cm` | the nav-projection line | `NightWithGrandpa.log:3907` |
+| `probe=200cm` | the move-request line | `NightWithGrandpa.log:3920`, `:3955`, `:3959` |
+
+**`snap_radius=200cm` remains a fabrication** — 0 matches across all 14 logs in `Saved\Logs\`.
+It is not the spelling. It never was.
+
+> ⚠ **The log-line format changed, and that is the reason the old sweep returned 0.** A sweep
+> for `snap_radius` cannot match a binary that writes `probe`/`searched_extent`, and standing
+> rule 12 applies with full force: *a property, pin or parameter name is versioned, not
+> universal.* **Probe the emitted names once per build, then cache them.** A "0 hits" for a field
+> name in a format string is not evidence about the value.
+
+## 30. 📌 "`NightWithGrandpa_2.log` is the only stable anchor" — RETRACTED, and it was corrupting citations project-wide
+
+~~"`NightWithGrandpa_2.log` is the only stable anchor: it is not the live file and it holds every
+gameplay line cited anywhere in this project."~~
+**→ RETRACTED 2026-09-29 (late). The file ROTATED. It holds no gameplay lines at all.**
+
+This was `AGENTS.md` §2.4's rule, and it was the single most load-bearing false statement in the
+project: it was cited *as a licence not to check*, so it silently redirected dozens of citations
+onto a file that no longer contains them.
+
+**Measured today:**
+
+| File | Lines | Opens | `[GNLog] chase` |
+|---|---|---|---|
+| `NightWithGrandpa.log` (live) | 4 363 | `09/29/26 11:21:04` | **4** |
+| `NightWithGrandpa_2.log` | 3 211 | `09/29/26 07:55:53` | **0** |
+| `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log` | 10 424 | `09/28/26 13:58:40` | **4** |
+
+In the rotated `NightWithGrandpa_2.log`, `:3335`, `:3342`, `:3373` and `:3402` are **empty
+lines**. `:2941` no longer holds the bake either — that line is now at `:2997`, and it belongs
+to a **different session** (`[2026.09.29-02.56.33:799]`), which is exactly the kind of
+same-line-different-content swap that makes a bare `:NNNN` citation worthless.
+
+**The lines survived, and by luck of the rotation at the IDENTICAL line numbers,** in
+`Saved\Logs\NightWithGrandpa_2-backup-2026.09.28-11.10.03.log`. Every one re-read this session:
+
+| Citation | Verified text |
+|---|---|
+| `:2941` | `RebuildAll building NavData:  Name Default class /Script/NavigationSystem.RecastNavMesh agent radius 44.0.` |
+| `:3335` | `[GNLog] chase end beat=CHASE_1_YardSprint outcome=Timeout elapsed=20.00s of 20.0s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander` |
+| `:3342` | `[GNLog] chase end beat=CHASE_2_TowerClimb outcome=Timeout elapsed=26.00s of 26.0s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander` |
+| `:3373` | `[GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.004 elapsed_s=360.214 event=OnNightSurvived` |
+| `:3402` | `LogCrowdFollowing: Warning: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance` |
+
+**The rule that replaces it — there is no permanent anchor, and a rotating log cannot have one:**
+
+> **Name the full filename, then re-open the file and confirm the line is still in it. Both
+> halves. A citation is `full-filename.log:LINE` plus the exact text, and both must come from a
+> command run in the current session.** Never inherit a line number from a brief, a predecessor's
+> notes, or this file. If you cannot re-verify it, write `UNVERIFIED` in the sentence — a hole in
+> the register is cheap, a confident wrong number is not.
+
+**Two further facts that make this a live hazard, not a tidy-up:**
+
+1. **The editor deletes backup logs *during* a session.** Observed on 29.09: all ten of the
+   23.x backups that carried the same bake line at `:2981` were removed, roughly one file per
+   90 seconds. **A citation verified minutes ago can die unannounced.** Copy anything you intend
+   to cite out of `Saved\Logs\` immediately, or cite a file you have just re-read *and* expect to
+   still exist.
+2. **The live log's line numbers MOVE as the session grows** — the same content sat at `:2997`
+   early and `:2990` later on 29.09. So `NightWithGrandpa.log` is not a safe anchor either. It is
+   the best *current* evidence, not a stable one.
+
+**`Saved\Logs\` holds 14 `.log` files** (measured this session). The count in §11, §12 and §15
+above is **stale** and is superseded by this entry.
+
+## 31. 🎮 "PIE has not run / no night has completed" and "the voice subsystem has never produced audio"
+
+~~"PIE has not completed a night."~~ ~~"`BEAT … skipped reason=no-UGNAudioDirector`" is the
+current state — beats do not reach the director.~~ ~~"The voice subsystem has never produced
+audio."~~
+**→ ALL THREE RETRACTED 2026-09-29 (late), by a live PIE run on `L_ParkNight`.**
+
+**A full six-hour night completed on 29.09**, `Saved\Logs\NightWithGrandpa.log:3967`:
+
+> `[GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.004 elapsed_s=360.246 event=OnNightSurvived`
+
+PIE markers in the same run: `:3855` `PIE: StaticDuplicateObject took: (0.008093s)`, `:3856`
+`PIE: Created PIE world by copying editor world from /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight
+to /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight (0.008153s)`, `:3861` `PIE: World Init
+took: (0.003471s)`.
+
+**Audio: the beats fire, the beds start, and the voice lines play.** See §15 for the full table.
+The two lines that matter most, because they are what §15 previously called unreachable:
+
+> `NightWithGrandpa.log:3939` `[GNLog] BEAT name=ChaseOneStart gdd=GDD.md:173 music=MUS_Chase_1@-8.0dB stinger=none sfx=none voice=EGNVoiceLineId::Grandpa01 played=1`
+> `NightWithGrandpa.log:3952` `[GNLog] BEAT name=ChaseTwoStart gdd=GDD.md:174 music=MUS_Chase_2@-8.0dB stinger=none sfx=none voice=EGNVoiceLineId::Grandpa01 played=1`
+
+**And the test suite is fully green** — `_staging\testrun_2026-09-29.log` (501 227 B,
+29.09 07:59:47): **52** `Test Completed. Result={Success}`, **0** non-Success. Counted by sweeping
+that file's own `Test Completed. Result={…}` lines, not inherited. `GNTerminal` is **5/5** and the
+string `LOG CAPTURE` appears **0 times** (was 4).
+
+⚠ **`UNVERIFIED`, and it is not a small gap:** this run proves the director is reached and that
+`played=1` is logged **with a voice id attached**. It does **not** prove a human heard 44 XTTS
+lines with correct RU/EN subtitles. `played=1` is the log's own claim about itself, in the same
+family as the fabricated `snap_radius` line — it is *corroborated* here by the absence of any
+`no-UGNAudioDirector` line and by the beds starting, which is a different code path, but the
+**audible output itself is still a listen-it claim.** Do not upgrade this entry to "audio verified"
+on the strength of a log field.
+
 ---
 
 ## Standing rules that keep this file from needing another entry
@@ -599,3 +832,21 @@ Source: [`Research/bsp_brush_deletion_2026-09-29.md`](../../Research/bsp_brush_d
     `Brush`. **Each read from the outside as "the capability is missing." Prove an absence at the
     source — the engine header, the asset's name table, the archive's entry list — never at the
     call site, and never from a name you have not just looked up.**
+14. **A log citation has two halves and both expire. Name the full filename, then re-open the file
+    and confirm the line is still in it** — see §30. `Saved\Logs\` rotates, the live log's line
+    numbers move as the session grows, and the editor has been observed **deleting backup logs
+    mid-session at roughly one per 90 seconds.** A citation verified minutes ago can die
+    unannounced. **A permanent anchor in a rotating log is not a rule, it is a fiction** — and it
+    is worse than no rule, because it is phrased as permission not to check.
+15. **A `0` from a sweep is only as good as the field name you swept for** — see §29. `snap_radius`
+    returned 0 across all 14 logs while `probe=200cm` and `searched_extent=200cm` were both in the
+    live one, because the binary had renamed the field. **Read the live format string, or read a
+    real emitted line, before believing an absence.** Standing rule 12 and standing rule 11
+    together: a null from an incomplete sweep *and* a null from a stale field name look
+    identical, and both read like a finding.
+16. **When two measurements of the same build disagree, report the disagreement — do not resolve
+    it by preferring the newer one** — see §28. An editor-side sweep said the park navmesh was
+    empty (`0/44`); a PIE run thirty minutes earlier said both endpoints were `on-mesh`. One of
+    them is wrong and this documentation pass did not establish which. **A confident merge of a
+    contradiction is a new fabrication, and it is the most expensive kind**, because it destroys
+    the evidence that one side was ever wrong.
