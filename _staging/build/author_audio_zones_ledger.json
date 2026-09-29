@@ -3,7 +3,7 @@
   "preflight": {
     "maps": {
       "L_ParkNight": {
-        "bytes": 170741,
+        "bytes": 174793,
         "meshes": [
           "SM_Barrel_01",
           "SM_Carousel",
@@ -22,7 +22,7 @@
         ]
       },
       "L_FactoryNight": {
-        "bytes": 260431,
+        "bytes": 263066,
         "meshes": [
           "SM_Barrel_0",
           "SM_Barrel_01",
@@ -109,7 +109,7 @@
         ]
       },
       "L_TowerNight": {
-        "bytes": 152228,
+        "bytes": 132877,
         "meshes": [
           "SM_TowerBridge",
           "SM_TowerDecks",
@@ -130,7 +130,7 @@
         ]
       },
       "L_HomeDawn": {
-        "bytes": 138452,
+        "bytes": 145245,
         "meshes": [
           "SM_Home_Bed",
           "SM_Home_Ceiling",
@@ -159,6 +159,56 @@
     "audio_uasset_count": 74,
     "missing_waves": [],
     "loops_present": 8,
+    "variant_pools": {
+      "Footstep_*": {
+        "total": 18,
+        "per_group": {
+          "Gravel": 6,
+          "MetalGrate": 6,
+          "WetConcrete": 6
+        },
+        "members": {
+          "Gravel": [
+            "Footstep_Gravel_01",
+            "Footstep_Gravel_02",
+            "Footstep_Gravel_03",
+            "Footstep_Gravel_04",
+            "Footstep_Gravel_05",
+            "Footstep_Gravel_06"
+          ],
+          "MetalGrate": [
+            "Footstep_MetalGrate_01",
+            "Footstep_MetalGrate_02",
+            "Footstep_MetalGrate_03",
+            "Footstep_MetalGrate_04",
+            "Footstep_MetalGrate_05",
+            "Footstep_MetalGrate_06"
+          ],
+          "WetConcrete": [
+            "Footstep_WetConcrete_01",
+            "Footstep_WetConcrete_02",
+            "Footstep_WetConcrete_03",
+            "Footstep_WetConcrete_04",
+            "Footstep_WetConcrete_05",
+            "Footstep_WetConcrete_06"
+          ]
+        },
+        "matched": 18,
+        "ungrouped": []
+      },
+      "Stinger_*": {
+        "total": 0,
+        "per_group": {},
+        "members": {},
+        "matched": 4,
+        "ungrouped": [
+          "Stinger_Approach",
+          "Stinger_Death",
+          "Stinger_Jumpscare",
+          "Stinger_Whisper"
+        ]
+      }
+    },
     "metasounds": 4,
     "healthy": true,
     "census": {
@@ -192,7 +242,7 @@
       "rt60": 0.3,
       "alpha": 0.035,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Park_Outdoor.RE_GN_Park_Outdoor' (0x00000001E21CB6E0) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Park_Outdoor.RE_GN_Park_Outdoor' (0x00000000CEF39C30) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Park_Gazebo",
@@ -203,7 +253,7 @@
       "rt60": 0.8,
       "alpha": 0.09,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Park_Gazebo.RE_GN_Park_Gazebo' (0x00000001E21CBC90) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Park_Gazebo.RE_GN_Park_Gazebo' (0x00000000CEF39BC0) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Factory_Hall",
@@ -214,7 +264,7 @@
       "rt60": 2.6,
       "alpha": 0.055,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Factory_Hall.RE_GN_Factory_Hall' (0x000000021723E930) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Factory_Hall.RE_GN_Factory_Hall' (0x00000000FA919920) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Factory_Bay",
@@ -225,7 +275,7 @@
       "rt60": 1.9,
       "alpha": 0.07,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Factory_Bay.RE_GN_Factory_Bay' (0x000000021723C2B0) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Factory_Bay.RE_GN_Factory_Bay' (0x00000000FA91DA50) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Tower_Shaft",
@@ -236,7 +286,7 @@
       "rt60": 3.2,
       "alpha": 0.05,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Tower_Shaft.RE_GN_Tower_Shaft' (0x000000021723C160) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Tower_Shaft.RE_GN_Tower_Shaft' (0x00000000FA919680) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Tower_Hall",
@@ -247,7 +297,7 @@
       "rt60": 1.6,
       "alpha": 0.085,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Tower_Hall.RE_GN_Tower_Hall' (0x000000021723B280) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Tower_Hall.RE_GN_Tower_Hall' (0x00000000FA91BEC0) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Home_Room",
@@ -258,7 +308,7 @@
       "rt60": 0.55,
       "alpha": 0.22,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Room.RE_GN_Home_Room' (0x000000021723CB70) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Room.RE_GN_Home_Room' (0x00000000FA91BC20) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Home_Bathroom",
@@ -269,7 +319,7 @@
       "rt60": 0.95,
       "alpha": 0.1,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Bathroom.RE_GN_Home_Bathroom' (0x000000021723CB00) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Bathroom.RE_GN_Home_Bathroom' (0x00000000FA91C470) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Home_Courtyard",
@@ -280,7 +330,7 @@
       "rt60": 0.35,
       "alpha": 0.03,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Courtyard.RE_GN_Home_Courtyard' (0x000000021723E9A0) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Courtyard.RE_GN_Home_Courtyard' (0x00000000FA919D10) Class 'ReverbEffect'>"
     }
   ],
   "attenuations": [
@@ -288,29 +338,121 @@
       "name": "ATT_GN_Park_Open",
       "how": "reused",
       "save": "saved",
+      "asset": "<Object '/Game/Audio/Attenuation/ATT_GN_Park_Open.ATT_GN_Park_Open' (0x00000000E9DCBE00) Class 'SoundAttenuation'>",
       "falloff_cm": 6000.0,
-      "inner_cm": 600.0
+      "inner_cm": 600.0,
+      "fields_written": 13,
+      "fields_planned": 13,
+      "readback": {
+        "attenuate": true,
+        "spatialize": true,
+        "attenuate_with_lpf": true,
+        "enable_occlusion": true,
+        "falloff_distance": 6000.0,
+        "attenuation_shape_extents": "<Struct 'Vector' (0x00000000E9DCBE40) {x: 600.000000, y: 0.000000, z: 0.000000}>",
+        "lpf_radius_min": 600.0,
+        "lpf_radius_max": 6000.0,
+        "lpf_frequency_at_min": 20000.0,
+        "lpf_frequency_at_max": 600.0,
+        "occlusion_low_pass_filter_frequency": 900.0,
+        "occlusion_volume_attenuation": 0.25118863582611084,
+        "occlusion_interpolation_time": 0.30000001192092896,
+        "attenuation_shape": "<AttenuationShape.SPHERE: 0>"
+      },
+      "refused": [],
+      "unread": [],
+      "wrong": [],
+      "verified": true
     },
     {
       "name": "ATT_GN_Factory_Open",
       "how": "reused",
       "save": "saved",
+      "asset": "<Object '/Game/Audio/Attenuation/ATT_GN_Factory_Open.ATT_GN_Factory_Open' (0x00000000E9DCA000) Class 'SoundAttenuation'>",
       "falloff_cm": 4500.0,
-      "inner_cm": 400.0
+      "inner_cm": 400.0,
+      "fields_written": 13,
+      "fields_planned": 13,
+      "readback": {
+        "attenuate": true,
+        "spatialize": true,
+        "attenuate_with_lpf": true,
+        "enable_occlusion": true,
+        "falloff_distance": 4500.0,
+        "attenuation_shape_extents": "<Struct 'Vector' (0x00000000E9DCA040) {x: 400.000000, y: 0.000000, z: 0.000000}>",
+        "lpf_radius_min": 450.0,
+        "lpf_radius_max": 4500.0,
+        "lpf_frequency_at_min": 20000.0,
+        "lpf_frequency_at_max": 600.0,
+        "occlusion_low_pass_filter_frequency": 800.0,
+        "occlusion_volume_attenuation": 0.25118863582611084,
+        "occlusion_interpolation_time": 0.30000001192092896,
+        "attenuation_shape": "<AttenuationShape.SPHERE: 0>"
+      },
+      "refused": [],
+      "unread": [],
+      "wrong": [],
+      "verified": true
     },
     {
       "name": "ATT_GN_Tower_Close",
       "how": "reused",
       "save": "saved",
+      "asset": "<Object '/Game/Audio/Attenuation/ATT_GN_Tower_Close.ATT_GN_Tower_Close' (0x00000000E9DCAA00) Class 'SoundAttenuation'>",
       "falloff_cm": 1800.0,
-      "inner_cm": 250.0
+      "inner_cm": 250.0,
+      "fields_written": 13,
+      "fields_planned": 13,
+      "readback": {
+        "attenuate": true,
+        "spatialize": true,
+        "attenuate_with_lpf": true,
+        "enable_occlusion": true,
+        "falloff_distance": 1800.0,
+        "attenuation_shape_extents": "<Struct 'Vector' (0x00000000E9DCAA40) {x: 250.000000, y: 0.000000, z: 0.000000}>",
+        "lpf_radius_min": 180.0,
+        "lpf_radius_max": 1800.0,
+        "lpf_frequency_at_min": 20000.0,
+        "lpf_frequency_at_max": 600.0,
+        "occlusion_low_pass_filter_frequency": 700.0,
+        "occlusion_volume_attenuation": 0.25118863582611084,
+        "occlusion_interpolation_time": 0.30000001192092896,
+        "attenuation_shape": "<AttenuationShape.SPHERE: 0>"
+      },
+      "refused": [],
+      "unread": [],
+      "wrong": [],
+      "verified": true
     },
     {
       "name": "ATT_GN_Home_Close",
       "how": "reused",
       "save": "saved",
+      "asset": "<Object '/Game/Audio/Attenuation/ATT_GN_Home_Close.ATT_GN_Home_Close' (0x00000000E9DC9600) Class 'SoundAttenuation'>",
       "falloff_cm": 900.0,
-      "inner_cm": 180.0
+      "inner_cm": 180.0,
+      "fields_written": 13,
+      "fields_planned": 13,
+      "readback": {
+        "attenuate": true,
+        "spatialize": true,
+        "attenuate_with_lpf": true,
+        "enable_occlusion": true,
+        "falloff_distance": 900.0,
+        "attenuation_shape_extents": "<Struct 'Vector' (0x00000000E9DC9640) {x: 180.000000, y: 0.000000, z: 0.000000}>",
+        "lpf_radius_min": 100.0,
+        "lpf_radius_max": 900.0,
+        "lpf_frequency_at_min": 20000.0,
+        "lpf_frequency_at_max": 600.0,
+        "occlusion_low_pass_filter_frequency": 700.0,
+        "occlusion_volume_attenuation": 0.25118863582611084,
+        "occlusion_interpolation_time": 0.30000001192092896,
+        "attenuation_shape": "<AttenuationShape.SPHERE: 0>"
+      },
+      "refused": [],
+      "unread": [],
+      "wrong": [],
+      "verified": true
     }
   ],
   "metasounds": [
@@ -325,6 +467,8 @@
         "Wave Player (class {UE,'Wave Player',Mono}), handle MetaSoundNodeHandle, builder found input pin 'Wave Asset' on the handle"
       ],
       "problems": [],
+      "waves_bound": 1,
+      "waves_available": 6,
       "wave_path": "/Game/Audio/SFX/Footstep_WetConcrete_01",
       "audio_in_types": [
         "Array x1"
@@ -342,6 +486,7 @@
         "loop": "Loop",
         "play_trigger": "Play"
       },
+      "bound_wave_path": "/Game/Audio/SFX/Footstep_WetConcrete_01",
       "nodes_confirmed": true,
       "reused": false
     },
@@ -356,6 +501,8 @@
         "Wave Player (class {UE,'Wave Player',Mono}), handle MetaSoundNodeHandle, builder found input pin 'Wave Asset' on the handle"
       ],
       "problems": [],
+      "waves_bound": 1,
+      "waves_available": 1,
       "wave_path": "/Game/Audio/SFX/Stinger_Whisper",
       "audio_in_types": [
         "Array x1"
@@ -373,6 +520,7 @@
         "loop": "Loop",
         "play_trigger": "Play"
       },
+      "bound_wave_path": "/Game/Audio/SFX/Stinger_Whisper",
       "nodes_confirmed": true,
       "reused": false
     },
@@ -387,6 +535,8 @@
         "Wave Player (class {UE,'Wave Player',Mono}), handle MetaSoundNodeHandle, builder found input pin 'Wave Asset' on the handle"
       ],
       "problems": [],
+      "waves_bound": 1,
+      "waves_available": 1,
       "wave_path": "/Game/Audio/SFX/Stinger_Jumpscare",
       "audio_in_types": [
         "Array x1"
@@ -404,6 +554,7 @@
         "loop": "Loop",
         "play_trigger": "Play"
       },
+      "bound_wave_path": "/Game/Audio/SFX/Stinger_Jumpscare",
       "nodes_confirmed": true,
       "reused": false
     },
@@ -418,6 +569,8 @@
         "Wave Player (class {UE,'Wave Player',Mono}), handle MetaSoundNodeHandle, builder found input pin 'Wave Asset' on the handle"
       ],
       "problems": [],
+      "waves_bound": 1,
+      "waves_available": 1,
       "wave_path": "/Game/Audio/SFX/Rain_Bed_Heavy",
       "audio_in_types": [
         "Array x1"
@@ -435,6 +588,7 @@
         "loop": "Loop",
         "play_trigger": "Play"
       },
+      "bound_wave_path": "/Game/Audio/SFX/Rain_Bed_Heavy",
       "nodes_confirmed": true,
       "reused": false
     }
@@ -475,11 +629,13 @@
           "settings": "get_editor_property('settings')"
         },
         "priority": 0.0,
-        "settings": "<Struct 'ReverbSettings' (0x00000002006670B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Park_Outdoor.RE_GN_Park_Outdoor'\", reverb_plugin_effect: None, volume: 0.180000, fade_time: 1.500000}>",
+        "settings": "<Struct 'ReverbSettings' (0x00000000FB7A0AB8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Park_Outdoor.RE_GN_Park_Outdoor'\", reverb_plugin_effect: None, volume: 0.180000, fade_time: 1.500000}>",
         "has_reverb_effect": true,
         "reverb_effect": "RE_GN_Park_Outdoor",
         "decay_time": 0.30000001192092896,
-        "reverb_volume": 0.18000000715255737
+        "apply_reverb": true,
+        "reverb_volume": 0.18000000715255737,
+        "reverb_fade_time": 1.5
       }
     },
     {
@@ -517,11 +673,13 @@
           "settings": "get_editor_property('settings')"
         },
         "priority": 1.0,
-        "settings": "<Struct 'ReverbSettings' (0x00000002006634B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Park_Gazebo.RE_GN_Park_Gazebo'\", reverb_plugin_effect: None, volume: 0.550000, fade_time: 0.800000}>",
+        "settings": "<Struct 'ReverbSettings' (0x00000000FB7A58B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Park_Gazebo.RE_GN_Park_Gazebo'\", reverb_plugin_effect: None, volume: 0.550000, fade_time: 0.800000}>",
         "has_reverb_effect": true,
         "reverb_effect": "RE_GN_Park_Gazebo",
         "decay_time": 0.800000011920929,
-        "reverb_volume": 0.550000011920929
+        "apply_reverb": true,
+        "reverb_volume": 0.550000011920929,
+        "reverb_fade_time": 0.800000011920929
       }
     },
     {
@@ -559,11 +717,13 @@
           "settings": "get_editor_property('settings')"
         },
         "priority": 1.0,
-        "settings": "<Struct 'ReverbSettings' (0x00000002006622B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Park_Gazebo.RE_GN_Park_Gazebo'\", reverb_plugin_effect: None, volume: 0.500000, fade_time: 0.800000}>",
+        "settings": "<Struct 'ReverbSettings' (0x00000000FB7A70B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Park_Gazebo.RE_GN_Park_Gazebo'\", reverb_plugin_effect: None, volume: 0.500000, fade_time: 0.800000}>",
         "has_reverb_effect": true,
         "reverb_effect": "RE_GN_Park_Gazebo",
         "decay_time": 0.800000011920929,
-        "reverb_volume": 0.5
+        "apply_reverb": true,
+        "reverb_volume": 0.5,
+        "reverb_fade_time": 0.800000011920929
       }
     },
     {
@@ -601,11 +761,13 @@
           "settings": "get_editor_property('settings')"
         },
         "priority": 0.0,
-        "settings": "<Struct 'ReverbSettings' (0x00000001A410A6B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Factory_Hall.RE_GN_Factory_Hall'\", reverb_plugin_effect: None, volume: 0.720000, fade_time: 1.200000}>",
+        "settings": "<Struct 'ReverbSettings' (0x00000000D26F10B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Factory_Hall.RE_GN_Factory_Hall'\", reverb_plugin_effect: None, volume: 0.720000, fade_time: 1.200000}>",
         "has_reverb_effect": true,
         "reverb_effect": "RE_GN_Factory_Hall",
         "decay_time": 2.5999999046325684,
-        "reverb_volume": 0.7200000286102295
+        "apply_reverb": true,
+        "reverb_volume": 0.7200000286102295,
+        "reverb_fade_time": 1.2000000476837158
       }
     },
     {
@@ -643,11 +805,13 @@
           "settings": "get_editor_property('settings')"
         },
         "priority": 1.0,
-        "settings": "<Struct 'ReverbSettings' (0x00000001A410A0B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Factory_Bay.RE_GN_Factory_Bay'\", reverb_plugin_effect: None, volume: 0.800000, fade_time: 0.900000}>",
+        "settings": "<Struct 'ReverbSettings' (0x00000000D26F46B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Factory_Bay.RE_GN_Factory_Bay'\", reverb_plugin_effect: None, volume: 0.800000, fade_time: 0.900000}>",
         "has_reverb_effect": true,
         "reverb_effect": "RE_GN_Factory_Bay",
         "decay_time": 1.899999976158142,
-        "reverb_volume": 0.800000011920929
+        "apply_reverb": true,
+        "reverb_volume": 0.800000011920929,
+        "reverb_fade_time": 0.8999999761581421
       }
     },
     {
@@ -685,11 +849,13 @@
           "settings": "get_editor_property('settings')"
         },
         "priority": 0.0,
-        "settings": "<Struct 'ReverbSettings' (0x00000001F1C364B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Tower_Hall.RE_GN_Tower_Hall'\", reverb_plugin_effect: None, volume: 0.650000, fade_time: 1.000000}>",
+        "settings": "<Struct 'ReverbSettings' (0x00000000DD2B46B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Tower_Hall.RE_GN_Tower_Hall'\", reverb_plugin_effect: None, volume: 0.650000, fade_time: 1.000000}>",
         "has_reverb_effect": true,
         "reverb_effect": "RE_GN_Tower_Hall",
         "decay_time": 1.600000023841858,
-        "reverb_volume": 0.6499999761581421
+        "apply_reverb": true,
+        "reverb_volume": 0.6499999761581421,
+        "reverb_fade_time": 1.0
       }
     },
     {
@@ -727,11 +893,13 @@
           "settings": "get_editor_property('settings')"
         },
         "priority": 1.0,
-        "settings": "<Struct 'ReverbSettings' (0x00000001F1C35EB8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Tower_Shaft.RE_GN_Tower_Shaft'\", reverb_plugin_effect: None, volume: 0.850000, fade_time: 1.500000}>",
+        "settings": "<Struct 'ReverbSettings' (0x00000000DD2B4CB8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Tower_Shaft.RE_GN_Tower_Shaft'\", reverb_plugin_effect: None, volume: 0.850000, fade_time: 1.500000}>",
         "has_reverb_effect": true,
         "reverb_effect": "RE_GN_Tower_Shaft",
         "decay_time": 3.200000047683716,
-        "reverb_volume": 0.8500000238418579
+        "apply_reverb": true,
+        "reverb_volume": 0.8500000238418579,
+        "reverb_fade_time": 1.5
       }
     },
     {
@@ -769,11 +937,13 @@
           "settings": "get_editor_property('settings')"
         },
         "priority": 2.0,
-        "settings": "<Struct 'ReverbSettings' (0x00000001F1C358B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Tower_Shaft.RE_GN_Tower_Shaft'\", reverb_plugin_effect: None, volume: 0.600000, fade_time: 1.000000}>",
+        "settings": "<Struct 'ReverbSettings' (0x00000000DD2B28B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Tower_Shaft.RE_GN_Tower_Shaft'\", reverb_plugin_effect: None, volume: 0.600000, fade_time: 1.000000}>",
         "has_reverb_effect": true,
         "reverb_effect": "RE_GN_Tower_Shaft",
         "decay_time": 3.200000047683716,
-        "reverb_volume": 0.6000000238418579
+        "apply_reverb": true,
+        "reverb_volume": 0.6000000238418579,
+        "reverb_fade_time": 1.0
       }
     },
     {
@@ -811,11 +981,13 @@
           "settings": "get_editor_property('settings')"
         },
         "priority": 0.0,
-        "settings": "<Struct 'ReverbSettings' (0x00000001F17B70B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Home_Room.RE_GN_Home_Room'\", reverb_plugin_effect: None, volume: 0.450000, fade_time: 0.600000}>",
+        "settings": "<Struct 'ReverbSettings' (0x00000000FA3ACAB8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Home_Room.RE_GN_Home_Room'\", reverb_plugin_effect: None, volume: 0.450000, fade_time: 0.600000}>",
         "has_reverb_effect": true,
         "reverb_effect": "RE_GN_Home_Room",
         "decay_time": 0.550000011920929,
-        "reverb_volume": 0.44999998807907104
+        "apply_reverb": true,
+        "reverb_volume": 0.44999998807907104,
+        "reverb_fade_time": 0.6000000238418579
       }
     },
     {
@@ -853,11 +1025,13 @@
           "settings": "get_editor_property('settings')"
         },
         "priority": 0.0,
-        "settings": "<Struct 'ReverbSettings' (0x00000001F17B6AB8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Home_Room.RE_GN_Home_Room'\", reverb_plugin_effect: None, volume: 0.400000, fade_time: 0.500000}>",
+        "settings": "<Struct 'ReverbSettings' (0x00000000FA3AC4B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Home_Room.RE_GN_Home_Room'\", reverb_plugin_effect: None, volume: 0.400000, fade_time: 0.500000}>",
         "has_reverb_effect": true,
         "reverb_effect": "RE_GN_Home_Room",
         "decay_time": 0.550000011920929,
-        "reverb_volume": 0.4000000059604645
+        "apply_reverb": true,
+        "reverb_volume": 0.4000000059604645,
+        "reverb_fade_time": 0.5
       }
     },
     {
@@ -895,11 +1069,13 @@
           "settings": "get_editor_property('settings')"
         },
         "priority": 0.0,
-        "settings": "<Struct 'ReverbSettings' (0x00000001F17B64B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Home_Room.RE_GN_Home_Room'\", reverb_plugin_effect: None, volume: 0.420000, fade_time: 0.500000}>",
+        "settings": "<Struct 'ReverbSettings' (0x00000000FA3ABEB8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Home_Room.RE_GN_Home_Room'\", reverb_plugin_effect: None, volume: 0.420000, fade_time: 0.500000}>",
         "has_reverb_effect": true,
         "reverb_effect": "RE_GN_Home_Room",
         "decay_time": 0.550000011920929,
-        "reverb_volume": 0.41999998688697815
+        "apply_reverb": true,
+        "reverb_volume": 0.41999998688697815,
+        "reverb_fade_time": 0.5
       }
     },
     {
@@ -937,11 +1113,13 @@
           "settings": "get_editor_property('settings')"
         },
         "priority": 1.0,
-        "settings": "<Struct 'ReverbSettings' (0x00000001F17B5EB8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Home_Bathroom.RE_GN_Home_Bathroom'\", reverb_plugin_effect: None, volume: 0.620000, fade_time: 0.600000}>",
+        "settings": "<Struct 'ReverbSettings' (0x00000000FA3AD6B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Home_Bathroom.RE_GN_Home_Bathroom'\", reverb_plugin_effect: None, volume: 0.620000, fade_time: 0.600000}>",
         "has_reverb_effect": true,
         "reverb_effect": "RE_GN_Home_Bathroom",
         "decay_time": 0.949999988079071,
-        "reverb_volume": 0.6200000047683716
+        "apply_reverb": true,
+        "reverb_volume": 0.6200000047683716,
+        "reverb_fade_time": 0.6000000238418579
       }
     },
     {
@@ -979,11 +1157,13 @@
           "settings": "get_editor_property('settings')"
         },
         "priority": 0.0,
-        "settings": "<Struct 'ReverbSettings' (0x00000001F17B58B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Home_Courtyard.RE_GN_Home_Courtyard'\", reverb_plugin_effect: None, volume: 0.350000, fade_time: 1.500000}>",
+        "settings": "<Struct 'ReverbSettings' (0x00000000FA3AB8B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Home_Courtyard.RE_GN_Home_Courtyard'\", reverb_plugin_effect: None, volume: 0.350000, fade_time: 1.500000}>",
         "has_reverb_effect": true,
         "reverb_effect": "RE_GN_Home_Courtyard",
         "decay_time": 0.3499999940395355,
-        "reverb_volume": 0.3499999940395355
+        "apply_reverb": true,
+        "reverb_volume": 0.3499999940395355,
+        "reverb_fade_time": 1.5
       }
     }
   ],
@@ -1012,6 +1192,10 @@
     "SoundAttenuationFactory": [
       "OK",
       "unreal.SoundAttenuationFactory"
+    ],
+    "Vector": [
+      "OK",
+      "unreal.Vector"
     ],
     "MetaSoundBuilderSubsystem": [
       "OK",
@@ -1081,10 +1265,6 @@
       "OK",
       "unreal.EditorActorSubsystem.get_all_level_actors on an INSTANCE (bound-method)"
     ],
-    "Vector": [
-      "OK",
-      "unreal.Vector"
-    ],
     "ReverbSettings": [
       "OK",
       "unreal.ReverbSettings"
@@ -1099,40 +1279,7 @@
     ]
   },
   "warnings": [
-    "expected 61 audio .uasset on disk (AGENTS.md section 4, log:3251 registry=61 clips) but counted 74. The count is evidence, not a hard gate -- continue, but every dependency below is checked individually.",
-    "ATT_GN_Park_Open.b_attenuate = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate')",
-    "ATT_GN_Park_Open.b_spatialize = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_spatialize')",
-    "ATT_GN_Park_Open.b_attenuate_with_lpf = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate_with_lpf')",
-    "ATT_GN_Park_Open.falloff_distance = 6000.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'falloff_distance')",
-    "ATT_GN_Park_Open.inner_radius = 600.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'inner_radius')",
-    "ATT_GN_Factory_Open.b_attenuate = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate')",
-    "ATT_GN_Factory_Open.b_spatialize = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_spatialize')",
-    "ATT_GN_Factory_Open.b_attenuate_with_lpf = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate_with_lpf')",
-    "ATT_GN_Factory_Open.falloff_distance = 4500.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'falloff_distance')",
-    "ATT_GN_Factory_Open.inner_radius = 400.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'inner_radius')",
-    "ATT_GN_Tower_Close.b_attenuate = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate')",
-    "ATT_GN_Tower_Close.b_spatialize = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_spatialize')",
-    "ATT_GN_Tower_Close.b_attenuate_with_lpf = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate_with_lpf')",
-    "ATT_GN_Tower_Close.falloff_distance = 1800.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'falloff_distance')",
-    "ATT_GN_Tower_Close.inner_radius = 250.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'inner_radius')",
-    "ATT_GN_Home_Close.b_attenuate = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate')",
-    "ATT_GN_Home_Close.b_spatialize = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_spatialize')",
-    "ATT_GN_Home_Close.b_attenuate_with_lpf = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate_with_lpf')",
-    "ATT_GN_Home_Close.falloff_distance = 900.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'falloff_distance')",
-    "ATT_GN_Home_Close.inner_radius = 180.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'inner_radius')",
-    "PZ_Open_Ground.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
-    "PZ_Gazebo.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
-    "PZ_Carousel.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
-    "FZ_Hall_Main.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
-    "FZ_Duct_Bay.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
-    "TZ_PumpHall.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
-    "TZ_Shaft.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
-    "TZ_DeckRing.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
-    "HZ_H4_MainRoom.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
-    "HZ_H5_Bedroom.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
-    "HZ_H2_Corridor.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
-    "HZ_H7_Bathroom.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
-    "HZ_H0_Courtyard.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')"
+    "expected 61 audio .uasset on disk (AGENTS.md section 4, log:3251 registry=61 clips) but counted 74. The count is evidence, not a hard gate -- continue, but every dependency below is checked individually."
   ],
   "notes": [
     "mode REAL, from the MODE constant in this file."
@@ -1422,6 +1569,6 @@
       "zones_wanted": 5
     }
   ],
-  "warnings_count": 34,
+  "warnings_count": 1,
   "failures_count": 0
 }

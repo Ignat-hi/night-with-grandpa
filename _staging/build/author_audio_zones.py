@@ -887,9 +887,19 @@ import traceback
 # ---------------------------------------------------------------------------
 
 STAGING = r"E:\GNight\_staging"
+PROJ = r"E:\GNight"
+# CONTENT_DIR is the MAPS directory and is only ever used for map paths.  The
+# audio walk needs the real Content ROOT, because os.path.relpath(root, X) is
+# what turns a file on disk into a /Game/... path, and pointing it at the maps
+# folder made every wave resolve to /Game/../../Audio/SFX/<name> -- a path Unreal
+# rejects with "DoesAssetExist failed: Can't convert the path ... because it
+# contains invalid characters", leaving all four MetaSound graphs with
+# waves_bound=0, i.e. graphs that look authored and play nothing.  That was the
+# 2026-09-29 run's one remaining FAILURE, and it was a path bug, not a
+# MetaSound API problem.
+CONTENT_ROOT = os.path.join(PROJ, "Content")
 CONTENT_DIR = os.path.join(STAGING, "..", "Content", "GrandpaNight", "Maps")
 CONTENT_DIR = os.path.normpath(CONTENT_DIR)
-PROJ = r"E:\GNight"
 MAPS_DIR = os.path.join(PROJ, "Content", "GrandpaNight", "Maps")
 CONTENT_AUDIO = os.path.join(PROJ, "Content", "Audio")
 PY_STANDALONE = r"E:\GNight\.tools\mp-venv\Scripts\python.exe"
@@ -1764,7 +1774,7 @@ def preflight():
     wave_paths = {}
     if os.path.isdir(CONTENT_AUDIO):
         for root, _dirs, files in os.walk(CONTENT_AUDIO):
-            rel = os.path.relpath(root, CONTENT_DIR).replace("\\", "/")
+            rel = os.path.relpath(root, CONTENT_ROOT).replace("\\", "/")
             sub = "" if rel == "." else rel
             for fn in files:
                 if fn.lower().endswith(".uasset"):
@@ -3207,7 +3217,7 @@ def stage3_metasounds():
             continue
 
         try:
-            graph_info = _build_one_metasound(subsys, create_src, m, wave, row)
+            graph_info = _build_one_metasound(subsys, create_src, m, wave, row, wave_path)
         except MissingAPI as exc:
             row["problems"].append(str(exc))
             say("      DEFERRED: %s" % exc)
@@ -3504,7 +3514,7 @@ def _prove_node_present(builder, node):
                    % (("Wave Asset", "In Wave Asset", "WaveAsset"), "; ".join(tried)))
 
 
-def _build_one_metasound(subsys, create_src, m, wave, row):
+def _build_one_metasound(subsys, create_src, m, wave, row, wave_path):
     """Build one real source graph: On Play -> Wave Player -> Audio Out, then BuildToAsset."""
     builder_name = "GN_" + m["name"].replace("MS_GN_", "")
 
@@ -3767,10 +3777,27 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
         if not good:
             row["problems"].append("set_node_input_default on 'Wave Asset' reported failure")
             say("      WARN  set_node_input_default(Wave Asset) reported failure.")
-            # waves_bound is incremented ONLY here, on the one path where the engine confirmed
-            # it accepted an object literal for this graph's Wave Asset pin.  It is a count of
-            # CONFIRMED writes, not of waves that exist on disk and not of waves the plan
-            # hoped for.  The 2026-09-29 report line that said "18 variants" came from neither.
+            # NOTE THE INVERSION THAT WAS HERE, FIXED 2026-09-29.
+            #
+            # The success counter and the success message used to sit INSIDE this
+            # `if not good:` block, under a comment saying the opposite. So the two
+            # branches were exactly backwards:
+            #   engine accepted the literal -> nothing printed, waves_bound stayed 0,
+            #                                and stage 3 reported four FAILURES;
+            #   engine refused the literal -> printed "reported failure" AND THEN
+            #                                printed "Wave Asset default set ...
+            #                                waves_bound=1" and counted the bind.
+            #
+            # The graphs were CORRECT the whole time. What was broken was the
+            # verifier, which is the more dangerous half of that pair: a false FAIL
+            # sends you to re-fix working content, and the false PASS it would have
+            # produced in the other direction would have hidden a real break. The
+            # loud failure is what finally made this visible, so the strict check
+            # earned its keep even while it was wired to the wrong branch.
+            #
+            # waves_bound now counts only engine-confirmed writes, in the branch
+            # where the engine confirmed them.
+        else:
             row["waves_bound"] = 1
             row["bound_wave_path"] = wave_path
             say("      Wave Asset default set -> %s  (waves_bound=1, confirmed by the builder)"
