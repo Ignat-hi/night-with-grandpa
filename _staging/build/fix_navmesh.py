@@ -204,21 +204,156 @@ This session.  Nothing assumed; several obvious names are absent or renamed in
     The script probes this anyway and fails loudly rather than assuming.
 
   Editor plumbing
-    unreal.LevelEditorSubsystem.load_level(asset_path)     LevelEditorSubsystem.h:166-167
-    unreal.LevelEditorSubsystem.save_current_level()      LevelEditorSubsystem.h:173-174
-    unreal.EditorActorSubsystem.get_all_level_actors()    EditorActorSubsystem.h:166
-    unreal.UnrealEditorSubsystem.get_editor_world()       UnrealEditorSubsystem.h:49
-    Subsystems are fetched with unreal.get_editor_subsystem(...) per the 5.2+
-    deprecation note at PyUtil.cpp:805.
-    unreal.EditorLevelLibrary.get_all_level_actors() also exists but is
-    UE_DEPRECATED(5.0) (EditorLevelLibrary.h:93-95); used only as a fallback.
+    *** NONE of the four calls below is legal as written.  All four are
+    *** non-static UFUNCTIONs, so they need an INSTANCE.  See "THE
+    *** UNBOUND-DESCRIPTOR TRAP" below before copying any of this.
+    unreal.LevelEditorSubsystem    -> UEditorSubsystem, LevelEditorSubsystem.h:37
+        load_level(asset_path)                 LevelEditorSubsystem.h:166-167
+        save_current_level()                   LevelEditorSubsystem.h:173-174
+    unreal.EditorActorSubsystem    -> UEditorSubsystem, EditorActorSubsystem.h:48-49
+        get_all_level_actors()                 EditorActorSubsystem.h:165-166
+    unreal.UnrealEditorSubsystem   -> UEditorSubsystem, UnrealEditorSubsystem.h:16-17
+        get_editor_world()                     UnrealEditorSubsystem.h:48-49
+    The CORRECT form for all four, and the only one this script uses:
+        LES = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+        LES.load_level("/Game/GrandpaNight/Maps/L_ParkNight")
+    unreal.get_editor_subsystem is registered on the unreal module at
+    PythonScriptPlugin/Private/PyEditor.cpp:206, returns
+    Optional[_EditorSubsystemTypeVar] and hands back
+    GEditor->GetEditorSubsystemBase(Class) (:195).  The alternative it replaces is
+    CONSTRUCTING the subsystem yourself -- unreal.LevelEditorSubsystem() -- which
+    has emitted a DeprecationWarning since UE 5.2:
+        PyUtil.cpp:802-805
+            else if (InObjClass->IsChildOf<UEditorSubsystem>())
+                // Starting with UE 5.2, generates a warning/deprecation message.
+                SetPythonWarning(PyExc_DeprecationWarning, ..., TEXT("Creating an instance of an Editor subsystem has been deprecated since UE 5.2 ... Use 'unreal.get_editor_subsystem(unreal.%s)' ..."));
+    That deprecation note is the reason for the accessor, but it is NOT the bug
+    this script hit: the bug was reading a METHOD off the class, which is a
+    different and harder failure. See the trap section below.
+    CONTRAST, so the distinction is not folklore: these ARE legal unbound, and
+    this script calls them that way --
+        unreal.SystemLibrary.execute_console_command(world, cmd)
+            KismetSystemLibrary.h:604, `static`, so PyWrapperObject.cpp:1835
+            sets METH_CLASS and PyMethodWithClosure.cpp:703 self-binds it;
+        unreal.NavigationSystemV1.project_point_to_navigation(...)
+            NavigationSystem.h:505-506, `static` on the same grounds;
+        unreal.EditorLevelLibrary.get_all_level_actors()
+            EditorLevelLibrary.h:94-95, `static`, and UE_DEPRECATED(5.0);
+            used only as a fallback in all_actors().
     actor.get_actor_bounds(only_colliding, include_from_child=False)
         -> (origin, box_extent)                            Actor.h:1610-1611
     actor.set_actor_transform(transform, sweep, teleport)  Actor.h:1798-1799
         K2_SetActorTransform, one atomic call for location AND scale.  NB this is
         the unreal.Actor method, NOT the MCP set_actor_transform tool, which
         treats OMITTED fields as IDENTITY (AGENTS.md 2.5).  A COMPLETE FTransform
-        is always passed here for exactly that reason.
+        is         always passed here for exactly that reason.
+
+================================================================================ THE UNBOUND-DESCRIPTOR TRAP -- WHY probe() USED TO CRASH
+-------------------------------------------------------------------------------
+THE FAILURE THIS SCRIPT DIED WITH, before it ever touched a level:
+
+    TypeError: descriptor 'load_level' requires a 'LevelEditorSubsystem' object
+    but received a 'str'
+
+That TypeError is emitted by the ENGINE, and this is its exact source.  It is
+not a Python 3 unbound-method message; it is UE's own descriptor, and the
+message text is the fingerprint that tells you which of the two descriptor
+kinds you hit.
+
+  1. EVERY exported UFUNCTION is installed in its type's dict as an
+     FPyMethodWithClosure descriptor, with NO static special case:
+       PyWrapperObject.cpp:1970
+           FPyObjectPtr MethodDesc = ... FPyMethodWithClosureDef::NewMethodDescriptor(PyType, &FuncDef->PyMethod);
+  2. The three shapes that call decides between are at
+       PyMethodWithClosure.cpp:133-161  NewMethodDescriptor
+         :137-146  METH_CLASS  -> FPyMethodWithClosureDescrObject::NewClassMethod
+         :147-154  METH_STATIC -> PyStaticMethod_New (DEAD CODE for UFUNCTIONs --
+                   nothing in the plugin ever sets METH_STATIC; see item 3)
+         :155-158  otherwise   -> FPyMethodWithClosureDescrObject::NewMethod
+  3. METH_CLASS is set if and only if the UFUNCTION is `static`:
+       PyWrapperObject.cpp:1833-1841
+           if (Func->HasAnyFunctionFlags(FUNC_Static)) {
+               ...MethodFlags |= METH_CLASS;              // :1835
+               ...CallClassMethodWithArgs_Impl           // :1836
+           } else {
+               ...CallMethodWithArgs_Impl                 // :1840
+           }
+  4. The two descriptors behave completely differently on CLASS access.
+
+     STATIC UFUNCTION -- classmethod descriptor.  DescrGet BINDS the class:
+       PyMethodWithClosure.cpp:703
+           return (PyObject*)FPyCFunctionWithClosureObject::New(InSelf->MethodDef, Type, nullptr);
+       and its Call validates arg 0 as a CLASS (:661 PyType_Check, :667
+       PyType_IsSubtype).  Because DescrGet already bound it, you never supply
+       that class yourself:
+           unreal.SystemLibrary.execute_console_command(world, "RebuildNavigation")
+       is legal, and so is unreal.NavigationSystemV1.project_point_to_navigation(...).
+
+     NON-STATIC UFUNCTION -- method descriptor.  DescrGet returns THE DESCRIPTOR
+       ITSELF when the attribute is read off the class:
+       PyMethodWithClosure.cpp:584-589
+           static PyObject* DescrGet(FPyMethodWithClosureDescrObject* InSelf, PyObject* InObj, PyObject* InType)
+           {
+               if (!InObj) { Py_INCREF(InSelf); return (PyObject*)InSelf; }
+       and its Call then takes InArgs[0] as `self` and type-checks it:
+       PyMethodWithClosure.cpp:573-578
+           PyObject* Self = PyTuple_GET_ITEM(InArgs, 0);
+           if (PyObject_IsSubclass((PyObject*)Py_TYPE(Self), (PyObject*)InSelf->OwnerType) != 1)
+           {
+               PyErr_Format(PyExc_TypeError, "descriptor '%s' requires a '%s' object but received a '%s'", ...);   // :576
+
+  `getattr(unreal.LevelEditorSubsystem, "load_level")` therefore yields a
+  `methodwithclosure_descriptor` (PyMethodWithClosure.cpp:604), NOT a callable
+  method.  Calling it with the asset path put a `str` where `self` belongs and
+  produced line :576 verbatim.  LevelEditorSubsystem.h:166-167 declares
+      UFUNCTION(BlueprintCallable, ...) UE_API bool LoadLevel(const FString&);
+  with no `static`, so it is the second kind.  Same for SaveCurrentLevel (:173-174),
+  UEditorActorSubsystem::GetAllLevelActors (EditorActorSubsystem.h:165-166) and
+  UUnrealEditorSubsystem::GetEditorWorld (UnrealEditorSubsystem.h:48-49).  The
+  A/B control is one file away: EditorLevelLibrary.h:94-95 declares
+      UFUNCTION(BlueprintCallable, meta = (DeprecatedFunction, ...))
+      static EDITORSCRIPTINGUTILITIES_API TArray<AActor*> GetAllLevelActors();
+  which is why the EditorLevelLibrary fallback at all_actors() was never the
+  thing that broke.
+
+  THE FIX, and the shape that stops it recurring.  probe() used to hand back
+  whatever the dotted path resolved to, so `getattr(cls, method)` silently
+  produced an unbound descriptor and the error only appeared at the call site,
+  several stages later.  probe() now takes an explicit `kind` and the caller
+  has to say which of the three it wants:
+
+      kind="class"     the class object, e.g. unreal.Vector to call as a ctor.
+                       (GetDefaultObject is the one real way to use a
+                       PyWrapperClass as a value: PyWrapperObject.cpp:1117
+                       `get_default_object(cls: Type[_T]) -> _T` is METH_CLASS,
+                       so it self-binds exactly like a static UFUNCTION.)
+      kind="static"    a member reached off a class, only legal when the engine
+                       built a classmethod descriptor for it.  probe() verifies
+                       that by descriptor type and refuses otherwise.
+      kind="subsystem" an INSTANCE, fetched with unreal.get_editor_subsystem
+                       (PyEditor.cpp:177-202, registered at :206 as
+                       "get_editor_subsystem(subsystem : Union[Class, ...]) ->
+                       Optional[...]").  It nativises the argument against
+                       UEditorSubsystem::StaticClass() at :187 and returns
+                       GEditor->GetEditorSubsystemBase(Class) at :195, or None.
+      kind="attr"      anything else -- enum members, plain data.
+
+  bind_member() then refuses to hand back a `methodwithclosure_descriptor` at
+  all, so an unbound instance-method call cannot survive to the call site even
+  if a future edit forgets the kind.  The failure is raised at CAPABILITY
+  PROBE time, naming the engine lines, instead of as a TypeError three stages
+  into a level loop.
+
+  WHERE LevelEditorSubsystem.h LIVES.  Editor/LevelEditor/Public/, NOT
+  Editor/UnrealEd/Public/Subsystems/.  A search restricted to the latter
+  directory returns nothing and the subsystem looks nonexistent; that mistake
+  has already been made once in this project.  Its UCLASS is
+  UCLASS(MinimalAPI) (LevelEditorSubsystem.h:37) with no BlueprintType, and it
+  is exported anyway through the SECOND half of the OR in
+  PyGenUtil.cpp:1769-1771
+      return InClass->GetOuter()->IsA<UPackage>() && (IsScriptExposedClass(InClass) || HasScriptExposedFields(InClass));
+  where HasScriptExposedFields (:1627-1636) is satisfied by any single
+  BlueprintCallable member (:1615-1624).  probe() still checks at run time.
 
   C++ ladder this script mirrors, so the two agree
     GrandpaNightGameMode.h:523   ThreatSpawnNavSnapRadius = 200.0f
@@ -980,19 +1115,197 @@ def require_editor():
     return U
 
 
-def probe(name, *dotted):
+def _is_class(obj):
+    """True for a UE wrapped type.
+
+    Two independent tests, because relying on either alone is a bet on engine
+    internals.  `isinstance(obj, type)` holds today because no generated type sets
+    a custom metaclass (the only tp_base = &PyType_Type in the plugin is the
+    ENUM type, PyWrapperEnum.cpp:642).  `hasattr(obj, "static_class")` is the
+    belt: every generated class carries it, and it is a METH_NOARGS|METH_CLASS
+    member precisely so it can be called on the class (PyWrapperObject.cpp:1118,
+    "static_class(cls) -> Class").  An INSTANCE has no `static_class`, so the
+    second test also keeps this from accepting an instance.
+    """
+    return isinstance(obj, type) or hasattr(obj, "static_class")
+
+
+def descr_kind(obj):
+    """Classify a member reached off a UE wrapped class or instance.
+
+    The three tp_names this discriminates on are distinct in the engine, which
+    is what makes the test exact rather than heuristic:
+      PyMethodWithClosure.cpp:479  "builtin_function_or_method_with_closure"
+          FPyCFunctionWithClosureObject -- a BOUND callable.  Both DescrGet
+          paths that bind land here (:598 for an instance member, :703 for a
+          classmethod/staticmethod), so this is what a correct call site holds.
+      PyMethodWithClosure.cpp:604  "methodwithclosure_descriptor"
+          FPyMethodWithClosureDescrObject::NewMethod.  Reading it off the CLASS
+          returns the descriptor itself (:584-589) and calling it with anything
+          that is not an instance raises at :576.  NOT callable unbound. REFUSED.
+      PyMethodWithClosure.cpp:709  "classmethodwithclosure_descriptor"
+          FPyMethodWithClosureDescrObject::NewClassMethod.  Present in the type
+          dict, but DescrGet (:677-704) REPLACES it with a bound
+          FPyCFunctionWithClosureObject, so a caller normally never sees this.
+
+    Returns "instance-method", "static-method", "bound-method" or "plain".
+    """
+    tn = getattr(type(obj), "__name__", "")
+    if tn == "methodwithclosure_descriptor":
+        return "instance-method"
+    if tn == "classmethodwithclosure_descriptor":
+        return "static-method"
+    if tn == "builtin_function_or_method_with_closure":
+        return "bound-method"
+    if getattr(obj, "__self__", None) is not None:
+        # `__self__` is a getset on the bound object (PyMethodWithClosure.cpp:473),
+        # so this catches any other callable the binding produces.
+        return "bound-method"
+    return "plain"
+
+
+def bind_member(holder, name, path, expect="any"):
+    """Return a member of `holder` that is SAFE TO CALL, or raise NavFixError.
+
+    This is the choke point that makes the descriptor TypeError unreachable.
+    `holder` is a UE wrapped CLASS or INSTANCE; `name` is the python member name;
+    `expect` is "static" (must be a classmethod descriptor, i.e. a static
+    UFUNCTION), "instance" (must already be bound, i.e. holder was an instance)
+    or "any".
+
+    Why the shapes differ, from the engine:
+      * `static` UFUNCTION  -> PyWrapperObject.cpp:1835 sets METH_CLASS ->
+        NewMethodDescriptor takes the METH_CLASS branch
+        (PyMethodWithClosure.cpp:137-146) and DescrGet binds the class (:703).
+        Legal to call off the class.
+      * non-static UFUNCTION -> no METH_CLASS (PyWrapperObject.cpp:1838-1841) ->
+        NewMethodDescriptor falls to :155-158, and DescrGet on the class returns
+        the bare descriptor (:584-589).  Calling it raises at
+        PyMethodWithClosure.cpp:576.
+
+    Reading it off the class and calling it with the asset path put a `str`
+    where `self` belongs and produced that TypeError three stages into a level
+    loop.  This function refuses to return such a value at all."""
+    if not hasattr(holder, name):
+        raise NavFixError(
+            "%s: the member does not exist.  Check the engine citation in the "
+            "CAPABILITY REPORT before trying a different spelling -- several "
+            "obvious names do not exist in 5.8.3." % path)
+    fn = getattr(holder, name)
+    kind = descr_kind(fn)
+    if kind == "instance-method":
+        raise NavFixError(
+            "%s: %r resolved to an UNBOUND method descriptor, not a callable.  "
+            "That means the engine built a non-static UFUNCTION and it was read "
+            "off the CLASS.  Calling it raises, at PyMethodWithClosure.cpp:576, "
+            "\"descriptor '%s' requires a '%s' object but received a ...\" -- "
+            "because DescrGet returns the descriptor itself for a class access "
+            "(PyMethodWithClosure.cpp:584-589).  Use kind=\"subsystem\" in "
+            "probe() so an INSTANCE is fetched via unreal.get_editor_subsystem "
+            "(PyEditor.cpp:206) first."
+            % (path, name, name, _friendly(holder)))
+    if expect == "static" and kind not in ("static-method", "bound-method"):
+        raise NavFixError(
+            "%s: expected a static UFUNCTION (a classmethod descriptor) and got "
+            "a %s.  Static UFUNCTIONs are the ones PyWrapperObject.cpp:1835 "
+            "marks METH_CLASS; do not substitute a value that happens to work."
+            % (path, kind))
+    if expect == "instance" and kind == "plain" and not callable(fn):
+        raise NavFixError("%s: %r is not callable at all." % (path, name))
+    return fn
+
+
+def _friendly(holder):
+    return getattr(holder, "__name__", type(holder).__name__)
+
+
+def probe(name, *dotted, **kinds):
     """hasattr-probe a chain of unreal attributes.  Records OK/MISSING, returns None
     on absence, never raises.  A probe failure is a report line, not a traceback
-    (ingest_level_materials.py:1115-1131)."""
+    (ingest_level_materials.py:1115-1131).
+
+    `kind` states what the CALLER is going to do with the result, and is enforced
+    here rather than at the call site.  This is the fix for the TypeError that
+    killed this script on its first execution:
+
+        TypeError: descriptor 'load_level' requires a 'LevelEditorSubsystem'
+        object but received a 'str'
+
+    The old probe() returned whatever the dotted path resolved to, so
+    `getattr(unreal.LevelEditorSubsystem, "load_level")` handed back an UNBOUND
+    method descriptor and the TypeError only surfaced when it was finally
+    called, inside the per-level loop, long after the capability report had
+    said "OK".  The engine source for that behaviour, in full, is in the module
+    docstring under "THE UNBOUND-DESCRIPTOR TRAP"; the short version:
+
+      * a `static` UFUNCTION is installed with METH_CLASS
+        (PyWrapperObject.cpp:1835), so reading it off the class yields a
+        self-bound callable and an unbound call is LEGAL;
+      * a NON-static UFUNCTION is installed with no METH_CLASS
+        (PyWrapperObject.cpp:1838-1841), so reading it off the class yields the
+        raw descriptor (PyMethodWithClosure.cpp:584-589) and calling it with
+        anything that is not an instance raises at
+        PyMethodWithClosure.cpp:576.
+
+    KINDS:
+      "attr"       plain data -- enum members, type objects used as
+                   constructors.  No call-shape check.
+      "class"      the class object itself.  Checked with isinstance(_, type).
+      "static"     dotted path ends at a MEMBER of a class; it must be a
+                   classmethod descriptor (a static UFUNCTION).
+      "subsystem"  dotted path names a UEditorSubsystem class; an INSTANCE is
+                   fetched with unreal.get_editor_subsystem (PyEditor.cpp:206)
+                   and THAT is returned, so an unbound instance-method call is
+                   not even expressible.
+    """
+    kind = kinds.get("kind", "attr")
     obj = U
     walked = []
+    parent = U
     for part in dotted:
         walked.append(part)
         if not hasattr(obj, part):
             CAPS[name] = ("MISSING", "unreal." + ".".join(walked))
             return None
+        parent = obj            # the holder of `part`, needed by kind="static"
         obj = getattr(obj, part)
-    CAPS[name] = ("OK", "unreal." + ".".join(walked))
+    path = "unreal." + ".".join(walked)
+
+    if kind == "class":
+        if not _is_class(obj):
+            CAPS[name] = ("BADSHAPE", path + "  (expected a class)")
+            raise NavFixError(
+                "%s resolved to a %s, not a class.  A dotted path that ends in a "
+                "lower-case member name is a member, not a type." % (path, _friendly(obj)))
+    elif kind == "subsystem":
+        getter = probe("%s.get_editor_subsystem" % name, "get_editor_subsystem")
+        if getter is None:
+            CAPS[name] = ("MISSING", path + "  (and unreal.get_editor_subsystem)")
+            raise NavFixError(
+                "unreal.get_editor_subsystem is absent, so %s cannot be turned "
+                "into an instance.  It is registered at PyEditor.cpp:206 and "
+                "returns Optional[...] from GEditor->GetEditorSubsystemBase at "
+                ":195.  This is the accessor that replaces the unbound-class "
+                "call; do not work around it by calling the class." % path)
+        inst = getter(obj)
+        if inst is None or not hasattr(inst, "get_class"):
+            CAPS[name] = ("NONE", path)
+            raise NavFixError(
+                "unreal.get_editor_subsystem(%s) returned None -- the subsystem "
+                "is not registered in this editor instance (PyEditor.cpp:195-201 "
+                "returns None when GEditor has no such base).  Not an API-shape "
+                "problem; a subsystem the editor did not create." % path)
+        CAPS[name] = ("OK", "%s  ->  INSTANCE via get_editor_subsystem" % path)
+        return inst
+    elif kind == "static":
+        # `parent` is the CLASS and walked[-1] is the member read off it.  A
+        # classmember that resolves to a plain instance-method descriptor is
+        # refused here rather than three stages later.
+        bind_member(parent, walked[-1], path, expect="static")
+        CAPS[name] = ("OK", path + "  (static UFUNCTION, classmethod descriptor)")
+        return obj
+
+    CAPS[name] = ("OK", path)
     return obj
 
 
@@ -1015,7 +1328,7 @@ def enum_of(holder_name, *candidates):
     dir().  ingest_level_materials.py:1146-1185.  The normalised pass is what
     survives a 5.x rename, because a hardcoded list can only ever be right for
     the build it was written against."""
-    holder = probe(holder_name, holder_name)
+    holder = probe(holder_name, holder_name, kind="class")
     need(holder_name, holder)
     for c in candidates:
         if hasattr(holder, c):
@@ -1066,32 +1379,61 @@ def probe_capabilities():
     say("CAPABILITY REPORT  (every name below was read out of the engine source)")
     cap = {
         "LevelEditorSubsystem":
-            "LevelEditorSubsystem.h:166 LoadLevel / :174 SaveCurrentLevel (UFUNCTION)",
+            "Editor/LevelEditor/Public/LevelEditorSubsystem.h -- NOT under "
+            "UnrealEd/Public/Subsystems/.  UCLASS(MinimalAPI) at :37, no "
+            "BlueprintType, exported anyway via the second half of the OR at "
+            "PyGenUtil.cpp:1771.  :166-167 LoadLevel / :173-174 SaveCurrentLevel, "
+            "BOTH non-static UFUNCTIONs, so BOTH need an instance.",
         "EditorActorSubsystem":
-            "EditorActorSubsystem.h:166 GetAllLevelActors (UFUNCTION)",
+            "Editor/UnrealEd/Public/Subsystems/EditorActorSubsystem.h:48-49 "
+            "UCLASS(MinimalAPI); :165-166 GetAllLevelActors, a NON-static "
+            "UFUNCTION, so it needs an instance.",
         "UnrealEditorSubsystem":
-            "UnrealEditorSubsystem.h:49 GetEditorWorld (UFUNCTION)",
+            "Editor/UnrealEd/Public/Subsystems/UnrealEditorSubsystem.h:16-17 "
+            "UCLASS(MinimalAPI); :48-49 GetEditorWorld, a NON-static UFUNCTION, "
+            "so it needs an instance.",
+        "get_editor_subsystem":
+            "PythonScriptPlugin/Private/PyEditor.cpp:206, registered on the "
+            "unreal module as \"get_editor_subsystem(subsystem : "
+            "Union[Class, type[...]]) -> Optional[...]\".  Nativises the "
+            "argument against UEditorSubsystem::StaticClass() at :187 and "
+            "returns GEditor->GetEditorSubsystemBase(Class) at :195.  THIS IS "
+            "WHAT SUPPLIES `self` for the three subsystems above.",
+        "THE UNBOUND-DESCRIPTOR RULE":
+            "PyWrapperObject.cpp:1833-1841 sets METH_CLASS iff the UFUNCTION is "
+            "`static`, and nothing else.  METH_CLASS descriptors self-bind on "
+            "class access (PyMethodWithClosure.cpp:703) so an unbound call is "
+            "legal; non-static ones return the bare descriptor "
+            "(PyMethodWithClosure.cpp:584-589) and calling one raises at "
+            "PyMethodWithClosure.cpp:576.  probe(kind=...) and bind_member() "
+            "enforce this instead of letting it surface three stages later.",
         "NavigationSystemV1.project_point_to_navigation":
             "NavigationSystem.h:505-506 K2_ProjectPointToNavigation, ScriptName="
-            "ProjectPointToNavigation.  UNavigationSystemBlueprintLibrary DOES NOT "
-            "EXIST in 5.8.3 -- zero files in the whole Engine tree.",
+            "ProjectPointToNavigation.  It IS `static` (the `static` keyword is "
+            "on :506), so METH_CLASS applies and the class-bound call is legal.  "
+            "UNavigationSystemBlueprintLibrary DOES NOT EXIST in 5.8.3 -- zero "
+            "files in the whole Engine tree.",
         "NavigationSystemV1.build":
-            "DELIBERATELY NOT PROBED.  UNavigationSystemV1::Build() is "
-            "NavigationSystem.h:1072 and is NOT a UFUNCTION, so it is not callable "
-            "from Python.  The reachable path is the console command "
-            "RebuildNavigation (NavigationSystem.cpp:5659-5662) via "
+            "DELIBERATELY NOT CALLED.  UNavigationSystemV1::Build() is "
+            "NavigationSystem.h:1072 and is NOT a UFUNCTION, so it is not "
+            "reachable from Python by either call shape.  The reachable path is "
+            "the console command RebuildNavigation "
+            "(NavigationSystem.cpp:5659-5662) via "
             "UKismetSystemLibrary::ExecuteConsoleCommand (KismetSystemLibrary.h:604).",
         "SystemLibrary.execute_console_command":
             "KismetSystemLibrary.h:604, python-named by "
-            "UCLASS(meta=(ScriptName=\"SystemLibrary\")) at :101.  TWO ARGS ONLY -- "
-            "see Saved/nav_rebuild.json for the three-arg failure.",
+            "UCLASS(meta=(ScriptName=\"SystemLibrary\")) at :101.  A `static` "
+            "UFUNCTION, hence METH_CLASS, hence legal off the class.  TWO ARGS "
+            "ONLY -- see Saved/nav_rebuild.json for the three-arg failure.",
         "RuntimeGenerationType.DYNAMIC":
-            "NavigationData.h:581-583 (UPROPERTY) and :522-533 (UENUM).  Member name "
-            "is PythonizeName(EntryName, Upper) = DYNAMIC (PyGenUtil.cpp:3161).",
+            "NavigationData.h:581-583 (UPROPERTY) and :522-533 (UENUM).  Member "
+            "name is PythonizeName(EntryName, Upper) = DYNAMIC "
+            "(PyGenUtil.cpp:3161).",
         "Actor.set_actor_transform":
-            "Actor.h:1798-1799 K2_SetActorTransform.  Atomic for location AND scale.  "
-            "This is the unreal.Actor method, NOT the MCP set_actor_transform tool "
-            "which treats omitted fields as identity (AGENTS.md 2.5).",
+            "Actor.h:1798-1799 K2_SetActorTransform.  Atomic for location AND "
+            "scale.  This is the unreal.Actor method, NOT the MCP "
+            "set_actor_transform tool which treats omitted fields as identity "
+            "(AGENTS.md 2.5).",
         "Actor.get_actor_bounds":
             "Actor.h:1610-1611 GetActorBounds -> (origin, box_extent).",
     }
@@ -1100,20 +1442,29 @@ def probe_capabilities():
         say("  %-46s %s" % (k, v))
     say("")
 
-    sub = need("EditorActorSubsystem", probe("EditorActorSubsystem", "EditorActorSubsystem"))
-    les = need("LevelEditorSubsystem", probe("LevelEditorSubsystem", "LevelEditorSubsystem"))
-    ues = need("UnrealEditorSubsystem", probe("UnrealEditorSubsystem", "UnrealEditorSubsystem"))
-    need("NavigationSystemV1", probe("NavigationSystemV1", "NavigationSystemV1"))
+    # kind="subsystem" hands back INSTANCES.  Every one of the three below is a
+    # non-static UFUNCTION, so probing the class and calling a method off it is
+    # exactly the unbound-descriptor TypeError this script used to die with.
+    sub = need("EditorActorSubsystem instance",
+               probe("EditorActorSubsystem", "EditorActorSubsystem", kind="subsystem"))
+    les = need("LevelEditorSubsystem instance",
+               probe("LevelEditorSubsystem", "LevelEditorSubsystem", kind="subsystem"))
+    ues = need("UnrealEditorSubsystem instance",
+               probe("UnrealEditorSubsystem", "UnrealEditorSubsystem", kind="subsystem"))
+    need("NavigationSystemV1", probe("NavigationSystemV1", "NavigationSystemV1",
+                                     kind="class"))
     proj = need("NavigationSystemV1.project_point_to_navigation",
-                probe("proj", "NavigationSystemV1", "project_point_to_navigation"))
-    cons = probe("cons", "SystemLibrary", "execute_console_command")
+                probe("proj", "NavigationSystemV1", "project_point_to_navigation",
+                      kind="static"))
+    cons = probe("cons", "SystemLibrary", "execute_console_command", kind="static")
     if cons is None:
         cons = need("KismetSystemLibrary.execute_console_command",
-                    probe("cons2", "KismetSystemLibrary", "execute_console_command"))
+                    probe("cons2", "KismetSystemLibrary", "execute_console_command",
+                          kind="static"))
     rgt = enum_of("RuntimeGenerationType", "DYNAMIC", "Dynamic", "dynamic")
-    v = need("Vector", probe("Vector", "Vector"))
-    tr = need("Transform", probe("Transform", "Transform"))
-    rot = need("Rotator", probe("Rotator", "Rotator"))
+    v = need("Vector", probe("Vector", "Vector", kind="class"))
+    tr = need("Transform", probe("Transform", "Transform", kind="class"))
+    rot = need("Rotator", probe("Rotator", "Rotator", kind="class"))
 
     say("  probe EditorActorSubsystem            %s" % (CAPS.get("EditorActorSubsystem"),))
     say("  probe LevelEditorSubsystem            %s" % (CAPS.get("LevelEditorSubsystem"),))
@@ -1125,6 +1476,29 @@ def probe_capabilities():
     say("  probe RuntimeGenerationType.DYNAMIC   OK  value=%r" % (rgt,))
     say("")
 
+    # Bind every method ONCE, here, against an instance or against a class whose
+    # member the engine marked METH_CLASS.  bind_member() raises on an unbound
+    # instance descriptor, so by the time the level loop starts there is no
+    # possible unbound-class call left to make.
+    get_all_level_actors = bind_member(sub, "get_all_level_actors",
+                                       "unreal.EditorActorSubsystem."
+                                       "get_all_level_actors (EditorActorSubsystem.h:165-166)",
+                                       expect="instance")
+    load_level = bind_member(les, "load_level",
+                             "unreal.LevelEditorSubsystem.load_level "
+                             "(LevelEditorSubsystem.h:166-167)", expect="instance")
+    save_current_level = bind_member(les, "save_current_level",
+                                     "unreal.LevelEditorSubsystem.save_current_level "
+                                     "(LevelEditorSubsystem.h:173-174)", expect="instance")
+    get_editor_world = bind_member(ues, "get_editor_world",
+                                   "unreal.UnrealEditorSubsystem.get_editor_world "
+                                   "(UnrealEditorSubsystem.h:48-49)", expect="instance")
+    say("  bound 4 instance methods against subsystem INSTANCES: %s"
+        % ", ".join(descr_kind(f) for f in
+                    (get_all_level_actors, load_level, save_current_level,
+                     get_editor_world)))
+    say("")
+
     # Refuse to guess if the nav system exposes a build() -- it must not, and if a
     # future build adds one the console path is still what this script uses.
     if hasattr(U.NavigationSystemV1, "build"):
@@ -1134,10 +1508,10 @@ def probe_capabilities():
              "using the same entry point keeps the log line and the fix identical.")
 
     return {
-        "actor_sub": need("get_all_level_actors", getattr(sub, "get_all_level_actors")),
-        "load_level": need("load_level", getattr(les, "load_level")),
-        "save_level": need("save_current_level", getattr(les, "save_current_level")),
-        "editor_world": need("get_editor_world", getattr(ues, "get_editor_world")),
+        "actor_sub": get_all_level_actors,
+        "load_level": load_level,
+        "save_level": save_current_level,
+        "editor_world": get_editor_world,
         "project": proj,
         "console": cons,
         "dynamic": rgt,
@@ -1153,14 +1527,29 @@ def get_editor_world(api):
 
 def all_actors(api):
     """EditorActorSubsystem first; EditorLevelLibrary only as a fallback, because
-    it is UE_DEPRECATED(5.0) (EditorLevelLibrary.h:93-95)."""
+    it is UE_DEPRECATED(5.0) (EditorLevelLibrary.h:93-95).
+
+    The two routes differ in CALL SHAPE as well as in age, which is the whole
+    reason the fallback is kept behind a shape check rather than used
+    interchangeably with the primary:
+      * UEditorActorSubsystem::GetAllLevelActors (EditorActorSubsystem.h:165-166)
+        is a NON-static UFUNCTION, so it is only reachable on an INSTANCE --
+        api["actor_sub"] is already bound to one.
+      * UEditorLevelLibrary::GetAllLevelActors (EditorLevelLibrary.h:94-95) is
+        declared `static`, so PyWrapperObject.cpp:1835 marks it METH_CLASS and
+        reading it off the class self-binds (PyMethodWithClosure.cpp:703).  That
+        is legal, and bind_member(expect="static") proves it at run time
+        instead of assuming it."""
     try:
         return list(api["actor_sub"]())
     except Exception as exc:
         warn("EditorActorSubsystem.get_all_level_actors() failed (%s); falling back "
              "to the deprecated unreal.EditorLevelLibrary" % exc)
-        lib = need("EditorLevelLibrary", probe("ell", "EditorLevelLibrary"))
-        return list(lib.get_all_level_actors())
+        lib = need("EditorLevelLibrary", probe("ell", "EditorLevelLibrary", kind="class"))
+        return list(bind_member(lib, "get_all_level_actors",
+                                "unreal.EditorLevelLibrary.get_all_level_actors "
+                                "(EditorLevelLibrary.h:94-95, static)",
+                                expect="static")())
 
 
 def find_actor(actors, predicate, what, level_name):

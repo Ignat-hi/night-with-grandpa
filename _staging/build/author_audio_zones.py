@@ -102,41 +102,179 @@ Not assumed, not carried over from setup_metasound.py (see the RETRACTIONS block
         Python.  The graphs in stage 3 are REAL, not deferred.  This is the single most
         important finding in this file.
 
-  5. THE BUILDER PIPELINE, all UFUNCTION(BlueprintCallable), all in MetasoundBuilderBase.h:
+  5b. THE BUILDER PIPELINE, and the argument shape that crashed stage 3.
+
+      THE SIGNATURE, verbatim (MetasoundBuilderSubsystem.h:181-189):
+          UFUNCTION(BlueprintCallable, Category = "Audio|MetaSound|Builder",
+                    meta = (ExpandEnumAsExecs = "OutResult"))
+          UMetaSoundSourceBuilder* CreateSourceBuilder(
+              FName BuilderName,                                   // :183
+              FMetaSoundBuilderNodeOutputHandle& OnPlayNodeOutput,  // :184
+              FMetaSoundBuilderNodeInputHandle&  OnFinishedNodeInput,// :185
+              TArray<FMetaSoundBuilderNodeInputHandle>& AudioOutNodeInputs, // :186
+              EMetaSoundBuilderResult& OutResult,                   // :187
+              EMetaSoundOutputAudioFormat OutputFormat = EMetaSoundOutputAudioFormat::Mono, // :188
+              bool bIsOneShot = true);                             // :189
+
+      WHY THE OLD CALL `create_src(builder_name, not m["one_shot"])` DIED, and why
+      the error named `output_format` when the author believed it had passed
+      `b_is_one_shot`.  POSITIONAL ARGUMENT 2 IS NOT bIsOneShot.  Four of the
+      seven parameters are non-const references, and a non-const reference is an
+      OUTPUT parameter, so it never appears in the Python input list at all:
+          PyUtil.cpp:584-591  IsInputParameter  -- excluded when
+                              (CPF_OutParm && !CPF_ConstParm) && !CPF_ReferenceParm
+          PyUtil.cpp:593-599  IsOutputParameter -- exactly that same test
+          PyGenUtil.cpp:1044-1057  ExtractFunctionParams splits on the two
+      Therefore the python-callable shape is THREE inputs and five returns:
+          create_source_builder(builder_name,
+                                output_format=<EMetaSoundOutputAudioFormat, default Mono>,
+                                b_is_one_shot=<bool, default True>)
+          -> (builder, on_play_out, on_finished_in, audio_out_inputs, out_result)
+      Passing a Python bool positionally therefore lands it on `output_format`,
+      which is why the conversion error named that parameter and nothing else.
+      The author WAS passing the one it complained about, one position too early.
+      The error is emitted by the engine and it names the PYTHON PARAMETER NAME,
+      which is exactly why the symptom reads the way it does:
+          PyWrapperObject.cpp:307-310
+              if (!PyConversion::NativizeProperty_InContainer(PyValue, ParamDef.ParamProp, FuncParams.GetMemory(), 0))
+                  PyUtil::SetPythonError(PyExc_TypeError, InErrorCtxt, *FString::Printf(
+                      TEXT("Failed to convert parameter '%s' when calling function '%s.%s' on '%s'"), ...));
+      i.e. "Failed to convert parameter 'output_format' when calling function
+      'UMetaSoundBuilderSubsystem.CreateSourceBuilder' on '<subsystem>'".  The
+      underlying nativization failure is PyConversion.cpp:613-627
+      (NativizeEnumEntry -> "Cannot nativize '<type>' as '<EnumType>'").  It was
+      an ARITY/POSITION bug -- not a value bug, and not an object-reference one.
+
+      THE VALUE, and why it is not passed at all.  `output_format`'s type is
+      `EMetaSoundOutputAudioFormat`, declared as a BARE UENUM:
+          MetaSoundEngine/Public/Interfaces/MetasoundOutputFormatInterfaces.h:15
+              UENUM()
+              enum class EMetaSoundOutputAudioFormat : uint8 { Mono, Stereo, Quad, ... };
+      No BlueprintType, no BlueprintGeneratedEnum.  Both export gates for an enum
+      are single tests with no OR clause, unlike a class:
+          PyGenUtil.cpp:1795-1798  bool ShouldExportEnum(const UEnum* InEnum)
+              { return InEnum->GetOuter()->IsA<UPackage>() && IsScriptExposedEnum(InEnum); }
+          PyGenUtil.cpp:1583-1601  bool IsScriptExposedEnum -- returns true only for
+              IsBlueprintGeneratedEnum (:1585) or the BlueprintType metadata (:1590)
+      and the on-demand wrapper is gated the same way:
+          PyConversion.cpp:597-611  EnsureWrappedBlueprintEnumType
+              { if (PyGenUtil::IsBlueprintGeneratedEnum(EnumType)) { ...generate... } }
+      so for this enum it is a no-op.  `unreal.MetasoundOutputAudioFormat` does
+      not exist and the value cannot be NAMED from Python.  Stated plainly
+      because the project's own record has this wrong in both directions: it is
+      NOT an object-reference problem, and the fix is NOT to substitute a value
+      that happens to be accepted.
+
+      THE CONTRAST, in the same signature, which is the whole proof: the OTHER
+      enum on this function is
+          MetasoundBuilderBase.h:116  UENUM(BlueprintType, meta = (DisplayName = "MetaSound Builder Result"))
+                                     enum class EMetaSoundBuilderResult : uint8 { Succeeded, Failed };
+      which IS exported by PyGenUtil.cpp:1590, so the OutResult out-param really
+      does come back pythonized in the return tuple and the trailing success flag
+      is real.  One enum on one function is reachable and one is not; the
+      difference is the UENUM macro, nothing else.
+
+      THE FIX.  Pass `b_is_one_shot` BY KEYWORD and omit `output_format`, so the
+      engine applies the C++ default it declares at :188 (Mono), which is what
+      all four families want anyway -- every wave in METASOUNDS is a single
+      mono SoundWave.  Omitting a defaulted parameter is legal:
+          PyGenUtil.cpp:1004-1007  a param is optional iff the UFunction carries
+              the UHT-emitted `CPP_Default_<Name>` metadata;
+          PyGenUtil.cpp:1117-1125  ParseMethodParameters accepts a NULL slot for
+              such a param and only raises "required argument '<name>' (pos N)
+              not found" for one with no default;
+          PyWrapperObject.cpp:372  ApplyParamDefaults writes those defaults into
+              the native params buffer before the call.
+      The script still PROBES for the enum and prints which of the two paths ran,
+      so a future build that exports it produces a louder, not a quieter, run.
+
+  5c. THE SUBSYSTEM ACCESSORS exist as module-level unreal functions, and which
+      one is correct depends on the BASE CLASS -- a distinction this stage got
+      wrong in a way that would have crashed immediately after the argument fix:
+        PythonScriptPlugin/Private/PyEditor.cpp:205  { "get_engine_subsystem", ... }
+        PythonScriptPlugin/Private/PyEditor.cpp:206  { "get_editor_subsystem", ... }
+      (:153/:180 are the arg parsers.)
+        PyEditor.cpp:160  GetEngineSubsystem  nativises the class against
+                          UEngineSubsystem::StaticClass()   (:168 GetEngineSubsystemBase)
+        PyEditor.cpp:187  GetEditorSubsystem  nativises the class against
+                          UEditorSubsystem::StaticClass()   (:195 GetEditorSubsystemBase)
+      and both raise `TypeError: Parameter must be a 'Class' not '<name>'`
+      (PyEditor.cpp:162 / :189) when handed the wrong base.  The two MetaSound
+      subsystems are on OPPOSITE sides of that line:
+        MetasoundBuilderSubsystem.h:163-164  UCLASS(MinimalAPI, ...) UMetaSoundBuilderSubsystem
+                                             : public UEngineSubsystem   -> get_engine_subsystem
+        MetasoundEditorSubsystem.h:26-27    UCLASS(MinimalAPI, ...) UMetaSoundEditorSubsystem
+                                             : public UEditorSubsystem    -> get_EDITOR_subsystem
+      Calling get_engine_subsystem(MetaSoundEditorSubsystem) cannot reach
+      BuildToAsset.  That is a second, independent stage-3 crash that had never
+      been reached because the argument error fired first.
+
+  5d. The rest of the pipeline, all UFUNCTION(BlueprintCallable), all in
+      MetasoundBuilderBase.h:
         :178  AddNodeByClassName(ClassName, OutResult, MajorVersion=1) -> FMetaSoundNodeHandle
         :285  FindNodeInputByName(NodeHandle, InputName, OutResult)   -> NodeInputHandle
         :297  FindNodeOutputByName(NodeHandle, OutputName, OutResult) -> NodeOutputHandle
         :196  ConnectNodes(NodeOutputHandle, NodeInputHandle, OutResult)
         :511  SetNodeInputDefault(NodeInputHandle, Literal, OutResult)
         :353  GetRootGraphClassName() -> the FMetasoundFrontendClassName of the root graph
-        and in MetasoundBuilderSubsystem.h:
-        :181  CreateSourceBuilder(BuilderName, OnPlayNodeOutput, OnFinishedNodeInput,
-                                  AudioOutNodeInputs, OutResult, OutputFormat, bIsOneShot)
-              -- returns the builder AND the On Play trigger output handle, so the On Play node
-                 is created FOR us.  The graph does not need one added by hand.
+      and in MetasoundBuilderSubsystem.h:
+        :202  CreateBoolMetaSoundLiteral(bool Value, FName& DataType)
+        :208  CreateFloatMetaSoundLiteral(float Value, FName& DataType)
         :219  CreateObjectMetaSoundLiteral(UObject* Value) -> FMetasoundFrontendLiteral
-              -- takes the value only, no DataType, so the type comes from the object itself.
-              This is what makes "Wave Asset" settable from Python.
-     And the write-out, MetasoundEditor/Public/MetasoundEditorSubsystem.h:
+               -- takes the value only, no DataType, so the type comes from the
+                  object itself.  This is what makes "Wave Asset" settable.
+      NOTE on those literal overloads: FName& DataType is non-const, so by
+      PyUtil.cpp:593-599 it is an OUT param and does NOT appear in the Python
+      input list.  `create_float_meta_sound_literal(value)` is the correct shape,
+      and passing a second positional argument is the same class of bug as the
+      one above.  Every literal call below is written with the value alone.
+      And the write-out, MetasoundEditor/Public/MetasoundEditorSubsystem.h:
         :26   UCLASS(MinimalAPI, meta = (DisplayName = "MetaSound Editor Subsystem"))
-              -- again no BlueprintType, again BlueprintCallable members (:57 BuildToAsset,
-                 :71 FindOrBeginBuilding, :76 FindOrCreateGraphInputMetadata) => EXPORTED.
-        :57   BuildToAsset(InBuilder, Author, AssetName, PackagePath, OutResult, TemplateSoundWave)
-              -- builds a builder straight into a SAVED, PACKAGED asset.  This is why stage 3
-                 does not need AssetTools or a factory for MetaSounds.
-     MetasoundBuilderBase.h:575-579 notes BuildAndOverwriteMetaSound refuses to overwrite a
-     packaged asset and points at the EditorSubsystem instead -- which is the BuildToAsset path
-     taken here.  Do not use build_and_overwrite_meta_sound on a saved asset.
+              -- no BlueprintType, but BlueprintCallable members (:58 BuildToAsset,
+                 :72 FindOrBeginBuilding, :76 FindOrCreateGraphInputMetadata) so
+                 HasScriptExposedFields (PyGenUtil.cpp:1627-1636) exports it.
+        :57-64  BuildToAsset(InBuilder, Author, AssetName, PackagePath, OutResult,
+                             TemplateSoundWave = nullptr)
+              -- builds a builder straight into a SAVED, PACKAGED asset.  Same
+                 split as CreateSourceBuilder: FName/FString/FString in,
+                 TScriptInterface& and EMetaSoundBuilderResult& out, so the
+                 Python shape is
+                     build_to_asset(builder, author, asset_name, package_path)
+      MetasoundBuilderBase.h:575-579 notes BuildAndOverwriteMetaSound refuses to
+      overwrite a packaged asset and points at the EditorSubsystem instead --
+      which is the BuildToAsset path taken here.  Do not use
+      build_and_overwrite_meta_sound on a saved asset.
 
-  6. WHAT IS GENUINELY NOT EXPOSED, and is reported rather than crashed on:
-     EMetaSoundOutputAudioFormat is a bare `UENUM()` with no BlueprintType:
-       MetaSoundEngine/Public/Interfaces/MetasoundOutputFormatInterfaces.h:15
-           UENUM()
-           enum class EMetaSoundOutputAudioFormat : uint8 {
-     IsScriptExposedEnum (PyGenUtil.cpp:1583-1599) needs BlueprintType, so
-     `unreal.MetasoundOutputAudioFormat` does NOT exist and the output format cannot be named
-     from Python.  CreateSourceBuilder's default is Mono (:188), which is what all four
-     families want, so this is not a blocker -- but the script probes for the enum and says so.
+  5e. BuildToAsset IS NOT IDEMPOTENT, and that is the resumability fact for
+      stage 3.  It ends in an unconditional create:
+        MetasoundEditorSubsystem.cpp:71
+            NewMetaSound = IAssetTools::Get().CreateAsset(AssetName, PackagePath, &MetaSoundUClass, Factory);
+      IAssetTools::CreateAsset refuses a name that is already taken and returns
+      null, and there is no delete and no overwrite on this path.  So a re-run
+      after a PARTIAL stage 3 would fail on the families that already landed.
+      This script is NOT exposed to the EditorAssetLibrary.delete_asset resident
+      trap -- it calls no delete at all (stages 1 and 2 go through
+      load_or_create, which loads before it creates) -- but it IS exposed to
+      this one, and the fix is the same in spirit: probe the target path first,
+      and if a MetaSound is already there, REUSE and report it rather than call
+      CreateAsset again.  Deleting is not this file's to do: the only safe
+      removal is in the Content Browser, and `delete_asset` would leave the
+      object resident anyway.
+
+
+  6. WHAT IS GENUINELY NOT EXPOSED, and is reported rather than crashed on.
+      EMetaSoundOutputAudioFormat is a bare `UENUM()` with no BlueprintType
+      (MetasoundOutputFormatInterfaces.h:15), and `ShouldExportEnum`
+      (PyGenUtil.cpp:1795-1797) is a BARE IsScriptExposedEnum with no OR clause,
+      so `unreal.MetasoundOutputAudioFormat` does not exist and the output format
+      cannot be named from Python.  `EnsureWrappedBlueprintEnumType`
+      (PyConversion.cpp:597-611) cannot rescue it either: it generates a wrapper
+      only for `IsBlueprintGeneratedEnum`.  The full derivation, and the
+      BlueprintType control case on the same function signature, are in 5b.
+      CreateSourceBuilder's declared default is Mono (:188), which is what all
+      four families want, so this is not a blocker -- the script probes for the
+      enum, omits the argument when it is unnameable, and says which path ran.
+
 
   7. THE 8-CHANNEL CEILING IS A REGISTRY FACT, not just a USoundWave one:
        MetaSoundEngine/Private/MetasoundEngineNodesNames.cpp
@@ -270,10 +408,31 @@ Not assumed, not carried over from setup_metasound.py (see the RETRACTIONS block
       it was moved onto the EditorAssetLibrary methods above, which is sound.
 
 
- 11. IDEMPOTENCY.  EditorAssetLibrary.delete_asset leaves the object RESIDENT, so a following
-     create_asset refuses the same name.  Three separate ingest bugs came from this.  Nothing
-     here deletes and recreates: every asset is load-or-create, and every level actor is
-     looked up by tag before it is spawned.
+  11. IDEMPOTENCY, and the half-applied state left by the 2026-09-29 crash.
+      EditorAssetLibrary.delete_asset leaves the object RESIDENT, so a following
+      create_asset refuses the same name.  Three separate ingest bugs came from
+      this.  Nothing here deletes and recreates: every asset is load-or-create
+      (load_or_create, below), and every level actor is looked up by tag before
+      it is spawned.  So THIS trap is not reachable from this file.
+
+      THE STATE THAT RUN LEFT, which someone has to be able to read off the
+      ledger rather than infer: stage 1 created and saved 9 UReverbEffect and
+      stage 2 created and saved 4 USoundAttenuation -- 13 assets, all on disk --
+      then stage 3 raised on the CreateSourceBuilder argument shape (5b) and
+      stage 4 NEVER RAN.  So there are ZERO AAudioVolume actors in any level, the
+      reverbs are authored and nothing applies them, and 0 of the 4 MetaSound
+      families exist.  A re-run is therefore safe and is the fix: stages 1 and 2
+      report "reused" for all 13, stage 3 builds 4, stage 4 authors the 13 zones.
+      A re-run is NOT safe for MetaSounds that already exist, because
+      BuildToAsset ends in an unconditional IAssetTools::CreateAsset
+      (MetasoundEditorSubsystem.cpp:71, item 5e) -- so the MetaSound path
+      probes its target first and reuses instead of creating twice.  Today that
+      is moot: 0 of 4 exist.
+
+      stage0b_census() reads all of that back off the asset registry at the top
+      of a real run and prints it, so the next reader never has to reconstruct a
+      half-applied state from a stack trace.
+
 
  12. r.HDR is irrelevant to this file.  Nothing here touches a cvar.
 
@@ -1197,7 +1356,130 @@ def save_asset(obj):
            "does not exist on this build)"
 
 
+# --- STAGE 0b: what is ALREADY on disk ------------------------------------------------------
+#
+# The 2026-09-29 run left a half-applied state: stage 1 created and saved 9
+# UReverbEffect, stage 2 created and saved 4 USoundAttenuation, then stage 3
+# raised and stage 4 never ran, so ZERO AAudioVolume actors exist and the
+# reverbs are authored but nothing applies them.  A reader should not have to
+# reconstruct that from a stack trace, and a re-run should say out loud that it
+# found it rather than appearing to start from nothing.
+#
+# READ-ONLY.  does_asset_exist and load_asset only; this stage creates, saves
+# and deletes nothing.  It runs after require_editor() because it needs the asset
+# registry, and it is therefore NOT part of the standalone dry run -- the dry
+# run has no `unreal` and writes nothing, which is the whole contract of stage 0.
+
+def stage0b_census():
+    say("")
+    say("=" * 78)
+    say("STAGE 0b  CENSUS OF WHAT IS ALREADY ON DISK  (read-only; creates nothing)")
+    say("=" * 78)
+    eal = _library()
+    census = {"reverbs": [], "attenuations": [], "metasounds": []}
+    for label, directory, names in (("reverbs", D_REVERB, [r["name"] for r in REVERBS]),
+                                    ("attenuations", D_ATTEN,
+                                     [a["name"] for a in ATTENUATIONS]),
+                                    ("metasounds", D_META, [m["name"] for m in METASOUNDS])):
+        present = []
+        for n in names:
+            p = "%s/%s" % (directory, n)
+            try:
+                if eal.does_asset_exist(p):
+                    present.append(n)
+            except Exception as exc:
+                warn("does_asset_exist(%s) raised %s: %s" % (p, type(exc).__name__, exc))
+        census[label] = present
+        say("  %-14s %2d of %2d present%s"
+            % (label, len(present), len(names),
+               ("  -> " + ", ".join(present)) if present else ""))
+    RESULT["preflight"]["census"] = census
+
+    missing_meta = [m["name"] for m in METASOUNDS if m["name"] not in census["metasounds"]]
+    present_meta = [m["name"] for m in METASOUNDS if m["name"] in census["metasounds"]]
+    say("")
+    if present_meta and missing_meta:
+        note("PARTIAL stage-3 state found: %d MetaSound(s) already exist (%s) and %d do "
+             "not. BuildToAsset calls IAssetTools::CreateAsset unconditionally "
+             "(MetasoundEditorSubsystem.cpp:71) and refuses a taken name, so this run "
+             "will REUSE the existing %d and build the missing %d. The reused ones are "
+             "not counted as built, because this script cannot open an existing graph to "
+             "verify it."
+             % (len(present_meta), ", ".join(present_meta), len(missing_meta),
+                len(present_meta), len(missing_meta)))
+    say("  This run will %s.  EditorAssetLibrary.delete_asset is NOT reachable from this"
+        % ("REUSE all %d existing assets and author what is missing"
+           % (len(census["reverbs"]) + len(census["attenuations"])
+              + len(census["metasounds"])) if (census["reverbs"] or census["attenuations"]
+                                               or census["metasounds"])
+           else "author everything from scratch"))
+    say("  file: nothing here deletes, and load_or_create loads before it creates.")
+    return census
+
+
 # --- STAGE 1: reverb effects -----------------------------------------------------------------
+
+# The python name of the two bypass flags, and why.  UReverbEffect declares
+#   ReverbEffect.h:17-18  UPROPERTY(EditAnywhere, BlueprintReadWrite, ...) bool bBypassEarlyReflections;
+#   ReverbEffect.h:34-35  UPROPERTY(EditAnywhere, BlueprintReadWrite, ...) bool bBypassLateReflections;
+# and PyGenUtil::PythonizePropertyName strips a leading "b" from bool names
+# BEFORE lower-casing the rest:
+#   PyGenUtil.cpp:1957-1958
+#       // Strip the "b" prefix from bool names
+#       if (InName.Len() - NameOffset >= 2 && InName[NameOffset] == TEXT('b') && FChar::IsUpper(InName[NameOffset + 1]))
+#           { NameOffset += 1; continue; }
+#   PyGenUtil.cpp:1975  PythonizeName(InName.RightChop(NameOffset), Lower)
+# so the name is `bypass_early_reflections` / `bypass_late_reflections`.  The
+# previous code wrote the b-prefixed spelling, which is right for NEITHER
+# accessor:
+#   * set_editor_property resolves the name through
+#     FPyWrapperObjectMetaData::PythonProperties (PyWrapperObject.cpp:754), misses,
+#     falls through to the literal string (PyWrapperObject.cpp:1239), and
+#     FindPropertyByName fails -> "Failed to find property" (:771);
+#   * setattr finds no such generated attribute either.
+# Two failures per reverb asset x 9 assets = the 18 WARNs the 2026-09-29 run
+# produced.  A warning on every property of every run is how a log stops being
+# read, so this is fixed at the source rather than downgraded.
+BYPASS_PROPS = ("bypass_early_reflections", "bypass_late_reflections")
+
+
+def _set_bypass(obj, owner):
+    """Un-bypass both reflection stages on one UReverbEffect.
+
+    Two-phase on purpose.  set_editor_properties is ALL-OR-NOTHING: it resolves
+    every key first and returns on the first miss BEFORE writing anything
+    (PyWrapperObject.cpp:965-975).  So one probe call settles the question of
+    whether the names are real, and a second call either writes both or leaves
+    both untouched -- and a single per-run report line replaces two warnings per
+    asset.  Returns a short status string for the ledger and the stage-1 line.
+    """
+    payload = dict((k, False) for k in BYPASS_PROPS)
+    try:
+        obj.set_editor_properties(payload)
+        return "off (set_editor_properties)"
+    except Exception:
+        pass
+    missing = [k for k in BYPASS_PROPS if not hasattr(obj, k)]
+    if missing:
+        CAPS["ReverbEffect.bypass_props"] = (
+            "MISSING", "none of %s exist on the generated unreal.ReverbEffect type.  The C++ "
+                       "names are bBypassEarlyReflections / bBypassLateReflections "
+                       "(ReverbEffect.h:17-18, :34-35) and PythonizePropertyName strips the "
+                       "'b' prefix (PyGenUtil.cpp:1957-1958), so %s is the expected "
+                       "spelling; its absence means the generated type is stale. The engine "
+                       "defaults for both are false, so the authored value still holds."
+             % (", ".join(BYPASS_PROPS), ", ".join(BYPASS_PROPS)))
+        return "left at engine default (false) - %s absent" % ", ".join(missing)
+    ok = 0
+    for k in BYPASS_PROPS:
+        if setp(obj, k, False, owner):
+            ok += 1
+    CAPS["ReverbEffect.bypass_props"] = (
+        "OK", "unreal.ReverbEffect.%s via setattr (C++ bBypassEarlyReflections / "
+              "bBypassLateReflections, ReverbEffect.h:17-18 and :34-35; the b prefix is "
+              "stripped by PyGenUtil.cpp:1957-1958)" % ", ".join(BYPASS_PROPS))
+    return "off (%d/%d via setattr)" % (ok, len(BYPASS_PROPS))
+
 
 def stage1_reverbs():
     say("")
@@ -1220,8 +1502,7 @@ def stage1_reverbs():
             fail("REVERB %s: %s: %s" % (r["name"], type(exc).__name__, exc))
             continue
         p = reverb_params(r)
-        setp(obj, "b_bypass_early_reflections", False, r["name"])
-        setp(obj, "b_bypass_late_reflections", False, r["name"])
+        bypass = _set_bypass(obj, r["name"])
         for prop, val in (("reflections_delay", p["reflections_delay"]),
                           ("reflections_gain", p["reflections_gain"]),
                           ("gain_hf", p["gain_hf"]),
@@ -1248,9 +1529,9 @@ def stage1_reverbs():
                  % (r["name"], p["decay_time"], actual))
         made.append(dict(name=r["name"], how=how, save=ss, decay_authored=p["decay_time"],
                          decay_readback=actual, rt60=r["rt60"], alpha=r["alpha"],
-                         asset=obj))
-        say("  %-24s %-8s %-14s decay %.2f s%s"
-            % (r["name"], how, ss, p["decay_time"],
+                         bypass=bypass, asset=obj))
+        say("  %-24s %-8s %-14s decay %.2f s  bypass %s%s"
+            % (r["name"], how, ss, p["decay_time"], bypass,
                "" if not drift else "  *** CLAMPED ***"))
         for line in _wrap(r["note"], 92):
             say("      " + line)
@@ -1356,19 +1637,36 @@ def _unpack(out, want_names):
     return (out,), True
 
 
-def _meta_literal_float(subsys, value, data_type_candidates=("Float", "float")):
-    for fname, _ in (("create_float_meta_sound_literal", None),
-                     ("create_float_metasound_literal", None)):
+def _meta_literal_float(subsys, value):
+    """CreateFloatMetaSoundLiteral(float Value, FName& DataType) -- :207-208.
+
+    ONE argument, not two.  `FName& DataType` is a non-const reference, so by
+    PyUtil.cpp:593-599 it is an OUTPUT parameter and is absent from the Python
+    input list; passing it positionally makes the binding raise "takes at most 1
+    argument (2 given)" at PyGenUtil.cpp:1081-1084, which the old version of
+    this helper swallowed in a bare `except Exception: continue` and reported as
+    "could not build a literal".  That is the same ARITY mistake as
+    create_source_builder, one function away, and it failed quietly.
+
+    The bool overload is the one the Wave Player's Loop pin actually needs
+    (:202 CreateBoolMetaSoundLiteral), so it is tried first, then the float one.
+    Both come back as (literal, out_result) with out_result a real
+    EMetaSoundBuilderResult (MetasoundBuilderBase.h:116, UENUM(BlueprintType), so
+    it IS pythonized) and are split by _unpack.
+    """
+    for fname in ("create_bool_meta_sound_literal", "create_bool_metasound_literal",
+                  "create_float_meta_sound_literal", "create_float_metasound_literal"):
         fn, _r = resolve_method(subsys, fname)
         if fn is None:
             continue
-        for dt in data_type_candidates:
-            try:
-                lit, ok = _unpack(fn(value, dt), None)
-            except Exception:
-                continue
-            if ok and lit:
-                return lit[0]
+        try:
+            lit, ok = _unpack(fn(value), None)
+        except Exception as exc:
+            warn("unreal.MetaSoundBuilderSubsystem.%s(%r) raised %s: %s"
+                 % (fname, value, type(exc).__name__, exc))
+            continue
+        if ok and lit:
+            return lit[0]
     return None
 
 
@@ -1467,11 +1765,23 @@ def stage3_metasounds():
         note("MetaSounds deferred: create_source_builder missing")
         return 0
     say("  create_source_builder resolved to %r" % cs_name)
-    probe("MetaSoundOutputAudioFormat", "MetasoundOutputAudioFormat")
-    say("  MetaSoundOutputAudioFormat: %s  (MetasoundOutputFormatInterfaces.h:15 is a bare"
-        % CAPS.get("MetaSoundOutputAudioFormat", ("?", "?"))[0])
-    say("    UENUM() with no BlueprintType, so the enum cannot be named from Python. The")
-    say("    CreateSourceBuilder default is Mono (:188) which is what all four families want.")
+    # Resolve the output_format route ONCE here rather than per family, so the
+    # probe result is visible even if every family then fails.  The route decides
+    # whether the argument is passed explicitly or omitted for the engine default
+    # -- see _create_source_builder for the full derivation and the citations.
+    _output_format_arg()
+    say("  MetasoundOutputAudioFormat: %s" % CAPS.get("MetasoundOutputAudioFormat", ("?", "?"))[0])
+    say("    MetasoundOutputFormatInterfaces.h:15 is a bare UENUM() with no BlueprintType,")
+    say("    and ShouldExportEnum (PyGenUtil.cpp:1795-1797) is a bare IsScriptExposedEnum")
+    say("    with no OR clause, so the value cannot be NAMED from Python. The")
+    say("    CreateSourceBuilder default is Mono (MetasoundBuilderSubsystem.h:188), which is")
+    say("    what all four families want, so the argument is omitted unless the enum turns")
+    say("    out to be exported -- and the run says which of the two happened.")
+    say("  argument shape actually used:")
+    say("    create_source_builder(builder_name, b_is_one_shot=...) -- b_is_one_shot BY")
+    say("    NAME, because positional argument 2 is output_format, not b_is_one_shot. The")
+    say("    four non-const-reference parameters in between (MetasoundBuilderSubsystem.h:184-187)")
+    say("    are OUTPUT parameters and are absent from the Python input list (PyUtil.cpp:593-599).")
 
     made = []
     for m in METASOUNDS:
@@ -1532,24 +1842,201 @@ def stage3_metasounds():
 
     RESULT["metasounds"] = made
     real = [r for r in made if r.get("graph", "").startswith("built")]
+    reused = [r for r in made if r.get("graph", "").startswith("reused-existing")]
     say("")
-    say("  %d of %d families have a real, connected graph." % (len(real), len(METASOUNDS)))
+    say("  %d of %d families have a real, connected graph BUILT BY THIS RUN."
+        % (len(real), len(METASOUNDS)))
+    if reused:
+        # Reported separately and NOT counted as built.  This script cannot open
+        # an existing MetaSound's graph to verify it, and claiming a graph it did
+        # not build is the exact "looks authored, is not" failure this whole file
+        # exists to avoid.
+        say("  %d of %d already existed and were REUSED, not rebuilt, and not verified:"
+            % (len(reused), len(METASOUNDS)))
+        for r in reused:
+            say("      %-20s %s" % (r["name"], r["graph"].split(":", 1)[1]))
+        say("    They do NOT count towards the built total, so the run stays non-zero")
+        say("    until they are rebuilt (delete in the Content Browser) or accepted.")
     for r in made:
-        if r.get("graph", "").startswith("built"):
+        if r.get("graph", "").startswith("built") or r.get("graph", "").startswith("reused-existing"):
             continue
         for line in _wrap("%s: %s" % (r["name"], r["problems"] or "no graph"), 92):
             say("      DEFERRED  " + line)
     return len(real)
 
 
+def _output_format_arg():
+    """The value to pass for CreateSourceBuilder's `output_format`, or a sentinel
+    meaning "omit it and let the engine apply its declared default".
+
+    THE FACTS, in the order they matter:
+
+      * The parameter's C++ type is `EMetaSoundOutputAudioFormat`
+        (MetasoundBuilderSubsystem.h:188) and its C++ default is
+        `EMetaSoundOutputAudioFormat::Mono`.  Mono is what all four families
+        want -- every wave in METASOUNDS is a single mono SoundWave.
+
+      * That enum is a BARE `UENUM()` (MetasoundOutputFormatInterfaces.h:15) with
+        no BlueprintType, and both enum export gates are single tests with no OR:
+        PyGenUtil.cpp:1795-1797 ShouldExportEnum -> IsScriptExposedEnum, and
+        PyGenUtil.cpp:1583-1601 IsScriptExposedEnum wants BlueprintType or
+        BlueprintGeneratedEnum.  The on-demand wrapper does not help either --
+        PyConversion.cpp:599 gates it on IsBlueprintGeneratedEnum.  So the value
+        is genuinely unnameable from Python and `unreal.MetasoundOutputAudioFormat`
+        does not exist.
+
+      * Omitting the parameter is not a workaround.  A UFUNCTION parameter is
+        optional from Python exactly when the UFunction carries the UHT-emitted
+        `CPP_Default_<Name>` metadata (PyGenUtil.cpp:1004-1007); omitting such a
+        parameter yields a NULL slot that ParseMethodParameters accepts
+        (PyGenUtil.cpp:1117-1120) and that ApplyParamDefaults fills from the
+        declared default before the call (PyWrapperObject.cpp:372).
+
+    So: if a future build DOES export the enum, pass it explicitly and say so.
+    Otherwise omit it and say that too.  Either way the value the engine ends up
+    with is Mono, and the ledger records which route produced it.  This function
+    never invents a substitute.
+    """
+    fmt = probe("MetasoundOutputAudioFormat", "MetasoundOutputAudioFormat")
+    if fmt is None:
+        CAPS["MetasoundOutputAudioFormat"] = (
+            "MISSING", "bare UENUM() at MetasoundOutputFormatInterfaces.h:15; "
+                       "ShouldExportEnum PyGenUtil.cpp:1795-1797 has no OR clause. "
+                       "output_format OMITTED -> engine default Mono "
+                       "(MetasoundBuilderSubsystem.h:188)")
+        return OMIT_OUTPUT_FORMAT
+    mono = None
+    for cand in ("MONO", "Mono", "mono"):
+        if hasattr(fmt, cand):
+            mono = getattr(fmt, cand)
+            break
+    if mono is None:
+        CAPS["MetasoundOutputAudioFormat"] = (
+            "PRESENT-NO-MONO", "unreal.MetasoundOutputAudioFormat exists but has no "
+                               "MONO member; output_format OMITTED -> engine default Mono")
+        return OMIT_OUTPUT_FORMAT
+    CAPS["MetasoundOutputAudioFormat"] = (
+        "OK", "unreal.MetasoundOutputAudioFormat.MONO passed EXPLICITLY as "
+              "output_format (the enum IS exported on this build, which the "
+              "MetasoundOutputFormatInterfaces.h:15 bare UENUM would not predict)")
+    return mono
+
+
+class _Omit(object):
+    """Sentinel.  Not None, so it can never be confused with 'probed and got
+    nothing', and not a string, so it can never be passed to the engine by
+    accident."""
+    def __repr__(self):
+        return "<OMIT: use the engine's declared C++ default>"
+
+    def __bool__(self):
+        return False
+
+
+OMIT_OUTPUT_FORMAT = _Omit()
+OUTPUT_FORMAT_ROUTE = {"value": None, "explicit": False, "note": "not resolved yet"}
+
+
+def _create_source_builder(subsys, create_src, builder_name, one_shot):
+    """Call CreateSourceBuilder with the argument shape the engine actually has.
+
+    THE SHAPE (MetasoundBuilderSubsystem.h:181-189, split by PyUtil.cpp:584-599):
+        inputs   : builder_name, output_format (default Mono), b_is_one_shot
+                   (default True)
+        returns  : builder, on_play_out, on_finished_in, audio_out_inputs,
+                   out_result
+
+    THE BUG THIS REPLACES.  The old line passed `not m["one_shot"]` as positional
+    argument TWO.  Positional argument two is `output_format`, not
+    `b_is_one_shot` -- the four non-const-reference parameters in between are
+    OUTPUT parameters and are absent from the Python input list entirely
+    (PyUtil.cpp:593-599).  A Python bool was therefore nativized as an
+    `EMetaSoundOutputAudioFormat` and PyWrapperObject.cpp:309 raised
+    "Failed to convert parameter 'output_format' when calling function
+    'UMetaSoundBuilderSubsystem.CreateSourceBuilder' on '<subsystem>'".  That is
+    why the reported error named output_format and not the argument the author
+    thought was being passed: the author WAS passing the one it complained about,
+    one position too early.  The old call is quoted here in prose rather than as
+    code so that a grep for the crash shape finds nothing executable.
+
+
+    `b_is_one_shot` is now passed BY NAME, so no future reordering of the C++
+    signature can silently move it onto a different parameter.  `output_format`
+    is passed only when the enum is actually exported; otherwise it is omitted
+    and the engine applies the Mono default it declares at :188.
+
+    The omit path is explicitly legal, in the engine's own words, and this is
+    also the exact code that raised the original error:
+        PyWrapperObject.cpp:299  ApplyParamDefaults(FuncParams.GetMemory(), InFuncDef.InputParams);
+        PyWrapperObject.cpp:304-305
+            PyObject* PyValue = Params[ParamIndex];
+            if (PyValue)          // <-- a NULL slot is SKIPPED, never nativized
+        PyWrapperObject.cpp:307-310  the "Failed to convert parameter '%s'" raise
+    So the same loop that rejected the misplaced bool accepts an omitted,
+    defaulted parameter without touching it at all.
+    """
+    kwargs = {}
+    fmt = _output_format_arg()
+    if fmt is not OMIT_OUTPUT_FORMAT:
+        kwargs["output_format"] = fmt
+        OUTPUT_FORMAT_ROUTE["explicit"] = True
+        OUTPUT_FORMAT_ROUTE["value"] = repr(fmt)
+        OUTPUT_FORMAT_ROUTE["note"] = "output_format passed EXPLICITLY"
+    else:
+        OUTPUT_FORMAT_ROUTE["explicit"] = False
+        OUTPUT_FORMAT_ROUTE["value"] = "OMITTED"
+        OUTPUT_FORMAT_ROUTE["note"] = (
+            "output_format omitted; engine applies its declared default "
+            "EMetaSoundOutputAudioFormat::Mono (MetasoundBuilderSubsystem.h:188)")
+    kwargs["b_is_one_shot"] = bool(one_shot)
+    ret = create_src(builder_name, **kwargs)
+    say("      create_source_builder(%r, b_is_one_shot=%r) -- %s"
+        % (builder_name, bool(one_shot), OUTPUT_FORMAT_ROUTE["note"]))
+    return ret
+
+
 def _build_one_metasound(subsys, create_src, m, wave, row):
     """Build one real source graph: On Play -> Wave Player -> Audio Out, then BuildToAsset."""
     builder_name = "GN_" + m["name"].replace("MS_GN_", "")
-    ret = create_src(builder_name, not m["one_shot"])
+
+    # RESUMABILITY GATE, FIRST THING, BEFORE ANY BUILDER IS CREATED.
+    # BuildToAsset ends in an unconditional IAssetTools::CreateAsset
+    # (MetasoundEditorSubsystem.cpp:71), which refuses a name that is already
+    # taken and returns null.  So a re-run after a partial stage 3 would fail on
+    # every family that already landed -- the same shape of trap as the
+    # EditorAssetLibrary.delete_asset resident case, reached from a different
+    # door.  This script has no licence to delete an asset (and delete_asset would
+    # leave the object resident anyway), so the correct move is: probe the target,
+    # and if it is there, REUSE and say so.
+    #
+    # The gate is here, before create_source_builder, on purpose.  A builder is
+    # registered by NAME in the subsystem's NamedBuilders TMap
+    # (MetasoundBuilderSubsystem.h:170) and is not released by dropping the
+    # handle, so building a graph that is about to be discarded would leave a
+    # stray transient behind on every re-run.
+    eal = _library()
+    saved = "%s/%s" % (D_META, m["name"])
+    if eal.does_asset_exist(saved):
+        row["preexisting"] = True
+        row["reused"] = True
+        note("%s already exists at %s and was NOT rebuilt.  BuildToAsset calls "
+             "IAssetTools::CreateAsset unconditionally "
+             "(MetasoundEditorSubsystem.cpp:71), so calling it again would fail "
+             "with a name collision, not overwrite.  Its graph was NOT verified "
+             "by this run.  To rebuild it, delete it in the Content Browser -- "
+             "NOT via delete_asset, which leaves the object resident."
+             % (m["name"], saved))
+        for d in m["deferred"]:
+            for line in _wrap("next: " + d, 88):
+                say("      " + line)
+        return "reused-existing:%s" % saved
+
+    ret = _create_source_builder(subsys, create_src, builder_name, m["one_shot"])
     vals, ok = _unpack(ret, None)
     if not ok or not vals:
-        raise GraphError("create_source_builder(%r, one_shot=%r) returned %r -- the graph "
-                         "root was not created" % (builder_name, m["one_shot"], ret))
+        raise GraphError("create_source_builder(%r, b_is_one_shot=%r) returned %r -- the "
+                         "graph root was not created.  %s"
+                         % (builder_name, m["one_shot"], ret, OUTPUT_FORMAT_ROUTE["note"]))
     # (builder, on_play_out, on_finished_in, audio_out_inputs) in some order the binding
     # chooses. The builder is the only value with a class; find it rather than trusting index.
     builder = None
@@ -1657,7 +2144,7 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
                 row.setdefault("pins", {})["loop"] = pin
                 break
         if loop_in is not None:
-            blit = _meta_literal_float(subsys, bool(m["loop"]), ("Bool", "bool"))
+            blit = _meta_literal_float(subsys, bool(m["loop"]))
             if blit is not None:
                 _v, good = _unpack(setdef(loop_in, blit), None)
                 say("      Loop default set to %s%s"
@@ -1711,30 +2198,60 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
         row["nodes_confirmed"] = True
 
     # --- write it out ------------------------------------------------------------------------
+    # The pre-existing-asset gate is at the TOP of this function, before any
+    # builder is created; see the comment there.  Reaching here means the target
+    # name was free, so BuildToAsset is safe to call.
     ed_cls = probe("MetaSoundEditorSubsystem", "MetaSoundEditorSubsystem")
     if ed_cls is None:
+
         raise MissingAPI("MetaSoundEditorSubsystem (MetasoundEditorSubsystem.h:26) -- needed "
-                         "for BuildToAsset (:57), the only supported way to build into a "
+                         "for BuildToAsset (:57-64), the only supported way to build into a "
                          "PACKAGED asset. build_and_overwrite_meta_sound deliberately refuses "
                          "to touch one (MetasoundBuilderBase.h:575-579).")
-    getter = probe("get_engine_subsystem", "get_engine_subsystem")
-    editor_subsys = getter(ed_cls)
+    # get_EDITOR_subsystem, not get_engine_subsystem.  UMetaSoundEditorSubsystem
+    # derives from UEditorSubsystem (MetasoundEditorSubsystem.h:26-27), and
+    # PyEditor.cpp:187 nativizes the argument against UEditorSubsystem::
+    # StaticClass() while the engine accessor at :160 nativizes against
+    # UEngineSubsystem::StaticClass() -- so the engine accessor raises
+    # "Parameter must be a 'Class' not 'MetaSoundEditorSubsystem'"
+    # (PyEditor.cpp:162) and BuildToAsset is unreachable.  The Builder subsystem
+    # is the opposite case: MetasoundBuilderSubsystem.h:163-164 derives from
+    # UEngineSubsystem, so get_engine_subsystem is right for it and is used there.
+    getter = probe("get_editor_subsystem", "get_editor_subsystem")
+    if getter is None:
+        raise MissingAPI("unreal.get_editor_subsystem (PyEditor.cpp:206) is absent, so "
+                         "MetaSoundEditorSubsystem cannot be reached.  Note this is the "
+                         "EDITOR accessor, required because the class derives from "
+                         "UEditorSubsystem (MetasoundEditorSubsystem.h:26-27); "
+                         "get_engine_subsystem would raise at PyEditor.cpp:162.")
+    try:
+        editor_subsys = getter(ed_cls)
+    except Exception as exc:
+        raise MissingAPI("get_editor_subsystem(MetaSoundEditorSubsystem) raised %s: %s"
+                         % (type(exc).__name__, exc))
     if editor_subsys is None:
-        raise MissingAPI("get_engine_subsystem(MetaSoundEditorSubsystem) returned None")
+        raise MissingAPI("get_editor_subsystem(MetaSoundEditorSubsystem) returned None -- "
+                         "GEditor has no such base subsystem (PyEditor.cpp:195-201). The "
+                         "MetaSound Editor plugin is not initialised.")
     build_to_asset, bta = resolve_method(editor_subsys, "build_to_asset", "build_to_asset")
     if build_to_asset is None:
-        raise MissingAPI("build_to_asset (MetasoundEditorSubsystem.h:57)")
-    say("      build_to_asset resolved to %r" % bta)
+        raise MissingAPI("build_to_asset (MetasoundEditorSubsystem.h:57-64)")
+    say("      build_to_asset resolved to %r on the MetaSoundEditorSubsystem instance "
+        "(get_editor_subsystem, PyEditor.cpp:206)" % bta)
 
+    # MetasoundEditorSubsystem.h:57-64, split by PyUtil.cpp:584-599: the
+    # TScriptInterface& return and the EMetaSoundBuilderResult& out-param are NOT
+    # Python inputs, so the shape is (builder, author, asset_name, package_path).
     vals, good = _unpack(
         build_to_asset(builder, "Night with Grandpa", m["name"], D_META), None)
     if not good or not vals or vals[0] is None:
-        raise GraphError("build_to_asset(%r) returned %r -- the asset was not written."
-                         % (m["name"], vals))
+        raise GraphError("build_to_asset(%r) returned %r -- the asset was not written. "
+                         "BuildToAsset calls IAssetTools::CreateAsset unconditionally "
+                         "(MetasoundEditorSubsystem.cpp:71), so a name collision is the "
+                         "first thing to check." % (m["name"], vals))
     asset = vals[0]
-    eal = _library()
-    saved = "%s/%s" % (D_META, m["name"])
     eal.save_asset(saved) if hasattr(eal, "save_asset") else save_asset(asset)
+    row["reused"] = False
     say("      BUILT and saved: %s" % saved)
     say("      graph: On Play -> Wave Player(%s) -> %s"
         % (row.get("pins", {}).get("wave_asset"), row.get("pins", {}).get("audio_out")))
@@ -2119,12 +2636,49 @@ def main(argv):
         % (D_REVERB, D_ATTEN, D_META))
     say("=" * 78)
     ok = True
+
+    # STAGE INDEPENDENCE -- the structural fix for the half-applied state.
+    #
+    # On 2026-09-29 these four calls sat inside ONE try block.  Stage 3 raised, the
+    # except clauses caught it at the bottom, and stage 4 NEVER RAN.  The result on
+    # disk was 9 reverbs + 4 attenuations, saved and referenced by nothing, and not
+    # one AAudioVolume actor in any level.  A stage that already has its assets on
+    # disk does not become less useful because a LATER stage failed, so each stage
+    # is now guarded on its own: a stage-3 failure is recorded and the run
+    # CONTINUES into stage 4, which is the stage that makes those 13 assets mean
+    # anything.  The exit code is still non-zero because the failure is still a
+    # failure -- it just no longer silently orphans the work that succeeded.
+    try:
+        stage0b_census()
+    except Exception as exc:
+        warn("census failed (%s: %s); continuing -- it is read-only and diagnostic"
+             % (type(exc).__name__, exc))
+
+    effects = {}
     try:
         effects = stage1_reverbs()
         if len(effects) < len(REVERBS):
             ok = False
+    except (MissingAPI, GraphError) as exc:
+        fail("STAGE 1 (reverbs) aborted: %s" % exc)
+        ok = False
+    except Exception as exc:
+        fail("STAGE 1 (reverbs) aborted with an unhandled %s: %s"
+             % (type(exc).__name__, exc))
+        ok = False
+
+    try:
         if stage2_attenuation() < len(ATTENUATIONS):
             ok = False
+    except (MissingAPI, GraphError) as exc:
+        fail("STAGE 2 (attenuation) aborted: %s" % exc)
+        ok = False
+    except Exception as exc:
+        fail("STAGE 2 (attenuation) aborted with an unhandled %s: %s"
+             % (type(exc).__name__, exc))
+        ok = False
+
+    try:
         built = stage3_metasounds()
         if built < len(METASOUNDS):
             # A family that did not get a real graph is a FAILED outcome, not a warning: the
@@ -2134,13 +2688,27 @@ def main(argv):
             fail("only %d of %d MetaSound families built a real graph; see the DEFERRED lines "
                  "above. Outcome 12's MetaSound half is NOT met by this run."
                  % (built, len(METASOUNDS)))
+    except (MissingAPI, GraphError) as exc:
+        fail("STAGE 3 (metasounds) aborted: %s" % exc)
+        ok = False
+    except Exception as exc:
+        fail("STAGE 3 (metasounds) aborted with an unhandled %s: %s"
+             % (type(exc).__name__, exc))
+        ok = False
+
+    # STAGE 4 RUNS EVEN IF STAGE 3 FAILED.  It is the only stage that applies the
+    # 13 reverb/attenuation assets, so skipping it is what produced the
+    # half-applied state; a meta sound with no graph does not make the reverb
+    # zones less correct.
+    try:
         if stage4_zones(effects) < len(ZONES):
             ok = False
-    except MissingAPI as exc:
-        fail(str(exc))
+    except (MissingAPI, GraphError) as exc:
+        fail("STAGE 4 (reverb zones) aborted: %s" % exc)
         ok = False
-    except GraphError as exc:
-        fail(str(exc))
+    except Exception as exc:
+        fail("STAGE 4 (reverb zones) aborted with an unhandled %s: %s"
+             % (type(exc).__name__, exc))
         ok = False
 
     say("")

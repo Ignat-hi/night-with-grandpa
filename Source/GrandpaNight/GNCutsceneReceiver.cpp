@@ -704,15 +704,37 @@ FString UGNCutsceneReceiver::DescribeSite() const
 	// a const method.
 	if (const UMovieSceneSequencePlayer* const Player = Cast<UMovieSceneSequencePlayer>(SequencePlayer.Get()))
 	{
-		// GetCurrentTime() is qualified by TICK resolution
-		// (MovieSceneSequencePlayer.h:237) and the sequence's authored display
-		// rate is 30, so converting to the display rate before printing the
-		// number is the difference between a frame and a 24000 Hz tick count.
-		const FFrameTime DisplayFrames = Player->GetCurrentTime().ConvertTo(Player->GetDisplayRate());
-		// RoundToInt(double) returns int64 (GenericPlatformMath.h:325), so the
-		// narrowing to int32 is explicit rather than left to the compiler's
-		// warning level.
-		Frame = static_cast<int32>(FMath::RoundToInt(DisplayFrames.AsDecimal()));
+		// The rate is GetFrameRate(), NOT GetDisplayRate(). The latter is
+		// protected (declared MovieSceneSequencePlayer.h:557, under the
+		// protected: at :523) and its definition carries no MOVIESCENE_API
+		// (MovieSceneSequencePlayer.cpp:813), so it was unreachable from here
+		// twice over - access AND link. GetFrameRate() is public
+		// (MovieSceneSequencePlayer.h:255, under the public: at :230) and is
+		// documented "Get this sequence's display rate".
+		//
+		// It is also the RIGHT rate, not merely an accessible one.
+		// GetCurrentTime() returns FQualifiedFrameTime(Time,
+		// PlayPosition.GetInputRate()) (MovieSceneSequencePlayer.cpp:604-608)
+		// and GetFrameRate() returns that same PlayPosition.GetInputRate(), so
+		// this converts a rate to itself - ConvertFrameTime early-returns on
+		// SourceRate == DestinationRate (FrameRate.h:267-270) and never reaches
+		// the check(SourceRate.Numerator != 0) at :275. The authored display
+		// rate is 30, so what is printed is a frame and not a 24000 Hz tick
+		// count, which is the whole reason for converting at all.
+		//
+		// The guard the removed null tick resolution used to imply, relocated
+		// onto the rate: a rate we do not have is a frame we do not have, so an
+		// invalid rate leaves Frame at INDEX_NONE and the line says frame=?
+		// rather than dividing by a denominator that was never there.
+		const FFrameRate DisplayRate = Player->GetFrameRate();
+		if (DisplayRate.IsValid())
+		{
+			const FFrameTime DisplayFrames = Player->GetCurrentTime().ConvertTo(DisplayRate);
+			// RoundToInt(double) returns int64 (GenericPlatformMath.h:325), so the
+			// narrowing to int32 is explicit rather than left to the compiler's
+			// warning level.
+			Frame = static_cast<int32>(FMath::RoundToInt(DisplayFrames.AsDecimal()));
+		}
 	}
 
 	return FString::Printf(TEXT("seq='%s' frame=%s"),
