@@ -47,12 +47,32 @@ Two properties make the runtime path strictly better here, not merely different:
 
 `author_audio_zones.py` carries `attenuation="ATT_GN_Tower_Close"` etc. on each
 zone, and preflight validates the name resolves (`author_audio_zones.py:1741`).
-It is validated, and then it is not used to assign anything.
+It is then reported and never assigned.
 
-The reason is a 5.8 API fact, and the script's own header states it:
-**`AAudioVolume` has no `Attenuation` property in 5.8**, and neither
-`bEnableInSpace` nor `Attenuation` exists on a reverb zone. A per-space falloff
-would have to come from either:
+The exact mechanism, re-derived this session because the first account of it was
+wrong: `stage4_zones` writes each zone with `_apply_zone_state(found, rs, iset, z)`
+at `author_audio_zones.py:4410`, and that function sets `enabled`, `priority`,
+the reverb effect and the decay — the four things an `AAudioVolume` actually
+has. The zone's attenuation name survives only as a **report label**, the
+`attenuation_hint=` key of the result dict at `author_audio_zones.py:4422`:
+
+```python
+made.append(dict(name=z["name"], level=lvl, how=how, size=size, centre=centre,
+                 reverb=z["reverb"], volume=z["volume"], fade=z["fade"],
+                 priority=z["priority"],
+                 exterior_lpf=z["exterior_lpf"],
+                 attenuation_hint=z["attenuation"],     # <- a LABEL, not an assignment
+                 readback=readback))
+```
+
+So the name is threaded all the way into the results table and displayed, which
+is what makes it read like a working field. Nothing between the zone definition
+and this dict ever passes it to an actor, an asset, or a component.
+
+The reason it cannot be wired here is a 5.8 API fact, and the script's own
+header states it: **`AAudioVolume` has no `Attenuation` property in 5.8**, and
+neither `bEnableInSpace` nor `Attenuation` exists on a reverb zone. A per-space
+falloff would have to come from either:
 
 - a **per-space sound asset** whose `USoundBase::AttenuationSettings`
   (`SoundBase.h:221-222`, a `TObjectPtr<USoundAttenuation>`) is set to the

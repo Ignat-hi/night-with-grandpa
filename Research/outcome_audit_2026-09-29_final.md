@@ -10,18 +10,64 @@ NOT MET = no artefact; the blocker is stated.
 
 ---
 
-## 1. Build — **DONE for the editor target, NOT MET for the objective**
+## 1. Build — **DONE, corrected 2026-09-29 (wave 26)**
+
+**This entry previously read "DONE for the editor target, NOT MET for the
+objective." That is now superseded — a Shipping build exists.**
 
 ```
-_staging/build_wave20c.log   Result: Succeeded, BUILD_EXIT=0
-Binaries/Win64/UnrealEditor-GrandpaNight.dll   2,243,072 B
-_staging/testrun_wave24.log  Success=52  Fail=0  NotRun=0
+_staging/build_shipping3.log          Result: Succeeded, 37.56 s
+Binaries/Win64/GrandpaNight-Win64-Shipping.exe   180,306,944 B (171.95 MB)
+_staging/build_editor_after_guard.log Result: Succeeded, 22.95 s
+_staging/testrun_after_guard2.log     52 Success, 0 Fail, 52 completed
 ```
 
-MSVC `/O2 /GL /LTCG` path is green and the 52-test automation suite is fully
-green. **Not met:** the objective asks for a Shipping/game executable and a
-*proven full-LTO* run. Only `GrandpaNightEditor Win64 Development` exists. The
-Editor-Development build is not evidence for a shipping build.
+Two real blockers stood between the project and a shipping binary, and both were
+silent in the way this project's defects usually are:
+
+1. **The Game target was misconfigured.** UBT refused in **0.74 s with zero
+   compile errors**: *"GrandpaNight modifies the values of properties:
+   [bDefineForceInlineHintToInline: True != False]. This is not allowed, as
+   GrandpaNight has build products in common with UnrealGame."*
+   `GrandpaNightEditor.Target.cs` already carried `bOverrideBuildEnvironment`
+   for precisely this reason; the Game target was missing it. One line, taken
+   from the error message rather than guessed.
+
+2. **Automation tests were being compiled into a shipping binary — a real
+   shipping defect, not just a build break.** `Source/GrandpaNight/Tests/` is
+   compiled in *every* configuration, and **2 of the 7 test files carried no
+   `WITH_DEV_AUTOMATION_TESTS` guard** (`GNAudioDirectorTests.cpp`,
+   `GNSubtitleTests.cpp`). Shipping failed at `GNAudioDirectorTests.cpp:714`:
+
+   ```
+   error C2039: 'GetCategoryName': is not a member of 'FNoLoggingCategory'
+   ```
+
+   In a Shipping build the compile-time log category is stripped to
+   `FNoLoggingCategory`. The other five files already had the guard; these two
+   matched `GNNitMathTests.cpp:72/:1769`.
+
+**The guard was verified in both directions**, because a guard that silenced the
+suite would also build clean and be worse than the break:
+- Editor build compiled both files at steps **1 and 3 of 10** — the macro is `1`
+  in Development, so the tests were *not* compiled away.
+- Editor suite: **52 Success / 0 Fail**, identical to the pre-change baseline.
+
+**One correction of my own, recorded because it nearly became a false
+regression:** the first post-guard test run used the **module** name
+(`GrandpaNight`) as the automation filter; the 52/52 baseline uses the **project**
+name (`NightWithGrandpa`). The module name matched only 2 of 7 test files, so
+that run discovered **12** tests and reported 4 failures. Those 4 were an unknown
+clip `ignat_01` absent from `Audio/Generated`/`Audio/Music` — a pre-existing
+content issue, not caused by this change. Checking the baseline log to confirm
+those names had never passed is what prevented me from "fixing" a regression I
+had caused in my *measurement* rather than in the code.
+
+**Residual, still NOT met:** MSVC `/O2 /GL /LTCG` full LTO is **not yet proven** —
+`bAllowLTCG = true` is set on both targets and the Shipping link succeeded, but
+the build log carries no LTCG/whole-program-optimization line, so the *full* LTO
+requirement is **UNVERIFIED** rather than satisfied. Full LTO is also a runtime
+config, not a compile flag.
 
 ## 2. D3D12 SM6 + Agility under sustained RT — **NOT MET this session**
 
@@ -162,11 +208,42 @@ counter and message sat inside the `if not good:` (failure) branch, so a
 successful bind reported `waves_bound=0` and four FAILURES for four working
 graphs. The graphs were always correct; the check was not.
 
-**Still missing for #12:** the four `ATT_GN_*` assets are authored and verified
-but **unreferenced by any `.umap`**, so they are correct and inert. Each
-MetaSound binds **1** wave, not the 6 per surface / 18 total the pool implies.
-The REAPER 30-project render is last counted at 23/30. 7.1.4 remains an external
-REAPER mix only — `SPEAKER_Count = 8` is a hard engine ceiling.
+**WAVE 26 — the `ATT_GN_*` assets are unreferenced, and the reason is now
+recorded rather than merely observed.** This is a *different* finding from the
+hollow-asset bug fixed earlier (that one was a `setattr` shadow attribute
+producing empty shells; these four serialise and read back real settings).
+
+- The four assets are **per-SPACE**; `UGNAudioDirector::ApplySpatialAttenuation`
+  (`GNAudioDirector.cpp:1715`) builds settings **per-VOICE**, with a radius
+  derived per play from the ear-mode distance tiers.
+- `AAudioVolume` has **no `Attenuation` property in 5.8**, and a reverb zone has
+  no `bEnableInSpace`/`Attenuation` either — so a volume cannot be the consumer.
+- `AdjustAttenuation` reaches **already-playing instances**; an assigned asset
+  would not, so a voice changing ear-mode mid-play would keep a stale curve.
+- Consequently the zone table's `attenuation=` field is **validated in preflight
+  (`author_audio_zones.py:1741`) and then not used to assign anything** — a
+  validated field with no effect, which is exactly what reads as a bug six months
+  from now.
+
+Full derivation and the two honest options (delete the assets + drop the field,
+or take the per-space-sound-asset route): `Research/audio_zone_wiring_gap_2026-09-29.md`.
+The stale C++ comment at `GNAudioDirector.cpp:1717` that claimed *"Content/ has no
+audio assets at all"* has been corrected to the measured reason.
+
+**Also resolved in wave 26, from engine source rather than guessed:** the
+chooser node's class name for the 6-variant footstep graph. The script
+explicitly refused to guess it (`author_audio_zones.py:1487-1490`). It is
+`RandomInt32` — registered at `MetasoundRandomNode.h:300` as
+`Info.ClassName = { StandardNodes::Namespace, "RandomInt32" }`, with
+`MetasoundRandomNode.h:93-102` for the float sibling. The `ArrayRandomNode`
+alternative lives in `MetasoundFrontend` (an editor module), not the standard
+runtime nodes, so it is not the right target. **The graph itself is not yet
+authored** — the class name is now established, the work remains.
+
+**Still missing for #12:** each MetaSound still binds **1** wave, not the 6 per
+surface the pool implies. The REAPER 30-project render is last counted at 23/30.
+7.1.4 remains an external REAPER mix only — `SPEAKER_Count = 8` is a hard engine
+ceiling.
 
 ---
 
