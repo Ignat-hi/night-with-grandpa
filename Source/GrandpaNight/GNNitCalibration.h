@@ -75,6 +75,11 @@
 #include "Blueprint/UserWidget.h"
 #include "GNNitCalibration.generated.h"
 
+class UBorder;
+class UButton;
+class UEditableTextBox;
+class UTextBlock;
+
 // ---------------------------------------------------------------------------
 // Pure maths. NO UObject, no engine tick, no world, no RHI.
 //
@@ -489,6 +494,19 @@ namespace GNNit
 	GRANDPANIGHT_API float ResolveDisplayPeakNits(float InPanelMaxNits, bool bInHDRActive);
 }
 
+/** The calibration screen's own buttons, so their labels are read from
+ *  UMETA(DisplayName) like every other label in this project rather than typed
+ *  into a format string. Same rule the menu followed (GNMenuWidget.h). */
+UENUM(BlueprintType)
+enum class EGNCalibButton : uint8
+{
+	Measure		UMETA(DisplayName = "Measure"),
+	Next			UMETA(DisplayName = "Next"),
+	Apply		UMETA(DisplayName = "Apply"),
+	Cancel		UMETA(DisplayName = "Cancel"),
+	UseTyped	UMETA(DisplayName = "Use Typed Value")
+};
+
 /** Which page of the calibration the player is on. SDR is deliberately first. */
 UENUM(BlueprintType)
 enum class EGNCalibStep : uint8
@@ -805,7 +823,82 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Calibration")
 	bool DidLastWriteTakeEffect() const { return bLastWriteVerified; }
 
+	// --- the visual tree, built in C++ --------------------------------------
+	//
+	// This class used to be a finished state machine with NOTHING to show: four
+	// BlueprintImplementableEvents that no Blueprint implemented, and a state
+	// machine that advanced correctly while the screen stayed blank. That is the
+	// same failure the menu had - a healthy model and no pixels - and it is
+	// fixed the same way, by building the tree here in C++ rather than waiting
+	// for a Widget Blueprint this project cannot author.
+	//
+	// Two traps, both learned the hard way in GNMenuWidget:
+	//   1. Build in Initialize(), NEVER in NativeConstruct(). RebuildWidget reads
+	//      WidgetTree->RootWidget and only calls Initialize when !bInitialized.
+	//   2. Self-heal a missing WidgetTree rather than returning on it, because
+	//      every NewObject path (tests, editor utilities) arrives with none and
+	//      a silent return is a blank screen that reports success.
+	//
+	// THE PATCH MUST CARRY NO TEXT. MeasurePatchNits samples the centre of this
+	// widget's framebuffer, so anything drawn in the middle of the patch -
+	// including a number, a label, or an outline - lands inside the sample and
+	// corrupts the reading it exists to take. That is why the patch is a plain
+	// block and every other element is laid out around it.
+
+	/** Ensures the tree exists and returns whether it does. Public, and not a
+	 *  wrapper for Initialize, which is protected on UUserWidget. */
+	UFUNCTION(BlueprintCallable, Category = "Calibration")
+	bool EnsureTree();
+
+	/** How many widgets the tree actually built. 0 means the screen would be
+	 *  blank, which is the failure this whole section exists to prevent. */
+	UFUNCTION(BlueprintCallable, Category = "Calibration")
+	int32 GetBuiltWidgetCount() const;
+
+	// --- the buttons, in C++ rather than in a graph -------------------------
+	// Declared as an enum so their labels are read from UMETA(DisplayName) the
+	// same way every other label in this project is, instead of being retyped
+	// into a format string. The menu did the same; see GNMenuWidget.h.
+
+	UFUNCTION(BlueprintCallable, Category = "Calibration")
+	void HandleMeasure();
+
+	UFUNCTION(BlueprintCallable, Category = "Calibration")
+	void HandleNext();
+
+	UFUNCTION(BlueprintCallable, Category = "Calibration")
+	void HandleCancel();
+
+	UFUNCTION(BlueprintCallable, Category = "Calibration")
+	void HandleApply();
+
+	UFUNCTION(BlueprintCallable, Category = "Calibration")
+	void HandleManualSubmit();
+
+	/** C++ side of the four hooks above.
+	 *
+	 *  These are NOT `Func_Implementation` overrides. That was the first
+	 *  attempt and it cannot work here: UHT emits no virtual `_Implementation`
+	 *  for a BlueprintImplementableEvent, and
+	 *  `E:\GNight\Intermediate\Build\Win64\UnrealEditor\Inc\GrandpaNight\UHT\GNNitCalibration.generated.h`
+	 *  contains no `_Implementation` and not one of the four event names, so
+	 *  declaring them with `override` fails C3668 "did not override any base
+	 *  class methods".
+	 *
+	 *  So the display is refreshed at the state-transition sites themselves,
+	 *  which is where the refresh belongs anyway, and the BlueprintImplementableEvent
+	 *  is still fired for a future WBP to react to. A hook that fires into
+	 *  nothing is what left this screen blank while the class reported the right
+	 *  step; the fix is to stop depending on the hook, not to redefine it. */
+	void RefreshDisplay();
+
 protected:
+	virtual bool Initialize() override;
+
+	/** Builds the tree. Named apart from Initialize because EnsureTree and the
+	 *  self-heal both reach it. */
+	void BuildWidgetTree();
+
 	/** Branch selection + snapshots + step 1. Split out so both the explicit
 	 *  Begin and the first Measure can reach it. */
 	void EnsureSessionStarted();
@@ -861,4 +954,19 @@ protected:
 	float MeasuredPaperWhiteNits = 0.0f;
 	float MeasuredPeakNits = 0.0f;
 	float LastMeasuredNits = 0.0f;
+
+	// --- the tree -----------------------------------------------------------
+	// UPROPERTY because these are UObjects the garbage collector does not know
+	// are referenced otherwise. Patch is deliberately a Border rather than a
+	// TextBlock-containing widget: see the note above about not drawing over it.
+	UPROPERTY(Transient) TObjectPtr<UBorder> Patch;
+	UPROPERTY(Transient) TObjectPtr<UTextBlock> StepText;
+	UPROPERTY(Transient) TObjectPtr<UTextBlock> ValueText;
+	UPROPERTY(Transient) TObjectPtr<UTextBlock> NoticeText;
+	UPROPERTY(Transient) TObjectPtr<UEditableTextBox> ManualEntry;
+	UPROPERTY(Transient) TObjectPtr<UButton> MeasureButton;
+	UPROPERTY(Transient) TObjectPtr<UButton> NextButton;
+	UPROPERTY(Transient) TObjectPtr<UButton> ApplyButton;
+	UPROPERTY(Transient) TObjectPtr<UButton> CancelButton;
+	bool bTreeBuilt = false;
 };

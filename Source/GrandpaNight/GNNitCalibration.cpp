@@ -884,9 +884,17 @@ void UGNNitCalibrationWidget::BeginCalibration()
 	}
 	else
 	{
+	// The screen's own update, BEFORE the event. This class's four
+	// BlueprintImplementableEvents have no _Implementation available on this
+	// build (UHT emits none for a BIEP), so relying on one of them is
+	// exactly how this screen came to advance its state machine correctly
+	// while displaying nothing. The event still fires, for a future WBP.
+
+		RefreshDisplay();
 		OnSDRFallbackNotice();
 	}
 
+	RefreshDisplay();
 	OnStepChanged(CurrentStep, FText::GetEmpty());
 }
 
@@ -1106,6 +1114,7 @@ bool UGNNitCalibrationWidget::MeasurePatchNits(FVector2D LocalCenterPx, FVector2
 	LastMeasuredNits = GNNit::SignalToNits(LinearSample, Encoding, ReferenceWhite);
 	bLastMeasurementManual = false;
 
+	RefreshDisplay();
 	OnMeasuredValue(LastMeasuredNits);
 	return true;
 }
@@ -1123,6 +1132,7 @@ void UGNNitCalibrationWidget::SubmitManualNits(float Nits)
 		FMath::Max(DisplayPeakNitsCeiling, GNNit::SDR_REFERENCE_WHITE_NITS));
 	bLastMeasurementManual = true;
 
+	RefreshDisplay();
 	OnMeasuredValue(LastMeasuredNits);
 }
 
@@ -1161,6 +1171,7 @@ void UGNNitCalibrationWidget::AdvanceToNextStep()
 	// press, and skipping it here is what lets a player walk the whole flow and
 	// then change their mind with Cancel still restoring exactly.
 	CurrentStep = NextStepInBranch(CurrentStep, bUsingHDRBranch);
+	RefreshDisplay();
 	OnStepChanged(CurrentStep, FText::GetEmpty());
 }
 
@@ -1274,6 +1285,7 @@ void UGNNitCalibrationWidget::ApplyCalibrationAndClose()
 	CurrentStep = EGNCalibStep::Done;
 
 	OnApplied(PaperWhiteToApply, static_cast<float>(PeakToApply));
+	RefreshDisplay();
 	OnStepChanged(CurrentStep, FText::GetEmpty());
 }
 
@@ -1314,5 +1326,11 @@ void UGNNitCalibrationWidget::CancelCalibration()
 	bCalibrationActive = false;
 	CurrentStep = EGNCalibStep::Done;
 
+	RefreshDisplay();
 	OnStepChanged(CurrentStep, FText::GetEmpty());
 }
+
+// The visual tree lives in its own file and is compiled in here, so the state
+// machine and its presentation stay one translation unit and the appendix can
+// reach the class's protected members without widening them.
+#include "GNNitCalibrationWidget.inl"
