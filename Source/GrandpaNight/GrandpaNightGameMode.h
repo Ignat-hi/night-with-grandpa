@@ -15,6 +15,8 @@
 
 class AGNCharacter;
 class AGNThreat;
+class UGNMenuSystem;
+class UUserWidget;
 class UGNAudioDirector;
 
 /**
@@ -703,6 +705,59 @@ private:
 	UGNAudioDirector* ResolveAudioDirector();
 
 	/**
+	 * UGNMenuSystem, resolved the same two-step way as the audio director: out of
+	 * THIS actor to the game instance that owns this world, then the subsystem
+	 * collection. Both nulls logged, for the same reason both are logged above -
+	 * a headless test world has no game instance, and neither call may fail
+	 * silently. It is a UGameInstanceSubsystem, so there is nothing to duplicate.
+	 */
+	UGNMenuSystem* ResolveMenuSystem();
+
+	/**
+	 * Create the menu widget, show the main page, and hand it to the subsystem.
+	 *
+	 * This is the line outcome #5 was missing. UGNMenuWidget builds a real
+	 * WidgetTree and UGNMenuSystem is a finished state machine, and between them
+	 * NOTHING called either one - so the menu existed, was correct, had been
+	 * verified by 63 assertions and then by an actual rendered PNG, and had never
+	 * been shown to anyone. A feature that is built, correct and never invoked is
+	 * not a feature.
+	 *
+	 * Presented with ADD_TO_SCREEN and not ADD_TO_VIEWPORT, deliberately: the menu
+	 * covers a world that is still running behind it, and a viewport widget in
+	 * the same layer as the game HUD draws under or over unpredictably once a HUD
+	 * exists. UGNMenuSystem::PresentScreen also takes a ZOrder and owns the
+	 * widget's lifetime as a UPROPERTY, so the subsystem, not this function, is
+	 * what keeps it alive.
+	 *
+	 * Returns the widget it presented, or null with a reason logged. Null is a
+	 * normal outcome, not an error: a commandlet has no local player, so there is
+	 * no PlayerController to own a widget and nothing to draw on.
+	 */
+	UUserWidget* PresentMainMenu();
+
+	/**
+	 * Whether this world is the FIRST night of a session, and therefore the one
+	 * that should come up on the main menu.
+	 *
+	 * PUBLIC and STATIC, and both are deliberate. Static because it is a pure
+	 * decision over three values and needs no actor, no world and no tick - which
+	 * is what makes it testable at all. Public because a gate whose inputs cannot
+	 * be varied from a test is a gate only ever observed along one path, and this
+	 * gate has to be right in BOTH directions: opening over a night in progress
+	 * and refusing to open at all are both silent failures.
+	 *
+	 * The night-level list is passed in rather than read from a member, so a test
+	 * controls the input directly and the function owns no second copy of the
+	 * fact that belongs to UGNMenuSystem.
+	 */
+public:
+	static bool ShouldPresentMainMenu(const UGameInstance* GameInstance, const FString& LevelName,
+									  const TArray<FName>& NightLevels);
+
+private:
+
+	/**
 	 * The night clock's audible half. GDD.md:49 makes the scale and the
 	 * on-screen clock the night's only progress bar, and row 1 of the coverage
 	 * matrix records seven boundaries with nothing attached.
@@ -869,4 +924,19 @@ public:
 	 */
 	UPROPERTY(Transient)
 	TObjectPtr<UGNAudioDirector> AudioDirector;
+
+	/**
+	 * The presented menu, held here as well as on the subsystem.
+	 *
+	 * Two owners is normally this project's forbidden pattern - one owner per
+	 * fact, the rule that exists because four dead cvars were once shipped by
+	 * writing one twice. This is not a second WRITER: UGNMenuSystem owns the
+	 * screen state and this pointer owns nothing but a reference that keeps the
+	 * widget alive between a level's BeginPlay and the player's first click. The
+	 * alternative - letting a local UPROPERTY be the only owner - is a widget
+	 * that is garbage collected the moment BeginPlay returns, which is the same
+	 * class of bug as a value with no owner, in the opposite direction.
+	 */
+	UPROPERTY(Transient)
+	TObjectPtr<UUserWidget> MenuWidget;
 };

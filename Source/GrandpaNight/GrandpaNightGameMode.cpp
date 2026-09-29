@@ -5,6 +5,8 @@
 #include "Character/GNCharacter.h"
 #include "GNAudioDirector.h"
 #include "GNAudioPlayMap.h"
+#include "GNMenuSystem.h"
+#include "GNMenuWidget.h"
 #include "GNThreat.h"
 #include "GNShotDirector.h"
 #include "Kismet/GameplayStatics.h"
@@ -227,6 +229,187 @@ void AGrandpaNightGameMode::BeginPlay()
 	// the first frame there is one. The call is self-contained — it resolves,
 	// caches and logs — so nothing below has to know whether it succeeded.
 	ResolveAudioDirector();
+
+	// Fourth: the menu. Deliberately AFTER the character and the threat, because
+	// OpenMainMenu() reads the world to decide whether it is even allowed to
+	// open (a night level is required, and a second night must not be
+	// interrupted), and it reads the player controller to own a widget. Doing it
+	// first would open a front end over a world that has no player in it yet.
+	PresentMainMenu();
+}
+
+UGNMenuSystem* AGrandpaNightGameMode::ResolveMenuSystem()
+{
+	// Not cached, unlike the audio director. The director is asked for on every
+	// beat and the lookup would be noise; the menu is asked for once, and a cache
+	// field would be a second owner of the same fact for no gain.
+	UGameInstance* const GameInstance = UGameplayStatics::GetGameInstance(this);
+	if (!GameInstance)
+	{
+		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] menu resolve FAILED reason=no-UGameInstance (GetGameInstance returned null)"));
+		return nullptr;
+	}
+
+	UGNMenuSystem* const Found = GameInstance->GetSubsystem<UGNMenuSystem>();
+	if (!Found)
+	{
+		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] menu resolve FAILED reason=no-UGNMenuSystem-subsystem on the game instance"));
+		return nullptr;
+	}
+	return Found;
+}
+
+bool AGrandpaNightGameMode::ShouldPresentMainMenu(const UGameInstance* GameInstance,
+												 const FString& LevelName,
+												 const TArray<FName>& NightLevels)
+{
+	// No game instance means no subsystem to ask, so the answer is no rather than
+	// a guess. A commandlet and a headless test world both land here.
+	if (GameInstance == nullptr)
+	{
+		return false;
+	}
+	if (NightLevels.Num() == 0)
+	{
+		return false;
+	}
+
+	// The level must be one of the nights, matched on the CLEAN file name.
+	//
+	// The list is passed in rather than read here ON PURPOSE. Deciding what a
+	// night level is belongs to UGNMenuSystem, which already answers it as
+	// EGNMenuBlocker::NotANightLevel and holds DestinationLevelName. A second
+	// list written in this file would be a second owner of the same fact, which
+	// is the mistake this project has shipped four times with cvars.
+	const FName ShortName(*FPaths::GetCleanFilename(LevelName));
+	if (!NightLevels.Contains(ShortName))
+	{
+		return false;
+	}
+
+	UGNMenuSystem* const Menu = GameInstance->GetSubsystem<UGNMenuSystem>();
+	if (Menu == nullptr)
+	{
+		return false;
+	}
+	// ONCE per session, and once per night: the menu is a FRONT END, not a
+	// per-level overlay. A game-instance subsystem means a level transition
+	// cannot re-open the menu over a night already in progress. A local static
+	// would be worse than either - it survives a PIE restart inside one process
+	// and leaves the second session with no menu at all.
+	return !Menu->IsMenuOpen();
+}
+
+UUserWidget* AGrandpaNightGameMode::PresentMainMenu()
+{
+	UGameInstance* const GameInstance = UGameplayStatics::GetGameInstance(this);
+	UGNMenuSystem* const Menu = ResolveMenuSystem();
+	if (Menu == nullptr)
+	{
+		return nullptr;
+	}
+
+	const FString ThisLevel = UGameplayStatics::GetCurrentLevelName(this, true);
+	const FName ShortName(*FPaths::GetCleanFilename(ThisLevel));
+
+	// The destination is the system's own fact, and the world this level is
+	// running in is always a candidate: the front end has to come up on the night
+	// the player is standing in, whether or not one was chosen yet.
+	TArray<FName> NightLevels;
+	const FName Destination = Menu->GetDestinationLevelName();
+	if (!Destination.IsNone())
+	{
+		NightLevels.AddUnique(Destination);
+	}
+	NightLevels.AddUnique(ShortName);
+
+	if (!ShouldPresentMainMenu(GameInstance, ThisLevel, NightLevels))
+	{
+		UE_LOG(LogGNLog, Verbose,
+			TEXT("[GNLog] main menu NOT presented level=%s reason=gate-closed (already open, or not a night level, or no game instance)"),
+			*ThisLevel);
+		return nullptr;
+	}
+
+	// The subsystem decides whether the front end is ALLOWED, and holds the
+	// EGNMenuBlocker list for exactly that (NoWorld, NoPlayerController,
+	// NotANightLevel). It is asked BEFORE a widget exists rather than after,
+	// because the blocker for "no local player" is cheaper to learn now than
+	// after a CreateWidget has already failed.
+	Menu->SetDestinationLevelName(ShortName);
+	Menu->OpenMainMenu();
+
+	if (!Menu->IsMenuOpen())
+	{
+		// OpenMainMenu() refused, and the reason is the subsystem's to name.
+		UE_LOG(LogGNLog, Verbose,
+			TEXT("[GNLog] main menu NOT presented level=%s reason=subsystem-refused blocker=%s"),
+			*ThisLevel, *UEnum::GetValueAsString(Menu->GetPauseBlocker()));
+		return nullptr;
+	}
+
+	APlayerController* const PC = UGameplayStatics::GetPlayerController(this, 0);
+	if (PC == nullptr)
+	{
+		// Not an error. A commandlet and a dedicated server have no local player,
+		// so there is nothing to own a widget and nowhere to draw it.
+		UE_LOG(LogGNLog, Verbose,
+			TEXT("[GNLog] main menu NOT presented level=%s reason=no-local-player-controller"),
+			*ThisLevel);
+		return nullptr;
+	}
+
+	UGNMenuWidget* const Widget = CreateWidget<UGNMenuWidget>(PC, UGNMenuWidget::StaticClass());
+	if (Widget == nullptr)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] main menu FAILED level=%s reason=CreateWidget-returned-null"),
+			*ThisLevel);
+		return nullptr;
+	}
+
+	// ShowPage BEFORE PresentScreen, so the subsystem never hands a blank widget
+	// to the screen. That order is the whole difference between a menu that
+	// appears populated and one that appears empty for a frame.
+	Widget->ShowPage(EGNMenuPage::MainMenu);
+
+	// AddToPlayerScreen, NOT AddToScreen and NOT AddToViewport. Measured on this
+	// install's UserWidget.h:
+	//   :342  void AddToViewport(int32 ZOrder = 0);       <- returns VOID
+	//   :351  bool AddToPlayerScreen(int32 ZOrder = 0);   <- returns bool
+	// There is no AddToScreen on 5.8 at all, and AddToViewport cannot be checked,
+	// which would make a failed add indistinguishable from a successful one - the
+	// exact failure this feature already spent a wave on. AddToPlayerScreen also
+	// lands the menu on the PLAYER's screen layer rather than the world's, so it
+	// does not fight a HUD for draw order once a HUD exists.
+	if (!Widget->AddToPlayerScreen(/*ZOrder*/ 100))
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] main menu FAILED level=%s reason=AddToPlayerScreen-returned-false"),
+			*ThisLevel);
+		return nullptr;
+	}
+
+	MenuWidget = Widget;
+	if (!Menu->PresentScreen(Widget, 100))
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] main menu FAILED level=%s reason=PresentScreen-refused"),
+			*ThisLevel);
+		return nullptr;
+	}
+
+	// THE receipt. One line, and it is the only thing here that proves the menu
+	// is ON SCREEN rather than merely constructed - which is the distinction this
+	// whole feature spent a wave being wrong about.
+	UE_LOG(LogGNLog, Display,
+		TEXT("[GNLog] main menu presented level=%s screen=%s rows=%d widgets=%d"),
+		*ThisLevel,
+		*UEnum::GetValueAsString(Menu->GetActiveScreen()),
+		Widget->GetRows().Num(),
+		Widget->GetBuiltWidgetCount());
+
+	return Widget;
 }
 
 UGNAudioDirector* AGrandpaNightGameMode::ResolveAudioDirector()
