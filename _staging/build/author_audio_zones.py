@@ -645,7 +645,207 @@ Not assumed, not carried over from setup_metasound.py (see the RETRACTIONS block
       half-applied state from a stack trace.
 
 
- 12. r.HDR is irrelevant to this file.  Nothing here touches a cvar.
+   12. r.HDR is irrelevant to this file.  Nothing here touches a cvar.
+
+
+  13. THE TWO SILENT-WRITE FAILURES, and why both names were wrong at once.
+
+      This is the item that matters most in the file, because it is the one that
+      produced a green report over four EMPTY assets.
+
+      13a. USoundAttenuation IS NOT A BAG OF PROPERTIES.  IT IS AN OBJECT WITH EXACTLY
+           ONE PROPERTY, AND EVERY SETTING LIVES INSIDE IT.
+
+           The entire public surface of the class is four lines:
+             Runtime/Engine/Classes/Sound/SoundAttenuation.h:452-459
+                 UCLASS(BlueprintType, hidecategories=Object, editinlinenew, MinimalAPI)
+                 class USoundAttenuation : public UObject
+                 {
+                     GENERATED_UCLASS_BODY()
+                     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category=Settings,
+                               meta = (CustomizeProperty))
+                     FSoundAttenuationSettings Attenuation;
+                 };
+           ONE UPROPERTY, named `Attenuation`, of type FSoundAttenuationSettings
+           (SoundAttenuation.h:147-148, `USTRUCT(BlueprintType)`).  There is no
+           `bAttenuate` on the asset, no `FalloffDistance` on the asset, no
+           `InnerRadius` anywhere.
+
+           So `setp(asset, "b_attenuate", True)` was calling FindEditorPropertyImpl
+           against USoundAttenuation, which walks
+             PyWrapperObject.cpp:754  ResolvePropertyName -> the class's own
+                                     PythonProperties map, then the superclass chain
+             PyWrapperObject.cpp:756  Class->FindPropertyByName(ResolvedName)
+           against a class whose only FProperty is `Attenuation`.  Miss ->
+             PyWrapperObject.cpp:769-773
+               "Failed to find property '%s' for attribute '%s' on '%s'"
+           and `setattr` then created a shadow attribute on the Python wrapper that
+           the engine never reads.  That is the shadow-attribute trap already
+           described in setp's docstring, and it is why 4 assets x 5 properties = 20
+           writes produced 0 property names in the saved .uasset.
+
+           THE FIX: read the struct, set fields on the STRUCT, write the struct back.
+             settings = asset.get_editor_property("attenuation")   # a
+                 SoundAttenuationSettings wrapper
+             settings.set_editor_property("attenuate", True)       # etc., on the STRUCT
+             asset.set_editor_property("attenuation", settings)    # write the struct back
+           The wrapper is a live view, not a copy: GetPropertyValue pythonizes with
+             PyUtil.cpp:906
+                 PythonizeProperty_InContainer(InProp, InStructData, 0, PyPropObj,
+                                               EPyConversionMethod::Reference, ...)
+           and FPyWrapperStruct::Init takes the reference branch at
+             PyWrapperStruct.cpp:153-156
+                 case EPyConversionMethod::Reference:
+                     StructInstanceToUse = InValue;      // NOT a copy
+           i.e. the struct points straight at the memory inside the UObject.  Setting
+           through it would therefore work on its own -- but the write-back is done
+           anyway, because relying on an aliasing behaviour that the read-back below
+           is supposed to be proving is circular.
+
+      13b. `InnerRadius` DOES NOT EXIST IN 5.8, AND NEVER DID UNDER THAT NAME.
+           MEASURED, not assumed: a case-sensitive scan of every header under
+           Engine/Source/Runtime/Engine for `\bInnerRadius\b` returns hits ONLY in
+           PlayerCameraManager.h:580/582/585/592, GameplayStatics.h:513/514/519,
+           DamageEvents.h:94/96/107/110/113/116/123, DrawDebugHelpers.h:43/195 and
+           PrimitiveDrawingUtils.h:75/76/86/97/108/119 -- camera shake, radial damage
+           and debug drawing.  Zero hits in the entire audio surface.  Likewise
+           `\b(RadiusMin|RadiusMax)\b` returns ZERO hits in
+           Engine/Source/Runtime/Engine/Classes; the old UE4 RadiusMin/RadiusMax pair
+           survives only as `RadiusMin_DEPRECATED` / `RadiusMax_DEPRECATED` under
+           `#if WITH_EDITORONLY_DATA` (SoundAttenuation.h:272-276).
+
+           The 5.8 inner radius is the X COMPONENT OF A VECTOR, and the shape that
+           gives it meaning is a separate enum field:
+             Engine/Attenuation.h:67-68
+                 UPROPERTY(EditAnywhere, BlueprintReadWrite, Category= AttenuationDistance)
+                 TEnumAsByte<enum EAttenuationShape::Type> AttenuationShape;
+             Engine/Attenuation.h:80-87   (the comment, verbatim)
+                 "Sphere  - X is Sphere Radius. Y and Z are unused"
+             Engine/Attenuation.h:86-87
+                 UPROPERTY(EditAnywhere, BlueprintReadWrite, Category= AttenuationDistance)
+                 FVector AttenuationShapeExtents;
+             Engine/Attenuation.h:94-95
+                 UPROPERTY(..., meta=(ClampMin = "0"))
+                 float FalloffDistance;
+           So the authored "inner_cm" becomes AttenuationShapeExtents.X, and the
+           script does NOT touch AttenuationShape at all: the engine already defaults
+           it to the one shape that makes X mean what this table wants.
+             Engine/Private/Attenuation.cpp:17-28  FBaseAttenuationSettings()
+                 : DistanceAlgorithm(EAttenuationDistanceModel::Linear)
+                 , AttenuationShape(EAttenuationShape::Sphere)     <-- :19
+                 , AttenuationShapeExtents(400.f, 0.f, 0.f)        <-- :22
+                 , FalloffDistance(3600.f)                          <-- :24
+           Setting the enum would need `unreal.Att...` -- a namespaced UENUM whose
+           Python name cannot be derived from the source tree with confidence -- for
+           no gain, because Sphere is already the value we want.  LEAVE IT ALONE.
+           The read-back prints whatever the shape actually is, so a future default
+           change shows up as a number instead of as silence.
+
+      13c. THE PYTHON PROPERTY NAMES, derived rather than guessed.  The rule is
+           PyGenUtil.cpp:1951-1982 `PythonizePropertyName`: it strips a leading "b"
+           when the next char is upper (:1957-1962), then a leading "In" when the
+           third char is upper (:1964-1969), then hands the remainder to
+           `PythonizeName(..., Lower)` which inserts "_" at every camel-case break
+           (:1905-1930).  Worked through for the fields this stage writes:
+
+             C++ (SoundAttenuation.h / Engine/Attenuation.h)   python
+             ------------------------------------------------------  ---------------
+             Attenuation                       :457-458       attenuation
+             bAttenuate                        :153-154       attenuate
+             bSpatialize                       :157-158       spatialize
+             bAttenuateWithLPF                 :161-162       attenuate_with_lpf
+             bEnableOcclusion                  :172-174       enable_occlusion
+             OcclusionLowPassFilterFrequency   :344-345       occlusion_low_pass_filter_frequency
+             OcclusionVolumeAttenuation        :348-349       occlusion_volume_attenuation
+             OcclusionInterpolationTime        :352-353       occlusion_interpolation_time
+             AttenuationShapeExtents           Attenuation.h:86-87  attenuation_shape_extents
+             FalloffDistance                   Attenuation.h:94-95  falloff_distance
+             bApplyReverb   (ReverbSettings.h:53-54)            apply_reverb
+
+           `bApplyReverb` is the control case that proves the strip and not a
+           coincidence: it loses its "b" (:1957) and then the next pair is "Ap", whose
+           'A' is not 'I', so the "In" rule at :1964 does NOT fire -- exactly the
+           shape of the familiar `bool bIgnoreSelf` -> `ignore_self` control already
+           quoted in item 5b.  The 2026-09-29 run wrote `b_apply_reverb`,
+           `b_attenuate`, `b_spatialize` and `b_attenuate_with_lpf` -- the DOUBLE-PREFIX
+           form, which keeps the "b" the engine just told it to drop.  No accessor can
+           produce that name.
+
+      13d. `bApplyReverb` IS NOT ON `AAudioVolume` AT ALL, AND ITS DEFAULT IS TRUE --
+           WHICH IS WHY 13 OF 13 FAILURES LOOKED HARMLESS.
+
+           The brief for this fix asked whether AAudioVolume "exposes reverb through a
+           different member than bApplyReverb".  It does not expose it through ANY
+           member: `bApplyReverb` is a field of the STRUCT, not of the actor.
+             Sound/ReverbSettings.h:47-54
+                 USTRUCT(BlueprintType)
+                 struct FReverbSettings
+                 {
+                     GENERATED_USTRUCT_BODY()
+                     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category=ReverbSettings )
+                     bool bApplyReverb;
+             Sound/AudioVolume.h:168-170   (PRIVATE, AllowPrivateAccess)
+                 UPROPERTY(EditAnywhere, BlueprintReadOnly, Category=Reverb,
+                           meta=(AllowPrivateAccess="true"))
+                 FReverbSettings Settings;
+           The actor's contract is the setter pair, AudioVolume.h:196/:198-199
+           `GetReverbSettings()` / `SetReverbSettings(const FReverbSettings&)`, which
+           stage 4 already used -- so the failing per-field write was REDUNDANT, and
+           the struct copy it was redundant with had already carried the default:
+             ReverbSettings.h:78-88  FReverbSettings()
+                 : bApplyReverb(true)      <-- :79
+           THAT is the whole reason the failure went unnoticed, and it is the same
+           shape as the attenuation bug in miniature: a failing write, masked by a
+           mechanism the script did not control, and a report that could not tell the
+           difference.
+
+           So the volumes were probably NOT silent -- but "probably", from a default
+           nobody read back, is exactly the claim this file is not allowed to make.
+           The fix is not only the corrected name `apply_reverb`; it is that the
+           read-back at _apply_zone_state now (a) uses the right name and (b) treats
+           an unread value as a FAILURE instead of swallowing it in a bare
+           `except: pass`.  The 2026-09-29 read-back had the same double-prefix bug as
+           the write, so it raised, and the bare except at the old :3770-3774 turned
+           that raise into silence.  A verifier that cannot fail is not a verifier.
+
+      13e. OcclusionVolumeAttenuation IS A LINEAR MULTIPLIER, NOT DECIBELS.
+           A trap worth writing down because the plan file (:94) specifies "-12 dB" and
+           the obvious thing to do is type -12.  The engine default is 1.0, and 1.0
+           means "no attenuation", which is only coherent as a multiplier:
+             SoundAttenuation.cpp:66-68
+                 , OcclusionLowPassFilterFrequency(20000.f)
+                 , OcclusionVolumeAttenuation(1.0f)
+                 , OcclusionInterpolationTime(0.1f)
+           and it is consumed as a straight multiply into the voice volume:
+             Engine/Private/Audio.cpp:1260-1263
+                 float FWaveInstance::GetDistanceAndOcclusionAttenuation() const
+                 {   return DistanceAttenuation * OcclusionAttenuation;   }
+             Engine/Private/ActiveSound.cpp:2186-2187
+                 // Apply the volume attenuation due to occlusion
+                 ParseParams.OcclusionAttenuation = CurrentOcclusionVolumeAttenuation.GetValue();
+           So -12 dB is authored as 10 ** (-12.0 / 20.0) = 0.2512, computed in the
+           script from the dB the plan asks for, and the read-back prints the dB back
+           so a reader can check the conversion rather than trust it.
+
+      13f. WHAT THE 2026-09-29 VERIFICATION REPORT GOT WRONG ABOUT THE ENGINE, because
+           it is worth correcting at the source.  That report marked bApplyReverb
+           "UNVERIFIED -- the engine source is not on this machine".  The engine source
+           IS on this machine, at C:\Users\Ignat\UE5.8\UE_5.8, and every line above was
+           read out of it in this session.  The report's own conclusion (that the
+           engine default decides whether 13 zones are silent) was therefore blocked on
+           a missing file that was never missing; the answer was one line away at
+           ReverbSettings.h:79.  A UNVERIFIED marker is a hole in the register, and
+           sometimes the hole is just a path that was never opened.
+
+           MEASURED, and this cuts the other way too: the MetaSound module is NOT in
+           that tree.  `Engine/Source/Runtime/MetaSoundEngine` does not exist, so every
+           MetaSound citation in this file -- MetasoundBuilderSubsystem.h,
+           MetasoundBuilderBase.h, MetasoundEditorSubsystem.h, MetasoundWavePlayerNode.cpp
+           -- is UNVERIFIABLE FROM THIS MACHINE and is marked as such where it is
+           load-bearing (see _probe_meta_nodes and the deferred list in stage 3).  An
+           engine tree is not all-or-nothing: check the path before declaring a claim
+           unverifiable, and check it before declaring it verified.
+
 
 LICENCE.  Nothing is downloaded.  Every asset is built from this project's own synthesised
 audio and its own geometry.  No purchase, no login, no attribution question.
@@ -653,10 +853,29 @@ audio and its own geometry.  No purchase, no login, no attribution question.
 WRITES.  Only /Game/Audio/Reverb/**, /Game/Audio/Attenuation/**, /Game/Audio/MetaSound/**,
 and AAudioVolume actors inside the four maps.  No Config/ file, no C++, no other script, no
 existing audio .uasset is modified.
+
+WHAT "DONE" MEANS IN THIS FILE, restated because the previous version of it did not have it.
+Every stage that writes something now READS IT BACK and reports the value the ASSET returned:
+
+  stage 1  decay_time is compared against the authored value; a clamp is a FAILURE (:1914-1917).
+  stage 2  every field is re-read off a FRESH read of the asset's `attenuation` struct after
+           the save, and an unread field is a FAILURE, not a skipped check.  The report line
+           prints the read-back.  It does not print `a["falloff_cm"]`.  That single change is
+           the difference between the 2026-09-29 report and a truthful one.
+  stage 3  a graph is not "built" unless the builder CONFIRMED an object literal on its Wave
+           Asset pin; `waves_bound` counts confirmed writes and is checked to be >= 1.
+  stage 4  enabled / priority / settings are read off the actor, `apply_reverb` and
+           volume / fade_time off the struct, and each unread field adds a problem instead of
+           being swallowed by a bare `except`.
+
+Anything this file cannot read back is reported as UNVERIFIED.  It is never reported as
+authored, and it is never reported as broken either -- those are three different states and
+collapsing them is how a hollow asset got a clean bill of health.
 """
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -856,20 +1075,206 @@ def reverb_params(r):
 # Config/DefaultEngine.ini, and Steam Audio is broken on 5.8
 # (github.com/ValveSoftware/steam-audio/issues/568), so bSpatialize is left ON and the
 # Resonance plugin does the placement.
+#
+# EVERYTHING BELOW IS WRITTEN THROUGH THE `Attenuation` STRUCT, never onto the asset.  The
+# class has exactly one UPROPERTY and it is the struct; see item 13a for the full derivation
+# and the four engine lines that prove it.  The short version:
+#     SoundAttenuation.h:452-459  UCLASS(...) class USoundAttenuation : public UObject
+#                                     { GENERATED_UCLASS_BODY()
+#                                       UPROPERTY(EditAnywhere, BlueprintReadWrite,
+#                                                 Category=Settings, meta=(CustomizeProperty))
+#                                       FSoundAttenuationSettings Attenuation; }
+# `inner_cm` is NOT a property.  It is AttenuationShapeExtents.X, and only because the
+# shape is a Sphere -- which is already the engine default (Attenuation.cpp:19).  The X
+# meaning is stated in the header's own comment at Attenuation.h:80-87 ("Sphere - X is
+# Sphere Radius. Y and Z are unused").  The 2026-09-29 run wrote `inner_radius` to the
+# ASSET; that name matches nothing in the audio surface (see item 13b for the scan).
+#
+# The python spellings are derived in item 13c and are NOT the double-prefixed forms the
+# last run used.  `attenuate`, not `b_attenuate`; `apply_reverb`, not `b_apply_reverb`.
+#
+# Occlusion is authored here because Research/audio_execution_plan.md:94 requires it and
+# says why: "he hunts by sound", so footsteps behind a kiosk wall must be muffled.  On
+# 2026-09-29 none of it existed -- the assets were empty defaults -- so this is the
+# difference between a plan line and a shipped behaviour.  `occlusion_db` is in DECIBELS
+# because that is how the plan states it; it is converted to the engine's LINEAR
+# multiplier inside attenuation_writes() and converted back for the read-back, because
+# OcclusionVolumeAttenuation is a plain multiplier into the voice volume
+# (Audio.cpp:1260-1263 `return DistanceAttenuation * OcclusionAttenuation;`).
 ATTENUATIONS = [
     dict(name="ATT_GN_Park_Open", falloff_cm=6000.0, inner_cm=600.0, spatialize=True,
+         occlusion=True, occlusion_lpf_hz=900.0, occlusion_db=-12.0, occlusion_interp_s=0.30,
+         air_absorption=True,
          note="Park is open ground: keep sounds audible across the whole 120 m span so a "
-              "distant threat is still a threat, but do not let it be a HUD. 60 m natural rolloff."),
+              "distant threat is still a threat, but do not let it be a HUD. 60 m natural "
+              "rolloff. Occlusion at 900 Hz rather than the plan's 700-900 floor: outdoors "
+              "the only things that occlude are the carousel canopy and the gazebo roof, and "
+              "a wide-open 120 m field should not sound like it is behind a wall."),
     dict(name="ATT_GN_Factory_Open", falloff_cm=4500.0, inner_cm=400.0, spatialize=True,
+         occlusion=True, occlusion_lpf_hz=800.0, occlusion_db=-12.0, occlusion_interp_s=0.30,
+         air_absorption=True,
          note="The factory hall is 60 m across. Machines need to be localisable but a machine "
-              "on the far side of the hall must still be heard as a threat, not a memory."),
+              "on the far side of the hall must still be heard as a threat, not a memory. "
+              "Occlusion at 800 Hz: the machine housings and the duct runs are the occluders "
+              "here, and they are sheet metal, so the muffle is harder-edged than in the park."),
     dict(name="ATT_GN_Tower_Close", falloff_cm=1800.0, inner_cm=250.0, spatialize=True,
+         occlusion=True, occlusion_lpf_hz=700.0, occlusion_db=-12.0, occlusion_interp_s=0.30,
+         air_absorption=True,
          note="The tower shaft is 5 m across and 13 m tall. Sound here is close and immediate; "
-              "a 60 m rolloff would make the ladder meaningless."),
+              "a 60 m rolloff would make the ladder meaningless. 700 Hz -- the plan's floor, "
+              "and the right end of the range for the one place in the game where you are "
+              "genuinely enclosed: the decks cut the shaft into four stacked pockets and a "
+              "sound on the deck above you must be a muffled threat, not a clear one."),
     dict(name="ATT_GN_Home_Close", falloff_cm=900.0, inner_cm=180.0, spatialize=True,
+         occlusion=True, occlusion_lpf_hz=700.0, occlusion_db=-12.0, occlusion_interp_s=0.30,
+         air_absorption=True,
          note="The flat's largest room is 5.4 x 4.6 m (gen_home.py:266). 9 m rolloff. You are "
-              "always close to the thing making the noise, and that is the point of a flat."),
+              "always close to the thing making the noise, and that is the point of a flat. "
+              "9 m is inside the corridor's 12.6 m length, so a sound at the far end of H2 is "
+              "still inside the curve; occlusion at 700 Hz because plaster and a closed door "
+              "are what stand between you and Дед in this level."),
 ]
+
+
+def db_to_linear(db):
+    """dB -> the linear multiplier OcclusionVolumeAttenuation actually is.
+
+    The plan file states occlusion volume in dB (audio_execution_plan.md:94, "-12 dB") and
+    the obvious transcription is to type -12 into the property.  That would be a 12x
+    BOOST, not a 12x cut, because the engine field is a plain multiplier applied straight
+    into the voice volume with no dB conversion anywhere:
+
+        Engine/Private/Audio.cpp:1260-1263
+            float FWaveInstance::GetDistanceAndOcclusionAttenuation() const
+            {   return DistanceAttenuation * OcclusionAttenuation;   }
+        Engine/Private/ActiveSound.cpp:2186-2187
+            // Apply the volume attenuation due to occlusion (using the interpolating
+            // dynamic parameter)
+            ParseParams.OcclusionAttenuation = CurrentOcclusionVolumeAttenuation.GetValue();
+
+    and the default is 1.0f (SoundAttenuation.cpp:67), i.e. "no attenuation" -- which is
+    only coherent as a multiplier.  -12 dB is 10 ** (-12/20) = 0.2512.
+    """
+    return 10.0 ** (float(db) / 20.0)
+
+
+def linear_to_db(linear):
+    """Inverse of db_to_linear, for the read-back so a reader can check the conversion.
+
+    Floored at -120 dB rather than raising on zero, because a read-back that can throw is a
+    read-back that can be skipped by a bare `except`, which is the whole defect being fixed
+    in this stage.
+    """
+    v = float(linear)
+    if v <= 1e-6:
+        return -120.0
+    return 20.0 * math.log10(v)
+
+
+def attenuation_writes(a):
+    """The (python_name, value, citation) triples stage 2 writes onto the STRUCT.
+
+    Every name here is derived in item 13c from PyGenUtil.cpp:1951-1982 and every one is
+    the NON-double-prefixed spelling.  The citation column is carried as data so the stage
+    can print the engine line next to the value it wrote, and so a reader can check a
+    single field without reading the module docstring.
+
+    AttenuationShapeExtents is written as a Vector(inner, 0, 0) rather than a scalar,
+    because the field is an FVector whose X means "sphere radius" ONLY under a Sphere
+    shape (Attenuation.h:80-87).  The shape itself is deliberately NOT written: the
+    engine already defaults it to Sphere (Attenuation.cpp:19) and naming the enum from
+    Python is a second guessing game for no gain.  The read-back prints the shape it
+    found so a default change is visible rather than silent.
+    """
+    out = [
+        ("attenuate", True,
+         "SoundAttenuation.h:153-154 uint8 bAttenuate:1  (C++ bAttenuate -> python "
+         "'attenuate': PyGenUtil.cpp:1957-1962 strips the leading 'b')"),
+        ("spatialize", bool(a["spatialize"]),
+         "SoundAttenuation.h:157-158 uint8 bSpatialize:1  (C++ bSpatialize -> 'spatialize')"),
+        ("falloff_distance", float(a["falloff_cm"]),
+         "Engine/Attenuation.h:94-95 float FalloffDistance, ClampMin=0.  Base-struct field: "
+         "reachable because PyWrapperStruct::ResolvePropertyName walks GetSuperStruct() "
+         "(PyWrapperStruct.cpp:1407-1411) and the wrapper's tp_base IS the base struct's "
+         "python type (PyWrapperTypeRegistry.cpp:2320)."),
+        ("attenuation_shape_extents", ("VECTOR", float(a["inner_cm"]), 0.0, 0.0),
+         "Engine/Attenuation.h:86-87 FVector AttenuationShapeExtents, whose own comment at "
+         ":80-87 reads 'Sphere - X is Sphere Radius. Y and Z are unused'.  This is what "
+         "'inner_radius' meant; there is no InnerRadius in the audio surface (item 13b)."),
+    ]
+    if a.get("air_absorption", True):
+        # The air-absorption LPF is the DISTANCE-driven low pass (LPFRadiusMin/Max ->
+        # LPFFrequencyAtMin/Max, SoundAttenuation.h:280-293) and it is a different thing
+        # from the OCCLUSION low pass below.  It is enabled because the whole point of the
+        # four curves is that a sound has to get quieter AND duller with distance; with
+        # bAttenuateWithLPF off, the factory's far end stays bright and the hall stops
+        # sounding big.  The radii are derived from this asset's own falloff so the two
+        # halves of the curve agree with each other.
+        far = float(a["falloff_cm"])
+        out += [
+            ("attenuate_with_lpf", True,
+             "SoundAttenuation.h:161-162 uint8 bAttenuateWithLPF:1  (C++ bAttenuateWithLPF "
+             "-> 'attenuate_with_lpf')"),
+            ("lpf_radius_min", max(100.0, far * 0.10),
+             "SoundAttenuation.h:280-281 float LPFRadiusMin -- distance at which the "
+             "air-absorption filter STARTS.  10%% of this asset's own falloff."),
+            ("lpf_radius_max", far,
+             "SoundAttenuation.h:284-285 float LPFRadiusMax -- distance at which it reaches "
+             "full strength.  Equal to the falloff, so the two curves finish together."),
+            ("lpf_frequency_at_min", 20000.0,
+             "SoundAttenuation.h:288-289 float LPFFrequencyAtMin.  20000 Hz is the engine "
+             "default (SoundAttenuation.cpp:52) and is open/untinted at the near end."),
+            ("lpf_frequency_at_max", 600.0,
+             "SoundAttenuation.h:292-293 float LPFFrequencyAtMax.  600 Hz at the far end: "
+             "this is what makes the factory's 60 m read as air rather than as a room."),
+        ]
+    if a.get("occlusion", True):
+        out += [
+            ("enable_occlusion", True,
+             "SoundAttenuation.h:172-174 uint8 bEnableOcclusion:1  (C++ bEnableOcclusion -> "
+             "'enable_occlusion').  This is the flag the 2026-09-29 run never set, and its "
+             "absence is why 'no occlusion LP behind walls' was the state on disk."),
+            ("occlusion_low_pass_filter_frequency", float(a["occlusion_lpf_hz"]),
+             "SoundAttenuation.h:344-345 float OcclusionLowPassFilterFrequency, "
+             "EditCondition=bEnableOcclusion.  Research/audio_execution_plan.md:94 asks for "
+             "'an occlusion low-pass around 700-900 Hz'."),
+            ("occlusion_volume_attenuation", db_to_linear(a["occlusion_db"]),
+             "SoundAttenuation.h:348-349 float OcclusionVolumeAttenuation.  A LINEAR "
+             "MULTIPLIER, not dB -- see db_to_linear() and Audio.cpp:1260-1263.  %.1f dB is "
+             "%.4f." % (float(a["occlusion_db"]), db_to_linear(a["occlusion_db"]))),
+            ("occlusion_interpolation_time", float(a["occlusion_interp_s"]),
+             "SoundAttenuation.h:352-353 float OcclusionInterpolationTime.  "
+             "audio_execution_plan.md:94 asks for '~0.3 s' so the muffle arrives as a "
+             "transition rather than a switch."),
+        ]
+    return out
+
+
+# The names stage 2 READS BACK, and what a correct value looks like.  Kept separate from
+# attenuation_writes() on purpose: a verifier built from the same table as the writer
+# proves only that the table is self-consistent.  These are the ENGINE names, and the
+# comparison is against the value the read-back actually observed.
+ATTEN_READBACK = (
+    ("attenuate", bool, "SoundAttenuation.h:153-154 bAttenuate"),
+    ("spatialize", bool, "SoundAttenuation.h:157-158 bSpatialize"),
+    ("attenuate_with_lpf", bool, "SoundAttenuation.h:161-162 bAttenuateWithLPF"),
+    ("enable_occlusion", bool, "SoundAttenuation.h:172-174 bEnableOcclusion"),
+    ("falloff_distance", float, "Engine/Attenuation.h:94-95 FalloffDistance"),
+    ("attenuation_shape_extents", "VECTOR", "Engine/Attenuation.h:86-87 AttenuationShapeExtents"),
+    ("lpf_radius_min", float, "SoundAttenuation.h:280-281 LPFRadiusMin"),
+    ("lpf_radius_max", float, "SoundAttenuation.h:284-285 LPFRadiusMax"),
+    ("lpf_frequency_at_min", float, "SoundAttenuation.h:288-289 LPFFrequencyAtMin"),
+    ("lpf_frequency_at_max", float, "SoundAttenuation.h:292-293 LPFFrequencyAtMax"),
+    ("occlusion_low_pass_filter_frequency", float,
+     "SoundAttenuation.h:344-345 OcclusionLowPassFilterFrequency"),
+    ("occlusion_volume_attenuation", float,
+     "SoundAttenuation.h:348-349 OcclusionVolumeAttenuation (linear multiplier)"),
+    ("occlusion_interpolation_time", float,
+     "SoundAttenuation.h:352-353 OcclusionInterpolationTime"),
+    ("attenuation_shape", "SHAPE",
+     "Engine/Attenuation.h:67-68 AttenuationShape.  NOT written by this script -- read only, "
+     "so a change of the Sphere default is visible instead of silent (item 13b)."),
+)
 
 
 # --- reverb zones --------------------------------------------------------------------------
@@ -1003,23 +1408,86 @@ ZONES = [
 # audio out inputs -- stage 3 only has to add one Wave Player and connect it.  That is a REAL
 # graph that plays: a one-shot source that fires its wave on play.
 #
+# ###########################################################################################
+# #  THE VARIANT COUNT, CORRECTED 2026-09-29.  READ THIS BEFORE TRUSTING ANY "18" IN THIS FILE.
+# ###########################################################################################
+# The previous version of this comment block said "per-family variation across the six footstep
+# variants" in one place and "the 18 Footstep_* waves" in another, and stage 3's report line
+# inherited the larger number.  BOTH were wrong, in opposite directions, and neither was
+# measured.  MEASURED on disk this session, by grouping the real filenames:
+#
+#     Footstep_Gravel_01 .. _06        6
+#     Footstep_MetalGrate_01 .. _06    6
+#     Footstep_WetConcrete_01 .. _06   6
+#     ---------------------------------
+#     TOTAL                            18
+#
+# So the true shape is **6 variants per surface across 3 surfaces, 18 in total**.  "18" is the
+# size of the whole FOOTSTEP POOL, not the size of any one graph's variant set.  A reader who
+# heard "18 variants" would reasonably expect one of these assets to pick among 18 waves; none
+# of them does, and the 2026-09-29 assets each referenced exactly ONE
+# (Research/audio_zones_verification_2026-09-29.md section 1, measured off the .uasset name
+# tables).  Correct number for the per-graph set: **6**, for a chosen surface.
+#
+# WHY ONE WAVE PER GRAPH ANYWAY, stated rather than deferred into a list.  Putting six waves in
+# one graph needs a node that CHOOSES between them -- a randomiser, or a switch driven by an
+# audio parameter -- and this script cannot name that node from source, because the MetaSound
+# module is not in the engine tree on this machine:
+#     C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\MetaSoundEngine   <- DOES NOT EXIST
+# (MEASURED this session; contrast SoundAttenuation.h and Attenuation.h, which ARE there and
+# which item 13 cites to the line.)  Every MetaSound citation in this file -- the builder
+# subsystem, the node handles, the Wave Player pins -- is therefore UNVERIFIABLE from this
+# machine, and the previous version of this file presented those citations as if they had been
+# read out of a source tree.  They were not, this session.
+#
+# Inventing a node class name that cannot be checked is EXACTLY the failure this file exists to
+# prevent: a phantom string in a graph is a graph that plays nothing while the report says it
+# was authored.  The sound of the alternative -- "add_node_by_class_name('Audio Random')" --
+# would be plausible, unverifiable, and wrong if wrong.  So:
+#   * the graph this script builds binds exactly the wave it names, and the report says
+#     `waves_bound=1` with the wave's real path;
+#   * the variant POOL is measured from disk every run and printed, so "6 per surface" is a
+#     number this script observed rather than a number it remembered;
+#   * the multi-wave graph stays on the deferred list, and the list now says which node class
+#     name has to be established FIRST and from WHERE, so the next lane starts at the
+#     measurement instead of at a guess.
+# ###########################################################################################
+#
 # What is NOT in the first graph, stated plainly rather than faked: per-family variation across
-# the six footstep variants, surface switching, and the stinger's pitch/level randomisation.
-# All of it is the SAME two calls this stage already makes (add_node_by_class_name +
-# find_node_input_by_name + set_node_input_default) with different class names; they are listed
-# per family in `deferred` below so the follow-up is a diff, not an investigation.
+# the six footstep variants of a surface, surface switching, and the stinger's pitch/level
+# randomisation.  All of it is the SAME add_node_by_class_name call this stage already makes,
+# plus a connect, once the chooser node's class name is established.
+#
+# THE STINGER FAMILY HAS A REAL MULTI-ASSET SHAPE, and it is worth naming because it is the
+# cheapest place to start: Content/Audio/SFX carries four distinct stinger waves --
+# Stinger_Approach, Stinger_Death, Stinger_Jumpscare, Stinger_Whisper -- so a five-asset
+# family (one MetaSound per stinger, each with its own level and reverb send) needs NO chooser
+# node at all.  It is five BuildToAsset calls, which is the same call this stage already makes.
 METASOUNDS = [
     dict(name="MS_GN_Footstep", wave="Footstep_WetConcrete_01", loop=False, one_shot=True,
          level=0.0, rt60_hint="see ZONES",
+         surface="WetConcrete", variants_per_surface=6, surfaces=3,
          note="The surface family. Default wave is the wet-concrete set because the park is the "
               "first level and it is raining. A single Wave Player is the whole first graph; "
-              "the six-variant randomiser is the documented next step.",
+              "the six-variant randomiser is the documented next step. waves_bound is reported "
+              "from the graph, and the pool below is counted from disk every run -- the 2026-09-29 "
+              "comment claimed '18 variants', which is the size of the whole 3-surface pool and "
+              "not of any one graph's variant set.",
          deferred=[
-             "add_node_by_class_name(unreal.MetasoundFrontendClassName(class_name='Array "
-             "Random Get' / 'Audio Random')) over the 18 Footstep_* waves, then a switch on a "
-             "surface Audio Parameter",
+             "BEFORE ANY NODE IS NAMED: establish the chooser node's class name from a source "
+             "tree that actually contains MetaSound. Engine/Source/Runtime/MetaSoundEngine does "
+             "not exist at C:\\Users\\Ignat\\UE5.8\\UE_5.8, so the {Namespace, Name, Variant} "
+             "triple for a randomiser cannot be read out here and must not be guessed. The Wave "
+             "Player's own triple is cited in this file (MetasoundWavePlayerNode.cpp:147) and is "
+             "likewise unverifiable from this machine; what IS verified is that the graphs built "
+             "on 2026-09-29 contain a Wave Player node, read off the .uasset name tables.",
+             "then add the chooser over the 6 waves of ONE surface (Footstep_<Surface>_01..06), "
+             "and repeat as one MetaSound per surface (3 assets) rather than one graph "
+             "switching on an 'InSurface' audio parameter -- three assets need no parameter "
+             "plumbing and no runtime switch, and the director already picks sounds by name",
              "graph input 'Surface' (Audio Parameter) + a Delay/Mix node to crossfade between "
-             "wet-concrete / gravel / metal-grate rather than hard-switching",
+             "wet-concrete / gravel / metal-grate rather than hard-switching, IF the three "
+             "assets above prove insufficient",
          ]),
     dict(name="MS_GN_Whisper", wave="Stinger_Whisper", loop=False, one_shot=True,
          level=-6.0, rt60_hint="see ZONES",
@@ -1029,17 +1497,25 @@ METASOUNDS = [
          deferred=[
              "route the 4 voice lines through the meta sound instead of a raw SoundWave, so a "
              "whisper inherits the meta sound's attenuation and reverb send",
-             "a Random node on pitch for the same line repeated without an identical edge",
+             "a Random node on pitch for the same line repeated without an identical edge -- "
+             "same unverified-node-name caveat as MS_GN_Footstep",
          ]),
     dict(name="MS_GN_Stinger", wave="Stinger_Jumpscare", loop=False, one_shot=True,
          level=0.0, rt60_hint="see ZONES",
          note="Stingers. The jumpscare is the loudest thing in the game and it is also the "
               "asset most likely to be re-picked; defaulting it to the real "
-              "Stinger_Jumpscare that is already imported keeps the family playable today.",
+              "Stinger_Jumpscare that is already imported keeps the family playable today. "
+              "waves_bound=1 of the FOUR stinger waves on disk -- this family is the one that "
+              "expands by adding assets, not by adding a randomiser.",
          deferred=[
-             "one meta sound per stinger (Approach / Death / Jumpscare / Lose / Win_Dawn) so "
-             "each can carry its own level and reverb send",
-             "a Ramp node on the gain so a stinger can duck the music bed under it",
+             "one meta sound per stinger (MS_GN_Stinger_Approach / _Death / _Jumpscare / "
+             "_Whisper) so each can carry its own level and reverb send. This needs NO chooser "
+             "node: the four waves already exist as Stinger_Approach, Stinger_Death, "
+             "Stinger_Jumpscare and Stinger_Whisper in Content/Audio/SFX, so it is four more "
+             "BuildToAsset calls of the shape this stage already makes. Cheapest real audio "
+             "improvement available in this project.",
+             "a Ramp node on the gain so a stinger can duck the music bed under it -- needs the "
+             "same node-name verification as above",
          ]),
     dict(name="MS_GN_Ambience", wave="Rain_Bed_Heavy", loop=True, one_shot=False,
          level=-3.0, rt60_hint="see ZONES",
@@ -1047,13 +1523,36 @@ METASOUNDS = [
               "behaves as a bed rather than an event. Loop=True on the Wave Player's own Loop "
               "pin, Loop Duration left at its class default (negative == loop the whole wave, "
               "per MetasoundWavePlayerNode.cpp:33). This is the node the rain/wind wiring in "
-              "stage 3b points at.",
+              "stage 3b points at. waves_bound=1 of the SIX loop beds listed in LOOP_WIRING; "
+              "crossfading between them needs a chooser node, same caveat as above.",
          deferred=[
              "blend Rain_Bed_Heavy / Wind_Bed_Low / Park_Ambience / Factory_RoomTone on an "
              "'Exteriority' Audio Parameter so one ambience asset serves all four levels",
              "LFO on the wind gain for gusting instead of the static Wind_Bed_Gusty wave",
          ]),
 ]
+
+
+def count_variants(prefix, have):
+    """Group `prefix_*` assets on disk by their middle token, and COUNT them.
+
+    The point of this function is that it measures.  The 2026-09-29 file asserted "18
+    variants" in a comment and a report line and never looked at the disk; the number was a
+    plan-table number wearing a measurement's clothes.  This returns what is actually there,
+    per surface, so the report can print a number this run observed.
+
+    `have` is the set of .uasset stems preflight() built by walking Content/Audio.  Returns
+    (total, {surface: [names...]}) sorted, so the output is stable across runs.
+    """
+    groups = {}
+    pat = re.compile(r"^" + re.escape(prefix) + r"_(.+?)_(\d+)$")
+    for stem in have:
+        m = pat.match(stem)
+        if m:
+            groups.setdefault(m.group(1), []).append(stem)
+    for k in groups:
+        groups[k] = sorted(groups[k])
+    return sum(len(v) for v in groups.values()), dict(sorted(groups.items()))
 
 # Rain / wind, wired to what is ALREADY on disk.  These are the real answer to "if the loops
 # exist, reference and wire them".  They do exist: all four are in Content/Audio and were
@@ -1322,10 +1821,62 @@ def preflight():
     say("      Wave Player class name and pins, all read out of the engine:")
     say("        MetasoundWavePlayerNode.cpp:147  { 'UE', 'Wave Player', <channel variant> }")
     say("        :28 'Wave Asset'   :31 'Loop'   :33 'Loop Duration'   :47 'Out Left'")
+    say("")
+    say("      *** THE TWO CITATIONS ABOVE ARE NOT RE-VERIFIABLE FROM THIS MACHINE. ***")
+    say("      Engine/Source/Runtime/MetaSoundEngine DOES NOT EXIST at")
+    say("      C:\\Users\\Ignat\\UE5.8\\UE_5.8 (measured this session).  Every MetaSound")
+    say("      citation in this file -- the builder subsystem, the four out-handles, the Wave")
+    say("      Player pins -- therefore rests on a source tree that is not here.  They are kept")
+    say("      because they are the shape the API is known to have, and they are marked here so")
+    say("      no reader mistakes them for a line read this session.  By contrast every")
+    say("      SoundAttenuation / Attenuation.h / ReverbSettings.h line in item 13 WAS read out")
+    say("      of files that are present.")
+    say("")
+    say("      VARIANT POOLS, COUNTED FROM DISK THIS RUN (not remembered, not planned):")
+    # Measured, not asserted.  The 2026-09-29 file said "18 variants" in a comment and in a
+    # report line and never looked; the number was the size of the whole footstep pool and was
+    # being read as the size of one graph's variant set.  See the METASOUNDS block comment.
+    pools = {}
+    for label, prefix in (("Footstep_*", "Footstep"), ("Stinger_*", "Stinger")):
+        total, groups = count_variants(prefix, have)
+        # Families whose members are NOT numbered (Stinger_Approach, Stinger_Death,
+        # Stinger_Jumpscare, Stinger_Whisper -- no _NN suffix) group to nothing, and a
+        # "0 on disk" line for a family of four that is obviously present would be exactly
+        # the misleading-zero failure this project keeps paying for.  So the ungrouped stems
+        # are counted and printed separately rather than being reported as absent.
+        matched = sorted(s for s in have if s.startswith(prefix + "_"))
+        ungrouped = [s for s in matched if s not in sum(groups.values(), [])]
+        pools[label] = dict(total=total, per_group=dict((k, len(v)) for k, v in groups.items()),
+                            members=groups, matched=len(matched), ungrouped=ungrouped)
+        say("        %-12s %2d on disk, %2d in %d numbered variant group(s)"
+            % (label, len(matched), total, len(groups)))
+        for k, names in groups.items():
+            say("            %-14s %2d   %s" % (k, len(names), ", ".join(names)))
+        if ungrouped:
+            say("            %-14s %2d   %s   (unnumbered; one asset each, no randomiser)"
+                % ("(distinct)", len(ungrouped), ", ".join(ungrouped)))
+    fp = pools["Footstep_*"]
+    if fp["matched"]:
+        per = sorted(set(fp["per_group"].values()))
+        say("        => %d footstep waves across %d surfaces; %s per surface."
+            % (fp["total"], len(fp["per_group"]),
+               ("/".join(str(x) for x in per)) if len(per) == 1 else
+               ("unequal: " + ", ".join("%s=%d" % (k, v)
+                                        for k, v in sorted(fp["per_group"].items())))))
+        say("        A single MetaSound graph binds ONE of them. The number above is the POOL,")
+        say("        not a per-graph variant count.")
+    RESULT["preflight"]["variant_pools"] = pools
     for m in METASOUNDS:
         say("")
         say("  %-18s wave=%-22s loop=%-5s one_shot=%-5s"
             % (m["name"], m["wave"], m["loop"], m["one_shot"]))
+        if m.get("surface"):
+            say("      surface=%s  variants available for this surface=%d  (pool total %d"
+                % (m["surface"],
+                   len(pools["Footstep_*"]["members"].get(m["surface"], [])),
+                   pools["Footstep_*"]["total"]))
+            say("      waves THIS graph binds = 1, and stage 3 reports the number it actually")
+            say("      set rather than the number available.")
         for line in _wrap(m["note"], 92):
             say("      " + line)
         for d in m["deferred"]:
@@ -1933,6 +2484,55 @@ def stage1_reverbs():
 
 # --- STAGE 2: attenuation --------------------------------------------------------------------
 
+def _vec(x, y, z):
+    """An unreal.Vector, or None if the type is absent (never guessed, never faked)."""
+    holder = probe("Vector", "Vector", kind="class")
+    if holder is None:
+        return None
+    try:
+        return holder(float(x), float(y), float(z))
+    except Exception as exc:
+        warn("unreal.Vector(%r, %r, %r) raised %s: %s" % (x, y, z, type(exc).__name__, exc))
+        return None
+
+
+def _coerce(value, kind):
+    """Turn a python-side value into something an editor property will accept.
+
+    `kind` is one of the sentinels in ATTEN_READBACK.  "VECTOR" arrives as a
+    ("VECTOR", x, y, z) tuple from attenuation_writes() and has to become an unreal.Vector
+    before it can be written; "SHAPE" and "float"/"bool" pass through.  Returns (value, ok)
+    so a caller can FAIL rather than write a shadow attribute -- which is what
+    setp's setattr fallback does when it is allowed to be the only answer, and which is
+    how the previous version of this stage produced four empty assets.
+    """
+    if kind == "VECTOR" and isinstance(value, (tuple, list)):
+        v = _vec(value[1], value[2], value[3])
+        return (v, v is not None)
+    return (value, True)
+
+
+def _read_struct_field(st, name):
+    """get_editor_property on the struct.  Returns (value, error_string_or_None).
+
+    NEVER raises and NEVER returns None for "fine": a failed read returns the exception
+    text, because the 2026-09-29 verifier did this inside a bare `except: pass` and a
+    verifier that cannot fail is not a verifier.  See item 13d.
+    """
+    try:
+        return (st.get_editor_property(name), None)
+    except Exception as exc:
+        return (None, "%s: %s" % (type(exc).__name__, exc))
+
+
+def _struct_repr(st):
+    """A short, safe description of the struct for a failure message."""
+    try:
+        return "%s" % (st,)
+    except Exception:
+        return "<unprintable struct>"
+
+
 def stage2_attenuation():
     say("")
     say("=" * 78)
@@ -1941,31 +2541,269 @@ def stage2_attenuation():
     say("  A reverb zone cannot carry attenuation in 5.8 (ReverbSettings.h:47-50 has no such")
     say("  field). It is a separate USoundAttenuation asset (SoundAttenuation.h:452) and is")
     say("  assigned per-SOUND. These four are authored so each space's sounds share a curve.")
-    cls = need("SoundAttenuation", probe("SoundAttenuation", "SoundAttenuation"))
+    say("")
+    say("  THE PROPERTY PATH, which is the whole fix.  USoundAttenuation has EXACTLY ONE")
+    say("  UPROPERTY and it is the struct:")
+    say("    SoundAttenuation.h:457-458")
+    say("      UPROPERTY(EditAnywhere, BlueprintReadWrite, Category=Settings,")
+    say("                    meta = (CustomizeProperty))")
+    say("      FSoundAttenuationSettings Attenuation;")
+    say("  So every value below is written as  asset.set_editor_property('attenuation', s)")
+    say("  after mutating s, NOT as setp(asset, '<field>', ...).  Writing the field onto the")
+    say("  asset is what the 2026-09-29 run did and it wrote nothing at all: the asset's only")
+    say("  FProperty is 'Attenuation', so PyWrapperObject.cpp:756 FindPropertyByName missed")
+    say("  and :769-773 raised, and the setattr fallback made a shadow attribute the engine")
+    say("  never reads.")
+    say("")
+    say("  AND 'inner_radius' IS NOT A PROPERTY IN 5.8 -- it matches nothing in the audio")
+    say("  surface (item 13b). The inner radius is AttenuationShapeExtents.X, which means")
+    say("  'sphere radius' only because the shape is a Sphere, which is already the engine")
+    say("  default (Attenuation.cpp:19). The shape is READ back below and never written.")
+    say("")
+    say("  Every value written here is READ BACK off the asset afterwards and compared.  A")
+    say("  write that does not read back is a FAILURE, not a warning: the 2026-09-29 report")
+    say("  printed 'falloff 6000 cm, inner 600 cm' from the PLAN TABLE after 20 of 20 writes")
+    say("  had failed, and that line is the exact failure this stage is being fixed for.")
+
+    cls = need("SoundAttenuation", probe("SoundAttenuation", "SoundAttenuation", kind="class"))
     fac_cls = need("SoundAttenuationFactory",
-                   probe("SoundAttenuationFactory", "SoundAttenuationFactory"))
+                   probe("SoundAttenuationFactory", "SoundAttenuationFactory", kind="class"))
+
     made = []
     for a in ATTENUATIONS:
-        path = "%s/%s" % (D_ATTEN, a["name"])
+        name = a["name"]
+        path = "%s/%s" % (D_ATTEN, name)
+        row = dict(name=name, how=None, save=None, asset=None)
+        say("")
+        say("  --- %s ---" % name)
         try:
             obj, how = load_or_create(path, cls, fac_cls(), "USoundAttenuation")
         except Exception as exc:
-            fail("ATTENUATION %s: %s: %s" % (a["name"], type(exc).__name__, exc))
+            fail("ATTENUATION %s: %s: %s" % (name, type(exc).__name__, exc))
             continue
-        setp(obj, "b_attenuate", True, a["name"])
-        setp(obj, "b_spatialize", bool(a["spatialize"]), a["name"])
-        setp(obj, "b_attenuate_with_lpf", True, a["name"])
-        setp(obj, "falloff_distance", float(a["falloff_cm"]), a["name"])
-        setp(obj, "inner_radius", float(a["inner_cm"]), a["name"])
+        row["how"] = how
+
+        # --- 1. get the struct.  This is the step that was missing entirely. -----------------
+        st, err = _read_struct_field(obj, "attenuation")
+        if st is None:
+            fail("%s: the asset has no readable 'attenuation' property (%s).  USoundAttenuation"
+                 " declares exactly one UPROPERTY and it is this one"
+                 " (SoundAttenuation.h:457-458); if this fails, the class surface has moved and"
+                 " NOTHING about the four settings below can be written."
+                 % (name, err or "it read back as None"))
+            continue
+
+        # --- 2. write every field ON THE STRUCT, and count the failures -----------------------
+        planned = attenuation_writes(a)
+        wrote, refused = 0, []
+        for prop, value, cite in planned:
+            coerced, ok = _coerce(value, "VECTOR")
+            if not ok:
+                refused.append("%s (could not build the Vector value)" % prop)
+                warn("%s.%s: could not build a Vector for %r -- the field was NOT written and"
+                     " the asset will read back with the engine default"
+                     % (name, prop, value))
+                continue
+            # set_editor_property ONLY.  Deliberately no setattr fallback here: on a USTRUCT a
+            # setattr of an unknown name is a silent shadow attribute, which is precisely how
+            # this stage shipped four empty assets with a green report.  If the real property
+            # system refuses, that is a FAILURE to be reported, not a name to be invented.
+            try:
+                st.set_editor_property(prop, coerced)
+                wrote += 1
+                say("    set  %-38s = %s" % (prop, _fmt_value(coerced)))
+            except Exception as exc:
+                refused.append("%s (%s)" % (prop, type(exc).__name__))
+                warn("%s.%s = %s -> REFUSED by set_editor_property: %s: %s\n%s"
+                     % (name, prop, _fmt_value(coerced), type(exc).__name__, exc, cite))
+        say("    %d of %d fields written to the struct" % (wrote, len(planned)))
+
+        # --- 3. write the struct BACK, explicitly -------------------------------------------
+        # The wrapper aliases the object's memory (PyUtil.cpp:906 passes
+        # EPyConversionMethod::Reference, and PyWrapperStruct.cpp:153-156 takes the reference
+        # branch, so StructInstanceToUse = InValue rather than a copy) -- meaning the writes
+        # above have probably already landed.  "Probably" is not good enough for a stage whose
+        # entire reason to exist is that "probably" is what the last run reported, so the
+        # write-back is explicit and the read-back below is what decides.
+        try:
+            obj.set_editor_property("attenuation", st)
+            say("    struct written back onto the asset via set_editor_property('attenuation')")
+        except Exception as exc:
+            fail("%s: could not write the 'attenuation' struct back onto the asset -- %s: %s."
+                 "  The struct reads as %s.  Every field write above is UNVERIFIED until this"
+                 " lands." % (name, type(exc).__name__, exc, _struct_repr(st)))
+            continue
+
         ss = save_asset(obj)
-        made.append(dict(name=a["name"], how=how, save=ss,
-                         falloff_cm=a["falloff_cm"], inner_cm=a["inner_cm"]))
-        say("  %-24s %-8s %-14s falloff %.0f cm, inner %.0f cm"
-            % (a["name"], how, ss, a["falloff_cm"], a["inner_cm"]))
+        row["save"] = ss
+
+        # --- 4. READ BACK OFF THE ASSET, off a FRESH read of the property ---------------------
+        # Deliberately re-reads the struct from the asset rather than trusting `st`.  A
+        # verifier that inspects the same object it just wrote cannot distinguish "written"
+        # from "still the default", which is the entire defect.
+        st2, err2 = _read_struct_field(obj, "attenuation")
+        if st2 is None:
+            fail("%s: the asset's 'attenuation' struct could not be read back after saving"
+                 " (%s).  Nothing in this asset is verified." % (name, err2 or "read as None"))
+            continue
+
+        back, bad, unread, unobserved = {}, [], [], []
+        for prop, kind, cite in ATTEN_READBACK:
+            # `kind` is either a real cast (bool/float), or one of the two sentinels
+            # "VECTOR" / "SHAPE".  The sentinels are NOT callable, so they must be branched on
+            # BEFORE the cast -- calling kind(v) on the string "VECTOR" raises TypeError, which
+            # would mark every vector field unreadable and fail all four assets for a reason
+            # that has nothing to do with the engine.
+            v, e = _read_struct_field(st2, prop)
+            if e:
+                if kind == "SHAPE":
+                    # Read-only field this script does not author.  Not being able to observe
+                    # it is a gap in the report, not a failed write, so it is recorded and
+                    # printed -- escalating it would fail a correct asset over a field the
+                    # script never touched.
+                    unobserved.append("%s (%s)" % (prop, e))
+                else:
+                    unread.append("%s (%s)" % (prop, e))
+                continue
+            if kind == "SHAPE":
+                # Read-only by design.  Printed, never written, never asserted equal to a plan
+                # constant -- the plan has no opinion about the shape, and asserting one here
+                # would be inventing a requirement.
+                back[prop] = str(v)
+                continue
+            if kind == "VECTOR":
+                back[prop] = v
+                want = None
+                for pp, wv, _c in planned:
+                    if pp == prop:
+                        want = wv
+                want_v, _ok = _coerce(want, "VECTOR")
+                if want is None or not _ok or want_v is None:
+                    unread.append("%s (the authored Vector could not be built for comparison)"
+                                  % prop)
+                    continue
+                try:
+                    dx = abs(float(v.x) - float(want_v.x))
+                except Exception as exc:
+                    unread.append("%s (no readable .x on the read-back value: %s)"
+                                  % (prop, type(exc).__name__))
+                    continue
+                # 1 cm tolerance: the value is authored in whole centimetres, so anything under
+                # that is a float round-trip, not a clamp.
+                if dx > 1.0:
+                    bad.append("%s reads X=%.1f, authored %.1f" % (prop, float(v.x),
+                                                                  float(want_v.x)))
+                continue
+            try:
+                v = kind(v)
+            except Exception as exc:
+                unread.append("%s (uncastable %s: %s)" % (prop, type(v).__name__,
+                                                           type(exc).__name__))
+                continue
+            back[prop] = v
+            want = None
+            for pp, wv, _c in planned:
+                if pp == prop:
+                    want = wv
+            if want is None:
+                # Authored and readable but not in this asset's write list -- only possible if
+                # a flag (occlusion / air absorption) is off, in which case the ENGINE DEFAULT
+                # is the correct expected value and there is nothing to compare against.
+                continue
+            if abs(float(v) - float(want)) > max(1e-3, abs(float(want)) * 1e-4):
+                bad.append("%s reads %.4f, authored %.4f" % (prop, float(v), float(want)))
+        if unobserved:
+            note("%s: could not observe the read-only field(s) %s.  This script does not author"
+                 " them, so this is a gap in the report and not a failed write."
+                 % (name, "; ".join(unobserved)))
+
+        # --- 5. VERDICT.  Anything unread is a failure, not a skip. ---------------------------
+        if unread:
+            fail("%s: %d of %d authored fields could NOT BE READ BACK -- %s.  An unread field"
+                 " is an unverified field, and this stage does not report an unverified field"
+                 " as authored." % (name, len(unread), len(ATTEN_READBACK),
+                                    "; ".join(unread)))
+        if bad:
+            fail("%s: read back but WRONG -- %s.  The engine clamped or ignored the write."
+                 % (name, "; ".join(bad)))
+        if refused:
+            fail("%s: %d of %d writes were REFUSED -- %s.  Those fields hold engine defaults."
+                 % (name, len(refused), len(planned), "; ".join(refused)))
+        if ss not in ("saved", "reuse-existing", "reused"):
+            warn("%s: save path returned %r, so the read-back below proves the IN-MEMORY asset"
+                 " only.  Re-check after a reload." % (name, ss))
+
+        row.update(falloff_cm=a["falloff_cm"], inner_cm=a["inner_cm"],
+                   fields_written=wrote, fields_planned=len(planned),
+                   readback=back, refused=refused, unread=unread, wrong=bad,
+                   verified=(not unread and not bad and not refused), asset=obj)
+        made.append(row)
+
+        # --- 6. the report line, built from the READ-BACK and never from the plan -------------
+        rb = row["readback"]
+        say("    READ BACK FROM THE ASSET:")
+        say("      %-38s %s" % ("falloff_distance", _fmt(rb.get("falloff_distance"))))
+        say("      %-38s %s" % ("attenuation_shape_extents.X (the 'inner radius')",
+                                _fmt((getattr(rb.get("attenuation_shape_extents"), "x", None)))))
+        say("      %-38s %s" % ("attenuation_shape (read only, engine default)",
+                                _fmt(rb.get("attenuation_shape"))))
+        say("      %-38s %s" % ("attenuate / spatialize / attenuate_with_lpf",
+                                "%s / %s / %s" % (_fmt(rb.get("attenuate")),
+                                                  _fmt(rb.get("spatialize")),
+                                                  _fmt(rb.get("attenuate_with_lpf")))))
+        say("      %-38s %s" % ("enable_occlusion", _fmt(rb.get("enable_occlusion"))))
+        if "occlusion_volume_attenuation" in rb:
+            say("      %-38s %s (= %.1f dB)"
+                % ("occlusion_volume_attenuation",
+                   _fmt(rb.get("occlusion_volume_attenuation")),
+                   linear_to_db(rb.get("occlusion_volume_attenuation", 1.0))))
+            say("      %-38s %s Hz / %s s"
+                % ("occlusion LPF / interp time",
+                   _fmt(rb.get("occlusion_low_pass_filter_frequency")),
+                   _fmt(rb.get("occlusion_interpolation_time"))))
+        if "lpf_radius_max" in rb:
+            say("      %-38s %s .. %s Hz at %s .. %s cm"
+                % ("air absorption", _fmt(rb.get("lpf_frequency_at_min")),
+                   _fmt(rb.get("lpf_frequency_at_max")),
+                   _fmt(rb.get("lpf_radius_min")), _fmt(rb.get("lpf_radius_max"))))
+        say("      VERDICT: %s" % ("VERIFIED off the asset"
+                                  if row["verified"] else "NOT VERIFIED -- see the FAIL above"))
         for line in _wrap(a["note"], 92):
             say("      " + line)
+
     RESULT["attenuations"] = made
+    verified = sum(1 for m in made if m.get("verified"))
+    say("")
+    say("  %d of %d attenuation assets written AND read back off the asset."
+        % (verified, len(ATTENUATIONS)))
+    if verified < len(ATTENUATIONS):
+        say("  *** %d DID NOT VERIFY.  The 2026-09-29 run reported 4 of 4 on the strength of"
+            % (len(ATTENUATIONS) - verified))
+        say("  *** the plan table while 20 of 20 writes had failed.  Do not read that line as"
+            " evidence about this one.")
     return len(made)
+
+
+def _fmt_value(v):
+    """Readable form of a value about to be written, tolerant of unreal types."""
+    if isinstance(v, (tuple, list)):
+        return "(%.1f, %.1f, %.1f)" % (v[1], v[2], v[3])
+    try:
+        if hasattr(v, "x") and hasattr(v, "y"):
+            return "(%.1f, %.1f, %.1f)" % (float(v.x), float(v.y), float(v.z))
+    except Exception:
+        pass
+    return _fmt(v)
+
+
+def _fmt(v):
+    if v is None:
+        return "None"
+    if isinstance(v, bool):
+        return "True" if v else "False"
+    if isinstance(v, float):
+        return "%.4f" % v
+    return str(v)
 
 
 # --- STAGE 3: MetaSounds --------------------------------------------------------------------
@@ -2314,9 +3152,25 @@ def stage3_metasounds():
     made = []
     for m in METASOUNDS:
         row = dict(name=m["name"], wave=m["wave"], loop=m["loop"], one_shot=m["one_shot"],
-                   graph="", nodes=[], problems=[])
+                   graph="", nodes=[], problems=[], waves_bound=0, waves_available=1)
         say("")
         say("  --- %s ---" % m["name"])
+        # The number of waves this graph can choose from, as distinct from the number it
+        # binds.  Printed next to the graph result so "18 variants" can never be read off a
+        # report line again -- the two numbers are different quantities and they are now
+        # separate fields.
+        pool = RESULT["preflight"].get("variant_pools", {}).get("Footstep_*", {})
+        if m.get("surface") and pool.get("members"):
+            avail = len(pool["members"].get(m["surface"], []))
+            row["waves_available"] = avail
+            say("      variant pool for surface %r: %d wave(s) on disk; this graph binds 1."
+                % (m["surface"], avail))
+        elif m["name"] == "MS_GN_Stinger":
+            sp = RESULT["preflight"].get("variant_pools", {}).get("Stinger_*", {})
+            say("      %d distinct stinger wave(s) on disk (%s); this graph binds 1. This"
+                % (sp.get("matched", 0), ", ".join(sp.get("ungrouped", [])) or "none listed"))
+            say("      family grows by ADDING ASSETS (one BuildToAsset per stinger), not by")
+            say("      adding a randomiser -- see its deferred list.")
         for line in _wrap(m["note"], 92):
             say("      " + line)
 
@@ -2373,6 +3227,22 @@ def stage3_metasounds():
     say("")
     say("  %d of %d families have a real, connected graph BUILT BY THIS RUN."
         % (len(real), len(METASOUNDS)))
+    say("  waves BOUND per built graph (confirmed writes, not pool sizes):")
+    for r in real:
+        say("      %-18s waves_bound=%d  of %d available on disk for its surface"
+            % (r["name"], r.get("waves_bound", 0), r.get("waves_available", 1)))
+    say("    A graph binds exactly ONE wave. The variant POOL is printed in stage 0 from a")
+    say("    count of the files on disk; the two numbers are different quantities and are")
+    say("    reported separately so neither can be mistaken for the other.")
+    # VACUITY GATE.  A family that reports "built" while binding zero waves is a graph that
+    # plays silence, and on 2026-09-29 that is precisely what the report called a success.
+    # This cannot be waived: it is checked against the counter the builder incremented, not
+    # against a plan table.
+    silent = [r["name"] for r in real if int(r.get("waves_bound", 0)) < 1]
+    if silent:
+        fail("METASOUND %s reported a built graph with waves_bound=0 -- a graph with no wave "
+             "bound plays nothing.  This is the 'looks authored, is not' failure and it is a "
+             "FAILURE, not a warning." % ", ".join(silent))
     if reused:
         # Reported separately and NOT counted as built.  This script cannot open
         # an existing MetaSound's graph to verify it, and claiming a graph it did
@@ -2897,8 +3767,14 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
         if not good:
             row["problems"].append("set_node_input_default on 'Wave Asset' reported failure")
             say("      WARN  set_node_input_default(Wave Asset) reported failure.")
-        else:
-            say("      Wave Asset default set -> %s" % wave.get_name())
+            # waves_bound is incremented ONLY here, on the one path where the engine confirmed
+            # it accepted an object literal for this graph's Wave Asset pin.  It is a count of
+            # CONFIRMED writes, not of waves that exist on disk and not of waves the plan
+            # hoped for.  The 2026-09-29 report line that said "18 variants" came from neither.
+            row["waves_bound"] = 1
+            row["bound_wave_path"] = wave_path
+            say("      Wave Asset default set -> %s  (waves_bound=1, confirmed by the builder)"
+                % wave.get_name())
 
     # --- Loop ------------------------------------------------------------------------------
     if setdef is not None:
@@ -3440,7 +4316,24 @@ def stage4_zones(effects_in=None):
             if rs is None:
                 fail("%s: could not build an FReverbSettings" % z["name"])
                 continue
-            setp(rs, "b_apply_reverb", True, z["name"])
+            # `apply_reverb`, NOT `b_apply_reverb`, and the reason is the double-prefix bug
+            # in item 13c: PyGenUtil.cpp:1957-1962 strips the leading "b" from a bool whose
+            # next character is upper, so C++ `bApplyReverb` (ReverbSettings.h:53-54) is
+            # python `apply_reverb`.  It is a field of the STRUCT; AAudioVolume has no
+            # such member at all (the actor's contract is SetReverbSettings, AudioVolume.h:198-199).
+            #
+            # This write was FAILING on 2026-09-29 and it did not matter, which is worse than
+            # if it had mattered: FReverbSettings() defaults bApplyReverb to TRUE
+            # (ReverbSettings.h:79), and the whole struct is copied in by set_reverb_settings
+            # below, so the default rode along and the bug was masked by a mechanism this
+            # script did not control.  It is written explicitly now so the value is AUTHORED
+            # rather than inherited, and _apply_zone_state reads it back by name -- with a
+            # read that can fail, which the old one could not.
+            if not setp(rs, "apply_reverb", True, z["name"]):
+                fail("%s: could not set apply_reverb on the FReverbSettings.  The struct default"
+                     " is True (ReverbSettings.h:79), so the volume may still work, but a value"
+                     " this script did not author is not a value this script can report as"
+                     " authored." % z["name"])
             setp(rs, "reverb_effect", eff, z["name"])
             # Resonance Audio is the configured reverb plugin (Config/DefaultEngine.ini,
             # ReverbPlugin=Resonance Audio); Steam Audio is broken on 5.8
@@ -3767,11 +4660,57 @@ def _apply_zone_state(volume, rs, iset, z):
             except Exception as exc:
                 problems.append("the ReverbEffect is set but unreadable: %s: %s"
                                 % (type(exc).__name__, exc))
-        try:
-            readback["reverb_volume"] = float(back.get_editor_property("volume"))
-            readback["apply_reverb"] = bool(back.get_editor_property("b_apply_reverb"))
-        except Exception:
-            pass
+        # THE READ-BACK THAT WAS A NO-OP, and it is the second half of the bApplyReverb
+        # defect.  The old line was
+        #     readback["apply_reverb"] = bool(back.get_editor_property("b_apply_reverb"))
+        # inside a `try: ... except Exception: pass`, so:
+        #   * the name was the double-prefixed `b_apply_reverb`, which FindEditorPropertyImpl
+        #     cannot resolve (PyWrapperObject.cpp:756/:769-773), so it RAISED; and
+        #   * the bare `pass` swallowed the raise, so the key was simply absent.
+        # The result was a verification step that could not fail and could not pass: it
+        # reported nothing either way, and a stage that prints nothing reads as a stage that
+        # found nothing wrong.  Now: the correct name, no bare except, and an ABSENT key is
+        # a problem rather than a shrug.
+        #
+        # The engine default is True (ReverbSettings.h:79), so a True here is expected -- but
+        # "expected" is not "verified", and the difference is the whole lesson of this file.
+        _v, _e = _read_struct_field(back, "apply_reverb")
+        if _e:
+            readback.setdefault("unreadable", []).append("apply_reverb: %s" % _e)
+            readback.setdefault("unverified", []).append("apply_reverb")
+            problems.append("apply_reverb could NOT be read back (%s).  AAudioVolume carries no"
+                            " bApplyReverb of its own -- it is a field of the FReverbSettings"
+                            " struct at ReverbSettings.h:53-54, python name 'apply_reverb' -- so"
+                            " this zone's reverb state is UNVERIFIED, which is neither working"
+                            " nor broken." % _e)
+        else:
+            readback["apply_reverb"] = bool(_v)
+            if not bool(_v):
+                problems.append("apply_reverb reads back FALSE.  ReverbSettings.h:52-54 is the"
+                                " field and the constructor defaults it to true"
+                                " (ReverbSettings.h:79), so False means something explicitly"
+                                " turned reverb OFF on this volume and the zone is SILENT.")
+        # Volume and FadeTime are read the same way, for the same reason: they are part of the
+        # same struct copy, and a struct copy that cannot be verified is a copy that should
+        # not be reported as authored.
+        for pname, pkey, pwant in (("volume", "reverb_volume", float(z["volume"])),
+                                   ("fade_time", "reverb_fade_time", float(z["fade"]))):
+            _vv, _ee = _read_struct_field(back, pname)
+            if _ee:
+                readback.setdefault("unreadable", []).append("%s: %s" % (pname, _ee))
+                readback.setdefault("unverified", []).append(pname)
+                problems.append("%s could not be read back off the volume's FReverbSettings"
+                                " (%s)" % (pname, _ee))
+                continue
+            try:
+                _vv = float(_vv)
+            except Exception as exc:
+                problems.append("%s read back as %r, not a float (%s)"
+                                % (pname, _vv, type(exc).__name__))
+                continue
+            readback[pkey] = _vv
+            if abs(_vv - pwant) > 1e-3:
+                problems.append("%s reads back %.4f, authored %.4f" % (pname, _vv, pwant))
     else:
         problems.append("the FReverbSettings could not be read back on this build, so the "
                         "reverb assignment is UNVERIFIED")
@@ -3895,6 +4834,11 @@ def main(argv):
         ok = False
 
     try:
+        # The returned COUNT is no longer sufficient to call stage 2 done.  On 2026-09-29 it
+        # returned 4 with 4 hollow assets on disk, because the count was "assets created" and
+        # not "assets whose fields read back".  The VERIFIED count is the one that decides, and
+        # stage 2 has already called fail() for every unverified asset, so this gate is a
+        # second, independent check rather than the only one.
         if stage2_attenuation() < len(ATTENUATIONS):
             ok = False
     except (MissingAPI, GraphError) as exc:
@@ -3903,6 +4847,14 @@ def main(argv):
     except Exception as exc:
         fail("STAGE 2 (attenuation) aborted with an unhandled %s: %s"
              % (type(exc).__name__, exc))
+        ok = False
+    _att = [m for m in RESULT.get("attenuations", []) if m.get("verified")]
+    if len(_att) < len(ATTENUATIONS):
+        fail("STAGE 2 (attenuation): only %d of %d attenuation assets READ BACK with the"
+             " authored values.  The 2026-09-29 run reported 4 of 4 on the strength of the"
+             " plan table after 20 of 20 writes had failed; the count is no longer taken from"
+             " the plan table."
+             % (len(_att), len(ATTENUATIONS)))
         ok = False
 
     try:

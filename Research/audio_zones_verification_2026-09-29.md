@@ -396,3 +396,301 @@ still present, just moved from the volumes to the attenuations.**
    not exist.
 5. Treat the "18 variants" claim as **deferred work with a plan update**, not as a delivered
    feature, in every document that mentions it.
+
+---
+
+# FIX SECTION — audio-fix lane, appended 2026-09-29
+
+**Scope:** `_staging/build/author_audio_zones.py` only. **No editor, no UBT, no MCP, no
+`Config/`, no asset was written.** The script was hand-edited and statically checked; it has
+**not been run against the editor**, because another lane owns that. Runtime verification is
+still owed — §F7 says exactly what to grep.
+
+## F0. A correction to this report's own §2 and §5 first, because it changes the priority order
+
+§2 marked `bApplyReverb` **"UNVERIFIED — the engine source is not on this machine (§5)"** and
+§5 repeated it. **That premise is false.** The engine source is present and was read this
+session:
+
+```
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Classes\Sound\SoundAttenuation.h   567 lines
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\Attenuation.h      131 lines
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Classes\Sound\AudioVolume.h        240 lines
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Classes\Sound\ReverbSettings.h    108 lines
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Plugins\Experimental\PythonScriptPlugin\...\PyGenUtil.cpp          3614 lines
+```
+
+So §2's "single most consequential unresolved item" was blocked on a file that was never
+missing, and the answer was one line away. **A `UNVERIFIED` marker is a hole in the register;
+sometimes the hole is just a path nobody opened.** `AGENTS.md` §2.4 already demands that a
+zero be proven against a named instrument — that rule applies to a "cannot check" too.
+
+**The answer, and it inverts §2's alarm:** the 13 zones are very probably **not** silent.
+
+`Runtime/Engine/Classes/Sound/ReverbSettings.h:78-88`
+```cpp
+FReverbSettings()
+    : bApplyReverb(true)          // <-- :79
+    , ReverbEffect(nullptr)
+    , Volume(0.5f)
+    , FadeTime(2.0f)
+```
+
+`bApplyReverb` defaults to **true**. The failing per-field write was redundant with
+`SetReverbSettings` (which copies the whole struct, default included), so the default rode
+along. That is why 13 of 13 failures looked harmless.
+
+**But the conclusion stays a conclusion, not a measurement** — and the script now *proves* it
+per zone instead of inheriting it. The masking mechanism was one the script did not control,
+which is the same failure shape as the attenuation bug in miniature.
+
+## F1. Why the four `ATT_GN_*` assets came out hollow — the specific API mistake
+
+**Two independent bugs, either one fatal. The naming rule in §5 is only the second.**
+
+### F1a. The properties were written to the wrong OBJECT. This is the real one.
+
+`USoundAttenuation` has **exactly one UPROPERTY**, and it is the settings struct:
+
+`Runtime/Engine/Classes/Sound/SoundAttenuation.h:452-459`
+```cpp
+UCLASS(BlueprintType, hidecategories=Object, editinlinenew, MinimalAPI)
+class USoundAttenuation : public UObject
+{
+    GENERATED_UCLASS_BODY()
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category=Settings, meta = (CustomizeProperty))
+    FSoundAttenuationSettings Attenuation;      // <-- :457-458, the ONLY property
+};
+```
+
+The old code did `setp(obj, "b_attenuate", True, ...)` — on the **asset**. Resolution path:
+
+- `PyWrapperObject.cpp:754` `ResolvePropertyName` → the class's own `PythonProperties` map,
+  then the superclass chain
+- `PyWrapperObject.cpp:756` `Class->FindPropertyByName(ResolvedName)` — against a class whose
+  only `FProperty` is `Attenuation`
+- miss → `PyWrapperObject.cpp:769-773` `"Failed to find property '%s' for attribute '%s' on '%s'"`
+- then `setattr` made a **shadow Python attribute the engine never reads** — the exact trap the
+  file's own `setp` docstring describes at the old `:1621-1626`
+
+**20 writes, 0 property names, 4 files whose sizes vary only with their name length.** §4's
+measurement is exactly what this predicts.
+
+### F1b. `inner_radius` does not exist in 5.8 at all
+
+Measured, not assumed. A case-sensitive scan for `\bInnerRadius\b` over every header under
+`Engine/Source/Runtime/Engine` returns hits **only** in `PlayerCameraManager.h:580/582/585/592`,
+`GameplayStatics.h:513/514/519`, `DamageEvents.h:94/96/107/110/113/116/123`,
+`DrawDebugHelpers.h:43/195`, `PrimitiveDrawingUtils.h:75/76/86/97/108/119` — camera shake,
+radial damage, debug drawing. **Zero in the audio surface.** Likewise `\b(RadiusMin|RadiusMax)\b`
+returns **zero** in `Runtime/Engine/Classes`; the UE4 pair survives only as
+`RadiusMin_DEPRECATED`/`RadiusMax_DEPRECATED` under `#if WITH_EDITORONLY_DATA`
+(`SoundAttenuation.h:272-276`).
+
+### F1c. The naming rule (`b_` double-prefix) — §5 was right about this one
+
+`PyGenUtil.cpp:1951-1982` `PythonizePropertyName` strips a leading `"b"` when the next char is
+upper (`:1957-1962`), then a leading `"In"` (`:1964-1969`), then camel-breaks and lowercases
+(`:1905-1930`). So `bAttenuate` → `attenuate`, not `b_attenuate`.
+
+## F2. The exact property path now used, with the citation for each
+
+**Path: `asset.get_editor_property("attenuation")` → mutate the struct → `asset.set_editor_property("attenuation", struct)`**
+
+| C++ (file:line) | python | written? |
+|---|---|---|
+| `Attenuation` — `SoundAttenuation.h:457-458` | `attenuation` | the container |
+| `bAttenuate` — `SoundAttenuation.h:153-154` | `attenuate` | yes |
+| `bSpatialize` — `SoundAttenuation.h:157-158` | `spatialize` | yes |
+| `bAttenuateWithLPF` — `SoundAttenuation.h:161-162` | `attenuate_with_lpf` | yes |
+| `bEnableOcclusion` — `SoundAttenuation.h:172-174` | `enable_occlusion` | yes |
+| `OcclusionLowPassFilterFrequency` — `SoundAttenuation.h:344-345` | `occlusion_low_pass_filter_frequency` | yes |
+| `OcclusionVolumeAttenuation` — `SoundAttenuation.h:348-349` | `occlusion_volume_attenuation` | yes |
+| `OcclusionInterpolationTime` — `SoundAttenuation.h:352-353` | `occlusion_interpolation_time` | yes |
+| `LPFRadiusMin` / `LPFRadiusMax` — `SoundAttenuation.h:280-281` / `:284-285` | `lpf_radius_min` / `lpf_radius_max` | yes |
+| `LPFFrequencyAtMin` / `AtMax` — `SoundAttenuation.h:288-289` / `:292-293` | `lpf_frequency_at_min` / `lpf_frequency_at_max` | yes |
+| `AttenuationShapeExtents` — `Engine/Attenuation.h:86-87` | `attenuation_shape_extents` | **yes — this is the "inner radius"** |
+| `AttenuationShape` — `Engine/Attenuation.h:67-68` | `attenuation_shape` | **read only, never written** |
+| `FalloffDistance` — `Engine/Attenuation.h:94-95` | `falloff_distance` | yes |
+
+**`inner_cm` → `AttenuationShapeExtents.X`**, and it means "radius" only because the shape is
+a Sphere — the header says so itself at `Attenuation.h:80-87`: *"Sphere - X is Sphere Radius.
+Y and Z are unused."* The shape is **not written**: the engine already defaults it to Sphere
+(`Engine/Private/Attenuation.cpp:19` `: AttenuationShape(EAttenuationShape::Sphere)`), and
+naming that namespaced enum from Python is a second guessing game for no gain. It is **read
+back and printed** so a future default change shows up as a number rather than as silence.
+
+**Base-struct fields are reachable** even though `FalloffDistance` and
+`AttenuationShapeExtents` live on `FBaseAttenuationSettings`, not on
+`FSoundAttenuationSettings`: `PyWrapperStruct.cpp:1407-1411` resolves property names by walking
+`GetSuperStruct()`, and `PyWrapperTypeRegistry.cpp:2320` sets the wrapper's `tp_base` to the base
+struct's python type.
+
+**The struct wrapper aliases the object's memory, not a copy** — `PyUtil.cpp:906` pythonizes
+with `EPyConversionMethod::Reference`, and `PyWrapperStruct.cpp:153-156` takes the reference
+branch (`StructInstanceToUse = InValue;`). The write-back is done explicitly anyway, because
+relying on an aliasing behaviour that the read-back is meant to be proving is circular.
+
+### F2b. `OcclusionVolumeAttenuation` is a LINEAR MULTIPLIER, not dB
+
+The plan (`audio_execution_plan.md:94`) specifies **"-12 dB"** and the obvious transcription is
+to type `-12` — which would be a **12× boost**. It is a plain multiplier applied straight into
+the voice volume:
+
+`Runtime/Engine/Private/Audio.cpp:1260-1263`
+```cpp
+float FWaveInstance::GetDistanceAndOcclusionAttenuation() const
+{   return DistanceAttenuation * OcclusionAttenuation;   }
+```
+`Runtime/Engine/Private/ActiveSound.cpp:2186-2187` sets it from the interpolating parameter.
+Default is `1.0f` (`SoundAttenuation.cpp:67`) — only coherent as a multiplier.
+**−12 dB is `10 ** (-12/20) = 0.2512`**, computed in the script, and the read-back converts
+back to dB so the arithmetic is checkable rather than trusted.
+
+## F3. `bApplyReverb` — why it failed, and what replaced it
+
+**It failed for two reasons, and it was never on the actor to begin with.**
+
+1. **Wrong name.** `b_apply_reverb` is the double-prefixed spelling. Correct: **`apply_reverb`**.
+   `ReverbSettings.h:53-54` is `bool bApplyReverb;` → `PyGenUtil.cpp:1957-1962` strips the `b`.
+   Control case: the next pair is `"Ap"`, not `"In"`, so the `:1964` rule does not fire — the
+   same shape as the familiar `bIgnoreSelf` → `ignore_self`.
+2. **Wrong object.** `bApplyReverb` is a field of the **struct** `FReverbSettings`
+   (`ReverbSettings.h:47-54`), not of `AAudioVolume`. The actor's contract is
+   `SetReverbSettings` (`AudioVolume.h:198-199`) over the **private**
+   `FReverbSettings Settings` (`AudioVolume.h:168-170`, `AllowPrivateAccess`).
+
+**What replaced it:** the same struct write with the corrected name, plus — the actual point —
+**a read-back that can fail.** The old verifier was:
+
+```python
+try:
+    readback["reverb_volume"] = float(back.get_editor_property("volume"))
+    readback["apply_reverb"] = bool(back.get_editor_property("b_apply_reverb"))   # wrong name
+except Exception:
+    pass                                                                             # swallows
+```
+
+Same double-prefix bug as the write, so it raised — and the bare `except: pass` ate the raise.
+**A verifier that cannot fail and cannot pass is not a verifier**; it reported nothing, and a
+step that reports nothing reads as a step that found nothing wrong. Now: correct name, no bare
+`except`, and `apply_reverb is False` is an explicit **FAILURE** naming `AudioVolume.h:164-166`.
+
+## F4. The true MetaSound variant count: **6 per surface, 18 total across 3 surfaces**
+
+§1 was right that each graph binds one wave and right that "18" is false **as a per-graph
+claim** — but the number itself is real, and the report never established what it counts.
+Measured this session by grouping the actual filenames:
+
+```
+Footstep_Gravel_01 .. _06        6
+Footstep_MetalGrate_01 .. _06    6
+Footstep_WetConcrete_01 .. _06   6
+---------------------------------
+TOTAL                            18
+```
+
+So **"18" is the size of the whole 3-surface pool, not any one graph's variant set.** The
+correct per-graph figure is **6**, for a chosen surface. The script had this backwards in two
+places at once (a comment said "six footstep variants", the report line said 18) and measured
+neither.
+
+**The script now counts it from disk every run** (`count_variants()`, printed in stage 0) and
+reports `waves_bound` — counted from **builder-confirmed writes** — separately from
+`waves_available`. A graph reporting `built` with `waves_bound=0` is now a hard **FAILURE**,
+not a warning.
+
+**Why it still binds one wave, stated rather than deferred into a list:** a multi-wave graph
+needs a chooser node, and **the MetaSound module is not in the engine tree on this machine** —
+`Engine/Source/Runtime/MetaSoundEngine` **does not exist** at `C:\Users\Ignat\UE5.8\UE_5.8`
+(measured). Every MetaSound citation in this script — builder subsystem, out-handles, Wave
+Player pins — is therefore **unverifiable from this machine**, including the ones the file
+previously presented as read-this-session. Naming a chooser node that cannot be checked is the
+phantom-string failure the file exists to prevent, so the deferred list now says *which node
+name must be established first, and from where*.
+
+**The cheap real win, which needs no chooser at all:** `Content/Audio/SFX` carries four
+distinct stinger waves — `Stinger_Approach`, `Stinger_Death`, `Stinger_Jumpscare`,
+`Stinger_Whisper` (measured). A five-asset stinger family is four more `BuildToAsset` calls of
+the shape stage 3 already makes.
+
+## F5. Verification that cannot pass vacuously
+
+- **Stage 2** re-reads the struct from the asset **after saving**, via a *fresh*
+  `get_editor_property` — not the object it just wrote. 14 fields compared. An **unread** field
+  is a `FAILURE`, not a skipped check.
+- **The stage-2 report line prints the read-back.** It does not print `a["falloff_cm"]`. That
+  one change is the whole difference between §8's verdict and a truthful one.
+- **Stage 2's return count is no longer the gate.** `main()` independently requires
+  `verified == len(ATTENUATIONS)`, so "4 assets created" can no longer stand in for "4 assets
+  whose fields read back".
+- **Stage 3** increments `waves_bound` only where the builder confirmed an object literal on
+  the Wave Asset pin; `waves_bound < 1` on a "built" graph is a `FAILURE`.
+- **Stage 4** reads `apply_reverb`, `volume` and `fade_time` off the struct with the same
+  no-bare-`except` rule.
+
+## F6. `python -m py_compile` exit code
+
+```
+> python -m py_compile E:\GNight\_staging\build\author_audio_zones.py
+COMPILE_EXITCODE=0
+```
+
+The standalone dry run (`--dry-run`, pure stdlib, **writes nothing, imports no `unreal`**)
+also passes: **exit 0, 295 lines, 0 FAIL, 1 WARN** — the one warning is the pre-existing
+"expected 61 audio .uasset, counted 78" notice from the old `:1279`.
+
+## F7. Runtime verification is still OWED. Here is exactly what to grep.
+
+Nothing below has been executed. The editor lane owns the run; the script is `MODE = "REAL"`
+at the top. After it completes:
+
+```powershell
+# 1. Did the run exit 0?  (any FAIL makes it non-zero, by design)
+Get-Content _staging\build\author_audio_zones_ledger.json | ConvertFrom-Json |
+  Select-Object mode, failures_count, warnings_count
+
+# 2. THE headline check — 4 of 4 attenuations verified, and the read-back is IN the ledger.
+#    'verified' is a per-asset boolean set only when all 14 fields read back AND matched.
+$j = Get-Content _staging\build\author_audio_zones_ledger.json -Raw | ConvertFrom-Json
+$j.attenuations | Select-Object name, verified, fields_written, fields_planned
+$j.attenuations | Where-Object { -not $_.verified }        # MUST be empty
+
+# 3. The values that were PREVIOUSLY absent — these must now be non-null and non-default.
+$j.attenuations | ForEach-Object { $_.readback } |
+  Select-Object falloff_distance, attenuation_shape_extents, enable_occlusion,
+                occlusion_low_pass_filter_frequency, occlusion_volume_attenuation
+
+# 4. bApplyReverb, per zone. 'apply_reverb' must be True on all 13 and must EXIST
+#    (a missing key is the old swallowed exception).
+$j.zones | ForEach-Object { $_.readback } |
+  Select-Object apply_reverb, reverb_volume, reverb_fade_time, has_reverb_effect, decay_time
+# FAIL loudly if any zone's readback lacks the apply_reverb key:
+($j.zones | Where-Object { $_.readback.PSObject.Properties.Name -notcontains 'apply_reverb' }).Count
+
+# 5. waves_bound must be 1 on every built MetaSound, and the vacuity gate must not have fired.
+$j.metasounds | Select-Object name, graph, waves_bound, waves_available, bound_wave_path
+```
+
+**Then, and only then, the thing none of this can prove** — that the sound is audible and shaped
+as intended. `enabled`/`priority`/`apply_reverb` reading back proves the *values* landed; it
+does not prove a listener hears them. That needs PIE with a listener inside one zone (the
+factory hall, `FZ_Hall_Main`, 2.60 s decay) and an ear, per `AGENTS.md` §2.6.
+
+## F8. What is still not fixed, stated plainly
+
+- **The attenuations remain unreferenced.** §4's finding stands: zero `ATT_GN_` occurrences in
+  any `.umap`. In 5.8 attenuation is assigned **per-sound** (`USoundAttenuation` is referenced
+  by `USoundBase::AttenuationSettings`), and an `AAudioVolume` cannot carry one. The four
+  assets are now correctly *authored* and still correctly *unreferenced*; wiring them means
+  setting the property on sound assets or on the audio component, which is a different lane.
+  The `attenuation` key in `ZONES` remains a **hint**, and the ledger still labels it
+  `attenuation_hint` rather than a reference.
+- **The `bApplyReverb` runtime behaviour is unproven**, only its *value* is now proven.
+- **The MetaSound trigger→pin binding remains UNVERIFIED** (§1 item 7) — unchanged, and
+  unverifiable without a source tree that contains MetaSound.
+- **`getattr`-shadow attributes may still exist** on the four assets from the old run. A
+  re-run overwrites the struct; if a stale shadow attribute ever surfaces, deleting and
+  recreating the asset in the Content Browser is the fix. **Not via `delete_asset`** — it
+  leaves the object resident (`AGENTS.md` §2.5, and this file's own `:1621-1632`).
