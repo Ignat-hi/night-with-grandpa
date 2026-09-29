@@ -1344,20 +1344,44 @@ def add_camera(seq, cs):
     return binding
 
 
+def _binding_count(seq):
+    """How many object bindings the sequence ACTUALLY has, right now.
+
+    This exists because the preferred API silently does nothing on this build, and
+    the only way to tell "returned a handle" from "created a binding" is to count.
+    Note get_bindings returns a TArray WRAPPER, not a python list, so this uses
+    len() and not isinstance(x, list).
+    """
+    try:
+        n = len(U.MovieSceneSequenceExtensions.get_bindings(seq))
+    except Exception as exc:
+        return -1, "%s: %s" % (type(exc).__name__, exc)
+    return n, "ok"
+
+
 def add_camera_binding(seq, cam_cls):
-    """Add a spawnable CineCameraActor binding.  Returns the FMovieSceneBindingProxy or None.
+    """Add a spawnable CineCameraActor binding. Returns the proxy, or None.
 
-    THE INSTANCE, NOT A CLASS-LEVEL ACCESSOR.  The old code was
+    ============================================================================================
+    MEASURED 2026-09-29: THE "PREFERRED" API IS A NO-OP ON THIS BUILD, AND THE DEPRECATED
+    ONE IS THE ONE THAT WORKS. The routes were run back to back on CS_01_Gate:
+    ============================================================================================
 
-        sub = U.LevelSequenceEditorSubsystem
-        inst = sub.get()
+      A  LevelSequenceEditorSubsystem.add_spawnable_from_class
+           returned <Struct 'MovieSceneBindingProxy' {binding_id: {}, sequence: None}>
+           bindings after: COUNT 0                          <-- DID NOTHING
+      B  MovieSceneSequenceExtensions.add_spawnable_from_class  (UE_DEPRECATED 5.5)
+           returned <Struct 'MovieSceneBindingProxy' {binding_id: {...},
+                                                     sequence: "...LevelSequence.../CS_01_Gate">
+           bindings after: COUNT 1                          <-- WORKED
 
-    and that raised `AttributeError: type object 'LevelSequenceEditorSubsystem' has no attribute
-    'get'`.  MEASURED on this build, 2026-09-29: the class has no `get`, and no other class-level
-    factory either.  It is a UEditorSubsystem, so the instance comes from
-    unreal.get_editor_subsystem() (Engine/Source/Editor/UnrealEd/Private/PyEditor.cpp:206),
-    which nativises against UEditorSubsystem::StaticClass() (:189) -- so a class that derives
-    from UEngineSubsystem must NOT be passed to it, and this one must be.
+    A does not raise. It returns an empty proxy, and every caller in this project
+    read that as success - which is the whole reason three cutscenes shipped with
+    zero bindings and byte-identical .uasset files across four consecutive runs.
+
+    So the ordering is now inverted, and more importantly it is VERIFIED: a route
+    is only believed once the binding count has actually gone up. A handle is not
+    evidence; a count is.
     """
     inst = None
     getter = probe("get_editor_subsystem", "get_editor_subsystem")
@@ -1368,31 +1392,41 @@ def add_camera_binding(seq, cam_cls):
         except Exception as exc:
             warn("get_editor_subsystem(LevelSequenceEditorSubsystem) raised %s: %s"
                  % (type(exc).__name__, exc))
-            inst = None
-    if inst is None:
-        warn("no LevelSequenceEditorSubsystem instance: unreal.LevelSequenceEditorSubsystem has no "
-             "class-level get() on this build; the instance must come from "
-             "unreal.get_editor_subsystem() (PyEditor.cpp:206)")
+
+    before, _ = _binding_count(seq)
+
+    attempts = []
     if inst is not None:
+        attempts.append(("LevelSequenceEditorSubsystem (preferred, no-op here)",
+                         lambda: inst.add_spawnable_from_class(seq, cam_cls)))
+    attempts.append(("MovieSceneSequenceExtensions (UE_DEPRECATED 5.5, but this is the one "
+                     "that actually creates the binding on this build)",
+                     lambda: U.MovieSceneSequenceExtensions.add_spawnable_from_class(
+                         seq, cam_cls)))
+
+    for name, call in attempts:
         try:
-            b = inst.add_spawnable_from_class(seq, cam_cls)
-            say("     binding added via LevelSequenceEditorSubsystem.add_spawnable_from_class")
-            return b
+            handle = call()
         except Exception as exc:
-            warn("add_spawnable_from_class raised %s: %s -- trying the deprecated sequence route"
-                 % (type(exc).__name__, exc))
-    # Fallback: the sequence extension, deprecated in 5.5 but still bound in 5.8.3
-    # (MovieSceneSequenceExtensions.h:435).
-    try:
-        b = seq.add_spawnable_from_class(cam_cls)
-        say("     binding added via the DEPRECATED seq.add_spawnable_from_class")
-        note("add_spawnable_from_class is UE_DEPRECATED(5.5); the subsystem route is preferred.  "
-             "It worked, so nothing was lost, but the deprecation is real.")
-        return b
-    except Exception as exc:
-        warn("no camera binding could be created (%s: %s).  The event track is unaffected."
-             % (type(exc).__name__, exc))
-        return None
+            say("     %s raised %s: %s" % (name.split(" ")[0], type(exc).__name__, str(exc)[:110]))
+            continue
+        after, detail = _binding_count(seq)
+        if after > before:
+            say("     binding CREATED via %s (bindings %d -> %d)"
+                % (name, before, after))
+            if "DEPRECATED" in name:
+                note("the camera binding had to be created through the UE_DEPRECATED(5.5) "
+                     "extension, because LevelSequenceEditorSubsystem.add_spawnable_from_class "
+                     "returns an EMPTY MovieSceneBindingProxy and creates nothing on this build "
+                     "(measured: bindings stayed at 0). Worth a look by Epic, and worth "
+                     "re-testing when the subsystem route is fixed.")
+            return handle
+        say("     %s returned %r but the binding count stayed at %d - treating as a NO-OP"
+            % (name.split(" ")[0], str(handle)[:70], after))
+
+    fail("no route created a camera binding (bindings stayed at %d). The cutscenes would have "
+         "no camera, so they are not saved." % before)
+    return None
 
 
 def _frame_rate(fps):
