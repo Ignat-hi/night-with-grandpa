@@ -5,6 +5,7 @@
 #include "Character/GNCharacter.h"
 #include "GNAudioDirector.h"
 #include "GNAudioPlayMap.h"
+#include "GNMenuPlayerController.h"
 #include "GNMenuSystem.h"
 #include "GNMenuWidget.h"
 #include "GNThreat.h"
@@ -56,6 +57,14 @@ AGrandpaNightGameMode::AGrandpaNightGameMode()
 	// Default pawn set in level Blueprint (BP_GNCharacter); keep Character here
 	// so any level can override with a Blueprint child without C++ changes.
 	DefaultPawnClass = AGNCharacter::StaticClass();
+
+	// The player controller, and the ONLY thing it contributes is one engine flag
+	// that makes the pause menu escapable - see GNMenuPlayerController.h. It has
+	// to be set HERE rather than left to a level, because a level that does not
+	// override it would otherwise get the engine default controller, which does
+	// not tick while paused, and the game would become unpausable in that level
+	// only. That is a bug you cannot reproduce on the level you built it in.
+	PlayerControllerClass = AGNMenuPlayerController::StaticClass();
 
 	// Set here rather than as a UPROPERTY initializer: a UPROPERTY FName default
 	// is parsed by UHT out of the header text, and FName(TEXT("...")) is a

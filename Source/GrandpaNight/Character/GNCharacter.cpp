@@ -12,6 +12,7 @@
 #include "InputMappingContext.h"
 #include "GameFramework/PlayerController.h"
 #include "GNAudioDirector.h"
+#include "GNMenuSystem.h"
 #include "GrandpaNightGameMode.h"
 #include "Perception/AISense_Hearing.h"
 #include "Kismet/GameplayStatics.h"
@@ -206,6 +207,13 @@ void AGNCharacter::InitializeInputBootstrap()
 	// because JumpZVelocity was 0.
 	IMC->MapKey(JumpAction, EKeys::SpaceBar);
 
+	// The 8th action: Esc, the pause menu. It is the one action whose key is not
+	// gameplay, and the one that most obviously has to exist - UI_SPEC.md §5
+	// specifies a Pause screen and there was previously no way to reach any menu
+	// mid-night at all.
+	MenuAction = MakeAction(TEXT("GNIA_Menu"), EInputActionValueType::Boolean);
+	IMC->MapKey(MenuAction, EKeys::Escape);
+
 	DefaultMappingContext = IMC;
 }
 
@@ -223,6 +231,12 @@ void AGNCharacter::BeginPlay()
 	{
 		if (APlayerController* PC = Cast<APlayerController>(GetController()))
 		{
+			// The pause-tick flag is NOT set here. bShouldPerformFullTickWhenPaused
+			// is protected on APlayerController with no public setter, so writing
+			// it from this pawn is C2248; a derived class may write it, which is
+			// the entire reason AGNMenuPlayerController exists. See
+			// GNMenuPlayerController.h.
+
 			if (UEnhancedInputLocalPlayerSubsystem* Subsystem =
 				ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
 			{
@@ -624,8 +638,11 @@ void AGNCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 		EIC->BindAction(CrouchAction, ETriggerEvent::Started, this, &AGNCharacter::HandleCrouch);
 		EIC->BindAction(SprintAction, ETriggerEvent::Started, this, &AGNCharacter::HandleSprintStart);
 		EIC->BindAction(SprintAction, ETriggerEvent::Completed, this, &AGNCharacter::HandleSprintEnd);
-		EIC->BindAction(JumpAction, ETriggerEvent::Started, this, &AGNCharacter::HandleJumpStart);
-		EIC->BindAction(JumpAction, ETriggerEvent::Completed, this, &AGNCharacter::HandleJumpEnd);
+	EIC->BindAction(JumpAction, ETriggerEvent::Started, this, &AGNCharacter::HandleJumpStart);
+	EIC->BindAction(JumpAction, ETriggerEvent::Completed, this, &AGNCharacter::HandleJumpEnd);
+	// Esc. Started, not Triggered: a held key autorepeats, and Triggered would
+	// re-open the menu on the very frame it closes.
+	EIC->BindAction(MenuAction, ETriggerEvent::Started, this, &AGNCharacter::HandleMenuToggle);
 	}
 }
 
@@ -644,6 +661,47 @@ void AGNCharacter::HandleJumpEnd()
 	// jump would be a full 480 arc, which is what makes a mistimed gap feel
 	// unrecoverable rather than merely hard.
 	StopJumping();
+}
+
+void AGNCharacter::HandleMenuToggle()
+{
+	// UGNMenuSystem owns the real pause, the input-mode switch and the refusal
+	// reasons (GNMenuSystem.h:19-23). This function asks, and asks in whichever
+	// direction the current state calls for. It writes no cvar and holds no copy
+	// of "is the menu open" - GetActiveScreen()/IsMenuOpen() is that fact, and a
+	// second copy here would be a second owner.
+	UGameInstance* const GameInstance = UGameplayStatics::GetGameInstance(this);
+	if (GameInstance == nullptr)
+	{
+		// A commandlet or a headless test world. Not an error and not worth a
+		// Warning: there is no menu to toggle and nothing to report.
+		UE_LOG(LogGNLog, Verbose, TEXT("[GNLog] menu toggle ignored reason=no-game-instance"));
+		return;
+	}
+
+	UGNMenuSystem* const Menu = GameInstance->GetSubsystem<UGNMenuSystem>();
+	if (Menu == nullptr)
+	{
+		UE_LOG(LogGNLog, Warning, TEXT("[GNLog] menu toggle ignored reason=no-UGNMenuSystem-subsystem"));
+		return;
+	}
+
+	if (Menu->IsMenuOpen())
+	{
+		Menu->CloseMenu();
+		UE_LOG(LogGNLog, Display, TEXT("[GNLog] menu closed by player screen=%s"),
+			*UEnum::GetValueAsString(Menu->GetActiveScreen()));
+		return;
+	}
+
+	// OpenPauseMenu() itself decides whether it is allowed, and logs its own
+	// refusal. Asking and then reporting the RESULT, rather than reporting the
+	// attempt, is the difference between a line that proves the pause opened and
+	// a line that proves a key was pressed.
+	Menu->OpenPauseMenu();
+	UE_LOG(LogGNLog, Display, TEXT("[GNLog] menu pause requested screen=%s blocker=%s"),
+		*UEnum::GetValueAsString(Menu->GetActiveScreen()),
+		*UEnum::GetValueAsString(Menu->GetPauseBlocker()));
 }
 
 void AGNCharacter::OnMovementModeChanged(EMovementMode PreviousMovementMode, uint8 PreviousCustomMode)

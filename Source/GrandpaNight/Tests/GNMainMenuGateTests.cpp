@@ -27,6 +27,7 @@
 
 #include "GrandpaNightGameMode.h"
 #include "Engine/GameInstance.h"
+#include "GNMenuPlayerController.h"
 #include "GNMenuSystem.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -168,6 +169,82 @@ bool FGNMenuPlayDoesNotReloadTheRunningNight::RunTest(const FString& Parameters)
 	Menu->SetNightAlreadyStarted(false);
 	TestFalse(TEXT("the flag can be cleared, so a second night is not a no-op"),
 		Menu->HasNightAlreadyStarted());
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuControllerTicksWhilePaused,
+	"NightWithGrandpa.Menu.Gate.ControllerTicksWhilePaused",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuControllerTicksWhilePaused::RunTest(const FString& Parameters)
+{
+	// THE SELF-LOCKING PAUSE
+	// =====================
+	// UGNMenuSystem performs a real pause. A paused world does not tick, so the
+	// PlayerController does not process input, so Esc never reaches
+	// AGNCharacter::HandleMenuToggle, so the game cannot be UNPAUSED. The player
+	// presses pause once and is locked out permanently - no crash, no error, and
+	// every other test in this project still green.
+	//
+	// The fix is bShouldPerformFullTickWhenPaused, and it is protected on
+	// APlayerController with no public setter, so it can only be set from a
+	// derived class. That is why AGNMenuPlayerController exists, and this is the
+	// test that would notice if someone deleted it.
+	//
+	// It can be asserted on a bare CDO with no world, because the flag is set in
+	// the CONSTRUCTOR - which is also why setting it in BeginPlay would have been
+	// too late for the very first input frame.
+
+	const AGNMenuPlayerController* const CDO = GetDefault<AGNMenuPlayerController>();
+	if (!TestNotNull(TEXT("the menu player controller class default object exists"), CDO))
+	{
+		return false;
+	}
+
+	// The public reader, because the engine's own flag is unreadable from here.
+	// If this ever returns false the pause menu is a one-way door.
+	TestTrue(TEXT("the controller asks to fully tick while paused"), CDO->TicksWhilePaused());
+
+	// And a fresh instance, so this is not a default-object quirk: a CDO can be
+	// correct while a spawned controller is not, and the spawned one is the one a
+	// player reaches.
+	AGNMenuPlayerController* const Instance = NewObject<AGNMenuPlayerController>();
+	if (!TestNotNull(TEXT("a controller instance was constructed"), Instance))
+	{
+		return false;
+	}
+	TestTrue(TEXT("a constructed controller also ticks while paused"),
+		Instance->TicksWhilePaused());
+
+	// A default object with the flag off is what the ENGINE's own
+	// APlayerController gives, and comparing against it is what makes this
+	// assertion falsifiable: without the comparison, a future engine change that
+	// flipped the default to true would make this test pass while the class did
+	// nothing.
+	//
+	// The engine's flag is PROTECTED and unreadable from here - TicksWhilePaused
+	// is this project's own function, not an engine one, which is C2039 on
+	// APlayerController* and was the first version of this line. So the engine
+	// default is NOT read here. What IS checked, and is the assertion that
+	// actually matters, is the link: the game mode must USE this controller.
+	//
+	// Without that, AGNMenuPlayerController could be deleted, or simply never
+	// assigned, and every level would quietly get the engine controller - which
+	// does not tick while paused, so the pause menu becomes a one-way door. The
+	// class would still pass its own test perfectly while being dead code, and a
+	// dead class that looks alive is the failure this whole file is built to
+	// catch.
+	const AGrandpaNightGameMode* const ModeCDO = GetDefault<AGrandpaNightGameMode>();
+	if (!TestNotNull(TEXT("the game mode class default object exists"), ModeCDO))
+	{
+		return false;
+	}
+	// TestTrue, not TestEqual: PlayerControllerClass is a TSubclassOf and the
+	// comparison is against a UClass*, and there is no TestEqual overload that
+	// converts between them (C2665). The pointer identity is the whole assertion.
+	TestTrue(TEXT("the game mode uses the controller that can unpause"),
+		ModeCDO->PlayerControllerClass == AGNMenuPlayerController::StaticClass());
 
 	return true;
 }

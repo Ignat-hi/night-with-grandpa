@@ -120,6 +120,19 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
 	TObjectPtr<UInputAction> JumpAction;
 
+	/**
+	 * GDD §12 / UI_SPEC.md §5: Esc. The only way in and out of the pause menu,
+	 * and the reason it lives on the PAWN and not on the PlayerController is
+	 * that the pawn is the thing that owns the runtime mapping context built in
+	 * InitializeInputBootstrap - adding a second owner for input here would mean
+	 * two mapping contexts and two places to forget.
+	 *
+	 * Bound Started, not Triggered, so a key that autorepeats cannot re-open the
+	 * menu the instant it closes.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
+	TObjectPtr<UInputAction> MenuAction;
+
 	/** --- State queries for UI / audio --- */
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Flashlight")
 	bool IsFlashlightOn() const { return bFlashlightOn; }
@@ -824,6 +837,17 @@ private:
 	void HandleSprintEnd();
 	void HandleJumpStart();
 	void HandleJumpEnd();
+
+	/**
+	 * Esc. Opens the pause menu when the game is running and closes it when the
+	 * game is already paused.
+	 *
+	 * Both directions live here rather than two handlers, because a single toggle
+	 * is a single fact and two handlers would each need to know the other's
+	 * condition. UGNMenuSystem owns the real pause, the input-mode switch and the
+	 * refusal reasons; this function only decides which way to ask.
+	 */
+	void HandleMenuToggle();
 	void EmitFootstepNoise();
 
 	/** Drains or recovers the pool for this frame, and owns the [GNLog] line
