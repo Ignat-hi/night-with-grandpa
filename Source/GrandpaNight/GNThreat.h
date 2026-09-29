@@ -144,6 +144,22 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
 	float WanderSpeed = 170.0f;
 
+	/** How long the path following component must report MOVING before Wander
+	 *  switches to the walk cycle, in seconds. A leg of travel is shorter than
+	 *  this, so a patrol that keeps re-targeting plays one continuous walk
+	 *  instead of restarting the animation on every new destination. */
+	float WanderMovingAnimDelay = 0.6f;
+
+	/** The matching OFF delay, in seconds. Deliberately about twice the ON delay
+	 *  so the two thresholds cannot be crossed in a single frame and thrash. */
+	float WanderIdleAnimDelay = 1.2f;
+
+	/** Accumulated time in each condition. Reset by the opposite transition, and
+	 *  private because they are bookkeeping, not tuning - the two delays above
+	 *  are what a designer changes. */
+	float WanderMovingSeconds = 0.0f;
+	float WanderIdleSeconds = 0.0f;
+
 	/** Stalk speed (he heard something — deliberate creep). */
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Tuning")
 	float StalkSpeed = 260.0f;
@@ -214,6 +230,20 @@ public:
 	 *  without touching code. Editable per-instance in the Details panel. */
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Anim")
 	TObjectPtr<UAnimSequence> AnimWander;
+
+	/** The PATROL gait, played while Wander is actually moving.
+	 *
+	 *  AnimWander is the STANDSTILL sequence (idle) and this is the locomotion
+	 *  one, and UpdateMovement picks between them off the path following
+	 *  component's status with a 0.6 s / 1.2 s hysteresis band.
+	 *
+	 *  It is a separate property rather than a reuse of AnimStalk so that a level
+	 *  can give Stalk a distinct creep without silently changing what Wander
+	 *  looks like, and so the two are visible separately in the Details panel.
+	 *  All three default to the same on-disk asset, which is the only walk cycle
+	 *  this project has. */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Anim")
+	TObjectPtr<UAnimSequence> AnimPatrol;
 
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Anim")
 	TObjectPtr<UAnimSequence> AnimStalk;

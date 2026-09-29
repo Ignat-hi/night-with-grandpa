@@ -840,7 +840,17 @@ void AGNThreat::BeginPlay()
 
 	if (!AnimWander)
 	{
+		// Idle, because this is now the STANDSTILL row. Wander plays the walk
+		// cycle whenever he is actually patrolling - see UpdateMovement, which
+		// switches between the two off the path following component's status.
 		AnimWander = ResolveDefault(TEXT("/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Idle.GN_Grandpa_Anim_GN_Endo_GN_Idle"));
+	}
+	if (!AnimPatrol)
+	{
+		// The patrol gait. Same asset as Stalk and Retreat, deliberately: there is
+		// one walk cycle on disk and three states that need it, which is also what
+		// the walk pins in the design say (Wander/Stalk/Retreat -> Walk).
+		AnimPatrol = ResolveDefault(TEXT("/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Walk.GN_Grandpa_Anim_GN_Endo_GN_Walk"));
 	}
 	if (!AnimStalk)
 	{
@@ -1358,6 +1368,64 @@ void AGNThreat::UpdateMovement(float DeltaSeconds)
 	// that same guard, hoisted so all four moving states share it.
 	const EPathFollowingStatus::Type PathStatus = AIC->GetPathFollowingComponent()->GetStatus();
 	const bool bMoveIdle = (PathStatus == EPathFollowingStatus::Idle);
+
+	// --- THE WANDER ROW PLAYS A REAL GAIT, NOT IDLE -------------------------------------
+	//
+	// For about a year `AnimWander` was bound to the IDLE sequence and nobody
+	// noticed, because he never moved: a stationary predator standing in the rain
+	// IS idle, so the binding looked right. Both causes of the stillness are now
+	// fixed and verified (bForceRebuildOnLoad so all four levels bake, and the
+	// spawn moved out from under the Carousel), and a live PIE session shows ~11
+	// move requests per run with `walkable=1` and `contact=` changing across a
+	// chase. He is patrolling, and he is still holding the idle pose while he does
+	// it - sliding across a park in a standing rest pose.
+	//
+	// The project's own design says otherwise: the walk pins are
+	// Wander/Stalk/Retreat -> Walk. Wander IS the patrolling state, so the walk
+	// cycle belongs on it, and that is the whole of the correction.
+	//
+	// Idle is kept for the stationary case rather than deleted, because a
+	// predator that never stops moving is as wrong as one that never starts. The
+	// switch below therefore picks per locomotion, on a HYSTERESIS band rather
+	// than a single threshold: path status alone flaps every time a leg completes
+	// and a new one is issued, and swapping the sequence on each flap restarts the
+	// animation and reads as a stutter. 0.6 s inside and 1.2 s outside keeps one
+	// leg of travel from being enough to change the pose.
+	//
+	// It is driven off the path following component's status rather than measured
+	// velocity, because the same signal decides whether a move request is issued
+	// and therefore whether his legs are turning at all. CharacterMovement reports
+	// an INTENDED velocity even when a pawn is blocked, so velocity would claim
+	// locomotion that never happens - which is precisely how a 141 cm 'walk' was
+	// once mistaken for a 2069 cm one.
+	if (State == EGNThreatState::Wander && AnimWander && AnimPatrol)
+	{
+		if (!bMoveIdle)
+		{
+			WanderIdleSeconds = 0.0f;
+			WanderMovingSeconds += DeltaSeconds;
+		}
+		else
+		{
+			WanderMovingSeconds = 0.0f;
+			WanderIdleSeconds += DeltaSeconds;
+		}
+
+		// GetCurrentAnimSequence() is the project's own read-back for exactly this
+		// question (GNThreat.h:272, and its doc comment says the underlying
+		// UAnimSingleNodeInstance::CurrentAsset is private and unreachable from the
+		// MCP property bridge). USkeletalMeshComponent has no GetAnimation(), so
+		// this is the accessor, not a convenience.
+		const bool bWasPatrolling = (GetCurrentAnimSequence() == AnimPatrol);
+		const bool bShouldPatrol = bWasPatrolling
+			? (WanderMovingSeconds < WanderIdleAnimDelay)
+			: (WanderMovingSeconds >= WanderMovingAnimDelay);
+
+		if (bShouldPatrol != bWasPatrolling)
+		{
+			PlayAnim(bShouldPatrol ? AnimPatrol : AnimWander, /*bLooping*/ true);
+		}
+	}
 
 	switch (State)
 	{

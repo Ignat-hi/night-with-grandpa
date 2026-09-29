@@ -583,14 +583,22 @@ private:
 	/** The loop that re-arms the projection. Cleared on success and on give-up. */
 	FTimerHandle NavProjectionRetryTimer;
 
-	/** How long between attempts, and how many. The defaults are sized against
-	 *  the one measurement that exists: the Recast tile build took 12.89 s, so a
-	 *  single attempt at BeginPlay is not enough. */
+	/** How long between attempts, and how many.
+	 *
+	 *  Sized from a measurement, not a guess. The park bake logged
+	 *  "FRecastNavMeshGenerator::ProcessTileTasksAndGetUpdatedTiles build time:
+	 *  269.32s" - four and a half minutes - and the earlier budget of 10 x 4.0s
+	 *  = 40 s gave up while the bake was still 15% done, so the antagonist stood
+	 *  inert for a level that was about to work. A budget has to outlive the
+	 *  slowest bake you have actually seen, with room to spare, because giving up
+	 *  is indistinguishable from success in the log until someone reads it.
+	 *
+	 *  8.0s x 60 = 480 s, which is ~1.8x the worst bake measured so far. */
 	UPROPERTY(EditDefaultsOnly, Category = "Grandpa|Navigation", meta = (ClampMin = "0.25"))
-	float ThreatNavProjectionRetryDelaySeconds = 4.0f;
+	float ThreatNavProjectionRetryDelaySeconds = 8.0f;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Grandpa|Navigation", meta = (ClampMin = "1"))
-	int32 ThreatNavProjectionRetryCount = 10;
+	int32 ThreatNavProjectionRetryCount = 60;
 
 	void FinishNight(bool bSurvived);
 	void CheckHourBoundary();
