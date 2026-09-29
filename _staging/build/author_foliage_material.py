@@ -177,8 +177,27 @@ session.  Paths are relative to that Source root.  Nothing below is assumed.
   !! LocalOrigin property is :45.
 
   Noise parameters, from MaterialExpressionNoise.h:
-    :66   Position            FExpressionInput  (drives the noise; world_position_origin_type is
-                                                       then irrelevant, so it is not set)
+    :66   Position            FExpressionInput  (drives the noise)
+    :70   WorldPositionOriginType = EPositionOrigin::Absolute
+         !! CORRECTION 2026-09-29.  This header used to say world_position_origin_type "is then
+         !! irrelevant, so it is not set".  That is what the first failing run believed, and it is
+         !! why the graph shipped three unwired material inputs.  The member is not irrelevant: it
+         !! selects the pin's DISPLAY NAME.
+             MaterialExpressionNoise.cpp:85-93
+                 UMaterialExpressionNoise::GetInputName(InputIndex) returns
+                 UE::MaterialTranslatorUtils::GetWorldPositionInputName(WorldPositionOriginType)
+                 for the Position input.
+             MaterialShared.cpp:6305-6314
+                 Absolute -> TEXT("World Position")   CameraRelative -> TEXT("Translated World
+                 Position")
+             MaterialEditingLibrary.cpp:68 resolves the target input through that same call, and
+             :935 returns a bare false when the name is not on the list.
+         MEASURED on this build: get_material_expression_input_names(MaterialExpressionNoise) ->
+         ['World Position', 'FilterWidth'], and connect(mul, "", noise, 'Position') is False while
+         connect(mul, "", noise, 'World Position') is True.  The name is therefore NOT hardcoded
+         anywhere in this file: link() asks the engine every time and tries the documented name
+         first.  Leaving WorldPositionOriginType at its Absolute default is correct and is why
+         the probed name is "World Position"; the moment it is changed the probe follows it.
     :78   Scale               float
     :82   Quality             int32
     :86   NoiseFunction       TEnumAsByte<enum ENoiseFunction>
@@ -1229,13 +1248,52 @@ class Mat(object):
             self.errors.append("link %s.%s -> %s.%s has a None endpoint"
                                % (src, out_name, dst, in_name))
             return False
-        outs = [out_name] if out_name else (self.pin_names(src, "output") or [""])
-        ins = [in_name] if in_name else (self.pin_names(dst, "input") or [""])
-        # the documented name first, then whatever the engine says the pin is called
-        if in_name and in_name not in ins:
-            ins = [in_name] + ins
-        if out_name and out_name not in outs:
-            outs = [out_name] + outs
+        # THE BUG THIS REPLACES, and it is the pin-name-miss class AGENTS.md 2.5 documents.
+        #
+        # The old first two lines were:
+        #     outs = [out_name] if out_name else (self.pin_names(src, "output") or [""])
+        #     ins  = [in_name]  if in_name  else (self.pin_names(dst, "input")  or [""])
+        #     if in_name and in_name not in ins:      # <-- DEAD CODE
+        #         ins = [in_name] + ins
+        # `ins` was already exactly `[in_name]` whenever `in_name` was truthy, so the guard
+        # could never fire and the names the ENGINE reports were never tried.  The documented
+        # name was the only candidate, and on 2026-09-29 that produced the whole failure:
+        #     FAIL graph: connect_material_expressions(MaterialExpressionMultiply ->
+        #          MaterialExpressionNoise.Position) returned False for every attempt;
+        #          tried [('', 'Position')]
+        # because the pin is not called "Position":
+        #     Runtime/Engine/Private/Materials/MaterialExpressionNoise.cpp:85-93
+        #         UMaterialExpressionNoise::GetInputName(InputIndex) returns
+        #         UE::MaterialTranslatorUtils::GetWorldPositionInputName(WorldPositionOriginType)
+        #         for the Position input -- it is the ORIGIN-dependent DISPLAY name, not the
+        #         member name;
+        #     Runtime/Engine/Private/Materials/MaterialShared.cpp:6305-6314
+        #         GetWorldPositionInputName(): Absolute -> TEXT("World Position"),
+        #                                   CameraRelative -> TEXT("Translated World Position");
+        #     and GetExpressionInputByName (MaterialEditingLibrary.cpp:68) resolves the target
+        #     input through exactly that call, so a name that is not on the list cannot match
+        #     and ConnectMaterialExpressions (:935) returns a bare false.
+        #
+        # MEASURED on this build, 2026-09-29, with
+        # MaterialEditingLibrary.get_material_expression_input_names (MaterialEditingLibrary.h:325):
+        #     MaterialExpressionNoise  ->  ['World Position', 'FilterWidth']
+        #     connect(mul, "", noise, 'Position')             -> False
+        #     connect(mul, "", noise, 'World Position')       -> True
+        #     connect(mul, "", noise, '')                     -> True   (empty == first input,
+        #                                                                MaterialEditingLibrary.cpp:52-55)
+        #
+        # The fix is therefore not a corrected constant -- the name is origin-dependent and would
+        # drift again the moment WorldPositionOriginType changed.  The engine is ASKED, every
+        # time, and the documented name is still tried first so a future build that renames a pin
+        # backwards does not silently rewire the graph to a different pin.
+        outs = ([out_name] if out_name else []) + [o for o in
+                                                   (self.pin_names(src, "output") or []) if o != out_name]
+        ins = ([in_name] if in_name else []) + [i for i in
+                                                 (self.pin_names(dst, "input") or []) if i != in_name]
+        if not outs:
+            outs = [""]
+        if not ins:
+            ins = [""]
         ok = False
         tried = []
         for o in outs:
@@ -1256,8 +1314,11 @@ class Mat(object):
                     return True
         if not ok:
             self.errors.append("connect_material_expressions(%s -> %s.%s) returned False for every "
-                               "attempt; tried %s" % (src.get_class().get_name(),
-                                                     dst.get_class().get_name(), in_name, tried))
+                               "attempt; tried %s  (the engine reports the destination's real "
+                               "input pins as %s -- if the name this script documents is not in "
+                               "that list, the documented name is wrong, not the engine)"
+                               % (src.get_class().get_name(), dst.get_class().get_name(), in_name,
+                                  tried, self.pin_names(dst, "input")))
         return ok
 
     def to_prop(self, src, key):
@@ -1485,48 +1546,98 @@ def new_material():
 def read_back_inputs(asset):
     """Read each material input's bound expression back OFF THE MATERIAL.  This is the wire check.
 
-    connect_material_property returning True is the library's word for it.  FExpressionInput::
-    Expression is Runtime/Engine/Public/MaterialExpressionIO.h:31, FMaterialInput derives from it
-    at :158, and FColorMaterialInput from that at :174 -- so the material's own BaseColor
-    (Material.h:333), Roughness (:342) and SubsurfaceColor (:372) inputs each carry an `expression`
-    member that is either the node or None.  Reading it is independent of anything this script
-    believes about what it just did.
+    ============================================================================================
+    THE API, AND WHY IT IS NOT `asset.get_editor_property("base_color").expression`
+    ============================================================================================
+
+    The material's inputs are FColorMaterialInput / FScalarMaterialInput, and in 5.8 none of
+    FMaterialInput, FColorMaterialInput or FScalarMaterialInput is a USTRUCT:
+
+        Runtime/Engine/Public/MaterialExpressionIO.h:158  template<class InputType> struct
+            FMaterialInput : FExpressionInput          <-- no USTRUCT()
+        :174  struct FColorMaterialInput : FMaterialInput<FLinearColor>   <-- no USTRUCT()
+        :197  struct FScalarMaterialInput : FMaterialInput<float>         <-- no USTRUCT()
+        :179  "//{ ICPPStructOps interface }" is a LEFTOVER comment from when it was reflected;
+              only TStructOpsTypeTraits (:186) survives, and a plain C++ struct has no
+              StaticStruct(), so there is no python type for it at all.
+
+    So the entire UMaterial property is unexported, not merely its `expression` member, and
+        asset.get_editor_property("base_color")
+    raises -- which is exactly what happened on 2026-09-29, silently, three times.
+
+    The engine's own accessor for this question is the right one, and this script already cited
+    it while using it only as a last-resort fallback that the failure above never reached:
+
+        Editor/MaterialEditor/Public/MaterialEditingLibrary.h:315-317
+            UFUNCTION(BlueprintPure) static UMaterialExpression*
+            GetMaterialPropertyInputNode(UMaterial* Material, EMaterialProperty Property)
+
+    It is now the PRIMARY route.  Two further defects are fixed with it:
+
+      * the old primary path referenced an undefined name `expr_prop`, which no line in the file
+        assigns -- it could only ever have raised, and the surrounding `except Exception` turned
+        that into a silent fallback;
+      * the old exception branch appended to inputs_unwired and said NOTHING, so a run could
+        report "0 of 3 wired" without ever printing why.  EVERY attempt and EVERY exception is
+        printed now, because a self-check that cannot explain itself is the failure mode this
+        project keeps paying for.
     """
     m = RESULT["material"]
+    resolver = probe("MaterialEditingLibrary.get_material_property_input_node",
+                     "MaterialEditingLibrary", "get_material_property_input_node")
+    holder = probe("MaterialProperty", "MaterialProperty")
     for key, _label, where in SELFCHECK_INPUTS:
-        wired = None
-        try:
-            node_input = asset.get_editor_property(key)
-        except Exception as exc:
-            m["inputs_wired"][key] = "UNREADABLE (%s: %s)" % (type(exc).__name__, exc)
-            m["inputs_unwired"].append(key)
-            continue
-        try:
-            bound = node_input.get_editor_property(expr_prop) if node_input is not None else None
-            wired = (bound is not None)
-            m["inputs_wired"][key] = (str(bound.get_class().get_name()) if bound else "None")
-        except Exception:
-            # The `expression` member is not exposed by name; fall back to asking the editing
-            # library which node the property resolves to (MaterialEditingLibrary.h:317).
-            resolver = probe("MaterialEditingLibrary.get_material_property_input_node",
-                             "MaterialEditingLibrary", "get_material_property_input_node")
-            holder = probe("MaterialProperty", "MaterialProperty")
-            if resolver is not None and holder is not None:
+        recipe_key = SELFCHECK_TO_RECIPE[key]
+        attempts = []
+        bound = None
+        how = None
+
+        # --- route 1: the engine's own accessor, MaterialEditingLibrary.h:315-317 -------------
+        if resolver is not None and holder is not None:
+            try:
+                pv = material_property_of(holder, recipe_key)
+                attempts.append("EMaterialProperty %s resolved to %s" % (recipe_key, pv))
+                bound = resolver(asset, pv)
+                how = "GetMaterialPropertyInputNode(%s)" % (pv,)
+                attempts.append("  -> %s" % (str(bound.get_class().get_name()) if bound
+                                             else "None",))
+            except Exception as exc:
+                attempts.append("  !! %s: %s" % (type(exc).__name__, exc))
+        else:
+            attempts.append("route 1 UNAVAILABLE: get_material_property_input_node=%s "
+                            "MaterialProperty=%s" % (resolver is not None, holder is not None))
+
+        # --- route 2: the editor property, as a CROSS-CHECK only, and it is expected to fail ----
+        if bound is None:
+            for spelling in (key, key.upper(), key.replace("_", ""),
+                             "".join(p.capitalize() for p in key.split("_"))):
                 try:
-                    pv = material_property_of(holder, SELFCHECK_TO_RECIPE[key])
-                    bound = resolver(asset, pv)
-                    wired = (bound is not None)
-                    m["inputs_wired"][key] = ("get_material_property_input_node -> " +
-                                              (str(bound.get_class().get_name()) if bound else "None"))
+                    node_input = asset.get_editor_property(spelling)
+                    attempts.append("get_editor_property(%r) -> %s" % (spelling, type(node_input).__name__))
+                    if node_input is not None:
+                        for member in ("expression", "Expression"):
+                            try:
+                                got = node_input.get_editor_property(member)
+                                attempts.append("  .%s -> %s" % (member, str(got)))
+                                if got is not None:
+                                    bound, how = got, "get_editor_property(%r).%s" % (spelling, member)
+                                    break
+                            except Exception as exc:
+                                attempts.append("  .%s !! %s" % (member, exc))
+                        if bound is not None:
+                            break
                 except Exception as exc:
-                    m["inputs_wired"][key] = "UNVERIFIED (%s: %s)" % (type(exc).__name__, exc)
-                    wired = None
-            else:
-                m["inputs_wired"][key] = "UNVERIFIED (no read-back API on this build)"
-                wired = None
-        if wired is False:
+                    attempts.append("get_editor_property(%r) !! %s: %s"
+                                    % (spelling, type(exc).__name__, exc))
+
+        wired = bound is not None
+        m["inputs_wired"][key] = how or "UNWIRED"
+        for line in attempts:
+            m["usage_notes"].append("      %s" % line)
+        if not wired:
             m["inputs_unwired"].append(key)
-            m["usage_notes"].append("  %s: %s  <-- NOT WIRED" % (key, where))
+            m["usage_notes"].append("  %-18s %-34s %s  <-- NOT WIRED" % (key, m["inputs_wired"][key],
+                                                                        where))
             fail("material input %r is not wired to any expression" % key)
         else:
             m["usage_notes"].append("  %-18s %-34s %s" % (key, m["inputs_wired"][key], where))
@@ -1572,6 +1683,52 @@ def stage2_material():
 # STAGE 3 -- APPLY
 # ============================================================================================
 
+def asset_pkg_path(uobj):
+    """The PACKAGE path of a UObject, e.g. '/Game/Art/Foliage/M_Park_Foliage'.
+
+    WHY THIS EXISTS, and it is a self-check bug that cried wolf on 2026-09-29.
+
+    UObject::GetPathName() returns the FULL OBJECT PATH, which for a top-level asset includes the
+    object name as a suffix: an object in package /Game/Art/Foliage/M_Park_Foliage reports
+        /Game/Art/Foliage/M_Park_Foliage.M_Park_Foliage
+    The old comparison was `if after == MATERIAL_PATH` where MATERIAL_PATH is the bare package
+    path, so a SUCCESSFUL write was reported as a failure:
+
+        FAIL  SM_fern_02: UNFILLED -- set_material returned without error but the slot still
+              reads '/Game/Art/Foliage/M_Park_Foliage.M_Park_Foliage',
+              not '/Game/Art/Foliage/M_Park_Foliage'
+
+    which then rolled up into `meshes=0/3` and a FAIL verdict for a stage that had, in fact, done
+    its job -- and stage 4's independent sentinel in the SAME run reported
+    `slots on a /Engine/ material : 0`.  Two stages of the same script disagreed, and the one
+    with the wrong string comparison was the one that was believed.
+
+    The package path is taken from the object's OUTER, which for a top-level asset is the
+    UPackage, and the object-name route (splitting the full object path on its last '.') is the
+    fallback.  Which route was used is returned so the receipt is auditable.
+    """
+    if uobj is None:
+        return None, "None"
+    try:
+        outer = uobj.get_outer()
+        if outer is not None:
+            p = str(outer.get_path_name())
+            # a package path never has an object-name suffix; the outermost object's outer is
+            # the transient package, whose path is not a /Game or /Engine path
+            if p.startswith("/") and "." not in p.rsplit("/", 1)[-1]:
+                return p, "get_outer().get_path_name()"
+    except Exception:
+        pass
+    try:
+        full = str(uobj.get_path_name())
+        head, _dot, _tail = full.rpartition(".")
+        if head:
+            return head, "get_path_name().rpartition('.')"
+        return full, "get_path_name() (no suffix)"
+    except Exception as exc:
+        return None, "unreadable: %s: %s" % (type(exc).__name__, exc)
+
+
 def stage3_apply(asset):
     say("")
     say("=" * 78)
@@ -1599,15 +1756,7 @@ def stage3_apply(asset):
             unfilled(mesh, "%s did not load" % path)
             a["meshes_failed"] += 1
             continue
-        before = None
-        try:
-            slots = sm.get_editor_property("static_materials")
-            if slots:
-                mi = slots[0].get_editor_property("material_interface")
-                before = str(mi.get_path_name()) if mi is not None else "None"
-        except Exception as exc:
-            warn("%s: could not read static_materials before the write: %s: %s"
-                 % (mesh, type(exc).__name__, exc))
+        before, before_how = _slot_material(sm)
         try:
             # UStaticMesh::SetMaterial, Runtime/Engine/Classes/Engine/StaticMesh.h:2367,
             # UFUNCTION(BlueprintCallable) under WITH_EDITOR.
@@ -1616,27 +1765,48 @@ def stage3_apply(asset):
             unfilled(mesh, "set_material(0, ...) raised %s: %s" % (type(exc).__name__, exc))
             a["meshes_failed"] += 1
             continue
-        after = None
-        try:
-            slots = sm.get_editor_property("static_materials")
-            if slots:
-                mi = slots[0].get_editor_property("material_interface")
-                after = str(mi.get_path_name()) if mi is not None else "None"
-        except Exception as exc:
-            warn("%s: could not read static_materials after the write: %s: %s"
-                 % (mesh, type(exc).__name__, exc))
+        after, after_how = _slot_material(sm)
         a["transitions"].append({"mesh": mesh, "path": path, "before": before, "after": after})
+        # The comparison is on the PACKAGE path, which is what MATERIAL_PATH is.  Both the full
+        # object path and the package path are printed, so this line can be audited by eye.
         if after == MATERIAL_PATH:
             a["meshes_ok"] += 1
-            say("  %-22s slot 0  %s  ->  %s" % (mesh, before, after))
+            say("  %-22s slot 0  %s  ->  %s   [pkg %s, via %s]"
+                % (mesh, before, after, after_how, before_how))
         else:
-            unfilled(mesh, "set_material returned without error but the slot still reads %r, not %r"
-                           % (after, MATERIAL_PATH))
+            unfilled(mesh, "set_material returned without error but the slot's PACKAGE reads %r, "
+                           "not %r  (full object path %r, via %s)"
+                           % (after, MATERIAL_PATH, _slot_full(sm), after_how))
             a["meshes_failed"] += 1
             say("  %-22s slot 0  %s  ->  %s   <-- NOT TAKEN" % (mesh, before, after))
     say("")
     say("  %d of %d meshes repointed at %s" % (a["meshes_ok"], a["meshes_expected"], MATERIAL_NAME))
     return a["meshes_ok"] == a["meshes_expected"]
+
+
+def _slot_material(sm):
+    """(package path of slot 0's material, how the package path was obtained)."""
+    try:
+        slots = sm.get_editor_property("static_materials")
+        if slots:
+            mi = slots[0].get_editor_property("material_interface")
+            if mi is None:
+                return None, "slot 0 is None"
+            return asset_pkg_path(mi)
+    except Exception as exc:
+        return None, "unreadable: %s: %s" % (type(exc).__name__, exc)
+    return None, "no static_materials"
+
+
+def _slot_full(sm):
+    try:
+        slots = sm.get_editor_property("static_materials")
+        if slots:
+            mi = slots[0].get_editor_property("material_interface")
+            return str(mi.get_path_name()) if mi is not None else "None"
+    except Exception:
+        return "unreadable"
+    return "no static_materials"
 
 
 # ============================================================================================

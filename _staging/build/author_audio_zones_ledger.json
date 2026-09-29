@@ -3,7 +3,7 @@
   "preflight": {
     "maps": {
       "L_ParkNight": {
-        "bytes": 191663,
+        "bytes": 170741,
         "meshes": [
           "SM_Barrel_01",
           "SM_Carousel",
@@ -22,7 +22,7 @@
         ]
       },
       "L_FactoryNight": {
-        "bytes": 342840,
+        "bytes": 260431,
         "meshes": [
           "SM_Barrel_0",
           "SM_Barrel_01",
@@ -109,7 +109,7 @@
         ]
       },
       "L_TowerNight": {
-        "bytes": 131719,
+        "bytes": 152228,
         "meshes": [
           "SM_TowerBridge",
           "SM_TowerDecks",
@@ -130,7 +130,7 @@
         ]
       },
       "L_HomeDawn": {
-        "bytes": 104697,
+        "bytes": 138452,
         "meshes": [
           "SM_Home_Bed",
           "SM_Home_Ceiling",
@@ -143,7 +143,6 @@
           "SM_Home_FloorWet",
           "SM_Home_Glass",
           "SM_Home_Ground",
-          "SM_Home_Ground_W3",
           "SM_Home_Radiator",
           "SM_Home_Roof",
           "SM_Home_Samovar",
@@ -193,7 +192,7 @@
       "rt60": 0.3,
       "alpha": 0.035,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Park_Outdoor.RE_GN_Park_Outdoor' (0x00000002DD272300) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Park_Outdoor.RE_GN_Park_Outdoor' (0x00000001E21CB6E0) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Park_Gazebo",
@@ -204,7 +203,7 @@
       "rt60": 0.8,
       "alpha": 0.09,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Park_Gazebo.RE_GN_Park_Gazebo' (0x00000002DD277460) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Park_Gazebo.RE_GN_Park_Gazebo' (0x00000001E21CBC90) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Factory_Hall",
@@ -215,7 +214,7 @@
       "rt60": 2.6,
       "alpha": 0.055,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Factory_Hall.RE_GN_Factory_Hall' (0x00000002DD277540) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Factory_Hall.RE_GN_Factory_Hall' (0x000000021723E930) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Factory_Bay",
@@ -226,7 +225,7 @@
       "rt60": 1.9,
       "alpha": 0.07,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Factory_Bay.RE_GN_Factory_Bay' (0x00000002DD2774D0) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Factory_Bay.RE_GN_Factory_Bay' (0x000000021723C2B0) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Tower_Shaft",
@@ -237,7 +236,7 @@
       "rt60": 3.2,
       "alpha": 0.05,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Tower_Shaft.RE_GN_Tower_Shaft' (0x00000002DD271F10) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Tower_Shaft.RE_GN_Tower_Shaft' (0x000000021723C160) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Tower_Hall",
@@ -248,7 +247,7 @@
       "rt60": 1.6,
       "alpha": 0.085,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Tower_Hall.RE_GN_Tower_Hall' (0x00000002DD277C40) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Tower_Hall.RE_GN_Tower_Hall' (0x000000021723B280) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Home_Room",
@@ -259,7 +258,7 @@
       "rt60": 0.55,
       "alpha": 0.22,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Room.RE_GN_Home_Room' (0x00000002DD275FD0) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Room.RE_GN_Home_Room' (0x000000021723CB70) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Home_Bathroom",
@@ -270,7 +269,7 @@
       "rt60": 0.95,
       "alpha": 0.1,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Bathroom.RE_GN_Home_Bathroom' (0x00000002DD2789D0) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Bathroom.RE_GN_Home_Bathroom' (0x000000021723CB00) Class 'ReverbEffect'>"
     },
     {
       "name": "RE_GN_Home_Courtyard",
@@ -281,7 +280,7 @@
       "rt60": 0.35,
       "alpha": 0.03,
       "bypass": "off (set_editor_properties)",
-      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Courtyard.RE_GN_Home_Courtyard' (0x00000002DD2779A0) Class 'ReverbEffect'>"
+      "asset": "<Object '/Game/Audio/Reverb/RE_GN_Home_Courtyard.RE_GN_Home_Courtyard' (0x000000021723E9A0) Class 'ReverbEffect'>"
     }
   ],
   "attenuations": [
@@ -320,87 +319,674 @@
       "wave": "Footstep_WetConcrete_01",
       "loop": false,
       "one_shot": true,
-      "graph": "",
+      "graph": "built-and-saved:/Game/Audio/MetaSound/MS_GN_Footstep",
       "nodes": [
-        "On Play (root trigger, created by CreateSourceBuilder)"
+        "On Play (root trigger, created by CreateSourceBuilder)",
+        "Wave Player (class {UE,'Wave Player',Mono}), handle MetaSoundNodeHandle, builder found input pin 'Wave Asset' on the handle"
       ],
-      "problems": [
-        "add_node_by_class_name({UE, 'Wave Player', Mono}) returned (<Struct 'MetaSoundNodeHandle' (0x00000001FFBC6520) {}>, <MetaSoundBuilderResult.SUCCEEDED: 0>). The registered name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this build, add_node_by_class_name will fail here and nowhere else will say why."
-      ],
+      "problems": [],
       "wave_path": "/Game/Audio/SFX/Footstep_WetConcrete_01",
+      "audio_in_types": [
+        "Array x1"
+      ],
       "returns": {
         "builder": "MetaSoundSourceBuilder",
-        "on_play": null,
-        "on_finished": null,
-        "audio_out_inputs": 0,
+        "on_play": "MetaSoundBuilderNodeOutputHandle",
+        "on_finished": "MetaSoundBuilderNodeInputHandle",
+        "audio_out_inputs": 1,
         "out_result": "None"
-      }
+      },
+      "pins": {
+        "wave_asset": "Wave Asset",
+        "audio_out": "Out Mono",
+        "loop": "Loop",
+        "play_trigger": "Play"
+      },
+      "nodes_confirmed": true,
+      "reused": false
     },
     {
       "name": "MS_GN_Whisper",
       "wave": "Stinger_Whisper",
       "loop": false,
       "one_shot": true,
-      "graph": "",
+      "graph": "built-and-saved:/Game/Audio/MetaSound/MS_GN_Whisper",
       "nodes": [
-        "On Play (root trigger, created by CreateSourceBuilder)"
+        "On Play (root trigger, created by CreateSourceBuilder)",
+        "Wave Player (class {UE,'Wave Player',Mono}), handle MetaSoundNodeHandle, builder found input pin 'Wave Asset' on the handle"
       ],
-      "problems": [
-        "add_node_by_class_name({UE, 'Wave Player', Mono}) returned (<Struct 'MetaSoundNodeHandle' (0x00000001FFBC6320) {}>, <MetaSoundBuilderResult.SUCCEEDED: 0>). The registered name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this build, add_node_by_class_name will fail here and nowhere else will say why."
-      ],
+      "problems": [],
       "wave_path": "/Game/Audio/SFX/Stinger_Whisper",
+      "audio_in_types": [
+        "Array x1"
+      ],
       "returns": {
         "builder": "MetaSoundSourceBuilder",
-        "on_play": null,
-        "on_finished": null,
-        "audio_out_inputs": 0,
+        "on_play": "MetaSoundBuilderNodeOutputHandle",
+        "on_finished": "MetaSoundBuilderNodeInputHandle",
+        "audio_out_inputs": 1,
         "out_result": "None"
-      }
+      },
+      "pins": {
+        "wave_asset": "Wave Asset",
+        "audio_out": "Out Mono",
+        "loop": "Loop",
+        "play_trigger": "Play"
+      },
+      "nodes_confirmed": true,
+      "reused": false
     },
     {
       "name": "MS_GN_Stinger",
       "wave": "Stinger_Jumpscare",
       "loop": false,
       "one_shot": true,
-      "graph": "",
+      "graph": "built-and-saved:/Game/Audio/MetaSound/MS_GN_Stinger",
       "nodes": [
-        "On Play (root trigger, created by CreateSourceBuilder)"
+        "On Play (root trigger, created by CreateSourceBuilder)",
+        "Wave Player (class {UE,'Wave Player',Mono}), handle MetaSoundNodeHandle, builder found input pin 'Wave Asset' on the handle"
       ],
-      "problems": [
-        "add_node_by_class_name({UE, 'Wave Player', Mono}) returned (<Struct 'MetaSoundNodeHandle' (0x00000001FFBC5FD0) {}>, <MetaSoundBuilderResult.SUCCEEDED: 0>). The registered name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this build, add_node_by_class_name will fail here and nowhere else will say why."
-      ],
+      "problems": [],
       "wave_path": "/Game/Audio/SFX/Stinger_Jumpscare",
+      "audio_in_types": [
+        "Array x1"
+      ],
       "returns": {
         "builder": "MetaSoundSourceBuilder",
-        "on_play": null,
-        "on_finished": null,
-        "audio_out_inputs": 0,
+        "on_play": "MetaSoundBuilderNodeOutputHandle",
+        "on_finished": "MetaSoundBuilderNodeInputHandle",
+        "audio_out_inputs": 1,
         "out_result": "None"
-      }
+      },
+      "pins": {
+        "wave_asset": "Wave Asset",
+        "audio_out": "Out Mono",
+        "loop": "Loop",
+        "play_trigger": "Play"
+      },
+      "nodes_confirmed": true,
+      "reused": false
     },
     {
       "name": "MS_GN_Ambience",
       "wave": "Rain_Bed_Heavy",
       "loop": true,
       "one_shot": false,
-      "graph": "",
+      "graph": "built-and-saved:/Game/Audio/MetaSound/MS_GN_Ambience",
       "nodes": [
-        "On Play (root trigger, created by CreateSourceBuilder)"
+        "On Play (root trigger, created by CreateSourceBuilder)",
+        "Wave Player (class {UE,'Wave Player',Mono}), handle MetaSoundNodeHandle, builder found input pin 'Wave Asset' on the handle"
       ],
-      "problems": [
-        "add_node_by_class_name({UE, 'Wave Player', Mono}) returned (<Struct 'MetaSoundNodeHandle' (0x00000001FFBC5630) {}>, <MetaSoundBuilderResult.SUCCEEDED: 0>). The registered name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this build, add_node_by_class_name will fail here and nowhere else will say why."
-      ],
+      "problems": [],
       "wave_path": "/Game/Audio/SFX/Rain_Bed_Heavy",
+      "audio_in_types": [
+        "Array x1"
+      ],
       "returns": {
         "builder": "MetaSoundSourceBuilder",
-        "on_play": null,
-        "on_finished": null,
-        "audio_out_inputs": 0,
+        "on_play": "MetaSoundBuilderNodeOutputHandle",
+        "on_finished": "MetaSoundBuilderNodeInputHandle",
+        "audio_out_inputs": 1,
         "out_result": "None"
+      },
+      "pins": {
+        "wave_asset": "Wave Asset",
+        "audio_out": "Out Mono",
+        "loop": "Loop",
+        "play_trigger": "Play"
+      },
+      "nodes_confirmed": true,
+      "reused": false
+    }
+  ],
+  "zones": [
+    {
+      "name": "PZ_Open_Ground",
+      "level": "L_ParkNight",
+      "how": "updated",
+      "size": [
+        12000.0,
+        12000.0,
+        800.0
+      ],
+      "centre": [
+        0.0,
+        0.0,
+        400.0
+      ],
+      "reverb": "RE_GN_Park_Outdoor",
+      "volume": 0.18,
+      "fade": 1.5,
+      "priority": 0.0,
+      "exterior_lpf": 18000.0,
+      "attenuation_hint": "ATT_GN_Park_Open",
+      "readback": {
+        "via": [
+          "set_enabled",
+          "set_priority",
+          "set_reverb_settings",
+          "set_interior_settings"
+        ],
+        "fallback": [],
+        "enabled": true,
+        "read_via": {
+          "enabled": "get_editor_property('enabled')",
+          "priority": "get_editor_property('priority')",
+          "settings": "get_editor_property('settings')"
+        },
+        "priority": 0.0,
+        "settings": "<Struct 'ReverbSettings' (0x00000002006670B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Park_Outdoor.RE_GN_Park_Outdoor'\", reverb_plugin_effect: None, volume: 0.180000, fade_time: 1.500000}>",
+        "has_reverb_effect": true,
+        "reverb_effect": "RE_GN_Park_Outdoor",
+        "decay_time": 0.30000001192092896,
+        "reverb_volume": 0.18000000715255737
+      }
+    },
+    {
+      "name": "PZ_Gazebo",
+      "level": "L_ParkNight",
+      "how": "updated",
+      "size": [
+        3000.0,
+        3000.0,
+        340.0
+      ],
+      "centre": [
+        0.0,
+        0.0,
+        170.0
+      ],
+      "reverb": "RE_GN_Park_Gazebo",
+      "volume": 0.55,
+      "fade": 0.8,
+      "priority": 1.0,
+      "exterior_lpf": 7000.0,
+      "attenuation_hint": "ATT_GN_Park_Open",
+      "readback": {
+        "via": [
+          "set_enabled",
+          "set_priority",
+          "set_reverb_settings",
+          "set_interior_settings"
+        ],
+        "fallback": [],
+        "enabled": true,
+        "read_via": {
+          "enabled": "get_editor_property('enabled')",
+          "priority": "get_editor_property('priority')",
+          "settings": "get_editor_property('settings')"
+        },
+        "priority": 1.0,
+        "settings": "<Struct 'ReverbSettings' (0x00000002006634B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Park_Gazebo.RE_GN_Park_Gazebo'\", reverb_plugin_effect: None, volume: 0.550000, fade_time: 0.800000}>",
+        "has_reverb_effect": true,
+        "reverb_effect": "RE_GN_Park_Gazebo",
+        "decay_time": 0.800000011920929,
+        "reverb_volume": 0.550000011920929
+      }
+    },
+    {
+      "name": "PZ_Carousel",
+      "level": "L_ParkNight",
+      "how": "updated",
+      "size": [
+        2000.0,
+        2000.0,
+        420.0
+      ],
+      "centre": [
+        0.0,
+        0.0,
+        210.0
+      ],
+      "reverb": "RE_GN_Park_Gazebo",
+      "volume": 0.5,
+      "fade": 0.8,
+      "priority": 1.0,
+      "exterior_lpf": 8000.0,
+      "attenuation_hint": "ATT_GN_Park_Open",
+      "readback": {
+        "via": [
+          "set_enabled",
+          "set_priority",
+          "set_reverb_settings",
+          "set_interior_settings"
+        ],
+        "fallback": [],
+        "enabled": true,
+        "read_via": {
+          "enabled": "get_editor_property('enabled')",
+          "priority": "get_editor_property('priority')",
+          "settings": "get_editor_property('settings')"
+        },
+        "priority": 1.0,
+        "settings": "<Struct 'ReverbSettings' (0x00000002006622B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Park_Gazebo.RE_GN_Park_Gazebo'\", reverb_plugin_effect: None, volume: 0.500000, fade_time: 0.800000}>",
+        "has_reverb_effect": true,
+        "reverb_effect": "RE_GN_Park_Gazebo",
+        "decay_time": 0.800000011920929,
+        "reverb_volume": 0.5
+      }
+    },
+    {
+      "name": "FZ_Hall_Main",
+      "level": "L_FactoryNight",
+      "how": "updated",
+      "size": [
+        6000.0,
+        6000.0,
+        900.0
+      ],
+      "centre": [
+        0.0,
+        0.0,
+        450.0
+      ],
+      "reverb": "RE_GN_Factory_Hall",
+      "volume": 0.72,
+      "fade": 1.2,
+      "priority": 0.0,
+      "exterior_lpf": 6000.0,
+      "attenuation_hint": "ATT_GN_Factory_Open",
+      "readback": {
+        "via": [
+          "set_enabled",
+          "set_priority",
+          "set_reverb_settings",
+          "set_interior_settings"
+        ],
+        "fallback": [],
+        "enabled": true,
+        "read_via": {
+          "enabled": "get_editor_property('enabled')",
+          "priority": "get_editor_property('priority')",
+          "settings": "get_editor_property('settings')"
+        },
+        "priority": 0.0,
+        "settings": "<Struct 'ReverbSettings' (0x00000001A410A6B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Factory_Hall.RE_GN_Factory_Hall'\", reverb_plugin_effect: None, volume: 0.720000, fade_time: 1.200000}>",
+        "has_reverb_effect": true,
+        "reverb_effect": "RE_GN_Factory_Hall",
+        "decay_time": 2.5999999046325684,
+        "reverb_volume": 0.7200000286102295
+      }
+    },
+    {
+      "name": "FZ_Duct_Bay",
+      "level": "L_FactoryNight",
+      "how": "updated",
+      "size": [
+        3000.0,
+        3000.0,
+        420.0
+      ],
+      "centre": [
+        0.0,
+        0.0,
+        210.0
+      ],
+      "reverb": "RE_GN_Factory_Bay",
+      "volume": 0.8,
+      "fade": 0.9,
+      "priority": 1.0,
+      "exterior_lpf": 5500.0,
+      "attenuation_hint": "ATT_GN_Factory_Open",
+      "readback": {
+        "via": [
+          "set_enabled",
+          "set_priority",
+          "set_reverb_settings",
+          "set_interior_settings"
+        ],
+        "fallback": [],
+        "enabled": true,
+        "read_via": {
+          "enabled": "get_editor_property('enabled')",
+          "priority": "get_editor_property('priority')",
+          "settings": "get_editor_property('settings')"
+        },
+        "priority": 1.0,
+        "settings": "<Struct 'ReverbSettings' (0x00000001A410A0B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Factory_Bay.RE_GN_Factory_Bay'\", reverb_plugin_effect: None, volume: 0.800000, fade_time: 0.900000}>",
+        "has_reverb_effect": true,
+        "reverb_effect": "RE_GN_Factory_Bay",
+        "decay_time": 1.899999976158142,
+        "reverb_volume": 0.800000011920929
+      }
+    },
+    {
+      "name": "TZ_PumpHall",
+      "level": "L_TowerNight",
+      "how": "updated",
+      "size": [
+        1100.0,
+        900.0,
+        296.0
+      ],
+      "centre": [
+        0.0,
+        0.0,
+        128.0
+      ],
+      "reverb": "RE_GN_Tower_Hall",
+      "volume": 0.65,
+      "fade": 1.0,
+      "priority": 0.0,
+      "exterior_lpf": 5000.0,
+      "attenuation_hint": "ATT_GN_Tower_Close",
+      "readback": {
+        "via": [
+          "set_enabled",
+          "set_priority",
+          "set_reverb_settings",
+          "set_interior_settings"
+        ],
+        "fallback": [],
+        "enabled": true,
+        "read_via": {
+          "enabled": "get_editor_property('enabled')",
+          "priority": "get_editor_property('priority')",
+          "settings": "get_editor_property('settings')"
+        },
+        "priority": 0.0,
+        "settings": "<Struct 'ReverbSettings' (0x00000001F1C364B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Tower_Hall.RE_GN_Tower_Hall'\", reverb_plugin_effect: None, volume: 0.650000, fade_time: 1.000000}>",
+        "has_reverb_effect": true,
+        "reverb_effect": "RE_GN_Tower_Hall",
+        "decay_time": 1.600000023841858,
+        "reverb_volume": 0.6499999761581421
+      }
+    },
+    {
+      "name": "TZ_Shaft",
+      "level": "L_TowerNight",
+      "how": "updated",
+      "size": [
+        500.0,
+        500.0,
+        1481.0
+      ],
+      "centre": [
+        0.0,
+        0.0,
+        980.5
+      ],
+      "reverb": "RE_GN_Tower_Shaft",
+      "volume": 0.85,
+      "fade": 1.5,
+      "priority": 1.0,
+      "exterior_lpf": 4000.0,
+      "attenuation_hint": "ATT_GN_Tower_Close",
+      "readback": {
+        "via": [
+          "set_enabled",
+          "set_priority",
+          "set_reverb_settings",
+          "set_interior_settings"
+        ],
+        "fallback": [],
+        "enabled": true,
+        "read_via": {
+          "enabled": "get_editor_property('enabled')",
+          "priority": "get_editor_property('priority')",
+          "settings": "get_editor_property('settings')"
+        },
+        "priority": 1.0,
+        "settings": "<Struct 'ReverbSettings' (0x00000001F1C35EB8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Tower_Shaft.RE_GN_Tower_Shaft'\", reverb_plugin_effect: None, volume: 0.850000, fade_time: 1.500000}>",
+        "has_reverb_effect": true,
+        "reverb_effect": "RE_GN_Tower_Shaft",
+        "decay_time": 3.200000047683716,
+        "reverb_volume": 0.8500000238418579
+      }
+    },
+    {
+      "name": "TZ_DeckRing",
+      "level": "L_TowerNight",
+      "how": "updated",
+      "size": [
+        820.0,
+        820.0,
+        500.0
+      ],
+      "centre": [
+        0.0,
+        0.0,
+        1850.0
+      ],
+      "reverb": "RE_GN_Tower_Shaft",
+      "volume": 0.6,
+      "fade": 1.0,
+      "priority": 2.0,
+      "exterior_lpf": 4500.0,
+      "attenuation_hint": "ATT_GN_Tower_Close",
+      "readback": {
+        "via": [
+          "set_enabled",
+          "set_priority",
+          "set_reverb_settings",
+          "set_interior_settings"
+        ],
+        "fallback": [],
+        "enabled": true,
+        "read_via": {
+          "enabled": "get_editor_property('enabled')",
+          "priority": "get_editor_property('priority')",
+          "settings": "get_editor_property('settings')"
+        },
+        "priority": 2.0,
+        "settings": "<Struct 'ReverbSettings' (0x00000001F1C358B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Tower_Shaft.RE_GN_Tower_Shaft'\", reverb_plugin_effect: None, volume: 0.600000, fade_time: 1.000000}>",
+        "has_reverb_effect": true,
+        "reverb_effect": "RE_GN_Tower_Shaft",
+        "decay_time": 3.200000047683716,
+        "reverb_volume": 0.6000000238418579
+      }
+    },
+    {
+      "name": "HZ_H4_MainRoom",
+      "level": "L_HomeDawn",
+      "how": "updated",
+      "size": [
+        540.0,
+        460.0,
+        250.0
+      ],
+      "centre": [
+        1290.0,
+        410.0,
+        125.0
+      ],
+      "reverb": "RE_GN_Home_Room",
+      "volume": 0.45,
+      "fade": 0.6,
+      "priority": 0.0,
+      "exterior_lpf": 5000.0,
+      "attenuation_hint": "ATT_GN_Home_Close",
+      "readback": {
+        "via": [
+          "set_enabled",
+          "set_priority",
+          "set_reverb_settings",
+          "set_interior_settings"
+        ],
+        "fallback": [],
+        "enabled": true,
+        "read_via": {
+          "enabled": "get_editor_property('enabled')",
+          "priority": "get_editor_property('priority')",
+          "settings": "get_editor_property('settings')"
+        },
+        "priority": 0.0,
+        "settings": "<Struct 'ReverbSettings' (0x00000001F17B70B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Home_Room.RE_GN_Home_Room'\", reverb_plugin_effect: None, volume: 0.450000, fade_time: 0.600000}>",
+        "has_reverb_effect": true,
+        "reverb_effect": "RE_GN_Home_Room",
+        "decay_time": 0.550000011920929,
+        "reverb_volume": 0.44999998807907104
+      }
+    },
+    {
+      "name": "HZ_H5_Bedroom",
+      "level": "L_HomeDawn",
+      "how": "updated",
+      "size": [
+        380.0,
+        340.0,
+        250.0
+      ],
+      "centre": [
+        830.0,
+        350.0,
+        125.0
+      ],
+      "reverb": "RE_GN_Home_Room",
+      "volume": 0.4,
+      "fade": 0.5,
+      "priority": 0.0,
+      "exterior_lpf": 4800.0,
+      "attenuation_hint": "ATT_GN_Home_Close",
+      "readback": {
+        "via": [
+          "set_enabled",
+          "set_priority",
+          "set_reverb_settings",
+          "set_interior_settings"
+        ],
+        "fallback": [],
+        "enabled": true,
+        "read_via": {
+          "enabled": "get_editor_property('enabled')",
+          "priority": "get_editor_property('priority')",
+          "settings": "get_editor_property('settings')"
+        },
+        "priority": 0.0,
+        "settings": "<Struct 'ReverbSettings' (0x00000001F17B6AB8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Home_Room.RE_GN_Home_Room'\", reverb_plugin_effect: None, volume: 0.400000, fade_time: 0.500000}>",
+        "has_reverb_effect": true,
+        "reverb_effect": "RE_GN_Home_Room",
+        "decay_time": 0.550000011920929,
+        "reverb_volume": 0.4000000059604645
+      }
+    },
+    {
+      "name": "HZ_H2_Corridor",
+      "level": "L_HomeDawn",
+      "how": "updated",
+      "size": [
+        700.0,
+        180.0,
+        250.0
+      ],
+      "centre": [
+        670.0,
+        90.0,
+        125.0
+      ],
+      "reverb": "RE_GN_Home_Room",
+      "volume": 0.42,
+      "fade": 0.5,
+      "priority": 0.0,
+      "exterior_lpf": 5000.0,
+      "attenuation_hint": "ATT_GN_Home_Close",
+      "readback": {
+        "via": [
+          "set_enabled",
+          "set_priority",
+          "set_reverb_settings",
+          "set_interior_settings"
+        ],
+        "fallback": [],
+        "enabled": true,
+        "read_via": {
+          "enabled": "get_editor_property('enabled')",
+          "priority": "get_editor_property('priority')",
+          "settings": "get_editor_property('settings')"
+        },
+        "priority": 0.0,
+        "settings": "<Struct 'ReverbSettings' (0x00000001F17B64B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Home_Room.RE_GN_Home_Room'\", reverb_plugin_effect: None, volume: 0.420000, fade_time: 0.500000}>",
+        "has_reverb_effect": true,
+        "reverb_effect": "RE_GN_Home_Room",
+        "decay_time": 0.550000011920929,
+        "reverb_volume": 0.41999998688697815
+      }
+    },
+    {
+      "name": "HZ_H7_Bathroom",
+      "level": "L_HomeDawn",
+      "how": "updated",
+      "size": [
+        180.0,
+        160.0,
+        250.0
+      ],
+      "centre": [
+        410.0,
+        560.0,
+        125.0
+      ],
+      "reverb": "RE_GN_Home_Bathroom",
+      "volume": 0.62,
+      "fade": 0.6,
+      "priority": 1.0,
+      "exterior_lpf": 6000.0,
+      "attenuation_hint": "ATT_GN_Home_Close",
+      "readback": {
+        "via": [
+          "set_enabled",
+          "set_priority",
+          "set_reverb_settings",
+          "set_interior_settings"
+        ],
+        "fallback": [],
+        "enabled": true,
+        "read_via": {
+          "enabled": "get_editor_property('enabled')",
+          "priority": "get_editor_property('priority')",
+          "settings": "get_editor_property('settings')"
+        },
+        "priority": 1.0,
+        "settings": "<Struct 'ReverbSettings' (0x00000001F17B5EB8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Home_Bathroom.RE_GN_Home_Bathroom'\", reverb_plugin_effect: None, volume: 0.620000, fade_time: 0.600000}>",
+        "has_reverb_effect": true,
+        "reverb_effect": "RE_GN_Home_Bathroom",
+        "decay_time": 0.949999988079071,
+        "reverb_volume": 0.6200000047683716
+      }
+    },
+    {
+      "name": "HZ_H0_Courtyard",
+      "level": "L_HomeDawn",
+      "how": "updated",
+      "size": [
+        1400.0,
+        1100.0,
+        600.0
+      ],
+      "centre": [
+        700.0,
+        -710.0,
+        300.0
+      ],
+      "reverb": "RE_GN_Home_Courtyard",
+      "volume": 0.35,
+      "fade": 1.5,
+      "priority": 0.0,
+      "exterior_lpf": 16000.0,
+      "attenuation_hint": "ATT_GN_Park_Open",
+      "readback": {
+        "via": [
+          "set_enabled",
+          "set_priority",
+          "set_reverb_settings",
+          "set_interior_settings"
+        ],
+        "fallback": [],
+        "enabled": true,
+        "read_via": {
+          "enabled": "get_editor_property('enabled')",
+          "priority": "get_editor_property('priority')",
+          "settings": "get_editor_property('settings')"
+        },
+        "priority": 0.0,
+        "settings": "<Struct 'ReverbSettings' (0x00000001F17B58B8) {apply_reverb: True, reverb_effect: \"/Script/Engine.ReverbEffect'/Game/Audio/Reverb/RE_GN_Home_Courtyard.RE_GN_Home_Courtyard'\", reverb_plugin_effect: None, volume: 0.350000, fade_time: 1.500000}>",
+        "has_reverb_effect": true,
+        "reverb_effect": "RE_GN_Home_Courtyard",
+        "decay_time": 0.3499999940395355,
+        "reverb_volume": 0.3499999940395355
       }
     }
   ],
-  "zones": [],
   "loops": [],
   "capabilities": {
     "EditorAssetLibrary": [
@@ -463,6 +1049,14 @@
       "OK",
       "unreal.MetasoundFrontendClassName"
     ],
+    "EditorSubsystem:MetaSoundEditorSubsystem": [
+      "OK",
+      "unreal.MetaSoundEditorSubsystem -> INSTANCE via get_editor_subsystem  [MetasoundEditor/Public/MetasoundEditorSubsystem.h:26-27  UMetaSoundEditorSubsystem : public UEditorSubsystem; BuildToAsset at :57-64]"
+    ],
+    "get_editor_subsystem": [
+      "OK",
+      "unreal.get_editor_subsystem"
+    ],
     "AudioVolume": [
       "OK",
       "unreal.AudioVolume"
@@ -470,10 +1064,6 @@
     "EditorSubsystem:EditorActorSubsystem": [
       "OK",
       "unreal.EditorActorSubsystem -> INSTANCE via get_editor_subsystem  [Editor/UnrealEd/Public/Subsystems/EditorActorSubsystem.h -- the header IS under UnrealEd/Public/Subsystems/, unlike LevelEditorSubsystem.h which is under Editor/LevelEditor/Public/]"
-    ],
-    "get_editor_subsystem": [
-      "OK",
-      "unreal.get_editor_subsystem"
     ],
     "EditorActorSubsystem.spawn_actor_from_class": [
       "OK",
@@ -495,9 +1085,13 @@
       "OK",
       "unreal.Vector"
     ],
-    "Rotator": [
+    "ReverbSettings": [
       "OK",
-      "unreal.Rotator"
+      "unreal.ReverbSettings"
+    ],
+    "InteriorSettings": [
+      "OK",
+      "unreal.InteriorSettings"
     ],
     "LevelEditorSubsystem.save_current_level": [
       "OK",
@@ -525,31 +1119,309 @@
     "ATT_GN_Home_Close.b_spatialize = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_spatialize')",
     "ATT_GN_Home_Close.b_attenuate_with_lpf = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate_with_lpf')",
     "ATT_GN_Home_Close.falloff_distance = 900.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'falloff_distance')",
-    "ATT_GN_Home_Close.inner_radius = 180.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'inner_radius')"
+    "ATT_GN_Home_Close.inner_radius = 180.0 -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'inner_radius')",
+    "PZ_Open_Ground.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
+    "PZ_Gazebo.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
+    "PZ_Carousel.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
+    "FZ_Hall_Main.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
+    "FZ_Duct_Bay.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
+    "TZ_PumpHall.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
+    "TZ_Shaft.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
+    "TZ_DeckRing.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
+    "HZ_H4_MainRoom.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
+    "HZ_H5_Bedroom.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
+    "HZ_H2_Corridor.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
+    "HZ_H7_Bathroom.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')",
+    "HZ_H0_Courtyard.b_apply_reverb = True -> could not be set (set_editor_property and setattr both refused; last error AttributeError: 'ReverbSettings' object has no attribute 'b_apply_reverb')"
   ],
   "notes": [
     "mode REAL, from the MODE constant in this file."
   ],
-  "failures": [
-    "METASOUND MS_GN_Footstep: add_node_by_class_name({UE, 'Wave Player', Mono}) returned (<Struct 'MetaSoundNodeHandle' (0x00000001FFBC6520) {}>, <MetaSoundBuilderResult.SUCCEEDED: 0>). The registered name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this build, add_node_by_class_name will fail here and nowhere else will say why.",
-    "METASOUND MS_GN_Whisper: add_node_by_class_name({UE, 'Wave Player', Mono}) returned (<Struct 'MetaSoundNodeHandle' (0x00000001FFBC6320) {}>, <MetaSoundBuilderResult.SUCCEEDED: 0>). The registered name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this build, add_node_by_class_name will fail here and nowhere else will say why.",
-    "METASOUND MS_GN_Stinger: add_node_by_class_name({UE, 'Wave Player', Mono}) returned (<Struct 'MetaSoundNodeHandle' (0x00000001FFBC5FD0) {}>, <MetaSoundBuilderResult.SUCCEEDED: 0>). The registered name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this build, add_node_by_class_name will fail here and nowhere else will say why.",
-    "METASOUND MS_GN_Ambience: add_node_by_class_name({UE, 'Wave Player', Mono}) returned (<Struct 'MetaSoundNodeHandle' (0x00000001FFBC5630) {}>, <MetaSoundBuilderResult.SUCCEEDED: 0>). The registered name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this build, add_node_by_class_name will fail here and nowhere else will say why.",
-    "only 0 of 4 MetaSound families built a real graph; see the DEFERRED lines above. Outcome 12's MetaSound half is NOT met by this run.",
-    "PZ_Open_Ground: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
-    "PZ_Gazebo: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
-    "PZ_Carousel: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
-    "FZ_Hall_Main: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
-    "FZ_Duct_Bay: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
-    "TZ_PumpHall: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
-    "TZ_Shaft: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
-    "TZ_DeckRing: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
-    "HZ_H4_MainRoom: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
-    "HZ_H5_Bedroom: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
-    "HZ_H2_Corridor: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
-    "HZ_H7_Bathroom: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'",
-    "HZ_H0_Courtyard: could not size/place the volume -- AttributeError: 'AudioVolume' object has no attribute 'get_root_component'"
+  "failures": [],
+  "zone_geometry": [
+    {
+      "name": "PZ_Open_Ground",
+      "level": "L_ParkNight",
+      "via": "root_component",
+      "requested_cm": [
+        12000.0,
+        12000.0,
+        800.0
+      ],
+      "measured_extent_cm": [
+        6000.0,
+        6000.0,
+        400.0
+      ],
+      "measured_box_cm": [
+        12000.0,
+        12000.0,
+        800.0
+      ]
+    },
+    {
+      "name": "PZ_Gazebo",
+      "level": "L_ParkNight",
+      "via": "root_component",
+      "requested_cm": [
+        3000.0,
+        3000.0,
+        340.0
+      ],
+      "measured_extent_cm": [
+        1500.0,
+        1500.0,
+        170.0
+      ],
+      "measured_box_cm": [
+        3000.0,
+        3000.0,
+        340.0
+      ]
+    },
+    {
+      "name": "PZ_Carousel",
+      "level": "L_ParkNight",
+      "via": "root_component",
+      "requested_cm": [
+        2000.0,
+        2000.0,
+        420.0
+      ],
+      "measured_extent_cm": [
+        1000.0,
+        1000.0,
+        210.0
+      ],
+      "measured_box_cm": [
+        2000.0,
+        2000.0,
+        420.0
+      ]
+    },
+    {
+      "name": "FZ_Hall_Main",
+      "level": "L_FactoryNight",
+      "via": "root_component",
+      "requested_cm": [
+        6000.0,
+        6000.0,
+        900.0
+      ],
+      "measured_extent_cm": [
+        3000.0,
+        3000.0,
+        450.0
+      ],
+      "measured_box_cm": [
+        6000.0,
+        6000.0,
+        900.0
+      ]
+    },
+    {
+      "name": "FZ_Duct_Bay",
+      "level": "L_FactoryNight",
+      "via": "root_component",
+      "requested_cm": [
+        3000.0,
+        3000.0,
+        420.0
+      ],
+      "measured_extent_cm": [
+        1500.0,
+        1500.0,
+        210.0
+      ],
+      "measured_box_cm": [
+        3000.0,
+        3000.0,
+        420.0
+      ]
+    },
+    {
+      "name": "TZ_PumpHall",
+      "level": "L_TowerNight",
+      "via": "root_component",
+      "requested_cm": [
+        1100.0,
+        900.0,
+        296.0
+      ],
+      "measured_extent_cm": [
+        550.0,
+        450.0,
+        148.0
+      ],
+      "measured_box_cm": [
+        1100.0,
+        900.0,
+        296.0
+      ]
+    },
+    {
+      "name": "TZ_Shaft",
+      "level": "L_TowerNight",
+      "via": "root_component",
+      "requested_cm": [
+        500.0,
+        500.0,
+        1481.0
+      ],
+      "measured_extent_cm": [
+        250.0,
+        250.0,
+        740.5
+      ],
+      "measured_box_cm": [
+        500.0,
+        500.0,
+        1481.0
+      ]
+    },
+    {
+      "name": "TZ_DeckRing",
+      "level": "L_TowerNight",
+      "via": "root_component",
+      "requested_cm": [
+        820.0,
+        820.0,
+        500.0
+      ],
+      "measured_extent_cm": [
+        410.0,
+        410.0,
+        250.0
+      ],
+      "measured_box_cm": [
+        820.0,
+        820.0,
+        500.0
+      ]
+    },
+    {
+      "name": "HZ_H4_MainRoom",
+      "level": "L_HomeDawn",
+      "via": "root_component",
+      "requested_cm": [
+        540.0,
+        460.0,
+        250.0
+      ],
+      "measured_extent_cm": [
+        270.0,
+        230.0,
+        125.0
+      ],
+      "measured_box_cm": [
+        540.0,
+        460.0,
+        250.0
+      ]
+    },
+    {
+      "name": "HZ_H5_Bedroom",
+      "level": "L_HomeDawn",
+      "via": "root_component",
+      "requested_cm": [
+        380.0,
+        340.0,
+        250.0
+      ],
+      "measured_extent_cm": [
+        190.0,
+        170.0,
+        125.0
+      ],
+      "measured_box_cm": [
+        380.0,
+        340.0,
+        250.0
+      ]
+    },
+    {
+      "name": "HZ_H2_Corridor",
+      "level": "L_HomeDawn",
+      "via": "root_component",
+      "requested_cm": [
+        700.0,
+        180.0,
+        250.0
+      ],
+      "measured_extent_cm": [
+        350.0,
+        90.0,
+        125.0
+      ],
+      "measured_box_cm": [
+        700.0,
+        180.0,
+        250.0
+      ]
+    },
+    {
+      "name": "HZ_H7_Bathroom",
+      "level": "L_HomeDawn",
+      "via": "root_component",
+      "requested_cm": [
+        180.0,
+        160.0,
+        250.0
+      ],
+      "measured_extent_cm": [
+        90.0,
+        80.0,
+        125.0
+      ],
+      "measured_box_cm": [
+        180.0,
+        160.0,
+        250.0
+      ]
+    },
+    {
+      "name": "HZ_H0_Courtyard",
+      "level": "L_HomeDawn",
+      "via": "root_component",
+      "requested_cm": [
+        1400.0,
+        1100.0,
+        600.0
+      ],
+      "measured_extent_cm": [
+        700.0,
+        550.0,
+        300.0
+      ],
+      "measured_box_cm": [
+        1400.0,
+        1100.0,
+        600.0
+      ]
+    }
   ],
-  "warnings_count": 21,
-  "failures_count": 18
+  "levels_saved": [
+    {
+      "level": "L_ParkNight",
+      "zones_built": 3,
+      "zones_wanted": 3
+    },
+    {
+      "level": "L_FactoryNight",
+      "zones_built": 2,
+      "zones_wanted": 2
+    },
+    {
+      "level": "L_TowerNight",
+      "zones_built": 3,
+      "zones_wanted": 3
+    },
+    {
+      "level": "L_HomeDawn",
+      "zones_built": 5,
+      "zones_wanted": 5
+    }
+  ],
+  "warnings_count": 34,
+  "failures_count": 0
 }

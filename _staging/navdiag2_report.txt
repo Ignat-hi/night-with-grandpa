@@ -1,0 +1,33 @@
+NAVDIAG2 start
+keepalive set
+PIE world=L_ParkNight
+threat=BP_Threat_C_0 loc=(146.8,-68.2,113.1)  (WanderRadius=1800)
+
+--- Q1: projection success rate for real Wander goals ---
+    anchor = (147, -68, 113)  (Wander goals are anchor + uniform +-1800 in X and Y)
+    extent    100cm ->  391/ 400 projected (97.8%)
+    extent    200cm ->  400/ 400 projected (100.0%)
+    extent    300cm ->  400/ 400 projected (100.0%)
+    extent    400cm ->  400/ 400 projected (100.0%)
+    extent    600cm ->  400/ 400 projected (100.0%)
+    extent    900cm ->  400/ 400 projected (100.0%)
+    smallest working extent histogram: [(100.0, 391), (200.0, 9)]
+    goals unreachable even at 900cm: 0
+    => 200 cm covers 400/400; the rest are 'no request issued'
+
+--- Q2: path following state ---
+    aicontroller=AIController_0
+    pfc=PathFollowingComponent
+    pfc candidate members: ['get_path_action_type', 'get_path_destination', 'get_path_name', 'movement_comp', 'remove_tick_prerequisite_actor', 'remove_tick_prerequisite_component']
+
+--- Q3: locomotion state ---
+    velocity = (157.4,64.3,-0.2) speed=170.0cm/s
+    CharMoveComp.max_walk_speed = 170.0
+    CharMoveComp.can_walk_off_ledges = False
+    CharMoveComp.nav_agent_props = <Struct 'NavAgentProperties' (0x000000013E663D70) {can_crouch: False, can_jump: True, can_walk: True, can_swim: True, can_fly: False, agent_radius: 44.000000, agent_height: 192.000000, agent_step_height: -1.000000, nav_walking_search_height_scale: 0.800000, preferred_nav_data: {}}>
+    CharMoveComp.use_rvo_avoidance = False
+    CharMoveComp.gravity_scale = 1.0
+    CharMoveComp.max_step_height = 45.0
+    actor tick enabled = True
+
+DONE

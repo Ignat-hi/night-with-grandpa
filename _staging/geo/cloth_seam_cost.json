@@ -1,0 +1,33 @@
+{
+ "source": "E:\\GNight\\_staging\\blender\\out\\GN_Cloak_Sim.obj",
+ "weight1_above_z": 1.410151333808899,
+ "cap_verts": 1248,
+ "cap_fraction": 0.12081316553727009,
+ "cap_boundary_verts": 192,
+ "cap_components": 1,
+ "cap_component_sizes": [
+  1248
+ ],
+ "seams": [
+  {
+   "component": 0,
+   "cap_verts": 1248,
+   "seam_verts": 192,
+   "seam_edge_spacing_m": {
+    "min": 0.011145490567938229,
+    "median": 0.014520836424700855,
+    "max": 0.023500362167422028
+   },
+   "seam_z_range": [
+    1.422327,
+    1.422673
+   ]
+  }
+ ],
+ "floor_if_cap_kept_whole": {
+  "cap_plus_all_other": 10330,
+  "cap_only": 1248
+ },
+ "seam_total_all_pieces": 192,
+ "status": "OK"
+}

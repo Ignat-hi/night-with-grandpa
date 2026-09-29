@@ -111,8 +111,9 @@ AGrandpaNightGameMode::AGrandpaNightGameMode()
 	//                     recovery, because tower decks are short and narrow
 	//                     and you stop constantly. The 2:1 yard recovery would
 	//                     leave a climbing player permanently locked out.
-	//   escape 2400 cm  = six 420 cm deck pitches (GNThreat.h:120), horizontal
-	//                     term ignored — a vertical gate.
+	//   escape 1960 cm  = the authored ladder head on L_TowerNight, horizontal
+	//                     term ignored — a vertical gate. RETUNED from 2400; the
+	//                     derivation and the evidence are at the assignment below.
 	//   The fall is CHASE_2's OTHER failure and it was already implemented:
 	//   AGNCharacter::Landed -> TriggerDeath above FallDeathHeight. Untouched
 	//   here; UpdateChase resolves the beat as Captured by polling IsDead().
@@ -136,7 +137,80 @@ AGrandpaNightGameMode::AGrandpaNightGameMode()
 	Tower.StaminaPoolSeconds = 8.0f;
 	Tower.StaminaRecoverySeconds = 10.0f;
 	Tower.EscapeRadiusCm = 0.0f;
-	Tower.EscapeHeightCm = 2400.0f;
+
+	//   escape 1960 cm, RETUNED from 2400 cm. A real level-design defect, found
+	//   by a test lane and resolved here rather than pinned.
+	//
+	// WHAT THE GATE ACTUALLY MEASURES, because the number has to be judged
+	// against the right thing. UpdateChase (:1296-1303) tests
+	//     (PlayerLoc.Z - ChaseOrigin.Z) >= EscapeHeightCm
+	// and both operands are AActor::GetActorLocation() (Actor.h:2502, the root
+	// component's location), read on an ACharacter — so BOTH are capsule
+	// CENTRES, not feet. The capsule half-height is therefore subtracted twice
+	// and cancels exactly: the gate is FLOOR TO FLOOR, and it never needs to know
+	// that the player capsule is 82 cm tall (GNCharacter.cpp:42,
+	// InitCapsuleSize(34, 82)). This is why the number below is a floor delta and
+	// why nothing about a half-height can make it unreachable.
+	//
+	// THE MEASURED VERTICAL BUDGET OF L_TowerNight, from the actor roster in
+	// Research/tower_home_shell_plan_2026-09-29.md:44-66 (world bounds, exact,
+	// Saved/shots/tower_rows_flat.txt):
+	//
+	//   SM_TowerPumpHall  z  -20 ..  276   floor slab top face z = 0   (:104)
+	//   PlayerStart_0     (300, 350, 0)                            (:69)
+	//   SM_TowerLadder    z    0 ..  420   _11, Loc z 0
+	//                      z  400 ..  820   _12, Loc z 400
+	//                      z  800 .. 1220   _13, Loc z 800
+	//                      z 1200 .. 1620   _14, Loc z 1200
+	//                      z 1600 .. 1720   _15, Loc z 1600, Z scale 0.286
+	//                      z 1720 .. 1960   _16, Loc z 1720, Z scale 0.571
+	//   SM_TowerDecks     z  240 .. 1721                                (:48)
+	//   SM_Tower_Tank     z 1712 .. 1960                                (:49)
+	//   SM_TowerRoofDeck  z 1960 .. 2170                                (:50)
+	//   SM_TowerFinial    z 2160 .. 2200   finial, not floor            (:52)
+	//   SM_TowerWindow    z 1964 .. 2230   window, not floor            (:54)
+	//
+	// So the climb the level authors is 0 -> 1960, six ladder placements on a
+	// 400 cm pitch with a 20 cm overlap each, terminating against the tank. The
+	// roof deck's crown at 2170 is the optimistic reading — reachable only if the
+	// player steps off the ladder head ONTO the deck — and 1960 is the
+	// conservative one, which needs nothing but the ladder. The gate is set to
+	// the CONSERVATIVE figure: it is satisfiable under both readings, and it
+	// still has 210 cm of slack under the optimistic one.
+	//
+	//   0 -> 1960 = 1960 cm of floor-to-floor climb = 4.67 x the 420 cm deck
+	//   pitch (GNThreat.h:120), and 4.9 x the 400 cm pitch the ladder is
+	//   actually placed on. Both figures are stated because they disagree by
+	//   20 cm and that disagreement is on the level, not here.
+	//
+	// THE 2400 THAT WAS HERE WAS NEVER SATISFIABLE, and the "666 cm out of
+	// reach" figure that circulated about it was itself measured wrong. It came
+	// from SM_Tower_ShaftShell's cap at z 1712 (gen_level_shells_report.json:73-76,
+	// bounds_world min z 270 / max z 1712). That mesh is the shaft ENCLOSURE the
+	// 29.09 geometry lane authored to close the void in the mid-tower
+	// (plan:107, "the tower's void to exactly one volume: the shaft, z 270 ->
+	// 1712"). It is a wall around the climb, not the top of the climb. Reading
+	// the tower's height off it yields 1712 - (-22) = 1734 and understates the
+	// tower by 226 cm, because SM_Tower_Tank and SM_TowerRoofDeck both sit
+	// ABOVE that cap and are the actual summit. The honest shortfall against
+	// 2400 is 2400 - 1960 = 440 cm, not 666.
+	//
+	// WHAT GEOMETRY 2400 WOULD REQUIRE, and which this lane cannot author:
+	// a STANDABLE surface with its top face at z >= 2400 — 440 cm above the
+	// ladder head and 230 cm above the existing roof-deck crown. Concretely:
+	// one more SM_TowerLadder placement (Loc z 1960, full 420 scale, replacing
+	// _16's 0.571 Z scale) plus a landing deck whose top face clears 2400, and
+	// the roof deck's crown raised to match. Until that exists, 2400 is a number
+	// the beat can never satisfy and CHASE_2 can only end Timeout, Captured or
+	// LosesHim — which is what the 28.09 PIE log shows (escape=0cm/2400cm ->
+	// outcome=Timeout, NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3340
+	// and :3342).
+	//
+	// NOT WEAKENED INTO TRIVIALITY: 1960 cm is the whole ladder, four and two
+	// thirds decks, with the fall (FallDeathHeight 150 cm) live the whole way.
+	// CHASE_1 is untouched — its row sets EscapeHeightCm = 0 above and keeps its
+	// 6000 cm radial gate, so this change cannot reach a chase that works.
+	Tower.EscapeHeightCm = 1960.0f;
 	Tower.LoseDistanceCm = 3000.0f;
 	Tower.LoseGraceSeconds = 2.0f;
 }
@@ -272,10 +346,10 @@ void AGrandpaNightGameMode::ProjectAdoptedThreatOntoNavMesh(AGNThreat& InThreat)
 	// (FindRetreatDestination returns false rather than issue a hopeless request).
 	//
 	// The implementation honoured that for exactly ONE of the two ways a threat
-	// comes into existence. The spawn path at :192-200 projects
+	// comes into existence. The spawn path at :318-322 projects
 	// ThreatSpawnLocation. The adoption path — the one L_ParkNight actually uses,
 	// because BP_Threat_C_0 is placed and ThreatClass has no default
-	// (header:159-161) — returned at :178 with the actor wherever the level
+	// (header:159-161) — returned at :302 with the actor wherever the level
 	// author put it, unprojected. So the documented protection did not exist for
 	// the only Grandpa this project ships, and a placed actor a few cm inside the
 	// gazebo floor would be unable to walk for the entire night.
@@ -802,7 +876,7 @@ void AGrandpaNightGameMode::CheckHourBoundary()
 		OnGameHourPassed(Hour);
 		// AFTER the Blueprint event, and for the same ordering contract the rest
 		// of this file uses (C++ first, Blueprint second — see the jumpscare beat
-		// at :428-431). A Blueprint that plays its own hour cue therefore has
+		// at :752-754). A Blueprint that plays its own hour cue therefore has
 		// this one underneath it rather than racing it.
 		PlayNightClockBeat(Hour);
 	}
@@ -1217,8 +1291,11 @@ void AGrandpaNightGameMode::UpdateChase(float DeltaSeconds)
 	//
 	// Two shapes, told apart by the rule rather than by a second enum. A
 	// non-zero EscapeHeightCm is a vertical gate and the horizontal term is
-	// ignored outright: on a tower, standing six decks up but still under the
-	// ladder you came up is not an escape, and a radial test would call it one.
+	// ignored outright: on a tower, standing several decks up but still under
+	// the ladder you came up is not an escape, and a radial test would call it
+	// one. What "several" is worth is set per row, above: CHASE_2's row is
+	// measured against the measured height of the tower that exists, not
+	// against a round number.
 	if (Rule->EscapeHeightCm > 0.0f)
 	{
 		if ((PlayerLoc.Z - ChaseOrigin.Z) >= Rule->EscapeHeightCm)
@@ -1333,7 +1410,7 @@ void AGrandpaNightGameMode::NotifyThreatStateChanged(EGNThreatState NewState)
 	//
 	// AFTER the Blueprint event, for the same C++-first/Blueprint-second
 	// contract this file uses everywhere else (see the jumpscare ordering note at
-	// :428-431): a Blueprint that plays its own stinger layers under the
+	// :752-754): a Blueprint that plays its own stinger layers under the
 	// director's mix instead of racing it.
 	if (UGNAudioDirector* const Audio = ResolveAudioDirector())
 	{
@@ -1595,7 +1672,7 @@ void AGrandpaNightGameMode::PlayNightClockBeat(int32 Hour)
 	// Hour 0 is the only boundary with a line to play, so it is the only one that
 	// gets a distinct beat. Clamped rather than trusted: CurrentGameHour is
 	// monotone and reaches exactly 6.0, but a harness that sets
-	// RealSecondsPerGameHour mid-night (the GameMode's own comment at :289 says
+	// RealSecondsPerGameHour mid-night (the GameMode's own comment at :611-615 says
 	// it can) can overshoot, and an out-of-range hour must not index a table.
 	const int32 SafeHour = FMath::Clamp(Hour, 0, 5);
 

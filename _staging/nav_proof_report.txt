@@ -1,0 +1,55 @@
+NAVPROOF start
+keepalive set
+PIE world appeared: L_ParkNight
+PIE world=L_ParkNight
+threat=BP_Threat_C_0 start loc=(53.2,-106.4,20.0)
+AIControllers: ['AIController_0']
+
+--- extent sweep: how far is each goal from the walkable surface ---
+  dest=(-5.0, 1461.0, 20.0)  10:N,25:N,50:N,75:Y,100:Y,150:Y,200:Y,300:Y   travel@200=74cm
+  dest=(1814.0, 1215.0, 20.0)  10:N,25:N,50:N,75:N,100:N,150:Y,200:Y,300:Y   travel@200=105cm
+  dest=(810.0, 1502.0, 20.0)  10:N,25:N,50:N,75:N,100:N,150:Y,200:Y,300:Y   travel@200=113cm
+  dest=(605.0, -1076.0, 20.0)  10:N,25:N,50:Y,75:Y,100:Y,150:Y,200:Y,300:Y   travel@200=50cm
+
+--- A CONTROL: move_to(raw goal), bProjectDestinationToNavigation=False ---
+  dest=(-5.0, 1461.0, 20.0) -> FAILED
+  dest=(1814.0, 1215.0, 20.0) -> FAILED
+  dest=(810.0, 1502.0, 20.0) -> FAILED
+  dest=(605.0, -1076.0, 20.0) -> REQUEST_SUCCESSFUL
+
+--- B ENGINE FLAG: move_to(raw goal), bProjectDestinationToNavigation=True ---
+  dest=(-5.0, 1461.0, 20.0) -> FAILED
+  dest=(1814.0, 1215.0, 20.0) -> FAILED
+  dest=(810.0, 1502.0, 20.0) -> FAILED
+  dest=(605.0, -1076.0, 20.0) -> REQUEST_SUCCESSFUL
+
+--- C TREATMENT: move_to(projected goal @200cm) ---
+  dest=(-5.0, 1461.0, 20.0) projected=(-5, 1387, 20) -> REQUEST_SUCCESSFUL
+  dest=(1814.0, 1215.0, 20.0) projected=(1919, 1215, 20) -> REQUEST_SUCCESSFUL
+  dest=(810.0, 1502.0, 20.0) projected=(810, 1615, 20) -> REQUEST_SUCCESSFUL
+  dest=(605.0, -1076.0, 20.0) projected=(605, -1026, 20) -> REQUEST_SUCCESSFUL
+
+--- D TREATMENT + STANDING OFFSET (capsule centre, not feet) ---
+  capsule half-height used = 96.0
+  set_actor_location -> (-5.0, 1387.0, 116.0)
+  move_to(projected) after lift -> ALREADY_AT_GOAL
+
+--- POSITION DELTA (the part that decides whether it is a fix) ---
+  treated target = (-5.0, 1387.0, 20.0)
+  lifted  target = (-5.0, 1387.0, 116.0)
+  t=+0.1s loc=(-5.0,1387.0,114.6) moved_from_start=1cm
+  t=+1.1s loc=(296.7,1053.2,114.6) moved_from_start=450cm
+  t=+2.1s loc=(32.0,863.8,114.9) moved_from_start=524cm
+  t=+3.1s loc=(-375.6,665.5,115.1) moved_from_start=811cm
+  t=+4.1s loc=(-783.3,467.1,115.1) moved_from_start=1205cm
+  t=+5.1s loc=(-734.8,181.1,115.1) moved_from_start=1410cm
+  t=+6.1s loc=(-493.6,-202.7,115.1) moved_from_start=1663cm
+  t=+7.1s loc=(-252.4,-586.5,115.1) moved_from_start=1989cm
+  t=+8.1s loc=(-11.1,-970.3,115.1) moved_from_start=2357cm
+  t=+9.1s loc=(317.2,-939.5,115.1) moved_from_start=2349cm
+  t=+10.1s loc=(730.1,-752.4,115.1) moved_from_start=2262cm
+  t=+11.1s loc=(1143.0,-565.2,115.1) moved_from_start=2265cm
+  t=+12.1s loc=(750.6,-539.0,115.1) moved_from_start=2069cm
+  final loc=(750.6,-539.0,115.1) total_moved=2069cm
+  VERDICT positional_change=YES
+DONE

@@ -14,6 +14,10 @@
 #include "Perception/AIPerceptionStimuliSourceComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/CollisionProfile.h"
+// FFindFloorResult carries an FHitResult BY VALUE (CharacterMovementComponentAsync.h:57)
+// and the floor probe below reads its ImpactPoint/Normal, which needs the complete
+// struct. Character.h pulls in EngineTypes.h, which only FORWARD-declares FHitResult.
+#include "Engine/HitResult.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimSingleNodeInstance.h"
@@ -64,6 +68,32 @@ static const TCHAR* GNPathRequestResultName(EPathFollowingRequestResult::Type Re
 	case EPathFollowingRequestResult::AlreadyAtGoal:     return TEXT("AlreadyAtGoal");
 	case EPathFollowingRequestResult::RequestSuccessful: return TEXT("RequestSuccessful");
 	default:                                             return TEXT("Unknown");
+	}
+}
+
+/** Fixed name per EPathFollowingStatus value — the third such table, and for the
+ *  same two reasons as the two above.
+ *
+ *  WHY this one earns its place: GetMoveStatus() splits `result=Failed` into two
+ *  entirely different defects. `Idle` means the component is holding no request
+ *  at all, so the request that just failed never took and the agent is standing
+ *  still by construction. `Moving`/`Waiting`/`Paused` means it IS holding one
+ *  and refusing to act on it, so the request succeeded and the stall is
+ *  downstream in path following or movement. Those need opposite investigations
+ *  and print identically without this field.
+ *
+ *  It is a UENUM *namespace* of a plain `enum Type : int`
+ *  (PathFollowingComponent.h:33-50), so like EPathFollowingRequestResult there is
+ *  no UEnum wrapper to ask. Values: Idle 0, Waiting 1, Paused 2, Moving 3. */
+static const TCHAR* GNPathFollowingStatusName(EPathFollowingStatus::Type Status)
+{
+	switch (Status)
+	{
+	case EPathFollowingStatus::Idle:    return TEXT("Idle");
+	case EPathFollowingStatus::Waiting: return TEXT("Waiting");
+	case EPathFollowingStatus::Paused:  return TEXT("Paused");
+	case EPathFollowingStatus::Moving:  return TEXT("Moving");
+	default:                            return TEXT("Unknown");
 	}
 }
 
@@ -296,23 +326,173 @@ static void GNLogNavRequest(const AActor& Threat, EGNThreatState State,
 	// The format string is duplicated for the same reason and for a second one:
 	// FMsg::Logf static_asserts that the format is a const TCHAR ARRAY
 	// (LogMacros.h:72), so it cannot be hoisted into a local either. The two
-	// copies are adjacent and must stay identical.
+	// copies stay identical UP TO the trailing %s: the Warning copy takes the
+	// diagnostic tail built below and the Verbose copy does not, because that
+	// tail is only ever non-empty for a failure. Everything before the last %s
+	// is the same string in both and must stay that way, or a session's two
+	// severities stop being comparable.
 	//
 	// Severity is the point of the split: only Failed is a Warning. AlreadyAtGoal
 	// and RequestSuccessful are the AI working, and Wander alone issues requests
 	// on every idle tick, so logging them at Log would bury the one line that
 	// matters under the rhythm of a healthy patrol.
+	//
+	// --- the stall diagnostic ------------------------------------------------
+	// This is the one measurement every previous attempt could not take, and the
+	// reason it had to be C++ rather than another script: `-ExecutePythonScript`
+	// does not tick the world between samples (world time read 0.0 before and
+	// after a 3 s sleep) and the engine requests exit the moment the script
+	// returns, so a script watched a frozen world and could never see him move
+	// or not move. A C++ line at the moment of failure needs no such window.
+	//
+	// What is left open, and is the whole reason these fields exist: his capsule
+	// bottom is reported at z=17.1 against a navmesh polygon at z=20, and nobody
+	// has measured that 2.9 cm. A script reached the reachable subset live
+	// (GetMoveStatus `IDLE`, has_pfc true, bWalkableFloor readable), but could
+	// not sample the disagreement as a number over time. So print it as a number.
+	//
+	// Built ONLY for Failed and ONLY after the rate-limit gate above has let this
+	// call through: a folded tick still costs exactly what it cost before, two
+	// projections and a pointer compare, and a healthy night builds no FString at
+	// all. This cannot move anything — it reads the controller, projects a
+	// position, and writes one line. In particular it issues no request, sets no
+	// movement flag, and touches no floor tolerance.
+	FString DiagnosticText;
+	if (Result == EPathFollowingRequestResult::Failed)
+	{
+		// One pair of casts serves every read below. Threat is `const AActor&` and
+		// a free function, so nothing on ACharacter/APawn is reachable without
+		// them: GetController, GetNavAgentLocation, GetCharacterMovement and
+		// GetCapsuleComponent are all members, not free functions.
+		const APawn* const ThreatPawn = Cast<APawn>(&Threat);
+		const ACharacter* const ThreatCharacter = Cast<ACharacter>(&Threat);
+
+		// GetController lives on APawn (Pawn.h:264), not AActor — the controller
+		// relationship is a pawn/AI concept. A pawn that is not AI-possessed has
+		// none, and every controller-derived field below degrades to n/a rather
+		// than to a fabricated 0.
+		AAIController* const AIC = ThreatPawn
+			? Cast<AAIController>(ThreatPawn->GetController())
+			: nullptr;
+		UPathFollowingComponent* const PFC = AIC
+			? AIC->GetPathFollowingComponent()
+			: nullptr;
+
+		// Named, not the int, for the same reason the two tables above exist.
+		const TCHAR* const MoveStatusText = AIC
+			? GNPathFollowingStatusName(AIC->GetMoveStatus())
+			: TEXT("no-controller");
+		// 0/1 not true/false: a grep across sessions has to land on one token,
+		// and `move=Idle partial=0` is what the eye scans for.
+		const TCHAR* const PartialPathText = AIC
+			? (AIC->HasPartialPath() ? TEXT("1") : TEXT("0"))
+			: TEXT("n/a");
+
+		// Three positions, deliberately NOT collapsed into one. ThreatLoc is the
+		// actor origin (the capsule CENTRE for ACharacter). GetNavAgentLocation()
+		// is the agent's own navigation reference — APawn.h:336 returns
+		// GetActorLocation() - BaseEyeHeight, and BaseEyeHeight is 64 for a pawn
+		// (Pawn.cpp:90), which is NOT the 96 half-height InitCapsuleSize set at
+		// GNThreat.cpp:383. So the two are 32 cm apart BY CONSTRUCTION and their
+		// difference is not evidence of anything. What is evidence is that value
+		// against the mesh: GetCurrentNavLocation() is the path following
+		// component's own projection of him onto a polygon, and printing it next
+		// to the projection above is the comparison nobody has.
+		//
+		// GetCurrentNavLocation() does refresh a `mutable FNavLocation` cache
+		// (PathFollowingComponent.h:746) and is therefore not a pure read — but
+		// what it refreshes is a projection of where he already is. It moves
+		// nothing, and calling it cannot make the stall better or worse.
+		FNavLocation CurrentNav;
+		if (PFC)
+		{
+			CurrentNav = PFC->GetCurrentNavLocation();
+		}
+
+		// Hoisted for the same reason as the capsule bottom: this is one of the two
+		// numbers the line exists to compare, so it is read once. It is an inline
+		// arithmetic expression (Pawn.h:336), not a query, so re-reading it could
+		// not drift — but four call sites for one value is how a future edit ends
+		// up printing two different quantities under the same field name.
+		const FVector NavAgentLoc = ThreatPawn
+			? ThreatPawn->GetNavAgentLocation()
+			: FVector::ZeroVector;
+
+		// FNavLocation default-constructs to the world origin, so printing
+		// nav_mesh=(0.0,0.0,0.0) for "no component" would be indistinguishable
+		// from a real projection onto the park gazebo. Say n/a instead of lying.
+		const FString NavMeshText = PFC
+			? FString::Printf(TEXT(" nav_mesh=(%.0f,%.0f,%.0f)"),
+				CurrentNav.Location.X, CurrentNav.Location.Y, CurrentNav.Location.Z)
+			: FString(TEXT(" nav_mesh=n/a"));
+		const FString NavAgentText = ThreatPawn
+			? FString::Printf(TEXT(" nav_agent=(%.0f,%.0f,%.0f)"),
+				NavAgentLoc.X, NavAgentLoc.Y, NavAgentLoc.Z)
+			: FString(TEXT(" nav_agent=n/a"));
+
+		// The z=17.1-vs-z=20 disagreement, as a number rather than an inference.
+		// %+.1f keeps the sign explicit: "below the mesh" and "above the mesh"
+		// are opposite diagnoses and a bare magnitude hides which one happened.
+		const UCapsuleComponent* const Capsule = ThreatCharacter
+			? ThreatCharacter->GetCapsuleComponent()
+			: nullptr;
+		const UCharacterMovementComponent* const CharMove = ThreatCharacter
+			? ThreatCharacter->GetCharacterMovement()
+			: nullptr;
+
+		// Named once and reused, because this is the number the whole line exists
+		// for and reading it three times invites the three copies to drift.
+		// GetComponentLocation() is the capsule ORIGIN, so subtracting the SCALED
+		// half-height is what turns it into the bottom — the surface that has to
+		// agree with the mesh, not the centre of the capsule 96 cm above it.
+		const float CapsuleBottomZ = Capsule
+			? (Capsule->GetComponentLocation().Z - Capsule->GetScaledCapsuleHalfHeight())
+			: 0.0f;
+		const FString BottomVsMeshText = (Capsule && PFC)
+			? FString::Printf(TEXT(" capsule_bottom_z=%.1f bottom_vs_mesh=%+.1fcm"),
+				CapsuleBottomZ, CapsuleBottomZ - CurrentNav.Location.Z)
+			: FString(TEXT(" capsule_bottom_z=n/a bottom_vs_mesh=n/a"));
+
+		// Same rule as nav_mesh above: a 0.0 printed for "could not measure"
+		// would be read as "they agree exactly", which is the one conclusion this
+		// line must never manufacture.
+		const FString AgentVsMeshText = (PFC && ThreatPawn)
+			? FString::Printf(TEXT(" agent_vs_mesh=%.1fcm"),
+				FVector::Dist(NavAgentLoc, CurrentNav.Location))
+			: FString(TEXT(" agent_vs_mesh=n/a"));
+
+		// The floor, or the absence of one. bWalkableFloor is a 1-bit bitfield
+		// (CharacterMovementComponentAsync.h:41) and a bitfield must not be
+		// handed to a varargs %d — hence the explicit ternary, not the raw read.
+		// IsWalkableFloor() would AND in bBlockingHit and hide the case that
+		// matters most here: a real blocking hit whose normal the walkability
+		// filter rejected. The two numbers that explain WHY it was rejected are
+		// the impact point and the surface normal, so both go in.
+		const FString FloorText = CharMove
+			? FString::Printf(TEXT(" walkable=%d floor_impact_z=%.1f floor_normal_z=%.2f"),
+				CharMove->CurrentFloor.bWalkableFloor ? 1 : 0,
+				CharMove->CurrentFloor.HitResult.ImpactPoint.Z,
+				CharMove->CurrentFloor.HitResult.Normal.Z)
+			: FString(TEXT(" walkable=n/a floor_impact_z=n/a floor_normal_z=n/a"));
+
+		DiagnosticText = FString::Printf(TEXT(" move=%s partial=%s actor=(%.0f,%.0f,%.0f)%s%s%s%s%s"),
+			MoveStatusText, PartialPathText,
+			ThreatLoc.X, ThreatLoc.Y, ThreatLoc.Z,
+			*NavAgentText, *NavMeshText, *AgentVsMeshText,
+			*FloorText, *BottomVsMeshText);
+	}
+
 	if (Result == EPathFollowingRequestResult::Failed)
 	{
 		UE_LOG(LogGNLog, Warning,
 			TEXT("[GNLog] threat move request state=%s result=%s dest=(%.0f,%.0f,%.0f) ")
 			TEXT("dist=%.0fcm accept=%.1fcm threat_nav=%s threat_nav_travel=%.0fcm ")
-			TEXT("goal_nav=%s goal_nav_travel=%.0fcm probe=%.0fcm cause=%s — %s%s"),
+			TEXT("goal_nav=%s goal_nav_travel=%.0fcm probe=%.0fcm cause=%s — %s%s%s"),
 			GNThreatStateName(State), GNPathRequestResultName(Result),
 			Destination.X, Destination.Y, Destination.Z,
 			FVector::Dist(ThreatLoc, Destination), AcceptanceRadius,
 			ThreatNavText, ThreatTravel, GoalNavText, GoalTravel, NavProbeExtent,
-			CauseName, CauseAdvice, FoldedText);
+			CauseName, CauseAdvice, FoldedText, *DiagnosticText);
 	}
 	else
 	{

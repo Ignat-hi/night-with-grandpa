@@ -1,0 +1,41 @@
+cleanup_orphan_audio_volumes  mode=CHECK
+==============================================================================
+  NOTE  mode CHECK, from the MODE constant in this file (MODE reads 'CHECK').
+
+  mode      CHECK
+  project   E:\GNight\NightWithGrandpa.uproject
+  maps      L_ParkNight, L_FactoryNight, L_TowerNight, L_HomeDawn
+  elapsed   0.0 s so far
+==============================================================================
+CHECK MODE  --  opens each level, counts, saves nothing
+==============================================================================
+  L_ParkNight        3 volume(s), 0 orphan
+      AudioVolume_0          label=PZ_Open_Ground     KEEP    tags=AZ   reverb=ReverbEffect extent=(6000.0, 6000.0, 400.0)  carries reverb ReverbEffect (via settings) -- AUTHORED
+      AudioVolume_1          label=PZ_Gazebo          KEEP    tags=AZ   reverb=ReverbEffect extent=(1500.0, 1500.0, 170.0)  carries reverb ReverbEffect (via settings) -- AUTHORED
+      AudioVolume_2          label=PZ_Carousel        KEEP    tags=AZ   reverb=ReverbEffect extent=(1000.0, 1000.0, 210.0)  carries reverb ReverbEffect (via settings) -- AUTHORED
+  L_FactoryNight     2 volume(s), 0 orphan
+      AudioVolume_0          label=FZ_Hall_Main       KEEP    tags=AZ   reverb=ReverbEffect extent=(3000.0, 3000.0, 450.0)  carries reverb ReverbEffect (via settings) -- AUTHORED
+      AudioVolume_1          label=FZ_Duct_Bay        KEEP    tags=AZ   reverb=ReverbEffect extent=(1500.0, 1500.0, 210.0)  carries reverb ReverbEffect (via settings) -- AUTHORED
+  L_TowerNight       3 volume(s), 0 orphan
+      AudioVolume_0          label=TZ_PumpHall        KEEP    tags=AZ   reverb=ReverbEffect extent=(550.0, 450.0, 148.0)   carries reverb ReverbEffect (via settings) -- AUTHORED
+      AudioVolume_1          label=TZ_Shaft           KEEP    tags=AZ   reverb=ReverbEffect extent=(250.0, 250.0, 740.5)   carries reverb ReverbEffect (via settings) -- AUTHORED
+      AudioVolume_2          label=TZ_DeckRing        KEEP    tags=AZ   reverb=ReverbEffect extent=(410.0, 410.0, 250.0)   carries reverb ReverbEffect (via settings) -- AUTHORED
+  L_HomeDawn         5 volume(s), 0 orphan
+      AudioVolume_0          label=HZ_H4_MainRoom     KEEP    tags=AZ   reverb=ReverbEffect extent=(270.0, 230.0, 125.0)   carries reverb ReverbEffect (via settings) -- AUTHORED
+      AudioVolume_1          label=HZ_H5_Bedroom      KEEP    tags=AZ   reverb=ReverbEffect extent=(190.0, 170.0, 125.0)   carries reverb ReverbEffect (via settings) -- AUTHORED
+      AudioVolume_2          label=HZ_H2_Corridor     KEEP    tags=AZ   reverb=ReverbEffect extent=(350.0, 90.0, 125.0)    carries reverb ReverbEffect (via settings) -- AUTHORED
+      AudioVolume_3          label=HZ_H7_Bathroom     KEEP    tags=AZ   reverb=ReverbEffect extent=(90.0, 80.0, 125.0)     carries reverb ReverbEffect (via settings) -- AUTHORED
+      AudioVolume_4          label=HZ_H0_Courtyard    KEEP    tags=AZ   reverb=ReverbEffect extent=(700.0, 550.0, 300.0)   carries reverb ReverbEffect (via settings) -- AUTHORED
+
+ELAPSED 1.3 s
+FAILURES (0)
+WARNINGS (0)
+
+CAPABILITIES
+  AudioVolume                                                OK       unreal.AudioVolume
+  EditorActorSubsystem                                       OK       unreal.EditorActorSubsystem -> INSTANCE via get_editor_subsystem  [Engine/Source/Editor/UnrealEd/Private/PyEditor.cpp:206  unreal.get_editor_subsystem(EditorSubsystemClass)  -- nativises against UEditorSubsystem::StaticClass() (:189), so a UEngineSubsystem must NOT come through here]
+  LevelEditorSubsystem                                       OK       unreal.LevelEditorSubsystem -> INSTANCE via get_editor_subsystem  [Engine/Source/Editor/UnrealEd/Private/PyEditor.cpp:206  unreal.get_editor_subsystem(EditorSubsystemClass)  -- nativises against UEditorSubsystem::StaticClass() (:189), so a UEngineSubsystem must NOT come through here]
+
+FAILURES (0)
+
+WARNINGS (0)

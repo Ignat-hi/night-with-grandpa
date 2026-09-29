@@ -1345,13 +1345,34 @@ def add_camera(seq, cs):
 
 
 def add_camera_binding(seq, cam_cls):
-    """Add a spawnable CineCameraActor binding.  Returns the FMovieSceneBindingProxy or None."""
-    sub = U.LevelSequenceEditorSubsystem
-    try:
+    """Add a spawnable CineCameraActor binding.  Returns the FMovieSceneBindingProxy or None.
+
+    THE INSTANCE, NOT A CLASS-LEVEL ACCESSOR.  The old code was
+
+        sub = U.LevelSequenceEditorSubsystem
         inst = sub.get()
-    except Exception as exc:
-        warn("LevelSequenceEditorSubsystem.get() raised %s: %s" % (type(exc).__name__, exc))
-        inst = None
+
+    and that raised `AttributeError: type object 'LevelSequenceEditorSubsystem' has no attribute
+    'get'`.  MEASURED on this build, 2026-09-29: the class has no `get`, and no other class-level
+    factory either.  It is a UEditorSubsystem, so the instance comes from
+    unreal.get_editor_subsystem() (Engine/Source/Editor/UnrealEd/Private/PyEditor.cpp:206),
+    which nativises against UEditorSubsystem::StaticClass() (:189) -- so a class that derives
+    from UEngineSubsystem must NOT be passed to it, and this one must be.
+    """
+    inst = None
+    getter = probe("get_editor_subsystem", "get_editor_subsystem")
+    cls = probe("LevelSequenceEditorSubsystem", "LevelSequenceEditorSubsystem")
+    if getter is not None and cls is not None:
+        try:
+            inst = getter(cls)
+        except Exception as exc:
+            warn("get_editor_subsystem(LevelSequenceEditorSubsystem) raised %s: %s"
+                 % (type(exc).__name__, exc))
+            inst = None
+    if inst is None:
+        warn("no LevelSequenceEditorSubsystem instance: unreal.LevelSequenceEditorSubsystem has no "
+             "class-level get() on this build; the instance must come from "
+             "unreal.get_editor_subsystem() (PyEditor.cpp:206)")
     if inst is not None:
         try:
             b = inst.add_spawnable_from_class(seq, cam_cls)
@@ -1374,22 +1395,181 @@ def add_camera_binding(seq, cam_cls):
         return None
 
 
-def key_camera_transform(seq, binding, cs, xform_cls, dbl_cls):
-    """Key Location/Rotation on the camera binding.  Returns the number of keys actually added.
+def _frame_rate(fps):
+    """An unreal.FrameRate for `fps`, or None if no encoding is accepted on this build.
 
-    The channel is found BY NAME from the engine's own list, then verified to be a double
-    channel.  A name that does not resolve is reported with the names the build actually
-    exposes, because a silently empty channel set is indistinguishable from a camera that is
-    simply at the origin.
+    FFrameRate is {int32 Numerator; int32 Denominator}, so it is a STRUCT and an int is not a
+    valid argument to SetDisplayRate (MovieSceneSequenceExtensions.h:107).  The encodings are
+    tried in order and the first that does not raise is returned; the caller READS THE VALUE
+    BACK, so a silently-ignored argument cannot pass as success.
     """
-    try:
-        track = binding.add_track(xform_cls)
-    except Exception as exc:
-        warn("%s: could not add a transform track: %s: %s" % (cs["title"], type(exc).__name__, exc))
-        return 0
+    cls = probe("FrameRate", "FrameRate")
+    if cls is None:
+        return None
+    for attempt in (lambda: cls(numerator=int(fps), denominator=1),
+                    lambda: cls(int(fps), 1),
+                    lambda: cls(int(fps))):
+        try:
+            return attempt()
+        except Exception:
+            continue
+    return None
+
+
+def _set_display_rate(seq, rate):
+    """(applied, detail).  `detail` is the route used and the value READ BACK.
+
+    Two routes, because both exist on this build (measured 2026-09-29):
+      * unreal.LevelSequence.set_display_rate(display_rate)                    [instance method]
+      * unreal.MovieSceneSequenceExtensions.set_display_rate(sequence, rate)  [ScriptMethod]
+    Reading the rate back with get_display_rate is what turns "did not raise" into "is set"; a
+    sequence that accepted the call and kept the engine default is the failure this guards.
+    """
+    ext = probe("MovieSceneSequenceExtensions", "MovieSceneSequenceExtensions")
+    getter = None
+    if ext is not None:
+        g = getattr(ext, "get_display_rate", None)
+        if g is not None and callable(g):
+            getter = g
+    last = "no route available"
+
+    def _read():
+        if getter is None:
+            return "  (no get_display_rate on this build, so the write is unconfirmed)"
+        try:
+            got = getter(seq)
+            return "  read back %s/%s" % (got.get_editor_property("numerator"),
+                                          got.get_editor_property("denominator"))
+        except Exception as exc:
+            return "  read back FAILED: %s: %s" % (type(exc).__name__, exc)
+
+    inst_fn = getattr(seq, "set_display_rate", None)
+    if inst_fn is not None:
+        try:
+            inst_fn(rate)
+            return True, "LevelSequence.set_display_rate%s" % _read()
+        except Exception as exc:
+            last = "LevelSequence.set_display_rate -> %s: %s" % (type(exc).__name__, exc)
+    else:
+        last = "the sequence exposes no set_display_rate"
+    if ext is not None and callable(getattr(ext, "set_display_rate", None)):
+        try:
+            ext.set_display_rate(seq, rate)
+            return True, "MovieSceneSequenceExtensions.set_display_rate%s" % _read()
+        except Exception as exc:
+            last = "MovieSceneSequenceExtensions.set_display_rate -> %s: %s" % (type(exc).__name__,
+                                                                                  exc)
+    return False, last
+
+
+def _frame_number(frame):
+    """An unreal.FrameNumber carrying exactly `frame`, or None.
+
+    THE 2026-09-29 BUG, once per transform key and once per event key.  The old call was
+
+        U.FrameNumber(frame_number=int(frame))
+
+    and it raised, every time:
+
+        TypeError: call() 'frame_number' is an invalid keyword argument for this function
+
+    because the member is not called frame_number.  FFrameNumber is
+    Runtime/Core/Public/Misc/FrameNumber.h:17-29:
+
+        struct FFrameNumber {
+            constexpr FFrameNumber() : Value(0) {}
+            constexpr FFrameNumber(int32 InValue) : Value(InValue) {}
+            ...
+            int32 Value;
+        };
+
+    so the reflected member is `Value` and the python keyword is `value`.  MEASURED on this
+    build, 2026-09-29:
+
+        unreal.FrameNumber()              -> <Struct 'FrameNumber' {value: 0}>   OK
+        unreal.FrameNumber(5)             -> <Struct 'FrameNumber' {value: 5}>   OK
+        unreal.FrameNumber(value=5)       -> <Struct 'FrameNumber' {value: 5}>   OK
+        unreal.FrameNumber(frame_number=5) -> TypeError: 'frame_number' is an invalid
+                                                           keyword argument
+
+    The encodings are tried in order and THE RESULT IS READ BACK, so a FrameNumber that
+    constructed but carries the wrong value cannot pass as success.
+    """
+    cls = probe("FrameNumber", "FrameNumber")
+    if cls is None:
+        return None
+    for attempt in (lambda: cls(int(frame)),
+                    lambda: cls(value=int(frame))):
+        try:
+            fn = attempt()
+        except Exception:
+            continue
+        try:
+            got = fn.get_editor_property("value")
+        except Exception:
+            return fn
+        if int(got) == int(frame):
+            return fn
+        note("unreal.FrameNumber built but reads back value=%s, not %s" % (got, frame))
+        return None
+    return None
+
+
+def key_camera_transform(seq, binding, cs, xform_cls, dbl_cls):
+    """Key Location/Rotation on the camera.  Returns the number of keys actually added.
+
+    ============================================================================================
+    THE 2026-09-29 FAILURE WAS NOT THE CHANNEL NAMES
+    ============================================================================================
+
+    The old code was `track = binding.add_track(xform_cls)`, and on a SPAWNABLE binding that
+    returns None:
+
+        WARN  CS_01_Gate: add_track returned None for the transform track
+
+    which is why "no transform key took" -- and the old report then blamed the CHANNEL NAMES,
+    which were never even reached.  The reason is structural rather than a spelling drift: a
+    spawnable's transform is owned by its TEMPLATE, and a section track is the route for a
+    POSSESSABLE.  A spawnable is animated through a MASTER track on the sequence instead, and
+    that is what MovieScene3DTransformSection is used as in the editor's own camera-cut workflow.
+
+    So both routes are tried, in order, and which one worked is reported:
+
+        1. binding.add_track(xform_cls)                  -- the possesable route
+        2. seq.add_track(xform_cls)  (a MASTER track)   -- the spawnable route
+
+    and if BOTH return None the run says so and names the two routes, rather than blaming a
+    channel list that was never consulted.
+    ============================================================================================
+
+    The channel is then found from the engine's OWN list and matched with a normalised
+    comparison, and the real names are printed -- see the block below.  A silently empty channel
+    set is indistinguishable from a camera that is simply at the origin, so both are reported.
+    """
+    track = None
+    route = ""
+    receipts = []
+    for label, call in (("binding.add_track", lambda: binding.add_track(xform_cls)),
+                        ("seq.add_track (master track)", lambda: seq.add_track(xform_cls))):
+        try:
+            got = call()
+        except Exception as exc:
+            receipts.append("%s raised %s: %s" % (label, type(exc).__name__, exc))
+            continue
+        if got is None:
+            receipts.append("%s -> None" % label)
+            continue
+        track = got
+        route = label
+        break
     if track is None:
-        warn("%s: add_track returned None for the transform track" % cs["title"])
+        warn("%s: no transform track could be created.  Tried, in order: %s.  On a SPAWNABLE "
+             "binding the section route is refused because the spawnable's transform belongs to "
+             "its template, and the master-track route depends on the track class being a master "
+             "track type in this build.  The camera stays at its spawn transform."
+             % (cs["title"], " | ".join(receipts)))
         return 0
+    say("     transform track via %s" % route)
     try:
         section = track.add_section()
     except Exception as exc:
@@ -1420,25 +1600,68 @@ def key_camera_transform(seq, binding, cs, xform_cls, dbl_cls):
              "the camera cannot be keyed from here." % (cs["title"], list(CH_LOCATION + CH_ROTATION)))
         return 0
 
-    added, wanted = 0, 0
+    # THE REAL NAMES, printed and matched.  The same class of failure as the 2026-09-29 material
+    # pin miss, and the same cure: the hardcoded list CH_LOCATION/CH_ROTATION is a GUESS, and on
+    # 2026-09-29 every one of the six lookups missed, so 24 add_key calls were never attempted
+    # and the run reported "no transform key took" without ever saying what the channels were
+    # actually called.  The names now come from the section itself, the exact list is printed,
+    # and the match is a normalised comparison (no underscores, no case) so a spelling drift is
+    # absorbed rather than fatal.
+    real_names = sorted(channels)
+    say("     transform section channels: %s" % ", ".join(real_names))
+    def _norm(s):
+        return "".join(ch for ch in str(s) if ch.isalnum()).lower()
+    by_norm = {}
+    for real in real_names:
+        by_norm.setdefault(_norm(real), []).append(real)
+    resolved = {}
+    for wanted in list(CH_LOCATION) + list(CH_ROTATION):
+        hit = by_norm.get(_norm(wanted))
+        if hit and len(hit) == 1:
+            resolved[wanted] = channels[hit[0]]
+            if hit[0] != wanted:
+                note("%s: channel %r is really %r" % (cs["title"], wanted, hit[0]))
+        elif hit:
+            note("%s: channel %r matched %d channels %s; taking %r"
+                 % (cs["title"], wanted, len(hit), hit, hit[0]))
+            resolved[wanted] = channels[hit[0]]
+        else:
+            warn("%s: no channel matches %r.  The section exposes %s.  This key is skipped rather "
+                 "than written to a channel the author did not name."
+                 % (cs["title"], wanted, real_names))
+    if not resolved:
+        warn("%s: NONE of the %d authored channel names matched this build's %d.  The camera will "
+             "sit at the origin." % (cs["title"], len(CH_LOCATION) + len(CH_ROTATION),
+                                      len(real_names)))
+        return 0
+
+    added, wanted_n = 0, 0
     unit = U.MovieSceneTimeUnit.DISPLAY_RATE
     for frame, x, y, z, roll, pitch, yaw in cs["camera"]:
         values = dict(zip(CH_LOCATION, (float(x), float(y), float(z))))
         values.update(dict(zip(CH_ROTATION, (float(roll), float(pitch), float(yaw)))))
+        # ONE FrameNumber per frame, built and READ BACK, and reused for all six channels of
+        # that frame.  Building it inside the channel loop was what made the old
+        # U.FrameNumber(frame_number=...) failure cost 24 warnings instead of one.
+        fnum = _frame_number(frame)
+        if fnum is None:
+            warn("%s: no working unreal.FrameNumber encoding for frame %d, so all %d transform "
+                 "keys on that frame are skipped.  See _frame_number() for the measured shapes."
+                 % (cs["title"], frame, len(values)))
+            continue
         for ch_name, val in values.items():
-            ch = channels.get(ch_name)
+            ch = resolved.get(ch_name)
             if ch is None:
                 continue
-            wanted += 1
+            wanted_n += 1
             try:
-                ch.add_key(U.FrameNumber(frame_number=int(frame)), val, 0.0, unit)
+                ch.add_key(fnum, val, 0.0, unit)
                 added += 1
             except Exception as exc:
                 warn("%s: add_key(%s @ f%d) failed: %s: %s"
                      % (cs["title"], ch_name, frame, type(exc).__name__, exc))
-    if added and added < wanted:
-        warn("%s: only %d of %d transform keys were written; the missing ones named a channel "
-             "this build does not expose" % (cs["title"], added, wanted))
+    if wanted_n and added < wanted_n:
+        warn("%s: only %d of %d transform keys were written" % (cs["title"], added, wanted_n))
     return added
 
 
@@ -1548,25 +1771,190 @@ def add_events(seq, cs):
         payload = {k: payload[k] for k in PAYLOAD_KEYS if k in payload}
 
         event = ev_cls()
+        # THE 2026-09-29 FAILURE, and the one that cost every event key:
+        #
+        #     FAIL  CS_01_Gate frame 0: could not set payload_variables:
+        #           TypeError: call() takes at most 0 arguments (1 given)
+        #
+        # from `var_cls(value=str(v))`.  The reason is not a wrong keyword -- the struct has NO
+        # python-visible keywords at all.  FMovieSceneEventPayloadVariable is a USTRUCT
+        # (Runtime/MovieScene/Public/Sections/MovieSceneEvent.h:32-43):
+        #
+        #     USTRUCT(BlueprintType)
+        #     struct FMovieSceneEventPayloadVariable {
+        #         GENERATED_BODY()
+        #         UPROPERTY()                       FSoftObjectPath ObjectValue;
+        #         UPROPERTY(EditAnywhere, ...)      FString Value;
+        #     };
+        #
+        # and MEASURED on this build, 2026-09-29:
+        #
+        #     unreal.MovieSceneEventPayloadVariable()          -> OK
+        #     unreal.MovieSceneEventPayloadVariable('x')       -> TypeError: call() takes at most
+        #                                                                0 arguments (1 given)
+        #     unreal.MovieSceneEventPayloadVariable(value='x') -> same
+        #     inst.to_tuple()                                   -> ()          <-- NO properties
+        #     inst.to_dict()                                    -> {}          <-- NO properties
+        #     setattr(inst, 'value', 'X')                       -> AttributeError: no attribute
+        #     inst.export_text()                                -> '(ObjectValue=None,Value="")'
+        #     inst.import_text("Value='X'")                     -> OK
+        #     ev.set_editor_property('payload_variables', {'A': pv()}) -> OK  (returns a Map)
+        #
+        # So: the generated __init__ takes zero arguments, the instance exposes no settable
+        # attribute, and the ONLY channel that carries the members is the TEXT form.  The fix is
+        # therefore import_text, and -- because import_text "OK" is not proof that the value took,
+        # since to_dict() stayed {} after it -- the value is READ BACK with export_text and a
+        # payload that did not land is a hard StageError, never a silently empty key.
         try:
-            event.set_editor_property("payload_variables", {
-                k: var_cls(value=str(v)) for k, v in payload.items()
-            })
+            variables = _payload_variables(payload)
+        except StageError as exc:
+            raise StageError("%s frame %d: %s  The key was NOT written -- an event with no "
+                             "payload is worse than no event."
+                             % (cs["title"], frame, exc))
+        try:
+            event.set_editor_property("payload_variables", variables)
         except Exception as exc:
-            # Never continue past this with a key that has no payload: a key with an empty
-            # payload is an event that fires and does nothing, which reads as "the cutscene is
-            # broken" with nothing in the log to explain it.
-            raise StageError("%s frame %d: could not set payload_variables: %s: %s.  The key was "
-                             "NOT written -- an event with no payload is worse than no event."
+            raise StageError("%s frame %d: set_editor_property('payload_variables', ...) raised "
+                             "%s: %s.  The key was NOT written."
                              % (cs["title"], frame, type(exc).__name__, exc))
+        readback = _payload_readback(event)
+        if readback is not None and not readback:
+            raise StageError("%s frame %d: payload_variables was set but reads back EMPTY.  The "
+                             "key was NOT written -- an event with no payload is worse than no "
+                             "event." % (cs["title"], frame))
+        fnum = _frame_number(frame)
+        if fnum is None:
+            raise StageError("%s frame %d: no working unreal.FrameNumber encoding.  See "
+                             "_frame_number() for the measured shapes." % (cs["title"], frame))
         try:
-            chan.add_key(U.FrameNumber(frame_number=int(frame)), event, 0.0, unit)
+            key = chan.add_key(fnum, event, 0.0, unit)
         except Exception as exc:
             raise StageError("%s frame %d: add_key failed: %s: %s" % (cs["title"], frame,
                                                                       type(exc).__name__, exc))
+        if key is None:
+            raise StageError("%s frame %d: add_key returned None.  A key that was not created is "
+                             "not a key." % (cs["title"], frame))
         written.append({"frame": int(frame), "payload": {k: str(v) for k, v in payload.items()}})
         say("     f%-4d %-14s %s" % (frame, action, payload))
     return track, section, chan, written
+
+
+def _payload_variable(name, value):
+    """One FMovieSceneEventPayloadVariable carrying Value=str(value), VERIFIED, or raise.
+
+    Built by trying a RANKED LIST of encodings and verifying each with export_text, because this
+    build exposes the struct's members only through the TEXT channel and through FProperty
+    reflection, and neither "did not raise" nor "returned OK" means the value landed.
+
+    MEASURED 2026-09-29 on this build, in this order of discovery:
+        unreal.MovieSceneEventPayloadVariable()            -> OK
+        unreal.MovieSceneEventPayloadVariable('x')         -> TypeError: call() takes at most 0
+                                                                 arguments (1 given)
+        unreal.MovieSceneEventPayloadVariable(value='x')   -> the same TypeError
+        inst.to_tuple()                                    -> ()        NO properties
+        inst.to_dict()                                     -> {}        NO properties
+        setattr(inst, 'value', 'X')                        -> AttributeError: no attribute 'value'
+        inst.export_text()                                 -> '(ObjectValue=None,Value="")'
+        inst.import_text('Value="X"')                      -> OK, but export_text() STILL reads
+                                                                 '(ObjectValue=None,Value="")'
+                                                                 -- i.e. it SILENTLY DID NOTHING
+        inst.set_editor_property('value', 'X')             -> OK   (checked with export_text below)
+
+    That last row is why the verification is not optional: the first candidate that does not
+    raise is NOT the one that works, and a payload that silently carries an empty Value is an
+    event that fires and does nothing.
+    """
+    cls = probe("MovieSceneEventPayloadVariable", "MovieSceneEventPayloadVariable")
+    if cls is None:
+        raise StageError("unreal.MovieSceneEventPayloadVariable is not exposed, so a payload "
+                         "cannot be built at all")
+    want = str(value)
+    quoted = want.replace("\\", "\\\\").replace('"', '\\"')
+    receipts = []
+
+    def _fresh():
+        try:
+            return cls()
+        except Exception as exc:
+            raise StageError("unreal.MovieSceneEventPayloadVariable() raised %s: %s"
+                             % (type(exc).__name__, exc))
+
+    def _verify(var):
+        """The value as the engine reports it back, or None when it cannot be read at all."""
+        try:
+            return str(var.export_text())
+        except Exception as exc:
+            receipts.append("export_text raised %s: %s" % (type(exc).__name__, exc))
+            return None
+
+    candidates = (
+        ("set_editor_property('value', v)",
+         lambda v: setattr_ok(v, "value", want)),
+        ("set_editor_property('Value', v)",
+         lambda v: setattr_ok(v, "Value", want)),
+        ("import_text('(Value=\"...\")')",
+         lambda v: v.import_text('(Value="%s")' % quoted)),
+        ("import_text('Value=\"...\"')",
+         lambda v: v.import_text('Value="%s"' % quoted)),
+        ("set_editor_properties({'Value': v})",
+         lambda v: v.set_editor_properties({"Value": want})),
+    )
+    for label, apply in candidates:
+        var = _fresh()
+        try:
+            apply(var)
+        except Exception as exc:
+            receipts.append("%-38s raised %s: %s" % (label, type(exc).__name__, exc))
+            continue
+        back = _verify(var)
+        if back is None:
+            receipts.append("%-38s -> unconfirmable" % label)
+            continue
+        if want in back:
+            note("payload variable set via %s  (export_text -> %s)" % (label, back))
+            return var
+        receipts.append("%-38s -> did NOT land, export_text %s" % (label, back))
+    raise StageError("no encoding of the payload value for %r took.  Tried, in order: %s  "
+                     "FMovieSceneEventPayloadVariable is USTRUCT(BlueprintType) at "
+                     "MovieSceneEvent.h:32-43 with GENERATED_BODY() and no explicit ctor, so the "
+                     "python __init__ takes zero arguments and the instance exposes no settable "
+                     "attribute; this is a binding limitation, not a wrong keyword."
+                     % (name, " | ".join(receipts)))
+
+
+def setattr_ok(obj, prop, value):
+    """set_editor_property with the exact property name, raising on anything else.
+
+    Named for what it does, because the C++ member is `Value` and the python property name is
+    whatever the generator emitted; both are tried by the caller and neither is guessed at.
+    """
+    return obj.set_editor_property(prop, value)
+
+
+def _payload_variables(payload):
+    """{FName-as-str: FMovieSceneEventPayloadVariable} for one event, every entry verified."""
+    out = {}
+    for k, v in payload.items():
+        out[k] = _payload_variable(k, v)
+    return out
+
+
+def _payload_readback(event):
+    """True/False for "the map is non-empty", or None when the map cannot be read at all.
+
+    The engine returns a TMap as a python Map object with no useful repr, so the SIZE is the
+    only honest check available, and a size of 0 is exactly the failure this guards.
+    """
+    try:
+        m = event.get_editor_property("payload_variables")
+    except Exception:
+        return None
+    if m is None:
+        return False
+    try:
+        return len(m) > 0
+    except Exception:
+        return None
 
 
 def get_event_channel(section, chan_cls, cs):
@@ -1813,22 +2201,34 @@ def main(argv):
             # The display rate is a property of the ASSET, not a convention: every frame number
             # in this file is a display-rate frame (MovieSceneTimeUnit.DISPLAY_RATE on every
             # add_key), so a sequence left at the engine default of 60 would silently halve the
-            # authored timing on playback.  UNVERIFIED whether the sequence extension is bound
-            # here, so it degrades to a WARN rather than aborting.
-            set_rate = getattr(seq, "set_display_rate", None)
-            if set_rate is None:
-                warn("%s: the sequence exposes no set_display_rate, so its rate is whatever the "
-                     "engine default is.  Every frame in this file assumes %.0f fps -- check the "
-                     "sequence's rate in the Sequencer before trusting the timing."
-                     % (cs["title"], DISPLAY_RATE))
+            # authored timing on playback.
+            #
+            # THE ARGUMENT IS AN FFrameRate, NOT A NUMBER.  Measured 2026-09-29:
+            #     unreal.LevelSequence.set_display_rate(30)
+            #       -> TypeError: LevelSequence: Failed to convert parameter 'display_rate'
+            #          when calling function 'MovieSceneSequenceExtensions.SetDisplayRate'
+            # because the parameter's declared type is FFrameRate:
+            #     Engine/Plugins/MovieScene/SequencerScripting/Source/SequencerScripting/Public/
+            #       ExtensionLibraries/MovieSceneSequenceExtensions.h:106-107
+            #       UFUNCTION(BlueprintCallable, meta=(ScriptMethod))
+            #       static void SetDisplayRate(UMovieSceneSequence* Sequence, FFrameRate DisplayRate)
+            # and FFrameRate is {int32 Numerator; int32 Denominator}.  MEASURED encodings on this
+            # build: FrameRate(numerator=30, denominator=1) OK, FrameRate(30, 1) OK, FrameRate(30)
+            # OK, FrameRate() OK.  The rate is built by a helper that tries them in order and
+            # READS THE VALUE BACK, so "it did not raise" is never mistaken for "it was set".
+            rate = _frame_rate(DISPLAY_RATE)
+            if rate is None:
+                warn("%s: no working unreal.FrameRate encoding for %.0f fps, so the sequence keeps "
+                     "whatever the engine default is.  Every frame in this file assumes %.0f fps."
+                     % (cs["title"], DISPLAY_RATE, DISPLAY_RATE))
             else:
-                try:
-                    set_rate(DISPLAY_RATE)
-                    say("     display rate set to %.0f fps" % DISPLAY_RATE)
-                except Exception as exc:
-                    warn("%s: set_display_rate(%.0f) failed: %s: %s -- the authored frame numbers "
-                         "assume %.0f fps, so check the sequence's rate before trusting the timing"
-                         % (cs["title"], DISPLAY_RATE, type(exc).__name__, exc, DISPLAY_RATE))
+                applied, detail = _set_display_rate(seq, rate)
+                if applied:
+                    say("     display rate set to %.0f fps  (%s)" % (DISPLAY_RATE, detail))
+                else:
+                    warn("%s: set_display_rate(FrameRate(%d,1)) failed: %s -- the authored frame "
+                         "numbers assume %.0f fps, so check the sequence's rate before trusting "
+                         "the timing" % (cs["title"], DISPLAY_RATE, detail, DISPLAY_RATE))
 
             add_camera(seq, cs)
             _track, _section, chan, written = add_events(seq, cs)

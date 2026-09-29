@@ -2130,33 +2130,68 @@ def _meta_literal_object(subsys, value):
     return lit[0], "ok"
 
 
-def _audio_out_pins(builder, m):
-    """Probe the audio-out pin name.  Returns (pin_name, handle) or (None, None).
+def _audio_out_pins(builder, node):
+    """Which of the Wave Player's OUTPUT pins carries audio, and under what name.
 
-    The audio out pin of a MetaSound root is channel-count and version sensitive, and a
-    wrong pin name is the single most likely silent failure in the whole stage -- the same
-    class of bug that made connect_material_expressions return a bare False with no
-    diagnostic and blocked 14 PBR materials (AGENTS.md section 2.5).  So it is discovered, not
-    assumed, and printed.
-    """
-    fn, _r = resolve_method(builder, "find_node_output_by_name", "find_node_output_by_name")
-    inp, _r2 = resolve_method(builder, "find_node_input_by_name", "find_node_input_by_name")
-    if fn is None or inp is None:
-        return None, None, "find_node_{in,out}put_by_name MISSING"
-    # The graph outputs are named after the channel configuration.  Ask the builder what its
-    # graph outputs actually are, then use the first one -- no hardcoded channel string.
-    gfn, _r3 = resolve_method(builder, "get_graph_output_names", "get_graph_output_names")
-    if gfn is None:
-        return None, None, "get_graph_output_names MISSING"
-    names, ok = _unpack(gfn())
-    if not ok or not names:
-        return None, None, "get_graph_output_names returned nothing (ok=%r)" % (ok,)
-    for nm in names:
+    Returns (pin_name, handle, detail).
+
+    ============================================================================================
+    THE 2026-09-29 LATENT BUG, UNMASKED BY FIXING THE EARLIER ONE
+    ============================================================================================
+
+    The old signature was `_audio_out_pins(builder, m)` and it did
+
         handle, good = _unpack(inp(m, str(nm)))
+
+    where `m` is the MetaSound SPEC DICT (m["loop"], m["one_shot"], ...), not a node.  `inp` is
+    find_node_input_by_name, whose first parameter is a FMetaSoundNodeHandle, so the call raised
+
+        TypeError: MetaSoundSourceBuilder: Failed to convert parameter 'node_handle' when
+        calling function 'MetaSoundBuilderBase.FindNodeInputByName' on 'GN_Footstep_0'
+
+    It stayed hidden for a whole run because stage 3 aborted EARLIER, at the node handle, so
+    control never reached this line.  Fixing the handle exposed it -- which is the ordinary
+    consequence of fixing things in order, and the reason a second failure after a first fix is
+    information rather than bad news.
+
+    The correct question is "which of THIS NODE's output pins is the audio one", so:
+
+        * the OUTPUT lookup runs on the node handle, via find_node_output_by_name;
+        * the candidate names come from the graph's own output list (get_graph_output_names),
+          which is channel-configuration dependent, plus the engine's own declaration for the
+          mono variant, MetasoundWavePlayerNode.cpp:46  METASOUND_PARAM(OutputAudioMono,
+          "Out Mono", ...).  No channel string is hardcoded as the ONLY option.
+
+    Nothing here is load-bearing for the graph: the connect uses audio_ins[0], the input handle
+    CreateSourceBuilder already returned, so a failure here degrades the DIAGNOSTIC and nothing
+    else.  That is stated rather than assumed, because a diagnostic that can abort a build is not
+    a diagnostic.
+    """
+    find_out, _r = resolve_method(builder, "find_node_output_by_name", "find_node_output_by_name")
+    if find_out is None:
+        return None, None, "find_node_output_by_name MISSING"
+    names = []
+    gfn, _r3 = resolve_method(builder, "get_graph_output_names", "get_graph_output_names")
+    if gfn is not None:
+        try:
+            got, ok = _unpack(gfn())
+            if ok and got:
+                names = [str(n) for n in got]
+        except Exception as exc:
+            names = []
+            note("get_graph_output_names raised %s: %s" % (type(exc).__name__, exc))
+    # engine's own names first for the mono variant, then the graph's list
+    candidates = ["Out Mono", "Out", "Audio Out", "Out Left"] + names
+    for nm in candidates:
+        try:
+            handle, good = _unpack(find_out(node, nm))
+        except Exception as exc:
+            continue
         if good and handle:
-            return str(nm), handle[0], "probed graph outputs %s" % [str(n) for n in names]
-    return None, None, ("none of the graph output names %s resolved to a node input"
-                        % [str(n) for n in names])
+            return str(nm), handle[0], ("probed output pins %s (graph outputs: %s)"
+                                        % (candidates, names or "unavailable"))
+    return None, None, ("none of the output pins %s resolved on the node (graph outputs: %s)"
+                        % (candidates, names or "unavailable"))
 
 
 def stage3_metasounds():
@@ -2558,6 +2593,47 @@ def _one_shot_keyword(fn):
     return ONE_SHOT_KEYWORD_CANDIDATES[0]
 
 
+def _prove_node_present(builder, node):
+    """(proved, detail) -- is `node` really in the graph?
+
+    THE REPLACEMENT FOR "the handle struct is not None".
+
+    FMetaSoundNodeHandle is a USTRUCT (MetasoundBuilderBase.h:67-87) whose only member is
+        FGuid NodeID;  bool IsSet() const { return NodeID.IsValid(); }
+    and on this build that guid is a PROTECTED property, so python cannot read it and cannot
+    compare it (measured 2026-09-29: get_editor_property('NodeID') -> "is protected and cannot be
+    read").  `to_tuple()` and `to_dict()` are empty for the same reason, and `export_text()` is a
+    string that would have to be pattern-matched on a guid format.  None of those is a test.
+
+    What IS available is a real question with a real answer: ask the builder for a pin on the
+    handle, and see whether it finds one.  MEASURED on this build, for a node that was genuinely
+    added:
+        find_node_input_by_name(node, 'Wave Asset')  ->  (<Struct
+            'MetaSoundBuilderNodeInputHandle'>, <MetaSoundBuilderResult.SUCCEEDED: 0>)
+    and for a pin that does not exist on that node:
+        find_node_output_by_name(node, 'Wave Asset') ->  (..., <MetaSoundBuilderResult.FAILED: 1>)
+
+    So a pin lookup that comes back SUCCEEDED is proof the node is in the document, which is
+    exactly the fact the next line (`set_node_input_default` / `connect_nodes`) depends on.
+    """
+    find_in, _ = resolve_method(builder, "find_node_input_by_name", "find_node_input_by_name")
+    if find_in is None:
+        return False, ("the builder exposes no find_node_input_by_name "
+                       "(MetasoundBuilderBase.h), so node presence cannot be verified at all")
+    tried = []
+    for pin in ("Wave Asset", "In Wave Asset", "WaveAsset"):
+        try:
+            h, good = _unpack(find_in(node, pin))
+        except Exception as exc:
+            tried.append("%r raised %s: %s" % (pin, type(exc).__name__, exc))
+            continue
+        if good and h:
+            return True, "builder found input pin %r on the handle" % (pin,)
+        tried.append("%r -> %s" % (pin, good))
+    return False, ("no input pin among %s could be found on the handle (%s)"
+                   % (("Wave Asset", "In Wave Asset", "WaveAsset"), "; ".join(tried)))
+
+
 def _build_one_metasound(subsys, create_src, m, wave, row):
     """Build one real source graph: On Play -> Wave Player -> Audio Out, then BuildToAsset."""
     builder_name = "GN_" + m["name"].replace("MS_GN_", "")
@@ -2622,25 +2698,68 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
     on_finished = None
     audio_ins = []
     result_enum = None
+    # Split the five returns BY TYPE, not by hasattr('get_class').  The old test was
+    # `if not hasattr(v, "get_class"): continue`, which is a UObject test: it correctly skipped
+    # the two handle STRUCTS (FMetaSoundBuilderNodeOutputHandle / ...NodeInputHandle are USTRUCTs at
+    # MetasoundBuilderBase.h:38-64 and have no get_class) but it ALSO made the two branches that
+    # assign on_play / on_finished unreachable, so the code below claimed to match three classes
+    # exactly and matched one.  An isinstance test against the exported struct classes says what
+    # is meant, and a struct can then be recognised as a struct.
+    _want = {}
+    for _cname in ("MetaSoundSourceBuilder", "MetaSoundBuilderNodeOutputHandle",
+                   "MetaSoundBuilderNodeInputHandle", "MetaSoundBuilderResult"):
+        _c = getattr(U, _cname, None)
+        if _c is not None:
+            _want[_cname] = _c
     for v in vals:
         if v is None:
             continue
-        if isinstance(v, (list, tuple)):
-            audio_ins.extend([item for item in v if item is not None])
+        cls_name_actual = None
+        for _cname, _c in _want.items():
+            try:
+                if isinstance(v, _c):
+                    cls_name_actual = _cname
+                    break
+            except Exception:
+                continue
+        if cls_name_actual is not None:
+            if cls_name_actual == "MetaSoundSourceBuilder":
+                builder = v
+            elif cls_name_actual == "MetaSoundBuilderNodeOutputHandle":
+                on_play = v
+            elif cls_name_actual == "MetaSoundBuilderNodeInputHandle":
+                on_finished = v
+            elif cls_name_actual == "MetaSoundBuilderResult":
+                result_enum = v
             continue
-        if not hasattr(v, "get_class"):
+        # THE AUDIO-OUT ARRAY.  It is the FOURTH return, declared as
+        #     TArray<FMetaSoundBuilderNodeInputHandle>
+        # (MetasoundBuilderSubsystem.h:186), and it arrives as a UE Array WRAPPER, not a python
+        # list -- MEASURED 2026-09-29: the five returns repr as
+        #     (<Object ... MetaSoundSourceBuilder>, <Struct ...NodeOutputHandle>,
+        #      <Struct ...NodeInputHandle>, <Array object at 0x...>,
+        #      <MetaSoundBuilderResult.SUCCEEDED: 0>)
+        # and that <Array object ...> is NOT isinstance of list or tuple, so both the old
+        # isinstance test and the old hasattr('get_class') test fell through it and
+        # `audio_ins` stayed EMPTY -- which is why stage 3 ended with
+        #     "CreateSourceBuilder returned no audio-out input handle; there is nothing to
+        #      connect the Wave Player to"
+        # on a build where the handles were plainly present.  So it is recognised by being a
+        # SEQUENCE that is not one of the four known classes, and it is consumed.
+        tn = type(v).__name__
+        if isinstance(v, (list, tuple)) or tn.startswith("Array") or (
+                hasattr(v, "__len__") and hasattr(v, "__iter__")):
+            try:
+                items = list(v)
+            except Exception as exc:
+                row.setdefault("unexpected_returns", []).append(
+                    "%s (not iterable: %s: %s)" % (tn, type(exc).__name__, exc))
+                continue
+            audio_ins.extend([item for item in items if item is not None])
+            row.setdefault("audio_in_types", []).append(
+                "%s x%d" % (tn, len(items)))
             continue
-        cls_name_actual = _obj_name(v)
-        if cls_name_actual == "MetaSoundSourceBuilder":
-            builder = v
-        elif cls_name_actual == "MetaSoundBuilderNodeOutputHandle":
-            on_play = v
-        elif cls_name_actual == "MetaSoundBuilderNodeInputHandle":
-            on_finished = v
-        elif cls_name_actual == "MetaSoundBuilderResult":
-            result_enum = v
-        else:
-            row.setdefault("unexpected_returns", []).append(cls_name_actual)
+        row.setdefault("unexpected_returns", []).append(_obj_name(v))
     if result_enum is not None:
         row["builder_result"] = str(result_enum)
         if "Failed" in str(result_enum):
@@ -2668,19 +2787,69 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
         raise MissingAPI("add_node_by_class_name (MetasoundBuilderBase.h:178)")
     ret = add_node(cls_name)
     vals, ok = _unpack(ret)
+    # THE 2026-09-29 BUG, and it cost all four MetaSound families.
+    #
+    # The node WAS created -- add_node_by_class_name returns
+    #     (<Struct 'MetaSoundNodeHandle' ...>, <MetaSoundBuilderResult.SUCCEEDED: 0>)
+    # with SUCCEEDED being a real success value -- and the old code then threw the handle away,
+    # because it identified a handle with
+    #     if v is not None and hasattr(v, "get_class") and "Handle" in _obj_name(v):
+    # and MEASURED on this build, 2026-09-29:
+    #     MetaSoundNodeHandle() -> <Struct 'MetaSoundNodeHandle' (0x...) {}>
+    #     has get_class()?  False        <-- a UStruct has NO get_class; only a UObject does
+    #     dir(): assign, cast, copy, export_text, get_editor_property, import_text,
+    #            set_editor_properties, set_editor_property, static_struct, to_dict, to_tuple
+    #     get_editor_property('node_id') -> "Failed to find property 'node_id'"
+    #     get_editor_property('NodeID')  -> "Property 'NodeID' ... is protected and cannot be read"
+    #     export_text()                 -> '(NodeID=CE22832A4F099172C0C10A90B8C95B8E)'
+    # so the test was false for EVERY handle this API can return, and the run reported four
+    # failures for four successes.
+    #
+    # The handle is therefore identified BY ITS STRUCT TYPE -- an isinstance test against the
+    # exported struct class, which is exact -- and never by hasattr('get_class').
+    #
+    # AND THE SUCCESS FLAG IS NOT TRUSTED EITHER, in either direction.  'SUCCEEDED' is enum
+    # value 0, so a bare truth test on it is meaningless, and the handle's own NodeID is a
+    # PROTECTED property that cannot be read.  The honest verification is FUNCTIONAL: ask the
+    # builder for a pin on the returned handle, and only proceed when the builder says it found
+    # one.  That proves the node exists in the graph, which is the thing the next line needs.
     node = None
     for v in vals:
-        if v is not None and hasattr(v, "get_class") and "Handle" in _obj_name(v):
-            node = v
+        if v is None:
+            continue
+        for cand in ("MetaSoundNodeHandle", "MetaSoundBuilderNodeOutputHandle",
+                     "MetaSoundBuilderNodeInputHandle"):
+            cls = getattr(U, cand, None)
+            if cls is not None:
+                try:
+                    if isinstance(v, cls):
+                        node = v
+                        break
+                except Exception:
+                    continue
+        if node is not None:
             break
-    if node is None or not ok:
+    if node is None:
         raise GraphError(
-            "add_node_by_class_name({UE, 'Wave Player', Mono}) returned %r. The registered "
-            "name is set at MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', "
-            "'Wave Player', <channel variant>}; if the variant string is not 'Mono' in this "
-            "build, add_node_by_class_name will fail here and nowhere else will say why."
+            "add_node_by_class_name({UE, 'Wave Player', Mono}) returned %r and no element of it "
+            "is a MetaSound node handle by STRUCT TYPE.  The class name is right -- it is set at "
+            "MetasoundWavePlayerNode.cpp:147 as {Namespace='UE', 'Wave Player', <variant>} with "
+            "MonoVariant = \"Mono\" (MetasoundEngineNodesNames.cpp:11) -- and MEASURED on this "
+            "build the call returns (<Struct 'MetaSoundNodeHandle'>, SUCCEEDED), so if nothing "
+            "here is a handle the shape of the return has changed.  The handle is a UStruct and "
+            "has no get_class(), which is what the previous version of this test relied on."
             % (ret,))
-    row["nodes"].append("Wave Player (class {UE,'Wave Player',Mono})")
+    # FUNCTIONAL VERIFICATION: a non-null struct is not proof the node is in the graph.
+    proved, prove_detail = _prove_node_present(builder, node)
+    if not proved:
+        raise GraphError(
+            "add_node_by_class_name returned a MetaSoundNodeHandle (%s) but the builder cannot "
+            "find a pin on it: %s.  The struct is not proof the node exists, and wiring a graph "
+            "to a node that is not there produces an asset that plays nothing."
+            % (_obj_name(node), prove_detail))
+    row["nodes"].append("Wave Player (class {UE,'Wave Player',Mono}), handle %s, %s"
+                        % (_obj_name(node), prove_detail))
+    say("      handle %s accepted; %s" % (_obj_name(node), prove_detail))
 
     find_in, _ = resolve_method(builder, "find_node_input_by_name", "find_node_input_by_name")
     find_out, _ = resolve_method(builder, "find_node_output_by_name",
@@ -2755,20 +2924,61 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
             row["problems"].append("no Loop pin found")
 
     # --- the connection, and the proof it happened ------------------------------------------
+    #
+    # THE PIN IS "Play", NOT "Wave Asset", AND WIRING THE WRONG ONE IS A TYPE ERROR.
+    #
+    # On 2026-09-29 this connected the On-Play trigger OUTPUT to the pin it had just found for the
+    # Wave Asset DEFAULT, i.e.
+    #     connect_nodes(on_play, find_in(node, "Wave Asset"))
+    # and it failed.  The refusal is correct and the script was wrong.  The two pins are declared
+    # side by side in the engine:
+    #     MetasoundWavePlayerNode.cpp:26  METASOUND_PARAM(InputTriggerPlay, "Play",
+    #                                     "Play the wave player.")          <-- a FTrigger input
+    #     MetasoundWavePlayerNode.cpp:28  METASOUND_PARAM(InputWaveAsset, "Wave Asset",
+    #                                     "The wave asset to be real-time decoded.")
+    #                                                                        <-- a FWaveAsset
+    #                                                                           object input
+    # A trigger output cannot drive an object input, so connect_nodes refuses, and it should.
+    # The two are set by two different calls and both are required:
+    #     connect_nodes(on_play, find_in(node, "Play"))     -- fires the player
+    #     set_node_input_default(find_in(node,"Wave Asset"), <literal>)  -- what it plays
+    # The pin name is resolved from the engine's list first and the literal "Play" second, and
+    # whichever is used is printed, so a rename in a later build is visible rather than silent.
+    play_in = None
+    for pin in ("Play", "On Play", "In Play", "Trigger"):
+        h, good = _unpack(find_in(node, pin))
+        if good and h:
+            play_in = h[0]
+            row.setdefault("pins", {})["play_trigger"] = pin
+            break
+    if play_in is None:
+        raise GraphError(
+            "no input pin among ('Play', 'On Play', 'In Play', 'Trigger') on the Wave Player.  "
+            "The trigger input is declared at MetasoundWavePlayerNode.cpp:26 as "
+            "METASOUND_PARAM(InputTriggerPlay, \"Play\", ...), and 'Wave Asset' at :28 is a "
+            "different, non-trigger pin -- connecting the On Play output to it is what failed on "
+            "2026-09-29.  The asset is NOT written in this state.")
     if on_play is not None:
-        _v, good = _unpack(connect(on_play, wave_in))
+        _v, good = _unpack(connect(on_play, play_in))
         say("      On Play -> Wave Player '%s'%s"
-            % (row["pins"].get("wave_asset"), "" if good else "  *** FAILED ***"))
+            % (row["pins"].get("play_trigger"), "" if good else "  *** FAILED ***"))
         if not good:
             raise GraphError("connect_nodes(On Play, Wave Player.'%s') failed -- the Wave "
                              "Player would never be triggered, so the graph is silent."
-                             % row["pins"].get("wave_asset"))
+                             % row["pins"].get("play_trigger"))
     else:
         row["problems"].append("the On Play handle was not among CreateSourceBuilder's returns; "
                                "Wave Player left untriggered (it will not play)")
         say("      WARN  no On Play handle found; the Wave Player is not wired to a trigger.")
 
-    _, _, conn_detail = _audio_out_pins(builder, m)
+    # The audio-out destination is audio_ins[0] -- the input handle CreateSourceBuilder itself
+    # returned (MetasoundBuilderSubsystem.h:186, a TArray<FMetaSoundBuilderNodeInputHandle>), so
+    # the graph is wired to the engine's own idea of the output rather than to a looked-up pin.
+    # _audio_out_pins is a DIAGNOSTIC for the source end and cannot abort the build.
+    probed_out, _probed_handle, conn_detail = _audio_out_pins(builder, node)
+    if probed_out and probed_out != row["pins"].get("audio_out"):
+        note("audio-out output pin resolved to %r on this node (earlier probe: %r)"
+             % (probed_out, row["pins"].get("audio_out")))
     say("      graph outputs: %s" % conn_detail)
     _v, good = _unpack(connect(out_pin, audio_ins[0])) if audio_ins else (None, False)
     if audio_ins:
@@ -2988,6 +3198,55 @@ def _save_level():
 
 ZONE_TAG = "AZ"
 
+# THE SPAWNER'S DEFAULT BOX, MEASURED 2026-09-29 (see the sizing block in stage4_zones).
+# A freshly spawned AAudioVolume is a 200 cm CUBE, not an empty actor, and its extent is exactly
+# 200 cm times the actor's scale.  Everything that sizes an audio volume divides by this.
+VOLUME_BASE_CM = 200.0
+
+
+def volume_extent_cm(actor):
+    """(half-extent x, y, z) in cm as the engine measures it, or None.
+
+    Read back with get_actor_bounds rather than assumed from the scale that was set, because the
+    number that matters is the box the engine ended up with, not the number that was requested.
+    """
+    try:
+        _origin, extent = actor.get_actor_bounds(False)
+        return (round(extent.x, 1), round(extent.y, 1), round(extent.z, 1))
+    except Exception:
+        return None
+
+
+def _volume_transform_component(volume):
+    """(component, how) for the transform target of an AAudioVolume, or (None, why).
+
+    AAudioVolume -> AVolume (GameFramework/Volume.h:16-17) -> ABrush (Engine/Brush.h:75-77), and
+    ABrush's constructor assigns `RootComponent = BrushComponent` (Brush.cpp:75).  Python exposes
+    that component as an EDITOR PROPERTY, not as a method, which is why
+    `found.get_root_component()` raised AttributeError on 2026-09-29 -- there is no UFUNCTION by
+    that name.  Two property routes are tried and the one that produced a component is named:
+
+      'root_component'    AActor::RootComponent, the one the actor's own transform drives
+      'brush_component'  Brush.h:110-111, private with AllowPrivateAccess="true"
+
+    Nothing here guesses: a route that returns None is reported, and the caller refuses to write
+    rather than authoring a volume at the origin.
+    """
+    for prop in ("root_component", "brush_component"):
+        try:
+            comp = volume.get_editor_property(prop)
+        except Exception as exc:
+            RESULT.setdefault("component_probe", []).append(
+                {"property": prop, "error": "%s: %s" % (type(exc).__name__, exc)})
+            continue
+        if comp is None:
+            continue
+        if not hasattr(comp, "set_editor_property"):
+            continue
+        return comp, prop
+    return None, ("neither 'root_component' nor 'brush_component' yielded a settable component "
+                  "on this AAudioVolume")
+
 
 def stage4_zones(effects_in=None):
     say("")
@@ -3097,8 +3356,36 @@ def stage4_zones(effects_in=None):
                 found.set_actor_label(z["name"])
             found.tags = [t for t in (found.tags or []) if t != ZONE_TAG] + [ZONE_TAG]
 
-            # --- scale the collision box to the authored rect, then apply the FReverbSettings
-            scale = _v3(size[0] / 100.0, size[1] / 100.0, size[2] / 100.0)
+            # --- size the volume to the authored rect, then apply the FReverbSettings
+            #
+            # THE 2026-09-29 BUG, all 13 of them:
+            #     FAIL  PZ_Open_Ground: could not size/place the volume --
+            #           AttributeError: 'AudioVolume' object has no attribute 'get_root_component'
+            #
+            # There is no UFUNCTION named GetRootComponent on AAudioVolume, so python never
+            # exposes it as a method -- it is the editor property 'root_component'
+            # (AActor::RootComponent, UPROPERTY(BlueprintReadOnly, ...)).  The C++ does assign it:
+            #     Runtime/Engine/Private/Brush.cpp:70-75   ABrush::ABrush() ->
+            #         BrushComponent = CreateDefaultSubobject<UBrushComponent>(...);
+            #         RootComponent = BrushComponent;
+            # and the component is ALSO reachable directly as the editor property
+            # 'brush_component' (Brush.h:110-111, private with AllowPrivateAccess="true", which
+            # is what exports it).  Both routes are tried and the one that worked is recorded.
+            #
+            # THE DIVISOR IS 200, NOT 100, AND THE OLD CODE HAD IT WRONG BY 2x.  A freshly
+            # spawned AAudioVolume is not an empty actor: it carries the spawner's default cube,
+            # and MEASURED on this build it is
+            #     get_actor_bounds -> box_extent (100.0, 100.0, 100.0)     i.e. a 200 cm CUBE
+            # and the extent is driven by the actor's own scale:
+            #     set_actor_scale3d(5, 3, 2)  ->  box_extent (500.0, 300.0, 200.0)
+            # so   box_cm = 200 * scale   and therefore   scale = size_cm / 200.
+            # The engine says the same thing in its own words: ABrush::PostEditChangeChainProperty
+            # reacts to a change of RelativeScale3D by calling
+            # BrushComponent->RequestUpdateBrushCollision() (Brush.cpp:97-101), i.e. scaling a
+            # brush actor's transform IS the supported way to resize a brush shape.
+            # A volume scaled by size/100 would have been twice the authored rect in every axis.
+            scale = _v3(size[0] / VOLUME_BASE_CM, size[1] / VOLUME_BASE_CM,
+                        size[2] / VOLUME_BASE_CM)
             loc = _v3(centre[0], centre[1], centre[2])
             if scale is None or loc is None:
                 fail("%s: unreal.Vector is not exposed, so the volume cannot be sized or "
@@ -3106,9 +3393,35 @@ def stage4_zones(effects_in=None):
                      "origin would be worse than none." % (z["name"], how))
                 continue
             try:
-                root = found.get_root_component()
-                root.set_editor_property("relative_scale3d", scale)
-                root.set_editor_property("relative_location", loc)
+                comp, comp_how = _volume_transform_component(found)
+                if comp is None:
+                    raise AttributeError(
+                        "AAudioVolume exposes neither 'root_component' nor 'brush_component' as "
+                        "a readable editor property, so its transform cannot be set.  Cite "
+                        "Brush.h:110-111 and Brush.cpp:70-75 and stop guessing.")
+                comp.set_editor_property("relative_scale3d", scale)
+                comp.set_editor_property("relative_location", loc)
+                # set_actor_location's `sweep` and `teleport` are NOT optional in this build's
+                # python signature (measured: "set_actor_location() required argument 'sweep'
+                # (pos 2) not found"), so all three are passed.  A brush has a Static
+                # BrushComponent and cannot sweep into anything, so both are False.
+                found.set_actor_location(loc, False, False)
+                measured = volume_extent_cm(found)
+                RESULT.setdefault("zone_geometry", []).append(
+                    {"name": z["name"], "level": lvl, "via": comp_how,
+                     "requested_cm": [round(size[0], 1), round(size[1], 1), round(size[2], 1)],
+                     "measured_extent_cm": measured,
+                     "measured_box_cm": ([round(2 * m, 1) for m in measured] if measured
+                                         else None)})
+                if measured is not None:
+                    want = [size[0] / 2.0, size[1] / 2.0, size[2] / 2.0]
+                    if any(abs(measured[i] - want[i]) > 1.0 for i in range(3)):
+                        fail("%s: the volume was scaled but its MEASURED extent is %s, not the "
+                             "authored %s.  A volume that does not measure what was asked for is "
+                             "worse than one that was never written, so this zone is recorded as "
+                             "unfilled rather than counted."
+                             % (z["name"], measured, [round(w, 1) for w in want]))
+                        continue
             except Exception as exc:
                 fail("%s: could not size/place the volume -- %s: %s"
                      % (z["name"], type(exc).__name__, exc))
@@ -3197,7 +3510,48 @@ def stage4_zones(effects_in=None):
                    readback.get("has_reverb_effect"), readback.get("decay_time")))
             for line in _wrap(z["note"], 88):
                 say("        " + line)
-        say("    save: %s" % _save_level())
+        # ====================================================================================
+        # THE UNCONDITIONAL SAVE, AND IT IS THE WHOLE REGRESSION.
+        #
+        # This line used to be, with no condition at all:
+        #     say("    save: %s" % _save_level())
+        # which ran once per level, after the zone loop, whether or not a single zone had been
+        # built.  On 2026-09-29 all 13 zones in a level died on the sizing call, and the save
+        # wrote the 13 default-placed, unsized, reverb-less AAudioVolume actors to the .umap
+        # anyway:
+        #     LogPython:     save: save_current_level -> True     x4
+        # leaving L_ParkNight, L_FactoryNight, L_TowerNight and L_HomeDawn each shipping 13
+        # actors that look authored in the outliner and do nothing.  It was a regression in all
+        # four shipped maps and it had to be undone by hand.
+        #
+        # A level is now saved ONLY when at least one of its own zones was built AND verified in
+        # this run.  If none was, the level is left exactly as it was found -- including on disk
+        # -- because a level whose zones could not be built is a level that should not change.
+        # The number of zones attempted for this level is known, so "built none of them" is a
+        # decidable fact and not a guess.
+        # ====================================================================================
+        lvl_built = len([m for m in made if m["level"] == lvl and "problem" not in m])
+        lvl_wanted = len(lvl_zones)
+        if lvl_built:
+            try:
+                say("    built %d of %d zone(s) here; saving: %s"
+                    % (lvl_built, lvl_wanted, _save_level()))
+                RESULT.setdefault("levels_saved", []).append(
+                    {"level": lvl, "zones_built": lvl_built, "zones_wanted": lvl_wanted})
+            except Exception as exc:
+                fail("%s: the save failed (%s: %s) -- %d built zone(s) are in memory but NOT on "
+                     "disk" % (lvl, type(exc).__name__, exc, lvl_built))
+        elif lvl_wanted:
+            say("    built 0 of %d zone(s) here; THIS LEVEL IS NOT SAVED.  A level whose zones "
+                "could not be built must not be rewritten." % lvl_wanted)
+            RESULT.setdefault("levels_skipped", []).append(
+                {"level": lvl, "zones_built": 0, "zones_wanted": lvl_wanted,
+                 "reason": "no zone in this level was built and verified"})
+        else:
+            say("    no zones authored for this level; nothing to save")
+            RESULT.setdefault("levels_skipped", []).append(
+                {"level": lvl, "zones_built": 0, "zones_wanted": 0,
+                 "reason": "no zones authored for this level"})
 
     RESULT["zones"] = made
     say("")
@@ -3341,54 +3695,86 @@ def _apply_zone_state(volume, rs, iset, z):
     else:
         readback["no_interior_settings"] = True
 
-    # ---- read back through the GETTERS, then off the reverb effect itself -------------
-    for field, key in (("enabled", "enabled"), ("priority", "priority")):
+    # ---- read back, through the GETTER if this build has one, else off the EDITOR PROPERTY ---
+    #
+    # THE 2026-09-29 FALSE NEGATIVE.  The three C++ getters this used to rely on are NOT
+    # UFUNCTIONs on 5.8, so python never exposes them.  MEASURED on this build, 2026-09-29, off
+    # the unreal.AudioVolume class:
+    #     get_enabled           ABSENT
+    #     get_priority          ABSENT
+    #     get_reverb_settings   ABSENT
+    #     get_interior_settings ABSENT
+    # while the members they return ARE readable as editor properties, because each is a private
+    # UPROPERTY carrying AllowPrivateAccess (AudioVolume.h:161-182):
+    #     enabled   (bool)   [Read-Write]     <-- NOTE: 'enabled', NOT 'b_enabled'; measured,
+    #                                             get_editor_property('b_enabled') raises
+    #                                             "Failed to find property 'b_enabled'"
+    #     priority  (float)  [Read-Write]
+    #     settings  (ReverbSettings) [Read-Write]
+    # So the old loop did `getattr(volume, getter, None)`, got None, `continue`d, and left
+    # readback['enabled'] UNSET -- and the next line turned an absent key into a verdict:
+    #     if readback.get("enabled") is not True:  ->  "the volume reads back DISABLED"
+    # reporting a silent zone on a volume that was enabled correctly.  A missing READER was
+    # reported as a broken WRITE.  The read-back now goes through the property, and when neither
+    # route exists the field is reported UNVERIFIED rather than assumed good or assumed bad.
+    for field, key, prop in (("enabled", "enabled", "enabled"),
+                             ("priority", "priority", "priority"),
+                             ("settings", "settings", "settings")):
         _setter, getter, _cite = ZONE_SETTERS[field]
         g = getattr(volume, getter, None)
-        if g is None:
-            continue
+        if g is not None:
+            try:
+                readback[key] = g()
+                readback.setdefault("read_via", {})[key] = getter
+                continue
+            except Exception as exc:
+                problems.append("%s() raised %s: %s" % (getter, type(exc).__name__, exc))
         try:
-            readback[key] = g()
+            readback[key] = volume.get_editor_property(prop)
+            readback.setdefault("read_via", {})[key] = "get_editor_property(%r)" % prop
         except Exception as exc:
-            problems.append("%s() raised %s: %s" % (getter, type(exc).__name__, exc))
+            readback.setdefault("unreadable", []).append(
+                "%s: %s: %s" % (prop, type(exc).__name__, exc))
+            readback.setdefault("unverified", []).append(field)
 
-    if readback.get("enabled") is not True:
-        problems.append("the volume reads back DISABLED -- AudioVolume.h:164-166, a disabled "
-                        "AAudioVolume affects nothing, so this zone would be silent")
+    if "enabled" in readback and readback.get("enabled") is not True:
+        problems.append("the volume reads back DISABLED (via %s) -- AudioVolume.h:164-166, a "
+                        "disabled AAudioVolume affects nothing, so this zone would be silent"
+                        % readback.get("read_via", {}).get("enabled"))
+    if "enabled" in readback.get("unverified", []):
+        problems.append("'enabled' could not be READ BACK on this build, so it is UNVERIFIED "
+                        "-- which is not the same as authored, and not the same as broken either")
     if "priority" in readback and abs(float(readback["priority"]) - want_prio) > 1e-3:
         problems.append("priority reads back %s, authored %s"
                         % (readback["priority"], want_prio))
 
-    _setter, getter, _cite = ZONE_SETTERS["settings"]
-    g = getattr(volume, getter, None)
-    if g is not None:
+    # The FReverbSettings come off the 'settings' property.  The getter route is tried first
+    # because it is the documented one, and the property route is what actually answers on 5.8.
+    back = readback.get("settings")
+    if back is not None:
         try:
-            back = g()
+            eff = back.get_editor_property("reverb_effect")
+        except Exception:
+            eff = None
+        readback["has_reverb_effect"] = eff is not None
+        if eff is None:
+            problems.append("the volume has NO ReverbEffect -- the stage-1 asset is going "
+                            "unreferenced, which is the exact state stage 4 exists to fix")
+        else:
             try:
-                eff = back.get_editor_property("reverb_effect")
-            except Exception:
-                eff = None
-            readback["has_reverb_effect"] = eff is not None
-            if eff is None:
-                problems.append("the volume has NO ReverbEffect -- the stage-1 asset is going "
-                                "unreferenced, which is the exact state stage 4 exists to fix")
-            else:
-                try:
-                    readback["reverb_effect"] = eff.get_name()
-                    readback["decay_time"] = float(eff.get_editor_property("decay_time"))
-                except Exception as exc:
-                    problems.append("the ReverbEffect is set but unreadable: %s: %s"
-                                    % (type(exc).__name__, exc))
-            try:
-                readback["reverb_volume"] = float(back.get_editor_property("volume"))
-                readback["apply_reverb"] = bool(back.get_editor_property("b_apply_reverb"))
-            except Exception:
-                pass
-        except Exception as exc:
-            problems.append("%s() raised %s: %s" % (getter, type(exc).__name__, exc))
+                readback["reverb_effect"] = eff.get_name()
+                readback["decay_time"] = float(eff.get_editor_property("decay_time"))
+            except Exception as exc:
+                problems.append("the ReverbEffect is set but unreadable: %s: %s"
+                                % (type(exc).__name__, exc))
+        try:
+            readback["reverb_volume"] = float(back.get_editor_property("volume"))
+            readback["apply_reverb"] = bool(back.get_editor_property("b_apply_reverb"))
+        except Exception:
+            pass
     else:
-        problems.append("no %s to verify against -- the zone state is UNVERIFIED, which is "
-                        "not the same as authored" % getter)
+        problems.append("the FReverbSettings could not be read back on this build, so the "
+                        "reverb assignment is UNVERIFIED")
 
     if problems:
         readback["problem"] = "; ".join(problems)

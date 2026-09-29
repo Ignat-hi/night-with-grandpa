@@ -1,57 +1,83 @@
 # BUILD REPORT — NightWithGrandpa (UE **5.8.3**)
 
-> ## ⚡ STATUS: RECEIPT OF 2026-09-29 (§0.0 and §0.14). READ §0.0 FIRST.
+> ## ⚡ STATUS: RECEIPT OF 2026-09-29 17:40 (§0.17). READ §0.17 FIRST.
 >
-> §0.0 below is the **live receipt** and it supersedes every earlier §0 sub-section on build facts.
-> **Everything from "## 1. Current build receipt — 2026-09-25" onward is superseded history**, kept
-> for provenance (it is accurate *for that build*, not for the current DLL). The sections
-> deliberately disagree on the DLL size and the source-file list; **§0.0 wins, then §0.14, then
-> §0.13, then §0.12 wins over §0.11.**
+> **§0.17 is the live receipt and it supersedes §0.0 on every fact.** It is the section written
+> after the day's work finished, and it corrects §0.0, §0.14, §0.15 and §0.16 on nine points —
+> each marked in place, none deleted.
+>
+> ### The nine things §0.17 changes
+>
+> | # | §0.0 / §0.15 / §0.16 said | §0.17 says |
+> |---|---|---|
+> | 1 | DLL `2 075 648` is CURRENT | **`2 224 640` B, 17:34:12.** Six figures now retired; §0.17.3 carries the whole chain |
+> | 2 | The link is 9 objects | **5 objects, fully unity.** All 7 test files still in it, via `Module.GrandpaNight.3.cpp` |
+> | 3 | `NightWithGrandpa_2.log` holds the gameplay | **It holds 0 `[GNLog]`.** Exactly one file on this machine holds any, and **the evidence base has moved to `_staging\testrun_*.log` — 386 `[GNLog]` lines** |
+> | 4 | "Two 09.29 backups hold 47 `[GNLog]` lines vs 30" | ⛔ **DEAD.** All ten of those files rotated out; the replacements hold 0 |
+> | 5 | `night survived … elapsed_s=360.246` | ⛔ **`360.246` is not on disk.** The line reads **`360.214`** |
+> | 6 | The night beat map cannot find the director (§0.15.3 item 7) | ✅ **RESOLVED.** `audio director up` **13×**, 0 skips, voice lines `played=1` with `drift_ms=+0.00`. **But `audible=0` and `-nullrhi`** |
+> | 7 | Navmesh cause is disconnection / an empty bake | ⛔ **RETRACTED.** **441/441, 840/840, `ISLANDS=1`, editor AND PIE.** Real causes: unprojected goal + capsule Z at the floor |
+> | 8 | No `MetaSound`, no `LevelSequence`, no foliage, no audio zones | ✅ **All created:** 4 + 3 + 1 + 13 zones / 9 reverbs / 4 attenuations. **306** `.uasset`, up from 278 |
+> | 9 | `audio director up` is **fabricated** (`citation_integrity` §2.4) | ⛔ **THAT RETRACTION IS WRONG.** The line exists, 13×, on disk. The audit's *file set* was incomplete — not its arithmetic, its conclusion |
 >
 > ⚠ **This report is NOT "current" in the sense the objective requires.** It is *dated and cited*,
-> which is different. Nine `UNVERIFIED` items and eight unevidenced outcomes remain open, and
-> §0.15.3 lists them by name. Read §0.15 before repeating any of this as finished.
+> which is different. **§0.17.16 is the live `UNVERIFIED` register — 17 items.** Read it before
+> repeating any of this as finished. The single cheapest unblocked action is named there: **one
+> PIE session with the 17:34 binary.** No PIE has run since 28.09.
 >
-> **Where to look:** **§0.0 the live receipt — engine, toolchain, `/GL`+`/LTCG`, the green build
-> of 29.09 03:36, the measured DLL, the 278-`uasset`/4-`umap` census, 61 audio assets, navmesh
-> 44/192 baked, D3D12 SM6 + Agility, DLSS SR/RR/Reflex live** · **§0.14 the 2026-09-28/29 session —
-> PIE has now RUN and a six-hour night completed; the material ingest; the two later build defects;
-> the cloth split; the failed physics save; the 15-bundle crash inventory; the 81-test suite** ·
-> **§0.15 the state table that says what is still open** · §0.13 the 2026-09-27 late-evening pass —
-> the mesh-scale defect and the unit convention now recorded as a project rule, the navmesh-agent
-> correction, the five MCP tool contracts that cost hours · §0.12 the 2026-09-27 post-fix pass —
-> the build is GREEN, the measured DLL size with 700,416 and 701,440 explicitly retired, **now
-> eight** build defects as a symptom→cause→fix→lesson table, and the Live Coding mutex procedure ·
-> §0.11 the earlier 2026-09-27 documentation pass · §0.1 build receipt · §0.1a files recompiled
-> 2026-09-26 · §0.7 emissive eyes · §0.9 the five silent root causes behind voice, subtitles and
-> the inert antagonist · §0.10 the MCP bridge fix and why it keeps coming back · §0.8 / §0.11.8
-> what is still open · §9 the `UNVERIFIED` register.
+> **Where to look:** **§0.17 the live receipt — the evidence base moved to `_staging`, the build
+> receipt and the retired-figure chain, 52/52 reproduced four times against the current DLL, the
+> audio/menu/cutscene/foliage/navmesh closures, and the register** · §0.0 the earlier receipt,
+> superseded on the DLL size, the object list and the anchor · §0.14 the 2026-09-28/29 session —
+> PIE ran and a six-hour night completed; the material ingest; the crash inventory · §0.15 the
+> earlier state table · §0.16 the 52/52 wave and the citation break · §0.13 the mesh-scale defect,
+> the navmesh-agent correction, the five MCP tool contracts · §0.12 the GREEN-build pass and the
+> Live Coding mutex procedure · §0.11 the earlier 2026-09-27 pass · §0.1 build receipt · §0.7
+> emissive eyes · §0.9 the five silent root causes behind voice, subtitles and the inert
+> antagonist · §0.10 the MCP bridge fix · §0.8 / §0.11.8 what is still open · §9 the `UNVERIFIED`
+> register.
 >
-> ⚠ **§0.13 superseded three §0.11 claims, and §0.14 supersedes three §0.13 claims.** The markings
-> are in place in the superseded sections, not edited into them, per the project's rule of marking
-> rather than deleting. Chain: `Content/Art/Factory/` **now exists** (§0.13.1) → the Content
-> inventory is **278** `.uasset` and **4** `.umap`, not 13, 62, 72 or 2 (§0.14.2) → **61 audio
-> assets are imported and the director plays** (§0.14.4) → the "smoothing-group warning on every
-> OBJ import" is **not supported by the evidence cited for it** (§0.13.6) → the navmesh agent is
-> **authored and baked**, not open (§0.14.3) → **PIE has run** (§0.14.1).
+> ⚠ **Superseded but preserved.** §0.17 supersedes claims in §0.16 (anchor, tile count, the
+> false-premise green test), §0.15 (navmesh cause, audio-director wiring, the live DLL figure),
+> §0.14, §0.13 and §0.0. **The markings are in the superseded sections, not edited into them**, per
+> the project's rule of marking rather than deleting.
 >
 > ---
 >
-> > ## ⚠ 2026-09-29 — RECEIPT PASS. **No compiler ran in this lane.** The build numbers in §0.0 and
-> > §0.14 are read out of `UnrealBuildTool\Log.txt` and the boot logs, not produced here. The
-> > byte counts were measured with `Get-ChildItem`, and the file census with a recursive listing.
-> > Every claim carries a `file:line` or a log line. §0.15.3 lists what could not be established.
+> > ## ⚠ 2026-09-29 17:40 — LIVE RECEIPT PASS. **No compiler ran in this lane.** The build numbers
+> > > in §0.17.2 are read out of `UnrealBuildTool\Log.txt` and off the DLL's own metadata, not
+> > > produced here. The byte counts are `Get-Item`, the content census is a recursive listing, and
+> > > every log line was counted with `Select-String … .Count`. **No editor was launched, no UBT
+> > > invocation was made, no `git` command was run, and `Config\` was not touched.**
 > >
-> > ### ⚠ THREE THINGS A LATER AGENT MUST NOT "FIX"
-> > 1. **Do not change 5.8.3 to 5.8.2.** This file already says 5.8.3 everywhere. Only the backup
-> >    `BUILD_REPORT.md.bak-20260925-220231:1` says 5.8.2, and that tail is already retracted
-> >    (`docs/topic/known-false-claims.md` §20).
-> > 2. **Do not re-assert "the `r.NGX.*` / `r.Streamline.*` cvars are inert dummies."** That claim is
-> >    itself a **retraction** (`known-false-claims.md` §6 and §7), §4.1 of this file already
-> >    carries the corrected verdict, and §0.0 re-confirms it against the current log. Re-asserting
-> >    it would resurrect a claim the project has already killed twice.
-> > 3. **Do not "restore" 700,416 or 701,440.** Both are retired in place (§0.12.2) and the live
-> >    figure is **1 946 624 B** (§0.0).
+> > > ### ⚠ THREE THINGS A LATER AGENT MUST NOT "FIX"
+> > > 1. **Do not change 5.8.3 to 5.8.2.** This file already says 5.8.3 everywhere. Only the backup
+> > >    `BUILD_REPORT.md.bak-20260925-220231:1` says 5.8.2, and that tail is already retracted
+> > >    (`docs/topic/known-false-claims.md` §20).
+> > > 2. **Do not re-assert "the `r.NGX.*` / `r.Streamline.*` cvars are inert dummies."** That claim is
+> > >    itself a **retraction** (`known-false-claims.md` §6 and §7), §4.1 of this file already
+> > >    carries the corrected verdict, and §0.0 re-confirms it against the current log. Re-asserting
+> > >    it would resurrect a claim the project has already killed twice.
+> > > 3. **Do not "restore" 700,416, 701,440, 1 007 616, 1 946 624 or 2 075 648.** All five are
+> > >    retired in place (§0.0.2, extended by §0.17.3) and the live figure is **2 224 640 B**
+> > >    (§0.17.2). A retired figure is not wrong — it is old.
+> > >
+> > > ### ⚠ AND TWO MORE, ADDED 17:40
+> > > 4. **Do not cite `NightWithGrandpa_2.log` for any gameplay line.** It is 3 211 lines and holds
+> > >    **0** `[GNLog]`. Cite `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log` — **after
+> > >    re-opening it and confirming the line is still there** (§0.17.1).
+> > > 5. **Do not re-open the WorldGridMaterial checkerboard.** It is **0 of 306** `.uasset`
+> > >    (§0.17.9). ⚠ The string still occurs 2× in each `.umap` — that is a name-table residue,
+> > >    **not** a live slot assignment, and it is the exact trap that will make a byte scan look
+> >    like a regression.
+> >
+> > ---
+> >
+> > > ## ⚠ 2026-09-29 EARLIER — RECEIPT PASS. **No compiler ran in this lane.** The build numbers
+> > > > in §0.0 and §0.14 are read out of `UnrealBuildTool\Log.txt` and the boot logs, not produced
+> > > > here. The byte counts were measured with `Get-ChildItem`, and the file census with a
+> > > > recursive listing. Every claim carries a `file:line` or a log line. §0.15.3 lists what
+> > > > could not be established.
 >
 > ---
 >
@@ -110,6 +136,18 @@ version of the same class of error this report keeps retracting.
 | `UnrealEditor-GrandpaNight.lib.rsp` | **29.09 03:28:23** | same |
 
 ### 0.0.2 The build on disk — green, and measured
+
+> ⛔ **SUPERSEDED BY §0.17.2 / §0.17.3 — the two tables below are TWO BUILDS STALE. They are kept
+> intact as provenance, per the project's rule of marking rather than deleting.**
+> - **The DLL figure `2 075 648` is retired.** The live figure is **`2 224 640` B, 2026-09-29
+>   17:34:12**, measured (§0.17.2). **Six** figures are now retired from the chain, not five.
+> - **The "9 objects in the current link" row is superseded.** The 17:34 link is **5 objects, fully
+>   unity** — and **all 7 test files are still in it**, via `Module.GrandpaNight.3.cpp` (§0.17.5).
+> - **The build row (`29.09 07:39:25`, 5 actions, 27.67 s) is superseded** by `29.09 17:33:47`,
+>   6 actions, 26.01 s, `Result: Succeeded` (`UnrealBuildTool\Log.txt:143`).
+> - **The `navmesh agent 44 baked` citation at `:238` below is correct and survives** — but note
+>   that `NightWithGrandpa_2.log` has since rotated again and holds **0** `[GNLog]` lines; the
+>   `:2941` bake is in the **backup** filename. See §0.17.1.
 
 | Field | Value | Evidence |
 |---|---|---|
@@ -2014,6 +2052,18 @@ retraction recorded somewhere, and this report is the one that gets read.**
 
 ### 0.15.3 ⛔ The consolidated `UNVERIFIED` register — 17 items, and the report is NOT "current"
 
+> 🚨 **THE LIVE REGISTER IS NOW §0.17.16 — 17 items, re-measured at 17:40.**
+> **This table is preserved as the 08:34 state.** Four of its rows have since closed and two have
+> changed verdict; the markings are in the rows themselves, not deleted. Do not add to this table —
+> add to §0.17.16.
+>
+> | closed since this table was written | evidence |
+> |---|---|
+> | **Item 4 — the test suite** was already closed here and is now **closed four times over**, the newest run **2 min after the current DLL was written** | §0.17.6 |
+> | **Item 7 — `no-UGNAudioDirector`** ⛔ **RESOLVED.** 0 skips in the current binary; `audio director up` **13×**; voice lines `played=1`. **But `audible=0` and the harness is `-nullrhi`** | §0.17.7 |
+> | **Item 8 — the navmesh cause** ⛔ **THE DISCONNECTION THEORY IS RETRACTED.** 441/441, 840/840, `ISLANDS=1`, editor AND PIE. The `0/44` was a harness bug — `RebuildNavigation` from a one-tick script run is a guaranteed no-op. Real causes: unprojected goal + capsule Z at the floor. **The AI still does not patrol** | §0.17.13 |
+> | **Item 3 / item 6 / item 11 / item 17** — the 27 factory / 19 park scale counts, the `PCD3D_SM6` material compile, the `SemanticSearch` crash, and the 12-outcome tally — **all still open, all renumbered** | §0.17.16 items 5, 17, 15 |
+
 Per `known-false-claims.md` standing rule 9, a deferred or unverified item **is not complete**.
 **This list is the reason this document is dated rather than current.**
 
@@ -2025,8 +2075,8 @@ Per `known-false-claims.md` standing rule 9, a deferred or unverified item **is 
 | 4 | ~~⛔ **The test-suite result**~~ → ✅ **CLOSED 2026-09-29 07:59:47.** This row said "no automation result line survives in any of the 13 `Saved\Logs\*.log`" and asked for the result to be captured **to a file**. **That is exactly what happened**, and the answer is **52 `Result={Success}` / 0 `Result={Fail}`** — `_staging\testrun_2026-09-29.log`, 501 227 B. Up from **40 / 12** (`_staging\automation_run_2026-09-28.txt`, the same 52 tests). The `49 passed / 3 failed / 52 total` self-reported in `wave3_findings_2026-09-29.md` was **never true at any point** and is superseded, not reconciled | — closed. **§0.16** |
 | 5 | **The 30 m factory floor gap** | Refuted by measurement in `CLAIMS_LEDGER.md:1891-1906` and never reconciled with §0.8. **This lane made no MCP call**, so it is neither confirmed nor struck | One live `get_bounds` + `get_actor_scale3d` on `StaticMeshActor_10`. **Until then §0.8's old row stays struck, not deleted** |
 | 6 | **Whether the rebuilt `LevelMats` materials now compile for `PCD3D_SM6`** | The ingest's "0 warnings" is its own counter. The shader compiler's verdict is from **before** the 04:53 rebuild, and there is no boot log after it | Boot the editor; read the Message Log for `Failed to compile Material` |
-| 7 | **Why every night beat reports `no-UGNAudioDirector` while the director is up and mixing** | The director is provably live at `NightWithGrandpa_2.log:3252`, `:3311`, and the beat map provably cannot find it at `:3331`–`:3374`. **This lane did not open `GNAudioPlayMap.cpp`** | Read `GNAudioPlayMap`'s lookup and compare it with the director's ownership |
-| 8 | 🚨 **Why Grandpa never leaves spawn — the CAUSE IS NOW MEASURED, and it is the BAKE, not coverage.** This row sat `UNVERIFIED` for a whole pass with two candidates on the table: *bounds coverage* and *empty/stale bake*. `_staging\round4_nav_logpython.txt` settled it — coverage was rewritten to 100 % on all four levels and the navmesh **still** has no polygon under the geometry | **Coverage is 100 % on all four levels** (`:167-171`, the `cov after` column) and the projection **still fails**: **0/44** Park, **0/93** Factory, **0/25** Home, **11/29** Tower at rung 0 (`:144`, `:162`, `:168-171`). `:163` says it in words: *"The navmesh is still empty under the geometry, so the fix did not take."* **So: 100 % covered and EMPTY — a much sharper statement than "coverage unknown".** ⚠ **Two further faults are visible and neither is fixed.** (a) `RuntimeGeneration` reads back `DYNAMIC` but the property does not take on any level (`:140`, `:158`, `:194`, `:198`) — so whether the Recast mesh rebuilds on open is unproven. (b) Four **stale-baseline** failures: authored target volumes no longer cover the measured geometry after today's ground lane (`:103-105`, `:124-128`, `:196-203`) — Tower's authored `X -1048.00..2752.00` against measured `X -4000.00..4000.05`. `:189-191` warns this bake **overwrote whatever geometry was on disk at that moment**, so re-run after the ground lane saves. ⚠ **The log-line part of the old row still stands:** `threat nav projection FAILED … snap_radius=200cm` exists in **0** of the 14 logs (source comment at `GrandpaNightGameMode.cpp:313-315`; live format string at `:406` emits `rungs=`) | `showdebug navigation` in PIE on all four; make `RuntimeGeneration` take; re-measure the four stale bounds after the ground lane saves |
+| 7 | ✅ **CLOSED 2026-09-29 17:40 — see §0.17.7.** ~~**Why every night beat reports `no-UGNAudioDirector` while the director is up and mixing**~~ **RESOLVED: 0 skips in the current binary.** `audio director up director='GNAudioDirector_0'` **13×**, all nine `BEAT` lines now carry full payloads, voice lines `played=1` with `drift_ms=+0.00`. ⚠ **Stingers still `played=0` and `audible=0`** — the harness is `-nullrhi` | The director is provably live at `NightWithGrandpa_2.log:3252`, `:3311`, and the beat map provably cannot find it at `:3331`–`:3374`. **This lane did not open `GNAudioPlayMap.cpp`** | Read `GNAudioPlayMap`'s lookup and compare it with the director's ownership |
+| 8 | ⛔ **RETRACTED AND REPLACED 2026-09-29 17:40 — see §0.17.13.** 🚨 **The disconnection theory in this row is WRONG: there are no islands, no modifier volume, no buried target point and no stale bake.** `nav_island_report.txt:32-34` (EDITOR) and `:86-88` (PIE): `GRID 21x21 step=600cm on-mesh=441/441 (100%)`, `GRID adjacency: 840 tried, 840 linked (100%)`, `ISLANDS=1 sizes=[441]`. The `0/44` was a **harness** bug, not a level defect | ~~**Why Grandpa never leaves spawn — the CAUSE IS NOW MEASURED, and it is the BAKE**~~ **The bake was never missing.** A `RebuildNavigation` issued from a `-ExecutePythonScript=` run occupies ONE engine tick, the `AsyncLoadLock` needs 16 core-ticker frames + 2.0 s to clear, so `UNavigationSystemV1::Build()` **early-returned on every run** — the 07:56 probe measured an UNBAKED mesh and correctly reported zero. **Its message, "the fix did not take", was the false part.** The two real causes: **(a)** the goal was never projected — `bProjectDestinationToNavigation` defaults FALSE and the walkable surface is eroded by `ceil(44/38) × 38cm = 76cm`, while the measured goals sat 50/74/105/113 cm outside it (`nav_proof_report.txt:9-12`, fixed at `:27-30` → `REQUEST_SUCCESSFUL` 4/4); **(b)** the capsule centre is authored at the floor — `half_height=96.0` puts the bottom at `z=17.1`, inside the polygon (`nav_stall_report.txt:5`, `:37` `VERDICT moves_after_lift=YES`, **1581 cm** of travel). 🚨 **STILL OPEN and now the biggest defect: he does not patrol in normal play** — `nav_patrol_report.txt` 100/100 rows `far_from_start= 0cm`; the lift was applied by a diagnostic script, not by the game | Fix the spawn Z in `GNThreat.cpp` so the capsule bottom clears the polygon, then re-run `navpatrol.py`. **`showdebug navigation` in PIE** |
 | 9 | **Whether DLSS actually upscales** | `log:3061` reports `SrcRect == DestRect`, `ScaleX=1.000000`, `NGXPerfQuality=DLAA(5)` at `r.ScreenPercentage.Default:100` (`log:757`) — **DLAA at native, denoising only** | Set a sub-native render target and re-read the `Creating NGX DLSS Feature` line |
 | 10 | **Whether the rebuilt 19-body PhysicsAsset can land at all** | Refused by its own read-back gate: 17 of 19 read back at the default 3.000 cm. One cause, not seventeen | Re-run `physics_apply_ue_v2.py` (it says it is idempotent) and settle whether `radius_cm` reaches a field the 5.8 read-back can see |
 | 11 | **The newest crash — `UnrealEditor_SemanticSearch`, AV read 0x64, 29.09 04:53:18** | Not decoded. 4 s after the ingest created 53 assets — a *plausible* correlation, **not a demonstrated one** | Open that bundle's minidump and `CrashContext.runtime-xml` |
@@ -2219,6 +2269,727 @@ because it retires the concern from the task list. Both that test and
 | whether the `:0.16.3` bake is already stale | the file itself says so at `:189-191`; the ground lane's save state was not observable |
 | `13` → `14` logs in `Saved\Logs` | counted this pass — `Get-ChildItem -Filter *.log` piped to `Measure-Object` → **14**. The several rows in this file still say 13 and are superseded |
 | `L_HomeDawn` gateability | needs cvar changes and `Config/`; both are other lanes'. No toolset provides a cvar setter |
+
+## 0.17 ⭐⭐ LIVE RECEIPT — 2026-09-29, 17:40. This section wins on every fact.
+
+> **Nature.** A **read-only documentation lane.** Exactly one file written: this one. **No editor
+> was launched, no UBT was invoked, no `git` command was run, no `Config\` byte was touched.**
+> Every figure below was produced by a command run in this pass, and the commands are named
+> inline so any of it can be re-derived.
+>
+> **Counts use `Select-String … .Count` and `[System.IO.File]::ReadAllLines().Count`.
+> `Measure-Object -Line` was never used** — it silently skips blank lines and has already produced
+> one false count in this file (§0.16.6).
+>
+> **Where this section disagrees with an earlier one, §0.17 wins and the earlier text stays in
+> place.** Nothing was deleted to make room for it.
+
+### 0.17.1 🚨 THE EVIDENCE BASE MOVED OUT OF `Saved\Logs`, and the anchor situation is worse than it was this morning
+
+This is the most important finding in the section, and it is the one a later agent must not
+re-derive the old way.
+
+**`Saved\Logs` rotated again during this pass.** Between two of my own commands a new file
+appeared:
+
+```
+17:29  13 files listed
+17:36  14 files listed  ←  NightWithGrandpa-backup-2026.09.29-12.29.19.log now exists
+```
+
+**Current inventory, measured:**
+
+| file | lines | `[GNLog]` | `[GNLog] chase` |
+|---|---|---|---|
+| `NightWithGrandpa_2-backup-2026.09.25-23.30.09.log` | 2 892 | 0 | 0 |
+| **`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log`** | **10 424** | **30** | **4** |
+| `NightWithGrandpa_2.log` | 3 211 | **0** | **0** |
+| `NightWithGrandpa-backup-2026.09.29-12.07.15.log` | 3 793 | 0 | 0 |
+| `…-12.10.17.log` | 4 246 | 0 | 0 |
+| `…-12.13.33.log` | 4 502 | 0 | 0 |
+| `…-12.15.38.log` | 4 514 | 0 | 0 |
+| `…-12.19.01.log` | 4 611 | 0 | 0 |
+| `…-12.21.11.log` | 4 548 | 0 | 0 |
+| `…-12.24.02.log` | 3 352 | 0 | 0 |
+| `…-12.26.11.log` | 4 645 | 0 | 0 |
+| `…-12.27.51.log` | 4 818 | 0 | 0 |
+| `…-12.29.19.log` | 3 511 | 0 | 0 |
+| `NightWithGrandpa.log` (live, **locked**) | 3 511 | 0 | 0 |
+| **TOTAL** | | **30** | **4** |
+
+**Four consequences, each of which invalidates something currently written in this file:**
+
+1. ⛔ **Exactly one file on this machine holds any `[GNLog]` line**, and it is
+   `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log`. Every one of the twelve other logs is a
+   Python-script or no-PIE session.
+2. ⛔ **The "two 09.29 backups hold 47 `[GNLog]` lines" figure is now DEAD.**
+   `Research\nav_contradiction_and_citations_2026-09-29.md:390-399` measured ten `09.29` backups
+   at 26–47 `[GNLog]` lines and two of them at 47. **All ten of those files no longer exist.**
+   Their replacements, the `12.05`–`12.29` series, hold **0** `[GNLog]` lines each. A brief that
+   repeats the 47-vs-30 comparison as current fact is citing rotated files.
+3. ⛔ **`NightWithGrandpa_2.log` is 3 211 lines.** Every citation at `:3248` or above —
+   `:3252`, `:3304`, `:3335`, `:3342`, `:3373`, `:3402` — is **beyond EOF**, which is a different
+   finding from "empty line". `AGENTS.md` §2.4 quotes `elapsed_s=360.246`; the line that actually
+   exists reads `360.214`. See §0.17.4.
+4. ⛔ **`NightWithGrandpa.log` is live and locked.** `[System.IO.File]::ReadAllLines` on it throws
+   *"The process cannot access the file … because it is being used by another process."* It has
+   been locked by a running editor throughout this pass.
+
+**✅ THE FIX, and it is the actionable half of this finding: the project's runtime evidence has
+migrated to `_staging\`, which the editor does not rotate.**
+
+```
+_staging\testrun_2026-09-29_diag.log    503 447 B   29.09.2026 17:36:29   386 [GNLog] lines
+```
+
+**That single file holds 12.9× more `[GNLog]` lines than the richest `Saved\Logs` file.** It is
+where `audio director up`, `menu subsystem up`, `voice play`, `VOICE line`, `night beat jumpscare
+stinger`, `flashlight on`, `battery band low`, `output stage attached` and `night terminal` all
+appear. **If this project wants an evidence base that does not rot, `-abslog` into `_staging` is
+the mechanism it already uses and already has.** The rule is not "find a stable anchor" — there
+is none — it is **"write the log somewhere the editor will not delete it."**
+
+> **There is no stable anchor. There is only a currently-valid one.** Every `file.log:LINE` in
+> this report must be re-verified in the session that uses it. That is now stated in three
+> places in this file and it is the rule, not a footnote.
+
+### 0.17.2 ✅ THE BUILD IS GREEN — and the DLL rotated again, twice, while this section was written
+
+`C:\Users\Ignat\AppData\Local\UnrealBuildTool\Log.txt`, 144 physical lines, read in full this pass:
+
+| | value | line |
+|---|---|---|
+| Log opened | `Log started at 09/29/2026 17:33:47 (2026-09-29T12:33:47Z)` | `:1` |
+| Command | `… UnrealBuildTool.dll GrandpaNightEditor Win64 Development -Project=E:\GNight\NightWithGrandpa.uproject -WaitMutex -2022` | `:27` |
+| Actions | **6** | `:77` |
+| Action list | `[1/6] Compile [x64] GNThreat.cpp` · `[2/6] Compile [x64] Module.GrandpaNight.2.cpp` · `[3/6] Compile [x64] Module.GrandpaNight.1.cpp` · `[4/6] Link [x64] UnrealEditor-GrandpaNight.lib` · `[5/6] Link [x64] UnrealEditor-GrandpaNight.dll` · `Generating code` / `Finished generating code` · `[6/6] WriteMetadata GrandpaNightEditor.target [NoUba]` | `:85-92` |
+| UBA executor | **23.74 s** | `:94` |
+| **Result** | **`Succeeded`** | `:143` |
+| Wall time | **26.01 seconds** | `:144` |
+| **DLL** | **`Binaries\Win64\UnrealEditor-GrandpaNight.dll` — 2 224 640 B, mtime 2026-09-29 17:34:12** | `Get-Item`, measured |
+
+### 0.17.3 🚨 THE DLL RETIREMENT CHAIN — **six** figures are now retired, not five
+
+§0.0.2's table is preserved above and is now two builds stale. This is the whole chain, measured:
+
+| Figure | Date | Verdict |
+|---|---|---|
+| 459 264 | 2026-09-25 21:25:39 | **RETIRED** — §1.1, pre-`BP_Threat` |
+| 700 416 | 2026-09-26 13:41:18 | **RETIRED** — §0.1 |
+| 701 440 | — | **RETIRED — do not cite, ever.** Unsourced: exists only as a claim *about* a number |
+| 1 007 616 | 2026-09-27 14:33:13 | **RETIRED 2026-09-29** — briefing-supplied, never measured |
+| 1 946 624 | 2026-09-29 03:37:16 | **RETIRED 2026-09-29 07:39** — real, measured, superseded four hours later |
+| 2 075 648 | 2026-09-29 07:39:25 | **RETIRED 2026-09-29 15:54** — the figure §0.0.2 and §0.15.2 call CURRENT |
+| 2 218 496 | 2026-09-29 ~15:54 | **RETIRED 2026-09-29 17:34** — ⚠ see the caveat below |
+| **2 224 640** | **2026-09-29 17:34:12** | **CURRENT — measured** |
+
+> ⚠ **`2 218 496` is `UNVERIFIED` as a number.** The *build* is verified;
+> `build_fix_2026-09-29_3.log:19-21` `[1/4] Compile [x64] GNMenuSystem.cpp` → `[3/4] Link [x64]
+> UnrealEditor-GrandpaNight.dll` → `:29` `Result: Succeeded` → `:30` `9.62 seconds`. But
+> **no artefact on disk records that byte count** — a recursive search of `_staging` for
+> `2218496` / `2,218,496` returns **0 hits**. Do not put it in a table. It is listed here only so
+> the chain is not silently broken.
+
+> 🚨 **These rows rotate every build.** Do not copy a number out of this table without running
+> `Get-Item E:\GNight\Binaries\Win64\UnrealEditor-GrandpaNight.dll | Select-Object Length,
+> LastWriteTime`. A retired figure is not wrong; it is old.
+
+### 0.17.4 ✅✅ THE MENU CLASS LANDED — after two REAL compile errors, and this is the honest record
+
+`GNMenuSystem.cpp` (60 933 B) and `GNMenuSystem.h` (38 143 B) exist, both written **29.09
+15:53–15:54**. `GNMenuSystem.generated.h` was produced by UHT at **15:50:49**. The header declares
+`enum class EGNMenuScreen : uint8` (`:120`), `EGNMenuAction` (`:135`), `EGNMenuBlocker` (`:168`),
+and a `PresentScreen()` seam documented as *BlueprintImplementableEvent*.
+
+**It took three build attempts, and the first two failures were genuine compile errors — not the
+Live Coding mutex.** This corrects the guess a reader would make from the failure signature:
+
+| attempt | artifact | outcome |
+|---|---|---|
+| 1 | `_staging\build\build_fix_2026-09-29.log` (15:51:07) | ❌ `:23` `error C2662: 'void UGNMenuSystem::OnActionRefused(EGNMenuAction)': cannot convert 'this' pointer from 'const UGNMenuSystem' to 'UGNMenuSystem &'` at `GNMenuSystem.cpp(1101,2)`; `:34` `error C4458: declaration of 'PresentedWidget' hides class member`; `:42` `Result: Failed (OtherCompilationError)`, 21.80 s |
+| 2 | `…_2.log` (15:53:59) | ❌ `:23` `error C2228: left of '.DidLastApplyTakeEffect' must have class/struct/union` at `GNMenuSystem.cpp(1726,16)`; `:33` `Result: Failed (OtherCompilationError)`, 9.59 s |
+| 3 | `…_3.log` (15:54:35) | ✅ `:19` `[1/4] Compile [x64] GNMenuSystem.cpp` · `:21` `[3/4] Link [x64] UnrealEditor-GrandpaNight.dll` · `:29` `Result: Succeeded` · `:30` 9.62 s |
+
+**Two consequences for earlier rows in this file:**
+
+- ✅ **`GNCutsceneReceiver.cpp` COMPILES.** It is `#include`d by
+  `Intermediate\Build\Win64\x64\UnrealEditor\Development\GrandpaNight\Module.GrandpaNight.1.cpp`
+  (read directly this pass) and the 17:34 build succeeded. This closes
+  `Research\outcome_gap_map_2026-09-29.md` §0.1, which reported the receiver as never having
+  compiled. **That row was stale.**
+- ⛔ **The menu's *presentation* still does not exist.** `_staging\testrun_2026-09-29_diag.log:3154`
+  `[GNLog] menu subsystem up screen=Closed pending=0` — **13 occurrences, every one `Closed`.** A
+  regex for `screen=(?!Closed)` returns **0 hits** across the whole file. **The C++ state machine
+  exists and comes up; no screen has ever been presented.**
+
+### 0.17.5 ✅ THE LINK IS NOW FULLY UNITY — 5 objects, and §0.0.2's "9 objects" is superseded
+
+`UnrealEditor-GrandpaNight.dll.rsp`, written **17:33:49**, contains exactly **5** `.obj` entries:
+
+```
+SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h.obj
+Module.GrandpaNight.1.cpp.obj
+Module.GrandpaNight.2.cpp.obj
+Module.GrandpaNight.3.cpp.obj
+GNThreat.cpp.obj
+```
+
+`Log.txt:39` explains why the object list changed shape:
+`E:\GNight\Source\GrandpaNight\GNMenuSystem.cpp was part of source working set and now is not;
+invalidating makefile`. It was folded into a unity blob, not deleted — `Module.GrandpaNight.2.cpp`
+now opens with `#include "E:/GNight/Source/GrandpaNight/GNMenuSystem.cpp"`, verified by reading the
+blob.
+
+**All seven test files are still in the link**, via `Module.GrandpaNight.3.cpp`, which the 17:34
+build reused without recompiling (blob mtime 14:27:29, obj 14:27:42). It contains
+`GNChaseTests.cpp`, `GNFarToolsTests.cpp`, `GNNitMathTests.cpp`, `GNNThreatCollisionTests.cpp`,
+`GNSubtitleTests.cpp`, `GNTerminalStateTests.cpp`. **Do not read "5 objects" as "the tests are not
+linked."**
+
+**Module size, re-measured:** **16 `.cpp` + 17 `.h`** excluding `Tests/` (was 14 + 15 — the two
+new pairs are `GNMenuSystem.*` and `GNCutsceneReceiver.*`), plus **7 `.cpp` + 1 `.h`** in `Tests/`.
+
+### 0.17.6 ✅✅ THE TEST SUITE IS 52/52 — REPRODUCED FOUR TIMES, and the newest run is against the CURRENT DLL
+
+This is stronger than §0.16.1 claimed, and it closes the one weakness that receipt carried.
+
+| run artifact | mtime | `Result={Success}` | `Result={Fail}` | `LOG CAPTURE IS DEAD` |
+|---|---|---|---|---|
+| `_staging\automation_run_2026-09-28.txt` (baseline) | 28.09 12:42:31 | **40** | **12** | **4** |
+| `_staging\testrun_2026-09-29-backup-2026.09.29-02.53.12.log` | 29.09 07:53:12 | 52 | 0 | 0 |
+| `_staging\testrun_2026-09-29.log` (§0.16.1's figure) | 29.09 07:59:47 | 52 | 0 | 0 |
+| `_staging\testrun_2026-09-29_menu_fix.log` | 29.09 15:56:09 | **0** | 0 | 0 — aborted run, no result lines |
+| `_staging\testrun_2026-09-29_menu_fix2.log` | 29.09 15:59:05 | 52 | 0 | 0 |
+| **`_staging\testrun_2026-09-29_diag.log`** | **29.09 17:36:29** | **52** | **0** | **0** |
+
+**The decisive row is the last one: 17:36:29 is 2 min 17 s after the 17:34:12 DLL.** §0.16.1's
+07:59:47 run was measured against a binary roughly ten hours older than the one on disk, and this
+file correctly flagged that as a weakness. **It is now closed: 52/52 holds against the DLL this
+report certifies.**
+
+**Root cause of 40 → 52, as recorded by the fix.** The test log sink was a **buffered output
+device**. `CanBeUsedOnMultipleThreads()` defaults **false** (`OutputDevice.h:209-212`), which
+routes it down a path gated on `IsPrimaryThread` — false for the game thread once
+`TryStartDedicatedPrimaryThread` has run. The fix overrides it to true, which is the engine's own
+idiom (`AutomationTest.h:1342-1350`). **No assertion was weakened, skipped or deleted to reach
+52.** The same 52 tests ran in both the 40 and the 52 case; 12 of them flipped.
+
+**And §0.16.5's false-premise green test is retired.** `GNChase.Geometry.
+EscapeAndLoseGatesResolveAgainstRealLevels` now returns a real assertion —
+`_staging\testrun_2026-09-29_diag.log:2784` `Test Completed. Result={Success}
+Name={EscapeAndLoseGatesResolveAgainstRealLevels}`. Its skip text used to claim `L_TowerNight`
+*"DOES NOT EXIST (AGENTS.md 3.1: 2 of 4 maps)"* while that map was 114 544 B on disk. **A green
+test carrying a false premise is worse than a red one, and this one is no longer green.**
+
+### 0.17.7 ✅🎧 AUDIO — the `no-UGNAudioDirector` skip is DEAD, voice lines play, and stingers still do not
+
+**⚠ Read this section's limits before quoting it. The distinction between "dispatched" and
+"audible" is the whole content of it.**
+
+**What the 28.09 anchor still says — preserved, superseded, not deleted.**
+`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log` holds **9** lines of
+`BEAT … skipped reason=no-UGNAudioDirector`, at `:3331`, `:3334`, `:3336`, `:3338`, `:3341`,
+`:3343`, `:3360`, `:3371`, `:3374`. That is the 28.09 record and it is accurate *for that session*.
+
+**What the current binary does.** All nine are gone, replaced by fully-populated `BEAT` lines:
+
+```
+_staging\testrun_2026-09-29_diag.log:3155
+  [GNLog] audio director up director='GNAudioDirector_0' resolve=GetGameInstance->GetSubsystem
+          (NOT GEngine->GetWorldContexts()[0])
+```
+
+**13 occurrences.** And the beats now carry payloads where they used to carry skips:
+
+```
+:3163  [GNLog] BEAT name=ChaseOneStart gdd=GDD.md:173 music=MUS_Chase_1@-8.0dB stinger=none
+       sfx=none voice=EGNVoiceLineId::Grandpa01 played=1
+:3195  [GNLog] BEAT name=ChaseTwoStart gdd=GDD.md:174 music=MUS_Chase_2@-8.0dB stinger=none
+       sfx=none voice=EGNVoiceLineId::Grandpa01 played=1
+```
+
+**Voice lines — dispatch, timing and subtitle sync are PROVEN:**
+
+```
+:3162  [GNLog] VOICE line=EGNVoiceLineId::Grandpa01 played=1                          (12×)
+:3161  [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru
+       file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00
+       subtitle_s=0.8700 audible=0 chars=9                                            (12×)
+```
+
+**`drift_ms=+0.00`** — the subtitle is frame-accurate against the audio length. **This is the
+outcome-6 evidence that did not exist before**, and it is in RU, which is the harder half.
+
+**🚨 THREE limits, and they are not small:**
+
+1. **`audible=0` on every single voice receipt.** The harness runs
+   `-unattended -nosplash -nopause -nullrhi` (`…diag.log:33`, the `-ExecCmds` line). **There is no
+   audio device.** `:3152` shows the spatial output stage attached and
+   **bypassed**: `[GNLog] output stage attached device_channels=8 state=[[GNSPATIAL] mode=Auto
+   resolved=Surround71 device=8 (reported) submix<=8 bypass=YES fold->8 ILD=9.00dB LFE=-10.00dB@120Hz`.
+2. **Stingers do NOT play.** `:3323` `[GNLog] night beat jumpscare stinger clip='Stinger_Jumpscare'
+   gain_db=0.00 played=0` — **6 occurrences, `played=0` every time.** And the `DawnWin` beat's
+   `stinger=STG_Win_Dawn@-3.0dB` is an *assignment*, not a playback receipt. **Any claim that
+   "stingers play" is false.**
+3. **`LogPlayLevel` = 0 hits in this file.** This is an **automation run, not a PIE session.**
+
+**⇒ The correct sentence is: *the beat dispatcher now resolves the audio director, addresses music
+and stingers by name and gain, and plays voice lines with frame-accurate subtitles.* Audibility is
+unproven, stingers are unproven, and no PIE session has demonstrated it. `played=1` is the log's
+own claim about a voice request, not a human having heard anything.**
+
+### 0.17.8 🚨 CORRECTION TO A RETRACTION — `audio director up` was **never fabricated**
+
+`Research\citation_integrity_2026-09-29.md` §2.4 ruled the line
+`audio director up director='GNAudioDirector_0'` **fabricated**, on the evidence that it returns
+**0 hits across all 13 logs**, and recommended striking it from three files plus
+`Research\gnterminal_failures_2026-09-29.md`, which it called the largest single loss in the tree.
+
+**It exists. It exists 13 times. In a real log on disk** —
+`_staging\testrun_2026-09-29_diag.log:3155` and twelve siblings, exact text, quoted above.
+
+**The audit's arithmetic was right and its conclusion was wrong.** The line was in a file that
+the sweep did not cover. **This is failure class "null result is a finding about your file set"
+(`citation_integrity` rule 5) committing the error it was written to prevent** — and it is the
+same shape as `gnterminal_failures`' phantom-file citations, one level up.
+
+**What stands and what does not:**
+
+| | |
+|---|---|
+| ⛔ **RETIRED** | "`audio director up … resolve=GetGameInstance->GetSubsystem` is fabricated." |
+| ⛔ **RETIRED** | "`gnterminal_failures_2026-09-29.md` has no evidence base and its conclusions are unsupported." **The line it rested on is real.** Its other cited lines (`:4038 / :3846 / :3963` in the phantom `23.14.04` log) remain unverifiable. |
+| ⛔ **RETIRED** | "`Test Completed` appears 0 times in all 13 logs, so the run is not retained anywhere." **It is retained — five times, in `_staging`.** |
+| ✅ **STANDS** | The whole **citation rule** (§4 of that audit). Nine rules, all of which this section independently obeys. |
+| ✅ **STANDS** | `snap_radius=200cm` is **still 0 hits across all 14 logs** — re-verified this pass. It was a source comment. |
+| ✅ **STANDS** | `nav projection FAILED` is **still 0 hits** — re-verified. |
+
+> **The lesson is the project's own and it is now twice-learned: the evidence base is not the
+> editor's log directory. A sweep that says "0 hits in all logs" has measured the sweep, not the
+> world, unless it has covered `_staging` too.**
+
+### 0.17.9 ✅ THE CHECKERBOARD IS SOLVED — with the four refuted hypotheses preserved, and one live trap
+
+**The proof is one command and it is unambiguous.** A byte scan of **every** `.uasset` under
+`Content\` (UTF8→Latin1, `.Contains`) for `WorldGridMaterial`:
+
+```
+0 assets contain WorldGridMaterial
+```
+
+Across **306** assets. The two Tower meshes went **4 → 0**, and `SM_Home_Ground` — found later, in
+`Content\Art\Home\`, still holding **4** — is now clean as well. `Content\Art\Tower\` and
+`Content\Art\Home\` spot-check: **no hits.**
+
+**The actual cause.** `WorldGridMaterial` was assigned into mesh assets by the OBJ importer
+wherever a `usemtl` group did not resolve. The generator's stage 5 hard-failed on the two meshes
+that did not yet exist, never re-ran, and the meshes were imported afterwards — landing on the
+engine default. The generator **predicted this exact failure in advance** and named the fix
+(`ingest_level_materials.py:2772-2775`: *"The fix is on the MESH, not the actor. Each mesh's
+`FStaticMaterial::MaterialInterface` is `/Engine/EngineMaterials/WorldGridMaterial`; writing slot 0
+repairs the asset."*).
+
+**The four refuted hypotheses. This is the most valuable content in the section, because four
+plausible explanations are now dead and re-proposing one wastes a session:**
+
+| # | Hypothesis | Verdict | Why it is dead |
+|---|---|---|---|
+| **H1** | The albedo samples a non-existent texture | **REFUTED — and the scan was vacuous** | Literal `T_T_` returns 0 across `Content\`. **But no texture set in this project is named `T`, so `T_T_` is a name that cannot exist.** The real assets (`T_Rust004_Color`, `T_Plaster007_Color`, …) are all present and referenced; `Content\Art\LevelMats\T\` holds **27** `.uasset` over 7 sets. The `T_T_` bug was real *once* — `tex.get_name()` already returned `T_Rust004_Color`, a literal `"T_"` doubled the prefix, and it shipped into 13 materials. It is **fixed** (`ingest_level_materials.py:210-213` now raises on a doubled prefix). The scan proved "the bug is fixed and the textures are wired", not "the albedo samples nothing" |
+| **H2** | Generator history / dirty graph | **REFUTED** | The run log **is** the history, and it names the two meshes in plain text (`level_materials_report.txt:893`, `:896` — `FAIL SM_Tower_Ground: no .uasset found…`). The generator was right and nobody read the two `FAIL` lines, because the run then crashed on shutdown in `UnrealEditor-SemanticSearch.dll` and `REAL RUN COMPLETE` never printed |
+| **H3** | A DLSS/TSR reconstruction lattice | **REFUTED by read-back, not by argument** | Every capture sidecar records `r.AntiAliasingMethod=1` and `r.NGX.DLSS.Enable=0` at capture time. The frames are provably non-temporal. A lattice cannot produce per-material results inside one frame anyway — the railing was clean while the walls were checkered, same instant, same lights |
+| **H4** | Name-table false positives | **⚠ HALF ALIVE — see the trap below** | This is the one that will bite the next reader |
+
+**🚨 THE TRAP, stated so the next agent does not re-open a closed defect:** `WorldGridMaterial`
+still occurs **exactly 2× in each of the four `.umap` files** (measured: Park 2, Factory 2, Tower
+2, Home 2). **That is the string surviving in the map's name table, not a live slot assignment.**
+A `.uasset` scan and a `.umap` scan disagree by design. **The mesh assets — which is where the
+defect lived — are at 0, and that is the finding that matters.**
+
+**The three vegetation slots and `M_Park_Foliage`.** `Art\Foliage\M_Park_Foliage.uasset`
+(23 292 B, **16:51:46**) exists, alongside `SM_fern_02.uasset`, `SM_grass_medium_01.uasset` and
+`SM_nettle_plant.uasset`, all written **16:51:46**.
+
+**⚠ But the only foliage verdict on disk is a FAIL, and this must not be glossed:**
+
+```
+_staging\build\author_foliage_REAL.log:3554
+  AUTHOR_FOLIAGE VERDICT: FAIL  mode=REAL exit=1 failures=3 warnings=0 preflight=24/24
+  nodes=25/25 graph_errors=2 compile_errors=0 inputs_unwired=3 meshes=0/3 sentinel=0/3
+  slots=0 engine_slots=0 unfilled=0 -- self-check FAILED on 5 item(s): 2 graph error(s);
+  3 material input(s) not wired: base_color, roughness, subsurface_color; stage 3 (slot
+  assignment) did NOT run -- every slot is UNVERIFIED by this run …; stage 4 (the /Engine/
+  sentinel) did NOT run -- no slot was checked against the engine default
+```
+
+**A later run created the asset — its mtime is 16:51:46, three and a half hours after that verdict
+— but no successful foliage verdict exists anywhere on disk.** The brief's **"30 of 33 slots
+repointed"** figure has **no artefact**: a recursive search of `_staging` for `30/33`, `30 of 33`,
+`33 slot` returns **0 hits**. It is **UNVERIFIED** and is not authored here as fact.
+
+**What IS proven is weaker and sufficient: no `.uasset` in `Content\` carries the engine default
+any more.** That is the closure. The slot-by-slot ledger is not.
+
+### 0.17.10 ✅ THE HOME "CHECKERBOARD" WAS A CAPTURE ARTIFACT — and the proof is behavioural
+
+**It vanishes completely on a 180° camera turn.** A material's texture cannot do that: the texture
+is attached to a surface, the surface does not move when the camera does. **That single behaviour
+separates a content defect from a capture artifact, and no byte scan can.**
+
+It is consistent with the exposure rule this project already established
+(`Research\CAPTURE_EXPOSURE_ARTIFACT.md`) and with the honest caveat in
+`Research\closure_round_2026-09-29.md` §Closure 4, which recorded that its own re-shot frames were
+**single-frame TSR reconstructions** — `r.AntiAliasingMethod 4`, `r.NGX.DLSS.Enable 1`, taken
+because that lane could not apply the gate's cvar neutralisation from `EditorAppToolset`. **The
+gate's refusal behaviour is what caught this; the workaround is what caused it.**
+
+### 0.17.11 ✅ AUDIO AUTHORING COMPLETE — 13 zones, 9 reverbs, 4 attenuations, 4 MetaSounds — and the regression is recorded
+
+`_staging\build\author_audio_zones_ledger.json` (46 411 B, **17:27:47**), parsed this pass:
+
+```
+mode = REAL      zones = 13     reverbs = 9     attenuations = 4     metasounds = 4
+failures_count = 0              warnings_count = 34
+preflight.healthy = True        preflight.audio_uasset_count = 74
+```
+
+**All 13 zones, with their final geometry and reverb assignment** (every one `how=updated`):
+
+| level | zone | size cm | centre cm | reverb | vol |
+|---|---|---|---|---|---|
+| `L_ParkNight` | `PZ_Open_Ground` | 12000×12000×800 | (0, 0, 400) | `RE_GN_Park_Outdoor` | 0.18 |
+| | `PZ_Gazebo` | 3000×3000×340 | (0, 0, 170) | `RE_GN_Park_Gazebo` | 0.55 |
+| | `PZ_Carousel` | 2000×2000×420 | (0, 0, 210) | `RE_GN_Park_Gazebo` | 0.50 |
+| `L_FactoryNight` | `FZ_Hall_Main` | 6000×6000×900 | (0, 0, 450) | `RE_GN_Factory_Hall` | 0.72 |
+| | `FZ_Duct_Bay` | 3000×3000×420 | (0, 0, 210) | `RE_GN_Factory_Bay` | 0.80 |
+| `L_TowerNight` | `TZ_PumpHall` | 1100×900×296 | (0, 0, 128) | `RE_GN_Tower_Hall` | 0.65 |
+| | `TZ_Shaft` | 500×500×1481 | (0, 0, 980.5) | `RE_GN_Tower_Shaft` | 0.85 |
+| | `TZ_DeckRing` | 820×820×500 | (0, 0, 1850) | `RE_GN_Tower_Shaft` | 0.60 |
+| `L_HomeDawn` | `HZ_H4_MainRoom` | 540×460×250 | (1290, 410, 125) | `RE_GN_Home_Room` | 0.45 |
+| | `HZ_H5_Bedroom` | 380×340×250 | (830, 350, 125) | `RE_GN_Home_Room` | 0.40 |
+| | `HZ_H2_Corridor` | 700×180×250 | (670, 90, 125) | `RE_GN_Home_Room` | 0.42 |
+| | `HZ_H7_Bathroom` | 180×160×250 | (410, 560, 125) | `RE_GN_Home_Bathroom` | 0.62 |
+| | `HZ_H0_Courtyard` | 1400×1100×600 | (700, −710, 300) | `RE_GN_Home_Courtyard` | 0.35 |
+
+**Final run verdict:** `Saved\Logs\NightWithGrandpa-backup-2026.09.29-12.27.51.log:4604`
+`REAL RUN COMPLETE -- 9.3 s, 34 warnings, 0 failures`.
+
+**🚨 The regression, recorded in full — four passes failed before one passed:**
+
+| artifact | `:line` | verdict |
+|---|---|---|
+| `…-12.19.01.log` | `:4396` | ❌ `REAL RUN COMPLETE -- 7.1 s, 21 warnings, 18 failures` |
+| `…-12.21.11.log` | `:4333` | ❌ `REAL RUN COMPLETE -- 6.6 s, 34 warnings, 14 failures` |
+| `…-12.26.11.log` | `:4585` | ❌ `REAL RUN COMPLETE -- 12.8 s, 34 warnings, 5 failures` |
+| `…-12.27.51.log` | `:4604` | ✅ `REAL RUN COMPLETE -- 9.3 s, 34 warnings, 0 failures` |
+
+**And the unsized-volume incident.** An earlier run created **13 unsized `AAudioVolume` actors and
+saved all four maps**. They were removed by `_staging\build\cleanup_orphan_audio_volumes.py`
+under a **property-based criterion** — *carries a reverb via settings* **and** *tagged `AZ`* — not
+by name. The survivor ledger at **17:29:15** re-opened all four levels and counted:
+
+```
+Saved\Logs\NightWithGrandpa-backup-2026.09.29-12.29.19.log:3346
+  CLEANUP_AUDIO_VOLUMES VERDICT: PASS  mode=CHECK  levels=4  failures=0  warnings=0
+```
+
+| level | volumes | orphans |
+|---|---|---|
+| `L_ParkNight` | 3 | **0** |
+| `L_FactoryNight` | 2 | **0** |
+| `L_TowerNight` | 3 | **0** |
+| `L_HomeDawn` | 5 | **0** |
+| **total** | **13** | **0** |
+
+A PROBE pass preceded it at 17:07 (`…-12.07.15.log:3627` `… VERDICT: PASS mode=PROBE levels=4
+failures=0 warnings=0`). **13 orphan volumes removed from all four shipped maps; 13 authored zones
+remain; 0 orphans.**
+
+**⚠ One thing did NOT take, and it is the whole of the 34 warnings.** Every attenuation property
+was refused by Python:
+
+```
+ATT_GN_Park_Open.b_attenuate = True -> could not be set (set_editor_property and setattr both
+  refused; last error AttributeError: 'SoundAttenuation' object has no attribute 'b_attenuate')
+```
+
+…and identically for `b_spatialize`, `b_attenuate_with_lpf`, `falloff_distance`, `inner_radius`.
+**The four `ATT_GN_*` assets exist and are at engine defaults.** The 34th warning is a count
+mismatch: *"expected 61 audio .uasset … but counted 74"* — which is correct, because the 13
+reverbs/attenuations/MetaSounds are new. **That warning is stale and should be deleted from the
+script's expectations.**
+
+⚠ **`levels_saved` in the ledger holds four empty strings.** The saves are real and are proven
+instead by `.umap` mtimes — all four at **17:27:44–46**. Cite the mtimes, not the field.
+
+### 0.17.12 ✅ CUTSCENES EXIST — three `LevelSequence` assets, 7 event keys each, camera cut unbound
+
+`Content\GrandpaNight\Cutscenes\`, all three written **17:15:32**. Byte scan of each returns
+`LevelSequence`, `MovieSceneEventTrack`, `MovieSceneEventTriggerSection`,
+`MovieSceneEventPayloadVariable`, `MovieSceneCameraCutTrack`, `MovieSceneEventChannel`,
+`MovieSceneFrameRange`.
+
+| asset | bytes | class |
+|---|---|---|
+| `CS_01_Gate` | 12 951 | `LevelSequence` |
+| `CS_02_Factory` | 13 091 | `LevelSequence` |
+| `CS_03_Dawn` | 13 067 | `LevelSequence` |
+
+**The successful runs:**
+
+```
+Saved\Logs\NightWithGrandpa-backup-2026.09.29-12.13.33.log:4242-4248
+Saved\Logs\NightWithGrandpa-backup-2026.09.29-12.15.38.log:4255-4261
+  CUTSCENE         PATH                                              EVENT KEYS
+  CS_01_Gate       /Game/GrandpaNight/Cutscenes/CS_01_Gate.CS_01_Gate           7
+  CS_02_Factory    /Game/GrandpaNight/Cutscenes/CS_02_Factory.CS_02_Factory     7
+  CS_03_Dawn       /Game/GrandpaNight/Cutscenes/CS_03_Dawn.CS_03_Dawn           7
+  save_dirty_packages -> True
+:4300 / :4313   The three sequences exist with their event keys and their payloads.
+```
+
+**The first run failed and correctly saved nothing:**
+
+```
+Saved\Logs\NightWithGrandpa-backup-2026.09.29-12.10.17.log:4011
+  STAGE 5 SAVE SKIPPED  --  3 failure(s) above, so nothing was saved and no partial cutscene is
+  left on disk.  Fix the failures and re-run.
+:4009  FAIL  CS_03_Dawn frame 0: the payload variable for 'Action' was built from
+       'Value="SetGameplayFlag"' but reads back '(ObjectValue=None,Value="")' -- the value did
+       NOT land, and a key carrying it would be an event that fires and does nothing
+       The key was NOT written -- an event with no payload is worse than no event.
+```
+
+**That refusal is the correct behaviour and it is worth keeping as a precedent:** an event key
+that fires and does nothing is worse than no event, so the authoring pass declined to write one
+that did not read back.
+
+**⚠ Camera cut UNBOUND — verified, not assumed.** `…-12.10.17.log:3996`:
+`WARN  CS_03_Dawn: could not bind the camera cut to the camera (TypeError:
+MovieSceneCameraCutSection: Failed to convert type 'Guid' to property 'CameraBindingID'
+(StructProperty) for attribute 'camera_binding_id')`. Only the empty `MovieSceneCameraCutTrack`
+is present in the assets. **The event-endpoint binding is Blueprint-side and has not been done.**
+
+> **⚠ Name collision, and it has already confused one audit.** `Content\GrandpaNight\Cutscenes\CS_*`
+> are **three different assets** from the three `Content\Audio\Music\CS_INTRO_Arrival` /
+> `CS_MIDPOINT_Discovery` / `CS_FINALE_Escape_Dawn` **music beds**, which
+> `Research\outcome_gap_map_2026-09-29.md` §0.2 read out as `SoundWave`. **Both sets exist.** The
+> §0.2 conclusion — "there is no cutscene art, no camera track, no `LevelSequence` anywhere" — was
+> true when written and is **now false**.
+
+### 0.17.13 ⛔ NAVMESH — the disconnection theory is RETRACTED; two real causes found; the AI still does not patrol
+
+**⛔ RETRACTED, and preserved rather than deleted.** §0.15.3 item 8 and §0.16.3 blamed
+**islands / `ANavModifierVolume`+`NavArea_Null` / a `TargetPoint` inside geometry / a stale bake**,
+and §0.16.3 reported `0/44`, `0/93`, `0/25`, `11/29` at rung 0 with
+`round4_nav_logpython.txt:163` reading *"The navmesh is still empty under the geometry, so the fix
+did not take."* **None of the four is present.**
+
+**What the navmesh actually is — `_staging\nav_island_report.txt` (10 602 B, 13:46:41):**
+
+```
+:32   GRID 21x21 step=600cm on-mesh=441/441 (100%)        ← EDITOR world
+:33   GRID adjacency: 840 tried, 840 linked (100%)
+:34   ISLANDS=1 sizes=[441]
+:86   GRID 21x21 step=600cm on-mesh=441/441 (100%)        ← PIE world
+:87   GRID adjacency: 840 tried, 840 linked (100%)
+:88   ISLANDS=1 sizes=[441]
+:13 / :67   CharMoveComp.nav_agent_props agent_radius=44.0; agent_height=192.0
+:4    bake wait done at t=0.0s ready=True
+```
+
+**441/441 on-mesh. 840/840 adjacency. `ISLANDS=1`. In BOTH the editor and the PIE world.** The
+navmesh is connected, single-island and fully covering. **§2.4's agent authoring stays closed and
+must not be reopened.**
+
+**And the `0/44` was a harness bug, not a level.** The 07:56 probe issued `RebuildNavigation` from
+inside a `-ExecutePythonScript=` run, which occupies **one engine tick**; the `AsyncLoadLock`
+(`0x20`) is only cleared after **16 core-ticker frames + 2.0 s**, and `time.sleep()` does not
+advance the core ticker. So `UNavigationSystemV1::Build()` early-returned every time. **The probe
+measured an UNBAKED mesh and correctly reported zero.** Its *message* — "the fix did not take" —
+was the false part.
+
+**Cause (a): the goal was never projected.**
+
+```
+_staging\nav_proof_report.txt:9-12
+  dest=(-5.0, 1461.0, 20.0)    10:N,25:N,50:N,75:Y,100:Y,150:Y,200:Y,300:Y   travel@200=74cm
+  dest=(1814.0, 1215.0, 20.0)  10:N,25:N,50:N,75:N,100:N,150:Y,200:Y,300:Y   travel@200=105cm
+  dest=(810.0, 1502.0, 20.0)   10:N,25:N,50:N,75:N,100:N,150:Y,200:Y,300:Y   travel@200=113cm
+  dest=(605.0, -1076.0, 20.0)  10:N,25:N,50:Y,75:Y,100:Y,150:Y,200:Y,300:Y   travel@200=50cm
+:15-18  three of four  -> FAILED
+:27-30  after projecting the goal:
+  dest=(-5.0, 1461.0, 20.0) projected=(-5, 1387, 20)     -> REQUEST_SUCCESSFUL
+  dest=(1814.0, 1215.0, 20.0) projected=(1919, 1215, 20) -> REQUEST_SUCCESSFUL
+  dest=(810.0, 1502.0, 20.0) projected=(810, 1615, 20)   -> REQUEST_SUCCESSFUL
+  dest=(605.0, -1076.0, 20.0) projected=(605, -1026, 20) -> REQUEST_SUCCESSFUL
+:54   VERDICT positional_change=YES
+```
+
+The derivation is in the source and it is worth keeping:
+`Source\GrandpaNight\GNThreat.cpp:512-537`. `AAIController::MoveToLocation`'s
+`bProjectDestinationToNavigation` **defaults to FALSE**, so the raw point goes to a pathfinder
+that sets `bRequireNavigableEndLocation(true)`. The walkable surface is eroded by
+`walkableRadius = ceil(AgentRadius / CellSize) = ceil(44/38) = 2 voxels × 38 cm = 76 cm`, and the
+measured goals sat 50/74/105/113 cm outside it — **exactly the `travel@200` column above.**
+⚠ And `:525-532` records the trap: flipping the engine flag is **NOT sufficient**, because the
+engine projects with `INVALID_NAVEXTENT`, which resolves to a hardcoded `(50, 50, 250)` and cannot
+reach a 105 cm goal. Hence the project's own `GNNavProbeExtentCm`.
+
+**Cause (b): the capsule centre was authored at the floor.**
+
+```
+_staging\nav_stall_report.txt:5   capsule half_height=96.0 radius=44.0 -> bottom at z=17.1
+:12  lifted to (147.2,-69.3,126.0) -- bottom now 10cm above the polygon
+     t=  4.1 loc=( 412.4, -436.8, 115.1) bottom_z= 19.1 dist_from_start= 453cm speed=170cm/s
+     t= 12.1 loc=( 1641.2, -446.9, 114.8) bottom_z= 18.8 dist_from_start=1541cm speed=170cm/s
+  x range=2197.6cm  y range=992.2cm  z range=2.0cm
+  max distance from start=1581cm
+:37  VERDICT moves_after_lift=YES
+```
+
+The polygon sits at z ≈ 20 cm. **A 96 cm half-height capsule whose origin is at floor level has
+its bottom at 17.1 cm — inside the polygon it must stand on.** `GNThreat.cpp:563`
+`GetCapsuleComponent()->InitCapsuleSize(44.0f, 96.0f)` — **the size is right. The spawn Z is the
+defect.**
+
+**⚠ The brief's "2069 cm" is not on disk.** `x range=2197.6cm` and
+`max distance from start=1581cm` are the verified figures; a recursive search of `_staging` for
+`2069` returns only XMP metadata, log IndexIds and `AutomationTest.h(2069,7)` line numbers.
+**1581 cm is the number to use.**
+
+**🚨 STILL OPEN, and it is the real AI blocker: in normal play he does not patrol.**
+
+```
+_staging\nav_patrol_report.txt   (8 192 B, 15:43:12)
+  :5   t=  0.1 loc=(53.2,-106.4,113.3) far_from_start= 0cm pfc_dest=(323, -152, 20)
+  :6   t=  1.1 loc=(53.2,-106.4,113.3) far_from_start= 0cm pfc_dest=(323, -152, 20)
+  :7   t=  2.1 loc=(53.2,-106.4,113.3) far_from_start= 0cm pfc_dest=(0, 323, 20)
+  …    every one of the 100 sample rows reads far_from_start= 0cm at the same location,
+       while pfc_dest cycles normally through four destinations.
+_staging\build\patrol_measurement.txt:63-66
+  x range = 0.0 cm   (min 0.0  max 0.0)
+  max distance from start = 0.0 cm
+```
+
+**The lift was applied by a diagnostic script, not by the game.** `nav_stall_report.txt` proves the
+navmesh can carry him 1 581 cm once the capsule sits on the polygon; `nav_patrol_report.txt` proves
+the shipped game does not put it there. **This is a spawn-offset code fix, not a navigation fix,
+and it is the single highest-value unblocked item in the project.**
+
+### 0.17.14 ✅ TOWER SHAFT SHELL CLOSED — and the two measurement traps that cost sessions
+
+| asset | bytes | mtime | note |
+|---|---|---|---|
+| `SM_Tower_ShaftShell.uasset` | 80 776 | 10:32:23 | slot repaired, **4 → 0** `WorldGridMaterial`, byte-verified |
+| `SM_Tower_ShaftShell_V2.uasset` | 18 698 | 10:34:00 | the **rebuilt** shell — 20 triangles, bounds 1040 × 1040 × 1442, all four assertions PASS |
+| `SM_Tower_ShaftShell_W3.uasset` | **1 424** | 09:31:10 | a **redirector**, not a duplicate. 1.4 KB cannot be a mesh |
+
+The rebuild was imported with **`import_materials=false`**, deliberately: letting the importer
+materialise the `usemtl` group is *precisely* what produces the engine default in slot 0. The
+actor's transform was never rewritten (identical bounds), which puts the identity-transform trap
+out of reach on this path.
+
+**Two measurement traps, recorded because both produced a wrong conclusion and both will recur:**
+
+1. **A 100 × 200 cm duct pierced both caps.** The source `.obj` had 40 `v`, 40 `vt`, 0 `vn`,
+   **10 faces, all quads = 20 triangles**. The original asset had **40** triangles — the extra 20
+   were the hole's border. Bounds were identical before and after, because closing a hole does not
+   change the extents. **A bounds check cannot detect this class of defect.**
+2. 🚨 **The ray test that certified the bug was measuring its own harness.** Nine vertical probe
+   heights were used — **and five of the nine started above the shell's top.** Those five escapes
+   were guaranteed before any geometry was consulted, and the test read as "open to the sky."
+   *And the classifier was wrong first:* it treated a `null` return from `trace_world` as an
+   **error**, printing 48 `ERR` and 0 `ESCAPE`. **A `null` means no hit.** The conclusion would
+   have been reported as a hole on the strength of a miscategorised return value.
+
+**Closing evidence — 5/5 exterior rays from z=1800 downward stop on the predicted z=1712 plane:**
+
+```
+(0,0)→88   (200,0)→88   (−200,0)→88   (0,200)→78.99   (0,−200)→80
+implied z: 1712   1712   1712   1721   1720
+```
+
+**The shaft ceiling is closed.** The two slightly higher hits are consistent with the generator's
+deliberate per-vertex epsilon offsets.
+
+### 0.17.15 ✅ CONTENT CENSUS — re-measured, and it moved again
+
+| Path | `.uasset` | Note |
+|---|---|---|
+| `Art/` (all) | **143** | incl. the new `Art\Foliage\M_Park_Foliage` |
+| `Audio/` | **78** | 49 SFX · 12 Music · **9 Reverb** · **4 Attenuation** · **4 MetaSound** |
+| `Audio_Lossy/` | 61 | the OPUS mirror, unchanged |
+| `GN_Character/` | 21 | unchanged |
+| `GrandpaNight/` | 3 | the three `LevelSequence` cutscenes |
+| **Total** | **306** | **was 278 — up 28** |
+
+| Map | bytes | Last written |
+|---|---|---|
+| `L_ParkNight.umap` | **174 773** | **29.09 17:27:44** |
+| `L_FactoryNight.umap` | **263 119** | **29.09 17:27:45** |
+| `L_TowerNight.umap` | **156 260** | **29.09 17:27:46** |
+| `L_HomeDawn.umap` | **145 172** | **29.09 17:27:46** |
+
+**⚠ Park and Factory got SMALLER (191 663 → 174 773 and 342 988 → 263 119) and Tower and Home got
+BIGGER (109 063 → 156 260 and 102 542 → 145 172).** That is the shape the audio pass predicts:
+the 13 orphan volumes came out of the two large maps and the 13 authored zones, 9 MetaSounds and
+the tower/home content went in. **A shrinking `.umap` is not a regression — read it as a delta
+before treating it as one.**
+
+### 0.17.16 ⛔ The `UNVERIFIED` register for this pass
+
+Per `known-false-claims.md` standing rule 9, a deferred item **is not complete**.
+
+| # | Item | Why it is `UNVERIFIED` | What closes it |
+|---|---|---|---|
+| **1** | 🚨 **Whether the antagonist moves in normal play** | `nav_patrol_report.txt` — 100/100 rows `far_from_start= 0cm`; `patrol_measurement.txt:66` `max distance from start = 0.0 cm`. The 1 581 cm lift was applied by a **diagnostic script**, not by the game. **This is the project's biggest open defect** | Fix the spawn Z in `GNThreat.cpp` so the capsule bottom clears the polygon, then re-run `navpatrol.py` |
+| **2** | 🚨 **Whether a human has heard anything** | Every voice receipt reads `audible=0`; the output stage is `bypass=YES`; the harness is `-nullrhi`. Dispatch and subtitle sync are proven, **audibility is not** | One PIE session with audio, with a human present |
+| **3** | **Whether stingers play** | `…diag.log:3323` `night beat jumpscare stinger clip='Stinger_Jumpscare' gain_db=0.00 played=0` — 6/6 | Read the stinger-play return code; the beat's `stinger=` field is an assignment, not a receipt |
+| **4** | **The 30-of-33 vegetation slot repoint** | **No artefact.** `_staging` search for `30/33`, `30 of 33`, `33 slot` → 0 hits. The only foliage verdict on disk is a **FAIL** (`author_foliage_REAL.log:3554`), and no successful foliage verdict exists | Re-run `author_foliage` and capture its verdict to a file |
+| **5** | 🚨 **The `ATT_GN_*` inner settings** | All 34 warnings are of one shape: `'SoundAttenuation' object has no attribute 'b_attenuate'` / `b_spatialize` / `b_attenuate_with_lpf` / `falloff_distance` / `inner_radius`. **The four assets exist at engine defaults** | Author them in the asset editor, or find the correct Python property path |
+| **6** | **The menu's presentation layer** | `menu subsystem up screen=Closed pending=0` — 13/13 `Closed`; `screen=(?!Closed)` → 0 hits. The C++ state machine exists, **no UMG widget does** | Build the widget `PresentScreen()` calls |
+| **7** | **Cutscene camera cuts** | `…-12.10.17.log:3996` — `CameraBindingID` `TypeError`. Only the empty `MovieSceneCameraCutTrack` is present. The event-endpoint binding is Blueprint-side | Bind the camera and the event receiver in Blueprint |
+| **8** | **The 196-tile bake count** | `Building tile:` returns **0 hits across all 14 logs** — Verbose-gated by design. The figure exists only as transcribed prose in `Research\closure_round_2026-09-29.md:209-226`. **`11.83 s` matches no file at all** | One editor lane: `LogNavigation` + `LogNavigationDataBuild` at VeryVerbose, **`-abslog` into `_staging`** (per §0.17.1) |
+| **9** | **`2 218 496` as a byte count** | No artefact on disk records it. The *build* at 15:54 is verified (`build_fix_2026-09-29_3.log:29` `Result: Succeeded`) | Nothing. State it as "the 15:54 build", not as a number |
+| **10** | **`elapsed_s=360.246`** | **Not on disk.** The only `night survived` line in any log is
+`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3373` `… night_hours=6.004 elapsed_s=360.214 event=OnNightSurvived`. **`360.246` is a corrupted variant** quoted in `AGENTS.md` §2.4 | Use `360.214` and re-verify before citing |
+| **11** | **PIE since 28.09** | Every verified runtime fact since 28.09 comes from `_staging\testrun_*.log`, which is `-unattended -nullrhi` with `LogPlayLevel` = 0 hits. **The last PIE session on record is still 28.09 10:22–10:31** | One PIE session with the 17:34 binary. It is the cheapest unblocked action in the project |
+| **12** | **`_staging\test_names.txt` as the roster** | Still 68 lines dated 28.09 12:38, against 71 measured names and 52 executed tests. The 17:36 run executed 52 and the file was not rewritten | Write the roster out at test time, next to the result log |
+| **13** | **Full LTO as an outcome** | Unchanged from §0.15.3 item 16 — `/GL` + `/LTCG` are proven, whole-program optimisation is **not observable** against prebuilt engine DLLs | Nothing in this project. Say "`/GL` + `/LTCG` confirmed", never "full LTO proven" |
+| **14** | **The exit code of the 17:34 build** | UBT writes no exit code to its log. `Result: Succeeded` is verified; `$LASTEXITCODE` is not, and this lane invoked no `Build.bat` | Echo `$LASTEXITCODE` around the next `Build.bat` |
+| **15** | **The 2 `DEVICE_HUNG` GPU crashes** | Never decoded. The inventory is **15** bundles and the decoder is installed | `nv-aftermath-format.exe` on both bundles — two commands, two minutes, no engine launch |
+| **16** | **`RuntimeGeneration` on the instance** | `round4_nav_logpython.txt:94` reads back `DYNAMIC`; `closure_round_2026-09-29.md:172` records `SupportsRuntimeGeneration()=false`. Contradictory; resolving needs the editor | Re-read the property with the editor open |
+| **17** | **Whether the rebuilt `LevelMats` compile for `PCD3D_SM6`** | The ingest's "0 warnings" is its own counter and its latest report is a **DRY RUN** (`level_materials_report.txt:675` `DRY RUN COMPLETE -- 0.2 s`; `:689` `VERDICT: PASS mode=DRY`). No boot log exists after the 04:53 rebuild | Boot the editor; read the Message Log for `Failed to compile Material` |
+
+### 0.17.17 ⛔ So — is this report *current*?
+
+**No, and it now says so at the top of itself, which is the property this project actually values.**
+The word "current" is blocked on five things, in this order:
+
+1. **No PIE session has run since 28.09.** Every runtime fact verified today is from a
+   `-nullrhi -unattended` automation run. **One PIE session with the 17:34 binary converts items
+   2, 3 and 11 of §0.17.16 into measurements, and it is the cheapest unblocked action in the
+   project.** It is not blocked on anything.
+2. **The antagonist does not move in normal play** (§0.17.16 item 1). The navmesh is proven
+   healthy — 441/441, one island, both worlds. The fault is a spawn Z, and it is in the game's
+   code, not in the level.
+3. **Nobody has heard the audio.** Dispatch, gain assignment and subtitle sync are proven to the
+   millisecond; audibility is `UNVERIFIED` because every harness runs `-nullrhi`.
+4. **Two verification mechanisms are unproven and one is actively misleading.** `Building tile:`
+   is Verbose-gated and returns 0 everywhere; `ProcessTileTasksAndGetUpdatedTiles build time` is a
+   **submission window, not a build duration** — it prints `0.02s` identically whether the build
+   makes 0 tiles or 196. Reading it as a tile count is the bug that produced four sessions of
+   "the navmesh is empty".
+5. **The evidence base itself rotates.** A new `Saved\Logs` backup appeared *during this pass*.
+   The mitigation is already written and already used: **`-abslog` into `_staging`** — which is
+   how `testrun_2026-09-29_diag.log` came to hold 386 `[GNLog]` lines while the richest
+   `Saved\Logs` file holds 30.
+
+**What is no longer open, and must not be re-opened:** the navmesh agent authoring (44/192,
+baked, `nav_island_report.txt:13`), the WorldGridMaterial checkerboard (0 of 306 assets), the
+`no-UGNAudioDirector` skip (0 occurrences in the current binary), `GNCutsceneReceiver`'s
+compilation (it is in the link), the test suite (52/52, four times, newest against the current
+DLL), and the material-ingest reconciliation (42/42 both directions).
 
 ---
 
@@ -3144,7 +3915,8 @@ is owned by another lane.
 
 ## 7. Open findings / risks
 
-> ⚠ **Re-read 2026-09-29. Items 1, 2 and 9 have moved; items 12–15 are new.** Three of the four days
+> ⚠ **Re-read 2026-09-29 17:40 (§0.17). Items 1, 2 and 9 have moved; items 12–15 are new;
+> items 13 and 14 have changed verdict; items 16–20 are new.** Three of the four days
 > this report did not cover are item 1's proof that it was already false.
 
 1. ✅ ~~**⚠⚠ Seven of ten source files are uncompiled**~~ — **REFUTED, and has been for four days.**
@@ -3205,16 +3977,24 @@ is owned by another lane.
     at `GrandpaNight.Build.cs:68`. **Risk, not a defect:** the pattern is now confirmed twice, both
     times invisible to the compiler, both times found only by `link.exe`. Every future subsystem
     that starts being used from C++ needs its `Build.cs` entry reviewed with the source.
-13. ⚠ **NEW 29.09 — the night-beat map cannot find an audio director that is demonstrably running.**
-    `NightWithGrandpa_2.log:3252` `director up: registry=61 clips`, `:3311` the mixer running, and
-    **every** beat logging `skipped reason=no-UGNAudioDirector` — `:3331`, `:3334`, `:3336`,
-    `:3338`, `:3341`, `:3343`, `:3360`, `:3371`, `:3374`. Two subsystems, one world, contradictory
-    answers. §0.15.3 item 7.
-14. ⚠ **NEW 29.09 — a 6-hour night now completes, and it is the first end-to-end proof of the loop.**
-    `NightWithGrandpa_2.log:3373` `night survived state=Win trigger=dawn_timer outcome=Survived
-    night_hours=6.004 elapsed_s=360.214 event=OnNightSurvived`. ⚠ **But both chases ended in
-    `outcome=Timeout` with `outOfContact=0.00s`** (`:3335`, `:3342`) and the threat never left
-    `Wander`, so **the chase half of the loop is not proven to work — only to fire.**
+13. ✅ **RESOLVED 2026-09-29 17:40 — §0.17.7.** ~~⚠ **NEW 29.09 — the night-beat map cannot find an audio
+    director that is demonstrably running.**~~ **The nine `skipped reason=no-UGNAudioDirector`
+    lines in the 28.09 anchor (`:3331`, `:3334`, `:3336`, `:3338`, `:3341`, `:3343`, `:3360`,
+    `:3371`, `:3374`) are the 28.09 record and are preserved.** In the current binary the skips are
+    **gone**: `_staging\testrun_2026-09-29_diag.log:3155` `audio director up director='GNAudioDirector_0'
+    resolve=GetGameInstance->GetSubsystem` **13×**, and every `BEAT` line now carries
+    `music=… stinger=… voice=… played=…` instead of a skip. ⚠ **Not fully closed:** the same file
+    reads `audible=0` on all 12 voice receipts and
+    `night beat jumpscare stinger clip='Stinger_Jumpscare' gain_db=0.00 played=0` 6/6, and the run is
+    `-nullrhi -unattended`. **Dispatch is proven; audibility and stingers are not.**
+14. ⚠ **A 6-hour night completes — and the figure in circulation is WRONG.**
+    `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3373` `night survived state=Win
+    trigger=dawn_timer outcome=Survived night_hours=6.004 elapsed_s=360.214 event=OnNightSurvived`.
+    ⚠ **`elapsed_s=360.246`, quoted in `AGENTS.md` §2.4, is a corrupted variant and is on no disk.**
+    ⚠ **Both chases ended `outcome=Timeout` with `outOfContact=0.00s`** (`:3335`, `:3342`) and the
+    threat never left `Wander`, so **the chase half of the loop is proven to fire, not to work.**
+    🚨 **That is now worse, not better: `nav_patrol_report.txt` shows 100/100 rows at
+    `far_from_start= 0cm`, so he does not patrol in normal play either.** §0.17.13.
 15. ⚠ **NEW 29.09 — materials rebuilt at 04:53, shader compilation unverified.**
     `Failed to compile Material for platform PCD3D_SM6` warnings exist in the log corpus from
     **before** the successful ingest. 🚨 **The original citation
@@ -3225,7 +4005,53 @@ is owned by another lane.
     warnings. **Counts are per-session; re-measure.** The ingest's own counter says "0 warnings",
     and that
     counter does not measure the shader compiler. No boot log exists after the rebuild.
-    §0.15.3 item 6.
+    §0.15.3 item 6, and still open as §0.17.16 item 17 — the ingest's latest report is a **DRY RUN**
+    (`_staging\build\level_materials_report.txt:689` `VERDICT: PASS mode=DRY … no slot verdict
+    (stages 5/5b need the editor)`), so it proves nothing about compilation either.
+16. 🚨 **NEW 29.09 17:40 — the antagonist does not move in normal play, and this is now the
+    project's single biggest open defect.** The navmesh is *proven healthy* — `441/441` on-mesh,
+    `840/840` adjacency, `ISLANDS=1`, in the **editor and the PIE world**
+    (`nav_island_report.txt:32-34`, `:86-88`). The two real causes were found and fixed:
+    the move goal was never projected, and the capsule centre sat at the floor with its bottom
+    **inside** the polygon it had to stand on (`half_height=96.0 → bottom at z=17.1`,
+    `nav_stall_report.txt:5`). A ~10 cm lift yields **1581 cm** of travel (`:37`
+    `VERDICT moves_after_lift=YES`). 🚨 **But that lift was applied by a diagnostic script, not by
+    the game**: `nav_patrol_report.txt` reads `far_from_start= 0cm` on **100 of 100** sample rows
+    while `pfc_dest` cycles normally, and `patrol_measurement.txt:66` reads
+    `max distance from start = 0.0 cm`. **The fix is a spawn-Z change in `GNThreat.cpp`, not a
+    navigation change.** §0.17.13.
+17. 🚨 **NEW 29.09 17:40 — the project's evidence base rotates out from under it, and the fix is
+    already in use.** A new `Saved\Logs` backup **appeared during §0.17's own measurement pass**
+    (13 files listed, then 14). **Exactly one file on this machine holds any `[GNLog]` line** —
+    `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log`, 30 lines — and the ten `09.29` backups that
+    `nav_contradiction_and_citations_2026-09-29.md:390-399` measured at 26–47 lines **no longer
+    exist**. ✅ **The mitigation is `-abslog` into `_staging`**: `testrun_2026-09-29_diag.log` holds
+    **386** `[GNLog]` lines against the richest `Saved\Logs` file's 30, and `_staging` is not
+    rotated. **There is no stable anchor — only a currently-valid one, and the durable answer is
+    to stop depending on the editor's log directory.** §0.17.1.
+18. ⚠ **NEW 29.09 17:40 — `audio director up` was retracted as fabricated, and that retraction is
+    itself wrong.** `Research\citation_integrity_2026-09-29.md` §2.4 ruled the line fabricated on the
+    evidence that it returns **0 hits across all 13 logs**, and recommended striking it plus
+    `Research\gnterminal_failures_2026-09-29.md` wholesale. **It exists — 13 times — in
+    `_staging\testrun_2026-09-29_diag.log:3155` and twelve siblings, exact text.** The audit's
+    arithmetic was right and its *file set* was incomplete: it swept `Saved\Logs` and never
+    `_staging`. **The citation rule (§4 of that audit) stands in full; the fabrication verdict and
+    the `gnterminal_failures` strike do not.** §0.17.8.
+19. ⚠ **NEW 29.09 17:40 — the menu's C++ state machine exists; its presentation layer does not.**
+    `GNMenuSystem.cpp/.h` (60 933 / 38 143 B) landed after **two real rounds of compile errors**
+    (`C2662` const-`this`, `C4458` shadowed member, `C2228` — `build_fix_2026-09-29*.log`), and the
+    third attempt is `Result: Succeeded`. `menu subsystem up screen=Closed pending=0` appears
+    **13×, every one `Closed`**; a regex for any other screen returns **0 hits**. **No UMG widget
+    has ever been presented.** §0.17.4.
+20. ⚠ **NEW 29.09 17:40 — two verification mechanisms are actively misleading, and both have
+    already cost sessions.** (a) **`ProcessTileTasksAndGetUpdatedTiles build time` is a game-thread
+    SUBMISSION window, not a build duration** — it prints `0.02s` identically whether the build
+    makes 0 tiles or 196, and reading it as a tile count produced four sessions of "the navmesh is
+    empty". The real counters are `LogNavigationDirtyArea` and `Building tile:`, and
+    **`Building tile:` returns 0 hits across all 14 logs** because it is Verbose-gated — so the
+    widely-quoted "196 tiles" figure is **UNVERIFIED** and no artefact on disk records it.
+    (b) **`Measure-Object -Line` skips blank lines** and undercounted `_2.log` by 1 975. Use
+    `Select-String … .Count` or `[System.IO.File]::ReadAllLines().Count`. §0.17.16 item 8.
 
 ---
 
@@ -3285,10 +4111,11 @@ edited in on 2026-09-15 10:10:47 and went uncompiled for 10 days until the build
 
 ## 9. `UNVERIFIED` register
 
-> ⚠ **CONSOLIDATED 2026-09-29 — the live register is now §0.15.3 (17 items).** This table is kept
-> because several of its rows are the *original* evidence for items that have since closed, and
-> deleting them would leave the closure unexplained. Rows closed or superseded on 29.09 are marked
-> below with the section that carries the closing evidence.
+> ⚠ **CONSOLIDATED 2026-09-29 17:40 — the live register is now §0.17.16 (17 items, re-measured).**
+> **This table is the 08:34 state and is kept** because several of its rows are the *original*
+> evidence for items that have since closed, and deleting them would leave the closure
+> unexplained. Rows closed or superseded on 29.09 are marked below with the section that carries
+> the closing evidence. **Add new rows to §0.17.16, not here.**
 
 Everything this report could not establish from a file it read or a command it ran. Per project
 rule, unverified is marked, not assumed.
@@ -3323,3 +4150,52 @@ rule, unverified is marked, not assumed.
 | ⚠ **NEW 29.09** — the newest crash, `UnrealEditor_SemanticSearch` | `UNVERIFIED` | `Crash`, 29.09 04:53:18, AV read `0x64`. Not decoded. §0.15.3 item 11. |
 | ⚠ **NEW 29.09** — VoxCPM2's licence terms | `UNVERIFIED` | The pack is live (`GNVoiceSubsystem.cpp:61`) and in use; its licence was not read here, and the CPML analysis in this report is about an **archived** pack. §0.15.3 item 14. |
 | ⚠ **NEW 29.09** — "full LTO" as an outcome | **NOT MEASURABLE HERE** | `/GL` (`GrandpaNight.Shared.rsp:21-24`), `/LTCG` (`dll.rsp:14`, `lib.rsp:5`) and the `Generating code` / `Finished generating code` pair (`Log.txt:64-65`) are all proven. **Whole-program optimisation across the game module and the engine is not observable**, because the module links against prebuilt engine DLLs. **State it as "`/GL` + `/LTCG` confirmed"; never as "full LTO proven."** §0.15.3 item 16. |
+
+---
+
+## 9A. `UNVERIFIED` register — 2026-09-29 17:40 pass
+
+> The live register. **17 items, re-measured this pass.** The two tables below are what §0.17.16
+> carries in full; they are gathered here so §9 and §0.17.16 do not drift apart.
+
+### 9A.1 Closed by this pass
+
+| Claim | Status | Evidence |
+|---|---|---|
+| The test suite result | ✅ **CLOSED — and closed four times over.** 52 `Result={Success}` / 0 `Result={Fail}` on **29.09 07:53:12, 07:59:47, 15:59:05 and 17:36:29**, up from 40/12 on 28.09. **`LOG CAPTURE IS DEAD` 4 → 0** | `_staging\testrun_2026-09-29_diag.log` is the decisive one: 2 min 17 s **after** the 17:34:12 DLL, so 52/52 now holds against the binary this report certifies. Root cause: the log sink was a buffered device whose `CanBeUsedOnMultipleThreads()` defaults false, routed to a path gated on `IsPrimaryThread`; the override is the engine's own idiom. **No assertion weakened.** §0.17.6 |
+| The `WorldGridMaterial` checkerboard | ✅ **CLOSED.** **`WorldGridMaterial` occurs in 0 of 306 `.uasset`** under `Content\`. Tower `SM_Tower_Ground` + `SM_Tower_ShaftShell` went 4 → 0; `SM_Home_Ground` likewise | ⚠ **The string still occurs 2× in each of the four `.umap` files — name-table residue, NOT a live slot. Do not re-open the defect on it.** Four refuted hypotheses preserved in §0.17.9. §0.17.9 |
+| `no-UGNAudioDirector` on every night beat | ✅ **CLOSED at the dispatch layer.** `audio director up` **13×**, 0 skips, voice `played=1`, `drift_ms=+0.00`. ⛔ **The `citation_integrity` §2.4 "fabricated" verdict is RETRACTED — the line exists** | `_staging\testrun_2026-09-29_diag.log:3155`, `:3161-3163`. ⚠ `audible=0`, `-nullrhi`, `stinger played=0` 6/6. §0.17.7, §0.17.8 |
+| The navmesh disconnection theory | ⛔ **RETRACTED.** 441/441, 840/840, `ISLANDS=1`, **editor AND PIE**. `0/44` was a one-tick-script `RebuildNavigation` no-op measuring an unbaked mesh | `nav_island_report.txt:32-34`, `:86-88`. Real causes: unprojected goal (`nav_proof_report.txt:9-12` → `:27-30`) + capsule Z (`nav_stall_report.txt:5`, `:37`). §0.17.13 |
+| `GNCutsceneReceiver` never compiled | ✅ **CLOSED.** It is `#include`d by `Module.GrandpaNight.1.cpp` and the 17:34 build succeeded. The row was stale | Read the unity blob; `UnrealBuildTool\Log.txt:143` `Result: Succeeded`. §0.17.4 |
+| `EscapeAndLoseGates…` green on a false premise | ✅ **CLOSED.** It now returns a real assertion — `:2784` `Test Completed. Result={Success}`. Its skip text used to claim `L_TowerNight` "DOES NOT EXIST" while the map was 114 544 B on disk | §0.17.6 |
+
+### 9A.2 Still open — 17 items
+
+Carried in full, with the closing action for each, at **§0.17.16**. In severity order:
+
+| # | Item | One line |
+|---|---|---|
+| 1 | **The antagonist does not move in normal play** | `nav_patrol_report.txt` 100/100 rows `far_from_start= 0cm`. A spawn-Z fix in `GNThreat.cpp`, not a nav fix |
+| 2 | **Nobody has heard the audio** | 12 voice receipts, `audible=0`, output stage `bypass=YES`, `-nullrhi` |
+| 3 | **Stingers do not play** | `jumpscare stinger … played=0`, 6/6 |
+| 4 | **The 30-of-33 vegetation slot repoint** | No artefact. The only foliage verdict on disk is a **FAIL** |
+| 5 | **The `ATT_GN_*` inner settings never took** | All 34 warnings are `'SoundAttenuation' object has no attribute …` — 4 assets at engine defaults |
+| 6 | **The menu's presentation layer** | `screen=Closed` 13/13; no UMG widget exists |
+| 7 | **Cutscene camera cuts unbound** | `CameraBindingID` `TypeError`; event-endpoint binding is Blueprint-side |
+| 8 | **The 196-tile bake count** | `Building tile:` = 0 hits across all 14 logs (Verbose-gated). `11.83 s` matches no file |
+| 9 | **`2 218 496` as a byte count** | No artefact records it; the 15:54 *build* is verified, the number is not |
+| 10 | **`elapsed_s=360.246`** | Not on disk. The line reads **`360.214`** |
+| 11 | **No PIE since 28.09** | Every runtime fact is from `-unattended -nullrhi` automation. **One PIE run is the cheapest unblocked action in the project** |
+| 12 | **`_staging\test_names.txt` as the roster** | 68 names dated 28.09 vs 71 measured |
+| 13 | **Full LTO as an outcome** | Flags proven; property not observable against prebuilt engine DLLs |
+| 14 | **Exit code of the 17:34 build** | UBT writes none. `Result: Succeeded` is verified; `$LASTEXITCODE` is not |
+| 15 | **The 2 `DEVICE_HUNG` GPU crashes** | 15 bundles, decoder installed, two commands |
+| 16 | **`RuntimeGeneration` on the instance** | `DYNAMIC` vs `SupportsRuntimeGeneration()=false` — contradictory |
+| 17 | **Whether the rebuilt `LevelMats` compile for `PCD3D_SM6`** | The ingest's latest report is a **DRY RUN** (`level_materials_report.txt:689` `mode=DRY`) |
+
+**⇒ Is this report *current*? No — and §0.17.17 says so in the file's own voice.** It is dated,
+cited, and explicit about its holes, which is the property this project actually values. Five
+things block the word "current": no PIE since 28.09 · the antagonist does not move · nobody has
+heard the audio · two verification mechanisms are actively misleading · the evidence base itself
+rotates.
+

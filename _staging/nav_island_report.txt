@@ -1,0 +1,148 @@
+NAVDIAG start
+KEEPALIVE OK via unreal.EditorPythonScripting -- editor will NOT self-exit
+python=3.11.8 unreal=5.8.3-58210709+++UE5+Release-5.8
+bake wait done at t=0.0s ready=True
+editor world=L_ParkNight via UnrealEditorSubsystem.get_editor_world
+
+################ WORLD=EDITOR (L_ParkNight) ################
+world type=?
+nav=NavigationSystemV1
+nav.is_navigation_being_built(world) = False
+nav.is_navigation_being_built_or_locked(world) = False
+threat actor=BP_Threat_C_0 loc=<Struct 'Vector' (0x00000001A28B8D80) {x: 0.000000, y: 0.000000, z: 96.000000}>
+  CharMoveComp.nav_agent_props agent_radius=44.0; agent_height=192.0
+project OK w,pt,None,None,ext -> (53.2, -106.4, 20.0)
+threat project (53.0, -106.0, 20.0) -> (53.2, -106.4, 20.0)
+
+======== [EDITOR] PASS pathfinding_context=THREAT ========
+  pathfinding_context=BP_Threat_C_0
+MICROHOP seeds on-mesh=10  30cm-path=10  200cm-path=10
+RADIAL    50cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL   100cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL   200cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL   400cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL   800cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL  1600cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL  3200cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL  6000cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+FAILED_DEST (-5.0, 1461.0, 20.0) proj=(-5.0, 1387.0, 20.0) path=Y
+FAILED_DEST (1814.0, 1215.0, 20.0) proj=(1919.0, 1215.0, 20.0) path=Y
+FAILED_DEST (810.0, 1502.0, 20.0) proj=(810.0, 1615.0, 20.0) path=Y
+PLAYER_START proj=(2100.0, -2100.0, 20.0) path_from_threat=Y
+GRID 21x21 step=600cm on-mesh=441/441 (100%)
+GRID adjacency: 840 tried, 840 linked (100%)
+ISLANDS=1 sizes=[441]
+threat 0cm from grid sample; its island holds 441 samples
+  island 0 n=441 x=[-5928,5928] y=[-5928,5928] z=[20,20]  <== CONTAINS THREAT
+
+======== [EDITOR] PASS pathfinding_context=NONE ========
+  pathfinding_context=None
+MICROHOP seeds on-mesh=10  30cm-path=10  200cm-path=10
+RADIAL    50cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL   100cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL   200cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL   400cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL   800cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL  1600cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL  3200cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL  6000cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+FAILED_DEST (-5.0, 1461.0, 20.0) proj=(-5.0, 1387.0, 20.0) path=Y
+FAILED_DEST (1814.0, 1215.0, 20.0) proj=(1919.0, 1215.0, 20.0) path=Y
+FAILED_DEST (810.0, 1502.0, 20.0) proj=(810.0, 1615.0, 20.0) path=Y
+PLAYER_START proj=(2100.0, -2100.0, 20.0) path_from_threat=Y
+GRID 21x21 step=600cm on-mesh=441/441 (100%)
+GRID adjacency: 840 tried, 840 linked (100%)
+ISLANDS=1 sizes=[441]
+threat 0cm from grid sample; its island holds 441 samples
+  island 0 n=441 x=[-5928,5928] y=[-5928,5928] z=[20,20]  <== CONTAINS THREAT
+DONE-WORLD EDITOR
+PIE nav build wait done after 20.0s ready=True
+
+################ WORLD=PIE (L_ParkNight) ################
+world type=?
+nav=NavigationSystemV1
+nav.is_navigation_being_built(world) = False
+nav.is_navigation_being_built_or_locked(world) = False
+threat actor=BP_Threat_C_0 loc=<Struct 'Vector' (0x000000021913FC10) {x: 53.200000, y: -106.400000, z: 20.000000}>
+  CharMoveComp.nav_agent_props agent_radius=44.0; agent_height=192.0
+project OK w,pt,None,None,ext -> (53.2, -106.4, 20.0)
+threat project (53.0, -106.0, 20.0) -> (53.2, -106.4, 20.0)
+
+======== [PIE] PASS pathfinding_context=THREAT ========
+  pathfinding_context=BP_Threat_C_0
+MICROHOP seeds on-mesh=10  30cm-path=10  200cm-path=10
+RADIAL    50cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL   100cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL   200cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL   400cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL   800cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL  1600cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL  3200cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL  6000cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+FAILED_DEST (-5.0, 1461.0, 20.0) proj=(-5.0, 1387.0, 20.0) path=Y
+FAILED_DEST (1814.0, 1215.0, 20.0) proj=(1919.0, 1215.0, 20.0) path=Y
+FAILED_DEST (810.0, 1502.0, 20.0) proj=(810.0, 1615.0, 20.0) path=Y
+PLAYER_START proj=(2100.0, -2100.0, 20.0) path_from_threat=Y
+GRID 21x21 step=600cm on-mesh=441/441 (100%)
+GRID adjacency: 840 tried, 840 linked (100%)
+ISLANDS=1 sizes=[441]
+threat 0cm from grid sample; its island holds 441 samples
+  island 0 n=441 x=[-5928,5928] y=[-5928,5928] z=[20,20]  <== CONTAINS THREAT
+
+======== [PIE] PASS pathfinding_context=NONE ========
+  pathfinding_context=None
+MICROHOP seeds on-mesh=10  30cm-path=10  200cm-path=10
+RADIAL    50cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL   100cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL   200cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL   400cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL   800cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL  1600cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL  3200cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+RADIAL  6000cm +X:on=Y,path=Y  +Y:on=Y,path=Y  -X-Y:on=Y,path=Y
+FAILED_DEST (-5.0, 1461.0, 20.0) proj=(-5.0, 1387.0, 20.0) path=Y
+FAILED_DEST (1814.0, 1215.0, 20.0) proj=(1919.0, 1215.0, 20.0) path=Y
+FAILED_DEST (810.0, 1502.0, 20.0) proj=(810.0, 1615.0, 20.0) path=Y
+PLAYER_START proj=(2100.0, -2100.0, 20.0) path_from_threat=Y
+GRID 21x21 step=600cm on-mesh=441/441 (100%)
+GRID adjacency: 840 tried, 840 linked (100%)
+ISLANDS=1 sizes=[441]
+threat 0cm from grid sample; its island holds 441 samples
+  island 0 n=441 x=[-5928,5928] y=[-5928,5928] z=[20,20]  <== CONTAINS THREAT
+DONE-WORLD PIE
+
+-------- AI-LEVEL TEST (AAIController::MoveTo) --------
+  AIController actors found: 1
+    aic=AIController_0 pawn=None via=None
+  falling back to the only AIController present
+  using aicontroller=AIController_0
+  pfc.status ERR PathFollowingComponent: Failed to find property 'status' for attribute 'status' on 'PathFollowingComponent'
+  pfc.move_id ERR PathFollowingComponent: Failed to find property 'move_id' for attribute 'move_id' on 'PathFollowingComponent'
+  AI_MOVE dest=(-5.0, 1461.0, 20.0)  goalproj_extent=10:N,25:N,50:N,75:Y,100:Y,200:Y  move_to_location(radius=-1) ERR AIController: Failed to convert parameter 'filter_class' when calling function 'AIController.MoveToLocation' on 'AIController_0'
+  TypeError: NativizeProperty: Cannot nativize 'bool' as 'FilterClass' (ClassProperty)
+    TypeError: NativizeClass: Cannot nativize 'bool' as 'Class' (allowed Class type: 'NavigationQueryFilter')
+      TypeError: NativizeObject: Cannot nativize 'bool' as 'Object' (allowed Class type: 'Class')  move_to_location(radius=50) ERR AIController: Failed to convert parameter 'filter_class' when calling function 'AIController.MoveToLocation' on 'AIController_0'
+  TypeError: NativizeProperty: Cannot nativize 'bool' as 'FilterClass' (ClassProperty)
+    TypeError: NativizeClass: Cannot nativize 'bool' as 'Class' (allowed Class type: 'NavigationQueryFilter')
+      TypeError: NativizeObject: Cannot nativize 'bool' as 'Object' (allowed Class type: 'Class')
+  AI_MOVE dest=(1814.0, 1215.0, 20.0)  goalproj_extent=10:N,25:N,50:N,75:N,100:N,200:Y  move_to_location(radius=-1) ERR AIController: Failed to convert parameter 'filter_class' when calling function 'AIController.MoveToLocation' on 'AIController_0'
+  TypeError: NativizeProperty: Cannot nativize 'bool' as 'FilterClass' (ClassProperty)
+    TypeError: NativizeClass: Cannot nativize 'bool' as 'Class' (allowed Class type: 'NavigationQueryFilter')
+      TypeError: NativizeObject: Cannot nativize 'bool' as 'Object' (allowed Class type: 'Class')  move_to_location(radius=50) ERR AIController: Failed to convert parameter 'filter_class' when calling function 'AIController.MoveToLocation' on 'AIController_0'
+  TypeError: NativizeProperty: Cannot nativize 'bool' as 'FilterClass' (ClassProperty)
+    TypeError: NativizeClass: Cannot nativize 'bool' as 'Class' (allowed Class type: 'NavigationQueryFilter')
+      TypeError: NativizeObject: Cannot nativize 'bool' as 'Object' (allowed Class type: 'Class')
+  AI_MOVE dest=(810.0, 1502.0, 20.0)  goalproj_extent=10:N,25:N,50:N,75:N,100:N,200:Y  move_to_location(radius=-1) ERR AIController: Failed to convert parameter 'filter_class' when calling function 'AIController.MoveToLocation' on 'AIController_0'
+  TypeError: NativizeProperty: Cannot nativize 'bool' as 'FilterClass' (ClassProperty)
+    TypeError: NativizeClass: Cannot nativize 'bool' as 'Class' (allowed Class type: 'NavigationQueryFilter')
+      TypeError: NativizeObject: Cannot nativize 'bool' as 'Object' (allowed Class type: 'Class')  move_to_location(radius=50) ERR AIController: Failed to convert parameter 'filter_class' when calling function 'AIController.MoveToLocation' on 'AIController_0'
+  TypeError: NativizeProperty: Cannot nativize 'bool' as 'FilterClass' (ClassProperty)
+    TypeError: NativizeClass: Cannot nativize 'bool' as 'Class' (allowed Class type: 'NavigationQueryFilter')
+      TypeError: NativizeObject: Cannot nativize 'bool' as 'Object' (allowed Class type: 'Class')
+  AI_MOVE dest=(605.0, -1076.0, 20.0)  goalproj_extent=10:N,25:N,50:Y,75:Y,100:Y,200:Y  move_to_location(radius=-1) ERR AIController: Failed to convert parameter 'filter_class' when calling function 'AIController.MoveToLocation' on 'AIController_0'
+  TypeError: NativizeProperty: Cannot nativize 'bool' as 'FilterClass' (ClassProperty)
+    TypeError: NativizeClass: Cannot nativize 'bool' as 'Class' (allowed Class type: 'NavigationQueryFilter')
+      TypeError: NativizeObject: Cannot nativize 'bool' as 'Object' (allowed Class type: 'Class')  move_to_location(radius=50) ERR AIController: Failed to convert parameter 'filter_class' when calling function 'AIController.MoveToLocation' on 'AIController_0'
+  TypeError: NativizeProperty: Cannot nativize 'bool' as 'FilterClass' (ClassProperty)
+    TypeError: NativizeClass: Cannot nativize 'bool' as 'Class' (allowed Class type: 'NavigationQueryFilter')
+      TypeError: NativizeObject: Cannot nativize 'bool' as 'Object' (allowed Class type: 'Class')
