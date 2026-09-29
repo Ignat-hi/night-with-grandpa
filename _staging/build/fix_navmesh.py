@@ -282,35 +282,105 @@ WHAT IS FIXABLE IN THIS FILE, AND WHAT IS NOT:
     phantom RuntimeGeneration failures, (vi) replace "0/N projected" with a
     per-level VERDICT naming the one surviving candidate.
 
-  * NOT IN HERE -- AND THIS IS THE ONE FILE THE NEXT LANE MUST OWN:
+   * THE CONFIG LINE -- ADJUDICATED 2026-09-29 BY THIS LANE, AND LEFT ALONE.
 
         E:\GNight\Config\DefaultEngine.ini
         line 780:  bWaitForAsyncLoadingBeforeBuildingNavigationAutomatically=True
         section:   [/Script/NavigationSystem.NavigationSystemV1]
 
-    READ IT, 2026-09-29:  the line EXISTS and it is set to True.  So it is not a
-    default that merely went un-overridden; a human wrote it out, which pins the
-    AsyncLoadLock ON BY INTENTION.  The engine default is also true
-    (NavigationSystem.h:353, `= true` in the declaration), so the line currently
-    changes nothing -- but it is the switch, and setting it to False is what
-    removes the lock at the source instead of waiting it out.
+     DECISION: KEEP IT TRUE.  The bake path was made to work UNDER the lock instead
+     (USE_DEFERRED_BUILD), which is the shape the brief asked for and the only one that
+     gives up nothing.  Three reasons, in order of weight:
 
-    Why this script cannot do it: UNavigationSystemV1::DoInitialSetup
-    (NavigationSystem.cpp:1059-1068) reads it and calls AddNavigationBuildLock
-    (AsyncLoadLock) at DoInitialSetup time, which is BEFORE any script runs.
-    Setting it later from Python cannot help; there is no UFUNCTION that removes
-    the lock (AddNavigationBuildLock / RemoveNavigationBuildLock are plain C++,
-    NavBuildingLockFlags is a non-UPROPERTY uint8 at NavigationSystem.h:1275).
-    The ONLY places it can be set are the config file above, or the editor's
-    Project Settings > Navigation System checkbox.
+     1. The protection is REAL in the editor, and the thing it protects is the exact
+        failure this project has been fighting for three sessions.  The lock is dropped
+        only when FAssetCompilingManager::Get().GetNumRemainingAssets() == 0
+        (NavigationSystem.cpp:5989), i.e. only once nothing is still compiling.  A bake
+        taken before that bakes a partially-registered level, and because the levels are
+        SAVED right after the bake, the stale result is written to disk and outlives the
+        session.  Removing the line would make that permanently reachable with one
+        keystroke in the middle of a compile.
 
-    It is NOT REQUIRED for the script to succeed, and that distinction is the
-    whole design: USE_DEFERRED_BUILD lets the editor tick until the engine
-    clears the lock on its own, which is exactly what happens for a human who
-    presses Build Paths -- and is why that button works and this script did not.
-    Setting the config line to False is an improvement to the EDITOR experience
-    (Build Paths stops needing a 2 s settle), not a fix this script depends on.
-    Filed here as a named, unowned change, not silently skipped.
+     2. IT BUYS NOTHING AT RUNTIME, so there is no shipping argument either way.  The
+        whole read of the flag is inside `#if WITH_EDITOR` -- NavigationSystem.cpp:1059
+        opens it and :1070 closes it -- and the property has no other reader in the
+        engine.  A packaged build never reaches it, so "it matters for a shipping game"
+        does not apply to this engine version.  It is an editor-session guard only.
+
+     3. Setting it False is not even a clean win.  With the flag false the lock is never
+        added, so Build() can never early-return -- but the bake would then happen
+        DURING the synchronous phase of this very script, on the tick the level was only
+        just load_level()ed, which is strictly worse than waiting two seconds for the
+        engine to declare the level quiet.
+
+     WHAT IS GIVEN UP: nothing.  The cost is wall-clock -- the deferred pass must wait
+     out RegisterDelayedUnlock's 16 core-ticker frames plus 2.0 s of DeltaTime, and
+     longer if the editor is still compiling DSOs (DEFERRED_MAX_WAIT_S = 240 s).  The
+     alternative cost, with the line false, is a possible stale bake written to disk.
+
+ =============================================================================== MEASURED 2026-09-29 10:23 -- THE LOCK IS DEFEATED, THE BAKE STILL MAKES NOTHING
+ ===============================================================================
+ This is the third and final entry in this docstring's history of what is SETTLED, and
+ it supersedes the "the bake never ran" framing above.  Run with the fixes below applied
+ (keep-alive, one-argument tick callback, world re-fetch after load_level).
+
+ THE LOCK IS GONE.  PROVEN, NOT INFERRED.  The run issued four RebuildNavigation
+ console commands on real Slate post-ticks and the engine printed
+     LogNavigationDataBuild: Display: UNavigationSystemV1::Build started...      x4
+ and NOT ONE "UNavigationSystemV1::Build Navigation NOT building because navigation
+ build is locked" warning anywhere in the log -- that string does not occur in this run
+ at all (the only occurrence of "flags: 0x20" is inside this script's own fail text).
+ The wait behaved exactly as NavigationSystem.cpp:5981-6004 predicts: the lock was
+ still held at tick #19 and clear by tick #20, wall clock 6.5 s, i.e. 16 core-ticker
+ frames plus the 2.0 s DelayInSeconds.
+
+ THE BAKE STILL PRODUCES NOTHING.  This is the finding that matters, and it is NOT the
+ one the previous three sessions believed.
+
+   1. THE COMPLETION RECEIPT DOES NOT EXIST.  "UNavigationSystemV1::Build total
+      execution time" is logged at NavigationSystem.cpp:4508, after RebuildAll() and
+      after the EnsureBuildCompletion() loop at :4495-4501.  A search of EVERY .log in
+      Saved\Logs -- this run and all prior ones -- returns ZERO hits.  Build() does not
+      complete.  There is no warning at :4460 and no "missing World pointer" error at
+      :4450, so it is not refusing; it is not finishing either.
+
+   2. TILE WORK IS REAL BUT NET-NEW TILES ARE ZERO.  "FRecastNavMeshGenerator::
+      ProcessTileTasksAndGetUpdatedTiles build time: 9.82s / 10.18s" IS in the log, so
+      the generator is running for ten seconds of wall clock per level.  It produces
+      nothing usable:
+          L_ParkNight     EMPTY -> EMPTY   0/44 rung0,  none within 20000 cm
+          L_FactoryNight  EMPTY -> EMPTY   0/93 rung0,  none within 20000 cm
+          L_TowerNight    NON-EMPTY -> NON-EMPTY  11/29 rung0, first hit 600 cm
+          L_HomeDawn      EMPTY -> EMPTY   0/25 rung0,  none within 20000 cm
+      Every one of those four numbers is IDENTICAL to the 02:56 register figures that
+      this docstring previously declared void.  They are no longer void -- they were
+      measured on an unlocked, real bake -- and they are also unchanged.  That is the
+      strongest statement available: removing the lock changed what the bake is allowed
+      to attempt and changed no result.
+
+   3. DISK CONFIRMS IT.  L_TowerNight is the only level the deferred pass saved, and
+      re-saving it moved the file from 114 544 to 114 532 bytes: TWELVE BYTES SMALLER.
+      Tile payload is kilobytes.  Nothing was serialised.
+
+ => THE REMAINING FAULT IS UPSTREAM OF Build(), NOT IN IT.  Build() is entered, runs the
+    generator for ~10 s per level and emits no polygons.  The open candidates, in the
+    order they must now be tested:
+      (i)  NO TILE TASKS ARE EVER CREATED.  DirtyTilesInBuildBounds (NavigationSystem.cpp:4485-4489)
+           only runs when BuildBounds.IsValid.  A build that walks the generator for ten
+           seconds and exports nothing is the signature of a generator that never
+           received a tile to rasterise, which points at the ANavMeshBoundsVolume ->
+           OnNavigationBoundsUpdated -> AddNavigationBoundsUpdateRequest chain
+           (NavMeshBoundsVolume.h:29, NavigationSystem.cpp:4261) rather than at
+           collision or walkability.
+      (ii) Tiles ARE created and rasterised but every one is filtered out.  That is the
+           walkability/area-class candidate (c), and the emptiness probe cannot tell
+           (i) from (ii): both read EMPTY.
+    The one measurement that separates them: press Build > Build Paths BY HAND in the
+    editor with L_ParkNight loaded, which uses the identical code path but reports tile
+    counts in the UI, and compare the tile count against zero.  If the UI also reports
+    zero tiles, the tile TASKS are the problem and no amount of collision or slope work
+    will help.
+
 
 -------------------------------------------------------------------------------
 This session.  Nothing assumed; several obvious names are absent or renamed
@@ -634,8 +704,23 @@ FAULT_INJECT = ""
 # wasted.
 # ============================================================================================
 USE_DEFERRED_BUILD = True
-DEFERRED_MAX_WAIT_S = 90.0     # give up waiting for the AsyncLoadLock after this long
-DEFERRED_TICK_BUDGET = 0.25    # seconds of engine time budgeted per Slate post-tick
+# WALL CLOCK, not tick-counted.  See DEFERRED_TICK_BUDGET below for why the old
+# accounting could not work: the Slate delta handed to the post-tick callback is the
+# time since the previous Slate tick, and the previous Slate tick is the ONE that ran
+# this entire synchronous phase -- tens of seconds of level loading and measuring.  The
+# first post-tick delta is therefore enormous, so both the deadline AND the reported
+# "engine time so far" are measured with time.time() across ticks instead.  time.time()
+# is safe here in a way time.sleep() is not: it does not block the game thread, so the
+# core ticker keeps advancing and the AsyncLoadLock keeps being able to clear.
+#
+# 240 s, raised from 90 s on 2026-09-29.  RegisterDelayedUnlock
+# (NavigationSystem.cpp:5981-6004) needs 16 core-ticker frames AND 2.0 s of accumulated
+# DeltaTime AND FAssetCompilingManager::Get().GetNumRemainingAssets() == 0.  A cold
+# editor start on this project compiles DSOs and shaders first, so the third condition
+# can take minutes to satisfy.  Under-budgeting this does not fail loudly -- it fails by
+# printing "gave up" and baking nothing, which is a wasted session.
+DEFERRED_MAX_WAIT_S = 240.0
+DEFERRED_TICK_BUDGET = 0.25    # fallback delta only; see DEFERRED_MAX_WAIT_S
 DEFERRED_SAVE_ON_SUCCESS = True
 
 # A level is saved ONLY after a real bake has been proven on it.  See the docstring: the
@@ -2576,24 +2661,39 @@ def force_build(api, name):
 # ============================================================================================
 
 _DEFERRED = {"armed": False, "queue": [], "waited": 0.0, "index": 0,
-             "handle": None, "finished": False, "rows": [], "api": None}
+             "handle": None, "finished": False, "rows": [], "api": None,
+             "t0": None, "delta": 0.0, "ticks": 0, "keepalive": False}
 
 
-def _deferred_tick():
-    """ZERO-ARGUMENT entry point registered with register_slate_post_tick_callback.
+def _deferred_tick(delta=0.0):
+    """ONE-ARGUMENT entry point registered with register_slate_post_tick_callback.
 
-    THE SIGNATURE IS NOT OPTIONAL.  PySlate.cpp's method table declares
-        "register_slate_post_tick_callback(callable: Union[Callable[[float], None],
-         DelegateBase]) -> object"
-    -- the delegate is TDelegate<void(float)>, so the callable is invoked with the Slate
-    delta as its single argument.  Registering a function that takes a dict would feed
-    that dict a float and die on the first tick, which is exactly the kind of failure
-    that only shows up after the script has returned.  Hence the state dict: `api` is
-    stashed in _DEFERRED and this wrapper takes nothing.
+    THE SIGNATURE IS NOT OPTIONAL, AND THE FIRST VERSION OF THIS FUNCTION HAD IT
+    WRONG.  The file's own docstring claimed the delegate hands the callback the Slate
+    delta and then defined `_deferred_tick()` with NO parameters -- which PySlate
+    satisfies with a TypeError on the very first tick:
+
+        PythonScriptPlugin/Private/PySlate.cpp:39-42
+            FPyObjectPtr PyArgs = FPyObjectPtr::StealReference(PyTuple_New(1));
+            PyTuple_SetItem(PyArgs, 0, PyConversion::Pythonize(InDeltaTime));
+            FPyObjectPtr Result = ... PyObject_CallObject(PyCallable.Get().GetPtr(), PyArgs);
+
+    PyTuple_New(1) unconditionally: the callable is ALWAYS invoked with exactly one
+    float.  A zero-parameter function therefore raises
+    "TypeError: _deferred_tick() takes 0 positional arguments but 1 was given",
+    PyUtil::LogPythonError() swallows it, and the deferred bake simply never runs --
+    with no traceback in the RESULT block, because the exception never reaches _tick.
+    `delta` now has a default so the function is also callable by hand from the console
+    while iterating on this, but the engine always passes it.
+
+    State lives in the module-level dict rather than in a closure so this stays a plain
+    module-scope function, which is what PySlate holds a reference to.
     """
     d = _DEFERRED
     if d["finished"] or d["armed"] is False:
         return
+    d["delta"] = float(delta)
+    d["ticks"] += 1
     try:
         _deferred_step(d["api"])
     except Exception:
@@ -2602,6 +2702,42 @@ def _deferred_tick():
         d["finished"] = True
     if d["finished"]:
         _deferred_finish(d["api"])
+
+
+def _deferred_elapsed():
+    """Wall-clock seconds since the deferred pass was armed."""
+    if _DEFERRED.get("t0") is None:
+        return 0.0
+    return max(0.0, time.time() - _DEFERRED["t0"])
+
+
+def live_world(api, where="", why=""):
+    """get_editor_world() plus a LIVENESS PROOF, so a dead UWorld can never be passed on.
+
+    The engine reports a freed UObject only when something tries to nativize it, at the
+    call site, as a TypeError whose innermost line reads "ObjectInstance is null!".  By
+    that point the reader is three frames deep in a stack trace and has no reason to
+    suspect the world.  Round-tripping it here turns that into a named failure at the
+    line that caused it.
+
+    The probe is get_name(), the cheapest call that still forces the wrapper to resolve
+    its UObject; it does not touch the nav system, so it cannot change what is measured.
+    """
+    world = get_editor_world(api)
+    try:
+        world.get_name()
+    except Exception as exc:
+        raise NavFixError(
+            "the editor UWorld is DEAD at %s%s: %s: %s.  load_level() replaces the "
+            "UWorld (UEditorEngine::LoadMap destroys and recreates it), so any "
+            "unreal.World wrapper captured before the reload points at freed memory.  "
+            "Everything downstream -- the console command, the lock probe and the "
+            "emptiness origins -- would fail with 'ObjectInstance is null!', which reads "
+            "like a broken navmesh and is not one.  Level NOT baked, NOT saved."
+            % (where, (" (" + why + ")") if why else "",
+               type(exc).__name__, exc))
+    return world
+
 
 
 def _deferred_reload_level(api, name):
@@ -2616,12 +2752,12 @@ def _deferred_reload_level(api, name):
 
 def _deferred_step(api):
     d = _DEFERRED
-    d["waited"] += DEFERRED_TICK_BUDGET
+    d["waited"] = _deferred_elapsed()
     if d["waited"] > DEFERRED_MAX_WAIT_S:
-        say("  [deferred] gave up after %.0f s of engine time waiting for "
+        say("  [deferred] gave up after %.0f s of WALL CLOCK waiting for "
             "ENavigationBuildLock::AsyncLoadLock to clear.  The editor keeps the lock "
             "while FAssetCompilingManager still has assets compiling "
-            "(NavigationSystem.cpp:5991) -- let the editor settle, then re-run.  "
+            "(NavigationSystem.cpp:5989) -- let the editor settle, then re-run.  "
             "NOTHING WAS SAVED for %d level(s)." % (d["waited"], len(d["queue"])))
         d["finished"] = True
         return
@@ -2639,9 +2775,32 @@ def _deferred_step(api):
     name = d["queue"][d["index"]]
     d["index"] += 1
     say("")
-    say("  [deferred] === %s ===  (engine time so far %.1f s)" % (name, d["waited"]))
+    say("  [deferred] === %s ===  (wall clock %.1f s since the pass was armed, "
+        "tick #%d, last Slate delta %.3f s)"
+        % (name, d["waited"], d["ticks"], d["delta"]))
     if not _deferred_reload_level(api, name):
         return
+
+    # ---------------------------------------------------------------------------------
+    # RE-FETCH THE WORLD AFTER load_level.  THIS IS NOT DEFENSIVE CODING; IT IS THE FIX
+    # FOR AN EXCEPTION THAT KILLED THE FIRST REAL RUN OF THIS PASS.
+    #
+    # UEditorEngine::LoadMap, which LevelEditorSubsystem::LoadLevel
+    # (LevelEditorSubsystem.h:166-167) drives, DESTROYS the current UWorld and creates a
+    # new one.  The `unreal.World` wrapper fetched above the reload therefore refers to a
+    # FREED UObject, and passing it to any UFUNCTION that wants a UObject* raises
+    #     TypeError: NativizeObject: Cannot nativize 'World' as 'Object'
+    #       Exception: World: Internal Error - ObjectInstance is null!
+    # which is what the 2026-09-29 10:19 run logged for is_navigation_being_built_or_locked,
+    # for execute_console_command, and for all five emptiness origins.  The bake never
+    # happened because the console command could not be issued -- and every one of those
+    # three failures reads like "the navmesh is broken" rather than "you passed a dead
+    # pointer", which is exactly how this project got three wrong root causes in a row.
+    #
+    # live_world() re-fetches and PROVES liveness, because get_editor_world() returning a
+    # stale wrapper is itself not an error -- the error only surfaces at the call site.
+    # ---------------------------------------------------------------------------------
+    world = live_world(api, name, "after the level reload")
 
     # PHASE 1 NEVER SAVED, WHICH MEANS THE TRANSFORM IS NOT ON DISK.  Re-applying it
     # here is not optional bookkeeping: without it the deferred pass would reload the
@@ -2683,6 +2842,18 @@ def _deferred_step(api):
     # returned at NavigationSystem.cpp:4460".  The sound receipt is POLYGONS, measured
     # immediately below.  So the flag is used only as a pre-condition, and the bake is
     # believed or disbelieved on the evidence of diagnose_level().
+    # THE PRE-BAKE EMPTINESS PROBE.  Without it, a NON-EMPTY reading after the bake is
+    # ambiguous in exactly the way this lane has been wrong three times: L_TowerNight
+    # already deserialises 11 tiles out of its .umap, so a post-bake NON-EMPTY could be
+    # a STALE bake sitting in memory rather than work this pass just did.  Measuring
+    # before and after makes the two cases separable, and only the EMPTY -> NON-EMPTY
+    # transition is proof that THIS call generated polygons.
+    say("")
+    say("  [deferred] TILE PROBE (before) -- 5 origins, %.0f cm radius.  This is the "
+        "baseline the post-bake probe is compared against; see _deferred_finish."
+        % EMPTINESS_RADIUS_CM)
+    pre_emptiness = navmesh_emptiness(api, world, navmesh, geom[0], geom[1])
+
     pre = nav_locked(api, world)
     api["console"](world, "RebuildNavigation")
     time.sleep(0.5)
@@ -2720,10 +2891,28 @@ def _deferred_step(api):
     results, r0, anyr, total = verify_level(api, name, navmesh, actors, geom[0], geom[1])
     diag = diagnose_level(api, name, navmesh, actors, geom[0], geom[1], baked=True)
     diag["rung0"] = "%d/%d" % (r0, total)
+    diag["pre_emptiness"] = pre_emptiness
+    diag["tile_proof"] = tile_proof(pre_emptiness, diag.get("emptiness"))
+    say("")
+    say("  [deferred] TILE PROOF  before=%s -> after=%s  ==>  %s"
+        % (pre_emptiness, diag.get("emptiness"), diag["tile_proof"]))
     d["rows"].append((name, r0, anyr, total, diag))
-    if total and r0 > 0:
-        say("  [deferred] %s: rung0 %d/%d, any-rung %d/%d  -- THE BAKE IS REAL."
-            % (name, r0, total, anyr, total))
+    # The save gate.  It used to be `total and r0 > 0`, which throws away a REAL bake on
+    # any level whose polygons exist but sit further than ThreatSpawnNavSnapRadius from
+    # Grandpa's placed point: the navmesh in memory is good, the rung-0 test is not, and
+    # the level is left unbaked on disk so the next session inherits the same stale
+    # .umap.  The harm this gate exists to prevent is a SILENTLY EMPTY navmesh being
+    # written over a level, and an EMPTY -> NON-EMPTY transition rules that out by
+    # construction: there are reachable polygons at the moment we serialise.
+    bake_proven = ((total and r0 > 0) or
+                   (pre_emptiness == "EMPTY" and diag.get("emptiness") == "NON-EMPTY"))
+    if bake_proven:
+        why = ("rung0 %d/%d" % (r0, total)) if (total and r0 > 0) else \
+              ("rung0 0/%d but the tile transition EMPTY -> NON-EMPTY proves Build() "
+               "rasterised, so the in-memory navmesh is NOT the silent-empty state this "
+               "gate guards against" % total)
+        say("  [deferred] %s: rung0 %d/%d, any-rung %d/%d  -- BAKE REAL (%s)."
+            % (name, r0, total, anyr, total, why))
         if DEFERRED_SAVE_ON_SUCCESS:
             if api["save_level"]():
                 say("  [deferred] %s saved WITH a real bake.  This is the first time in "
@@ -2753,15 +2942,19 @@ def _deferred_finish(api):
     say("")
     say("=" * 78)
     say("DEFERRED BAKE -- RESULT")
+    say("  wall clock %.1f s, %d Slate post-tick(s), keep-alive %s"
+        % (_deferred_elapsed(), _DEFERRED.get("ticks", 0),
+           "ON" if _DEFERRED.get("keepalive") else "OFF"))
     if not d["rows"]:
         say("  no level was baked.  See the failures above.")
-    say("  %-16s %-9s %-13s %-11s %s"
-        % ("level", "rung0", "emptiness", "first hit", "surviving candidate"))
+    say("  %-16s %-9s %-26s %-11s %s"
+        % ("level", "rung0", "tiles before->after", "first hit", "surviving candidate"))
     for row in d["rows"]:
         name, r0, anyr, total, diag = row
-        say("  %-16s %-9s %-13s %-11s %s"
+        say("  %-16s %-9s %-26s %-11s %s"
             % (name, "%d/%d" % (r0, total),
-               diag.get("emptiness", "?"),
+               "%s -> %s" % (diag.get("pre_emptiness", "?"),
+                             diag.get("emptiness", "?")),
                diag.get("first_hit_label", "-"),
                diag.get("candidate", "?")))
     say("")
@@ -2818,6 +3011,53 @@ def arm_deferred_build(api, summary):
              "entry is in PythonScriptPlugin/Private/PySlate.cpp.  Nothing was saved; "
              "use the editor's Build Paths instead.")
         return None
+
+    # ---------------------------------------------------------------------------------
+    # KEEP-ALIVE.  MANDATORY, AND ITS ABSENCE IS SILENT.
+    #
+    # -ExecutePythonScript= runs the script INSIDE FExecuterTickable::Tick
+    # (EditorPythonExecuter.cpp:90-94).  On the NEXT tick the tickable finds bIsRunning
+    # still true and asks whether the script wanted to stay alive
+    # (EditorPythonExecuter.cpp:71-78):
+    #     if (bIsRunning) {
+    #         if (!UEditorPythonScriptingLibrary::GetKeepPythonScriptAlive()) {
+    #             RequestExit();  return;
+    #         }
+    #     }
+    # and RequestExit defers QUIT_EDITOR to the engine (:119-127).  That next tick lands
+    # long before RegisterDelayedUnlock's 16 frames + 2.0 s of DeltaTime
+    # (NavigationSystem.cpp:5981-6004) can elapse, so an editor launched with only
+    # -ExecutePythonScript= quits BEFORE the deferred bake can run -- silently, with no
+    # error anywhere, because the callback is unregistered when the process dies.
+    # A previous lane hit exactly this.  Nothing below works without this call.
+    # ---------------------------------------------------------------------------------
+    eps = None
+    eps_name = ""
+    for attr in ("EditorPythonScripting", "EditorPythonScriptingLibrary"):
+        eps = getattr(U, attr, None)
+        if eps is not None:
+            eps_name = attr
+            break
+    if eps is None or not hasattr(eps, "set_keep_python_script_alive"):
+        fail("unreal.EditorPythonScripting.set_keep_python_script_alive is unavailable "
+             "(looked for EditorPythonScripting / EditorPythonScriptingLibrary), so the "
+             "editor WILL fire QUIT_EDITOR on the tick after this script returns "
+             "(EditorPythonExecuter.cpp:71-78) and the deferred bake will never run.  The "
+             "deferred pass is DISARMED rather than armed into a process that is already "
+             "closing.  NOTHING WAS SAVED.  Re-run with the Python editor scripting "
+             "plugin enabled.")
+        return None
+    eps.set_keep_python_script_alive(True)
+    _DEFERRED["keepalive"] = True
+    say("")
+    say("  KEEP-ALIVE SET  unreal.%s.set_keep_python_script_alive(True) -- the editor "
+        "will NOT fire QUIT_EDITOR when this script returns "
+        "(EditorPythonExecuter.cpp:71-78 -> :125 HandleDeferCommand(\"QUIT_EDITOR\"))."
+        % eps_name)
+    say("  >>> WHOLE PROCESS.  -ExecutePythonScript= is a COMMAND-LINE flag: the editor "
+        "stays open for the deferred pass and then waits for a human.  Kill it yourself "
+        "once 'DEFERRED BAKE -- RESULT' is in the log, or it will sit there forever.")
+
     d = _DEFERRED
     d["armed"] = True
     d["finished"] = False
@@ -2825,6 +3065,8 @@ def arm_deferred_build(api, summary):
     d["plans"] = dict((p["level"], p) for p in summary)
     d["index"] = 0
     d["waited"] = 0.0
+    d["t0"] = time.time()
+    d["ticks"] = 0
     d["rows"] = []
     d["api"] = api
     d["handle"] = reg(_deferred_tick)
@@ -3052,6 +3294,7 @@ def navmesh_emptiness(api, world, navmesh, g_lo, g_hi):
         ("corner++", (g_hi[0], g_hi[1], (g_lo[2] + g_hi[2]) * 0.5)),
     ]
     hits, errs, shapes = [], [], set()
+    raised = 0
     for label, o in origins:
         try:
             r = probe(world, V(o[0], o[1], o[2]), float(EMPTINESS_RADIUS_CM), navmesh, None)
@@ -3059,19 +3302,62 @@ def navmesh_emptiness(api, world, navmesh, g_lo, g_hi):
             shapes.add(shape)
             (hits if got else errs).append(label)
         except Exception as exc:
+            raised += 1
             errs.append("%s:EXC(%s)" % (label, type(exc).__name__))
     say("  Q2 EMPTINESS  return shape(s): %s" % (", ".join(sorted(shapes)) or "none"))
+
+    # EVERY ORIGIN RAISING IS NOT "EMPTY".  It is the probe never having run, and the two
+    # are separated by exactly the distinction this lane exists to protect: the 10:19 run
+    # printed "Q2 EMPTINESS EMPTY 0 of 5 origins ... (centre:EXC(TypeError), ...)" -- a
+    # sentence that reads as a measurement of the navmesh and is in fact a TypeError
+    # five times over, because the world wrapper had been freed by the level reload.  An
+    # EMPTY verdict must mean "the engine answered, and the answer was no".
     if hits:
         say("  Q2 EMPTINESS  NON-EMPTY  %d of %d origins returned navigable space "
             "within %.0f cm: %s" % (len(hits), len(origins), EMPTINESS_RADIUS_CM,
                                     ", ".join(hits)))
         return "NON-EMPTY"
+    if raised == len(origins):
+        say("  Q2 EMPTINESS  UNVERIFIABLE  all %d origins RAISED (%s).  The engine did "
+            "not answer at all, so this is NOT a finding about the navmesh -- most often "
+            "it is a dead UWorld wrapper after load_level.  No EMPTY verdict is claimed."
+            % (len(origins), ", ".join(errs)))
+        return "UNVERIFIABLE (all origins raised)"
     say("  Q2 EMPTINESS  EMPTY  0 of %d origins returned navigable space within "
         "%.0f cm (%s).  The navmesh has NO POLYGONS AT ALL under this geometry, so the "
         "failure is in the EXPORT chain -- collision reaching Recast -- and NOT in "
         "walkability, which cannot filter a polygon that was never rasterised."
         % (len(origins), EMPTINESS_RADIUS_CM, ", ".join(errs) or "no origins answered"))
     return "EMPTY"
+
+
+def tile_proof(before, after):
+    """Q0.  Turn a (before, after) emptiness pair into the ONLY sentence that counts.
+
+    The log line "UNavigationSystemV1::Build started..." is not a receipt -- it printed
+    four times in the session that baked nothing
+    (NightWithGrandpa-backup-2026.09.29-02.56.16.log:3283-3285 and three siblings).
+    Neither is a post-bake NON-EMPTY on its own, because L_TowerNight already
+    deserialises tiles out of its .umap and would read NON-EMPTY with no bake at all.
+
+    What is a receipt is the TRANSITION: an EMPTY navmesh that is NON-EMPTY after
+    RebuildNavigation can only have become that way because Build() rasterised
+    something.  This function exists so that distinction is printed, not inferred.
+    """
+    if before == "EMPTY" and after == "NON-EMPTY":
+        return ("POLYGONS APPEARED DURING THIS BAKE -- Build() really did rasterise; "
+                "this is a receipt")
+    if before == "EMPTY" and after == "EMPTY":
+        return ("NO CHANGE: still EMPTY after a bake that ran -- the geometry never "
+                "reached Recast")
+    if before == "NON-EMPTY" and after == "NON-EMPTY":
+        return ("POLYGONS PRESENT BOTH BEFORE AND AFTER: the level arrived with tiles "
+                "(stale bake deserialised out of the .umap, or an earlier pass).  "
+                "Non-empty, but NOT proof that THIS call did the work")
+    if str(before).startswith(("UNVERIFIABLE", "ERROR")) or \
+       str(after).startswith(("UNVERIFIABLE", "ERROR")):
+        return "NOT PROVEN: an emptiness probe did not answer"
+    return "%s -> %s (unclassified)" % (before, after)
 
 
 def extent_sweep(api, world, navmesh, point, label):
@@ -3190,11 +3476,18 @@ def verdict_for(name, diag):
     if first > SNAP_LADDER_CM[0]:
         diag["candidate"] = "COVERAGE or QUERY EXTENT"
         diag["fixed"] = False
+        # "Not saved" used to be hardcoded here, and it was WRONG for exactly the level
+        # this branch describes.  The deferred pass saves on `rung0 > 0 OR an
+        # EMPTY -> NON-EMPTY tile transition` (_deferred_step), both of which can hold
+        # while first_hit > 200 cm, so a level can be BAKED AND SAVED and still land
+        # here.  Stating the gate instead of a conclusion keeps the verdict line from
+        # contradicting the save line printed a few lines above it.
         return ("  VERDICT %-16s BAKE RAN, POLYGONS EXIST, first hit at %.0f cm > the "
                 "%.0f cm the C++ queries (GrandpaNightGameMode.cpp:369) -> not a "
                 "collision problem and not a walkability problem: the polygon is simply "
                 "not within ThreatSpawnNavSnapRadius.  Either the volume does not cover "
-                "this point or the C++ ladder is too short.  Not saved."
+                "this point or the C++ ladder is too short.  SAVE GATE: rung0 > 0 or an "
+                "EMPTY -> NON-EMPTY tile transition (see _deferred_step)."
                 % (name, first, SNAP_LADDER_CM[0]))
 
     diag["candidate"] = "NONE -- navmesh is correct here"

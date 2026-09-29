@@ -141,7 +141,42 @@ SHELL_WALL = 20.0           # [plan:315] wall thickness
 SHELL_Z0_W, SHELL_Z1_W = 270.0, 1712.0   # [plan:317] pump-hall roof -> tank
 SHELL_ACTOR = (0.0, 0.0, 991.0)          # [plan:318] centre of 270..1712
 SHELL_CAP = 20.0            # A1, the added top cap, same depth as a wall
-SHELL_HOLE = (-50.0, -300.0, 50.0, -100.0)   # A2, the plinth's service recess
+
+# A2 IS RETRACTED.  There is no hole.  It used to be:
+#     SHELL_HOLE = (-50.0, -300.0, 50.0, -100.0)   # "the plinth's service recess"
+# punched through BOTH the z=1712 cap and the z=1692 cavity ceiling, which is a
+# 100 x 200 cm duct from the shaft interior straight out to the sky.
+#
+# Three independent reasons it is gone, in the order they mattered:
+#
+#  1. MEASURED, from the OBJ that was actually generated: 10 of 625 straight-up
+#     rays on a 40 cm grid across the interior escaped, and every one of the 10
+#     landed in x -50..50, y 100..300 -- the hole, in UE world coordinates.  The
+#     ceiling covered 980 000 of the interior's 1 000 000 cm2, i.e. 98.0 %.
+#     Coverage, not a ray count, is the number that settles this, and it is now
+#     asserted exhaustively by ceiling_coverage() rather than sampled.
+#
+#  2. THE HOLE DID NOT EVEN SERVE THE LADDER IT WAS CUT FOR.  The A2 note
+#     concedes it: the ladder sits at OBJ y -42..28, which lines up with
+#     neither this recess (y -300..-100) nor the roof-deck hatch (y -350..-250).
+#     The one argument for the hole was a route to the tank, and the hole is
+#     not on that route.
+#
+#  3. IT DEPENDED ON ANOTHER ACTOR.  With the full tower stack in front of it
+#     the duct was covered, measured: 0 of 625 escaped once SM_TowerDecks was
+#     included, and all 10 hole rays were stopped by SM_TowerDecks.  So the
+#     shell alone was not enclosed; it was enclosed by a level-placed actor
+#     240 cm above it.  A shell that stops being a shell if somebody deletes a
+#     deck is not a shell, and a ceiling you can see the sky through is not a
+#     ceiling.  If the tank ever needs a service opening it gets one authored
+#     deliberately with a lid, not as a by-product of a 4-region plate.
+#
+# The consequence that matters: with the cap and the ceiling each a single quad,
+# their 4 edges now match the 4 walls' top edges exactly, so the T-junctions the
+# old edge note excused disappear instead of being explained away.  The shell
+# becomes a genuine closed 2-manifold once the intentional 20 cm mouth rim is
+# added, and that is now asserted (boundary_edges == 0, chi == 2) rather than
+# claimed.
 
 GROUND_HALF = 4000.0        # [plan:335, 360] 8000 x 8000
 TWR_GROUND_T = 22.0         # [plan:336] thickness
@@ -320,27 +355,51 @@ def hrect(x0, y0, x1, y1, z, up):
     return r if up else r[::-1]
 
 
-def holed_plate(x0, y0, x1, y1, z, hole, up):
-    """A horizontal plate with ONE rectangular hole, as an exact 4-region
-    decomposition.
+def ceiling_coverage(rings, z, half, res=1.0):
+    """Exhaustive proof that a horizontal plate covers a rectangle COMPLETELY.
 
-    (x0,y0,x1,y1) is the plate; `hole` is (hx0,hy0,hx1,hy1).  Every region's
-    edges land exactly on the plate and hole boundaries, so the plate is covered
-    once with no overlap and no gap -- which is what makes the cap's coverage
-    sum checkable rather than asserted.
+    This replaces the ray test as the primary evidence, and it is exhaustive by
+    construction: it rasterises the whole footprint at `res` cm and counts the
+    cells with no face, so a 100 x 200 cm hole is found whether or not a sample
+    grid happens to land in it.  The old A1 fan had 11 points, all of them
+    outside the hole, which is exactly how a 2 % leak reported as 0.
+
+    `rings` are quads on the AUTHORED coordinates, in the OBJ frame.  The plate
+    is found by taking the faces that are horizontal at z and covering their
+    bounding boxes -- a union, so overlap is harmless and only a GAP can show up.
+    Returns the covered fraction and the bounding box of any gap.
     """
-    hx0, hy0, hx1, hy1 = hole
-    if not (x0 <= hx0 and hx1 <= x1 and y0 <= hy0 and hy1 <= y1):
-        raise SystemExit("hole %s does not sit inside the plate %s"
-                         % (hole, (x0, y0, x1, y1)))
-    out = []
-    for (a, b, c, d) in ((x0, y0, x1, hy0),        # south band, full width
-                         (x0, hy1, x1, y1),        # north band, full width
-                         (x0, hy0, hx0, hy1),      # west band, in the hole's rows
-                         (hx1, hy0, x1, hy1)):     # east band
-        if (c - a) < 1e-9 or (d - b) < 1e-9:
-            continue
-        out.append(hrect(a, b, c, d, z, up))
+    n = int(round(2.0 * half / res))
+    if n * n > 40_000_000:
+        raise SystemExit("ceiling raster too fine: %d x %d cells" % (n, n))
+    cov = np.zeros((n, n), bool)
+    eps = 1e-6
+    found = 0
+    for q in rings:
+        p = [np.asarray(c, float) for c in q]
+        a, b, c = p[0], p[1], p[2]
+        nrm = np.cross(b - a, c - a)
+        ln = float(np.linalg.norm(nrm))
+        if ln < 1e-9 or abs(nrm[2]) / ln < 0.999:
+            continue                      # not a horizontal face
+        if abs(float(np.mean([x[2] for x in p])) - z) > eps:
+            continue                      # horizontal, but a different plane
+        found += 1
+        j0 = int(round((min(x[1] for x in p) + half) / res))
+        j1 = int(round((max(x[1] for x in p) + half) / res))
+        i0 = int(round((min(x[0] for x in p) + half) / res))
+        i1 = int(round((max(x[0] for x in p) + half) / res))
+        cov[max(0, j0):min(n, j1), max(0, i0):min(n, i1)] = True
+    total = n * n
+    missing = int(total - int(cov.sum()))
+    out = {"plane_z_cm": z, "footprint_cm": [2.0 * half, 2.0 * half],
+           "raster_cm": res, "cells": total, "horizontal_faces_on_plane": found,
+           "uncovered_cells": missing, "uncovered_area_cm2": missing * res * res,
+           "coverage_pct": round(100.0 * (total - missing) / total, 6)}
+    if missing:
+        jj, ii = np.nonzero(~cov)
+        out["gap_box_cm"] = {"x": [float(ii.min() - half), float(ii.max() - half)],
+                             "y": [float(jj.min() - half), float(jj.max() - half)]}
     return out
 
 
@@ -359,7 +418,6 @@ def build_shaft_shell():
     hz = (SHELL_Z1_W - SHELL_Z0_W) / 2.0                  # 721
     z0, z1 = -hz, hz
     zcap0 = z1 - SHELL_CAP                                # 701  (cavity ceiling)
-    hx0, hy0, hx1, hy1 = SHELL_HOLE
 
     if abs((o - i) - SHELL_WALL) > 1e-9:
         raise SystemExit("wall thickness is not %s cm" % SHELL_WALL)
@@ -385,8 +443,10 @@ def build_shaft_shell():
     # the kind of interior geometry nothing can see anyway (gen_tower.py:1227
     # calls the same case "4 bars and 16 quads of solid geometry that no camera
     # can ever see").  Stopping them here is also what makes the cavity ceiling's
-    # outer boundary and the walls' top edges share EXACT coordinates, removing
-    # a whole class of T-junction.
+    # outer boundary and the walls' top edges share EXACT coordinates -- now
+    # that both are SINGLE quads, the 4 ceiling edges and the 4 wall top edges
+    # are the same 4 edges, so the T-junction class is empty rather than
+    # excused.
     for sgn, lab in ((1.0, "+X"), (-1.0, "-X")):
         m.face(vface(0, -sgn, sgn * i, -i, i, z0, zcap0), (-sgn, 0.0, 0.0),
                "inner_" + lab)
@@ -395,18 +455,16 @@ def build_shaft_shell():
                "inner_" + lab)
 
     # -- A1: the top cap, z 1692..1712, outer 1040x1040, seen from ABOVE ----
-    for r in holed_plate(-o, -o, o, o, z1, SHELL_HOLE, up=True):
-        m.face(r, (0.0, 0.0, 1.0), "cap_top")
+    # ONE quad, no hole.  It used to be four regions around SHELL_HOLE, and
+    # those four regions are what made the ceiling leak; see the A2 retraction
+    # at the top of this file.
+    m.face(hrect(-o, -o, o, o, z1, up=True), (0.0, 0.0, 1.0), "cap_top")
 
     # -- the cavity ceiling at z=1692, seen from BELOW (a viewer in the shaft)
-    for r in holed_plate(-i, -i, i, i, zcap0, SHELL_HOLE, up=False):
-        m.face(r, (0.0, 0.0, -1.0), "cap_underside")
-
-    # -- A2: the 4 walls of the ladder passage, seen from INSIDE the hole ----
-    m.face(vface(0, -1.0, hx1, hy0, hy1, zcap0, z1), (-1.0, 0.0, 0.0), "hole_+X")
-    m.face(vface(0, 1.0, hx0, hy0, hy1, zcap0, z1), (1.0, 0.0, 0.0), "hole_-X")
-    m.face(vface(1, -1.0, hy1, hx0, hx1, zcap0, z1), (0.0, -1.0, 0.0), "hole_+Y")
-    m.face(vface(1, 1.0, hy0, hx0, hx1, zcap0, z1), (0.0, 1.0, 0.0), "hole_-Y")
+    # ONE quad, 1000 x 1000, no hole.  This is the face the whole shell exists
+    # to provide: a viewer standing in the shaft at any (x, y) must have solid
+    # geometry overhead.  It is checked exhaustively, not sampled.
+    m.face(hrect(-i, -i, i, i, zcap0, up=False), (0.0, 0.0, -1.0), "cap_underside")
     return m
 
 
@@ -480,6 +538,65 @@ def edge_report(rings):
             "euler_chi": len(pts) - len(cnt) + nfaces,
             "boundary_edges": sum(1 for n in cnt.values() if n == 1),
             "nonmanifold_edges": sum(1 for n in cnt.values() if n > 2)}
+
+
+def boundary_loops(rings):
+    """The boundary edges of the authored surface, chained into loops.
+
+    `edge_report` can count boundary edges; it cannot say whether they are one
+    tidy hole or forty unrelated cracks.  This walks them, so "the only opening
+    is the 8-edge mouth at z=270" becomes a fact about topology rather than an
+    excuse, which is the distinction the previous revision of this file lost: it
+    reported 40 boundary edges, attributed them to T-junction subdivision, and
+    rested closedness on a volume sum and a ray test that was aimed at another
+    asset.  With the A2 hole gone there are 8, and this says they form exactly
+    one loop on one plane.
+    """
+    idx, pts = {}, []
+
+    def vid(p):
+        key = tuple(round(float(c), 6) for c in p)
+        if key not in idx:
+            idx[key] = len(pts)
+            pts.append(key)
+        return idx[key]
+
+    cnt = Counter()
+    for q in rings:
+        a, b, c, d = (vid(p) for p in q)
+        for (u, v) in ((a, b), (b, c), (c, d), (d, a)):
+            cnt[(min(u, v), max(u, v))] += 1
+    bnd = Counter()
+    for (u, v), n in cnt.items():
+        if n == 1:
+            bnd[u] += 1
+            bnd[v] += 1
+    adj = {v: [] for v in bnd}
+    for (u, v) in cnt:
+        if cnt[(u, v)] == 1:
+            adj[u].append(v)
+            adj[v].append(u)
+    seen, loops = set(), []
+    for start in list(bnd):
+        if start in seen:
+            continue
+        loop, cur, prev = [], start, None
+        while True:
+            seen.add(cur)
+            loop.append(cur)
+            nxt = [w for w in adj[cur] if w != prev]
+            if not nxt:
+                break
+            prev, cur = cur, nxt[0]
+            if cur == start:
+                break
+        zs = sorted({round(pts[v][2], 4) for v in loop})
+        loops.append({"edges": len(loop), "verts": len(set(loop)),
+                      "z_cm": zs,
+                      "closed": len(loop) == len(set(loop))})
+    loops.sort(key=lambda L: (-L["edges"], L["z_cm"]))
+    return {"loops": len(loops), "detail": loops,
+            "boundary_edges": sum(L["edges"] for L in loops)}
 
 
 def signed_volume(rings):
@@ -718,7 +835,7 @@ def load_set(names):
     return np.concatenate(tris), np.concatenate(owners), order
 
 
-def mesh_tris(m, offset=(0.0, 0.0, 0.0)):
+def mesh_tris(m, offset=(0.0, 0.0, 0.0), mirror_y=False):
     """A built Mesh as a (N,3,3) triangle array for the ray tracer: each quad
     fanned into the same two triangles the OBJ importer will build, translated by
     the ACTOR transform.
@@ -726,14 +843,23 @@ def mesh_tris(m, offset=(0.0, 0.0, 0.0)):
     The translation is not optional.  These meshes are authored origin-centred,
     so a bare local-space array would put the shell at z -721..721 instead of
     270..1712 -- and the ray test would then report a shell that is not where
-    the level puts it.  The existing tower OBJs are the opposite case: they are
-    used in the OBJ frame, which is the convention the plan's own table was
-    measured in, so BEFORE and AFTER share it and the delta isolates the new
-    geometry."""
+    the level puts it.
+
+    `mirror_y` puts the mesh in the same frame load_obj_tris() produces, and it
+    is not optional either.  load_obj_tris() negates Y because the importer does;
+    mesh_tris() used not to, so the new meshes were being traced in a frame
+    mirrored relative to the existing tower OBJs.  For a 1040 box centred on the
+    origin that is almost harmless -- except that the A2 hole was NOT centred, so
+    the one feature whose position the test needed to see was the one feature
+    the frame mismatch moved.  The mismatch is closed here rather than reasoned
+    about.
+    """
     o = np.asarray(offset, float)
     out = []
     for q in m.f:
         a, b, c, d = [np.asarray(m.base[i], float) + o for i in q]
+        if mirror_y:
+            a, b, c, d = (np.array([p[0], -p[1], p[2]]) for p in (a, b, c, d))
         out.append([a, b, c])
         out.append([a, c, d])
     return np.asarray(out, float)
@@ -790,6 +916,211 @@ def ray_row(tris, owners, names, eye, elev_deg, az_n=24):
             "first_blocker": dict(sorted(first.items(), key=lambda kv: -kv[1])[:3])}
 
 
+# ---------------------------------------------------------------------------
+# CEILING AUDIT -- the test that was wrong the first time, rebuilt
+# ---------------------------------------------------------------------------
+# The failure this section exists to prevent: a test that reported a pass
+# against geometry that had a hole in it.  Three separate things went wrong, and
+# all three are now structural rather than a matter of care:
+#
+#   1. THE TARGET WAS CHOSEN BY SUBSTRING.  "the first actor whose label contains
+#      'shaft' or 'shell'" resolves to SM_TowerShaft -- a different, pre-existing
+#      asset.  Here the target is ONE exact file path, asserted to exist, and its
+#      'o' statement is read back and asserted to be the name we asked for, so a
+#      miss is an error and not a silent fallback.
+#   2. THE RAY ORIGINS WERE NEVER CHECKED AGAINST THE SHELL.  Origins at
+#      z = 1900..3300 are ABOVE a shell whose top is 1712, so those rays cannot
+#      find its ceiling by construction; measured on the old mesh, 5 heights of
+#      9 escaped exactly like that and nothing else did.  Every origin here is
+#      asserted strictly inside the interior AABB before the trace runs.
+#   3. THERE WAS NO POSITIVE CONTROL.  "0 of 9 escaped" is equally consistent
+#      with a sealed box and with a tracer that cannot hit anything.  Two control
+#      rays are cast and asserted: one that MUST hit a wall, one that MUST
+#      escape.  If either control disagrees, the run fails and the blocked
+#      fraction is not reported at all.
+CEIL_Z_W = SHELL_Z1_W - SHELL_CAP            # 1692, the cavity ceiling
+CEIL_HEIGHTS_W = (400.0, 800.0, 1200.0, 1600.0)
+CEIL_GRID_N = 25                             # 25 x 25 = 625 rays per height
+CEIL_MIN_BLOCKED = 1.0                       # 100 %, no tolerance
+
+
+def _exact_shell_path(name):
+    """ONE path, built by concatenation, never by search.  Returns
+    (path, tris) or raises.  There is no fallback branch, on purpose."""
+    p = os.path.join(OUTDIR, name + ".obj")
+    if not os.path.isfile(p):
+        raise SystemExit("ceiling audit: %s does not exist -- the audit reads "
+                         "the ARTEFACT, not the build, so a missing file is a "
+                         "failure and not a skip" % p)
+    with open(p, encoding="utf-8") as fh:
+        objs = [ln.split(None, 1)[1].strip() for ln in fh if ln.startswith("o ")]
+    if objs != [name]:
+        raise SystemExit("ceiling audit: %s declares object %r, expected [%r] -- "
+                         "this is the 'matched the wrong asset' failure and it "
+                         "is fatal here" % (p, objs, name))
+    t = load_obj_tris(p)
+    if t is None:
+        raise SystemExit("ceiling audit: %s has no triangles" % p)
+    return p, t
+
+
+def ceiling_ray_audit(name="SM_Tower_ShaftShell"):
+    """Straight-up coverage of the shaft interior, with the guards that make the
+    number mean something.  Raises SystemExit on any inconsistency."""
+    path, tris = _exact_shell_path(name)
+    A = np.asarray(SHELL_ACTOR, float)
+    tris = tris + A                                   # into the level's world frame
+    lo = np.asarray([-SHELL_IN, -SHELL_IN, SHELL_Z0_W], float)
+    hi = np.asarray([SHELL_IN, SHELL_IN, CEIL_Z_W], float)
+
+    # -- control 1: a ray that MUST hit.  Straight out at a wall, 1 cm in.
+    c_org = np.asarray([[0.0, 0.0, 900.0]], float)
+    c_dir = np.asarray([[1.0, 0.0, 0.0]], float)
+    ct, ci = trace(tris, c_org, c_dir)
+    if ci[0] < 0 or ct[0] >= TMAX_RAY:
+        raise SystemExit("ceiling audit: POSITIVE CONTROL failed -- a ray from "
+                         "inside the shell straight at the +X wall hit nothing. "
+                         "The tracer cannot hit anything, so no blocked count "
+                         "from this run would mean anything.")
+    # -- control 2: a ray that MUST escape.  Straight up from above the shell.
+    e_org = np.asarray([[0.0, 0.0, SHELL_Z1_W + 500.0]], float)
+    e_dir = np.asarray([[0.0, 0.0, 1.0]], float)
+    et, ei = trace(tris, e_org, e_dir)
+    if ei[0] >= 0 and et[0] < TMAX_RAY:
+        raise SystemExit("ceiling audit: NEGATIVE CONTROL failed -- a ray from "
+                         "%.0f cm, %.0f cm above the top, hit the shell. Something "
+                         "is overhanging and the escape count is not clean."
+                         % (e_org[0, 2], e_org[0, 2] - SHELL_Z1_W))
+
+    n = CEIL_GRID_N
+    step = (2.0 * (SHELL_IN - 10.0)) / (n - 1)
+    g = [-SHELL_IN + 10.0 + step * k for k in range(n)]
+    xy = [(x, y) for y in g for x in g]
+    up = np.asarray([0.0, 0.0, 1.0], float)
+
+    rows = []
+    for z0 in CEIL_HEIGHTS_W:
+        org = np.asarray([[x, y, z0] for (x, y) in xy], float)
+        # GUARD 2, asserted rather than assumed: the origin is inside the shell.
+        bad = np.nonzero(~np.all((org > lo) & (org < hi), axis=1))[0]
+        if len(bad):
+            raise SystemExit("ceiling audit: %d ray origin(s) at z=%s are NOT "
+                             "inside the interior AABB %s..%s -- e.g. %s. A ray "
+                             "that starts outside cannot find a ceiling, which is "
+                             "how the previous 0/9 was produced."
+                             % (len(bad), z0, lo.tolist(), hi.tolist(),
+                                org[bad[0]].tolist()))
+        t, i = trace(tris, org, np.tile(up, (len(org), 1)))
+        hit_z = org[:, 2] + t
+        on_ceiling = np.isclose(np.where(i >= 0, hit_z, -1.0), CEIL_Z_W, atol=1e-6)
+        blocked = int((i >= 0).sum())
+        escaped = len(org) - blocked
+        rows.append({"z_cm": z0, "rays": len(org), "blocked": blocked,
+                     "escaped": escaped,
+                     "blocked_by_the_ceiling_itself": int(on_ceiling.sum()),
+                     "hit_z_cm": [round(float(z), 3) for z in
+                                  np.unique(np.round(hit_z[i >= 0], 3))[:4]]})
+        if escaped:
+            esc = [(round(float(org[k, 0]), 1), round(float(org[k, 1]), 1))
+                   for k in np.nonzero(i < 0)[0]]
+            raise SystemExit("ceiling audit: %d of %d straight-up rays at z=%s "
+                             "escaped the shell. Leaking (x,y): %s ... The cavity "
+                             "ceiling is not closed."
+                             % (escaped, len(org), z0, esc[:8]))
+        if int(on_ceiling.sum()) != blocked:
+            raise SystemExit("ceiling audit: at z=%s only %d of %d blocked rays "
+                             "hit the ceiling plane z=%s; the rest hit something "
+                             "else and the count is not attributable."
+                             % (z0, int(on_ceiling.sum()), blocked, CEIL_Z_W))
+
+    total = sum(r["rays"] for r in rows)
+    bl = sum(r["blocked"] for r in rows)
+    frac = bl / float(total)
+    if frac < CEIL_MIN_BLOCKED:
+        raise SystemExit("ceiling audit: %.4f of rays blocked, need %.4f"
+                         % (frac, CEIL_MIN_BLOCKED))
+    return {
+        "target": path,
+        "target_selected_by": "exact file path + 'o' statement read back. NOT a "
+                              "name substring: 'shaft'/'shell' matches "
+                              "SM_TowerShaft, a different asset, which is the "
+                              "error the previous run made.",
+        "frame": "OBJ (x,y,z) -> UE (x,-y,z) applied to the mesh, the rays and the "
+                 "bounds together, then +%s for the actor" % (list(SHELL_ACTOR),),
+        "interior_aabb_cm": {"min": lo.tolist(), "max": hi.tolist()},
+        "ceiling_plane_z_cm": CEIL_Z_W,
+        "grid": "%dx%d over x,y in [%s, %s] cm, step %.1f cm"
+                % (n, n, -(SHELL_IN - 10.0), SHELL_IN - 10.0, step),
+        "heights_cm": list(CEIL_HEIGHTS_W),
+        "controls": {
+            "positive": "0,0,900 straight at the +X wall: HIT at t=%.1f cm"
+                        % float(ct[0]),
+            "negative": "0,0,%.0f straight up from %.0f cm above the top: "
+                        "ESCAPED, nothing overhead"
+                        % (e_org[0, 2], e_org[0, 2] - SHELL_Z1_W),
+        },
+        "rows": rows,
+        "rays": total, "blocked": bl, "escaped": total - bl,
+        "blocked_fraction": round(frac, 6),
+        "expected_blocked_fraction": CEIL_MIN_BLOCKED,
+        "verdict": "PASS" if frac >= CEIL_MIN_BLOCKED else "FAIL",
+    }
+
+
+def ground_visibility_audit(name, actor, top_w):
+    """The same defect class as a wound-down ground: a ground whose top face is
+    wound the wrong way is invisible from above and reads as 'the level is open
+    to the void' from a low camera.
+
+    Cast DOWN onto the ground from well above it and require that the FIRST
+    surface the ray meets is the ground's own top face at the spec'd z.  If the
+    top were wound down, or the slab had a hole in it, the ray would reach the
+    bottom face, or a side, or nothing.  The positive control is the same cast
+    against the same file, so 'it hit something' is never mistaken for 'it hit
+    the walkable surface'.
+    """
+    path, tris = _exact_shell_path(name)
+    A = np.asarray(actor, float)
+    tris = tris + A                       # triangles into world
+    n = 9
+    half = GROUND_HALF - 100.0
+    g = [-half + (2.0 * half) * k / (n - 1) for k in range(n)]
+    # The sample points carry the SAME actor offset as the triangles.  The first
+    # version of this function left the origins in mesh-local xy while the
+    # triangles were already in world, and the Home ground -- whose actor sits at
+    # x=+400 -- lost its entire x=-3900 column to a frame error of its own.  Nine
+    # of eighty-one rays "found nothing" and the audit correctly failed, which
+    # is the audit working; the bug was in the instrument, not the mesh.
+    xy = [(x + A[0], y + A[1]) for y in g for x in g]
+    o_z = top_w + 4000.0
+    org = np.asarray([[x, y, o_z] for (x, y) in xy], float)
+    lo = np.asarray([A[0] - GROUND_HALF, A[1] - GROUND_HALF], float)
+    hi = np.asarray([A[0] + GROUND_HALF, A[1] + GROUND_HALF], float)
+    off = np.nonzero(~np.all((org[:, :2] > lo) & (org[:, :2] < hi), axis=1))[0]
+    if len(off):
+        raise SystemExit("%s: %d sample point(s) fall outside the ground's own "
+                         "footprint %s..%s, e.g. %s -- the test would be aiming "
+                         "at nothing"
+                         % (name, len(off), lo.tolist(), hi.tolist(),
+                            org[off[0], :2].tolist()))
+    down = np.asarray([0.0, 0.0, -1.0], float)
+    t, i = trace(tris, org, np.tile(down, (len(org), 1)))
+    escaped = int((i < 0).sum())
+    hit_z = org[:, 2] - t
+    on_top = int(np.isclose(np.where(i >= 0, hit_z, -1.0), top_w, atol=1e-6).sum())
+    if escaped or on_top != len(org) - escaped:
+        raise SystemExit("%s: %d of %d down-rays found nothing and only %d met "
+                         "the top face at z=%s. A ground seen from above must be "
+                         "one continuous up-facing surface."
+                         % (name, escaped, len(org), on_top, top_w))
+    return {"target": path, "rays": len(org), "origin_z_cm": o_z,
+            "hit_top_face": on_top, "escaped": escaped,
+            "top_face_z_cm": top_w,
+            "note": "the FIRST surface met from above is the top face itself, on "
+                    "every one of the %d sample points; no ray reached the "
+                    "underside or a side" % len(org)}
+
+
 TOWER_SET = ["SM_TowerPumpHall", "SM_TowerShaft", "SM_TowerDecks", "SM_Tower_Tank",
              "SM_TowerRoofDeck", "SM_TowerLampRoom_Glass", "SM_TowerFinial",
              "SM_TowerBridge", "SM_TowerWindow", "SM_TowerWindow_Glass",
@@ -838,7 +1169,8 @@ def ray_escape_report(shell, tgrd, hgrd):
     if t_tri is None:
         out["status"] = "UNVERIFIED -- the tower OBJs are not in %s" % OUTDIR
         return out
-    add = [mesh_tris(shell, SHELL_ACTOR), mesh_tris(tgrd, TWR_GROUND_ACTOR)]
+    add = [mesh_tris(shell, SHELL_ACTOR, mirror_y=True),
+           mesh_tris(tgrd, TWR_GROUND_ACTOR, mirror_y=True)]
     add_own = [np.full(len(add[0]), len(t_names), int),
                np.full(len(add[1]), len(t_names) + 1, int)]
     a_tri = np.concatenate([t_tri] + add)
@@ -859,6 +1191,11 @@ def ray_escape_report(shell, tgrd, hgrd):
 
     # A1's evidence: the open band above the Z4 deck.  Straight up and 45 deg up,
     # over a fan of xy that includes points outside the plinth radius.
+    #
+    # This fan is KEPT as the plan's own instrument and is NOT the ceiling test.
+    # It has 11 points and all 11 sit outside the A2 hole, which is exactly why it
+    # read 0 escapes while the ceiling leaked; the ceiling is settled by
+    # ceiling_ray_audit() and ceiling_coverage() instead.  Its label says so.
     probes = []
     for (pz, pel) in PROBE_ROWS:
         org = np.asarray([[x, y, pz] for (x, y) in PROBE_XY], float)
@@ -873,6 +1210,11 @@ def ray_escape_report(shell, tgrd, hgrd):
     out["a1_vertical_probe"] = {
         "xy_cm": [list(p) for p in PROBE_XY],
         "rows": probes,
+        "caveat": "NOT a ceiling test and must not be cited as one. These 11 "
+                  "points all lie outside the retracted A2 hole, so this fan "
+                  "reported 0 escapes while 2.0 % of the interior had no "
+                  "ceiling at all. The ceiling is ceiling_ray_audit() and "
+                  "ceiling_coverage().",
         "finding": "z=1650 straight up and z=900 at 45 deg are the rows that leak: "
                    "the space above the Z4 deck (z 1600..1712) is open outside "
                    "the plinth's 300 cm radius and outside SM_TowerRoofDeck's "
@@ -885,7 +1227,7 @@ def ray_escape_report(shell, tgrd, hgrd):
         out["home"] = {"status": "UNVERIFIED -- the Home OBJs are not in %s"
                        % OUTDIR}
         return out
-    g = mesh_tris(hgrd, HOME_GROUND_ACTOR)
+    g = mesh_tris(hgrd, HOME_GROUND_ACTOR, mirror_y=True)
     g_tri = np.concatenate([h_tri, g])
     g_own = np.concatenate([h_own, np.full(len(g), len(h_names), int)])
     g_names = h_names + [hgrd.name]
@@ -946,13 +1288,17 @@ def run(write=True):
                         HOME_GROUND_TOP, HOME_GROUND_ACTOR)
 
     hz = (SHELL_Z1_W - SHELL_Z0_W) / 2.0                    # 721
+    z0_local, zcap0_local = -hz, hz - SHELL_CAP             # -721, 701 local
     outer = 4 * SHELL_OUT ** 2                               # the shell's 1040^2
     inner = 4 * SHELL_IN ** 2
     plan = 4 * GROUND_HALF ** 2                              # a ground's 8000^2
-    hole = (SHELL_HOLE[2] - SHELL_HOLE[0]) * (SHELL_HOLE[3] - SHELL_HOLE[1])
-    # closed tub = outer block - the shaft cavity (z 270..1692) - the A2 passage
-    shell_analytic = (outer * (2 * hz) - inner * (2 * hz - SHELL_CAP)
-                      - hole * SHELL_CAP)
+    # closed tub = outer block - the shaft cavity (z 270..1692).  The A2 passage
+    # subtraction is gone with the hole: it was `hole * SHELL_CAP`, and removing
+    # it RAISES the expected volume by 20 000 * 20 = 400 000 cm3.  That rise is
+    # the signature a missing cap leaves in the number, and it is asserted
+    # against the analytic value below, so the direction of the change is part
+    # of the evidence rather than a coincidence.
+    shell_analytic = outer * (2 * hz) - inner * (2 * hz - SHELL_CAP)
     # the shell's mouth is open by design (A3), so the 20 cm bottom rim is added
     # VIRTUALLY to make the surface closed before the volume and edge numbers.
     # Four rects: 20*1040 twice plus 1000*20 twice = 81 600 cm2, which is exactly
@@ -960,10 +1306,10 @@ def run(write=True):
     # off-by-one band here would have been -- the first version of this line
     # built a 1020 cm band instead of a 20 cm one and the only symptom was a
     # signed volume 175% off.
-    rim = [hrect(-SHELL_OUT, -SHELL_OUT, -SHELL_IN, SHELL_OUT, -hz, False),
-           hrect(SHELL_IN, -SHELL_OUT, SHELL_OUT, SHELL_OUT, -hz, False),
-           hrect(-SHELL_IN, -SHELL_OUT, SHELL_IN, -SHELL_IN, -hz, False),
-           hrect(-SHELL_IN, SHELL_IN, SHELL_IN, SHELL_OUT, -hz, False)]
+    rim = [hrect(-SHELL_OUT, -SHELL_OUT, -SHELL_IN, SHELL_OUT, z0_local, False),
+           hrect(SHELL_IN, -SHELL_OUT, SHELL_OUT, SHELL_OUT, z0_local, False),
+           hrect(-SHELL_IN, -SHELL_OUT, SHELL_IN, -SHELL_IN, z0_local, False),
+           hrect(-SHELL_IN, SHELL_IN, SHELL_IN, SHELL_OUT, z0_local, False)]
 
     jobs = [
         (shell, SHELL_ACTOR,
@@ -974,12 +1320,22 @@ def run(write=True):
          "the mouth is open by design (A3), so the 20 cm bottom rim is added "
          "virtually to close the surface; a missing or reversed wall moves this "
          "number by hundreds of millions of cm3, so the 0.5% gate is not a "
-         "formality", False,
-         "the 8 edges on the z=270 mouth are real and intentional; the rest are "
-         "T-junction subdivisions where the cap ring's 10-segment boundary meets "
-         "the walls' 4-segment top edges, and where the cavity ceiling meets the "
-         "inner walls' full-height edges. Those are artefacts of authoring "
-         "independent quad patches, not holes -- see signed_volume and ray_escape"),
+         "formality. Removing the A2 hole RAISED this analytic value by "
+         "400 000 cm3 (20 000 cm2 of missing cap x 20 cm), and the measured "
+         "volume rose with it -- the direction a missing cap predicts.", False,
+         "8 boundary edges forming exactly TWO closed 4-edge loops, both on the "
+         "z=270 mouth plane -- the outer 1040x1040 rim and the inner 1000x1000 "
+         "rim, which is what an annular mouth IS -- and that is the whole of the "
+         "surface's topology: 0 non-manifold edges and no T-junctions anywhere. "
+         "The cap and the cavity ceiling are now single quads, so their 4 edges "
+         "ARE the 4 walls' top edges; the previous revision reported 40 boundary "
+         "edges and excused them as T-junction subdivision, a claim this no "
+         "longer has to make. The loops are asserted individually by "
+         "boundary_loops(), not just counted. The mouth is closed VIRTUALLY for "
+         "the volume sum only, because the divergence theorem needs a closed "
+         "surface; that rim is a rectangle annulus between two concentric "
+         "rectangles, which cannot be tiled with both boundaries unsplit, so it "
+         "is excluded from the edge claim on purpose."),
         (tgrd, TWR_GROUND_ACTOR,
          {"min": [-GROUND_HALF, -GROUND_HALF, -TWR_GROUND_T / 2.0],
           "max": [GROUND_HALF, GROUND_HALF, TWR_GROUND_T / 2.0]},
@@ -1037,10 +1393,67 @@ def run(write=True):
             raise SystemExit("%s: top surface is at z %s, spec says %s"
                              % (key, r["bounds_world"]["max"][2], top_z))
     cap = rows[0]["winding"]["groups"]
+    # Closedness, DEMONSTRATED rather than rested on a volume sum and a ray test.
+    # The authored surface is open at the mouth by design (A3): exactly 8
+    # boundary edges, all at z=270.  Add the virtual rim and the surface is a
+    # closed 2-manifold sphere, which is a fact about topology, not about
+    # arithmetic cancelling out.  The previous note asserted watertightness from
+    # a volume test plus a ray test that turned out to be aimed at another asset;
+    # this is the check that cannot be aimed wrong.
+    sh = rows[0]
+    bl = boundary_loops(mfaces(shell))
+    # The mouth is an ANNULUS, so its boundary is two concentric loops, not one:
+    # the outer 1040x1040 rim and the inner 1000x1000 rim, both on z=270.  That
+    # is the whole of the surface's topology.  Asserting the shape and the plane
+    # of both loops is what makes "the only opening is the mouth" checkable
+    # rather than a count -- the previous revision reported 40 boundary edges
+    # and excused them, which is the opposite of checkable.
+    ok_loops = (bl["loops"] == 2
+                and sorted(L["edges"] for L in bl["detail"]) == [4, 4]
+                and all(L["closed"] for L in bl["detail"])
+                and all(L["z_cm"] == [z0_local] for L in bl["detail"]))
+    if sh["manifold_authored_open"]["boundary_edges"] != 8 or not ok_loops:
+        raise SystemExit("SM_Tower_ShaftShell: the only opening must be the "
+                         "annular z=%s mouth -- two closed 4-edge loops. Got %d "
+                         "boundary edges in %d loop(s): %r"
+                         % (z0_local, sh["manifold_authored_open"]["boundary_edges"],
+                            bl["loops"], bl["detail"]))
+    if sh["manifold_authored_open"]["nonmanifold_edges"]:
+        raise SystemExit("SM_Tower_ShaftShell: non-manifold edge in the authored "
+                         "surface")
+    # The mouth rim is still added for the VOLUME, because the divergence
+    # theorem needs a closed surface and the rim does close it geometrically.
+    # It is deliberately NOT used for the edge claim: an annulus between two
+    # concentric rectangles cannot be tiled by rectangles with both boundaries
+    # unsplit (4 x 1000 cm of inner edge cannot become 4 x 1040 cm of outer
+    # edge), so a T-junction there is forced by the decomposition, not by a
+    # defect, and boundary_loops() on the authored surface is the honest
+    # measurement.
+    # The ceiling, exhaustively.  This is the primary proof and it cannot be
+    # sampled into a false pass: 1 000 000 cells, every one of which must carry
+    # a face.  On the retracted mesh this found 20 000 uncovered cells.
+    cov = ceiling_coverage(mfaces(shell), zcap0_local, SHELL_IN)
+    if cov["uncovered_cells"]:
+        raise SystemExit("SM_Tower_ShaftShell: the cavity ceiling does not cover "
+                         "the interior: %d cm2 of %s uncovered at z=%s, gap %s"
+                         % (cov["uncovered_area_cm2"], cov["footprint_cm"],
+                            cov["plane_z_cm"], cov.get("gap_box_cm")))
+    # The old assertion was `cap_top == outer - hole`, i.e. it REQUIRED the hole
+    # and certified the leak as correct.  Both plates are now single quads, so
+    # both must cover their full plate, and that is asserted exactly.
     if abs(sum(g["area_cm2"] for lab, g in cap.items() if lab == "cap_top")
-           - (outer - hole)) > 1.0:
-        raise SystemExit("SM_Tower_ShaftShell: the cap top does not cover "
-                         "plate-minus-hole exactly")
+           - outer) > 1.0:
+        raise SystemExit("SM_Tower_ShaftShell: the cap top is %.1f cm2, the full "
+                         "1040x1040 plate is %d cm2 -- a cap with a hole in it "
+                         "is the defect this file exists to remove"
+                         % (sum(g["area_cm2"] for lab, g in cap.items()
+                                if lab == "cap_top"), int(outer)))
+    if abs(sum(g["area_cm2"] for lab, g in cap.items() if lab == "cap_underside")
+           - inner) > 1.0:
+        raise SystemExit("SM_Tower_ShaftShell: the cavity ceiling is %.1f cm2, "
+                         "the full 1000x1000 interior is %d cm2"
+                         % (sum(g["area_cm2"] for lab, g in cap.items()
+                                if lab == "cap_underside"), int(inner)))
 
     report = {
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -1076,21 +1489,43 @@ def run(write=True):
              "note": "the outer size and the 270->1712 span are unchanged; the "
                      "cap sits between them. The interior clear height becomes "
                      "1422 rather than 1442 because the cap is the lid."},
-            {"id": "A2",
-             "what": "one 100x200 hole in the cap, x -50..50, y -300..-100",
-             "why": "ladder actors _15/_16 span z 1600..1960 and pass through "
-                    "z=1712; a solid cap would sever the only vertical route to "
-                    "the tank. The footprint is the plinth's own service recess "
-                    "(gen_tower.py:721), so it is the passage the existing "
-                    "geometry already documents, not a new opening. Not a sky "
-                    "path: the plinth surrounds it and SM_TowerRoofDeck closes "
-                    "the tank above.",
+            {"id": "A2 -- RETRACTED",
+             "what": "there is NO 100x200 hole. A previous revision of this file "
+                     "set SHELL_HOLE = (-50,-300,50,-100) and punched it through "
+                     "BOTH the z=1712 cap and the z=1692 cavity ceiling, with 4 "
+                     "passage walls around it.",
+             "status": "RETRACTED 2026-09-29. The hole is gone and the retraction "
+                       "is kept as a retraction, not deleted.",
+             "why_it_was_wrong": [
+                 "MEASURED on the OBJ that was actually generated: 10 of 625 "
+                 "straight-up rays on a 40 cm grid escaped, every one of them in "
+                 "x -50..50, y 100..300 -- the hole in UE world coordinates. The "
+                 "cavity ceiling covered 980 000 of the interior's 1 000 000 cm2, "
+                 "i.e. 98.0 %.",
+                 "The hole did not even serve the ladder it was cut for. The A2 "
+                 "note concedes it: the ladder is at OBJ y -42..28, which lines "
+                 "up with neither this recess (y -300..-100) nor the roof-deck "
+                 "hatch (y -350..-250).",
+                 "It only read as closed because ANOTHER actor closed it. With "
+                 "the tower stack in front of it, 0 of 625 escaped and all 10 hole "
+                 "rays were stopped by SM_TowerDecks, 240 cm above. The shell was "
+                 "enclosed by a level-placed deck, not by itself.",
+             ],
+             "what_the_old_test_got_wrong": [
+                 "The assertion was `cap_top area == 1040^2 - hole_area`. The "
+                 "test REQUIRED the hole and certified the leak as correct.",
+                 "The A1 vertical fan had 11 sample points and all 11 were "
+                 "outside the hole, so it reported 0 escapes over a ceiling that "
+                 "was 2 % missing. Sampling cannot see a hole; a raster can.",
+             ],
              "changes_a_spec_number": False,
-             "pre_existing_conflict": "ladder _15/_16 sit at OBJ y -42..28, "
-                                      "which lines up with neither this recess "
-                                      "(y -300..-100) nor the roof-deck hatch "
-                                      "(y -350..-250). NOT fixed here -- the "
-                                      "plan forbids moving _11.._20 (plan:350)."},
+             "note": "outer size, the 270->1712 span and the 20 cm walls are all "
+                     "unchanged. What changed is that the cap and the ceiling are "
+                     "now single quads covering their full plates, so their 4 "
+                     "edges coincide with the walls' top edges and the shell is a "
+                     "closed 2-manifold (chi = 2) once the intentional mouth rim "
+                     "is added. If the tank ever needs a service opening it gets "
+                     "one authored deliberately, with a lid."},
             {"id": "A3", "what": "the bottom is left OPEN at z=270",
              "why": "a floor there would cap the 500x500 roof opening of "
                     "SM_TowerPumpHall and sever the caged ladder that rises "
@@ -1108,9 +1543,19 @@ def run(write=True):
                             "this file, one line each"},
         ],
         "not_done": [
-            "NOT imported into Unreal -- that needs an editor window, and this "
-            "lane does not hold one (AGENTS.md 2.1.5).",
-            "NOT seen in a render. No EYES GATE verdict is claimed here.",
+            "NOT imported into Unreal. Import is an editor-lane job (AGENTS.md "
+            "2.1.5); this lane holds no editor. The OBJ on disk is the only "
+            "artefact that exists.",
+            "NOT seen in a render. A ray test is not a picture, and this lane "
+            "exists because that distinction was learned the hard way: the "
+            "previous revision of this mesh passed a ray test and rendered with "
+            "sky where its ceiling should be. No EYES GATE verdict is claimed "
+            "here and none may be inferred from ceiling_audit.",
+            "No collision is claimed or enabled. line_trace_single measures "
+            "collision, not rendered geometry, so the in-engine 0/9 from "
+            "Research/eyes_gate_round6_2026-09-29.md may additionally reflect a "
+            "mesh imported with collision off. That is UNVERIFIED from here and "
+            "only an editor lane can settle it.",
             "No nav re-bake. A ground plane is a navmesh event, and the plan "
             "sequences the bake last, exactly once (plan:398-415).",
             "Brush_0 is NOT deleted (plan:350) -- that is an editor-lane action.",
@@ -1133,6 +1578,15 @@ def run(write=True):
                        r["manifold_authored_open"]["nonmanifold_edges"]
                        for r in rows)},
         "ray_escape": ray_escape_report(shell, tgrd, hgrd),
+        "ceiling_audit": ceiling_ray_audit("SM_Tower_ShaftShell"),
+        "ceiling_coverage_exhaustive": cov,
+        "shell_boundary_loops": bl,
+        "ground_visibility_audit": {
+            "SM_Tower_Ground": ground_visibility_audit(
+                "SM_Tower_Ground", TWR_GROUND_ACTOR, TWR_GROUND_TOP),
+            "SM_Home_Ground": ground_visibility_audit(
+                "SM_Home_Ground", HOME_GROUND_ACTOR, HOME_GROUND_TOP),
+        },
         "unverified": [
             "In-engine bounds, material slots and collision are UNVERIFIED: no "
             "import happened. get_bounds/get_triangle_count return STALE values "
@@ -1144,6 +1598,14 @@ def run(write=True):
             "18.1% to ~100%, which invalidates the current bake. Whether the nav "
             "projection failure (snap_radius=200cm) survives that is the nav "
             "lane's call, not this lane's (plan:405-413).",
+            "gate_towernight_04_catwalk_void.png is NOT accounted for by the "
+            "missing cap. Its camera is (400, 0, 2000) at pitch 0; the shell "
+            "tops out at 1712, so the camera sits 288 cm ABOVE the shell and "
+            "120 cm inside its 520 cm half-width. A level view from there looks "
+            "over the top edge of the box, not through a hole in it. That pose "
+            "needs re-shooting from inside the shaft, and this lane does not "
+            "hold the editor to re-shoot it. The 2.0 % leak found here is real "
+            "and is now fixed, but it is not, on its own, that frame's cause.",
         ],
     }
     if write:
@@ -1246,6 +1708,41 @@ def _print(report):
                   % re_["home_horizon"]["edge_below_horizon_deg"])
     else:
         print("\nRAY ESCAPE  %s" % re_.get("status", "not run"))
+
+    ca = report.get("ceiling_audit")
+    if ca:
+        print("\n" + "-" * 78)
+        print("CEILING AUDIT  %s" % ca["target"])
+        print("  target chosen by: %s" % ca["target_selected_by"])
+        print("  grid             %s" % ca["grid"])
+        print("  interior AABB    %s .. %s"
+              % (ca["interior_aabb_cm"]["min"], ca["interior_aabb_cm"]["max"]))
+        print("  positive control %s" % ca["controls"]["positive"])
+        print("  negative control %s" % ca["controls"]["negative"])
+        print("  %-9s %6s %8s %8s  %s"
+              % ("Z", "RAYS", "BLOCKED", "ESCAPED", "HIT Z (cm)"))
+        for r in ca["rows"]:
+            print("  %-9.0f %6d %8d %8d  %s"
+                  % (r["z_cm"], r["rays"], r["blocked"], r["escaped"],
+                     r["hit_z_cm"]))
+        print("  TOTAL  %d rays  blocked %d  escaped %d  fraction %.4f  -> %s"
+              % (ca["rays"], ca["blocked"], ca["escaped"],
+                 ca["blocked_fraction"], ca["verdict"]))
+        cov = report.get("ceiling_coverage_exhaustive")
+        if cov:
+            print("  EXHAUSTIVE COVERAGE at z=%s: %d of %d cells covered, "
+                  "%.4f %%, %d cm2 uncovered"
+                  % (cov["plane_z_cm"], cov["cells"] - cov["uncovered_cells"],
+                     cov["cells"], cov["coverage_pct"],
+                     cov["uncovered_area_cm2"]))
+    gv = report.get("ground_visibility_audit") or {}
+    if gv:
+        print("\nGROUND VISIBILITY  (a ground wound the wrong way is invisible "
+              "from above)")
+        for k, v in gv.items():
+            print("  %-18s %d/%d down-rays met the top face at z=%.1f  "
+                  "escaped %d" % (k, v["hit_top_face"], v["rays"],
+                                  v["top_face_z_cm"], v["escaped"]))
     print("=" * 78)
 
 

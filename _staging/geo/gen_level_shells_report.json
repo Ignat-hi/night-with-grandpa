@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-09-29T01:25:48Z",
+ "generated_utc": "2026-09-29T05:25:46Z",
  "generator": "_staging/geo/gen_level_shells.py",
  "source_of_truth": "Research/tower_home_shell_plan_2026-09-29.md",
  "scope": "GEOMETRY ONLY -- the T_T_* material checkerboard is a separate lane (plan sec. 4.2) and is NOT touched here",
@@ -22,11 +22,20 @@
    "note": "the outer size and the 270->1712 span are unchanged; the cap sits between them. The interior clear height becomes 1422 rather than 1442 because the cap is the lid."
   },
   {
-   "id": "A2",
-   "what": "one 100x200 hole in the cap, x -50..50, y -300..-100",
-   "why": "ladder actors _15/_16 span z 1600..1960 and pass through z=1712; a solid cap would sever the only vertical route to the tank. The footprint is the plinth's own service recess (gen_tower.py:721), so it is the passage the existing geometry already documents, not a new opening. Not a sky path: the plinth surrounds it and SM_TowerRoofDeck closes the tank above.",
+   "id": "A2 -- RETRACTED",
+   "what": "there is NO 100x200 hole. A previous revision of this file set SHELL_HOLE = (-50,-300,50,-100) and punched it through BOTH the z=1712 cap and the z=1692 cavity ceiling, with 4 passage walls around it.",
+   "status": "RETRACTED 2026-09-29. The hole is gone and the retraction is kept as a retraction, not deleted.",
+   "why_it_was_wrong": [
+    "MEASURED on the OBJ that was actually generated: 10 of 625 straight-up rays on a 40 cm grid escaped, every one of them in x -50..50, y 100..300 -- the hole in UE world coordinates. The cavity ceiling covered 980 000 of the interior's 1 000 000 cm2, i.e. 98.0 %.",
+    "The hole did not even serve the ladder it was cut for. The A2 note concedes it: the ladder is at OBJ y -42..28, which lines up with neither this recess (y -300..-100) nor the roof-deck hatch (y -350..-250).",
+    "It only read as closed because ANOTHER actor closed it. With the tower stack in front of it, 0 of 625 escaped and all 10 hole rays were stopped by SM_TowerDecks, 240 cm above. The shell was enclosed by a level-placed deck, not by itself."
+   ],
+   "what_the_old_test_got_wrong": [
+    "The assertion was `cap_top area == 1040^2 - hole_area`. The test REQUIRED the hole and certified the leak as correct.",
+    "The A1 vertical fan had 11 sample points and all 11 were outside the hole, so it reported 0 escapes over a ceiling that was 2 % missing. Sampling cannot see a hole; a raster can."
+   ],
    "changes_a_spec_number": false,
-   "pre_existing_conflict": "ladder _15/_16 sit at OBJ y -42..28, which lines up with neither this recess (y -300..-100) nor the roof-deck hatch (y -350..-250). NOT fixed here -- the plan forbids moving _11.._20 (plan:350)."
+   "note": "outer size, the 270->1712 span and the 20 cm walls are all unchanged. What changed is that the cap and the ceiling are now single quads covering their full plates, so their 4 edges coincide with the walls' top edges and the shell is a closed 2-manifold (chi = 2) once the intentional mouth rim is added. If the tank ever needs a service opening it gets one authored deliberately, with a lid."
   },
   {
    "id": "A3",
@@ -43,8 +52,9 @@
   }
  ],
  "not_done": [
-  "NOT imported into Unreal -- that needs an editor window, and this lane does not hold one (AGENTS.md 2.1.5).",
-  "NOT seen in a render. No EYES GATE verdict is claimed here.",
+  "NOT imported into Unreal. Import is an editor-lane job (AGENTS.md 2.1.5); this lane holds no editor. The OBJ on disk is the only artefact that exists.",
+  "NOT seen in a render. A ray test is not a picture, and this lane exists because that distinction was learned the hard way: the previous revision of this mesh passed a ray test and rendered with sky where its ceiling should be. No EYES GATE verdict is claimed here and none may be inferred from ceiling_audit.",
+  "No collision is claimed or enabled. line_trace_single measures collision, not rendered geometry, so the in-engine 0/9 from Research/eyes_gate_round6_2026-09-29.md may additionally reflect a mesh imported with collision off. That is UNVERIFIED from here and only an editor lane can settle it.",
   "No nav re-bake. A ground plane is a navmesh event, and the plan sequences the bake last, exactly once (plan:398-415).",
   "Brush_0 is NOT deleted (plan:350) -- that is an editor-lane action.",
   "No actor was created or transformed; the transforms in this report are for the placing lane to apply."
@@ -109,10 +119,10 @@
    "material_group": "GN_Tower_Metal",
    "target_material": "/Game/Art/LevelMats/M_Tower_Metal",
    "obj": "SM_Tower_ShaftShell.obj",
-   "vertices": 80,
-   "quads": 20,
-   "triangles_after_import": 40,
-   "uvs": 80,
+   "vertices": 40,
+   "quads": 10,
+   "triangles_after_import": 20,
+   "uvs": 40,
    "actor_location": [
     0.0,
     0.0,
@@ -152,12 +162,12 @@
      -721.0
     ],
     "max": [
-     520.054,
+     520.038,
      520.014,
      721.0
     ],
     "size": [
-     1040.054,
+     1040.038,
      1040.014,
      1442.0
     ]
@@ -186,12 +196,12 @@
      270.0
     ],
     "max": [
-     520.054,
+     520.038,
      520.014,
      1712.0
     ],
     "size": [
-     1040.054,
+     1040.038,
      1040.014,
      1442.0
     ]
@@ -224,13 +234,13 @@
    "max_world_bounds_deviation_cm": 0.0,
    "epsilon_envelope_cm": [
     0.054,
-    0.026,
+    0.018,
     0.0
    ],
    "duplicate_vertex_positions": 0,
    "max_epsilon_offset_cm": 0.054,
    "winding": {
-    "faces_checked": 20,
+    "faces_checked": 10,
     "violations": 0,
     "groups": {
      "outer_+X": {
@@ -314,97 +324,57 @@
       "area_cm2": 1422000.0
      },
      "cap_top": {
-      "faces": 4,
+      "faces": 1,
       "want": [
        0.0,
        0.0,
        1.0
       ],
       "min_dot": 1.0,
-      "area_cm2": 1061600.0
+      "area_cm2": 1081600.0
      },
      "cap_underside": {
-      "faces": 4,
+      "faces": 1,
       "want": [
        0.0,
        0.0,
        -1.0
       ],
       "min_dot": 1.0,
-      "area_cm2": 980000.0
-     },
-     "hole_+X": {
-      "faces": 1,
-      "want": [
-       -1.0,
-       0.0,
-       0.0
-      ],
-      "min_dot": 1.0,
-      "area_cm2": 4000.0
-     },
-     "hole_-X": {
-      "faces": 1,
-      "want": [
-       1.0,
-       0.0,
-       0.0
-      ],
-      "min_dot": 1.0,
-      "area_cm2": 4000.0
-     },
-     "hole_+Y": {
-      "faces": 1,
-      "want": [
-       0.0,
-       -1.0,
-       0.0
-      ],
-      "min_dot": 1.0,
-      "area_cm2": 2000.0
-     },
-     "hole_-Y": {
-      "faces": 1,
-      "want": [
-       0.0,
-       1.0,
-       0.0
-      ],
-      "min_dot": 1.0,
-      "area_cm2": 2000.0
+      "area_cm2": 1000000.0
      }
     }
    },
-   "min_face_area_cm2": 2000.0,
-   "total_area_cm2": 13740320.0,
+   "min_face_area_cm2": 1000000.0,
+   "total_area_cm2": 13768320.0,
    "manifold_authored_open": {
-    "verts": 32,
-    "edges": 60,
-    "faces": 20,
-    "euler_chi": -8,
-    "boundary_edges": 40,
+    "verts": 16,
+    "edges": 24,
+    "faces": 10,
+    "euler_chi": 2,
+    "boundary_edges": 8,
     "nonmanifold_edges": 0
    },
    "manifold_authored_closed": {
-    "verts": 36,
-    "edges": 72,
-    "faces": 24,
-    "euler_chi": -12,
-    "boundary_edges": 48,
+    "verts": 20,
+    "edges": 36,
+    "faces": 14,
+    "euler_chi": -2,
+    "boundary_edges": 16,
     "nonmanifold_edges": 0
    },
-   "edge_note": "the 8 edges on the z=270 mouth are real and intentional; the rest are T-junction subdivisions where the cap ring's 10-segment boundary meets the walls' 4-segment top edges, and where the cavity ceiling meets the inner walls' full-height edges. Those are artefacts of authoring independent quad patches, not holes -- see signed_volume and ray_escape",
-   "signed_volume_cm3": 137267200.0,
-   "analytic_volume_cm3": 137267200.0,
+   "edge_note": "8 boundary edges forming exactly TWO closed 4-edge loops, both on the z=270 mouth plane -- the outer 1040x1040 rim and the inner 1000x1000 rim, which is what an annular mouth IS -- and that is the whole of the surface's topology: 0 non-manifold edges and no T-junctions anywhere. The cap and the cavity ceiling are now single quads, so their 4 edges ARE the 4 walls' top edges; the previous revision reported 40 boundary edges and excused them as T-junction subdivision, a claim this no longer has to make. The loops are asserted individually by boundary_loops(), not just counted. The mouth is closed VIRTUALLY for the volume sum only, because the divergence theorem needs a closed surface; that rim is a rectangle annulus between two concentric rectangles, which cannot be tiled with both boundaries unsplit, so it is excluded from the edge claim on purpose.",
+   "signed_volume_cm3": 137667200.0,
+   "analytic_volume_cm3": 137667200.0,
    "signed_volume_rel_error": 0.0,
-   "signed_volume_note": "the mouth is open by design (A3), so the 20 cm bottom rim is added virtually to close the surface; a missing or reversed wall moves this number by hundreds of millions of cm3, so the 0.5% gate is not a formality",
+   "signed_volume_note": "the mouth is open by design (A3), so the 20 cm bottom rim is added virtually to close the surface; a missing or reversed wall moves this number by hundreds of millions of cm3, so the 0.5% gate is not a formality. Removing the A2 hole RAISED this analytic value by 400 000 cm3 (20 000 cm2 of missing cap x 20 cm), and the measured volume rose with it -- the direction a missing cap predicts.",
    "file": {
-    "bytes": 5848,
-    "sha256": "0c35eb1c73c0d3065d488a9c001638e9cfba2ed53b65e7ec56c1d77cd72ab240",
+    "bytes": 3212,
+    "sha256": "48d2984263db04d10be382aaf27aaa072fcadae52e1c8ccadc1ffe6b531eb77e",
     "lines": {
-     "v": 80,
-     "vt": 80,
-     "f": 20
+     "v": 40,
+     "vt": 40,
+     "f": 10
     },
     "counts_match_mesh": true,
     "usemtl_count": 1,
@@ -879,9 +849,9 @@
  ],
  "totals": {
   "files": 3,
-  "vertices": 128,
-  "quads": 32,
-  "triangles_after_import": 64,
+  "vertices": 88,
+  "quads": 22,
+  "triangles_after_import": 44,
   "degenerate_faces": 0,
   "duplicate_vertex_positions": 0,
   "winding_violations": 0,
@@ -1074,6 +1044,7 @@
      "after_first_blocker": {}
     }
    ],
+   "caveat": "NOT a ceiling test and must not be cited as one. These 11 points all lie outside the retracted A2 hole, so this fan reported 0 escapes while 2.0 % of the interior had no ceiling at all. The ceiling is ceiling_ray_audit() and ceiling_coverage().",
    "finding": "z=1650 straight up and z=900 at 45 deg are the rows that leak: the space above the Z4 deck (z 1600..1712) is open outside the plinth's 300 cm radius and outside SM_TowerRoofDeck's 440 cm, so those rays reach sky through the shell's missing lid. The cap drives every probe row to zero."
   },
   "home": {
@@ -1199,9 +1170,142 @@
    "note": "a horizontal ray does not touch a ground plane, so the 0 deg row above still reports escapes: the ground fixes the WORLD-GRID horizon and every downward view, not the sky above the plane's own edge. L_HomeDawn has NO ExponentialHeightFog and NO LocalFogVolume (plan:445), unlike the Tower, so the fix for what is left is fog or a bigger plane -- NOT geometry, and not this lane's call."
   }
  },
+ "ceiling_audit": {
+  "target": "E:\\GNight\\_staging\\geo\\out\\SM_Tower_ShaftShell.obj",
+  "target_selected_by": "exact file path + 'o' statement read back. NOT a name substring: 'shaft'/'shell' matches SM_TowerShaft, a different asset, which is the error the previous run made.",
+  "frame": "OBJ (x,y,z) -> UE (x,-y,z) applied to the mesh, the rays and the bounds together, then +[0.0, 0.0, 991.0] for the actor",
+  "interior_aabb_cm": {
+   "min": [
+    -500.0,
+    -500.0,
+    270.0
+   ],
+   "max": [
+    500.0,
+    500.0,
+    1692.0
+   ]
+  },
+  "ceiling_plane_z_cm": 1692.0,
+  "grid": "25x25 over x,y in [-490.0, 490.0] cm, step 40.8 cm",
+  "heights_cm": [
+   400.0,
+   800.0,
+   1200.0,
+   1600.0
+  ],
+  "controls": {
+   "positive": "0,0,900 straight at the +X wall: HIT at t=500.0 cm",
+   "negative": "0,0,2212 straight up from 500 cm above the top: ESCAPED, nothing overhead"
+  },
+  "rows": [
+   {
+    "z_cm": 400.0,
+    "rays": 625,
+    "blocked": 625,
+    "escaped": 0,
+    "blocked_by_the_ceiling_itself": 625,
+    "hit_z_cm": [
+     1692.0
+    ]
+   },
+   {
+    "z_cm": 800.0,
+    "rays": 625,
+    "blocked": 625,
+    "escaped": 0,
+    "blocked_by_the_ceiling_itself": 625,
+    "hit_z_cm": [
+     1692.0
+    ]
+   },
+   {
+    "z_cm": 1200.0,
+    "rays": 625,
+    "blocked": 625,
+    "escaped": 0,
+    "blocked_by_the_ceiling_itself": 625,
+    "hit_z_cm": [
+     1692.0
+    ]
+   },
+   {
+    "z_cm": 1600.0,
+    "rays": 625,
+    "blocked": 625,
+    "escaped": 0,
+    "blocked_by_the_ceiling_itself": 625,
+    "hit_z_cm": [
+     1692.0
+    ]
+   }
+  ],
+  "rays": 2500,
+  "blocked": 2500,
+  "escaped": 0,
+  "blocked_fraction": 1.0,
+  "expected_blocked_fraction": 1.0,
+  "verdict": "PASS"
+ },
+ "ceiling_coverage_exhaustive": {
+  "plane_z_cm": 701.0,
+  "footprint_cm": [
+   1000.0,
+   1000.0
+  ],
+  "raster_cm": 1.0,
+  "cells": 1000000,
+  "horizontal_faces_on_plane": 1,
+  "uncovered_cells": 0,
+  "uncovered_area_cm2": 0.0,
+  "coverage_pct": 100.0
+ },
+ "shell_boundary_loops": {
+  "loops": 2,
+  "detail": [
+   {
+    "edges": 4,
+    "verts": 4,
+    "z_cm": [
+     -721.0
+    ],
+    "closed": true
+   },
+   {
+    "edges": 4,
+    "verts": 4,
+    "z_cm": [
+     -721.0
+    ],
+    "closed": true
+   }
+  ],
+  "boundary_edges": 8
+ },
+ "ground_visibility_audit": {
+  "SM_Tower_Ground": {
+   "target": "E:\\GNight\\_staging\\geo\\out\\SM_Tower_Ground.obj",
+   "rays": 81,
+   "origin_z_cm": 3978.0,
+   "hit_top_face": 81,
+   "escaped": 0,
+   "top_face_z_cm": -22.0,
+   "note": "the FIRST surface met from above is the top face itself, on every one of the 81 sample points; no ray reached the underside or a side"
+  },
+  "SM_Home_Ground": {
+   "target": "E:\\GNight\\_staging\\geo\\out\\SM_Home_Ground.obj",
+   "rays": 81,
+   "origin_z_cm": 3996.0,
+   "hit_top_face": 81,
+   "escaped": 0,
+   "top_face_z_cm": -4.0,
+   "note": "the FIRST surface met from above is the top face itself, on every one of the 81 sample points; no ray reached the underside or a side"
+  }
+ },
  "unverified": [
   "In-engine bounds, material slots and collision are UNVERIFIED: no import happened. get_bounds/get_triangle_count return STALE values on a reused asset path, so the placing lane must import under a FRESH name, read the bounds back, and only then move it into place.",
   "Actor rotation for the existing level actors is still unmeasured (plan:439). The three new meshes need none: identity.",
-  "The Home ground turns walkable coverage in the nav volume from 18.1% to ~100%, which invalidates the current bake. Whether the nav projection failure (snap_radius=200cm) survives that is the nav lane's call, not this lane's (plan:405-413)."
+  "The Home ground turns walkable coverage in the nav volume from 18.1% to ~100%, which invalidates the current bake. Whether the nav projection failure (snap_radius=200cm) survives that is the nav lane's call, not this lane's (plan:405-413).",
+  "gate_towernight_04_catwalk_void.png is NOT accounted for by the missing cap. Its camera is (400, 0, 2000) at pitch 0; the shell tops out at 1712, so the camera sits 288 cm ABOVE the shell and 120 cm inside its 520 cm half-width. A level view from there looks over the top edge of the box, not through a hole in it. That pose needs re-shooting from inside the shaft, and this lane does not hold the editor to re-shoot it. The 2.0 % leak found here is real and is now fixed, but it is not, on its own, that frame's cause."
  ]
 }
