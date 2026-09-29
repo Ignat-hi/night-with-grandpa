@@ -152,9 +152,32 @@ VERDICT: all three have a persisted binding
   exact bug. Editor **57 Success / 0 Fail** (52 pre-existing + 5 new, none
   lost); Shipping still `Result: Succeeded`.
 
-  **What #5 still lacks:** the menu is not yet *wired to a level*. Nothing calls
-  `OpenMainMenu()` in `BeginPlay`, so it is reachable and correct but not shown
-  during play. That is a one-line call, not a widget problem.
+  **What #5 still lacks (updated 2026-09-30, waves 30-31):**
+  - ~~"the menu is not yet wired to a level"~~ **DONE.** `AGameMode::PresentMainMenu()`
+    creates `UGNMenuWidget`, shows the main page, and `AddToPlayerScreen`s it.
+    Verified from a real `-game` run, not a test:
+    ```
+    [GNLog] main menu presented level=L_ParkNight
+            screen=EGNMenuScreen::MainMenu rows=3 widgets=8 night_started=1
+    ```
+  - ~~"the PAUSE menu has no input binding"~~ **DONE.** `GNIA_Menu` on `Escape`,
+    bound `ETriggerEvent::Started` (not `Triggered` — a held key autorepeats and
+    would re-open the menu on the frame it closes).
+  - **The pause menu is escapable**, which was a trap in the obvious fix: a
+    paused world does not tick, so Esc could never unpause. The flag that prevents
+    this is `bShouldPerformFullTickWhenPaused`, which is **protected** on
+    `APlayerController` (`PlayerController.h:1728-1730`) with no public setter —
+    so `AGNMenuPlayerController` was created solely to set it, and the GameMode
+    assigns it so no level can silently get the unpausable engine default.
+  - **The Play button does not reload the running night.** Wave 30 created a loop
+    by itself: `ConfirmPlay()` travels to `DestinationLevelName`, which the
+    presentation code had set to the *current* level, so Play reloaded it,
+    re-ran `BeginPlay`, and presented the menu again — forever. Fixed with
+    `SetNightAlreadyStarted`, reported in the receipt as `night_started=1`.
+  - **UNVERIFIED: Esc has never been pressed.** Nothing in this environment can
+    inject input — the same wall that blocks `Stalk` and `Charge`. The binding,
+    the flag, the assignment and the test all establish that the path exists;
+    none of them observes it. One human press verifies it.
 - Charge/Grab animation is unproven (blocked on the same input problem).
 
 ### 5a. Both screens RENDER — pixels, not assertions (wave 29)
