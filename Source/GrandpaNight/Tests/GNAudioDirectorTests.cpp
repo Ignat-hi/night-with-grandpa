@@ -1,3 +1,17 @@
+// Automation tests are excluded from non-development builds. Without this guard
+// this file is compiled into a SHIPPING binary, where it both breaks the build
+// and ships test code to players. It was unguarded, and that is how the first
+// Shipping attempt died: GNAudioDirectorTests.cpp:714 called
+// LogGNLog.GetCategoryName(), and in a Shipping build the compile-time log
+// category is stripped to FNoLoggingCategory, which has no such member:
+//
+//   error C2039: 'GetCategoryName': is not a member of 'FNoLoggingCategory'
+//   Result: Failed (OtherCompilationError)
+//
+// The five sibling test files already carried this guard; these two did not.
+// The macro is the engine's own (AutomationTest.h) and is what
+// IMPLEMENT_SIMPLE_AUTOMATION_TEST requires in a non-shipping build.
+#if WITH_DEV_AUTOMATION_TESTS
 // Night with Grandpa — UGNAudioDirector automation tests.
 //
 // WHAT THIS FILE IS
@@ -1966,3 +1980,5 @@ bool FGNAudioSpatializationToggleTest::RunTest(const FString& Parameters)
 
 	return true;
 }
+
+#endif // WITH_DEV_AUTOMATION_TESTS

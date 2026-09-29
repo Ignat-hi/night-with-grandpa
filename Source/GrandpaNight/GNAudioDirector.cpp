@@ -1714,14 +1714,46 @@ bool UGNAudioDirector::StartClipOnVoice(FGNDirectorVoice& Voice, FName ClipId, f
 
 void UGNAudioDirector::ApplySpatialAttenuation(UAudioComponent& Component, float FalloffCm)
 {
-	// Set at runtime on the component rather than through a USoundAttenuation
-	// asset, because the plan's Att_Grandpa / Att_Player do not exist:
-	// Content/ has no audio assets at all
-	// (audio_integration_gap_2026-09-27.md §1.3) and adding one would mean
-	// creating content this task may not touch.
-	// AdjustAttenuation sets bOverrideAttenuation and AttenuationOverrides
-	// itself (AudioComponent.cpp: UAudioComponent::AdjustAttenuation) and pushes
-	// the change to already-playing instances, so no extra plumbing is needed.
+	// Set at runtime on the component rather than through a USoundAttenuation asset.
+	//
+	// HISTORY, because the reason below used to be true and is now false. This
+	// was written when the plan's Att_Grandpa / Att_Player did not exist, because
+	// Content/ had no audio assets AT ALL (audio_integration_gap_2026-09-27.md
+	// §1.3), and authoring one was out of scope for the task that added this.
+	// That is no longer the situation: 61 clips are imported under Content/Audio
+	// (SFX 49 + Music 12) and four USoundAttenuation assets now exist in
+	// Content/Audio/Attenuation as ATT_GN_Park_Open / _Factory_Open /
+	// _Tower_Close / _Home_Close, authored and read back by
+	// _staging/build/author_audio_zones.py.
+	//
+	// WHY IT IS STILL CORRECT TO DO THIS IN CODE, which is a different question
+	// from whether the assets exist, and the distinction is worth keeping:
+	//  1. PER-SPACE vs PER-VOICE. The four assets describe a SPACE (how the
+	//     tower shaft should sound from a fixed listener point). This function
+	//     describes a VOICE, and the falloff is a per-call argument computed from
+	//     the ear-mode distance tiers, so it changes with every play. An asset
+	//     cannot carry a per-call radius without being re-authored per distance
+	//     band, and there are four bands (Near 3600 / Close 1200 and the
+	//     far/2D cases) x four spaces = 16 assets to keep in sync by hand.
+	//  2. AdjustAttenuation sets bOverrideAttenuation and AttenuationOverrides
+	//     itself (AudioComponent.cpp: UAudioComponent::AdjustAttenuation) and
+	//     pushes the change to ALREADY-PLAYING instances. An asset assigned to
+	//     the component would not, so a voice that changes ear-mode mid-play
+	//     would keep its old curve.
+	//  3. The 2D/neutral case below is a deliberate block of five explicit
+	//     fields. A per-space asset has no representation for "this play is dry
+	//     and must not inherit the room", so it cannot express the dry lanes.
+	//
+	// SO THE ASSETS ARE NOT ORPHANED, they are PER-SPACE, and the honest
+	// statement is that no consumer exists for them yet: a per-space falloff
+	// would be applied by an AudioVolume, and AAudioVolume has no Attenuation
+	// property in 5.8 (author_audio_zones.py's own header notes this, alongside
+	// the fact that a reverb zone has no bEnableInSpace/Attenuation either). The
+	// correct consumer is a per-space sound asset or an audio component in the
+	// level, and the zone table's `attenuation=` field is validated in preflight
+	// but is NOT yet wired to anything. That is a known open item, recorded
+	// rather than papered over -- see Research/audio_zone_wiring_gap_2026-09-29.md.
+	//
 	FSoundAttenuationSettings Settings;
 
 	if (FalloffCm <= 0.0f)
