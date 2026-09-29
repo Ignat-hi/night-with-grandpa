@@ -98,7 +98,19 @@ namespace GNCalibWidgetPrivate
 		return Block;
 	}
 
-	/** A button whose label comes from the enum, not from a literal. */
+	/** A button whose label comes from the enum, not from a literal.
+	 *
+	 *  THE CAPTION NAME MUST BE UNIQUE PER BUTTON, and the first version got
+	 *  this wrong in a way that only a screenshot could show: every caption was
+	 *  constructed as TEXT("Caption") inside ONE WidgetTree, so all four
+	 *  buttons shared a single UTextBlock and the last SetText won. The render
+	 *  came back with four buttons all reading "Cancel".
+	 *
+	 *  Two things make it a name and not an index: the name is what a
+	 *  UMGWidgetTree query uses to find a widget, and a duplicate name in a tree
+	 *  is a collision rather than a duplicate. The suffix is the button's own
+	 *  identity, so a reader can find "the caption of the Cancel button" without
+	 *  counting. */
 	UButton* MakeButton(UWidgetTree* Tree, UVerticalBox* Parent, const TCHAR* Name,
 						 EGNCalibButton Which, FName DelegateName,
 						 UObject* Handler, const FLinearColor& Colour)
@@ -108,7 +120,10 @@ namespace GNCalibWidgetPrivate
 		{
 			return nullptr;
 		}
-		UTextBlock* Caption = Tree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("Caption"));
+
+		const FString CaptionName = FString::Printf(TEXT("%s_Caption"), Name);
+		UTextBlock* Caption = Tree->ConstructWidget<UTextBlock>(
+			UTextBlock::StaticClass(), *CaptionName);
 		if (Caption != nullptr)
 		{
 			Caption->SetText(ButtonText(Which));
@@ -121,6 +136,21 @@ namespace GNCalibWidgetPrivate
 				CaptionSlot->SetHorizontalAlignment(HAlign_Center);
 			}
 		}
+
+		// A dark button. The default UButton style is light grey, which on a
+		// black calibration backdrop read as four unstyled engine defaults rather
+		// than as this screen, and grey-on-grey is what made the first render
+		// look broken even where it was not.
+		// SetStyle, NOT SetWidgetStyle: the UPROPERTY is called WidgetStyle but
+		// 5.2 deprecated direct access to it and the setter is SetStyle
+		// (Button.h:37-40 with Setter="SetStyle", declared at Button.h:117).
+		FButtonStyle Style = Button->GetStyle();
+		Style.Normal.TintColor = FSlateColor(FLinearColor(0.10f, 0.11f, 0.13f, 1.0f));
+		Style.Hovered.TintColor = FSlateColor(FLinearColor(0.18f, 0.20f, 0.24f, 1.0f));
+		Style.Pressed.TintColor = FSlateColor(FLinearColor(0.06f, 0.07f, 0.08f, 1.0f));
+		Style.Disabled.TintColor = FSlateColor(FLinearColor(0.05f, 0.05f, 0.06f, 1.0f));
+		Button->SetStyle(Style);
+
 		// Bound by NAME because a UFUNCTION pointer in a map is not the shape
 		// AddDynamic takes, and the handler is chosen by which of the five
 		// buttons this is.
@@ -201,7 +231,31 @@ void UGNNitCalibrationWidget::BuildWidgetTree()
 		return;
 	}
 	Backdrop->SetBrushColor(FLinearColor(0.0f, 0.0f, 0.0f, 1.0f));
-	Backdrop->SetPadding(FMargin(56.0f, 40.0f));
+	Backdrop->SetPadding(FMargin(0.0f));
+
+	// A FINITE size for the column, which is what makes AutoWrapText behave.
+	// The first render had the notice wrap onto a second line that was then drawn
+	// ON TOP of the value line: a wrapped UTextBlock in an unbounded-width slot is
+	// allotted one line of desired height and paints two, so two of them collide.
+	// A fixed 1100 x 700 inside a 1280 x 720 frame gives the wrapper a real width
+	// to break against, which is the same reason GNSubtitleWidget uses a
+	// fixed-width canvas band rather than SetAutoSize (GNSubtitleWidget.cpp:78-84).
+	USizeBox* ColumnBox = WidgetTree->ConstructWidget<USizeBox>(
+		USizeBox::StaticClass(), TEXT("GNCalibColumnBox"));
+	if (ColumnBox != nullptr)
+	{
+		ColumnBox->SetWidthOverride(1100.0f);
+		ColumnBox->SetHeightOverride(700.0f);
+		ColumnBox->SetMinDesiredWidth(1100.0f);
+		ColumnBox->AddChild(Column);
+		Backdrop->AddChild(ColumnBox);
+	}
+	else
+	{
+		// ColumnBox could not be built, so the column goes in directly. The text
+		// may wrap badly again, which is better than showing nothing.
+		Backdrop->AddChild(Column);
+	}
 
 	// --- the patch --------------------------------------------------------
 	// A SizeBox holding a plain Border: sized so it is unambiguous on screen,
@@ -267,7 +321,10 @@ void UGNNitCalibrationWidget::BuildWidgetTree()
 		EGNCalibButton::Cancel, GET_FUNCTION_NAME_CHECKED(UGNNitCalibrationWidget, HandleCancel),
 		this, Dim);
 
-	Backdrop->AddChild(Column);
+	// NO Backdrop->AddChild(Column) here. The Border takes ONE child, and it
+	// already took the ColumnBox (or the Column, as a fallback) further up. A
+	// second AddChild would replace that child with the raw Column, throwing away
+	// the finite width that makes the text wrap correctly.
 
 	// 5.8 FAnchors overloads: (), (float), (float h, float v) and the 4-float
 	// form. There is no (FVector2D, FVector2D), which has cost this project a

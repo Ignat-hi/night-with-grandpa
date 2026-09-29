@@ -74,10 +74,19 @@ public class GrandpaNight : ModuleRules
             // to LINK with LNK2001, not to compile, so a header-only check cannot
             // find this. SlateCore comes with Slate; RHI is needed for GDynamicRHI
             // and FDynamicRHI.
-            "Slate",
-            "SlateCore",
-            "RenderCore",
-            "RHI"
-        });
+  "Slate",
+  "SlateCore",
+  "RenderCore",
+  "RHI",
+  // GNMenuWidgetRenderTests.cpp renders the menu and the calibration screen to
+  // PNG through FWidgetRenderer, which hands back a UTextureRenderTarget2D read
+  // with ReadPixels. FImageUtils::CompressImageArray is declared in
+  // Engine/Public/ImageUtils.h but the PNG encoder it calls lives in ImageCore,
+  // and ImageCore is not a PUBLIC dependency of Engine - it comes in through
+  // Engine's own private list, so a test that names the symbol needs it named
+  // here. Without this the failure is at LINK with an unresolved
+  // CompressImageArray, not at compile, so a header-only check cannot find it.
+  "ImageCore"
+  });
     }
 }

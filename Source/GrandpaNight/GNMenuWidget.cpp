@@ -301,6 +301,17 @@ void UGNMenuRowWidget::BuildTree()
 	}
 	Button = RowButton;
 
+	// Dark style, matching the calibration screen. The default UButton style is
+	// light grey, and on this backdrop three light-grey slabs read as unstyled
+	// engine defaults rather than as a menu - which is also what the first
+	// screenshot of this screen showed.
+	FButtonStyle RowStyle = RowButton->GetStyle();
+	RowStyle.Normal.TintColor = FSlateColor(FLinearColor(0.10f, 0.11f, 0.13f, 1.0f));
+	RowStyle.Hovered.TintColor = FSlateColor(FLinearColor(0.18f, 0.20f, 0.24f, 1.0f));
+	RowStyle.Pressed.TintColor = FSlateColor(FLinearColor(0.06f, 0.07f, 0.08f, 1.0f));
+	RowStyle.Disabled.TintColor = FSlateColor(FLinearColor(0.05f, 0.05f, 0.06f, 1.0f));
+	RowButton->SetStyle(RowStyle);
+
 	// A Button's own content is a slot on its child, so the label is a child of
 	// the button rather than a sibling - otherwise the row would show its text
 	// but only the button's own area would be clickable.
@@ -594,30 +605,54 @@ void UGNMenuWidget::BuildTree()
 	// they are changing.
 	UBorder* Backdrop = WidgetTree->ConstructWidget<UBorder>(
 		UBorder::StaticClass(), TEXT("GNMenuBackdrop"));
-	UTextBlock* Title = WidgetTree->ConstructWidget<UTextBlock>(
-		UTextBlock::StaticClass(), TEXT("GNMenuTitle"));
-	UVerticalBox* Box = WidgetTree->ConstructWidget<UVerticalBox>(
-		UVerticalBox::StaticClass(), TEXT("GNMenuPageBox"));
-	if (Backdrop == nullptr || Title == nullptr || Box == nullptr)
+	if (Backdrop == nullptr)
 	{
 		return;
 	}
 	Backdrop->SetBrushColor(FLinearColor(0.02f, 0.02f, 0.03f, 0.88f));
 	Backdrop->SetPadding(FMargin(48.0f, 36.0f));
 
+	// UBorder holds ONE child, and the first version of this file put the title
+	// and the page box into it as two children. The render came back with the
+	// title and NO ROWS. The second version put the title INSIDE the page box to
+	// satisfy the one-child rule, and the render came back with the rows and NO
+	// TITLE - because RebuildRows() calls PageBox->ClearChildren(), which then
+	// deleted the title along with the rows.
+	//
+	// So the title needs its own level: a Column that holds the title AND a
+	// separate RowBox, and only the RowBox is ever cleared. The Border then has
+	// exactly one child, the title is never cleared, and the rows still rebuild.
+	// This is the same structure UGNNitCalibrationWidget uses and which
+	// demonstrably renders.
+	UVerticalBox* Column = WidgetTree->ConstructWidget<UVerticalBox>(
+		UVerticalBox::StaticClass(), TEXT("GNMenuColumn"));
+	UVerticalBox* RowBox = WidgetTree->ConstructWidget<UVerticalBox>(
+		UVerticalBox::StaticClass(), TEXT("GNMenuRowBox"));
+	UTextBlock* Title = WidgetTree->ConstructWidget<UTextBlock>(
+		UTextBlock::StaticClass(), TEXT("GNMenuTitle"));
+	if (Column == nullptr || RowBox == nullptr || Title == nullptr)
+	{
+		return;
+	}
+
 	TitleText = Title;
 	Title->SetFontSize(34);
 	Title->SetColorAndOpacity(FSlateColor(FLinearColor(0.90f, 0.88f, 0.84f, 1.0f)));
 	Title->SetJustification(ETextJustify::Left);
+	Title->SetAutoWrapText(false);
 
-	PageBox = Box;
+	PageBox = RowBox;
 
-	if (UVerticalBoxSlot* TitleSlot = Cast<UVerticalBoxSlot>(Backdrop->AddChild(Title)))
+	if (UVerticalBoxSlot* TitleSlot = Cast<UVerticalBoxSlot>(Column->AddChildToVerticalBox(Title)))
 	{
 		TitleSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, 18.0f));
 		TitleSlot->SetHorizontalAlignment(HAlign_Fill);
 	}
-	Backdrop->AddChild(Box);
+	if (UVerticalBoxSlot* RowSlot = Cast<UVerticalBoxSlot>(Column->AddChildToVerticalBox(RowBox)))
+	{
+		RowSlot->SetHorizontalAlignment(HAlign_Fill);
+	}
+	Backdrop->AddChild(Column);
 
 	// 5.8 FAnchors has (), (float), (float h, float v) and the 4-float form.
 	// There is no (FVector2D, FVector2D), which cost this project a compile
