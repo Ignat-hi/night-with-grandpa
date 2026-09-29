@@ -6,27 +6,79 @@ Companion to  Research/nav_bounds_coverage_2026-09-29.md  (the measurement) and
 Source/GrandpaNight/GrandpaNightGameMode.cpp:263-430  (the projection ladder).
 
 =============================================================================== READ THIS FIRST
-ORDERING DEPENDENCY.  A sibling lane is authoring missing GROUND geometry for
-L_TowerNight and L_HomeDawn right now (an 8000 x 8000 ground plane each, plus a
-tower shaft shell).  ADDING GEOMETRY INVALIDATES ANY NAVMESH BUILT BEFORE IT.
-Therefore this script:
+THE ORDERING DEPENDENCY IS GONE.  DO NOT WAIT FOR IT.  A previous version of
+this banner said a sibling lane was still adding the 8000 x 8000 ground planes
+and that this script was UNRUN until they landed.  That is now FALSE and leaving
+it in place costs a session: the geometry landed, it is on disk, and the live
+measurement proves it.  From _staging/round4_nav_logpython.txt, the geometry
+the 2026-09-29 07:56 run measured was
 
-  * does NOT assume a bake is valid, and does not read or trust a serialised bake;
-  * FORCES a build itself (console command RebuildNavigation -> UNavigationSystemV1::Build)
-    after every change, on every level, every run;
-  * re-derives the walkable-geometry extent from the live level on every run
-    instead of trusting the 2026-09-29 numbers, and WARNS LOUDLY when the
-    re-derivation disagrees with them;
-  * is idempotent: it mutates actors that already exist, it never deletes and
-    recreates anything, and a second run with the target already satisfied
-    applies no transform at all.
+    L_TowerNight  X -4000.00..4000.05  Y -4000.01..4000.00   (audit said -988..2692)
+    L_HomeDawn    X -3600.00..4400.05  Y -4000.01..4000.00
+    SM_Tower_Ground_W3.uasset 77 992 B, SM_Tower_ShaftShell_W3.uasset 80 398 B,
+    SM_Home_Ground_W3.uasset 77 103 B, all three placed and referenced.
 
-=> THIS SCRIPT IS UNRUN.  IT MUST BE RUN AFTER THE GROUND GEOMETRY IS IMPORTED
-   AND SAVED.  Running it before that would bake a navmesh over geometry that is
-   not in the level yet, and the bake would be stale the moment the geometry
-   lane saves.  This banner is printed by the script itself, every run, in both
-   modes, so it cannot be missed.
-===============================================================================
+STALE_GEOMETRY_BASELINE and USE_RECOMPUTED_TARGET below exist because of exactly
+that change.  The script re-derives the walkable extent from the live level on
+every run, so the audit's rows can be wrong without corrupting the real path.
+
+WHAT IS SETTLED, AND IT IS SETTLED BY MEASUREMENT, NOT BY REASONING
+-------------------------------------------------------------------------------
+(1) THE BAKE NEVER RAN.  NOT ON ANY LEVEL.  NOT ON ANY RUN SINCE.  This is the
+    root cause of every "0/N projected" number in the register, and it is
+    REFUTED-the-other-way by the log of the very session that printed them:
+
+      Saved\Logs\NightWithGrandpa-backup-2026.09.29-02.56.16.log
+        :33   Command Line: -ExecutePythonScript=E:\GNight\_staging\build\fix_navmesh.py
+        :590  (same command line, LogInit)
+        :3283-3285  L_ParkNight      Cmd: RebuildNavigation
+                                      UNavigationSystemV1::Build started...
+                                      UNavigationSystemV1::Build Navigation NOT building
+                                      because navigation build is locked (flags: 0x20)
+        :3345-3347  L_FactoryNight   byte for byte identical
+        :3418-3420  L_TowerNight     byte for byte identical
+        :3524-3526  L_HomeDawn       byte for byte identical
+
+    :33/:590 is what ties that log to THIS script and therefore to the 0/44,
+    0/93, 11/29, 0/25 figures in _staging/round4_nav_logpython.txt.  They are
+    measurements of a navmesh that session never generated.  Read as geometry
+    verdicts they are all four wrong, and one of them cost a whole session.
+
+(2) CONSEQUENCE FOR "Tower is the only level that projects".  That observation
+    is real and it is STILL NOT EVIDENCE ABOUT GEOMETRY.  Tower's 11/29 are
+    tiles DESERIALISED out of L_TowerNight.umap, baked long ago over the OLD
+    +-(0,0,1050)/(1100,1100,2400) volume, which is why they fall inside the query
+    rungs while the 8000 cm slab outside it has none.  The inference "the one
+    level that gained floor geometry is the one that works, therefore floor
+    geometry is the mechanism" does not follow: the same fact is exactly what a
+    stale bake predicts, and this run performed no bake to compare against.
+    (The deserialised-tile reading is UNVERIFIED at tile granularity -- no
+    retained log names the tiles -- but the run performing no bake is not.)
+
+(3) CANDIDATE (a), "the meshes have no collision", is REFUTED to the standard of
+    "the property is set and the array is serialised".  Receipt in full under
+    CANDIDATE (a) further down.  Summary: bCreatePhysicsAsset is a SKELETAL-mesh
+    import option (FbxImportUI.h:133), bAutoGenerateCollision defaults TRUE
+    (FbxStaticMeshImportData.cpp:17) and nothing here sets it false, and 9 of 9
+    sampled .uasset -- including all three of today's new shells -- carry a
+    name-table entry for ConvexElems, a tagged property that only serialises
+    when the array is non-empty.
+
+(4) CANDIDATE (c), "the geometry is not walkable", is the ONLY survivor once a
+    real bake happens, and it is not very likely either: Park's SM_Ground_Park
+    is a 14400 x 14400 cm plane (Saved\shots\_bounds_park.json, actor scale
+    120,120,1), which cannot fail to rasterise at a 44 cm agent radius with the
+    default 44-degree slope override.  It stays open only because it is
+    unmeasurable offline.
+
+=> THE NEXT RUN MUST ANSWER (1), NOT (3) OR (4).  It does that by baking on a
+   real engine tick (USE_DEFERRED_BUILD) and then, per level, asking four
+   questions instead of printing a count.  See diagnose_level() and
+   verdict_for().  Each level ends in ONE line of the form
+       VERDICT <level>: <state> -> <the one surviving candidate>
+   and an empty bake prints DECISIVE NEXT TEST with the commands to run, not a
+   tally.
+==============================================================================
 
 NO TABLE ROW IS REQUIRED FOR THE THREE NEW MESHES.  Stated here because it is
 the obvious question and the answer is not "add three rows": measure_geometry()
@@ -37,49 +89,36 @@ is the EXPECTED result of the dry-run self-check, not an input to the real run.
 The consequence is that the audit's rows may be stale or wrong -- and one of
 them is (see ACCEPT_CORRECTED_COVERAGE) -- without corrupting the real path.
 
-WHAT IT FIXES -- TWO DISTINCT DEFECTS, NOT ONE
+WHAT IT FIXES -- ONE DEFECT, NOT TWO.  RANKING CORRECTED 2026-09-29.
 -------------------------------------------------------------------------------
-(a) BAKE, not coverage, is the primary cause.  The editor world baked
-    (log RebuildAll ... agent radius 44.0) but the PIE world did not inherit it.
-    Derived from engine source, not assumed:
+The previous revision of this file listed two defects, "(a) the bake" and
+"(b) coverage gaps", and treated them as co-equal.  The log receipt above
+demotes (b) to a NOTE and promotes (a) to the whole story:
 
-      ANavigationData ctor sets RuntimeGeneration = LegacyGeneration
-          NavigationSystem.cpp:185
-      ANavigationData::PostInitProperties, on the CDO only (RF_ClassDefaultObject):
-          if (RuntimeGeneration == LegacyGeneration)
-              RuntimeGeneration = bRebuildAtRuntime_DEPRECATED ? Dynamic : Static;
-          NavigationData.cpp:229-234
-      bRebuildAtRuntime_DEPRECATED is a config bit (NavigationData.h:579) that the
-      ctor never initialises -> false.  Config/DefaultEngine.ini has NO
-      RuntimeGeneration line under either [/Script/NavigationSystem.RecastNavMesh]
-      (:766-768) or NavigationData, so nothing overrides it.
-      => the CDO value is Static.
-      => ARecastNavMesh::SupportsRuntimeGeneration() = RuntimeGeneration != Static
-          -> false                                    (RecastNavMesh.cpp:4379-4382)
-      => a Static navmesh in a game world that has no serialised tiles stays empty.
+  * (a) THE BAKE.  Confirmed refused on all four levels, in the session that
+    produced the 0/N numbers.  Everything downstream of
+    UNavigationSystemV1::Build()'s early return is unreached, so no tile
+    exists to be empty.  This is what the script exists to fix.
 
-    PAYLOAD CORROBORATION, measured on L_TowerNight.umap (109 063 B) this session:
-      the byte string "RuntimeGeneration" occurs 0 times  -> the property is not
-      serialised as a per-actor override, so the instance holds the CDO value.
-      "BuildBounds" occurs 0 times -> UNavigationSystemV1::BuildBounds is not in the
-      map at all, and it is the nav SYSTEM's box, not the RecastNavMesh's.
-    So: set RuntimeGeneration = Dynamic on every RecastNavMesh-Default.  That makes
-    ARecastNavMesh build on registration in EVERY world, including UEDPIE_0_*,
-    which is the actual fix for (a).
+  * (b) COVERAGE.  The bounds gaps were real (per the audit) and are now fixed:
+    the 07:56 run took every level to 100 % AABB coverage.  Fixing them changed
+    nothing, which is not evidence that they were wrong -- it is evidence that
+    coverage was never the binding constraint.  The script keeps measuring and
+    re-deriving coverage, because a bounds volume that does not cover the
+    geometry is a real defect and must not be re-introduced silently, but a
+    coverage figure is no longer allowed to stand in for a bake receipt.
 
-    The silent half of the failure, for the record:
-      FPImplRecastNavMesh::Serialize returns immediately when DetourNavMesh == NULL
-      (PImplRecastNavMesh.cpp) and ARecastNavMesh::Serialize's load guard only reads
-      a blob when RecastNavMeshSizeBytes > 4.  Empty in, empty out, no warning, no
-      assert.  Runtime proof in every PIE session on disk:
-      "LogCrowdFollowing: Warning: Unable to find RecastNavMesh instance while trying
-      to create UCrowdManager instance".
-
-(b) COVERAGE gaps in the NavMeshBoundsVolume, secondary but real.  Per the audit:
-      L_ParkNight    correctly covered, NO CHANGE  (but see the 0.00 cm margin note)
-      L_HomeDawn     correctly covered, NO CHANGE
+  Per the audit, the gaps that were closed:
+      L_ParkNight    correctly covered, NO CHANGE  (see the 0.00 cm margin note)
+      L_HomeDawn     contained on FIVE faces, not six -- its own numbers say so
       L_FactoryNight short 716 cm at +X, 716 cm at -Y, 1600 cm at +Z
-      L_TowerNight   short 1592 cm at +X, where the Z7 bridge/window sits
+      L_TowerNight   short 1592 cm at +X, plus the whole 8000 cm slab
+
+  THE HONEST SUMMARY OF THE PREVIOUS SESSION: it fixed the thing that was not
+  broken, could not fix the thing that was, reported the second as four
+  RuntimeGeneration failures that were not failures, and shipped a .umap written
+  with no bake in memory.  All four of those are addressed below, and the
+  RuntimeGeneration and stale-target defects are already closed in this file.
 
 =============================================================================== THE z-280 QUESTION -- INVESTIGATED, REFUTED
 -------------------------------------------------------------------------------
@@ -240,16 +279,38 @@ WHAT IS FIXABLE IN THIS FILE, AND WHAT IS NOT:
     build a real engine tick to happen in, so the AsyncLoadLock can clear first,
     (iii) never save a level whose bake was refused, (iv) answer the collision
     question per component instead of assuming it, (v) stop reporting four
-    phantom RuntimeGeneration failures.
-  * NOT IN HERE: the lock is seeded from bWaitForAsyncLoadingBeforeBuilding-
-    NavigationAutomatically, a config UPROPERTY read inside DoInitialSetup,
-    which has ALREADY RUN by the time any script executes -- setting it later
-    cannot help.  The only place it can be set is Config\DefaultEngine.ini under
-    [/Script/NavigationSystem.NavigationSystemV1], which this lane may not
-    touch.  It is also NOT NEEDED: the deferred pass below simply lets the editor
-    tick until the engine clears the lock by itself, which is exactly what
-    happens for a human who presses Build Paths -- and is why that button works
-    and this script did not.
+    phantom RuntimeGeneration failures, (vi) replace "0/N projected" with a
+    per-level VERDICT naming the one surviving candidate.
+
+  * NOT IN HERE -- AND THIS IS THE ONE FILE THE NEXT LANE MUST OWN:
+
+        E:\GNight\Config\DefaultEngine.ini
+        line 780:  bWaitForAsyncLoadingBeforeBuildingNavigationAutomatically=True
+        section:   [/Script/NavigationSystem.NavigationSystemV1]
+
+    READ IT, 2026-09-29:  the line EXISTS and it is set to True.  So it is not a
+    default that merely went un-overridden; a human wrote it out, which pins the
+    AsyncLoadLock ON BY INTENTION.  The engine default is also true
+    (NavigationSystem.h:353, `= true` in the declaration), so the line currently
+    changes nothing -- but it is the switch, and setting it to False is what
+    removes the lock at the source instead of waiting it out.
+
+    Why this script cannot do it: UNavigationSystemV1::DoInitialSetup
+    (NavigationSystem.cpp:1059-1068) reads it and calls AddNavigationBuildLock
+    (AsyncLoadLock) at DoInitialSetup time, which is BEFORE any script runs.
+    Setting it later from Python cannot help; there is no UFUNCTION that removes
+    the lock (AddNavigationBuildLock / RemoveNavigationBuildLock are plain C++,
+    NavBuildingLockFlags is a non-UPROPERTY uint8 at NavigationSystem.h:1275).
+    The ONLY places it can be set are the config file above, or the editor's
+    Project Settings > Navigation System checkbox.
+
+    It is NOT REQUIRED for the script to succeed, and that distinction is the
+    whole design: USE_DEFERRED_BUILD lets the editor tick until the engine
+    clears the lock on its own, which is exactly what happens for a human who
+    presses Build Paths -- and is why that button works and this script did not.
+    Setting the config line to False is an improvement to the EDITOR experience
+    (Build Paths stops needing a 2 s settle), not a fix this script depends on.
+    Filed here as a named, unowned change, not silently skipped.
 
 -------------------------------------------------------------------------------
 This session.  Nothing assumed; several obvious names are absent or renamed
@@ -707,6 +768,21 @@ MIN_MARGIN_CM = 1.0
 # (GrandpaNightGameMode.h:523).  Kept as data so the script and the C++ agree.
 SNAP_LADDER_CM = (200.0, 600.0, 1500.0)
 
+# ============================================================================================
+# THE DIAGNOSTIC EXTENSIONS.  Added 2026-09-29 because "0/44 projected" is a NUMBER, not
+# an ANSWER, and reading it as one is what produced a dead end and a false root cause.
+#
+# GRANDPA_LADDER_CM extends the C++ ladder upwards.  The C++ stops at 1500 cm; the script
+# keeps going so that "no polygon anywhere near this point" and "a polygon 40 m away"
+# cannot print the same thing.  20000 cm is deliberately larger than any level in this
+# project: the biggest geometry AABB is the 8000 x 8000 slab, so half of it is 4000 cm,
+# and 20000 cm is 2.5x that.  A hit at 20000 and a miss at 20000 are both conclusive.
+GRANDPA_LADDER_CM = SNAP_LADDER_CM + (5000.0, 20000.0)
+
+# Radius for the emptiness probe.  Same reasoning: 20000 cm reaches past any geometry
+# in this project from any origin inside it.
+EMPTINESS_RADIUS_CM = 20000.0
+
 # The NavMeshBoundsVolume brush is a 200 cm cube in LOCAL space -- half-extent
 # 100 cm -- per the audit: two UCubeBuilder exports of 13 B each per level whose
 # paired Model carries an FBox of exactly +/-100, corroborated three ways.  The
@@ -1122,10 +1198,6 @@ def plan_level(name, geom, volume_now, volume_brush_half=None, geom_origin=None)
     already = (tuple(chosen_loc) == tuple(float(v) for v in volume_now[0]) and
                tuple(chosen_half) == tuple(float(v) for v in volume_now[1]))
 
-    implied = None
-    if volume_brush_half and volume_now[1][0] > 0.0:
-        implied = volume_now[1][0] / max(volume_now[1][0] / volume_brush_half, 1e-9)
-
     return {
         "level": name,
         "geom": geom,
@@ -1179,18 +1251,48 @@ def fmt_tr(loc, half):
 def print_ordering_warning():
     RESULT["ordering_warning_shown"] = True
     say("=" * 78)
-    say("ORDERING DEPENDENCY -- READ BEFORE TRUSTING ANY OUTPUT BELOW")
-    say("  A sibling lane is adding an 8000x8000 GROUND PLANE to L_TowerNight and")
-    say("  L_HomeDawn, plus a tower shaft shell, in the same wave as this script.")
-    say("  ADDING GEOMETRY INVALIDATES ANY NAVMESH BUILT BEFORE IT.")
-    say("  This script therefore:")
-    say("    * forces its own build on every level on every run (RebuildNavigation),")
-    say("      so it never depends on a serialised bake surviving into a PIE world;")
-    say("    * re-derives the walkable extent from the live level instead of")
-    say("      trusting the 2026-09-29 numbers, and WARNS when they have moved;")
-    say("    * must be RE-RUN AFTER THAT GEOMETRY LANE SAVES.  A run before it")
-    say("      lands bakes over geometry that is about to change, and that bake is")
-    say("      stale the moment the other lane saves.")
+    say("WHAT IS SETTLED, AND WHAT THIS RUN HAS TO DO ABOUT IT")
+    say("  1. THE BAKE NEVER RAN, and that is measured, not inferred.  The log of the")
+    say("     session that printed the old 0/44 / 0/93 / 11/29 / 0/25 numbers --")
+    say("     Saved\\Logs\\NightWithGrandpa-backup-2026.09.29-02.56.16.log, whose command")
+    say("     line at :33 and :590 is this very script -- reads, four times:")
+    say("       Cmd: RebuildNavigation")
+    say("       UNavigationSystemV1::Build started...")
+    say("       UNavigationSystemV1::Build Navigation NOT building because navigation")
+    say("       build is locked (flags: 0x20)")
+    say("     at :3283-3285, :3345-3347, :3418-3420, :3524-3526.  0x20 is")
+    say("     ENavigationBuildLock::AsyncLoadLock.  Build() early-returns at")
+    say("     NavigationSystem.cpp:4460, so RebuildAll() is never reached and NOT ONE")
+    say("     TILE WAS GENERATED.  Those four counts describe an unbaked navmesh and are")
+    say("     not negative results about anything.")
+    say("  2. 'Tower is the only level that projects, and it is the one that gained")
+    say("     floor geometry' is NOT evidence for a geometry cause.  Tower's 11/29 are")
+    say("     tiles deserialised from L_TowerNight.umap, baked long ago over the old")
+    say("     +-(0,0,1050)/(1100,1100,2400) volume -- which is exactly why they land")
+    say("     inside the query rungs and the 8000 cm slab outside it has none.  A stale")
+    say("     bake predicts that pattern just as well as a floor does, and this run")
+    say("     performed no bake to compare against.")
+    say("  3. CANDIDATE (a), missing collision, is refuted offline: bCreatePhysicsAsset")
+    say("     is a SkeletalMesh import option (FbxImportUI.h:133), bAutoGenerateCollision")
+    say("     defaults true (FbxStaticMeshImportData.cpp:17), and 9 of 9 sampled level")
+    say("     meshes -- including all three of today's new shells -- serialise a")
+    say("     non-empty AggGeom.ConvexElems.")
+    say("  4. SO THIS RUN'S JOB IS (1), NOT (3) OR (4).  It bakes on a real engine tick")
+    say("     via the deferred Slate post-tick pass, and then asks four questions per")
+    say("     level -- was there a bake, is the navmesh empty, is a polygon nearby, is")
+    say("     there walkable geometry -- and prints ONE verdict line naming the single")
+    say("     surviving candidate.  A level that ends empty prints the DECISIVE NEXT")
+    say("     TEST with commands, never a bare count.")
+    say("  5. NO ORDERING DEPENDENCY REMAINS.  A previous version of this banner said to")
+    say("     wait for a ground-geometry lane.  It landed: SM_Tower_Ground_W3 (77 992 B),")
+    say("     SM_Tower_ShaftShell_W3 (80 398 B) and SM_Home_Ground_W3 (77 103 B) are on")
+    say("     disk, placed and referenced, and the live geometry AABB is now X +-4000 cm")
+    say("     where the 2026-09-29 audit recorded -988..2692.  USE_RECOMPUTED_TARGET is")
+    say("     True and the RuntimeGeneration read-back no longer string-compares against")
+    say("     'Dynamic', so neither of the two blockers from the last run is live.")
+    say("  >>> KEEP THE EDITOR OPEN.  The bake happens on engine ticks, after this")
+    say("  >>> script has returned, and the pass prints its own 'DEFERRED BAKE --")
+    say("  >>> RESULT' block when it is done.  That block is the answer to the question.")
     say("=" * 78)
     say("")
 
@@ -1685,6 +1787,17 @@ def probe_capabilities():
             "the console command RebuildNavigation "
             "(NavigationSystem.cpp:5659-5662) via "
             "UKismetSystemLibrary::ExecuteConsoleCommand (KismetSystemLibrary.h:604).",
+        "NavigationSystemV1.get_random_location_in_navigable_radius":
+            "THE EMPTINESS PROBE, and the only Python-reachable one on 5.8.3.  "
+            "NavigationSystem.h:515-516 K2_GetRandomLocationInNavigableRadius, "
+            "UFUNCTION(BlueprintCallable), `static`, ScriptName="
+            "GetRandomLocationInNavigableRadius.  Counting tiles is NOT possible "
+            "from Python: ARecastNavMesh::GetNavMeshTilesCount() (RecastNavMesh.h:"
+            ":1168), GetNavMeshTileBounds (:1135/:1138) and GetBounds (:1071) are all "
+            "plain C++ and NOT UFUNCTIONs, and NavigationData.h declares ZERO "
+            "UFUNCTIONs.  A query is also the better instrument than a byte count: "
+            "it proves the polys are reachable through the same path Grandpa's own "
+            "projection uses.",
         "SystemLibrary.execute_console_command":
             "KismetSystemLibrary.h:604, python-named by "
             "UCLASS(meta=(ScriptName=\"SystemLibrary\")) at :101.  A `static` "
@@ -1726,6 +1839,26 @@ def probe_capabilities():
         cons = need("KismetSystemLibrary.execute_console_command",
                     probe("cons2", "KismetSystemLibrary", "execute_console_command",
                           kind="static"))
+    # THE EMPTINESS PROBE.  This is the replacement for counting tiles, because counting
+    # tiles is not reachable from Python on this build:
+    #   ARecastNavMesh::GetNavMeshTilesCount()  RecastNavMesh.h:1168   -- plain C++, NOT
+    #       a UFUNCTION.  So are GetNavMeshTileBounds (:1135/:1138) and GetBounds (:1071,
+    #       an override of INavData::GetBounds).
+    #   ANavigationData (NavigationData.h) declares ZERO UFUNCTIONs at all, so there is no
+    #       nav-data accessor of any kind to reach for.
+    # What IS reachable is a QUERY, and a query is better than a count anyway: it proves
+    # the polys are reachable through the same path Grandpa's own projection uses, which
+    # a byte count would not.
+    randloc = probe("randloc", "NavigationSystemV1", "get_random_location_in_navigable_radius",
+                    kind="static")
+    if randloc is None:
+        warn("unreal.NavigationSystemV1.get_random_location_in_navigable_radius is "
+             "absent, so the NAVMESH EMPTINESS PROBE is UNVERIFIABLE on this run and the "
+             "per-level verdict will say so instead of guessing.  The source says it is "
+             "there: NavigationSystem.h:515-516 K2_GetRandomLocationInNavigableRadius, "
+             "UFUNCTION(BlueprintCallable) and `static`, ScriptName=GetRandomLocationIn"
+             "NavigableRadius, so the Python name is get_random_location_in_navigable_"
+             "radius.  It is the only Python-reachable emptiness test on 5.8.3.")
     rgt = enum_of("RuntimeGenerationType", "DYNAMIC", "Dynamic", "dynamic")
     navlock = probe("navlock", "NavigationSystemV1",
                     "is_navigation_being_built_or_locked", kind="static")
@@ -1745,6 +1878,7 @@ def probe_capabilities():
     say("  probe .project_point_to_navigation    %s" % (CAPS.get("proj"),))
     say("  probe execute_console_command         %s"
         % (CAPS.get("cons") or CAPS.get("cons2"),))
+    say("  probe get_random_location_in_...      %s" % (CAPS.get("randloc"),))
     say("  probe RuntimeGenerationType.DYNAMIC   OK  value=%r" % (rgt,))
     say("")
 
@@ -1787,6 +1921,7 @@ def probe_capabilities():
         "project": proj,
         "console": cons,
         "nav_locked": navlock,
+        "rand_loc": randloc,
         "dynamic": rgt,
         "Vector": v, "Transform": tr, "Rotator": rot,
     }
@@ -1917,7 +2052,7 @@ def measure_geometry(api, name):
 # This is the one that has never been checked, and the brief asks for the ONE test that
 # settles it.  Recast never reads render geometry.  The whole chain, from source:
 #
-#   UPrimitiveComponent::IsNavigationRelevant()      PrimitiveComponent.cpp:3670-3686
+#   UPrimitiveComponent::IsNavigationRelevant()      PrimitiveComponent.cpp:3672-3687
 #       if (!CanEverAffectNavigation())              return false;
 #       if (HasCustomNavigableGeometry() >= EvenIfNotCollidable) return true;
 #       return IsQueryCollisionEnabled()
@@ -1925,45 +2060,85 @@ def measure_geometry(api, name):
 #            || ResponseToChannels.GetResponse(ECC_Vehicle) == ECR_Block);
 #   UStaticMeshComponent::IsNavigationRelevant()     StaticMeshComponentHelper.h:353-361
 #       return !Mesh->IsCompiling() && Mesh->IsNavigationRelevant() && Super::...
-#   UStaticMesh::IsNavigationRelevant()              StaticMesh.cpp:4805-4808
+#   UStaticMesh::IsNavigationRelevant()              StaticMesh.cpp:4805-4807
 #       return bHasNavigationData;                   // defaults TRUE, StaticMesh.cpp:4729
 #   FNavigationElement::InitializeFromInterface      NavigationElement.cpp:88
 #       BodySetup = GetNavigableGeometryBodySetup(); -> UPrimitiveComponent::GetBodySetup()
-#   ExportObject                                     RecastNavMeshGenerator.cpp:1024-1045
-#       if (UBodySetup* BodySetup = Element.GetBodySetup())
+#   ExportObject                                     RecastNavMeshGenerator.cpp:1025-1047
+#       if (GeometryExportType == DontExport) return;                       // :1028
+#       if (UBodySetup* BodySetup = Element.GetBodySetup())                // :1039
 #           ExportRigidBodySetup(*BodySetup, ...);
-#   ExportRigidBodySetup                             RecastNavMeshGenerator.cpp:1008-1021
+#   ExportRigidBodySetup                             RecastNavMeshGenerator.cpp:1008-1023
 #       BodySetup.CreatePhysicsMeshes();
-#       ExportRigidBodyTriMesh(...)     // ONLY if CollisionTraceFlag == CTF_UseComplexAsSimple
-#       ExportRigidBodyConvexElements() // AggGeom.ConvexElems
-#       ExportRigidBodyBoxElements()    // AggGeom.BoxElems
-#       ExportRigidBodySphylElements()  // AggGeom.SphylElems
-#       ExportRigidBodySphereElements() // AggGeom.SphereElems
+#       ExportRigidBodyTriMesh(...)      :805-815  ONLY if CollisionTraceFlag == UseComplexAsSimple
+#       ExportRigidBodyConvexElements()  :787-803  AggGeom.ConvexElems, EACH GATED (see below)
+#       ExportRigidBodyBoxElements()     :817      AggGeom.BoxElems
+#       ExportRigidBodySphylElements()             AggGeom.SphylElems
+#       ExportRigidBodySphereElements()            AggGeom.SphereElems
 #
 # So the decisive test is NOT "does it look solid in the viewport".  It is: does
 # AggGeom contain at least one primitive, or is CollisionTraceFlag UseComplexAsSimple?
 # Either one and the component exports triangles; neither and it exports NOTHING,
 # silently, while still rendering perfectly and still blocking the player.
 #
+# THE RESIDUAL GATE NOBODY CHECKED, and it is why (a) is REFUTED BUT NOT CLOSED.
+# ExportRigidBodyConvexElements, RecastNavMeshGenerator.cpp:787-803:
+#       const int32 ConvexCount = BodySetup.AggGeom.ConvexElems.Num();
+#       for (int32 i = 0; i < ConvexCount; ++i, ++ConvexElem)
+#       {
+#           ShapeBuffer.Add(VertexBuffer.Num() / 3);
+#           if (ConvexElem->GetChaosConvexMesh())                       // <-- :798
+#               ExportChaosConvexMesh(ConvexElem, ConvexElem->GetTransform() * LocalToWorld, ...);
+#       }
+# A convex element that exists in AggGeom but has no cooked ChaosConvexMesh exports
+# NOTHING -- the ShapeBuffer entry is written and the vertex buffer is never
+# advanced, so the shape is silently absent from the geometry set.  That is a
+# THIRD way to be "collidable and invisible to Recast", and it is invisible to
+# every offline check: a name-table read proves ConvexElems is non-empty, it
+# cannot prove element 0 has a mesh.  CreatePhysicsMeshes() at :1012 is supposed
+# to build them, and nothing on disk says whether it succeeded.
+# => (a) in its SIMPLE form ("the import flag suppressed collision") is refuted.
+# => (a) in this form is UNVERIFIED and is exactly what the live per-component
+#    AggGeom count in audit_collision() plus a real bake has to close.
+#
 # ALSO SETTLED OFFLINE, so the next run does not have to rediscover it:
 #   * build_tower_umap.py:364 sets FbxImportUI.create_physics_asset = False.  That flag
-#     is a SKELETAL-mesh import option -- FbxImportUI.h:132-134 carries
+#     is a SKELETAL-mesh import option -- FbxImportUI.h:133-134 carries
 #     meta=(ImportType="SkeletalMesh") and it creates a UPhysicsAsset for a SKELETON.
-#     The script also sets import_as_skeletal=False (build_tower_umap.py:361), so the
+#     The script also sets import_as_skeletal=False (build_tower_umap.py:360), so the
 #     flag governs nothing at all here.  It cannot suppress static mesh collision.
-#   * The static-mesh collision switch is UFbxStaticMeshImportData::bAutoGenerateCollision,
-#     and its constructor default is TRUE (FbxStaticMeshImportData.cpp:17).  Nothing in
-#     this project ever set it false.
-#   * Every level mesh .uasset sampled on this session carries BodySetup, AggGeom,
-#     ConvexElems, NavCollision, CollisionEnabled and BlockAll in its package name
+#     This is the strongest-looking lead in the whole investigation and it is a
+#     RED HERRING for static meshes.  Re-read this line before re-investigating it.
+#   * The static-mesh collision switch is UFbxStaticMeshImportData::bAutoGenerateCollision
+#     (FbxStaticMeshImportData.h:53), and its constructor default is TRUE
+#     (FbxStaticMeshImportData.cpp:17, `bAutoGenerateCollision = true;`).
+#     ingest_gap_props.py:169 sets it True EXPLICITLY.  gen_level_shells.py sets no
+#     import UI property at all, so the three new shells take the engine default.
+#     Nothing in this project sets it false.
+#   * 9 of 9 level mesh .uasset sampled 2026-09-29 carry BodySetup, AggGeom,
+#     ConvexElems, NavCollision, CollisionEnabled and BlockAll in the package name
 #     table.  ConvexElems is a TAGGED property (AggregateGeom.h:36), and a tagged
 #     property only enters the name table when the array is actually serialised, i.e.
-#     non-empty.  Samples: SM_Ground_Park_Geo, SM_Gazebo, SM_ParkWall,
-#     SM_FactoryFloor_v2, SM_Home_Floor, SM_Home_Ground_W3, SM_Tower_Ground_W3,
-#     SM_Tower_ShaftShell_W3, SM_TowerPumpHall.
-#   => Candidate (a) is REFUTED as stated, to the standard of "the property is set and
+#     non-empty.  Samples, sizes in bytes:
+#       SM_Ground_Park_Geo 188317   SM_Gazebo 36359   SM_ParkWall 21200
+#       SM_Carousel 77409   SM_FactoryFloor 55555   SM_TowerPumpHall 102221
+#       SM_Tower_Ground_W3 77992   SM_Tower_ShaftShell_W3 80398   SM_Home_Ground_W3 77103
+#     The last three are TODAY'S NEW SHELLS, so the red herring is dead for them too.
+#     Note what is ABSENT: BoxElems / SphylElems / SphereElems in all nine.  That is
+#     the expected signature of bAutoGenerateCollision having run (one convex hull per
+#     hull) and is consistent, not suspicious.
+#   => Candidate (a) is REFUTED AS STATED, to the standard of "the property is set and
 #      the array is serialised".  audit_collision() below re-measures it live anyway,
-#      because an offline name-table read is not a parse.
+#      because an offline name-table read is not a parse -- and because of the
+#      GetChaosConvexMesh() gate above, which no offline read can reach.
+#
+# WHAT WOULD CLOSE (a) COMPLETELY, and it is an ASSET edit this lane may not make:
+#   Static Mesh Editor > Collision, or Convex Decomposition, on the meshes the
+#   COLLISION AUDIT flags, then re-save the mesh.  If CreatePhysicsMeshes() is the
+#   problem the fix is to set Collision Complexity = Use Complex As Simple, which
+#   makes ExportRigidBodyTriMesh emit the render triangles unconditionally
+#   (RecastNavMeshGenerator.cpp:808-814) and removes the ChaosConvexMesh dependency
+#   entirely.  Name the file and the property, do not touch the asset.
 # ============================================================================================
 
 COLLISION_ENABLED_NAMES = {
@@ -2003,8 +2178,6 @@ def audit_collision(api, actors, name):
     Class->FindPropertyByName, no access or editability filter), so a protected or
     private UPROPERTY is still readable.
     """
-    Vector = api["Vector"]
-    _ = Vector                                   # keep the api contract visible
     rows = []
     tallies = {
         "actors": 0, "no_component": 0, "no_collision": 0, "pawn_ignore": 0,
@@ -2012,6 +2185,17 @@ def audit_collision(api, actors, name):
         "ok": 0, "unreadable": 0,
     }
     try:
+        # unreal.CollisionChannel.ECC_PAWN.  Two separate name transforms, both of which
+        # have already been paid for once in this project (_staging/build/rebuild_physics.py
+        # :700-780, which manufactured 100 false failures by getting them wrong):
+        #   TYPE   -- "UENUM(BlueprintType)" with no ScriptName (EngineTypes.h:1100-1101),
+        #             so GetFieldPythonNameImpl strips the leading E and the type is
+        #             CollisionChannel, not ECollisionChannel.
+        #   MEMBER -- GetEnumEntryPythonName falls through to PythonizeName(entry, Upper)
+        #             (PyGenUtil.cpp:3108-3161), which uppercases but does NOT strip the
+        #             ECC_ prefix.  So the member is ECC_PAWN, not Pawn.
+        # "Pawn" and the normalised pass are fallbacks only, and an unresolved enum
+        # makes that half of the audit UNVERIFIED rather than a false total.
         pawn = enum_of("CollisionChannel", "ECC_PAWN", "Pawn")
     except Exception as exc:
         warn("%s: could not resolve ECC_Pawn (%s); the Pawn-response half of the "
@@ -2101,10 +2285,24 @@ def audit_collision(api, actors, name):
            or _norm_enum(r.get("pawn") or "") == "ignore"
            or r.get("b_has_navigation_data") is False]
     for r in bad[:12]:
-        say("      NOT EXPORTING  %-28s collision=%-16s pawn=%-8s navdata=%s prims=%s ctf=%s"
-            % (r["actor"], r.get("collision_enabled"), r.get("pawn"),
-               r.get("b_has_navigation_data"), r.get("prims"),
-               r.get("collision_trace_flag")))
+        why = []
+        mode_n = _norm_enum(r.get("collision_enabled") or "")
+        if mode_n in COLLISION_ENABLED_NAMES:
+            why.append(COLLISION_ENABLED_NAMES[mode_n])
+        if _norm_enum(r.get("pawn") or "") == "ignore":
+            why.append("Pawn=%s, so UPrimitiveComponent::IsNavigationRelevant() is "
+                       "false (PrimitiveComponent.cpp:3684-3686)"
+                       % ECR_NAMES.get(_norm_enum(r.get("pawn") or ""), r.get("pawn")))
+        if r.get("b_has_navigation_data") is False:
+            why.append("bHasNavigationData=False, so UStaticMesh::IsNavigationRelevant() "
+                       "is false (StaticMesh.cpp:4805-4808)")
+        if r.get("exports_to_recast") is False:
+            why.append("AggGeom holds %d primitives and CollisionTraceFlag is %s, not "
+                       "Use Complex As Simple, so ExportRigidBodySetup exports NOTHING "
+                       "(RecastNavMeshGenerator.cpp:1008-1021)"
+                       % (sum(v for v in (r.get("prims") or {}).values() if isinstance(v, int)),
+                          r.get("collision_trace_flag")))
+        say("      NOT EXPORTING  %-28s %s" % (r["actor"], "; ".join(why) or "unreadable"))
     if len(bad) > 12:
         say("      ... and %d more" % (len(bad) - 12))
     if not rows:
@@ -2315,12 +2513,40 @@ def force_build(api, name):
     time.sleep(0.25)
     if nav_locked(api, world):
         say("  console RebuildNavigation issued; nav system reports locked-or-building "
-            "STILL, so completion is unproven (Build() is synchronous when it runs, but "
-            "it early-returns above)")
+            "STILL, so completion is UNPROVEN (Build() is synchronous when it runs, "
+            "but it early-returns above)")
         return False
-    say("  console RebuildNavigation issued and the nav system is neither locked nor "
-        "building: Build() reached RebuildAll() and EnsureBuildCompletion()")
-    return True
+    # ---------------------------------------------------------------------------------
+    # DO NOT READ THE LINE BELOW AS A RECEIPT.  It is a correction, not a claim.
+    #
+    # This function used to print "the nav system is neither locked nor building:
+    # Build() reached RebuildAll() and EnsureBuildCompletion()".  That is a
+    # non-sequitur and it is the same class of lie as the old unconditional
+    # "RebuildNavigation issued": IsNavigationBeingBuiltOrLocked returns one bool
+    # that cannot distinguish "Build() ran to completion" from "Build() early-
+    # returned at NavigationSystem.cpp:4460 and re-armed nothing".  A False reading
+    # is consistent with BOTH.
+    #
+    # There is a second, harder reason the predicate cannot settle it HERE at all.
+    # time.sleep() blocks the game thread; it does not advance FTSTicker, which is
+    # what pumps UNavigationSystemV1::RegisterDelayedUnlock's 16-frame + 2.0 s
+    # delayed unlock of AsyncLoadLock (NavigationSystem.cpp:5971-6005).  So in a
+    # -ExecutePythonScript= run the lock cannot clear while this function is on the
+    # stack, and the only honest state reachable from inside the script is the
+    # pre-call one, which was already checked.
+    #
+    # => The ONLY sound proof is a REAL build, and the only place a real build can
+    #    happen is the deferred Slate post-tick pass (_deferred_step), which runs on
+    #    real engine ticks.  That pass does not consult this predicate as a receipt
+    #    either: it bakes, then asks diagnose_level() whether polygons appeared, and
+    #    the VERDICT line is computed from THAT, not from the lock flag.
+    # ---------------------------------------------------------------------------------
+    say("  console RebuildNavigation issued on the synchronous path.  This is NOT a "
+        "bake receipt: the lock cannot clear while this script holds the game thread, "
+        "so the real build is the deferred Slate post-tick pass.  Treat every "
+        "projection number printed after this line as UNPROVEN until that pass "
+        "reports a VERDICT for the level.")
+    return False
 
 
 # ============================================================================================
@@ -2350,32 +2576,42 @@ def force_build(api, name):
 # ============================================================================================
 
 _DEFERRED = {"armed": False, "queue": [], "waited": 0.0, "index": 0,
-             "handle": None, "finished": False, "rows": []}
+             "handle": None, "finished": False, "rows": [], "api": None}
 
 
-def _deferred_reload_level(api, name):
-    """Re-open a level on a real tick and hand back its actors.  Returns None on failure."""
-    asset = BASELINE[name]["asset"]
-    if not api["load_level"](asset):
-        say("  [deferred] %s: load_level('%s') returned False; level skipped" % (name, asset))
-        return None
-    return True
+def _deferred_tick():
+    """ZERO-ARGUMENT entry point registered with register_slate_post_tick_callback.
 
-
-def _deferred_pass(api):
-    """One Slate post-tick of the deferred bake.  Registered, not called directly."""
+    THE SIGNATURE IS NOT OPTIONAL.  PySlate.cpp's method table declares
+        "register_slate_post_tick_callback(callable: Union[Callable[[float], None],
+         DelegateBase]) -> object"
+    -- the delegate is TDelegate<void(float)>, so the callable is invoked with the Slate
+    delta as its single argument.  Registering a function that takes a dict would feed
+    that dict a float and die on the first tick, which is exactly the kind of failure
+    that only shows up after the script has returned.  Hence the state dict: `api` is
+    stashed in _DEFERRED and this wrapper takes nothing.
+    """
     d = _DEFERRED
     if d["finished"] or d["armed"] is False:
         return
     try:
-        _deferred_step(api)
-    except Exception as exc:
+        _deferred_step(d["api"])
+    except Exception:
         import traceback
         say("  [deferred] aborted with an unhandled exception:\n" + traceback.format_exc())
         d["finished"] = True
     if d["finished"]:
-        _deferred_finish(api)
-    return
+        _deferred_finish(d["api"])
+
+
+def _deferred_reload_level(api, name):
+    """Re-open a level on a real tick.  Returns True on success."""
+    asset = BASELINE[name]["asset"]
+    if not api["load_level"](asset):
+        say("  [deferred] %s: load_level('%s') returned False; level skipped"
+            % (name, asset))
+        return False
+    return True
 
 
 def _deferred_step(api):
@@ -2404,8 +2640,32 @@ def _deferred_step(api):
     d["index"] += 1
     say("")
     say("  [deferred] === %s ===  (engine time so far %.1f s)" % (name, d["waited"]))
-    if _deferred_reload_level(api, name) is None:
+    if not _deferred_reload_level(api, name):
         return
+
+    # PHASE 1 NEVER SAVED, WHICH MEANS THE TRANSFORM IS NOT ON DISK.  Re-applying it
+    # here is not optional bookkeeping: without it the deferred pass would reload the
+    # ORIGINAL .umap, bake over the OLD volume, and measure the old defect.  The save
+    # gate and this re-apply are two halves of one decision.
+    plan = (d.get("plans") or {}).get(name)
+    if plan is not None:
+        vol, volume_now, _brush = measure_volume(api, name)
+        if vol is not None:
+            cur = actor_world_box(vol)
+            drift = max(abs(cur[0][i] - plan["box_target"][0][i]) for i in range(3)) + \
+                max(abs(cur[1][i] - plan["box_target"][1][i]) for i in range(3))
+            if drift > 1.0:
+                apply_volume_transform(api, vol, plan)
+            else:
+                say("  [deferred] volume already at the phase-1 target "
+                    "(%s); re-verified from disk" % fmt_box(cur))
+        else:
+            fail("%s: the NavMeshBoundsVolume could not be found on the reloaded level, "
+                 "so the phase-1 target cannot be re-applied and the bake would cover "
+                 "the old volume.  Level skipped, NOT saved." % name)
+            return
+    else:
+        say("  [deferred] no phase-1 plan for this level; baking the volume as found")
 
     actors = all_actors(api)
     navmesh = find_actor(actors, lambda a: "RecastNavMesh" in a.get_class().get_name(),
@@ -2414,28 +2674,53 @@ def _deferred_step(api):
         return
     geom = measure_geometry(api, name)
 
-    # THE BAKE, at last, on a tick where the engine will accept it.
+    # THE BAKE, at last, on a tick where the engine will accept it.  This is the ONLY
+    # place in the whole script where Build() can reach RebuildAll(), because the core
+    # ticker is advancing between ticks and can drop AsyncLoadLock.
+    #
+    # AND IT IS STILL NOT PROVEN BY THE LOCK FLAG.  `not nav_locked(...)` is not a
+    # receipt: one bool cannot distinguish "Build() completed" from "Build() early-
+    # returned at NavigationSystem.cpp:4460".  The sound receipt is POLYGONS, measured
+    # immediately below.  So the flag is used only as a pre-condition, and the bake is
+    # believed or disbelieved on the evidence of diagnose_level().
+    pre = nav_locked(api, world)
     api["console"](world, "RebuildNavigation")
     time.sleep(0.5)
-    built = not nav_locked(api, world)
-    if not built:
-        fail("%s: the deferred RebuildNavigation is ALSO a no-op -- the nav system went "
-             "back to locked before Build() could return.  The bake remains unproven and "
-             "this level is NOT saved." % name)
-        return
-    say("  [deferred] RebuildNavigation issued on a real engine tick with the lock "
-        "released.  Build() is synchronous (NavigationSystem.cpp:4492-4500 calls "
-        "RebuildAll then blocks on EnsureBuildCompletion), so the next line is a real "
-        "measurement.")
-    say("  [deferred] CONFIRM IN Saved\\Logs\\NightWithGrandpa.log: look for "
-        "'UNavigationSystemV1::Build started...' FOLLOWED BY "
+    post = nav_locked(api, world)
+    say("  [deferred] RebuildNavigation issued on a real engine tick "
+        "(nav_locked before=%s after=%s).  Build() is synchronous "
+        "(NavigationSystem.cpp:4492-4500 calls RebuildAll then blocks on "
+        "EnsureBuildCompletion), so the console call has RETURNED by this line -- but "
+        "that is still not proof it did any work, because Build() returns void on the "
+        "early-return path too." % (pre, post))
+    if post:
+        warn("%s: the nav system went back to locked-or-building immediately after "
+             "RebuildNavigation.  Build() may have run to completion and left work "
+             "queued, or it may have early-returned.  The DIAGNOSIS below decides, "
+             "not this flag." % name)
+    say("  [deferred] LOG RECEIPT, in Saved\\Logs\\NightWithGrandpa.log: "
+        "'UNavigationSystemV1::Build started...' must be followed by "
         "'UNavigationSystemV1::Build total execution time' and NOT by "
-        "'navigation build is locked'.  That pair is the receipt.")
+        "'navigation build is locked'.  If 'locked' is present, no tile was "
+        "generated and every number below is void.")
 
     if geom is None:
         return
+
+    # THE COLLISION AUDIT BELONGS HERE, NOT ONLY IN PHASE 1.  It used to run only in
+    # the synchronous phase, which is the one phase that cannot bake -- so the level
+    # that actually gets the real bake was never collision-audited, and the audit
+    # that printed "(a) is REFUTED" was reading a level with no navmesh on it.  The
+    # audit is cheap and it is the only thing that separates candidate (a) from
+    # candidate (c), so it has to run where the bake is.
+    say("")
+    say("  [deferred] COLLISION AUDIT  (candidate (a), on the level that was just baked)")
+    audit_collision(api, actors, name)
+
     results, r0, anyr, total = verify_level(api, name, navmesh, actors, geom[0], geom[1])
-    d["rows"].append((name, r0, anyr, total))
+    diag = diagnose_level(api, name, navmesh, actors, geom[0], geom[1], baked=True)
+    diag["rung0"] = "%d/%d" % (r0, total)
+    d["rows"].append((name, r0, anyr, total, diag))
     if total and r0 > 0:
         say("  [deferred] %s: rung0 %d/%d, any-rung %d/%d  -- THE BAKE IS REAL."
             % (name, r0, total, anyr, total))
@@ -2448,13 +2733,15 @@ def _deferred_step(api):
                 fail("%s: save_current_level() returned False after a real bake."
                      % name)
     else:
-        fail("%s: even with the lock released and a real RebuildNavigation, %d/%d points "
-             "projected at rung 0.  THAT is finally a geometry verdict, and it is the "
-             "first measurement in this project entitled to make one.  Do NOT save this "
-             "level: an empty bake written to disk is what produced the silent-empty-"
-             "navmesh state this whole lane has been chasing.  Read the COLLISION AUDIT "
-             "above and candidate (c) -- geometry with no walkable span -- next."
-             % (name, r0, total))
+        fail("%s: a REAL RebuildNavigation ran on a real engine tick and still %d/%d "
+             "points projected at rung 0.  That is a geometry verdict and it is the "
+             "first measurement in this project entitled to make one.  Do NOT save "
+             "this level: an empty bake written to disk is what produced the silent-"
+             "empty-navmesh state this whole lane has been chasing.  The VERDICT line "
+             "below names the surviving candidate." % (name, r0, total))
+    say(verdict_for(name, diag))
+    if not diag.get("fixed"):
+        print_decisive_next_test(name, diag)
 
 
 def _deferred_finish(api):
@@ -2468,8 +2755,22 @@ def _deferred_finish(api):
     say("DEFERRED BAKE -- RESULT")
     if not d["rows"]:
         say("  no level was baked.  See the failures above.")
-    for name, r0, anyr, total in d["rows"]:
-        say("  %-16s rung0 %d/%d   any-rung %d/%d" % (name, r0, total, anyr, total))
+    say("  %-16s %-9s %-13s %-11s %s"
+        % ("level", "rung0", "emptiness", "first hit", "surviving candidate"))
+    for row in d["rows"]:
+        name, r0, anyr, total, diag = row
+        say("  %-16s %-9s %-13s %-11s %s"
+            % (name, "%d/%d" % (r0, total),
+               diag.get("emptiness", "?"),
+               diag.get("first_hit_label", "-"),
+               diag.get("candidate", "?")))
+    say("")
+    # THE VERDICT IS THE OUTPUT.  The counts are kept because they were the register's
+    # currency, but a count on its own is what produced this project's worst hour: a
+    # number that looks like a verdict and is not one.
+    for row in d["rows"]:
+        say(verdict_for(row[0], row[4]))
+    say("")
     good = [r for r in d["rows"] if r[1] > 0]
     if len(good) == len(d["rows"]) and d["rows"]:
         say("  ALL %d LEVEL(S) BAKED AND PROJECT ONTO THE NAVMESH." % len(d["rows"]))
@@ -2477,15 +2778,29 @@ def _deferred_finish(api):
             "run L_ParkNight in PIE and check the log for the GNLog line "
             "'threat nav projection ... moved=1' (GrandpaNightGameMode.cpp:406).")
     else:
-        say("  %d of %d level(s) still project nothing.  Those are NOT saved.  Do not "
-            "re-run this script expecting a different answer: with a real bake "
-            "measured, the remaining candidates are collision (candidate (a), see the "
-            "COLLISION AUDIT) and non-walkable geometry (candidate (c))."
-            % (len(d["rows"]) - len(good), len(d["rows"])))
+        stuck = [r for r in d["rows"] if r[1] <= 0]
+        say("  %d of %d level(s) still project nothing after a REAL bake.  Those are "
+            "NOT saved, and this is no longer a bake question -- Build() ran, so the "
+            "remaining candidates are exactly the two that a bake cannot explain away:"
+            % (len(stuck), len(d["rows"])))
+        say("    (a) COLLISION that does not export -- see the COLLISION AUDIT, which now")
+        say("        runs in THIS pass and not only in the synchronous phase, plus the")
+        say("        RecastNavMeshGenerator.cpp:798 GetChaosConvexMesh() gate in the")
+        say("        docstring; a ConvexElem with no cooked ChaosConvexMesh exports")
+        say("        nothing while still being collidable.")
+        say("    (c) NON-WALKABLE GEOMETRY -- geometry that rasterises but yields no span,")
+        say("        e.g. a shell whose only large face is steeper than the 44-degree")
+        say("        WalkableSlopeOverride, or a floor the agent's 192 cm height cannot")
+        say("        stand on because the ceiling above it is too low.")
+        say("  The emptiness column above is what separates them: if it reads EMPTY the")
+        say("  navmesh has no polygons at all and the export chain is at fault; if it")
+        say("  reads NON-EMPTY the polygons exist and only the walkability filter is.")
+        for row in stuck:
+            print_decisive_next_test(row[0], row[4])
     say("=" * 78)
 
 
-def arm_deferred_build(api, level_names):
+def arm_deferred_build(api, summary):
     """Register the tick-driven bake.  Returns the handle, or None if it cannot arm."""
     if not USE_DEFERRED_BUILD:
         say("")
@@ -2506,17 +2821,21 @@ def arm_deferred_build(api, level_names):
     d = _DEFERRED
     d["armed"] = True
     d["finished"] = False
-    d["queue"] = list(level_names)
+    d["queue"] = [p["level"] for p in summary]
+    d["plans"] = dict((p["level"], p) for p in summary)
     d["index"] = 0
     d["waited"] = 0.0
     d["rows"] = []
-    d["handle"] = reg(_deferred_pass)
+    d["api"] = api
+    d["handle"] = reg(_deferred_tick)
     say("")
     say("STAGE D  --  DEFERRED BAKE ARMED")
     say("  Phase 1 applied the volume transforms and saved NOTHING.  A Slate post-tick")
     say("  callback is now registered and will, on real engine ticks, wait for")
-    say("  ENavigationBuildLock::AsyncLoadLock to clear, bake, re-measure the projection")
-    say("  and save only the levels whose bake is real.")
+    say("  ENavigationBuildLock::AsyncLoadLock to clear, RE-APPLY the phase-1 volume")
+    say("  transform (it was never written to disk, so the reloaded .umap still carries")
+    say("  the old box), bake, re-measure the projection, and save only the levels whose")
+    say("  bake is real.")
     say("  >>> KEEP THE EDITOR OPEN.  The pass needs 16 core-ticker frames plus 2.0 s")
     say("  >>> of idle (NavigationSystem.cpp:5988-6000) before it can bake at all, and it")
     say("  >>> prints its own 'DEFERRED BAKE -- RESULT' block when it is done.")
@@ -2527,27 +2846,38 @@ def project_point(api, world, navmesh, point, extent_cm):
     """One rung of the C++ ladder.  Returns (hit_bool, Vector or None).
 
     unreal.NavigationSystemV1.project_point_to_navigation(world, point, nav_data,
-    filter_class, query_extent) -- NavigationSystem.h:505-506.  The out-param
-    ProjectedLocation comes back in the same tuple as the bool, but that shape is
-    discovered once here and reused rather than assumed per call."""
+    filter_class, query_extent) -- NavigationSystem.h:505-506 K2_ProjectPointToNavigation,
+    with `FVector& ProjectedLocation` as an out-param on :506.
+
+    MEASURED ON THIS BUILD, NOT ASSUMED.  The 2026-09-29 07:56 run printed
+    "(return shape: bare)" -- the wrapper returns a BARE bool and hands back no
+    out-param.  That is not a guess about the shape; it is what the run recorded, and
+    it matters more than it looks:
+
+      * the previous code path for a HIT required `out is not None`, so on this build
+        a SUCCESSFUL projection would have been printed with the MISS text.  The first
+        real fix this script ever produces would have been reported as a failure.
+      * any distance-to-projected-point figure is unobtainable from this call, so the
+        extent sweep below reports the smallest HITING EXTENT as the distance bound
+        instead.  That is a weaker number but it is a TRUE one.
+
+    The first call on a build prints the raw type and repr once, so the shape is on
+    the record rather than re-inferred every session.  Both shapes are handled, so a
+    wrapper change that starts returning the tuple is picked up without an edit.
+    """
     global PROJ_SHAPE
     r = api["project"](world, api["Vector"](point[0], point[1], point[2]), navmesh,
                        None, api["Vector"](extent_cm, extent_cm, extent_cm))
-    hit, out = (False, None)
-    if isinstance(r, (tuple, list)):
-        parts = list(r)
-        hit = bool(parts[0]) if parts else False
-        out = parts[1] if len(parts) > 1 else None
-        if PROJ_SHAPE is None:
-            PROJ_SHAPE = "tuple(len=%d)" % len(parts)
-    else:
-        hit = bool(r)
-        out = None
-        if PROJ_SHAPE is None:
-            PROJ_SHAPE = "bare"
+    hit, out, shape = _unwrap_bool(r)
+    if PROJ_SHAPE is None:
+        PROJ_SHAPE = "%s -> %s" % (type(r).__name__, shape)
+        say("  project_point_to_navigation return shape on this build: %r -> %s  "
+            "(out-param ProjectedLocation is %s)"
+            % (r, shape, "not returned" if out is None else "returned"))
     if FAULT_INJECT == "projection_fail":
         hit, out = False, None
     return hit, out
+
 
 
 def verify_level(api, name, navmesh, actors, g_lo, g_hi):
@@ -2590,7 +2920,6 @@ def verify_level(api, name, navmesh, actors, g_lo, g_hi):
                     ((b[0][0] + b[1][0]) * 0.5, (b[0][1] + b[1][1]) * 0.5, b[0][2] + 2.0),
                     False))
 
-    _, vhalf_box = None, None
     for cx in (g_lo[0], g_hi[0]):
         for cy in (g_lo[1], g_hi[1]):
             pts.append(("CORNER %.0f,%.0f" % (cx, cy), (cx, cy, g_mid_z), False))
@@ -2606,10 +2935,20 @@ def verify_level(api, name, navmesh, actors, g_lo, g_hi):
             hit, out = project_point(api, world, navmesh, p, ext)
             row["rungs"].append((rung, ext, hit, out))
             if is_grandpa and rung == 0:
-                if hit and out is not None:
-                    say("    %-34s rung0 HIT  projected=(%.0f,%.0f,%.0f)  "
-                        "moved=%.0f cm" % (label, out.x, out.y, out.z,
-                                           _dist(p, (out.x, out.y, out.z))))
+                if hit:
+                    if out is not None:
+                        say("    %-34s rung0 HIT  projected=(%.0f,%.0f,%.0f)  "
+                            "moved=%.0f cm" % (label, out.x, out.y, out.z,
+                                               _dist(p, (out.x, out.y, out.z))))
+                    else:
+                        # This build returns a bare bool, so there is no projected
+                        # point to print.  Say the hit and say WHY there is no
+                        # coordinate, rather than falling through to the MISS text --
+                        # which is what the previous version did, and which would have
+                        # reported the first successful fix as a failure.
+                        say("    %-34s rung0 HIT  (no projected point: this build's "
+                            "wrapper returns a bare bool, see project_point())"
+                            % label)
                 else:
                     say("    %-34s rung0 MISS  this is the exact failure "
                         "GrandpaNightGameMode.cpp:405-409 logs" % label)
@@ -2624,6 +2963,308 @@ def verify_level(api, name, navmesh, actors, g_lo, g_hi):
 
 def _dist(a, b):
     return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2) ** 0.5
+
+
+# ============================================================================================
+# THE DIAGNOSIS  --  four questions per level, one answer, and a next test when the answer
+# is "still empty".  Added 2026-09-29.
+#
+# WHY THIS EXISTS.  The 2026-09-29 07:56 run ended with
+#     L_ParkNight 0/44   L_FactoryNight 0/93   L_TowerNight 11/29   L_HomeDawn 0/25
+# and "The navmesh is still empty under the geometry, so the fix did not take."  A whole
+# session was then spent reading that as a statement about COLLISION, and the correct
+# answer -- that the run had not built anything, because the log for that very session
+# reads "navigation build is locked (flags: 0x20)" four times -- was not in the run's
+# own output.  A count cannot carry that distinction.  These four questions can:
+#
+#   Q1  WAS THERE A BAKE?        the deferred pass only, and it is stated, not inferred
+#   Q2  IS THE NAVMESH EMPTY?    K2_GetRandomLocationInNavigableRadius (the only
+#                                Python-reachable emptiness test on 5.8.3)
+#   Q3  IS A POLYGON NEARBY?      an expanding-extent sweep at Grandpa's own point, so
+#                                "no polygon" and "polygon 40 m away" cannot both print
+#                                as a miss
+#   Q4  IS THERE WALKABLE GEOM?   the collision audit, which is the only thing that
+#                                separates an export failure (a) from a walkability
+#                                failure (c)
+#
+# The decision table is at verdict_for().  It is data, not prose, so the verdict line
+# cannot drift away from the measurements that produced it.
+# ============================================================================================
+
+def _unwrap_bool(r):
+    """The return value of a UE UFUNCTION that has an out-param, as a plain bool.
+
+    WHY THIS FUNCTION EXISTS, and it is not a stylistic tidy-up.  Both probes this
+    script relies on are declared with an out-param:
+
+      K2_ProjectPointToNavigation        NavigationSystem.h:506  FVector& ProjectedLocation
+      K2_GetRandomLocationInNavigableRadius  NavigationSystem.h:516  FVector& RandomLocation
+
+    In the usual Python binding the out-param comes back inside a tuple, so the call
+    returns `(bool, Vector)` and `bool(r)` is TRUE FOREVER -- because bool() of a
+    non-empty tuple is True regardless of the bool inside it.  Written naively that
+    turns the emptiness probe into a constant "NON-EMPTY", and the constant is in the
+    DANGEROUS direction: it would exclude candidate (a) on every level and send the
+    next session after walkability for a second time.
+
+    On THIS build the 2026-09-29 07:56 run measured the projection wrapper returning a
+    bare bool, so the tuple branch may be dead here.  That is exactly why the branch
+    exists: it is measured, not assumed, and a wrapper change that starts returning the
+    tuple degrades into a correct reading instead of a constant.
+
+    Returns (bool_value, out_param_or_None, shape_label).
+    """
+    if isinstance(r, (tuple, list)):
+        parts = list(r)
+        return (bool(parts[0]) if parts else False,
+                parts[1] if len(parts) > 1 else None,
+                "tuple(len=%d)" % len(parts))
+    return bool(r), None, "bare"
+
+
+def navmesh_emptiness(api, world, navmesh, g_lo, g_hi):
+    """Q2.  Is there a single navigable polygon anywhere near this level's geometry?
+
+    Returns "NON-EMPTY" | "EMPTY" | "UNVERIFIABLE (no API)" | "ERROR (why)".
+
+    WHY A QUERY AND NOT A TILE COUNT.  Counting tiles is not reachable from Python on
+    this build: ARecastNavMesh::GetNavMeshTilesCount() is plain C++ at
+    RecastNavMesh.h:1168, not a UFUNCTION, and so are GetNavMeshTileBounds (:1135,
+    :1138) and GetBounds (:1071); NavigationData.h declares zero UFUNCTIONs at all.  A
+    query is the better instrument anyway -- it proves the polygons are REACHABLE
+    through the same code path Grandpa's own projection uses, which a byte count would
+    not.
+
+    FIVE ORIGINS, not one: the centre of the geometry AABB, its four XY corners at the
+    geometry's mid Z, and the placed threat if there is one.  A single origin can sit
+    outside a concave navmesh and read EMPTY on a level that is full of polygons, and
+    that is precisely the mistake that turns a measurement into a false verdict.
+    """
+    probe = api.get("rand_loc")
+    if probe is None:
+        return "UNVERIFIABLE (no API)"
+    V = api["Vector"]
+    origins = [
+        ("centre", ((g_lo[0] + g_hi[0]) * 0.5, (g_lo[1] + g_hi[1]) * 0.5,
+                    (g_lo[2] + g_hi[2]) * 0.5)),
+        ("lo", g_lo), ("hi", g_hi),
+        ("corner--", (g_lo[0], g_lo[1], (g_lo[2] + g_hi[2]) * 0.5)),
+        ("corner++", (g_hi[0], g_hi[1], (g_lo[2] + g_hi[2]) * 0.5)),
+    ]
+    hits, errs, shapes = [], [], set()
+    for label, o in origins:
+        try:
+            r = probe(world, V(o[0], o[1], o[2]), float(EMPTINESS_RADIUS_CM), navmesh, None)
+            got, _out, shape = _unwrap_bool(r)
+            shapes.add(shape)
+            (hits if got else errs).append(label)
+        except Exception as exc:
+            errs.append("%s:EXC(%s)" % (label, type(exc).__name__))
+    say("  Q2 EMPTINESS  return shape(s): %s" % (", ".join(sorted(shapes)) or "none"))
+    if hits:
+        say("  Q2 EMPTINESS  NON-EMPTY  %d of %d origins returned navigable space "
+            "within %.0f cm: %s" % (len(hits), len(origins), EMPTINESS_RADIUS_CM,
+                                    ", ".join(hits)))
+        return "NON-EMPTY"
+    say("  Q2 EMPTINESS  EMPTY  0 of %d origins returned navigable space within "
+        "%.0f cm (%s).  The navmesh has NO POLYGONS AT ALL under this geometry, so the "
+        "failure is in the EXPORT chain -- collision reaching Recast -- and NOT in "
+        "walkability, which cannot filter a polygon that was never rasterised."
+        % (len(origins), EMPTINESS_RADIUS_CM, ", ".join(errs) or "no origins answered"))
+    return "EMPTY"
+
+
+def extent_sweep(api, world, navmesh, point, label):
+    """Q3.  Walk the extent ladder upward at ONE point and report where it first hits.
+
+    This is what separates "there is no polygon here" from "the polygon is 40 m away",
+    which the 200/600/1500 ladder used by GrandpaNightGameMode.cpp:369 cannot tell apart:
+    both print as a miss at every rung.  GRANDPA_LADDER_CM extends the C++ ladder with
+    5000 and 20000 cm, and 20000 cm is past any geometry in this project (the largest
+    AABB half-extent is 4000 cm), so a miss at the top rung is conclusive.
+
+    Returns (first_hit_extent_or_None, hits_by_rung).
+    """
+    hits = []
+    for ext in GRANDPA_LADDER_CM:
+        hit, _out = project_point(api, world, navmesh, point, ext)
+        hits.append((ext, hit))
+        say("    %-30s extent %8.0f cm  %s" % (label, ext, "HIT" if hit else "miss"))
+    first = next((e for e, h in hits if h), None)
+    return first, hits
+
+
+def diagnose_level(api, name, navmesh, actors, g_lo, g_hi, baked):
+    """Q1 + Q2 + Q3 for one level.  Returns the dict verdict_for() reads.
+
+    `baked` is passed in, not guessed: the caller knows whether a real Build() ran,
+    and the whole point of this function is that a projection number with baked=False
+    is not evidence.  Everything else here is measured.
+    """
+    world = get_editor_world(api)
+    diag = {
+        "level": name,
+        "baked": bool(baked),
+        "emptiness": "SKIPPED (no bake)",
+        "first_hit": None,
+        "first_hit_label": "-",
+        "threat": None,
+        "collision": None,
+    }
+
+    diag["emptiness"] = navmesh_emptiness(api, world, navmesh, g_lo, g_hi)
+
+    say("  Q3 EXTENT SWEEP at Grandpa's placed point (extends the C++ ladder "
+        "GrandpaNightGameMode.cpp:369 past 1500 cm)")
+    threat = find_threat(actors)
+    if threat is None:
+        say("    no placed threat actor in this level, so there is no C++-identical "
+            "point to sweep; falling back to the geometry centre")
+        t = ((g_lo[0] + g_hi[0]) * 0.5, (g_lo[1] + g_hi[1]) * 0.5,
+             (g_lo[2] + g_hi[2]) * 0.5)
+        who = "GEOMETRY CENTRE"
+    else:
+        loc = threat.get_actor_location()
+        t = (loc.x, loc.y, loc.z)
+        who = "GRANDPA %s at (%.0f,%.0f,%.0f)" % (threat.get_name(), t[0], t[1], t[2])
+    diag["threat"] = who
+    first, hits = extent_sweep(api, world, navmesh, t, who)
+    diag["first_hit"] = first
+    diag["first_hit_label"] = ("none <=%.0f cm" % GRANDPA_LADDER_CM[-1]
+                               if first is None else "%.0f cm" % first)
+    diag["sweep"] = hits
+    return diag
+
+
+def verdict_for(name, diag):
+    """THE ONE-LINE ANSWER.  A decision table, so it cannot drift from the evidence.
+
+    The four inputs and what each one rules out:
+      baked      False  -> nothing is measurable; say so and stop
+      emptiness  EMPTY  -> the export chain produced no polygons: candidate (a)
+      emptiness  NON-EMPTY + first_hit is not None but > 200 cm
+                          -> polygons exist, they are just not where the C++ looks:
+                             a COVERAGE or QUERY-EXTENT problem, not a collision one
+      emptiness  NON-EMPTY + first_hit <= 200 cm
+                          -> the navmesh is CORRECT and the projection is succeeding
+      first_hit  None   -> no polygon within 200 m of this point even though polygons
+                          exist elsewhere: candidate (c) or a per-region area class
+    """
+    if not diag:
+        return "  VERDICT %-16s NO DIAGNOSIS -- the level was skipped before the probes ran" % name
+    baked = diag.get("baked")
+    emp = diag.get("emptiness", "?")
+    first = diag.get("first_hit")
+    rung0 = diag.get("rung0")
+
+    if not baked:
+        diag["candidate"] = "NONE YET -- NO BAKE RAN"
+        diag["fixed"] = False
+        return ("  VERDICT %-16s NO BAKE RAN -> every projection number for this level is "
+                "VOID, not negative.  Candidate (b) is still open.  See the log receipt "
+                "printed above." % name)
+
+    if emp == "EMPTY":
+        diag["candidate"] = "(a) COLLISION/EXPORT"
+        diag["fixed"] = False
+        return ("  VERDICT %-16s BAKE RAN, NAVMESH EMPTY -> candidate (a): the export "
+                "chain produced no polygons.  Walkability (c) is EXCLUDED, because a "
+                "walkability filter cannot remove a polygon that was never rasterised.  "
+                "Not saved." % name)
+
+    if emp.startswith("UNVERIFIABLE") or emp.startswith("ERROR"):
+        diag["candidate"] = "UNDETERMINED (emptiness unproven)"
+        diag["fixed"] = False
+        return ("  VERDICT %-16s BAKE RAN, EMPTINESS UNPROVEN -> the navmesh state is "
+                "UNKNOWN, not empty.  Do not record a verdict from this run." % name)
+
+    if first is None:
+        diag["candidate"] = "(c) WALKABILITY / AREA CLASS"
+        diag["fixed"] = False
+        return ("  VERDICT %-16s BAKE RAN, POLYGONS EXIST but none within %.0f cm of "
+                "Grandpa's point -> candidate (c): the geometry rasterised but yields no "
+                "walkable span there (slope above WalkableSlopeOverride, or an agent "
+                "192 cm tall that cannot fit).  collision (a) is EXCLUDED.  Not saved."
+                % (name, GRANDPA_LADDER_CM[-1]))
+
+    if first > SNAP_LADDER_CM[0]:
+        diag["candidate"] = "COVERAGE or QUERY EXTENT"
+        diag["fixed"] = False
+        return ("  VERDICT %-16s BAKE RAN, POLYGONS EXIST, first hit at %.0f cm > the "
+                "%.0f cm the C++ queries (GrandpaNightGameMode.cpp:369) -> not a "
+                "collision problem and not a walkability problem: the polygon is simply "
+                "not within ThreatSpawnNavSnapRadius.  Either the volume does not cover "
+                "this point or the C++ ladder is too short.  Not saved."
+                % (name, first, SNAP_LADDER_CM[0]))
+
+    diag["candidate"] = "NONE -- navmesh is correct here"
+    diag["fixed"] = True
+    extra = "" if rung0 is None else "  (rung0 %s)" % rung0
+    return ("  VERDICT %-16s BAKE RAN, POLYGON WITHIN %.0f cm -> the navmesh is CORRECT "
+            "at this point and Grandpa's projection will succeed.%s"
+            % (name, first, extra))
+
+
+def print_decisive_next_test(name, diag):
+    """When the answer is "still empty", print the NEXT TEST, not a tally.
+
+    This is the direct answer to a failure mode this project has already paid for: the
+    07:56 run reached "the navmesh is still empty under the geometry, so the fix did not
+    take" and then exited with a count.  A count has no next step, so the next session
+    started from a guess.  Every branch below is a command with an expected reading.
+    """
+    say("")
+    say("  DECISIVE NEXT TEST  --  %s" % name)
+    emp = diag.get("emptiness", "?")
+    if emp == "EMPTY":
+        say("    The navmesh has no polygons, so the walkability filter is not the")
+        say("    problem.  The geometry is not reaching Recast.  In this order:")
+        say("      1. Read the COLLISION AUDIT above for this level.  Any actor in the")
+        say("         'NOT EXPORTING' list is a root cause on its own.  The three ways")
+        say("         to land there, in order of likelihood:")
+        say("           - AggGeom.ConvexElems is EMPTY and CollisionTraceFlag is not")
+        say("             UseComplexAsSimple  (RecastNavMeshGenerator.cpp:787-803 exports")
+        say("             nothing)  -> STATIC MESH EDITOR > COLLISION > Add Box /")
+        say("             Convex Decomposition, then save the mesh.  ASSET EDIT, not")
+        say("             ours to make; name the file, do not touch it.")
+        say("           - AggGeom.ConvexElems is NON-EMPTY but element 0 has no cooked")
+        say("             ChaosConvexMesh, so the :798 gate drops it -> set Collision")
+        say("             Complexity = USE COMPLEX AS SIMPLE, which routes through")
+        say("             ExportRigidBodyTriMesh (:805-815) and needs no convex cook.")
+        say("           - the component's collision response to ECC_Pawn is not Block,")
+        say("             or CollisionEnabled is NoCollision/PhysicsOnly  ->")
+        say("             UPrimitiveComponent::IsNavigationRelevant() is false at")
+        say("             PrimitiveComponent.cpp:3684-3686 and the component is skipped")
+        say("             before any geometry is read.")
+        say("      2. With the editor OPEN, press Build Paths (Build > Build Paths) with")
+        say("         this level loaded and watch the log.  That button runs on real")
+        say("         ticks, so it is not subject to the AsyncLoadLock timing this")
+        say("         script is.  A successful build prints")
+        say("         'UNavigationSystemV1::Build total execution time'.")
+        say("      3. Only then re-run this script.  Until a build has completed, no")
+        say("         number this script prints is a verdict.")
+    elif emp == "NON-EMPTY":
+        say("    Polygons EXIST, so collision reached Recast.  The polygons are simply")
+        say("    not where the C++ looks.  Check, in order:")
+        say("      1. `showdebug navigation` in PIE on this level.  It draws the tile")
+        say("         count and the navmesh bounds; if the drawn region is visibly")
+        say("         smaller than the NavMeshBoundsVolume, the bake is stale relative")
+        say("         to the geometry and needs rebuilding, not re-authoring.")
+        say("      2. Is Grandpa's placed point inside the drawn region?  The per-face")
+        say("         deficit line printed in phase 1 answers this arithmetically.")
+        say("      3. If the point IS inside the region and a %.0f cm query still"
+            % GRANDPA_LADDER_CM[-1])
+        say("         misses, the surviving causes are an area class that excludes the")
+        say("         surface (ANavArea_Null on a brush, or NavArea_Obstacle) or a")
+        say("         WalkableSlopeOverride steeper than the floor's actual slope.")
+        say("         Both are checked in the DETAILS > NAVIGATION view of the actor.")
+    else:
+        say("    The emptiness probe did not answer, so no branch is safe to name.")
+        say("    Confirm the capability line for")
+        say("    get_random_location_in_navigable_radius in the CAPABILITY REPORT above;")
+        say("    if it reads MISSING, the emptiness test is the one thing to repair")
+        say("    before any further root-cause reasoning is trustworthy.")
+    say("")
 
 
 # --- the real run ------------------------------------------------------------------------
@@ -2698,35 +3339,51 @@ def run_real():
 
         results, r0, anyr, total = verify_level(api, name, navmesh, actors,
                                                 geom[0], geom[1])
+        # `force_build` returns False on the synchronous path ALWAYS, and says why: the
+        # AsyncLoadLock cannot clear while this script holds the game thread, so no bake
+        # is possible here.  Pass that through honestly rather than as "the build
+        # failed" -- they are different facts and only one of them is actionable.
+        diag = diagnose_level(api, name, navmesh, actors, geom[0], geom[1], baked=built)
+        diag["rung0"] = "%d/%d" % (r0, total)
         p["built"] = bool(built)
+        p["diagnosis"] = diag
         p["projection_rung0"] = "%d/%d" % (r0, total)
         p["projection_any"] = "%d/%d" % (anyr, total)
         p["volume_after"] = actor_world_box(vol)
         p["coverage_after_pct"] = coverage_pct(p["volume_after"], geom)
         if not built:
             # The 02:56 trap, said out loud instead of being discovered next session.
-            say("  %s: NO BUILD RAN (nav system locked), so %d/%d below is a measurement "
-                "of an UNBAKED navmesh and carries NO information about collision, "
-                "walkable spans or coverage.  It is recorded for continuity only."
-                % (name, r0, total))
+            say("  %s: NO BAKE POSSIBLE ON THIS PATH (the nav system is locked and the "
+                "lock cannot clear while this script holds the game thread), so %d/%d is "
+                "a measurement of an UNBAKED navmesh and carries NO information about "
+                "collision, walkable spans or coverage.  It is recorded for continuity "
+                "only." % (name, r0, total))
             say("        The deferred pass will bake this level on a real engine tick.  "
                 "Do not read this number as a geometry verdict.")
         elif total and r0 == 0:
             fail("%s: a real RebuildNavigation ran and still %d of %d points projected at "
-                 "rung 0 (%.0f cm).  THIS is finally a geometry verdict: the navmesh is "
-                 "empty under the geometry with collision present.  Next candidates are "
-                 "(c) non-walkable geometry -- a shell with no floor -- and the agent "
-                 "config, NOT the volume, which is now at 100%% coverage.  Level NOT "
+                 "rung 0 (%.0f cm).  THIS is finally a geometry verdict.  Level NOT "
                  "saved." % (name, r0, total, SNAP_LADDER_CM[0]))
         elif total:
             say("  %s: rung0 %d/%d, any-rung %d/%d  PASS -- the bake is real"
                 % (name, r0, total, anyr, total))
+        say(verdict_for(name, diag))
+        if not diag.get("fixed"):
+            print_decisive_next_test(name, diag)
         summary.append(p)
         say("")
 
     say("STAGE D  --  save")
-    baked = [p for p in summary if p.get("built") and p.get("projection_rung0", "0/0")
-             .split("/")[0].isdigit() and int(p["projection_rung0"].split("/")[0]) > 0]
+    baked = []
+    for p in summary:
+        if not p.get("built"):
+            continue
+        try:
+            hits = int(str(p.get("projection_rung0", "0/0")).split("/")[0])
+        except (ValueError, TypeError):
+            hits = 0
+        if hits > 0:
+            baked.append(p["level"])
     if SAVE_ONLY_AFTER_REAL_BAKE and not baked:
         say("  NOTHING SAVED, ON PURPOSE.  No level produced a proven real bake, and "
             "saving an empty navmesh over a level is the mechanism that produced the "
@@ -2744,27 +3401,39 @@ def run_real():
         fail("save_current_level() returned False.")
     say("")
 
-    arm_deferred_build(api, [p["level"] for p in summary])
+    arm_deferred_build(api, summary)
 
     say("STAGE E  --  summary")
-    say("  %-16s %10s %10s %10s %10s %8s" % ("level", "cov before", "cov after",
-                                             "rung0", "any rung", "baked"))
+    say("  %-16s %10s %10s %10s %13s %s"
+        % ("level", "cov before", "cov after", "rung0", "emptiness",
+           "surviving candidate"))
     for p in summary:
-        say("  %-16s %9.1f%% %9.1f%% %10s %10s %8s"
+        dg = p.get("diagnosis") or {}
+        say("  %-16s %9.1f%% %9.1f%% %10s %13s %s"
             % (p["level"], p["coverage_now_pct"], p["coverage_after_pct"],
-               p.get("projection_rung0", "-"), p.get("projection_any", "-"),
-               "YES" if p.get("built") else "NO"))
+               p.get("projection_rung0", "-"),
+               dg.get("emptiness", "-"), dg.get("candidate", "-")))
     say("")
-    say("  READ THE 'baked' COLUMN FIRST.  'NO' means UNavigationSystemV1::Build()")
-    say("  early-returned at NavigationSystem.cpp:4460 because ENavigationBuildLock::")
-    say("  AsyncLoadLock (0x20) was held, so the projection figure for that row measures")
-    say("  an UNBAKED navmesh and says nothing at all about the geometry.  That is the")
-    say("  mistake the 2026-09-29 02:56 run made, and it is why this project spent a")
-    say("  session concluding the geometry was at fault.")
+    say("  READ THE 'emptiness' AND 'surviving candidate' COLUMNS, NOT THE COUNTS.")
+    say("  Every row here has baked=NO, and that is STRUCTURAL, not a failure:")
+    say("  UNavigationSystemV1::Build() early-returns at NavigationSystem.cpp:4460 while")
+    say("  ENavigationBuildLock::AsyncLoadLock (0x20) is held, and the lock needs 16")
+    say("  core-ticker frames plus 2.0 s of DeltaTime that a synchronous")
+    say("  -ExecutePythonScript= run never provides, because time.sleep() blocks the game")
+    say("  thread instead of advancing FTSTicker.  Confirmed in the log of the session")
+    say("  that produced the old 0/44 numbers:")
+    say("    Saved\\Logs\\NightWithGrandpa-backup-2026.09.29-02.56.16.log")
+    say("    :3283-3285 :3345-3347 :3418-3420 :3524-3526")
+    say("      Cmd: RebuildNavigation / Build started... / Navigation NOT building")
+    say("      because navigation build is locked (flags: 0x20)")
+    say("  So the authoritative answer for this run is the DEFERRED BAKE -- RESULT block")
+    say("  printed by the Slate post-tick pass above, not this table.")
     print_claim_refutation(summary)
-    say("  >>> THIS RUN BAKED OVER WHATEVER GEOMETRY WAS ON DISK AT THIS MOMENT.")
-    say("  >>> IF THE GROUND-GEOMETRY LANE HAS NOT SAVED YET, RE-RUN THIS SCRIPT")
-    say("  >>> AFTER IT HAS.  A bake taken now is stale the moment that lane saves.")
+    say("  >>> THE GROUND GEOMETRY IS ALREADY ON DISK (SM_Tower_Ground_W3,")
+    say("  >>> SM_Tower_ShaftShell_W3, SM_Home_Ground_W3, all placed and referenced), so")
+    say("  >>> this script is NO LONGER ordering-blocked on a sibling lane.  The only")
+    say("  >>> remaining external dependency is the editor staying open long enough for")
+    say("  >>> the deferred pass to bake.")
     return summary
 
 

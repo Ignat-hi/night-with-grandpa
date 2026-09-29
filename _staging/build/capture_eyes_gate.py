@@ -222,8 +222,10 @@ import os
 import re
 import struct
 import sys
+import threading
 import time
 import traceback
+import types
 import zlib
 
 # The report quotes ASCII engine identifiers.  The default Windows stdout is cp1252 and raises
@@ -269,6 +271,7 @@ NEAR_BLACK_MEAN = 8.0      # settled mean luminance at or below this = a camera 
 MCP_TIMEOUT_S = 120        # a fresh MCP handshake plus a 1.4 MB capture
 MCP_REACH_ATTEMPTS = 10
 MCP_REACH_GAP_S = 3.0
+GATE_MAX_FRAMES = 60000    # watchdog on the tick pump only; ~16 min at 60 fps, never a call timeout
 
 # --- temporal neutralisation -----------------------------------------------------------------
 # AAM_FXAA = 1 is the first value in EAntiAliasingMethod that IsTemporalAccumulationBasedMethod()
@@ -382,6 +385,14 @@ LEVELS = {
 }
 
 DEFAULT_LEVEL = "L_TowerNight"
+
+# Which levels a REAL run covers.  A CONSTANT, for the same reason MODE is a constant and not a
+# flag: -ExecutePythonScript= forwards neither argv nor the environment into this process, so
+# `UnrealEditor.exe ... --level L_HomeDawn` is parsed by UNREAL, not by argparse, and the run
+# silently re-executed the default level.  That was measured, not assumed: a pass launched with
+# `--level L_HomeDawn` on the command line came back as gate_id=towernight_..._r3 and wrote four
+# TOWER frames.  Set this to a one-tuple to run a single level.
+RUN_LEVELS = ("L_TowerNight", "L_HomeDawn")
 
 # ---------------------------------------------------------------------------
 # 3.  RESULT STATE
@@ -573,6 +584,49 @@ def luminance_stats(blob):
 
 # ===========================================================================
 # MCP CLIENT -- trap E and F
+#
+# TRANSPORT, AND WHY IT IS NOT A BLOCKING SOCKET ANY MORE.  Eight sessions produced zero images
+# because of this, and the reason is structural, not a misconfiguration.
+#
+# MEASURED, 29.09, probe_http.py run under -ExecutePythonScript (see _probe2/result.json and
+# NightWithGrandpa.log:3148-3152):
+#     tcp_listen_after_s : 0.0        <- the plugin binds and accepts BEFORE the script even runs
+#     initialize         : TimeoutError after 20 s, from the game thread
+#     then, on frame [3], the frame after the script returned:
+#         LogModelContextProtocol: Display: Client requested protocol version '2025-06-18' ...
+#         LogModelContextProtocol: Initializing new session: a0dca82a...
+#         LogHttpConnectionResponseWriteContext: Warning: WriteBytes sent -1/279 bytes
+#         LogHttpConnection: Error: errors.com.epicgames.httpserver.socket_send_failure
+# The request was received, processed and answered 20 SECONDS LATE -- one frame after the game
+# thread stopped blocking -- and the 279-byte response was lost because the client had gone.
+#
+# So the listener is PUMPED FROM THE GAME THREAD.  It binds; it does not serve, while that thread
+# is blocked.  A game-thread script that waits on a socket POST is waiting for a response only the
+# blocked thread could produce.  That is the self-deadlock, and no retrying can fix it.
+#
+# THE FIX, in two parts, both required:
+#   1. The POST runs on a WORKER THREAD.  Only the socket wait leaves the game thread.  Blocking
+#      there is harmless: the worker is not the thread the listener is pumped from.
+#   2. The game thread WAITS BY TICKING.  A single blocking join() would be the same deadlock with
+#      extra steps, so the wait is a generator that yields once per editor frame.  Between frames
+#      the editor ticks, the listener is pumped, the request is served, and the worker returns.
+#
+# Consequence, and it is the whole shape of the fix: the REAL path in this file is a GENERATOR
+# state machine pumped from unreal.register_slate_post_tick_callback, not a straight-line call
+# stack.  The settle gap is a tick-driven wait too, for a reason that matters: with a blocked game
+# thread the renderer does not tick either, so time.sleep() would let wall-clock pass while
+# auto-exposure advanced not at all, and the 6-frame ramp would measure nothing.
+#
+# WHAT WAS RULED OUT FIRST, so nobody re-litigates it:
+#   * "the bridge does not bind under -Cmd" -- REFUTED.  It bound in 0.0 s here and in every prior
+#     lane.  The earlier diagnosis was wrong about the symptom and right about the class.
+#   * "just use the plugin-internal execute_tool()" -- MEASURED UNAVAILABLE.  execute_tool is a
+#     global only inside a script the plugin itself dispatches.  Under -ExecutePythonScript it is
+#     absent (_probe/02_result.json: has_execute_tool_global=false).  It IS reachable through
+#     ProgrammaticToolset.execute_tool_script, but that sandbox imports only
+#     {json, copy, math, datetime, time, re} -- no os, no base64, no zlib, no struct, no argparse --
+#     so this harness cannot run in it, and there is no console-exec tool in it either, which
+#     makes cvar neutralisation impossible.  Measured, not assumed; see Research note.
 # ===========================================================================
 
 def _http_post(url, body, session_id=None, timeout=MCP_TIMEOUT_S):
@@ -605,11 +659,89 @@ def _sse_json(raw):
     return json.loads(raw)
 
 
+class Ticket(object):
+    """A unit of work in flight on a worker thread.  Mutable on purpose: the game thread polls
+    .done once per tick and reads the result only once it is true."""
+
+    __slots__ = ("label", "done", "value", "error", "t0", "t1", "thread")
+
+    def __init__(self, label):
+        self.label = label
+        self.done = False
+        self.value = None
+        self.error = None
+        self.t0 = time.time()
+        self.t1 = None
+        self.thread = None
+
+    def secs(self):
+        return round((self.t1 or time.time()) - self.t0, 2)
+
+
+def _submit(label, fn):
+    """Run fn on a daemon worker thread and hand back a Ticket.  Never raises on the game thread.
+
+    urllib releases the GIL for the whole socket wait, so the game thread keeps running while this
+    blocks; the brief GIL contention while json is parsed is microseconds.
+    """
+    t = Ticket(label)
+
+    def work():
+        try:
+            t.value = fn()
+        except BaseException as exc:            # noqa: BLE001 - a worker must not die silently
+            t.error = exc
+        finally:
+            t.t1 = time.time()
+            t.done = True
+
+    th = threading.Thread(target=work, name="gn-mcp-%s" % label)
+    th.daemon = True
+    t.thread = th
+    th.start()
+    return t
+
+
+def wait_ticket(t):
+    """Generator: yield once per editor frame until the worker finishes, then return its value.
+
+    Re-raises whatever the worker raised, so every existing `except` around a tool call keeps
+    working unchanged.  The first slice of work always happens on the frame that starts the
+    request, so a fast tool does not cost a frame of latency for nothing.
+    """
+    while not t.done:
+        yield "await:%s" % t.label
+    if t.error is not None:
+        raise t.error
+    return t.value
+
+
+def wait_seconds(seconds, why=""):
+    """Generator: tick for `seconds` of WALL clock instead of sleeping.
+
+    A sleep here would freeze the renderer as well as the listener, so auto-exposure would not
+    advance and the settle ramp would report a convergence that never happened.  Ticking is both
+    slower-to-return and more honest, and it is what lets the listener serve anything at all.
+    """
+    deadline = time.time() + seconds
+    while True:
+        remaining = deadline - time.time()
+        if remaining <= 0:
+            return
+        yield "wait:%.1f%s" % (remaining, why)
+
+
 class McpClient(object):
     """Minimal JSON-RPC client for UE 5.8's ModelContextProtocol plugin.
 
     The handshake, the session header and the text/event-stream unwrap are transcribed from
     _staging/unreal_mcp_lib.ps1:4-69, which is the working PowerShell implementation in this repo.
+
+    Every entry point is a TICK, not a call: `connect_beg` and `call_tool_beg` hand the work to a
+    worker thread and return a Ticket, and the caller waits with `yield from wait_ticket(...)`.
+    `connect` / `call_tool` are kept as blocking wrappers for DRY-mode documentation and for
+    anyone who runs this OUTSIDE the editor process, where the game thread is not the one that
+    has to stay responsive -- calling them from inside the editor is the bug, not the fix.
     """
 
     def __init__(self, base=MCP_BASE, timeout=MCP_TIMEOUT_S):
@@ -617,40 +749,97 @@ class McpClient(object):
         self.timeout = timeout
         self.session_id = None
         self._req_id = 0
+        self.tickets = []
 
-    def connect(self):
+    def _next_id(self):
         self._req_id += 1
-        sid, raw = _http_post(self.base, {
-            "jsonrpc": "2.0", "id": self._req_id, "method": "initialize",
+        return self._req_id
+
+    # --- non-blocking, for the in-editor path ---------------------------------------------------
+
+    def connect_beg(self):
+        """-> Ticket for the initialize handshake."""
+        rid = self._next_id()
+        body = {
+            "jsonrpc": "2.0", "id": rid, "method": "initialize",
             "params": {"protocolVersion": MCP_PROTOCOL_VERSION, "capabilities": {},
-                       "clientInfo": {"name": "capture_eyes_gate", "version": "1.0"}},
-        }, timeout=self.timeout)
-        if not sid:
-            raise RuntimeError("MCP handshake returned no Mcp-Session-Id; is the editor's MCP "
-                               "plugin listening on %s? raw head: %s" % (self.base, raw[:200]))
-        self.session_id = sid
-        # notifications/initialized takes no id and returns no body.
-        _http_post(self.base, {"jsonrpc": "2.0", "method": "notifications/initialized"},
-                   session_id=sid, timeout=self.timeout)
-        return sid
+                       "clientInfo": {"name": "capture_eyes_gate", "version": "1.1"}},
+        }
 
-    def call_tool(self, toolset, tool, arguments):
-        """-> the tool's return payload, with returnValue unwrapped.  Raises on transport error."""
-        self._req_id += 1
-        _, raw = _http_post(self.base, {
-            "jsonrpc": "2.0", "id": self._req_id, "method": "tools/call",
+        def work():
+            sid, raw = _http_post(self.base, body, timeout=self.timeout)
+            if not sid:
+                raise RuntimeError(
+                    "MCP handshake returned no Mcp-Session-Id; the plugin answered without a "
+                    "session header.  raw head: %s" % raw[:200])
+            return sid
+
+        t = _submit("initialize", work)
+        self.tickets.append(t)
+        return t
+
+    def initialized_beg(self, sid):
+        """-> Ticket for notifications/initialized, which carries no id and returns no body."""
+        def work():
+            _http_post(self.base, {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                       session_id=sid, timeout=self.timeout)
+            return True
+        t = _submit("initialized", work)
+        self.tickets.append(t)
+        return t
+
+    def call_tool_beg(self, toolset, tool, arguments):
+        """-> Ticket whose value is the tool's return payload, with returnValue unwrapped.
+
+        Raises RuntimeError on a transport error or a JSON-RPC error, exactly like the old
+        blocking client, so no caller's error handling has to change.
+        """
+        if not self.session_id:
+            raise RuntimeError("call_tool before connect: no Mcp-Session-Id")
+        rid = self._next_id()
+        body = {
+            "jsonrpc": "2.0", "id": rid, "method": "tools/call",
             "params": {"name": "call_tool",
                        "arguments": {"toolset_name": toolset, "tool_name": tool,
                                      "arguments": arguments}},
-        }, session_id=self.session_id, timeout=self.timeout)
-        msg = _sse_json(raw)
-        if "error" in msg:
-            raise RuntimeError("MCP error: %s" % _scrub(json.dumps(msg["error"])[:400]))
-        result = msg.get("result", {})
-        content = result.get("content")
-        if isinstance(content, list) and content:
-            return "\n".join(str(c.get("text", "")) for c in content)
-        return result
+        }
+        sid = self.session_id
+
+        def work():
+            _, raw = _http_post(self.base, body, session_id=sid, timeout=self.timeout)
+            msg = _sse_json(raw)
+            if "error" in msg:
+                raise RuntimeError("MCP error: %s" % _scrub(json.dumps(msg["error"])[:400]))
+            result = msg.get("result", {})
+            content = result.get("content")
+            if isinstance(content, list) and content:
+                return "\n".join(str(c.get("text", "")) for c in content)
+            return result
+
+        t = _submit("call:%s" % tool, work)
+        self.tickets.append(t)
+        return t
+
+    # --- blocking wrappers, NOT for the in-editor path ------------------------------------------
+
+    def connect(self):
+        t = self.connect_beg()
+        while not t.done:
+            time.sleep(0.05)
+        if t.error is not None:
+            raise t.error
+        self.session_id = t.value
+        _http_post(self.base, {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                   session_id=self.session_id, timeout=self.timeout)
+        return self.session_id
+
+    def call_tool(self, toolset, tool, arguments):
+        t = self.call_tool_beg(toolset, tool, arguments)
+        while not t.done:
+            time.sleep(0.05)
+        if t.error is not None:
+            raise t.error
+        return t.value
 
 
 # --- trap D ------------------------------------------------------------------------------------
@@ -771,12 +960,32 @@ def need(name, obj):
     return obj
 
 
+def probe_attr(name, obj, attr, owner=""):
+    """hasattr-probe ONE attribute of an INSTANCE.
+
+    probe() walks up from the `unreal` module, which is right for a static/UFUNCTION entry point
+    (`unreal.SystemLibrary.get_engine_version`) and wrong for a subsystem method
+    (`subsystem.get_editor_world`).  Asking the module for the latter silently records MISSING and
+    then raises "'NoneType' object is not callable" one line later, which is exactly how this file
+    died on its first tick-driven run: FOUR such probes existed -- get_editor_world, load_level,
+    get_all_level_actors and get_path_name -- and all four are instance methods.
+    """
+    if obj is None:
+        CAPS[name] = ("MISSING", "%s is None" % (owner or "object"))
+        return None
+    if not hasattr(obj, attr):
+        CAPS[name] = ("MISSING", "%s.%s" % (owner or type(obj).__name__, attr))
+        return None
+    CAPS[name] = ("OK", "%s.%s" % (owner or type(obj).__name__, attr))
+    return getattr(obj, attr)
+
+
 def editor_world():
     ues_cls = need("UnrealEditorSubsystem", probe("UnrealEditorSubsystem", "UnrealEditorSubsystem"))
     ues = need("get_editor_subsystem(UnrealEditorSubsystem)",
                probe("get_editor_subsystem", "get_editor_subsystem")(ues_cls))
-    world = need("UnrealEditorSubsystem.get_editor_world", probe("get_editor_world",
-                                                                "get_editor_world")(ues))
+    world = need("UnrealEditorSubsystem.get_editor_world",
+                 probe_attr("get_editor_world", ues, "get_editor_world", "UnrealEditorSubsystem"))
     return world
 
 
@@ -804,10 +1013,20 @@ def cvar_int(name):
         return None
 
 
-def console_cmd(world, command):
-    """Send one console command.  Arity trap (fix_navmesh.py:168-170): (world, cmd, True) fails
-    with "Cannot nativize 'bool' as 'SpecificPlayer'".  Try (world, cmd) first, fall back to the
-    explicit-None three-arg form used by verify_loop.py:252."""
+def console_cmd(world, command, ctx_actor=None):
+    """Send one console command.  Two traps, both hit for real on the first tick-driven run.
+
+    TRAP 1 -- context object.  execute_console_command's first parameter is a WorldContextObject,
+    and handing it the UWorld from get_editor_world() fails to nativize:
+        "Cannot nativize 'World' as 'WorldContextObject' (ObjectProperty)"
+    So the call is attempted with a real ACTOR first, which is a valid WorldContextObject, and
+    only then with the world.  Before this fix the neutral set silently did nothing -- every gate
+    frame was a DLSS + TSR temporal reconstruction while the report claimed neutrality.
+
+    TRAP 2 -- arity.  (world, cmd, True) fails with "Cannot nativize 'bool' as 'SpecificPlayer'"
+    (fix_navmesh.py:168-170), so try (ctx, cmd, None) first and fall back to (ctx, cmd)
+    (verify_loop.py:252).
+    """
     fn = probe("execute_console_command", "SystemLibrary", "execute_console_command")
     if fn is None:
         fn = probe("execute_console_command2", "KismetSystemLibrary", "execute_console_command")
@@ -815,15 +1034,32 @@ def console_cmd(world, command):
         return False, "no console path: neither unreal.SystemLibrary.execute_console_command nor "\
                       "unreal.KismetSystemLibrary.execute_console_command is exposed"
     last = None
-    for args in ((world, command, None), (world, command)):
-        try:
-            fn(*args)
-            return True, None
-        except TypeError as exc:
-            last = exc
-        except Exception as exc:
-            return False, "%s: %s" % (type(exc).__name__, exc)
-    return False, "no arity worked: %s" % last
+    contexts = []
+    if ctx_actor is not None:
+        contexts.append(("actor:%s" % ctx_actor.get_actor_label(), ctx_actor))
+    if world is not None:
+        contexts.append(("world", world))
+    contexts.append(("none", None))
+    for label, ctx in contexts:
+        for args in ((ctx, command, None), (ctx, command)):
+            try:
+                fn(*args)
+                return True, None
+            except TypeError as exc:
+                last = "%s: %s" % (label, exc)
+            except Exception as exc:
+                last = "%s: %s: %s" % (label, type(exc).__name__, exc)
+    return False, "no arity/context worked: %s" % last
+
+
+def console_actor():
+    """A level actor usable as a WorldContextObject.  None if the level has none."""
+    try:
+        for a in level_actors():
+            return a
+    except Exception:
+        pass
+    return None
 
 
 def read_cvars(names):
@@ -849,7 +1085,7 @@ def is_temporal(aa_value):
     return False, "r.AntiAliasingMethod=%d (not a temporal-accumulation method)" % aa
 
 
-def apply_neutral(world, apply=True):
+def apply_neutral(world, apply=True, ctx_actor=None):
     """Set the non-temporal cvar set, READ EVERY VALUE BACK, and report what actually took.
 
     A cvar that refuses a lower-priority set returns no error (Config/DefaultEngine.ini:150-162
@@ -864,7 +1100,7 @@ def apply_neutral(world, apply=True):
             results.append({"cvar": cvar, "before": before, "applied": False,
                             "ok": None, "why": "apply=False"})
             continue
-        ok, err = console_cmd(world, "%s %s" % (cvar, want))
+        ok, err = console_cmd(world, "%s %s" % (cvar, want), ctx_actor=ctx_actor)
         after = cvar_string(cvar)
         took = (after is not None and str(after).strip() == want)
         results.append({"cvar": cvar, "before": before, "want": want, "after": after,
@@ -873,7 +1109,7 @@ def apply_neutral(world, apply=True):
     return results
 
 
-def restore_cvars(world, before):
+def restore_cvars(world, before, ctx_actor=None):
     """Put every cvar back to the value recorded BEFORE the neutral set was applied.
 
     Separate from apply_neutral() on purpose: apply_neutral() writes the NEUTRAL values, so calling
@@ -892,7 +1128,7 @@ def restore_cvars(world, before):
             results.append({"cvar": cvar, "before": was, "want": was, "after": None,
                             "applied": False, "ok": None, "error": "pre-run value was empty"})
             continue
-        ok, err = console_cmd(world, "%s %s" % (cvar, was))
+        ok, err = console_cmd(world, "%s %s" % (cvar, was), ctx_actor=ctx_actor)
         now = cvar_string(cvar)
         took = now is not None and str(now).strip() == was
         results.append({"cvar": cvar, "before": was, "want": was, "after": now,
@@ -933,7 +1169,7 @@ def load_level(package):
     les_cls = need("LevelEditorSubsystem", probe("LevelEditorSubsystem", "LevelEditorSubsystem"))
     les = need("get_editor_subsystem(LevelEditorSubsystem)",
                probe("get_editor_subsystem2", "get_editor_subsystem")(les_cls))
-    fn = probe("load_level", "load_level")(les)
+    fn = probe_attr("load_level", les, "load_level", "LevelEditorSubsystem")
     if fn is None:
         fail("unreal.LevelEditorSubsystem.load_level is not exposed (LevelEditorSubsystem.h:167). "
              "The gate cannot guarantee which level is open, so it refuses to capture.")
@@ -954,7 +1190,7 @@ def level_actors():
     eas_cls = need("EditorActorSubsystem", probe("EditorActorSubsystem", "EditorActorSubsystem"))
     eas = need("get_editor_subsystem(EditorActorSubsystem)",
                probe("get_editor_subsystem3", "get_editor_subsystem")(eas_cls))
-    fn = probe("get_all_level_actors", "get_all_level_actors")(eas)
+    fn = probe_attr("get_all_level_actors", eas, "get_all_level_actors", "EditorActorSubsystem")
     if fn is None:
         return []
     try:
@@ -968,9 +1204,10 @@ def level_actors():
 def _ref_path(obj):
     if obj is None:
         return None
-    fn = probe("get_path_name", "get_path_name")
+    # get_path_name() is a UObject instance method, not a module-level function.
+    fn = probe_attr("get_path_name", obj, "get_path_name", type(obj).__name__)
     try:
-        return fn(obj) if fn is not None else str(obj)
+        return fn() if fn is not None else str(obj)
     except Exception:
         return None
 
@@ -1076,7 +1313,8 @@ def next_gate_id(level):
 def set_camera(xf):
     """SetCameraTransform, then READ BACK with GetCameraTransform.
 
-    -> (return_value_or_None, delta_cm, error_or_None)
+    GENERATOR.  -> (return_value_or_None, delta_cm, error_or_None), yielded through the tick so
+    neither call can block the thread that has to serve them.
 
     Always send the complete transform (trap H): this is not set_actor_transform, which treats an
     omitted field as identity, but a read-back costs one call and a camera aimed away from the
@@ -1085,14 +1323,20 @@ def set_camera(xf):
     Grandpa was not in shot at all).
     """
     try:
-        MCP.call_tool(TOOLSET_APP, "SetCameraTransform", {"transform": xf})
+        yield from wait_ticket(
+            MCP.call_tool_beg(TOOLSET_APP, "SetCameraTransform", {"transform": xf}))
     except Exception as exc:
         return None, -1.0, "SetCameraTransform failed: %s: %s" % (type(exc).__name__, _scrub(str(exc)))
     try:
-        got = _parse_return(MCP.call_tool(TOOLSET_APP, "GetCameraTransform", {}))
+        raw = yield from wait_ticket(MCP.call_tool_beg(TOOLSET_APP, "GetCameraTransform", {}))
     except Exception as exc:
         return None, -1.0, "GetCameraTransform failed: %s: %s" % (type(exc).__name__,
                                                                    _scrub(str(exc)))
+    try:
+        got = _parse_return(raw)
+    except Exception as exc:
+        return None, -1.0, "GetCameraTransform payload unreadable: %s: %s" % (
+            type(exc).__name__, _scrub(str(exc)))
     if not isinstance(got, dict) or "location" not in got:
         return got, -1.0, "GetCameraTransform returned no location (%s)" % type(got).__name__
     loc = got.get("location") or {}
@@ -1112,21 +1356,26 @@ def set_camera(xf):
 def capture_settled(xf, force_fail=False):
     """Take SETTLE_FRAMES captures of a motionless camera; keep only the LAST.
 
-    Returns (png_bytes, series, error).  `series` is the mean-luminance ramp, which is the evidence
-    that exposure actually converged -- Research/CAPTURE_EXPOSURE_ARTIFACT.md, and
+    GENERATOR.  Returns (png_bytes, series, error).  `series` is the mean-luminance ramp, which is
+    the evidence that exposure actually converged -- Research/CAPTURE_EXPOSURE_ARTIFACT.md, and
     docs/topic/tooling-contracts.md section 3, both of which invalidate single-frame brightness
     readings for exactly this reason.
+
+    The gap between frames is a TICK-DRIVEN wait, not a sleep.  That is the whole point of the
+    ramp: auto-exposure only advances when the renderer runs, and the renderer only runs when the
+    game thread is back in the frame loop.  Sleeping instead would produce six identical,
+    unconverged frames and call the result settled.
     """
     if force_fail:
         return None, [], "fault injection: this capture was asked to fail on purpose"
     series, last, err = [], None, None
     for i in range(SETTLE_FRAMES):
         try:
-            raw = MCP.call_tool(TOOLSET_APP, "CaptureViewport", {
+            raw = yield from wait_ticket(MCP.call_tool_beg(TOOLSET_APP, "CaptureViewport", {
                 "captureTransform": xf,
                 "annotations": dict(ANNOTATIONS),   # trap A: all six keys, every call
                 "bShowUI": False,
-            })
+            }))
         except Exception as exc:
             err = "CaptureViewport call %d/%d raised %s: %s" % (
                 i + 1, SETTLE_FRAMES, type(exc).__name__, _scrub(str(exc)))
@@ -1143,7 +1392,7 @@ def capture_settled(xf, force_fail=False):
         series.append(st["lum_mean"])
         last = (blob, st)
         if i < SETTLE_FRAMES - 1:
-            time.sleep(SETTLE_GAP_S)
+            yield from wait_seconds(SETTLE_GAP_S, " settle %d/%d" % (i + 1, SETTLE_FRAMES))
     if last is None:
         return None, series, err or "no capture succeeded"
     return last[0], series, None
@@ -1299,6 +1548,7 @@ MCP_CONTRACTS = [
 
 
 def run_pass(level, spec, args):
+    """GENERATOR.  The whole capture pass, ticked one step per editor frame."""
     global MCP
     shots = spec["shots"]
     gate_id = next_gate_id(level)
@@ -1312,6 +1562,7 @@ def run_pass(level, spec, args):
         % (SETTLE_FRAMES, SETTLE_GAP_S, SETTLE_EPS_LUM))
     say("  near-black     : settled mean <= %.1f is reported as a CAMERA bug, not a dark scene"
         % NEAR_BLACK_MEAN)
+    say("  transport      : worker thread + editor-tick pump (see the MCP CLIENT banner)")
     say("")
 
     # --- reach the editor -----------------------------------------------------------------
@@ -1323,15 +1574,19 @@ def run_pass(level, spec, args):
     connected = False
     for attempt in range(1, MCP_REACH_ATTEMPTS + 1):
         try:
-            sid = MCP.connect()
+            ticket = MCP.connect_beg()
+            sid = yield from wait_ticket(ticket)
+            yield from wait_ticket(MCP.initialized_beg(sid))
+            MCP.session_id = sid
             connected = True
-            note("MCP session %s at %s (attempt %d)" % (sid[:12] + "...", MCP_BASE, attempt))
+            note("MCP session %s at %s (attempt %d, handshake %.2fs on a worker thread)"
+                 % (sid[:12] + "...", MCP_BASE, attempt, ticket.secs()))
             break
         except Exception as exc:
             if attempt == MCP_REACH_ATTEMPTS:
                 fail("MCP endpoint %s never answered after %d attempts: %s: %s"
                      % (MCP_BASE, MCP_REACH_ATTEMPTS, type(exc).__name__, _scrub(str(exc))))
-            time.sleep(MCP_REACH_GAP_S)
+            yield from wait_seconds(MCP_REACH_GAP_S, " mcp-retry")
     if not connected:
         return 0
 
@@ -1344,7 +1599,7 @@ def run_pass(level, spec, args):
     RESULT["level_load"] = {"package": spec["package"]}
     if load_level(spec["package"]) is None:
         return 0
-    time.sleep(1.0)
+    yield from wait_seconds(1.0, " level-settle")
     actors = level_actors()
     RESULT["actor_roster"] = {"count": len(actors)}
     note("%d actors in the level after load" % len(actors))
@@ -1363,28 +1618,42 @@ def run_pass(level, spec, args):
         "method": cvars_before.get("r.AntiAliasingMethod"), "neutralised": None,
     }
     say("")
+    ctx_actor = console_actor()
+    note("console context object: %s"
+         % (ctx_actor.get_actor_label() if ctx_actor is not None else "<none>"))
     if temporal or dlss:
         warn("TEMPORAL UPSCALER ACTIVE -- %s; r.NGX.DLSS.Enable=%s" % (temporal_reason, dlss))
         warn("every frame below is a temporal reconstruction with NO history, one frame into a "
              "filter that expects many.  A lattice artefact in these frames is NOT evidence of a "
              "checkerboard material until this is neutralised.")
-        neutral = apply_neutral(world, apply=not args.keep_temporal)
+        neutral = apply_neutral(world, apply=not args.keep_temporal, ctx_actor=ctx_actor)
         RESULT["temporal"]["neutralised"] = (
             all(r.get("ok") is True for r in neutral) if neutral else "NOT ATTEMPTED")
     else:
         note("no temporal upscaler detected (%s; r.NGX.DLSS.Enable=%s).  The frame is still a "
              "reconstruction, but not an accumulating one, so no neutralisation is needed."
              % (temporal_reason, dlss))
-        neutral = apply_neutral(world, apply=False)
+        neutral = apply_neutral(world, apply=False, ctx_actor=ctx_actor)
         RESULT["temporal"]["neutralised"] = "n/a -- no temporal upscaler was active"
     report_neutral(neutral, "CVAR NEUTRALISATION" if not args.keep_temporal else "CVAR READ-ONLY (kept)")
-    refused = [r for r in neutral if r.get("applied") and not r.get("ok")]
+    # A cvar that was never APPLIED is exactly as fatal as one that was applied and refused, and
+    # the old predicate could not see the difference: it only counted `applied and not ok`, so a
+    # console path that no-ops -- which is what a World handed to a WorldContextObject parameter
+    # does -- printed "(not applied)" five times and the run carried on capturing TSR + DLSS frames
+    # while the sidecar claimed the temporal confound was handled.  The refusal is now total: if
+    # we meant to neutralise and a cvar is not verifiably at its neutral value, that is a FAILURE.
+    intended = not args.keep_temporal
+    refused = [r for r in neutral if intended and not r.get("ok")]
     if refused:
-        fail("%d cvar(s) refused the neutral set: %s.  Until they take, every frame below is a "
-             "TEMPORAL RECONSTRUCTION and no material verdict may be read from them.  Edit by hand:"
-             % (len(refused), ", ".join(r["cvar"] for r in refused)))
+        fail("%d cvar(s) are NOT verifiably at their neutral value: %s.  Until they take, every "
+             "frame below is a TEMPORAL RECONSTRUCTION and no material verdict may be read from "
+             "them.  Edit by hand:" % (len(refused), ", ".join(r["cvar"] for r in refused)))
         for r in refused:
-            say("      %-34s edit %s" % (r["cvar"], r["ini_hint"]))
+            why = ("never applied -- " + (r.get("error") or "no error text")) if not r.get("applied") \
+                else ("rejected -- " + (r.get("error") or "no error, the cvar is locked at a "
+                                        "higher set-by priority"))
+            say("      %-34s %s" % (r["cvar"], why))
+            say("      %-34s edit %s" % ("", r["ini_hint"]))
     if args.keep_temporal:
         warn("--keep-temporal was passed: the capture is a temporal reconstruction by request. "
              "Every material verdict read from it is provisional.")
@@ -1399,6 +1668,7 @@ def run_pass(level, spec, args):
 
     ok = 0
     total = len(shots)
+    census_rows = None
     for index, shot in enumerate(shots, 1):
         name = shot_name(level, index, shot["slug"])
         shot_warns, shot_fails = [], []
@@ -1417,14 +1687,14 @@ def run_pass(level, spec, args):
             readback, cam_delta, rb_err = None, -1.0, \
                 "fault injection: camera read-back skipped on purpose"
         else:
-            readback, cam_delta, rb_err = set_camera(xf)
+            readback, cam_delta, rb_err = yield from set_camera(xf)
         if rb_err:
             # A camera that did not land where it was asked to land is a FAILURE, never a warning:
             # a frame shot from the wrong place is a confident verdict about the wrong thing.
             shot_fails.append("camera: %s" % rb_err)
 
         cvars_now = read_cvars(CVARS_TO_READ)
-        blob, series, cap_err = capture_settled(xf, force_fail=force)
+        blob, series, cap_err = yield from capture_settled(xf, force_fail=force)
         if blob is None:
             fail("%s: %s" % (name, cap_err))
             RESULT["shots"].append({"shot": name, "ok": False, "error": cap_err})
@@ -1446,6 +1716,11 @@ def run_pass(level, spec, args):
                 shot_fails.append(msg)
 
         png_path = os.path.join(SHOTS_DIR, name + ".png")
+        # Written BEFORE the census and before the verdict, deliberately.  The first tick-driven
+        # run took one shot and then took the editor down with an EXCEPTION_ACCESS_VIOLATION after
+        # shot 2's captures; the artifact order is why shot 1 survived that crash at all.  A frame
+        # is the expensive thing, and it is already in hand -- everything after this line is
+        # annotation, so nothing that can fail is allowed to sit in front of it.
         try:
             with open(png_path, "wb") as fh:
                 fh.write(blob)
@@ -1453,6 +1728,14 @@ def run_pass(level, spec, args):
             fail("%s: could not write %s: %s" % (name, png_path, exc))
             RESULT["shots"].append({"shot": name, "ok": False, "error": "png write failed"})
             continue
+
+        if census_rows is None:
+            census_rows = material_census(actors)
+        else:
+            # The census is LEVEL data: every row is identical for every shot in the level, so
+            # recomputing it per shot is pure duplicated work and pure duplicated exposure to
+            # whatever took the editor down last time.
+            pass
 
         roster = []
         for a in actors:
@@ -1488,7 +1771,7 @@ def run_pass(level, spec, args):
             "temporal_set_results": neutral,
             "cvars_in_force": cvars_now,
             "actors_total": len(roster), "actors_in_frame": roster,
-            "material_census": material_census(actors),
+            "material_census": census_rows,
             "mcp_contracts_applied": MCP_CONTRACTS,
             "warnings": shot_warns, "failures": shot_fails,
         }
@@ -1519,7 +1802,7 @@ def run_pass(level, spec, args):
 
     # --- restore -----------------------------------------------------------------------------
     banner("RESTORING CVARS")
-    back = restore_cvars(world, cvars_before)
+    back = restore_cvars(world, cvars_before, ctx_actor=ctx_actor)
     for r in back:
         if not r.get("applied"):
             say("  %-34s was %-12s NOT RESTORED (%s)" % (r["cvar"], _fmt(r.get("before")),
@@ -1757,19 +2040,41 @@ def main(argv):
         return dry_report(argv, args)
 
     # ------------------------------------------------------------------ real
-    banner("REAL RUN -- capture_eyes_gate.py   MODE=%s" % MODE)
-    say("writes only %s\\gate_*.png, %s\\gate_*.txt and %s"
-        % (SHOTS_DIR, SHOTS_DIR, LEDGER_JSON))
-    say("touches no .uasset, no .umap, no Config/ and no Source/ file.  Cvar writes are session")
-    say("only and are restored before this script returns.")
+    # Everything above this line is identical for DRY and REAL.  Below it the run becomes a
+    # GENERATOR, because on the game thread the only way to wait for the MCP listener is to return
+    # to the editor's tick -- see the MCP CLIENT banner for the measurement that forces this.
     spec = LEVELS[args.level]
-    if spec.get("PENDING"):
+    if spec.get("PENDING") and args.level in RUN_LEVELS:
         fail("%s has no shot table: %s  The harness will not invent camera coordinates -- a")
         fail("fabricated pose produces a confident verdict about a frame nobody asked for.  Add")
         fail("the poses to LEVELS in this file, cite their source, and drop the PENDING key.")
         RESULT["elapsed_s"] = round(time.time() - t0, 2)
         dump_ledger()
         return 1
+    if args.level not in RUN_LEVELS:
+        note("--level %s is not in RUN_LEVELS %s; RUN_LEVELS decides what a REAL run covers, "
+             "because the editor forwards no argv.  Falling back to RUN_LEVELS."
+             % (args.level, list(RUN_LEVELS)))
+    return real_run(args, t0)
+
+
+def real_run(args, t0):
+    """GENERATOR.  The REAL path, one editor frame per yield.  Returns the exit code.
+
+    One MCP session and one cvar neutralisation serve every level in RUN_LEVELS: the level is
+    reloaded between passes, and the roster, census and cvars are re-read per level, but opening a
+    second session would only re-run the handshake the tick pump has already proven works.
+    """
+    banner("REAL RUN -- capture_eyes_gate.py   MODE=%s" % MODE)
+    say("writes only %s\\gate_*.png, %s\\gate_*.txt and %s"
+        % (SHOTS_DIR, SHOTS_DIR, LEDGER_JSON))
+    say("touches no .uasset, no .umap, no Config/ and no Source/ file.  Cvar writes are session")
+    say("only and are restored before this script returns.")
+    say("")
+    say("levels         : %s" % ", ".join(RUN_LEVELS))
+    say("TRANSPORT: the HTTP POST runs on a worker thread and this run is pumped from a slate")
+    say("post-tick callback, because the MCP listener is pumped from the game thread.  Measured:")
+    say("tcp accept 0.0 s, initialize timed out at 20 s, served one frame after the block cleared.")
 
     need("unreal", require_editor())
     try:
@@ -1785,11 +2090,23 @@ def main(argv):
         warn("engine version is %r, not 5.8.x.  The engine facts cited in this file were read from")
         warn("5.8.3; a different major may have moved them.")
 
+    ok = 0
+    RESULT["per_level"] = []
     try:
-        ok = run_pass(args.level, spec, args)
+        for level in RUN_LEVELS:
+            spec = LEVELS.get(level)
+            if spec is None or spec.get("PENDING"):
+                warn("skipping %s: %s" % (level, (spec or {}).get("PENDING", "no such level")))
+                continue
+            before = len(FAILS)
+            say("")
+            banner("LEVEL PASS -- %s  (%s)" % (level, spec["package"]))
+            got = yield from run_pass(level, spec, args)
+            ok += got
+            RESULT["per_level"].append({"level": level, "shots_captured": got,
+                                        "new_failures": len(FAILS) - before})
     except MissingAPI as exc:
         fail(str(exc))
-        ok = 0
 
     banner("CAPABILITY REPORT")
     if not CAPS:
@@ -1818,9 +2135,137 @@ def main(argv):
     return 1 if FAILS else 0
 
 
+# ===========================================================================
+# TICK PUMP -- the only correct way to run a generator on the game thread
+# ===========================================================================
+
+RUN_DONE = os.path.join(SHOTS_DIR, "_gate_run_done.json")
+
+
+def drive(gen, tag="gate"):
+    """Pump `gen` from a slate post-tick callback until it raises StopIteration.
+
+    Why a tick callback and not a loop: the MCP listener is serviced during the editor's tick
+    (measured -- see the MCP CLIENT banner), so the game thread has to be back in the frame loop
+    for ANY request to be answered.  A `while not done: time.sleep(0.01)` here would reproduce the
+    exact deadlock this file was rewritten to remove, with a smaller stack trace.
+
+    Also sets KeepPythonScriptAlive.  EditorPythonExecuter.cpp:71-78 calls QUIT_EDITOR on the
+    first tick after the script returns unless that flag is true, so without it the editor closes
+    before the first capture is even requested.  That is the second half of "why did my run stop".
+    """
+    state = {"frames": 0, "last": None, "finished": False, "code": None}
+
+    # Outside the editor there is no tick to be driven by, and no editor to serve the listener.
+    # Drain the generator synchronously instead so require_editor()'s SystemExit -- which explains
+    # exactly how to launch a real run -- reaches the operator instead of vanishing into a callback.
+    if "unreal" not in sys.modules:
+        try:
+            import unreal                                   # noqa: F401 - presence check only
+        except ImportError:
+            say("")
+            say("no `unreal` module: this process is not the editor, so the run cannot be ticked")
+            say("and the MCP listener has no thread to be served from.  Falling through to the")
+            say("normal startup checks, which will say how to launch a real run.")
+            try:
+                return gen.send(None)
+            except StopIteration as stop:
+                return stop.value
+
+    def _tick(_delta):
+        state["frames"] += 1
+        if state["finished"]:
+            return
+        try:
+            state["last"] = next(gen)
+        except StopIteration as stop:
+            state["finished"] = True
+            state["code"] = stop.value
+            _shutdown(tag, state)
+            return
+        except Exception as exc:
+            state["finished"] = True
+            fail("tick pump: %s: %s" % (type(exc).__name__, _scrub(str(exc))))
+            traceback.print_exc()
+            _shutdown(tag, state)
+            return
+        # A watchdog, not a timeout on the MCP calls: if the run somehow never finishes, say so in
+        # a file rather than sitting there holding the editor forever.
+        if state["frames"] > GATE_MAX_FRAMES:
+            state["finished"] = True
+            fail("tick pump exceeded %d frames; the run is being abandoned" % GATE_MAX_FRAMES)
+            _shutdown(tag, state)
+
+    try:
+        unreal_mod = sys.modules.get("unreal")
+        if unreal_mod is None:
+            import unreal as unreal_mod          # noqa: F811 - deliberate rebind inside function
+        # UEditorPythonScriptingLibrary is declared with meta=(ScriptName="EditorPythonScripting"),
+        # so the Python binding is `unreal.EditorPythonScripting` -- asking for the C++ class name
+        # raises AttributeError and the editor then quits on the next tick with the run half dead.
+        eps = None
+        for attr in ("EditorPythonScripting", "EditorPythonScriptingLibrary"):
+            eps = getattr(unreal_mod, attr, None)
+            if eps is not None:
+                break
+        if eps is None:
+            raise AttributeError(
+                "neither unreal.EditorPythonScripting nor unreal.EditorPythonScriptingLibrary is "
+                "exposed in this build; the editor would quit on the next tick and the run could "
+                "never complete (EditorPythonExecuter.cpp:71-78)")
+        eps.set_keep_python_script_alive(True)
+        note("unreal.%s.set_keep_python_script_alive(True) -- the editor will NOT auto-quit after "
+             "this script (EditorPythonExecuter.cpp:71-78)" % attr)
+        handle = unreal_mod.register_slate_post_tick_callback(_tick)
+    except Exception as exc:
+        fail("could not register the post-tick callback: %s: %s" % (type(exc).__name__, exc))
+        state["finished"] = True
+        state["code"] = 1
+        _shutdown(tag, state)
+        return 1
+    state["handle"] = handle
+    note("post-tick callback registered; the run is now driven by the editor frame loop")
+    return 0
+
+
+def _shutdown(tag, state):
+    """Unhook, record how the run ended, and leave the editor alone.  The caller kills it."""
+    try:
+        unreal_mod = sys.modules.get("unreal")
+        if state.get("handle") is not None and unreal_mod is not None:
+            unreal_mod.unregister_slate_post_tick_callback(state["handle"])
+    except Exception:
+        pass
+    rec = {
+        "tag": tag,
+        "frames": state["frames"],
+        "last_yield": state["last"],
+        "exit_code": state["code"],
+        "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "gate_id": RESULT.get("gate_id"),
+        "shots": RESULT.get("shots"),
+        "failures": RESULT.get("failures"),
+        "warnings_count": len(WARNS),
+    }
+    try:
+        with open(RUN_DONE, "w", encoding="utf-8") as fh:
+            json.dump(rec, fh, indent=2, default=str)
+    except OSError as exc:
+        say("could not write %s: %s" % (RUN_DONE, exc))
+    say("")
+    say("TICK PUMP FINISHED  --  %d frames, exit code %s" % (state["frames"], state["code"]))
+    say("run record -> %s" % RUN_DONE)
+
+
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        _ret = main(sys.argv[1:])
+        # A REAL run returns a generator; a DRY run returns an int.  Both are honest, and the
+        # difference is the fix, not an accident: only the in-editor path has to stay responsive.
+        if isinstance(_ret, types.GeneratorType):
+            drive(_ret)
+        else:
+            sys.exit(_ret)
     except SystemExit:
         raise
     except Exception:
