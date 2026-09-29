@@ -36,6 +36,298 @@ static const TCHAR* GNThreatStateName(EGNThreatState State)
 	}
 }
 
+// --- Move request observability ------------------------------------------------
+//
+// All four MoveToLocation calls in UpdateMovement used to discard their return
+// value, and that single omission is the most expensive silence in the project.
+// MoveToLocation returns EPathFollowingRequestResult::Failed for an actor that
+// starts off the navmesh AND for a goal that cannot be reached; neither case
+// raises, warns, or asserts. PIE on 2026-09-29 logged exactly one clue —
+// `threat nav projection FAILED ... snap_radius=200cm` from the GameMode's
+// BeginPlay projection — and then every scripted chase ended
+// `chase end ... outcome=Timeout ... threatState=Wander` with no line anywhere
+// connecting the two. GrandpaNightGameMode.cpp:405 now says why, but it can only
+// speak for its own projection, at its own moment, from its own call site: it
+// cannot see a request that fails later, from mid-night, for a different reason.
+// This block closes the gap at the point of failure so the line and the
+// consequence are in the same sentence.
+
+/** Fixed name per request outcome, for the same reason as GNThreatStateName
+ *  above: a grep across sessions has to land on one string per outcome, and
+ *  EPathFollowingRequestResult is a UENUM *namespace* of a plain `enum Type : int`
+ *  (PathFollowingComponent.h:153-162), so there is no UEnum wrapper to ask. */
+static const TCHAR* GNPathRequestResultName(EPathFollowingRequestResult::Type Result)
+{
+	switch (Result)
+	{
+	case EPathFollowingRequestResult::Failed:            return TEXT("Failed");
+	case EPathFollowingRequestResult::AlreadyAtGoal:     return TEXT("AlreadyAtGoal");
+	case EPathFollowingRequestResult::RequestSuccessful: return TEXT("RequestSuccessful");
+	default:                                             return TEXT("Unknown");
+	}
+}
+
+/** Why the request came out the way it did, once BOTH endpoints have been
+ *  tested against the navmesh. This taxonomy is the whole reason the line
+ *  exists: `Failed` on its own cannot tell a level that fails to cover the
+ *  actor from a target that is not on any polygon, and those two need opposite
+ *  fixes — one is level placement, the other is the target. */
+enum class EGNNavRequestCause : uint8
+{
+	Ok,
+	AlreadyThere,
+	ThreatOffNavmesh,
+	GoalOffNavmesh,
+	BothOffNavmesh,
+	BothOnNavmeshNoPath,
+	NoNavSystem,
+};
+
+/** Name plus the one sentence that tells the next session which file to open.
+ *  A bare `result=Failed` is a symptom; these are causes with owners. */
+static void GNNavRequestCauseText(EGNNavRequestCause Cause, const TCHAR*& OutName, const TCHAR*& OutAdvice)
+{
+	switch (Cause)
+	{
+	case EGNNavRequestCause::Ok:
+		OutName = TEXT("ok");
+		OutAdvice = TEXT("the path following component owns this move");
+		break;
+	case EGNNavRequestCause::AlreadyThere:
+		OutName = TEXT("already-there");
+		OutAdvice = TEXT("acceptance radius already satisfied, so nothing was requested");
+		break;
+	case EGNNavRequestCause::ThreatOffNavmesh:
+		OutName = TEXT("threat-off-navmesh");
+		OutAdvice = TEXT("the START is the fault: no path can start here, so every request from this position fails and he cannot move at all. Fix the level's NavMeshBoundsVolume or this actor's spawn transform - not the AI");
+		break;
+	case EGNNavRequestCause::GoalOffNavmesh:
+		OutName = TEXT("goal-off-navmesh");
+		OutAdvice = TEXT("the DESTINATION is the fault: no polygon under the goal, so start position is irrelevant. Fix what the goal is derived from (SpawnAnchor, the noise location, the player position)");
+		break;
+	case EGNNavRequestCause::BothOffNavmesh:
+		OutName = TEXT("both-off-navmesh");
+		OutAdvice = TEXT("neither endpoint has a polygon: the navmesh does not cover this part of the level at all, or was never built");
+		break;
+	case EGNNavRequestCause::BothOnNavmeshNoPath:
+		OutName = TEXT("both-on-navmesh-but-no-path");
+		OutAdvice = TEXT("both endpoints project, so this is disconnection rather than coverage: separate navmesh islands, a goal inside geometry the walkability filter rejects, or a stale bake");
+		break;
+	case EGNNavRequestCause::NoNavSystem:
+	default:
+		OutName = TEXT("no-navigation-system");
+		OutAdvice = TEXT("this world has no UNavigationSystemV1 at all, so nothing can be projected or pathed");
+		break;
+	}
+}
+
+/** Probe radius for the three states that do not have a nav radius of their own
+ *  (Wander, Stalk, Charge). 200 cm is not a guess: it is the same rung 0 the
+ *  GameMode's projection ladder searches (GrandpaNightGameMode.cpp:386) and the
+ *  same 200 the PIE line reported as `snap_radius=200cm`, so `threat_nav=off-mesh`
+ *  here means exactly what `FAILED ... snap_radius=200cm` meant there. Deliberately
+ *  a constant and not RetreatNavSnapRadius: that knob governs where a RETREAT
+ *  destination is allowed to land (GNThreat.h:137-141), and a designer retuning
+ *  the retreat snap must not silently redefine what "on the navmesh" means for
+ *  Wander. */
+static constexpr float GNNavProbeExtentCm = 200.0f;
+
+/** How long an IDENTICAL repeat of the same state may be folded into silence.
+ *  2 s keeps a persistent fault visible for the whole night at ~30 lines a
+ *  minute instead of 60 identical lines a second, which is the failure mode
+ *  that makes a log unreadable exactly when it matters. The folded count is
+ *  printed on the next line, so a continuous fault is self-reporting: it shows
+ *  up as a rising number rather than as nothing. */
+static constexpr float GNMoveRequestLogPeriod = 2.0f;
+
+/** Slot for a state's rate-limit record, or INDEX_NONE for a state that issues no
+ *  move request (Attack — the Blueprint lunge owns that beat). A switch rather
+ *  than the enum's ordinal, for the same reason GNThreatStateName is one:
+ *  reordering EGNThreatState must not silently repoint a slot. */
+static int32 GNMoveGateIndex(EGNThreatState State)
+{
+	switch (State)
+	{
+	case EGNThreatState::Wander:  return 0;
+	case EGNThreatState::Stalk:   return 1;
+	case EGNThreatState::Charge:  return 2;
+	case EGNThreatState::Retreat: return 3;
+	default:                      return INDEX_NONE;
+	}
+}
+
+/** Fixed size, no allocation, no eviction branch: the set of things worth
+ *  rate-limiting here is exactly the four states that request a move, and it
+ *  cannot grow without someone adding a state and meeting this array first. */
+struct FGNNavRequestGate
+{
+	const AActor* Threat = nullptr;
+	const UWorld* World = nullptr;
+	float LastLogTime = -1.0f;
+	uint32 Folded = 0;
+};
+
+static FGNNavRequestGate GNNavRequestGates[4];
+
+/** Reports the outcome of one AAIController::MoveToLocation call AT the call.
+ *
+ *  Only observability: this reads state and writes a line. It issues no request,
+ *  moves no actor, and cannot change whether Grandpa moves.
+ *
+ *  @param AcceptanceRadius echoes the radius the request was made with, because
+ *         -1 (the "use the default" sentinel passed by Wander and Retreat) and a
+ *         real number mean very different things and the log must not flatten them.
+ *  @param NavProbeExtent the radius ProjectPointToNavigation is asked to search,
+ *         so a reported on/off verdict carries the extent that produced it
+ *         instead of looking like a property of the point. */
+static void GNLogNavRequest(const AActor& Threat, EGNThreatState State,
+	EPathFollowingRequestResult::Type Result, const FVector& Destination,
+	float AcceptanceRadius, float NavProbeExtent)
+{
+	UWorld* const World = Threat.GetWorld();
+
+	// Both endpoints against the same navmesh the request would have used. Two
+	// projections is the entire diagnosis — see the taxonomy above. The bool
+	// return is the authority; FNavLocation only supplies how far the projection
+	// had to travel, which separates "already standing on a polygon" from
+	// "snapped 180 cm onto one" and is what makes an off-mesh start legible.
+	const FVector ProbeExtent(NavProbeExtent, NavProbeExtent, NavProbeExtent);
+	const FVector ThreatLoc = Threat.GetActorLocation();
+
+	UNavigationSystemV1* const NavSys = UNavigationSystemV1::GetCurrent(World);
+
+	FNavLocation ThreatProjected;
+	const bool bThreatOnMesh = (NavSys != nullptr)
+		&& NavSys->ProjectPointToNavigation(ThreatLoc, ThreatProjected, ProbeExtent);
+	const float ThreatTravel = bThreatOnMesh
+		? FVector::Dist(ThreatLoc, ThreatProjected.Location)
+		: 0.0f;
+
+	FNavLocation GoalProjected;
+	const bool bGoalOnMesh = (NavSys != nullptr)
+		&& NavSys->ProjectPointToNavigation(Destination, GoalProjected, ProbeExtent);
+	const float GoalTravel = bGoalOnMesh
+		? FVector::Dist(Destination, GoalProjected.Location)
+		: 0.0f;
+
+	// Ordered so the two healthy results claim their cause before the failure
+	// taxonomy looks at the mesh: a request that succeeded is `ok` regardless of
+	// what the projections say, and folding a success into a mesh complaint
+	// would be a lie.
+	EGNNavRequestCause Cause = EGNNavRequestCause::Ok;
+	if (!NavSys)
+	{
+		Cause = EGNNavRequestCause::NoNavSystem;
+	}
+	else if (Result == EPathFollowingRequestResult::AlreadyAtGoal)
+	{
+		Cause = EGNNavRequestCause::AlreadyThere;
+	}
+	else if (Result == EPathFollowingRequestResult::RequestSuccessful)
+	{
+		Cause = EGNNavRequestCause::Ok;
+	}
+	else if (!bThreatOnMesh && !bGoalOnMesh)
+	{
+		Cause = EGNNavRequestCause::BothOffNavmesh;
+	}
+	else if (!bThreatOnMesh)
+	{
+		Cause = EGNNavRequestCause::ThreatOffNavmesh;
+	}
+	else if (!bGoalOnMesh)
+	{
+		Cause = EGNNavRequestCause::GoalOffNavmesh;
+	}
+	else
+	{
+		Cause = EGNNavRequestCause::BothOnNavmeshNoPath;
+	}
+
+	const TCHAR* CauseName = nullptr;
+	const TCHAR* CauseAdvice = nullptr;
+	GNNavRequestCauseText(Cause, CauseName, CauseAdvice);
+
+	const TCHAR* const ThreatNavText = (NavSys == nullptr) ? TEXT("no-navsystem")
+		: (bThreatOnMesh ? TEXT("on-mesh") : TEXT("off-mesh"));
+	const TCHAR* const GoalNavText = (NavSys == nullptr) ? TEXT("no-navsystem")
+		: (bGoalOnMesh ? TEXT("on-mesh") : TEXT("off-mesh"));
+
+	// World-keyed, and that is not paranoia. A PIE restart builds a NEW UWorld
+	// while this static storage survives the process: keyed by actor alone,
+	// night one spends the 2 s budget and night two is silent for the first two
+	// seconds of a fault, which is precisely the "it worked yesterday" shape
+	// that this line was added to end.
+	const int32 Slot = GNMoveGateIndex(State);
+	FGNNavRequestGate* const Gate = (Slot != INDEX_NONE) ? &GNNavRequestGates[Slot] : nullptr;
+	const float Now = World ? World->GetTimeSeconds() : 0.0f;
+
+	uint32 Folded = 0;
+	if (Gate)
+	{
+		if (Gate->Threat == &Threat && Gate->World == World)
+		{
+			if ((Now - Gate->LastLogTime) < GNMoveRequestLogPeriod)
+			{
+				++Gate->Folded;
+				return;
+			}
+			Folded = Gate->Folded;
+		}
+
+		Gate->Threat = &Threat;
+		Gate->World = World;
+		Gate->LastLogTime = Now;
+		Gate->Folded = 0;
+	}
+
+	// Printed only when something was actually folded, so a clean night never
+	// spends a field on a zero. The FString is held in a named local on purpose:
+	// `*FString::Printf(...)` would return a pointer into a temporary that died
+	// at the end of that statement, and the two UE_LOG calls below read it after.
+	const FString FoldedString = (Folded > 0)
+		? FString::Printf(TEXT(" folded_since_last_line=%u"), Folded)
+		: FString();
+	const TCHAR* const FoldedText = *FoldedString;
+
+	// The verbosity token is pasted, not evaluated: UE_LOG expands to
+	// UE_LOG_EXPAND_IS_FATAL_##Verbosity (LogMacros.h:101), so it cannot be an
+	// expression and the two severities below are two call sites by necessity.
+	// The format string is duplicated for the same reason and for a second one:
+	// FMsg::Logf static_asserts that the format is a const TCHAR ARRAY
+	// (LogMacros.h:72), so it cannot be hoisted into a local either. The two
+	// copies are adjacent and must stay identical.
+	//
+	// Severity is the point of the split: only Failed is a Warning. AlreadyAtGoal
+	// and RequestSuccessful are the AI working, and Wander alone issues requests
+	// on every idle tick, so logging them at Log would bury the one line that
+	// matters under the rhythm of a healthy patrol.
+	if (Result == EPathFollowingRequestResult::Failed)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] threat move request state=%s result=%s dest=(%.0f,%.0f,%.0f) ")
+			TEXT("dist=%.0fcm accept=%.1fcm threat_nav=%s threat_nav_travel=%.0fcm ")
+			TEXT("goal_nav=%s goal_nav_travel=%.0fcm probe=%.0fcm cause=%s — %s%s"),
+			GNThreatStateName(State), GNPathRequestResultName(Result),
+			Destination.X, Destination.Y, Destination.Z,
+			FVector::Dist(ThreatLoc, Destination), AcceptanceRadius,
+			ThreatNavText, ThreatTravel, GoalNavText, GoalTravel, NavProbeExtent,
+			CauseName, CauseAdvice, FoldedText);
+	}
+	else
+	{
+		UE_LOG(LogGNLog, Verbose,
+			TEXT("[GNLog] threat move request state=%s result=%s dest=(%.0f,%.0f,%.0f) ")
+			TEXT("dist=%.0fcm accept=%.1fcm threat_nav=%s threat_nav_travel=%.0fcm ")
+			TEXT("goal_nav=%s goal_nav_travel=%.0fcm probe=%.0fcm cause=%s — %s%s"),
+			GNThreatStateName(State), GNPathRequestResultName(Result),
+			Destination.X, Destination.Y, Destination.Z,
+			FVector::Dist(ThreatLoc, Destination), AcceptanceRadius,
+			ThreatNavText, ThreatTravel, GoalNavText, GoalTravel, NavProbeExtent,
+			CauseName, CauseAdvice, FoldedText);
+	}
+}
+
 
 AGNThreat::AGNThreat()
 {
@@ -789,7 +1081,11 @@ void AGNThreat::UpdateMovement(float DeltaSeconds)
 			RandStream.FRandRange(-WanderRadius, WanderRadius),
 			RandStream.FRandRange(-WanderRadius, WanderRadius),
 			0.0f);
-		AIC->MoveToLocation(RandPoint, -1.0f);
+		// The result is captured as an argument, so the request is issued exactly
+		// once, at exactly the same point in the frame as before — this observes
+		// the call, it does not add one.
+		GNLogNavRequest(*this, State, AIC->MoveToLocation(RandPoint, -1.0f),
+			RandPoint, -1.0f, GNNavProbeExtentCm);
 		break;
 	}
 
@@ -800,7 +1096,8 @@ void AGNThreat::UpdateMovement(float DeltaSeconds)
 		// gone idle. Re-issuing every frame deleted that pause.
 		if (bMoveIdle && bHasNoiseLocation)
 		{
-			AIC->MoveToLocation(LastKnownNoiseLocation, StalkAcceptanceRadius);
+			GNLogNavRequest(*this, State, AIC->MoveToLocation(LastKnownNoiseLocation, StalkAcceptanceRadius),
+				LastKnownNoiseLocation, StalkAcceptanceRadius, GNNavProbeExtentCm);
 		}
 		break;
 
@@ -812,7 +1109,9 @@ void AGNThreat::UpdateMovement(float DeltaSeconds)
 		// distance, so a charge that reaches its destination ends the night.
 		if (bMoveIdle && Player)
 		{
-			AIC->MoveToLocation(Player->GetActorLocation(), AttackDistance);
+			const FVector PlayerLoc = Player->GetActorLocation();
+			GNLogNavRequest(*this, State, AIC->MoveToLocation(PlayerLoc, AttackDistance),
+				PlayerLoc, AttackDistance, GNNavProbeExtentCm);
 		}
 		break;
 
@@ -830,7 +1129,14 @@ void AGNThreat::UpdateMovement(float DeltaSeconds)
 		FVector Destination;
 		if (FindRetreatDestination(MyLoc, AwayFromPlayer, Destination))
 		{
-			AIC->MoveToLocation(Destination, -1.0f);
+			// Probe extent is the Retreat snap radius, not GNNavProbeExtentCm,
+			// because FindRetreatDestination above already projected this very
+			// destination at exactly that extent. The `goal_nav` this reports is
+			// therefore not a fresh opinion but a re-measurement of the decision
+			// that produced Destination, which is the point: when this line and
+			// FindRetreatDestination disagree, the level moved under him.
+			GNLogNavRequest(*this, State, AIC->MoveToLocation(Destination, -1.0f),
+				Destination, -1.0f, RetreatNavSnapRadius);
 		}
 		// Otherwise issue nothing: the path following component keeps whatever
 		// request it already had, instead of being handed a fresh hopeless one

@@ -4,11 +4,23 @@
 // citation for this feature lives in that header's comment block, and this file
 // only implements it. The short version of what is verified here and how:
 //
-//   HDR detection   UGameUserSettings::SupportsHDRDisplayOutput (GameUserSettings.h:387)
-//                   -> GRHISupportsHDROutput (GameUserSettings.cpp:1145-1152)
-//                   -> FD3D12DynamicRHI::SetupDisplayHDRMetaData, which requires
-//                      DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020 on the output
-//                      (WindowsD3D12Device.cpp:594).
+//   HDR detection   UGNGameUserSettings::IsHDRDisplayCapable (GNGameUserSettings.h:771)
+//                   -> GRHISupportsHDROutput, assigned in exactly one place,
+//                      FD3D12DynamicRHI::SetupDisplayHDRMetaData, from whether the
+//                      output advertises DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020
+//                      (WindowsD3D12Device.cpp:594), re-read on every display
+//                      change (:636). On this machine false for both panels.
+//
+//                   ⛔ AND NOT UGameUserSettings::SupportsHDRDisplayOutput, which
+//                   this file used to gate on. That is
+//                       #if PLATFORM_USES_DYNAMIC_HDR_SETTING  return true;
+//                       #else                                  return GRHISupportsHDROutput;
+//                   (GameUserSettings.cpp:1145-1152), and the macro is 1 on Windows
+//                   (HAL/Windows/WindowsPlatform.h:103), so the #else is the console
+//                   branch and the DXGI verdict is never read. It answers "yes" on a
+//                   machine whose two panels both report no HDR. Derivation:
+//                   GNGameUserSettings.h:708-749.
+//
 //   Project policy  IsHDRAllowed (HDRHelper.h:9) reading r.AllowHDR, which is
 //                   ECVF_ReadOnly default 0 (RenderCore.cpp:321-327).
 //   Panel ceiling   RHIGetDisplaysInformation (DynamicRHI.h:1336) returning
@@ -635,12 +647,40 @@ bool UGNNitCalibrationWidget::IsHDRBlockedByProjectPolicy() const
 
 bool UGNNitCalibrationWidget::IsHDRAvailable() const
 {
-	// Gate 1, display/RHI: UGameUserSettings::SupportsHDRDisplayOutput
-	// (GameUserSettings.h:387) returns GRHISupportsHDROutput
-	// (GameUserSettings.cpp:1145-1152), which the D3D12 RHI fills by requiring
-	// DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020 on a DXGI output
-	// (WindowsD3D12Device.cpp:594). That is a real per-display query, and on this
-	// machine it is false for both panels.
+	// Gate 1, display/RHI: UGNGameUserSettings::IsHDRDisplayCapable
+	// (GNGameUserSettings.h:771), which is GRHISupportsHDROutput — assigned in
+	// exactly one place, FD3D12DynamicRHI::SetupDisplayHDRMetaData, from whether the
+	// output advertises DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020
+	// (WindowsD3D12Device.cpp:594), re-evaluated on every display change (:636).
+	// That is a real per-display query, and on this machine it is false for both
+	// panels.
+	//
+	// ⛔ THIS USED TO CALL UGNGameUserSettings::IsHDRAvailable, which is
+	// UGameUserSettings::SupportsHDRDisplayOutput, and that predicate is hard-coded
+	// true on Windows:
+	//     #if PLATFORM_USES_DYNAMIC_HDR_SETTING  return true;
+	//     #else                                  return GRHISupportsHDROutput;
+	// (GameUserSettings.cpp:1145-1152) with PLATFORM_USES_DYNAMIC_HDR_SETTING == 1
+	// (HAL/Windows/WindowsPlatform.h:103). The #else is the console path, so the DXGI
+	// verdict is never consulted and the gate said "yes" on a machine that cannot do
+	// HDR. Worse, the failure was not loud: the wizard walked the HDR branch, where
+	// PushWorkingHdrValues -> SetHDROutput degrades silently and
+	// ApplyHDRSettings persists without flipping the switch, so the screen would
+	// have taken a full HDR pass and calibrated nothing. Full derivation and the
+	// log line that was hiding behind it: GNGameUserSettings.h:708-749.
+	//
+	// ⛔ AND IT MUST NOT BE IsHDRActive() / IsUsingSDRFallback() instead. Those ask
+	// "is HDR on right now", which is a different question from this site's. The HDR
+	// branch's entire purpose is to turn it on — PushWorkingHdrValues calls
+	// SetHDROutput(true, PeakToApply) — so gating an ENABLE on the post-enable state
+	// makes HDR permanently unrequestable: a player on a real HDR panel with the
+	// switch off could never open the HDR calibration at all. That failure mode is
+	// named, and is the mirror image of the one just fixed, at
+	// GNGameUserSettings.cpp:1996-1999. What this site asks is "can the display do
+	// HDR at all", so the raw DXGI verdict is the answer and IsHDRDisplayCapable() is
+	// the one predicate that returns it. The settings class keeps an alias for the
+	// OTHER question, IsHDROutputCalibrationSupported() (GNGameUserSettings.h:782),
+	// which is IsHDRActive() and is therefore deliberately not used here.
 	//
 	// Gate 2, project policy: r.AllowHDR. Without this second gate the screen
 	// would offer an HDR path the project has switched off.
@@ -650,7 +690,7 @@ bool UGNNitCalibrationWidget::IsHDRAvailable() const
 	}
 
 	const UGNGameUserSettings* Settings = UGNGameUserSettings::GetGNSettings();
-	return (Settings != nullptr) && Settings->IsHDRAvailable();
+	return (Settings != nullptr) && Settings->IsHDRDisplayCapable();
 }
 
 bool UGNNitCalibrationWidget::IsWidgetInLiveWindow() const
@@ -830,8 +870,12 @@ void UGNNitCalibrationWidget::BeginCalibration()
 		// No settings object, which by the invariant above means the SDR branch.
 		// The engine's own paper-white and peak defaults, used only so the getters
 		// have a defined value; nothing is ever written to a null settings object.
+		// The peak bound is the settings class's getter and not a second copy of the
+		// number, for the reason PushWorkingHdrValues gives below (:909-913): a
+		// duplicated limit is a second policy free to disagree with the first, and
+		// this was the last hardcoded nits value left in the file.
 		WorkingPaperWhiteNits = GNNit::HDR_REFERENCE_WHITE_NITS;
-		WorkingPeakNits = 1000;
+		WorkingPeakNits = UGNGameUserSettings::GetMinPeakNits();
 	}
 
 	if (bUsingHDRBranch)

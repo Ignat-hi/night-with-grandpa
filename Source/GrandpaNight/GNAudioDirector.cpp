@@ -2357,11 +2357,32 @@ void UGNAudioDirector::DumpMixerState()
 
 static UWorld* GNAudioWorldForConsole()
 {
+	// NOT the first world context. GEngine->GetWorldContexts() is the engine's own
+	// registry (Engine.h:3608) and CreateNewWorldContext APPENDS to it, so index 0
+	// is the FIRST context this process ever created — in the editor that is the
+	// editor world, which has no game instance, and GetSubsystem on it returns
+	// null. This is the director, a UGameInstanceSubsystem (GNAudioDirector.h:
+	// 433), so "has a game instance" is the predicate. Same loop as
+	// GNAudioPlayMap.cpp ResolveWorld, which fixed the beat path this file's
+	// sibling used; GNSpatialDownmix.cpp:719 is the same idiom. FWorldContext::
+	// World() is Engine.h:478, UWorld::GetGameInstance() is World.h:4386.
+	//
+	// First match wins. Correct for this project, which is single-player; under
+	// multi-client PIE there is more than one valid answer and this stays
+	// arbitrary rather than wrong.
 	if (!GEngine)
 	{
 		return nullptr;
 	}
-	return GEngine->GetWorldContexts().Num() ? GEngine->GetWorldContexts()[0].World() : nullptr;
+	for (const FWorldContext& Context : GEngine->GetWorldContexts())
+	{
+		UWorld* const World = Context.World();
+		if (World != nullptr && World->GetGameInstance() != nullptr)
+		{
+			return World;
+		}
+	}
+	return nullptr;
 }
 
 static UGNAudioDirector* GNAudioDirectorForConsole()

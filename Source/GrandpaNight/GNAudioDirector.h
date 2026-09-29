@@ -404,10 +404,30 @@ struct FGNAmbienceChannel
  * Owns the whole SFX mix: the three ambience beds, the footstep bus, the prop
  * and Endo one-shots, and the user's 3D-audio toggle.
  *
- * Reachable without any actor plumbing:
- *     Cast<UGameInstance>(GEngine->GetWorldContexts()[0].World()->GetGameInstance())
- *         ->GetSubsystem<UGNAudioDirector>()
- * and from Blueprint: Get Game Instance Subsystem -> GNAudioDirector.
+ * Reachable without any actor plumbing — walk the world contexts, take the first
+ * one that actually HAS a game instance, and ask that game instance:
+ *     for (const FWorldContext& Context : GEngine->GetWorldContexts())
+ *     {
+ *         UWorld* const World = Context.World();
+ *         if (World != nullptr && World->GetGameInstance() != nullptr)
+ *         {
+ *             Cast<UGameInstance>(World->GetGameInstance())
+ *                 ->GetSubsystem<UGNAudioDirector>();
+ *         }
+ *     }
+ *
+ * NOT GetWorldContexts()[0]. GEngine->GetWorldContexts() is the engine's own
+ * registry (Engine.h:3608) and CreateNewWorldContext APPENDS to it, so index 0
+ * is the FIRST context this process ever created — in the editor, the editor
+ * world, which has no game instance. That call returned null, which is why every
+ * beat logged `reason=no-UGNAudioDirector` while the mixer was provably up. An
+ * earlier version of this comment recommended exactly that call; it was wrong.
+ * Working instances of the loop: GNAudioPlayMap.cpp ResolveWorld,
+ * GNSpatialDownmix.cpp:719, and GNAudioDirector.cpp GNAudioWorldForConsole().
+ * FWorldContext::World() is Engine.h:478, UWorld::GetGameInstance() is
+ * World.h:4386.
+ *
+ * And from Blueprint: Get Game Instance Subsystem -> GNAudioDirector.
  */
 UCLASS()
 class GRANDPANIGHT_API UGNAudioDirector : public UGameInstanceSubsystem, public FTickableGameObject

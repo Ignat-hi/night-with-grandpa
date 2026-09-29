@@ -743,11 +743,39 @@ void UGNVoiceSubsystem::TickVoice(float DeltaTime)
 
 static UGNVoiceSubsystem* GNVoiceSubsystemForConsole()
 {
+	// NOT the first world context, and here that is worse than null. GEngine->
+	// GetWorldContexts() is the engine's own registry (Engine.h:3608) and
+	// CreateNewWorldContext APPENDS to it, so index 0 is the FIRST context this
+	// process ever created — in the editor, the editor world. And unlike the
+	// audio director, this subsystem is a UTickableWorldSubsystem
+	// (GNVoiceSubsystem.h:85), so World->GetSubsystem (World.h:4312) is an
+	// ungated lookup in THAT world's collection: [0] did not return null, it
+	// returned a real subsystem owned by the editor world, and the console
+	// command then drove an instance the game never plays through.
+	//
+	// "Has a game instance" is still the right predicate, for a different
+	// reason: it is the engine's own marker for a real game/PIE world, and the
+	// editor world has none. Same loop as GNAudioPlayMap.cpp ResolveWorld
+	// (which fixed the beat path) and GNSpatialDownmix.cpp:719. FWorldContext::
+	// World() is Engine.h:478, UWorld::GetGameInstance() is World.h:4386.
+	//
+	// First match wins. Correct for this project, which is single-player; under
+	// multi-client PIE there is more than one valid answer and this stays
+	// arbitrary rather than wrong.
 	if (!GEngine)
 	{
 		return nullptr;
 	}
-	const UWorld* World = GEngine->GetWorldContexts().Num() ? GEngine->GetWorldContexts()[0].World() : nullptr;
+	const UWorld* World = nullptr;
+	for (const FWorldContext& Context : GEngine->GetWorldContexts())
+	{
+		const UWorld* const Candidate = Context.World();
+		if (Candidate != nullptr && Candidate->GetGameInstance() != nullptr)
+		{
+			World = Candidate;
+			break;
+		}
+	}
 	return World ? World->GetSubsystem<UGNVoiceSubsystem>() : nullptr;
 }
 
