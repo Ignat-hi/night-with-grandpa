@@ -139,8 +139,22 @@ VERDICT: all three have a persisted binding
 - The Director Blueprint endpoint `GN_OnCutsceneEvent(Action, LineId, CueId,
   Flag, Value, IntArg) -> void` **does not exist**, so the cutscene events are
   correct data that nothing reads.
-- Main menu / pause / settings: **zero WidgetBlueprint assets exist** while 41
-  UFUNCTIONs wait on them.
+- ~~Main menu / pause / settings: zero WidgetBlueprint assets.~~ **WAVE 27: the
+  menu now HAS a tree.** `UGNMenuWidget` + `UGNMenuRowWidget` build their
+  WidgetTree in C++ (`GNMenuWidget.h/.cpp`), following the pattern
+  `UGNSubtitleWidget` already proved works in this project. Main menu 3 rows,
+  pause 3 rows, settings = every discrete + scalar row the model offers plus
+  Back; rows come from `UGNMenuSystem`'s own reading order; clicks dispatch
+  through `TriggerAction` / `SelectSetting` / `SetScalar` so the widget owns no
+  cvar. Every label is read from its enum's `UMETA(DisplayName)`. Verified by 5
+  new tests written **against the tree, not the state machine** — each would
+  pass if the state machine were perfect and the widgets missing, which is the
+  exact bug. Editor **57 Success / 0 Fail** (52 pre-existing + 5 new, none
+  lost); Shipping still `Result: Succeeded`.
+
+  **What #5 still lacks:** the menu is not yet *wired to a level*. Nothing calls
+  `OpenMainMenu()` in `BeginPlay`, so it is reachable and correct but not shown.
+  That is a one-line call, not a widget problem.
 - Charge/Grab animation is unproven (blocked on the same input problem).
 
 ## 6. All 44 voice lines RU/EN with subtitles — **PARTIAL**
@@ -166,11 +180,25 @@ a **false negative** — the string has zero line hits in all 14 logs; it was th
 MCP bridge reading legacy `AnimationData.AnimToPlay`, which `PlayAnimation` never
 writes.
 
-## 8. HDR nits calibration screen — **NOT MET**
+## 8. HDR nits calibration screen — **PARTIAL, moved 2026-09-29 (wave 27)**
 
-`GNNitCalibration` compiles and its math is tested, but the widget has no
-populated `WidgetTree` and no Blueprint, so there is nothing on screen. Zero
-WidgetBlueprints exist project-wide. Blocked on the same missing UI as #5.
+`GNNitCalibration` compiles, its maths is tested, and `UGNNitCalibrationWidget`
+(`GNNitCalibration.h:552`) is a real C++ `UUserWidget` base that
+`GNMenuSystem::SetCalibrationWidgetClass` accepts.
+
+**What changed:** this outcome and #5 were blocked by the *same* fact — zero
+WidgetBlueprints — and #5's blocker is now removed. `UGNNitCalibrationWidget`
+needs the identical treatment `UGNMenuWidget` just got: a self-healing
+`BuildTree()` that allocates its own `WidgetTree` in `Initialize()` and never in
+`NativeConstruct()`. The pattern is written down and the seam already exists
+(`PresentScreen` / `SetCalibrationWidgetClass`), so this is the shortest
+remaining path to a screen that renders.
+
+**Still not met:** the widget still has no `WidgetTree`, so there is nothing on
+screen. **No nits calibration screen has ever been displayed, and no HDR
+calibration has been performed** — the attached displays report HDR unsupported
+anyway (see Blocked), so even a finished screen could only be validated against
+the SDR fallback path until real HDR hardware is available.
 
 ## 9. Chaos Cloth hood/cloak — **NOT MET**
 
