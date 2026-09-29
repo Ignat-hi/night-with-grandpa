@@ -423,7 +423,16 @@ public:
 	 *  A level does not get to open a chase on its own — the night clock owns
 	 *  the beats (GDD §12 CHASE_1 at the Phase 1->2 handoff, CHASE_2 at
 	 *  Phase 3->4), and a beat opened by hand would be a beat no test can
-	 *  reproduce. */
+	 *  reproduce.
+	 *
+	 *  POSTCONDITION ON THE CLOSING EDGE, and it is checked by the caller rather
+	 *  than on the next frame: when this returns with bOpen == false,
+	 *  IsChaseSprintActive() is false and MaxWalkSpeed is WalkSpeed. The
+	 *  function re-resolves the gait itself for that reason — see
+	 *  ApplySprintGait. The exhaustion latch is NOT part of the postcondition
+	 *  and deliberately survives: a player who emptied the bar in CHASE_1 is
+	 *  still out of breath when the beat ends, and only RefillSprintStamina
+	 *  clears it. */
 	void SetChaseGateOpen(bool bOpen);
 
 	/** Replaces the pool and recovery for the beat that is starting.
@@ -817,11 +826,44 @@ private:
 	void HandleJumpEnd();
 	void EmitFootstepNoise();
 
-	/** Drains or recovers the pool for this frame and applies the speed, and
-	 *  owns every [GNLog] line about sprint. Split out of Tick so the two
-	 *  halves of a frame — the speed/stamina decision and the footstep noise
-	 *  that reads it — cannot drift into the wrong order again. */
+	/** Drains or recovers the pool for this frame, and owns the [GNLog] line
+	 *  about the exhaustion latch. Split out of Tick so the two halves of a
+	 *  frame — the speed/stamina decision and the footstep noise that reads it
+	 *  — cannot drift into the wrong order again.
+	 *
+	 *  The gait decision and the walk/sprint speed are NOT in here; they are in
+	 *  ApplySprintGait, which is also what SetChaseGateOpen calls. The pool and
+	 *  the gait have two different callers each, and the [GNLog] sprint-edge
+	 *  lines moved with the decision that causes them rather than staying here
+	 *  to be emitted by whoever happened to notice the transition. */
 	void UpdateSprint(float DeltaSeconds);
+
+	/**
+	 * THE ONE WRITER of bSprintActive and of MaxWalkSpeed, plus the [GNLog]
+	 * sprint edges. Two callers, and that is the point:
+	 *
+	 *   - UpdateSprint, once per frame;
+	 *   - SetChaseGateOpen(false), on the frame a chase RESOLVES.
+	 *
+	 * ⛔ WHY THE SECOND CALLER EXISTS, since it looks like a second writer and
+	 * is not. SetChaseGateOpen used to do exactly one thing on the closing edge:
+	 * drop a held Shift. Both of the values above are written in one place, and
+	 * that place is the per-frame path — so after the gate shut, the character
+	 * still reported IsChaseSprintActive() == true and still moved at SprintSpeed
+	 * 400 for the rest of the frame. Dropping the key stops the NEXT frame from
+	 * sprinting; it does not undo the frame that already did. A state that is
+	 * only corrected on the following tick is a state that is briefly a lie, and
+	 * the GameMode that closes a beat is entitled to ask the player whether he
+	 * is still sprinting.
+	 *
+	 * Writing MaxWalkSpeed from SetChaseGateOpen as well would have been the
+	 * obvious patch and is the wrong one: two writers means the opening edge and
+	 * the closing edge can disagree about what "sprint" means, and only one of
+	 * them can be right. Naming the writer and calling it from both places keeps
+	 * a single definition with two entry points. See the block comment above
+	 * AGNCharacter::ApplySprintGait in the .cpp for the full argument.
+	 */
+	void ApplySprintGait();
 
 	/** Advances both ability blends, applies the camera, and owns every
 	 *  [GNLog] line about listen and peek. Split out of Tick for the same reason

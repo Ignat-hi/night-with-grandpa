@@ -348,6 +348,49 @@ enum class EGN_AudioQuality : uint8
 };
 
 /**
+ * How far a nits calibration has actually got.
+ *
+ * ⛔ THIS IS THE SETTINGS CLASS'S HALF OF THE SCREEN, NOT THE SCREEN.
+ * UGNNitCalibrationWidget already owns the page walkthrough and the measurement
+ * (GNNitCalibration.h:489 EGNCalibStep, and its HDR steps are documented as going
+ * through SetPaperWhiteNits / SetPeakNits, GNNitCalibration.h:516-521). Two enums
+ * rather than one because they answer different questions: EGNCalibStep is "which
+ * page is on screen" and turns on a button press; this one is "how far the STORED
+ * VALUES have got", and only turns when a value is actually recorded. That is what
+ * makes it bindable from a game-side flow, a test, or a headless commandlet —
+ * none of which has a UMG widget — and it is why the widget's own enum was not
+ * reused: reusing it would make "the screen is showing step 3" and "203 nits are
+ * stored" the same fact, and they are not.
+ *
+ * ⛔ ORDINALS ARE DATA HERE TOO, even though this enum is not persisted: a UMG
+ * widget can cache the last value it saw, and the same rule every other enum in
+ * this file carries is cheaper to keep than to discover the breach. Append only.
+ *
+ * THE ORDER IS THE ORDER THE VALUES MEAN SOMETHING, and it is not arbitrary:
+ * paper white comes first because it is the only one of the three with an
+ * engine-defined reference to calibrate against — BT.2408 HDR Reference White,
+ * 203 cd/m², which is also r.HDR.PaperWhite's own default
+ * (RenderCore.cpp:417-422). The peak comes second because a peak cannot be judged
+ * against a reference at all, only against what the player's panel actually does,
+ * so it is by definition the player's measurement. The trim is last because it
+ * only exists once the first two agree on something.
+ */
+UENUM(BlueprintType)
+enum class EGN_HDRCalibStep : uint8
+{
+	/** No calibration in progress. The class's value at boot and after a revert. */
+	Idle		UMETA(DisplayName = "Idle"),
+	/** Scene reference white. The value the engine defines; the player confirms it. */
+	PaperWhite	UMETA(DisplayName = "1/3 - Paper White"),
+	/** The panel's own peak, as measured or typed by the player. */
+	MeasuredPeak UMETA(DisplayName = "2/3 - Measured Peak"),
+	/** Nudge both against what the player sees, after the numbers are known. */
+	Trim		UMETA(DisplayName = "3/3 - Trim"),
+	/** Every step recorded. Commit persists; there is nothing further to decide. */
+	Done		UMETA(DisplayName = "Done")
+};
+
+/**
  * Persists graphics preferences (GameUserSettings.ini) and applies them
  * through console variables at runtime — no editor settings touched.
  *
@@ -662,6 +705,82 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
 	bool IsHDRAvailable() const { return SupportsHDRDisplayOutput(); }
 
+	/**
+	 * ⛔ IS HDR ACTUALLY HAPPENING RIGHT NOW. This, and not IsHDRAvailable(), is
+	 * what a calibration screen must gate on, and the difference is not a
+	 * nicety — it is the difference between the screen working and the screen
+	 * lying.
+	 *
+	 * ⛔ IsHDRAvailable() IS ALWAYS TRUE ON WINDOWS, and the previous version of
+	 * this block called it "expected to be FALSE — both attached panels report no
+	 * HDR". That was wrong, and it was wrong because the engine's gate does not
+	 * return what its callers assume. UGameUserSettings::SupportsHDRDisplayOutput
+	 * (GameUserSettings.cpp:1145-1152) is
+	 *     #if PLATFORM_USES_DYNAMIC_HDR_SETTING  return true;
+	 *     #else                                  return GRHISupportsHDROutput;
+	 * and PLATFORM_USES_DYNAMIC_HDR_SETTING is 1 on Windows
+	 * (HAL/Windows/WindowsPlatform.h:103), not 0. The #else branch is the
+	 * console path, where the platform owns the setting. So on this project's
+	 * target the function returns a hard-coded true regardless of the panel, and
+	 * Research/hdr_nits_58_2026-09-29.md §5 step 3 — which reads this as
+	 * returning GRHISupportsHDROutput "on Windows (PLATFORM_USES_DYNAMIC_HDR_
+	 * SETTING)" — has the #if backwards.
+	 *
+	 * The honest predicate is the one the engine itself uses for the question
+	 * "should the UI composite through HDR": RenderCore's free IsHDREnabled()
+	 * (declared Runtime/RenderCore/Public/HDRHelper.h:8, body
+	 * RenderCore.cpp:433-436), which is
+	 *     GRHISupportsHDROutput && r.HDR.EnableHDROutput != 0
+	 * and is called under exactly those terms by the UI compositor
+	 * (BatchedElements.cpp:450-452). GRHISupportsHDROutput is the DXGI verdict —
+	 * it is set solely from whether the display advertises
+	 * DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020 (WindowsD3D12Device.cpp:594,
+	 * re-read on every display change at :636). The second half is the switch the
+	 * engine HARD-FORCES to 0 when the first half is false, logging "Tried to
+	 * enable HDR display output but unsupported or disallowed, forcing off."
+	 * (GameUserSettings.cpp:1165-1169). So the false cases are covered twice,
+	 * which is what makes this answer trustworthy rather than merely plausible.
+	 *
+	 * ⛔ THERE IS NO WORKAROUND, and this class does not invent one. r.AllowHDR is
+	 * ECVF_ReadOnly (RenderCore.cpp:321-327) and so cannot be set from ini or
+	 * console; -hdr only satisfies the IsHDRAllowed() half of the engine's
+	 * condition (RenderCore.cpp:438-443) and leaves the DXGI half untouched. When
+	 * this returns false the correct response is the SDR path below, not a retry.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	bool IsHDRActive() const;
+
+	/**
+	 * Could this machine do HDR at all, ignoring what the player has asked for?
+	 *
+	 * ⚠ NOT THE SAME QUESTION AS IsHDRActive(), and the two must not be merged.
+	 * This one is the raw DXGI verdict — GRHISupportsHDROutput, set in exactly one
+	 * place from whether the display advertises
+	 * DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020 (WindowsD3D12Device.cpp:594) and
+	 * re-read on every display change (:636) — so it is true on an HDR panel even
+	 * with the game currently running SDR. It is re-evaluated when the player
+	 * changes monitor or unplugs a cable, which makes it what a menu shows beside
+	 * "HDR unsupported" to distinguish "this display cannot" from "you have it off".
+	 *
+	 * ⛔ IsHDRAvailable() is NOT this. It calls SupportsHDRDisplayOutput(), which
+	 * on Windows returns a hard-coded true (see IsHDRActive()'s block), so it
+	 * answers nothing at all on this project's target. It is left in place because
+	 * other code may call it, but nothing new may.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	bool IsHDRDisplayCapable() const;
+
+	/** True when the game is running the SDR trim instead of real HDR. The menu
+	 *  shows its "no HDR display" line off this and off nothing else. */
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	bool IsUsingSDRFallback() const { return !IsHDRActive(); }
+
+	/** The single gate a calibration screen should ask before it opens, kept as
+	 *  its own name so the widget does not have to know which of the two HDR
+	 *  predicates is the real one. Identical to IsHDRActive() by design. */
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	bool IsHDROutputCalibrationSupported() const { return IsHDRActive(); }
+
 	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
 	bool IsHDROutputEnabled() const { return IsHDREnabled(); }
 
@@ -701,6 +820,32 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Graphics|HDR")
 	void ApplyHDRSettings();
 
+	/**
+	 * The SDR branch of an HDR apply: persist the calibration values, withhold the
+	 * output switch, and report the refusal. Called by ApplyHDRSettings() whenever
+	 * IsHDRActive() is false, and callable directly.
+	 *
+	 * @param bHDROutputRequested  what the PLAYER asked for, captured by the caller
+	 *        before anything could overwrite it. It is a parameter rather than a
+	 *        read of bUseHDRDisplayOutput here because the engine assigns that field
+	 *        itself on a force-off (GameUserSettings.cpp:1186): a caller arriving
+	 *        through the switch would find the flag already cleared by the very
+	 *        refusal it is meant to report, and the report would be silent on the
+	 *        one case it exists for. The request is a fact about the player, and
+	 *        only the caller still knows it.
+	 *        True produces a Warning log and an entry in
+	 *        GetUnappliedCVarNames(); false is the ordinary case of a game running
+	 *        SDR on an SDR monitor and logs at Verbose only, so a machine with no
+	 *        HDR panel does not cry wolf on every apply.
+	 *
+	 * ⛔ DELIBERATELY NOT A UFUNCTION. The Blueprint-facing switch is
+	 * SetHDROutput(), and giving the menu a second way to say "no HDR" is exactly
+	 * the drift this class is built to prevent — two rows, two states, and a
+	 * player who finds the one that is not wired. It stays public C++ so a test and
+	 * a headless commandlet can reach it without a widget.
+	 */
+	void ApplySDRFallback(bool bHDROutputRequested);
+
 	/** Snapshot current HDR values before the calibration screen edits them. */
 	UFUNCTION(BlueprintCallable, Category = "Graphics|HDR")
 	void BeginHDROutputCalibration();
@@ -712,6 +857,153 @@ public:
 	/** True while an un-committed calibration session is open. */
 	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
 	bool IsHDROutputCalibrationOpen() const { return bHDROutputCalibrationOpen; }
+
+	// --- HDR: the cvar set this class owns ------------------------------------
+	//
+	// ⛔ EXACTLY THREE CVARS, AND THE SPLIT IS NOT A MATTER OF TASTE. It is
+	// forced by what the engine already drives, verified by reading the code that
+	// does it rather than by reading the docs:
+	//
+	// r.HDR.PaperWhite          RenderCore.cpp:417-422  float, ECVF_RenderThreadSafe
+	// r.HDR.UI.Luminance        SlateRHIRenderer.cpp:87-91   float, same flags
+	// r.HDR.UI.Luminance.Mode   SlateRHIRenderer.cpp:93-100  int32, same flags
+	// r.HDR.Display.OverrideOSMaxLuminance  RenderCore.cpp:379-383  BOOL, same flags
+	//
+	// All four are written UNCONDITIONALLY, before the sink's own change check, by
+	// HDRSettingChangedSinkCallback from the GameUserSettings config fields
+	// (UnrealEngine.cpp:1105-1120): paper white from GetHDRPaperWhiteNits, UI
+	// luminance and its mode from GetHDRUILuminanceNits / IsHDRUILuminanceSeparate,
+	// and the OS-max override from IsHDRCalibrationUsed. The sink is registered as
+	// a global console-variable sink (UnrealEngine.cpp:1275), so the honest way to
+	// move them is to set the CONFIG FIELDS and let CallAllConsoleVariableSinks()
+	// push them. Writing them from here as well would be duplicated ownership of
+	// the same four values, and the two writes would disagree whenever a device
+	// profile or an ini outranked one of them.
+	//
+	// Which leaves the three that NOTHING in the engine derives from user state:
+	//
+	// r.HDR.PaperWhite.Mode      RenderCore.cpp:424-431  int32, ECVF_RenderThreadSafe
+	//                            "0: Use the platform's paper white if available,
+	//                             otherwise r.HDR.PaperWhite (default)
+	//                             1: Use r.HDR.PaperWhite"
+	//                            Without mode 1 the OS's own paper white wins and
+	//                            the player's slider is decorative — this is the
+	//                            single cvar a nits calibration exists to drive.
+	// r.HDR.UI.CompositeMode     SlateRHIRenderer.cpp:132-138  int32, same flags
+	//                            0 = standard compositing, 1 = shader pass for
+	//                            better HDR blending. Gated downstream by
+	//                            BatchedElements.cpp:450-452, which requires
+	//                            GRHISupportsHDROutput && IsHDREnabled() as well,
+	//                            so writing it while HDR is off is inert by design.
+	// r.HDR.UI.Level             SlateRHIRenderer.cpp:81-85  float, same flags
+	//                            UI composite brightness. Epic recommends 1.5 or 2;
+	//                            at the 1.0 default the UI reads washed out. Its
+	//                            own help text notes it is MULTIPLIED INTO
+	//                            r.HDR.UI.Luminance, not a replacement for it.
+	//
+	// ⛔ AND DELIBERATELY NOT WRITTEN, each because it is owned elsewhere or does
+	// not exist:
+	//  * r.HDR.Display.OutputDevice — OWNED BY THE WIDGET. EGNCalibStep's
+	//    SDR_SetPeakWhite step is the highlight-transfer control and writes exactly
+	//    this cvar (GNNitCalibration.h:507-511). Two owners of one cvar in one
+	//    settings apply is a fight neither side can win.
+	//  * r.Tonemapper — DOES NOT EXIST IN 5.8.3. A whole-source search of
+	//    Engine/Source finds zero exact-quoted matches. The tonemapper is a post
+	//    process volume property, FPostProcessSettings::TonemappingMethod
+	//    (Engine/Classes/Engine/Scene.h:1597-1598), and stock ETonemappingMethod
+	//    has exactly two members, Filmic and StandardACES (Scene.h:74-79) — there
+	//    is no AgX on this engine. The only surviving tonemapper cvars are
+	//    r.Tonemapper.Sharpen (PostProcessTonemap.cpp:34-42) and r.TonemapperGamma
+	//    (:44-49), and neither has anything to do with display calibration.
+	//  * r.AllowHDR — ECVF_ReadOnly (RenderCore.cpp:321-327), so it cannot be
+	//    written from ini, console or here. Not even attempted.
+	//  * r.HDR.Display.MinLuminanceLog10 / .MidLuminance / .MaxLuminance — engine
+	//    defaults (-4.0, 15.0, 0) that HDRConfigureCVars already consumes
+	//    (UnrealEngine.cpp:1077-1079). Overriding them from a settings class would
+	//    replace the engine's display model with a guess.
+	UFUNCTION(BlueprintCallable, Category = "Graphics|HDR")
+	void ApplyHDROutputCVars();
+
+	/** Force the player's paper-white value to win over the OS-reported one
+	 *  (r.HDR.PaperWhite.Mode = 1). True by default; false hands the decision back
+	 *  to the platform, which is a legitimate choice on a display whose EDID
+	 *  luminance the player trusts more than a slider. */
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	bool IsPlayerPaperWhiteForced() const { return bHDRForcePlayerPaperWhite; }
+	UFUNCTION(BlueprintCallable, Category = "Graphics|HDR")
+	void SetPlayerPaperWhiteForced(bool bForced);
+
+	/** UI composite brightness (r.HDR.UI.Level). 1.0 is the engine default and
+	 *  reads washed out; 1.5-2 is Epic's recommendation. Multiplied into
+	 *  r.HDR.UI.Luminance, so it is a gain on UI brightness and NOT a substitute
+	 *  for setting UI luminance itself. */
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	float GetHDRUILevel() const { return HDRUILevel; }
+	UFUNCTION(BlueprintCallable, Category = "Graphics|HDR")
+	void SetHDRUILevel(float Level);
+
+	// --- HDR: the SDR trim, used whenever IsHDRActive() is false -------------
+	//
+	// ⚠ THIS IS NOT A BRIGHTNESS SLIDER AND IT IS NOT APPLIED AS A CVAR. It is
+	// the diffuse-white REFERENCE the SDR path is judged against, and the reason
+	// it is 100 and not 203 is the whole point: 203 is HDR Reference White
+	// (BT.2408), which only exists on an HDR display, whereas 100 is BT.1886
+	// monitor white — the SDR equivalent, and the same number the engine itself
+	// uses for a display with no HDR: FRenderTarget::GetMaximumLuminanceInNits()
+	// returns 100.f (Engine/Public/UnrealClient.h:82) and D3D12 hard-codes 100.f
+	// for both the max and the full-frame value when the panel reports nothing
+	// (WindowsD3D12Device.cpp:610-615).
+	//
+	// So this is the calibration screen's answer to "what does the player's SDR
+	// monitor white read as right now", the same way 203 answers it in HDR. It is
+	// stored so the two are comparable across a panel swap, and it is clamped on
+	// write like every other nits value in this class.
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	float GetSDRDiffuseWhiteNits() const { return HDRSDRDiffuseWhiteNits; }
+	UFUNCTION(BlueprintCallable, Category = "Graphics|HDR")
+	void SetSDRDiffuseWhiteNits(float Nits);
+
+	// --- HDR: the calibration step state -------------------------------------
+	//
+	// The full contract is on EGN_HDRCalibStep. What matters here is the shape:
+	// BeginHDROutputCalibration opens the session and sets the step to its first
+	// entry, the caller drives the screen, and CommitHDROutputCalibration is the
+	// ONLY thing that persists and closes. A widget that binds to these three
+	// needs no knowledge of the cvars, the clamps, or the SDR branch.
+	//
+	// ⛔ THE STEP IS TRANSIENT, NOT A CONFIG PROPERTY, and that is deliberate for
+	// the same reason bHDROutputCalibrationOpen is: a launch must never resume
+	// mid-calibration with values the player never finished choosing. Every launch
+	// starts at Idle with the last COMMITTED values in force.
+
+	/** Where the calibration has got. Idle at boot and after a revert. */
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	EGN_HDRCalibStep GetHDROutputCalibrationStep() const { return HDROutputCalibrationStep; }
+
+	/** Jump to a step. Out-of-order jumps are allowed — the step is a position in
+	 *  a walkthrough, not a gate — and an unrecognised value (a hand-edited value
+	 *  from a future build) resolves to Idle rather than to a step the class would
+	 *  then commit. */
+	UFUNCTION(BlueprintCallable, Category = "Graphics|HDR")
+	void SetHDROutputCalibrationStep(EGN_HDRCalibStep Step);
+
+	/** One step forward, saturating at Done. The caller records the value first;
+	 *  this only moves the cursor. */
+	UFUNCTION(BlueprintCallable, Category = "Graphics|HDR")
+	void AdvanceHDROutputCalibrationStep();
+
+	/** Persist the calibrated values, push the cvar set, and close the session.
+	 *  Idempotent, and safe to call when no session is open. */
+	UFUNCTION(BlueprintCallable, Category = "Graphics|HDR")
+	void CommitHDROutputCalibration();
+
+	/** The first and last real steps, so a widget can size a progress indicator
+	 *  without hardcoding an ordinal. Both are the same function over the enum's
+	 *  own order, which is why they cannot drift from the list. */
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	static EGN_HDRCalibStep GetFirstHDROutputCalibrationStep();
+	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
+	static EGN_HDRCalibStep GetLastHDROutputCalibrationStep();
 
 	/** Clamp bounds the calibration screen must use for its sliders. */
 	UFUNCTION(BlueprintPure, Category = "Graphics|HDR")
@@ -790,6 +1082,62 @@ protected:
 	 *  player who calibrated once does not have to redo it every launch. */
 	UPROPERTY(Config, EditAnywhere, Category = "Graphics|HDR")
 	bool bAutoApplyHDROutput = true;
+
+	// --- HDR: project-owned config (transient, never persisted) --------------
+	//
+	// ⛔ NONE OF THE FIVE CORE HDR NUMBERS IS HERE, and that is the design.
+	// HDRDisplayOutputNits, HDRPaperWhiteNits, HDRUILuminanceNits,
+	// bIsHDRUILuminanceSeparate and bUseHDRDisplayCalibration are UPROPERTY(config)
+	// on the PARENT (GameUserSettings.h:604, :608, :612, :616, :620) and are
+	// persisted from GameUserSettings.ini. Redeclaring any of them here would
+	// shadow the parent's config key, and a shadowed config property desyncs
+	// persistence: the parent's ini line would be written by one object and read by
+	// another. The class reads and writes the parent's fields directly, which is
+	// also what lets the engine's own HDR sink consume them (see
+	// ApplyHDROutputCVars()).
+	//
+	// What is here is only what the engine has NO field for, because no engine
+	// feature reads it from user state: the paper-white mode override, the UI
+	// composite level, and the SDR diffuse-white reference.
+
+	/**
+	 * r.HDR.PaperWhite.Mode — 1 forces the player's paper white over the OS one.
+	 *
+	 * True by default, and it is the setting the whole nits calibration exists to
+	 * make real: at the engine default of 0 the platform's paper white wins
+	 * whenever there is one, so the player's paper-white slider would move a cvar
+	 * that the frame does not read. False is still offered because a display whose
+	 * EDID luminance the player trusts more than a slider is a legitimate reason to
+	 * hand the decision back.
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = "Graphics|HDR")
+	bool bHDRForcePlayerPaperWhite = true;
+
+	/**
+	 * r.HDR.UI.Level — UI composite brightness. 1.5 is Epic's recommendation; the
+	 * engine default of 1.0 (SlateRHIRenderer.cpp:83) is why a naive HDR setup
+	 * reads washed out. It is a GAIN multiplied into r.HDR.UI.Luminance
+	 * (SlateRHIRenderer.cpp:90), so the ceiling here is 4.0: past that the UI is
+	 * brighter than any content behind it and the composition stops being
+	 * readable, which is the opposite of what a calibration is for.
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = "Graphics|HDR", meta = (ClampMin = "1.0", ClampMax = "4.0", UIMin = "1.0", UIMax = "2.0"))
+	float HDRUILevel = 1.5f;
+
+	/**
+	 * The SDR trim: BT.1886 diffuse white, 100 nits.
+	 *
+	 * ⚠ 100, NOT 203, and the number is not a preference. 203 is HDR Reference
+	 * White, meaningful only on a PQ display; 100 is the SDR monitor-white
+	 * equivalent, and it is what the engine itself reports for a display with no
+	 * HDR — FRenderTarget::GetMaximumLuminanceInNits() returns 100.f
+	 * (Engine/Public/UnrealClient.h:82), and D3D12 substitutes 100.f for BOTH the
+	 * max and the max-full-frame luminance when DXGI reports none
+	 * (WindowsD3D12Device.cpp:610-615). Writing 203 here would claim the SDR
+	 * trim is two stops hotter than the engine believes it is.
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = "Graphics|HDR", meta = (ClampMin = "1.0", ClampMax = "400.0", UIMin = "80.0", UIMax = "203.0"))
+	float HDRSDRDiffuseWhiteNits = 100.0f;
 
 	// --- Audio loudness -------------------------------------------------------
 	//
@@ -1135,6 +1483,12 @@ protected:
 	float SavedHDRUINits = 0.0f;
 	bool bSavedHDROutputEnabled = false;
 	bool bSavedHDRUISeparate = false;
+	// The step cursor. Transient for the reason bHDROutputCalibrationOpen is: a
+	// launch must not resume a walkthrough the player never finished, and a
+	// half-finished set of nits values is worse than the last committed ones.
+	// Reset by BeginHDROutputCalibration, RevertHDROutputCalibration and
+	// SetToDefaults, and by nothing else.
+	EGN_HDRCalibStep HDROutputCalibrationStep = EGN_HDRCalibStep::Idle;
 
 	// --- DLSS surface ownership (transient, never persisted) ------------------
 	// ⛔ THIS FLAG IS THE WHO DLSS-PRECEDENCE FIX. Read it before touching the
@@ -1170,8 +1524,37 @@ protected:
 
 	// --- nits clamp policy (compile-time constants, deliberately not config:
 	// --- these are correctness bounds, not player preferences) ---
-	static constexpr int32 MinPeakNits = 300;
-	static constexpr int32 MaxPeakNits = 4000;
+	//
+	// ⛔ MinPeakNits / MaxPeakNits WERE 300 / 4000 AND WERE REFUTED. The value
+	// 4000 does not exist in this engine generation: r.HDR.Display.OutputDevice's
+	// own table (RenderCore.cpp:342-356) offers 0 sRGB, 1 Rec709, 2 explicit gamma,
+	// 3 ACES-1000-nit PQ, 4 ACES-2000-nit PQ, 5 ACES-1000-nit ScRGB, 6
+	// ACES-2000-nit ScRGB, 7 Linear EXR, 8 linear no tone curve, 9 linear with
+	// tone curve — and the only PQ output nit values anywhere in it are 1000 and
+	// 2000. A 4000-nit "setting" is a label on a frame the renderer cannot encode,
+	// and 600/1400 are equally fictional. The plan's 300-4000 slider was therefore
+	// not a range this engine could honour at all, and the constant has been
+	// narrowed to the two stops that exist rather than left as a promise.
+	//
+	// The names are unchanged and the accessors above still return them, so
+	// GNNitCalibration.cpp:873 and :1156 — which build the widget's peak clamp from
+	// GetMinPeakNits() / GetMaxPeakNits() — pick the corrected range up with no
+	// edit to that file. That is the reason the constants were narrowed in place
+	// instead of being replaced by a new pair: a second pair would have left the
+	// widget clamping to 300..4000 and this class clamping to 1000..2000, and the
+	// two would disagree at runtime with nothing logging it.
+	//
+	// 1000 is also the engine's own default for EnableHDRDisplayOutput's second
+	// argument (GameUserSettings.h:391) and the value D3D12 assumes when DXGI
+	// reports no MaxLuminance (WindowsD3D12Device.cpp:610-612), so the low stop
+	// costs nothing and the high stop is the largest realisable one.
+	static constexpr int32 MinPeakNits = 1000;
+	static constexpr int32 MaxPeakNits = 2000;
+	// ⚠ UNCHANGED, AND STILL CORRECT, unlike the peak pair above. 100..400 nits
+	// brackets BT.2408 reference white (203) with room either side, and 100 is not
+	// arbitrary — it is BT.1886 SDR monitor white, the same number the engine
+	// reports for a display with no HDR (UnrealClient.h:82). Do not "align" these
+	// to the peak stops.
 	static constexpr float MinPaperWhiteNits = 100.0f;
 	static constexpr float MaxPaperWhiteNits = 400.0f;
 };

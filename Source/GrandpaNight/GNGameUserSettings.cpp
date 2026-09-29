@@ -293,6 +293,24 @@
 
 #include "GNGameUserSettings.h"
 
+// HDRHelper.h for RenderCore's free IsHDREnabled() — the one honest "is HDR
+// actually on" predicate, declared at Runtime/RenderCore/Public/HDRHelper.h:8 and
+// defined at RenderCore.cpp:433-436 as
+//     GRHISupportsHDROutput && r.HDR.EnableHDROutput != 0
+// No Build.cs change is needed for it: RenderCore is already a private dependency
+// of this module (GrandpaNight.Build.cs:79-80) and GNNitCalibration.cpp:36 already
+// includes this exact header, so the link path is proven rather than assumed.
+#include "HDRHelper.h"
+
+// RHI.h for GRHISupportsHDROutput — the raw DXGI verdict on the display, and the
+// only half of IsHDRActive() that is meaningful BEFORE the switch is turned on.
+// RHI.h:23 includes RHIGlobals.h, which declares the backing global at :805
+// (`extern RHI_API FRHIGlobals GRHIGlobals`) and defines the macro at :932
+// (`#define GRHISupportsHDROutput GRHIGlobals.SupportsHDROutput`). Same module
+// dependency as HDRHelper.h above (GrandpaNight.Build.cs:79-80), so no Build.cs
+// change and no new link risk.
+#include "RHI.h"
+
 // AssetRegistry: the lossy-tier availability probe. Reachable WITHOUT touching
 // GrandpaNight.Build.cs because Engine lists AssetRegistry as a PUBLIC dependency
 // (Engine.Build.cs:98, with Epic's own comment "Here until we update all modules
@@ -437,6 +455,45 @@ static const TCHAR* const G_FSRQualityCVarNames[] = { TEXT("r.FidelityFX.FSR3Qua
 static const int32 G_FSRQualityCVarCount = UE_ARRAY_COUNT(G_FSRQualityCVarNames);
 
 // ---------------------------------------------------------------------------
+// HDR display-output cvars. Three of them, and the three are the ones the
+// ENGINE DOES NOT derive from user state — see the ApplyHDROutputCVars() block
+// for the full ownership argument, and for the four it deliberately does NOT
+// write. Every line below was opened at its registration site in the installed
+// 5.8.3 tree; the type and the trailing EConsoleVariableFlags are quoted because
+// this file's whole doctrine is that the type decides which writer is correct.
+//
+//   r.HDR.PaperWhite.Mode   int32  RenderCore.cpp:424-431  ECVF_RenderThreadSafe
+//   r.HDR.UI.CompositeMode  int32  SlateRHIRenderer.cpp:132-138  ECVF_RenderThreadSafe
+//   r.HDR.UI.Level          float  SlateRHIRenderer.cpp:81-85  ECVF_RenderThreadSafe
+//
+// ⚠ NONE OF THEM IS ECVF_ReadOnly, so SetGNCVarInt / SetGNCVarFloat will write
+// them. r.AllowHDR — the one that WOULD be a gate rather than a knob — is
+// ECVF_ReadOnly (RenderCore.cpp:321-327) and is never written from anywhere in
+// this project, exactly as the READ-ONLY table above says.
+// ---------------------------------------------------------------------------
+static const TCHAR* const G_HDRPaperWhiteModeCVar = TEXT("r.HDR.PaperWhite.Mode");
+static const TCHAR* const G_HDRUICompositeModeCVar = TEXT("r.HDR.UI.CompositeMode");
+static const TCHAR* const G_HDRUILevelCVar = TEXT("r.HDR.UI.Level");
+
+/**
+ * The name HDR refusals are reported under when the display cannot do HDR.
+ *
+ * ⛔ NOT A CVAR, and the name says so — same convention and same reasoning as
+ * G_AudioTierName further down this file. HDR refuses for a reason no cvar
+ * carries: the panel never advertised DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020
+ * (WindowsD3D12Device.cpp:594), so GRHISupportsHDROutput is false and the engine
+ * hard-forces the switch off with "Tried to enable HDR display output but
+ * unsupported or disallowed, forcing off." (GameUserSettings.cpp:1165-1169).
+ * There is no cvar to name for that, and inventing one would produce a log line
+ * about a variable that does not exist. The menu's existing "requested but not
+ * applied" line renders this exactly as it renders a cvar a stronger source owns
+ * and a frame-gen mode the GPU refused, so the player is told instead of the
+ * setting being quietly inert.
+ */
+static const TCHAR* const G_HDRDisplayUnsupportedName = TEXT("HDR.DisplayOutputUnsupported");
+
+
+// ---------------------------------------------------------------------------
 // Apply-in-progress verification staging.
 //
 // SetGNCVarInt is a file-local free function, so it cannot touch the class's
@@ -550,6 +607,63 @@ static bool SetGNCVarInt(const TCHAR* Name, int32 Value, bool bVerify = true, EC
 		// URendererSettings (0x04) and [SystemSettings] (0x05).
 		UE_LOG(LogTemp, Warning,
 			TEXT("GN settings: '%s' did not take — requested %d, effective %d. A stronger source owns it: ")
+			TEXT("ECVF_SetByGameSetting is 0x03, URendererSettings is 0x04, [SystemSettings] is 0x05 and a device profile is 0x07."),
+			Name, Value, Effective);
+		GNNoteUnapplied(Name);
+		return false;
+	}
+	return true;
+}
+
+/**
+ * The float sibling of SetGNCVarInt, with the identical contract.
+ *
+ * ⚠ IT EXISTS BECAUSE r.HDR.PaperWhite AND r.HDR.UI.Level ARE BOTH FLOATS
+ * (RenderCore.cpp:417-422 and SlateRHIRenderer.cpp:81-85), and this file already
+ * had exactly this problem once: writing a float cvar through the int path
+ * truncates, so 1.5 becomes 1 and 203.0 happens to survive while a UI level of
+ * 1.5 quietly becomes Epic's washed-out default. So it is a sibling rather than a
+ * refactor of SetGNCVarInt — a shared template would have meant editing the
+ * verified int write path, and this file's rule is to extend, never to rewrite a
+ * path that is already proven.
+ *
+ * The comparison is an exact one on purpose, for the same reason the int writer's
+ * is: the value was just written at ECVF_SetByGameSetting and a mismatch means
+ * CanChange refused it (ConsoleManager.cpp:275-312), which is a reportable fact,
+ * not float noise. The 1e-4f tolerance covers the float round-trip of a literal
+ * and nothing wider.
+ *
+ * @see SetGNCVarInt for the parameter meanings and the ECVF_ReadOnly rationale.
+ */
+static bool SetGNCVarFloat(const TCHAR* Name, float Value, bool bVerify = true, EConsoleVariableFlags Priority = ECVF_SetByGameSetting)
+{
+	IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(Name);
+	if (!Var)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("GN settings: '%s' is not registered in this build — write skipped."), Name);
+		GNNoteUnapplied(Name);
+		return false;
+	}
+
+	if (Var->TestFlags(ECVF_ReadOnly))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("GN settings: '%s' is ECVF_ReadOnly — write skipped. Set it from an ini or a device profile instead."), Name);
+		GNNoteUnapplied(Name);
+		return false;
+	}
+
+	Var->Set(Value, Priority);
+
+	if (!bVerify)
+	{
+		return true;
+	}
+
+	const float Effective = Var->GetFloat();
+	if (!FMath::IsNearlyEqual(Effective, Value, 1.e-4f))
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("GN settings: '%s' did not take — requested %f, effective %f. A stronger source owns it: ")
 			TEXT("ECVF_SetByGameSetting is 0x03, URendererSettings is 0x04, [SystemSettings] is 0x05 and a device profile is 0x07."),
 			Name, Value, Effective);
 		GNNoteUnapplied(Name);
@@ -1752,6 +1866,22 @@ void UGNGameUserSettings::SetToDefaults()
 	FrameGenMode = EGN_FrameGenMode::Dynamic;
 	QualityTier = EGN_QualityTier::Reference;
 	bAutoApplyHDROutput = true;
+	// ⚠ THE THREE NEW HDR PROPERTIES BELOW ARE THE SAME "Restore Defaults left it
+	// alone" BUG FrameGenMode's comment describes, one section further down and
+	// still open. Every Config property this class owns is re-asserted here, so
+	// anything added to the HDR block without a matching line silently survives a
+	// restore — and for HDR that is worse than a stale loudness, because a
+	// half-restored calibration is a calibration the player believes they threw
+	// away. The values are the UPROPERTY initialisers' values, for the same drift
+	// reason FrameGenMode uses the enum rather than a literal.
+	bHDRForcePlayerPaperWhite = true;
+	HDRUILevel = 1.5f;
+	HDRSDRDiffuseWhiteNits = 100.0f;
+	// And the session state, which is transient rather than config but is just as
+	// much something a restore must not leave half-open. Both, because a restore
+	// can land between Begin and Commit.
+	bHDROutputCalibrationOpen = false;
+	HDROutputCalibrationStep = EGN_HDRCalibStep::Idle;
 	// ⚠ Restore Defaults TAKES OWNERSHIP of the DLSS surface, and that is the
 	// honest outcome rather than an accident. AAMode is set to TSR on the line
 	// above, and a TSR row now means "TSR, DLSS off" — so after a restore the
@@ -1794,28 +1924,101 @@ void UGNGameUserSettings::SetToDefaults()
 // ---------------------------------------------------------------------------
 // HDR display output
 //
-// !! VERIFICATION GAP — READ THIS BEFORE TRUSTING THE CALIBRATION SCREEN !!
-// This machine has no HDR-capable display. Both attached panels (LG 1920x1080
-// and Acer KG271) report no HDR support, and HKCU VideoSettings carries no HDR
-// state. So everything below is correct-by-construction but CANNOT be
-// visually verified here: SupportsHDRDisplayOutput() is expected to return
-// false, the SDR path is what actually runs, and the calibration sliders have
-// no display to calibrate against. Treat HDR as code-complete and
-// menu-exposed, NOT as verified-working. A project item that is deferred is
-// not complete — this is that gap, stated plainly.
+// ⛔ CORRECTION 2026-09-29 — THE PARAGRAPH THIS BLOCK USED TO START WITH WAS
+// WRONG, AND WRONG IN THE DIRECTION THAT MATTERS. It said:
 //
-// SDR fallback needs no code: with HDR off the engine uses its normal ACES
-// tonemapper into an 8-bit sRGB backbuffer at DisplayGamma 2.2, which is the
-// shipped default. Windows Auto HDR must be OFF while comparing, or the OS
-// fake-HDRs the game and the comparison is meaningless.
+//   "SupportsHDRDisplayOutput() is expected to return false"
+//
+// On Windows it cannot. UGameUserSettings::SupportsHDRDisplayOutput
+// (GameUserSettings.cpp:1145-1152) is
+//     #if PLATFORM_USES_DYNAMIC_HDR_SETTING  return true;
+//     #else                                  return GRHISupportsHDROutput;
+// and PLATFORM_USES_DYNAMIC_HDR_SETTING is 1 on Windows
+// (HAL/Windows/WindowsPlatform.h:103). So on this project's target it returns a
+// hard-coded true on every panel, HDR-capable or not, and the consequence was
+// concrete rather than theoretical: the `if (!SupportsHDRDisplayOutput())` early
+// return in ApplyHDRSettings() was DEAD CODE, every apply went down the HDR path,
+// and every apply asked the engine to enable HDR on a display that cannot do it —
+// which the engine answers by force-disabling and logging. The one thing this
+// block was supposed to establish (that the SDR path is what actually runs here)
+// was therefore never established by the code; it was assumed.
+// Research/hdr_nits_58_2026-09-29.md §5 step 3 repeats the same inversion, so the
+// audit's step 3 is wrong about the #if even though its conclusion — that the
+// display is the gate — is right.
+//
+// The fix is not to trust either function but to ask the question the engine
+// itself asks, which is what IsHDRActive() does. Everything below is built on
+// that, and the SDR branch is now REACHED rather than assumed.
+//
+// WHAT IS STILL TRUE AND STILL UNVERIFIABLE HERE: this machine has no HDR-capable
+// display (both attached panels report no HDR), so IsHDRActive() is expected to
+// return false, the SDR path is what runs, and the calibration steps have no
+// display to calibrate against. Treat HDR as code-complete and menu-exposed, NOT
+// as verified-working. A project item that is deferred is not complete — this is
+// that gap, stated plainly and unchanged in substance by the fix above.
+//
+// The SDR fallback still needs no rendering code: with HDR off the engine uses its
+// normal tonemapper into an 8-bit sRGB backbuffer at DisplayGamma 2.2, which is
+// the shipped default. What it DOES now need is a stated reference point and a
+// report, and both are below — see ApplySDRFallback(). Windows Auto HDR must be
+// OFF while comparing, or the OS fake-HDRs the game and the comparison is
+// meaningless.
 // ---------------------------------------------------------------------------
+
+bool UGNGameUserSettings::IsHDRActive() const
+{
+	// ::IsHDREnabled() is RenderCore's free function (HDRHelper.h:8, body
+	// RenderCore.cpp:433-436), NOT this class's member of the same name. The
+	// leading :: is load-bearing and not stylistic: UGNGameUserSettings inherits
+	// UGameUserSettings::IsHDREnabled() (GameUserSettings.h:442), whose body is
+	// `return bUseHDRDisplayOutput;` (GameUserSettings.cpp:1252-1255) — a CONFIG
+	// FLAG, not a live query. Unqualified, name lookup would find the member and
+	// this function would report what the ini once said, which is precisely the
+	// "the ini alone is not proof" case: a config of bUseHDRDisplayOutput=True on
+	// a display that force-disables HDR passes that check and lies.
+	//
+	// The engine's own UI compositor asks it in exactly this form —
+	// BatchedElements.cpp:450-452 needs GRHISupportsHDROutput, a non-zero
+	// r.HDR.UI.CompositeMode AND IsHDREnabled() before it will composite UI through
+	// HDR at all — so this is the same predicate the renderer gates its HDR path
+	// on, not a stricter one invented here.
+	return ::IsHDREnabled();
+}
+
+/**
+ * The raw DXGI verdict, with no reference to what this class has asked for.
+ *
+ * GRHISupportsHDROutput is assigned in exactly one place,
+ * FD3D12DynamicRHI::SetupDisplayHDRMetaData, from
+ *     OutputDesc.ColorSpace == DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020
+ * (WindowsD3D12Device.cpp:594) and re-evaluated on every display change
+ * (:636), so it answers "could this machine ever do HDR" and nothing about the
+ * player's wishes. It is the check SetHDROutput() needs, and it is NOT the same
+ * question IsHDRActive() answers: at the moment a player asks for HDR, the live
+ * query is false by definition because the switch has not been thrown yet, so
+ * gating an ENABLE on IsHDRActive() would make HDR permanently unrequestable.
+ * That is the bug the previous revision of SetHDROutput() walked into from the
+ * other direction, by gating on SupportsHDRDisplayOutput() and thereby never
+ * gating at all.
+ */
+static bool IsGNHDRDisplayCapable()
+{
+	return GRHISupportsHDROutput;
+}
+
+bool UGNGameUserSettings::IsHDRDisplayCapable() const
+{
+	return IsGNHDRDisplayCapable();
+}
 
 void UGNGameUserSettings::SetHDROutput(bool bEnable, int32 PeakNits)
 {
-	if (bEnable && !SupportsHDRDisplayOutput())
+	if (bEnable && !IsGNHDRDisplayCapable())
 	{
 		// Degrade gracefully: the display cannot do HDR, so stay in SDR rather
-		// than flip a switch that will do nothing.
+		// than flip a switch that will do nothing. The engine would force the
+		// switch off regardless (GameUserSettings.cpp:1165-1169) — this is the
+		// same decision made a few lines earlier, quietly, instead of loudly.
 		bEnable = false;
 	}
 
@@ -1823,6 +2026,15 @@ void UGNGameUserSettings::SetHDROutput(bool bEnable, int32 PeakNits)
 
 	// Keep the persisted config fields authoritative. EnableHDRDisplayOutput is
 	// the live swapchain switch; the fields are what survive a relaunch.
+	//
+	// ⚠ bUseHDRDisplayOutput IS SET TO FALSE HERE ON AN UNSUPPORTED DISPLAY, and
+	// that is the single most consequential line in this section. The field is a
+	// UPROPERTY(config) (GameUserSettings.h:599-600), so a player on an SDR panel
+	// who once ran on an HDR one comes back with bUseHDRDisplayOutput=True in
+	// GameUserSettings.ini, and every later reader of the CONFIG would report HDR
+	// on a machine that cannot do it. Writing the refusal back is what keeps
+	// "what the player asked for" and "what this machine can do" from diverging in
+	// the one direction that is invisible in a log.
 	bUseHDRDisplayOutput = bEnable;
 	EnableHDRDisplayOutput(bEnable, ClampedNits);
 }
@@ -1846,18 +2058,181 @@ void UGNGameUserSettings::SetUILuminance(bool bSeparate, float UINits)
 	}
 }
 
+void UGNGameUserSettings::SetSDRDiffuseWhiteNits(float Nits)
+{
+	// Clamped to the same band as paper white, and for the same reason: this is a
+	// luminance reference in nits, so a hand-edited config carrying 40000 must not
+	// be able to present a number no monitor has a unit for. The floor is 1 rather
+	// than MinPaperWhiteNits because the value's floor is "not black", not
+	// "reference white" — this is a measured reading, and a legitimately dim room
+	// measures low.
+	HDRSDRDiffuseWhiteNits = FMath::Clamp(Nits, 1.0f, 400.0f);
+}
+
+void UGNGameUserSettings::SetPlayerPaperWhiteForced(bool bForced)
+{
+	// A pure field write, like every other Set* here, for the same reason
+	// SetFrameGenMode gives: a standalone cvar write would run outside the
+	// apply's verification pass and its refusal would be discarded by the next
+	// pass's reset. The value is carried by ApplyHDRSettings().
+	bHDRForcePlayerPaperWhite = bForced;
+}
+
+void UGNGameUserSettings::SetHDRUILevel(float Level)
+{
+	// 1.0..4.0, matching the UPROPERTY meta. Above 4 the UI is brighter than
+	// anything behind it and the composition stops being readable, which is the
+	// opposite of what a calibration is for; below 1.0 the UI can sink into the
+	// scene on a dark horror night, which is the failure this project's
+	// bIsHDRUILuminanceSeparate default already exists to prevent.
+	HDRUILevel = FMath::Clamp(Level, 1.0f, 4.0f);
+}
+
+// ---------------------------------------------------------------------------
+// The two branches an HDR apply can take. Both persist; only one writes cvars.
+// ---------------------------------------------------------------------------
+
+/**
+ * The SDR path, which is a REFERENCE and a REPORT and not a rendering path.
+ *
+ * There is genuinely nothing to switch: with HDR off the engine tonemaps into an
+ * 8-bit sRGB backbuffer at DisplayGamma 2.2, which is the shipped default
+ * (BaseEngine.ini:341), and r.HDR.Display.OutputDevice is already 0 = sRGB (LDR)
+ * (RenderCore.cpp:342-344). So this function does two things and no more.
+ *
+ * 1. IT PERSISTS, AND THAT IS THE PART THAT LOOKS LIKE A NO-OP BUT IS NOT. A
+ *    player who calibrated on an HDR panel and then plays on an SDR one must keep
+ *    their HDR numbers for when the panel comes back, and a player who has never
+ *    seen an HDR panel must still get a written config rather than an absent one —
+ *    so the calibration values are saved either way, and only the OUTPUT SWITCH is
+ *    withheld. The previous revision's early return did save, which is right; what
+ *    it could not do was tell anyone, because its gate was a hard-coded true.
+ *
+ * 2. IT REPORTS, under a pseudo-name rather than a cvar name, because the reason
+ *    has no cvar: the panel never advertised
+ *    DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020 (WindowsD3D12Device.cpp:594).
+ *    The refusal goes into GetUnappliedCVarNames() so the menu's existing
+ *    "requested but not applied" line renders it, on the same channel as a cvar a
+ *    stronger source owns and a frame-gen multiplier the GPU refused. Silence here
+ *    is the failure mode this project keeps paying for: a setting that reports
+ *    itself and one that does not.
+ *
+ * ⚠ AND IT IS REACHED ONLY WHEN THE PLAYER ASKED FOR HDR. Applying settings on a
+ * machine with no HDR panel is the normal case, not a failure, and reporting it on
+ * every boot would pin DidLastApplyTakeEffect() to false forever and cry wolf.
+ */
+void UGNGameUserSettings::ApplySDRFallback(bool bHDROutputRequested)
+{
+	// ⚠ SELF-CONTAINED VERIFICATION PASS, AND IT IS NOT DEFENSIVENESS. The
+	// refusal below goes through GNNoteUnapplied, which writes the FILE-STATIC
+	// staging array — that array is only drained into the members by
+	// GNEndApplyVerification, and the next GNBeginApplyVerification resets it. So a
+	// standalone call to this function outside an apply pass would have its report
+	// thrown away by whatever ran next, and the one caller that can reach it
+	// directly is a test or a commandlet, which is exactly where a discarded report
+	// is hardest to notice. Opening and closing a pass here is a no-op when called
+	// from ApplyHDRSettings (the depth counter makes the inner pair do nothing) and
+	// makes the standalone call report correctly.
+	GNBeginApplyVerification();
+
+	// ⚠ THE REQUEST COMES IN AS A PARAMETER AND MUST NOT BE RE-READ FROM
+	// bUseHDRDisplayOutput HERE, and that is the whole reason this function takes
+	// one. The engine writes that field back itself: on a force-off,
+	// EnableHDRDisplayOutputInternal sets bUseHDRDisplayOutput = false
+	// (GameUserSettings.cpp:1186). So a caller that reached here THROUGH the
+	// switch — which is the second gate in ApplyHDRSettings, and the only one that
+	// ever means anything on an HDR-capable machine — arrives with the flag
+	// already cleared by the very refusal it is meant to report, and reading it
+	// here would make the report permanently silent on exactly the case it exists
+	// for. The request is a fact about what the player asked for; only the caller
+	// knows it, because only the caller saw it before the engine overwrote it.
+	if (bHDROutputRequested)
+	{
+		GNNoteUnapplied(G_HDRDisplayUnsupportedName);
+		UE_LOG(LogTemp, Warning,
+			TEXT("GN settings: HDR output was requested but the display does not support it, so the game is ")
+			TEXT("running the SDR trim (diffuse white %.0f nits). The display never advertised ")
+			TEXT("DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020, and r.AllowHDR is ECVF_ReadOnly, so there is no ")
+			TEXT("code or config fix — the panel, the cable or the Windows HDR toggle is the fix. ")
+			TEXT("GetUnappliedCVarNames() reports it."),
+			HDRSDRDiffuseWhiteNits);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Verbose,
+			TEXT("GN settings: no HDR-capable display; running the SDR trim (diffuse white %.0f nits)."),
+			HDRSDRDiffuseWhiteNits);
+	}
+
+	// The calibration values still persist, on both branches, so attaching an HDR
+	// panel later needs no re-calibration. See (1) above.
+	SaveConfig();
+
+	GNEndApplyVerification(*this);
+}
+
 void UGNGameUserSettings::ApplyHDRSettings()
 {
-	if (!SupportsHDRDisplayOutput())
+	GNBeginApplyVerification();
+
+	// The player's request, captured BEFORE anything can overwrite it. Read
+	// GameUserSettings.cpp:1186 for why that matters: the engine assigns
+	// bUseHDRDisplayOutput = false itself on a force-off, so by the time the second
+	// gate below runs, the field no longer records what was asked for.
+	const bool bHDROutputRequested = bUseHDRDisplayOutput;
+
+	// GATE 1 — CAN THIS DISPLAY DO HDR AT ALL. The old
+	// `if (!SupportsHDRDisplayOutput())` was a hard-coded false on Windows
+	// (PLATFORM_USES_DYNAMIC_HDR_SETTING == 1, GameUserSettings.cpp:1145-1152), so
+	// it never fired and the SDR branch was unreachable on the one platform this
+	// project ships. This gate asks the question that one was supposed to ask.
+	if (!IsGNHDRDisplayCapable())
 	{
-		// No HDR display: the SDR path is already correct and needs no code.
-		// Persist the calibration values anyway so a player who later attaches
-		// an HDR panel gets their settings, but never flip the output switch.
-		SaveConfig();
+		ApplySDRFallback(bHDROutputRequested);
+		GNEndApplyVerification(*this);
 		return;
 	}
 
-	SetHDREnabled(bUseHDRDisplayOutput);
+	// The switch SECOND, and the cvar set third, and the order is load-bearing.
+	// BatchedElements.cpp:450-452 gates the HDR UI composite on
+	// GRHISupportsHDROutput && r.HDR.UI.CompositeMode && IsHDREnabled(), so the
+	// composite mode is inert until this switch is on — writing it earlier would be
+	// writing a value nothing reads yet, and reading it back would report success
+	// for a cvar that has no effect.
+	SetHDREnabled(bHDROutputRequested);
+
+	// GATE 2 — IS IT ACTUALLY ON. Necessary because capability is not the same
+	// question, and the engine's own answer can still be no: the request is
+	// hard-forced off with "Tried to enable HDR display output but unsupported or
+	// disallowed, forcing off." (GameUserSettings.cpp:1165-1169), and
+	// IsHDRAllowed() — which honours -hdr / -nohdr (RenderCore.cpp:438-443) — is
+	// the other half of that condition. A -nohdr launch reaches this function with
+	// a perfectly capable display and a perfectly valid config, so gate 1 alone
+	// would send it down the HDR path and produce a cvar set for a frame that is
+	// rendering SDR. This is also exactly the case the audit's item 14 says the
+	// ini alone cannot prove either way.
+	if (!IsHDRActive())
+	{
+		ApplySDRFallback(bHDROutputRequested);
+		GNEndApplyVerification(*this);
+		return;
+	}
+
+	// The five persisted fields, pushed through their own setters so the clamp
+	// policy in this class is the only place bounds are decided. These are the
+	// PARENT's config properties (GameUserSettings.h:604-620), deliberately not
+	// redeclared here — see the block on the UPROPERTYs.
+	//
+	// bUseHDRDisplayCalibration is the interesting one: it is what makes the
+	// engine set r.HDR.Display.OverrideOSMaxLuminance
+	// (UnrealEngine.cpp:1107-1108), which is the whole "the player's measurement
+	// beats the OS's EDID claim" mechanism. It is written HERE, as a config field,
+	// and deliberately NOT as a direct cvar write — that cvar is a BOOL variable
+	// (RenderCore.cpp:379-383) owned by the sink, and this file's only cvar
+	// writers are the int and float ones, which would be writing a bool-backed
+	// variable through the wrong accessor to reach a value the engine is about to
+	// overwrite from this very field anyway.
+	SetHDRCalibrationUsed(true);
 	SetMaximumHDRDisplayNits(FMath::Clamp(HDRDisplayOutputNits, MinPeakNits, MaxPeakNits));
 	SetHDRPaperWhiteNits(FMath::Clamp(HDRPaperWhiteNits, MinPaperWhiteNits, MaxPaperWhiteNits));
 	SetHDRUILuminanceSeparate(bIsHDRUILuminanceSeparate);
@@ -1866,10 +2241,76 @@ void UGNGameUserSettings::ApplyHDRSettings()
 		SetHDRUILuminanceNits(FMath::Clamp(HDRUILuminanceNits, MinPaperWhiteNits, MaxPaperWhiteNits));
 	}
 
-	// One-shot switch, re-callable to change the target luminance.
+	// ONE-SHOT SWITCH, RE-CALLABLE TO CHANGE THE TARGET LUMINANCE. It writes
+	// HDRDisplayOutputNits as a side effect (GameUserSettings.cpp:1188) and, on a
+	// force-off, writes bUseHDRDisplayOutput = false (:1186).
+	//
+	// ⚠ IT DELIBERATELY RE-READS THE FIELD RATHER THAN PASSING THE CAPTURED
+	// REQUEST. If the engine refused above, the field now holds false, and passing
+	// the captured true would re-issue a request the engine has already rejected
+	// and would re-create the situation gate 2 exists to catch. If it did not
+	// refuse, the field still holds true and this is an ordinary re-assert. The
+	// peak is re-clamped here rather than trusted, because that assignment is the
+	// engine writing an int32 straight out of a parameter.
 	EnableHDRDisplayOutput(bUseHDRDisplayOutput, FMath::Clamp(HDRDisplayOutputNits, MinPeakNits, MaxPeakNits));
 
+	// THE ENGINE-OWNED CVARS, moved by making the engine read the fields we just
+	// set. r.HDR.PaperWhite, r.HDR.UI.Luminance, r.HDR.UI.Luminance.Mode and
+	// r.HDR.Display.OverrideOSMaxLuminance are written UNCONDITIONALLY from these
+	// fields by HDRSettingChangedSinkCallback (UnrealEngine.cpp:1105-1120), and
+	// that function is registered as a global console-variable sink
+	// (UnrealEngine.cpp:1275). So this single call is the supported way to make
+	// them move at runtime, and writing the same four cvars from here would be
+	// duplicated ownership of one value.
+	//
+	// ⚠ IT IS A NO-OP UNTIL THE ENGINE MODULE HAS REGISTERED ITS SINK, which it
+	// does in UEngine's startup and therefore always has by an apply. A build that
+	// somehow had not would silently skip four cvars rather than corrupt them, and
+	// the next apply would catch up.
+	IConsoleManager::Get().CallAllConsoleVariableSinks();
+
+	// The three this class owns, and only now that HDR is genuinely on.
+	ApplyHDROutputCVars();
+
 	SaveConfig();
+	GNEndApplyVerification(*this);
+}
+
+void UGNGameUserSettings::ApplyHDROutputCVars()
+{
+	// Nested inside ApplyHDRSettings' own pass, so a refusal recorded here reaches
+	// the menu through the OUTERMOST GNEndApplyVerification rather than being
+	// reset. The depth counter in the .cpp's staging block is what makes that true;
+	// this function is also safe to call on its own, in which case it is its own
+	// outermost pass.
+	GNBeginApplyVerification();
+
+	// r.HDR.PaperWhite.Mode — the calibration entry point. At the engine default of
+	// 0 the platform's paper white wins whenever the platform has one
+	// (RenderCore.cpp:427-429), so the player's paper-white slider would drive a
+	// cvar the frame does not read. This is the one write in the whole HDR section
+	// that the calibration screen exists to make possible.
+	SetGNCVarInt(G_HDRPaperWhiteModeCVar, bHDRForcePlayerPaperWhite ? 1 : 0, true, ECVF_SetByGameSetting);
+
+	// r.HDR.UI.CompositeMode — driven from bIsHDRUILuminanceSeparate rather than
+	// from a separate preference, so there is exactly one switch for "the UI has
+	// its own HDR luminance" and it cannot be half set. The pair is coherent: if
+	// the UI luminance is the player's own number, the UI is composited through
+	// HDR; if the UI follows the scene's paper white, the standard path is correct
+	// and the shader pass would be doing nothing useful. For a horror game whose
+	// paper white the player drags DOWN to keep the dark dark, this default of true
+	// is what keeps the subtitles readable — and it is a change from the execution
+	// plan, which specified false.
+	SetGNCVarInt(G_HDRUICompositeModeCVar, bIsHDRUILuminanceSeparate ? 1 : 0, true, ECVF_SetByGameSetting);
+
+	// r.HDR.UI.Level — 1.5 by default. Its own help text notes it is MULTIPLIED INTO
+	// r.HDR.UI.Luminance (SlateRHIRenderer.cpp:90), so this is a gain on UI
+	// brightness and never a replacement for setting the luminance itself. Written
+	// through the FLOAT writer: the int path would truncate 1.5 to 1 and land
+	// exactly on the washed-out default this value exists to avoid.
+	SetGNCVarFloat(G_HDRUILevelCVar, HDRUILevel, true, ECVF_SetByGameSetting);
+
+	GNEndApplyVerification(*this);
 }
 
 void UGNGameUserSettings::BeginHDROutputCalibration()
@@ -1882,9 +2323,17 @@ void UGNGameUserSettings::BeginHDROutputCalibration()
 	SavedHDROutputNits = GetMaximumHDRDisplayNits();
 	SavedHDRPaperWhiteNits = GetHDRPaperWhiteNits();
 	SavedHDRUINits = GetHDRUILuminanceNits();
-	bSavedHDROutputEnabled = IsHDREnabled();
+	// IsHDRActive(), NOT IsHDREnabled(). IsHDREnabled() is the parent's member
+	// (GameUserSettings.h:442) and its body is `return bUseHDRDisplayOutput;`
+	// (GameUserSettings.cpp:1252-1255) — a config flag. Snapshotting that would
+	// restore a REQUEST on revert, not a STATE, and on this project it would
+	// restore true on a display that force-disabled it, so Cancel would leave the
+	// config claiming HDR. The live query is the only thing that survives a
+	// round-trip honestly.
+	bSavedHDROutputEnabled = IsHDRActive();
 	bSavedHDRUISeparate = IsHDRUILuminanceSeparate();
 	bHDROutputCalibrationOpen = true;
+	HDROutputCalibrationStep = GetFirstHDROutputCalibrationStep();
 }
 
 void UGNGameUserSettings::RevertHDROutputCalibration()
@@ -1907,6 +2356,106 @@ void UGNGameUserSettings::RevertHDROutputCalibration()
 	ApplyHDRSettings();
 
 	bHDROutputCalibrationOpen = false;
+	// The step goes back to Idle with the session, and NOT to where the player had
+	// got to. A reverted calibration has produced no values, so leaving the cursor
+	// on MeasuredPeak would tell a widget that a measurement exists when the only
+	// thing that exists is the snapshot that was just put back.
+	HDROutputCalibrationStep = EGN_HDRCalibStep::Idle;
+}
+
+// ---------------------------------------------------------------------------
+// The calibration step machine. Small on purpose: it is a cursor, not a workflow.
+// ---------------------------------------------------------------------------
+
+void UGNGameUserSettings::SetHDROutputCalibrationStep(EGN_HDRCalibStep Step)
+{
+	// ⚠ THE STORED VALUE IS NOT CLAMPED TO THE ENUM, AND THE RESOLUTION IS TO
+	// IDLE, NOT TO A NEIGHBOUR. An unrecognised value can only arrive from a
+	// hand-edited save or from a build whose enum had more members than this one;
+	// snapping it to the nearest real step would invent a calibration stage the
+	// player never asked for, and CommitHDROutputCalibration() would then persist
+	// whatever values that stage implied. Idle is inert and says nothing, which is
+	// the correct answer to a question this class cannot understand.
+	//
+	// The same reasoning as ApplyAudioQuality's default arm and
+	// IsAAModeSelectable's tail: an unrecognised selection resolves to a state
+	// that is safe, and the gap between request and delivery is reported rather
+	// than hidden.
+	switch (Step)
+	{
+	case EGN_HDRCalibStep::PaperWhite:
+	case EGN_HDRCalibStep::MeasuredPeak:
+	case EGN_HDRCalibStep::Trim:
+	case EGN_HDRCalibStep::Done:
+	case EGN_HDRCalibStep::Idle:
+		HDROutputCalibrationStep = Step;
+		break;
+	default:
+		UE_LOG(LogTemp, Warning,
+			TEXT("GN settings: calibration step %d is not a step this build knows; treating it as Idle. ")
+			TEXT("No values were recorded for it."),
+			static_cast<int32>(Step));
+		HDROutputCalibrationStep = EGN_HDRCalibStep::Idle;
+		break;
+	}
+}
+
+void UGNGameUserSettings::AdvanceHDROutputCalibrationStep()
+{
+	// Saturating, not wrapping. Wrapping would put a widget that advances past
+	// Done back on PaperWhite with the session still open, which reads as "start
+	// again" and silently discards whatever the player recorded on the way.
+	if (HDROutputCalibrationStep >= GetLastHDROutputCalibrationStep())
+	{
+		HDROutputCalibrationStep = GetLastHDROutputCalibrationStep();
+		return;
+	}
+	HDROutputCalibrationStep = static_cast<EGN_HDRCalibStep>(
+		static_cast<uint8>(HDROutputCalibrationStep) + 1);
+}
+
+void UGNGameUserSettings::CommitHDROutputCalibration()
+{
+	// Idempotent and safe with no session open, because the widget's Apply button
+	// can be pressed on a screen the player reached without going through Begin.
+	// There is nothing to guard here: the values being committed are the config
+	// FIELDS, which is what persists, and they are already clamped by every
+	// setter on the way in.
+	HDROutputCalibrationStep = GetLastHDROutputCalibrationStep();
+
+	// The full apply, not just the cvar set: committing has to push the engine
+	// switch too, because a calibration that measured a peak on a display that was
+	// running SDR has changed HDRDisplayOutputNits and the swapchain target with
+	// it. ApplyHDRSettings re-gates on IsHDRActive() and falls back with a report
+	// if the request cannot be honoured, so a commit on an incapable display ends
+	// in the SDR branch rather than in a silent no-op.
+	ApplyHDRSettings();
+
+	bHDROutputCalibrationOpen = false;
+
+	UE_LOG(LogTemp, Log,
+		TEXT("GN settings: HDR calibration committed — peak %d nits, paper white %.0f nits, UI %.0f nits ")
+		TEXT("(separate: %s), UI level %.2f, SDR trim %.0f nits. HDR active: %s."),
+		HDRDisplayOutputNits, HDRPaperWhiteNits, HDRUILuminanceNits,
+		bIsHDRUILuminanceSeparate ? TEXT("yes") : TEXT("no"),
+		HDRUILevel, HDRSDRDiffuseWhiteNits,
+		IsHDRActive() ? TEXT("yes") : TEXT("no"));
+}
+
+EGN_HDRCalibStep UGNGameUserSettings::GetFirstHDROutputCalibrationStep()
+{
+	// Not the enum's first member, on purpose: Idle is a state, not a step, and
+	// "the first step of the walkthrough" is PaperWhite. Returning Idle here would
+	// make BeginHDROutputCalibration open on a step with no instructions.
+	return EGN_HDRCalibStep::PaperWhite;
+}
+
+EGN_HDRCalibStep UGNGameUserSettings::GetLastHDROutputCalibrationStep()
+{
+	// The last REAL step is Trim; Done is the terminal state a commit lands in. A
+	// progress indicator sized from this therefore counts three pages, which is
+	// the number of measurements that actually exist.
+	return EGN_HDRCalibStep::Trim;
 }
 
 // ---------------------------------------------------------------------------

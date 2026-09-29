@@ -106,8 +106,8 @@ correction is what made it possible to stage a real proximity kill and get the a
 speak **without** solving synthetic key input into the PIE window.
 `Research/CLAIMS_LEDGER.md:1876-1881`.
 
-**Related and still true, in the opposite direction:** PIE has **never run** on this machine —
-0 PIE markers across all 12 logs. See §12.
+**Related, and now retracted in turn:** the companion claim that PIE had **never run** is itself
+false — 7 PIE markers, one full six-hour night, 28.09 10:22. See §12.
 
 ## 6. 🖥 "DLSS is dead / the DLSS cvars are inert dummies"
 
@@ -207,24 +207,69 @@ document that made it is not verification.**
 meshes** plus `defaultMat`. Breakdown in [`levels-and-art.md`](levels-and-art.md) §2.
 **Zero of them are audio, and that has not changed.**
 
+> ⚠ **The last sentence is superseded 2026-09-29.** `Content/` now holds **278** `.uasset`, of
+> which **61 are audio**: `Content\Audio\SFX\` **49** + `Content\Audio\Music\` **12** (plus a
+> `Content\Audio_Lossy\` mirror of the same 61). **Read §15 before citing either number.**
+
 ## 12. 🎮 "It fails in PIE" / "PIE has never been run"
 
-**These are not in conflict — and the second reframes the first.**
-
-Across **all 12 `.log` files**, a 6-marker sweep (`PIE:`, `PlayInEditor`, `LogPlayLevel`,
+~~Across **all 12 `.log` files**, a 6-marker sweep (`PIE:`, `PlayInEditor`, `LogPlayLevel`,
 `RunUnderOneProcess`, `bIsRunningPIE`, `PIEInstance`) returns **hits = 0** — including the
-17-hour session and the current one. **PIE has never run on this machine.**
+17-hour session and the current one. **PIE has never run on this machine.**~~
+**→ RETRACTED 2026-09-29. PIE ran, and a complete night survived. The sweep was not wrong — it
+was run against a file set that did not yet contain the log that proves it.**
 
-**So every claim of the form "it fails in PIE" is really a "never-PIE" observation.** The
-runtime-only suspects such a brief would list (`IsValid` on a component, `HasActorBegendPlay`,
-CDO-vs-instance, editor-only delegate binding) are still **legitimate hypotheses**, but **none
-of them can be evaluated from what is on disk**, because the code path they would break has
-never executed in a recorded session.
-`Research/threat_anim_diagnosis_2026-09-28.md` §2.
+`Saved\Logs\` now holds **13** `.log` files, not 12. The thirteenth,
+`NightWithGrandpa_2.log`, is the one carrying the run. Seven markers, all in that file, **0 in
+the other twelve**:
 
-> **And the field everyone reaches for is a dead measurement:** `AnimationData.AnimToPlay`
-> **returns `None` both when the animation is broken and when it is working** in UE 5.8. Never
-> cite it as evidence of anything.
+| Line | Log text (trimmed) |
+|---|---|
+| `:3249` | `LogPlayLevel: PIE: StaticDuplicateObject took: (0.017606s)` |
+| `:3250` | `LogPlayLevel: PIE: Created PIE world by copying editor world from /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight to …/UEDPIE_0_L_ParkNight` |
+| `:3254` | `LogPlayLevel: PIE: World Init took: (0.006417s)` |
+| `:3305-3306` | `PIE:` runtime lines (frame counter) |
+| `:3405` | `LogPlayLevel: Display: Shutting down PIE online subsystems` |
+| `:3413` | `LogPlayLevel: Display: Destroying online subsystem :Context_1` |
+
+**The session is a complete, successful night — 10:22.55 → 10:31.53:**
+
+> `[NightWithGrandpa_2.log:3373]` `[GNLog] night survived state=Win trigger=dawn_timer
+> outcome=Survived night_hours=6.004 elapsed_s=360.214 event=OnNightSurvived`
+
+Two more things the same run proves, both of which other entries had declared impossible:
+
+- `[NightWithGrandpa_2.log:3251]` `[GNLog] director up: registry=61 clips (generated=49
+  music=12), footstep variants=18 over 3 surfaces, one-shot pool=12, beds=3, spatial=1` — the
+  **audio director came up inside PIE** with 61 clips. See §15.
+- `[NightWithGrandpa_2.log:3304]` `[GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle'
+  looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'` — **Grandpa's animation
+  plays.** See §26.
+
+**What replaces it.** The runtime-only suspects this entry listed (`IsValid` on a component,
+`HasActorBegendPlay`, CDO-vs-instance, editor-only delegate binding) are **now evaluable and
+several are already refuted** — see §26. `Research/threat_anim_diagnosis_2026-09-28.md` §2
+supplied the "never-PIE" reading this entry now retracts.
+
+**Why it is worth an entry rather than a deletion:** the sweep pattern was never at fault. It
+returned 0 because the run had not happened yet, and the honest 2026-09-28 conclusion ("we
+cannot evaluate this from disk") read exactly like a finding. **A null result measured against
+an incomplete file set is indistinguishable from a real null** — see standing rule 11.
+
+> ⚠ **The `AnimationData.AnimToPlay` note carried over from the original entry was correct, and
+> stays correct.** `PlayAnimation`
+> never writes that legacy struct in 5.8, so the field reads `None` on a *working* animation.
+> `:3304` is the proof: `live=` — read from the `UAnimSingleNodeInstance` — is populated. The
+> probe is dead in both directions and must never be cited as evidence of anything.
+>
+> **Not on disk, so not cited as evidence:** the line
+> `audio director up director='GNAudioDirector_0' resolve=GetGameInstance->GetSubsystem (NOT
+> GEngine->GetWorldContexts()[0])` does **not** appear in any of the 13 current logs — a sweep for
+> `audio director` and `GetGameInstance` returns 0. The `:3251` line above carries the same
+> conclusion from a line that is verifiably present. **Marked `UNVERIFIED`; do not quote the
+> resolve line as a log citation.** `Saved\Logs\` is also actively rotating — a
+> `…-2026.09.28-23.14.04.log` quoted by
+> `Research/bpthreat_anim_2026-09-29.md` §6.3 no longer exists on disk.
 
 ## 13. ⛔ The 30 m factory floor gap — refuted, and acting on it would have created one
 
@@ -273,6 +318,17 @@ only **4 of 22** voice lines have a hard-coded trigger (`GNThreat.cpp:371,376,38
 **So the 61 non-voice files are unreachable from the engine, and 18 of the 22 voice lines are
 unreachable too.** Import is not the blocker; **wiring is.**
 `Research/audio_coverage_gap_2026-09-28.md` §0.
+
+> ⚠ **"Nothing is imported" is superseded 2026-09-29 — the count and the wiring are both wrong
+> now.** `Content\Audio\SFX\` **49** + `Content\Audio\Music\` **12** = **61** audio `.uasset` are
+> on disk, and the director came up **inside PIE** with all 61:
+> `[NightWithGrandpa_2.log:3251]` `[GNLog] director up: registry=61 clips (generated=49 music=12),
+> footstep variants=18 over 3 surfaces, one-shot pool=12, beds=3, spatial=1`. The registry count
+> matching the folder count is the receipt. **What remains open is not import and not registry
+> resolution but per-beat playback** — the same session logs
+> `BEAT HourMark … skipped reason=no-UGNAudioDirector` at `:3331,3336,3338,3343,3360,3371,3374`,
+> so the beats are not reaching the director. **That gap is a fresh one, and this entry does not
+> close it.** See §12 for the run.
 
 ## 16. 🔊 "The Music lane is pending" / `Audio/Voice_Upgrade/` is mid-flight
 
@@ -380,6 +436,106 @@ mixing a voice cap with a device channel count. `WindowsTargetSettings.h:96-99`,
 `AudioMixerTypes.h:73`. **32 stays. No action.**
 `Research/AudioMaxChannels_SETTLED.md`.
 
+## 25. 🎬 "Sequencer cannot author an event key with a payload — engine limitation"
+
+~~"**None exist.** Sequencer cannot author an event key with a payload — engine limitation."~~
+**→ RETRACTED 2026-09-29. The engine does it. Our MCP bridge does not, and those two failures
+look identical from a Python shell.**
+
+The full chain is exposed in 5.8 and every link is documented by Epic:
+
+| Call | Exists in 5.8 Python? |
+|---|---|
+| `MovieSceneEventTrack.add_event_trigger_section()` | **yes** |
+| `MovieSceneSection.get_channels_by_type(MovieSceneScriptingEventChannel)` | **yes** |
+| `MovieSceneScriptingEventChannel.add_key()` | **yes** |
+| `MovieSceneEvent.set_editor_property("payload_variables", {...})` | **yes** |
+
+The channels are reached **through the section itself**. `MovieSceneScriptingSection` and
+`SequencerScriptingUtility` do **not** exist in 5.8 — their doc pages 404 — which is very likely
+what produced the original "the engine can't" reading. Use `get_channels_by_type(...)`, which is
+name-independent; do not guess `get_channel("EventChannel")`.
+
+**Two real limits, both worth recording, neither of which is the engine's:**
+
+1. **Payload values are strings from Python.** `MovieSceneEventPayloadVariable` exposes exactly
+   one property, `value` (`FString`). An int payload is `value="3"`. A real object reference
+   (e.g. a `USoundWave`) needs the C++ `FMovieSceneEventPayloadVariable::ObjectValue`, a
+   `FSoftObjectPath` that is **not** a UPROPERTY and therefore invisible to Python.
+2. **A payload is inert until it is bound to an Event Endpoint** in the sequence's Director
+   Blueprint, and parameter names must match the endpoint's. Authoring the key from a script does
+   not trigger the Blueprint recompile that regenerates the signature.
+
+**Replacement:** Event Track + string `payload_variables` + a Director Blueprint endpoint, one
+endpoint per action. No C++ needed for the 3 planned cutscenes. Research and full citation
+index: [`Research/sequencer_event_58_2026-09-29.md`](../../Research/sequencer_event_58_2026-09-29.md).
+**The gap belongs in the bridge, not in the engine** — record it there next time.
+
+## 26. 🦴 "BP_Threat needs a `BlueprintAssignable` delegate" / "the anim BP event node is missing"
+
+~~"The anim delegate lacks `BlueprintAssignable`."~~ ~~"The Blueprint event node is not bound."~~
+**→ BOTH RETRACTED 2026-09-29. There is no anim delegate at all, and the Blueprint was never in
+the path. The animation plays.**
+
+| Belief | Reality |
+|---|---|
+| an anim delegate is missing `BlueprintAssignable` | **`GNThreat.h` has no anim delegate.** Zero `DECLARE_DYNAMIC_*` in the class; the module's only dynamic multicast delegate is voice, `GNVoiceSubsystem.h:79` |
+| a BP event node must be bound | the handover is **`BlueprintImplementableEvent`** — `GNThreat.h:246-253` — invoked **unguarded** at `GNThreat.cpp:501,463,492`, so an unimplemented one is a legal no-op |
+| `animToPlay=None` means the animation is broken | **a FALSE NEGATIVE.** It reads `AnimationData.AnimToPlay`, which `PlayAnimation` never writes in 5.8 |
+
+**It demonstrably plays** — `Saved\Logs\NightWithGrandpa_2.log:3304`:
+
+> `[GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'`
+
+`mode=1` is `AnimationSingleNode` (`GNThreat.cpp:596`) and `live=` is read back off the
+`UAnimSingleNodeInstance` (`GNThreat.cpp:610-611`) — the only field that proves **playback**
+rather than intent. Read the log, not the property. See §12 for why the run itself was
+previously denied.
+
+**The real blocker is the navmesh, not the animation.** `threat nav projection FAILED
+threat='GNThreat_0' requested=(1500,0,0) snap_radius=200cm` — the projection finds no navmesh
+polygon within 200 cm, so `MoveToLocation` never lands, Grandpa never leaves `Wander`, and the
+Idle loop is the **only** animation that ever plays. Walk, Charge and Grab are never reached, so
+the visible symptom ("the animation is broken") and the actual defect are different things.
+⚠ **The sub-cause is `UNVERIFIED`:** bounds-volume coverage vs. a stale bake — the agent size is
+already correct (§2 of this file's navmesh entry is about *where* to author it; the value is
+authored and baked). Full derivation, module-wide delegate inventory and the BP `.uasset`
+string-table analysis: [`Research/bpthreat_anim_2026-09-29.md`](../../Research/bpthreat_anim_2026-09-29.md).
+
+## 27. 🧱 "BSP `Brush_0` must be deleted from the levels"
+
+~~"`Brush_0` is still present — the 256 cm default starter cube … it should be deleted."~~
+**→ RETRACTED 2026-09-29. It cannot be deleted, and it does not need to be. It is also not
+named `Brush_0`.**
+
+`UWorld::InitWorld` calls `UWorld::RepairDefaultBrush()` on **every editor world init**
+(`World.cpp:2571-2572`, inside `#if WITH_EDITOR`), which re-spawns the cube whenever the
+reserved slot is empty — `constexpr float HalfSize = 128.0f` (`World.cpp:2330`), i.e. the 256 cm
+cube. `World.h:1751` declares it with **no arguments**: there is no opt-out, no ini switch, no
+commandlet flag. The engine says why, at `World.cpp:2308-2309`, and again at `:2370-2371`:
+*"The default brush is legacy but has to exist for some old bsp operations."*
+
+**The delete does reach the file and the file is written** — `ULevel::Serialize` filters nulls
+(`Level.cpp:709-711`) — the brush simply comes back on the next load. Anyone reading that as
+"the save didn't work" will loop forever.
+
+**And it cannot reach a packaged build anyway.** `SetNotForClientOrServer()` (`World.cpp:2322`),
+which `Brush.h:102-104` defines as *"a builder or otherwise does not need to be loaded into the
+game"*, and `NeedsLoadForClient()` / `NeedsLoadForServer()` both return
+`!IsNotForClientOrServer()` (`Brush.h:160-168`) ⇒ false. It is **editor-only by construction**,
+and hidden in the editor too (`World.cpp:2371`). Real CSG BSP geometry is a different thing and
+does cook.
+
+**A second, independent bug in the same call:** the actor's object name is **`Brush`**, not
+`Brush_0`. The literal string `Brush_0` is absent from both `.umap` files (`IndexOf = -1`), and
+`remove_from_scene` needs the full `refPath`, not a bare name — the same trap as `AGENTS.md`
+§2.5. **Correcting the identifier will not stop the resurrection, but it stops the call
+silently no-opping on an actor that does not exist.**
+
+**Rule:** if a clean outliner is wanted, use the shipped **Geometry** outliner category, which
+already filters `ABrush` (`LevelEditorOutlinerSettings.cpp:301`). Do not spend lanes on it.
+Source: [`Research/bsp_brush_deletion_2026-09-29.md`](../../Research/bsp_brush_deletion_2026-09-29.md).
+
 ---
 
 ## Standing rules that keep this file from needing another entry
@@ -399,3 +555,15 @@ mixing a voice cap with a device channel count. `WindowsTargetSettings.h:96-99`,
    `BUILD_REPORT.md` §0.13.9.
 10. **The truth audit is the source of truth about the docs themselves**:
     [`Research/DOCS_TRUTH_AUDIT.md`](../../Research/DOCS_TRUTH_AUDIT.md).
+11. **A `0` from a sweep is only as good as the file set it swept.** Re-count the files
+    immediately before believing a null — 12 logs became 13, and the thirteenth held the proof —
+    see §12.
+12. **A property, pin or parameter name is versioned, not universal.** 5.8 spells
+    `TextureSampleParameter2D`'s coordinate input `UVs`, not the 4.x/5.0 `Coordinates`, and
+    `connect_material_expressions` answers a wrong name with a bare `False` and no diagnostic —
+    `AGENTS.md` §2.5. **Probe the name once per build, then cache it.**
+13. **All three of §25-§27 are the same shape: a name that did not exist, believed to be a thing
+    that did not work.** A 404'd class, a deleted graph node, a `Brush_0` in a call that names
+    `Brush`. **Each read from the outside as "the capability is missing." Prove an absence at the
+    source — the engine header, the asset's name table, the archive's entry list — never at the
+    call site, and never from a name you have not just looked up.**

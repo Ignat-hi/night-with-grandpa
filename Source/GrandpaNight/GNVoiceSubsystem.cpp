@@ -56,8 +56,9 @@ namespace
 		return Base;
 	}
 
-	/** Minimal WAV parsing — the delegate's XTTS output is always
-	 *  48 kHz / 16-bit / mono "fmt " PCM (verified: fmt=65537 ch=1 rate=48000 bits=16).
+	/** Minimal WAV parsing — the shipped voice pack's output is always
+	 *  48 kHz / 16-bit / mono "fmt " PCM (verified 2026-09-28 against the live
+	 *  VoxCPM2 pack: all 44 files, fmt=65537 ch=1 rate=48000 bits=16).
 	 *
 	 *  OutError distinguishes the failure modes. The caller previously logged
 	 *  "WAV missing" for everything, which AUDIO_SOURCES.md calls out as
@@ -475,8 +476,15 @@ FString UGNVoiceSubsystem::ResolveVoiceFile(EGNVoiceLineId LineId, EGNAudioLangu
 	}
 	const FGNVoiceLine& Line = Lines[*Idx];
 
-	// Editor: <proj>/Audio/Voice/<file>. Packaged builds resolve nothing here
-	// unless the packaging lane stages the folder — see LoadVoiceManifest().
+	// Editor: <proj>/Audio/Voice/<file> — the SHIPPED pack, which as of
+	// 2026-09-28 is VoxCPM2 (Apache-2.0) plus the procedural "тс-с-с" gesture
+	// for grandpa_01_ru. This folder is the single root deliberately: the
+	// manifest, the .srt sidecars, the REAPER peak cache, the tests and the
+	// packaging setting (below) all name Audio/Voice, so a second root
+	// (Audio/Voice_Upgrade/voxcpm2) would stage the manifest without the
+	// audio and go silent in a packaged build.
+	// Packaged builds resolve nothing here unless the packaging lane stages
+	// the folder — see LoadVoiceManifest().
 	//   UNVERIFIED: adding +DirectoriesToAlwaysStageAsNonUFS=(Path="Audio/Voice")
 	//   to ProjectPackagingSettings and re-running this from a packaged build.
 	//   A header-only check cannot confirm it; only a packaged run can.
@@ -581,12 +589,18 @@ bool UGNVoiceSubsystem::PlayVoiceLine(EGNVoiceLineId LineId)
 
 	// THE SYNC DECISION. The subtitle window is the length of the samples that
 	// were actually queued, not the manifest's declared dur_ru/dur_en. The two
-	// agree to within 0.5 ms on all 44 files today, with the manifest up to
-	// half a millisecond LONG on 22 of them, so the old code had the subtitle
-	// outliving its own audio on half the set. Taking the measured value makes
-	// the window exact by construction and immune to a REAPER re-render, which
-	// is the desync the audio plan warned about. manifest_s and drift_ms are
+	// agree to within 0.5 ms on all 44 files today, which is the signature of
+	// rounding rather than of estimation — a typed or estimated duration would
+	// miss by hundreds of milliseconds. Taking the measured value makes the
+	// window exact by construction and immune to a REAPER re-render, which is
+	// the desync the audio plan warned about. manifest_s and drift_ms are
 	// logged so any future re-render that moves them is visible immediately.
+	//
+	// Re-measured 2026-09-28 against the pack that actually ships (VoxCPM2, plus
+	// the procedural grandpa_01_ru): worst |drift_ms| = 0.50 (grandma_01_en),
+	// 24 of 44 positive, 10 negative, 10 exactly zero. Before the swap the same
+	// check read a mean of -911 ms and a worst case of -3570 ms, because the
+	// manifest had been retimed to VoxCPM2 while this folder still held XTTS.
 	ActiveDuration = ActiveWave->Duration;
 	LineTimer = ActiveDuration;
 	const FGNVoiceLine& ActiveLine = Lines[ActiveIndex];

@@ -307,33 +307,110 @@ void AGrandpaNightGameMode::ProjectAdoptedThreatOntoNavMesh(AGNThreat& InThreat)
 	// two apart (all four MoveToLocation calls at GNThreat.cpp:792, :803, :815,
 	// :833 discard their EPathFollowingRequestResult, so a Failed request is
 	// completely silent).
+	//
+	// ---- THE 2026-09-29 PIE FAILURE, AND WHY 15 m IS NOT THE DISTANCE ----
+	//
+	// PIE logged this line verbatim, twice, at 200 cm and then never again:
+	//   threat nav projection FAILED threat='GNThreat_0' requested=(1500,0,0)
+	//                                        snap_radius=200cm
+	// and both scripted chases closed with outcome=Timeout threatState=Wander.
+	// The 15 m reading is a red herring, and the engine source is what says so.
+	//
+	// `requested` is InThreat.GetActorLocation() — the failure is REPORTING WHERE
+	// HE ALREADY STOOD, not a distance being asked of navigation. And the query
+	// it fed is a local box, not a range: PImplRecastNavMesh.cpp calls
+	// dtNavMeshQuery::findNearestPoly2D, which searches on X and Y only and then
+	// snaps Z onto the polygon it found. The 200 cm is a half-width in the
+	// horizontal plane and the Z of the request is nearly irrelevant.
+	//
+	// So the plain statement of the failure is: the 200 cm box centred on the
+	// placed point contains no navmesh polygon. Not "too far", not "too low" —
+	// EMPTY. Nothing navigation can do with a single 200 cm box repairs that, and
+	// that is the defect: this function had exactly ONE attempt, and its failure
+	// branch returned. One BeginPlay, one attempt, one empty box, and for the
+	// rest of the night the antagonist is standing on ground no Recast polygon
+	// was ever built for. Every later MoveToLocation is then issued from an
+	// off-navmesh start, where the path following component fails the path
+	// request — SILENTLY, because all four calls in GNThreat (cpp:792, :803, :815
+	// and :833) throw away their EPathFollowingRequestResult. The symptom is
+	// exactly the observed one: threatState=Wander forever, outcome=Timeout, and
+	// no error anywhere, because the only line that could have said why is the one
+	// that was never given a second chance to succeed.
+	//
+	// ---- THE FIX: a ladder, and what a wider rung is allowed to mean ----
+	//
+	// Same idiom as AGNThreat::FindRetreatDestination (GNThreat.cpp:854), which
+	// already walks a ladder of progressively SMALLER requests when a full one
+	// lands on the wrong island. This one walks progressively WIDER ones when a
+	// request found nothing at all. It is not that function and must not become a
+	// second copy of it: FindRetreatDestination is private to GNThreat
+	// (GNThreat.h:301) and answers a different question — "where is a spot to
+	// retreat TO" — while this answers "put the actor I am holding ON the mesh".
+	// GNThreat has no self-placement of its own (zero SetActorLocation /
+	// SetNavAgentLocation calls in the whole file), so this remains the only
+	// implementation of that job, and the only one there has to be.
+	//
+	// The ladder is built FROM ThreatSpawnNavSnapRadius rather than hard-coding
+	// 200, so a level that retunes the authored value gets a proportional
+	// ladder, and rung 0 is still exactly the level author's number.
+	//
+	// A wider rung is NOT a bigger snap radius used to paper over a hole. Two
+	// things keep that honest. First, the engine does not silently clamp the
+	// extent: NavigationSystem.cpp:2194 passes the caller's Extent straight
+	// through (`IsValidExtent(Extent) ? Extent : DefaultQueryExtent`), and
+	// RecastNavMesh.h:1284 touches only Z. So rung 0 still reports rung 0, and
+	// the success line prints WHICH rung landed — a level author reading the log
+	// learns that Grandpa had to be recovered from 15 m away, which is the level
+	// defect this is papering over. Second, a wider rung still returns the
+	// GEOMETRICALLY NEAREST polygon to where he stands, which is the point he
+	// could walk to: if any walkable ground lay between him and the hit,
+	// findNearestPoly2D would have returned that instead. Reachability is
+	// therefore structural, not assumed.
+	const float ExtentLadder[] = { ThreatSpawnNavSnapRadius, ThreatSpawnNavSnapRadius * 3.0f, ThreatSpawnNavSnapRadius * 7.5f };
+	const int32 LadderCount = static_cast<int32>(UE_ARRAY_COUNT(ExtentLadder));
+
 	const FVector Requested = InThreat.GetActorLocation();
 
+	// Unchanged from before, and deliberately so: a level with no nav system at
+	// all keeps the raw authored location rather than being moved to an
+	// arbitrary guess. Only a genuine hit ever replaces it.
 	FVector Projected = Requested;
-	bool bProjected = false;
+	int32 LandedRung = INDEX_NONE;
 
-	if (UNavigationSystemV1* const NavSys = UNavigationSystemV1::GetCurrent(GetWorld()))
+	UNavigationSystemV1* const NavSys = UNavigationSystemV1::GetCurrent(GetWorld());
+	if (NavSys)
 	{
-		FNavLocation Hit;
-		if (NavSys->ProjectPointToNavigation(Requested, Hit, FVector(ThreatSpawnNavSnapRadius)))
+		for (int32 Index = 0; Index < LadderCount; ++Index)
 		{
-			Projected = Hit.Location;
-			bProjected = true;
+			FNavLocation Hit;
+			if (NavSys->ProjectPointToNavigation(Requested, Hit, FVector(ExtentLadder[Index])))
+			{
+				Projected = Hit.Location;
+				LandedRung = Index;
+				break;
+			}
 		}
 	}
 
-	if (!bProjected)
+	if (LandedRung == INDEX_NONE)
 	{
+		// A no-nav-system world and a world whose Recast mesh is empty under
+		// Grandpa are completely different faults and the old line conflated
+		// them into "no navmesh polygon within reach", which is simply false in
+		// the first case. Split, and name the two real causes of the second.
+		const TCHAR* const Reason = NavSys
+			? TEXT("no-polygon-within-max-ladder-extent — the NavMeshBoundsVolume does not cover this point, or the navmesh was never built there")
+			: TEXT("no-UNavigationSystemV1 in this world — nothing can be projected at all");
+
 		UE_LOG(LogGNLog, Warning,
-			TEXT("[GNLog] threat nav projection FAILED threat='%s' requested=(%.0f,%.0f,%.0f) snap_radius=%.0fcm — MoveToLocation will fail from here (no navmesh polygon within reach). GrandpaNightGameMode.cpp ProjectAdoptedThreatOntoNavMesh."),
-			*InThreat.GetName(), Requested.X, Requested.Y, Requested.Z, ThreatSpawnNavSnapRadius);
+			TEXT("[GNLog] threat nav projection FAILED threat='%s' requested=(%.0f,%.0f,%.0f) rungs=(%.0f,%.0f,%.0f)cm reason=%s — Grandpa will stand still for the whole night: MoveToLocation fails from an off-navmesh start and GNThreat discards EPathFollowingRequestResult (cpp:792,803,815,833), so this is the only line that will ever say why. Fix the level's NavMeshBoundsVolume, not this code."),
+			*InThreat.GetName(), Requested.X, Requested.Y, Requested.Z,
+			ExtentLadder[0], ExtentLadder[1], ExtentLadder[2], Reason);
 		return;
 	}
 
-	// Same rule as the spawn branch's: the raw request is used unchanged if the
-	// projection fails, so a level that has no nav system at all is not made
-	// worse by this. And the actor is only MOVED when the projection actually
-	// landed somewhere, because SetActorLocation on an adopted, level-authored
+	// Same rule as before, and the actor is still only MOVED when the projection
+	// actually landed somewhere: SetActorLocation on an adopted, level-authored
 	// actor with an identical target is a needless physics notification.
 	const bool bMoved = !Projected.Equals(Requested);
 	if (bMoved)
@@ -342,9 +419,14 @@ void AGrandpaNightGameMode::ProjectAdoptedThreatOntoNavMesh(AGNThreat& InThreat)
 	}
 
 	UE_LOG(LogGNLog, Log,
-		TEXT("[GNLog] threat nav projection threat='%s' requested=(%.0f,%.0f,%.0f) projected=(%.0f,%.0f,%.0f) moved=%d snap_radius=%.0fcm"),
+		TEXT("[GNLog] threat nav projection threat='%s' requested=(%.0f,%.0f,%.0f) projected=(%.0f,%.0f,%.0f) moved=%d rung=%d searched_extent=%.0fcm travelled=%.0fcm%s"),
 		*InThreat.GetName(), Requested.X, Requested.Y, Requested.Z,
-		Projected.X, Projected.Y, Projected.Z, bMoved ? 1 : 0, ThreatSpawnNavSnapRadius);
+		Projected.X, Projected.Y, Projected.Z, bMoved ? 1 : 0,
+		LandedRung, ExtentLadder[LandedRung], FVector::Dist(Requested, Projected),
+		// rung 0 is the healthy case and says nothing more; any later rung means
+		// the level placed him somewhere navigation does not cover, which the log
+		// must not let the next session rediscover from scratch.
+		LandedRung == 0 ? TEXT("") : TEXT(" RECOVERED_FROM_OFF_MESH — the level placed him off the navmesh"));
 }
 
 void AGrandpaNightGameMode::Tick(float DeltaSeconds)

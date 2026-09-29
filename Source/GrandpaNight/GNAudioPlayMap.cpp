@@ -306,14 +306,43 @@ namespace GNPlayMapPrivate
 		return nullptr;
 	}
 
-	/** The world to play into, or null. Same guard the director uses. */
+	/**
+	 * The world to play into, or null.
+	 *
+	 * NOT the first world context. GEngine->GetWorldContexts() is the engine's
+	 * own registry (Engine.h:3608) and CreateNewWorldContext APPENDS to it, so
+	 * index 0 is the FIRST context this process ever created — in the editor that
+	 * is the editor world, which has no game instance. GetSubsystem on it returns
+	 * null, which is why every beat logged `reason=no-UGNAudioDirector` while the
+	 * mixer was provably up (GrandpaNightGameMode.cpp:196 logs the director as
+	 * resolved, and says so by naming this pattern as the wrong one).
+	 *
+	 * The director is a UGameInstanceSubsystem (GNAudioDirector.h:413), so the only
+	 * context worth returning is one that actually HAS a game instance — which is
+	 * exactly the resolution the working path uses, GetGameInstance() then
+	 * GetSubsystem<> (GrandpaNightGameMode.cpp:176-183). Same loop idiom as
+	 * GNSpatialDownmix.cpp:719. FWorldContext::World() is Engine.h:478,
+	 * UWorld::GetGameInstance() is World.h:4386.
+	 *
+	 * First match wins. Correct for this project, which is single-player; under
+	 * multi-client PIE there is more than one valid answer and this stays
+	 * arbitrary rather than wrong.
+	 */
 	UWorld* ResolveWorld()
 	{
 		if (IsRunningDedicatedServer() || !GEngine)
 		{
 			return nullptr;
 		}
-		return GEngine->GetWorldContexts().Num() ? GEngine->GetWorldContexts()[0].World() : nullptr;
+		for (const FWorldContext& Context : GEngine->GetWorldContexts())
+		{
+			UWorld* const World = Context.World();
+			if (World != nullptr && World->GetGameInstance() != nullptr)
+			{
+				return World;
+			}
+		}
+		return nullptr;
 	}
 
 	UGNAudioDirector* ResolveDirector()

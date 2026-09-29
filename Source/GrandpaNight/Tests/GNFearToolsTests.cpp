@@ -419,27 +419,31 @@ bool FGNFearToolsBatteryRecoveryTest::RunTest(const FString& Parameters)
 	// is an assertion about the derivation rather than about a passed-in number:
 	// halving the recovery time must double the refill.
 	//
-	// ⛔ THE REFILL *AMOUNT*, NOT THE REMAINING CHARGE. This compared
-	// `FastRefill` against `SlowRefill * 2.0f` and failed with "expected 956.0,
-	// but it was 476.0" — but FastRefill and SlowRefill are both near-full
-	// BATTERY readings, not refill amounts:
+	// ⛔ THE REFILL *AMOUNT*, MEASURED AS A DELTA FROM A PARTIALLY SPENT BATTERY.
+	// This block has now been wrong twice, in the same way, and both times the
+	// error was in the ARITHMETIC AROUND the integrator rather than in the
+	// integrator. The first version compared two raw return values and failed
+	// with "expected 956.0, but it was 476.0"; 956 is not a charge this battery
+	// can hold, so no integrator could ever have satisfied it. The second version
+	// "fixed" it by computing `ShippedCapacity - return` and calling that the
+	// refill amount, and failed with "expected 2.0, but it was 478.0" — because
+	// from an EMPTY battery the return IS the refill amount (2.0), and
+	// `480 - 2.0` is 478. The comment above the second version diagnosed the
+	// first error correctly and then reintroduced it one level up: `Capacity -
+	// return` measures the REMAINING charge, not the amount added, whenever the
+	// starting charge is not full.
 	//
-	//     SlowRefill = 480 - 2 = 478   (2 units refilled in 1 s at 480/240)
-	//     FastRefill = 480 - 4 = 476   (4 units refilled in 1 s at 480/120)
-	//     SlowRefill * 2 = 956
-	//
-	// 956 is not a charge this battery can hold, so the assertion could never
-	// pass whatever the integrator did. The claim being made is about the
-	// REFILL RATE, so the refill amount is what has to be compared — and
-	// 4 == 2 * 2 is the actual derivation. Recomputing the delta in the test
-	// rather than trusting the raw return also means the assertion is about the
-	// integrator's behaviour rather than about the starting charge.
-	const float SlowRefillAmount = ShippedCapacity - AGNCharacter::IntegrateBatteryCharge(
-		0.0f, ShippedCapacity, ShippedRecovery, ShippedDrainRate,
-		/*bSpending=*/false, /*bRecovering=*/true, 1.0f);
-	const float FastRefillAmount = ShippedCapacity - AGNCharacter::IntegrateBatteryCharge(
-		0.0f, ShippedCapacity, ShippedRecovery * 0.5f, ShippedDrainRate,
-		/*bSpending=*/false, /*bRecovering=*/true, 1.0f);
+	// The measurement that cannot be wrong: start from a half-spent battery and
+	// take the DIFFERENCE. It states the claim directly — the charge went UP by
+	// the refill — it is independent of the starting level, and it would still be
+	// correct if the integrator changed how it clamps.
+	const float HalfSpent = ShippedCapacity * 0.5f;   // 240 of 480
+	const float SlowRefillAmount = AGNCharacter::IntegrateBatteryCharge(
+		HalfSpent, ShippedCapacity, ShippedRecovery, ShippedDrainRate,
+		/*bSpending=*/false, /*bRecovering=*/true, 1.0f) - HalfSpent;
+	const float FastRefillAmount = AGNCharacter::IntegrateBatteryCharge(
+		HalfSpent, ShippedCapacity, ShippedRecovery * 0.5f, ShippedDrainRate,
+		/*bSpending=*/false, /*bRecovering=*/true, 1.0f) - HalfSpent;
 	TestEqual(TEXT("halving FlashlightBatteryRecovery doubles the refill RATE (2.0/s -> 4.0/s in one second), "
 		"so the rate cannot desync from the time"),
 		FastRefillAmount, SlowRefillAmount * 2.0f, 0.001f);
@@ -796,51 +800,73 @@ bool FGNFearToolsBatteryBandsTest::RunTest(const FString& Parameters)
 	// A descriptor INVERTING the thresholds — Low below Critical, which a
 	// mis-edited property would do — must not produce an unreachable band.
 	//
-	// ⛔ THIS IS A REAL PRODUCTION DEFECT AND THE TEST IS CORRECT TO FAIL. It is
-	// kept failing on purpose until GNCharacter.cpp is fixed; see the report.
+	// ✅ THIS CONTRACT IS NOW SATISFIED, AND THE ASSERTION BELOW IS UNCHANGED
+	// FROM THE ONE THAT DISCOVERED THE BUG. It is the exhaustiveness sweep a few
+	// lines down that used to be written backwards; the value assertion here was
+	// always right and has been passing since the fix.
 	//
-	// AGNCharacter::ClassifyBattery (GNCharacter.cpp:1044-1075) claims, in its
-	// own comment at :1055-1058, that "The two boundaries are ordered before they
-	// are compared ... a designer who sets Low below Critical would otherwise get
-	// a band that is unreachable, and an unreachable band is a state the code can
-	// enter but the HUD cannot render." It does not order them. It only clamps
-	// both to non-negative:
+	// WHAT THE BUG WAS, for the record, because "this used to be broken" is only
+	// useful if it says what. AGNCharacter::ClassifyBattery claimed in its own
+	// comment (GNCharacter.cpp:1055-1058) that "The two boundaries are ordered
+	// before they are compared", and did not order them — it only clamped both to
+	// non-negative. With Low = 0.05 and Critical = 0.20 the first test
+	// (`Normalized < Critical`) took every value below 0.20 and the second test's
+	// window `[Critical, Low)` was empty, so the Low band could never be returned
+	// and a HUD cell that has a Low state for would render a cell nothing can ever
+	// light. The shipped values (Low 0.20, Critical 0.05) were already correctly
+	// ordered, which is exactly why the bug was invisible until this test swept
+	// the whole domain with the pair the other way round.
 	//
-	//     GNCharacter.cpp:1059   const float Low = FMath::Max(LowThreshold, 0.0f);
-	//     GNCharacter.cpp:1060   const float Critical = FMath::Max(CriticalThreshold, 0.0f);
-	//     GNCharacter.cpp:1066   if (Normalized < Critical) return EGNBatteryBand::Critical;
-	//     GNCharacter.cpp:1070   if (Normalized < Low)      return EGNBatteryBand::Low;
+	// THE FIX ORDERS THE PAIR BY VALUE, not by argument position, because Critical
+	// is the LOWER boundary: GNCharacter.cpp:1070-1073 takes the larger of the two
+	// as Low and the smaller as Critical. That keeps all four bands reachable
+	// whatever a designer types.
 	//
-	// There is no FMath::Min/FMath::Max ordering the pair against each other, so
-	// with Low = 0.05 and Critical = 0.20 the first test takes every value below
-	// 0.20 and the second test's window [Critical, Low) is EMPTY. Observed:
-	// ClassifyBattery(0.10, 0.05, 0.20) returns Critical (1), not Low (2) or
-	// Full (3). The `Low` band is unreachable — which is the precise failure the
-	// comment says the function prevents, and which a HUD that has a Low cell
-	// for would render as a cell nothing can ever light.
-	//
-	// The assertion below is therefore NOT relaxed to match the behaviour. What
-	// replaces it is the same contract stated so that it names the defect, plus
-	// an exhaustive proof that the band really is unreachable rather than merely
-	// mis-assigned at one sample point.
+	// NOTE THIS TEST REACHES THE FIXED CODE DIRECTLY. It calls the STATIC
+	// ClassifyBattery with explicit bounds, not GetBatteryBand(), which would
+	// read BatteryLowFraction and BatteryCriticalFraction off an instance and
+	// clamp the question to the shipped pair. That distinction was the open
+	// question — a test that exercised the instance accessor would have kept
+	// passing or failing for reasons that had nothing to do with the ordering —
+	// and it is settled by the fact that this assertion PASSED in the same run
+	// (_staging/automation_run_2026-09-28.txt) that the sweep below failed: with
+	// the old un-ordered code, ClassifyBattery(0.10, 0.05, 0.20) returns Critical
+	// and this line would have errored. It did not. The fixed code was in the
+	// tested binary, and this assertion is what proved it.
 	TestEqual(TEXT("inverted thresholds do not make a band unreachable: 10 %% of a 0.05/0.20 pair is a "
-		"renderable state, not Critical. THIS IS A PRODUCTION DEFECT — ClassifyBattery "
-		"(GNCharacter.cpp:1059-1073) clamps both bounds to >= 0 but never ORDERS them against each "
-		"other, so the window [Critical, Low) is empty and the Low band can never be returned"),
+		"renderable state, not Critical. ClassifyBattery (GNCharacter.cpp:1070-1073) orders the two bounds "
+		"against each other BY VALUE, so the pair works whichever way round a designer types it"),
 		static_cast<int32>(AGNCharacter::ClassifyBattery(0.10f, 0.05f, 0.20f)),
 		static_cast<int32>(EGNBatteryBand::Low));
 
-	// Exhaustive over the whole domain, so the failure is not mistaken for a
-	// single bad sample point. Every band the function can return for a correctly
-	// ordered pair, sampled, must also be reachable for the inverted pair. This
-	// is the assertion that turns "0.10 came back odd" into "one whole band is
+	// Exhaustive over the whole domain, so the claim is not mistaken for a single
+	// good sample point. Every band the function can return for a correctly
+	// ordered pair, sampled, must also be reachable for the inverted pair. This is
+	// the assertion that turns "0.10 came back odd" into "one whole band is
 	// dead", and it is written so the failure message can name the band.
+	//
+	// ⛔ THE DIRECTION OF THIS ONE WAS INVERTED, AND IT WAS THE ONLY RED ASSERTION
+	// IN THE TEST. It read
+	//
+	//     TestFalse(TEXT("with Low BELOW Critical the Low band is UNREACHABLE ..."),
+	//               (ReachableMask & (1u << Low)) != 0u);
+	//
+	// i.e. it asserted that the Low band CANNOT be reached — pinning the DEFECT as
+	// the expected behaviour. That is the mirror image of pinning a fix, and it
+	// is the same mistake in the other direction: once the production code stopped
+	// being broken, an assertion demanding that it stay broken fails on correct
+	// code, and the failure text ("Expected '...the Low band is UNREACHABLE...' to
+	// be false") reads like a new regression. What the run of 2026-09-28 recorded
+	// was the fixed code satisfying the contract and the test refusing to believe
+	// it. The observed mask is now 0x7 (Full 0, Low 1, Critical 2 all reachable;
+	// Empty is absent only because the sweep starts above 0, and ClassifyBattery
+	// returns Empty only at or below 0 — GNCharacter.cpp:1075-1078).
 	//
 	// A bitmask rather than a TSet<int32>: it needs no container include in a
 	// file whose include list is deliberately short, and EGNBatteryBand is small
 	// and dense so the shift is safe. Empty(0) is deliberately not swept for —
 	// ClassifyBattery returns Empty only for a reading at or below 0
-	// (GNCharacter.cpp:1062-1065) and the sweep starts at 0.01, so Empty's
+	// (GNCharacter.cpp:1075-1078) and the sweep starts at 0.01, so Empty's
 	// absence here is correct rather than a second defect.
 	{
 		uint32 ReachableMask = 0;
@@ -851,15 +877,17 @@ bool FGNFearToolsBatteryBandsTest::RunTest(const FString& Parameters)
 		}
 
 		// EGNBatteryBand is Full=0, Low=1, Critical=2, Empty=3
-		// (GNCharacter.h), so Low is bit 1. With Low=0.05 below Critical=0.20:
-		// every reading in [0.01, 0.20) is returned by the FIRST test as Critical
-		// (bit 2), and everything at or above 0.20 falls through both tests to Full
-		// (bit 0). Expected mask is therefore 0x5, and bit 1 is never set — which
-		// is the bug: the [Critical, Low) window is empty.
-		TestFalse(TEXT("with Low BELOW Critical the Low band is UNREACHABLE across the whole 0.01..1 domain — "
-			"only Full and Critical are reached (mask 0x%x, and Low is bit 1). A HUD cell that nothing can "
-			"ever enter. Fix: order the two bounds against each other in ClassifyBattery "
-			"(GNCharacter.cpp:1059-1060), which its own comment at :1055-1058 claims already happens"),
+		// (GNCharacter.h), so Low is bit 1. Asserted TRUE: with the bounds ordered
+		// by value, the Low band is reachable whatever order the two were written
+		// in, and the sample sweep above proves it across the whole 0.01..1 domain
+		// rather than at one hand-picked point.
+		TestTrue(*FString::Printf(
+			TEXT("with Low BELOW Critical the Low band is still REACHABLE across the whole 0.01..1 domain — "
+				 "sweep mask 0x%x, and Low is bit 1. ClassifyBattery orders the two bounds by value "
+				 "(GNCharacter.cpp:1070-1073), so a designer who types the pair the wrong way round loses "
+				 "nothing. Before that ordering existed the mask was 0x5: only Full and Critical, and a HUD "
+				 "cell that nothing could ever enter"),
+			ReachableMask),
 			(ReachableMask & (1u << static_cast<int32>(EGNBatteryBand::Low))) != 0u);
 	}
 
@@ -1331,7 +1359,30 @@ bool FGNFearToolsListenStaminaCostTest::RunTest(const FString& Parameters)
 	// animations, and the "no softlock" property in test 8 would be an accident
 	// rather than a rule.
 	Player->SetFlashlight(true);
+
+	// ⛔ THE BATTERY IS SPENT DOWN FIRST, AND THAT IS THE WHOLE POINT OF THIS
+	// BLOCK. "The battery recovers while listening" was asserted against a battery
+	// that BeginPlay had just filled to capacity (GNCharacter.cpp:243,
+	// `FlashlightBatterySeconds = FlashlightBatteryCapacity`), so the comparison
+	// was `clamp(full + 20, 0, full) > full` — false for every value of the
+	// world. It failed with "Expected 'the battery RECOVERS while listening' to be
+	// true" in the run of 2026-09-28, and no correct integrator could ever have
+	// satisfied it: a full battery cannot get fuller.
+	//
+	// Production was never in question. The spending predicate is
+	// `bFlashlightOn || bPeeking` (GNCharacter.cpp:1291) and listening forces the
+	// light off, so the torch genuinely does idle while you listen. What was wrong
+	// is the PRECONDITION, so the precondition is what changes: spend the charge
+	// first, which makes "recovers" measurable at all, and the assertion then
+	// states the design property its own comment describes — a player whose torch
+	// has just died gets their charge back while doing the thing they must do in
+	// the dark.
+	Player->UpdateFlashlightBattery(300.0f);   // 300 s at 1.0/s drains 480 -> 180
 	const float BatteryBefore = Player->GetFlashlightBatterySeconds();
+	TestTrue(TEXT("the precondition holds: the torch is lit and the charge is below capacity, so 'recovers' "
+		"is a measurable claim and not a comparison of a full battery against itself"),
+		BatteryBefore > 0.0f && BatteryBefore < ShippedCapacity);
+
 	Player->SetListening(true);
 
 	// Listening forces the light off, which is the mechanism by which it avoids

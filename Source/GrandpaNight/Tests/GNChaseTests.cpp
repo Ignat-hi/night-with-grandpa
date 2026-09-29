@@ -244,101 +244,116 @@ namespace GNChaseTestPrivate
 	}
 
 	/**
-	 * ⛔ THE CHASE BEAT TABLE IS INDEXED OFF BY ONE. THIS IS A REAL PRODUCTION
-	 * DEFECT, IT AFFECTS THREE TESTS IN THIS FILE, AND THE ASSERTIONS ARE KEPT
-	 * FAILING ON PURPOSE.
+	 * ⛔ THE BEAT-TABLE CONTRACT IS A ROUND TRIP, NOT A DESCRIPTION OF A FIXED
+	 * BUG. This helper used to be named ExpectBeatTableIsIndexedByOrdinal and its
+	 * body was `Test.AddError(BeatTableOffByOneReport(...))` — an UNCONDITIONAL
+	 * error, so every test that called it failed no matter what the code did. It
+	 * was pinning a real production defect (FindChaseBeatRule indexed the table
+	 * by the enum ORDINAL while the None sentinel occupies ordinal 0), that
+	 * defect is fixed (GrandpaNightGameMode.cpp:700 indexes with
+	 * `static_cast<int32>(Beat) - 1`, and CheckChaseTriggers maps row N to enum
+	 * N+1 at :769), and the assertion was rewritten rather than deleted.
 	 *
-	 * EGNChaseBeat (GrandpaNightGameMode.h:74-78) is
+	 * WHY IT WAS REWRITTEN RATHER THAN DELETED, because the reasoning generalises.
+	 * A test whose failure text describes a bug that no longer exists is worse
+	 * than no test at all: it fails on green code, so the next reader concludes
+	 * the fix did not land, goes and re-applies it, and re-breaks the thing. It
+	 * also cannot be "just deleted to go green", because the contract it was
+	 * standing on — row N must name the beat that reads row N — is real, and the
+	 * exact class of mistake (a sentinel enumerator in an index-based mapping) is
+	 * easy to reintroduce by adding a fourth beat.
 	 *
-	 *     None = 0,  YardSprint = 1,  TowerClimb = 2
+	 * So the claim is now the OBSERVABLE contract, in both directions:
 	 *
-	 * — three enumerators, so the two real beats have ORDINALS 1 and 2. The
-	 * constructor fills two rows, YardSprint first (GrandpaNightGameMode.cpp:119-140):
+	 *   1. every row N has an enumerator that names it, and that enumerator
+	 *      resolves back to row N — no shifted reads, no nullptr for a row the
+	 *      table actually has;
+	 *   2. every REAL enumerator resolves to a row, so a level that trims the
+	 *      table gets nullptr for the beats it no longer has rather than a
+	 *      neighbour's rule;
+	 *   3. EGNChaseBeat::None names NO row. It is a sentinel, not a beat, and a
+	 *      sentinel that indexes a table is how this whole family of bug starts.
 	 *
-	 *     ChaseBeatRules.SetNum(2);
-	 *     FGNChaseBeatRule& Yard  = ChaseBeatRules[0];   // trigger 1.0h, Charge, pool 6
-	 *     FGNChaseBeatRule& Tower = ChaseBeatRules[1];   // trigger 3.0h, Stalk,  pool 8
-	 *
-	 * and FindChaseBeatRule uses the beat's ordinal as the row index
-	 * (GrandpaNightGameMode.cpp:676-677):
-	 *
-	 *     const int32 Index = static_cast<int32>(Beat);
-	 *     return ChaseBeatRules.IsValidIndex(Index) ? &ChaseBeatRules[Index] : nullptr;
-	 *
-	 * So the two schemes disagree by exactly the width of the None enumerator:
-	 *
-	 *     FindChaseBeatRule(YardSprint = 1)  ->  ChaseBeatRules[1]  ==  the TOWER row
-	 *     FindChaseBeatRule(TowerClimb = 2)  ->  IsValidIndex(2) on a 2-row array
-	 *                                             ->  nullptr
-	 *
-	 * The comment above FindChaseBeatRule says "The index is the beat's ordinal,
-	 * which is a coincidence of the two default rows and is NOT relied on" — but
-	 * it IS relied on, and the coincidence does not hold, precisely because None
-	 * occupies ordinal 0.
-	 *
-	 * WHAT THAT DOES TO THE GAME, which is the part that matters:
-	 *   * CHASE_1 can never open. At the 1.0 h trigger CheckChaseTriggers looks up
-	 *     YardSprint, gets the Tower row, sees TriggerGameHour 3.0 > 1.0, and
-	 *     skips the beat. The run log shows exactly this:
-	 *         [GNLog] chase start beat=None           trigger=clock-1.00h ...
-	 *         [GNLog] chase start beat=CHASE_1_YardSprint trigger=clock-3.00h ...
-	 *     The beat that fires at 3.0 h is named CHASE_1 and is carrying the CHASE_2
-	 *     rule: 26 s, Stalk, an 8 s stamina pool and a 2400 cm VERTICAL escape gate
-	 *     in a yard with no ladder.
-	 *   * CHASE_2 can never open at all, because its rule lookup returns nullptr.
-	 *   * The only surviving chase is a yard sprint running the tower's numbers.
-	 *
-	 * THE FIX IS NOT IN THIS FILE and is not in any file this change set may
-	 * touch. Either drop the None enumerator from the indexing (index by
-	 * ordinal - 1, or add a `RowIndex` to FGNChaseBeatRule), or reorder the enum so
-	 * the beats are 0 and 1. This helper exists so that all three affected tests
-	 * report the SAME root cause instead of three unrelated-looking symptoms
-	 * ("CHASE_2 has a rule row is null", "declared pool is 6 s but it was 8",
-	 * "escape gate is 6000 cm but it was 0"), none of which names the bug.
+	 * The round trip is asserted by comparing POINTERS — &ChaseBeatRules[N] — and
+	 * not by comparing a field, because a field comparison cannot distinguish
+	 * "the right row" from "a row that happens to agree on that one value". That
+	 * distinction was the whole content of the old bug: the yard's lookup
+	 * returned the tower row, and the tower row is what a lazy test would have
+	 * accepted.
 	 */
-	static FString BeatTableOffByOneReport(const AGrandpaNightGameMode& GameMode)
+	static void ExpectBeatTableRoundTrips(FAutomationTestBase& Test, const AGrandpaNightGameMode& GameMode)
 	{
-		return FString::Printf(
-			TEXT("CHASE BEAT TABLE IS OFF BY ONE (production defect, GrandpaNightGameMode.cpp:676-677). ")
-			TEXT("EGNChaseBeat has three enumerators (None=0, YardSprint=1, TowerClimb=2) but ")
-			TEXT("ChaseBeatRules has two rows written at [0]=CHASE_1 and [1]=CHASE_2, and ")
-			TEXT("FindChaseBeatRule uses the ordinal as the index. So YardSprint(1) reads the CHASE_2 row ")
-			TEXT("and TowerClimb(2) is out of range and returns null. Observed: table has %d rows, ")
-			TEXT("YardSprint resolves to the row with trigger %.2fh / %s / pool %.1fs, TowerClimb resolves to %s. ")
-			TEXT("Effect: CHASE_1 never opens (its 1.0h trigger reads a 3.0h rule and skips) and CHASE_2 ")
-			TEXT("never opens at all. Fix: index the table by ordinal minus the None enumerator, or give ")
-			TEXT("FGNChaseBeatRule an explicit row index."),
-			GameMode.ChaseBeatRules.Num(),
-			GameMode.ChaseBeatRules.IsValidIndex(1) ? GameMode.ChaseBeatRules[1].TriggerGameHour : -1.0f,
-			GameMode.ChaseBeatRules.IsValidIndex(1)
-				? (GameMode.ChaseBeatRules[1].ExpectedThreatState == EGNThreatState::Charge ? TEXT("Charge") : TEXT("Stalk"))
-				: TEXT("<none>"),
-			GameMode.ChaseBeatRules.IsValidIndex(1) ? GameMode.ChaseBeatRules[1].StaminaPoolSeconds : -1.0f,
-			GameMode.FindChaseBeatRule(EGNChaseBeat::TowerClimb) == nullptr ? TEXT("NULL") : TEXT("a row"));
-	}
+		// The enumerator window a row can be named by. EGNChaseBeat is
+		// None=0, YardSprint=1, TowerClimb=2, so rows map to values 1..2 and
+		// CheckChaseTriggers refuses anything outside it (GrandpaNightGameMode.cpp
+		// :770, which marks the row fired and logs "reason=no-enumerator").
+		const int32 FirstRealBeat = static_cast<int32>(EGNChaseBeat::YardSprint);
+		const int32 LastRealBeat = static_cast<int32>(EGNChaseBeat::TowerClimb);
 
-	/**
-	 * Asserts the ordinal-indexing invariant directly, so the failure names the
-	 * BUG rather than a symptom of it. Deliberately separate from the per-beat
-	 * assertions that follow: those describe what the design wants, this one
-	 * describes what the lookup does, and conflating them is how a swapped table
-	 * survives review.
-	 */
-	static void ExpectBeatTableIsIndexedByOrdinal(FAutomationTestBase& Test, const AGrandpaNightGameMode& GameMode)
-	{
-		Test.AddError(*BeatTableOffByOneReport(GameMode));
+		// (3) The sentinel, asserted first and separately. If this ever fails, every
+		// round-trip failure below is a consequence of it, and reading them in this
+		// order saves the next reader from diagnosing them one at a time.
+		Test.TestNull(TEXT("EGNChaseBeat::None names no rule row — it is a sentinel, and a sentinel that "
+			"indexes the table is how a row can ever be read by the wrong beat"),
+			GameMode.FindChaseBeatRule(EGNChaseBeat::None));
 
-		// The invariant, stated as arithmetic so the failure is self-evident: the
-		// row index of a beat must be its ordinal minus the number of enumerators
-		// below the first real beat, and there must be a row for every real beat.
-		Test.TestEqual(TEXT("the beat table has one row per REAL beat (None is not a beat and must not consume a row)"),
-			GameMode.ChaseBeatRules.Num(),
-			static_cast<int32>(EGNChaseBeat::TowerClimb) - static_cast<int32>(EGNChaseBeat::YardSprint) + 1);
+		// (1) Row -> enumerator -> the SAME row.
+		for (int32 Row = 0; Row < GameMode.ChaseBeatRules.Num(); ++Row)
+		{
+			const int32 BeatValue = Row + 1;
+			if (BeatValue < FirstRealBeat || BeatValue > LastRealBeat)
+			{
+				// A table longer than the enum. CheckChaseTriggers already refuses
+				// such a row and marks it fired (GrandpaNightGameMode.cpp:770-779), so
+				// there is no beat to round-trip and saying so is the whole claim.
+				Test.AddError(*FString::Printf(
+					TEXT("row %d of ChaseBeatRules has no enumerator to name it: rows map to enum values %d..%d "
+						 "because EGNChaseBeat::None occupies 0, and this table has %d rows. The runtime "
+						 "refuses this row and marks it fired (GrandpaNightGameMode.cpp:770-779), so the "
+						 "beat is silently lost for the whole night. Add the enumerator to EGNChaseBeat, or "
+						 "drop the row."),
+					Row, FirstRealBeat, LastRealBeat, GameMode.ChaseBeatRules.Num()));
+				continue;
+			}
 
-		Test.TestNotNull(TEXT("CHASE_1 resolves to a rule row through the same accessor the runtime uses"),
-			GameMode.FindChaseBeatRule(EGNChaseBeat::YardSprint));
-		Test.TestNotNull(TEXT("CHASE_2 resolves to a rule row — it currently cannot, and this is why CHASE_2 never fires"),
-			GameMode.FindChaseBeatRule(EGNChaseBeat::TowerClimb));
+			const EGNChaseBeat Beat = static_cast<EGNChaseBeat>(BeatValue);
+			const FGNChaseBeatRule* const Resolved = GameMode.FindChaseBeatRule(Beat);
+
+			Test.TestTrue(*FString::Printf(
+				TEXT("row %d of ChaseBeatRules round-trips: the beat CheckChaseTriggers opens for it "
+					 "(%s) resolves back to THAT row, not to a neighbour"),
+				Row, AGrandpaNightGameMode::GNChaseBeatName(Beat)),
+				Resolved == &GameMode.ChaseBeatRules[Row]);
+
+			// The beat that resolved must be the one the row is WRITTEN for. Read
+			// back off the beat the runtime reported rather than off the row, so a
+			// shifted read is reported as the shifted beat it actually is.
+			if (Resolved != nullptr)
+			{
+				Test.TestEqual(*FString::Printf(
+						TEXT("and the row it resolves to is the one whose trigger hour and escape gate agree "
+							 "with what %s is supposed to be (row 0 is the yard at 1.0h / 6000 cm radial, "
+							 "row 1 is the tower at 3.0h / 2400 cm vertical)"),
+						AGrandpaNightGameMode::GNChaseBeatName(Beat)),
+					Resolved->TriggerGameHour, GameMode.ChaseBeatRules[Row].TriggerGameHour, 0.0f);
+			}
+		}
+
+		// (2) Enumerator -> row, for every real beat, and the count of rows per beat
+		// so a table with a row for nothing is visible.
+		Test.TestEqual(TEXT("the beat table has one row per REAL beat (None is not a beat and must not "
+			"consume a row, and must not leave one beat without one either)"),
+			GameMode.ChaseBeatRules.Num(), LastRealBeat - FirstRealBeat + 1);
+
+		for (int32 BeatValue = FirstRealBeat; BeatValue <= LastRealBeat; ++BeatValue)
+		{
+			const EGNChaseBeat Beat = static_cast<EGNChaseBeat>(BeatValue);
+			Test.TestNotNull(
+				*FString::Printf(TEXT("%s resolves to a rule row through the same accessor the runtime "
+									  "uses — a null here means the beat can never be opened"),
+					AGrandpaNightGameMode::GNChaseBeatName(Beat)),
+				GameMode.FindChaseBeatRule(Beat));
+		}
 	}
 
 	/**
@@ -929,22 +944,23 @@ bool FGNChaseBeatsAreDistinctTest::RunTest(const FString& Parameters)
 	// the runtime does. That is what stops the test asserting against a fiction:
 	// a row that only exists at index 1 is the row StartChaseBeat will read.
 	//
-	// ⛔ THE ORDINAL-INDEXING INVARIANT IS ASSERTED FIRST AND SEPARATELY, so the
-	// failure below names the production bug rather than a symptom of it. Today
-	// Tower is null and this test used to report only that; a reader would go
-	// looking for a missing data row. It is not a missing row — the table is
-	// complete. FindChaseBeatRule indexes it by the beat's ORDINAL, and
-	// EGNChaseBeat has a None enumerator at 0, so every lookup is one row late.
-	// See BeatTableOffByOneReport for the full derivation and the gameplay
-	// consequence. The per-beat assertions below are left exactly as they are:
-	// they state what the design wants, and they are right to keep failing.
-	GNChaseTestPrivate::ExpectBeatTableIsIndexedByOrdinal(*this, *GameMode);
+	// THE TABLE CONTRACT IS ASSERTED FIRST AND SEPARATELY, as a round trip rather
+	// than as a description: every row must be named by a beat that resolves back
+	// to that same row, and the None sentinel must name nothing at all. This is
+	// stated as a contract rather than as the ordinal-indexing bug it used to pin
+	// because that bug is fixed (GrandpaNightGameMode.cpp:700 indexes with
+	// `static_cast<int32>(Beat) - 1`), and a failure message naming a fixed defect
+	// sends the next reader to re-apply it. See ExpectBeatTableRoundTrips.
+	//
+	// The per-beat assertions below are then free to state what the DESIGN wants
+	// — CHASE_1 is a 1.0 h Charge with a 6 s pool, CHASE_2 a 3.0 h Stalk — without
+	// each of them doubling as an index-integrity check.
+	GNChaseTestPrivate::ExpectBeatTableRoundTrips(*this, *GameMode);
 
 	const FGNChaseBeatRule* Yard = GameMode->FindChaseBeatRule(EGNChaseBeat::YardSprint);
 	const FGNChaseBeatRule* Tower = GameMode->FindChaseBeatRule(EGNChaseBeat::TowerClimb);
 	TestNotNull(TEXT("CHASE_1 has a rule row"), Yard);
-	TestNotNull(TEXT("CHASE_2 has a rule row — null because the table is indexed by ordinal and TowerClimb is 2 "
-		"on a 2-row table; see BeatTableOffByOneReport"), Tower);
+	TestNotNull(TEXT("CHASE_2 has a rule row"), Tower);
 	if (Yard == nullptr || Tower == nullptr)
 	{
 		return false;
@@ -1149,17 +1165,17 @@ bool FGNChaseDrainPlanArithmeticTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// Same production defect as in CHASE_1AndCHASE_2AreDistinctBeats, asserted
-	// separately here so that BOTH tests name the root cause instead of one
-	// naming it and the other reporting a bare null. See
-	// BeatTableOffByOneReport in this file.
-	GNChaseTestPrivate::ExpectBeatTableIsIndexedByOrdinal(*this, *GameMode);
+	// The table contract, asserted separately here as well so that this test also
+	// names it. The three affected tests calling one shared helper is deliberate:
+	// a contract that is only checked in one of them is one rename away from gone.
+	// See ExpectBeatTableRoundTrips for why this is a round trip and not a
+	// description of the ordinal-indexing bug it replaces.
+	GNChaseTestPrivate::ExpectBeatTableRoundTrips(*this, *GameMode);
 
 	const FGNChaseBeatRule* Yard = GameMode->FindChaseBeatRule(EGNChaseBeat::YardSprint);
 	const FGNChaseBeatRule* Tower = GameMode->FindChaseBeatRule(EGNChaseBeat::TowerClimb);
 	TestNotNull(TEXT("CHASE_1 has a rule row"), Yard);
-	TestNotNull(TEXT("CHASE_2 has a rule row — null because the table is indexed by ordinal and TowerClimb is 2 "
-		"on a 2-row table; see BeatTableOffByOneReport"), Tower);
+	TestNotNull(TEXT("CHASE_2 has a rule row"), Tower);
 	if (Yard == nullptr || Tower == nullptr)
 	{
 		return false;
@@ -1497,22 +1513,64 @@ bool FGNChaseExhaustionBlocksSprintTest::RunTest(const FString& Parameters)
 	Character->SetChaseGateOpen(true);
 	Character->SetSprintHeld(true);
 
-	// Run the pool dry: 8 s of ticks against a 6 s pool. Six seconds to empty,
-	// then two seconds of recovery, which at 6/12 = 0.5 per second leaves 1.0 s
-	// in the tank. That is deliberately just under the 2.1 s resume line, so the
-	// assertion below is a real boundary rather than a comfortable margin.
+	// Run the pool dry, and watch the tank the whole way.
+	//
+	// ⛔ THE ZERO CLAMP IS NOW ASSERTED AS A MINIMUM OVER EVERY FRAME OF THE
+	// DRAIN, NOT AS A SINGLE POINT AT THE END OF IT. It used to be asserted after
+	// 80 fixed ticks, against 0.0 with a 0.001 tolerance, and failed with
+	// "expected 0.000000, but it was 0.950000". The comment six lines above it
+	// already said the pool is NOT zero at that point — "two seconds of recovery,
+	// which at 6/12 = 0.5 per second leaves 1.0 s in the tank" — so the assertion
+	// contradicted its own derivation by fourteen lines, and no correct
+	// implementation could have satisfied both.
+	//
+	// A single point would be fragile in the other direction: 60 ticks of 0.1f
+	// accumulate to 5.9999968 rather than 6.0, so "exactly 60 ticks" is not
+	// reliably "the frame the pool emptied", and the order of the drain and the
+	// recovery inside UpdateSprint decides whether the engaging frame reads 0.0 or
+	// 0.05. The property being claimed is not "the pool was zero on one
+	// particular tick" — it is "the pool never went NEGATIVE, on any tick, while it
+	// ran dry", and a running minimum is what states that. It is also a STRONGER
+	// claim than the one it replaces: one sample can miss a negative excursion,
+	// sixty cannot.
 	const float Step = 0.1f;
-	for (int32 StepIndex = 0; StepIndex < 80; ++StepIndex)
+	float MinimumPoolDuringDrain = TNumericLimits<float>::Max();
+	int32 FramesToExhaust = 0;
+	while (!Character->IsStaminaExhausted() && FramesToExhaust < 200)
+	{
+		FGNCharacterTestAccessor::Tick(*Character, Step);
+		MinimumPoolDuringDrain = FMath::Min(MinimumPoolDuringDrain, Character->GetSprintStaminaSeconds());
+		++FramesToExhaust;
+	}
+
+	TestGreaterThan(TEXT("the pool empties in a finite number of frames and the exhaustion latch engages"),
+		static_cast<float>(FramesToExhaust), 0.0f);
+	TestTrue(TEXT("and it emptied at roughly the authored pool length (6 s of a 6 s pool at 1.0/s per "
+		"second), so the loop above is draining the pool and not failing fast"),
+		FMath::Abs(static_cast<float>(FramesToExhaust) * Step - Pool) <= 0.5f);
+	TestFalse(TEXT("sprint is refused once exhausted"), Character->IsChaseSprintActive());
+	// THE CLAMP. Asserted over the whole drain rather than on one frame, because a
+	// clamp that allows a negative pool is invisible one frame later: recovery
+	// pulls the negative value back up and a single-point check passes on broken
+	// code.
+	TestTrue(TEXT("the pool reached zero on the way down"),
+		MinimumPoolDuringDrain <= 0.001f);
+	TestTrue(TEXT("and was never negative on ANY frame of the drain — the guarantee the clamp exists for, "
+		"and the one a single end-of-run sample could not have caught"),
+		MinimumPoolDuringDrain >= 0.0f);
+	TestEqual(TEXT("and MaxWalkSpeed has fallen back to the walk speed, not stayed at the sprint speed"),
+		Character->GetCharacterMovement()->MaxWalkSpeed, Character->GetWalkSpeed());
+
+	// Two seconds of recovery, during which the latch holds and the pool refills:
+	// at 6/12 = 0.5 per second that is about 1.0 s in the tank, which is
+	// deliberately just under the 2.1 s resume line.
+	for (int32 StepIndex = 0; StepIndex < 20; ++StepIndex)
 	{
 		FGNCharacterTestAccessor::Tick(*Character, Step);
 	}
-
-	TestTrue(TEXT("the pool empties and the exhaustion latch engages"), Character->IsStaminaExhausted());
-	TestFalse(TEXT("sprint is refused once exhausted"), Character->IsChaseSprintActive());
-	TestEqual(TEXT("the pool is clamped at exactly zero, not negative"),
-		Character->GetSprintStaminaSeconds(), 0.0f, 0.001f);
-	TestEqual(TEXT("and MaxWalkSpeed has fallen back to the walk speed, not stayed at the sprint speed"),
-		Character->GetCharacterMovement()->MaxWalkSpeed, Character->GetWalkSpeed());
+	TestTrue(TEXT("two seconds of recovery have put about 1.0 s back in the tank, which is deliberately "
+		"below the 2.1 s resume line so the latch test below is a boundary and not a margin"),
+		Character->GetSprintStaminaSeconds() > 0.5f && Character->GetSprintStaminaSeconds() < 1.5f);
 
 	// The latch must HOLD while Shift is STILL down. This is the assertion that
 	// would have failed against the old `Stamina > 0` gate: recovery runs the
@@ -1557,9 +1615,26 @@ bool FGNChaseExhaustionBlocksSprintTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("sprint is available again once the reserve is back, with Shift never released"),
 		Character->IsChaseSprintActive());
 
-	// Closing the chase stops sprint immediately: SetChaseGateOpen(false) also
-	// drops a held Shift (GNCharacter.cpp:911-914), so a chase that finishes
-	// mid-sprint cannot leave the gate latched on the next frame.
+	// Closing the chase stops sprint immediately: SetChaseGateOpen(false) drops a
+	// held Shift AND re-resolves the gait on the same call
+	// (AGNCharacter::SetChaseGateOpen, the closing edge — `bSprintHeld = false`
+	// followed by an unconditional `ApplySprintGait()`).
+	//
+	// ⚠ THESE TWO ASSERTIONS FAILED IN THE RUN OF 2026-09-28 AND THE PRODUCTION
+	// FIX FOR THEM IS IN THE CURRENT SOURCE, so they are expected to pass on the
+	// next build rather than to stay red. They read
+	//
+	//     "closing the chase stops sprint immediately"      expected false, was true
+	//     "and the speed falls back to the walk speed"       expected 240, was 400
+	//
+	// which is the exact signature of a gait that is only re-resolved on the next
+	// Tick: `bSprintActive` stayed true and `MaxWalkSpeed` stayed at SprintSpeed
+	// for the frame the gate closed on. The fix is the unconditional
+	// `ApplySprintGait()` in the closing edge, and it is asserted HERE rather than
+	// relaxed, because "a state that is only corrected on the following tick is a
+	// state that is briefly a lie" is the property worth pinning. Left red on
+	// purpose if it is still red after a build: that would mean the re-resolve is
+	// not actually reached.
 	Character->SetChaseGateOpen(false);
 	TestFalse(TEXT("closing the chase stops sprint immediately"), Character->IsChaseSprintActive());
 	TestEqual(TEXT("and the speed falls back to the walk speed"),
@@ -1747,27 +1822,32 @@ bool FGNChaseThreatStateMappingIsDeclaredNotForcedTest::RunTest(const FString& P
 
 	// The DECLARATION, read through the same accessor the runtime uses.
 	//
-	// ⛔ ALL FOUR OF THIS TEST'S FAILURES IN THE LAST RUN ARE ONE PRODUCTION
-	// DEFECT, NOT FOUR. They were:
+	// THE TABLE CONTRACT IS ASSERTED BEFORE THE VALUES, and it is asserted as a
+	// round trip: this instance's row N must be named by a beat that resolves back
+	// to row N, and EGNChaseBeat::None must name nothing. See
+	// ExpectBeatTableRoundTrips.
+	//
+	// WHY THE ROUND TRIP AND NOT A FIELD ASSERTION, which is the whole content of
+	// the bug this call used to pin. The yard's lookup once returned the TOWER
+	// row, and every per-field assertion below then reported a symptom rather than
+	// a cause:
 	//
 	//   "CHASE_1 DECLARES Charge as its expected state"   expected 2, was 1  (Stalk)
 	//   "the rule's ExpectedThreatState is still Charge"   expected 2, was 1  (Stalk)
 	//   "CHASE_1's declared pool is 6 s"                   expected 6, was 8
 	//   "the beat's escape gate is the 6000 cm radius"    expected 6000, was 0
 	//
-	// Every one of those is the CHASE_2 row's value. YardRule is not the yard row:
-	// FindChaseBeatRule indexes ChaseBeatRules by the beat's ORDINAL, and
-	// EGNChaseBeat::YardSprint is ordinal 1 while the yard row is written at
-	// ChaseBeatRules[0], so the lookup returns ChaseBeatRules[1] — Stalk, pool 8,
-	// EscapeRadiusCm 0 with a 2400 cm EscapeHeightCm instead. The table is
-	// complete and the constructor is correct; the INDEX is one late, because of
-	// the None enumerator at ordinal 0. See BeatTableOffByOneReport.
+	// Every one of those is the CHASE_2 row's value, and every one of them is a
+	// correct assertion about a row that was not the row the test meant. The
+	// round trip is what says "you are reading the wrong row" instead, and the
+	// value assertions below are then free to be about the design.
 	//
-	// The assertions are NOT relaxed to match. They state what the design wants
+	// The bug is fixed: FindChaseBeatRule indexes with `static_cast<int32>(Beat)
+	// - 1` (GrandpaNightGameMode.cpp:700) and CheckChaseTriggers maps row N to
+	// enum N+1 (:769), so the assertions here state what the design wants
 	// (GDD.md:168 — CHASE_1 is Charge, a 6 s pool, a 6000 cm ground-plane escape
-	// radius) and they are right to keep failing until the indexing is fixed.
-	// Asserting them is what surfaced the bug.
-	GNChaseTestPrivate::ExpectBeatTableIsIndexedByOrdinal(*this, *GameMode);
+	// radius) and are right to pass.
+	GNChaseTestPrivate::ExpectBeatTableRoundTrips(*this, *GameMode);
 
 	const FGNChaseBeatRule* YardRule = GameMode->FindChaseBeatRule(EGNChaseBeat::YardSprint);
 	TestNotNull(TEXT("CHASE_1 has a rule row on the instance"), YardRule);

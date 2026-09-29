@@ -1,7 +1,15 @@
 // Night with Grandpa — voice & subtitle system.
-// Streams the delegate's 44 XTTS WAVs (48 kHz mono 16-bit) from
-// /Game/GrandpaNight/Audio/Voice/<file> through USoundWaveProcedural,
+// Streams the 44 shipped voice WAVs (48 kHz mono 16-bit) from
+// <project>/Audio/Voice/<file> through USoundWaveProcedural,
 // shows synchronized subtitles, and switches RU/EN at runtime.
+//
+// The pack in Audio/Voice/ is **VoxCPM2** (Apache-2.0), with one exception:
+// grandpa_01_ru is the procedurally-synthesised "тс-с-с" gesture, because no
+// TTS renders a hush correctly. The superseded XTTS-v2 baseline (CPML) is
+// archived at Audio/Voice_Upgrade/_archive_xttsv2_cpml_20260928/.
+// Audio/Voice/silero_backup/ is a THIRD, older pack — the render reference
+// every TTS was cut against — and is not a backup of the shipped one.
+// See Audio/Voice/PACK_PROVENANCE.md.
 
 #pragma once
 
@@ -22,7 +30,7 @@ struct FGNVoiceLine
 	UPROPERTY(BlueprintReadOnly, Category = "Voice")
 	FString Key;
 
-	/** RU + EN WAV file names inside /Game/GrandpaNight/Audio/Voice/. */
+	/** RU + EN WAV file names, resolved inside <project>/Audio/Voice/. */
 	UPROPERTY(BlueprintReadOnly, Category = "Voice")
 	FString FileRu;
 	UPROPERTY(BlueprintReadOnly, Category = "Voice")
@@ -173,7 +181,7 @@ public:
 	 * OutSampleRate is a REFERENCE and is always overwritten with the rate read
 	 * from the file's own `fmt ` chunk. It used to be a by-value parameter, so
 	 * the parsed rate was written into the parameter copy and discarded —
-	 * invisible only because every XTTS file happens to be 48 kHz. A 44.1 kHz
+	 * invisible only because every shipped file happens to be 48 kHz. A 44.1 kHz
 	 * re-render would have played at the wrong speed.
 	 *
 	 * OutError, when supplied, receives a specific reason on failure. The

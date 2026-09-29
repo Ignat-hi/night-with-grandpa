@@ -3,10 +3,10 @@
 > **Lean entry point.** Orientation, rules, and pointers. Everything else lives in
 > `docs/topic/`. If a fact is not here, it is in a topic file — do not re-derive it.
 >
-> **Rewrite 2026-09-28.** The previous AGENTS.md was 320 lines mixing rules, current state,
-> per-topic reference and retracted claims. It is now **247 lines** of orientation; the detail
-> moved to `docs/topic/` (9 files) with its evidence intact. Nothing was deleted — including the
-> retractions, which are preserved as retractions, not as silence.
+> **Rewrite 2026-09-28**, truth pass 2026-09-29. The previous AGENTS.md was 320 lines mixing
+> rules, current state, per-topic reference and retracted claims. It is now a lean entry point of
+> orientation; the detail moved to `docs/topic/` (9 files) with its evidence intact. Nothing was
+> deleted — including the retractions, which are preserved as retractions, not as silence.
 > **Truth audit:** `Research/DOCS_TRUTH_AUDIT.md` · **Retractions:** `docs/topic/known-false-claims.md`
 
 ---
@@ -39,14 +39,24 @@ pupils, an over-long jaw, a "тс-с-с" whisper.
 
 ## 2. Hard rules
 
-### 2.1 🚀 RUN 8 AGENTS IN PARALLEL, EVERY WAVE
+### 2.1 🚀 RUN 10 AGENTS IN PARALLEL, EVERY WAVE — AND DELEGATE THE MAIN-THREAD WORK
 
-> **Owner rule, permanent, 2026-09-28.** Supersedes the earlier "max 2 subagents" and the
-> intermediate "8 in one turn" wording. This is now the default shape of every wave of work.
+> **Owner rule, permanent. Revised 2026-09-29.** Supersedes the earlier "max 2 subagents",
+> then "8 in one turn", then the "main thread continues its own task" wording. The main
+> thread is now an ORCHESTRATOR, not a worker.
 
-1. **All 8 launch in a single wave, together.** Not 8 staggered, not "4 then 4". One wave,
-   one batch. The main thread continues its own task in parallel with them.
-2. **STRICT single-owner file paths per agent. Two agents must NEVER write the same file.**
+1. **All 10 launch in a single wave, together.** Not staggered, not "4 then 4". One wave,
+   one batch.
+2. **The main thread DELEGATES work; it does not do the work itself.** This is the change
+   that matters. The orchestrator's own job is: read the state, decide the lanes, write the
+   briefs, enforce file ownership, verify the returned evidence, and commit. If the
+   orchestrator catches itself editing a source file, writing a research note, or running a
+   long command inline, that work belongs in a lane. **The main thread must never be the
+   thing that blocks while agents sit idle.**
+3. **No long blocking command on the main thread.** Anything over ~30 s (an editor launch, a
+   UBT build, a REAPER render, an ingest run) is a lane's job, or is launched detached via
+   `Start-Process` and polled later. The turn must stay responsive.
+4. **STRICT single-owner file paths per agent. Two agents must NEVER write the same file.**
    Ownership is not ceremony — it is the whole rule. This has already failed twice in this
    project:
    - two agents concurrently edited `GNCharacter.*` and `GrandpaNightGameMode.*`;
@@ -54,23 +64,26 @@ pupils, an over-long jaw, a "тс-с-с" whisper.
    Each agent's brief must name the exact paths it owns, and the orchestrator must reject any
    brief with an overlapping path before launching. Read-only lanes (research, audit,
    web-verification) are the default; a write lane must justify its file list.
-3. **Exactly ONE editor lane per wave.** The Unreal editor is a single shared resource and
+5. **Exactly ONE editor lane per wave.** The Unreal editor is a single shared resource and
    **UBT refuses to run while it is open**. The editor lane therefore owns **the build OR the
    editor, never both in the same wave.** No second agent may touch the editor, MCP `:8000`,
    UBT, or `Config/`.
-4. **Build-green gates the editor.** Do not open the editor on a broken build. Order is
+6. **Build-green gates the editor.** Do not open the editor on a broken build. Order is
    always **kill → build → relaunch** (see §2.3). A failed build ends the editor lane; it does
    not escalate into "let me try it in the editor anyway".
-5. **No agent abandons a lane.** If a provider fails (429, empty cold-start, connection
+7. **No agent abandons a lane.** If a provider fails (429, empty cold-start, connection
    error), revive it through resume/steering, or **serialise** the remaining work. Silently
    dropping the lane is a failure; finishing the work serially is a legitimate fallback.
-6. **One web-verification agent per wave, mandatory.** Not "search the internet a bit" — each
+8. **One web-verification agent per wave, mandatory.** Not "search the internet a bit" — each
    claim gets a link to a primary source, confirming or refuting the other agents' findings.
-7. **Read-only by default.** Agents do not touch the editor, MCP, the build, or project files
-   unless their brief says so. The editor's PID belongs to the main thread.
-8. **Every agent returns `file:line` / log-line citations** and marks anything it cannot check
-   as `UNVERIFIED` rather than guessing.
-9. **Update the todo list after EACH agent finishes**, not at the end of the wave.
+9. **Read-only by default.** Agents do not touch the editor, MCP, the build, or project files
+   unless their brief says so.
+10. **Every agent returns `file:line` / log-line citations** and marks anything it cannot
+    check as `UNVERIFIED` rather than guessing.
+11. **Update the todo list after EACH agent finishes**, not at the end of the wave.
+12. **The wave's output is not done until verified.** An agent's claim is a hypothesis until
+    the orchestrator has seen the log line, the file diff, or the render itself.
+
 
 ### 2.2 📏 Units and actor scale
 
@@ -124,6 +137,12 @@ Project Settings > NavigationSystem > SupportedAgents to change AgentRadius."*
 art pass, and verify with `showdebug navigation` in PIE.
 Full derivation: `docs/topic/ai-and-npc.md`.
 
+> ✅ **This one is DONE, 2026-09-29.** Authored at `Config\DefaultEngine.ini:797-798` as **44 r /
+> 192 h** (matching `BP_Threat`'s capsule) and baked — `log:2941` `agent radius 44.0`, and the
+> same line at `:2981` in every 23.x session. **Do not redo it.** The *open* navmesh problem is
+> different and downstream: `threat nav projection FAILED … snap_radius=200cm`, sub-cause
+> `UNVERIFIED`. §4 and `known-false-claims.md` §26.
+
 ### 2.5 🔌 MCP tool contracts — five shapes that break the editor bridge
 
 Each cost hours. Each is a class, not a one-off. Full detail and log evidence:
@@ -137,15 +156,30 @@ Each cost hours. Each is a class, not a one-off. Full detail and log evidence:
 | 4 | Light properties live on the **component**, not the actor |
 | 5 | Both `PostProcessVolume`s are `bUnbound`; brush size is irrelevant |
 
-Plus two that behave like contracts:
+Plus five that behave like contracts:
 - **`set_actor_transform` treats OMITTED fields as IDENTITY, not "no change".** A scale-only
   call silently zeroed 27 factory actors. Always send the complete transform.
 - **Actor paths must use the world's real outer name**, or the tool returns `null`, not an error.
+- **`AssetTools.create_asset` wants a factory INSTANCE, not the class.** Passing
+  `unreal.MaterialFactoryNew` raises `Cannot nativize 'MaterialFactoryNew' as 'Factory'
+  (ObjectProperty)`; passing `unreal.MaterialFactoryNew()` works.
+  (`_staging/build/ingest_level_materials.py:1846-1849`)
+- **ambientCG zip members are named `<Set>_1K-JPG_<Map>.jpg` — the separator before the
+  resolution block is an UNDERSCORE.** Matching `-1K-JPG_` finds **0 of 5** entries in
+  `Asphalt002_1K-JPG.zip`; `_1K-JPG_` finds all 5. A wrong-looking glob that matches nothing
+  looks exactly like a failed download.
+- **`TextureSampleParameter2D`'s coordinate input is `UVs` in 5.8, not the 4.x/5.0
+  `Coordinates`** — measured on this build, not assumed: `in='Coordinates'` returns `False`,
+  `in='UVs'` returns `True` (`ingest_level_materials.py:1339-1343`). And
+  **`connect_material_expressions` returns a bare `False` on a pin-name miss with no
+  diagnostic** (`:1227`, `:1293`) — it never says which names it looked for. That silence is
+  what blocked 14 PBR materials, and it reads exactly like "the build did not apply". Probe the
+  pin names once per session, print them, then use them.
 
 ### 2.6 Other standing rules
 
 - **Do not break working code.** GNCharacter, GNThreat, GNGameUserSettings, GNVoiceSubsystem,
-  both existing levels, the 44 voice lines, the `DefaultGame.ini` fixes, the ProjectID —
+  all four levels, the 44 voice lines, the `DefaultGame.ini` fixes, the ProjectID —
   extend, never discard.
 - **Purchases are forbidden.** Free/repack sources only (fmhy.net, Reddit megathreads), with
   provenance recorded. A free giveaway under a marketplace EULA is still a licence: read it
@@ -169,7 +203,7 @@ Plus two that behave like contracts:
 1. **Mesh scale** — park in metres, everything else in centimetres. Invisible to bounds
    checks. Rule — §2.2, detail — `docs/topic/levels-and-art.md`.
 2. **Navmesh agent** — ran at 144 against a 164 cm capsule. Silent AI blocker. Rule — §2.4,
-   detail — `docs/topic/ai-and-npc.md`.
+   detail — `docs/topic/ai-and-npc.md`. **Closed 29.09; do not redo.**
 3. **Build after launching the editor** — fails in 0.95 s with zero compile errors. Rule — §2.3.
 
 Plus a fourth that is not a defect but a measurement trap:
@@ -185,26 +219,30 @@ Plus a fourth that is not a defect but a measurement trap:
 
 **Works, verified on disk or in a log:** C++ builds green (`Result: Succeeded`, four new pairs
 compile and link) · controls bound in C++ (7 actions, 10 `BindAction`, verified in source) ·
-night GameMode and Grandpa's AI (`Wander→Stalk→Charge→Attack/Retreat`, hearing on AI Perception)
-· Grandpa imported as a SkeletalMesh with 4 AnimSequences and `BP_Threat` · DLSS SR/RR and
-Reflex working · 72 `.uasset` in `Content/` · 2 of 4 levels exist · 49 synthesised SFX, 12
-music cues, 44 voice lines on disk.
+night GameMode and Grandpa's AI (state machine `Wander→Stalk→Charge→Attack/Retreat` is in the
+source and compiles; **only `Wander` has been observed at runtime** — the navmesh failure below
+keeps him at spawn) · Grandpa imported as a SkeletalMesh with 4 AnimSequences and `BP_Threat` ·
+his Idle animation demonstrably plays in PIE (`log:3304` `mode=1 live='…GN_Idle'`) · DLSS SR/RR
+and Reflex working · **all 4 levels exist**, `Content/` at **278** `.uasset` (135 Art, 61 audio,
+61 audio-lossy mirror, 21 `GN_Character`) · 49 synthesised SFX, 12 music cues, 44 voice lines on
+disk **and imported** · **PIE runs** and a full six-hour night completes to `OnNightSurvived`.
 
 **Does not work, or unverified:**
 
 | Area | State |
 |---|---|
-| Levels | **2 of 4.** `L_TowerNight` and `L_HomeDawn` do not exist as `.umap` at all. Geometry for both is written (31 `.obj`) |
+| Levels | **4 of 4 exist** — `L_ParkNight` 191 663 B, `L_FactoryNight` 342 988 B, `L_TowerNight` 109 063 B, `L_HomeDawn` 102 542 B. The real gap is **partially built**, not missing: Tower/Home lack an enclosing shell and the 39-slot material plan has never been run. Audit: `Research/level_reality_audit_2026-09-29.md` |
 | Park art | `UNVERIFIED` **in both directions.** The only artefact that settled "greybox" is 20 h stale; the actor roster is 12 days stale. Cite neither verdict |
-| Audio in `Content/` | **Zero.** 49 SFX + 12 music + 44 voice files on disk, nothing imported, and the C++ makes **zero** sound-playback calls |
+| Audio in `Content/` | **61 imported** — `Content\Audio\SFX\` 49 + `Content\Audio\Music\` 12, matching the director's `registry=61 clips` (`log:3251`). The open gap is per-beat playback: `BEAT HourMark … skipped reason=no-UGNAudioDirector` (`log:3331,3336,3338,3343,3360,3371,3374`) |
 | Audio in-engine | 7.1.4 is **impossible**, not "unconfigured" — `SPEAKER_Count = 8`, no height speakers |
 | Settings menu | Not built. Toggle scoreboard: 14 WORKS / 1 SILENTLY IGNORED / 4 NOT IMPLEMENTED |
-| Cutscenes / chases | **None exist.** Sequencer cannot author an event key with a payload — engine limitation |
+| Cutscenes / chases | **None exist.** Sequencer **can** author an event key with a payload in 5.8 — `add_event_trigger_section()` → `get_channels_by_type(MovieSceneScriptingEventChannel)` → `add_key()`. The gap is **our MCP bridge**, not the engine; payloads are strings-only from Python. `docs/topic/known-false-claims.md` §25 |
 | Trees in the park | None. Birch closed on existence and licence, blocked on retrieval (`HTTP 401`) |
-| Navmesh | Agent values not yet authored in the correct config; 4 further navmesh defects open |
+| Navmesh | **Agent values are authored and baked: 44/192** at `Config\DefaultEngine.ini:797-798`, bake confirmed by `agent radius 44.0` (`log:2941`, and `:2981` in the 23.x sessions). **Open:** `threat nav projection FAILED … snap_radius=200cm` — Grandpa never leaves spawn; sub-cause `UNVERIFIED` (bounds coverage vs. stale bake) |
 | PhysicsAsset | 2 bodies on 24 bones; and `CharacterMesh` is `QueryOnly` so it cannot block the player anyway |
-| PIE | **Has never run on this machine** — 0 PIE markers across all 12 logs. Every "it fails in PIE" claim is really a "never-PIE" observation |
-| GPU crashes | 7 crash bundles; the two `DEVICE_HUNG` dumps are decoded by nobody, but the decoder is installed — two commands, two minutes |
+| PIE | **Has run, and succeeded** — 7 PIE markers, 28.09 10:22, `UEDPIE_0_L_ParkNight`; a full night ended `night survived … event=OnNightSurvived` (`log:3373`) after 360.2 s. "Has never run" is retracted — `known-false-claims.md` §12 |
+| GPU crashes | **15** crash bundles, each with a `.dmp`; the two `DEVICE_HUNG` dumps are decoded by nobody, but the decoder is installed — two commands, two minutes |
+| BSP builder brush | **Leave it alone.** `RepairDefaultBrush()` re-spawns the 256 cm cube on every world init and `SetNotForClientOrServer()` keeps it out of every cook. It is also named `Brush`, not `Brush_0`. `known-false-claims.md` §27 |
 | HDR | Never calibrated; two displays, neither confirmed HDR-capable |
 | `antag.png` | **Unresolved.** Unattributed photograph of an identifiable person, sole source of the antagonist's face |
 

@@ -102,17 +102,34 @@
 // THE TWO OBSERVATION CHANNELS, AND WHICH CLAIM USES WHICH
 // --------------------------------------------------------
 // Every assertion in this file used to read the process log through FGNLogSink.
-// That works in a PIE session and DOES NOT WORK under the automation controller:
-// the controller owns log capture, FOutputDeviceRedirector never dispatches
-// Serialize to our device, and five tests read 0 from every count while the game
-// was provably correct — the same lines are in Saved\Logs. The failure signature
-// was unmistakable and completely misleading: twenty errors reading
-// "state=Win is written exactly once ... but it was 0" all pointing at production.
+// That did not work, and it did not work for a reason nobody had measured: the
+// device was BUFFERED. FOutputDevice::CanBeUsedOnMultipleThreads returns false
+// (OutputDevice.h:209-212), so FOutputDeviceRedirectorState::AddOutputDevice
+// filed FGNLogSink among the buffered devices, and the engine runs a dedicated
+// primary thread (LaunchEngineLoop.cpp:2789-2792) which is therefore NOT the
+// thread this file logs from. Every line was queued (OutputDeviceRedirector.cpp
+// :874) and delivered on that worker thread at a moment the test did not
+// control, so the capture was always a PREFIX of the run, cut wherever the last
+// drain happened to fall.
 //
-// AGrandpaNightGameMode now records the SAME lines in memory, on the object that
-// produced them, with byte-identical text (GrandpaNightGameMode.h:700-747). So
-// the game is observed two ways, and each claim goes to the channel that can
-// actually answer it:
+// The signature was unmistakable and completely misleading: lines logged early
+// in a block were present, lines logged immediately before the assertion that
+// read them were not, and Saved\Logs had every one of them because the file
+// device is buffered too and nobody ever removes it. Twenty errors reading
+// "state=Win is written exactly once ... but it was 0", and fifteen more
+// "expected a line, got an empty string", all pointing at production.
+//
+// ⛔ FGNLogSink NOW OVERRIDES CanBeUsedOnMultipleThreads TO RETURN TRUE, which
+// puts it in the unbuffered set and makes every line arrive synchronously, on
+// the thread that logged it, in order. The full derivation is on that override
+// and it is not a matter of taste. The two claims below are asserted again.
+//
+// AGrandpaNightGameMode ALSO records the SAME lines in memory, on the object
+// that produced them, with byte-identical text (GrandpaNightGameMode.h:700-747)
+// — and that ledger was added because the sink was believed dead. It is not
+// dead, but it is a genuinely different observation and it is kept: the game is
+// observed two ways, and each claim goes to the channel that can actually answer
+// it:
 //
 //   "HOW MANY times did this happen?"  ->  the AUDIT LEDGER. Counts, always run.
 //        Read through CountTerminalAuditContaining, which is CASE-SENSITIVE
@@ -134,11 +151,14 @@
 // so once, loudly, per claim — not to delete the contract and not to fail the
 // suite over a property of the runner.
 //
-// Dead-channel discipline, unchanged in spirit and now applied to both: one named
-// error for a dead LEDGER (an object on the object under test has no
-// configuration in which it is empty), one warning for a dead SINK (the
-// controller owning capture is a documented property of the controller). Never
-// N counts of 0 presented as N game defects.
+// Dead-channel discipline, applied to both: one named error for a dead LEDGER
+// (an object on the object under test has no configuration in which it is
+// empty), one warning for a dead SINK (a device the engine is free to stop
+// dispatching to, and a format claim is worth a warning rather than a failure).
+// Never N counts of 0 presented as N game defects. And the exception both of
+// them now share, for the one block whose subject is that nothing is written:
+// that block says so up front (bExpectTransitions) and proves the channel live
+// with a positive control instead.
 //
 // THE WORLD: DEFERRED / SYNTHESISED, AND SAID SO
 // These tests do not use PIE, a loaded level, or UWorld::SetGameMode. Each gets
@@ -246,8 +266,10 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "HAL/CriticalSection.h"
 #include "Misc/OutputDevice.h"
 #include "Misc/OutputDeviceRedirector.h"
+#include "Misc/ScopeLock.h"
 #include "UObject/Package.h"
 #include "UObject/UObjectGlobals.h"
 
@@ -283,12 +305,13 @@ namespace GNTerminalStateTestPrivate
 	 *     each unbuffered device, and the default FOutputDevice::SerializeRecord
 	 *     formats the record and calls Serialize(*Text, Verbosity, Category).
 	 *
-	 * THREADING: no lock. Every UE_LOG this fixture provokes is issued from the
-	 * test's own thread — the transitions are called directly and Tick is driven
-	 * by hand — so there is exactly one reader and one writer. A lock would be
-	 * the right thing if anything logged from a worker, and nothing here does.
-	 * The assumption is stated rather than defended with a critical section that
-	 * would never be contended.
+	 * THREADING: Lines IS guarded, and that is new. Being unbuffered (see
+	 * CanBeUsedOnMultipleThreads below) is exactly the promise that the engine
+	 * will hand this device every line, on whichever thread logged it, with no
+	 * serialisation of its own — so the guard is the price of the promise and
+	 * not a separate worry. It is taken only on ADMITTED lines, after the
+	 * category/marker test, so it costs nothing on the rest of the process's log
+	 * traffic; the readers take it once each.
 	 *
 	 * ⚠ NO VERBOSITY FILTER, DELIBERATELY. The beat path logs its skipped
 	 * presentation halves as Warning ("no PlayerController", "no UGameInstance",
@@ -353,20 +376,100 @@ namespace GNTerminalStateTestPrivate
 			// twenty.
 			if (Category == FName(TEXT("LogGNLog")) || FString(V).Contains(GNLogMarker()))
 			{
+				// Locked, and only here. The admission test above touches nothing
+				// shared, so the whole process's log traffic pays nothing for it.
+				FScopeLock Lock(&LinesCS);
 				Lines.Add(FString(V));
 			}
+		}
+
+		/**
+		 * ⛔ MAKE THE DEVICE UNBUFFERED. THIS ONE OVERRIDE IS THE FIX FOR FIFTEEN
+		 * ASSERTION ERRORS THAT ALL READ LIKE GAME DEFECTS AND NONE OF THEM WERE.
+		 *
+		 * FOutputDevice::CanBeUsedOnMultipleThreads returns false
+		 * (OutputDevice.h:209-212), so a device that does not override it is filed
+		 * as BUFFERED by FOutputDeviceRedirectorState::AddOutputDevice, which
+		 * routes it to BufferedOutputDevices rather than UnbufferedOutputDevices
+		 * (the `if (OutputDevice->CanBeUsedOnMultipleThreads())` branch). And
+		 * "buffered" is not a performance detail, it changes WHERE the line is
+		 * delivered and WHEN.
+		 *
+		 * The chain, from the installed 5.8.3 source:
+		 *
+		 *   1. LaunchEngineLoop.cpp:2789-2792 calls
+		 *      `GLog->TryStartDedicatedPrimaryThread()` unless -NoLogThread, and
+		 *      FOutputDeviceRedirectorState::ThreadLoop makes THAT worker thread
+		 *      the primary one (OutputDeviceRedirector.cpp:492-495,
+		 *      `PrimaryThreadId.store(ThreadId)`). PrimaryThreadId is initialised
+		 *      at :182 to whoever constructed the redirector, i.e. the game
+		 *      thread — so after engine init the game thread is NOT primary.
+		 *   2. A UE_LOG on the automation thread therefore runs
+		 *      FOutputDeviceRedirector::SerializeRecord (:835). Its synchronous
+		 *      broadcast goes to UnbufferedOutputDevices (:844) — which excludes
+		 *      this sink — and its buffered broadcast is gated on
+		 *      `State->IsPrimaryThread(ThreadId)` (:856), which is FALSE.
+		 *   3. So the record falls through to `State->BufferedItems.Enqueue(Record)`
+		 *      (:874) and is delivered to this device later, ON THE WORKER THREAD,
+		 *      at a moment the test does not control.
+		 *
+		 * BroadcastTo (:240-256) filters on the panic thread and nothing else, so
+		 * an UNBUFFERED device is invoked synchronously on the logging thread, in
+		 * emission order, every time. That is the whole contract this fixture
+		 * needs and the only reason the count of "what was in the capture at the
+		 * moment I asked" is worth anything.
+		 *
+		 * WHY THIS LOOKED LIKE A GAME DEFECT, AND WHY IT WAS NOT. With a
+		 * truncated capture the pattern is: a line logged EARLY in a block is
+		 * present, because the engine logged a great deal after it and the worker
+		 * eventually drained; a line logged LAST, immediately before the
+		 * assertion that reads it, is absent, because nothing has woken the
+		 * worker in between. That is why ` state=Jumpscare` and
+		 * `night beat jumpscare duration=` were captured and ` state=Death`,
+		 * ` state=Lose`, ` state=Win` and `night terminal refused` were not, in
+		 * the same world and the same sink lifetime. Fifteen assertions read
+		 * "expected a line, got an empty string" and every one of them pointed
+		 * at production.
+		 *
+		 * ⛔ AND IT EXPLAINS WHY Saved\Logs HAS EVERY LINE. FOutputDeviceFile is
+		 * ALSO buffered (it overrides CanBeUsedOnAnyThread at OutputDeviceFile.h
+		 * :148, not CanBeUsedOnMultipleThreads, so it lands in the same buffered
+		 * array) — but nobody ever removes it, so the worker keeps draining the
+		 * queue long after this test's body has finished and the file ends up
+		 * complete and in order. The file is the whole run; the sink was only
+		 * ever a prefix of it, cut wherever the last drain happened to fall. The
+		 * two channels disagreed about the game, and neither of them was wrong
+		 * about what the game did.
+		 *
+		 * ⛔ FOutputDeviceRedirector::Flush() IS NOT THE ALTERNATIVE AND WAS
+		 * CHECKED BEFORE CHOSEN. It is a silent no-op unless the CALLING thread
+		 * holds the primary lock (:969-978, `if (FOutputDevicesPrimaryScopeLock
+		 * Lock(*State); Lock.IsLocked())`), and by step 1 above the automation
+		 * thread does not. A barrier that cannot be taken from here is not a
+		 * barrier.
+		 *
+		 * The engine's own automation log device makes itself unbuffered with
+		 * this exact override and this exact reasoning — see
+		 * AutomationTest.h:1342-1350, "FOutputDevice interface / Make it
+		 * unbuffered by returning true", and again at :1393-1401.
+		 */
+		virtual bool CanBeUsedOnMultipleThreads() const override
+		{
+			return true;
 		}
 
 		/** How many lines the capture holds. Zero is a broken fixture, never a
 		 *  passing test — see VerifyCaptureIsLive. */
 		int32 NumCaptured() const
 		{
+			FScopeLock Lock(&LinesCS);
 			return Lines.Num();
 		}
 
 		/** Drop the capture. Defined ONCE. */
 		void Reset()
 		{
+			FScopeLock Lock(&LinesCS);
 			Lines.Reset();
 		}
 
@@ -380,8 +483,9 @@ namespace GNTerminalStateTestPrivate
 		{
 			const FString LowerNeedle = FString(Needle).ToLower();
 
-			// Indexed rather than range-for: see the long comment on
-			// CountContainingExact for the ensure this replaces.
+			// Indexed rather than range-for, and under the lock: see the long
+			// comment on CountContainingExact for what this replaces.
+			FScopeLock Lock(&LinesCS);
 			int32 Count = 0;
 			for (int32 Index = 0; Index < Lines.Num(); ++Index)
 			{
@@ -436,9 +540,18 @@ namespace GNTerminalStateTestPrivate
 		 * it started, which is the honest semantics for "count what was in the
 		 * capture at the moment I asked". CountContaining and FirstContaining
 		 * below are written the same way for the same reason.
+		 *
+		 * ⛔ AND NOW THE LOCK MAKES THAT TRIVIALLY TRUE. The ensure described
+		 * above is gone, because a reader holding LinesCS and the
+		 * redirector-driven append both need it, so the array cannot move under
+		 * this loop at all. The index form is kept rather than reverted to a range
+		 * for, because it is what a reader of this function should expect to be
+		 * able to reason about, and because the ensure it silenced is a real
+		 * engine assert that somebody will read one day and ask about.
 		 */
 		int32 CountContainingExact(const TCHAR* Needle) const
 		{
+			FScopeLock Lock(&LinesCS);
 			int32 Count = 0;
 			for (int32 Index = 0; Index < Lines.Num(); ++Index)
 			{
@@ -461,7 +574,9 @@ namespace GNTerminalStateTestPrivate
 		FString FirstContaining(const TCHAR* Needle) const
 		{
 			const FString LowerNeedle = FString(Needle).ToLower();
-			// Indexed rather than range-for: see CountContainingExact.
+			// Indexed rather than range-for, and under the lock: see
+			// CountContainingExact.
+			FScopeLock Lock(&LinesCS);
 			for (int32 Index = 0; Index < Lines.Num(); ++Index)
 			{
 				if (Lines[Index].ToLower().Contains(LowerNeedle, ESearchCase::CaseSensitive))
@@ -501,6 +616,11 @@ namespace GNTerminalStateTestPrivate
 
 	private:
 		TArray<FString> Lines;
+
+		/** Guards Lines. mutable because the readers above are const: taking a
+		 *  lock is not a change to the capture, it is a read of it. */
+		mutable FCriticalSection LinesCS;
+
 		bool bAttached = false;
 	};
 
@@ -696,7 +816,7 @@ namespace GNTerminalStateTestPrivate
 		// that a stalled clock was what emptied the audit ledger. It was dead
 		// code: the member defaults to 60.0f (GrandpaNightGameMode.h:321), so
 		// the guard could never fire. The one test that does set 0.0f sets it
-		// ON PURPOSE, at :1977, to prove the stall guard in GameMode.cpp:401-407
+		// ON PURPOSE, at :2161, to prove the stall guard in GameMode.cpp:401-407
 		// reports rather than divides by zero. Patching that here would have
 		// deleted the test's whole subject.
 
@@ -830,20 +950,24 @@ namespace GNTerminalStateTestPrivate
 		// text, and read back through CountTerminalAuditContaining. It works under
 		// the automation controller.
 		//
-		// The sink is an FOutputDevice on FOutputDeviceRedirector, and under the
-		// automation controller the controller owns log capture: Serialize is never
-		// dispatched to it and every count reads 0 while the game is provably
-		// correct. It is kept because it is the only thing that proves the SHIPPED
-		// LINE FORMAT is unchanged — a count of "night failed" cannot tell whether
-		// the line still says "night failed" or has become "night\tfailed", and the
-		// PIE harness at _staging/build/verify_loop.py:1505-1506 is a real consumer
-		// of that exact byte layout.
+		// The sink is an FOutputDevice on FOutputDeviceRedirector, and it is
+		// UNBUFFERED (FGNLogSink::CanBeUsedOnMultipleThreads), so Serialize is
+		// dispatched to it synchronously, on the thread that logged, in emission
+		// order — which is the only reason a count read off it means "at the
+		// moment I asked". It is kept as a separate channel from the ledger
+		// because it is the only thing that proves the SHIPPED LINE FORMAT is
+		// unchanged: a count of "night failed" cannot tell whether the line still
+		// says "night failed" or has become "night\tfailed", and the PIE harness
+		// at _staging/build/verify_loop.py:1505-1506 is a real consumer of that
+		// exact byte layout.
 		//
-		// So the shape claims below are asserted whenever the sink is alive (in PIE,
-		// and in any configuration that hands the redirector to us) and are
-		// SKIPPED LOUDLY when it is not. They are never silently dropped, and they
-		// are never counted as passes: RequireLogShape registers a
-		// "CONTRACT NOT EXERCISED" warning for every claim it skips.
+		// So the shape claims below are asserted whenever the sink is alive and
+		// are SKIPPED LOUDLY when it is not. They are never silently dropped, and
+		// they are never counted as passes: RequireLogShape registers a
+		// "CONTRACT NOT EXERCISED" warning for every claim it skips. An empty
+		// capture now means one thing only — nothing matched, and the warnings
+		// below say what to check — because "the engine dispatched to it but not
+		// in time" is no longer a state this fixture can be in.
 		// ======================================================================
 
 		/**
@@ -879,14 +1003,34 @@ namespace GNTerminalStateTestPrivate
 		 * There is no configuration in which it is dead, and if it ever reads
 		 * empty then either no transition happened (which the accompanying state
 		 * assertions will say) or the recording is broken (which is a defect in
-		 * production and belongs in the failure list). The sink, by contrast, is
-		 * dead BY DESIGN under the automation controller, and calling that an
-		 * error would make this suite permanently red for a harness property.
+		 * production and belongs in the failure list). The sink, by contrast,
+		 * answers a narrower question — the shipped LINE FORMAT — and an engine
+		 * is free to stop dispatching to a device; calling that an error would mix
+		 * a harness property in with a game defect.
 		 *
 		 * The point of the latch is the same as the sink's: five tests that each
 		 * count six things must report ONE "the channel is dead", not thirty
 		 * "expected 1, was 0" that all read like game defects and send the next
 		 * reader looking for a broken night timer.
+		 *
+		 * ⛔ bExpectTransitions IS THE EXCEPTION TO "LEDGER EMPTY IS ALWAYS AN
+		 * ERROR", AND IT IS HERE BECAUSE ONE BLOCK IN THIS FILE EXISTS TO WRITE
+		 * NOTHING. The `dawn_zero_rate_is_stalled` block drives a night with
+		 * RealSecondsPerGameHour = 0, where the whole claim is that no transition
+		 * is ever recorded. TickFrames calls this on every batch (:928-935), so
+		 * that block's first tick latched the error and the report blamed
+		 * "a defect in the game mode" for the test's own subject — an empty
+		 * expectation cannot distinguish a game that correctly wrote nothing from
+		 * a dead channel, and the fixture resolved that by assuming the game.
+		 *
+		 * The block does not simply silence the check, though; it clears
+		 * bExpectTransitions and then runs its own POSITIVE CONTROL afterwards
+		 * (a real BeginJumpscare, asserted for a real " state=Jumpscare" line),
+		 * which is what an empty expectation actually has to be paired with. So
+		 * this is a per-claim opt-out with a replacement, not a suppression, and
+		 * it is why the count-channel health check is a latch at all: a
+		 * report-once-per-world error has no way to tell "nothing should be here"
+		 * from "nothing is here".
 		 */
 		bool VerifyAuditIsLive() const
 		{
@@ -894,6 +1038,15 @@ namespace GNTerminalStateTestPrivate
 			{
 				return GameMode != nullptr;
 			}
+
+			// This block EXPECTS an empty ledger and proves the channel is live by
+			// other means. Do not latch and do not report — latching here would
+			// also suppress the report for the positive control that follows.
+			if (!bExpectTransitions)
+			{
+				return GameMode->IsTerminalAuditLive();
+			}
+
 			bAuditVerified = true;
 
 			if (!GameMode->IsTerminalAuditLive())
@@ -914,9 +1067,12 @@ namespace GNTerminalStateTestPrivate
 		/**
 		 * Whether the process log is observable at all in this configuration.
 		 *
-		 * FALSE under the automation controller, by design — see the block comment
-		 * above. Callers use it to decide whether a FORMAT claim can be evaluated,
-		 * never whether a COUNT can.
+		 * The sink is unbuffered, so Serialize is dispatched synchronously on the
+		 * logging thread and this is a straight question about whether any
+		 * [GNLog] line reached it. FALSE therefore means the game mode under test
+		 * wrote nothing this block, or the device was detached — both of which the
+		 * warning at RequireLogShape names. Callers use it to decide whether a
+		 * FORMAT claim can be evaluated, never whether a COUNT can.
 		 */
 		bool LogShapeIsObservable() const
 		{
@@ -948,11 +1104,13 @@ namespace GNTerminalStateTestPrivate
 
 			Test.AddWarning(FString::Printf(
 				TEXT("CONTRACT NOT EXERCISED (this is not a pass): the shipped LINE FORMAT claim [%s] could not "
-					 "be checked, because FGNLogSink captured nothing this run. The automation controller owns "
-					 "log capture, so FOutputDeviceRedirector never dispatches Serialize to our device; the "
-					 "same assertion does run in a PIE session. The COUNTS in this block are unaffected — they "
-					 "read the game mode's own audit ledger — but this FORMAT is currently unverified, and the "
-					 "harness at _staging/build/verify_loop.py:1505-1506 is a live consumer of it."),
+					 "be checked, because FGNLogSink captured nothing this run. The sink is unbuffered, so this "
+					 "is not a timing artefact: nothing reached it, neither the category FName \"LogGNLog\" nor the "
+					 "shipped marker. Either the game mode under test wrote no [GNLog] line in this block, or the "
+					 "device was not attached (FOutputDeviceRedirector::Get() returned null). The COUNTS in this "
+					 "block are unaffected — they read the game mode's own audit ledger — but this FORMAT is "
+					 "currently unverified, and the harness at _staging/build/verify_loop.py:1505-1506 is a live "
+					 "consumer of it."),
 				What));
 			return false;
 		}
@@ -976,14 +1134,27 @@ namespace GNTerminalStateTestPrivate
 		 * WHY, RESTATED BECAUSE IT IS THE SUBTLE PART. The original version of
 		 * this function reported an empty capture as a test FAILURE, which was
 		 * right for the only channel the file then had and is wrong for a channel
-		 * the harness can legitimately take away. Under the automation controller
-		 * the controller owns log capture and our Serialize is never called, so an
-		 * ERROR here made all five tests in this file permanently red over a
-		 * property of the runner. The sink is now the FORMAT channel only, and its
-		 * absence is the reason RequireLogShape skips the format claims loudly —
-		 * which is a complete and honest account of what was and was not checked.
+		 * that answers a different question. A FORMAT contract with a live
+		 * external consumer (_staging/build/verify_loop.py) is worth asserting,
+		 * but an empty capture is also a legitimate report about the game having
+		 * logged nothing, and calling that a hard failure would mix a harness
+		 * property in with a game defect. The sink is the FORMAT channel only, and
+		 * its absence is the reason RequireLogShape skips the format claims loudly
+		 * — which is a complete and honest account of what was and was not
+		 * checked.
 		 *
-		 * The counts no longer depend on this channel at all: they read the game
+		 * ⛔ THE ORIGINAL JUSTIFICATION WAS WRONG AND THE DIAGNOSIS BELOW REPLACES
+		 * IT. This comment used to say the empty capture was "expected under the
+		 * automation controller, which owns log capture: our Serialize is never
+		 * called". It IS called. The capture was empty because the device was
+		 * BUFFERED, not because nothing dispatched to it — see
+		 * FGNLogSink::CanBeUsedOnMultipleThreads for the whole chain, and note
+		 * that it was PARTLY full, which is what made the signature read as a
+		 * game defect rather than as a dead channel. The distinction matters: a
+		 * dead channel is this file's problem, a game that logs nothing is the
+		 * game's, and only one of them is fixed by the override.
+		 *
+		 * The counts do not depend on this channel at all: they read the game
 		 * mode's own audit ledger through CountAudit, and a dead ledger IS still an
 		 * error, because a dead ledger cannot be a property of the runner.
 		 *
@@ -994,8 +1165,8 @@ namespace GNTerminalStateTestPrivate
 		 *   [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived
 		 *   night_hours=6.000 elapsed_s=60.000 event=OnNightSurvived
 		 *
-		 * while every count read 0, which is the signature of a dead capture and
-		 * not of a broken night timer.
+		 * while this capture did not, and the difference was entirely in WHEN the
+		 * line was delivered, not in whether it was logged.
 		 *
 		 * CALLED FROM the tick helpers, which covers every block that advances the
 		 * clock. Blocks that reach a terminal state by calling ResolveWin /
@@ -1012,17 +1183,18 @@ namespace GNTerminalStateTestPrivate
 
 			if (Sink->NumCaptured() == 0)
 			{
-				Test.AddWarning(FString::Printf(
-					TEXT("LOG CAPTURE IS DEAD — the shipped LINE FORMAT cannot be checked in this run, and every "
-						 "format claim below is reported as CONTRACT NOT EXERCISED rather than as a pass. This is "
-						 "expected under the automation controller, which owns log capture: AddOutputDevice "
-						 "succeeded but no line matched, neither the category FName \"LogGNLog\" nor the shipped "
-						 "marker \"%s\". It is NOT a game defect — the game mode under test DID log; check "
-						 "Saved\\Logs for [GNLog] lines in this window, and check that the redirector was not torn "
-						 "down (FOutputDeviceRedirector::Get() returning null, or another test's device having "
-						 "removed the process-wide log). The COUNTS are unaffected: they read the game mode's own "
-						 "audit ledger. See FGNLogSink::Serialize and CountAudit in this file."),
-					*FString(FGNLogSink::GNLogMarker())));
+			Test.AddWarning(FString::Printf(
+				TEXT("LOG CAPTURE IS DEAD — the shipped LINE FORMAT cannot be checked in this run, and every "
+					 "format claim below is reported as CONTRACT NOT EXERCISED rather than as a pass. The sink is "
+					 "unbuffered, so this is NOT a delivery-order artefact: AddOutputDevice succeeded and no line "
+					 "matched, neither the category FName \"LogGNLog\" nor the shipped marker \"%s\". It is not "
+					 "automatically a game defect — but the game mode under test also wrote nothing into its own "
+					 "audit ledger in this block if VerifyAuditIsLive reported, so the two usually agree. Check "
+					 "Saved\\Logs for [GNLog] lines in this window, and check that the redirector was not torn down "
+					 "(FOutputDeviceRedirector::Get() returning null, or another test's device having removed the "
+					 "process-wide log). The COUNTS are unaffected: they read the game mode's own audit ledger. "
+					 "See FGNLogSink::Serialize and CountAudit in this file."),
+				*FString(FGNLogSink::GNLogMarker())));
 			}
 		}
 
@@ -1093,6 +1265,17 @@ namespace GNTerminalStateTestPrivate
 
 		/** The ledger's own report-once latch, for the same reason. */
 		mutable bool bAuditVerified = false;
+
+		/**
+		 * Whether this block expects the ledger to have something in it by the
+		 * time it ticks. TRUE for every block except the one whose subject is
+		 * that nothing is recorded, which clears it and then proves the channel
+		 * live itself — see VerifyAuditIsLive.
+		 *
+		 * A plain bool, not mutable, because nothing in a const method writes it:
+		 * the block sets it once, from outside, before it starts ticking.
+		 */
+		bool bExpectTransitions = true;
 	};
 
 	/**
@@ -1976,6 +2159,18 @@ bool FGNDawnTimerTest::RunTest(const FString& Parameters)
 		}
 
 		World.GameMode->RealSecondsPerGameHour = 0.0f;
+
+		// ⛔ DECLARED BEFORE THE FIRST TICK, and it is the only line in this file
+		// that does this. Every other block in it exists to show transitions, so
+		// a ledger that reads empty after a tick is a real finding and
+		// VerifyAuditIsLive reports it as an error. This block exists to show the
+		// ABSENCE of a transition, so an empty ledger is its expected result and
+		// reporting it as "a defect in the game mode" blamed production for the
+		// test's own subject. The positive control at the end of this block is
+		// what replaces the check, and it is the check that actually means
+		// something here.
+		World.bExpectTransitions = false;
+
 		World.TickFrames(120, 1.0f);
 
 		TestEqual(TEXT("a zero rate stalls the night instead of winning it on frame one"),
