@@ -153,9 +153,58 @@ VERDICT: all three have a persisted binding
   lost); Shipping still `Result: Succeeded`.
 
   **What #5 still lacks:** the menu is not yet *wired to a level*. Nothing calls
-  `OpenMainMenu()` in `BeginPlay`, so it is reachable and correct but not shown.
-  That is a one-line call, not a widget problem.
+  `OpenMainMenu()` in `BeginPlay`, so it is reachable and correct but not shown
+  during play. That is a one-line call, not a widget problem.
 - Charge/Grab animation is unproven (blocked on the same input problem).
+
+### 5a. Both screens RENDER — pixels, not assertions (wave 29)
+
+The entries above were, for one wave, verified by **counting widgets**. 63 green
+assertions that `WidgetTree` objects exist, and not one capable of telling a
+player whether a single pixel arrives. That distinction had already cost this
+project twice in the same shape — a healthy state machine over a blank panel,
+and a finished maths library whose four events fired into nothing.
+
+Wave 29 renders both for real (`FWidgetRenderer::DrawWidget` →
+`ReadPixels` → `FImageUtils::CompressImageArray`) and **found three defects the
+63 assertions could not see**:
+
+1. **Four buttons all reading "Cancel".** Every caption was constructed as
+   `TEXT("Caption")` inside **one** `WidgetTree` — four buttons, one name, one
+   `UTextBlock`, and the last `SetText` won. Four working buttons with correct
+   click handlers and one shared wrong label.
+2. **The menu's three rows did not exist on screen.** Title and backdrop
+   rendered, zero rows, tree said 3. Cause: `UBorder` holds **one** child and
+   this file put the title *and* the page box into it.
+3. **A reason line painted on top of the value line.** A wrapped `UTextBlock` in
+   an unbounded-width slot is allotted one line of desired height and paints
+   two. Fixed with a finite `USizeBox`, the same reasoning `GNSubtitleWidget`
+   already documents (`GNSubtitleWidget.cpp:78-84`).
+
+Fixing (2) initially made it worse — moving the title into the page box
+satisfied the one-child rule and `RebuildRows()`'s `ClearChildren()` then deleted
+the title. The white-pixel count went **2854 → 1824 → 4309** across three
+attempts, which is precisely why a screenshot is read and not inferred.
+
+**Evidence now on disk:**
+```
+Research/evidence/gn_menu_main.png      27,976 B
+  "Main Menu" + Play / Open Settings / Quit, 4,309 light pixels
+Research/evidence/gn_calib_screen.png   56,091 B
+  130,901 white of 921,600 px = 14.2% (a 420x300 patch in 1280x720 = 13.7%)
+  four DISTINCT buttons; Apply visibly DIMMED because the session is not at Done
+```
+
+The patch measurement is the load-bearing assertion: a blank screen is 0%, a
+backdrop with no patch is 0%, a patch drawn twice is ~27%. All fail; a boolean
+would have passed every one.
+
+**Known and not fixed — styling, not correctness:** both screens render buttons
+with the **default light-grey `UButton` style**. The dark `FButtonStyle` tint
+written in wave 29 does not visibly apply, because the tint sits on the style
+while the default brushes carry their own colour; the real fix is a style asset.
+The screens are legible and correct as they stand, and "legible and correct" is
+not the same as shipped.
 
 ## 6. All 44 voice lines RU/EN with subtitles — **PARTIAL**
 
@@ -237,13 +286,18 @@ reference white of 100. Asserting the clamp is the better test — a passthrough
 would let a player type a number their panel cannot produce and calibrate to it.
 
 **STILL NOT MET, and the remainder is a hardware blocker, not a code gap:**
-- **No calibration has ever been performed** and the screen has never been seen
-  on a display. The attached monitors report HDR unsupported, so only the SDR
-  branch is reachable here.
+- **No calibration has ever been performed** and the screen has been seen only as
+  a *rendered PNG*, never on a live display during play. The attached monitors
+  report HDR unsupported, so only the SDR branch is reachable here — and the
+  render confirms the SDR branch is what the screen shows: *"HDR is switched off
+  in this build's configuration, so the game is calibrating in SDR. This is a
+  project setting, not a fault in your display."* That is the **project** reason
+  reported ahead of the display one, which is the distinction
+  `GNNitCalibration.h:630-635` insists on and which is now visible in pixels.
 - The read-back path (`FSlateApplication::TakeHDRScreenshot` →
   `ConvertPixelDataToSCRGB`) is **untested at runtime**, and that is the part
   that actually measures. `MeasureFailsCleanlyOutsideAWindow` proves it returns
-  `false` rather than inventing a number with no live window — that is the
+  `false` rather than inventing a number with no live Slate window — that is the
   contract, not the measurement.
 
 ## 9. Chaos Cloth hood/cloak — **NOT MET**
