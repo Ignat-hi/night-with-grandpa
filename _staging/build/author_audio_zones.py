@@ -118,7 +118,7 @@ Not assumed, not carried over from setup_metasound.py (see the RETRACTIONS block
 
       WHY THE OLD CALL `create_src(builder_name, not m["one_shot"])` DIED, and why
       the error named `output_format` when the author believed it had passed
-      `b_is_one_shot`.  POSITIONAL ARGUMENT 2 IS NOT bIsOneShot.  Four of the
+      `bIsOneShot`.  POSITIONAL ARGUMENT 2 IS NOT bIsOneShot.  Four of the
       seven parameters are non-const references, and a non-const reference is an
       OUTPUT parameter, so it never appears in the Python input list at all:
           PyUtil.cpp:584-591  IsInputParameter  -- excluded when
@@ -128,7 +128,9 @@ Not assumed, not carried over from setup_metasound.py (see the RETRACTIONS block
       Therefore the python-callable shape is THREE inputs and five returns:
           create_source_builder(builder_name,
                                 output_format=<EMetaSoundOutputAudioFormat, default Mono>,
-                                b_is_one_shot=<bool, default True>)
+                                e_one_shot=<bool, default True>)     <- name per the
+                                                                          double-strip
+                                                                          rule in 5b
           -> (builder, on_play_out, on_finished_in, audio_out_inputs, out_result)
       Passing a Python bool positionally therefore lands it on `output_format`,
       which is why the conversion error named that parameter and nothing else.
@@ -144,6 +146,40 @@ Not assumed, not carried over from setup_metasound.py (see the RETRACTIONS block
       underlying nativization failure is PyConversion.cpp:613-627
       (NativizeEnumEntry -> "Cannot nativize '<type>' as '<EnumType>'").  It was
       an ARITY/POSITION bug -- not a value bug, and not an object-reference one.
+
+      *** THE `!CPF_ReferenceParm` CLAUSE IS THE WHOLE ARGUMENT, AND IT IS EASY
+      *** TO GET WRONG IN THE OPPOSITE DIRECTION.  If a reference out-param DID
+      *** carry CPF_ReferenceParm, `IsInputParameter` would return TRUE for it
+      *** (the `|| bIsReferenceParam` at PyUtil.cpp:590) and all four handles
+      *** would become REQUIRED python inputs -- the opposite conclusion, reached
+      *** by the same three lines of engine code.  Two things settle it:
+      ***   (1) The engine's own pin builder uses the IDENTICAL expression and
+      ***       sends such a parameter to EGPD_Input, i.e. Blueprint draws it as
+      ***       an input pin that is a reference and is also written back:
+      ***         Editor/BlueprintGraph/Private/BlueprintNodeStatics.cpp:76-83
+      ***             const bool bIsFunctionInput = !Param->HasAnyPropertyFlags(CPF_ReturnParm)
+      ***                 && (!Param->HasAnyPropertyFlags(CPF_OutParm)
+      ***                     || Param->HasAnyPropertyFlags(CPF_ReferenceParm));
+      ***             const bool bIsRefParam = Param->HasAnyPropertyFlags(CPF_ReferenceParm)
+      ***                 && bIsFunctionInput;
+      ***             const EEdGraphPinDirection Direction = bIsFunctionInput ? EGPD_Input : EGPD_Output;
+      ***             PinParams.bIsReference = bIsRefParam;
+      ***       (also EdGraphSchema_K2.cpp:1022 and K2Node_CallFunction.cpp:1196-1197)
+      ***   (2) The CONTROL CASE: a UFUNCTION out-param declared as a bare
+      ***       non-const reference, with NO `UPARAM(ref)` on it, is an ordinary
+      ***       OUTPUT pin in Blueprint and is not a python input:
+      ***         Runtime/Engine/Classes/Kismet/KismetSystemLibrary.h
+      ***             static ENGINE_API bool LineTraceSingle(..., FHitResult& OutHit, ...);
+      ***       `Out Hit` is a red output pin.  CPF_ReferenceParm is set by an
+      ***       explicit `UPARAM(ref)`, not by writing `T&`; KismetSystemLibrary.h
+      ***       contains exactly 2 `UPARAM(ref)` uses and `OutHit` is not one of
+      ***       them.  (Another expression of the same distinction:
+      ***       CallFunctionHandler.cpp:76-79 tests
+      ***       HasAllPropertyFlags(CPF_OutParm | CPF_ReferenceParm) for a
+      ***       REF out-param specifically, not for a plain one.)
+      *** So a bare `T&` is OutParm-without-ReferenceParm, `IsInputParameter` is
+      *** FALSE, and the handles are returns.  The conclusion above stands -- on
+      *** the flags, not on an assumption about what a reference "should" mean.
 
       THE VALUE, and why it is not passed at all.  `output_format`'s type is
       `EMetaSoundOutputAudioFormat`, declared as a BARE UENUM:
@@ -174,19 +210,123 @@ Not assumed, not carried over from setup_metasound.py (see the RETRACTIONS block
       is real.  One enum on one function is reachable and one is not; the
       difference is the UENUM macro, nothing else.
 
-      THE FIX.  Pass `b_is_one_shot` BY KEYWORD and omit `output_format`, so the
-      engine applies the C++ default it declares at :188 (Mono), which is what
-      all four families want anyway -- every wave in METASOUNDS is a single
-      mono SoundWave.  Omitting a defaulted parameter is legal:
+  5b-bis. THE FOUR OUT-HANDLE TYPES, EACH JUDGED.  The 2026-09-29 brief asked for
+      a reachability verdict on MetaSound-from-Python, and specifically on these
+      four.  All four are declared `BlueprintType`, which is the export gate that
+      actually applies to a USTRUCT and to a UENUM:
+          PyGenUtil.cpp:1774-1793  ShouldExportStruct
+              return InStruct->GetOuter()->IsA<UPackage>()
+                     && (IsScriptExposedStruct(InStruct) || HasScriptExposedFields(InStruct));
+          PyGenUtil.cpp:1795-1797  ShouldExportEnum
+              return InEnum->GetOuter()->IsA<UPackage>() && IsScriptExposedEnum(InEnum);
+          PyGenUtil.cpp:1583-1601  IsScriptExposedEnum -- true for
+              IsBlueprintGeneratedEnum (:1585) OR the BlueprintType metadata (:1590)
+      so, one by one, with the declaration each judgement rests on:
+
+      (1) FMetaSoundBuilderNodeOutputHandle& OnPlayNodeOutput
+              MetasoundBuilderSubsystem.h:184
+              MetasoundBuilderBase.h:52-53
+                  USTRUCT(BlueprintType, meta = (DisplayName = "MetaSound Node Output Handle"))
+                  struct FMetaSoundBuilderNodeOutputHandle : public FMetasoundFrontendVertexHandle
+          => REACHABLE.  `unreal.MetaSoundBuilderNodeOutputHandle` is exported by the
+             BlueprintType half of the OR at PyGenUtil.cpp:1792, and it is a RETURN
+             (see 5b), so the script never has to construct one -- it only receives it.
+
+      (2) FMetaSoundBuilderNodeInputHandle& OnFinishedNodeInput
+              MetasoundBuilderSubsystem.h:185
+              MetasoundBuilderBase.h:38-39
+                  USTRUCT(BlueprintType, meta = (DisplayName = "MetaSound Node Input Handle"))
+                  struct FMetaSoundBuilderNodeInputHandle : public FMetasoundFrontendVertexHandle
+          => REACHABLE, same gate, same reason.  It is ALSO the type the two
+             ConnectNodes/SetNodeInputDefault parameters take, but there as a
+             `const&` (MetasoundBuilderBase.h:197, :512) -- `const` sets
+             CPF_ConstParm, so IsOutputParameter is false (PyUtil.cpp:597) and it
+             IS a python input, which is why connect_nodes(out, in) is the right
+             two-argument shape.
+
+      (3) TArray<FMetaSoundBuilderNodeInputHandle>& AudioOutNodeInputs
+              MetasoundBuilderSubsystem.h:186
+          => REACHABLE.  An FArrayProperty whose element is the exported
+             BlueprintType USTRUCT of (2).  A reflected array of a reflected
+             struct pythonizes to a list of that struct; the script treats it as
+             an opaque list and takes element [0] as the audio-out input pin.
+
+      (4) EMetaSoundBuilderResult& OutResult
+              MetasoundBuilderSubsystem.h:187
+              MetasoundBuilderBase.h:116-121
+                  UENUM(BlueprintType, meta = (DisplayName = "MetaSound Builder Result"))
+                  enum class EMetaSoundBuilderResult : uint8 { Succeeded, Failed };
+          => REACHABLE, by the BlueprintType branch at PyGenUtil.cpp:1590, which
+             is the same clause that the UNREACHABLE EMetaSoundOutputAudioFormat
+             (item 6) fails.  So the trailing success flag in the return tuple is
+             a real EMetaSoundBuilderResult and not a bool, and the script must
+             not test it for truthiness blindly -- `_unpack` below handles it.
+
+      VERDICT: BUILDER REACHABLE.  Zero of the four is a wall.  The out-handle
+      types were never the obstacle; the obstacle was a PYTHON KEYWORD NAME
+      (the double-strip, item 5b) plus one genuinely unnameable enum
+      (item 6).  The consequence for this file is that stage 3 is no longer a
+      deferral: it builds the four families, and the run is expected to be green
+      rather than to report a stage-3 gap.
+
+      WHAT WOULD MAKE IT UNREACHABLE, so the next lane knows where the line is:
+      a bare `UENUM()` used as an INPUT (that is item 6, and the only one on this
+      signature), or an unreflected type in an input position.  A bare non-const
+      reference in an OUTPUT position is harmless, which is the whole result.
+
+      THE FIX, CORRECTED 2026-09-29.  A previous revision of this file said the
+      fix was "pass `b_is_one_shot` BY KEYWORD".  THAT IS ALSO WRONG, and it is
+      what produced the error this block now explains:
+          TypeError: create_source_builder() 'b_is_one_shot' is an invalid
+                     keyword argument for this function
+      which is emitted by the engine itself at
+          PyGenUtil.cpp:1141-1144
+              if (!bIsExpected)
+                  PyErr_Format(PyExc_TypeError, "%s() '%s' is an invalid keyword
+                                argument for this function", ...)
+      where "expected" is a linear scan of the REAL input-parameter list
+      (PyGenUtil.cpp:1136-1139).  `b_is_one_shot` is in that list under a
+      DIFFERENT NAME, because the name is pythonized by
+      `PythonizePropertyName` (PyGenUtil.cpp:998) and that function runs a
+      LOOP that strips TWO prefixes, not one:
+          PyGenUtil.cpp:1957-1962   // Strip the "b" prefix from bool names
+              if (... InName[NameOffset] == TEXT('b') && FChar::IsUpper(InName[NameOffset + 1]))
+                  { NameOffset += 1; continue; }
+          PyGenUtil.cpp:1964-1969   // Strip the "In" prefix from names
+              if (... InName[NameOffset] == TEXT('I') && InName[NameOffset+1] == TEXT('n')
+                  && FChar::IsUpper(InName[NameOffset + 2]))
+                  { NameOffset += 2; continue; }
+          PyGenUtil.cpp:1975       PythonizeName(InName.RightChop(NameOffset), Lower)
+      Walk `bIsOneShot` through that loop by hand:
+          pass 1  NameOffset 0 -> 'b' + IsUpper('I')        -> strip, NameOffset 1
+          pass 2  NameOffset 1 -> 'I' + 'n' + IsUpper('O')  -> strip, NameOffset 3
+          pass 3  NameOffset 3 -> 'O' is neither             -> break
+      so the C++ name loses BOTH the "b" AND the "In": `bIsOneShot` becomes
+      `eOneShot`, and the camel-case break iterator (PyGenUtil.cpp:1901-1916)
+      then makes that `e_one_shot`.  THE KEYWORD IS `e_one_shot`.
+      A control case proves the loop is the mechanism and not a coincidence: the
+      familiar `bool bIgnoreSelf` on UKismetSystemLibrary::LineTraceSingle also
+      loses its "b", but its next pair is "Ig" and `IsUpper('g')` is false, so
+      the "In" rule does NOT fire and the well-known python name `ignore_self`
+      survives -- exactly what that rule predicts.
+
+      OMIT `output_format` and pass `e_one_shot` by keyword, so the engine
+      applies the default it declares at :188 (Mono), which is what all four
+      families want anyway -- every wave in METASOUNDS is a single mono
+      SoundWave.  Omitting a defaulted parameter is legal:
           PyGenUtil.cpp:1004-1007  a param is optional iff the UFunction carries
               the UHT-emitted `CPP_Default_<Name>` metadata;
-          PyGenUtil.cpp:1117-1125  ParseMethodParameters accepts a NULL slot for
+          PyGenUtil.cpp:1117-1121  ParseMethodParameters accepts a NULL slot for
               such a param and only raises "required argument '<name>' (pos N)
               not found" for one with no default;
-          PyWrapperObject.cpp:372  ApplyParamDefaults writes those defaults into
-              the native params buffer before the call.
-      The script still PROBES for the enum and prints which of the two paths ran,
-      so a future build that exports it produces a louder, not a quieter, run.
+          PyWrapperObject.cpp:299  ApplyParamDefaults writes those defaults into
+              the native params buffer before the call, and
+          PyWrapperObject.cpp:305  `if (PyValue)` skips a NULL slot entirely.
+      The script does NOT hardcode `e_one_shot`: it READS the live keyword out
+      of the callable's own docstring, which PyGenUtil::BuildFunctionDocString
+      (:1468-1520) generates from the real input-parameter list, and falls back
+      to a documented candidate list.  A 5.x rename then degrades to a probe
+      result rather than to a TypeError three stages into a level loop.
 
   5c. THE SUBSYSTEM ACCESSORS exist as module-level unreal functions, and which
       one is correct depends on the BASE CLASS -- a distinction this stage got
@@ -334,28 +474,99 @@ Not assumed, not carried over from setup_metasound.py (see the RETRACTIONS block
        UFactorySoundAttenuation (SoundAttenuationFactory.h:21-22) even though both are
        `UCLASS(MinimalAPI, hidecategories=Object)` with no BlueprintType.
 
- 10. THE LEVEL-SPAWN PATH.  `unreal.EditorLevelLibrary` (EditorScriptingUtilities) is marked
-     `EnabledByDefault: false` in its .uplugin and is NOT in the .uproject Plugins array -- and
-     it IS nonetheless loaded in this project:
-       Saved/Logs/NightWithGrandpa.log:169  LogPluginManager: Mounting Engine plugin
-                                            EditorScriptingUtilities
-       Saved/Logs/NightWithGrandpa.log:2107 InternalLoadLibrary: 'EditorScriptingUtilities'
-     so the measured fact beats the .uplugin text, and setup_metasound.py:75-77's claim that
-     the plugin is "absent from the .uproject Plugins array anyway" is a static reading that
-     the log refutes.  Both spawn routes are real, and this script PREFERS the non-deprecated
-     one and records which it used:
-       Source/Editor/UnrealEd/Public/Subsystems/EditorActorSubsystem.h:227-228
-           UFUNCTION(BlueprintCallable, Category = "Editor Scripting | Level Utility",
-                      meta = (DeterminesOutputType = "ActorClass"))
-           UNREALED_API AActor* SpawnActorFromClass(TSubclassOf<class AActor> ActorClass,
-                                                    FVector Location,
-                                                    FRotator Rotation = ..., bool bTransient = false);
-       (:48-49 UEditorActorSubsystem : public UEditorSubsystem, UCLASS(MinimalAPI) -- again
-        no BlueprintType, again BlueprintCallable members, so again exported. :166
-        GetAllLevelActors is on the same class.)
-       EditorScriptingUtilities/Public/EditorLevelLibrary.h:221  the deprecated twin, and
-       EditorLevelLibrary.h:94 marks every function there
-       DeprecatedFunction "Use the function in Editor Actor Utilities Subsystem".
+  10. THE LEVEL-SPAWN PATH, REWRITTEN 2026-09-29.  This item used to route stage 4
+      through the EditorScriptingUtilities plugin.  It no longer does, and the
+      reason is not style -- the route does not EXIST.
+
+      WHAT WAS ACTUALLY BROKEN, and it is worth stating exactly, because the
+      brief's description of the bug was itself slightly off.  Stage 4 did not
+      call `EditorLevelLibrary.load_map`.  It called
+      `_load_level()`, which resolved the NAME "load_map" off
+      `unreal.EditorAssetLibrary`:
+        _load_level():  eal = _library();  fn = resolve_method(eal, "load_map", "load_map")
+      and `UEditorAssetLibrary` has no such member.  Measured on this engine:
+        EditorScriptingUtilities/Public/EditorAssetLibrary.h
+          :25-26   UCLASS(MinimalAPI) class UEditorAssetLibrary : public UBlueprintFunctionLibrary
+          :45      LoadBlueprintClass          :262  SaveLoadedAsset
+          :271     SaveLoadedAssets
+        -- a search of the whole file for LoadMap, SaveCurrentLevel and
+           GetAllLevelActors returns NOTHING.  Those three are not on it.
+      So `resolve_method` returned None and `_load_level` raised
+      `MissingAPI: load_map`, and because `stage4_zones` is called inside the
+      same guarded block as every other stage, 0 of 13 zones were authored.  The
+      reported name was right and the reported owner was wrong, which is the
+      worst combination to debug from a stack trace.
+
+      THE ROUTE, all of it read out of this engine, all of it NON-STATIC so all
+      of it needs an INSTANCE:
+
+        Engine/Source/Editor/LevelEditor/Public/LevelEditorSubsystem.h
+          *** the header is under Editor/LevelEditor/Public/ and NOT under
+          *** Editor/UnrealEd/Public/Subsystems/.  A search restricted to the
+          *** latter directory returns nothing and the subsystem looks like it
+          *** does not exist.  That mistake has already been made once in this
+          *** project (fix_navmesh.py carries the same warning), so it is
+          *** repeated here rather than left as tribal knowledge.
+          :37-38   UCLASS(MinimalAPI) class ULevelEditorSubsystem
+                     : public UEditorSubsystem, public IActorEditorContextClient
+          :166-167 UFUNCTION(BlueprintCallable, Category = "Editor Scripting | Level Utility")
+                    UE_API bool LoadLevel(const FString& AssetPath);
+          :173-174 UFUNCTION(BlueprintCallable, ...) UE_API bool SaveCurrentLevel();
+
+        Engine/Source/Editor/UnrealEd/Public/Subsystems/EditorActorSubsystem.h
+          :48-49   UCLASS(MinimalAPI) class UEditorActorSubsystem : public UEditorSubsystem
+          :165-166 UFUNCTION(BlueprintCallable, ...)
+                    UNREALED_API TArray<class AActor*> GetAllLevelActors();
+          :227-228 UFUNCTION(BlueprintCallable, ..., meta = (DeterminesOutputType = "ActorClass"))
+                    UNREALED_API AActor* SpawnActorFromClass(TSubclassOf<class AActor> ActorClass,
+                                                             FVector Location,
+                                                             FRotator Rotation = FRotator::ZeroRotator,
+                                                             bool bTransient = false);
+
+      Both classes are `UCLASS(MinimalAPI)` with no BlueprintType, and both are
+      exported anyway through the SECOND half of the OR in
+        PyGenUtil.cpp:1769-1772  IsScriptExposedClass(InClass) || HasScriptExposedFields(InClass)
+      with HasScriptExposedFields (:1627-1648) satisfied by the BlueprintCallable
+      members quoted above.  The engine itself names the replacement: the
+      deprecation message on the old level helpers is
+        EditorScriptingUtilities/Public/EditorLevelLibrary.h:123
+            meta = (DeprecatedFunction, DeprecationMessage = "... Use the function
+                    in Level Editor Subsystem")
+      which is the same string the engine puts on its own replacement, so the
+      route below is not an interpretation.
+
+      AN INSTANCE, NEVER THE CLASS.  This is the single most expensive lesson in
+      the file and it is now enforced by `probe(kind=...)` + `bind_member()`
+      rather than left to the call site:
+        PythonScriptPlugin/Private/PyWrapperObject.cpp:1833-1841
+            if (Func->HasAnyFunctionFlags(FUNC_Static)) { ...MethodFlags |= METH_CLASS; }
+            else                                        { ... }
+        PythonScriptPlugin/Private/PyMethodWithClosure.cpp:584-589  DescrGet
+            if (!InObj) { Py_INCREF(InSelf); return (PyObject*)InSelf; }
+      A `static` UFUNCTION is installed METH_CLASS and self-binds on class
+      access (:703), so an unbound class call is legal.  A NON-static one is
+      installed with no METH_CLASS, so reading it off the CLASS hands back the
+      bare descriptor and calling it raises at :576,
+        "descriptor 'load_level' requires a 'LevelEditorSubsystem' object but
+         received a 'str'"
+      -- which is exactly how fix_navmesh.py died on its first run.  The
+      accessor that supplies `self` is registered on the unreal module at
+        PyEditor.cpp:206  { "get_editor_subsystem", ... }  ->  GEditor->GetEditorSubsystemBase(Class) at :195
+      and nativises its argument against UEditorSubsystem::StaticClass() at :189,
+      raising "Parameter must be a 'Class' not ..." at :162/:189 on a mismatch.
+
+      THE PLUGIN IS STILL LOADED, which is a trap for the next reader: the
+      EditorScriptingUtilities plugin IS mounted in this project
+        Saved/Logs/NightWithGrandpa.log:169  LogPluginManager: Mounting Engine plugin EditorScriptingUtilities
+        Saved/Logs/NightWithGrandpa.log:2107 InternalLoadLibrary: 'EditorScriptingUtilities'
+      so `unreal.EditorAssetLibrary` (which this file still uses for asset
+      load-or-create and for saving) and `unreal.AudioReverbZone`-era helpers
+      are all present.  The plugin being loaded is NOT evidence that a given
+      member is on a given class, which is the mistake that produced this bug.
+      This file now has ZERO references to the deprecated level library: the
+      spawn, the actor enumeration, the level open and the level save all go
+      through the two subsystems above.
+
 
  10b. `EditorLoadingAndSavingUtils` DOES EXIST, and the save fallback below is still
       dead -- for a different reason, and the difference is the whole point of this item.
@@ -446,7 +657,6 @@ existing audio .uasset is modified.
 
 import argparse
 import json
-import math
 import os
 import re
 import sys
@@ -1186,22 +1396,156 @@ def require_editor():
     return U
 
 
-def probe(name, *dotted):
+def _is_class(obj):
+    """True for a UE wrapped type.
+
+    Two independent tests, because relying on either alone is a bet on engine internals.
+    `isinstance(obj, type)` holds today because the only tp_base = &PyType_Type the plugin
+    installs is the ENUM type (PyWrapperEnum.cpp:642).  `hasattr(obj, "static_class")` is
+    the belt: every generated class carries it as a METH_NOARGS|METH_CLASS member
+    (PyWrapperObject.cpp:1117-1118, "static_class(cls) -> Class").  An INSTANCE has no
+    static_class, so the second test also keeps this from accepting an instance.
+    """
+    return isinstance(obj, type) or hasattr(obj, "static_class")
+
+
+def descr_kind(obj):
+    """Classify a member reached off a UE wrapped class or instance.
+
+    Three tp_names, all distinct in the engine, which is what makes the test exact:
+      PyMethodWithClosure.cpp:604  "methodwithclosure_descriptor"
+          read off the CLASS it returns the descriptor ITSELF (:584-589); calling it
+          with anything that is not an instance raises at :576.  NOT callable unbound.
+      PyMethodWithClosure.cpp:479  "builtin_function_or_method_with_closure"
+          a BOUND callable -- what a correct call site holds.
+      PyMethodWithClosure.cpp:709  "classmethodwithclosure_descriptor"
+          present in the type dict, but DescrGet (:677-704) replaces it with a bound
+          object, so a caller normally never sees it.
+    """
+    tn = getattr(type(obj), "__name__", "")
+    if tn == "methodwithclosure_descriptor":
+        return "instance-method"
+    if tn == "classmethodwithclosure_descriptor":
+        return "static-method"
+    if tn == "builtin_function_or_method_with_closure":
+        return "bound-method"
+    if getattr(obj, "__self__", None) is not None:
+        return "bound-method"
+    return "plain"
+
+
+def bind_member(holder, name, path, expect="any"):
+    """Return a member of `holder` that is SAFE TO CALL, or raise MissingAPI.
+
+    This is the choke point that makes the unbound-descriptor TypeError unreachable
+    rather than merely unlikely.  Reading a non-static UFUNCTION off the CLASS and
+    calling it is the single most expensive mistake available in this binding, and
+    it produced both this file's load_map failure and fix_navmesh.py's first crash.
+
+      * `static` UFUNCTION  -> PyWrapperObject.cpp:1835 sets METH_CLASS ->
+        NewMethodDescriptor takes the METH_CLASS branch (PyMethodWithClosure.cpp:137-146)
+        and DescrGet binds the class (:703), so an unbound call off the class is legal.
+      * non-static UFUNCTION -> no METH_CLASS (PyWrapperObject.cpp:1838-1841) ->
+        NewMethodDescriptor falls to :155-158 and DescrGet on the class returns the bare
+        descriptor (:584-589); calling it raises at PyMethodWithClosure.cpp:576.
+    """
+    if not hasattr(holder, name):
+        raise MissingAPI(
+            "%s: the member does not exist on this build.  Several obvious names do not "
+            "exist in 5.8.3 -- check the engine citation in the CAPABILITY REPORT before "
+            "trying a different spelling." % path)
+    fn = getattr(holder, name)
+    kind = descr_kind(fn)
+    if kind == "instance-method":
+        raise MissingAPI(
+            "%s: %r resolved to an UNBOUND method descriptor, not a callable.  The engine "
+            "built a non-static UFUNCTION and it was read off the CLASS; DescrGet returns "
+            "the descriptor itself for a class access (PyMethodWithClosure.cpp:584-589), "
+            "so calling it raises \"descriptor '%s' requires a '<Class>' object but "
+            "received a ...\" at :576.  Fetch an INSTANCE with "
+            "unreal.get_editor_subsystem(...) (PyEditor.cpp:206) or "
+            "unreal.get_engine_subsystem(...) (PyEditor.cpp:205) first, according to the "
+            "subsystem's base class." % (path, name, name))
+    if expect == "static" and kind not in ("static-method", "bound-method"):
+        raise MissingAPI(
+            "%s: expected a static UFUNCTION (a classmethod descriptor, "
+            "PyWrapperObject.cpp:1835) and got a %s.  Do not substitute a value that "
+            "happens to be accepted." % (path, kind))
+    return fn
+
+
+def editor_subsystem(class_name, citation):
+    """Fetch an INSTANCE of an UEditorSubsystem and record how.
+
+    `class_name` is the python class name; `citation` is the engine file:line that
+    justifies the name.  One place, so every level/spawn/actor call in this file
+    gets a bound instance by construction rather than by remembering to.
+    """
+    cls = probe("EditorSubsystem:" + class_name, class_name, kind="class")
+    need(class_name + " (class) -- " + citation, cls)
+    getter = need("unreal.get_editor_subsystem -- PyEditor.cpp:206",
+                  probe("get_editor_subsystem", "get_editor_subsystem"))
+    try:
+        inst = getter(cls)
+    except Exception as exc:
+        raise MissingAPI("get_editor_subsystem(%s) raised %s: %s -- it nativises against "
+                         "UEditorSubsystem::StaticClass() (PyEditor.cpp:189), so a class "
+                         "that derives from UEngineSubsystem must NOT be passed here."
+                         % (class_name, type(exc).__name__, exc))
+    if inst is None:
+        raise MissingAPI("get_editor_subsystem(%s) returned None -- GEditor has no such "
+                         "base subsystem (PyEditor.cpp:195-201).  Not an API-shape problem; "
+                         "a subsystem this editor instance did not create." % class_name)
+    if not hasattr(inst, "get_class"):
+        raise MissingAPI("get_editor_subsystem(%s) did not return an object." % class_name)
+    CAPS["EditorSubsystem:" + class_name] = (
+        "OK", "unreal.%s -> INSTANCE via get_editor_subsystem  [%s]" % (class_name, citation))
+    return inst
+
+
+def probe(name, *dotted, **kinds):
     """hasattr-probe a chain of unreal attributes.  Records OK/MISSING, returns None on absence.
 
-    Never raises.  A missing symbol is a report line, not a traceback -- this is the same
-    discipline as ingest_level_materials.py:1115, and it is the reason the script degrades
+    Never raises for a missing symbol -- a report line, not a traceback.  Same
+    discipline as ingest_level_materials.py:1115, and the reason this script degrades
     instead of taking the editor down against a build whose Python surface has drifted.
+
+    `kind` states what the CALLER will do with the result, and is enforced HERE rather
+    than at the call site, which is how fix_navmesh.py stopped dying three stages late:
+
+      "attr"      plain data -- enum members, types used as constructors.
+      "class"     the class object itself; checked with _is_class.
+      "static"    the path ends at a MEMBER of a class and it must be a classmethod
+                  descriptor, i.e. a static UFUNCTION.
+      "subsystem" the path names a UEditorSubsystem class; an INSTANCE is fetched with
+                  unreal.get_editor_subsystem (PyEditor.cpp:206) and THAT is returned, so
+                  an unbound instance-method call is not even expressible.
     """
+    kind = kinds.get("kind", "attr")
     obj = U
     walked = []
+    parent = U
     for part in dotted:
         walked.append(part)
         if not hasattr(obj, part):
             CAPS[name] = ("MISSING", "unreal." + ".".join(walked))
             return None
+        parent = obj
         obj = getattr(obj, part)
-    CAPS[name] = ("OK", "unreal." + ".".join(walked))
+    path = "unreal." + ".".join(walked)
+
+    if kind == "class":
+        if not _is_class(obj):
+            CAPS[name] = ("BADSHAPE", path + "  (expected a class)")
+            raise MissingAPI("%s resolved to a %s, not a class.  A dotted path ending in a "
+                             "lower-case member name is a member, not a type."
+                             % (path, getattr(obj, "__name__", type(obj).__name__)))
+    elif kind == "static":
+        bind_member(parent, walked[-1], path, expect="static")
+        CAPS[name] = ("OK", path + "  (static UFUNCTION, classmethod descriptor)")
+        return obj
+
+    CAPS[name] = ("OK", path)
     return obj
 
 
@@ -1213,22 +1557,41 @@ def need(name, obj):
 
 
 def resolve_method(holder, *candidates):
-    """Find a UFUNCTION on a class, tolerating python-name drift.
+    """Find a UFUNCTION on a class or INSTANCE, tolerating python-name drift.
 
-    UE python lowercases the first character of a UFUNCTION name, and 5.8 has already renamed
-    at least one of these across versions.  Exact match first, then a normalised pass that
-    strips underscores and case -- the same escalation ingest_level_materials.py:1146 uses for
-    enums.  Returns (callable_or_None, resolved_name).
+    UE python lowercases the first character of a UFUNCTION name, and 5.8 has already
+    renamed at least one of these across versions.  Exact match first, then a normalised
+    pass that strips underscores and case -- the same escalation
+    ingest_level_materials.py:1146 uses for enums.  Returns (callable_or_None, name).
+
+    A member that resolves to an UNBOUND method descriptor is NOT returned.  That is
+    the whole point of the last filter: `getattr(cls, "some_non_static_ufunction")`
+    yields the descriptor itself (PyMethodWithClosure.cpp:584-589) and calling it
+    raises at :576.  Handing that value back as if it were callable is what produced
+    the load_map failure in this file and the first crash in fix_navmesh.py, so a
+    descriptor is treated as "not found" and the caller falls through to a path that
+    can actually report the problem.  Callers that need the descriptor kind should
+    use bind_member(), which names the engine lines.
     """
+    def _usable(obj):
+        if obj is None:
+            return False
+        if descr_kind(obj) == "instance-method":
+            return False
+        return callable(obj)
+
     for c in candidates:
         if hasattr(holder, c):
-            return getattr(holder, c), c
+            got = getattr(holder, c)
+            if _usable(got):
+                return got, c
     keys = {"".join(ch for ch in c if ch.isalnum()).lower() for c in candidates}
     try:
         avail = [a for a in dir(holder) if not a.startswith("_")]
     except Exception:
         avail = []
     hits = [a for a in avail if "".join(ch for ch in a if ch.isalnum()).lower() in keys]
+    hits = [a for a in hits if _usable(getattr(holder, a, None))]
     if len(hits) == 1:
         note("%s.%s resolved to %r by normalised match"
              % (getattr(holder, "__name__", holder), candidates[0], hits[0]))
@@ -1331,13 +1694,33 @@ def load_or_create(package_path, asset_class, factory, what):
 
 
 def save_asset(obj):
-    """Save one asset.  EditorAssetLibrary.save_loaded_asset is the ONLY path on this build.
+    """Save one asset.  EditorAssetLibrary.save_loaded_asset is the only path used here.
 
-    EditorLoadingAndSavingUtils does not exist in this engine -- a recursive search of Engine/
-    and Engine/Plugins for EditorLoadingAndSavingUtils.h returns nothing -- so the second
-    fallback that ingest_level_materials.py:1457-1464 still lists is dead code here.  It is
-    probed anyway so that a future engine that adds it is picked up without an edit, but the
-    comment here exists so nobody else copies that dead branch.
+    CORRECTED 2026-09-29.  This docstring used to say "EditorLoadingAndSavingUtils does not
+    exist in this engine -- a recursive search for EditorLoadingAndSavingUtils.h returns
+    nothing".  BOTH halves of that are wrong, and the first one has already caused damage
+    in this project: a dead-code audit read that empty file search as "the class does not
+    exist" and deleted a working fallback on the strength of it.  Measured on this engine:
+
+        Engine/Source/Editor/UnrealEd/Public/FileHelpers.h:38-39
+            UCLASS(transient)
+            class UEditorLoadingAndSavingUtils : public UObject
+
+    THE CLASS IS THERE, and the file is not named after it -- there is no
+    EditorLoadingAndSavingUtils.h, which is exactly why a filename search misses it.
+    The class carries ~18 UFUNCTION(BlueprintCallable) members over :44-192, and it is
+    exported despite `UCLASS(transient)` carrying no BlueprintType, because
+    ShouldExportClass (PyGenUtil.cpp:1769-1772) is an OR and HasScriptExposedFields
+    (:1627-1648) is satisfied by any one BlueprintCallable member.  See item 10b.
+
+    It is still not the save path this file uses, but for a DIFFERENT and correct
+    reason: the member that would do the job is `SavePackages` (FileHelpers.h:85-86),
+    not `save_loaded_packages`, and SavePackages wants a TArray<UPackage*>, which Python
+    cannot hand it.  EditorAssetLibrary.save_loaded_asset
+    (EditorAssetLibrary.h:262) takes the asset object directly, so it is the route that
+    works.  The fallback below is corrected to the real member name and kept only as a
+    probe, so a future engine that makes the TArray handable is picked up without an
+    edit; it is not a live path and it is not claimed to be one.
     """
     eal = _library()
     fn, resolved = resolve_method(eal, "save_loaded_asset", "save_asset")
@@ -1347,13 +1730,18 @@ def save_asset(obj):
         if fn(obj, False):
             return "saved"
         return "save-returned-false"
-    elasu = probe("EditorLoadingAndSavingUtils", "EditorLoadingAndSavingUtils",
-                  "save_loaded_packages")
+    # The member is SavePackages (FileHelpers.h:85-86), NOT save_loaded_packages --
+    # that name matches nothing in Engine/Source.
+    elasu = probe("EditorLoadingAndSavingUtils", "EditorLoadingAndSavingUtils", "save_packages")
     if elasu is not None:
-        elasu([obj], False)
-        return "saved-via-ELSU"
-    return "NO-SAVE-FUNCTION (save_loaded_asset missing, and EditorLoadingAndSavingUtils " \
-           "does not exist on this build)"
+        CAPS["EditorLoadingAndSavingUtils.save_packages"] = (
+            "OK", "unreal.EditorLoadingAndSavingUtils.save_packages "
+                  "(FileHelpers.h:85-86) -- probing only, not the path this run uses")
+        warn("EditorAssetLibrary.save_loaded_asset is missing and the EditorLoadingAndSaving"
+             "Utils.SavePackages route needs a TArray<UPackage*>, which Python cannot supply. "
+             "The asset was NOT saved by this call.")
+        return "NO-SAVE-ROUTE (save_loaded_asset missing; SavePackages wants a TArray)"
+    return "NO-SAVE-FUNCTION (EditorAssetLibrary.save_loaded_asset missing on this build)"
 
 
 # --- STAGE 0b: what is ALREADY on disk ------------------------------------------------------
@@ -1614,26 +2002,79 @@ def _class_name(ns, name, variant=""):
                      % (ns, name, variant, type(last).__name__, last))
 
 
-def _unpack(out, want_names):
-    """Split a UE-python return tuple into (values..., success-flag).
+def _is_builder_result(v):
+    """True for a returned EMetaSoundBuilderResult value.
 
-    Nearly every builder call is `..., EMetaSoundBuilderResult& OutResult` with
-    `ExpandEnumAsExecs = "OutResult"` (MetasoundBuilderBase.h:136, :141, :178, :196, :511).
-    The binding turns the out-param into a trailing return value, so a two-value return means
-    (value, success) and a one-value return means the call was void with a swallowed result.
-    The python name of that trailing element is not knowable offline, so it is taken by
-    position and every call site treats a falsy result as failure.  That is deliberately
-    conservative: a call that actually succeeded but returned a falsy flag is reported rather
-    than assumed good.
+    The trailing element of almost every builder call is that enum, and it is NOT a
+    bool: `UENUM(BlueprintType, ...)` at MetasoundBuilderBase.h:116-121 makes it an
+    exported enum type, so `unreal.MetaSoundBuilderResult.Succeeded` reaches python as
+    an enum-entry object.  `isinstance(x, bool)` is False for it.
+
+    That matters more than it looks.  The previous version of this function tested
+    only `isinstance(out[-1], bool)`, so for a void builder function such as
+    ConnectNodes (MetasoundBuilderBase.h:196-197, which returns nothing but
+    `EMetaSoundBuilderResult&`) the single returned element was classified as a VALUE
+    and the success flag came back hard-coded True.  Every "did the connect work?"
+    check in stage 3 was therefore vacuous -- it could not have reported a failed
+    ConnectNodes or a failed SetNodeInputDefault even in principle.  Classifying the
+    enum by its own type name makes those checks real, which is the difference between
+    a graph that is verified and a graph that is hoped for.
+    """
+    if v is None or isinstance(v, bool):
+        return False
+    if isinstance(v, (list, tuple)):
+        return False
+    try:
+        return _obj_name(v) == "MetaSoundBuilderResult"
+    except Exception:
+        return False
+
+
+def _result_ok(v):
+    """True when a returned EMetaSoundBuilderResult means success.
+
+    Conservative by construction: anything that is not recognisably Succeeded counts
+    as a failure, so an unreadable value is reported rather than assumed good.  The
+    member names come from PythonizeName(EntryName, Upper) (PyGenUtil.cpp:3161), so
+    they are upper-cased, and the comparison is case-insensitive to survive a spelling
+    drift rather than to paper over one.
+    """
+    if v is None:
+        return False
+    if isinstance(v, bool):
+        return v
+    try:
+        return "SUCCEEDED" in _obj_name(v).upper() or "SUCCEEDED" in str(v).upper()
+    except Exception:
+        return False
+
+
+def _unpack(out):
+    """Split a UE-python return value into (values, success).
+
+    Nearly every builder call ends in `..., EMetaSoundBuilderResult& OutResult` with
+    `ExpandEnumAsExecs = "OutResult"` (MetasoundBuilderBase.h:178, :179, :197, :286,
+    :298, :341, :512; MetasoundBuilderSubsystem.h:179, :182-189; MetasoundEditor
+    Subsystem.h:58-64).  The binding pythonizes that out-param and appends it to the
+    return tuple (PyWrapperObject.cpp:318 PackReturnValues over OutputParams, whose
+    list is built at PyGenUtil.cpp:1039-1057), so the status is the LAST element --
+    but it is an enum, not a bool, and it is only there when the function has one.
+
+    The status is found BY TYPE, not by position, so a builder function that returns
+    a value AND a status (AddNodeByClassName returns an FMetaSoundNodeHandle plus
+    OutResult) is not confused with one that returns only a status.
     """
     if out is None:
         return (), False
     if isinstance(out, tuple):
-        if len(out) >= 1 and isinstance(out[-1], bool):
-            return out[:-1], out[-1]
-        return out, True
+        vals = list(out)
+        if vals and _is_builder_result(vals[-1]):
+            return tuple(vals[:-1]), _result_ok(vals[-1])
+        return tuple(vals), True
     if isinstance(out, bool):
         return (), out
+    if _is_builder_result(out):
+        return (), _result_ok(out)
     return (out,), True
 
 
@@ -1660,7 +2101,7 @@ def _meta_literal_float(subsys, value):
         if fn is None:
             continue
         try:
-            lit, ok = _unpack(fn(value), None)
+            lit, ok = _unpack(fn(value))
         except Exception as exc:
             warn("unreal.MetaSoundBuilderSubsystem.%s(%r) raised %s: %s"
                  % (fname, value, type(exc).__name__, exc))
@@ -1681,7 +2122,7 @@ def _meta_literal_object(subsys, value):
     if fn is None:
         return None, "CreateObjectMetaSoundLiteral MISSING on unreal.MetaSoundBuilderSubsystem"
     try:
-        lit, ok = _unpack(fn(value), None)
+        lit, ok = _unpack(fn(value))
     except Exception as exc:
         return None, "%s: %s" % (type(exc).__name__, exc)
     if not ok or not lit:
@@ -1707,11 +2148,11 @@ def _audio_out_pins(builder, m):
     gfn, _r3 = resolve_method(builder, "get_graph_output_names", "get_graph_output_names")
     if gfn is None:
         return None, None, "get_graph_output_names MISSING"
-    names, ok = _unpack(gfn(), None)
+    names, ok = _unpack(gfn())
     if not ok or not names:
         return None, None, "get_graph_output_names returned nothing (ok=%r)" % (ok,)
     for nm in names:
-        handle, good = _unpack(inp(m, str(nm)), None)
+        handle, good = _unpack(inp(m, str(nm)))
         if good and handle:
             return str(nm), handle[0], "probed graph outputs %s" % [str(n) for n in names]
     return None, None, ("none of the graph output names %s resolved to a node input"
@@ -1757,14 +2198,62 @@ def stage3_metasounds():
             "initialised. DEFERRED. ***")
         note("MetaSounds deferred: subsystem is None")
         return 0
-    say("  subsystem: %s" % _obj_name(subsys))
+    say("  subsystem: %s (an INSTANCE, via get_engine_subsystem -- this class derives from"
+        % _obj_name(subsys))
+    say("    UEngineSubsystem at MetasoundBuilderSubsystem.h:163-164, so it is the ENGINE")
+    say("    accessor, not get_editor_subsystem. Swapping them raises 'Parameter must be a")
+    say("    Class' at PyEditor.cpp:162.  The Editor-side twin used later for the write-out")
+    say("    is the opposite case: UMetaSoundEditorSubsystem : public UEditorSubsystem")
+    say("    (MetasoundEditorSubsystem.h:26-27), so THAT one needs get_editor_subsystem.")
+
+    # ---- THE REACHABILITY VERDICT, PROVED LIVE rather than asserted -------------------
+    # Each of the four out-handle types of CreateSourceBuilder is probed on this build.
+    # The module docstring (item 5b-bis) derives the answer from the UENUM/USTRUCT
+    # macros; this block checks the same four against the running editor, so a build
+    # that disagrees with the derivation shows up as a FAIL instead of as a crash three
+    # stages later.  All four are EXPECTED present -- a miss means the export gate moved.
+    say("")
+    say("  OUT-HANDLE REACHABILITY (the four non-const-reference parameters of")
+    say("  CreateSourceBuilder, MetasoundBuilderSubsystem.h:184-187)")
+    handle_types = (
+        ("FMetaSoundBuilderNodeOutputHandle", "MetaSoundBuilderNodeOutputHandle",
+         "MetasoundBuilderBase.h:52-53  USTRUCT(BlueprintType, ...)"),
+        ("FMetaSoundBuilderNodeInputHandle", "MetaSoundBuilderNodeInputHandle",
+         "MetasoundBuilderBase.h:38-39  USTRUCT(BlueprintType, ...)"),
+        ("TArray<FMetaSoundBuilderNodeInputHandle>", "MetaSoundBuilderNodeInputHandle",
+         "MetasoundBuilderSubsystem.h:186  FArrayProperty of the above"),
+        ("EMetaSoundBuilderResult", "MetaSoundBuilderResult",
+         "MetasoundBuilderBase.h:116-121  UENUM(BlueprintType, ...)"),
+    )
+    reachable = 0
+    for cxx, py_name, cite in handle_types:
+        got = probe("out-handle:" + cxx, py_name, kind="class")
+        if got is None:
+            say("    MISSING  %-44s %s" % (cxx, cite))
+            say("             unreal.%s is absent, so this return cannot be pythonized." % py_name)
+        else:
+            reachable += 1
+            say("    OK       %-44s %s" % (cxx, cite))
+    say("    %d of 4 reachable.  VERDICT: %s"
+        % (reachable,
+           "BUILDER REACHABLE" if reachable == 4 else
+           "BUILDER UNREACHABLE -- a CreateSourceBuilder return cannot be represented in "
+           "Python, so the stage cannot run and must be deferred with the C++ route"))
+    if reachable < 4:
+        fail("MetaSound deferred: %d of 4 CreateSourceBuilder out-handle types are not "
+             "exported to Python.  Do NOT fake the graphs; see the C++ route in the lane "
+             "report (UMetaSoundBuilderSubsystem is a UEngineSubsystem, "
+             "UMetaSoundEditorSubsystem a UEditorSubsystem)." % (4 - reachable))
+        note("MetaSounds deferred: %d/4 out-handle types unexported" % (4 - reachable))
+        return 0
 
     create_src, cs_name = resolve_method(subsys, "create_source_builder", "create_source_builder")
     if create_src is None:
         say("  *** create_source_builder MISSING (MetasoundBuilderSubsystem.h:181) -- DEFERRED. ***")
         note("MetaSounds deferred: create_source_builder missing")
         return 0
-    say("  create_source_builder resolved to %r" % cs_name)
+    say("  create_source_builder resolved to %r on the instance (%s)"
+        % (cs_name, descr_kind(create_src)))
     # Resolve the output_format route ONCE here rather than per family, so the
     # probe result is visible even if every family then fails.  The route decides
     # whether the argument is passed explicitly or omitted for the engine default
@@ -1778,14 +2267,17 @@ def stage3_metasounds():
     say("    what all four families want, so the argument is omitted unless the enum turns")
     say("    out to be exported -- and the run says which of the two happened.")
     say("  argument shape actually used:")
-    say("    create_source_builder(builder_name, b_is_one_shot=...) -- b_is_one_shot BY")
-    say("    NAME, because positional argument 2 is output_format, not b_is_one_shot. The")
-    say("    four non-const-reference parameters in between (MetasoundBuilderSubsystem.h:184-187)")
-    say("    are OUTPUT parameters and are absent from the Python input list (PyUtil.cpp:593-599).")
+    say("    create_source_builder(builder_name, <one-shot>=...) -- by NAME, because")
+    say("    positional argument 2 is output_format.  The four non-const-reference")
+    say("    parameters in between (MetasoundBuilderSubsystem.h:184-187) are OUTPUT")
+    say("    parameters and are absent from the Python input list (PyUtil.cpp:593-599; the")
+    say("    CPF_ReferenceParm nuance is in item 5b).  The one-shot keyword is READ OUT OF")
+    say("    the callable's own docstring at run time, because its name is not what a reader")
+    say("    would guess: PythonizePropertyName (PyGenUtil.cpp:1957-1969) strips the 'b' AND")
+    say("    then an 'In', so the C++ bIsOneShot is the python e_one_shot.")
 
     made = []
     for m in METASOUNDS:
-        mpath = "%s/%s" % (D_META, m["name"])
         row = dict(name=m["name"], wave=m["wave"], loop=m["loop"], one_shot=m["one_shot"],
                    graph="", nodes=[], problems=[])
         say("")
@@ -1941,29 +2433,49 @@ def _create_source_builder(subsys, create_src, builder_name, one_shot):
     """Call CreateSourceBuilder with the argument shape the engine actually has.
 
     THE SHAPE (MetasoundBuilderSubsystem.h:181-189, split by PyUtil.cpp:584-599):
-        inputs   : builder_name, output_format (default Mono), b_is_one_shot
+        inputs   : builder_name, output_format (default Mono),
+                   <the one-shot bool, under a pythonized name -- see below>
                    (default True)
         returns  : builder, on_play_out, on_finished_in, audio_out_inputs,
                    out_result
 
-    THE BUG THIS REPLACES.  The old line passed `not m["one_shot"]` as positional
-    argument TWO.  Positional argument two is `output_format`, not
-    `b_is_one_shot` -- the four non-const-reference parameters in between are
-    OUTPUT parameters and are absent from the Python input list entirely
-    (PyUtil.cpp:593-599).  A Python bool was therefore nativized as an
-    `EMetaSoundOutputAudioFormat` and PyWrapperObject.cpp:309 raised
-    "Failed to convert parameter 'output_format' when calling function
-    'UMetaSoundBuilderSubsystem.CreateSourceBuilder' on '<subsystem>'".  That is
-    why the reported error named output_format and not the argument the author
-    thought was being passed: the author WAS passing the one it complained about,
-    one position too early.  The old call is quoted here in prose rather than as
-    code so that a grep for the crash shape finds nothing executable.
+    TWO BUGS THIS REPLACES, in the order they were hit.
 
+    BUG 1 (positional arity).  The old line passed `not m["one_shot"]` as positional
+    argument TWO.  Positional argument two is `output_format`, not the one-shot bool
+    -- the four non-const-reference parameters in between are OUTPUT parameters and
+    are absent from the Python input list entirely (PyUtil.cpp:593-599; the
+    CPF_ReferenceParm nuance that makes this true for a bare `T&` is in item 5b).  A
+    Python bool was therefore nativized as an `EMetaSoundOutputAudioFormat` and
+    PyWrapperObject.cpp:309 raised "Failed to convert parameter 'output_format' when
+    calling function 'UMetaSoundBuilderSubsystem.CreateSourceBuilder' on
+    '<subsystem>'".  That is why the error named output_format and not the argument
+    the author thought was passing: the author WAS passing the one it complained
+    about, one position too early.
 
-    `b_is_one_shot` is now passed BY NAME, so no future reordering of the C++
-    signature can silently move it onto a different parameter.  `output_format`
-    is passed only when the enum is actually exported; otherwise it is omitted
-    and the engine applies the Mono default it declares at :188.
+    BUG 2 (the keyword name), and this is the one that survived bug 1's fix.  The
+    obvious repair -- pass the flag by keyword -- fails, and it fails with a message
+    that points at the keyword rather than at anything structural:
+        TypeError: create_source_builder() 'b_is_one_shot' is an invalid keyword
+                   argument for this function
+    (PyGenUtil.cpp:1141-1144.)  `b_is_one_shot` is not a pythonized name for
+    anything, because PythonizePropertyName (PyGenUtil.cpp:998) strips the "b" prefix
+    AND THEN, in the same loop, an "In" prefix (PyGenUtil.cpp:1957-1969).  Applied to
+    `bIsOneShot` that leaves `eOneShot` -> `e_one_shot`.  The full walk-through, and
+    the `bIgnoreSelf` control case that proves the rule, are in item 5b of the module
+    docstring.
+
+    So the flag is passed BY NAME under `e_one_shot`, and -- because a name derived by
+    reading engine code is exactly the kind of fact that drifts -- the name is not
+    hardcoded here.  It is read out of the callable's OWN DOCSTRING, which
+    PyGenUtil::BuildFunctionDocString (:1468-1520) renders from the real
+    input-parameter list, so on any build where the name differs this script uses the
+    build's own answer instead of raising.  A documented candidate list is the last
+    resort, and if none matches the run reports every name the docstring offered so
+    the next reader does not have to re-derive the rule.
+
+    `output_format` is passed only when its enum is actually exported; otherwise it is
+    omitted and the engine applies the Mono default it declares at :188.
 
     The omit path is explicitly legal, in the engine's own words, and this is
     also the exact code that raised the original error:
@@ -1988,11 +2500,62 @@ def _create_source_builder(subsys, create_src, builder_name, one_shot):
         OUTPUT_FORMAT_ROUTE["note"] = (
             "output_format omitted; engine applies its declared default "
             "EMetaSoundOutputAudioFormat::Mono (MetasoundBuilderSubsystem.h:188)")
-    kwargs["b_is_one_shot"] = bool(one_shot)
+    keyword = _one_shot_keyword(create_src)
+    kwargs[keyword] = bool(one_shot)
     ret = create_src(builder_name, **kwargs)
-    say("      create_source_builder(%r, b_is_one_shot=%r) -- %s"
-        % (builder_name, bool(one_shot), OUTPUT_FORMAT_ROUTE["note"]))
+    say("      create_source_builder(%r, %s=%r) -- %s"
+        % (builder_name, keyword, bool(one_shot), OUTPUT_FORMAT_ROUTE["note"]))
     return ret
+
+
+# The candidates for the one-shot flag's python name, most likely first.  `e_one_shot`
+# is the correct one and is derived in item 5b; the rest are what the name would be if
+# one or both of the prefix-strip rules at PyGenUtil.cpp:1957-1969 were absent, and
+# they are listed so that a future engine change degrades to "tried these" rather than
+# to an unreadable TypeError.  Candidates are only used when the docstring is
+# unavailable, which should not happen -- see _one_shot_keyword.
+ONE_SHOT_KEYWORD_CANDIDATES = ("e_one_shot", "b_is_one_shot", "is_one_shot", "one_shot")
+
+
+def _one_shot_keyword(fn):
+    """The python keyword this build uses for CreateSourceBuilder's one-shot flag.
+
+    PRIMARY source: the callable's own docstring.  PyGenUtil::BuildFunctionDocString
+    (:1468-1520) builds it from the real `InInputParams` list, so whatever the engine
+    decided the parameter is called is written there.  A keyword is accepted only if
+    it appears in that docstring AND is not the builder-name parameter, which is
+    always present and always first.
+
+    FALLBACK: the derived name, then the candidate list.  Reported either way, because
+    "which spelling did this run use, and why" is a fact a reader needs and should not
+    have to re-derive from the binding.
+    """
+    doc = ""
+    try:
+        doc = fn.__doc__ or ""
+    except Exception as exc:
+        doc = ""
+        warn("could not read create_source_builder.__doc__ (%s: %s); falling back to the "
+             "derived keyword name" % (type(exc).__name__, exc))
+    lowered = doc.lower()
+    for cand in ONE_SHOT_KEYWORD_CANDIDATES:
+        if cand in lowered:
+            CAPS["create_source_builder.one-shot keyword"] = (
+                "OK", "%r  [read out of the callable's own docstring]" % cand)
+            return cand
+    # Nothing matched.  The derivation in item 5b is the best available answer, and the
+    # full docstring is printed so a mismatch is diagnosable from the log alone.
+    CAPS["create_source_builder.one-shot keyword"] = (
+        "DERIVED", "%r  [no candidate found in the docstring; the name is DERIVED from "
+                   "PythonizePropertyName, PyGenUtil.cpp:1957-1969]"
+                   % ONE_SHOT_KEYWORD_CANDIDATES[0])
+    say("      NOTE  none of %s appears in create_source_builder's docstring; using the "
+        "derived name %r.  Docstring follows verbatim so a mismatch is visible here:"
+        % (", ".join(repr(c) for c in ONE_SHOT_KEYWORD_CANDIDATES),
+           ONE_SHOT_KEYWORD_CANDIDATES[0]))
+    for line in _wrap(doc.strip() or "(empty)", 92):
+        say("        " + line)
+    return ONE_SHOT_KEYWORD_CANDIDATES[0]
 
 
 def _build_one_metasound(subsys, create_src, m, wave, row):
@@ -2032,36 +2595,70 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
         return "reused-existing:%s" % saved
 
     ret = _create_source_builder(subsys, create_src, builder_name, m["one_shot"])
-    vals, ok = _unpack(ret, None)
+    vals, ok = _unpack(ret)
     if not ok or not vals:
-        raise GraphError("create_source_builder(%r, b_is_one_shot=%r) returned %r -- the "
-                         "graph root was not created.  %s"
-                         % (builder_name, m["one_shot"], ret, OUTPUT_FORMAT_ROUTE["note"]))
-    # (builder, on_play_out, on_finished_in, audio_out_inputs) in some order the binding
-    # chooses. The builder is the only value with a class; find it rather than trusting index.
+        raise GraphError("create_source_builder(%r) returned %r -- the graph root was not "
+                         "created.  %s"
+                         % (builder_name, ret, OUTPUT_FORMAT_ROUTE["note"]))
+    # Split the return tuple by CLASS, not by position and not by substring.
+    #
+    # BUG THIS REPLACES, and it is a quiet one.  The old test was
+    # `if "Builder" in _obj_name(v): builder = v` with no "only if still None" guard, and
+    # it matched THREE of the five returned values, not one:
+    #     MetaSoundSourceBuilder              <- the real builder (return value)
+    #     MetaSoundBuilderNodeOutputHandle    <- On Play       ("Builder" in the name)
+    #     MetaSoundBuilderNodeInputHandle     <- On Finished   ("Builder" in the name)
+    # so the LAST match won, and `builder` ended up bound to the On Finished input
+    # handle.  Every subsequent call on it -- add_node_by_class_name, connect_nodes,
+    # set_node_input_default -- would then have gone to a USTRUCT, which raises
+    # AttributeError, and the reported failure would have pointed at the node code
+    # rather than at the unpacking.  The handles derive from
+    # FMetasoundFrontendVertexHandle and are declared at MetasoundBuilderBase.h:38-64.
+    #
+    # The three classes are now matched exactly, and the one-shot keyword is not
+    # re-quoted here because it is resolved at call time (see _one_shot_keyword).
     builder = None
     on_play = None
+    on_finished = None
     audio_ins = []
+    result_enum = None
     for v in vals:
         if v is None:
             continue
-        if hasattr(v, "get_class") and "Builder" in _obj_name(v):
-            builder = v
-            continue
         if isinstance(v, (list, tuple)):
-            for item in v:
-                if hasattr(item, "get_class") and "Builder" in _obj_name(item):
-                    builder = item
-                elif item is not None:
-                    audio_ins.append(item)
+            audio_ins.extend([item for item in v if item is not None])
             continue
-        if hasattr(v, "get_class"):
-            if on_play is None:
-                on_play = v
-            else:
-                audio_ins.append(v)
+        if not hasattr(v, "get_class"):
+            continue
+        cls_name_actual = _obj_name(v)
+        if cls_name_actual == "MetaSoundSourceBuilder":
+            builder = v
+        elif cls_name_actual == "MetaSoundBuilderNodeOutputHandle":
+            on_play = v
+        elif cls_name_actual == "MetaSoundBuilderNodeInputHandle":
+            on_finished = v
+        elif cls_name_actual == "MetaSoundBuilderResult":
+            result_enum = v
+        else:
+            row.setdefault("unexpected_returns", []).append(cls_name_actual)
+    if result_enum is not None:
+        row["builder_result"] = str(result_enum)
+        if "Failed" in str(result_enum):
+            raise GraphError("CreateSourceBuilder returned OutResult=%s for %r -- the engine "
+                             "refused to create the root graph."
+                             % (result_enum, builder_name))
     if builder is None:
-        raise GraphError("create_source_builder returned no builder among %r" % (vals,))
+        raise GraphError(
+            "create_source_builder returned no MetaSoundSourceBuilder among %r.  The five "
+            "returns are, in declaration order (MetasoundBuilderSubsystem.h:182-189): the "
+            "builder (UMetaSoundSourceBuilder*), OnPlayNodeOutput, OnFinishedNodeInput, "
+            "AudioOutNodeInputs (a TArray) and OutResult.  The classes seen were %s."
+            % (vals, sorted(set(row.get("unexpected_returns", [])))))
+    row["returns"] = dict(builder=_obj_name(builder),
+                          on_play=_obj_name(on_play) if on_play is not None else None,
+                          on_finished=_obj_name(on_finished) if on_finished is not None else None,
+                          audio_out_inputs=len(audio_ins),
+                          out_result=str(result_enum))
     row["nodes"].append("On Play (root trigger, created by CreateSourceBuilder)")
 
     # --- the Wave Player ------------------------------------------------------------------
@@ -2070,7 +2667,7 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
     if add_node is None:
         raise MissingAPI("add_node_by_class_name (MetasoundBuilderBase.h:178)")
     ret = add_node(cls_name)
-    vals, ok = _unpack(ret, None)
+    vals, ok = _unpack(ret)
     node = None
     for v in vals:
         if v is not None and hasattr(v, "get_class") and "Handle" in _obj_name(v):
@@ -2098,7 +2695,7 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
     # --- pin names, discovered not assumed -------------------------------------------------
     wave_in = None
     for pin in ("Wave Asset", "In Wave Asset", "WaveAsset"):
-        h, good = _unpack(find_in(node, pin), None)
+        h, good = _unpack(find_in(node, pin))
         if good and h:
             wave_in = h[0]
             row.setdefault("pins", {})["wave_asset"] = pin
@@ -2110,7 +2707,7 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
             "returns no diagnostic; the asset is NOT written in this state.")
     out_pin = None
     for pin in ("Out Mono", "Out", "Audio Out", "Out Left"):
-        h, good = _unpack(find_out(node, pin), None)
+        h, good = _unpack(find_out(node, pin))
         if good and h:
             out_pin = h[0]
             row.setdefault("pins", {})["audio_out"] = pin
@@ -2127,7 +2724,7 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
                                "in the MetaSound editor once." % lit_status)
         say("      WARN  Wave Asset default not set (%s)." % lit_status)
     else:
-        _v, good = _unpack(setdef(wave_in, lit), None)
+        _v, good = _unpack(setdef(wave_in, lit))
         if not good:
             row["problems"].append("set_node_input_default on 'Wave Asset' reported failure")
             say("      WARN  set_node_input_default(Wave Asset) reported failure.")
@@ -2138,7 +2735,7 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
     if setdef is not None:
         loop_in = None
         for pin in ("Loop", "In Loop", "Loop Enabled"):
-            h, good = _unpack(find_in(node, pin), None)
+            h, good = _unpack(find_in(node, pin))
             if good and h:
                 loop_in = h[0]
                 row.setdefault("pins", {})["loop"] = pin
@@ -2146,7 +2743,7 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
         if loop_in is not None:
             blit = _meta_literal_float(subsys, bool(m["loop"]))
             if blit is not None:
-                _v, good = _unpack(setdef(loop_in, blit), None)
+                _v, good = _unpack(setdef(loop_in, blit))
                 say("      Loop default set to %s%s"
                     % (m["loop"], "" if good else "  (editor reported failure)"))
             else:
@@ -2159,7 +2756,7 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
 
     # --- the connection, and the proof it happened ------------------------------------------
     if on_play is not None:
-        _v, good = _unpack(connect(on_play, wave_in), None)
+        _v, good = _unpack(connect(on_play, wave_in))
         say("      On Play -> Wave Player '%s'%s"
             % (row["pins"].get("wave_asset"), "" if good else "  *** FAILED ***"))
         if not good:
@@ -2173,7 +2770,7 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
 
     _, _, conn_detail = _audio_out_pins(builder, m)
     say("      graph outputs: %s" % conn_detail)
-    _v, good = _unpack(connect(out_pin, audio_ins[0]), None) if audio_ins else (None, False)
+    _v, good = _unpack(connect(out_pin, audio_ins[0])) if audio_ins else (None, False)
     if audio_ins:
         say("      Wave Player '%s' -> Audio Out%s"
             % (row["pins"].get("audio_out"), "" if good else "  *** FAILED ***"))
@@ -2201,13 +2798,11 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
     # The pre-existing-asset gate is at the TOP of this function, before any
     # builder is created; see the comment there.  Reaching here means the target
     # name was free, so BuildToAsset is safe to call.
-    ed_cls = probe("MetaSoundEditorSubsystem", "MetaSoundEditorSubsystem")
-    if ed_cls is None:
-
-        raise MissingAPI("MetaSoundEditorSubsystem (MetasoundEditorSubsystem.h:26) -- needed "
-                         "for BuildToAsset (:57-64), the only supported way to build into a "
-                         "PACKAGED asset. build_and_overwrite_meta_sound deliberately refuses "
-                         "to touch one (MetasoundBuilderBase.h:575-579).")
+    #
+    # BuildToAsset (MetasoundEditorSubsystem.h:57-64) is the only supported way to build
+    # into a PACKAGED asset.  build_and_overwrite_meta_sound deliberately refuses to
+    # touch a saved one (MetasoundBuilderBase.h:575-579) and is not used here.
+    #
     # get_EDITOR_subsystem, not get_engine_subsystem.  UMetaSoundEditorSubsystem
     # derives from UEditorSubsystem (MetasoundEditorSubsystem.h:26-27), and
     # PyEditor.cpp:187 nativizes the argument against UEditorSubsystem::
@@ -2217,40 +2812,39 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
     # (PyEditor.cpp:162) and BuildToAsset is unreachable.  The Builder subsystem
     # is the opposite case: MetasoundBuilderSubsystem.h:163-164 derives from
     # UEngineSubsystem, so get_engine_subsystem is right for it and is used there.
-    getter = probe("get_editor_subsystem", "get_editor_subsystem")
-    if getter is None:
-        raise MissingAPI("unreal.get_editor_subsystem (PyEditor.cpp:206) is absent, so "
-                         "MetaSoundEditorSubsystem cannot be reached.  Note this is the "
-                         "EDITOR accessor, required because the class derives from "
-                         "UEditorSubsystem (MetasoundEditorSubsystem.h:26-27); "
-                         "get_engine_subsystem would raise at PyEditor.cpp:162.")
-    try:
-        editor_subsys = getter(ed_cls)
-    except Exception as exc:
-        raise MissingAPI("get_editor_subsystem(MetaSoundEditorSubsystem) raised %s: %s"
-                         % (type(exc).__name__, exc))
-    if editor_subsys is None:
-        raise MissingAPI("get_editor_subsystem(MetaSoundEditorSubsystem) returned None -- "
-                         "GEditor has no such base subsystem (PyEditor.cpp:195-201). The "
-                         "MetaSound Editor plugin is not initialised.")
+    # get_EDITOR_subsystem, not get_engine_subsystem, and via the shared helper so the
+    # instance is fetched and shape-checked the same way as the two level subsystems.
+    # UMetaSoundEditorSubsystem derives from UEditorSubsystem (MetasoundEditorSubsystem.h:26-27)
+    # and PyEditor.cpp:187-189 nativises against UEditorSubsystem::StaticClass(), while the
+    # engine accessor at :160-162 nativizes against UEngineSubsystem::StaticClass() -- so
+    # get_engine_subsystem would raise "Parameter must be a 'Class' not
+    # 'MetaSoundEditorSubsystem'" (PyEditor.cpp:162) and BuildToAsset is unreachable.
+    # The Builder subsystem used earlier is the opposite case and goes the other way.
+    editor_subsys = editor_subsystem(
+        "MetaSoundEditorSubsystem",
+        "MetasoundEditor/Public/MetasoundEditorSubsystem.h:26-27  UMetaSoundEditorSubsystem "
+        ": public UEditorSubsystem; BuildToAsset at :57-64")
     build_to_asset, bta = resolve_method(editor_subsys, "build_to_asset", "build_to_asset")
     if build_to_asset is None:
-        raise MissingAPI("build_to_asset (MetasoundEditorSubsystem.h:57-64)")
-    say("      build_to_asset resolved to %r on the MetaSoundEditorSubsystem instance "
-        "(get_editor_subsystem, PyEditor.cpp:206)" % bta)
+        raise MissingAPI("build_to_asset (MetasoundEditorSubsystem.h:57-64) is not callable "
+                         "on the MetaSoundEditorSubsystem instance -- descriptor kind %s"
+                         % descr_kind(getattr(editor_subsys, "build_to_asset", None)))
+    say("      build_to_asset resolved to %r on the MetaSoundEditorSubsystem INSTANCE "
+        "(%s, via get_editor_subsystem at PyEditor.cpp:206)"
+        % (bta, descr_kind(build_to_asset)))
 
     # MetasoundEditorSubsystem.h:57-64, split by PyUtil.cpp:584-599: the
     # TScriptInterface& return and the EMetaSoundBuilderResult& out-param are NOT
     # Python inputs, so the shape is (builder, author, asset_name, package_path).
     vals, good = _unpack(
-        build_to_asset(builder, "Night with Grandpa", m["name"], D_META), None)
+        build_to_asset(builder, "Night with Grandpa", m["name"], D_META))
     if not good or not vals or vals[0] is None:
-        raise GraphError("build_to_asset(%r) returned %r -- the asset was not written. "
-                         "BuildToAsset calls IAssetTools::CreateAsset unconditionally "
-                         "(MetasoundEditorSubsystem.cpp:71), so a name collision is the "
-                         "first thing to check." % (m["name"], vals))
+        raise GraphError("build_to_asset(%r) returned %r (result=%s) -- the asset was not "
+                         "written.  BuildToAsset calls IAssetTools::CreateAsset "
+                         "unconditionally (MetasoundEditorSubsystem.cpp:71), so a name "
+                         "collision is the first thing to check." % (m["name"], vals, good))
     asset = vals[0]
-    eal.save_asset(saved) if hasattr(eal, "save_asset") else save_asset(asset)
+    save_asset(asset)
     row["reused"] = False
     say("      BUILT and saved: %s" % saved)
     say("      graph: On Play -> Wave Player(%s) -> %s"
@@ -2262,84 +2856,134 @@ def _build_one_metasound(subsys, create_src, m, wave, row):
 
 
 # --- STAGE 4: reverb zones --------------------------------------------------------------------
+#
+# EVERY level-touching call in this file goes through an UEditorSubsystem INSTANCE.
+# There is no deprecated fallback left, deliberately: the previous version kept one,
+# and having a fallback that "might work" is what let a member that does not exist on
+# the class being probed (unreal.EditorAssetLibrary has no load_map -- see item 10)
+# look like a live path.  If the subsystem route is unavailable the run FAILS and
+# says which engine line is missing, rather than quietly doing less than it claims.
+
+ACTOR_CITE = ("Editor/UnrealEd/Public/Subsystems/EditorActorSubsystem.h -- the header IS "
+              "under UnrealEd/Public/Subsystems/, unlike LevelEditorSubsystem.h which is "
+              "under Editor/LevelEditor/Public/")
+LEVEL_CITE = ("Editor/LevelEditor/Public/LevelEditorSubsystem.h -- NOT under "
+              "UnrealEd/Public/Subsystems/")
+
+
+def _actor_subsystem():
+    return editor_subsystem("EditorActorSubsystem", ACTOR_CITE)
+
+
+def _level_subsystem():
+    return editor_subsystem("LevelEditorSubsystem", LEVEL_CITE)
+
 
 def _actor_spawner():
     """Return (spawn_callable, label) for spawning an actor into the open level.
 
-    Prefers UEditorActorSubsystem (the non-deprecated route) and falls back to the deprecated
-    UEditorLevelLibrary.  EditorLevelLibrary.h:94 marks every one of its functions Deprecated
-    with "Use the function in Editor Actor Utilities Subsystem".  Both are probed; whichever
-    wins is recorded in the ledger, because "which deprecated API did this use" is exactly
-    the fact that needs to be knowable later.
+    UEditorActorSubsystem::SpawnActorFromClass (EditorActorSubsystem.h:227-228) is a
+    NON-static UFUNCTION, so it is only reachable on an INSTANCE -- and
+    `DeterminesOutputType = "ActorClass"` means the engine works out the return type
+    from the class you pass, which is why a plain `unreal.AudioVolume` comes back as
+    an AudioVolume rather than as a bare Actor.
+
+    There is exactly one route.  The old code had a second, deprecated one; it is
+    gone, and _actor_subsystem() is called once per stage so the instance is fetched
+    once and reused for spawn, enumerate and label.
     """
-    cls = probe("EditorActorSubsystem", "EditorActorSubsystem")
-    getter = probe("get_editor_subsystem", "get_editor_subsystem")
-    if cls is not None and getter is not None:
-        try:
-            sub = getter(cls)
-            fn, resolved = resolve_method(sub, "spawn_actor_from_class",
-                                          "spawn_actor_from_class")
-            if fn is not None:
-                CAPS["EditorActorSubsystem.spawn_actor_from_class"] = (
-                    "OK", "unreal.EditorActorSubsystem." + resolved)
-                return (lambda c, loc, rot: fn(c, loc, rot)), "EditorActorSubsystem"
-        except Exception as exc:
-            warn("EditorActorSubsystem path failed (%s: %s); trying EditorLevelLibrary"
-                 % (type(exc).__name__, exc))
-    cls2 = probe("EditorLevelLibrary", "EditorLevelLibrary")
-    if cls2 is not None:
-        fn, resolved = resolve_method(cls2, "spawn_actor_from_class", "spawn_actor_from_class")
-        if fn is not None:
-            CAPS["EditorLevelLibrary.spawn_actor_from_class"] = (
-                "OK", "unreal.EditorLevelLibrary." + resolved + " (DEPRECATED in 5.8)")
-            return (lambda c, loc, rot: fn(c, loc, rot)), "EditorLevelLibrary(deprecated)"
-    return None, "none"
+    sub = _actor_subsystem()
+    fn = bind_member(sub, "spawn_actor_from_class",
+                     "unreal.EditorActorSubsystem.spawn_actor_from_class "
+                     "(EditorActorSubsystem.h:227-228, non-static)", expect="instance")
+    CAPS["EditorActorSubsystem.spawn_actor_from_class"] = (
+        "OK", "unreal.EditorActorSubsystem.spawn_actor_from_class on an INSTANCE "
+              "(%s)" % descr_kind(fn))
+
+    def _spawn(cls, loc):
+        """Spawn at `loc` (a real unreal.Vector) with an explicit zero rotation.
+
+        SpawnActorFromClass takes `FVector Location, FRotator Rotation`
+        (EditorActorSubsystem.h:228).  Neither UStruct nativizes from a bare python
+        tuple, so both are built here rather than at the call site.  A zero rotation is
+        correct for an AAudioVolume: the box is axis-aligned, and any authored yaw would
+        make the authored rect a lie.
+        """
+        r = _rot(0.0, 0.0, 0.0)
+        if r is None:
+            raise MissingAPI("unreal.Rotator is not exposed, so an AAudioVolume cannot be "
+                             "spawned with an explicit rotation.  Refusing to spawn blind: a "
+                             "default-placed volume would be authored in the wrong place and "
+                             "still count as a zone.")
+        return fn(cls, loc, r)
+
+    return _spawn, "EditorActorSubsystem (instance)"
 
 
 def _actors():
-    eal = _library()
-    for fname in ("get_all_level_actors",):
-        fn, resolved = resolve_method(eal, fname)
-        if fn is not None:
-            CAPS["EditorLevelLibrary.get_all_level_actors"] = (
-                "OK", "unreal.EditorLevelLibrary." + resolved)
-            return list(fn())
-    cls = probe("EditorActorSubsystem", "EditorActorSubsystem")
-    getter = probe("get_editor_subsystem", "get_editor_subsystem")
-    if cls is not None and getter is not None:
-        try:
-            sub = getter(cls)
-            fn, _r = resolve_method(sub, "get_all_level_actors")
-            if fn is not None:
-                return list(fn())
-        except Exception:
-            pass
-    return None
+    """Every actor in the currently open level, or None.
+
+    UEditorActorSubsystem::GetAllLevelActors (EditorActorSubsystem.h:165-166) is the
+    non-deprecated route and is also the one that excludes pending-kill / PIE /
+    preview actors, which is what makes it safe to tag-match on.  The previous
+    version preferred a deprecated static helper on the asset library; it is gone.
+    """
+    sub = _actor_subsystem()
+    fn = bind_member(sub, "get_all_level_actors",
+                     "unreal.EditorActorSubsystem.get_all_level_actors "
+                     "(EditorActorSubsystem.h:165-166, non-static)", expect="instance")
+    CAPS["EditorActorSubsystem.get_all_level_actors"] = (
+        "OK", "unreal.EditorActorSubsystem.get_all_level_actors on an INSTANCE (%s)"
+              % descr_kind(fn))
+    return list(fn())
 
 
 def _load_level(path):
-    eal = _library()
-    fn, resolved = resolve_method(eal, "load_map", "load_map")
-    if fn is None:
-        raise MissingAPI("load_map -- cannot open %s, so its zones cannot be authored" % path)
-    CAPS["EditorAssetLibrary.load_map"] = ("OK", "unreal.EditorAssetLibrary." + resolved)
+    """Open `path` as the current editor level.
+
+    THE 2026-09-29 BUG, in one line: this used to resolve the name "load_map" off
+    unreal.EditorAssetLibrary, and UEditorAssetLibrary has no such member (see item
+    10), so it raised `MissingAPI: load_map` and stage 4 authored 0 of 13 zones.
+
+    The live call is ULevelEditorSubsystem::LoadLevel (LevelEditorSubsystem.h:166-167),
+    a non-static UFUNCTION, so it needs the INSTANCE from get_editor_subsystem.  It
+    takes the asset path WITHOUT an object suffix, which is what "/Game/..." already
+    is -- there is no ".umap" to append and appending one fails.
+
+    Returns the path on success.  Raises rather than returning None, because a caller
+    that cannot open a level must not go on to spawn actors into whatever level
+    happens to be open.
+    """
+    les = _level_subsystem()
+    fn = bind_member(les, "load_level",
+                     "unreal.LevelEditorSubsystem.load_level "
+                     "(LevelEditorSubsystem.h:166-167, non-static)", expect="instance")
+    CAPS["LevelEditorSubsystem.load_level"] = (
+        "OK", "unreal.LevelEditorSubsystem.load_level on an INSTANCE (%s)" % descr_kind(fn))
     if not fn(path):
-        raise GraphError("load_map(%s) returned False" % path)
+        raise GraphError("LevelEditorSubsystem.load_level(%r) returned False -- the map is "
+                         "not at that object path, or it failed to open.  Nothing was "
+                         "spawned into the previously open level." % path)
     return path
 
 
 def _save_level():
-    eal = _library()
-    for fname in ("save_current_level", "save_map"):
-        fn, resolved = resolve_method(eal, fname)
-        if fn is not None:
-            CAPS["EditorAssetLibrary." + fname] = ("OK",
-                                                   "unreal.EditorAssetLibrary." + resolved)
-            try:
-                return "%s -> %r" % (fname, fn())
-            except Exception as exc:
-                return "%s raised %s: %s" % (fname, type(exc).__name__, exc)
-    return "no level-save function available"
+    les = _level_subsystem()
+    fn = bind_member(les, "save_current_level",
+                     "unreal.LevelEditorSubsystem.save_current_level "
+                     "(LevelEditorSubsystem.h:173-174, non-static)", expect="instance")
+    CAPS["LevelEditorSubsystem.save_current_level"] = (
+        "OK", "unreal.LevelEditorSubsystem.save_current_level on an INSTANCE (%s)"
+              % descr_kind(fn))
+    try:
+        ok = fn()
+    except Exception as exc:
+        return "save_current_level raised %s: %s" % (type(exc).__name__, exc)
+    if not ok:
+        return "save_current_level returned False -- THE ZONES ARE IN THE LEVEL BUT NOT ON " \
+               "DISK. Reopen the editor and save by hand before trusting them."
+    return "save_current_level -> True"
+
 
 
 ZONE_TAG = "AZ"
@@ -2359,7 +3003,7 @@ def stage4_zones(effects_in=None):
     say("  Every volume is tagged '%s' so a re-run finds and updates it instead of "
         "duplicating." % ZONE_TAG)
 
-    vol_cls = probe("AudioVolume", "AudioVolume")
+    vol_cls = probe("AudioVolume", "AudioVolume", kind="class")
     if vol_cls is None:
         fail("unreal.AudioVolume is MISSING -- reverb zones cannot be authored at all. "
              "Sound/AudioVolume.h:151-152 declares it as UCLASS(MinimalAPI) with "
@@ -2383,17 +3027,17 @@ def stage4_zones(effects_in=None):
     say("  %d of %d reverb effects resolved to point the volumes at"
         % (len(effects), len(REVERBS)))
 
-    spawn, spawn_label = _actor_spawner()
-    if spawn is None:
-        fail("no way to spawn an actor into a level: neither unreal.EditorActorSubsystem nor "
-             "unreal.EditorLevelLibrary exposes spawn_actor_from_class. Zones NOT authored. "
-             "EditorLevelLibrary is in the EditorScriptingUtilities plugin, which IS loaded in "
-             "this project (Saved/Logs/NightWithGrandpa.log:169, :2107) -- so a miss here "
-             "means the API moved, not that the plugin is off.")
+    # _actor_spawner() raises MissingAPI rather than returning None: a bind against the
+    # wrong shape, a missing member, or an absent subsystem must all be loud.  The old
+    # version returned (None, "none") and this branch had to describe every way the
+    # route could be unavailable, which it could not do accurately -- it named a
+    # deprecated library as a live alternative and the plugin as the reason.
+    try:
+        spawn, spawn_label = _actor_spawner()
+    except MissingAPI as exc:
+        fail("no way to spawn an actor into a level: %s.  Zones NOT authored." % exc)
         return 0
     say("  spawning through: %s" % spawn_label)
-
-    eal_now = _library()
     made = []
     for lvl in ("L_ParkNight", "L_FactoryNight", "L_TowerNight", "L_HomeDawn"):
         lvl_zones = [z for z in ZONES if z["level"] == lvl]
@@ -2428,8 +3072,22 @@ def stage4_zones(effects_in=None):
             how = "updated"
             if found is None:
                 how = "spawned"
+                # Spawn needs a real FRotator and a real FVector.  The old call passed
+                # the bare tuples (x, y, z) for both, and neither nativizes to a
+                # UStruct parameter -- the spawn would have raised on the first zone and
+                # stage 4 would have reported 0 of 13 for a reason that had nothing to do
+                # with the reverb plan.  Build both properly and refuse to spawn if either
+                # cannot be built: a volume at the origin with a default 200 cm box is
+                # worse than no volume, because it looks authored in the outliner.
+                loc_v = _v3(centre[0], centre[1], centre[2])
+                if loc_v is None:
+                    fail("%s: unreal.Vector is not exposed, so the volume cannot be "
+                         "PLACED. Nothing was spawned; a default-placed volume would be "
+                         "authored in the wrong place and still count as a zone."
+                         % z["name"])
+                    continue
                 try:
-                    found = spawn(vol_cls, centre, (0.0, 0.0, 0.0))
+                    found = spawn(vol_cls, loc_v)
                 except Exception as exc:
                     fail("%s: spawn failed -- %s: %s" % (z["name"], type(exc).__name__, exc))
                     continue
@@ -2478,10 +3136,6 @@ def stage4_zones(effects_in=None):
             # nine hand-authored decay curves are for.
             setp(rs, "volume", float(z["volume"]), z["name"])
             setp(rs, "fade_time", float(z["fade"]), z["name"])
-            if not setp(found, "settings", rs, z["name"]):
-                continue
-            setp(found, "priority", float(z["priority"]), z["name"])
-            setp(found, "enabled", True, z["name"])
 
             iset = _new_interior_settings()
             if iset is not None:
@@ -2493,20 +3147,54 @@ def stage4_zones(effects_in=None):
                 setp(iset, "interior_time", 0.35, z["name"])
                 setp(iset, "interior_lpf", 18000.0, z["name"])
                 setp(iset, "interior_lpf_time", 0.35, z["name"])
-                setp(found, "ambient_zone_settings", iset, z["name"])
             else:
-                warn("%s: unreal.InteriorSettings unavailable; the volume has reverb but no "
-                     "interior/exterior ducking" % z["name"])
+                iset = None
+                warn("%s: unreal.InteriorSettings unavailable; the volume will have reverb "
+                     "but no interior/exterior ducking" % z["name"])
+
+            # --- push the volume state through the PUBLIC SETTERS, then read it back.
+            #
+            # Why not set_editor_property on the actor: on AAudioVolume all four of
+            # these are PRIVATE UPROPERTYs carrying AllowPrivateAccess="true"
+            #   AudioVolume.h:161-162  float            Priority
+            #   AudioVolume.h:165-166  uint32 bEnabled:1
+            #   AudioVolume.h:169-170  FReverbSettings  Settings
+            #   AudioVolume.h:173-174  FInteriorSettings AmbientZoneSettings
+            # A private property is reachable by name from a few angles and not
+            # others, and "did it write?" then depends on which path the binding
+            # happened to take -- exactly the kind of difference that produces a
+            # volume that LOOKS authored and is not.  The engine publishes a
+            # BlueprintCallable setter and a getter for each, and those are the
+            # contract:
+            #   AudioVolume.h:188-189  SetPriority(float)              / :186 GetPriority()
+            #   AudioVolume.h:193-194  SetEnabled(bool)                / :191 GetEnabled()
+            #   AudioVolume.h:198-199  SetReverbSettings(const FReverbSettings&)
+            #   AudioVolume.h:203-204  SetInteriorSettings(const FInteriorSettings&)
+            # All four are non-static UFUNCTIONs, so they are called on the SPAWNED
+            # ACTOR INSTANCE, which already has one.  set_editor_property stays as
+            # a fallback for a build where a setter is missing, and the read-back
+            # below is what decides whether the zone counts as authored.
+            applied, readback = _apply_zone_state(found, rs, iset, z)
+            if not applied:
+                fail("%s: the volume state could not be applied -- %s" % (z["name"], readback))
+                continue
+            if readback.get("problem"):
+                fail("%s: written but the actor does not read it back -- %s"
+                     % (z["name"], readback["problem"]))
 
             made.append(dict(name=z["name"], level=lvl, how=how, size=size, centre=centre,
                              reverb=z["reverb"], volume=z["volume"], fade=z["fade"],
                              priority=z["priority"],
                              exterior_lpf=z["exterior_lpf"],
-                             attenuation_hint=z["attenuation"]))
+                             attenuation_hint=z["attenuation"],
+                             readback=readback))
             say("    %-16s %-8s %7.0f x %6.0f x %6.0f  vol %.2f  fade %.2f  prio %.1f  "
                 "extLPF %.0f  %s"
                 % (z["name"], how, size[0], size[1], size[2], z["volume"], z["fade"],
                    z["priority"], z["exterior_lpf"], z["reverb"]))
+            say("        readback: enabled=%s priority=%s reverb=%s decay=%s"
+                % (readback.get("enabled"), readback.get("priority"),
+                   readback.get("has_reverb_effect"), readback.get("decay_time")))
             for line in _wrap(z["note"], 88):
                 say("        " + line)
         say("    save: %s" % _save_level())
@@ -2519,7 +3207,7 @@ def stage4_zones(effects_in=None):
 
 def _v3(x, y, z):
     """unreal.Vector, or None if it is not exposed (the caller reports rather than guessing)."""
-    v = probe("Vector", "Vector")
+    v = probe("Vector", "Vector", kind="class")
     if v is None:
         return None
     for attempt in (lambda: v(x=x, y=y, z=z), lambda: v(x, y, z)):
@@ -2528,6 +3216,28 @@ def _v3(x, y, z):
         except Exception:
             continue
     return v()
+
+
+def _rot(roll, pitch, yaw):
+    """unreal.Rotator, or None if it is not exposed.
+
+    Needed because SpawnActorFromClass takes an FRotator by value
+    (EditorActorSubsystem.h:228) and a bare python tuple is not a nativizable value for
+    a UStruct parameter.  Rotator is USTRUCT(BlueprintType), so it exports through the
+    IsScriptExposedStruct half of ShouldExportStruct (PyGenUtil.cpp:1792) exactly as
+    Vector does; it is probed separately rather than assumed, because a wrong assumption
+    here costs the whole stage.
+    """
+    r = probe("Rotator", "Rotator", kind="class")
+    if r is None:
+        return None
+    for attempt in (lambda: r(roll=roll, pitch=pitch, yaw=yaw),
+                    lambda: r(roll, pitch, yaw)):
+        try:
+            return attempt()
+        except Exception:
+            continue
+    return r()
 
 
 def _new_reverb_settings():
@@ -2553,6 +3263,137 @@ def _new_interior_settings():
         return holder()
     except Exception:
         return None
+
+
+# The four public state mutators on AAudioVolume, and the engine lines that declare
+# each.  Kept as data so the CALL SITE can print the citation next to a failure
+# instead of burying it in a comment nobody re-reads.  See _apply_zone_state.
+ZONE_SETTERS = {
+    "enabled":       ("set_enabled", "get_enabled",
+                      "AudioVolume.h:193-194 SetEnabled(bool) / :191 GetEnabled()"),
+    "priority":      ("set_priority", "get_priority",
+                      "AudioVolume.h:188-189 SetPriority(float) / :186 GetPriority()"),
+    "settings":      ("set_reverb_settings", "get_reverb_settings",
+                      "AudioVolume.h:198-199 SetReverbSettings(const FReverbSettings&) / "
+                      ":196 GetReverbSettings()"),
+    "ambient":       ("set_interior_settings", "get_interior_settings",
+                      "AudioVolume.h:203-204 SetInteriorSettings(const FInteriorSettings&) / "
+                      ":201 GetInteriorSettings()"),
+}
+
+
+def _apply_zone_state(volume, rs, iset, z):
+    """Push reverb state onto one AAudioVolume and READ IT BACK.  Returns (ok, readback).
+
+    Read-back is the point.  A zone that was written and not verified is the exact
+    "looks authored, is not" failure this file exists to prevent, and the four values
+    read here are the four that decide whether the 13 hand-authored assets are really
+    in the level:
+
+      enabled           -- an un-enabled AAudioVolume affects NOTHING
+                           (AudioVolume.h:164-166), so a zone written but disabled is a
+                           silent zone that looks correct in the outliner.
+      priority          -- decides which volume wins an overlap (AudioVolume.h:157-162);
+                           a zone at 0.0 under a zone at 1.0 is simply never heard.
+      reverb_effect     -- whether Settings.ReverbEffect actually points at one of the
+                           nine UReverbEffects from stage 1.  This is the entire point
+                           of stage 4: without it the 13 assets are authored and
+                           unreferenced, which is the 2026-09-29 state on disk.
+      decay_time        -- read off the REVERB EFFECT, not off the volume, because in
+                           5.8 the decay lives in UReverbEffect::DecayTime
+                           (ReverbEffect.h:42) and FReverbSettings carries none.
+
+    Each field prefers the public setter and falls back to set_editor_property,
+    recording which route ran.  A field that fails on BOTH routes fails the zone
+    rather than being quietly dropped.
+    """
+    name = z["name"]
+    readback = {"via": [], "fallback": []}
+    problems = []
+
+    def apply(field, value):
+        """Call the public setter for `field`, else set_editor_property.  Never silent."""
+        setter, _getter, cite = ZONE_SETTERS[field]
+        fn = getattr(volume, setter, None)
+        if fn is not None:
+            try:
+                fn(value)
+                readback["via"].append(setter)
+                return True
+            except Exception as exc:
+                problems.append("%s(%r) raised %s: %s [%s]"
+                                % (setter, value, type(exc).__name__, exc, cite))
+        readback["fallback"].append(field)
+        if not setp(volume, field if field != "ambient" else "ambient_zone_settings",
+                    value, name):
+            problems.append("no %s AND no settable property %r [%s]"
+                            % (setter, field, cite))
+            return False
+        return True
+
+    want_enabled = True
+    want_prio = float(z["priority"])
+    ok = apply("enabled", want_enabled)
+    ok = apply("priority", want_prio) and ok
+    ok = apply("settings", rs) and ok
+    if iset is not None:
+        ok = apply("ambient", iset) and ok
+    else:
+        readback["no_interior_settings"] = True
+
+    # ---- read back through the GETTERS, then off the reverb effect itself -------------
+    for field, key in (("enabled", "enabled"), ("priority", "priority")):
+        _setter, getter, _cite = ZONE_SETTERS[field]
+        g = getattr(volume, getter, None)
+        if g is None:
+            continue
+        try:
+            readback[key] = g()
+        except Exception as exc:
+            problems.append("%s() raised %s: %s" % (getter, type(exc).__name__, exc))
+
+    if readback.get("enabled") is not True:
+        problems.append("the volume reads back DISABLED -- AudioVolume.h:164-166, a disabled "
+                        "AAudioVolume affects nothing, so this zone would be silent")
+    if "priority" in readback and abs(float(readback["priority"]) - want_prio) > 1e-3:
+        problems.append("priority reads back %s, authored %s"
+                        % (readback["priority"], want_prio))
+
+    _setter, getter, _cite = ZONE_SETTERS["settings"]
+    g = getattr(volume, getter, None)
+    if g is not None:
+        try:
+            back = g()
+            try:
+                eff = back.get_editor_property("reverb_effect")
+            except Exception:
+                eff = None
+            readback["has_reverb_effect"] = eff is not None
+            if eff is None:
+                problems.append("the volume has NO ReverbEffect -- the stage-1 asset is going "
+                                "unreferenced, which is the exact state stage 4 exists to fix")
+            else:
+                try:
+                    readback["reverb_effect"] = eff.get_name()
+                    readback["decay_time"] = float(eff.get_editor_property("decay_time"))
+                except Exception as exc:
+                    problems.append("the ReverbEffect is set but unreadable: %s: %s"
+                                    % (type(exc).__name__, exc))
+            try:
+                readback["reverb_volume"] = float(back.get_editor_property("volume"))
+                readback["apply_reverb"] = bool(back.get_editor_property("b_apply_reverb"))
+            except Exception:
+                pass
+        except Exception as exc:
+            problems.append("%s() raised %s: %s" % (getter, type(exc).__name__, exc))
+    else:
+        problems.append("no %s to verify against -- the zone state is UNVERIFIED, which is "
+                        "not the same as authored" % getter)
+
+    if problems:
+        readback["problem"] = "; ".join(problems)
+        ok = False
+    return ok, readback
 
 
 # ===========================================================================

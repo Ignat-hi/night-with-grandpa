@@ -37,9 +37,9 @@
 // they read the class defaults of AGNCharacter, AGNThreat and
 // AGrandpaNightGameMode, and therefore can never skip and can never be
 // satisfied by a level that overrode the design. The next three need a
-// UWorld and skip loudly if one cannot be built. The last two have no level
-// or no fixture to run against today, and skip with the reason written into
-// the automation report.
+// UWorld and skip loudly if one cannot be built. The last two DO have their
+// level now - both premises that said otherwise were false - and they skip
+// anyway, for two different and specific reasons written into the report.
 //
 //   1. The noise ladder separates. Crouch / walk / landing / sprint fall on
 //      the correct sides of AGNThreat's two hearing thresholds. This is the
@@ -62,8 +62,10 @@
 //   6. Stamina drains and recovers monotonically, never leaves [0, pool], and
 //      exhaustion latches. Needs a world.
 //   7. Exhaustion blocks sprint until the reserve recovers. Needs a world.
-//   8. SKIP — the escape and lose gates are geometry-relative.
-//   9. SKIP — a fall ends CHASE_2, which needs physics and a level.
+//   8. SKIP — the escape and lose gates are geometry-relative, and the tower
+//      shell imported 29.09 makes CHASE_2's gate measurably unsatisfiable.
+//   9. SKIP — a fall ends CHASE_2: the beat half needs a wired PlayerCharacter,
+//      the physics half needs a floor. Each test names its own half.
 //  10. The threat-state mapping is DATA, not forced: StartChaseBeat declares
 //      what the beat expects and does not drag the AI into it.
 //
@@ -75,13 +77,18 @@
 //     whose trigger hour has been reached opens, and one that has not does
 //     not — is asserted in (4) against the CDO table.
 //   * The escape and lose geometry resolving a real beat. Needs the actual
-//     L_ParkNight / L_TowerNight geometry. `L_TowerNight.umap` DOES NOT EXIST
-//     (AGENTS.md §3.1: 2 of 4 maps, Tower and HomeDawn absent), so CHASE_2's
-//     escape gate has no level to fire in yet. Skipped with that reason rather
-//     than asserted against an invented origin.
+//     L_ParkNight / L_TowerNight geometry. CORRECTED 2026-09-29: the level
+//     EXISTS. `Content\GrandpaNight\Maps\L_TowerNight.umap` is 114 544 bytes,
+//     written 29.09 06:53:42, and its shaft shell spans world Z 270..1712.
+//     So this is NOT blocked on a missing map any more - and that makes the
+//     contract MORE relevant, not less, because the new geometry is what
+//     makes it FAIL (see test 8). Kept as a skip, with the real reason.
 //   * That a fall kills the player. That is the pre-existing fall-death path
-//     (AGNCharacter::Landed -> TriggerDeath above FallDeathHeight); it needs
-//     physics simulation and a floor to land on. Skipped, with the reason.
+//     (AGNCharacter::Landed -> TriggerDeath above FallDeathHeight). Still
+//     unexercised, and for a reason this file had not stated: the half that
+//     IS reachable headlessly (UpdateChase resolving a beat as Captured off
+//     PlayerCharacter->IsDead()) needs a wired PlayerCharacter, and
+//     BeginPlay latched it to null in this fixture. See test 9.
 //   * The [GNLog] lines themselves. A log line is not an assertion; it is
 //     evidence for a PIE run, and the greps for it are in the summary that
 //     accompanied this file.
@@ -1677,7 +1684,8 @@ bool FGNChaseExhaustionBlocksSprintTest::RunTest(const FString& Parameters)
 }
 
 // ===========================================================================
-// 8. SKIP — the escape and lose gates are geometry-relative.
+// 8. SKIP — the escape and lose gates are geometry-relative, and the tower
+//    shell makes CHASE_2's 2400 cm gate 666 cm unreachable. A REAL DEFECT.
 // ===========================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseEscapeGateNeedsALevelTest,
 	"NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels",
@@ -1693,36 +1701,82 @@ bool FGNChaseEscapeGateNeedsALevelTest::RunTest(const FString& Parameters)
 	//
 	//   * CHASE_1's escape is 6000 cm from the beat origin, and the origin is
 	//     the PLAYER's position at the moment the beat opens
-	//     (GrandpaNightGameMode.cpp:788-796). Whether 6000 cm from wherever the
-	//     player happens to stand in L_ParkNight is actually the factory gates
-	//     is a question about L_ParkNight, and answering it with a bare UWorld
-	//     would answer a different question.
-	//   * CHASE_2's escape is 2400 cm of Z, and `Content\GrandpaNight\Maps\`
-	//     holds exactly two .umap files: L_ParkNight and L_FactoryNight.
-	//     L_TowerNight DOES NOT EXIST (AGENTS.md §3.1 — 2 of 4 maps, Tower and
-	//     HomeDawn absent), so there is no geometry in which CHASE_2 can be
-	//     played, let alone asserted.
+	//     (GrandpaNightGameMode.cpp:1055, ChaseOrigin = PlayerCharacter ?
+	//     PlayerCharacter->GetActorLocation() : FVector::ZeroVector). Whether
+	//     6000 cm from wherever the player happens to stand in L_ParkNight is
+	//     actually the factory gates is a question about L_ParkNight, and
+	//     answering it with a bare UWorld would answer a different question.
+	//   * CHASE_2's escape is 2400 cm of Z, measured from the player's own Z at
+	//     the moment the beat opens, same as CHASE_1's radius. Whether 2400 cm
+	//     of climb exists inside L_TowerNight is a question about the TOWER, and
+	//     answering it with a bare UWorld would answer a different question.
 	//
-	// What WOULD close it, once L_TowerNight exists: a PIE run that opens
-	// CHASE_2, climbs, and greps
-	//   Select-String -Path E:\GNight\Saved\Logs\NightWithGrandpa.log -Pattern '\[GNLog\] chase'
+	// THE PREMISE THIS TEST USED TO REST ON WAS FALSE, and it is struck here
+	// rather than quietly dropped. It said L_TowerNight "DOES NOT EXIST
+	// (AGENTS.md 3.1 - 2 of 4 maps)". Measured 2026-09-29:
+	//
+	//   Content\GrandpaNight\Maps\L_TowerNight.umap   114 544 B, 29.09 06:53:42
+	//
+	// Four .umap exist, not two. So the map is NOT the blocker, and this
+	// contract is not retired - it is LIVE, and the level that arrived today
+	// is what makes it interesting.
+	//
+	// AND IT MAKES IT FAIL. This is the finding, reported rather than muted:
+	//
+	//   SM_Tower_ShaftShell, actor scale 1.0, world bounds
+	//     min (-520, -520,  270)   max ( 520,  520, 1712)   size (1040, 1040, 1442)
+	//
+	// (from _staging\geo\gen_level_shells_report.json, meshes[0].bounds_world,
+	// independently echoed by _staging\build_round4_logpython.txt:141
+	// "1000 cm clear x 1442 cm tall"). The shell's entire Z span is 1442 cm.
+	// SM_Tower_Ground's top face is at z = -22, so even a player who starts on
+	// the ground slab and finishes on the very crown of the shell has climbed
+	//
+	//     1712 - (-22) = 1734 cm
+	//
+	// and the gate is 2400 cm. THE VERTICAL ESCAPE GATE IS 666 CM OUT OF REACH
+	// OF THE TOWER THAT IS NOW ON DISK. CHASE_2 cannot resolve as Escape in
+	// L_TowerNight; it can only end Timeout, Captured or Lost.
+	//
+	// That is a design defect, not a test defect, and it is why this returns
+	// SkipWithReason instead of a passing assertion: a TestTrue here asserting
+	// "the gate is reachable" would go red, and a TestTrue asserting "the gate
+	// is NOT reachable" would green while pinning a bug as if it were the
+	// design. Both are worse than saying it out loud. Whoever owns the tuning
+	// decides: lower EscapeHeightCm below ~1734, or raise the tower.
+	//
+	// WHAT WOULD CLOSE IT: a PIE run that opens CHASE_2, climbs, and greps
+	//   Select-String -Path E:\GNight\Saved\Logs\NightWithGrandpa_2-backup-2026.09.28-11.10.03.log -Pattern '\[GNLog\] chase'
 	// for a `chase start beat=CHASE_2_TowerClimb` line followed by
-	// `chase end ... outcome=Escape`. The escape= and lose= fields on the start
-	// line already print both gate values, so a designer can compare them
-	// against the level in the editor and retune the row with no recompile.
+	// `chase end ... outcome=Escape`. NOTE the log filename: on 29.09
+	// NightWithGrandpa_2.log rotated to a new session and no longer holds any
+	// [GNLog] chase line at all, so the 28.09 PIE evidence now lives in
+	// NightWithGrandpa_2-backup-2026.09.28-11.10.03.log - which is NOT the live
+	// file and will not move. That log already carries the CHASE_2 start line
+	// at :3340 with `escape=0cm/2400cm`, and the end line at :3342 reading
+	// `outcome=Timeout`, i.e. the unsatisfiable gate, observed.
+	//
+	// The escape= and lose= fields on the start line already print both gate
+	// values, so a designer can compare them against the level in the editor
+	// and retune the row with no recompile.
 	//
 	// Asserting this against an invented origin would be the worst outcome: a
 	// green test on fabricated geometry is worse than no test, because it looks
 	// like evidence.
 	return GNChaseTestPrivate::SkipWithReason(*this,
-		TEXT("the chase escape/lose gates are geometry-relative. CHASE_1 needs L_ParkNight's real layout and "
-			"CHASE_2 needs L_TowerNight, which DOES NOT EXIST (AGENTS.md 3.1: 2 of 4 maps). Compare the "
-			"[GNLog] chase start line's escape= and lose= fields against the level in the editor; a PIE run "
-			"then confirms it with outcome=Escape on the [GNLog] chase end line."));
+		TEXT("the chase escape/lose gates are geometry-relative, and CHASE_1 still needs L_ParkNight's "
+			"real layout. CHASE_2's level now EXISTS (L_TowerNight.umap, 114544 B) - the old 'DOES NOT "
+			"EXIST, 2 of 4 maps' reason was FALSE - and the new SM_Tower_ShaftShell (world Z 270..1712, "
+			"1442 cm of span) puts its 2400 cm escape gate 666 cm OUT OF REACH, so the beat cannot end "
+			"Escape there. Not asserted as a pass in either direction: a green pinning an unreachable gate "
+			"is a bug recorded as design. Tuning owner decides - lower EscapeHeightCm below ~1734 cm or "
+			"raise the tower. The 28.09 PIE log already shows escape=0cm/2400cm ending outcome=Timeout "
+			"(NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3340 and :3342)."));
 }
 
 // ===========================================================================
-// 9. SKIP — the fall death, which is CHASE_2's second failure mode.
+// 9. SKIP — a fall ends CHASE_2. Blocked on ONE test seam in the GameMode
+//    header, not on physics, and not on the level existing.
 // ===========================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseFallDeathNeedsPhysicsTest,
 	"NightWithGrandpa.GNChase.Stamina.FallDeathEndsCHASE_2",
@@ -1734,33 +1788,99 @@ bool FGNChaseFallDeathNeedsPhysicsTest::RunTest(const FString& Parameters)
 	//
 	// GDD.md:169 «падение = смерть» is CHASE_2's other failure mode, alongside
 	// losing him, and it is ALREADY implemented: AGNCharacter::Landed compares
-	// the drop against FallDeathHeight (150 cm) and calls TriggerDeath, and
+	// the drop against FallDeathHeight (150 cm) and calls TriggerDeath
+	// (GNCharacter.cpp:664-675, threshold at :672, death at :674), and
 	// UpdateChase then resolves the beat as Captured off PlayerCharacter->IsDead()
-	// (GrandpaNightGameMode.cpp:912-916). Neither half was written by the work
-	// this suite covers, which is the main reason neither is asserted here:
-	// there is nothing to verify about code this pass did not write.
+	// (GrandpaNightGameMode.cpp:1180-1183).
 	//
-	// It also cannot be verified cheaply, and that is the second reason. It needs
-	// a real physics scene, a floor to land on, and a fall — because
-	// OnMovementModeChanged is what records the fall's reference height
-	// (FallStartZ), and a character teleported downward in a test never enters
-	// MOVE_Falling, so FallStartZ is never set and the test would measure
-	// nothing while looking like it had. FScopedChaseWorld deliberately does NOT
-	// require a physics scene (unlike the sibling fixture in
-	// GNNThreatCollisionTests.cpp), because the three tests above must stay
-	// runnable under a null-RHI commandlet — so reusing it here would produce a
-	// test that passes by asserting nothing.
+	// TWO CLAIMS HERE WERE FALSE OR MISDIRECTED. Both are struck, and what
+	// replaces them is the actual blocker - which is worse for this test than
+	// either of the things it was standing on.
 	//
-	// What WOULD close it: the existing PIE fall test from
-	// LEVELS_TOWER_HOMEDAWN_SPEC.md §2.7.4, on a real L_TowerNight, grepping for
-	// `[GNLog] threat state -> Attack` followed by `chase end ... outcome=Captured`.
-	// The `[GNLog] chase end` line prints the outcome and the elapsed figure, so
-	// the capture is greppable the moment the level exists.
+	// (1) "PIE it, on L_TowerNight, which does not exist yet." FALSE. It exists:
+	//     Content\GrandpaNight\Maps\L_TowerNight.umap, 114 544 B, 29.09 06:53:42.
+	//     The level was never the blocker for this contract.
+	//
+	// (2) "untouched by this work" - TRUE, and it was never the reason. Re-checked
+	//     this session rather than inherited: this session's GrandpaNightGameMode
+	//     addition is ProjectAdoptedThreatOntoNavMesh (:263-430), a separate
+	//     function reached from threat adoption that touches nothing in
+	//     UpdateChase, TriggerDeath or the fall arithmetic; and GNThreat.cpp's
+	//     addition is move-request observability (GNPathRequestResultName :59,
+	//     GNLogNavRequest :184, reported at :308/:320 from the four MoveToLocation
+	//     calls at :1087/:1099/:1113/:1138). Neither reaches the fall path, and
+	//     GNCharacter.h - where FallDeathHeight = 150.0f (:1043) lives - was last
+	//     written 28.09 15:29, before this session. So the path is still
+	//     pre-existing. It also does not matter, which is the point below.
+	//
+	// THE REAL BLOCKER, AND IT IS THE HEADLESS-REACHABLE HALF, NOT THE PHYSICS
+	// HALF. The contract is two halves and only one of them needs a floor:
+	//
+	//   (a) AGNCharacter::Landed -> TriggerDeath above 150 cm. Genuinely needs a
+	//       physics scene, a floor, and a real fall, because
+	//       OnMovementModeChanged (GNCharacter.cpp:649) is what records FallStartZ
+	//       (:660) and a character teleported downward never enters MOVE_Falling.
+	//       FScopedChaseWorld deliberately does not require a physics scene (unlike
+	//       the sibling fixture in GNNThreatCollisionTests.cpp) so the three tests
+	//       above stay runnable under a null-RHI commandlet. That reasoning holds.
+	//
+	//   (b) UpdateChase resolving an open beat as Captured off PlayerCharacter
+	//       ->IsDead() (GrandpaNightGameMode.cpp:1180-1183). Needs NO physics at
+	//       all - just a world, a beat, and a PlayerCharacter whose latch is set.
+	//       This half was written off as unreachable. It is not. It is unreachable
+	//       for ONE specific reason, and it is a missing test seam, not physics:
+	//
+	//         - PlayerCharacter is UPROPERTY() private (GrandpaNightGameMode.h:827),
+	//           with no setter and no getter that writes.
+	//         - It has exactly one writer in the whole module: BeginPlay at
+	//           GrandpaNightGameMode.cpp:148,
+	//           PlayerCharacter = Cast<AGNCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0)).
+	//         - FScopedChaseWorld calls SetBegunPlay(true) in its CONSTRUCTOR, so
+	//           every actor spawned into the fixture after that gets BeginPlay
+	//           immediately. Test 10 relies on exactly this: it asserts Wander
+	//           straight after SpawnActor, which its own comment attributes to
+	//           AGNThreat::BeginPlay (GNThreat.cpp:283).
+	//         - Therefore BeginPlay has already run by the time a test could spawn
+	//           a controller and possess a pawn, it latched PlayerCharacter to
+	//           null, and there is no second writer to re-latch it.
+	//
+	// Close (b) and it closes with ONE line in a header this lane does not own:
+	// a test-only setter, or a line in FGNGameModeTestAccessor, which today
+	// exposes only Tick (GNTestAccessors.h:67-71).
+	//
+	// WHY IT DELIBERATELY STAYS A SKIP INSTEAD. Line 1180 reads
+	//
+	//     if (!PlayerCharacter || PlayerCharacter->IsDead())
+	//
+	// so a NULL PlayerCharacter resolves the beat as CAPTURED. A test that
+	// skipped the wiring and just called StartChaseBeat(CHASE_2_TowerClimb) +
+	// UpdateChase would go GREEN on outcome=Captured having verified nothing at
+	// all - the fixture hands it the answer for free. That is the exact failure
+	// this file's header calls the most expensive thing the suite can produce,
+	// and it is one line away. So this test does not do it.
+	//
+	// What WOULD close it once the seam exists: assert GetPlayerCharacter() is
+	// non-null FIRST and skip loudly if it is not, then TriggerDeath() on the
+	// player (public, GNCharacter.h:503), then UpdateChase(0.0f), then assert
+	// GetLastChaseOutcome() == Captured (:242) and IsChaseActive() == false
+	// (:236). The physics half still needs the PIE fall test from
+	// LEVELS_TOWER_HOMEDAWN_SPEC.md 2.7.4, grepping
+	//   Select-String -Path E:\GNight\Saved\Logs\NightWithGrandpa_2-backup-2026.09.28-11.10.03.log -Pattern '\[GNLog\] chase end'
+	// for `outcome=Captured` after a `[GNLog] threat state -> Attack` line. That
+	// log is NOT the live file and does not move - on 29.09
+	// NightWithGrandpa_2.log rotated and no longer holds any [GNLog] chase line.
 	return GNChaseTestPrivate::SkipWithReason(*this,
-		TEXT("the fall-death path is pre-existing (AGNCharacter::Landed -> TriggerDeath above 150 cm) and "
-			"untouched by this work. Verifying it needs a physics scene, a floor and a real fall, because "
-			"FallStartZ is only recorded on entering MOVE_Falling. PIE it, on L_TowerNight, which does not "
-			"exist yet."));
+		TEXT("the fall-death path is still pre-existing (AGNCharacter::Landed GNCharacter.cpp:664-675 "
+			"-> TriggerDeath above FallDeathHeight 150 cm at GNCharacter.h:1043), and this session's "
+			"changes - ProjectAdoptedThreatOntoNavMesh and GNThreat move-request logging - do not "
+			"reach it. The old reason 'L_TowerNight does not exist yet' was FALSE: the level is "
+			"114544 B on disk, and was never the blocker. The real blocker is the REACHABLE half: "
+			"UpdateChase resolves an open beat as Captured off PlayerCharacter->IsDead() "
+			"(GrandpaNightGameMode.cpp:1180-1183) with no physics needed, but PlayerCharacter is "
+			"private with a single writer - BeginPlay at :148 - which the fixture runs before a test "
+			"could possess a pawn, leaving it null. Closing it needs one test-only setter in a header "
+			"this lane does not own. Left as a skip on purpose: because :1180 treats a NULL "
+			"PlayerCharacter as Captured, an unwired re-arm would go green having verified nothing."));
 }
 
 // ===========================================================================

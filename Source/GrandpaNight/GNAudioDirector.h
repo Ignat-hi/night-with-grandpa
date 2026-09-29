@@ -1,11 +1,40 @@
 // Night with Grandpa — ambience / SFX director.
 //
-// Streams the 49 procedurally synthesised clips in <project>/Audio/Generated/
-// off disk and mixes them against the antagonist's state machine. Follows the
-// streaming pattern already proven by UGNVoiceSubsystem (GNVoiceSubsystem.cpp:
-// FFileHelper::LoadFileToArray -> ParseWav -> USoundWaveProcedural::QueueAudio
-// -> a UAudioComponent on the player), because the project ships audio as loose
-// files and imports nothing into Content/.
+// Streams the procedurally synthesised clips off disk — 49 SFX from
+// <project>/Audio/Generated/ plus 12 music cues from <project>/Audio/Music/,
+// 61 in all across the two EGNClipLane values — and mixes them against the
+// antagonist's state machine. Follows the streaming pattern already proven by
+// UGNVoiceSubsystem (GNVoiceSubsystem.cpp: FFileHelper::LoadFileToArray ->
+// ParseWav -> USoundWaveProcedural::QueueAudio -> a UAudioComponent on the
+// player), because the loose files are the runtime source of truth for this
+// subsystem.
+//
+// CORRECTED 2026-09-29. This line used to read "the 49 procedurally
+// synthesised clips in Audio/Generated/" and to end "and imports nothing into
+// Content/". BOTH halves were wrong, and the second was wrong in the direction
+// that matters:
+//
+//   * "the 49 ... in Audio/Generated/" predates the music lane. The registry is
+//     two lanes wide now — see EGNClipLane and the CORRECTED block further down
+//     this header, which already retracts the single-lane claim. 61 clips, not 49.
+//
+//   * "imports nothing into Content/" IS NOW FALSE AND MEASURED SO. Content/Audio
+//     holds 74 .uasset: 49 in SFX/ and 12 in Music/ — those 61 are the imported
+//     audio, and 61 is exactly the figure the director's own registry reports at
+//     runtime (NightWithGrandpa_2.log:3252, `registry=61 clips`) — plus 9
+//     UReverbEffect in Reverb/ and 4 USoundAttenuation in Attenuation/.
+//
+// The two facts are NOT in tension, and the distinction is the whole point: the
+// imported assets are there for the EDITOR to reference (reverb zones, the
+// attenuation curves, the MetaSound families), while THIS subsystem decodes
+// loose PCM at runtime and never touches a UAsset. The original sentence
+// collapsed those into one claim and was therefore wrong whichever way it was
+// read. Stated here because a header that misstates what is on disk is how a
+// later reader decides a folder is safe to delete.
+//
+// (A sibling lane has separately flagged that one CS_FINALE_Escape_Dawn cue is
+// named misleadingly. That is a name in GNAudioPlayMap's beat table, not in this
+// header, so nothing here changes for it.)
 //
 // WHY A GameInstanceSubsystem AND NOT A WorldSubsystem
 // The director is the ambience bed, and the bed must survive a level

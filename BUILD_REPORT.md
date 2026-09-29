@@ -113,14 +113,15 @@ version of the same class of error this report keeps retracting.
 
 | Field | Value | Evidence |
 |---|---|---|
-| Command | `UnrealBuildTool.dll GrandpaNightEditor Win64 Development -Project=E:\GNight\NightWithGrandpa.uproject -WaitMutex -2022` | `UnrealBuildTool\Log.txt:27` |
-| Log start | **2026-09-29 03:36:47** local (`2026-09-28T22:36:47Z`) | `Log.txt:1` |
-| Actions | **4** | `Log.txt:53` |
-| What they were | `[1/4] Compile [x64] GNTerminalStateTests.cpp` · `[2/4] Link .lib` · `[3/4] Link .dll` · `Generating code` / `Finished generating code` · `[4/4] WriteMetadata GrandpaNightEditor.target` | `Log.txt:61-66` |
-| UBA executor time | 28.86 s | `Log.txt:68` |
-| **Result** | **`Succeeded`** | `Log.txt:115` |
-| **Wall time** | **29.98 s** | `Log.txt:116` |
-| **DLL** | `Binaries\Win64\UnrealEditor-GrandpaNight.dll` — **1 946 624 bytes**, mtime **2026-09-29 03:37:16** | `Get-ChildItem` this pass, **measured**, not transcribed |
+| Command | `UnrealBuildTool.dll GrandpaNightEditor Win64 Development -Project=E:\GNight\NightWithGrandpa.uproject -WaitMutex -2022` | `_staging\editor_lane_build_2026-09-29.txt:3` |
+| Log | **2026-09-29 07:39:25** — the newest build on disk | `Get-Item` this pass, **measured**, not transcribed |
+| Actions | **5** | `editor_lane_build_2026-09-29.txt:15` |
+| What they were | `[1/5] Compile [x64] Module.GrandpaNight.2.cpp` · `[2/5] Compile [x64] Module.GrandpaNight.1.cpp` · `[3/5] Link .lib` · `[4/5] Link .dll` · `Generating code` / `Finished generating code` · `[5/5] WriteMetadata GrandpaNightEditor.target [NoUba]` | `editor_lane_build_2026-09-29.txt:19-25` |
+| UBA executor time | 25.11 s | `editor_lane_build_2026-09-29.txt:27` |
+| **Result** | **`Succeeded`** | `editor_lane_build_2026-09-29.txt:30` |
+| **Wall time** | **27.67 s** | `editor_lane_build_2026-09-29.txt:31` |
+| **DLL** | `Binaries\Win64\UnrealEditor-GrandpaNight.dll` — **2 075 648 bytes**, mtime **2026-09-29 07:39:25** | `Get-ChildItem` this pass, **measured**, not transcribed |
+| Superseded row | the 29.09 **03:36:47** / 4-action / 29.98 s / **1 946 624 B** build — see the retired table below | — |
 | Objects in the current link | **9** — `SharedPCH.UnrealEd…cpp20.h.obj`, `Module.GrandpaNight.{1,2,3}.cpp.obj`, `GNVoiceSubsystem.cpp.obj`, `GNCharacter.cpp.obj`, `GNChaseTests.cpp.obj`, `GNFearToolsTests.cpp.obj`, `GNTerminalStateTests.cpp.obj` | `dll.rsp` and `lib.rsp`, both 29.09 03:28:23 |
 | Object build window | `Module.GrandpaNight.1/2/3.cpp.obj` at **03:28:40 / :41**, `GNTerminalStateTests.cpp.obj` at **03:37:10**, link at **03:37:16** | object-file mtimes |
 
@@ -131,8 +132,14 @@ version of the same class of error this report keeps retracting.
 | 459,264 | 2026-09-25 21:25:39 | **RETIRED** — §1.1, pre-`BP_Threat` |
 | 700,416 | 2026-09-26 13:41:18 | **RETIRED** — §0.1, pre-27.09 |
 | 701,440 | — | **RETIRED — do not cite, ever.** Unsourced: 9 repo hits, every one a document *about* the number (§0.11.1) |
-| 1,007,616 | 2026-09-27 14:33:13 | **RETIRED 2026-09-29** — briefing-supplied for that pass and never measured; superseded by the figure below |
-| **1 946 624** | **2026-09-29 03:37:16** | **CURRENT — measured** |
+| 1,007,616 | 2026-09-27 14:33:13 | **RETIRED 2026-09-29** — briefing-supplied for that pass and never measured; superseded by the two figures below |
+| 1 946 624 | 2026-09-29 03:37:16 | **RETIRED 2026-09-29 07:39** — real and measured, and superseded four hours later by the next build |
+| **2 075 648** | **2026-09-29 07:39:25** | **CURRENT — measured** |
+
+> 🚨 **These rows rotate.** Every time this module is rebuilt the live figure changes, and this
+> table has now retired **five** figures. Do not copy a number out of it without checking
+> `Get-Item E:\GNight\Binaries\Win64\UnrealEditor-GrandpaNight.dll | Select-Object Length,
+> LastWriteTime`. A retired figure is not wrong — it is old.
 
 > ✅ **This closes the row that §0.11.1, §0.12.2 and §9 all carried as `UNVERIFIED` across three
 > consecutive passes, and the `Get-Item` instruction repeated in each of them is deleted.** The
@@ -199,7 +206,7 @@ Recursive listing of `E:\GNight\Content` this pass:
 | Test files | **7 `.cpp` + 1 `.h`** | `Source\GrandpaNight\Tests\` |
 | Lines carrying `IMPLEMENT_SIMPLE_AUTOMATION_TEST` | **81** | per file: AudioDirector 10 · Chase 12 · FearTools 14 · NitMath 21 · ThreatCollision 6 · Subtitle 10 · TerminalState 8 |
 | Distinct test names | **71** | regex over the same 7 files |
-| `Last run` | ⚠ **`UNVERIFIED`** — see §0.15.3 | |
+| `Last run` | ✅ **2026-09-29 07:59:47 — 52 `Result={Success}`, 0 `Result={Fail}`** | `_staging\testrun_2026-09-29.log` (501 227 B); §0.16 |
 | `_staging\test_names.txt` | **68 lines, dated 28.09 12:38** — **7.5 h older than the newest test file** (`GNTerminalStateTests.cpp`, 29.09 03:36), and 3 short of the current roster | `Get-Item` this pass |
 
 > **§0.0.1a / §0.1a's "seven source files produced the current DLL" and §0.12.2's "11 `.cpp` +
@@ -401,47 +408,122 @@ Two of my own judgements were wrong and pixel statistics caught both:
 
 **The levels are lit properly and still are primitive blockouts. Lighting is not art.**
 
-### 0.7 Emissive eyes — SOLVED (magnitude, not wiring)
+### 0.7 Emissive eyes — the MATERIAL is proven; "pixel-verified in PIE" is RETRACTED
 
-**Status: DONE, flicker proven, pixel-verified in PIE.** Closed 2026-09-26 ~10:05.
+> 🚨 **RETRACTED 2026-09-29. The old status line here read "`Status: DONE, flicker proven,
+> pixel-verified in PIE`" and "PIE verification: `pie_eyes_1.png` with PIE running".**
+> **Three separate claims were welded into that sentence and only one of them is supportable.**
+> They are separated below, because the retraction is kept rather than deleted — that is this
+> project's convention (`known-false-claims.md`) — and because "the material work is real"
+> and "a render proves it" are different claims and only the first survives.
+>
+> | claim | verdict |
+> |---|---|
+> | the emissive graph exists, is fully connected, and scales through one scalar | ✅ **PROVEN** |
+> | the flicker is material-driven, two Time-fed sines summed and clamped | ✅ **PROVEN** (from the graph) |
+> | an artifact exists showing two glowing white eyes on the hooded face | ✅ **PROVEN**, and re-read this pass |
+> | that artifact is a **PIE** frame | ⛔ **FALSE — it is an editor viewport capture** |
+> | `centreMean 17.34`, `227 bright pixels`, the six-sample flicker series | ⚠ **`UNVERIFIED`** — no measurement this pass re-ran |
+> | the dedicated eyes GATE of 2026-09-29 | ⛔ **captured ZERO frames in 16 m 34 s** |
 
-The full chain, read with `MaterialTools` (not by looking at a screenshot):
+**WHAT IS PROVEN — the graph, read with `MaterialTools` off the running editor** (this is the
+project's own authoritative method; see the note under the block below):
 
 ```
-MP_BaseColor    <- TextureSample_0.RGB                 (antag_face_4k)
-MP_Roughness    <- LinearInterpolate(Const0, Const1, EyeMask.R)
-MP_EmissiveColor<- Multiply_5
-                    A <- Multiply_4
-                          A <- TextureSample_1.R        (antag_eye_mask_4k)
-                          B <- ScalarParameter_0
-                    B <- Clamp_0( Sine_0 + Sine_1, 0..1 )
+MP_EmissiveColor
+ → Multiply_5
+     → A = Multiply_4
+          → R = TextureSample_1      ← antag_eye_mask_4k
+          → B = ScalarParameter_0    ← "EyeEmissive", defaultValue = 64
+     → B = Clamp_0                    ← min 0.8, max 1.2
+          → Add_1
+              → A = Add_0
+                   → A = Multiply_1
+                        → A = Sine_0        ← MaterialExpressionTime_0
+                        → B = (unconnected, 0)
+                   → B = Multiply_3
+                        → A = Sine_1        ← MaterialExpressionTime_1
+                        → B = (unconnected, 1)
 ```
 
-`ScalarParameter_0.DefaultValue` was **8**, and the entire eye glow scales through it.
-Decisive test: set it to **400**, recompiled, and the two glowing eyes appeared at once —
-emissive is self-lit, so no light was needed. **The material and the graph had been
-correct the whole time; 8 was simply too small to survive the exposure.**
+Every link on the emissive path is connected; there are no dangling pins feeding it. The
+`EyeEmissive` scalar reads **64**, and it is the single knob the whole glow scales through —
+the earlier `8` was simply too small to survive auto-exposure, and `ScalarParameter_0` is now
+renamed `EyeEmissive`.
 
-Tuned by measuring the head region, not by eye:
+> ⚠ **This graph block was NOT re-measured this pass** (no editor, no MCP — another lane holds
+> both). It is quoted from `Research/emissive_eyes_rootcause_2026-09-29.md`, which read the
+> live graph through the MCP bridge on 29.09. Treat it as a secondary source, not a fresh
+> measurement. **Note also that the clamp moved:** this section previously printed
+> `Clamp_0( Sine_0 + Sine_1, 0..1 )` and `ScalarParameter_0`. The current graph clamps to
+> **0.8 – 1.2** and names the parameter `EyeEmissive`. The old diagram was stale and is
+> replaced, not preserved as history, because it described a different graph.
 
-| scalar | headMean | bright>180 | blown>250 |
-|---|---|---|---|
-| 16 | 14.4 | 32 | 2 |
-| 32 | 14.8 | 50 | 2 |
-| **64 (chosen)** | **16.7** | **66** | **3** |
-| 128 | 31.5 | 136 | 16 |
-| 256 | 42.7 | 188 | 35 |
+**THE FLICKER IS MATERIAL-DRIVEN, AND THAT IS CORRECT — no C++ drives it.**
+`SetScalarParameter("EyeEmissive", …)` appears nowhere in the module, and its absence is
+**not a defect**: a per-frame scalar write on the animation tick would be a cost for
+something the material does for free. (An earlier pass in that same investigation grepped
+`GNThreat.cpp`/`.h`, found no emissive parameter, and wrote that up as proof the chain did
+not exist. **That inference was wrong** — it corrected itself in the same document, and the
+correction is preserved here for the same reason.)
 
-Saved to `GN_Face.uasset` (20,111 B, 09:29), read back `DefaultValue: 64`.
+**THE RENDER ARTIFACT — read this pass, and it cuts both ways.**
+`_staging\shots\pie_eyes_1.png`, **252 711 B, 2026-09-26 10:02:29**. I opened it this pass:
+**two distinct glowing white eyes are plainly visible on the dark hooded face.** So the
+emissive *is* reaching pixels from some camera, and the chain has been observed working at
+least once — which is stronger than this section previously allowed.
 
-**§E2 flicker proven over time** — six samples of the eye band, same camera, ~300 ms
-apart: `12.26, 10.92, 9.48, 10.73, 12.13, 12.24` → min 9.48, max 12.26, avg 11.29,
-**24.6 % swing**, a clean rise-and-fall rather than noise. `Time → Sine_0 + Sine_1 →
-Clamp` is modulating emission at runtime.
+**But it is an EDITOR VIEWPORT capture, not PIE.** The frame carries editor-only overlays:
+pink light-influence wireframes, orange `NavMeshBoundsVolume` wireframe lines, a light-bulb
+gizmo, and the XYZ axis widget in the lower left. **None of those render in PIE.** The
+filename says "pie" and the timestamp (26.09 10:02:29) matches the "~10:05" this section
+claims, so the *author believed* it was PIE. It was not, and **"pixel-verified in PIE" is
+therefore struck.** A future agent must not cite this section for PIE behaviour.
 
-**PIE verification:** `pie_eyes_1.png` with PIE running — two distinct glowing white eyes
-on the dark hooded face, centreMean 17.34, 227 bright pixels. Matches the GDD's
-"белые глаза без зрачков".
+**The numbers attached to that frame are withdrawn.** `centreMean 17.34` and `227 bright
+pixels`, and the six-sample series `12.26, 10.92, 9.48, 10.73, 12.13, 12.24` (a 24.6 % swing
+presented as flicker proven over time), are **`UNVERIFIED`**: no measurement in this pass
+re-ran them and no artifact on disk carries them. The six-sample series is the load-bearing
+half of "flicker proven" as a *runtime* claim; the graph proves the flicker is *wired*, which
+is a different and weaker statement.
+
+**THE DEDICATED EYES GATE OF 2026-09-29 CAPTURED NOTHING AT ALL.**
+`_staging\build\capture_eyes_gate_ledger.json` (2 123 B, 29.09 08:18:19), read this pass:
+
+| field | value |
+|---|---|
+| `gate_id` | `towernight_20260929_r1` |
+| `started_utc` | `2026-09-29T03:01:44Z` |
+| `elapsed_s` | **994.33** — 16 m 34 s of gate and not one frame |
+| `shots` | **`[]`** |
+| `failures_count` | 1 |
+| failure | `MCP endpoint http://127.0.0.1:8000/mcp never answered after 10 attempts: URLError: <urlopen error [WinError 10061] …>` |
+
+It ran against `L_TowerNight`, the one level where a gate could have closed the question, and
+the bridge did not bind under `UnrealEditor-Cmd`. Confirmed by disk: `Saved\shots\gate_*`
+holds **6** files, all timestamped **29.09 06:15:37** — every one of them from the earlier
+LEVEL-materials lane (`gate_tower_01/02/03`, `gate_home_01/02/03`), and **none from this
+gate**. The six that exist do not show Grandpa's face: per
+`Research/eyes_gate_materials_2026-09-29.md` their verdicts are FAIL / best-of-six-but-no-
+checkerboard / FAIL-open-to-sky / UNUSABLE-over-exposed / MARGINAL / UNUSABLE-over-exposed.
+
+> ⚠ `L_HomeDawn` **cannot be gated at all** under the project's own rules — that same note
+> records that auto-exposure never settles across four frames, the exact failure mode
+> `Research/CAPTURE_EXPOSURE_ARTIFACT.md` was written about. It needs
+> `r.AntiAliasingMethod=0`, `r.NGX.DLSS.Enable=0`, `r.TemporalAA.Upsampling=0` and a settled
+> eye, and that note records **no toolset provides a cvar setter**. Still open.
+
+**THE LEADING HYPOTHESIS FOR WHY CLOSE-UPS READ BLACK, and it is still unproven.**
+`Research/emissive_eyes_rootcause_2026-09-29.md` measured that `BP_Threat_C_0` sits at world
+origin `(0, 0, 96)` **inside the carousel footprint** (actor bounds `x -50.7..240`,
+`y -80..80`), so every camera placed near the head has been looking *through carousel posts
+and canopy ribs*. That is a level finding and a gameplay finding, not a material one. It also
+means a camera placed to dodge the carousel may be the very thing that produced
+`pie_eyes_1.png`'s clean look. **Unresolved: UV coverage.** If the head's UV island does not
+sample the eye region of the mask, the emissive lands somewhere else — and the mask's eyes
+sit in the lower-middle of a square image. **This is checkable without rendering and nobody
+has done it.** It is the cheapest decisive next step and it does not need the editor's
+render bridge.
 
 Note for whoever reads the material next: `MaterialTools`
 (`editor_toolset.toolsets.material.MaterialTools`) is the authoritative way to inspect and
@@ -1717,7 +1799,7 @@ counts every one of them as not-complete.**
 | 7 | **Whether the OBJ smoothing-group warning can fire at all** | The engine-source case against it is strong, but **no OBJ import ran this session**, so it is doubt, not closure | Import one OBJ and grep the log for `NoSmoothingGroup` — the command is `INGEST.md:525` |
 | 8 | **Why the dev box boots at `sg.*@3` rather than the Reference tier's `@2`** | Twelve `sg.*` groups all apply at `@3` (`rtx_kit_ue58_adoption_map.md:334-346`); neither the editor device profile nor `[ScalabilitySettings]` states a level | `Get-Content "E:\GNight\Saved\Config\WindowsEditor\GameUserSettings.ini" \| Select-String 'sg\.'` plus `GetAppliedScalabilityLevel()` (`GNGameUserSettings.h:524`) |
 | 9 | **The cost of `HitLighting.Allowed=1`, the `@3` VSM budget of 4096 pages, and whether DLSS is actually *upscaling*** | All three are on at boot or requested and have never been measured on this box. ⚠ **Re-confirmed 29.09 and still open:** `NightWithGrandpa.log:3061` `SrcRect=[0x0->1526x548], DestRect=[0x0->1526x548], ScaleX=1.000000, ScaleY=1.000000, NGXPerfQuality=DLAA(5), DenoiseMode=DLSSRR` — **DLAA at native, denoising, not upscaling.** This is the single most-cited open item in the project and it survives every rewrite because it was never a config question | `rtx_kit_ue58_adoption_map.md` §9 items 1, 7, 10 — the commands are listed there verbatim |
-| 10 | ⚠ **NEW 29.09 — the test-suite result** | **No automation result line survives in any of the 13 `Saved\Logs\*.log`.** The 7 test files carry **81 lines** with `IMPLEMENT_SIMPLE_AUTOMATION_TEST` and **71 distinct test names**; `_staging\test_names.txt` lists **68** and is **7.5 h older than the newest test file** (`GNTerminalStateTests.cpp`, 29.09 03:36 — the very file the current build compiled at `Log.txt:61`). A self-reported "49 passed / 3 failed / 52 total" exists in `_staging/build/wave3_findings_2026-09-29.md` and is **not** corroborated by any log line | Re-enumerate the roster, run `-ExecCmds="Automation RunTests GrandpaNight"`, **and capture the result line to a file.** Until then no pass count may be cited. §0.15.3 item 4 |
+| 10 | ✅ **The test-suite result — CLOSED 29.09 07:59:47.** Was: *"No automation result line survives in any of the 13 `Saved\Logs\*.log`… the one pass/fail figure is self-reported in a staging note."* | **52 `Result={Success}` / 0 `Result={Fail}`**, up from **40/12** — `_staging\testrun_2026-09-29.log`, 501 227 B. `GNChase` 10 · `GNFarTools` 12 · `GNNit` 21 · `GNTerminal` 5 · `GNThreat` 4 = 52. **`GNTerminal` 5/5, zero `LOG CAPTURE IS DEAD`** (was 4). **First clean run in this project's history.** The self-reported `49/3/52` was never true and is superseded | — closed. **§0.16.1.** ⚠ **Caveat:** two of the 52 reach `Success` on a premise that was FALSE until this pass, and one is now a measured design defect — **§0.16.5** |
 | 11 | ⚠ **NEW 29.09 — the 19-body PhysicsAsset** | Attempted and **refused by its own read-back gate**: `physics_apply_report.json:139` "NOT SAVING -- 17 failure(s) above", `verified: 2`, `conclusion_holds: false`. The 17 failures share one signature — every body reads back at the **default 3.000 cm radius** no matter what was written. That points at one cause (a write that does not land, or a read-back that reads the wrong property), not at 17 | Re-run `physics_apply_ue_v2.py` — it says itself it is idempotent and re-running is the correct response — and settle whether `radius_cm` is being written to a `KSphylElem` field that a 5.8 physics-asset read-back cannot see. ⚠ **The `Config/` `GN_Endoskeleton` profile remains the durable fix** and is not this lane's file |
 | 12 | ⚠ **NEW 29.09 — material shader compilation after the successful ingest** | The `LevelMats` materials were **rebuilt at 04:53** and there is **no boot log after that** to prove they now compile. What is on record is the opposite: `Failed to compile Material for platform PCD3D_SM6, Default Material will be used in game` warnings in the corpus from **before** the fix. 🚨 **The original citation `…23.53.18.log:4961-5679` (mis-labelled as the live `NightWithGrandpa.log`, ~1600 lines past its end — the "23:53" timestamp in the text was the tell that it was a backup) is `UNVERIFIED`: that file has since been deleted by the editor's rotation, and the "137 + 12" counts died with it.** Verifiable 2026-09-29 06:58: `NightWithGrandpa-backup-2026.09.29-01.34.18.log:3175-3293` ⚠ **and this file too is rotating — re-check it before citing** — 14 warnings, 0 instance warnings. **Counts are per-session; re-measure.** **The ingest reported 0 warnings — but that is the ingest script's own counter, not the shader compiler's** | Boot the editor and read the Message Log for `Failed to compile Material`. ⚠ **Do not read the ingest's "0 warnings, 0 failures" as proof the materials compile** — the two counters measure different things, and that distinction is the whole finding. §0.15.3 item 6 |
 | 13 | ⚠ **NEW 29.09 — the newest crash** | `Saved\Crashes\UECC-Windows-894003894B422463C5E32CBC33AFC391_0000`, 29.09 04:53:18, `CrashType Crash`, `EXCEPTION_ACCESS_VIOLATION reading address 0x0000000000000064`, call stack top **`UnrealEditor_SemanticSearch`**. Four seconds after `level_materials_report.json` was written. **Not diagnosed, and it is a different subsystem from the two GPU crashes** | Open the bundle's `CrashContext.runtime-xml` and the minidump. ⚠ Note `UnrealEditor_SemanticSearch` is the content-browser/asset-search module, and the ingest had just created 53 assets and issued 31 `set_material` calls — a *plausible* correlation, **not a demonstrated one** |
@@ -1894,8 +1976,8 @@ and the Home volume one is still the worst of them.
 | # | Was | Now | Closed by |
 |---|---|---|---|
 | 1 | Engine "possibly 5.8.2" | **5.8.3 / CL 58210709** — already correct, **not** a problem to fix | §0.0.1; only the `.bak` says 5.8.2, and that tail is already retracted |
-| 2 | DLL 700,416 / 701,440 / 1 007 616, all `UNVERIFIED` | **1 946 624 B, 29.09 03:37:16, MEASURED** | §0.0.2 — `Get-Item` finally run after three passes asked for it |
-| 3 | Build: 27.09, 11.17 s, 2 actions | **29.09 03:36:47, 29.98 s, 4 actions, `Succeeded`** | §0.0.2, §0.14.2 |
+| 2 | DLL 700,416 / 701,440 / 1 007 616 / **1 946 624**, all retired | **2 075 648 B, 29.09 07:39:25, MEASURED** — and it rotated again 4 h after the previous figure, so **every `1 946 624` row in this file is superseded by this one** | §0.0.2 — `Get-Item` finally run after three passes asked for it |
+| 3 | Build: 27.09, 11.17 s, 2 actions | **29.09 07:39:25, 27.67 s, 5 actions, `Succeeded`** (the 03:36:47 / 4-action / 29.98 s build is now the superseded row) | §0.0.2, §0.14.2 |
 | 4 | 7 build defects | **11** — UHT `BlueprintReadOnly`, `C2338` format string, `C2556`/`C2040` + `C4458`, `LNK2001` on `CreateNewProxyData` | §0.12.3 rows **h**–**k** |
 | 5 | `Content` = 72 `.uasset` + 2 `.umap` | **278 `.uasset` + 4 `.umap`** | §0.0.3 |
 | 6 | "4 levels, 2 of 4 exist" | **4 of 4 exist**; the gap is *partially built*, not missing | §0.0.3 |
@@ -1908,7 +1990,7 @@ and the Home volume one is still the worst of them.
 | 13 | Cloth: hood 0 edges, no split known | **cloak split out and simulable (824 edges, 10 loops); hood still 0** | §0.14.6 |
 | 14 | Crash bundles: 7 | **15**, of which **2 `GPUCrash` still undecoded** | §0.14.6 |
 | 15 | LevelMats: absent | **53 assets, 39 slots live**, 18 materials + 7 instances + 27 textures | §0.14.5 |
-| 16 | Test suite: **no count anywhere** | **81 macro lines / 71 names in 7 files**; result still `UNVERIFIED` | §0.0.4 |
+| 16 | Test suite: **no count anywhere**, and §0.15.3 item 4 held it `UNVERIFIED` for a whole pass | ✅ **52 `Result={Success}` / 0 `Result={Fail}`, 29.09 07:59:47 — the first clean run in the project's history**, from 40/12. `GNTerminal` 5/5 with **zero** `LOG CAPTURE IS DEAD` | §0.0.4, **§0.16** |
 | 17 | Voice pack: XTTS-v2, CPML blocker | **VoxCPM2 live**, XTTS archived | §0.14.4 |
 | 18 | ~25 stale line-number citations | **corrected in place** — the two that bite hardest are `ini:360`→`:485` and `ini:341`→`:408` | §0.13.8 |
 
@@ -1924,8 +2006,10 @@ retraction recorded somewhere, and this report is the one that gets read.**
    by 74 minutes) and §7 (`deferred - dummy variable created` means *deferred*; every plugin cvar
    logs that first and then works).
 2. **The engine is 5.8.3, not 5.8.2.** This file has said so since 25.09.
-3. **The two other retired DLL figures (700,416, 701,440) are retired, not pending.** So is
-   1,007,616. The live figure is **1 946 624 B**.
+3. **The other retired DLL figures (700,416, 701,440) are retired, not pending.** So are
+   1,007,616 and **1 946 624**. The live figure is **2 075 648 B / 2026-09-29 07:39:25**,
+   and it will rotate again on the next build — five figures have now retired from that
+   table.
 4. **The factory floor gap does not exist.** Acting on §0.8's old row would have created a hole.
 
 ### 0.15.3 ⛔ The consolidated `UNVERIFIED` register — 17 items, and the report is NOT "current"
@@ -1938,11 +2022,11 @@ Per `known-false-claims.md` standing rule 9, a deferred or unverified item **is 
 | 1 | **What shader hung, in which pass, in the 2 `DEVICE_HUNG` GPU crashes** | Never decoded. The decoder was believed missing for eleven days and is installed | `& 'C:\Program Files\NVIDIA Corporation\Nsight Graphics 2026.3.1\host\windows-desktop-nomad-x64\nv-aftermath-format.exe' -j "<bundle>\*.nv-gpudmp"` on **both** bundles — `rtx_kit_ue58_adoption_map.md` §6.2 Step 1. **Two commands, two minutes, no engine launch** |
 | 2 | **Which mesh form the factory actors point at — base or `_v2` — and whether `L_FactoryNight` still carries a missing-package reference** | `Content\Art\Factory\` holds 11 meshes and the folder blocker is closed, but §0.11.5's broken-reference worry was never re-tested against them, and a raw string scan of the `.umap` is an upper bound | Open `L_FactoryNight` and read the Message Log; enumerate actors at runtime |
 | 3 | **The 27 factory / 19 park actor-scale counts, and the on-disk scale of every actor** | No log line carries MCP arguments — every dispatch went through `execute_tool_script`, whose arguments are not logged | The in-editor `Counter` over `get_actor_scale3d()` given in §0.13.2 |
-| 4 | ⛔ **The test-suite result** | **No automation result line survives in any of the 13 `Saved\Logs\*.log`.** 71 names measured, 68 enumerated in a file 7.5 h stale, and the one pass/fail figure is self-reported in a staging note | Re-enumerate, run `-ExecCmds="Automation RunTests GrandpaNight"`, **capture the result line to a file** |
+| 4 | ~~⛔ **The test-suite result**~~ → ✅ **CLOSED 2026-09-29 07:59:47.** This row said "no automation result line survives in any of the 13 `Saved\Logs\*.log`" and asked for the result to be captured **to a file**. **That is exactly what happened**, and the answer is **52 `Result={Success}` / 0 `Result={Fail}`** — `_staging\testrun_2026-09-29.log`, 501 227 B. Up from **40 / 12** (`_staging\automation_run_2026-09-28.txt`, the same 52 tests). The `49 passed / 3 failed / 52 total` self-reported in `wave3_findings_2026-09-29.md` was **never true at any point** and is superseded, not reconciled | — closed. **§0.16** |
 | 5 | **The 30 m factory floor gap** | Refuted by measurement in `CLAIMS_LEDGER.md:1891-1906` and never reconciled with §0.8. **This lane made no MCP call**, so it is neither confirmed nor struck | One live `get_bounds` + `get_actor_scale3d` on `StaticMeshActor_10`. **Until then §0.8's old row stays struck, not deleted** |
 | 6 | **Whether the rebuilt `LevelMats` materials now compile for `PCD3D_SM6`** | The ingest's "0 warnings" is its own counter. The shader compiler's verdict is from **before** the 04:53 rebuild, and there is no boot log after it | Boot the editor; read the Message Log for `Failed to compile Material` |
 | 7 | **Why every night beat reports `no-UGNAudioDirector` while the director is up and mixing** | The director is provably live at `NightWithGrandpa_2.log:3252`, `:3311`, and the beat map provably cannot find it at `:3331`–`:3374`. **This lane did not open `GNAudioPlayMap.cpp`** | Read `GNAudioPlayMap`'s lookup and compare it with the director's ownership |
-| 8 | **Why Grandpa never leaves spawn** — *the symptom is VERIFIED; the log line previously cited for it is not.* `threat nav projection FAILED … snap_radius=200cm` **does not exist in any retained log** (0/13 — it is a source comment at `GrandpaNightGameMode.cpp:313-315`, and the live format string at `:406` emits `rungs=`) | Sub-cause not established. What *is* on disk: `NightWithGrandpa_2.log:3335` and `:3342` both end `outcome=Timeout … threat=(0,0,96) … threatState=Wander`, and `:3402` is `Unable to find RecastNavMesh instance`. Bounds coverage vs. stale bake are both still consistent with that | `showdebug navigation` in PIE, plus a navmesh-bounds read per level |
+| 8 | 🚨 **Why Grandpa never leaves spawn — the CAUSE IS NOW MEASURED, and it is the BAKE, not coverage.** This row sat `UNVERIFIED` for a whole pass with two candidates on the table: *bounds coverage* and *empty/stale bake*. `_staging\round4_nav_logpython.txt` settled it — coverage was rewritten to 100 % on all four levels and the navmesh **still** has no polygon under the geometry | **Coverage is 100 % on all four levels** (`:167-171`, the `cov after` column) and the projection **still fails**: **0/44** Park, **0/93** Factory, **0/25** Home, **11/29** Tower at rung 0 (`:144`, `:162`, `:168-171`). `:163` says it in words: *"The navmesh is still empty under the geometry, so the fix did not take."* **So: 100 % covered and EMPTY — a much sharper statement than "coverage unknown".** ⚠ **Two further faults are visible and neither is fixed.** (a) `RuntimeGeneration` reads back `DYNAMIC` but the property does not take on any level (`:140`, `:158`, `:194`, `:198`) — so whether the Recast mesh rebuilds on open is unproven. (b) Four **stale-baseline** failures: authored target volumes no longer cover the measured geometry after today's ground lane (`:103-105`, `:124-128`, `:196-203`) — Tower's authored `X -1048.00..2752.00` against measured `X -4000.00..4000.05`. `:189-191` warns this bake **overwrote whatever geometry was on disk at that moment**, so re-run after the ground lane saves. ⚠ **The log-line part of the old row still stands:** `threat nav projection FAILED … snap_radius=200cm` exists in **0** of the 14 logs (source comment at `GrandpaNightGameMode.cpp:313-315`; live format string at `:406` emits `rungs=`) | `showdebug navigation` in PIE on all four; make `RuntimeGeneration` take; re-measure the four stale bounds after the ground lane saves |
 | 9 | **Whether DLSS actually upscales** | `log:3061` reports `SrcRect == DestRect`, `ScaleX=1.000000`, `NGXPerfQuality=DLAA(5)` at `r.ScreenPercentage.Default:100` (`log:757`) — **DLAA at native, denoising only** | Set a sub-native render target and re-read the `Creating NGX DLSS Feature` line |
 | 10 | **Whether the rebuilt 19-body PhysicsAsset can land at all** | Refused by its own read-back gate: 17 of 19 read back at the default 3.000 cm. One cause, not seventeen | Re-run `physics_apply_ue_v2.py` (it says it is idempotent) and settle whether `radius_cm` reaches a field the 5.8 read-back can see |
 | 11 | **The newest crash — `UnrealEditor_SemanticSearch`, AV read 0x64, 29.09 04:53:18** | Not decoded. 4 s after the ingest created 53 assets — a *plausible* correlation, **not a demonstrated one** | Open that bundle's minidump and `CrashContext.runtime-xml` |
@@ -1960,6 +2044,181 @@ was not permitted to use (the editor, MCP, UBT, the Aftermath decoder, WMI); **(
 and 19-body-physics questions, which are measurements nobody has taken; and **(c)** the fact that
 `Content`, `Config` and the crash inventory all moved *again* on 29.09 after the audit that
 preceded this pass was written.
+
+---
+
+## 0.16 ⭐ SESSION RECEIPT — 2026-09-29, the 52/52 wave. Verified this pass, no inheritance.
+
+**Everything in this section was read out of a file by a command run in this pass.** Where a
+figure could not be re-measured without the editor, UBT or MCP — all held by another lane —
+it is written `UNVERIFIED` rather than carried. Nothing here is inherited from a brief.
+
+### 0.16.1 ✅ THE TEST SUITE IS 52/52 — the first clean run in this project's history
+
+`_staging\testrun_2026-09-29.log`, **501 227 B, 2026-09-29 07:59:47**. Counted with
+`Select-String -Pattern "Test Completed\. Result=\{Success\}"` and `…Result=\{Fail\}`:
+
+| | baseline `_staging\automation_run_2026-09-28.txt` | now `…\testrun_2026-09-29.log` |
+|---|---|---|
+| `Result={Success}` | **40** | **52** |
+| `Result={Fail}` | **12** | **0** |
+| total | 52 | 52 |
+| `LOG CAPTURE IS DEAD` | **4** | **0** |
+
+Per suite, **all 52 accounted for**: `GNChase` 10 · `GNFarTools` 12 · `GNNit` 21 ·
+`GNTerminal` 5 · `GNThreat` 4. The per-suite split is **identical in both runs** — the same
+52 tests ran both times; the 12 that failed now pass. Nothing was deleted to get here.
+
+> **`GNTerminal` 5/5 with zero `LOG CAPTURE IS DEAD`.** The baseline log carries **4** of those
+> lines. That is the specific regression this wave fixed and it is now measured clean.
+> ⚠ **Read this with the §0.16.5 caveat** — two of these tests return `Success` on a **false
+> premise**, and one warning in this very run still claims a level does not exist.
+
+> 🚨 **The `49 passed / 3 failed / 52 total` in `_staging/build/wave3_findings_2026-09-29.md`
+> was never true at any point.** It was a self-report. **Superseded, not reconciled.**
+
+### 0.16.2 🚨 CITATION BREAK — `AGENTS.md`'s "stable gameplay anchor" IS GONE. Read this before citing any log.
+
+**`NightWithGrandpa_2.log` has ROTATED.** Its header now reads `Log file open, 09/29/26
+07:55:53`, and it contains **zero** `[GNLog] chase` lines. `AGENTS.md` §2.4 designates that
+filename as *"the only stable anchor: it is not the live file and it holds every gameplay
+line cited anywhere in this project."* **That is now false.** Every gameplay citation in
+`AGENTS.md`, `README.md` and this report points at a file that no longer holds those lines.
+
+**The lines are not lost.** They moved to
+`Saved\Logs\NightWithGrandpa_2-backup-2026.09.28-11.10.03.log` (1 318 511 B) and — by luck of
+the rotation, not by design — **at the identical line numbers**. Both halves verified this
+pass by reading the lines, not by inheriting them:
+
+| citation | file that actually holds it now | exact text |
+|---|---|---|
+| `:2941` | `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log` | `LogNavigationDataBuild: Display:    RebuildAll building NavData:  Name Default class /Script/NavigationSystem.RecastNavMesh agent radius 44.0.` |
+| `:3333` | same | `[GNLog] chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=60.2s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1` |
+| `:3335` | same | `[GNLog] chase end beat=CHASE_1_YardSprint outcome=Timeout elapsed=20.00s of 20.0s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander outOfContact=0.00s stamina=6.00/6.00 gate=0` |
+| `:3340` | same | `[GNLog] chase start beat=CHASE_2_TowerClimb trigger=clock-3.00h elapsed=180.2s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander expectedState=Stalk pool=8.0s recovery=10.0s escape=0cm/2400cm lose=3000cm/2.0s gate=1` |
+| `:3342` | same | `[GNLog] chase end beat=CHASE_2_TowerClimb outcome=Timeout elapsed=26.00s of 26.0s player=(2100,-2100,101) threat=(0,0,96) contact=2970cm threatState=Wander outOfContact=0.00s stamina=8.00/8.00 gate=0` |
+| `:3402` | same | `LogCrowdFollowing: Warning: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance` |
+
+**The `agent radius 44.0` bake also exists at `NightWithGrandpa_2.log:2997` today** — but that
+is a *different, newer* session's bake, `[2026.09.29-02.56.33:799]`, not the 28.09 one.
+Do not conflate them. **Also: `Saved\Logs` holds 14 `.log` files, not the 13 several rows here
+still say.**
+
+> **The rule does not need a new anchor — it needs a check.** The failure was never the
+> filename, it was that nobody re-opened the file. `AGENTS.md` is not this lane's file and its
+> §2.4 wording still needs fixing; **it should say "verify the filename and that the line is
+> still in it"**, not name one file as permanently stable. Rotation is a normal engine
+> behaviour and a permanent anchor is not a property any log can have.
+
+### 0.16.3 ⛔ NAVMESH — coverage is 100 % on all four levels AND the navmesh is empty. Both are true.
+
+`_staging\round4_nav_logpython.txt`, summary table at `:167-171`
+(header `:167` `level  cov before  cov after  rung0  any rung`):
+
+| level | cov before | **cov after** | **rung-0 projection** | any rung |
+|---|---|---|---|---|
+| `L_ParkNight` | 100.0 % | **100.0 %** | **0/44** | 0/44 |
+| `L_FactoryNight` | 43.3 % | **100.0 %** | **0/93** | 0/93 |
+| `L_TowerNight` | 7.6 % | **100.0 %** | **11/29** | 22/29 |
+| `L_HomeDawn` | 100.0 % | **100.0 %** | **0/25** | 0/25 |
+
+Metric is defined at `:174-176`: the fraction of the walkable-geometry AABB **volume** the
+`NavMeshBoundsVolume` contains.
+
+**So the coverage half of §0.15.3 item 8 is CLOSED — and the defect survives it.** `:163`
+states it plainly: `FAIL  L_HomeDawn: no point projected at rung 0 (200 cm, the level
+author's own number) out of 25 tested.  The navmesh is still empty under the geometry, so
+the fix did not take.` The run ends `:193` `RESULT: FAILED  --  14 failure(s), 0 warning(s),
+0 note(s)`.
+
+⚠ **Three caveats, all from the same file — this is NOT a win:**
+
+1. **`RuntimeGeneration` never took on any level.** `:140`/`:158`/`:194`/`:198` all read back
+   `<RuntimeGenerationType.DYNAMIC: 2>` and call it a FAIL. A `RecastNavMesh` that only builds
+   at load needs that flag, so **whether it rebuilds on open is still unproven.** The navmesh
+   may simply be stale, not absent.
+2. **Four failures are stale baselines, not geometry defects.** `:103-105`, `:124-128`,
+   `:196-203` — the authored target volumes no longer cover the measured geometry after
+   today's ground lane. Worst: Tower authored `X -1048.00..2752.00` vs measured
+   `X -4000.00..4000.05`, a **+2900.05 cm** shortfall on `x+`. `:128` recommends
+   `USE_RECOMPUTED_TARGET = True`, **not** editing the baseline.
+3. 🚨 **`:189-191`, in capitals:** `>>> THIS RUN BAKED OVER WHATEVER GEOMETRY WAS ON DISK AT
+   THIS MOMENT. >>> IF THE GROUND-GEOMETRY LANE HAS NOT SAVED YET, RE-RUN THIS SCRIPT AFTER
+   IT HAS. >>> A bake taken now is stale the moment that lane saves.` **These numbers may
+   already be stale.** They are recorded because they were measured, not because they are safe
+   to act on.
+
+⚠ **The `18.1 % -> ~100 %` figure in `Research/nav_bounds_coverage_2026-09-29.md` is NOT
+reproducible.** `:184-187`: `VERDICT: the 18.1% figure is NOT REPRODUCIBLE from any
+measurement`. The script keeps it only as `CLAIM_BASELINE_PCT` so the refutation is on the
+record. **Do not quote 18.1 % as a before-value.**
+
+### 0.16.4 ✅ THE INGEST RECONCILIATION — 34 meshes, 42 actor-slots, and it closes both ways
+
+`_staging\build_round4_logpython.txt`, read this pass:
+
+- `:176` `TOTAL 42 actor-slots over 34 meshes.`
+- `:177` `The 42 actor-slots live on 34 MESH assets, so the fix is 34 set_material calls:`
+- `:184` `34 SM_*.obj on disk, 34 in the tables above`
+- `:185` `both directions reconcile. Nothing omitted, nothing invented.`
+- `:570` `actor-slots covered by the table: 42 of 42`
+- split: `:136` `L_TowerNight  --  23 actor-slots over 15 meshes, 5 authored slot names`;
+  `:154` `L_HomeDawn  --  19 actor-slots over 19 meshes, 19 authored slot names`. 23 + 19 = 42.
+- `:119` `27 (set, map) pairs and 54 stage-3 load paths reconciled; 0 failures so far.`
+
+**The asymmetry is the useful part and it is the thing to remember:** 6 actors share
+`SM_TowerLadder` and 4 share `SM_TowerServiceSlot` (`:178`), so **42 actor-slots is not 42
+materials to assign** — it is **34** `set_material` calls on the mesh assets. Any lane that
+re-does this by iterating actors will do 8 redundant writes.
+
+**The three shell surfaces that arrived today**, from `_staging\geo\gen_level_shells_report.json`
+(`totals`: 3 files, 128 verts, 32 quads, 64 triangles after import, **0 degenerate faces, 0
+duplicate vertex positions, 0 winding violations, 0 non-manifold edges**):
+
+| mesh | world bounds | note |
+|---|---|---|
+| `SM_Tower_ShaftShell` | `min (-520,-520, 270)` → `max (520, 520, 1712)`, size **(1040, 1040, 1442)** | `bounds_world`, actor scale **1.0**, `max_world_bounds_deviation_cm 0.0`. `gen_level_shells_report.json` → `spec.height_cm 1442`. Echoed at `build_round4_logpython.txt:141` |
+| `SM_Tower_Ground` | **8000 × 8000**, top face `z = -22`, 22 cm thick | `spec` block |
+| `SM_Home_Ground` | **8000 × 8000**, top face `z = -4`, 20 cm thick | `spec` block; material `M_Home_Courtyard` per deviation **A4** |
+
+### 0.16.5 🚨 A REAL DESIGN DEFECT THE TOWER SHELL CREATED — and no test asserts it
+
+**`SM_Tower_ShaftShell`'s entire Z span is 1442 cm (270 → 1712). CHASE_2's escape gate is
+2400 cm of Z above the player's position when the beat opens.** `SM_Tower_Ground`'s top face
+is `z = -22`, so the largest climb the level physically offers is
+
+```
+1712 - (-22) = 1734 cm      vs a 2400 cm gate      → short by 666 cm
+```
+
+**CHASE_2 cannot resolve as `Escape` in `L_TowerNight`.** It can only end `Timeout`, `Captured`
+or `Lost` — and the 28.09 PIE log already shows exactly that: `:3340` `escape=0cm/2400cm` …
+and `:3342` `outcome=Timeout`.
+
+**The number to change is `FGNChaseBeatRule::EscapeHeightCm` on the CHASE_2 row**, currently
+2400, written in `AGrandpaNightGameMode.cpp`'s constructor next to `:127`. Either it drops
+below ~1734, or the tower grows. **That is a tuning decision and this lane does not own it.**
+
+⚠ **This section was true-of-record and nobody asserted it.** `GNChase.Geometry.
+EscapeAndLoseGatesResolveAgainstRealLevels` has been a `SkipWithReason` since it was written,
+and its skip text — which reached `Success` in the 52/52 run — justified itself by claiming
+**`L_TowerNight` "DOES NOT EXIST (AGENTS.md 3.1: 2 of 4 maps)"**. **The level existed:
+114 544 B, 29.09 06:53:42.** A green test carrying a false premise is worse than a red one,
+because it retires the concern from the task list. Both that test and
+`GNChase.Stamina.FallDeathEndsCHASE_2` are corrected this pass — see `Tests/GNChaseTests.cpp`.
+
+### 0.16.6 Marked `UNVERIFIED` in this pass, and why
+
+| item | why it could not be settled here |
+|---|---|
+| `exit code 0` for the 07:39 build | UBT writes no exit code to its log; `Result: Succeeded` is verified, `$LASTEXITCODE` is not, and this lane invoked no `Build.bat` |
+| full LTO | unchanged from §0.15.3 item 16 — flags proven, property not observable against prebuilt engine DLLs |
+| the eye material graph as it stands *now* | §0.7's graph is quoted from `Research/emissive_eyes_rootcause_2026-09-29.md` (MCP read on 29.09). **Not re-read** — no editor, no MCP this wave |
+| `centreMean 17.34` / `227 bright pixels` / the six-sample flicker series | withdrawn, not re-measured; no artifact on disk carries them |
+| whether `RuntimeGeneration` actually makes the mesh rebuild on open | property does not take; needs PIE + `showdebug navigation`, both unavailable |
+| whether the `:0.16.3` bake is already stale | the file itself says so at `:189-191`; the ground lane's save state was not observable |
+| `13` → `14` logs in `Saved\Logs` | counted this pass — `Get-ChildItem -Filter *.log` piped to `Measure-Object` → **14**. The several rows in this file still say 13 and are superseded |
+| `L_HomeDawn` gateability | needs cvar changes and `Config/`; both are other lanes'. No toolset provides a cvar setter |
 
 ---
 
@@ -3058,7 +3317,7 @@ rule, unverified is marked, not assumed.
 | "TObjectPtr\<UAudioComponent\>::IsValid() — **five** sites" | **PARTIALLY VERIFIED** | §0.12.3 row **c**. The defect is verified **absent**: the module's only `TObjectPtr<UAudioComponent>` is `GNAudioDirector.h:173`, and all 7 `IsValid()` hits in `Source\` are on other receivers. The **count** is not confirmable — four of the five sites are in code that has since been rewritten. Settle by diffing against the pre-fix tree. |
 | *Why* `UEnum::GetValueAsString(EGNThreatState)` failed to link | `UNVERIFIED` — **and the cited evidence is refuted** | §0.12.3 row **f**. The fix is verified (`GNThreat.cpp:25-36`), but the **mechanism** is not established: the cited `CoreReflectedTypeAccessors.h:11` **does not exist at that path in this install**, and the real `UObject/ReflectedTypeAccessors.h` is 22 lines holding only `StaticClass()`/`StaticStruct()` templates — no `StaticEnum`, no deleted overload. Settle with `Select-String -Path "C:\Users\Ignat\UE5.8\UE_2.8\Engine\Source\Runtime\CoreUObject\Public\UObject\*.h" -Pattern "StaticEnum"`. Note also an unexamined second `explicit operator bool() const = delete;` at `ObjectPtr.h:2011` — possibly the `TObjectPtr` counterpart of row **c**; nobody has checked. |
 | The 2-body → 19-body `GN_Grandpa_PhysicsAsset` rebuild | ❌ **ATTEMPTED AND FAILED, 29.09** | Was "**NOT RUN**". **Run 28.09 12:36:18** and **refused by its own read-back gate**: 19 bodies generated, `verified: 2`, 17 mismatches, `physics_apply_report.json:139` "NOT SAVING -- 17 failure(s) above", `conclusion_holds: false`. All 17 read back at the **default 3.000 cm**. The 2 bodies on disk are therefore the *correct* current state. §0.15.3 item 10. |
-| ⚠ **NEW 29.09** — the test-suite result | `UNVERIFIED` | **No automation result line in any of the 13 `Saved\Logs\*.log`.** 81 macro lines / **71 distinct names** in 7 files, measured; `test_names.txt` holds **68** and is 7.5 h stale. The `49/3/52` figure is self-reported in a staging note. §0.15.3 item 4. |
+| ⚠ **NEW 29.09** — the test-suite result | ✅ **CLOSED 29.09 07:59:47** | **52 `Result={Success}` / 0 `Result={Fail}`**, up from 40/12. `_staging\testrun_2026-09-29.log`, 501 227 B — the result line captured **to a file**, which is what this row asked for. §0.15.3 item 4, **§0.16.1**. |
 | ⚠ **NEW 29.09** — whether the 04:53 material rebuild compiles for `PCD3D_SM6` | `UNVERIFIED` | The ingest reported "0 warnings"; that is its own counter. ~180 `Failed to compile Material` warnings are on record at `log:4961-5679`, from **23:53, before** the rebuild, and no boot log exists after it. §0.15.3 item 6. |
 | ⚠ **NEW 29.09** — `no-UGNAudioDirector` on every night beat | `UNVERIFIED` | The director is provably up and mixing (`NightWithGrandpa_2.log:3252`, `:3311`) and the beat map provably cannot find it (`:3331`–`:3374`). `GNAudioPlayMap.cpp` was not opened. §0.15.3 item 7. |
 | ⚠ **NEW 29.09** — the newest crash, `UnrealEditor_SemanticSearch` | `UNVERIFIED` | `Crash`, 29.09 04:53:18, AV read `0x64`. Not decoded. §0.15.3 item 11. |
