@@ -7,6 +7,10 @@
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 #include "GNGameTypes.h"
+// FTimerHandle, for the nav-projection retry loop. CoreMinimal does not carry
+// it on every configuration, and naming the header is cheaper than discovering
+// that in a build.
+#include "TimerManager.h"
 #include "GrandpaNightGameMode.generated.h"
 
 class AGNCharacter;
@@ -564,6 +568,29 @@ private:
 	 * the whole night.
 	 */
 	void ProjectAdoptedThreatOntoNavMesh(AGNThreat& InThreat);
+
+	/** Called by the bake-retry timer. Gives up after
+	 *  ThreatNavProjectionRetryCount attempts and says so out loud. */
+	void RetryAdoptedThreatProjection();
+
+	/** Grandpa being re-projected, held weakly: a level teardown must not leave
+	 *  a timer pointing at a destroyed character. */
+	TWeakObjectPtr<AGNThreat> PendingNavProjection;
+
+	/** Attempts already spent. */
+	int32 NavProjectionAttempts = 0;
+
+	/** The loop that re-arms the projection. Cleared on success and on give-up. */
+	FTimerHandle NavProjectionRetryTimer;
+
+	/** How long between attempts, and how many. The defaults are sized against
+	 *  the one measurement that exists: the Recast tile build took 12.89 s, so a
+	 *  single attempt at BeginPlay is not enough. */
+	UPROPERTY(EditDefaultsOnly, Category = "Grandpa|Navigation", meta = (ClampMin = "0.25"))
+	float ThreatNavProjectionRetryDelaySeconds = 4.0f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Grandpa|Navigation", meta = (ClampMin = "1"))
+	int32 ThreatNavProjectionRetryCount = 10;
 
 	void FinishNight(bool bSurvived);
 	void CheckHourBoundary();

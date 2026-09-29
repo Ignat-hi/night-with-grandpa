@@ -476,10 +476,63 @@ void AGrandpaNightGameMode::ProjectAdoptedThreatOntoNavMesh(AGNThreat& InThreat)
 			? TEXT("no-polygon-within-max-ladder-extent — the NavMeshBoundsVolume does not cover this point, or the navmesh was never built there")
 			: TEXT("no-UNavigationSystemV1 in this world — nothing can be projected at all");
 
+		// THE BAKE IS ASYNCHRONOUS, SO A FAILED PROJECTION IS NOT YET A LEVEL FAULT.
+		//
+		// This line used to end the story: one BeginPlay, one attempt, one empty
+		// box, and the antagonist stood still until dawn. That reading was wrong
+		// for a reason that is measurable, and the two cases are now separated.
+		//
+		// MEASURED 2026-09-29, same level, same build, same placed actor, only the
+		// PIE warmup changed:
+		//   warmupSeconds = 6.0  ->  threat nav projection FAILED, rungs 200/600/
+		//        1500 all empty, ZERO move requests for the whole session, actor
+		//        never left (0,0,96).
+		//   warmupSeconds = 25.0 ->  the same call SUCCEEDED, landing him at
+		//        (-21,-184,113) - i.e. the polygons arrived, just late.
+		// The Recast build in the first session logged
+		// "FRecastNavMeshGenerator::ProcessTileTasksAndGetUpdatedTiles build
+		// time: 12.89s", which is longer than the 6 s that was allowed. So a
+		// projection that fails at BeginPlay is very often just a projection that
+		// ran early, and reporting that as a broken NavMeshBoundsVolume sends
+		// the reader to edit a volume that is not at fault.
+		//
+		// So the failure now retries on a timer instead of concluding the night.
+		// The ladder itself is unchanged - a real hole in the level will still
+		// fail every rung on every attempt, and the give-up line below names that
+		// case honestly. What changes is only WHEN we decide.
+		// A FAILED PROJECTION DOES NOT RE-ARM ITS OWN TIMER. The retry loop owns
+		// the schedule, and the first call comes from BeginPlay, which is not the
+		// timer at all. Re-arming here produced an unbounded loop that also RESET
+		// the attempt counter to 1 on every pass, so the give-up branch could
+		// never be reached and the budget was a fiction - observed live as 20+
+		// identical "attempt 1/10" lines with GAVE UP count 0.
+		//
+		// The attempt counter belongs to the caller. The initial call counts as
+		// attempt 1; each timer tick increments before re-entering.
+		PendingNavProjection = &InThreat;
+		if (NavProjectionAttempts == 0)
+		{
+			NavProjectionAttempts = 1;
+		}
+
 		UE_LOG(LogGNLog, Warning,
-			TEXT("[GNLog] threat nav projection FAILED threat='%s' requested=(%.0f,%.0f,%.0f) rungs=(%.0f,%.0f,%.0f)cm reason=%s — Grandpa will stand still for the whole night: MoveToLocation fails from an off-navmesh start and GNThreat discards EPathFollowingRequestResult (cpp:792,803,815,833), so this is the only line that will ever say why. Fix the level's NavMeshBoundsVolume, not this code."),
+			TEXT("[GNLog] threat nav projection FAILED (attempt %d/%d) threat='%s' requested=(%.0f,%.0f,%.0f) rungs=(%.0f,%.0f,%.0f)cm reason=%s - the Recast bake may still be running, so this will be retried; a level that fails every attempt has a NavMeshBoundsVolume that does not cover the spawn, which no retry can fix."),
+			NavProjectionAttempts, ThreatNavProjectionRetryCount,
 			*InThreat.GetName(), Requested.X, Requested.Y, Requested.Z,
 			ExtentLadder[0], ExtentLadder[1], ExtentLadder[2], Reason);
+
+		// Arm only if not already running, so the initial call arms it once and
+		// the ticks reuse the same looping handle.
+		if (!GetWorldTimerManager().IsTimerActive(NavProjectionRetryTimer))
+		{
+			GetWorldTimerManager().SetTimer(
+				NavProjectionRetryTimer, this, &AGrandpaNightGameMode::RetryAdoptedThreatProjection,
+				ThreatNavProjectionRetryDelaySeconds, /*bLoop=*/true);
+
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] threat nav projection: retrying every %.1fs for up to %d attempts. Until one lands he is off-mesh and will not move, because MoveToLocation fails from an off-navmesh start and GNThreat discards EPathFollowingRequestResult (cpp:792,803,815,833)."),
+				ThreatNavProjectionRetryDelaySeconds, ThreatNavProjectionRetryCount);
+		}
 		return;
 	}
 
@@ -539,6 +592,57 @@ void AGrandpaNightGameMode::ProjectAdoptedThreatOntoNavMesh(AGNThreat& InThreat)
 		// the level placed him somewhere navigation does not cover, which the log
 		// must not let the next session rediscover from scratch.
 		LandedRung == 0 ? TEXT("") : TEXT(" RECOVERED_FROM_OFF_MESH — the level placed him off the navmesh"));
+
+	// A rung landed, so the bake is far enough along for this point. Stop the
+	// retry loop, and say how many attempts it actually took, because "he is on
+	// the navmesh" and "he was on it the first time" are very different facts for
+	// whoever reads this log next — the first is a working level, the second is a
+	// level whose bake happened to be lucky this session.
+	if (NavProjectionAttempts > 1)
+	{
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] threat nav projection: landed on rung %d after %d attempts over %.1fs. The bake was simply slower than BeginPlay — this is the warm-6s case, not a broken volume."),
+			LandedRung, NavProjectionAttempts, NavProjectionAttempts * ThreatNavProjectionRetryDelaySeconds);
+	}
+
+	GetWorldTimerManager().ClearTimer(NavProjectionRetryTimer);
+	PendingNavProjection.Reset();
+	NavProjectionAttempts = 0;
+}
+
+void AGrandpaNightGameMode::RetryAdoptedThreatProjection()
+{
+	// The actor can be gone: a level transition destroys it, and the weak pointer
+	// is the only reason this timer is safe to leave armed at all.
+	if (!PendingNavProjection.IsValid())
+	{
+		GetWorldTimerManager().ClearTimer(NavProjectionRetryTimer);
+		return;
+	}
+
+	// A SUCCESSFUL LATE ATTEMPT IS THE NORMAL CASE, and the retry path has to be
+	// able to reach it. The budget is deliberately large enough to outlive the
+	// measured 12.89 s Recast tile build with room to spare, because the thing
+	// being waited on is asynchronous and its duration is not bounded by anything
+	// this function can see.
+	if (NavProjectionAttempts >= ThreatNavProjectionRetryCount)
+	{
+		// Every rung, on every attempt, for the whole budget. This one IS a real
+		// level fault, and it is the only case that is.
+		UE_LOG(LogGNLog, Error,
+			TEXT("[GNLog] threat nav projection GAVE UP after %d attempts over %.1fs. This is a real level fault, not a slow bake: no Recast polygon exists within %.0fcm of the spawn. Fix the NavMeshBoundsVolume, or move Grandpa somewhere it covers. He will stand still for the rest of the night."),
+			NavProjectionAttempts, NavProjectionAttempts * ThreatNavProjectionRetryDelaySeconds,
+			ThreatSpawnNavSnapRadius * 7.5f);
+		GetWorldTimerManager().ClearTimer(NavProjectionRetryTimer);
+		PendingNavProjection.Reset();
+		return;
+	}
+
+	++NavProjectionAttempts;
+
+	// The same call with the same ladder. A success inside it clears the timer
+	// and resets the counter, so none of that bookkeeping is duplicated here.
+	ProjectAdoptedThreatOntoNavMesh(*PendingNavProjection.Get());
 }
 
 void AGrandpaNightGameMode::Tick(float DeltaSeconds)
