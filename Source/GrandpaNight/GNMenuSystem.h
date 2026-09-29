@@ -433,9 +433,39 @@ public:
 	// already knows the context does not have to go through the dispatcher
 	// ---------------------------------------------------------------------
 
-	/** Leave the menu and start the night. Refuses with no destination name. */
+	/** Leave the menu and start the night. Refuses with no destination name.
+	 *
+	 *  ⚠ THIS TRAVELS TO DestinationLevelName, and that is only correct when
+	 *  there is no night running yet. When the world already started one - which
+	 *  is this project's arrangement, because UI_SPEC.md:304 sanctioned "a
+	 *  widget added to an empty default map, OR LAYERED OVER THE FIRST LEVEL'S
+	 *  BeginPlay" and this build took the second option - travelling to the
+	 *  current level reloads it, re-runs BeginPlay, presents the menu again, and
+	 *  the player can press Play forever without entering the night.
+	 *
+	 *  SetNightAlreadyStarted is what tells the two cases apart. Without it the
+	 *  only way to know is to look at whether the world is a night in progress,
+	 *  and the only code that knows that is the game mode that started it. */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
 	void ConfirmPlay();
+
+	/**
+	 * Tell this subsystem that the world it lives in has ALREADY begun a night -
+	 * character spawned, threat placed, clock running.
+	 *
+	 * Set by AGrandpaNightGameMode immediately before it presents the menu, and
+	 * set to false by nothing, because a game instance outlives a level: a second
+	 * night legitimately has a fresh game mode that sets it again.
+	 *
+	 * The effect is that Play CLOSES THE MENU and leaves the running night
+	 * alone, rather than reloading the level the player is standing in. This is
+	 * the difference between a Play button and a Play button that traps you.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void SetNightAlreadyStarted(bool bInStarted) { bNightAlreadyStarted = bInStarted; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu")
+	bool HasNightAlreadyStarted() const { return bNightAlreadyStarted; }
 
 	/** Give up the current night and travel to the destination map. Unpauses
 	 *  first, because a travel while paused is a travel the loading screen
@@ -777,4 +807,16 @@ private:
 	TSubclassOf<UGNNitCalibrationWidget> CalibrationWidgetClass;
 
 	FName DestinationLevelName = NAME_None;
+
+	/**
+	 * Whether the world this subsystem's menu sits in has already begun a night.
+	 *
+	 * A plain bool and not a UPROPERTY because it is a fact about the game mode's
+	 * work, not a reference to it - the same reason the session state on
+	 * UGNNitCalibrationWidget is a plain bool (GNNitCalibration.h:837). It is
+	 * deliberately NOT persisted and NOT config: a stale true here would turn
+	 * every future Play into a no-op, which is a worse failure than the travel it
+	 * prevents.
+	 */
+	bool bNightAlreadyStarted = false;
 };

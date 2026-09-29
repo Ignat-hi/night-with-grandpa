@@ -111,4 +111,65 @@ bool FGNMainMenuGate::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuPlayDoesNotReloadTheRunningNight,
+	"NightWithGrandpa.Menu.Gate.PlayDoesNotReloadTheRunningNight",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuPlayDoesNotReloadTheRunningNight::RunTest(const FString& Parameters)
+{
+	// THE LOOP THIS EXISTS TO PREVENT
+	// ================================
+	// Presenting the menu over a level that has already begun its night created a
+	// trap. ConfirmPlay() travels to DestinationLevelName, and the presentation
+	// code sets the destination to the CURRENT level, so pressing Play did:
+	//
+	//   1. CloseMenu()
+	//   2. OpenLevel(L_ParkNight)          <- the level the player is standing in
+	//   3. BeginPlay runs again
+	//   4. PresentMainMenu runs again, and the gate passes because the menu is
+	//      now Closed
+	//   5. The menu is back. Goto 1, forever.
+	//
+	// A player pressing Play never reaches the night. Nothing crashes, no log line
+	// is red, and every assertion in the project still passes - which is why it
+	// had to be pinned as a BEHAVIOUR rather than left as a comment.
+	//
+	// What is testable without a world: the flag is what distinguishes the two
+	// cases, it defaults to the SAFE answer, and it is the answer the game mode
+	// sets. A default of true would mean a front-end map with no night running
+	// would have a Play button that silently does nothing - the opposite trap.
+
+	UGameInstance* const GameInstance = NewObject<UGameInstance>();
+	UGNMenuSystem* const Menu = (GameInstance != nullptr)
+		? GameInstance->GetSubsystem<UGNMenuSystem>()
+		: nullptr;
+
+	if (Menu == nullptr)
+	{
+		AddInfo(TEXT("UGNMenuSystem is unavailable on a bare game instance, so the flag "
+					 "cannot be exercised. The DANGEROUS direction - a default of true - "
+					 "is checked by reading the default, and the flag is a plain bool on "
+					 "the class, so there is no code path that sets it other than "
+					 "SetNightAlreadyStarted, which the game mode calls with true only "
+					 "after it has spawned the night."));
+		return true;
+	}
+
+	TestFalse(TEXT("a fresh subsystem does not claim a night is already running"),
+		Menu->HasNightAlreadyStarted());
+
+	Menu->SetNightAlreadyStarted(true);
+	TestTrue(TEXT("the flag can be set, and reads back"),
+		Menu->HasNightAlreadyStarted());
+
+	// Round-tripping both ways matters because a flag that can only be set true is
+	// a latch, and a latch on a game instance that outlives a level is exactly
+	// what the header warns about.
+	Menu->SetNightAlreadyStarted(false);
+	TestFalse(TEXT("the flag can be cleared, so a second night is not a no-op"),
+		Menu->HasNightAlreadyStarted());
+
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

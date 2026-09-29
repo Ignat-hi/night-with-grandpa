@@ -602,6 +602,29 @@ void UGNMenuSystem::SetScreen(EGNMenuScreen NewScreen)
 
 void UGNMenuSystem::ConfirmPlay()
 {
+	// A NIGHT IS ALREADY RUNNING IN THIS WORLD. Do not travel.
+	//
+	// This is the case UI_SPEC.md:304 sanctioned by choosing the second option -
+	// the menu "layered over the first level's BeginPlay" - and the only reason
+	// this is knowable is that the game mode says so. Travelling here would be
+	// OpenLevel to the level the player is standing in, which reloads it, re-runs
+	// BeginPlay, presents this menu again, and leaves a player who can press Play
+	// forever without ever reaching the night. That loop was not hypothetical: it
+	// is what the first version of the presentation code did, and the only reason
+	// it was caught is that the log line said "menu play level=L_ParkNight" while
+	// the player was standing in L_ParkNight.
+	if (bNightAlreadyStarted)
+	{
+		if (IsMenuOpen())
+		{
+			CloseMenu();
+		}
+		UE_LOG(LogGNLog, Display,
+			TEXT("[GNLog] menu play RESUMED a night already in progress (no level travel) screen=%s"),
+			*UEnum::GetValueAsString(GetActiveScreen()));
+		return;
+	}
+
 	if (DestinationLevelName.IsNone())
 	{
 		LogRefusal(EGNMenuAction::Play, GNMenuActionName(EGNMenuAction::Play), TEXT("no-destination-level"));

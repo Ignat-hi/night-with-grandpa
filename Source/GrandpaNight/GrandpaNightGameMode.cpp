@@ -337,6 +337,14 @@ UUserWidget* AGrandpaNightGameMode::PresentMainMenu()
 	// because the blocker for "no local player" is cheaper to learn now than
 	// after a CreateWidget has already failed.
 	Menu->SetDestinationLevelName(ShortName);
+
+	// The night is ALREADY RUNNING by this point: BeginPlay spawned the character
+	// and the threat above, and the clock and the audio bed start with it. Saying
+	// so is what makes Play close the menu instead of reloading this very level -
+	// see the note on UGNMenuSystem::SetNightAlreadyStarted, and the loop that
+	// this flag exists to prevent.
+	Menu->SetNightAlreadyStarted(true);
+
 	Menu->OpenMainMenu();
 
 	if (!Menu->IsMenuOpen())
@@ -402,12 +410,18 @@ UUserWidget* AGrandpaNightGameMode::PresentMainMenu()
 	// THE receipt. One line, and it is the only thing here that proves the menu
 	// is ON SCREEN rather than merely constructed - which is the distinction this
 	// whole feature spent a wave being wrong about.
+	//
+	// night_started=1 is in the line because it is the fact that decides what Play
+	// will do, and it is otherwise invisible: a session where it silently went
+	// back to false would give a Play button that reloads the level the player is
+	// standing in, and the only symptom is a menu that keeps reappearing.
 	UE_LOG(LogGNLog, Display,
-		TEXT("[GNLog] main menu presented level=%s screen=%s rows=%d widgets=%d"),
+		TEXT("[GNLog] main menu presented level=%s screen=%s rows=%d widgets=%d night_started=%d"),
 		*ThisLevel,
 		*UEnum::GetValueAsString(Menu->GetActiveScreen()),
 		Widget->GetRows().Num(),
-		Widget->GetBuiltWidgetCount());
+		Widget->GetBuiltWidgetCount(),
+		Menu->HasNightAlreadyStarted() ? 1 : 0);
 
 	return Widget;
 }
