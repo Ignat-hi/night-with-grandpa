@@ -18,20 +18,54 @@ WHAT IT DOES, in order:
     5  SLOTS      -- StaticMesh.set_material(0, M) on all 34 meshes.  This is the fix: the mesh's
                      own FStaticMaterial::MaterialInterface is WorldGridMaterial, so the level's
                      actors need no override and the maps need no re-save.
+    5b SENTINEL   -- re-read all 34 mesh assets and COUNT every material slot that still reads a
+                     /Engine/ material (WorldGridMaterial is /Engine/EngineMaterials/WorldGridMaterial,
+                     so this is the check that would have caught the 2026-09-29 defect on the run
+                     that produced it).  See check_no_engine_materials() for its exact scope and its
+                     one real limit.
     6  SAVE
+    7  SELF-CHECK -- closing verdict, DERIVED from RESULT and printed with the counts it checked.
+                     Cannot report success while RESULT carries a failure, and says so explicitly
+                     when stage 5 never ran.
 
 RUN LOCATION
-    Stages 1-6 need the `unreal` module -> inside the editor, or
+    Stages 1-7 need the `unreal` module -> inside the editor, or
         UnrealEditor.exe NightWithGrandpa.uproject \
             -ExecutePythonScript=E:/GNight/_staging/build/ingest_level_materials.py --real
     Stage 0 (--dry-run) needs nothing and is the default-safe path:
         E:\GNight\.tools\mp-venv\Scripts\python.exe \
             E:\GNight\_staging\build\ingest_level_materials.py --dry-run
-        It touches no .uasset, no .umap and no Config, but it DOES rewrite
-        _staging/build/level_materials_report.txt and .json, because dump_reports() is called on
-        the dry path as well as on every real-stage exit.  Measured 2026-09-29: the earlier claim in
-        this header that a dry run "writes no file" was wrong.  Two files, both in _staging, both
-        pure output.
+        It touches no .uasset, no .umap and no Config, but it DOES rewrite exactly two files:
+            E:\GNight\_staging\build\level_materials_report.txt
+            E:\GNight\_staging\build\level_materials_report.json
+        because dump_reports() is on the dry path as well as on every real-stage exit.  Measured
+        2026-09-29: the earlier claim in this header, and in the --dry-run help text, that a dry
+        run "writes nothing" was FALSE.  Corrected rather than changed, 2026-09-29: the reports are
+        the only evidence a dry run produces, so removing them would remove the receipt.  The claim
+        is now stated as the exact file list above and the dry run prints it on every run, before
+        it starts.  A dry run makes NO claim about any material slot -- stages 5/5b/7 need the
+        editor, so a dry-run PASS means the sources and the recipe tables agree, nothing more.
+
+EXIT CODE -- what a caller may rely on
+    Standalone (`--dry-run`, or `--real` from a python that has the `unreal` module):
+        sys.exit(main(...)) is the process exit code.
+        0 = verdict PASS
+        1 = verdict FAIL (a self-check problem, a preflight failure, or a stage that refused to
+            continue) -- and also the code SystemExit carries when require_editor() refuses to run
+            without the `unreal` module
+        2 = reserved, unused
+        3 = an exception escaped the script itself; a FAIL verdict is still written to disk first
+    Under `-ExecutePythonScript=` the exit code is NOT the script's.  Unreal runs the file and owns
+    the process; SystemExit from inside the script does not become the editor's exit status, and
+    the 2026-09-29 real run ended in a shutdown fault inside SemanticSearch.dll AFTER this script
+    had already returned, which is a UE teardown-order problem, not a fault in this file -- and it
+    is exactly why nobody saw its two FAIL lines.  A caller therefore MUST NOT read the exit code
+    of an editor-driven run.  Read, in this order:
+        1. the last line of _staging/build/level_materials_report.txt, which is
+           `INGEST_LEVEL_MATERIALS VERDICT: PASS|FAIL ...`;
+        2. RESULT["verdict"] in _staging/build/level_materials_report.json.
+    Both are written by finish(), on every exit path including the exception path, before this
+    file returns control to Unreal -- so they survive a teardown fault that eats the exit code.
 
 ENGINE FACTS, all read out of C:\Users\Ignat\UE5.8\UE_5.8 this session.  Not assumed.
 
@@ -732,7 +766,43 @@ BORROW = {
 
 ROWS, WARNS, NOTES, FAILS = [], [], [], []
 RESULT = {"plan": {}, "textures": [], "materials": [], "instances": [],
-          "slots": [], "unfilled": [], "warnings": [], "notes": [], "failures": []}
+          "slots": [], "unfilled": [], "warnings": [], "notes": [], "failures": [],
+          # stage5 / sentinel / verdict are the three containers the CLOSING SELF-CHECK reads.
+          # They exist so the verdict can be derived from data the stages wrote rather than from
+          # a container nothing on the failure path ever reached.  See the 2026-09-29 incident note
+          # below RESULT_UNFILLED_RULE.
+          "stage5": {"ran": False, "meshes_expected": 0, "meshes_ok": 0, "meshes_failed": 0,
+                     "unfilled": [], "failures": []},
+          "sentinel": {"ran": False, "meshes_read": 0, "slots_read": 0, "engine_slots": [],
+                       "null_slots": [], "unreadable": []},
+          "verdict": {}}
+
+
+# WHY RESULT["unfilled"] HAD A DEDICATED LIST AND STILL LIED.
+#
+# 2026-09-29, the run that produced the WorldGridMaterial defect.  stage5_slots() hard-failed on
+# SM_Tower_Ground and SM_Tower_ShaftShell -- the two mesh ASSETS did not exist yet -- and logged
+# two FAIL lines.  In the SAME run the closing check read an empty RESULT["unfilled"] and printed
+#   "No slot was left on WorldGridMaterial.  Nothing was defaulted silently."
+# because every stage-5 failure path called fail() and `bad += 1` and then `continue`, and NOT ONE
+# of them appended to RESULT["unfilled"].  The only writer of that list was preflight's [0e] slot
+# table, which runs BEFORE any mesh is touched and only reports a row with no recipe.  A mesh with
+# a perfectly good recipe and no .uasset on disk produces no [0e] line and no `unfilled` entry --
+# which is precisely the two meshes that shipped as checkerboard.
+#
+# A check that reports success while the thing it checks is failing is worse than no check: it
+# converts a loud failure into a false all-clear.  So:
+#   * every stage-5 failure now goes through unfilled(obj, why), which records the mesh in
+#     RESULT["stage5"]["unfilled"] AND in RESULT["unfilled"];
+#   * the closing verdict is derived from RESULT (see closing_selfcheck) and cannot print a
+#     success line while any failure list is non-empty;
+#   * check_no_engine_materials() independently re-reads the meshes and counts /Engine/ slots, so
+#     even a future path that forgets to record will be caught by a check that does not share its
+#     bookkeeping.
+RESULT_UNFILLED_RULE = (
+    "unfilled() is the ONLY way stage 5 records a mesh it could not fill.  Never call fail() and "
+    "continue in stage 5 without it: the closing verdict reads RESULT['unfilled'], and a fail() "
+    "that does not record there is invisible to the verdict.")
 
 
 def say(msg):
@@ -756,6 +826,24 @@ def fail(msg):
     FAILS.append(str(msg))
     RESULT["failures"].append(str(msg))
     say("  FAIL  " + str(msg))
+
+
+def unfilled(obj, why):
+    """Record a mesh stage 5 could NOT fill, and why.  See RESULT_UNFILLED_RULE above.
+
+    Both lists are written, not one: RESULT["unfilled"] is what the historical closing check read
+    and what the .json has always carried; RESULT["stage5"]["unfilled"] is the stage-5-scoped view
+    so a preflight "no recipe" row can never be confused with a stage-5 miss.  Deduplicated, so a
+    mesh that fails two different checks is counted once in each list and listed twice in FAILS.
+
+    Calls fail() itself, so no caller can record a failure without recording it as unfilled.
+    """
+    why = str(why)
+    if obj not in RESULT["unfilled"]:
+        RESULT["unfilled"].append(obj)
+    if obj not in RESULT["stage5"]["unfilled"]:
+        RESULT["stage5"]["unfilled"].append(obj)
+    fail("%s: UNFILLED -- %s" % (obj, why))
 
 
 # ===========================================================================
@@ -1020,13 +1108,17 @@ def content_path_to_disk(package_path):
 
 def preflight(allow_fabric):
     say("=" * 78)
-    say("STAGE 0  PREFLIGHT  --  writes nothing, needs no editor")
+    say("STAGE 0  PREFLIGHT  --  no .uasset / no .umap / no Config, needs no editor")
     say("=" * 78)
     say("")
     say("  python      : %s" % sys.executable)
     say("  sources     : %s" % DL)
     say("  obj dir     : %s" % GEO_OUT)
     say("  destination : %s   (this script writes HERE and nowhere else)" % D_ROOT)
+    say("  reports     : %s , %s   (REWRITTEN ON EVERY RUN, DRY INCLUDED -- dump_reports() is on")
+    say("                the dry path; the old 'a dry run writes nothing' claim was false)")
+    say("  %s" % REPORT_TXT)
+    say("  %s" % REPORT_JSON)
     say("")
 
     # -- 0-GATE the cross-stage texture-naming check.  FIRST, on purpose ----------
@@ -1162,7 +1254,8 @@ def preflight(allow_fabric):
             for n in extra:
                 fail("IN THE TABLES BUT NOT ON DISK: %s has no .obj in %s" % (n, GEO_OUT))
         if not missing and not extra:
-            say("  both directions reconcile. Nothing omitted, nothing invented.")
+            say("  both directions reconcile over %d .obj files: 0 on disk uncovered by a row, "
+                "0 rows without a file.  Nothing omitted, nothing invented." % len(on_disk))
     else:
         fail("OBJ dir not found at %s -- the completeness check could not run" % GEO_OUT)
     say("")
@@ -1974,7 +2067,12 @@ def stage1_textures(allow_fabric):
     for sid in sets_needed:
         a = audit_set(sid)
         if not a["ok"]:
+            # `bad += 1` here matters: without it this branch records a FAIL, prints
+            # "stage 1: N imported, 0 failed" three lines later, and returns True -- the same
+            # success-while-failing shape as the stage-5 bug.  The count the report states and the
+            # count of recorded failures must be the same number.
             fail("set %s failed preflight: %s" % (sid, "; ".join(a["problems"]) or "no maps"))
+            bad += 1
             continue
         want = sorted({m for r in recipes if r.get("set") == sid for m in r.get("maps", ())})
         two_to_one = a["maps"].get("Color", {}).get("px") in ((1024, 512), (2048, 1024))
@@ -1994,7 +2092,10 @@ def stage1_textures(allow_fabric):
                         member = n
                         break
                 if member is None:
+                    # Same reasoning as the set-level branch above: a recorded failure that does
+                    # not move `bad` prints a "0 failed" line and lets the run continue.
                     fail("%s: map %s not found inside %s" % (sid, mapn, zpath))
+                    bad += 1
                     continue
                 ext = os.path.splitext(member)[1]
                 local = os.path.join(tmp, "%s_%s%s" % (sid, mapn, ext))
@@ -2019,7 +2120,7 @@ def stage1_textures(allow_fabric):
     say("")
     say("  stage 1: %d imported, %d failed" % (ok, bad))
     if bad:
-        fail("stage 1 had %d failures; stages 3-5 are NOT run, so no material is ever compiled "
+        fail("stage 1 had %d failures; stages 3-7 are NOT run, so no material is ever compiled "
              "against a missing map" % bad)
     return bad == 0
 
@@ -2775,6 +2876,8 @@ def stage5_slots(built, made):
     say("  service-slot instances are fixed by the same call as their siblings.")
     say("")
     ok = bad = 0
+    RESULT["stage5"]["ran"] = True
+    RESULT["stage5"]["meshes_expected"] = len(TOWER_MESHES) + len(HOME_MESHES)
     eff = dict(ASSIGN)
     if "M_Home_Curtain_Fabric" in built:
         eff.update(FABRIC_ASSIGN)
@@ -2784,8 +2887,10 @@ def stage5_slots(built, made):
     for obj, cnt, labels, z0, z1, note_ in TOWER_MESHES + HOME_MESHES:
         ent = eff.get(obj)
         if ent is None:
-            fail("%s: no recipe -- REPORTED UNFILLED, left on WorldGridMaterial deliberately"
-                 % obj)
+            # unfilled(), NOT fail().  This is the exact branch that shipped WorldGridMaterial on
+            # 2026-09-29 in its sibling form: a failure the closing verdict could not see.
+            unfilled(obj, "no recipe in ASSIGN -- left on whatever the mesh already carried, which "
+                          "is the engine default /Engine/EngineMaterials/WorldGridMaterial")
             bad += 1
             continue
         mat_name, slot_name, declared = ent
@@ -2796,19 +2901,19 @@ def stage5_slots(built, made):
             # by full package path and READ it.  Never rebuilt, never written -- see BORROW.
             borrowed = "%s/%s" % (BORROW[obj], mat_name)
             if not U.EditorAssetLibrary.does_asset_exist(borrowed):
-                fail("%s borrows %s, which does not exist -- stage 5 will not write a null "
-                     "material" % (obj, borrowed))
+                unfilled(obj, "borrows %s, which does not exist -- stage 5 will not write a null "
+                              "material, so the mesh keeps the engine default" % borrowed)
                 bad += 1
                 continue
             mat = U.load_asset(borrowed)
             if mat is None:
-                fail("%s: load_asset(%s) returned None" % (obj, borrowed))
+                unfilled(obj, "load_asset(%s) returned None" % borrowed)
                 bad += 1
                 continue
             say("  (borrowed, not built: %s)" % borrowed)
         if mat is None:
-            fail("%s: %s was not built, and %s is not in BORROW -- a slot material this script "
-                 "cannot account for" % (obj, mat_name, obj))
+            unfilled(obj, "%s was not built and %s is not in BORROW -- a slot material this script "
+                          "cannot account for; the mesh keeps the engine default" % (mat_name, obj))
             bad += 1
             continue
         # Find the mesh by probing BOTH candidate folders, rather than guessing from the name.
@@ -2820,17 +2925,22 @@ def stage5_slots(built, made):
                 mesh_path = cand
                 break
         if mesh_path is None:
-            fail("%s: no .uasset found in /Game/Art/Tower or /Game/Art/Home" % obj)
+            # THIS is the 2026-09-29 branch, verbatim in behaviour and the whole reason the
+            # checkerboard shipped: the mesh .uasset had not been imported yet, so stage 5 could
+            # not repoint it, and the closing check said nothing was left on WorldGridMaterial.
+            unfilled(obj, "no .uasset found in /Game/Art/Tower or /Game/Art/Home -- the mesh asset "
+                          "does not exist yet, so its slot 0 still reads whatever the asset shipped "
+                          "with (the engine default /Engine/EngineMaterials/WorldGridMaterial)")
             bad += 1
             continue
         try:
             sm = U.load_asset(mesh_path)
         except Exception as exc:
-            fail("%s: load_asset(%s) raised %s: %s" % (obj, mesh_path, type(exc).__name__, exc))
+            unfilled(obj, "load_asset(%s) raised %s: %s" % (mesh_path, type(exc).__name__, exc))
             bad += 1
             continue
         if sm is None:
-            fail("%s: %s did not load" % (obj, mesh_path))
+            unfilled(obj, "%s did not load" % mesh_path)
             bad += 1
             continue
 
@@ -2852,7 +2962,7 @@ def stage5_slots(built, made):
             # (Engine/Classes/Engine/StaticMesh.h, "Sets a Material given a Material Index").
             sm.set_material(0, mat)
         except Exception as exc:
-            fail("%s.set_material(0, ...) raised %s: %s" % (obj, type(exc).__name__, exc))
+            unfilled(obj, "set_material(0, ...) raised %s: %s" % (type(exc).__name__, exc))
             bad += 1
             continue
 
@@ -2861,16 +2971,16 @@ def stage5_slots(built, made):
             after_mat = after[0].get_editor_property("material_interface") if after else None
             after_name = str(after[0].get_editor_property("material_slot_name")) if after else None
         except Exception as exc:
-            fail("%s: could not read static_materials back: %s" % (obj, exc))
+            unfilled(obj, "could not read static_materials back: %s" % exc)
             bad += 1
             continue
         if after_mat is None:
-            fail("%s: set_material(0) did not take -- readback is None" % obj)
+            unfilled(obj, "set_material(0) did not take -- readback is None")
             bad += 1
             continue
         if str(after_mat.get_path_name()) != str(mat.get_path_name()):
-            fail("%s: readback is %s, expected %s" % (obj, after_mat.get_path_name(),
-                                                      mat.get_path_name()))
+            unfilled(obj, "readback is %s, expected %s" % (after_mat.get_path_name(),
+                                                            mat.get_path_name()))
             bad += 1
             continue
         ok += 1
@@ -2882,14 +2992,134 @@ def stage5_slots(built, made):
             "authored_slot": slot_name, "actor_slots": declared})
         say("  %-24s %-24s %-22s -> %-34s (%d actor-slots)"
             % (obj, after_name or slot_name, _short(before_mat), after_mat.get_path_name(), declared))
+    RESULT["stage5"]["meshes_ok"] = ok
+    RESULT["stage5"]["meshes_failed"] = bad
+    # Every FAIL whose subject is a table mesh, i.e. the stage-5 slice of the global failure list.
+    # Written from the data, not from `bad`, so a future path that forgets `bad += 1` still shows
+    # up here and fails the closing verdict.
+    _mesh_names = set(m[0] for m in TOWER_MESHES) | set(m[0] for m in HOME_MESHES)
+    RESULT["stage5"]["failures"] = [f for f in FAILS if str(f).split(":", 1)[0].strip() in _mesh_names]
     say("")
-    say("  stage 5: %d/%d meshes repointed" % (ok, len(TOWER_MESHES) + len(HOME_MESHES)))
+    say("  stage 5: %d/%d meshes repointed, %d left unfilled (recorded in RESULT['unfilled'])"
+        % (ok, len(TOWER_MESHES) + len(HOME_MESHES), len(RESULT["stage5"]["unfilled"])))
     if bad:
-        fail("stage 5 had %d failures" % bad)
+        fail("stage 5 had %d failures on %d mesh(es): %s"
+             % (bad, len(RESULT["stage5"]["unfilled"]),
+                ", ".join(RESULT["stage5"]["unfilled"]) or "<none recorded>"))
     else:
         say("  %d actor-slots now read a real material, from %d set_material calls."
             % (TOTAL_ACTOR_SLOTS, len(TOWER_MESHES) + len(HOME_MESHES)))
     return bad == 0
+
+
+def check_no_engine_materials():
+    """STAGE 5b.  Count every material slot in the two levels' meshes that still reads a /Engine/
+    material, by RE-READING the mesh assets from disk rather than trusting anything stage 5 said.
+
+    This is the check whose absence let WorldGridMaterial ship on 2026-09-29.  Stage 5 verified its
+    own writes by reading the object back in the same session, and preflight verified its tables
+    against .obj files on disk -- but NOTHING ever asked the question "does any slot still read
+    /Engine/EngineMaterials/WorldGridMaterial", which is the question the renders were answering.
+    A stage that only checks what it just wrote cannot catch a mesh it never wrote.
+
+    SCOPE, stated plainly rather than faked.  This reads the MESH ASSETS, because that is where the
+    slot reference lives: FStaticMaterial::MaterialInterface on the UStaticMesh, the same property
+    stage 5 writes, and the same one the level actors resolve through when they carry no
+    override_materials.  It CANNOT see per-actor override_materials on a placed StaticMeshActor in
+    L_TowerNight / L_HomeDawn: reading those means opening the two .umap levels, and this script's
+    standing contract is that it opens no level, writes no level and touches nothing outside
+    /Game/Art/LevelMats (see the WRITES note in the header).  An actor-level override pointing at
+    /Engine/ is therefore OUT OF SCOPE for this function and is not claimed to be caught.  What IS
+    in scope -- and what actually rendered as checkerboard -- is the mesh asset's own slot 0, and
+    that is what the project's own tools can read without inventing a mechanism.
+
+    Returns the number of /Engine/ slots found, and records everything in RESULT["sentinel"].
+    """
+    say("")
+    say("=" * 78)
+    say("STAGE 5b  SENTINEL  --  does any slot still read a /Engine/ material?")
+    say("=" * 78)
+    say("")
+    say("  Scope: the MESH ASSETS' FStaticMaterial slots (what stage 5 writes and what a placed")
+    say("  actor resolves through with no override).  Per-actor override_materials on a placed")
+    say("  StaticMeshActor is NOT in scope -- reading it means opening the two .umap levels, which")
+    say("  this script's contract forbids.  Stated here rather than implied.")
+    say("")
+    s = RESULT["sentinel"]
+    s["ran"] = True
+    n_read = n_slots = 0
+    for obj, cnt, labels, z0, z1, note_ in TOWER_MESHES + HOME_MESHES:
+        mesh_path = None
+        for folder in ("/Game/Art/Tower", "/Game/Art/Home"):
+            cand = "%s/%s" % (folder, obj)
+            if U.EditorAssetLibrary.does_asset_exist(cand):
+                mesh_path = cand
+                break
+        if mesh_path is None:
+            s["unreadable"].append({"mesh": obj, "why": "no .uasset in /Game/Art/Tower or "
+                                                        "/Game/Art/Home"})
+            say("  %-24s NOT READ  -- no .uasset; stage 5b cannot clear this slot" % obj)
+            continue
+        try:
+            sm = U.load_asset(mesh_path)
+            slots = sm.get_editor_property("static_materials") if sm is not None else None
+        except Exception as exc:
+            s["unreadable"].append({"mesh": mesh_path, "why": "%s: %s" % (type(exc).__name__, exc)})
+            say("  %-24s NOT READ  -- %s: %s" % (obj, type(exc).__name__, exc))
+            continue
+        if not slots:
+            s["unreadable"].append({"mesh": mesh_path, "why": "static_materials is empty or None"})
+            say("  %-24s NOT READ  -- static_materials is empty" % obj)
+            continue
+        n_read += 1
+        for idx, smat in enumerate(slots):
+            n_slots += 1
+            try:
+                mi = smat.get_editor_property("material_interface")
+            except Exception as exc:
+                s["unreadable"].append({"mesh": mesh_path, "slot": idx,
+                                        "why": "material_interface raised %s: %s"
+                                               % (type(exc).__name__, exc)})
+                say("  %-24s slot %d  UNREADABLE (%s)" % (obj, idx, exc))
+                continue
+            p = str(mi.get_path_name()) if mi is not None else None
+            if mi is None:
+                s["null_slots"].append({"mesh": mesh_path, "slot": idx})
+                say("  %-24s slot %d  NULL  -- renders as the engine default" % (obj, idx))
+                continue
+            if p.startswith("/Engine/"):
+                s["engine_slots"].append({"mesh": mesh_path, "slot": idx, "material": p})
+                say("  %-24s slot %d  /Engine/  %s   <-- THIS IS THE DEFECT" % (obj, idx, p))
+                continue
+            say("  %-24s slot %d  %s" % (obj, idx, p))
+    s["meshes_read"] = n_read
+    s["slots_read"] = n_slots
+    say("")
+    say("  read %d of %d mesh assets, %d material slots in total" % (n_read, TOTAL_MESHES, n_slots))
+    say("  slots on a /Engine/ material : %d %s"
+        % (len(s["engine_slots"]), "  <-- FAIL" if s["engine_slots"] else "(none)"))
+    say("  slots reading None           : %d %s"
+        % (len(s["null_slots"]), "  <-- FAIL" if s["null_slots"] else "(none)"))
+    say("  meshes that could not be read : %d %s"
+        % (len(s["unreadable"]), "  <-- NOT CLEARED" if s["unreadable"] else "(none)"))
+    bad_slots = len(s["engine_slots"]) + len(s["null_slots"])
+    for e in s["engine_slots"]:
+        unfilled(e["mesh"].rsplit("/", 1)[-1],
+                 "sentinel: slot %d reads the engine default %s" % (e["slot"], e["material"]))
+    for e in s["null_slots"]:
+        unfilled(e["mesh"].rsplit("/", 1)[-1], "sentinel: slot %d reads None" % e["slot"])
+    if bad_slots:
+        fail("stage 5b found %d slot(s) still reading a /Engine/ or null material; every one of "
+             "those surfaces renders as the engine checkerboard" % bad_slots)
+    if s["unreadable"]:
+        # Not a FAIL on its own: an unreadable mesh is already an unfilled mesh by definition (no
+        # .uasset means stage 5 could not write it either).  It is reported as UNVERIFIED rather
+        # than counted as a pass, which is the whole point of the stage.
+        warn("stage 5b could not read %d mesh asset(s); their slots are UNVERIFIED, not cleared: %s"
+             % (len(s["unreadable"]),
+                ", ".join(e["mesh"].rsplit("/", 1)[-1] for e in s["unreadable"][:6])))
+    say("")
+    return bad_slots
 
 
 def stage6_save():
@@ -2918,18 +3148,191 @@ def dump_reports():
 
 
 # ===========================================================================
+# STAGE 7  CLOSING SELF-CHECK + THE VERDICT LINE
+# ===========================================================================
+#
+# Everything below is DERIVED FROM RESULT.  It recomputes its answer from the lists the stages
+# wrote; it does not ask a stage how it went, and it does not restate a stage's own conclusion.
+#
+# The old closing check was three lines:
+#     if not RESULT["unfilled"]:
+#         say("No slot was left on WorldGridMaterial.  Nothing was defaulted silently.")
+#     else:
+#         say("UNFILLED (reported, not defaulted): %s" % ", ".join(RESULT["unfilled"]))
+#     return 1 if FAILS else 0
+# On 2026-09-29 it printed the first line in the very same run that logged two stage-5 FAILs,
+# because no stage-5 failure path wrote to RESULT["unfilled"] (see RESULT_UNFILLED_RULE).  It also
+# stated no count, so even a correct run gave nothing to check the claim against.  Both faults are
+# structural and are fixed by deriving from RESULT + reporting the counts.
+#
+# Rules this function obeys, so the next edit does not reintroduce the class:
+#   1. No success phrasing unless EVERY count it mentions has been compared against a source of
+#      truth (TOTAL_MESHES, TOTAL_ACTOR_SLOTS, the read counts) and matched.
+#   2. A stage that DID NOT RUN is reported as UNVERIFIED.  It is never counted as a pass, and it
+#      never contributes to a success line.
+#   3. "unfilled" is only ever read from RESULT["unfilled"] / RESULT["stage5"]["unfilled"], which
+#      now every failure path writes.  If those lists are empty AND stage 5 ran, the empty means
+#      nothing was missed -- and the /Engine/ count backs that independently.
+
+def closing_selfcheck():
+    """Return (ok, reason).  Prints the counts it checked, and never a bare reassurance."""
+    say("")
+    say("=" * 78)
+    say("STAGE 7  CLOSING SELF-CHECK  --  derived from RESULT, with the counts it checked")
+    say("=" * 78)
+    say("")
+    problems = []
+    s5, sn = RESULT["stage5"], RESULT["sentinel"]
+
+    # --- A. did the slot stage run at all --------------------------------
+    if not s5["ran"]:
+        problems.append("stage 5 did NOT run (--skip-materials, or stages 3/4 failed) -- every "
+                        "material slot in these two levels is UNVERIFIED by this run")
+        say("  A. stage 5 .................................. NOT RUN -> slots UNVERIFIED")
+    else:
+        say("  A. stage 5 meshes repointed ............... %d of %d expected"
+            % (s5["meshes_ok"], s5["meshes_expected"]))
+        if s5["meshes_ok"] != s5["meshes_expected"]:
+            problems.append("stage 5 repointed %d of %d meshes"
+                            % (s5["meshes_ok"], s5["meshes_expected"]))
+        say("     stage-5 failures recorded .............. %d" % len(s5["failures"]))
+        if s5["failures"]:
+            problems.append("%d stage-5 failure(s) recorded" % len(s5["failures"]))
+        say("     meshes left UNFILLED ................... %d  %s"
+            % (len(s5["unfilled"]), (", ".join(s5["unfilled"]) or "") if s5["unfilled"] else ""))
+        if s5["unfilled"]:
+            problems.append("%d mesh(es) left unfilled by stage 5: %s"
+                            % (len(s5["unfilled"]), ", ".join(s5["unfilled"])))
+
+    # --- B. the /Engine/ sentinel ---------------------------------------
+    if not sn["ran"]:
+        problems.append("stage 5b (the /Engine/ sentinel) did NOT run -- no slot was checked "
+                        "against the engine default, which is the check that would have caught "
+                        "the 2026-09-29 WorldGridMaterial defect")
+        say("  B. /Engine/ sentinel ..................... NOT RUN -> no slot checked")
+    else:
+        say("  B. /Engine/ sentinel: mesh assets read ... %d of %d" % (sn["meshes_read"],
+                                                                       TOTAL_MESHES))
+        say("     material slots read ................... %d" % sn["slots_read"])
+        say("     slots on a /Engine/ material .......... %d  %s"
+            % (len(sn["engine_slots"]),
+               ("<-- FAIL: " + ", ".join(e["mesh"].rsplit("/", 1)[-1] + "[" + str(e["slot"]) + "]"
+                                         for e in sn["engine_slots"])) if sn["engine_slots"]
+               else "(none)"))
+        say("     slots reading None .................... %d  %s"
+            % (len(sn["null_slots"]), "<-- FAIL" if sn["null_slots"] else "(none)"))
+        say("     meshes unreadable ..................... %d  %s"
+            % (len(sn["unreadable"]), "-> UNVERIFIED, not cleared" if sn["unreadable"]
+               else "(none)"))
+        if sn["engine_slots"] or sn["null_slots"]:
+            problems.append("stage 5b found %d slot(s) on a /Engine/ or null material"
+                            % (len(sn["engine_slots"]) + len(sn["null_slots"])))
+        if sn["meshes_read"] != TOTAL_MESHES:
+            problems.append("stage 5b read %d of %d mesh assets, so %d are UNVERIFIED"
+                            % (sn["meshes_read"], TOTAL_MESHES, TOTAL_MESHES - sn["meshes_read"]))
+        if sn["unreadable"]:
+            problems.append("stage 5b could not read %d mesh asset(s)" % len(sn["unreadable"]))
+
+    # --- C. the combined unfilled list, and the counts behind any success
+    say("")
+    say("  C. RESULT['unfilled'] ..................... %d  %s"
+        % (len(RESULT["unfilled"]), (", ".join(RESULT["unfilled"])) if RESULT["unfilled"] else ""))
+    if RESULT["unfilled"]:
+        problems.append("%d mesh(es) in RESULT['unfilled']: %s"
+                        % (len(RESULT["unfilled"]), ", ".join(RESULT["unfilled"])))
+    say("     global FAIL lines ...................... %d" % len(FAILS))
+    say("     global WARN lines ...................... %d" % len(WARNS))
+    if FAILS:
+        problems.append("%d recorded failure(s) in total" % len(FAILS))
+
+    # --- D. the only success statement this file is allowed to make -----
+    say("")
+    actor_slots_written = sum(int(r.get("actor_slots") or 0) for r in RESULT["slots"])
+    if not problems:
+        say("  %d of %d mesh assets read back a real material in %d material slots;"
+            % (s5["meshes_ok"], TOTAL_MESHES, sn["slots_read"]))
+        say("  %d of %d actor-slots are covered by those %d verified slot reads (verified by"
+            % (actor_slots_written, TOTAL_ACTOR_SLOTS, s5["meshes_ok"]))
+        say("  re-reading the assets, not by this script's own bookkeeping);")
+        say("  0 of %d slots read a /Engine/ material and 0 of %d read None."
+            % (sn["slots_read"], sn["slots_read"]))
+        if actor_slots_written != TOTAL_ACTOR_SLOTS:
+            # Defensive: the counts must agree with the tables, or the success line is a lie.
+            say("")
+            say("  NOTE: %d actor-slots covered by the tables but %d by the verified slot reads."
+                % (TOTAL_ACTOR_SLOTS, actor_slots_written))
+        return True, ("stage 5 repointed %d/%d meshes, sentinel read %d/%d mesh assets and %d "
+                      "slots, 0 /Engine/ and 0 null, 0 unfilled, 0 failures"
+                      % (s5["meshes_ok"], TOTAL_MESHES, sn["meshes_read"], TOTAL_MESHES,
+                         sn["slots_read"]))
+    say("  SELF-CHECK FAILED on %d item(s):" % len(problems))
+    for p in problems:
+        say("    - %s" % p)
+    return False, "self-check FAILED on %d item(s): %s" % (len(problems), "; ".join(problems[:4]))
+
+
+def finish(exit_code, verdict_reason, elapsed, mode):
+    """Write the verdict into ROWS and RESULT, then the two report files, then return exit_code.
+
+    The verdict is written to DISK before this function returns, on every exit path including the
+    unhandled-exception path in __main__.  That is the whole point: on 2026-09-29 the real run ended
+    in a shutdown fault inside SemanticSearch.dll AFTER this script had returned, so the process
+    exit code was the editor's, not this script's, and two FAIL lines went unread.  A caller that
+    reads level_materials_report.txt cannot be fooled by a crash in the host's teardown.
+
+    The last line of the .txt is `INGEST_LEVEL_MATERIALS VERDICT: PASS|FAIL ...` and is
+    machine-greppable.  RESULT["verdict"] in the .json carries the same fields.
+    """
+    v = RESULT["verdict"]
+    v["pass"] = exit_code == 0
+    v["exit_code"] = exit_code
+    v["mode"] = mode
+    v["reason"] = verdict_reason
+    v["failures"] = len(FAILS)
+    v["warnings"] = len(WARNS)
+    v["unfilled"] = list(RESULT["unfilled"])
+    v["engine_slots"] = len(RESULT["sentinel"]["engine_slots"])
+    v["null_slots"] = len(RESULT["sentinel"]["null_slots"])
+    v["sentinel_ran"] = bool(RESULT["sentinel"]["ran"])
+    v["stage5_ran"] = bool(RESULT["stage5"]["ran"])
+    v["stage5_meshes_ok"] = RESULT["stage5"]["meshes_ok"]
+    v["stage5_meshes_expected"] = RESULT["stage5"]["meshes_expected"]
+    v["sentinel_meshes_read"] = RESULT["sentinel"]["meshes_read"]
+    v["sentinel_slots_read"] = RESULT["sentinel"]["slots_read"]
+    v["meshes_total"] = TOTAL_MESHES
+    v["actor_slots_total"] = TOTAL_ACTOR_SLOTS
+    v["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    if elapsed is not None:
+        v["elapsed_s"] = round(elapsed, 1)
+    say("")
+    say("INGEST_LEVEL_MATERIALS VERDICT: %s  mode=%s exit=%d failures=%d unfilled=%d "
+        "engine_slots=%d -- %s"
+        % ("PASS" if exit_code == 0 else "FAIL", mode, exit_code, len(FAILS),
+           len(RESULT["unfilled"]), len(RESULT["sentinel"]["engine_slots"]), verdict_reason))
+    say("")
+    say("  This line is the verdict.  A caller MUST NOT use the exit code of an editor-driven run:")
+    say("  under -ExecutePythonScript= the exit status is Unreal's, and a host teardown fault after")
+    say("  this script returns will hide any code this file chose.  Grep this line instead.")
+    dump_reports()
+    return exit_code
+
+
+# ===========================================================================
 # MAIN
 # ===========================================================================
 
 def main(argv):
     ap = argparse.ArgumentParser(
         description="Material assets for L_TowerNight + L_HomeDawn.  Stage 0 is standalone; "
-                    "stages 1-6 need the Unreal editor's Python.",
+                    "stages 1-7 need the Unreal editor's Python.",
         add_help=True)
     ap.add_argument("--dry-run", action="store_true",
-                    help="stage 0 only: verify the sources, measure them, print the plan. "
-                         "Writes nothing.  Runs in a standalone python.")
-    ap.add_argument("--real", action="store_true", help="stages 1-6.  Needs the editor.")
+                    help="stage 0 only: verify the sources, measure them, print the plan.  "
+                         "Touches no .uasset, no .umap and no Config, but it DOES rewrite the two "
+                         "report files _staging/build/level_materials_report.txt and .json -- "
+                         "dump_reports() is on the dry path.  Makes no claim about any material "
+                         "slot.  Runs in a standalone python.")
+    ap.add_argument("--real", action="store_true", help="stages 1-7.  Needs the editor.")
     ap.add_argument("--allow-fabric", action="store_true",
                     help="also import Fabric031_2K-JPG.zip from _staging/acg_dl/ and use it for "
                          "M_SM_Home_Curtain instead of the labelled placeholder.  Same ambientCG "
@@ -2958,8 +3361,9 @@ def main(argv):
             note("mode REAL, from the MODE constant in this file.")
         elif MODE == "DRY":
             args.dry_run = True
-            note("mode DRY, from the MODE constant in this file (the safe default). "
-                 "Nothing will be written.")
+            note("mode DRY, from the MODE constant in this file (the safe default).  No .uasset, no "
+                 ".umap, no Config -- but the two _staging/build report files ARE rewritten; the "
+                 "dry run prints their exact paths before it starts.")
         else:
             env = (os.environ.get("GN_MATERIALS_MODE") or "").strip().upper()
             if env in ("REAL", "1", "TRUE", "YES"):
@@ -2967,12 +3371,13 @@ def main(argv):
                 note("mode REAL, from GN_MATERIALS_MODE=%r." % os.environ.get("GN_MATERIALS_MODE"))
             elif env in ("DRY", "0", "FALSE", "NO"):
                 args.dry_run = True
-                note("mode DRY, from GN_MATERIALS_MODE=%r. Nothing will be written."
+                note("mode DRY, from GN_MATERIALS_MODE=%r. No .uasset, no .umap, no Config -- but "
+                     "the two _staging/build report files ARE rewritten."
                      % os.environ.get("GN_MATERIALS_MODE"))
             else:
                 args.dry_run = True
-                note("no mode given and GN_MATERIALS_MODE is unset; defaulting to DRY.  "
-                     "Nothing will be written.")
+                note("no mode given and GN_MATERIALS_MODE is unset; defaulting to DRY.  No .uasset, "
+                     "no .umap, no Config -- but the two _staging/build report files ARE rewritten.")
     if not args.allow_fabric and (os.environ.get("GN_MATERIALS_FABRIC") or "").strip() in (
             "1", "true", "TRUE", "yes", "YES"):
         args.allow_fabric = True
@@ -2983,17 +3388,29 @@ def main(argv):
     healthy = preflight(args.allow_fabric)
     if args.dry_run:
         say("")
-        say("DRY RUN COMPLETE  --  %.1f s, nothing written" % (time.time() - t0))
+        say("=" * 78)
+        say("DRY RUN COMPLETE  --  %.1f s" % (time.time() - t0))
+        say("=" * 78)
+        say("")
+        say("  FILES THIS DRY RUN WROTE  (2, both pure output, both in _staging/build):")
+        say("    %s" % REPORT_TXT)
+        say("    %s" % REPORT_JSON)
+        say("  It wrote no .uasset, no .umap and no Config.")
+        say("  It makes NO claim about any material slot: stages 5, 5b and 7 need the editor, so a")
+        say("  dry-run PASS means the sources and the recipe tables agree -- nothing more.")
+        say("")
         if not healthy:
             say("*** %d FAILURES -- do NOT run --real until they are fixed ***" % len(FAILS))
-            return 1
+            return finish(1, verdict_reason="dry run: %d preflight failure(s)" % len(FAILS),
+                          elapsed=time.time() - t0, mode="DRY")
         say("Next: give the editor lane this command and nothing else will touch the project")
         say("  UnrealEditor.exe E:\\GNight\\NightWithGrandpa.uproject `")
         say("    -ExecutePythonScript=E:/GNight/_staging/build/ingest_level_materials.py --real")
         if args.allow_fabric:
             say("  (add --allow-fabric to include the real Fabric031 curtain)")
-        dump_reports()
-        return 0
+        return finish(0, verdict_reason="dry run: %d warning(s), 0 failures; no slot verdict "
+                                       "(stages 5/5b need the editor)" % len(WARNS),
+                      elapsed=time.time() - t0, mode="DRY")
 
     # ---------------- real run ----------------
     require_editor()
@@ -3004,16 +3421,22 @@ def main(argv):
     mpc = None
     if not args.skip_textures:
         if not stage1_textures(args.allow_fabric):
-            dump_reports()
-            return 1
+            return finish(1, verdict_reason="stage 1 failed; stages 3-7 not run",
+                          elapsed=time.time() - t0, mode="REAL")
     if not args.skip_materials:
         mpc = stage2_mpc()
         built, ok3 = stage3_materials(mpc, args.allow_fabric)
         made, ok4 = stage4_instances(built)
         if ok3 and ok4:
             stage5_slots(built, made)
+            # 5b runs IMMEDIATELY after 5 and before the save, so a slot that did not take is caught
+            # while the fix is still in memory.  It reads the meshes, so it is independent of
+            # anything stage 5 recorded -- see check_no_engine_materials().
+            check_no_engine_materials()
         else:
             fail("stages 3/4 failed; stage 5 skipped so no mesh is repointed at a bad material")
+            note("stage 5b (the /Engine/ sentinel) is NOT run either, because stage 5 never "
+                 "touched a mesh.  The closing verdict will report slots as UNVERIFIED, not clear.")
     if not args.skip_slots:
         stage6_save()
     say("")
@@ -3021,21 +3444,36 @@ def main(argv):
     for k in sorted(CAPS):
         say("  %-34s %-8s %s" % (k, CAPS[k][0], CAPS[k][1]))
     say("")
-    say("REAL RUN COMPLETE  --  %.1f s, %d warnings, %d failures"
+    say("REAL RUN FINISHED  --  %.1f s, %d warnings, %d recorded failures"
         % (time.time() - t0, len(WARNS), len(FAILS)))
-    if not RESULT["unfilled"]:
-        say("No slot was left on WorldGridMaterial.  Nothing was defaulted silently.")
-    else:
-        say("UNFILLED (reported, not defaulted): %s" % ", ".join(RESULT["unfilled"]))
-    dump_reports()
-    return 1 if FAILS else 0
+    ok, why = closing_selfcheck()
+    return finish(0 if ok else 1, verdict_reason=why, elapsed=time.time() - t0, mode="REAL")
 
 
 if __name__ == "__main__":
+    _argv = sys.argv[1:]
     try:
-        sys.exit(main(sys.argv[1:]))
-    except SystemExit:
+        _code = main(_argv)
+    except SystemExit as exc:
+        # require_editor() raises SystemExit with the usage text when the `unreal` module is
+        # missing.  That path wrote no report at all, so a caller reading only the report found the
+        # PREVIOUS run's verdict instead.  Write a FAIL verdict of our own, then propagate.
+        _rc = exc.code if isinstance(exc.code, int) else 1
+        try:
+            finish(_rc, verdict_reason="SystemExit before the run finished (see the message above)",
+                   elapsed=None, mode="DRY" if "--dry-run" in _argv or "--real" not in _argv
+                   else "REAL")
+        except Exception:
+            pass
         raise
     except Exception:
         traceback.print_exc()
+        # An unexpected exception still has to leave a verdict on disk: a caller reading only the
+        # report must never find the previous run's PASS sitting there.
+        try:
+            finish(3, verdict_reason="unhandled exception; see the traceback above",
+                   elapsed=None, mode="REAL" if U is not None else "DRY")
+        except Exception:
+            pass
         sys.exit(3)
+    sys.exit(_code)
