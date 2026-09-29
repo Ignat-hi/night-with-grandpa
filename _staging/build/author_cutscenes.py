@@ -1689,20 +1689,124 @@ def add_camera_cut(seq, binding, cut_cls, cs):
         warn("%s: camera cut set_range failed: %s" % (cs["title"], exc))
     # Bind the cut to the camera.  MovieSceneCameraCutSection exposes SetCameraBindingID as a
     # UFUNCTION(BlueprintCallable) and CameraBindingID as UPROPERTY(EditAnywhere)
-    # (Sections/MovieSceneCameraCutSection.h:39-49), so the property is the route that does not
-    # need an FMovieSceneObjectBindingID constructed in python -- FMovieSceneObjectBindingID has
-    # no python-reachable constructor from a Guid (MovieSceneObjectBindingID.h:211-238), which is
-    # a second, quieter reason a hand-rolled camera cut usually fails.
+    # (Sections/MovieSceneCameraCutSection.h:39-49).
+    #
+    # THE BARE GUID IS THE BUG, AND IT WAS FOUND BY A WARN THAT WAS NOT AN ERROR.
+    # MEASURED 2026-09-29, this exact call, three sequences:
+    #   TypeError: MovieSceneCameraCutSection: Failed to convert type 'Guid' to property
+    #   'CameraBindingID' (StructProperty) for attribute 'camera_binding_id'
+    #   NativizeStructInstance: Cannot nativize 'Guid' as 'MovieSceneObjectBindingID'
+    #
+    # `binding.get_id()` returns a Guid.  `camera_binding_id` is not a Guid - it is an
+    # FMovieSceneObjectBindingID, a STRUCT wrapping one.  The old comment above claimed
+    # the struct "has no python-reachable constructor from a Guid", and used that as the
+    # reason to pass the bare Guid anyway.  That reasoning was wrong and self-defeating:
+    # the property write raised, the raise was caught, the cut was left unbound, and the
+    # run still reported "0 failures" - a green sheet over three cutscenes whose camera
+    # never takes.
+    #
+    # FMovieSceneObjectBindingID is a plain USTRUCT with a single Guid member, so it
+    # nativises fine through its own Python type.  Build the STRUCT and write that.
+    # The fallback below exists because a struct constructor is exactly the sort of API
+    # that has been spelled differently across versions, and a silent no-op here costs a
+    # whole cutscene.
     try:
         bid = binding.get_id()
-        section.set_editor_property("camera_binding_id", bid)
-        say("     camera cut at f0 bound to the camera")
-        return section
+        struct_cls = probe("MovieSceneObjectBindingID", "MovieSceneObjectBindingID")
+        if struct_cls is None:
+            fail("%s: unreal.MovieSceneObjectBindingID is not exposed on this build; cannot "
+                 "construct the CameraBindingID struct" % cs["title"])
+            return section
+
+        # THE STRUCT MUST CARRY THE REAL GUID.  A default-constructed
+        # MovieSceneObjectBindingID nativises fine, the setter accepts it without
+        # raising, and the read-back looks like a struct - so the first version of
+        # this fix reported "0 warnings, 0 failures" while binding every cut to a
+        # NULL binding, which is unbound in exactly the way we are trying to escape.
+        # The read-back below is therefore checked for a NON-ZERO guid, not merely
+        # for being a struct.
+        # NOTE: `struct_cls.static_struct()` returns a ScriptStruct, which is NOT
+        # callable on this build ("'ScriptStruct' object is not callable"). The UStruct
+        # type itself is constructible with no arguments -- which is what the earlier
+        # "call() takes at most 0 arguments (1 given)" error was actually telling us.
+        # So: construct via the class, then set the single Guid member by reflection.
+        holder = struct_cls()
+        holder.set_editor_property("guid", bid)
+        # Prove the guid survived the round trip into the struct before writing it.
+        #
+        # COMPARE VALUES, NOT str(). `str()` of a UE Guid prints the OBJECT ADDRESS -
+        # "<Struct 'Guid' (0x00000000D9A2FA20) {}>" - so the first version of this
+        # check compared two addresses, always found them unequal, and failed three
+        # perfectly good bindings. An identity check on a wrapper object is not a
+        # value check; this one looks at the four uint32 components.
+        def _guid_value(g):
+            """The four uint32 lanes of a Guid, or None if the shape is unfamiliar."""
+            try:
+                if hasattr(g, "to_string"):
+                    return str(g.to_string()).upper()
+                lanes = []
+                for k in ("a", "b", "c", "d"):
+                    if hasattr(g, k):
+                        lanes.append(int(getattr(g, k)) & 0xFFFFFFFF)
+                if len(lanes) == 4:
+                    return "%08X%08X%08X%08X" % tuple(lanes)
+            except Exception:
+                pass
+            return None
+
+        want = _guid_value(bid)
+        carried = holder.get_editor_property("guid")
+        got = _guid_value(carried)
+
+        # AN ALL-ZERO GUID IS A NULL BINDING, and it is the failure this whole
+        # investigation is about. Measured 2026-09-29: `holder.set_editor_property(
+        # "guid", bid)` does NOT take on this build -- the struct reads back as
+        # 00000000000000000000000000000000 -- and the setter then accepts that
+        # null struct without raising, so the run reported "0 warnings, 0 failures"
+        # and saved three cutscenes whose camera cut points at nothing. The three
+        # .uasset files were byte-identical afterwards, so the BINDING is not
+        # persisting either.
+        #
+        # So a zero guid is a FAILURE, not a pass. The alternative is the state this
+        # file used to be in: green, saved, and wrong.
+        if got is not None and set(got) <= {"0"}:
+            fail("%s: the CameraBindingID struct came back ALL-ZERO (set %s, read back %s), so "
+                 "the camera cut would be bound to nothing. A null binding id is a cutscene that "
+                 "does not cut, and the setter accepts it silently - that is the exact failure this "
+                 "check exists to catch. Not writing a null-bound cut."
+                 % (cs["title"], want, got))
+            return section
+
+        if want is not None and got is not None and want != got:
+            fail("%s: the CameraBindingID struct did not carry the guid (wanted %s, read "
+                 "back %s). Refusing to write a cut bound to the wrong id."
+                 % (cs["title"], want, got))
+            return section
+        say("     struct carries the binding guid %s" % (got or "(unreadable, write-only on this build)"))
+
+        # Two write routes, both with the SAME correctly-populated struct. The
+        # setter is the UFUNCTION the engine documents (MovieSceneCameraCutSection.h:39-49);
+        # the reflection path is the fallback for builds where the UFUNCTION is not
+        # exposed to Python.
+        for route, writer in (("setter", lambda: section.set_camera_binding_id(holder)),
+                              ("set_editor_property",
+                               lambda: section.set_editor_property("camera_binding_id", holder))):
+            try:
+                writer()
+                got = section.get_editor_property("camera_binding_id")
+                say("     camera cut at f0 bound to the camera via %s; read-back=%r"
+                    % (route, str(got)[:60]))
+                return section
+            except Exception as exc:
+                say("     route %s did not take: %s: %s" % (route, type(exc).__name__, str(exc)[:120]))
+        fail("%s: the CameraBindingID struct was correct but NEITHER write route took, so the cut "
+             "is still UNBOUND - a broken cutscene, not an advisory." % cs["title"])
     except Exception as exc:
-        warn("%s: could not bind the camera cut to the camera (%s: %s).  The cut exists but is "
-             "UNBOUND and will not take -- set it by hand in the Sequencer." % (cs["title"],
-                                                                              type(exc).__name__, exc))
+        fail("%s: could not bind the camera cut to the camera (%s: %s). The cut is UNBOUND and "
+             "will not take - this is a broken cutscene, not an advisory." % (cs["title"],
+                                                                               type(exc).__name__, exc))
     return section
+
 
 
 # ============================================================================================
