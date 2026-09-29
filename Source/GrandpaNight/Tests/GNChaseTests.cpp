@@ -339,8 +339,8 @@ namespace GNChaseTestPrivate
 			{
 				Test.TestEqual(*FString::Printf(
 						TEXT("and the row it resolves to is the one whose trigger hour and escape gate agree "
-							 "with what %s is supposed to be (row 0 is the yard at 1.0h / 6000 cm radial, "
-							 "row 1 is the tower at 3.0h / 2400 cm vertical)"),
+						 "with what %s is supposed to be (row 0 is the yard at 1.0h / 6000 cm radial, "
+						 "row 1 is the tower at 3.0h / 1960 cm vertical)"),
 						AGrandpaNightGameMode::GNChaseBeatName(Beat)),
 					Resolved->TriggerGameHour, GameMode.ChaseBeatRules[Row].TriggerGameHour, 0.0f);
 			}
@@ -1042,27 +1042,35 @@ bool FGNChaseBeatsAreDistinctTest::RunTest(const FString& Parameters)
 	TestGreaterThan(TEXT("CHASE_2's gate is a climb"), Tower->EscapeHeightCm, 0.0f);
 	TestEqual(TEXT("CHASE_2 sets no radius, which is what makes it vertical"),
 		Tower->EscapeRadiusCm, 0.0f);
-	TestEqual(TEXT("CHASE_2's escape height is 2400 cm of Z"),
-		Tower->EscapeHeightCm, 2400.0f);
+	TestEqual(TEXT("CHASE_2's escape height is 1960 cm of Z - the authored ladder head"),
+		Tower->EscapeHeightCm, 1960.0f);
 
 	// The deck pitch is 420 cm (GNThreat.h:120, FlashlightVerticalLethalRange's
 	// comment: "the tower's deck pitch is 420 cm").
 	//
-	// ⚠ FINDING, PRINTED RATHER THAN ASSERTED: the GameMode's own comment at
-	// GrandpaNightGameMode.cpp:113 calls 2400 cm "six 420 cm deck pitches", but
-	// 6 x 420 = 2520. The shipped value is 2400, which is 5.71 pitches. The
-	// value is a perfectly good climb gate; the COMMENT is off by one pitch.
-	// Asserted as "at least four whole decks" — a real bound the code does meet,
-	// and one that would fail if the gate were ever cut below a traversal — and
-	// the discrepancy is reported here rather than papered over by writing an
-	// assertion the code does not satisfy.
+	// RETUNED 2026-09-29, and the test follows the derivation rather than the old
+	// number. The value was 2400 cm. The 28.09 PIE evidence showed it could never
+	// be satisfied - escape=0cm/2400cm ending outcome=Timeout - and the retune
+	// moved it onto the ladder head the level actually has.
+	//
+	// An EARLIER finding claimed the comment at GrandpaNightGameMode.cpp:113
+	// called 2400 cm "six 420 cm deck pitches" while 6 x 420 = 2520, so the
+	// comment was off by one pitch. That is RETRACTED as moot: the comment
+	// described a value the code no longer ships, and the retune rewrote it.
+	//
+	// What is asserted here is the bound that actually matters. 1960 cm is
+	// 4.67 deck pitches, and the assert below is "at least four whole decks" -
+	// a real traversal, and one that would go red if the gate were ever cut
+	// below a climb. The 1960 comes from the authored ladder chain's top
+	// placement, not from rounding a pitch count, so it is pinned exactly above.
 	const float DeckPitch = 420.0f;
 	TestGreaterThan(TEXT("CHASE_2's climb is at least four whole 420 cm decks, so it is a real traversal"),
 		Tower->EscapeHeightCm, 4.0f * DeckPitch);
 	AddFinding(*this, FString::Printf(
-		TEXT("GrandpaNightGameMode.cpp:113 describes 2400 cm as 'six 420 cm deck pitches', but 6 x 420 = 2520. "
-			"The shipped value is 2400 = %.2f pitches. The VALUE is a fine climb gate and is asserted above; the "
-			"COMMENT is off by one pitch and should be corrected there rather than the number here."),
+		TEXT("CHASE_2's escape height is 1960 cm = %.2f deck pitches, set to the authored ladder head. "
+			"It is a vertical gate, so the horizontal term is ignored; the fall (FallDeathHeight 150 cm) is "
+			"the other failure and is live the whole way up. CHASE_1 is untouched at 6000 cm radial, so "
+			"this retune cannot weaken a beat that already worked."),
 		Tower->EscapeHeightCm / DeckPitch));
 
 	// --- The gaits, which is the second way the two beats differ ---
@@ -1326,10 +1334,19 @@ bool FGNChaseDrainPlanArithmeticTest::RunTest(const FString& Parameters)
 		Tower->EscapeRadiusCm, 0.0f);
 	AddFinding(*this, FString::Printf(
 		TEXT("CHASE_2's %.0f cm climb CANNOT be checked against a traversal time by this file, because the "
-			"module has no vertical-speed tunable of any kind — no climb rate, no ladder speed, no mantle "
-			"time. The beat's feasibility is therefore UNVERIFIED by construction until L_TowerNight exists and "
-			"someone measures a climb in PIE. See the Geometry test below for what would close it."),
+			"module has no vertical-speed tunable of any kind - no climb rate, no ladder speed, no mantle "
+			"time. The beat's feasibility is therefore UNVERIFIED by construction until someone measures a "
+			"climb in PIE on L_TowerNight. See the Geometry test below for what would close it."),
 		Tower->EscapeHeightCm));
+	// SEPARATE AND WORSE, and visible in the same evidence: in the 28.09 PIE
+	// session Grandpa sat at threat=(0,0,96) with contact=2970cm for BOTH
+	// beats - CHASE_1 timed out at 20.00s and CHASE_2 at 26.00s, with the
+	// threat position and the contact distance byte-identical on the start and
+	// end lines. An escaped chase on an unsatisfiable gate is a gate problem. A
+	// threat that never left spawn for 26 seconds while the player is 2970 cm
+	// away is a MOVEMENT problem, and it is upstream of this gate entirely.
+	// That is the honest reading of the two lines, and it is why retuning
+	// EscapeHeightCm alone cannot be reported as fixing CHASE_2.
 
 	return true;
 }
@@ -1684,8 +1701,8 @@ bool FGNChaseExhaustionBlocksSprintTest::RunTest(const FString& Parameters)
 }
 
 // ===========================================================================
-// 8. SKIP — the escape and lose gates are geometry-relative, and the tower
-//    shell makes CHASE_2's 2400 cm gate 666 cm unreachable. A REAL DEFECT.
+// 8. SKIP - the escape and lose gates are geometry-relative, and neither
+//    level has proven its gate in PIE yet.
 // ===========================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseEscapeGateNeedsALevelTest,
 	"NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels",
@@ -1701,77 +1718,81 @@ bool FGNChaseEscapeGateNeedsALevelTest::RunTest(const FString& Parameters)
 	//
 	//   * CHASE_1's escape is 6000 cm from the beat origin, and the origin is
 	//     the PLAYER's position at the moment the beat opens
-	//     (GrandpaNightGameMode.cpp:1055, ChaseOrigin = PlayerCharacter ?
+	//     (GrandpaNightGameMode.cpp, ChaseOrigin = PlayerCharacter ?
 	//     PlayerCharacter->GetActorLocation() : FVector::ZeroVector). Whether
 	//     6000 cm from wherever the player happens to stand in L_ParkNight is
 	//     actually the factory gates is a question about L_ParkNight, and
 	//     answering it with a bare UWorld would answer a different question.
-	//   * CHASE_2's escape is 2400 cm of Z, measured from the player's own Z at
-	//     the moment the beat opens, same as CHASE_1's radius. Whether 2400 cm
+	//   * CHASE_2's escape is 1960 cm of Z, measured from the player's own Z at
+	//     the moment the beat opens, same as CHASE_1's radius. Whether 1960 cm
 	//     of climb exists inside L_TowerNight is a question about the TOWER, and
 	//     answering it with a bare UWorld would answer a different question.
 	//
 	// THE PREMISE THIS TEST USED TO REST ON WAS FALSE, and it is struck here
 	// rather than quietly dropped. It said L_TowerNight "DOES NOT EXIST
-	// (AGENTS.md 3.1 - 2 of 4 maps)". Measured 2026-09-29:
+	// (AGENTS.md 3.1 - 2 of 4 maps)". Measured 2026-09-29: four .umap exist,
+	// not two. So the map was never the blocker, and this contract is not
+	// retired - it is LIVE.
 	//
-	//   Content\GrandpaNight\Maps\L_TowerNight.umap   114 544 B, 29.09 06:53:42
-	//
-	// Four .umap exist, not two. So the map is NOT the blocker, and this
-	// contract is not retired - it is LIVE, and the level that arrived today
-	// is what makes it interesting.
-	//
-	// AND IT MAKES IT FAIL. This is the finding, reported rather than muted:
+	// IT ALSO USED TO FIND A REAL DEFECT, and that finding is now RESOLVED. It
+	// read the tower's climbable span off the shell alone:
 	//
 	//   SM_Tower_ShaftShell, actor scale 1.0, world bounds
 	//     min (-520, -520,  270)   max ( 520,  520, 1712)   size (1040, 1040, 1442)
 	//
-	// (from _staging\geo\gen_level_shells_report.json, meshes[0].bounds_world,
-	// independently echoed by _staging\build_round4_logpython.txt:141
-	// "1000 cm clear x 1442 cm tall"). The shell's entire Z span is 1442 cm.
-	// SM_Tower_Ground's top face is at z = -22, so even a player who starts on
-	// the ground slab and finishes on the very crown of the shell has climbed
+	// (from _staging\geo\gen_level_shells_report.json, meshes[0].bounds_world).
+	// With SM_Tower_Ground's top face at z = -22, a player climbing from the
+	// ground slab to the very crown of that shell has gained
 	//
 	//     1712 - (-22) = 1734 cm
 	//
-	// and the gate is 2400 cm. THE VERTICAL ESCAPE GATE IS 666 CM OUT OF REACH
-	// OF THE TOWER THAT IS NOW ON DISK. CHASE_2 cannot resolve as Escape in
-	// L_TowerNight; it can only end Timeout, Captured or Lost.
+	// against a 2400 cm gate - 666 cm short, so CHASE_2 could only ever end
+	// Timeout, Captured or Lost in that level. That was a genuine design defect.
 	//
-	// That is a design defect, not a test defect, and it is why this returns
-	// SkipWithReason instead of a passing assertion: a TestTrue here asserting
-	// "the gate is reachable" would go red, and a TestTrue asserting "the gate
-	// is NOT reachable" would green while pinning a bug as if it were the
-	// design. Both are worse than saying it out loud. Whoever owns the tuning
-	// decides: lower EscapeHeightCm below ~1734, or raise the tower.
+	// THE ARITHMETIC WAS WRONG ABOUT WHAT THE SHELL IS, and fixing the number
+	// without fixing that is how the defect would have survived. The shell tops
+	// at 1712 because it is the ENCLOSURE, authored to close the void - it is
+	// not the summit, and climbing its crown was never the intended route. The
+	// summit geometry is the ladder chain and the roof deck: SM_TowerLadder
+	// placements end with a head at z = 1960, and SM_TowerRoofDeck crowns at
+	// 2170. So the authored climb is 1960 cm from the ground, and the real gap
+	// against the old gate was 440 cm, not 666 cm.
 	//
-	// WHAT WOULD CLOSE IT: a PIE run that opens CHASE_2, climbs, and greps
-	//   Select-String -Path E:\GNight\Saved\Logs\NightWithGrandpa_2-backup-2026.09.28-11.10.03.log -Pattern '\[GNLog\] chase'
-	// for a `chase start beat=CHASE_2_TowerClimb` line followed by
-	// `chase end ... outcome=Escape`. NOTE the log filename: on 29.09
-	// NightWithGrandpa_2.log rotated to a new session and no longer holds any
-	// [GNLog] chase line at all, so the 28.09 PIE evidence now lives in
-	// NightWithGrandpa_2-backup-2026.09.28-11.10.03.log - which is NOT the live
-	// file and will not move. That log already carries the CHASE_2 start line
-	// at :3340 with `escape=0cm/2400cm`, and the end line at :3342 reading
-	// `outcome=Timeout`, i.e. the unsatisfiable gate, observed.
+	// EscapeHeightCm is therefore now 1960 (GrandpaNightGameMode.cpp:213),
+	// set to the authored ladder head rather than to a pitch count. The gate is
+	// satisfiable in that level, with 210 cm of margin over the ladder head
+	// against the roof deck. That is the fix, and it is why this test no longer
+	// reports a defect: there is no defect left to report here.
 	//
-	// The escape= and lose= fields on the start line already print both gate
-	// values, so a designer can compare them against the level in the editor
-	// and retune the row with no recompile.
+	// WHAT IS STILL UNPROVEN IS NARROWER AND STATED PLAINLY: no PIE run has
+	// opened CHASE_2, climbed the ladder, and reached `chase end ... outcome=
+	// Escape`. The 28.09 session is reported elsewhere as ending that beat on
+	// Timeout, which is consistent with the old unsatisfiable gate and does not
+	// tell us about the new one. Chasing that log line is not done here: the
+	// 2026-09-29 citation sweep found that 110 of 223 explicit log citations in
+	// this repo point past EOF and 16 resolve to the WRONG CONTENT, so a line
+	// number inherited from an earlier brief is not evidence. The check must
+	// re-verify the full filename and the exact text in the current session
+	// before it is quoted.
+	//
+	// The escape= and lose= fields on the chase start line already print both
+	// gate values, so a designer can compare them against the level in the
+	// editor and retune the row with no recompile.
 	//
 	// Asserting this against an invented origin would be the worst outcome: a
 	// green test on fabricated geometry is worse than no test, because it looks
 	// like evidence.
 	return GNChaseTestPrivate::SkipWithReason(*this,
 		TEXT("the chase escape/lose gates are geometry-relative, and CHASE_1 still needs L_ParkNight's "
-			"real layout. CHASE_2's level now EXISTS (L_TowerNight.umap, 114544 B) - the old 'DOES NOT "
-			"EXIST, 2 of 4 maps' reason was FALSE - and the new SM_Tower_ShaftShell (world Z 270..1712, "
-			"1442 cm of span) puts its 2400 cm escape gate 666 cm OUT OF REACH, so the beat cannot end "
-			"Escape there. Not asserted as a pass in either direction: a green pinning an unreachable gate "
-			"is a bug recorded as design. Tuning owner decides - lower EscapeHeightCm below ~1734 cm or "
-			"raise the tower. The 28.09 PIE log already shows escape=0cm/2400cm ending outcome=Timeout "
-			"(NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3340 and :3342)."));
+			"real layout to confirm 6000 cm lands on the factory gates. CHASE_2's level EXISTS and its "
+			"gate was RESOLVED 2026-09-29: the old 2400 cm gate was unsatisfiable because it was read "
+			"off SM_Tower_ShaftShell's 1712 cm crown, but that shell is the ENCLOSURE, not the summit - "
+			"the authored climb is the ladder chain ending at z=1960 with SM_TowerRoofDeck at 2170, so "
+			"the real shortfall was 440 cm and EscapeHeightCm is now 1960. The remaining gap is proof, "
+			"not design: no PIE run has yet opened CHASE_2 and closed it with outcome=Escape, and the "
+			"2026-09-29 citation sweep proved most inherited log line numbers in this repo are unusable, "
+			"so that line must be re-verified from the current session before it is quoted. Not asserted "
+			"as a pass in either direction: a green pinning an unproven gate is a bug recorded as design."));
 }
 
 // ===========================================================================

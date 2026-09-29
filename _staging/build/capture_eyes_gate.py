@@ -272,6 +272,15 @@ MCP_TIMEOUT_S = 120        # a fresh MCP handshake plus a 1.4 MB capture
 MCP_REACH_ATTEMPTS = 10
 MCP_REACH_GAP_S = 3.0
 GATE_MAX_FRAMES = 60000    # watchdog on the tick pump only; ~16 min at 60 fps, never a call timeout
+# The watchdog no longer ABANDONS the run.  When it expires it grants this many further ticks and
+# lets the in-flight request resolve, because ending a tick-pump run with a request live is the
+# 29.09 crash (see the MCP CLIENT banner).  7200 frames = MCP_TIMEOUT_S at 60 fps, i.e. exactly as
+# long as the socket itself is willing to wait: past this the socket has given up, not the watchdog.
+GATE_GRACE_FRAMES = 7200
+# A BACKSTOP, not a wait.  retire() is only ever reached with the worker idle, where the join
+# returns in microseconds, so anything approaching this number means the worker misbehaved -- and
+# retire() reports that as a failure rather than sitting here.
+WORKER_JOIN_TIMEOUT_S = 2.0
 
 # --- temporal neutralisation -----------------------------------------------------------------
 # AAM_FXAA = 1 is the first value in EAntiAliasingMethod that IsTemporalAccumulationBasedMethod()
@@ -617,6 +626,44 @@ def luminance_stats(blob):
 # thread the renderer does not tick either, so time.sleep() would let wall-clock pass while
 # auto-exposure advanced not at all, and the 6-frame ramp would measure nothing.
 #
+# ---------------------------------------------------------------------------------------------
+# WHY THERE IS STILL ONE THREAD, AND WHY IT IS JOINED.  Read this before "simplifying" it away.
+# ---------------------------------------------------------------------------------------------
+# On 29.09 this file took the editor down with it.  The bundle showed IsRequestingExit=false, so it
+# was not a teardown fault: the crashed thread was #112 of 112, thread id 149052, named `Unknown`
+# (a `gn-mcp-*` worker is invisible to UE's thread registry), carrying 26 python311 frames and ZERO
+# engine frames, faulting inside the pymalloc region about a second after shot 1 wrote its PNG.
+# A use-after-free of a Python object, on a thread the editor destroyed while it was still running
+# python.  Full analysis: Research/editor_crash_forensics_2026-09-29.md.
+#
+# So the OLD shape here was wrong in a way that has nothing to do with the deadlock above: it
+# spawned a THREAD PER CALL (`_submit` did `th = threading.Thread(...); th.daemon = True; th.start()`
+# and never joined), and it had at least two paths that stopped ticking with a request still in
+# flight.  `daemon=True` is not "safe to abandon" -- it means "abandonable at interpreter exit",
+# which is precisely the fault.  A tick-pump run that ends while a worker is inside urllib is a
+# use-after-free waiting for the next process teardown.
+#
+# The worker therefore cannot simply be deleted -- part 1 of the fix above is load-bearing, and a
+# "straight sequential loop" is a blocking POST on the game thread, i.e. the measured self-deadlock
+# that produced zero images across eight sessions.  What CAN be removed is the whole fault CLASS:
+#
+#   * EXACTLY ONE worker thread per run, created lazily on the first request and reused for every
+#     request after that.  Not one per call.  The process therefore holds one python thread the
+#     editor could ever destroy underneath, instead of one per MCP call for the length of the run.
+#   * It is JOINED, on the game thread, on EVERY exit path, before the tick callback is
+#     unregistered.  `_shutdown` calls `MCP.retire_worker()` first, and the join is only ever
+#     reached with the worker IDLE -- where it returns in microseconds, because retiring an idle
+#     worker is a flag set, not socket I/O.  So the join cannot deadlock, which is the one thing
+#     part 2 of the fix exists to prevent.
+#   * NO exit path abandons a request.  The frame watchdog used to fire straight into `_shutdown`
+#     with a request live; it now grants GATE_GRACE_FRAMES more ticks so the request can RESOLVE.
+#   * If the worker is somehow still busy when the run ends, `retire_worker` refuses to join -- a
+#     blocking join there would stop the listener being pumped and guarantee the timeout -- and
+#     reports it as a FAILURE in _gate_run_done.json.  Loud, recorded, diagnosable.  Never silent.
+#
+# What is deliberately NOT here: `atexit`.  It would run during interpreter teardown, which is the
+# exact moment this crash happens, and touching python from inside it is the bug, not the cure.
+#
 # WHAT WAS RULED OUT FIRST, so nobody re-litigates it:
 #   * "the bridge does not bind under -Cmd" -- REFUTED.  It bound in 0.0 s here and in every prior
 #     lane.  The earlier diagnosis was wrong about the symptom and right about the class.
@@ -660,46 +707,126 @@ def _sse_json(raw):
 
 
 class Ticket(object):
-    """A unit of work in flight on a worker thread.  Mutable on purpose: the game thread polls
-    .done once per tick and reads the result only once it is true."""
+    """A unit of work handed to the worker.  Mutable on purpose: the game thread polls .done once
+    per tick and reads the result only once it is true.
 
-    __slots__ = ("label", "done", "value", "error", "t0", "t1", "thread")
+    `fn` is held here rather than in a closure the worker closes over, so the request graph is
+    explicit: the worker touches exactly one Ticket and nothing else.  The old per-call closure
+    also held the request body and the client, which is how a live worker came to own a slice of
+    state nothing could account for at teardown.
+    """
 
-    def __init__(self, label):
+    __slots__ = ("label", "fn", "done", "value", "error", "t0", "t1")
+
+    def __init__(self, label, fn):
         self.label = label
+        self.fn = fn
         self.done = False
         self.value = None
         self.error = None
         self.t0 = time.time()
         self.t1 = None
-        self.thread = None
 
     def secs(self):
         return round((self.t1 or time.time()) - self.t0, 2)
 
 
-def _submit(label, fn):
-    """Run fn on a daemon worker thread and hand back a Ticket.  Never raises on the game thread.
+class _McpWorker(object):
+    """THE one python thread this file is allowed to have, and it is joined before the run ends.
 
-    urllib releases the GIL for the whole socket wait, so the game thread keeps running while this
-    blocks; the brief GIL contention while json is parsed is microseconds.
+    This is where the 29.09 crash lived: the old `_submit` below built a THREAD PER CALL and
+    joined none of them, and `daemon=True` on an abandoned thread means "abandonable at
+    interpreter exit" -- the fault, not a safety net.  The transport still needs a thread, because
+    the game thread cannot block on the socket (see the banner above), but it needs exactly ONE,
+    reused, with a lifetime this file ends at a point of its own choosing.
+
+    Shape, and why it is this and not a queue: at most one request is EVER in flight, because every
+    call site submits and then immediately waits.  A queue would be machinery for a concurrency
+    that does not exist, so a second in-flight request is treated as the bug it is instead of
+    being served.
+
+    `retire()` is the half that matters.  It runs on the game thread while the editor is still
+    alive, and it is only ever reached with the worker IDLE -- parked on an Event, not in a socket
+    wait -- so it is a flag set plus a join, and cannot deadlock.  That is the one property the
+    transport needs preserved: nothing retire() waits for may require the game thread to keep
+    ticking, or part 2 of the fix above is undone.
     """
-    t = Ticket(label)
 
-    def work():
-        try:
-            t.value = fn()
-        except BaseException as exc:            # noqa: BLE001 - a worker must not die silently
-            t.error = exc
-        finally:
-            t.t1 = time.time()
-            t.done = True
+    def __init__(self):
+        self._ready = threading.Event()      # game thread -> worker: a ticket is waiting for pickup
+        self._done = threading.Event()       # worker -> game thread: idle again
+        self._done.set()                     # a new Event starts CLEARED, so say so explicitly
+        self._job = None
+        self._stop = False
+        self._retired = False
+        # Still a daemon, and that is now a deliberate choice rather than an accident: retire() is
+        # the thing that ends this thread, and on the one path where retire() cannot (a request
+        # still in flight) a daemon thread dies WITH the interpreter instead of hanging the editor
+        # on exit.  A hang is a worse failure than a recorded leak, and the leak is recorded --
+        # see the two return values below and the FAILURE _shutdown raises on it.
+        self._thread = threading.Thread(target=self._run, name="gn-mcp-worker")
+        self._thread.daemon = True
+        self._thread.start()
 
-    th = threading.Thread(target=work, name="gn-mcp-%s" % label)
-    th.daemon = True
-    t.thread = th
-    th.start()
-    return t
+    def _run(self):
+        while True:
+            self._ready.wait()
+            self._ready.clear()
+            if self._stop:
+                return
+            ticket = self._job
+            if ticket is None:
+                continue
+            self._job = None
+            try:
+                ticket.value = ticket.fn()
+            except BaseException as exc:        # noqa: BLE001 - a worker must not die silently
+                ticket.error = exc
+            finally:
+                ticket.t1 = time.time()
+                # _done BEFORE ticket.done, and the order is load-bearing: wait_ticket() polls
+                # ticket.done, so a game thread that can see done=True is then GUARANTEED to see
+                # idle()==True too.  The other order lets a run finish inside the gap and then have
+                # retire() misreport a request that has already landed as still in flight.
+                self._done.set()
+                ticket.done = True
+
+    def idle(self):
+        return self._done.is_set()
+
+    def submit(self, ticket):
+        if not self._done.is_set():
+            raise RuntimeError(
+                "gn-mcp-worker is busy: a second request was submitted before the first returned. "
+                "Every call site in this file submits and then immediately waits, so this can only "
+                "be a new bug -- and it is refused rather than queued, because two requests on one "
+                "session id is not a concurrency this transport can answer.")
+        self._job = ticket
+        self._done.clear()
+        self._ready.set()
+
+    def retire(self, timeout):
+        """Stop the worker and JOIN it.  -> (joined: bool, why: str).  Never raises.
+
+        Refuses to join while a request is in flight.  A blocking join there would stop the game
+        thread ticking, the listener would stop being pumped, the request could never be answered,
+        and the join would burn the full timeout guaranteeing the very failure it was meant to
+        prevent.  So it REPORTS instead, and _shutdown turns that report into a run-record
+        FAILURE -- loud, recorded, diagnosable, and never silently shipped as a pass.
+        """
+        if self._retired:
+            return True, "already retired"
+        if not self._done.is_set():
+            return False, ("a request was still in flight at teardown; NOT joined, because the "
+                           "join cannot complete while the game thread is blocked and this run "
+                           "must not hang the editor")
+        self._stop = True
+        self._ready.set()
+        self._thread.join(timeout)
+        if self._thread.is_alive():
+            return False, ("join(%0.1fs) timed out on an idle worker; it did not exit" % timeout)
+        self._retired = True
+        return True, "joined"
 
 
 def wait_ticket(t):
@@ -737,8 +864,9 @@ class McpClient(object):
     The handshake, the session header and the text/event-stream unwrap are transcribed from
     _staging/unreal_mcp_lib.ps1:4-69, which is the working PowerShell implementation in this repo.
 
-    Every entry point is a TICK, not a call: `connect_beg` and `call_tool_beg` hand the work to a
-    worker thread and return a Ticket, and the caller waits with `yield from wait_ticket(...)`.
+    Every entry point is a TICK, not a call: `connect_beg` and `call_tool_beg` hand the work to
+    THE ONE worker thread (see `_McpWorker` -- there is one, it is reused, and it is joined before
+    this run ends) and return a Ticket, and the caller waits with `yield from wait_ticket(...)`.
     `connect` / `call_tool` are kept as blocking wrappers for DRY-mode documentation and for
     anyone who runs this OUTSIDE the editor process, where the game thread is not the one that
     has to stay responsive -- calling them from inside the editor is the bug, not the fix.
@@ -749,11 +877,45 @@ class McpClient(object):
         self.timeout = timeout
         self.session_id = None
         self._req_id = 0
-        self.tickets = []
+        # The worker is created on the FIRST request, not here, so DRY mode imports this file on a
+        # machine with no editor and still spawns no thread at all.  It is retired by retire_worker()
+        # on every exit path; the old per-call threads this replaced were retired by nobody.
+        self._worker = None
+        self._retired = False
 
     def _next_id(self):
         self._req_id += 1
         return self._req_id
+
+    def _submit(self, label, fn):
+        """Hand fn to the one worker and return its Ticket.  Never raises on the game thread.
+
+        urllib releases the GIL for the whole socket wait, so the game thread keeps running while
+        the worker blocks; the brief GIL contention while json is parsed is microseconds.
+        """
+        if self._retired:
+            raise RuntimeError("this MCP client has been retired: its worker thread is gone and "
+                               "this run is over")
+        if self._worker is None:
+            self._worker = _McpWorker()
+        t = Ticket(label, fn)
+        self._worker.submit(t)
+        return t
+
+    def retire_worker(self, timeout=WORKER_JOIN_TIMEOUT_S):
+        """Stop and JOIN the worker.  -> (joined: bool, why: str).  Safe to call twice; never raises.
+
+        Called by _shutdown BEFORE the tick callback is unregistered, because after the unhook
+        there is no frame loop left to keep the editor alive and no way to report anything.
+        """
+        if self._retired or self._worker is None:
+            self._retired = True
+            return True, "no worker was ever created" if self._worker is None else "already retired"
+        joined, why = self._worker.retire(timeout)
+        if joined:
+            self._retired = True
+            self._worker = None
+        return joined, why
 
     # --- non-blocking, for the in-editor path ---------------------------------------------------
 
@@ -774,8 +936,7 @@ class McpClient(object):
                     "session header.  raw head: %s" % raw[:200])
             return sid
 
-        t = _submit("initialize", work)
-        self.tickets.append(t)
+        t = self._submit("initialize", work)
         return t
 
     def initialized_beg(self, sid):
@@ -784,8 +945,7 @@ class McpClient(object):
             _http_post(self.base, {"jsonrpc": "2.0", "method": "notifications/initialized"},
                        session_id=sid, timeout=self.timeout)
             return True
-        t = _submit("initialized", work)
-        self.tickets.append(t)
+        t = self._submit("initialized", work)
         return t
 
     def call_tool_beg(self, toolset, tool, arguments):
@@ -816,8 +976,7 @@ class McpClient(object):
                 return "\n".join(str(c.get("text", "")) for c in content)
             return result
 
-        t = _submit("call:%s" % tool, work)
-        self.tickets.append(t)
+        t = self._submit("call:%s" % tool, work)
         return t
 
     # --- blocking wrappers, NOT for the in-editor path ------------------------------------------
@@ -1544,6 +1703,10 @@ MCP_CONTRACTS = [
     "set_actor_transform is NEVER called -- it treats omitted fields as identity and once zeroed "
     "27 actors. SetCameraTransform is used instead, and GetCameraTransform reads it back.",
     "base64 never leaves this process: decoded to bytes, measured, written as .png, and dropped.",
+    "One worker thread per run, reused and JOINED in _shutdown before the tick callback is "
+    "unregistered; no exit path abandons an in-flight request. A thread per call, never joined, "
+    "faulted inside pymalloc and took the editor down on 29.09 -- see "
+    "Research/editor_crash_forensics_2026-09-29.md.",
 ]
 
 
@@ -1562,7 +1725,8 @@ def run_pass(level, spec, args):
         % (SETTLE_FRAMES, SETTLE_GAP_S, SETTLE_EPS_LUM))
     say("  near-black     : settled mean <= %.1f is reported as a CAMERA bug, not a dark scene"
         % NEAR_BLACK_MEAN)
-    say("  transport      : worker thread + editor-tick pump (see the MCP CLIENT banner)")
+    say("  transport      : ONE worker thread + editor-tick pump, joined before this run ends")
+    say("                    (see the MCP CLIENT banner -- the worker is load-bearing AND joined)")
     say("")
 
     # --- reach the editor -----------------------------------------------------------------
@@ -2072,9 +2236,12 @@ def real_run(args, t0):
     say("only and are restored before this script returns.")
     say("")
     say("levels         : %s" % ", ".join(RUN_LEVELS))
-    say("TRANSPORT: the HTTP POST runs on a worker thread and this run is pumped from a slate")
+    say("TRANSPORT: the HTTP POST runs on ONE worker thread and this run is pumped from a slate")
     say("post-tick callback, because the MCP listener is pumped from the game thread.  Measured:")
     say("tcp accept 0.0 s, initialize timed out at 20 s, served one frame after the block cleared.")
+    say("THREAD LIFETIME: exactly one worker, reused for every request, JOINED in _shutdown before")
+    say("the tick callback is unregistered.  A worker per call, never joined, is what took the")
+    say("editor down on 29.09; see the MCP CLIENT banner and Research/editor_crash_forensics.")
 
     need("unreal", require_editor())
     try:
@@ -2154,7 +2321,7 @@ def drive(gen, tag="gate"):
     first tick after the script returns unless that flag is true, so without it the editor closes
     before the first capture is even requested.  That is the second half of "why did my run stop".
     """
-    state = {"frames": 0, "last": None, "finished": False, "code": None}
+    state = {"frames": 0, "last": None, "finished": False, "code": None, "granted": False}
 
     # Outside the editor there is no tick to be driven by, and no editor to serve the listener.
     # Drain the generator synchronously instead so require_editor()'s SystemExit -- which explains
@@ -2190,11 +2357,22 @@ def drive(gen, tag="gate"):
             _shutdown(tag, state)
             return
         # A watchdog, not a timeout on the MCP calls: if the run somehow never finishes, say so in
-        # a file rather than sitting there holding the editor forever.
+        # a file rather than sitting there holding the editor forever.  It does NOT abandon the run
+        # on expiry.  The first expiry grants GATE_GRACE_FRAMES more ticks so a request in flight
+        # can RESOLVE, because ending a tick-pump run with a worker mid-socket is the 29.09 crash
+        # this file used to walk into on its way out.
         if state["frames"] > GATE_MAX_FRAMES:
-            state["finished"] = True
-            fail("tick pump exceeded %d frames; the run is being abandoned" % GATE_MAX_FRAMES)
-            _shutdown(tag, state)
+            if not state["granted"]:
+                state["granted"] = True
+                fail("tick pump exceeded %d frames; granting %d more (%d s at 60 fps) so an "
+                     "in-flight request can RESOLVE instead of being abandoned with a live worker"
+                     % (GATE_MAX_FRAMES, GATE_GRACE_FRAMES, GATE_GRACE_FRAMES // 60))
+            elif state["frames"] > GATE_MAX_FRAMES + GATE_GRACE_FRAMES:
+                state["finished"] = True
+                fail("tick pump exceeded %d + %d frames; the run is being stopped.  Whatever "
+                     "request was in flight did not resolve inside the full MCP timeout."
+                     % (GATE_MAX_FRAMES, GATE_GRACE_FRAMES))
+                _shutdown(tag, state)
 
     try:
         unreal_mod = sys.modules.get("unreal")
@@ -2229,7 +2407,24 @@ def drive(gen, tag="gate"):
 
 
 def _shutdown(tag, state):
-    """Unhook, record how the run ended, and leave the editor alone.  The caller kills it."""
+    """Unhook, record how the run ended, and leave the editor alone.  The caller kills it.
+
+    THE WORKER IS RETIRED FIRST, and that order is the whole of the 29.09 fix.  The join has to
+    happen while the editor is still alive and while this function is still running inside its
+    frame callback.  Unhook first and the thread is orphaned with nothing left to report on it --
+    which is exactly the state the crash bundle was taken in.
+    """
+    joined, why = True, "no MCP client was ever constructed, so no thread existed"
+    if MCP is not None:
+        try:
+            joined, why = MCP.retire_worker()
+        except Exception as exc:                # never let teardown raise: it would strand the tick
+            joined, why = False, "retire_worker raised %s: %s" % (type(exc).__name__, exc)
+    if joined:
+        say("worker thread   : %s -- no python thread outlived this run" % why)
+    else:
+        fail("WORKER THREAD NOT JOINED -- %s.  This run did NOT exit cleanly, and the 29.09 "
+             "use-after-free is NOT closed for it." % why)
     try:
         unreal_mod = sys.modules.get("unreal")
         if state.get("handle") is not None and unreal_mod is not None:
@@ -2246,6 +2441,9 @@ def _shutdown(tag, state):
         "shots": RESULT.get("shots"),
         "failures": RESULT.get("failures"),
         "warnings_count": len(WARNS),
+        # Read this first if the crash comes back: False here means a live thread left the run.
+        "worker_thread_joined": joined,
+        "worker_thread_note": why,
     }
     try:
         with open(RUN_DONE, "w", encoding="utf-8") as fh:

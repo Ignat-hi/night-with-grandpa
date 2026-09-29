@@ -117,32 +117,42 @@ Full detail and the log evidence: `docs/topic/build-and-toolchain.md`.
 ### 2.4 🧭 Navmesh agent — corrected rule
 
 **The live value was 144 / 35**, and 144 is the *engine* default
-(`Engine/Source/Runtime/Engine/Private/AI/Navigation/NavigationTypes.cpp:26-27`:
-`FallbackAgentRadius = 35.f`, `FallbackAgentHeight = 144.f`), so **no agent value was ever
-serialised on either `RecastNavMesh`**. It ran shorter than the player's 164 cm capsule — a
-silent AI blocker that presents as "the AI is dumb": no error, no log line, no assert.
+(`FallbackAgentRadius = 35.f`, `FallbackAgentHeight = 144.f` — `UNVERIFIED` in this
+environment: the engine source tree is not on this machine, so the file/line cannot be
+re-derived here; see `Research/ai_log_evidence_audit_2026-09-29.md` row 1). So **no agent
+value was ever serialised on either `RecastNavMesh`**. It ran shorter than the player's
+164 cm capsule — a silent AI blocker that presents as "the AI is dumb": no error, no log
+line, no assert.
 
 **The correct authored value is 44 / 192**, matched to `BP_Threat`'s collision capsule
-(`Source/GrandpaNight/GNThreat.cpp:44` `InitCapsuleSize(44.0f, 96.0f)` → 44 r / 192 h).
+(`Source/GrandpaNight/GNThreat.cpp:563` `InitCapsuleSize(44.0f, 96.0f)` → 44 r / 192 h).
 
 **The correct config location is `[/Script/NavigationSystem.NavigationSystemV1] SupportedAgents`.**
 `ARecastNavMesh` has **no `SupportedAgents` property at all** — writing one there produces two
 lines of silent no-op that read like a fix. The only nearby `SupportedAgents` is an
-agent-*index selector* on `ANavMeshBoundsVolume` (`NavMeshBoundsVolume.h:22`), a different
-thing entirely. And `RecastNavMesh.cpp:4246` says outright:
-*"Changing AgentRadius directly on RecastNavMesh instance is unsupported. Please use
-Project Settings > NavigationSystem > SupportedAgents to change AgentRadius."*
+agent-*index selector* on `ANavMeshBoundsVolume` (`NavMeshBoundsVolume.h:22`, `UNVERIFIED` —
+engine source absent), a different thing entirely. And `RecastNavMesh.cpp:4246` says outright
+*(`UNVERIFIED` — engine source absent; the sentence is restated on disk at
+`Config\DefaultEngine.ini:752-755`)*: *"Changing AgentRadius directly on RecastNavMesh
+instance is unsupported. Please use Project Settings > NavigationSystem > SupportedAgents
+to change AgentRadius."*
 
 **Rule:** author agent values in `NavigationSystemV1 > SupportedAgents`, re-bake after any
 art pass, and verify with `showdebug navigation` in PIE.
 Full derivation: `docs/topic/ai-and-npc.md`.
 
-> ✅ **This one is DONE, 2026-09-29.** Authored at `Config\DefaultEngine.ini:797-798` as **44 r /
-> 192 h** (matching `BP_Threat`'s capsule) and baked —
-> **`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:2941`**
-> `LogNavigationDataBuild: Display: … agent radius 44.0.`
-> **Do not redo it.** The same line is live in the current run at
-> `NightWithGrandpa.log:3836`.
+> ✅ **DONE, 2026-09-29.** Authored at **`Config\DefaultEngine.ini:817-818`**
+> (`!SupportedAgents=ClearArray` then
+> `+SupportedAgents=(… AgentRadius=44.000000,AgentHeight=192.000000 …)`) under the
+> `[/Script/NavigationSystem.NavigationSystemV1]` header at `:772`.
+> ⛔ **`:797-798` is not it** — that is a comment about the async-loading lock.
+>
+> **Bake receipt, re-derived 2026-09-29:**
+> `Saved\Logs\NightWithGrandpa.log:3024` —
+> `LogNavigationDataBuild: Display:    RebuildAll building NavData:  Name Default class
+> /Script/NavigationSystem.RecastNavMesh agent radius 44.0.`
+> Also `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:2941` (stable, 10 424 lines).
+> **Do not redo it.**
 >
 > ### ⛔ There is no stable anchor. Name the full filename, then re-verify the line.
 >
@@ -150,57 +160,88 @@ Full derivation: `docs/topic/ai-and-npc.md`.
 > every gameplay line cited anywhere in this project."~~
 > **→ RETRACTED 2026-09-29. That file has ROTATED and holds no gameplay lines at all.** It is now
 > 3 211 lines, opens `Log file open, 09/29/26 07:55:53`, and returns **0** matches for
-> `[GNLog] chase`. Its `:3335`, `:3342`, `:3373` and `:3402` are **empty lines**, and its `:2941`
+> `LogGNLog`. Its `:3335`, `:3342`, `:3373` and `:3402` are **empty lines**, and its `:2941`
 > is not the bake any more — that line moved to `:2997` and belongs to a *different session*.
 >
-> **The rule, which is the important part:**
+> **The rules, which are the important part:**
 >
 > > **A citation is `full-filename.log:LINE` plus the exact text, and BOTH halves must come from
 > > a command you ran in the current session.** Never inherit a line number from a brief, a
 > > predecessor's notes, or another document. If you cannot re-verify it, write `UNVERIFIED` in
 > > the sentence. **A permanent anchor in a rotating log is a fiction — and it is worse than no
 > > rule, because it reads as permission not to check.**
+> >
+> > **A citation inherited from a brief, a predecessor's notes, or another document is not
+> > evidence.** It is a claim with a file attached. On 2026-09-29 an audit of this very
+> > section found **8 PAST-EOF, 4 WRONG-LINE, 1 PHANTOM-STRING and only 8 VALID** — every
+> > failure was a wrong *pointer*, never a missing file.
+> >
+> > **Never report a zero without proving the instrument.** `rg` is not installed here, and
+> > `Select-String -AllMatches` returns an **empty `.Matches`** on a string that is genuinely
+> > present — a sweep using either reports "0 hits" for real evidence. Count line hits, never
+> > `.Matches.Count`. Count lines with `[System.IO.File]::ReadAllLines`, never
+> > `Measure-Object -Line` (it skips blank lines and under-counts).
 >
 > Two live hazards make this structural, not cosmetic:
 > - **The editor deletes backup logs mid-session.** On 29.09 all ten of the 23.x backups carrying
 >   the bake at `:2981` were removed, roughly one file per 90 s. A citation verified minutes ago
 >   can die unannounced.
-> - **The live log's line numbers MOVE** as the session grows. `NightWithGrandpa.log` is the best
->   *current* evidence, not a stable one.
+> - **`NightWithGrandpa.log` is truncated to a new session on every editor launch.** The
+>   instance this section used to cite (its `:3836`–`:3970` band) is **gone from disk** — no
+>   log on disk opens before `09/29/26 17:51:05`. The current instance is **3 631 lines**. The
+>   same filename cited two hours apart gives two different answers. It is the best *current*
+>   evidence, never a stable one. (Log-internal timestamps run ~5 h behind the `Log file open`
+>   stamp, so an in-log `12.51` is wall-clock ~17.51 — do not read the two as one clock.)
 >
-> The gameplay lines survive, and by luck of the rotation at the **identical line numbers**, in
-> **`Saved\Logs\NightWithGrandpa_2-backup-2026.09.28-11.10.03.log`** (10 424 lines, opens
-> `09/28/26 13:58:40`). `Saved\Logs\` holds **14** `.log` files. Full evidence:
-> `known-false-claims.md` §30.
+> ### ⛔ RETRACTED 2026-09-29 — the "DISCONNECTION" diagnosis
 >
-> ### The open navmesh problem is DISCONNECTION, not coverage and not the agent value
+> ~~"All three move requests log `threat_nav=on-mesh goal_nav=on-mesh … cause=both-on-navmesh-but-no-path`
+> (`NightWithGrandpa.log:3920`, `:3955`, `:3959`); the fix must target **navmesh island
+> disconnection**, a `TargetPoint` inside geometry, a `NavModifierVolume`, or a stale bake."~~
 >
-> ~~"Grandpa never leaves spawn … the sub-cause is `UNVERIFIED`; no `threat nav projection
-> FAILED` line exists."~~ **→ RETRACTED 2026-09-29. He projects. Both endpoints are on-mesh.**
+> **Three independent errors, each measured:**
+> 1. `both-on-navmesh-but-no-path` occurs **zero times in all 14 logs on disk.** It is a
+>    phantom string. The real line says **`cause=ok`**.
+> 2. Those line numbers are **past EOF** — the live log is 3 631 lines. The quoted projection
+>    text *is* real, but it lives at `NightWithGrandpa.log:3526`, not `:3907`, and there is
+>    **one** move-request line in the log, not three.
+> 3. **There is no disconnection.** `ISLANDS=1` with 840/840 adjacency links (§4). One island
+>    holds all 441 samples and contains the threat.
 >
-> A live PIE run produced the project's first real AI diagnostic. All three move requests say the
-> same thing — `NightWithGrandpa.log:3920`, `:3955`, `:3959`:
-> `threat_nav=on-mesh threat_nav_travel=0cm goal_nav=on-mesh goal_nav_travel=74cm probe=200cm
-> cause=both-on-navmesh-but-no-path`. The projection is separately **proven to work** at
-> `NightWithGrandpa.log:3907`: `projected=(53,-106,20) moved=1 rung=0 searched_extent=200cm
-> travelled=141cm`.
+> ### The real open defect: he does not move, and it is not navigation
 >
-> **The fix must target: navmesh island disconnection · a goal `TargetPoint` inside geometry that
-> the walkability filter rejects · an `ANavModifierVolume`/`NavArea_Null` carving the mesh · a
-> stale bake.** ⛔ **NOT the agent values** — 44/192 is correct and is baked in this very run
-> (`:3836`). Do not reopen §2.4 on the strength of a failure downstream of it.
+> `_staging\nav_island_report.txt` (13:46, editor **and** PIE worlds, both pathfinding
+> contexts) is the project's first genuine AI evidence, and it is healthy:
+> `GRID 21x21 step=600cm on-mesh=441/441 (100%)` · `GRID adjacency: 840 tried, 840 linked
+> (100%)` · `ISLANDS=1 sizes=[441]` · `island 0 … <== CONTAINS THREAT` ·
+> `agent_radius=44.0; agent_height=192.0` · every `FAILED_DEST` still returns `path=Y`.
 >
-> Both chases still time out — `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3335` / `:3342`,
-> `outcome=Timeout … threatState=Wander` — but he now moves 141 cm first, so the accurate sentence
-> is **"he moves and then stops"**, not "he never moves".
+> `_staging\nav_patrol_report.txt` (15:43, 90 s of PIE) is where it breaks:
+> `x range = 0.0 cm` · `y range = 0.0 cm` · `z range = 0.0 cm` · `max distance from start = 0 cm`
+> · **`VERDICT patrols=NO`**. The `pfc_dest` column cycles through ~25 distinct Wander
+> destinations while `loc` stays frozen at `(53.2, -106.4, 113.3)` to the tenth of a
+> centimetre. He is issuing and accepting path requests and not stepping.
 >
-> ⚠ **`UNVERIFIED` and unresolved: two measurements of this build disagree.** An editor-side sweep
-> running *later* the same day reports the park navmesh **empty** —
-> `_staging\round4_nav_logpython.txt:168` `L_ParkNight 100.0% 100.0% 0/44 0/44`, and `:163`
-> `The navmesh is still empty under the geometry, so the fix did not take.` That contradicts
-> `threat_nav=on-mesh`. **Settle which is right before changing anything**, and do not resolve it
-> by preferring the newer file. Detail: `known-false-claims.md` §28. The `snap_radius=200cm`
-> receipt is now **RESOLVED** — it exists, spelled `probe` / `searched_extent`; see §29.
+> Corroborating, same live run — `NightWithGrandpa.log:3540`:
+> `threat move request state=Wander result=RequestSuccessful dest=(-839,-1273,20) dist=1472cm
+> threat_nav=on-mesh threat_nav_travel=93cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm
+> cause=ok`; and `:3559` `GetSimulationTimeStep() - Max iterations 8 hit … movement 'Falling'`.
+> Note `loc z = 113.3` against a mesh floor of `z = 20` — **93.3 cm**, the same magnitude as
+> `threat_nav_travel=93cm`. A capsule suspended above its own navmesh that never falls and
+> never walks is the shape of the bug.
+>
+> **The fix must target that — not the agent values, not coverage, not islands.** Both chases
+> still time out at `outcome=Timeout … threatState=Wander`
+> (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3335` / `:3342`, both VALID this session).
+>
+> ⛔ **`round4_nav_logpython.txt` is STALE, not contradictory.** Its `0/44` at `:168` and
+> "the navmesh is still empty" at `:163` are accurate quotes of a file written at
+> **07:56:18** — 5 h 50 min before the 441-sample grid that refutes it, and its own `:189-191`
+> warns `>>> THIS RUN BAKED OVER WHATEVER GEOMETRY WAS ON DISK AT THIS MOMENT.`
+> It also measured 44 points on a rung ladder, a method that cannot see islands at all.
+> When two measurements disagree, compare the *method* before the number. Detail:
+> `known-false-claims.md` §28. Full evidence table:
+> `Research/ai_log_evidence_audit_2026-09-29.md`.
 
 
 ### 2.5 🔌 MCP tool contracts — five shapes that break the editor bridge
@@ -284,7 +325,7 @@ source and compiles; **only `Wander` has been observed at runtime** — the navm
 stops him after 141 cm) · Grandpa imported as a SkeletalMesh with 4 AnimSequences and `BP_Threat` ·
 his Idle animation demonstrably plays in PIE
 (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3304` `mode=1 live='…GN_Idle'`;
-also live at `NightWithGrandpa.log:3913`) · DLSS SR/RR
+also live at `NightWithGrandpa.log:3532`) · DLSS SR/RR
 and Reflex working · **all 4 levels exist**, `Content/` at **278** `.uasset` (135 Art, 61 audio,
 61 audio-lossy mirror, 21 `GN_Character`) · 49 synthesised SFX, 12 music cues, 44 voice lines on
 disk **and imported** · **PIE runs** and a full six-hour night completes to `OnNightSurvived` ·
@@ -296,14 +337,14 @@ disk **and imported** · **PIE runs** and a full six-hour night completes to `On
 |---|---|
 | Levels | **4 of 4 exist** — `L_ParkNight` 191 663 B, `L_FactoryNight` 342 988 B, `L_TowerNight` 109 063 B, `L_HomeDawn` 102 542 B. The real gap is **partially built**, not missing: Tower/Home lack an enclosing shell and the 39-slot material plan has never been run **cleanly**. Audit: `Research/level_reality_audit_2026-09-29.md` |
 | Park art | `UNVERIFIED` **in both directions.** The only artefact that settled "greybox" is 20 h stale; the actor roster is 12 days stale. Cite neither verdict |
-| Audio in `Content/` | ✅ **61 imported and PLAYING.** `Content\Audio\SFX\` 49 + `Content\Audio\Music\` 12, matching `registry=61 clips` (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3252`). **The per-beat gap is CLOSED**: beds start (`NightWithGrandpa.log:3934` `music bed clip='MUS_Chase_1' … started=1`), stingers play (`:3970` `stinger=STG_Win_Dawn@-3.0dB played=1`) and **voice lines play** (`:3939` / `:3952` `voice=EGNVoiceLineId::Grandpa01 played=1`). `no-UGNAudioDirector` is now **0** in the live log (it survives only in the 28.09 log, 9 hits). ⚠ `played=1` is the log's own claim — **a human has still not listened**; do not call audio "verified" on a log field alone |
+| Audio in `Content/` | ✅ **61 imported and PLAYING.** `Content\Audio\SFX\` 49 + `Content\Audio\Music\` 12, matching `registry=61 clips` (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3252`). **The per-beat gap is CLOSED**: beds start (`NightWithGrandpa.log:3569` `music bed clip='MUS_Chase_1' … started=1`), stingers play and **voice lines play** (`:3574` `voice=EGNVoiceLineId::Grandpa01 played=1`). `no-UGNAudioDirector` is now **0** in the live log (it survives only in the 28.09 log, 9 hits). ⚠ `played=1` is the log's own claim — **a human has still not listened**; do not call audio "verified" on a log field alone |
 | Audio in-engine | 7.1.4 is **impossible**, not "unconfigured" — `SPEAKER_Count = 8`, no height speakers |
 | Settings menu | Not built. Toggle scoreboard: 14 WORKS / 1 SILENTLY IGNORED / 4 NOT IMPLEMENTED |
 | Cutscenes / chases | **None exist.** Sequencer **can** author an event key with a payload in 5.8 — `add_event_trigger_section()` → `get_channels_by_type(MovieSceneScriptingEventChannel)` → `add_key()`. The gap is **our MCP bridge**, not the engine; payloads are strings-only from Python. `docs/topic/known-false-claims.md` §25 |
 | Trees in the park | None. Birch closed on existence and licence, blocked on retrieval (`HTTP 401`) |
-| Navmesh | **Agent values are authored and baked: 44/192** at `Config\DefaultEngine.ini:797-798`, bake confirmed by `agent radius 44.0` (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:2941`; the same line is live at `NightWithGrandpa.log:3836` — **never cite the live log by line number**, it rotates). **Open — and it is DISCONNECTION, not coverage, not the agent value, and not the projection:** all three move requests log `threat_nav=on-mesh goal_nav=on-mesh … cause=both-on-navmesh-but-no-path` (`NightWithGrandpa.log:3920`, `:3955`, `:3959`), and the projection **works** (`:3907` `moved=1 rung=0 searched_extent=200cm travelled=141cm`). He moves 141 cm and stops; both chases still time out at `outcome=Timeout … threatState=Wander`. Fix must target islands / `NavModifierVolume` / a `TargetPoint` inside geometry / a stale bake. ⚠ **A later editor-side sweep contradicts this** (`_staging\round4_nav_logpython.txt:168` `0/44` park) — **settle that first**; §2.4 and `known-false-claims.md` §28 |
+| Navmesh | ✅ **Agent values are authored AND baked: 44/192** at `Config\DefaultEngine.ini:817-818` (under the `NavigationSystemV1` header at `:772`; ⛔ **not** `:797-798`, which is a comment). Bake receipt: `Saved\Logs\NightWithGrandpa.log:3024` `LogNavigationDataBuild: Display: … agent radius 44.0.` — **never cite the live log by line number**, it rotates on every launch. **The navmesh itself is healthy and this is closed:** `_staging\nav_island_report.txt` (13:46) reports `on-mesh=441/441 (100%)`, `840/840` adjacency, `ISLANDS=1`, `agent_radius=44.0; agent_height=192.0`, every `FAILED_DEST path=Y`, in both the editor and PIE worlds. 🚧 **The open defect is NOT navigation:** `_staging\nav_patrol_report.txt` (15:43) shows 90 s of PIE with `max distance from start = 0 cm` and `VERDICT patrols=NO` — `pfc_dest` cycles ~25 Wander destinations while `loc` is frozen at `(53.2, -106.4, 113.3)`, ~93 cm above the mesh floor. Live run agrees: `NightWithGrandpa.log:3540` `cause=ok result=RequestSuccessful … threat_nav=on-mesh`, `:3559` `movement 'Falling'`. ⛔ The `cause=both-on-navmesh-but-no-path` diagnosis is **RETRACTED** — 0 hits in all 14 logs; so is `round4_nav_logpython.txt:168` `0/44`, which is **6 h stale** and self-invalidating at its own `:189-191`. §2.4 and `Research/ai_log_evidence_audit_2026-09-29.md` |
 | PhysicsAsset | 2 bodies on 24 bones; and `CharacterMesh` is `QueryOnly` so it cannot block the player anyway |
-| PIE | ✅ **Has run, and succeeded — twice.** 28.09 10:22, 7 PIE markers, `UEDPIE_0_L_ParkNight`, full night `event=OnNightSurvived` after 360.214 s (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3373`). **Re-verified 29.09 06:50**: markers at `NightWithGrandpa.log:3855-3861`, full night at `:3967` `night survived state=Win … night_hours=6.004 elapsed_s=360.246 event=OnNightSurvived`. "Has never run" is retracted — `known-false-claims.md` §12, §31 |
+| PIE | ✅ **Has run, and succeeded — twice.** 28.09 10:22, 7 PIE markers, `UEDPIE_0_L_ParkNight`, full night `event=OnNightSurvived` after 360.214 s (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3373`). **Re-verified 29.09 12:58**: full night at `NightWithGrandpa.log:3601` `night survived state=Win … night_hours=6.006 elapsed_s=360.330 event=OnNightSurvived`. "Has never run" is retracted — `known-false-claims.md` §12, §31 |
 | Tests | ✅ **52 `Result={Success}` / 0 fail** (`_staging\testrun_2026-09-29.log`, counted from that file's own `Test Completed` lines). `GNTerminal` 5/5, zero `LOG CAPTURE` |
 | GPU crashes | **15** crash bundles, each with a `.dmp`; the two `DEVICE_HUNG` dumps are decoded by nobody, but the decoder is installed — two commands, two minutes |
 | BSP builder brush | **Leave it alone.** `RepairDefaultBrush()` re-spawns the 256 cm cube on every world init and `SetNotForClientOrServer()` keeps it out of every cook. It is also named `Brush`, not `Brush_0`. `known-false-claims.md` §27 |

@@ -358,7 +358,15 @@ static void GNLogNavRequest(const AActor& Threat, EGNThreatState State,
 	// position, and writes one line. In particular it issues no request, sets no
 	// movement flag, and touches no floor tolerance.
 	FString DiagnosticText;
-	if (Result == EPathFollowingRequestResult::Failed)
+	// UNCONDITIONAL, AND THAT IS THE POINT. This block used to be gated on
+	// `if (Result == EPathFollowingRequestResult::Failed)`, which made the whole
+	// diagnostic structurally unreachable for this defect: the stall produced
+	// SUCCESSFUL requests, so the one field that would have named the cause -
+	// `capsule_bottom_z`, `bottom_vs_mesh`, `walkable`, `floor_normal_z` - could
+	// never be built or printed. A diagnostic that only fires on the failure it
+	// is meant to explain is not a diagnostic. It stays in its own scope because
+	// it declares a dozen locals whose names would otherwise leak into the log
+	// call below; only the gate is gone, not the structure.
 	{
 		// One pair of casts serves every read below. Threat is `const AActor&` and
 		// a free function, so nothing on ACharacter/APawn is reachable without
@@ -496,16 +504,27 @@ static void GNLogNavRequest(const AActor& Threat, EGNThreatState State,
 	}
 	else
 	{
-		UE_LOG(LogGNLog, Verbose,
+		// LOG, NOT VERBOSE, and it now carries the same diagnostic as the failure
+		// branch. Two changes, one reason. Verbose meant a healthy request printed
+		// nothing unless someone first raised the category by hand, so the default
+		// run produced exactly ONE move-request line for a whole six-hour night and
+		// looked like a machine that had stopped asking. And the stall this
+		// instrument exists to catch is a SUCCESSFUL request that moves nobody, so
+		// the failure branch would never have seen it even at Warning.
+		//
+		// A stationary agent is now the loudest thing in the log, which is
+		// correct: a predator that is not moving is the bug.
+		UE_LOG(LogGNLog, Log,
 			TEXT("[GNLog] threat move request state=%s result=%s dest=(%.0f,%.0f,%.0f) ")
 			TEXT("dist=%.0fcm accept=%.1fcm threat_nav=%s threat_nav_travel=%.0fcm ")
-			TEXT("goal_nav=%s goal_nav_travel=%.0fcm probe=%.0fcm cause=%s — %s%s"),
+			TEXT("goal_nav=%s goal_nav_travel=%.0fcm probe=%.0fcm cause=%s - %s%s%s"),
 			GNThreatStateName(State), GNPathRequestResultName(Result),
 			Destination.X, Destination.Y, Destination.Z,
 			FVector::Dist(ThreatLoc, Destination), AcceptanceRadius,
 			ThreatNavText, ThreatTravel, GoalNavText, GoalTravel, NavProbeExtent,
-			CauseName, CauseAdvice, FoldedText);
+			CauseName, CauseAdvice, FoldedText, *DiagnosticText);
 	}
+
 }
 
 
@@ -582,6 +601,52 @@ AGNThreat::AGNThreat()
 	GetCharacterMovement()->MaxWalkSpeed = WanderSpeed;
 	GetCharacterMovement()->bCanWalkOffLedges = false;
 	GetCharacterMovement()->JumpZVelocity = 0.0f;
+
+	// bAlwaysCheckFloor WAS TRIED HERE AND REVERTED. Recording it because the
+	// reasoning behind it was correct and the instrument that disproved it is
+	// still in this file.
+	//
+	// The stall is real and measured: the capsule settles with its bottom at
+	// z ~ 17.3 while the navmesh polygon is at z = 20, and the diagnostic below
+	// reports walkable=0 with floor_normal_z=-1.00 - a DOWNWARD-facing surface,
+	// i.e. the underside of something, not the ground he is standing on. The
+	// symptom of a character standing still on the ground while reporting
+	// MOVEMENT 'Falling' is exactly what CharacterMovement does when it never
+	// accepts a floor, and bAlwaysCheckFloor is documented as the remedy
+	// (CharacterMovementComponent.h:1040-1046).
+	//
+	// IT MADE THINGS STRICTLY WORSE, and this is measured, not inferred. With the
+	// flag set, a live PIE run had him fall out of the world: two samples four
+	// seconds apart read z = -133,236 cm and z = -154,570 cm, a 21,333 cm drop in
+	// four seconds and still accelerating, with the world-bounds check never
+	// destroying him. Telporting him to genuinely open park - the same column the
+	// player character stands on all night, with only SM_Ground_Park beneath, at
+	// the correct standing height of 104 cm for a 96 cm half-capsule on that
+	// mesh's z = 7.1 top - did not help: he was at z = -1,229 cm one second later
+	// and z = -54,562 cm twelve seconds later. The player stood motionless at
+	// z = 101.28 cm on that identical mesh throughout.
+	//
+	// So forcing the floor check is not the fix; it is a second, louder defect.
+	// The pre-existing behaviour was bad but CONTAINED - stuck in place at
+	// z = 113.3, never leaving the level (nav_patrol_report.txt) - and falling
+	// out of the world is strictly worse than not moving, because the antagonist
+	// is then gone from the night entirely.
+	//
+	// WHAT IS ACTUALLY WRONG, as far as it is now measured:
+	//   * BP_Threat_C_0 is placed at the park origin, and (53,-106) sits UNDER
+	//     both SM_Gazebo (world footprint +-395 cm, z 0..506) and SM_Carousel
+	//     (+-387 cm, z 0..540). The player's column at (2100,-2100) has exactly
+	//     ONE actor under it: SM_Ground_Park, top face z = 7.1 cm.
+	//   * The navmesh is baked at z = 20 across the whole island while
+	//     SM_Ground_Park's collision top is z = 7.1 cm. That 12.9 cm
+	//     disagreement is between the Recast polygon and the surface the capsule
+	//     actually stands on, and it is the number to explain next.
+	//   * He is not the only thing at that column; nothing else is standing
+	//     there, which is why only he is affected.
+	//
+	// The fix belongs to the spawn placement and to that Z disagreement, not to
+	// a movement flag. The diagnostic above stays, because without it every one
+	// of these facts was invisible.
 
 	AIControllerClass = AAIController::StaticClass();
 	AutoPossessPlayer = EAutoReceiveInput::Disabled;

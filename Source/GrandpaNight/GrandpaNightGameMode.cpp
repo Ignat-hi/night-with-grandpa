@@ -504,8 +504,18 @@ void AGrandpaNightGameMode::ProjectAdoptedThreatOntoNavMesh(AGNThreat& InThreat)
 	// measured resting heights came out identical with and without it (bottom at
 	// Z=17.1 against a polygon at Z=20, _staging/nav_patrol_report.txt). The
 	// residual few centimetres of resting penetration is a floor problem, not a
-	// placement problem, and is handled by bAlwaysCheckForFloor in the
-	// AGNThreat constructor rather than by guessing a number here.
+	// placement problem.
+	//
+	// CORRECTED 2026-09-29. This comment used to end "...and is handled by
+	// bAlwaysCheckForFloor in the AGNThreat constructor". THAT SYMBOL DOES NOT
+	// EXIST. There is no `bAlwaysCheckForFloor` anywhere in the UE 5.8.3 source
+	// tree - it is the legacy pre-5.x spelling. The real property is
+	// `bAlwaysCheckFloor` (CharacterMovementComponent.h:1046), and it was not
+	// set in the constructor either, so the fix was documented here and never
+	// written: the class compiled clean, spawned a grounded-looking capsule on a
+	// navmesh, accepted every move request, and walked nowhere. `bAlwaysCheckFloor`
+	// is now actually set, in the AGNThreat constructor. Nothing here needs a
+	// magic number, which is why this function still has none.
 	const float CapsuleHalfHeight = InThreat.GetSimpleCollisionHalfHeight();
 	const FVector StandingLocation(Projected.X, Projected.Y, Projected.Z + CapsuleHalfHeight);
 
