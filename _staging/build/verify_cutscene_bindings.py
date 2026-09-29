@@ -47,15 +47,26 @@ def main():
             if bname and "Cam" in str(bname):
                 bid = bidval
 
-        # is there a camera cut track, and what is its CameraBindingID?
+        # Sections are read OFF THE TRACK, not off MovieSceneSequenceExtensions:
+        # author_cutscenes.py:1271 already uses `t.get_sections()`, and the
+        # extensions class has no get_sections at all (AttributeError, measured).
         try:
             for t in EXT.get_tracks(seq):
-                print("                 track %s" % (type(t).__name__,))
-                for s in EXT.get_sections(t):
+                tname = type(t).__name__
+                print("                 track %s" % tname)
+                try:
+                    secs = t.get_sections()
+                except Exception as e:
+                    print("                   get_sections raised %s: %s" % (type(e).__name__, str(e)[:60]))
+                    continue
+                for s in secs:
                     try:
                         cid = s.get_editor_property("camera_binding_id")
-                        print("                   camera_binding_id=%s" % (str(cid)[:50],))
+                        print("                   section %s camera_binding_id=%s"
+                              % (type(s).__name__, str(cid)[:44]))
                     except Exception:
+                        # An event-track section has no camera_binding_id at all,
+                        # which is expected and not a failure.
                         pass
         except Exception as e:
             print("                 (track walk raised %s: %s)" % (type(e).__name__, str(e)[:70]))
