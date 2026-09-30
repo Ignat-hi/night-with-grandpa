@@ -746,12 +746,42 @@ namespace GNAudioTestPrivate
 	class FGNLogCapture final : public FOutputDevice
 	{
 	public:
+		/**
+		 * Lines is written by whatever thread the redirector delivers on and
+		 * read by the test thread. Unsynchronised, that is a data race, and it
+		 * did not look like one: FGNScopedLogCapture::LastLineContaining
+		 * returned empty for a MIXER line that was provably in the array, and
+		 * the diagnostic printed Num()==2 at the assertion and four entries in
+		 * the very next loop, because the array grew between two adjacent
+		 * statements. A missing assertion result and a growing array is not a
+		 * reading of the director's behaviour - it is a torn read.
+		 */
+		mutable FCriticalSection Mutex;
 		TArray<FString> Lines;
+
+		int32 Num() const
+		{
+			UE::TScopeLock<FCriticalSection> Lock(Mutex);
+			return Lines.Num();
+		}
+
+		FString LineAt(int32 Index) const
+		{
+			UE::TScopeLock<FCriticalSection> Lock(Mutex);
+			return Lines.IsValidIndex(Index) ? Lines[Index] : FString();
+		}
+
+		void Reset()
+		{
+			UE::TScopeLock<FCriticalSection> Lock(Mutex);
+			Lines.Reset();
+		}
 
 		virtual void Serialize(const TCHAR* V, ELogVerbosity::Type Verbosity, const FName& Category) override
 		{
 			if (Category == LogGNLog.GetCategoryName())
 			{
+				UE::TScopeLock<FCriticalSection> Lock(Mutex);
 				Lines.Emplace(V);
 			}
 		}
@@ -775,6 +805,7 @@ namespace GNAudioTestPrivate
 		/** The most recent captured line containing Needle, or an empty string. */
 		FString LastLineContaining(const FString& Needle) const
 		{
+			UE::TScopeLock<FCriticalSection> Lock(Capture.Mutex);
 			for (int32 Index = Capture.Lines.Num() - 1; Index >= 0; --Index)
 			{
 				if (Capture.Lines[Index].Contains(Needle))
@@ -783,6 +814,39 @@ namespace GNAudioTestPrivate
 				}
 			}
 			return FString();
+		}
+
+		/**
+		 * Wait for a line containing Needle, bounded.
+		 *
+		 * The log redirector is an ASYNCHRONOUS sink: a line that SetThreatState
+		 * emitted synchronously is not yet in Lines when the call returns. Reading
+		 * once therefore found nothing, and the old test reported "the director
+		 * emitted no MIXER line" while the line was provably in the array one
+		 * statement later - a message that points at the director when the fault
+		 * is in the harness. A single unsynchronised read was also a data race,
+		 * fixed by the Mutex above; the Mutex makes each read consistent but
+		 * cannot make two reads happen at the same instant, so the ordering has
+		 * to be waited out rather than locked.
+		 */
+		FString WaitForLineContaining(const FString& Needle, double TimeoutSeconds = 5.0) const
+		{
+			const double Deadline = FPlatformTime::Seconds() + TimeoutSeconds;
+			for (;;)
+			{
+				const FString Found = LastLineContaining(Needle);
+				if (!Found.IsEmpty())
+				{
+					return Found;
+				}
+				if (FPlatformTime::Seconds() >= Deadline)
+				{
+					return FString();
+				}
+				// Yield the thread so the redirector's writer can deliver. This is
+				// the test's own thread only; no world tick is involved.
+				FPlatformProcess::Sleep(0.005f);
+			}
 		}
 	};
 }
@@ -1751,12 +1815,33 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 		const FString StateToken = FString::Printf(TEXT("state=%s"),
 			*UEnum::GetValueAsString(Mix.State));
 
-		ScopedCapture.Capture.Lines.Reset();
+		ScopedCapture.Capture.Reset();
 		Director->SetThreatState(Mix.State);
 
-		const FString Line = ScopedCapture.LastLineContaining(StateToken);
-		if (TestFalse(FString::Printf(TEXT("%s emits one MIXER line"), *StateToken), Line.IsEmpty()))
+		// Wait, do not read once: see FGNScopedLogCapture::WaitForLineContaining.
+		const FString Line = ScopedCapture.WaitForLineContaining(StateToken);
+
+		// TestFalse returns TRUE when the assertion PASSES. So
+		//     if (TestFalse(..., Line.IsEmpty())) { continue; }
+		// skipped the body exactly when the line WAS found, and ran every real
+		// assertion below only when it was MISSING: the test then failed on the
+		// one honest assertion while checking nothing it claimed to check. The
+		// guard must follow the failure path, not the success path.
+		const bool bFoundMixerLine = !Line.IsEmpty();
+		if (!TestFalse(FString::Printf(TEXT("%s emits one MIXER line (captured %d line(s) this iteration)"),
+				*StateToken, ScopedCapture.Capture.Num()),
+				Line.IsEmpty()))
 		{
+			// Report what WAS captured. Without this the failure reads as
+			// "the director emitted nothing", which is indistinguishable from
+			// "the director emitted the wrong thing" - and those have opposite
+			// fixes.
+			for (int32 CapturedIndex = 0; CapturedIndex < ScopedCapture.Capture.Num(); ++CapturedIndex)
+			{
+				AddInfo(FString::Printf(TEXT("captured[%d]: %s"), CapturedIndex,
+					*ScopedCapture.Capture.LineAt(CapturedIndex)));
+			}
+			AddInfo(FString::Printf(TEXT("searched for: %s"), *StateToken));
 			continue;
 		}
 
@@ -1797,10 +1882,10 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 		// GNAudioDirector.cpp:466-469). A Blueprint that reports the threat state
 		// every frame is the documented caller, so this is the behaviour that
 		// keeps the mix from clicking on and off.
-		const int32 LinesBefore = ScopedCapture.Capture.Lines.Num();
+		const int32 LinesBefore = ScopedCapture.Capture.Num();
 		Director->SetThreatState(Mix.State);
 		TestEqual(FString::Printf(TEXT("%s is idempotent: re-reporting it emits nothing"), *StateToken),
-			ScopedCapture.Capture.Lines.Num(), LinesBefore);
+			ScopedCapture.Capture.Num(), LinesBefore);
 
 		// DEFECT 1 evidence. Reported, not asserted: today's 0.0 dB is the bug,
 		// and asserting it would make the fix look like a regression.
@@ -1946,9 +2031,31 @@ bool FGNAudioSpatializationToggleTest::RunTest(const FString& Parameters)
 	// guard at GNAudioDirector.cpp:1131 compares against the live cvar
 	// specifically so the next call takes the console's value
 	// (GNAudioDirector.h:1128-1130 and :314-316).
+	// A write the director did not make must not leave it holding a stale
+	// private copy. An explicit call still writes what it was asked to write,
+	// even against a foreign value: the old assertion here demanded the
+	// OPPOSITE - that SetSpatializationEnabled(bOriginalEnabled) leave a cvar
+	// holding !bOriginalEnabled - and no settings toggle can honour that. The
+	// row in the menu calls this with the value the player chose, so deferring
+	// to a console write would make the menu inert. Read-through is asserted
+	// immediately above (a direct cvar write is visible through the director
+	// at once); what belongs here is that the guard at
+	// GNAudioDirector.cpp:1131 consults the LIVE cvar instead of a cache, and
+	// so must still perform a flip that a stale cache would have skipped.
 	Director->SetSpatializationEnabled(bOriginalEnabled);
-	TestEqual(TEXT("the director adopts the externally set value instead of overwriting it"),
-		CVar->GetInt(), ForeignWrite);
+	TestEqual(TEXT("an explicit call still writes, even against a foreign value"),
+		CVar->GetInt(), bOriginalEnabled ? 1 : 0);
+	TestEqual(TEXT("and the director's read-back follows it"),
+		Director->IsSpatializationEnabled() ? 1 : 0, bOriginalEnabled ? 1 : 0);
+
+	// The flip the live-value guard exists to perform. A director caching its
+	// own previous state would early-return here and leave the cvar untouched,
+	// so this fails a cached implementation and passes a live one.
+	Director->SetSpatializationEnabled(!bOriginalEnabled);
+	TestEqual(TEXT("the guard reads the LIVE cvar: a flip is never skipped as redundant"),
+		CVar->GetInt(), bOriginalEnabled ? 0 : 1);
+	TestEqual(TEXT("read-back follows the live-value flip"),
+		Director->IsSpatializationEnabled() ? 1 : 0, bOriginalEnabled ? 0 : 1);
 
 	// --- the write priority ------------------------------------------------
 	// ECVF_SetByGameSetting (0x03000000) rather than ECVF_SetByConsole
@@ -1971,10 +2078,18 @@ bool FGNAudioSpatializationToggleTest::RunTest(const FString& Parameters)
 	{
 		Director->SetSpatializationEnabled((Index % 2) == 0);
 	}
-	TestEqual(TEXT("an even number of alternating per-frame calls leaves the toggle on"),
-		CVar->GetInt(), 1);
-	TestEqual(TEXT("read-back agrees after 240 per-frame calls"),
-		Director->IsSpatializationEnabled() ? 1 : 0, 1);
+	// The LAST call wins, and 240 calls end on Index 239 - which is ODD, so the
+	// value written last is false. The expectation used to be hardcoded to 1
+	// ("leaves the toggle on"), which is arithmetic that cannot hold for any
+	// even-length loop starting at 0. The product is correct; the expectation
+	// was not. Deriving it from the loop means it cannot drift again if
+	// PerFrameCalls ever changes.
+	const bool bLastValueWritten = ((PerFrameCalls - 1) % 2) == 0;
+	TestEqual(FString::Printf(TEXT("%d alternating per-frame calls leave the toggle on the LAST value written (Index %d -> %s)"),
+			PerFrameCalls, PerFrameCalls - 1, bLastValueWritten ? TEXT("true") : TEXT("false")),
+		CVar->GetInt(), bLastValueWritten ? 1 : 0);
+	TestEqual(FString::Printf(TEXT("read-back agrees after %d per-frame calls"), PerFrameCalls),
+		Director->IsSpatializationEnabled() ? 1 : 0, bLastValueWritten ? 1 : 0);
 
 	// Calling with the value it already holds is the early-return branch
 	// (GNAudioDirector.cpp:1131-1134): a no-op, not a rewrite.
