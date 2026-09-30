@@ -810,9 +810,21 @@ def stage_import(unreal, rows):
             continue
         try:
             if not eal.save_asset(final, only_if_is_dirty=False):
-                warn("%s: save_asset returned False" % slug)
+                # A FAILED SAVE IS NOT A WARNING.  It was one, and that is the whole
+                # defect this lane was called to fix: stage_place then wrote actors whose
+                # StaticMesh pointed at a package that was never written to disk, the
+                # level saved, and the level shipped 74 props that render as nothing.
+                # The map and the asset are separate packages, so the level saves
+                # cleanly while the mesh does not exist -- which is why nothing in the
+                # old run's own output ever said "missing".  A count of placed actors
+                # cannot see it; only the existence check in stage_verify_placed can.
+                fail("%s: save_asset(%s) returned False -- the mesh is NOT on disk and "
+                     "must not be placed or referenced" % (slug, final))
+                continue
         except Exception as exc:                        # noqa: BLE001
-            warn("%s: save_asset raised %s" % (slug, exc))
+            fail("%s: save_asset raised %s: %s -- the mesh is NOT on disk"
+                 % (slug, type(exc).__name__, exc))
+            continue
 
         # --- RE-READ at the final name.  A difference is a stale read. ---
         e2, why2 = mesh_extents_cm(unreal, unreal.load_asset(final))
@@ -1148,7 +1160,17 @@ def _spawn(unreal, sub, cls, label, loc, rot, scale, mesh_path=None):
         comp = a.get_editor_property("static_mesh_component")
         if comp is None:
             return "NO-COMPONENT", a
-        comp.set_static_mesh(unreal.load_asset(mesh_path))
+        # The load is checked.  `set_static_mesh(unreal.load_asset(p))` with an
+        # unchecked load is the silent-no-geometry path: if the load returns None the
+        # component is handed a null mesh, the actor is a valid StaticMeshActor in a
+        # valid world, the placement count goes UP, and the level shows nothing.  The
+        # only thing that catches it is refusing to report a mesh that is not there.
+        asset = unreal.load_asset(mesh_path)
+        if asset is None:
+            return "MESH-NOT-LOADED", a
+        comp.set_static_mesh(asset)
+        if comp.get_editor_property("static_mesh") is None:
+            return "MESH-NOT-SET", a
     return "NEW", a
 
 
@@ -1331,6 +1353,82 @@ def stage_place(unreal, made, A):
         % byslug.get("hanging_industrial_lamp", 0))
     return {"placed": placed, "exists": exists, "labels": labels,
             "lamps": byslug.get("hanging_industrial_lamp", 0)}
+
+
+def stage_verify_placed(unreal, labels=None):
+    """THE GATE.  Walk the level and prove every placed prop has a mesh that EXISTS.
+
+    This exists because the project's oldest bug is a report that says "74 actors
+    placed" over a level where nothing renders, and the reason it survived four
+    attempts is that every previous gate read a COUNT:
+
+        len(made)      -- assets imported        (an import can fail to save)
+        placed + exists-- actors in the world    (an actor can hold a null mesh)
+
+    Both counts go UP while the level shows nothing, because the level package and
+    the mesh package are saved independently: the map saves cleanly while the mesh
+    it points at was never written.  So the only gate that can see this one is the
+    one that re-reads the actors and asks the filesystem whether their mesh exists.
+
+    `EditorAssetLibrary.does_asset_exist` is the check, and the FName is read off
+    the live component rather than off the label, because the label says what the
+    author wanted and the component says what is actually there.
+
+    Returns (ok, detail_lines).
+    """
+    say("")
+    say("=" * 78)
+    say("STAGE 3b  THE EXISTENCE GATE  --  every placed prop's mesh must be on disk")
+    say("=" * 78)
+    eal = unreal.EditorAssetLibrary
+    want = set(labels or [])
+    checked = missing = nomesh = 0
+    meshes = {}
+    for a in unreal.get_editor_subsystem(
+            unreal.EditorActorSubsystem).get_all_level_actors():
+        if a.get_class().get_name() != "StaticMeshActor":
+            continue
+        lab = a.get_actor_label()
+        if not lab.startswith(LABEL_PRE):
+            continue
+        comp = a.get_editor_property("static_mesh_component")
+        mesh = comp.get_editor_property("static_mesh") if comp else None
+        if mesh is None:
+            nomesh += 1
+            fail("%s: the actor is a StaticMeshActor with NO StaticMesh -- it renders "
+                 "as nothing" % lab)
+            continue
+        path = mesh.get_path_name()
+        meshes[path] = meshes.get(path, 0) + 1
+        if not eal.does_asset_exist(path):
+            missing += 1
+            fail("%s: references %s, which does NOT exist on disk -- this is exactly "
+                 "the 'placed but invisible' defect" % (lab, path))
+            continue
+        checked += 1
+    say("  AAA_* actors walked               : %d" % (checked + missing + nomesh))
+    say("  with a mesh that EXISTS on disk   : %d" % checked)
+    say("  with a mesh that does NOT exist   : %d" % missing)
+    say("  with no mesh at all               : %d" % nomesh)
+    say("  distinct mesh packages used       : %d" % len(meshes))
+    for p in sorted(meshes):
+        say("     %-58s x%d" % (p, meshes[p]))
+    if want:
+        present = set()
+        for a in unreal.get_editor_subsystem(
+                unreal.EditorActorSubsystem).get_all_level_actors():
+            if a.get_class().get_name() == "StaticMeshActor":
+                present.add(a.get_actor_label())
+        absent = sorted(want - present)
+        say("  labels this run intended to place : %d, present in the world: %d"
+            % (len(want), len(want) - len(absent)))
+        for lab in absent:
+            fail("%s: intended by this run's plan but ABSENT from the world" % lab)
+    ok = (missing == 0 and nomesh == 0)
+    say("")
+    say("  VERDICT: %s" % ("every placed prop's mesh is on disk" if ok else
+                           "AT LEAST ONE PLACED PROP IS INVISIBLE -- DO NOT REPORT PASS"))
+    return ok
 
 
 def light_component(unreal, actor):
@@ -1670,7 +1768,12 @@ def engine_main():
                                        "walls": [], "columns": [], "barrels": [],
                                        "facade": [], "ceiling": []}
     P = _guarded("stage_place", stage_place, unreal, made, A) or {"placed": 0,
-                                                                  "labels": []}
+                                                                   "labels": []}
+    # THE GATE RUNS BEFORE THE SAVE, so a level that would ship invisible props is
+    # never written.  It is also independent of P's counters on purpose: P counts,
+    # this one reads the actors and asks the filesystem.
+    gate_ok = _guarded("stage_verify_placed", stage_verify_placed, unreal,
+                       P.get("labels") or [])
     _guarded("stage_lights", stage_lights, unreal, A, P)
 
     # ---- THE LOUD GATE.  A run that places 0 must not report a partial pass.
@@ -1682,6 +1785,12 @@ def engine_main():
     say("  assets imported and verified : %d of %d" % (len(made), len(rows)))
     say("  actors placed / present      : %d / %d" % (P.get("placed", 0), n_place))
     say("  factory mesh slots all correct   : %s" % fixed)
+    say("  EXISTENCE GATE (meshes on disk)   : %s" % gate_ok)
+    if not gate_ok:
+        fail("ASSERTION: the existence gate did not pass, so at least one placed actor "
+             "has no mesh on disk.  The level is saved below for inspection but this "
+             "run must NOT be reported as a pass -- an actor whose mesh is not on disk "
+             "renders as nothing, and that is the defect, not a count of actors.")
     if MEASURED_VS_DECLARED:
         say("")
         say("  MEASURED vs DECLARED  -- %d manifest rows corrected by measurement."
