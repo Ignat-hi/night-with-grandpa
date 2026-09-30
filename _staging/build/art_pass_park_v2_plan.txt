@@ -1,0 +1,364 @@
+==============================================================================
+PREFLIGHT -- art_pass_park_v2.py -- no engine, no .umap touched
+==============================================================================
+
+--- SCALE ARITHMETIC, FAMILY A: authored in METRES, actor scale 100 ---
+  These four are NEVER touched by v2. The arithmetic is printed so the
+  rule is auditable, not so it can be recomputed and re-applied.
+    SM_Ground_Park_Geo   local    120.0 x    120.0 x    0.2 cm  x 100.0  =     12000 x    12000 x     20 cm  =  120.0 x 120.0 x  0.2 m
+    SM_ParkWall          local      8.1 x      0.8 x    2.2 cm  x 100.0  =       810 x       80 x    220 cm  =    8.1 x   0.8 x  2.2 m
+    SM_Gazebo            local      7.9 x      7.9 x    5.1 cm  x 100.0  =       790 x      790 x    510 cm  =    7.9 x   7.9 x  5.1 m
+    SM_Carousel          local      7.7 x      7.7 x    5.4 cm  x 100.0  =       770 x      770 x    540 cm  =    7.7 x   7.7 x  5.4 m
+    -> 1 UE unit = 1 cm. 120 m park floor. 8.1 m wall run. Do not normalise these to 1.
+
+--- SCALE ARITHMETIC, FAMILY B: import scale 1.0, actor scale DERIVED ---
+    import scale handed to AssetImportTask = 1.0  (NOT 100)
+    actor_scale = target_cm / imported_size_cm[axis]
+    key                        tgt  axis  nominal -> scale  verdict
+    bark_debris_01              18     z      100    0.180       ok
+    boulder_01                 110     z      100    1.100       ok
+    dead_tree_trunk            380     x      100    3.800       ok
+    dead_tree_trunk_02         520     z      100    5.200       ok
+    fir_sapling                900     z      100    9.000       ok
+    fire_hydrant                85     z      100    0.850       ok
+    grass_bermuda_01            40     z      100    0.400       ok
+    grass_medium_02             45     z      100    0.450       ok
+    island_tree_02             900     z      100    9.000       ok
+    metal_trash_can             95     z      100    0.950       ok
+    modular_chainlink_fence     200     z      100    2.000       ok
+    modular_street_seating      85     z      100    0.850       ok
+    moss_01                     12     z      100    0.120       ok
+    outdoor_table_chair_set_01      75     z      100    0.750       ok
+    painted_wooden_bench        90     z      100    0.900       ok
+    periwinkle_plant            25     z      100    0.250       ok
+    planter_box_01              55     z      100    0.550       ok
+    planter_box_02              60     z      100    0.600       ok
+    planter_box_03              50     z      100    0.500       ok
+    planter_pot_clay            45     z      100    0.450       ok
+    quiver_tree_01             750     z      100    7.500       ok
+    quiver_tree_02             620     z      100    6.200       ok
+    rock_07                     55     z      100    0.550       ok
+    rock_09                     40     z      100    0.400       ok
+    rock_moss_set_01            45     z      100    0.450       ok
+    shrub_01                    95     z      100    0.950       ok
+    shrub_02                    70     z      100    0.700       ok
+    shrub_03                   130     z      100    1.300       ok
+    shrub_04                    85     z      100    0.850       ok
+    stone_01                    14     z      100    0.140       ok
+    street_lamp_01             700     z      100    7.000       ok
+    street_lamp_02             450     z      100    4.500       ok
+    water_manhole_cover          4     z      100    0.040       ok
+    weed_plant_02               60     z      100    0.600       ok
+    wooden_picnic_table         75     z      100    0.750       ok
+    axis='x' means the target is a LENGTH, not a height. It exists
+    because v1 MEASURED dead_tree_trunk at size_cm [305.1, 27.8, 29.0]
+    -- long in X, flat in Z -- so it is a FALLEN LOG, and a Z-extent
+    auto-scale on it would have produced a 65 m log. v1 worked around
+    that with a hand-typed EXPLICIT_SCALE; v2 derives it from the right
+    axis instead. dead_tree_trunk_02 has axis='z' because NOBODY HAS
+    MEASURED IT. That is UNVERIFIED, not an assumption, and _place()
+    prints a NOTE at apply time if its bounds come out long in X.
+    NOTE the derived scales above are computed from the LABELLED
+    NOMINAL_IMPORT_H, which exists only so this table can be printed
+    without an engine. At apply time get_bounds() supplies the real
+    Z size and THESE NUMBERS ARE DISCARDED. Nothing downstream reads
+    them. The ASSERTION that matters is the >= 10 rejection above.
+
+--- NAVMESH SAFETY ---
+  Authored agent radius 44 cm (Config NavigationSystemV1 SupportedAgents).
+  Rule: the CLEAR GAP between any two solid obstacles must be >= 2 x 44
+  = 88 cm or the bake routes around the pair and the path can be cut.
+  OVERLAP_MARGIN_CM is 90 cm, so every accepted pair already satisfies
+  it. What is checked HERE is the other half: a single footprint whose
+  own radius is at or above the agent radius leaves no gap at all.
+    fir_sapling        collision footprint    40 cm  clear
+    quiver_tree_01     collision footprint    40 cm  clear
+    quiver_tree_02     collision footprint    35 cm  clear
+    island_tree_02     collision footprint    35 cm  clear
+    passage-forming placements: 52, of which over the limit: 0
+    passable (walked through on purpose): 88   furniture (walked around): 48
+    smallest clear gap between two non-passable placements: 90 cm
+
+--- WALK CORRIDORS (half-width 90 cm, must be unobstructed) ---
+    playerstart_to_gate  length  2305 cm  tightest: AAA_Seat_04_25 at 119 cm clear
+    gate_to_plaza        length  1150 cm  tightest: AAA_Planter_08_31 at 154 cm clear
+    plaza_to_north       length  1310 cm  tightest: AAA_Dead_05_13 at 136 cm clear
+    plaza_to_west        length  1610 cm  tightest: AAA_TableSet_03_13 at 180 cm clear
+    plaza_to_east        length  1610 cm  tightest: AAA_Planter_08_31 at 175 cm clear
+    corridor intrusions: 0
+
+--- PLACEMENT COUNTS ---
+    canopy       15
+    cover        52
+    dead          8
+    fence         6
+    litter        6
+    path         14
+    planter       8
+    rock          3
+    seating      15
+    shrub        30
+    specimen      8
+    treeline     23
+    TOTAL       188  (ceiling 400)
+
+--- OVERLAP BUDGET (collision footprints, margin 90 cm) ---
+    The required clearance is PER PAIR: 90 cm normally, 25 cm when
+    either member is PASSABLE. Ground cover, litter and low shrubs are
+    supposed to grow into and through each other; that IS the look.
+    This uses pair_margin(), the SAME function build_plan() uses.
+    pairs checked        : 17578 of 17578
+    clearance violations : 0
+    of those, involving a passage-forming object: 0
+
+--- CONTAINMENT ---
+    walled park inner rect  X[-1760..1760] Y[-1110..1460] cm
+    tree line              X[-1460..1460] Y[-810..1160] cm
+    ground mesh            X[-6000..6000] Y[-6000..6000] cm  (120 m)
+    placements off the ground mesh: 0
+    placements in the threat spawn keep-out: 0
+
+--- SOURCE FILES ---
+    bark_debris_01           bark_debris_01_1k.fbx                  6057900 B
+    boulder_01               boulder_01_1k.fbx                      6482860 B
+    dead_tree_trunk          dead_tree_trunk_1k.fbx                 7165036 B
+    dead_tree_trunk_02       dead_tree_trunk_02_1k.fbx              6606028 B
+    fir_sapling              fir_sapling_1k.fbx                    19037468 B
+    fire_hydrant             fire_hydrant_1k.fbx                    2678108 B
+    grass_bermuda_01         grass_bermuda_01_1k.fbx                 107212 B
+    grass_medium_02          grass_medium_02_1k.fbx                  313740 B
+    island_tree_02           island_tree_02_1k.fbx                 32258924 B
+    metal_trash_can          metal_trash_can_1k.fbx                  431724 B
+    modular_chainlink_fence  modular_chainlink_fence_1k.fbx         2210012 B
+    modular_street_seating   modular_street_seating_1k.fbx           842380 B
+    moss_01                  moss_01_1k.fbx                           51484 B
+    outdoor_table_chair_set_01 outdoor_table_chair_set_01_1k.fbx       342172 B
+    painted_wooden_bench     painted_wooden_bench_1k.fbx              44844 B
+    periwinkle_plant         periwinkle_plant_1k.fbx                1170860 B
+    planter_box_01           planter_box_01_1k.fbx                   294636 B
+    planter_box_02           planter_box_02_1k.fbx                   387964 B
+    planter_box_03           planter_box_03_1k.fbx                   455164 B
+    planter_pot_clay         planter_pot_clay_1k.fbx                 130252 B
+    quiver_tree_01           quiver_tree_01_1k.fbx                  4859020 B
+    quiver_tree_02           quiver_tree_02_1k.fbx                  2601532 B
+    rock_07                  rock_07_1k.fbx                         1160220 B
+    rock_09                  rock_09_1k.fbx                          890732 B
+    rock_moss_set_01         rock_moss_set_01_1k.fbx                2652988 B
+    shrub_01                 shrub_01_1k.fbx                        4655340 B
+    shrub_02                 shrub_02_1k.fbx                         832300 B
+    shrub_03                 shrub_03_1k.fbx                         290956 B
+    shrub_04                 shrub_04_1k.fbx                         852540 B
+    stone_01                 stone_01_1k.fbx                        3138300 B
+    street_lamp_01           street_lamp_01_1k.fbx                   941804 B
+    street_lamp_02           street_lamp_02_1k.fbx                   600844 B
+    water_manhole_cover      water_manhole_cover_1k.fbx              201180 B
+    weed_plant_02            weed_plant_02_1k.fbx                    377244 B
+    wooden_picnic_table      wooden_picnic_table_1k.fbx              338956 B
+
+--- PROTECTED STATE (v2 asserts survival, never writes) ---
+    NavMeshBoundsVolume_0
+    RecastNavMesh-Default
+    BP_Threat_C_0
+    SM_Ground_Park_Geo
+    SM_Gazebo
+    SM_Carousel
+    PlayerStart_0
+    TargetPoint_0
+    write scope : /Game/Art/Park   (and /Game/GrandpaNight/Maps/L_ParkNight only)
+    tag for idempotency: AAA_park_v2   (v1 used AAA_park; REMOVE_V1=False)
+
+==============================================================================
+PREFLIGHT PASSED -- 0 assertions failed. 188 placements, engine-free.
+==============================================================================
+
+--- PLACEMENT TABLE ---
+actor                  kind        mesh (dest)                x       y    yaw   tgt_h    fr  why
+-------------------------------------------------------------------------------------------------
+AAA_Canopy_01          canopy      SM_ParkTree_Broad    -1460.0  -481.7  227.5     750    40  west_run: period conifer planting just inside the wall face, whi
+AAA_Canopy_02          canopy      SM_ParkTree_Decid    -1460.0   175.0  365.0     900    35  west_run: period conifer planting just inside the wall face, whi
+AAA_Canopy_03          canopy      SM_ParkTree_Broad2   -1460.0   831.7  142.5     620    35  west_run: period conifer planting just inside the wall face, whi
+AAA_Canopy_04          canopy      SM_ParkFir            1460.0  -481.7  280.0     900    40  east_run: period conifer planting just inside the wall face, whi
+AAA_Canopy_05          canopy      SM_ParkFir            1460.0   175.0  417.5     900    40  east_run: period conifer planting just inside the wall face, whi
+AAA_Canopy_06          canopy      SM_ParkTree_Broad     1460.0   831.7  195.0     750    40  east_run: period conifer planting just inside the wall face, whi
+AAA_Canopy_07          canopy      SM_ParkTree_Decid    -1168.0  1160.0  242.5     900    35  north_run: period conifer planting just inside the wall face, wh
+AAA_Canopy_08          canopy      SM_ParkTree_Broad2    -584.0  1160.0   20.0     620    35  north_run: period conifer planting just inside the wall face, wh
+AAA_Canopy_09          canopy      SM_ParkFir               0.0  1160.0  157.5     900    40  north_run: period conifer planting just inside the wall face, wh
+AAA_Canopy_10          canopy      SM_ParkFir             584.0  1160.0  295.0     900    40  north_run: period conifer planting just inside the wall face, wh
+AAA_Canopy_11          canopy      SM_ParkTree_Broad     1168.0  1160.0   72.5     750    40  north_run: period conifer planting just inside the wall face, wh
+AAA_Canopy_12          canopy      SM_ParkTree_Decid    -1168.0  -810.0  210.0     900    35  south_run: period conifer planting just inside the wall face, wh
+AAA_Canopy_13          canopy      SM_ParkTree_Broad2    -584.0  -810.0  347.5     620    35  south_run: period conifer planting just inside the wall face, wh
+AAA_Canopy_14          canopy      SM_ParkFir             584.0  -810.0  125.0     900    40  south_run: period conifer planting just inside the wall face, wh
+AAA_Canopy_15          canopy      SM_ParkFir            1168.0  -810.0  262.5     900    40  south_run: period conifer planting just inside the wall face, wh
+AAA_Treeline_01        treeline    SM_ParkFir           -2083.3 -2500.0   61.0     900    40  tl_south: outer silhouette line. Exists to stop 93% of a 120 m g
+AAA_Treeline_02        treeline    SM_ParkTree_Decid    -1250.0 -2500.0  122.0     900    35  tl_south: outer silhouette line. Exists to stop 93% of a 120 m g
+AAA_Treeline_03        treeline    SM_ParkTree_Broad     -416.7 -2500.0  183.0     750    40  tl_south: outer silhouette line. Exists to stop 93% of a 120 m g
+AAA_Treeline_04        treeline    SM_ParkFir             416.7 -2500.0  244.0     900    40  tl_south: outer silhouette line. Exists to stop 93% of a 120 m g
+AAA_Treeline_05        treeline    SM_ParkTree_Decid     1250.0 -2500.0  305.0     900    35  tl_south: outer silhouette line. Exists to stop 93% of a 120 m g
+AAA_Treeline_06        treeline    SM_ParkTree_Broad     2083.3 -2500.0    6.0     750    40  tl_south: outer silhouette line. Exists to stop 93% of a 120 m g
+AAA_Treeline_07        treeline    SM_ParkFir           -2083.3  2500.0   67.0     900    40  tl_north: outer silhouette line. Exists to stop 93% of a 120 m g
+AAA_Treeline_08        treeline    SM_ParkTree_Decid    -1250.0  2500.0  128.0     900    35  tl_north: outer silhouette line. Exists to stop 93% of a 120 m g
+AAA_Treeline_09        treeline    SM_ParkTree_Broad     -416.7  2500.0  189.0     750    40  tl_north: outer silhouette line. Exists to stop 93% of a 120 m g
+AAA_Treeline_10        treeline    SM_ParkFir             416.7  2500.0  250.0     900    40  tl_north: outer silhouette line. Exists to stop 93% of a 120 m g
+AAA_Treeline_11        treeline    SM_ParkTree_Decid     1250.0  2500.0  311.0     900    35  tl_north: outer silhouette line. Exists to stop 93% of a 120 m g
+AAA_Treeline_12        treeline    SM_ParkTree_Broad     2083.3  2500.0   12.0     750    40  tl_north: outer silhouette line. Exists to stop 93% of a 120 m g
+AAA_Treeline_13        treeline    SM_ParkFir           -2500.0 -2083.3   73.0     900    40  tl_west: outer silhouette line. Exists to stop 93% of a 120 m gr
+AAA_Treeline_14        treeline    SM_ParkTree_Decid    -2500.0 -1250.0  134.0     900    35  tl_west: outer silhouette line. Exists to stop 93% of a 120 m gr
+AAA_Treeline_15        treeline    SM_ParkTree_Broad    -2500.0  -416.7  195.0     750    40  tl_west: outer silhouette line. Exists to stop 93% of a 120 m gr
+AAA_Treeline_16        treeline    SM_ParkFir           -2500.0   416.7  256.0     900    40  tl_west: outer silhouette line. Exists to stop 93% of a 120 m gr
+AAA_Treeline_17        treeline    SM_ParkTree_Decid    -2500.0  2083.3  317.0     900    35  tl_west: outer silhouette line. Exists to stop 93% of a 120 m gr
+AAA_Treeline_18        treeline    SM_ParkTree_Broad     2500.0 -2083.3   18.0     750    40  tl_east: outer silhouette line. Exists to stop 93% of a 120 m gr
+AAA_Treeline_19        treeline    SM_ParkFir            2500.0 -1250.0   79.0     900    40  tl_east: outer silhouette line. Exists to stop 93% of a 120 m gr
+AAA_Treeline_20        treeline    SM_ParkTree_Decid     2500.0  -416.7  140.0     900    35  tl_east: outer silhouette line. Exists to stop 93% of a 120 m gr
+AAA_Treeline_21        treeline    SM_ParkTree_Broad     2500.0   416.7  201.0     750    40  tl_east: outer silhouette line. Exists to stop 93% of a 120 m gr
+AAA_Treeline_22        treeline    SM_ParkFir            2500.0  1250.0  262.0     900    40  tl_east: outer silhouette line. Exists to stop 93% of a 120 m gr
+AAA_Treeline_23        treeline    SM_ParkTree_Decid     2500.0  2083.3  323.0     900    35  tl_east: outer silhouette line. Exists to stop 93% of a 120 m gr
+AAA_ApronTree_01       specimen    SM_ParkTree_Broad    -2112.0 -2095.0  211.0     750    40  apron specimen: the PlayerStart->gate traverse is the most-seen 
+AAA_ApronTree_02       specimen    SM_ParkTree_Decid    -2112.0 -1420.0   62.0     900    35  apron specimen: the PlayerStart->gate traverse is the most-seen 
+AAA_ApronTree_03       specimen    SM_ParkTree_Broad    -1248.0 -2095.0  273.0     750    40  apron specimen: the PlayerStart->gate traverse is the most-seen 
+AAA_ApronTree_04       specimen    SM_ParkTree_Decid    -1248.0 -1420.0  124.0     900    35  apron specimen: the PlayerStart->gate traverse is the most-seen 
+AAA_ApronTree_05       specimen    SM_ParkTree_Broad     1248.0 -2095.0  335.0     750    40  apron specimen: the PlayerStart->gate traverse is the most-seen 
+AAA_ApronTree_06       specimen    SM_ParkTree_Decid     1248.0 -1420.0  186.0     900    35  apron specimen: the PlayerStart->gate traverse is the most-seen 
+AAA_ApronTree_07       specimen    SM_ParkTree_Broad     2112.0 -2095.0   37.0     750    40  apron specimen: the PlayerStart->gate traverse is the most-seen 
+AAA_ApronTree_08       specimen    SM_ParkTree_Decid     2112.0 -1420.0  248.0     900    35  apron specimen: the PlayerStart->gate traverse is the most-seen 
+AAA_BarkLitter_01      litter      SM_Park_BarkLitter   -1327.3  -600.5   95.0      18    60  bark litter under the tree line; what makes a tree read as a tre
+AAA_BarkLitter_02      litter      SM_Park_BarkLitter   -1061.8  -421.4  190.0      18    60  bark litter under the tree line; what makes a tree read as a tre
+AAA_BarkLitter_03      litter      SM_Park_BarkLitter    -796.4  -242.3  285.0      18    60  bark litter under the tree line; what makes a tree read as a tre
+AAA_BarkLitter_04      litter      SM_Park_BarkLitter     796.4   832.3   20.0      18    60  bark litter under the tree line; what makes a tree read as a tre
+AAA_BarkLitter_05      litter      SM_Park_BarkLitter    1061.8  1011.4  115.0      18    60  bark litter under the tree line; what makes a tree read as a tre
+AAA_BarkLitter_06      litter      SM_Park_BarkLitter    1327.3  1190.5  210.0      18    60  bark litter under the tree line; what makes a tree read as a tre
+AAA_Seat_01            seating     SM_Park_BenchWood    -1500.0 -1070.0  180.0      90   100  bench on the south wall walk, facing the plaza
+AAA_Seat_02            seating     SM_Park_Bench        -1000.0 -1070.0  180.0      85    95  bench on the south wall walk, facing the plaza
+AAA_Seat_03            seating     SM_Park_BenchWood     -500.0 -1070.0  180.0      90   100  bench on the south wall walk, facing the plaza
+AAA_Seat_04_25         seating     SM_Park_Bench          343.0 -1070.0   84.0      85    95  bench on the south wall walk, facing the plaza
+AAA_Seat_05_13         seating     SM_Park_BenchWood      675.0 -1070.0  312.0      90   100  bench on the south wall walk, facing the plaza
+AAA_Seat_06            seating     SM_Park_Bench         1000.0 -1070.0  180.0      85    95  bench on the south wall walk, facing the plaza
+AAA_Seat_07            seating     SM_Park_BenchWood     1500.0 -1070.0  180.0      90   100  bench on the south wall walk, facing the plaza
+AAA_Seat_08            seating     SM_Park_Bench        -1200.0  1400.0    0.0      85    95  bench on the north wall walk
+AAA_Seat_09            seating     SM_Park_BenchWood     -400.0  1400.0    0.0      90   100  bench on the north wall walk
+AAA_Seat_10            seating     SM_Park_Bench          400.0  1400.0    0.0      85    95  bench on the north wall walk
+AAA_Seat_11            seating     SM_Park_BenchWood     1200.0  1400.0    0.0      90   100  bench on the north wall walk
+AAA_Picnic_01          seating     SM_Park_Picnic       -1150.0   300.0    0.0      75   110  picnic table under the tree line, the way a park is actually use
+AAA_Picnic_02          seating     SM_Park_Picnic        1150.0   300.0    0.0      75   110  picnic table under the tree line, the way a park is actually use
+AAA_TableSet_03_13     seating     SM_Park_TableSet      -431.0  -300.0  132.0      75   120  table set on the plaza edge, nudged off the gate axis
+AAA_TableSet_04        seating     SM_Park_TableSet       620.0  -300.0    0.0      75   120  table set on the plaza edge, nudged off the gate axis
+AAA_Planter_01_32      planter     SM_Park_PlanterA     -1510.7 -1410.5  191.0      55    65  planter on the south walk, nudged off the PlayerStart approach. 
+AAA_Planter_02         planter     SM_Park_PlanterB      -750.0 -1260.0    0.0      60    70  planter on the south walk, nudged off the PlayerStart approach. 
+AAA_Planter_03         planter     SM_Park_PlanterC      -250.0 -1260.0    0.0      50    60  planter on the south walk, nudged off the PlayerStart approach. 
+AAA_Planter_04_32      planter     SM_Park_PlanterClay      19.6 -1393.0  191.0      45    40  planter on the south walk, nudged off the PlayerStart approach. 
+AAA_Planter_05_24      planter     SM_Park_PlanterA       880.3 -1335.2  223.0      55    65  planter on the south walk, nudged off the PlayerStart approach. 
+AAA_Planter_06_36      planter     SM_Park_PlanterB      1516.7 -1414.0  355.0      60    70  planter on the south walk, nudged off the PlayerStart approach. 
+AAA_Planter_07_32      planter     SM_Park_PlanterClay    -750.4  -373.0  191.0      45    40  plaza-edge planter pair, framing the gate axis
+AAA_Planter_08_31      planter     SM_Park_PlanterA       219.0  -240.0  150.0      55    65  plaza-edge planter pair, framing the gate axis
+AAA_Kerb_02            path        SM_Park_Kerb          -480.0 -1320.0   90.0      14    30  kerb along the gate approach, so the path has an edge instead of
+AAA_Kerb_04            path        SM_Park_Kerb          -780.0 -1460.0   90.0      14    30  kerb along the gate approach, so the path has an edge instead of
+AAA_Kerb_05            path        SM_Park_Kerb          -930.0 -1530.0   90.0      14    30  kerb along the gate approach, so the path has an edge instead of
+AAA_Kerb_06            path        SM_Park_Kerb         -1080.0 -1600.0   90.0      14    30  kerb along the gate approach, so the path has an edge instead of
+AAA_Kerb_07            path        SM_Park_Kerb         -1230.0 -1670.0   90.0      14    30  kerb along the gate approach, so the path has an edge instead of
+AAA_Kerb_08            path        SM_Park_Kerb         -1380.0 -1740.0   90.0      14    30  kerb along the gate approach, so the path has an edge instead of
+AAA_Kerb_09            path        SM_Park_Kerb         -1530.0 -1810.0   90.0      14    30  kerb along the gate approach, so the path has an edge instead of
+AAA_Kerb_10            path        SM_Park_Kerb         -1680.0 -1880.0   90.0      14    30  kerb along the gate approach, so the path has an edge instead of
+AAA_Kerb_11            path        SM_Park_Kerb         -1830.0 -1950.0   90.0      14    30  kerb along the gate approach, so the path has an edge instead of
+AAA_Manhole_26         path        SM_Park_Manhole          0.0 -1900.0    0.0       4    35  cast-iron cover set into the path surface. Candidate offsets are
+AAA_Manhole_28_4       path        SM_Park_Manhole      -1500.0  -780.0  123.0       4    35  cast-iron cover set into the path surface. Candidate offsets are
+AAA_Manhole_29_4       path        SM_Park_Manhole       1500.0  -780.0  123.0       4    35  cast-iron cover set into the path surface. Candidate offsets are
+AAA_Hydrant_31_2       path        SM_Park_Hydrant       1750.0 -1000.0   41.0      85    25  above-ground hydrant at the park's service corners, where the co
+AAA_Hydrant_32_3       path        SM_Park_Hydrant      -1750.0 -1000.0   82.0      85    25  above-ground hydrant at the park's service corners, where the co
+AAA_Rock_02            rock        SM_Park_RockB        -1400.0  1050.0  154.0      40    35  rockery mass. The park is otherwise flat lawn with thin planting
+AAA_RockMoss_07        rock        SM_Park_RockMoss      1250.0  -450.0  183.0      45    45  moss on stone, for the rain-soaked read specifically
+AAA_RockMoss_08        rock        SM_Park_RockMoss      -950.0  -600.0  312.0      45    45  moss on stone, for the rain-soaked read specifically
+AAA_Dead_01            dead        SM_Park_DeadLog      -1620.0  1180.0    0.0     380    35  dead timber against the wall and in the corners: mass and silhou
+AAA_Dead_02            dead        SM_Park_DeadTrunk2    1620.0  1180.0    0.0     520    30  dead timber against the wall and in the corners: mass and silhou
+AAA_Dead_03_29         dead        SM_Park_DeadLog      -1749.5  -755.7  158.0     380    35  dead timber against the wall and in the corners: mass and silhou
+AAA_Dead_04_15         dead        SM_Park_DeadTrunk2    1683.0  -870.9  124.0     520    30  dead timber against the wall and in the corners: mass and silhou
+AAA_Dead_05_13         dead        SM_Park_DeadLog       -170.5  1300.0  132.0     380    35  dead timber against the wall and in the corners: mass and silhou
+AAA_Dead_06_19         dead        SM_Park_DeadTrunk2     174.0  1300.0   18.0     520    30  dead timber against the wall and in the corners: mass and silhou
+AAA_Dead_07            dead        SM_Park_DeadLog      -1350.0   700.0   90.0     380    35  dead timber against the wall and in the corners: mass and silhou
+AAA_Dead_08            dead        SM_Park_DeadTrunk2    1350.0  -700.0  270.0     520    30  dead timber against the wall and in the corners: mass and silhou
+AAA_Shrub_01           shrub       SM_Park_ShrubB        1665.0   478.3  137.5      70    45  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_02           shrub       SM_Park_ShrubC         929.0  1365.0  275.0     130    65  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_03           shrub       SM_Park_ShrubD        1246.4 -1015.0   52.5      85    50  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_04           shrub       SM_Park_ShrubA       -1665.0   246.6  190.0      95    55  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_05           shrub       SM_Park_ShrubC        -732.9  1365.0  327.5     130    65  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_06           shrub       SM_Park_ShrubB        1665.0   335.1  105.0      70    45  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_07           shrub       SM_Park_ShrubA       -1665.0   389.8  242.5      95    55  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_08           shrub       SM_Park_ShrubD        -807.8 -1015.0   20.0      85    50  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_09           shrub       SM_Park_ShrubB        1665.0   191.9  157.5      70    45  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_10           shrub       SM_Park_ShrubA       -1665.0   533.1  295.0      95    55  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_11           shrub       SM_Park_ShrubB        1665.0  1405.3   72.5      70    45  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_12           shrub       SM_Park_ShrubB        1665.0    48.7  210.0      70    45  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_13           shrub       SM_Park_ShrubC        1517.5  1365.0  347.5     130    65  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_14           shrub       SM_Park_ShrubA       -1665.0   676.3  125.0      95    55  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_15           shrub       SM_Park_ShrubD       -1200.1 -1015.0  262.5      85    50  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_16           shrub       SM_Park_ShrubA       -1665.0  -537.1   40.0      95    55  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_17           shrub       SM_Park_ShrubB        1665.0   -94.5  177.5      70    45  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_18           shrub       SM_Park_ShrubA       -1665.0   819.5  315.0      95    55  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_19           shrub       SM_Park_ShrubC          51.8  1365.0   92.5     130    65  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_20           shrub       SM_Park_ShrubA       -1665.0  -393.9  230.0      95    55  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_21           shrub       SM_Park_ShrubB        1665.0  -237.8    7.5      70    45  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_22           shrub       SM_Park_ShrubC       -1610.1  1365.0  145.0     130    65  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_23           shrub       SM_Park_ShrubA       -1665.0   962.7  282.5      95    55  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_24           shrub       SM_Park_ShrubB        1665.0   975.6   60.0      70    45  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_25           shrub       SM_Park_ShrubA       -1665.0  -250.7  197.5      95    55  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_26           shrub       SM_Park_ShrubB        1665.0  -381.0  335.0      70    45  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_27           shrub       SM_Park_ShrubC       -1414.0  1365.0  112.5     130    65  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_28           shrub       SM_Park_ShrubB        1665.0   832.4  250.0      70    45  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_29           shrub       SM_Park_ShrubA       -1665.0  -107.5   27.5      95    55  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Shrub_30           shrub       SM_Park_ShrubB        1665.0  -524.2  165.0      70    45  shrub bed along the wall base: a municipal park beds shrubs agai
+AAA_Cover_01           cover       SM_Park_Groundcover   -1540.0  -890.0  203.0      25    35  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_02           cover       SM_Park_GrassB         785.0   323.8   46.0      45    30  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_03           cover       SM_Park_Moss          -724.9   621.3  249.0      12    40  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_04           cover       SM_Park_Groundcover   -1479.9  -295.0   92.0      25    35  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_05           cover       SM_Park_Weeds         -664.8  1216.3  295.0      60    30  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_06           cover       SM_Park_Moss         -1419.8   300.1  138.0      12    40  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_07           cover       SM_Park_Groundcover     905.2  -616.2  341.0      25    35  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_08           cover       SM_Park_Weeds        -1359.7   895.1  184.0      60    30  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_09           cover       SM_Park_Moss           965.3   -21.1   27.0      12    40  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_10           cover       SM_Park_Groundcover     210.3  1192.6  230.0      25    35  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_11           cover       SM_Park_Weeds         1025.4   573.9   73.0      60    30  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_12           cover       SM_Park_Groundcover    -484.6   871.4  276.0      25    35  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_13           cover       SM_Park_Groundcover   -1239.5   -44.8  119.0      25    35  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_14           cover       SM_Park_Moss          -424.5  -663.5  322.0      12    40  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_15           cover       SM_Park_Groundcover   -1179.4   550.2  165.0      25    35  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_16           cover       SM_Park_Groundcover    1145.6  -366.0    8.0      25    35  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_17           cover       SM_Park_GrassB         390.6   847.8  211.0      45    30  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_18           cover       SM_Park_Groundcover     450.7  -687.2   54.0      25    35  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_19           cover       SM_Park_Moss          1265.8   824.1  257.0      12    40  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_20           cover       SM_Park_Groundcover    -244.2  1121.6  100.0      25    35  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_21           cover       SM_Park_GrassB        -999.2   205.4  303.0      45    30  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_22           cover       SM_Park_Moss           570.9   502.9  146.0      12    40  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_23           cover       SM_Park_Groundcover    -939.1   800.4  349.0      25    35  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_24           cover       SM_Park_GrassB        1386.0  -115.8  192.0      45    30  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_25           cover       SM_Park_Groundcover    -879.0  -734.6   35.0      25    35  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_26           cover       SM_Park_Groundcover    1446.0   479.2  238.0      25    35  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_27           cover       SM_Park_Weeds          -63.9   776.7   81.0      60    30  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_28           cover       SM_Park_Groundcover    1506.1  1074.2  284.0      25    35  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_29           cover       SM_Park_Groundcover     751.2   158.0  127.0      25    35  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_30           cover       SM_Park_GrassB          -3.8  -758.2  330.0      45    30  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_31           cover       SM_Park_Weeds         -758.8   455.5  173.0      60    30  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_32           cover       SM_Park_GrassB        -698.7  1050.5   16.0      45    30  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_33           cover       SM_Park_Moss           871.3  -781.9  219.0      12    40  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_34           cover       SM_Park_Groundcover    -638.6  -484.4   62.0      25    35  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_35           cover       SM_Park_Weeds          931.4  -186.9  265.0      60    30  low ground cover. Every plant already in the level is upright, s
+AAA_Cover_36           cover       SM_Park_Moss           176.5  1026.9  108.0      12    40  low ground cover. Every plant already in the level is upright, s
+AAA_WallMoss_01        cover       SM_Park_Moss         -1725.0 -1110.0    0.0      12    40  moss on the masonry itself: the wall is the oldest thing in the 
+AAA_WallMoss_02        cover       SM_Park_Moss          -978.6  1425.0    0.0      12    40  moss on the masonry itself: the wall is the oldest thing in the 
+AAA_WallMoss_03        cover       SM_Park_Moss           584.3  1425.0    0.0      12    40  moss on the masonry itself: the wall is the oldest thing in the 
+AAA_WallMoss_04        cover       SM_Park_Moss          1725.0  1210.7    0.0      12    40  moss on the masonry itself: the wall is the oldest thing in the 
+AAA_WallMoss_05        cover       SM_Park_Moss         -1725.0    82.5    0.0      12    40  moss on the masonry itself: the wall is the oldest thing in the 
+AAA_WallMoss_06        cover       SM_Park_Moss           503.4 -1075.0    0.0      12    40  moss on the masonry itself: the wall is the oldest thing in the 
+AAA_WallMoss_07        cover       SM_Park_Moss          -851.8  1425.0    0.0      12    40  moss on the masonry itself: the wall is the oldest thing in the 
+AAA_WallMoss_08        cover       SM_Park_Moss           190.1  1425.0    0.0      12    40  moss on the masonry itself: the wall is the oldest thing in the 
+AAA_WallMoss_09        cover       SM_Park_Moss           711.0  1425.0    0.0      12    40  moss on the masonry itself: the wall is the oldest thing in the 
+AAA_WallMoss_10        cover       SM_Park_Moss         -1725.0  1275.0    0.0      12    40  moss on the masonry itself: the wall is the oldest thing in the 
+AAA_WallMoss_11        cover       SM_Park_Moss         -1313.0 -1075.0    0.0      12    40  moss on the masonry itself: the wall is the oldest thing in the 
+AAA_WallMoss_12        cover       SM_Park_Moss          -204.2  1425.0    0.0      12    40  moss on the masonry itself: the wall is the oldest thing in the 
+AAA_WallMoss_13        cover       SM_Park_Moss          1725.0  -752.8    0.0      12    40  moss on the masonry itself: the wall is the oldest thing in the 
+AAA_WallMoss_14        cover       SM_Park_Moss          1672.0 -1075.0    0.0      12    40  moss on the masonry itself: the wall is the oldest thing in the 
+AAA_WallMoss_15        cover       SM_Park_Moss         -1725.0  1151.6    0.0      12    40  moss on the masonry itself: the wall is the oldest thing in the 
+AAA_WallMoss_16        cover       SM_Park_Moss          1725.0   573.3    0.0      12    40  moss on the masonry itself: the wall is the oldest thing in the 
+AAA_Chain_01           fence       SM_Park_Chain        -2000.0 -2350.0    0.0     200     8  chain-link on the outer service edge behind the wall, not inside
+AAA_Chain_02           fence       SM_Park_Chain        -1200.0 -2350.0    0.0     200     8  chain-link on the outer service edge behind the wall, not inside
+AAA_Chain_03           fence       SM_Park_Chain         -400.0 -2350.0    0.0     200     8  chain-link on the outer service edge behind the wall, not inside
+AAA_Chain_04           fence       SM_Park_Chain          400.0 -2350.0    0.0     200     8  chain-link on the outer service edge behind the wall, not inside
+AAA_Chain_05           fence       SM_Park_Chain         1200.0 -2350.0    0.0     200     8  chain-link on the outer service edge behind the wall, not inside
+AAA_Chain_06           fence       SM_Park_Chain         2000.0 -2350.0    0.0     200     8  chain-link on the outer service edge behind the wall, not inside

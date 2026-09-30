@@ -76,6 +76,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Misc/App.h"
+#include "Misc/ScopeExit.h"
 #include "RHI.h"
 #include "RenderUtils.h"
 #include "Slate/WidgetRenderer.h"
@@ -101,6 +102,45 @@ namespace GNRenderTestsPrivate
 	FORCEINLINE bool CanRenderHere()
 	{
 		return FApp::CanEverRender() && (GDynamicRHI != nullptr);
+	}
+
+	/** ? A RENDER TEST THAT MEASURED NOTHING MUST NOT REPORT SUCCESS.
+	 *
+	 *  Every render test in this file and in GNLoadingScreenTests.cpp carries
+	 *  EAutomationTestFlags::NonNullRHI, which is the engine's own answer to this
+	 *  and is the FIRST line of defence: with -nullrhi on the command line,
+	 *  FAutomationTestFramework::GetValidTestNames strips NonNullRHI from the
+	 *  feature mask (AutomationTest.cpp:841-846) and GetValidTestNames then omits
+	 *  any test that asked for it (:867-871), so the test is never listed, never
+	 *  runs, and cannot appear in the Success count at all.
+	 *
+	 *  This function is the SECOND line, and it exists because the first one can
+	 *  be removed by a well-meaning edit - someone drops a flag off a test, or
+	 *  the platform stops supporting windowed mode so the nullrhi detection at
+	 *  AutomationTest.cpp:839 never fires, and then this test runs on a Null RHI
+	 *  and reports a pass it did not earn.
+	 *
+	 *  So: an ERROR, which fails the test, rather than an Info, which does not.
+	 *  AddInfo + return true was the old behaviour and it is the shape this
+	 *  project keeps paying for - it read "Result={Success}" in the log and was
+	 *  counted among the passes, with the honest SKIPPED text sitting in a
+	 *  BeginEvents block that nothing in the project's counting ever opened.
+	 *  A skipped assertion that reads as a pass is not a loud skip.
+	 */
+	FORCEINLINE bool ReportRenderUnavailable(FAutomationTestBase& Test,
+		const TCHAR* WhatItWouldHaveMeasured)
+	{
+		Test.AddError(FString::Printf(
+			TEXT("NOT VERIFIED, and reported as a FAILURE rather than a pass: this "
+				 "process cannot render, so %s measured nothing. FApp::CanEverRender() "
+				 "is false, which is what -nullrhi sets. Run it again with RHI up. "
+				 "If you are reading this in a -nullrhi run, the NonNullRHI flag on "
+				 "this test should have stopped the engine listing it at all - so "
+				 "either the flag was dropped or GetValidTestNames could not see "
+				 "that this process has no renderer, and BOTH are bugs worth the "
+				 "tripwire."),
+			WhatItWouldHaveMeasured));
+		return false;
 	}
 
 	/** One flat run of near-constant colour down a column of the frame. */
@@ -421,7 +461,11 @@ namespace GNRenderTestsPrivate
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuWidgetRendersPixels,
 	"NightWithGrandpa.Menu.Widget.RendersPixels",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+	// NonNullRHI is LOAD-BEARING: under -nullrhi the engine does not list this
+	// test at all, so it cannot be counted as a pass it did not earn. See
+	// GNRenderTestsPrivate::ReportRenderUnavailable for the tripwire behind it.
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter
+		| EAutomationTestFlags::NonNullRHI)
 
 bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 {
@@ -429,11 +473,7 @@ bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 
 	if (!CanRenderHere())
 	{
-		AddInfo(TEXT("SKIPPED: this process cannot render (FApp::CanEverRender() is "
-					 "false, which is what -nullrhi sets). The PNGs come from a "
-					 "second run with RHI up. Reporting a pass here without "
-					 "rendering anything would be a lie."));
-		return true;
+		return ReportRenderUnavailable(*this, TEXT("the main menu's pixel area"));
 	}
 
 	UGNMenuWidget* Widget = NewObject<UGNMenuWidget>(GetTransientPackage());
@@ -704,7 +744,8 @@ bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuMainHoverRendersTheAnimatedState,
 	"NightWithGrandpa.Menu.Widget.MainHoverRendersTheAnimatedState",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter
+		| EAutomationTestFlags::NonNullRHI)
 
 bool FGNMenuMainHoverRendersTheAnimatedState::RunTest(const FString& Parameters)
 {
@@ -712,8 +753,7 @@ bool FGNMenuMainHoverRendersTheAnimatedState::RunTest(const FString& Parameters)
 
 	if (!CanRenderHere())
 	{
-		AddInfo(TEXT("SKIPPED: this process cannot render (FApp::CanEverRender() is false)."));
-		return true;
+		return ReportRenderUnavailable(*this, TEXT("the hovered row's animated state"));
 	}
 
 	UGNMenuWidget* Widget = NewObject<UGNMenuWidget>(GetTransientPackage());
@@ -783,7 +823,8 @@ bool FGNMenuMainHoverRendersTheAnimatedState::RunTest(const FString& Parameters)
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNCalibWidgetRendersThePatch,
 	"NightWithGrandpa.Calibration.Widget.RendersThePatch",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter
+		| EAutomationTestFlags::NonNullRHI)
 
 bool FGNCalibWidgetRendersThePatch::RunTest(const FString& Parameters)
 {
@@ -791,8 +832,7 @@ bool FGNCalibWidgetRendersThePatch::RunTest(const FString& Parameters)
 
 	if (!CanRenderHere())
 	{
-		AddInfo(TEXT("SKIPPED: this process cannot render (FApp::CanEverRender() is false)."));
-		return true;
+		return ReportRenderUnavailable(*this, TEXT("the calibration widget's patch"));
 	}
 
 	UGNNitCalibrationWidget* Widget =
@@ -851,7 +891,8 @@ bool FGNCalibWidgetRendersThePatch::RunTest(const FString& Parameters)
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuSettingsRenders,
 	"NightWithGrandpa.Menu.Widget.SettingsRenders",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter
+		| EAutomationTestFlags::NonNullRHI)
 
 bool FGNMenuSettingsRenders::RunTest(const FString& Parameters)
 {
@@ -859,8 +900,8 @@ bool FGNMenuSettingsRenders::RunTest(const FString& Parameters)
 
 	if (!CanRenderHere())
 	{
-		AddInfo(TEXT("SKIPPED: this process cannot render (FApp::CanEverRender() is false)."));
-		return true;
+		return ReportRenderUnavailable(*this, TEXT("the settings page's rows and value "
+												 "column"));
 	}
 
 	// The page nobody had ever looked at, and the one that matters most: this is
@@ -877,6 +918,28 @@ bool FGNMenuSettingsRenders::RunTest(const FString& Parameters)
 		return false;
 	}
 
+	// ? AND THE LANGUAGE IS PINNED, FOR THE SAME REASON THE SIBLING TEST PINS IT.
+	//
+	// Fixture is a world, so ResolveLanguage reads the voice subsystem, whose own
+	// default is Russian (GNMenuWidget.cpp:2059-2078; the rendered log line for
+	// this test says `lang=1`). The expectation below reads
+	// GNMenuTextForAction(EGNMenuAction::Back), whose Language argument DEFAULTS to
+	// English (GNMenuWidget.h:772) - so the test asked the name table for a
+	// language the page was not being drawn in and failed on a word that was
+	// correct on screen.
+	//
+	// This is the second copy of that bug: Menu.Widget.SettingsPageEnumeratesEveryRow
+	// had it and is fixed. Two tests disagreeing about the language of the same
+	// page is the tell, and a RENDER is the worst place to find out - the PNG is
+	// in Russian and the assertion is in English and nothing about the picture says
+	// either is wrong.
+	//
+	// Pinned rather than derived because the alternative is a machine-dependent
+	// result: this test used to pass or fail depending on the voice subsystem's
+	// default on the machine it ran on.
+	GNMenuLoc::SetOverride(EGNMenuLanguage::English);
+	ON_SCOPE_EXIT { GNMenuLoc::ClearOverride(); };
+
 	UGNMenuWidget* Widget = NewObject<UGNMenuWidget>(Fixture.World);
 	if (Widget == nullptr)
 	{
@@ -885,6 +948,11 @@ bool FGNMenuSettingsRenders::RunTest(const FString& Parameters)
 		return false;
 	}
 	Widget->ShowPage(EGNMenuPage::Settings);
+	// The pin is asserted to have taken rather than assumed - see the note at
+	// Menu.Widget.SettingsPageEnumeratesEveryRow, which makes the same check.
+	TestTrue(TEXT("the language override is in force, so this page and its "
+				  "expectations are in the same language"),
+		GNMenuLoc::HasOverride());
 
 	// The entrance, settled. 18 rows at 55px is 1120px of content on a 720px
 	// frame, so the SCROLL BOX is what makes this page usable - and the first
@@ -937,7 +1005,7 @@ bool FGNMenuSettingsRenders::RunTest(const FString& Parameters)
 			*BackLabel->GetText().ToString()));
 		TestEqual(TEXT("and the player is shown the word Back, not a setting's name"),
 			BackLabel->GetText().ToString(),
-			GNMenuTextForAction(EGNMenuAction::Back).ToString());
+			GNMenuTextForAction(EGNMenuAction::Back, EGNMenuLanguage::English).ToString());
 	}
 
 	// The value column, as a CONTRACT assertion placed in this test because this
@@ -1047,7 +1115,8 @@ bool FGNMenuSettingsRenders::RunTest(const FString& Parameters)
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuPausePageRenders,
 	"NightWithGrandpa.Menu.Widget.PausePageRenders",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter
+		| EAutomationTestFlags::NonNullRHI)
 
 bool FGNMenuPausePageRenders::RunTest(const FString& Parameters)
 {
@@ -1055,9 +1124,8 @@ bool FGNMenuPausePageRenders::RunTest(const FString& Parameters)
 
 	if (!CanRenderHere())
 	{
-		AddInfo(TEXT("SKIPPED: this process cannot render (FApp::CanEverRender() is false). "
-					 "NEEDS-PHASE-B with RHI up for Saved/shots/gn_menu_pause.png"));
-		return true;
+		return ReportRenderUnavailable(*this, TEXT("the pause page's pixels - "
+												 "Saved/shots/gn_menu_pause.png"));
 	}
 
 	// The pause page is the one screen drawn over something else, and it is the
@@ -1071,6 +1139,39 @@ bool FGNMenuPausePageRenders::RunTest(const FString& Parameters)
 	}
 	Widget->ShowPage(EGNMenuPage::PauseMenu);
 	Widget->AdvanceReveal(0.9f, 45);
+
+	// ? AND THE ENTRANCE IS DRIVEN TO CONVERGENCE, NOT SETTLED FOR A GUESSED
+	// DURATION. The 0.9 s above is a first look, not the arrival: the measured
+	// opacities were 0.983276 / 0.982669 / 0.982017, which is exactly
+	// 1 - e^(-0.9/0.22) for RevealInRate = 1/0.22 - i.e. 0.9 s is 4.1 TIME
+	// CONSTANTS, not "nearly done". AdvanceReveal is documented at
+	// GNMenuWidget.h:735 as the rate for a 0->1 entrance to be 63% of the way,
+	// and a time constant is not a duration.
+	//
+	// This is the same defect the sibling test EntranceArrivesAndIsReversible was
+	// fixed for, and the same fix: converge in a bounded loop, with the target
+	// DERIVED (1e-6, because float32 cannot represent a number nearer 1.0 than
+	// 2^-24) rather than a literal that happens to be true on one machine. The
+	// render test is the one that should have caught it - it is a test about
+	// pixels - and it did not, because it was asserting arrival after a fixed
+	// step and 0.983 looks close enough to 1 to be worth typing anyway.
+	constexpr float SettleTarget = UE_KINDA_SMALL_NUMBER * 0.01f;   // 1e-6
+	constexpr int32 SettleBudget = 64;
+	int32 ConvergeSteps = SettleBudget;
+	for (int32 Step = 0; Step < SettleBudget; ++Step)
+	{
+		if (FMath::Abs(1.0f - Widget->GetReveal()) <= SettleTarget)
+		{
+			ConvergeSteps = Step;
+			break;
+		}
+		Widget->AdvanceReveal(0.25f, 12);
+	}
+	AddInfo(FString::Printf(TEXT("pause page: entrance converged in %d further advances "
+		"of 0.25 s to %.9f"), ConvergeSteps, Widget->GetReveal()));
+	TestTrue(TEXT("the pause page's entrance converges rather than needing an "
+				  "unbounded settle"),
+		ConvergeSteps < SettleBudget);
 
 	// The rows, by identity rather than by count - the same correction the main
 	// page got. Three rows is a number; "Resume, Settings, Abandon Night" is the
@@ -1093,6 +1194,14 @@ bool FGNMenuPausePageRenders::RunTest(const FString& Parameters)
 			Row->GetAction(), Expected[Index]);
 		TestEqual(*FString::Printf(TEXT("pause row %d has arrived"), Index),
 			Row->GetRenderOpacity(), 1.0f);
+		// And the stagger has not eaten the LAST row's arrival, which is the
+		// defect ApplyReveal's normalisation exists to prevent. Asserted with a
+		// tolerance because this is a render test: a 1e-6 page-level settle
+		// leaves a residue on the bottom row that no screenshot can see and a
+		// pixel assertion should not pretend otherwise.
+		TestTrue(*FString::Printf(TEXT("pause row %d arrived, with the stagger folded "
+			"in rather than left on the ceiling (%.6f)"), Index, Row->GetRenderOpacity()),
+			Row->GetRenderOpacity() > 1.0f - 1e-3f);
 	}
 
 	// The eyebrow says "paused" and the title is the game's name, and both are

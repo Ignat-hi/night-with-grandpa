@@ -1,0 +1,1240 @@
+// Night with Grandpa - automation tests for L_HomeDawn, Phase 4.
+//
+// WHY THIS FILE EXISTS
+// --------------------
+// L_HomeDawn is the FINAL level and it has no test file. Its beat is the game's
+// promise: the dawn timer, the win condition, the last story beat, and the
+// fall-death failure mode. Every one of those contracts is pinned elsewhere for
+// the generic case (GNTerminalStateTests owns the dawn clock,
+// GNChaseTests owns the two chase beats) and NONE of it is pinned for this
+// level, because the level has no per-level data and no per-level test.
+//
+// The tests below are deliberately of two kinds, and the split is the point:
+//
+//   * CONTRACTS that hold today, pinned so they cannot drift silently.
+//   * TRACKED DEFICITS - assertions that a real requirement is NOT met, written
+//     so they PASS while the requirement is unmet and go RED the moment it is
+//     met. This is the project's established way of turning folklore into a
+//     greppable fact (cf. AGENTS.md 4.1 on pins that encode a gap). Each one
+//     says in its own body exactly what flips it.
+//
+// WHAT IS DELIBERATELY NOT HERE
+// -----------------------------
+//   * Nothing asserts that Home is FUN, tuned or complete. This file pins
+//     facts about the product, not opinions about the design.
+//   * Nothing re-pins the dawn clock itself. FGNDawnTimerTest
+//     (GNTerminalStateTests.cpp:1992) already proves exactly-one-win across a
+//     1-frame night, an 800-frame night and a 1000 s overshoot. Duplicating it
+//     would be a second number to keep in sync and zero new coverage, so test
+//     3 pins what it does NOT cover: how much of the night is left for THIS
+//     level once the two shipped beats are paid for.
+//   * No test here needs a .umap, the editor or UBT. The two that would - the
+//     corridor-navmesh question and the threat choreography - are handed off in
+//     NEEDS-PHASE-B rather than faked.
+//
+// EVERY CITATION BELOW WAS RE-DERIVED FROM SOURCE IN THE 2026-09-30 SESSION.
+// Where a pre-existing citation elsewhere in the project was found to be WRONG
+// the correct line is given here and the wrong one named, because that class of
+// error is this project's most expensive recurring failure (WAVE_BRIEF 8).
+//
+// ===========================================================================
+// MEASURED FACTS THIS FILE IS BUILT ON (all re-derived 2026-09-30)
+// ===========================================================================
+//
+// THE SCENE ENUM HAS NO READER. `EGNSceneId` (GNGameTypes.h:27) occurs exactly
+// ONCE in the whole module: its own declaration. A line count over
+// Source/GrandpaNight/**\/*.h,*.cpp for the literal `EGNSceneId` returns 1, and
+// so does `SceneId`. There is no engine consumer, no GameMode reader, no
+// Blueprint hook, and no per-level branch anywhere in C++. The level identity
+// of the running game is NOT a runtime fact in this codebase - which is why
+// every per-level behaviour has to be DATA or a per-instance override, and why
+// test 1 exists.
+//
+// HOME'S GEOMETRY, measured from Content/GrandpaNight/Maps/L_HomeDawn.umap
+// (145 245 B, mtime 2026-09-29 21:06:52) by extracting its name table and its
+// export table:
+//   19 static meshes across 20 StaticMeshActors (SM_Home_Walls is placed
+//   twice):
+//     Bed Ceiling Chest Courtyard Curtain Door DoorInt Floor FloorWet Glass
+//     Ground Radiator Roof Samovar Stove Table Walls Well WindowFrame
+//   and NO stairwell, landing, flight or corridor mesh. Content/Art/Home holds
+//   20 files: those 19 plus SM_Home_Ground_W3.uasset at 1 375 B, a near-empty
+//   asset and the most likely home of the unattributed WorldGridMaterial
+//   reference (not this lane's). A whole-tree name scan of Content/ for
+//   Stair|Landing|Corr|Hall returns 7 hits, all incidental
+//   (CorrugatedSteel textures, SM_TowerPumpHall, RE_GN_*_Hall).
+//
+// HOME'S ACTORS, same method: 8 PointLights, 1 DirectionalLight ("Dawn"), 1
+// SkyLight ("Skylight_Dawn"), 1 ExponentialHeightFog ("Fog_Dawn"), 1
+// PostProcessVolume ("BP_HomeDawn"), 5 AudioVolume (Zone_MainRoom,
+// Zone_Bedroom, Zone_Corridor, Zone_Bathroom, Zone_Courtyard), 1
+// NavMeshBoundsVolume ("NavMeshBoundsVolume_Home"), 1 NavModifierVolume
+// ("NavModifier_Well_Null"), 7 TargetPoint (including TP_Stairwell),
+// PlayerStart_Home, BP_Threat_C_0.
+//
+// SO THE LEVEL NAMES A CORRIDOR AND A STAIRWELL BUT SHIPS NEITHER. That is the
+// single most important gameplay fact about this level, and test 8 pins it.
+//
+// ---------------------------------------------------------------------------
+// VALUES THIS FILE COPIES RATHER THAN READS, AND WHY
+// ---------------------------------------------------------------------------
+// Three tuning members are `protected:` on AGNCharacter (the section opens at
+// GNCharacter.h:536) and have no public getter, so a world-free test cannot
+// read them off the CDO:
+//
+//   FlashlightBatteryDrainRate  = 1.0   GNCharacter.h:616
+//   DyingFlashlightNoiseLoudness = 0.35 GNCharacter.h:681
+//   DyingFlashlightNoiseInterval = 1.5  GNCharacter.h:688
+//
+// They are named as constants below with their source line, which means a
+// retune of any of them will NOT break these tests - a real, stated limitation.
+// The fix is three one-line public getters, added in the same idiom as the ones
+// that already exist for exactly this purpose
+// (GetSprintStaminaPoolSeconds, GetFootstepNoiseLoudness, ...), and it is
+// NEEDS-PHASE-B item 6 with the code written out. GNTestAccessors.h is not this
+// lane's file; the getters belong on the class, in its public section.
+// ===========================================================================
+
+#include "Misc/AutomationTest.h"
+
+#include "Character/GNCharacter.h"
+#include "GrandpaNightGameMode.h"
+#include "GNThreat.h"
+#include "GNAudioPlayMap.h"
+#include "GNGameTypes.h"
+
+#include "Tests/GNTestAccessors.h"
+
+#include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "HAL/FileManager.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "NavigationSystem.h"
+#include "UObject/Package.h"
+#include "UObject/UObjectGlobals.h"
+
+namespace GNHomeTestPrivate
+{
+	// Exactly one filter (ProductFilter) and at least one application context,
+	// matching every sibling test file. The root is `NightWithGrandpa.` so the
+	// project's load-bearing command
+	//   Automation RunTests GrandpaNight+NightWithGrandpa
+	// selects it. (WAVE_BRIEF 7: `RunTests` is a PREFIX filter.)
+	static constexpr EAutomationTestFlags GNHomeTestFlags =
+		EAutomationTestFlags::EditorContext | EAutomationTestFlags::CommandletContext | EAutomationTestFlags::ProductFilter;
+
+	/**
+	 * A loud skip. FAutomationTestBase has no skip concept: RunTest returning
+	 * false reads as a failure and true reads as a pass, and both lie. The
+	 * warning is the only place a test can say "I did not run". The suite
+	 * convention (GNChaseTests.cpp:246) is to return true so that a real
+	 * regression is the only thing that turns the run red. This is a
+	 * COMPROMISE, not a pass - every reason below names what would close it.
+	 */
+	static bool SkipWithReason(FAutomationTestBase& Test, const FString& Reason)
+	{
+		Test.AddWarning(FString::Printf(
+			TEXT("CONTRACT NOT EXERCISED (this is not a pass): %s"), *Reason));
+		return true;
+	}
+
+	/** Absolute path to a project-relative path. */
+	static FString ProjectPath(const TCHAR* Relative)
+	{
+		return FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / Relative);
+	}
+
+	/** Files with the given extension directly inside ProjectDir()/Relative. */
+	static TArray<FString> ListFiles(const TCHAR* Relative, const TCHAR* Extension)
+	{
+		TArray<FString> Found;
+		IFileManager::Get().FindFiles(Found, *(ProjectPath(Relative)), Extension);
+		Found.Sort();
+		return Found;
+	}
+
+	/**
+	 * ASCII substring search over a raw byte buffer.
+	 *
+	 * NOT via FString::Contains on a decoded buffer. L_HomeDawn.umap is 145 KB
+	 * of binary with embedded nulls and arbitrary high bytes; decoding it and
+	 * handing it to a TCHAR string is how a search silently returns false on
+	 * evidence that IS present - the exact failure mode WAVE_BRIEF 8 warns
+	 * about with Select-String. A byte compare cannot lie that way.
+	 */
+	static bool BufferContainsAscii(const TArray<uint8>& Buffer, const ANSICHAR* Needle)
+	{
+		const int32 NeedleLen = FCStringAnsi::Strlen(Needle);
+		if (NeedleLen <= 0 || Buffer.Num() < NeedleLen)
+		{
+			return false;
+		}
+		const uint8 First = static_cast<uint8>(Needle[0]);
+		for (int32 i = 0; i <= Buffer.Num() - NeedleLen; ++i)
+		{
+			if (Buffer[i] != First)
+			{
+				continue;
+			}
+			if (FMemory::Memcmp(Buffer.GetData() + i, Needle, NeedleLen) == 0)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// -------------------------------------------------------------------------
+	// The authored domestic dimensions this file reasons about.
+	//
+	// These are DESIGN CONSTANTS, not measurements of the current level - the
+	// level does not have a stairwell to measure (test 8). They live in one
+	// place so every test that reasons about "does this fit in a flat" reasons
+	// about the SAME flat, and the numbers can be retuned in one edit when the
+	// real geometry lands.
+	//
+	// A 1979 khrushchyovka (series 1-606 / 1-464): a two-room flat, 2.55 m
+	// ceiling, and a single-flight entrance stairwell 1.10-1.40 m clear with
+	// landings at 2.80 m. The stairwell is the only vertical route in the
+	// building and every flat on the floor shares it.
+	// -------------------------------------------------------------------------
+	struct FGNHomeDimensions
+	{
+		/** Interior floor of the flat, long axis, cm. */
+		static constexpr float FlatLongAxisCm = 550.0f;
+		/** Interior floor of the flat, short axis, cm. */
+		static constexpr float FlatShortAxisCm = 400.0f;
+		/** Ceiling height, cm. */
+		static constexpr float FlatCeilingCm = 255.0f;
+		/** Stairwell clear width between walls, cm (narrow end of the range). */
+		static constexpr float StairwellClearWidthCm = 110.0f;
+		/** Vertical rise between landings, cm. */
+		static constexpr float StairwellRiseCm = 280.0f;
+		/** Flights from the courtyard up to the flat's door. */
+		static constexpr int32 StairwellFlights = 4;
+
+		/** Corner-to-corner of the flat's floor - the shortest distance that is
+		 *  not simply "the next room over". */
+		static float FlatDiagonalCm()
+		{
+			return FMath::Sqrt(
+				FlatLongAxisCm * FlatLongAxisCm + FlatShortAxisCm * FlatShortAxisCm);
+		}
+
+		/** Floor-to-floor of the whole stairwell, cm. */
+		static float StairwellTotalRiseCm()
+		{
+			return StairwellRiseCm * static_cast<float>(StairwellFlights);
+		}
+	};
+
+	// Copied, not read - see the header block on why, with source lines.
+	static constexpr float GNBatteryDrainRateFromSource = 1.0f;   // GNCharacter.h:616
+	static constexpr float GNDyingNoiseLoudnessFromSource = 0.35f; // GNCharacter.h:681
+	static constexpr float GNDyingNoiseIntervalFromSource = 1.5f;  // GNCharacter.h:688
+
+	// -------------------------------------------------------------------------
+	// A world fixture that DEFERS BeginPlay.
+	//
+	// WHY THIS EXISTS, because the sibling fixtures cannot do what test 4 needs.
+	//
+	// AGrandpaNightGameMode::PlayerCharacter is written in exactly one place,
+	// BeginPlay, by `Cast<AGNCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0))`
+	// at GrandpaNightGameMode.cpp:233. Both sibling fixtures call
+	// World->SetBegunPlay(true) in their CONSTRUCTOR (GNChaseTests.cpp:524,
+	// GNTerminalStateTests.cpp:714), so by the time a test body runs BeginPlay
+	// has already dispatched and latched PlayerCharacter to null - and there is
+	// no second writer.
+	//
+	// That is the real reason FallDeathEndsCHASE_2 has been skipped. But it is
+	// a FIXTURE-ORDER problem, not a missing product API, and this fixture
+	// solves it with no change to any shipping header: build the world, attach a
+	// game instance, spawn the game mode, create the local player (which creates
+	// the controller AND possesses the DefaultPawnClass pawn), and only THEN call
+	// SetBegunPlay(true). The latch then has a pawn to find.
+	//
+	// Two things this fixture must NOT do, and does not:
+	//   * It does not tolerate a null PlayerCharacter. Test 4 asserts non-null
+	//     FIRST and skips loudly naming the step that failed, because
+	//     GrandpaNightGameMode.cpp:1602 treats a null PlayerCharacter as
+	//     CAPTURED - an unwired test would go GREEN having verified nothing.
+	//   * It does not require a physics scene. The fall half needs a real fall;
+	//     this test only needs the reachable half (death latch -> beat resolves
+	//     as Captured), which needs no floor.
+	// -------------------------------------------------------------------------
+	struct FScopedDeferredBeginWorld
+	{
+		explicit FScopedDeferredBeginWorld(const TCHAR* InDebugName)
+			: DebugName(InDebugName)
+		{
+			if (GEngine == nullptr)
+			{
+				FailureReason = TEXT("GEngine is null in this process, so no world can be created at all");
+				return;
+			}
+
+			const FName WorldName = MakeUniqueObjectName(
+				nullptr, UWorld::StaticClass(), NAME_None, EUniqueObjectNameOptions::GloballyUnique);
+
+			World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld=*/false, WorldName, GetTransientPackage());
+			if (World == nullptr)
+			{
+				FailureReason = TEXT("UWorld::CreateWorld refused");
+				return;
+			}
+
+			World->AddToRoot();
+			WorldContext = &GEngine->CreateNewWorldContext(EWorldType::Game);
+			WorldContext->SetCurrentWorld(World);
+
+			// Init() and not InitializeStandalone(): InitializeStandalone creates a
+			// SECOND world context pointing at a dummy world and needs an outer it
+			// can cast to UEngine. Both are documented hard failures in
+			// GNTerminalStateTests.cpp:775-791.
+			GameInstance = NewObject<UGameInstance>(GEngine);
+			if (GameInstance == nullptr)
+			{
+				FailureReason = TEXT("NewObject<UGameInstance> returned null");
+				return;
+			}
+			GameInstance->AddToRoot();
+			GameInstance->Init();
+			WorldContext->OwningGameInstance = GameInstance;
+			World->SetGameInstance(GameInstance);
+
+			World->InitializeActorsForPlay(FURL());
+
+			FActorSpawnParameters SpawnParams;
+			SpawnParams.SpawnCollisionHandlingOverride =
+				ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+			// The constructor sets DefaultPawnClass = AGNCharacter::StaticClass()
+			// (GrandpaNightGameMode.cpp:59), so the possessed pawn below IS an
+			// AGNCharacter and the Cast in BeginPlay will succeed.
+			GameMode = World->SpawnActor<AGrandpaNightGameMode>(SpawnParams);
+			if (GameMode == nullptr)
+			{
+				FailureReason = TEXT("SpawnActor<AGrandpaNightGameMode> returned null");
+				return;
+			}
+
+			// The local player is what UGameplayStatics::GetPlayerCharacter reads
+			// through GetFirstLocalPlayerController. No test in this project has
+			// ever created one - a grep for CreateLocalPlayer over Source/ returns
+			// 0 lines - so this route has never been tried.
+			FString LocalPlayerError;
+			LocalPlayer = GameInstance->CreateLocalPlayer(0, LocalPlayerError, /*bSpawnPlayerController=*/true);
+			if (LocalPlayer == nullptr)
+			{
+				FailureReason = FString::Printf(
+					TEXT("UGameInstance::CreateLocalPlayer(0, bSpawnPlayerController=true) returned null "
+						 "(reported error: '%s'). This is the only route to a non-null "
+						 "AGrandpaNightGameMode::PlayerCharacter with no product change, so if it "
+						 "fails headless the fall-death contract needs the one-line test-only setter "
+						 "that GNChaseTests.cpp:1868 names."),
+					*LocalPlayerError);
+				return;
+			}
+
+			// Only now. BeginPlay dispatches to every actor the world owns, so the
+			// game mode's latch runs with a possessed pawn already in place.
+			World->SetBegunPlay(true);
+		}
+
+		~FScopedDeferredBeginWorld()
+		{
+			if (World == nullptr)
+			{
+				return;
+			}
+			if (World->AreActorsInitialized())
+			{
+				for (AActor* const Actor : TActorRange<AActor>(World))
+				{
+					if (Actor)
+					{
+						Actor->RouteEndPlay(EEndPlayReason::LevelTransition);
+					}
+				}
+			}
+			if (GEngine != nullptr)
+			{
+				GEngine->ShutdownWorldNetDriver(World);
+				GEngine->DestroyWorldContext(World);
+			}
+			World->SetPhysicsScene(nullptr);
+			World->RemoveFromRoot();
+			World = nullptr;
+		}
+
+		FScopedDeferredBeginWorld(const FScopedDeferredBeginWorld&) = delete;
+		FScopedDeferredBeginWorld& operator=(const FScopedDeferredBeginWorld&) = delete;
+
+		bool IsUsable() const { return World != nullptr && GameMode != nullptr; }
+		const FString& UnusableReason() const { return FailureReason; }
+
+		void TickFrames(int32 Count, float DeltaSeconds) const
+		{
+			for (int32 i = 0; i < Count; ++i)
+			{
+				FGNGameModeTestAccessor::Tick(*GameMode, DeltaSeconds);
+			}
+		}
+
+		const TCHAR* DebugName = nullptr;
+		UWorld* World = nullptr;
+		FWorldContext* WorldContext = nullptr;
+		UGameInstance* GameInstance = nullptr;
+		ULocalPlayer* LocalPlayer = nullptr;
+		AGrandpaNightGameMode* GameMode = nullptr;
+		FString FailureReason;
+	};
+}
+
+// ===========================================================================
+// 1. THE FOUR LEVELS AND THE FOUR SCENE NAMES STILL AGREE.
+//
+//    A tracked deficit in the OTHER direction. EGNSceneId has no reader at all,
+//    so this is the only place in the codebase where "the level we think is
+//    running" and "the levels that exist" can be compared. If a fifth .umap
+//    lands without a fifth enum value, this goes red and says so.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHomeSceneAndLevelAgreeTest,
+	"NightWithGrandpa.Home.Scene.FourLevelsFourSceneNames",
+	GNHomeTestPrivate::GNHomeTestFlags)
+
+bool FGNHomeSceneAndLevelAgreeTest::RunTest(const FString& Parameters)
+{
+	using namespace GNHomeTestPrivate;
+
+	// The enum, written out rather than read through StaticEnum<T>().
+	// GrandpaNightGameMode.h:319-320 records that UEnum::GetValueAsString
+	// resolves StaticEnum<T>() and that it "does not link in this module", so
+	// calling it from a test would not compile. The literal list IS the pin.
+	const TArray<FString> SceneNames = {
+		TEXT("ParkNight"),
+		TEXT("FactoryNight"),
+		TEXT("TowerNight"),
+		TEXT("HomeDawn"),
+	};
+
+	TestEqual(TEXT("EGNSceneId declares exactly four scene ids"),
+		SceneNames.Num(), 4);
+
+	for (const FString& SceneName : SceneNames)
+	{
+		const FString MapPath = ProjectPath(
+			*FString::Printf(TEXT("Content/GrandpaNight/Maps/L_%s.umap"), *SceneName));
+		TestTrue(FString::Printf(TEXT("L_%s.umap exists on disk"), *SceneName),
+			IFileManager::Get().FileExists(*MapPath));
+	}
+
+	// The direction that catches a level authored without a scene identity,
+	// which is exactly the class of defect behind the LevelId gap.
+	const TArray<FString> Maps = ListFiles(TEXT("Content/GrandpaNight/Maps"), TEXT("*.umap"));
+	for (const FString& Map : Maps)
+	{
+		FString Stem = FPaths::GetBaseFilename(Map);
+		Stem.RemoveFromStart(TEXT("L_"), ESearchCase::IgnoreCase);
+		TestTrue(FString::Printf(TEXT("map '%s' has a matching EGNSceneId value"), *Map),
+			SceneNames.Contains(Stem));
+	}
+
+	TestEqual(TEXT("the maps directory holds exactly the four night levels"),
+		Maps.Num(), SceneNames.Num());
+
+	AddInfo(TEXT(
+		"TRACKED DEFICIT: EGNSceneId has no engine reader - 1 occurrence in the module, its "
+		"own declaration at GNGameTypes.h:27. Nothing at runtime can tell the GameMode which "
+		"level it is in, so every per-level behaviour must be DATA or a per-instance "
+		"override. Test 5 is the consequence for L_HomeDawn."));
+
+	return true;
+}
+
+// ===========================================================================
+// 2. NO CHASE BEAT IS AUTHORED FOR THIS LEVEL, AND THE TABLE IS FIXED AT TWO.
+//
+//    `ChaseBeatRules.SetNum(2)` at GrandpaNightGameMode.cpp:131 is a hard
+//    two-row table written in the constructor. Row 0 is CHASE_1 (1.0 h, the
+//    Phase 1->2 handoff), row 1 is CHASE_2 (3.0 h, the Phase 3->4 handoff).
+//    Neither row belongs to Phase 4.
+//
+//    Not a defect in the table - a fact about it, and the report's central
+//    design claim depends on it. The level CAN still host a beat:
+//    StartChaseBeat is public (GrandpaNightGameMode.h:292) and a Blueprint can
+//    call it. But there is no DATA row for Home and nothing in the .umap wires
+//    one, so no beat fires.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHomeHasNoAuthoredBeatRowTest,
+	"NightWithGrandpa.Home.Chase.NoBeatRowIsAuthoredForHome",
+	GNHomeTestPrivate::GNHomeTestFlags)
+
+bool FGNHomeHasNoAuthoredBeatRowTest::RunTest(const FString& Parameters)
+{
+	using namespace GNHomeTestPrivate;
+
+	const AGrandpaNightGameMode* const GameModeCDO = GetDefault<AGrandpaNightGameMode>();
+	TestNotNull(TEXT("AGrandpaNightGameMode CDO resolves"), GameModeCDO);
+	if (GameModeCDO == nullptr)
+	{
+		return false;
+	}
+
+	if (GameModeCDO->ChaseBeatRules.Num() != 2)
+	{
+		AddError(FString::Printf(
+			TEXT("The beat table holds %d rows, not the two the constructor hard-codes at "
+				 "GrandpaNightGameMode.cpp:131. If a row was ADDED for L_HomeDawn this test "
+				 "must be rewritten to assert it and test 3's pacing budget recomputed, because "
+				 "a Home row changes the time left for Phase 4. If a row was REMOVED the product "
+				 "is broken: one of the two shipped beats is gone."),
+			GameModeCDO->ChaseBeatRules.Num()));
+		return false;
+	}
+
+	TestEqual(TEXT("the chase beat table is exactly two rows, hard-coded in the constructor"),
+		GameModeCDO->ChaseBeatRules.Num(), 2);
+
+	// Both rows fire in the first half of the night. The largest trigger hour
+	// is 3.0, so nothing is authored for 4.0-6.0 - which is this level.
+	const float MaxTriggerHour = FMath::Max(
+		GameModeCDO->ChaseBeatRules[0].TriggerGameHour,
+		GameModeCDO->ChaseBeatRules[1].TriggerGameHour);
+
+	TestEqual(TEXT("CHASE_1 fires at the Phase 1->2 handoff, 1.0 h"),
+		GameModeCDO->ChaseBeatRules[0].TriggerGameHour, 1.0f);
+	TestEqual(TEXT("CHASE_2 fires at the Phase 3->4 handoff, 3.0 h"),
+		GameModeCDO->ChaseBeatRules[1].TriggerGameHour, 3.0f);
+	TestEqual(TEXT("no beat is authored after 3.0 h, so Phase 4 has no data-driven beat"),
+		MaxTriggerHour, 3.0f);
+
+	// The level exists, so "no beat for Home" is a DESIGN gap, not a "the level
+	// is missing" gap. The two were confused in earlier notes.
+	TestTrue(TEXT("L_HomeDawn.umap exists, so the missing beat is a design gap, not a missing level"),
+		IFileManager::Get().FileExists(*ProjectPath(TEXT("Content/GrandpaNight/Maps/L_HomeDawn.umap"))));
+
+	// The stable log names, so the two rows are pinned to the beats the report
+	// calls CHASE_1 and CHASE_2 rather than to ordinals that could shift.
+	TestEqual(TEXT("CHASE_1's stable log name is CHASE_1_YardSprint"),
+		FString(AGrandpaNightGameMode::GNChaseBeatName(EGNChaseBeat::YardSprint)),
+		FString(TEXT("CHASE_1_YardSprint")));
+	TestEqual(TEXT("CHASE_2's stable log name is CHASE_2_TowerClimb"),
+		FString(AGrandpaNightGameMode::GNChaseBeatName(EGNChaseBeat::TowerClimb)),
+		FString(TEXT("CHASE_2_TowerClimb")));
+
+	AddInfo(TEXT(
+		"TRACKED DEFICIT: L_HomeDawn has no data-driven chase beat. StartChaseBeat is public "
+		"(GrandpaNightGameMode.h:292) so a Blueprint can author one per level, but no Blueprint "
+		"in the project calls it for Home and the .umap wires no beat. The final level has no "
+		"authored chase. Report section 4 has the row that has to be added - NEEDS-PHASE-B "
+		"item 4."));
+
+	return true;
+}
+
+// ===========================================================================
+// 3. THE PACING BUDGET FOR THE FINAL LEVEL.
+//
+//    What FGNDawnTimerTest does NOT cover: how much of the night is left for
+//    THIS level once the two shipped beats are paid for. The arithmetic, entirely
+//    from product values:
+//
+//      night     = 6 game hours x RealSecondsPerGameHour 60.0 = 360 s
+//      CHASE_1   opens 1.0 h = 60 s,  lasts 20 s, closes by 80 s
+//      CHASE_2   opens 3.0 h = 180 s, lasts 26 s, closes by 206 s
+//      dawn      at 6.0 h    = 360 s
+//      => the whole playable window for Phase 4, from the moment CHASE_2
+//         resolves to the moment the sun comes up, is 154 s - 2 min 34 s.
+//
+//    That is the number the entire final-level design has to fit inside, and it
+//    is why the level cannot hold a second 26 s tower climb of its own without
+//    either overlapping CHASE_2 or eating the ending.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHomePacingBudgetTest,
+	"NightWithGrandpa.Home.Clock.PacingBudgetAfterChaseTwo",
+	GNHomeTestPrivate::GNHomeTestFlags)
+
+bool FGNHomePacingBudgetTest::RunTest(const FString& Parameters)
+{
+	using namespace GNHomeTestPrivate;
+
+	const AGrandpaNightGameMode* const GameModeCDO = GetDefault<AGrandpaNightGameMode>();
+	TestNotNull(TEXT("AGrandpaNightGameMode CDO resolves"), GameModeCDO);
+	if (GameModeCDO == nullptr || GameModeCDO->ChaseBeatRules.Num() < 2)
+	{
+		AddError(TEXT("the beat table is unusable; test 2 explains what a non-two-row table means"));
+		return false;
+	}
+
+	// RealSecondsPerGameHour defaults to 60.0 (GrandpaNightGameMode.h:327).
+	// ⛔ NOT :321 - the note at GNTerminalStateTests.cpp:817 cites ":321" and :321
+	// is a comment about GetValueAsString; the declaration is at :327.
+	const float SecondsPerHour = GameModeCDO->RealSecondsPerGameHour;
+	TestEqual(TEXT("one real minute is one game hour"), SecondsPerHour, 60.0f);
+
+	const float NightSeconds = 6.0f * SecondsPerHour;
+	TestEqual(TEXT("a full night is 360 s of wall clock"), NightSeconds, 360.0f);
+
+	const FGNChaseBeatRule& ChaseTwo = GameModeCDO->ChaseBeatRules[1];
+	TestEqual(TEXT("CHASE_2 opens at 3.0 h"), ChaseTwo.TriggerGameHour, 3.0f);
+	TestEqual(TEXT("CHASE_2 lasts 26 s"), ChaseTwo.DurationSeconds, 26.0f);
+
+	const float ChaseTwoOpensAtSeconds = ChaseTwo.TriggerGameHour * SecondsPerHour;
+	const float ChaseTwoClosesAtSeconds = ChaseTwoOpensAtSeconds + ChaseTwo.DurationSeconds;
+	const float HomeWindowSeconds = NightSeconds - ChaseTwoClosesAtSeconds;
+
+	TestEqual(TEXT("CHASE_2 opens at 180 s"), ChaseTwoOpensAtSeconds, 180.0f);
+	TestEqual(TEXT("CHASE_2 closes at 206 s at the latest"), ChaseTwoClosesAtSeconds, 206.0f);
+	TestEqual(TEXT("Phase 4 therefore has 154 s - 2 min 34 s - after CHASE_2 resolves"),
+		HomeWindowSeconds, 154.0f);
+	TestEqual(TEXT("in game hours the Home window is 2.567 of the 6.0 h night"),
+		HomeWindowSeconds / SecondsPerHour, 2.5666666f, 0.001f);
+
+	AddInfo(FString::Printf(
+		TEXT("Pacing budget for L_HomeDawn: %.0f s of wall clock (%.3f game hours) between the "
+			 "end of CHASE_2 and the dawn. A beat as long as CHASE_2 (26 s) fits once: "
+			 "26 + 154 = 180 s. A SECOND 26 s beat would still fit at 128 s remaining, and "
+			 "that is the number the design should refuse - the report proposes one Home beat, "
+			 "not two, and puts the ending in the other half of the window."),
+		HomeWindowSeconds, HomeWindowSeconds / SecondsPerHour));
+
+	return true;
+}
+
+// ===========================================================================
+// 4. THE FALL-DEATH CONTRACT, HEADLESS-REACHABLE HALF.  <- the important one
+//
+//    GDD.md:169 «падение = смерть» is CHASE_2's other failure mode and it is
+//    fully implemented in the product:
+//
+//       AGNCharacter::Landed                    GNCharacter.cpp:722
+//       drop test against FallDeathHeight       GNCharacter.cpp:730
+//       FallDeathHeight = 150.0f                GNCharacter.h:1067
+//       -> TriggerDeath()                       GNCharacter.cpp:1628, declared
+//                                              public at GNCharacter.h:516
+//       -> UpdateChase resolves the beat as Captured off
+//          PlayerCharacter->IsDead()           GrandpaNightGameMode.cpp:1602-1606
+//
+//    Those lines are the contract and none of them has ever executed in a test.
+//
+//    ⛔ FOUR CITATIONS IN THE EXISTING SKIP ARE WRONG. GNChaseTests.cpp:1894-1899
+//    says, and re-deriving them is most of the value of this test:
+//       "Landed GNCharacter.cpp:664-675" -> :664 is the closing brace of
+//                                          HandleJumpEnd; Landed is at :722.
+//       "FallDeathHeight 150 cm at GNCharacter.h:1043" -> :1043 is a comment about
+//                                          LastLoggedGaitLoudness; the member is
+//                                          at :1067.
+//       "UpdateChase ... GrandpaNightGameMode.cpp:1180-1183" -> :1180-1183 is a
+//                                          comment inside ResolveLose; the
+//                                          IsDead poll is at :1602.
+//       "single writer - BeginPlay at :148" -> the writer is at :233.
+//    A fifth, outside that block: GNTerminalStateTests.cpp:1869 cites
+//    "GrandpaNightGameMode.cpp:306 if (CurrentGameHour >= 6.0f)" - :306 is
+//    `UGameInstance* const GameInstance`; the dawn test is at :950.
+//
+//    ⛔ AND THE STATED BLOCKER IS NOT THE BLOCKER. The skip says closing this
+//    "needs one test-only setter in a header this lane does not own". There
+//    already IS a public read accessor - GetPlayerCharacter() at
+//    GrandpaNightGameMode.h:201 - and the missing half is a test FIXTURE, not a
+//    product API. FScopedDeferredBeginWorld above reverses the order and needs
+//    no shipping change.
+//
+//    ⛔ AND THE NULL-TRAP IS STILL LIVE. GrandpaNightGameMode.cpp:1602 reads
+//       if (!PlayerCharacter || PlayerCharacter->IsDead())
+//    so a NULL PlayerCharacter resolves the beat as CAPTURED. A test that did
+//    not verify the latch would go GREEN on outcome=Captured having verified
+//    nothing at all. Hence: assert non-null FIRST, skip loudly if it is not.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHomeFallDeathResolvesChaseTest,
+	"NightWithGrandpa.Home.Fall.FallDeathResolvesOpenBeatAsCaptured",
+	GNHomeTestPrivate::GNHomeTestFlags)
+
+bool FGNHomeFallDeathResolvesChaseTest::RunTest(const FString& Parameters)
+{
+	using namespace GNHomeTestPrivate;
+
+	FScopedDeferredBeginWorld World(TEXT("home_fall_death"));
+	if (!World.IsUsable())
+	{
+		return SkipWithReason(*this, World.UnusableReason());
+	}
+
+	// THE ASSERTION THAT HAS TO COME FIRST, for the reason written above.
+	AGNCharacter* const Player = World.GameMode->GetPlayerCharacter();
+	if (Player == nullptr)
+	{
+		return SkipWithReason(*this, FString::Printf(
+			TEXT("AGrandpaNightGameMode::GetPlayerCharacter() is null after a deferred-BeginPlay "
+				 "world with a real ULocalPlayer and a possessed pawn. The local player was "
+				 "created (the fixture would have reported earlier otherwise), so the latch at "
+				 "GrandpaNightGameMode.cpp:233 did not resolve. THE FALL-DEATH CONTRACT REMAINS "
+				 "UNEXERCISED AND THIS IS NOT A PASS. To close it, in order of preference: "
+				 "(1) establish whether UGameplayStatics::GetPlayerCharacter reaches a LocalPlayer "
+				 "created on a synthesized world at all - if it does not, no headless fixture can "
+				 "fix this and the contract needs PIE, which is NEEDS-PHASE-B item 5; (2) add a "
+				 "test-only setter to Tests/GNTestAccessors.h and re-run. Do NOT remove this "
+				 "guard: without it the next assertion passes on a null latch and verifies "
+				 "nothing, because GrandpaNightGameMode.cpp:1602 reports Captured for a null "
+				 "player.")));
+	}
+
+	TestNotNull(TEXT("the possessed pawn resolved as an AGNCharacter, so BeginPlay's Cast succeeded"),
+		Player);
+
+	// Not dead yet - the precondition, so a later Captured cannot be explained
+	// by the pawn having started dead.
+	TestFalse(TEXT("the player starts alive"), Player->IsDead());
+
+	TestEqual(TEXT("no chase has resolved yet"),
+		World.GameMode->GetLastChaseOutcome(), EGNChaseOutcome::None);
+
+	// Open a real beat. StartChaseBeat is public (GrandpaNightGameMode.h:292).
+	World.GameMode->RealSecondsPerGameHour = 60.0f;
+	World.GameMode->StartChaseBeat(EGNChaseBeat::TowerClimb);
+	TestTrue(TEXT("CHASE_2 is open after StartChaseBeat"), World.GameMode->IsChaseActive());
+	TestEqual(TEXT("starting a beat has not resolved anything yet"),
+		World.GameMode->GetLastChaseOutcome(), EGNChaseOutcome::None);
+
+	// The fall, minus the fall. TriggerDeath() is exactly what
+	// AGNCharacter::Landed calls at GNCharacter.cpp:730+ once the drop exceeds
+	// FallDeathHeight. Calling it directly is what makes the REACHABLE half
+	// reachable; the PHYSICS half (a real 150 cm fall, which needs
+	// OnMovementModeChanged to have recorded FallStartZ) still needs PIE and is
+	// NEEDS-PHASE-B item 5.
+	Player->TriggerDeath();
+	TestTrue(TEXT("TriggerDeath latched the player's own death state"), Player->IsDead());
+
+	// One tick. UpdateChase polls IsDead() FIRST (GrandpaNightGameMode.cpp:1602),
+	// ahead of the success gate and the lose gate, so the beat must close as
+	// Captured on this frame regardless of where the pawn is standing or how
+	// high it is. That ordering is the whole contract.
+	World.TickFrames(1, 0.016f);
+
+	TestEqual(TEXT("the beat resolved as Captured, because the player is dead"),
+		World.GameMode->GetLastChaseOutcome(), EGNChaseOutcome::Captured);
+	TestFalse(TEXT("no beat is left open after the player dies"),
+		World.GameMode->IsChaseActive());
+
+	return true;
+}
+
+// ===========================================================================
+// 5. EVERY PARK-TUNED AI RADIUS IS LARGER THAN THE ENTIRE FLAT.
+//
+//    TRACKED DEFICIT, and the most consequential number in this file.
+//
+//    AGNThreat's tuning is authored for open ground - the park and the factory
+//    yard, tens of metres across. Home is a two-room khrushchyovka flat. The
+//    class defaults against the authored domestic dimensions:
+//
+//      HearingRange            4000 cm = 40 m  > the flat's 6.8 m diagonal
+//      WanderRadius            1800 cm = 18 m  > the flat's diagonal
+//      RetreatDistance         2400 cm = 24 m  > the flat's diagonal
+//      StalkAcceptanceRadius    440 cm         > the flat's 400 cm short axis
+//      FlashlightLethalRange    900 cm =  9 m  > the flat's 550 cm long axis
+//      ChargeSpeed              520 cm/s       the flat's long axis in 1.06 s
+//
+//    Read as a list of facts rather than a verdict. The engine's hearing model
+//    is LINEAR in loudness (GNThreat.h:80-86), so audible distance is exactly
+//    HearingRange x loudness. A single WALK footstep is 0.55, so it carries
+//    4000 x 0.55 = 2200 cm - still a third of the way across the flat - and the
+//    Stalk threshold is 0.30, so a walk wakes him from anywhere in the room.
+//    A level with these numbers is not a stealth level: it is a level where the
+//    only correct play is to never let the Stalk state resolve at all.
+//
+//    Every one of these is UPROPERTY(EditAnywhere), so the fix is a per-instance
+//    override on BP_Threat_C_0 with NO C++ change. That is NEEDS-PHASE-B item 2,
+//    and this test is its receipt.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHomeAIEnvelopeExceedsFlatTest,
+	"NightWithGrandpa.Home.Envelope.ParkDefaultsExceedFlatFootprint",
+	GNHomeTestPrivate::GNHomeTestFlags)
+
+bool FGNHomeAIEnvelopeExceedsFlatTest::RunTest(const FString& Parameters)
+{
+	using namespace GNHomeTestPrivate;
+
+	const AGNThreat* const ThreatCDO = GetDefault<AGNThreat>();
+	const AGNCharacter* const CharacterCDO = GetDefault<AGNCharacter>();
+	TestNotNull(TEXT("AGNThreat CDO resolves"), ThreatCDO);
+	TestNotNull(TEXT("AGNCharacter CDO resolves"), CharacterCDO);
+	if (ThreatCDO == nullptr || CharacterCDO == nullptr)
+	{
+		return false;
+	}
+
+	const float Diagonal = FGNHomeDimensions::FlatDiagonalCm();
+	const float LongAxis = FGNHomeDimensions::FlatLongAxisCm;
+	const float ShortAxis = FGNHomeDimensions::FlatShortAxisCm;
+
+	AddInfo(FString::Printf(
+		TEXT("Authored flat: %.0f x %.0f x %.0f cm, corner to corner %.1f cm. The longest "
+			 "straight walk inside the level is %.0f cm."),
+		FGNHomeDimensions::FlatLongAxisCm, FGNHomeDimensions::FlatShortAxisCm,
+		FGNHomeDimensions::FlatCeilingCm, Diagonal, LongAxis));
+
+	// Each assertion below is TRUE of the shipped defaults, and each is one
+	// reason a per-instance override is required. Written so that if someone
+	// changes a default to be usable in a flat, the test goes RED and the
+	// report has to be rewritten - which is the correct direction. A number that
+	// silently made the flat playable would invalidate the whole design.
+	TestTrue(TEXT("HearingRange 4000 cm exceeds the flat's diagonal - a walk is audible from any room"),
+		ThreatCDO->HearingRange > Diagonal);
+	TestTrue(TEXT("WanderRadius 1800 cm exceeds the flat's diagonal - a patrol cannot be contained"),
+		ThreatCDO->WanderRadius > Diagonal);
+	TestTrue(TEXT("RetreatDistance 2400 cm exceeds the flat's diagonal - there is nowhere to retreat to"),
+		ThreatCDO->RetreatDistance > Diagonal);
+	TestTrue(TEXT("StalkAcceptanceRadius 440 cm exceeds the flat's short axis"),
+		ThreatCDO->StalkAcceptanceRadius > ShortAxis);
+	TestTrue(TEXT("FlashlightLethalRange 900 cm exceeds the flat's long axis"),
+		ThreatCDO->FlashlightLethalRange > LongAxis);
+
+	// The walk-loudness arithmetic, which decides whether the flat is stealth
+	// at all. GetFootstepNoiseLoudness is the walk figure (0.55) and sprint
+	// triples it via GetSprintNoiseLoudnessMultiplier (3.0).
+	const float WalkLoudness = CharacterCDO->GetFootstepNoiseLoudness();
+	const float SprintLoudness = WalkLoudness * CharacterCDO->GetSprintNoiseLoudnessMultiplier();
+	const float WalkAudibleCm = ThreatCDO->HearingRange * WalkLoudness;
+	const float SprintAudibleCm = ThreatCDO->HearingRange * SprintLoudness;
+
+	AddInfo(FString::Printf(
+		TEXT("Walk is audible to %.0f cm (%.2f x the flat's diagonal). Sprint to %.0f cm. "
+			 "Stalk threshold %.2f, Charge threshold %.2f. ChargeSpeed %.0f cm/s crosses the "
+			 "flat's long axis in %.2f s against WalkSpeed %.0f cm/s."),
+		WalkAudibleCm, WalkAudibleCm / Diagonal, SprintAudibleCm,
+		ThreatCDO->StalkHearingThreshold, ThreatCDO->ChargeHearingThreshold,
+		ThreatCDO->ChargeSpeed, LongAxis / ThreatCDO->ChargeSpeed,
+		CharacterCDO->GetWalkSpeed()));
+
+	TestTrue(TEXT("a single WALK footstep is audible from the far corner of the flat"),
+		WalkAudibleCm > Diagonal);
+	TestTrue(TEXT("ChargeSpeed crosses the flat's long axis in under two seconds"),
+		LongAxis / ThreatCDO->ChargeSpeed < 2.0f);
+
+	// The values the report proposes for BP_Threat_C_0, derived in report
+	// section 5. Printed, not asserted: asserting them here would pin the fix
+	// before the editor has a stairwell to fit them to.
+	AddInfo(TEXT(
+		"NEEDS-PHASE-B item 2: BP_Threat_C_0 in L_HomeDawn must carry per-instance overrides. "
+		"Proposed and derived in report section 5 - HearingRange 1400, WanderRadius 500, "
+		"StalkAcceptanceRadius 160, RetreatDistance 700, FlashlightLethalRange 320, "
+		"FlashlightVerticalLethalRange 180, AttackDistance 150. All EditAnywhere, no C++ "
+		"change, and no GNThreat.* edit - which is what keeps this lane off the three files the "
+		"other gameplay lanes also need."));
+
+	return true;
+}
+
+// ===========================================================================
+// 6. THE AUTHORED NAV AGENT DOES FIT A KHRSUCHCHYOVKA STAIRWELL.  <- the good
+//    news, and the load-bearing constraint on the spine
+//
+//    The wave brief's open question is whether the corridor spine is inside the
+//    navmesh. This test cannot answer that - it needs the baked level - but it
+//    answers the question UNDERNEATH it. If the agent were too fat for a
+//    khrushchyovka stairwell then no volume fix would ever make the spine
+//    walkable, and the whole spine design would be wrong before it started.
+//
+//    44 cm radius x 2 = 88 cm of clear width consumed. A 1.10 m stairwell leaves
+//    22 cm of slack, which is inside the half-node-width a Recast agent needs
+//    on each side to turn a corner. So the spine is buildable AT THE AUTHORED
+//    AGENT: the binding constraint is the geometry, never the agent.
+//
+//    Read through GetDefault<UNavigationSystemV1>(), because that is where the
+//    values are AUTHORED (Config/DefaultEngine.ini, the
+//    [/Script/NavigationSystem.NavigationSystemV1] section). NOT through an
+//    ARecastNavMesh instance: ARecastNavMesh has no SupportedAgents property at
+//    all, and writing one there produces two lines of silent no-op that read
+//    like a fix. See AGENTS.md 2.4.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHomeAgentFitsStairwellTest,
+	"NightWithGrandpa.Home.Envelope.AgentFitsAKhrushchyovkaStairwell",
+	GNHomeTestPrivate::GNHomeTestFlags)
+
+bool FGNHomeAgentFitsStairwellTest::RunTest(const FString& Parameters)
+{
+	using namespace GNHomeTestPrivate;
+
+	const UNavigationSystemV1* const NavCDO = GetDefault<UNavigationSystemV1>();
+	TestNotNull(TEXT("UNavigationSystemV1 CDO resolves"), NavCDO);
+	if (NavCDO == nullptr)
+	{
+		return false;
+	}
+
+	// ⛔ READ THROUGH THE ACCESSOR, NOT THE MEMBER. `SupportedAgents` is
+	// TArray<FNavDataConfig> at NavigationSystem.h:418 and it sits under the
+	// `protected:` that opens at :383, so `NavCDO->SupportedAgents` does not
+	// compile from a test. `GetSupportedAgents()` is public (:801, after the last
+	// specifier at :639) and returns the same array by const reference.
+	//
+	// ⛔ AND THE FIELDS ARE AgentRadius / AgentHeight, NOT Radius. They are
+	// inherited by value: `struct FNavDataConfig : public FNavAgentProperties`
+	// (NavigationTypes.h:517) and the base declares `float AgentRadius` at :451
+	// and `float AgentHeight` at :455. There is no `Radius` member on either -
+	// the editor's "Nav Agent Radius" is a DisplayName meta, not the field.
+	const TArray<FNavDataConfig>& Agents = NavCDO->GetSupportedAgents();
+
+	if (Agents.Num() == 0)
+	{
+		AddError(TEXT(
+			"SupportedAgents is empty. Either the project config did not load under this "
+			"commandlet, or the values were authored on an ARecastNavMesh instance, which has "
+			"no such property and silently discards the write. See AGENTS.md 2.4."));
+		return false;
+	}
+	TestTrue(TEXT("SupportedAgents has at least one agent row"), Agents.Num() > 0);
+
+	const FNavDataConfig& Agent = Agents[0];
+
+	AddInfo(FString::Printf(
+		TEXT("Authored nav agent: radius %.1f cm, height %.1f cm (row 0 of %d)."),
+		Agent.AgentRadius, Agent.AgentHeight, Agents.Num()));
+
+	// THE PIN. 44 r / 192 h, matched to BP_Threat's collision capsule and
+	// authored in the NavigationSystemV1 section of Config/DefaultEngine.ini.
+	TestEqual(TEXT("the authored agent radius is 44 cm"), Agent.AgentRadius, 44.0f);
+	TestEqual(TEXT("the authored agent height is 192 cm"), Agent.AgentHeight, 192.0f);
+
+	// The geometry test this file exists to make possible.
+	const float ConsumedWidthCm = Agent.AgentRadius * 2.0f;
+	const float ClearWidthCm = FGNHomeDimensions::StairwellClearWidthCm;
+	const float SlackCm = ClearWidthCm - ConsumedWidthCm;
+
+	AddInfo(FString::Printf(
+		TEXT("Stairwell: %.0f cm clear, agent consumes %.0f cm, slack %.0f cm. Rise %.0f cm x "
+			 "%d flights = %.0f cm of climb."),
+		ClearWidthCm, ConsumedWidthCm, SlackCm,
+		FGNHomeDimensions::StairwellRiseCm, FGNHomeDimensions::StairwellFlights,
+		FGNHomeDimensions::StairwellTotalRiseCm()));
+
+	TestTrue(TEXT("the agent fits a khrushchyovka stairwell with room to turn a corner"),
+		SlackCm > 0.0f);
+
+	// And the HEIGHT, which decides whether an agent can walk UNDER a landing.
+	// 192 cm of agent against a 280 cm rise leaves 88 cm of headroom beneath a
+	// flight, which is LESS than the agent. So an agent cannot walk beneath a
+	// landing, and the spine must be a pure single-file climb with no
+	// under-route. That is a design constraint rather than a defect, and it is
+	// exactly what makes a khrushchyovka stairwell frightening: he cannot pass
+	// you on the stairs, so neither of you can pass him.
+	const float HeadroomUnderLandingCm = FGNHomeDimensions::StairwellRiseCm - Agent.AgentHeight;
+
+	AddInfo(FString::Printf(
+		TEXT("Headroom under a half-landing: %.0f cm against a %.0f cm agent. %s"),
+		HeadroomUnderLandingCm, Agent.AgentHeight,
+		HeadroomUnderLandingCm < Agent.AgentHeight
+			? TEXT("An agent cannot walk under a landing, so the spine is single-file.")
+			: TEXT("An agent can walk under a landing, so the spine could be two-way.")));
+
+	TestTrue(TEXT("an agent cannot pass beneath a landing at the authored height"),
+		HeadroomUnderLandingCm < Agent.AgentHeight);
+
+	// The fall threshold against the rise, because this is the level where the
+	// two numbers finally interact: a 280 cm flight pitch means every landing
+	// is a lethal drop from the flight above (FallDeathHeight 150 cm), and a
+	// single missed step anywhere on the spine is a death. That is the whole
+	// fall-death beat and it needs no new code to exist - only the stairs.
+	const float FlightPitchCm = FGNHomeDimensions::StairwellRiseCm;
+	TestTrue(TEXT("a landing is a lethal drop: the 280 cm flight pitch exceeds the 150 cm fall threshold"),
+		FlightPitchCm > 150.0f);
+
+	AddInfo(FString::Printf(
+		TEXT("Every landing on the spine is %.0f cm below the flight above it, and "
+			 "FallDeathHeight is 150.0f - so the stairwell is a fall-death gauntlet by "
+			 "construction. Dropping one landing is a death; there is no safe way down."),
+		FlightPitchCm));
+
+	return true;
+}
+
+// ===========================================================================
+// 7. THE PHASE 4 AUDIO ROWS EXIST AND ARE PINNED BY NAME.
+//
+//    GNAudioPlayMap.cpp:223-234 carries three Phase 4 rows, two of them
+//    HONESTLY SILENT, and their own comments say so:
+//
+//      FlatAmbience   SFX = NAME_None, voice = None
+//          "NO DOMESTIC AMBIENCE OF ANY KIND EXISTS ... an entire phase with no
+//           sonic identity. Row 20, HIGH."
+//      HoldTheDoor    SFX = Door_Swing, voice = None
+//          "Door_Swing is the only door sound in the project and there is no
+//           hold loop."
+//      PeepholeWatch  SFX = NAME_None, voice = None
+//
+//    UGNNAudioPlayMap exposes no row reader - only FireBeat, GetBeatName and
+//    GetBeatGddRef (GNAudioPlayMap.h:163-184) - so these tests pin the two
+//    things that ARE reachable and leave the silence to the source citation
+//    above. Pinning the name matters: a rename would desynchronise a log line
+//    from the report with nothing failing, and these are the rows a Phase B
+//    level lane would drive.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHomePhase4AudioRowsPinnedTest,
+	"NightWithGrandpa.Home.Audio.Phase4BeatRowsArePinnedByName",
+	GNHomeTestPrivate::GNHomeTestFlags)
+
+bool FGNHomePhase4AudioRowsPinnedTest::RunTest(const FString& Parameters)
+{
+	using namespace GNHomeTestPrivate;
+
+	struct FRow { EGNBeatCue Cue; const TCHAR* Name; const TCHAR* GddRef; };
+	const TArray<FRow> Phase4Rows = {
+		{ EGNBeatCue::FlatAmbience,  TEXT("FlatAmbience"),  TEXT("GDD.md:163") },
+		{ EGNBeatCue::HoldTheDoor,   TEXT("HoldTheDoor"),   TEXT("GDD.md:163") },
+		{ EGNBeatCue::PeepholeWatch, TEXT("PeepholeWatch"), TEXT("GDD.md:163") },
+	};
+
+	for (const FRow& Row : Phase4Rows)
+	{
+		TestEqual(FString::Printf(TEXT("%s resolves to a stable beat name"), Row.Name),
+			UGNAudioPlayMap::GetBeatName(Row.Cue), FName(Row.Name));
+		TestEqual(FString::Printf(TEXT("%s carries its GDD reference"), Row.Name),
+			UGNAudioPlayMap::GetBeatGddRef(Row.Cue), FString(Row.GddRef));
+	}
+
+	// The dawn cue, because it is the last thing the player hears and it is a
+	// one-shot music cue rather than a bed (GNAudioPlayMap.cpp:266-269).
+	TestEqual(TEXT("DawnWin resolves to a stable beat name"),
+		UGNAudioPlayMap::GetBeatName(EGNBeatCue::DawnWin), FName(TEXT("DawnWin")));
+
+	// Three Home reverb assets exist on disk (Room, Bathroom, Courtyard) and the
+	// level has five AudioVolumes including Zone_Corridor - but there is NO
+	// corridor or stairwell reverb asset. That is the audio half of the
+	// missing-spine finding, and it IS checkable from disk.
+	for (const TCHAR* Reverb : { TEXT("RE_GN_Home_Room"), TEXT("RE_GN_Home_Bathroom"), TEXT("RE_GN_Home_Courtyard") })
+	{
+		TestTrue(FString::Printf(TEXT("%s exists"), Reverb),
+			IFileManager::Get().FileExists(*ProjectPath(
+				*FString::Printf(TEXT("Content/Audio/Reverb/%s.uasset"), Reverb))));
+	}
+
+	for (const TCHAR* Missing : { TEXT("RE_GN_Home_Corridor"), TEXT("RE_GN_Home_Stairwell") })
+	{
+		TestFalse(FString::Printf(
+			TEXT("TRACKED DEFICIT: %s does not exist. The level ships Zone_Corridor and a "
+				 "TP_Stairwell with no reverb to match either. Flip this assertion when the "
+				 "spine lands."), Missing),
+			IFileManager::Get().FileExists(*ProjectPath(
+				*FString::Printf(TEXT("Content/Audio/Reverb/%s.uasset"), Missing))));
+	}
+
+	AddInfo(TEXT(
+		"TRACKED DEFICIT: L_HomeDawn has no domestic ambience at all (FlatAmbience and "
+		"PeepholeWatch carry NAME_None) and no hold-door loop. The flat is the level where "
+		"the player is meant to recognise the room by its sounds, and it currently has none. "
+		"That is an audio-lane gap, not this lane's - reported, not touched."));
+
+	return true;
+}
+
+// ===========================================================================
+// 8. THE STAIRWELL SPINE IS NOT AUTHORED.  <- tracked deficit, the big one
+//
+//    Measured this session, two independent ways that agree:
+//
+//      1. The .umap export table lists 19 SM_Home_* meshes and not one of them
+//         is a stair, a landing, a flight or a corridor. The 20 StaticMeshActor
+//         entries are those 19 plus SM_Home_Walls placed twice.
+//      2. Content/Art/Home holds 20 files: those 19 meshes plus
+//         SM_Home_Ground_W3.uasset at 1 375 B, a near-empty asset.
+//
+//    And yet the level NAMES both: a TargetPoint called TP_Stairwell, an
+//    AudioVolume called Zone_Corridor, and stale FName-table entries for
+//    Lamp_Stairwell and HZ_H2_Corridor. The names outlived the geometry, which
+//    is very likely where the wave brief's claim that "the house tops out at
+//    z 700 against a 900 cm stairwell, putting the corridor spine outside the
+//    navmesh" came from: that sentence describes a stairwell this level does
+//    not contain.
+//
+//    So the answer to the brief's open question is not "the corridor is off the
+//    navmesh". It is: THERE IS NO CORRIDOR, so there is nothing for it to be
+//    off. The navmesh bakes - the brief measured 6.88 s - because there IS
+//    floor to bake, namely the flat's.
+//
+//    Written to FAIL the day the stairwell is authored, at which point it must
+//    be rewritten to assert the spine positively and NEEDS-PHASE-B item 1
+//    becomes moot.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHomeNoStairwellGeometryTest,
+	"NightWithGrandpa.Home.Assets.StairwellSpineIsNotAuthored",
+	GNHomeTestPrivate::GNHomeTestFlags)
+
+bool FGNHomeNoStairwellGeometryTest::RunTest(const FString& Parameters)
+{
+	using namespace GNHomeTestPrivate;
+
+	const TArray<FString> Meshes = ListFiles(TEXT("Content/Art/Home"), TEXT("*.uasset"));
+	if (Meshes.Num() == 0)
+	{
+		AddError(TEXT("Content/Art/Home is empty or unreadable, so this test cannot conclude anything"));
+		return false;
+	}
+
+	int32 StaticMeshCount = 0;
+	TArray<FString> SpineCandidates;
+
+	for (const FString& Mesh : Meshes)
+	{
+		if (Mesh.StartsWith(TEXT("SM_Home_"), ESearchCase::IgnoreCase))
+		{
+			++StaticMeshCount;
+		}
+		// Any of these four words would mean the spine exists.
+		if (Mesh.Contains(TEXT("Stair")) || Mesh.Contains(TEXT("Landing"))
+			|| Mesh.Contains(TEXT("Corr")) || Mesh.Contains(TEXT("Hall")))
+		{
+			SpineCandidates.Add(Mesh);
+		}
+	}
+
+	AddInfo(FString::Printf(
+		TEXT("Content/Art/Home: %d files, %d named SM_Home_*, %d spine-shaped names."),
+		Meshes.Num(), StaticMeshCount, SpineCandidates.Num()));
+
+	TestEqual(TEXT("the flat has exactly 19 authored static meshes"),
+		StaticMeshCount, 19);
+
+	// THE TRACKED DEFICIT. Zero is today's truth; a non-zero value is the
+	// trigger to rewrite this test.
+	if (SpineCandidates.Num() > 0)
+	{
+		AddError(FString::Printf(
+			TEXT("THE STAIRWELL HAS BEEN AUTHORED (%s). This test asserted it was absent and is "
+				 "now wrong. Rewrite it to assert the spine POSITIVELY: name the flight mesh, "
+				 "the landing mesh and the corridor mesh, assert their count and their combined "
+				 "rise against FGNHomeDimensions::StairwellTotalRiseCm(), then delete "
+				 "NEEDS-PHASE-B item 1 from the report - the spine exists, the question becomes "
+				 "whether it is ON the navmesh, and test 6 is what makes that answerable."),
+			*FString::Join(SpineCandidates, TEXT(", "))));
+		return false;
+	}
+
+	// The other half, and the part that makes the deficit dangerous rather than
+	// merely absent: the level really does reference a stairwell and a corridor
+	// by name.
+	TArray<uint8> MapBytes;
+	const FString MapPath = ProjectPath(TEXT("Content/GrandpaNight/Maps/L_HomeDawn.umap"));
+	if (!FFileHelper::LoadFileToArray(MapBytes, *MapPath) || MapBytes.Num() == 0)
+	{
+		AddError(FString::Printf(TEXT("L_HomeDawn.umap is unreadable at %s"), *MapPath));
+		return false;
+	}
+
+	TestTrue(TEXT("the level references a TargetPoint called TP_Stairwell, with no stair geometry behind it"),
+		BufferContainsAscii(MapBytes, "TP_Stairwell"));
+	TestTrue(TEXT("the level has an AudioVolume called Zone_Corridor, with no corridor behind it"),
+		BufferContainsAscii(MapBytes, "Zone_Corridor"));
+	TestTrue(TEXT("the level does ship a nav bounds volume, so the bake has a source"),
+		BufferContainsAscii(MapBytes, "NavMeshBoundsVolume_Home"));
+
+	AddInfo(TEXT(
+		"TRACKED DEFICIT: the level names a stairwell (TP_Stairwell) and a corridor "
+		"(Zone_Corridor) and ships neither. That is the origin of the 'corridor spine is "
+		"outside the navmesh' claim in older docs - the sentence describes geometry this level "
+		"does not contain. Answer to the wave brief's open question: there is no corridor, so "
+		"there is nothing for it to be off the navmesh."));
+
+	return true;
+}
+
+// ===========================================================================
+// 9. THE BATTERY CANNOT SERVE AS THE DAWN CLOCK, AND MUST NOT BE MADE TO.
+//
+//    The dawn-as-a-dramatic-clock design wants a physical clock the player can
+//    watch instead of a number. The obvious candidate is the torch battery and
+//    it does not work unscaled:
+//
+//      FlashlightBatteryCapacity 480.0  GNCharacter.h:608
+//      FlashlightBatteryDrainRate 1.0   GNCharacter.h:616
+//      = 480 s of continuous burn against a 360 s night.
+//
+//    480 > 360, so a player who holds the beam all night still has 120 s of
+//    torch at 6:00. The battery is a RESOURCE with four minutes of headroom, not
+//    a clock. Turning it into a clock takes either a per-level capacity (an
+//    EditAnywhere override, no C++) or a per-hour battery cost, and this test
+//    pins the arithmetic so that whichever is chosen is a decision.
+//
+//    The BAND behaviour is already right and needs no change: the dying bulb
+//    emits at 0.35 loudness (GNCharacter.h:681) every 1.5 s (:688), and 0.35
+//    sits ABOVE StalkHearingThreshold 0.30 and BELOW ChargeHearingThreshold
+//    0.75 (GNThreat.h:51, :67 - the reasoning is written out at
+//    GNCharacter.cpp:1527-1531). So a dying torch makes him COME and never makes
+//    him CHARGE. In a 7-metre flat that is the level's one honest warning
+//    system and the only sound the player gets before he arrives.
+//
+//    The 0.35 is copied, not read - see the header block. The two GNThreat
+//    numbers it is compared against ARE read, so the band relationship is a real
+//    assertion against live product and only the 0.35 half is pinned text.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHomeBatteryIsNotAClockTest,
+	"NightWithGrandpa.Home.Clock.BatteryOutlivesTheNightSoItIsNotASecondClock",
+	GNHomeTestPrivate::GNHomeTestFlags)
+
+bool FGNHomeBatteryIsNotAClockTest::RunTest(const FString& Parameters)
+{
+	using namespace GNHomeTestPrivate;
+
+	const AGNCharacter* const CharacterCDO = GetDefault<AGNCharacter>();
+	const AGNThreat* const ThreatCDO = GetDefault<AGNThreat>();
+	const AGrandpaNightGameMode* const GameModeCDO = GetDefault<AGrandpaNightGameMode>();
+	if (CharacterCDO == nullptr || ThreatCDO == nullptr || GameModeCDO == nullptr)
+	{
+		AddError(TEXT("a class default object failed to resolve"));
+		return false;
+	}
+
+	const float Capacity = CharacterCDO->GetFlashlightBatteryCapacity();
+	const float DrainRate = FMath::Max(GNBatteryDrainRateFromSource, KINDA_SMALL_NUMBER);
+	const float NightSeconds = 6.0f * GameModeCDO->RealSecondsPerGameHour;
+	const float BurnSeconds = Capacity / DrainRate;
+	const float HeadroomSeconds = BurnSeconds - NightSeconds;
+
+	TestEqual(TEXT("a full battery is 480 units"), Capacity, 480.0f);
+	TestEqual(TEXT("a full night is 360 s"), NightSeconds, 360.0f);
+	TestEqual(TEXT("so a full torch burns for 480 s"), BurnSeconds, 480.0f);
+
+	AddInfo(FString::Printf(
+		TEXT("Torch: %.0f s of burn against a %.0f s night, so %.0f s of headroom. A player "
+			 "who holds the beam the entire night is still holding torch at dawn."),
+		BurnSeconds, NightSeconds, HeadroomSeconds));
+
+	// THE TRACKED FACT: the battery outlasts the night, so it cannot be the
+	// clock without a deliberate per-level change.
+	TestTrue(TEXT("the battery outlasts the whole night, so it is a resource and not a second clock"),
+		BurnSeconds > NightSeconds);
+
+	// The dying bulb's warning band, pinned because it is the only thing that
+	// tells the player he is coming in a space this small.
+	TestEqual(TEXT("a dying torch emits at 0.35 loudness"),
+		GNDyingNoiseLoudnessFromSource, 0.35f);
+	TestTrue(TEXT("a dying torch is loud enough to start a Stalk"),
+		GNDyingNoiseLoudnessFromSource > ThreatCDO->StalkHearingThreshold);
+	TestTrue(TEXT("a dying torch is never loud enough to start a Charge"),
+		GNDyingNoiseLoudnessFromSource < ThreatCDO->ChargeHearingThreshold);
+	TestEqual(TEXT("it repeats every 1.5 s, so it is a rhythm rather than a single cue"),
+		GNDyingNoiseIntervalFromSource, 1.5f);
+
+	// And at 4000 cm of HearingRange that 0.35 carries 1400 cm - which in a
+	// 680 cm flat means the dying battery is heard from anywhere in the room,
+	// before the geometry is. Under the proposed 1400 cm Home override it
+	// carries 490 cm: audible from the doorway, not from the far corner. That
+	// single override is the difference between "he is always coming" and "he is
+	// coming, and I can hear roughly where".
+	AddInfo(FString::Printf(
+		TEXT("Dying torch at the park default carries %.0f cm - the whole flat, every time. At "
+			 "the proposed Home HearingRange of 1400 it carries %.0f cm: from the doorway, not "
+			 "from the far corner."),
+		ThreatCDO->HearingRange * GNDyingNoiseLoudnessFromSource,
+		1400.0f * GNDyingNoiseLoudnessFromSource));
+
+	AddInfo(TEXT(
+		"NEEDS-PHASE-B item 2 includes HearingRange 1400 on BP_Threat_C_0, which is what turns "
+		"the dying battery into a directional warning instead of a constant one."));
+
+	return true;
+}

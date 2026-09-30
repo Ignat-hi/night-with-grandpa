@@ -510,9 +510,34 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Loading")
 	EGNLoadingProgressState GetProgressState() const { return ProgressState; }
 
-	/** The value on screen. Monotonic within one load; reset by a new load. */
+	/** ? THE STORED VALUE, NOT THE VALUE ON SCREEN. Monotonic within one load;
+	 *  reset by a new load.
+	 *
+	 *  This comment used to say "The value on screen", and that was FALSE, and it
+	 *  was false in the direction that matters: with no real source the screen
+	 *  shows an EMPTY track while this returns whatever the last raw write left
+	 *  behind, because the gate lives in ApplyState (see GetBarPercent). A test
+	 *  that trusted the old comment read 0.8 out of here on a screen that was
+	 *  showing nothing at all, and concluded - correctly, from the comment - that
+	 *  a stale number had reached the player. It had not. GetBarPercent is the
+	 *  value the bar actually renders; this is the raw accumulator behind it. */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Loading")
 	float GetReportedProgress() const { return LastReportedProgress; }
+
+	/** THE VALUE THE BAR RENDERS, which is not always the stored value.
+	 *
+	 *  ApplyState hands the bar `bUnknown ? 0.0f : LastReportedProgress`, so with
+	 *  no real source the track is empty even though the accumulator holds
+	 *  whatever the last write put there. That gate is the whole reason a stale
+	 *  number cannot reach the screen - and until this accessor existed, NOTHING
+	 *  could observe it. The test that exists to prove the rule could only get at
+	 *  the raw member and had to guess at the ternary, which is how a green test
+	 *  came to be sitting on top of the one line protecting the screen.
+	 *
+	 *  Same expression, same predicate, as ApplyState: if that ternary is ever
+	 *  changed, this returns what changed and the two cannot drift. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Loading")
+	float GetBarPercent() const;
 
 	/** The composed status sentence, including the honest "unavailable" one.
 	 *  ⛔ CARRIES NO DIGIT IN ANY STATE. The percentage moved to its own readout

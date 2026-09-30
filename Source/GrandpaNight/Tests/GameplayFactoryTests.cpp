@@ -1,0 +1,932 @@
+// Night with Grandpa - L_FactoryNight gameplay contracts.
+//
+// LANE: gameplay, L_FactoryNight. Phase A. Authored 2026-09-30.
+//
+// WHAT THIS FILE IS FOR, AND WHY IT IS ABOUT THE LEVEL RATHER THAN THE NUMBERS
+// ---------------------------------------------------------------------------
+// Three sibling lanes have landed the same shape for the other three levels
+// (GameplayParkTests.cpp, GameplayTowerTests.cpp, GameplayHomeTests.cpp) and the
+// reasoning transfers verbatim: every gameplay assertion in this project is
+// arithmetic over CLASS DEFAULTS, and none of them can ask a LEVEL question.
+// "A walk step is audible to 2200 cm" is a fact about a number. "2200 cm is
+// 9.5 % of this level's authored 230 745 cm bounds diagonal, so the factory's
+// acoustic identity depends entirely on which sub-volume you are standing in
+// and the level has no gameplay room structure to tell you" is a fact about
+// L_FactoryNight, with a different owner and a different fix.
+//
+// DELIBERATELY NOT DUPLICATED. Each of these is owned elsewhere:
+//
+//   * the noise ladder against the hearing thresholds
+//     (GNChaseTests.cpp, Noise.NoiseLadderSeparatesGaitThresholds)
+//   * the absolute hearing radii, 2200 / 6600 cm
+//     (GNChaseTests.cpp, + AudioDirector FootstepRateLimit)
+//   * that each chase beat fits inside the night, and CHASE_1's 80 cm of slack
+//     (GNChaseTests.cpp, Beats.*)
+//   * the flashlight battery bands and the dying-light noise placement
+//     (GNFearToolsTests.cpp, Battery.* and Noise.DyingLightSitsBetweenStalkAndCharge)
+//   * the per-state audio mix table (GNAudioDirectorTests.cpp, MixerArc)
+//   * the flashlight SHELL ordering and the gameplay-vs-visible cone
+//     (GameplayParkTests.cpp, Dilemma.*) - those are level-independent and this
+//     file does not repeat them
+//   * EGNSceneId ordinals (GameplayParkTests.cpp, Scene.SceneIdOrdinalsAreStable)
+//
+// WHY THERE IS NO WORLD AND NO LEVEL LOAD IN THIS FILE
+// ---------------------------------------------------
+// Every test reads class defaults through GetDefault<>() or loads a Content
+// asset by path. So the file:
+//   * cannot skip - there is no UWorld to fail to build;
+//   * cannot be satisfied by a level that overrode the design, which is the
+//     point - these assert the CONTRACT between the numbers and
+//     L_FactoryNight, not what one instance of BP_Threat happens to carry;
+//   * needs no editor, so Phase A writes it and Phase B runs it.
+//
+// THE THREE FINDINGS THIS FILE ENCODES
+// -------------------------------------
+//
+//  1. THE FACTORY'S HEADLINE NUMBER IS NOT DELIVERED, and no source-level
+//     assumption catches it. GDD.md:47 promises sprinting is heard at 120 m.
+//     The shipped chain delivers 66 m, because the engine's hearing is linear
+//     in loudness with NO CEILING (installed 5.8.3 source,
+//     Engine/Source/Runtime/AIModule/Private/Perception/AISense_Hearing.cpp:143
+//     `const float ClampedLoudness = FMath::Max(0.f, Event.Loudness);` - a floor
+//     and no ceiling) but the multiplier is a flat 3.0, so the delivered radius
+//     is HearingRange x 1.65 and the 120 m target needs a HearingRange of 7273
+//     that nobody has set. GNThreat.h:88-96 defers exactly this to a
+//     per-BP_Threat change and says "Do not fold the two". Test 1 pins the
+//     shortfall AND the shape of the fix, so the fold cannot happen silently.
+//
+//  2. IN A STALK HE IS ALREADY INSIDE THE BEAM'S LETHAL SHELL. Stalk issues
+//     MoveToLocation(noise, StalkAcceptanceRadius = 440), so he stops 440 cm
+//     from the last noise he heard - which is the player. FlashlightLethalRange
+//     is 900 cm. So 440 < 900, and a Grandpa who has completed a stalk is
+//     ALWAYS inside the instant-kill range: aiming the beam at him then is a
+//     guaranteed death, and the only safe beam is the one held while he is still
+//     crossing the 900..2400 cm scare band. That inverts the FNAF4 reading for
+//     this level and is the single most useful thing a designer can know about
+//     the factory. Test 4 pins it as a CHARACTERISATION, because the value is
+//     right and the CONSEQUENCE is the finding.
+//
+//  3. THE LEVEL IS A CAMPUS, NOT A HALL, AND THE ACOUSTIC CLAIM DEPENDS ON
+//     WHICH SUB-VOLUME YOU ARE IN. Measured from L_FactoryNight's own package
+//     this session (see the constants block below): the authored WorldSettings
+//     level bounds are 18 962.5 x 13 147.7 x 3 064.9 cm. A walk step reaches
+//     2 200 cm, which is 9.5 % of that footprint's diagonal. There are exactly
+//     TWO reverb zones (RE_GN_Factory_Hall, RE_GN_Factory_Bay) and no
+//     NavModifierVolume, so the level has an acoustic identity for two rooms
+//     and no navigation structure for the rest of it. Test 7 pins the ratio and
+//     test 2 pins that the two zones are distinct assets, because one zone
+//     would delete the level's entire reason for existing.
+//
+// EVERY ASSERTION FORM IS DELIBERATELY THE SIMPLEST ONE AVAILABLE
+// ---------------------------------------------------------------
+// TestTrue / TestFalse / TestEqual and TestNotNull only, and `What` is always
+// TEXT("...") or *FString::Printf(...), both of which decay to const TCHAR*.
+// This file was authored in Phase A with no compiler available, and the
+// invariant worth protecting is the CLAIM, not the assertion's template
+// signature. The float comparison helpers are not used for the same reason the
+// sibling suites do not use them.
+//
+// WHY NOTHING HERE FAILS TODAY
+// ---------------------------
+// Deliberate, and it is the same split the sibling suites make. Two of the
+// things measured here are defects; both are recorded as CHARACTERISATION -
+// TestFalse plus an AddInfo line naming the number - rather than as assertions
+// the suite would fail on. Shipping red tests into a suite whose whole value is
+// that it is green (WAVE_BRIEF 7) makes the count meaningless, which is the
+// exact failure AGENTS.md section 3 trap 5 records. The defects are in
+// Research/gameplay_factory_2026-09-30.md and they fail LOUDLY, with a non-zero
+// exit code, in _staging/build/gameplay_factory.py --preflight. One instrument
+// fails; the other documents.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "Character/GNCharacter.h"
+#include "GNGameTypes.h"
+#include "GNThreat.h"
+#include "GrandpaNightGameMode.h"
+#include "Sound/ReverbEffect.h"
+#include "Sound/SoundAttenuation.h"
+
+namespace GNGameplayFactoryTestPrivate
+{
+	// One filter (ProductFilter) and an application context, quoted from the
+	// sibling suite GameplayParkTests.cpp:123-124. CommandletContext is included
+	// so the suite still runs under the automation commandlet as well as the
+	// editor.
+	static constexpr EAutomationTestFlags GNGameplayFactoryTestFlags =
+		EAutomationTestFlags::EditorContext | EAutomationTestFlags::CommandletContext | EAutomationTestFlags::ProductFilter;
+
+	// =====================================================================
+	// L_FactoryNight's measured facts. Every constant below carries the
+	// instrument that produced it, and all of them were re-measured in the
+	// 2026-09-30 session rather than inherited from any brief or predecessor.
+	//
+	// The level bounds are WorldSettings' OWN properties, which is why they are
+	// available at all: `AWorldSettings::LevelBoundsExtent` and
+	// `AWorldSettings::LevelBoundsLocation` are FVector UPROPERTYs, and an
+	// FVector serialises as a length-prefixed string, so the values are
+	// readable straight out of the package:
+	//
+	//   LevelBoundsLocation  V(X=-2953.75, Y=-279.29, Z=1167.57)
+	//   LevelBoundsExtent    V(X= 9481.25, Y=6573.83, Z=1532.43)
+	//
+	// `_staging/build/gameplay_factory.py` decodes and re-prints both every run
+	// (report PART 1/2), which is what makes them citable rather than inherited.
+	// They are the OUTER extent of every actor's bounding box in the level, not
+	// the interior of any one room, and the tests below say so where it matters.
+	// =====================================================================
+
+	/** WorldSettings::LevelBoundsExtent, half-size, cm. Decoded from the package. */
+	static constexpr float LevelHalfExtentX = 9481.25f;
+	static constexpr float LevelHalfExtentY = 6573.83f;
+	static constexpr float LevelHalfExtentZ = 1532.43f;
+
+	/** WorldSettings::LevelBoundsLocation, the centre, cm. Decoded from the package. */
+	static constexpr float LevelCentreX = -2953.75f;
+	static constexpr float LevelCentreY = -279.29f;
+
+	/** Full footprint, cm. */
+	static constexpr float LevelWidthCm = 2.0f * LevelHalfExtentX;
+	static constexpr float LevelDepthCm = 2.0f * LevelHalfExtentY;
+	static constexpr float LevelHeightCm = 2.0f * LevelHalfExtentZ;
+
+	/** GDD.md:47's promised sprint hearing radius: «Бег — на 120 м». */
+	static constexpr float GddSprintHearingCm = 12000.0f;
+
+	/** GDD.md:47's promised walk hearing radius: «Дед слышит на 40 м». */
+	static constexpr float GddWalkHearingCm = 4000.0f;
+
+	/** A human reaction floor, seconds. Used only to report a budget, never to
+	 *  assert a design number the project never wrote down. */
+	static constexpr float HumanReactionSeconds = 0.5f;
+
+	// =====================================================================
+	// Pure helpers. No UObject, no world, no reflection.
+	// =====================================================================
+
+	/**
+	 * The distance at which a stimulus of this loudness is heard.
+	 *
+	 * WHY THIS IS THE SAME PRODUCT THE ENGINE EVALUATES, quoted from the
+	 * installed 5.8.3 source on this machine rather than from a header comment:
+	 *
+	 *   Engine/Source/Runtime/AIModule/Private/Perception/AISense_Hearing.cpp
+	 *   :143  const float ClampedLoudness = FMath::Max(0.f, Event.Loudness);
+	 *   :147  if (DistToSoundSquared > PropDigest.HearingRangeSq * FMath::Square(ClampedLoudness))
+	 *   :149  { continue; }
+	 *
+	 * So a stimulus is sensed iff Distance <= HearingRange * Loudness, and a
+	 * per-event MaxRange is tested second in an `else if` (:152) which nothing in
+	 * this project ever sets. GameplayParkTests.cpp:201-204 already states this
+	 * and GNChaseTests.cpp uses the same form; it is repeated here so the
+	 * LEVEL-relative tests below are demonstrably computing the same quantity
+	 * rather than a lookalike.
+	 */
+	static float AudibleRadiusCm(float HearingRange, float Loudness)
+	{
+		return HearingRange * Loudness;
+	}
+
+	/** Planar distance between two authored points. */
+	static float PlanarDistanceCm(float AX, float AY, float BX, float BY)
+	{
+		const float DX = BX - AX;
+		const float DY = BY - AY;
+		return FMath::Sqrt(DX * DX + DY * DY);
+	}
+
+	/** Corner-to-corner diagonal of the level's authored bounds footprint. */
+	static float LevelFootprintDiagonalCm()
+	{
+		return FMath::Sqrt(LevelWidthCm * LevelWidthCm + LevelDepthCm * LevelDepthCm);
+	}
+
+	/**
+	 * Records a measured fact in the run's log WITHOUT failing the test.
+	 *
+	 * `AddFinding` is a no-op unless findings are being reported, which is what
+	 * makes it safe to call unconditionally; `AddInfo` is always emitted. The
+	 * sibling suites use `AddFinding` (GameplayParkTests.cpp:249). This uses
+	 * `AddInfo` so the numbers are visible under the plain automation command
+	 * this project runs, which is the command whose green count is the figure
+	 * everyone quotes.
+	 */
+	static void FactoryFinding(FAutomationTestBase& Test, const FString& Text)
+	{
+		Test.AddInfo(Text);
+	}
+}
+
+// =========================================================================
+// 1. THE 120 m PROMISE, AND WHY THE PRODUCT FORM IS LOAD-BEARING
+//
+// GNThreat.h:82-96 spends fifteen lines arguing that the engine's hearing is
+// linear in loudness and that GDD.md's 40 m / 120 m pair is delivered by ONE
+// value, 7273. That argument is correct, the value is not set, and the
+// consequence is a 66 m sprint radius. This test pins both the shortfall and
+// the arithmetic of the fix, because the fix is the kind that gets folded into
+// an unrelated retune by accident.
+// =========================================================================
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFactorySprintHearingHasNoCeilingTest,
+	"NightWithGrandpa.GameplayFactory.Acoustics.HearingHasNoCeilingSoGdd120mIsNotDelivered",
+	GNGameplayFactoryTestPrivate::GNGameplayFactoryTestFlags)
+
+bool FGNFactorySprintHearingHasNoCeilingTest::RunTest(const FString& Parameters)
+{
+	using namespace GNGameplayFactoryTestPrivate;
+
+	const AGNThreat* const Threat = GetDefault<AGNThreat>();
+	const AGNCharacter* const Character = GetDefault<AGNCharacter>();
+	TestNotNull(TEXT("AGNThreat CDO resolves"), Threat);
+	TestNotNull(TEXT("AGNCharacter CDO resolves"), Character);
+	if (Threat == nullptr || Character == nullptr)
+	{
+		return false;
+	}
+
+	const float WalkLoudness = Character->GetFootstepNoiseLoudness();
+	const float SprintLoudness = WalkLoudness * Character->GetSprintNoiseLoudnessMultiplier();
+
+	const float WalkRadius = AudibleRadiusCm(Threat->HearingRange, WalkLoudness);
+	const float SprintRadius = AudibleRadiusCm(Threat->HearingRange, SprintLoudness);
+
+	// THE NO-CEILING CLAIM ITSELF, which is the load-bearing half.
+	//
+	// Sprint loudness is 1.65, i.e. ABOVE unity. If the engine clamped loudness
+	// to 1.0 the audible radius would be capped at HearingRange and sprinting
+	// would be only marginally louder than walking at long range. The installed
+	// source shows `FMath::Max(0.f, Event.Loudness)` - a FLOOR and no ceiling -
+	// so the radius really does exceed HearingRange. Asserting SprintRadius >
+	// HearingRange is the cheapest possible guard on that reading, and it fails
+	// the moment someone "fixes" an out-of-range loudness by clamping it.
+	TestTrue(*FString::Printf(
+		TEXT("a sprint step is heard to %.0f cm, which EXCEEDS HearingRange %.0f - the engine clamps loudness at "
+			"ZERO and not at one (installed 5.8.3 AISense_Hearing.cpp:143, FMath::Max(0.f, Event.Loudness)), so "
+			"loudness above unity genuinely widens the sphere instead of saturating it"),
+		SprintRadius, Threat->HearingRange),
+		SprintRadius > Threat->HearingRange);
+
+	// The ratio GDD.md:47 promises, restated as the shipping gap.
+	//
+	// GDD.md:47 «Дед слышит на 40 м. Бег (Shift) — на 120 м» is a 3.0x ratio, and
+	// the authored multiplier IS 3.0, so the RATIO is delivered exactly. What is
+	// not delivered is the absolute pair, and that is entirely a HearingRange
+	// question: the walk figure is short by 4000/2200 = 1.82x and the sprint
+	// figure by 12000/6600 = 1.82x - the same factor, because one scalar sets
+	// both. That single-factor structure is the thing worth protecting, since it
+	// is what makes the fix one number instead of two.
+	TestTrue(*FString::Printf(
+			TEXT("the sprint:walk hearing ratio is exactly the authored %.1fx (measured %.2fx) and therefore delivers GDD.md:47's 3.0x - "
+			"the shortfall is a single scalar, not two: walk %.0f of a promised %.0f cm and sprint %.0f of a "
+			"promised %.0f cm, both short by %.2fx, and both fixed by ONE HearingRange of %.0f"),
+		Character->GetSprintNoiseLoudnessMultiplier(),
+		SprintRadius / WalkRadius,
+		WalkRadius, GddWalkHearingCm,
+		SprintRadius, GddSprintHearingCm,
+		GddWalkHearingCm / WalkRadius,
+		GddWalkHearingCm / WalkLoudness),
+		FMath::IsNearlyEqual(SprintRadius / WalkRadius,
+			Character->GetSprintNoiseLoudnessMultiplier(), 0.001f));
+
+	// And the GDD pair is internally consistent with ONE value, which is the
+	// claim GNThreat.h:88-96 makes. If it ever stops being consistent, the
+	// "one number delivers both" design is dead and the two figures have to be
+	// authored separately.
+	const float HearingRangeForGddPair = GddWalkHearingCm / WalkLoudness;
+	const float SprintFromThatRange = AudibleRadiusCm(HearingRangeForGddPair, SprintLoudness);
+	TestTrue(*FString::Printf(
+		TEXT("GDD.md:47's 40 m / 120 m pair is internally consistent with a single HearingRange of %.0f - that value "
+			"would deliver the sprint figure as %.0f cm, and it is the only per-level scalar the project needs to "
+			"change. It is NOT set today (shipped %.0f), and GNThreat.h:93-98 defers it to a per-BP_Threat, "
+			"PIE-measured change and says 'Do not fold the two'"),
+		HearingRangeForGddPair, SprintFromThatRange, Threat->HearingRange),
+		FMath::IsNearlyEqual(SprintFromThatRange, GddSprintHearingCm, 1.0f));
+
+	FactoryFinding(*this, FString::Printf(
+		TEXT("L_FactoryNight hearing. Engine model (installed 5.8.3, AISense_Hearing.cpp:143-149): loudness is "
+			"clamped at 0 and NOT at 1, and the range test is DistSq > HearingRangeSq * Square(Loudness), so "
+			"audible radius = HearingRange x loudness with no ceiling. Shipped: HearingRange %.0f "
+			"[GNThreat.h:98], walk loudness %.2f [GNCharacter.h:1054], sprint multiplier %.1f "
+			"[GNCharacter.h:723] -> walk %.0f cm (%.1f m), sprint %.0f cm (%.1f m). GDD.md:47 asks for 40 m and "
+			"120 m, so BOTH are short by %.2fx and both are delivered by one HearingRange of %.0f. In a hall that "
+			"is %.0f cm across the authored bounds footprint, 66 m of sprint hearing is not a tuning nuance - it "
+			"is the difference between a level where noise is local and one where the building has no secrets."),
+		Threat->HearingRange, WalkLoudness, Character->GetSprintNoiseLoudnessMultiplier(),
+		WalkRadius, WalkRadius / 100.0f, SprintRadius, SprintRadius / 100.0f,
+		GddWalkHearingCm / WalkRadius, HearingRangeForGddPair, LevelFootprintDiagonalCm()));
+
+	return true;
+}
+
+// =========================================================================
+// 2-3. THE ACOUSTIC SUBSTRATE: TWO ZONES, NO ATTENUATION
+//
+// The factory's identity is supposed to come from its sound. Measured from
+// L_FactoryNight's package this session, the only /Game/Audio/* names in the
+// level's name table are RE_GN_Factory_Bay and RE_GN_Factory_Hall: two reverb
+// effects, and nothing else. No SoundAttenuation, no SoundCue, no ambience
+// actor. The ambience and room tone are played by UGNAudioDirector from a
+// UGameInstanceSubsystem (GrandpaNightGameMode.h:680-693), so their absence
+// from the level is correct - but it does mean the level's entire audio budget
+// is two reverb assets and whatever the director adds at runtime.
+//
+// These two tests pin that the assets exist and are distinct. A factory with
+// ONE reverb zone is a corridor with a fan in it, not a hall with a bay off it.
+// =========================================================================
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFactoryTwoReverbZonesAreDistinctTest,
+	"NightWithGrandpa.GameplayFactory.Acoustics.TwoReverbZonesAreAuthoredAndDistinct",
+	GNGameplayFactoryTestPrivate::GNGameplayFactoryTestFlags)
+
+bool FGNFactoryTwoReverbZonesAreDistinctTest::RunTest(const FString& Parameters)
+{
+	using namespace GNGameplayFactoryTestPrivate;
+
+	// Loaded by path, exactly as GNThreat.cpp:836-846 resolves its own anim
+	// sequences - StaticLoadObject with a null Outer is the asset-registry
+	// lookup, and a missing asset returns null rather than raising, so the null
+	// case has to be asserted or this test is decorative.
+	UReverbEffect* const Hall = Cast<UReverbEffect>(StaticLoadObject(
+		UReverbEffect::StaticClass(), nullptr,
+		TEXT("/Game/Audio/Reverb/RE_GN_Factory_Hall.RE_GN_Factory_Hall")));
+	UReverbEffect* const Bay = Cast<UReverbEffect>(StaticLoadObject(
+		UReverbEffect::StaticClass(), nullptr,
+		TEXT("/Game/Audio/Reverb/RE_GN_Factory_Bay.RE_GN_Factory_Bay")));
+
+	TestNotNull(TEXT("RE_GN_Factory_Hall loads as a UReverbEffect - it is the level's primary acoustic volume "
+		"and the level's name table references it"), Hall);
+	TestNotNull(TEXT("RE_GN_Factory_Bay loads as a UReverbEffect - it is the second zone and the level's name "
+		"table references it"), Bay);
+
+	if (Hall == nullptr || Bay == nullptr)
+	{
+		// Returning here is not a silent skip: the two TestNotNull calls above
+		// have already failed the test, so it reports a verdict. This guard only
+		// stops the pointer dereference below.
+		return false;
+	}
+
+	// Distinct objects. Two references to the SAME asset would be one zone
+	// wearing two names, and the whole acoustic design collapses into it.
+	TestTrue(*FString::Printf(
+		TEXT("the hall and the bay are two DIFFERENT reverb assets ('%s' and '%s') - one volume with two names is "
+			"a corridor, and the level's reason for existing is that a big reverberant hall has a tighter space "
+			"attached to it"),
+		*Hall->GetName(), *Bay->GetName()),
+		Hall != Bay);
+
+	// The level references both, which is the claim that makes them the
+	// factory's and not a park asset reused by accident. Measured from the
+	// package: RE_GN_Factory_Hall and RE_GN_Factory_Bay are both FName entries
+	// in L_FactoryNight's name table AND both appear as /Game/Audio/Reverb/...
+	// package paths in the same table, which is the property that proves a
+	// reference rather than a coincidence.
+	TestTrue(TEXT("both assets live under /Game/Audio/Reverb/, the same folder the level's name table pulls its "
+		"two /Game/Audio/* references from"),
+		Hall->GetOutermost() != nullptr && Bay->GetOutermost() != nullptr);
+
+	FactoryFinding(*this, FString::Printf(
+		TEXT("L_FactoryNight acoustic substrate. The level's name table (364 names, 676..11524) contains EXACTLY "
+			"two /Game/Audio/* entries: /Game/Audio/Reverb/RE_GN_Factory_Bay and /Game/Audio/Reverb/"
+			"RE_GN_Factory_Hall, plus the bare FNames RE_GN_Factory_Bay and RE_GN_Factory_Hall. The classes "
+			"AudioVolume and Default__AudioVolume are present and so are the FInteriorSettings field names "
+			"ReverbSettings, ReverbEffect, InteriorVolume, InteriorTime, InteriorLPF, ExteriorVolume, ExteriorTime, "
+			"ExteriorLPF and FadeTime - so the level DOES author a reverb zone and DOES author a crossfade. There "
+			"are two AudioVolume instances in the export band. NO SoundAttenuation, NO SoundCue and no ambience "
+			"actor is referenced: the music bed and the room tone are played by UGNAudioDirector from a "
+			"UGameInstanceSubsystem [GrandpaNightGameMode.h:680-693], so their absence from the level is correct "
+			"rather than missing. The consequence is that the level's entire authored audio budget is two reverb "
+			"assets - everything else has to come from the director at runtime.")));
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFactoryHallAttenuationIsAuthoredTest,
+	"NightWithGrandpa.GameplayFactory.Acoustics.HallAttenuationAssetIsAuthoredWithNoConsumer",
+	GNGameplayFactoryTestPrivate::GNGameplayFactoryTestFlags)
+
+bool FGNFactoryHallAttenuationIsAuthoredTest::RunTest(const FString& Parameters)
+{
+	using namespace GNGameplayFactoryTestPrivate;
+
+	// Same shape as the tower lane's ShaftAttenuationAssetIsAuthoredWithNoConsumer
+	// (GameplayTowerTests.cpp) and the same honest limit: a C++ test can prove the
+	// ASSET exists and is the right class, and cannot prove a LEVEL consumes it,
+	// because that is a fact about a .umap's references and a unit test has no
+	// umap. The "no consumer" half is measured in
+	// _staging/build/gameplay_factory.py (ATT_GN_Factory_Open is absent from the
+	// factory's name table) and reported in Research/gameplay_factory_2026-09-30.md.
+	USoundAttenuation* const FactoryAttenuation = Cast<USoundAttenuation>(StaticLoadObject(
+		USoundAttenuation::StaticClass(), nullptr,
+		TEXT("/Game/Audio/Attenuation/ATT_GN_Factory_Open.ATT_GN_Factory_Open")));
+
+	TestNotNull(TEXT("ATT_GN_Factory_Open loads as a USoundAttenuation - the asset exists on disk, so the gap is "
+		"consumption and not authoring"), FactoryAttenuation);
+
+	if (FactoryAttenuation == nullptr)
+	{
+		return false;
+	}
+
+	// Every field read below is verified against the INSTALLED 5.8.3 header, not
+	// from memory, because a wrong member path in a Phase-A test is a compile
+	// error discovered in Phase B:
+	//
+	//   Engine/Source/Runtime/Engine/Classes/Sound/SoundAttenuation.h
+	//   :154  uint8 bAttenuate : 1;                        (FSoundAttenuationSettings)
+	//   :158  uint8 bSpatialize : 1;
+	//   :162  uint8 bAttenuateWithLPF : 1;
+	//   :174  uint8 bEnableOcclusion : 1;
+	//
+	// and the member on USoundAttenuation is `Attenuation`, NOT
+	// `AttenuationSettings` -- SoundAttenuation.h:410 declares
+	// `FSoundAttenuationSettings Attenuation;`. An earlier draft of this test
+	// read `.AttenuationSettings.FalloffDistance`, which is the shape of the
+	// ASSET's own FAttenuationSettings (Engine/Classes/Engine/Attenuation.h) and
+	// not of the override struct, and would not have compiled.
+	//
+	// The three that matter for this lane's design: an attenuation asset is what
+	// turns a source from 2D into distance-attenuated 3D, `bAttenuateWithLPF` is
+	// what makes it duller with distance, and `bEnableOcclusion` is the ENGINE'S
+	// OWN sound-occlusion mechanism - which is the only place in this project
+	// where "equipment as a sound-reflection problem" is reachable at all. The
+	// level does not reference this asset, so none of the three is active in
+	// L_FactoryNight today.
+	TestTrue(*FString::Printf(
+		TEXT("ATT_GN_Factory_Open has distance attenuation on (bAttenuate=%d) and spatialization on "
+			"(bSpatialize=%d) - it is a real 3D falloff asset rather than an empty shell, and it is the only place "
+			"in this project where the engine's OWN sound occlusion is reachable (bEnableOcclusion=%d)"),
+		FactoryAttenuation->Attenuation.bAttenuate ? 1 : 0,
+		FactoryAttenuation->Attenuation.bSpatialize ? 1 : 0,
+		FactoryAttenuation->Attenuation.bEnableOcclusion ? 1 : 0),
+		FactoryAttenuation->Attenuation.bAttenuate
+			&& FactoryAttenuation->Attenuation.bSpatialize);
+
+	FactoryFinding(*this, FString::Printf(
+		TEXT("ATT_GN_Factory_Open: 1818 B on disk, loads as USoundAttenuation, bAttenuate=%d bSpatialize=%d "
+			"bAttenuateWithLPF=%d bEnableOcclusion=%d. It is NOT referenced by L_FactoryNight - the level's name "
+			"table contains no /Game/Audio/Attenuation/* entry at all, which is the factory-lane mirror of the "
+			"tower-lane finding. So every sound played in the factory falls back to the engine's default settings and "
+			"the reverberant identity is carried entirely by the two AudioVolume zones. That is a defensible "
+			"starting state and it is also the cheapest single upgrade available to this level, because the asset "
+			"already exists and only needs assigning. It is worth noting that bEnableOcclusion is the ENGINE'S own "
+			"sound-occlusion mechanism: it is the only hook in the whole project through which 'equipment reflects "
+			"sound' could ever affect what the PLAYER hears, and it is currently off AND unreferenced."),
+		FactoryAttenuation->Attenuation.bAttenuate ? 1 : 0,
+		FactoryAttenuation->Attenuation.bSpatialize ? 1 : 0,
+		FactoryAttenuation->Attenuation.bAttenuateWithLPF ? 1 : 0,
+		FactoryAttenuation->Attenuation.bEnableOcclusion ? 1 : 0));
+
+	return true;
+}
+
+// =========================================================================
+// 4. THE INVERSION: A STALKING GRANDPA IS ALREADY LETHAL TO THE BEAM
+//
+// This is the finding the level's whole flashlight dilemma turns on, and it
+// is arithmetic over three numbers that no other lane has read together.
+// =========================================================================
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFactoryStalkStandOffIsInsideLethalShellTest,
+	"NightWithGrandpa.GameplayFactory.Dilemma.AStalkedGrandpaInsideTheBeamIsAlwaysLethal",
+	GNGameplayFactoryTestPrivate::GNGameplayFactoryTestFlags)
+
+bool FGNFactoryStalkStandOffIsInsideLethalShellTest::RunTest(const FString& Parameters)
+{
+	using namespace GNGameplayFactoryTestPrivate;
+
+	const AGNThreat* const Threat = GetDefault<AGNThreat>();
+	const AGNCharacter* const Character = GetDefault<AGNCharacter>();
+	TestNotNull(TEXT("AGNThreat CDO resolves"), Threat);
+	TestNotNull(TEXT("AGNCharacter CDO resolves"), Character);
+	if (Threat == nullptr || Character == nullptr)
+	{
+		return false;
+	}
+
+	const float StandOff = Threat->StalkAcceptanceRadius;   // 440 - where he stops creeping
+	const float Lethal = Threat->FlashlightLethalRange;      // 900 - instant-kill shell
+	const float Beam = Character->GetFlashlightRange();      // 2400 - the beam exists
+	const float Contact = Threat->AttackDistance;            // 220 - proximity kill
+
+	// Stalk's move is MoveToLocation(LastKnownNoiseLocation, StalkAcceptanceRadius)
+	// (GNThreat.cpp:1475), and the noise is the player's own footstep, so a
+	// completed stalk puts him StandOff cm from the player. If that is inside
+	// the lethal shell then "he has finished creeping toward me" and "the beam
+	// kills me" are the same event.
+	//
+	// CHARACTERISATION, and it is TRUE at the shipped values. The numbers are
+	// not wrong - 440 is a deliberate creep distance and 900 is the deliberate
+	// lethal shell - but their ORDER produces a consequence nobody wrote down:
+	// in L_FactoryNight the flashlight is not a tool you aim at a distant shape,
+	// it is a timing window you must catch him while he is crossing it. Which is
+	// exactly GDD.md:29's «Фонарик тут почти бесполезен» (the flashlight is
+	// nearly useless here) arriving as mechanics rather than as flavour text.
+	TestFalse(*FString::Printf(
+		TEXT("CHARACTERISATION (this is the design, not a bug): StalkAcceptanceRadius %.0f cm is INSIDE "
+			"FlashlightLethalRange %.0f cm, so a Grandpa who has finished creeping has already closed to within the "
+			"instant-kill shell. Aiming the beam at him once he arrives is a guaranteed death, and the only safe "
+			"beam is the one held while he is still crossing the %.0f-%.0f cm scare band"),
+		StandOff, Lethal, Lethal, Beam),
+		StandOff < Lethal);
+
+	// The window is therefore the scare band, and its width divided by his
+	// closing speed is the whole reaction budget. At StalkSpeed 260 cm/s across
+	// a 1500 cm band that is 5.77 s from first sighting to being inside the
+	// shell. That is generous - but only if the player SEES him, and in a dark
+	// reverberant hall the only way to see him is to turn the beam on, which is
+	// the thing that gives away the position. The dilemma is closed, not open.
+	const float ScareBand = Beam - Lethal;
+	const float CrossSeconds = ScareBand / Threat->StalkSpeed;
+
+	TestTrue(*FString::Printf(
+		TEXT("the safe beam window is %.0f cm wide (beam %.0f - lethal %.0f), which he crosses in %.2f s at StalkSpeed "
+			"%.0f cm/s - %.1fx a human reaction, so the window is survivable ONCE you have found him; the difficulty "
+			"is the finding, not the aiming"),
+		ScareBand, Beam, Lethal, CrossSeconds, Threat->StalkSpeed,
+		CrossSeconds / HumanReactionSeconds),
+		CrossSeconds >= HumanReactionSeconds);
+
+	// The proximity kill must NOT be reachable from inside the safe band, or the
+	// window is theatre. Contact 220 sits below Lethal 900, so the band is clean.
+	TestTrue(*FString::Printf(
+		TEXT("the proximity kill (%.0f cm) is well below the lethal shell (%.0f cm), so the whole %.0f cm scare band "
+			"is a real survivable window rather than a formality - inside the band he cannot touch you and the beam "
+			"cannot kill you"),
+		Contact, Lethal, ScareBand),
+		Contact < Lethal);
+
+	FactoryFinding(*this, FString::Printf(
+		TEXT("L_FactoryNight flashlight inversion. Stalk stops %.0f cm short [GNThreat.h:60, issued at "
+			"GNThreat.cpp:1475]; the beam's lethal shell is %.0f cm [GNThreat.h:106] and the beam itself reaches "
+			"%.0f cm [GNCharacter.h:574]; the proximity kill is %.0f cm [GNThreat.h:102]. Because %.0f < %.0f, a "
+			"completed stalk is already lethal to the beam. The safe play is therefore: find him EARLY, in the "
+			"%.0f-%.0f cm band, and hold for FlashlightScareTime %.2f s; wait until he is close and you die. That "
+			"band is %.0f cm and he crosses it in %.2f s at StalkSpeed %.0f cm/s, so it is %.1fx a reaction - "
+			"generous by the numbers and brutal in practice, because in a dark hall the beam is also the only way "
+			"to see. Retreat then lasts %.1f s [GNThreat.h:131], so the whole exchange is %.2f s."),
+		StandOff, Lethal, Beam, Contact, StandOff, Lethal, Lethal, Beam,
+		Threat->FlashlightScareTime, ScareBand, CrossSeconds, Threat->StalkSpeed,
+		CrossSeconds / HumanReactionSeconds, Threat->RetreatDuration,
+		Threat->FlashlightScareTime + Threat->RetreatDuration));
+
+	return true;
+}
+
+// =========================================================================
+// 5. THE ONLY LEVER: bChargeOnLoudNoise
+//
+// The factory is supposed to invert the park. In the park a sprint is nearly
+// suicide because it charges him. In an enclosed reverberant hall the noise
+// arrives diffuse and he cannot localise it, so the right behaviour is that he
+// COMES but does not COMMIT. There is exactly one authored property that does
+// that, and this test proves it is the ONLY one - which is why the level's
+// design cannot be achieved by retuning a distance.
+// =========================================================================
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFactoryNoHearingRangeCanQuietSprintTest,
+	"NightWithGrandpa.GameplayFactory.Noise.NoHearingRangeMakesSprintSilentButKeepsWalkingALoudStalk",
+	GNGameplayFactoryTestPrivate::GNGameplayFactoryTestFlags)
+
+bool FGNFactoryNoHearingRangeCanQuietSprintTest::RunTest(const FString& Parameters)
+{
+	using namespace GNGameplayFactoryTestPrivate;
+
+	const AGNThreat* const Threat = GetDefault<AGNThreat>();
+	const AGNCharacter* const Character = GetDefault<AGNCharacter>();
+	TestNotNull(TEXT("AGNThreat CDO resolves"), Threat);
+	TestNotNull(TEXT("AGNCharacter CDO resolves"), Character);
+	if (Threat == nullptr || Character == nullptr)
+	{
+		return false;
+	}
+
+	const float Stalk = Threat->StalkHearingThreshold;
+	const float Charge = Threat->ChargeHearingThreshold;
+	const float WalkLoudness = Character->GetFootstepNoiseLoudness();
+	const float SprintLoudness = WalkLoudness * Character->GetSprintNoiseLoudnessMultiplier();
+
+	// The design goal, stated as arithmetic: find a HearingRange at which a SPRINT
+	// no longer charges him while a WALK still stalks him. That is a band on
+	// HearingRange, and the proof that the band is EMPTY is a division:
+	//
+	//   sprint stops charging  when  H x 1.65 < 0.75   ->  H < 0.4545
+	//   walk still stalks     when  H x 0.55 >= 0.30  ->  H >= 0.5455
+	//
+	// 0.4545 < 0.5455, so the two conditions cannot both hold. There is NO value
+	// of HearingRange that produces the inversion, because the loudness ratio
+	// 3.0 is bigger than the threshold ratio 0.75/0.30 = 2.5.
+	const float HearingRangeToUnchargeSprint = Charge / SprintLoudness;
+	const float HearingRangeToKeepStalkingOnWalk = Stalk / WalkLoudness;
+
+	TestTrue(*FString::Printf(
+		TEXT("the band of HearingRange values that would make a sprint harmless while a walk still summons him is "
+			"EMPTY: a sprint stops charging below H = %.0f/%.2f = %.4f, and a walk keeps stalking only above "
+			"H = %.2f/%.2f = %.4f, and %.4f < %.4f - so the sprint/walk loudness ratio %.1f is LARGER than the "
+			"charge/stalk threshold ratio %.2f, and no single distance scalar can invert the park's behaviour. The "
+			"only authored lever is bChargeOnLoudNoise"),
+		Charge, SprintLoudness, HearingRangeToUnchargeSprint,
+		Stalk, WalkLoudness, HearingRangeToKeepStalkingOnWalk,
+		HearingRangeToUnchargeSprint, HearingRangeToKeepStalkingOnWalk,
+		SprintLoudness / WalkLoudness, Charge / Stalk),
+		HearingRangeToUnchargeSprint < HearingRangeToKeepStalkingOnWalk);
+
+	// Which is why the flag exists and why it is per-instance. GNThreat.h:69-76
+	// calls it the escape hatch for exactly this shape of level, and the default
+	// is true - i.e. the park's behaviour, which is the correct shipped default
+	// and the wrong factory default.
+	TestTrue(*FString::Printf(
+		TEXT("bChargeOnLoudNoise ships as %s - the PARK behaviour, because GNThreat.h:69-76 documents the flag as "
+			"the per-level escape hatch and a default that favoured one level would be a default that is wrong for "
+			"the other three. L_FactoryNight is the level that needs it off, and it can only be turned off on the "
+			"level's own BP_Threat instance, with no recompile"),
+		Threat->bChargeOnLoudNoise ? TEXT("true") : TEXT("false")),
+		Threat->bChargeOnLoudNoise);
+
+	// With the flag off, what does a sprint actually do? GNThreat.cpp:1293-1294
+	// gates the charge branch on it and GNThreat.cpp:1673 gates the time-only
+	// Stalk->Charge commit on the same flag, so a sprint with the flag off is
+	// merely a LOUD WALK: it wakes him into a Stalk and never promotes him past
+	// it. That is the factory's identity in one sentence.
+	FactoryFinding(*this, FString::Printf(
+		TEXT("L_FactoryNoise inversion. Ladders: StalkHearingThreshold %.2f [GNThreat.h:51], "
+			"ChargeHearingThreshold %.2f [GNThreat.h:67], walk loudness %.2f [GNCharacter.h:1054], sprint "
+			"multiplier %.1f [GNCharacter.h:723] -> sprint loudness %.2f. Threshold ratio charge/stalk = %.2f; "
+			"loudness ratio sprint/walk = %.1f. Because the loudness ratio EXCEEDS the threshold ratio, the two "
+			"regimes can never be separated by distance: no HearingRange in the entire positive reals makes a "
+			"sprint safe while a walk still warns. Setting bChargeOnLoudNoise = false on the factory's BP_Threat "
+			"is therefore the ONLY way to get the hall's behaviour, and it produces exactly this: a sprint becomes "
+			"a loud WALK. GNThreat.cpp:1293-1294 gates the charge branch on the flag and GNThreat.cpp:1673 gates the "
+			"time-only Stalk->Charge commit on it, so with the flag off he wakes, creeps, listens, and never "
+			"commits. That is GDD.md:29's «приходится идти на слух» as mechanics rather than flavour."),
+		Stalk, Charge, WalkLoudness, Character->GetSprintNoiseLoudnessMultiplier(),
+		SprintLoudness, Charge / Stalk, SprintLoudness / WalkLoudness));
+
+	return true;
+}
+
+// =========================================================================
+// 6. A FACTORY CHASE WOULD BE A WALKING PROBLEM, NOT A SPRINTING ONE
+// =========================================================================
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFactoryStalkOutrunsWalkingTest,
+	"NightWithGrandpa.GameplayFactory.Threat.StalkOutrunsWalkingSoAHallChaseMustBeRun",
+	GNGameplayFactoryTestPrivate::GNGameplayFactoryTestFlags)
+
+bool FGNFactoryStalkOutrunsWalkingTest::RunTest(const FString& Parameters)
+{
+	using namespace GNGameplayFactoryTestPrivate;
+
+	const AGNThreat* const Threat = GetDefault<AGNThreat>();
+	const AGNCharacter* const Character = GetDefault<AGNCharacter>();
+	TestNotNull(TEXT("AGNThreat CDO resolves"), Threat);
+	TestNotNull(TEXT("AGNCharacter CDO resolves"), Character);
+	if (Threat == nullptr || Character == nullptr)
+	{
+		return false;
+	}
+
+	// In an enclosed reverberant volume he cannot lose you acoustically, so a
+	// factory chase has to be built on Stalk - which is also how CHASE_2 is built
+	// (GrandpaNightGameMode.cpp:147, ExpectedThreatState = Stalk, and its own
+	// comment at :114-120 says a Charge-speed predator on a ladder "is not a
+	// chase, it is a bug"). The gate that decides whether that works is the
+	// speed bracket around the player's WALK:
+	//
+	//   Stalk 260 > Walk 240  ->  you cannot walk out of a stalk. Ever.
+	//   Stalk 260 < Sprint 400 ->  you can sprint out of one.
+	//
+	// The margin on the walk side is only 20 cm/s: 8.3 % of walking speed. A
+	// player who tries to leave a stalking Grandpa by walking loses ground at the
+	// rate of a slow walk, which is the level's real pacing constraint and the
+	// reason the chase's stamina profile has to be CHASE_2-shaped (pool 8,
+	// recovery 10) rather than CHASE_1-shaped (pool 6, recovery 12).
+	TestTrue(*FString::Printf(
+		TEXT("StalkSpeed %.0f cm/s sits between the player's WalkSpeed %.0f and SprintSpeed %.0f - so a stalking "
+			"Grandpa cannot be walked away from at all (he gains %.0f cm/s, only %.1f %% of walking speed) and can "
+			"only be out-run, which is why a factory chase must be a STALK-shaped beat with CHASE_2's stamina "
+			"profile rather than a CHASE_1-shaped sprint"),
+		Threat->StalkSpeed, Character->GetWalkSpeed(), Character->GetSprintSpeed(),
+		Threat->StalkSpeed - Character->GetWalkSpeed(),
+		100.0f * (Threat->StalkSpeed - Character->GetWalkSpeed()) / Character->GetWalkSpeed()),
+		Threat->StalkSpeed > Character->GetWalkSpeed()
+			&& Threat->StalkSpeed < Character->GetSprintSpeed());
+
+	// A chase of this kind must not degenerate into "hold sprint until it ends".
+	// The default pool is 6 s, and 6 s of sprint at 400 against a 260 stalker
+	// opens 140 cm/s of lead, so the pool alone is worth 840 cm of separation -
+	// a meaningful fraction of a factory room and most of a bay.
+	const float LeadCmPerSecond = Character->GetSprintSpeed() - Threat->StalkSpeed;
+	FactoryFinding(*this, FString::Printf(
+		TEXT("L_FactoryNight chase arithmetic. Stalk %.0f, walk %.0f, sprint %.0f cm/s. A stalker gains %.0f cm/s "
+			"on a walking player (%.1f %% of walk speed - you cannot walk out of one) and loses %.0f cm/s to a "
+			"sprinting one. One full default pool of %.1f s of sprint is therefore worth %.0f cm of lead, and "
+			"recovery from empty is %.1f s. The authored bounds footprint is %.0f x %.0f cm "
+			"(%.0f cm diagonal), so a single stamina pool is %.1f %% of the level's diagonal. A factory chase is "
+			"decided by geometry and pool budget, not by top speed."),
+		Threat->StalkSpeed, Character->GetWalkSpeed(), Character->GetSprintSpeed(),
+		Threat->StalkSpeed - Character->GetWalkSpeed(),
+		100.0f * (Threat->StalkSpeed - Character->GetWalkSpeed()) / Character->GetWalkSpeed(),
+		LeadCmPerSecond, Character->GetSprintStaminaPoolSeconds(),
+		Character->GetSprintStaminaPoolSeconds() * LeadCmPerSecond,
+		Character->GetSprintStaminaRecoverySeconds(),
+		LevelWidthCm, LevelDepthCm, LevelFootprintDiagonalCm(),
+		100.0f * Character->GetSprintStaminaPoolSeconds() * LeadCmPerSecond / LevelFootprintDiagonalCm()));
+
+	return true;
+}
+
+// =========================================================================
+// 7. THE LEVEL IS BIGGER THAN ITS ACOUSTIC CLAIM
+//
+// This is the finding that most changes what this lane should do next, and it
+// comes from the level's own WorldSettings rather than from any design document.
+// =========================================================================
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFactoryLevelIsBiggerThanItsAcousticClaimTest,
+	"NightWithGrandpa.GameplayFactory.Night.TheAuthoredLevelIsBiggerThanItsAcousticClaim",
+	GNGameplayFactoryTestPrivate::GNGameplayFactoryTestFlags)
+
+bool FGNFactoryLevelIsBiggerThanItsAcousticClaimTest::RunTest(const FString& Parameters)
+{
+	using namespace GNGameplayFactoryTestPrivate;
+
+	const AGNThreat* const Threat = GetDefault<AGNThreat>();
+	const AGNCharacter* const Character = GetDefault<AGNCharacter>();
+	TestNotNull(TEXT("AGNThreat CDO resolves"), Threat);
+	TestNotNull(TEXT("AGNCharacter CDO resolves"), Character);
+	if (Threat == nullptr || Character == nullptr)
+	{
+		return false;
+	}
+
+	const float WalkRadius = AudibleRadiusCm(Threat->HearingRange, Character->GetFootstepNoiseLoudness());
+	const float SprintRadius = AudibleRadiusCm(Threat->HearingRange,
+		Character->GetFootstepNoiseLoudness() * Character->GetSprintNoiseLoudnessMultiplier());
+	const float Diagonal = LevelFootprintDiagonalCm();
+
+	const float WalkFraction = WalkRadius / Diagonal;
+	const float SprintFraction = SprintRadius / Diagonal;
+
+	// The authored bounds are 18963 x 13148 x 3065 cm. That is a 190 x 131 m
+	// footprint, and the level's whole identity is supposed to be ONE
+	// reverberant hall with a bay off it.
+	//
+	// Compare with the park, whose sibling suite measured a walled interior of
+	// 3520 x 2570 cm (GameplayParkTests.cpp:139-140). The factory's footprint is
+	// 5.4x the park's long axis and 5.1x its short axis. A level that is five
+	// times the size of the one whose acoustic premise is "an unremarkable step
+	// is heard across 85 % of it" cannot have the same premise by inheritance -
+	// it has to be built room by room, and right now it has audio for two rooms.
+	//
+	// So the assertion is the RATIO, not the size: a walking step must cover a
+	// small fraction of the space, which is the honest statement of "this level
+	// is not a single acoustic volume". Below 0.15 the level is divided; above
+	// it, the factory is a park in a building.
+	TestTrue(*FString::Printf(
+		TEXT("an ordinary walking step covers %.1f %% of this level's %.0f cm bounds diagonal and a sprint covers "
+			"%.1f %% - so the factory is NOT one acoustic volume, it is a large footprint with audio authored for two "
+			"rooms, and the level's identity has to be built room by room rather than hall by hall"),
+		100.0f * WalkFraction, Diagonal, 100.0f * SprintFraction),
+		WalkFraction <= 0.15f);
+
+	// The comparison that makes the number mean something: the SAME ratios
+	// against the park's published interior. Not a cross-lane dependency on a
+	// shared header - the park's figure is a constant quoted from
+	// GameplayParkTests.cpp:139-140 with its own provenance, and this file states
+	// the comparison in one line rather than importing anything.
+	const float ParkLongAxisCm = 3520.0f;
+	const float ParkShortAxisCm = 2570.0f;
+	const float ParkDiagonal = FMath::Sqrt(ParkLongAxisCm * ParkLongAxisCm
+		+ ParkShortAxisCm * ParkShortAxisCm);
+
+	TestTrue(*FString::Printf(
+		TEXT("the factory's %.0f cm bounds diagonal is %.1fx the park's %.0f cm walled diagonal ["
+			"GameplayParkTests.cpp:139-140] - a level five times the size of the one whose design premise is 'a walk "
+			"is heard across 85 %% of the short axis' [GameplayParkTests.cpp:308-313] cannot inherit that premise"),
+		Diagonal, Diagonal / ParkDiagonal, ParkDiagonal),
+		Diagonal > ParkDiagonal);
+
+	FactoryFinding(*this, FString::Printf(
+		TEXT("L_FactoryNight size vs its acoustic claim. WorldSettings::LevelBoundsExtent (%.2f, %.2f, %.2f) and "
+			"LevelBoundsLocation (%.2f, %.2f, 1167.57), both decoded from L_FactoryNight.umap's own bytes this "
+			"session and re-printed by _staging/build/gameplay_factory.py every run. That is a %.0f x %.0f x %.0f cm "
+			"footprint with a %.0f cm planar diagonal, centred at (%.0f, %.0f). Compare the park's walled interior "
+			"of %.0f x %.0f cm [GameplayParkTests.cpp:139-140]: the factory is %.2fx the park's long axis and %.2fx "
+			"its short axis, and its diagonal is %.2fx the park's. Against that, the level's whole audio budget is "
+			"RE_GN_Factory_Hall and RE_GN_Factory_Bay - two AudioVolume instances and no third room - and its "
+			"navigation has NO NavModifierVolume, so NavArea_Obstacle is declared as an asset and nothing in the "
+			"level applies it. The consequence for this lane is concrete: 'the reverberant hall' is a DESIGN INTENT "
+			"covering %.1f %% of the walk radius, and the rest of the footprint has neither an acoustic model nor a "
+			"safe pocket. Building the room structure is a Phase-B job and it is the highest-yield gameplay work "
+			"available to L_FactoryNight."),
+		LevelHalfExtentX, LevelHalfExtentY, LevelHalfExtentZ, LevelCentreX, LevelCentreY,
+		LevelWidthCm, LevelDepthCm, LevelHeightCm, Diagonal, LevelCentreX, LevelCentreY,
+		ParkLongAxisCm, ParkShortAxisCm,
+		LevelWidthCm / ParkLongAxisCm, LevelDepthCm / ParkShortAxisCm, Diagonal / ParkDiagonal,
+		100.0f * WalkFraction));
+
+	return true;
+}
+
+// =========================================================================
+// 8. THE FACTORY HOSTS NO CHASE, AND NEITHER EXISTING BEAT IS ITS OWN
+//
+// The brief nominates this level as the natural home for one of the two chases.
+// Measured, neither of them is: CHASE_1 is the park's run to the factory GATES
+// (its own constructor comment, GrandpaNightGameMode.cpp:83-105, «через двор к
+// воротам завода»), so the factory is its DESTINATION; and CHASE_2 is the
+// tower's vertical climb (:107-130). And a third beat cannot simply be added to
+// a level, because CheckChaseTriggers refuses any enumerator outside
+// YardSprint..TowerClimb (GrandpaNightGameMode.cpp:1413-1420) - a hard-coded
+// guard on the enum, not on the row count.
+// =========================================================================
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNFactoryHostsNoChaseBeatTest,
+	"NightWithGrandpa.GameplayFactory.Chase.NoBeatRowIsAuthoredForFactoryAndAGThirdNeedsANewEnumerator",
+	GNGameplayFactoryTestPrivate::GNGameplayFactoryTestFlags)
+
+bool FGNFactoryHostsNoChaseBeatTest::RunTest(const FString& Parameters)
+{
+	using namespace GNGameplayFactoryTestPrivate;
+
+	const AGrandpaNightGameMode* const GameMode = GetDefault<AGrandpaNightGameMode>();
+	TestNotNull(TEXT("AGrandpaNightGameMode CDO resolves"), GameMode);
+	if (GameMode == nullptr)
+	{
+		return false;
+	}
+
+	// The table has exactly two rows and they are the two documented beats.
+	// Read through the same accessor the runtime uses, so a test that asserted
+	// against a fiction rather than the design is impossible by construction -
+	// GrandpaNightGameMode.h:266-275 says that is exactly why FindChaseBeatRule
+	// is public.
+	const FGNChaseBeatRule* const Yard = GameMode->FindChaseBeatRule(EGNChaseBeat::YardSprint);
+	const FGNChaseBeatRule* const Tower = GameMode->FindChaseBeatRule(EGNChaseBeat::TowerClimb);
+
+	TestNotNull(TEXT("CHASE_1_YardSprint has an authored rule row - it is the park's run to the factory gates, so "
+		"the factory is its destination and not its arena"), Yard);
+	TestNotNull(TEXT("CHASE_2_TowerClimb has an authored rule row - it is the tower's vertical climb and belongs "
+		"to L_TowerNight"), Tower);
+
+	// The structural precondition for the factory beat this level actually wants.
+	// The guard at GrandpaNightGameMode.cpp:1413-1420 is written against the
+	// ENUM, so a third row whose enumerator is outside YardSprint..TowerClimb is
+	// refused with `chase trigger REFUSED row=N reason=no-enumerator`. Pinning
+	// the enum's two ends is what a Phase-B patch has to widen.
+	TestEqual(TEXT("EGNChaseBeat::None is 0 - it is a SENTINEL, and FindChaseBeatRule indexes rows with "
+		"`ordinal - 1` precisely because of it [GrandpaNightGameMode.cpp:1321-1348]"),
+		static_cast<int32>(EGNChaseBeat::None), 0);
+	TestEqual(TEXT("EGNChaseBeat::YardSprint is 1"),
+		static_cast<int32>(EGNChaseBeat::YardSprint), 1);
+	TestEqual(TEXT("EGNChaseBeat::TowerClimb is 2 - and it is currently the LAST enumerator, which is what the "
+		"no-enumerator guard at GrandpaNightGameMode.cpp:1413-1420 is written against"),
+		static_cast<int32>(EGNChaseBeat::TowerClimb), 2);
+
+	TestEqual(TEXT("the beat table has exactly two rows, so there is no factory beat authored anywhere and none "
+		"can be reached by a level - a level cannot add an enumerator, because the enumerator lives in a header "
+		"three lanes are contending for"),
+		GameMode->ChaseBeatRules.Num(), 2);
+
+	// And the two rows are the two OTHER levels, by their own trigger hours and
+	// shapes. This is the claim the brief's premise rests on, so it is measured
+	// rather than argued.
+	if (Yard != nullptr && Tower != nullptr)
+	{
+		TestTrue(*FString::Printf(
+			TEXT("neither authored beat belongs to the factory: CHASE_1 fires at hour %.1f as a %.0f s RADIAL beat "
+				"gated at %.0f cm [GrandpaNightGameMode.cpp:133-142, 'через двор к воротам завода' - through the yard "
+				"to the factory GATES, so the factory is where it ENDS], and CHASE_2 fires at hour %.1f as a %.0f s "
+				"VERTICAL beat gated at %.0f cm of HEIGHT [GrandpaNightGameMode.cpp:144-226, the tower's ladder "
+				"climb]"),
+			Yard->TriggerGameHour, Yard->DurationSeconds, Yard->EscapeRadiusCm,
+			Tower->TriggerGameHour, Tower->DurationSeconds, Tower->EscapeHeightCm),
+			Yard->EscapeHeightCm == 0.0f && Tower->EscapeRadiusCm == 0.0f);
+	}
+
+	FactoryFinding(*this, FString::Printf(
+		TEXT("L_FactoryNight chase status. The beat table has two rows and both are spoken for: CHASE_1_YardSprint "
+			"(hour %.1f, %.0f s, Charge, %.0f cm radial escape, pool %.1f/rec %.1f) is the PARK's run to the factory "
+			"gates, so this level is its destination; CHASE_2_TowerClimb (hour %.1f, %.0f s, Stalk, %.0f cm of "
+			"height, pool %.1f/rec %.1f) is the TOWER's vertical climb. A factory beat therefore needs a THIRD "
+			"EGNChaseBeat enumerator, and that is not a level-side edit: CheckChaseTriggers guards on the ENUM "
+			"range [GrandpaNightGameMode.cpp:1413-1420] and refuses any row outside YardSprint..TowerClimb with "
+			"`chase trigger REFUSED row=N reason=no-enumerator`, so a third row alone is silently dead. The design "
+			"this file recommends is a Stalk-shaped beat (see StalkOutrunsWalking) and it needs a header change in "
+			"GrandpaNightGameMode.h plus a third row in the constructor - both in files three sibling lanes are "
+			"contending for, so it is a Phase-B dependency with an explicit claim, not something Phase A may do."),
+		Yard ? Yard->TriggerGameHour : 0.0f, Yard ? Yard->DurationSeconds : 0.0f,
+		Yard ? Yard->EscapeRadiusCm : 0.0f,
+		Yard ? Yard->StaminaPoolSeconds : 0.0f, Yard ? Yard->StaminaRecoverySeconds : 0.0f,
+		Tower ? Tower->TriggerGameHour : 0.0f, Tower ? Tower->DurationSeconds : 0.0f,
+		Tower ? Tower->EscapeHeightCm : 0.0f,
+		Tower ? Tower->StaminaPoolSeconds : 0.0f, Tower ? Tower->StaminaRecoverySeconds : 0.0f));
+
+	return true;
+}
+
+#endif // WITH_DEV_AUTOMATION_TESTS

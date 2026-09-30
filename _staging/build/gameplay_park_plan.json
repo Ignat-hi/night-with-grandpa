@@ -1,0 +1,163 @@
+{
+  "acoustics": {
+    "CrouchLoudness": 0.24750000000000003,
+    "CrouchRadiusCm": 990.0000000000001,
+    "DiagonalCm": 4358.359783221206,
+    "HearingRangeAtWhichPremiseBreaks": 3738.181818181818,
+    "InteriorAreaCm2": 9046400.0,
+    "LandingLoudness": 0.9,
+    "LandingRadiusCm": 3600.0,
+    "LongAxisCm": 3520.0,
+    "ShortAxisCm": 2570.0,
+    "ShortAxisCm_Metres": 25.7,
+    "SprintLoudness": 1.6500000000000001,
+    "SprintRadiusCm": 6600.000000000001,
+    "WalkFractionOfShortAxis": 0.8560311284046692,
+    "WalkLoudness": 0.55,
+    "WalkRadiusCm": 2200.0
+  },
+  "audio": {
+    "FactoryRoomToneStates": [
+      "Attack",
+      "Charge",
+      "Retreat",
+      "Stalk"
+    ],
+    "FootstepFalloffCm": 800.0,
+    "MixStates": [
+      "Attack",
+      "Charge",
+      "Retreat",
+      "Stalk",
+      "Wander"
+    ],
+    "ParkAmbienceStates": [
+      "Retreat",
+      "Wander"
+    ]
+  },
+  "defect_count": 7,
+  "defects": [
+    {
+      "code": "B1",
+      "text": "BP_Threat_C_0 spawns 741 cm (7.41 m) OUTSIDE the park wall; his 1800 cm patrol disc covers at most 27.6 % of the walled interior, all of it the north-west corner"
+    },
+    {
+      "code": "B2",
+      "text": "the patrol disc misses the plaza by 1115 cm (11.2 m)"
+    },
+    {
+      "code": "B3",
+      "text": "the patrol disc misses the objective by 1822 cm (18.2 m)"
+    },
+    {
+      "code": "B5",
+      "text": "CHASE_1's 6000 cm escape gate exceeds the park's 4358 cm interior diagonal; it is the factory yard's gate and it fires in this level too"
+    },
+    {
+      "code": "C1",
+      "text": "L_ParkNight's win is the dawn timer: 360.0 s of standing still wins it (17.5 s to walk the objective, 4.86 % of the night). GDD.md:34 and :50 both say the park is won by reaching the entrance, any time."
+    },
+    {
+      "code": "D1",
+      "text": "Factory_RoomTone plays in Attack, Charge, Retreat, Stalk - the park loses its own ambience the moment he notices the player, and the mix table has no level parameter"
+    },
+    {
+      "code": "E1",
+      "text": "cover (GDD.md:34) and hold-breath (GDD.md:49) are absent from GNCharacter: no identifier, no input action, no test. The park's only counter to an open ear is missing."
+    }
+  ],
+  "generated": "2026-09-30",
+  "lane": "gameplay / L_ParkNight / Phase A",
+  "level": {
+    "player_start": [
+      2100.0,
+      -2100.0
+    ],
+    "player_start_source": "_staging/build/art_pass_park_v2.py:251 (PLAYER_START)",
+    "plaza": [
+      0.0,
+      0.0
+    ],
+    "plaza_source": "_staging/build/art_pass_park_v2.py:145-147 (carousel, gazebo, statue all at 0,0,0)",
+    "target_point": [
+      -2100.0,
+      -2100.0
+    ],
+    "target_point_source": "_staging/build/art_pass_park_v2.py:252 (TARGET_POINT)",
+    "threat_spawn": [
+      -2500.0,
+      1500.0
+    ],
+    "threat_spawn_source": "_staging/build/art_pass_park_v2.py:253 (THREAT_SPAWN) and :163 (prose)",
+    "wall_rect_cm": [
+      -1760.0,
+      1760.0,
+      -1110.0,
+      1460.0
+    ],
+    "wall_rect_source": "_staging/build/art_pass_park_v2_plan.txt:115"
+  },
+  "night": {
+    "NightSeconds": 360.0,
+    "RealSecondsPerGameHour": 60.0,
+    "WinGateExists": false
+  },
+  "objective": {
+    "ObjectiveFractionOfNight": 0.04861111111111111,
+    "ObjectiveStraightLineCm": 4200.0,
+    "ObjectiveWalkSeconds": 17.5
+  },
+  "patrol": {
+    "Chase1EscapeRadiusCm": 6000.0,
+    "DiscPenetrationCm": 1058.9197074540439,
+    "PatrolCoveragePercent": 27.623194164729114,
+    "PatrolOverlapCm2": 2498904.6369180544,
+    "SpawnToNearestInteriorCm": 741.0802925459562,
+    "SpawnToObjectiveCm": 3622.154055254967,
+    "SpawnToPlayerStartCm": 5841.232746604093,
+    "SpawnToPlazaCm": 2915.4759474226503,
+    "WanderRadius": 1800.0
+  },
+  "player": {
+    "CrouchedNoiseMultiplier": 0.45,
+    "FootstepIntervalDistance": 120.0,
+    "FootstepNoiseLoudness": 0.55,
+    "HasCrouchSpeedProperty": false,
+    "LandingNoiseLoudness": 0.9,
+    "SprintNoiseLoudnessMultiplier": 3.0,
+    "SprintSpeed": 400.0,
+    "WalkSpeed": 240.0
+  },
+  "threat": {
+    "AttackDistance": 220.0,
+    "CapsuleHalfHeight": 96.0,
+    "CapsuleRadius": 44.0,
+    "ChargeHearingThreshold": 0.75,
+    "ChargeSpeed": 520.0,
+    "FlashlightBeamDotThreshold": 0.925,
+    "FlashlightLethalRange": 900.0,
+    "FlashlightScareTime": 1.2,
+    "FlashlightVerticalLethalRange": 900.0,
+    "HearingMaxAgeSeconds": 4.0,
+    "HearingRange": 4000.0,
+    "RetreatDistance": 2400.0,
+    "RetreatDuration": 8.0,
+    "StalkAcceptanceRadius": 440.0,
+    "StalkHearingThreshold": 0.3,
+    "StalkSpeed": 260.0,
+    "StateDurationLiterals": [
+      16.0,
+      14.0,
+      2.0,
+      3.0,
+      12.0
+    ],
+    "WanderRadius": 1800.0,
+    "WanderSpeed": 170.0
+  },
+  "verbs": {
+    "CoverIdentifiersFound": [],
+    "KnownInputActionsFound": 8
+  }
+}

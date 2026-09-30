@@ -1,0 +1,697 @@
+{
+  "actor_labels": [
+    {
+      "all_outside_name_table": true,
+      "fstring_confirms_label": true,
+      "fstring_offsets": [
+        225948
+      ],
+      "in_name_table": false,
+      "label": "BP_Threat_C_0",
+      "offsets": [
+        216897,
+        225948
+      ]
+    },
+    {
+      "all_outside_name_table": true,
+      "fstring_confirms_label": true,
+      "fstring_offsets": [
+        244009
+      ],
+      "in_name_table": false,
+      "label": "PS_Ignat",
+      "offsets": [
+        244009,
+        244274
+      ]
+    },
+    {
+      "all_outside_name_table": true,
+      "fstring_confirms_label": true,
+      "fstring_offsets": [
+        244274
+      ],
+      "in_name_table": false,
+      "label": "PS_Ignat_Factory",
+      "offsets": [
+        244274
+      ]
+    },
+    {
+      "all_outside_name_table": true,
+      "fstring_confirms_label": true,
+      "fstring_offsets": [
+        226295
+      ],
+      "in_name_table": false,
+      "label": "Brush0",
+      "offsets": [
+        226295
+      ]
+    },
+    {
+      "all_outside_name_table": true,
+      "fstring_confirms_label": true,
+      "fstring_offsets": [
+        219420
+      ],
+      "in_name_table": false,
+      "label": "FZ_Hall_Main",
+      "offsets": [
+        219420
+      ]
+    },
+    {
+      "all_outside_name_table": true,
+      "fstring_confirms_label": true,
+      "fstring_offsets": [
+        220253
+      ],
+      "in_name_table": false,
+      "label": "FZ_Duct_Bay",
+      "offsets": [
+        220253
+      ]
+    },
+    {
+      "all_outside_name_table": true,
+      "fstring_confirms_label": true,
+      "fstring_offsets": [
+        374768
+      ],
+      "in_name_table": false,
+      "label": "TP_Grandpa_Factory",
+      "offsets": [
+        374768
+      ]
+    },
+    {
+      "all_outside_name_table": true,
+      "fstring_confirms_label": true,
+      "fstring_offsets": [
+        243731
+      ],
+      "in_name_table": false,
+      "label": "NavMeshBounds_Factory",
+      "offsets": [
+        243731
+      ]
+    },
+    {
+      "all_outside_name_table": true,
+      "fstring_confirms_label": true,
+      "fstring_offsets": [
+        257448
+      ],
+      "in_name_table": false,
+      "label": "PPV_NightGrade",
+      "offsets": [
+        257448
+      ]
+    },
+    {
+      "all_outside_name_table": true,
+      "fstring_confirms_label": true,
+      "fstring_offsets": [
+        260034
+      ],
+      "in_name_table": false,
+      "label": "AAA_Task_00",
+      "offsets": [
+        260034
+      ]
+    }
+  ],
+  "anchors": {
+    "GNCharacter_Capsule": {
+      "InitCapsuleSize": {
+        "file": "Character\\GNCharacter.cpp",
+        "line": 43,
+        "text": "GetCapsuleComponent()->InitCapsuleSize(34.0f, 82.0f);",
+        "value": "34.0"
+      }
+    },
+    "GNCharacter_Fall": {
+      "FallDeathHeight": {
+        "file": "Character\\GNCharacter.h",
+        "line": 1067,
+        "text": "float FallDeathHeight = 150.0f;",
+        "value": "150.0"
+      }
+    },
+    "GNCharacter_Verbs": {
+      "CrouchedNoiseMultiplier": {
+        "file": "Character\\GNCharacter.h",
+        "line": 1058,
+        "text": "float CrouchedNoiseMultiplier = 0.45f;",
+        "value": "0.45"
+      },
+      "DyingFlashlightNoiseLoudness": {
+        "file": "Character\\GNCharacter.h",
+        "line": 681,
+        "text": "float DyingFlashlightNoiseLoudness = 0.35f;",
+        "value": "0.35"
+      },
+      "FlashlightBatteryCapacity": {
+        "file": "Character\\GNCharacter.h",
+        "line": 608,
+        "text": "float FlashlightBatteryCapacity = 480.0f;",
+        "value": "480.0"
+      },
+      "FlashlightBatteryRecovery": {
+        "file": "Character\\GNCharacter.h",
+        "line": 632,
+        "text": "float FlashlightBatteryRecovery = 240.0f;",
+        "value": "240.0"
+      },
+      "FlashlightRange": {
+        "file": "Character\\GNCharacter.h",
+        "line": 574,
+        "text": "float FlashlightRange = 2400.0f;",
+        "value": "2400.0"
+      },
+      "FootstepIntervalDistance": {
+        "file": "Character\\GNCharacter.h",
+        "line": 1051,
+        "text": "float FootstepIntervalDistance = 120.0f;",
+        "value": "120.0"
+      },
+      "FootstepNoiseLoudness": {
+        "file": "Character\\GNCharacter.h",
+        "line": 1054,
+        "text": "float FootstepNoiseLoudness = 0.55f;",
+        "value": "0.55"
+      },
+      "LandingNoiseLoudness": {
+        "file": "Character\\GNCharacter.h",
+        "line": 1079,
+        "text": "float LandingNoiseLoudness = 0.9f;",
+        "value": "0.9"
+      },
+      "ListenFOV": {
+        "file": "Character\\GNCharacter.h",
+        "line": 772,
+        "text": "float ListenFOV = 74.0f;",
+        "value": "74.0"
+      },
+      "ListenStaminaDrainRate": {
+        "file": "Character\\GNCharacter.h",
+        "line": 766,
+        "text": "float ListenStaminaDrainRate = 0.35f;",
+        "value": "0.35"
+      },
+      "PeekLeanDistance": {
+        "file": "Character\\GNCharacter.h",
+        "line": 808,
+        "text": "float PeekLeanDistance = 40.0f;",
+        "value": "40.0"
+      },
+      "PeekMaxDuration": {
+        "file": "Character\\GNCharacter.h",
+        "line": 791,
+        "text": "float PeekMaxDuration = 2.5f;",
+        "value": "2.5"
+      },
+      "SprintNoiseLoudnessMultiplier": {
+        "file": "Character\\GNCharacter.h",
+        "line": 723,
+        "text": "float SprintNoiseLoudnessMultiplier = 3.0f;",
+        "value": "3.0"
+      },
+      "SprintSpeed": {
+        "file": "Character\\GNCharacter.h",
+        "line": 705,
+        "text": "float SprintSpeed = 400.0f;",
+        "value": "400.0"
+      },
+      "WalkSpeed": {
+        "file": "Character\\GNCharacter.h",
+        "line": 693,
+        "text": "float WalkSpeed = 240.0f;",
+        "value": "240.0"
+      }
+    },
+    "GNThreat_Capsule": {
+      "HearingMaxAge": {
+        "file": "GNThreat.cpp",
+        "line": 593,
+        "text": "HearingConfig->SetMaxAge(4.0f);",
+        "value": "4.0"
+      },
+      "InitCapsuleSize": {
+        "file": "GNThreat.cpp",
+        "line": 582,
+        "text": "GetCapsuleComponent()->InitCapsuleSize(44.0f, 96.0f);",
+        "value": "44.0"
+      },
+      "SetDominantSense(hearing)": {
+        "file": "GNThreat.cpp",
+        "line": 597,
+        "text": "Perception->SetDominantSense(UAISense_Hearing::StaticClass());",
+        "value": "present"
+      }
+    },
+    "GNThreat_Tuning_Defaults": {
+      "AttackDistance": {
+        "file": "GNThreat.h",
+        "line": 102,
+        "text": "float AttackDistance = 220.0f;",
+        "value": "220.0"
+      },
+      "ChargeHearingThreshold": {
+        "file": "GNThreat.h",
+        "line": 67,
+        "text": "float ChargeHearingThreshold = 0.75f;",
+        "value": "0.75"
+      },
+      "ChargeSpeed": {
+        "file": "GNThreat.h",
+        "line": 169,
+        "text": "float ChargeSpeed = 520.0f;",
+        "value": "520.0"
+      },
+      "FlashlightBeamDotThreshold": {
+        "file": "GNThreat.h",
+        "line": 114,
+        "text": "float FlashlightBeamDotThreshold = 0.925f;",
+        "value": "0.925"
+      },
+      "FlashlightLethalRange": {
+        "file": "GNThreat.h",
+        "line": 106,
+        "text": "float FlashlightLethalRange = 900.0f;",
+        "value": "900.0"
+      },
+      "FlashlightScareTime": {
+        "file": "GNThreat.h",
+        "line": 127,
+        "text": "float FlashlightScareTime = 1.2f;",
+        "value": "1.2"
+      },
+      "HearingRange": {
+        "file": "GNThreat.h",
+        "line": 98,
+        "text": "float HearingRange = 4000.0f;",
+        "value": "4000.0"
+      },
+      "RetreatDistance": {
+        "file": "GNThreat.h",
+        "line": 135,
+        "text": "float RetreatDistance = 2400.0f;",
+        "value": "2400.0"
+      },
+      "RetreatDuration": {
+        "file": "GNThreat.h",
+        "line": 131,
+        "text": "float RetreatDuration = 8.0f;",
+        "value": "8.0"
+      },
+      "RetreatNavSnapRadius": {
+        "file": "GNThreat.h",
+        "line": 141,
+        "text": "float RetreatNavSnapRadius = 200.0f;",
+        "value": "200.0"
+      },
+      "StalkAcceptanceRadius": {
+        "file": "GNThreat.h",
+        "line": 60,
+        "text": "float StalkAcceptanceRadius = 440.0f;",
+        "value": "440.0"
+      },
+      "StalkHearingThreshold": {
+        "file": "GNThreat.h",
+        "line": 51,
+        "text": "float StalkHearingThreshold = 0.3f;",
+        "value": "0.3"
+      },
+      "StalkSpeed": {
+        "file": "GNThreat.h",
+        "line": 165,
+        "text": "float StalkSpeed = 260.0f;",
+        "value": "260.0"
+      },
+      "WanderRadius": {
+        "file": "GNThreat.h",
+        "line": 42,
+        "text": "float WanderRadius = 1800.0f;",
+        "value": "1800.0"
+      },
+      "WanderSpeed": {
+        "file": "GNThreat.h",
+        "line": 145,
+        "text": "float WanderSpeed = 170.0f;",
+        "value": "170.0"
+      },
+      "bChargeOnLoudNoise": {
+        "file": "GNThreat.h",
+        "line": 76,
+        "text": "bool bChargeOnLoudNoise = true;",
+        "value": "true"
+      }
+    },
+    "GameMode_Proximity": {
+      "CloseProximityDistance": {
+        "file": "GrandpaNightGameMode.h",
+        "line": 533,
+        "text": "float CloseProximityDistance = 1200.0f;",
+        "value": "1200.0"
+      },
+      "NearProximityDistance": {
+        "file": "GrandpaNightGameMode.h",
+        "line": 536,
+        "text": "float NearProximityDistance = 3600.0f;",
+        "value": "3600.0"
+      },
+      "RealSecondsPerGameHour": {
+        "file": "GrandpaNightGameMode.h",
+        "line": 327,
+        "text": "float RealSecondsPerGameHour = 60.0f;",
+        "value": "60.0"
+      },
+      "RetryDelay": {
+        "file": "GrandpaNightGameMode.h",
+        "line": 600,
+        "text": "float ThreatNavProjectionRetryDelaySeconds = 8.0f;",
+        "value": "8.0"
+      },
+      "ThreatNavProjectionRetryCount": {
+        "file": "GrandpaNightGameMode.h",
+        "line": 603,
+        "text": "int32 ThreatNavProjectionRetryCount = 60;",
+        "value": "60"
+      },
+      "ThreatSpawnNavSnapRadius": {
+        "file": "GrandpaNightGameMode.h",
+        "line": 529,
+        "text": "float ThreatSpawnNavSnapRadius = 200.0f;",
+        "value": "200.0"
+      }
+    }
+  },
+  "conflicts": [],
+  "critical_missing": [
+    "NavModifierVolume"
+  ],
+  "defects": [
+    {
+      "claim": "CLASS-REFERENCED",
+      "kind": "MISSING_REQUIREMENT",
+      "mechanic": "Nav modifier volume exists",
+      "token": "NavModifierVolume",
+      "usage": "what would make NavArea_Obstacle actually exclude anything"
+    }
+  ],
+  "derived": {
+    "audible_radius_cm": {
+      "crouch": 990.0000000000001,
+      "dying_bulb": 1400.0,
+      "landing": 3600.0,
+      "sprint": 6600.000000000001,
+      "walk": 2200.0
+    },
+    "battery": {
+      "capacity": 480.0,
+      "recovery": 240.0
+    },
+    "capsules": {
+      "player_r_h": "34.0",
+      "threat_r_h": "44.0"
+    },
+    "charge_catchup_per_s": 120.0,
+    "charge_he_is_faster": true,
+    "fall_death_height": "150.0",
+    "gait_footsteps_per_s": {
+      "sprint": 3.3333333333333335,
+      "walk": 2.0
+    },
+    "gait_loudness": {
+      "crouch": 0.24750000000000003,
+      "dying_bulb": 0.35,
+      "landing": 0.9,
+      "sprint": 1.6500000000000001,
+      "walk": 0.55
+    },
+    "kill": {
+      "attack_distance": 220.0,
+      "beam_dot": 0.925,
+      "flashlight_lethal": 900.0
+    },
+    "ladder_verdict": {
+      "crouch_silent": true,
+      "dying_bulb_stalks_only": true,
+      "landing_charges": true,
+      "sprint_charges": true,
+      "walk_stalks": true
+    },
+    "night": {
+      "night_seconds": 360.0,
+      "real_seconds_per_game_hour": 60.0
+    },
+    "proximity": {
+      "close": 1200.0,
+      "near": 3600.0
+    },
+    "retreat": {
+      "distance": 2400.0,
+      "duration": 8.0,
+      "snap": 200.0
+    },
+    "speeds": {
+      "grandpa_charge": 520.0,
+      "grandpa_stalk": 260.0,
+      "grandpa_wander": 170.0,
+      "player_sprint": 400.0,
+      "player_walk": 240.0
+    },
+    "thresholds": {
+      "charge": 0.75,
+      "stalk": 0.3
+    }
+  },
+  "level_rows": [
+    {
+      "claim_strength": "CLASS-REFERENCED",
+      "evidence": "name table index 256 of 364",
+      "mechanic": "Grandpa's class is referenced",
+      "present": true,
+      "severity": "critical",
+      "token": "BP_Threat_C",
+      "usage": "the class behind the placed instance"
+    },
+    {
+      "claim_strength": "CLASS-REFERENCED",
+      "evidence": "name table index 247 of 364",
+      "mechanic": "Grandpa's AI perception is serialised",
+      "present": true,
+      "severity": "critical",
+      "token": "AIPerceptionComponent",
+      "usage": "he hears; sight is absent by design (GNThreat.cpp:596-597)"
+    },
+    {
+      "claim_strength": "CLASS-REFERENCED",
+      "evidence": "name table index 249 of 364",
+      "mechanic": "His hearing sense is serialised",
+      "present": true,
+      "severity": "critical",
+      "token": "AISenseConfig_Hearing",
+      "usage": "the only sense configured"
+    },
+    {
+      "claim_strength": "CLASS-REFERENCED",
+      "evidence": "name table index 248 of 364",
+      "mechanic": "His stimuli source is serialised",
+      "present": true,
+      "severity": "critical",
+      "token": "AIPerceptionStimuliSourceComponent",
+      "usage": "GNThreat.cpp:599"
+    },
+    {
+      "claim_strength": "CLASS-REFERENCED",
+      "evidence": "name table index 296 of 364",
+      "mechanic": "Player start exists",
+      "present": true,
+      "severity": "critical",
+      "token": "PlayerStart",
+      "usage": "engine spawns DefaultPawnClass here"
+    },
+    {
+      "claim_strength": "CLASS-REFERENCED",
+      "evidence": "name table index 293 of 364",
+      "mechanic": "Nav bounds volume exists",
+      "present": true,
+      "severity": "critical",
+      "token": "NavMeshBoundsVolume",
+      "usage": "volume that makes the Recast mesh possible"
+    },
+    {
+      "claim_strength": "ASSET-REFERENCED",
+      "evidence": "name table index 302 of 364",
+      "mechanic": "Recast nav data exists",
+      "present": true,
+      "severity": "critical",
+      "token": "RecastNavMesh-Default",
+      "usage": "the navmesh object itself"
+    },
+    {
+      "claim_strength": "CLASS-REFERENCED",
+      "evidence": "name table index 252 of 364",
+      "mechanic": "Reverb zone carrier exists",
+      "present": true,
+      "severity": "critical",
+      "token": "AudioVolume",
+      "usage": "the AudioVolume that carries ReverbSettings"
+    },
+    {
+      "claim_strength": "ASSET-REFERENCED",
+      "evidence": "name table index 301 of 364",
+      "mechanic": "Reverb effect, hall",
+      "present": true,
+      "severity": "critical",
+      "token": "RE_GN_Factory_Hall",
+      "usage": "the big reverberant hall"
+    },
+    {
+      "claim_strength": "ASSET-REFERENCED",
+      "evidence": "name table index 300 of 364",
+      "mechanic": "Reverb effect, bay",
+      "present": true,
+      "severity": "critical",
+      "token": "RE_GN_Factory_Bay",
+      "usage": "the tighter bay/duct volume"
+    },
+    {
+      "claim_strength": "PROPERTY-NAME",
+      "evidence": "name table index 92 of 364",
+      "mechanic": "Zone crossfade is authored",
+      "present": true,
+      "severity": "info",
+      "token": "FadeTime",
+      "usage": "FInteriorSettings::FadeTime -- zones blend, no pop"
+    },
+    {
+      "claim_strength": "PROPERTY-NAME",
+      "evidence": "name table index 106 of 364",
+      "mechanic": "Zone interior LPF is authored",
+      "present": true,
+      "severity": "info",
+      "token": "InteriorLPF",
+      "usage": "distance low-pass between the two reverb zones"
+    },
+    {
+      "claim_strength": "ASSET-REFERENCED",
+      "evidence": "name table index 291 of 364",
+      "mechanic": "Custom nav area for equipment",
+      "present": true,
+      "severity": "critical",
+      "token": "NavArea_Obstacle",
+      "usage": "the ONLY custom nav area the level declares"
+    },
+    {
+      "claim_strength": "CLASS-REFERENCED",
+      "evidence": "NOT in the name table (364 names, 676..11524)",
+      "mechanic": "Nav modifier volume exists",
+      "present": false,
+      "severity": "critical",
+      "token": "NavModifierVolume",
+      "usage": "what would make NavArea_Obstacle actually exclude anything"
+    },
+    {
+      "claim_strength": "CLASS-REFERENCED",
+      "evidence": "name table index 360 of 364",
+      "mechanic": "Grandpa target point exists",
+      "present": true,
+      "severity": "info",
+      "token": "TargetPoint",
+      "usage": "TP_Grandpa_Factory; NOT read by any C++ today"
+    },
+    {
+      "claim_strength": "CLASS-REFERENCED",
+      "evidence": "name table index 49 of 364",
+      "mechanic": "BSP brush exists",
+      "present": true,
+      "severity": "info",
+      "token": "Brush",
+      "usage": "Brush0 -- the level's own geometry"
+    },
+    {
+      "claim_strength": "CLASS-REFERENCED",
+      "evidence": "name table index 299 of 364",
+      "mechanic": "Post-process volume exists",
+      "present": true,
+      "severity": "info",
+      "token": "PostProcessVolume",
+      "usage": "the night grade"
+    },
+    {
+      "claim_strength": "CLASS-REFERENCED",
+      "evidence": "name table index 297 of 364",
+      "mechanic": "Point lights exist",
+      "present": true,
+      "severity": "info",
+      "token": "PointLight",
+      "usage": "the caged work lamps"
+    },
+    {
+      "claim_strength": "CLASS-REFERENCED",
+      "evidence": "name table index 355 of 364",
+      "mechanic": "Spot lights exist",
+      "present": true,
+      "severity": "info",
+      "token": "SpotLight",
+      "usage": "directional work lighting"
+    },
+    {
+      "claim_strength": "CLASS-REFERENCED",
+      "evidence": "name table index 307 of 364",
+      "mechanic": "Skylight exists",
+      "present": true,
+      "severity": "info",
+      "token": "SkyLight",
+      "usage": "the hall's large fill"
+    }
+  ],
+  "map": "L_FactoryNight",
+  "map_bytes": 376886,
+  "map_path": "E:\\GNight\\Content\\GrandpaNight\\Maps\\L_FactoryNight.umap",
+  "must_be_absent": [
+    {
+      "present": false,
+      "token": "AISightConfig",
+      "verdict": "clean",
+      "what": "sight sense on the antagonist",
+      "why_it_matters": "GNThreat.cpp:596-597 sets hearing as the sole dominant sense on purpose; a serialised sight config would be a second, unused sense"
+    },
+    {
+      "present": false,
+      "token": "GNShotDirectorActor",
+      "verdict": "clean",
+      "what": "a cutscene director",
+      "why_it_matters": "no CS beat is authored for the factory yet; a director with an empty list is a scene that refuses to play and reads as a bug"
+    },
+    {
+      "present": false,
+      "token": "LevelSequence",
+      "verdict": "clean",
+      "what": "a Sequencer level sequence",
+      "why_it_matters": "GNShotDirector.h:11-12 states the project has zero LevelSequence assets and the director is the fallback for exactly that reason"
+    },
+    {
+      "present": false,
+      "token": "TriggerBox",
+      "verdict": "clean",
+      "what": "a trigger volume",
+      "why_it_matters": "no gameplay trigger is wired in this level; one that exists but drives nothing is a level-side lie"
+    },
+    {
+      "present": false,
+      "token": "NavLinkProxy",
+      "verdict": "clean",
+      "what": "a navigation link",
+      "why_it_matters": "no link bridges any gap in this level's coverage, so a link would either be inert or be papering over a volume that needs fixing instead"
+    }
+  ],
+  "name_count": 364,
+  "name_offset": 676,
+  "name_table_end": 11524
+}

@@ -1,0 +1,826 @@
+{
+ "mode": "DRY",
+ "meshes": [
+  {
+   "name": "SM_Tower_Gauge",
+   "tris": 356,
+   "verts": 1068,
+   "degenerate": 0,
+   "dup_positions": 0,
+   "lines": {
+    "v": 1068,
+    "vt": 1068,
+    "f": 356
+   },
+   "bbox_lo": [
+    -80.0,
+    -80.0,
+    0.0
+   ],
+   "bbox_hi": [
+    80.0,
+    80.0,
+    105.0
+   ],
+   "extent_cm": [
+    160.0,
+    160.0,
+    105.0
+   ],
+   "path": "SM_Tower_Gauge.obj"
+  },
+  {
+   "name": "SM_Tower_ConduitRun",
+   "tris": 204,
+   "verts": 612,
+   "degenerate": 0,
+   "dup_positions": 0,
+   "lines": {
+    "v": 612,
+    "vt": 612,
+    "f": 204
+   },
+   "bbox_lo": [
+    0.01,
+    -65.0,
+    -5.0
+   ],
+   "bbox_hi": [
+    300.01,
+    65.0,
+    125.0
+   ],
+   "extent_cm": [
+    300.0,
+    130.0,
+    130.0
+   ],
+   "path": "SM_Tower_ConduitRun.obj"
+  },
+  {
+   "name": "SM_Tower_CableTray",
+   "tris": 192,
+   "verts": 576,
+   "degenerate": 0,
+   "dup_positions": 0,
+   "lines": {
+    "v": 576,
+    "vt": 576,
+    "f": 192
+   },
+   "bbox_lo": [
+    0.01,
+    -105.99,
+    0.01
+   ],
+   "bbox_hi": [
+    300.01,
+    106.01,
+    70.01
+   ],
+   "extent_cm": [
+    300.0,
+    212.0,
+    70.0
+   ],
+   "path": "SM_Tower_CableTray.obj"
+  },
+  {
+   "name": "SM_Tower_VentLouvre",
+   "tris": 204,
+   "verts": 612,
+   "degenerate": 0,
+   "dup_positions": 0,
+   "lines": {
+    "v": 612,
+    "vt": 612,
+    "f": 204
+   },
+   "bbox_lo": [
+    -149.99,
+    -149.99,
+    0.01
+   ],
+   "bbox_hi": [
+    150.01,
+    150.01,
+    40.01
+   ],
+   "extent_cm": [
+    300.0,
+    300.0,
+    40.0
+   ],
+   "path": "SM_Tower_VentLouvre.obj"
+  },
+  {
+   "name": "SM_Tower_SignPlate",
+   "tris": 84,
+   "verts": 252,
+   "degenerate": 0,
+   "dup_positions": 0,
+   "lines": {
+    "v": 252,
+    "vt": 252,
+    "f": 84
+   },
+   "bbox_lo": [
+    -165.99,
+    -99.99,
+    0.01
+   ],
+   "bbox_hi": [
+    166.01,
+    100.01,
+    12.01
+   ],
+   "extent_cm": [
+    332.0,
+    200.0,
+    12.0
+   ],
+   "path": "SM_Tower_SignPlate.obj"
+  },
+  {
+   "name": "SM_Tower_CableDrum",
+   "tris": 436,
+   "verts": 1308,
+   "degenerate": 0,
+   "dup_positions": 0,
+   "lines": {
+    "v": 1308,
+    "vt": 1308,
+    "f": 436
+   },
+   "bbox_lo": [
+    -60.0,
+    -60.0,
+    0.0
+   ],
+   "bbox_hi": [
+    60.0,
+    60.0,
+    90.0
+   ],
+   "extent_cm": [
+    120.0,
+    120.0,
+    90.0
+   ],
+   "path": "SM_Tower_CableDrum.obj"
+  },
+  {
+   "name": "SM_Tower_AntennaMast",
+   "tris": 292,
+   "verts": 876,
+   "degenerate": 0,
+   "dup_positions": 0,
+   "lines": {
+    "v": 876,
+    "vt": 876,
+    "f": 292
+   },
+   "bbox_lo": [
+    -44.99,
+    -44.99,
+    0.01
+   ],
+   "bbox_hi": [
+    45.01,
+    45.01,
+    194.0
+   ],
+   "extent_cm": [
+    90.0,
+    90.0,
+    193.99
+   ],
+   "path": "SM_Tower_AntennaMast.obj"
+  },
+  {
+   "name": "SM_Tower_Insulator",
+   "tris": 368,
+   "verts": 1104,
+   "degenerate": 0,
+   "dup_positions": 0,
+   "lines": {
+    "v": 1104,
+    "vt": 1104,
+    "f": 368
+   },
+   "bbox_lo": [
+    -29.99,
+    -25.99,
+    0.0
+   ],
+   "bbox_hi": [
+    30.01,
+    25.99,
+    60.0
+   ],
+   "extent_cm": [
+    60.0,
+    51.98,
+    60.0
+   ],
+   "path": "SM_Tower_Insulator.obj"
+  }
+ ],
+ "placements": [
+  {
+   "label": "Tower_Gauge_Z3_a",
+   "mesh": "/Game/Art/Tower/SM_Tower_Gauge",
+   "loc": [
+    250.0,
+    -60,
+    1295
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Gauge_Z3_b",
+   "mesh": "/Game/Art/Tower/SM_Tower_Gauge",
+   "loc": [
+    -250.0,
+    70,
+    1295
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Sign_Z3",
+   "mesh": "/Game/Art/Tower/SM_Tower_SignPlate",
+   "loc": [
+    0,
+    -250.0,
+    1310
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Vent_Z2",
+   "mesh": "/Game/Art/Tower/SM_Tower_VentLouvre",
+   "loc": [
+    -250.0,
+    0,
+    920
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Conduit_Z1",
+   "mesh": "/Game/Art/Tower/SM_Tower_ConduitRun",
+   "loc": [
+    -250.0,
+    0,
+    210.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Conduit_Z2",
+   "mesh": "/Game/Art/Tower/SM_Tower_ConduitRun",
+   "loc": [
+    250.0,
+    0,
+    610.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Tray_Z2",
+   "mesh": "/Game/Art/Tower/SM_Tower_CableTray",
+   "loc": [
+    -230.0,
+    0,
+    670.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Tray_Z3",
+   "mesh": "/Game/Art/Tower/SM_Tower_CableTray",
+   "loc": [
+    230.0,
+    0,
+    1070.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Drum_Z2",
+   "mesh": "/Game/Art/Tower/SM_Tower_CableDrum",
+   "loc": [
+    -150,
+    150,
+    800
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Drum_Z3",
+   "mesh": "/Game/Art/Tower/SM_Tower_CableDrum",
+   "loc": [
+    150,
+    150,
+    1200
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Antenna",
+   "mesh": "/Game/Art/Tower/SM_Tower_AntennaMast",
+   "loc": [
+    0,
+    0,
+    2160.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Insul_a",
+   "mesh": "/Game/Art/Tower/SM_Tower_Insulator",
+   "loc": [
+    130.0,
+    0,
+    2280.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Insul_b",
+   "mesh": "/Game/Art/Tower/SM_Tower_Insulator",
+   "loc": [
+    -130.0,
+    0,
+    2280.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  }
+ ],
+ "kit": [
+  {
+   "label": "Tower_Kit_Compressor",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_old_military_compressor",
+   "loc": [
+    -320,
+    -260,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    24
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Kit_DrillPress",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_drill_press_01",
+   "loc": [
+    -320,
+    300,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    -12
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Kit_ToolChest",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_metal_tool_chest",
+   "loc": [
+    300,
+    280,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    8
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Kit_HandTruck",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_hand_truck",
+   "loc": [
+    120,
+    -330,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    70
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Kit_CrateA",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_old_military_crate",
+   "loc": [
+    -60,
+    330,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    -5
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Kit_CrateB",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_wooden_military_crate",
+   "loc": [
+    90,
+    340,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    16
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Kit_PowerBox",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_power_box_01",
+   "loc": [
+    -520.0,
+    0,
+    90
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Kit_Cable_Z0",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_modular_electric_cables",
+   "loc": [
+    -250.0,
+    0,
+    150
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Kit_Cable_Z2",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_modular_electric_cables",
+   "loc": [
+    250.0,
+    0,
+    950
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Kit_UtilBox_Z1",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_utility_box_01",
+   "loc": [
+    -250.0,
+    -80,
+    310.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Kit_UtilBox_Z3",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_utility_box_01",
+   "loc": [
+    250.0,
+    80,
+    1110.0
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Kit_Rack_Z2",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_steel_frame_shelves_01",
+   "loc": [
+    -190,
+    0,
+    800
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Kit_ToolCart_Z1",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_tool_cart",
+   "loc": [
+    190,
+    0,
+    400
+   ],
+   "rot": [
+    0,
+    0,
+    -20
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Kit_Crate_Z3",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_old_military_crate",
+   "loc": [
+    -150,
+    -150,
+    1200
+   ],
+   "rot": [
+    0,
+    0,
+    11
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Kit_FireEscape",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_modular_fire_escape",
+   "loc": [
+    0,
+    -250.0,
+    400
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Kit_PipeLamp_Z3",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_industrial_pipe_lamp",
+   "loc": [
+    0,
+    250.0,
+    1350
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "label": "Tower_Kit_HangLamp_Z0",
+   "mesh": "/Game/Art/PH_Props/SM_FacAAA_hanging_industrial_lamp",
+   "loc": [
+    0,
+    0,
+    220.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  }
+ ],
+ "worldgrid": [
+  [
+   "/Game/Art/Tower/SM_Tower_Plinth",
+   "M_Tower_Metal"
+  ],
+  [
+   "/Game/Art/Tower/SM_Tower_ServicesBracket",
+   "M_Tower_Metal"
+  ],
+  [
+   "/Game/Art/Tower/SM_Tower_ValveWheel",
+   "M_Tower_Metal"
+  ],
+  [
+   "/Game/Art/Tower/SM_Tower_VentCap",
+   "M_Tower_Metal"
+  ],
+  [
+   "/Game/Art/Tower/SM_Tower_Winch",
+   "M_Tower_Metal"
+  ]
+ ],
+ "failures": []
+}

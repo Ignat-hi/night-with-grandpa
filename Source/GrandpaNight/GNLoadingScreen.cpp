@@ -186,25 +186,47 @@ namespace GNLoadingPrivate
 
 	/** The lockup's MEASURED height, for the rect arithmetic.
 	 *
-	 * ⛔ THIS MUST BE THE SUM OF THE ROWS, and it is written out by hand, which
+	 * ⛔ THIS MUST EXCEED THE SUM OF THE ROWS, and it is written out by hand, which
 	 * is a drift risk on its face. It is here anyway - rather than left as
 	 * content height - because GNLoadingLockupRect is what proves the type does
 	 * not sit on the light, and that proof needs a NUMBER rather than a layout
 	 * pass. The hand-sum is guarded from the other direction by
-	 * NightWithGrandpa.Loading.Widget.LockupFitsItsDeclaredRect, which asserts
-	 * the constant against the sum of the same row constants, so a row that grows
-	 * without this being updated fails a test instead of quietly making the
-	 * overlap proof describe a smaller block than the screen shows.
+	 * NightWithGrandpa.Loading.Widget.LayoutSurvivesEveryViewport, which asserts
+	 * the constant against the sum of the same row constants AND against being
+	 * strictly greater than it, so a row that grows without this being updated
+	 * fails a test instead of quietly making the overlap proof describe a smaller
+	 * block than the screen shows.
 	 *
-	 * overline cap ~13 + pad 10 + hero cap ~46 + pad 6 + status cap ~15 + pad 26
-	 * + rule 1 + pad 14 + bar 3 + pad 10 + percent row 30 = 174.
+	 * THE ROWS ADD UP TO 174:
+	 *   overline cap ~13 + pad 10 + hero cap ~46 + pad 6 + status cap ~15 + pad 26
+	 *   + rule 1 + pad 14 + bar 3 + pad 10 + percent row 30 = 174.
+	 *
+	 * ? AND IT WAS 174, WHICH WAS NOT ENOUGH - this is the correction.
+	 *
+	 * Those cap heights are FONT SIZES, and a font's rendered line box is taller
+	 * than its point size. The 55px measured for a row on 2026-09-30 was 43px of
+	 * this arithmetic plus a line box this file cannot compute, which is exactly
+	 * why the test's own comment calls the 174 sum "a deliberate over-estimate".
+	 * An over-estimate is only safe as a CLIP SIZE if something is added to it.
+	 * Declaring exactly the over-estimate means the true rendered height might
+	 * exceed it by the part nobody can see - and the symptom of that is the LAST
+	 * row going, which is the percentage, the one element whose absence makes the
+	 * screen lie rather than look unfinished.
+	 *
+	 * So it is 174 + 36 of slack = 210, which is 20.7% of the row sum. The slack
+	 * sits at the BOTTOM of the block, which is where the missing height would
+	 * have been, and it sits inside the declared measure rather than beside it, so
+	 * the canvas slot's Offsets.Bottom is the number that grew and the rows above
+	 * it do not move. The horizontal geometry is untouched, so the
+	 * pool/lockup disjointness GNLoadingMinimumViewportWidth() exists to prove is
+	 * unaffected.
 	 */
-	constexpr float ColumnHeight = 174.0f;
+	constexpr float ColumnHeight = 210.0f;
 	// Guarded from the tests' side by
 	// NightWithGrandpa.Loading.Widget.LayoutSurvivesEveryViewport, which restates
-	// the row composition independently and asserts the sum. See the note above for
-	// why two copies is the right answer here rather than the usual second-source-
-	// to-drift mistake.
+	// the row composition independently and asserts BOTH the sum and the headroom
+	// over it. See the note above for why two copies is the right answer here
+	// rather than the usual second-source-to-drift mistake.
 
 	/** THE LOCKUP IS BOTTOM-LEFT, NOT CENTRED. Two reasons, and the second is
 	 *  the one that matters: the eye on a progress screen wants a fixed place to
@@ -1540,8 +1562,6 @@ void UGNLoadingScreen::SetProgressState(EGNLoadingProgressState InState)
 
 void UGNLoadingScreen::ApplyState()
 {
-	const bool bUnknown = (ProgressState == EGNLoadingProgressState::NoSource);
-
 	if (Bar != nullptr)
 	{
 		// ⛔ NO MARQUEE, and this was changed after LOOKING at the render.
@@ -1567,7 +1587,12 @@ void UGNLoadingScreen::ApplyState()
 		// name and the sentence - and the honest bar is empty until the engine
 		// gives it a number.
 		Bar->SetIsMarquee(false);
-		Bar->SetPercent(bUnknown ? 0.0f : LastReportedProgress);
+		// ? GetBarPercent(), NOT the expression. This ternary was the ONLY thing
+		// standing between a stale LastReportedProgress and the player's eye, and
+		// nothing could see it - no getter, no test, no log line. The accessor
+		// holds the same expression, so a test can now read what is rendered and
+		// this line can be changed in one place.
+		Bar->SetPercent(GetBarPercent());
 	}
 
 	if (AreaText != nullptr)
@@ -1601,6 +1626,32 @@ FText UGNLoadingScreen::GetAreaText() const
 FText UGNLoadingScreen::GetOverlineText() const
 {
 	return GNLoadingTextForOverline(GNLoadingPrivate::ResolveLanguage(this));
+}
+
+float UGNLoadingScreen::GetBarPercent() const
+{
+	// ? THE ONE PLACE THE "NO SOURCE, NO NUMBER" GATE ON THE BAR IS WRITTEN.
+	//
+	// It is one expression and it is called from two places - ApplyState, which
+	// pushes it into the widget, and this accessor, which lets a test read what
+	// was pushed. Before this existed the expression lived only inside ApplyState
+	// and was therefore untestable, which is why the test suite proved the rule
+	// for the SENTENCE and for the BIG READOUT and could not prove it for the bar
+	// at all - the one widget the player's eye goes to first.
+	//
+	// The condition is the STATE, not HasRealProgressSource(), because the state
+	// is what ApplyState branches on. GetPercentText deliberately checks the
+	// handle instead (see its comment), and the two conditions agree everywhere
+	// they are compared: Complete cannot be entered without a valid handle
+	// (SetProgressState refuses it) and AdvancePhase both releases the handle and
+	// returns to NoSource. If that ever stops being true, the bar and the readout
+	// would disagree - and that is now OBSERVABLE rather than hidden, which is
+	// the point of exposing both.
+	if (ProgressState == EGNLoadingProgressState::NoSource)
+	{
+		return 0.0f;
+	}
+	return LastReportedProgress;
 }
 
 FText UGNLoadingScreen::GetPercentText() const

@@ -194,9 +194,32 @@ struct FGNMenuTypeScale
  * The paddings this replaces were 56/40 on the backdrop, 8 under the title, 20
  * under the rule, 2 above and below every row, 11 inside every row. Six numbers,
  * four different units, no common divisor - which is what a screen that reads as
- * "assembled rather than composed" looks like from the inside. Every value here
- * is a multiple of 4, and NightWithGrandpa.Menu.Widget.SpacingIsOnAFourPixelModule
- * asserts it rather than asserting the taste.
+ * "assembled rather than composed" looks like from the inside.
+ *
+ * ? EIGHT OF THE TWELVE ARE MULTIPLES OF 4. THE OTHER FOUR ARE NOT, AND THAT IS
+ * THE DECISION - it is not an oversight left over from the paddings above, and
+ * the sentence this paragraph used to carry ("Every value here is a multiple of
+ * 4") was measurably false and is retracted.
+ *
+ * NightWithGrandpa.Menu.Widget.SpacingIsOnAFourPixelModule names all four by
+ * name and asserts that the off-module set is EXACTLY those four, so a fifth
+ * off-module value cannot arrive unnoticed and a fourth cannot be quietly pulled
+ * onto the module. Two rules were in tension and the resolution is that a
+ * deliberate exception has to be spelled out with its arithmetic:
+ *
+ *   RowGap = 2          a BETWEEN-element gap, kept at 2 on purpose: at 21px of
+ *                       type, 4px reads as two lists rather than one.
+ *   RowInsetY = 11      a row's own vertical inset. A row is
+ *                       TypeScale.Row + 2 * RowInsetY, and 21 + 22 = 43; the 55
+ *                       measured on 2026-09-30 included the line box the font
+ *                       actually produces, which is not a number a struct can
+ *                       know. Sized for comfort, not for tidy arithmetic.
+ *   RowLabelInsetX = 19 the accent bar's width (3) plus a 16px gutter. Derived,
+ *                       and the derivation is asserted - see below.
+ *   AccentWidth = 3     a WIDTH, not a spacing step at all. 4px of solid accent
+ *                       on every hovered row is a different visual object from a
+ *                       3px one, and this value is the accent bar's single fact
+ *                       for the whole screen.
  */
 struct FGNMenuSpacing
 {
@@ -218,8 +241,9 @@ struct FGNMenuSpacing
 	 *  line that happened to be there. */
 	float RuleToRows = 24.0f;
 
-	/** Between two rows of the same band. Two pixels was the old value and it
-	 *  is right: at 21px of type, 4px reads as two lists. */
+	/** Between two rows of the same band. OFF MODULE, deliberately: two pixels
+	 *  was the old value and it is right, because at 21px of type a 4px gap
+	 *  reads as two lists. */
 	float RowGap = 2.0f;
 	/** Between bands, and above a destructive row. Four RowGaps: enough that a
 	 *  player's eye registers a seam before it registers a word. */
@@ -227,13 +251,24 @@ struct FGNMenuSpacing
 
 	/** The rows' own vertical inset, which together with the 21px label is what
 	 *  makes a row 55px tall. This is the number the measured 18x55 overflow was
-	 *  computed from, so it is named rather than inlined. */
+	 *  computed from, so it is named rather than inlined. OFF MODULE, and the
+	 *  reason is above: it is a comfort value, not a spacing step. */
 	float RowInsetY = 11.0f;
-	/** The accent bar's gutter to the label. 16 was the old value. */
+	/** The accent bar's gutter to the label. OFF MODULE because it is DERIVED:
+	 *  it is AccentWidth (3) plus a 16px gutter, and 19 is what that sums to.
+	 *
+	 *  ? AND IT IS READ BY THE LAYOUT, which is the point. It used not to be:
+	 *  the row built its label padding as `AccentWidth + 16.0f` at
+	 *  GNMenuWidget.cpp:1003 and this member sat here asserting a number nothing
+	 *  consulted. They agree today, so the test was checking a dead constant
+	 *  against itself - and the day AccentWidth moved, the label would have
+	 *  shifted with it while this member and the test that reads it stayed put,
+	 *  which is a green test over a stale number. The layout reads this field
+	 *  now, and the derivation is asserted rather than commented. */
 	float RowLabelInsetX = 19.0f;
 	/** The value column's right inset. 20 was the old value. */
 	float RowValueInsetX = 20.0f;
-	/** The accent bar's own width. */
+	/** The accent bar's own width - a WIDTH, not a spacing step. */
 	float AccentWidth = 3.0f;
 };
 

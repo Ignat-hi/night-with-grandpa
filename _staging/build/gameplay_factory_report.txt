@@ -1,0 +1,154 @@
+==============================================================================
+GAMEPLAY FACTORY AUDIT -- L_FactoryNight
+==============================================================================
+map bytes            : 376886
+name table           : 364 names, offset 676..11524
+
+------------------------------------------------------------------------------
+PART 1 -- C++ ANCHORS, re-derived from source this run
+------------------------------------------------------------------------------
+  [GNThreat_Tuning_Defaults]
+    StalkHearingThreshold              0.3        GNThreat.h:51
+    ChargeHearingThreshold             0.75       GNThreat.h:67
+    HearingRange                       4000.0     GNThreat.h:98
+    AttackDistance                     220.0      GNThreat.h:102
+    FlashlightLethalRange              900.0      GNThreat.h:106
+    StalkAcceptanceRadius              440.0      GNThreat.h:60
+    RetreatDuration                    8.0        GNThreat.h:131
+    RetreatDistance                    2400.0     GNThreat.h:135
+    RetreatNavSnapRadius               200.0      GNThreat.h:141
+    WanderRadius                       1800.0     GNThreat.h:42
+    WanderSpeed                        170.0      GNThreat.h:145
+    StalkSpeed                         260.0      GNThreat.h:165
+    ChargeSpeed                        520.0      GNThreat.h:169
+    FlashlightScareTime                1.2        GNThreat.h:127
+    FlashlightBeamDotThreshold         0.925      GNThreat.h:114
+    bChargeOnLoudNoise                 true       GNThreat.h:76
+  [GNThreat_Capsule]
+    InitCapsuleSize                    44.0       GNThreat.cpp:582
+    SetDominantSense(hearing)          present    GNThreat.cpp:597
+    HearingMaxAge                      4.0        GNThreat.cpp:593
+  [GNCharacter_Verbs]
+    WalkSpeed                          240.0      Character\GNCharacter.h:693
+    SprintSpeed                        400.0      Character\GNCharacter.h:705
+    FlashlightRange                    2400.0     Character\GNCharacter.h:574
+    FlashlightBatteryCapacity          480.0      Character\GNCharacter.h:608
+    FlashlightBatteryRecovery          240.0      Character\GNCharacter.h:632
+    FootstepNoiseLoudness              0.55       Character\GNCharacter.h:1054
+    SprintNoiseLoudnessMultiplier      3.0        Character\GNCharacter.h:723
+    CrouchedNoiseMultiplier            0.45       Character\GNCharacter.h:1058
+    FootstepIntervalDistance           120.0      Character\GNCharacter.h:1051
+    LandingNoiseLoudness               0.9        Character\GNCharacter.h:1079
+    ListenStaminaDrainRate             0.35       Character\GNCharacter.h:766
+    ListenFOV                          74.0       Character\GNCharacter.h:772
+    PeekMaxDuration                    2.5        Character\GNCharacter.h:791
+    PeekLeanDistance                   40.0       Character\GNCharacter.h:808
+    DyingFlashlightNoiseLoudness       0.35       Character\GNCharacter.h:681
+  [GNCharacter_Capsule]
+    InitCapsuleSize                    34.0       Character\GNCharacter.cpp:43
+  [GNCharacter_Fall]
+    FallDeathHeight                    150.0      Character\GNCharacter.h:1067
+  [GameMode_Proximity]
+    CloseProximityDistance             1200.0     GrandpaNightGameMode.h:533
+    NearProximityDistance              3600.0     GrandpaNightGameMode.h:536
+    RealSecondsPerGameHour             60.0       GrandpaNightGameMode.h:327
+    ThreatSpawnNavSnapRadius           200.0      GrandpaNightGameMode.h:529
+    ThreatNavProjectionRetryCount      60         GrandpaNightGameMode.h:603
+    RetryDelay                         8.0        GrandpaNightGameMode.h:600
+
+------------------------------------------------------------------------------
+PART 2 -- DERIVED GAMEPLAY NUMBERS (nothing here is typed by hand)
+------------------------------------------------------------------------------
+  noise ladder        : crouch 0.2475 | walk 0.5500 | sprint 1.6500 | landing 0.9000
+  thresholds          : stalk 0.30 | charge 0.75
+    crouch_silent                PASS
+    dying_bulb_stalks_only       PASS
+    landing_charges              PASS
+    sprint_charges               PASS
+    walk_stalks                  PASS
+  audible radius (cm) : crouch 990 | dying_bulb 1400 | landing 3600 | sprint 6600 | walk 2200
+  speeds (cm/s)       : grandpa W170 S260 C520 | player W240 Sp400
+  charge is faster    : True (by 120 cm/s = 1.20 m/s)
+  kill distances (cm) : attack 220 | beam-lethal 900 | beam dot 0.925
+  proximity tiers (cm): close 1200 | near 3600
+  night               : 360 s (6 game hours x 60 s)
+  battery             : 480 s capacity, 240 s to refill from empty
+  step cadence        : walk 2.00/s | sprint 3.33/s
+
+------------------------------------------------------------------------------
+PART 3 -- LEVEL-SIDE STRUCTURE
+          'CLASS-REFERENCED' = the level's name table contains the class.
+          It does NOT mean an instance is placed, nor where, nor how
+          many. Actor LABELS are FStrings and live in the export band --
+          see PART 4, which measures that rather than asserting it.
+------------------------------------------------------------------------------
+  [OK ] CLASS-REFERENCED       BP_Threat_C                          Grandpa's class is referenced
+  [OK ] CLASS-REFERENCED       AIPerceptionComponent                Grandpa's AI perception is serialised
+  [OK ] CLASS-REFERENCED       AISenseConfig_Hearing                His hearing sense is serialised
+  [OK ] CLASS-REFERENCED       AIPerceptionStimuliSourceComponent   His stimuli source is serialised
+  [OK ] CLASS-REFERENCED       PlayerStart                          Player start exists
+  [OK ] CLASS-REFERENCED       NavMeshBoundsVolume                  Nav bounds volume exists
+  [OK ] ASSET-REFERENCED       RecastNavMesh-Default                Recast nav data exists
+  [OK ] CLASS-REFERENCED       AudioVolume                          Reverb zone carrier exists
+  [OK ] ASSET-REFERENCED       RE_GN_Factory_Hall                   Reverb effect, hall
+  [OK ] ASSET-REFERENCED       RE_GN_Factory_Bay                    Reverb effect, bay
+  [OK ] PROPERTY-NAME          FadeTime                             Zone crossfade is authored
+  [OK ] PROPERTY-NAME          InteriorLPF                          Zone interior LPF is authored
+  [OK ] ASSET-REFERENCED       NavArea_Obstacle                     Custom nav area for equipment
+  [MISS] CLASS-REFERENCED       NavModifierVolume                    Nav modifier volume exists
+         NOT in the name table (364 names, 676..11524)
+  [OK ] CLASS-REFERENCED       TargetPoint                          Grandpa target point exists
+  [OK ] CLASS-REFERENCED       Brush                                BSP brush exists
+  [OK ] CLASS-REFERENCED       PostProcessVolume                    Post-process volume exists
+  [OK ] CLASS-REFERENCED       PointLight                           Point lights exist
+  [OK ] CLASS-REFERENCED       SpotLight                            Spot lights exist
+  [OK ] CLASS-REFERENCED       SkyLight                             Skylight exists
+
+  must-be-absent checks:
+    [clean] sight sense on the antagonist
+    [clean] a cutscene director
+    [clean] a Sequencer level sequence
+    [clean] a trigger volume
+    [clean] a navigation link
+
+------------------------------------------------------------------------------
+PART 4 -- ACTOR LABELS, MEASURED (why they are not in the name table)
+------------------------------------------------------------------------------
+  name table spans 676..11524. A label hit OUTSIDE that span, preceded by an
+  int32 == len+1, is an FString -- i.e. an ActorLabel. That is the proof
+  that the level HAS these actors and the name table still cannot see
+  them, which is exactly the trap this audit's first draft fell into.
+------------------------------------------------------------------------------
+  BP_Threat_C_0            offsets=216897,225948            fstring=True  outside_table=True  in_table=False
+  PS_Ignat                 offsets=244009,244274            fstring=True  outside_table=True  in_table=False
+  PS_Ignat_Factory         offsets=244274                   fstring=True  outside_table=True  in_table=False
+  Brush0                   offsets=226295                   fstring=True  outside_table=True  in_table=False
+  FZ_Hall_Main             offsets=219420                   fstring=True  outside_table=True  in_table=False
+  FZ_Duct_Bay              offsets=220253                   fstring=True  outside_table=True  in_table=False
+  TP_Grandpa_Factory       offsets=374768                   fstring=True  outside_table=True  in_table=False
+  NavMeshBounds_Factory    offsets=243731                   fstring=True  outside_table=True  in_table=False
+  PPV_NightGrade           offsets=257448                   fstring=True  outside_table=True  in_table=False
+  AAA_Task_00              offsets=260034                   fstring=True  outside_table=True  in_table=False
+
+------------------------------------------------------------------------------
+VERDICT
+------------------------------------------------------------------------------
+  critical tokens missing : NavModifierVolume
+  ownership conflicts     : none
+  static audit            : FAIL
+
+  NOT CLAIMED BY THIS AUDIT:
+    - that a navmesh baked (Recast data is built at load, not in the
+      name table)
+    - that Stalk or Charge ever fire (only Wander has been observed)
+    - any actor COUNT (the name table has no multiplicity)
+    - any actor TRANSFORM (the export band holds it, and decoding actor
+      transforms is not attempted here)
+    - that the level PLAYS ambience: the factory's audio is reverb-ONLY.
+      No SoundAttenuation, no MUS_ bed and no room-tone actor is
+      referenced; those are played by UGNAudioDirector from a
+      UGameInstanceSubsystem, not by anything placed in this level.
+==============================================================================
+
+DEFECTS MEASURED: 1
+  1. [MISSING_REQUIREMENT] NavModifierVolume -- Nav modifier volume exists

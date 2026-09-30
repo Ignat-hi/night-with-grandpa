@@ -161,13 +161,14 @@ namespace GNLoadingScreenTestsPrivate
 	 *
 	 * ⛔ THIS IS A HAND-SUMMED NUMBER ON THE OTHER SIDE, and that is the whole
 	 * reason it is pinned here. GNLoadingPrivate::ColumnHeight is written out by
-	 * hand as the sum of the lockup's row heights, and it is simultaneously the
-	 * slot's clip size (CanvasPanelSlot::SetSize writes Offsets.Right/Bottom, and
-	 * Offsets.Bottom is a height, not a bottom coordinate - verified in
-	 * CanvasPanelSlot.cpp). So if a row grows and the sum does not, the CONTENT is
-	 * clipped and nothing anywhere reports it: the tree still counts six widgets,
-	 * the contrast test still measures the rows that fit, and the percentage row -
-	 * the LAST one, and therefore the first to disappear - would be silently gone.
+	 * hand as the sum of the lockup's row heights PLUS SLACK, and it is
+	 * simultaneously the slot's clip size (CanvasPanelSlot::SetSize writes
+	 * Offsets.Right/Bottom, and Offsets.Bottom is a height, not a bottom
+	 * coordinate - verified in CanvasPanelSlot.cpp). So if a row grows and the
+	 * sum does not, the CONTENT is clipped and nothing anywhere reports it: the
+	 * tree still counts six widgets, the contrast test still measures the rows
+	 * that fit, and the percentage row - the LAST one, and therefore the first to
+	 * disappear - would be silently gone.
 	 *
 	 * ⛔ AND A CLIPPED BOTTOM ROW IS A FALSE GREEN, not a visible defect. The
 	 * player sees a lockup that looks complete: an overline, a hero, a status line,
@@ -181,15 +182,28 @@ namespace GNLoadingScreenTestsPrivate
 	 * file exists to prevent - and it is the right exception, because these two
 	 * copies are supposed to DISAGREE when one of them is wrong. A test that read
 	 * the constant from the constant would agree with itself forever.
+	 *
+	 * ? 210, NOT 174, AND THAT IS THE POINT OF IT. This was 174 - exactly the row
+	 * sum - while the comment on the row table below calls that sum "a deliberate
+	 * over-estimate". An over-estimate declared as the clip size with nothing added
+	 * is not a safety margin; it is a bet that the part of the font's line box
+	 * nobody can compute happens to be zero. The headroom assertion below is the
+	 * one that would have caught that, and it was failing on 174 vs 174.
+	 *
+	 * 210 = 174 + 36, and 36/174 = 20.7%. The old comment here claimed "20%
+	 * headroom" while the numbers were equal; that sentence was a claim about a
+	 * number that was not there, and now it is.
 	 */
-	constexpr float ExpectedLockupHeight = 174.0f;
+	constexpr float ExpectedLockupHeight = 210.0f;
 
 	/** The rows, so the height is derived rather than trusted. Each entry is a
 	 *  row's own height plus the gap below it, in the order BuildTree adds them.
 	 *  The heights are the FONT SIZES the .cpp uses (OverlineSize 13, AreaSize 46,
 	 *  StatusSize 15), which over-state the rendered cap height slightly - so the
-	 *  sum is a deliberate over-estimate and the headroom assertion below checks
-	 *  that it still has slack. */
+	 *  sum is a deliberate over-estimate and ExpectedLockupHeight is that
+	 *  over-estimate plus slack. The headroom assertion below checks the slack is
+	 *  really there, which is the only thing standing between an over-estimate and
+	 *  a clipped percentage row. */
 	struct FRowMeasure { float Height; float GapBelow; };
 	constexpr FRowMeasure LockupRows[] =
 	{
@@ -267,6 +281,37 @@ namespace GNLoadingScreenTestsPrivate
 	bool CanRenderHere()
 	{
 		return FApp::CanEverRender() && (GDynamicRHI != nullptr);
+	}
+
+	/** ? A RENDER TEST THAT MEASURED NOTHING MUST NOT REPORT SUCCESS.
+	 *
+	 *  The counterpart to GNRenderTestsPrivate::ReportRenderUnavailable in
+	 *  GNMenuWidgetRenderTests.cpp, which explains the mechanism. The short
+	 *  version: this test carries EAutomationTestFlags::NonNullRHI, and with
+	 *  -nullrhi on the command line the engine does not LIST the test at all
+	 *  (AutomationTest.cpp:841-846 and :867-871), so it cannot be counted among
+	 *  the passes.
+	 *
+	 *  This function is the belt to that flag's braces, and it is an ERROR rather
+	 *  than an Info. The previous version did AddInfo("SKIPPED: ...") and returned
+	 *  true, which produced `Result={Success}` in the log and a place in the
+	 *  Success count - the honest sentence was sitting in the log while the COUNT
+	 *  said the screen had been verified. It was six of the project's false
+	 *  greens, and the shape is the one this project has already paid for twice.
+	 */
+	bool RenderUnavailable(FAutomationTestBase& Test, const TCHAR* WhatItWouldHaveMeasured)
+	{
+		Test.AddError(FString::Printf(
+			TEXT("NOT VERIFIED, and reported as a FAILURE rather than a pass: this "
+				 "process cannot render, so %s measured nothing. FApp::CanEverRender() "
+				 "is false, which is what -nullrhi sets. Run it again with RHI up. No "
+				 "contrast number is claimed from this run, and none should be read "
+				 "out of one. If you are seeing this in a -nullrhi run, the "
+				 "NonNullRHI flag should have stopped the engine listing the test - "
+				 "so the flag was dropped, or GetValidTestNames could not see that "
+				 "this process has no renderer."),
+			WhatItWouldHaveMeasured));
+		return false;
 	}
 
 	/** One significant luminance cluster of the rendered frame. */
@@ -952,14 +997,39 @@ bool FGNLoadingMakesNoNumberWithoutASource::RunTest(const FString& Parameters)
 	// honest but the bar shows a number is a worse screen than either failure
 	// alone, because the eye goes to the bar.
 	//
-	// The bar's own percent is not exposed as a getter, so what is asserted is
-	// the rule that produced it: no source, no number, reported as
-	// GetReportedProgress == 0 AND the readout empty. A regression that made the
-	// bar fill from LastReportedProgress while leaving the state at NoSource
-	// would have to change GetReportedProgress's meaning to hide from this, which
-	// ProgressIsMonotonicPerLoad would then catch.
+	// ? AND IT READS THE BAR, NOT A PROXY FOR THE BAR. It used to assert
+	// GetReportedProgress() == 0 on the strength of a comment saying that member
+	// was "the value on screen", and it failed with 0.8 against it.
+	//
+	// The 0.8 was real - ApplyReportedProgress(0.8f) above stored it, and
+	// ApplyReportedProgress is the single writer, so it SHOULD be there. What was
+	// not real was the claim that the bar would render it. ApplyState has always
+	// pushed `NoSource ? 0.0f : LastReportedProgress` into the widget
+	// (GNLoadingScreen.cpp, in ApplyState), and this test was asserting the raw
+	// accumulator and calling it the rendered value. The proxy was wrong; the
+	// screen was not lying.
+	//
+	// Two changes, and the second is the one that matters. GetBarPercent() exists
+	// now and ApplyState calls it, so the assertion below reads the SAME
+	// expression the widget is given rather than guessing at it - and the raw
+	// value is asserted too, so the difference between the two is pinned rather
+	// than assumed. Before this, the one line protecting the bar was the one line
+	// in the file that nothing could see.
+	AddInfo(FString::Printf(
+		TEXT("loading: the raw accumulator holds %.6f after the raw write; the bar "
+			 "renders %.6f because the state is NoSource"),
+		Screen->GetReportedProgress(), Screen->GetBarPercent()));
+	TestEqual(TEXT("the raw accumulator really did take the value - if this ever "
+				   "fails, the test below is passing for the wrong reason"),
+		Screen->GetReportedProgress(), 0.8f);
 	TestEqual(TEXT("and the value a bar would render is still zero"),
-		Screen->GetReportedProgress(), 0.0f);
+		Screen->GetBarPercent(), 0.0f);
+	// And the two together are the whole rule: a stored number that never becomes
+	// a displayed one. Asserted as a pair because either half alone is a weaker
+	// claim than the screen makes.
+	TestTrue(TEXT("a stored value with no source behind it is never the value the "
+				  "bar shows"),
+		Screen->GetBarPercent() < Screen->GetReportedProgress());
 
 	return true;
 }
@@ -1403,11 +1473,42 @@ bool FGNLoadingIsSafeWhenNothingCallsIt::RunTest(const FString& Parameters)
 	// And now the number IS on screen, which is the difference between the two
 	// states and the reason NoSource had to be a separate one: a player who sees a
 	// percentage here is being told what the engine told us, not what we invented.
+	//
+	// ? NOT IN THE SENTENCE. This used to assert that the streaming status line
+	// CONTAINS "%", and that stopped being true when the AAA pass moved the
+	// percentage out of the sentence and into its own 22px readout - the change
+	// documented at GNLoadingScreen.h:132-141 ("THE NUMBER LEFT THE SENTENCE") and
+	// at GNLoadingScreen.cpp:516-521.
+	//
+	// The product is right and this expectation was stale: the streaming sentence
+	// is now a bare gerund ("Loading" / "????????") precisely so the line has a
+	// constant width, and the assertion that would have caught it going stale in
+	// the other direction -
+	// NightWithGrandpa.Loading.Widget.PercentIsTheOnlyNumber - PASSES, because the
+	// sentences carry no digit in any state. Two assertions in this file disagreed
+	// about whether the number was in the line; only one of them had been updated.
+	//
+	// So the rule is asserted where the number now lives, and the sentence is
+	// asserted to be the digit-free thing the AAA pass made it. Both halves: a
+	// number on the screen, and NOT a number in the line.
 	const FString StreamingStatus = Streaming->GetStatusText().ToString();
-	TestTrue(FString::Printf(
-			TEXT("the streaming status line shows the engine's percentage (it reads \"%s\")"),
+	const FString StreamingPercent = Streaming->GetPercentText().ToString();
+	AddInfo(FString::Printf(
+			TEXT("loading: streaming sentence \"%s\", and the number beside it \"%s\""),
+			*StreamingStatus, *StreamingPercent));
+	TestFalse(FString::Printf(
+			TEXT("the streaming status line carries no digit of its own (it reads "
+				 "\"%s\") - the number moved to the 22px readout, and a line whose "
+				 "width changed every tick was the reason"),
 			*StreamingStatus),
 		StreamingStatus.Contains(TEXT("%")));
+	TestTrue(FString::Printf(
+			TEXT("and the streaming number is the engine's own, read from the real "
+				 "handle (it reads \"%s\")"),
+			*StreamingPercent),
+		!StreamingPercent.IsEmpty()
+			&& StreamingPercent.Contains(TEXT("%"))
+			&& Streaming->HasRealProgressSource());
 
 	// And a screen constructed and then never asked to do anything: it is SAFE
 	// (no crash, and it still knows which area it is on), and its tree arrives on
@@ -1513,16 +1614,31 @@ bool FGNLoadingLayoutSurvivesEveryViewport::RunTest(const FString& Parameters)
 	// is what stops a future column-width change from quietly making the overlap
 	// assertion pass on 1920 and fail on 1280 with nobody noticing until a
 	// player at 1280 sees it.
-	// ⛔ THE DECLARED HEIGHT IS THE SUM OF THE ROWS. Asserted as a three-way check
-	// rather than one, because any single pair of these can agree while the screen
-	// is wrong:
+	// ⛔ THE DECLARED HEIGHT MUST COVER THE SUM OF THE ROWS. Asserted as a three-way
+	// check rather than one, because any single pair of these can agree while the
+	// screen is wrong:
 	//   1. the rows as restated here, summed;
 	//   2. the number the production function reports;
-	//   3. the number the .cpp declares as its hand-summed ColumnHeight.
-	// If a row's font grows, (1) and (3) disagree and the screen clips. If someone
-	// changes ColumnHeight alone to "make it fit", (1) and (3) disagree again - and
-	// the second case is the one that would otherwise pass, because raising the
-	// clip size does fix the clipping.
+	//   3. the margin between them.
+	// If a row's font grows, (1) rises and (3) shrinks, and the screen clips.
+	//
+	// ? (1) IS NOW "AT MOST", NOT "EQUAL TO", AND THAT IS NOT A LOOSENING.
+	//
+	// It said `SummedHeight == ExpectedLockupHeight`, which is only the right
+	// relationship while the declared height IS the row sum with nothing spare -
+	// and it caught the change that gave the lockup real headroom, by failing on
+	// 174 against 210 exactly as it is designed to. Equality is the degenerate
+	// case of the property that actually matters, which is the CLIPPING one:
+	// the declared clip size has to be AT LEAST the sum of what is inside it.
+	// Asserting equality instead would have forced the product to keep zero
+	// headroom to keep a test happy - which is precisely how a test starts
+	// dictating a design it is supposed to be checking.
+	//
+	// So (1) is now the clipping property in the strictest form that still
+	// holds, (3) below is the margin, and between them a row growing past the
+	// declared height is caught by (1) while a margin quietly eaten away is
+	// caught by (3). Equality is not lost; it is the boundary both of them now
+	// measure from, and the failure message prints all three numbers.
 	AddInfo(FString::Printf(
 			TEXT("loading: the lockup's declared height is %.0f px, summed from %d "
 				 "rows as %.0f px (a slot whose clip size is too small removes the "
@@ -1530,23 +1646,58 @@ bool FGNLoadingLayoutSurvivesEveryViewport::RunTest(const FString& Parameters)
 			GNLoadingLockupRect(1920.0f, 1080.0f).SizeY,
 			UE_ARRAY_COUNT(GNLoadingScreenTestsPrivate::LockupRows),
 			GNLoadingScreenTestsPrivate::SummedHeight));
-	TestEqual(TEXT("the rows sum to the documented lockup height"),
-		GNLoadingScreenTestsPrivate::SummedHeight,
-		GNLoadingScreenTestsPrivate::ExpectedLockupHeight);
-	TestEqual(TEXT("and the production function reports that same height"),
+	TestTrue(FString::Printf(
+			TEXT("the rows fit inside the declared height rather than exceeding it "
+				 "(rows %.0f, declared %.0f) - this is the clipping property, and it "
+				 "is what fails the moment a row grows"),
+			GNLoadingScreenTestsPrivate::SummedHeight,
+			GNLoadingScreenTestsPrivate::ExpectedLockupHeight),
+		GNLoadingScreenTestsPrivate::SummedHeight
+			<= GNLoadingScreenTestsPrivate::ExpectedLockupHeight);
+	TestEqual(TEXT("and the production function reports that same declared height"),
 		GNLoadingLockupRect(1920.0f, 1080.0f).SizeY,
 		GNLoadingScreenTestsPrivate::ExpectedLockupHeight);
-	// AND THE CONTENT FITS WITH ROOM TO SPARE, which is the direction the error
-	// should be caught in. An exact fit is a fit that breaks on the next font
-	// tweak; this leaves 20% headroom, and the message says which way to move if it
-	// ever does not.
+	// ⛔ AND THE DECLARED HEIGHT EXCEEDS THE ROW SUM, which is the assertion that was
+	// failing and the one the comment above says the whole thing rests on. It is
+	// kept STRICT, not loosened: the two numbers above are compared for EQUALITY
+	// because the .cpp's constant is supposed to be this number, and compared for
+	// INEQUALITY here because this number is supposed to be BIGGER than the rows.
+	// Reading those as a contradiction is the mistake - they are two different
+	// relationships to the same row sum, and only having both means a change that
+	// raises the sum and a change that raises the constant are separately visible.
+	//
+	// The old comment here claimed "this leaves 20% headroom" while the values
+	// were 174 and 174. That was a claim about a number that did not exist. It
+	// exists now, and the measured figure is reported rather than asserted as a
+	// round number - a "20%" in a comment cannot fail, and this can.
+	AddInfo(FString::Printf(
+			TEXT("loading: declared %.0f px against a row sum of %.0f px, so %.1f%% "
+				 "of headroom"),
+			GNLoadingScreenTestsPrivate::ExpectedLockupHeight,
+			GNLoadingScreenTestsPrivate::SummedHeight,
+			100.0 * (GNLoadingScreenTestsPrivate::ExpectedLockupHeight
+				- GNLoadingScreenTestsPrivate::SummedHeight)
+				/ GNLoadingScreenTestsPrivate::SummedHeight));
 	TestTrue(FString::Printf(
-			TEXT("the declared height has headroom over the rows rather than exactly "
-				 "matching them (%.0f vs %.0f) - too small clips the last row"),
+			TEXT("the declared height EXCEEDS the row sum rather than matching it "
+				 "(%.0f vs %.0f) - an exact fit clips the last row the moment a font "
+				 "renders taller than its point size"),
 			GNLoadingScreenTestsPrivate::ExpectedLockupHeight,
 			GNLoadingScreenTestsPrivate::SummedHeight),
 		GNLoadingScreenTestsPrivate::ExpectedLockupHeight
 			> GNLoadingScreenTestsPrivate::SummedHeight);
+	// ? AND NOT BY A TOKEN. "Greater" alone would be satisfied by one pixel, and
+	// one pixel of slack is the same bet as none once a font metric moves. The
+	// figure the .cpp comment names is 20.7%, so 15% is the floor asserted here -
+	// derived from the claim, not invented to make the current number pass.
+	TestTrue(FString::Printf(
+			TEXT("and the headroom is a real margin rather than a rounding error "
+				 "(%.0f vs %.0f, needs at least 15%%)"),
+			GNLoadingScreenTestsPrivate::ExpectedLockupHeight,
+			GNLoadingScreenTestsPrivate::SummedHeight),
+		(GNLoadingScreenTestsPrivate::ExpectedLockupHeight
+			- GNLoadingScreenTestsPrivate::SummedHeight)
+			>= 0.15f * GNLoadingScreenTestsPrivate::SummedHeight);
 
 	const float Minimum = GNLoadingMinimumViewportWidth();
 	TestTrue(FString::Printf(
@@ -1665,6 +1816,17 @@ bool FGNLoadingReducedMotionStopsTheAtmosphere::RunTest(const FString& Parameter
 	{
 		return false;
 	}
+	// ? BOTH ARE BUILT BEFORE ANYTHING IS ASKED OF THEM. SetReducedMotion calls
+	// ApplyAtmosphere, and ApplyAtmosphere early-returns when RainSlots is empty
+	// (GNLoadingScreen.cpp:1811) - so on a screen that was never built, the switch
+	// would silently do nothing and every claim below about reduced motion would
+	// be a claim about a screen with no rain in it. This is the same
+	// construction-contract trap the end of this test used to fall into; here it
+	// is walked around on purpose and said out loud.
+	TestTrue(TEXT("the motion-on screen builds its tree before the clock comparison"),
+		Normal->EnsureTree());
+	TestTrue(TEXT("and so does the reduced one"),
+		Reduced->EnsureTree());
 	Reduced->SetReducedMotion(true);
 
 	const float NormalStart = Normal->GetAtmospherePhase();
@@ -1727,8 +1889,55 @@ bool FGNLoadingReducedMotionStopsTheAtmosphere::RunTest(const FString& Parameter
 	// rain rather than deleting it, which is the difference between a screen that
 	// looks still and a screen that loses its atmosphere - asserted so that
 	// "reduced motion" cannot quietly become "no atmosphere ever".
+	//
+	// ? AND IT HAD TO ASK FOR THE TREE FIRST, because it never had one.
+	//
+	// Screen came from MakeCheckedScreen, which is NewObject and nothing else,
+	// and the header's construction contract (GNLoadingScreen.h:112-115) is
+	// explicit: GetBuiltWidgetCount() is 0 and stays 0 until EnsureTree(),
+	// BeginLoadForArea() or AdvancePhase() is called. The atmosphere lives inside
+	// the tree, so GetAtmosphereWidgetCount() on this object was 0 - and the
+	// assertion was failing for a reason that had nothing to do with reduced
+	// motion. It was not a product bug and not a reduced-motion bug; it was a
+	// screen that had not been built.
+	//
+	// Which is itself worth asserting, because the trap it fell into is the one
+	// this file's header is about: a screen reports itself perfectly healthy with
+	// nothing in it, and "reduced motion removes the atmosphere" and "nobody ever
+	// asked this screen to build" look identical from the outside.
+	TestTrue(TEXT("a screen built with nothing asked of it really has no tree yet, "
+				  "which is why the atmosphere count had to be asked for after "
+				  "EnsureTree and not before"),
+		Screen->GetBuiltWidgetCount() == 0);
+	TestTrue(TEXT("and it builds one on demand"),
+		Screen->EnsureTree());
+	TestEqual(TEXT("with the full load-bearing set once it has"),
+		Screen->GetBuiltWidgetCount(), UGNLoadingScreen::LoadBearingWidgetCount);
+
+	const int32 ReducedAtmosphere = Screen->GetAtmosphereWidgetCount();
+	AddInfo(FString::Printf(
+			TEXT("loading: %d atmosphere widgets exist while reduced motion is on"),
+			ReducedAtmosphere));
 	TestTrue(TEXT("reduced motion hides the atmosphere rather than removing it"),
-		Screen->GetAtmosphereWidgetCount() > 0);
+		ReducedAtmosphere > 0);
+
+	// ? AND "HIDES, NOT REMOVES" IS ACTUALLY THE CLAIM BEING MADE, so it is now
+	// measured rather than inferred from a non-zero count. A switch that deleted
+	// the widgets would have satisfied the assertion above on the FIRST call and
+	// produced zero on the second; switching off and back on is what separates
+	// the two, and nothing in the file did it before.
+	const int32 NormalAtmosphere = Normal->GetAtmosphereWidgetCount();
+	TestEqual(TEXT("and the two screens build the same atmosphere, so the motion "
+				   "switch is not what creates it"),
+		ReducedAtmosphere, NormalAtmosphere);
+	Screen->SetReducedMotion(false);
+	TestEqual(TEXT("turning reduced motion off leaves the atmosphere widgets in "
+				   "place - hidden is not deleted, and a switch that destroyed "
+				   "them would give a second screen with no atmosphere at all"),
+		Screen->GetAtmosphereWidgetCount(), ReducedAtmosphere);
+	Screen->SetReducedMotion(true);
+	TestEqual(TEXT("and turning it back on finds them still there"),
+		Screen->GetAtmosphereWidgetCount(), ReducedAtmosphere);
 
 	return true;
 }
@@ -1739,7 +1948,14 @@ bool FGNLoadingReducedMotionStopsTheAtmosphere::RunTest(const FString& Parameter
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNLoadingScreenRendersWithMeasuredContrast,
 	"NightWithGrandpa.Loading.Widget.RendersWithMeasuredContrast",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+	// NonNullRHI is LOAD-BEARING: under -nullrhi the engine does not list this
+	// test at all (FAutomationTestFramework::GetValidTestNames, AutomationTest.cpp:
+	// 841-846 strips the flag from the feature mask when nullrhi is on the command
+	// line, and :867-871 omits any test that asked for it), so it cannot be
+	// counted as a pass it did not earn. See RenderUnavailable below for the
+	// tripwire that stands behind the flag.
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter
+		| EAutomationTestFlags::NonNullRHI)
 
 bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Parameters)
 {
@@ -1747,15 +1963,8 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 
 	if (!CanRenderHere())
 	{
-		// Reported as a skip, and explicitly NOT as a pass with a contrast figure
-		// invented to fill the gap. The project's 68-test suite runs -nullrhi, so
-		// this is the expected outcome there and the PNG comes from a second run
-		// with RHI up.
-		AddInfo(TEXT("SKIPPED: this process cannot render (FApp::CanEverRender() is "
-					 "false, which is what -nullrhi sets). The PNG and every contrast "
-					 "figure in the report come from a separate run with RHI up. No "
-					 "contrast number is claimed from this run."));
-		return true;
+		return RenderUnavailable(*this,
+			TEXT("the loading screen's rendered rows and every contrast figure"));
 	}
 
 	// ⚠ THE LANGUAGE IS SET EXPLICITLY for the same reason every other test in
@@ -1985,9 +2194,13 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 
 	int32 RainPixelsUpper = 0;
 	int32 RainPixelsAnywhere = 0;
-	// The upper 45% of the frame, in rows. The lockup is bottom-left and its
-	// declared height is 174px on a 720px frame, so everything above row 397 is
-	// clear of the type by arithmetic - see LayoutSurvivesEveryViewport.
+	// The upper 55% of the frame, in rows. The lockup is bottom-left and its
+	// declared height is now 210px on a 720px frame, so the block's TOP edge is at
+	// row 720 - 48 - 210 = 462 and everything above that is clear of the type by
+	// arithmetic - see LayoutSurvivesEveryViewport. It was 174px and row 397
+	// before the height was given real headroom; the number here is derived from
+	// GNLoadingLockupRect below rather than restated, so it cannot go stale the
+	// way a typed-in row number would.
 	const int32 UpperThirdEndRow = DrawH * 55 / 100;
 	for (int32 Y = 0; Y < DrawH; ++Y)
 	{

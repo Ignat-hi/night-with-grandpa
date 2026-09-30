@@ -242,10 +242,50 @@ bool FGNSpringsAreExactInDeltaTime::RunTest(const FString& Parameters)
 	TestEqual(TEXT("a zero step leaves the velocity"), StillVelocity, 3.0f);
 	TestEqual(TEXT("a negative step moves the value"), GNMenuButtonAnim::SpringStep(
 		Still, StillVelocity, 1.0f, 35.0f, -1.0f), 0.42f);
-	// And a resting spring is an exact no-op, which is what keeps eight idle rows
-	// from drifting apart over a long session.
-	TestEqual(TEXT("a spring at its target with no velocity does not move"),
-		GNMenuButtonAnim::SpringStep(Still, StillVelocity, 0.42f, 35.0f, 1.0f / 60.0f), 0.42f);
+
+	// ? AND THE RESTING SPRING. The assertion below reads "a spring at its
+	// target with NO VELOCITY does not move", and the line above it left
+	// StillVelocity at 3.0 - so it was asserting the claim against a spring
+	// travelling at 3, and it failed with 0.447902 against 0.42.
+	//
+	// 0.447902 is not a defect. It is the closed form at GNMenuButtonAnim.cpp:50-56
+	// for exactly the state it was handed, and by hand:
+	//   Y = 0.42 - 0.42 = 0;  B = 3.0 + 35*0 = 3.0;  E = exp(-35/60) = 0.5580379
+	//   NextY = (0 + 3.0 * (1/60)) * E = 0.0279019;  value = 0.42 + that = 0.4479019
+	// which is the measured 0.447902 to seven figures. The integrator is right;
+	// the setup was not the state the sentence described. The velocity is zeroed
+	// now, which is what makes the sentence and the call the same claim.
+	StillVelocity = 0.0f;
+	TestEqual(TEXT("a spring at its target with no velocity does not move - this is "
+				   "what keeps eight idle rows from drifting apart over a session"),
+		GNMenuButtonAnim::SpringStep(Still, StillVelocity, 0.42f, 35.0f, 1.0f / 60.0f),
+		0.42f);
+	TestEqual(TEXT("and it is still at rest afterwards, velocity included"),
+		StillVelocity, 0.0f);
+
+	// ? AND THE COMPLEMENT, WHICH NOTHING ASSERTED. "At rest, it stays at rest"
+	// is half a property; the other half is that a spring which is AT its target
+	// but still MOVING keeps moving rather than being frozen by the target
+	// matching the value. That is the bug a naive implementation has - a spring
+	// that snaps whenever error is zero - and the assertion above would have
+	// passed over it, because at zero velocity the two implementations agree.
+	//
+	// So this is asserted from the closed form rather than from a literal: with
+	// y0 = 0 and v0 > 0, NextY = v0 * dt * exp(-w*dt), which is strictly positive
+	// and strictly less than v0 * dt.
+	float MovingValue = 0.42f;
+	float MovingVelocity = 3.0f;
+	const float Moved = GNMenuButtonAnim::SpringStep(
+		MovingValue, MovingVelocity, 0.42f, 35.0f, 1.0f / 60.0f);
+	TestTrue(FString::Printf(
+			TEXT("a spring sitting ON its target but still moving keeps moving in "
+				 "the direction it was going (%.6f, want > %.6f)"),
+			Moved, 0.42f),
+		Moved > 0.42f);
+	TestTrue(TEXT("and by the closed form's own bound, less than v0*dt"),
+		Moved < 0.42f + 3.0f * (1.0f / 60.0f));
+	TestTrue(TEXT("while its velocity is still falling toward the target"),
+		MovingVelocity < 3.0f && MovingVelocity > 0.0f);
 
 	return true;
 }

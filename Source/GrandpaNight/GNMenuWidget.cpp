@@ -994,13 +994,16 @@ void UGNMenuRowWidget::BuildTree()
 		{
 			LabelSlot->SetHorizontalAlignment(HAlign_Fill);
 			LabelSlot->SetVerticalAlignment(VAlign_Center);
-			// AccentWidth plus the 16px above, then the vertical padding that gives
-			// the row its height - the button itself adds none. The horizontal inset
-			// is ADDED here rather than retyped, so a change to the bar's width
-			// moves the label with it instead of leaving a 1px seam.
+			// RowLabelInsetX, which IS AccentWidth plus the 16px gutter above. It is
+			// read from the struct rather than re-added here, which is the whole
+			// point of the change: the member used to be a dead number that this
+			// line duplicated by hand, so the two could agree today and drift
+			// apart tomorrow with the test still green over the copy. The derivation
+			// itself is asserted in GNMenuWidgetTests.cpp, because "read from the
+			// struct" and "actually equals AccentWidth + 16" are different claims.
 			const FGNMenuSpacing& Space = GNMenuLayout::Spacing();
 			LabelSlot->SetPadding(FMargin(
-				Space.AccentWidth + 16.0f, Space.RowInsetY, 0.0f, Space.RowInsetY));
+				Space.RowLabelInsetX, Space.RowInsetY, 0.0f, Space.RowInsetY));
 		}
 	}
 
@@ -1995,6 +1998,28 @@ void UGNMenuWidget::ShowPage(EGNMenuPage InPage)
 	// nowhere is a menu with no keyboard: the focus state exists in the row's
 	// animation and nothing in the project ever put a row into it, so a player
 	// with a gamepad had hover-only or nothing at all.
+	//
+	// ? AND IT IS CLEARED FIRST, BECAUSE MoveSelection(0) IS NOT "GO TO THE
+	// TOP". That was the bug this line used to have, and it was invisible in
+	// every screenshot.
+	//
+	// MoveSelection walks RELATIVE: with a live index it takes the branch at
+	// :2185 and adds one, because Delta >= 0 reads as "down" to a function whose
+	// only inputs are an index, a delta and a step. So calling it with 0 on a page
+	// change advanced the selection ONE ROW rather than re-arming it, and the
+	// paragraph above - "the selection starts on the first selectable row" - was
+	// simply not true of any page the player arrived at with a selection already
+	// somewhere else. Measured: navigate the main menu down to row 1, open the
+	// pause page, and row 2 is selected. On the pause page row 2 is Abandon
+	// Night, so the first keypress a gamepad player makes after pausing is a
+	// destructive one they did not aim at.
+	//
+	// Clearing to INDEX_NONE first routes through the :2168 branch instead, which
+	// is the branch that actually means "from nothing" and which already skips
+	// refused rows. The index is stale by construction here anyway - RebuildRows
+	// above replaced the whole Rows array - so keeping it across a page change was
+	// never a preservation of anything.
+	SelectedRowIndex = INDEX_NONE;
 	MoveSelection(0);
 
 	// And the entrance, armed LAST, after the rows exist, because ApplyReveal walks

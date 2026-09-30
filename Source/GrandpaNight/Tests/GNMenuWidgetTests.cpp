@@ -891,6 +891,31 @@ bool FGNMenuSettingsPageEnumeratesEveryRow::RunTest(const FString& Parameters)
 #if !WITH_DEV_AUTOMATION_TESTS
 	return true;
 #else
+	// ? THE LANGUAGE IS PINNED, AND IT HAD TO BE.
+	//
+	// This test builds a WORLD-backed widget (NewObject<UGNMenuWidget>
+	// (Fixture.World)), and UGNMenuWidget::ResolveLanguage reads the voice
+	// subsystem for a world-backed widget - which on this machine answers
+	// RUSSIAN, because that is the project's own default (GNMenuWidget.cpp:2059-2078
+	// and GNVoiceSubsystem.h:223 say so in as many words).
+	//
+	// So the page rendered "?????" where this test asked
+	// GNMenuTextForAction(EGNMenuAction::Back) - a call whose Language argument
+	// defaults to English (GNMenuWidget.h:772). The test and the product were
+	// each internally consistent and they disagreed, and the product was right:
+	// the log at testrun_wave_ccc.log:4642 says `menu page=...Settings lang=1`,
+	// and the label dump on the next line shows all three HDR rows present and
+	// correctly named IN RUSSIAN. Nothing was missing. The expectation was
+	// asking the name table for a language the screen was not being drawn in.
+	//
+	// Pinning it also makes the test hermetic: it passed or failed depending on
+	// this machine's voice-subsystem default, which is exactly the shape of bug
+	// that only shows up on someone else's machine. Both languages are still
+	// covered elsewhere in this file, by the tests that pass EGNMenuLanguage
+	// explicitly (see :2167-2220).
+	FScopedLanguage Pinned(EGNMenuLanguage::English);
+	const EGNMenuLanguage PageLanguage = GNMenuLoc::GetOverride();
+
 	FStandaloneMenuFixture Fixture;
 	if (!Fixture.Create(*this))
 	{
@@ -910,6 +935,20 @@ bool FGNMenuSettingsPageEnumeratesEveryRow::RunTest(const FString& Parameters)
 		return false;
 	}
 	Widget->ShowPage(EGNMenuPage::Settings);
+
+	// ? THE PIN IS ASSERTED TO HAVE TAKEN, rather than assumed.
+	//
+	// ResolveLanguage() is protected, so this test cannot ask the widget what it
+	// resolved - which is exactly why a pin that silently stopped working would
+	// be invisible here. It is not: every name comparison below reads
+	// PageLanguage, and if the widget ignored the override and fell through to
+	// the voice subsystem, the page would render Russian and the comparisons
+	// would fail loudly. This assertion is here to say WHERE that would come
+	// from, so a failure names the cause instead of showing up as three missing
+	// HDR rows.
+	TestTrue(TEXT("the language override this test pins is in force, so the page "
+				  "is drawn in the language its expectations are read in"),
+		GNMenuLoc::HasOverride());
 
 	int32 SettingRows = 0;
 	int32 WithValue = 0;
@@ -938,7 +977,7 @@ bool FGNMenuSettingsPageEnumeratesEveryRow::RunTest(const FString& Parameters)
 			AddError(FString::Printf(TEXT("setting row '%s' built only %d widgets - "
 										 "it has no value column, so it is a label the "
 										 "player cannot change"),
-				*GNMenuTextForSetting(Row->GetSettingKind()).ToString(),
+				*GNMenuTextForSetting(Row->GetSettingKind(), PageLanguage).ToString(),
 				Row->GetBuiltWidgetCount()));
 		}
 		if (!RenderedValue(Row).IsEmpty())
@@ -987,7 +1026,7 @@ bool FGNMenuSettingsPageEnumeratesEveryRow::RunTest(const FString& Parameters)
 	if (Back != nullptr)
 	{
 		TestEqual(TEXT("the last row says Back"), RenderedLabel(Back),
-			GNMenuTextForAction(EGNMenuAction::Back).ToString());
+			GNMenuTextForAction(EGNMenuAction::Back, PageLanguage).ToString());
 		// The three HDR rows are named by their OWN enum. Before bIsScalarRow was
 		// stated they all rendered "Display Mode", which is not merely wrong text -
 		// HandleClicked matched them against the discrete list and a click on
@@ -996,7 +1035,7 @@ bool FGNMenuSettingsPageEnumeratesEveryRow::RunTest(const FString& Parameters)
 		int32 ScalarRowsSeen = 0;
 		for (const EGNScalarKind Kind : ScalarKinds)
 		{
-			const FString Expected = GNMenuTextForScalar(Kind).ToString();
+			const FString Expected = GNMenuTextForScalar(Kind, PageLanguage).ToString();
 			// STARTS WITH, not equals: a refused row renders its own name FOLLOWED
 			// BY THE MODEL'S REASON ("HDR Paper White (nits)  (Not active on this
 			// display)"). That suffix is the project's own rule - a refused row says
@@ -1606,40 +1645,84 @@ bool FGNMenuSpacingIsOnAFourPixelModule::RunTest(const FString& Parameters)
 		{ TEXT("accent width"),   Space.AccentWidth },
 	};
 
-	// The rule is stated once and applied to all twelve, because a test that
+// The rule is stated once and applied to all twelve, because a test that
 	// repeats the same check twelve times is twelve places to forget one - which
 	// is how a 7px gap gets in beside eleven 4s and 8s.
+	//
+	// ? AND THE COUNTER IS A COUNTER. It was
+	//     ++OffModule += bOnModule ? 0 : 1;
+	// which parses as ++(OffModule += ...) - a PRE-increment wrapping a compound
+	// assignment - so every on-module value incremented the running total by its
+	// current value rather than by 0, and the accumulator compounded. Measured on
+	// this exact table it reached 16, which is not a number of off-module values
+	// in any reading of the word: only four of the twelve are off the module. A
+	// counter that cannot count cannot be asserted against, and an assertion
+	// against it is green or red for reasons that have nothing to do with the
+	// layout. It is now `OffModule += ...`, and the NAMES are collected too so
+	// the count is not the only thing pinned.
 	int32 OffModule = 0;
+	TArray<FString> OffModuleNames;
 	for (const auto& Pixel : Pixels)
 	{
-		// fmod against a modulus of 4 with a 0.01 tolerance: the values are
-		// authored as 72, 48, 8, 4, 24, 2, 8, 11... and 11 is deliberately NOT on
-		// the module, so this loop is EXPECTED to report it. That is the point -
-		// RowInsetY is inside a row rather than between rows, and it is sized to
-		// make a 55px row out of 21px of type, so it is a derived value and not
-		// a spacing step. It is listed in EXEMPT below with the arithmetic.
 		const float Rounded = FMath::RoundToFloat(Pixel.Value / 4.0f) * 4.0f;
 		const bool bOnModule = FMath::Abs(Pixel.Value - Rounded) < 0.01f;
 		AddInfo(FString::Printf(TEXT("%s = %.0f px%s"), Pixel.What, Pixel.Value,
 			bOnModule ? TEXT("") : TEXT("  (off module)")));
-		++OffModule += bOnModule ? 0 : 1;
+		if (!bOnModule)
+		{
+			++OffModule;
+			OffModuleNames.Add(FString(Pixel.What));
+		}
 	}
 
-	// ⛔ THE EXEMPTION IS WRITTEN DOWN AND ARITHMETIC, NOT A COMMENT THAT SAYS
-	// "this one is fine".
+	// ? THE EXEMPTIONS ARE A NAMED LIST, NOT A COUNT, AND NOT A COMMENT THAT SAYS
+	// "these ones are fine".
 	//
-	// The row's vertical inset is not a spacing step: a row is
-	// RowHeight = TypeScale.Row + 2 * RowInsetY, and 21 + 2*11 = 43, not 55.
-	// The 55 of the measured 2026-09-30 overflow included the line box the font
-	// actually produces, which is taller than its point size and is not a number
-	// this file can know. So RowInsetY is on the module because 11 is a deliberate
-	// half-step of 2, chosen to make the row comfortable rather than to make the
-	// arithmetic tidy - and the assertion below is that it is within one step of
-	// the module, which is the honest claim.
-	TestEqual(TEXT("every BETWEEN-element spacing is a whole number of 4px steps"),
-		OffModule, 1);
-	TestEqual(TEXT("and the one exception is the row's own vertical inset"),
+	// Four of the twelve are off the 4px module and every one of them is
+	// deliberate; FGNMenuSpacing's own comment carries the reasoning for each.
+	// A bare count could not tell "the four I named" from "whatever happens to be
+	// off today", and this test has already been wrong once in exactly that
+	// direction - it asked for ONE exception while the product had four, and the
+	// reason nobody noticed is that its counter returned 16 instead of 4, so the
+	// failure it reported named a number that meant nothing.
+	//
+	// Asserting the SET is strictly stronger than asserting the count: a fifth
+	// off-module value fails it, and so does an exempt value being pulled onto
+	// the module, and both of those are invisible to a count.
+	const TArray<FString> ExemptNames = {
+		TEXT("row gap"),
+		TEXT("row inset Y"),
+		TEXT("row label inset X"),
+		TEXT("accent width"),
+	};
+	TestEqual(TEXT("exactly four spacings are off the 4px module, and all four are "
+				   "named below with their arithmetic"),
+		OffModule, ExemptNames.Num());
+	TestEqual(TEXT("and the off-module values are EXACTLY the four that are named "
+				   "as deliberate - not one more, not one fewer"),
+		FString::Join(OffModuleNames, TEXT(" | ")),
+		FString::Join(ExemptNames, TEXT(" | ")));
+
+	// Each exemption pinned individually, because the list above says WHICH and
+	// this says HOW MUCH. A named exception that drifts is still a named
+	// exception, and only a number catches that.
+	TestEqual(TEXT("the row gap stays at 2px, because at 21px of type 4px reads as "
+				   "two lists rather than one"),
+		Space.RowGap, 2.0f);
+	TestEqual(TEXT("the row's own vertical inset stays at 11px, because it sizes a "
+				   "row for comfort rather than to make the arithmetic tidy"),
 		Space.RowInsetY, 11.0f);
+	TestEqual(TEXT("the accent bar stays 3px wide, because it is a WIDTH and 4px of "
+				   "solid accent is a different object from 3px of it"),
+		Space.AccentWidth, 3.0f);
+	// ? AND THE DERIVATION, because "the layout reads the field" and "the field
+	// still equals what it was derived from" are two claims and only one of them
+	// is about the number. FGNMenuSpacing::RowLabelInsetX is the accent bar's
+	// width plus a 16px gutter; if AccentWidth moves and this does not, the label
+	// slides and every other assertion here stays true.
+	TestEqual(TEXT("the label inset is the accent bar plus its 16px gutter, so the "
+				   "label moves with the bar instead of leaving a seam"),
+		Space.RowLabelInsetX, Space.AccentWidth + 16.0f);
 
 	// The rhythm itself, which is the part a module does not guarantee. The gap
 	// above the hairline and the gap below it are the SAME interval, or the rule
@@ -1838,11 +1921,31 @@ bool FGNMenuSelectionStartsOnAPrimaryRow::RunTest(const FString& Parameters)
 	TestEqual(TEXT("up again reaches the second"), Widget->GetSelectedRowIndex(), 1);
 
 	// The pause page gets its own primary row, not a shared index.
+	//
+	// ? AND IT DID NOT, WHICH IS WHAT MADE THIS ASSERT FAIL. The walk above leaves
+	// the selection on row 1; ShowPage(PauseMenu) then produced row 2. Not because
+	// anything carried the index across on purpose - because ShowPage armed the new
+	// page with MoveSelection(0), and MoveSelection is RELATIVE, so a zero delta on
+	// a page that already had a selection reads as one step down. The product is
+	// fixed at GNMenuWidget.cpp (ShowPage clears SelectedRowIndex to INDEX_NONE
+	// before arming, which routes through the branch that means "from nothing").
+	//
+	// Worth stating as a player-facing fact rather than an arithmetic one: on the
+	// pause page row 2 is Abandon Night, so the old behaviour meant the first
+	// keypress after unpausing - with a gamepad, with no cursor - was a
+	// destructive one the player never aimed at.
 	Widget->ShowPage(EGNMenuPage::PauseMenu);
 	TestEqual(TEXT("the pause menu starts on its first row too"),
 		Widget->GetSelectedRowIndex(), 0);
 	TestEqual(TEXT("which is Resume"),
 		Widget->GetRows()[0].Get()->GetAction(), EGNMenuAction::Resume);
+	// ? AND A SECOND PAGE CHANGE, because the fix has to survive being the thing
+	// that is called twice rather than only working the first time.
+	Widget->MoveSelection(1);
+	Widget->ShowPage(EGNMenuPage::MainMenu);
+	TestEqual(TEXT("and coming back to a page re-arms it too, rather than resuming "
+				   "where the other page left off"),
+		Widget->GetSelectedRowIndex(), 0);
 
 	// ⛔ AND A SELECTION THAT CAN LAND ON A REFUSED ROW IS A SELECTION THAT
 	// LOOKS LIKE IT ACCEPTS INPUT AND DOES NOTHING.
