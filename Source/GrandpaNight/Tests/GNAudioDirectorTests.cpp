@@ -254,8 +254,33 @@ namespace GNAudioTestPrivate
 			}
 			if (ChunkId == 0x20746D66u /* "fmt " */)
 			{
-				Channels = ReadU16(Cursor);
-				SampleRate = static_cast<int32>(ReadU32(Cursor + 2));
+				// The canonical fmt payload, relative to the first byte AFTER the
+				// 8-byte chunk header that Cursor now points at:
+				//   +0  wFormatTag     (u16)   1 = PCM, 65537 = extensible
+				//   +2  nChannels      (u16)
+				//   +4  nSamplesPerSec (u32)
+				//   +8  nAvgBytesPerSec (u32)
+				//   +12 nBlockAlign    (u16)
+				//   +14 wBitsPerSample (u16)
+				// These are byte-for-byte the fields the SHIPPING parser walks at
+				// GNAudioDirector.cpp:163-169, one ReadU16Le/ReadU32Le at a time. A
+				// test that audits what the parser accepts has to read the same
+				// bytes at the same offsets, or it is measuring itself instead of
+				// the product.
+				//
+				// The first two lines were each TWO BYTES SHORT, an off-by-two that
+				// compiled, ran, and was believed. They read wFormatTag as the
+				// channel count and then straddled nChannels/nSamplesPerSec as a
+				// single u32, so a 48 kHz mono file reported
+				// SampleRate = 0xBB800001 = -1149239295. The gate below rejects
+				// SampleRate <= 0, so all 49 files came back "unreadable" and
+				// ClipInventory and SurfaceVariants reported 9.5 MB of perfectly
+				// good audio as broken. Confirmed against the real bytes on disk:
+				// every file in Audio/Generated is 1 channel, 48000 Hz, 16-bit,
+				// wFormatTag 1, with "fmt " at 12 and "data" at 36. wBitsPerSample
+				// was already right at +14, which is why only two fields moved.
+				Channels = ReadU16(Cursor + 2);
+				SampleRate = static_cast<int32>(ReadU32(Cursor + 4));
 				BitsPerSample = ReadU16(Cursor + 14);
 				bSawFmt = true;
 			}

@@ -95,6 +95,7 @@
 #include "Misc/AutomationTest.h"
 
 #include "Dom/JsonObject.h"
+#include "Engine/Engine.h"         // GEngine, CreateNewWorldContext, DestroyWorldContext
 #include "Engine/World.h"
 #include "GNAudioDirector.h" // LogGNLog
 #include "GNVoiceSubsystem.h"
@@ -103,7 +104,9 @@
 #include "Misc/Paths.h"
 #include "Serialization/JsonSerializer.h"
 #include "UObject/Class.h"          // UEnum::GetValueAsString
+#include "UObject/Package.h"        // GetTransientPackage
 #include "UObject/StrongObjectPtr.h" // TStrongObjectPtr
+#include "UObject/UObjectGlobals.h" // MakeUniqueObjectName, EUniqueObjectNameOptions
 
 namespace GNVoiceTestPrivate
 {
@@ -297,29 +300,139 @@ namespace GNVoiceTestPrivate
 	 *  the subject is the id/language plumbing, not a running game. */
 	struct FScopedTestWorld
 	{
-		explicit FScopedTestWorld(FName Name)
+		explicit FScopedTestWorld(const TCHAR* InDebugName)
+			: DebugName(InDebugName)
 		{
-			World = UWorld::CreateWorld(EWorldType::Game, false, Name);
-			if (World)
+			// A GLOBALLY UNIQUE object name, generated before the world is built —
+			// not a hardcoded literal. All five world fixtures in this project do
+			// this: GNNThreatCollisionTests.cpp:243, GNFearToolsTests.cpp:226,
+			// GNChaseTests.cpp:507, GNTerminalStateTests.cpp:690 and this one.
+			// It is correct hygiene and it is NOT what fixed the crash — see the
+			// block at the end of this constructor for what did.
+			const FName WorldName = MakeUniqueObjectName(
+				nullptr, UWorld::StaticClass(), NAME_None, EUniqueObjectNameOptions::GloballyUnique);
+
+			// GetTransientPackage() is the 4th argument, InWorldPackage, and every
+			// sibling passes it explicitly. Kept for consistency. It is NOT the crash
+			// fix: with InWorldPackage nulled, UWorld::CreateWorld uses
+			// GetTransientPackage() as the outer anyway, so passing it or not
+			// resolves to the same object. Tried first, on the theory that the
+			// omitted argument was the fault; the crash survived it unchanged.
+			// Recorded so nobody repeats that experiment.
+			// ⛔⛔ THE ACTUAL FIX, and it is a double initialisation. ⛔⛔
+			//
+			// UWorld::CreateWorld ALREADY INITIALISES THE WORLD. It calls
+			// InitializeNewWorld for you, from inside itself:
+			//
+			//   World.cpp:2817  UWorld* UWorld::CreateWorld(..., const InitializationValues* InIVS,
+			//                                              bool bInSkipInitWorld)
+			//   World.cpp:2850    NewWorld->InitializeNewWorld(InIVS ? *InIVS : <defaults>,
+			//                                              bInSkipInitWorld);
+			//
+			// And InitializeNewWorld builds a brand-new PersistentLevel and then
+			// spawns the world's AWorldSettings into it under a CONSTANT, EXPLICITLY
+			// REQUESTED name:
+			//
+			//   World.cpp:2694  PersistentLevel = NewObject<ULevel>(this, TEXT("PersistentLevel"));
+			//   World.cpp:2723  // Set constant name for WorldSettings to make a network
+			//                   // replication work between new worlds on host and client
+			//   World.cpp:2724  SpawnInfo.Name = GEngine->WorldSettingsClass->GetFName();
+			//   World.cpp:2725  AWorldSettings* WorldSettings = SpawnActor<AWorldSettings>(...);
+			//
+			// This fixture used to call CreateWorld(...) and THEN call
+			// World->InitializeNewWorld(IVS) as a separate statement. That ran the
+			// whole sequence TWICE on one UWorld, and the second pass re-requested the
+			// same name "WorldSettings" for an actor the first pass had already
+			// created. LevelActor.cpp:576 takes that branch, and because the spawn
+			// asked for the name in Required_Fatal mode, :586 is a Fatal:
+			//
+			//   Fatal error: [File:...Engine\Private\LevelActor.cpp] [Line: 586]
+			//   Cannot generate unique name for 'WorldSettings' in level
+			//   'Level /Engine/Transient.<name>:PersistentLevel'.
+			//     [Callstack] FGNVoiceMidPlaybackLanguageSwitchKeepsLineIdTest::RunTest()
+			//               [E:\GNight\Source\GrandpaNight\Tests\GNSubtitleTests.cpp]
+			//
+			// So the fix is to initialise the world EXACTLY ONCE: hand the
+			// InitializationValues straight to CreateWorld, which is what its
+			// InIVS parameter exists for, and delete the separate InitializeNewWorld
+			// call. Same IVS, same services switched off — one InitWorld instead of
+			// two, so the WorldSettings spawn happens once and there is no second
+			// request to collide with.
+			//
+			// Why no other fixture in the project hit this: the four others never
+			// call InitializeNewWorld at all. Measured over the 11 test files, this
+			// file was the only one that called it —
+			//
+			//   file                      InitializeNewWorld  CreateNewWorldContext
+			//   GNSubtitleTests.cpp                    3                    2
+			//   GNTerminalStateTests.cpp               2                    4
+			//   GNChaseTests.cpp                       0                    3
+			//   GNNThreatCollisionTests.cpp            0                    3
+			//   GNFearToolsTests.cpp                   0                    2
+			//   (the other 6 files create no world at all)
+			//
+			// — they go CreateWorld then InitializeActorsForPlay, which does not
+			// rebuild the level. InitializeNewWorld cannot simply be swapped for
+			// InitializeActorsForPlay here, because UGNVoiceSubsystem is a
+			// UTickableWorldSubsystem (GNVoiceSubsystem.h:85) and
+			// World->GetSubsystem<UGNVoiceSubsystem>() only returns something once
+			// InitializeSubsystems has run inside it. That is why this file needs a
+			// real initialised world at all — and why it needed the IVS.
+			const UWorld::InitializationValues InitializationValues
+			= UWorld::InitializationValues()
+				.AllowAudioPlayback(false)
+				.CreatePhysicsScene(false)
+				.RequiresHitProxies(false)
+				.CreateNavigation(false)
+				.CreateAISystem(false)
+				.ShouldSimulatePhysics(false)
+				.CreateFXSystem(false)
+				.SetTransactional(false);
+
+			World = UWorld::CreateWorld(EWorldType::Game, false, WorldName, GetTransientPackage(),
+				/*bAddToRoot=*/true, ERHIFeatureLevel::Num, &InitializationValues,
+				/*bInSkipInitWorld=*/false);
+			if (World == nullptr)
 			{
-				World->InitializeNewWorld(UWorld::InitializationValues()
-					.AllowAudioPlayback(false)
-					.CreatePhysicsScene(false)
-					.RequiresHitProxies(false)
-					.CreateNavigation(false)
-					.CreateAISystem(false)
-					.ShouldSimulatePhysics(false)
-					.CreateFXSystem(false)
-					.SetTransactional(false));
+				return;
 			}
+
+			// A world context on the engine, in the same order the four sibling
+			// fixtures use (GNNThreatCollisionTests.cpp:252-257,
+			// GNFearToolsTests.cpp:235-237, GNChaseTests.cpp:516-518,
+			// GNTerminalStateTests.cpp:699-701). NOT the crash fix — the crash is
+			// above and was already closed by initialising once — but the context is
+			// what makes this world a well-behaved member of the engine's WorldList
+			// instead of an orphan, and its absence was a real divergence from all
+			// four references. Kept, with symmetric teardown below.
+			World->AddToRoot();
+			WorldContext = &GEngine->CreateNewWorldContext(EWorldType::Game);
+			WorldContext->SetCurrentWorld(World);
 		}
 
 		~FScopedTestWorld()
 		{
-			if (World)
+			if (World == nullptr)
 			{
-				World->DestroyWorld(false);
+				return;
 			}
+
+			World->DestroyWorld(false);
+			World->SetPhysicsScene(nullptr);
+			// Symmetric with the registration above, and in the same order the
+			// siblings use (GNNThreatCollisionTests.cpp:299-306, GNFearToolsTests.cpp
+			// and GNTerminalStateTests.cpp:876 all identical). Without
+			// DestroyWorldContext the entry stays in the engine's WorldList and the
+			// next fixture to run inherits it.
+			if (GEngine != nullptr)
+			{
+				GEngine->DestroyWorldContext(World);
+			}
+			// CreateWorld's bAddToRoot defaults to true, so the world is still
+			// rooted here. All four siblings RemoveFromRoot.
+			World->RemoveFromRoot();
+			World = nullptr;
+			WorldContext = nullptr;
 		}
 
 		UGNVoiceSubsystem* Get() const
@@ -327,7 +440,10 @@ namespace GNVoiceTestPrivate
 			return World ? World->GetSubsystem<UGNVoiceSubsystem>() : nullptr;
 		}
 
+		const TCHAR* DebugName = TEXT("Unnamed");
+
 		UWorld* World = nullptr;
+		FWorldContext* WorldContext = nullptr;
 	};
 }
 
