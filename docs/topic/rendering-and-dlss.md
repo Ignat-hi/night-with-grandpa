@@ -186,7 +186,28 @@ GameUserSettingsClassName=/Script/GrandpaNight.GNGameUserSettings` was added 25.
 dead. HDR fields persist to `Saved/Config/WindowsEditor/GameUserSettings.ini`
 (`HDRDisplayOutputNits=1000`, `HDRPaperWhiteNits=203`).
 
-**Why nits cannot be calibrated.** This machine has **two** displays: `\\.\DISPLAY1`
+### 4.1 🚧 The calibration screen now EXISTS and RENDERS — and it says HDR is off
+
+`GNNitCalibrationWidget.inl` builds a real 4-step wizard, and it was captured to PNG on
+30.09 (`Research/evidence/gn_calib_screen.png`, viewed with the `read` tool). **This changes the
+shape of the problem: it is no longer "HDR was never calibrated because no UI exists."** The UI
+exists, it renders, and it tells the player, in its own body text:
+
+> *"HDR is switched off in this build's configuration, so the game is calibrating in SDR. This is
+> a project setting, not a fault in your display."*
+
+**The blocker is config, not absence of UI** — a much cheaper problem, and a much more
+embarrassing one to have mis-described for weeks.
+
+Render verdict (the 3 questions in `AGENTS.md` §4.1): it **renders**, `Apply` is correctly
+greyed with no measurement taken, and it is **partly unreadable** — the `0% 20% … 100%` tick
+strip is near-illegible light-grey on light-grey, and the title/status text is clipped at the
+left viewport edge. The screen reports the SDR state correctly; that part is a config fix, not a
+widget fix.
+
+### 4.2 Why nits still cannot be calibrated
+
+ This machine has **two** displays: `\\.\DISPLAY1`
 (1920×1080, primary, GSM/LG) and `\\.\DISPLAY2` (1920×1080, ACR **Acer KG271**). Both currently
 report `bUseHDRDisplayOutput=False`.
 

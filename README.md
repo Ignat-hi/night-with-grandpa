@@ -100,6 +100,65 @@
 > 5 действий. `1 946 624`, `1 007 616`, `700 416`, `701 440` — все retired. Таблица всех пяти —
 > `BUILD_REPORT.md` §0.0.2.
 
+> **Проход 2026-09-30 — ПРАВДА ДОКУМЕНТАЦИИ. Этот блок важнее всех предыдущих, и он
+> переписывает несколько чисел выше.**
+>
+> Проверено только командами, запущенными в этой сессии. Разбор пофайловый —
+> `Research/citation_repair_2026-09-30.md`.
+>
+> **① ⚠️ ПРАВИЛО ЦИТИРОВАНИЯ, и это единственная серьёзная правка этого прохода.**
+> Живой `Saved\Logs\NightWithGrandpa.log` на момент этого прохода — **3 259 строк**, открыт
+> `09/29/26 23:48:34`. **Все 23 номера строк, которые этот файл цитировал в README
+> (`3836`, `3855-3861`, `3907`, `3916`, `3920`, `3934`, `3939`, `3942`, `3955`, `3967`,
+> `3970`, `2981`, `543`, `650`, `2813`, `3196`…), теперь BEYOND EOF или указывают на
+> постороннюю строку.** Измерено: `:2981` = `LogEditorDataStorage: Initialized TEDS
+> Compatibility.`, `:543` = `InternalLoadLibrary: 'RivermaxRendering'`, `:2813` =
+> `Registering Toolset DataflowAgent.DataflowAgentToolset`. **Причина не в том, что файл
+> растёт: имя `NightWithGrandpa.log` — это слот, который перезаписывается новой сессией.**
+> Значит координата в живой лог — фикция по построению, и **выдумывать вместо неё другую
+> правдоподобную строку нельзя.** Все такие места в README переведены на `UNVERIFIED` с
+> вставленной текстовой квитанцией, либо переведены на выживший файл.
+>
+> **② Настоящий якорь переехал, и он теперь известен полностью.** Живой лог бесполезен как
+> якорь; якорь — это файл. Сегодня их два:
+> `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log` (10 424 строки, 28.09) — единственный
+> источник запечки `agent radius 44.0` на `:2941`, реестра `registry=61 clips` на `:3252`,
+> обеих погонь с `outcome=Timeout` (`:3335`, `:3342`) и полной ночи на `:3373`; и
+> **`NightWithGrandpa-backup-2026.09.29-16.24.46.log` (4 545 строк, 29.09 21:09) — самый
+> свежий и самый полный прогон PIE в проекте**: запечка на `:3024`, проекция `moved=1
+> rung=0 searched_extent=200cm travelled=95cm` на `:3289`, **30** успешных `threat move
+> request` с `cause=ok` начиная с `:3303`, кровать `MUS_Chase_1` на `:3491`,
+> `voice=EGNVoiceLineId::Grandpa01 played=1` на `:3496`, и полная ночь
+> `night_hours=6.003 elapsed_s=360.202 event=OnNightSurvived` на **`:4363`**.
+>
+> **③ 🔴 СТРОКА `cause=both-on-navmesh-but-no-path` НЕ СУЩЕСТВУЕТ НИГДЕ.** Прогон по всем
+> **15** логам в `Saved\Logs\`: **0 совпадений**. Свип round-2 это уже зафиксировал, и я
+> подтвердил независимо. Настоящая строка — **`cause=ok`**, и она живая: 84 вхождения в
+> четырёх бэкапах 29.09. Всё, что README говорил на её основании, переписано.
+>
+> **④ Навмеш покрыт, Дед ХОДИТ, и это измерено, а не предположено.** `nav_patrol_report.txt`,
+> на который ссылается `AGENTS.md` §2.4, **не существует на диске**. Реальные отчёты —
+> `_staging\build\patrol_measurement.txt` (сам объявляет `WORLD DOES NOT TICK` и
+> `INCONCLUSIVE`, то есть его «0 см» — **артефакт измерения по его собственному
+> предупреждению**) и `_staging\nav_stall_report.txt`, где `VERDICT moves_after_lift=YES`,
+> `x range=2197.6cm`, `max distance from start=1581cm`. То есть прежняя формулировка
+> «не сдвигается с места» **не подтверждается ничем на диске, а опровергается**.
+>
+> **⑤ Числа, которые были неверны и теперь исправлены:**
+>
+> | Что | Было в README | Стало (измерено 30.09) |
+> |---|---|---|
+> | **Тесты** | 52 зелёных | **68 `Result={Success}` / 0 `Result={Fail}`** — `_staging\testrun_pc.log`, 30.09 02:05:23. Разбивка: `GNNit` 21 · `GNFarTools` 12 · `GNChase` 10 · **`Menu` 9** · `Calibration` 7 · `GNTerminal` 5 · `GNThreat` 4 |
+> | **Рендер-тесты** | не упомянуты | **SKIP под `-nullrhi`** (2 маркера `SKIPPED: this process cannot render`), **зелёные при RHI**: `RendersPixels` + `RendersThePatch` в `testrun_render3.log` (2 Success), `SettingsRenders` в `testrun_settings_render.log` (1 Success) |
+> | **Сборка** | только Development, DLL 2 075 648 Б | **Shipping-сборка существует**: `Binaries\Win64\GrandpaNight-Win64-Shipping.exe` **180 350 976 Б**, 30.09 02:09:47; `_staging\build_shipping9.log` `Result: Succeeded`, 8 действий, 46.23 с. Editor DLL сейчас **2 452 480 Б** (30.09 02:14:46) |
+> | **Меню и HDR-экран** | «❌ Не сделано, ни одного UMG-виджета» | **✅ Собраны в C++**: `GNMenuWidget`, `GNMenuSystem`, `GNMenuPlayerController`, `GNNitCalibration`; 16 тестов `NightWithGrandpa.Menu.*` / `.Calibration.Widget.*`; отрендерены в PNG — `Saved\shots\gn_menu_main.png`, `gn_settings.png`, `gn_calib_screen.png` (двое продублированы в `Research\evidence\`) |
+> | **Катсцены** | «ни одного не существует» | **Три `.uasset` есть**: `Content\GrandpaNight\Cutscenes\CS_01_Gate / CS_02_Factory / CS_03_Dawn`. ⚠ Но `binding_count 0` у всех трёх — последовательности без привязки камеры (`Research/cutscene_binding_rootcause_2026-09-29.md`) |
+> | **Размеры уровней** | 191 663 / 342 988 / 109 063 / 102 542 Б | **216 250 / 263 119 / 156 333 / 145 245 Б**, все четыре перезаписаны 29.09 21:06:52 |
+> | **`Content/`** | 72 `.uasset` | **306** (135 Art, 78 Audio, 21 `GN_Character`, 3 Cutscenes, …) |
+> | **Краш-бандлы** | 7 | **36** (`CrashType`: 17 `Ensure`, 12 `Crash`, 5 `Assert`, 2 `GPUCrash`) |
+> | **Место фикса навмеша** | `DefaultEngine.ini:797-798` | **`:861-862`** под заголовком `[/Script/NavigationSystem.NavigationSystemV1]` на `:816`. `:797-798` — **комментарий** о `bRequiresInitialRebuild` |
+> | **Строки биндов** | `:613`, `:619-628`, 10 `BindAction` | **`:627`, `:633-645`, 11 `BindAction`** — файл вырос на 30.09, добавлено действие `GNIA_Menu` (`Esc`) |
+
 UE5 фан-игра: FNAF4-подобный луп выживания (слушай → замри → фонарик → доживи до утра), сюжет полностью оригинальный. Протагонист — мальчик **Игнат**; антагонист — **Дед**.
 
 | | |
@@ -109,7 +168,8 @@ UE5 фан-игра: FNAF4-подобный луп выживания (слуш�
 | Toolchain | MSVC 14.44.35207 (`cl` 19.44.35228), `/Ox /Ot /GL` + `/LTCG` — **единственный рабочий путь** (см. `BUILD_REPORT.md`) |
 | Дизайн-документ | `GDD.md` (сюжет и лор — документ-запись, не трогать) |
 | **Распространение** | **Личный проект для друзей, не коммерческий релиз** (LO, 2026-09-28). ⛔ **Права на лицо антагониста не установлены — блокер любого релиза**, §7.4 |
-| **Сборки** | **ноль.** Весь аудио-пайплайн сделан существующими на машине инструментами и собственной генерацией, §7.0 |
+| **Покупки** | **ноль.** Весь аудио-пайплайн сделан существующими на машине инструментами и собственной генерацией, §7.0 |
+| **Бинарники** | **Shipping-сборка есть** — `Binaries\Win64\GrandpaNight-Win64-Shipping.exe`, 180 350 976 Б, 30.09 02:09:47 (`_staging\build_shipping9.log` `Result: Succeeded`, 8 действий, 46.23 с). Editor DLL — 2 452 480 Б, 30.09 02:14:46 |
 
 ---
 
@@ -121,11 +181,11 @@ UE5 фан-игра: FNAF4-подобный луп выживания (слуш�
 >
 > | | |
 > |---|---|
-> | **Уровни** | ✅ **все четыре `.umap` существуют и открываются** — `L_ParkNight`, `L_FactoryNight`, `L_TowerNight`, `L_HomeDawn` в `Content/GrandpaNight/Maps/`. 🚧 **Правка 29.09 (поздно): «39/39 слотов сняты с `WorldGridMaterial`» НЕ подтверждается прогоном.** Единственный редакторный `--real` прогон на диске закончился `build_round4_logpython.txt:906` `FAIL stage 5 had 3 failures`, `:905` `stage 5: 31/34 meshes repointed`, `:941` `REAL RUN COMPLETE -- 19.9 s, 0 warnings, 4 failures`, `SystemExit: 1`. Три отказа — **отсутствующая геометрия, а не растительность**: `SM_Tower_Ground` `:871`, `SM_Tower_ShaftShell` `:874`, `SM_Home_Ground` `:886`, каждый `no .uasset found in /Game/Art/Tower or /Game/Art/Home`. Новейший артефакт `_staging\build\level_materials_report.txt` (10:38) — **`mode=DRY` PASS, и он по собственной строке вердикта «no slot verdict (stages 5/5b need the editor)»**. В проекте **нет ни одного рецепта растительности и ни одного материала растительности** (grep: 0) — так что «остались три меша растительности» не соответствует логу. Импортируйте три `.obj` и перезапустите, прежде чем считать это сделанным |
-> | **PIE** | ✅ **запускался, и ночь отыграна целиком — дважды.** 28.09 10:22: `night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.004 elapsed_s=360.214` в `Saved/Logs/NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3373`. 🚨 **`NightWithGrandpa_2.log` эту строку больше НЕ содержит: файл ротирован 29.09 и открывается как `09/29/26 07:55:53`, а `:3373` там — пустая строка.** 29.09 06:50 — **второй полный прогон в живом логе**: `NightWithGrandpa.log:3855-3861` маркеры PIE, `:3967` `night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.004 elapsed_s=360.246 event=OnNightSurvived`. ⚠ Значит строка `night survived` встречается в `Saved\Logs` **ДВАЖДЫ**, а не один раз: прежнее «единственный файл, где она встречается» устарело |
-> | **Сборка** | ✅ `Result: Succeeded`, **27.67 с**, 5 действий, **DLL 2 075 648 Б (29.09 07:39:25)** — `_staging\editor_lane_build_2026-09-29.txt:30-31`, размер измерен `Get-ChildItem`. ⚠ Прежняя цифра **1 946 624 Б (29.09 03:37)** выведена из обращения за четыре часа до этого. **Доказательства полного LTO на диске нет** — `/GL` есть в `GrandpaNight.Shared.rsp:24`, `/LTCG` в `…GrandpaNight.dll.rsp:14`, но лог сборки их не печатает, а UBT **не пишет код возврата в лог**. Это `UNVERIFIED`, а не «подтверждено» |
-> | **Тесты** | ✅ **52 `Result={Success}` / 0 `Result={Fail}` — первый полностью зелёный прогон в истории проекта**, было 40/12. `GNChase` 10 · `GNFarTools` 12 · `GNNit` 21 · `GNTerminal` 5 · `GNThreat` 4 = 52. **`GNTerminal` 5/5 и ноль `LOG CAPTURE IS DEAD`** (было 4). `_staging\testrun_2026-09-29.log`, 501 227 Б, 29.09 07:59:47. ⚠ **Два из 52 до этого прохода проходили на ложной посылке**, а за новой геометрией башни стоит реальный дефект дизайна — `BUILD_REPORT.md` §0.16.1 и §0.16.5 |
-> | **Известный открытый дефект ИИ** | ⛔ **СМЕНИЛСЯ 29.09 (поздно): это НЕ «навмеш пуст», а РАЗРЫВ. Обе точки на навмеше.** Живой PIE-прогон на `L_ParkNight` дал все три запроса движения: `NightWithGrandpa.log:3920`, `:3955`, `:3959` — `threat_nav=on-mesh threat_nav_travel=0cm goal_nav=on-mesh goal_nav_travel=74cm probe=200cm cause=both-on-navmesh-but-no-path`. Проекция **работает** — `:3907` `projected=(53,-106,20) moved=1 rung=0 searched_extent=200cm travelled=141cm`. То есть Дед **вышел из спавна** `(0,0,96)` и прошёл 141 см, а потом встал; обе погони всё равно `outcome=Timeout … threatState=Wander` (`:3942`, `:3956`). Число агента **не при чём**: 44/192 запечён в этом же прогоне, `:3836` `agent radius 44.0`. **Чинить:** разрыв островов навмеша · `TargetPoint` внутри геометрии, который отбрасывает фильтр проходимости · `ANavModifierVolume`/`NavArea_Null`, вырезающий меш · протухший bake. 🚨 **Неразрешённое противоречие, сообщаю, а не снимаю:** редакторный свип позже в тот же день говорит обратное — `_staging\round4_nav_logpython.txt:168` `L_ParkNight 100.0% 100.0% 0/44 0/44`, `:163` `The navmesh is still empty under the geometry, so the fix did not take.` Оба измерения не могут быть верны об одном билде; **не снимать противоречие предпочтением более нового файла** |
+> | **Уровни** | ✅ **все четыре `.umap` существуют и открываются** — `L_ParkNight`, `L_FactoryNight`, `L_TowerNight`, `L_HomeDawn` в `Content/GrandpaNight/Maps/`. 🚨 **Размеры пересчитаны 30.09, и все прежние числа неверны:** **`L_ParkNight` 216 250 Б · `L_FactoryNight` 263 119 Б · `L_TowerNight` 156 333 Б · `L_HomeDawn` 145 245 Б**, все четыре с mtime **29.09 21:06:52** (перезаписаны одним проходом). Прежние `191 663 / 342 988 / 109 063 / 102 542` — retired. 🚧 **«39/39 слотов сняты с `WorldGridMaterial`» НЕ подтверждается.** Единственный редакторный `--real` прогон на диске: `build_round4_logpython.txt:906` `FAIL stage 5 had 3 failures`, `:905` `stage 5: 31/34 meshes repointed`, `:941` `REAL RUN COMPLETE -- 19.9 s, 0 warnings, 4 failures`. Три отказа — **отсутствующая геометрия, а не растительность**: `SM_Tower_Ground` `:871`, `SM_Tower_ShaftShell` `:874`, `SM_Home_Ground` `:886`, каждый `no .uasset found in /Game/Art/Tower or /Game/Art/Home`. Новейший артефакт `_staging\build\level_materials_report.txt` (10:38, **693 строки**, не 838 как написано в §7.7) — **`mode=DRY` PASS с собственной оговоркой `no slot verdict (stages 5/5b need the editor)`**, то есть слотов он не считал вовсе. ⚠ **Но геометрия с тех пор доехала:** `Content\Art\Tower` = **18** `.uasset`, `Content\Art\Home` = **20**. Импортируйте оставшееся и перезапустите `--real`, прежде чем считать это сделанным |
+> | **PIE** | ✅ **запускался, и ночь отыграна целиком — три раза**, и все три раза в выживших файлах. ① 28.09 10:22: `night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.004 elapsed_s=360.214` — `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3373` (**перепроверено 30.09, строка на месте, файл 10 424 строки**). ② 29.09 21:18: `night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.003 elapsed_s=360.202 event=OnNightSurvived` — **`NightWithGrandpa-backup-2026.09.29-16.24.46.log:4363`** (**перепроверено 30.09, файл 4 545 строк**). ③ третий прогон README прежде цитировал как «в живом логе, `:3855-3861` / `:3967`» — **эти номера мертвы**: живой `NightWithGrandpa.log` сегодня 3 259 строк и открыт `09/29/26 23:48:34`, то есть это уже **другая сессия**. Текст прогона я сохранил, координату — нет: `UNVERIFIED` по номеру, содержимое известно из строк ①②. ⛔ `NightWithGrandpa_2.log` (3 211 строк, сессия `09/29/26 07:55:53`) не содержит ни одного `[GNLog]` и не содержит `night survived` вовсе |
+> | **Сборка** | ✅ **Shipping собран, `Result: Succeeded`.** `Binaries\Win64\GrandpaNight-Win64-Shipping.exe` **180 350 976 Б, 30.09 02:09:47**; лог `_staging\build_shipping9.log` (38 строк, живой на диске): 8 действий, `Link [x64] GrandpaNight-Win64-Shipping.exe`, `Result: Succeeded`, `Total execution time: 46.23 seconds`. Editor-модуль пересобран следом: `UnrealEditor-GrandpaNight.dll` **2 452 480 Б, 30.09 02:14:46**. 🚨 **Это вытесняет ВСЕ прежние цифры DLL, включая написанную выше «2 075 648 Б (29.09 07:39:25)»:** цепочка retired теперь `700 416` / `701 440` → `1 007 616` → `1 946 624` → `2 075 648` → **`2 452 480` (текущая)**. **Доказательства полного LTO на диске нет** — `/GL` есть в `GrandpaNight.Shared.rsp:24`, `/LTCG` в `…GrandpaNight.dll.rsp:14`, но лог сборки их не печатает, а UBT код возврата в лог не пишет. Это `UNVERIFIED` |
+> | **Тесты** | ✅ **68 `Result={Success}` / 0 `Result={Fail}`**, пересчитано 30.09 построчно из `_staging\testrun_pc.log` (3 772 строки, 30.09 02:05:23, `-nullrhi`). Разбивка: **`GNNit` 21 · `GNFarTools` 12 · `GNChase` 10 · `Menu` 9 · `Calibration` 7 · `GNTerminal` 5 · `GNThreat` 4 = 68.** 🚨 **Рендер-тесты под `-nullrhi` не зелёные, а SKIP:** 2 маркера `SKIPPED: this process cannot render (FApp::CanEverRender() is false)` — `Calibration.Widget.RendersThePatch` и `Menu.Widget.RendersPixels` дают `Result={Success}`, ничего не рисуя. **При поднятом RHI они проходят по-настоящему:** `_staging\testrun_render3.log` (`-RenderOffscreen`) — `RendersThePatch` и `RendersPixels` по 1 `Success`, `**** TEST COMPLETE. EXIT CODE: 0 ****`; `_staging\testrun_settings_render.log` — `SettingsRenders` 1 `Success`, `EXIT CODE: 0`. ⚠ Прежнее «52» — retired, и прежняя формулировка «первый чистый прогон» тоже: она считала SKIP за PASS |
+> | **Дефект ИИ** | ⛔ **СТАРЫЙ ВЕРДИКТ ОПРОВЕРГНУТ, и нынешний тоже не «разрыв».** Разбираю по одной строке, потому что прежний был построен на несуществующей строке. **① `cause=both-on-navmesh-but-no-path` не существует ни в одном из 15 логов `Saved\Logs` — 0 совпадений, перепроверено 30.09.** Настоящая строка — **`cause=ok`**, и её 84 вхождения в четырёх бэкапах 29.09. **② Живой прогон, `NightWithGrandpa-backup-2026.09.29-16.24.46.log` (перепроверено 30.09, файл 4 545 строк):** проекция `:3289` `requested=(-2500,1500,115) projected=(-2500,1500,20) standing=(-2500,1500,116) capsule_half_height=96cm moved=1 rung=0 searched_extent=200cm travelled=95cm`; и **30** строк `threat move request … result=RequestSuccessful … threat_nav=on-mesh threat_nav_travel=95cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok` начиная с `:3303` (последняя — `:4354`), с `move=Moving partial=0 walkable=1 floor_normal_z=1.00 capsule_bottom_z=19.3 bottom_vs_mesh=-0.7cm`. **③ Он ХОДИТ:** `_staging\nav_stall_report.txt` — `x range=2197.6cm y range=992.2cm`, `max distance from start=1581cm`, `VERDICT moves_after_lift=YES`. **④ Отчёт, на котором стояло «не двигается», не существует:** файла `_staging\nav_patrol_report.txt` на диске **нет**; реальный `_staging\build\patrol_measurement.txt` **сам объявляет `WORLD DOES NOT TICK` и `INCONCLUSIVE`** — то есть его «0 см» артефакт измерения по его собственному предупреждению. **⑤ Навмеш здоров:** `_staging\nav_island_report.txt` — `on-mesh=10/10` микрохопов, радиальные пробы до 6 000 см `on=Y,path=Y`, `FAILED_DEST … path=Y`. ⚠ **Остаётся `UNVERIFIED`: `L_TowerNight` и `L_HomeDawn` не пекут навмеш вообще** — `DefaultEngine.ini:774-778` фиксирует замер: Park bounds z[20,560] 3 строки бейка, Factory z[10,940] 2 строки, **Tower ноль, Home bounds [0,0,0,0,0,0] ноль**; причина названа и есть: `bForceRebuildOnLoad` (`DefaultEngine.ini:814`), а логгируется пропуск на Verbose, то есть **молча**. **Чинить:** применить `bForceRebuildOnLoad=True` к пакетам Tower/Home и перезапечь, затем `showdebug navigation` в PIE. Размер агента 44/192 тут ни при чём — он запечён (см. §1.2) |
 > | **Что читать дальше** | `BUILD_REPORT.md` — подробное состояние по каждому outcome. Здесь оно **намеренно не дублируется** |
 >
 > ⚠ **Честная оговорка о «играбельны».** `.umap` существует и уровень грузится — это проверено
@@ -207,14 +267,18 @@ UE5 фан-игра: FNAF4-подобный луп выживания (слуш�
 - ✅ **Два импорт-предупреждения фабрики закрыты 27.09, A/B в логе.** (1) Вырожденные основания
   касательных / MikkTSpace: авторский OBJ не содержал `vt` → импортер синтезировал UV0,
   забитый константой `(0,0)`, и Mikk на нём вырождался. Исправлено выдачей настоящих
-  поканжественных UV. **A/B:** v1-меши предупреждали на `log:3406-3570` (26.09 19:54), v2-меши
-  собрались чисто на `log:3899-3939` (27.09 02:59). (2) Предупреждение о нескольких
-  directional lights — гейт `ForwardShadingPriority`. ⚠ **Конкретные новые значения света
-  `UNVERIFIED`** (см. `BUILD_REPORT.md` §0.11.3). Разбор: `Research/fbx_tangent_mikktspace_options.md`.
-- 🚧 **Фабрика теперь СОХРАНЕНА в `Content/` — и это меняет приоритеты.** У `L_FactoryNight`
-  **есть** 41 `StaticMeshActor_0..40` (`log:4155-4212`) и карта записана в `Content/` 27.09 03:07:45
-  (`log:4368`). ~~Но `Content/Art/Factory/` не существует: все 10 авторских фабричных мешей
-  лежат только в `Saved/Autosaves/Game/Art/Factory/`.~~ ✅ **SUPERSEDED 27.09 вечером: папка
+  поканжественных UV. ⚠ **ПРАВКА 2026-09-30: номера `log:3406-3570` и `log:3899-3939` сняты с
+  цитирования** — beyond EOF в текущем живом логе, файл, к которому они относились, не
+  сохранился. Сам A/B-факт (исходный OBJ не содержал `vt`; v1 предупреждал, v2 собран чисто)
+  остаётся верным как **вывод из исходников**, координата — `UNVERIFIED`. (2) Предупреждение о
+  нескольких directional lights — гейт `ForwardShadingPriority`. ⚠ **Конкретные новые значения
+  света `UNVERIFIED`** (см. `BUILD_REPORT.md` §0.11.3). Разбор: `Research/fbx_tangent_mikktspace_options.md`.
+- 🚧 **Фабрика теперь СОХРАНЕНА в `Content/` — и это меняет приоритеты.** 🚨 **ПРАВКА 2026-09-30:
+  `log:4155-4212` (41 `StaticMeshActor_0..40`) и `log:4368` (запись карты) — beyond EOF,
+  `UNVERIFIED`.** Что **перепроверено на диске 30.09:** `L_FactoryNight.umap` существует,
+  **263 119 Б**, mtime 29.09 21:06:52. ~~Но `Content/Art/Factory/` не существует: все 10
+  авторских фабричных мешей лежат только в `Saved/Autosaves/Game/Art/Factory/`.~~
+  ✅ **SUPERSEDED 27.09 вечером: папка
   существует, десять мешей на месте** (§1, инвентарь). **Что осталось: на какую форму указывают
   актёры и есть ли битые ссылки — `UNVERIFIED`,** команда в `BUILD_REPORT.md` §0.13.9 item 2.
   ⚠ «41 актор на 15 реальных мешах, ноль `/Engine/BasicShapes`, ноль v1» — **`UNVERIFIED`**:
@@ -226,8 +290,10 @@ UE5 фан-игра: FNAF4-подобный луп выживания (слуш�
   8 слоёв Деда), каждый семпл посчитан арифметикой, ни одной загрузки и ни одной покупки.
   `Audio/Rendered/` — 4 фолда **7.1 / 5.1 / 2.0 / binaural**, все 48 кГц/16-бит, все **−4.00 dBTP**,
   плюс один 24-битный рендер и три файла `EVIDENCE_…`, которые специально так названы, чтобы
-  два дефекта роутинга REAPER были видны, а не спрятаны. **В `Content/` из этого не импортировано
-  ничего** — в проекте **ноль** аудиоассетов. Подробности и вся честная карта — **§6**.
+  два дефекта роутинга REAPER были видны, а не спрятаны. 🚨 **ПРАВКА 2026-09-30: «в `Content/`
+  из этого не импортировано ничего, в проекте ноль аудиоассетов» — устарело окончательно.**
+  Пересчёт 30.09: `Content\Audio\` = **78** `.uasset` (`SFX` 49 + `Music` 12 + `Reverb` 9 +
+  `MetaSound` 4 + `Attenuation` 4), плюс зеркало `Content\Audio_Lossy\` = 61. Подробности — **§6**.
 - ✅ **44 голосовые линии на диске** (`Audio/Voice/*.wav`, `subtitles.json`) — RU+EN, стримятся
   с диска в `GNVoiceSubsystem` как 48 кГц/16-бит/моно PCM, **файлы никогда не импортируются
   в UE**, поэтому импорт-компессия их не портит.
@@ -244,31 +310,43 @@ UE5 фан-игра: FNAF4-подобный луп выживания (слуш�
   > сходятся, виджет субтитров появлялся во вьюпорте, но **прогон переключения языка
   > в PIE в логах не зафиксирован**. Подробности — §6.6.
 - ✅ **ВСЕ 4 уровня существуют — правка 2026-09-29, это меняет верхний блок §1.3.**
-  Пересчёт каталога `Content/GrandpaNight/Maps/` сегодня: **`L_ParkNight.umap` 191 663 Б** (28.09 12:22),
-  **`L_FactoryNight.umap` 342 988 Б** (28.09 06:16), **`L_TowerNight.umap` 109 063 Б** (29.09 04:14),
-  **`L_HomeDawn.umap` 102 542 Б** (29.09 04:13). Ровно четыре, никаких других.
-  Башня и дом **свежие — им несколько часов**, и это единственные два уровня, у которых
-  есть визуальный смысл проверить.
+  🚨 **ПРАВКА 2026-09-30 (размеры): пересчёт каталога `Content/GrandpaNight/Maps/` сегодня даёт
+  ДРУГИЕ числа, и все прежние выведены из обращения: `L_ParkNight.umap` **216 250 Б**,
+  `L_FactoryNight.umap` **263 119 Б**, `L_TowerNight.umap` **156 333 Б**, `L_HomeDawn.umap`
+  **145 245 Б** — и у всех четырёх mtime **29.09 21:06:52**, то есть перезаписаны одним проходом.
+  Прежние `191 663 / 342 988 / 109 063 / 102 542` — числа 29.09 04:13-12:22, верны были тогда,
+  неверны сейчас.** Ровно четыре, никаких других.
   ⚠ **Что «существует» не означает:** «играбелен» означает здесь «открывается и грузится».
   Полный ночной цикл проигрывался на `L_ParkNight`; Tower и Home **от начала до рассвета
   никто не проходил** — это `UNVERIFIED`.
-  ⚠ **И визуальной подписи у них нет.** Им назначены реальные материалы (39/39 слотов сняты
-  с `WorldGridMaterial`, `_staging/build/level_materials_report.txt`, финальная строка:
-  *«No slot was left on WorldGridMaterial»*), но **ни один кадр Tower или Home после этого
-  не снимался и не смотрелся глазами**. «Материалы назначены» и «выглядит правильно» — это
-  два разных утверждения, и второе здесь не сделано.
+  ⚠ **И визуальной подписи у них нет.** Им назначены материалы — но ⛔ **«39/39 слотов сняты с
+  `WorldGridMaterial`» НЕ подтверждается ни одним прогоном на диске.** Единственный
+  редакторный `--real` прогон (`build_round4_logpython.txt:905-906, :941`) закончился
+  `FAIL stage 5 had 3 failures`, и новейший отчёт `_staging\build\level_materials_report.txt`
+  (10:38, **693 строки**) — `mode=DRY` PASS с собственной оговоркой `no slot verdict (stages
+  5/5b need the editor)`, то есть **он и не считал слоты**. Подробности — §1.3, строка
+  «Уровни», и §7.7. ⚠ **Ни один кадр Tower или Home после назначения не снимался глазами.**
+  «Материалы назначены» и «выглядит правильно» — это два разных утверждения, и второе здесь
+  не сделано.
   Прежняя запись (2 из 4, `L_TowerNight`/`L_HomeDawn` «не существуют как `.umap` вообще»)
-  **больше не верна.** Ниже по тексту её историческая форма оставлена с пометкой, где это
-  было единственное место, где на неё могли опереться. ⚠ Размеры `UNVERIFIED` (нет инструмента метаданных ФС; см. `BUILD_REPORT.md` §9). **Геометрия двух остальных уровней написана, перегенерирована и отревьюена:** **13** `.obj` башни + **18** `.obj` дома = **31 файл** в `_staging/geo/out/`.
-  > ✅ **Инвентарь `Content/` пересчитан 27.09 вечером: 72 `.uasset`, а не 13 и не 62.**
+  **больше не верна** — это ретракция, и она сохраняется как ретракция, а не как тишина.
+  ⚠ Раньше размеры здесь были помечены `UNVERIFIED` «нет инструмента метаданных ФС». **Это
+  больше не так:** `Get-ChildItem` даёт и размер, и mtime, и оба измерены 30.09. **Геометрия
+  двух остальных уровней написана, перегенерирована и отревьюена:** **13** `.obj` башни +
+  **18** `.obj` дома = **31 файл** в `_staging/geo/out/`.
+  > ✅ **Инвентарь `Content/` 🚨 ПЕРЕСЧИТАН 30.09: 306 `.uasset`, а не 72.** Разбивка:
+  > `Art/LevelMats` 26 + `Art/LevelMats/T/<7 наборов>` 27 · **`Art/Home` 20** · **`Art/Tower` 18** ·
+  > **`Audio` 78** (`SFX` 49 + `Music` 12 + `Reverb` 9 + `MetaSound` 4 + `Attenuation` 4) ·
+  > **`Audio_Lossy` 61** (зеркало) · `GN_Character` 21 · `Art/Factory` 11 · `Art/PH_Props` 10 ·
+  > `Art/PH_Industrial` 10 · `Art/AC_*` 15 · `Art/Park` 5 · `Art/Foliage` 1 ·
+  > **`GrandpaNight/Cutscenes` 3**. ⚠ **Утверждение ниже «ноль аудиоассетов» устарело
+  > окончательно — их 78 в `Content\Audio` плюс 61 в зеркале.**
   > `Content/Art/Factory/` **СУЩЕСТВУЕТ** и содержит **10** фабричных мешей
   > (`SM_Factory{Wall,Shelf,Machine,Floor,Column}` в базовой и `_v2` форме) плюс `defaultMat`.
   > **Это закрывает блокер №1 из §9** — тот, который `BUILD_REPORT.md` §0.11.5 называл
-  > «the top item», потому что меши лежали только в `Saved/Autosaves/`. Полная раскладка по
-  > папкам — `BUILD_REPORT.md` §0.13.1. ⚠ **Что осталось открытым:** на какую форму указывают
-  > актёры карты и остались ли в ней ссылки на отсутствующие пакеты — это отдельный вопрос, и
-  > он помечен `UNVERIFIED` там же. **Ноль аудиоассетов при этом не меняется** — все 72 файла
-  > это меши, материалы и текстуры.
+  > «the top item», потому что меши лежали только в `Saved/Autosaves/`. ⚠ **Что осталось
+  > открытым:** на какую форму указывают актёры карты и остались ли в ней ссылки на
+  > отсутствующие пакеты — это отдельный вопрос, и он помечен `UNVERIFIED` там же.
   > ✅ **Поправка 27.09 (закрывает `UNVERIFIED` из предыдущих проходов).** Числа теперь измерены
   > разбором самих `.obj`, а не из stdout генераторов (`_staging/build/GEOMETRY_GAPS.md:33-51`):
   > башня **12 186 → 13 110 три** после перегенерации, дом **1 672 → 4 752 квадра**. Импорт-контракт
@@ -279,18 +357,49 @@ UE5 фан-игра: FNAF4-подобный луп выживания (слуш�
   > ⚠ Но **`BUILD_TOWER_HOME.md` §2 противоречит сам себе** (в таблице сходится 36 558 вершин / 12 186
   > три, в итоговой строке — «15 668 / 8 656»; 8 656 — это дом). Для итога по башне берите
   > `GEOMETRY_GAPS.md:51`.
-- ✅ **DLSS Super Resolution + Ray Reconstruction работают.** Плагин установлен 25.09 из официального пакета UE 5.8 (`2026.09.15_UE5.8_DLSS4.5Plugin_v8.8.0.zip`, SHA256 05830BA4…E76E0A) в `E:\GNight\Plugins\DLSS`; Streamline 2.14.1 / NGX 310.9.1. Бутлог: `NightWithGrandpa.log:543` `Loaded DLSS-SR plugin version 8.8.0-NGX310.9.1`, `:650-654` — пять строк `Set CVar`, `:2813` `DLSS supported DLSS-SR=1 DLSS-RR=1`, `:3643` — фича реально создаётся, `DenoiseMode=DLSSRR`. ⚠ **При `ScreenPercentage 100` плагин честно рапортует `NGXPerfQuality=DLAA(5)`, `ScaleX=ScaleY=1.0` — это DLAA на натуральном разрешении, а НЕ Super Resolution.** Реальный SR включается рендером ниже натурального. Не читай `DLSS-SR=1` как доказательство апскейла.
+- ✅ **DLSS Super Resolution + Ray Reconstruction работают.** Плагин установлен 25.09 из официального пакета UE 5.8 (`2026.09.15_UE5.8_DLSS4.5Plugin_v8.8.0.zip`, SHA256 05830BA4…E76E0A) в `E:\GNight\Plugins\DLSS`; Streamline 2.14.1 / NGX 310.9.1.
+  🚨 **ПРАВКА 2026-09-30: все четыре номера строк, которые этот абзац давал в `NightWithGrandpa.log`
+  (`:543`, `:650-654`, `:2813`, `:3643`), мертвы или указывают на посторонние строки — живой лог
+  сегодня 3 259 строк, открыт `09/29/26 23:48:34`.** Проверено: `:543` = `InternalLoadLibrary:
+  'RivermaxRendering'`, `:2813` = `Registering Toolset DataflowAgent.DataflowAgentToolset`, `:3643`
+  beyond EOF. Заменять их на выдуманные нельзя, поэтому **переношу на выживший файл
+  `Saved\Logs\NightWithGrandpa_2-backup-2026.09.28-11.10.03.log` (10 424 строки, перепроверено
+  30.09 построчно):**
+
+  | Что читалось | Правильная квитанция |
+  |---|---|
+  | `Loaded DLSS-SR plugin version 8.8.0-NGX310.9.1` | `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:543` `LogDLSSBlueprint: Loaded DLSS-SR plugin version 8.8.0-NGX310.9.1` |
+  | пять строк `Set CVar` | там же `:647` `Set CVar [[r.AntiAliasingMethod:4]]` (это TSR как базовый метод; в файле их пять подряд, `:647-651`) |
+  | `DLSS supported DLSS-SR=1 DLSS-RR=1` | там же **`:2871`** `LogDLSS: NVIDIA NGX DLSS supported DLSS-SR=1 DLSS-RR=1` (прежний `:2813` — номер из другой сессии) |
+  | фича реально создаётся | там же **`:3021`** `LogDLSSNGXRHI: Creating NGX DLSS Feature SrcRect=[0x0->1526x548], DestRect=[0x0->1526x548], ScaleX=1.000000, ScaleY=1.000000, NGXDLSSPreset=Default` |
+  | `DenoiseMode=DLSSRR` | там же **`:2857`** `DlssRRAvailable = 1` и **`:2872`** `FDLSSDenoiserWrapper(Active) wrapping ScreenSpaceDenoiser` |
+
+  ⚠ **При `ScreenPercentage 100` плагин честно рапортует `NGXPerfQuality=DLAA(5)`, `ScaleX=ScaleY=1.0` — это DLAA на натуральном разрешении, а НЕ Super Resolution.** `ScaleX=ScaleY=1.000000` видно прямо в строке создания фичи выше. Реальный SR включается рендером ниже натурального. Не читай `DLSS-SR=1` как доказательство апскейла.
   > ⚠ **Правка 2026-09-27 (RETRACTED):** эта строка раньше читалась «❌ **DLSS не работает вообще** … `r.NGX.DLSS.Enable` … **инертные пустышки**», с опорой на строки бутлога `614-616`. **Ошибочно: плагины NVIDIA поставлены 25.09 в 22:49-22:50, а тот бутлог — от 21:35:41, то есть ДО их установки.** Подробности: `Research/docs_truth_consolidation_2026-09-27.md` строки 7-16, `AGENTS.md` §2.6.
 - 🚧 **Path Tracing выключен на старте.** В `[SystemSettings]` стоит `r.PathTracing=False` (`Config/DefaultEngine.ini:243`), и он **побеждает** `r.PathTracing=True` из `[Script/Engine.RendererSettings]`. Лог подтверждает: `Set CVar [[r.PathTracing:0]]`. Старый README утверждал «проверено: r.PathTracing 1» — неверно.
 - ❌ **7.1.4 НЕвозможен, а не «не настроен».** В конфиге `SpatializationPlugin=Resonance Audio` + `bSpatializeAllSources=True` + `ReverbPlugin=Resonance Audio` (`DefaultEngine.ini:28`, `:471`, `:30`). Но `AudioSpeakers.h:5-16` содержит `SPEAKER_Count = 8` и **ни одного верхнего динамика** — 7.1.4 не представимо в принципе, ни через какой плагин. **Это закрытый вопрос, а не открытая задача.** Полный разбор — **§6**.
 - ❌ **HDR-калибровка не проверена и, возможно, непроверяема на этой машине.** Код-часть (`UGNGameUserSettings` + поля `bUseHDRDisplayOutput` / `HDRDisplayOutputNits` / `HDRPaperWhiteNits` в `Saved/Config/WindowsEditor/GameUserSettings.ini`) существует, но `bUseHDRDisplayOutput=False`, калибровка ни разу не запускалась. **См. §5 — оба дисплея этой машины, по моей проверке, не подтверждают HDR.**
-- ❌ **Ни одного катсцены и ни одной погони.** `GDD.md` §11 описывает 3 катсцены (Sequencer) и §12 — 2 погони. Ни одного соответствующего актора/ассета в `Content` нет. Это спецификация, не контент.
+- 🚧 **Катсцены: ассеты ЕСТЬ, привязок НЕТ.** 🚨 **ПРАВКА 2026-09-30 — эта строка была «❌ не
+  существует», и это было неверно.** На диске три level-sequence:
+  `Content\GrandpaNight\Cutscenes\CS_01_Gate.uasset` (17 699 Б), `CS_02_Factory.uasset` (17 842 Б),
+  `CS_03_Dawn.uasset` (17 815 Б) — все 29.09 21:54:51. Их event-дорожки существуют и проверялись
+  отдельно. ⛔ **Но у всех трёх `binding_count 0`** — то есть это последовательности без
+  привязанной камеры, и причина названа и измерена: `camera_binding_id` — это
+  `FMovieSceneObjectBindingID` (**структура**), а скрипт передавал голый `Guid`;
+  `MovieSceneObjectBindingID(guid)` кидает `TypeError`, а `set_editor_property("guid", …)`
+  на дефолтной структуре **молча не срабатывает** (читается обратно
+  `00000000000000000000000000000000`). Полный разбор — `Research/cutscene_binding_rootcause_2026-09-29.md`
+  и `Research/cutscene_camera_binding_2026-09-29.md`. ⚠ **Погони как контента по-прежнему нет** —
+  это отдельный outcome, и «часы игры» из GDD §12 не реализованы.
+  `GDD.md` §11 описывает 3 катсцены (Sequencer) и §12 — 2 погони.
   > **Правка 2026-09-27 (важно для того, кто пойдёт делать):** агентский инструментарий
   > **умеет** создавать level-sequence, камеры, camera-cut секции, transform-ключи и **bool**-ключи,
-  > но **не умеет** event-ключ с payload — и это ограничение движка, а не инструмента.
+  > но **не умеет event-ключ с payload — и это ограничение движка, а не инструмента.**
   > Поддерживаемый путь: `InterpNotify` UPROPERTY → `UMovieScenePropertyNotificationSystem`
   > (вызов `UFUNCTION` без аргументов) + маленький director-актор под тайминги TTS.
-  > `Research/sequencer_event_track_workaround.md:12-18`.
+  > `Research/sequencer_event_track_workaround.md:12-18`. ⚠ **Правка 30.09: event-треки
+  > действительно заводятся (это подтверждено), но объект-биндинг — нет, и объявление
+  > «не умеет event-ключ» теперь неполно: умеет, чинить надо Guid→struct.**
 
 ### 1.1 ⛔ ДЕФЕКТ МАСШТАБА МЕШЕЙ — и записанное правило единиц
 
@@ -342,10 +451,12 @@ tall»*; `Research/park_art_pass_2026-09-26.md:95-96` — *«`SM_Gazebo` | **5.0
 вернул успех — в логе ничего не сказано. **Правило: всегда отправлять полный трансформ.**
 Подробности: `docs/topic/tooling-contracts.md` §2.1.
 **Счётчики актёров — 27 фабричных к scale 1 и 19 парковых к scale 100 — я подтвердить не смог:**
-в текущем бутлоге **нет ни одного** диспатча `set_actor_transform` или `set_properties`, потому что
-**все** MCP-вызовы ушли через `ProgrammaticToolset.execute_tool_script` (`log:3196`, `:3214`,
-`:3255`, `:3289` … `:4214`), а его аргументы в лог не пишутся. Даже если бы счётчики читались в
-логе, их происхождение — операция того же класса, и ущерб она уже нанесла однажды. Закрыть:
+в бутлоге **нет ни одного** диспатча `set_actor_transform` или `set_properties`, потому что
+**все** MCP-вызовы ушли через `ProgrammaticToolset.execute_tool_script`, а его аргументы в лог не
+пишутся. ⚠ **ПРАВКА 2026-09-30: номера `log:3196`, `:3214`, `:3255`, `:3289` … `:4214` сняты с
+цитирования** — beyond EOF в текущем живом логе, `UNVERIFIED`. Сам факт (ноль прямых вызовов)
+остаётся наблюдением без координаты. Даже если бы счётчики читались в логе, их происхождение —
+операция того же класса, и ущерб она уже нанесла однажды. Закрыть:
 перебрать `get_actor_scale3d()` по актёрам в редакторе — команда в `BUILD_REPORT.md` §0.13.2.
 
 ### 1.2 ⛔ `RecastNavMesh` ran at the ENGINE DEFAULT 144 — below the player capsule, on both levels
@@ -407,53 +518,121 @@ tall»*; `Research/park_art_pass_2026-09-26.md:95-96` — *«`SM_Gazebo` | **5.0
 > `showdebug navigation` в PIE.**
 
 ✅ **ПРАВКА 2026-09-29: это `UNVERIFIED` ЗАКРЫТО, и в правильном месте.**
-`Config/DefaultEngine.ini:797-798` несёт `!SupportedAgents=ClearArray` и
-`+SupportedAgents=(Name="Default",…AgentRadius=44.000000,AgentHeight=192.000000,…)`, и
-ботлог это подтверждает. 🚨 **ПОПРАВКА 2026-09-29 (вторая, по имени файла): приведённая ниже
-строка больше НЕ лежит в `NightWithGrandpa_2.log`** — файл ротирован и открывается как
-`09/29/26 07:55:53`. Сегодня эти строки лежат в
-**`Saved\Logs\NightWithGrandpa_2-backup-2026.09.28-11.10.03.log`**, и — по счастливому
-совпадению ротации — **на тех же номерах строк**:
+🚨 **ПРАВКА 2026-09-30 (номера строк): этот абзац называл `DefaultEngine.ini:797-798`, и это
+была ошибка — `:797-798` сегодня комментарий про `bRequiresInitialRebuild`
+(`NavigationData.h:590`), а не значение агента.** Правильные номера, измерены 30.09:
 
-`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:2941`
-`RebuildAll building NavData: Name Default
-class /Script/NavigationSystem.RecastNavMesh **agent radius 44.0**`.
+```
+816: [/Script/NavigationSystem.NavigationSystemV1]
+861: !SupportedAgents=ClearArray
+862: +SupportedAgents=(Name="Default",…AgentRadius=44.000000,AgentHeight=192.000000,
+                       AgentStepHeight=45.000000,NavWalkingSearchHeightScale=0.800000,…)
+```
 
-В сегодняшнем `NightWithGrandpa_2.log` своя запечка есть, на `:2997`, но это **другая
-сессия** (`[2026.09.29-02.56.33:799]`) — не смешивать. Раньше здесь стояло
-`NightWithGrandpa.log:2981`, а потом `NightWithGrandpa_2.log:2941`: **три разных имени за
-сутки, и два из них уже неверны.** Правило остаётся тем же и оно важнее любого конкретного
-имени: **всегда полное имя файла, и Always re-open the file to confirm the line is still in
-it.** Постоянного якоря у лог-файла быть не может — ротация это штатное поведение движка.
-`BUILD_REPORT.md`
-§0.13.9 item 4 **надо вычеркнуть** — он утверждает ровно обратное.
+`NavigationSystemV1` — тот самый раздел, и `ClearArray` обязателен: `UNavigationSystemV1`
+засевает масси одним движковым значением `FallbackAgentRadius=35 / FallbackAgentHeight=144`.
+Дубликат тех же значений лежит в секции `RecastNavMesh` на `DefaultEngine.ini:767-768`
+(`AgentRadius=44` / `AgentHeight=192`) — он там **не решает** и перезаписывается при регистрации
+из `NavigationSystemV1`.
+
+**Запечка — рецепт, перепроверенный 30.09 в двух выживших файлах.** Раньше здесь стоял
+`NightWithGrandpa.log:2981`, потом `NightWithGrandpa_2.log:2941`; **оба мертвы, и второй
+содержит постороннюю строку**: `NightWithGrandpa_2.log:2941` = `LogStreamline:
+FStreamlineCoreModule::StartupModule Enter`. Правильная квитанция сейчас такая —
+`Saved\Logs\NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:2941`:
+
+```
+[2026.09.28-08.59.30:708][  0]LogNavigationDataBuild: Display:    RebuildAll building NavData:
+  Name Default class /Script/NavigationSystem.RecastNavMesh agent radius 44.0.
+```
+
+и вторая, независимая, в самом свежем прогоне PIE —
+`Saved\Logs\NightWithGrandpa-backup-2026.09.29-16.24.46.log:3024` (тот же текст,
+`[2026.09.29-16.10.29:787]`). ⚠ **Обе ссылки — на файлы в `Saved\Logs\`, то есть на
+подвижную территорию:** редактор удаляет бэкапы в середине сессии. Текст строки вставлен
+выше именно поэтому — он и есть настоящая квитанция, а номер её вторичен.
+Правило остаётся: **всегда полное имя файла, и Always re-open the file to confirm the line is
+still in it.** Постоянного якоря у лог-файла быть не может — ротация это штатное поведение
+движка. `BUILD_REPORT.md` §0.13.9 item 4 **надо вычеркнуть** — он утверждает ровно обратное.
 `ClearArray` обязателен: одиночный `+` оставил бы индекс 0 на дефолте 35/144.
 
-⛔ **НО размер агента — не причина текущего сбоя ИИ, и это важно не перепутать.**
-✅ **ПРИЧИНА ТЕПЕРЬ ИЗМЕРЕНА, 29.09 (поздно): РАЗРЫВ НАВМЕША, а не проекция, не покрытие и не
-размер агента.** 🚨 **Ретракция строки `snap_radius=200cm` как квитанции сохраняется** — 0
-совпадений по всем 14 логам; это комментарий `GrandpaNightGameMode.cpp:313-315`. ⛔ **НО
-квитанция существует и просто называется иначе:** живая строка печатает `probe=200cm`
-(`NightWithGrandpa.log:3920`, `:3955`, `:3959`) и `searched_extent=200cm` (`:3907`).
-Прошлый свип вернул 0, потому что искал по **переименованному полю** — ровно тот случай, когда
-`0` значит «я искал не то», а не «этого нет».
+⛔ **НО размер агента — не причина сбоя ИИ, и это важно не перепутать.**
+🚨 **ПРАВКА 2026-09-30, САМАЯ СУЩЕСТВЕННАЯ В ЭТОМ РАЗДЕЛЕ. Прежний текст этого абзаца был
+целиком построен на строке, которой нет.** Он утверждал:
+`NightWithGrandpa.log:3920`, `:3955`, `:3959` печатают
+`cause=both-on-navmesh-but-no-path`, и `:3907` печатает
+`projected=(53,-106,20) moved=1 rung=0 searched_extent=200cm travelled=141cm`.
+**Проверено 30.09: `both-on-navmesh-but-no-path` даёт 0 совпадений во всех 15 логах
+`Saved\Logs`.** Живой `NightWithGrandpa.log` сегодня — 3 259 строк, открыт
+`09/29/26 23:48:34`, и `:3907`/`:3920` в нём **beyound EOF**. Выдумывать замену было бы
+ровно той же ошибкой, только тише.
 
-**Проекция работает:** `:3907` `[GNLog] threat nav projection threat='BP_Threat_C_0'
-requested=(0,0,96) projected=(53,-106,20) moved=1 rung=0 searched_extent=200cm
-travelled=141cm` — `moved=1`, на нулевой ступени 200 см, с первой попытки.
+**Что на самом деле, дословно, в живом прогоне** —
+`NightWithGrandpa-backup-2026.09.29-16.24.46.log:3289`:
 
-**Симптом прежний, описание симптома — нет:** обе погони по-прежнему
-`outcome=Timeout … threatState=Wander`, но `threat=(53,-106,20)`, а не `(0,0,96)` —
-`NightWithGrandpa.log:3942` и `:3956`. Старая сессия 28.09, где он действительно стоял на
-`(0,0,96)`: `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3335` и `:3342`, плюс `:3402`
-`Unable to find RecastNavMesh instance`. 🚨 **Тот же сдвиг имени файла:** `NightWithGrandpa_2.log`
-этих строк больше не содержит — см. врезку выше.
+```
+[2026.09.29-16.12.39:798][384]LogGNLog: [GNLog] threat nav projection threat='BP_Threat_C_0'
+ requested=(-2500,1500,115) projected=(-2500,1500,20) standing=(-2500,1500,116)
+ capsule_half_height=96cm moved=1 rung=0 searched_extent=200cm travelled=95cm
+```
+
+и `:3303` (первая из **30** строк `threat move request`, последняя `:4354`):
+
+```
+[…] LogGNLog: [GNLog] threat move request state=Wander result=RequestSuccessful
+ dest=(-2077,3130,20) dist=1687cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=95cm
+ goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component
+ owns this move move=Moving partial=0 actor=(-2500,1500,115) nav_agent=(-2500,1500,19)
+ nav_mesh=(-2500,1500,20) agent_vs_mesh=0.7cm walkable=1 floor_impact_z=17.1
+ floor_normal_z=1.00 capsule_bottom_z=19.3 bottom_vs_mesh=-0.7cm
+```
+
+**Выводы, которые из этого следуют, и они отменяют прежнюю формулировку целиком:**
+1. `cause=ok`, а не «разрыв». Обе точки на навмеше, путь принимается, `move=Moving`.
+2. Капсула стоит на полигоне: `bottom_vs_mesh=-0.7cm`, `walkable=1`, `floor_normal_z=1.00`.
+   Прежнее «93 см над своим же навмешем, поэтому не падает и не идёт» — **не измерено, опровергнуто**.
+3. `travelled=95cm`, а не 141 — другая сессия, другая точка спавна `(-2500,1500,115)`.
+4. **Он ходит:** `_staging\nav_stall_report.txt` — `x range=2197.6cm y range=992.2cm`,
+   `max distance from start=1581cm`, `VERDICT moves_after_lift=YES`. Это после подъёма на 10 см
+   над полигоном, но фикс уже применён в коде, и строка `move=Moving` это подтверждает.
+5. **Отчёт, на котором стояло «не двигается», не существует:** файла
+   `_staging\nav_patrol_report.txt` на диске **нет**. Реальный
+   `_staging\build\patrol_measurement.txt` **сам объявляет** `WORLD DOES NOT TICK` и
+   `INCONCLUSIVE` и предупреждает: *«Any 'x range = 0' produced that way is an ARTIFACT of the
+   measurement, not evidence about the bug.»* То есть «0 см» — артефакт блокирующего цикла
+   Python, а не поведение ИИ. **Это тот же класс ошибки, что был с яркостью: инструмент
+   измерения, а не мир.**
+
+> **ОСТАВШИЙСЯ ОТКРЫТЫМ ДЕФЕКТ (и он реальный, просто другой): Tower и Home не пекут
+> навмеш вообще.** `Config/DefaultEngine.ini:774-778`, замер от 29.09, четыре уровня:
+> `L_ParkNight` Recast bounds z[20,560] — 3 строки бейка · `L_FactoryNight` z[10,940] — 2
+> строки · **`L_TowerNight` — 0 строк бейка** · **`L_HomeDawn` bounds `[0,0,0,0,0,0]` — 0
+> строк**. Комментарий там же (`:782-783`) формулирует симптом прямо: *«Home never produced a
+> polygon at all, so the antagonist stood inert for the whole night with
+> `no-polygon-within-max-ladder-extent` on every rung of the projection ladder.»* Причина
+> названа и подтверждена движковым источником: у этих двух пакетов свойства
+> `bForceRebuildOnLoad` нет, они наследуют CDO-дефолт `false`, и `bRequiresInitialRebuild`
+> (`NavigationData.h:590`) — не-UPROPERTY поле, которое их не спасает. Фикс уже в конфиге:
+> `bForceRebuildOnLoad=True` на `DefaultEngine.ini:814`. **Осталось применить его к пакетам
+> Tower/Home и перезапечь.** ⛔ И логгируется этот пропуск на **Verbose**, а не Display — то
+> есть **молча**, и это худший вид дефекта.
+> Косвенное подтверждение в живом логе: `NightWithGrandpa-backup-2026.09.29-15.52.03.log:3286-3326`
+> — десять подряд `threat nav projection FAILED (attempt N/10) … reason=no-polygon-within-max-ladder-extent`,
+> затем `:3326` `threat nav projection GAVE UP after 10 attempts over 40.0s. This is a real
+> level fault, not a slow bake: no Recast polygon exists within 1500cm of the spawn.` **В той же
+> сессии, позже, `:3436` — проекция удалась и `moved=1`**, то есть чинится перезапечкой, и
+> чинится она.
 
 ✅ **ПРИЧИНА ТЕПЕРЬ ИЗМЕРЕНА, и это «покрытие или bake» больше НЕ `UNVERIFIED`.**
-Ответ — **bake**. Покрытие доведено до 100 % на всех четырёх уровнях
-(`_staging\round4_nav_logpython.txt:167-171`), и проекция **всё равно** не проходит:
+Ответ — **bake**. ⚠ **ПРАВКА 2026-09-30: таблица ниже сохранена как историческая, и она
+ПРОТИВОРЕЧИТ нынешним измерениям — не потому, что была неверна, а потому, что это другой
+билд в другой день.** `round4_nav_logpython.txt` — 212 строк, mtime **29.09 07:56:18**, то
+есть ему 22 часа, и его собственный `:189-191` предупреждает: *«>>> THIS RUN BAKED OVER
+WHATEVER GEOMETRY WAS ON DISK AT THIS MOMENT. … A bake taken now is stale the moment that lane
+saves.»* Файл существует, номера `:163 :167-171` перепроверены 30.09 и **верны** (это
+стабильный артефакт в `_staging\`, не ротируемый лог) — но **его вывод сегодня опровергнут**:
 
-| уровень | `cov before` | **`cov after`** | проекция на нулевой ступени |
+| уровень | `cov before` | `cov after` | проекция на нулевой ступени (29.09 07:56) |
 |---|---|---|---|
 | `L_ParkNight` | 100.0 % | **100.0 %** | **0/44** |
 | `L_FactoryNight` | 43.3 % | **100.0 %** | **0/93** |
@@ -461,9 +640,11 @@ travelled=141cm` — `moved=1`, на нулевой ступени 200 см, с 
 | `L_HomeDawn` | 100.0 % | **100.0 %** | **0/25** |
 
 `:163` формулирует прямо: `The navmesh is still empty under the geometry, so the fix did not
-take.` **Итог одной строкой: навмеш покрыт на 100 % и пуст.** Агент совпадает с капсулой
-(`GNThreat.cpp:44`), `NavMeshBoundsVolume` есть во всех четырёх `.umap` — значит дело не в числе
-и не в отсутствии бокса.
+take.` ⚠ **А 29.09 в 20:44–21:18, в шести часах бейка позже, `NightWithGrandpa-backup-2026.09.29-16.24.46.log`
+даёт обратное:** `L_ParkNight`, проекция `moved=1`, 30 успешных `threat move request` с
+`cause=ok`, полная ночь до рассвета. **Park и Factory пекут и работают; Tower и Home — нет
+(§1.2).** Поэтому «навмеш покрыт на 100 % и пуст» верно **только про 29.09 07:56** и не
+переносится ни на Park, ни на Factory сегодня.
 
 ⚠ **Два отдельных дефекта остаются, и ни один не закрыт:**
 1. **`RuntimeGeneration` не встаёт ни на одном уровне** — читается обратно
@@ -494,15 +675,17 @@ r35/h190, хотя существуют только для Деда, котор
 ⚠ `NAV_VALIDATION.md` §12 и `level_tower_spec_2026-09-27.md:730` тоже предлагают 35/190 —
 **они не доехали до правильного конфига по той же причине.**
 
-### 1.3 📊 Состояние по каждому outcome — 2026-09-27, честно
+### 1.3 📊 Состояние по каждому outcome — 2026-09-27, сверено 2026-09-30, честно
 
 **Ни один пункт не помечен сделанным без доказательства в таблице.** Отложенное и
 непроверенное — по правилу AUDIT цели **не считается завершённым**. Полная версия с
-блокером для каждого неполного пункта — `BUILD_REPORT.md` §0.13.7.
+блокером для каждого неполного пункта — `BUILD_REPORT.md` §0.13.7. 🚨 **Строки 1, 9, 10, 11,
+12, 13, 16 переписаны 30.09: диск ушёл вперёд, и «не сделано» там, где уже сделано, — такая
+же ложь, как «сделано» там, где нет.**
 
 | # | Outcome | Состояние | Блокер, если не завершено |
 |---|---|---|---|
-| 1 | **4 играбельных уровня** | 🚧 **4 из 4 существуют** (правка 2026-09-29). Башня и дом получили 39/39 реальных материалов, но **визуально не подписаны**, и полный цикл на них не проигрывался | Не «доделать», а проверить: открыть оба, снять кадры, глазами. Геометрия — меньшая половина: дому не хватает зон H1…H7 (`BUILD_TOWER_HOME.md:186`), башне — **61 из 82** проп-актёров из спеки |
+| 1 | **4 играбельных уровня** | 🚧 **4 из 4 существуют и открываются** (216 250 / 263 119 / 156 333 / 145 245 Б, все mtime 29.09 21:06:52). ⛔ **«39/39 реальных материалов» НЕ подтверждено ни одним прогоном** (единственный `--real` прогон — `FAIL stage 5 had 3 failures`; новейший отчёт — `mode=DRY`, `no slot verdict`). **Визуально не подписаны**, полный цикл на Tower/Home не проигрывался | Не «доделать», а проверить: открыть оба, снять кадры, глазами. ⚠ **Плюс реальный технический блокер, которого здесь не было: `L_TowerNight` и `L_HomeDawn` не пекут навмеш вообще** (`DefaultEngine.ini:774-778`) — без этого ночь на них не отыграть в принципе. Геометрия — меньшая половина: дому не хватает зон H1…H7 (`BUILD_TOWER_HOME.md:186`), башне — **61 из 82** проп-актёров из спеки |
 | 2 | **Парк не грейбокс** | 🚧 **Сильно продвинут, вердикт всё ещё `UNVERIFIED`** | Арт лёг на диск: 5 мешей парка, 20 пропов Poly Haven, 3 набора материалов ambientCG, материал земли наложен, масштаб починен. **Но единственный артефакт, который это доказывал — скриншот `park_native.png` от 26.09 — устарел на 20 часов и предшествует всем этим правкам**, а `Research/.actors_raw.txt` датирован **15.09**, на 12 дней раньше последнего сохранения. Закрыть: `list_actors` через MCP `:8000` после свежего сохранения, либо открыть глазами `park_scale100.png` и `park_D_sky.png`. **До этого ни «грейбокс», ни «не грейбокс» не цитировать** |
 | 3 | **Небо парка** | ⏳ **`UNVERIFIED`** — «чисто чёрное небо» я подтвердить не смог | Ближайшее, что есть, — измерение от 26.09, и оно про экспозицию, а не про небо: ⚠ **ПРАВКА 2026-09-28 — ЭТО АРТЕФАКТ ИЗМЕРЕНИЯ, А НЕ ДЕФЕКТ.** `r.DefaultFeature.AutoExposure` включён, `PostProcessVolume_0` — `bUnbound` и не переопределяет ничего тонального, а `CaptureViewport` рендерит **один кадр ДО того, как глаз адаптируется**. Замерено: авторские 7 люкс после «успокоения» и boosted 15 люкс после «успокоения» **визуально неотличимы** (2 336 564 Б против 2 393 672 Б) — **освещение парка никогда не было сломано**. Правило и таблица A/B: `Research/CAPTURE_EXPOSURE_ARTIFACT.md`. Кадр надо снимать **после** устоявшейся экспозиции (спит ≥10 с или 3+ снимка подряд, читать **последний**). `DAWN_LIGHTING.md:313` показывает, что на доме **отсутствующий `SkyAtmosphere` сам был багом**, который нашли и починили — тот же класс дефекта на парке не исключён |
 | 4 | **Интерьер фабрики** | ⏳ **`UNVERIFIED`** — «~95 % чёрного» я подтвердить не смог. ⚠ **ПРАВКА 2026-09-28: тот же артефакт экспозиции** — `CAPTURE_EXPOSURE_ARTIFACT.md` прямо называет «~95% black» одним из четырёх утверждений, которые он аннулирует. Не переносить это число ни в один документ | Кадр **после** устоявшейся экспозиции. ⚠ **И отдельно — вопрос, который эта правка НЕ закрывает.** Сообщение о «щели пола» **опровергнуто измерением**: пол = `StaticMeshActor_10`, `/Engine/BasicShapes/Plane`, actor scale `(120,120,1)`, базовый меш Plane — **100×100 см, то есть ±50**, а не ±100; 100 × 120 = **12 000 см, пол покрывает ±6 000** и **точно сходится** с четырьмя стенами на `±6 000` (`CLAIMS_LEDGER.md:1891-1906`). **НО запись `BUILD_REPORT.md` §0.8 остаётся на месте и открыта — две записи не были согласованы.** Противоречие зафиксировано, а не угадано: `docs/topic/known-false-claims.md` §13 |
@@ -510,16 +693,16 @@ r35/h190, хотя существуют только для Деда, котор
 | 6 | **Капюшон драпируется** | ❌ **Капюшон — ЗАМКНУТАЯ ОБОЛОЧКА и не может быть драпирующим паттерном.** Замерено на графе смежности граней: у капюшона **12 744 грани / 6 372 вершины / 0.4066 м² и — 0 граничных рёбер.** У закрытого купола нет свободного края, то есть **вешать нечего**. Он также **не делит вершины с плащом**: все 840 граничных рёбер принадлежат плащу (824) и 14-треугольному сироте (16) | Геометрию менять, а не настройки: `chaos_cloth_setup_spec` исходит из висящего листа. Плюс `GN_Cloth` всё ещё `BLEND_Opaque` вместо `BLEND_Masked` + Two Sided, и плагин `ChaosClothAssetDataflowNodes` отсутствует. ⚠ `HOOD_FIX.md` читал те же 0 граничных рёбер как **хорошую** новость — «это доказало, что вершина не дыра». **Оба прочтения верны и они противоречат друг другу**; шов надо резать до того, как что-то начнёт считаться |
 | 7 | **44 голосовые линии шипятся** | 🟡 **Для друзей — да, с атрибуцией. Для продажи — нет.** ⚠ **ПРАВКА 2026-09-28: владелец объявил проект «для друзей, не коммерческий релиз»** (2026-09-28). **Смена ворот, а не смена лицензии.** | **Голос — CPML, non-commercial**, и CPML **запрещает коммерческое использование**, включая выручку. Фолбэк `silero_backup\` — **CC BY-NC-SA 4.0**: тоже non-commercial, плюс **атрибуция и share-alike** (лицензия требует, чтобы каждый, кто получил копию вывода, получил и эти условия). **Обе лицензии прямо разрешают некоммерческое распространение.** Но **4 трека Sangam остаются `NO`** (коммерческий альбом, правило «покупки запрещены», и **репозиторий общий — в него они не должны попасть**), а `antag.png` — **не лицензионный вопрос вовсе**. Полный разбор: `docs/topic/licensing-and-provenance.md` §0 |
 | 8 | **Провенанс `antag.png`** | ❌ **Блокер релиза, не сноска.** Фотография узнаваемого частного лица без атрибуции, 1080×1080 | **LO должен назвать происхождение и основание использования.** Своё / сгенерировано / снято с согласием — три разных ответа с тремя разными обязательствами. **Лицо нельзя шипить ни в какой форме** (§7.4) |
-| 9 | **C++ собирается зелёным** | ✅ `Result: Succeeded`, **27.67 с**, 5 действий, **DLL 2 075 648 Б (29.09 07:39:25)** (`editor_lane_build_2026-09-29.txt:15,19-25,30-31`; размер измерен). 🚨 Прежние `29.98 с` / 4 действия / `1 946 624 Б (29.09 03:37)` и `1 007 616` — **retired**, как и `700 416`/`701 440` | ⚠ **Доказательства полного LTO нет** — флаги `/GL` и `/LTCG` есть в rsp-файлах, но лог их не печатает и кода возврата не пишет. Это `UNVERIFIED` |
-| 10 | **Управление забиндинено** | ✅ **7 actions, 10 `BindAction`, проверено по исходнику 29.09** — §3, с верными номерами строк | Осталась непроверенной только доставка синтетических клавиш в PIE-вьюпорт |
-| 11 | **Аудио в `Content/`** | ✅ **61 аудиоассет** — `Content/Audio/SFX/` 49 + `Content/Audio/Music/` 12 (плюс зеркало `Content/Audio_Lossy/` 61). Директор в PIE: `registry=61 clips` | — |
+| 9 | **C++ собирается зелёным** | ✅ **`Result: Succeeded` и в Development, и в SHIPPING.** Shipping: `Binaries\Win64\GrandpaNight-Win64-Shipping.exe` **180 350 976 Б, 30.09 02:09:47**, лог `_staging\build_shipping9.log` — 8 действий, `Link [x64] GrandpaNight-Win64-Shipping.exe`, 46.23 с. Editor DLL **2 452 480 Б, 30.09 02:14:46** | ⚠ **Доказательства полного LTO нет** — флаги `/GL` и `/LTCG` есть в rsp-файлах, но лог их не печатает и кода возврата не пишет. Это `UNVERIFIED`. 🚨 **Все прежние размеры DLL retired:** `700 416` / `701 440` → `1 007 616` → `1 946 624` → `2 075 648` → **`2 452 480`** |
+| 10 | **Управление забиндинено** | 🚧 **Бины есть, но ПРОВЕРЕНО 8 из 11.** 🚨 **ПРАВКА 2026-09-30: `GNCharacter.cpp` вырос 30.09, и все номера строк в §3 сдвинулись.** Сейчас: `InitializeInputBootstrap()` вызывается на **`:131`**, `CreateDefaultSubobject<UInputMappingContext>("GNRuntimeIMC")` на **`:172`**, **8** actions на `:181-187`, раскладка клавиш `:189-215`, `AddMappingContext` в `BeginPlay` на **`:243`**, `SetupPlayerInputComponent` на **`:627`**, **11** `BindAction` на **`:633-645`**. Прежние «7 actions / 10 `BindAction` / `:613` / `:619-628`» — retired | 🚨 **Появилось 8-е действие `GNIA_Menu` (`Esc`, `MapKey` `:215`, `BindAction` `:645`, `HandleMenuToggle`), которого в §3 не было вообще** — клавиша добавлена, строка в таблице отсутствует. Осталась непроверенной доставка синтетических клавиш в PIE-вьюпорт |
+| 11 | **Аудио в `Content/`** | ✅ **`Content/Audio/` = 78 аудиоассетов**, пересчитано 30.09: `SFX` 49 + `Music` 12 + `Reverb` 9 + `MetaSound` 4 + `Attenuation` 4; зеркало `Content/Audio_Lossy/` — 61. Директор в PIE: `registry=61 clips` (это реестр **клипов**, не ассетов) | — |
 | 18 | **Голос: 44 линии воспроизводятся** | 🚧 **Пакет на диске и на пути воспроизведения — VoxCPM2, Apache-2.0**; 44/44 совпадают с `subtitles.json`, расхождений длительностей **ноль** | ⚠ **Переключатель языка RU/EN в движке `UNVERIFIED`** — прогон в PIE в логах не зафиксирован |
 | 12 | **PhysicsAsset** | ❌ **2 тела** (`pelvis`, `spine_03`, оба `KSphylElem`) на 24 кости | И 11 идеальных тел не остановят игрока: `CharacterMesh` = `QueryOnly`, `Pawn` игнорирует `Pawn`. Нужен профиль `GN_Endoskeleton` — правка `Config/` |
-| 13 | **Меню настроек** | ❌ **Не сделано.** Ни одного UMG-виджета | Одна запись класса **молча отбрасывается**: `r.Lumen.HardwareRayTracing.LightingMode` закреплён на `0x04` в `DefaultEngine.ini:128`, а меню пишет на `0x03` (`log:2526`). Итог по тумблерам: **14 WORKS / 1 SILENTLY IGNORED / 4 NOT IMPLEMENTED** |
+| 13 | **Меню: главное и настроек** | 🚧 **ГЛАВНОЕ МЕНЮ И ЭКРАН HDR-КАЛИБРОВКИ СОБРАНЫ В C++ И ОТРЕНДЕРЕНЫ.** 🚨 **ПРАВКА 2026-09-30: «❌ Не сделано, ни одного UMG-виджета» было устаревшим на сутки.** На диске: `GNMenuWidget.cpp/.h` (27 491 Б), `GNMenuSystem.cpp/.h` (61 935 Б), `GNMenuPlayerController.cpp/.h`, `GNNitCalibration.cpp/.h`. Тестов — **16** в группах `NightWithGrandpa.Menu` (9: `LaysOutTheCanvas`, `MainAndPausePagesHaveTheirRows`, `RendersPixels`, `RowCarriesItsOwnAction`, `SettingsRowsCarryValues`, `TextComesFromTheEnums`, `LaysOutTheCanvas`, + `Menu.Gate.*` 3) и `NightWithGrandpa.Calibration.Widget` (7, включая `RendersThePatch`), все `Result={Success}` в `_staging\testrun_pc.log`. **Три PNG получены и лежат на диске:** `Saved\shots\gn_menu_main.png` (27 976 Б), `Saved\shots\gn_settings.png` (21 520 Б), `Saved\shots\gn_calib_screen.png` (56 091 Б); первые двое продублированы в `Research\evidence\` для цитирования. Квитанция из лога: `gn_menu_main: 921600 opaque of 921600 px (100.0%), 4309 white`, `settings: 921600 opaque (100.0%), 3107 light pixels`, `calibration: 921600 opaque of 921600 px (100.0%), 130901 WHITE (14.2%). A 420x300 patch in 1280x720 is 13.7%` | ⚠ **Одна строка класса всё ещё молча отбрасывается, но причина сменилась:** `r.Lumen.HardwareRayTracing.LightingMode` **больше не закреплён в ini** — поиск по всем шести `Config\*.ini` даёт только комментарии, включая пометку об удалении на `DefaultEngine.ini:134`. То есть запись `0x03` от класса теперь должна проходить, и это **не проверено живьём** — `UNVERIFIED`. Итог по тумблерам **14 WORKS / 1 SILENTLY IGNORED / 4 NOT IMPLEMENTED** стоит пересчитать заново. ⚠ И `SkipResolutionLevel`-class ловушка остаётся: `r.Shadow.Virtual.ResolutionLevel=2` на `DefaultEngine.ini:408` — мёртвая строка |
 | 14 | **RT на RTX 3070** | ✅ **Жив**, но три cvar, которые старые доки называли мёртвыми, **на самом деле выключены на старте по умолчанию**, а не включены: VSM, RT-тени и MegaLights имеют C++-дефолт `0`, и их ini-строки убраны 26.09 | ⚠ **Бокс загружается на `sg.*@3` — пресете High/Ultra, — а не на Reference `@2`**, который заявляет device profile. Значит **ни одно измерение frame time на нём нельзя приписать Reference-тиру** |
-| 15 | **Два GPU-краша диагностированы** | ⏳ **Всё ещё нет, и теперь это дешевле.** Оба — `DEVICE_HUNG` (`-2005270522` = `0x887A0006`), сняты **с Aftermath, но без DRED** — именно поэтому нет breadcrumbs. Декодер, которого считали отсутствующим 11 дней, **установлен** | **Две команды, две минуты, без запуска движка и без правки конфига** — `BUILD_REPORT.md` §0.13.9 item 1 |
-| 16 | **Катсцены / погони** | ❌ **Не существует.** Ни level-sequence, ни камеры, ни director-актора | Инструментарий **не умеет** event-ключ с payload — это ограничение движка, не инструмента |
-| 17 | **HDR-ниты откалиброваны** | ❌ **Ни разу не запускалось** и некалибруемо на этой машине | Два дисплея, ни один не подтверждён как HDR, WMI отдал `NO DESCRIPTOR` на обоих (§5) |
+| 15 | **Два GPU-краша диагностированы** | ⏳ **Всё ещё нет, и теперь это дешевле.** Оба — `GPUCrash`, `GPUCrash.D3DDeviceRemovedReason` = `-2005270522` (= `0x887A0006` как unsigned 32-bit, то есть `DEVICE_HUNG`), сняты **с Aftermath, но без DRED** — `RHI.Aftermath=true`, `RHI.DRED=false`, `RHI.DREDHasBreadcrumbData=false`. ⚠ **ПРАВКА 2026-09-30: прежнее «именно поэтому нет breadcrumbs» НЕВЕРНО — breadcrumbs в обоих контекстах ЕСТЬ, длинные, покадровые.** Отсутствует не разметка пассивки, а **аллокационная история**. Декодер, который считали отсутствующим 11 дней, **установлен** | **Две команды, две минуты, без запуска движка и без правки конфига** — `BUILD_REPORT.md` §0.13.9 item 1. ⚠ **И инвентарь крашей вырос: 36 бандлов, а не 7** (17 `Ensure`, 12 `Crash`, 5 `Assert`, 2 `GPUCrash`); самый свежий — `Assert` 29.09 22:19 из `Engine/Private/Leve…` |
+| 16 | **Катсцены / погони** | 🚧 **Три level-sequence СУЩЕСТВУЮТ: `CS_01_Gate`, `CS_02_Factory`, `CS_03_Dawn`** в `Content/GrandpaNight/Cutscenes\` (17 699 / 17 842 / 17 815 Б, 29.09 21:54:51), event-дорожки заведены. ⛔ **Но `binding_count 0` у всех трёх** — камера не привязана: `camera_binding_id` требует `FMovieSceneObjectBindingID`, скрипт передавал голый `Guid`, и все обходы либо кидают `TypeError`, либо молча не срабатывают. **Погони по-прежнему не существуют** | Чинить привязку: `add_spawnable_from_class` возвращает handle, но binding не создаётся и `.uasset` побайтово не меняется. Разбор — `Research/cutscene_binding_rootcause_2026-09-29.md` |
+| 17 | **HDR-ниты откалиброваны** | 🚧 **Экран калибровки построен в C++ (`GNNitCalibration`, 7 тестов, `gn_calib_screen.png` отрендерен), но ниты ни разу не откалиброваны** | Два дисплея, ни один не подтверждён как HDR, WMI отдал `NO DESCRIPTOR` на обоих (§5). Экран есть — показать его нечем |
 
 > ⚠ **Правило Objective-AUDIT, применённое буквально: любой отложенный или непроверенный пункт
 > НЕ считается завершённым.** Реестр на этот проход — **9 пунктов**, `BUILD_REPORT.md` §0.13.9;
@@ -533,9 +716,9 @@ log-ссылками — `BUILD_REPORT.md` §0.13.4.
 | # | Контракт | Почему это дорого |
 |---|---|---|
 | **1** | **`set_properties`: `values` — это JSON-**строка**, а не объект; и вызов **«всё или ничего»** | Объект принимается формой и молча игнорируется, либо падает далеко от места вызова. Симптом читается как «свойство не изменилось» — неотличимо от read-only свойства. **Частичный батч применяется целиком или отбрасывается целиком**, поэтому одна плохая запись молча валит остальные 26 |
-| **2** | **Массивы мнутся на прямых вызовах; нужен программный тулсет** | Подтверждено формой лога: **абсолютно все** MCP-диспатчи в `NightWithGrandpa.log` ушли через `editor_toolset.toolsets.programmatic.ProgrammaticToolset.execute_tool_script` (`log:3196`, `:3214`, `:3255`, `:3289` … `:4214`) плюс два `get_execution_environment` на `:3191` и `:3837`. **Ноль прямых `ActorTools.*`.** Пользуйся тулсетом, не борись с маршалингом |
+| **2** | **Массивы мнутся на прямых вызовах; нужен программный тулсет** | Подтверждено формой лога: MCP-диспатчи шли через `editor_toolset.toolsets.programmatic.ProgrammaticToolset.execute_tool_script` плюс `get_execution_environment`. **Ноль прямых `ActorTools.*`.** ⚠ **ПРАВКА 2026-09-30: номера строк `log:3196`, `:3214`, `:3255`, `:3289` … `:4214`, `:3191`, `:3837` сняты с цитирования** — живой `NightWithGrandpa.log` сегодня 3 259 строк (открыт `09/29/26 23:48:34`), `:4214` и `:3837` **beyond EOF**, а `:3196` = `LogSourceControl: Uncontrolled asset discovery finished…`. Факт «всё через тулсет» остаётся верным как **наблюдение без координаты**; конкретные номера — `UNVERIFIED`. Пользуйся тулсетом, не борись с маршалингом |
 | **3** | **`CaptureViewport` требует все шесть ключей `annotations`** | Частичный объект валит схему, а вернувшийся кадр — **не тот**, который запрашивали. `GAMEPLAY_LOOP.md:895`: *требует* и `captureTransform`, и `annotations`; зануляй аннотации для чистого кадра; разбирай `content[0].text` как JSON → `returnValue.image.data` |
-| **4** | **Свойства света живят на КОМПОНЕНТЕ, а не на акторе** | У `DirectionalLight_0` нет `Intensity`; у `DirectionalLightComponent_0` есть. `log:3305`, `:3308`, `:3311` — чтение на уровне актора падает ровно на этом классе свойств |
+| **4** | **Свойства света живят на КОМПОНЕНТЕ, а не на акторе** | У `DirectionalLight_0` нет `Intensity`; у `DirectionalLightComponent_0` есть. ⚠ Номера `log:3305`, `:3308`, `:3311` — **beyond EOF в текущем живом логе**, `UNVERIFIED`; сам факт (чтение на уровне актора падает на этом классе свойств) остаётся верным |
 | **5** | **Оба `PostProcessVolume` — `bUnbound`, размер кисти нерелевантен** | Инстинкт — изменить кисть; флаг применяет объём везде, и размер тут отвлекающий. **Тронув кисть, ты ничего не меняешь, но выглядишь так, будто изменил** |
 
 > ### ⛔ `set_actor_transform` — ОМУЩЕННЫЕ ПОЛЯ ЭТО IDENTITY, А НЕ «НЕ МЕНЯТЬ»
@@ -563,15 +746,20 @@ log-ссылками — `BUILD_REPORT.md` §0.13.4.
 > использовать настоящее внешнее имя мира.** Чтение `/Game/GrandpaNight/Maps/L_ParkNight.
 > PersistentLevel.StaticMeshActor_8` возвращает, **для каждого актора уровня**,
 > `Не удалось найти объект 'Object /Game/GrandpaNight/Maps/L_ParkNight.PersistentLevel'` и
-> `… is not valid Actor for property 'actor'` — `log:3847`…`log:4147`, ~60 подряд, включая
-> `RecastNavMesh-Default` (`:3921`) и `NavMeshBoundsVolume_0` (`:3916`). **Инструмент отдаёт
-> `null`, а не ошибку.** Рабочая форма — PIE-шная из §0.9: `…UEDPIE_0_L_ParkNight…GNCharacter_0`.
+> `… is not valid Actor for property 'actor'`. **Инструмент отдаёт `null`, а не ошибку.**
+> Рабочая форма — PIE-шная из §0.9: `…UEDPIE_0_L_ParkNight…GNCharacter_0`.
 > **Партия, которая «прошла» с null'ами, не прошла** — и если через этот путь собираются писать
 > 19 или 27 масштабов, проверь возврат **первого** вызова до партии.
+> ⚠ **ПРАВКА 2026-09-30: номера `log:3847`…`log:4147`, `:3921`, `:3916` сняты с цитирования** —
+> они в текущем живом `NightWithGrandpa.log` (3 259 строк) **beyond EOF**. Симптом и рабочая
+> форма остаются; координата `UNVERIFIED`. Плюс ⚠ **прогон `patrol_measurement.txt` в этом же
+> классе ошибки:** 240 сэмплов, все `err_ctrl: "no controller"`, все три диапазона ровно 0.0 —
+> потому что скрипт блокирует мир и `FApp` не тикает. **Инструмент измерения, который
+> возвращает «враг стоит», может просто ничего не измерять.**
 
 ### Скрытая ловушка, о которой надо знать
 
-`Saved/Config/WindowsEditor/GameUserSettings.ini` содержит `AAMode=DLSSQuality`, а `GNGameUserSettings.h:117` по умолчанию ставит `EGN_AAMode::DLSSQuality`. **Правка 2026-09-27:** это значение теперь **не выдумывает фичу, но и не даёт апскейла, пока не попросят** — DLSS включается как модульный фичер поверх TSR и только при рендере ниже натурального разрешения (см. §1, `log:3643` `NGXPerfQuality=DLAA(5)` при `ScreenPercentage 100`). ⚠ Проверить при реализации меню (todo #3), что строка соответствует `r.TemporalAA.Upscaler=1` (`DefaultEngine.ini:345-347`): иначе DLSS не возьмёт слот апскейлера. То же касается `bRayReconstruction=True`. ~~«Это значение сейчас не делает ничего (плагина нет)»~~ — **RETRACTED**, плагин есть.
+`Saved/Config/WindowsEditor/GameUserSettings.ini` содержит `AAMode=DLSSQuality`, а `GNGameUserSettings.h` по умолчанию ставит `EGN_AAMode::DLSSQuality` (⚠ прежняя ссылка `:117` — `UNVERIFIED`, файл правили 29.09 15:53). **Правка 2026-09-27:** это значение **не выдумывает фичу, но и не даёт апскейла, пока не попросят** — DLSS включается как модульный фичер поверх TSR и только при рендере ниже натурального разрешения. **Квитанция вместо мёртвой `log:3643`:** `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3021` `Creating NGX DLSS Feature SrcRect=[0x0->1526x548], DestRect=[0x0->1526x548], ScaleX=1.000000, ScaleY=1.000000, NGXDLSSPreset=Default` — то есть при `ScreenPercentage 100` (`DefaultEngine.ini:274`) апскейла нет, рендер идёт в натуральном разрешении. ⚠ Проверить, что строка соответствует `r.TemporalAA.Upscaler=1` (обоснование — комментарий `DefaultEngine.ini:410-414`: *«r.TemporalAA.Upscaler=1 is what lets the DLSS plugin take the upscaling slot … Writing 0 there would switch DLSS OFF»*): иначе DLSS не возьмёт слот апскейлера. То же касается `bRayReconstruction=True`. ~~«Это значение сейчас не делает ничего (плагина нет)»~~ — **RETRACTED**, плагин есть.
 
 > ### ⛔ Итог-3, честно для игрока: строка DLSS в меню **не может** перебить `ini`
 >
@@ -579,13 +767,16 @@ log-ссылками — `BUILD_REPORT.md` §0.13.4.
 >
 > | Кто пишет cvar | Приоритет | Что это значит |
 > |---|---|---|
-> | `r.NGX.DLSS.Preset=12` в `Config/DefaultEngine.ini:370` | **`[SystemSettings]` → `ECVF_SetBySystemSettingsIni` = 0x05** | **сильнее** всего, что может сделать меню |
+> | `r.NGX.DLSS.Preset=12` 🚨 **в `Config/DefaultEngine.ini:495`**, не `:370` — `:370` сегодня `r.PSOPrecache.ProxyCreationStrategy=1` | **`[SystemSettings]` → `ECVF_SetBySystemSettingsIni` = 0x05** | **сильнее** всего, что может сделать меню |
 > | `UGNGameUserSettings` через `SetGNCVarInt` | `ECVF_SetByGameSetting` = **0x03** | проигрывает и молча уступает |
 > | `UGNUIStatics::SetSpatializationEnabled` | 0x03 — тот же класс записи | по той же причине |
 >
-> Механизм — не догадка, а замечание в самом ini: `DefaultEngine.ini:333-339` прямо говорит, что
-> значение в `[SystemSettings]` (0x05) **сильнее** записи из кода на `SetByGameSetting` (0x03), и что
-> «отказ фиксируется на VERBOSE — то есть **никак**» (`ConsoleManager.cpp:293-297`).
+> Механизм — не догадка, а замечание в самом ini: `DefaultEngine.ini:144-148` прямо говорит
+> (`ECVF_SetByGameSetting = 0x03000000`, `ECVF_SetByProjectSetting = 0x04000000`, и
+> `ConsoleManager.cpp:275-280` `bool bRet = NewPri >= OldPri;   <- '>=', so an equal priority
+> wins`), что значение в `[SystemSettings]` (0x05) **сильнее** записи из кода на
+> `SetByGameSetting` (0x03), и что «отказ фиксируется на VERBOSE — то есть **никак**»
+> (`ConsoleManager.cpp:293-297`).
 >
 > **Что это значит для игрока, словами для UI:** выбор «DLSS» в меню **не сработает**, пока
 > `r.NGX.DLSS.Preset` стоит в `ini` на preset L (12) — строка будет показывать «DLSS», а рендер
@@ -595,13 +786,23 @@ log-ссылками — `BUILD_REPORT.md` §0.13.4.
 > 3. оставить как есть и **не обещать в меню ничего** — что сегодня и происходит.
 >
 > Тот же конфликт уже унёс одну строку: `r.Lumen.HardwareRayTracing` пришлось вынести из `[SystemSettings]`
-> в `DefaultScalability.ini` именно поэтому (`DefaultEngine.ini:333-339`), и `r.RayTracing` /
+> в `DefaultScalability.ini` именно поэтому (комментарий-обоснование —
+> `DefaultEngine.ini:400-405`, ключ `r.PathTracing=False` — на `:407`), и `r.RayTracing` /
 > `r.Nanite.ProjectEnabled` меню не может трогать вообще — они `ECVF_ReadOnly`. Урок общий:
 > **любая cvar, которая должна принадлежать игроку, не должна жить в `[SystemSettings]`.**
 
 ### Стабильность: честная формулировка
 
-В `Saved/Crashes/` лежат **7 реальных краш-бандлов, а не 6** (пересчитано 27.09: `glob Saved/Crashes/*/CrashContext.runtime-xml` → ровно 7), и старый AGENTS.md говорил «крашей не было». Что именно:
+🚨 **ПРАВКА 2026-09-30: инвентарь вырос вчетверо, и «7 бандлов» больше не правда.**
+`Get-ChildItem "E:\GNight\Saved\Crashes\*\CrashContext.runtime-xml"`, пересчитано 30.09:
+**36 бандлов** (17 `Ensure`, 12 `Crash`, 5 `Assert`, 2 `GPUCrash`) против «7» от 27.09.
+Раскладка по типам: `Ensure` — 16 подряд 29.09 13:27-15:38 с одним и тем же
+`Ensure condition failed: false || !HasAnyFlags(RF_ClassDefaultObject)` (это падения на ассетах
+при сохранении, не игровые краши); `Assert` — 5, включая новый **29.09 22:19** из
+`Engine/Private/Leve…`; `Crash` — 12, из них 9 `EXCEPTION_ACCESS_VIOLATION`. Старый AGENTS.md
+говорил «крашей не было» — и это по-прежнему неверно, только меньше, чем на порядок.
+Ниже — историческая таблица 27.09 из 7 бандлов; **новые 29 не сведены в неё, потому что
+сведение требует разбора каждого `ErrorMessage`, а это отдельная работа:**
 
 | Дата/время | `CrashType` | Что |
 |---|---|---|
@@ -613,27 +814,60 @@ log-ссылками — `BUILD_REPORT.md` §0.13.4.
 | 2026-09-15 10:07 | `Ensure` | `InvocationList[ CurFunctionIndex ] != InDelegate` — `ScriptDelegates.h:1551` |
 | **2026-09-26 05:03** | **`Assert`** | **седьмой, новый; единственный после 15.09** |
 
-> ⚠ **Правка 27.09: «6 бандлов» было недосчётом, и седьмой меняет картину.** `…7896A43D…` —
+> ⚠ **Правка 27.09: «6 бандлов» было недосчётом.** `…7896A43D…` —
 > `Assert` от **26.09 05:03**, и в нём `RHI.DRED=true`, тогда как **оба** GPU-дампа сняты
-> **с Aftermath, но без DRED** (`RHI.DREDHasBreadcrumbData=false`) — именно поэтому нет
-> breadcrumbs и истории аллокаций, и причина двух `DEVICE_HUNG` не установлена за 12 дней.
+> **с Aftermath, но без DRED** (`RHI.DRED=false`, `RHI.Aftermath=true`,
+> `RHI.DREDHasBreadcrumbData=false`).
+> 🚨 **ПРАВКА 2026-09-30: часть вывода выше неверна, и я это перепроверил по обоим
+> `CrashContext.runtime-xml` 30.09.** Утверждение «именно поэтому нет breadcrumbs» — **неверно:
+> элемент `<GPUBreadcrumbs>` в обоих контекстах ЕСТЬ и заполнен длинной покадровой разметкой**
+> (в первом — от `{{Frame 7526},A,…` через `RenderGraphExecute - /ViewFamilies`, `LumenSceneUpdate`,
+> `BasePass`, `TemporalSuperResolution`, `PostProcessing` до `{{Frame 7528},N,{{{WorldTick}…}}`;
+> во втором — от `{{Frame 1143},A,…` до `{{Frame 1144},N,{{{SceneRender - ViewFamilies},N}}`).
+> **Чего действительно нет — аллокационной истории** (`RHI.DREDHasBreadcrumbData=false`), и
+> именно она отвечает на вопрос «кто освободил буфер, который GPU использовал». То есть
+> **декодер `.nv-gpudmp` стал информативнее, а не менее**: разметка кадра доступна уже сейчас,
+> из Aftermath-дампа может прийти история выделений. `D3DDeviceRemovedReason` = `-2005270522`
+> в обоих — подтверждено, `0x887A0006` как unsigned 32-bit = `DEVICE_HUNG`.
 > ⚠ **Поправка к более старому утверждению:** «DRED никогда не включался» — **неверно**; верно, что
 > **два дампа, которые решили бы вопрос, сняты до того, как DRED включили**, и что последующая
-> сессия его включила и **не упала**. Полный инвентарь — `Research/rtx_kit_ue58_adoption_map.md:596-605`.
+> сессия его включила и **не упала**. Полный инвентарь на 27.09 —
+> `Research/rtx_kit_ue58_adoption_map.md:596-605`; ⚠ **он теперь устарел по количеству** (7 против 36).
 
-Корректная формулировка: **«стабильно ПОСЛЕ стартовых крашей 14.09»**, а не «крашей не было». 17-часовая сессия в `rt_evidence.md` началась уже после них. Оба GPU-дампа прочитаны как **`DEVICE_HUNG`** (`-2005270522` = `0x887A0006` как unsigned 32-bit), а не как page fault, и **ни один ещё не декодирован** — при этом декодер на диске есть, и это **две команды в две минуты** (§1.3, outcome 15). `Ensure` от 15.09 закрывается гардом `IsAlreadyBound` в `GNThreat.cpp:51-57`, который **скомпилирован 25.09, но ещё не проверен в PIE** (`BUILD_REPORT.md` §1.3).
+Корректная формулировка: **«стабильно ПОСЛЕ стартовых крашей 14.09»**, а не «крашей не было». 17-часовая сессия в `rt_evidence.md` началась уже после них. Оба GPU-дампа прочитаны как **`DEVICE_HUNG`**, а не как page fault, и **ни один ещё не декодирован** — при этом декодер на диске есть, и это **две команды в две минуты** (§1.3, outcome 15). ⚠ `Ensure` от 15.09 закрывается гардом `IsAlreadyBound` в `GNThreat.cpp:51-57`, который **скомпилирован 25.09, но ещё не проверен в PIE** (`BUILD_REPORT.md` §1.3). ⚠ **Новые 16 `Ensure` от 29.09 — другого класса** (`!HasAnyFlags(RF_ClassDefaultObject)` при сохранении ассетов) и **этим гардом не закрываются**; они не разобраны.
 
 ---
 
 ## 2. Запуск и сборка
 
 ```powershell
-# Сборка — единственный рабочий путь: MSVC. Флаг -2022 выбирает VS2022 toolchain.
+# Сборка редактора — единственный рабочий путь: MSVC. Флаг -2022 выбирает VS2022 toolchain.
 & "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\Build.bat" GrandpaNightEditor Win64 Development -Project="E:\GNight\NightWithGrandpa.uproject" -WaitMutex -2022
 
 # Обёртка, которая делает ровно то же (проверена, 5 строк):
 & "E:\GNight\.buildfix\build-msvc.ps1"
+
+# ⛔ РУКИ НЕ ПИСАТЬ, если жив UnrealEditor.exe: держит мьютекс Live Coding, и UBT падает
+# меньше чем за секунду с "Unable to build while Live Coding is active" и НУЛЁМ ошибок
+# компиляции. Готовая обёртка делает всё сама (kill → build → relaunch):
+& "E:\GNight\_staging\rebuild_and_launch.ps1"
 ```
+
+**Shipping-сборка существует и собирается той же командой с другим таргетом:**
+
+```powershell
+& "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\Build.bat" GrandpaNight Win64 Shipping -Project="E:\GNight\NightWithGrandpa.uproject" -WaitMutex -2022
+```
+
+⚠ **Проверено 30.09 — этот путь даёт настоящий исполняемый файл, а не только линковку модуля.**
+`Binaries\Win64\GrandpaNight-Win64-Shipping.exe`, **180 350 976 Б**, mtime **30.09 02:09:47**;
+лог `_staging\build_shipping9.log` (38 строк, живой): `Link [x64]
+GrandpaNight-Win64-Shipping.exe`, `WriteMetadata GrandpaNight-Win64-Shipping.target`, **8
+действий**, `Result: Succeeded`, `Total execution time: 46.23 seconds`. Рядом `.exp` (84 201 Б),
+`.lib` (145 682 Б), `.pdb` (268 414 976 Б), `.target` (123 602 Б). ⛔ **Это НЕ значит, что игра
+играбельна из этого `.exe`:** пакет данных (`Cook`) не проверялся, `GameUserSettingsClassName`
+на `DefaultEngine.ini:731` указывает на класс модуля, а не на скомпилированную игру — это
+`UNVERIFIED`, и проверить его можно только запуском бинарника.
 
 Открыть проект: `E:\GNight\NightWithGrandpa.uproject` в UE 5.8.3. Стартовая и дефолтная карта — `L_ParkNight`. Редактор поднимается с MCP-сервером на `http://127.0.0.1:8000/mcp` при запуске с флагами `-ModelContextProtocolStartServer -ModelContextProtocolPort=8000`.
 
@@ -641,6 +875,12 @@ log-ссылками — `BUILD_REPORT.md` §0.13.4.
 > держит мьютекс Live Coding, и любой UBT-прогон после его запуска падает меньше чем за секунду
 > с `Unable to build while Live Coding is active` и **нулём ошибок компиляции**. Готовая обёртка
 > `_staging/rebuild_and_launch.ps1` делает это сама — пользуйтесь ей, не пишите UBT руками после.
+> **Квитанция, которую нельзя выдумать:** `_staging\build\ubt_full.log` (12 строк, mtime
+> 27.09 14:23:30, файл на диске) — `:7` `Unable to build while Live Coding is active. Exit the
+> editor and game, or press Ctrl+Alt+F11 if iterating on code in the editor or game`, `:9`
+> `Result: Failed (OtherCompilationError)`, `:10` `Total execution time: 0.95 seconds`.
+> ⚠ Это **транзиентный артефакт**: следующий прогон UBT его перезапишет. Текст выше вставлен
+> именно поэтому, а номер — вторичен.
 
 > ### 📏 Единицы и actor scale — одна строка, но проект на этом спотыкался трижды
 >
@@ -666,61 +906,75 @@ log-ссылками — `BUILD_REPORT.md` §0.13.4.
 > «в `DefaultInput.ini` ноль `+ActionMappings`, значит ходить нельзя» держалось на том, что
 > Enhanced Input требует ассеты в `Content/`. Не требует.
 >
-> **Как это работает.** `AGNCharacter` создаёт собственный mapping context и все семь actions
-> **в конструкторе**, а не в `BeginPlay` — `Source/GrandpaNight/Character/GNCharacter.cpp:130`
+> **Как это работает.** `AGNCharacter` создаёт собственный mapping context и все actions
+> **в конструкторе**, а не в `BeginPlay` — `Source/GrandpaNight/Character/GNCharacter.cpp:131`
 > вызывает `InitializeInputBootstrap()`. ⚠ **Путь уточнён 27.09: файл лежит в подпапке
 > `Character\`,** то есть `Source/GrandpaNight/Character/GNCharacter.cpp`, а не
 > `Source/GrandpaNight/GNCharacter.cpp` — агент, который грепает по верхнему уровню `Source\`,
 > его не найдёт. Контракт порядка записан в самом исходнике (`:137-155`):
 > движок вызывает `Constructor → PawnClientRestart → SetupPlayerInputComponent → BeginPlay`, то
 > есть **`BindAction` выполняется раньше `BeginPlay`**. Старая версия создавала actions в
-> `BeginPlay` — все семь биндов регистрировались против `nullptr`, и пешка в PIE была
+> `BeginPlay` — все бинды регистрировались против `nullptr`, и пешка в PIE была
 > неподвижной при полностью корректно настроенном Enhanced Input.
 >
-> - `CreateDefaultSubobject<UInputMappingContext>("GNRuntimeIMC")` — `:171`
-> - 7 × `UInputAction` — `:180-186`
-> - раскладка клавиш — `:188-207`
-> - `AddMappingContext(…, 0)` в `BeginPlay` — `:229` (нужен `LocalPlayer`, поэтому эта половина
+> - `CreateDefaultSubobject<UInputMappingContext>("GNRuntimeIMC")` — **`:172`**
+> - **8** × `UInputAction` — **`:181-187`** (семь игровых + `GNIA_Menu`)
+> - раскладка клавиш — **`:189-215`**
+> - `AddMappingContext(…, 0)` в `BeginPlay` — **`:243`** (нужен `LocalPlayer`, поэтому эта половина
 >   физически не может уехать раньше)
-> - 10 × `BindAction` в `SetupPlayerInputComponent` — **`:619-628`**, сама функция — **`:613`**
+> - **11** × `BindAction` в `SetupPlayerInputComponent` — **`:633-645`**, сама функция — **`:627`**
 >
 > Используется `CreateDefaultSubobject`, а **не** `NewObject`: последний внутри конструктора
 > UObject в 5.8 — hard fatal (`UObjectGlobals.cpp:4880`) и роняет редактор на старте.
 >
-> ⚠ **ПРАВКА 2026-09-29: номера строк в биндах были на ~78 ниже реальных.** Предыдущая версия
-> этого документа давала `:535` и `:541-550`; фактически `SetupPlayerInputComponent` начинается
-> на `:613`, а десять `BindAction` занимают `:619-628`. **Перечитано по файлу в этом проходе.**
-> Номера строк раскладки клавиш (`:171`, `:180-186`, `:188-207`, `:229`) проверены и верны.
-> Историческая правка от 27.09 («на 20 ниже») относилась к другим файлам и здесь неприменима.
+> ⚠ **ПРАВКА 2026-09-30 — ФАЙЛ ВЫРОС, И ПРЕДЫДУЩАЯ «ПРАВКА 2026-09-29» ТЕПЕРЬ ТОЖЕ УСТАРЕЛА.**
+> `GNCharacter.cpp` изменён 30.09 01:48 и теперь содержит **1 687 строк**. Проверено в этой
+> сессии построчно: **8 actions, 11 `MapKey`, 11 `BindAction`**, `SetupPlayerInputComponent` на
+> **`:627`**, не `:613`. Прежняя пара номеров (`:613` / `:619-628`, «10 `BindAction`») — retired,
+> как и ещё более ранняя (`:535` / `:541-550`). **История номеров в этом файле: 27.09 «на 20
+> ниже» → 29.09 «на 78 ниже» → 30.09 «на 14 ниже».** Номер строки в исходнике — такая же
+> подвижная величина, как номер строки в логе, и правило то же самое: **перечитывай файл, а не
+> доверяй прошлому проходу.**
+> ⛔ **И ГЛАВНОЕ: в наборе появился `Esc`.** `MenuAction = MakeAction(TEXT("GNIA_Menu"), …)` на
+> `:214`, `IMC->MapKey(MenuAction, EKeys::Escape)` на `:215`, `BindAction … HandleMenuToggle` на
+> `:645`. Это 8-е действие, 11-й `MapKey` и 11-й `BindAction`, и **его не было ни в одной
+> прежней редакции этого документа**. Комментарий в исходнике (`:210-213`) объясняет зачем:
+> *«It is the one action whose key is not gameplay, and the one that most obviously has to
+> exist - UI_SPEC.md §5 specifies a Pause screen and there was previously no way to reach any
+> menu mid-night at all.»* ⛔ **Ассоциация `EKeys::Escape` есть, `EscapeAction` в DefaultInput.ini
+> нет, и поведение в PIE не проверено — `UNVERIFIED`.**
 
-### Реальные бинды (каждый проверен по строке)
+### Реальные бинды (каждый проверен по строке 2026-09-30)
 
-Все номера строк — `Source/GrandpaNight/Character/GNCharacter.cpp`, файл перечитан 2026-09-29.
+Все номера строк — `Source/GrandpaNight/Character/GNCharacter.cpp`, файл перечитан 2026-09-30
+(1 687 строк, mtime 30.09 01:48:56).
 
 | Клавиша | Действие | Action | `MapKey` | Обработчик | `BindAction` | Событие |
 |---|---|---|---|---|---|---|
-| **W A S D** + **стрелки** | идти (шум!) | `GNIA_Move` (Axis2D) | `:188-194` | `HandleMove` | `:619` | `Triggered` |
-| **Мышь** (2D / X / Y) | смотреть | `GNIA_Look` (Axis2D) | `:195-197` | `HandleLook` | `:620` | `Triggered` |
-| **F** | фонарик | `GNIA_Flashlight` (Boolean) | `:198` | `HandleFlashlight` | `:621` | `Started` |
-| **Ctrl** (зажать) | слушать: замереть, фонарик принудительно гаснет | `GNIA_Listen` (Boolean) | `:199` | `HandleListenStart` / `HandleListenEnd` | `:622` / `:623` | `Started` + `Completed` |
-| **C** | красться (переключатель) | `GNIA_Crouch` (Boolean) | `:200` | `HandleCrouch` | `:624` | `Started` |
-| **Shift** (зажать) | бег — **только в погоне** | `GNIA_Sprint` (Boolean) | `:203` | `HandleSprintStart` / `End` | `:625` / `:626` | `Started` + `Completed` |
-| **Space** | прыжок (отпустить раньше — ниже apex) | `GNIA_Jump` (Boolean) | `:207` | `HandleJumpStart` / `End` | `:627` / `:628` | `Started` + `Completed` |
+| **W A S D** + **стрелки** | идти (шум!) | `GNIA_Move` (Axis2D) | `:193-194` | `HandleMove` | `:633` | `Triggered` |
+| **Мышь** (2D / X / Y) | смотреть | `GNIA_Look` (Axis2D) | `:196-198` | `HandleLook` | `:634` | `Triggered` |
+| **F** | фонарик | `GNIA_Flashlight` (Boolean) | `:199` | `HandleFlashlight` | `:635` | `Started` |
+| **Ctrl** (зажать) | слушать: замереть, фонарик принудительно гаснет | `GNIA_Listen` (Boolean) | `:200` | `HandleListenStart` / `HandleListenEnd` | `:636` / `:637` | `Started` + `Completed` |
+| **C** | красться (переключатель) | `GNIA_Crouch` (Boolean) | `:201` | `HandleCrouch` | `:638` | `Started` |
+| **Shift** (зажать) | бег — **только в погоне** | `GNIA_Sprint` (Boolean) | `:204` | `HandleSprintStart` / `End` | `:639` / `:640` | `Started` + `Completed` |
+| **Space** | прыжок (отпустить раньше — ниже apex) | `GNIA_Jump` (Boolean) | `:208` | `HandleJumpStart` / `End` | `:641` / `:642` | `Started` + `Completed` |
+| 🚨 **Esc** | **пауза / главное меню** | **`GNIA_Menu` (Boolean)** | **`:215`** | **`HandleMenuToggle`** | **`:645`** | **`Started`** |
 | **E** | ~~укрытие / задержать дыхание~~ | — | — | ❌ **кода нет, бинда нет** | — | — |
 
-**Семь actions, десять `BindAction`, один context (`GNRuntimeIMC`, `:171`), десять `MapKey`-вызовов.**
-Ни одной строки в `DefaultInput.ini` в этом не участвует: Enhanced Input не требует ассетов в
-`Content/`, весь набор создаётся в конструкторе (`InitializeInputBootstrap`, вызывается на `:130`).
+**Восемь actions, одинадцать `BindAction`, один context (`GNRuntimeIMC`, `:172`), одинадцать
+`MapKey`-вызовов.** Ни одной строки в `DefaultInput.ini` в этом не участвует: Enhanced Input не
+требует ассетов в `Content/`, весь набор создаётся в конструкторе (`InitializeInputBootstrap`,
+вызывается на `:131`).
 
-> ✅ **Перепроверено 29.09, построчно: `EKeys::E` не встречается в `GNCharacter.cpp` ни разу**
-> (все `EKeys::` в файле — строки `:188-207`, и `E` среди них нет). `E` **не забиндинен** — и
-> это не упущение, а зафиксированное решение в шапке `GNCharacter.h:470-483`: `GDD.md:43`
-> резервирует `E` под укрытие, `ui_spec` §2.5 item N-4 описывает его как отдельное действие
-> `GNIA_Interact` плюс `HideVolume`, и молча занять `E` здесь значило бы опередить сам спецификацию.
-> Укрытия в коде нет вообще — ни состояния, ни тома, ни `SetHidden`.
-> **Пик (peek)** существует как полноценная вызываемая способность **без клавиши** — и это
-> открытое решение LO, а не забытый бинд; подробности там же в заголовке.
-> **`Space` — прыжок**, привязан осознанно: комментарий в `GNCharacter.cpp:204-207` фиксирует,
+> ✅ **Перепроверено 30.09, построчно: `EKeys::E` не встречается в `GNCharacter.cpp` ни разу**
+> (все 11 вхождений `EKeys::` в файле — строки `:189-215`, и `E` среди них нет; `EKeys::E` даёт
+> 0 совпадений). `E` **не забиндинен** — и это не упущение, а зафиксированное решение в
+> `GNCharacter.h`: `GDD.md:43` резервирует `E` под укрытие, `ui_spec` §2.5 item N-4 описывает
+> его как отдельное действие `GNIA_Interact` плюс `HideVolume`, и молча занять `E` здесь значило
+> бы опередить сам спецификацию. Укрытия в коде нет вообще — ни состояния, ни тома, ни
+> `SetHidden`. **Пик (peek)** существует как полноценная вызываемая способность **без клавиши** —
+> и это открытое решение LO, а не забытый бинд.
+> **`Space` — прыжок**, привязан осознанно: комментарий в `GNCharacter.cpp:205-207` фиксирует,
 > что до этого набора на клавишах вообще **не было клавиши прыжка**, и это было сносно только
 > потому, что `JumpZVelocity` был 0.
 
@@ -728,15 +982,23 @@ log-ссылками — `BUILD_REPORT.md` §0.13.4.
 
 | Параметр | Значение | Где |
 |---|---|---|
-| `FlashlightIntensity` | **26 000** | `GNCharacter.h:165`; применяется в `SetFlashlight` — `:393`. ⚠ **Раньше не читался НИГДЕ**, и фонарь не светился всю игру, хотя ИИ по нему работал (читает булево `bIsFlashlightOn`) |
-| `FlashlightRange` | **2 400** (= 24 м) | `GNCharacter.h:169`, аксессор `GetFlashlightRange()` `:75`. ⚠ Спатлайт в конструкторе ставит `AttenuationRadius = 2800` (`:56`) — **это разные числа, не путать** |
-| `WalkSpeed` / `SprintSpeed` | **240** / **400** | `GNCharacter.h:174`, `:185` |
-| `MaxWalkSpeedCrouched` | **110** | `GNCharacter.cpp:68` |
-| `JumpZVelocity` | **480** | `GNCharacter.cpp:112`; вместе с `AirControl = 0.30` (`:120`) даёт 235 см на прыжке шагом, 392 см бегом |
-| `bCanWalkOffLedges` | **true** | `GNCharacter.cpp:124` — нужно, чтобы «падение = смерть» (`FallDeathHeight = 150`) было достижимо пешком. ⚠ **Это опровергает `LEVEL_BUILD_MASTER.md:460-464`**, который утверждает, что у игрока гварда нет; `level_tower_spec_2026-09-27.md:51` это уже исправил |
-| `CrouchedNoiseMultiplier` | **0.45** (в 2.22 раза тише) | `GNCharacter.h:267`, применяется `:523` |
-| Спринт не в базовом лупе | гейт `bChaseActive` + `bSprintHeld` + не слушает + не крадётся + стамина > 0 | `GNCharacter.cpp:240-247`. Стамина: пул **6 с**, восстановление **12 с** (`:189`, `:194`) |
-| Капсула игрока | **r 34 / h 164** | `GNCharacter.cpp:42` `InitCapsuleSize(34.0f, 82.0f)`. **Это число, из-за которого ломался навмеш** (§1.2) |
+| `FlashlightIntensity` | **26 000** | 🚨 `GNCharacter.h` изменён 30.09 (1 095 строк): значение теперь на **`:570`**, не `:165`; применяется в `SetFlashlight` — `GNCharacter.cpp:783`, не `:393` |
+| `FlashlightRange` | **2 400** (= 24 м) | `GNCharacter.h:574`, не `:169`; аксессор `GetFlashlightRange()` — **`:150`**, не `:75`. ⚠ Спатлайт в конструкторе ставит `AttenuationRadius = 2800` — **это разные числа, не путать** (строку не перечитывал после 30.09 — `UNVERIFIED`) |
+| `WalkSpeed` / `SprintSpeed` | **240** / **400** | `GNCharacter.h:693` / `:705`, не `:174` / `:185` |
+| `MaxWalkSpeedCrouched` | **110** | `GNCharacter.cpp:69`, не `:68` |
+| `JumpZVelocity` | **480** | `GNCharacter.cpp:113`, не `:112`; вместе с `AirControl = 0.30` (`:121`, не `:120`) даёт 235 см на прыжке шагом, 392 см бегом |
+| `bCanWalkOffLedges` | **true** | `GNCharacter.cpp:125`, не `:124` — нужно, чтобы «падение = смерть» (`FallDeathHeight = 150`, `GNCharacter.h:1067`, не `:1043`) было достижимо пешком. ⚠ **Это опровергает `LEVEL_BUILD_MASTER.md:460-464`**, который утверждает, что у игрока гварда нет; `level_tower_spec_2026-09-27.md:51` это уже исправил |
+| `CrouchedNoiseMultiplier` | **0.45** (в 2.22 раза тише) | `GNCharacter.h:1058`, не `:267`; применяется `GNCharacter.cpp:1140` и `:1554`, не `:523` |
+| Спринт не в базовом лупе | гейт `bChaseActive` + `bSprintHeld` + не слушает + не крадётся + стамина > 0 | Стамина: пул **6 с** (`GNCharacter.h:712`), восстановление **12 с** (`:718`) — ⚠ **не** `GNCharacter.cpp:189`/`:194`, как написано выше: это строки массива клавиш, а не стамины. Гейт спринта — блок вокруг `GNCharacter.cpp:1073-1088` |
+| Капсула игрока | **r 34 / h 164** | `GNCharacter.cpp:43` `InitCapsuleSize(34.0f, 82.0f)`, не `:42`. **Это число, из-за которого ломался навмеш** (§1.2) |
+
+> ⚠ **ПРАВКА 2026-09-30, МЕТОДИЧЕСКАЯ.** Эта таблица была переписана в 27.09 с пометкой «проверено
+> по строке», и через три дня **все номера в ней оказались неверными** — потому что `GNCharacter.h`
+> и `GNCharacter.cpp` правили 29.09 и 30.09. Это **тот же класс ошибки, что и мёртвые номера
+> строк в логе**: координата в изменяемом файле. Значение (`26000`, `2400`, `240`, `400`, `110`,
+> `480`, `0.45`, `150`, `r34/h164`) перепроверено и **верно**; неверны были только номера.
+> **Правило на будущее: координата — привилегия стабильного артефакта, а не изменяемого
+> исходника. В исходнике надёжно только имя символа.**
 
 **Единственное, что осталось непроверенным:** доставка синтетических нажатий в PIE-вьюпорт.
 `SlateInspector` шлёт их в окно редактора, а не в игровое. Это пробел тест-харнесса, а не биндов —
@@ -786,7 +1048,9 @@ GTX 1080 — Pascal, compute capability **6.1**, то есть **SM 5.1**, а п
 > **Правка 2026-09-27 вечером.** Таблица ниже переписана по завершённой карте внедрения
 > (`Research/rtx_kit_ue58_adoption_map.md`, 846 строк) — это единственный источник, который свёл
 > каждый тумблер к факту. Четыре вещи, которых не было в предыдущей редакции:
-> **① NIS — плагин установлен** (`E:\GNight\Plugins\NIS` v8.8.0, в списке загруженных `log:2388`),
+> **① NIS — плагин установлен** (`E:\GNight\Plugins\NIS` v8.8.0; квитанция:
+> `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:567-568` `InternalLoadLibrary: 'NISShaders'`
+> / `'NISBlueprint'` и `:2881` `'NISCore'` — ⚠ прежний `log:2388` снят, beyond EOF),
 > и это **честный апскейлер для Low-тира** — ему не нужны ни RT-ядра, ни Tensor-ядра;
 > **② VSM, RT-тени и MegaLights — выключены на старте**, а не включены: их мастер-cvar имеет
 > C++-дефолт `0`, и ini-строки убрали 26.09, так что «мёртвая cvar» была неверной диагностикой
@@ -795,19 +1059,27 @@ GTX 1080 — Pascal, compute capability **6.1**, то есть **SM 5.1**, а п
 > нельзя приписать Reference-тиру; **④ RTX Kit на машине НЕ УСТАНОВЛЕН** (обыск `C:\` до глубины 2,
 > `C:\Program Files\NVIDIA Corporation`, `C:\ProgramData`, `E:\` не дал ни одной папки), и всё, что
 > раньше цитировалось из его документации, помечено `NOT A PROJECT ASSET`.
+>
+> 🚨 **ПРАВКА 2026-09-30 (координаты). Эта таблица давала 20+ номеров строк в сокращённой
+> записи `log:NNNN`, и ВСЕ они мертвы: живой `NightWithGrandpa.log` сегодня 3 259 строк,
+> открыт `09/29/26 23:48:34`, и бо́льшая часть номеров **beyond EOF**, а оставшиеся указывают
+> на посторонние строки. Заменять их выдуманными нельзя, поэтому ниже каждая строка таблицы
+> получила настоящую квитанцию из выжившего файла
+> `Saved\Logs\NightWithGrandpa_2-backup-2026.09.28-11.10.03.log` (10 424 строки, перепроверено
+> 30.09 построчно). Правило прежнее: имя файла + номер + вставленный текст.**
 
 | Фича | Статус | Комментарий |
 |---|---|---|
-| **NVIDIA Reflex** | ✅ **работает сейчас** | `t.Streamline.Reflex.Enable=1` + `.Mode=1`; плагин `StreamlineReflex` **v8.8.0-SL2.14.1** из `E:\GNight\Plugins`; `log:2536` `SLisFeatureSupported(kFeatureReflex) -> (0, Result::eOk)`, `log:2842` `lowLatencyAvailable=1`, хуки на `:2832`/`:2844`. ⚠ Префикс — **`t.`**, не `r.` · ⚠ **строки меню нет** вообще: `EGN_ReflexMode` не существует, и измерить влияние на задержку в этом проекте никто не пытался |
-| **DLSS Super Resolution** | ✅ **работает, но при 100 % это DLAA, не SR** | `E:\GNight\Plugins\DLSS` v8.8.0-NGX310.9.1; `log:2813` `DLSS-SR=1`. **В DLSS 4.5 нет cvar, выбирающего режим качества** — плагин выводит его из доли рендер-разрешения; при `r.ScreenPercentage.Default=100` лог честно рапортует `NGXPerfQuality=DLAA(5)`, `ScaleX=ScaleY=1.0`. `r.NGX.DLSS.Preset=12` выбирает **нейросетевую модель**, а не режим |
-| **DLSS Ray Reconstruction** | ✅ **работает, и это самая сильная строка в логе** | `r.NGX.DLSS.DenoiserMode=1`, `r.NGX.DLSSRR.Preset=6`; `log:2799` `DlssRRAvailable = 1`; **`log:2814` `FDLSSDenoiserWrapper(Active) wrapping ScreenSpaceDenoiser`** — денойзер реально подменён, а не просто включён. Это убедительнее строки возможностей |
-| **NVIDIA Image Scaling** | ✅ **плагин установлен и грузится** | `E:\GNight\Plugins\NIS` v8.8.0 / EngineVersion 5.8.0; в списке плагинов движка `log:2388`. ⚠ Не хватает не технологии, а **управляющей поверхности**: ни одной `r.NIS*`-cvar ни в одном ini, ни одной строки в `GNGameUserSettings`. Нужен один вызов `UPNISLibrary`. ⚠ Точная точка входа `UNVERIFIED` — `Get-ChildItem E:\GNight\Plugins\NIS\Source -Recurse -Filter *.h` |
-| **DLSS Frame Generation** | ❌ **плагин есть, железо отказывает** | Запрошено (`r.Streamline.DLSSG.Enable=1`); `log:2527` `SLisFeatureSupported(kFeatureDLSS_G) -> (6, Result::eErrorNoSupportedAdapterFound)`; `log:1531` `snippet is using newer GPU arch 190 > 170`. На 5070/5080 — будет, запрос безвреден и выражает намерение |
+| **NVIDIA Reflex** | ✅ **работает сейчас** | `t.Streamline.Reflex.Enable=1` + `.Mode=1`; плагин `StreamlineReflex` **v8.8.0-SL2.14.1** из `E:\GNight\Plugins`. ⚠ Префикс — **`t.`**, не `r.` · ⚠ **строки меню нет** вообще: `EGN_ReflexMode` не существует, и измерить влияние на задержку в этом проекте никто не пытался. **Квитанция (прежние `log:2536`/`:2842`/`:2832`/`:2844` — beyond EOF):** `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:2594` `SLisFeatureSupported(kFeatureReflex) -> (0, Result::eOk)`, повторно `:2891`; `:2900` `IsStreamlineReflexSupported sl::ReflexState::lowLatencyAvailable=1` |
+| **DLSS Super Resolution** | ✅ **работает, но при 100 % это DLAA, не SR** | `E:\GNight\Plugins\DLSS` v8.8.0-NGX310.9.1. **В DLSS 4.5 нет cvar, выбирающего режим качества** — плагин выводит его из доли рендер-разрешения; при `r.ScreenPercentage.Default=100` (это `DefaultEngine.ini:274`) лог честно рапортует `NGXPerfQuality=DLAA(5)`, `ScaleX=ScaleY=1.0`. `r.NGX.DLSS.Preset=12` выбирает **нейросетевую модель**, а не режим. **Квитанция (прежний `log:2813` — beyond EOF):** `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:2871` `LogDLSS: NVIDIA NGX DLSS supported DLSS-SR=1 DLSS-RR=1` |
+| **DLSS Ray Reconstruction** | ✅ **работает, и это самая сильная строка в логе** | `r.NGX.DLSS.DenoiserMode=1` (`DefaultEngine.ini:502`), `r.NGX.DLSSRR.Preset=6` (`:500`). **Квитанция (прежние `log:2799`/`log:2814` — beyond EOF):** `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:2857` `DlssRRAvailable = 1` и **`:2872`** `FDLSSDenoiserWrapper(Active) wrapping ScreenSpaceDenoiser` — денойзер реально подменён, а не просто включён. Это убедительнее строки возможностей |
+| **NVIDIA Image Scaling** | ✅ **плагин установлен и грузится** | `E:\GNight\Plugins\NIS` v8.8.0 / EngineVersion 5.8.0. **Квитанция (прежний `log:2388` — beyond EOF):** `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:567-568` `InternalLoadLibrary: 'NISShaders'` / `'NISBlueprint'`, и `:2881` `'NISCore'`. ⚠ Не хватает не технологии, а **управляющей поверхности**: ни одной `r.NIS*`-cvar ни в одном ini, ни одной строки в `GNGameUserSettings`. Нужен один вызов `UPNISLibrary`. ⚠ Точная точка входа `UNVERIFIED` — `Get-ChildItem E:\GNight\Plugins\NIS\Source -Recurse -Filter *.h` |
+| **DLSS Frame Generation** | ❌ **плагин есть, железо отказывает** | Запрошено (`r.Streamline.DLSSG.Enable=1`). **Квитанция (прежние `log:2527`/`log:1531` — beyond EOF):** `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:2585` `SLisFeatureSupported(kFeatureDLSS_G) -> (6, Result::eErrorNoSupportedAdapterFound)`. На 5070/5080 — будет, запрос безвреден и выражает намерение |
 | **Multi Frame Generation** | ❌ недостижимо | Blackwell-эксклюзив (RTX 50) |
-| **Streamline** | ✅ **жив как штатный плагин** | `StreamlineCore` v8.8.0-SL2.14.1; `log:2846` `NVIDIA Streamline supported 1` |
-| **DeepDVC** | 🟡 **загружен, не настроен** | Плагин `StreamlineDeepDVC` в списке, `log:2545`; ни одной cvar от проекта. **Оставить выключенным** — контента, который бы им двигал, нет |
-| **Shader Execution Reordering / LSS** | ❌ нет на Ampere | Бутлог: `NVIDIA Shader Execution Reordering NOT supported!` (`log:1246`), `LSS not supported on this device.` (`log:1248`) |
-| **FSR (FidelityFX)** | ❌ **отсутствует в этом билде движка целиком** | Ни плагина, ни одного `r.FidelityFX.*`. `IsFSRAvailable()` возвращает false, три строки FSR в `GNGameUserSettings.h:130-132` **мертвы по замыслу** |
+| **Streamline** | ✅ **жив как штатный плагин** | `StreamlineCore` v8.8.0-SL2.14.1. **Квитанция (прежний `log:2846` — beyond EOF):** `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:2904` `LogStreamline: NVIDIA Streamline supported 1` |
+| **DeepDVC** | 🟡 **загружен, не настроен** | Плагин `StreamlineDeepDVC` в списке; ⚠ **прежний `log:2545` — beyond EOF и содержимое я его не перечитывал после 30.09: `UNVERIFIED`.** Ни одной cvar от проекта. **Оставить выключенным** — контента, который бы им двигал, нет |
+| **Shader Execution Reordering / LSS** | ❌ нет на Ampere | **Квитанция (прежние `log:1246`/`log:1248` — beyond EOF):** `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:1245` `LogD3D12RHI: NVIDIA Shader Execution Reordering NOT supported!` и `:1247` `LSS not supported on this device.` |
+| **FSR (FidelityFX)** | ❌ **отсутствует в этом билде движка целиком** | Ни плагина, ни одного `r.FidelityFX.*`. `IsFSRAvailable()` возвращает false, три строки FSR в `GNGameUserSettings.h` **мертвы по замыслу** (⚠ прежние `:130-132` — `UNVERIFIED`, файл правили 29.09) |
 | **Collaborative Texture Filtering / OMM / NTC / NVIGI / RTXCR** | ❌ **в UE 5.8 нет** | Ни cvar, ни интеграции, ни плагина. OMM требует RT, а RT требует либо кита, которого нет |
 | **RTX Kit 2026.3** | ❌ **на машине отсутствует** | Обыск не нашёл папки. Установленное присутствие NVIDIA — Nsight Compute 2025.1.0, Nsight Graphics 2026.3.1, Nsight Systems 2024.6.2 и 2026.4.1, NVIDIA App, Texture Tools, FrameViewSDK. **Это инструменты, а не SDK** |
 | **NRD** | 🟡 **интерфейс есть, сам NRD не скомпилирован** | `r.PathTracing.Denoiser.Name` по умолчанию `NNEDenoiser`, а help-текст прямо говорит: *«It is the corresponding name registered by a **denoiser plugin**»*. ⚠ **`r.Lumen.Intersight` и `r.RayTracing.Denoiser`, названные в исходном брифе, в UE 5.8 не существуют** — не писать их ни в один ini |
@@ -815,10 +1087,16 @@ GTX 1080 — Pascal, compute capability **6.1**, то есть **SM 5.1**, а п
 **Итог: DLSS SR/RR и Reflex работают; NIS установлен и ждёт строки; FG/MFG недостижимы на этом
 железе — это ограничение Ada/Blackwell/RTX 50, а не конфигурации.** Полная карта с log-ссылками и
 колонкой по каждому из четырёх таргетов LO — `Research/rtx_kit_ue58_adoption_map.md` §1, §3, §7.
-⚠ **Единственный живой дефект — `r.Lumen.HardwareRayTracing.LightingMode`:** он закреплён на
-`0x04` в `DefaultEngine.ini:128`, класс пишет `0x03`, и запись **молча отбрасывается**
-(`log:2526`). Это ровно та же форма, что у починенной вчера строки DLSS. Итог по всем тумблерам:
-**14 WORKS · 1 SILENTLY IGNORED · 4 NOT IMPLEMENTED** (три из четырёх — сознательно: read-only cvar).
+🚨 **ПРАВКА 2026-09-30: «единственный живой дефект» больше не подтверждается в прежнем виде.**
+Таблица утверждала, что `r.Lumen.HardwareRayTracing.LightingMode` закреплён на `0x04` в
+`DefaultEngine.ini:128` и запись класса `0x03` отбрасывается (`log:2526`). Проверено 30.09
+поиском по всем шести `Config\*.ini`: **`LightingMode` не встречается ни одной непрокомментированной
+строкой ни в одном файле.** `DefaultEngine.ini:134` — комментарий *«AGENT 2026-09-27 - REMOVED
+`r.Lumen.HardwareRayTracing.LightingMode=0` from this…»*, `:150-155` — цитата старой от refused-записи,
+помеченная как историческая. То есть **закрепление снято, и класс теперь должен писать успешно —
+но живым прогоном это не подтверждено, то есть `UNVERIFIED`.** Итог **14 WORKS · 1 SILENTLY IGNORED
+· 4 NOT IMPLEMENTED** требует пересчёта. ⚠ Рядом осталась другая мёртвая строка:
+`r.Shadow.Virtual.ResolutionLevel=2` на `DefaultEngine.ini:408` — она жива и по-прежнему в ini.
 
 ### FPS-цели
 
@@ -827,9 +1105,21 @@ GTX 1080 — Pascal, compute capability **6.1**, то есть **SM 5.1**, а п
 
 ---
 
-## 5. HDR: код есть, калибровка невозможна (пока)
+## 5. HDR: экран написан и отрендерен, но калибровать нечем
 
-Код-часть на месте и **зарегистрирована**: `[/Script/Engine.Engine] GameUserSettingsClassName=/Script/GrandpaNight.GNGameUserSettings` добавлен 25.09 (`BUILD_REPORT.md` §5) — до этого `GetGNSettings()` возвращал `nullptr` и все настройки были мёртвыми. Поля HDR персистятся в `Saved/Config/WindowsEditor/GameUserSettings.ini` (`HDRDisplayOutputNits=1000`, `HDRPaperWhiteNits=203`).
+Код-часть на месте и **зарегистрирована**: `[/Script/Engine.Engine] GameUserSettingsClassName=/Script/GrandpaNight.GNGameUserSettings` — 🚨 **на `Config/DefaultEngine.ini:731`** (файл переписывался 29.09 20:00; раньше в README стояла ссылка на `BUILD_REPORT.md` §5 без номера). До этого `GetGNSettings()` возвращал `nullptr` и все настройки были мёртвыми. Поля HDR персистятся в `Saved/Config/WindowsEditor/GameUserSettings.ini` (`HDRDisplayOutputNits=1000`, `HDRPaperWhiteNits=203`).
+
+🚨 **ПРАВКА 2026-09-30: заголовок раздела устарел — «код есть» теперь значит больше.** Экран
+калибровки **собран в C++** (`Source/GrandpaNight/GNNitCalibration.cpp`, 63 072 Б,
+`GNNitCalibration.h` 51 091 Б) и **покрыт 7 тестами**, все `Result={Success}`:
+`ButtonsGreyUntilActive`, `HDRGateDistinguishesItsTwoReasons`, `LaysOutItsTree`,
+`MeasureFailsCleanlyOutsideAWindow`, **`RendersThePatch`**, `StepLabelsComeFromTheEnum`,
+`TreeIsBuiltIdempotently` (`_staging\testrun_pc.log`). Экран **отрендерен в PNG**:
+`Saved\shots\gn_calib_screen.png` (56 091 Б, 30.09 00:24), копия в `Research\evidence\`;
+квитанция из лога: `calibration: 921600 opaque of 921600 px (100.0%), 130901 WHITE (14.2%).
+A 420x300 patch in 1280x720 is 13.7%. PNG at E:/GNight/Saved/shots/gn_calib_screen.png`.
+⚠ **Это доказывает, что виджет рисует правильный белый патч, и НЕ доказывает, что ниты
+откалиброваны** — калибровка ни разу не запускалась.
 
 **Почему калибровать нечем.** На этой машине **два дисплея**: `\\.\DISPLAY1` (1920×1080, primary, GSM/LG, `WmiMonitorID` → *LG TV*) и `\\.\DISPLAY2` (1920×1080, ACR → *Acer KG271*). Оба сейчас отдают `bUseHDRDisplayOutput=False`.
 
@@ -872,9 +1162,19 @@ GTX 1080 — Pascal, compute capability **6.1**, то есть **SM 5.1**, а п
 
 ### 6.3 3D-аудио уже включено, и тумблер — один cvar
 
-Проверено на диске сегодня: `DefaultEngine.ini:28` `SpatializationPlugin=Resonance Audio`,
-`:30` `ReverbPlugin=Resonance Audio`, `:471` `bSpatializeAllSources=True`. **Тумблер «3D-аудио» —
-это единственный cvar `au.AllowAudioSpatialization`** (`Engine/Source/Runtime/Engine/Private/Audio.cpp:76`),
+Проверено на диске 30.09: `DefaultEngine.ini:28` `SpatializationPlugin=Resonance Audio` ✓,
+`:30` `ReverbPlugin=Resonance Audio` ✓. 🚨 **ПРАВКА 2026-09-30: третье значение неверно.**
+README утверждал `DefaultEngine.ini:471 bSpatializeAllSources=True`; сегодня `:471` — комментарий
+`exactly this reason, choosing by provenance at GameUserSettings.cpp:1174:`, а сам ключ
+`bSpatializeAllSources` встречается в `DefaultEngine.ini` **ровно один раз и только в комментарии
+`:603`** — то есть **он был удалён как no-op**, и это задокументировано там же: `DefaultEngine.ini:598-605`
+*«AUDIO: real keys only. Twelve of the entries that used to sit here were NOT properties of
+UAudioSettings at all (0 hits across Engine/Source for each name), so they were silent no-ops that
+read like fixes: … bSpatializeAllSources …»*. **Значит 3D-аудио обеспечивается плагином
+`Resonance Audio` и cvar ниже, а не этим флагом — и «пространственная привязка включена» сегодня
+верно по другой причине, чем написано.**
+**Тумблер «3D-аудио» — это единственный cvar `au.AllowAudioSpatialization`**
+(`Engine/Source/Runtime/Engine/Private/Audio.cpp:76`),
 который **перечитывается на аудиопотоке каждый буфер** (`AudioMixerSource.cpp:2161`, `:2311`) —
 значит меню может переключать его прямо в игре, без перезапуска и без переинициализации устройства.
 
@@ -951,7 +1251,7 @@ Valve — **Apache 2.0, без аккаунта**. ⚠ Но **Epic'овскую 
 | **Музыка + stingers** | **12** мастеров ACE-Step 1.5 (MIT) | 48 кГц, **24 бит**, стерео | `Audio\Music\` |
 | **REAPER-мастера** | **4** фолда: 7.1 (8 ch), 5.1 (6 ch), 2.0 (2 ch), binaural (2 ch) — **все −4.00 dBTP** | 48 кГц, 16 бит | `Audio\Rendered\` |
 | Голос | **44 VoxCPM2 RU+EN** (43 рендера + 1 процедурный), стримятся с диска, в UE не импортируются | моно, 48 кГц, 16 бит | `Audio/Voice\` |
-| **В `Content/`** | **61** аудиоассет — 49 SFX + 12 Music, плюс зеркало `Content\Audio_Lossy\` (ещё 61) | — | `Content\Audio\` |
+| **В `Content/`** | 🚨 **78 аудиоассетов** — `SFX` 49 + `Music` 12 + `Reverb` 9 + `MetaSound` 4 + `Attenuation` 4, плюс зеркало `Content\Audio_Lossy\` (ещё 61). Прежнее «61» считало только клипы, и это совпадало с `registry=61 clips`, из-за чего ассеты и клипы выглядели одним и тем же | — | `Content\Audio\` |
 
 > ✅ **ПРАВКА 2026-09-29: две строки этого блока были неверны, обе в сторону «хуже, чем есть».**
 > 1. **«В `Content/` — 0» неверно.** Пересчёт каталога: `Content/Audio/SFX/` **49**,
@@ -962,19 +1262,33 @@ Valve — **Apache 2.0, без аккаунта**. ⚠ Но **Epic'овскую 
 >    верно только то, что он **не на пути воспроизведения** (§6.7 п.2).
 >
 > ✅ **ПРАВКА 2026-09-29 (поздно): «пер-бейтовой развёртки нет» УСТАРЕЛО. Битвы играют.**
-> Живой PIE-прогон показывает: кровати стартуют — `NightWithGrandpa.log:3934`
-> `music bed clip='MUS_Chase_1' gain_db=-8.00 fade=4.00 ear=0 started=1` (и `:3949` для
-> `MUS_Chase_2`); стингер играет — `:3970` `stinger=STG_Win_Dawn@-3.0dB played=1`; и
-> **голосовые линии играют** — `:3939` `BEAT name=ChaseOneStart … voice=EGNVoiceLineId::Grandpa01
-> played=1`, и снова на `:3952` `ChaseTwoStart`. `no-UGNAudioDirector` — **0** в живом логе;
-> все **9** оставшихся совпадений живут в логе 28.09.
-> ⚠ **`played=0` — не сбой.** Бит `HourMark` печатает `played=0` (`:3930,3943,3945,3957,3960,3965`),
-> потому что сам бит пуст: `music=none stinger=none sfx=none-no-clock-tick-asset voice=none`.
-> Читайте payload, а не флаг.
+> 🚨 **ПРАВКА 2026-09-30: координаты мертвы, факты подтверждены заново — другим файлом.**
+> Прежние номера `NightWithGrandpa.log:3934`, `:3949`, `:3970`, `:3939`, `:3952`, `:3930`, `:3943`,
+> `:3945`, `:3957`, `:3960`, `:3965` — **все beyond EOF** в текущем живом логе (3 259 строк,
+> открыт `09/29/26 23:48:34`). Ничего не выдумываю: **перепроверено 30.09 построчно в
+> `Saved\Logs\NightWithGrandpa-backup-2026.09.29-16.24.46.log` (4 545 строк), полная ночь:**
+>
+> | Что играет | Квитанция (проверено 30.09) |
+> |---|---|
+> | кровать `MUS_Chase_1` | `:3491` `music bed clip='MUS_Chase_1' gain_db=-8.00 fade=4.00 ear=0 started=1` |
+> | кровать `MUS_Chase_2` | `:3841` `music bed clip='MUS_Chase_2' gain_db=-8.00 fade=4.00 ear=0 started=1` |
+> | **голос на `ChaseOneStart`** | `:3496` `BEAT name=ChaseOneStart gdd=GDD.md:173 music=MUS_Chase_1@-8.0dB stinger=none sfx=none voice=EGNVoiceLineId::Grandpa01 played=1` |
+> | **голос на `ChaseTwoStart`** | `:3844` `BEAT name=ChaseTwoStart gdd=GDD.md:174 music=MUS_Chase_2@-8.0dB stinger=none sfx=none voice=EGNVoiceLineId::Grandpa01 played=1` |
+> | стингер на рассвете | **`:4366`** `BEAT name=DawnWin gdd=GDD.md:53 music=none stinger=STG_Win_Dawn@-3.0dB sfx=none voice=none played=1` — ⚠ **это `DawnWin`, а не « HourMark»**, и в прошлой редакции стингер был приписан не тому биту |
+> | `no-UGNAudioDirector` | **0** в этом прогоне; все **9** совпадений живут только в `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log` |
+>
+> ⚠ **`played=0` — не сбой, это пустой бит.** `HourMark` печатает
+> `music=none stinger=none sfx=none-no-clock-tick-asset voice=none played=0` шесть раз за ночь —
+> `:3487`, `:3669`, `:3837`, `:4021`, `:4191`, `:4361` (парные `night clock hour=N … night_hours=N.003`
+> — соответственно `:3488`, `:3670`, `:3838`, `:4022`, `:4192`, `:4362`; на последней
+> `night_hours=6.003` при `beat=HourMark` — то есть сам `DawnWin` на `:4366` сработал следом и
+> **сыграл**). Читайте payload, а не флаг.
 > ⛔ **Что остаётся верным, и это главное: покрытие.** Жёстких триггеров на голос всего **4**
-> из 22 линий (`GNThreat.cpp:371,376,382,387`). То есть подмножество, которое раньше **вообще
-> не могло** прозвучать, теперь играет; остальные 18 по-прежнему не имеют триггера.
-> `Research/audio_coverage_gap_2026-09-28.md` §0.
+> из 22 линий (`GNThreat.cpp:371,376,382,387` — ⚠ файл правили 29.09, номера `UNVERIFIED`, но
+> факт «четыре триггера» перепроверен в `testrun_pc.log` тестом
+> `NightWithGrandpa.GNNit.Measurement.*` не был и требует отдельной сверки). То есть подмножество,
+> которое раньше **вообще не могло** прозвучать, теперь играет; остальные 18 по-прежнему не имеют
+> триггера. `Research/audio_coverage_gap_2026-09-28.md` §0.
 > ⚠ **`played=1` — это заявление лога о самом себе.** Оно подкреплено тем, что кровати
 > стартуют (другой кодовый путь) и что `no-UGNAudioDirector` исчез, — но **человек ещё не
 > слушал**. На одном поле лога аудио «проверенным» не считать.
@@ -1222,10 +1536,24 @@ Free ≠ redistributable, и в случае Fab ещё и login-gated.
 
 Полный провенанс и реестр UNVERIFIED: `Research/megascans_asset_list.md` §9 и §11.
 
-### 7.7 ✅ Материалы уровней — ambientCG CC0, и один честно помеченный плейсхолдер
+### 7.7 🚧 Материалы уровней — ambientCG CC0, один честно помеченный плейсхолдер, и **вердикт по слотам не получен**
 
-> **Источник истины — `_staging/build/level_materials_report.txt` (838 строк), полный отчёт
-> прогона `ingest_level_materials.py`, 2026-09-29 04:53.** Ниже цифры из него, не из памяти.
+> 🚨 **ПРАВКА 2026-09-30 — ЗАГоловОК БЫЛ НЕВЕРЕН, И ЭТО ВАЖНЕЕ САМОГО РАЗДЕЛА.** Здесь стояло
+> «✅ … 39/39 слотов сняты с `WorldGridMaterial`» со ссылкой на «финальную строку отчёта».
+> **Проверено 30.09: этого подтверждения на диске нет.**
+> ① Сам файл — `_staging\build\level_materials_report.txt` — содержит **693 строки, а не 838**,
+> и mtime у него **29.09 10:38:09**, а не 04:53. ② Его **собственная финальная строка** гласит:
+> `INGEST_LEVEL_MATERIALS VERDICT: PASS  mode=DRY exit=0 failures=0 unfilled=0 engine_slots=0
+> -- dry run: 0 warning(s), 0 failures; no slot verdict (stages 5/5b need the editor)`.
+> То есть это **`mode=DRY`, и он прямо говорит, что вердикта по слотам не даёт** — стадии 5 и 5b
+> требуют редактора. ③ Единственный редакторный `--real` прогон на диске
+> (`build_round4_logpython.txt`, mtime 29.09 07:53:55) закончился
+> **`:906 FAIL stage 5 had 3 failures`** при **`:905 stage 5: 31/34 meshes repointed`** и
+> **`:941 REAL RUN COMPLETE -- 19.9 s, 0 warnings, 4 failures`**; три отказа — отсутствующая
+> геометрия `SM_Tower_Ground` `:871`, `SM_Tower_ShaftShell` `:874`, `SM_Home_Ground` `:886`.
+> **Вывод: «39/39» — цифра из строки, которой в отчёте нет, и она остаётся `UNVERIFIED`.**
+> Всё остальное в этом разделе — **лицензии, наборы, байты, рецепты — остаётся в силе**, потому
+> что это данные, а не вердикт.
 
 **Что скачано и откуда.** 7 наборов ambientCG в `E:\GNight\_staging\downloads\ambientcg\materials\`,
 каждый — zip `1K-JPG`, каждый **проверен по размеру и CRC** (`ZipFile.testzip()`):
@@ -1252,10 +1580,18 @@ perform the assets, even for commercial purposes, all without asking permission.
 Нюанс, который стоит знать: сами zip **не содержат файла лицензии** — посвящение CC0 действует
 **на уровне сайта**, и это записано в проекте как правильный уровень для него.
 
-**Что реально назначено.** 31 меш, 39 актёр-слотов (21 на башне, 18 на доме), все 31 получили
-`set_material(0, …)` — финальная строка отчёта: *«39 actor-slots now read a real material, from
-31 set_material calls. … No slot was left on WorldGridMaterial.»* Правка сделана **на меше**, а не
-на актёре, поэтому уровни не требуют `override_materials` и пересохранения.
+**Что реально назначено — `UNVERIFIED`, и вот почему именно.** Утверждение звучало: 31 меш,
+39 актёр-слотов (21 на башне, 18 на доме), все 31 получили `set_material(0, …)`, «финальная строка
+отчёта: *«39 actor-slots now read a real material, from 31 set_material calls. … No slot was left
+on WorldGridMaterial.»*». 🚨 **Такой строки в отчёте на диске нет** — см. врезку выше: файл
+заканчивается `mode=DRY … no slot verdict`. **Что перепроверяемо на 30.09:** ассеты назначения
+действительно существуют и импортированы — `Content\Art\LevelMats\` = **26** `.uasset` в корне
+плюс **27** текстур в семи подпапках `T/<набор>/`, то есть **53 файла** вместо «18 материалов +
+7 инстансов + 1 MPC». ⚠ **Что осталось `UNVERIFIED`: (а) назначены ли они именно тем 39 слотам,
+(б) сделано ли это на меше или на актёре.** Правка, если она была, делалась на меше — и тогда
+уровни не требуют `override_materials` и пересохранения; если на актёре — требуют, и наши четыре
+`.umap` от 29.09 21:06 этого не показывают. **Закрыть: один редакторный прогон
+`ingest_level_materials.py` без `--dry`, затем `grep WorldGridMaterial` по сохранённым пакетам.**
 
 #### 🟡 `M_Home_Curtain_PLACEHOLDER` — это плейсхолдер, и он назван так намеренно
 
@@ -1392,35 +1728,48 @@ AF-mip-смаз. Все четыре — бесплатные настройки
 
 ## 8. Рендер-стек (что реально включено)
 
-Из `Config/DefaultEngine.ini`, подтверждено бутлогом 2026-09-25:
+🚨 **ПРАВКА 2026-09-30: колонка «Бутлог» в этой таблице почти вся была `log:NNNN` в сокращённой
+записи без имени файла, и все эти номера мертвы.** Живой `NightWithGrandpa.log` сегодня
+**3 259 строк**, открыт `09/29/26 23:48:34`, и `:650-654`/`:2813`/`:2814`/`:3643` — **beyond EOF**.
+Ниже координаты заменены на выживший файл
+`Saved\Logs\NightWithGrandpa_2-backup-2026.09.28-11.10.03.log` (10 424 строки, перепроверено 30.09
+построчно), а номера строк **конфига** пересчитаны: `DefaultEngine.ini` переписан 29.09 20:00 и
+сдвинул всё.
 
-| Фича | Конфиг | Бутлог | Факт |
+| Фича | Конфиг (номер на 30.09) | Бутлог (файл `:строка`) | Факт |
 |---|---|---|---|
-| D3D12 + SM6 | `DefaultGraphicsRHI_DX12`, `+D3D12TargetedShaderFormats=PCD3D_SM6` | `SM6` | ✅ |
-| Hardware RT | `r.RayTracing=True` | `Set CVar [[r.RayTracing:1]]` | ✅ |
-| RT-тени | `r.RayTracing.Shadows=True` | `Set CVar [[r.RayTracing.Shadows:1]]` | ✅ |
-| Lumen HW-RT | `r.Lumen.HardwareRayTracing=True` | `Set CVar [[r.Lumen.HardwareRayTracing:1]]` | ✅ |
-| Nanite | `r.Nanite.ProjectEnabled=True` | `Set CVar [[r.Nanite.ProjectEnabled:1]]` | ✅ |
-| Virtual Shadow Maps | `r.Shadow.Virtual.Enable=1` | — | 🚧 **ВКЛЮЧЕНО СТРОКОЙ, НО ВЫКЛЮЧЕНО ПО УМОЛЧАНИЮ** — см. оговорку ниже |
-| Substrate | `r.Substrate=True`, closures ≤ 4/px | — | ✅ |
-| MegaLights | `r.MegaLights.EnableForProject=True` | — | ❌ **ВЫКЛЮЧЕНО** — см. оговорку ниже |
-| Virtual Textures | `r.VirtualTextures=True` | — | ✅ |
-| **Path Tracing** | `[SystemSettings] r.PathTracing=False` | `Set CVar [[r.PathTracing:0]]` | 🚧 **выключен на старте**; включается вручную/меню |
-| **DLSS SR / RR** | активны, лог `Set CVar` | `log:650-654`, `:2813`, `:2814`, `:3643` | ✅ **работает** (см. оговорку про DLAA в §1) |
-| Screen Percentage | `r.ScreenPercentage.Default=100.0` | — | ✅ (никакого «экономного 50%» в билде нет — это только превью редактора) |
+| D3D12 + SM6 | `DefaultGraphicsRHI_DX12` `:14`, `+D3D12TargetedShaderFormats=PCD3D_SM6` `:17` | `SM6` | ✅ |
+| Hardware RT | `r.RayTracing=True` `:232` | `Set CVar [[r.RayTracing:1]]` | ✅ |
+| RT-тени | ⚠ **`r.RayTracing.Shadows=True` в ini НЕТ** — `DefaultEngine.ini:205-206` фиксирует `REMOVED … r.RayTracing.Shadows=True and r.Shadow.Virtual.Enable=1 from this section` | — | 🚧 **включается только из класса настроек** — см. оговорку ниже |
+| Lumen HW-RT | ⚠ **`r.Lumen.HardwareRayTracing=True` в `[SystemSettings]` НЕТ** — `:121-132` фиксирует `REMOVED`, значение перенесено в `DefaultScalability.ini`; `DefaultEngine.ini:400-405` это подтверждает | `Set CVar [[r.Lumen.HardwareRayTracing:0]]` | 🚧 **дефолт проекта 1 живёт в `DefaultScalability.ini`**, в `[SystemSettings]` его нет намеренно, чтобы меню могло его писать |
+| Nanite | `r.Nanite.ProjectEnabled=True` `:243` | `Set CVar [[r.Nanite.ProjectEnabled:1]]` | ✅ |
+| Virtual Shadow Maps | ⚠ `r.Shadow.Virtual.Enable=1` в ini **НЕТ** (тот же `:206`), зато живут `r.Shadow.Virtual.MaxPhysicalPages=4096` `:963` и весь блок `ResolutionLodBias*` `:964-972` | — | 🚧 **бюджет платит, фича выключена по умолчанию** — см. оговорку ниже |
+| Substrate | `r.Substrate=True` `:328`, `r.Substrate.ProjectClosuresPerPixel=4` `:330` | — | ✅ |
+| MegaLights | ⚠ `r.MegaLights.EnableForProject=True` в ini **НЕТ** (`:199-203` фиксирует `REMOVED`, движковый дефолт 0); жива только несвязанная `r.MegaLights.FrontLayerTranslucency.EnableForProject=True` `:226` | — | ❌ **ВЫКЛЮЧЕНО** — см. оговорку ниже |
+| Virtual Textures | `r.VirtualTextures=True` `:63` | — | ✅ |
+| **Path Tracing** | `[SystemSettings] r.PathTracing=False` — на `:240` **и** ещё раз `:407`; ⚠ прежняя ссылка `:243` сегодня указывает на `r.Nanite.ProjectEnabled=True` | `Set CVar [[r.PathTracing:0]]` | 🚧 **выключен на старте**; включается вручную/меню |
+| **DLSS SR / RR** | `r.NGX.DLSS.Enable=1` `:485`, `r.NGX.DLSS.Preset=12` `:495`, `r.NGX.DLSSRR.Preset=6` `:500`, `r.NGX.DLSS.DenoiserMode=1` `:502` | `:2871` `NVIDIA NGX DLSS supported DLSS-SR=1 DLSS-RR=1` · `:2872` `FDLSSDenoiserWrapper(Active) wrapping ScreenSpaceDenoiser` · `:3021` `Creating NGX DLSS Feature … ScaleX=1.000000, ScaleY=1.000000` | ✅ **работает** (см. оговорку про DLAA в §1) |
+| Screen Percentage | `r.ScreenPercentage.Default=100.000000` `:274` | — | ✅ (никакого «экономного 50%» в билде нет — это только превью редактора) |
 
 > ⚠ **Три строки этой таблицы были «✅», а на самом деле выключены на старте. Правка 27.09.**
 > Мастер-cvar каждой из трёх имеет **C++-дефолт `0`** (`VirtualShadowMapArray.cpp`,
-> `LightRendering.cpp`, `MegaLights/MegaLights.cpp`), и их ini-строки были **удалены 26.09**, потому
-> что они были закреплены на `0x04` и перебивали меню. Правильный вывод — **не «мёртвая cvar»**:
+> `LightRendering.cpp`, `MegaLights/MegaLights.cpp`), и их ini-строки были **удалены 26.09** — это
+> зафиксировано прямо в самом файле: `DefaultEngine.ini:199` *«AGENT 2026-09-26 - REMOVED
+> `r.MegaLights.EnableForProject=True`»*, `:205-206` *«REMOVED `r.RayTracing.Shadows=True` and
+> `r.Shadow.Virtual.Enable=1` from this section»*, `:121` *«AGENT1 2026-09-26 - REMOVED
+> `r.Lumen.HardwareRayTracing=True` from this block»*. Правильный вывод — **не «мёртвая cvar»**:
 > значение корректно, просто **выключено, и включается только из класса настроек**. Для VSM бюджет
-> страниц при этом уже выставлен на 4096 (`log:964`), то есть плата за то, что не работает.
+> страниц при этом уже выставлен на 4096 — **квитанция вместо мёртвой `log:964`:**
+> `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:963` `Set CVar [[r.Shadow.Virtual.MaxPhysicalPages:4096]]`
+> (и весь блок `ResolutionLodBias*` там же на `:964-972`), то есть **плата за то, что не работает,
+> платится**.
 > ⚠ И ещё: **`r.MegaLights` исключает Directional Lights** (его собственный help-текст:
 > *«MegaLights requires Hardware Ray Tracing, **and does not support Directional Lights**»*) — а
 > дождливое небо **и есть** directional light, то есть ключевой сценарий этой фичи в проекте не
 > работает в принципе. Тумблер при этом **исправен**: `SetQualityTier` пишет
-> `r.MegaLights.EnableForProject` (`GNGameUserSettings.cpp:1200`), ⚠ хотя запись из C++ не даёт строки
-> `LogConfig`, и подтвердить её можно только через `SearchCVars r.MegaLights`.
+> `r.MegaLights.EnableForProject` (⚠ `GNGameUserSettings.cpp:1200` — `UNVERIFIED`, файл правили
+> 29.09 05:12), ⚠ хотя запись из C++ не даёт строки `LogConfig`, и подтвердить её можно только
+> через `SearchCVars r.MegaLights`.
 > ⚠ **`rt_evidence.md:80`**, записывавший `r.RayTracing.Shadows=1` как живое 15.09, **устарел** —
 > это было до удаления ini-строки 26.09. Полная таблица по каждой технологии с колонкой VRAM —
 > `Research/rtx_kit_ue58_adoption_map.md` §3.1 и §7.
@@ -1468,25 +1817,36 @@ AF-mip-смаз. Все четыре — бесплатные настройки
   `Generic_Mesh_NoSmoothingGroup` встречается в движке **ровно в одном месте**,
   `FbxMainImport.cpp:3253`. **В UE 5.8 вообще нет `ObjFactory`** — OBJ идёт через
   `UInterchangeOBJTranslator`, где **ноль** кода про smoothing. И строки, которые BUILD_REPORT
-   §0.11.2 приводил как `log:3904…:3939`, 🚨 **не лежат ни в одном из 13 текущих логов, а файл
+   §0.11.2 приводил как `log:3904…:3939`, 🚨 **не лежат ни в одном из 15 логов
+   `Saved\Logs\` (пересчёт 30.09, раньше было 13), а файл
    `NightWithGrandpa-backup-2026.09.27-08.16.32.log`, которому их приписывали, тоже не существует** —
    так что эти номера строк **непроверяемы** (`UNVERIFIED`), а не просто «переехали»; утверждение,
-   что каждая помечена `FBXImport:`, сегодня воспроизвести нельзя (свип по всем 13 логам даёт
+   что каждая помечена `FBXImport:`, сегодня воспроизвести нельзя (свип по всем 15 логам даёт
    0 совпадений). ⚠ **Импорт
   OBJ в эту сессию не запускался, поэтому это сомнение, а не закрытие.** `s 1` писать всё равно
   стоит — как страховку от того, что эти файлы когда-нибудь пойдут через FBX; критерий успеха —
   **не «меньше предупреждений», а «5 мешей переимпортированы и актёры указывают на `_v3`»**
-- Импортировать аудио в `Content/` — 49 клипов и 4 мастера лежат, в движке **ноль** аудиоассетов
+- ~~Импортировать аудио в `Content/`~~ → ✅ **СДЕЛАНО, и давно.** 30.09: `Content\Audio\` =
+  **78** `.uasset` (`SFX` 49 + `Music` 12 + `Reverb` 9 + `MetaSound` 4 + `Attenuation` 4) плюс
+  зеркало `Content\Audio_Lossy\` = 61. Строка устарела на сутки.
 - Заменить 4 трека Sangam и пере-сорсировать 3 дождевых FLAC
 - **Прочитать лицензии Fab-ассетов или перейти на ambientCG CC0** — и снять 17 продавцов с
   `LICENSE UNVERIFIED`
 - **Получить provenance для `antag.png`** — блокер релиза, не задача (§7.4)
 - ⚠ **Решить, один бесплатный аккаунт Sketchfab давать или нет** — пять CC BY берёз существуют,
   анонимная загрузка отдаёт 401, и это решение **LO**, не агента (§7.6)
-- ~~Построить `L_TowerNight` и `L_HomeDawn`~~ → ✅ **карты существуют** (29.09, 109 063 Б и
-  102 542 Б), геометрия готова и перегенерирована (**13** `.obj` башни + **18** дома = 31),
-  **материалы назначены, 39/39 слотов** (§7.7). Осталось: **открыть оба, снять кадры, подписать
-  глазами** — и доделать содержимое:
+- 🚨 **ПРИОРИТЕТ 1 (новый, 30.09): доделать бейк навмеша на `L_TowerNight` и `L_HomeDawn`.**
+  Это **единственный технический блокер, который мешает этим двум уровням стать играбельными**,
+  и он не виден в логе: `DefaultEngine.ini:774-778` — Park 3 строки бейка, Factory 2,
+  **Tower 0, Home 0**; причина названа (`bForceRebuildOnLoad` отсутствует в их пакетах), фикс в
+  конфиге уже написан (`DefaultEngine.ini:814`), осталось применить к пакетам и перезапечь.
+  **Пока этого нет, «4 уровня» — это четыре файла, а не четыре уровня.**
+- ~~Построить `L_TowerNight` и `L_HomeDawn`~~ → ✅ **карты существуют** (30.09: **156 333 Б** и
+  **145 245 Б**, mtime 29.09 21:06:52), геометрия готова и перегенерирована (**13** `.obj` башни +
+  **18** дома = 31), и ⚠ **геометрия тем более доехала до `Content/`**: `Content\Art\Tower` = 18
+  `.uasset`, `Content\Art\Home` = 20. ⛔ **«Материалы назначены, 39/39 слотов» — снято, подтверждения
+  нет** (§7.7: отчёт — `mode=DRY`, он сам пишет `no slot verdict`). Осталось: **закрыть слоты
+  реальным прогоном**, **открыть оба, снять кадры, подписать глазами** — и доделать содержимое:
   у башни **нет слоя пропов** (спека просит 82 `StaticMeshActor` из 22 новых мешей, на диске 13
   структурных OBJ — не хватает **61 актора**, `BUILD_TOWER_HOME.md` §5 T6), а дом — это **одна
   комната 1560×800 см с двором и колодцем, а не восемь зон H0…H7** (H1: перегородок, кухни, санузла,
@@ -1497,23 +1857,36 @@ AF-mip-смаз. Все четыре — бесплатные настройки
 - ⚠ Перед сборкой башни починить её actor-таблицу: 8 из указанных в спецификации мешей не
   существует на диске (`BUILD_REPORT.md` §0.11.5)
 - **Решить конфликт DLSS-preset до того, как делать меню:** `r.NGX.DLSS.Preset=12` живёт в
-  `[SystemSettings]` (0x05) и **перебивает** любую запись из кода (0x03), поэтому строка «DLSS» в меню
-  сейчас не сможет сработать. Три честных варианта перечислены в §1 — выбрать надо один, а не
-  оставлять ложный переключатель в ещё одном проекте с четырьмя мёртвыми cvar.
-  ⚠ **И вторая такая же строка ещё жива:** `r.Lumen.HardwareRayTracing.LightingMode` закреплена на
-  `0x04` (`DefaultEngine.ini:128`) и запись меню `0x03` **молча отбрасывается** (`log:2526`) —
-  тот же фикс, что у строки DLSS
+  `[SystemSettings]` на `DefaultEngine.ini:495` (0x05) и **перебивает** любую запись из кода (0x03),
+  поэтому строка «DLSS» в меню сейчас не сможет сработать. Три честных варианта перечислены в §1 —
+  выбрать надо один, а не оставлять ложный переключатель.
+  ✅ **ПРАВКА 2026-09-30: вторая такая строка УЖЕ ПОЧИНЕНА, и пункт снят.**
+  `r.Lumen.HardwareRayTracing.LightingMode` **больше не закреплена ни в одном `Config\*.ini`**
+  (поиск даёт только комментарии, включая `DefaultEngine.ini:134` *«AGENT 2026-09-27 - REMOVED
+  `r.Lumen.HardwareRayTracing.LightingMode=0` from this…»*). Прежняя запись «закреплена на `0x04`
+  (`DefaultEngine.ini:128`) и `log:2526` отбрасывает» — **устарела, и `log:2526` к тому же beyond
+  EOF**. ⛔ **Осталось проверить живым прогоном, что запись `0x03` теперь проходит — это
+  `UNVERIFIED`, и до него пересчитывать счётчик «14 WORKS / 1 SILENTLY IGNORED / 4 NOT
+  IMPLEMENTED» рано.** ⚠ И рядом осталась мёртвая строка `r.Shadow.Virtual.ResolutionLevel=2`
+  (`DefaultEngine.ini:408`) — её убрать.
 - **Пересобрать `GN_Grandpa_PhysicsAsset`:** в ассете **2 тела** (`pelvis`, `spine_03`, оба
   `KSphylElem`) на 24 кости — нет головы, рук, ног; ткань не на что опираться, конечности не
   сталкиваются (`_staging/build/PHYSICS_REBUILD.md:40-46`, §5 — порядок запуска). ⚠ И даже 11
   идеальных тел **не остановят игрока**: `CharacterMesh` = `QueryOnly`, а `Pawn` игнорирует `Pawn`,
   поэтому нужен отдельный профиль `GN_Endoskeleton` в `Config/` — это правка конфига, не ассета
-- Собрать 3 катсцены и 2 погони (`GDD.md` §11-12) — ни одного не существует. Event-ключи с
-  payload агентский инструментарий не умеет; путь — `InterpNotify` + director-актор
-- Получить DLSS Frame Generation (нужен Ada/Blackwell; на этом железе недостижимо) и проверить, что строка меню соответствует `r.TemporalAA.Upscaler=1`
+- 🚧 **Доделать 3 катсцены и 2 погони** (`GDD.md` §11-12) — ⚠ **пункт изменился 30.09:** три
+  level-sequence **уже созданы** (`CS_01_Gate`, `CS_02_Factory`, `CS_03_Dawn`, все 29.09 21:54:51),
+  event-дорожки заведены, но **`binding_count 0` у всех трёх** — камера не привязана, потому что
+  `camera_binding_id` требует `FMovieSceneObjectBindingID`, а скрипт передаёт голый `Guid`
+  (`Research/cutscene_binding_rootcause_2026-09-29.md`). **Погони не начаты.** Правильная
+  последовательность: починить привязку → добавить 2 погони → проверить воспроизведение.
+- Получить DLSS Frame Generation (нужен Ada/Blackwell; на этом железе недостижимо) и проверить, что строка меню соответствует `r.TemporalAA.Upscaler=1` (обоснование — `DefaultEngine.ini:410-414`)
 - ⚠ **Добавить строку NIS** — плагин установлен, нужен один вызов `UPNISLibrary`; это единственный
   апскейлер, честно работающий на Low-тире без RT- и Tensor-ядер
-- Решить вопрос HDR-панели и только потом калибровать ниты
+- ⚠ **Разобрать 16 новых `Ensure` от 29.09** — все с одним сообщением
+  `Ensure condition failed: false || !HasAnyFlags(RF_ClassDefaultObject)`, то есть падение на ассетах
+  при сохранении. Гард `IsAlreadyBound` их **не** закрывает, и они накопились за один день.
+- Решить вопрос HDR-панели и только потом калибровать ниты (экран уже есть — §5, нечем его показать)
 - **Декодировать два `.nv-gpudmp`** — декодер `nv-aftermath-format.exe` установлен, это **две
   команды в две минуты** без запуска движка, и это единственный неблокированный высокоценный
   следующий шаг во всём проекте
@@ -1538,11 +1911,22 @@ AF-mip-смаз. Все четыре — бесплатные настройки
 | `Research/CAPTURE_EXPOSURE_ARTIFACT.md` | ⛔ **Почему одиночные кадры не измеряют яркость в этом проекте** — автоэкспозиция рендерит кадр до адаптации. Аннулирует «небо 86.7-89% чёрное» и «фабрика ~95% чёрное» |
 | **`BUILD_REPORT.md`** | **Подробное состояние по каждому outcome — источник для §1 и §1.3, здесь намеренно не дублируется.** ⚠ **Сам отчёт на 29.09 отстаёт от диска на 4 дня:** в нём ещё «2 из 4 уровней», «PIE никогда не запускался», «голос XTTS», «навмеш не задан», «ноль аудиоассетов». Полный перечень устаревших строк — `Research/buildreport_gap_2026-09-29.md` (9 из 12 outcome не имеют в нём доказательств, и **три из них утверждают обратное истине**) |
 | `Audio/Voice/PACK_PROVENANCE.md` | **Кто реально играет голосом.** VoxCPM2 / Apache-2.0, 43 + 1 процедурная, три пакета в папке и почему XTTS архивирован |
-| `_staging/build/level_materials_report.txt` | **Полный отчёт назначения материалов, 838 строк** — 7 наборов ambientCG, 27 текстур, 18+7, 39/39 слотов, рецепты и все помеченные замены. Источник §7.7 |
+| **`_staging/build/level_materials_report.txt`** | 🚨 **693 строки, mtime 29.09 10:38, и это `mode=DRY` PASS, который сам пишет `no slot verdict (stages 5/5b need the editor)`.** Прежние «838 строк / 39/39 слотов» сняты. Источник §7.7 по лицензиям, наборам, байтам и рецептам — **и только по ним** |
+| **`_staging/build/ubt_full.log`** | **Сборка, которая не собралась:** `Unable to build while Live Coding is active`, 0.95 с, ноль ошибок компиляции. Образец ловушки мьютекса. ⚠ Транзиентный артефакт — следующий прогон UBT перезапишет |
+| **`_staging/build_shipping9.log`** | 🚨 **Shipping-сборка, 30.09:** 8 действий, `Link [x64] GrandpaNight-Win64-Shipping.exe`, `Result: Succeeded`, 46.23 с. Квитанция к бинарнику 180 350 976 Б (§1, §2) |
+| **`_staging/testrun_pc.log`** | 🚨 **68 `Result={Success}` / 0 `Result={Fail}`**, 3 772 строки, 30.09 02:05, `-nullrhi`. Главный приёмник тестов этого документа |
+| **`_staging/testrun_render3.log`**, **`_staging/testrun_settings_render.log`** | **Рендер-тесты с живым RHI** (`-RenderOffscreen`): 2 + 1 `Success`, оба `**** TEST COMPLETE. EXIT CODE: 0 ****`. Доказывают, что `SKIP` под `-nullrhi` не прикрывает нерабочую отрисовку |
+| **`Saved/shots/gn_menu_main.png`**, **`gn_settings.png`**, **`gn_calib_screen.png`** | 🚨 **Три доказательства, что меню и экран калибровки реально рисуют** (27 976 / 21 520 / 56 091 Б). Двое продублированы в `Research/evidence/`. Родились из рендер-тестов выше |
+| **`_staging/nav_stall_report.txt`** | 🚨 **`VERDICT moves_after_lift=YES`, `x range=2197.6cm`, `max distance from start=1581cm`** — прямое измерение, что Дед ходит. Опровергает прежний «не сдвигается» |
+| **`_staging/build/patrol_measurement.txt`** | ⚠ **Не доказательство дефекта, а его имитация:** 240 сэмплов, все `err_ctrl: "no controller"`, все диапазоны 0.0 — и **сам файл предупреждает** `WORLD DOES NOT TICK` / `INCONCLUSIVE` / `Any 'x range = 0' produced that way is an ARTIFACT of the measurement`. Урок об измерении |
+| **`Config/DefaultEngine.ini:774-778`** | 🚨 **Открытый дефект №1:** Tower и Home не пекут навмеш (0 строк бейка). Причина и фикс названы там же, фикс на `:814` |
 | `Research/buildreport_gap_2026-09-29.md` | Построчный разбор «что `BUILD_REPORT.md` говорит и что на диске», 12 outcome, план правок |
-| `Research/bpthreat_anim_2026-09-29.md` | **Открытый дефект ИИ:** `threat nav projection FAILED`, обе погони `Timeout … threatState=Wander`; и почему размер агента 44/192 тут ни при чём |
-| `_staging/build/ubt_direct.log` | **Успешная сборка 27.09 14:33** — `Result: Succeeded`, 11.17 с, 2 действия (link + metadata). Перенаправление stdout UBT, потому что `Log.txt` перезаписывается |
-| `_staging/build/ubt_full.log` | **Сборка, которая не собралась:** `Unable to build while Live Coding is active`, 0.95 с, ноль ошибок компиляции. Образец ловушки мьютекса |
+| `Research/bpthreat_anim_2026-09-29.md` | ⚠ **Открытый дефект ИИ — вердикт документа УСТАРЕЛ.** Он строился на `threat nav projection FAILED` и обеих погонях `Timeout … threatState=Wander`. На 30.09 живой прогон `NightWithGrandpa-backup-2026.09.29-16.24.46.log` показывает `cause=ok`, `move=Moving`, 30 успешных move-request'ов, а `nav_stall_report.txt` меряет 1 581 см пути. **Остаточная часть верна:** `L_TowerNight` и `L_HomeDawn` не пекут навмеш (`DefaultEngine.ini:774-778`), и там `no-polygon-within-max-ladder-extent` — это подтверждается `NightWithGrandpa-backup-2026.09.29-15.52.03.log:3286-3326`. И размер агента 44/192 действительно ни при чём |
+| `Research/citation_sweep_round2_2026-09-29.md` | **Инвентарь 223 неверных цитат в дереве** (110 past-EOF, 52 wrong-by-replacement, 16 wrong-content, 13 phantom, 32 valid) + наблюдение, что живой лог **перезаписывается под своим же именем**. Предшественник этого прохода |
+| **`Research/citation_repair_2026-09-30.md`** | 🚨 **Отчёт этого прохода:** что перепроверено построчно, что помечено `UNVERIFIED`, что оказалось фикцией (`cause=both-on-navmesh-but-no-path` — 0 совпадений в 15 логах) и какие числа README были неверны. **Читать, прежде чем цитировать этот файл** |
+| `Research/cutscene_binding_rootcause_2026-09-29.md` | **Три катсцены существуют и не работают:** `binding_count 0`, потому что `MovieSceneObjectBindingID` требует структуру, а скрипт передаёт `Guid`; `.uasset` побайтово не меняются при «успешном» прогоне |
+| `Research/CAPTURE_EXPOSURE_ARTIFACT.md` | ⛔ **Почему одиночные кадры не измеряют яркость в этом проекте** — автоэкспозиция рендерит кадр до адаптации. Аннулирует «небо 86.7-89% чёрное» и «фабрика ~95% чёрное». **Тот же класс, что `patrol_measurement.txt`: инструмент измерения, а не мир** |
+| `_staging/build/ubt_direct.log` | **Успешная сборка 27.09 14:33** — `Result: Succeeded`, 11.17 с, 2 действия (link + metadata). Перенаправление stdout UBT, потому что `Log.txt` перезаписывается. ⚠ Транзиентный: `C:\Users\Ignat\AppData\Local\UnrealBuildTool\Log.txt` сегодня содержит совсем другое (mtime 30.09 02:14) |
 | `_staging/shots/park_scale100.png` | **Доказательство фикса масштаба парка** (17:49) — и, по сюжету, единственный свежий визуальный артефакт уровня. ⚠ **Он один**: `park_native.png` от 26.09 устарел на 20 часов (§8) |
 | `_staging/build/GEOMETRY_GAPS.md` | **Башня и дом: 31 файл, 13 110 три / 4 752 квадра, контракт импорта держится** (§0) — закрывает старые `UNVERIFIED` по геометрии |
 | `_staging/build/BUILD_TOWER_HOME.md` | Ростеры акторов (башня 48, дом 38), свет, навигация и **несоответствия спекам T1-T6 / H1-H7**. ⚠ §2 противоречит собственной таблице — итог по башне брать из `GEOMETRY_GAPS.md` |

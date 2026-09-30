@@ -54,11 +54,19 @@ call went through `ProgrammaticToolset.execute_tool_script`, whose arguments are
 (`log:3196`, `:3214`, `:3255`, `:3289` … `:4214`). Close it by enumerating `get_actor_scale3d()`
 over the actors in the editor — the command is `BUILD_REPORT.md` §0.13.2.
 
-## 2. `Content/` inventory — 72 `.uasset`, not 13 and not 62
+## 2. `Content/` inventory — 306 `.uasset`
 
-Recounted 2026-09-27 evening. Folder breakdown (`BUILD_REPORT.md` §0.13.1):
+**Recounted 2026-09-30: `Content/` holds 306 `.uasset`.** The figures below are the 27.09
+breakdown and are kept because the *provenance* facts in it (which folders exist, which meshes
+were imported) still hold — but the **total and the "zero audio" line are both dead.**
 
-| Folder | Count |
+⛔ **"72 `.uasset`" and "Zero audio assets" are both RETRACTED.** The 72 was true on 27.09.
+Audio was imported on 29.09: `Content\Audio\SFX\` 49 + `Content\Audio\Music\` 12 = **61
+imported clips**, mirrored lossily under `Content\Audio_Lossy\Music\`. 306 total.
+
+Folder breakdown **as of 27.09** (`BUILD_REPORT.md` §0.13.1), retained for provenance:
+
+| Folder | Count (27.09) |
 |---|---|
 | `GN_Character/` | 21 |
 | `Content/Art/Factory/` | 10 + `defaultMat` |
@@ -68,32 +76,38 @@ Recounted 2026-09-27 evening. Folder breakdown (`BUILD_REPORT.md` §0.13.1):
 | `Art/AC_MetalPlates006/` | 5 |
 | `Art/AC_Concrete002/` | 5 |
 | `Art/AC_Asphalt002/` | 5 |
-| **Total** | **72** |
+| **Total** | **72** ⛔ superseded by 306 |
 
 **`Content/Art/Factory/` EXISTS** and holds **10** factory meshes
 (`SM_Factory{Wall,Shelf,Machine,Floor,Column}` in base and `_v2` form). **This closes the
 top blocker from §0.11.5**, which had said the meshes existed only in
 `Saved/Autosaves/Game/Art/Factory/`.
 
-**All 72 files are meshes, materials and textures. Zero audio assets — that has not changed.**
-
 ⚠ **Still open:** which form the map's actors point at (base or `_v2`), and whether any
 missing-package references remain — `UNVERIFIED`, command in `BUILD_REPORT.md` §0.13.9 item 2.
 A raw string scan of the `.umap` is only an upper bound: `INGEST.md:428-436` found 11 raw
 `SM_Factory*` and 10 `_v2` occurrences.
 
-## 3. Which levels exist
+## 3. Which levels exist — 4 of 4
 
-**2 of 4.** Recursive search `Content\**\*.umap` → exactly 2 files, both under `GrandpaNight\Maps\`:
+⛔ **"2 of 4" is RETRACTED. All four `.umap` files exist.** Re-measured 2026-09-30 from disk
+(full paths under `Content\GrandpaNight\Maps\`), replacing the self-reported 27.09 figures:
 
-| File | Size | Status |
-|---|---|---|
-| `E:\GNight\Content\GrandpaNight\Maps\L_ParkNight.umap` | 103 678 B *(self-reported, `UNVERIFIED` — no filesystem-metadata tool)* | working map, target of `GameDefaultMap` |
-| `E:\GNight\Content\GrandpaNight\Maps\L_FactoryNight.umap` | 75 180 B *(self-reported, `UNVERIFIED`)* | working map |
+| File | Size (30.09) | Size (27.09, retired) | Status |
+|---|---:|---:|---|
+| `L_ParkNight.umap` | **216 250 B** | 103 678 B ⛔ | working map, target of `GameDefaultMap` |
+| `L_FactoryNight.umap` | **263 119 B** | 75 180 B ⛔ | working map |
+| `L_TowerNight.umap` | **156 333 B** | did not exist ⛔ | **bakes no navmesh** |
+| `L_HomeDawn.umap` | **145 245 B** | did not exist ⛔ | **bakes no navmesh** |
 
-`L_TowerNight` and `L_HomeDawn` **do not exist as `.umap` at all**. Their geometry is written:
-**13** `.obj` for the tower + **18** for the house = **31 files** in `_staging/geo/out/`.
-Close the sizes with
+> ⚠ **The 27.09 sizes were marked `UNVERIFIED` — "self-reported, no filesystem-metadata tool" —
+> and they were also simply wrong**, by 2× on the park. A figure you could not measure is not a
+> figure you may quote. The 30.09 column above is real.
+
+**What "exists" does not mean.** `L_TowerNight` and `L_HomeDawn` were written from the
+`_staging/geo/out/` OBJ set — **13** `.obj` for the tower + **18** for the house = **31 files** —
+and both still **lack an enclosing shell** (see §6). And per `AGENTS.md` §2.4, **neither bakes a
+navmesh at all**, so nothing walks in them. Close future sizes with
 `Get-Item E:\GNight\Content\GrandpaNight\Maps\*.umap | Select Name,Length,LastWriteTime`.
 
 **Geometry is measured, not self-reported** (`_staging/build/GEOMETRY_GAPS.md:33-51`): tower
@@ -124,6 +138,12 @@ total, take `GEOMETRY_GAPS.md:51`.
 > Both were unearned at the time they were made. See
 > [`known-false-claims.md`](known-false-claims.md).
 >
+> ✅ **The factory half of this question IS now settled (30.09), and the answer is "not a
+> greybox":** **0** references to `/Engine/BasicShapes`, **15** real meshes and **82** `SM_`
+> tokens in `L_FactoryNight`. The unresolved half is the **park** — keep citing nothing there.
+> Note the factory still has **no `M_Factory_*` material family and its floor is untextured**,
+> which is a *material* gap, not a greybox claim.
+>
 > **Close it in two cheap steps:** (1) open `_staging/shots/park_scale100.png` and
 > `park_D_sky.png` with your eyes; (2) take a fresh actor roster with `list_actors` via MCP
 > `:8000` **after** a fresh save of `L_ParkNight`.
@@ -131,7 +151,7 @@ total, take `GEOMETRY_GAPS.md:51`.
 > **The art pass is needed regardless of this verdict.**
 
 **What is definitely not done and will not happen by itself:** **the park has no tree at all**
-(none of the 72 `.uasset` is a foliage mesh), and the factory has **no closed floor gap**:
+(none of the assets is a foliage mesh), and the factory has **no closed floor gap**:
 walls sit at `x/y = ±6000` while the ground plane covers only `±3000`, a **~30 m uncovered
 perimeter** (`BUILD_REPORT.md` §0.8).
 
@@ -318,13 +338,15 @@ the same conclusion independently via procedural baking.
 
 - `Content/Art/Factory/` — 10 meshes exist. ⚠ Still `UNVERIFIED` which form the actors point at
   and whether a missing-package reference survives (§2).
-- `L_TowerNight` — no `.umap`. The spec wants 82 `StaticMeshActor` from 22 newly authored prop
-  meshes; **13 structural OBJs exist on disk, so 61 actors are missing.**
+- `L_TowerNight` — **`.umap` now exists (156 333 B)**, but it is a shell: the spec wants 82
+  `StaticMeshActor` from 22 newly authored prop meshes; **13 structural OBJs exist on disk.**
+  It also **bakes no navmesh** (`AGENTS.md` §2.4).
   8 of the meshes the spec's actor table points at **do not exist on disk** — fix the actor
   table before building.
-- `L_HomeDawn` — no `.umap`. The spec wants eight zones H0…H7; the geometry is **one room
-  1560 × 800 cm** plus a yard and a well, with no partitions, kitchen, bathroom, bedroom, or
-  stairwell at all. `BUILD_TOWER_HOME.md:186` calls it *"**BLOCKER for spec fidelity.**"*
+- `L_HomeDawn` — **`.umap` now exists (145 245 B)**, and it **bakes no navmesh** either. The
+  spec wants eight zones H0…H7; the geometry is **one room 1560 × 800 cm** plus a yard and a
+  well, with no partitions, kitchen, bathroom, bedroom, or stairwell at all.
+  `BUILD_TOWER_HOME.md:186` calls it *"**BLOCKER for spec fidelity.**"*
 - ⚠ **The tower's service-niche arithmetic is broken:** 190 cm of clearance to the deck below
   needs **an LO decision** (`BUILD_TOWER_HOME.md` §5 T5).
 - `DAWN_LIGHTING.md:313` shows that **a genuinely missing `SkyAtmosphere` on the house was itself

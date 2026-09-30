@@ -16,8 +16,35 @@
   The `AllToolsets` plugin must be enabled in the `.uproject`.
 - **C++ classes:** `GNCharacter`, `GNThreat`, `GNGameUserSettings`, `GNVoiceSubsystem`,
   `GrandpaNightGameMode`, `GNGameTypes.h`, plus `GNShotDirector`, `GNAudioDirector`,
-  `GNNitCalibration`, `GNUIStatics`, `GNSubtitleWidget`, and 8 test files under
-  `Source/GrandpaNight/Tests/`.
+  `GNNitCalibration`, `GNUIStatics`, `GNSubtitleWidget`, `GNMenuWidget` / `GNMenuSystem` /
+  `GNMenuPlayerController`, `GNNitCalibrationWidget` (`GNNitCalibrationWidget.inl`), and
+  **11** test `.cpp` files under `Source/GrandpaNight/Tests/`.
+
+### 1.2 The test denominator — 85 declared, 68 run
+
+**Both targets build green.** Editor `Result: Succeeded`; Shipping `Result: Succeeded`, producing
+`Binaries\Win64\GrandpaNight-Win64-Shipping.exe` — **180 350 976 B, 30.09 2:09:47**.
+
+**The automation suite has a denominator problem, and it is a prefix filter.**
+
+| | Count | Where |
+|---|---:|---|
+| Tests declared in `Source/GrandpaNight/Tests/` (11 files) | **85** | re-counted from the `IMPLEMENT_*_AUTOMATION_TEST` macros, this session |
+| Rooted `NightWithGrandpa.*` | **69** | — |
+| Rooted **`GrandpaNight.*`** — a typo'd prefix | **16** | 8 in `GNAudioDirectorTests.cpp`, 8 in `GNSubtitleTests.cpp` |
+| Found by `Automation RunTests NightWithGrandpa` | **68** | `_staging\testrun_pc.log:596` `Found 68 automation tests based on 'NightWithGrandpa'` |
+| Completed / passed / failed | **68 / 68 / 0** | counted from that file's own `Test Completed` lines |
+
+**So 17 of 85 do not run under the standard filter.** Of those 17, **16 are the mis-rooted ones
+and have never executed at all** — they are the entire audio and voice verification surface. The
+17th, `NightWithGrandpa.Menu.Widget.SettingsRenders`, is correctly rooted and *was* run — on
+its own, in `testrun_settings_render.log:3086` `Result={Success} … SettingsRenders`.
+
+> ⛔ **`RunTests` matches by prefix and a mismatched prefix is a silent skip.** A skipped test
+> does not fail, does not warn, and does not appear in any count. **A green automation run is a
+> statement about the tests that were found, never about the tests that exist.** Renaming the 16
+> is a pure string edit in two files and needs no engine launch to author. Until it happens,
+> "68/68 green" is a statement about 68 of 85.
 
 ### 1.1 ⚠ The editor MCP silent-reset fix (SOLVED 2026-09-26)
 
@@ -40,6 +67,14 @@ Full analysis with six refuted hypotheses: `Research/MCP_EDITOR_8000_DIAGNOSIS.m
 
 MSVC 14.44.35207 (`cl` 19.44.35228), Windows SDK 10.0.22621.0, `/Ox /Ot /GL` compile +
 `/LTCG` link, full LTO (`bAllowLTCG = true` in both `Target.cs`).
+
+> ⛔ **"Full LTO" is ASSERTED, not proven, and the assertion should be softened.**
+> `/GL` and `/LTCG` are genuinely present in the response files, so the *intent* is real.
+> But **no LTCG line appears in any build log on disk**, and the Shipping link consumes **22
+> prebuilt engine import libraries** — prebuilt third-party code is not compiled under `/GL`,
+> so whole-program optimisation cannot span it. Write "LTO enabled for project code" until a
+> log line proves otherwise. Do not let the bare phrase "full LTO" travel into a summary as a
+> fact.
 
 **Clang is a dead end — do not spend time on it.** Both installed versions (19.1.5 from VS2022,
 23.1.1 standalone) fail at link time for the same reason: the engine is built with MSVC, and
@@ -145,11 +180,15 @@ available (third pass running). mtime is confirmed by two logs; size is not. Clo
 — or just read it from the next `rebuild_and_launch.ps1` run, which prints `DLL <n> bytes <date>`
 itself (`:18-22`).
 
-## 3. Crash inventory — 7 bundles, not 6
+## 3. Crash inventory — 7 bundles on 28.09, 15 by 30.09
 
-`Saved/Crashes/` holds **7 real bundles** (`glob Saved/Crashes/*/CrashContext.runtime-xml` →
-exactly 7). The honest formulation is **"stable AFTER the startup crashes of 14.09"**, not
-"there were no crashes."
+`Saved/Crashes/` held **7 real bundles** when this section was written
+(`glob Saved/Crashes/*/CrashContext.runtime-xml` → exactly 7). **By 30.09 the count was
+re-measured at 15, each with a `.dmp`.** The honest formulation is **"stable AFTER the startup
+crashes of 14.09"**, not "there were no crashes."
+
+⚠ **The two counts are both correct for their dates and the heading now says so.** Do not
+inherit either number — recount. `AGENTS.md` §4 currently says 15 and carries this warning.
 
 | Time | `CrashType` | Message / artefact |
 |---|---|---|
@@ -208,7 +247,8 @@ Notable exclusions and their stated reasons:
 - `Audio/Rendered/*.wav`, `Audio/Raw/`, `Audio/QUARANTINE_NONSHIPPABLE/` — the `.md` reports
   that *measure* the masters stay tracked, so the evidence survives without ~740 MB of bulk.
   **The four `NO`-status commercial tracks must not be in the repo either — the repo is shared.**
-- `Audio/Voice` WAVs **are** tracked (XTTS output is the source of truth, not an intermediate).
+- `Audio/Voice` WAVs **are** tracked (the TTS output is the source of truth, not an
+  intermediate).
 
 ⚠ `Content/` is **not** independently restorable: `_staging/animfix/BP_WIRING_PLAN.md:475` records
 that there is no `git checkout` for it and the backup is the only restore point.
@@ -239,8 +279,10 @@ that there is no `git checkout` for it and the backup is the only restore point.
   import `from mediapipe.tasks.python import vision`; `.task` model at
   `E:\GNight\.tools\face_landmarker.task`). Used for 478 landmarks of `antag.png` →
   `Art\WIP\antag_landmarks.txt`.
-- **TTS (XTTS-v2):** 44 voice lines in `E:\GNight\.tts\` / `Audio\Voice`, streamed WAV from disk
-  in `GNVoiceSubsystem`. Do not regenerate without reason.
+- **TTS — ⛔ the model label was wrong.** The 44 voice lines in `E:\GNight\.tts\` / `Audio\Voice`
+  are **VoxCPM2, not XTTS-v2** (established by SHA256). Streamed WAV from disk in
+  `GNVoiceSubsystem`. Do not regenerate without reason, and **do not cite the XTTS licence**
+  — see `licensing-and-provenance.md`.
 - **Proxy:** `http://127.0.0.1:4444` for all external downloads (`curl -x`). GitHub/HF/PyPI work
   through it.
 - **HF token, if needed:** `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` (access to unsloth repos).
@@ -261,10 +303,10 @@ Select-String -Path E:\GNight\Saved\Logs\NightWithGrandpa.log -Pattern 'Set CVar
 # AUDIT: the real NVIDIA plugin picture (evidence for rendering-and-dlss.md)
 Select-String -Path E:\GNight\Saved\Logs\NightWithGrandpa.log -Pattern 'PluginBaseDir|DLSS supported|lowLatencyAvailable|NGX DLSS Feature'
 
-# AUDIT: how many assets actually exist (72 .uasset + 2 .umap)
+# AUDIT: how many assets actually exist (306 .uasset + 4 .umap)
 Get-ChildItem E:\GNight\Content -Recurse -Include *.uasset,*.umap -File | Measure-Object
 
-# AUDIT: how many crash bundles (7)
+# AUDIT: how many crash bundles (7 on 28.09, 15 on 30.09 - RECOUNT, do not inherit)
 Get-ChildItem E:\GNight\Saved\Crashes -Directory | Measure-Object
 
 # Decode the two .nv-gpudmp — TWO COMMANDS, TWO MINUTES, no engine launch (§3.1)

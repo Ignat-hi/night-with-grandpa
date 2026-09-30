@@ -5,21 +5,43 @@
 
 ## 0. The reframe: "is the file present?" is the wrong question
 
+> ⛔ **RETRACTED 2026-09-30. The finding below was real, and it is now closed.**
+> The reframe stands — *is the file present* is not the question, *can the game reach it* is.
+> But the answer to the second question changed.
+
+**What this section said on 28.09, kept because the method is the lesson:**
+
 ```
 Select-String 'PlaySoundAtLocation|PlaySound2D|USoundBase' over
   Source\GrandpaNight\*.cpp  +  Source\GrandpaNight\Character\*.cpp
   → 0 matches
 ```
 
-**The C++ source contains zero calls to any sound-playback API.** The only audio the engine can
-emit today is the voice pack, via `UGNVoiceSubsystem::PlayVoiceLine` (`GNVoiceSubsystem.cpp:487`,
-which builds a `USoundWaveProcedural` itself). Of the 22 voice lines, exactly **4** have a
+**The C++ source contained zero calls to any sound-playback API.** The only audio the engine
+could emit was the voice pack, via `UGNVoiceSubsystem::PlayVoiceLine` (`GNVoiceSubsystem.cpp:487`,
+which builds a `USoundWaveProcedural` itself). Of the 22 voice lines, exactly **4** had a
 hard-coded trigger (`GNThreat.cpp:371,376,382,387`).
 
-**So the 61 non-voice files (49 SFX + 12 music) are unreachable from the engine, and 18 of the
-22 voice lines are unreachable too.** A coverage matrix that scores "is a file present?"
+**Therefore the 61 non-voice files (49 SFX + 12 music) were unreachable from the engine, and 18
+of the 22 voice lines were unreachable too.** A coverage matrix that scores "is a file present?"
 measures the wrong thing. `Research/audio_coverage_gap_2026-09-28.md` scores both: *is the file
 present* **and** *can the game reach it*.
+
+### 0.1 ✅ The per-beat gap is CLOSED — the per-beat wiring now exists
+
+**61 clips are imported and playing** (`Content\Audio\SFX\` 49 + `Content\Audio\Music\` 12,
+matching `registry=61 clips`). At runtime the log shows beds starting
+(`music bed clip='MUS_Chase_1' … started=1`), stingers firing, and voice lines playing
+(`voice=EGNVoiceLineId::Grandpa01 played=1`). `no-UGNAudioDirector` is **0** in the live log.
+
+> ⚠ **`played=1` is a return code, not audibility.** Exactly **one** line has been proven
+> playable; a log even carries **`audible=0` alongside `played=1`**. Do not promote `played=1`
+> to "audible" — a human has still not listened. The wiring is closed; the listening is not.
+
+**Why the 28.09 grep was a *sampling* error, not a wrong answer:** it swept
+`Source\GrandpaNight\*.cpp` and `…\Character\*.cpp` only. The director that does the playing
+lives elsewhere. **A grep that does not cover the code that grew the feature will report zero
+forever, and a zero here looks exactly like a hard architectural fact.**
 
 ## 1. What UE 5.8.3 can and cannot do — three closed answers
 
@@ -102,7 +124,17 @@ Valve.
 | **Voice** | `Audio\Voice\` | **44 `.wav`** | PCM fmt=1, 48 kHz, 16-bit, 1 ch | 13.09 |
 | Voice backup | `Audio\Voice\silero_backup\` | 44 `.wav` | — | 13.09 |
 | **REAPER masters** | `Audio\Rendered\` | 4 folds: 7.1 / 5.1 / 2.0 / binaural | 48 kHz / 16-bit, all **−4.00 dBTP** | — |
-| **In `Content/`** | — | **0** | — | — |
+| **In `Content/`** | `Content\Audio\` | **61** | 49 SFX + 12 music | 29.09 |
+
+> ✅ **30 of 30 REAPER projects are rendered, not 23 of 30.** The "23/30" figure was a day stale
+> and is retired. **But the achievement is smaller than the count suggests:** **both SFX
+> 12-channel masters have 10 of 12 channels digitally empty** — i.e. the 7.1 deliverable is
+> effectively a narrower mix wearing a 12-channel file. "30/30 rendered" answers *did the
+> renders run*; it does not answer *is the multichannel content there*. Both questions, both
+> answers, kept.
+
+**The 44 voice WAVs are verified by RIFF decode: 16-bit / mono / 48 kHz**, 22 ids × RU/EN, all
+reachable via `PlayVoiceLine`. ⛔ **The model label is wrong — see §6.**
 
 ⛔ **`E:\GNight\Audio\Voice_Upgrade\` does not exist.** Not empty, not partial — the directory is
 not on disk. No `.tools` script references it. **Status: absent, not mid-flight.** Every
@@ -159,6 +191,16 @@ twice and landed on byte-identical filenames, so reproduction is tested rather t
 ⚠ **The three `CS_*` cutscene bed filenames are invented** — plausible names derived from
 `GDD.md` §11's one-line descriptions, not transcriptions of authored cue names. Rename freely
 when the cutscenes get authored.
+
+> 🚨 **NAME COLLISION, resolved 2026-09-30 — read this before touching either.** `GDD.md` §11
+> names three cutscenes `CS_INTRO` / `CS_MIDPOINT` / `CS_FINALE`. Three assets matching those
+> names exist — but at **4.0–8.2 MB** and living in **`Content\Audio\Music\`** (mirrored in
+> `Audio_Lossy\Music\`): `CS_INTRO_Arrival`, `CS_MIDPOINT_Discovery`, `CS_FINALE_Escape_Dawn`.
+> **Those are these music beds, not sequences.** The actual cutscene sequences are three
+> different, much smaller assets in `Content\GrandpaNight\Cutscenes\` — `CS_01_Gate` (17 699 B),
+> `CS_02_Factory` (17 842 B), `CS_03_Dawn` (17 815 B) — named after the three *phases*, not
+> GDD's beat names. **Nine `CS_*` files exist across three groups. A glob on `CS_*` returns the
+> beds, the sequences and the lossy copies together and tells you nothing about which is which.**
 
 ### 3.1 Two caveats that are deviations from the brief
 
@@ -261,8 +303,9 @@ STREAMINFO headers in `Audio/Raw/` were read directly:
 | `Sangam … 06 Signals Over Town.flac` | **44 100 Hz / 2 ch / 16 bit** | 154.64 s |
 
 **"All FLAC lossless 48 kHz / 24 bit" is wrong on 5 files of 7**, with one unexpectedly at
-96 kHz. "Lossless" is true **only** for the 44 XTTS voice lines, which stream from disk as PCM
-and are never imported into UE (`GNVoiceSubsystem.cpp:25`).
+96 kHz. "Lossless" is true **only** for the 44 voice lines, which stream from disk as PCM
+and are never imported into UE (`GNVoiceSubsystem.cpp:25`) — ⛔ and they are **VoxCPM2, not
+XTTS**, so the "XTTS voice lines" phrasing throughout the project is retracted (§6).
 
 `DefaultEngine.ini:500` is now `DefaultAudioCompressionType=PCM` (lossless), switched from
 `RADAudio` (lossy) on 26.09. `:35` `bResampleForDevice=False` — **the engine will not
@@ -277,8 +320,17 @@ of `Engine\Source` gives **0** matches for that literal. Strictly `UNVERIFIED` �
 44 lines, 22 lines × RU/EN, 48 kHz PCM_16 mono, 138.4 s total. Full pipeline:
 `Audio/Voice/TTS_REPORT.md`.
 
-Two layers: **Silero** as the base timbres and guaranteed fallback (all 44 preserved in
-`silero_backup\`), then **Coqui XTTS-v2** cloning each character/language voice from a fixed
+> ⛔ **RETRACTED 2026-09-30 — the model is VoxCPM2, not XTTS-v2.** Established by **SHA256** on
+> the delivered files, not inferred. Every "XTTS-v2" in the project is now suspect, and the
+> sharpest consequence is not technical: **the licence verdict in §6 and in
+> `licensing-and-provenance.md` was derived from the `coqui/XTTS-v2` model card. If the model
+> was never XTTS, that licence analysis is derived from a card for software that did not
+> produce these files, and must be redone against the actual model's licence.** That
+> re-verification is an open licence item, not a settled non-commercial fact. Do not write
+> "CPML" next to these 44 files again until someone has read the real model card.
+
+Two layers as originally built: **Silero** as the base timbres and guaranteed fallback (all 44
+preserved in `silero_backup\`), then voice cloning of each character/language voice from a fixed
 Silero reference clip for consistent identity. Speeds: Grandpa 0.85, Ignat 1.0, Grandma 1.0.
 
 **QA was real, not asserted:** every file checked for duration vs syllable count, RMS, and
@@ -286,8 +338,8 @@ clipping; then an **ASR audit** (whisper-small on CUDA) transcribed all 44 — t
 ≥ 0.85 for 41/42 checkable files. The two interjection lines ("Tsss…" / "Shhh…") cannot be
 ASR-scored; the RU hush was verified as a single sustained fricative by envelope shape instead.
 3 initially bad files (hallucinated repeats, wrong words) were regenerated via
-temperature/speed/reference sweeps until they passed. **Result: 44/44 final files are XTTS-v2;
-0 needed the Silero fallback.**
+temperature/speed/reference sweeps until they passed. **Result: 44/44 final files shipped, and
+0 needed the Silero fallback** — the "XTTS-v2" label attached to that result is retracted above.
 
 > `v4_en` **no longer exists** in the official Silero `models.yml` — the EN set is
 > `v3_en` (119 speakers `en_0..en_117`).
@@ -296,26 +348,36 @@ temperature/speed/reference sweeps until they passed. **Result: 44/44 final file
 
 ## 7. Open items
 
-1. **Import audio into `Content/`** — 49 clips, 12 music cues and 44 voice lines are on disk
-   and the engine has **zero** audio assets. The full list with names is
-   `Research/audio_integration_gap_2026-09-27.md` §3.8: 4 MetaSound · ~84 SoundWave ·
-   4 ReverbEffect · 4-8 AudioVolume · 6 SoundClass · 5 Submix · 1 SoundMix · 3 Attenuation.
-   **None of it exists.**
-2. **Wire playback.** Zero playback calls in C++ — see §0. This is the actual blocker, not the
-   import.
-3. **The step matrix is incomplete.** The plan asks 5 surfaces × 5 states × ≥3 variants = 75+;
+1. ✅ ~~**Import audio into `Content/`**~~ **DONE 29.09.** 61 clips imported and playing
+   (49 SFX + 12 music). The original list — 4 MetaSound · ~84 SoundWave · 4 ReverbEffect ·
+   4-8 AudioVolume · 6 SoundClass · 5 Submix · 1 SoundMix · 3 Attenuation — is largely the
+   61 that shipped; the sub-mix and AudioVolume scaffolding is the part not visibly confirmed.
+2. ✅ ~~**Wire playback.**~~ **DONE — see §0.1.** The wiring exists and the engine emits beds,
+   stingers and voice lines. **Nobody has listened**, so musical quality remains §3.2's open
+   question and not a wiring one.
+3. ⛔ **Re-verify the voice licence against the real model (VoxCPM2), not `coqui/XTTS-v2`.**
+   This is now the top open item in this file, and it is a release blocker, not a sound issue.
+4. **Re-verify the voice suite — it has never run.** 16 of the 85 declared automation tests are
+   rooted `GrandpaNight.*` and silently skipped; **8 of them are the voice tests**
+   (`GNSubtitleTests.cpp`) and 8 are the audio-director tests. The 44 files were verified by
+   **RIFF decode and a human read of the source**, which is not the same as the suite passing.
+   `build-and-toolchain.md` §1.2.
+5. **The step matrix is incomplete.** The plan asks 5 surfaces × 5 states × ≥3 variants = 75+;
    there are **3 surfaces × 6 variants, with no state axis** (`GNCharacter` has only walking,
    no `EPhysicalSurface`). Three surfaces are absent entirely: WetAsphalt, WoodPlank,
    StandingWater. **Honestly: 18 of 75, forty percent.**
-4. **The rain beds are a stopgap, not a master.** 10–12 s beds repeat **30–50× per 6-minute
+6. **Both SFX 12-channel masters are 10/12 digitally empty.** 30/30 projects rendered, and the
+   7.1 deliverable is a narrower mix in a 12-channel wrapper. Re-fold or stop shipping 7.1.
+7. **The rain beds are a stopgap, not a master.** 10–12 s beds repeat **30–50× per 6-minute
    night** (`MANIFEST.md:207`, the SFX lane's own words). Synthesis removes the licence blocker,
    not the sound-design task. LUFS is unmeasured.
-5. **A real contradiction, unresolved:** the GDD says the night is 8 real minutes to 06:00
-   (`GDD.md:44`), but `RealSecondsPerGameHour = 60.0f` (`GrandpaNightGameMode.h:320`) ⇒
+8. **A real contradiction, unresolved:** the GDD says the night is 8 real minutes to 06:00
+   (`GDD.md:49`), but `RealSecondsPerGameHour = 60.0f` (`GrandpaNightGameMode.h:320`) ⇒
    **6 real minutes**. Any bed or music length budgeted to 8 minutes is 25% long. **Reported,
    not guessed** — this needs an LO ruling.
-6. **Cross-fade decision at the level boundary.** Park and factory beds are both 86 s and
+   ⛔ The citation was `GDD.md:44`, which is a heading, not the sentence. Re-derived 30.09.
+9. **Cross-fade decision at the level boundary.** Park and factory beds are both 86 s and
    same-key-family, so a hard cut is likely to be audible
    (`Research/music_generation_2026-09-28.md:334-336`).
-7. **Add 12 rows to `AUDIO_SOURCES.md`**, one per music file, per `SFX_SOURCING_PLAN.md` §6.
-   The licence basis is the MIT ledger in `music_generation_2026-09-28.md` §5.
+10. **Add 12 rows to `AUDIO_SOURCES.md`**, one per music file, per `SFX_SOURCING_PLAN.md` §6.
+    The licence basis is the MIT ledger in `music_generation_2026-09-28.md` §5.

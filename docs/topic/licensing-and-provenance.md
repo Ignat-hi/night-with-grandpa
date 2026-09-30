@@ -8,11 +8,23 @@
 **Stated by the owner, 2026-09-28.** This changes what is a blocker and what is merely noted, so
 it is recorded first.
 
-**What it unblocks:** under a non-commercial distribution, the **44 XTTS-v2 voice lines (CPML)
-and the Silero fallback (CC BY-NC-SA 4.0) become usable**, provided attribution is given. Those
-were previously written up as hard *release* blockers on the grounds that the project could not
-be sold. It still cannot be sold without replacing them — **that fact is unchanged** — but
-selling is no longer the goal, so it is no longer the gate.
+**What it unblocks:** under a non-commercial distribution, the **44 voice lines and the Silero
+fallback (CC BY-NC-SA 4.0) become usable**, provided attribution is given. Those were previously
+written up as hard *release* blockers on the grounds that the project could not be sold. It still
+cannot be sold without replacing them — **that fact is unchanged** — but selling is no longer the
+goal, so it is no longer the gate.
+
+> ⛔ **RETRACTED 2026-09-30 — the CPML citation under this gate is void.** The 44 files are
+> **VoxCPM2, not XTTS-v2** (SHA256). The "CPML = NON-COMMERCIAL" verdict was read off the
+> `huggingface.co/coqui/XTTS-v2` model card — **a card for software that did not produce these
+> files.** So the *reason* this row was a blocker is unverified, and the row's status
+> (`🟡 usable for friends`) now rests on nothing established.
+>
+> **The conclusion may still be right. The argument is not.** The correct move is to read the
+> real VoxCPM2 licence and rewrite this row from it. Until someone does, **this file does not
+> clear the voice pack for distribution** — the previous text did not clear it either, it just
+> gave a reason that turned out to be attached to the wrong model. Silero's CC BY-NC-SA 4.0 is
+> unaffected and still stands.
 
 > ⚠ **This is a change of gate, not a change of licence.** Do not read this as a clearance.
 > `AUDIO_SOURCES.md` still records the voice pack as **44 YES / 4 NO / 3 REPLACE**, and the
@@ -32,7 +44,7 @@ selling is no longer the goal, so it is no longer the gate.
 | Asset | Source | Licence | Status |
 |---|---|---|---|
 | **Face texture `antag.png`** (1080×1080) | local file `E:\GNight\antag.png` (+ 11 derivatives in `Art/WIP/`) | **not established** | ⛔ **UNRESOLVED — see §4** |
-| 44 voice lines XTTS-v2 | generated locally, `Audio/Voice/` | **CPML (`coqui-public-model-license`) = NON-COMMERCIAL**; Silero fallback = **CC BY-NC-SA 4.0** | 🟡 **usable for friends, with attribution**; ⛔ still blocks any commercial release |
+| 44 voice lines — ⛔ **VoxCPM2, not XTTS-v2** (SHA256) | generated locally, `Audio/Voice/` | **⛔ UNVERIFIED — the `coqui/XTTS-v2` CPML verdict does not apply** (wrong model); the real VoxCPM2 licence is unread. Silero fallback = **CC BY-NC-SA 4.0** | ⛔ **re-verify before distributing**; no longer a *stated* commercial blocker — now an *unmeasured* one, which is worse |
 | **49 synthesised SFX** | `_staging/audio/gen_audio.py`, `Audio/Generated/` | **own generation, licence-clean** — not one sample, not one download | ✅ clears the licence blocker (but a stopgap, not a master) |
 | **12 music cues** | ACE-Step 1.5 (MIT), `Audio/Music/` | **MIT** | ✅ **commercially clean, attribution = MIT notice** |
 | **4 REAPER masters** (7.1/5.1/2.0/binaural) | `Audio/Rendered/`, mix of 49 synthesised + 44 voice | own generation | ✅ clean on licence, ⚠ not on quality |
@@ -129,11 +141,13 @@ Related and also unresolved: the derived texture work reached **v45**
 
 ## 5. The ready-to-paste "Asset credits" block
 
-The project synthesises 49 clips and 12 music cues itself, uses 44 non-commercial voice lines,
+The project synthesises 49 clips and 12 music cues itself, uses 44 voice lines whose licence
+is ⛔ **unverified since the VoxCPM2 re-identification** (was called non-commercial on the
+strength of the wrong model's card),
 plus 5 CC BY birches (when an account exists) and 8 CC BY Zenodo entries. **It includes not one
 paid and not one unlicensed asset**, and `by-nc` / `by-nc-sa` / `by-sa` from Objaverse (11.1% of
-the corpus) are **excluded permanently** — they would do to 3D art exactly what the 44 XTTS
-lines do to sound: **make the project unshippable.**
+the corpus) are **excluded permanently** — they would do to 3D art exactly what an unresolved
+voice licence would do to sound: **make the project unshippable.**
 
 The block to copy is `Research/birch_and_final_manifest_2026-09-27.md` §7.3. Each CC BY row
 there has a Title, Author, source URL, licence URL, and a **mandatory `Modified:` line** that

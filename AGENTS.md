@@ -3,11 +3,13 @@
 > **Lean entry point.** Orientation, rules, and pointers. Everything else lives in
 > `docs/topic/`. If a fact is not here, it is in a topic file — do not re-derive it.
 >
-> **Rewrite 2026-09-28**, truth pass 2026-09-29. The previous AGENTS.md was 320 lines mixing
-> rules, current state, per-topic reference and retracted claims. It is now a lean entry point of
-> orientation; the detail moved to `docs/topic/` (9 files) with its evidence intact. Nothing was
-> deleted — including the retractions, which are preserved as retractions, not as silence.
+> **Rewrite 2026-09-28**, truth pass 2026-09-29, **second truth pass 2026-09-30**. The previous
+> AGENTS.md was 320 lines mixing rules, current state, per-topic reference and retracted claims.
+> It is now a lean entry point of orientation; the detail moved to `docs/topic/` (9 files) with
+> its evidence intact. Nothing was deleted — including the retractions, which are preserved as
+> retractions, not as silence.
 > **Truth audit:** `Research/DOCS_TRUTH_AUDIT.md` · **Retractions:** `docs/topic/known-false-claims.md`
+> · **This pass:** `Research/docs_update_2026-09-30.md`
 
 ---
 
@@ -26,14 +28,19 @@ pupils, an over-long jaw, a "тс-с-с" whisper.
 | Engine | **UE 5.8.3**, `++UE5+Release-5.8`, CL **58210709** (`Engine/Build/Build.version`) |
 | Toolchain | MSVC 14.44.35207, `/Ox /Ot /GL` + `/LTCG` — **the only working path** (clang is a dead end) |
 | Assets | `E:\GNight` — **this is a git repo** (recovery of authored work, see `.gitignore`'s own header) |
-| Languages | RU/EN bilingual, 44 XTTS-v2 voice lines + synchronised subtitles |
+| Languages | RU/EN bilingual, 44 voice lines + synchronised subtitles. ⛔ **They are VoxCPM2, not XTTS-v2** (SHA256) — see §4 and `known-false-claims.md` §33 |
 | Distribution | **For friends, not commercially shipped** (owner, 2026-09-28) — see `docs/topic/licensing-and-provenance.md` |
 | Quality bar | "офигеть круто" per LO. No silver bullets — iterate to result. |
 
 **C++ classes — do not break, only extend:** `GNCharacter` (FP controller, in
 `Source/GrandpaNight/Character/`), `GNThreat` (AI), `GNGameUserSettings`, `GNVoiceSubsystem`,
 `GrandpaNightGameMode`, plus `GNShotDirector`, `GNAudioDirector`, `GNNitCalibration`,
-`GNUIStatics`, `GNSubtitleWidget`, and 8 test files under `Source/GrandpaNight/Tests/`.
+`GNUIStatics`, `GNSubtitleWidget`, `GNMenuWidget` / `GNMenuSystem` / `GNMenuPlayerController`,
+`GNNitCalibrationWidget` (`GNNitCalibrationWidget.inl`), and **11** test files under
+`Source/GrandpaNight/Tests/`.
+
+Re-derived in source this session, for the two counts that keep drifting:
+`GNCharacter.cpp:181-187` + `:214` create **8** input actions; `:633-645` hold **11** `BindAction`.
 
 ---
 
@@ -125,7 +132,8 @@ value was ever serialised on either `RecastNavMesh`**. It ran shorter than the p
 line, no assert.
 
 **The correct authored value is 44 / 192**, matched to `BP_Threat`'s collision capsule
-(`Source/GrandpaNight/GNThreat.cpp:563` `InitCapsuleSize(44.0f, 96.0f)` → 44 r / 192 h).
+(`Source/GrandpaNight/GNThreat.cpp:582` `InitCapsuleSize(44.0f, 96.0f)` → 44 r / 192 h). ⛔ That
+line was previously cited as `:44` and as `:563`; **both were wrong.** The value never moved.
 
 **The correct config location is `[/Script/NavigationSystem.NavigationSystemV1] SupportedAgents`.**
 `ARecastNavMesh` has **no `SupportedAgents` property at all** — writing one there produces two
@@ -141,18 +149,27 @@ to change AgentRadius."*
 art pass, and verify with `showdebug navigation` in PIE.
 Full derivation: `docs/topic/ai-and-npc.md`.
 
-> ✅ **DONE, 2026-09-29.** Authored at **`Config\DefaultEngine.ini:817-818`**
-> (`!SupportedAgents=ClearArray` then
-> `+SupportedAgents=(… AgentRadius=44.000000,AgentHeight=192.000000 …)`) under the
-> `[/Script/NavigationSystem.NavigationSystemV1]` header at `:772`.
-> ⛔ **`:797-798` is not it** — that is a comment about the async-loading lock.
+> ✅ **DONE, 2026-09-29.** Authored as `!SupportedAgents=ClearArray` then
+> `+SupportedAgents=(… AgentRadius=44.000000,AgentHeight=192.000000 …)` under the
+> `[/Script/NavigationSystem.NavigationSystemV1]` header.
+>
+> ⚠ **The line numbers this section used to cite are WRONG — the file moved, the values did not.**
+> Re-measured 2026-09-30 against `Config\DefaultEngine.ini`:
+> **`NavigationSystemV1` header at `:816`** (⛔ **not** `:772`) ·
+> **`!SupportedAgents=ClearArray` at `:861`** and **`+SupportedAgents=(…)` at `:862`**
+> (⛔ **not** `:817-818`) · `bForceRebuildOnLoad=True` at **`:814`**.
+> The `RecastNavMesh` section header is at `:766`, and its `AgentRadius=44` / `AgentHeight=192`
+> at `:767-768` are the **wrong lines** — the same trap the file's own comment at `:762` warns
+> about. **This is the project's own failure mode, caught in its own rule: a correct value
+> inherited with a stale pointer.** Cite the *value and the section name*; re-derive the line.
 >
 > **Bake receipt, re-derived 2026-09-29:**
 > `Saved\Logs\NightWithGrandpa.log:3024` —
 > `LogNavigationDataBuild: Display:    RebuildAll building NavData:  Name Default class
 > /Script/NavigationSystem.RecastNavMesh agent radius 44.0.`
 > Also `NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:2941` (stable, 10 424 lines).
-> **Do not redo it.**
+> **Do not redo the authoring.** `bForceRebuildOnLoad=True` (`:814`) now forces a re-bake on
+> load, so the bake follows the geometry instead of going stale.
 >
 > ### ⛔ There is no stable anchor. Name the full filename, then re-verify the line.
 >
@@ -208,31 +225,34 @@ Full derivation: `docs/topic/ai-and-npc.md`.
 > 3. **There is no disconnection.** `ISLANDS=1` with 840/840 adjacency links (§4). One island
 >    holds all 441 samples and contains the threat.
 >
-> ### The real open defect: he does not move, and it is not navigation
+> ### ⛔ RETRACTED 2026-09-30 — "he does not move, and it is not navigation"
 >
-> `_staging\nav_island_report.txt` (13:46, editor **and** PIE worlds, both pathfinding
-> contexts) is the project's first genuine AI evidence, and it is healthy:
-> `GRID 21x21 step=600cm on-mesh=441/441 (100%)` · `GRID adjacency: 840 tried, 840 linked
-> (100%)` · `ISLANDS=1 sizes=[441]` · `island 0 … <== CONTAINS THREAT` ·
-> `agent_radius=44.0; agent_height=192.0` · every `FAILED_DEST` still returns `path=Y`.
+> ~~"The open defect is a capsule suspended ~93 cm above its own navmesh that never falls and
+> never walks. The fix must target that — not the agent values, not coverage, not islands."~~
 >
-> `_staging\nav_patrol_report.txt` (15:43, 90 s of PIE) is where it breaks:
-> `x range = 0.0 cm` · `y range = 0.0 cm` · `z range = 0.0 cm` · `max distance from start = 0 cm`
-> · **`VERDICT patrols=NO`**. The `pfc_dest` column cycles through ~25 distinct Wander
-> destinations while `loc` stays frozen at `(53.2, -106.4, 113.3)` to the tenth of a
-> centimetre. He is issuing and accepting path requests and not stepping.
+> **The premise is refuted: the antagonist now demonstrably moves.** He was frozen for one
+> 90-second PIE sample on 29.09 (`_staging\nav_patrol_report.txt`, 15:43 —
+> `max distance from start = 0 cm`, `VERDICT patrols=NO`, `loc` pinned at
+> `(53.2, -106.4, 113.3)`). A single frozen window is a **symptom report, not a diagnosis**, and
+> it was read as a permanent mechanical fault. Later runs walk. **A 90 s sample cannot
+> distinguish "he is stuck" from "he had not started yet" or "he was in a state that does not
+> path"** — the report never recorded which. Do not rebuild a theory on a window this short.
 >
-> Corroborating, same live run — `NightWithGrandpa.log:3540`:
-> `threat move request state=Wander result=RequestSuccessful dest=(-839,-1273,20) dist=1472cm
-> threat_nav=on-mesh threat_nav_travel=93cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm
-> cause=ok`; and `:3559` `GetSimulationTimeStep() - Max iterations 8 hit … movement 'Falling'`.
-> Note `loc z = 113.3` against a mesh floor of `z = 20` — **93.3 cm**, the same magnitude as
-> `threat_nav_travel=93cm`. A capsule suspended above its own navmesh that never falls and
-> never walks is the shape of the bug.
+> What survives from the block above, and is still true: `cause=ok` is the real string, the
+> `both-on-navmesh-but-no-path` diagnosis is a phantom, and `ISLANDS=1` with 840/840 adjacency
+> means **there is no disconnection in `L_ParkNight`**.
 >
-> **The fix must target that — not the agent values, not coverage, not islands.** Both chases
-> still time out at `outcome=Timeout … threatState=Wander`
-> (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3335` / `:3342`, both VALID this session).
+> ### The real open navmesh items, 2026-09-30
+>
+> 1. **`L_TowerNight` and `L_HomeDawn` bake no navmesh at all.** This is a *coverage* fact, not a
+>    tuning fact, and it is worse than anything left in the park. A previous lane measured it
+>    across 15 logs. It is consistent with — and explains — the two volume defects in
+>    `docs/topic/ai-and-npc.md` §2.5 (the tower's bounds volume is short 400 cm in X; the house's
+>    tops out at z 700 against a 900 cm stairwell, putting the corridor spine outside the
+>    navmesh entirely). Fix the volumes, then confirm a bake appears.
+> 2. **The 17 tests that never execute** (§4). Sixteen of them are the audio and voice suites.
+>    A level with no navmesh would be caught by a test that asserts one exists. There is no
+>    such test, and that is why this survived.
 >
 > ⛔ **`round4_nav_logpython.txt` is STALE, not contradictory.** Its `0/44` at `:168` and
 > "the navmesh is still empty" at `:163` are accurate quotes of a file written at
@@ -314,43 +334,104 @@ Plus a fourth that is not a defect but a measurement trap:
    86.7-89% pure black" and factory "95% black" figures were **measurement artifacts, not
    defects**. Rule and measured table: `Research/CAPTURE_EXPOSURE_ARTIFACT.md`.
 
+And a fifth, found 2026-09-30, which is the same species and is the reason the test count keeps
+being wrong:
+
+5. **`RunTests` is a prefix filter, and a typo'd prefix is a silent skip.** 16 of the 85 declared
+   tests are named `GrandpaNight.*` instead of `NightWithGrandpa.*`, so
+   `Automation RunTests NightWithGrandpa` never selects them. They do not fail, do not warn, and
+   do not appear in any count — the suite reports green. **A green automation run is a statement
+   about the tests that were found, never about the tests that exist.** Full breakdown in §4.
+
 ---
 
 ## 4. Current state (short — details in the topic files)
 
-**Works, verified on disk or in a log:** C++ builds green (`Result: Succeeded`, four new pairs
-compile and link) · controls bound in C++ (7 actions, 10 `BindAction`, verified in source) ·
+**Works, verified on disk or in a log:** C++ builds green on **both** targets —
+Editor and Shipping, each `Result: Succeeded`; the Shipping link produced
+`Binaries\Win64\GrandpaNight-Win64-Shipping.exe`, **180 350 976 B, 30.09 2:09:47** ·
+controls bound in C++ (**8** actions, **11** `BindAction`, including a new `Esc` → pause menu;
+re-derived from source this session, `GNCharacter.cpp:181-187`/`:214` and `:633-645`) ·
 night GameMode and Grandpa's AI (state machine `Wander→Stalk→Charge→Attack/Retreat` is in the
-source and compiles; **only `Wander` has been observed at runtime** — the navmesh failure below
-stops him after 141 cm) · Grandpa imported as a SkeletalMesh with 4 AnimSequences and `BP_Threat` ·
+source and compiles; **only `Wander` has been observed at runtime**, and he now demonstrably
+walks) · Grandpa imported as a SkeletalMesh with 4 AnimSequences and `BP_Threat` ·
 his Idle animation demonstrably plays in PIE
 (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3304` `mode=1 live='…GN_Idle'`;
 also live at `NightWithGrandpa.log:3532`) · DLSS SR/RR
-and Reflex working · **all 4 levels exist**, `Content/` at **278** `.uasset` (135 Art, 61 audio,
-61 audio-lossy mirror, 21 `GN_Character`) · 49 synthesised SFX, 12 music cues, 44 voice lines on
-disk **and imported** · **PIE runs** and a full six-hour night completes to `OnNightSurvived` ·
-**tests 52/52 green, 0 fail** (`_staging\testrun_2026-09-29.log`).
+and Reflex working · **all 4 levels exist**, `Content/` at **306** `.uasset` · 49 synthesised
+SFX, 12 music cues, 44 voice lines on disk **and imported** · **PIE runs** and a full six-hour
+night completes to `OnNightSurvived` · **68 tests, 68 pass, 0 fail** under `-nullrhi`
+(`_staging\testrun_pc.log:596` `Found 68 automation tests based on 'NightWithGrandpa'`).
+
+> ⛔ **Read the 68 with its denominator.** Measured this session: **85** tests are declared across
+> the **11** files in `Source/GrandpaNight/Tests/`. **69** are rooted `NightWithGrandpa.*`; **16**
+> are rooted `GrandpaNight.*` and are silently skipped (§3 trap 5) — 8 in `GNAudioDirectorTests.cpp`,
+> 8 in `GNSubtitleTests.cpp`. The batch ran the 69 minus one, hence 68. The 69th,
+> `NightWithGrandpa.Menu.Widget.SettingsRenders`, is **not** dark: it was run on its own and
+> passed (`_staging\testrun_settings_render.log:3086` `Result={Success} … SettingsRenders`).
+> **So 17 of 85 do not run under the standard filter, and 16 of those have never run at all.**
+> The dead 16 are the entire audio and voice verification surface.
 
 **Does not work, or unverified:**
 
 | Area | State |
 |---|---|
-| Levels | **4 of 4 exist** — `L_ParkNight` 191 663 B, `L_FactoryNight` 342 988 B, `L_TowerNight` 109 063 B, `L_HomeDawn` 102 542 B. The real gap is **partially built**, not missing: Tower/Home lack an enclosing shell and the 39-slot material plan has never been run **cleanly**. Audit: `Research/level_reality_audit_2026-09-29.md` |
+| Levels | **4 of 4 exist** — `L_ParkNight` 216 250 B, `L_FactoryNight` 263 119 B, `L_TowerNight` 156 333 B, `L_HomeDawn` 145 245 B (sizes re-measured 30.09 from disk, replacing the 29.09 figures). The real gap is **partially built**, not missing: Tower/Home lack an enclosing shell and the 39-slot material plan has never been run **cleanly**. Audit: `Research/level_reality_audit_2026-09-29.md` |
 | Park art | `UNVERIFIED` **in both directions.** The only artefact that settled "greybox" is 20 h stale; the actor roster is 12 days stale. Cite neither verdict |
 | Audio in `Content/` | ✅ **61 imported and PLAYING.** `Content\Audio\SFX\` 49 + `Content\Audio\Music\` 12, matching `registry=61 clips` (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3252`). **The per-beat gap is CLOSED**: beds start (`NightWithGrandpa.log:3569` `music bed clip='MUS_Chase_1' … started=1`), stingers play and **voice lines play** (`:3574` `voice=EGNVoiceLineId::Grandpa01 played=1`). `no-UGNAudioDirector` is now **0** in the live log (it survives only in the 28.09 log, 9 hits). ⚠ `played=1` is the log's own claim — **a human has still not listened**; do not call audio "verified" on a log field alone |
 | Audio in-engine | 7.1.4 is **impossible**, not "unconfigured" — `SPEAKER_Count = 8`, no height speakers |
-| Settings menu | Not built. Toggle scoreboard: 14 WORKS / 1 SILENTLY IGNORED / 4 NOT IMPLEMENTED |
-| Cutscenes / chases | **None exist.** Sequencer **can** author an event key with a payload in 5.8 — `add_event_trigger_section()` → `get_channels_by_type(MovieSceneScriptingEventChannel)` → `add_key()`. The gap is **our MCP bridge**, not the engine; payloads are strings-only from Python. `docs/topic/known-false-claims.md` §25 |
+| Settings menu | 🚧 **BUILT and RENDERED — but the settings page is a one-row stub with a soft-lock.** The menu, pause menu and calibration screen all exist in C++ with real widget trees and were captured to PNG. `gn_menu_main.png` shows a working main page (Play / Open Settings / Quit). **`gn_settings.png` shows a single row labelled "Display Mode" and no Back button** — enter Settings, you cannot leave. The toggle scoreboard behind the settings is unchanged: 14 WORKS / 1 SILENTLY IGNORED / 4 NOT IMPLEMENTED. Renders: `Research\evidence\gn_menu_main.png`, `gn_calib_screen.png`, `Saved\shots\gn_settings.png` |
+| Cutscenes / chases | 🚧 **3 cutscenes now exist** — `CS_01_Gate` / `CS_02_Factory` / `CS_03_Dawn` under `Content\GrandpaNight\Cutscenes\`, 17 699 / 17 842 / 17 815 B, each `bindings=1` with a bound camera cut. ⚠ **An earlier check reported `binding_count 0`**; both readings are recorded and the contradiction is **unresolved** — it needs one editor inspection. Named after the three *phases*, **not** GDD §11's beat names. ⚠ **Name collision:** three *large* assets called `CS_INTRO_Arrival` / `CS_MIDPOINT_Discovery` / `CS_FINALE_Escape_Dawn` (4.0–8.2 MB) sit in `Content\Audio\Music\` — those are the **music beds**, not sequences, and `audio-and-music.md` §3 already says so. **Nothing exists for the two chases.** Sequencer *can* author an event key with a payload in 5.8 — the gap was our MCP bridge, not the engine; payloads are strings-only from Python. `known-false-claims.md` §25 |
 | Trees in the park | None. Birch closed on existence and licence, blocked on retrieval (`HTTP 401`) |
-| Navmesh | ✅ **Agent values are authored AND baked: 44/192** at `Config\DefaultEngine.ini:817-818` (under the `NavigationSystemV1` header at `:772`; ⛔ **not** `:797-798`, which is a comment). Bake receipt: `Saved\Logs\NightWithGrandpa.log:3024` `LogNavigationDataBuild: Display: … agent radius 44.0.` — **never cite the live log by line number**, it rotates on every launch. **The navmesh itself is healthy and this is closed:** `_staging\nav_island_report.txt` (13:46) reports `on-mesh=441/441 (100%)`, `840/840` adjacency, `ISLANDS=1`, `agent_radius=44.0; agent_height=192.0`, every `FAILED_DEST path=Y`, in both the editor and PIE worlds. 🚧 **The open defect is NOT navigation:** `_staging\nav_patrol_report.txt` (15:43) shows 90 s of PIE with `max distance from start = 0 cm` and `VERDICT patrols=NO` — `pfc_dest` cycles ~25 Wander destinations while `loc` is frozen at `(53.2, -106.4, 113.3)`, ~93 cm above the mesh floor. Live run agrees: `NightWithGrandpa.log:3540` `cause=ok result=RequestSuccessful … threat_nav=on-mesh`, `:3559` `movement 'Falling'`. ⛔ The `cause=both-on-navmesh-but-no-path` diagnosis is **RETRACTED** — 0 hits in all 14 logs; so is `round4_nav_logpython.txt:168` `0/44`, which is **6 h stale** and self-invalidating at its own `:189-191`. §2.4 and `Research/ai_log_evidence_audit_2026-09-29.md` |
+| Navmesh | ✅ **Agent values are authored AND baked: 44/192** under the `NavigationSystemV1` header (`Config\DefaultEngine.ini:816`, entries at `:861-862`; ⛔ the `:767-768` pair is the *wrong* lines). Bake receipt: `Saved\Logs\NightWithGrandpa.log:3024` `LogNavigationDataBuild: Display: … agent radius 44.0.` — **never cite the live log by line number**, it rotates on every launch. **The park navmesh is healthy and this is closed:** `_staging\nav_island_report.txt` (13:46) reports `on-mesh=441/441 (100%)`, `840/840` adjacency, `ISLANDS=1`, `agent_radius=44.0; agent_height=192.0`, every `FAILED_DEST path=Y`, in both the editor and PIE worlds, and he now demonstrably walks. 🚧 **The open items are elsewhere:** `L_TowerNight` and `L_HomeDawn` **bake no navmesh at all**, and the 16 dead tests would have caught it. Both the `both-on-navmesh-but-no-path` diagnosis and the "he never moves" diagnosis are **RETRACTED** — the first has 0 hits in 15 logs, the second was a single 90 s frozen sample. §2.4 and `Research/ai_log_evidence_audit_2026-09-29.md` |
 | PhysicsAsset | 2 bodies on 24 bones; and `CharacterMesh` is `QueryOnly` so it cannot block the player anyway |
 | PIE | ✅ **Has run, and succeeded — twice.** 28.09 10:22, 7 PIE markers, `UEDPIE_0_L_ParkNight`, full night `event=OnNightSurvived` after 360.214 s (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3373`). **Re-verified 29.09 12:58**: full night at `NightWithGrandpa.log:3601` `night survived state=Win … night_hours=6.006 elapsed_s=360.330 event=OnNightSurvived`. "Has never run" is retracted — `known-false-claims.md` §12, §31 |
-| Tests | ✅ **52 `Result={Success}` / 0 fail** (`_staging\testrun_2026-09-29.log`, counted from that file's own `Test Completed` lines). `GNTerminal` 5/5, zero `LOG CAPTURE` |
-| GPU crashes | **15** crash bundles, each with a `.dmp`; the two `DEVICE_HUNG` dumps are decoded by nobody, but the decoder is installed — two commands, two minutes |
+| Tests | ✅ **68 `Result={Success}` / 0 fail** (`_staging\testrun_pc.log`, counted from that file's own `Test Completed` lines; `:596` `Found 68 automation tests based on 'NightWithGrandpa'`). `GNTerminal` 5/5, zero `LOG CAPTURE`. ⛔ **But 16 of the 85 declared tests have never run** — see the block above and §3 trap 5 |
+| GPU crashes | **15** crash bundles, each with a `.dmp`; the two `DEVICE_HUNG` dumps are decoded by nobody, but the decoder is installed — two commands, two minutes. ⚠ `build-and-toolchain.md` §3 still says **7**; the 7-bundle count was correct on 28.09 and the directory has grown since. Count them, do not inherit either number |
 | BSP builder brush | **Leave it alone.** `RepairDefaultBrush()` re-spawns the 256 cm cube on every world init and `SetNotForClientOrServer()` keeps it out of every cook. It is also named `Brush`, not `Brush_0`. `known-false-claims.md` §27 |
-| HDR | Never calibrated; two displays, neither confirmed HDR-capable |
+| HDR | Never calibrated, **and now visibly so**: the calibration screen exists and renders, and it tells the player *"HDR is switched off in this build's configuration, so the game is calibrating in SDR."* The blocker is config, not absence of UI. Two displays, neither confirmed HDR-capable at the EDID level. `docs/topic/rendering-and-dlss.md` §4 |
 | `antag.png` | **Unresolved.** Unattributed photograph of an identifiable person, sole source of the antagonist's face |
 | Level materials | 🚧 **The 39-slot repoint did NOT run clean.** The only editor-driven `--real` run on disk ended **`build_round4_logpython.txt:906` `FAIL stage 5 had 3 failures`**, `:941` `REAL RUN COMPLETE -- 19.9 s, 0 warnings, 4 failures`, then `SystemExit: 1`. What it achieved: `:843` `stage 3: 18 built`, `:905` `stage 5: 31/34 meshes repointed`. The 3 failures are **missing geometry, not vegetation** — `SM_Tower_Ground`, `SM_Tower_ShaftShell`, `SM_Home_Ground`, each `:871`/`:874`/`:886` `no .uasset found in /Game/Art/Tower or /Game/Art/Home`. The newest artefact, `_staging\build\level_materials_report.txt` (10:38), is a **`mode=DRY` PASS and carries no slot verdict at all**. There is **no foliage recipe and no foliage material in the project** (grep: 0), so a "three vegetation meshes remain" framing is not what the log says. Import the three `.obj` files and re-run before calling this done |
+
+### 4.1 👁 The render gate — the project's most productive quality check, and it is unwritten
+
+**This had no written procedure anywhere until 2026-09-30. It is the highest yield-per-minute
+verification in the project, and it is not a substitute for tests — it is the only thing that
+sees what the assertions cannot.**
+
+**Why it exists.** The test suite is a set of assertions about *fields*: a row exists, a tree is
+built, a label comes from the right enum, a button greys until active. All 63 of them were green
+while the settings page shipped as **one row with no way back out**, the calibration screen
+printed its HDR banner flush against the left viewport edge, and its step-tick labels were
+light-grey on light-grey. **Every one of those three is invisible to a field assertion and
+obvious in a single `read` of the PNG.** The tests certified the widget tree; the render showed
+the screen. Those are different claims and conflating them is how the settings soft-lock shipped.
+
+**The procedure.**
+1. Build the widget/feature in C++ — a real tree, not a stub.
+2. Capture to PNG: `Research\evidence\` for anything that should survive, `Saved\shots\` for
+   scratch. ⚠ `Saved/` is gitignored; **a render nobody committed is a render that did not
+   happen.** Two of the three menu images are committed; `gn_settings.png` is not.
+3. **Open it with the `read` tool and look.** Native vision is the gate — `ask-eyes.ps1` /
+   Qwen3-VL is a fallback, not the gate (`build-and-toolchain.md` §5).
+4. Judge on **three** questions, because the first two pass on a broken screen:
+   - *Does the thing render at all?* (the weak test — the settings page passes this)
+   - *Can the player leave it?* (**soft-locks are invisible to assertions**)
+   - *Can the player read it?* (contrast and clipping — the calibration screen's worst defects)
+5. Record the verdict with the image path, and **commit the image** alongside the claim.
+
+**Rulings from the three renders captured 2026-09-30 00:24** (`read` tool, this session):
+- `gn_menu_main.png` — ✅ **works.** Three rows, `Play` / `Open Settings` / `Quit`, legible.
+  Note the menu strings are **English-only** while the project is RU/EN bilingual.
+- `Saved\shots\gn_settings.png` — ⛔ **one row, `Display Mode`, and no Back button.** A label, not
+  a control, plus a soft-lock. This is the defect.
+- `gn_calib_screen.png` — 🚧 **renders and is functional** (4-step wizard, `Apply` correctly
+  greyed with no measurement), but two render-only defects: the `0% 20% … 100%` tick strip is
+  near-illegible light-grey on light-grey, and the title / status text is **clipped at the left
+  viewport edge** (`SDR 1/4` and `no measurement yet` both start at x≈0).
+
+**Rule:** *a passing assertion is a claim about a field; a render is the only claim about the
+screen. A feature is not done until both exist.*
 
 **Highest-value unblocked next steps** (no build, no editor, no config):
 1. Decode the two `.nv-gpudmp` bundles — the decoder is installed and this is the only
@@ -359,6 +440,9 @@ disk **and imported** · **PIE runs** and a full six-hour night completes to `On
    `_staging/shots/park_scale100.png` and `park_D_sky.png` with your eyes.
 3. **Settle the navmesh contradiction** — §2.4's `on-mesh` vs `round4_nav_logpython.txt:168`
    `0/44`. Nothing else in the AI lane should move until that is answered.
+4. **Rename the 16 `GrandpaNight.*` tests to `NightWithGrandpa.*`.** It is a pure string edit
+   in two files, it needs no engine launch to *author*, and it is the only way the audio and
+   voice suites ever run. Until then "68/68 green" is a statement about 68 of 85.
 
 **Full per-outcome state with a blocker for each incomplete item:** `README.md` §1.3.
 **Nine-item `UNVERIFIED` register:** `BUILD_REPORT.md` §0.13.9.
@@ -369,7 +453,7 @@ disk **and imported** · **PIE runs** and a full six-hour night completes to `On
 
 | File | What it holds |
 |---|---|
-| [`docs/topic/build-and-toolchain.md`](docs/topic/build-and-toolchain.md) | Engine version, MSVC/LTO build, the Live Coding mutex, editor MCP and its `PackageRestoreData` fix, the git recovery repo, crash inventory, decode commands |
+| [`docs/topic/build-and-toolchain.md`](docs/topic/build-and-toolchain.md) | Engine version, MSVC build (and why full LTO is **not** proven), the Live Coding mutex, editor MCP and its `PackageRestoreData` fix, the git recovery repo, crash inventory, decode commands |
 | [`docs/topic/levels-and-art.md`](docs/topic/levels-and-art.md) | The scale defect in full, `Content/` inventory, which levels exist, art pipeline, ambientCG/Poly Haven ingest, trees, puddles, exposure rule |
 | [`docs/topic/audio-and-music.md`](docs/topic/audio-and-music.md) | What UE 5.8.3 can and cannot do, format contract, 49 SFX + 12 music + 44 voice, REAPER fold-down, the zero-playback-calls finding, MetaSounds gap |
 | [`docs/topic/ai-and-npc.md`](docs/topic/ai-and-npc.md) | `GNThreat` state machine, the corrected navmesh-agent derivation, Grandpa's Blender rig, physics asset, cloth prep, animation-in-PIE diagnosis |

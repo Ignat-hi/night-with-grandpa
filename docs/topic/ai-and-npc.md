@@ -8,12 +8,17 @@
 `Source/GrandpaNight/GNThreat.cpp`. States:
 `Wander → Stalk → Charge → Attack / Retreat`. Hearing runs on **AI Perception**.
 
-**Capsule:** `GNThreat.cpp:44` `InitCapsuleSize(44.0f, 96.0f)` → **radius 44, height 192**.
+**Capsule:** `GNThreat.cpp:582` `InitCapsuleSize(44.0f, 96.0f)` → **radius 44, height 192**.
 Player capsule: `GNCharacter.cpp:42` `InitCapsuleSize(34.0f, 82.0f)` → **34 / 164**.
+
+> ⚠ **This line number has been cited two different wrong ways**: as `GNThreat.cpp:44` (here
+> until 30.09) and as `GNThreat.cpp:563` (`AGENTS.md` §2.4). Measured 30.09, it is **`:582`**.
+> The **value** 44/192 was never in doubt — only the pointer. Re-derive it.
 
 Two closed defects in this class, both the same shape as a wider project pattern:
 - `IsAlreadyBound` guard, `GNThreat.cpp:51-57` — closes the 15.09 `Ensure` crash
-  (`ScriptDelegates.h:1551`). **Compiled 25.09, never verified in PIE.**
+  (`ScriptDelegates.h:1551`). **Compiled 25.09; PIE has since run twice, but this guard has not
+  been the subject of a dedicated check** — do not upgrade it to "verified".
 - `bHasEnteredState` — `State` already defaults to `Wander`, so `BeginPlay`'s
   `SetState(Wander)` hit the `if (State == NewState) return;` early-out and never reached the
   `MaxWalkSpeed` assignment. He patrolled the first night at the `ACharacter` default of
@@ -93,25 +98,63 @@ That is `UNavigationSystemV1::SupportedAgents`, a `TArray<FNavDataConfig>`
    `RecastNavMesh-Default` (`nav_data_config.agent_radius` / `agent_height`) —
    the exact procedure is `_staging/navmesh/NAV_VALIDATION.md:596-613`.
 
-### 2.4 What is still `UNVERIFIED`
+### 2.4 ✅ CLOSED 2026-09-29 — and the values are now authored
 
-⚠ **That any agent value is currently correct in the running build.** The earlier "fix" was
-reported as applied with 35/190, but no log line or file records it, and the readable `.umap`
-still shows nothing serialised — consistent with §2.3, where such a write would have been
-discarded anyway. Nothing is authored in `NavigationSystemV1 > SupportedAgents` yet.
-This is `BUILD_REPORT.md` §0.13.9 item 4.
+⛔ **"Nothing is authored in `NavigationSystemV1 > SupportedAgents` yet" is RETRACTED.**
+The values are authored and baked. Re-measured against `Config\DefaultEngine.ini` 2026-09-30:
 
-### 2.5 Four further navmesh defects, all open, none of them this one
+- `[/Script/NavigationSystem.NavigationSystemV1]` header at **`:816`**
+- `!SupportedAgents=ClearArray` at **`:861`**
+- `+SupportedAgents=(… AgentRadius=44.000000,AgentHeight=192.000000 …)` at **`:862`**
+- `bForceRebuildOnLoad=True` at **`:814`**, so the bake follows geometry instead of going stale
 
-From `NAV_VALIDATION.md` §11, all measured, all unfixed:
-1. The **tower's** `NavMeshBoundsVolume` is short the yard by **400 cm in X**.
-2. The **house's** volume tops out at **z 700** against a **900 cm** stairwell — so the
+> ⚠ **The line numbers this section used to cite were stale, and the failure is instructive.**
+> `AGENTS.md` carried `:817-818` and a `:772` header. Both are **wrong** — a block of explanatory
+> comments was added to the file and pushed everything down by ~44 lines. The *values* never
+> moved. **This is exactly the "wrong pointer, not a missing value" failure the project's own
+> citation rule warns about, caught in the project's own rule.** Also note the trap still
+> standing at `:766-768`: that is the `RecastNavMesh` section, and its `AgentRadius=44` /
+> `AgentHeight=192` are the **wrong lines**, as the file's own comment at `:762` says.
+>
+> **Cite the value and the section name. Re-derive the line.**
+
+**Bake receipt:** `Saved\Logs\NightWithGrandpa.log:3024` `LogNavigationDataBuild: Display:
+RebuildAll building NavData: … agent radius 44.0.` (the live log rotates on every launch — never
+cite it by line number). **The park navmesh is healthy:** `441/441` samples on-mesh, `840/840`
+adjacency, `ISLANDS=1`, and he demonstrably walks.
+
+### 2.5 ⛔ The open items are Tower and Home, and they bake nothing
+
+`NAV_VALIDATION.md` §11 lists four unfixed volume defects. **Two of them have since been
+confirmed to be total, not partial:**
+
+1. **`L_TowerNight` and `L_HomeDawn` bake no navmesh at all** (measured across 15 logs, 30.09).
+   This is a *coverage* failure, not a tuning one, and it is worse than anything left in the park.
+2. The **tower's** `NavMeshBoundsVolume` is short the yard by **400 cm in X** — which is very
+   likely the whole reason for (1).
+3. The **house's** volume tops out at **z 700** against a **900 cm** stairwell — so the
    **corridor spine, the level's backbone, is outside the navmesh entirely**, and every internal
-   `TargetPoint` hangs in empty space. **This is the worst of the four.**
-3. Six `NavLinkProxy` are **60 cm wide against a 70 cm agent**, so `bEnabled` is a no-op for
+   `TargetPoint` hangs in empty space. **This is the worst of the four**, and again explains (1).
+4. Six `NavLinkProxy` are **60 cm wide against a 70 cm agent**, so `bEnabled` is a no-op for
    everyone.
-4. Those same links are registered at r35/h190 when they exist **only for Grandpa**, who is
+5. Those same links are registered at r35/h190 when they exist **only for Grandpa**, who is
    r44/h192.
+
+**Fix the two volumes, then confirm a bake appears.** Tuning the agent again will not help —
+the agent is already correct.
+
+> ⛔ **Two diagnoses that both looked like this one and were wrong, now retracted:** the
+> `cause=both-on-navmesh-but-no-path` string has **0 occurrences in 15 logs** (the real string
+> is `cause=ok`), and "he never moves" came from **one 90-second frozen PIE sample**, which
+> cannot distinguish *stuck* from *had not started yet*. He walks. `AGENTS.md` §2.4.
+
+### 2.6 Why no test ever caught a level with no navmesh
+
+**There is no test that asserts a navmesh exists.** That is the reason (2) above survived
+several passes, and it is the same reason the 16 dead tests matter: **16 of 85 declared tests
+never execute** because they are rooted `GrandpaNight.*` instead of `NightWithGrandpa.*`, so
+`Automation RunTests NightWithGrandpa` silently skips them. Half of those 16 are the audio and
+voice suites. `build-and-toolchain.md` §1.2.
 
 `NAV_VALIDATION.md` §12 holds a copy-paste block of the intended per-level values and bounds
 volumes. Note that it too proposes **35/190** — see the correction above.
@@ -209,6 +252,36 @@ the cloak (824) and a 14-triangle orphan (16).
 
 Also open: `GN_Cloth` is still `BLEND_Opaque` and must become `BLEND_Masked` + Two Sided.
 
+### 5.1 ⛔ `GN_Cloth.uasset` is a MATERIAL, and there are zero cloth assets
+
+**Confirmed on disk 2026-09-30.** `GN_Cloth.uasset` is **13 797 B** and sits beside four
+textures it obviously owns — `T_GNCloth_BaseColor` (1 576 057 B), `T_GNCloth_Normal`
+(3 240 473 B), `T_GNCloth_ORM` (3 004 673 B), `T_GNCloth_BaseColor_Dark` (1 066 182 B). That
+file set is a **material and its maps.** A `ChaosClothAsset` / `ClothingAsset` would not ship
+with its own four 1–3 MB textures under the same stem.
+
+**There is no cloth simulation asset in this project at all.** So every line above that reads
+"the cloak must drape", "the cape is a cloth sim", or "`chaos_cloth_setup_spec` assumes a
+hanging sheet" is a plan against a **non-existent asset**, not a defect in an existing one.
+**The cloth lane starts from nothing.**
+
+### 5.2 ⛔ The sim mesh is a quarter pinned, and the exporter writes no vertex colours
+
+Two measurements that decide whether the sim is even runnable, both 2026-09-30:
+
+- **The cloak sim mesh is 26.7 % pinned — 2 757 of 10 330 vertices.** Just over a quarter. A
+  cloth sim that is pinned across a quarter of its surface is pinned enough to be a shell, not
+  enough to hang from; the free 73 % will still pass through the pinned quarter.
+- **`obj_text` writes no vertex colours at all.** Chaos Cloth imports pin weights from **vertex
+  colour R** (`GNAttribute...VertexColor.R`, the UE convention). With no `v` components in the
+  OBJ, **the export step cannot have written a single pin weight.** This is upstream of every
+  number in §5 and §5.1.
+
+**Read the two together: the pinning is not merely incomplete, it is very likely absent from
+the file and the 2 757 figure is coming from something else — re-measure before tuning it.**
+Fix the exporter to emit vertex colours *first*; a pin-weight pass over a file with no channel
+to write into is a no-op that will look like a success.
+
 > **`PythonScriptPlugin` and `ChaosClothAsset` are already mounted — transitively.**
 > `ModelContextProtocol → ToolsetRegistry → PythonScriptPlugin` is a non-optional chain, so a
 > grep of the `.uproject` text cannot see it; it mounts at `log:203` and its modules load at
@@ -224,6 +297,13 @@ Also open: `GN_Cloth` is still `BLEND_Opaque` and must become `BLEND_Masked` + T
 > `RunUnderOneProcess`, `bIsRunningPIE`, `PIEInstance`) returns **hits = 0** — including the
 > 17-hour session and the current one. Every claim of the form "it fails in PIE" is really a
 > **never-PIE** observation. `Research/threat_anim_diagnosis_2026-09-28.md` §2.
+>
+> ⛔ **RETRACTED 2026-09-30 — this finding is dead.** PIE has run, repeatedly and successfully:
+> 28.09 10:22 (7 PIE markers, `UEDPIE_0_L_ParkNight`, a full six-hour night to
+> `event=OnNightSurvived` at 360.214 s) and again 29.09 12:58 (`night_hours=6.006
+> elapsed_s=360.330`). The 12-log sweep was accurate about **the logs it scanned** and wrong
+> about the world. It is kept above because the *method* note matters: a sweep of a sample of
+> logs is a claim about the sample. `known-false-claims.md` §12, §31.
 
 What the 28.09 pass settled, and what it refuted:
 

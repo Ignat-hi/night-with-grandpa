@@ -803,6 +803,158 @@ on the strength of a log field.
 
 ---
 
+## 32. ⛔ "The 44 voice lines are XTTS-v2, and therefore CPML" — 30.09
+
+~~"All 44 voice lines are **Coqui XTTS-v2** output. `AUDIO_SOURCES.md` confirmed against the
+model card `huggingface.co/coqui/XTTS-v2`, `license_name: coqui-public-model-license`, so all 44
+are under **CPML = NON-COMMERCIAL**, and the project cannot be sold."~~
+
+**The files are VoxCPM2. Established by SHA256, not inferred** — and that voids the *argument*,
+not merely the label.
+
+**The damage is bigger than a mislabel.** The entire commercial-releasability analysis of the
+voice pack was derived from the model card of software that **did not produce these files**. So:
+
+- `GDD.md` header and §5, `audio-and-music.md` §5/§6, `build-and-toolchain.md` §4/§5 and
+  `licensing-and-provenance.md` §0/§1 all carried **CPML** next to these 44 files. All corrected
+  in place, all marked as an unverified basis rather than silently swapped for a new licence.
+- The **conclusion** may well survive on a different licence. **It is not established.** A licence
+  that has never been read is a hole in the register, and §806 standing rule 2 applies.
+- **Do not write "CPML" next to these files again** until someone has read the real VoxCPM2 card.
+
+**The lesson is the one the project keeps re-learning, in a new costume:** a licence attached to a
+*model name* is only as good as the evidence that this model made the file. A name in a table is
+not a hash. Everything in this project that is "own generation" should carry a **content hash or a
+generator version**, not a model label — the 49 SFX and 12 ACE-Step cues are clean precisely
+because they are pinned to a commit.
+
+**Corroborated from a second direction (filesystem, not inference):**
+`Audio\Voice_Upgrade\` holds `voxcpm2\`, `voxcpm2_pilot\`, `download_voxcpm2.py`,
+`render_voxcpm2.py`, `swap_to_voxcpm2.py`, `meas_voxcpm2.json` — and
+**`_archive_xttsv2_cpml_20260928\`**. The pack was swapped to VoxCPM2 and the CPML output was
+archived, not deleted. **Answer the licence question from that archive.**
+
+## 33. ⛔ "68 of 68 tests pass" read as "the suite is green" — 30.09
+
+~~"`_staging\testrun_pc.log`: **68 `Result={Success}`, 0 fail. The automation suite is green."~~
+
+**Both numbers are true and the conclusion is wrong.** Measured this session:
+
+| | Count |
+|---|---:|
+| Tests declared across the 11 files in `Source/GrandpaNight/Tests/` | **85** |
+| Rooted `NightWithGrandpa.*` | **69** |
+| Rooted **`GrandpaNight.*`** — a typo'd prefix, skipped by the filter | **16** |
+| Found by `Automation RunTests NightWithGrandpa` (`testrun_pc.log:596`) | **68** |
+| Completed / passed / failed | **68 / 68 / 0** |
+
+**`RunTests` matches by prefix. A mismatched prefix is a silent skip** — the 16 do not fail, do
+not warn, and appear in no count, so the suite reports green. The 8 skipped audio tests and the
+8 skipped voice tests are the **entire audio and voice verification surface**, which is exactly
+the surface nobody can otherwise see. The 17th non-runner,
+`NightWithGrandpa.Menu.Widget.SettingsRenders`, is correctly rooted and *was* run alone —
+`testrun_settings_render.log:3086` `Result={Success}`.
+
+**So: 17 of 85 do not run under the standard filter; 16 of them have never run at all.**
+
+**Method note, because this is the second time a suite count was wrong here:** the
+`GrandpaNight.` vs `NightWithGrandpa.` difference is one character of case-adjacent prefix. It
+was invisible because the log never prints the tests it did *not* select. **Any count of tests
+that comes from a log line is a count of tests that were found** — the denominator has to come
+from the source, and the two must be compared deliberately or they will never meet.
+
+## 34. ⛔ "There are no cutscenes" / "there are cutscenes with bindings=1" — 30.09
+
+~~"**None exist.** There is not a single level-sequence, camera or director actor in `Content` —
+of 72 `.uasset`, **zero** are cutscene assets."~~ → **RETRACTED.** Three sequences exist:
+`Content\GrandpaNight\Cutscenes\CS_01_Gate` (17 699 B), `CS_02_Factory` (17 842 B), `CS_03_Dawn`
+(17 815 B).
+
+But the replacement is **not** a clean win, and the contradiction is recorded rather than
+resolved (standing rule 16):
+
+- One check reports **`bindings=1` with a bound camera cut** for all three.
+- An earlier check reported **`binding_count 0`**.
+- **Both stand. Neither is withdrawn.** They cannot both be true of the same three files, and one
+  editor inspection settles it.
+
+⚠ **And there is a name collision that produced the confusion.** `GDD.md` §11 names three
+cutscenes `CS_INTRO` / `CS_MIDPOINT` / `CS_FINALE`. Three assets match those names — at
+**4.0–8.2 MB**, in **`Content\Audio\Music\`**: `CS_INTRO_Arrival`, `CS_MIDPOINT_Discovery`,
+`CS_FINALE_Escape_Dawn`. **Those are the music beds** (invented names, documented as such in
+`audio-and-music.md` §3), **not sequences.** A `CS_*` glob returns **9 files across 3 groups**
+and distinguishes nothing. The real sequences are named after the three *phases*, not the beats.
+
+**Lesson:** "does X exist" was answered by a glob that returned assets with the right names and
+the wrong type, and separately by a count (`of 72 .uasset`) taken when the directory held a
+seventh of its current contents. **Match on type and path, never on name alone.**
+
+## 35. ⛔ "L_TowerNight and L_HomeDawn do not exist" — 30.09
+
+~~"`L_TowerNight` and `L_HomeDawn` **do not exist as `.umap` at all.**"~~ (and the 27.09 sizes
+`103 678 B` / `75 180 B`, self-reported and marked `UNVERIFIED`) → **RETRACTED.** All four maps
+exist. Re-measured from disk 30.09: `L_ParkNight` **216 250 B**, `L_FactoryNight` **263 119 B**,
+`L_TowerNight` **156 333 B**, `L_HomeDawn` **145 245 B**.
+
+**The retired figures were wrong by ~2×, and they were figures the file had already disowned** by
+tagging them `UNVERIFIED`. A number you admit you did not measure is not a number you may print.
+
+**What exists is not the same as what works:** Tower and Home **bake no navmesh at all**, and
+both still lack the enclosing shell their specs require. "The map exists" and "the map is
+playable" are two claims and this file used to conflate them in both directions.
+
+## 36. ⛔ "Full LTO" — 30.09
+
+~~"MSVC … `/Ox /Ot /GL` compile + `/LTCG` link, **full LTO** (`bAllowLTCG = true` in both
+`Target.cs`)."~~ → **SOFTENED, not retracted.** The flags are genuinely in the response files, so
+the intent is real. But **no LTCG line appears in any build log on disk**, and the Shipping link
+consumes **22 prebuilt engine import libraries** — prebuilt third-party code is not compiled under
+`/GL`, so whole-program optimisation cannot span it.
+
+**"LTO enabled for project code" is defensible. "Full LTO" is not, and the bare phrase is the
+kind that survives three hops into a summary and hardens into a fact.** Same shape as the
+"in principle / not proven" caution already recorded for the build in `README.md`.
+
+## 37. ⛔ "GN_Cloth is a cloth asset" / "the cloak is pinned 26.7%" — 30.09
+
+~~"`GN_Cloth` … material … the cloak is a cloth sim; the sim mesh is 26.7% pinned (2 757 of
+10 330 verts)."~~ → **Partly retracted, and the pin figure needs re-measuring before use.**
+
+**`GN_Cloth.uasset` is 13 797 B and is a MATERIAL**, sitting beside four textures it owns
+(`T_GNCloth_BaseColor` 1 576 057 B, `T_GNCloth_Normal` 3 240 473 B, `T_GNCloth_ORM`
+3 004 673 B, `T_GNCloth_BaseColor_Dark` 1 066 182 B). **There is no cloth simulation asset in the
+project at all.** So every line reading "the cloak must drape" or "`chaos_cloth_setup_spec`
+assumes a hanging sheet" is a plan against an asset that does not exist. The lane starts from
+nothing.
+
+**The 26.7 % pin figure is now suspect, and that is the more useful half.** **`obj_text` writes
+no vertex colours at all.** Chaos Cloth imports pin weights from **vertex colour R**. With no
+`v` components in the OBJ, **the exporter cannot have written a single pin weight** — so the
+2 757 figure is very likely counting something other than pins. **Re-measure before tuning.**
+
+**Lesson:** a percentage needs its denominator and its *source channel* named. A pin-weight
+number with no statement of where the weights were read from is a number that survived a missing
+file.
+
+## 38. ⛔ "The render gate needs no written procedure" — an absence, recorded 30.09
+
+Not a false claim but a **missing** one, and the project does not normally record its own gaps.
+Before 30.09, **the render-verification workflow existed only as a habit in `ask-eyes.ps1` and a
+bullet in `AGENTS.md` §2.6.** It had no procedure, no acceptance questions, and no record of what
+it had caught.
+
+**It is the highest yield-per-minute check in the project.** It found three defects that **63
+green assertions had certified as fine**: a settings page that renders as a single label with
+**no way back out** (a soft-lock), a tick strip that is near-illegible light-grey on light-grey,
+and title text clipped at the left viewport edge. **The procedure is now `AGENTS.md` §4.1.**
+
+**Lesson:** *a passing assertion is a claim about a field; a render is the only claim about the
+screen.* Both must exist before a UI feature is called done. The 63 assertions were correct and
+the screen was still broken — that combination is not a contradiction, it is two different
+questions.
+
+---
+
 ## Standing rules that keep this file from needing another entry
 
 1. **A retraction is never a silent deletion.** Struck through, with the evidence, in place.
@@ -849,4 +1001,29 @@ on the strength of a log field.
     empty (`0/44`); a PIE run thirty minutes earlier said both endpoints were `on-mesh`. One of
     them is wrong and this documentation pass did not establish which. **A confident merge of a
     contradiction is a new fabrication, and it is the most expensive kind**, because it destroys
-    the evidence that one side was ever wrong.
+    the evidence that one side was ever wrong. §34 is the same rule applied to a single
+    artefact rather than two measurements.
+17. **A count taken from a log is a count of what was found, never of what exists** — see §33.
+    `RunTests` is a prefix filter; 16 of 85 tests were named `GrandpaNight.*`, were silently
+    skipped, and the suite still reported green. **A green run is a statement about the tests
+    that matched, not about the tests that were written.** Get the denominator from the source
+    and compare the two on purpose.
+18. **A percentage needs its denominator *and its source channel*.** "26.7 % pinned" was cited
+    for months while the exporter that would have written the pin weights wrote no vertex colours
+    at all — see §37. **A weight, a hash, a count or a length with no stated provenance channel is
+    a number that can outlive its own input.** Ask where the number was *read*.
+19. **A name in a table is not a hash.** §32: a whole licence verdict was derived from a model
+    *name* until someone checked the bytes and found a different model. **Anything "own
+    generation" should carry a content hash or a generator version.** The 49 SFX and 12 ACE-Step
+    cues are licence-clean precisely because they are pinned to a commit; the voice pack was
+    pinned to a label.
+20. **A value that never moved can still be cited at a line that moved** — §2.4's agent values,
+    `GNThreat.cpp`'s `InitCapsuleSize` (`:44` and `:563` were both wrong; it is `:582`), three
+    `GDD.md` line pointers, and every config line in `DefaultEngine.ini` after a block of
+    comments was added. **Every one of these was a correct value with a stale pointer, which is
+    the project's single most-repeated failure.** Cite the value *and* where you read it, and
+    re-read it — do not inherit the number.
+21. **A check is not a diagnosis.** §38 is the general form of the "he does not move" retraction:
+    a gate that found a real defect (illegible tick strip) is still not a test suite, and an
+    assertion that passes is still not a screen. **A passing assertion is a claim about a field;
+    a render is the only claim about the screen.**
