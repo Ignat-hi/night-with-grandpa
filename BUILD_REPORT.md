@@ -241,7 +241,80 @@ deadline. Recorded, not patched.
 > listed above rather than omitted. A receipt that hides them is the failure mode this project
 > has been bitten by repeatedly.
 
-### 0.1.6 Tests — 68/68 green, and the 17 that have never run
+### 0.1.6 Tests — 100/100 green (supersedes the 68/68 figure)
+
+> **This section was rewritten 2026-09-30 at 16:00.** The `68/68` below was never
+> 68 of the whole suite: `Automation RunTests NightWithGrandpa` filters on the leading
+> path segment, so the 16 tests rooted at `GrandpaNight.` were silently skipped and the
+> number was presented as the total. The command now carries the `+` separator.
+
+**The current green run.** `_staging\testrun_full_100.log`. Counted with
+`[System.IO.File]::ReadAllLines`:
+
+| Measure | Value |
+|---|---|
+| `Found N automation tests` | **100**, on `'GrandpaNight+NightWithGrandpa'` |
+| `Result={Success}` lines | **100** |
+| `Result={Fail` lines | **0** |
+| Tests completed without a verdict | **0** |
+| **The automation exit code** | **`**** TEST COMPLETE. EXIT CODE: 0 ****`** |
+| Invocation | `-ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit" -unattended -nopause -nosplash -nullrhi` |
+
+**The command line is the finding.** `NightWithGrandpa` alone silently skips a
+sixth of the suite and reports success. Both roots are required:
+
+```powershell
+-ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit"
+```
+
+**The last two tests to go green were wrong, not the product.** `MixerStateDump`
+carried `if (TestFalse(...)) { continue; }` — and `TestFalse` returns true when the
+assertion *passes*, so the guard skipped every real assertion exactly when the line
+was found. Behind it sat a genuine **data race**: `FOutputDeviceRedirector` delivers
+on another thread while the test read an unsynchronised `TArray<FString>`. Fixed
+with an `FCriticalSection` plus accessors — and then, because a lock makes each read
+consistent without making two reads simultaneous, a **bounded wait** for the
+asynchronous sink. `SpatialToggle` asserted arithmetic that cannot hold (240
+alternating calls end on `Index 239`, odd, so the value written last is *false*) and
+separately demanded that an explicit `SetSpatializationEnabled(true)` leave a cvar
+holding `0` — a contract no settings toggle can honour, since the menu row calls it
+with the value the player chose. The product was right in both cases; the tests were
+corrected, and a discriminating check added that fails a cached implementation.
+
+<details>
+<summary>Superseded: the earlier 68/68 run and the 17 never executed</summary>
+
+**The green run.** `_staging\testrun_pc.log` — 524 808 B, 3 772 lines, opens
+`Log file open, 09/30/26 02:04:36`. Counted with `[System.IO.File]::ReadAllLines`:
+
+| Measure | Value | Line |
+|---|---|---|
+| `Result={Success}` lines | **68** | — |
+| `Result={Fail` lines | **0** | — |
+| **The engine's own count** | **`Found 68 automation tests based on 'NightWithGrandpa'`** | `:2680` |
+| **The automation exit code** | **`**** TEST COMPLETE. EXIT CODE: 0 ****`** | `:3770` |
+| Invocation | `-ExecCmds="Automation RunTests NightWithGrandpa; Quit" -unattended -nopause -nosplash -nullrhi` | `:33`, `:2645` |
+
+All 68 names are unique, across **16 suites**: `GNNit.TransferFunctions` 10 · `GNFearTools.Battery` 8 ·
+`Calibration.Widget` 7 · `Menu.Widget` 6 · `GNTerminal` 5 · `GNNit.Clamping` 4 · `GNNit.Robustness` 4 ·
+`GNThreat.Collision` 4 · `GNChase.{Beats,Noise,Stamina}` 3 each · `GNFearTools.Abilities` 3 ·
+`GNNit.Measurement` 3 · `Menu.Gate` 3 · `GNChase.Geometry` 1 · `GNFearTools.Noise` 1.
+
+**Progression across the session** — same counting method:
+
+| Log | Time | Success | Fail |
+|---|---|---|---|
+| `testrun_full_65.log` | 00:27:50 | 63 | **2** |
+| `testrun_nullrhi_final.log` | 00:34:24 | 65 | 0 |
+| `testrun_gate.log` | 01:07:02 | 66 | 0 |
+| `testrun_playloop.log` | 01:25:48 | 67 | 0 |
+| **`testrun_pc.log`** | **02:05:23** | **68** | **0** |
+| `testrun_settings_render.log` | 02:19:40 | **1** | 0 |
+
+⛔ **`testrun_settings_render.log` is NOT a suite result** — 1 success in 3 096 lines. A
+partial run. Never cite it as a suite outcome.
+
+#### 🛔 THE FINDING (as it stood): 17 of 85 declared tests had never executed
 
 **The green run.** `_staging\testrun_pc.log` — 524 808 B, 3 772 lines, opens
 `Log file open, 09/30/26 02:04:36`. Counted with `[System.IO.File]::ReadAllLines`:
@@ -315,9 +388,44 @@ about it.
 
 > **Instrument warning, because it nearly produced a false number in this pass.** A naive
 > count of `IMPLEMENT_SIMPLE_AUTOMATION_TEST` across the test files returns **100**, not 85 —
-> the files document the macro in their own header comments and 15 hits are comment lines. The
-> real count is 85. This is the same failure class as the retired log citations: a measurement
-> that looks like evidence and is not.
+> the files document the macro in their own header comments and 15 hits were assumed to be
+> comment lines. That assumption was **wrong**, and the engine has settled it: the
+> authoritative count is whatever `Found N automation tests` reports, and at 16:00 on
+> 30.09 it reported **100**.
+>
+> The 15 were never miscounts. Tests were **added** during this session — 8 for the new
+> `GNLoadingScreen` (`NightWithGrandpa.Loading.Widget.*`) and 7 more across the menu
+> contract and render suites (`SettingsBackRowNavigatesInsteadOfCycling`,
+> `SettingsLastRowIsBackAndSaysSo`, `SettingsPageEnumeratesEveryRow`,
+> `SettingsRowHasAValueColumn`, `SettingsRowsCarryValues`,
+> `MainHoverRendersTheAnimatedState`, `RowCarriesItsOwnAction`,
+> `RowAppearanceFollowsItsState`, `TextComesFromTheEnums`). 85 + 15 = 100.
+>
+> **The transferable rule: the engine's own `Found N` is the count. A regex over source is
+> a claim about source.** The retired `test_names.txt` that "reads 68 lines" is the same
+> failure — a number that matches the run count and is 37 h stale.
+
+</details>
+
+### 0.1.6a The command that must be used from now on
+
+```powershell
+$exe = 'C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+Start-Process $exe -ArgumentList `
+  'E:\GNight\NightWithGrandpa.uproject -ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit" -unattended -nopause -nosplash -nullrhi -log -abslog=E:\GNight\_staging\testrun_full_100.log' `
+  -WorkingDirectory 'E:\GNight' -PassThru -WindowStyle Hidden
+```
+
+⚠ **The `+` is load-bearing.** `Automation RunTests NightWithGrandpa` is a *prefix* filter
+and returns exit code 0 while skipping a sixth of the suite. A green run on the wrong
+root is indistinguishable from a green run on the whole thing, which is exactly how
+`68/68` was carried for a session.
+
+⚠ **`-nullrhi` caveat still applies.** The widget *pixel* tests
+(`Menu.Widget.RendersPixels`, `Calibration.Widget.RendersThePatch`,
+`Loading.Widget.RendersWithMeasuredContrast`, `Menu.Widget.RowPaletteMeetsWCAAG`) execute
+without a real RHI. They are inside the 100; they are **not** evidence about rendered
+output. Re-run with `-RenderOffscreen` for those.
 
 ### 0.1.7 Content on disk
 

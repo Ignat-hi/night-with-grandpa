@@ -337,11 +337,26 @@ Plus a fourth that is not a defect but a measurement trap:
 And a fifth, found 2026-09-30, which is the same species and is the reason the test count keeps
 being wrong:
 
-5. **`RunTests` is a prefix filter, and a typo'd prefix is a silent skip.** 16 of the 85 declared
-   tests are named `GrandpaNight.*` instead of `NightWithGrandpa.*`, so
-   `Automation RunTests NightWithGrandpa` never selects them. They do not fail, do not warn, and
-   do not appear in any count — the suite reports green. **A green automation run is a statement
-   about the tests that were found, never about the tests that exist.** Full breakdown in §4.
+5. **`RunTests` is a prefix filter, and a typo'd prefix is a silent skip.** The project's own
+   command was `Automation RunTests NightWithGrandpa`, which **cannot select** the 16 tests rooted
+   at `GrandpaNight.*`. They did not fail, did not warn, and did not appear in any count — the suite
+   reported green. **A green automation run is a statement about the tests that were *found*, never
+   about the tests that exist.**
+
+   > ✅ **CLOSED 2026-09-30 16:00.** The command now carries the separator and the whole suite runs:
+   > `-ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit"`
+   > → `Found 100 automation tests based on 'GrandpaNight+NightWithGrandpa'`,
+   > **100 completed, 100 Success, 0 Fail, 0 without a verdict**, `EXIT CODE: 0`
+   > (`_staging\testrun_full_100.log`). The 16 audio/voice tests now execute.
+   > **Use this command. Do not shorten it.** Detail: `BUILD_REPORT.md` §0.1.6 / §0.1.6a.
+   >
+   > The two that went green last were **wrong, not the product**: `MixerStateDump` had
+   > `if (TestFalse(...)) { continue; }` — `TestFalse` returns true on *pass*, so the guard skipped
+   > every real assertion exactly when the line was found — plus a genuine **data race** on an
+   > unsynchronised `TArray` read from the async log redirector, and then an **async-sink ordering**
+   > problem that needed a bounded wait, not a lock. `SpatialToggle` asserted arithmetic that cannot
+   > hold and demanded that an explicit toggle call *not* write. In both cases the product was right
+   > and the test was corrected. **Check the code before you make a test agree with it.**
 
 ---
 
@@ -360,8 +375,8 @@ his Idle animation demonstrably plays in PIE
 also live at `NightWithGrandpa.log:3532`) · DLSS SR/RR
 and Reflex working · **all 4 levels exist**, `Content/` at **306** `.uasset` · 49 synthesised
 SFX, 12 music cues, 44 voice lines on disk **and imported** · **PIE runs** and a full six-hour
-night completes to `OnNightSurvived` · **68 tests, 68 pass, 0 fail** under `-nullrhi`
-(`_staging\testrun_pc.log:596` `Found 68 automation tests based on 'NightWithGrandpa'`).
+night completes to `OnNightSurvived` - **100 tests, 100 pass, 0 fail** under `-nullrhi`
+(`_staging\testrun_full_100.log`, `Found 100 automation tests based on 'GrandpaNight+NightWithGrandpa'`, `EXIT CODE: 0`) - the **whole** suite, both roots.
 
 > ⛔ **Read the 68 with its denominator.** Measured this session: **85** tests are declared across
 > the **11** files in `Source/GrandpaNight/Tests/`. **69** are rooted `NightWithGrandpa.*`; **16**
@@ -369,8 +384,8 @@ night completes to `OnNightSurvived` · **68 tests, 68 pass, 0 fail** under `-nu
 > 8 in `GNSubtitleTests.cpp`. The batch ran the 69 minus one, hence 68. The 69th,
 > `NightWithGrandpa.Menu.Widget.SettingsRenders`, is **not** dark: it was run on its own and
 > passed (`_staging\testrun_settings_render.log:3086` `Result={Success} … SettingsRenders`).
-> **So 17 of 85 do not run under the standard filter, and 16 of those have never run at all.**
-> The dead 16 are the entire audio and voice verification surface.
+> **CLOSED 2026-09-30 16:00.** The 16 audio/voice tests now EXECUTE under the corrected
+> command, and the whole suite is 100/100. The old `68/68` was 68 of a prefix-filtered subset.
 
 **Does not work, or unverified:**
 
@@ -386,7 +401,7 @@ night completes to `OnNightSurvived` · **68 tests, 68 pass, 0 fail** under `-nu
 | Navmesh | ✅ **Agent values are authored AND baked: 44/192** under the `NavigationSystemV1` header (`Config\DefaultEngine.ini:816`, entries at `:861-862`; ⛔ the `:767-768` pair is the *wrong* lines). Bake receipt: `Saved\Logs\NightWithGrandpa.log:3024` `LogNavigationDataBuild: Display: … agent radius 44.0.` — **never cite the live log by line number**, it rotates on every launch. **The park navmesh is healthy and this is closed:** `_staging\nav_island_report.txt` (13:46) reports `on-mesh=441/441 (100%)`, `840/840` adjacency, `ISLANDS=1`, `agent_radius=44.0; agent_height=192.0`, every `FAILED_DEST path=Y`, in both the editor and PIE worlds, and he now demonstrably walks. 🚧 **The open items are elsewhere:** `L_TowerNight` and `L_HomeDawn` **bake no navmesh at all**, and the 16 dead tests would have caught it. Both the `both-on-navmesh-but-no-path` diagnosis and the "he never moves" diagnosis are **RETRACTED** — the first has 0 hits in 15 logs, the second was a single 90 s frozen sample. §2.4 and `Research/ai_log_evidence_audit_2026-09-29.md` |
 | PhysicsAsset | 2 bodies on 24 bones; and `CharacterMesh` is `QueryOnly` so it cannot block the player anyway |
 | PIE | ✅ **Has run, and succeeded — twice.** 28.09 10:22, 7 PIE markers, `UEDPIE_0_L_ParkNight`, full night `event=OnNightSurvived` after 360.214 s (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3373`). **Re-verified 29.09 12:58**: full night at `NightWithGrandpa.log:3601` `night survived state=Win … night_hours=6.006 elapsed_s=360.330 event=OnNightSurvived`. "Has never run" is retracted — `known-false-claims.md` §12, §31 |
-| Tests | ✅ **68 `Result={Success}` / 0 fail** (`_staging\testrun_pc.log`, counted from that file's own `Test Completed` lines; `:596` `Found 68 automation tests based on 'NightWithGrandpa'`). `GNTerminal` 5/5, zero `LOG CAPTURE`. ⛔ **But 16 of the 85 declared tests have never run** — see the block above and §3 trap 5 |
+| Tests | **100 `Result={Success}` / 0 fail / 0 without a verdict** (`_staging\testrun_full_100.log`, counted from that file's own `Test Completed` lines; `Found 100 automation tests based on 'GrandpaNight+NightWithGrandpa'`, `EXIT CODE: 0`). The whole suite, both roots - see section 3 trap 5 |
 | GPU crashes | **15** crash bundles, each with a `.dmp`; the two `DEVICE_HUNG` dumps are decoded by nobody, but the decoder is installed — two commands, two minutes. ⚠ `build-and-toolchain.md` §3 still says **7**; the 7-bundle count was correct on 28.09 and the directory has grown since. Count them, do not inherit either number |
 | BSP builder brush | **Leave it alone.** `RepairDefaultBrush()` re-spawns the 256 cm cube on every world init and `SetNotForClientOrServer()` keeps it out of every cook. It is also named `Brush`, not `Brush_0`. `known-false-claims.md` §27 |
 | HDR | Never calibrated, **and now visibly so**: the calibration screen exists and renders, and it tells the player *"HDR is switched off in this build's configuration, so the game is calibrating in SDR."* The blocker is config, not absence of UI. Two displays, neither confirmed HDR-capable at the EDID level. `docs/topic/rendering-and-dlss.md` §4 |
@@ -440,9 +455,9 @@ screen. A feature is not done until both exist.*
    `_staging/shots/park_scale100.png` and `park_D_sky.png` with your eyes.
 3. **Settle the navmesh contradiction** — §2.4's `on-mesh` vs `round4_nav_logpython.txt:168`
    `0/44`. Nothing else in the AI lane should move until that is answered.
-4. **Rename the 16 `GrandpaNight.*` tests to `NightWithGrandpa.*`.** It is a pure string edit
-   in two files, it needs no engine launch to *author*, and it is the only way the audio and
-   voice suites ever run. Until then "68/68 green" is a statement about 68 of 85.
+4. ~~**Rename the 16 `GrandpaNight.*` tests.**~~ **DONE, and unnecessary** - the corrected command
+   `GrandpaNight+NightWithGrandpa` selects both roots with no source edit, which is the better fix:
+   a rename would have churned 16 test names to work around a missing `+`.
 
 **Full per-outcome state with a blocker for each incomplete item:** `README.md` §1.3.
 **Nine-item `UNVERIFIED` register:** `BUILD_REPORT.md` §0.13.9.
