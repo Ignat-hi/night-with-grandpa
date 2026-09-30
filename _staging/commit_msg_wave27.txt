@@ -1,0 +1,104 @@
+Wave 27: the menu has a widget tree. Outcome 5 stops being "state machine
+health, zero pixels", and 2/3/5/8 stop sharing one missing asset class.
+
+THE GAP, AND WHY C++ WAS THE ONLY ROUTE
+======================================
+The project has ZERO WidgetBlueprint assets, and that one fact blocked four
+outcomes at once:
+  #5  main menu + pause + settings
+  #2  RT / Path Tracing / Lumen HW-RT "user-selectable in settings menu"
+  #3  the DLSS + Reflex menu state
+  #8  the HDR nits calibration screen, presented by the same seam
+So the menu was never cosmetic. It was the highest-leverage missing asset class
+in the project, and it is the reason those four outcomes are all PARTIAL.
+
+The obvious route is "author a WBP", and this project cannot do that: the MCP
+bridge writes assets and properties but cannot build a Blueprint GRAPH, and a
+UMG's real content is exactly a graph plus a tree. A WBP whose graph cannot be
+written is a WBP that shows nothing.
+
+The route that works was already PROVEN here, one class over: UGNSubtitleWidget
+(GNSubtitleWidget.cpp:42) builds its own WidgetTree in C++ and subtitles
+demonstrably render from it. This follows that pattern including both of its
+documented traps - build in Initialize() and never NativeConstruct (RebuildWidget
+reads RootWidget and only calls Initialize when !bInitialized), and be
+deferential so a future WBP can still parent these classes and win.
+
+UGNMenuWidget + UGNMenuRowWidget, both in GNMenuWidget.h/.cpp:
+  - Main menu 3 rows, pause 3 rows, settings = every discrete + scalar row the
+    model offers plus Back.
+  - Rows come from UGNMenuSystem's OWN reading order (GetDiscreteSettingRows /
+    GetScalarSettingRows), not a list written in the widget, so a row added to
+    the model appears on screen with no change to this file.
+  - Clicks dispatch through TriggerAction / SelectSetting / SetScalar. The
+    widget writes no cvar and owns no value; UGNGameUserSettings remains the only
+    writer, which is the project's one-owner-per-cvar rule.
+  - Refused rows say WHY, from EGNSettingBlocker's own words, rather than just
+    greying out.
+
+EVERY LABEL IS DERIVED, NOT TYPED
+================================
+GNMenuSystem deliberately leaves FGNSettingsRow::Label EMPTY ("every
+player-facing string belongs to the UI lane, UI_SPEC.md 2"). So the labels are
+this file's job - and they are read from each enum's UMETA(DisplayName) rather
+than retyped, because retyping creates a second source to drift and a screen
+saying "Frame Generation" where the data layer says "DLSS Frame Generation" is
+exactly the small lie that is hard to see. A test pins both DLSS row names.
+
+THE ONE PLACE COPY IS TYPED BY HAND, and why
+===========================================
+EWindowMode is NOT a UENUM. It is a namespace holding a plain `enum Type : int`
+(ApplicationCore/Public/GenericPlatform/GenericWindow.h:14-27), so there is no
+UEnum to read and StaticEnum<EWindowMode>() fails to compile - "illegal use of
+namespace identifier in expression". So the three display-mode names are typed,
+from the engine's OWN doc comments on those values. Stated rather than left to
+look derived, because everything around it IS derived.
+
+FOUR BUGS FOUND BY BUILDING IT, all the same shape
+===================================================
+1. Header forward-declared UGNMenuSystem while storing its enums BY VALUE and
+   taking const FGNSettingsRow&. 54 errors, every one of them those four names.
+2. GetRows() returned `const TArray<UGNMenuRowWidget*>&` from a member that is
+   TArray<TObjectPtr<...>>. TArray has a converting constructor, so it SILENTLY
+   COPIED into a temporary and bound a const reference to it - a dangling
+   reference, which reads as a row count that is occasionally one too small.
+   Fixed to return the stored type.
+3. GetRows() as a UFUNCTION is a UHT error: "UFunctions cannot take a TObjectPtr
+   as a function parameter or return value." It is now a plain C++ accessor,
+   which is all it was ever for.
+4. The one that matters. The four tree tests came back "the main menu has
+   exactly its three specified rows ... but it was 0". Cause: WidgetTree is
+   allocated by UUserWidget::Initialize(), which only CreateWidget calls, so
+   every NewObject path - the tests, any editor utility, any future
+   ConstructWidget path - arrived with a null tree and BuildTree() bailed on it.
+
+   That is the SEVENTH time in this project a call returned successfully while
+   doing nothing, and it is precisely the failure this work exists to remove: a
+   menu with no rows that still has a perfectly healthy state machine behind it
+   and reports itself open. So the fix is not "call Initialize in the test" -
+   BuildTree now self-heals and allocates the tree when it is missing, both
+   classes, and EnsureTree() makes that a public, asserted, BlueprintCallable
+   API. The self-heal has its own test now rather than being left implicit in a
+   row count.
+
+VERIFIED, BOTH DIRECTIONS
+=========================
+  Editor target   Result: Succeeded, 22.49 s
+  Editor tests    57 Success, 0 Fail  (52 pre-existing + 5 new, none lost)
+  Shipping target Result: Succeeded, 40.74 s, linked
+                   GrandpaNight-Win64-Shipping.exe
+
+The 5 new tests are written against the TREE and not against the state machine,
+deliberately: each one would still pass if the state machine were perfect and
+the widgets were missing, which is the exact bug. They count widgets, assert
+each row is non-empty, assert the three pause rows carry three DIFFERENT actions
+(a shared-selection regression would make every button fire the same command),
+assert a page rebuilds instead of appending, and assert an unmatched stored
+value renders "not set" rather than a guess.
+
+REMAINING, NOT DONE: no WBP asset exists, so this is reached from C++, and
+UGNNitCalibrationWidget (GNNitCalibration.h:552) is still a bare C++ base with
+no tree - the same self-heal it needs is the obvious next step, and it is the
+last thing standing between #8 and a screen. Outcome #5's menu/pause/settings are
+no longer missing; they are unwired to a level that calls OpenMainMenu, which is
+a one-line BeginPlay and not a widget problem.

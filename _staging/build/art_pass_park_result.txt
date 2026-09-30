@@ -1,0 +1,11 @@
+=== BEGIN ART-PASS-PARK ===
+exit=0
+art_pass_park.py  mode=capture  (from command line)
+full command line: -ModelContextProtocolStartServer -ModelContextProtocolPort=8000 -ExecutePythonScript=E:/GNight/_staging/build/art_pass_park.py --mode=capture -nosplash -abslog=E:\GNight\_staging\build\art_pass_park_capture.log
+load: ok=True via EditorLoadingAndSavingUtils.load_map
+keep-alive class  : unreal.EditorPythonScripting  (NOT ...EditorPythonScriptingLibrary)
+  present        : True
+settle frames    : 4 per position, plus 3 drain ticks
+positions        : 6
+registered the slate post-tick callback; the game thread now drives the captures
+=== END ART-PASS-PARK ===

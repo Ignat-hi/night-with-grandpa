@@ -1,0 +1,99 @@
+Wave 30b: I created a trap in wave 30, and this is the fix.
+
+THE BUG I SHIPPED
+=================
+Wave 30 presented the main menu over L_ParkNight, which BeginPlay had already
+turned into a running night. That is the arrangement UI_SPEC.md:304 sanctioned -
+"the main menu is a widget added to an empty default map, OR LAYERED OVER THE
+FIRST LEVEL'S BeginPlay" - and this build took the second option.
+
+But UGNMenuSystem::ConfirmPlay() travels:
+
+    CloseMenu();
+    UGameplayStatics::OpenLevel(World, DestinationLevelName, true);
+
+and wave 30 set DestinationLevelName to the CURRENT level. So pressing Play did:
+
+    1. CloseMenu()
+    2. OpenLevel(L_ParkNight)      <- the level the player is standing in
+    3. BeginPlay runs again
+    4. PresentMainMenu runs again; the gate passes because the menu is now Closed
+    5. The menu is back. Goto 1, forever.
+
+A player pressing Play never reaches the night. Nothing crashes, no log line is
+red, all 66 assertions still pass, and the only symptom is a menu that keeps
+reappearing. It is the same failure this project has produced six times - a call
+that succeeds while doing the wrong thing - wearing the costume of a working
+button.
+
+WHY IT WAS CAUGHT
+=================
+Because the receipt line says the level it is presenting, and the session said
+"menu play level=L_ParkNight" while the player was standing in L_ParkNight. A log
+line that names its own contradiction is worth more than a boolean.
+
+THE FIX IS A FACT, NOT A HACK
+=============================
+UGNMenuSystem gains SetNightAlreadyStarted(bool) and HasNightAlreadyStarted(),
+and ConfirmPlay branches on it:
+
+    if (bNightAlreadyStarted)
+    {
+        if (IsMenuOpen()) { CloseMenu(); }
+        log "menu play RESUMED a night already in progress (no level travel)";
+        return;
+    }
+
+The only code that knows whether a night is running is the game mode that started
+it, so the game mode says so - immediately before it presents the menu, at the
+point where it has already spawned the character and the threat. A plain bool,
+deliberately not a UPROPERTY and deliberately not config: a stale true would turn
+every future Play into a no-op, which is worse than the travel it prevents. It is
+set per night, and a game instance outlives a level only in the sense that a
+fresh game mode sets it again.
+
+EVIDENCE, FROM A REAL GAME RUN
+==============================
+  [GNLog] menu subsystem up screen=Closed pending=0
+  Display: [GNLog] main menu presented level=L_ParkNight
+          screen=EGNMenuScreen::MainMenu rows=3 widgets=8 night_started=1
+
+night_started=1 is in the receipt rather than buried, because it is the fact that
+decides what Play will do and is otherwise invisible. A session where it silently
+reverted to false would give a Play button that reloads the level the player is
+standing in, and nothing else would say so.
+
+Also checked in the same session: "menu play" lines = 0, because Play was never
+pressed. And the 13 OpenLevel/LoadMap matches in that log are all
+LoadMappingFileData - localization mapping files - not level travel. Reading a
+grep hit as a bug would have been the tenth version of this.
+
+THE TEST PINS A BEHAVIOUR, NOT A COMMENT
+========================================
+PlayDoesNotReloadTheRunningNight asserts the flag defaults FALSE - a default of
+true would mean a front-end map with no night running gets a Play button that
+silently does nothing, which is the opposite trap - that it sets and reads back,
+and that it can be CLEARED, because a flag that can only be set true is a latch,
+and a latch on a game instance outliving a level is what the header warns about.
+
+It cannot exercise the real travel-skipping without a world, and it says so with
+AddInfo rather than asserting something it cannot observe.
+
+VERIFIED
+========
+  Editor target   Result: Succeeded, 10.56 s
+  Editor tests    67 Success, 0 Fail  (66 + 1 new)
+  Shipping target Result: Succeeded, 48.61 s
+                  GrandpaNight-Win64-Shipping.exe  180,344,832 B
+  Game run        main menu presented ... night_started=1
+
+STILL NOT DONE
+==============
+  Play now closes the menu and lets the player into the night already running
+  behind it, which is correct for this arrangement - but it has never been
+  pressed by a hand, so "Play reaches the night" is inferred from the code path
+  and the flag, not observed.
+  The PAUSE menu still has no input binding. Esc does nothing, so a night in
+  progress cannot be paused and outcome #5's pause half remains missing.
+  The SETTINGS screen has rows that read and write correctly and has now been
+  rendered, but it has never been reached by a click.

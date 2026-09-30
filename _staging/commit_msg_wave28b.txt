@@ -1,0 +1,34 @@
+Wave 28b: the #8 audit entry, and the part that matters most in it.
+
+#8 moves NOT MET -> PARTIAL, and the entry leads with what the gap ACTUALLY was,
+because it was not the gap the previous entry described. It was not "no widget
+tree" and it was not "zero WidgetBlueprints". It was that four
+BlueprintImplementableEvents had no implementation anywhere, so OnStepChanged
+fired into nothing and the screen never turned a page while the class reported
+the correct step. Writing the earlier entry as a missing-asset problem was close
+enough to be misleading: the assets and the maths were fine, and no amount of
+Widget Blueprint authoring would have fixed it, because the WBP would have had
+nothing to hook.
+
+The entry also records the negative result, since it is the most reusable thing
+here: the four hooks cannot be given C++ bodies the obvious way. Declaring
+Func_Implementation with override fails C3668, and the generated header settles
+it - no _Implementation and not one of the four event names. UHT emits no
+virtual _Implementation for a BlueprintImplementableEvent on this build. So the
+fix went to the seven state-transition sites instead, which cannot fail because
+they are not a hook anything has to implement.
+
+And it keeps the residue, which is the honest part: no calibration has ever been
+PERFORMED, the screen has never been seen on a display, and the read-back path
+is untested at runtime because the attached monitors report HDR unsupported.
+MeasureFailsCleanlyOutsideAWindow proves MeasurePatchNits returns false rather
+than inventing a number with no live Slate window - that is the contract, not
+the measurement, and the entry says so in those words rather than letting 63/63
+imply otherwise.
+
+#5 is updated for the same reason: the menu and the calibration screen both have
+trees now, and neither has been seen. Both entries therefore end on the same
+sentence - what is proven is the tree, and the pixels are the next step, not
+another test. A suite of green assertions about WidgetTree is not a screenshot,
+and this audit has already been wrong once by treating a green number as a
+finished feature.

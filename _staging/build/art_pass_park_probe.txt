@@ -1,0 +1,32 @@
+art_pass_park.py  mode=capture  (from command line)
+full command line: -ModelContextProtocolStartServer -ModelContextProtocolPort=8000 -ExecutePythonScript=E:/GNight/_staging/build/art_pass_park.py --mode=capture -nosplash -abslog=E:\GNight\_staging\build\art_pass_park_capture.log
+load: ok=True via EditorLoadingAndSavingUtils.load_map
+keep-alive class  : unreal.EditorPythonScripting  (NOT ...EditorPythonScriptingLibrary)
+  present        : True
+settle frames    : 4 per position, plus 3 drain ticks
+positions        : 6
+registered the slate post-tick callback; the game thread now drives the captures
+
+=== wide_corner  loc=(-1980.0, -1420.0, 760.0) yaw=36 pitch=-8 ===
+
+=== eye_gate_in  loc=(0.0, -1080.0, 165.0) yaw=90 pitch=1 ===
+
+=== eye_gate_in  loc=(0.0, -1080.0, 165.0) yaw=90 pitch=1 ===
+
+=== eye_north_in  loc=(0.0, 1380.0, 165.0) yaw=270 pitch=-1 ===
+  parkaaa_eye_north_in_f0.png -> park_aaa_eye_north_in.png  (542946 B)
+  parkaaa_eye_north_in_f1.png -> park_aaa_eye_north_in.png  (742788 B)
+  parkaaa_eye_north_in_f2.png -> park_aaa_eye_north_in.png  (752397 B)
+  parkaaa_eye_north_in_f3.png -> park_aaa_eye_north_in.png  (765642 B)
+
+=== eye_sw_trees  loc=(-1180.0, -880.0, 165.0) yaw=37 pitch=4 ===
+  parkaaa_eye_sw_trees_f1.png -> park_aaa_eye_sw_trees.png  (681448 B)
+  parkaaa_eye_sw_trees_f2.png -> park_aaa_eye_sw_trees.png  (722051 B)
+
+=== high_south  loc=(0.0, -2750.0, 1500.0) yaw=90 pitch=-24 ===
+  parkaaa_high_south_f2.png -> park_aaa_high_south.png  (932109 B)
+  parkaaa_high_south_f3.png -> park_aaa_high_south.png  (908038 B)
+
+=== eye_lamp  loc=(990.0, 990.0, 165.0) yaw=200 pitch=22 ===
+  parkaaa_high_south_f3.png -> park_aaa_eye_lamp.png  (952322 B)
+  parkaaa_high_south_f3.png -> park_aaa_eye_lamp.png  (928327 B)

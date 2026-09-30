@@ -17,8 +17,12 @@ THE POINT OF THIS FILE, AND WHY IT IMPORTS NOTHING.
         GNVoiceSubsystem.cpp:448-464 LoadPcmFromDisk -> FFileHelper::LoadFileToArray -> ParseWav
 
     And that path has demonstrably worked.  A PIE run on 2026-09-29 logged
-    `BEAT name=ChaseOneStart voice=EGNVoiceLineId::Grandpa01 played=1`.  So EXISTENCE is already
-    proven for at least one line, and playback is not the open question.  COVERAGE is.
+    `BEAT name=ChaseOneStart voice=EGNVoiceLineId::Grandpa01 played=1`.  Careful: `played` there is
+    GNAudioPlayMap's OR over four audio layers (GNAudioPlayMap.cpp:520-523), and on the companion
+    `[GNLog] VOICE` line it is PlayVoiceLine's RETURN CODE (GNAudioPlayMap.cpp:583-584), which
+    returns true at cpp:621 whether or not a sound was made.  So EXISTENCE is proven -- the file is
+    found, decoded and queued -- but AUDIBILITY is only ever proven by `audible=1` on a
+    `[GNLog] voice play` line (cpp:617-620).  COVERAGE of audible lines is what stage 6 measures.
 
     Therefore this file does not import, convert, re-record or write a single asset.  Its job is
     to prove the contract that makes loose-PCM playback correct -- correct files, correct format,
@@ -51,7 +55,50 @@ WHAT IT VERIFIES, in order:
                    GNVoiceSubsystem.cpp, then require them to agree.  This is the check that
                    matters most and the one the project is most likely to get wrong twice.
     6  RUNTIME     REAL mode only.  Drives the existing gn.voice.* console commands.  Never
-                   registers a duplicate command.
+                   registers a duplicate command.  Scores AUDIBILITY, not a return code -- see
+                   "A RETURN CODE IS NOT A SOUND" below.
+
+A RETURN CODE IS NOT A SOUND -- WHY STAGE 6 READS `audible` AND NOT `played`.
+
+    The project had been treating `played=1` as proof a voice line was heard.  It is not.  Three
+    log lines, and only one of them is evidence:
+
+        [GNLog] VOICE line=EGNVoiceLineId::Grandpa01 played=1     GNAudioPlayMap.cpp:583-584
+            a RETURN CODE.  PlayVoiceLine's bool.  It returns true at GNVoiceSubsystem.cpp:621
+            on the success path whether or not a sound was made, and cpp:533-539 documents that
+            on purpose: "NO PAWN IS NOT A REFUSAL ... with no pawn the line makes no sound --
+            but the line is still genuinely playing for everything that reads the subsystem".
+            A run can log played=1 for every line and be perfectly silent.
+
+        [GNLog] BEAT name=ChaseOneStart ... voice=EGNVoiceLineId::Grandpa01 played=1
+            GNAudioPlayMap.cpp:520-523.  WORSE.  bAnyPlayed is an OR over the music bed (:450),
+            the stinger (:458), the sfx (:466) and the voice (:512), so this played=1 is
+            satisfied by a music bed alone with the voice REFUSED.  It says nothing about voice.
+
+        [GNLog] voice play ... subtitle_s=0.8700 audible=0 chars=9
+            GNVoiceSubsystem.cpp:617-620.  THE ONLY SOUND EVIDENCE.  `audible` is literally
+            `ActiveAudio ? 1 : 0`, and ActiveAudio is assigned at cpp:587 inside `if (Pawn)`
+            (cpp:579).  audible=0 therefore means the PCM was decoded, queued and SUBTITLED, and
+            no speaker moved.
+
+    MEASURED on the live logs, not assumed:  `audible` is an unconditional %d argument, so it is
+    ALWAYS present on a `voice play` line -- a silent run emits `audible=0`, it does not omit the
+    field.  Therefore a strict `audible=1` requirement is the correct check, and "field absent" and
+    "field is 0" are two different outcomes that this file refuses to collapse:
+
+        audible=1                    -> the line counts as PLAYABLE
+        audible=0                    -> NOT playable.  Counted and NAMED, never silently passed.
+        no audible= field at all    -> UNSCORABLE.  Fails, because a log format that cannot be
+                                        read must never be able to pass by being unreadable.
+
+    A run that produced ZERO audible lines is a FAILURE with a named reason, whatever its play
+    count.  `NightWithGrandpa-backup-2026.09.29-15.07.51.log:3554` is the receipt: the same line id
+    logged `audible=1` at :3370 and `audible=0` at :3554 in the same session.  Under the old
+    count-based scoring both of those log lines were "2 plays", indistinguishable from a pass.
+
+    PARTIAL SILENCE IS A WARNING, NOT A FAILURE, and that is deliberate.  cpp:533-539 makes a
+    pawn-less play a supported state for cutscenes, so a mixed run is legal behaviour.  But it is
+    reported by name and the verdict line prints both counts, so it cannot read as a clean pass.
 
 THE ID CHECK IS NOT A TYPO, IT IS THE TRAP.
 
@@ -125,11 +172,13 @@ EXIT CODE -- what a caller may rely on
 
 FAIL PATH -- provable with no editor and no file tampering.
 
-    --inject-fault=missing|format|duration|unmapped|coverage
+    --inject-fault=missing|format|duration|unmapped|coverage|runtime|silent
     forces exactly ONE synthetic failure, injected AFTER the real measurements so the real result
     is still reported and the extra failure is visibly labelled.  This exists because a previous
     lane shipped a false all-clear from a self-check that read a container the failure path never
-    wrote to, and three sessions were lost to it.  Every verdict below prints the count of records
+    wrote to, and three sessions were lost to it.  `silent` exists because THIS file then shipped
+    a second one -- it scored an all-audible=0 run as a pass -- and a fault that cannot be injected
+    is a fault that cannot be proven fixed.  Every verdict below prints the count of records
     it actually examined, so a check that examines nothing cannot report success.
 
 WRITES.  NONE, in either mode.  No .uasset, no .umap, no Config, no report file, no audio file.
@@ -171,7 +220,41 @@ WANT_BITS = 16
 # af values that carry plain PCM.  ParseWav never reads this field (cpp:135), so it is
 # informational -- but it is reported, because GNVoiceSubsystem.cpp:61 asserts the shipped pack is
 # "fmt=65537" (WAVE_FORMAT_EXTENSIBLE) and that claim is CHECKED here, not trusted.
+# MEASURED 2026-09-30 over all 44 shipped files: audio_format == 1, i.e. PLAIN PCM.  65537 is
+# WAVE_FORMAT_EXTENSIBLE and appears in 0 of 44.  The cpp:61 comment is stale -- see the report at
+# Research/voice_audibility_2026-09-30.md.  The engine is unaffected (ParseWav discards the field).
 PCM_AUDIO_FORMATS = {1: "PCM", 65537: "WAVE_FORMAT_EXTENSIBLE"}
+PCM_PLAIN = 1                   # the value every one of the 44 shipped files carries
+
+# --- WHAT COUNTS AS "PLAYABLE".  THE LOAD-BEARING CONSTANTS OF THIS FILE. ---------------------
+# The audit that commissioned the 2026-09-30 fix found the project scoring a SILENT run as a pass.
+# Two different log lines were being conflated, and only one of them is evidence of sound:
+#
+#   "[GNLog] VOICE line=%s played=%d"  (GNAudioPlayMap.cpp:583-584)  <- a RETURN CODE
+#       bPlayed is Voice->PlayVoiceLine()'s bool.  PlayVoiceLine returns true at cpp:621 on the
+#       success path REGARDLESS of whether a sound was made, and cpp:533-539 says so out loud:
+#       "NO PAWN IS NOT A REFUSAL ... with no pawn the line makes no sound".  So played=1 means
+#       "the call did not refuse", NOT "a human could hear it".
+#   "[GNLog] BEAT ... played=%d"      (GNAudioPlayMap.cpp:520-523)  <- WORSE, says nothing about voice
+#       bAnyPlayed is an OR across music bed (:450), stinger (:458), sfx (:466) and voice (:512).
+#       A beat with a music bed and a REFUSED voice line still logs played=1.
+#
+#   "[GNLog] voice play ... audible=%d"  (GNVoiceSubsystem.cpp:617-620)  <- THE ONLY SOUND EVIDENCE
+#       audible is literally `ActiveAudio ? 1 : 0`.  ActiveAudio is assigned at cpp:587 inside
+#       `if (Pawn)` (cpp:579), so audible==0 means the component was never created: the PCM was
+#       decoded, queued and timed, and no speaker moved.
+#
+# MEASURED, not assumed: `audible` is an unconditional %d argument, so it is ALWAYS PRESENT on a
+# `voice play` line -- it is emitted as 0, never omitted.  That is what makes a strict `audible=1`
+# requirement the right check, and why "absent" and "0" are classified as two DIFFERENT outcomes
+# below rather than collapsed.
+VOICE_PLAY_MARK = "[GNLog] voice play"
+VOICE_REFUSE_MARK = "[GNLog] voice refuse"
+AUDIBLE_RE = re.compile(r"\baudible=(\d+)\b")
+VOICE_ID_RE = re.compile(r"\bid=(\S+)")
+# An `audible=` value that is neither 0 nor 1 would mean the field's meaning changed.  Refuse to
+# score it rather than guess -- a silent run must never be able to pass by being unexpected.
+AUDIBLE_VALUES = (0, 1)
 
 # --- THE DURATION TOLERANCE ----------------------------------------------------------------
 # 1.0 ms.  Stated, not tuned: measured worst is 0.500 ms (grandpa_01_en / ignat_07_ru), which is
@@ -199,7 +282,9 @@ RESULT = {
     "ids": {"ran": False, "enum_members": 0, "playable_ids": 0, "mapped_keys": {},
             "unmapped_members": [], "keys_without_id": [], "ids_without_key": []},
     "runtime": {"ran": False, "reason": "", "commands_issued": 0, "play_lines_logged": 0,
-                "refusals_logged": 0, "languages_exercised": []},
+                "audible_plays": 0, "silent_plays": 0, "plays_without_audible_field": 0,
+                "silent_ids": [], "unscored_ids": [], "refusals_logged": 0,
+                "log_rotated": False, "languages_exercised": []},
     "verdict": {},
 }
 U = None
@@ -634,10 +719,16 @@ def check_format(entries):
     shipped_sigs = fmt["by_root"].get("shipped", {})
     if shipped_sigs:
         note("GNVoiceSubsystem.cpp:61 claims the shipped pack is 'fmt=65537' (WAVE_FORMAT_"
-             "EXTENSIBLE).  Measured here: %s.  ParseWav never reads the audio-format field "
-             "(cpp:135) and only validates channels/bits/rate, so this is a stale comment, not a "
-             "defect -- but it is now measured."
+             "EXTENSIBLE).  Measured here: %s.  65537 appears in ZERO of the 44 files; every one "
+             "is audio_format=1, plain PCM.  ParseWav never reads the audio-format field (cpp:135) "
+             "-- it discards it at the QReadU16() on cpp:135 and validates only channels/bits/rate "
+             "(cpp:142-153) -- so the engine is unaffected and this is a STALE COMMENT, not a "
+             "defect.  Corrected wording for cpp:61 is in Research/voice_audibility_2026-09-30.md."
              % ("; ".join("%s x%d" % (k, v) for k, v in sorted(shipped_sigs.items()))))
+        if not any(k.startswith("%s " % PCM_AUDIO_FORMATS[PCM_PLAIN]) for k in shipped_sigs):
+            warn("no shipped file carries the measured audio_format=1 (plain PCM) that "
+                 "GNVoiceSubsystem.cpp:61 should name.  Actual: %s"
+                 % "; ".join("%s x%d" % (k, v) for k, v in sorted(shipped_sigs.items())))
     return not FAILS
 
 
@@ -878,6 +969,145 @@ def console(world, cmd):
     U.SystemLibrary.execute_console_command(world, cmd)
 
 
+def log_delta(before, after):
+    """The region `after` added since `before`, and whether the log rotated under us.
+
+    Rotation is real here, not hypothetical: the editor truncates NightWithGrandpa.log on every
+    launch and deletes backup logs mid-session (AGENTS.md 2.4).  If `after` no longer starts with
+    `before` the offset trick is invalid, so the WHOLE new text is scanned and `rotated` is set --
+    the caller reports it, because a count taken across a rotation is not a count of this run.
+    """
+    if after.startswith(before):
+        return after[len(before):], False
+    return after, True
+
+
+def classify_voice_plays(text):
+    """Split `voice play` log lines into the three outcomes that must never be conflated.
+
+    Returns a dict with `audible` (a list), `silent` (a list) and `unscored` (a list of lines with
+    no usable `audible=` field).  Every line lands in exactly one bucket and the buckets are
+    exhaustive, so `len(audible) + len(silent) + len(unscored)` always equals the number of play
+    lines seen.  A check that examined nothing therefore cannot report a confident 0.
+
+    The `audible=` value is read from the LINE, never inferred from its presence.  cpp:617-620
+    passes `ActiveAudio ? 1 : 0` unconditionally, so a silent run emits `audible=0`; a value
+    outside AUDIBLE_VALUES means the field's meaning changed and is quarantined rather than
+    guessed at.
+    """
+    out = {"audible": [], "silent": [], "unscored": []}
+    for line in text.splitlines():
+        if VOICE_PLAY_MARK not in line:
+            continue
+        m = AUDIBLE_RE.search(line)
+        if not m:
+            out["unscored"].append(line)
+            continue
+        try:
+            val = int(m.group(1))
+        except ValueError:
+            out["unscored"].append(line)
+            continue
+        if val not in AUDIBLE_VALUES:
+            out["unscored"].append(line)
+        elif val == 1:
+            out["audible"].append(line)
+        else:
+            out["silent"].append(line)
+    return out
+
+
+def id_of(line):
+    """The `id=` field of a `voice play` line, for naming it in a failure.  '' if absent."""
+    m = VOICE_ID_RE.search(line)
+    return m.group(1) if m else "<no-id>"
+
+
+def report_audibility(buckets, expected, rotated, log_path):
+    """Score the runtime stage on AUDIBLE lines.  Returns True only if the run is claimable.
+
+    The three failure modes, in the order they are checked:
+      1. a `voice play` line with no usable `audible=` field -- unscoreable, and unscoreable must
+         never pass.  A log format we cannot read is not evidence of silence NOR of sound.
+      2. zero audible lines -- the exact defect this function exists for.  Any play count at all
+         is irrelevant; a run in which nothing was audible is a FAILURE, named as such.
+      3. fewer lines PRODUCED than the sweep issued -- a real gap, whether from a tick boundary
+         or from refusals.  This deliberately counts aud + sil + uns, NOT aud alone: a silent line
+         is a legal, already-warned outcome (cpp:533-539) and must not be able to masquerade as a
+         missing one, nor make a correct cutscene run fail.
+    Silent-but-timed lines are reported individually and warned about, never failed on, because
+    cpp:533-539 makes a pawn-less play a supported cutscene state.
+    """
+    rt = RESULT["runtime"]
+    aud, sil, uns = buckets["audible"], buckets["silent"], buckets["unscored"]
+    rt["audible_plays"] = len(aud)
+    rt["silent_plays"] = len(sil)
+    rt["plays_without_audible_field"] = len(uns)
+    rt["silent_ids"] = [id_of(x) for x in sil]
+    rt["unscored_ids"] = [id_of(x) for x in uns]
+    rt["log_rotated"] = bool(rotated)
+
+    say("")
+    say("AUDIBILITY -- scored on `audible=1`, NOT on a play count")
+    say("  `voice play` lines in this run's log delta : %d" % rt["play_lines_logged"])
+    say("    audible=1  (a sound was made)             : %d" % len(aud))
+    say("    audible=0  (timed, subtitled, SILENT)    : %d" % len(sil))
+    say("    no usable audible= field (UNSCORABLE)    : %d" % len(uns))
+    if rotated:
+        warn("the log ROTATED during the sweep, so the delta below is the whole file, not just this "
+             "run's additions.  Re-run and read the counts with that in mind.")
+    for line in uns:
+        fail("UNSCORABLE 'voice play' LINE -- no usable 'audible=' field: %s.  A voice line whose "
+             "audibility cannot be read is not evidence of sound, and must not be scored as a "
+             "play.  Either this log predates GNVoiceSubsystem.cpp:617-620 or the field's meaning "
+             "has changed; both require a human, not a guess." % line.strip())
+    for line in sil:
+        say("  SILENT: %s" % line.strip())
+    if sil:
+        warn("%d line(s) decoded, queued, timed and SUBTITLED with audible=0 -- no speaker moved.  "
+             "cpp:579-588 only builds the component `if (Pawn)`, so this is a run with no player "
+             "pawn at the moment of the call.  cpp:533-539 makes that a supported cutscene state, "
+             "so this is not failed here; it is named so it cannot read as a clean pass.  ids: %s"
+             % (len(sil), ", ".join(rt["silent_ids"][:8]) + (", ..." if len(sil) > 8 else "")))
+
+    if uns:
+        # Every unscorable line was failed above.  Return False so the caller's `ok` cannot print a
+        # reassuring CHECKED line on top of a failure that was just recorded: a function that fails
+        # a check and then reports success is the defect being fixed, in miniature.
+        return False
+    if not aud:
+        if rt["play_lines_logged"] == 0:
+            fail("NO AUDIBLE LINES AND NO PLAY LINES: the sweep issued %d commands and the log grew "
+                 "by no 'voice play' line at all.  UGNVoiceSubsystem is a UTickableWorldSubsystem, "
+                 "so a line plays over TICK time and this is the expected reading if the log was "
+                 "read before the engine ticked -- re-read the log after the sweep.  It is a "
+                 "FAILURE, not a pass: nothing was observed."
+                 % rt["commands_issued"])
+        else:
+            fail("NO AUDIBLE LINES: %d 'voice play' line(s) logged this run and EVERY one of them "
+                 "carries audible=0.  played=1 on the companion [GNLog] VOICE line "
+                 "(GNAudioPlayMap.cpp:583-584) is PlayVoiceLine's RETURN CODE and says only that "
+                 "the call did not refuse -- cpp:533-539 returns true with no pawn on purpose.  "
+                 "This run was SILENT and is scored as a FAILURE."
+                 % len(sil))
+        return False
+    # SHORT counts LINES PRODUCED, not lines proven audible.  A decoded-but-silent line is a legal
+    # named outcome (cpp:533-539) and is already warned about above; failing on it would either
+    # reject a correct cutscene run or force the check to be loosened until silence passed again.
+    # What must be caught is a line the engine never produced at all.  The audibility requirement
+    # is enforced separately and absolutely, by the `not aud` branch above.
+    resolved = len(aud) + len(sil) + len(uns)
+    if resolved < expected:
+        fail("RUNTIME SHORT: %d 'voice play' line(s) produced for %d issued (short by %d) -- the "
+             "engine never logged a line for those commands.  Of the %d produced, %d were "
+             "audible=1, %d were audible=0 and %d were unscorable."
+             % (resolved, expected, expected - resolved, resolved, len(aud), len(sil), len(uns)))
+        return False
+    say("  CHECKED %d produced line(s): %d audible, %d silent, %d unscorable, against %d issued."
+        % (resolved, len(aud), len(sil), len(uns), expected))
+    return True
+
+
 def stage_runtime():
     """Drive the EXISTING gn.voice.* commands.  Registers nothing, duplicates nothing."""
     rt = RESULT["runtime"]
@@ -910,17 +1140,19 @@ def stage_runtime():
     playable = RESULT["ids"]["playable_ids"] or 0
     say("  playable ids to exercise : %d (from VoiceIdToKey, i.e. GNNumVoiceLineIds())" % playable)
 
-    # The log is the receipt.  Count the lines the C++ actually emitted.
+    # The log is the receipt.  Snapshot it as TEXT, not as counts: scoring needs the `audible=`
+    # field of each new line, and a count of a bare substring cannot tell audible=1 from
+    # audible=0.  That substitution is precisely the defect being fixed.
     log_path = os.path.join(PROJECT, "Saved", "Logs", "NightWithGrandpa.log")
-    if os.path.isfile(log_path):
+    before = ""
+    have_log = os.path.isfile(log_path)
+    if have_log:
         with open(log_path, "r", encoding="utf-8", errors="replace") as fh:
             before = fh.read()
-        plays_before = before.count("[GNLog] voice play")
-        refuses_before = before.count("[GNLog] voice refuse")
     else:
-        plays_before = refuses_before = 0
-        warn("log not found at %s -- the play count cannot be corroborated from the log, so the "
-             "verdict below rests on commands issued alone." % log_path)
+        warn("log not found at %s -- audibility cannot be corroborated from the log at all, so "
+             "the stage-6 verdict below rests on commands issued alone and MUST be treated as "
+             "unproven rather than as a pass." % log_path)
 
     issued = 0
     langs = []
@@ -947,28 +1179,33 @@ def stage_runtime():
 
     say("")
     note("commands were issued asynchronously.  UGNVoiceSubsystem is a UTickableWorldSubsystem, so "
-         "a line plays over TICK time -- poll the log after the run and confirm the count in "
-         "`[GNLog] voice play` grew by %d.  This script cannot wait for that from inside a python "
-         "call that the engine ticks between, so it does not claim a play count it has not seen."
-         % (playable * len(langs)))
+         "a line plays over TICK time -- the %d issued lines are scored below from the log delta, "
+         "and `audible=1` (cpp:617-620), not a play count, is what counts as played.  If the log "
+         "has not ticked yet the delta is empty and that is a FAILURE with a stated reason, never "
+         "a pass." % (playable * len(langs)))
 
-    if os.path.isfile(log_path):
-        with open(log_path, "r", encoding="utf-8", errors="replace") as fh:
-            after = fh.read()
-        rt["play_lines_logged"] = after.count("[GNLog] voice play") - plays_before
-        rt["refusals_logged"] = after.count("[GNLog] voice refuse") - refuses_before
-        say("  `[GNLog] voice play`   lines added by this run : %d" % rt["play_lines_logged"])
-        say("  `[GNLog] voice refuse` lines added by this run : %d" % rt["refusals_logged"])
-        expected = playable * len(langs)
-        if rt["refusals_logged"] > 0:
-            fail("RUNTIME REFUSALS: %d 'voice refuse' line(s) during the sweep.  Each names its "
-                 "reason (no-manifest / unknown-id / not-in-manifest / no-world / wav-unreadable), "
-                 "and each is a line that did NOT play." % rt["refusals_logged"])
-        if rt["play_lines_logged"] > 0 and rt["play_lines_logged"] < expected:
-            fail("RUNTIME SHORT: %d plays logged for %d issued (short by %d).  Either a tick "
-                 "boundary split the sweep, or a line refused -- read the refuse lines above."
-                 % (rt["play_lines_logged"], expected, expected - rt["play_lines_logged"]))
-        say("  CHECKED %d new 'voice play' and %d new 'voice refuse' lines in %s."
+    expected = playable * len(langs)
+    if not have_log:
+        fail("STAGE 6 CANNOT PROVE AUDIBILITY: no log at %s, so no `audible=` field was read.  "
+             "Issuing %d commands is not evidence that anything was heard." % (log_path, expected))
+        return False
+
+    with open(log_path, "r", encoding="utf-8", errors="replace") as fh:
+        after = fh.read()
+    new_text, rotated = log_delta(before, after)
+    buckets = classify_voice_plays(new_text)
+    rt["play_lines_logged"] = len(buckets["audible"]) + len(buckets["silent"]) + len(buckets["unscored"])
+    rt["refusals_logged"] = new_text.count(VOICE_REFUSE_MARK)
+    say("  `[GNLog] voice play`   lines added by this run : %d" % rt["play_lines_logged"])
+    say("  `[GNLog] voice refuse` lines added by this run : %d" % rt["refusals_logged"])
+    if rt["refusals_logged"] > 0:
+        fail("RUNTIME REFUSALS: %d 'voice refuse' line(s) during the sweep.  Each names its "
+             "reason (no-manifest / unknown-id / not-in-manifest / no-world / wav-unreadable), "
+             "and each is a line that did NOT play." % rt["refusals_logged"])
+
+    ok = report_audibility(buckets, expected, rotated, log_path)
+    if ok:
+        say("  CHECKED %d 'voice play' and %d 'voice refuse' lines in %s, scored on audible=1."
             % (rt["play_lines_logged"], rt["refusals_logged"], log_path))
     return not FAILS
 
@@ -1016,6 +1253,10 @@ def finish(exit_code, reason, elapsed, mode):
     v["playable_ids"] = i["playable_ids"]
     v["runtime_ran"] = rt["ran"]
     v["runtime_play_lines"] = rt["play_lines_logged"]
+    v["runtime_audible_plays"] = rt["audible_plays"]
+    v["runtime_silent_plays"] = rt["silent_plays"]
+    v["runtime_unscorable_plays"] = rt["plays_without_audible_field"]
+    v["runtime_log_rotated"] = rt["log_rotated"]
     v["runtime_refusals"] = rt["refusals_logged"]
     v["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     if elapsed is not None:
@@ -1031,22 +1272,30 @@ def finish(exit_code, reason, elapsed, mode):
     say("  durations measured                 : %d" % du["checked"])
     say("  enum members parsed                : %d" % i["enum_members"])
     say("  ids proven playable                : %d" % i["playable_ids"])
+    say("  voice play lines read              : %d" % rt["play_lines_logged"])
+    say("    of which audible=1               : %d" % rt["audible_plays"])
     say("-" * 78)
     say("VOICE_LINES VERDICT: %s  mode=%s exit=%d failures=%d warnings=%d "
         "manifest=%d/%d pairs=%d/%d files=%d/%d(%d archived) format_ok=%d/%d dur_ok=%d/%d "
-        "worst_ms=%.3f(%s) enum=%d playable=%d runtime=%s plays=%d refusals=%d%s -- %s"
+        "worst_ms=%.3f(%s) enum=%d playable=%d runtime=%s plays=%d audible=%d silent=%d "
+        "unscorable=%d refusals=%d%s -- %s"
         % ("PASS" if exit_code == 0 else "FAIL", mode, exit_code, len(FAILS), len(WARNS),
            m["entries"], m["entries"] + m["rows_rejected"], p["complete"], m["entries"],
            f["shipped_present"], f["shipped_expected"], f["archived_present"],
            fm["conformant"], fm["checked"], du["within_tolerance"], du["checked"],
            du["worst_abs_ms"], du["worst_file"] or "n/a",
            i["enum_members"], i["playable_ids"],
-           ("ran" if rt["ran"] else "not-run"), rt["play_lines_logged"], rt["refusals_logged"],
-           (" INJECTED_FAULT=%s" % INJECT) if INJECT else "", reason))
+            ("ran" if rt["ran"] else "not-run"), rt["play_lines_logged"], rt["audible_plays"],
+            rt["silent_plays"], rt["plays_without_audible_field"], rt["refusals_logged"],
+            (" INJECTED_FAULT=%s" % INJECT) if INJECT else "", reason))
     say("")
     say("  THIS LINE IS THE VERDICT.  Do NOT use the exit code of an editor-driven run: under")
     say("  -ExecutePythonScript= the status is Unreal's, and a teardown fault after this script")
     say("  returns will hide whatever code this file chose.  Grep this line instead.")
+    say("  READ `audible=`, NOT `plays=`.  `plays` is how many lines the C++ logged; `audible` is")
+    say("  how many carried audible=1 (GNVoiceSubsystem.cpp:617-620), i.e. how many were actually")
+    say("  audible.  A PASS WITH audible=0 IS IMPOSSIBLE, and a non-zero `silent=` is a supported")
+    say("  cutscene state (cpp:533-539) that a human still has to read before believing it.")
     if mode == "DRY":
         say("")
         say("  FILES THIS DRY RUN WROTE: none. No .uasset, no .umap, no Config, no report file,")
@@ -1079,8 +1328,9 @@ def main(argv):
     ap.add_argument("--inject-fault", action="store", default="", metavar="NAME",
                     help="force exactly ONE synthetic failure so the exit-1 path is provable with "
                          "no editor and no file tampering.  One of: missing, format, duration, "
-                         "unmapped, coverage, runtime.  Injected AFTER the real measurements, so "
-                         "the real result is still reported.")
+                         "unmapped, coverage, runtime, silent.  Injected AFTER the real "
+                         "measurements, so the real result is still reported.  'silent' injects "
+                         "the pre-2026-09-30 false all-clear: play lines that are all audible=0.")
     # parse_known_args, NOT parse_args: under -ExecutePythonScript= sys.argv is Unreal's own
     # command line, full of options argparse has never heard of.  Unknown tokens are the normal
     # case there, not an error.
@@ -1113,9 +1363,11 @@ def main(argv):
     say("IMPORT_VOICE_LINES  --  verify, do not import")
     say("  UGNVoiceSubsystem streams loose 16-bit mono PCM off disk and NEVER imports a "
         "USoundWave")
-    say("  (GNVoiceSubsystem.h:120-122), and a PIE run on 2026-09-29 already logged")
-    say("  `voice=EGNVoiceLineId::Grandpa01 played=1`.  Playback is PROVEN for at least one line.")
-    say("  The open question is COVERAGE, not existence.  Nothing here imports or converts.")
+    say("  (GNVoiceSubsystem.h:120-122), and a PIE run on 2026-09-29 logged")
+    say("  `voice=EGNVoiceLineId::Grandpa01 played=1` -- which is a RETURN CODE, not proof of a")
+    say("  sound (see the header section on this).  Audibility is PROVEN only by `audible=1` on a")
+    say("  [GNLog] voice play line, and stage 6 scores that.  The open question is COVERAGE of")
+    say("  audible lines, not existence.  Nothing here imports or converts.")
     say("=" * 78)
 
     say("")
@@ -1176,9 +1428,28 @@ def main(argv):
                  "is the false all-clear: a sweep that issues %d commands and observes 0 plays "
                  "must NOT report success."
                  % (RESULT["ids"]["playable_ids"] * 2))
+        elif INJECT == "silent":
+            # THE FAULT THIS FILE SHIPPED, made reproducible.  The 2026-09-30 audit found a run
+            # in which every 'voice play' line carried audible=0 and the count-based scoring
+            # called it a pass.  Injecting exactly that shape proves the new check refuses it,
+            # with no editor and no log tampering.  Note the two companion shapes that must also
+            # fail and are NOT injected here, because they need a hand-built log line: a play line
+            # with no audible= field at all, and a play count that matches the sweep exactly
+            # while every line is silent.
+            RESULT["runtime"]["ran"] = True
+            RESULT["runtime"]["play_lines_logged"] = RESULT["ids"]["playable_ids"] * 2
+            RESULT["runtime"]["audible_plays"] = 0
+            RESULT["runtime"]["silent_plays"] = RESULT["ids"]["playable_ids"] * 2
+            RESULT["runtime"]["silent_ids"] = ["grandpa_01"] * (RESULT["ids"]["playable_ids"] * 2)
+            fail("INJECTED FAULT (silent): pretending the sweep logged %d 'voice play' lines and "
+                 "EVERY one carried audible=0 -- the exact run the audit found being scored as a "
+                 "pass.  This must FAIL, and none of the real measurements above are affected by "
+                 "it.  Under the pre-2026-09-30 logic the play count alone decided this and read as "
+                 "a pass, which is why a play count is no longer allowed to."
+                 % RESULT["runtime"]["play_lines_logged"])
         else:
             fail("unknown --inject-fault value '%s'; expected one of missing, format, duration, "
-                 "unmapped, coverage, runtime" % INJECT)
+                 "unmapped, coverage, runtime, silent" % INJECT)
 
     if args.real:
         if MODE != "REAL" and not args.dry_run:
@@ -1199,15 +1470,27 @@ def main(argv):
     elif FAILS:
         reason = "%d recorded failure(s); see the FAIL lines above" % len(FAILS)
         code = 1
-    elif args.real and MODE != "REAL" and RESULT["runtime"]["ran"] and RESULT["runtime"]["refusals_logged"] == 0 \
-            and RESULT["runtime"]["play_lines_logged"] == 0:
-        reason = ("runtime stage ran but logged 0 plays and 0 refusals -- nothing was observed, so "
-                  "success is not claimable")
+    elif args.real and RESULT["runtime"]["ran"] and RESULT["runtime"]["audible_plays"] == 0 \
+            and RESULT["runtime"]["plays_without_audible_field"] == 0:
+        # Belt and braces, and the last guard against the 2026-09-30 defect.  stage_runtime already
+        # fails a zero-audible run, but the verdict is derived from RECORDED DATA and must not be
+        # able to reach PASS while the audibility counters say nothing was ever heard.  Note the
+        # condition keys on audible_plays, NOT play_lines_logged: a run that logged N play lines
+        # that were all audible=0 lands here, which is the whole defect.
+        reason = ("the runtime stage ran but recorded 0 audible=1 lines and 0 unscorable ones -- "
+                  "nothing was PROVEN audible, so success is not claimable.  %d 'voice play' "
+                  "line(s) were logged; see the AUDIBILITY block for the split."
+                  % RESULT["runtime"]["play_lines_logged"])
         code = 1
     else:
         reason = ("manifest, RU/EN pairs, file presence, format, durations and id coverage all "
                   "verified against recorded data%s"
-                  % ("" if args.real else "; runtime audibility NOT claimed in DRY"))
+                  % ("; runtime audibility NOT claimed in DRY -- audible= was never read"
+                     if not args.real else
+                     "; runtime audibility VERIFIED on audible=1 (%d audible, %d silent, "
+                     "%d unscorable)"
+                     % (RESULT["runtime"]["audible_plays"], RESULT["runtime"]["silent_plays"],
+                        RESULT["runtime"]["plays_without_audible_field"])))
         code = 0
 
     finish(code, reason, time.time() - t0, "REAL" if args.real else "DRY")

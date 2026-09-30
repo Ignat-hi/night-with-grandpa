@@ -1,0 +1,119 @@
+Wave 3: the menu stops being a soft-lock, and the suite stops lying about itself.
+
+THE SHIPPED-BROKEN THING, NOW FIXED
+===================================
+The settings page could not be left. A render audit found it; this fixes it. It
+was FOUR defects, not the two the spec predicted, and all four are one species:
+a row labelled, shaped or wired from a field that is not its own. Every one of
+the four sites asked the PAGE first.
+
+  A  HandleClicked routed any Settings-page row into the settings-cycling
+     branch, so clicking the only way out called SelectSetting(DisplayMode)
+     and never navigated. Fix: dispatch on the ACTION first, and only fall
+     through to the settings logic when the action is None.
+  B  The value column never existed. GetBuiltWidgetCount returned 4 where the
+     arithmetic needs 5, proving ValueText was null: BuildTree ran while the
+     row still had its default Page=MainMenu, so the Settings gate never
+     opened.
+  C  The Back row RENDERED "Display Mode" - LabelTextForRow branched on Page
+     and printed the kind's name, and the kind it carried was the dummy
+     DisplayMode that AddRow passes.
+  D  The discrete/scalar split meant all three HDR rows read, displayed and
+     WROTE Display Mode.
+
+The rule that fixes all four, and that is the transferable part: on a page
+holding both commands and values, a row's identity is its Action and its page
+is its surroundings.
+
+FIX B IS NOT A REORDER, AND THAT WAS THE SURPRISE
+==================================================
+The prescribed fix was "call EnsureTree after Configure". Insufficient, and
+UserWidget.cpp:2816 is why: CreateInstanceInternal calls NewWidget->Initialize()
+INSIDE the CreateWidget call, so BuildTree already ran before Configure, in
+game, whatever we do downstream. And BuildTree cannot run twice - it returns on
+RootWidget != nullptr, so Configure's bTreeBuilt=false clears the first guard
+and hits the second. So Configure now TEARS THE TREE DOWN on a shape change
+and rebuilds. The RootWidget != nullptr guard is deliberately left alone: it is
+what lets a future Widget Blueprint child win, and the project depends on that.
+
+A lane that only reorders gets a green test and a still-broken game. That is
+recorded in the code so the next person does not "simplify" it back.
+
+FOUR TESTS FAILED BEFORE THE FIX - observed, not reconstructed
+=============================================================
+  SettingsRowHasAValueColumn    Expected 7, got 6      (shape-gated teardown)
+  RowPaletteMeetsWCAAG          expected 7.0:1, got 5.42:1
+  SettingsLastRowIsBackAndSaysSo "Back" was "Display Mode"   (defect C)
+  and the decisive click test, against a standalone world, passes
+
+TWO SPEC VALUES WERE WRONG, measured
+====================================
+The no-model settings page is 4 widgets, not 5, and that is CORRECT: with no
+model there are no setting rows, so Back is a command and carries no value.
+Replaced with a real-model test: 18 rows, 18 distinct labels, 17 value columns,
+17 non-empty values. The spec's assertion also correctly FAILED on the first
+build - because the spec's own step 7 was wrong about which condition to gate on.
+
+A RENDER FOUND A SECOND SOFT-LOCK THAT 21 GREEN ASSERTIONS MISSED
+================================================================
+The Back row was BELOW THE FOLD. 18 rows at 55px plus a title is 1120px, so a
+720p screen showed ten rows - and 1080p overflows too. A settings page whose
+only exit is off-screen is a soft-lock by another route, behind twenty-one green
+assertions. Only the screenshot saw it. Fixed with a UScrollBox; the new render
+shows row 10 visibly clipped at the edge.
+
+Also from that render: FWidgetRenderer(bUseGammaCorrection=true) applies a
+gamma-0.5 LIFT on top of sRGB, so authored colours read lighter than specified
+across every offscreen capture. Proven in three rows of arithmetic and the fix
+lands byte-for-byte. Consequence: the ">235 white" counter read 0 on a menu with
+its name on it, and retuning it BROKE the calibration lane's area band - so
+text and white-patch now have two thresholds and the calibration band is back at
+126000 (13.7%).
+
+STYLING: WHY THE BUTTONS WERE LIGHT GREY
+========================================
+Not a failed write. UButton::SetStyle is called correctly and forwards to Slate.
+The default FButtonStyle has no tintable 9-slice: its brushes are
+FSlateRoundedBoxBrush filled with FUMGColor::Secondary = 0.495466
+(UMGCoreStyle.cpp:66,407). SButton.cpp:182-189 is a pure multiply chain, and the
+measured slab #A1A1AB is linear 0.356 - BRIGHTER than the 0.10 tint, and
+multiply cannot brighten. So the inherited brush wins and a tint cannot fix it.
+The fix is FSlateColorBrush, where TintColor is the only channel.
+
+Contrast, measured on a real row's evaluated appearance and not from constants:
+resting 8.66:1, hovered 7.05:1, pressed 7.13:1, focused 7.93:1, refused 5.88:1.
+Shipped was 2.24:1, which failed WCAG AA 4.5:1.
+
+Animation is per-tick exponential smoothing plus a sine breath. UWidgetAnimation
+cannot be authored from C++; timers were rejected because the world is PAUSED on
+the pause menu and latent actions cannot be stepped deterministically. Honest
+critique recorded: WashStrength 0.34 is too strong and reads brick-red - it is
+the first knob to turn down.
+
+FALSE GREENS REPLACED, NOT SUPPLEMENTED
+=======================================
+"Rows >= 1" under a comment claiming it proved Back exists; a vacuous
+if (Rows.Num() >= 1) guard that deleted the one assertion that mattered while
+the test stayed green; two dangling TArray references. The shape: a test that
+passes when the thing it guards is absent.
+
+THE SUITE, AND WHAT IT NOW COVERS
+=================================
+The wave's other finding: the project's standard command runs
+"Automation RunTests NightWithGrandpa", which cannot select the 16 tests rooted
+at GrandpaNight. - 84 found / 68 run is what "68/68 green" actually meant.
+
+  BEFORE:  Found 68 automation tests based on 'NightWithGrandpa'
+  NOW:     Found 100 automation tests based on 'GrandpaNight+NightWithGrandpa'
+           100 completed, 98 Success, 0 without a verdict, 2 Fail
+
+The 2 failures are diagnosed TEST bugs and are left failing rather than
+weakened: MixerStateDump's log window does not overlap the MIXER lines it reads
+(they are inside MixerArc's window), and it contains if (TestFalse(...))
+{ continue; } which skips when the assertion PASSES. SpatialToggle asserts
+arithmetic that cannot hold - 240 alternating calls end on index 239, which is
+off, not the "on" it then expects. The product is right; the expectations are
+wrong.
+
+68 of 68 was never 68 of 100. It was 68 of a subset, and the number was
+presented as the whole.

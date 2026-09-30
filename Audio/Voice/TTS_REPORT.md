@@ -1,6 +1,22 @@
 # TTS Report - "Night with Grandpa" voice pack
 `E:\GNight\Audio\Voice` | generated 2026-09-13 10:40 | 44 WAV (22 lines x RU/EN), 48 kHz PCM_16 mono, total 138.4 s
 
+> **⚠ SUPERSEDED 2026-09-28 — this report describes a pack that no longer ships.**
+> The XTTS-v2 pack documented below was replaced in `Audio\Voice\` by **VoxCPM2**
+> (Apache-2.0), with a procedural clip for `grandpa_01_ru`. The files this report
+> describes are archived, unmodified, at
+> `Audio\Voice_Upgrade\_archive_xttsv2_cpml_20260928\`.
+>
+> The document is kept as the record of **how the baseline was produced** — the
+> Silero reference selection, the F0 sweep, the pitch-shifting — which is still
+> the provenance for the *references* every later model was cut against, and for
+> the `silero_backup\` fallback set it names. It is no longer a description of
+> what the engine plays. For that, read `PACK_PROVENANCE.md` in this folder.
+>
+> Its figures (138.4 s total, and the 8.89 % mean WER) are XTTS's. VoxCPM2's
+> measured total is shorter and its mean WER is 7.03 %; both are in
+> `Audio\Voice_Upgrade\_ab_data\`.
+
 ## Pipeline actually used (two layers)
 1. **Layer 1 - Silero TTS (base timbres + guaranteed fallback).**
    Local, CPU, fast. Hub repo: `snakers4/silero-models` (the old

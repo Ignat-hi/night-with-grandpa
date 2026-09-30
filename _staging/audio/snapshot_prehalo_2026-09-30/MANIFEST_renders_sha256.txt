@@ -1,0 +1,32 @@
+# renders at risk from an in-place re-render, 2026-09-30T08:31:31
+# format: <sha256 or SKIPPED>  <bytes>  <path>
+SKIPPED  347109810  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_MUSIC_5_1_48k_16b.wav
+SKIPPED  462812850  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_MUSIC_8CH_48k_16b.wav
+SKIPPED  694218930  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_MUSIC_MASTER_ARCHIVE_12CH_48k_16b.wav
+SKIPPED  57852210  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_MUSIC_MONO_48k_16b.wav
+SKIPPED  115703730  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_MUSIC_STEREO_48k_16b.wav
+SKIPPED  74103114  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B1_5_1_48k_16b.wav
+SKIPPED  98803922  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B1_8CH_48k_16b.wav
+SKIPPED  148205538  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B1_MASTER_ARCHIVE_12CH_48k_16b.wav
+SKIPPED  12351094  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B1_MONO_48k_16b.wav
+SKIPPED  24701498  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B1_STEREO_48k_16b.wav
+SKIPPED  48953490  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B2_5_1_48k_16b.wav
+SKIPPED  65271090  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B2_8CH_48k_16b.wav
+SKIPPED  97906290  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B2_MASTER_ARCHIVE_12CH_48k_16b.wav
+SKIPPED  8159490  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B2_MONO_48k_16b.wav
+SKIPPED  16318290  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B2_STEREO_48k_16b.wav
+SKIPPED  520664370  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_MUSIC_5_1_48k_24b.wav
+SKIPPED  694218930  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_MUSIC_8CH_48k_24b.wav
+SKIPPED  1041328050  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_MUSIC_MASTER_ARCHIVE_12CH_48k_24b.wav
+SKIPPED  86777970  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_MUSIC_MONO_48k_24b.wav
+SKIPPED  173555250  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_MUSIC_STEREO_48k_24b.wav
+SKIPPED  111154326  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B1_5_1_48k_24b.wav
+SKIPPED  148205538  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B1_8CH_48k_24b.wav
+SKIPPED  222307962  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B1_MASTER_ARCHIVE_12CH_48k_24b.wav
+SKIPPED  18526296  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B1_MONO_48k_24b.wav
+SKIPPED  37051902  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B1_STEREO_48k_24b.wav
+SKIPPED  73429890  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B2_5_1_48k_24b.wav
+SKIPPED  97906290  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B2_8CH_48k_24b.wav
+SKIPPED  146859090  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B2_MASTER_ARCHIVE_12CH_48k_24b.wav
+SKIPPED  12238890  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B2_MONO_48k_24b.wav
+SKIPPED  24477090  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B2_STEREO_48k_24b.wav

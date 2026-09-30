@@ -1,0 +1,35 @@
+Wave 31b: the #5 entry now records what waves 30 and 31 closed, and one setting
+that nearly became a false finding.
+
+Closed, with evidence:
+  - the menu is wired to a level, proven by a -game run and its receipt line
+  - Esc is bound, and the pause menu is ESCAPABLE - which was a trap in the
+    obvious fix, because a paused world does not tick and Esc could therefore
+    never unpause. The flag that prevents it is protected on APlayerController
+    with no public setter, so the project's first player controller class exists
+    for that one line, and the GameMode assigns it so no level can quietly get
+    the unpausable engine default.
+  - Play no longer reloads the night it is layered over, which wave 30 broke
+    itself and wave 30b fixed
+
+Recorded as NOT proven, and kept in the entry rather than moved into "done":
+  Esc has never been pressed. Nothing here can inject input, which is the same
+  wall that blocks Stalk and Charge. The binding, the flag, the assignment and
+  the test together establish that the path EXISTS; none of them observe it
+  working. One human press settles it, and that press is worth more than the
+  assertions.
+
+The false finding is the more useful half of this commit. There are ZERO
+InputAction assets in the project - 306 .uassets, none named for input, and no
+DefaultInput.ini - which reads as damning proof that all eight BindAction calls
+are bound to null and the player cannot move at all. They are not. The actions
+are created at RUNTIME by CreateDefaultSubobject in InitializeInputBootstrap,
+and the comment at GNCharacter.cpp:145-165 records that this was itself a fix for
+precisely that bug: created in BeginPlay, every pointer was still null when
+SetupPlayerInputComponent bound them, and the pawn was immovable in PIE.
+
+So a search result that looks like a crisis is not a crisis, and reporting it
+would have been the tenth time in this session that a plausible reading of a
+grep was wrong. The audit already has a section for what did not happen; this
+belongs there too, because the instinct to report it is the same one that
+produced seven of this project's real defects in the first place.

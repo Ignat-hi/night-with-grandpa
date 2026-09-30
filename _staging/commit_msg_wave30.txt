@@ -1,0 +1,111 @@
+Wave 30: the menu is shown. The feature stops being correct-and-never-invoked.
+
+THE GAP, STATED PLAINLY
+=======================
+UGNMenuWidget built a real WidgetTree. UGNMenuSystem is a finished state machine
+with 41 UFUNCTIONs. Neither had ever been CALLED. Between waves 27-29 the menu
+was built, verified by 63 green assertions, and then verified by an actual
+rendered PNG showing Play / Open Settings / Quit on screen.
+
+And it had never once been shown to a player, because nothing invoked it. A
+feature that is built, correct and never invoked is not a feature, and the
+distinction is the same one waves 27-29 kept being wrong about - this time one
+level up. Counting widgets proved the tree; rendering proved the pixels; neither
+proved that anything asks for them.
+
+THE RECEIPT, FROM A REAL GAME RUN
+=================================
+The project's evidence pattern is a log line read back off a real session, so
+that is what this produced. UnrealEditor-Cmd with -game on L_ParkNight, which
+runs the real game loop, so BeginPlay fires and a local player exists:
+
+  [GNLog] menu subsystem up screen=Closed pending=0
+  Display: [GNLog] main menu presented level=L_ParkNight
+          screen=EGNMenuScreen::MainMenu rows=3 widgets=8
+
+That is the first time this project's menu has been proven ON SCREEN in a running
+game rather than in isolation. Three rows, eight widgets, the MainMenu page.
+
+THE GATE, AND WHY IT IS THE INTERESTING PART
+============================================
+PresentMainMenu's first act is a decision, and the decision is where mistakes
+would be, in BOTH directions:
+
+  OPENING WHEN IT SHOULD NOT. The menu is a FRONT END, not a per-level overlay.
+  A second night would get it slammed over a night already in progress. The
+  consulted flag lives on the GAME INSTANCE, which is what makes it survive a
+  level transition - and a local static would have been worse than either, since
+  it survives a PIE restart inside one process and leaves the second session with
+  no menu at all.
+
+  REFUSING WHEN IT SHOULD. If the gate is too strict the menu never appears and
+  every log line stays healthy. That is this project's sixth failure mode in a
+  different costume, so the gate refuses with a NAMED reason at Verbose rather
+  than silently.
+
+ShouldPresentMainMenu is STATIC and PUBLIC on purpose. Static because it is a
+pure decision over three values with no actor, no world and no tick, which is
+what makes it testable at all. Public because a gate whose inputs cannot be
+varied is a gate observed along exactly one path.
+
+IT DOES NOT OWN THE NIGHT-LEVEL LIST
+====================================
+The list is passed in, not read from a member. Deciding what a night level is
+belongs to UGNMenuSystem, which already answers it as EGNMenuBlocker::NotANightLevel
+and holds DestinationLevelName. The first version of this function reached for
+UGNGameUserSettings::GetGNGameUserSettings and GetDestinationLevelName, neither
+of which exists - a fourth instance of a call to an API invented rather than
+read. A second list written here would have been a second owner of one fact,
+which is the mistake this project has shipped four times over with cvars.
+
+So the flow delegates: SetDestinationLevelName, then OpenMainMenu(), then ask
+IsMenuOpen() and log the subsystem's OWN blocker if it refused. The subsystem
+decides whether the front end is allowed; this function only decides whether to
+ask.
+
+AddToPlayerScreen, NOT AddToScreen
+==================================
+Measured on this install's UserWidget.h:
+  :342  void AddToViewport(int32 ZOrder = 0);      <- returns VOID
+  :351  bool AddToPlayerScreen(int32 ZOrder = 0);  <- returns bool
+There is no AddToScreen in 5.8. AddToViewport cannot be checked, which would
+make a failed add indistinguishable from a successful one - the exact ambiguity
+this feature already spent a wave on. AddToPlayerScreen also lands the menu on
+the PLAYER's screen layer rather than the world's, so it does not fight a HUD
+for draw order once a HUD exists.
+
+ORDER MATTERS AND IS WRITTEN DOWN
+=================================
+ShowPage runs BEFORE PresentScreen, so the subsystem never hands a blank widget
+to the screen. That ordering is the whole difference between a menu that appears
+populated and one that appears empty for a frame.
+
+VERIFIED
+========
+  Editor target   Result: Succeeded, 29.30 s
+  Editor tests    66 Success, 0 Fail  (65 pre-existing + 1 new)
+  Shipping target Result: Succeeded, 46.22 s
+                  GrandpaNight-Win64-Shipping.exe  180,343,808 B
+  Game run        main menu presented level=L_ParkNight
+                  screen=EGNMenuScreen::MainMenu rows=3 widgets=8
+
+The new gate test asserts the refusals that guard the DANGEROUS direction - no
+game instance, no night list, a level outside the list - and, where a subsystem
+is reachable, asserts the gate AGREES with UGNMenuSystem's own screen state
+rather than that it returns a particular boolean. A gate returning true
+unconditionally would pass every refusal case and be wrong in play.
+
+On a bare NewObject game instance the subsystem collection is not filled, so the
+already-open branch is unreachable there. The test says so with AddInfo rather
+than asserting something it cannot observe - which is the ninth time in this
+project that a guard has looked correct and never fired, and the reason this one
+reports instead of pretending.
+
+STILL NOT DONE
+==============
+  The menu has no way OUT yet. Nothing calls ConfirmPlay, so Play is a button
+  that resolves a state and closes the menu into a night that never starts -
+  which is a worse bug than no button, and the next thing to fix.
+  The PAUSE menu has no input binding. Esc does not open it, so a night in
+  progress cannot be paused, and outcome #5's "pause" half is still missing.
+  Neither is fixed here, and both are named rather than folded into "menu done".

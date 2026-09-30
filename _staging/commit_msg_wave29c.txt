@@ -1,0 +1,34 @@
+Wave 29c: the audit gains a section that did not exist before - #5a - because
+"the widget tree exists" and "the screen renders" are different claims and the
+audit was about to conflate them.
+
+The new section is not a status line. It records the three defects the pixels
+found and the 63 assertions did not, because those defects are the argument for
+having a render gate at all, and an audit that only kept the fixed state would
+throw away the reason the gate exists:
+
+  four buttons all reading Cancel   - four ConstructWidget calls with the same
+                                      name in one WidgetTree, so one UTextBlock
+                                      and the last SetText won
+  three rows absent while the tree  - UBorder holds ONE child and the title and
+  said three                         the page box were both put into it
+  a reason line over a value line   - a wrapped UTextBlock in an unbounded slot
+                                      is allotted one line and paints two
+
+It also records the wrong turn: fixing the UBorder made the title vanish, because
+RebuildRows() calls ClearChildren() on the box the title had just been moved
+into. The white-pixel count went 2854 -> 1824 -> 4309 across three attempts. That
+sequence is in the audit because it is the cheapest possible demonstration that a
+screenshot has to be LOOKED at and not inferred from.
+
+#8's residue is reworded for the same reason. The screen has now been seen - as
+a rendered PNG, which is a real thing to have seen and is not the same as having
+seen it on a live display during play. The distinction is kept explicit rather
+than collapsed, and the read-back path is still called out as untested at
+runtime, because MeasureFailsCleanlyOutsideAWindow proves the FALSE path and the
+false path is not the one that measures.
+
+Also recorded, in both entries, that the buttons render with the default
+light-grey UButton style and the dark FButtonStyle tint does not apply. Legible
+and correct, not designed. Calling that done would be the exact move this audit
+was rewritten to stop making.

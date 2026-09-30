@@ -1,0 +1,72 @@
+[
+ {
+  "tag": "SFX_B1_MASTER_ARCHIVE_12CH_24b_12ch",
+  "status": "CACHED",
+  "size": 222307962,
+  "pred": 222307962,
+  "secs": 0.0
+ },
+ {
+  "tag": "SFX_B1_MASTER_ARCHIVE_12CH_16b_12ch",
+  "status": "OK",
+  "size": 148205538,
+  "pred": 148205538,
+  "secs": 389.7
+ },
+ {
+  "tag": "SFX_B1_8CH_24b_8ch",
+  "status": "OK",
+  "size": 148205538,
+  "pred": 148205538,
+  "secs": 535.9
+ },
+ {
+  "tag": "SFX_B1_8CH_16b_8ch",
+  "status": "NO_FILE(rc=4294967295)",
+  "size": 0,
+  "pred": 98803922,
+  "secs": 247.5
+ },
+ {
+  "tag": "SFX_B1_5_1_24b_6ch",
+  "status": "OK",
+  "size": 111154326,
+  "pred": 111154326,
+  "secs": 7970.8
+ },
+ {
+  "tag": "SFX_B1_5_1_16b_6ch",
+  "status": "OK",
+  "size": 74103114,
+  "pred": 74103114,
+  "secs": 169.2
+ },
+ {
+  "tag": "SFX_B1_STEREO_24b_2ch",
+  "status": "OK",
+  "size": 37051902,
+  "pred": 37051902,
+  "secs": 168.0
+ },
+ {
+  "tag": "SFX_B1_STEREO_16b_2ch",
+  "status": "OK",
+  "size": 24701498,
+  "pred": 24701498,
+  "secs": 168.9
+ },
+ {
+  "tag": "SFX_B1_MONO_24b_1ch",
+  "status": "OK",
+  "size": 18526296,
+  "pred": 18526296,
+  "secs": 168.3
+ },
+ {
+  "tag": "SFX_B1_MONO_16b_1ch",
+  "status": "OK",
+  "size": 12351094,
+  "pred": 12351094,
+  "secs": 168.8
+ }
+]

@@ -1,0 +1,127 @@
+Wave 28: the HDR calibration screen has a screen. Outcome #8 stops being "a
+finished maths library with nothing to show".
+
+THE GAP, STATED HONESTLY
+========================
+UGNNitCalibrationWidget was a finished, heavily-tested state machine with no
+presentation. Every query returned a correct answer, all of the maths was
+tested, and the display showed nothing. It was strictly worse than having no
+class at all, because every log line said the feature worked.
+
+And the reason is the specific, mechanical one: its FOUR
+BlueprintImplementableEvents - OnStepChanged, OnMeasuredValue, OnApplied,
+OnSDRFallbackNotice - had no implementation anywhere. OnStepChanged fired into
+nothing, so the screen never turned a page while the class happily reported the
+right step. This is the same shape as the menu (wave 27): a healthy model and
+zero pixels.
+
+WHAT WAS BUILT
+==============
+GNNitCalibrationWidget.inl, #included at the end of GNNitCalibration.cpp so the
+state machine and its presentation stay one translation unit and the appendix
+reaches protected members without widening the class. Nine widgets: the patch,
+the step title, the reason notice, the measured value, a manual-entry box, and
+Measure / Next / Apply / Cancel. Labels come from each enum's own
+UMETA(DisplayName) - EGNCalibStep already carries authored copy ("SDR 2/4 -
+Paper White"), and the five buttons are a new EGNCalibButton enum for the same
+reason the menu got one: a retyped label is a second source to drift.
+
+THE ONE CONSTRAINT THAT DECIDED THE LAYOUT
+==========================================
+MeasurePatchNits() samples the CENTRE of this widget's framebuffer. So the
+white patch must be a plain block with nothing drawn over its middle - not a
+number, not a label, not an outline. Anything there lands inside the sample and
+corrupts the measurement it exists to take. That is why Patch is a UBorder with
+a flat brush colour, sized by a USizeBox, and every other element is laid out
+around it in the same column rather than on top of it. The backdrop is pushed to
+black because calibration is judged by eye against the patch, and a light
+surround changes the reader's judgement of the one thing the screen must not
+distort.
+
+THE HOOKS: NOT _Implementation, AND WHY THAT MATTERED
+====================================================
+The obvious way to give a BlueprintImplementableEvent a C++ body is
+Func_Implementation. That cannot work on this build: declaring the four with
+`override` fails C3668 "did not override any base class methods", and the
+generated header settles it -
+Intermediate/Build/Win64/UnrealEditor/Inc/GrandpaNight/UHT/GNNitCalibration.generated.h
+contains no `_Implementation` and not one of the four event names. UHT emits no
+virtual _Implementation for a BIEP here.
+
+So the display is refreshed at the seven state-transition sites in
+GNNitCalibration.cpp, immediately BEFORE each event fires. The event still fires
+for a future WBP. The difference is the whole point: refreshing at the
+transition site cannot fail, because it is not a hook that anything has to
+implement.
+
+THE THREE GATES THE SCREEN NOW TELLS APART
+===========================================
+It distinguishes, in this order and with different copy:
+  1. the PROJECT has HDR compiled out (r.AllowHDR is ECVF_ReadOnly, default 0, so
+     true on this box) - one ini line from being different;
+  2. the DISPLAY reports no HDR - unfixable in settings;
+  3. the framebuffer cannot be read back - so the number is TYPED, and the
+     screen says "typed by hand" rather than implying a measurement.
+Folding 1 and 2 together is what the header warns against, because they need
+different words and different fixes. And a typed number is always marked, via
+bLastMeasurementManual, because a number the player typed must never be
+presented as one the GPU produced.
+
+FIVE DEFECTS FOUND BY BUILDING IT, and one of mine
+===================================================
+1. The appendix was first a .cpp in the module, so UBT compiled it as its own
+   translation unit with no header in scope - 164 errors, plus duplicate-symbol
+   risk from the #include at the end. Renamed to .inl so only
+   GNNitCalibration.cpp compiles it. (The project's other files spell this .inl
+   too, which I should have checked first.)
+2. MakeLabel/MakeButton took UPanelWidget*, but AddChildToVerticalBox is
+   declared on the concrete UVerticalBox. Widening the parent type is not free.
+3. The member `StepText` shadowed the namespace function `StepText`, so
+   `StepText(CurrentStep)` was calling the TObjectPtr member. Renamed the
+   function to StepLabel; a member and a free function with the same name is
+   exactly the collision this shape invites.
+4. "Misc/LexFromString.h" is a C1083 - Core moved it to String/LexFromString.h.
+5. `Slot` shadows UWidget::Slot (C4458) inside a UUserWidget method. The same
+   warning appeared in the menu an hour earlier and I still wrote it again, so
+   it is now in both files as a named-slot comment rather than left to chance.
+
+AND ONE TEST OF MINE THAT WAS WRONG, not the code
+================================================
+MeasureFailsCleanlyOutsideAWindow asserted `SubmitManualNits(180)` records 180.
+It failed: "Expected 'a typed number is recorded' to be 180.000000, but it was
+100.000000." I had assumed a passthrough. SubmitManualNits clamps through the
+same ClampPaperWhiteNits policy the MEASURED path uses
+(GNNitCalibration.cpp:1128-1132) precisely so a typed and a measured number
+cannot land in different ranges; with no display in a commandlet the ceiling is
+the SDR reference white of 100.
+
+The class is right and my test was wrong, and asserting the clamp is the better
+test anyway: a passthrough would have let a player type a number their panel
+cannot produce and calibrate to it. The test now pins both directions - a
+ceiling-refused value comes down, and a below-floor value is raised, because
+clamping one way only would let someone calibrate to 0 nits.
+
+VERIFIED, BOTH DIRECTIONS
+=========================
+  Editor target   Result: Succeeded, 26.98 s
+  Editor tests    63 Success, 0 Fail  (57 pre-existing + 6 new, none lost)
+  Shipping target Result: Succeeded, 45.04 s, linked
+                   GrandpaNight-Win64-Shipping.exe  180,340,224 B
+
+The 6 new tests are against the TREE and the DISPLAY, not the maths - the maths
+was never the problem and GNNitMathTests.cpp already owns it. They count the 9
+widgets, pin the self-heal separately, pin idempotence (a second pass would
+stack a second white patch and the measurement would sample whichever of the two
+Slate widgets is on top), pin that every step has authored copy and that the SDR
+and HDR pages are distinguishable, and pin that MeasurePatchNits returns false
+rather than inventing a number with no live Slate window.
+
+STILL NOT DONE, AND IT IS A HARDWARE BLOCKER
+===========================================
+No calibration has been PERFORMED, and the screen has not been seen on a
+display. The attached monitors report HDR unsupported, so even a finished widget
+can only be validated on the SDR branch here. The read-back path -
+FSlateApplication::TakeHDRScreenshot into ConvertPixelDataToSCRGB - remains
+untested at runtime, and that is the part that actually measures. Outcome #8
+moves NOT MET -> PARTIAL, and the remaining step is a human at a real HDR
+panel, not more code.

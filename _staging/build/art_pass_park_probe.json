@@ -1,0 +1,1418 @@
+{
+ "level": "/Game/GrandpaNight/Maps/L_ParkNight",
+ "actor_source": "EditorActorSubsystem",
+ "actor_count": 62,
+ "capture_probe": {
+  "AutomationLibrary_exists": true,
+  "take_high_res_screenshot": true,
+  "take_automation_screenshot": true,
+  "set_level_viewport_camera_info": true
+ },
+ "roster": [
+  {
+   "name": "AudioVolume_0",
+   "class": "AudioVolume",
+   "loc": [
+    0.0,
+    0.0,
+    400.0
+   ],
+   "scale": [
+    60.0,
+    60.0,
+    4.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": [
+    "AZ"
+   ]
+  },
+  {
+   "name": "AudioVolume_1",
+   "class": "AudioVolume",
+   "loc": [
+    0.0,
+    0.0,
+    170.0
+   ],
+   "scale": [
+    15.0,
+    15.0,
+    1.7
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": [
+    "AZ"
+   ]
+  },
+  {
+   "name": "AudioVolume_2",
+   "class": "AudioVolume",
+   "loc": [
+    0.0,
+    0.0,
+    210.0
+   ],
+   "scale": [
+    10.0,
+    10.0,
+    2.1
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": [
+    "AZ"
+   ]
+  },
+  {
+   "name": "BP_Threat_C_0",
+   "class": "BP_Threat_C",
+   "loc": [
+    -2500.0,
+    1500.0,
+    116.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 45.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "DirectionalLight_0",
+   "class": "DirectionalLight",
+   "loc": [
+    0.0,
+    0.0,
+    3000.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 30.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "ExponentialHeightFog_0",
+   "class": "ExponentialHeightFog",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "NavMeshBoundsVolume_0",
+   "class": "NavMeshBoundsVolume",
+   "loc": [
+    0.0,
+    0.0,
+    100.0
+   ],
+   "scale": [
+    60.0,
+    60.0,
+    10.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "PlayerStart_0",
+   "class": "PlayerStart",
+   "loc": [
+    2100.0,
+    -2100.0,
+    200.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "PointLight_0",
+   "class": "PointLight",
+   "loc": [
+    989.95,
+    989.95,
+    700.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "PointLight_1",
+   "class": "PointLight",
+   "loc": [
+    -989.95,
+    989.95,
+    700.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "PointLight_10",
+   "class": "PointLight",
+   "loc": [
+    1800.0,
+    400.0,
+    700.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "PointLight_2",
+   "class": "PointLight",
+   "loc": [
+    -989.95,
+    -989.95,
+    700.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "PointLight_3",
+   "class": "PointLight",
+   "loc": [
+    989.95,
+    -989.95,
+    700.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "PointLight_4",
+   "class": "PointLight",
+   "loc": [
+    -1200.0,
+    1500.0,
+    700.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "PointLight_5",
+   "class": "PointLight",
+   "loc": [
+    0.0,
+    1500.0,
+    700.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "PointLight_6",
+   "class": "PointLight",
+   "loc": [
+    1200.0,
+    1500.0,
+    700.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "PointLight_7",
+   "class": "PointLight",
+   "loc": [
+    -1200.0,
+    -1150.0,
+    700.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "PointLight_8",
+   "class": "PointLight",
+   "loc": [
+    1200.0,
+    -1150.0,
+    700.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "PointLight_9",
+   "class": "PointLight",
+   "loc": [
+    -1800.0,
+    400.0,
+    700.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "PostProcessVolume_0",
+   "class": "PostProcessVolume",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "RecastNavMesh-Default",
+   "class": "RecastNavMesh",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "SkyAtmosphere_0",
+   "class": "SkyAtmosphere",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "SkyLight_0",
+   "class": "SkyLight",
+   "loc": [
+    0.0,
+    0.0,
+    540.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_0",
+   "class": "StaticMeshActor",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "StaticMeshComponent0=SM_Ground_Park_Geo",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_10",
+   "class": "StaticMeshActor",
+   "loc": [
+    420.0,
+    -300.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 40.0,
+   "mesh": "StaticMeshComponent0=SM_Barrel_01",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_11",
+   "class": "StaticMeshActor",
+   "loc": [
+    -380.0,
+    260.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": -160.0,
+   "mesh": "StaticMeshComponent0=SM_Barrel_01",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_12",
+   "class": "StaticMeshActor",
+   "loc": [
+    180.0,
+    520.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": -50.0,
+   "mesh": "StaticMeshComponent0=SM_Barrel_01",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_13",
+   "class": "StaticMeshActor",
+   "loc": [
+    -620.0,
+    -520.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 25.0,
+   "mesh": "StaticMeshComponent0=SM_concrete_road_barrier",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_14",
+   "class": "StaticMeshActor",
+   "loc": [
+    700.0,
+    480.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": -160.0,
+   "mesh": "StaticMeshComponent0=SM_concrete_road_barrier",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_15",
+   "class": "StaticMeshActor",
+   "loc": [
+    0.0,
+    -1150.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "StaticMeshComponent0=SM_large_iron_gate",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_17",
+   "class": "StaticMeshActor",
+   "loc": [
+    1800.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.37,
+    0.37,
+    0.37
+   ],
+   "rot_yaw": 30.0,
+   "mesh": "StaticMeshComponent0=SM_nettle_plant",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_18",
+   "class": "StaticMeshActor",
+   "loc": [
+    900.0,
+    1559.0,
+    0.0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "rot_yaw": 120.0,
+   "mesh": "StaticMeshComponent0=SM_fern_02",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_19",
+   "class": "StaticMeshActor",
+   "loc": [
+    -900.0,
+    1559.0,
+    0.0
+   ],
+   "scale": [
+    0.27,
+    0.27,
+    0.27
+   ],
+   "rot_yaw": -160.0,
+   "mesh": "StaticMeshComponent0=SM_grass_medium_01",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_2",
+   "class": "StaticMeshActor",
+   "loc": [
+    -1440.0,
+    1500.0,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_20",
+   "class": "StaticMeshActor",
+   "loc": [
+    -1800.0,
+    2.0,
+    0.0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "rot_yaw": 75.0,
+   "mesh": "StaticMeshComponent0=SM_dry_branches_medium_01",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_21",
+   "class": "StaticMeshActor",
+   "loc": [
+    -900.0,
+    -1559.0,
+    0.0
+   ],
+   "scale": [
+    0.37,
+    0.37,
+    0.37
+   ],
+   "rot_yaw": -50.0,
+   "mesh": "StaticMeshComponent0=SM_nettle_plant",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_22",
+   "class": "StaticMeshActor",
+   "loc": [
+    900.0,
+    -1559.0,
+    0.0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "rot_yaw": 15.0,
+   "mesh": "StaticMeshComponent0=SM_fern_02",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_23",
+   "class": "StaticMeshActor",
+   "loc": [
+    1450.0,
+    -700.0,
+    0.0
+   ],
+   "scale": [
+    0.27,
+    0.27,
+    0.27
+   ],
+   "rot_yaw": 90.0,
+   "mesh": "StaticMeshComponent0=SM_grass_medium_01",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_24",
+   "class": "StaticMeshActor",
+   "loc": [
+    -1450.0,
+    700.0,
+    0.0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "rot_yaw": -90.0,
+   "mesh": "StaticMeshComponent0=SM_fern_02",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_25",
+   "class": "StaticMeshActor",
+   "loc": [
+    -450.0,
+    -1300.0,
+    0.0
+   ],
+   "scale": [
+    0.37,
+    0.37,
+    0.37
+   ],
+   "rot_yaw": 45.0,
+   "mesh": "StaticMeshComponent0=SM_nettle_plant",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_26",
+   "class": "StaticMeshActor",
+   "loc": [
+    600.0,
+    1250.0,
+    0.0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "rot_yaw": 160.0,
+   "mesh": "StaticMeshComponent0=SM_dry_branches_medium_01",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_27",
+   "class": "StaticMeshActor",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    10.0,
+    10.0,
+    10.0
+   ],
+   "rot_yaw": 35.0,
+   "mesh": "StaticMeshComponent0=SM_horse_statue_01",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_28",
+   "class": "StaticMeshActor",
+   "loc": [
+    -1650.0,
+    -1650.0,
+    0.0
+   ],
+   "scale": [
+    4.0,
+    4.0,
+    4.0
+   ],
+   "rot_yaw": -160.0,
+   "mesh": "StaticMeshComponent0=SM_marble_bust_01",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_29",
+   "class": "StaticMeshActor",
+   "loc": [
+    -570.0,
+    -1150.0,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_3",
+   "class": "StaticMeshActor",
+   "loc": [
+    -720.0,
+    1500.0,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_30",
+   "class": "StaticMeshActor",
+   "loc": [
+    570.0,
+    -1150.0,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_31",
+   "class": "StaticMeshActor",
+   "loc": [
+    1390.0,
+    -1150.0,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_32",
+   "class": "StaticMeshActor",
+   "loc": [
+    -1800.0,
+    -818.75,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 90.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_33",
+   "class": "StaticMeshActor",
+   "loc": [
+    1800.0,
+    -818.75,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 90.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_34",
+   "class": "StaticMeshActor",
+   "loc": [
+    -1800.0,
+    -156.25,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 90.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_35",
+   "class": "StaticMeshActor",
+   "loc": [
+    1800.0,
+    -156.25,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 90.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_36",
+   "class": "StaticMeshActor",
+   "loc": [
+    -1800.0,
+    506.25,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 90.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_37",
+   "class": "StaticMeshActor",
+   "loc": [
+    1800.0,
+    506.25,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 90.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_38",
+   "class": "StaticMeshActor",
+   "loc": [
+    -1800.0,
+    1168.75,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 90.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_39",
+   "class": "StaticMeshActor",
+   "loc": [
+    1800.0,
+    1168.75,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 90.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_4",
+   "class": "StaticMeshActor",
+   "loc": [
+    0.0,
+    1500.0,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_5",
+   "class": "StaticMeshActor",
+   "loc": [
+    720.0,
+    1500.0,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_6",
+   "class": "StaticMeshActor",
+   "loc": [
+    1440.0,
+    1500.0,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_7",
+   "class": "StaticMeshActor",
+   "loc": [
+    -1390.0,
+    -1150.0,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "StaticMeshComponent0=SM_ParkWall",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_8",
+   "class": "StaticMeshActor",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "StaticMeshComponent0=SM_Gazebo",
+   "tags": []
+  },
+  {
+   "name": "StaticMeshActor_9",
+   "class": "StaticMeshActor",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "StaticMeshComponent0=SM_Carousel",
+   "tags": []
+  },
+  {
+   "name": "TargetPoint_0",
+   "class": "TargetPoint",
+   "loc": [
+    -2100.0,
+    -2100.0,
+    200.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rot_yaw": 0.0,
+   "mesh": "",
+   "tags": []
+  }
+ ],
+ "by_class": {
+  "AudioVolume": 3,
+  "BP_Threat_C": 1,
+  "DirectionalLight": 1,
+  "ExponentialHeightFog": 1,
+  "NavMeshBoundsVolume": 1,
+  "PlayerStart": 1,
+  "PointLight": 11,
+  "PostProcessVolume": 1,
+  "RecastNavMesh": 1,
+  "SkyAtmosphere": 1,
+  "SkyLight": 1,
+  "StaticMeshActor": 38,
+  "TargetPoint": 1
+ },
+ "lights": [
+  {
+   "name": "PointLight_0",
+   "class": "PointLight",
+   "loc": [
+    989.95,
+    989.95,
+    700.0
+   ],
+   "intensity": 700.0,
+   "atten": 1600.0,
+   "color": "<Struct 'Color' (0x00000002F2B7CAB8) {b: 46, g: 133, r: 255, a: 255}>",
+   "shadows": 1.0,
+   "has_mesh_component": false
+  },
+  {
+   "name": "PointLight_1",
+   "class": "PointLight",
+   "loc": [
+    -989.95,
+    989.95,
+    700.0
+   ],
+   "intensity": 700.0,
+   "atten": 1600.0,
+   "color": "<Struct 'Color' (0x00000002F2B775B8) {b: 46, g: 133, r: 255, a: 255}>",
+   "shadows": 1.0,
+   "has_mesh_component": false
+  },
+  {
+   "name": "PointLight_2",
+   "class": "PointLight",
+   "loc": [
+    -989.95,
+    -989.95,
+    700.0
+   ],
+   "intensity": 700.0,
+   "atten": 1600.0,
+   "color": "<Struct 'Color' (0x000000019F79A7B8) {b: 46, g: 133, r: 255, a: 255}>",
+   "shadows": 1.0,
+   "has_mesh_component": false
+  },
+  {
+   "name": "PointLight_3",
+   "class": "PointLight",
+   "loc": [
+    989.95,
+    -989.95,
+    700.0
+   ],
+   "intensity": 700.0,
+   "atten": 1600.0,
+   "color": "<Struct 'Color' (0x000000019F7966B8) {b: 46, g: 133, r: 255, a: 255}>",
+   "shadows": 1.0,
+   "has_mesh_component": false
+  },
+  {
+   "name": "DirectionalLight_0",
+   "class": "DirectionalLight",
+   "loc": [
+    0.0,
+    0.0,
+    3000.0
+   ],
+   "intensity": 7.0,
+   "color": "<Struct 'Color' (0x00000002F2B098B8) {b: 204, g: 173, r: 158, a: 255}>",
+   "shadows": 1.0,
+   "has_mesh_component": false
+  },
+  {
+   "name": "PointLight_4",
+   "class": "PointLight",
+   "loc": [
+    -1200.0,
+    1500.0,
+    700.0
+   ],
+   "intensity": 700.0,
+   "atten": 1600.0,
+   "color": "<Struct 'Color' (0x000000019F792AB8) {b: 46, g: 133, r: 255, a: 255}>",
+   "shadows": 0.0,
+   "has_mesh_component": false
+  },
+  {
+   "name": "PointLight_5",
+   "class": "PointLight",
+   "loc": [
+    0.0,
+    1500.0,
+    700.0
+   ],
+   "intensity": 700.0,
+   "atten": 1600.0,
+   "color": "<Struct 'Color' (0x000000019F797AB8) {b: 46, g: 133, r: 255, a: 255}>",
+   "shadows": 0.0,
+   "has_mesh_component": false
+  },
+  {
+   "name": "PointLight_6",
+   "class": "PointLight",
+   "loc": [
+    1200.0,
+    1500.0,
+    700.0
+   ],
+   "intensity": 700.0,
+   "atten": 1600.0,
+   "color": "<Struct 'Color' (0x000000019F796BB8) {b: 46, g: 133, r: 255, a: 255}>",
+   "shadows": 0.0,
+   "has_mesh_component": false
+  },
+  {
+   "name": "PointLight_7",
+   "class": "PointLight",
+   "loc": [
+    -1200.0,
+    -1150.0,
+    700.0
+   ],
+   "intensity": 700.0,
+   "atten": 1600.0,
+   "color": "<Struct 'Color' (0x000000019F79C5B8) {b: 46, g: 133, r: 255, a: 255}>",
+   "shadows": 0.0,
+   "has_mesh_component": false
+  },
+  {
+   "name": "PointLight_8",
+   "class": "PointLight",
+   "loc": [
+    1200.0,
+    -1150.0,
+    700.0
+   ],
+   "intensity": 700.0,
+   "atten": 1600.0,
+   "color": "<Struct 'Color' (0x000000019F79FCB8) {b: 46, g: 133, r: 255, a: 255}>",
+   "shadows": 0.0,
+   "has_mesh_component": false
+  },
+  {
+   "name": "PointLight_9",
+   "class": "PointLight",
+   "loc": [
+    -1800.0,
+    400.0,
+    700.0
+   ],
+   "intensity": 700.0,
+   "atten": 1600.0,
+   "color": "<Struct 'Color' (0x000000019F7998B8) {b: 46, g: 133, r: 255, a: 255}>",
+   "shadows": 0.0,
+   "has_mesh_component": false
+  },
+  {
+   "name": "PointLight_10",
+   "class": "PointLight",
+   "loc": [
+    1800.0,
+    400.0,
+    700.0
+   ],
+   "intensity": 700.0,
+   "atten": 1600.0,
+   "color": "<Struct 'Color' (0x00000002F2B720B8) {b: 46, g: 133, r: 255, a: 255}>",
+   "shadows": 0.0,
+   "has_mesh_component": false
+  }
+ ],
+ "bounds": {
+  "/Game/Art/Park/SM_Ground_Park_Geo": {
+   "origin_cm": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "extent_cm": [
+    60.0,
+    60.0,
+    0.1
+   ],
+   "size_cm": [
+    120.0,
+    120.0,
+    0.2
+   ],
+   "tris": null
+  },
+  "/Game/Art/Park/SM_ParkWall": {
+   "origin_cm": [
+    0.0,
+    0.0,
+    1.1
+   ],
+   "extent_cm": [
+    4.1,
+    0.4,
+    1.1
+   ],
+   "size_cm": [
+    8.1,
+    0.8,
+    2.2
+   ],
+   "tris": null
+  },
+  "/Game/Art/Park/SM_Carousel": {
+   "origin_cm": [
+    0.0,
+    0.0,
+    2.7
+   ],
+   "extent_cm": [
+    3.9,
+    3.9,
+    2.7
+   ],
+   "size_cm": [
+    7.7,
+    7.7,
+    5.4
+   ],
+   "tris": null
+  },
+  "/Game/Art/Park/SM_Gazebo": {
+   "origin_cm": [
+    0.0,
+    0.0,
+    2.5
+   ],
+   "extent_cm": [
+    4.0,
+    4.0,
+    2.5
+   ],
+   "size_cm": [
+    7.9,
+    7.9,
+    5.1
+   ],
+   "tris": null
+  },
+  "/game/Art/PH_Props/SM_industrial_wall_lamp": {
+   "origin_cm": [
+    0.0,
+    7.0,
+    0.0
+   ],
+   "extent_cm": [
+    13.7,
+    7.0,
+    21.5
+   ],
+   "size_cm": [
+    27.3,
+    14.0,
+    43.0
+   ],
+   "tris": null
+  },
+  "/game/Art/PH_Props/SM_large_iron_gate": {
+   "origin_cm": [
+    0.0,
+    1.3,
+    145.6
+   ],
+   "extent_cm": [
+    147.5,
+    4.9,
+    146.4
+   ],
+   "size_cm": [
+    295.0,
+    9.7,
+    292.9
+   ],
+   "tris": null
+  },
+  "/game/Art/PH_Props/SM_marble_bust_01": {
+   "origin_cm": [
+    1.3,
+    0.5,
+    25.8
+   ],
+   "extent_cm": [
+    13.6,
+    15.0,
+    25.7
+   ],
+   "size_cm": [
+    27.2,
+    30.0,
+    51.5
+   ],
+   "tris": null
+  },
+  "/game/Art/PH_Props/SM_horse_statue_01": {
+   "origin_cm": [
+    -0.4,
+    -0.0,
+    11.0
+   ],
+   "extent_cm": [
+    8.1,
+    5.4,
+    11.0
+   ],
+   "size_cm": [
+    16.3,
+    10.8,
+    22.0
+   ],
+   "tris": null
+  },
+  "/game/Art/Foliage/M_Park_Foliage": null
+ },
+ "mesh_slots": {
+  "/Game/Art/Park/SM_Ground_Park_Geo": [
+   "/Game/Art/AC_Asphalt002/M_Asphalt002.M_Asphalt002"
+  ],
+  "/Game/Art/Park/SM_ParkWall": [
+   "/Game/Art/AC_Concrete002/M_Concrete002.M_Concrete002"
+  ],
+  "/Game/Art/Park/SM_Carousel": [
+   "/Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006"
+  ],
+  "/Game/Art/Park/SM_Gazebo": [
+   "/Game/Art/AC_Concrete002/M_Concrete002.M_Concrete002"
+  ]
+ }
+}

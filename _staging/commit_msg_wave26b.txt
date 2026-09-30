@@ -1,0 +1,41 @@
+Wave 26b: correct two of my own claims before they calcified.
+
+The audit entry for #1 said NOT MET on the grounds that only Editor Development
+existed. A Shipping binary now exists (180,306,944 B, Result: Succeeded), so
+that entry is superseded. The correction keeps the part that is still true:
+full LTO remains UNVERIFIED, not satisfied - bAllowLTCG is set and the link
+succeeded, but the log carries no LTCG line, and full LTO is a runtime config
+rather than a compile flag, so a green build is not its evidence.
+
+The second correction is a mechanism I got wrong within the hour. I wrote that
+the zone table's attenuation field was "validated in preflight and then not used
+to assign anything", which was right, but I then guessed the mechanism as a
+keyword argument passed into stage4_zones. Checking the actual source:
+
+  author_audio_zones.py:4410  _apply_zone_state(found, rs, iset, z)
+  author_audio_zones.py:4422  attenuation_hint=z["attenuation"],
+
+and stage4_zones is declared `def stage4_zones(effects_in=None)` - it takes no
+attenuation_hint at all, so my account described a call that cannot exist. The
+truth is narrower and more interesting: attenuation_hint is a KEY OF THE REPORT
+DICT, not an argument. The zone name is threaded all the way into the results
+table and printed, while _apply_zone_state sets only the four properties an
+AAudioVolume actually has (enabled, priority, reverb effect, decay). Nothing
+between the zone definition and that dict ever passes the name to an actor, an
+asset, or a component.
+
+That distinction matters because it is exactly why the field reads as working:
+it is carried and displayed, so a reader sees the name reach the bottom of the
+run and concludes the zone is attenuated. This is the sixth instance in this
+project of a value that is transported faithfully and then discarded at the last
+step - the family of defect that the first 52-test run of this session also
+belongs to, where my own wrong automation filter reported 12 tests and 4
+failures that no change had caused.
+
+Also folded into the #12 entry: the MetaSound chooser node class name, which the
+script explicitly refused to guess at author_audio_zones.py:1487-1490. It is
+RandomInt32, registered at MetasoundRandomNode.h:300 as
+Info.ClassName = { StandardNodes::Namespace, "RandomInt32" }. The ArrayRandomNode
+alternative lives in MetasoundFrontend, an editor module, not the standard
+runtime nodes. The class name is established; the six-variant graph is still
+unauthored and is recorded as still missing rather than as done.

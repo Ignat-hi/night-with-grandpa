@@ -1,0 +1,122 @@
+Wave 29: the first pixels. Three defects that 63 green assertions could not
+see, and the eighth instance of the pattern that keeps beating this project.
+
+THE POINT OF THIS WAVE
+=====================
+Waves 27 and 28 gave the menu and the calibration screen a WidgetTree, and both
+were verified by COUNTING WIDGETS: 63 green assertions that tree objects exist.
+Not one of them could tell a player whether a single pixel arrives. That
+distinction is not academic here. The menu was a healthy state machine over a
+blank panel. The calibration screen was a finished maths library whose four
+events fired into nothing. BOTH were "verified" by green numbers at the time.
+
+So this wave renders them for real. FWidgetRenderer::DrawWidget draws the Slate
+widget into a UTextureRenderTarget2D, ReadPixels pulls the pixels back, and
+FImageUtils::CompressImageArray writes a PNG to Saved/shots/.
+
+The assertion is about AREA, not about "it did not crash". A 420x300 patch in a
+1280x720 draw is 13.7% of the frame, so the test requires a band around that.
+A blank screen is 0%. A backdrop with no patch is 0%. A patch drawn as a column
+is a few percent. A patch drawn twice is ~27%. All of those fail, and a boolean
+would have passed every one.
+
+DEFECT 1 - FOUR BUTTONS ALL READING "Cancel"
+===========================================
+Every caption was constructed as ConstructWidget<UTextBlock>(..., TEXT("Caption"))
+inside ONE WidgetTree. Four buttons, one name, one UTextBlock, and the last
+SetText won. The screen had four working buttons with four correct click
+handlers and one shared, wrong label on all of them.
+
+This is invisible to a tree test and to a state-machine test. It is only visible
+as pixels, and it is the single strongest argument in this project for the
+render gate. Fixed by deriving the caption name from the button's own name.
+
+DEFECT 2 - THE MENU'S THREE ROWS DID NOT EXIST ON SCREEN
+=======================================================
+Title rendered, backdrop rendered, zero rows - and the tree said 3 rows, each
+with a button and a label, all green. Cause: UBorder holds ONE child, and this
+file put the title AND the page box into it as two children. The page box
+holding the rows was not the thing in the tree.
+
+FIXING IT MADE IT WORSE, WHICH IS ALSO WORTH RECORDING
+-----------------------------------------------------
+Putting the title inside the page box satisfied the one-child rule and the
+second render came back with THE ROWS AND NO TITLE - because RebuildRows() calls
+PageBox->ClearChildren(), which then deleted the title along with the rows. The
+white-pixel count went DOWN (2854 -> 1824) and up again (4309) across the three
+attempts, which is exactly why a screenshot is read and not inferred.
+
+The shape that works, and is now the only shape used by either screen: one
+Border, one Column inside it holding the title AND a separate RowBox, and only
+the RowBox is ever cleared. The title gets its own level so clearing rows cannot
+reach it.
+
+DEFECT 3 - A NOTICE PAINTED ON TOP OF THE VALUE LINE
+====================================================
+The reason line wrapped onto a second line that was drawn over "no measurement
+yet". A wrapped UTextBlock in an unbounded-width slot is allotted one line of
+desired height and paints two, so two of them collide. Fixed with a finite
+1100x700 SizeBox, the same reasoning GNSubtitleWidget already documents for its
+subtitle band (GNSubtitleWidget.cpp:78-84): give the wrapper a real width to
+break against.
+
+DEFECT 4, AND IT IS MINE - A SKIP GUARD THAT NEVER FIRES
+=======================================================
+After the render tests existed, the -nullrhi suite reported "65 completed, 63
+Success, 2 Fail" on a suite that had never regressed. The guard was
+`if (GDynamicRHI == nullptr)`, and that is wrong: under -nullrhi the engine still
+creates an RHI - a NULL RHI - so GDynamicRHI is non-null, the guard never fires,
+DrawWidget returns null, and the test FAILS instead of skipping.
+
+FApp::CanEverRender() is the engine's own predicate for this and is what the
+rendering path already tests. So the two render tests now report SKIPPED with a
+reason under -nullrhi and pass for real when RHI is up. Reporting a pass without
+rendering anything would have been the same lie in a new place.
+
+That is the eighth time in this project a condition has looked correct and never
+fired. The list now runs: a request that SUCCEEDED with a diagnostic gated on
+failure, a navmesh that skipped at Verbose, AnimWander bound to Idle, a
+setattr shadow attribute, the recommended UE cutscene API, a keyword argument
+passed to a function that does not accept it, an attenuation field carried as a
+report label, and a null check against a Null RHI.
+
+WHAT THE PIXELS SAY NOW
+=======================
+  Saved/shots/gn_calib_screen.png
+    130,901 WHITE of 921,600 px = 14.2%, against 13.7% predicted for the
+    420x300 patch. The patch is white, the right size, and NOTHING is drawn over
+    its middle - which is the whole reason the layout put it in a bare UBorder
+    with a USizeBox and no children.
+    Four DISTINCT buttons: Measure, Next, Apply, Cancel.
+    Apply is rendered DIMMER, because the session is at step 1 and not Done. The
+    honest-state gating is visible in the pixels, not just in a getter.
+    The notice reads "HDR is switched off in this build's configuration, so the
+    game is calibrating in SDR. This is a project setting, not a fault in your
+    display." - the PROJECT reason, not the display one, which is the distinction
+    the class header insists on and which is now on screen.
+
+  Saved/shots/gn_menu_main.png
+    "Main Menu" with Play / Open Settings / Quit, 4,309 light pixels on a fully
+    opaque backdrop.
+
+VERIFIED, ALL THREE RUNS
+========================
+  Editor target    Result: Succeeded, 27.03 s
+  nullrhi suite    65 Success, 0 Fail  (63 + 2 render tests SKIPPING honestly)
+  RHI suite        the 2 render tests PASS and write the PNGs above
+  Shipping target  Result: Succeeded, 40.05 s
+                    GrandpaNight-Win64-Shipping.exe  180,341,760 B
+
+ImageCore was added to GrandpaNight.Build.cs for the PNG encoder:
+FImageUtils::CompressImageArray is declared in Engine/Public/ImageUtils.h but
+calls into ImageCore, which is not a PUBLIC dependency of Engine, so the failure
+would be at LINK, not at compile.
+
+KNOWN AND NOT FIXED, because it is styling and not correctness
+=============================================================
+Both screens render their buttons with the DEFAULT light-grey UButton style. The
+dark FButtonStyle tint written in this wave does not visibly apply - the tint
+sits on the style while the default brushes carry their own colour, so the real
+fix is authoring a style asset rather than tinting the class default. Legible and
+correct as it stands; it does not look designed, and "legible and correct" is
+not the same as shipped.

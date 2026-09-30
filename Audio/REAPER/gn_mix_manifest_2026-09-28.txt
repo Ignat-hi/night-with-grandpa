@@ -1,0 +1,3 @@
+MUSIC	12	601.620	E:\GNight\Audio\REAPER\gn_mix_music_2026-09-28.rpp
+SFX_B1	49	128.150	E:\GNight\Audio\REAPER\gn_mix_sfx_b1_2026-09-28.rpp
+SFX_B2	19	84.487	E:\GNight\Audio\REAPER\gn_mix_sfx_b2_2026-09-28.rpp

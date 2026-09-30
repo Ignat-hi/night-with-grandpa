@@ -1,0 +1,24 @@
+Wave 29b: the two PNGs, committed as evidence rather than left in Saved/.
+
+Saved/shots/ is a working directory and gets cleaned; a screenshot that only
+exists there is a screenshot that will be gone next week. These two are the
+project's first pixels for a menu and a calibration screen, so they belong next
+to the notes that explain what they prove and what is still wrong with them.
+
+  gn_menu_main.png      27,976 B   title + Play / Open Settings / Quit
+  gn_calib_screen.png   56,091 B   white patch at 14.2% of frame, four distinct
+                                   buttons, Apply dimmed because the session is
+                                   not at Done
+
+Force-added, and the reason is worth recording: .gitignore:98 is "*.png", which
+ignores every PNG in the project. That rule is RIGHT for Saved/shots - those are
+working captures and the repository should not carry two hundred of them - so it
+is not being weakened. git add -f on two named files is the whole fix, and
+un-ignoring the extension to keep two evidence images would trade a real problem
+for a cosmetic one.
+
+They are the evidence for the three defects fixed in wave 29. The fixes are
+already committed, so the "before" images are gone; the wave 29 commit message is
+the record of them and is specific enough to be checked against - four buttons
+all reading Cancel, a menu with a title and no rows, and a reason line painted
+on top of the value line.

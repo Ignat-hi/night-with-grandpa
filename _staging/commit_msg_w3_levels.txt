@@ -1,0 +1,94 @@
+Tower and Home are placed. The Factory is not, and the reason is the project's own oldest bug wearing a new costume.
+
+WHAT LANDED, MEASURED ON DISK
+=============================
+  L_TowerNight    156,333 -> 168,023 B   27 mesh references, 0 missing  CLEAN
+  L_FactoryNight  265,200 -> 376,886 B   112 mesh references, 66 MISSING BROKEN
+  L_HomeDawn      145,245 unchanged       asset pass by design, no placement needed
+  BP_Threat.uasset  SHA256 109DEDAC..C4D3D, byte-identical to HEAD, untouched
+
+NavMeshBoundsVolume_0, RecastNavMesh-Default and BP_Threat_C_0 all survive in
+all three maps. The 64 scratch meshes are gone.
+
+THE SCALE WAS MEASURED, NOT ASSUMED, AND THE BRIEF WAS WRONG
+============================================================
+The previous lane was told to apply 100x to Poly Haven, on the strength of a
+claim that "Poly Haven FBX are metres despite headers claiming cm". That claim
+was never measured. It was measured now:
+
+  Barrel_02, a 200 L drum, real height 88 cm, FBX Z span 0.88 file units
+  box_extent is a HALF-extent, so full height = 2 * box_extent.z
+    import_uniform_scale=1.0     -> 48.82 x 48.46 x 88.00 cm   ratio 1.0000  MATCH
+    import_uniform_scale=100.0   -> 4881.76 x 4846.17 x 8800.00 cm  ratio 100.0  WRONG
+
+The Interchange importer already converts m to cm. Applying 100 on top is a
+SECOND conversion, and the old code used one constant for two jobs. They are
+now separate: FBX_UNIT_TO_CM = 100 for target arithmetic, which never touches
+the importer, and IMPORT_UNIFORM_SCALE, measured per run. 32/32 verified at 1.0.
+
+Had the brief been followed, the factory would have been furnished with
+88-metre oil drums. A number copied from a lane's report is not a measurement,
+and the person who caught it was a lane that was told to trust it.
+
+FOUR UE 5.8 API BREAKS, AND ONE THAT LIES
+=========================================
+1. get_editor_property("bounds") does not exist on a 5.8 StaticMesh. The bare
+   `except: return None` swallowed it, and the failure surfaced 80 lines later
+   as the misleading message "bounds unreadable", then 0 imports, then a clean
+   exit. A swallowed exception that reports success is worse than a crash: it
+   is the same class as a build that says "up to date" while being stale. The
+   bare except is gone; every failure now logs its exception text, and a stage
+   that places zero FAILS LOUDLY.
+2. get_bounds() returns a single BoxSphereBounds on 5.8, not a 2-tuple, so
+   `o, e = bounds` threw. Also: unreal.StaticMesh is an IMMUTABLE type and
+   cannot be runtime-patched at all - that needed a source fix.
+3. Home's probe helper is `probe(mod, *names)` but every call site passed the
+   name first, so every probe returned None. And unreal.MaterialExpressionLibrary
+   is genuinely ABSENT in 5.8, so the graph build had no API to call.
+4. A second, unnamed copy of the bounds fault lived in _world(), which zeroed
+   floor_hw and mislocated every exterior prop. Found only because the first
+   one was fixed and the symptom moved.
+
+The tower's PH_KIT idempotency check was also missing, so four consecutive
+failed runs had quadrupled the kit actors - `Tower_Pipe_Z1 x4` was measured in
+the package. Duplicates destroyed by name.
+
+A STRUCTURAL WRITE THAT RETURNS TRUE AND DOES NOTHING
+=====================================================
+The factory floor was grey because all five SM_Factory*_v2 sat on a 9,337 B
+defaultMat. The struct-write SetMaterial saved True and read back defaultMat
+five times over. SetMaterial(0, m) through the component works, and the fix is
+confirmed by RENDER, not by assertion: fac_04_wallref.png shows textured
+concrete beside the 9 m wall.
+
+THE FACTORY DEFECT, STATED PLAINLY
+==================================
+The factory map grew 111,686 B and holds 74 AAA_* actors. But of the 112
+distinct StaticMesh names its actors reference, 66 DO NOT EXIST ON DISK. The
+actors point at meshes that were never persisted. The level has 74 props that
+render as nothing.
+
+This is the project's oldest bug in new clothing. There is a documented history
+of runs reporting "72 placed actors" while the level showed no geometry; the
+count was the deliverable and nobody looked. A binary scan for each referenced
+name against Content/ is the check that has been missing, and it is now the
+gate. "Placed" means the referenced mesh exists on disk, not that an actor
+exists in the world.
+
+Not fixed here. It needs the meshes re-imported under the names the level
+already references, or the actors repointed at assets that exist - decided by
+measurement, in the editor, not by assumption.
+
+ALSO UNVERIFIED, AND NOT CLAIMED
+================================
+MATERIAL shading could not be set through the MCP surface (no view-mode tool;
+viewmode returns False), so every frame is Lit and the material READ is
+unverified. Scale and render reads stand; material appearance does not. Two
+camera poses were bad and are not evidence. Factory GAP 2 stays open -
+CaptureComponent is absent, ReflectionCapture is exposed, and
+spawn_actor_from_class returned None 3/3, which is the only reason factory
+exited rc=1.
+
+A new real defect surfaced and is not ours: a checkerboard material on the
+Tower/Home shell geometry, and the repointed factory floor tiling too finely.
+Both are recorded, neither is fixed, neither is hidden.

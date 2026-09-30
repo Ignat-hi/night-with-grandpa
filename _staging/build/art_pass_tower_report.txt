@@ -1,0 +1,6 @@
+art_pass_tower.py  MODE=DRY  faults=0
+  SM_Tower_ValveWheel            tris=   304 verts=   912 dup=0 degen=0 extent=[49.99, 49.99, 66.5]
+  SM_Tower_Winch                 tris=   188 verts=   564 dup=0 degen=0 extent=[65.49, 36.0, 45.7]
+  SM_Tower_Plinth                tris=   596 verts=  1788 dup=0 degen=0 extent=[607.98, 607.98, 120.0]
+  SM_Tower_VentCap               tris=  1372 verts=  4116 dup=0 degen=0 extent=[77.98, 77.98, 57.0]
+  SM_Tower_ServicesBracket       tris=   180 verts=   540 dup=0 degen=0 extent=[30.0, 18.0, 24.0]

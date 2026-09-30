@@ -272,23 +272,163 @@ def read_obj(path):
             meta)
 
 
-def obj_text(V, F, name, mat, out_scale, uv_offset=1000.0):
+# The 192-vertex cap rim, measured in _staging/geo/cloth_seam_cost.json (2026-09-29):
+# cap_boundary_verts=192, cap_components=1, seam_edge_spacing median 0.0145 m,
+# and a razor-thin Z band -- 0.35 mm tall -- so the loop is unambiguous.
+# This REPLACES the old "pin the whole 1248-vert cap dome" rule, which pinned
+# 26.7% of the sheet (2757/10330) and is the real reason the sim collapsed.
+RIM_BAND_Z = (1.422327, 1.422673)          # metres, from seam_z_range
+RIM_EXPECTED = 192                          # cap_boundary_verts
+PIN_CHANNEL = "MaxDistance"                 # ChaosWeightMapTarget.h:13
+
+
+def rim_mask(V):
+    """Boolean mask of the cap-rim vertices, by the measured Z band.
+
+    Returns (mask, z_lo, z_hi, n). A band that captures something wildly
+    different from RIM_EXPECTED is a signal the source mesh changed, so the
+    caller is expected to check n before trusting it.
+    """
+    z = V[:, 2]
+    m = (z >= RIM_BAND_Z[0]) & (z <= RIM_BAND_Z[1])
+    return m, RIM_BAND_Z[0], RIM_BAND_Z[1], int(m.sum())
+
+
+# =============================================================================
+# MEASURED 2026-09-30: UE 5.8's OBJ IMPORTER CANNOT READ VERTEX COLOURS
+# =============================================================================
+#   This is the load-bearing fact of the whole cloth-pin lane, and it was wrong in
+#   this file until today. The 2026-09-30 version of obj_text() claimed that
+#   writing `v x y z r g b` would carry the MaxDistance pin into the engine. It
+#   will not. Every line of that claim is falsified by engine source.
+#
+#   WHERE THE IMPORTER ACTUALLY IS.  The brief pointed at
+#   Engine/Source/Runtime/Engine/Private/ -- there is no OBJ parser there. A
+#   search for the string "usemtl" across all of Engine/Source returns exactly
+#   two files: EditorExporters.cpp (the EXPORTER) and MaterialX's vendored
+#   TinyObjLoader (third party, unused by the asset pipeline). The real importer:
+#
+#     Engine/Plugins/Interchange/Runtime/Source/Import/Private/Mesh/
+#         InterchangeOBJTranslator.cpp
+#
+#   A search for a legacy parser (UObjFactory / LObj::Import / ObjFactory) across
+#   all of Engine/Source returns ZERO files. The Interchange translator is the
+#   only OBJ importer in this build. There is no fallback.
+#
+#   WHAT IT DOES WITH A `v` LINE:
+#     InterchangeOBJTranslator.cpp:612-618  GetVector3() reads exactly THREE
+#         floats and stops: GetFloat(Line, X), GetFloat(Line, Y),
+#         GetFloat(Line, Z).
+#     InterchangeOBJTranslator.cpp:638-653  ParseVertexPosition() calls
+#         GetVector3, appends the position, then:
+#             if (!Line.IsEmpty())
+#                 INTERCHANGE_OBJ_TRANSLATOR_LOG_ONCE(Warning,
+#                   TEXT("Interchange Obj translator: Unexpected extra arguments
+#                         on v keyword"));
+#         The unconsumed tail is DISCARDED. There is no storage for it.
+#     InterchangeOBJTranslator.cpp:1278-1288  the keyword map is
+#         { o, v, vt, vn, f, g, mtllib, usemtl } -- eight keywords, and there is
+#         no vertex-colour keyword among them. `v` maps to ParseVertexPosition.
+#     InterchangeOBJTranslator.cpp:1336  MeshNode->SetCustomHasVertexColor(false)
+#         -- hard-coded, unconditional, for every mesh group. Not derived from the
+#         file. The importer asserts the mesh has no vertex colour whatever the
+#         file says.
+#
+#   SO: the answer to "how many floats does it expect per vertex colour, 3 or 4"
+#   is NEITHER. It expects zero, because it does not read vertex colours at all.
+#   Any r/g/b (or r/g/b/a) tail is a no-op that costs one warning line. A pin
+#   painted only in an OBJ arrives in the editor as a mesh with no colour channel,
+#   which is indistinguishable from a mesh that was never painted -- the exact
+#   silent failure this project has already been bitten by twice.
+#
+#   FOR CONTRAST, THE FBX PATH IS REAL:
+#     Interchange/Runtime/Source/Parsers/Fbx/Private/FbxMesh.cpp:1789-1790
+#         const bool bMeshHasVertexColor = Mesh->GetElementVertexColorCount() > 0;
+#         MeshNode->SetCustomHasVertexColor(bMeshHasVertexColor);
+#         -- conditional, read from the actual layer, i.e. the honest version of
+#         what the OBJ translator hard-codes to false at :1336.
+#     FbxMesh.cpp:1062-1077  reads FOUR floats per colour vertex:
+#         VertexColor.mRed, mGreen, mBlue, mAlpha -> uint8(255 * Clamp(...)).
+#         So the FBX colour layer is RGBA, four floats, alpha included.
+#     InterchangeGenericStaticMeshPipeline.cpp:440-454  the pipeline exposes
+#         VertexColorImportOption as IVCIO_Replace / IVCIO_Ignore / IVCIO_Override.
+#
+#   CONSEQUENCE FOR THIS SCRIPT. The pin is written three ways so that at least one
+#   is real:
+#     1. `v x y z r g b` in the OBJ  -- inspectable only. NOT imported by UE.
+#     2. pin_csv(), a vertex-index/weight sidecar next to the OBJ -- exact, and
+#        re-derivable into FBX or into an editor paint pass.
+#     3. The report JSON, which records the band, the count and the fraction.
+#   The live in-engine carrier is the FBX that already exists:
+#   _staging/blender/out/GN_Cloak_Sim_PinFix.fbx (2 784 268 B, 28.09) built by
+#   cloth_pin_carrier_build.py:149-159 with a FLOAT_COLOR channel named
+#   "MaxDistance". That channel is the thing to import, not this OBJ.
+#
+#   A NOTE ON THE VALUE, because "paint MaxDistance = 1" is not what pinning is.
+#   MaxDistance is a DISTANCE, not a weight, and the pin is a threshold test:
+#     ChaosClothAsset/.../ClothGeometryTools.h:177-179
+#         GenerateKinematicVertices3D(..., const FVector2f& MaxDistanceValues,
+#%           ..., float KinematicDistanceThreshold = 0.1f)
+#%     ChaosClothAsset/.../ClothGeometryTools.cpp:1820-1829
+#%         const FVector2f MaxDistanceOffsetRange(Low, High - Low);
+#%         if (Low + Weight[Index] * (High - Low) < KinematicDistanceThreshold)
+#%             -> NOT kinematic (free)
+#%         else if (Low < KinematicDistanceThreshold)
+#%             -> kinematic, i.e. fully pinned to the animated pose
+#%     ChaosClothAsset/.../ClothEngineTools.cpp:198-211
+#%         MaxDistanceOffset = property Low;  MaxDistanceScale = High - Low
+#%
+#%   So a painted 1.0 means "allowed travel = the property's High value", and that
+#%   vertex is pinned iff High >= 0.1 (UE units, i.e. cm). A painted 0.0 means
+#%   travel = Low, free iff Low < 0.1. The binary 0/1 mask this script paints is
+#%   therefore correct, but only because 1.0 > 0.1 and 0.0 < 0.1 -- NOT because
+#%   "1 means pinned". If the property's Low/High are ever authored so that
+#%   Low >= 0.1, the WHOLE sheet silently becomes kinematic and the sim dies
+#%   exactly the way 26.7% pinning killed it. That is the trap to check in the
+#%   editor, and it is why the measured fraction below is necessary but not
+#%   sufficient.
+# =============================================================================
+
+
+def obj_text(V, F, name, mat, out_scale, uv_offset=1000.0, colors=None):
     """Indexed OBJ, Z-up, ONE usemtl, `s 1`, 7-dec v, 5-dec vt.
 
     UVs are planar per face at cm/100 (1 texture tile = 1 m), matching
     gen_tower.py:139-145. Indexed (shared verts) -- see the header note on why
     that deliberately diverges from the static-mesh scripts.
+
+    colors: optional (V,3) float array in 0..1, written as the OBJ vertex-colour
+    extension `v x y z r g b`.
+
+    *** THIS DOES NOT REACH THE ENGINE. READ THE BLOCK ABOVE. ***
+    The colours are written because they make the pin INSPECTABLE and because the
+    Wavefront extension is standard, NOT because UE reads them. UE 5.8's only OBJ
+    importer is the Interchange translator, and it has no vertex-colour path at
+    all (citations in the block above). An `r g b` tail on a `v` line produces one
+    `INTERCHANGE_OBJ_TRANSLATOR_LOG_ONCE(Warning, ...)` and is dropped.
+
+    The carrier that does work is FBX, which the project already has:
+    _staging/blender/out/GN_Cloak_Sim_PinFix.fbx. See pin_csv() for what this
+    script emits so the mask is not lost.
     """
-    L = ["# %s -- decimated cloth sim mesh, from decimate_cloth_sim.py" % name,
+    L = ["# %s -- cloth render mesh with MaxDistance pin, from decimate_cloth_sim.py" % name,
          "# Z-up. ONE usemtl group. INDEXED mesh (shared verts) -- required for",
-         "# cloth: quadrics, rims and pin weights are per-vertex-index.",
+         "# cloth: seams and pin weights are per-vertex-index.",
          "# vt present, planar UV = cm/100 (1 texture tile = 1 m).",
          "# OBJ (x,y,z) -> UE (x,-y,z): the importer mirrors Y.",
          "# 's 1' so the FBX reader builds the smoothing layer.",
          "o " + name]
     Vs = V * out_scale
-    for q in Vs:
-        L.append("v %.7f %.7f %.7f" % (q[0], q[1], q[2]))
+    if colors is None:
+        for q in Vs:
+            L.append("v %.7f %.7f %.7f" % (q[0], q[1], q[2]))
+    else:
+        C = np.asarray(colors, float)
+        if C.shape != (len(V), 3):
+            raise ValueError("colors must be (V,3), got %r" % (C.shape,))
+        for q, c in zip(Vs, C):
+            L.append("v %.7f %.7f %.7f %.6f %.6f %.6f"
+                     % (q[0], q[1], q[2], c[0], c[1], c[2]))
     L.append("usemtl " + mat)
     uv = []
     for a, b, c in F:
@@ -850,6 +990,127 @@ def V2_of(V, keep):
     return V[keep]
 
 
+# ------------------------------------------------------------- topology gate
+# The 2026-09-29 run produced a mesh with 299 verts, 87.0% of them on the
+# boundary, only 39 interior verts, a 135 cm longest edge, +15% surface area and
+# chi -20 against the source's -22. It was written and treated as a candidate.
+# A sim mesh in that state cannot simulate, so writing it must not be a
+# one-flag accident. These thresholds are the source mesh's own measured values
+# with a little slack; anything past them is refused, not warned about.
+MAX_BOUNDARY_FRACTION = 0.35   # source is 0.0790
+MIN_INTERIOR_VERTS = 400        # the 2026-09-29 mesh had 39
+MAX_LONGEST_EDGE_M = 0.20       # source max is 0.0460 m
+AREA_TOLERANCE = 0.10           # source 2.716780 m2; the bad mesh was +15%
+
+
+def topology_verdict(V, F, source_stats=None):
+    """Measure a candidate mesh against the source and decide if it is writable.
+
+    Returns (ok, stats, failures). `failures` is a list of human strings; empty
+    means writable. Never raises -- a bad mesh is a verdict, not a crash.
+    """
+    st = analyse(V, F)
+    nv = st["V"]                       # verts actually referenced by a face
+    bverts = st["boundary_verts"]
+    st["interior_verts"] = nv - bverts
+    st["boundary_fraction"] = float(bverts) / max(nv, 1)
+
+    fails = []
+    if st["boundary_fraction"] > MAX_BOUNDARY_FRACTION:
+        fails.append("boundary_fraction %.3f > %.2f (%d of %d verts on the rim)"
+                     % (st["boundary_fraction"], MAX_BOUNDARY_FRACTION, bverts, nv))
+    if (nv - bverts) < MIN_INTERIOR_VERTS:
+        fails.append("interior_verts %d < %d -- a sim mesh with almost no interior"
+                     % (nv - bverts, MIN_INTERIOR_VERTS))
+    el = edge_lengths(V, F)
+    st["longest_edge_m"] = float(el.max()) if el.size else 0.0
+    if st["longest_edge_m"] > MAX_LONGEST_EDGE_M:
+        fails.append("longest_edge %.4f m > %.2f m"
+                     % (st["longest_edge_m"], MAX_LONGEST_EDGE_M))
+    if source_stats:
+        a0 = source_stats.get("area_m2")
+        a1 = st.get("area_m2")
+        if a0 and a1:
+            d = (a1 - a0) / a0
+            st["area_delta_fraction"] = float(d)
+            if abs(d) > AREA_TOLERANCE:
+                fails.append("surface area %+.1f%% vs source (|tol| %d%%)"
+                             % (d * 100.0, int(AREA_TOLERANCE * 100)))
+        c0 = source_stats.get("chi")
+        c1 = st.get("chi")
+        if c0 is not None and c1 is not None and c0 != c1:
+            fails.append("chi changed %s -> %s (topology was altered)"
+                         % (c0, c1))
+    return (not fails), st, fails
+
+
+def edge_lengths(V, F):
+    """Length of every unique edge. edge_table() returns a dict keyed by the
+    (a,b) pair, so the keys are the edges -- do not iterate the dict itself."""
+    et = edge_table(F)
+    if not et:
+        return np.zeros(0)
+    e = np.asarray(list(et.keys()), int)
+    return np.linalg.norm(V[e[:, 0]] - V[e[:, 1]], axis=1)
+
+
+def rim_pin_colors(V):
+    """(V,3) MaxDistance weights: 1.0 on the 192-vert cap rim, 0 elsewhere.
+
+    Deliberately a hard ring, not a gradient. The authored cloak had 1248/10330
+    verts pinned at weight 1 (26.7%); that mass is what collapsed. A rim ring is
+    a small fraction of the sheet and is what a hood actually needs.
+
+    The fraction is MEASURED HERE, from the V actually passed in, and printed. The
+    ~1.86% figure floating around in the 2026-09-30 brief was an estimate from a
+    different mesh; do not quote it, quote what this prints.
+    """
+    m, z0, z1, n = rim_mask(V)
+    w = np.zeros(len(V), float)
+    w[m] = 1.0
+    p("  pin: rim band z in [%.6f, %.6f] -> %d verts pinned (%.2f%% of %d)"
+      % (z0, z1, n, 100.0 * n / max(len(V), 1), len(V)))
+    if n != RIM_EXPECTED:
+        p("  *** WARNING: expected %d rim verts, found %d. The source mesh has"
+          % (RIM_EXPECTED, n))
+        p("      changed, or the band in cloth_seam_cost.json no longer applies.")
+        p("      Do NOT import this as cloth until the rim is re-measured.")
+    return np.repeat(w[:, None], 3, axis=1), n
+
+
+# UE 5.8 pins a vertex when its MaxDistance travel exceeds this (see the block
+# above). Painted weight 1.0 => travel = the property's High value, so the rim is
+# pinned iff High >= this. Exposed so the report and the console agree.
+KINEMATIC_DISTANCE_THRESHOLD = 0.1     # ClothGeometryTools.h:179, UE units = cm
+
+
+def pin_csv(obj_path, w):
+    """Write `<obj>.pin.csv`: the exact pinned vertex set, next to the OBJ.
+
+    This is the carrier that matters. UE's OBJ importer drops vertex colours
+    (InterchangeOBJTranslator.cpp:638-653 and :1336), so the OBJ's r/g/b tail is
+    decoration. This sidecar is unambiguous, diffable, and is the input for either
+    an FBX re-export or an in-editor paint pass. Returns the path, or None.
+    """
+    if not obj_path:
+        return None
+    w = np.asarray(w, float)
+    idx = np.flatnonzero(w > 0.0)
+    path = os.path.splitext(obj_path)[0] + ".pin.csv"
+    with open(path, "w", newline="\n") as fh:
+        fh.write("# MaxDistance pin mask for %s\n" % os.path.basename(obj_path))
+        fh.write("# channel=MaxDistance  weight=1.0 means travel = the cloth\n")
+        fh.write("# property's High value; pinned iff High >= %g (cm).\n"
+                 % KINEMATIC_DISTANCE_THRESHOLD)
+        fh.write("# total_vertices,%d\n" % len(w))
+        fh.write("# pinned_vertices,%d\n" % len(idx))
+        fh.write("# pinned_fraction,%.6f\n" % (len(idx) / float(max(len(w), 1))))
+        fh.write("vertex_index,weight\n")
+        for i in idx:
+            fh.write("%d,1.0\n" % int(i))
+    return path
+
+
 # ------------------------------------------------------------------------ main
 def main(argv=None):
     ap = argparse.ArgumentParser(
@@ -880,6 +1141,16 @@ def main(argv=None):
                     help="analyse and report, write NOTHING, exit 0")
     ap.add_argument("--analysis-only", action="store_true",
                     help="skip decimation, report the before-state only")
+    ap.add_argument("--decimate", action="store_true",
+                    help="RUN the offline QEM decimator. Off by default: on "
+                         "2026-09-29 it produced a 299-vert mesh that was 87%% "
+                         "boundary with 39 interior verts, a 135 cm longest "
+                         "edge and +15%% area, and it cannot simulate. The "
+                         "agreed fix is to reduce in-engine via the Remesh "
+                         "node (bRemeshRender + bRemeshRenderSeams), not here.")
+    ap.add_argument("--force-write", action="store_true",
+                    help="write even if the topology gate refuses. For "
+                         "diagnostics only; the mesh is still not cloth-usable.")
     a = ap.parse_args(argv)
 
     rep = {"script": "decimate_cloth_sim.py",
@@ -963,7 +1234,24 @@ def main(argv=None):
         _emit(rep, a)
         return 0
 
+    if not a.decimate:
+        # Default path. Skip the QEM pass entirely (it is a pure-python minute
+        # or two on 10.3k verts) and go straight to the pin export in STEP 5a.
+        # The pin is re-derived from the 192-vertex cap rim there, not from the
+        # old 1248-vert cap-dome rule.
+        rule("STEP 3  SKIPPED")
+        p("  Offline decimation is OFF (it is opt-in via --decimate).")
+        p("  It is skipped, not merely unwritten, so the run stays fast.")
+        p("  Reduction happens in-engine: Remesh node, bRemeshRender=true,")
+        p("  bRemeshRenderSeams=true (RemeshNode.h:181,197-198).")
+        rep["decimated"] = False
+        _pin_export(a, V, F, before, rep)
+        return 0
+
     rule("STEP 3  DECIMATE")
+    p("  --decimate given: running the offline QEM pass. Expect it to fail")
+    p("  the topology gate in STEP 5b; that failure is the documented 2026-09-29")
+    p("  outcome, not a new bug.")
     d = Decimator(V, F, w0, a.pin_mode, a.pin_rigid, a.area_eps, a.rim_policy)
     p("  mode=%s  rigid_w=%.3f  target=%d  rim_policy=%s"
       % (a.pin_mode, a.pin_rigid, a.target, a.rim_policy))
@@ -1070,18 +1358,153 @@ def main(argv=None):
         rep["status"] = rep.get("status", "NO_OUT")
         _emit(rep, a)
         return 0
-    text = obj_text(V2, F2, "GN_Cloak_Sim", a.mat, a.out_scale)
+
+    # ---------------------------------------------------------------------
+    # 2026-09-30. The offline decimator is no longer the default path.
+    #
+    # What was wrong, measured on the 2026-09-29 output: 299 verts, 87.0% of
+    # them on the boundary, 39 interior verts, longest edge 1.354 m, +15%
+    # surface area, chi -20 against the source's -22. A mesh with 39 interior
+    # vertices has no interior to simulate. The reduction belongs in-engine,
+    # where the Remesh node has bRemeshRenderSeams (RemeshNode.h:197-198) to
+    # protect the 192-vertex rim -- something this script had to reimplement
+    # and got wrong.
+    #
+    # So the default emits the FULL-DENSITY mesh plus the pin, as two artefacts:
+    # the OBJ (for geometry and for inspection) and a .pin.csv (for the actual
+    # pinned set, because UE 5.8's OBJ importer drops vertex colours entirely --
+    # see the engine-source block above obj_text()). Neither is "the artefact the
+    # Dataflow graph imports" on its own; the FBX carrier is.
+    # ---------------------------------------------------------------------
+    if not a.decimate:
+        rule("STEP 5a  PIN EXPORT (default, no decimation)")
+        _pin_export(a, V, F, before, rep)
+        return 0
+
+    rule("STEP 5b  OFFLINE DECIMATION (--decimate, opt-in, expect failure)")
+    ok, st, fails = topology_verdict(V2, F2, analyse(V, F))
+    p("  topology gate on the DECIMATED mesh:")
+    p("    V %d  F %d  chi %s" % (st["V"], st["F"], st.get("chi")))
+    p("    boundary %d (%.1f%%)  interior %d"
+      % (st["boundary_verts"], 100.0 * st["boundary_fraction"],
+         st["interior_verts"]))
+    p("    longest edge %.4f m   area %.6f m2  (%+.1f%% vs source)"
+      % (st["longest_edge_m"], st["area_m2"],
+         100.0 * st.get("area_delta_fraction", 0.0)))
+    p("    gate: %s" % ("PASS" if ok else "FAIL"))
+    for f in fails:
+        p("      - %s" % f)
+    if not ok and not a.force_write:
+        p("")
+        p("  ==> REFUSING TO WRITE. This is the 2026-09-29 failure reproduced")
+        p("      and gated. A sim mesh with %d interior vertices cannot"
+          % st["interior_verts"])
+        p("      simulate, whatever its pin looks like. Reduce in-engine with")
+        p("      the Remesh node instead, or pass --force-write to inspect the")
+        p("      output anyway (it will not be cloth-usable).")
+        rep["status"] = "GATE_FAIL_DECIMATED"
+        rep["gate_failures"] = fails
+        rep["topology_decimated"] = st
+        _emit(rep, a)
+        return 1
+    text = obj_text(V2, F2, "GN_Cloak_Sim_Decimated", a.mat, a.out_scale)
     with open(a.out, "w", newline="\n") as fh:
         fh.write(text)
     p("  wrote %s (%d bytes)" % (a.out, os.path.getsize(a.out)))
     rep["out"] = a.out
     rep["out_bytes"] = os.path.getsize(a.out)
+    rep["topology_decimated"] = st
+    rep["gate_forced"] = bool(a.force_write and not ok)
+    rep["status"] = rep.get("status", "OK")
+    if rep["gate_forced"]:
+        p("")
+        p("  *** WROTE A GATE-FAILING MESH (--force-write).")
+        p("      It has no MaxDistance pin channel and its topology is")
+        p("      unusable. Do not import it as cloth.")
+    _emit(rep, a)
+    return 0
+
+
+def _pin_export(a, V, F, before, rep):
+    """Default write path: full-density mesh + MaxDistance pin on the cap rim.
+
+    Gates on the source topology (a full-density sheet should sail through), then
+    writes the OBJ and, because UE cannot import OBJ vertex colours, a `.pin.csv`
+    sidecar holding the exact pinned vertex set. See the engine-source block above
+    obj_text() before believing any claim that the OBJ carries the pin.
+    Returns a process exit code.
+    """
+    rule("STEP 5a  PIN EXPORT (default, no decimation)")
+    cols, n_rim = rim_pin_colors(V)
+    ok, st, fails = topology_verdict(V, F, before)
+    p("")
+    p("  topology gate on the FULL-DENSITY mesh:")
+    p("    V %d  F %d  chi %s" % (st["V"], st["F"], st.get("chi")))
+    p("    boundary %d (%.1f%%)  interior %d"
+      % (st["boundary_verts"], 100.0 * st["boundary_fraction"],
+         st["interior_verts"]))
+    p("    longest edge %.4f m   area %.6f m2"
+      % (st["longest_edge_m"], st["area_m2"]))
+    p("    gate: %s" % ("PASS" if ok else "FAIL -> " + "; ".join(fails)))
+    if not ok:
+        p("")
+        p("  ==> REFUSING TO WRITE. The source mesh itself does not satisfy")
+        p("      the sim-mesh gate, so the input has changed since 2026-09-29.")
+        p("      Re-measure the rim before importing anything.")
+        rep["status"] = "GATE_FAIL_SOURCE"
+        rep["gate_failures"] = fails
+        rep["topology"] = st
+        _emit(rep, a)
+        return 1
+    text = obj_text(V, F, "GN_Cloak_Sim_Render", a.mat, a.out_scale, colors=cols)
+    with open(a.out, "w", newline="\n") as fh:
+        fh.write(text)
+    csv_path = pin_csv(a.out, cols[:, 0])
+    p("")
+    p("  wrote %s (%d bytes)" % (a.out, os.path.getsize(a.out)))
+    if csv_path:
+        p("  wrote %s (%d bytes)" % (csv_path, os.path.getsize(csv_path)))
+    rep["out"] = a.out
+    rep["out_bytes"] = os.path.getsize(a.out)
+    rep["pin_csv"] = csv_path
+    rep["rim_pinned_verts"] = n_rim
+    rep["rim_band_z"] = list(RIM_BAND_Z)
+    rep["pin_channel"] = PIN_CHANNEL
+    rep["pinned_fraction"] = float(n_rim) / max(len(V), 1)
+    rep["kinematic_distance_threshold"] = KINEMATIC_DISTANCE_THRESHOLD
+    rep["obj_vertex_colours_imported_by_ue"] = False
+    rep["obj_vertex_colour_defect"] = (
+        "InterchangeOBJTranslator.cpp:1336 SetCustomHasVertexColor(false) is "
+        "hard-coded; :612-618 GetVector3 reads 3 floats and discards the tail. "
+        "UE 5.8 cannot import OBJ vertex colours. The pin ships in pin_csv() "
+        "and in the FBX carrier, not in this OBJ.")
+    rep["topology"] = st
     rep["status"] = rep.get("status", "OK")
     p("")
-    p("  ==> NEXT STEP IS NOT THIS SCRIPT. The mesh still has no MaxDistance")
-    p("      pin channel. Run cloth_pin_carrier_build.py in Blender on the")
-    p("      decimated sheet, or fold the coarse pin back through the FBX,")
-    p("      THEN import in an editor window. Do not import this OBJ as cloth.")
+    p("  ==> READ THIS BEFORE IMPORTING. The r/g/b tail on each `v` line in the")
+    p("      OBJ is NOT read by the engine. UE 5.8 has exactly one OBJ importer")
+    p("      (InterchangeOBJTranslator.cpp) and it hard-codes")
+    p("      SetCustomHasVertexColor(false) at :1336; GetVector3 at :612-618")
+    p("      consumes 3 floats and drops the rest with a warning. The pin does")
+    p("      not arrive from this file in any form.")
+    p("")
+    p("      What to import instead, in order of preference:")
+    p("        1. %s -- the exact pinned set, just written." % csv_path)
+    p("        2. _staging/blender/out/GN_Cloak_Sim_PinFix.fbx -- already carries a")
+    p("           FLOAT_COLOR channel named \"MaxDistance\"; the FBX parser DOES")
+    p("           read colours (FbxMesh.cpp:1789-1790, RGBA at :1062-1077).")
+    p("        3. Paint the rim in the editor's cloth paint tool, reading the")
+    p("           band z in [%.6f, %.6f] out of the CSV." % RIM_BAND_Z)
+    p("")
+    p("      Then in the cloth asset Dataflow graph add Remesh with")
+    p("      bRemeshRender=true and bRemeshRenderSeams=true to reduce it there.")
+    p("      Do NOT reduce offline -- that is what produced the 87%-boundary mesh.")
+    p("      Pin: MEASURED %d of %d verts = %.4f%% (rim band only), against"
+      % (n_rim, len(V), 100.0 * n_rim / max(len(V), 1)))
+    p("      2757/10330 = 26.68% pinned in the authored sheet.")
+    p("      Verify in-engine that the MaxDistance property's High value is")
+    p("      >= %g cm, or the rim will not pin at all." %
+      KINEMATIC_DISTANCE_THRESHOLD)
     _emit(rep, a)
     return 0
 

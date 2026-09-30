@@ -1,0 +1,21 @@
+02:16:35  === run start: 10 projects, 2 concurrent ===
+02:16:35  START SFX_B1_MASTER_ARCHIVE_12CH_16b_12ch (pred 148205538 bytes)
+02:16:35  DONE  SFX_B1_MASTER_ARCHIVE_12CH_24b_12ch      CACHED         size=222307962    pred=222307962        0.0s
+02:16:35  START SFX_B1_8CH_24b_8ch (pred 148205538 bytes)
+02:23:04  DONE  SFX_B1_MASTER_ARCHIVE_12CH_16b_12ch      OK             size=148205538    pred=148205538      389.7s
+02:23:04  START SFX_B1_8CH_16b_8ch (pred 98803922 bytes)
+02:25:31  DONE  SFX_B1_8CH_24b_8ch                       OK             size=148205538    pred=148205538      535.9s
+02:25:31  START SFX_B1_5_1_24b_6ch (pred 111154326 bytes)
+02:27:12  DONE  SFX_B1_8CH_16b_8ch                       NO_FILE(rc=4294967295) size=0            pred=98803922       247.5s
+02:27:12  START SFX_B1_5_1_16b_6ch (pred 74103114 bytes)
+02:30:01  START SFX_B1_STEREO_24b_2ch (pred 37051902 bytes)
+02:32:49  START SFX_B1_STEREO_16b_2ch (pred 24701498 bytes)
+02:35:38  START SFX_B1_MONO_24b_1ch (pred 18526296 bytes)
+02:38:26  START SFX_B1_MONO_16b_1ch (pred 12351094 bytes)
+04:38:22  DONE  SFX_B1_5_1_24b_6ch                       OK             size=111154326    pred=111154326     7970.8s
+04:38:22  DONE  SFX_B1_5_1_16b_6ch                       OK             size=74103114     pred=74103114       169.2s
+04:38:22  DONE  SFX_B1_STEREO_24b_2ch                    OK             size=37051902     pred=37051902       168.0s
+04:38:22  DONE  SFX_B1_STEREO_16b_2ch                    OK             size=24701498     pred=24701498       168.9s
+04:38:22  DONE  SFX_B1_MONO_24b_1ch                      OK             size=18526296     pred=18526296       168.3s
+04:38:22  DONE  SFX_B1_MONO_16b_1ch                      OK             size=12351094     pred=12351094       168.8s
+04:38:22  === run end: 9/10 good, 1 bad ===

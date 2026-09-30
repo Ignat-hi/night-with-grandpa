@@ -1,0 +1,26 @@
+Wave 27b: the audit, corrected where the menu tree changed its verdicts.
+
+#5 and #8 were both PARTIAL for the same reason - zero WidgetBlueprint assets -
+and that reason is now gone for #5. The audit said of #5 "main menu / pause /
+settings: zero WidgetBlueprint assets exist while 41 UFUNCTIONs wait on them",
+which was true when written and is no longer. It now records the tree, the 5 new
+tree-level tests, and the honest residue: nothing calls OpenMainMenu() in
+BeginPlay, so the menu is reachable and correct but not yet shown. That is a
+one-line call, not a widget problem, and saying otherwise would be the kind of
+softening this audit exists to prevent.
+
+#8 moves NOT MET -> PARTIAL for the same reason, and the entry says why precisely
+rather than vaguely: UGNNitCalibrationWidget needs the identical self-healing
+BuildTree that UGNMenuWidget just received, the pattern is now written down, and
+PresentScreen / SetCalibrationWidgetClass already exist. It is the shortest
+remaining path to a screen that renders. It also records what the previous entry
+got wrong by omission - the screens report HDR unsupported, so even a finished
+widget could only be validated on the SDR fallback path until real HDR hardware
+exists. No nits calibration has ever been performed, and that is a hardware
+blocker wearing a software costume.
+
+#2 and #3 are unchanged and still rest on the same gap in a different place:
+their state lives in UGNGameUserSettings and the menu can now display and drive
+it, but the settings screen is not reached from a level, so "user-selectable in
+settings menu" is still not demonstrated end to end. Marked by omission rather
+than by editing, because the honest statement is the same one #5 now carries.

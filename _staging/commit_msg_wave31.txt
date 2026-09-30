@@ -1,0 +1,121 @@
+Wave 31: Esc pauses, and the pause is escapable. Outcome #5's pause half stops
+being a missing feature.
+
+THE FEATURE THAT WAS MISSING
+============================
+UI_SPEC.md §5 specifies a Pause screen - RESUME, SETTINGS, ABANDON NIGHT. UGNMenuSystem
+implements it, UGNMenuWidget renders it, and there was no way to REACH it: no
+input action, no key. Eight actions existed (move, look, flashlight, listen,
+crouch, sprint, jump, and one more that was not a menu), and Esc was not among
+them. A pause menu you cannot open is a pause menu that does not exist.
+
+So this adds GNIA_Menu on Escape, bound Started, following the exact pattern
+InitializeInputBootstrap already established for the other seven: a runtime
+UInputAction built with CreateDefaultSubobject, mapped in the runtime
+UInputMappingContext, bound in SetupPlayerInputComponent. No new asset, and no
+second mapping context.
+
+Triggered, not Started? STARTED. A held key autorepeats, and Triggered would
+re-open the menu on the very frame it closes - a fast enough flicker to look like
+the input is not registering at all.
+
+THE PART THAT WAS NOT OBVIOUS, AND WAS WORTH THE WAVE
+=====================================================
+Binding Esc is the easy half. The easy half is also a TRAP, and the trap is that
+binding it makes the game unpausable:
+
+UGNMenuSystem performs a REAL pause. A paused world does not tick. So while
+paused the PlayerController does not process input, Esc never reaches
+HandleMenuToggle, and the player is locked out of the game they just paused - no
+crash, no error, and every other test in the project still green. The feature
+would have shipped looking finished and being a one-way door.
+
+The flag that prevents it is bShouldPerformFullTickWhenPaused, and it took THREE
+attempts to set it, each a different compile error, each recorded so it is not
+attempted a fourth time:
+
+  1. AGNCharacter constructor: C2065 'bShouldPerformFullTickWhenPaused':
+     undeclared identifier. It was assumed to be on APawn. It is not.
+  2. AGNCharacter::BeginPlay: C2248 'cannot access protected member declared in
+     class APlayerController'. So it IS on APlayerController - and PROTECTED.
+  3. Reading PlayerController.h:1728-1730:
+         /** Whether we fully tick when the game is paused, if our tick function
+          *  is allowed to do so. If false, we do a minimal update. */
+         UPROPERTY(EditAnywhere, BlueprintReadWrite, Category=PlayerController)
+         uint32 bShouldPerformFullTickWhenPaused : 1;
+     EditAnywhere and BlueprintReadWrite - so it LOOKS settable from a
+     Blueprint - but the enclosing access specifier is protected, and there is
+     no public setter anywhere in the file.
+
+The only legal writer is a DERIVED CLASS. So AGNMenuPlayerController exists, and
+it exists for that one line. It is the project's first player controller.
+
+It is set in the CONSTRUCTOR, not BeginPlay, because the flag has to be true
+before the first input frame; setting it in BeginPlay would be one frame too late
+for exactly the case it exists for.
+
+AND IT IS ASSIGNED IN THE GAME MODE
+==================================
+  PlayerControllerClass = AGNMenuPlayerController::StaticClass();
+
+Set in the GameMode rather than left to a level, because a level that does not
+override it would otherwise get the engine controller - which does not tick
+while paused - and the game would become unpausable IN THAT LEVEL ONLY. That is a
+bug you cannot reproduce on the level you built it in, which makes it the worst
+kind.
+
+THE TEST CHECKS THE LINK, NOT THE FLAG
+======================================
+The flag is protected and unreadable from a test, so a test that "the class sets
+the flag" can only read the class's own copy - which would pass even if the
+class were never used. So the assertion that matters is:
+
+  the game mode's PlayerControllerClass == AGNMenuPlayerController::StaticClass()
+
+Without it, AGNMenuPlayerController could be deleted, or simply never assigned,
+and every level would quietly get the engine controller. The class would still
+pass its own test perfectly while being dead code - and a dead class that looks
+alive is precisely the failure this project's audit exists to catch. This is
+also the one place where a naive test would have been worthless: the first
+version compared against GetDefault<APlayerController>()->TicksWhilePaused(),
+which is C2039, because TicksWhilePaused is this project's function and not an
+engine one. Reading the engine's real flag is not possible, so the test was
+restructured around the link it can actually check.
+
+THE NOISE IN THE INPUT PLUMBING WAS NEARLY A FINDING
+====================================================
+There are ZERO InputAction assets in the project - 306 .uassets and none named
+for input - and no DefaultInput.ini, which looked like proof that all eight
+BindAction calls were bound to null and the player could not move.
+
+They are not. InitializeInputBootstrap creates the actions at RUNTIME with
+CreateDefaultSubobject, and the existing comment at GNCharacter.cpp:145-165
+records that this was itself a fix for exactly that bug: creating the actions in
+BeginPlay meant every pointer was still null when SetupPlayerInputComponent bound
+them, so all seven bindings registered against null and the pawn was immovable in
+PIE. It was fixed before this wave found it.
+
+The lesson is the one this project keeps learning in new costumes: a grep that
+looks like damning evidence is not evidence. Nine of this session's ten
+"discoveries" would have been wrong if reported from the search result alone.
+
+VERIFIED
+========
+  Editor target   Result: Succeeded, 9.54 s
+  Editor tests    68 Success, 0 Fail  (67 + 1 new)
+  Shipping target Result: Succeeded, 46.23 s
+                  GrandpaNight-Win64-Shipping.exe  180,350,976 B
+  Game run        main menu presented level=L_ParkNight
+                  screen=EGNMenuScreen::MainMenu rows=3 widgets=8 night_started=1
+                  Ensure count: 0, no fatals from the new class
+
+STILL NOT DONE, AND IT IS THE HONEST LIMIT OF THIS WAVE
+======================================================
+  Esc has never been pressed. Nothing in this environment can inject input -
+  the same wall that blocks Stalk and Charge, where the footstep chain needs
+  genuine player velocity. So "Esc pauses and Esc unpauses" is established from
+  the binding, the flag, the assignment and the test, NOT from observation. The
+  next human at the keyboard verifies it in one press, and that press is worth
+  more than any assertion in this file.
+  The pause menu's SETTINGS row is reachable by click but the settings screen
+  has still never been rendered.

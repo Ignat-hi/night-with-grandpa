@@ -452,11 +452,62 @@ Not assumed, not carried over from setup_metasound.py (see the RETRACTIONS block
        :26 Play   :27 Stop   :28 "Wave Asset"   :29 "Start Time"  :30 "Pitch Shift"
        :31 Loop   :32 "Loop Start"  :33 "Loop Duration"  :34 "Maintain Audio Sync"
        :46 "Out Mono"  :47 "Out Left"  :48 "Out Right"
-     A MetaSound's audio out pin name is ALSO version- and channel-count sensitive, so it is
-     PROBED per family at runtime (`_audio_out_pins`) rather than hardcoded.  Pin-name misses
-     are the exact class of bug that made connect_material_expressions return a bare False and
-     cost this project a day (AGENTS.md section 2.5); the graph is only saved if the
-     connection is confirmed present.
+      A MetaSound's audio out pin name is ALSO version- and channel-count sensitive, so it is
+      PROBED per family at runtime (`_audio_out_pins`) rather than hardcoded.  Pin-name misses
+      are the exact class of bug that made connect_material_expressions return a bare False and
+      cost this project a day (AGENTS.md section 2.5); the graph is only saved if the
+      connection is confirmed present.
+
+   8a. THE CHOOSER NODES, added 2026-09-30, and where the source actually lives.
+      MetaSound is a PLUGIN.  The tree is
+        Engine/Plugins/Runtime/Metasound/Source/{MetasoundStandardNodes, MetasoundEngine,
+        MetasoundFrontend, MetasoundGraphCore, MetasoundEditor, MetasoundEngineTest,
+        MetasoundGenerator}
+      NOT Engine/Source/Runtime/MetaSoundEngine, which does not exist.  Every citation in
+      this section was re-read out of the plugin tree on 2026-09-30; the item-8 lines above
+      were left as they are and agree with it.
+
+        RandomInt32   MetasoundRandomNode.h:300   Info.ClassName = { StandardNodes::Namespace,
+                            TRandomNodeSpecialization<ValueType>::GetClassName(), "" }
+                       MetasoundRandomNode.h:44-47  the int32 specialisation returns
+                            FName("RandomInt32");  registered MetasoundRandomNode.cpp:16-17.
+                       Pins MetasoundRandomNode.h:24-32 -- in "Next"(trigger) "Reset"(trigger)
+                            "Seed"(int32) "Min"(int32) "Max"(int32), out "On Next" "On Reset"
+                            "Value"(int32).  TRIGGER-DRIVEN: Seed default -1 at :251/:263,
+                            Min default 0 at :64-66, Max default 100 at :68-72.
+                            -> it needs a "Next" trigger before it emits a new "Value".
+
+        Trigger Select (N)   MetasoundTriggerSelectNode.cpp:165
+                            FName OperatorName = *FString::Printf(TEXT("Trigger Select (%d)"),
+                            NumOutputs);  :170 Info.ClassName = { StandardNodes::Namespace,
+                            OperatorName, TEXT("") };  instantiated for 2..8 at :192-198, so
+                            (6) exists.  Pins :28-31 -- in "In"(trigger) "Index"(int32, default
+                            1 at :146), out "Out {0}".. which becomes "Out 0".."Out 5" because
+                            METASOUND_GET_PARAM_NAME_WITH_INDEX (MetasoundParamHelper.h) formats
+                            the 0-based loop index of :149-152.  -> the range guard is
+                            FMath::IsWithin(*IndexInput, 0, NumOutputs) at :106 and IsWithin is
+                            HALF-OPEN, so Max on the randomiser must be N-1.
+
+        Add (Audio)   MetasoundMathNodes.cpp:33 GetClassName() inside DEFINE_METASOUND_MATHOP,
+                       invoked for Add/Audio at :1403, registered :1434 -- so the triple is
+                       { "UE", "Add", "Audio" }.  Pins :787-795 -- in "PrimaryOperand" and
+                       "AdditionalOperands" (both FAudioBuffer), out "Out" (FAudioBuffer).
+                       TWO inputs only: CreateOperator at :261-263 builds one additional-operand
+                       reference and carries the engine's own "TODO: Support dynamic number of
+                       inputs".  -> a 6-way sum is a CHAIN of five.
+
+        ONE CONNECTION PER INPUT.  MetasoundFrontendDocumentBuilder.cpp:1075 logs
+        "Connection between MetaSound output '%ls' and input '%ls' not added: Input already
+        connected to '%ls'." and :1060 returns bSuccess=false.  Six players therefore CANNOT all
+        feed the single graph audio-out handle (MetasoundBuilderSubsystem.h:186) -- five
+        connects would be refused.  An idle Wave Player is exact silence, not stale audio
+        (MetasoundWavePlayerNode.cpp:425-432 ZeroFrameRange, and :348-351 on Reset), so summing
+        them is arithmetically the same as playing one.
+
+        StandardNodes::Namespace == "UE" (MetasoundStandardNodesNames.cpp:10);
+        EngineNodes::Namespace == "UE" and MonoVariant == "Mono"
+        (MetasoundEngineNodesNames.cpp:9-11).
+
 
   8b. THE SUBSYSTEM ACCESSORS exist as module-level unreal functions:
        PythonScriptPlugin/Private/PyEditor.cpp:205  { "get_engine_subsystem", ... }
@@ -837,14 +888,18 @@ Not assumed, not carried over from setup_metasound.py (see the RETRACTIONS block
            ReverbSettings.h:79.  A UNVERIFIED marker is a hole in the register, and
            sometimes the hole is just a path that was never opened.
 
-           MEASURED, and this cuts the other way too: the MetaSound module is NOT in
-           that tree.  `Engine/Source/Runtime/MetaSoundEngine` does not exist, so every
-           MetaSound citation in this file -- MetasoundBuilderSubsystem.h,
-           MetasoundBuilderBase.h, MetasoundEditorSubsystem.h, MetasoundWavePlayerNode.cpp
-           -- is UNVERIFIABLE FROM THIS MACHINE and is marked as such where it is
-           load-bearing (see _probe_meta_nodes and the deferred list in stage 3).  An
-           engine tree is not all-or-nothing: check the path before declaring a claim
-           unverifiable, and check it before declaring it verified.
+           MEASURED, and this cuts the other way too: the MetaSound module is NOT under
+           `Engine/Source/Runtime` -- that path does not exist -- so it is easy to conclude,
+           as the 2026-09-29 revision of this file did, that every MetaSound citation here is
+           UNVERIFIABLE FROM THIS MACHINE.  That conclusion was wrong, and the correction is
+           one `Test-Path` away: MetaSound is a PLUGIN and its source is at
+           `Engine/Plugins/Runtime/Metasound/Source/{MetasoundStandardNodes, MetasoundEngine,
+           MetasoundFrontend, MetasoundGraphCore, ...}`.  All four files this file cites most
+           load-bearingly -- MetasoundBuilderSubsystem.h, MetasoundBuilderBase.h,
+           MetasoundEditorSubsystem.h, MetasoundWavePlayerNode.cpp -- were re-read there on
+           2026-09-30, along with the three chooser nodes in item 8a.  An engine tree is not
+           all-or-nothing and a missing path is not a missing module: check the path before
+           declaring a claim unverifiable, and check it before declaring it verified.
 
 
 LICENCE.  Nothing is downloaded.  Every asset is built from this project's own synthesised
@@ -1439,34 +1494,83 @@ ZONES = [
 # (Research/audio_zones_verification_2026-09-29.md section 1, measured off the .uasset name
 # tables).  Correct number for the per-graph set: **6**, for a chosen surface.
 #
-# WHY ONE WAVE PER GRAPH ANYWAY, stated rather than deferred into a list.  Putting six waves in
-# one graph needs a node that CHOOSES between them -- a randomiser, or a switch driven by an
-# audio parameter -- and this script cannot name that node from source, because the MetaSound
-# module is not in the engine tree on this machine:
-#     C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\MetaSoundEngine   <- DOES NOT EXIST
-# (MEASURED this session; contrast SoundAttenuation.h and Attenuation.h, which ARE there and
-# which item 13 cites to the line.)  Every MetaSound citation in this file -- the builder
-# subsystem, the node handles, the Wave Player pins -- is therefore UNVERIFIABLE from this
-# machine, and the previous version of this file presented those citations as if they had been
-# read out of a source tree.  They were not, this session.
-#
-# Inventing a node class name that cannot be checked is EXACTLY the failure this file exists to
-# prevent: a phantom string in a graph is a graph that plays nothing while the report says it
-# was authored.  The sound of the alternative -- "add_node_by_class_name('Audio Random')" --
-# would be plausible, unverifiable, and wrong if wrong.  So:
-#   * the graph this script builds binds exactly the wave it names, and the report says
-#     `waves_bound=1` with the wave's real path;
-#   * the variant POOL is measured from disk every run and printed, so "6 per surface" is a
-#     number this script observed rather than a number it remembered;
-#   * the multi-wave graph stays on the deferred list, and the list now says which node class
-#     name has to be established FIRST and from WHERE, so the next lane starts at the
-#     measurement instead of at a guess.
 # ###########################################################################################
+# #  AMENDED 2026-09-30: THE CHOOSER IS NO LONGER A GUESS.  IT IS BUILT.
+# ###########################################################################################
+# The block this replaces argued that six waves per graph was impossible here because the
+# MetaSound module was "not in the engine tree on this machine".  THAT WAS A LOOKING ERROR, not
+# a fact about the engine, and it has been re-measured:
+#     C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\MetaSoundEngine        DOES NOT EXIST
+#     C:\Users\Ignat\UE5.8\UE_5.8\Engine\Plugins\Runtime\Metasound\Source\...  EXISTS
+# (both Test-Path'd 2026-09-30; Build.version 5.8.3 CL 58210709, branch ++UE5+Release-5.8.)
+# MetaSound is a PLUGIN, not a Runtime module, so the Runtime path was never going to hold it.
+# Every MetaSound citation in this file is therefore re-verifiable after all, and the three
+# this lane needed are now read off real source rather than refused:
 #
-# What is NOT in the first graph, stated plainly rather than faked: per-family variation across
-# the six footstep variants of a surface, surface switching, and the stinger's pitch/level
-# randomisation.  All of it is the SAME add_node_by_class_name call this stage already makes,
-# plus a connect, once the chooser node's class name is established.
+#   RandomInt32        MetasoundRandomNode.cpp:16-17 registers TRandomNode<int32>;
+#                      MetasoundRandomNode.h:300  Info.ClassName = { StandardNodes::Namespace,
+#                      TRandomNodeSpecialization<ValueType>::GetClassName(), "" } and
+#                      MetasoundRandomNode.h:44-47 returns FName("RandomInt32").
+#                      Pins, MetasoundRandomNode.h:24-32: in "Next" (trigger), "Reset" (trigger),
+#                      "Seed" (int32, default -1 at :251/:263), "Min" (int32, default 0 at
+#                      :64-66), "Max" (int32, default 100 at :68-72); out "On Next", "On Reset",
+#                      "Value" (int32).  IT IS TRIGGER-DRIVEN: no "Next" trigger, no new "Value".
+#
+#   Trigger Select (6) MetasoundTriggerSelectNode.cpp:165 builds the name
+#                      *FString::Printf(TEXT("Trigger Select (%d)"), NumOutputs) and :170 sets
+#                      Info.ClassName = { StandardNodes::Namespace, OperatorName, TEXT("") }.
+#                      Instantiated for 2..8 at :192-198, so (6) exists.  Pins, :28-31: in
+#                      "In" (trigger), "Index" (int32, default 1 at :146); out "Out {0}" ..
+#                      "Out {5}", formatted 0-BASED by
+#                      METASOUND_GET_PARAM_NAME_WITH_INDEX (MetasoundParamHelper.h, the
+#                      `*FString::Format(..., {INDEX})` macro) over the `for (i = 0; i <
+#                      NumOutputs; ++i)` loop at :149-152.  So the pins are literally
+#                      "Out 0" .. "Out 5".
+#
+#   Add (Audio)        MetasoundMathNodes.cpp:1403 DEFINE_METASOUND_MATHOP(Add, Audio,
+#                      FAudioBuffer, ...), whose GetClassName at :33 is
+#                      { StandardNodes::Namespace, TEXT("Add"), TEXT("Audio") }, registered at
+#                      :1434.  Pins, MetasoundMathNodes.cpp:787-795: in "PrimaryOperand"
+#                      (FAudioBuffer), in "AdditionalOperands" (FAudioBuffer), out "Out"
+#                      (FAudioBuffer).  TWO inputs only -- CreateOperator at :261-263 carries the
+#                      engine's own "TODO: Support dynamic number of inputs" and builds exactly
+#                      one additional-operand reference.  A 6-way sum is therefore a CHAIN of
+#                      five of them, not one.
+#
+#   StandardNodes::Namespace == "UE", MetasoundStandardNodesNames.cpp:10.  The AudioVariant for
+#   the Wave Player is "Mono", MetasoundEngineNodesNames.cpp:11-12, and the Wave Player pins are
+#   MetasoundWavePlayerNode.cpp:26 "Play", :28 "Wave Asset", :31 "Loop", :46 "Out Mono".
+#
+# THE SUM CHAIN IS NOT OPTIONAL, and this is the part the original plan never mentioned.
+# An input vertex takes exactly ONE connection in MetaSound --
+# FMetaSoundFrontendDocumentBuilder::AddEdge logs "Connection between MetaSound output '%ls' and
+# input '%ls' not added: Input already connected to '%ls'." at
+# MetasoundFrontendDocumentBuilder.cpp:1075 and returns bSuccess=false (:1060).  So six Wave
+# Players cannot all feed the one graph-audio-out handle CreateSourceBuilder returned
+# (MetasoundBuilderSubsystem.h:186); five of the six connects would be refused and the graph
+# would play whichever one happened to win the race.  They are summed, pairwise, by five
+# Add (Audio) nodes.  An idle Wave Player contributes exact silence, not stale audio: it calls
+# ZeroFrameRange over every un-played frame range of every block,
+# MetasoundWavePlayerNode.cpp:425-432, and zeroes its buffers on Reset at :348-351.  So the sum
+# of six players is the sum of the one that is playing.
+#
+# ONE RANGE BOUND THAT IS EASY TO GET WRONG, recorded because the wrong value fails SILENTLY.
+# Trigger Select guards its output write with
+#     FMath::IsWithin(*IndexInput, 0, static_cast<int32>(NumOutputs))
+# (MetasoundTriggerSelectNode.cpp:106), and FMath::IsWithin is HALF-OPEN --
+# `(TestValue >= MinValue) && (TestValue < MaxValue)`, Engine/Source/Runtime/Core/Public/Math/
+# UnrealMathUtility.h.  So for Trigger Select (6) the valid indices are 0..5.  Setting the
+# RandomInt32's Max to 6 -- the reading a person gives "6 variants" on sight -- produces an index
+# of 6 about one time in seven, which IsWithin REJECTS, and the rejected index routes no trigger
+# anywhere: a footstep that plays NOTHING, with no log line, no compile error and no assert.
+# Max is therefore N-1, written as a literal, and the run prints the value it wrote.
+#
+# WHAT IS STILL NOT IN THE GRAPH, stated rather than implied: no cross-surface switching inside
+# one asset (three assets, one per surface, is the plan), and no per-variant level or pitch
+# variation -- a random WAVE is not a randomised wave.  Pitch variation would be a
+# {UE, "Pitch Shift", ...} style input on the Wave Player, which is declared but not part of
+# this change.
+# ###########################################################################################
 #
 # THE STINGER FAMILY HAS A REAL MULTI-ASSET SHAPE, and it is worth naming because it is the
 # cheapest place to start: Content/Audio/SFX carries four distinct stinger waves --
@@ -1477,27 +1581,30 @@ METASOUNDS = [
     dict(name="MS_GN_Footstep", wave="Footstep_WetConcrete_01", loop=False, one_shot=True,
          level=0.0, rt60_hint="see ZONES",
          surface="WetConcrete", variants_per_surface=6, surfaces=3,
-         note="The surface family. Default wave is the wet-concrete set because the park is the "
-              "first level and it is raining. A single Wave Player is the whole first graph; "
-              "the six-variant randomiser is the documented next step. waves_bound is reported "
-              "from the graph, and the pool below is counted from disk every run -- the 2026-09-29 "
-              "comment claimed '18 variants', which is the size of the whole 3-surface pool and "
-              "not of any one graph's variant set.",
+         # The six waves of the ONE surface this asset covers.  Named here, and checked against
+         # the pool preflight measured from disk before the builder is touched -- see
+         # _variant_wave_names, which re-derives the list from RESULT["preflight"] and FAILS if
+         # this hardcoded list and the disk disagree, rather than building a 5-variant graph and
+         # reporting waves_bound=5.
+         variant_surface="WetConcrete",
+         variant_waves=["Footstep_WetConcrete_%02d" % i for i in range(1, 7)],
+         note="The surface family. Six Footstep_WetConcrete waves, one Wave Player each, a "
+              "RandomInt32 picking an index 0..5 and a Trigger Select (6) routing that index to "
+              "exactly one player's Play pin, the six outputs summed pairwise by five Add "
+              "(Audio) nodes into the single graph audio out. Every node class name in that "
+              "graph is cited from engine source in the block comment above; nothing here is "
+              "guessed. The pool below is still counted from disk every run, so '6 per surface' "
+              "is a number this script observed rather than a number it remembered.",
          deferred=[
-             "BEFORE ANY NODE IS NAMED: establish the chooser node's class name from a source "
-             "tree that actually contains MetaSound. Engine/Source/Runtime/MetaSoundEngine does "
-             "not exist at C:\\Users\\Ignat\\UE5.8\\UE_5.8, so the {Namespace, Name, Variant} "
-             "triple for a randomiser cannot be read out here and must not be guessed. The Wave "
-             "Player's own triple is cited in this file (MetasoundWavePlayerNode.cpp:147) and is "
-             "likewise unverifiable from this machine; what IS verified is that the graphs built "
-             "on 2026-09-29 contain a Wave Player node, read off the .uasset name tables.",
-             "then add the chooser over the 6 waves of ONE surface (Footstep_<Surface>_01..06), "
-             "and repeat as one MetaSound per surface (3 assets) rather than one graph "
-             "switching on an 'InSurface' audio parameter -- three assets need no parameter "
-             "plumbing and no runtime switch, and the director already picks sounds by name",
-             "graph input 'Surface' (Audio Parameter) + a Delay/Mix node to crossfade between "
-             "wet-concrete / gravel / metal-grate rather than hard-switching, IF the three "
-             "assets above prove insufficient",
+             "Gravel and MetalGrate as two more assets (MS_GN_Footstep_Gravel / _MetalGrate), "
+             "each the same six-player graph over its own surface's six waves. This needs NO "
+             "new node work -- it is three copies of the graph this stage now builds, and the "
+             "director already picks sounds by name, so three assets beat one graph with a "
+             "runtime 'InSurface' audio parameter and no parameter plumbing.",
+             "per-variant level/pitch variation on top of the random wave. The Wave Player's "
+             "'Pitch Shift' input is declared at MetasoundWavePlayerNode.cpp:30 and takes a "
+             "float, so it is settable exactly the way 'Wave Asset' is -- but a second Random "
+             "Float plus a multiply is a different graph and is NOT part of this change.",
          ]),
     dict(name="MS_GN_Whisper", wave="Stinger_Whisper", loop=False, one_shot=True,
          level=-6.0, rt60_hint="see ZONES",
@@ -1832,15 +1939,27 @@ def preflight():
     say("        MetasoundWavePlayerNode.cpp:147  { 'UE', 'Wave Player', <channel variant> }")
     say("        :28 'Wave Asset'   :31 'Loop'   :33 'Loop Duration'   :47 'Out Left'")
     say("")
-    say("      *** THE TWO CITATIONS ABOVE ARE NOT RE-VERIFIABLE FROM THIS MACHINE. ***")
-    say("      Engine/Source/Runtime/MetaSoundEngine DOES NOT EXIST at")
-    say("      C:\\Users\\Ignat\\UE5.8\\UE_5.8 (measured this session).  Every MetaSound")
-    say("      citation in this file -- the builder subsystem, the four out-handles, the Wave")
-    say("      Player pins -- therefore rests on a source tree that is not here.  They are kept")
-    say("      because they are the shape the API is known to have, and they are marked here so")
-    say("      no reader mistakes them for a line read this session.  By contrast every")
-    say("      SoundAttenuation / Attenuation.h / ReverbSettings.h line in item 13 WAS read out")
-    say("      of files that are present.")
+    say("      *** THE CITATIONS ABOVE WERE RE-VERIFIED 2026-09-30 AGAINST REAL SOURCE. ***")
+    say("      The previous version of this block said they could not be checked because")
+    say("      C:\\Users\\Ignat\\UE5.8\\UE_5.8\\Engine\\Source\\Runtime\\MetaSoundEngine does not")
+    say("      exist.  That path is indeed absent -- and it was the wrong path.  MetaSound is a")
+    say("      PLUGIN, and its source is at")
+    say("        C:\\Users\\Ignat\\UE5.8\\UE_5.8\\Engine\\Plugins\\Runtime\\Metasound\\Source\\")
+    say("      with subtrees MetasoundStandardNodes / MetasoundEngine / MetasoundFrontend /")
+    say("      MetasoundGraphCore (both paths Test-Path'd 2026-09-30; Build.version 5.8.3,")
+    say("      CL 58210709, ++UE5+Release-5.8).  So every MetaSound citation in this file is")
+    say("      checkable after all, and the three that gate the chooser graph were read:")
+    say("        RandomInt32        MetasoundRandomNode.h:300 + :44-47, reg. .cpp:16-17")
+    say("        Trigger Select (6) MetasoundTriggerSelectNode.cpp:165 + :170, reg. :196")
+    say("        Add (Audio)        MetasoundMathNodes.cpp:33 for the macro at :1403, reg. :1434")
+    say("      and the ONE-CONNECTION rule that forces the pairwise sum is at")
+    say("      MetasoundFrontendDocumentBuilder.cpp:1075.  The builder method lines were")
+    say("      MetasoundBuilderBase.h:178 is the UFUNCTION attribute line for AddNodeByClassName")
+    say("      and :179 the declaration; likewise :196/:197 ConnectNodes, :285/:286 and")
+    say("      :297/:298 the two Find*ByName, :511/:512 SetNodeInputDefault.  The older")
+    say("      citations in this file named the attribute line, which is not wrong.")
+    say("      The SoundAttenuation / Attenuation.h / ReverbSettings.h lines in item 13 were")
+    say("      always checkable and are unchanged.")
     say("")
     say("      VARIANT POOLS, COUNTED FROM DISK THIS RUN (not remembered, not planned):")
     # Measured, not asserted.  The 2026-09-29 file said "18 variants" in a comment and in a
@@ -1873,8 +1992,9 @@ def preflight():
                ("/".join(str(x) for x in per)) if len(per) == 1 else
                ("unequal: " + ", ".join("%s=%d" % (k, v)
                                         for k, v in sorted(fp["per_group"].items())))))
-        say("        A single MetaSound graph binds ONE of them. The number above is the POOL,")
-        say("        not a per-graph variant count.")
+        say("        A single MetaSound graph binds ONE of them unless it declares variant_waves,")
+        say("        in which case it binds the whole set for its surface through a RandomInt32 +")
+        say("        Trigger Select pair.  The number above is the POOL, not a per-graph count.")
     RESULT["preflight"]["variant_pools"] = pools
     for m in METASOUNDS:
         say("")
@@ -1885,8 +2005,15 @@ def preflight():
                 % (m["surface"],
                    len(pools["Footstep_*"]["members"].get(m["surface"], [])),
                    pools["Footstep_*"]["total"]))
-            say("      waves THIS graph binds = 1, and stage 3 reports the number it actually")
-            say("      set rather than the number available.")
+            if m.get("variant_waves"):
+                say("      THIS graph declares %d variants and builds a RandomInt32 + Trigger "
+                    "Select (%d) chooser over them; stage 3 reports the number the engine"
+                    % (len(m["variant_waves"]), len(m["variant_waves"])))
+                say("      confirmed it wrote, and a count below %d is a FAILURE, not a warning."
+                    % len(m["variant_waves"]))
+            else:
+                say("      waves THIS graph binds = 1, and stage 3 reports the number it actually")
+                say("      set rather than the number available.")
         for line in _wrap(m["note"], 92):
             say("      " + line)
         for d in m["deferred"]:
@@ -2966,7 +3093,7 @@ def _meta_literal_object(subsys, value):
     object pin such as the Wave Player's 'Wave Asset' is settable from Python at all.
     """
     fn, resolved = resolve_method(subsys, "create_object_meta_sound_literal",
-                                  "create_object_metasound_literal")
+                                  "create_object_meta_sound_literal")
     if fn is None:
         return None, "CreateObjectMetaSoundLiteral MISSING on unreal.MetaSoundBuilderSubsystem"
     try:
@@ -2976,6 +3103,40 @@ def _meta_literal_object(subsys, value):
     if not ok or not lit:
         return None, "returned no literal (ok=%r)" % (ok,)
     return lit[0], "ok"
+
+
+def _meta_literal_int(subsys, value):
+    """CreateIntMetaSoundLiteral(int32 Value, FName& DataType) -- :213-214.  (value, status)
+
+    Needed for the RandomInt32 node's "Min" and "Max" pins (MetasoundRandomNode.h:27-28), which
+    are `TInputDataVertex<int32>` and therefore take an int32 literal -- NOT a float one.
+    Passing a float literal to an int32 pin is the sort of thing the engine may coerce or may
+    refuse, and neither outcome is visible in a return value that only says SUCCEEDED, so the
+    dedicated int literal is used and the status string carries the failure.
+
+    ONE python input, same shape as _meta_literal_float: the `FName& DataType` is a non-const
+    reference and is therefore an OUTPUT parameter, absent from the input list (PyUtil.cpp:593-599).
+    Passing it positionally is the arity error documented in _meta_literal_float; the candidate
+    list is the same idea applied to this spelling.
+    """
+    for fname in ("create_int_meta_sound_literal", "create_int_metasound_literal",
+                  "create_integer_meta_sound_literal", "create_int32_meta_sound_literal"):
+        fn, _r = resolve_method(subsys, fname)
+        if fn is None:
+            continue
+        try:
+            lit, ok = _unpack(fn(int(value)))
+        except Exception as exc:
+            warn("unreal.MetaSoundBuilderSubsystem.%s(%r) raised %s: %s"
+                 % (fname, value, type(exc).__name__, exc))
+            continue
+        if ok and lit:
+            return lit[0], "ok"
+        return None, "%s(%r) returned no literal (ok=%r)" % (fname, value, ok)
+    return None, ("CreateIntMetaSoundLiteral MISSING on unreal.MetaSoundBuilderSubsystem "
+                  "(MetasoundBuilderSubsystem.h:213-214) -- the RandomInt32 Min/Max pins cannot "
+                  "be set, so a 6-way chooser is not authorable by this script")
+
 
 
 def _audio_out_pins(builder, node):
@@ -3237,13 +3398,24 @@ def stage3_metasounds():
     say("")
     say("  %d of %d families have a real, connected graph BUILT BY THIS RUN."
         % (len(real), len(METASOUNDS)))
-    say("  waves BOUND per built graph (confirmed writes, not pool sizes):")
+    say("  waves BOUND per built graph (engine-confirmed writes, not pool sizes):")
     for r in real:
-        say("      %-18s waves_bound=%d  of %d available on disk for its surface"
-            % (r["name"], r.get("waves_bound", 0), r.get("waves_available", 1)))
-    say("    A graph binds exactly ONE wave. The variant POOL is printed in stage 0 from a")
-    say("    count of the files on disk; the two numbers are different quantities and are")
-    say("    reported separately so neither can be mistaken for the other.")
+        ch = r.get("chooser") or {}
+        shape = "random-chooser" if ch.get("proved") else "single-wave"
+        say("      %-18s waves_bound=%-3d of %-3d declared  shape=%-14s chooser=%s"
+            % (r["name"], int(r.get("waves_bound", 0)), int(r.get("variant_target", 1)),
+               shape,
+               ("%s + %s + %d x Add(Audio)" % (ch.get("random"), ch.get("select"),
+                                               int(ch.get("sum_nodes", 0))))
+               if ch.get("proved") else "none"))
+        for nm, p in zip(r.get("variant_waves", []) or [],
+                         r.get("variant_wave_paths", []) or []):
+            say("            %-30s %s" % (nm, p))
+    say("    waves_bound counts SetNodeInputDefault calls on a 'Wave Asset' pin that the builder")
+    say("    reported SUCCEEDED for, and nothing else.  A family that declares variant_waves is")
+    say("    checked against that declaration, not against a floor, so a four-of-six graph is a")
+    say("    FAILURE.  The variant POOL is a separate number, counted in stage 0 from the files")
+    say("    on disk; the two are never added together or substituted for one another.")
     # VACUITY GATE.  A family that reports "built" while binding zero waves is a graph that
     # plays silence, and on 2026-09-29 that is precisely what the report called a success.
     # This cannot be waived: it is checked against the counter the builder incremented, not
@@ -3253,6 +3425,47 @@ def stage3_metasounds():
         fail("METASOUND %s reported a built graph with waves_bound=0 -- a graph with no wave "
              "bound plays nothing.  This is the 'looks authored, is not' failure and it is a "
              "FAILURE, not a warning." % ", ".join(silent))
+    # TARGET GATE.  Added 2026-09-30 with the chooser.  The vacuity gate above only catches
+    # waves_bound == 0, which a five-of-six randomiser sails straight through; the failure that
+    # matters now is a partial one.  The target comes from row["variant_target"], which
+    # _variant_wave_names sets from the family's own declaration AFTER cross-checking it against
+    # the pool preflight measured on disk -- it is a number the run derived, not a number typed
+    # into this gate.
+    short = ["%s (bound %d of %d declared)" % (r["name"], int(r.get("waves_bound", 0)),
+                                               int(r.get("variant_target", 0)))
+             for r in real
+             if r.get("variant_target") and int(r.get("waves_bound", 0)) != int(r["variant_target"])]
+    if short:
+        fail("METASOUND %s built fewer waves than it declared.  A partial randomiser is a graph "
+             "that plays some of its variants and silently never plays the rest, which is worse "
+             "than the one-wave graph it replaced because it looks finished.  FAILURE."
+             % ", ".join(short))
+    # CHOOSER GATE.  waves_bound can reach six with no chooser at all -- six players, none of
+    # them fired, would count the same six writes.  So the chooser's own presence is checked,
+    # from the row the builder filled in, and a family that declares variant_waves without a
+    # proved chooser is a FAILURE rather than a footnote.
+    unchoosered = []
+    for r in real:
+        want = r.get("variant_target")
+        if not want:
+            continue
+        ch = r.get("chooser") or {}
+        problems = []
+        if not ch.get("proved"):
+            problems.append("row['chooser'] is missing or not proved")
+        if not ch.get("random"):
+            problems.append("no randomiser node recorded")
+        if not ch.get("select"):
+            problems.append("no chooser/switch node recorded")
+        if int(ch.get("sum_nodes", 0)) != int(want) - 1:
+            problems.append("%d sum nodes, expected %d" % (int(ch.get("sum_nodes", 0)),
+                                                            int(want) - 1))
+        if problems:
+            unchoosered.append("%s: %s" % (r["name"], "; ".join(problems)))
+    if unchoosered:
+        fail("METASOUND chooser not proved -- %s.  waves_bound alone does not prove the graph "
+             "randomises; six players that are never triggered bind six waves and play the same "
+             "one forever." % " | ".join(unchoosered))
     if reused:
         # Reported separately and NOT counted as built.  This script cannot open
         # an existing MetaSound's graph to verify it, and claiming a graph it did
@@ -3473,7 +3686,7 @@ def _one_shot_keyword(fn):
     return ONE_SHOT_KEYWORD_CANDIDATES[0]
 
 
-def _prove_node_present(builder, node):
+def _prove_node_present(builder, node, pins=None):
     """(proved, detail) -- is `node` really in the graph?
 
     THE REPLACEMENT FOR "the handle struct is not None".
@@ -3495,13 +3708,22 @@ def _prove_node_present(builder, node):
 
     So a pin lookup that comes back SUCCEEDED is proof the node is in the document, which is
     exactly the fact the next line (`set_node_input_default` / `connect_nodes`) depends on.
+
+    `pins` exists because the Wave Player's pin names are not universal.  The chooser graph adds
+    a RandomInt32 (MetasoundRandomNode.h:24-28), a Trigger Select (MetasoundTriggerSelectNode.cpp:28-29)
+    and five Add (Audio) nodes (MetasoundMathNodes.cpp:57-58), and probing those for 'Wave Asset'
+    would report every one of them as absent -- a false negative that reads exactly like "the
+    node was not created".  So the caller names the pins that node actually has, and the
+    detail string says which set was used, which is what makes a later drift diagnosable.
     """
     find_in, _ = resolve_method(builder, "find_node_input_by_name", "find_node_input_by_name")
     if find_in is None:
         return False, ("the builder exposes no find_node_input_by_name "
                        "(MetasoundBuilderBase.h), so node presence cannot be verified at all")
+    if pins is None:
+        pins = ("Wave Asset", "In Wave Asset", "WaveAsset")
     tried = []
-    for pin in ("Wave Asset", "In Wave Asset", "WaveAsset"):
+    for pin in pins:
         try:
             h, good = _unpack(find_in(node, pin))
         except Exception as exc:
@@ -3511,7 +3733,416 @@ def _prove_node_present(builder, node):
             return True, "builder found input pin %r on the handle" % (pin,)
         tried.append("%r -> %s" % (pin, good))
     return False, ("no input pin among %s could be found on the handle (%s)"
-                   % (("Wave Asset", "In Wave Asset", "WaveAsset"), "; ".join(tried)))
+                   % (pins, "; ".join(tried)))
+
+
+def _add_node_verified(builder, add_node, ns, name, variant, prove_pins, label, row):
+    """add_node_by_class_name + PROOF the node is really in the graph.  Returns the handle.
+
+    This is the single place a node is created, so the three traps that cost four families on
+    2026-09-29 cannot be re-introduced per call site:
+
+      * FMetaSoundNodeHandle is a USTRUCT (MetasoundBuilderBase.h:67-87) and has NO get_class() --
+        MEASURED 2026-09-29, a UStruct's dir() is assign, cast, copy, export_text,
+        get_editor_property, import_text, set_editor_properties, set_editor_property,
+        static_struct, to_dict, to_tuple.  So a handle is identified BY ITS STRUCT TYPE.
+      * 'SUCCEEDED' is enum value 0 (MetasoundBuilderBase.h:116-121), so a bare truth test on
+        the result is meaningless in BOTH directions.  It is not trusted as proof of success...
+      * ...nor as proof of failure.  A non-null struct is not proof the node exists either, and
+        the handle's own NodeID is a PROTECTED property that cannot be read.  The honest test is
+        FUNCTIONAL: ask the builder for a pin the node really has.  A SUCCEEDED pin lookup is
+        the node's proof of life; anything else raises, because a graph wired to a node that is
+        not in the document plays nothing and looks authored.
+
+    `label` is what the report calls the node; `prove_pins` are pins THIS node is known to have,
+    cited by the caller.
+    """
+    cls_name = _class_name(ns, name, variant)
+    ret = add_node(cls_name)
+    vals, ok = _unpack(ret)
+    node = None
+    for v in vals:
+        if v is None:
+            continue
+        for cand in ("MetaSoundNodeHandle", "MetaSoundBuilderNodeOutputHandle",
+                     "MetaSoundBuilderNodeInputHandle"):
+            cls = getattr(U, cand, None)
+            if cls is not None:
+                try:
+                    if isinstance(v, cls):
+                        node = v
+                        break
+                except Exception:
+                    continue
+        if node is not None:
+            break
+    if node is None:
+        raise GraphError(
+            "add_node_by_class_name({%r, %r, %r}) [%s] returned %r and no element of it is a "
+            "MetaSound node handle by STRUCT TYPE.  A UStruct has no get_class(), which is what "
+            "an earlier version of this test relied on, so the test was false for every handle "
+            "this API can return.  The class name is cited at the call site; if it is right and "
+            "this still fires, the shape of the return has changed."
+            % (ns, name, variant, label, ret))
+    proved, prove_detail = _prove_node_present(builder, node, pins=prove_pins)
+    if not proved:
+        raise GraphError(
+            "add_node_by_class_name({%r, %r, %r}) [%s] returned a MetaSoundNodeHandle (%s) but "
+            "the builder cannot find any of %s on it: %s.  The struct is not proof the node "
+            "exists, and a graph wired to a node that is not there produces an asset that plays "
+            "nothing while the report says it was authored."
+            % (ns, name, variant, label, _obj_name(node), tuple(prove_pins), prove_detail))
+    row["nodes"].append("%s (class {%r,%r,%r}), handle %s, %s"
+                        % (label, ns, name, variant, _obj_name(node), prove_detail))
+    say("      + %-34s %s" % (label, prove_detail))
+    return node
+
+
+def _find_in(builder, find_in, node, candidates, cite, what):
+    """find_node_input_by_name over `candidates`, or raise.  Returns (handle, pin_name).
+
+    A pin-name miss is the failure class that returns NO diagnostic
+    (MetasoundBuilderBase.h:286) and yields an asset that is quietly not wired, so it raises
+    rather than returning None and letting a later stage decide.
+    """
+    for pin in candidates:
+        h, good = _unpack(find_in(node, pin))
+        if good and h:
+            return h[0], pin
+    raise GraphError("no input pin among %s on the %s.  %s" % (list(candidates), what, cite))
+
+
+def _find_out(builder, find_out, node, candidates, cite, what):
+    """find_node_output_by_name over `candidates`, or raise.  Returns (handle, pin_name)."""
+    for pin in candidates:
+        h, good = _unpack(find_out(node, pin))
+        if good and h:
+            return h[0], pin
+    raise GraphError("no output pin among %s on the %s.  %s" % (list(candidates), what, cite))
+
+
+def _must_connect(connect, out_handle, in_handle, description, cite):
+    """connect_nodes, and FAIL unless the engine says it worked.
+
+    Every call in this file's stage 3 goes through here.  The alternative -- returning the flag
+    and letting the caller decide -- is how a graph ends up half-wired with a green report, and
+    the reason this raises is that a refused connect is a silent graph, not a degraded one.
+    """
+    _v, good = _unpack(connect(out_handle, in_handle))
+    say("        connect %-46s %s" % (description, "ok" if good else "*** FAILED ***"))
+    if not good:
+        raise GraphError("connect_nodes(%s) failed.  %s" % (description, cite))
+
+
+def _must_set_default(setdef, in_handle, literal, description, cite):
+    """set_node_input_default, and FAIL unless the engine says it worked.
+
+    The counter this guards is `waves_bound`, and the 2026-09-29 lesson is the reason it is a
+    function and not an inline `if not good:` block: the success counter and the success message
+    used to live INSIDE that block, so the two branches were exactly backwards -- the engine
+    accepting a literal produced nothing, and the engine refusing one produced both the failure
+    line and a "waves_bound=1" line.  The graphs were correct; the verifier was lying.  A false
+    FAIL sends you to re-fix working content, and a false PASS hides a real break, so the check
+    is in the success branch and nowhere else.
+    """
+    _v, good = _unpack(setdef(in_handle, literal))
+    say("        setdefault %-44s %s" % (description, "ok" if good else "*** FAILED ***"))
+    if not good:
+        raise GraphError("set_node_input_default(%s) reported failure.  %s" % (description, cite))
+    return True
+
+
+WAVE_PLAYER_CITE = ("class {UE,'Wave Player',Mono} at MetasoundWavePlayerNode.cpp:147; pins "
+                    "'Play' :26, 'Wave Asset' :28, 'Loop' :31, 'Out Mono' :46")
+RANDOM_INT32_CITE = ("class {UE,'RandomInt32',''} at MetasoundRandomNode.h:300 with the name "
+                     "from :44-47, registered MetasoundRandomNode.cpp:16-17; pins 'Next' 'Reset' "
+                     "'Seed' 'Min' 'Max' at :24-28, out 'On Next' 'On Reset' 'Value' at :30-32; "
+                     "Seed default -1 at :251/:263, Min default 0 at :64-66, Max default 100 at "
+                     ":68-72")
+TRIGGER_SELECT_CITE = ("class {UE,'Trigger Select (6)',''} at MetasoundTriggerSelectNode.cpp:165 "
+                       "+ :170, instantiated at :196; pins 'In' :28 and 'Index' :29, outputs "
+                       "'Out 0'..'Out 5' from 'Out {0}' at :31 formatted 0-based by "
+                       "METASOUND_GET_PARAM_NAME_WITH_INDEX over the loop at :149-152; the "
+                       "range guard is FMath::IsWithin(*IndexInput, 0, NumOutputs) at :106 and "
+                       "FMath::IsWithin is HALF-OPEN, so the last legal index is NumOutputs-1")
+ADD_AUDIO_CITE = ("class {UE,'Add','Audio'} from MetasoundMathNodes.cpp:33 for the macro at "
+                  ":1403, registered :1434; pins 'PrimaryOperand' and 'AdditionalOperands' "
+                  "(FAudioBuffer) and out 'Out' at :787-795.  TWO inputs only -- CreateOperator "
+                  "at :261-263 builds one additional-operand reference and carries the engine's "
+                  "own TODO, so a 6-way sum is a CHAIN of these")
+ONE_CONN_CITE = ("an input vertex takes exactly ONE connection: "
+                 "MetasoundFrontendDocumentBuilder.cpp:1075 logs 'Input already connected' and "
+                 ":1060 returns bSuccess=false, so the six player outputs must be summed rather "
+                 "than all driven at the single audio-out handle")
+
+
+def _variant_wave_names(m, row):
+    """The wave names this family will bind, cross-checked against the pool preflight measured.
+
+    `m["variant_waves"]` is a hardcoded list, and a hardcoded list is a plan, not a measurement.
+    The pool in RESULT["preflight"]["variant_pools"]["Footstep_*"]["members"] is what was
+    actually on disk when preflight walked Content/Audio, so the two are compared and a
+    disagreement is a FAILURE.  Without that check a wave deleted from Content since the list
+    was written would produce a five-variant graph that reported waves_bound=5 and passed a
+    "< 1" style gate.
+
+    Returns the list, or raises GraphError.  Every member is also resolved to a real asset path
+    by the caller, so a name that is on no disk fails there too.
+    """
+    want = list(m.get("variant_waves") or [])
+    if not want:
+        raise GraphError("%s declares no variant_waves" % m["name"])
+    pools = RESULT.get("preflight", {}).get("variant_pools", {}).get("Footstep_*", {})
+    surface = m.get("variant_surface")
+    members = (pools.get("members") or {}).get(surface) or []
+    if members:
+        missing = [w for w in want if w not in members]
+        extra = [w for w in members if w not in want]
+        if missing or extra:
+            raise GraphError(
+                "%s: its variant_waves list and the pool preflight MEASURED on disk disagree for "
+                "surface %r.  In the list but not on disk: %s.  On disk but not in the list: %s.  "
+                "The list is the plan and the pool is the measurement; the plan is not allowed to "
+                "win, so nothing is built."
+                % (m["name"], surface, missing or "none", extra or "none"))
+        say("      variant list cross-checked against the measured pool: %d of %d %s waves "
+            "present, no extras" % (len(want), len(members), surface))
+    else:
+        warn("%s: preflight recorded no numbered variant group for surface %r, so the "
+             "cross-check is SKIPPED and only the per-wave asset existence test will run.  The "
+             "waves_bound target is still %d." % (m["name"], surface, len(want)))
+    row["variant_target"] = len(want)
+    row["variant_waves"] = list(want)
+    return want
+
+
+def _build_variant_graph(subsys, builder, add_node, find_in, find_out, connect, setdef,
+                         on_play, audio_ins, m, waves, eal, row):
+    """The 6-way randomising footstep graph.  Returns a dict of what the engine confirmed.
+
+        On Play ---> RandomInt32.'Next'
+        RandomInt32.'Value' ---> Trigger Select (6).'Index'
+        On Play ---> Trigger Select (6).'In'
+        Trigger Select (6).'Out i' ---> WavePlayer_i.'Play'        for i in 0..5
+        WavePlayer_i.'Wave Asset' = <the i-th wave>              (6 object literals)
+        RandomInt32.'Min' = 0, 'Max' = 5                         (N-1 -- see below)
+        WavePlayer_0 ---> Add0.'PrimaryOperand'
+        WavePlayer_1 ---> Add0.'AdditionalOperands'
+        Add0 ---> Add1.'PrimaryOperand'  ...  Add4 ---> Audio Out
+
+    WHY Max IS N-1 AND NOT N, because the wrong value fails with no symptom at all.
+    Trigger Select only routes an index inside `FMath::IsWithin(*IndexInput, 0, NumOutputs)`
+    (MetasoundTriggerSelectNode.cpp:106) and FMath::IsWithin is HALF-OPEN --
+    `TestValue >= MinValue && TestValue < MaxValue`,
+    Engine/Source/Runtime/Core/Public/Math/UnrealMathUtility.h.  So with six outputs the legal
+    indices are 0..5.  Max=6 -- what "six variants" invites -- yields an index of 6 roughly one
+    time in seven, IsWithin rejects it, no output is triggered, and the footstep is SILENT: no
+    log line, no error, no assert, and the graph looks perfect.  The value is written as
+    len(waves)-1 and printed, and the run refuses to continue if it is not what it printed.
+
+    NOTHING HERE DEGRADES SILENTLY.  Every node add, every pin lookup, every connect and every
+    default set raises GraphError on failure, which stage 3 turns into a FAIL for this family.
+    A partially-wired randomiser is the exact artefact this file exists not to ship: five
+    players, one of which is unreachable, reported as a six-variant graph.
+    """
+    n = len(waves)
+    say("")
+    say("      CHOOSER GRAPH over %d waves -- topology, with every class name cited:" % n)
+    say("        On Play --> RandomInt32.'Next'        %s" % RANDOM_INT32_CITE)
+    say("        RandomInt32.'Value' --> Trigger Select (6).'Index'")
+    say("        On Play --> Trigger Select (6).'In'   %s" % TRIGGER_SELECT_CITE)
+    say("        Trigger Select (6).'Out i' --> WavePlayer_i.'Play'   %s" % WAVE_PLAYER_CITE)
+    say("        the six 'Out Mono' outputs are SUMMED, not all driven at one input -- %s"
+        % ONE_CONN_CITE)
+    say("        therefore: Add(Audio) x%d, chained pairwise; the last 'Out' goes to Audio Out"
+        % (n - 1))
+    row["chooser"] = {"variants": n, "random": None, "select": None, "sum_nodes": 0,
+                      "proved": False}
+
+    # --- resolve the waves FIRST, so a bad name never leaves a half-built graph behind --------
+    resolved = []
+    for nm in waves:
+        cand = [WAVE_PATHS.get(nm), "/Game/Audio/SFX/" + nm, "/Game/Audio/" + nm]
+        found = None
+        for c in cand:
+            if c and eal.does_asset_exist(c):
+                found = c
+                break
+        if found is None:
+            raise GraphError(
+                "wave asset %r not found for the variant graph.  Tried %s.  The pool preflight "
+                "counted this stem on disk, so this is a Content-path problem, not a missing "
+                "file.  Nothing was added to the builder."
+                % (nm, ", ".join(str(c) for c in cand if c)))
+        asset = eal.load_asset(found)
+        if asset is None:
+            raise GraphError("wave asset %r resolved to %s but would not load."
+                             % (nm, found))
+        resolved.append((nm, found, asset))
+        say("      wave %d/%d  %-28s %s" % (len(resolved), n, nm, found))
+    row["variant_wave_paths"] = [p for (_nm, p, _a) in resolved]
+
+    # --- the randomiser ---------------------------------------------------------------------
+    row["node_handles"] = []
+    rnd = _add_node_verified(
+        builder, add_node, "UE", "RandomInt32", "",
+        prove_pins=("Next", "Reset", "Seed", "Min", "Max"),
+        label="RandomInt32 (random index)", row=row)
+    row["chooser"]["random"] = "RandomInt32"
+    row["node_handles"].append(rnd)
+    rnd_next_in, _p = _find_in(builder, find_in, rnd, ("Next", "In Next", "Trigger Next"),
+                               RANDOM_INT32_CITE, "RandomInt32")
+    rnd_value_out, _p = _find_out(builder, find_out, rnd, ("Value", "Out Value", "Out"),
+                                  RANDOM_INT32_CITE, "RandomInt32")
+    min_in, _p = _find_in(builder, find_in, rnd, ("Min", "In Min", "Minimum"),
+                          RANDOM_INT32_CITE, "RandomInt32")
+    max_in, _p = _find_in(builder, find_in, rnd, ("Max", "In Max", "Maximum"),
+                          RANDOM_INT32_CITE, "RandomInt32")
+    lit_min, st_min = _meta_literal_int(subsys, 0)
+    if lit_min is None:
+        raise GraphError("could not build an int32 literal for RandomInt32.'Min': %s" % st_min)
+    lit_max, st_max = _meta_literal_int(subsys, n - 1)
+    if lit_max is None:
+        raise GraphError("could not build an int32 literal for RandomInt32.'Max': %s" % st_max)
+    _must_set_default(setdef, min_in, lit_min, "RandomInt32.'Min' = 0", RANDOM_INT32_CITE)
+    _must_set_default(setdef, max_in, lit_max, "RandomInt32.'Max' = %d" % (n - 1),
+                      RANDOM_INT32_CITE + " -- Max is N-1 because IsWithin is half-open; Max=N "
+                                         "would silently drop 1 trigger in N+1")
+    say("        RandomInt32.'Seed' left at its class default -1 (MetasoundRandomNode.h:251), "
+        "which is the documented 'use a random seed' value (:26)")
+
+    # --- the chooser -------------------------------------------------------------------------
+    sel_name = "Trigger Select (%d)" % n
+    sel = _add_node_verified(
+        builder, add_node, "UE", sel_name, "",
+        prove_pins=("In", "Index"),
+        label="%s (chooser)" % sel_name, row=row)
+    row["chooser"]["select"] = sel_name
+    row["node_handles"].append(sel)
+    sel_in, _p = _find_in(builder, find_in, sel, ("In", "In Trigger", "Trigger"),
+                          TRIGGER_SELECT_CITE, sel_name)
+    sel_index_in, _p = _find_in(builder, find_in, sel, ("Index", "In Index", "Select Index"),
+                                TRIGGER_SELECT_CITE, sel_name)
+    sel_outs = []
+    for i in range(n):
+        pin = "Out %d" % i
+        h, good = _unpack(find_out(sel, pin))
+        if not (good and h):
+            raise GraphError(
+                "the chooser %s has no output pin %r.  It is declared as 'Out {0}' at "
+                "MetasoundTriggerSelectNode.cpp:31 and formatted 0-based by "
+                "METASOUND_GET_PARAM_NAME_WITH_INDEX over `for (i = 0; i < NumOutputs; ++i)` at "
+                ":149-152, so the pins must be 'Out 0' .. 'Out %d'.  The node was added, so this "
+                "is a pin-naming drift and the graph is NOT written." % (sel_name, pin, n - 1))
+        sel_outs.append((pin, h[0]))
+        say("        chooser output %-8s resolved" % pin)
+
+    # --- one Wave Player per wave, each fired by exactly one chooser output --------------------
+    players = []
+    bound = 0
+    for i, (nm, path, asset) in enumerate(resolved):
+        wp = _add_node_verified(
+            builder, add_node, "UE", "Wave Player", "Mono",
+            prove_pins=("Wave Asset", "In Wave Asset", "WaveAsset"),
+            label="Wave Player %d (%s)" % (i, nm), row=row)
+        row["node_handles"].append(wp)
+        wave_in, _p = _find_in(builder, find_in, wp, ("Wave Asset", "In Wave Asset", "WaveAsset"),
+                               WAVE_PLAYER_CITE, "Wave Player %d" % i)
+        play_in, _p = _find_in(builder, find_in, wp, ("Play", "On Play", "In Play", "Trigger"),
+                               WAVE_PLAYER_CITE, "Wave Player %d" % i)
+        mono_out, _p = _find_out(builder, find_out, wp, ("Out Mono", "Out", "Audio Out",
+                                                         "Out Left"),
+                                 WAVE_PLAYER_CITE, "Wave Player %d" % i)
+        lit, lit_status = _meta_literal_object(subsys, asset)
+        if lit is None:
+            raise GraphError(
+                "CreateObjectMetaSoundLiteral returned no literal for wave %d/%d (%s): %s.  A "
+                "graph with a player and no wave on its 'Wave Asset' pin is a graph that plays "
+                "silence, and it is NOT written in that state."
+                % (i + 1, n, nm, lit_status))
+        # waves_bound is incremented in the SUCCESS branch only.  See _must_set_default: the
+        # 2026-09-29 version of this counter lived inside the failure branch and the run
+        # reported four failures for four successes.
+        _must_set_default(setdef, wave_in, lit,
+                          "Wave Player %d.'Wave Asset' = %s" % (i, nm), WAVE_PLAYER_CITE)
+        bound += 1
+        if m["loop"]:
+            loop_in, _p = _find_in(builder, find_in, wp, ("Loop", "In Loop", "Loop Enabled"),
+                                   WAVE_PLAYER_CITE, "Wave Player %d" % i)
+            blit, _bst = _meta_literal_float(subsys, bool(m["loop"]))
+            if blit is not None:
+                _must_set_default(setdef, loop_in, blit,
+                                  "Wave Player %d.'Loop' = %s" % (i, m["loop"]), WAVE_PLAYER_CITE)
+        players.append((wp, mono_out, play_in, nm))
+
+    # --- the trigger wiring, in the order that makes the data flow readable --------------------
+    if on_play is None:
+        raise GraphError(
+            "the On Play handle is not among CreateSourceBuilder's returns, so there is nothing "
+            "to trigger the chooser with.  A graph whose randomiser is never triggered produces "
+            "the same index forever, which is a stutter, not a randomiser.  NOT written.")
+    _must_connect(connect, on_play, rnd_next_in,
+                  "On Play -> RandomInt32.'Next'",
+                  "the node is trigger-driven (MetasoundRandomNode.h:24); without this it emits "
+                  "no new Value")
+    _must_connect(connect, rnd_value_out, sel_index_in,
+                  "RandomInt32.'Value' -> %s.'Index'" % sel_name, TRIGGER_SELECT_CITE)
+    _must_connect(connect, on_play, sel_in,
+                  "On Play -> %s.'In'" % sel_name, TRIGGER_SELECT_CITE)
+    for i, (pin, handle) in enumerate(sel_outs):
+        _wp, _mono, play_in, nm = players[i]
+        _must_connect(connect, handle, play_in, "%s.'%s' -> Wave Player %d.'Play'" % (sel_name, pin, i),
+                      "index %d must reach exactly one player, or the other five waves are dead"
+                      % i)
+
+    # --- the pairwise audio sum ----------------------------------------------------------------
+    # n players, n-1 Add (Audio) nodes.  Add_k.'PrimaryOperand' takes the running total and
+    # Add_k.'AdditionalOperands' takes the next player, so Add_{n-2}.'Out' is the only thing
+    # that reaches the graph's audio out.
+    if not audio_ins:
+        raise GraphError("CreateSourceBuilder returned no audio-out input handle; there is "
+                         "nothing to connect the summed output to.")
+    running = players[0][1]
+    for k in range(1, n):
+        adder = _add_node_verified(
+            builder, add_node, "UE", "Add", "Audio",
+            prove_pins=("PrimaryOperand", "AdditionalOperands"),
+            label="Add (Audio) %d of %d" % (k, n - 1), row=row)
+        row["chooser"]["sum_nodes"] += 1
+        row["node_handles"].append(adder)
+        prim_in, _p = _find_in(builder, find_in, adder,
+                               ("PrimaryOperand", "Primary Operand", "In PrimaryOperand"),
+                               ADD_AUDIO_CITE, "Add (Audio) %d" % k)
+        addl_in, _p = _find_in(builder, find_in, adder,
+                               ("AdditionalOperands", "Additional Operands",
+                                "In AdditionalOperands"),
+                               ADD_AUDIO_CITE, "Add (Audio) %d" % k)
+        adder_out, _p = _find_out(builder, find_out, adder, ("Out", "Out Audio"),
+                                  ADD_AUDIO_CITE, "Add (Audio) %d" % k)
+        _must_connect(connect, running, prim_in,
+                      ("Wave Player 0.'Out Mono'" if k == 1 else "Add (Audio) %d.'Out'" % (k - 1))
+                      + " -> Add (Audio) %d.'PrimaryOperand'" % k, ADD_AUDIO_CITE)
+        _must_connect(connect, players[k][1], addl_in,
+                      "Wave Player %d.'Out Mono' -> Add (Audio) %d.'AdditionalOperands'" % (k, k),
+                      ADD_AUDIO_CITE)
+        running = adder_out
+    _must_connect(connect, running, audio_ins[0],
+                  "Add (Audio) %d.'Out' -> Audio Out" % (n - 2), ONE_CONN_CITE)
+
+    # --- the only counter that means anything, and it is checked against the plan -------------
+    row["waves_bound"] = bound
+    row["chooser"]["proved"] = True
+    if bound != n:
+        raise GraphError("internal: waves_bound=%d after %d confirmed Wave Asset writes.  The "
+                         "counter and the writes have diverged, which is the 2026-09-29 verifier "
+                         "bug in a new place; nothing is trusted from here."
+                         % (bound, n))
+    say("")
+    say("      chooser graph COMPLETE: %d/%d waves bound; %d trigger connects (On Play -> "
+        "RandomInt32, Value -> Index, On Play -> In, and %d selector -> Play) plus %d sum "
+        "connects and %d defaults, every one confirmed by the builder."
+        % (bound, n, 3 + n, n, 2 * (n - 1) + 1, n + 2))
+    return row["chooser"]
 
 
 def _build_one_metasound(subsys, create_src, m, wave, row, wave_path):
@@ -3660,11 +4291,55 @@ def _build_one_metasound(subsys, create_src, m, wave, row, wave_path):
                           out_result=str(result_enum))
     row["nodes"].append("On Play (root trigger, created by CreateSourceBuilder)")
 
-    # --- the Wave Player ------------------------------------------------------------------
-    cls_name = _class_name("UE", "Wave Player", "Mono")
+    # --- builder methods, resolved ONCE for both graph shapes ---------------------------------
+    # They used to be resolved in two places: AddNodeByClassName just above the first Wave
+    # Player, and Find/Connect/SetDefault just below it.  The multi-wave chooser path needs all
+    # five, so they are resolved together here and the two shapes share them.
+    #
+    # THE LINE NUMBERS BELOW WERE RE-DERIVED FROM THE PLUGIN SOURCE on 2026-09-30, and the
+    # older numbers in this file were NOT wrong -- they point one line higher, at the UFUNCTION
+    # attribute macro rather than at the signature below it:
+    #   Engine/Plugins/Runtime/Metasound/Source/MetasoundEngine/Public/MetasoundBuilderBase.h
+    #     :178 UFUNCTION( ... Add MetaSound Node By ClassName ...)   :179 AddNodeByClassName(...)
+    #     :196 UFUNCTION( ... )                                      :197 ConnectNodes(...)
+    #     :285 / :286 FindNodeInputByName        :297 / :298 FindNodeOutputByName
+    #     :511 / :512 SetNodeInputDefault
+    # Both halves are recorded because a reader checking one and not the other should be able
+    # to tell which one the file meant.  This path IS on this machine; the earlier claim that
+    # MetaSound was absent rested on Engine/Source/Runtime/MetaSoundEngine, which does not
+    # exist because MetaSound is a plugin, not a Runtime module.  See item 8a and the METASOUNDS
+    # block comment.
     add_node, an = resolve_method(builder, "add_node_by_class_name", "add_node_by_class_name")
     if add_node is None:
-        raise MissingAPI("add_node_by_class_name (MetasoundBuilderBase.h:178)")
+        raise MissingAPI("add_node_by_class_name (MetasoundBuilderBase.h:179)")
+    find_in, _r1 = resolve_method(builder, "find_node_input_by_name", "find_node_input_by_name")
+    find_out, _r2 = resolve_method(builder, "find_node_output_by_name",
+                                  "find_node_output_by_name")
+    connect, _r3 = resolve_method(builder, "connect_nodes", "connect_nodes")
+    setdef, _r4 = resolve_method(builder, "set_node_input_default", "set_node_input_default")
+    for _nm, _fn in (("find_node_input_by_name", find_in),
+                     ("find_node_output_by_name", find_out),
+                     ("connect_nodes", connect),
+                     ("set_node_input_default", setdef)):
+        if _fn is None:
+            raise MissingAPI("%s (MetasoundBuilderBase.h:197/:286/:298/:512)" % _nm)
+
+    # --- the graph shape, chosen by the family's own declaration --------------------------------
+    if m.get("variant_waves"):
+        # The randomising multi-wave graph.  It resolves its waves, adds its nodes and wires
+        # its edges itself, and it RAISES on any refusal -- so a variant graph is either
+        # complete or not written.  There is deliberately no "wired what it could and carried
+        # on" path: a five-player randomiser reporting waves_bound=5, with a green run, is the
+        # exact artefact this file exists not to ship.  The single-wave code below is not
+        # reached and is not a fallback.
+        want = _variant_wave_names(m, row)
+        row["graph_shape"] = "random-chooser"
+        _build_variant_graph(subsys, builder, add_node, find_in, find_out, connect, setdef,
+                             on_play, audio_ins, m, want, _library(), row)
+        return _finalise_metasound(builder, m, row, saved, row.get("node_handles"))
+
+    # --- the Wave Player, single-wave shape ---------------------------------------------------
+    cls_name = _class_name("UE", "Wave Player", "Mono")
     ret = add_node(cls_name)
     vals, ok = _unpack(ret)
     # THE 2026-09-29 BUG, and it cost all four MetaSound families.
@@ -3731,15 +4406,10 @@ def _build_one_metasound(subsys, create_src, m, wave, row, wave_path):
                         % (_obj_name(node), prove_detail))
     say("      handle %s accepted; %s" % (_obj_name(node), prove_detail))
 
-    find_in, _ = resolve_method(builder, "find_node_input_by_name", "find_node_input_by_name")
-    find_out, _ = resolve_method(builder, "find_node_output_by_name",
-                                 "find_node_output_by_name")
-    connect, _ = resolve_method(builder, "connect_nodes", "connect_nodes")
-    setdef, _ = resolve_method(builder, "set_node_input_default", "set_node_input_default")
-    for nm, fn in (("find_node_input_by_name", find_in), ("find_node_output_by_name", find_out),
-                   ("connect_nodes", connect), ("set_node_input_default", setdef)):
-        if fn is None:
-            raise MissingAPI("%s (MetasoundBuilderBase.h:196/:285/:297/:511)" % nm)
+    # find_in / find_out / connect / setdef were resolved above, before the graph-shape branch,
+    # so the multi-wave chooser can use them too.  The duplicate resolution that used to sit
+    # here is removed; re-resolving a name that is already known to exist is the kind of
+    # second answer that can disagree with the first.
 
     # --- pin names, discovered not assumed -------------------------------------------------
     wave_in = None
@@ -3895,20 +4565,52 @@ def _build_one_metasound(subsys, create_src, m, wave, row, wave_path):
         raise GraphError("CreateSourceBuilder returned no audio-out input handle; there is "
                          "nothing to connect the Wave Player to.")
 
-    # --- confirm the node is really in the document before writing anything -----------------
+    # --- confirm the nodes are really in the document, then write it out -----------------------
+    return _finalise_metasound(builder, m, row, saved, [node])
+
+
+def _finalise_metasound(builder, m, row, saved, handles):
+    """Shared tail of both graph shapes: prove every added node is in the document, BuildToAsset,
+    save, and report.  `handles` is every node handle the graph added.
+
+    Extracted on 2026-09-30 so the multi-wave chooser path and the single-wave path finish
+    through ONE write-out.  Two copies of a BuildToAsset call would be two places for the
+    name-collision and non-null-asset checks to drift apart, and that check is the only thing
+    standing between a failed build and a half-written .uasset on disk.
+
+    contains_node is now checked over the WHOLE handle list rather than one node.  On a
+    thirteen-node graph, proving that node 0 exists says nothing about the twelve after it, and
+    a graph whose RandomInt32 is missing is a graph that plays the same footstep forever.
+    """
+    handles = [h for h in (handles or []) if h is not None]
     contains, _ = resolve_method(builder, "contains_node", "contains_node")
-    if contains is not None:
-        try:
-            present = bool(contains(node))
-        except Exception:
-            present = None
-        if present is False:
-            raise GraphError("contains_node() says the Wave Player is NOT in the document "
-                             "after AddNodeByClassName. Refusing to save an empty asset.")
+    if contains is not None and handles:
+        absent = []
+        unreadable = 0
+        for h in handles:
+            try:
+                present = bool(contains(h))
+            except Exception:
+                present = None
+            if present is None:
+                unreadable += 1
+            elif present is False:
+                absent.append(_obj_name(h))
+        if absent:
+            raise GraphError(
+                "contains_node() says %d of the %d node(s) added to this graph are NOT in the "
+                "document: %s.  Refusing to save a graph that is not the one that was built."
+                % (len(absent), len(handles), ", ".join(absent)))
         row["nodes_confirmed"] = True
+        say("      contains_node(): all %d added node(s) present in the document%s."
+            % (len(handles),
+               "" if not unreadable else " (%d could not be read)" % unreadable))
+    elif not handles:
+        raise GraphError("no node handle was produced for this graph, so there is nothing to "
+                         "confirm and nothing to write.")
 
     # --- write it out ------------------------------------------------------------------------
-    # The pre-existing-asset gate is at the TOP of this function, before any
+    # The pre-existing-asset gate is at the TOP of _build_one_metasound, before any
     # builder is created; see the comment there.  Reaching here means the target
     # name was free, so BuildToAsset is safe to call.
     #
@@ -3960,8 +4662,15 @@ def _build_one_metasound(subsys, create_src, m, wave, row, wave_path):
     save_asset(asset)
     row["reused"] = False
     say("      BUILT and saved: %s" % saved)
-    say("      graph: On Play -> Wave Player(%s) -> %s"
-        % (row.get("pins", {}).get("wave_asset"), row.get("pins", {}).get("audio_out")))
+    if row.get("chooser", {}).get("proved"):
+        c = row["chooser"]
+        say("      graph: On Play -> RandomInt32.%d/%d -> %s -> %d x Wave Player -> %d x Add "
+            "(Audio) -> Audio Out; waves_bound=%d"
+            % (c["variants"], c["variants"], c["select"], c["variants"], c["sum_nodes"],
+               row.get("waves_bound", 0)))
+    else:
+        say("      graph: On Play -> Wave Player(%s) -> %s"
+            % (row.get("pins", {}).get("wave_asset"), row.get("pins", {}).get("audio_out")))
     for d in m["deferred"]:
         for line in _wrap("next: " + d, 88):
             say("      " + line)

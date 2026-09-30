@@ -1,0 +1,101 @@
+The gate I set was wrong, the lane was right, and both halves of that are worth keeping.
+
+I MEASURED 66 MISSING MESHES. THEY WERE NEVER MISSING.
+======================================================
+I reported that L_FactoryNight references 112 StaticMesh names and 66 do not
+exist on disk, and I built a cleanup brief around deleting 32 orphans. A lane
+opened the level in the editor, found 157 StaticMeshActors with 0 missing a mesh
+and 0 failing to load, and refused to execute the deletion. I checked it rather
+than overruling it, and the lane is correct on both counts.
+
+The package is uncompressed - magic 0x9E2A83C1 - so a byte scan is a valid
+instrument, which is the only reason the question was worth asking at all. The
+scan shows the two populations are in different places:
+
+  SM_FacAAA_Barrel_02   offset    6158   inside the name table   -> a REFERENCE
+  SM_Ceiling_00         offset 280758   inline data, past 11524  -> an ACTOR LABEL
+
+A mesh reference is an FObjectProperty import, not a label string. I had
+scraped every SM_-shaped string in the package and called the labels broken
+references. The 66 were the greybox roster exactly - 12 machines, 25 ducts -
+matching the roster in the art pass itself. The same regex returns 27 on Tower,
+which is the "27 referenced" figure I had quoted as correct in the same brief.
+I was reading a number I had already accepted as proof that a different number
+was fine.
+
+The second error was worse and it was mine alone. I tested each mesh file with
+$_.Name, which carries the .uasset extension, against map text that stores names
+WITHOUT it. Nothing could ever match, so 32 referenced meshes reported as 32
+orphans. The corrected test, on BaseName:
+
+  SM_FacAAA_*  total 30   referenced 30   ORPHANS 0
+
+Had the cleanup run on my numbers, it would have deleted 30 meshes that 30
+actors depend on and manufactured exactly the 30 invisible props I was claiming
+to fix. A destructive instruction built on an instrument I never calibrated is
+worse than no instruction, and the lane's refusal is the only reason this commit
+is not that.
+
+WHAT WAS ACTUALLY BROKEN, AND IS NOW FIXED
+==========================================
+The real holes were in the script's failure handling, and they are the same
+species as every silent no-op this project has logged:
+
+  art_pass_factory.py:812  a failed save_asset was a WARNING. The map and the
+      meshes save separately, so a mesh could fail to persist while the level
+      saved fine and every downstream assertion - which all read COUNTS - passed.
+      This is the mechanism that could have produced a phantom level, and it is
+      exactly why the counts were not evidence.
+  art_pass_factory.py:1147 _spawn set a mesh from an UNCHECKED load, so a failed
+      load left an actor with no mesh and no error.
+  no existence gate existed at all.
+
+New stage_verify_placed() runs BEFORE the save and asserts the referenced mesh
+exists on disk, which is the check that was missing from this project the whole
+time. The self-test still passes in both directions and --dry is still green.
+
+Deleted 2 genuine orphans. 32 -> 30, and all 30 are referenced.
+
+PARK: 68 DEAD ASSETS REMOVED, 6 LIVE ONES RESCUED FIRST
+======================================================
+Content/Art/Park held nine _tmp_PH_* directories - timestamp-suffixed temp
+import folders, ~68 assets, from the park run earlier today. The pre-check
+passed, so the deletion was authorised - and then the lane found the check was
+INCOMPLETE: 4 live park mesh assets were imported INTO those temp dirs and are
+referenced by the 70 placed park actors.
+
+Cause: art_pass_park.py:1113 and :1179 rename only the FIRST mesh of a
+multi-mesh FBX, so siblings stayed behind in the temp folder. 6 assets were
+moved to /Game/Art/Park first (17 -> 23 meshes), then all 9 dirs were deleted.
+Park re-verified afterwards: 70 AAA_* actors, 0 missing references. A passing
+pre-check was not treated as the last word.
+
+A 10th temp dir was found and deliberately NOT deleted, because it was not
+byte-identical and guessing was the wrong move. Left in place, recorded.
+
+WHERE THE LEVELS ACTUALLY STAND
+===============================
+  L_ParkNight     70 AAA_* actors, 23 meshes, nav volume + threat intact
+  L_FactoryNight  104 AAA_* actors, 30 meshes, floor repointed to real
+                  M_Concrete002/M_MetalPlates006, nav volume + threat intact
+  L_TowerNight    45 Tower_* actors, 27 mesh references / 0 missing
+  L_HomeDawn      asset pass; M_Home_Curtain_PLACEHOLDER gone, T_Fabric031_*
+                  referenced 3x
+  BP_Threat.uasset  SHA256 109DEDAC..C4D3D, byte-identical to HEAD throughout
+
+Scale judged ON SCREEN, not from a number: the 200 L drum measures 88.0 cm
+against its 88 cm spec, and in fv_03_scale the cart spans about one 1 m grid
+cell. The earlier 100x claim would have made these 88-metre drums.
+
+Still open, stated rather than buried: MATERIAL shading could not be set (no
+view-mode tool in the MCP surface, viewmode returns False), so every frame is
+Lit and the material READ is unverified - the scale and render reads stand, the
+material appearance does not. Factory GAP 2 open: CaptureComponent absent,
+ReflectionCapture exposed, spawn_actor_from_class returned None on all 3
+routes. Floor tiles too finely, recorded not fixed. No Brush in the class
+census, against the docs.
+
+The lesson, recorded because it has now happened twice in one session: both the
+100x scale claim and this orphan count arrived in MY brief as measurements and
+were wrong. Numbers lifted from a report are claims. A gate must be calibrated
+against a known-good case before it is used to authorise a deletion.
