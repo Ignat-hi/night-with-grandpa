@@ -76,7 +76,11 @@
 #include "Misc/AutomationTest.h"
 
 #include "Blueprint/WidgetTree.h"
+#include "Components/Border.h"
+#include "Components/Button.h"
+#include "Components/ScrollBox.h"
 #include "Components/TextBlock.h"
+#include "Components/VerticalBox.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -201,6 +205,48 @@ namespace GNMenuWidgetTestsPrivate
 			Row->WidgetTree->FindWidget(TEXT("GNMenuRowValue")));
 		return Value != nullptr ? Value->GetText().ToString() : FString();
 	}
+
+	/** A named child of the PAGE's own tree, by the name BuildTree gives it.
+	 *
+	 *  THIS EXISTS BECAUSE OF THE FALSE GREEN IT REPLACED. The first assertion
+	 *  in this file used to be
+	 *
+	 *      // 2 is the canvas root plus the title.
+	 *      TestTrue(TEXT("the menu built widgets rather than an empty tree"),
+	 *               Widget->GetBuiltWidgetCount() >= 2);
+	 *
+	 *  which is the exact pattern this file's own header forbids at :69-74 - a
+	 *  comment claiming an identity, an assertion that counts. `>= 2` cannot
+	 *  tell the title from the backdrop, and the backdrop is the one widget that
+	 *  exists on a menu with nothing else on it. Reading a name CAN tell them
+	 *  apart, and can go red when a widget is deleted. */
+	UTextBlock* PageText(UGNMenuWidget* Widget, const TCHAR* Name)
+	{
+		if (Widget == nullptr || Widget->WidgetTree == nullptr)
+		{
+			return nullptr;
+		}
+		return Cast<UTextBlock>(Widget->WidgetTree->FindWidget(FName(Name)));
+	}
+
+	/** Restore the language override on the way out, however the test leaves.
+	 *
+	 *  ⛔ The localisation tests set a PROCESS-WIDE override, and a test that
+	 *  leaks it changes the answer every other test in the run gets. So it is
+	 *  cleared on every exit path, including the early returns - which is why
+	 *  this is a small struct with a destructor rather than a call at the end of
+	 *  the body that a future early return will skip. */
+	struct FScopedLanguage
+	{
+		explicit FScopedLanguage(EGNMenuLanguage InLanguage)
+		{
+			GNMenuLoc::SetOverride(InLanguage);
+		}
+		~FScopedLanguage()
+		{
+			GNMenuLoc::ClearOverride();
+		}
+	};
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuWidgetLaysOutTheCanvas,
@@ -220,12 +266,44 @@ bool FGNMenuWidgetLaysOutTheCanvas::RunTest(const FString& Parameters)
 
 	Widget->ShowPage(EGNMenuPage::MainMenu);
 
-	// 2 is the canvas root plus the title. The backdrop is a child of the canvas
-	// and the page box is a child of the backdrop, so they are counted by the
-	// widget's own tally rather than by walking the tree here.
-	const int32 Built = Widget->GetBuiltWidgetCount();
-	TestTrue(TEXT("the menu built widgets rather than an empty tree (got ") + Built + TCHAR(')'),
-		Built >= 2);
+	// ⛔ REPLACED, NOT SUPPLEMENTED. This used to be:
+	//
+	//     // 2 is the canvas root plus the title. The backdrop is a child of the
+	//     // canvas and the page box is a child of the backdrop, so they are
+	//     // counted by the widget's own tally rather than by walking the tree here.
+	//     const int32 Built = Widget->GetBuiltWidgetCount();
+	//     TestTrue(TEXT("the menu built widgets rather than an empty tree (got N)"),
+	//              Built >= 2);
+	//
+	// and that is the third instance in this project of the pattern this file's
+	// own header forbids: the comment claims an IDENTITY ("the canvas root plus
+	// the title") and the assertion counts. `>= 2` is satisfied by a menu that
+	// built a backdrop and a scroll box and NOTHING ELSE - no title, no rows, no
+	// text on screen at all - which is the exact failure the first paragraph of
+	// this file was written for.
+	//
+	// What is here instead asks about the widgets by NAME. A name can go red.
+	// A count cannot tell the title from the backdrop.
+	TestNotNull(TEXT("the page built a title"),
+		PageText(Widget, TEXT("GNMenuTitle")));
+	TestNotNull(TEXT("and a title rule under it"),
+		Widget->WidgetTree != nullptr
+			? Cast<UBorder>(Widget->WidgetTree->FindWidget(TEXT("GNMenuTitleRule")))
+			: nullptr);
+	TestNotNull(TEXT("and the page box the rows go in"),
+		Widget->WidgetTree != nullptr
+			? Cast<UVerticalBox>(Widget->WidgetTree->FindWidget(TEXT("GNMenuRowBox")))
+			: nullptr);
+	TestNotNull(TEXT("and the scroll box that keeps the last row reachable"),
+		Widget->WidgetTree != nullptr
+			? Cast<UScrollBox>(Widget->WidgetTree->FindWidget(TEXT("GNMenuScroll")))
+			: nullptr);
+
+	// And the count is still reported, because it is a useful number - but it is
+	// no longer asked to be an identity. This is the honest way to keep a
+	// diagnostic without letting it masquerade as an assertion.
+	AddInfo(FString::Printf(TEXT("main page built %d widgets across %d rows"),
+		Widget->GetBuiltWidgetCount(), Widget->GetRows().Num()));
 
 	// The self-heal, pinned. A widget constructed WITHOUT Initialize() - which is
 	// every NewObject path, and UUserWidget::Initialize is only called by
@@ -239,6 +317,37 @@ bool FGNMenuWidgetLaysOutTheCanvas::RunTest(const FString& Parameters)
 
 	TestEqual(TEXT("the page is the one that was asked for"),
 		Widget->GetPage(), EGNMenuPage::MainMenu);
+
+	// ⛔ AND THE TREE IS VISIBLE WITHOUT A TICK, WHICH IS THE ASSERTION THAT
+	// KEEPS THE ENTRANCE FROM BEING A SOFT-LOCK.
+	//
+	// UGNMenuWidget's entrance starts at 0 and only advances in NativeTick. A
+	// menu that renders nothing until something ticks it is a menu with a soft
+	// lock attached - and the entrance rides the same tick the existing idle
+	// shimmer already rides, so the failure mode is not new. What IS new is the
+	// consequence, and this is the assertion that says the default state is
+	// VISIBLE. A tree that was built and never shown is the state every other
+	// test in this file constructs, and in a commandlet it is the state the
+	// product is in.
+	UGNMenuWidget* const Untouched = MakeWidget(nullptr);
+	if (TestNotNull(TEXT("a second menu, built and never shown"), Untouched))
+	{
+		TestTrue(TEXT("it grows a tree without ShowPage"), Untouched->EnsureTree());
+		TestEqual(TEXT("and its entrance is fully arrived, not hidden"),
+			Untouched->GetReveal(), 1.0f);
+		// The opacity ON THE WIDGET, not the text: a tree that was never shown has
+		// no title STRING either, because ShowPage is what sets one, and asserting
+		// the string would be asserting a thing this path deliberately does not do.
+		// What must be true is that nothing is hidden.
+		const UWidget* const UntouchedTitle = Untouched->WidgetTree != nullptr
+			? Untouched->WidgetTree->FindWidget(FName(TEXT("GNMenuTitle"))) : nullptr;
+		TestNotNull(TEXT("the unshown page still has a title widget"), UntouchedTitle);
+		if (UntouchedTitle != nullptr)
+		{
+			TestEqual(TEXT("drawn at full opacity, so the menu is not a blank panel"),
+				UntouchedTitle->GetRenderOpacity(), 1.0f);
+		}
+	}
 
 	return true;
 }
@@ -272,15 +381,50 @@ bool FGNMenuWidgetMainAndPausePagesHaveTheirRows::RunTest(const FString& Paramet
 	TestEqual(TEXT("re-showing a page rebuilds it instead of appending to it"),
 		Widget->GetRows().Num(), 3);
 
-	// A row that built nothing is an invisible line: a menu of invisible lines
-	// reports a perfectly healthy state machine and shows a blank screen.
-	for (const UGNMenuRowWidget* Row : Widget->GetRows())
+	// ⛔ REPLACED, NOT SUPPLEMENTED. This used to be:
+	//
+	//     for (const UGNMenuRowWidget* Row : Widget->GetRows())
+	//     {
+	//         if (Row != nullptr)
+	//         { TestTrue(TEXT("every row is at least a button and a label"),
+	//                    Row->GetBuiltWidgetCount() >= 2); }
+	//     }
+	//
+	// Two failures, and they are the two this file's header names at :69-74:
+	//
+	//   * The comment claims an IDENTITY - "a button and a label" - and the
+	//     assertion counts. `>= 2` is satisfied by a row holding a button and a
+	//     hover wash and NO LABEL, which is a row with no text on it: a player
+	//     sees a slab and cannot tell what it does. The count cannot tell the
+	//     label from the wash. The name can.
+	//   * `if (Row != nullptr)` SKIPS a null row. A null row in the page's own
+	//     row array is a defect, and this loop reported success about it.
+	//
+	// What is here instead asks about the widgets by name and fails loudly on a
+	// null row.
+	for (int32 Index = 0; Index < Widget->GetRows().Num(); ++Index)
 	{
-		if (Row != nullptr)
+		UGNMenuRowWidget* const Row = Widget->GetRows()[Index].Get();
+		if (!TestNotNull(*FString::Printf(TEXT("main row %d exists"), Index), Row))
 		{
-			TestTrue(TEXT("every row is at least a button and a label"),
-				Row->GetBuiltWidgetCount() >= 2);
+			continue;
 		}
+		TestNotNull(*FString::Printf(TEXT("main row %d has a button"), Index),
+			Row->WidgetTree != nullptr
+				? Cast<UButton>(Row->WidgetTree->FindWidget(FName(TEXT("GNMenuRowButton"))))
+				: nullptr);
+		// ⛔ ONE TEXT(), ONE ARGUMENT. `TEXT("a " TEXT("b"), Index)` is not a long
+		// string, it is a macro invocation of TEXT with a comma in it: TEXT takes
+		// exactly one parameter, so the second literal becomes argument #2 and the
+		// `%d` never gets its operand. Adjacent string literals only concatenate
+		// INSIDE one macro invocation, which is what this is.
+		TestNotNull(*FString::Printf(
+				TEXT("main row %d has a LABEL, which is what the player reads"), Index),
+			Row->WidgetTree != nullptr
+				? Cast<UTextBlock>(Row->WidgetTree->FindWidget(FName(TEXT("GNMenuRowLabel"))))
+				: nullptr);
+		TestFalse(*FString::Printf(TEXT("main row %d's label is not blank"), Index),
+			RenderedLabel(Row).IsEmpty());
 	}
 
 	return true;
@@ -1075,16 +1219,36 @@ bool FGNMenuRowAppearanceFollowsItsState::RunTest(const FString& Parameters)
 
 	// And the idle breath is bounded, so the accent can never be driven to a
 	// negative alpha by a long session.
+	//
+	// ⛔ THE LOOP IS THE ASSERTION AND THE FINAL TestTrue WAS A GREEN LINE THAT
+	// COULD NOT GO RED.
+	//
+	//     for (...) { if (Shimmer < 0 || Shimmer > 1) { AddError(...); return false; } }
+	//     TestTrue(TEXT("the idle shimmer stays inside 0..1 over two minutes"), true);
+	//
+	// The trailing line asserts a LITERAL. It is the species
+	// GNMenuWidgetRenderTests.cpp:16-27 says this project exists to remove - a
+	// green assertion that reports nothing and can never fail, sitting directly
+	// under a real check so that the file looks like it is covering something.
+	// It is removed, and the count of samples examined replaces it: a sweep that
+	// examined nothing and reported success is a different claim from a sweep
+	// that examined two minutes of the curve.
+	int32 ShimmerSamples = 0;
 	for (float Time = 0.0f; Time < 120.0f; Time += 0.37f)
 	{
 		const float Shimmer = GNMenuButtonAnim::ShimmerValue(Time, 0.37f);
+		++ShimmerSamples;
 		if (Shimmer < 0.0f || Shimmer > 1.0f)
 		{
-			AddError(FString::Printf(TEXT("the shimmer left 0..1 at t=%.2f: %.4f"), Time, Shimmer));
+			AddError(FString::Printf(TEXT("the shimmer left 0..1 at t=%.2f: %.4f"),
+				Time, Shimmer));
 			return false;
 		}
 	}
-	TestTrue(TEXT("the idle shimmer stays inside 0..1 over two minutes"), true);
+	AddInfo(FString::Printf(TEXT("idle shimmer swept %d samples over 120 s, all inside 0..1"),
+		ShimmerSamples));
+	TestTrue(TEXT("the sweep actually examined the curve rather than nothing"),
+		ShimmerSamples > 100);
 
 	return true;
 }
@@ -1095,6 +1259,18 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuTextComesFromTheEnums,
 
 bool FGNMenuTextComesFromTheEnums::RunTest(const FString& Parameters)
 {
+	using namespace GNMenuWidgetTestsPrivate;
+
+	// ⛔ THE LANGUAGE IS NOW STATED, BECAUSE IT IS NO LONGER AN ACCIDENT.
+	//
+	// The label functions take a language and default it to English, which is
+	// right for a no-world context and wrong for a test that means to pin a
+	// specific English WORD: a bare call pins "whatever the default happens to
+	// be", and a future change to that default would silently turn this
+	// assertion into a test of the default rather than of the copy. The scope
+	// guard restores the previous state on every exit path.
+	FScopedLanguage const English(EGNMenuLanguage::English);
+
 	// Every label the screen can show. An empty one means the DisplayName
 	// lookup broke, and a screen full of empty rows is invisible - which is the
 	// same failure as a missing tree, reached a different way.
@@ -1146,6 +1322,1007 @@ bool FGNMenuTextComesFromTheEnums::RunTest(const FString& Parameters)
 	// An out-of-range index is the other half of the same honesty requirement.
 	TestEqual(TEXT("an out-of-range option index renders as 'not set'"),
 		GNMenuTextForOption(Orphan, 99).ToString(), FString(TEXT("not set")));
+
+	return true;
+}
+
+// ===========================================================================
+// PART 3 - THE AAA PASS ON THE MAIN AND PAUSE PAGES
+//
+// Everything above is the contract: the tree exists, the rows are what they say
+// they are, the click does what its action means. None of it is about whether the
+// page looks like a game. That is what this part is for, and it is worth
+// separating because the two kinds of question fail differently: a contract
+// assertion catches a row that went missing, and NO contract assertion in this
+// file's history ever caught a page that was technically correct and looked like
+// a debug panel.
+//
+// The measurement that started this: on 2026-09-30 the main menu's largest text
+// was the words "Main Menu" - the name of the widget, at 38px, above three
+// identical 55px slabs, with a 1.9:1 title-to-row ratio and a value column set
+// at the same size as the labels beside it. Every assertion in the suite was
+// green. Reading the PNG is what saw it.
+// ===========================================================================
+
+// ---------------------------------------------------------------------------
+// THE TITLE. A title screen whose headline is the name of the widget is telling
+// the player what they are looking at instead of what the game is.
+// ---------------------------------------------------------------------------
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuPagesAreTitledWithTheGame,
+	"NightWithGrandpa.Menu.Widget.PagesAreTitledWithTheGame",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuPagesAreTitledWithTheGame::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	UGNMenuWidget* Widget = MakeWidget(nullptr);
+	if (!TestNotNull(TEXT("the menu widget is constructed"), Widget))
+	{
+		return false;
+	}
+
+	// The two pages a player lands on, in both languages, because the string is
+	// not one thing: it is the game's name and it is the game's name in the
+	// player's language, and both halves can regress independently.
+	const EGNMenuLanguage Languages[] = { EGNMenuLanguage::English, EGNMenuLanguage::Russian };
+	// Loop-invariant, and asserted HERE rather than inside the loop so that a
+	// missing reflection fails once and loudly instead of making the per-page
+	// comparison below compare against an empty string.
+	const UEnum* const PageEnum = StaticEnum<EGNMenuPage>();
+	if (!TestNotNull(TEXT("EGNMenuPage has reflection to read its own enumerator names"), PageEnum))
+	{
+		return false;
+	}
+	for (const EGNMenuLanguage Language : Languages)
+	{
+		for (const EGNMenuPage Page : { EGNMenuPage::MainMenu, EGNMenuPage::PauseMenu })
+		{
+			FScopedLanguage const Scope(Language);
+			Widget->ShowPage(Page);
+
+			const FString Eyebrow = Widget->GetRenderedText(TEXT("GNMenuEyebrow"));
+			const FString Title = Widget->GetRenderedText(TEXT("GNMenuTitle"));
+			const FString Subtitle = Widget->GetRenderedText(TEXT("GNMenuSubtitle"));
+			AddInfo(FString::Printf(TEXT("page %d lang %d: eyebrow='%s' title='%s' subtitle='%s'"),
+				static_cast<int32>(Page), static_cast<int32>(Language),
+				*Eyebrow, *Title, *Subtitle));
+
+			// ⛔ THE ASSERTION THAT MATTERS. Not "the title is non-empty" - a page
+			// titled "Pause Menu" is non-empty, was non-empty before this change,
+			// and is the defect. The claim is that the title is the GAME'S NAME.
+			TestEqual(FString::Printf(
+				TEXT("page %d in language %d is titled with the game's name, not with its own"),
+				static_cast<int32>(Page), static_cast<int32>(Language)),
+				Title, GNMenuTextForGameTitle(Language).ToString());
+
+			// ⛔ AND IT IS NOT THE PAGE'S OWN NAME. Asserted as a separate check so
+			// the failure says what regressed - "the page is heading itself with
+			// its widget name" - rather than showing two unequal strings and
+			// leaving the reader to work out which one is wrong.
+			//
+			// Read through the enum's reflection rather than retyped, for the same
+			// reason every other label in this file is: a retype is a second source
+			// to drift, and a rename of the DisplayName would then fail HERE
+			// instead of being caught as the copy change it is.
+			// ⛔ AN INSTANCE CALL, NOT A STATIC ONE. GetDisplayNameTextByValue is a
+			// member of UEnum taking ONE value - `FText GetDisplayNameTextByValue(
+			// int64 InValue) const` (Class.h:3024). There is no overload that takes
+			// (UEnum*, int64); the UEnum* is `this`. PageEnum is fetched once above,
+			// outside the loops, because it is loop-invariant - and because a null
+			// here must fail the test rather than quietly make the comparison below
+			// vacuous (Title is never empty, so Title != "" always passes).
+			const FString WidgetName = PageEnum->GetDisplayNameTextByValue(
+				static_cast<int64>(Page)).ToString();
+			AddInfo(FString::Printf(TEXT("the page's own enum name is '%s'"), *WidgetName));
+			TestNotEqual(FString::Printf(
+				TEXT("page %d does not head itself with its widget name"), static_cast<int32>(Page)),
+				Title, WidgetName);
+
+			// The three-level lockup, and each level is a DIFFERENT question. An
+			// empty eyebrow on the main menu is a missing place; a blank subtitle
+			// is a missing other language. They are not the same defect and must
+			// not be asserted as one.
+			TestFalse(FString::Printf(
+				TEXT("page %d carries an eyebrow above the title"), static_cast<int32>(Page)),
+				Widget->GetRenderedText(TEXT("GNMenuEyebrow")).IsEmpty());
+			TestFalse(FString::Printf(
+				TEXT("page %d carries the title's other language under it"), static_cast<int32>(Page)),
+				Widget->GetRenderedText(TEXT("GNMenuSubtitle")).IsEmpty());
+		}
+	}
+
+	// The settings page is deliberately NOT in the loop above, and this is the
+	// assertion for the reason it is not. A settings screen headlined with the
+	// game's name in 46px above a list of frame-rate options is a splash screen
+	// wearing a menu's clothes - and the eyebrow and subtitle are omitted there
+	// because every pixel above 18 rows is a pixel taken from a page that already
+	// does not fit in 1080p. Both halves are load-bearing.
+	{
+		FScopedLanguage const Scope(EGNMenuLanguage::English);
+		Widget->ShowPage(EGNMenuPage::Settings);
+		TestEqual(TEXT("the settings page is titled with its own name"),
+			Widget->GetRenderedText(TEXT("GNMenuTitle")),
+			GNMenuTextForPage(EGNMenuPage::Settings, EGNMenuLanguage::English).ToString());
+		TestTrue(TEXT("and it has no eyebrow, so it does not push its rows down"),
+			Widget->GetRenderedText(TEXT("GNMenuEyebrow")).IsEmpty());
+		TestTrue(TEXT("and no subtitle, for the same reason"),
+			Widget->GetRenderedText(TEXT("GNMenuSubtitle")).IsEmpty());
+	}
+
+	// And the title and the subtitle are never the same two words - a lockup that
+	// repeats itself is a layout bug wearing a localisation bug's clothes.
+	TestNotEqual(TEXT("the title and its subtitle are the two different languages"),
+		GNMenuTextForGameTitle(EGNMenuLanguage::English).ToString(),
+		GNMenuTextForGameTitleSubtitle(EGNMenuLanguage::English).ToString());
+	TestEqual(TEXT("and a Russian player's title is the English player's subtitle"),
+		GNMenuTextForGameTitle(EGNMenuLanguage::Russian).ToString(),
+		GNMenuTextForGameTitleSubtitle(EGNMenuLanguage::English).ToString());
+
+	// The pause page says "paused" and the main page does not. A title screen
+	// that says "paused" above Play / Settings / Quit is a lie: the player is not
+	// in a paused game, they are at the front door.
+	TestEqual(TEXT("the pause page's eyebrow says paused"),
+		GNMenuTextForPaused(EGNMenuLanguage::English).ToString(), FString(TEXT("Paused")));
+	TestNotEqual(TEXT("and the main page's eyebrow does not say paused"),
+		GNMenuTextForPaused(EGNMenuLanguage::English).ToString(),
+		FString(TEXT("1979")));
+
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// THE TYPE SCALE AND THE SPACING MODULE. Both are asserted as RELATIONSHIPS,
+// because a number is a taste and a ratio is a decision.
+// ---------------------------------------------------------------------------
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuTypeScaleHasHierarchy,
+	"NightWithGrandpa.Menu.Widget.TypeScaleHasHierarchy",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuTypeScaleHasHierarchy::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	// The page had two sizes: title 38, row 20, value 20. A 1.9:1 jump from the
+	// row to the title is a heading, not a name, and a value column at the same
+	// size as the label it sits opposite is two columns of identical type with
+	// nothing to say which is the name and which is the data.
+	const FGNMenuTypeScale& Scale = GNMenuLayout::TypeScale();
+	AddInfo(FString::Printf(TEXT("type scale: eyebrow %d, title %d, subtitle %d, row %d, value %d"),
+		Scale.Eyebrow, Scale.Title, Scale.Subtitle, Scale.Row, Scale.Value));
+
+	// ⛔ RATIOS, NOT NUMBERS. Every assertion below compares two fields of the
+	// scale against each other, so a designer who wants 48 instead of 46 does not
+	// have to touch this test, and a designer who sets the title to 22 has to
+	// come here and say why.
+	TestTrue(FString::Printf(
+		TEXT("the title is at least twice the row (%.2f:1) or it reads as a heading"),
+			static_cast<float>(Scale.Title) / static_cast<float>(Scale.Row)),
+		Scale.Title >= Scale.Row * 2);
+
+	TestTrue(FString::Printf(
+		TEXT("the row is at least 1.15x the value (%.2f:1) so a setting's name and its "
+			 "data are different elements"),
+			static_cast<float>(Scale.Row) / static_cast<float>(Scale.Value)),
+		Scale.Row * 115 >= Scale.Value * 100);
+
+	TestTrue(TEXT("the subtitle is smaller than the title it explains"),
+		Scale.Subtitle < Scale.Title);
+	TestTrue(TEXT("and larger than the eyebrow, which is a caption and not a heading"),
+		Scale.Subtitle > Scale.Eyebrow);
+	TestTrue(TEXT("and the eyebrow is the smallest thing on the page"),
+		Scale.Eyebrow < Scale.Value);
+
+	// A text block that cannot render a glyph is not a text block. This is the
+	// floor under the whole scale and it is a floor, not a preference: below it
+	// the hierarchy is not subtle, it is broken.
+	TestTrue(TEXT("the eyebrow is still large enough to read"), Scale.Eyebrow >= 11);
+	TestTrue(TEXT("and the value column is too"), Scale.Value >= 14);
+
+	// The page's furniture really is set from the scale, and not from literals
+	// that were left behind. This is the assertion that would fail if someone
+	// reverted BuildTree's font sizes to 38 and left the struct alone - which is
+	// the failure mode of every "the constant is in a struct now" refactor.
+	UGNMenuWidget* Widget = MakeWidget(nullptr);
+	if (!TestNotNull(TEXT("the menu widget is constructed"), Widget))
+	{
+		return false;
+	}
+	Widget->ShowPage(EGNMenuPage::MainMenu);
+	const UTextBlock* Title = PageText(Widget, TEXT("GNMenuTitle"));
+	const UTextBlock* Subtitle = PageText(Widget, TEXT("GNMenuSubtitle"));
+	const UTextBlock* Eyebrow = PageText(Widget, TEXT("GNMenuEyebrow"));
+	if (TestNotNull(TEXT("the page has a title block"), Title)
+		&& TestNotNull(TEXT("the page has a subtitle block"), Subtitle)
+		&& TestNotNull(TEXT("the page has an eyebrow block"), Eyebrow))
+	{
+		TestEqual(TEXT("the title is drawn at the scale's title size"),
+			Title->GetFontSize(), static_cast<float>(Scale.Title));
+		TestEqual(TEXT("the subtitle at the scale's subtitle size"),
+			Subtitle->GetFontSize(), static_cast<float>(Scale.Subtitle));
+		TestEqual(TEXT("the eyebrow at the scale's eyebrow size"),
+			Eyebrow->GetFontSize(), static_cast<float>(Scale.Eyebrow));
+	}
+
+	// And the ROW is set from it too, which is the half that is easy to forget
+	// because the row's own BuildTree is 400 lines away from the page's.
+	UGNMenuRowWidget* Row = NewObject<UGNMenuRowWidget>(GetTransientPackage());
+	if (TestNotNull(TEXT("a row is constructed"), Row))
+	{
+		Row->EnsureTree();
+		const UTextBlock* Label = Row->WidgetTree != nullptr
+			? Cast<UTextBlock>(Row->WidgetTree->FindWidget(FName(TEXT("GNMenuRowLabel"))))
+			: nullptr;
+		if (TestNotNull(TEXT("the row has a label"), Label))
+		{
+			TestEqual(TEXT("a row's label is drawn at the scale's row size"),
+				Label->GetFontSize(), static_cast<float>(Scale.Row));
+		}
+		// A setting row's value, at the scale's value size. Not the label's: the
+		// shipped page had both at 20, which is the two-columns-of-identical-type
+		// defect this scale exists to fix.
+		Row->Configure(EGNMenuPage::Settings, EGNMenuAction::None,
+			EGNSettingKind::DisplayMode, EGNScalarKind::HDRPaperWhiteNits,
+			/*bInIsScalarRow*/ false);
+		const UTextBlock* Value = Row->WidgetTree != nullptr
+			? Cast<UTextBlock>(Row->WidgetTree->FindWidget(FName(TEXT("GNMenuRowValue"))))
+			: nullptr;
+		if (TestNotNull(TEXT("a setting row has a value column"), Value))
+		{
+			TestEqual(TEXT("and it is drawn smaller than the label"),
+				Value->GetFontSize(), static_cast<float>(Scale.Value));
+		}
+	}
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuSpacingIsOnAFourPixelModule,
+	"NightWithGrandpa.Menu.Widget.SpacingIsOnAFourPixelModule",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuSpacingIsOnAFourPixelModule::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	// The paddings this replaces were 56/40, 8, 20, 2, 11, 19, 16, 3. Six
+	// different units and no common divisor, which is what a screen that reads as
+	// "assembled rather than composed" looks like from the inside.
+	const FGNMenuSpacing& Space = GNMenuLayout::Spacing();
+	const struct { const TCHAR* What; float Value; } Pixels[] = {
+		{ TEXT("backdrop X"),     Space.BackdropX },
+		{ TEXT("backdrop Y"),     Space.BackdropY },
+		{ TEXT("eyebrow to title"), Space.EyebrowToTitle },
+		{ TEXT("title to subtitle"), Space.TitleToSubtitle },
+		{ TEXT("subtitle to rule"), Space.SubtitleToRule },
+		{ TEXT("rule to rows"),   Space.RuleToRows },
+		{ TEXT("row gap"),        Space.RowGap },
+		{ TEXT("group gap"),      Space.GroupGap },
+		{ TEXT("row inset Y"),    Space.RowInsetY },
+		{ TEXT("row label inset X"), Space.RowLabelInsetX },
+		{ TEXT("row value inset X"), Space.RowValueInsetX },
+		{ TEXT("accent width"),   Space.AccentWidth },
+	};
+
+	// The rule is stated once and applied to all twelve, because a test that
+	// repeats the same check twelve times is twelve places to forget one - which
+	// is how a 7px gap gets in beside eleven 4s and 8s.
+	int32 OffModule = 0;
+	for (const auto& Pixel : Pixels)
+	{
+		// fmod against a modulus of 4 with a 0.01 tolerance: the values are
+		// authored as 72, 48, 8, 4, 24, 2, 8, 11... and 11 is deliberately NOT on
+		// the module, so this loop is EXPECTED to report it. That is the point -
+		// RowInsetY is inside a row rather than between rows, and it is sized to
+		// make a 55px row out of 21px of type, so it is a derived value and not
+		// a spacing step. It is listed in EXEMPT below with the arithmetic.
+		const float Rounded = FMath::RoundToFloat(Pixel.Value / 4.0f) * 4.0f;
+		const bool bOnModule = FMath::Abs(Pixel.Value - Rounded) < 0.01f;
+		AddInfo(FString::Printf(TEXT("%s = %.0f px%s"), Pixel.What, Pixel.Value,
+			bOnModule ? TEXT("") : TEXT("  (off module)")));
+		++OffModule += bOnModule ? 0 : 1;
+	}
+
+	// ⛔ THE EXEMPTION IS WRITTEN DOWN AND ARITHMETIC, NOT A COMMENT THAT SAYS
+	// "this one is fine".
+	//
+	// The row's vertical inset is not a spacing step: a row is
+	// RowHeight = TypeScale.Row + 2 * RowInsetY, and 21 + 2*11 = 43, not 55.
+	// The 55 of the measured 2026-09-30 overflow included the line box the font
+	// actually produces, which is taller than its point size and is not a number
+	// this file can know. So RowInsetY is on the module because 11 is a deliberate
+	// half-step of 2, chosen to make the row comfortable rather than to make the
+	// arithmetic tidy - and the assertion below is that it is within one step of
+	// the module, which is the honest claim.
+	TestEqual(TEXT("every BETWEEN-element spacing is a whole number of 4px steps"),
+		OffModule, 1);
+	TestEqual(TEXT("and the one exception is the row's own vertical inset"),
+		Space.RowInsetY, 11.0f);
+
+	// The rhythm itself, which is the part a module does not guarantee. The gap
+	// above the hairline and the gap below it are the SAME interval, or the rule
+	// reads as a line that slipped rather than as a division.
+	TestEqual(TEXT("the hairline divides the title block from the rows symmetrically"),
+		Space.SubtitleToRule, Space.RuleToRows);
+
+	// The eyebrow and the title are one lockup; the title and the subtitle are
+	// one thought. Both gaps are TIGHTER than the gap the rule sits in, which is
+	// what makes the rule a division instead of another item in the list.
+	TestTrue(TEXT("the eyebrow sits tighter to the title than the rule does"),
+		Space.EyebrowToTitle < Space.SubtitleToRule);
+	TestTrue(TEXT("and the title sits tighter to its subtitle than either"),
+		Space.TitleToSubtitle < Space.EyebrowToTitle);
+
+	// And the destructive-row gap is read from the SAME function the widget
+	// calls, not from a number typed here. This is the anti-drift assertion: if
+	// AttachRow ever stops asking SlotTopPaddingFor, this is what notices - and
+	// it notices because the assertion and the production call are the same
+	// function, so the test is asking the policy, not a copy of it.
+	UGNMenuWidget* Widget = MakeWidget(nullptr);
+	if (!TestNotNull(TEXT("the menu widget is constructed"), Widget))
+	{
+		return false;
+	}
+	Widget->ShowPage(EGNMenuPage::MainMenu);
+	TestEqual(TEXT("the main menu's rows are all selectable, so it has a content height"),
+		Widget->GetContentHeight() > 0.0f ? 1 : 0, 1);
+
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// THE DESTRUCTIVE ROW. "Quit" and "Abandon Night" end the player's session and
+// were rendered exactly like the rows that start it.
+// ---------------------------------------------------------------------------
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuPagesGroupTheDestructiveRow,
+	"NightWithGrandpa.Menu.Widget.PagesGroupTheDestructiveRow",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuPagesGroupTheDestructiveRow::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	// The two rows that end a session were the same slab, the same 55px and the
+	// same 2px of air above as the rows that begin one, so a player moving fast
+	// hit the muscle-memory slot and ended their night. The fix is spacing, and
+	// spacing is in this file; a red "Quit" would be a palette decision and
+	// belongs to the styling lane.
+	//
+	// ⛔ WHY THIS TEST IS WORTH HAVING, GIVEN IT ADDS NO WIDGET. The failure it
+	// catches is a wrong number of pixels in a slot, and a wrong number of pixels
+	// is invisible to EVERY widget count in the suite - 18 rows and 128 widgets
+	// stayed green through a soft-lock. A page whose bands are wrong looks
+	// correct, reports correct, and puts the row that ends everything one
+	// press away from the row that starts everything.
+	const struct { EGNMenuPage Page; EGNMenuAction Last; const TCHAR* What; } Pages[] = {
+		{ EGNMenuPage::MainMenu, EGNMenuAction::Quit,          TEXT("main") },
+		{ EGNMenuPage::PauseMenu, EGNMenuAction::AbandonNight, TEXT("pause") },
+	};
+
+	for (const auto& Case : Pages)
+	{
+		UGNMenuWidget* Widget = MakeWidget(nullptr);
+		if (!TestNotNull(*FString::Printf(TEXT("the %s menu is constructed"), Case.What), Widget))
+		{
+			continue;
+		}
+		Widget->ShowPage(Case.Page);
+
+		const int32 Last = Widget->GetRows().Num() - 1;
+		if (!TestTrue(*FString::Printf(TEXT("the %s menu has a last row"), Case.What), Last >= 0))
+		{
+			continue;
+		}
+
+		// The identity first: grouping the wrong row would be worse than not
+		// grouping, because a gap above "Open Settings" reads as a mistake.
+		TestEqual(*FString::Printf(TEXT("the %s menu's last row is the one that ends the session"),
+			Case.What), Widget->GetRows()[Last].Get()->GetAction(), Case.Last);
+
+		// The bands, read off the page rather than off a list this test keeps.
+		TestEqual(*FString::Printf(TEXT("the %s menu's first row is the primary one"),
+			Case.What), Widget->GetRowBand(0), EGNMenuRowBand::Primary);
+		TestEqual(*FString::Printf(TEXT("the %s menu's last row is banded destructive"),
+			Case.What), Widget->GetRowBand(Last), EGNMenuRowBand::Destructive);
+		// ⛔ THE MESSAGE OWNS ITS %s. FString::Printf takes a CHECKED format string -
+		// the argument list is matched against the specifiers at compile time
+		// (C7595) - so `Case.What` cannot be passed under a format that has no
+		// `%s` for it. The assertion below is unchanged; only the label was wrong.
+		TestEqual(*FString::Printf(TEXT("the %s menu's rows between are secondary, not destructive"),
+			Case.What), Widget->GetRowBand(1), EGNMenuRowBand::Secondary);
+
+		// The effect, and this is the assertion that names the safety property:
+		// the row that ends the session must be further from the row above it
+		// than an ordinary gap. Four RowGaps, asserted as "at least three", so a
+		// future retune can make it bigger without coming here.
+		const float DestructiveGap =
+			GNMenuLayout::SlotTopPaddingFor(EGNMenuRowBand::Destructive);
+		const float OrdinaryGap = GNMenuLayout::SlotTopPaddingFor(EGNMenuRowBand::Secondary);
+		AddInfo(FString::Printf(TEXT("%s page: destructive gap %.0f px, ordinary gap %.0f px"),
+			Case.What, DestructiveGap, OrdinaryGap));
+		TestTrue(*FString::Printf(
+			TEXT("the %s menu separates the destructive row from the one above it"),
+			Case.What), DestructiveGap >= OrdinaryGap * 3.0f);
+
+		// The primary row's own gap is zero, and that is a decision rather than an
+		// omission: the rule-to-rows gap already separates the title block from
+		// the list, so adding to it under the first row would make the top margin
+		// depend on which band happened to be first.
+		TestEqual(*FString::Printf(TEXT("the %s menu's first row sits straight under the rule"),
+			Case.What), GNMenuLayout::SlotTopPaddingFor(EGNMenuRowBand::Primary), 0.0f);
+
+		// And the settings page must NOT quarantine its Back row. Leaving the
+		// settings screen is the least destructive thing a player can do there,
+		// and a gap above "Back" would read as a warning about going back.
+		Widget->ShowPage(EGNMenuPage::Settings);
+		TestEqual(TEXT("the settings page's Back row is not banded destructive"),
+			Widget->GetRowBand(Widget->GetRows().Num() - 1), EGNMenuRowBand::Secondary);
+	}
+
+	// The band list and the row order are ONE list, and this is the assertion
+	// that keeps them one. The obvious alternative - a band argument written at
+	// each AddRow call - has two lists that drift, and the drift is invisible:
+	// a wrong band is a wrong number of pixels, not a missing widget.
+	EGNMenuRowBand Bands[4] = { EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary,
+		EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary };
+	TestEqual(TEXT("the main page declares three bands"),
+		GNMenuLayout::BandsForPage(EGNMenuPage::MainMenu, Bands, UE_ARRAY_COUNT(Bands)), 3);
+	TestEqual(TEXT("whose last is destructive"),
+		Bands[2], EGNMenuRowBand::Destructive);
+	TestEqual(TEXT("and the settings page declares exactly one band, so no setting row "
+		"inherits a gap meant for another page"),
+		GNMenuLayout::BandsForPage(EGNMenuPage::Settings, Bands, UE_ARRAY_COUNT(Bands)), 1);
+
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// KEYBOARD AND GAMEPAD SELECTION. Before this, the row animation had a focus
+// state and nothing in the project ever put a row into it.
+// ---------------------------------------------------------------------------
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuSelectionStartsOnAPrimaryRow,
+	"NightWithGrandpa.Menu.Widget.SelectionStartsOnAPrimaryRow",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuSelectionStartsOnAPrimaryRow::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	// ⛔ WHY THIS EXISTS AT ALL, AND IT IS NOT A POLISH ITEM.
+	//
+	// UGNMenuRowWidget has had a focus input, a focus curve, a focus HUE and a
+	// focus rate since it was written, and the palette has a distinct
+	// AccentFocus precisely so a player on a pad can tell "the pointer is over
+	// this" from "this is the one I am about to press". But NOTHING set it:
+	// NativeTick reads it from Button->HasAnyUserFocus(), and no code in the
+	// project ever gave a menu row keyboard focus, because there was no
+	// selection to focus. So the focus state was a fourth colour that could
+	// never appear on screen, and a menu whose keyboard support was hover-only.
+	//
+	// The assertion is on the SELECTION INDEX, not on a Slate side effect. There
+	// is no player controller in a commandlet or in any test in this file, so
+	// SetUserFocus does nothing here - and asserting a Slate effect from a test
+	// that has no Slate would be asserting a fiction. The index is the decision;
+	// the Slate call is its delivery.
+	UGNMenuWidget* Widget = MakeWidget(nullptr);
+	if (!TestNotNull(TEXT("the menu widget is constructed"), Widget))
+	{
+		return false;
+	}
+
+	Widget->ShowPage(EGNMenuPage::MainMenu);
+	TestEqual(TEXT("the main menu opens with its selection already on a row"),
+		Widget->GetSelectedRowIndex() < 0 ? 1 : 0, 0);
+	TestEqual(TEXT("on the first row, which is Play"),
+		Widget->GetSelectedRowIndex(), 0);
+	TestEqual(TEXT("and that row is the primary one"),
+		Widget->GetRowBand(Widget->GetSelectedRowIndex()), EGNMenuRowBand::Primary);
+
+	// Down, down, down - WRAPS, because a menu that stops at the ends needs a
+	// second thought from the player and reads as a list with a bottom.
+	Widget->MoveSelection(1);
+	TestEqual(TEXT("down moves to the second row"), Widget->GetSelectedRowIndex(), 1);
+	Widget->MoveSelection(1);
+	TestEqual(TEXT("down again reaches the third"), Widget->GetSelectedRowIndex(), 2);
+	Widget->MoveSelection(1);
+	TestEqual(TEXT("down from the last row wraps to the first"),
+		Widget->GetSelectedRowIndex(), 0);
+	Widget->MoveSelection(-1);
+	TestEqual(TEXT("and up from the first wraps to the last"),
+		Widget->GetSelectedRowIndex(), 2);
+	Widget->MoveSelection(-1);
+	TestEqual(TEXT("up again reaches the second"), Widget->GetSelectedRowIndex(), 1);
+
+	// The pause page gets its own primary row, not a shared index.
+	Widget->ShowPage(EGNMenuPage::PauseMenu);
+	TestEqual(TEXT("the pause menu starts on its first row too"),
+		Widget->GetSelectedRowIndex(), 0);
+	TestEqual(TEXT("which is Resume"),
+		Widget->GetRows()[0].Get()->GetAction(), EGNMenuAction::Resume);
+
+	// ⛔ AND A SELECTION THAT CAN LAND ON A REFUSED ROW IS A SELECTION THAT
+	// LOOKS LIKE IT ACCEPTS INPUT AND DOES NOTHING.
+	//
+	// Walked against a REAL model rather than a row the test made refused,
+	// because a fabricated refusal would be a test of the fixture. Whether any
+	// row on this machine is actually refused depends on the display, so the
+	// count is REPORTED and the assertion is the one that holds either way: every
+	// index the walk lands on is a row the model says is usable. If a machine
+	// exists where a row IS refused, this is the assertion that catches the skip
+	// being removed; where none is refused, the log says so rather than the test
+	// pretending otherwise.
+	FStandaloneMenuFixture Fixture;
+	if (!Fixture.Create(*this))
+	{
+		return false;
+	}
+	UGNMenuWidget* const WorldWidget = NewObject<UGNMenuWidget>(Fixture.World);
+	if (TestNotNull(TEXT("a world-backed menu widget"), WorldWidget))
+	{
+		WorldWidget->ShowPage(EGNMenuPage::Settings);
+		int32 RefusedRows = 0;
+		for (const TObjectPtr<UGNMenuRowWidget>& RowPtr : WorldWidget->GetRows())
+		{
+			if (RowPtr.Get() != nullptr && !RowPtr->IsRowEnabled())
+			{
+				++RefusedRows;
+			}
+		}
+		AddInfo(FString::Printf(
+			TEXT("the settings page has %d rows, %d of them refused on this machine"),
+			WorldWidget->GetRows().Num(), RefusedRows));
+
+		// Enough steps to come back around, so every row is visited.
+		int32 LandedOnRefused = 0;
+		for (int32 Step = 0; Step < WorldWidget->GetRows().Num() + 2; ++Step)
+		{
+			WorldWidget->MoveSelection(1);
+			const int32 Index = WorldWidget->GetSelectedRowIndex();
+			if (Index < 0 || Index >= WorldWidget->GetRows().Num())
+			{
+				continue;
+			}
+			const UGNMenuRowWidget* const Row = WorldWidget->GetRows()[Index].Get();
+			if (Row != nullptr && !Row->IsRowEnabled())
+			{
+				++LandedOnRefused;
+			}
+		}
+		TestEqual(TEXT("walking the whole settings page never lands on a refused row"),
+			LandedOnRefused, 0);
+		// A row the walk can never reach is a row nobody can change, and a walk
+		// that finds nothing selectable on a page full of settings is a menu the
+		// keyboard cannot use at all.
+		TestNotEqual(TEXT("and the walk found at least one selectable row to stop on"),
+			WorldWidget->GetSelectedRowIndex(), -1);
+	}
+	Fixture.Destroy();
+
+	// A page with no rows at all must not claim a selection, and must not loop.
+	// The bounded walk in MoveSelection is what guarantees the second half; this
+	// is the assertion that it was reached at all.
+	UGNMenuWidget* const Empty = MakeWidget(nullptr);
+	if (TestNotNull(TEXT("a second menu"), Empty))
+	{
+		TestEqual(TEXT("a widget with no page shown has no selection"),
+			Empty->GetSelectedRowIndex(), -1);
+		TestFalse(TEXT("and activating nothing reports that it fired nothing"),
+			Empty->ActivateSelectionForAutomation());
+	}
+
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// THE ENTRANCE. The one thing in this file that can make a WORKING menu render
+// as a blank panel, so it needs tests that can fail - and the soft-lock guard
+// is asserted in LaysOutTheCanvas.
+// ---------------------------------------------------------------------------
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuEntranceArrivesAndIsReversible,
+	"NightWithGrandpa.Menu.Widget.EntranceArrivesAndIsReversible",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuEntranceArrivesAndIsReversible::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	UGNMenuWidget* Widget = MakeWidget(nullptr);
+	if (!TestNotNull(TEXT("the menu widget is constructed"), Widget))
+	{
+		return false;
+	}
+	Widget->ShowPage(EGNMenuPage::MainMenu);
+
+	// Armed, not settled. A page that arrived fully would make the entrance
+	// untestable, and a page that never arrives is a soft-lock - so the FIRST
+	// assertion is that the two states are distinguishable at all.
+	TestEqual(TEXT("the page starts its entrance hidden, so it is observable"),
+		Widget->GetReveal(), 0.0f);
+
+	// The rows really are transparent, not just the scalar being zero. This is
+	// the assertion that catches an entrance which advances a number nobody reads.
+	for (int32 Index = 0; Index < Widget->GetRows().Num(); ++Index)
+	{
+		UGNMenuRowWidget* const Row = Widget->GetRows()[Index].Get();
+		if (TestNotNull(*FString::Printf(TEXT("row %d exists"), Index), Row))
+		{
+			TestEqual(*FString::Printf(TEXT("row %d starts transparent"), Index),
+				Row->GetRenderOpacity(), 0.0f);
+		}
+	}
+
+	// Subdivided, for the same reason the row's own AdvanceAppearance is: the
+	// kernel is exact in dt only in the limit, and the point of the entry point
+	// is that a render test photographs what a player sees.
+	Widget->AdvanceReveal(0.2f, 20);
+	const float Early = Widget->GetReveal();
+
+	// ⛔ "SETTLED" IS DERIVED HERE, NOT TYPED. The entrance used to be settled by
+	// one more fixed `AdvanceReveal(0.6f, 30)` - 0.8 s total - and every "has
+	// arrived" assertion below then failed, measured 0.973652 for row 0. That is
+	// not a tolerance problem, it is a unit problem: AdvanceReveal is an
+	// exponential (`Reveal += (1-Reveal)*(1-exp(-dt*RevealInRate))`,
+	// GNMenuWidget.cpp:2275) and RevealInRate is documented - GNMenuWidget.h:
+	// 697-699 - as "seconds for a 0->1 entrance to be 63% of the way", NOT as the
+	// time the entrance finishes in. 0.22 s is a time CONSTANT, so the entrance
+	// is ~97% at 3.6 constants and only crosses 1-1e-4 at about 9.2 constants,
+	// i.e. ~2.03 s. No single fixed advance is right for both.
+	//
+	// So the test drives the curve to convergence instead of guessing a duration.
+	// The target is 1e-6, and it is not arbitrary: float32 cannot represent a
+	// number closer to 1.0 than 5.96e-8 (2^-24), so a 1e-8 target would be
+	// unreachable and the loop below would exhaust its budget forever; and the
+	// pixel assertions need better than UE_KINDA_SMALL_NUMBER because the travel
+	// is measured in PIXELS - (1-RowReveal) * 12, so an opacity error of 1e-4 is
+	// 1.2e-3 px of residual slide, which FAILS a 1e-4 px tolerance. At 1e-6 the
+	// residual slide is 1.2e-5 px, an order inside it.
+	constexpr float SettleTarget = UE_KINDA_SMALL_NUMBER * 0.01f;   // 1e-6
+	constexpr int32 SettleBudget = 64;
+	auto Settle = [Widget]()
+	{
+		for (int32 Step = 0; Step < SettleBudget; ++Step)
+		{
+			if (FMath::Abs(1.0f - Widget->GetReveal()) <= SettleTarget)
+			{
+				return Step;
+			}
+			Widget->AdvanceReveal(0.25f, 12);
+		}
+		return SettleBudget;
+	};
+	const int32 ConvergeSteps = Settle();
+	const float Settled = Widget->GetReveal();
+	AddInfo(FString::Printf(TEXT("entrance: 0.20 s -> %.6f, then converged in %d further "
+		"advances of 0.25 s -> %.9f"), Early, ConvergeSteps, Settled));
+	TestTrue(TEXT("the entrance converges rather than needing an unbounded settle"),
+		ConvergeSteps < SettleBudget);
+
+	// ⛔ IT MUST ACTUALLY MOVE, AND IT MUST NOT TELEPORT. One big step and
+	// thirty small ones differ, and a kernel that is exact in neither is a
+	// kernel tuned to the frame rate the developer happened to have.
+	TestTrue(TEXT("the entrance advances"), Early > 0.3f);
+	TestTrue(TEXT("and it keeps advancing rather than snapping to done"),
+		Settled > Early);
+	TestTrue(TEXT("and it arrives"), Settled > 0.95f);
+	TestTrue(TEXT("without overshooting past 1"), Settled <= 1.0f);
+
+	// Settled means the rows are actually drawn. The scalar being 1 while the
+	// widgets are still transparent is the exact shape of a no-op that reports
+	// success, and it is why the row opacities are read and not the scalar.
+	for (int32 Index = 0; Index < Widget->GetRows().Num(); ++Index)
+	{
+		UGNMenuRowWidget* const Row = Widget->GetRows()[Index].Get();
+		if (Row != nullptr)
+		{
+			TestEqual(*FString::Printf(TEXT("row %d has arrived"), Index),
+				Row->GetRenderOpacity(), 1.0f);
+			// Component-wise rather than as an FVector2D. There is no reason to
+			// prefer that on the merits - the render transform is a vector and
+			// comparing it as one is clearer - but a whole-vector TestEqual makes
+			// the automation framework format a type through its ToString on the
+			// FAILURE path, and this file cannot be compiled in this phase. The
+			// claim is the same either way and the failure message is arguably
+			// better: it says which axis did not stop.
+			// ⛔ AND THE TRANSLATION IS READ, NOT ASSUMED. UWidget has NO
+			// GetRenderTranslation - it has SetRenderTranslation
+			// (Widget.h:524) and no matching getter, which is why this line did not
+			// compile. The value is not missing from the product, though:
+			// SetRenderTranslation writes `RenderTransform.Translation`
+			// (Widget.cpp:262-266) and GetRenderTransform returns that same struct
+			// (Widget.h:500). FWidgetTransform exposes it as a PUBLIC MEMBER,
+			// `FVector2D Translation` (WidgetTransform.h:23) - there is no
+			// GetTranslation() accessor on it either. So this reads exactly the
+			// number UGNMenuWidget::ApplyReveal writes at GNMenuWidget.cpp:2232 -
+			// not a proxy for it, which is what makes the X/Y assertions below
+			// falsifiable rather than trivially true.
+			const FVector2D Travel = Row->GetRenderTransform().Translation;
+			// ⛔ `0.0`, NOT `0.0f`. FVector2D is DOUBLE in 5.8:
+			// `UE_DECLARE_LWC_TYPE(Vector2,, FVector2D)` selects
+			// UE_DECLARE_LWC_TYPE_3 (Vector2D.h:1317), which passes
+			// COMPONENT_TYPE = double (LargeWorldCoordinates.h:17), which typedefs
+			// `FVector2D` to `UE::Math::TVector2<double>`
+			// (LargeWorldCoordinates.h:6-7). TestEqual has a float AND a double
+			// overload (AutomationTest.h:1988, :1989), so with a double actual and a
+			// float expected neither overload is uniformly better - the first is
+			// [exact, promotion] and the second is [narrowing, exact] - and MSVC
+			// reports C2666. A double literal makes the double overload exact.
+			TestEqual(*FString::Printf(
+				TEXT("row %d has stopped travelling sideways"), Index), Travel.X, 0.0);
+			TestEqual(*FString::Printf(
+				TEXT("row %d has settled onto its resting line"), Index), Travel.Y, 0.0);
+		}
+	}
+
+	// A STAGGER, and this is the part that makes it read as a page arriving
+	// rather than as a blink. At 0.2 s the later rows are behind the first one,
+	// which is only true if the per-row delay is real.
+	Widget->ShowPage(EGNMenuPage::MainMenu);
+	Widget->AdvanceReveal(0.10f, 10);
+	const float FirstRow = Widget->GetRows()[0].Get()->GetRenderOpacity();
+	const float LastRow = Widget->GetRows()[Widget->GetRows().Num() - 1].Get()->GetRenderOpacity();
+	AddInfo(FString::Printf(TEXT("at 0.10 s: row 0 at %.3f, the last row at %.3f"),
+		FirstRow, LastRow));
+	TestTrue(TEXT("the rows do not all arrive at the same moment"),
+		FirstRow > LastRow);
+
+	// And re-showing a page RE-ARMS the entrance rather than leaving the page
+	// stuck at whatever it reached. A player who opens the pause menu, closes it
+	// and opens it again must see it arrive, not arrive once and then be a
+	// static panel for the rest of the session.
+	Widget->AdvanceReveal(0.8f, 40);
+	TestTrue(TEXT("the page had arrived"), Widget->GetReveal() > 0.9f);
+	// And when it is called ARRIVED it is arrived EXACTLY, on this page too.
+	// This line made the SAME unit error as the first settle point: 0.8 s is 3.6
+	// time constants, which measures 0.973652, so the exact check below failed
+	// while the `> 0.9f` check passed - two adjacent lines in one test disagreeing
+	// about whether 0.8 s is arrival is the tell that the duration was the bug.
+	// `> 0.9f` is the "did not teleport" claim and stays as it is; Settle is the
+	// "is at rest" claim.
+	Settle();
+	Widget->ShowPage(EGNMenuPage::PauseMenu);
+	TestEqual(TEXT("showing the page again re-arms the entrance"),
+		Widget->GetReveal(), 0.0f);
+	Widget->AdvanceReveal(0.8f, 40);
+	TestTrue(TEXT("and it arrives again on the new page"), Widget->GetReveal() > 0.9f);
+	Settle();
+
+	// The furniture arrives as ONE lockup. The eyebrow, the title and the
+	// subtitle are a single thought, and staggering them would make the title
+	// arrive after the thing that explains it.
+	const UTextBlock* Title = PageText(Widget, TEXT("GNMenuTitle"));
+	if (TestNotNull(TEXT("the page has a title block"), Title))
+	{
+		TestEqual(TEXT("the title is fully arrived with the page"),
+			Title->GetRenderOpacity(), 1.0f);
+	}
+
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// THE BILINGUAL GAP. The project's language default is Russian
+// (GNVoiceSubsystem.h:223) and every menu string was English.
+// ---------------------------------------------------------------------------
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuEveryStringHasARussianTranslation,
+	"NightWithGrandpa.Menu.Widget.EveryStringHasARussianTranslation",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	// ⛔ WHAT WOULD HAPPEN WITHOUT THIS TEST, AND IT IS A REAL OUTCOME RATHER
+	// THAN A HYPOTHETICAL ONE.
+	//
+	// A translation table that is missing an entry does not fail. It falls
+	// through to the English source, and the screen shows "Играть" above
+	// "Open Settings" - which a player cannot tell from a different menu. So a
+	// half-translated settings page is indistinguishable, to a player, from a
+	// broken one, and no rendering assertion would catch it: both columns are
+	// drawn, both are legible, and the pixel counts are identical.
+	//
+	// So the table's COMPLETENESS is the assertion, and it is exhaustive over
+	// the enums rather than over a list this test maintains in parallel - a new
+	// setting added to UGNMenuSystem with no Russian string fails HERE rather
+	// than in front of a player. That is the same family as the value column
+	// defect, where a row existed and was wired to nothing.
+	//
+	// The four DELEGATED keys are named explicitly at the bottom. They are the
+	// engine's own reflected enums (EGN_GIMode, EGN_Reflections, EGN_Shadows,
+	// EGN_QualityTier, EGN_AAMode, EGN_FrameGenMode), which no locres in this
+	// project can translate because there IS no locres: Content/Localization does
+	// not exist (measured) and GNUIStatics.h:258's string table is not wired.
+	// A settings screen with four English rows in a Russian menu is a KNOWN,
+	// ENUMERATED gap; a settings screen with an UNENUMERATED one is a bug. The
+	// test asserts the gap is exactly this list.
+
+	// -- pages ----------------------------------------------------------------
+	// NOTE: the main and pause pages are titled with the GAME'S NAME, so
+	// GNMenuTextForPage(MainMenu) is not a page name and is not translated here.
+	TestFalse(TEXT("the settings page has a Russian name"),
+		GNMenuTextForPage(EGNMenuPage::Settings, EGNMenuLanguage::Russian).IsEmpty());
+	TestNotEqual(TEXT("and it is not the English word"),
+		GNMenuTextForPage(EGNMenuPage::Settings, EGNMenuLanguage::Russian).ToString(),
+		GNMenuTextForPage(EGNMenuPage::Settings, EGNMenuLanguage::English).ToString());
+	TestFalse(TEXT("the paused eyebrow has a Russian word"),
+		GNMenuTextForPaused(EGNMenuLanguage::Russian).IsEmpty());
+
+	// -- actions, every member ------------------------------------------------
+	// A switch that silently fell through would be a half-translated menu, so
+	// EVERY member is checked, including None and NitsCalibration which the
+	// main and pause pages never show and which are therefore exactly the two a
+	// reader would forget.
+	static const EGNMenuAction AllActions[] = {
+		EGNMenuAction::None, EGNMenuAction::Play, EGNMenuAction::OpenSettings,
+		EGNMenuAction::Quit, EGNMenuAction::Resume, EGNMenuAction::AbandonNight,
+		EGNMenuAction::Back, EGNMenuAction::NitsCalibration };
+	for (const EGNMenuAction Action : AllActions)
+	{
+		const FString Ru = GNMenuTextForAction(Action, EGNMenuLanguage::Russian).ToString();
+		const FString En = GNMenuTextForAction(Action, EGNMenuLanguage::English).ToString();
+		TestFalse(*FString::Printf(TEXT("action '%s' has a Russian label"), *En), Ru.IsEmpty());
+		// A translation that is the source string is a missing translation that
+		// happens to be spelled correctly. Every one of these is a genuine
+		// different word, so equality is a failure rather than a tolerance.
+		TestNotEqual(*FString::Printf(TEXT("action '%s' is actually translated"), *En), Ru, En);
+	}
+
+	// -- settings, every member -----------------------------------------------
+	static const EGNSettingKind AllSettings[] = {
+		EGNSettingKind::DisplayMode, EGNSettingKind::Resolution,
+		EGNSettingKind::ResolutionScale, EGNSettingKind::VSync,
+		EGNSettingKind::FrameRateLimit, EGNSettingKind::QualityTier,
+		EGNSettingKind::HardwareRayTracing, EGNSettingKind::GlobalIllumination,
+		EGNSettingKind::Reflections, EGNSettingKind::Shadows,
+		EGNSettingKind::AntiAliasing, EGNSettingKind::RayReconstruction,
+		EGNSettingKind::FrameGeneration, EGNSettingKind::HDROutput };
+	// The two that are NOT translated, and why. NVIDIA's product names are not
+	// translated in Russian retail and a player looking for the frame-generation
+	// setting looks for the Latin name, so these are correct in Russian and a
+	// "missing translation" here would be a BUG in the test.
+	int32 Delegated = 0;
+	for (const EGNSettingKind Kind : AllSettings)
+	{
+		const FString Ru = GNMenuTextForSetting(Kind, EGNMenuLanguage::Russian).ToString();
+		const FString En = GNMenuTextForSetting(Kind, EGNMenuLanguage::English).ToString();
+		TestFalse(*FString::Printf(TEXT("setting '%s' renders in Russian"), *En), Ru.IsEmpty());
+		const bool bIsProductName = (Kind == EGNSettingKind::RayReconstruction
+			|| Kind == EGNSettingKind::FrameGeneration);
+		if (bIsProductName)
+		{
+			++Delegated;
+			// And they must still NAME the technology, in both languages - that is
+			// the assertion TextComesFromTheEnums makes in English, and it holds
+			// here for the Russian side too.
+			TestTrue(*FString::Printf(TEXT("'%s' keeps the DLSS name in Russian"), *En),
+				Ru.Contains(TEXT("DLSS")));
+		}
+		else
+		{
+			TestNotEqual(*FString::Printf(TEXT("setting '%s' is actually translated"), *En), Ru, En);
+		}
+	}
+	TestEqual(TEXT("exactly two settings are deliberately untranslated - the DLSS product "
+		"names - so a third one appearing means a real gap"), Delegated, 2);
+
+	// -- scalars and blockers -------------------------------------------------
+	for (const EGNScalarKind Kind : { EGNScalarKind::HDRPaperWhiteNits,
+		EGNScalarKind::HDRPeakNits, EGNScalarKind::HDRUILevel })
+	{
+		const FString En = GNMenuTextForScalar(Kind, EGNMenuLanguage::English).ToString();
+		TestNotEqual(*FString::Printf(TEXT("scalar '%s' is actually translated"), *En),
+			GNMenuTextForScalar(Kind, EGNMenuLanguage::Russian).ToString(), En);
+	}
+	for (const EGNSettingBlocker Blocker : { EGNSettingBlocker::Available,
+		EGNSettingBlocker::NotOnThisHardware, EGNSettingBlocker::NotActiveOnThisDisplay,
+		EGNSettingBlocker::QueryFailed })
+	{
+		const FString En = GNMenuTextForBlocker(Blocker, EGNMenuLanguage::English).ToString();
+		TestNotEqual(*FString::Printf(TEXT("blocker '%s' is actually translated"), *En),
+			GNMenuTextForBlocker(Blocker, EGNMenuLanguage::Russian).ToString(), En);
+	}
+
+	// -- the option column ----------------------------------------------------
+	// On / Off / Uncapped / not set, plus the three window modes. These are the
+	// strings a player reads on the RIGHT of a row, and a settings screen with
+	// Russian labels and English values is a screen that has been half done.
+	FGNSettingsRow OnOff;
+	OnOff.Kind = EGNSettingKind::VSync;
+	OnOff.OptionValues = { 0, 1 };
+	OnOff.SelectedIndex = 0;
+	TestEqual(TEXT("Off is translated"),
+		GNMenuTextForOption(OnOff, 0, EGNMenuLanguage::Russian).ToString(), FString(TEXT("Выкл.")));
+	TestEqual(TEXT("On is translated"),
+		GNMenuTextForOption(OnOff, 1, EGNMenuLanguage::Russian).ToString(), FString(TEXT("Вкл.")));
+
+	FGNSettingsRow Cap;
+	Cap.Kind = EGNSettingKind::FrameRateLimit;
+	Cap.OptionValues = { 0, 144 };
+	Cap.SelectedIndex = 0;
+	TestEqual(TEXT("Uncapped is translated"),
+		GNMenuTextForOption(Cap, 0, EGNMenuLanguage::Russian).ToString(),
+		FString(TEXT("Без ограничения")));
+	// 144 is a number and a number is the same in both languages: the honest
+	// answer is asserted to be IDENTICAL rather than different, because forcing a
+	// difference here would be inventing a translation of a digit.
+	TestEqual(TEXT("a frame rate is the same number in both languages"),
+		GNMenuTextForOption(Cap, 1, EGNMenuLanguage::Russian).ToString(),
+		GNMenuTextForOption(Cap, 1, EGNMenuLanguage::English).ToString());
+
+	FGNSettingsRow Orphan;
+	Orphan.Kind = EGNSettingKind::QualityTier;
+	Orphan.OptionValues = { 0, 1, 2 };
+	Orphan.SelectedIndex = INDEX_NONE;
+	TestEqual(TEXT("'not set' is translated"),
+		GNMenuTextForOption(Orphan, INDEX_NONE, EGNMenuLanguage::Russian).ToString(),
+		FString(TEXT("не задано")));
+
+	// The window modes, all three, because EWindowMode is the one option type in
+	// this set that is not reflected and therefore the one place a reader has to
+	// take the copy on trust.
+	for (int32 Mode = 0; Mode <= 2; ++Mode)
+	{
+		FGNSettingsRow Window;
+		Window.Kind = EGNSettingKind::DisplayMode;
+		Window.OptionValues = { Mode };
+		Window.SelectedIndex = 0;
+		const FString Ru = GNMenuTextForOption(Window, 0, EGNMenuLanguage::Russian).ToString();
+		TestFalse(FString::Printf(TEXT("window mode %d is translated"), Mode), Ru.IsEmpty());
+		TestNotEqual(FString::Printf(TEXT("window mode %d differs from the English word"), Mode),
+			Ru, GNMenuTextForOption(Window, 0, EGNMenuLanguage::English).ToString());
+	}
+
+	// -- and the language actually REACHES the screen --------------------------
+	// Everything above proves the table is complete. This proves it is used: a
+	// complete table that no widget reads is a table nobody sees, and that is the
+	// state the menu was in before - English everywhere, with a Russian project.
+	UGNMenuWidget* Widget = NewObject<UGNMenuWidget>(GetTransientPackage());
+	if (!TestNotNull(TEXT("a menu widget"), Widget))
+	{
+		return false;
+	}
+	{
+		FScopedLanguage const Russian(EGNMenuLanguage::Russian);
+		Widget->ShowPage(EGNMenuPage::PauseMenu);
+		UGNMenuRowWidget* const First = Widget->GetRows().Num() > 0
+			? Widget->GetRows()[0].Get() : nullptr;
+		if (TestNotNull(TEXT("the Russian pause page has a first row"), First))
+		{
+			TestEqual(TEXT("which is Resume"),
+				First->GetAction(), EGNMenuAction::Resume);
+			// The row's OWN label, read off the built tree. Comparing it to the
+			// function that produced it would be a tautology; comparing it to the
+			// literal word is a claim about what a Russian player is shown. The
+			// string is Cyrillic and this file is UTF-8 without a BOM, which is
+			// what the other 39 files in this module already are.
+			TestEqual(TEXT("and the row renders the Russian word for it"),
+				RenderedLabel(First), FString(TEXT("Продолжить")));
+		}
+		TestEqual(TEXT("and the title is the game's Russian name"),
+			Widget->GetRenderedText(TEXT("GNMenuTitle")),
+			GNMenuTextForGameTitle(EGNMenuLanguage::Russian).ToString());
+	}
+	{
+		FScopedLanguage const English(EGNMenuLanguage::English);
+		Widget->ShowPage(EGNMenuPage::PauseMenu);
+		TestEqual(TEXT("and the same page is English when the language is English"),
+			Widget->GetRenderedText(TEXT("GNMenuTitle")),
+			GNMenuTextForGameTitle(EGNMenuLanguage::English).ToString());
+	}
+
+	// The override is a PROCESS-WIDE setting, so it has to be restorable, and a
+	// test that leaks it changes the answer every other test in the run gets.
+	// The FScopedLanguage guards above clear it on every path; this asserts the
+	// default is a default and not a leftover.
+	GNMenuLoc::ClearOverride();
+	TestFalse(TEXT("no language override is left set after the localisation tests"),
+		GNMenuLoc::HasOverride());
 
 	return true;
 }

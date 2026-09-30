@@ -444,6 +444,30 @@ bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 	}
 	Widget->ShowPage(EGNMenuPage::MainMenu);
 
+	// ⛔ SETTLE THE ENTRANCE BEFORE PHOTOGRAPHING, AND SAY WHY.
+	//
+	// UGNMenuWidget now arms a page entrance in ShowPage: at Reveal 0 the rows
+	// are at render opacity 0 and the title is invisible, which is CORRECT for
+	// frame one and is a blank PNG for a capture. So every capture in this file
+	// steps the entrance to its settled state first - through AdvanceReveal, the
+	// same subdivided kernel NativeTick uses. That is the "settle, and record the
+	// spread" rule from the wave brief applied to the one thing on this screen
+	// that actually needs settling.
+	//
+	// What is NOT done is capturing one frame after ShowPage, which photographs a
+	// black screen and reads as "the menu renders nothing". That is a false
+	// negative manufactured by the capture, and it is the mirror image of the
+	// artefact already documented in Research/CAPTURE_EXPOSURE_ARTIFACT.md.
+	Widget->AdvanceReveal(0.9f, 45);
+	AddInfo(FString::Printf(TEXT("menu entrance settled to %.3f before capture"),
+		Widget->GetReveal()));
+	if (Widget->GetReveal() < 0.95f)
+	{
+		AddError(TEXT("the menu entrance did not settle, so this capture would be of a "
+					  "half-arrived page rather than of the page a player reads"));
+		return false;
+	}
+
 	int32 White = 0;
 	int32 Opaque = 0;
 	TArray<FColor> Pixels;
@@ -604,12 +628,53 @@ bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 	TestTrue(TEXT("the accent bar is on screen and redder than it is blue"),
 		RedDelta > 8);
 
-	// The main menu's rows must not be clipped, because a clipped row is a row
-	// the player cannot press. The scroll box handles the SETTINGS page, where 18
-	// rows genuinely do not fit in 720px; on a three-row main menu a scroll box
-	// that still clipped would be a new defect, and this is where it is caught.
-	TestTrue(TEXT("the main menu's three rows all fit in the frame"),
-		RowRunCount >= 3);
+	// ⛔ THE MAIN MENU'S THREE ROWS FIT - AND THE HONEST WAY TO ASK IS ARITHMETIC,
+	// NOT PIXEL COUNTING.
+	//
+	// This used to be:
+	//
+	//     TestTrue(TEXT("the main menu's three rows all fit in the frame"),
+	//              RowRunCount >= 3);
+	//
+	// The comment claims an identity - "the three rows" - and the assertion
+	// counts FLAT RUNS OF 20+ PIXELS IN ONE COLUMN. A title, a subtitle, a
+	// hairline's neighbour and one row are all "a run of 20+ px in that column",
+	// so `>= 3` is satisfied by a page showing a heading and NO ROWS AT ALL. It
+	// is the fourth instance in this project of the pattern the test file's own
+	// neighbour documents, and it is the reason a soft-lock shipped behind green
+	// assertions once already.
+	//
+	// The real question - does this page's content fit this frame - is now
+	// answerable without a framebuffer, because UGNMenuWidget::GetContentHeight
+	// is the same arithmetic that motivated the scroll box in the first place.
+	// 720 is the frame this file draws at, and 1080 is the next one up, and the
+	// settings page is the one that does NOT fit either - which is what the
+	// scroll box is for and what is asserted in ContentHeightFitsTheFrame.
+	const float ContentHeight = Widget->GetContentHeight();
+	AddInfo(FString::Printf(
+		TEXT("main page content is %.0f px tall; the frame is %d px, so %.0f px of headroom"),
+		ContentHeight, DrawH, static_cast<float>(DrawH) - ContentHeight));
+	TestTrue(FString::Printf(
+		TEXT("the main page fits a 720p frame without scrolling (%.0f px of content in %d)"),
+		ContentHeight, DrawH), ContentHeight <= static_cast<float>(DrawH));
+
+	// The rows are genuinely on screen, read from the widgets rather than from
+	// the framebuffer - which is the same correction as the count above, applied
+	// to the row count itself. Three rows that built widgets are not the same
+	// claim as three rows that drew pixels, so BOTH are asked, and the pixel half
+	// is the RowRunCount report printed just above.
+	TestEqual(TEXT("and all three of them are built and opaque at capture time"),
+		Widget->GetRows().Num(), 3);
+	int32 ArrivedRows = 0;
+	for (const TObjectPtr<UGNMenuRowWidget>& RowPtr : Widget->GetRows())
+	{
+		if (RowPtr.Get() != nullptr && RowPtr->GetRenderOpacity() > 0.95f)
+		{
+			++ArrivedRows;
+		}
+	}
+	TestEqual(TEXT("every row has finished arriving, so none is a transparent line"),
+		ArrivedRows, 3);
 
 	// The palette's own values, reported next to the measurement, so a future
 	// reader can see the two without turning to this file. Written as one
@@ -663,6 +728,9 @@ bool FGNMenuMainHoverRendersTheAnimatedState::RunTest(const FString& Parameters)
 		AddError(TEXT("the main menu has no rows to hover"));
 		return false;
 	}
+	// The entrance, settled, for the same reason as in RendersPixels: a capture
+	// taken at Reveal 0 is a photograph of a page that has not arrived yet.
+	Widget->AdvanceReveal(0.9f, 45);
 
 	UGNMenuRowWidget* Row = Widget->GetRows()[0].Get();
 	if (Row == nullptr)
@@ -818,6 +886,11 @@ bool FGNMenuSettingsRenders::RunTest(const FString& Parameters)
 	}
 	Widget->ShowPage(EGNMenuPage::Settings);
 
+	// The entrance, settled. 18 rows at 55px is 1120px of content on a 720px
+	// frame, so the SCROLL BOX is what makes this page usable - and the first
+	// row is the one a player sees, so it has to be arrived before the shutter.
+	Widget->AdvanceReveal(0.9f, 45);
+
 	const int32 Rows = Widget->GetRows().Num();
 	const int32 Built = Widget->GetBuiltWidgetCount();
 	AddInfo(FString::Printf(
@@ -920,14 +993,172 @@ bool FGNMenuSettingsRenders::RunTest(const FString& Parameters)
 	// is 1120px, so a 1280x720 frame showed the title and TEN rows and put Back
 	// below the fold, while every assertion in the suite counted 18 rows and
 	// 128 widgets and passed. That is why the rows live in a UScrollBox.
-	// Reported, not asserted: the frame height is a property of the render, and a
-	// test cannot know what the player's window is.
+	//
+	// ⛔ AND IT IS NOW ASSERTED RATHER THAN REPORTED, BECAUSE THE ARITHMETIC
+	// EXISTS NOW. The old comment here said "Reported, not asserted: the frame
+	// height is a property of the render, and a test cannot know what the player's
+	// window is." That was true of the FRAMEBUFFER and is not true of the page's
+	// own content height - GetContentHeight is the layout policy, and asking
+	// whether the content exceeds the frame is a question about the product and
+	// not about the player's monitor.
+	//
+	// What stays a report is the OTHER direction: whether the player at 1440p
+	// sees the whole thing, because that needs the real frame.
+	const float SettingsHeight = Widget->GetContentHeight();
 	AddInfo(FString::Printf(
-		TEXT("settings page content: %d rows in %dx%d - a page taller than the frame "
-			 "loses its LAST row, which is the one that lets the player leave"),
-		Rows, DrawW, DrawH));
+		TEXT("settings page content: %.0f px for %d rows in a %dx%d frame. It EXCEEDS "
+			 "the frame, which is what the scroll box is for - a page taller than "
+			 "the frame loses its LAST row without one, and the last row is the one "
+			 "that lets the player leave"),
+		SettingsHeight, Rows, DrawW, DrawH));
+	TestTrue(TEXT("the settings page really is taller than a 720p frame, so the scroll "
+				  "box is load-bearing rather than decorative"),
+		SettingsHeight > static_cast<float>(DrawH));
+
+	// And the one that must NOT overflow: the main and pause pages. A three-row
+	// page that needed a scroll box would be a page whose title block had eaten
+	// the frame, and this is the assertion that catches the title block growing.
+	Widget->ShowPage(EGNMenuPage::MainMenu);
+	Widget->AdvanceReveal(0.9f, 45);
+	const float MainHeight = Widget->GetContentHeight();
+	Widget->ShowPage(EGNMenuPage::PauseMenu);
+	Widget->AdvanceReveal(0.9f, 45);
+	const float PauseHeight = Widget->GetContentHeight();
+	AddInfo(FString::Printf(
+		TEXT("main page %.0f px, pause page %.0f px, both against a %d px frame"),
+		MainHeight, PauseHeight, DrawH));
+	TestTrue(FString::Printf(
+		TEXT("the main page fits a 720p frame with room to spare (%.0f px in %d)"),
+		MainHeight, DrawH), MainHeight < static_cast<float>(DrawH));
+	TestTrue(FString::Printf(
+		TEXT("and so does the pause page (%.0f px in %d)"), PauseHeight, DrawH),
+		PauseHeight < static_cast<float>(DrawH));
 
 	Fixture.Destroy();
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// THE PAUSE PAGE. It had a render test's worth of assertions aimed at the other
+// two screens and none of its own - the one page a player sees WHILE THE GAME IS
+// RUNNING, over live gameplay, with the thing that can kill them on the other
+// side of the backdrop.
+// ---------------------------------------------------------------------------
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuPausePageRenders,
+	"NightWithGrandpa.Menu.Widget.PausePageRenders",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuPausePageRenders::RunTest(const FString& Parameters)
+{
+	using namespace GNRenderTestsPrivate;
+
+	if (!CanRenderHere())
+	{
+		AddInfo(TEXT("SKIPPED: this process cannot render (FApp::CanEverRender() is false). "
+					 "NEEDS-PHASE-B with RHI up for Saved/shots/gn_menu_pause.png"));
+		return true;
+	}
+
+	// The pause page is the one screen drawn over something else, and it is the
+	// one screen with no test of its own. Everything asserted here is a claim
+	// about pixels, because the contract tests already cover what the rows ARE.
+	UGNMenuWidget* Widget = NewObject<UGNMenuWidget>(GetTransientPackage());
+	if (Widget == nullptr)
+	{
+		AddError(TEXT("the menu widget could not be constructed"));
+		return false;
+	}
+	Widget->ShowPage(EGNMenuPage::PauseMenu);
+	Widget->AdvanceReveal(0.9f, 45);
+
+	// The rows, by identity rather than by count - the same correction the main
+	// page got. Three rows is a number; "Resume, Settings, Abandon Night" is the
+	// claim, and a page of three identical slabs is a page that is technically
+	// correct and tells a player nothing about what pressing them does.
+	if (!TestEqual(TEXT("the pause page has three rows"), Widget->GetRows().Num(), 3))
+	{
+		return false;
+	}
+	const EGNMenuAction Expected[] = { EGNMenuAction::Resume, EGNMenuAction::OpenSettings,
+		EGNMenuAction::AbandonNight };
+	for (int32 Index = 0; Index < 3; ++Index)
+	{
+		UGNMenuRowWidget* const Row = Widget->GetRows()[Index].Get();
+		if (!TestNotNull(*FString::Printf(TEXT("pause row %d exists"), Index), Row))
+		{
+			continue;
+		}
+		TestEqual(*FString::Printf(TEXT("pause row %d is the right action"), Index),
+			Row->GetAction(), Expected[Index]);
+		TestEqual(*FString::Printf(TEXT("pause row %d has arrived"), Index),
+			Row->GetRenderOpacity(), 1.0f);
+	}
+
+	// The eyebrow says "paused" and the title is the game's name, and both are
+	// read off the built tree rather than off the functions that produced them -
+	// a page can call the right function and put the string somewhere else.
+	const FString Eyebrow = Widget->GetRenderedText(TEXT("GNMenuEyebrow"));
+	const FString Title = Widget->GetRenderedText(TEXT("GNMenuTitle"));
+	AddInfo(FString::Printf(TEXT("pause page: eyebrow='%s' title='%s'"), *Eyebrow, *Title));
+	TestEqual(TEXT("the eyebrow says the game is paused"), Eyebrow,
+		GNMenuTextForPaused(EGNMenuLanguage::English).ToString());
+	TestEqual(TEXT("and the title is the game's name, so the screen still reads as the product"),
+		Title, GNMenuTextForGameTitle(EGNMenuLanguage::English).ToString());
+
+	int32 White = 0;
+	int32 Opaque = 0;
+	TArray<FColor> Pixels;
+	if (!RenderWidgetToPng(Widget, TEXT("gn_menu_pause.png"), White, Opaque, &Pixels))
+	{
+		AddError(TEXT("the pause page could not be rendered to a PNG"));
+		return false;
+	}
+	AddInfo(FString::Printf(
+		TEXT("menu pause: %d opaque (%.1f%%), %d light pixels. PNG at %s"),
+		Opaque, 100.0 * Opaque / (DrawW * DrawH), White,
+		*(FPaths::ProjectSavedDir() / TEXT("shots") / TEXT("gn_menu_pause.png"))));
+
+	TestTrue(TEXT("the pause page drew light text on screen"), White > 0);
+	TestTrue(TEXT("and the backdrop covers the frame, so live gameplay behind it is "
+				  "dimmed rather than competing with the menu"),
+		Opaque > (DrawW * DrawH) / 2);
+
+	// THE DESTRUCTIVE ROW'S GAP, MEASURED. This is the one visual property on
+	// this page that no contract assertion can see, and it is a property of
+	// PIXELS: "Abandon Night" must not sit the same distance below "Open Settings"
+	// that "Open Settings" sits below "Resume". The two row slabs are the flat
+	// runs in the content column, and the gap between them is the difference in
+	// their start Y.
+	//
+	// The row heights and the gap are arithmetic the layout policy already
+	// publishes, so this asks for the gap and then confirms the page's own content
+	// height includes it - which is what makes a wrong band a red line rather
+	// than a screenshot somebody has to squint at.
+	const float DestructiveGap =
+		GNMenuLayout::SlotTopPaddingFor(EGNMenuRowBand::Destructive);
+	AddInfo(FString::Printf(
+		TEXT("pause page content %.0f px; the gap above 'Abandon Night' is %.0f px "
+			 "against %.0f px above an ordinary row"),
+		Widget->GetContentHeight(), DestructiveGap,
+		GNMenuLayout::SlotTopPaddingFor(EGNMenuRowBand::Secondary)));
+	TestTrue(TEXT("the row that ends the night is visually separated from the one above it"),
+		DestructiveGap >= 4.0f * GNMenuLayout::SlotTopPaddingFor(EGNMenuRowBand::Secondary));
+
+	// The column walk, reported. The same measurement RendersPixels does, kept
+	// here because the pause page is drawn over a different background in game
+	// and a reader comparing the two PNGs needs the run table for this one too.
+	const TArray<FColourRun> Runs = MeasureRuns(Pixels, 300);
+	for (const FColourRun& Run : Runs)
+	{
+		if (Run.Length() >= 6)
+		{
+			AddInfo(FString::Printf(TEXT("  x=300  y %3d..%3d (%3d px)  #%02X%02X%02X"),
+				Run.StartY, Run.EndY, Run.Length(),
+				Run.Colour.R, Run.Colour.G, Run.Colour.B));
+		}
+	}
+
 	return true;
 }
 

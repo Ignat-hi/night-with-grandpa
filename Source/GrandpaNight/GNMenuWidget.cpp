@@ -4,8 +4,10 @@
 
 #include "GNMenuWidget.h"
 
+#include "GNAudioDirector.h"		// LogGNLog - the project's own category, for the page-change line
 #include "GNGameUserSettings.h"
 #include "GNMenuSystem.h"
+#include "GNVoiceSubsystem.h"
 
 #include "Blueprint/WidgetTree.h"
 #include "Brushes/SlateColorBrush.h"
@@ -85,17 +87,29 @@ namespace GNMenuWidgetPrivate
 	 *   Windowed             "has a border and may not take up the entire area"
 	 * The project's other copy is read from DisplayName metadata; this is not,
 	 * and a reader should know that instead of assuming it was derived.
+	 *
+	 * The Russian variants are the engine's own comment, not a translation of the
+	 * English above: "без рамки" and "во весь экран" are the two ways a Russian
+	 * settings screen says these, and both are unambiguous where "полноэкранный
+	 * режим" alone is not - it is used for both Fullscreen and WindowedFullscreen.
 	 */
-	FText WindowModeText(int32 Value)
+	FText WindowModeText(int32 Value, EGNMenuLanguage Language)
 	{
+		const bool bRu = (Language == EGNMenuLanguage::Russian);
 		switch (static_cast<EWindowMode::Type>(Value))
 		{
 		case EWindowMode::Fullscreen:
-			return NSLOCTEXT("GrandpaNight", "WindowFull", "Fullscreen");
+			return bRu
+				? FText::AsCultureInvariant(TEXT("Во весь экран"))
+				: FText(NSLOCTEXT("GrandpaNight", "WindowFull", "Fullscreen"));
 		case EWindowMode::WindowedFullscreen:
-			return NSLOCTEXT("GrandpaNight", "WindowBorderless", "Borderless Window");
+			return bRu
+				? FText::AsCultureInvariant(TEXT("Без рамки"))
+				: FText(NSLOCTEXT("GrandpaNight", "WindowBorderless", "Borderless Window"));
 		case EWindowMode::Windowed:
-			return NSLOCTEXT("GrandpaNight", "Windowed", "Windowed");
+			return bRu
+				? FText::AsCultureInvariant(TEXT("Окно"))
+				: FText(NSLOCTEXT("GrandpaNight", "Windowed", "Windowed"));
 		default:
 			// A mode this build does not know. Showing the number is honest;
 			// guessing which mode it meant is not.
@@ -220,47 +234,433 @@ namespace GNMenuWidgetPrivate
 }
 
 // ===========================================================================
-// LABELS - every one read from an enum's own UMETA(DisplayName)
+// LAYOUT POLICY - functions, not a struct of numbers
 // ===========================================================================
+//
+// WHY FUNCTIONS AND NOT MEMBERS. If Spacing() returned a struct the WIDGET and
+// the TEST would read the same member, and a test that asserts what the code it
+// is testing just wrote is a comment with a green line. As functions the
+// production path provably calls what the test asserts on, and the test can ask
+// a question about a RELATIONSHIP - which is the part worth pinning. Every
+// assertion in NightWithGrandpa.Menu.Widget.TypeScaleHasHierarchy and
+// SpacingIsOnAFourPixelModule is a relationship between two calls into this
+// namespace, so none of them can be satisfied by editing a number here.
 
-FText GNMenuTextForPage(EGNMenuPage Page)
+const FGNMenuTypeScale& GNMenuLayout::TypeScale()
 {
-	return GNMenuWidgetPrivate::EnumText(StaticEnum<EGNMenuPage>(),
+	// Function-local static rather than a namespace-scope constant, so the
+	// initialisation is on the first call and there is exactly one instance
+	// whichever translation unit asks.
+	static const FGNMenuTypeScale Scale;
+	return Scale;
+}
+
+const FGNMenuSpacing& GNMenuLayout::Spacing()
+{
+	static const FGNMenuSpacing Spacing;
+	return Spacing;
+}
+
+float GNMenuLayout::SlotTopPaddingFor(EGNMenuRowBand Band)
+{
+	switch (Band)
+	{
+	case EGNMenuRowBand::Primary:
+		// Zero above the first thing on the page: the rule-to-rows gap already
+		// separates the title block from the list, and adding to it here would
+		// make the top margin depend on which band happened to be first.
+		return 0.0f;
+	case EGNMenuRowBand::Destructive:
+		// ⛔ THE DESTRUCTIVE-ROW QUARANTINE, AND IT IS THE WHOLE OF IT.
+		//
+		// "Quit" and "Abandon Night" end the player's session. They were
+		// rendered identically to "Play" and "Resume" - the same slab, the same
+		// 55px, the same 2px of air above - so the row that ends everything was
+		// exactly as easy to hit as the row that starts everything, and a player
+		// moving fast does not read, they hit the muscle-memory slot.
+		//
+		// Four RowGaps. Enough that the eye registers a seam BEFORE it registers
+		// a word, which is the only order that helps: by the time a player has
+		// read "Abandon Night" the click is already theirs.
+		//
+		// NOT a colour. A red "Quit" is a design decision that belongs to the
+		// styling lane's palette, this one is spacing, and spacing is in this
+		// file. It adds no widget, so a row still counts 6.
+		return Spacing().GroupGap;
+	case EGNMenuRowBand::Secondary:
+	default:
+		return Spacing().RowGap;
+	}
+}
+
+float GNMenuLayout::RowHeight()
+{
+	// The label's line box plus the row's own vertical inset, twice. The 55px of
+	// the measured 2026-09-30 overflow came from 21px of type and 11px above
+	// and below; the number is unchanged, it is just named now, and a test can
+	// ask whether the page fits instead of a human asking a screenshot.
+	return static_cast<float>(TypeScale().Row) + 2.0f * Spacing().RowInsetY;
+}
+
+float GNMenuLayout::PageContentHeight(int32 RowCount, const EGNMenuRowBand* Bands,
+	int32 BandCount, bool bHasEyebrow, bool bHasSubtitle)
+{
+	// The title block, as a sum of the type scale and the module. Font metrics
+	// make an exact pixel figure a fiction, so this is a FLOOR: it is the height
+	// that cannot be argued with, and a page that clears it fits.
+	float Height = static_cast<float>(TypeScale().Title);
+	Height += Spacing().RuleToRows;
+
+	if (bHasEyebrow)
+	{
+		Height += static_cast<float>(TypeScale().Eyebrow) + Spacing().EyebrowToTitle;
+	}
+	if (bHasSubtitle)
+	{
+		Height += static_cast<float>(TypeScale().Subtitle) + Spacing().SubtitleToRule;
+	}
+	// The rule itself is 1px and lives inside the SubtitleToRule / RuleToRows
+	// intervals, so it is not added again.
+
+	for (int32 Index = 0; Index < RowCount; ++Index)
+	{
+		Height += RowHeight();
+		if (Index > 0)
+		{
+			// The padding ABOVE this row, and above the first row there is none -
+			// which is why the loop starts the padding at one and not at zero.
+			const EGNMenuRowBand Band = (Bands != nullptr && Index < BandCount)
+				? Bands[Index] : EGNMenuRowBand::Secondary;
+			Height += SlotTopPaddingFor(Band);
+		}
+	}
+	return Height;
+}
+
+int32 GNMenuLayout::BandsForPage(EGNMenuPage Page, EGNMenuRowBand* Out, int32 MaxCount)
+{
+	// THE PAGE'S OWN GROUPING, in reading order, in one place. RebuildRows asks
+	// this, and so does a test - so "the destructive row is third" is a claim
+	// about the product rather than a list a test maintains in parallel and lets
+	// drift. The order below is the order RebuildRows adds the rows in; if one
+	// changes the other has to, and there is only one list to change.
+	EGNMenuRowBand Local[4] = { EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary,
+		EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary };
+	int32 Count = 0;
+
+	switch (Page)
+	{
+	case EGNMenuPage::MainMenu:
+		// Play, Open Settings, Quit. The session-ending row is last and banded.
+		Local[0] = EGNMenuRowBand::Primary;
+		Local[2] = EGNMenuRowBand::Destructive;
+		Count = 3;
+		break;
+	case EGNMenuPage::PauseMenu:
+		// Resume, Open Settings, Abandon Night. Same shape: one way forward, one
+		// neutral, one way out for good.
+		Local[0] = EGNMenuRowBand::Primary;
+		Local[2] = EGNMenuRowBand::Destructive;
+		Count = 3;
+		break;
+	case EGNMenuPage::Settings:
+		// Every row is a setting and none of them ends anything, so the page is
+		// one band. The Back row is Secondary, not Destructive: leaving the
+		// settings screen is the least destructive thing a player can do there.
+		Count = 1;
+		break;
+	}
+
+	if (Out == nullptr)
+	{
+		return Count;
+	}
+	const int32 Copy = FMath::Min(Count, FMath::Max(0, MaxCount));
+	for (int32 Index = 0; Index < Copy; ++Index)
+	{
+		Out[Index] = Local[Index];
+	}
+	return Copy;
+}
+
+
+// ===========================================================================
+// LABELS
+// ===========================================================================
+//
+// ⛔ TWO LAYERS, AND THE SECOND ONE IS NOT A COPY.
+//
+// Layer one is unchanged and is still the single source for the ENGLISH copy: the
+// enum's own UMETA(DisplayName). GNMenuTextForAction(EGNMenuAction::Back) has
+// never been retyped here and must not start now, because a retyped string is a
+// second source that drifts (GNMenuWidget.h:38-43).
+//
+// Layer two is the RUSSIAN table below, and it is a TRANSLATION of layer one, not
+// a second authoring of it. That is the whole reason it is allowed to exist: a
+// translation is a different kind of artefact from a source, it is checked
+// against the source by a test rather than by reading, and when the project grows
+// a UStringTable (GNUIStatics.h:258 already has the setter) this whole table
+// disappears and layer one is left untouched.
+//
+// The DEFAULT language for a bare call is English, and that is not a claim that
+// English is the project's language. It is a claim that with no world there is
+// no language to read, and inventing one is worse than admitting there isn't one.
+// The WIDGET passes ResolveLanguage(), which reads the voice subsystem, and the
+// voice subsystem's own default is Russian (GNVoiceSubsystem.h:223).
+//
+// WHY THE NVIDIA PRODUCT NAMES STAY IN LATIN. "DLSS Frame Generation" and "DLSS
+// Ray Reconstruction" are NVIDIA's product names and they are not translated in
+// Russian retail; a Russian player looking for the frame-generation setting
+// looks for the Latin name. So the RU table does not translate them, which is
+// also why the assertion in TextComesFromTheEnums that they name DLSS holds in
+// BOTH languages and is not a hidden English-only row.
+
+namespace GNMenuLocPrivate
+{
+	bool bHasOverride = false;
+	EGNMenuLanguage Override = EGNMenuLanguage::English;
+
+	/** The one place a translated string is allowed to live. Every entry is
+	 *  reached through Translate(), which falls back to the English source when a
+	 *  row has no translation - so a missing translation shows the English word
+	 *  rather than an empty row, and
+	 *  NightWithGrandpa.Menu.Widget.EveryMenuStringHasARussianTranslation is what
+	 *  makes the fallback unreachable in practice.
+	 *
+	 *  ⛔ IT READS THE LANGUAGE ARGUMENT AND NOT THE STATIC OVERRIDE. An earlier
+	 *  version of this function checked the override directly, which meant
+	 *  GNMenuTextForAction(Action, EGNMenuLanguage::Russian) returned ENGLISH
+	 *  unless the static happened to be set to Russian as well - so the
+	 *  parameter was decorative for every string that goes through Translate, and
+	 *  a caller that resolved the language honestly got the wrong language back.
+	 *  The override belongs in ResolveLanguage(), which is the ONE place that
+	 *  decides, and the parameter is how its answer travels. Two places deciding
+	 *  is the bug, not the design. */
+	bool WantsRussian(EGNMenuLanguage Language)
+	{
+		return Language == EGNMenuLanguage::Russian;
+	}
+
+	FText Translate(const FText& English, const TCHAR* Russian, EGNMenuLanguage Language)
+	{
+		return WantsRussian(Language)
+			? FText::AsCultureInvariant(Russian) : English;
+	}
+}
+
+void GNMenuLoc::SetOverride(EGNMenuLanguage Language)
+{
+	GNMenuLocPrivate::bHasOverride = true;
+	GNMenuLocPrivate::Override = Language;
+}
+
+void GNMenuLoc::ClearOverride()
+{
+	GNMenuLocPrivate::bHasOverride = false;
+}
+
+bool GNMenuLoc::HasOverride()
+{
+	return GNMenuLocPrivate::bHasOverride;
+}
+
+EGNMenuLanguage GNMenuLoc::GetOverride()
+{
+	return GNMenuLocPrivate::Override;
+}
+
+FText GNMenuTextForGameTitle(EGNMenuLanguage Language)
+{
+	// As CultureInvariant, and this is the ONE place in the menu that must be:
+	// these two strings are the product's own name in two languages at once, so
+	// a missing locres translation would blank the title screen rather than fall
+	// back to English. See also GNMenuTextForGameTitleSubtitle.
+	if (GNMenuLocPrivate::WantsRussian(Language))
+	{
+		return FText::AsCultureInvariant(TEXT("Ночь с Дедом"));
+	}
+	return FText::AsCultureInvariant(TEXT("Night with Grandpa"));
+}
+
+FText GNMenuTextForGameTitleSubtitle(EGNMenuLanguage Language)
+{
+	// The OTHER language's title, so the two are never the same two words. A
+	// Russian player reads «Ночь с Дедом» with "Night with Grandpa" set small
+	// underneath, which is the lockup a Russian title screen for a Western name
+	// uses; an English player gets the mirror image.
+	if (GNMenuLocPrivate::WantsRussian(Language))
+	{
+		return FText::AsCultureInvariant(TEXT("Night with Grandpa"));
+	}
+	return FText::AsCultureInvariant(TEXT("Ночь с Дедом"));
+}
+
+FText GNMenuTextForPage(EGNMenuPage Page, EGNMenuLanguage Language)
+{
+	const FText English = GNMenuWidgetPrivate::EnumText(StaticEnum<EGNMenuPage>(),
 		static_cast<int64>(Page));
+	// ⛔ THIS IS A DISPATCH ON THE PAGE, AND IT IS THE CORRECT USE OF ONE.
+	//
+	// The whole file is built on the rule that a row's identity is its Action and
+	// never its page, because the settings page carries two kinds of row and a
+	// page-keyed dispatcher could not tell them apart. That defect was a
+	// DISPATCHER: a function that routed a click. This one does not route
+	// anything - it picks a title, and it is total over EGNMenuPage, so there is
+	// no member it can be wrong about. The rule is "a row is not identified by
+	// where it sits", not "a page is not allowed to know what it is".
+	switch (Page)
+	{
+	case EGNMenuPage::MainMenu:
+		// NOT "Main Menu". A title screen that says "Main Menu" in 46px is
+		// telling the player the name of the widget they are looking at, and the
+		// project's own name is the one string on this screen that matters.
+		return GNMenuTextForGameTitle(Language);
+	case EGNMenuPage::PauseMenu:
+		// The game's name, not "Paused": the pause screen is the game's name
+		// with the night interrupted, and naming the game is what keeps the
+		// two screens reading as one product.
+		return GNMenuTextForGameTitle(Language);
+	case EGNMenuPage::Settings:
+	default:
+		// The one page whose name IS its title. A settings screen with the
+		// game's name in 46px above a list of frame-rate options is a splash
+		// screen wearing a menu's clothes.
+		return GNMenuLocPrivate::Translate(English, TEXT("Настройки"), Language);
+	}
 }
 
-FText GNMenuTextForAction(EGNMenuAction Action)
+FText GNMenuTextForPaused(EGNMenuLanguage Language)
 {
-	return GNMenuWidgetPrivate::EnumText(StaticEnum<EGNMenuAction>(),
+	// Its own function because it is not a page name, and reusing
+	// GNMenuTextForPage for it is exactly how "Pause Menu" got onto the pause
+	// screen in the first place. The eyebrow, not the title - see
+	// UGNMenuWidget::EyebrowTextForPage.
+	return GNMenuLocPrivate::Translate(
+		NSLOCTEXT("GrandpaNight", "Paused", "Paused"), TEXT("Пауза"), Language);
+}
+
+FText GNMenuTextForAction(EGNMenuAction Action, EGNMenuLanguage Language)
+{
+	const FText English = GNMenuWidgetPrivate::EnumText(StaticEnum<EGNMenuAction>(),
 		static_cast<int64>(Action));
+
+	// ⛔ EXHAUSTIVE BY CONSTRUCTION, AND THE TEST IS WHAT KEEPS IT THAT WAY.
+	//
+	// A switch that silently fell through would be a half-translated menu, which
+	// is worse than an English one: a player sees "Играть" above "Open Settings"
+	// and cannot tell whether the second one is a different menu. So every member
+	// is spelled out, including None - which IS rendered, as the label of a row
+	// that has not been configured yet, and leaving it out would mean the one row
+	// that has no business being on screen is also the one row with no
+	// translation.
+	switch (Action)
+	{
+	case EGNMenuAction::Play:
+		return GNMenuLocPrivate::Translate(English, TEXT("Играть"), Language);
+	case EGNMenuAction::OpenSettings:
+		return GNMenuLocPrivate::Translate(English, TEXT("Настройки"), Language);
+	case EGNMenuAction::Quit:
+		return GNMenuLocPrivate::Translate(English, TEXT("Выход"), Language);
+	case EGNMenuAction::Resume:
+		return GNMenuLocPrivate::Translate(English, TEXT("Продолжить"), Language);
+	case EGNMenuAction::AbandonNight:
+		// "Leave the night", not "quit": the action abandons a run in progress,
+		// and a player who reads "Выход" here may believe they are closing the
+		// game rather than throwing away two hours.
+		return GNMenuLocPrivate::Translate(English, TEXT("Бросить ночь"), Language);
+	case EGNMenuAction::Back:
+		return GNMenuLocPrivate::Translate(English, TEXT("Назад"), Language);
+	case EGNMenuAction::NitsCalibration:
+		return GNMenuLocPrivate::Translate(English, TEXT("Калибровка нитс"), Language);
+	case EGNMenuAction::None:
+	default:
+		return GNMenuLocPrivate::Translate(English, TEXT("Нет"), Language);
+	}
 }
 
-FText GNMenuTextForSetting(EGNSettingKind Kind)
+FText GNMenuTextForSetting(EGNSettingKind Kind, EGNMenuLanguage Language)
 {
-	return GNMenuWidgetPrivate::EnumText(StaticEnum<EGNSettingKind>(),
+	const FText English = GNMenuWidgetPrivate::EnumText(StaticEnum<EGNSettingKind>(),
 		static_cast<int64>(Kind));
+	if (!GNMenuLocPrivate::WantsRussian(Language))
+	{
+		return English;
+	}
+	// Settings are not on the main or pause pages - this lane is those two - but
+	// leaving the settings page English-only while the two other pages are
+	// bilingual would produce a game that changes language halfway through, and
+	// an untranslated row would be indistinguishable from a broken one. So the
+	// table is complete even where this lane's brief does not reach. The two
+	// DLSS rows are the deliberate exception, above.
+	switch (Kind)
+	{
+	case EGNSettingKind::DisplayMode:			return FText::AsCultureInvariant(TEXT("Режим окна"));
+	case EGNSettingKind::Resolution:			return FText::AsCultureInvariant(TEXT("Разрешение"));
+	case EGNSettingKind::ResolutionScale:		return FText::AsCultureInvariant(TEXT("Масштаб разрешения"));
+	case EGNSettingKind::VSync:					return FText::AsCultureInvariant(TEXT("Вертикальная синхронизация"));
+	case EGNSettingKind::FrameRateLimit:		return FText::AsCultureInvariant(TEXT("Ограничение частоты кадров"));
+	case EGNSettingKind::QualityTier:			return FText::AsCultureInvariant(TEXT("Уровень качества"));
+	case EGNSettingKind::HardwareRayTracing:	return FText::AsCultureInvariant(TEXT("Трассировка лучей"));
+	case EGNSettingKind::GlobalIllumination:	return FText::AsCultureInvariant(TEXT("Глобальное освещение"));
+	case EGNSettingKind::Reflections:			return FText::AsCultureInvariant(TEXT("Отражения"));
+	case EGNSettingKind::Shadows:				return FText::AsCultureInvariant(TEXT("Тени"));
+	case EGNSettingKind::AntiAliasing:			return FText::AsCultureInvariant(TEXT("Сглаживание / Апскейл"));
+	case EGNSettingKind::HDROutput:			return FText::AsCultureInvariant(TEXT("Вывод HDR"));
+	// The two DLSS product names, deliberately NOT translated. See the note above
+	// the table.
+	case EGNSettingKind::RayReconstruction:	return English;
+	case EGNSettingKind::FrameGeneration:		return English;
+	default:									return English;
+	}
 }
 
-FText GNMenuTextForScalar(EGNScalarKind Kind)
+FText GNMenuTextForScalar(EGNScalarKind Kind, EGNMenuLanguage Language)
 {
-	return GNMenuWidgetPrivate::EnumText(StaticEnum<EGNScalarKind>(),
+	const FText English = GNMenuWidgetPrivate::EnumText(StaticEnum<EGNScalarKind>(),
 		static_cast<int64>(Kind));
+	if (!GNMenuLocPrivate::WantsRussian(Language))
+	{
+		return English;
+	}
+	switch (Kind)
+	{
+	case EGNScalarKind::HDRPaperWhiteNits:	return FText::AsCultureInvariant(TEXT("HDR: белая точка (нитс)"));
+	case EGNScalarKind::HDRPeakNits:		return FText::AsCultureInvariant(TEXT("HDR: пиковая яркость (нитс)"));
+	case EGNScalarKind::HDRUILevel:			return FText::AsCultureInvariant(TEXT("Уровень интерфейса HDR"));
+	default:								return English;
+	}
 }
 
-FText GNMenuTextForBlocker(EGNSettingBlocker Blocker)
+FText GNMenuTextForBlocker(EGNSettingBlocker Blocker, EGNMenuLanguage Language)
 {
-	return GNMenuWidgetPrivate::EnumText(StaticEnum<EGNSettingBlocker>(),
+	const FText English = GNMenuWidgetPrivate::EnumText(StaticEnum<EGNSettingBlocker>(),
 		static_cast<int64>(Blocker));
+	if (!GNMenuLocPrivate::WantsRussian(Language))
+	{
+		return English;
+	}
+	// These four are the sentences a player reads to find out WHY a row will not
+	// do what they asked, so they are the copy that most needs to be in the
+	// player's language rather than in the developer's.
+	switch (Blocker)
+	{
+	case EGNSettingBlocker::Available:				return FText::AsCultureInvariant(TEXT("Доступно"));
+	case EGNSettingBlocker::NotOnThisHardware:		return FText::AsCultureInvariant(TEXT("Не поддерживается этим компьютером"));
+	case EGNSettingBlocker::NotActiveOnThisDisplay:	return FText::AsCultureInvariant(TEXT("Не работает на этом дисплее"));
+	case EGNSettingBlocker::QueryFailed:			return FText::AsCultureInvariant(TEXT("Не удалось опросить систему"));
+	default:										return English;
+	}
 }
 
-FText GNMenuTextForOption(const FGNSettingsRow& Row, int32 OptionIndex)
+FText GNMenuTextForOption(const FGNSettingsRow& Row, int32 OptionIndex, EGNMenuLanguage Language)
 {
 	if (!Row.OptionValues.IsValidIndex(OptionIndex))
 	{
 		// The honest answer for a row the model could not match, and for the
 		// INDEX_NONE the model returns when the stored value is not one of the
 		// options. Rendering a real option here would be a lie about state.
-		return NSLOCTEXT("GrandpaNight", "NoMatchingOption", "not set");
+		return GNMenuLocPrivate::Translate(
+			NSLOCTEXT("GrandpaNight", "NoMatchingOption", "not set"), TEXT("не задано"), Language);
 	}
 
 	const int32 Value = Row.OptionValues[OptionIndex];
@@ -269,7 +669,7 @@ FText GNMenuTextForOption(const FGNSettingsRow& Row, int32 OptionIndex)
 	{
 	case EGNSettingKind::DisplayMode:
 		// Handled by its own switch: EWindowMode is a namespace, not a UENUM.
-		return GNMenuWidgetPrivate::WindowModeText(Value);
+		return GNMenuWidgetPrivate::WindowModeText(Value, Language);
 	case EGNSettingKind::Resolution:
 	{
 		const FIntPoint Pixels = UGNMenuSystem::GetResolutionForValue(Value);
@@ -282,7 +682,8 @@ FText GNMenuTextForOption(const FGNSettingsRow& Row, int32 OptionIndex)
 	case EGNSettingKind::FrameRateLimit:
 		// 0 is the row's own "uncapped" value, not a frame rate of zero.
 		return (Value <= 0)
-			? NSLOCTEXT("GrandpaNight", "Uncapped", "Uncapped")
+			? GNMenuLocPrivate::Translate(
+				NSLOCTEXT("GrandpaNight", "Uncapped", "Uncapped"), TEXT("Без ограничения"), Language)
 			: FText::FromString(FString::Printf(TEXT("%d FPS"), Value));
 	default:
 		break;
@@ -291,12 +692,23 @@ FText GNMenuTextForOption(const FGNSettingsRow& Row, int32 OptionIndex)
 	if (GNMenuWidgetPrivate::IsBooleanRow(Row.Kind))
 	{
 		return (Value != 0)
-			? NSLOCTEXT("GrandpaNight", "On", "On")
-			: NSLOCTEXT("GrandpaNight", "Off", "Off");
+			? GNMenuLocPrivate::Translate(
+				NSLOCTEXT("GrandpaNight", "On", "On"), TEXT("Вкл."), Language)
+			: GNMenuLocPrivate::Translate(
+				NSLOCTEXT("GrandpaNight", "Off", "Off"), TEXT("Выкл."), Language);
 	}
 
+	// The last case is the enum DisplayName, which comes out of the ENGINE's
+	// reflection and has no Russian translation anywhere - no locres in the
+	// project (Content/Localization does not exist, measured) and no entry in
+	// the table above, because the table covers this project's enums and not
+	// EGN_GIMode or EGN_AAMode. So those four rows stay English even in a Russian
+	// menu. REPORTED, NOT HIDDEN: EveryMenuStringHasARussianTranslation knows
+	// which keys fall through here and asserts only that the fall-through is the
+	// known list, so a new one has to be added deliberately.
 	return GNMenuWidgetPrivate::EnumText(GNMenuWidgetPrivate::OptionEnumFor(Row.Kind), Value);
 }
+
 
 // ===========================================================================
 // UGNMenuRowWidget
@@ -405,6 +817,28 @@ UGNMenuSystem* UGNMenuRowWidget::ResolveMenu() const
 	return (GameInstance != nullptr) ? GameInstance->GetSubsystem<UGNMenuSystem>() : nullptr;
 }
 
+EGNMenuLanguage UGNMenuRowWidget::ResolveLanguage() const
+{
+	// Same three steps as the page's, in the same order, and it is worth spelling
+	// out why the SUBSYSTEM rather than the page: a row is a separate object with
+	// its own world lookup, and asking the page would mean a back-pointer from
+	// every row to its owner, which is a cycle for a value that both can read.
+	if (GNMenuLoc::HasOverride())
+	{
+		return GNMenuLoc::GetOverride();
+	}
+	if (const UWorld* World = GetWorld())
+	{
+		if (const UGNVoiceSubsystem* Voice = World->GetSubsystem<UGNVoiceSubsystem>())
+		{
+			return (Voice->GetLanguage() == EGNAudioLanguage::English)
+				? EGNMenuLanguage::English : EGNMenuLanguage::Russian;
+		}
+	}
+	return EGNMenuLanguage::English;
+}
+
+
 bool UGNMenuRowWidget::RowWantsValueColumn() const
 {
 	// A SETTING row on the settings page. Deliberately keyed on the ACTION as
@@ -511,8 +945,11 @@ void UGNMenuRowWidget::BuildTree()
 	NewWash->SetBrushColor(FLinearColor::Transparent);
 
 	// 3px. The gutter the bar lives in, and it is there at rest as well as on
-	// hover, so the row does not shift sideways when the pointer arrives.
-	NewAccentBox->SetWidthOverride(3.0f);
+	// hover, so the row does not shift sideways when the pointer arrives. The
+	// width comes from the same spacing struct as every other number on this
+	// screen, which is what makes AccentWidth one fact rather than a 3 that lives
+	// in three places and is changed in one of them.
+	NewAccentBox->SetWidthOverride(GNMenuLayout::Spacing().AccentWidth);
 	if (USizeBoxSlot* AccentInner = Cast<USizeBoxSlot>(NewAccentBox->AddChild(NewAccent)))
 	{
 		AccentInner->SetHorizontalAlignment(HAlign_Fill);
@@ -535,8 +972,8 @@ void UGNMenuRowWidget::BuildTree()
 	{
 		AccentSlot->SetHorizontalAlignment(HAlign_Left);
 		AccentSlot->SetVerticalAlignment(VAlign_Fill);
-		// The 3px bar plus this gap is the row's left inset, which is why the
-		// label's own padding below does not repeat it.
+		// The bar plus this gap is the row's left inset, which is why the label's
+		// own padding below does not repeat it.
 		AccentSlot->SetPadding(FMargin(0.0f, 0.0f, 16.0f, 0.0f));
 	}
 
@@ -547,15 +984,23 @@ void UGNMenuRowWidget::BuildTree()
 		LabelText = NewLabel;
 		NewLabel->SetJustification(ETextJustify::Left);
 		NewLabel->SetAutoWrapText(false);
-		NewLabel->SetFontSize(20);
+		// 21, from the scale, and NOT the 20 it was: the value column is 18, and
+		// a label and its value set at the same size is a settings screen with two
+		// columns of identical type and no way to tell which one is the setting's
+		// name. The size difference says it before the colour does.
+		NewLabel->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Row));
 		NewLabel->SetColorAndOpacity(FSlateColor(Palette.Label));
 		if (UOverlaySlot* LabelSlot = Cast<UOverlaySlot>(NewFields->AddChildToOverlay(NewLabel)))
 		{
 			LabelSlot->SetHorizontalAlignment(HAlign_Fill);
 			LabelSlot->SetVerticalAlignment(VAlign_Center);
-			// 3px of bar + 16px of gap, then the vertical padding that gives the
-			// row its height - the button itself adds none.
-			LabelSlot->SetPadding(FMargin(19.0f, 11.0f, 0.0f, 11.0f));
+			// AccentWidth plus the 16px above, then the vertical padding that gives
+			// the row its height - the button itself adds none. The horizontal inset
+			// is ADDED here rather than retyped, so a change to the bar's width
+			// moves the label with it instead of leaving a 1px seam.
+			const FGNMenuSpacing& Space = GNMenuLayout::Spacing();
+			LabelSlot->SetPadding(FMargin(
+				Space.AccentWidth + 16.0f, Space.RowInsetY, 0.0f, Space.RowInsetY));
 		}
 	}
 
@@ -572,13 +1017,16 @@ void UGNMenuRowWidget::BuildTree()
 			ValueText = NewValue;
 			NewValue->SetJustification(ETextJustify::Right);
 			NewValue->SetAutoWrapText(false);
-			NewValue->SetFontSize(20);
+			// 18 against the label's 21. Smaller because it is DATA beside a NAME,
+			// and the size difference is what says so before the cooler hue does.
+			NewValue->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Value));
 			NewValue->SetColorAndOpacity(FSlateColor(Palette.Value));
 			if (UOverlaySlot* ValueSlot = Cast<UOverlaySlot>(NewFields->AddChildToOverlay(NewValue)))
 			{
 				ValueSlot->SetHorizontalAlignment(HAlign_Right);
 				ValueSlot->SetVerticalAlignment(VAlign_Center);
-				ValueSlot->SetPadding(FMargin(0.0f, 11.0f, 20.0f, 11.0f));
+				ValueSlot->SetPadding(FMargin(0.0f, GNMenuLayout::Spacing().RowInsetY,
+					GNMenuLayout::Spacing().RowValueInsetX, GNMenuLayout::Spacing().RowInsetY));
 			}
 		}
 	}
@@ -706,23 +1154,29 @@ FText UGNMenuRowWidget::LabelTextForRow() const
 	// and HandleClicked both took the DISCRETE branch for them, so all three
 	// displayed, and on a click WROTE, the display mode. Three rows of the
 	// settings screen were silently wired to the wrong setting.
+	const EGNMenuLanguage Language = ResolveLanguage();
 	if (Action == EGNMenuAction::None)
 	{
 		FText Base = bIsScalarRow
-			? GNMenuTextForScalar(ScalarKind)
-			: GNMenuTextForSetting(SettingKind);
+			? GNMenuTextForScalar(ScalarKind, Language)
+			: GNMenuTextForSetting(SettingKind, Language);
 		if (!bRowSelectable && Blocker != EGNSettingBlocker::Available)
 		{
+			// The refusal sentence in the row's OWN language. It used to be read
+			// with the default English argument, which meant a Russian player who
+			// could not enable a setting was told why in English - and "why is this
+			// grey" is the one piece of copy on this screen that is guaranteed to
+			// be read by someone who did not expect to be reading anything.
 			return FText::Format(
 				NSLOCTEXT("GrandpaNight", "RowBlocked",
-					"{0}  ({1})"), Base, GNMenuTextForBlocker(Blocker));
+					"{0}  ({1})"), Base, GNMenuTextForBlocker(Blocker, Language));
 		}
 		return Base;
 	}
 
 	// A command, on any page. Includes the Back row, which is the whole point of
 	// this function's rewrite.
-	return GNMenuTextForAction(Action);
+	return GNMenuTextForAction(Action, Language);
 }
 
 void UGNMenuRowWidget::RefreshFromMenu()
@@ -800,7 +1254,8 @@ void UGNMenuRowWidget::RefreshFromMenu()
 		}
 		else
 		{
-			ValueText->SetText(GNMenuTextForOption(DiscreteRow, DiscreteRow.SelectedIndex));
+			ValueText->SetText(GNMenuTextForOption(DiscreteRow, DiscreteRow.SelectedIndex,
+				ResolveLanguage()));
 		}
 	}
 
@@ -917,6 +1372,21 @@ bool UGNMenuRowWidget::IsRowEnabled() const
 	return bRowSelectable;
 }
 
+void UGNMenuRowWidget::Activate()
+{
+	// The keyboard and gamepad path into the ONE dispatcher, not a second one.
+	//
+	// ⛔ There is deliberately no "if it is a setting row, call SelectSetting
+	// here instead" branch. UGNMenuWidget::ActivateSelection used to be
+	// tempted by exactly that, and taking it would have re-created the shipped
+	// defect in a second place: a page-aware dispatcher that cannot tell a
+	// command from a setting. HandleClicked already asks the row's OWN Action
+	// first, and that question has one answer per row, so there is nothing left
+	// for a caller to get wrong. This function exists to make the click
+	// reachable, not to re-decide what it means.
+	HandleClicked();
+}
+
 // ===========================================================================
 // UGNMenuWidget
 // ===========================================================================
@@ -1003,7 +1473,14 @@ void UGNMenuWidget::BuildTree()
 		return;
 	}
 	Backdrop->SetBrushColor(BackdropColor);
-	Backdrop->SetPadding(FMargin(56.0f, 40.0f));
+	// The one place Spacing() is read for the page's outer inset, and 72/48
+	// rather than the 56/40 it was. 56px on a 1280 frame is a 4.4% left margin;
+	// 72 is 5.6%, and the difference is not the margin, it is that the title
+	// block stops looking like it is floating in the middle of a wide frame and
+	// starts looking like it is sitting on a margin. Both are multiples of 4,
+	// which SpacingIsOnAFourPixelModule checks along with everything else.
+	Backdrop->SetPadding(FMargin(GNMenuLayout::Spacing().BackdropX,
+		GNMenuLayout::Spacing().BackdropY));
 
 	// UBorder holds ONE child, and the first version of this file put the title
 	// and the page box into it as two children. The render came back with the
@@ -1038,25 +1515,76 @@ void UGNMenuWidget::BuildTree()
 		UScrollBox::StaticClass(), TEXT("GNMenuScroll"));
 	UVerticalBox* RowBox = WidgetTree->ConstructWidget<UVerticalBox>(
 		UVerticalBox::StaticClass(), TEXT("GNMenuRowBox"));
+	// The eyebrow, the title and the SUBTITLE are three levels, and the order in
+	// the column is the reading order: date, name, name in the other language,
+	// hairline, rows.
+	//
+	// All three are in COLUMN, never in RowBox. RebuildRows calls
+	// PageBox->ClearChildren(), so anything put in the row box is deleted every
+	// time the page changes - which is how the first version of this file lost
+	// its title (the comment below explains the whole chain) and how a second
+	// version would have lost an eyebrow and a subtitle. Column is never cleared.
+	UTextBlock* Eyebrow = WidgetTree->ConstructWidget<UTextBlock>(
+		UTextBlock::StaticClass(), TEXT("GNMenuEyebrow"));
 	UTextBlock* Title = WidgetTree->ConstructWidget<UTextBlock>(
 		UTextBlock::StaticClass(), TEXT("GNMenuTitle"));
+	UTextBlock* Subtitle = WidgetTree->ConstructWidget<UTextBlock>(
+		UTextBlock::StaticClass(), TEXT("GNMenuSubtitle"));
 	USizeBox* RuleBox = WidgetTree->ConstructWidget<USizeBox>(
 		USizeBox::StaticClass(), TEXT("GNMenuTitleRuleBox"));
 	UBorder* Rule = WidgetTree->ConstructWidget<UBorder>(
 		UBorder::StaticClass(), TEXT("GNMenuTitleRule"));
-	if (Column == nullptr || Scroll == nullptr || RowBox == nullptr || Title == nullptr
-		|| RuleBox == nullptr || Rule == nullptr)
+	if (Column == nullptr || Scroll == nullptr || RowBox == nullptr || Eyebrow == nullptr
+		|| Title == nullptr || Subtitle == nullptr || RuleBox == nullptr || Rule == nullptr)
 	{
 		return;
 	}
 
 	PageScroller = Scroll;
+	EyebrowText = Eyebrow;
 	TitleText = Title;
+	SubtitleText = Subtitle;
 	TitleRule = Rule;
-	Title->SetFontSize(38);
+
+	// ⛔ THREE SIZES FROM ONE SCALE, WHICH IS THE WHOLE OF THE HIERARCHY FIX.
+	//
+	// 38 / 20 / 20 was the old page: a 1.9:1 jump from the row to the title, and
+	// the value column set at exactly the label's size, so a settings screen
+	// showed two columns of identical type with no way to tell which one is the
+	// name of the setting and which one is its data. Now: 46 / 19 / 21 / 18 / 13,
+	// from GNMenuLayout::TypeScale(), and the RATIOS are what
+	// TypeScaleHasHierarchy asserts - not the numbers, because a number is a
+	// taste and a ratio is a decision.
+	//
+	// The colours are still the palette's, and the palette is still the styling
+	// lane's. This changes size and position only. See FGNMenuTypeScale in the
+	// header for why the type scale is settled HERE while the colours are settled
+	// in GNMenuStyle.h, which is a reported dependency and not a decision taken
+	// quietly.
+	Title->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Title));
 	Title->SetColorAndOpacity(FSlateColor(Palette.Title));
 	Title->SetJustification(ETextJustify::Left);
 	Title->SetAutoWrapText(false);
+
+	// The eyebrow sits ABOVE the title and is the only thing on the page drawn in
+	// the rule's own colour rather than the title's. At 13px in a 46px title's
+	// colour it would be a third headline; in the hairline's colour at 13px it is
+	// a caption. Hierarchy is mostly a matter of not letting a third thing
+	// compete.
+	//
+	// "1979" AND ONLY "1979". It is the setting this project's own AGENTS.md
+	// states, and it is a year, so it needs no translation and cannot be wrong in
+	// either language. A city, a district or a month would all be inventions, and
+	// an invented place on a title screen is a piece of lore the rest of the game
+	// then has to agree with.
+	//
+	// NOT on the settings page. A settings screen with a date on it reads as a
+	// museum placard, and it would push the 18 rows further down a page that
+	// already overflows 1080p.
+	Subtitle->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Subtitle));
+	Subtitle->SetColorAndOpacity(FSlateColor(Palette.Value));
+	Subtitle->SetJustification(ETextJustify::Left);
+	Subtitle->SetAutoWrapText(false);
 
 	// A 1px accent rule under the title. A plain white brush tinted, for the same
 	// reason the row's bars are: an explicit brush means the colour written here
@@ -1083,14 +1611,57 @@ void UGNMenuWidget::BuildTree()
 		RowBoxSlot->SetPadding(FMargin(0.0f));
 	}
 
-	if (UVerticalBoxSlot* TitleSlot = Cast<UVerticalBoxSlot>(Column->AddChildToVerticalBox(Title)))
+	// A helper rather than four near-identical blocks: the four levels differ only
+	// in their bottom padding, and four copies of SetPadding is four places for the
+	// spacing module to drift out of.
+	auto AddTextLevel = [Column](UTextBlock* Block, float BottomPad) -> bool
 	{
-		TitleSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, 8.0f));
-		TitleSlot->SetHorizontalAlignment(HAlign_Fill);
+		if (UVerticalBoxSlot* Slot = Cast<UVerticalBoxSlot>(Column->AddChildToVerticalBox(Block)))
+		{
+			Slot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, BottomPad));
+			Slot->SetHorizontalAlignment(HAlign_Fill);
+			Slot->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
+			return true;
+		}
+		return false;
+	};
+
+	const FGNMenuSpacing& Space = GNMenuLayout::Spacing();
+	if (Page == EGNMenuPage::Settings)
+	{
+		// The settings page keeps the two-level block it had: a title, a rule, the
+		// rows. Adding an eyebrow and a subtitle here would push 18 rows further
+		// down a page that already does not fit in 1080p, and the whole reason the
+		// scroll box exists is that this page is the one that overflows. The
+		// furniture is page-aware for that reason and not because it is tidier.
+		// GetRenderedText returns empty for the two that are not there, so a test
+		// can tell "no subtitle" from "a blank subtitle".
+		if (!AddTextLevel(Title, Space.EyebrowToTitle))
+		{
+			return;
+		}
 	}
+	else
+	{
+		Eyebrow->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Eyebrow));
+		Eyebrow->SetColorAndOpacity(FSlateColor(Palette.TitleRule));
+		Eyebrow->SetJustification(ETextJustify::Left);
+		Eyebrow->SetAutoWrapText(false);
+		if (!AddTextLevel(Eyebrow, Space.EyebrowToTitle)
+			|| !AddTextLevel(Title, Space.TitleToSubtitle)
+			|| !AddTextLevel(Subtitle, Space.SubtitleToRule))
+		{
+			return;
+		}
+	}
+
 	if (UVerticalBoxSlot* RuleSlot = Cast<UVerticalBoxSlot>(Column->AddChildToVerticalBox(RuleBox)))
 	{
-		RuleSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, 20.0f));
+		// 24 rather than the 20 it was, and equal to the gap the rule will sit
+		// above the rows, so the hairline divides the title block from the list
+		// with the SAME interval on both sides. A rule with 20 above and 24 below
+		// reads as a line that slipped.
+		RuleSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, Space.RuleToRows));
 		RuleSlot->SetHorizontalAlignment(HAlign_Fill);
 	}
 	if (UVerticalBoxSlot* ScrollSlot = Cast<UVerticalBoxSlot>(Column->AddChildToVerticalBox(Scroll)))
@@ -1116,6 +1687,23 @@ void UGNMenuWidget::BuildTree()
 		BackdropSlot->SetSize(FVector2D(0.0f, 0.0f));
 		BackdropSlot->SetZOrder(0);
 	}
+
+	// ⛔ AND THIS IS WHY THE ENTRANCE CANNOT SHIP A BLANK MENU.
+	//
+	// Reveal is initialised to 1.0, not 0.0, in the header, and this call is what
+	// writes it. So a tree that was built and never shown - the state every
+	// test in this file constructs, and the state a caller gets from a plain
+	// EnsureTree() - is FULLY VISIBLE, and only an explicit ShowPage arms the
+	// entrance and sets it to zero.
+	//
+	// The alternative - initialising to 0 - is one line shorter and it is a
+	// soft-lock: the entrance only advances in NativeTick, so any context where
+	// this widget does not tick renders a menu with no content on it, a
+	// perfectly healthy UGNMenuSystem behind it, and no error anywhere. That is
+	// the sixth instance of this project's "reports success and shows nothing",
+	// and this file exists to make it impossible. The default is visible because
+	// the default is the state nobody asked for.
+	ApplyReveal();
 }
 
 void UGNMenuWidget::RebuildRows()
@@ -1126,21 +1714,42 @@ void UGNMenuWidget::RebuildRows()
 	}
 	PageBox->ClearChildren();
 	Rows.Reset();
+	RowBands.Reset();
 
 	UGNMenuSystem* Menu = ResolveMenu();
 
+	// ⛔ THE BANDS COME FROM THE PAGE'S OWN POLICY, IN READING ORDER, AND THE ROWS
+	// ARE ADDED IN THE SAME ORDER. One list, not two.
+	//
+	// The obvious version - a band argument written at each AddRow call - has two
+	// lists that drift: someone adds a row and forgets the band, or moves a row and
+	// forgets the band, and the gap lands above the wrong row. Worse, the failure
+	// is INVISIBLE - a wrong band is a wrong number of pixels, not a missing
+	// widget, so every widget count in the suite stays green. So the band list is
+	// read from GNMenuLayout::BandsForPage and the rows are added in that same
+	// order, and MenuPagesGroupTheDestructiveRow asserts the two agree rather than
+	// asserting a copy of either.
+	EGNMenuRowBand Bands[4] = { EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary,
+		EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary };
+	const int32 BandCount = GNMenuLayout::BandsForPage(Page, Bands, UE_ARRAY_COUNT(Bands));
+	auto BandAt = [Bands, BandCount](int32 Index) -> EGNMenuRowBand
+	{
+		return (Index < BandCount) ? Bands[Index] : EGNMenuRowBand::Secondary;
+	};
+
+	int32 Index = 0;
 	switch (Page)
 	{
 	case EGNMenuPage::MainMenu:
-		AddRow(EGNMenuAction::Play);
-		AddRow(EGNMenuAction::OpenSettings);
-		AddRow(EGNMenuAction::Quit);
+		AddRow(EGNMenuAction::Play, BandAt(Index++));
+		AddRow(EGNMenuAction::OpenSettings, BandAt(Index++));
+		AddRow(EGNMenuAction::Quit, BandAt(Index++));
 		break;
 
 	case EGNMenuPage::PauseMenu:
-		AddRow(EGNMenuAction::Resume);
-		AddRow(EGNMenuAction::OpenSettings);
-		AddRow(EGNMenuAction::AbandonNight);
+		AddRow(EGNMenuAction::Resume, BandAt(Index++));
+		AddRow(EGNMenuAction::OpenSettings, BandAt(Index++));
+		AddRow(EGNMenuAction::AbandonNight, BandAt(Index++));
 		break;
 
 	case EGNMenuPage::Settings:
@@ -1148,6 +1757,11 @@ void UGNMenuWidget::RebuildRows()
 		{
 			// The model's own reading order, not a list written here, so a row
 			// added to UGNMenuSystem appears on screen with no change to this file.
+			// No band argument, and that is deliberate: GNMenuLayout::BandsForPage
+			// returns ONE band for the settings page, so BandAt would hand every
+			// setting row the Secondary band anyway, and the Back row is stated
+			// explicitly below so the one row a player might misread as destructive
+			// is not carrying a gap that says it is.
 			for (const EGNSettingKind Kind : Menu->GetDiscreteSettingRows())
 			{
 				AddDiscreteRow(Kind);
@@ -1157,9 +1771,10 @@ void UGNMenuWidget::RebuildRows()
 				AddScalarRow(Kind);
 			}
 		}
-		AddRow(EGNMenuAction::Back);
+		AddRow(EGNMenuAction::Back, EGNMenuRowBand::Secondary);
 		break;
 	}
+
 
 	// NOT const, because RefreshFromMenu writes the value text. The previous
 	// version ranged over const pointers and could not call it.
@@ -1210,7 +1825,50 @@ UGNMenuRowWidget* UGNMenuWidget::MakeRow()
 	return Row;
 }
 
-UGNMenuRowWidget* UGNMenuWidget::AddRow(EGNMenuAction Action)
+UGNMenuRowWidget* UGNMenuWidget::AttachRow(UGNMenuRowWidget* Row, EGNMenuRowBand Band)
+{
+	if (Row == nullptr || PageBox == nullptr)
+	{
+		return nullptr;
+	}
+	if (Row->GetBuiltWidgetCount() == 0)
+	{
+		// A cheap brake on a silent no-op: a row that built nothing is an
+		// invisible line. EnsureTree is idempotent, so this costs nothing when the
+		// tree is already up. A NET, not the fix - Configure's teardown is.
+		Row->EnsureTree();
+	}
+	// The golden-ratio phase is keyed on the row's POSITION, and it has to be read
+	// before Rows.Add so a row gets the phase of the slot it is landing in.
+	Row->SetAnimPhase(GNMenuWidgetPrivate::AnimPhaseForRow(Rows.Num()));
+	// The page is a real answer only once the model has been read, so the resting
+	// appearance is applied with the row already knowing whether it is refused.
+	Row->SetVisualInput(false, false, false, Row->IsRowEnabled());
+
+	if (UVerticalBoxSlot* RowSlot = PageBox->AddChildToVerticalBox(Row))
+	{
+		// Renamed from Slot: UWidget has a Slot MEMBER (C4458 "declaration of
+		// 'Slot' hides class member"), and shadowing it inside a UUserWidget
+		// method is the kind of shadow that later reads as a null dereference.
+		//
+		// The padding IS the band. The gap ABOVE this row, from the one function
+		// the test asserts on: 2px for an ordinary row, which is the value it was,
+		// and four times that above a row that ends the player's session.
+		RowSlot->SetPadding(FMargin(0.0f, GNMenuLayout::SlotTopPaddingFor(Band)));
+		RowSlot->SetHorizontalAlignment(HAlign_Fill);
+		RowSlot->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
+	}
+	Rows.Add(Row);
+	// Parallel to Rows, and parallel rather than a field on the row because the row
+	// does not know its band: the band is a property of the PAGE's grouping, it is
+	// what the menu decided when it placed the row, and a row carrying it would be
+	// carrying a fact about its surroundings - the confusion this file has been
+	// bitten by three times already.
+	RowBands.Add(Band);
+	return Row;
+}
+
+UGNMenuRowWidget* UGNMenuWidget::AddRow(EGNMenuAction Action, EGNMenuRowBand Band)
 {
 	if (PageBox == nullptr || WidgetTree == nullptr)
 	{
@@ -1237,27 +1895,7 @@ UGNMenuRowWidget* UGNMenuWidget::AddRow(EGNMenuAction Action)
 	// unreachable; the test SettingsBackRowNavigatesInsteadOfCycling makes it
 	// VISIBLE.
 	Row->Configure(Page, Action, EGNSettingKind::DisplayMode, EGNScalarKind::HDRPaperWhiteNits);
-	if (Row->GetBuiltWidgetCount() == 0)
-	{
-		// A cheap brake on a silent no-op: a row that built nothing is an
-		// invisible line. EnsureTree is idempotent, so this costs nothing when the
-		// tree is already up. A NET, not the fix - Configure's teardown is.
-		Row->EnsureTree();
-	}
-	Row->SetAnimPhase(GNMenuWidgetPrivate::AnimPhaseForRow(Rows.Num()));
-	// The page is a real answer only once the model has been read, so the resting
-	// appearance is applied with the row already knowing whether it is refused.
-	Row->SetVisualInput(false, false, false, Row->IsRowEnabled());
-	if (UVerticalBoxSlot* RowSlot = PageBox->AddChildToVerticalBox(Row))
-	{
-		// Renamed from Slot: UWidget has a Slot MEMBER (C4458 "declaration of
-		// 'Slot' hides class member"), and shadowing it inside a UUserWidget
-		// method is the kind of shadow that later reads as a null dereference.
-		RowSlot->SetPadding(FMargin(0.0f, 2.0f));
-		RowSlot->SetHorizontalAlignment(HAlign_Fill);
-	}
-	Rows.Add(Row);
-	return Row;
+	return AttachRow(Row, Band);
 }
 
 UGNMenuRowWidget* UGNMenuWidget::AddDiscreteRow(EGNSettingKind Kind)
@@ -1277,22 +1915,10 @@ UGNMenuRowWidget* UGNMenuWidget::AddDiscreteRow(EGNSettingKind Kind)
 	// enums have a member 0 that is a real setting, so no lookup can tell a
 	// discrete row from a scalar one by looking at the kinds.
 	Row->Configure(Page, EGNMenuAction::None, Kind, EGNScalarKind::HDRPaperWhiteNits, /*bInIsScalarRow*/ false);
-	if (Row->GetBuiltWidgetCount() == 0)
-	{
-		Row->EnsureTree();
-	}
-	Row->SetAnimPhase(GNMenuWidgetPrivate::AnimPhaseForRow(Rows.Num()));
-	Row->SetVisualInput(false, false, false, Row->IsRowEnabled());
-	if (UVerticalBoxSlot* RowSlot = PageBox->AddChildToVerticalBox(Row))
-	{
-		// Renamed from Slot: UWidget has a Slot MEMBER (C4458 "declaration of
-		// 'Slot' hides class member"), and shadowing it inside a UUserWidget
-		// method is the kind of shadow that later reads as a null dereference.
-		RowSlot->SetPadding(FMargin(0.0f, 2.0f));
-		RowSlot->SetHorizontalAlignment(HAlign_Fill);
-	}
-	Rows.Add(Row);
-	return Row;
+	// Secondary, STATED. No settings row is destructive - none of them ends the
+	// session - and writing the band out rather than relying on the default is the
+	// difference between the next reader being told and the next reader guessing.
+	return AttachRow(Row, EGNMenuRowBand::Secondary);
 }
 
 UGNMenuRowWidget* UGNMenuWidget::AddScalarRow(EGNScalarKind Kind)
@@ -1313,22 +1939,7 @@ UGNMenuRowWidget* UGNMenuWidget::AddScalarRow(EGNScalarKind Kind)
 	// it against the DISCRETE branch, and all three HDR rows on the settings page
 	// displayed, labelled and wrote the display mode.
 	Row->Configure(Page, EGNMenuAction::None, EGNSettingKind::DisplayMode, Kind, /*bInIsScalarRow*/ true);
-	if (Row->GetBuiltWidgetCount() == 0)
-	{
-		Row->EnsureTree();
-	}
-	Row->SetAnimPhase(GNMenuWidgetPrivate::AnimPhaseForRow(Rows.Num()));
-	Row->SetVisualInput(false, false, false, Row->IsRowEnabled());
-	if (UVerticalBoxSlot* RowSlot = PageBox->AddChildToVerticalBox(Row))
-	{
-		// Renamed from Slot: UWidget has a Slot MEMBER (C4458 "declaration of
-		// 'Slot' hides class member"), and shadowing it inside a UUserWidget
-		// method is the kind of shadow that later reads as a null dereference.
-		RowSlot->SetPadding(FMargin(0.0f, 2.0f));
-		RowSlot->SetHorizontalAlignment(HAlign_Fill);
-	}
-	Rows.Add(Row);
-	return Row;
+	return AttachRow(Row, EGNMenuRowBand::Secondary);
 }
 
 void UGNMenuWidget::ShowPage(EGNMenuPage InPage)
@@ -1337,20 +1948,437 @@ void UGNMenuWidget::ShowPage(EGNMenuPage InPage)
 	// Build the tree if Initialize has not run yet, so ShowPage is safe to call
 	// on a freshly constructed widget rather than assuming an order.
 	BuildTree();
+
+	// ⛔ THE TITLE, THE EYEBROW AND THE SUBTITLE ARE THREE SEPARATE QUESTIONS.
+	//
+	// They used to be one: TitleText->SetText(GNMenuTextForPage(Page)), and
+	// GNMenuTextForPage returned the enum's DisplayName, so the main menu's
+	// headline was the words "Main Menu". A title screen whose largest text is the
+	// name of the widget is telling the player what they are looking at instead
+	// of what the game is - and the game's name is the one string on this screen
+	// that is not optional.
+	//
+	// Each is asked once here and each has its own function, because the three
+	// answers are genuinely different: the title is the game's name on the two
+	// pages a player lands on, the eyebrow is a date on one and the word "paused"
+	// on the other, and the subtitle is the game's name in the other language.
+	// The settings page keeps its own name as the title, because a settings screen
+	// with the game's name in 46px above a list of frame-rate options is a splash
+	// screen wearing a menu's clothes.
+	const EGNMenuLanguage Language = ResolveLanguage();
 	if (TitleText != nullptr)
 	{
-		TitleText->SetText(GNMenuTextForPage(Page));
+		TitleText->SetText(TitleTextForPage());
 	}
+	if (EyebrowText != nullptr)
+	{
+		// An EMPTY text, not a blank one: a text block with no text and a text
+		// block that was never created are different outcomes, and GetRenderedText
+		// is what lets a test tell them apart.
+		const FText Eyebrow = EyebrowTextForPage();
+		EyebrowText->SetText(Eyebrow);
+		EyebrowText->SetVisibility(Eyebrow.IsEmpty() ? ESlateVisibility::Collapsed
+			: ESlateVisibility::SelfHitTestInvisible);
+	}
+	if (SubtitleText != nullptr)
+	{
+		const FText Subtitle = SubtitleTextForPage();
+		SubtitleText->SetText(Subtitle);
+		SubtitleText->SetVisibility(Subtitle.IsEmpty() ? ESlateVisibility::Collapsed
+			: ESlateVisibility::SelfHitTestInvisible);
+	}
+
 	RebuildRows();
+
+	// The selection starts on the first selectable row, and it is set HERE rather
+	// than left at INDEX_NONE because a menu whose keyboard selection starts
+	// nowhere is a menu with no keyboard: the focus state exists in the row's
+	// animation and nothing in the project ever put a row into it, so a player
+	// with a gamepad had hover-only or nothing at all.
+	MoveSelection(0);
+
+	// And the entrance, armed LAST, after the rows exist, because ApplyReveal walks
+	// them and an empty row list would make the entrance do nothing on the first
+	// page and then work on every page after.
+	Reveal = 0.0f;
+	ApplyReveal();
+
+	// One log line per page change, in the project's own category, because "the
+	// menu opened" is otherwise indistinguishable from "the menu opened with
+	// nothing on it" and the second is the defect this file is about. The row
+	// count and the language are in it because both are things a log reader
+	// cannot get any other way. AFTER RebuildRows, so the count is the count.
+	UE_LOG(LogGNLog, Display, TEXT("[GNLog] menu page=%s lang=%d title='%s' rows=%d"),
+		*UEnum::GetValueAsString(Page), static_cast<int32>(Language),
+		*TitleTextForPage().ToString(), Rows.Num());
+}
+
+FText UGNMenuWidget::TitleTextForPage() const
+{
+	return GNMenuTextForPage(Page, ResolveLanguage());
+}
+
+FText UGNMenuWidget::EyebrowTextForPage() const
+{
+	const EGNMenuLanguage Language = ResolveLanguage();
+	if (Page == EGNMenuPage::Settings)
+	{
+		// Nothing. The settings page is the one that overflows, and every pixel
+		// added above its rows is a pixel taken from the scroll area.
+		return FText::GetEmpty();
+	}
+	if (Page == EGNMenuPage::PauseMenu)
+	{
+		// The word a paused game says. On the main menu the eyebrow is the DATE
+		// instead, because a title screen that says "paused" above a list of
+		// Play/Settings/Quit is a lie - the player is not in a paused game yet,
+		// they are at the front door.
+		return GNMenuTextForPaused(Language);
+	}
+	// CultureInvariant because a year is the same word in both languages, and
+	// because this is the project's setting as its own AGENTS.md states it: a
+	// rain-soaked Soviet-styled park and factory, 1979. No month, no city, no
+	// district - an invented place on a title screen is lore the rest of the game
+	// then has to agree with, and GDD.md is not readable in this checkout
+	// (double-encoded, measured) so nothing beyond the year could be sourced.
+	return FText::AsCultureInvariant(TEXT("1979"));
+}
+
+FText UGNMenuWidget::SubtitleTextForPage() const
+{
+	if (Page == EGNMenuPage::Settings)
+	{
+		return FText::GetEmpty();
+	}
+	return GNMenuTextForGameTitleSubtitle(ResolveLanguage());
+}
+
+EGNMenuLanguage UGNMenuWidget::ResolveLanguage() const
+{
+	// Three steps, in this order, and the order is the whole design:
+	//   1. an explicit override, which only a test or a preview sets;
+	//   2. the voice subsystem, which is the project's own record of what language
+	//      the game is in - it is the thing the subtitles already answer in, so
+	//      the menu agreeing with it is the menu being consistent rather than the
+	//      menu inventing a second language setting;
+	//   3. English, because with no world there is nothing to read and inventing
+	//      a preference is worse than admitting there isn't one.
+	if (GNMenuLoc::HasOverride())
+	{
+		return GNMenuLoc::GetOverride();
+	}
+	if (const UWorld* World = GetWorld())
+	{
+		if (const UGNVoiceSubsystem* Voice = World->GetSubsystem<UGNVoiceSubsystem>())
+		{
+			return (Voice->GetLanguage() == EGNAudioLanguage::English)
+				? EGNMenuLanguage::English : EGNMenuLanguage::Russian;
+		}
+	}
+	return EGNMenuLanguage::English;
+}
+
+FString UGNMenuWidget::GetRenderedText(const FName WidgetName) const
+{
+	// Named lookup, not a member read, for the same reason the tests read the
+	// label out of the tree by name: a function that returned TitleText's text
+	// would be asserting that the member is set, and the question here is whether
+	// the widget the screen draws is the one holding the string.
+	if (WidgetTree == nullptr)
+	{
+		return FString();
+	}
+	if (const UTextBlock* Block = Cast<UTextBlock>(WidgetTree->FindWidget(WidgetName)))
+	{
+		return Block->GetText().ToString();
+	}
+	return FString();
+}
+
+void UGNMenuWidget::ApplySlateFocus()
+{
+	if (SelectedRowIndex < 0 || SelectedRowIndex >= Rows.Num())
+	{
+		return;
+	}
+	UGNMenuRowWidget* const Row = Rows[SelectedRowIndex].Get();
+	if (Row == nullptr)
+	{
+		return;
+	}
+	if (UButton* RowButton = Row->GetButton())
+	{
+		// ⛔ GUARDED. The comment that used to stand here claimed the call "does
+		// nothing there and says nothing, which is correct". The second half is
+		// FALSE and it is what failed 14 tests.
+		//
+		// UWidget::SetUserFocus does not quietly no-op on a null controller. It
+		// raises an ERROR: `FMessageLog("PIE").Error()->AddToken(... LOCTEXT(
+		// "NoPlayerControllerToFocus", "The PlayerController is not a valid local
+		// player so it can't focus on "))->AddToken(FUObjectToken::Create(this))`
+		// (Components/Widget.cpp:703-710, inside `#if !(UE_BUILD_SHIPPING ||
+		// UE_BUILD_TEST)`).
+		//
+		// Three measured details of that line, all of which had to be true before
+		// I believed it: it is an FMessageLog, which is where the `PIE:` log
+		// category in the failure comes from - the category is NOT "PIE" as a
+		// UE_LOG category and no such category exists in the engine; the text is
+		// an LOCTEXT, which is why it arrives in Russian on this machine's
+		// editor locale and why it is mojibake in the log; and the FUObjectToken
+		// is why the message ends in the focused widget's name, `GNMenuRowButton`.
+		//
+		// And an Error logged inside an automation window fails the test that
+		// produced it, whatever the assertions said - measured on
+		// _staging/testrun_wave_aaa.log: 14 NightWithGrandpa.Menu.Widget tests
+		// failed on this line alone, every assertion passing.
+		//
+		// So the request is made only when there is a controller to make it to.
+		// SelectedRowIndex holds the selection either way, which is what
+		// MenuSelectionStartsOnAPrimaryRow asserts; asserting a Slate side effect
+		// from a test that has no Slate would still be asserting a fiction, and
+		// the guard is what lets the rest of the suite see that distinction.
+		if (APlayerController* const OwningPlayer = GetOwningPlayer())
+		{
+			RowButton->SetUserFocus(OwningPlayer);
+		}
+	}
+}
+
+void UGNMenuWidget::MoveSelection(int32 Delta)
+{
+	// ⛔ A SELECTION THAT CAN LAND ON A REFUSED ROW IS A SELECTION THAT LOOKS LIKE
+	// IT ACCEPTS INPUT AND DOES NOTHING.
+	//
+	// The settings page has rows the model refuses - HDR calibration on a display
+	// that does not support it - and a Down key that walks onto one and stops
+	// there is indistinguishable, to a player, from a broken menu. So the walk
+	// skips them, and it is bounded: a page where EVERY row is refused has no
+	// selection at all, which is the honest answer, and the loop below proves it
+	// terminates rather than spinning.
+	const int32 Count = Rows.Num();
+	if (Count <= 0)
+	{
+		SelectedRowIndex = INDEX_NONE;
+		return;
+	}
+
+	// From nothing, Down lands on the first selectable row and Up on the last -
+	// the two conventions every menu uses, and both of them are a claim about
+	// intent rather than about arithmetic.
+	if (SelectedRowIndex == INDEX_NONE)
+	{
+		for (int32 Probe = 0; Probe < Count; ++Probe)
+		{
+			const int32 Candidate = (Delta >= 0) ? Probe : (Count - 1 - Probe);
+			const UGNMenuRowWidget* const Row = Rows[Candidate].Get();
+			if (Row != nullptr && Row->IsRowEnabled())
+			{
+				SelectedRowIndex = Candidate;
+				ApplySlateFocus();
+				return;
+			}
+		}
+		SelectedRowIndex = INDEX_NONE;
+		return;
+	}
+
+	int32 Candidate = SelectedRowIndex;
+	for (int32 Step = 0; Step < Count; ++Step)
+	{
+		// Wrapping, not clamping. A menu that stops at the ends needs a second
+		// thought from the player and reads as a list with a bottom.
+		Candidate = (Candidate + (Delta >= 0 ? 1 : -1) + Count) % Count;
+		UGNMenuRowWidget* const Row = Rows[Candidate].Get();
+		if (Row != nullptr && Row->IsRowEnabled())
+		{
+			SelectedRowIndex = Candidate;
+			ApplySlateFocus();
+			return;
+		}
+	}
+	// Every row on the page is refused. The selection stays where it was rather
+	// than parking on a greyed row, and this is the only way out of the loop.
+}
+
+bool UGNMenuWidget::ActivateSelection()
+{
+	if (SelectedRowIndex < 0 || SelectedRowIndex >= Rows.Num())
+	{
+		return false;
+	}
+	UGNMenuRowWidget* const Row = Rows[SelectedRowIndex].Get();
+	if (Row == nullptr || !Row->IsRowEnabled())
+	{
+		return false;
+	}
+	// Row->Activate, which is HandleClicked. Not a second dispatcher: see the note
+	// on UGNMenuRowWidget::Activate. A keyboard press and a mouse click must not
+	// be able to disagree about what a row does, and the only way to guarantee
+	// that is for there to be one of them.
+	Row->Activate();
+	return true;
+}
+
+void UGNMenuWidget::ApplyReveal()
+{
+	// The entrance, written onto UWidget-level render properties.
+	//
+	// ⛔ UWidget::SetRenderOpacity AND NOT a colour on the text. A fade by
+	// multiplying the text's colour toward the backdrop is a fade that changes
+	// the CONTRAST as it goes, so a label is briefly unreadable while it arrives
+	// and the accessibility floor the whole palette was built to clear is not
+	// held for the duration of the animation. Render opacity is a separate
+	// multiplier applied at composite time, so the arrival dims the whole row
+	// together and the text's own colour - and therefore its contrast - is
+	// exactly what the palette says at every point of the animation.
+	//
+	// The rows are staggered, which is the whole of the entrance's character: a
+	// page whose rows arrive together is a page that blinks. The stagger is in
+	// SECONDS and the per-row curve is evaluated from (Reveal - Index*Stagger),
+	// so a row that has not started yet is fully hidden and a row that has
+	// finished is fully opaque, with everything between in between.
+	const int32 Count = Rows.Num();
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		UGNMenuRowWidget* const Row = Rows[Index].Get();
+		if (Row == nullptr)
+		{
+			continue;
+		}
+		const float Delay = static_cast<float>(Index) * RevealRowStagger;
+		// 1 - delay, clamped: a row whose turn has not come is at 0, which is
+		// hidden. Note this is a CLAMP of a derived value and not a lookup - the
+		// curve itself is the same exponential kernel the rows use, and calling
+		// the same public function rather than open-coding a lerp is why the page
+		// and the rows cannot drift apart in how they move.
+		//
+		// ⛔ AND IT IS NORMALISED BY THE REMAINING WINDOW, NOT LEFT AS A PERMANENT
+		// OFFSET. The previous form was `Clamp(Reveal - Delay, 0, 1)`, and the
+		// comment above it promises "a row that has finished is fully opaque" -
+		// which that form CANNOT deliver, for any row with a non-zero delay.
+		// `Reveal` is an exponential that asymptotes to 1.0 and never exceeds it,
+		// so row 1 topped out at 1 - 0.035 = 0.965 and row 2 at 0.930, forever.
+		// Measured on _staging/testrun_wave_aaa.log before this change: row 0
+		// 0.973652, row 1 0.938652, row 2 0.903652 - the differences are exactly
+		// RevealRowStagger, which is the signature of a stuck offset rather than
+		// of a row still travelling. The consequence is not cosmetic: those rows
+		// sit permanently 3.5% and 7% translucent and 0.42px and 0.84px below
+		// their resting line, so the menu never finishes arriving - the soft-lock
+		// shape this whole function exists to prevent.
+		//
+		// Dividing by the window that is left AFTER the delay makes the delay a
+		// start offset instead of a ceiling: row Index runs its own copy of the
+		// curve across [Delay, 1] and reaches 1.0 exactly when the page does.
+		// The stagger is preserved - it is still a head start, which is what
+		// MenuEntranceArrivesAndIsReversible's "the rows do not all arrive at the
+		// same moment" assertion measures, and that assertion still holds because
+		// at any Reveal < 1 the higher rows are still proportionally behind.
+		const float Remaining = FMath::Max(1.0f - Delay, UE_KINDA_SMALL_NUMBER);
+		const float RowReveal = FMath::Clamp((Reveal - Delay) / Remaining, 0.0f, 1.0f);
+		Row->SetRenderOpacity(RowReveal);
+		// Twelve pixels of travel, from below. The row slides UP into place, which
+		// is the direction that reads as "arriving" rather than "leaving".
+		Row->SetRenderTranslation(FVector2D(0.0f,
+			(1.0f - RowReveal) * RevealRowTravel));
+	}
+
+	// The furniture arrives as one lockup, with no stagger: the eyebrow, the title
+	// and the subtitle are a single thought, and staggering them would make the
+	// title arrive after the thing that explains it.
+	if (TitleText != nullptr)
+	{
+		TitleText->SetRenderOpacity(Reveal);
+	}
+	if (EyebrowText != nullptr)
+	{
+		// Multiplied by its own visibility, which ShowPage may have collapsed. A
+		// collapsed widget that is given an opacity is still collapsed, so this is
+		// harmless - and doing it unconditionally means ApplyReveal never has to
+		// know whether the page has an eyebrow.
+		EyebrowText->SetRenderOpacity(Reveal);
+	}
+	if (SubtitleText != nullptr)
+	{
+		SubtitleText->SetRenderOpacity(Reveal);
+	}
+	if (TitleRule != nullptr)
+	{
+		TitleRule->SetRenderOpacity(Reveal);
+	}
+}
+
+void UGNMenuWidget::AdvanceReveal(float Seconds, int32 Steps)
+{
+	// Subdivided for the same reason UGNMenuRowWidget::AdvanceAppearance is: the
+	// kernel is exact in dt only in the limit, and the point of this entry point
+	// is that a render test photographs what a player sees rather than what one
+	// big step produces.
+	Steps = FMath::Max(1, Steps);
+	const float Dt = Seconds / static_cast<float>(Steps);
+	for (int32 Index = 0; Index < Steps; ++Index)
+	{
+		// Reused, not reimplemented: GNMenuButtonAnim::SmoothAlpha is the
+		// project's frame-rate-independent kernel and this is the same motion, so
+		// the page and the rows cannot disagree about what "eases" means. This is a
+		// CALL into the animation lane's public function, not a fork of it.
+		Reveal += (1.0f - Reveal) * GNMenuButtonAnim::SmoothAlpha(Dt, RevealInRate);
+	}
+	ApplyReveal();
+}
+
+void UGNMenuWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+	Super::NativeTick(MyGeometry, InDeltaTime);
+	// A native UUserWidget with no Widget Blueprint counts as requiring a native
+	// tick, so this is not dead code in game - and it rides the SAME tick the
+	// rows' idle shimmer already rides, so the entrance introduces no failure
+	// mode the menu did not already have. The entrance cannot be a new soft-lock
+	// for the same reason the shimmer cannot: if Slate stopped ticking this menu,
+	// the accent bars would freeze too, and that is a different bug with its own
+	// symptom.
+	Reveal += (1.0f - Reveal) * GNMenuButtonAnim::SmoothAlpha(InDeltaTime, RevealInRate);
+	ApplyReveal();
+}
+
+float UGNMenuWidget::GetContentHeight() const
+{
+	// ⛔ IT ASKS THE BANDS THE PAGE ACTUALLY USED, NOT A ZEROED ARRAY.
+	//
+	// An earlier version of this function passed a `const EGNMenuRowBand[24] = {}`
+	// as a stand-in, which meant every row was measured as an ordinary row and
+	// the destructive row's extra gap was not counted. The number came out 6px
+	// short on a three-row page - small enough to look fine and wrong for exactly
+	// the reason this function exists, which is to catch a page that does not
+	// fit. RowBands is the array AttachRow filled while placing the rows, so it
+	// is the real thing rather than a guess.
+	//
+	// THE QUESTION THAT REPLACES "COUNT THE FLAT RUNS IN THE FRAMEBUFFER".
+	//
+	// The measured 2026-09-30 overflow - 18 rows at 55px plus the title is 1120px
+	// on a 720px frame - was found by reading a PNG, because no assertion in the
+	// suite could see it: they counted 18 rows and 128 widgets and passed. So the
+	// arithmetic behind it now lives in one function a test can ask, and the
+	// render test's honest move is to compare THAT against a frame height instead
+	// of counting bright columns and calling the count "the rows".
+	const bool bSettings = (Page == EGNMenuPage::Settings);
+	return GNMenuLayout::PageContentHeight(Rows.Num(), RowBands.GetData(),
+		RowBands.Num(), /*bHasEyebrow*/ !bSettings, /*bHasSubtitle*/ !bSettings);
 }
 
 int32 UGNMenuWidget::GetBuiltWidgetCount() const
 {
 	int32 Count = 0;
-	if (TitleText != nullptr)	{ ++Count; }
-	if (PageBox != nullptr)		{ ++Count; }
+	if (TitleText != nullptr)		{ ++Count; }
+	if (PageBox != nullptr)			{ ++Count; }
 	if (PageScroller != nullptr)	{ ++Count; }
-	if (TitleRule != nullptr)	{ ++Count; }
+	if (TitleRule != nullptr)		{ ++Count; }
+	// The eyebrow and the subtitle are counted when they EXIST rather than when
+	// they are in the column. On the settings page they are in the column with
+	// collapsed visibility, and counting them there would report a widget the
+	// player cannot see - which is the "it renders something" ambiguity this
+	// count exists to remove, in the other direction.
+	if (EyebrowText != nullptr)		{ ++Count; }
+	if (SubtitleText != nullptr)	{ ++Count; }
 	for (const UGNMenuRowWidget* Row : Rows)
 	{
 		if (Row != nullptr)

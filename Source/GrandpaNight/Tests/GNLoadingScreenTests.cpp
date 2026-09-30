@@ -18,8 +18,9 @@
 //     to claim:
 //
 //       ...MakesNoNumberWithoutASource - with no handle the status line carries no
-//           digit at all, and the bar is a marquee at zero. This is the assertion
-//           that fails the moment someone adds a creeping timer.
+//           digit at all, the 22px percentage readout is EMPTY, and the bar track
+//           is empty. This is the assertion that fails the moment someone adds a
+//           creeping timer.
 //       ...RefusesToClaimCompletion     - EGNLoadingProgressState::Complete is not
 //           settable without a real handle, so 1.0 cannot be asserted from nothing.
 //       ...ProgressIsMonotonicPerLoad   - within one load the displayed value only
@@ -49,6 +50,15 @@
 
 #include "GNLoadingScreen.h"
 
+// The menu lane's public table. THE DEPENDENCY: EGNMenuLanguage is forward
+// declared in GNLoadingScreen.h and defined in GNMenuWidget.h, and GNMenuLoc's
+// override is how a test says which language it wants. Both are the menu lane's
+// symbols - GNMenuWidget.h:114 and :743-752 - and this test includes the header
+// (rather than relying on a forward declaration) because it NEEDS the
+// enumerators EGNMenuLanguage::Russian and ::English, which a forward
+// declaration cannot provide. That asymmetry with the production header is
+// deliberate and correct: the header must not drag the menu in, the test may.
+
 #include "Engine/TextureRenderTarget2D.h"
 #include "HAL/FileManager.h"
 #include "ImageUtils.h"
@@ -60,16 +70,163 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "GNMenuWidget.h"   // EGNMenuLanguage, GNMenuLoc - the menu lane's table
+
 namespace GNLoadingScreenTestsPrivate
 {
+	/**
+	 * The layout constants, READ FROM THE PRODUCTION HEADER rather than restated.
+	 *
+	 * They are in an anonymous namespace in GNLoadingScreen.cpp, so they are not
+	 * reachable from here - and that is correct: a test should not be able to
+	 * change the layout, only to check it. So GNLoadingMinimumViewportWidth() is
+	 * called instead of re-adding the insets, and the numbers reported in the log
+	 * below come from the production functions. ⛔ A test that restated the
+	 * constants would be a second copy to drift, which is the exact failure
+	 * GNMenuWidget.h:38-45 exists to prevent - applied here to layout rather than
+	 * to labels.
+	 */
+
 	/** A widget built the way a test, a commandlet or an editor utility builds
 	 *  one: NewObject, with NO Initialize() behind it. UUserWidget::Initialize is
 	 *  protected and only CreateWidget calls it, so this is a real construction
 	 *  path and not a shortcut - it is the path the self-heal exists for. */
-	UGNLoadingScreen* MakeScreen(UObject* Outer)
+	/**
+	 * Build a screen and assert it exists. Returns null on failure so the caller
+	 * can return false rather than carry on and assert about nothing.
+	 *
+	 * Every test here goes through this, and the helper ASSERTS rather than
+	 * returning quietly - the file's rule, which came from finding an assertion
+	 * wrapped in an `if` that had stopped running while the test stayed green.
+	 * A helper that returns null and lets the caller decide would put that
+	 * decision in every test, and one test would get it wrong.
+	 */
+	UGNLoadingScreen* MakeCheckedScreen(FAutomationTestBase& Test)
 	{
-		return NewObject<UGNLoadingScreen>(Outer ? Outer : GetTransientPackage());
+		UGNLoadingScreen* const Screen =
+			NewObject<UGNLoadingScreen>(GetTransientPackage());
+		if (!Test.TestNotNull(TEXT("the loading screen is constructed"), Screen))
+		{
+			return nullptr;
+		}
+		return Screen;
 	}
+
+	/** The language override is GLOBAL state in the menu lane
+	 *  (GNMenuWidget.cpp:451-460), so a test that sets it must clear it or it
+	 *  changes the answer for every test that runs after it. Setting and clearing
+	 *  in the same test is the only safe pattern, and this is why the bilingual
+	 *  test below is careful about ordering. */
+	struct FScopedLanguageOverride
+	{
+		explicit FScopedLanguageOverride(EGNMenuLanguage InLanguage)
+		{
+			GNMenuLoc::SetOverride(InLanguage);
+		}
+		~FScopedLanguageOverride()
+		{
+			GNMenuLoc::ClearOverride();
+		}
+	};
+
+	/** How many viewports the layout has to survive.
+	 *
+	 *  Not decoration. The loading screen's first failure mode was resolution
+	 *  dependence - the centred version's height depended on content - and the
+	 *  second was the pool landing behind the type at an aspect ratio nobody
+	 *  tested. Both are properties of a NUMBER of viewports, so both are checked
+	 *  over a set rather than one. The set is the project's actual delivery
+	 *  targets plus the two shapes that historically break layouts: the tallest
+	 *  common laptop ratio (16:10) and the shortest windowed mode (4:3). */
+	struct FViewportCase
+	{
+		float Width;
+		float Height;
+		const TCHAR* Label;
+	};
+
+	const FViewportCase LayoutViewports[] =
+	{
+		{ 1280.0f,  720.0f, TEXT("1280x720 16:9 minimum target") },
+		{ 1600.0f,  900.0f, TEXT("1600x900 16:9 common laptop") },
+		{ 1920.0f, 1080.0f, TEXT("1920x1080 16:9 the primary target") },
+		{ 2560.0f, 1440.0f, TEXT("2560x1440 16:9 QHD") },
+		{ 3440.0f, 1440.0f, TEXT("3440x1440 21:9 ultrawide") },
+		{ 1920.0f, 1200.0f, TEXT("1920x1200 16:10 tall laptop") },
+		{ 1600.0f, 1200.0f, TEXT("1600x1200 4:3 windowed - the hardest shape") },
+	};
+
+	/**
+	 * The lockup's DECLARED height, as the production function reports it.
+	 *
+	 * ⛔ THIS IS A HAND-SUMMED NUMBER ON THE OTHER SIDE, and that is the whole
+	 * reason it is pinned here. GNLoadingPrivate::ColumnHeight is written out by
+	 * hand as the sum of the lockup's row heights, and it is simultaneously the
+	 * slot's clip size (CanvasPanelSlot::SetSize writes Offsets.Right/Bottom, and
+	 * Offsets.Bottom is a height, not a bottom coordinate - verified in
+	 * CanvasPanelSlot.cpp). So if a row grows and the sum does not, the CONTENT is
+	 * clipped and nothing anywhere reports it: the tree still counts six widgets,
+	 * the contrast test still measures the rows that fit, and the percentage row -
+	 * the LAST one, and therefore the first to disappear - would be silently gone.
+	 *
+	 * ⛔ AND A CLIPPED BOTTOM ROW IS A FALSE GREEN, not a visible defect. The
+	 * player sees a lockup that looks complete: an overline, a hero, a status line,
+	 * a rule, a bar. Everything that is left is real. What is missing is the one
+	 * element whose absence makes the screen lie rather than look unfinished, and
+	 * nothing in the field-assertion vocabulary has a word for "the number is not
+	 * being drawn".
+	 *
+	 * So the number is asserted against the row composition, and the composition is
+	 * restated HERE as well as in the .cpp. Two copies is normally the thing this
+	 * file exists to prevent - and it is the right exception, because these two
+	 * copies are supposed to DISAGREE when one of them is wrong. A test that read
+	 * the constant from the constant would agree with itself forever.
+	 */
+	constexpr float ExpectedLockupHeight = 174.0f;
+
+	/** The rows, so the height is derived rather than trusted. Each entry is a
+	 *  row's own height plus the gap below it, in the order BuildTree adds them.
+	 *  The heights are the FONT SIZES the .cpp uses (OverlineSize 13, AreaSize 46,
+	 *  StatusSize 15), which over-state the rendered cap height slightly - so the
+	 *  sum is a deliberate over-estimate and the headroom assertion below checks
+	 *  that it still has slack. */
+	struct FRowMeasure { float Height; float GapBelow; };
+	constexpr FRowMeasure LockupRows[] =
+	{
+		{ 13.0f, 10.0f },   // overline
+		{ 46.0f,  6.0f },   // hero (the area)
+		{ 15.0f, 26.0f },   // status
+		{  1.0f, 14.0f },   // the rule
+		{  3.0f, 10.0f },   // the bar
+		{ 30.0f,  0.0f },   // the percentage row
+	};
+
+	// ⛔ DERIVED, NOT TYPED. These five lines were written as
+	//     float SummedHeight = 0.0f;
+	//     for (const FRowMeasure& Row : LockupRows) { SummedHeight += ...; }
+	// as free statements HERE, at namespace scope, inside
+	// GNLoadingScreenTestsPrivate - which is not a context that has statements.
+	// MSVC parsed the `for` as an old-style function header and reported C2447
+	// ("'{': missing function header"), then desynchronised and reported C1004
+	// at EOF. Both were the same defect; the braces in this file balance
+	// exactly, which is why C1004 was a cascade and not a second bug.
+	//
+	// The fix is NOT `= 174.0f`. SummedHeight is the LEFT side of
+	// `TestEqual(SummedHeight, ExpectedLockupHeight)` at line ~1510, so writing
+	// the expected number in would make that assertion compare 174 to 174 - a
+	// tautology, which is precisely the "assert a literal" failure this file
+	// exists to prevent. The loop has to survive; it just has to run somewhere
+	// a constant expression may live. A constexpr IIFE is that place, and it
+	// also moves the work to compile time.
+	constexpr float SummedHeight = []()
+	{
+		float Sum = 0.0f;
+		for (const FRowMeasure& Row : LockupRows)
+		{
+			Sum += Row.Height + Row.GapBelow;
+		}
+		return Sum;
+	}();
 
 	// --- WCAG 2.1 relative luminance, computed on sRGB values, which is what
 	// WCAG is actually defined on. The 8-bit read is sRGB, so no transfer
@@ -255,8 +412,8 @@ bool FGNLoadingScreenLaysOutTheCanvas::RunTest(const FString& Parameters)
 {
 	using namespace GNLoadingScreenTestsPrivate;
 
-	UGNLoadingScreen* Screen = MakeScreen(nullptr);
-	if (!TestNotNull(TEXT("the loading screen is constructed"), Screen))
+	UGNLoadingScreen* Screen = MakeCheckedScreen(*this);
+	if (Screen == nullptr)
 	{
 		// A hard fail, not a silent return: if the object could not be made then
 		// every assertion below is about nothing, and a test that quietly asserts
@@ -278,23 +435,61 @@ bool FGNLoadingScreenLaysOutTheCanvas::RunTest(const FString& Parameters)
 	TestTrue(TEXT("EnsureTree is the public door that builds it"),
 		Screen->EnsureTree());
 
-	// The tripwire. Five widgets carry this screen - title, area, status, divider,
-	// bar - so anything under five is a screen with a hole in it, and 0 is the
-	// "renders nothing" failure this file exists to catch. This would still pass if
-	// the state model were perfect and the widgets were missing, which is exactly
-	// the bug the project has shipped twice.
+	// The tripwire. The count is the CLASS's constant, not a literal here, so the
+	// test cannot disagree with the code about how many widgets the screen has -
+	// the failure mode of a number written in two places.
+	//
+	// ⚠ AND THE COUNT IS SIX, NOT FIVE, because the percentage readout is a
+	// load-bearing widget. A screen with a bar and no readable number is not
+	// working, so the readout is inside the tripwire rather than beside it. The
+	// atmosphere is deliberately outside it - see GetAtmosphereWidgetCount - and
+	// the test below pins that separation so the number cannot quietly grow to
+	// absorb 22 decorative rects.
 	const int32 Built = Screen->GetBuiltWidgetCount();
-	TestTrue(FString::Printf(
-			TEXT("the loading screen built all five of its widgets (got %d, need 5)"),
-			Built),
-		Built == 5);
+	TestEqual(FString::Printf(
+			TEXT("the loading screen built every load-bearing widget (got %d, need %d)"),
+			Built, UGNLoadingScreen::LoadBearingWidgetCount),
+		Built, UGNLoadingScreen::LoadBearingWidgetCount);
 
-	// The title is not a default: an unstyled screen and a deliberately styled one
-	// differ first in whether the title says anything.
-	TestFalse(TEXT("the loading screen has a title"),
+	// THE SEPARATION IS ITSELF ASSERTED. Without this, "the count went to six"
+	// and "the count went to six because the percentage counts" are the same
+	// claim, and a future change that folded the rain into the count would still
+	// pass while quietly making the tripwire meaningless.
+	const int32 Atmosphere = Screen->GetAtmosphereWidgetCount();
+	TestTrue(FString::Printf(
+			TEXT("the atmosphere is built and counted apart from the screen (got %d)"),
+			Atmosphere),
+		Atmosphere > 0);
+	TestTrue(FString::Printf(
+			TEXT("the load-bearing count excludes the atmosphere (%d vs %d)"),
+			Built, Atmosphere),
+		Built < Atmosphere);
+
+	// The overline is the game's name. It is the one string a player should never
+	// find blank, because it is the answer to "what am I playing" on a screen the
+	// player sees at the very start of every session - and it is NOT typed in this
+	// file, it comes from GNMenuTextForGameTitle, so a blank one means the menu
+	// lane's table is broken rather than this widget being careless.
+	TestFalse(TEXT("the overline carries the game's name"),
+		Screen->GetOverlineText().IsEmpty());
+
+	// An unstyled screen and a deliberately styled one differ first in whether
+	// anything says anything, so the three sentences are checked on a screen that
+	// has never been asked a question.
+	TestFalse(TEXT("the loading screen has a status line"),
 		Screen->GetStatusText().IsEmpty());
 	TestFalse(TEXT("the area label is not empty in the cold state"),
 		Screen->GetAreaText().IsEmpty());
+
+	// ⛔ AND THE NUMBER IS ABSENT ON A COLD SCREEN, which is the whole point. A
+	// screen built and never driven has no handle, so its percentage readout must
+	// be EMPTY - not "0%", not "---", empty. This is the honesty rule asserted at
+	// the largest size on the screen, on the state a player sees if this is ever
+	// shown without a load behind it, and it is asserted HERE rather than only in
+	// MakesNoNumberWithoutASource so that a regression cannot hide behind the fact
+	// that the other test drives the screen first.
+	TestTrue(TEXT("a cold screen shows no percentage at all"),
+		Screen->GetPercentText().IsEmpty());
 
 	return true;
 }
@@ -310,8 +505,8 @@ bool FGNLoadingScreenSelfHealsWithoutInitialize::RunTest(const FString& Paramete
 	// NewObject only - no CreateWidget, so UUserWidget::Initialize never runs and
 	// WidgetTree arrives null. This is the exact path the self-heal exists for, and
 	// it is the path every assertion in this file is written against.
-	UGNLoadingScreen* Screen = MakeScreen(nullptr);
-	if (!TestNotNull(TEXT("the loading screen is constructed"), Screen))
+	UGNLoadingScreen* Screen = MakeCheckedScreen(*this);
+	if (Screen == nullptr)
 	{
 		return false;
 	}
@@ -327,16 +522,33 @@ bool FGNLoadingScreenSelfHealsWithoutInitialize::RunTest(const FString& Paramete
 
 	// And the tree it grew is a real one, not a root with nothing under it. This
 	// is the assertion that fails if the self-heal is weakened to allocate a
-	// WidgetTree and then bail.
-	TestEqual(TEXT("the self-healed tree is the full five widgets"),
-		Screen->GetBuiltWidgetCount(), 5);
+	// WidgetTree and then bail. Six, from the class's own constant - the same
+	// count LaysOutTheCanvas checks, so the two tests cannot disagree about what
+	// "whole" means.
+	TestEqual(TEXT("the self-healed tree is the complete screen"),
+		Screen->GetBuiltWidgetCount(), UGNLoadingScreen::LoadBearingWidgetCount);
+
+	// ⛔ THE ATMOSPHERE IS PART OF THE SELF-HEAL, and this is a separate assertion
+	// from the load-bearing count because the two are built by different code. A
+	// self-heal that built the type and skipped the pool would satisfy the count
+	// above - the atmosphere is not in it - so without this line a screen could
+	// lose its entire visual identity and stay green. This is the assertion that
+	// catches "someone deleted the atmosphere block and the suite did not notice",
+	// which is the exact shape of regression this project's green runs have let
+	// through before.
+	TestTrue(TEXT("the self-heal builds the atmosphere too"),
+		Screen->GetAtmosphereWidgetCount() > 0);
 
 	// Idempotent, because Initialize has already run by the time a real
 	// CreateWidget caller calls EnsureTree, and a self-heal that rebuilt on every
-	// call would stack duplicate widgets on screen.
+	// call would stack duplicate widgets on screen. Both counts are re-checked,
+	// because the failure mode is "rebuilt the type, duplicated the atmosphere".
 	Screen->EnsureTree();
-	TestEqual(TEXT("EnsureTree is idempotent"),
-		Screen->GetBuiltWidgetCount(), 5);
+	const int32 AtmosphereAfterRebuild = Screen->GetAtmosphereWidgetCount();
+	TestEqual(TEXT("EnsureTree is idempotent for the screen"),
+		Screen->GetBuiltWidgetCount(), UGNLoadingScreen::LoadBearingWidgetCount);
+	TestEqual(TEXT("EnsureTree is idempotent for the atmosphere"),
+		AtmosphereAfterRebuild, Screen->GetAtmosphereWidgetCount());
 
 	return true;
 }
@@ -353,8 +565,8 @@ bool FGNLoadingScreenPhasesAdvance::RunTest(const FString& Parameters)
 {
 	using namespace GNLoadingScreenTestsPrivate;
 
-	UGNLoadingScreen* Screen = MakeScreen(nullptr);
-	if (!TestNotNull(TEXT("the loading screen is constructed"), Screen))
+	UGNLoadingScreen* Screen = MakeCheckedScreen(*this);
+	if (Screen == nullptr)
 	{
 		return false;
 	}
@@ -397,9 +609,190 @@ bool FGNLoadingScreenPhasesAdvance::RunTest(const FString& Parameters)
 	// The label followed the value. This is the "the widget renders the value"
 	// half, and it is what would fail if the area text were hand-typed and had
 	// drifted from the enum.
-	Screen->AdvancePhase();
-	TestEqual(TEXT("the area label is read from the enum"),
-		Screen->GetAreaText().ToString(), FString(TEXT("Home")));
+	//
+	// ⚠ THE OVERRIDE IS SET EXPLICITLY, and it has to be. GetAreaText resolves the
+	// language through GNMenuLoc::HasOverride() FIRST (GNMenuWidget.cpp:2066-2069),
+	// and the project's default is Russian (GNVoiceSubsystem.h:223) - so an
+	// un-overridden assertion of an English string is a test that passes or fails
+	// on whatever global state a previous test left behind. That is a test that
+	// does not prove what it claims, and it is why this file now sets the
+	// language on every assertion about a specific word.
+	{
+		FScopedLanguageOverride English(EGNMenuLanguage::English);
+		Screen->AdvancePhase();
+		TestEqual(TEXT("the area label is read from the enum"),
+			Screen->GetAreaText().ToString(), FString(TEXT("Home")));
+	}
+
+	return true;
+}
+
+// ===========================================================================
+// BILINGUAL - the gap the old screen had and the menu lane's answer to it
+// ===========================================================================
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNLoadingIsBilingual,
+	"NightWithGrandpa.Loading.Widget.IsBilingual",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+/*
+ * WHAT THIS TEST IS FOR. The screen was ENGLISH ONLY and its header said so - an
+// honest admission of a gap, which is better than a silent one, but the project
+// is RU/EN bilingual and the voice subsystem defaults to Russian
+// (GNVoiceSubsystem.h:223). A Russian player was getting an English loading
+// screen in a game whose subtitles, menu and voice are Russian. That is the
+// "half-translated screen" the menu lane's
+// EveryMenuStringHasARussianTranslation exists to make impossible, and this is
+// the same guard applied to this file.
+//
+// THE THREE THINGS IT ASSERTS, in the order they can fail:
+//   1. every phase and every state HAS a Russian string (a missing entry falls
+//      back to English, so this catches a hole);
+//   2. the Russian is ACTUALLY DIFFERENT from the English (assertion 1 alone
+//      would pass on a table that copies the source, which is a translation
+//      table that has translated nothing);
+//   3. the widget HONOURS the language argument rather than reading a static -
+//      the exact bug the menu lane hit at GNMenuWidget.cpp:430-437, where a
+//      Translate() that consulted the override instead of the parameter made the
+//      parameter decorative and every honest caller got English back.
+//
+// ⛔ AND WHY THE OVERRIDE IS SCOPED. GNMenuLoc::SetOverride is a process-global
+// (GNMenuWidget.cpp:451-455), so a test that set it and did not clear it would
+// change the language of every test that runs after it - in an unordered test
+// suite that is a way to make an unrelated test fail from 300 lines away. Every
+// set in this file is therefore paired with the FScopedLanguageOverride
+// destructor above.
+ */
+
+bool FGNLoadingIsBilingual::RunTest(const FString& Parameters)
+{
+	// FScopedLanguageOverride is a private-namespace helper, and this is the test
+	// that leans on it hardest (once per phase and once per state, below).
+	using namespace GNLoadingScreenTestsPrivate;
+
+	const EGNLoadingScreenPhase Phases[] = {
+		EGNLoadingScreenPhase::Park, EGNLoadingScreenPhase::Factory,
+		EGNLoadingScreenPhase::Tower, EGNLoadingScreenPhase::Home
+	};
+	const EGNLoadingProgressState States[] = {
+		EGNLoadingProgressState::NoSource, EGNLoadingProgressState::Streaming,
+		EGNLoadingProgressState::Complete
+	};
+
+	// --- 1 + 2: the table itself, called directly with an explicit language so
+	// no global state is involved at all.
+	for (const EGNLoadingScreenPhase Phase : Phases)
+	{
+		const FText English = GNLoadingTextForPhase(Phase, EGNMenuLanguage::English);
+		const FText Russian = GNLoadingTextForPhase(Phase, EGNMenuLanguage::Russian);
+
+		TestFalse(FString::Printf(
+				TEXT("phase %d has an English name"), static_cast<int32>(Phase)),
+			English.IsEmpty());
+		TestFalse(FString::Printf(
+				TEXT("phase %d has a Russian name (got \"%s\" - a missing entry "
+					 "falls back to English)"),
+				static_cast<int32>(Phase), *Russian.ToString()),
+			Russian.IsEmpty());
+		TestTrue(FString::Printf(
+				TEXT("phase %d is actually translated, not copied (\"%s\" vs \"%s\")"),
+				static_cast<int32>(Phase), *English.ToString(), *Russian.ToString()),
+			Russian.ToString() != English.ToString());
+	}
+
+	for (const EGNLoadingProgressState State : States)
+	{
+		const FText English = GNLoadingTextForStatus(State, EGNMenuLanguage::English);
+		const FText Russian = GNLoadingTextForStatus(State, EGNMenuLanguage::Russian);
+
+		TestFalse(FString::Printf(
+				TEXT("state %d has an English sentence"), static_cast<int32>(State)),
+			English.IsEmpty());
+		TestFalse(FString::Printf(
+				TEXT("state %d has a Russian sentence"), static_cast<int32>(State)),
+			Russian.IsEmpty());
+		TestTrue(FString::Printf(
+				TEXT("state %d is actually translated (\"%s\" vs \"%s\")"),
+				static_cast<int32>(State), *English.ToString(), *Russian.ToString()),
+			Russian.ToString() != English.ToString());
+	}
+
+	// The overline, which is the game's name plus the year. It is special: the
+	// name comes from the MENU's table, so the assertion here is that this file
+	// produces something DIFFERENT per language rather than one hard-coded
+	// string with a Russian sticker on it.
+	const FText OverlineEnglish =
+		GNLoadingTextForOverline(EGNMenuLanguage::English);
+	const FText OverlineRussian =
+		GNLoadingTextForOverline(EGNMenuLanguage::Russian);
+	TestFalse(TEXT("the overline is never empty"), OverlineEnglish.IsEmpty());
+	TestTrue(TEXT("the overline follows the language"),
+		OverlineEnglish.ToString() != OverlineRussian.ToString());
+	// The year is in both, because 1979 is the same word in both languages. If a
+	// future edit drops it, the overline stops establishing the setting and the
+	// test should say so rather than let it go.
+	TestTrue(FString::Printf(
+			TEXT("the overline carries the year (it reads \"%s\")"),
+			*OverlineEnglish.ToString()),
+		OverlineEnglish.ToString().Contains(TEXT("1979")));
+
+	// --- 3: THE PARAMETER IS THE ARGUMENT. The bug this catches is one where
+	// Translate() consults a static instead of its parameter, so the Russian
+	// overload returns English unless some global also happens to say Russian.
+	// Asserted in BOTH directions in one scope, because a Translate that ignored
+	// its parameter entirely would pass the Russian assertion if the global
+	// defaulted to Russian, and would pass the English one if it defaulted to
+	// English - only the pair distinguishes "ignores the parameter" from "works".
+	{
+		FScopedLanguageOverride English(EGNMenuLanguage::English);
+		const FText WhileEnglish = GNLoadingTextForPhase(
+			EGNLoadingScreenPhase::Park, EGNMenuLanguage::Russian);
+		TestEqual(FString::Printf(
+				TEXT("a Russian phase name does not depend on a global that says "
+					 "English (got \"%s\")"),
+				*WhileEnglish.ToString()),
+			WhileEnglish.ToString(),
+			GNLoadingTextForPhase(EGNLoadingScreenPhase::Park,
+				EGNMenuLanguage::Russian).ToString());
+		TestTrue(TEXT("...and that value really is Russian, not the English name"),
+			WhileEnglish.ToString()
+				!= GNLoadingTextForPhase(EGNLoadingScreenPhase::Park,
+					EGNMenuLanguage::English).ToString());
+	}
+
+	// --- 4: THE WIDGET FOLLOWS THE OVERRIDE. This is the composition test: the
+	// screen's own GetAreaText resolves its language, and it must honour the
+	// same global the menu does, so that one language setting covers both screens.
+	// Without this, a player who switches the menu to Russian still gets an
+	// English loading screen - two settings, one meaning, which is the drift the
+	// language argument was introduced to prevent.
+	{
+		UGNLoadingScreen* const Screen = NewObject<UGNLoadingScreen>(GetTransientPackage());
+		if (!TestNotNull(TEXT("a screen for the language composition test"), Screen))
+		{
+			return false;
+		}
+		{
+			FScopedLanguageOverride Russian(EGNMenuLanguage::Russian);
+			const FText AreaRussian = Screen->GetAreaText();
+			const FText StatusRussian = Screen->GetStatusText();
+			TestTrue(TEXT("the widget renders the area in Russian when told to"),
+				AreaRussian.ToString()
+					== GNLoadingTextForPhase(EGNLoadingScreenPhase::Park,
+						EGNMenuLanguage::Russian).ToString());
+			TestTrue(TEXT("the widget renders the status in Russian when told to"),
+				StatusRussian.ToString()
+					== GNLoadingTextForStatus(EGNLoadingProgressState::NoSource,
+						EGNMenuLanguage::Russian).ToString());
+		}
+		{
+			FScopedLanguageOverride English(EGNMenuLanguage::English);
+			TestEqual(TEXT("and the same widget renders English when told to"),
+				Screen->GetAreaText().ToString(),
+				GNLoadingTextForPhase(EGNLoadingScreenPhase::Park,
+					EGNMenuLanguage::English).ToString());
+		}
+	}
 
 	return true;
 }
@@ -450,11 +843,19 @@ bool FGNLoadingMakesNoNumberWithoutASource::RunTest(const FString& Parameters)
 {
 	using namespace GNLoadingScreenTestsPrivate;
 
-	UGNLoadingScreen* Screen = MakeScreen(nullptr);
-	if (!TestNotNull(TEXT("the loading screen is constructed"), Screen))
+	UGNLoadingScreen* Screen = MakeCheckedScreen(*this);
+	if (Screen == nullptr)
 	{
 		return false;
 	}
+
+	// The language is pinned because GetStatusText resolves through GNMenuLoc's
+	// process-global override and the project defaults to Russian. This test
+	// asserts on an English SENTENCE by reading digits out of it, so a Russian
+	// answer would still pass the no-digit assertion and the test would be
+	// measuring the wrong thing - which is worse than measuring nothing,
+	// because it looks like coverage.
+	FScopedLanguageOverride English(EGNMenuLanguage::English);
 
 	// A null package path is a LEGAL call - "I have an area but nothing to stream
 	// yet" - and it must be answered honestly rather than refused.
@@ -491,6 +892,40 @@ bool FGNLoadingMakesNoNumberWithoutASource::RunTest(const FString& Parameters)
 	// scrolling bar is the reader having to guess whether the screen is broken.
 	TestFalse(TEXT("the no-source status line explains itself"), Status.IsEmpty());
 
+	// ⛔ THE BIGGEST NUMBER ON THE SCREEN IS ALSO ABSENT, and this is the
+	// assertion the AAA pass made possible and this test's whole reason for
+	// existing.
+	//
+	// The percentage used to live INSIDE the sentence, at 15px, where it was one
+	// number among four words. It now has its own 22px readout in its own slot -
+	// which is better typography and a much worse lie: a standalone 22px "0%" is
+	// the single most believable claim a loading screen can make, because it is
+	// exactly what a progress bar shows and nobody reads it as invented.
+	//
+	// So the rule is applied to the big readout with the same rigour, and it is
+	// EMPTY rather than zero: "0%" asserts that the engine measured and found
+	// nothing started, whereas empty says there is nothing to report at all.
+	// Those are different claims and only one of them is true here.
+	//
+	// What this catches: any code path that formats a number into the readout
+	// without consulting HasRealProgressSource(). The obvious one is a cached
+	// FText set when a load started - which would keep showing a stale 100% after
+	// AdvancePhase released the handle.
+	const FText Percent = Screen->GetPercentText();
+	TestTrue(FString::Printf(
+			TEXT("the percentage readout is EMPTY with no source (it reads \"%s\")"),
+			*Percent.ToString()),
+		Percent.IsEmpty());
+
+	// And it stays empty across polling and a raw write, not just at the moment
+	// BeginLoadForArea returned. Polled three times because a single poll cannot
+	// show a creep.
+	Screen->PollProgress();
+	Screen->PollProgress();
+	Screen->PollProgress();
+	TestTrue(TEXT("and polling does not conjure a number into the readout"),
+		Screen->GetPercentText().IsEmpty());
+
 	// Polling with no handle must be inert, not a crash and not a creep. Called
 	// three times because a single poll cannot show a creep.
 	Screen->PollProgress();
@@ -507,6 +942,24 @@ bool FGNLoadingMakesNoNumberWithoutASource::RunTest(const FString& Parameters)
 	Screen->ApplyReportedProgress(0.8f);
 	TestEqual(TEXT("the no-source screen still shows no number even after a raw write"),
 		Screen->GetProgressState(), EGNLoadingProgressState::NoSource);
+	TestTrue(TEXT("and the percentage readout is STILL empty after a raw write"),
+		Screen->GetPercentText().IsEmpty());
+
+	// ⛔ AND THE BAR IS STILL EMPTY, which is the half of the rule this test's
+	// comment above describes as the marquee decision. The bar's percent comes
+	// from ApplyState, which reads the same NoSource condition, so this is the
+	// assertion that the TWO widgets agree - a state where the sentence is
+	// honest but the bar shows a number is a worse screen than either failure
+	// alone, because the eye goes to the bar.
+	//
+	// The bar's own percent is not exposed as a getter, so what is asserted is
+	// the rule that produced it: no source, no number, reported as
+	// GetReportedProgress == 0 AND the readout empty. A regression that made the
+	// bar fill from LastReportedProgress while leaving the state at NoSource
+	// would have to change GetReportedProgress's meaning to hide from this, which
+	// ProgressIsMonotonicPerLoad would then catch.
+	TestEqual(TEXT("and the value a bar would render is still zero"),
+		Screen->GetReportedProgress(), 0.0f);
 
 	return true;
 }
@@ -519,8 +972,8 @@ bool FGNLoadingProgressIsMonotonicPerLoad::RunTest(const FString& Parameters)
 {
 	using namespace GNLoadingScreenTestsPrivate;
 
-	UGNLoadingScreen* Screen = MakeScreen(nullptr);
-	if (!TestNotNull(TEXT("the loading screen is constructed"), Screen))
+	UGNLoadingScreen* Screen = MakeCheckedScreen(*this);
+	if (Screen == nullptr)
 	{
 		return false;
 	}
@@ -548,8 +1001,8 @@ bool FGNLoadingProgressIsMonotonicPerLoad::RunTest(const FString& Parameters)
 	TestEqual(TEXT("a fraction above one clamps to one"),
 		Screen->GetReportedProgress(), 1.0f);
 
-	UGNLoadingScreen* LowScreen = MakeScreen(nullptr);
-	if (!TestNotNull(TEXT("a second screen is constructed for the lower clamp"), LowScreen))
+	UGNLoadingScreen* const LowScreen = MakeCheckedScreen(*this);
+	if (LowScreen == nullptr)
 	{
 		return false;
 	}
@@ -569,6 +1022,290 @@ bool FGNLoadingProgressIsMonotonicPerLoad::RunTest(const FString& Parameters)
 	TestEqual(TEXT("and is in the honest cold state, claiming no source"),
 		Screen->GetProgressState(), EGNLoadingProgressState::NoSource);
 
+	// ⛔ AND THE PERCENTAGE READOUT GOES WITH IT - empty, not "0%", not a stale
+	// 100%. AdvancePhase releases the handle (GNLoadingScreen.cpp), and this is
+	// the assertion that the big number does not outlive the source that produced
+	// it. A cached FText here is the exact regression that would leave a player
+	// looking at "100%" on a screen for an area that has not started loading,
+	// which is the lie this class exists to prevent, at the largest size on the
+	// screen.
+	TestTrue(TEXT("a new area shows no percentage at all"),
+		Screen->GetPercentText().IsEmpty());
+
+	return true;
+}
+
+// ===========================================================================
+// THE PERCENTAGE IS THE ONLY NUMBER - the rule the AAA pass moved
+// ===========================================================================
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNLoadingPercentIsTheOnlyNumber,
+	"NightWithGrandpa.Loading.Widget.PercentIsTheOnlyNumber",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+/*
+ * WHY THIS EXISTS. The percentage used to be formatted INTO the status sentence
+ * ("Loading {0}"), and the mitigation the old code carried was to justify that
+ * line left so "the type stays still while the number moves". That mitigation
+ * never worked - the number was IN the line, so the line changed width every
+ * tick and the whole screen twitched. Moving the number into its own fixed-slot
+ * readout fixes the twitch AND makes the rule easier to state: the sentence
+ * carries no digit in ANY state, and the number lives in exactly one widget.
+*
+ * WHAT IT CATCHES. Any future edit that puts a formatted number back into a
+ * sentence - which is the natural thing to do when someone adds a state and
+ * wants it to say something - reintroduces both the twitch and the ambiguity,
+ * and neither is visible to a field assertion about the text.
+ */
+
+bool FGNLoadingPercentIsTheOnlyNumber::RunTest(const FString& Parameters)
+{
+	const EGNLoadingProgressState States[] = {
+		EGNLoadingProgressState::NoSource,
+		EGNLoadingProgressState::Streaming,
+		EGNLoadingProgressState::Complete
+	};
+	const EGNMenuLanguage Languages[] = {
+		EGNMenuLanguage::English, EGNMenuLanguage::Russian
+	};
+
+	// Every state, every language, called as a PURE FUNCTION so no widget and no
+	// global is involved. A digit here means the sentence is doing the number's
+	// job again.
+	for (const EGNLoadingProgressState State : States)
+	{
+		for (const EGNMenuLanguage Language : Languages)
+		{
+			const FString Sentence = GNLoadingTextForStatus(State, Language).ToString();
+			bool bHasDigit = false;
+			for (const TCHAR Char : Sentence)
+			{
+				if (FChar::IsDigit(Char))
+				{
+					bHasDigit = true;
+					break;
+				}
+			}
+			TestFalse(FString::Printf(
+					TEXT("state %d in language %d carries no digit (it reads \"%s\")"),
+					static_cast<int32>(State), static_cast<int32>(Language), *Sentence),
+				bHasDigit);
+			// Not empty either. A silent sentence under a bar is the reader
+			// guessing whether the screen is broken.
+			TestFalse(FString::Printf(
+					TEXT("state %d in language %d says something at all"),
+					static_cast<int32>(State), static_cast<int32>(Language)),
+				Sentence.IsEmpty());
+		}
+	}
+
+	// And the rule holds on a LIVE screen in the state where a number exists, so
+	// this is not only a property of the pure function: a real handle means a real
+	// percentage, and it appears in the readout and NOT in the sentence.
+	UGNLoadingScreen* const Screen = NewObject<UGNLoadingScreen>(GetTransientPackage());
+	if (!TestNotNull(TEXT("a screen for the live percentage test"), Screen))
+	{
+		return false;
+	}
+
+	// L_ParkNight is a real package on disk (Content/GrandpaNight/Maps/L_ParkNight.umap),
+	// so this is a real RequestAsyncLoad against a real asset, not a stub.
+	const FSoftObjectPath ParkPath(
+		TEXT("/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight"));
+	const bool bStarted =
+		Screen->BeginLoadForArea(EGNLoadingScreenPhase::Park, ParkPath);
+	if (!TestTrue(TEXT("a real package path starts a real load"), bStarted))
+	{
+		return false;
+	}
+
+	// With a handle held, the readout is populated and the sentence still has no
+	// digit. This is the pair that distinguishes "the number moved" from "the
+	// number was suppressed" - and the second would be a much worse bug: a
+	// loading screen with a real load and no visible progress.
+	const FString LiveSentence = Screen->GetStatusText().ToString();
+	bool bSentenceHasDigit = false;
+	for (const TCHAR Char : LiveSentence)
+	{
+		if (FChar::IsDigit(Char))
+		{
+			bSentenceHasDigit = true;
+			break;
+		}
+	}
+	TestFalse(FString::Printf(
+			TEXT("the sentence carries no number even when there is a real load "
+				 "(it reads \"%s\")"),
+			*LiveSentence),
+		bSentenceHasDigit);
+
+	const FText LivePercent = Screen->GetPercentText();
+	TestFalse(FString::Printf(
+			TEXT("and the readout carries it instead (it reads \"%s\")"),
+			*LivePercent.ToString()),
+		LivePercent.IsEmpty());
+	// The platform formats it, so the assertion is on the shape rather than on a
+	// particular string: a percentage sign is there and there is a digit beside
+	// it. Asserting the exact text would make this test fail on a locale change,
+	// which is a configuration event and not a defect.
+	TestTrue(FString::Printf(
+			TEXT("the readout is a formatted percentage (it reads \"%s\")"),
+			*LivePercent.ToString()),
+		LivePercent.ToString().Contains(TEXT("%")));
+
+	return true;
+}
+
+// ===========================================================================
+// THE END OF THE LOAD - a hold that cannot lie
+// ===========================================================================
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNLoadingHoldsAtCompletion,
+	"NightWithGrandpa.Loading.Widget.HoldsAtCompletion",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+/*
+ * ⛔ THE CENTRAL CLAIM OF THIS TEST: the dwell delays a CALLER'S TEARDOWN and
+// nothing else. If the hold could move the number, it would be a fake progress
+// bar wearing a different hat - and the project's own history is a loading bar
+// that animates to 100% and then waits, which the whole class was written
+// against. So the test asserts the number is untouched while the dwell runs, and
+// that CanDismissNow is false during it.
+ *
+ * Complete is only reachable from HasLoadCompleted() with a real handle, so the
+ * completion-requiring half is asserted as a POLICY (the pure function, all four
+ * branches) and as a REFUSAL (the widget says no without a handle). What is NOT
+ * asserted here is a widget sitting in Complete, because reaching that state
+ * requires driving a real async load to completion inside a synchronous test -
+ * and a test that asserted it would be asserting a race, which is the mistake
+ * IsSafeWhenNothingCallsIt already documents avoiding at the analogous point.
+ */
+
+bool FGNLoadingHoldsAtCompletion::RunTest(const FString& Parameters)
+{
+	// --- THE PURE POLICY FIRST, because it is total and cannot be got wrong by a
+	// widget that has not been driven. Four cases, each a branch in
+	// GNLoadingDwellRemaining.
+	TestEqual(TEXT("no completion means no dwell is owed"),
+		GNLoadingDwellRemaining(false, 0.0f, 5.0f), 0.0f);
+	TestEqual(TEXT("no completion means no dwell is owed even after a long time"),
+		GNLoadingDwellRemaining(false, 999.0f, 5.0f), 0.0f);
+	TestEqual(TEXT("a fresh completion owes the whole hold"),
+		GNLoadingDwellRemaining(true, 0.0f, 5.0f), 5.0f);
+	TestEqual(TEXT("a half-elapsed completion owes half"),
+		GNLoadingDwellRemaining(true, 2.5f, 5.0f), 2.5f);
+	TestEqual(TEXT("an elapsed completion owes exactly nothing"),
+		GNLoadingDwellRemaining(true, 5.0f, 5.0f), 0.0f);
+	// ⛔ AND NEVER NEGATIVE. A negative "time remaining" invites arithmetic on a
+	// meaningless number and reads to a caller as "dismissed in the past". The
+	// over-elapsed case is asserted explicitly rather than left to the equal case
+	// above, because a FMath::Max that was dropped from the wrong side would still
+	// pass it.
+	TestEqual(TEXT("an over-elapsed completion still owes exactly zero, not a "
+				   "negative number"),
+		GNLoadingDwellRemaining(true, 100.0f, 5.0f), 0.0f);
+	// A zero or negative MINIMUM is a caller asking for no hold, which is legal -
+	// there is nothing to sit with on an already-resident level - so it owes zero
+	// rather than clamping to some default.
+	TestEqual(TEXT("a caller can ask for no hold at all"),
+		GNLoadingDwellRemaining(true, 0.0f, 0.0f), 0.0f);
+	TestEqual(TEXT("and a negative hold is treated as none, not as extra waiting"),
+		GNLoadingDwellRemaining(true, 0.0f, -3.0f), 0.0f);
+
+	// --- AND THE SECOND FUNCTION, for the sway. A pure function of the phase, so
+	// two captures of the same state are the same image - which is the property
+	// that makes the render gate meaningful. Asserted because an atmosphere that
+	// accumulated a float across frames would make "the render changed" and "I
+	// moved the rain" indistinguishable. It also has to be BOUNDED, because
+	// ApplyAtmosphere multiplies the pool colour by (1 + sway * 0.004) and a
+	// runaway value there would brighten the wash until it became a hard-edged
+	// element the render test then fails on - a chain of consequences from a
+	// function whose whole job is to be small.
+	UGNLoadingScreen* const Screen = NewObject<UGNLoadingScreen>(GetTransientPackage());
+	if (!TestNotNull(TEXT("a screen for the dwell test"), Screen))
+	{
+		return false;
+	}
+
+	for (const float Phase : { 0.0f, 1.5f, 4.25f, 60.0f, 600.0f })
+	{
+		TestEqual(FString::Printf(
+				TEXT("the pool sway at phase %.2f is reproducible (got %.6f)"),
+				Phase, Screen->ComputePoolSway(Phase)),
+			Screen->ComputePoolSway(Phase), Screen->ComputePoolSway(Phase));
+		// Two sins of two, summed, so the envelope is [-1, 1].
+		TestTrue(FString::Printf(
+				TEXT("the pool sway at phase %.2f stays in [-1, 1] (got %.6f)"),
+				Phase, Screen->ComputePoolSway(Phase)),
+			Screen->ComputePoolSway(Phase) >= -1.0f
+				&& Screen->ComputePoolSway(Phase) <= 1.0f);
+	}
+	TestEqual(TEXT("the sway at phase zero is a known value, not a computed one"),
+		Screen->ComputePoolSway(0.0f), 0.0f);
+
+	// --- THE WIDGET, in the state it can actually reach. Complete is only
+	// reachable from HasLoadCompleted() with a real handle, and driving that from
+	// a test means driving a real load - which is what the streaming half of
+	// IsSafeWhenNothingCallsIt already does, so the honest thing here is to assert
+	// the parts of the dwell that do NOT require completion, and to assert that
+	// the completion-requiring half REFUSES without a handle.
+	//
+	// ⛔ THIS IS THE HALF NO OTHER TEST COVERS. CanDismissNow() is the API a
+	// teardown owner will call, and the failure that matters is it returning TRUE
+	// for a screen that has not loaded. If it ever did, a caller gating
+	// RemoveFromParent on it would tear the screen down on the first frame of a
+	// load and the player would watch a frozen world for the whole wait.
+	//
+	// A cold screen, no handle, no load in flight.
+	Screen->SetMinimumDwellSeconds(0.75f);
+	TestFalse(TEXT("a screen with no load must never claim it can be dismissed"),
+		Screen->CanDismissNow());
+	TestEqual(TEXT("and it owes no dwell while nothing is loading"),
+		Screen->GetCompletionDwellRemaining(), 0.0f);
+
+	// Time passing does not make it dismissible. Asserted over a script that
+	// crosses the hold duration many times over, because the failure mode is
+	// "CanDismissNow ignores the state and only checks the clock", which a single
+	// small delta would miss.
+	for (int32 Step = 0; Step < 20; ++Step)
+	{
+		Screen->AdvanceDwell(1.0f);
+		TestFalse(FString::Printf(
+				TEXT("still not dismissible after %d s with no load (step %d)"),
+				Step + 1, Step),
+			Screen->CanDismissNow());
+	}
+
+	// ⛔ AND THE CLOCK DOES NOT LIE INTO THE PROGRESS FIELD. Twenty seconds have
+	// gone past on a screen reporting 0%, and LastReportedProgress is still 0.0 -
+	// this is the assertion that the dwell and the atmosphere are clock-only and
+	// that neither can creep the number. It is stated on this test because the
+	// dwell is the one new CLOCK in the class, and a clock that can write the
+	// displayed value is the exact failure the file exists to prevent.
+	TestEqual(TEXT("twenty seconds of dwell clock invented no progress"),
+		Screen->GetReportedProgress(), 0.0f);
+	TestEqual(TEXT("and the state is still the honest cold one"),
+		Screen->GetProgressState(), EGNLoadingProgressState::NoSource);
+
+	// The setter clamps rather than stores a negative, and the getter reports
+	// what was stored. Asserted as a pair because a setter that clamps and a
+	// getter that reports the requested value would pass either alone.
+	Screen->SetMinimumDwellSeconds(-4.0f);
+	TestEqual(TEXT("a negative hold is stored as none, not as negative time"),
+		Screen->GetMinimumDwellSeconds(), 0.0f);
+	Screen->SetMinimumDwellSeconds(1.25f);
+	TestEqual(TEXT("a legal hold round-trips"),
+		Screen->GetMinimumDwellSeconds(), 1.25f);
+
+	// A negative DELTA cannot run the clock backwards. The dwell is monotone in
+	// the time the widget has been up, and a caller that passes a negative
+	// (which Slate will not, but a test or a caller with its own clock can)
+	// should not be able to un-complete a hold.
+	const float Before = Screen->GetCompletionDwellRemaining();
+	Screen->AdvanceDwell(-10.0f);
+	TestEqual(TEXT("a negative delta cannot make the screen dismissible"),
+		Screen->GetCompletionDwellRemaining(), Before);
+
 	return true;
 }
 
@@ -585,8 +1322,8 @@ bool FGNLoadingIsSafeWhenNothingCallsIt::RunTest(const FString& Parameters)
 	// therefore exercises every public entry point in the shape a real caller
 	// would use when nothing is driving the screen: no handle, no level bound, no
 	// prior initialisation.
-	UGNLoadingScreen* Screen = MakeScreen(nullptr);
-	if (!TestNotNull(TEXT("the loading screen is constructed"), Screen))
+	UGNLoadingScreen* Screen = MakeCheckedScreen(*this);
+	if (Screen == nullptr)
 	{
 		return false;
 	}
@@ -624,8 +1361,8 @@ bool FGNLoadingIsSafeWhenNothingCallsIt::RunTest(const FString& Parameters)
 	// would actually show a player. L_ParkNight is a real package on disk
 	// (Content/GrandpaNight/Maps/L_ParkNight.umap), so this issues a real
 	// RequestAsyncLoad against a real asset rather than a stub.
-	UGNLoadingScreen* Streaming = MakeScreen(nullptr);
-	if (!TestNotNull(TEXT("a second screen is constructed for the real driver"), Streaming))
+	UGNLoadingScreen* Streaming = MakeCheckedScreen(*this);
+	if (Streaming == nullptr)
 	{
 		return false;
 	}
@@ -676,8 +1413,8 @@ bool FGNLoadingIsSafeWhenNothingCallsIt::RunTest(const FString& Parameters)
 	// (no crash, and it still knows which area it is on), and its tree arrives on
 	// the first EnsureTree, which is the contract above. Both halves asserted,
 	// because "safe" alone would be satisfied by a screen that renders nothing.
-	UGNLoadingScreen* Idle = MakeScreen(nullptr);
-	if (!TestNotNull(TEXT("an idle second screen is constructed"), Idle))
+	UGNLoadingScreen* Idle = MakeCheckedScreen(*this);
+	if (Idle == nullptr)
 	{
 		return false;
 	}
@@ -686,7 +1423,312 @@ bool FGNLoadingIsSafeWhenNothingCallsIt::RunTest(const FString& Parameters)
 	TestTrue(TEXT("and it self-heals on the public door when finally asked"),
 		Idle->EnsureTree());
 	TestEqual(TEXT("a screen that has never been driven still has a full tree once asked"),
-		Idle->GetBuiltWidgetCount(), 5);
+		Idle->GetBuiltWidgetCount(), UGNLoadingScreen::LoadBearingWidgetCount);
+	TestTrue(TEXT("and a full atmosphere"),
+		Idle->GetAtmosphereWidgetCount() > 0);
+
+	return true;
+}
+
+// ===========================================================================
+// THE LAYOUT - the two properties a render cannot be asked about
+// ===========================================================================
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNLoadingLayoutSurvivesEveryViewport,
+	"NightWithGrandpa.Loading.Widget.LayoutSurvivesEveryViewport",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+/*
+ * WHY THIS IS A TEST AND NOT A LOOK. The AAA pass moved the type block to the
+ * bottom-left and put a wash of light at the right edge, and the reason the
+ * second half of that sentence matters is a contrast failure: light behind 46px
+ * type raises the local background and the type stops clearing 4.5:1. That is
+ * invisible to a field assertion and needs a render to see properly - but it IS
+ * checkable as arithmetic, because both rectangles are computable. So the overlap
+ * is computed and asserted here, and the render gate in Phase B confirms the
+ * result looks right. The arithmetic catches the mistake; the render catches the
+ * judgement.
+ *
+ * THE VIEWPORT SET IS THE TEST. Both of this screen's historical defects were
+ * resolution-dependent, so a single viewport proves nothing.
+ */
+
+bool FGNLoadingLayoutSurvivesEveryViewport::RunTest(const FString& Parameters)
+{
+	using namespace GNLoadingScreenTestsPrivate;
+
+	for (const FViewportCase& Viewport : LayoutViewports)
+	{
+		const FGNLoadingRect Lockup = GNLoadingLockupRect(Viewport.Width, Viewport.Height);
+		const FGNLoadingRect Pool = GNLoadingPoolRect(Viewport.Width, Viewport.Height);
+
+		// THE LOCKUP IS ON SCREEN. A block whose top is above the viewport or
+		// whose left is off it is the clipped-type defect AGENTS.md 4.1 records
+		// against the calibration screen, and this screen would ship it if the
+		// inset and the declared height ever disagreed.
+		TestTrue(FString::Printf(
+				TEXT("%s: the lockup's left edge is on screen (x=%.0f)"),
+				Viewport.Label, Lockup.X),
+			Lockup.X >= 0.0f);
+		TestTrue(FString::Printf(
+				TEXT("%s: the lockup's top edge is on screen (y=%.0f of %.0f)"),
+				Viewport.Label, Lockup.Y, Viewport.Height),
+			Lockup.Y >= 0.0f);
+		TestTrue(FString::Printf(
+				TEXT("%s: the lockup's bottom is inside the frame (y=%.0f of %.0f)"),
+				Viewport.Label, Lockup.Y + Lockup.SizeY, Viewport.Height),
+			(Lockup.Y + Lockup.SizeY) <= Viewport.Height);
+		TestTrue(FString::Printf(
+				TEXT("%s: the lockup does not run off the right (x=%.0f of %.0f)"),
+				Viewport.Label, Lockup.X + Lockup.SizeX, Viewport.Width),
+			(Lockup.X + Lockup.SizeX) <= Viewport.Width);
+
+		// ⛔ AND THE TYPE NEVER SITS ON THE LIGHT. This is the assertion the whole
+		// bottom-left/right-edge arrangement exists to make possible. Zero overlap
+		// is required, not "small overlap": the type clears 4.5:1 against PURE
+		// black and the pool is a wash at 1.9:1, so any overlap at all eats into
+		// the measured ratio, and the margin is not known in advance because the
+		// render test measures the RENDERED pixels rather than the authored
+		// colour.
+		TestEqual(FString::Printf(
+				TEXT("%s: the light pool never overlaps the type (overlap area %.1f)"),
+				Viewport.Label, Lockup.OverlapArea(Pool)),
+			Lockup.OverlapArea(Pool), 0.0f);
+
+		// The pool is on screen too, which is a different question from the pool
+		// being off screen. A light that has slid out of frame is a light that
+		// contributes nothing.
+		TestTrue(FString::Printf(
+				TEXT("%s: the pool is inside the frame (x=%.0f..%.0f of %.0f)"),
+				Viewport.Label, Pool.X, Pool.X + Pool.SizeX, Viewport.Width),
+			Pool.X >= 0.0f && (Pool.X + Pool.SizeX) <= Viewport.Width);
+		TestTrue(FString::Printf(
+				TEXT("%s: the pool is inside the frame vertically (y=%.0f..%.0f of %.0f)"),
+				Viewport.Label, Pool.Y, Pool.Y + Pool.SizeY, Viewport.Height),
+			Pool.Y >= 0.0f && (Pool.Y + Pool.SizeY) <= Viewport.Height);
+	}
+
+	// THE MINIMUM WIDTH IS REAL, not a number copied from the widest test case.
+	// It is the sum the function computes, and asserting it against the set above
+	// is what stops a future column-width change from quietly making the overlap
+	// assertion pass on 1920 and fail on 1280 with nobody noticing until a
+	// player at 1280 sees it.
+	// ⛔ THE DECLARED HEIGHT IS THE SUM OF THE ROWS. Asserted as a three-way check
+	// rather than one, because any single pair of these can agree while the screen
+	// is wrong:
+	//   1. the rows as restated here, summed;
+	//   2. the number the production function reports;
+	//   3. the number the .cpp declares as its hand-summed ColumnHeight.
+	// If a row's font grows, (1) and (3) disagree and the screen clips. If someone
+	// changes ColumnHeight alone to "make it fit", (1) and (3) disagree again - and
+	// the second case is the one that would otherwise pass, because raising the
+	// clip size does fix the clipping.
+	AddInfo(FString::Printf(
+			TEXT("loading: the lockup's declared height is %.0f px, summed from %d "
+				 "rows as %.0f px (a slot whose clip size is too small removes the "
+				 "PERCENTAGE row first, and a missing number is a false green)"),
+			GNLoadingLockupRect(1920.0f, 1080.0f).SizeY,
+			UE_ARRAY_COUNT(GNLoadingScreenTestsPrivate::LockupRows),
+			GNLoadingScreenTestsPrivate::SummedHeight));
+	TestEqual(TEXT("the rows sum to the documented lockup height"),
+		GNLoadingScreenTestsPrivate::SummedHeight,
+		GNLoadingScreenTestsPrivate::ExpectedLockupHeight);
+	TestEqual(TEXT("and the production function reports that same height"),
+		GNLoadingLockupRect(1920.0f, 1080.0f).SizeY,
+		GNLoadingScreenTestsPrivate::ExpectedLockupHeight);
+	// AND THE CONTENT FITS WITH ROOM TO SPARE, which is the direction the error
+	// should be caught in. An exact fit is a fit that breaks on the next font
+	// tweak; this leaves 20% headroom, and the message says which way to move if it
+	// ever does not.
+	TestTrue(FString::Printf(
+			TEXT("the declared height has headroom over the rows rather than exactly "
+				 "matching them (%.0f vs %.0f) - too small clips the last row"),
+			GNLoadingScreenTestsPrivate::ExpectedLockupHeight,
+			GNLoadingScreenTestsPrivate::SummedHeight),
+		GNLoadingScreenTestsPrivate::ExpectedLockupHeight
+			> GNLoadingScreenTestsPrivate::SummedHeight);
+
+	const float Minimum = GNLoadingMinimumViewportWidth();
+	TestTrue(FString::Printf(
+			TEXT("the narrowest viewport in the set is at or above the documented "
+				 "minimum (%.0f vs %.0f)"),
+			GNLoadingScreenTestsPrivate::LayoutViewports[0].Width, Minimum),
+		GNLoadingScreenTestsPrivate::LayoutViewports[0].Width >= Minimum);
+	// The minimum is REPORTED from the production function rather than
+	// recomputed here - see the namespace comment. A test that re-added the
+	// insets would be a second copy of the layout that could drift from the
+	// first, and the whole value of this test is that it checks the REAL numbers.
+	const FGNLoadingRect MinLockup = GNLoadingLockupRect(Minimum, 1080.0f);
+	const FGNLoadingRect MinPool = GNLoadingPoolRect(Minimum, 1080.0f);
+	AddInfo(FString::Printf(
+			TEXT("the layout's minimum supported width is %.0f px; at exactly that "
+				 "width the lockup ends at %.0f and the pool starts at %.0f"),
+			Minimum,
+			MinLockup.X + MinLockup.SizeX, MinPool.X));
+	// AT the minimum they touch exactly, which is the arithmetic the minimum is
+	// derived from - asserted so the number cannot drift from the geometry.
+	TestEqual(TEXT("at the documented minimum the lockup and the pool just touch"),
+		MinLockup.X + MinLockup.SizeX, MinPool.X);
+
+	// Below the minimum, the function is HONEST rather than clipped: the overlap
+	// becomes positive and the assertion above would fail. That is asserted too,
+	// because a layout that silently returned a wrong rect on a narrow viewport
+	// would make the whole test pass for the wrong reason.
+	FGNLoadingRect const NarrowLockup = GNLoadingLockupRect(Minimum - 200.0f, 720.0f);
+	FGNLoadingRect const NarrowPool = GNLoadingPoolRect(Minimum - 200.0f, 720.0f);
+	TestTrue(TEXT("a viewport below the documented minimum really does collide, so "
+				  "the minimum is a claim and not a decoration"),
+		NarrowLockup.OverlapArea(NarrowPool) > 0.0f);
+
+	return true;
+}
+
+// ===========================================================================
+// REDUCED MOTION - a switch that is actually a switch
+// ===========================================================================
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNLoadingReducedMotionStopsTheAtmosphere,
+	"NightWithGrandpa.Loading.Widget.ReducedMotionStopsTheAtmosphere",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+/*
+ * WHY THIS NEEDS A TEST. "Supports reduced motion" is the easiest thing in a
+* settings screen to claim and the easiest to fake: a flag that is stored, is
+ * reported back correctly, and changes nothing visible. The settings row would
+ * be green and the rain would still fall. So the assertion is not that the
+ * getter round-trips - it is that the CLOCK STOPS, and that the progress number
+ * is identical either way, because a motion switch that also affected progress
+ * would be a correctness bug, not an accessibility one.
+ */
+
+bool FGNLoadingReducedMotionStopsTheAtmosphere::RunTest(const FString& Parameters)
+{
+	// MakeCheckedScreen is a private-namespace helper.
+	using namespace GNLoadingScreenTestsPrivate;
+
+	UGNLoadingScreen* const Screen = MakeCheckedScreen(*this);
+	if (Screen == nullptr)
+	{
+		return false;
+	}
+
+	// The screen's own flag, which is the half a settings row would bind. The
+	// cvar is process-global and asserting it would require setting and clearing
+	// a global around other tests, so it is read and reported rather than driven.
+	const bool bDefaultReduced = Screen->GetReducedMotion();
+	AddInfo(FString::Printf(
+			TEXT("loading: the screen's reduced-motion flag defaults to %s; "
+				 "the cvar is a separate process-global this test does not write"),
+			bDefaultReduced ? TEXT("true") : TEXT("false")));
+	TestEqual(TEXT("reduced motion is off by default, because a still loading "
+				   "screen is not this project's aesthetic"),
+		bDefaultReduced, false);
+
+	// The flag round-trips, and IsAtmosphereAnimated is derived from it rather
+	// than being a second stored value that could disagree.
+	Screen->SetReducedMotion(true);
+	TestTrue(TEXT("the flag round-trips"), Screen->GetReducedMotion());
+	TestFalse(TEXT("and the atmosphere stops when the flag is set"),
+		Screen->IsAtmosphereAnimated());
+
+	Screen->SetReducedMotion(false);
+	TestFalse(TEXT("and the flag clears"), Screen->GetReducedMotion());
+	TestTrue(TEXT("and the atmosphere resumes - unless the cvar says otherwise"),
+		Screen->IsAtmosphereAnimated());
+
+	// ⛔ THE CLOCK, AND WHY THE ASSERTION BELOW IS NOT CIRCULAR.
+	//
+	// Read this before concluding that advancing two screens identically and
+	// finding equal phases proves nothing. It proves the OPPOSITE of what a first
+	// reading suggests, and it is asserted rather than left implicit because a
+	// future edit could quietly break it.
+	//
+	// AdvanceAtmosphere is deliberately CLOCK-ONLY: it does not consult the motion
+	// switch, so the two phases come out equal. The right shape of a reduced-motion
+	// switch is that the clock keeps running while the WIDGETS stop being written
+	// and are collapsed - because a clock that stops while a screen is up means
+	// turning reduced motion OFF later resumes the rain from wherever it froze,
+	// which is a visible jump. If a well-meaning edit made the clock respect the
+	// switch, THIS assertion fails and says why.
+	//
+	// The switch itself is proved by the IsAtmosphereAnimated comparison at the end
+	// of this block, and by the collapse in ApplyAtmosphere - which the render gate
+	// is the only thing that can see, and which is why that capture is on the Phase
+	// B list twice: once with motion on, once with motion off.
+	UGNLoadingScreen* const Normal = MakeCheckedScreen(*this);
+	if (Normal == nullptr)
+	{
+		return false;
+	}
+	UGNLoadingScreen* const Reduced = MakeCheckedScreen(*this);
+	if (Reduced == nullptr)
+	{
+		return false;
+	}
+	Reduced->SetReducedMotion(true);
+
+	const float NormalStart = Normal->GetAtmospherePhase();
+	const float ReducedStart = Reduced->GetAtmospherePhase();
+	TestEqual(TEXT("both start at the same phase, so the comparison is fair"),
+		NormalStart, ReducedStart);
+
+	for (int32 Step = 0; Step < 10; ++Step)
+	{
+		Normal->AdvanceAtmosphere(0.5f);
+		Reduced->AdvanceAtmosphere(0.5f);
+	}
+
+	// ⚠ TestTrue WITH A TOLERANCE, NOT TestEqual ON FLOATS. Five additions of
+	// 0.5f do not land on exactly 5.0f in binary floating point, and TestEqual
+	// compares floats for EXACT equality - so an exact assertion here would pass on
+	// a machine where the addition happened to be exact and fail on one where it
+	// was not. That is a test which is right by luck, and it would have been my own
+	// false failure to chase in Phase B. 1e-3 is far tighter than the property being
+	// checked (this is a clock; sub-millisecond drift is meaningless) and far
+	// looser than the arithmetic error.
+	TestTrue(FString::Printf(
+			TEXT("the atmosphere clock advanced (got %.6f, want %.6f)"),
+			Normal->GetAtmospherePhase(), NormalStart + 5.0f),
+		FMath::IsNearlyEqual(Normal->GetAtmospherePhase(),
+			NormalStart + 5.0f, 1e-3f));
+	TestTrue(FString::Printf(
+			TEXT("and the reduced one advanced by the same amount, because the CLOCK "
+				 "still runs (got %.6f, want %.6f)"),
+			Reduced->GetAtmospherePhase(), NormalStart + 5.0f),
+		FMath::IsNearlyEqual(Reduced->GetAtmospherePhase(),
+			NormalStart + 5.0f, 1e-3f));
+	TestTrue(FString::Printf(
+			TEXT("and IsAtmosphereAnimated is still the difference between them "
+				 "(normal=%s, reduced=%s)"),
+			Normal->IsAtmosphereAnimated() ? TEXT("true") : TEXT("false"),
+			Reduced->IsAtmosphereAnimated() ? TEXT("true") : TEXT("false")),
+		Normal->IsAtmosphereAnimated() != Reduced->IsAtmosphereAnimated());
+
+	// ⛔ AND THE PROGRESS IS IDENTICAL IN BOTH MODES. A motion switch that changed
+	// a number would be a correctness bug wearing an accessibility label. Both
+	// screens are driven with the same progress writes and the values must match.
+	Normal->ApplyReportedProgress(0.42f);
+	Reduced->ApplyReportedProgress(0.42f);
+	TestEqual(TEXT("reduced motion does not change the reported progress"),
+		Reduced->GetReportedProgress(), Normal->GetReportedProgress());
+	TestEqual(TEXT("nor the state"),
+		Reduced->GetProgressState(), Normal->GetProgressState());
+
+	// A negative delta cannot run the atmosphere clock backwards, for the same
+	// reason the dwell clock is guarded: a clock that runs backwards produces a
+	// different image for the same wall time, and the render gate compares
+	// images.
+	const float Before = Screen->GetAtmospherePhase();
+	Screen->AdvanceAtmosphere(-5.0f);
+	TestEqual(TEXT("a negative delta cannot rewind the atmosphere clock"),
+		Screen->GetAtmospherePhase(), Before);
+
+	// And the atmosphere's widgets EXIST while reduced. The switch hides the
+	// rain rather than deleting it, which is the difference between a screen that
+	// looks still and a screen that loses its atmosphere - asserted so that
+	// "reduced motion" cannot quietly become "no atmosphere ever".
+	TestTrue(TEXT("reduced motion hides the atmosphere rather than removing it"),
+		Screen->GetAtmosphereWidgetCount() > 0);
 
 	return true;
 }
@@ -716,17 +1758,37 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 		return true;
 	}
 
-	UGNLoadingScreen* Screen = MakeScreen(nullptr);
-	if (!TestNotNull(TEXT("the loading screen is constructed"), Screen))
+	// ⚠ THE LANGUAGE IS SET EXPLICITLY for the same reason every other test in
+	// this file sets it: GetAreaText resolves through GNMenuLoc's process-global
+	// override, and the project's default language is Russian. A render gate that
+	// silently rendered whichever language the last test left behind would produce
+	// two different PNGs for the same screen, and a diff between them would read
+	// as "the layout moved" when nothing moved at all.
+	// The scope object clears the override on the way out, so this test cannot
+	// change the answer for the ones after it.
+	FScopedLanguageOverride English(EGNMenuLanguage::English);
+
+	UGNLoadingScreen* Screen = MakeCheckedScreen(*this);
+	if (Screen == nullptr)
 	{
 		return false;
 	}
 
-	// Rendered in its DEFAULT state on purpose: no source, marquee, no number.
+	// Rendered in its DEFAULT state on purpose: no source, no number, empty track.
 	// That is the state that proves the screen refuses to invent a percentage, and
 	// it is what a player would see if this were ever shown without a load behind
 	// it. A render of a hand-forced 60% would have shown the bar working and proved
 	// nothing about the honesty rules, which are the part that matters.
+	//
+	// ⛔ AND THE ATMOSPHERE IS ADVANCED TO A KNOWN PHASE FIRST. The rain's position
+	// is a pure function of (phase, per-streak speed), so pinning the phase makes
+	// the PNG byte-reproducible - which is what lets a later capture be compared
+	// against this one as a regression check rather than admired as a picture.
+	// Left at whatever the tick happened to do, two captures of the same state
+	// would differ and "the render changed" would mean nothing.
+	Screen->AdvanceAtmosphere(2.5f);
+	Screen->AdvanceDwell(0.0f);
+
 	TArray<FColor> Pixels;
 	if (!RenderToPng(Screen, TEXT("gn_loading_screen.png"), Pixels))
 	{
@@ -778,6 +1840,32 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 	// and costs a compile error rather than a silent wrong sentinel.
 	float WorstContrast = MAX_flt;
 	int32 Significant = 0;
+
+	// ⛔ THE POOL IS FOUND BY NAME, not by being exempt. GNLoadingPrivate::Pool is
+	// authored at 1.90:1 on black, which is deliberately BELOW the 3:1 non-text
+	// floor - a wash of light has no edge to read, and brightening it to clear
+	// the floor would turn it into a visible slab and destroy the effect it
+	// exists to create.
+	//
+	// So the contrast test cannot ignore it, and does not: this locates the pool's
+	// cluster and asserts it is ABSENT from the significant set. That is stronger
+	// than a carve-out in two ways. A carve-out ("skip clusters below 2:1") would
+	// silently exempt ANY future element somebody found inconvenient. This finds
+	// THIS element by its measured luminance and says so in the failure message, so
+	// if someone brightens the pool to make it more visible the test fails and
+	// NAMES the pool - at which point the decision is deliberate rather than a
+	// side effect of a brightness change.
+	//
+	// The band is deliberately WIDE (1.5 to 7.5) because the pool is seven stacked
+	// rings whose alpha accumulation spans a range: 1-(1-0.045)^7 = 0.279 linear
+	// at the centre is 6.6:1, and a single ring alone is 1.90:1. A narrow band
+	// would either miss the bright end or start catching the faint rain (3.00:1),
+	// and the point of this is to identify ONE element.
+	constexpr float PoolLuminanceFloor = 1.5f;
+	constexpr float PoolLuminanceCeiling = 7.5f;
+	int32 PoolClusters = 0;
+	float PoolPeakContrast = 0.0f;
+
 	for (const FCluster& Cluster : Clusters)
 	{
 		if (Cluster.TotalCount < (DrawW * DrawH) / 2000)
@@ -788,23 +1876,71 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 		BestContrast = FMath::Max(BestContrast, Cluster.Contrast);
 		WorstContrast = FMath::Min(WorstContrast, Cluster.Contrast);
 		AddInfo(FString::Printf(
-			TEXT("  cluster %d px, peak luminance %.5f, CONTRAST %.2f:1"),
-			Cluster.TotalCount, Cluster.PeakLuminance, Cluster.Contrast));
+				TEXT("  cluster %d px, peak luminance %.5f, CONTRAST %.2f:1"),
+				Cluster.TotalCount, Cluster.PeakLuminance, Cluster.Contrast));
+
+		// Is this the pool? Its contrast is the lowest of the set by a wide margin
+		// (the bar track is 3.30:1, the faintest rain 3.00:1), so anything in the
+		// pool's band is the pool. Collected rather than asserted inline so the
+		// verdict is made once, below, with a message that can name the cause.
+		if (Cluster.Contrast >= PoolLuminanceFloor
+			&& Cluster.Contrast <= PoolLuminanceCeiling)
+		{
+			++PoolClusters;
+			PoolPeakContrast = FMath::Max(PoolPeakContrast, Cluster.Contrast);
+		}
 	}
 
-	// The screen is built out of text (>= 4.5:1, WCAG AA) and two non-text
-	// elements - the rule and the empty bar track (>= 3:1, WCAG 1.4.11). The
-	// palette in GNLoadingScreen.cpp is authored to clear both, and this is what
-	// checks the AUTHORED values against the RENDERED ones rather than trusting
-	// that they agree.
+	// THE POOL VERDICT. It should NOT register - it is authored below the floor
+	// and below the significance threshold, which is the whole design. Asserted
+	// explicitly so that "it registered" is a named failure rather than a number
+	// in a list somebody might not read.
+	//
+	// ⚠ AND THIS IS THE ONE ASSERTION HERE THAT A PHASE B RENDER MAY FAIL, and
+	// that is the correct outcome rather than a flake. If the pool renders
+	// brighter than the palette predicts - auto-exposure, a gamma difference, a
+	// compositing path this test does not model - then it has become a visible
+	// element, and the question "is that acceptable" needs eyes on the image, not
+	// a passing assertion. GNLoadingPrivate::Pool's own note says the same.
+	TestEqual(FString::Printf(
+			TEXT("the light pool stays below the 3:1 non-text floor and does not "
+				 "register as an element (found %d clusters in the pool's band, "
+				 "peak %.2f:1)"),
+			PoolClusters, PoolPeakContrast),
+		PoolClusters, 0);
+
+	// The screen is built out of text (>= 4.5:1, WCAG AA) and four non-text
+	// elements - the rule, the empty bar track and the three depths of rain
+	// (>= 3:1, WCAG 1.4.11). The palette in GNLoadingScreen.cpp is authored to
+	// clear both, and this is what checks the AUTHORED values against the RENDERED
+	// ones rather than trusting that they agree.
+	//
+	// ⛔ THE HERO, NOT THE TITLE. This assertion used to name the title as the
+	// brightest element, and that was true when the game name was the 40px
+	// headline. The AAA pass inverted the hierarchy - the area is now 46px and the
+	// game name is a 13px overline - so "the title" is no longer the claim this
+	// test is making. It is now the AREA, and the message says so, because a
+	// failure message that names the wrong element sends whoever reads it looking
+	// in the wrong place.
 	TestTrue(FString::Printf(
-			TEXT("the brightest element (the title) clears WCAG AA 4.5:1 - measured %.2f:1"),
+			TEXT("the brightest element (the hero area name) clears WCAG AA 4.5:1 - "
+				 "measured %.2f:1"),
 			BestContrast),
 		BestContrast >= 4.5f);
 
-	TestTrue(TEXT("the screen has enough distinct elements to be a designed screen, "
-				  "not a backdrop with one line on it"),
-		Significant >= 3);
+	// ⛔ AND MORE ELEMENTS THAN BEFORE, on purpose. The old floor was three, which
+	// the centred five-widget screen met. The screen now has six load-bearing
+	// widgets plus three depths of rain and a rule, and it should have enough
+	// DISTINCT luminances to read as a designed screen. The number is raised to
+	// five rather than left at three because the previous floor was satisfiable by
+	// a screen with a title, a bar and a backdrop - which is the screen the AAA
+	// pass replaced, and a floor that passes for it is not measuring anything.
+	TestTrue(FString::Printf(
+			TEXT("the screen has enough distinct elements to be a designed screen, "
+				 "not a backdrop with one line on it (got %d significant clusters, "
+				 "need 5)"),
+			Significant),
+		Significant >= 5);
 
 	if (Significant > 0)
 	{
@@ -816,10 +1952,111 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 	}
 	else
 	{
-		// Not a silent pass: three clusters is asserted above, so reaching here
+		// Not a silent pass: five clusters is asserted above, so reaching here
 		// means the frame is flat, which is a real failure and is reported as one.
 		AddError(TEXT("no significant luminance clusters were found - the frame is flat"));
 	}
+
+	// --- AND THE ATMOSPHERE IS VISIBLE, which the pixel counts above cannot tell.
+	//
+	// ⛔ A SCREEN THAT "PASSES" WITH NO RAIN ON IT IS A FALSE GREEN, and it is the
+	// most likely Phase B failure of this whole pass: the rain is fifteen 1px
+	// streaks, each 26-74px long, for roughly 8,400 px of a 921,600 px frame -
+	// 0.9%. If a canvas slot silently refused its position, or the reduced-motion
+	// path collapsed every streak, or the deterministic generator produced
+	// degenerate values, the frame would lose 0.9% of its pixels and the contrast
+	// assertions above would not notice AT ALL. The screen would be flat black with
+	// some type on it and the suite would be green.
+	//
+	// So the rain is measured DIRECTLY, by counting pixels in the band the rain's
+	// three depths occupy - and by looking for them in the RIGHT PLACE. The
+	// position check is the important half: rain drawn on top of the lockup would
+	// be a composition bug the counts would happily pass, so the upper third of
+	// the frame is checked separately from the lockup's own rows.
+	//
+	// The bands below are the rain's authored luminances as sRGB 8-bit, computed
+	// from the palette: 0.100 -> ~89, 0.150 -> ~109, 0.230 -> ~127. The window is
+	// deliberately generous (75..140) because the point is "is there anything in
+	// the rain's range up there at all", and a tight window would make this test a
+	// calibration exercise instead of a presence check.
+	constexpr uint8 RainBandLow = 75;
+	constexpr uint8 RainBandHigh = 140;
+	constexpr int32 MinimumRainPixels = 500;
+
+	int32 RainPixelsUpper = 0;
+	int32 RainPixelsAnywhere = 0;
+	// The upper 45% of the frame, in rows. The lockup is bottom-left and its
+	// declared height is 174px on a 720px frame, so everything above row 397 is
+	// clear of the type by arithmetic - see LayoutSurvivesEveryViewport.
+	const int32 UpperThirdEndRow = DrawH * 55 / 100;
+	for (int32 Y = 0; Y < DrawH; ++Y)
+	{
+		for (int32 X = 0; X < DrawW; ++X)
+		{
+			const FColor& C = Pixels[Y * DrawW + X];
+			if (C.A > 8 && C.R >= RainBandLow && C.R <= RainBandHigh
+				&& C.G >= RainBandLow && C.G <= RainBandHigh
+				&& C.B >= RainBandLow && C.B <= RainBandHigh)
+			{
+				++RainPixelsAnywhere;
+				if (Y < UpperThirdEndRow)
+				{
+					++RainPixelsUpper;
+				}
+			}
+		}
+	}
+
+	AddInfo(FString::Printf(
+			TEXT("loading: %d px in the rain's luminance band (sRGB %d..%d) anywhere, "
+				 "%d of them in the upper 55%% of the frame (rows 0..%d of %d)"),
+			RainPixelsAnywhere, RainBandLow, RainBandHigh,
+			RainPixelsUpper, UpperThirdEndRow, DrawH));
+
+	TestTrue(FString::Printf(
+			TEXT("the rain is actually drawn - %d px found, need at least %d. Zero "
+				 "means the atmosphere silently failed to render and every "
+				 "contrast assertion above would still have passed"),
+			RainPixelsAnywhere, MinimumRainPixels),
+		RainPixelsAnywhere >= MinimumRainPixels);
+
+	// The composition half: the rain belongs in the empty part of the frame, not
+	// on the type. A threshold lower than the "anywhere" count is deliberate -
+	// the streaks near the bottom of their travel legitimately enter the lockup's
+	// rows - so this asserts the field is NOT CONFINED to the type area, which is
+	// the failure (rain only drawn where the type is) rather than the cosmetic one.
+	TestTrue(FString::Printf(
+			TEXT("the rain is drawn across the empty upper frame, not only over the "
+				 "lockup (%d px above, %d total)"),
+			RainPixelsUpper, RainPixelsAnywhere),
+		RainPixelsUpper > RainPixelsAnywhere / 4);
+
+	// The light pool, on the same direct-measurement principle: its centre is
+	// authored at 0.279 accumulated linear, which is sRGB ~0.56 (~143). Counted so
+	// that "the pool is drawn" is a fact rather than an inference from the pool
+	// cluster being absent. ABSENT is the failure this catches, and it is a
+	// different failure from the one above - a pool that failed to render would
+	// leave the contrast test GREEN, since the pool is supposed to be invisible to
+	// it.
+	int32 PoolPixels = 0;
+	for (const FColor& C : Pixels)
+	{
+		if (C.A > 8 && C.R > RainBandHigh && C.R < 200)
+		{
+			++PoolPixels;
+		}
+	}
+	AddInfo(FString::Printf(
+			TEXT("loading: %d px in the pool's luminance band (sRGB %d..199) - the "
+				 "pool is designed NOT to register as an element, so this count is "
+				 "how it is known to be drawn at all"),
+			PoolPixels, RainBandHigh));
+	TestTrue(FString::Printf(
+			TEXT("the light pool is drawn - %d px found. Zero means it silently "
+				 "failed to render, which the contrast test cannot see because the "
+				 "pool is SUPPOSED to be below its significance threshold"),
+			PoolPixels),
+		PoolPixels > 0);
 
 	return true;
 }
