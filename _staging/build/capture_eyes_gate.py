@@ -383,13 +383,41 @@ LEVELS = {
     },
     "L_ParkNight": {
         "package": "/Game/GrandpaNight/Maps/L_ParkNight",
-        "PENDING": "no transcribed camera table.  Add the poses, cite their source, drop PENDING.",
-        "shots": [],
+        # AUTHORED 2026-10-01 from measured PIE positions, not invented:
+        #   player=(-2500,4400,100)          _staging\H_runH_allgn.log
+        #   threat actor=(-5600,5600,103)    _staging\pie_L_ParkNight*.log
+        #   ground floor at z=20, park 36 m x 32 m  (AGENTS.md 2.2)
+        # Poses are look-at targets expressed as (x, y, z, pitch, yaw) matching
+        # _shot(). The park's documented OPEN item is (b) "no buildings/walls/
+        # fence", so `exterior` is framed from OUTSIDE the boundary looking in:
+        # that is the shot that can prove or refute it, and nothing else can.
+        "shots": [
+            _shot("wide_interior", -2000, 3000, 600, -56, -8,
+                  "across the park from the PlayerStart side toward the centre"),
+            _shot("close_texture", 300, 300, 220, 200, -14,
+                  "ground at readable scale; tests the documented 10 m tile grid"),
+            _shot("void_check", 0, 0, 500, 45, -18,
+                  "dead centre of the park; THE enclosure shot"),
+            _shot("exterior", -5000, 6000, 1400, -50, -10,
+                  "from outside the 36x32 m boundary looking in; settles OPEN item (b)"),
+        ],
     },
     "L_FactoryNight": {
         "package": "/Game/GrandpaNight/Maps/L_FactoryNight",
-        "PENDING": "no transcribed camera table.  Add the poses, cite their source, drop PENDING.",
-        "shots": [],
+        # AUTHORED 2026-10-01 from measured PIE positions:
+        #   player=(5600,-5600,89)           _staging\pie_L_FactoryNight.log
+        #   threat actor=(-5600,5600,103)    same log
+        #   navmesh floor z=10               same log (nav_mesh=(-5600,5600,10))
+        "shots": [
+            _shot("wide_interior", 5600, -5600, 700, 135, -4,
+                  "from the spawn side across the 109-actor factory floor"),
+            _shot("close_texture", -3000, 3000, 260, -45, -3,
+                  "floor beside the threat's patrol area at readable scale"),
+            _shot("void_check", 0, 0, 600, 45, -20,
+                  "dead centre of the factory floor; THE enclosure shot"),
+            _shot("exterior", -9000, 9000, 1600, -45, -7,
+                  "from outside the shell looking at the building"),
+        ],
     },
 }
 
@@ -401,7 +429,7 @@ DEFAULT_LEVEL = "L_TowerNight"
 # silently re-executed the default level.  That was measured, not assumed: a pass launched with
 # `--level L_HomeDawn` on the command line came back as gate_id=towernight_..._r3 and wrote four
 # TOWER frames.  Set this to a one-tuple to run a single level.
-RUN_LEVELS = ("L_TowerNight", "L_HomeDawn")
+RUN_LEVELS = ("L_TowerNight", "L_HomeDawn", "L_ParkNight", "L_FactoryNight")
 
 # ---------------------------------------------------------------------------
 # 3.  RESULT STATE
