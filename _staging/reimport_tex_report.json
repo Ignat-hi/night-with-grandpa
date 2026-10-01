@@ -1,0 +1,256 @@
+{
+ "failed": [],
+ "fixed": 15,
+ "saved": "True",
+ "sets": {
+  "/Game/Art/LevelMats/T/Asphalt033": {
+   "dest": "/Game/Art/LevelMats/T/Asphalt033",
+   "stem": "Asphalt033",
+   "textures": [
+    {
+     "after": [
+      1024,
+      1024
+     ],
+     "before": [
+      32,
+      32
+     ],
+     "max_texture_size": 2048,
+     "name": "T_Asphalt033_AmbientOcclusion",
+     "path": "/Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_AmbientOcclusion.T_Asphalt033_AmbientOcclusion",
+     "result": "GROWTH 32x32 -> 1024x1024",
+     "source": "E:\\GNight\\_staging\\build\\_lm_tex_scratch\\Asphalt033_AmbientOcclusion.jpg"
+    },
+    {
+     "after": [
+      1024,
+      1024
+     ],
+     "before": [
+      32,
+      32
+     ],
+     "max_texture_size": 2048,
+     "name": "T_Asphalt033_Color",
+     "path": "/Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_Color.T_Asphalt033_Color",
+     "result": "GROWTH 32x32 -> 1024x1024",
+     "source": "E:\\GNight\\_staging\\build\\_lm_tex_scratch\\Asphalt033_Color.jpg"
+    },
+    {
+     "after": [
+      1024,
+      1024
+     ],
+     "before": [
+      32,
+      32
+     ],
+     "max_texture_size": 2048,
+     "name": "T_Asphalt033_NormalDX",
+     "path": "/Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_NormalDX.T_Asphalt033_NormalDX",
+     "result": "GROWTH 32x32 -> 1024x1024",
+     "source": "E:\\GNight\\_staging\\build\\_lm_tex_scratch\\Asphalt033_NormalDX.jpg"
+    },
+    {
+     "after": [
+      1024,
+      1024
+     ],
+     "before": [
+      32,
+      32
+     ],
+     "max_texture_size": 2048,
+     "name": "T_Asphalt033_Roughness",
+     "path": "/Game/Art/LevelMats/T/Asphalt033/T_Asphalt033_Roughness.T_Asphalt033_Roughness",
+     "result": "GROWTH 32x32 -> 1024x1024",
+     "source": "E:\\GNight\\_staging\\build\\_lm_tex_scratch\\Asphalt033_Roughness.jpg"
+    }
+   ]
+  },
+  "/Game/Art/LevelMats/T/Bricks097": {
+   "dest": "/Game/Art/LevelMats/T/Bricks097",
+   "stem": "Bricks097",
+   "textures": [
+    {
+     "after": [
+      1024,
+      512
+     ],
+     "before": [
+      32,
+      32
+     ],
+     "max_texture_size": 2048,
+     "name": "T_Bricks097_AmbientOcclusion",
+     "path": "/Game/Art/LevelMats/T/Bricks097/T_Bricks097_AmbientOcclusion.T_Bricks097_AmbientOcclusion",
+     "result": "GROWTH 32x32 -> 1024x512",
+     "source": "E:\\GNight\\_staging\\build\\_lm_tex_scratch\\Bricks097_AmbientOcclusion.jpg"
+    },
+    {
+     "after": [
+      1024,
+      512
+     ],
+     "before": [
+      32,
+      32
+     ],
+     "max_texture_size": 2048,
+     "name": "T_Bricks097_Color",
+     "path": "/Game/Art/LevelMats/T/Bricks097/T_Bricks097_Color.T_Bricks097_Color",
+     "result": "GROWTH 32x32 -> 1024x512",
+     "source": "E:\\GNight\\_staging\\build\\_lm_tex_scratch\\Bricks097_Color.jpg"
+    },
+    {
+     "after": [
+      1024,
+      512
+     ],
+     "before": [
+      32,
+      32
+     ],
+     "max_texture_size": 2048,
+     "name": "T_Bricks097_NormalDX",
+     "path": "/Game/Art/LevelMats/T/Bricks097/T_Bricks097_NormalDX.T_Bricks097_NormalDX",
+     "result": "GROWTH 32x32 -> 1024x512",
+     "source": "E:\\GNight\\_staging\\build\\_lm_tex_scratch\\Bricks097_NormalDX.jpg"
+    },
+    {
+     "after": [
+      1024,
+      512
+     ],
+     "before": [
+      32,
+      32
+     ],
+     "max_texture_size": 2048,
+     "name": "T_Bricks097_Roughness",
+     "path": "/Game/Art/LevelMats/T/Bricks097/T_Bricks097_Roughness.T_Bricks097_Roughness",
+     "result": "GROWTH 32x32 -> 1024x512",
+     "source": "E:\\GNight\\_staging\\build\\_lm_tex_scratch\\Bricks097_Roughness.jpg"
+    }
+   ]
+  },
+  "/Game/Art/LevelMats/T/CorrugatedSteel009": {
+   "dest": "/Game/Art/LevelMats/T/CorrugatedSteel009",
+   "stem": "CorrugatedSteel009",
+   "textures": [
+    {
+     "after": [
+      1024,
+      512
+     ],
+     "before": [
+      32,
+      32
+     ],
+     "max_texture_size": 2048,
+     "name": "T_CorrugatedSteel009_AmbientOcclusion",
+     "path": "/Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_AmbientOcclusion.T_CorrugatedSteel009_AmbientOcclusion",
+     "result": "GROWTH 32x32 -> 1024x512",
+     "source": "E:\\GNight\\_staging\\build\\_lm_tex_scratch\\CorrugatedSteel009_AmbientOcclusion.jpg"
+    },
+    {
+     "after": [
+      1024,
+      512
+     ],
+     "before": [
+      32,
+      32
+     ],
+     "max_texture_size": 2048,
+     "name": "T_CorrugatedSteel009_Color",
+     "path": "/Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_Color.T_CorrugatedSteel009_Color",
+     "result": "GROWTH 32x32 -> 1024x512",
+     "source": "E:\\GNight\\_staging\\build\\_lm_tex_scratch\\CorrugatedSteel009_Color.jpg"
+    },
+    {
+     "after": [
+      1024,
+      512
+     ],
+     "before": [
+      32,
+      32
+     ],
+     "max_texture_size": 2048,
+     "name": "T_CorrugatedSteel009_NormalDX",
+     "path": "/Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_NormalDX.T_CorrugatedSteel009_NormalDX",
+     "result": "GROWTH 32x32 -> 1024x512",
+     "source": "E:\\GNight\\_staging\\build\\_lm_tex_scratch\\CorrugatedSteel009_NormalDX.jpg"
+    },
+    {
+     "after": [
+      1024,
+      512
+     ],
+     "before": [
+      32,
+      32
+     ],
+     "max_texture_size": 2048,
+     "name": "T_CorrugatedSteel009_Roughness",
+     "path": "/Game/Art/LevelMats/T/CorrugatedSteel009/T_CorrugatedSteel009_Roughness.T_CorrugatedSteel009_Roughness",
+     "result": "GROWTH 32x32 -> 1024x512",
+     "source": "E:\\GNight\\_staging\\build\\_lm_tex_scratch\\CorrugatedSteel009_Roughness.jpg"
+    }
+   ]
+  },
+  "/Game/Art/LevelMats/T/PaintedPlaster017": {
+   "dest": "/Game/Art/LevelMats/T/PaintedPlaster017",
+   "stem": "PaintedPlaster017",
+   "textures": [
+    {
+     "after": [
+      1024,
+      512
+     ],
+     "before": [
+      32,
+      32
+     ],
+     "max_texture_size": 2048,
+     "name": "T_PaintedPlaster017_Color",
+     "path": "/Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Color.T_PaintedPlaster017_Color",
+     "result": "GROWTH 32x32 -> 1024x512",
+     "source": "E:\\GNight\\_staging\\build\\_lm_tex_scratch\\PaintedPlaster017_Color.jpg"
+    },
+    {
+     "after": [
+      1024,
+      512
+     ],
+     "before": [
+      32,
+      32
+     ],
+     "max_texture_size": 2048,
+     "name": "T_PaintedPlaster017_NormalDX",
+     "path": "/Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_NormalDX.T_PaintedPlaster017_NormalDX",
+     "result": "GROWTH 32x32 -> 1024x512",
+     "source": "E:\\GNight\\_staging\\build\\_lm_tex_scratch\\PaintedPlaster017_NormalDX.jpg"
+    },
+    {
+     "after": [
+      1024,
+      512
+     ],
+     "before": [
+      32,
+      32
+     ],
+     "max_texture_size": 2048,
+     "name": "T_PaintedPlaster017_Roughness",
+     "path": "/Game/Art/LevelMats/T/PaintedPlaster017/T_PaintedPlaster017_Roughness.T_PaintedPlaster017_Roughness",
+     "result": "GROWTH 32x32 -> 1024x512",
+     "source": "E:\\GNight\\_staging\\build\\_lm_tex_scratch\\PaintedPlaster017_Roughness.jpg"
+    }
+   ]
+  }
+ }
+}
