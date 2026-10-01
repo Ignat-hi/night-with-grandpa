@@ -3,13 +3,21 @@
 > **Lean entry point.** Orientation, rules, and pointers. Everything else lives in
 > `docs/topic/`. If a fact is not here, it is in a topic file — do not re-derive it.
 >
-> **Rewrite 2026-09-28**, truth pass 2026-09-29, **second truth pass 2026-09-30**. The previous
-> AGENTS.md was 320 lines mixing rules, current state, per-topic reference and retracted claims.
-> It is now a lean entry point of orientation; the detail moved to `docs/topic/` (9 files) with
-> its evidence intact. Nothing was deleted — including the retractions, which are preserved as
-> retractions, not as silence.
+> Rewrite 2026-09-28, truth pass 2026-09-29, **second truth pass 2026-09-30**, **third truth
+> pass 2026-10-01**. The previous AGENTS.md was 320 lines mixing rules, current state, per-topic
+> reference and retracted claims. It is now a lean entry point of orientation; the detail moved to
+> `docs/topic/` (9 files) with its evidence intact. Nothing was deleted — including the
+> retractions, which are preserved as retractions, not as silence.
 > **Truth audit:** `Research/DOCS_TRUTH_AUDIT.md` · **Retractions:** `docs/topic/known-false-claims.md`
-> · **This pass:** `Research/docs_update_2026-09-30.md`
+> · **Pass 2:** `Research/docs_update_2026-09-30.md` · **Pass 3:** `Research/truth_pass_2026-10-01.md`
+>
+> ⛔ **If you are here to check whether a number is safe to quote, this is the state as of
+> 2026-10-01 late.** **The suite is GREEN in both populations** — 166/166 under `-nullrhi`,
+> 172/172 with RHI up. Four of the defects the 10-01 pass found are **fixed and committed**:
+> the anim thrash (`2018c69`), the fall-death contract (`3771bca`), `L_HomeDawn`'s missing
+> stairwell destination (`d220efd`), and the last two render failures (`b57cef6`). Still open:
+> **`L_ParkNight` shipped with no pawn**, **the cutscenes are inert**, and **Stalk/Charge are
+> unreachable rather than unproven.** Read §4 before quoting §4.
 
 ---
 
@@ -123,6 +131,18 @@ Full detail and the log evidence: `docs/topic/build-and-toolchain.md`.
 
 ### 2.4 🧭 Navmesh agent — corrected rule
 
+> ⛔ **RE-DERIVED 2026-10-01. The values are unchanged and the line numbers below are
+> CONFIRMED CORRECT against `Config\DefaultEngine.ini` (864 lines) by reading it in this
+> session. Do not redo the authoring.**
+>
+> | What | Line, re-read 2026-10-01 |
+> |---|---|
+> | `[/Script/NavigationSystem.NavigationSystemV1]` header | **`:816`** |
+> | `!SupportedAgents=ClearArray` | **`:861`** |
+> | `+SupportedAgents=(… AgentRadius=44.000000,AgentHeight=192.000000 …)` | **`:862`** |
+> | `bForceRebuildOnLoad=True` | **`:814`** |
+> | `[/Script/NavigationSystem.RecastNavMesh]` header | `:766` — and its `AgentRadius=44`/`AgentHeight=192` at **`:767-768` are the WRONG lines**, exactly as the comment there warns |
+
 **The live value was 144 / 35**, and 144 is the *engine* default
 (`FallbackAgentRadius = 35.f`, `FallbackAgentHeight = 144.f` — `UNVERIFIED` in this
 environment: the engine source tree is not on this machine, so the file/line cannot be
@@ -152,16 +172,6 @@ Full derivation: `docs/topic/ai-and-npc.md`.
 > ✅ **DONE, 2026-09-29.** Authored as `!SupportedAgents=ClearArray` then
 > `+SupportedAgents=(… AgentRadius=44.000000,AgentHeight=192.000000 …)` under the
 > `[/Script/NavigationSystem.NavigationSystemV1]` header.
->
-> ⚠ **The line numbers this section used to cite are WRONG — the file moved, the values did not.**
-> Re-measured 2026-09-30 against `Config\DefaultEngine.ini`:
-> **`NavigationSystemV1` header at `:816`** (⛔ **not** `:772`) ·
-> **`!SupportedAgents=ClearArray` at `:861`** and **`+SupportedAgents=(…)` at `:862`**
-> (⛔ **not** `:817-818`) · `bForceRebuildOnLoad=True` at **`:814`**.
-> The `RecastNavMesh` section header is at `:766`, and its `AgentRadius=44` / `AgentHeight=192`
-> at `:767-768` are the **wrong lines** — the same trap the file's own comment at `:762` warns
-> about. **This is the project's own failure mode, caught in its own rule: a correct value
-> inherited with a stale pointer.** Cite the *value and the section name*; re-derive the line.
 >
 > **Bake receipt, re-derived 2026-09-29:**
 > `Saved\Logs\NightWithGrandpa.log:3024` —
@@ -210,7 +220,7 @@ Full derivation: `docs/topic/ai-and-npc.md`.
 >   evidence, never a stable one. (Log-internal timestamps run ~5 h behind the `Log file open`
 >   stamp, so an in-log `12.51` is wall-clock ~17.51 — do not read the two as one clock.)
 >
-> ### ⛔ RETRACTED 2026-09-29 — the "DISCONNECTION" diagnosis
+> ### ⛔ RETRACTED 2026-09-30 — the "DISCONNECTION" diagnosis
 >
 > ~~"All three move requests log `threat_nav=on-mesh goal_nav=on-mesh … cause=both-on-navmesh-but-no-path`
 > (`NightWithGrandpa.log:3920`, `:3955`, `:3959`); the fix must target **navmesh island
@@ -242,42 +252,73 @@ Full derivation: `docs/topic/ai-and-npc.md`.
 > `both-on-navmesh-but-no-path` diagnosis is a phantom, and `ISLANDS=1` with 840/840 adjacency
 > means **there is no disconnection in `L_ParkNight`**.
 >
-> ### The real open navmesh items, 2026-09-30
+> ### The real open navmesh items, 2026-10-01
 >
-> 1. **`L_TowerNight` and `L_HomeDawn` bake no navmesh at all.** This is a *coverage* fact, not a
->    tuning fact, and it is worse than anything left in the park. A previous lane measured it
->    across 15 logs. It is consistent with — and explains — the two volume defects in
->    `docs/topic/ai-and-npc.md` §2.5 (the tower's bounds volume is short 400 cm in X; the house's
->    tops out at z 700 against a 900 cm stairwell, putting the corridor spine outside the
->    navmesh entirely). Fix the volumes, then confirm a bake appears.
-> 2. **The 17 tests that never execute** (§4). Sixteen of them are the audio and voice suites.
->    A level with no navmesh would be caught by a test that asserts one exists. There is no
->    such test, and that is why this survived.
+> 1. ⛔ **`L_HomeDawn` DOES bake — "Home has no floor" is RETRACTED.** It measures
+>    **418/441 on-mesh at z=0.0** (`_staging\homecol_final4.json:10`) with a 441/441 park control
+>    licensing the instrument, and its authored `PlayerStart_0` projects at z=0.0
+>    (`_staging\homecol_pie.json`). The old `tested=1681 histogram={"no-floor":1681}` came from
+>    `project_point_to_navigation`'s **`query_extent` defaulting to `(0,0,0)` — a zero extent
+>    matches nothing.** The engine's own docstring, quoted at `_staging\homecol_final2.json:5`,
+>    spells the default out. Recast cannot generate without collision geometry, so the meshes DO
+>    carry collision. `known-false-claims.md` §40.
+> 2. **`L_TowerNight` is still `UNVERIFIED` in both directions** — and the sharpest true claim
+>    is narrower than either old one: the **recorded** bake band (`z 280..2210`) **disagrees with
+>    the ground floor** (`z 0`), and the live bake has not been measured. The tower lane's own
+>    flood is "a geometric upper bound on the navmesh, not the navmesh." **Do not replace one
+>    unverified claim with another.**
+> 3. **A true island count for `L_HomeDawn` is `UNVERIFIED`** — `find_path_to_location_synchronously`
+>    links 0/840 even in the park, so `ISLANDS=418` was an artefact of every query failing.
 >
 > ⛔ **`round4_nav_logpython.txt` is STALE, not contradictory.** Its `0/44` at `:168` and
 > "the navmesh is still empty" at `:163` are accurate quotes of a file written at
 > **07:56:18** — 5 h 50 min before the 441-sample grid that refutes it, and its own `:189-191`
-> warns `>>> THIS RUN BAKED OVER WHATEVER GEOMETRY WAS ON DISK AT THIS MOMENT.`
-> It also measured 44 points on a rung ladder, a method that cannot see islands at all.
+> warns `>>> THIS RUN BAKED OVER WHATEVER GEOMETRY WAS ON DISK AT THIS MOMENT.` It also
+> measured 44 points on a rung ladder, a method that cannot see islands at all.
 > When two measurements disagree, compare the *method* before the number. Detail:
 > `known-false-claims.md` §28. Full evidence table:
 > `Research/ai_log_evidence_audit_2026-09-29.md`.
 
 
-### 2.5 🔌 MCP tool contracts — five shapes that break the editor bridge
+### 2.5 🔌 MCP tool contracts — six shapes that break the editor bridge
 
 Each cost hours. Each is a class, not a one-off. Full detail and log evidence:
 `docs/topic/tooling-contracts.md`.
 
 | # | Contract |
 |---|---|
+| **0** | ⛔ **`EditorStartupMap` is the park. Every script boots there and five rounds of "floor" work were aimed at the wrong map.** See §3 trap 7 |
 | 1 | `set_properties` `values` is a **JSON string**, and the call is **all-or-nothing** |
 | 2 | Array arguments are mangled on direct calls — use the programmatic toolset |
 | 3 | `CaptureViewport` requires **all six** `annotations` keys |
 | 4 | Light properties live on the **component**, not the actor |
 | 5 | Both `PostProcessVolume`s are `bUnbound`; brush size is irrelevant |
 
-Plus five that behave like contracts:
+Plus six that behave like contracts, **four of them measured on 2026-10-01**:
+
+- **`find_actors(name=…)` filters on LABEL, not actor name.** It reported "PlayerStart count 0"
+  for `L_TowerNight`, a level with two. **This is the most dangerous one on the list, because it
+  fails toward manufacturing work** — its output is a `.umap` edit, not a null. Any actor count
+  that will justify a level edit must come from a **full census** with the actor's own name
+  enumerated, and the two must be compared on purpose. `_staging\commit_msg_three_levels.txt:59-63`.
+- ⛔ **`line_trace_single` returns `null` at 0/5 points in the PARK**, whose navmesh is measured
+  441/441 and whose floor is at z=20. It is broken, so **`impact_normal.z` is currently
+  unverifiable and §2.2's acceptance step cannot be run at all.**
+  `_staging\homecol_truth.json`.
+- ⛔ **`find_path_to_location_synchronously` links 0/840 grid-adjacent pairs in the PARK**, where
+  adjacency is documented 840/840. **Any island count derived from it is an artefact** — which is
+  what `ISLANDS=418` was. `homecol_close.py:31-36`.
+- ⛔ **`get_simple_collision_count` and `get_convex_collision_count` contradict each other, and
+  the negative control came back non-empty**: a mesh built deliberately collision-free reports
+  `convex=1`. **Neither is evidence of anything.** Use Recast's own bake instead — if it
+  generated a navmesh, the geometry has collision. `_staging\homecol_apply.json`.
+- **`get_can_ever_affect_navigation` does not exist in 5.8 Python.** All 19 Home meshes:
+  `'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'`.
+- ⛔ **`unreal.StaticMesh` has no `bounds` via `get_editor_property`; `get_bounds()` returns one
+  `BoxSphereBounds`, not a 2-tuple. And a bare `except: return None` around it turns a crash into
+  a silent "bounds unreadable"** 80 lines later — **never swallow an exception silently.**
+
+And five that behave like contracts, unchanged:
 - **`set_actor_transform` treats OMITTED fields as IDENTITY, not "no change".** A scale-only
   call silently zeroed 27 factory actors. Always send the complete transform.
 - **Actor paths must use the world's real outer name**, or the tool returns `null`, not an error.
@@ -319,7 +360,7 @@ Plus five that behave like contracts:
 
 ---
 
-## 3. The three traps that cannot be learned from the code
+## 3. The traps that cannot be learned from the code
 
 1. **Mesh scale** — park in metres, everything else in centimetres. Invisible to bounds
    checks. Rule — §2.2, detail — `docs/topic/levels-and-art.md`.
@@ -350,6 +391,32 @@ being wrong:
    > (`_staging\testrun_full_100.log`). The 16 audio/voice tests now execute.
    > **Use this command. Do not shorten it.** Detail: `BUILD_REPORT.md` §0.1.6 / §0.1.6a.
    >
+   > ⛔ **AND THE `100/100` IS NOW SUPERSEDED TWICE — 2026-10-01. The command is still right;
+   > the number is not.** The suite is now **green in both populations**:
+   >
+   > | Population | Found | Success | Fail | Receipt |
+   > |---|---|---|---|---|
+   > | `-nullrhi` | **166** | **166** | **0** | `_staging\testrun_final_nullrhi.log` |
+   > | RHI up | **172** | **172** | **0** | `_staging\testrun_render3.log` |
+   >
+   > Both from the same build, each counted from its own `Test Completed` lines. Getting here
+   > meant fixing **four real product defects** and **six tests that asserted the opposite of
+   > their own stated design** — nothing was silenced or skipped to reach it. What changed:
+   >
+   > - **The anim thrash is FIXED** (was 68.97 Idle↔Walk switches/s). `GNThreat.cpp:1537` read
+   >   `WanderMovingSeconds` in the off-delay arm, so the idle accumulator was written and read
+   >   nowhere. One token, plus a public seam `UpdateWanderAnimHysteresis` and 5 tests. Proven
+   >   load-bearing by reverting the token: `2018c69`.
+   > - **The fall-death contract now actually runs** — it was a phantom failure from an engine
+   >   `ensure` in the fixture, not a product defect. `3771bca`.
+   > - **`L_HomeDawn` has a real stairwell destination** (`TP_Stairwell`) — see §4.
+   > - **The last two render failures are fixed** — `b57cef6`.
+   >
+   > **The 6-test RHI delta is the render tests, and under `-nullrhi` they are not skipped —
+   > they are never listed**, so they cannot appear in any count. ⛔ **Never pair a count from
+   > one run with a delta from another**; both rows above are from the same build.
+   > Detail: `known-false-claims.md` §33 and §46.
+   >
    > The two that went green last were **wrong, not the product**: `MixerStateDump` had
    > `if (TestFalse(...)) { continue; }` — `TestFalse` returns true on *pass*, so the guard skipped
    > every real assertion exactly when the line was found — plus a genuine **data race** on an
@@ -358,50 +425,109 @@ being wrong:
    > hold and demanded that an explicit toggle call *not* write. In both cases the product was right
    > and the test was corrected. **Check the code before you make a test agree with it.**
 
+6. **A default-valued instrument parameter read as a property of the world.** Found 2026-10-01,
+   and it is the highest-yield trap in the list because it feels like a finding.
+
+   `project_point_to_navigation`'s `query_extent` **defaults to `(0,0,0)`, and a zero extent
+   matches nothing.** Every "no floor" probe in this project passed the default, so the function
+   returned `None` 1 681 times and three separate lanes read that as "Home's meshes carry no
+   collision data". **The instrument's docstring spells the default out** at
+   `_staging\homecol_final2.json:5`. With an explicit extent Home measures **418/441 on-mesh at
+   z=0.0**, and the authored `PlayerStart_0` projects at z=0.0.
+
+   **Rule: a default that is a zero, an empty string, or `None` is a value you must pass
+   explicitly, every time — because "matches nothing" and "nothing is there" are the same
+   sentence.** `known-false-claims.md` §40.
+
+7. ⛔ **`EditorStartupMap` is the park, and every script boots there.**
+   `Config\DefaultEngine.ini:3` sets
+   `EditorStartupMap=/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight`, so under
+   `-ExecutePythonScript` the editor **boots the park regardless of what the script believes.**
+   Five rounds of "floor" work were aimed at the wrong map. `known-false-claims.md` §45.
+
+   **Any script that measures a level must `load_level` explicitly and then assert the map name
+   THREE independent ways:** `get_current_level()`, the engine's own
+   `LogPlayLevel: … to /Game/…/UEDPIE_0_<Name>` copy line, and a literal `World->GetMapName()`
+   print. The working pattern is in every `_staging\levelL_*.json`:
+   `"editor_world_name": "L_HomeDawn", "map_name_assert": "L_HomeDawn"`.
+
+   **And load ONCE.** `homecol_pie.py:9-14` records the cost of swapping worlds back and forth
+   inside a slate post-tick callback: `EditorServer.cpp:1951 "World Memory Leaks: 1 leaks objects
+   and packages"`, which killed the run meant to verify the fix.
+
+**This is the single highest-value entry in the 10-01 pass.** `GameDefaultMap` is what a
+    player gets. `EditorStartupMap` is what **every measurement in the project** gets unless it
+    overrides it — and nothing did, for a week.
+
+8. ⛔ **A test that asserts the opposite of its own author's stated design.** Found 2026-10-01
+   late, and it is the second time this project has been burned by its own tests rather than by
+   its own code. **Four instances, all in one session, all with the contradiction written into
+   the comment directly above the assertion:**
+
+   | Test | What it asserted | What its own comment said |
+   |---|---|---|
+   | `GameplayFactory…InsideTheBeamIsAlwaysLethal` | `TestFalse(StandOff < Lethal)` | *"CHARACTERISATION, and it is TRUE at the shipped values"* |
+   | `GameplayTower…VerticalBoundDoesNotExempt…` | `340 > 400 && 340 < 420` | asks for 340; 400 is the ladder pitch — **unsatisfiable**, and `gameplay_tower_2026-09-30.md:345` had already written *"340 > 400? No:"* |
+   | `GNLoadingScreen…RendersWithMeasuredContrast` | the pool is not a significant cluster | *"below the render test's significance threshold"* — but it is a **156 432 px** gradient against a **461 px** threshold |
+   | `GameplayPark…SprintIsReachableOnly…` | sprint ≤ 10 % of the night | no document specifies a fraction; `GDD.md:57`'s own "20 s of 360" is **stale** against the code's 46 s |
+
+   **Rule: read the comment above an assertion before you change the code to satisfy it.** A
+   characterisation test whose comment says "this is TRUE at the shipped values" and which fails
+   anyway is telling you the *assertion* was written backwards, not that the product is wrong.
+   And **an assertion that is arithmetically impossible for any input is a typo, not a finding** —
+   check whether the bracket can be satisfied before believing the number it reports. §3 trap 5's
+   greens are worth exactly this much: five of the six that were fixed were fixed by *reading*,
+   and only one was a product change that should have been made first.
+
 ---
 
 ## 4. Current state (short — details in the topic files)
 
-**Works, verified on disk or in a log:** C++ builds green on **both** targets —
-Editor and Shipping, each `Result: Succeeded`; the Shipping link produced
+> ⛔ **Read this section with §3 trap 5 and this banner open.** The numbers below were true when
+> written and several are now wrong. **The list of what is wrong is longer than the list of what
+> is right, and that is the finding, not a reason to stop reading.**
+
+**Works, verified on disk or in a log:** C++ builds green on **both** targets — Editor and
+Shipping, each `Result: Succeeded`; the Shipping link produced
 `Binaries\Win64\GrandpaNight-Win64-Shipping.exe`, **180 350 976 B, 30.09 2:09:47** ·
 controls bound in C++ (**8** actions, **11** `BindAction`, including a new `Esc` → pause menu;
 re-derived from source this session, `GNCharacter.cpp:181-187`/`:214` and `:633-645`) ·
 night GameMode and Grandpa's AI (state machine `Wander→Stalk→Charge→Attack/Retreat` is in the
-source and compiles; **only `Wander` has been observed at runtime**, and he now demonstrably
-walks) · Grandpa imported as a SkeletalMesh with 4 AnimSequences and `BP_Threat` ·
-his Idle animation demonstrably plays in PIE
-(`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3304` `mode=1 live='…GN_Idle'`;
-also live at `NightWithGrandpa.log:3532`) · DLSS SR/RR
-and Reflex working · **all 4 levels exist**, `Content/` at **306** `.uasset` · 49 synthesised
-SFX, 12 music cues, 44 voice lines on disk **and imported** · **PIE runs** and a full six-hour
-night completes to `OnNightSurvived` - **100 tests, 100 pass, 0 fail** under `-nullrhi`
-(`_staging\testrun_full_100.log`, `Found 100 automation tests based on 'GrandpaNight+NightWithGrandpa'`, `EXIT CODE: 0`) - the **whole** suite, both roots.
+source and compiles; ⛔ **only `Wander` is reachable at runtime** — see below) · Grandpa imported
+as a SkeletalMesh with 4 AnimSequences and `BP_Threat` · his Idle animation demonstrably plays
+in PIE, **24 831 `mode=1` lines with 0 `mode=2` and 0 `live='None'`** in a 360 s park run
+(`H_runH_allgn.log:3302`→`:28264`) · DLSS SR/RR and Reflex working · **all 4 levels exist**,
+`Content/` at **306** `.uasset` · 49 synthesised SFX, 12 music cues, 44 voice lines on disk
+**and imported** · **PIE runs and the park now has a real pawn** —
+`_staging\H_runH_allgn.log` logs `player=(-2500,4400,100)` on a 360 s night with both chase
+beats resolving against real geometry.
 
-> ⛔ **Read the 68 with its denominator.** Measured this session: **85** tests are declared across
-> the **11** files in `Source/GrandpaNight/Tests/`. **69** are rooted `NightWithGrandpa.*`; **16**
-> are rooted `GrandpaNight.*` and are silently skipped (§3 trap 5) — 8 in `GNAudioDirectorTests.cpp`,
-> 8 in `GNSubtitleTests.cpp`. The batch ran the 69 minus one, hence 68. The 69th,
-> `NightWithGrandpa.Menu.Widget.SettingsRenders`, is **not** dark: it was run on its own and
-> passed (`_staging\testrun_settings_render.log:3086` `Result={Success} … SettingsRenders`).
-> **CLOSED 2026-09-30 16:00.** The 16 audio/voice tests now EXECUTE under the corrected
-> command, and the whole suite is 100/100. The old `68/68` was 68 of a prefix-filtered subset.
+> **Everything in the old "100 tests, 100 pass" line is superseded.** See §3 trap 5:
+> the suite is **green in both populations**, and the numbers that were wrong are now measured
+> rather than inherited.
 
 **Does not work, or unverified:**
 
 | Area | State |
 |---|---|
-| Levels | **4 of 4 exist** — `L_ParkNight` 216 250 B, `L_FactoryNight` 263 119 B, `L_TowerNight` 156 333 B, `L_HomeDawn` 145 245 B (sizes re-measured 30.09 from disk, replacing the 29.09 figures). The real gap is **partially built**, not missing: Tower/Home lack an enclosing shell and the 39-slot material plan has never been run **cleanly**. Audit: `Research/level_reality_audit_2026-09-29.md` |
+| Levels | **4 of 4 exist.** Re-measured from disk 2026-10-01: `L_ParkNight` **666 675 B**, `L_FactoryNight` **445 803 B**, `L_TowerNight` **219 482 B**, `L_HomeDawn` **147 135 B** (was 195 999 B before `TP_Stairwell` was added — the resave compacted 25 % and the actor census is proven identical, see `d220efd`) — ⛔ **every size the previous version of this table carried is stale, and the park's nearly tripled.** `L_TowerNight` and `L_HomeDawn` still lack an enclosing shell. The real gap is **partially built**, not missing. Audit: `Research/level_reality_audit_2026-09-29.md` |
+| `L_HomeDawn` spine | ✅ **The stairwell is real and the test was wrong about it.** The flight is inside `SM_Home_Floor`, not a separate mesh: 160 verts in the shaft footprint across 30 distinct Z heights, 17.857 cm rise / 20.571 cm going = **40.9°, inside the 44° `agent_max_slope`**. All 8 spec zones are authored (`gen_home.py:261-267`); the H2 corridor is 593 wall verts. `TP_Stairwell` added at (140, 200, 0). The corridor reverb zone was **never missing** — it is `HZ_H2_Corridor`, named to the spec's own zone ids like its four siblings. Test renamed `StairwellSpineIsAuthored`. `d220efd` |
+| **`L_ParkNight` pawn** | ⛔ **WAS SHIPPED WITH NONE — now fixed, and the old receipt was void.** `FindPlayerStart: PATHS NOT DEFINED or NO PLAYERSTART with positive rating` + `Couldn't spawn Pawn of type GNCharacter`; player at `(0,0,0)`; both chases `outcome=Captured elapsed=0.33s contact=0cm`. **The 360 s `OnNightSurvived` receipt this file carried for two days was a night with no player** — the win resolves on the clock (`GrandpaNightGameMode.cpp:950-961`) and an empty world satisfies it. Fixed: `PlayerStart_1` at (−2500, 4400, 124), receipt `H_runH_allgn.log`. `known-false-claims.md` §39 |
+| Other levels' pawns | ⛔ **NOT park-only, and the three levels are three different cases.** `L_FactoryNight` **was never affected** — "pawn spawns, no fix needed", zero warnings, `Win … elapsed_s=360.000`. `L_TowerNight` **had a `PlayerStart_0` that the GameMode rejected**; a second was placed at (0, 400, 90) and persisted 217 507 → 219 482 B. `L_HomeDawn` **spawns a pawn at the engine's fallback (−94, −10, 80), not at its own authored start**, and still carries only **one** `PlayerStart`. Whether the GameMode now accepts it is `UNVERIFIED`. Source: `_staging\commit_msg_three_levels.txt`. **Do not write "the park" as though it were the only level** |
 | Park art | `UNVERIFIED` **in both directions.** The only artefact that settled "greybox" is 20 h stale; the actor roster is 12 days stale. Cite neither verdict |
+| **Stalk / Charge** | ⛔ **UNREACHABLE BY CONSTRUCTION, not unproven.** Every promotion in `OnPerceptionUpdated` (`GNThreat.cpp:1266`) is loudness-gated — `:1295` Stalk, `:1303` Charge — and **the only two `ReportNoiseEvent` call sites in the module are player actions** (`GNCharacter.cpp:1620`/`:1625`, budgeted at `GNCharacter.h:1054` 0.55, `:723` ×3.0, `:1079` 0.9, `:681` 0.35). **A pawn that does not move emits nothing**, and six logged beats had a player at `(0,0,0)` with `stamina=0.00/6.00`. **The same gate blocks the flashlight-beam kill (`:1608`) and battery drain.** `expectedState=Charge` in the chase log (`GrandpaNightGameMode.cpp:1500`) is **a logged field, not a command** — the chase never commands the state. `known-false-claims.md` §43 |
+| Animation | ✅ **The `animToPlay=None / mode=AnimationBlueprint` defect does not exist** — 24 831 `mode=1`, 0 `mode=2`, 0 `live='None'` over a full 360 s park PIE night. There is **no `BlueprintAssignable` anim delegate and no BP event node**; `PlayAnim` is C++-only (`GNThreat.h:226`, call sites `GNThreat.cpp:1151`/`:1426`), so the delegate hypothesis is **moot**. ✅ **And the real defect that replaced it — the 68.97 Idle↔Walk switches/s thrash — is FIXED** (`2018c69`): `GNThreat.cpp:1537` read `WanderMovingSeconds` in the off-delay arm, so the idle accumulator was written and read nowhere. The gate is now a public seam with 5 tests, proven load-bearing by reverting the token. `known-false-claims.md` §42 |
 | Audio in `Content/` | ✅ **61 imported and PLAYING.** `Content\Audio\SFX\` 49 + `Content\Audio\Music\` 12, matching `registry=61 clips` (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3252`). **The per-beat gap is CLOSED**: beds start (`NightWithGrandpa.log:3569` `music bed clip='MUS_Chase_1' … started=1`), stingers play and **voice lines play** (`:3574` `voice=EGNVoiceLineId::Grandpa01 played=1`). `no-UGNAudioDirector` is now **0** in the live log (it survives only in the 28.09 log, 9 hits). ⚠ `played=1` is the log's own claim — **a human has still not listened**; do not call audio "verified" on a log field alone |
-| Audio in-engine | 7.1.4 is **impossible**, not "unconfigured" — `SPEAKER_Count = 8`, no height speakers |
-| Settings menu | 🚧 **BUILT and RENDERED — but the settings page is a one-row stub with a soft-lock.** The menu, pause menu and calibration screen all exist in C++ with real widget trees and were captured to PNG. `gn_menu_main.png` shows a working main page (Play / Open Settings / Quit). **`gn_settings.png` shows a single row labelled "Display Mode" and no Back button** — enter Settings, you cannot leave. The toggle scoreboard behind the settings is unchanged: 14 WORKS / 1 SILENTLY IGNORED / 4 NOT IMPLEMENTED. Renders: `Research\evidence\gn_menu_main.png`, `gn_calib_screen.png`, `Saved\shots\gn_settings.png` |
-| Cutscenes / chases | 🚧 **3 cutscenes now exist** — `CS_01_Gate` / `CS_02_Factory` / `CS_03_Dawn` under `Content\GrandpaNight\Cutscenes\`, 17 699 / 17 842 / 17 815 B, each `bindings=1` with a bound camera cut. ⚠ **An earlier check reported `binding_count 0`**; both readings are recorded and the contradiction is **unresolved** — it needs one editor inspection. Named after the three *phases*, **not** GDD §11's beat names. ⚠ **Name collision:** three *large* assets called `CS_INTRO_Arrival` / `CS_MIDPOINT_Discovery` / `CS_FINALE_Escape_Dawn` (4.0–8.2 MB) sit in `Content\Audio\Music\` — those are the **music beds**, not sequences, and `audio-and-music.md` §3 already says so. **Nothing exists for the two chases.** Sequencer *can* author an event key with a payload in 5.8 — the gap was our MCP bridge, not the engine; payloads are strings-only from Python. `known-false-claims.md` §25 |
+| Audio layout | ⛔ **7.1.4 is impossible, not "unconfigured"** — `SPEAKER_Count = 8` (`AudioSpeakers.h:5-16`). ⛔ **And "fix `AudioMaxChannels=8`" is a misunderstanding to be removed, not applied**: it is a **concurrent voice limit**, not a speaker count; the value at `DefaultEngine.ini:26` is `32`, and the `MaxChannels=8` at `:620` is a *voice* limit too. The config's own comment at `:618-619` claims the two "agree" — **they agree numerically and mean different things.** `web_verify_wave_2026-09-30.md:38`/`:40`. `Config/**` not owned — reported, not edited |
+| Audio docs | ✅ **The generator defect is FIXED (2026-10-01 ~13:06, audio lane).** `E:\GNight\.tools\audio\build_audio_sources.py` is now 383 lines: `_VOXCPM2_LICENCE` cites the HF card **plus a revision hash**, `_VOICE_PROV` asserts **no CPML on the playback path**, the archived pack is `SUPERSEDED, does not ship`, and the script **refuses to overwrite** (`--check` / `--force`). ⚠ **Residual: `--force` is LOSSY** — it emits the 51-row skeleton and would delete the hand-authored corrections, the audibility section and the addendum. **Prefer editing `AUDIO_SOURCES.md` by hand.** `known-false-claims.md` §32 |
+| Settings menu | 🚧 **BUILT and RENDERED - and the settings page's soft-lock is FIXED.** The menu, pause menu and calibration screen all exist in C++ with real widget trees and were captured to PNG. `gn_menu_main.png` shows a working main page (Play / Open Settings / Quit). ⛔ `gn_settings.png` had shown a single row labelled "Display Mode" and no Back button - enter Settings, you could not leave; the page is now a `UScrollBox` with `SetScrollBarVisibility(Visible)` and `Back` is reachable. ⚠ **The scrollbar itself is still visually unverified** - `FWidgetRenderer` returns a byte-identical capture either way. The toggle scoreboard behind the settings is unchanged: 14 WORKS / 1 SILENTLY IGNORED / 4 NOT IMPLEMENTED. Renders: `Research\evidence\gn_menu_main.png`, `gn_calib_screen.png`, `Saved\shots\gn_settings.png` |
+| Cutscenes / chases | ⛔ **INERT, measured. `PlayCutscene(FName)` (`GNShotDirector.cpp:139`) has ZERO callers, and `AGNShotDirectorActor` is never spawned** — only `TActorIterator`'d at `GrandpaNightGameMode.cpp:1819-1821` in a "stop any live cutscene" path. `GNCutsceneReceiver.cpp:789` states the payload is INERT until a Director Blueprint binds an Event Endpoint. ⛔ *Citation correction: that line is in the **`.cpp`**, not the `.h`.* **A camera cut is not a cutscene.** The `bindings=1` vs `binding_count 0` contradiction is now **moot**, not resolved. **Nothing exists for the two chases.** `known-false-claims.md` §44 |
 | Trees in the park | None. Birch closed on existence and licence, blocked on retrieval (`HTTP 401`) |
-| Navmesh | ✅ **Agent values are authored AND baked: 44/192** under the `NavigationSystemV1` header (`Config\DefaultEngine.ini:816`, entries at `:861-862`; ⛔ the `:767-768` pair is the *wrong* lines). Bake receipt: `Saved\Logs\NightWithGrandpa.log:3024` `LogNavigationDataBuild: Display: … agent radius 44.0.` — **never cite the live log by line number**, it rotates on every launch. **The park navmesh is healthy and this is closed:** `_staging\nav_island_report.txt` (13:46) reports `on-mesh=441/441 (100%)`, `840/840` adjacency, `ISLANDS=1`, `agent_radius=44.0; agent_height=192.0`, every `FAILED_DEST path=Y`, in both the editor and PIE worlds, and he now demonstrably walks. 🚧 **The open items are elsewhere:** `L_TowerNight` and `L_HomeDawn` **bake no navmesh at all**, and the 16 dead tests would have caught it. Both the `both-on-navmesh-but-no-path` diagnosis and the "he never moves" diagnosis are **RETRACTED** — the first has 0 hits in 15 logs, the second was a single 90 s frozen sample. §2.4 and `Research/ai_log_evidence_audit_2026-09-29.md` |
+| Navmesh | ✅ **Agent values are authored AND baked: 44/192** under the `NavigationSystemV1` header (`Config\DefaultEngine.ini:816`, entries at `:861-862`; ⛔ the `:767-768` pair is the *wrong* lines). Bake receipt: `Saved\Logs\NightWithGrandpa.log:3024` `LogNavigationDataBuild: Display: … agent radius 44.0.` — **never cite the live log by line number**, it rotates on every launch. **The park navmesh is healthy and this is closed:** `_staging\nav_island_report.txt` (13:46) reports `on-mesh=441/441 (100%)`, `840/840` adjacency, `ISLANDS=1`, `agent_radius=44.0; agent_height=192.0`, every `FAILED_DEST path=Y`, in both the editor and PIE worlds, and he now demonstrably walks. ⛔ **"Tower and Home bake no navmesh" is RETRACTED for Home** — **418/441 on-mesh at z=0.0** with a 441/441 park control (`_staging\homecol_final4.json:10`); the old `no-floor: 1681` was `query_extent=(0,0,0)`. **Tower is `UNVERIFIED` in both directions** — the recorded bake band (z 280..2210) disagrees with the ground floor (z 0) and the live bake is unmeasured. ⛔ **And a true island count for Home is `UNVERIFIED`**: `ISLANDS=418` was an artefact of a broken pathfinder (§2.4, `known-false-claims.md` §40) |
 | PhysicsAsset | 2 bodies on 24 bones; and `CharacterMesh` is `QueryOnly` so it cannot block the player anyway |
-| PIE | ✅ **Has run, and succeeded — twice.** 28.09 10:22, 7 PIE markers, `UEDPIE_0_L_ParkNight`, full night `event=OnNightSurvived` after 360.214 s (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3373`). **Re-verified 29.09 12:58**: full night at `NightWithGrandpa.log:3601` `night survived state=Win … night_hours=6.006 elapsed_s=360.330 event=OnNightSurvived`. "Has never run" is retracted — `known-false-claims.md` §12, §31 |
-| Tests | **100 `Result={Success}` / 0 fail / 0 without a verdict** (`_staging\testrun_full_100.log`, counted from that file's own `Test Completed` lines; `Found 100 automation tests based on 'GrandpaNight+NightWithGrandpa'`, `EXIT CODE: 0`). The whole suite, both roots - see section 3 trap 5 |
+| PIE | ✅ **Has run, and succeeded — with a pawn.** 28.09 10:22, 7 PIE markers, `UEDPIE_0_L_ParkNight`, full night `event=OnNightSurvived` after 360.214 s (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3373`). **Re-verified 29.09 12:58**: full night at `NightWithGrandpa.log:3601` `night survived state=Win … night_hours=6.006 elapsed_s=360.330 event=OnNightSurvived`. ⛔ **But that 29.09 receipt is void as gameplay evidence — see the `L_ParkNight` pawn row.** A *current* receipt with a real pawn is `_staging\H_runH_allgn.log` (01-10 07:22, 360 s, `player=(-2500,4400,100)`). "Has never run" is retracted — `known-false-claims.md` §12, §31, §39 |
+| Tests | ✅ **GREEN IN BOTH POPULATIONS.** `166 found / 166 Success / 0 Fail` under `-nullrhi` (`_staging\testrun_final_nullrhi.log`) and `172 / 172 / 0` with RHI up (`_staging\testrun_render3.log`), same build, each counted from its own `Test Completed` lines. Was `161/156/5`. Command unchanged, `+` load-bearing (§3 trap 5) |
+| Build / LTO | `_staging\b20.log` `Result: Succeeded`, 0 errors, 10-01 06:14. ⛔ **Full LTO is UNPROVEN** — `/GL` and `/LTCG` are in the flags, **no log line shows LTCG running**, and the Shipping link consumes **22 prebuilt engine import libraries**. "LTO enabled for project code" is defensible; the bare phrase is not. `known-false-claims.md` §36 |
 | GPU crashes | **15** crash bundles, each with a `.dmp`; the two `DEVICE_HUNG` dumps are decoded by nobody, but the decoder is installed — two commands, two minutes. ⚠ `build-and-toolchain.md` §3 still says **7**; the 7-bundle count was correct on 28.09 and the directory has grown since. Count them, do not inherit either number |
 | BSP builder brush | **Leave it alone.** `RepairDefaultBrush()` re-spawns the 256 cm cube on every world init and `SetNotForClientOrServer()` keeps it out of every cook. It is also named `Brush`, not `Brush_0`. `known-false-claims.md` §27 |
 | HDR | Never calibrated, **and now visibly so**: the calibration screen exists and renders, and it tells the player *"HDR is switched off in this build's configuration, so the game is calibrating in SDR."* The blocker is config, not absence of UI. Two displays, neither confirmed HDR-capable at the EDID level. `docs/topic/rendering-and-dlss.md` §4 |
@@ -435,15 +561,29 @@ the screen. Those are different claims and conflating them is how the settings s
    - *Can the player read it?* (contrast and clipping — the calibration screen's worst defects)
 5. Record the verdict with the image path, and **commit the image** alongside the claim.
 
-**Rulings from the three renders captured 2026-09-30 00:24** (`read` tool, this session):
+**Rulings from the three renders captured 2026-09-30 00:24** (`read` tool, that session) — and
+a fourth render from 2026-10-01 that is worth more than all three, because it is the same
+instrument:
 - `gn_menu_main.png` — ✅ **works.** Three rows, `Play` / `Open Settings` / `Quit`, legible.
   Note the menu strings are **English-only** while the project is RU/EN bilingual.
 - `Saved\shots\gn_settings.png` — ⛔ **one row, `Display Mode`, and no Back button.** A label, not
-  a control, plus a soft-lock. This is the defect.
+  a control, plus a soft-lock. This is the defect. **Since fixed** — the page is a `UScrollBox`
+  with `SetScrollBarVisibility(Visible)`, and `Back` is reachable; the scrollbar itself is still
+  **visually unverified** because `FWidgetRenderer` returns a byte-identical capture either way.
 - `gn_calib_screen.png` — 🚧 **renders and is functional** (4-step wizard, `Apply` correctly
   greyed with no measurement), but two render-only defects: the `0% 20% … 100%` tick strip is
   near-illegible light-grey on light-grey, and the title / status text is **clipped at the left
   viewport edge** (`SDR 1/4` and `no measurement yet` both start at x≈0).
+- ✅ **The two render TEST failures are closed (`b57cef6`), and the accent one is the argument
+  for this whole section.** `Menu.Widget.RendersPixels` had been failing on "the accent bar is
+  on screen and redder than it is blue" — and scanning every column found the bar immediately at
+  **x=77**, `#5A1613`, R−B=71. It had been drawn correctly the whole time; the test was probing a
+  **hardcoded column 58** derived from a padding value, and the failure named a column instead of
+  a defect. So the second half of this section's rule is now measured rather than asserted:
+  *a test that pins a layout constant is a test that will point at nothing.* The loading screen's
+  light pool was the other failure, and that one was a **real** defect — 4.36:1 against a 3:1
+  floor, because the design note computed its ratio against pure black and the backdrop renders
+  at 0.015. Dimmed to 2.44:1 (`b57cef6`).
 
 **Rule:** *a passing assertion is a claim about a field; a render is the only claim about the
 screen. A feature is not done until both exist.*
@@ -453,9 +593,31 @@ screen. A feature is not done until both exist.*
    undiagnosed hardware fault left. Commands: `docs/topic/build-and-toolchain.md`.
 2. Take a fresh `list_actors` roster of `L_ParkNight` after a save, or open
    `_staging/shots/park_scale100.png` and `park_D_sky.png` with your eyes.
-3. **Settle the navmesh contradiction** — §2.4's `on-mesh` vs `round4_nav_logpython.txt:168`
-   `0/44`. Nothing else in the AI lane should move until that is answered.
-4. ~~**Rename the 16 `GrandpaNight.*` tests.**~~ **DONE, and unnecessary** - the corrected command
+3. ~~**Settle the navmesh contradiction** — §2.4's `on-mesh` vs `round4_nav_logpython.txt:168`
+   `0/44`.~~ **SETTLED 2026-10-01, and not in the way it looked.** For the park: 441/441 on-mesh,
+   840/840 adjacency, `ISLANDS=1`. For **Home**: 418/441 on-mesh at z=0.0, with the old
+   `no-floor: 1681` traced to `query_extent=(0,0,0)`. **Tower is still `UNVERIFIED`** — the
+   recorded bake band disagrees with the ground floor and the live bake is unmeasured. §2.4.
+4. ✅ **DONE 2026-10-01, `2018c69`.** The anim thrash — `GNThreat.cpp:1537` read
+   `WanderMovingSeconds` in the off-delay arm, so the idle accumulator was written and read
+   nowhere and the gate ran at frame rate. **One token.** Backed by a public seam
+   `UpdateWanderAnimHysteresis(float,bool)` and 5 tests, and **proven load-bearing by
+   reverting the single token**: 159/7 on the shipped code, 161/5 on the fix, with exactly
+   `IdleAccumulatorDrivesTheOffDelay` and `WanderHysteresisDoesNotFlipPerFrame` flipping.
+   A test that cannot fail on the old code is not a test. `known-false-claims.md` §42.
+5. ⛔ **Make `Stalk` reachable, or say why not.** Every promotion is loudness-gated on a pawn
+   that has to move, and sprint is now reachable for **12.8 %** of the night, not 5.6 %
+   (`CHASE_1` 20 s + `CHASE_2` 26 s = 46 s of 360 — the 5.6 % figure predates `CHASE_2`
+   being given a duration). Until one live Stalk is observed, three of the five antagonist
+   states are C++-only. `known-false-claims.md` §43.
+6. ~~**Fix `.tools\audio\build_audio_sources.py`** before anyone regenerates `AUDIO_SOURCES.md`.~~
+   **DONE, 2026-10-01 ~13:06, by the audio lane.** `_VOXCPM2_LICENCE` now cites the HF card *and*
+   a revision hash, `_VOICE_PROV` asserts no CPML on the playback path, the archived pack is
+   `SUPERSEDED, does not ship`, and the script **refuses to overwrite** the file (`--check` /
+   `--force`). ⚠ **Residual, and it is the other half:** `--force` is **lossy** — it emits the
+   51-row skeleton and would delete the hand-authored corrections, the audibility section and the
+   addendum. **Prefer editing `AUDIO_SOURCES.md` by hand.** `known-false-claims.md` §32.
+7. ~~**Rename the 16 `GrandpaNight.*` tests.**~~ **DONE, and unnecessary** - the corrected command
    `GrandpaNight+NightWithGrandpa` selects both roots with no source edit, which is the better fix:
    a rename would have churned 16 test names to work around a missing `+`.
 
