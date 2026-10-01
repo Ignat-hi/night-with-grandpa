@@ -1,0 +1,27 @@
+{
+ "frame": 671,
+ "phase": "menu_stuck",
+ "editor_world": "L_ParkNight",
+ "pie_started": true,
+ "pie_api": "LevelEditorSubsystem.editor_play_simulate",
+ "menu_screen_before": null,
+ "menu_screen_after": null,
+ "world_paused_before": "unknown",
+ "world_paused_after": null,
+ "night_hours": null,
+ "shots": [],
+ "errors": [
+  "UGNMenuSystem unreachable from python",
+  "menu not dismissed"
+ ],
+ "notes": [
+  "_gn_menu: gw type=World",
+  "GameplayStatics.get_game_instance(gw) -> <Object '/Engine/Transient.UnrealEdEngine_0:GameInstance_0' (0x0000000200CB6400) Class 'GameInstance'>",
+  "SubsystemBlueprintLibrary not reflected",
+  "SystemLibrary.get_game_instance(gw) RAISED type object 'SystemLibrary' has no attribute 'get_game_instance'",
+  "_gn_menu: gw type=World",
+  "GameplayStatics.get_game_instance(gw) -> <Object '/Engine/Transient.UnrealEdEngine_0:GameInstance_0' (0x0000000200CB6400) Class 'GameInstance'>",
+  "SubsystemBlueprintLibrary not reflected",
+  "SystemLibrary.get_game_instance(gw) RAISED type object 'SystemLibrary' has no attribute 'get_game_instance'"
+ ]
+}
