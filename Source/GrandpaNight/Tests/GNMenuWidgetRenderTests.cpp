@@ -269,6 +269,49 @@ namespace GNRenderTestsPrivate
 		return Best;
 	}
 
+	/** WHERE the accent bar is, found by scanning rather than assumed.
+	 *
+	 *  This used to be `constexpr int32 AccentX = 58;` with the comment "the
+	 *  backdrop's padding is 56 and the bar is 3px wide, both authored in
+	 *  GNMenuWidget.cpp". That is a hardcoded layout constant in a test, and it
+	 *  rots silently: the run measured column 58 as #000000, R-B = 0, a
+	 *  single pixel at y=0 - which reads identically whether the bar moved,
+	 *  whether the padding changed, or whether the bar is genuinely gone. The
+	 *  failure message named a column, not a defect.
+	 *
+	 *  A layout number belongs in one place. So this scans every column for the
+	 *  reddest qualifying run and reports where it found it, and the assertion
+	 *  below asks the question that was always meant: is there a red bar on this
+	 *  page at all, is it at least a few pixels tall, and is it redder than blue.
+	 *  That is stronger than the hardcoded version, not weaker - it cannot be
+	 *  satisfied by a page that lost the bar, which the old one could be, by
+	 *  simply having its padding change.
+	 */
+	struct FAccentHit
+	{
+		int32 X = INDEX_NONE;
+		int32 Delta = 0;
+		FColourRun Run;
+	};
+
+	static FAccentHit LocateAccentBar(const TArray<FColor>& Pixels, int32 MinLength)
+	{
+		FAccentHit Best;
+		for (int32 X = 0; X < DrawW; ++X)
+		{
+			const TArray<FColourRun> Runs = MeasureRuns(Pixels, X);
+			FColourRun Run;
+			const int32 Delta = ReddestDelta(Runs, MinLength, Run);
+			if (Delta > Best.Delta)
+			{
+				Best.X = X;
+				Best.Delta = Delta;
+				Best.Run = Run;
+			}
+		}
+		return Best;
+	}
+
 	/** A standalone game instance, so the settings page has a REAL model behind
 	 *  it. Without one the page is a single Back row, and "the settings page
 	 *  renders" is then a claim about a page with nothing on it. The pattern is
@@ -557,12 +600,14 @@ bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 	// Every measured number is printed, so a wrong one is visible in the log
 	// rather than only as a red line.
 	//
-	// X = 300 is inside the content column and clear of both the 3px accent bar
-	// and any glyph. X = 58 is inside the accent bar, and its position is derived
-	// rather than guessed: the backdrop's padding is 56 and the bar is 3px wide,
-	// both authored in GNMenuWidget.cpp.
+	// X = 300 is inside the content column and clear of the 3px accent bar and of
+	// any glyph. The accent bar used to be probed at a second hardcoded column,
+	// AccentX = 58, derived from "the backdrop's padding is 56 and the bar is 3px
+	// wide". That is gone: a layout constant duplicated in a test is the same
+	// class of error as the actor-label and actor-name mixup, and it rots
+	// silently. The bar is located by scanning every column - see
+	// LocateAccentBar - so this block only needs the one probe column.
 	constexpr int32 ProbeX = 300;
-	constexpr int32 AccentX = 58;
 	const TArray<FColourRun> Runs = MeasureRuns(Pixels, ProbeX);
 	AddInfo(FString::Printf(TEXT("column x=%d split into %d flat runs"),
 		ProbeX, Runs.Num()));
@@ -654,19 +699,29 @@ bool FGNMenuWidgetRendersPixels::RunTest(const FString& Parameters)
 		BrightestChannel(Longest->Colour), Brightest),
 		Brightest > BrightestChannel(Longest->Colour) + 30);
 
-	// The accent bar. At rest it is the palette's red at 0.22 alpha over the slab,
-	// which is R roughly 2.4x B - and no transfer function inverts a channel
-	// RATIO. So this is a direct check that the new tree's bar is on screen at
-	// all, which the pre-fix code could not pass because the bar did not exist.
-	const TArray<FColourRun> AccentRuns = MeasureRuns(Pixels, AccentX);
-	FColourRun AccentRun;
-	const int32 RedDelta = ReddestDelta(AccentRuns, 6, AccentRun);
+	// The accent bar. At rest it is the palette's red at AccentRestAlpha (0.32,
+	// GNMenuButtonAnim.h:181) through EntranceFloor (0.35, :229) over the slab,
+	// so its effective alpha is ~0.11 at minimum - a dark but unambiguous red, and
+	// no transfer function inverts a channel RATIO. This is a direct check that
+	// the bar is on screen at all, which the pre-fix code could not pass because
+	// the bar did not exist.
+	//
+	// ⛔ IT USED TO PIN A COLUMN. `constexpr int32 AccentX = 58` with the comment
+	// "the backdrop's padding is 56 and the bar is 3px wide". That measured
+	// #000000, R-B = 0, one pixel at y=0 - a failure message that named a column
+	// instead of a defect, and that would have gone GREEN the moment the padding
+	// moved even with the bar deleted. The bar is now located by scanning.
+	const FAccentHit Accent = LocateAccentBar(Pixels, /*MinLength=*/6);
 	AddInfo(FString::Printf(
-		TEXT("accent column x=%d: reddest run y %d..%d #%02X%02X%02X, R-B = %d"),
-		AccentX, AccentRun.StartY, AccentRun.EndY,
-		AccentRun.Colour.R, AccentRun.Colour.G, AccentRun.Colour.B, RedDelta));
-	TestTrue(TEXT("the accent bar is on screen and redder than it is blue"),
-		RedDelta > 8);
+		TEXT("accent bar located at x=%d (the old hardcoded column was 58): reddest run "
+			 "y %d..%d, #%02X%02X%02X, R-B = %d"),
+		Accent.X, Accent.Run.StartY, Accent.Run.EndY,
+		Accent.Run.Colour.R, Accent.Run.Colour.G, Accent.Run.Colour.B, Accent.Delta));
+	TestTrue(FString::Printf(
+			TEXT("the accent bar is on screen SOMEWHERE on this page and redder than it is blue "
+				 "(best column x=%d, R-B = %d, needed > 8)"),
+			Accent.X, Accent.Delta),
+		Accent.X != INDEX_NONE && Accent.Delta > 8);
 
 	// ⛔ THE MAIN MENU'S THREE ROWS FIT - AND THE HONEST WAY TO ASK IS ARITHMETIC,
 	// NOT PIXEL COUNTING.

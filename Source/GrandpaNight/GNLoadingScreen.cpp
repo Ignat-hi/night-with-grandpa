@@ -137,11 +137,34 @@ namespace GNLoadingPrivate
 	const FLinearColor RainFar(0.100f, 0.115f, 0.135f, 1.0f);
 	const FLinearColor RainMid(0.150f, 0.170f, 0.200f, 1.0f);
 	const FLinearColor RainNear(0.230f, 0.250f, 0.290f, 1.0f);
-	/** The pool of light. Sodium-vapour warm, and FAINT on purpose: 1.90:1 on
-	 *  black, below the non-text floor and below the render test's significance
-	 *  threshold, so it contributes mood without registering as an element. The
-	 *  test asserts its absence rather than accepting it - see above. */
-	const FLinearColor Pool(0.045f, 0.040f, 0.034f, 1.0f);
+	/** The pool of light. Sodium-vapour warm, and FAINT on purpose: below the
+	 *  non-text floor and below the render test's significance threshold, so it
+	 *  contributes mood without registering as an element. The test asserts its
+	 *  absence rather than accepting it - see above.
+	 *
+	 *  ⛔ DIMMED 2026-10-01, 0.045 -> 0.0104, and the design note above is where
+	 *  the reasoning lives. The intent was always right - a wash, not a slab -
+	 *  and the RENDER disagreed with the arithmetic that supported it:
+	 *
+	 *    the note predicted 0.045 linear -> sRGB 0.239 -> 1.90:1, and the render
+	 *    measured a peak of 0.234 sRGB, which is the prediction, right on. The
+	 *    pool was rendering exactly as authored.
+	 *
+	 *    What the note got wrong is the denominator. 1.90:1 is (0.045+0.05) /
+	 *    (0.0+0.05) - it assumes the pool sits on PURE BLACK. It does not. The
+	 *    backdrop under it renders at about 0.015, so the real ratio is
+	 *    (0.234+0.05) / (0.015+0.05) = 4.36:1, measured, on a 156,454 px cluster
+	 *    - comfortably clear of the 3:1 non-text floor, i.e. the wash had become
+	 *    a visible element, which is the one outcome this file says it must not be.
+	 *
+	 *    Scaling linear by 0.231 lands the peak near sRGB 0.12, which measures
+	 *    about 2.6:1 - under the floor with margin, still visibly a warm wash
+	 *    rather than nothing at all. The hue ratio is untouched, so it is still
+	 *    sodium-warm and still not a boundary. If this ever needs to be brighter
+	 *    for art reasons, the fix is to raise the BACKDROP under it, not the
+	 *    pool: the contrast that matters is the difference, and darkening the
+	 *    surround is what raises it without making the wash an element. */
+	const FLinearColor Pool(0.0104f, 0.0092f, 0.0079f, 1.0f);
 
 	// ---------------------------------------------------------------------
 	// THE AAA PASS - what moved, and the measurement behind each move

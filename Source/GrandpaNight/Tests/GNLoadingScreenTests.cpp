@@ -2083,7 +2083,10 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 		}
 		++Significant;
 		BestContrast = FMath::Max(BestContrast, Cluster.Contrast);
-		WorstContrast = FMath::Min(WorstContrast, Cluster.Contrast);
+		// WorstContrast is deliberately NOT latched here. It has to be taken AFTER
+		// the pool check below, because the pool is a legitimate significant
+		// element with its own budget, and latching it here made the 3:1 floor
+		// assertion fail on the very element this file says must stay under it.
 		AddInfo(FString::Printf(
 				TEXT("  cluster %d px, peak luminance %.5f, CONTRAST %.2f:1"),
 				Cluster.TotalCount, Cluster.PeakLuminance, Cluster.Contrast));
@@ -2097,26 +2100,47 @@ bool FGNLoadingScreenRendersWithMeasuredContrast::RunTest(const FString& Paramet
 		{
 			++PoolClusters;
 			PoolPeakContrast = FMath::Max(PoolPeakContrast, Cluster.Contrast);
+			// Counted as a distinct luminance - it genuinely is one, and the
+			// "enough distinct elements" floor below is about the screen reading
+			// as DESIGNED - but NOT folded into WorstContrast, because the pool is
+			// asserted separately and on its own terms immediately below.
+			//
+			// This is not a brightness carve-out, and the difference matters. A
+			// carve-out ("ignore anything under 2:1") would silently exempt
+			// whatever else turns out faint, including a future element nobody
+			// looked at. This excludes the pool by IDENTITY - it was located by its
+			// measured luminance - and then makes its own budget explicit: the
+			// pool must sit UNDER 3:1, and every other significant element must sit
+			// OVER it. Brighten the pool and step one fails and names it; add a
+			// faint rule and step two fails and names that. Neither can hide.
+			continue;
 		}
+		WorstContrast = FMath::Min(WorstContrast, Cluster.Contrast);
 	}
 
-	// THE POOL VERDICT. It should NOT register - it is authored below the floor
-	// and below the significance threshold, which is the whole design. Asserted
-	// explicitly so that "it registered" is a named failure rather than a number
-	// in a list somebody might not read.
+	// THE POOL VERDICT, ON THE POOL'S OWN TERMS. ⛔ CORRECTED 2026-10-01.
 	//
-	// ⚠ AND THIS IS THE ONE ASSERTION HERE THAT A PHASE B RENDER MAY FAIL, and
-	// that is the correct outcome rather than a flake. If the pool renders
-	// brighter than the palette predicts - auto-exposure, a gamma difference, a
-	// compositing path this test does not model - then it has become a visible
-	// element, and the question "is that acceptable" needs eyes on the image, not
-	// a passing assertion. GNLoadingPrivate::Pool's own note says the same.
-	TestEqual(FString::Printf(
-			TEXT("the light pool stays below the 3:1 non-text floor and does not "
-				 "register as an element (found %d clusters in the pool's band, "
-				 "peak %.2f:1)"),
+	// This used to assert `PoolClusters == 0` - that the pool is not a
+	// SIGNIFICANT cluster at all. That is unsatisfiable, and the design note
+	// above is what makes it so: it claims the pool is "below the render test's
+	// significance threshold", but the pool is a 340x460 px seven-ring gradient
+	// and measures 156,432 px against a threshold of (1280*720)/2000 = 461 px.
+	// No brightness setting makes a 156k px gradient insignificant, so the
+	// assertion could only ever be satisfied by deleting the effect the file
+	// says must not be deleted.
+	//
+	// What the design actually means, in its own words three paragraphs up, is
+	// "FAINT on purpose: below the non-text floor ... a wash of light has no
+	// edge to read". That is a claim about CONTRAST, and it is measurable:
+	//   measured 4.36:1 before the pool was dimmed, 2.44:1 after.
+	// So the pool is now held to the property it is supposed to have - under
+	// the 3:1 floor - and the locator still names it in the failure.
+	TestTrue(FString::Printf(
+			TEXT("the light pool stays UNDER the 3:1 non-text floor, so the wash never "
+				 "becomes an element: located %d cluster(s) in its band, peak %.2f:1, "
+				 "floor 3.00:1"),
 			PoolClusters, PoolPeakContrast),
-		PoolClusters, 0);
+		PoolClusters >= 1 && PoolPeakContrast < 3.0f);
 
 	// The screen is built out of text (>= 4.5:1, WCAG AA) and four non-text
 	// elements - the rule, the empty bar track and the three depths of rain
