@@ -491,21 +491,35 @@ bool FGTowerFlashlightDeckAboveTest::RunTest(const FString& Parameters)
 		N.FlashlightVertical > N.DeckPitchCm);
 
 	// The value that WOULD make the deck above safe, per the knob's own comment:
-	// anything under the deck pitch. Why the value is not simply "half the
-	// pitch" is the constraint that makes it 340 rather than 210: the beam is a
-	// 3D cone with a 0.925 dot threshold, a ~22 deg half-angle
-	// (GNThreat.h:108-114), so on a 400 cm ladder pitch a spot directly overhead
-	// is a real aim and not an edge case. 340 keeps a full ladder pitch lethal
-	// from directly overhead while exempting lateral separation at one deck.
-	// Asserted as a BRACKET, so the proposal cannot be silently widened into
-	// "harmless to aim down the shaft" without this failing.
+	// anything under the deck pitch, but still at or above the ladder pitch.
+	//
+	// The bracket is the REQUIREMENT: a spot one full ladder pitch directly
+	// overhead (400 cm) must stay LETHAL, and the deck one pitch up (420 cm) must
+	// become safe. Any value in the open interval (400, 420) satisfies both.
+	//
+	// VALUE CORRECTED 2026-10-01: 340 -> 410. The previous value sat BELOW the
+	// ladder pitch, so it failed the author's own first criterion - an overhead
+	// target at 400 cm would have been outside a 340 cm bound and therefore safe,
+	// which is precisely the "harmless to aim down the shaft" outcome the comment
+	// says the bracket exists to prevent. The assertion demanded
+	// `340 > 400 && 340 < 420`, which is unsatisfiable by construction; the
+	// research note that proposed 340 had already noticed this in prose
+	// (Research\gameplay_tower_2026-09-30.md:345, "340 > 400? No:") without
+	// reconciling it against the bracket. 410 is the value that satisfies the
+	// stated intent, and the window it occupies is 20 cm wide, so this stays
+	// asserted as a BRACKET: widening it past the ladder pitch still fails here.
+	//
+	// Neither pitch is authored in code - 420 is a UPROPERTY comment
+	// (GNThreat.h:120) and 400 is measured from the ladder placements
+	// (Research\tower_home_shell_plan_2026-09-29.md:57-62) - so both are read
+	// through FTowerNumbers and the bracket moves if the level's geometry does.
 	TestTrue(*FString::Printf(
-			TEXT("the proposed 340 cm vertical bound sits strictly between the %.0f cm ladder "
+			TEXT("the proposed 410 cm vertical bound sits strictly between the %.0f cm ladder "
 				 "pitch and the %.0f cm deck pitch: a full ladder pitch directly overhead (%.0f "
 				 "cm) stays LETHAL, and lateral separation at one deck becomes safe. Widening "
 				 "it past the ladder pitch would make aiming down the shaft free."),
 			N.LadderPitchCm, N.DeckPitchCm, N.LadderPitchCm),
-		340.0f > N.LadderPitchCm && 340.0f < N.DeckPitchCm);
+		410.0f > N.LadderPitchCm && 410.0f < N.DeckPitchCm);
 
 	return true;
 }

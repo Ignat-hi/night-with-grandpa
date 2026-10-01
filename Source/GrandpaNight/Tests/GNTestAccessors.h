@@ -72,6 +72,31 @@ struct FGNGameModeTestAccessor
 	{
 		GameMode.Tick(DeltaSeconds);
 	}
+
+	/** Latch the player character the way BeginPlay does.
+	 *
+	 *  WHY THIS EXISTS. AGrandpaNightGameMode::BeginPlay resolves its pawn with
+	 *  UGameplayStatics::GetPlayerCharacter(this, 0) (GrandpaNightGameMode.cpp:233),
+	 *  which resolves through GetFirstLocalPlayerController. Measured 2026-10-01:
+	 *  on a synthesized UWorld::CreateWorld(EWorldType::Game) a real
+	 *  ULocalPlayer with a possessed pawn does NOT satisfy it - the latch came
+	 *  back null, so every contract downstream of it skipped. The alternative
+	 *  route, UGameInstance::CreateLocalPlayer, is not merely failing, it trips
+	 *  ensureMsgf(IsDedicatedServerInstance()) at GameInstance.cpp:856 and turns
+	 *  a documented skip into a counted Result={Fail}.
+	 *
+	 *  So the headless route is a dead end in both directions, and the contract
+	 *  has to be arranged here instead. That is the test's own stated
+	 *  preference (2) - "add a test-only setter to Tests/GNTestAccessors.h and
+	 *  re-run" - and it turns an UNEXERCISED contract into an exercised one,
+	 *  which suppressing the ensure would not have done.
+	 *
+	 *  It writes the same member BeginPlay writes, so the state under test is the
+	 *  shipping state and not a parallel one. */
+	static void SetPlayerCharacter(AGrandpaNightGameMode& GameMode, AGNCharacter* const InPlayer)
+	{
+		GameMode.PlayerCharacter = InPlayer;
+	}
 };
 
 #endif // WITH_DEV_AUTOMATION_TESTS

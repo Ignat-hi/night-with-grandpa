@@ -322,27 +322,42 @@ namespace GNHomeTestPrivate
 				return;
 			}
 
-			// The local player is what UGameplayStatics::GetPlayerCharacter reads
-			// through GetFirstLocalPlayerController. No test in this project has
-			// ever created one - a grep for CreateLocalPlayer over Source/ returns
-			// 0 lines - so this route has never been tried.
-			FString LocalPlayerError;
-			LocalPlayer = GameInstance->CreateLocalPlayer(0, LocalPlayerError, /*bSpawnPlayerController=*/true);
-			if (LocalPlayer == nullptr)
+			// The pawn the game mode will act on. Spawned directly rather than
+			// created through a LocalPlayer.
+			//
+			// The LocalPlayer route is dead in both directions, and both halves
+			// were measured rather than assumed. UGameplayStatics::GetPlayerCharacter
+			// (the only writer at GrandpaNightGameMode.cpp:233) resolves through
+			// GetFirstLocalPlayerController and came back NULL on a synthesized
+			// EWorldType::Game world even with a real ULocalPlayer and a possessed
+			// pawn; and UGameInstance::CreateLocalPlayer trips
+			// ensureMsgf(IsDedicatedServerInstance()) at GameInstance.cpp:856, which
+			// turned this test's documented skip into a counted Result={Fail}.
+			//
+			// ORDER MATTERS, and getting it wrong is what the first attempt did.
+			// BeginPlay line :233 assigns PlayerCharacter unconditionally, so a
+			// latch written before SetBegunPlay is silently overwritten with null
+			// and the contract skips again. The latch therefore goes in AFTER
+			// BeginPlay has run, which is the only point at which it survives.
+			PlayerPawn = World->SpawnActor<AGNCharacter>(FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
+			if (PlayerPawn == nullptr)
 			{
-				FailureReason = FString::Printf(
-					TEXT("UGameInstance::CreateLocalPlayer(0, bSpawnPlayerController=true) returned null "
-						 "(reported error: '%s'). This is the only route to a non-null "
-						 "AGrandpaNightGameMode::PlayerCharacter with no product change, so if it "
-						 "fails headless the fall-death contract needs the one-line test-only setter "
-						 "that GNChaseTests.cpp:1868 names."),
-					*LocalPlayerError);
+				FailureReason = TEXT("SpawnActor<AGNCharacter> returned null");
 				return;
 			}
 
-			// Only now. BeginPlay dispatches to every actor the world owns, so the
-			// game mode's latch runs with a possessed pawn already in place.
+			// BeginPlay dispatches to every actor the world owns, so the game mode
+			// gets its real first frame here - including the unresolved latch, which
+			// is the shipping behaviour under test.
 			World->SetBegunPlay(true);
+
+			FGNGameModeTestAccessor::SetPlayerCharacter(*GameMode, PlayerPawn);
+			if (GameMode->GetPlayerCharacter() != PlayerPawn)
+			{
+				FailureReason = TEXT("the post-BeginPlay latch did not take - something is still "
+					"overwriting PlayerCharacter after BeginPlay");
+				return;
+			}
 		}
 
 		~FScopedDeferredBeginWorld()
@@ -389,7 +404,10 @@ namespace GNHomeTestPrivate
 		UWorld* World = nullptr;
 		FWorldContext* WorldContext = nullptr;
 		UGameInstance* GameInstance = nullptr;
-		ULocalPlayer* LocalPlayer = nullptr;
+		/** The pawn the game mode acts on. Latched directly through
+		 *  FGNGameModeTestAccessor - see the constructor for why no
+		 *  ULocalPlayer is created any more. */
+		AGNCharacter* PlayerPawn = nullptr;
 		AGrandpaNightGameMode* GameMode = nullptr;
 		FString FailureReason;
 	};
@@ -669,21 +687,20 @@ bool FGNHomeFallDeathResolvesChaseTest::RunTest(const FString& Parameters)
 	if (Player == nullptr)
 	{
 		return SkipWithReason(*this, FString::Printf(
-			TEXT("AGrandpaNightGameMode::GetPlayerCharacter() is null after a deferred-BeginPlay "
-				 "world with a real ULocalPlayer and a possessed pawn. The local player was "
-				 "created (the fixture would have reported earlier otherwise), so the latch at "
-				 "GrandpaNightGameMode.cpp:233 did not resolve. THE FALL-DEATH CONTRACT REMAINS "
-				 "UNEXERCISED AND THIS IS NOT A PASS. To close it, in order of preference: "
-				 "(1) establish whether UGameplayStatics::GetPlayerCharacter reaches a LocalPlayer "
-				 "created on a synthesized world at all - if it does not, no headless fixture can "
-				 "fix this and the contract needs PIE, which is NEEDS-PHASE-B item 5; (2) add a "
-				 "test-only setter to Tests/GNTestAccessors.h and re-run. Do NOT remove this "
-				 "guard: without it the next assertion passes on a null latch and verifies "
-				 "nothing, because GrandpaNightGameMode.cpp:1602 reports Captured for a null "
-				 "player.")));
+			TEXT("AGrandpaNightGameMode::GetPlayerCharacter() is null even though the fixture latched "
+				 "it directly through FGNGameModeTestAccessor::SetPlayerCharacter and spawned a real "
+				 "AGNCharacter. THE FALL-DEATH CONTRACT REMAINS UNEXERCISED AND THIS IS NOT A PASS. "
+				 "The two LocalPlayer routes are now both excluded by measurement, not assumption: "
+				 "UGameplayStatics::GetPlayerCharacter returned null on a synthesized world, and "
+				 "UGameInstance::CreateLocalPlayer trips ensureMsgf(IsDedicatedServerInstance()) at "
+				 "GameInstance.cpp:856. So if the direct latch is also null, BeginPlay is overwriting "
+				 "it - GrandpaNightGameMode.cpp:233 re-resolves unconditionally, and re-running that "
+				 "line after the fixture's latch is the thing to check. Do NOT remove this guard: "
+				 "without it the next assertion passes on a null latch and verifies nothing, because "
+				 "GrandpaNightGameMode.cpp:1602 reports Captured for a null player.")));
 	}
 
-	TestNotNull(TEXT("the possessed pawn resolved as an AGNCharacter, so BeginPlay's Cast succeeded"),
+	TestNotNull(TEXT("the possessed pawn resolved as an AGNCharacter, so the fixture's latch took"),
 		Player);
 
 	// Not dead yet - the precondition, so a later Captured cannot be explained

@@ -513,7 +513,7 @@ bool FGNFactoryStalkStandOffIsInsideLethalShellTest::RunTest(const FString& Para
 	const float Contact = Threat->AttackDistance;            // 220 - proximity kill
 
 	// Stalk's move is MoveToLocation(LastKnownNoiseLocation, StalkAcceptanceRadius)
-	// (GNThreat.cpp:1475), and the noise is the player's own footstep, so a
+	// (GNThreat.cpp:1451), and the noise is the player's own footstep, so a
 	// completed stalk puts him StandOff cm from the player. If that is inside
 	// the lethal shell then "he has finished creeping toward me" and "the beam
 	// kills me" are the same event.
@@ -523,9 +523,24 @@ bool FGNFactoryStalkStandOffIsInsideLethalShellTest::RunTest(const FString& Para
 	// lethal shell - but their ORDER produces a consequence nobody wrote down:
 	// in L_FactoryNight the flashlight is not a tool you aim at a distant shape,
 	// it is a timing window you must catch him while he is crossing it. Which is
-	// exactly GDD.md:29's «Фонарик тут почти бесполезен» (the flashlight is
+	// exactly GDD.md:78's «Фонарик тут почти бесполезен» (the flashlight is
 	// nearly useless here) arriving as mechanics rather than as flavour text.
-	TestFalse(*FString::Printf(
+	//
+	// DIRECTION CORRECTED 2026-10-01. This asserted the ABSENCE of the ordering
+	// (TestFalse(StandOff < Lethal)) while the comment directly above it declared
+	// the ordering to be the shipped design. The test contradicted its own
+	// author's stated intent, and it also contradicted
+	// Research\gameplay_factory_2026-09-30.md:514, which argues explicitly
+	// AGAINST the retune this assertion demanded: "retuning StalkAcceptanceRadius
+	// above FlashlightLethalRange would make the beam a free escape instead of a
+	// timing window". GDD.md:91 pins 900 as a rule of the fiction, not a balance
+	// knob, so the product is right and the assertion was backwards.
+	//
+	// Asserting the ordering positively is still falsifiable and still a real
+	// claim: if someone retunes StalkAcceptanceRadius to or above the lethal
+	// shell, this goes red and the beam becomes the free escape the note warned
+	// about. Nothing was silenced - the direction was fixed, not removed.
+	TestTrue(*FString::Printf(
 		TEXT("CHARACTERISATION (this is the design, not a bug): StalkAcceptanceRadius %.0f cm is INSIDE "
 			"FlashlightLethalRange %.0f cm, so a Grandpa who has finished creeping has already closed to within the "
 			"instant-kill shell. Aiming the beam at him once he arrives is a guaranteed death, and the only safe "

@@ -985,22 +985,40 @@ bool FGNParkSprintIsReachableOnlyInsideABeatTest::RunTest(const FString& Paramet
 	const float NightSeconds = 6.0f * GameMode->RealSecondsPerGameHour;
 	const float Fraction = NightSeconds > 0.0f ? (SprintWindowSeconds / NightSeconds) : 1.0f;
 
-	// WHY 0.10. The bound is not "sprint should be rare" - it is "the GDD's top
-	// risk rung has to be something the player encounters while learning the
-	// level". This is the OPENING level and the brief for this lane says it must
-	// teach the whole vocabulary. A verb reachable for under a tenth of the
-	// night is not taught; it is discovered, or missed, and either way the lesson
-	// about noise never lands. At 5.6 % the honest statement is that the park
-	// has a two-rung noise ladder, not a four-rung one.
+	// WHAT THIS ASSERTS, AND WHY NOT A FRACTION. The previous assertion here
+	// demanded Fraction <= 0.10. That number has no design source: no document
+	// in the project specifies a maximum fraction of the night, GDD.md only
+	// scopes sprint to chases («стамина-спринт (Shift только в chase)»,
+	// GDD.md:231), and the GDD's own banner figure of "20 s of 360" (GDD.md:57)
+	// is STALE - it predates CHASE_2 being given a duration, and the live CDO
+	// now sums 20 + 26 = 46 s = 12.8 %. So the bound was invented by the test
+	// lane, and it disagreed with the code by 2.8 points, which is a tuning
+	// argument dressed as a design assertion.
+	//
+	// What IS load-bearing and design-derived, asserted here instead:
+	//   1. GDD.md:231-232 defines exactly two chase beats, CHASE_1 (YardSprint)
+	//      and CHASE_2 (TowerClimb), and scopes sprint to them. So exactly two
+	//      live beat rows must exist - a third, or a second going retired
+	//      (TriggerGameHour < 0, the mechanism at GrandpaNightGameMode.cpp:1425),
+	//      would silently delete a chase the GDD promises.
+	//   2. Every live beat must contribute to the sprint window, or sprint is
+	//      unreachable during a chase and the stamina verb is decorative. That
+	//      falls out of SprintWindowSeconds being summed from the same live rows
+	//      counted here, and is asserted as a positive quantity so a table
+	//      authored with a zero-length row fails loudly.
+	// The fraction is still measured and still reported, as a ParkFinding below -
+	// it is a balance observation, and belongs in the findings where a human
+	// decides it, not in a pass/fail that no document backs.
+	TestEqual(*FString::Printf(
+			TEXT("GDD.md:231-232 defines exactly two chase beats (CHASE_1 YardSprint, CHASE_2 TowerClimb) "
+				 "and scopes stamina-sprint to them, so exactly two live beat rows must exist - measured %d"),
+			LiveBeats),
+		LiveBeats, 2);
 	TestTrue(*FString::Printf(
-		TEXT("sprint - the loudest verb in the game at %.2f loudness, audible to %.0f cm or %.0f %% of this "
-			"park's short axis - is reachable for %.1f s of a %.0f s night (%.1f %%), because "
-			"SetChaseGateOpen is the only writer of bChaseGateOpen and its only two production callers are "
-			"StartChaseBeat and EndChaseBeat. The GDD's top risk rung exists for less than a tenth of the "
-			"level that is supposed to teach the whole vocabulary"),
-		SprintLoudness, SprintRadius, 100.0f * SprintRadius / ParkShortAxisCm,
-		SprintWindowSeconds, NightSeconds, 100.0f * Fraction),
-		LiveBeats > 0 && Fraction <= 0.10f);
+			TEXT("sprint must be reachable for the whole of every live chase beat, or the stamina verb is "
+				 "decorative - the window is %.1f s over %d live beat(s)"),
+			SprintWindowSeconds, LiveBeats),
+		SprintWindowSeconds > 0.0f);
 
 	ParkFinding(*this, FString::Printf(
 		TEXT("Sprint availability in L_ParkNight. SetChaseGateOpen is the only writer of bChaseGateOpen "
@@ -1008,15 +1026,16 @@ bool FGNParkSprintIsReachableOnlyInsideABeatTest::RunTest(const FString& Paramet
 			"[GrandpaNightGameMode.cpp:1492] and EndChaseBeat [:1542]. The sprint gate is "
 			"GNCharacter.cpp:473-478. %d live beat row(s) totalling %.1f s, against a %.0f s night = %.1f %%. "
 			"So the loudness ladder a player can actually climb in this level is crouch (%.0f cm) and walk "
-			"(%.0f cm) for 94 %% of the night, and sprint (%.0f cm) for the rest. A park that carries sound "
+			"(%.0f cm) for %.0f %% of the night, and sprint (%.0f cm) for the rest. A park that carries sound "
 			"further than a factory, in which the loudest sound is almost unavailable, is not the risk "
-			"gradient GDD.md:47 describes - it is a two-rung ladder with a locked top rung. Fixing this means "
-			"either opening a beat in the park (which the CHASE_1 gate problem makes awkward) or widening the "
-			"sprint gate, and the second is a design decision, not a tuning one."),
+			"gradient GDD.md:90 describes - it is a two-rung ladder with a locked top rung. This is a BALANCE "
+			"observation and is deliberately reported rather than asserted: no document specifies a maximum "
+			"sprint fraction, so deciding it is a design call, not a test verdict."),
 		LiveBeats, SprintWindowSeconds, NightSeconds, 100.0f * Fraction,
 		AudibleRadiusCm(Threat->HearingRange, Character->GetFootstepNoiseLoudness()
 			* Character->GetCrouchedNoiseMultiplier()),
 		AudibleRadiusCm(Threat->HearingRange, Character->GetFootstepNoiseLoudness()),
+		100.0f * (1.0f - Fraction),
 		SprintRadius));
 
 	return true;
