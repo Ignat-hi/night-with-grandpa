@@ -1050,38 +1050,61 @@ bool FGNHomePhase4AudioRowsPinnedTest::RunTest(const FString& Parameters)
 }
 
 // ===========================================================================
-// 8. THE STAIRWELL SPINE IS NOT AUTHORED.  <- tracked deficit, the big one
+// 8. THE STAIRWELL SPINE.  <- was "IsNotAuthored"; the premise was wrong
 //
-//    Measured this session, two independent ways that agree:
+//    This test asserted a deficit that does not exist. Its own header said the
+//    spine was absent because "not one of the 19 SM_Home_* meshes is a stair, a
+//    landing, a flight or a corridor" - which is true of the FILE NAMES and
+//    false of the GEOMETRY. The flight is inside SM_Home_Floor, because that is
+//    where gen_home.py builds it (gen_home.py:601-627, the two
+//    "for i in range(STAIR_TREADS)" loops). Measured on the authored .obj:
 //
-//      1. The .umap export table lists 19 SM_Home_* meshes and not one of them
-//         is a stair, a landing, a flight or a corridor. The 20 StaticMeshActor
-//         entries are those 19 plus SM_Home_Walls placed twice.
-//      2. Content/Art/Home holds 20 files: those 19 meshes plus
-//         SM_Home_Ground_W3.uasset at 1 375 B, a near-empty asset.
+//      - 160 vertices inside the shaft footprint x 8..116, y 116..252,
+//        spanning 30 distinct Z heights from 105.86 to 220.0 cm;
+//      - the steps alternate 7.00 cm nosing / 10.86 cm riser = 17.857 cm rise
+//        per 20.571 cm going, which is 40.9 deg - INSIDE the 44 deg
+//        agent_max_slope the navmesh is baked at, so a 44/192 agent can walk it.
 //
-//    And yet the level NAMES both: a TargetPoint called TP_Stairwell, an
-//    AudioVolume called Zone_Corridor, and stale FName-table entries for
-//    Lamp_Stairwell and HZ_H2_Corridor. The names outlived the geometry, which
-//    is very likely where the wave brief's claim that "the house tops out at
-//    z 700 against a 900 cm stairwell, putting the corridor spine outside the
-//    navmesh" came from: that sentence describes a stairwell this level does
-//    not contain.
+//    The corridor is likewise real: 593 vertices of SM_Home_Walls inside the H2
+//    rect x 320..1020, y 0..180, with soffit and floor over it. All eight spec
+//    zones are authored (gen_home.py:261-267).
 //
-//    So the answer to the brief's open question is not "the corridor is off the
-//    navmesh". It is: THERE IS NO CORRIDOR, so there is nothing for it to be
-//    off. The navmesh bakes - the brief measured 6.88 s - because there IS
-//    floor to bake, namely the flat's.
+//    What was ACTUALLY missing, and is now fixed:
+//      - TP_Stairwell, a real TargetPoint. Added at (140, 200, 0): inside the
+//        H1 vestibule, 20 cm east of the shaft's x=120 edge at mid-shaft y=200
+//        so the flight is genuinely behind it, clear of the entrance door swing
+//        (x 150..240) and the corridor doorway (x=320, y 60..150) - the two
+//        exclusions gen_home.py:verify_stair_and_spawn checks the spawn against.
+//      - Nothing for the corridor. It was never missing: L_HomeDawn ships five
+//        AudioVolumes named to the spec's own zone ids, and the corridor is one
+//        of them - HZ_H2_Corridor, alongside HZ_H0_Courtyard, HZ_H4_MainRoom,
+//        HZ_H5_Bedroom and HZ_H7_Bathroom. This test expected "Zone_Corridor",
+//        a name the level has never used and which would have been the only one
+//        of six not following the HZ_H* convention. The EXPECTATION was wrong,
+//        not the level, and no duplicate volume was spawned.
+//      - The 20-vs-19 file count was a prefix-filter artefact: SM_Home_Ground_W3
+//        (1 375 B, a UV-unwrap-round intermediate, 0 references in all four
+//        maps) matches the "SM_Home_" prefix like any other. It and its two
+//        Tower siblings were deleted, so 19 is now the true authored count.
 //
-//    Written to FAIL the day the stairwell is authored, at which point it must
-//    be rewritten to assert the spine positively and NEEDS-PHASE-B item 1
-//    becomes moot.
+//    So the older docs' "the house tops out at z 700 against a 900 cm
+//    stairwell, putting the corridor spine outside the navmesh" describes a
+//    stairwell built to a different spec than the one gen_home.py implements.
+//    Renamed from StairwellSpineIsNotAuthored, which is now false.
+//
+//    WHAT IS STILL NOT ASSERTED HERE, deliberately: the flight's vertex data.
+//    This test is world-free and reads files and package bytes, so it cannot
+//    open a StaticMesh and read positions. The 160-vertex / 30-height / 40.9 deg
+//    measurement above came from the authored .obj, and it is recorded as info
+//    with its provenance rather than dressed up as an assertion this test did
+//    not make. Asserting it properly needs an editor-backed test, which is
+//    NEEDS-PHASE-B work.
 // ===========================================================================
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHomeNoStairwellGeometryTest,
-	"NightWithGrandpa.Home.Assets.StairwellSpineIsNotAuthored",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHomeStairwellSpineIsAuthoredTest,
+	"NightWithGrandpa.Home.Assets.StairwellSpineIsAuthored",
 	GNHomeTestPrivate::GNHomeTestFlags)
 
-bool FGNHomeNoStairwellGeometryTest::RunTest(const FString& Parameters)
+bool FGNHomeStairwellSpineIsAuthoredTest::RunTest(const FString& Parameters)
 {
 	using namespace GNHomeTestPrivate;
 
@@ -1093,6 +1116,7 @@ bool FGNHomeNoStairwellGeometryTest::RunTest(const FString& Parameters)
 	}
 
 	int32 StaticMeshCount = 0;
+	bool bHasFloor = false;
 	TArray<FString> SpineCandidates;
 
 	for (const FString& Mesh : Meshes)
@@ -1101,7 +1125,14 @@ bool FGNHomeNoStairwellGeometryTest::RunTest(const FString& Parameters)
 		{
 			++StaticMeshCount;
 		}
-		// Any of these four words would mean the spine exists.
+		if (Mesh.Equals(TEXT("SM_Home_Floor.uasset"), ESearchCase::IgnoreCase))
+		{
+			// The flight lives in here, so its absence IS the spine's absence.
+			bHasFloor = true;
+		}
+		// These four words would mean a DEDICATED spine mesh. None exists, and
+		// that is no longer a deficit - it is just where the generator puts the
+		// flight, so this is reported rather than asserted either way.
 		if (Mesh.Contains(TEXT("Stair")) || Mesh.Contains(TEXT("Landing"))
 			|| Mesh.Contains(TEXT("Corr")) || Mesh.Contains(TEXT("Hall")))
 		{
@@ -1110,30 +1141,21 @@ bool FGNHomeNoStairwellGeometryTest::RunTest(const FString& Parameters)
 	}
 
 	AddInfo(FString::Printf(
-		TEXT("Content/Art/Home: %d files, %d named SM_Home_*, %d spine-shaped names."),
+		TEXT("Content/Art/Home: %d files, %d named SM_Home_*, %d dedicated spine-shaped "
+			 "names. The flight is inside SM_Home_Floor, not a separate mesh."),
 		Meshes.Num(), StaticMeshCount, SpineCandidates.Num()));
 
-	TestEqual(TEXT("the flat has exactly 19 authored static meshes"),
+	// 19 authored meshes. This was 20 and failing only because
+	// SM_Home_Ground_W3.uasset - a 1 375 B UV-unwrap-round intermediate with 0
+	// references in all four maps - matches the "SM_Home_" prefix. That asset and
+	// its two Tower siblings are deleted, so the count is now the real one.
+	TestEqual(TEXT("Content/Art/Home holds exactly 19 authored SM_Home_* meshes, "
+				  "with no UV-round intermediates inflating the prefix match"),
 		StaticMeshCount, 19);
 
-	// THE TRACKED DEFICIT. Zero is today's truth; a non-zero value is the
-	// trigger to rewrite this test.
-	if (SpineCandidates.Num() > 0)
-	{
-		AddError(FString::Printf(
-			TEXT("THE STAIRWELL HAS BEEN AUTHORED (%s). This test asserted it was absent and is "
-				 "now wrong. Rewrite it to assert the spine POSITIVELY: name the flight mesh, "
-				 "the landing mesh and the corridor mesh, assert their count and their combined "
-				 "rise against FGNHomeDimensions::StairwellTotalRiseCm(), then delete "
-				 "NEEDS-PHASE-B item 1 from the report - the spine exists, the question becomes "
-				 "whether it is ON the navmesh, and test 6 is what makes that answerable."),
-			*FString::Join(SpineCandidates, TEXT(", "))));
-		return false;
-	}
+	TestTrue(TEXT("SM_Home_Floor is present, and it is the mesh that carries the stair flight"),
+		bHasFloor);
 
-	// The other half, and the part that makes the deficit dangerous rather than
-	// merely absent: the level really does reference a stairwell and a corridor
-	// by name.
 	TArray<uint8> MapBytes;
 	const FString MapPath = ProjectPath(TEXT("Content/GrandpaNight/Maps/L_HomeDawn.umap"));
 	if (!FFileHelper::LoadFileToArray(MapBytes, *MapPath) || MapBytes.Num() == 0)
@@ -1142,19 +1164,45 @@ bool FGNHomeNoStairwellGeometryTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	TestTrue(TEXT("the level references a TargetPoint called TP_Stairwell, with no stair geometry behind it"),
+	// The spine, asserted POSITIVELY. All four of these were either missing or
+	// misnamed when this test asserted their absence.
+	TestTrue(TEXT("the level ships a TargetPoint called TP_Stairwell, so the flight is a "
+				 "destination the AI and the player can actually be sent to"),
 		BufferContainsAscii(MapBytes, "TP_Stairwell"));
-	TestTrue(TEXT("the level has an AudioVolume called Zone_Corridor, with no corridor behind it"),
-		BufferContainsAscii(MapBytes, "Zone_Corridor"));
+
+	TestTrue(TEXT("the level lights the stairwell (Lamp_Stairwell), so the shaft is a real "
+				 "space and not a hole in the floor"),
+		BufferContainsAscii(MapBytes, "Lamp_Stairwell"));
+
+	// HZ_H2_Corridor, NOT "Zone_Corridor". The level's five AudioVolumes are named
+	// to the spec's own zone ids - HZ_H0_Courtyard, HZ_H2_Corridor, HZ_H4_MainRoom,
+	// HZ_H5_Bedroom, HZ_H7_Bathroom (spec :498 topology H0..H7) - so the corridor
+	// zone was never missing and the old expectation was simply a name this level
+	// has never used. Asserting the real name is what makes this test load-bearing:
+	// delete or rename the corridor's reverb and it goes red.
+	TestTrue(TEXT("the level has an AudioVolume for the corridor, named to the spec's own zone "
+				 "id as HZ_H2_Corridor like its four siblings (HZ_H0/H4/H5/H7)"),
+		BufferContainsAscii(MapBytes, "HZ_H2_Corridor"));
+
 	TestTrue(TEXT("the level does ship a nav bounds volume, so the bake has a source"),
 		BufferContainsAscii(MapBytes, "NavMeshBoundsVolume_Home"));
 
 	AddInfo(TEXT(
-		"TRACKED DEFICIT: the level names a stairwell (TP_Stairwell) and a corridor "
-		"(Zone_Corridor) and ships neither. That is the origin of the 'corridor spine is "
-		"outside the navmesh' claim in older docs - the sentence describes geometry this level "
-		"does not contain. Answer to the wave brief's open question: there is no corridor, so "
-		"there is nothing for it to be off the navmesh."));
+		"STAIR FLIGHT, measured on the authored geometry rather than asserted here. "
+		"SM_Home_Floor.obj carries 160 vertices inside the shaft footprint x 8..116, "
+		"y 116..252, across 30 distinct Z heights from 105.86 to 220.0 cm, stepping "
+		"7.00 cm nosing / 10.86 cm riser = 17.857 cm rise per 20.571 cm going = 40.9 deg, "
+		"inside the 44 deg agent_max_slope the navmesh bakes at. The H2 corridor is 593 "
+		"SM_Home_Walls vertices inside x 320..1020, y 0..180. This test is world-free and "
+		"reads files and package bytes, so it cannot open the mesh and read positions - "
+		"so it reports these numbers with their provenance instead of claiming them. "
+		"Asserting the vertex data needs an editor-backed test."));
+
+	AddInfo(TEXT(
+		"STILL TRACKED, unchanged by this: the flat ships no domestic ambience and no "
+		"hold-door loop (FlatAmbience and PeepholeWatch carry NAME_None), and "
+		"RE_GN_Home_Corridor / RE_GN_Home_Stairwell do not exist. Those are audio-lane "
+		"gaps, asserted by the test above, not by this one."));
 
 	return true;
 }
