@@ -1,0 +1,38 @@
+{
+ "notes": [
+  "editor_world=L_HomeDawn map=L_HomeDawn",
+  "playerstarts_before=[[\"PlayerStart_0\", 700.0, 400.0, 0.0]]",
+  "tested=1681 histogram={\"no-floor\": 1681} accepted=0 surfaces=0",
+  "playerstarts_after=[[\"PlayerStart_0\", 700.0, 400.0, 0.0]]",
+  "save_asset(/Game/GrandpaNight/Maps/L_HomeDawn) -> True",
+  "restored park (NOT saved)"
+ ],
+ "package": "/Game/GrandpaNight/Maps/L_HomeDawn",
+ "editor_world_name": "L_HomeDawn",
+ "map_name_assert": "L_HomeDawn",
+ "playerstarts_before": [
+  [
+   "PlayerStart_0",
+   700.0,
+   400.0,
+   0.0
+  ]
+ ],
+ "points_tested": 1681,
+ "reject_histogram": {
+  "no-floor": 1681
+ },
+ "accepted": 0,
+ "surfaces_found": 0,
+ "surfaces_sample": [],
+ "error": "NO POINT PASSED - nothing placed. Home's meshes present no upward-facing walkable surface in the probed area.",
+ "playerstarts_after": [
+  [
+   "PlayerStart_0",
+   700.0,
+   400.0,
+   0.0
+  ]
+ ],
+ "saved": true
+}

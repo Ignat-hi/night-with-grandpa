@@ -1,0 +1,253 @@
+{
+ "notes": [
+  "editor_world=L_HomeDawn map=L_HomeDawn",
+  "static mesh actors: 19",
+  "QUERY1: 0/5 probes hit []",
+  "QUERY2: 0/5 probes hit []",
+  "object channels at pawn: {}",
+  "restored park (NOT saved)"
+ ],
+ "package": "/Game/GrandpaNight/Maps/L_HomeDawn",
+ "pawn_xy": [
+  -94.0,
+  -10.0
+ ],
+ "editor_world_name": "L_HomeDawn",
+ "map_name_assert": "L_HomeDawn",
+ "meshes": [
+  {
+   "actor": "StaticMeshActor_1",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_2",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_3",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_4",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_5",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_6",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_7",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_8",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_9",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_10",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_11",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_12",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_13",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_14",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_15",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_16",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.NO_COLLISION: 0>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_17",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.NO_COLLISION: 0>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_0",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  },
+  {
+   "actor": "StaticMeshActor_19",
+   "loc": [
+    400.0,
+    0.0,
+    -14.0
+   ],
+   "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+   "collision_profile": "BlockAll",
+   "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+   "error": "'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'"
+  }
+ ],
+ "per_trace_channel": {
+  "TRACE_TYPE_QUERY1": [],
+  "TRACE_TYPE_QUERY2": []
+ },
+ "per_object_channel_at_pawn": {},
+ "best_channel": null
+}

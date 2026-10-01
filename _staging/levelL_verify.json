@@ -1,0 +1,133 @@
+{
+ "maps": {
+  "L_ParkNight": {
+   "package": "/Game/GrandpaNight/Maps/L_ParkNight",
+   "umap_bytes_on_disk": 666675,
+   "editor_world_name": "L_ParkNight",
+   "map_name_assert": "L_ParkNight",
+   "total_actors": 314,
+   "playerstarts": [
+    [
+     "PlayerStart_0",
+     2100.0,
+     -2100.0,
+     200.0
+    ],
+    [
+     "PlayerStart_1",
+     -2500.0,
+     4400.0,
+     124.0
+    ]
+   ],
+   "NavMeshBoundsVolume": [
+    "NavMeshBoundsVolume_0"
+   ],
+   "RecastNavMesh": [
+    "RecastNavMesh-Default"
+   ],
+   "BP_Threat_C": [
+    "BP_Threat_C_0"
+   ],
+   "StaticMeshActor": 289,
+   "protected_ok": true
+  },
+  "L_FactoryNight": {
+   "package": "/Game/GrandpaNight/Maps/L_FactoryNight",
+   "umap_bytes_on_disk": 445803,
+   "editor_world_name": "L_FactoryNight",
+   "map_name_assert": "L_FactoryNight",
+   "total_actors": 227,
+   "playerstarts": [
+    [
+     "PlayerStart_0",
+     2100.0,
+     -2100.0,
+     200.0
+    ],
+    [
+     "PlayerStart_1",
+     5600.0,
+     -5600.0,
+     200.0
+    ]
+   ],
+   "NavMeshBoundsVolume": [
+    "NavMeshBoundsVolume_0"
+   ],
+   "RecastNavMesh": [
+    "RecastNavMesh-Default"
+   ],
+   "BP_Threat_C": [
+    "BP_Threat_C_0"
+   ],
+   "StaticMeshActor": 196,
+   "protected_ok": true
+  },
+  "L_TowerNight": {
+   "package": "/Game/GrandpaNight/Maps/L_TowerNight",
+   "umap_bytes_on_disk": 219482,
+   "editor_world_name": "L_TowerNight",
+   "map_name_assert": "L_TowerNight",
+   "total_actors": 108,
+   "playerstarts": [
+    [
+     "PlayerStart_0",
+     300.0,
+     350.0,
+     0.0
+    ],
+    [
+     "PlayerStart_1",
+     0.0,
+     400.0,
+     90.0
+    ]
+   ],
+   "NavMeshBoundsVolume": [
+    "NavMeshBoundsVolume_0"
+   ],
+   "RecastNavMesh": [
+    "RecastNavMesh-Default"
+   ],
+   "BP_Threat_C": [
+    "BP_Threat_C_0"
+   ],
+   "StaticMeshActor": 77,
+   "protected_ok": true
+  },
+  "L_HomeDawn": {
+   "package": "/Game/GrandpaNight/Maps/L_HomeDawn",
+   "umap_bytes_on_disk": 145245,
+   "editor_world_name": "L_HomeDawn",
+   "map_name_assert": "L_HomeDawn",
+   "total_actors": 49,
+   "playerstarts": [
+    [
+     "PlayerStart_0",
+     700.0,
+     400.0,
+     0.0
+    ]
+   ],
+   "NavMeshBoundsVolume": [
+    "NavMeshBoundsVolume_0"
+   ],
+   "RecastNavMesh": [
+    "RecastNavMesh-Default"
+   ],
+   "BP_Threat_C": [
+    "BP_Threat_C_0"
+   ],
+   "StaticMeshActor": 19,
+   "protected_ok": true
+  }
+ },
+ "notes": [
+  "L_ParkNight      actors=314  PS=2 Vol=1 Nav=1 Threat=1 staticmesh=289 ok=True",
+  "L_FactoryNight   actors=227  PS=2 Vol=1 Nav=1 Threat=1 staticmesh=196 ok=True",
+  "L_TowerNight     actors=108  PS=2 Vol=1 Nav=1 Threat=1 staticmesh=77 ok=True",
+  "L_HomeDawn       actors=49   PS=1 Vol=1 Nav=1 Threat=1 staticmesh=19 ok=True",
+  "left open: park (NOT saved)"
+ ]
+}

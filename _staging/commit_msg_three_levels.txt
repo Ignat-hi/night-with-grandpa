@@ -1,0 +1,100 @@
+Three levels tested with a pawn. Tower needed a start it already appeared to have; Home has no floor at all.
+
+Each level was opened via LevelEditorSubsystem.load_level and ASSERTED three ways
+before measuring - get_current_level(), the engine's own LogPlayLevel copy line,
+and a literal World->GetMapName() printed by GNNightAutoplayTick. No number here
+is inherited from a brief.
+
+FACTORY - pawn spawns, no fix needed
+
+  PIE: Created PIE world ... to /Game/.../UEDPIE_0_L_FactoryNight
+  chase start beat=CHASE_1_YardSprint elapsed=60.0s player=(5600,-5600,89)
+  Win, trigger=dawn_timer outcome=Survived, elapsed_s=360.000
+  Zero FindPlayerStart or SpawnDefaultPawnAtTransform warnings.
+
+TOWER - it HAD a PlayerStart_0 and the GameMode REJECTED IT
+
+  FindPlayerStart: PATHS NOT DEFINED or NO PLAYERSTART with positive rating
+  SpawnDefaultPawnAtTransform: Couldn't spawn Pawn of type GNCharacter
+
+Existence is not evidence; only the behavioural test counts. Placed one at
+(0,400,90), justified from Tower's own measured geometry rather than taste: floor
+z=0 at that point, uniform with three neighbours (x=0,y=200 / x=-200,y=400 /
+x=200,y=400 all 0.0); at least 400 cm from both grid props (the y=-200 cluster at
+z=111.5, and (0,0) at z=148.4); 400 cm from the climb anchor TargetPoint_0
+(0,250,0). The z=90 lift puts the APlayerStart capsule (r40/h88) spanning z=2..178,
+clear of the z=0 slab and 92 cm under the deck at z=270 - headroom 270 is at
+least the 164 cm capsule. The acceptance test requires impact_normal.z > 0.9,
+which is precisely what forbids the project's old floor_normal_z=-0.68
+under-geometry failure. Persisted 217,507 -> 219,482 B, re-read from disk as PS=2.
+  Win, elapsed_s=360.005. player=(0,554,62).
+
+HOME - a pawn exists, and it is the engine's FALLBACK spawn
+
+  FindPlayerStart: PATHS NOT DEFINED or NO PLAYERSTART with positive rating
+  chase start beat=CHASE_1_YardSprint elapsed=60.0s player=(-94,-10,80)
+
+The authored PlayerStart_0 at (700,400,0) was rejected, and (-94,-10,80) is where
+the engine puts a pawn when it has no start to use.
+
+AND HOME HAS NO FLOOR
+
+  tested=1681 histogram={"no-floor": 1681} accepted=0 surfaces=0
+
+across plus/minus 40 m with complex traces, then a follow-up sweeping all 6 trace
+channels and all 6 object channels at the pawn's real location: zero hits. Yet 17
+of its 19 meshes DECLARE BlockAll / QUERY_AND_PHYSICS / ECC_WORLD_STATIC - the
+components are configured but the static meshes carry no collision data.
+
+That is ONE root cause explaining TWO symptoms: why Home's navmesh never bakes and
+why its PlayerStart is rejected. There is no walkable geometry from which to
+justify a start, and placing one at an invented coordinate is fabrication. Home
+cannot be made playable by a PlayerStart alone; its meshes need collision, which is
+an art-lane change. I placed NOTHING in Home and that is the honest result - the
+same shape as its asset pass, which correctly left the .umap byte-identical.
+
+A MEASUREMENT TRAP THAT WOULD HAVE COST A LEVEL
+===============================================
+
+find_actors(name=...) filters on LABEL, not actor name. It returned
+"PlayerStart count0" for Tower - a level that demonstrably has two. Trusting it
+would have "confirmed" a missing PlayerStart on a level that has one, and led to
+a redundant or misplaced placement. I caught it only because an empty-name census
+contradicted it. Every count in this report comes from the full census.
+
+TWO HONESTY NOTES ON THE CHASES
+===============================
+
+The beat table is clock-driven, so EVERY level fires the same two rows -
+CHASE_2_TowerClimb appearing in the factory is not a tower-specific beat. And all
+four chases ended LosesHim within 2-14 s because each PlayerStart sits 33-139 m
+from BP_Threat_C_0's spawn, so the lose-gate (4500cm/3.0s, 3000cm/2.0s) trips
+before contact. They resolved legitimately, but none was ever a real encounter.
+
+REGRESSION HELD EXACTLY
+=======================
+
+Found 161, 156 Success, 5 Fail, 0 without a verdict, 0 started-but-uncompleted -
+the same named five. EXIT CODE -1 is UE's expected non-zero exit BECAUSE tests
+failed, not an abort. BP_Threat byte-identical, mtime 09/30 11:39:56.
+NavMeshBoundsVolume_0 / RecastNavMesh-Default / BP_Threat_C_0 present in all four
+maps, re-read from disk. WanderRadius still 1800 at GNThreat.h:42; I never edited
+Source or Config.
+
+CAPTURES
+========
+
+Saved/shots/tower_base_a.png and tower_base_b.png, both from the EDITOR world (axis
+widget and selection outline visible), which is the documented limit, so neither
+can evidence PIE. Supportable: the tower shell renders; its surfaces show UE's
+DEFAULT CHECKERBOARD material, consistent with no authored PBR on those meshes; a
+recessed doorway with a red-lit interior; long cast shadows. SCALE UNVERIFIED - no
+known-size reference is in frame, so the project scale-acceptance step cannot be
+satisfied from these.
+
+STILL BLOCKED-ON-INPUT
+======================
+
+Stalk/Charge: every observed threatState=Wander, all six chases ran with him in
+Wander. Anim Idle<->Walk thrash not probed - no per-tick access. Home's night
+outcome and mesh bounds UNVERIFIED.

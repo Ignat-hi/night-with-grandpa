@@ -1,0 +1,249 @@
+{
+ "maps": {
+  "/Game/GrandpaNight/Maps/L_TowerNight": {
+   "package": "/Game/GrandpaNight/Maps/L_TowerNight",
+   "editor_world_name": "L_TowerNight",
+   "map_name_assert": "L_TowerNight",
+   "census_before": {
+    "PlayerStart": [
+     "PlayerStart_0"
+    ],
+    "NavMeshBoundsVolume": 1,
+    "RecastNavMesh": 1,
+    "ANavData": 0,
+    "Threat": 1,
+    "StaticMeshActor": 77,
+    "total": 107
+   },
+   "playerstarts_before": [
+    {
+     "name": "PlayerStart_0",
+     "loc": [
+      300.0,
+      350.0,
+      0.0
+     ]
+    }
+   ],
+   "will_place": true,
+   "scan_accepted_count": 0,
+   "scan_rejected_sample": [
+    {
+     "x": -1600,
+     "y": -1600,
+     "floor_hit": false,
+     "floor_z": null,
+     "normal_z": null,
+     "reject": [
+      "no-floor"
+     ]
+    },
+    {
+     "x": -1600,
+     "y": -1400,
+     "floor_hit": false,
+     "floor_z": null,
+     "normal_z": null,
+     "reject": [
+      "no-floor"
+     ]
+    },
+    {
+     "x": -1600,
+     "y": -1200,
+     "floor_hit": false,
+     "floor_z": null,
+     "normal_z": null,
+     "reject": [
+      "no-floor"
+     ]
+    },
+    {
+     "x": -1600,
+     "y": -1000,
+     "floor_hit": false,
+     "floor_z": null,
+     "normal_z": null,
+     "reject": [
+      "no-floor"
+     ]
+    },
+    {
+     "x": -1600,
+     "y": -800,
+     "floor_hit": false,
+     "floor_z": null,
+     "normal_z": null,
+     "reject": [
+      "no-floor"
+     ]
+    },
+    {
+     "x": -1600,
+     "y": -600,
+     "floor_hit": false,
+     "floor_z": null,
+     "normal_z": null,
+     "reject": [
+      "no-floor"
+     ]
+    }
+   ],
+   "error": "no grid point passed the acceptance test; NOTHING WAS PLACED (see scan_rejected_sample)",
+   "census_after": {
+    "PlayerStart": [
+     "PlayerStart_0"
+    ],
+    "NavMeshBoundsVolume": 1,
+    "RecastNavMesh": 1,
+    "ANavData": 0,
+    "Threat": 1,
+    "StaticMeshActor": 77,
+    "total": 107
+   },
+   "playerstarts_after": [
+    {
+     "name": "PlayerStart_0",
+     "loc": [
+      300.0,
+      350.0,
+      0.0
+     ]
+    }
+   ],
+   "saved": false,
+   "saved_as": null
+  },
+  "/Game/GrandpaNight/Maps/L_HomeDawn": {
+   "package": "/Game/GrandpaNight/Maps/L_HomeDawn",
+   "editor_world_name": "L_HomeDawn",
+   "map_name_assert": "L_HomeDawn",
+   "census_before": {
+    "PlayerStart": [
+     "PlayerStart_0"
+    ],
+    "NavMeshBoundsVolume": 1,
+    "RecastNavMesh": 1,
+    "ANavData": 0,
+    "Threat": 1,
+    "StaticMeshActor": 19,
+    "total": 49
+   },
+   "playerstarts_before": [
+    {
+     "name": "PlayerStart_0",
+     "loc": [
+      700.0,
+      400.0,
+      0.0
+     ]
+    }
+   ],
+   "will_place": true,
+   "scan_accepted_count": 0,
+   "scan_rejected_sample": [
+    {
+     "x": -1600,
+     "y": -1600,
+     "floor_hit": false,
+     "floor_z": null,
+     "normal_z": null,
+     "reject": [
+      "no-floor"
+     ]
+    },
+    {
+     "x": -1600,
+     "y": -1400,
+     "floor_hit": false,
+     "floor_z": null,
+     "normal_z": null,
+     "reject": [
+      "no-floor"
+     ]
+    },
+    {
+     "x": -1600,
+     "y": -1200,
+     "floor_hit": false,
+     "floor_z": null,
+     "normal_z": null,
+     "reject": [
+      "no-floor"
+     ]
+    },
+    {
+     "x": -1600,
+     "y": -1000,
+     "floor_hit": false,
+     "floor_z": null,
+     "normal_z": null,
+     "reject": [
+      "no-floor"
+     ]
+    },
+    {
+     "x": -1600,
+     "y": -800,
+     "floor_hit": false,
+     "floor_z": null,
+     "normal_z": null,
+     "reject": [
+      "no-floor"
+     ]
+    },
+    {
+     "x": -1600,
+     "y": -600,
+     "floor_hit": false,
+     "floor_z": null,
+     "normal_z": null,
+     "reject": [
+      "no-floor"
+     ]
+    }
+   ],
+   "error": "no grid point passed the acceptance test; NOTHING WAS PLACED (see scan_rejected_sample)",
+   "census_after": {
+    "PlayerStart": [
+     "PlayerStart_0"
+    ],
+    "NavMeshBoundsVolume": 1,
+    "RecastNavMesh": 1,
+    "ANavData": 0,
+    "Threat": 1,
+    "StaticMeshActor": 19,
+    "total": 49
+   },
+   "playerstarts_after": [
+    {
+     "name": "PlayerStart_0",
+     "loc": [
+      700.0,
+      400.0,
+      0.0
+     ]
+    }
+   ],
+   "saved": false,
+   "saved_as": null
+  }
+ },
+ "notes": [
+  "=== /Game/GrandpaNight/Maps/L_TowerNight editor_world=L_TowerNight map=L_TowerNight",
+  "/Game/GrandpaNight/Maps/L_TowerNight census_before={\"PlayerStart\": [\"PlayerStart_0\"], \"NavMeshBoundsVolume\": 1, \"RecastNavMesh\": 1, \"ANavData\": 0, \"Threat\": 1, \"StaticMeshActor\": 77, \"total\": 107}",
+  "scan: 289 points checked, 0 accepted",
+  "NO SAFE POINT for /Game/GrandpaNight/Maps/L_TowerNight - nothing placed",
+  "/Game/GrandpaNight/Maps/L_TowerNight playerstarts_after=[{\"name\": \"PlayerStart_0\", \"loc\": [300.0, 350.0, 0.0]}]",
+  "save_level(/Game/GrandpaNight/Maps/L_TowerNight.L_TowerNight) RAISED type object 'EditorLoadingAndSavingUtils' has no attribute 'save_level'",
+  "save_level(/Game/GrandpaNight/Maps/L_TowerNight) RAISED type object 'EditorLoadingAndSavingUtils' has no attribute 'save_level'",
+  "=== /Game/GrandpaNight/Maps/L_HomeDawn editor_world=L_HomeDawn map=L_HomeDawn",
+  "/Game/GrandpaNight/Maps/L_HomeDawn census_before={\"PlayerStart\": [\"PlayerStart_0\"], \"NavMeshBoundsVolume\": 1, \"RecastNavMesh\": 1, \"ANavData\": 0, \"Threat\": 1, \"StaticMeshActor\": 19, \"total\": 49}",
+  "scan: 289 points checked, 0 accepted",
+  "NO SAFE POINT for /Game/GrandpaNight/Maps/L_HomeDawn - nothing placed",
+  "/Game/GrandpaNight/Maps/L_HomeDawn playerstarts_after=[{\"name\": \"PlayerStart_0\", \"loc\": [700.0, 400.0, 0.0]}]",
+  "save_level(/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn) RAISED type object 'EditorLoadingAndSavingUtils' has no attribute 'save_level'",
+  "save_level(/Game/GrandpaNight/Maps/L_HomeDawn) RAISED type object 'EditorLoadingAndSavingUtils' has no attribute 'save_level'",
+  "restored editor world=L_ParkNight"
+ ]
+}

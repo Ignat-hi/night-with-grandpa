@@ -1,0 +1,4 @@
+=== stopping any editor ===
+restore guard armed
+=== launch -> E:\GNight\Saved\Logs\runR_tower.log ===
+MCP serving (HTTP 200)

@@ -1,0 +1,8 @@
+=== stopping any editor ===
+=== pre-arm RestoreEnabled=false ===
+armed (file existed)
+=== launch ===
+launched; log -> E:\GNight\Saved\Logs\runM_levels.log
+MCP serving (HTTP 200)
+=== boot log head ===
+log lines: 0

@@ -1,0 +1,7 @@
+=== stopping any editor ===
+restore guard armed
+exec arg: -ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit"
+=== launch ===
+  t=33607s lines=5185 editor_alive=0
+editor exited
+done

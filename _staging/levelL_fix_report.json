@@ -1,0 +1,150 @@
+{
+ "maps": {
+  "/Game/GrandpaNight/Maps/L_TowerNight": {
+   "package": "/Game/GrandpaNight/Maps/L_TowerNight",
+   "editor_world_name": "L_TowerNight",
+   "map_name_assert": "L_TowerNight",
+   "census_before": {
+    "PlayerStart": [
+     "PlayerStart_0"
+    ],
+    "NavMeshBoundsVolume": 1,
+    "RecastNavMesh": 1,
+    "BP_Threat_C": 1,
+    "StaticMeshActor": 77,
+    "PointLight": 8,
+    "total": 107
+   },
+   "placed_location": [
+    0.0,
+    400.0,
+    90.0
+   ],
+   "census_after": {
+    "PlayerStart": [
+     "PlayerStart_0",
+     "PlayerStart_1"
+    ],
+    "NavMeshBoundsVolume": 1,
+    "RecastNavMesh": 1,
+    "BP_Threat_C": 1,
+    "StaticMeshActor": 77,
+    "PointLight": 8,
+    "total": 108
+   },
+   "saved": true,
+   "saved_via": "EditorAssetSubsystem.save_asset"
+  },
+  "/Game/GrandpaNight/Maps/L_HomeDawn": {
+   "package": "/Game/GrandpaNight/Maps/L_HomeDawn",
+   "editor_world_name": "L_HomeDawn",
+   "map_name_assert": "L_HomeDawn",
+   "census_before": {
+    "PlayerStart": [
+     "PlayerStart_0"
+    ],
+    "NavMeshBoundsVolume": 1,
+    "RecastNavMesh": 1,
+    "BP_Threat_C": 1,
+    "StaticMeshActor": 19,
+    "PointLight": 8,
+    "total": 49
+   },
+   "home_probe_histogram": {
+    "no-floor": 195
+   },
+   "home_accepted": 0,
+   "error": "Home: no point passed; nothing placed",
+   "census_after": {
+    "PlayerStart": [
+     "PlayerStart_0"
+    ],
+    "NavMeshBoundsVolume": 1,
+    "RecastNavMesh": 1,
+    "BP_Threat_C": 1,
+    "StaticMeshActor": 19,
+    "PointLight": 8,
+    "total": 49
+   },
+   "saved": true,
+   "saved_via": "EditorAssetSubsystem.save_asset"
+  }
+ },
+ "notes": [
+  "save api discovery: {\"EditorLoadingAndSavingUtils\": [\"fully_load_assets\", \"fully_load_packages\", \"load_map\", \"load_map_with_dialog\", \"reload_packages\", \"save_current_level\", \"save_dirty_packages\", \"save_dirty_packages_with_dialog\", \"save_map\", \"save_packages\", \"save_packages_with_dialog\", \"unload_packages\"], \"EditorLevelUtils\": [\"acquire_editor_element_handle\", \"add_level_to_world\", \"add_level_to_world_with_transform\", \"call_method\", \"cast\", \"create_new_streaming_level\", \"get_class\", \"get_default_object\", \"get_editor_property\", \"get_fname\", \"get_full_name\", \"get_levels\", \"get_name\", \"get_outer\", \"get_outermost\", \"get_package\", \"get_path_name\", \"get_typed_outer\", \"get_world\", \"is_editor_property_overridden\", \"is_package_external\", \"make_level_current\", \"modify\", \"move_actors_to_level\", \"move_selected_actors_to_level\", \"remove_level_from_world\", \"rename\", \"reset_editor_property\", \"set_editor_properties\", \"set",
+  "=== /Game/GrandpaNight/Maps/L_TowerNight editor_world=L_TowerNight map=L_TowerNight",
+  "/Game/GrandpaNight/Maps/L_TowerNight census_before={\"PlayerStart\": [\"PlayerStart_0\"], \"NavMeshBoundsVolume\": 1, \"RecastNavMesh\": 1, \"BP_Threat_C\": 1, \"StaticMeshActor\": 77, \"PointLight\": 8, \"total\": 107}",
+  "PLACED PlayerStart_1 at (0, 400, 90)",
+  "/Game/GrandpaNight/Maps/L_TowerNight census_after={\"PlayerStart\": [\"PlayerStart_0\", \"PlayerStart_1\"], \"NavMeshBoundsVolume\": 1, \"RecastNavMesh\": 1, \"BP_Threat_C\": 1, \"StaticMeshActor\": 77, \"PointLight\": 8, \"total\": 108}",
+  "save via EditorAssetSubsystem.save_asset(/Game/GrandpaNight/Maps/L_TowerNight) -> True",
+  "=== /Game/GrandpaNight/Maps/L_HomeDawn editor_world=L_HomeDawn map=L_HomeDawn",
+  "/Game/GrandpaNight/Maps/L_HomeDawn census_before={\"PlayerStart\": [\"PlayerStart_0\"], \"NavMeshBoundsVolume\": 1, \"RecastNavMesh\": 1, \"BP_Threat_C\": 1, \"StaticMeshActor\": 19, \"PointLight\": 8, \"total\": 49}",
+  "/Game/GrandpaNight/Maps/L_HomeDawn probe histogram={\"no-floor\": 195} accepted=0",
+  "/Game/GrandpaNight/Maps/L_HomeDawn census_after={\"PlayerStart\": [\"PlayerStart_0\"], \"NavMeshBoundsVolume\": 1, \"RecastNavMesh\": 1, \"BP_Threat_C\": 1, \"StaticMeshActor\": 19, \"PointLight\": 8, \"total\": 49}",
+  "save via EditorAssetSubsystem.save_asset(/Game/GrandpaNight/Maps/L_HomeDawn) -> True",
+  "restored editor world=L_ParkNight (NOT saved)"
+ ],
+ "save_api": {
+  "EditorLoadingAndSavingUtils": [
+   "fully_load_assets",
+   "fully_load_packages",
+   "load_map",
+   "load_map_with_dialog",
+   "reload_packages",
+   "save_current_level",
+   "save_dirty_packages",
+   "save_dirty_packages_with_dialog",
+   "save_map",
+   "save_packages",
+   "save_packages_with_dialog",
+   "unload_packages"
+  ],
+  "EditorLevelUtils": [
+   "acquire_editor_element_handle",
+   "add_level_to_world",
+   "add_level_to_world_with_transform",
+   "call_method",
+   "cast",
+   "create_new_streaming_level",
+   "get_class",
+   "get_default_object",
+   "get_editor_property",
+   "get_fname",
+   "get_full_name",
+   "get_levels",
+   "get_name",
+   "get_outer",
+   "get_outermost",
+   "get_package",
+   "get_path_name",
+   "get_typed_outer",
+   "get_world",
+   "is_editor_property_overridden",
+   "is_package_external",
+   "make_level_current",
+   "modify",
+   "move_actors_to_level",
+   "move_selected_actors_to_level",
+   "remove_level_from_world",
+   "rename",
+   "reset_editor_property",
+   "set_editor_properties",
+   "set_editor_property",
+   "set_level_visibility",
+   "set_levels_visibility",
+   "static_class"
+  ],
+  "EditorAssetSubsystem": [
+   "save_asset",
+   "save_directory",
+   "save_loaded_asset",
+   "save_loaded_assets"
+  ],
+  "EditorAssetLibrary": [
+   "save_asset",
+   "save_directory",
+   "save_loaded_asset",
+   "save_loaded_assets"
+  ]
+ }
+}
