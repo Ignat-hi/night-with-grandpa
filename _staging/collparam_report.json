@@ -1,0 +1,232 @@
+{
+ "materials": {
+  "/Game/Art/AC_Concrete002/M_Concrete002": {
+   "collection_node_count": 0,
+   "collection_parameter_nodes": [],
+   "expression_count": 12,
+   "loaded": true,
+   "texture_samples": [
+    "MaterialExpressionTextureSample",
+    "MaterialExpressionTextureSample",
+    "MaterialExpressionTextureSample",
+    "MaterialExpressionTextureSample",
+    "MaterialExpressionTextureSample",
+    "MaterialExpressionTextureSample"
+   ]
+  },
+  "/Game/Art/AC_Concrete002/M_Concrete002_Ground": {
+   "collection_node_count": 0,
+   "collection_parameter_nodes": [],
+   "expression_count": 6,
+   "loaded": true,
+   "texture_samples": [
+    "MaterialExpressionTextureSample",
+    "MaterialExpressionTextureSample",
+    "MaterialExpressionTextureSample",
+    "MaterialExpressionTextureSample"
+   ]
+  },
+  "/Game/Art/LevelMats/M_Home_Ceiling": {
+   "collection_node_count": 1,
+   "collection_parameter_nodes": [
+    {
+     "material_expression_editor_x": "-1300",
+     "material_expression_editor_y": "838"
+    }
+   ],
+   "expression_count": 22,
+   "loaded": true,
+   "texture_samples": [
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D"
+   ]
+  },
+  "/Game/Art/LevelMats/M_Home_Courtyard": {
+   "collection_node_count": 1,
+   "collection_parameter_nodes": [
+    {
+     "material_expression_editor_x": "-1300",
+     "material_expression_editor_y": "662"
+    }
+   ],
+   "expression_count": 23,
+   "loaded": true,
+   "texture_samples": [
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D"
+   ]
+  },
+  "/Game/Art/LevelMats/M_Home_Floor": {
+   "collection_node_count": 1,
+   "collection_parameter_nodes": [
+    {
+     "material_expression_editor_x": "-1300",
+     "material_expression_editor_y": "662"
+    }
+   ],
+   "expression_count": 23,
+   "loaded": true,
+   "texture_samples": [
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D"
+   ]
+  },
+  "/Game/Art/LevelMats/M_Home_Metal": {
+   "collection_node_count": 1,
+   "collection_parameter_nodes": [
+    {
+     "material_expression_editor_x": "-1300",
+     "material_expression_editor_y": "662"
+    }
+   ],
+   "expression_count": 21,
+   "loaded": true,
+   "texture_samples": [
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D"
+   ]
+  },
+  "/Game/Art/LevelMats/M_Home_Roof": {
+   "collection_node_count": 1,
+   "collection_parameter_nodes": [
+    {
+     "material_expression_editor_x": "-1300",
+     "material_expression_editor_y": "838"
+    }
+   ],
+   "expression_count": 29,
+   "loaded": true,
+   "texture_samples": [
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D"
+   ]
+  },
+  "/Game/Art/LevelMats/M_Home_Walls": {
+   "collection_node_count": 1,
+   "collection_parameter_nodes": [
+    {
+     "material_expression_editor_x": "-1300",
+     "material_expression_editor_y": "662"
+    }
+   ],
+   "expression_count": 20,
+   "loaded": true,
+   "texture_samples": [
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D"
+   ]
+  },
+  "/Game/Art/LevelMats/M_Home_Well": {
+   "collection_node_count": 1,
+   "collection_parameter_nodes": [
+    {
+     "material_expression_editor_x": "-1300",
+     "material_expression_editor_y": "662"
+    }
+   ],
+   "expression_count": 23,
+   "loaded": true,
+   "texture_samples": [
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D"
+   ]
+  },
+  "/Game/Art/LevelMats/M_Home_Wood": {
+   "collection_node_count": 1,
+   "collection_parameter_nodes": [
+    {
+     "material_expression_editor_x": "-1300",
+     "material_expression_editor_y": "838"
+    }
+   ],
+   "expression_count": 25,
+   "loaded": true,
+   "texture_samples": [
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D"
+   ]
+  },
+  "/Game/Art/LevelMats/M_Tower_Concrete": {
+   "collection_node_count": 1,
+   "collection_parameter_nodes": [
+    {
+     "material_expression_editor_x": "-1300",
+     "material_expression_editor_y": "662"
+    }
+   ],
+   "expression_count": 23,
+   "loaded": true,
+   "texture_samples": [
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D"
+   ]
+  },
+  "/Game/Art/LevelMats/M_Tower_Metal": {
+   "collection_node_count": 1,
+   "collection_parameter_nodes": [
+    {
+     "material_expression_editor_x": "-1300",
+     "material_expression_editor_y": "662"
+    }
+   ],
+   "expression_count": 21,
+   "loaded": true,
+   "texture_samples": [
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D",
+    "MaterialExpressionTextureSampleParameter2D"
+   ]
+  },
+  "/Game/Art/Park/M_Park_Bark": {
+   "collection_node_count": 0,
+   "collection_parameter_nodes": [],
+   "expression_count": 8,
+   "loaded": true
+  },
+  "/Game/Art/Park/M_Park_Conifer": {
+   "collection_node_count": 0,
+   "collection_parameter_nodes": [],
+   "expression_count": 8,
+   "loaded": true
+  },
+  "/Game/Art/Park/M_Park_Shrub": {
+   "collection_node_count": 0,
+   "collection_parameter_nodes": [],
+   "expression_count": 8,
+   "loaded": true
+  }
+ },
+ "mpc": {
+  "class": "MaterialParameterCollection",
+  "loaded": true,
+  "scalar_parameters": [
+   {
+    "default_value": "0.75",
+    "parameter_name": "Wetness"
+   }
+  ],
+  "vector_parameters": [
+   {
+    "default_value": "<Struct 'LinearColor' (0x000000021C602BDC) {r: 0.060000, g: 0.055000, b: 0.045000, a: 1.000000}>",
+    "parameter_name": "WetTint"
+   }
+  ]
+ }
+}
