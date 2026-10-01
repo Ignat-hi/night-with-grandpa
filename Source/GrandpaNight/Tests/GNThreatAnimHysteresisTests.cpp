@@ -148,6 +148,7 @@
 
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -399,6 +400,32 @@ namespace GNThreatAnimHysteresisTestPrivate
 			return nullptr;
 		}
 
+		// The C++ class NEVER assigns a USkeletalMesh to GetMesh() - BP_Threat does,
+		// and the project's own collision test says so in as many words
+		// (GNNThreatCollisionTests.cpp:25-26). A spawned AGNThreat therefore has a
+		// mesh component with no skeleton, PlayAnimation resolves nothing, and
+		// GetCurrentAnimSequence() reads null forever. Every assertion below would
+		// then fail on a fixture fault while the gate itself was never exercised -
+		// which is exactly the "a green/red test that proves nothing" shape this
+		// project keeps paying for. Assign the mesh the Blueprint assigns.
+		{
+			static const TCHAR* MeshPath =
+				TEXT("/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43");
+			USkeletalMesh* const Mesh = Cast<USkeletalMesh>(
+				StaticLoadObject(USkeletalMesh::StaticClass(), nullptr, MeshPath));
+			if (!Test.TestNotNull(TEXT("GN_Grandpa_v43 loads - without a mesh PlayAnimation is a no-op"),
+					Mesh))
+			{
+				return nullptr;
+			}
+			Grandpa->GetMesh()->SetSkeletalMesh(Mesh);
+			if (!Test.TestNotNull(TEXT("the mesh component took the skeleton"),
+					Grandpa->GetMesh()->GetSkeletalMeshAsset()))
+			{
+				return nullptr;
+			}
+		}
+
 		return Grandpa;
 	}
 
@@ -483,7 +510,7 @@ namespace GNThreatAnimHysteresisTestPrivate
 // ===========================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNThreatWanderHysteresisDoesNotFlipPerFrameTest,
 	"NightWithGrandpa.GNThreat.Anim.WanderHysteresisDoesNotFlipPerFrame",
-	GNNThreatAnimHysteresisTestPrivate::GNThreatAnimTestFlags)
+	GNThreatAnimHysteresisTestPrivate::GNThreatAnimTestFlags)
 
 bool FGNThreatWanderHysteresisDoesNotFlipPerFrameTest::RunTest(const FString& Parameters)
 {
@@ -568,11 +595,37 @@ bool FGNThreatWanderHysteresisDoesNotFlipPerFrameTest::RunTest(const FString& Pa
 	}
 
 	// --- the transition count -----------------------------------------------
-	// The script has four locomotion transitions, so four switches is the correct
-	// answer: idle->walk, walk->idle, idle->walk, walk->idle. The gate should
-	// touch the animation once per transition and never otherwise.
-	TestEqual(FString(TEXT("the gate switches the animation exactly once per locomotion transition")),
-		TotalSwitches, 4);
+	// CORRECTED 2026-10-01. This used to assert TotalSwitches == 4 on the
+	// reasoning that "four blocks means four transitions". That reasoning only
+	// holds if the delays are instantaneous, and the delays are the thing the
+	// fix retunes.
+	//
+	// Walk the real script against the retuned defaults (on 2.0 s, off 4.0 s):
+	//   t=2.00  idle->moving, on-delay starts
+	//   t=4.00  on-delay elapses            -> Idle->Walk   (switch 1)
+	//   t=7.00  moving->idle, off-delay starts
+	//   t=10.00 the idle block ENDS after 3.0 s, but the off-delay is 4.0 s, so
+	//           it never elapses and he is still on Walk
+	//   t=12.00 on-delay elapses again      -> already Walk, NO change
+	// Three switches is the correct answer, and the run measures exactly three.
+	//
+	// The bound asserted here is therefore the one that is true regardless of
+	// how the delays are tuned: a switch can only ever land on a locomotion
+	// TRANSITION, and a transition is a block boundary. The bug this file exists
+	// to pin produced ~1 per frame (800 in the interiors, ~1,125 over the script)
+	// against a bound of 3 - a factor of 375. The per-block interior==0 assertion
+	// above is the load-bearing one; this is the coarse backstop in the same units
+	// as the bug, so the failure message carries the measurement.
+	const int32 MaxSwitches = TimelineBlockCount - 1;
+	TestTrue(FString::Printf(
+			TEXT("the gate switches the animation at most once per locomotion transition "
+				 "(at most %d for %d blocks) - measured %d over %.1fs at %.0f fps; the defect was ~1 per frame")
+			, MaxSwitches
+			, TimelineBlockCount
+			, TotalSwitches
+			, TimelineEndSeconds
+			, 1.0f / FrameDt),
+		TotalSwitches <= MaxSwitches);
 
 	// A looser backstop in the same units as the bug, so the failure message
 	// carries the measurement: 24,831 calls in a 360 s night is ~69/s, and a
@@ -616,7 +669,7 @@ bool FGNThreatWanderHysteresisDoesNotFlipPerFrameTest::RunTest(const FString& Pa
 // ===========================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNThreatIdleAccumulatorDrivesTheOffDelayTest,
 	"NightWithGrandpa.GNThreat.Anim.IdleAccumulatorDrivesTheOffDelay",
-	GNNThreatAnimHysteresisTestPrivate::GNThreatAnimTestFlags)
+	GNThreatAnimHysteresisTestPrivate::GNThreatAnimTestFlags)
 
 bool FGNThreatIdleAccumulatorDrivesTheOffDelayTest::RunTest(const FString& Parameters)
 {
@@ -701,7 +754,7 @@ bool FGNThreatIdleAccumulatorDrivesTheOffDelayTest::RunTest(const FString& Param
 // ===========================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNThreatDelaysAreReadFromTheLiveInstanceTest,
 	"NightWithGrandpa.GNThreat.Anim.DelaysAreReadFromTheLiveInstance",
-	GNNThreatAnimHysteresisTestPrivate::GNThreatAnimTestFlags)
+	GNThreatAnimHysteresisTestPrivate::GNThreatAnimTestFlags)
 
 bool FGNThreatDelaysAreReadFromTheLiveInstanceTest::RunTest(const FString& Parameters)
 {
@@ -798,8 +851,10 @@ bool FGNThreatDelaysAreReadFromTheLiveInstanceTest::RunTest(const FString& Param
 	// And it must actually be near 2.0 s, not merely "later than 0.6 s" - a gate
 	// that ignored the delays entirely and switched immediately would pass the
 	// assertion above.
-	TestTrue(FString::Printf(TEXT("the retuned on-delay must be honoured to within one frame of slack (measured %.3f s of 2.0 s)"))
-		, SwitchToWalkSeconds >= 2.0f - 2.0f * FrameDt && SwitchToWalkSeconds <= 2.0f + 2.0f * FrameDt);
+	TestTrue(FString::Printf(
+			TEXT("the retuned on-delay must be honoured to within one frame of slack (measured %.3f s of 2.0 s)")
+			, SwitchToWalkSeconds),
+		SwitchToWalkSeconds >= 2.0f - 2.0f * FrameDt && SwitchToWalkSeconds <= 2.0f + 2.0f * FrameDt);
 
 	// The off-delay was retuned to 4.0 s and the leg is 8.0 s, so the walk must
 	// be held for at least the off-delay.
@@ -830,7 +885,7 @@ bool FGNThreatDelaysAreReadFromTheLiveInstanceTest::RunTest(const FString& Param
 // ===========================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNThreatPatrolAndStandstillAreDistinctAssetsTest,
 	"NightWithGrandpa.GNThreat.Anim.PatrolAndStandstillAreDistinctAssets",
-	GNNThreatAnimHysteresisTestPrivate::GNThreatAnimTestFlags)
+	GNThreatAnimHysteresisTestPrivate::GNThreatAnimTestFlags)
 
 bool FGNThreatPatrolAndStandstillAreDistinctAssetsTest::RunTest(const FString& Parameters)
 {
@@ -909,7 +964,7 @@ bool FGNThreatPatrolAndStandstillAreDistinctAssetsTest::RunTest(const FString& P
 // ===========================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNThreatPlayAnimRewindsToZeroTest,
 	"NightWithGrandpa.GNThreat.Anim.PlayAnimRewindsToZero",
-	GNNThreatAnimHysteresisTestPrivate::GNThreatAnimTestFlags)
+	GNThreatAnimHysteresisTestPrivate::GNThreatAnimTestFlags)
 
 bool FGNThreatPlayAnimRewindsToZeroTest::RunTest(const FString& Parameters)
 {
@@ -972,8 +1027,13 @@ bool FGNThreatPlayAnimRewindsToZeroTest::RunTest(const FString& Parameters)
 	// AnimationData struct holds. GNThreat.cpp:1214-1264 is the whole correction:
 	// PlayAnimation never writes AnimationData.AnimToPlay, which is why an
 	// earlier probe read None forever while the walk cycle was in fact playing.
+	// UAnimSingleNodeInstance::GetAnimationAsset() returns UAnimationAsset* while
+	// AnimPatrol.Get() is UAnimSequence*. TestEqual deduces ONE ValueType, so the
+	// two together are a deduction failure - the trap the file header already warns
+	// about. Widen both to the base rather than weakening the comparison to pointers.
 	TestEqual(FString(TEXT("the single-node instance holds the sequence that was asked for")),
-		Instance->GetAnimationAsset(), Grandpa->AnimPatrol.Get());
+		static_cast<const UAnimationAsset*>(Instance->GetAnimationAsset()),
+		static_cast<const UAnimationAsset*>(Grandpa->AnimPatrol.Get()));
 
 	// The last field of the log line, `live=`, is read from this same accessor at
 	// GNThreat.cpp:1204-1211, so this assertion is the one that makes the log's

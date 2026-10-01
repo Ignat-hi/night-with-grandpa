@@ -1400,31 +1400,7 @@ void AGNThreat::UpdateMovement(float DeltaSeconds)
 	// once mistaken for a 2069 cm one.
 	if (State == EGNThreatState::Wander && AnimWander && AnimPatrol)
 	{
-		if (!bMoveIdle)
-		{
-			WanderIdleSeconds = 0.0f;
-			WanderMovingSeconds += DeltaSeconds;
-		}
-		else
-		{
-			WanderMovingSeconds = 0.0f;
-			WanderIdleSeconds += DeltaSeconds;
-		}
-
-		// GetCurrentAnimSequence() is the project's own read-back for exactly this
-		// question (GNThreat.h:272, and its doc comment says the underlying
-		// UAnimSingleNodeInstance::CurrentAsset is private and unreachable from the
-		// MCP property bridge). USkeletalMeshComponent has no GetAnimation(), so
-		// this is the accessor, not a convenience.
-		const bool bWasPatrolling = (GetCurrentAnimSequence() == AnimPatrol);
-		const bool bShouldPatrol = bWasPatrolling
-			? (WanderMovingSeconds < WanderIdleAnimDelay)
-			: (WanderMovingSeconds >= WanderMovingAnimDelay);
-
-		if (bShouldPatrol != bWasPatrolling)
-		{
-			PlayAnim(bShouldPatrol ? AnimPatrol : AnimWander, /*bLooping*/ true);
-		}
+		UpdateWanderAnimHysteresis(DeltaSeconds, bMoveIdle);
 	}
 
 	switch (State)
@@ -1530,6 +1506,45 @@ void AGNThreat::UpdateMovement(float DeltaSeconds)
 	}
 }
 
+/**
+ * The extracted hysteresis gate. See GNThreat.h for why it is public and what
+ * the one-token bug it replaced actually did to the animation.
+ *
+ * GetCurrentAnimSequence() is the project's own read-back for this question
+ * (GNThreat.h:272, whose doc comment says UAnimSingleNodeInstance::CurrentAsset
+ * is private and unreachable from the MCP property bridge).
+ * USkeletalMeshComponent has no GetAnimation(), so this is the accessor, not a
+ * convenience.
+ */
+bool AGNThreat::UpdateWanderAnimHysteresis(float DeltaSeconds, bool bMoveIdle)
+{
+	if (!bMoveIdle)
+	{
+		WanderIdleSeconds = 0.0f;
+		WanderMovingSeconds += DeltaSeconds;
+	}
+	else
+	{
+		WanderMovingSeconds = 0.0f;
+		WanderIdleSeconds += DeltaSeconds;
+	}
+
+	const bool bWasPatrolling = (GetCurrentAnimSequence() == AnimPatrol);
+	// The OFF delay must be gated on IDLE time and the ON delay on MOVING time.
+	// The shipped code read WanderMovingSeconds in BOTH arms, so
+	// WanderIdleSeconds was written at :1405 and :1411 and read nowhere.
+	const bool bShouldPatrol = bWasPatrolling
+		? (WanderIdleSeconds < WanderIdleAnimDelay)
+		: (WanderMovingSeconds >= WanderMovingAnimDelay);
+
+	if (bShouldPatrol == bWasPatrolling)
+	{
+		return false;
+	}
+
+	PlayAnim(bShouldPatrol ? AnimPatrol : AnimWander, /*bLooping*/ true);
+	return true;
+}
 bool AGNThreat::FindRetreatDestination(const FVector& MyLoc, const FVector& AwayDir, FVector& OutDestination)
 {
 	UNavigationSystemV1* NavSys = UNavigationSystemV1::GetCurrent(GetWorld());

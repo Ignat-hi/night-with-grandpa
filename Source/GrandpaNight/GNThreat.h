@@ -225,6 +225,33 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Anim")
 	void PlayAnim(UAnimSequence* NewAnimToPlay, bool bLooping);
 
+	/**
+	 * The Wander Idle/Walk hysteresis gate, extracted from UpdateMovement so it is
+	 * callable from a test.
+	 *
+	 * It used to live inline in the tick, which is how it shipped broken for so
+	 * long: the body is ~20 lines of accumulator bookkeeping and one comparison,
+	 * and nothing could reach it. The bug was one token - the already-patrolling
+	 * branch read WanderMovingSeconds where it must read WanderIdleSeconds, so
+	 * past 1.2 s of continuous patrol both arms became constants pointing opposite
+	 * ways and PlayAnim fired EVERY FRAME. FAnimSingleNodeInstanceProxy::
+	 * SetAnimationAsset assigns CurrentTime = 0.f
+	 * (AnimSingleNodeInstanceProxy.cpp:217), so a 1.30 s walk was rewound every
+	 * 13.3 ms frame and he never advanced past ~1% of the cycle - a statue that
+	 * the log reported as "playing", because live= matched intent on all 24,831
+	 * frames of a full night.
+	 *
+	 * Public so the gate is testable, not because a Blueprint should call it.
+	 * UHT only scans headers, so a test cannot reach a private member and cannot
+	 * subclass around it from a .cpp either - that constraint is why this is
+	 * declared here at all.
+	 *
+	 * @param DeltaSeconds  frame time.
+	 * @param bMoveIdle     true when he is NOT issuing move requests.
+	 * @return true if this call changed the sequence.
+	 */
+	bool UpdateWanderAnimHysteresis(float DeltaSeconds, bool bMoveIdle);
+
 	/** Per-state sequence overrides. A null entry falls back to the built-in
 	 *  default for that state, so a level can repoint Grandpa at a different walk
 	 *  without touching code. Editable per-instance in the Details panel. */
