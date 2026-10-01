@@ -1,6 +1,14 @@
 # PIE receipts for all four levels — 2026-10-01
 
-Every level has now been played as a full night in PIE. This is the evidence
+Every level has now been played as a full night in PIE.
+
+⛐ Note the two Tower files. `pie_L_TowerNight.log` is a 200 s diagnostic run
+that OVERWROTE the 360 s full-night receipt before the clobbering bug was fixed, so it
+no longer contains the Win it is sometimes quoted for. The full night is
+`pie_L_TowerNight_164811.log`, which also carries the gate samples. Where this
+document says "an earlier 360 s Tower run reached Win", that run's log no longer
+exists on disk — the outcome is reported from the transcript recorded here, and
+the current full night is the one on file. This is the evidence
 that outcome #4 ("four playable levels") and outcome #5 (the PIE loop) rest on.
 
 Logs, left exactly as written:
@@ -9,7 +17,8 @@ Logs, left exactly as written:
 |---|---|
 | `L_ParkNight` | `_staging\H_runH_allgn.log` (earlier run), `_staging\pie_cutscene.log` |
 | `L_FactoryNight` | `_staging\pie_L_FactoryNight.log` |
-| `L_TowerNight` | `_staging\pie_L_TowerNight.log` |
+| `L_TowerNight` | `_staging\pie_L_TowerNight_164811.log` (full night, gate instrument on) |
+| | `_staging\pie_L_TowerNight.log` (earlier 360 s win — **superseded**, see below) |
 | `L_HomeDawn` | `_staging\pie_L_HomeDawn.log` |
 
 ## Result per level
