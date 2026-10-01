@@ -12,12 +12,13 @@
 > · **Pass 2:** `Research/docs_update_2026-09-30.md` · **Pass 3:** `Research/truth_pass_2026-10-01.md`
 >
 > ⛔ **If you are here to check whether a number is safe to quote, this is the state as of
-> 2026-10-01 late.** **The suite is GREEN in both populations** — 166/166 under `-nullrhi`,
-> 172/172 with RHI up. Four of the defects the 10-01 pass found are **fixed and committed**:
+> 2026-10-01 night.** **The suite is GREEN in both populations** — 168/168 under `-nullrhi`,
+> 174/174 with RHI up. Five of the defects the 10-01 pass found are **fixed and committed**:
 > the anim thrash (`2018c69`), the fall-death contract (`3771bca`), `L_HomeDawn`'s missing
-> stairwell destination (`d220efd`), and the last two render failures (`b57cef6`). Still open:
-> **`L_ParkNight` shipped with no pawn**, **the cutscenes are inert**, and **Stalk/Charge are
-> unreachable rather than unproven.** Read §4 before quoting §4.
+> stairwell destination (`d220efd`), the last two render failures (`b57cef6`), and the
+> unobserved escalation ladder (`ff6c9c1` — Stalk and Charge are now SEEN running). Still open:
+> **`L_ParkNight` shipped with no pawn** and **the cutscenes are inert.** Read §4 before
+> quoting §4.
 
 ---
 
@@ -396,8 +397,8 @@ being wrong:
    >
    > | Population | Found | Success | Fail | Receipt |
    > |---|---|---|---|---|
-   > | `-nullrhi` | **166** | **166** | **0** | `_staging\testrun_final_nullrhi.log` |
-   > | RHI up | **172** | **172** | **0** | `_staging\testrun_render3.log` |
+>   | `-nullrhi` | **168** | **168** | **0** | `_staging\testrun_final2_nullrhi.log` |
+>   | RHI up | **174** | **174** | **0** | `_staging\testrun_final2_rhi.log` |
    >
    > Both from the same build, each counted from its own `Test Completed` lines. Getting here
    > meant fixing **four real product defects** and **six tests that asserted the opposite of
@@ -411,6 +412,11 @@ being wrong:
    >   `ensure` in the fixture, not a product defect. `3771bca`.
    > - **`L_HomeDawn` has a real stairwell destination** (`TP_Stairwell`) — see §4.
    > - **The last two render failures are fixed** — `b57cef6`.
+> - **The escalation ladder is now OBSERVED** — `ff6c9c1`. Stalk and Charge had never once
+>   been seen executing. `GNThreat.Perception.WalkStalksAndSprintCharges` drives the real
+>   private handler and reads `after a walk (0.5500): state Stalk` /
+>   `after a sprint (1.6500): state Charge`. Load-bearing: reverting the threshold to 0.60
+>   gives 162/6 and the log reads `state Wander`.
    >
    > **The 6-test RHI delta is the render tests, and under `-nullrhi` they are not skipped —
    > they are never listed**, so they cannot appear in any count. ⛔ **Never pair a count from
@@ -515,7 +521,7 @@ beats resolving against real geometry.
 | **`L_ParkNight` pawn** | ⛔ **WAS SHIPPED WITH NONE — now fixed, and the old receipt was void.** `FindPlayerStart: PATHS NOT DEFINED or NO PLAYERSTART with positive rating` + `Couldn't spawn Pawn of type GNCharacter`; player at `(0,0,0)`; both chases `outcome=Captured elapsed=0.33s contact=0cm`. **The 360 s `OnNightSurvived` receipt this file carried for two days was a night with no player** — the win resolves on the clock (`GrandpaNightGameMode.cpp:950-961`) and an empty world satisfies it. Fixed: `PlayerStart_1` at (−2500, 4400, 124), receipt `H_runH_allgn.log`. `known-false-claims.md` §39 |
 | Other levels' pawns | ⛔ **NOT park-only, and the three levels are three different cases.** `L_FactoryNight` **was never affected** — "pawn spawns, no fix needed", zero warnings, `Win … elapsed_s=360.000`. `L_TowerNight` **had a `PlayerStart_0` that the GameMode rejected**; a second was placed at (0, 400, 90) and persisted 217 507 → 219 482 B. `L_HomeDawn` **spawns a pawn at the engine's fallback (−94, −10, 80), not at its own authored start**, and still carries only **one** `PlayerStart`. Whether the GameMode now accepts it is `UNVERIFIED`. Source: `_staging\commit_msg_three_levels.txt`. **Do not write "the park" as though it were the only level** |
 | Park art | `UNVERIFIED` **in both directions.** The only artefact that settled "greybox" is 20 h stale; the actor roster is 12 days stale. Cite neither verdict |
-| **Stalk / Charge** | ⛔ **UNREACHABLE BY CONSTRUCTION, not unproven.** Every promotion in `OnPerceptionUpdated` (`GNThreat.cpp:1266`) is loudness-gated — `:1295` Stalk, `:1303` Charge — and **the only two `ReportNoiseEvent` call sites in the module are player actions** (`GNCharacter.cpp:1620`/`:1625`, budgeted at `GNCharacter.h:1054` 0.55, `:723` ×3.0, `:1079` 0.9, `:681` 0.35). **A pawn that does not move emits nothing**, and six logged beats had a player at `(0,0,0)` with `stamina=0.00/6.00`. **The same gate blocks the flashlight-beam kill (`:1608`) and battery drain.** `expectedState=Charge` in the chase log (`GrandpaNightGameMode.cpp:1500`) is **a logged field, not a command** — the chase never commands the state. `known-false-claims.md` §43 |
+| **Stalk / Charge** | ✅ **THE LADDER IS OBSERVED (`ff6c9c1`) — it was never broken, only unobserved.** `GNThreat.Perception.WalkStalksAndSprintCharges` drives the real private handler and logs `crouch 0.2475 → Wander`, `walk 0.5500 → Stalk`, `sprint 1.6500 → Charge`, `crouch-while-Charge → Charge` (silence is not an all-clear, or standing still would disarm the whole escalation). Proven load-bearing: reverting `StalkHearingThreshold` 0.3→0.60 gives 162/6 and the log reads `state Wander`. ⛔ **The mechanism claim is still true and still the reason nothing was ever observed:** every promotion in `OnPerceptionUpdated` (`GNThreat.cpp:1266`) is loudness-gated (`:1295` Stalk, `:1303` Charge) and **the only two `ReportNoiseEvent` call sites in the module are player actions** (`GNCharacter.cpp:1620`/`:1625`), so an unattended PIE run with a player at `(0,0,0)` and `stamina=0.00/6.00` emits nothing. **The same gate blocks the flashlight-beam kill (`:1608`) and battery drain.** `expectedState=Charge` in the chase log (`GrandpaNightGameMode.cpp:1500`) is **a logged field, not a command**. ⛔ **Still unproven: the perception PIPELINE** — the synthesised stimulus deliberately does not run `UAISense_Hearing`'s distance/occlusion, which is the engine's. The honest coverage claim is "the gate", not "the hearing". `known-false-claims.md` §43 |
 | Animation | ✅ **The `animToPlay=None / mode=AnimationBlueprint` defect does not exist** — 24 831 `mode=1`, 0 `mode=2`, 0 `live='None'` over a full 360 s park PIE night. There is **no `BlueprintAssignable` anim delegate and no BP event node**; `PlayAnim` is C++-only (`GNThreat.h:226`, call sites `GNThreat.cpp:1151`/`:1426`), so the delegate hypothesis is **moot**. ✅ **And the real defect that replaced it — the 68.97 Idle↔Walk switches/s thrash — is FIXED** (`2018c69`): `GNThreat.cpp:1537` read `WanderMovingSeconds` in the off-delay arm, so the idle accumulator was written and read nowhere. The gate is now a public seam with 5 tests, proven load-bearing by reverting the token. `known-false-claims.md` §42 |
 | Audio in `Content/` | ✅ **61 imported and PLAYING.** `Content\Audio\SFX\` 49 + `Content\Audio\Music\` 12, matching `registry=61 clips` (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3252`). **The per-beat gap is CLOSED**: beds start (`NightWithGrandpa.log:3569` `music bed clip='MUS_Chase_1' … started=1`), stingers play and **voice lines play** (`:3574` `voice=EGNVoiceLineId::Grandpa01 played=1`). `no-UGNAudioDirector` is now **0** in the live log (it survives only in the 28.09 log, 9 hits). ⚠ `played=1` is the log's own claim — **a human has still not listened**; do not call audio "verified" on a log field alone |
 | Audio layout | ⛔ **7.1.4 is impossible, not "unconfigured"** — `SPEAKER_Count = 8` (`AudioSpeakers.h:5-16`). ⛔ **And "fix `AudioMaxChannels=8`" is a misunderstanding to be removed, not applied**: it is a **concurrent voice limit**, not a speaker count; the value at `DefaultEngine.ini:26` is `32`, and the `MaxChannels=8` at `:620` is a *voice* limit too. The config's own comment at `:618-619` claims the two "agree" — **they agree numerically and mean different things.** `web_verify_wave_2026-09-30.md:38`/`:40`. `Config/**` not owned — reported, not edited |
@@ -526,7 +532,7 @@ beats resolving against real geometry.
 | Navmesh | ✅ **Agent values are authored AND baked: 44/192** under the `NavigationSystemV1` header (`Config\DefaultEngine.ini:816`, entries at `:861-862`; ⛔ the `:767-768` pair is the *wrong* lines). Bake receipt: `Saved\Logs\NightWithGrandpa.log:3024` `LogNavigationDataBuild: Display: … agent radius 44.0.` — **never cite the live log by line number**, it rotates on every launch. **The park navmesh is healthy and this is closed:** `_staging\nav_island_report.txt` (13:46) reports `on-mesh=441/441 (100%)`, `840/840` adjacency, `ISLANDS=1`, `agent_radius=44.0; agent_height=192.0`, every `FAILED_DEST path=Y`, in both the editor and PIE worlds, and he now demonstrably walks. ⛔ **"Tower and Home bake no navmesh" is RETRACTED for Home** — **418/441 on-mesh at z=0.0** with a 441/441 park control (`_staging\homecol_final4.json:10`); the old `no-floor: 1681` was `query_extent=(0,0,0)`. **Tower is `UNVERIFIED` in both directions** — the recorded bake band (z 280..2210) disagrees with the ground floor (z 0) and the live bake is unmeasured. ⛔ **And a true island count for Home is `UNVERIFIED`**: `ISLANDS=418` was an artefact of a broken pathfinder (§2.4, `known-false-claims.md` §40) |
 | PhysicsAsset | 2 bodies on 24 bones; and `CharacterMesh` is `QueryOnly` so it cannot block the player anyway |
 | PIE | ✅ **Has run, and succeeded — with a pawn.** 28.09 10:22, 7 PIE markers, `UEDPIE_0_L_ParkNight`, full night `event=OnNightSurvived` after 360.214 s (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3373`). **Re-verified 29.09 12:58**: full night at `NightWithGrandpa.log:3601` `night survived state=Win … night_hours=6.006 elapsed_s=360.330 event=OnNightSurvived`. ⛔ **But that 29.09 receipt is void as gameplay evidence — see the `L_ParkNight` pawn row.** A *current* receipt with a real pawn is `_staging\H_runH_allgn.log` (01-10 07:22, 360 s, `player=(-2500,4400,100)`). "Has never run" is retracted — `known-false-claims.md` §12, §31, §39 |
-| Tests | ✅ **GREEN IN BOTH POPULATIONS.** `166 found / 166 Success / 0 Fail` under `-nullrhi` (`_staging\testrun_final_nullrhi.log`) and `172 / 172 / 0` with RHI up (`_staging\testrun_render3.log`), same build, each counted from its own `Test Completed` lines. Was `161/156/5`. Command unchanged, `+` load-bearing (§3 trap 5) |
+| Tests | ✅ **GREEN IN BOTH POPULATIONS.** `168 found / 168 Success / 0 Fail` under `-nullrhi` (`_staging\testrun_final2_nullrhi.log`) and `174 / 174 / 0` with RHI up (`_staging\testrun_final2_rhi.log`), same build, each counted from its own `Test Completed` lines. Was `161/156/5`. Command unchanged, `+` load-bearing (§3 trap 5) |
 | Build / LTO | `_staging\b20.log` `Result: Succeeded`, 0 errors, 10-01 06:14. ⛔ **Full LTO is UNPROVEN** — `/GL` and `/LTCG` are in the flags, **no log line shows LTCG running**, and the Shipping link consumes **22 prebuilt engine import libraries**. "LTO enabled for project code" is defensible; the bare phrase is not. `known-false-claims.md` §36 |
 | GPU crashes | **15** crash bundles, each with a `.dmp`; the two `DEVICE_HUNG` dumps are decoded by nobody, but the decoder is installed — two commands, two minutes. ⚠ `build-and-toolchain.md` §3 still says **7**; the 7-bundle count was correct on 28.09 and the directory has grown since. Count them, do not inherit either number |
 | BSP builder brush | **Leave it alone.** `RepairDefaultBrush()` re-spawns the 256 cm cube on every world init and `SetNotForClientOrServer()` keeps it out of every cook. It is also named `Brush`, not `Brush_0`. `known-false-claims.md` §27 |
@@ -605,11 +611,13 @@ screen. A feature is not done until both exist.*
    reverting the single token**: 159/7 on the shipped code, 161/5 on the fix, with exactly
    `IdleAccumulatorDrivesTheOffDelay` and `WanderHysteresisDoesNotFlipPerFrame` flipping.
    A test that cannot fail on the old code is not a test. `known-false-claims.md` §42.
-5. ⛔ **Make `Stalk` reachable, or say why not.** Every promotion is loudness-gated on a pawn
-   that has to move, and sprint is now reachable for **12.8 %** of the night, not 5.6 %
+5. ✅ **The ladder is OBSERVED (`ff6c9c1`); the pipeline is not.** Stalk and Charge execute
+   against the real handler — `crouch → Wander`, `walk → Stalk`, `sprint → Charge`,
+   `crouch-while-Charge → Charge`. Sprint is reachable for **12.8 %** of the night, not 5.6 %
    (`CHASE_1` 20 s + `CHASE_2` 26 s = 46 s of 360 — the 5.6 % figure predates `CHASE_2`
-   being given a duration). Until one live Stalk is observed, three of the five antagonist
-   states are C++-only. `known-false-claims.md` §43.
+   being given a duration). What remains is that the synthesised stimulus bypasses
+   `UAISense_Hearing`'s distance and occlusion, so the honest claim is **the gate**, not the
+   hearing. Closing the rest needs a PIE run with a moving player. `known-false-claims.md` §43.
 6. ~~**Fix `.tools\audio\build_audio_sources.py`** before anyone regenerates `AUDIO_SOURCES.md`.~~
    **DONE, 2026-10-01 ~13:06, by the audio lane.** `_VOXCPM2_LICENCE` now cites the HF card *and*
    a revision hash, `_VOICE_PROV` asserts no CPML on the playback path, the archived pack is
