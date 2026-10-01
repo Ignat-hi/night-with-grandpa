@@ -1,0 +1,1179 @@
+{
+ "actor_count": 314,
+ "actors_with_no_static_mesh": 25,
+ "anything_named_birch": [],
+ "by_class": {
+  "AudioVolume": 3,
+  "BP_Threat_C": 1,
+  "DirectionalLight": 1,
+  "ExponentialHeightFog": 1,
+  "NavMeshBoundsVolume": 1,
+  "PlayerStart": 2,
+  "PointLight": 11,
+  "PostProcessVolume": 1,
+  "RecastNavMesh": 1,
+  "SkyAtmosphere": 1,
+  "SkyLight": 1,
+  "StaticMeshActor": 289,
+  "TargetPoint": 1
+ },
+ "lamp_count": 11,
+ "lamps": [
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_107",
+   "loc": [],
+   "mesh": "SM_Park_Lamp",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_108",
+   "loc": [],
+   "mesh": "SM_Park_Lamp",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_109",
+   "loc": [],
+   "mesh": "SM_Park_Lamp",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_110",
+   "loc": [],
+   "mesh": "SM_Park_Lamp",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_111",
+   "loc": [],
+   "mesh": "SM_Park_Lamp",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_112",
+   "loc": [],
+   "mesh": "SM_Park_Lamp",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_113",
+   "loc": [],
+   "mesh": "SM_Park_Lamp",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_114",
+   "loc": [],
+   "mesh": "SM_Park_Lamp",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_115",
+   "loc": [],
+   "mesh": "SM_Park_Lamp",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_116",
+   "loc": [],
+   "mesh": "SM_Park_Lamp",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_117",
+   "loc": [],
+   "mesh": "SM_Park_Lamp",
+   "scale": []
+  }
+ ],
+ "map_confirm": {
+  "editor_world": "L_ParkNight",
+  "get_current_level_name": "L_ParkNight"
+ },
+ "property_read_errors": 339,
+ "vegetation": [
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_18",
+   "loc": [],
+   "mesh": "SM_fern_02",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_19",
+   "loc": [],
+   "mesh": "SM_grass_medium_01",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_20",
+   "loc": [],
+   "mesh": "SM_dry_branches_medium_01",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_22",
+   "loc": [],
+   "mesh": "SM_fern_02",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_23",
+   "loc": [],
+   "mesh": "SM_grass_medium_01",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_24",
+   "loc": [],
+   "mesh": "SM_fern_02",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_26",
+   "loc": [],
+   "mesh": "SM_dry_branches_medium_01",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_1",
+   "loc": [],
+   "mesh": "SM_ParkSpruce_Trunk",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_16",
+   "loc": [],
+   "mesh": "SM_ParkSpruce_Canopy",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_40",
+   "loc": [],
+   "mesh": "SM_ParkSpruce_Trunk",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_41",
+   "loc": [],
+   "mesh": "SM_ParkSpruce_Canopy",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_42",
+   "loc": [],
+   "mesh": "SM_ParkPine_Trunk",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_43",
+   "loc": [],
+   "mesh": "SM_ParkPine_Canopy",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_44",
+   "loc": [],
+   "mesh": "SM_ParkSpruce_Trunk",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_45",
+   "loc": [],
+   "mesh": "SM_ParkSpruce_Canopy",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_46",
+   "loc": [],
+   "mesh": "SM_ParkSpruce_Trunk",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_47",
+   "loc": [],
+   "mesh": "SM_ParkSpruce_Canopy",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_48",
+   "loc": [],
+   "mesh": "SM_ParkPine_Trunk",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_49",
+   "loc": [],
+   "mesh": "SM_ParkPine_Canopy",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_50",
+   "loc": [],
+   "mesh": "SM_ParkSpruce_Trunk",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_51",
+   "loc": [],
+   "mesh": "SM_ParkSpruce_Canopy",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_52",
+   "loc": [],
+   "mesh": "SM_ParkSpruce_Trunk",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_53",
+   "loc": [],
+   "mesh": "SM_ParkSpruce_Canopy",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_54",
+   "loc": [],
+   "mesh": "SM_ParkPine_Trunk",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_55",
+   "loc": [],
+   "mesh": "SM_ParkPine_Canopy",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_56",
+   "loc": [],
+   "mesh": "SM_ParkSpruce_Trunk",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_57",
+   "loc": [],
+   "mesh": "SM_ParkSpruce_Canopy",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_69",
+   "loc": [],
+   "mesh": "PH_dead_tree_trunk",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_70",
+   "loc": [],
+   "mesh": "PH_dead_tree_trunk",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_71",
+   "loc": [],
+   "mesh": "PH_dead_tree_trunk",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_72",
+   "loc": [],
+   "mesh": "PH_dead_tree_trunk",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_73",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_74",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_75",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_76",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_77",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_78",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_79",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_80",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_81",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_82",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_83",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_84",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_85",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_86",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_87",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_88",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_89",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_90",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_91",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_92",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_93",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_94",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_95",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_96",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_97",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_98",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_99",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_100",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_101",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_102",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_103",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_104",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_105",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_106",
+   "loc": [],
+   "mesh": "SM_ParkShrub",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_118",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_119",
+   "loc": [],
+   "mesh": "SM_ParkTree_Decid",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_120",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad2",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_121",
+   "loc": [],
+   "mesh": "SM_ParkFir",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_122",
+   "loc": [],
+   "mesh": "SM_ParkFir",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_123",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_124",
+   "loc": [],
+   "mesh": "SM_ParkTree_Decid",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_125",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad2",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_126",
+   "loc": [],
+   "mesh": "SM_ParkFir",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_127",
+   "loc": [],
+   "mesh": "SM_ParkFir",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_128",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_129",
+   "loc": [],
+   "mesh": "SM_ParkTree_Decid",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_130",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad2",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_131",
+   "loc": [],
+   "mesh": "SM_ParkFir",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_132",
+   "loc": [],
+   "mesh": "SM_ParkFir",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_133",
+   "loc": [],
+   "mesh": "SM_ParkFir",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_134",
+   "loc": [],
+   "mesh": "SM_ParkTree_Decid",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_135",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_136",
+   "loc": [],
+   "mesh": "SM_ParkFir",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_137",
+   "loc": [],
+   "mesh": "SM_ParkTree_Decid",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_138",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_139",
+   "loc": [],
+   "mesh": "SM_ParkFir",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_140",
+   "loc": [],
+   "mesh": "SM_ParkTree_Decid",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_141",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_142",
+   "loc": [],
+   "mesh": "SM_ParkFir",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_143",
+   "loc": [],
+   "mesh": "SM_ParkTree_Decid",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_144",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_145",
+   "loc": [],
+   "mesh": "SM_ParkFir",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_146",
+   "loc": [],
+   "mesh": "SM_ParkTree_Decid",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_147",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_148",
+   "loc": [],
+   "mesh": "SM_ParkFir",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_149",
+   "loc": [],
+   "mesh": "SM_ParkTree_Decid",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_150",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_151",
+   "loc": [],
+   "mesh": "SM_ParkFir",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_152",
+   "loc": [],
+   "mesh": "SM_ParkTree_Decid",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_153",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_154",
+   "loc": [],
+   "mesh": "SM_ParkFir",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_155",
+   "loc": [],
+   "mesh": "SM_ParkTree_Decid",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_156",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_157",
+   "loc": [],
+   "mesh": "SM_ParkTree_Decid",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_158",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_159",
+   "loc": [],
+   "mesh": "SM_ParkTree_Decid",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_160",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_161",
+   "loc": [],
+   "mesh": "SM_ParkTree_Decid",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_162",
+   "loc": [],
+   "mesh": "SM_ParkTree_Broad",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_163",
+   "loc": [],
+   "mesh": "SM_ParkTree_Decid",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_212",
+   "loc": [],
+   "mesh": "SM_Park_ShrubB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_213",
+   "loc": [],
+   "mesh": "SM_Park_ShrubC",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_214",
+   "loc": [],
+   "mesh": "SM_Park_ShrubD",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_215",
+   "loc": [],
+   "mesh": "SM_Park_ShrubA",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_216",
+   "loc": [],
+   "mesh": "SM_Park_ShrubC",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_217",
+   "loc": [],
+   "mesh": "SM_Park_ShrubB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_218",
+   "loc": [],
+   "mesh": "SM_Park_ShrubA",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_219",
+   "loc": [],
+   "mesh": "SM_Park_ShrubD",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_220",
+   "loc": [],
+   "mesh": "SM_Park_ShrubB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_221",
+   "loc": [],
+   "mesh": "SM_Park_ShrubA",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_222",
+   "loc": [],
+   "mesh": "SM_Park_ShrubB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_223",
+   "loc": [],
+   "mesh": "SM_Park_ShrubB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_224",
+   "loc": [],
+   "mesh": "SM_Park_ShrubC",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_225",
+   "loc": [],
+   "mesh": "SM_Park_ShrubA",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_226",
+   "loc": [],
+   "mesh": "SM_Park_ShrubD",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_227",
+   "loc": [],
+   "mesh": "SM_Park_ShrubA",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_228",
+   "loc": [],
+   "mesh": "SM_Park_ShrubB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_229",
+   "loc": [],
+   "mesh": "SM_Park_ShrubA",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_230",
+   "loc": [],
+   "mesh": "SM_Park_ShrubC",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_231",
+   "loc": [],
+   "mesh": "SM_Park_ShrubA",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_232",
+   "loc": [],
+   "mesh": "SM_Park_ShrubB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_233",
+   "loc": [],
+   "mesh": "SM_Park_ShrubC",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_234",
+   "loc": [],
+   "mesh": "SM_Park_ShrubA",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_235",
+   "loc": [],
+   "mesh": "SM_Park_ShrubB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_236",
+   "loc": [],
+   "mesh": "SM_Park_ShrubA",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_237",
+   "loc": [],
+   "mesh": "SM_Park_ShrubB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_238",
+   "loc": [],
+   "mesh": "SM_Park_ShrubC",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_239",
+   "loc": [],
+   "mesh": "SM_Park_ShrubB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_240",
+   "loc": [],
+   "mesh": "SM_Park_ShrubA",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_241",
+   "loc": [],
+   "mesh": "SM_Park_ShrubB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_243",
+   "loc": [],
+   "mesh": "SM_Park_GrassB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_246",
+   "loc": [],
+   "mesh": "SM_Park_Weeds",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_249",
+   "loc": [],
+   "mesh": "SM_Park_Weeds",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_252",
+   "loc": [],
+   "mesh": "SM_Park_Weeds",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_258",
+   "loc": [],
+   "mesh": "SM_Park_GrassB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_262",
+   "loc": [],
+   "mesh": "SM_Park_GrassB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_265",
+   "loc": [],
+   "mesh": "SM_Park_GrassB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_268",
+   "loc": [],
+   "mesh": "SM_Park_Weeds",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_271",
+   "loc": [],
+   "mesh": "SM_Park_GrassB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_272",
+   "loc": [],
+   "mesh": "SM_Park_Weeds",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_273",
+   "loc": [],
+   "mesh": "SM_Park_GrassB",
+   "scale": []
+  },
+  {
+   "class": "StaticMeshActor",
+   "label": "StaticMeshActor_276",
+   "loc": [],
+   "mesh": "SM_Park_Weeds",
+   "scale": []
+  }
+ ],
+ "vegetation_count": 153
+}
