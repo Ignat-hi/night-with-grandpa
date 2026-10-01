@@ -391,4 +391,20 @@ private:
 
 	// Random stream seeded per-instance so no two Grandpas wander alike.
 	FRandomStream RandStream;
+
+#if WITH_DEV_AUTOMATION_TESTS
+	// Test-only accessor, for the PERCEPTION contracts. See
+	// Tests/GNTestAccessors.h for why this is a friended struct rather than a
+	// public method or 25 friend classes.
+	//
+	// WHY IT IS NEEDED: OnPerceptionUpdated above is where every escalation in
+	// the game actually happens - Wander -> Stalk on a walk, Stalk/Wander ->
+	// Charge on a sprint - and it is private, so it was untestable. Three of the
+	// five antagonist states had therefore never been observed executing, and
+	// "never observed" is indistinguishable from "does not work" from the
+	// outside. A public SetState would let a test promote him by fiat, which
+	// verifies nothing; what needed proving is the LOUDNESS GATE, and that lives
+	// behind this handler.
+	friend struct FGNThreatTestAccessor;
+#endif
 };

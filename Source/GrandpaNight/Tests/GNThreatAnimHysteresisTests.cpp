@@ -145,6 +145,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "GNThreat.h"
+#include "GNTestAccessors.h"
 
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -158,17 +159,20 @@
 #include "UObject/UnrealType.h"
 
 // ===========================================================================
-// The test-only accessor.
+// The test-only accessor now lives in Tests/GNTestAccessors.h, alongside the
+// character and game-mode ones.
 //
+// It USED to be defined right here, on the reasoning that
 // `friend struct FGNThreatTestAccessor;` inside AGNThreat is only a DECLARATION
-// of the name at namespace scope, so the definition can live right here. That is
-// why Tests/GNTestAccessors.h needs no edit and no other lane's file is touched.
-// It matches the established pattern at Character/GNCharacter.h:542-543 and
-// GrandpaNightGameMode.h:508-509, both guarded by WITH_DEV_AUTOMATION_TESTS so a
-// Shipping build never sees the friend.
+// of the name at namespace scope, so the definition can live in any one file.
+// That is true and it is also a trap: the reason it could live here is that
+// here was the ONLY file that needed it. The perception contracts needed the
+// same accessor, and a second definition in a second file would collide at link
+// time. One struct per class, in the shared header, is the pattern the header's
+// own rationale describes.
 //
-// Only ONE member is unreachable: `UpdateWanderAnimHysteresis` is private
-// (declared next to UpdateMovement, itself private since GNThreat.h:295).
+// Only ONE member was unreachable here: `UpdateWanderAnimHysteresis` is
+// private (declared next to UpdateMovement, itself private since GNThreat.h:295).
 // Everything else this file touches is PUBLIC - GNThreat.h:28 opens `public:`
 // and it holds to :285, so AnimWander (:232), AnimPatrol (:246),
 // PlayAnim (:226), GetCurrentAnimSequence (:272), WanderMovingAnimDelay (:151),
@@ -176,14 +180,6 @@
 // (:161) are all read and written directly. If a member here stops compiling it
 // was made private on purpose - which is the right outcome.
 // ===========================================================================
-struct FGNThreatTestAccessor
-{
-	/** Step the real wander-animation gate with the path status supplied by hand. */
-	static void UpdateWanderAnimHysteresis(AGNThreat& Threat, float DeltaSeconds, bool bMoveIdle)
-	{
-		Threat.UpdateWanderAnimHysteresis(DeltaSeconds, bMoveIdle);
-	}
-};
 
 namespace GNThreatAnimHysteresisTestPrivate
 {

@@ -41,6 +41,9 @@
 // C2027 "use of undefined type 'AGNCharacter'".
 #include "Character/GNCharacter.h"
 #include "GrandpaNightGameMode.h"
+#include "GNThreat.h"
+#include "Perception/AIPerceptionTypes.h"
+#include "Perception/AISense_Hearing.h"
 
 struct FGNCharacterTestAccessor
 {
@@ -96,6 +99,62 @@ struct FGNGameModeTestAccessor
 	static void SetPlayerCharacter(AGrandpaNightGameMode& GameMode, AGNCharacter* const InPlayer)
 	{
 		GameMode.PlayerCharacter = InPlayer;
+	}
+};
+
+/** FRIEND DECLARED at GNThreat.h, next to the other WITH_DEV_AUTOMATION_TESTS
+ *  friends. One struct per class, as the header's own rationale describes.
+ *
+ *  It used to live inside GNThreatAnimHysteresisTests.cpp, because the friend
+ *  declaration is only a DECLARATION of the name at namespace scope. That works
+ *  for exactly one file - a second file needing the same accessor would define
+ *  the type again and collide. The perception contracts need it too, so it is
+ *  here now, and the anim file was reduced to using it. */
+struct FGNThreatTestAccessor
+{
+	/** Step the real wander-animation gate with the path status supplied by hand. */
+	static void UpdateWanderAnimHysteresis(AGNThreat& Threat, float DeltaSeconds, bool bMoveIdle)
+	{
+		Threat.UpdateWanderAnimHysteresis(DeltaSeconds, bMoveIdle);
+	}
+
+	/** Deliver a hearing stimulus to the antagonist's perception handler.
+	 *
+	 *  WHY THIS EXISTS. OnPerceptionUpdated (GNThreat.cpp:1266) is where every
+	 *  escalation in the game happens - Wander -> Stalk on a walk, Wander/Stalk
+	 *  -> Charge on a sprint - and it is private, so it was untestable. Three of
+	 *  the five antagonist states had never been observed executing, and from the
+	 *  outside "never observed" is indistinguishable from "does not work". The
+	 *  unattended PIE runs could not close the gap because a player that never
+	 *  moves emits no noise at all.
+	 *
+	 *  The stimulus is SYNTHESISED, and the test that uses this has to say so:
+	 *  this bypasses UAISense_Hearing's distance and occlusion pipeline and
+	 *  delivers the handler exactly what the hearing sense would have handed it.
+	 *  What it proves is the LOUDNESS GATE - that the crouch/walk/sprint ladder
+	 *  in GAMEPLAY_LOOP.md 3.5 holds against live product values - and not the
+	 *  perception pipeline, which is the engine's and not ours.
+	 *
+	 *  A public SetState would have been the wrong door: it lets a test promote
+	 *  him by fiat, which verifies nothing at all.
+	 *
+	 *  ⛔ AND IT MUST BE BUILT WITH THE SENSE-TAKING CONSTRUCTOR. The obvious
+	 *  three-field version -
+	 *      FAIStimulus S; S.Strength = L; S.bSuccessfullySensed = true;
+	 *  - does not compile: `bSuccessfullySensed` is PROTECTED in 5.8, alongside
+	 *  `bExpired` (AIPerceptionTypes.h:178 initialises both in the ctor init
+	 *  list, which reads like visibility but is not). There is no public setter;
+	 *  `MarkNoLongerSensed()` only goes the other way. The five-argument
+	 *  constructor takes a UAISense and DEFAULTS its FResult to SensingSucceeded
+	 *  (:172), which is exactly the "successfully sensed" the handler gates on
+	 *  first at :1273. */
+	static void ReportNoise(AGNThreat& Threat, AActor* Source, float Loudness,
+		const FVector& Location)
+	{
+		UAISense_Hearing* const Sense = NewObject<UAISense_Hearing>(GetTransientPackage());
+		FAIStimulus Stimulus(*Sense, Loudness, Location, Threat.GetActorLocation(),
+			FAIStimulus::SensingSucceeded, NAME_None);
+		Threat.OnPerceptionUpdated(Source, Stimulus);
 	}
 };
 
