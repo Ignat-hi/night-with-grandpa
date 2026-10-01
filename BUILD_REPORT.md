@@ -1,6 +1,132 @@
 # BUILD REPORT — NightWithGrandpa (UE **5.8.3**)
 
-> ## ⚡ RECEIPT OF 2026-09-30 02:19. §0.1 is the live receipt and it wins on every build fact.
+> ## ⚡ RECEIPT OF 2026-10-01 EVENING — §0.1 IS THE LIVE RECEIPT AND IT WINS ON EVERY BUILD FACT
+> >
+> > ### The suite is GREEN in both populations. The 2026-10-01 "not green" pass below is SUPERSEDED.
+> >
+> > It said `Found 161 / 156 Success / 5 Fail`. That was true of the tree it measured and is
+> > **retired, not wrong**. Current, same command, counted from each run's own `Test Completed`
+> > lines, same build:
+> >
+> > | Population | Found | Success | Fail | Receipt |
+> > |---|---|---|---|---|
+> > | `-nullrhi` | **177** | **177** | **0** | `_staging\testrun_levels_nullrhi.log` |
+> > | RHI up | **183** | **183** | **0** | `_staging\testrun_levels_rhi.log` |
+> >
+> > Reaching green meant fixing **four real product defects** and correcting **six tests that
+> > asserted the opposite of their own stated design**. Nothing was silenced or skipped. The
+> > command is unchanged and the `+` is load-bearing: `Automation RunTests
+> > GrandpaNight+NightWithGrandpa; Quit`. ⛔ **Never pair a count from one population with a
+> > delta from the other** — the 6-test gap is the render tests, which under `-nullrhi` are not
+> > skipped, they are **never listed**, so they cannot appear in any count.
+> >
+> > ### Build receipt, 2026-10-01 evening
+> >
+> > `_staging\b59.log`, `Result: Succeeded`, **0 errors**. Both Editor and Shipping targets last
+> > recorded green. ⚠ **Full LTO remains UNPROVEN and warning 1 below stands verbatim** — `/GL`
+> > and `/LTCG` are in the flags, but no log line shows LTCG running, and a successful build is
+> > not evidence that the link mode did anything.
+> >
+> > ### The one-token animation fix, now proven in live gameplay
+> >
+> > `GNThreat.cpp` `UpdateWanderAnimHysteresis` read `WanderMovingSeconds` in the off-delay arm,
+> > so the idle accumulator was written and read nowhere and the gate ran at frame rate
+> > (**68.97** Idle↔Walk switches/s). Commit `2018c69`. A **full 360 s PIE night on
+> > `L_ParkNight` then logged ONE `threat anim play`** where it previously logged 24 829.
+> >
+> > ### PIE receipts, all four levels — the loop is verified, not asserted
+> >
+> > Full night each, `Warning: [GNLog]` count **zero on all four**:
+> >
+> > | Level | Outcome | Cutscene |
+> > |---|---|---|
+> > | `L_ParkNight` | **Win** `elapsed_s=360.162` | `CS_01_Gate mirrored_events=6` |
+> > | `L_FactoryNight` | **Win** `elapsed_s=360.113` | `CS_02_Factory` |
+> > | `L_TowerNight` | **Lose** `outcome=Caught elapsed_s=147.125` | none — `cue=<none>` |
+> > | `L_HomeDawn` | **Lose** `outcome=Caught elapsed_s=9.843` | `CS_03_Dawn` |
+> >
+> > Both terminal states are now **observed**, and the loss is a real trigger
+> > (`dist_to_threat=198.0cm` against `attack_distance=220.0cm`) with the `GN_Grab` cycle
+> > playing, not a scripted ending. **All three Sequencers are proven in PIE.** Tower's outcome
+> > is **not deterministic** — a player who never moves can be caught or survive depending on
+> > where wander takes the threat — so it must not be reported as a win.
+> > Receipt: `Research\evidence\pi_all_levels_2026-10-01.md`.
+> >
+> > ### ⛔ Sequencer camera cuts are NOT authorable through the MCP bridge — measured
+> >
+> > The three cutscenes still carry no `MovieSceneCameraCutTrack`. I tried to author one and
+> > the toolset is simply not there: `animation_toolset.toolsets.sequencer.SequencerTools`
+> > returns **"not found"**, as do `animation_toolset.toolsets.SequencerTools`, `SequencerTools`
+> > and `animation_toolset.SequencerTools`. `SequencerCustomBindingTools` **does** load (9
+> > tools, including `convert_to_spawnable`), and `load_level` /
+> > `get_current_level` / `StartPIE` all work — so this is a missing toolset, not a broken
+> > bridge. **Adding the sections still requires the Sequencer editor UI or a content-writer
+> > pass.** This is a measured blocker, not an inference.
+> >
+> > ### ⛔ `EditorStartupMap` silently swallows the map argument
+> >
+> > `DefaultEngine.ini:2` (`GameDefaultMap`) and `:3` (`EditorStartupMap`) are both
+> > `L_ParkNight`. Passing a map on the editor command line is **silently ignored** — measured:
+> > the path appeared only in the commandline echo and unrelated `*Factory` class names, and
+> > `get_current_level` returned `L_ParkNight` with no error logged. The route that works is
+> > `load_level(level_path=…)` followed by a `get_current_level` confirmation.
+> > `_staging\run_level_pie.ps1` refuses to start PIE unless they agree.
+> >
+> > ### ⛔ A log line count is not a measurement of behaviour
+> >
+> > Recorded so the next agent does not repeat it. I claimed "Tower's Walk animation never
+> > plays" from `threat anim play` being logged **once** while Factory logged 25. An
+> > instrument refuted it in one run: **73 samples, `live='…_GN_Walk'` 73/73**, `move_idle=0`
+> > 69/73, `moving_s` up to 13.000 s against a 0.600 s delay. He walks all night — `PlayAnim`
+> > only runs when the gate *flips*, so one line is consistent with continuous walking.
+> > Same shape as the `MISMATCH derived=23` count that had to be rewritten to name its keys,
+> > and the accent-bar test probing hardcoded column 58. **Record the measurement method next
+> > to the claim.**
+> >
+> > ---
+> >
+> > ## 🔴 SUPERSEDED TRUTH PASS OF 2026-10-01 (EARLIER, SAME DAY) — §0.1.6 WAS SUPERSEDED AND THE PROJECT WAS NOT GREEN
+> >
+> > **Nature of that pass.** Documentation lane, **strictly read-only**: no compiler ran, no
+> > editor was launched, no UBT invocation was made, no test was run, `Config\` was not modified,
+> > no `.umap` was opened or saved. Every number it changed was counted from a log by a command
+> > run while writing it. Derivation: `Research\truth_pass_2026-10-01.md`.
+> >
+> > **What it changed in this file: the test receipt, and nothing else.** §0.1.6 now reads
+> > **`Found 161` / 156 Success / 5 Fail**, and the 5 are **real defects, red on purpose**.
+> > ⛔ **Do not write "100 tests, 100 pass, 0 fail" anywhere.** It was true of the tree it
+> > measured and is retired, not wrong — the same status as every other retired figure in
+> > warning 4.
+> >
+> > **Three more things a later agent must not "fix", found 10-01:**
+> > 8. **Do not restore "the night completed to `OnNightSurvived`" as gameplay evidence.**
+> >    `L_ParkNight` shipped with no usable `PlayerStart`; the player stood at `(0,0,0)` and both
+> >    chases resolved `Captured` in **0.33 s**. **The win resolves on the clock**
+> >    (`GrandpaNightGameMode.cpp:950-961`) and a world with no pawn satisfies it. Fixed —
+> >    `PlayerStart_1` at (−2500, 4400, 124), receipt `_staging\H_runH_allgn.log`.
+> >    `known-false-claims.md` §39.
+> >
+> >    ⚠ **AMENDED 2026-10-01 EVENING.** The *warning* stands — the clock does resolve a win
+> >    with no pawn, and that is why an `OnNightSurvived` line is not on its own gameplay
+> >    evidence. But the *current* state is no longer "the park has no pawn": a full PIE night
+> >    logs `player=(-2500,4400,100)` in both `chase end` lines, so the pawn is at the authored
+> >    start and not a fallback. Cite **both** halves; the pawn is fixed and the caution is not
+> >    retired. ⚠ **Factory's pawn is a separate open item** — it logs `(5600,-5600,89)` while
+> >    this file records that level's `PlayerStart` at `(2100,-2100,200)`. It spawns (no
+> >    `Couldn't spawn Pawn`, no `FindPlayerStart` warning), so it is a position question and
+> >    `UNVERIFIED`: re-measure the authored position from the level rather than trust the table.
+> > 9. **Do not "fix `AudioMaxChannels=8`."** It is a **concurrent voice limit**, not a speaker
+> >    count. The layout ceiling is `SPEAKER_Count = 8` (`AudioSpeakers.h:5-16`). The two are
+> >    unrelated quantities that share a number, and `DefaultEngine.ini:618-620` calls them
+> >    "in agreement". `Research\web_verify_wave_2026-09-30.md:38`, `:40`.
+> > 10. **Do not claim `L_HomeDawn` "has no floor".** It measures **418/441 on-mesh at z=0.0**.
+> >    The old `no-floor: 1681` came from `project_point_to_navigation`'s `query_extent` defaulting
+> >    to `(0,0,0)` — **a zero extent matches nothing**, and the engine's own docstring says so at
+> >    `_staging\homecol_final2.json:5`. `known-false-claims.md` §40.
+> >
+> > **The LTO verdict below is RE-VERIFIED 10-01 and unchanged.** `_staging\b20.log`,
+> > `Result: Succeeded`, 0 errors, 01-10 06:14:59 — and a successful build is **not** evidence
+> > that the link mode did anything. Warning 1 stands verbatim.
 >
 > **Nature of the pass that produced §0.1.** Read-only. **No compiler ran, no editor was
 > launched, no UBT invocation was made, no test was run, `Config\` was not modified.** Every
@@ -13,6 +139,7 @@
 > retraction is carried forward visibly, per the project's rule of marking rather than deleting.
 >
 > **Full verification log for this pass:** `Research/build_report_rewrite_2026-09-30.md`.
+> **Full verification log for the 10-01 truth pass:** `Research/truth_pass_2026-10-01.md`.
 >
 > ### ⚠ FIVE THINGS A LATER AGENT MUST NOT "FIX"
 > 1. **Do not claim full LTO.** `/GL` + `/LTCG` are confirmed on the current link; full LTO is
@@ -241,14 +368,62 @@ deadline. Recorded, not patched.
 > listed above rather than omitted. A receipt that hides them is the failure mode this project
 > has been bitten by repeatedly.
 
-### 0.1.6 Tests — 100/100 green (supersedes the 68/68 figure)
+### 0.1.6 Tests — ⛔ **161 found / 156 Success / 5 Fail** (supersedes both 100/100 and 68/68)
 
 > **This section was rewritten 2026-09-30 at 16:00.** The `68/68` below was never
 > 68 of the whole suite: `Automation RunTests NightWithGrandpa` filters on the leading
 > path segment, so the 16 tests rooted at `GrandpaNight.` were silently skipped and the
-> number was presented as the total. The command now carries the `+` separator.
+> number was presented as the total. The command now carries the `+` separator. **The `+` fix
+> held — and the count it revealed is no longer green.**
+>
+> ⛔ **REWRITTEN AGAIN 2026-10-01, documentation lane, read-only. No compiler ran, no test ran,
+> no editor was launched.** The numbers below are counted from log lines by a command run while
+> writing this file, not inherited. Full derivation: `Research\truth_pass_2026-10-01.md` §8.
 
-**The current green run.** `_staging\testrun_full_100.log`. Counted with
+**The current run. The suite is NOT green, and that is correct.** `_staging\testrun_wave_full.log`
+(721 127 B, 5 077 lines, mtime 2026-10-01 00:36:17). Counted with
+`[System.IO.File]::ReadAllLines` — **lines**, never `.Matches.Count`, never
+`Measure-Object -Line`:
+
+| Measure | Value |
+|---|---|
+| `Found N automation tests` | **161**, on `'GrandpaNight+NightWithGrandpa'` — **L913** |
+| `Result={Success}` lines | **156** |
+| `Result={Fail}` lines | **5** |
+| Tests completed without a verdict | **0** |
+| The automation exit code | `-1` — **UE's expected non-zero exit *because* tests failed**, not an abort |
+| Invocation | `-ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit" -unattended -nopause -nosplash -nullrhi` |
+
+**The 5 failures are real defects, red on purpose.** They are the characterisation tests the
+four gameplay lanes wrote on 30.09, authored as `TestFalse`/`TestEqual` against today's values
+so that **fixing the level turns the test red and forces the finding to be rewritten rather than
+silently invalidated** (`gameplay_park_2026-09-30.md` §5.1). Three of the four lanes shipped
+tests that fail on arrival, by design:
+
+| Line in `testrun_wave_full.log` | Test path |
+|---:|---|
+| 3501 | `NightWithGrandpa.GameplayFactory.Dilemma.AStalkedGrandpaInsideTheBeamIsAlwaysLethal` |
+| 3579 | `NightWithGrandpa.GameplayPark.Noise.SprintIsReachableOnlyInsideAChaseBeat` |
+| 4525 | `NightWithGrandpa.Home.Assets.StairwellSpineIsNotAuthored` |
+| 4645 | `NightWithGrandpa.Home.Fall.FallDeathResolvesOpenBeatAsCaptured` |
+| 5042 | `NightWithGrandpa.Tower.Traversal.FlashlightVerticalBoundDoesNotExemptTheDeckAbove` |
+
+**The 6-test RHI delta is measured on a DIFFERENT pair, and must not be fused to this one.**
+`_staging\testrun_b29_nullrhi.log:730` `Found 123` (123 Success, 0 Fail) against
+`_staging\testrun_b28_rhi.log:838` `Found 129` (127 Success, 2 Fail) — difference of exactly 6,
+the render tests, which under `-nullrhi` are **not skipped but never listed**, so they cannot
+appear in any count. ⛔ **There is no RHI-up run of the 161-test build on disk.** Pairing a count
+from one run with a delta from another is the `known-false-claims.md` §2.4 hazard wearing a lab
+coat; `testrun_wave_full.log` is 01-10 00:36 and the 123/129 pair is 01-10 00:12 — different
+trees, thirty minutes apart.
+
+**The 30.09 history is retained below, unchanged.** `100/100 green` was true of the tree it
+measured and is now false of the project. It is not a wrong number; it is a retired one — see
+warning 4's rule, applied to tests.
+
+<details><summary>The superseded 100/100 receipt, retained in full (30.09 16:00)</summary>
+
+**The green run.** `_staging\testrun_full_100.log`. Counted with
 `[System.IO.File]::ReadAllLines`:
 
 | Measure | Value |
@@ -260,8 +435,10 @@ deadline. Recorded, not patched.
 | **The automation exit code** | **`**** TEST COMPLETE. EXIT CODE: 0 ****`** |
 | Invocation | `-ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit" -unattended -nopause -nosplash -nullrhi` |
 
-**The command line is the finding.** `NightWithGrandpa` alone silently skips a
-sixth of the suite and reports success. Both roots are required:
+</details>
+
+**The command line is the finding, and it never changed.** `NightWithGrandpa` alone silently
+skips a sixth of the suite and reports success. Both roots are required:
 
 ```powershell
 -ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit"
@@ -561,6 +738,42 @@ Nothing below is asserted anywhere in §0.1. Each item names its closing action.
 | 10 | **No PIE session has run against the 30.09 binaries.** The newest `Saved\Logs\NightWithGrandpa.log` is from 29.09 23:48. | One PIE on `L_ParkNight` — cheapest gap in this register. |
 | 11 | **Source census drift.** 18 `.cpp` + 19 `.h` in the module (37 files, excluding `Tests\`) and 11 `.cpp` + 1 `.h` in `Tests\`. The archived §0.0.4 figures ("14 `.cpp` + 15 `.h`", "7 `.cpp` + 1 `.h`") are superseded. | — informational. |
 | 12 | **`test_names.txt` is stale** (28.09 12:38:28, 68 lines, 37.6 h behind the newest test file, 85 real declarations) and its count coincidentally equals the run count. | Re-enumerate. Do not cite as a roster. |
+
+### 0.1.10b `UNVERIFIED` register — added by the 2026-10-01 truth pass
+
+Added to §0.1.10, not merged into it. Full context: `Research\truth_pass_2026-10-01.md` §11.
+
+| # | Item | Closing action |
+|---|---|---|
+| 13 | Whether the GameMode now **accepts** `L_HomeDawn`'s `PlayerStart_0` at z=81. The run that would have said ended `verdict: "no PIE world"` (`_staging\homecol_pie.json`). The level is the only one of four still carrying a single `PlayerStart`, and its pawn currently spawns at the **engine's fallback** `(−94,−10,80)` rather than at its own authored coordinates. | **One PIE night on `L_HomeDawn`, reading `FindPlayerStart`.** Cheapest item in this register. |
+| 14 | A true **island count** for `L_HomeDawn`. `find_path_to_location_synchronously` links **0/840** grid-adjacent pairs **in the park**, where adjacency is documented 840/840 — so `ISLANDS=418` is an artefact of every query failing, not a measurement. | A working pathfinder, or adjacency derived from the baked tiles. **Do not recompute with the broken tool.** |
+| 15 | Any `impact_normal.z` / `floor_normal_z`. `line_trace_single` returns `null` at **0/5 points in the park**, whose navmesh is measured 441/441 and whose floor is at z=20. This makes `AGENTS.md` §2.2's scale-acceptance step **unrunnable** today. | A trace that passes its own park control. Until then the acceptance step is `UNVERIFIED`, not failed. |
+| 16 | Any collision verdict sourced from `get_simple_collision_count` / `get_convex_collision_count`. They contradict each other on all 19 Home meshes **and** a mesh built deliberately collision-free reports `convex=1`. | Already closed by a third method: **Recast generated a navmesh from that geometry**, which is proof of collision. Cite that instead. |
+| 17 | Whether `get_can_ever_affect_navigation` exists in the 5.8 **C++** API. Only the Python surface was probed; the engine source tree is not on this machine. | Read the engine header. |
+| 18 | The **6-test RHI delta** has never been measured on the 161-test build. It is from the 123/129 pair (01-10 00:12), and `testrun_wave_full.log` is 01-10 00:36 — **different trees, 24 minutes apart.** | One RHI-up run of the same tree. |
+| 19 | The `AGENTS.md` §2.4 bake receipt `NightWithGrandpa.log:3024`. The live log rotates on every launch; §2.4 itself says never cite it by line. | Re-derive on demand. |
+
+### 0.1.10c Retired-figure chain, extended — **the level sizes**
+
+The §0.1.9 chain above is DLL sizes. **The `.umap` sizes rotate on the same principle and every
+document figure for them was stale.** Measured from disk 2026-10-01:
+
+| Map | Retired figure (30.09) | **Current** | Δ |
+|---|---:|---:|---|
+| `L_ParkNight` | 216 250 | **666 675** | **×3.08** |
+| `L_FactoryNight` | 263 119 | **445 803** | ×1.69 |
+| `L_TowerNight` | 156 333 | **219 482** | ×1.40 |
+| `L_HomeDawn` | 145 245 | **195 999** | ×1.35 |
+
+> 🚨 **The park nearly tripled and no document noticed.** That is `known-false-claims.md`
+> standing rule 20 in its purest form — except here the value moved too, and the document did
+> not. **Do not copy any `.umap` size out of a document without `Get-Item`.**
+>
+> ⚠ **A `PlayerStart` name inside a `.umap` is not a `PlayerStart` actor.** Stale FName entries
+> outlive geometry in this project — `TP_Stairwell` and `Zone_Corridor` are live markers for a
+> stairwell that was never built (`gameplay_home_2026-09-30.md` §1b). **Any actor count that
+> matters must come from a full census, and `find_actors(name=…)` filters on LABEL and cannot be
+> that census.**
 
 ---
 
