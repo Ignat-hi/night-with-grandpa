@@ -138,12 +138,52 @@ namespace GNCutscenePrivate
 			{
 				for (int32 Index = 0; Index < Enum->NumEnums(); ++Index)
 				{
-					const int64 Raw = Enum->GetValueByIndex(Index);
-					if (Raw == static_cast<int64>(EGNVoiceLineId::None))
-					{
-						continue;
-					}
-					const FString Key = VoiceEnumNameToKey(Enum->GetNameStringByIndex(Index));
+		const int64 Raw = Enum->GetValueByIndex(Index);
+		if (Raw == static_cast<int64>(EGNVoiceLineId::None))
+		{
+			continue;
+		}
+
+		// ⛔ SKIP THE UENUM _MAX SENTINEL. Measured on a live PIE run of
+		// L_ParkNight, which is the only way this shows up:
+		//
+		//   cutscene voice id table MISMATCH derived=23 expected=22
+		//   ... [egnvoicelineid_max=23 grandma_01=19 ... ignat_10=10]
+		//
+		// UHT appends a `_MAX` entry to a UENUM, so the reflected enum has a
+		// 23rd value that is not a voice line. The skip above is by VALUE and
+		// only catches None (0), so the sentinel - ordinal 23 - sailed through
+		// and VoiceEnumNameToKey turned it into the key "egnvoicelineid_max".
+		// The map therefore carried one phantom row and the count check fired on
+		// every run.
+		//
+		// Two notes on how this was found, because both are the same mistake:
+		//
+		//  - The check was correct and the CODE was wrong. It compared a derived
+		//    set against GNNumVoiceLineIds(), which is the right comparison, and
+		//    it was right to complain.
+		//  - ⛔ I REFUTED THE OBVIOUS HYPOTHESIS WITH A BAD INSTRUMENT. A byte
+		//    scan of the built module for "_MAX" came back absent, and I took
+		//    that as proof the sentinel did not exist. It did: the name is
+		//    EGNVoiceLineId_MAX, and a literal substring scan for "_MAX" over a
+		//    compiled binary is not evidence of absence - reflection data is not
+		//    stored the way source strings are. This is the SAME trap as the
+		//    cutscene assets, where a name-table hit produced a phantom
+		//    bindings=1 and the real answer was binding_count 0. A grep that says
+		//    "not found" in a binary has proved nothing until something else
+		//    corroborates it.
+		//
+		// The fix is by NAME because _MAX is UHT's documented sentinel spelling
+		// and the alternative - comparing against GNNumVoiceLineIds() - cannot
+		// identify WHICH entry is at fault, only that one is. The map now holds
+		// exactly the 22 real lines.
+		const FString EnumName = Enum->GetNameStringByIndex(Index);
+		if (EnumName.EndsWith(TEXT("_MAX"), ESearchCase::CaseSensitive))
+		{
+			continue;
+		}
+
+		const FString Key = VoiceEnumNameToKey(EnumName);
 					if (!Key.IsEmpty())
 					{
 						Map.Add(Key, static_cast<EGNVoiceLineId>(Raw));
@@ -156,13 +196,45 @@ namespace GNCutscenePrivate
 			// entry this file's naming rule mis-spells. Said out loud, because
 			// the alternative is a line that is simply unreachable from a
 			// cutscene.
-			const int32 Expected = GNNumVoiceLineIds();
-			if (Map.Num() != Expected)
+		const int32 Expected = GNNumVoiceLineIds();
+		if (Map.Num() != Expected)
+		{
+			// ⛔ AND THE WARNING NAMES THE KEYS. It reported a bare
+			// "derived=23 expected=22" on a live PIE run of L_ParkNight, and a bare
+			// count is not actionable: EGNVoiceLineId has exactly 22 real entries
+			// (Ignat01-10, Grandpa01-08, Grandma01-04), and VoiceEnumNameToKey
+			// applied to those 22 names yields 22 DISTINCT keys - so 23 is not
+			// derivable by reading the source. Three hypotheses were formed and all
+			// three were wrong, one of them a hidden _MAX sentinel that `_MAX`
+			// being absent from the built module then refuted. A count that cannot
+			// be explained by reading the code is the same defect as a layout
+			// constant that cannot: it reports a number and withholds the thing the
+			// reader needs. So it prints every key, and - the part that actually
+			// isolates the culprit - every id's ORDINAL, because a 23rd entry can
+			// only be an ordinal the switch in GNVoiceSubsystem.cpp:179-204 does
+			// not cover, and the manifest names its ids in the same ordinals.
+			//
+			// `VoiceIdToKey` is NOT called here on purpose: it is file-static in
+			// GNVoiceSubsystem.cpp and deliberately not exported, so asking it
+			// "is this key real?" from here would mean widening an API for a log
+			// line. GNNumVoiceLineIds() is the exported authority and it is already
+			// the other half of this comparison.
+			TArray<FString> Described;
+			Described.Reserve(Map.Num());
+			for (const TPair<FString, EGNVoiceLineId>& Pair : Map)
 			{
-				UE_LOG(LogGNLog, Warning,
-					TEXT("[GNLog] cutscene voice id table MISMATCH derived=%d expected=%d — VoiceEnumNameToKey does not spell some EGNVoiceLineId the way subtitles.json does"),
-					Map.Num(), Expected);
+				Described.Add(FString::Printf(TEXT("%s=%d"),
+					*Pair.Key, static_cast<int32>(Pair.Value)));
 			}
+			Described.Sort();
+
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] cutscene voice id table MISMATCH derived=%d expected=%d. "
+					 "Every derived key, as key=ordinal - the ordinal is what "
+					 "GNVoiceSubsystem::VoiceIdToKey switches on, so an entry here "
+					 "that is NOT a real line shows as an ordinal it does not cover: [%s]"),
+				Map.Num(), Expected, *FString::Join(Described, TEXT(" ")));
+		}
 		}
 		return Map;
 	}
