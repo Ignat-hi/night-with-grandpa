@@ -1,0 +1,98 @@
+{
+ "level": "/Game/GrandpaNight/Maps/L_ParkNight",
+ "utc": "2026-09-30T23:55:55.031680",
+ "actors": 313,
+ "protected": {
+  "PlayerStart": [
+   "PlayerStart_0(label=PS_Ignat)"
+  ],
+  "TargetPoint": [
+   "TargetPoint_0(label=TP_GrandpaSpawn)"
+  ],
+  "NavMeshBoundsVolume": [
+   "NavMeshBoundsVolume_0(label=NavMeshBounds_Park)"
+  ],
+  "RecastNavMesh": [
+   "RecastNavMesh-Default(label=RecastNavMesh-Default)"
+  ],
+  "BP_Threat": [
+   "BP_Threat_C_0(label=GN_Grandpa_Threat)"
+  ]
+ },
+ "mesh_refs": 289,
+ "resolved": 289,
+ "missing": [],
+ "prefix_counts_by_label": {
+  "AAA_": 251
+ },
+ "prefix_counts_by_name": {},
+ "duplicates": {
+  "AAA_Shrub_01": 2,
+  "AAA_Shrub_02": 2,
+  "AAA_Shrub_03": 2,
+  "AAA_Shrub_04": 2,
+  "AAA_Shrub_05": 2,
+  "AAA_Shrub_06": 2,
+  "AAA_Shrub_07": 2,
+  "AAA_Shrub_08": 2,
+  "AAA_Shrub_09": 2,
+  "AAA_Shrub_10": 2,
+  "AAA_Shrub_11": 2,
+  "AAA_Shrub_12": 2,
+  "AAA_Shrub_13": 2,
+  "AAA_Shrub_14": 2,
+  "AAA_Shrub_15": 2,
+  "AAA_Shrub_16": 2,
+  "AAA_Shrub_17": 2,
+  "AAA_Shrub_18": 2,
+  "AAA_Shrub_19": 2,
+  "AAA_Shrub_20": 2,
+  "AAA_Shrub_21": 2,
+  "AAA_Shrub_22": 2,
+  "AAA_Shrub_23": 2,
+  "AAA_Shrub_24": 2,
+  "AAA_Shrub_25": 2,
+  "AAA_Shrub_26": 2,
+  "AAA_Shrub_27": 2,
+  "AAA_Shrub_28": 2,
+  "AAA_Shrub_29": 2,
+  "AAA_Shrub_30": 2
+ },
+ "distinct_meshes": 47,
+ "fails": [
+  "label AAA_Shrub_01 is held by 2 actors at DIFFERENT positions ['(-354,417,0)', '(1665,478,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_02 is held by 2 actors at DIFFERENT positions ['(791,-366,0)', '(929,1365,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_03 is held by 2 actors at DIFFERENT positions ['(-1062,900,0)', '(1246,-1015,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_04 is held by 2 actors at DIFFERENT positions ['(-1665,246,0)', '(83,117,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_05 is held by 2 actors at DIFFERENT positions ['(-732,1365,0)', '(1229,-665,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_06 is held by 2 actors at DIFFERENT positions ['(-624,601,0)', '(1665,335,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_07 is held by 2 actors at DIFFERENT positions ['(-1665,389,0)', '(521,-181,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_08 is held by 2 actors at DIFFERENT positions ['(-1332,1085,0)', '(-807,-1015,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_09 is held by 2 actors at DIFFERENT positions ['(-186,302,0)', '(1665,191,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_10 is held by 2 actors at DIFFERENT positions ['(-1665,533,0)', '(959,-480,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_11 is held by 2 actors at DIFFERENT positions ['(-895,786,0)', '(1665,1405,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_12 is held by 2 actors at DIFFERENT positions ['(1665,48,0)', '(250,3,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_13 is held by 2 actors at DIFFERENT positions ['(1396,-779,0)', '(1517,1365,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_14 is held by 2 actors at DIFFERENT positions ['(-1665,676,0)', '(-457,487,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_15 is held by 2 actors at DIFFERENT positions ['(-1200,-1015,0)', '(688,-295,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_16 is held by 2 actors at DIFFERENT positions ['(-1165,971,0)', '(-1665,-537,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_17 is held by 2 actors at DIFFERENT positions ['(-19,188,0)', '(1665,-94,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_18 is held by 2 actors at DIFFERENT positions ['(-1665,819,0)', '(1126,-594,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_19 is held by 2 actors at DIFFERENT positions ['(-727,672,0)', '(51,1365,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_20 is held by 2 actors at DIFFERENT positions ['(-1665,-393,0)', '(418,-110,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_21 is held by 2 actors at DIFFERENT positions ['(-1436,1156,0)', '(1665,-237,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_22 is held by 2 actors at DIFFERENT positions ['(-1610,1365,0)', '(-290,373,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_23 is held by 2 actors at DIFFERENT positions ['(-1665,962,0)', '(855,-409,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_24 is held by 2 actors at DIFFERENT positions ['(-998,857,0)', '(1665,975,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_25 is held by 2 actors at DIFFERENT positions ['(-1665,-250,0)', '(147,74,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_26 is held by 2 actors at DIFFERENT positions ['(1293,-708,0)', '(1665,-381,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_27 is held by 2 actors at DIFFERENT positions ['(-1414,1365,0)', '(-560,558,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_28 is held by 2 actors at DIFFERENT positions ['(1665,832,0)', '(585,-224,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_29 is held by 2 actors at DIFFERENT positions ['(-1269,1042,0)', '(-1665,-107,0)'] -- a label collision, not a double placement; needs a human look",
+  "label AAA_Shrub_30 is held by 2 actors at DIFFERENT positions ['(-123,259,0)', '(1665,-524,0)'] -- a label collision, not a double placement; needs a human look",
+  "scale trap: AAA_DeadTrunk_03 is 30129 cm on its largest axis",
+  "scale trap: AAA_DeadTrunk_04 is 29524 cm on its largest axis",
+  "scale trap: AAA_DeadTrunk_02 is 26114 cm on its largest axis",
+  "scale trap: AAA_DeadTrunk_01 is 30510 cm on its largest axis"
+ ]
+}

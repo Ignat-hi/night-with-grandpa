@@ -1,0 +1,73 @@
+100/100. The suite is green for the first time under a filter that selects all of it, and the last two tests were wrong in three different ways.
+
+BEFORE  Found  68 automation tests based on 'NightWithGrandpa'      68 pass
+AFTER   Found 100 automation tests based on 'GrandpaNight+NightWithGrandpa'
+        100 completed, 100 Success, 0 Fail, 0 without a verdict
+        **** TEST COMPLETE. EXIT CODE: 0 ****
+
+68/68 was never 68 of 100. It was 68 of a SUBSET, presented as the whole: the
+project's standard command cannot select the 16 tests rooted at GrandpaNight.
+The separator is the fix and it belongs in the project's own command line, not
+in a note somebody has to remember.
+
+THREE TEST BUGS, THREE DIFFERENT SPECIES
+========================================
+1. MixerStateDump - a guard that skipped the work on success.
+
+     if (TestFalse(..., Line.IsEmpty())) { continue; }
+
+   TestFalse returns TRUE when the assertion PASSES. So the guard continued
+   exactly when the line WAS found, and ran all twelve real assertions only when
+   it was MISSING. The test then failed on the one honest assertion while
+   checking nothing it claimed to check, and the message blamed the director.
+
+2. MixerStateDump - reading an asynchronous sink once.
+
+   With the guard repaired, the test reported "emits one MIXER line" as false
+   for all five states - while the MIXER line was provably in the array, with a
+   token that matched by eye. A diagnostic that printed the capture alongside
+   the search string showed Num()==2 at the assertion and FOUR entries in the
+   very next loop: the array grew between two adjacent statements.
+
+   That is a data race, and it was a real one. FOutputDeviceRedirector delivers
+   on another thread while the test read TArray<FString> Lines unsynchronised.
+   Lines is now guarded by an FCriticalSection, with Num/LineAt/Reset accessors
+   so no call site can reach the array without the lock.
+
+   But the mutex made each read CONSISTENT without making two reads happen at
+   the same instant, and the redirector is asynchronous: a line SetThreatState
+   logged synchronously is not in the array when the call returns. The ordering
+   still had to be waited out. WaitForLineContaining does that with a bounded
+   5 s poll and yields the thread; it is the test's own thread, no world tick is
+   involved. A single unsynchronised read was undefined behaviour AND the wrong
+   order, and only the second one explains the five failures.
+
+   The diagnostic stayed in. A failure now prints every captured line and the
+   string it searched for, because "the director emitted nothing" and "the
+   director emitted the wrong thing" have opposite fixes and used to look
+   identical.
+
+3. SpatialToggle - arithmetic that cannot hold.
+
+   240 alternating calls run Index 0..239, so the LAST call is 239, which is
+   odd, so the value written last is FALSE. The assertion demanded 1 and
+   called it "an even number of alternating calls leaves the toggle on". No
+   even-length loop starting at 0 can satisfy it. The expectation is now derived
+   from the loop, so it cannot drift if the count ever changes.
+
+   The neighbouring assertion was worse - it demanded that an explicit
+   SetSpatializationEnabled(true) leave a cvar holding 0. That is a contract no
+   settings toggle can honour: the row in the menu calls this with the value
+   the player chose, so deferring to a console write would make the menu inert.
+   The PRODUCT is right and the expectation was not. It is replaced with the
+   check that actually discriminates - a flip the guard must never skip - which
+   fails a cached implementation and passes a live one. Read-through was
+   already asserted above and passes.
+
+   Two of the three were tests defending a behaviour the product should not
+   have. The temptation was to make the tests agree with the code; the code was
+   checked first, and where it was right the test was corrected instead.
+
+Also in this commit: a 10th _tmp_PH_* directory found and deliberately left
+alone, because it was not byte-identical to the nine that were safe to delete
+and guessing was the wrong move. Recorded, not guessed at.

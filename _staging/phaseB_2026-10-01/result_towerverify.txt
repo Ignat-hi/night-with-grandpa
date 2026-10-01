@@ -1,0 +1,116 @@
+EXIT=0
+SCRIPT=E:\GNight/_staging/build/phaseB_verify_live.py
+MODE_REPORT=none (no PWNAME, no SUBS)
+ARGS=["/Game/GrandpaNight/Maps/L_TowerNight", "Tower_"]
+WALL_S=0.3
+--- BEGIN CAPTURED OUTPUT ---
+
+==============================================================================
+PHASEB VERIFY (live world, reloaded from disk)  /Game/GrandpaNight/Maps/L_TowerNight
+==============================================================================
+utc=2026-09-30T23:57:24.413208
+load_map(/Game/GrandpaNight/Maps/L_TowerNight) -> <Object '/Game/GrandpaNight/Maps/L_TowerNight.L_TowerNight' (0x00000002DB963800) Class 'World'>
+editor_world=L_TowerNight  actors=107
+Content/ .uasset packages on disk: 708
+
+==============================================================================
+PROTECTED ACTORS  (must survive)
+==============================================================================
+  NavMeshBoundsVolume  x1   NavMeshBoundsVolume_0(label=NavMeshBoundsVolume_Tower)
+  RecastNavMesh        x1   RecastNavMesh-Default(label=RecastNavMesh-Default)
+  BP_Threat            x1   BP_Threat_C_0(label=BP_Threat_C_0)
+  PlayerStart          x1   PlayerStart_0(label=PlayerStart_Tower)
+  TargetPoint          x8   TargetPoint_0(label=TP_Z0), TargetPoint_1(label=TP_Z1), TargetPoint_2(label=TP_Z2), TargetPoint_3(label=TP_Z3), TargetPoint_4(label=TP_Z4), TargetPoint_5(label=TP_Z5), TargetPoint_6(label=TP_Z6), TargetPoint_7(label=TP_Z7)
+
+==============================================================================
+THE GATE -- every StaticMeshComponent reference resolved against disk
+==============================================================================
+StaticMeshComponent references with a mesh: 77
+  resolved on disk : 77
+  MISSING          : 0
+
+==============================================================================
+MESH USAGE CENSUS  (distinct meshes actually referenced by the level)
+==============================================================================
+distinct meshes referenced: 48
+  SM_FacAAA_drill_press_01                     x1
+  SM_FacAAA_hand_truck                         x1
+  SM_FacAAA_hanging_industrial_lamp            x1
+  SM_FacAAA_industrial_pipe_lamp               x1
+  SM_FacAAA_metal_tool_chest                   x1
+  SM_FacAAA_modular_electric_cables            x2
+  SM_FacAAA_modular_fire_escape                x1
+  SM_FacAAA_old_military_compressor            x1
+  SM_FacAAA_old_military_crate                 x2
+  SM_FacAAA_power_box_01                       x1
+  SM_FacAAA_steel_frame_shelves_01             x1
+  SM_FacAAA_tool_cart                          x1
+  SM_FacAAA_utility_box_01                     x2
+  SM_FacAAA_wooden_military_crate              x1
+  SM_TowerBridge                               x1
+  SM_TowerDecks                                x1
+  SM_TowerFinial                               x1
+  SM_TowerLadder                               x6
+  SM_TowerLampRoom_Glass                       x1
+  SM_TowerPumpHall                             x1
+  SM_TowerRoofDeck                             x1
+  SM_TowerServiceSlot                          x4
+  SM_TowerShaft                                x1
+  SM_TowerWindow                               x1
+  SM_TowerWindow_Glass                         x1
+  SM_Tower_AntennaMast                         x1
+  SM_Tower_CableDrum                           x2
+  SM_Tower_CableTray                           x2
+  SM_Tower_ConduitRun                          x2
+  SM_Tower_Gauge                               x2
+  SM_Tower_Ground                              x1
+  SM_Tower_Insulator                           x2
+  SM_Tower_Plinth                              x1
+  SM_Tower_ServicesBracket                     x8
+  SM_Tower_ShaftShell_V2                       x1
+  SM_Tower_SignPlate                           x1
+  SM_Tower_Tank                                x1
+  SM_Tower_ValveWheel                          x3
+  SM_Tower_VentCap                             x1
+  SM_Tower_VentLouvre                          x1
+  SM_Tower_Winch                               x1
+  SM_WindowGlowPlane                           x1
+  SM_industrial_caged_sconce                   x3
+  SM_industrial_wall_lamp                      x1
+  SM_modular_airduct_rectangular_01            x1
+  SM_modular_industrial_pipes_01               x3
+  SM_propane_tank                              x1
+  SM_wooden_ladder                             x1
+
+==============================================================================
+PLACED COUNTS BY PREFIX
+==============================================================================
+  Tower_             by LABEL x75    by NAME x0
+  duplicate LABELS inside those prefixes: 0
+
+==============================================================================
+SCALE READ  (player capsule 164 cm, factory wall 900 cm, 200 L drum 88 cm)
+==============================================================================
+actor                              world size cm (x,y,z)          actor scale
+  Tower_Decks                      ( 1006.0, 1006.0, 1481.0)   (1.000,1.000,1.000)
+  Tower_Shaft                      ( 1000.0, 1000.0, 1330.0)   (1.000,1.000,1.000)
+  Tower_Kit_FireEscape             (  666.1,  142.1,  975.7)   (1.000,1.000,1.000)
+  Tower_Ladder_Z0_Z1               (   73.9,   70.0,  420.0)   (1.000,1.000,1.000)
+  Tower_Ladder_Z1_Z2               (   73.9,   70.0,  420.0)   (1.000,1.000,1.000)
+  Tower_Ladder_Z2_Z3               (   73.9,   70.0,  420.0)   (1.000,1.000,1.000)
+  Tower_Ladder_Z3_Z4               (   73.9,   70.0,  420.0)   (1.000,1.000,1.000)
+  Tower_Vent_Z2                    (  300.0,   40.0,  300.0)   (1.000,1.000,1.000)
+  Tower_PumpHall                   ( 1160.0, 1030.0,  296.0)   (1.000,1.000,1.000)
+  Tower_Z7_Bridge                  ( 2207.0,  166.0,  269.0)   (1.000,1.000,1.000)
+  Tower_ShopWindow                 (   82.0,  236.0,  266.0)   (1.000,1.000,1.000)
+  Tower_Tank                       (  680.0,  692.6,  248.0)   (1.000,1.000,1.000)
+  Tower_Ladder_Z5_Z6               (   73.9,   70.0,  240.0)   (1.000,1.000,0.571)
+  Tower_Kit_Rack_Z2                (   50.2,  109.7,  214.1)   (1.000,1.000,1.000)
+actors over 4000 cm on any axis (would be a metres-into-cm error): 0
+
+==============================================================================
+VERDICT
+==============================================================================
+VERDICT: PASS   failures=0
+
+--- END CAPTURED OUTPUT ---

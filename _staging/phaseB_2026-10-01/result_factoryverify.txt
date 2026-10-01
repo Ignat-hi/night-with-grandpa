@@ -1,0 +1,113 @@
+EXIT=0
+SCRIPT=E:\GNight/_staging/build/phaseB_verify_live.py
+MODE_REPORT=none (no PWNAME, no SUBS)
+ARGS=["/Game/GrandpaNight/Maps/L_FactoryNight", "AAA_"]
+WALL_S=0.2
+--- BEGIN CAPTURED OUTPUT ---
+
+==============================================================================
+PHASEB VERIFY (live world, reloaded from disk)  /Game/GrandpaNight/Maps/L_FactoryNight
+==============================================================================
+utc=2026-09-30T23:57:25.034493
+load_map(/Game/GrandpaNight/Maps/L_FactoryNight) -> <Object '/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight' (0x00000002DB969A00) Class 'World'>
+editor_world=L_FactoryNight  actors=188
+Content/ .uasset packages on disk: 708
+
+==============================================================================
+PROTECTED ACTORS  (must survive)
+==============================================================================
+  NavMeshBoundsVolume  x1   NavMeshBoundsVolume_0(label=NavMeshBounds_Factory)
+  RecastNavMesh        x1   RecastNavMesh-Default(label=RecastNavMesh-Default)
+  BP_Threat            x1   BP_Threat_C_0(label=BP_Threat_C_0)
+  PlayerStart          x2   PlayerStart_0(label=PS_Ignat), PlayerStart_1(label=PS_Ignat_Factory)
+  TargetPoint          x1   TargetPoint_1(label=TP_Grandpa_Factory)
+
+==============================================================================
+THE GATE -- every StaticMeshComponent reference resolved against disk
+==============================================================================
+StaticMeshComponent references with a mesh: 157
+  resolved on disk : 157
+  MISSING          : 0
+
+==============================================================================
+MESH USAGE CENSUS  (distinct meshes actually referenced by the level)
+==============================================================================
+distinct meshes referenced: 45
+  SM_Barrel_01                                 x7
+  SM_FacAAA_Barrel_02                          x2
+  SM_FacAAA_barrel_03                          x1
+  SM_FacAAA_can_rusted                         x1
+  SM_FacAAA_concrete_road_barrier_02           x4
+  SM_FacAAA_drill_press_01                     x1
+  SM_FacAAA_exterior_aircon_unit               x1
+  SM_FacAAA_hand_truck                         x1
+  SM_FacAAA_hanging_industrial_lamp            x4
+  SM_FacAAA_industrial_pipe_lamp               x2
+  SM_FacAAA_industrial_storage_cart            x1
+  SM_FacAAA_metal_tool_chest                   x1
+  SM_FacAAA_modular_airduct_circular_01        x1
+  SM_FacAAA_modular_chainlink_fence            x7
+  SM_FacAAA_modular_electric_cables            x2
+  SM_FacAAA_modular_electricity_poles          x3
+  SM_FacAAA_modular_fire_escape                x1
+  SM_FacAAA_modular_pipes_plastic_01           x1
+  SM_FacAAA_mounted_fluorescent_lights         x4
+  SM_FacAAA_old_military_compressor            x1
+  SM_FacAAA_old_military_crate                 x8
+  SM_FacAAA_plastic_crate_02                   x4
+  SM_FacAAA_power_box_01                       x2
+  SM_FacAAA_security_camera_01                 x1
+  SM_FacAAA_security_light                     x1
+  SM_FacAAA_steel_frame_shelves_01             x2
+  SM_FacAAA_tool_cart                          x2
+  SM_FacAAA_utility_box_01                     x2
+  SM_FacAAA_water_manhole_cover                x3
+  SM_FacAAA_wooden_military_crate              x4
+  SM_FacAAA_worn_metal_rack                    x2
+  SM_FactoryColumn_v2                          x4
+  SM_FactoryFloor_v2                           x1
+  SM_FactoryMachine_v2                         x12
+  SM_FactoryShelf_v2                           x4
+  SM_FactoryWall_v2                            x17
+  SM_concrete_road_barrier                     x2
+  SM_industrial_caged_sconce                   x4
+  SM_industrial_wall_lamp                      x1
+  SM_large_iron_gate                           x1
+  SM_modular_airduct_rectangular_01            x26
+  SM_modular_factory_facade                    x4
+  SM_overhead_crane                            x1
+  SM_rollershutter_door                        x1
+  SM_wooden_ladder                             x2
+
+==============================================================================
+PLACED COUNTS BY PREFIX
+==============================================================================
+  AAA_               by LABEL x76    by NAME x0
+  duplicate LABELS inside those prefixes: 0
+
+==============================================================================
+SCALE READ  (player capsule 164 cm, factory wall 900 cm, 200 L drum 88 cm)
+==============================================================================
+actor                              world size cm (x,y,z)          actor scale
+  AAA_modular_fire_escape_00       (  666.1,  142.1,  975.7)   (1.000,1.000,1.000)
+  AAA_modular_electricity_poles_00 ( 1311.9,  195.7,  700.0)   (1.000,1.000,1.000)
+  AAA_modular_electricity_poles_01 ( 1311.9,  195.7,  700.0)   (1.000,1.000,1.000)
+  AAA_modular_electricity_poles_02 ( 1311.9,  195.7,  700.0)   (1.000,1.000,1.000)
+  AAA_Task_00                      (  389.7,  256.0,  305.1)   (1.000,1.000,1.000)
+  AAA_Task_01                      (  389.7,  256.0,  305.1)   (1.000,1.000,1.000)
+  AAA_Task_02                      (  389.7,  256.0,  305.1)   (1.000,1.000,1.000)
+  AAA_Task_03                      (  389.7,  256.0,  305.1)   (1.000,1.000,1.000)
+  AAA_Task_04                      (  389.7,  256.0,  305.1)   (1.000,1.000,1.000)
+  AAA_Task_05                      (  389.7,  256.0,  305.1)   (1.000,1.000,1.000)
+  AAA_modular_chainlink_fence_00   (  811.5,  214.9,  252.3)   (1.000,1.000,1.000)
+  AAA_modular_chainlink_fence_01   (  811.5,  214.9,  252.3)   (1.000,1.000,1.000)
+  AAA_modular_chainlink_fence_02   (  811.5,  214.9,  252.3)   (1.000,1.000,1.000)
+  AAA_modular_chainlink_fence_03   (  811.5,  214.9,  252.3)   (1.000,1.000,1.000)
+actors over 4000 cm on any axis (would be a metres-into-cm error): 0
+
+==============================================================================
+VERDICT
+==============================================================================
+VERDICT: PASS   failures=0
+
+--- END CAPTURED OUTPUT ---

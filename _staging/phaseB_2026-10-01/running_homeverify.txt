@@ -1,0 +1,3 @@
+started 2026-09-30T23:57:25.512945
+script=E:\GNight/_staging/build/phaseB_verify_live.py
+argv=['/Game/GrandpaNight/Maps/L_HomeDawn', 'AAA_', 'M_Home_']

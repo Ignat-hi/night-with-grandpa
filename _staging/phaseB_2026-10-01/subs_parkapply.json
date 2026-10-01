@@ -1,0 +1,26 @@
+[
+ [
+  "unreal.MaterialEditingLibrary.connect_material_expressions(\n            expr, \"\", unreal.MaterialProperty.MP_BASE_COLOR)",
+  "unreal.MaterialEditingLibrary.connect_material_property(\n            expr, \"\", unreal.MaterialProperty.MP_BASE_COLOR)"
+ ],
+ [
+  "unreal.MaterialEditingLibrary.connect_material_expressions(\n            expr2, \"\", unreal.MaterialProperty.MP_ROUGHNESS)",
+  "unreal.MaterialEditingLibrary.connect_material_property(\n            expr2, \"\", unreal.MaterialProperty.MP_ROUGHNESS)"
+ ],
+ [
+  "unreal.MaterialEditingLibrary.connect_material_expressions(\n                e, \"\", unreal.MaterialProperty.MP_EMISSIVE_COLOR)",
+  "unreal.MaterialEditingLibrary.connect_material_property(\n                e, \"\", unreal.MaterialProperty.MP_EMISSIVE_COLOR)"
+ ],
+ [
+  "\", \".join(c.split(\"/\")[-1] for c in cands[1:4])",
+  "\", \".join(c[1].split(\"/\")[-1] for c in cands[1:4])"
+ ],
+ [
+  "    task.set_editor_property(\"import_materials\", False)\n    task.set_editor_property(\"import_textures\", False)\n    task.set_editor_property(\"import_animations\", False)",
+  "    for _pt in (\"import_materials\", \"import_textures\", \"import_animations\"):\n        try:\n            task.set_editor_property(_pt, False)\n        except Exception as _pe:\n            out(\"  NOTE: AssetImportTask.%s is ABSENT on this build (%s) -- UE5\"\n                \" Interchange has no such toggle; import proceeds with the\"\n                \" importer defaults.\" % (_pt, _pe))"
+ ],
+ [
+  "st_check = Stage(\"contract\", 1)",
+  "st_check = Stage(\"contract\", 0)"
+ ]
+]

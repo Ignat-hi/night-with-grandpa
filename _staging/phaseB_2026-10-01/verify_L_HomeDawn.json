@@ -1,0 +1,36 @@
+{
+ "level": "/Game/GrandpaNight/Maps/L_HomeDawn",
+ "utc": "2026-09-30T23:57:25.702105",
+ "actors": 49,
+ "protected": {
+  "NavMeshBoundsVolume": [
+   "NavMeshBoundsVolume_0(label=NavMeshBoundsVolume_Home)"
+  ],
+  "PlayerStart": [
+   "PlayerStart_0(label=PlayerStart_Home)"
+  ],
+  "TargetPoint": [
+   "TargetPoint_0(label=TP_Courtyard)",
+   "TargetPoint_1(label=TP_Well)",
+   "TargetPoint_2(label=TP_Entrance)",
+   "TargetPoint_3(label=TP_MainRoom)",
+   "TargetPoint_4(label=TP_Bed)",
+   "TargetPoint_5(label=TP_Samovar)",
+   "TargetPoint_6(label=TP_Window_H6)"
+  ],
+  "RecastNavMesh": [
+   "RecastNavMesh-Default(label=RecastNavMesh-Default)"
+  ],
+  "BP_Threat": [
+   "BP_Threat_C_0(label=BP_Threat_C_0)"
+  ]
+ },
+ "mesh_refs": 19,
+ "resolved": 19,
+ "missing": [],
+ "prefix_counts_by_label": {},
+ "prefix_counts_by_name": {},
+ "duplicates": {},
+ "distinct_meshes": 19,
+ "fails": []
+}

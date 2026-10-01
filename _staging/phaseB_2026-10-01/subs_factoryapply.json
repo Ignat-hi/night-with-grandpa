@@ -1,0 +1,10 @@
+[
+ [
+  "usable.setdefault(slug, \"%s/%s\" % (DEST, PREFIX, slug))",
+  "usable.setdefault(slug, \"%s/%s%s\" % (DEST, PREFIX, slug))"
+ ],
+ [
+  "fail(\"spawn_actor_from_class(unreal.ReflectionCapture) returned \"",
+  "fail(\"%s: spawn_actor_from_class(unreal.ReflectionCapture) returned \""
+ ]
+]

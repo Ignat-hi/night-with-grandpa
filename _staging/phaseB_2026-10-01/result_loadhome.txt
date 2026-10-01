@@ -1,0 +1,4 @@
+EXIT=0
+SCRIPT=LOAD
+LEVEL=/Game/GrandpaNight/Maps/L_HomeDawn
+RESULT=L_HomeDawn

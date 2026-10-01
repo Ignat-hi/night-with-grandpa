@@ -1,0 +1,33 @@
+{
+ "level": "/Game/GrandpaNight/Maps/L_FactoryNight",
+ "utc": "2026-09-30T23:57:25.237733",
+ "actors": 188,
+ "protected": {
+  "PlayerStart": [
+   "PlayerStart_0(label=PS_Ignat)",
+   "PlayerStart_1(label=PS_Ignat_Factory)"
+  ],
+  "TargetPoint": [
+   "TargetPoint_1(label=TP_Grandpa_Factory)"
+  ],
+  "NavMeshBoundsVolume": [
+   "NavMeshBoundsVolume_0(label=NavMeshBounds_Factory)"
+  ],
+  "RecastNavMesh": [
+   "RecastNavMesh-Default(label=RecastNavMesh-Default)"
+  ],
+  "BP_Threat": [
+   "BP_Threat_C_0(label=BP_Threat_C_0)"
+  ]
+ },
+ "mesh_refs": 157,
+ "resolved": 157,
+ "missing": [],
+ "prefix_counts_by_label": {
+  "AAA_": 76
+ },
+ "prefix_counts_by_name": {},
+ "duplicates": {},
+ "distinct_meshes": 45,
+ "fails": []
+}

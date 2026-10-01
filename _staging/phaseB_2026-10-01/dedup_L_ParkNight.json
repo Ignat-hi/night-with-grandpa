@@ -1,0 +1,680 @@
+{
+ "utc": "2026-09-30T23:55:54.797227",
+ "killed": [
+  {
+   "label": "AAA_Lamp_01",
+   "name": "StaticMeshActor_58",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Art/Park/PH_street_lamp_01.PH_street_lamp_01",
+   "pos": [
+    990,
+    990,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_02",
+   "name": "StaticMeshActor_59",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Art/Park/PH_street_lamp_01.PH_street_lamp_01",
+   "pos": [
+    -990,
+    990,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_03",
+   "name": "StaticMeshActor_60",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Art/Park/PH_street_lamp_01.PH_street_lamp_01",
+   "pos": [
+    -990,
+    -990,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_04",
+   "name": "StaticMeshActor_61",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Art/Park/PH_street_lamp_01.PH_street_lamp_01",
+   "pos": [
+    990,
+    -990,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_05",
+   "name": "StaticMeshActor_62",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Art/Park/PH_street_lamp_01.PH_street_lamp_01",
+   "pos": [
+    -1200,
+    1500,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_06",
+   "name": "StaticMeshActor_63",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Art/Park/PH_street_lamp_01.PH_street_lamp_01",
+   "pos": [
+    0,
+    1500,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_07",
+   "name": "StaticMeshActor_64",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Art/Park/PH_street_lamp_01.PH_street_lamp_01",
+   "pos": [
+    1200,
+    1500,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_08",
+   "name": "StaticMeshActor_65",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Art/Park/PH_street_lamp_01.PH_street_lamp_01",
+   "pos": [
+    -1200,
+    -1150,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_09",
+   "name": "StaticMeshActor_66",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Art/Park/PH_street_lamp_01.PH_street_lamp_01",
+   "pos": [
+    1200,
+    -1150,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_10",
+   "name": "StaticMeshActor_67",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Art/Park/PH_street_lamp_01.PH_street_lamp_01",
+   "pos": [
+    -1800,
+    400,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_11",
+   "name": "StaticMeshActor_68",
+   "class": "StaticMeshActor",
+   "mesh": "/Game/Art/Park/PH_street_lamp_01.PH_street_lamp_01",
+   "pos": [
+    1800,
+    400,
+    0
+   ]
+  }
+ ],
+ "kept": [
+  {
+   "label": "AAA_Lamp_01",
+   "name": "StaticMeshActor_107",
+   "pos": [
+    990,
+    990,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_02",
+   "name": "StaticMeshActor_108",
+   "pos": [
+    -990,
+    990,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_03",
+   "name": "StaticMeshActor_109",
+   "pos": [
+    -990,
+    -990,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_04",
+   "name": "StaticMeshActor_110",
+   "pos": [
+    990,
+    -990,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_05",
+   "name": "StaticMeshActor_111",
+   "pos": [
+    -1200,
+    1500,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_06",
+   "name": "StaticMeshActor_112",
+   "pos": [
+    0,
+    1500,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_07",
+   "name": "StaticMeshActor_113",
+   "pos": [
+    1200,
+    1500,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_08",
+   "name": "StaticMeshActor_114",
+   "pos": [
+    -1200,
+    -1150,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_09",
+   "name": "StaticMeshActor_115",
+   "pos": [
+    1200,
+    -1150,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_10",
+   "name": "StaticMeshActor_116",
+   "pos": [
+    -1800,
+    400,
+    0
+   ]
+  },
+  {
+   "label": "AAA_Lamp_11",
+   "name": "StaticMeshActor_117",
+   "pos": [
+    1800,
+    400,
+    0
+   ]
+  }
+ ],
+ "label_only_collisions": [
+  {
+   "label": "AAA_Shrub_01",
+   "positions": [
+    [
+     -354,
+     417,
+     0
+    ],
+    [
+     1665,
+     478,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_02",
+   "positions": [
+    [
+     792,
+     -366,
+     0
+    ],
+    [
+     929,
+     1365,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_03",
+   "positions": [
+    [
+     -1062,
+     901,
+     0
+    ],
+    [
+     1246,
+     -1015,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_04",
+   "positions": [
+    [
+     -1665,
+     247,
+     0
+    ],
+    [
+     84,
+     118,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_05",
+   "positions": [
+    [
+     -733,
+     1365,
+     0
+    ],
+    [
+     1230,
+     -665,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_06",
+   "positions": [
+    [
+     -625,
+     602,
+     0
+    ],
+    [
+     1665,
+     335,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_07",
+   "positions": [
+    [
+     -1665,
+     390,
+     0
+    ],
+    [
+     521,
+     -181,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_08",
+   "positions": [
+    [
+     -1333,
+     1086,
+     0
+    ],
+    [
+     -808,
+     -1015,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_09",
+   "positions": [
+    [
+     -187,
+     303,
+     0
+    ],
+    [
+     1665,
+     192,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_10",
+   "positions": [
+    [
+     -1665,
+     533,
+     0
+    ],
+    [
+     959,
+     -480,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_11",
+   "positions": [
+    [
+     -895,
+     787,
+     0
+    ],
+    [
+     1665,
+     1405,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_12",
+   "positions": [
+    [
+     251,
+     4,
+     0
+    ],
+    [
+     1665,
+     49,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_13",
+   "positions": [
+    [
+     1397,
+     -779,
+     0
+    ],
+    [
+     1518,
+     1365,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_14",
+   "positions": [
+    [
+     -1665,
+     676,
+     0
+    ],
+    [
+     -457,
+     488,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_15",
+   "positions": [
+    [
+     -1200,
+     -1015,
+     0
+    ],
+    [
+     688,
+     -296,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_16",
+   "positions": [
+    [
+     -1665,
+     -537,
+     0
+    ],
+    [
+     -1166,
+     972,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_17",
+   "positions": [
+    [
+     -20,
+     188,
+     0
+    ],
+    [
+     1665,
+     -94,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_18",
+   "positions": [
+    [
+     -1665,
+     820,
+     0
+    ],
+    [
+     1126,
+     -594,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_19",
+   "positions": [
+    [
+     -728,
+     672,
+     0
+    ],
+    [
+     52,
+     1365,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_20",
+   "positions": [
+    [
+     -1665,
+     -394,
+     0
+    ],
+    [
+     418,
+     -111,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_21",
+   "positions": [
+    [
+     -1436,
+     1156,
+     0
+    ],
+    [
+     1665,
+     -238,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_22",
+   "positions": [
+    [
+     -1610,
+     1365,
+     0
+    ],
+    [
+     -290,
+     373,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_23",
+   "positions": [
+    [
+     -1665,
+     963,
+     0
+    ],
+    [
+     856,
+     -410,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_24",
+   "positions": [
+    [
+     -998,
+     857,
+     0
+    ],
+    [
+     1665,
+     976,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_25",
+   "positions": [
+    [
+     -1665,
+     -251,
+     0
+    ],
+    [
+     148,
+     74,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_26",
+   "positions": [
+    [
+     1293,
+     -709,
+     0
+    ],
+    [
+     1665,
+     -381,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_27",
+   "positions": [
+    [
+     -1414,
+     1365,
+     0
+    ],
+    [
+     -561,
+     558,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_28",
+   "positions": [
+    [
+     585,
+     -225,
+     0
+    ],
+    [
+     1665,
+     832,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_29",
+   "positions": [
+    [
+     -1665,
+     -108,
+     0
+    ],
+    [
+     -1269,
+     1042,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "AAA_Shrub_30",
+   "positions": [
+    [
+     -123,
+     259,
+     0
+    ],
+    [
+     1665,
+     -524,
+     0
+    ]
+   ]
+  }
+ ],
+ "fails": []
+}

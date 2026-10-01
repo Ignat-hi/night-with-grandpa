@@ -1,0 +1,6 @@
+loadtower	LOAD	/Game/GrandpaNight/Maps/L_TowerNight
+towerverify	E:\GNight/_staging/build/phaseB_verify_live.py	/Game/GrandpaNight/Maps/L_TowerNight	Tower_
+loadfac	LOAD	/Game/GrandpaNight/Maps/L_FactoryNight
+factoryverify	E:\GNight/_staging/build/phaseB_verify_live.py	/Game/GrandpaNight/Maps/L_FactoryNight	AAA_
+loadhome	LOAD	/Game/GrandpaNight/Maps/L_HomeDawn
+homeverify	E:\GNight/_staging/build/phaseB_verify_live.py	/Game/GrandpaNight/Maps/L_HomeDawn	AAA_	M_Home_

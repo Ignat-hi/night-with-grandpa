@@ -1,0 +1,74 @@
+EXIT=0
+SCRIPT=E:\GNight/_staging/build/phaseB_verify_live.py
+MODE_REPORT=none (no PWNAME, no SUBS)
+ARGS=["/Game/GrandpaNight/Maps/L_HomeDawn", "AAA_", "M_Home_"]
+WALL_S=0.2
+--- BEGIN CAPTURED OUTPUT ---
+
+==============================================================================
+PHASEB VERIFY (live world, reloaded from disk)  /Game/GrandpaNight/Maps/L_HomeDawn
+==============================================================================
+utc=2026-09-30T23:57:25.515461
+load_map(/Game/GrandpaNight/Maps/L_HomeDawn) -> <Object '/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn' (0x00000002DB960000) Class 'World'>
+editor_world=L_HomeDawn  actors=49
+Content/ .uasset packages on disk: 708
+
+==============================================================================
+PROTECTED ACTORS  (must survive)
+==============================================================================
+  NavMeshBoundsVolume  x1   NavMeshBoundsVolume_0(label=NavMeshBoundsVolume_Home)
+  RecastNavMesh        x1   RecastNavMesh-Default(label=RecastNavMesh-Default)
+  BP_Threat            x1   BP_Threat_C_0(label=BP_Threat_C_0)
+  PlayerStart          x1   PlayerStart_0(label=PlayerStart_Home)
+  TargetPoint          x7   TargetPoint_0(label=TP_Courtyard), TargetPoint_1(label=TP_Well), TargetPoint_2(label=TP_Entrance), TargetPoint_3(label=TP_MainRoom), TargetPoint_4(label=TP_Bed), TargetPoint_5(label=TP_Samovar), TargetPoint_6(label=TP_Window_H6)
+
+==============================================================================
+THE GATE -- every StaticMeshComponent reference resolved against disk
+==============================================================================
+StaticMeshComponent references with a mesh: 19
+  resolved on disk : 19
+  MISSING          : 0
+
+==============================================================================
+MESH USAGE CENSUS  (distinct meshes actually referenced by the level)
+==============================================================================
+distinct meshes referenced: 19
+  SM_Home_Bed                                  x1
+  SM_Home_Ceiling                              x1
+  SM_Home_Chest                                x1
+  SM_Home_Courtyard                            x1
+  SM_Home_Curtain                              x1
+  SM_Home_Door                                 x1
+  SM_Home_DoorInt                              x1
+  SM_Home_Floor                                x1
+  SM_Home_FloorWet                             x1
+  SM_Home_Glass                                x1
+  SM_Home_Ground                               x1
+  SM_Home_Radiator                             x1
+  SM_Home_Roof                                 x1
+  SM_Home_Samovar                              x1
+  SM_Home_Stove                                x1
+  SM_Home_Table                                x1
+  SM_Home_Walls                                x1
+  SM_Home_Well                                 x1
+  SM_Home_WindowFrame                          x1
+
+==============================================================================
+PLACED COUNTS BY PREFIX
+==============================================================================
+  AAA_               by LABEL x0     by NAME x0
+  M_Home_            by LABEL x0     by NAME x0
+  duplicate LABELS inside those prefixes: 0
+
+==============================================================================
+SCALE READ  (player capsule 164 cm, factory wall 900 cm, 200 L drum 88 cm)
+==============================================================================
+actor                              world size cm (x,y,z)          actor scale
+actors over 4000 cm on any axis (would be a metres-into-cm error): 0
+
+==============================================================================
+VERDICT
+==============================================================================
+VERDICT: PASS   failures=0
+
+--- END CAPTURED OUTPUT ---

@@ -1,0 +1,31 @@
+{
+ "map": "L_ParkNight.umap",
+ "bytes": 603021,
+ "mtime": "2026-10-01T04:44:35.428082",
+ "name_count": 365,
+ "plan_rows": 188,
+ "verified": 182,
+ "label_absent": 6,
+ "mesh_not_referenced": 6,
+ "mesh_not_on_disk": 0,
+ "labels_in_map": 223,
+ "unplanned_labels": 41,
+ "distinct_meshes_claimed": 29,
+ "distinct_meshes_referenced": 27,
+ "no_label": [
+  "AAA_Seat_02",
+  "AAA_Seat_04_25",
+  "AAA_Seat_06",
+  "AAA_Seat_08",
+  "AAA_Seat_10",
+  "AAA_Rock_02"
+ ],
+ "no_ref": [
+  "AAA_Seat_02->SM_Park_Bench",
+  "AAA_Seat_04_25->SM_Park_Bench",
+  "AAA_Seat_06->SM_Park_Bench",
+  "AAA_Seat_08->SM_Park_Bench",
+  "AAA_Seat_10->SM_Park_Bench",
+  "AAA_Rock_02->SM_Park_RockB"
+ ]
+}

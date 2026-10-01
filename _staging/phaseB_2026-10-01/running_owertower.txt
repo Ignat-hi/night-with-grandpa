@@ -1,0 +1,3 @@
+started 2026-09-30T23:40:43.089724
+script=E:/GNight/_staging/build/art_pass_tower_v2.py
+argv=[]

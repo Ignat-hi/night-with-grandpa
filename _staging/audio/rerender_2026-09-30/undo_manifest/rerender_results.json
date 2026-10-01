@@ -1,0 +1,1546 @@
+[
+ {
+  "name": "A8_SFX_B1_MASTER_ARCHIVE_12CH_24b_12ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\24bit\\A8_SFX_B1_MASTER_ARCHIVE_12CH_48k_24b.wav",
+  "bytes": 222307962,
+  "ok": false,
+  "failed": [
+   "no_ceiling_samples"
+  ],
+  "ch": 12,
+  "sr": 48000,
+  "bits": 24,
+  "frames": 6175202,
+  "secs": 128.650042,
+  "riff_ok": true,
+  "head_s": [
+   0.0,
+   0.0,
+   0.0,
+   8.3e-05,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.000125,
+   0.000125,
+   0.000125,
+   0.000125
+  ],
+  "head_max_s": 0.000125,
+  "zero_channels": [],
+  "clipped_channels": [
+   1,
+   2,
+   6,
+   7,
+   8,
+   10,
+   11,
+   12
+  ],
+  "max_peak_dbfs": -0.0,
+  "n_all_silent_runs": 51,
+  "n_partial_runs": 44,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -0.0,
+    "rms_dbfs": -10.29,
+    "nonzero": 4390186,
+    "clipped": 1
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -11.47,
+    "nonzero": 3666744,
+    "clipped": 217
+   },
+   {
+    "ch": 3,
+    "peak_dbfs": -25.28,
+    "rms_dbfs": -48.75,
+    "nonzero": 2599461,
+    "clipped": 0
+   },
+   {
+    "ch": 4,
+    "peak_dbfs": -36.17,
+    "rms_dbfs": -57.7,
+    "nonzero": 1334699,
+    "clipped": 0
+   },
+   {
+    "ch": 5,
+    "peak_dbfs": -25.79,
+    "rms_dbfs": -67.5,
+    "nonzero": 740481,
+    "clipped": 0
+   },
+   {
+    "ch": 6,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -17.6,
+    "nonzero": 2392770,
+    "clipped": 1
+   },
+   {
+    "ch": 7,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -10.56,
+    "nonzero": 3102556,
+    "clipped": 5007
+   },
+   {
+    "ch": 8,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -11.52,
+    "nonzero": 2284161,
+    "clipped": 1111
+   },
+   {
+    "ch": 9,
+    "peak_dbfs": -20.25,
+    "rms_dbfs": -43.18,
+    "nonzero": 3108424,
+    "clipped": 0
+   },
+   {
+    "ch": 10,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -11.06,
+    "nonzero": 3534472,
+    "clipped": 27
+   },
+   {
+    "ch": 11,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -8.21,
+    "nonzero": 3701822,
+    "clipped": 5180
+   },
+   {
+    "ch": 12,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -8.59,
+    "nonzero": 3705683,
+    "clipped": 109
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": false,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 164.7
+ },
+ {
+  "name": "A8_SFX_B1_8CH_16b_8ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\16bit\\A8_SFX_B1_8CH_48k_16b.wav",
+  "bytes": 98803922,
+  "ok": true,
+  "failed": [],
+  "ch": 8,
+  "sr": 48000,
+  "bits": 16,
+  "frames": 6175202,
+  "secs": 128.650042,
+  "riff_ok": true,
+  "head_s": [
+   0.00025,
+   0.00025,
+   0.000687,
+   0.002833,
+   0.000229,
+   0.000229,
+   0.000292,
+   0.000292
+  ],
+  "head_max_s": 0.002833,
+  "zero_channels": [],
+  "clipped_channels": [],
+  "max_peak_dbfs": -9.01,
+  "n_all_silent_runs": 51,
+  "n_partial_runs": 64,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -9.01,
+    "rms_dbfs": -29.48,
+    "nonzero": 4843007,
+    "clipped": 0
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -9.01,
+    "rms_dbfs": -29.48,
+    "nonzero": 4843007,
+    "clipped": 0
+   },
+   {
+    "ch": 3,
+    "peak_dbfs": -22.44,
+    "rms_dbfs": -42.91,
+    "nonzero": 4718257,
+    "clipped": 0
+   },
+   {
+    "ch": 4,
+    "peak_dbfs": -21.6,
+    "rms_dbfs": -45.6,
+    "nonzero": 4381136,
+    "clipped": 0
+   },
+   {
+    "ch": 5,
+    "peak_dbfs": -25.79,
+    "rms_dbfs": -67.96,
+    "nonzero": 82298,
+    "clipped": 0
+   },
+   {
+    "ch": 6,
+    "peak_dbfs": -25.79,
+    "rms_dbfs": -67.96,
+    "nonzero": 82298,
+    "clipped": 0
+   },
+   {
+    "ch": 7,
+    "peak_dbfs": -34.63,
+    "rms_dbfs": -81.18,
+    "nonzero": 49390,
+    "clipped": 0
+   },
+   {
+    "ch": 8,
+    "peak_dbfs": -34.63,
+    "rms_dbfs": -81.18,
+    "nonzero": 49390,
+    "clipped": 0
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": true,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 164.1
+ },
+ {
+  "name": "A8_SFX_B1_8CH_24b_8ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\24bit\\A8_SFX_B1_8CH_48k_24b.wav",
+  "bytes": 148205538,
+  "ok": false,
+  "failed": [
+   "no_ceiling_samples"
+  ],
+  "ch": 8,
+  "sr": 48000,
+  "bits": 24,
+  "frames": 6175202,
+  "secs": 128.650042,
+  "riff_ok": true,
+  "head_s": [
+   0.0,
+   0.0,
+   0.0,
+   8.3e-05,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "head_max_s": 8.3e-05,
+  "zero_channels": [],
+  "clipped_channels": [
+   1,
+   3,
+   4,
+   6,
+   7
+  ],
+  "max_peak_dbfs": 0.0,
+  "n_all_silent_runs": 51,
+  "n_partial_runs": 44,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -19.42,
+    "nonzero": 2383131,
+    "clipped": 5
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -11.85,
+    "rms_dbfs": -37.76,
+    "nonzero": 2098856,
+    "clipped": 0
+   },
+   {
+    "ch": 3,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -8.59,
+    "nonzero": 4364749,
+    "clipped": 9986
+   },
+   {
+    "ch": 4,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -8.59,
+    "nonzero": 4387080,
+    "clipped": 108
+   },
+   {
+    "ch": 5,
+    "peak_dbfs": -0.0,
+    "rms_dbfs": -8.6,
+    "nonzero": 2753617,
+    "clipped": 0
+   },
+   {
+    "ch": 6,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -7.74,
+    "nonzero": 3315025,
+    "clipped": 352
+   },
+   {
+    "ch": 7,
+    "peak_dbfs": -0.0,
+    "rms_dbfs": -15.2,
+    "nonzero": 2979002,
+    "clipped": 1
+   },
+   {
+    "ch": 8,
+    "peak_dbfs": -0.0,
+    "rms_dbfs": -15.23,
+    "nonzero": 655404,
+    "clipped": 0
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": false,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 166.5
+ },
+ {
+  "name": "A8_SFX_B1_5_1_16b_6ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\16bit\\A8_SFX_B1_5_1_48k_16b.wav",
+  "bytes": 74103114,
+  "ok": true,
+  "failed": [],
+  "ch": 6,
+  "sr": 48000,
+  "bits": 16,
+  "frames": 6175202,
+  "secs": 128.650042,
+  "riff_ok": true,
+  "head_s": [
+   0.00025,
+   0.00025,
+   0.000687,
+   0.002833,
+   0.000229,
+   0.000229
+  ],
+  "head_max_s": 0.002833,
+  "zero_channels": [],
+  "clipped_channels": [],
+  "max_peak_dbfs": -9.01,
+  "n_all_silent_runs": 51,
+  "n_partial_runs": 62,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -9.01,
+    "rms_dbfs": -29.64,
+    "nonzero": 4841510,
+    "clipped": 0
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -9.01,
+    "rms_dbfs": -29.64,
+    "nonzero": 4838074,
+    "clipped": 0
+   },
+   {
+    "ch": 3,
+    "peak_dbfs": -22.44,
+    "rms_dbfs": -43.08,
+    "nonzero": 4160417,
+    "clipped": 0
+   },
+   {
+    "ch": 4,
+    "peak_dbfs": -21.6,
+    "rms_dbfs": -45.63,
+    "nonzero": 3826732,
+    "clipped": 0
+   },
+   {
+    "ch": 5,
+    "peak_dbfs": -20.25,
+    "rms_dbfs": -43.84,
+    "nonzero": 641634,
+    "clipped": 0
+   },
+   {
+    "ch": 6,
+    "peak_dbfs": -20.25,
+    "rms_dbfs": -43.84,
+    "nonzero": 641634,
+    "clipped": 0
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": true,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 165.5
+ },
+ {
+  "name": "A8_SFX_B1_5_1_24b_6ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\24bit\\A8_SFX_B1_5_1_48k_24b.wav",
+  "bytes": 111154326,
+  "ok": false,
+  "failed": [
+   "no_ceiling_samples"
+  ],
+  "ch": 6,
+  "sr": 48000,
+  "bits": 24,
+  "frames": 6175202,
+  "secs": 128.650042,
+  "riff_ok": true,
+  "head_s": [
+   0.0,
+   0.0,
+   0.0,
+   8.3e-05,
+   0.0,
+   0.0
+  ],
+  "head_max_s": 8.3e-05,
+  "zero_channels": [],
+  "clipped_channels": [
+   2,
+   5,
+   6
+  ],
+  "max_peak_dbfs": -0.0,
+  "n_all_silent_runs": 51,
+  "n_partial_runs": 47,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -0.0,
+    "rms_dbfs": -9.23,
+    "nonzero": 4956360,
+    "clipped": 0
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -9.24,
+    "nonzero": 4956567,
+    "clipped": 281
+   },
+   {
+    "ch": 3,
+    "peak_dbfs": -25.28,
+    "rms_dbfs": -46.8,
+    "nonzero": 4730585,
+    "clipped": 0
+   },
+   {
+    "ch": 4,
+    "peak_dbfs": -36.17,
+    "rms_dbfs": -57.18,
+    "nonzero": 2722645,
+    "clipped": 0
+   },
+   {
+    "ch": 5,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -9.23,
+    "nonzero": 2397207,
+    "clipped": 8804
+   },
+   {
+    "ch": 6,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -9.23,
+    "nonzero": 2405794,
+    "clipped": 84
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": false,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 163.4
+ },
+ {
+  "name": "A8_SFX_B1_STEREO_16b_2ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\16bit\\A8_SFX_B1_STEREO_48k_16b.wav",
+  "bytes": 24701498,
+  "ok": true,
+  "failed": [],
+  "ch": 2,
+  "sr": 48000,
+  "bits": 16,
+  "frames": 6175202,
+  "secs": 128.650042,
+  "riff_ok": true,
+  "head_s": [
+   0.00025,
+   0.00025
+  ],
+  "head_max_s": 0.00025,
+  "zero_channels": [],
+  "clipped_channels": [],
+  "max_peak_dbfs": -9.01,
+  "n_all_silent_runs": 51,
+  "n_partial_runs": 0,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -9.01,
+    "rms_dbfs": -29.48,
+    "nonzero": 4843007,
+    "clipped": 0
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -9.01,
+    "rms_dbfs": -29.48,
+    "nonzero": 4843007,
+    "clipped": 0
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": true,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 162.8
+ },
+ {
+  "name": "A8_SFX_B1_STEREO_24b_2ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\24bit\\A8_SFX_B1_STEREO_48k_24b.wav",
+  "bytes": 37051902,
+  "ok": true,
+  "failed": [],
+  "ch": 2,
+  "sr": 48000,
+  "bits": 24,
+  "frames": 6175202,
+  "secs": 128.650042,
+  "riff_ok": true,
+  "head_s": [
+   0.0,
+   0.0
+  ],
+  "head_max_s": 0.0,
+  "zero_channels": [],
+  "clipped_channels": [],
+  "max_peak_dbfs": -9.01,
+  "n_all_silent_runs": 51,
+  "n_partial_runs": 0,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -9.01,
+    "rms_dbfs": -29.48,
+    "nonzero": 4958212,
+    "clipped": 0
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -9.01,
+    "rms_dbfs": -29.48,
+    "nonzero": 4958212,
+    "clipped": 0
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": true,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 161.5
+ },
+ {
+  "name": "A8_SFX_B1_MONO_16b_1ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\16bit\\A8_SFX_B1_MONO_48k_16b.wav",
+  "bytes": 12351094,
+  "ok": true,
+  "failed": [],
+  "ch": 1,
+  "sr": 48000,
+  "bits": 16,
+  "frames": 6175202,
+  "secs": 128.650042,
+  "riff_ok": true,
+  "head_s": [
+   0.00025
+  ],
+  "head_max_s": 0.00025,
+  "zero_channels": [],
+  "clipped_channels": [],
+  "max_peak_dbfs": -9.01,
+  "n_all_silent_runs": 51,
+  "n_partial_runs": 0,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -9.01,
+    "rms_dbfs": -29.48,
+    "nonzero": 4843007,
+    "clipped": 0
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": true,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 160.8
+ },
+ {
+  "name": "A8_SFX_B1_MONO_24b_1ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\24bit\\A8_SFX_B1_MONO_48k_24b.wav",
+  "bytes": 18526296,
+  "ok": true,
+  "failed": [],
+  "ch": 1,
+  "sr": 48000,
+  "bits": 24,
+  "frames": 6175202,
+  "secs": 128.650042,
+  "riff_ok": true,
+  "head_s": [
+   0.0
+  ],
+  "head_max_s": 0.0,
+  "zero_channels": [],
+  "clipped_channels": [],
+  "max_peak_dbfs": -9.01,
+  "n_all_silent_runs": 51,
+  "n_partial_runs": 0,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -9.01,
+    "rms_dbfs": -29.48,
+    "nonzero": 4958212,
+    "clipped": 0
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": true,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 161.4
+ },
+ {
+  "name": "A8_SFX_B2_MASTER_ARCHIVE_12CH_16b_12ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\16bit\\A8_SFX_B2_MASTER_ARCHIVE_12CH_48k_16b.wav",
+  "bytes": 97906290,
+  "ok": true,
+  "failed": [],
+  "ch": 12,
+  "sr": 48000,
+  "bits": 16,
+  "frames": 4079400,
+  "secs": 84.9875,
+  "riff_ok": true,
+  "head_s": [
+   0.001563,
+   0.001563,
+   0.005125,
+   0.007271,
+   0.001771,
+   0.001771,
+   0.002542,
+   0.002542,
+   0.010271,
+   0.010271,
+   0.018562,
+   0.018562
+  ],
+  "head_max_s": 0.018562,
+  "zero_channels": [],
+  "clipped_channels": [],
+  "max_peak_dbfs": -8.63,
+  "n_all_silent_runs": 19,
+  "n_partial_runs": 27,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -8.63,
+    "rms_dbfs": -28.4,
+    "nonzero": 3534258,
+    "clipped": 0
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -8.63,
+    "rms_dbfs": -28.4,
+    "nonzero": 3534258,
+    "clipped": 0
+   },
+   {
+    "ch": 3,
+    "peak_dbfs": -22.06,
+    "rms_dbfs": -41.83,
+    "nonzero": 2266894,
+    "clipped": 0
+   },
+   {
+    "ch": 4,
+    "peak_dbfs": -23.07,
+    "rms_dbfs": -42.6,
+    "nonzero": 2213111,
+    "clipped": 0
+   },
+   {
+    "ch": 5,
+    "peak_dbfs": -12.45,
+    "rms_dbfs": -33.21,
+    "nonzero": 1443541,
+    "clipped": 0
+   },
+   {
+    "ch": 6,
+    "peak_dbfs": -12.45,
+    "rms_dbfs": -33.21,
+    "nonzero": 1443541,
+    "clipped": 0
+   },
+   {
+    "ch": 7,
+    "peak_dbfs": -25.88,
+    "rms_dbfs": -46.63,
+    "nonzero": 1283823,
+    "clipped": 0
+   },
+   {
+    "ch": 8,
+    "peak_dbfs": -27.37,
+    "rms_dbfs": -50.45,
+    "nonzero": 1279353,
+    "clipped": 0
+   },
+   {
+    "ch": 9,
+    "peak_dbfs": -42.32,
+    "rms_dbfs": -62.08,
+    "nonzero": 2181862,
+    "clipped": 0
+   },
+   {
+    "ch": 10,
+    "peak_dbfs": -42.32,
+    "rms_dbfs": -62.08,
+    "nonzero": 2181862,
+    "clipped": 0
+   },
+   {
+    "ch": 11,
+    "peak_dbfs": -58.49,
+    "rms_dbfs": -100.77,
+    "nonzero": 20752,
+    "clipped": 0
+   },
+   {
+    "ch": 12,
+    "peak_dbfs": -58.49,
+    "rms_dbfs": -100.77,
+    "nonzero": 20752,
+    "clipped": 0
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": true,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 107.8
+ },
+ {
+  "name": "A8_SFX_B2_MASTER_ARCHIVE_12CH_24b_12ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\24bit\\A8_SFX_B2_MASTER_ARCHIVE_12CH_48k_24b.wav",
+  "bytes": 146859090,
+  "ok": false,
+  "failed": [
+   "no_ceiling_samples"
+  ],
+  "ch": 12,
+  "sr": 48000,
+  "bits": 24,
+  "frames": 4079400,
+  "secs": 84.9875,
+  "riff_ok": true,
+  "head_s": [
+   0.0,
+   0.0,
+   0.000333,
+   0.001313,
+   0.0,
+   0.0,
+   0.000188,
+   0.000188,
+   0.000729,
+   0.000729,
+   0.001042,
+   0.001042
+  ],
+  "head_max_s": 0.001313,
+  "zero_channels": [],
+  "clipped_channels": [
+   1,
+   2,
+   7,
+   8,
+   10,
+   11,
+   12
+  ],
+  "max_peak_dbfs": 0.0,
+  "n_all_silent_runs": 19,
+  "n_partial_runs": 19,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -8.07,
+    "nonzero": 3659350,
+    "clipped": 5
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -8.99,
+    "nonzero": 3548664,
+    "clipped": 112
+   },
+   {
+    "ch": 3,
+    "peak_dbfs": -22.06,
+    "rms_dbfs": -41.33,
+    "nonzero": 3222550,
+    "clipped": 0
+   },
+   {
+    "ch": 4,
+    "peak_dbfs": -23.07,
+    "rms_dbfs": -42.65,
+    "nonzero": 1690566,
+    "clipped": 0
+   },
+   {
+    "ch": 5,
+    "peak_dbfs": -19.17,
+    "rms_dbfs": -60.86,
+    "nonzero": 623582,
+    "clipped": 0
+   },
+   {
+    "ch": 6,
+    "peak_dbfs": -1.75,
+    "rms_dbfs": -25.63,
+    "nonzero": 953080,
+    "clipped": 0
+   },
+   {
+    "ch": 7,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -8.97,
+    "nonzero": 2104699,
+    "clipped": 5893
+   },
+   {
+    "ch": 8,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -9.07,
+    "nonzero": 1945069,
+    "clipped": 554
+   },
+   {
+    "ch": 9,
+    "peak_dbfs": -42.14,
+    "rms_dbfs": -49.04,
+    "nonzero": 3183547,
+    "clipped": 0
+   },
+   {
+    "ch": 10,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -15.73,
+    "nonzero": 2009799,
+    "clipped": 5
+   },
+   {
+    "ch": 11,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -8.05,
+    "nonzero": 2186948,
+    "clipped": 6037
+   },
+   {
+    "ch": 12,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -8.05,
+    "nonzero": 2192357,
+    "clipped": 147
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": false,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 112.5
+ },
+ {
+  "name": "A8_SFX_B2_8CH_16b_8ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\16bit\\A8_SFX_B2_8CH_48k_16b.wav",
+  "bytes": 65271090,
+  "ok": true,
+  "failed": [],
+  "ch": 8,
+  "sr": 48000,
+  "bits": 16,
+  "frames": 4079400,
+  "secs": 84.9875,
+  "riff_ok": true,
+  "head_s": [
+   0.001563,
+   0.001563,
+   0.005125,
+   0.007271,
+   0.001771,
+   0.001771,
+   0.002542,
+   0.002542
+  ],
+  "head_max_s": 0.007271,
+  "zero_channels": [],
+  "clipped_channels": [],
+  "max_peak_dbfs": -8.63,
+  "n_all_silent_runs": 19,
+  "n_partial_runs": 29,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -8.63,
+    "rms_dbfs": -27.16,
+    "nonzero": 3556711,
+    "clipped": 0
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -8.63,
+    "rms_dbfs": -27.16,
+    "nonzero": 3556711,
+    "clipped": 0
+   },
+   {
+    "ch": 3,
+    "peak_dbfs": -22.06,
+    "rms_dbfs": -40.59,
+    "nonzero": 3501838,
+    "clipped": 0
+   },
+   {
+    "ch": 4,
+    "peak_dbfs": -23.07,
+    "rms_dbfs": -41.95,
+    "nonzero": 3443590,
+    "clipped": 0
+   },
+   {
+    "ch": 5,
+    "peak_dbfs": -19.17,
+    "rms_dbfs": -60.86,
+    "nonzero": 206028,
+    "clipped": 0
+   },
+   {
+    "ch": 6,
+    "peak_dbfs": -19.17,
+    "rms_dbfs": -60.86,
+    "nonzero": 206028,
+    "clipped": 0
+   },
+   {
+    "ch": 7,
+    "peak_dbfs": -27.37,
+    "rms_dbfs": -70.13,
+    "nonzero": 48880,
+    "clipped": 0
+   },
+   {
+    "ch": 8,
+    "peak_dbfs": -27.37,
+    "rms_dbfs": -70.13,
+    "nonzero": 48880,
+    "clipped": 0
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": true,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 114.5
+ },
+ {
+  "name": "A8_SFX_B2_8CH_24b_8ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\24bit\\A8_SFX_B2_8CH_48k_24b.wav",
+  "bytes": 97906290,
+  "ok": false,
+  "failed": [
+   "no_ceiling_samples"
+  ],
+  "ch": 8,
+  "sr": 48000,
+  "bits": 24,
+  "frames": 4079400,
+  "secs": 84.9875,
+  "riff_ok": true,
+  "head_s": [
+   0.0,
+   0.0,
+   0.000333,
+   0.001313,
+   0.0,
+   0.0,
+   0.000188,
+   0.000188
+  ],
+  "head_max_s": 0.001313,
+  "zero_channels": [],
+  "clipped_channels": [
+   3,
+   4,
+   6
+  ],
+  "max_peak_dbfs": 0.0,
+  "n_all_silent_runs": 19,
+  "n_partial_runs": 17,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -8.63,
+    "rms_dbfs": -28.4,
+    "nonzero": 2422295,
+    "clipped": 0
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -8.63,
+    "rms_dbfs": -28.4,
+    "nonzero": 2422295,
+    "clipped": 0
+   },
+   {
+    "ch": 3,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -9.95,
+    "nonzero": 3648737,
+    "clipped": 4744
+   },
+   {
+    "ch": 4,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -9.95,
+    "nonzero": 3645485,
+    "clipped": 12
+   },
+   {
+    "ch": 5,
+    "peak_dbfs": -0.0,
+    "rms_dbfs": -9.95,
+    "nonzero": 1864424,
+    "clipped": 0
+   },
+   {
+    "ch": 6,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -9.94,
+    "nonzero": 1864299,
+    "clipped": 51
+   },
+   {
+    "ch": 7,
+    "peak_dbfs": -27.38,
+    "rms_dbfs": -50.34,
+    "nonzero": 1413169,
+    "clipped": 0
+   },
+   {
+    "ch": 8,
+    "peak_dbfs": -27.38,
+    "rms_dbfs": -70.13,
+    "nonzero": 181488,
+    "clipped": 0
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": false,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 109.0
+ },
+ {
+  "name": "A8_SFX_B2_5_1_16b_6ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\16bit\\A8_SFX_B2_5_1_48k_16b.wav",
+  "bytes": 48953490,
+  "ok": true,
+  "failed": [],
+  "ch": 6,
+  "sr": 48000,
+  "bits": 16,
+  "frames": 4079400,
+  "secs": 84.9875,
+  "riff_ok": true,
+  "head_s": [
+   0.001563,
+   0.001563,
+   0.005125,
+   0.007271,
+   0.001771,
+   0.001771
+  ],
+  "head_max_s": 0.007271,
+  "zero_channels": [],
+  "clipped_channels": [],
+  "max_peak_dbfs": -8.63,
+  "n_all_silent_runs": 19,
+  "n_partial_runs": 27,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -8.63,
+    "rms_dbfs": -27.16,
+    "nonzero": 3556711,
+    "clipped": 0
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -8.63,
+    "rms_dbfs": -27.16,
+    "nonzero": 3556711,
+    "clipped": 0
+   },
+   {
+    "ch": 3,
+    "peak_dbfs": -22.06,
+    "rms_dbfs": -40.59,
+    "nonzero": 3501838,
+    "clipped": 0
+   },
+   {
+    "ch": 4,
+    "peak_dbfs": -23.07,
+    "rms_dbfs": -41.95,
+    "nonzero": 3443585,
+    "clipped": 0
+   },
+   {
+    "ch": 5,
+    "peak_dbfs": -19.17,
+    "rms_dbfs": -60.86,
+    "nonzero": 206028,
+    "clipped": 0
+   },
+   {
+    "ch": 6,
+    "peak_dbfs": -19.17,
+    "rms_dbfs": -60.86,
+    "nonzero": 206028,
+    "clipped": 0
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": true,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 107.9
+ },
+ {
+  "name": "A8_SFX_B2_5_1_24b_6ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\24bit\\A8_SFX_B2_5_1_48k_24b.wav",
+  "bytes": 73429890,
+  "ok": false,
+  "failed": [
+   "no_ceiling_samples"
+  ],
+  "ch": 6,
+  "sr": 48000,
+  "bits": 24,
+  "frames": 4079400,
+  "secs": 84.9875,
+  "riff_ok": true,
+  "head_s": [
+   0.0,
+   0.0,
+   0.000333,
+   0.001313,
+   0.0,
+   0.0
+  ],
+  "head_max_s": 0.001313,
+  "zero_channels": [],
+  "clipped_channels": [
+   2,
+   5,
+   6
+  ],
+  "max_peak_dbfs": -0.0,
+  "n_all_silent_runs": 19,
+  "n_partial_runs": 14,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -0.0,
+    "rms_dbfs": -15.42,
+    "nonzero": 3663328,
+    "clipped": 0
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -15.41,
+    "nonzero": 3663322,
+    "clipped": 16
+   },
+   {
+    "ch": 3,
+    "peak_dbfs": -22.06,
+    "rms_dbfs": -40.69,
+    "nonzero": 3650549,
+    "clipped": 0
+   },
+   {
+    "ch": 4,
+    "peak_dbfs": -23.07,
+    "rms_dbfs": -42.33,
+    "nonzero": 3314065,
+    "clipped": 0
+   },
+   {
+    "ch": 5,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -15.7,
+    "nonzero": 953419,
+    "clipped": 1258
+   },
+   {
+    "ch": 6,
+    "peak_dbfs": 0.0,
+    "rms_dbfs": -15.7,
+    "nonzero": 954664,
+    "clipped": 7
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": false,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 110.5
+ },
+ {
+  "name": "A8_SFX_B2_STEREO_16b_2ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\16bit\\A8_SFX_B2_STEREO_48k_16b.wav",
+  "bytes": 16318290,
+  "ok": true,
+  "failed": [],
+  "ch": 2,
+  "sr": 48000,
+  "bits": 16,
+  "frames": 4079400,
+  "secs": 84.9875,
+  "riff_ok": true,
+  "head_s": [
+   0.001563,
+   0.001563
+  ],
+  "head_max_s": 0.001563,
+  "zero_channels": [],
+  "clipped_channels": [],
+  "max_peak_dbfs": -8.63,
+  "n_all_silent_runs": 19,
+  "n_partial_runs": 0,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -8.63,
+    "rms_dbfs": -27.16,
+    "nonzero": 3556711,
+    "clipped": 0
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -8.63,
+    "rms_dbfs": -27.16,
+    "nonzero": 3556711,
+    "clipped": 0
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": true,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 108.4
+ },
+ {
+  "name": "A8_SFX_B2_STEREO_24b_2ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\24bit\\A8_SFX_B2_STEREO_48k_24b.wav",
+  "bytes": 24477090,
+  "ok": true,
+  "failed": [],
+  "ch": 2,
+  "sr": 48000,
+  "bits": 24,
+  "frames": 4079400,
+  "secs": 84.9875,
+  "riff_ok": true,
+  "head_s": [
+   0.0,
+   0.0
+  ],
+  "head_max_s": 0.0,
+  "zero_channels": [],
+  "clipped_channels": [],
+  "max_peak_dbfs": -8.63,
+  "n_all_silent_runs": 19,
+  "n_partial_runs": 0,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -8.63,
+    "rms_dbfs": -27.16,
+    "nonzero": 3664095,
+    "clipped": 0
+   },
+   {
+    "ch": 2,
+    "peak_dbfs": -8.63,
+    "rms_dbfs": -27.16,
+    "nonzero": 3664095,
+    "clipped": 0
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": true,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 108.4
+ },
+ {
+  "name": "A8_SFX_B2_MONO_16b_1ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\16bit\\A8_SFX_B2_MONO_48k_16b.wav",
+  "bytes": 8159490,
+  "ok": true,
+  "failed": [],
+  "ch": 1,
+  "sr": 48000,
+  "bits": 16,
+  "frames": 4079400,
+  "secs": 84.9875,
+  "riff_ok": true,
+  "head_s": [
+   0.001563
+  ],
+  "head_max_s": 0.001563,
+  "zero_channels": [],
+  "clipped_channels": [],
+  "max_peak_dbfs": -8.63,
+  "n_all_silent_runs": 19,
+  "n_partial_runs": 0,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -8.63,
+    "rms_dbfs": -27.16,
+    "nonzero": 3556711,
+    "clipped": 0
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": true,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 108.4
+ },
+ {
+  "name": "A8_SFX_B2_MONO_24b_1ch.rpp",
+  "path": "E:\\GNight\\Audio\\Rendered\\A8fix_2026-09-30\\24bit\\A8_SFX_B2_MONO_48k_24b.wav",
+  "bytes": 12238890,
+  "ok": true,
+  "failed": [],
+  "ch": 1,
+  "sr": 48000,
+  "bits": 24,
+  "frames": 4079400,
+  "secs": 84.9875,
+  "riff_ok": true,
+  "head_s": [
+   0.0
+  ],
+  "head_max_s": 0.0,
+  "zero_channels": [],
+  "clipped_channels": [],
+  "max_peak_dbfs": -8.63,
+  "n_all_silent_runs": 19,
+  "n_partial_runs": 0,
+  "channels": [
+   {
+    "ch": 1,
+    "peak_dbfs": -8.63,
+    "rms_dbfs": -27.16,
+    "nonzero": 3664095,
+    "clipped": 0
+   }
+  ],
+  "checks": {
+   "riff_consistent": true,
+   "not_float": true,
+   "channels_match": true,
+   "rate_match": true,
+   "frames_match_render_range": true,
+   "no_dead_channel": true,
+   "no_ceiling_samples": true,
+   "head_dropout_under_50ms": true
+  },
+  "rc": 0,
+  "render_secs": 103.9
+ }
+]

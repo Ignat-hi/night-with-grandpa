@@ -1,0 +1,4 @@
+EXIT=0
+SCRIPT=LOAD
+LEVEL=/Game/GrandpaNight/Maps/L_FactoryNight
+RESULT=L_FactoryNight

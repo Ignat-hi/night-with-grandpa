@@ -1,0 +1,24 @@
+# A8 SFX renders that the Halo-restored re-render intends to supersede
+# taken 2026-09-30 22:06:40
+# these files are NOT modified by this lane; the new render goes to a new tree
+# format: <sha256>  <bytes>  <abs path>
+1d691d18976a8d1a226b60b4c09b4d9eaed33ec3b4f2ff6facb32d8ba0ee150c  74103114  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B1_5_1_48k_16b.wav
+4a9fb8186f44a3f637c9ecbd4e3260558c80e11e2848faa892f3b637f52b3cc6  98803922  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B1_8CH_48k_16b.wav
+38cad4f061cc24adb8d1b2b16e10e31c5267c5964c6f31b3831d92bf01980b08  148205538  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B1_MASTER_ARCHIVE_12CH_48k_16b.wav
+b36db66c97b78efe911147b79aafb9f9133983aea1e57f5d211f16f1297afe33  12351094  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B1_MONO_48k_16b.wav
+3bd0ef3f16a92bc08cdb029f4677fe2b5831695f507cff73fc864d69ad830c91  24701498  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B1_STEREO_48k_16b.wav
+d68ffb595f9c07217e6d83b9bf8ab19dae77ee1c3b748b8d931b55af210a3219  48953490  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B2_5_1_48k_16b.wav
+8b8f9a417c1aadf31f540f09fc05cf2e396e61821d412774450ef82e5339674c  65271090  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B2_8CH_48k_16b.wav
+d9b631b84c9b37c781a8188ebf32a57b43f9253241c710435180fbee1622a9bf  97906290  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B2_MASTER_ARCHIVE_12CH_48k_16b.wav
+5a33310d69cd8e4f26ba40b47af813917def9dc4c3e5c7f1499885adc6fa4705  8159490  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B2_MONO_48k_16b.wav
+4df2b32fed519b24a309ebe801fa00a5f68121713c02802ea80ccfe65764007f  16318290  E:\GNight\Audio\Rendered\A8_resplit\A8_16bit\A8_SFX_B2_STEREO_48k_16b.wav
+70f0968bb14588a99c3ab4becdad9d174102248475b292938be39d5dbab932da  111154326  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B1_5_1_48k_24b.wav
+b21e2a417be6cb6666cdf0eddd977ae9f4534960590b8c1d22836347a7a98fc3  148205538  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B1_8CH_48k_24b.wav
+5681f60af8410bf6053067dcd5810f05795f368d242f6c8fd5567f8d22e55667  222307962  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B1_MASTER_ARCHIVE_12CH_48k_24b.wav
+79d5b8e328574d53d769dc40fbcedd877b15c3ec9dbbf4b2af537bf02099419b  18526296  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B1_MONO_48k_24b.wav
+2963d1cbc82133f988a57605d8b008b6311b84b186815cc0741c1525b6d522de  37051902  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B1_STEREO_48k_24b.wav
+254b2f08d280907db79a172637cd288449fdd252e5463b894dc6c71f1841438b  73429890  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B2_5_1_48k_24b.wav
+61bc84b9e2d42057444270c206789f1078542ac67da4d77332081f2dd7c17d83  97906290  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B2_8CH_48k_24b.wav
+87df2c2c38395ecf2da762b36f64f2d1f0026940dfa7eadae70fc27511558bf9  146859090  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B2_MASTER_ARCHIVE_12CH_48k_24b.wav
+cc648e65711982569f6cfe72662f2d7fe1b945e7c5fc0b81ff92701bf0250579  12238890  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B2_MONO_48k_24b.wav
+09b48faf160da3a9c14aa79d12f76d70c629698d49a0a0464642971945a904b8  24477090  E:\GNight\Audio\Rendered\A8_resplit\A8_24bit\A8_SFX_B2_STEREO_48k_24b.wav

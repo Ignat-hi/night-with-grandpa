@@ -1,0 +1,8 @@
+utc=2026-09-30T23:57:23.920809
+engine=5.8.3-58210709+++UE5+Release-5.8
+editor_world=L_ParkNight
+current_level=UNAVAILABLE AttributeError: 'UnrealEditorSubsystem' object has no attribute 'get_current_level'
+is_playing=UNAVAILABLE AttributeError: type object 'EditorLevelLibrary' has no attribute 'get_gameplay_world'
+argv_seen=['E:/GNight/_staging/build/phaseB_driver.py']
+thread=MainThread
+NOTE: a real editor, not a commandlet -- this driver is reached via -ExecutePythonScript, never -run=pythonscript.

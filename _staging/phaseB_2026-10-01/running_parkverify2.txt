@@ -1,0 +1,3 @@
+started 2026-09-30T23:49:27.347713
+script=E:\GNight\_staging\build/phaseB_verify_live.py
+argv=['/Game/GrandpaNight/Maps/L_ParkNight', 'AAA_']

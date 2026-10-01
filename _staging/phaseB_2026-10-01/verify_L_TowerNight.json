@@ -1,0 +1,39 @@
+{
+ "level": "/Game/GrandpaNight/Maps/L_TowerNight",
+ "utc": "2026-09-30T23:57:24.723509",
+ "actors": 107,
+ "protected": {
+  "NavMeshBoundsVolume": [
+   "NavMeshBoundsVolume_0(label=NavMeshBoundsVolume_Tower)"
+  ],
+  "PlayerStart": [
+   "PlayerStart_0(label=PlayerStart_Tower)"
+  ],
+  "TargetPoint": [
+   "TargetPoint_0(label=TP_Z0)",
+   "TargetPoint_1(label=TP_Z1)",
+   "TargetPoint_2(label=TP_Z2)",
+   "TargetPoint_3(label=TP_Z3)",
+   "TargetPoint_4(label=TP_Z4)",
+   "TargetPoint_5(label=TP_Z5)",
+   "TargetPoint_6(label=TP_Z6)",
+   "TargetPoint_7(label=TP_Z7)"
+  ],
+  "RecastNavMesh": [
+   "RecastNavMesh-Default(label=RecastNavMesh-Default)"
+  ],
+  "BP_Threat": [
+   "BP_Threat_C_0(label=BP_Threat_C_0)"
+  ]
+ },
+ "mesh_refs": 77,
+ "resolved": 77,
+ "missing": [],
+ "prefix_counts_by_label": {
+  "Tower_": 75
+ },
+ "prefix_counts_by_name": {},
+ "duplicates": {},
+ "distinct_meshes": 48,
+ "fails": []
+}
