@@ -18,6 +18,7 @@ class AGNThreat;
 class UGNMenuSystem;
 class UUserWidget;
 class UGNAudioDirector;
+class AGNCutsceneEndpoint;
 
 /**
  * Where the night has got to.
@@ -641,6 +642,23 @@ private:
 	 *  and the input, so a dying player is never left inside a cinematic.
 	 *  Returns true if a cutscene was actually running. */
 	bool ClearLiveCutscene();
+
+	/**
+	 * Spawns the Sequencer cutscene endpoint for this level and keeps the pointer.
+	 *
+	 * THE NAMED CALLER for the cutscene stack. AGNShotDirectorActor::PlayCutscene
+	 * had zero callers across all 62 source files (line-scanned 2026-10-01) and no
+	 * cutscene asset was ever played, so a full 360 s night produced zero cutscene
+	 * lines with every test green. This is the call that makes a cutscene a thing
+	 * that happens.
+	 *
+	 * The endpoint cues its own cutscene on the first tick after the front end
+	 * closes, which is why this can run while the menu is still open.
+	 *
+	 * Never spawned twice: an existing one is reused, because two endpoints would
+	 * both mirror the same payloads and speak every line twice.
+	 */
+	void SpawnCutsceneEndpoint();
 
 	/** The camera half of the scare: snap the view onto Grandpa, then fade the
 	 *  screen red. Every step is guarded and every skip is logged, because a

@@ -10,6 +10,7 @@
 #include "GNMenuWidget.h"
 #include "GNThreat.h"
 #include "GNShotDirector.h"
+#include "GNCutsceneEndpoint.h"
 #include "Kismet/GameplayStatics.h"
 #include "NavigationSystem.h"
 #include "Camera/PlayerCameraManager.h"
@@ -245,6 +246,16 @@ void AGrandpaNightGameMode::BeginPlay()
 	// interrupted), and it reads the player controller to own a widget. Doing it
 	// first would open a front end over a world that has no player in it yet.
 	PresentMainMenu();
+
+	// Fifth, and last: the cutscene endpoint. Order is after the menu because the
+	// endpoint DEFERS its own cue to the first tick on which the front end is
+	// closed (GNCutsceneEndpoint::Tick), so a cutscene cannot play behind the menu.
+	// It is here rather than in UGNMenuSystem::ConfirmPlay because this is where
+	// the night actually begins - see the note on the audio bed above.
+	//
+	// It resolves, spawns and logs; nothing below depends on whether it succeeded,
+	// and it refuses loudly on every failure path rather than starting nothing.
+	SpawnCutsceneEndpoint();
 }
 
 UGNMenuSystem* AGrandpaNightGameMode::ResolveMenuSystem()
@@ -1839,8 +1850,51 @@ bool AGrandpaNightGameMode::ClearLiveCutscene()
 			*Director->GetName());
 		return true;
 	}
-
 	return false;
+}
+
+void AGrandpaNightGameMode::SpawnCutsceneEndpoint()
+{
+	// Found by iteration rather than by a cached pointer, for the same reason
+	// ClearLiveCutscene() is (:1815-1818): a level may place one by hand, and a
+	// cache field would be null in exactly the case that matters.
+	for (TActorIterator<AGNCutsceneEndpoint> It(GetWorld()); It; ++It)
+	{
+		if (AGNCutsceneEndpoint* const Existing = *It)
+		{
+			UE_LOG(LogGNLog, Verbose,
+				TEXT("[GNLog] cutscene endpoint REUSED endpoint='%s' (a second one would speak every line twice)"),
+				*Existing->GetName());
+			return;
+		}
+	}
+
+	UWorld* const World = GetWorld();
+	if (World == nullptr || World->bIsTearingDown)
+	{
+		// Folded into the same answer as IsWorldUnavailable() (:1804-1805), for
+		// the same reason: a presentation that needs a world must say it has none.
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene endpoint NOT spawned reason=%s"),
+			(World == nullptr) ? TEXT("no-world") : TEXT("world-tearing-down"));
+		return;
+	}
+
+	AGNCutsceneEndpoint* const Spawned =
+		World->SpawnActor<AGNCutsceneEndpoint>(
+			AGNCutsceneEndpoint::StaticClass(),
+			FTransform::Identity);
+
+	if (Spawned == nullptr)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene endpoint NOT spawned reason=spawn-returned-null"));
+		return;
+	}
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] cutscene endpoint SPAWNED endpoint='%s' level=%s"),
+		*Spawned->GetName(), *UGameplayStatics::GetCurrentLevelName(this, true));
 }
 
 void AGrandpaNightGameMode::PlayJumpscareCameraAction()
