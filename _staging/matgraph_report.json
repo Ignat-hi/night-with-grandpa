@@ -1,0 +1,131 @@
+{
+ "control": {
+  "expression_count": 6,
+  "path": "/Game/Art/AC_Concrete002/M_Concrete002_Ground",
+  "unbound": []
+ },
+ "routes": {},
+ "targets": {
+  "/Game/Art/AC_Concrete002/M_Concrete002_Ground": {
+   "class": "Material",
+   "path": "/Game/Art/AC_Concrete002/M_Concrete002_Ground",
+   "routes_used": [
+    "instance_texture_params unavailable: type object 'MaterialEditingLibrary' has no attribute 'get_material_instance_texture_parameter_values'",
+    "get_material_expressions"
+   ],
+   "scalars": {
+    "<error>": "type object 'MaterialEditingLibrary' has no attribute 'get_material_instance_scalar_parameter_values'"
+   },
+   "textures": {
+    "__expression_count__": 6,
+    "__expression_kinds__": {
+     "MaterialExpressionTextureCoordinate": 2,
+     "MaterialExpressionTextureSample": 4
+    }
+   },
+   "unbound_texture_params": []
+  },
+  "/Game/Art/LevelMats/M_Home_Ceiling": {
+   "class": "Material",
+   "path": "/Game/Art/LevelMats/M_Home_Ceiling",
+   "routes_used": [
+    "instance_texture_params unavailable: type object 'MaterialEditingLibrary' has no attribute 'get_material_instance_texture_parameter_values'",
+    "get_material_expressions"
+   ],
+   "scalars": {
+    "<error>": "type object 'MaterialEditingLibrary' has no attribute 'get_material_instance_scalar_parameter_values'"
+   },
+   "textures": {
+    "__expression_count__": 22,
+    "__expression_kinds__": {
+     "MaterialExpressionCollectionParameter": 1,
+     "MaterialExpressionConstant": 3,
+     "MaterialExpressionConstant3Vector": 4,
+     "MaterialExpressionLinearInterpolate": 5,
+     "MaterialExpressionMultiply": 3,
+     "MaterialExpressionScalarParameter": 1,
+     "MaterialExpressionTextureCoordinate": 1,
+     "MaterialExpressionTextureSampleParameter2D": 3,
+     "MaterialExpressionVectorParameter": 1
+    }
+   },
+   "unbound_texture_params": []
+  },
+  "/Game/Art/LevelMats/M_Home_Floor": {
+   "class": "Material",
+   "path": "/Game/Art/LevelMats/M_Home_Floor",
+   "routes_used": [
+    "instance_texture_params unavailable: type object 'MaterialEditingLibrary' has no attribute 'get_material_instance_texture_parameter_values'",
+    "get_material_expressions"
+   ],
+   "scalars": {
+    "<error>": "type object 'MaterialEditingLibrary' has no attribute 'get_material_instance_scalar_parameter_values'"
+   },
+   "textures": {
+    "__expression_count__": 23,
+    "__expression_kinds__": {
+     "MaterialExpressionCollectionParameter": 1,
+     "MaterialExpressionConstant": 4,
+     "MaterialExpressionConstant3Vector": 4,
+     "MaterialExpressionLinearInterpolate": 5,
+     "MaterialExpressionMultiply": 3,
+     "MaterialExpressionScalarParameter": 1,
+     "MaterialExpressionTextureCoordinate": 1,
+     "MaterialExpressionTextureSampleParameter2D": 4
+    }
+   },
+   "unbound_texture_params": []
+  },
+  "/Game/Art/LevelMats/M_Home_Roof": {
+   "class": "Material",
+   "path": "/Game/Art/LevelMats/M_Home_Roof",
+   "routes_used": [
+    "instance_texture_params unavailable: type object 'MaterialEditingLibrary' has no attribute 'get_material_instance_texture_parameter_values'",
+    "get_material_expressions"
+   ],
+   "scalars": {
+    "<error>": "type object 'MaterialEditingLibrary' has no attribute 'get_material_instance_scalar_parameter_values'"
+   },
+   "textures": {
+    "__expression_count__": 29,
+    "__expression_kinds__": {
+     "MaterialExpressionCollectionParameter": 1,
+     "MaterialExpressionConstant": 6,
+     "MaterialExpressionConstant3Vector": 4,
+     "MaterialExpressionLinearInterpolate": 6,
+     "MaterialExpressionMultiply": 4,
+     "MaterialExpressionScalarParameter": 2,
+     "MaterialExpressionTextureCoordinate": 1,
+     "MaterialExpressionTextureSampleParameter2D": 4,
+     "MaterialExpressionVectorParameter": 1
+    }
+   },
+   "unbound_texture_params": []
+  },
+  "/Game/Art/LevelMats/M_Home_Walls": {
+   "class": "Material",
+   "path": "/Game/Art/LevelMats/M_Home_Walls",
+   "routes_used": [
+    "instance_texture_params unavailable: type object 'MaterialEditingLibrary' has no attribute 'get_material_instance_texture_parameter_values'",
+    "get_material_expressions"
+   ],
+   "scalars": {
+    "<error>": "type object 'MaterialEditingLibrary' has no attribute 'get_material_instance_scalar_parameter_values'"
+   },
+   "textures": {
+    "__expression_count__": 20,
+    "__expression_kinds__": {
+     "MaterialExpressionCollectionParameter": 1,
+     "MaterialExpressionConstant": 3,
+     "MaterialExpressionConstant3Vector": 4,
+     "MaterialExpressionLinearInterpolate": 5,
+     "MaterialExpressionMultiply": 2,
+     "MaterialExpressionScalarParameter": 1,
+     "MaterialExpressionTextureCoordinate": 1,
+     "MaterialExpressionTextureSampleParameter2D": 3
+    }
+   },
+   "unbound_texture_params": []
+  }
+ }
+}

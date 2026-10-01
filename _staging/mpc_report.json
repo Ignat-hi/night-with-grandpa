@@ -1,0 +1,157 @@
+{
+ "materials": {
+  "/Game/Art/AC_Concrete002/M_Concrete002_Ground": {
+   "collection_parameters": [],
+   "expression_count": 6,
+   "loaded": true
+  },
+  "/Game/Art/LevelMats/M_Home_Ceiling": {
+   "collection_parameters": [
+    {
+     "collection": "<Object '/Game/Art/LevelMats/MPC_TowerWet.MPC_TowerWet' (0x00000001DC7FE280) Class 'MaterialParameterCollection'>",
+     "parameter_name": "Wetness"
+    }
+   ],
+   "expression_count": 22,
+   "loaded": true
+  },
+  "/Game/Art/LevelMats/M_Home_Courtyard": {
+   "collection_parameters": [
+    {
+     "collection": "<Object '/Game/Art/LevelMats/MPC_TowerWet.MPC_TowerWet' (0x00000001DC7FE280) Class 'MaterialParameterCollection'>",
+     "parameter_name": "Wetness"
+    }
+   ],
+   "expression_count": 23,
+   "loaded": true
+  },
+  "/Game/Art/LevelMats/M_Home_Floor": {
+   "collection_parameters": [
+    {
+     "collection": "<Object '/Game/Art/LevelMats/MPC_TowerWet.MPC_TowerWet' (0x00000001DC7FE280) Class 'MaterialParameterCollection'>",
+     "parameter_name": "Wetness"
+    }
+   ],
+   "expression_count": 23,
+   "loaded": true
+  },
+  "/Game/Art/LevelMats/M_Home_Metal": {
+   "collection_parameters": [
+    {
+     "collection": "<Object '/Game/Art/LevelMats/MPC_TowerWet.MPC_TowerWet' (0x00000001DC7FE280) Class 'MaterialParameterCollection'>",
+     "parameter_name": "Wetness"
+    }
+   ],
+   "expression_count": 21,
+   "loaded": true
+  },
+  "/Game/Art/LevelMats/M_Home_Roof": {
+   "collection_parameters": [
+    {
+     "collection": "<Object '/Game/Art/LevelMats/MPC_TowerWet.MPC_TowerWet' (0x00000001DC7FE280) Class 'MaterialParameterCollection'>",
+     "parameter_name": "Wetness"
+    }
+   ],
+   "expression_count": 29,
+   "loaded": true
+  },
+  "/Game/Art/LevelMats/M_Home_Walls": {
+   "collection_parameters": [
+    {
+     "collection": "<Object '/Game/Art/LevelMats/MPC_TowerWet.MPC_TowerWet' (0x00000001DC7FE280) Class 'MaterialParameterCollection'>",
+     "parameter_name": "Wetness"
+    }
+   ],
+   "expression_count": 20,
+   "loaded": true
+  },
+  "/Game/Art/LevelMats/M_Home_Well": {
+   "collection_parameters": [
+    {
+     "collection": "<Object '/Game/Art/LevelMats/MPC_TowerWet.MPC_TowerWet' (0x00000001DC7FE280) Class 'MaterialParameterCollection'>",
+     "parameter_name": "Wetness"
+    }
+   ],
+   "expression_count": 23,
+   "loaded": true
+  },
+  "/Game/Art/LevelMats/M_Home_Wood": {
+   "collection_parameters": [
+    {
+     "collection": "<Object '/Game/Art/LevelMats/MPC_TowerWet.MPC_TowerWet' (0x00000001DC7FE280) Class 'MaterialParameterCollection'>",
+     "parameter_name": "Wetness"
+    }
+   ],
+   "expression_count": 25,
+   "loaded": true
+  },
+  "/Game/Art/LevelMats/M_Tower_Concrete": {
+   "collection_parameters": [
+    {
+     "collection": "<Object '/Game/Art/LevelMats/MPC_TowerWet.MPC_TowerWet' (0x00000001DC7FE280) Class 'MaterialParameterCollection'>",
+     "parameter_name": "Wetness"
+    }
+   ],
+   "expression_count": 23,
+   "loaded": true
+  },
+  "/Game/Art/LevelMats/M_Tower_Metal": {
+   "collection_parameters": [
+    {
+     "collection": "<Object '/Game/Art/LevelMats/MPC_TowerWet.MPC_TowerWet' (0x00000001DC7FE280) Class 'MaterialParameterCollection'>",
+     "parameter_name": "Wetness"
+    }
+   ],
+   "expression_count": 21,
+   "loaded": true
+  },
+  "/Game/Art/Park/M_Park_Bark": {
+   "collection_parameters": [],
+   "expression_count": 8,
+   "loaded": true
+  }
+ },
+ "mpc": {
+  "class": "MaterialParameterCollection",
+  "loaded": true,
+  "members": [
+   "acquire_editor_element_handle",
+   "call_method",
+   "cast",
+   "get_base_parameter_collection",
+   "get_class",
+   "get_default_object",
+   "get_editor_property",
+   "get_fname",
+   "get_full_name",
+   "get_name",
+   "get_outer",
+   "get_outermost",
+   "get_package",
+   "get_path_name",
+   "get_scalar_parameter_default_value",
+   "get_scalar_parameter_names",
+   "get_typed_outer",
+   "get_vector_parameter_default_value",
+   "get_vector_parameter_names",
+   "get_world",
+   "is_editor_property_overridden",
+   "is_package_external",
+   "modify",
+   "rename",
+   "reset_editor_property",
+   "set_editor_properties",
+   "set_editor_property",
+   "static_class"
+  ],
+  "scalar_parameters": [
+   {
+    "default": 0.75,
+    "name": "Wetness"
+   }
+  ]
+ },
+ "requested": {
+  "Wetness": 10
+ }
+}
