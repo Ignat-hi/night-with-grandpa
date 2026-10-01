@@ -1516,6 +1516,20 @@ void UGNMenuWidget::BuildTree()
 	// gamepad reach the Back row without the player touching a mouse.
 	UScrollBox* Scroll = WidgetTree->ConstructWidget<UScrollBox>(
 		UScrollBox::StaticClass(), TEXT("GNMenuScroll"));
+	// A scrollable region with no visible scrollbar is a DISCOVERABILITY defect,
+	// and this page is where it bites hardest: the only exit is the Back row at
+	// 17 of 18, so a player who does not realise there is more below has no cue
+	// at all. Scrolling does work - SScrollBox brings the focused row into view
+	// for keyboard and gamepad - so this is not a soft-lock, and the difference
+	// is worth stating rather than overclaiming. What was missing was the
+	// affordance, and an affordance is exactly what no assertion can check:
+	// the suite counts 18 rows and 128 widgets and passes either way.
+	//
+	// Verified against the capture: gn_settings.png shows nine rows running off
+	// the bottom edge with no indicator anywhere on the right.
+	// UE 5.8 takes an ESlateVisibility here, not the EScrollBarVisibility the
+	// 4.x/5.0 API used - Components/ScrollBox.h:164 is the signature to check.
+	Scroll->SetScrollBarVisibility(ESlateVisibility::Visible);
 	UVerticalBox* RowBox = WidgetTree->ConstructWidget<UVerticalBox>(
 		UVerticalBox::StaticClass(), TEXT("GNMenuRowBox"));
 	// The eyebrow, the title and the SUBTITLE are three levels, and the order in
