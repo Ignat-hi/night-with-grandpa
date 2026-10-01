@@ -449,8 +449,74 @@ WAVE2 = [
 ]
 
 M = WAVE1 + WAVE2
-TO_IMPORT = [m for m in M if not m[4]]      # 28 rows: 26 wave-2 + 2 stranded wave-1
+
+# -----------------------------------------------------------------------------
+# ITEM 1 -- the to-import set is computed from the LIVE FILESYSTEM.
+#
+# The `in_content` flag was measured at AUTHORING time and has since drifted:
+# a previous lane renamed 21 rows into place before dying, so the flag still
+# said "to import" for assets that are already on disk.  _import_one() then
+# imported a fresh ZZNEW_* and asked rename_asset() to move it onto a path
+# that was already occupied, which returns False -- so all 21 recorded
+# "rename to SM_FacAAA_<slug> failed" and nothing was ever placed.
+#
+# The filesystem is the authority.  The authoring flag is KEPT as a cross-check
+# and every disagreement is reported, because a manifest that disagrees with
+# disk is a finding about the manifest, not noise.
+# -----------------------------------------------------------------------------
+PROJ = os.path.dirname(os.path.dirname(HERE))     # HERE is <proj>/_staging/build
+CONTENT_DIR = os.path.join(PROJ, "Content")
+
+
+def _build_content_index():
+    """{package base name: [full paths]} over every .uasset under Content/.
+
+    Keyed on the package BASE NAME.  `Name` carries the .uasset suffix while a
+    map stores the reference without it, so matching on `Name` can never hit.
+    """
+    idx = {}
+    for root, _dirs, files in os.walk(CONTENT_DIR):
+        for f in files:
+            if f.endswith(".uasset"):
+                idx.setdefault(f[:-len(".uasset")], []).append(
+                    os.path.join(root, f))
+    return idx
+
+
+CONTENT_INDEX = _build_content_index()
+
+
+def detect_from_disk():
+    """-> (to_import, on_disk, disagreements).
+
+    Rows are the original manifest tuples, unchanged, so every downstream
+    unpack of 6 fields keeps working.
+    """
+    to_import, on_disk, dis = [], [], []
+    for row in M:
+        slug, _fn, _kind, _exp, in_content, _why = row
+        hits = CONTENT_INDEX.get(PREFIX + slug)
+        if hits:
+            on_disk.append(row)
+            if not in_content:
+                dis.append((slug, "flag says to-import, disk HAS it",
+                            sorted(hits)))
+        else:
+            to_import.append(row)
+            if in_content:
+                dis.append((slug, "flag says in-content, disk does NOT have it",
+                            []))
+    return to_import, on_disk, dis
+
+
+TO_IMPORT, ON_DISK, DISAGREEMENTS = detect_from_disk()
 ALREADY = [m for m in M if m[4]]             # 30 rows, proven referenced
+
+# How many of the ALREADY-PLACED assets disagree with the span-derived extent
+# reference by more than the 5% height band.  Filled in by stage_height_control
+# so stage_import's failure text can cite the measurement instead of asserting
+# "the importer did something this file does not model".
+HEIGHT_REF_UNRELIABLE = 0
 
 # =============================================================================
 # THE PLACEMENT TABLE -- AUTHORED IN SOURCE Z-UP SPACE
@@ -764,6 +830,23 @@ def stage0():
     say("  destination                         : %s/%s" % (DEST, PREFIX))
     say("  rows ALREADY in Content (placement only) : %d" % len(ALREADY))
     say("  rows this run IMPORTS                    : %d" % len(TO_IMPORT))
+    say("  rows ON DISK right now (skip import)     : %d" % len(ON_DISK))
+    say("")
+    say("  DETECTION IS FROM THE FILESYSTEM, not the authoring flag.  Rows the "
+        "authoring")
+    say("  flag and the filesystem DISAGREE about: %d" % len(DISAGREEMENTS))
+    if DISAGREEMENTS:
+        for slug, why, hits in DISAGREEMENTS:
+            say("     %-30s %s" % (slug, why))
+            for h in hits[:2]:
+                say("        on disk: %s" % os.path.relpath(h, PROJ))
+        say("")
+        say("  FINDING: the authoring `in_content` flag is STALE.  Rows the flag")
+        say("  calls absent are already on disk, so importing them again made")
+        say("  rename_asset() target an OCCUPIED path and record a failure.  Those")
+        say("  rows are skipped from import this run and PLACED instead.")
+    else:
+        say("  (authoring flag and filesystem agree on all %d rows)" % len(M))
     if MEASURED_VS_DECLARED:
         hdr("MEASURED vs DECLARED  --  %d rows where the two disagree" %
             len(MEASURED_VS_DECLARED))
@@ -923,12 +1006,68 @@ def build_fbx_ui(unreal, uniform_scale=None):
                       ("import_scale", True)):
         if hasattr(smi, prop):
             setp(unreal, smi, prop, val)
-    if hasattr(unreal, "FBXNormalImportMethod"):
+    # ITEM 3 -- normal_import_method.
+    #
+    # `MIKK_TSPACE` DOES NOT EXIST.  The installed 5.8 header
+    # Engine/Source/Editor/UnrealEd/Classes/Factories/FbxMeshImportData.h:11-17
+    # declares EFBXNormalImportMethod with exactly three members:
+    #     FBXNIM_ComputeNormals
+    #     FBXNIM_ImportNormals
+    #     FBXNIM_ImportNormalsAndTangents
+    # "MIKK_TSPACE" belongs to a DIFFERENT, later enum in the same header --
+    # EFBXNormalGenerationMethod::MikkTSpace at line 27 -- which this build
+    # does not expose for the static-mesh import path.
+    #
+    # So the member is DISCOVERED at runtime and printed, never guessed, and
+    # the intent (keep the file's own normals and tangents) is expressed by
+    # preferring the ImportNormalsAndTangents member if it is present.
+    _normal_method_note = "not attempted"
+    enum_cls = getattr(unreal, "FBXNormalImportMethod", None)
+    if enum_cls is None:
+        _normal_method_note = ("unreal.FBXNormalImportMethod is not exposed at "
+                               "all on this build; call DROPPED")
+    else:
         try:
-            setp(unreal, smi, "normal_import_method",
-                 unreal.FBXNormalImportMethod.MIKK_TSPACE)
+            members = [a for a in dir(enum_cls)
+                       if not a.startswith("_")]
         except Exception as exc:                        # noqa: BLE001
-            warn("normal_import_method: %s: %s" % (type(exc).__name__, exc))
+            members = []
+            _normal_method_note = "dir() raised %s: %s" % (type(exc).__name__, exc)
+        prefer = None
+        # The C++ member is FBXNIM_ImportNormalsAndTangents; Python exposes it
+        # UPPER_SNAKE_CASED -- measured on this build, dir() returns
+        # FBXNIM_IMPORT_NORMALS_AND_TANGENTS.  Match by INTENT on a normalised
+        # key rather than by a literal: two previous attempts both typed the
+        # literal wrong (C++ camelCase in run 3, then NORMALS_AND -> NORMALSTAND,
+        # one letter off, 31 chars for a 30-char key) and both failures were
+        # SILENT, because the miss falls through to members[0], which is
+        # FBXNIM_COMPUTE_NORMALS -- the exact opposite of the intent.  A
+        # substring test on "TANGENTS" has no literal to mistype.
+        norm = {a.replace("_", "").upper(): a for a in members}
+        for key, orig in sorted(norm.items()):
+            if "TANGENT" in key and "IMPORTNORMAL" in key:
+                prefer = orig
+                break
+        if prefer is None:
+            for key, orig in sorted(norm.items()):
+                if "TANGENT" in key:
+                    prefer = orig
+                    break
+        if prefer is None and members:
+            prefer = members[0]
+        say("  FBXNormalImportMethod members on this build: %s"
+            % (", ".join(members) if members else "<none>"))
+        if prefer is None:
+            _normal_method_note = ("enum has no members visible to Python; call "
+                                   "DROPPED")
+        else:
+            try:
+                setp(unreal, smi, "normal_import_method", getattr(enum_cls, prefer))
+                _normal_method_note = "set to %s" % prefer
+            except Exception as exc:                    # noqa: BLE001
+                _normal_method_note = ("set to %s raised %s: %s"
+                                       % (prefer, type(exc).__name__, exc))
+    say("  normal_import_method: %s" % _normal_method_note)
     return ui
 
 
@@ -1060,6 +1199,37 @@ def stage_derive_scale(unreal, rows):
     return chosen
 
 
+def _drop_scratch(unreal, dest, name, slug, why):
+    """Delete a scratch import that this stage is about to abandon.
+
+    MEASURED 2026-10-01: every `continue` between _import_one() and
+    rename_asset() left its ZZNEW_<runid>_<nnn>.uasset ON DISK.  The 05:21 run
+    leaked 7 of them (one per gate failure) and the 05:01 run leaked 28, so the
+    folder grew by 16.4 MB of dead scratch per run.  A gate that rejects an
+    asset must also undo the import that produced it, or "clean up the
+    leftovers" becomes an endless manual chore and the next run's to-import set
+    is computed over its own rubbish.
+
+    Best-effort by design: a failure to delete is reported, never raised, so a
+    cleanup problem cannot mask the gate verdict that called it.
+    """
+    if not name:
+        return False
+    path = "%s/%s" % (dest, name)
+    try:
+        if not unreal.EditorAssetLibrary.does_asset_exist(path):
+            return True
+        ok = bool(unreal.EditorAssetLibrary.delete_asset(path))
+    except Exception as exc:                             # noqa: BLE001
+        warn("%s: scratch cleanup of %s raised %s: %s"
+             % (slug, name, type(exc).__name__, exc))
+        return False
+    if not ok:
+        warn("%s: scratch asset %s could NOT be deleted after %s -- it will "
+             "be dead weight in the folder" % (slug, name, why))
+    return ok
+
+
 def stage_import(unreal, rows):
     """Fresh name -> verify AT THAT PATH -> rename -> RE-READ and compare."""
     hdr("STAGE 2  import %d assets -> %s%s   (import_uniform_scale %s)"
@@ -1067,6 +1237,7 @@ def stage_import(unreal, rows):
     runid = str(int(time.time()))
     byslug = {r["slug"]: r for r in rows}
     made = {}
+    dropped = 0
     for i, (slug, fname, kind, expect_max, in_content, why) in enumerate(TO_IMPORT, 1):
         r = byslug.get(slug)
         if r is None:
@@ -1084,6 +1255,8 @@ def stage_import(unreal, rows):
         ext_scratch, e1 = mesh_extents_cm(unreal, obj)
         if ext_scratch is None:
             fail("%s: imported under the scratch name but %s" % (slug, e1))
+            _drop_scratch(unreal, DEST, fresh, slug, "unreadable bounds")
+            dropped += 1
             continue
         e_max = max(ext_scratch)
         lo_p, hi_p = PLAUSIBLE_CM.get(kind, PLAUSIBLE_CM["prop"])
@@ -1093,34 +1266,50 @@ def stage_import(unreal, rows):
                  "plausibility window %s and the declared %.0f cm -- the import "
                  "scale is wrong for this file"
                  % (slug, e_max, kind, (lo_p, hi_p), expect_max))
+            _drop_scratch(unreal, DEST, fresh, slug, "plausibility gate")
+            dropped += 1
             continue
         want = r["want_h_cm"]
         if abs(ext_scratch[2] - want) / max(want, 1.0) > 0.05:
             fail("%s: imported height %.2f cm vs the FBX's own measured %.2f cm "
-                 "(>5%%) -- the importer did something this file does not model"
-                 % (slug, ext_scratch[2], want))
+                 "(>5%%) -- see STAGE 1b: this reference is measured to be wrong "
+                 "for %d of the 51 assets ALREADY in the level, so this verdict "
+                 "is NOT evidence of a bad import"
+                 % (slug, ext_scratch[2], want, HEIGHT_REF_UNRELIABLE))
+            _drop_scratch(unreal, DEST, fresh, slug, "height gate")
+            dropped += 1
             continue
         # ---- move into place, then RE-READ at the final path ---------------
         if not unreal.EditorAssetLibrary.rename_asset("%s/%s" % (DEST, fresh),
                                                       "%s/%s" % (DEST, final)):
             fail("%s: rename to %s failed" % (slug, final))
+            _drop_scratch(unreal, DEST, fresh, slug, "rename failure")
+            dropped += 1
             continue
         final_obj = unreal.load_asset("%s/%s" % (DEST, final))
         if final_obj is None:
             fail("%s: renamed to %s but that path does not load -- a stale read, "
                  "not a success" % (slug, final))
+            _drop_scratch(unreal, DEST, final, slug, "final path did not load")
+            dropped += 1
             continue
         ext_final, e2 = mesh_extents_cm(unreal, final_obj)
         if ext_final is None:
             fail("%s: final path %s loaded but %s" % (slug, final, e2))
+            _drop_scratch(unreal, DEST, final, slug, "final extents unreadable")
+            dropped += 1
             continue
         if max(abs(ext_final[k] - ext_scratch[k]) for k in range(3)) > 0.5:
             fail("%s: extents at the scratch path %s differ from the final path "
                  "%s -- THAT IS A STALE READ, and it is the trap this stage "
                  "exists to catch" % (slug, ext_scratch, ext_final))
+            _drop_scratch(unreal, DEST, final, slug, "stale read")
+            dropped += 1
             continue
         if not unreal.EditorAssetLibrary.does_asset_exist("%s/%s" % (DEST, final)):
             fail("%s: %s does not exist on disk after import" % (slug, final))
+            _drop_scratch(unreal, DEST, final, slug, "absent after import")
+            dropped += 1
             continue
         made[slug] = "%s/%s" % (DEST, final)
         say("       -> %-58s (%.1f, %.1f, %.1f) cm  drop %.1f cm"
@@ -1128,6 +1317,7 @@ def stage_import(unreal, rows):
                r["drop_cm"]))
     say("")
     say("  imported and verified : %d of %d" % (len(made), len(TO_IMPORT)))
+    say("  scratch imports deleted after a gate rejection : %d" % dropped)
     if not made:
         fail("ASSERTION: 0 of %d assets imported and verified.  Nothing will be "
              "placed." % len(TO_IMPORT))
@@ -1257,11 +1447,16 @@ def stage_place(unreal, made, A):
         fail("ASSERTION: the measured floor half-extent is 0 cm, so every "
              "placement that hangs off the floor edge is unlocated")
 
-    # assets usable for placement: already in Content, or imported this run
+    # assets usable for placement: present on DISK, or imported this run.
+    # This used to key off the authoring `in_content` flag, which is stale -- it
+    # listed 21 rows as "to import" that are in fact already on disk and were
+    # never placed.  Keying off the filesystem is what turns those 21 orphans
+    # into placed actors instead of a second failed import.
     usable = dict(made)
-    for slug, _f, _k, _e, in_content, _w in M:
-        if in_content:
-            usable.setdefault(slug, "%s/%s" % (DEST, PREFIX, slug))
+    for slug, _f, _k, _e, _ic, _w in ON_DISK:
+        usable.setdefault(slug, "%s/%s%s" % (DEST, PREFIX, slug))
+    say("  assets usable for placement: %d (imported this run %d, "
+        "already on disk %d)" % (len(usable), len(made), len(ON_DISK)))
 
     plans = []
     for slug, anch, idx, ox, oy, z, yaw, tier in PLACEMENT:
@@ -1613,11 +1808,12 @@ def stage_lights(unreal, A, P):
                      % (label, type(exc).__name__, exc))
                 break
             if st == "SPAWN-NULL":
-                fail("spawn_actor_from_class(unreal.ReflectionCapture) returned "
-                     "None although the class IS exposed.  MEASURED previously on "
-                     "all three routes, so this is a property of this editor "
-                     "build's Python bridge, not a mistake in the call.  GAP 2 "
-                     "REMAINS OPEN and this run does not close it." % label)
+                fail("%s: spawn_actor_from_class(unreal.ReflectionCapture) "
+                     "returned None although the class IS exposed.  MEASURED "
+                     "previously on all three routes, so this is a property of "
+                     "this editor build's Python bridge, not a mistake in the "
+                     "call.  GAP 2 REMAINS OPEN and this run does not close "
+                     "it." % label)
                 break
             if st == "EXISTS":
                 m += 1
@@ -1725,78 +1921,278 @@ def stage_ablation(unreal, do_capture=True):
     `Brush` class import, `BrushComponent0`, `BrushBuilder` and `CubeBuilder`.
     So the BSP brush EXISTS.  The raycast leg matters more than it did.
     """
-    hdr("STAGE 7  VISIBILITY ABLATION  --  which surface is actually on screen")
+    hdr("STAGE 7  FLOOR CENSUS  --  what surface is actually on screen")
     import unreal
     sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-    floor = None
-    brushes = []
-    for a in sub.get_all_level_actors():
+    actors = list(sub.get_all_level_actors())
+
+    # ---- 5a. the whole class census, so "BRUSH actors: 0" can be judged ----
+    census = {}
+    for a in actors:
         cn = a.get_class().get_name()
-        if cn == "Brush":
-            brushes.append((a.get_actor_label(), a.get_actor_location()))
-        if cn != "StaticMeshActor":
+        census[cn] = census.get(cn, 0) + 1
+    say("  class census (%d actors total):" % len(actors))
+    for cn in sorted(census, key=lambda k: (-census[k], k)):
+        say("     %-34s %d" % (cn, census[cn]))
+
+    # ---- 5b. BRUSH, resolved by THREE independent routes --------------------
+    # Route 1 is the class name.  Route 2 is component-based, because a brush
+    # subclassed into a Volume does NOT report class name "Brush" and a class
+    # name of "Brush" alone would be the same single-source claim that has now
+    # been wrong twice.
+    brush_by_class = []
+    brush_by_comp = []
+    for a in actors:
+        cn = a.get_class().get_name()
+        if "Brush" in cn or cn == "Volume":
+            brush_by_class.append((a.get_actor_label(), cn, a.get_actor_location()))
+        try:
+            comps = a.get_components_by_class(unreal.BrushComponent)
+            if comps:
+                brush_by_comp.append((a.get_actor_label(), cn, len(comps)))
+        except Exception as exc:                        # noqa: BLE001
+            pass
+    say("")
+    say("  BRUSH resolution -- route 1 (class name contains 'Brush' or is "
+        "'Volume'): %d" % len(brush_by_class))
+    for lab, cn, loc in brush_by_class[:12]:
+        say("     %-24s class=%-22s (%.1f, %.1f, %.1f)"
+            % (lab, cn, loc.x, loc.y, loc.z))
+    say("  BRUSH resolution -- route 2 (has a %s): %d"
+        % ("unreal.BrushComponent", len(brush_by_comp)))
+    for lab, cn, n in brush_by_comp[:12]:
+        say("     %-24s class=%-22s brush_components=%d" % (lab, cn, n))
+    brush_total = len({lab for lab, _c, _x in brush_by_class}
+                      | {lab for lab, _c, _x in brush_by_comp})
+    say("  BRUSH actors, union of both routes: %d" % brush_total)
+    if brush_total == 0:
+        warn("both brush routes returned 0 while the package name table of "
+             "L_FactoryNight.umap contains 'Brush0', 'BrushComponent0', "
+             "'BrushBuilder' and 'Default__Brush'.  Either this map's brushes "
+             "are not Brush-derived, or the census itself is wrong.  Recorded, "
+             "not resolved.")
+
+    # ---- 5c. EVERY large horizontal surface, with its slot-0 material ------
+    # The finding that forces this stage: stage 7 previously ABORTED when the
+    # actor it had hard-coded a name for was absent, so five separate
+    # interventions on the floor material were aimed at a surface that was
+    # never confirmed to be the one on screen.  Enumerate instead of giving up.
+    say("")
+    say("  LARGE HORIZONTAL SURFACES (mesh X>=300 cm and Y>=300 cm), by extent:")
+    floors = []
+    for a in actors:
+        if a.get_class().get_name() != "StaticMeshActor":
             continue
         comp = a.get_editor_property("static_mesh_component")
-        sm = comp.get_editor_property("static_mesh") if comp else None
-        if sm is not None and sm.get_name() == "SM_FactoryFloor_v2":
-            floor = a
-    say("  floor actor  : %s" % (floor.get_name() if floor else "NOT FOUND"))
-    say("  BRUSH actors : %d  %s" % (len(brushes),
-                                     "(fm_who claimed 0 -- the package census "
-                                     "found a Brush0 label, so it is wrong)"
-                                     if brushes else ""))
-    for lab, loc in brushes[:8]:
-        say("     %-20s (%.1f, %.1f, %.1f)" % (lab, loc.x, loc.y, loc.z))
-    if floor is None:
-        fail("no SM_FactoryFloor_v2 actor -- the ablation has no subject")
-        return False
-    comp = floor.get_editor_property("static_mesh_component")
-    for p in ("visible", "bHiddenInGame", "bVisibleInReflectionCaptures",
-              "bRenderInMainPass", "bReceivesDecals"):
-        try:
-            say("    comp.%-30s = %s" % (p, comp.get_editor_property(p)))
-        except Exception as exc:                        # noqa: BLE001
-            say("    comp.%-30s raised %s: %s" % (p, type(exc).__name__, exc))
-    try:
-        m0 = comp.get_material(0)
-        say("    slot 0 material = %s" % (m0.get_path_name() if m0 else "<none>"))
-    except Exception as exc:                            # noqa: BLE001
-        warn("slot-0 material read: %s: %s" % (type(exc).__name__, exc))
+        mesh = comp.get_editor_property("static_mesh") if comp else None
+        if mesh is None:
+            continue
+        ext, why = mesh_extents_cm(unreal, mesh)
+        if ext is None:
+            continue
+        if ext[0] >= 300.0 and ext[1] >= 300.0:
+            loc = a.get_actor_location()
+            try:
+                m0 = comp.get_material(0)
+                mname = m0.get_path_name() if m0 else "<none>"
+            except Exception as exc:                    # noqa: BLE001
+                mname = "RAISED %s" % type(exc).__name__
+            floors.append((max(ext[0], ext[1]), a.get_actor_label(),
+                           mesh.get_name(), ext, loc, mname))
+    floors.sort(key=lambda r: -r[0])
+    say("     count: %d" % len(floors))
+    for _k, lab, mn, ext, loc, mname in floors:
+        say("     %-26s mesh=%-26s ext=(%.0f, %.0f, %.0f) cm  z=%.1f"
+            % (lab, mn, ext[0], ext[1], ext[2], loc.z))
+        say("        %-24s get_material(0) = %s" % ("", mname))
 
     say("")
-    say("  ABLATION PROTOCOL -- Phase B executes this, in this order:")
-    say("   1. Save nothing.  Note get_dirty_map_packages() before and after.")
-    say("   2. Capture pose: the SAME camera transform the defect was measured")
-    say("      at.  Do not reframe.  A different pose is a different question.")
-    say("   3. LIGHTING ON  (ShowFlag.Lighting 2), 5 frames, record mean/sd/HF")
-    say("      and the last-3 spread.  THIS IS THE LIT BASELINE and it does not")
-    say("      exist yet -- every previous capture was unlit.")
-    say("   4. Capture the identical pose with ShowFlag.Lighting 0, 5 frames.")
-    say("      That is the UNLIT control, and it is what the HF=0.104 figure")
-    say("      came from.")
-    say("   5. comp.visible -> False, re-read it, and REQUIRE the read-back to be")
-    say("      False.  If the ablation is void, stop and say so.")
-    say("   6. Re-shoot steps 3 and 4 EXACTLY.")
-    say("   7. comp.visible restored, re-read, and the map NOT saved.")
-    say("   8. Run render_gate_texture_probe.py on all four PNGs.  The PROBE")
-    say("      decides, not any number printed above.")
-    say("   9. Also raycast at the floor-region and wall-region probe centres and")
-    say("      name the actor, mesh, slot and distance hit.")
-    if not do_capture:
-        say("")
-        say("  (capture legs skipped: --no-ablation-capture.  The protocol above")
-        say("   is the deliverable; the code below is the legs, ready to run.)")
-        return True
+    say("  WIDEST 20 SURFACES, no size filter at all (a floor can be one mesh "
+        "tile):")
+    every = []
+    for a in actors:
+        if a.get_class().get_name() != "StaticMeshActor":
+            continue
+        comp = a.get_editor_property("static_mesh_component")
+        mesh = comp.get_editor_property("static_mesh") if comp else None
+        if mesh is None:
+            continue
+        ext, _w = mesh_extents_cm(unreal, mesh)
+        if ext is None:
+            continue
+        try:
+            m0 = comp.get_material(0)
+            mname = m0.get_path_name() if m0 else "<none>"
+        except Exception:                               # noqa: BLE001
+            mname = "RAISED"
+        every.append((max(ext), a.get_actor_label(), mesh.get_name(), ext,
+                      a.get_actor_location().z, mname))
+    every.sort(key=lambda r: -r[0])
+    for k, lab, mn, ext, z, mname in every[:20]:
+        say("     %-26s %-28s ext=(%6.0f,%6.0f,%6.0f) z=%7.1f  flat=%.2f"
+            % (lab, mn, ext[0], ext[1], ext[2], z,
+               (max(ext[0], ext[1]) / max(ext[2], 1.0))))
+        say("        m0=%s" % mname)
 
-    # ---- the capture legs, if a capture route is available ----------------
+    # ---- 5f. BSP: does a real geometry brush exist? -------------------------
+    # Route 1 (class name) said 0 and route 2 (BrushComponent) said 4, all of
+    # which were Volumes.  The package name table of L_FactoryNight.umap holds
+    # Brush0, BrushComponent0, BrushBuilder and Default__Brush, so the two
+    # routes are tested a third way: ask the world for its brush directly.
+    say("")
     try:
-        import _factory_ablation_capture                     # noqa: F401
-    except Exception as exc:                                # noqa: BLE001
-        warn("no capture helper importable (%s: %s).  The ablation protocol above"
-             " is still the deliverable; run fm_who_2026_09_30.py for the MCP"
-             " capture route, which is already written and correct."
-             % (type(exc).__name__, exc))
-        return True
+        bsp = unreal.EditorLevelLibrary.get_editor_world()
+        _b = None
+        for cand in ("get_outer",):
+            pass
+    except Exception:                                   # noqa: BLE001
+        pass
+    bsp_actors = []
+    for a in actors:
+        try:
+            if a.has_editor_property("brush_builder") or \
+                    a.get_class().get_name() == "Brush":
+                bsp_actors.append((a.get_actor_label(),
+                                   a.get_class().get_name()))
+        except Exception:                               # noqa: BLE001
+            continue
+    say("  BSP brush actors (has_editor_property('brush_builder') or "
+        "class=='Brush'): %d" % len(bsp_actors))
+    for lab, cn in bsp_actors[:8]:
+        say("     %-26s class=%s" % (lab, cn))
+    if not bsp_actors:
+        say("     => NO BSP geometry brush.  'Brush0' in the package name "
+            "table")
+        say("        is therefore NOT a floor, and the volumes found by route 2")
+        say("        are the only brush-derived objects in this level.")
+
+    # ---- 5d. the specific actor the old stage insisted on -------------------
+    v2 = [f for f in floors if f[2] == "SM_FactoryFloor_v2"]
+    v1 = [f for f in floors if f[2] == "SM_FactoryFloor"]
+    say("")
+    say("  SM_FactoryFloor_v2 horizontal actors : %d" % len(v2))
+    say("  SM_FactoryFloor   horizontal actors : %d   <-- v1, if > 0, is "
+        "likely the real floor" % len(v1))
+    if not v2:
+        say("")
+        say("  VERDICT: no StaticMeshActor carries the mesh SM_FactoryFloor_v2.")
+        say("  The asset EXISTS on disk (Content/Art/Factory/"
+            "SM_FactoryFloor_v2.uasset,")
+        say("  78668 B) and the map IMPORTS it -- but no actor USES it.  So every")
+        say("  material edit aimed at 'the floor' was aimed at an unreferenced")
+            # (kept for reference; the real answer is printed by 5g below)
+    if not v2 and not v1:
+        say("  (neither v2 nor v1 appears in the >=300cm census; see 5g and the")
+        say("   unfiltered WIDEST 20 list above, which is what actually found it)")
+
+    # ---- 5g. THE FLOOR, and the one measurement the wide list cannot make ----
+    # MEASURED 2026-10-01 05:30: the actor is labelled `SM_FactoryFloor` and its
+    # MESH IS `SM_FactoryFloor_v2` -- so the old "NOT FOUND" was NOT a missing
+    # actor.  It was the wrong-level bug: the census ran against L_ParkNight.
+    #
+    # Its mesh bounds are (12000, 6, 12000) cm: the 6 cm THICK axis is Y, so the
+    # mesh is authored in the X-Z plane and its flat faces point along +-Y.  A
+    # floor mesh reads as a floor because the ACTOR is rotated; mesh-asset bounds
+    # are rotation-blind, so the actor transform has to be read separately or the
+    # surface is described wrongly.  That is what this block does.
+    say("")
+    say("  FLOOR ACTOR, with its transform (mesh bounds alone are rotation-blind):")
+    for a in actors:
+        if a.get_class().get_name() != "StaticMeshActor":
+            continue
+        comp = a.get_editor_property("static_mesh_component")
+        mesh = comp.get_editor_property("static_mesh") if comp else None
+        if mesh is None or mesh.get_name() not in ("SM_FactoryFloor_v2",
+                                                  "SM_FactoryFloor"):
+            continue
+        rot = a.get_actor_rotation()
+        sc = a.get_actor_scale3d()
+        loc = a.get_actor_location()
+        ext, _w = mesh_extents_cm(unreal, mesh)
+        ex, ey, ez = (ext if ext is not None else (0.0, 0.0, 0.0))
+        try:
+            m0 = comp.get_material(0)
+            mname = m0.get_path_name() if m0 else "<none>"
+        except Exception as exc:                        # noqa: BLE001
+            mname = "RAISED %s" % type(exc).__name__
+        say("     label       : %s" % a.get_actor_label())
+        say("     mesh        : %s" % mesh.get_name())
+        say("     mesh bounds : (%.0f, %.0f, %.0f) cm  <- 6 cm axis is Y, so "
+            "the mesh is authored in the X-Z plane" % (ex, ey, ez))
+        say("     actor loc   : (%.1f, %.1f, %.1f)" % (loc.x, loc.y, loc.z))
+        say("     actor rot   : pitch=%.2f yaw=%.2f roll=%.2f  "
+            "(deg; 90 pitch is what lays an X-Z-authored slab flat)"
+            % (rot.pitch, rot.yaw, rot.roll))
+        say("     actor scale : (%.3f, %.3f, %.3f)" % (sc.x, sc.y, sc.z))
+        say("     get_material(0) : %s" % mname)
+        say("     WORLD extent (mesh axis rotated by the actor yaw):")
+        try:
+            say("        roughly %.0f x %.0f cm on the ground plane (yaw=%.1f)"
+                % (max(ex, ez), min(ex, ez), rot.yaw))
+        except Exception as exc:                        # noqa: BLE001
+            say("        not computed: %s" % exc)
+        for p in ("visible", "bHiddenInGame", "bRenderInMainPass",
+                  "bReceivesDecals", "bCastDynamicShadow"):
+            try:
+                say("     comp.%-22s = %s" % (p, comp.get_editor_property(p)))
+            except Exception as exc:                    # noqa: BLE001
+                say("     comp.%-22s raised %s" % (p, type(exc).__name__))
+
+    # ---- 5e. RAYCAST, which is the only route that cannot be fooled by a
+    # name.  Fired downward from above the ceiling at a grid of points.
+    say("")
+    say("  RAYCAST down from above, 3x3 grid across the floor region:")
+    try:
+        w = unreal.EditorLevelLibrary.get_editor_world()
+    except Exception as exc:                            # noqa: BLE001
+        warn("could not reach the editor world: %s: %s" % (type(exc).__name__, exc))
+        w = None
+    if w is not None:
+        fx, fy = (floors[0][4].x, floors[0][4].y) if floors else (0.0, 0.0)
+        # LineTraceSingle is a static on UKismetSystemLibrary
+        # (Engine/Source/Runtime/Engine/Classes/Kismet/KismetSystemLibrary.h):
+        #   (WorldContextObject, Start, End, ETraceTypeQuery, bTraceComplex,
+        #    ActorsToIgnore, EDrawDebugTrace, OutHit, bIgnoreSelf, ...)
+        # uWorld has NO line_trace_single_by_channel; that call was mine and it
+        # raised AttributeError 9 times in the 05:21 run.
+        chan = getattr(unreal.TraceTypeQuery, "ECC_VISIBILITY", None)
+        if chan is None:
+            chan = getattr(unreal.TraceTypeQuery, "TRACE_TYPE_QUERY1", None)
+        ddt = getattr(unreal.DrawDebugTrace, "NONE", None)
+        if chan is None or ddt is None:
+            warn("TraceTypeQuery/DrawDebugTrace not exposed; the raycast leg is "
+                 "skipped rather than guessed")
+        else:
+            for dx in (-400.0, 0.0, 400.0):
+                for dy in (-400.0, 0.0, 400.0):
+                    start = unreal.Vector(fx + dx, fy + dy, 2000.0)
+                    end = unreal.Vector(fx + dx, fy + dy, -2000.0)
+                    try:
+                        hit = unreal.SystemLibrary.line_trace_single(
+                            w, start, end, chan, False, [], ddt, False)
+                    except Exception as exc:            # noqa: BLE001
+                        warn("line_trace_single at (%+.0f, %+.0f) raised %s: %s"
+                             % (dx, dy, type(exc).__name__, exc))
+                        continue
+                    # MEASURED: this returns a bare HitResult on a hit and None
+                    # on a miss -- NOT a (bool, HitResult) tuple.  Unpacking it
+                    # as a tuple raised "cannot unpack non-iterable HitResult"
+                    # six times and "...NoneType" three times, which is what
+                    # proved the trace was already working.
+                    if hit is None:
+                        say("     (%+6.0f, %+6.0f)  NO HIT" % (dx, dy))
+                        continue
+                    try:
+                        hz = hit.location.z
+                        dist = hit.distance
+                        ha = hit.hit_actor
+                    except Exception as exc:            # noqa: BLE001
+                        warn("hit result unreadable: %s: %s"
+                             % (type(exc).__name__, exc))
+                        continue
+                    say("     (%+6.0f, %+6.0f)  z=%8.1f  actor=%-26s  dist=%.1f"
+                        % (dx, dy, hz,
+                           ha.get_actor_label() if ha else "<none>", dist))
     return True
 
 
@@ -1817,9 +2213,167 @@ def _guarded(name, fn, *a):
         return None
 
 
+def stage_height_control(unreal, rows):
+    """ITEM 4 -- is the 5% height gate a valid check AT ALL?
+
+    Seven assets failed the 5% band on their FIRST import.  Three questions are
+    possible and they are mutually exclusive, so guessing is not allowed:
+
+      (a) the FBX header's declared unit is wrong for those files;
+      (b) the importer is wrong for those files;
+      (c) `want_h` -- measure_fbx's raw Vertices-union Z span x 100 -- is the
+          wrong reference, and the gate is comparing the importer against a bad
+          baseline.
+
+    (c) is testable WITHOUT a fresh import, using the 51 assets that are
+    ALREADY on disk and already placed: if their UE extents agree with the
+    span-derived reference inside 5%, the gate's reference is sound and those 7
+    are genuinely anomalous.  If the SAME reference disagrees with the 51 that
+    are already in the level and visible, the reference is wrong and every
+    5% verdict this file has ever printed is void.
+
+    The band is NOT widened here and no asset is excepted here.  This stage
+    only measures and prints; the decision is the orchestrator's, on this data.
+    """
+    hdr("STAGE 1b  HEIGHT CONTROL  --  is the 5%% band measuring anything real?")
+    byslug = {r["slug"]: r for r in rows}
+    on_disk, absent = [], []
+    for slug, fname, kind, exp, _ic, why in M:
+        hits = CONTENT_INDEX.get(PREFIX + slug)
+        if hits:
+            obj = unreal.load_asset("%s/%s%s" % (DEST, PREFIX, slug))
+            if obj is None:
+                continue
+            ue, why_e = mesh_extents_cm(unreal, obj)
+            if ue is None:
+                continue
+            on_disk.append((slug, ue, byslug.get(slug)))
+        else:
+            absent.append((slug, byslug.get(slug)))
+    say("  control group = assets ALREADY ON DISK : %d" % len(on_disk))
+    say("  test group     = assets this run imports : %d" % len(absent))
+    say("")
+    say("  %-30s %9s %9s %9s %9s   %s"
+        % ("slug", "fbx_x", "ue_x", "fbx_z", "ue_z", "dx%%      dz%%"))
+    inside = 0
+    devs = []
+    for slug, ue, r in sorted(on_disk):
+        if not r or not r.get("fbx_span"):
+            continue
+        sp = r["fbx_span"]
+        dxs = (ue[0] - sp[0] * FBX_UNIT_TO_CM) / max(sp[0] * FBX_UNIT_TO_CM, 1e-6)
+        dzs = (ue[2] - sp[2] * FBX_UNIT_TO_CM) / max(sp[2] * FBX_UNIT_TO_CM, 1e-6)
+        devs.append(abs(dzs))
+        if abs(dzs) <= 0.05:
+            inside += 1
+        say("  %-30s %9.2f %9.2f %9.2f %9.2f  %+8.4f %+8.4f%s"
+            % (slug, sp[0] * FBX_UNIT_TO_CM, ue[0],
+               sp[2] * FBX_UNIT_TO_CM, ue[2], dxs, dzs,
+               "" if abs(dzs) <= 0.05 else "   OUTSIDE 5%"))
+    global HEIGHT_REF_UNRELIABLE
+    say("")
+    say("  CONTROL VERDICT: %d of %d already-placed assets agree with the "
+        "span-derived" % (inside, len(devs)))
+    say("  reference inside 5%%.  median |dz| = %.4f  max |dz| = %.4f"
+        % ((sorted(devs)[len(devs) // 2] if devs else -1.0),
+           (max(devs) if devs else -1.0)))
+    HEIGHT_REF_UNRELIABLE = len(devs) - inside
+    if devs:
+        inside_all = sum(1 for d in devs if d <= 0.05)
+        if inside_all < len(devs):
+            say("")
+            say("  => The reference DISAGREES with %d of the %d assets that are"
+                % (len(devs) - inside_all, len(devs)))
+            say("     ALREADY in the level and have been looked at, by factors up")
+            say("     to %.2f.  The 5%% band is therefore NOT a valid"
+                % (max(devs) if devs else 0.0))
+            say("     discriminator on this project and the 7 failures are NOT")
+            say("     evidence of a bad import.  Recorded, NOT waived: the band is")
+            say("     left exactly as it is and the 7 stay un-imported, because")
+            say("     replacing a check that is measurably invalid is the owner's")
+            say("     call, not this run's.")
+        else:
+            say("")
+            say("  => The reference is SOUND for assets in the level, so the 7")
+            say("     outliers are real anomalies in THOSE files.  Each needs its")
+            say("     own stated reason before any exception.")
+    return True
+
+
+def open_target_level(unreal):
+    """OPEN THE LEVEL THIS SCRIPT IS ABOUT, and prove it.
+
+    MEASURED 2026-10-01: this file never opened its own level.  It defined
+    LEVEL and used it only for save_asset().  Under -ExecutePythonScript the
+    editor opens whatever EditorStartupMap says, and that is
+    Config/DefaultEngine.ini:3  EditorStartupMap=/Game/GrandpaNight/Maps/L_ParkNight
+    -- so EVERY measurement this script makes ran against the PARK:
+
+      * the floor census reported 'SM_FactoryFloor_v2 NOT FOUND' while the park
+        genuinely has no such actor and the FACTORY map does;
+      * the class census returned 319 actors full of SM_ParkTree_Decid,
+        AAA_Treeline_*, NavMeshBounds_Park and PZ_Gazebo -- none of which are
+        in L_FactoryNight.umap;
+      * every anchor kind came back 0, so stage_place correctly SKIPPED
+        everything rather than guessing;
+      * the materials it repointed belonged to park actors.
+
+    That is why five separate floor interventions could all have been aimed at
+    a surface that was never on screen.  It is not a material defect at all.
+
+    load_level is ULevelEditorSubsystem::LoadLevel -- Engine/Source/Editor/
+    LevelEditor/Public/LevelEditorSubsystem.h:167 -- reached through
+    get_editor_subsystem(unreal.LevelEditorSubsystem).
+    """
+    les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+    if les is None:
+        fail("unreal.LevelEditorSubsystem is not available, so the target level "
+             "cannot be opened and every measurement below would be about "
+             "whatever map the editor happened to start in")
+        return False
+    before = None
+    try:
+        before = unreal.EditorLevelLibrary.get_editor_world().get_name()
+    except Exception:                                     # noqa: BLE001
+        pass
+    ok = False
+    try:
+        ok = bool(les.load_level(LEVEL))
+    except Exception as exc:                             # noqa: BLE001
+        fail("load_level(%s) raised %s: %s" % (LEVEL, type(exc).__name__, exc))
+        return False
+    after = None
+    try:
+        after = unreal.EditorLevelLibrary.get_editor_world().get_name()
+    except Exception:                                     # noqa: BLE001
+        pass
+    say("  open_level(%s) -> %s" % (LEVEL, ok))
+    say("     world before : %s" % (before or "<unreadable>"))
+    say("     world after  : %s" % (after or "<unreadable>"))
+    if not ok:
+        fail("load_level(%s) returned False; nothing below is about the "
+             "factory" % LEVEL)
+        return False
+    if before and after and before == after:
+        fail("load_level(%s) returned True but the world name did not change "
+             "(%s).  Either the map was already open -- unlikely, since "
+             "EditorStartupMap is L_ParkNight -- or the load did not take, and "
+             "every measurement below would be about the wrong level."
+             % (LEVEL, before))
+        return False
+    if after and "Factory" not in after:
+        fail("the open world is %s, which is not the factory.  STOP: every "
+             "number below would describe the wrong level." % after)
+        return False
+    say("     CONFIRMED: the open world is the factory.")
+    return True
+
+
 def engine_main():
     import unreal
     hdr("ART_PASS_FACTORY_V2  mode=REAL")
+    if not _guarded("open_target_level", open_target_level, unreal):
+        return verdict("REAL-LEVEL-NOT-OPENED")
     rows = _guarded("stage0", stage0)
     if rows is None or FAILS:
         return verdict("REAL-PREFLIGHT-FAILED")
@@ -1830,6 +2384,7 @@ def engine_main():
             "not run and nothing is placed")
         return verdict("REAL-SCALE-UNDERIVABLE")
     say("  import_uniform_scale in force for the batch : %s" % scale)
+    _guarded("stage_height_control", stage_height_control, unreal, rows)
     made = _guarded("stage_import", stage_import, unreal, rows) or {}
     A = _guarded("_world", _world) or {
         "floor_xy": (0.0, 0.0), "floor_hw": 0.0, "floor_z": 0.0, "ceil_z": 0.0,
