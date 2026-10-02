@@ -1,0 +1,179 @@
+# GATE SIDECAR v1 -- capture_eyes_gate.py
+# The verdict is read from the PNG TOGETHER WITH THIS FILE.  An image alone is not evidence.
+shot                 : gate_homedawn_02_close_texture
+gaten              : homedawn_20261002_r2
+order                : 2 of 4
+level                : L_HomeDawn
+level_package        : /Game/GrandpaNight/Maps/L_HomeDawn
+engine_version       : 5.8.3-58210709+++UE5+Release-5.8
+captured_utc         : 2026-10-02T12:24:06Z
+png                  : E:\GNight\Saved\shots\gate_homedawn_02_close_texture.png  (1526x862, 1877115 bytes)
+
+--- CAMERA ---
+camera_location_cm   : x=330.0 y=-100.0 z=150.0
+camera_rotation_deg  : pitch=-8.0 yaw=-38.0 roll=0.0
+camera_fov           : n/a
+camera_readback_ok   : True
+camera_readback_delta: 0.0 cm
+shot_note            : furniture cluster at ~3.7 m (capture_home.py:5)
+
+--- EXPOSURE (trap: a single frame before the eye converges is not the scene) ---
+settle_frames        : 6 (last one kept, 5 discarded)
+mean_lum_series      : 74.32, 64.03, 58.24, 55.34, 53.86, 53.09
+exposure_settled     : True
+settle_delta         : 0.770 (threshold 2.00)
+lum_mean             : 53.09   (near-black floor 8.0)
+lum_min              : 0.00
+lum_max              : 255.00
+lum_p05              : 9.23
+lum_p95              : 117.73
+frac_clipped         : 0.216 %
+frame_verdict        : OK
+frame_verdict_reason : settled (delta 0.77), mean luminance 53.09
+
+--- TEMPORAL UPSCALER CONFOUND ---
+temporal_active      : True
+temporal_reason      : r.AntiAliasingMethod=4 (AAM_TemporalAA/AAM_TSR, SceneUtils.h:56-60)
+temporal_neutralised : True
+  r.AntiAliasingMethod             before=4            want=1      after=1            OK
+  r.TemporalAA.Upsampling          before=1            want=0      after=0            OK
+  r.NGX.DLSS.Enable                before=1            want=0      after=0            OK
+  r.TSR.History.ScreenPercentage   before=200          want=100    after=100          OK
+  r.ScreenPercentage.Default       before=100          want=100    after=100          OK
+
+--- CVARS IN FORCE AT CAPTURE ---
+  r.AntiAliasingMethod                       = 1
+  r.CustomDepthTemporalAAJitter              = 1
+  r.DefaultFeature.AntiAliasing              = 
+  r.DefaultFeature.AutoExposure              = 1
+  r.DefaultFeature.AutoExposure.Method       = 0
+  r.MSAACount                                = 2
+  r.NGX.DLSS.Enable                          = 0
+  r.NGX.DLSS.Preset                          = 0
+  r.ScreenPercentage.Default                 = 100
+  r.TSR.History.ScreenPercentage             = 100
+  r.TemporalAA.Upsampling                    = 0
+  r.TemporalAA.Upscaler                      = 1
+
+--- ACTOR ROSTER IN THE LEVEL (50) ---
+# This is the WHOLE level, not a per-frame frustum test: a row that is off-camera is
+# still listed, and a row that is MISSING means the actor is not in the level at all.
+# Both are useful signals; a partial list would read like 'this actor has no material'.
+  BP_Threat_C_0
+  DawnSun_East
+  Fog_Dawn
+  HZ_H0_Courtyard
+  HZ_H2_Corridor
+  HZ_H4_MainRoom
+  HZ_H5_Bedroom
+  HZ_H7_Bathroom
+  Home_Bed
+  Home_Ceiling
+  Home_Chest
+  Home_Courtyard
+  Home_Curtain_H6
+  Home_Door_Entry
+  Home_Door_Inner
+  Home_Floor
+  Home_FloorWet
+  Home_Glass
+  Home_Radiator
+  Home_Roof
+  Home_Samovar
+  Home_Stove
+  Home_Table
+  Home_Walls
+  Home_Well
+  Home_WindowFrames
+  Lamp_Bathroom
+  Lamp_Corridor
+  Lamp_Kitchen
+  Lamp_MainRoom
+  Lamp_MainRoom2
+  Lamp_Stairwell
+  Lamp_Vestibule
+  Lamp_Window_H6
+  NavMeshBoundsVolume_Home
+  NavModifier_Well_Null
+  PPV_HomeDawn
+  PlayerStart_Home
+  RecastNavMesh-Default
+  SM_Home_Ground
+  SkyAtmosphere_Dawn
+  Skylight_Dawn
+  TP_Bed
+  TP_Courtyard
+  TP_Entrance
+  TP_MainRoom
+  TP_Samovar
+  TP_Stairwell
+  TP_Well
+  TP_Window_H6
+
+--- MATERIAL CENSUS (per-actor, resolved via `unreal`, NOT via the MCP object bridge) ---
+# ObjectTools.get_properties returns null for every object-REFERENCE value through the
+# MCP bridge, which is why the per-actor slot identity was unanswerable that way.
+# Per-actor, not per-material: find the actor that differs from its neighbours and the
+# fault is on THAT ACTOR (an unassigned slot, an override).  If every actor is wrong the
+# same way, the fault is the MATERIAL graph.  That split is the whole point of this block.
+  Home_Bed                           mesh=/Game/Art/Home/SM_Home_Bed.SM_Home_Bed               slots=1
+      -> /Game/Art/LevelMats/MI_Home_Bed_Metal.MI_Home_Bed_Metal
+  Home_Ceiling                       mesh=/Game/Art/Home/SM_Home_Ceiling.SM_Home_Ceiling       slots=1
+      -> /Game/Art/LevelMats/M_Home_Ceiling.M_Home_Ceiling
+  Home_Chest                         mesh=/Game/Art/Home/SM_Home_Chest.SM_Home_Chest           slots=1
+      -> /Game/Art/LevelMats/MI_Home_Chest_Painted.MI_Home_Chest_Painted
+  Home_Courtyard                     mesh=/Game/Art/Home/SM_Home_Courtyard.SM_Home_Courtyard   slots=1
+      -> /Game/Art/LevelMats/M_Home_Courtyard.M_Home_Courtyard
+  Home_Curtain_H6                    mesh=/Game/Art/Home/SM_Home_Curtain.SM_Home_Curtain       slots=1
+      -> /Game/Art/LevelMats/M_Home_Curtain_Fabric.M_Home_Curtain_Fabric
+  Home_Door_Entry                    mesh=/Game/Art/Home/SM_Home_Door.SM_Home_Door             slots=1
+      -> /Game/Art/LevelMats/MI_Home_Door_Painted.MI_Home_Door_Painted
+  Home_Door_Inner                    mesh=/Game/Art/Home/SM_Home_DoorInt.SM_Home_DoorInt       slots=1
+      -> /Game/Art/LevelMats/MI_Home_DoorInt_Painted.MI_Home_DoorInt_Painted
+  Home_Floor                         mesh=/Game/Art/Home/SM_Home_Floor.SM_Home_Floor           slots=1
+      -> /Game/Art/LevelMats/M_Home_Floor.M_Home_Floor
+  Home_FloorWet                      mesh=/Game/Art/Home/SM_Home_FloorWet.SM_Home_FloorWet     slots=1
+      -> /Game/Art/LevelMats/M_Home_Floor_Wet.M_Home_Floor_Wet
+  Home_Glass                         mesh=/Game/Art/Home/SM_Home_Glass.SM_Home_Glass           slots=1
+      -> /Game/Art/LevelMats/M_Home_Glass_Dawn.M_Home_Glass_Dawn
+  Home_Radiator                      mesh=/Game/Art/Home/SM_Home_Radiator.SM_Home_Radiator     slots=1
+      -> /Game/Art/LevelMats/M_Home_Metal_Painted.M_Home_Metal_Painted
+  Home_Roof                          mesh=/Game/Art/Home/SM_Home_Roof.SM_Home_Roof             slots=1
+      -> /Game/Art/LevelMats/M_Home_Roof.M_Home_Roof
+  Home_Samovar                       mesh=/Game/Art/Home/SM_Home_Samovar.SM_Home_Samovar       slots=1
+      -> /Game/Art/LevelMats/M_Home_Metal_Brass.M_Home_Metal_Brass
+  Home_Stove                         mesh=/Game/Art/Home/SM_Home_Stove.SM_Home_Stove           slots=1
+      -> /Game/Art/LevelMats/MI_Home_Stove_Sooted.MI_Home_Stove_Sooted
+  Home_Table                         mesh=/Game/Art/Home/SM_Home_Table.SM_Home_Table           slots=1
+      -> /Game/Art/LevelMats/MI_Home_Table_Wood.MI_Home_Table_Wood
+  Home_Walls                         mesh=/Game/Art/Home/SM_Home_Walls.SM_Home_Walls           slots=1
+      -> /Game/Art/LevelMats/M_Home_Walls.M_Home_Walls
+  Home_Well                          mesh=/Game/Art/Home/SM_Home_Well.SM_Home_Well             slots=1
+      -> /Game/Art/LevelMats/M_Home_Well.M_Home_Well
+  Home_WindowFrames                  mesh=/Game/Art/Home/SM_Home_WindowFrame.SM_Home_WindowFrame slots=1
+      -> /Game/Art/LevelMats/MI_Home_Window_Painted.MI_Home_Window_Painted
+  SM_Home_Ground                     mesh=/Game/Art/Home/SM_Home_Ground.SM_Home_Ground         slots=1
+      -> /Game/Art/LevelMats/M_Home_Courtyard_Gravel.M_Home_Courtyard_Gravel
+
+--- MCP CONTRACTS APPLIED ---
+  CaptureViewport: all SIX annotations keys sent every call (gridSpacing, gridExtent, gridHeight, maxLabelDistance, classFilter, maxLabels). A partial object fails the schema and returns a different frame than the one asked for.
+  annotations.classFilter is a UCLASS refPath (/Script/Engine.StaticMeshActor), never an actor path -- an actor refPath raises "is not valid Class for property 'ClassFilter'".
+  Payload read at returnValue.image.data. returnValue.image is a DICT, so len() on it is 2 and looks exactly like an empty capture.
+  returnValue accepted as an object OR as a JSON string; the transport decides which and the script says which it got instead of assuming.
+  text/event-stream unwrapped: the JSON is on a 'data:' line.
+  Proxies disabled for the loopback endpoint (empty ProxyHandler), matching -NoProxy in the PowerShell wrapper.
+  set_actor_transform is NEVER called -- it treats omitted fields as identity and once zeroed 27 actors. SetCameraTransform is used instead, and GetCameraTransform reads it back.
+  base64 never leaves this process: decoded to bytes, measured, written as .png, and dropped.
+  One worker thread per run, reused and JOINED in _shutdown before the tick callback is unregistered; no exit path abandons an in-flight request. A thread per call, never joined, faulted inside pymalloc and took the editor down on 29.09 -- see Research/editor_crash_forensics_2026-09-29.md.
+
+--- WARNINGS / FAILURES ON THIS SHOT ---
+  (none)
+
+--- WHAT THIS FILE DOES NOT SETTLE ---
+#  * Which MATERIAL a surface uses is read here, but a material CAN still be correct and
+#    a surface still look like a placeholder if the SHADER compiled without its textures,
+#    or if the mesh is on a different LOD group than the material expects.
+#  * Editor gizmos leak into every capture even with bShowUI=false (axis widget, nav
+#    buttons, light-bulb sprites, light-bounds wireframes, an ORIGIN widget).  They are not
+#    content.  Ignore them when judging.
+#  * UMG never appears: CaptureViewport renders the EDITOR viewport.
