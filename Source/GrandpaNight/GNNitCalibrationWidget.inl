@@ -231,7 +231,43 @@ void UGNNitCalibrationWidget::BuildWidgetTree()
 		return;
 	}
 	Backdrop->SetBrushColor(FLinearColor(0.0f, 0.0f, 0.0f, 1.0f));
-	Backdrop->SetPadding(FMargin(0.0f));
+
+	// A HORIZONTAL INSET ONLY, and the asymmetry is deliberate - do not
+	// "tidy" it into FMargin(56.0f, 40.0f) again.
+	//
+	// This was FMargin(56.0f, 40.0f) until 0c74419 set it to FMargin(0.0f). That
+	// commit's real fix was the finite ColumnBox below (a wrapped UTextBlock in an
+	// unbounded-width slot is allotted one line of desired height and paints two,
+	// so the notice landed on top of the value line). Zeroing the padding looks
+	// like part of that fix and is not what it was for - it is what that fix
+	// REQUIRES, because the new fixed 700 px height plus 80 px of vertical padding
+	// is 780 px of content in a 720 px frame (GNMenuWidgetRenderTests.cpp:88-89,
+	// DrawW = 1280 / DrawH = 720).
+	//
+	//   FMargin(56, 40) : inner 1168 x 640, ColumnBox wants 1100 x 700 -> 60 px OVERFLOW
+	//   FMargin(56,  0) : inner 1168 x 720, ColumnBox wants 1100 x 700 -> fits
+	//   FMargin( 0,  0) : inner 1280 x 720, fits - and flush against the left edge
+	//
+	// With BackdropSlot->SetAlignment(0,0) below pinning this Border to the top
+	// left, padding 0 put the first lit pixel of the title and status column at
+	// x = 1, i.e. the text was cut off by the viewport edge. Restoring the
+	// horizontal half gives the column x = 56 and keeps the vertical at 0 so the
+	// 700 px content still fits 720.
+	//
+	// ⚠ IF YOU EVER ADD VERTICAL PADDING, you must lower
+	// ColumnBox->SetHeightOverride (700) by at least twice that amount or the
+	// bottom row is clipped.
+	//
+	// MEASURED, not predicted, from the RHI render at this value
+	// (Saved/shots/gn_calib_screen.png, 1280x720, read back with PIL):
+	//   lit columns span x = 56..1223, i.e. 1168 px = 1280 - 2*56, so the inset
+	//     is real on BOTH edges and not just the left.
+	//   the 420x300 patch's left edge sits at x = 430 and the content ends at
+	//     y = 576, leaving 143 px of slack to the bottom of a 720 px frame -
+	//     which is the 60 px of overflow that FMargin(56, 40) would have caused.
+	//   RendersThePatch still measures 126000 white px = 13.7%, so the patch is
+	//     whole and not clipped.
+	Backdrop->SetPadding(FMargin(56.0f, 0.0f));
 
 	// A FINITE size for the column, which is what makes AutoWrapText behave.
 	// The first render had the notice wrap onto a second line that was then drawn

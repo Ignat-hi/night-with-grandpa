@@ -59,14 +59,34 @@
 //    change to the masters on their way in, which is why it is reported per
 //    file rather than left as a silent step. Spatialisation is done per-source
 //    in engine, which is strictly more useful than a pre-baked channel bed.
-//  * `AudioMaxChannels=32` is a simultaneous-VOICE cap
+//  * `AudioMaxChannels=32` at DefaultEngine.ini:26 is a simultaneous-VOICE cap
 //    (WindowsTargetSettings.h:97), not a channel count. It is NOT touched here
-//    and no cvar is added to change it. It IS why the one-shot pool below is a
-//    fixed ring rather than "NewObject per call": 3 beds x 2 voices (a
-//    crossfade needs the outgoing bed alive) + 1 music bus x 2 + 12 one-shots
-//    = 20 concurrent sources, so the 32-voice cap can never be the thing that
-//    silently eats a footstep. (The 18-source figure in the tests predates the
-//    music bus; 20 is the current number and is still comfortably under 32.)
+//    and no cvar is added to change it.
+//    ⚠ IT IS NOT, BY ITSELF, THE CAP YOU GET. That line is one half of a
+//    minimum: WindowsTargetSettings.h:97 says "The max channels used will be
+//    the minimum of this value and the global audio quality settings", and the
+//    [/script/Engine.AudioSettings] QualityLevels MaxChannels at :620 is that
+//    global quality setting. So the effective cap is min(32, :620) and the
+//    value at :620 decides it. This comment used to assert the cap "can never be
+//    the thing that silently eats a footstep" on the strength of the 32 alone,
+//    while :620 read 8 and the effective cap was therefore 8 - so that claim was
+//    false for as long as it was written, and nothing anywhere warned.
+//    ⚠ WHEN A VOICE IS CULLED, NOTHING IS REPORTED. AudioDevice.cpp:4286-4287
+//    computes FirstActiveIndex = WaveInstances.Num() - GetMaxChannels() and the
+//    device starts there, i.e. the oldest voices are dropped. No log line, no
+//    ensure. "We stay under the cap" is therefore the ONLY thing standing
+//    between the mix and a silently missing footstep, which is why the budget
+//    below is kept explicit rather than left to arithmetic.
+//    It IS why the one-shot pool is a fixed ring rather than "NewObject per
+//    call": 3 beds x 2 voices (a crossfade needs the outgoing bed alive) +
+//    1 music bus x 2 + 12 one-shots = 20 concurrent sources. 20 < 32, and :620
+//    now reads 32 so the headroom is real rather than nominal. (The 18-source
+//    figure in the tests predates the music bus; 20 is the current number.)
+//  ⚠ THE OTHER 8 IN THIS FILE IS NOT THIS ONE. FGNDownmixMatrix::MaxChannels
+//    (GNSpatialDownmix.h:153) is 8 and is correct: it is the 7.1 OUTPUT width,
+//    matching EAudioSpeakers::SPEAKER_Count. Speaker width and voice count are
+//    unrelated quantities that happen to share a number, and conflating them is
+//    what put MaxChannels=8 into the quality level in the first place.
 //  * Spatialisation is ALREADY configured project-wide:
 //    Config/DefaultEngine.ini:28 `SpatializationPlugin=Resonance Audio`,
 //    :30 `ReverbPlugin=Resonance Audio`, :471 `bSpatializeAllSources=True`.

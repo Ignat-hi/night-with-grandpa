@@ -193,8 +193,10 @@
 // log-verified: NightWithGrandpa.log:647-654 records the ini pass setting all of
 // them, and :2813 records "DLSS-SR=1 DLSS-RR=1" as the result. Moving the values
 // into C++ would also have reversed this class's own argued position that
-// r.NGX.DLSS.Preset should be 0 (the EDLSSPreset block below), so the values
-// stay where they are and only the OVERRIDE AUTHORITY moves.
+// r.NGX.DLSS.Preset should be 0 (the EDLSSPreset block below). That position
+// has since been REFUTED and the value is now pinned to L(12) by the writer —
+// see the EDLSSPreset block — so the two are no longer in tension. The values
+// stay in the ini and only the OVERRIDE AUTHORITY moves.
 //
 // WHY THERE IS NO LOWER ini SECTION TO FALL BACK TO. The whole ladder is listed
 // above. Below the game's 0x03 there is exactly one ini-reachable rung,
@@ -918,18 +920,56 @@ namespace
 	//   performancePreset = ePresetM, ultraPerformancePreset = ePresetL.
 	// The two sources agree value for value, so these are not guesses.
 	//
-	// ⚠ WHY NONE OF THOSE NUMBERS APPEARS IN AN ENUM IN THIS FILE ANY MORE.
+	// ⚠ WHY L IS PINNED, AND WHY THE PREVIOUS "0 IS CORRECT" ARGUMENT WAS WRONG.
 	// UDLSSSettings already stores a per-mode preset — DLAA, Quality, Balanced,
 	// Performance and UltraPerformance each have their own EDLSSPreset property
 	// (DLSSSettings.h:165-186) — and r.NGX.DLSS.Preset is an OVERRIDE on top of
 	// whichever mode the render resolution selected (DLSSUpscaler.cpp:409-413).
-	// Since this class cannot know which mode will be selected, forcing any one
-	// value is a coin toss: the previous revision wrote M on the "Performance"
-	// row, which would have applied the Performance-tuned model to a frame that
-	// actually rendered in Quality. Writing 0 (Default) removes the override and
-	// lets each mode receive the model NVIDIA pairs with it. The knowledge above
-	// is kept because it is what proves 0 is the right value to write, and
-	// because option (b) in the lane report needs it.
+	// The previous revision wrote 0 (Default) on the stated grounds that "since
+	// this class cannot know which mode will be selected, forcing any one value
+	// is a coin toss". That premise is FALSE and is refuted by this file: the
+	// mode is an explicit parameter of TryApplyDLSSUpscaler
+	// (TryApplyDLSSUpscaler(const UGNGameUserSettings&, EGN_AAMode Mode, ...))
+	// and IsGNDLSSRow already enumerates all six DLSS rows
+	// (DLSSQuality / DLSSBalanced / DLSSPerformance / DLSSUltraPerf /
+	// DLSSUltraQuality / DLSSDLAA). The class knows the row. The earlier
+	// revision that wrote M "on the Performance row" was wrong for the opposite
+	// reason - it pinned a model to a name instead of to the row it was given.
+	//
+	// AND WRITING 0 WAS MEASURED, NOT ASSUMED. Across 14 preserved logs, 38
+	// observations of this cvar read NGXDLSSPreset=Default(0) and ZERO ever read
+	// Preset L(12) - because DefaultEngine.ini:495 correctly pins
+	// r.NGX.DLSS.Preset=12 and the engine does apply it at boot
+	// ("Set CVar [[r.NGX.DLSS.Preset:12]]"), and then the menu's own write at
+	// 0x0E lands on top of it and silently replaces 12 with 0. So the ini value
+	// the project calls its target (":490 L = 12 Ultra Performance <- the
+	// project's target preset") was dead on every single run. A cvar that is
+	// written 0 by the menu is not an override that "hands the choice back to
+	// the plugin" in any observable sense - it is a silent downgrade from the
+	// shipped default, which is exactly what the log count shows.
+	//
+	// L is also not an arbitrary pick. DLSSSettings.h:43 - "Force preset L,
+	// Default preset for UltraPerformance mode. Delivers a sharper, more stable
+	// image with less ghosting than Preset J, K but are more expensive
+	// performance wise. Preset L is peak performant on RTX 40 series GPUs and
+	// above." It is the plugin's own documented default for the mode the project
+	// targets, and it is what the ini already asked for.
+	//
+	// ⚠ WHAT THE NEXT AUTHOR MUST NOT BREAK. Three things, in order of how
+	// quietly they break:
+	//  1. DO NOT DELETE THIS WRITE. Restoring 0 here looks like a simplification
+	//     and is a silent regression back to 38-for-38 Default(0). The write is
+	//     what makes the menu's DLSS row mean a specific, named model instead of
+	//     an inherited one.
+	//  2. DO NOT RE-USE THE 0x0E PRIORITY FOR ANYTHING ELSE. Priority is handed
+	//     over only when the player takes ownership of the DLSS surface
+	//     (bGNDLSSSurfaceOwned, GNGameUserSettings.h:1568). At 0x03 this write
+	//     correctly LOSES to DefaultEngine.ini's 0x05, which is what leaves a
+	//     player who never opens the menu on the ini's 12.
+	//  3. DO NOT CONSTANT-FOLD THE OFF PATH. The r.NGX.DLSS.Enable=0 write for a
+	//     non-DLSS row is a different cvar on a different code path just below,
+	//     and it is the only place in the project that can turn DLSS off.
+	constexpr int32 GN_DLSSPresetSR_L = 12;
 	// -------------------------------------------------------------------------
 	// "RR preset F" IS VALID — and it is not the same enum, which is the whole
 	// source of the confusion. The plugin declares TWO:
@@ -974,8 +1014,10 @@ namespace
 	 * returns null for any view the game has not configured
 	 * (DLSSUpscalerModularFeature.cpp:265-278). Writing 0 therefore hands the
 	 * choice back to the plugin, which pairs each mode with the model NVIDIA
-	 * documents for it — see the EDLSSPreset block above for why 0 is the
-	 * correct value and not a shrug.
+	 * documents for it — see the EDLSSPreset block above for the full argument
+	 * on which value the SR preset carries and why. (The Enable OFF path still
+	 * writes 0, as it always has: that is a different cvar and a different
+	 * question.)
 	 *
 	 * ⚠ r.NGX.DLSS.Enable IS WRITTEN ONLY WHEN IT IS NEEDED. A DLSS row with the
 	 * plugin missing would write 0, and that is a cvar that does not exist in
@@ -1015,22 +1057,25 @@ namespace
 		{
 			return false;
 		}
-		// 0 = EDLSSPreset::Default. Written even though it is the plugin's own
-		// default, because a device profile or an earlier menu session may have
-		// pinned a specific model, and "the player picked the DLSS row" has to
-		// mean the model is the plugin's choice rather than an inherited one.
+		// 12 = EDLSSPreset::L, the plugin's documented default for
+		// UltraPerformance (DLSSSettings.h:43) and the value
+		// Config/DefaultEngine.ini:495 already asks for. See the EDLSSPreset block
+		// above for the full argument, including why the previous revision's
+		// "write 0 and let the plugin decide" position was refuted by this very
+		// function's own signature.
+		//
+		// It is still written even though the ini already sets 12, because the
+		// whole point of the handover is that "the player picked the DLSS row" has
+		// to mean a specific model rather than an inherited one - and because
+		// writing 0 here was measured to win over the ini's 12 and produce 38
+		// observations of Default(0) and none of Preset L(12). At 0x03 this write
+		// loses to the ini's 0x05 and the ini's 12 stands for a player who never
+		// opens the menu; at 0x0E (bGNDLSSSurfaceOwned) it is the authority.
 		// SetGNCVarInt records its own failure, so there is nothing to add here.
 		//
-		// ⚠ CONSEQUENCE OF THE PRECEDENCE FIX, STATED PLAINLY. Before it, this
-		// write lost to Config/DefaultEngine.ini r.NGX.DLSS.Preset=12 at 0x05 and
-		// the effective preset stayed 12 (NightWithGrandpa.log:2525). It now
-		// lands, so a player who opens the menu and picks the DLSS row gets
-		// preset 0 — per-mode model, chosen by the plugin — instead of a forced
-		// Ultra Performance model. That is this class's documented position (see
-		// the EDLSSPreset block), not a new one, and the shipped default for a
-		// player who never opens the menu is untouched at 12 because the project
-		// config still owns the cvar until the player takes it over.
-		if (!SetGNCVarInt(G_DLSSPresetCVarNames[0], 0, true, Priority))
+		// ⚠ DO NOT REVERT THIS TO 0. See "WHAT THE NEXT AUTHOR MUST NOT BREAK"
+		// in the EDLSSPreset block above; item 1 is this line.
+		if (!SetGNCVarInt(G_DLSSPresetCVarNames[0], GN_DLSSPresetSR_L, true, Priority))
 		{
 			return false;
 		}
