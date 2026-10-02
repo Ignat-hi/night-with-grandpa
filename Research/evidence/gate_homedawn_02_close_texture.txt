@@ -1,13 +1,13 @@
 # GATE SIDECAR v1 -- capture_eyes_gate.py
 # The verdict is read from the PNG TOGETHER WITH THIS FILE.  An image alone is not evidence.
 shot                 : gate_homedawn_02_close_texture
-gaten              : homedawn_20261002_r1
+gaten              : homedawn_20261002_r5
 order                : 2 of 4
 level                : L_HomeDawn
 level_package        : /Game/GrandpaNight/Maps/L_HomeDawn
 engine_version       : 5.8.3-58210709+++UE5+Release-5.8
-captured_utc         : 2026-10-02T11:36:41Z
-png                  : E:\GNight\Saved\shots\gate_homedawn_02_close_texture.png  (1526x862, 1975099 bytes)
+captured_utc         : 2026-10-02T14:45:21Z
+png                  : E:\GNight\Saved\shots\gate_homedawn_02_close_texture.png  (1526x862, 1536730 bytes)
 
 --- CAMERA ---
 camera_location_cm   : x=330.0 y=-100.0 z=150.0
@@ -19,17 +19,17 @@ shot_note            : furniture cluster at ~3.7 m (capture_home.py:5)
 
 --- EXPOSURE (trap: a single frame before the eye converges is not the scene) ---
 settle_frames        : 6 (last one kept, 5 discarded)
-mean_lum_series      : 158.87, 150.39, 144.85, 141.94, 140.21, 139.32
+mean_lum_series      : 115.46, 56.26, 49.31, 48.41, 48.23, 48.24
 exposure_settled     : True
-settle_delta         : 0.890 (threshold 2.00)
-lum_mean             : 139.32   (near-black floor 8.0)
-lum_min              : 18.36
-lum_max              : 255.00
-lum_p05              : 63.05
-lum_p95              : 203.97
-frac_clipped         : 0.606 %
+settle_delta         : 0.010 (threshold 2.00)
+lum_mean             : 48.24   (near-black floor 8.0)
+lum_min              : 0.00
+lum_max              : 254.40
+lum_p05              : 2.63
+lum_p95              : 87.43
+frac_clipped         : 0.003 %
 frame_verdict        : OK
-frame_verdict_reason : settled (delta 0.89), mean luminance 139.32
+frame_verdict_reason : settled (delta 0.01), mean luminance 48.24
 
 --- TEMPORAL UPSCALER CONFOUND ---
 temporal_active      : True
