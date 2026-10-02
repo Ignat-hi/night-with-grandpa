@@ -75,3 +75,48 @@ resolution ~= sqrt( bytes / (bytes_per_texel * (4/3 if mips else 1)) )
 
 Cheap, engine-free, and it would have caught the downscale regression in two lines instead of
 sitting open for a session.
+## Addendum: an independent cross-check, and a correction to my own framing
+
+Two things came out of reconciling this against `README.md`, and the first is a correction to
+how the earlier notes described the problem.
+
+**README already said 1024.** `README.md:1739-1747` carries an independent inventory of the
+ambientCG sets:
+
+| set | ZIP, B | resolution | maps |
+|---|---:|---|---|
+| Plaster007 | 8 071 422 | 1024x1024 | Color, NormalDX, Roughness, AO |
+| PaintedPlaster017 | 4 721 132 | 1024x**512** | Color, NormalDX, Roughness |
+| Bricks097 | 5 172 084 | 1024x**512** | Color, NormalDX, Roughness, AO |
+| Asphalt033 | 9 722 569 | 1024x1024 | Color, NormalDX, Roughness, AO |
+| CorrugatedSteel009 | 3 912 365 | 1024x**512** | Color, NormalDX, Roughness, AO |
+
+That is the ambientCG `1K-JPG` resolution, recorded by someone reading the source archives, and
+it never once said 32x32. **So the "31 of 53 are 32x32" claim did not come from the documentation
+— it came from `blueprint_get_size_x()` and was never corroborated anywhere else.** The size
+measurement here agrees with README to within a power of two, from two completely different
+instruments. That is the strongest form this claim can take.
+
+**A reconciliation that failed, and what it taught.** My first pass compared README's byte column
+against the extracted `.uasset` sizes on disk and every single row "mismatched" — Plaster007
+8 071 422 vs 4 429 999, Asphalt033 9 722 569 vs 5 138 208. All five rows disagreed by roughly the
+same factor, which is the tell.
+
+The column header is `ZIP, B`. **Those are download-archive sizes, not extracted texture bytes.**
+I had spent a reconciliation proving a mismatch that was a units error on my side, and I nearly
+written up "README's inventory is stale" as a finding. The row-to-row consistency of the ratio
+was the only thing that gave it away.
+
+> Before reporting that a table disagrees with disk, read the column header. Five rows
+> disagreeing by a consistent factor is a units mismatch, not five stale numbers.
+
+**A caveat on my own method, stated rather than buried.** The fits above assume **square**
+textures. README records several sets as `1024x512`, so at least some are non-square, and my
+1024x1024 fit for `T_PaintedPlaster017_NormalDX` sits between the no-mips and full-mips figures
+for that shape — meaning UE is trimming the small end of the mip tail, which is normal for
+streaming textures.
+
+This does not weaken the conclusion. The claim being closed is "is anything 32x32", and a
+non-square 1024x512 asset is 524 288 texels — **17x more than 32x32**, and far outside any
+reasonable tolerance for the claim. The measurement is robust for the question actually at issue,
+and imprecise only about which power of two sits above 1024.
