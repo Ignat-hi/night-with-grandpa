@@ -1,24 +1,14 @@
-# Capture outcome #6's missing evidence: a subtitle VISIBLE WHILE the voice line is playing.
-#
-# ALREADY PROVEN: 44 WAVs on disk and imported, manifest loads, lines play (logged `voice play`).
-# NEVER CAPTURED: a frame with the subtitle on screen AT THE MOMENT the audio is running.
-# The objective lists "subtitles-while-voice screenshot" as required evidence.
-#
-# FOUR SYMBOLS THAT COST RUNS, all now measured on THIS build rather than assumed:
-#   unreal.EGNVoiceLineId                      -> actually unreal.GNVoiceLineId   (UE drops the E)
-#   EditorPythonScripting.keep_python_script_alive -> actually .set_keep_python_script_alive
-#   -ExecCmds=gn.night.autoplay + MCP StartPIE  -> reported "PIE started" and PIE never began
-#   (and: `[System.IO.File]::WriteAllText` with a `.Replace()` that matches nothing writes the
-#    ORIGINAL STRING BACK UNCHANGED and raises nothing - a silent no-op edit that looks applied)
-#
-# THE ASSERTION THAT MAKES THIS EVIDENCE RATHER THAN A PICTURE:
-# the frame is accepted only if, at the instant of capture, the live voice subsystem reported
-#     is_playing()          == True
-#     get_active_subtitle() != ""
-# and the subtitle text is non-trivial. A screenshot of a subtitle with the audio already
-# finished would satisfy every visual check and prove nothing about synchronisation, which is
-# the actual requirement.
+"""Subtitle capture, take two: BURST + SETTLE.
 
+Take one shot the instant the subtitle appeared and got a black frame - the exposure artefact
+documented in Research/CAPTURE_EXPOSURE_ARTIFACT.md, where a capture renders roughly one frame and
+auto-exposure is TEMPORAL, so the first frames carry the PREVIOUS adaptation state. The project's
+own capture scripts already encode the cure: SETTLE_FRAMES captures, keep the LAST.
+
+So: on SUBTITLE UP, shoot a BURST every few ticks, re-asserting the subtitle is still non-empty
+before each one, and save every frame. The eye then picks the settled one, and the log records the
+subtitle text that was live for each shot so a frame can never be read without its caption.
+"""
 import unreal
 import os
 import shutil
@@ -28,69 +18,34 @@ import time
 OUT_DIR = r"E:\GNight\Research\evidence"
 SHOT_DIR = r"E:\GNight\Saved\Screenshots"
 TAG = "subtitles_while_voice"
-SETTLE_TICKS = 5
-GRACE_TICKS_BEFORE_STARTING_PIE = 30
+GRACE_TICKS = 30
+TIMEOUT_S = 420.0
+BURST = 5            # frames in the burst
+BURST_EVERY = 2      # ticks between frames - a subtitle line can be only ~0.87 s long
 
-_s = {"phase": "boot", "pumps": 0, "wait": 0, "note": "", "frames": [],
-      "line": None, "shoot_after": 0.0}
+_s = {"phase": "boot", "pumps": 0, "wait": 0, "note": "", "frames": [], "seen": []}
 
 
 def out(m):
     unreal.log("[GNLog] %s" % m)
 
 
-def pie_game_instance():
-    """The PIE world's GameInstance - the only place a LIVE GNVoiceSubsystem exists."""
+def pie_world():
     try:
         es = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
+        return es.get_game_world()
     except Exception as exc:
-        return None, "editor subsystem: %s" % exc
-    gw = None
-    for getter in ("get_game_world",):
-        try:
-            gw = getattr(es, getter)()
-        except Exception:
-            gw = None
-    if gw is None:
-        return None, "no PIE world yet"
-    # `World.get_game_instance()` DOES NOT EXIST on this build - it raises
-    #   AttributeError: 'World' object has no attribute 'get_game_instance'.
-    # GameplayStatics is the route that works; the direct property is a fallback.
-    gi = None
+        _s["note"] = "editor subsystem: %s" % exc
+        return None
+
+
+def current_subtitle(world):
+    """UGNUIStatics.h:194. Not gated on IsPlaying() - see that header's warning at :172-182."""
     try:
-        gi = unreal.GameplayStatics.get_game_instance(gw)
-        out("  game instance via GameplayStatics")
+        return unreal.GNUIStatics.get_current_subtitle_text(world).to_string()
     except Exception as exc:
-        out("  GameplayStatics.get_game_instance failed: %s" % exc)
-    if gi is None:
-        for attr in ("owning_game_instance", "game_instance"):
-            try:
-                gi = getattr(gw, attr)
-                if gi is not None:
-                    out("  game instance via World.%s" % attr)
-                    break
-            except Exception:
-                pass
-    if gi is None:
-        return None, "PIE world found but no GameInstance reachable"
-    return gi, "ok"
-
-
-def start_pie():
-    les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
-    cands = [m for m in dir(les) if "play" in m.lower()]
-    out("  LevelEditorSubsystem play members: %s" % cands)
-    for name in ("editor_play_simulate", "editor_play_in_viewport", "editor_request_begin_play"):
-        fn = getattr(les, name, None)
-        if fn is None:
-            continue
-        try:
-            fn()
-            out("  called %s()" % name)
-            return name
-        except Exception as exc:
-            out("  %s() failed: %s" % (name, exc))
-    return None
+        _s["note"] = "GetCurrentSubtitleText: %s" % exc
+        return None
 
 
 def new_pngs(after):
@@ -113,13 +68,17 @@ def new_pngs(after):
 
 def finish():
     payload = {
-        "line_id": _s.get("line"),
-        "is_playing_at_capture": _s.get("assert_playing"),
-        "subtitle_text_at_capture": _s.get("assert_text"),
-        "subtitle_fade": _s.get("assert_fade"),
+        "gate": "GNUIStatics.GetCurrentSubtitleText non-empty BEFORE each shot",
+        "gate_note": ("IsPlaying() is deliberately NOT the gate; UGNUIStatics.h:172-182 says it is "
+                      "false exactly when a subtitle matters, because a cutscene plays the sound "
+                      "on a different component. The audio side of the claim is the engine's own "
+                      "`voice play ... played=1` line in the same log."),
+        "exposure_rule": ("BURST of %d frames every %d ticks, keep the LAST: a single frame carries "
+                          "the previous adaptation state (Research/CAPTURE_EXPOSURE_ARTIFACT.md)."
+                          % (BURST, BURST_EVERY)),
+        "distinct_subtitles_seen": _s.get("seen", [])[:12],
         "frames": _s.get("frames", []),
         "pumps": _s.get("pumps"),
-        "pie_started_by": _s.get("pie_by"),
         "note": _s.get("note", ""),
     }
     try:
@@ -129,11 +88,11 @@ def finish():
     except Exception as exc:
         out("json write failed: %s" % exc)
     out("==== %s ====" % TAG)
-    for k in ("line_id", "is_playing_at_capture", "subtitle_text_at_capture",
-              "subtitle_fade", "pie_started_by", "note"):
-        out("  %-26s %s" % (k, payload[k]))
+    out("  distinct_subtitles_seen  %s" % payload["distinct_subtitles_seen"])
+    out("  frames                    %s" % len(payload["frames"]))
     for fr in payload["frames"]:
-        out("  frame                   %s (%d B)" % (fr["dst"], fr["bytes"]))
+        out("    frame %-2d %9d B  subtitle=%r" % (fr["i"], fr["bytes"], fr["subtitle"]))
+    out("  note                      %s" % payload["note"])
     out("SUBTITLE CAPTURE DONE")
     _s["phase"] = "finished"
 
@@ -143,116 +102,106 @@ def step():
 
     if ph == "boot":
         _s["phase"] = "wait_pie"
-        return
-
-    if ph == "wait_pie":
-        gi, why = pie_game_instance()
-        if gi is None:
-            _s["note"] = why
-            if _s["wait"] == GRACE_TICKS_BEFORE_STARTING_PIE:
-                _s["pie_by"] = start_pie()
-                out("  wait note at start: %s" % why)
-            if _s["wait"] % 60 == 0:
-                out("  waiting for PIE: %s (wait=%d)" % (why, _s["wait"]))
-            _s["wait"] += 1
-            if _s["wait"] > 600:
-                _s["note"] = "PIE never produced a game world: %s" % why
-                _s["phase"] = "finish"
-            return
-    # `GameInstance.get_subsystem()` is a C++ template and is NOT exposed to Python:
-    #   AttributeError: 'GameInstance' object has no attribute 'get_subsystem'.
-    # SubsystemBlueprintLibrary is the route that works.
-    sub = None
-    try:
-        sub = unreal.SubsystemBlueprintLibrary.get_game_instance_subsystem(
-            gi, unreal.GNVoiceSubsystem)
-        out("  subsystem via SubsystemBlueprintLibrary")
-    except Exception as exc:
-        out("  SubsystemBlueprintLibrary failed: %s" % exc)
-    if sub is None:
-        try:
-            sub = gi.get_editor_property("voice_subsystem")
-            out("  subsystem via a voice_subsystem property")
-        except Exception:
-            pass
-    if sub is None:
-        _s["note"] = "no route to a GNVoiceSubsystem on the PIE GameInstance"
-        _s["phase"] = "finish"
-        return
-        if sub is None:
-            _s["note"] = "no GNVoiceSubsystem on the PIE GameInstance"
-            _s["phase"] = "finish"
-            return
-        try:
-            ok = sub.load_voice_manifest()
-            out("  load_voice_manifest -> %s" % ok)
-        except Exception as exc:
-            out("  load_voice_manifest raised (may be lazy): %s" % exc)
-        _s["sub"] = sub
-        _s["line"] = "GRANDPA01"
-        try:
-            ok = sub.play_voice_line(getattr(unreal.GNVoiceLineId, _s["line"]))
-            out("  play_voice_line(%s) -> %s" % (_s["line"], ok))
-        except Exception as exc:
-            _s["note"] = "play_voice_line: %s" % exc
-            _s["phase"] = "finish"
-            return
-        _s["phase"] = "settle"
-        _s["settle"] = 0
         _s["t0"] = time.time()
         return
 
-    if ph == "settle":
-        sub = _s["sub"]
-        try:
-            playing = sub.is_playing()
-            text = sub.get_active_subtitle().to_string()
-            fade = sub.get_subtitle_fade()
-        except Exception as exc:
-            _s["note"] = "query: %s" % exc
-            _s["phase"] = "finish"
-            return
-        if _s["settle"] % 20 == 0:
-            out("  settle: is_playing=%s fade=%.3f text=%r" % (playing, fade, text[:60]))
-        if playing and text.strip():
-            _s["settle"] += 1
-            if _s["settle"] < SETTLE_TICKS:
-                return
-            _s["assert_playing"] = playing
-            _s["assert_text"] = text
-            _s["assert_fade"] = fade
-            _s["phase"] = "shoot"
-            _s["shoot_after"] = time.time() - 1.0
-            try:
-                unreal.AutomationLibrary.take_high_res_screenshot(1600, 900, TAG)
-                out("  take_high_res_screenshot issued")
-            except Exception as exc:
-                _s["note"] = "screenshot: %s" % exc
+    if ph == "wait_pie":
+        w = pie_world()
+        if w is None:
+            if _s["wait"] == GRACE_TICKS:
+                try:
+                    unreal.get_editor_subsystem(
+                        unreal.LevelEditorSubsystem).editor_play_simulate()
+                    out("  editor_play_simulate() issued")
+                except Exception as exc:
+                    out("  editor_play_simulate failed: %s" % exc)
+            _s["wait"] += 1
+            if _s["wait"] > 1200 or time.time() - _s["t0"] > TIMEOUT_S:
+                _s["note"] = "no PIE world appeared"
                 _s["phase"] = "finish"
             return
-        if time.time() - _s["t0"] > 20.0:
-            _s["note"] = ("never reached playing + non-empty subtitle: "
-                          "is_playing=%s text=%r" % (playing, text))
+        _s["phase"] = "hunt"
+        _s["t0"] = time.time()
+        out("  PIE world present")
+        return
+
+    if ph == "hunt":
+        w = pie_world()
+        if w is None:
+            _s["phase"] = "finish"
+            _s["note"] = "PIE world vanished"
+            return
+        txt = current_subtitle(w)
+        if txt and txt.strip():
+            if txt not in _s["seen"]:
+                _s["seen"].append(txt)
+                out("  SUBTITLE UP: %r" % txt)
+            _s["phase"] = "burst"
+            _s["shot"] = 0
+            _s["sub"] = txt
+            # Shoot the FIRST frame on this very tick. A voice line can be 0.87 s long and the
+            # pump runs at ~59 ticks/s, so waiting BURST_EVERY ticks before frame 1 loses the
+            # window entirely. Frames 2..N are the settle ramp that cures the exposure artefact.
+            _s["settle"] = BURST_EVERY
+            return
+        if _s["pumps"] % 240 == 0:
+            out("  no subtitle yet (pumps=%d)" % _s["pumps"])
+        if time.time() - _s["t0"] > TIMEOUT_S:
+            _s["note"] = "timeout with no subtitle"
             _s["phase"] = "finish"
         return
 
-    if ph == "shoot":
-        shots = new_pngs(_s["shoot_after"])
-        if not shots:
-            if time.time() - _s["shoot_after"] > 20.0:
-                _s["note"] = "no PNG appeared under %s" % SHOT_DIR
-                _s["phase"] = "finish"
+    if ph == "burst":
+        w = pie_world()
+        if w is None:
+            _s["phase"] = "finish"
+            _s["note"] = "PIE world vanished mid-burst"
             return
-        src, _t = shots[-1]
+        _s["settle"] += 1
+        if _s["settle"] < BURST_EVERY:
+            return
+        # RE-ASSERT before every shot: a frame with no subtitle proves nothing
+        txt = current_subtitle(w)
+        if not txt or not txt.strip():
+            _s["note"] = "subtitle went empty at burst frame %d" % _s["shot"]
+            _s["phase"] = "finish"
+            return
+        _s["shot"] += 1
+        _s["after"] = time.time() - 1.0
         try:
-            os.makedirs(OUT_DIR, exist_ok=True)
-            dst = os.path.join(OUT_DIR, "%s.png" % TAG)
-            shutil.copy2(src, dst)
-            _s["frames"].append({"src": src, "dst": dst, "bytes": os.path.getsize(dst)})
-            out("  captured -> %s" % dst)
+            unreal.AutomationLibrary.take_high_res_screenshot(1600, 900, "%s_b%d" % (TAG, _s["shot"]))
+            _s["settle"] = 0
+            _s["phase"] = "collect"
+            _s["waiting_for"] = _s["shot"]
+            out("  burst shot %d/%d (subtitle=%r)" % (_s["shot"], BURST, txt))
         except Exception as exc:
-            _s["note"] = "copy: %s" % exc
-        _s["phase"] = "finish"
+            _s["note"] = "screenshot: %s" % exc
+            _s["phase"] = "finish"
+        return
+
+    if ph == "collect":
+        shots = new_pngs(_s.get("after", 0.0))
+        if shots:
+            src, _t = shots[-1]
+            i = _s.get("waiting_for", len(_s["frames"]) + 1)
+            try:
+                os.makedirs(OUT_DIR, exist_ok=True)
+                dst = os.path.join(OUT_DIR, "%s_b%d.png" % (TAG, i))
+                shutil.copy2(src, dst)
+                _s["frames"].append({"i": i, "src": src, "dst": dst,
+                                     "bytes": os.path.getsize(dst),
+                                     "subtitle": _s.get("sub")})
+                out("  saved %s (%d B)" % (dst, os.path.getsize(dst)))
+            except Exception as exc:
+                _s["note"] = "copy: %s" % exc
+            if i >= BURST:
+                _s["phase"] = "finish"
+            else:
+                _s["phase"] = "burst"
+            return
+        if time.time() - _s.get("after", 0.0) > 20.0:
+            _s["note"] = "no PNG for burst frame %s" % _s.get("waiting_for")
+            _s["phase"] = "finish"
         return
 
     if ph == "finish":
@@ -261,8 +210,6 @@ def step():
 
 def _pump(_dt):
     _s["pumps"] += 1
-    if _s["pumps"] <= 3:
-        out("  pump #%d fired dt=%.4f phase=%s" % (_s["pumps"], _dt, _s["phase"]))
     if _s["phase"] != "finished":
         step()
 
@@ -270,27 +217,17 @@ def _pump(_dt):
 def boot():
     try:
         unreal.EditorPythonScripting.set_keep_python_script_alive(True)
-        out("  keep-alive armed")
     except Exception as exc:
         out("  keep-alive FAILED: %s" % exc)
-    out("=== subtitle capture boot ===")
-    out("  register_slate_post_tick_callback exists: %s"
-        % hasattr(unreal, "register_slate_post_tick_callback"))
-    out("  take_high_res_screenshot exists: %s"
-        % bool(getattr(unreal.AutomationLibrary, "take_high_res_screenshot", None)))
-    try:
-        unreal.load_asset("/Game/GrandpaNight/Maps/L_ParkNight")
-        out("  level asset loaded")
-    except Exception as exc:
-        out("  level load: %s" % exc)
-    names = [n for n in dir(unreal.GNVoiceLineId) if not n.startswith("_")]
-    out("  enum has GRANDPA01: %s  (total %d)" % ("GRANDPA01" in names, len(names)))
+    out("=== subtitle capture v2: burst + settle ===")
+    out("  get_current_subtitle_text: %s"
+        % bool(getattr(unreal.GNUIStatics, "get_current_subtitle_text", None)))
     _s["phase"] = "wait_pie"
     try:
         _s["handle"] = unreal.register_slate_post_tick_callback(_pump)
-        out("  registered handle=%r - the pump must now run each editor tick" % (_s["handle"],))
+        out("  pump registered")
     except Exception as exc:
-        out("  REGISTRATION FAILED: %s: %s" % (type(exc).__name__, exc))
+        out("  REGISTRATION FAILED: %s" % exc)
         _s["phase"] = "finished"
 
 
