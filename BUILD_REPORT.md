@@ -10,8 +10,8 @@
 > >
 > > | Population | Found | Success | Fail | Receipt |
 > > |---|---|---|---|---|
-> > | `-nullrhi` | **177** | **177** | **0** | `_staging\testrun_levels_nullrhi.log` |
-> > | RHI up | **183** | **183** | **0** | `_staging\testrun_levels_rhi.log` |
+> > | `-nullrhi` | **178** | **178** | **0** | `_staging\testrun_peek_nullrhi.log` |
+> > | RHI up | **184** | **184** | **0** | `_staging\testrun_peek_rhi.log` |
 > >
 > > Reaching green meant fixing **four real product defects** and correcting **six tests that
 > > asserted the opposite of their own stated design**. Nothing was silenced or skipped. The

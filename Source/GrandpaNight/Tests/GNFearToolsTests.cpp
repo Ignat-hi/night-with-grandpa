@@ -109,6 +109,15 @@
 #include "Character/GNCharacter.h"
 #include "GNThreat.h"
 
+// For FGNInputBindingsTest, which reads the constructor-built input table off the
+// class default object. GNCharacter.h forward-declares UInputAction and
+// UInputMappingContext (they are TObjectPtr members), which is enough to DECLARE
+// them but not to walk GetMappings() or read GetName(), so the complete types are
+// needed here. EKeys comes with InputCoreTypes.
+#include "InputAction.h"
+#include "InputMappingContext.h"
+#include "InputCoreTypes.h"
+
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -1501,6 +1510,163 @@ bool FGNFearToolsDyingLightNoiseBandTest::RunTest(const FString& Parameters)
 
 	Player->Destroy();
 	Grandpa->Destroy();
+	return true;
+}
+
+// ===========================================================================
+// THE BINDING TEST. Added 2026-10-01, and its existence is the point.
+// ===========================================================================
+//
+// WHY THIS TEST EXISTS, IN ONE PARAGRAPH
+//
+// Peek had been fully built and fully tested since 26.09 — SetPeeking,
+// OnPeekingChanged, PeekMaxDuration 2.5 s, the FOV offset, the camera move, the
+// battery cost, the listen-interlock — and SIX tests drove it. **None of them
+// could have noticed that no player could ever reach it**, because all six call
+// SetPeeking(true) DIRECTLY, bypassing the input layer entirely. The verb was
+// unreachable and the suite was green.
+//
+// That is the defect this test is for, and it is a defect about the TESTS rather
+// than the gameplay: nothing in the module asserted that a binding EXISTS. A verb
+// with no key is indistinguishable from a working verb to every other assertion
+// in the file. So this test does not test peek. It tests the binding TABLE.
+//
+// WHY IT READS THE CDO AND NOT A SPAWNED PAWN
+//
+// The whole point is the input layer, and the input layer is built in the
+// CONSTRUCTOR (InitializeInputBootstrap), so the class default object already
+// holds the finished UInputAction set and the finished GNRuntimeIMC. Reading the
+// CDO means the assertion needs no world, no spawn, and no PIE — so it cannot be
+// one of the Tier-2 tests that silently does not run headless. It is Tier 1 by
+// construction.
+//
+// The one thing this CANNOT see, stated so it is not over-read later: the
+// BindAction half. SetupPlayerInputComponent only runs on a possessed pawn with a
+// real UEnhancedInputComponent, so this asserts that every action is MAPPED TO A
+// KEY and that the key is the intended one. It does not assert that each mapping
+// is bound to a handler. Both halves are covered together by the PIE evidence —
+// the mapping by this test, the handler by a night where Q visibly peeks.
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNInputBindingsTest,
+	"NightWithGrandpa.GNFearTools.Input.EveryVerbHasAKey",
+	GNFearToolsTestPrivate::GNFearToolsTestFlags)
+
+bool FGNInputBindingsTest::RunTest(const FString& Parameters)
+{
+	// The constructor built all of this. If it is missing, the failure is in
+	// InitializeInputBootstrap, and every assertion below would be a lie.
+	const AGNCharacter* CDO = GetDefault<AGNCharacter>();
+	if (!TestNotNull(TEXT("the AGNCharacter class default object"), CDO))
+	{
+		return false;
+	}
+
+	const UInputMappingContext* IMC = CDO->DefaultMappingContext;
+	if (!TestNotNull(TEXT("GNRuntimeIMC was built in the constructor"), IMC))
+	{
+		return false;
+	}
+
+	// Every action the character declares, with the key each is REQUIRED to carry.
+	// This table is the assertion: add a verb here, and the test starts checking
+	// it. Do not add a verb to the character and forget this table — that is
+	// precisely the omission that left peek unbound for six days.
+	struct FExpected
+	{
+		const UInputAction* Action;
+		const TCHAR* ActionName;
+		const TCHAR* KeyName;
+		bool bRequired;
+	};
+
+	const FExpected Expected[] =
+	{
+		{ CDO->MoveAction,        TEXT("GNIA_Move"),        TEXT("W"),        true  },
+		{ CDO->LookAction,        TEXT("GNIA_Look"),        TEXT("Mouse2D"),  true  },
+		{ CDO->FlashlightAction,  TEXT("GNIA_Flashlight"),  TEXT("F"),        true  },
+		{ CDO->ListenAction,      TEXT("GNIA_Listen"),      TEXT("LeftControl"), true },
+		{ CDO->PeekAction,        TEXT("GNIA_Peek"),        TEXT("Q"),        true  },
+		{ CDO->CrouchAction,      TEXT("GNIA_Crouch"),      TEXT("C"),        true  },
+		{ CDO->SprintAction,      TEXT("GNIA_Sprint"),      TEXT("LeftShift"), true },
+		{ CDO->JumpAction,        TEXT("GNIA_Jump"),        TEXT("SpaceBar"), true  },
+		{ CDO->MenuAction,        TEXT("GNIA_Menu"),        TEXT("Escape"),   true  },
+	};
+
+	int32 NumMapped = 0;
+	int32 NumKeys = 0;
+	TArray<FString> Unmapped;
+	for (const FExpected& E : Expected)
+	{
+		if (!TestNotNull(FString::Printf(TEXT("%s exists as a subobject"), E.ActionName), E.Action))
+		{
+			continue;
+		}
+		TestEqual(FString::Printf(TEXT("%s carries its own name, so a swapped member is visible"), E.ActionName),
+			E.Action->GetName(), FString(E.ActionName));
+
+		// Walk the context's own mapping list rather than searching for a string,
+		// so the assertion is on the DATA and cannot be satisfied by a comment.
+		bool bFound = false;
+		for (const FEnhancedActionKeyMapping& Mapping : IMC->GetMappings())
+		{
+			if (Mapping.Action != E.Action)
+			{
+				continue;
+			}
+			++NumKeys;
+			// Compare FNames, not display strings. A display name is localised and
+			// user-facing, so asserting on it would make this test pass or fail on
+			// the user's locale. FKey::GetFName() is the identifier EKeys:: defines
+			// ("W", "LeftControl", "SpaceBar"), which is the stable thing here.
+			if (Mapping.Key.GetFName() == FName(E.KeyName))
+			{
+				bFound = true;
+				break;
+			}
+		}
+
+		if (bFound)
+		{
+			++NumMapped;
+		}
+		else if (E.bRequired)
+		{
+			Unmapped.Add(FString::Printf(TEXT("%s -> %s"), E.ActionName, E.KeyName));
+		}
+	}
+
+	TestEqual(TEXT("every declared action is mapped to at least one key"),
+		Unmapped.Num(), 0);
+	if (Unmapped.Num() > 0)
+	{
+		AddError(FString::Printf(
+			TEXT("UNREACHABLE VERB(S): %s. A verb with no key cannot be played, and every ")
+			TEXT("behaviour test for it passes anyway, because they all call the setter ")
+			TEXT("directly."),
+			*FString::Join(Unmapped, TEXT(" | "))));
+	}
+
+	// The specific claim that caused this file to gain a test at all.
+	const bool bPeekIsQ = IMC->GetMappings().ContainsByPredicate(
+		[CDO](const FEnhancedActionKeyMapping& M)
+		{
+			return M.Action == CDO->PeekAction && M.Key.GetFName() == EKeys::Q.GetFName();
+		});
+	TestTrue(TEXT("peek is bound to Q, the key that collides with no other verb "
+		"(E is reserved by README 3 for hold-breath)"), bPeekIsQ);
+
+	// A named assertion so the numbers are readable in a CI log, and so a drop in
+	// either count is a visible change rather than a silently smaller table.
+	AddInfo(FString::Printf(
+		TEXT("input table: %d/%d actions mapped, %d MapKey entries, %d actions declared"),
+		NumMapped, UE_ARRAY_COUNT(Expected), NumKeys, UE_ARRAY_COUNT(Expected)));
+
+	// Nine actions, eleven keys before peek, twelve after: the guard is on ACTION
+	// count rather than key count because Move and Look are multi-key by design
+	// (WASD + arrows, Mouse2D + X + Y), so key count is not a stable number.
+	TestEqual(TEXT("the character declares exactly nine input actions"),
+		NumMapped, 9);
+
 	return true;
 }
 

@@ -104,6 +104,28 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
 	TObjectPtr<UInputAction> ListenAction;
 
+	/**
+	 * Peek / lean out. Q.
+	 *
+	 * WHY THIS LATE. The verb has been fully built and fully tested since
+	 * 2026-09-26 — SetPeeking, OnPeekingChanged, PeekMaxDuration, the FOV and
+	 * camera offset, the timer, and six tests in GNFearToolsTests.cpp — but
+	 * nothing in the whole module ever called SetPeeking(true). All seven
+	 * in-game call sites were SetPeeking(false) releases: duration expired,
+	 * flashlight input idle, flashlight on, listening takes over, Blueprint
+	 * sets it before a light is assigned, and death. So the verb was
+	 * unreachable and the green suite never noticed, because **no test
+	 * asserted that any binding exists at all.**
+	 *
+	 * KEY CHOICE, and it is not a free pick. README §3 reserves **E** for
+	 * "укрытие / задержать дыхание" (cover / hold-breath) — struck through
+	 * there because it is unbuilt, NOT because it is abandoned. Q appears
+	 * nowhere in the project and is bound to nothing, so it is the key that
+	 * collides with no future verb.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
+	TObjectPtr<UInputAction> PeekAction;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
 	TObjectPtr<UInputAction> CrouchAction;
 
@@ -832,6 +854,9 @@ private:
 	void HandleFlashlight();
 	void HandleListenStart();
 	void HandleListenEnd();
+	/** Q down / Q up. The only path in the module that calls SetPeeking(true). */
+	void HandlePeekStart();
+	void HandlePeekEnd();
 	void HandleCrouch();
 	void HandleSprintStart();
 	void HandleSprintEnd();

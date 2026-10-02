@@ -182,6 +182,7 @@ void AGNCharacter::InitializeInputBootstrap()
 	LookAction = MakeAction(TEXT("GNIA_Look"), EInputActionValueType::Axis2D);
 	FlashlightAction = MakeAction(TEXT("GNIA_Flashlight"), EInputActionValueType::Boolean);
 	ListenAction = MakeAction(TEXT("GNIA_Listen"), EInputActionValueType::Boolean);
+	PeekAction = MakeAction(TEXT("GNIA_Peek"), EInputActionValueType::Boolean);
 	CrouchAction = MakeAction(TEXT("GNIA_Crouch"), EInputActionValueType::Boolean);
 	SprintAction = MakeAction(TEXT("GNIA_Sprint"), EInputActionValueType::Boolean);
 	JumpAction = MakeAction(TEXT("GNIA_Jump"), EInputActionValueType::Boolean);
@@ -198,6 +199,14 @@ void AGNCharacter::InitializeInputBootstrap()
 	IMC->MapKey(LookAction, EKeys::MouseY);
 	IMC->MapKey(FlashlightAction, EKeys::F);
 	IMC->MapKey(ListenAction, EKeys::LeftControl);
+	// Peek. The 9th action, and the only MapKey here for a verb that had a full
+	// implementation, six tests, an FOV offset and a camera move — and no way in.
+	//
+	// Q, not E: README §3 reserves E for "укрытие / задержать дыхание" (cover /
+	// hold-breath). That row is struck through because the verb is unbuilt, not
+	// because it is abandoned, so taking E would spend a key a future verb is
+	// already holding. Q is bound to nothing and appears nowhere in the project.
+	IMC->MapKey(PeekAction, EKeys::Q);
 	IMC->MapKey(CrouchAction, EKeys::C);
 	// GDD §2.2 / §12: Shift. Bound here so the chase sprint is testable
 	// before todo #0 lands real IMC assets.
@@ -633,8 +642,15 @@ void AGNCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 		EIC->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AGNCharacter::HandleMove);
 		EIC->BindAction(LookAction, ETriggerEvent::Triggered, this, &AGNCharacter::HandleLook);
 		EIC->BindAction(FlashlightAction, ETriggerEvent::Started, this, &AGNCharacter::HandleFlashlight);
-		EIC->BindAction(ListenAction, ETriggerEvent::Started, this, &AGNCharacter::HandleListenStart);
-		EIC->BindAction(ListenAction, ETriggerEvent::Completed, this, &AGNCharacter::HandleListenEnd);
+  		EIC->BindAction(ListenAction, ETriggerEvent::Started, this, &AGNCharacter::HandleListenStart);
+  		EIC->BindAction(ListenAction, ETriggerEvent::Completed, this, &AGNCharacter::HandleListenEnd);
+  		// Q. Started/Completed like Listen, not Started alone: peek is a held
+  		// posture with a PeekMaxDuration timer and an OnPeekingChanged broadcast,
+  		// so releasing the key has to end it the same way the timer does. Bind
+  		// only Started and the verb would run to 2.5 s every time, which is a
+  		// different verb with the same key.
+  		EIC->BindAction(PeekAction, ETriggerEvent::Started, this, &AGNCharacter::HandlePeekStart);
+  		EIC->BindAction(PeekAction, ETriggerEvent::Completed, this, &AGNCharacter::HandlePeekEnd);
 		EIC->BindAction(CrouchAction, ETriggerEvent::Started, this, &AGNCharacter::HandleCrouch);
 		EIC->BindAction(SprintAction, ETriggerEvent::Started, this, &AGNCharacter::HandleSprintStart);
 		EIC->BindAction(SprintAction, ETriggerEvent::Completed, this, &AGNCharacter::HandleSprintEnd);
@@ -1004,6 +1020,16 @@ void AGNCharacter::HandleListenStart()
 void AGNCharacter::HandleListenEnd()
 {
 	SetListening(false);
+}
+
+void AGNCharacter::HandlePeekStart()
+{
+	SetPeeking(true);
+}
+
+void AGNCharacter::HandlePeekEnd()
+{
+	SetPeeking(false);
 }
 
 void AGNCharacter::HandleCrouch()

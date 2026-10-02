@@ -12,8 +12,8 @@
 > · **Pass 2:** `Research/docs_update_2026-09-30.md` · **Pass 3:** `Research/truth_pass_2026-10-01.md`
 >
 > ⛔ **If you are here to check whether a number is safe to quote, this is the state as of
-> 2026-10-01 night.** **The suite is GREEN in both populations** — 177/177 under `-nullrhi`,
-> 183/183 with RHI up. Six of the defects the 10-01 pass found are **fixed and committed**:
+> 2026-10-01 night.** **The suite is GREEN in both populations** — 178/178 under `-nullrhi`,
+> 184/184 with RHI up. Six of the defects the 10-01 pass found are **fixed and committed**:
 > the anim thrash (`2018c69`), the fall-death contract (`3771bca`), `L_HomeDawn`'s missing
 > stairwell destination (`d220efd`), the last two render failures (`b57cef6`), the
 > unobserved escalation ladder (`ff6c9c1` — Stalk and Charge are now SEEN running), and the
@@ -55,7 +55,7 @@ pupils, an over-long jaw, a "тс-с-с" whisper.
 `Source/GrandpaNight/Tests/`.
 
 Re-derived in source this session, for the two counts that keep drifting:
-`GNCharacter.cpp:181-187` + `:214` create **8** input actions; `:633-645` hold **11** `BindAction`.
+`GNCharacter.cpp:181-188` + `:223` create **9** input actions; `:642-661` hold **13** `BindAction`.
 
 ---
 
@@ -407,8 +407,16 @@ being wrong:
    >
    > | Population | Found | Success | Fail | Receipt |
    > |---|---|---|---|---|
->   | `-nullrhi` | **177** | **177** | **0** | `_staging\testrun_cut_final_nullrhi.log` |
->   | RHI up | **183** | **183** | **0** | `_staging\testrun_cut_final_rhi.log` |
+>   | `-nullrhi` | **178** | **178** | **0** | `_staging\testrun_peek_nullrhi.log` |
+ >   | RHI up | **184** | **184** | **0** | `_staging\testrun_peek_rhi.log` |
+ >
+ >   Both from the same build, each counted from its own `Test Completed` lines by
+ >   `_staging\run_suite.ps1`, which also prints the filter **as the engine received it** — see
+ >   §3 trap 5b, which is the reason that script exists. The +1 on each row is
+ >   `NightWithGrandpa.GNFearTools.Input.EveryVerbHasAKey`, and it is **proven load-bearing**:
+ >   reverting the one `IMC->MapKey(PeekAction, …)` line gives 177/178 with exactly
+ >   `Result={Fail} Name={EveryVerbHasAKey}` and no other test moving
+ >   (`_staging\testrun_peekrevert_nullrhi.log`).
    >
    > Both from the same build, each counted from its own `Test Completed` lines. Getting here
    > meant fixing **four real product defects** and **six tests that asserted the opposite of
@@ -440,6 +448,34 @@ being wrong:
    > problem that needed a bounded wait, not a lock. `SpatialToggle` asserted arithmetic that cannot
    > hold and demanded that an explicit toggle call *not* write. In both cases the product was right
    > and the test was corrected. **Check the code before you make a test agree with it.**
+
+5b. ⛔ **A truncated `-ExecCmds` is a silent skip wearing the costume of a hung editor.**
+   Found 2026-10-02, and it is trap 5's twin: same disease (a run that passes by testing
+   nothing), different mechanism (not a wrong prefix — a mangled command line).
+
+   Passing the filter unquoted makes PowerShell split it on spaces, and Unreal rebuilds a
+   **truncated** command line:
+
+   ```
+   BROKEN  -ExecCmds=Automation RunTests GrandpaNight+N
+   WORKING -ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit"
+   ```
+
+   `GrandpaNight+N` is not a typo, it is what arrived. It matches no test, so the run
+   **found zero, printed nothing, and sat there for 60 minutes** before a timeout killed it.
+   There is no error, no warning, and no count — the run looks exactly like a slow machine.
+
+   **Use `_staging\run_suite.ps1 -Tag <name>` and never hand-roll this invocation.** The
+   script carries the quoting, and it fails loudly on a zero-found filter instead of waiting.
+   It also prints the line **as the engine received it**, so the next truncation is visible
+   in one glance: look for `GrandpaNight+N` with nothing after it.
+
+   > **And the counting rule that came with it:** the engine holds `-abslog` open until it is
+   > fully dead, so reading the log immediately after `Kill()` throws *"being used by another
+   > process"*. If that throw is swallowed, every count becomes **0 from a null array** — a
+   > verdict that looks like a clean run and is built on no data at all. Copy the log with a
+   > bounded retry, then read the copy. A count of 0 that came from an exception is not a
+   > result.
 
 6. **A default-valued instrument parameter read as a property of the world.** Found 2026-10-01,
    and it is the highest-yield trap in the list because it feels like a finding.
@@ -506,8 +542,9 @@ being wrong:
 **Works, verified on disk or in a log:** C++ builds green on **both** targets — Editor and
 Shipping, each `Result: Succeeded`; the Shipping link produced
 `Binaries\Win64\GrandpaNight-Win64-Shipping.exe`, **180 350 976 B, 30.09 2:09:47** ·
-controls bound in C++ (**8** actions, **11** `BindAction`, including a new `Esc` → pause menu;
-re-derived from source this session, `GNCharacter.cpp:181-187`/`:214` and `:633-645`) ·
+controls bound in C++ (**9** actions, **13** `BindAction`, including a new `Esc` → pause menu and
+a new `Q` → peek; re-derived from source this session, `GNCharacter.cpp:181-188`/`:223` and
+`:642-661`) ·
 night GameMode and Grandpa's AI (state machine `Wander→Stalk→Charge→Attack/Retreat` is in the
 source and compiles; ⛔ **only `Wander` is reachable at runtime** — see below) · Grandpa imported
 as a SkeletalMesh with 4 AnimSequences and `BP_Threat` · his Idle animation demonstrably plays
@@ -542,7 +579,7 @@ beats resolving against real geometry.
 | Navmesh | ✅ **Agent values are authored AND baked: 44/192** under the `NavigationSystemV1` header (`Config\DefaultEngine.ini:816`, entries at `:861-862`; ⛔ the `:767-768` pair is the *wrong* lines). Bake receipt: `Saved\Logs\NightWithGrandpa.log:3024` `LogNavigationDataBuild: Display: … agent radius 44.0.` — **never cite the live log by line number**, it rotates on every launch. **The park navmesh is healthy and this is closed:** `_staging\nav_island_report.txt` (13:46) reports `on-mesh=441/441 (100%)`, `840/840` adjacency, `ISLANDS=1`, `agent_radius=44.0; agent_height=192.0`, every `FAILED_DEST path=Y`, in both the editor and PIE worlds, and he now demonstrably walks. ⛔ **"Tower and Home bake no navmesh" is RETRACTED for Home** — **418/441 on-mesh at z=0.0** with a 441/441 park control (`_staging\homecol_final4.json:10`); the old `no-floor: 1681` was `query_extent=(0,0,0)`. **Tower is `UNVERIFIED` in both directions** — the recorded bake band (z 280..2210) disagrees with the ground floor (z 0) and the live bake is unmeasured. ⛔ **And a true island count for Home is `UNVERIFIED`**: `ISLANDS=418` was an artefact of a broken pathfinder (§2.4, `known-false-claims.md` §40) |
 | PhysicsAsset | 2 bodies on 24 bones; and `CharacterMesh` is `QueryOnly` so it cannot block the player anyway |
 | PIE | ✅ **Has run, and succeeded — with a pawn.** 28.09 10:22, 7 PIE markers, `UEDPIE_0_L_ParkNight`, full night `event=OnNightSurvived` after 360.214 s (`NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3373`). **Re-verified 29.09 12:58**: full night at `NightWithGrandpa.log:3601` `night survived state=Win … night_hours=6.006 elapsed_s=360.330 event=OnNightSurvived`. ⛔ **But that 29.09 receipt is void as gameplay evidence — see the `L_ParkNight` pawn row.** A *current* receipt with a real pawn is `_staging\H_runH_allgn.log` (01-10 07:22, 360 s, `player=(-2500,4400,100)`). "Has never run" is retracted — `known-false-claims.md` §12, §31, §39 |
-| Tests | ✅ **GREEN IN BOTH POPULATIONS.** `177 found / 177 Success / 0 Fail` under `-nullrhi` (`_staging\testrun_cut_final_nullrhi.log`) and `183 / 183 / 0` with RHI up (`_staging\testrun_cut_final_rhi.log`), same build, each counted from its own `Test Completed` lines. Was `161/156/5`. Command unchanged, `+` load-bearing (§3 trap 5) |
+| Tests | ✅ **GREEN IN BOTH POPULATIONS.** `178 found / 178 Success / 0 Fail` under `-nullrhi` (`_staging\testrun_peek_nullrhi.log`) and `184 / 184 / 0` with RHI up (`_staging\testrun_peek_rhi.log`), same build, each counted from its own `Test Completed` lines. Was `161/156/5`, then `177/183`. Command unchanged, `+` load-bearing (§3 trap 5) and the quoting load-bearing too (§3 trap 5b) — use `_staging\run_suite.ps1`, never a hand-rolled `-ExecCmds` |
 | Build / LTO | `_staging\b20.log` `Result: Succeeded`, 0 errors, 10-01 06:14. ⛔ **Full LTO is UNPROVEN** — `/GL` and `/LTCG` are in the flags, **no log line shows LTCG running**, and the Shipping link consumes **22 prebuilt engine import libraries**. "LTO enabled for project code" is defensible; the bare phrase is not. `known-false-claims.md` §36 |
 | GPU crashes | **15** crash bundles, each with a `.dmp`; the two `DEVICE_HUNG` dumps are decoded by nobody, but the decoder is installed — two commands, two minutes. ⚠ `build-and-toolchain.md` §3 still says **7**; the 7-bundle count was correct on 28.09 and the directory has grown since. Count them, do not inherit either number |
 | BSP builder brush | **Leave it alone.** `RepairDefaultBrush()` re-spawns the 256 cm cube on every world init and `SetNotForClientOrServer()` keeps it out of every cook. It is also named `Brush`, not `Brush_0`. `known-false-claims.md` §27 |
