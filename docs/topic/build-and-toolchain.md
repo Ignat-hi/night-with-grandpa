@@ -66,15 +66,32 @@ Full analysis with six refuted hypotheses: `Research/MCP_EDITOR_8000_DIAGNOSIS.m
 ### 2.1 Toolchain — MSVC is the only working path
 
 MSVC 14.44.35207 (`cl` 19.44.35228), Windows SDK 10.0.22621.0, `/Ox /Ot /GL` compile +
-`/LTCG` link, full LTO (`bAllowLTCG = true` in both `Target.cs`).
+`/LTCG` link, with `bAllowLTCG = true` in **both** `Target.cs` (`GrandpaNight.Target.cs:13`,
+`GrandpaNightEditor.Target.cs:13`).
 
-> ⛔ **"Full LTO" is ASSERTED, not proven, and the assertion should be softened.**
-> `/GL` and `/LTCG` are genuinely present in the response files, so the *intent* is real.
-> But **no LTCG line appears in any build log on disk**, and the Shipping link consumes **22
-> prebuilt engine import libraries** — prebuilt third-party code is not compiled under `/GL`,
-> so whole-program optimisation cannot span it. Write "LTO enabled for project code" until a
-> log line proves otherwise. Do not let the bare phrase "full LTO" travel into a summary as a
+> ⛔ **RETRACTED 2026-10-03 — "full LTO" is REFUTED, not merely unproven.** The earlier wording
+> here ("**UNPROVEN** — *no log line shows LTCG running*") is withdrawn and replaced, because the
+> question has since been answered against the claim in both directions:
+>
+> 1. **The project module IS whole-program optimised.** `/GL` appears in **26 of the 98**
+>   `.rsp` response files under `Intermediate\Build\Win64\x64\`, `/LTCG` in **3**, `/Ox` and `/Ot`
+>   in **25** each.
+> 2. **But LTO does not cross the engine boundary.** Of the **1161** objects entering the Shipping
+>   link, **1126 are non-LTCG and only 35 are LTCG.** Engine code arrives as those `.obj`, not as
+>   libraries, so it is outside the whole-program unit.
+> 3. ⚠ **`/O2` appears in ZERO of the 98 response files.** The optimisation flags are `/Ox /Ot`.
+>   **"Whole-program optimised" therefore does not mean `/O2` and must never be quoted as if it
+>   did.**
+>
+> **Write it as: "the project module is whole-program optimised; LTO does not span the engine."**
+> That is the measured claim. The bare phrase "full LTO" is not to travel into a summary as a
 > fact.
+
+> ⛔ **RETRACTED 2026-10-03 — "the Shipping link consumes 22 prebuilt engine import libraries" was
+> attributed to the WRONG link.** The Shipping link consumes **123 libraries, of which ZERO are
+> engine modules.** The **22** figure belongs to the **Editor** link (`UnrealEditor-*.lib`).
+> Pointed at the wrong link, it read as proof that prebuilt third-party code blocks LTO — and that
+> inference is exactly what item 2 above replaces with a measurement.
 
 **Clang is a dead end — do not spend time on it.** Both installed versions (19.1.5 from VS2022,
 23.1.1 standalone) fail at link time for the same reason: the engine is built with MSVC, and

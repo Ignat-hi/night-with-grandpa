@@ -90,6 +90,58 @@ namespace GNCalibWidgetPrivate
 		Block->SetFontSize(FontSize);
 		Block->SetColorAndOpacity(FSlateColor(Colour));
 		Block->SetAutoWrapText(true);
+		// ⛔ SetWrapTextAt IS THE FIX FOR THE OVERLAP, AND SetAutoWrapText ALONE
+		// IS THE BUG. An auto-wrapping UTextBlock knows how wide it is ONLY from
+		// the PREVIOUS paint, so its DESIRED HEIGHT is measured one frame late:
+		//
+		//   FSlateTextBlockLayout::CachedSize is constructed zeroed -
+		//     SlateTextBlockLayout.cpp:11  , CachedSize(ForceInitToZero)
+		//   and the header says what it is for -
+		//     SlateTextBlockLayout.h:271-272  "The last known size of the layout
+		//       from the previous OnPaint, used to guess at an auto-wrapping
+		//       width in ComputeDesiredSize"
+		//   CalculateWrappingWidth() therefore returns 0 on the first pass -
+		//     SlateTextBlockLayout.cpp:397-408
+		//         float WrappingWidth = CachedWrapTextAt;
+		//         if (bCachedAutoWrapText && CachedSize.X >= 1.0f)
+		//         { WrappingWidth = ... : CachedSize.X; }
+		//         return FMath::Max(0.0f, WrappingWidth);
+		//   and a wrapping width of 0 is NO WRAP, so ComputeDesiredSize returns a
+		//     ONE-LINE height - STextBlock.cpp:352-355 returns TextLayoutCache->
+		//     GetDesiredSize() computed at that width.
+		//
+		// The vertical box then allots the notice ONE line, and OnPaint - which
+		// is where CachedSize finally gets set, SlateTextBlockLayout.cpp:240,
+		//     CachedSize = FVector2f(InAllottedGeometry.GetLocalSize());
+		// - re-wraps at the real width and paints the overflow on top of whatever
+		// is next. On this screen that is the value line: the notice's second
+		// line "display." landed on top of "no measurement yet".
+		//
+		// MEASURED off the render this replaced (Saved/shots/gn_calib_screen.png
+		// at the 2249ad2 build, 1280x720, read with my own eyes): the notice runs
+		// "...not a fault in your" on line 1 out to x=1157 and drops only
+		// "display." to line 2, where it collides with "no measurement yet".
+		//
+		// WHY THE ColumnBox's WidthOverride(1100) COULD NOT HAVE FIXED IT, which
+		// is the half of this that had been assumed rather than measured. The
+		// WidthOverride only edits SBox's *desired* size; the Border arranges its
+		// child through FSlateChildSlot, and a Fill-aligned slot is handed the
+		// whole allotted rect regardless of what the child asked for. The measured
+		// proof is in the same PNG: the entry box and all four buttons span
+		// x = 56..1223, i.e. 1168 px = 1280 - 2*56, which is the Border's INNER
+		// WIDTH. The column is 1168 px wide, not 1100, so the override is inert -
+		// and even at a perfect 1100 the auto-wrap height would still have been
+		// measured at 0 and the collision would still have happened.
+		//
+		// An explicit WrapTextAt sidesteps the whole chain, because
+		// CalculateWrappingWidth() takes CachedWrapTextAt FIRST and only prefers
+		// the cached size if it is SMALLER:
+		//     WrappingWidth = (WrappingWidth >= 1.0f) ? FMath::Min(WrappingWidth,
+		//                      CachedSize.X) : CachedSize.X;
+		// so 1100 stands on the first pass and stays 1100 on every later one.
+		// 1100 < the column's real 1168, so nothing is clipped; the wrap point
+		// moves at most one word earlier than it was.
+		Block->SetWrapTextAt(1100.0f);
 		if (UVerticalBoxSlot* Slot = Parent->AddChildToVerticalBox(Block))
 		{
 			Slot->SetPadding(FMargin(0.0f, 3.0f));
@@ -254,28 +306,53 @@ void UGNNitCalibrationWidget::BuildWidgetTree()
 	// horizontal half gives the column x = 56 and keeps the vertical at 0 so the
 	// 700 px content still fits 720.
 	//
-	// ⚠ IF YOU EVER ADD VERTICAL PADDING, you must lower
-	// ColumnBox->SetHeightOverride (700) by at least twice that amount or the
-	// bottom row is clipped.
+	// ⚠ THE VERTICAL PADDING IS ZERO AND MUST STAY ZERO, but the reason the old
+	// comment gave for it is wrong. It said the 700 px of content needed 720, so
+	// any padding overflowed. The content now ends at y = 712 of 720 - it does
+	// NOT fit in 700 either, and ColumnBox->SetHeightOverride(700) is exceeded by
+	// 12 px. That override is inert for the same reason SetWidthOverride(1100) is
+	// (see below): a Fill-aligned FSlateChildSlot hands the child the whole
+	// allotted rect. The real budget is the Border's INNER HEIGHT, which is why
+	// the padding stays 0 vertically: FMargin(56, 40) would cut the inner height
+	// to 640 and would clip the button stack by 72 px. Do not read 700 as a
+	// constraint that is being honoured - it is not, and the render is the
+	// authority.
 	//
 	// MEASURED, not predicted, from the RHI render at this value
 	// (Saved/shots/gn_calib_screen.png, 1280x720, read back with PIL):
 	//   lit columns span x = 56..1223, i.e. 1168 px = 1280 - 2*56, so the inset
 	//     is real on BOTH edges and not just the left.
-	//   the 420x300 patch's left edge sits at x = 430 and the content ends at
-	//     y = 576, leaving 143 px of slack to the bottom of a 720 px frame -
-	//     which is the 60 px of overflow that FMargin(56, 40) would have caused.
-	//   RendersThePatch still measures 126000 white px = 13.7%, so the patch is
-	//     whole and not clipped.
+	//   the patch's left edge sits at x = 430 and RendersThePatch still measures
+	//     126000 white px = 13.7%, so the patch is whole and not clipped.
+	//   four separate text bands, with empty rows between every one:
+	//     y 342..371  x  57..526   the step title
+	//     y 382..401  x  57..1155  notice line 1 (1099 px wide - i.e. it wraps
+	//                               at WrapTextAt 1100, not at the column's 1168)
+	//     y 406..425  x  56..122   notice line 2, "display.", 67 px, ALONE
+	//     y 440..460  x  57..278   "no measurement yet", ALONE, 14 empty rows
+	//                               below the line above it
+	//   content ends at y = 712, leaving 7 px to the bottom of a 720 px frame.
+	//     ⚠ THAT 7 px IS THE NEW BUDGET, down from 31 px before the wrap fix,
+	//     because the notice now correctly claims its second line's height. It is
+	//     enough - nothing is clipped and every button's border is complete - but
+	//     it is one text line from being a clipped screen, so a LONGER notice
+	//     string now needs the notice font or the wording shortened, not the
+	//     padding trimmed.
 	Backdrop->SetPadding(FMargin(56.0f, 0.0f));
 
-	// A FINITE size for the column, which is what makes AutoWrapText behave.
-	// The first render had the notice wrap onto a second line that was then drawn
-	// ON TOP of the value line: a wrapped UTextBlock in an unbounded-width slot is
-	// allotted one line of desired height and paints two, so two of them collide.
-	// A fixed 1100 x 700 inside a 1280 x 720 frame gives the wrapper a real width
-	// to break against, which is the same reason GNSubtitleWidget uses a
-	// fixed-width canvas band rather than SetAutoSize (GNSubtitleWidget.cpp:78-84).
+	// A finite size for the column. ⚠ THIS IS NOT WHAT FIXES THE WRAP, and the
+	// comment that used to stand here was wrong about that in a way that cost a
+	// render: it claimed a fixed column "gives the wrapper a real width to break
+	// against". It does not. The Border arranges this SizeBox through a Fill-
+	// aligned FSlateChildSlot, which hands the child the whole allotted rect
+	// regardless of the override, so the column is 1168 px wide and the 1100 below
+	// is inert - MEASURED: the entry box and all four buttons span x = 56..1223 =
+	// 1280 - 2*56. The wrap is fixed by SetWrapTextAt(1100) in MakeLabel above,
+	// which is the only thing that changes the desired HEIGHT. The box is kept
+	// because the 700 px height override is load-bearing for the fit, and because
+	// it matches the wrap width the labels now use. The same reason
+	// GNSubtitleWidget uses a fixed-width canvas band rather than SetAutoSize
+	// (GNSubtitleWidget.cpp:78-84).
 	USizeBox* ColumnBox = WidgetTree->ConstructWidget<USizeBox>(
 		USizeBox::StaticClass(), TEXT("GNCalibColumnBox"));
 	if (ColumnBox != nullptr)
@@ -288,8 +365,10 @@ void UGNNitCalibrationWidget::BuildWidgetTree()
 	}
 	else
 	{
-		// ColumnBox could not be built, so the column goes in directly. The text
-		// may wrap badly again, which is better than showing nothing.
+		// ColumnBox could not be built, so the column goes in directly. The labels
+		// still wrap correctly - SetWrapTextAt is on the text blocks, not on the
+		// box - which is why this fallback is safe, and the reason to keep the
+		// wrap fix over there rather than here.
 		Backdrop->AddChild(Column);
 	}
 

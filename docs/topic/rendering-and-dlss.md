@@ -68,16 +68,22 @@ no-RT floor.
 ## 2. The NVIDIA stack — feature by feature, with log evidence
 
 Re-verified 2026-09-27 against the boot log
-(`Saved/Logs/NightWithGrandpa.log`, session 2026-09-26 19:03):
+(`Saved/Logs/NightWithGrandpa.log`, session 2026-09-26 19:03).
+
+> ⛔ **The Reflex / DLSS-G / DLSS-SR / DLSS-RR rows were re-anchored 2026-10-03, because their
+> pointers were dead — the file they cite is the live log, which rotates on every launch.** The
+> anchors below now read from a **preserved** log, named in full on every citation:
+> **`Saved/Logs/NightWithGrandpa-backup-2026.09.30-23.50.59.log`** (3907 lines). Rows below
+> §2.1 that still say bare `log:NNNN` are the un-re-anchored remainder.
 
 | Feature | Status | Proof |
 |---|---|---|
-| **Reflex** | ✅ **working now** | `t.Streamline.Reflex.Enable=1` + `t.Streamline.Reflex.Mode=1` (`DefaultEngine.ini:441-442`); plugin `StreamlineReflex` mounted (`log:416`), hooks registered (`log:2832`, `:2844`), `lowLatencyAvailable=1` (`log:2842`), and `log:2536` `SLisFeatureSupported(kFeatureReflex) -> (0, Result::eOk)`. ⚠ **The prefix is `t.`, not `r.`** — `r.Streamline.Reflex.*` is the old Epic plugin's namespace and does not exist in this install. ⚠ **There is no menu row at all**: `EGN_ReflexMode` does not exist, and nobody has attempted to measure its effect in this project |
-| **DLSS SR** | ✅ **works — but at 100% screen percentage this is DLAA, not SR** | `E:\GNight\Plugins\DLSS` v8.8.0-NGX310.9.1 (`log:543`); `Set CVar` on `r.NGX.DLSS.*` (`log:650-654`); `log:2813` `DLSS-SR=1`. **DLSS 4.5 has no cvar that selects a quality mode** — the plugin derives it from the render-resolution fraction. At `r.ScreenPercentage.Default=100` the log honestly reports `NGXPerfQuality=DLAA(5)`, `ScaleX=ScaleY=1.0`. `r.NGX.DLSS.Preset=12` selects the **neural model**, not the mode |
-| **DLSS RR** | ✅ **working, and the strongest line in the log** | `r.NGX.DLSSRR.Preset=6` (`DefaultEngine.ini:375`); `r.NGX.DLSS.DenoiserMode=1`; `log:2799` `DlssRRAvailable = 1`; and decisively **`log:2814` `FDLSSDenoiserWrapper(Active) wrapping ScreenSpaceDenoiser`** — the denoiser is genuinely swapped, not merely switched on. Also `DenoiseMode=DLSSRR` in a really-created feature at `log:3643` |
+| **Reflex** | ✅ **working now** | `t.Streamline.Reflex.Enable=1` + `t.Streamline.Reflex.Mode=1` (`DefaultEngine.ini:441-442`); hooks registered (`NightWithGrandpa-backup-2026.09.30-23.50.59.log:2838` `RegisterStreamlineReflexHooks Enter` / `:2850` `Leave`), `lowLatencyAvailable=1` (`:2848`), and `SLisFeatureSupported(kFeatureReflex) -> (0, Result::eOk)` at **`:2545` and `:2839`**. ⚠ **The prefix is `t.`, not `r.`** — `r.Streamline.Reflex.*` is the old Epic plugin's namespace and does not exist in this install. ⚠ **There is no menu row at all**: `EGN_ReflexMode` does not exist, and nobody has attempted to measure its effect in this project. ⛔ **Two old anchors in this row were wrong and are retracted rather than reused:** the former `log:2832` / `:2844` **no longer exist** (live-log rotation), and the former `log:2536` `SLisFeatureSupported(kFeatureReflex)` **is not a Reflex line at all — `:2536` is the DLSS-G line** (see the FG row) |
+| **DLSS SR** | ✅ **works — but at 100% screen percentage this is DLAA, not SR** | `E:\GNight\Plugins\DLSS` v8.8.0-NGX310.9.1 (`NightWithGrandpa-backup-2026.09.30-23.50.59.log:546`); `:2821` `NVIDIA NGX DLSS supported DLSS-SR=1 DLSS-RR=1`. **DLSS 4.5 has no cvar that selects a quality mode** — the plugin derives it from the render-resolution fraction. At `r.ScreenPercentage.Default=100` the log honestly reports `NGXPerfQuality=DLAA(5)`, `ScaleX=ScaleY=1.0` (`_staging\dlss_game_preset12.log:2534`). `r.NGX.DLSS.Preset=12` selects the **neural model**, not the mode |
+| **DLSS RR** | ✅ **working, and the strongest line in the log** | `r.NGX.DLSSRR.Preset=6` (`DefaultEngine.ini:375`); `r.NGX.DLSS.DenoiserMode=1`; `DlssRRAvailable = 1` (`NightWithGrandpa-backup-2026.09.30-23.50.59.log:2807`); and decisively **`:2822` `FDLSSDenoiserWrapper(Active) wrapping ScreenSpaceDenoiser`** — the denoiser is genuinely swapped, not merely switched on. Also `DenoiseMode=DLSSRR` in a really-created feature at `_staging\dlss_game_preset12.log:2534` |
 | **NVIDIA Image Scaling** | ✅ **plugin installed and loading** | `E:\GNight\Plugins\NIS` v8.8.0 / EngineVersion 5.8.0, listed in loaded plugins at `log:2388`. ⚠ What is missing is **not the technology but the control surface**: not one `r.NIS*` cvar in any ini, not one line in `GNGameUserSettings`. **One `UPNISLibrary` call is all it takes.** ⚠ **The exact entry point is `UNVERIFIED`** — `Get-ChildItem E:\GNight\Plugins\NIS\Source -Recurse -Filter *.h`. **This is the only honest upscaler for the Low tier** — it needs neither RT nor Tensor cores |
-| **DLSS Frame Generation** | ❌ **plugin present, hardware refuses** | Requested (`r.Streamline.DLSSG.Enable=1`); `log:2527` `SLisFeatureSupported(kFeatureDLSS_G) -> (6, Result::eErrorNoSupportedAdapterFound)`; `log:1593` `SupportedFeatures = kFeatureReflex (3), kFeatureDeepDVC (5)` — `kFeatureDLSS_G` is **not in the list**; `log:1531` `snippet is using newer GPU arch 190 > 170`. Ada/Blackwell only. Harmless on 5070/5080 — the request expresses intent |
-| **Multi Frame Generation** | ❌ Blackwell-exclusive (RTX 50) | — |
+| **DLSS Frame Generation** | ❌ **plugin present, hardware refuses** | Requested (`r.Streamline.DLSSG.Enable=1`; `Saved\Config\WindowsEditor\GameUserSettings.ini:79` `FrameGenMode=Dynamic`); `NightWithGrandpa-backup-2026.09.30-23.50.59.log:2536` `SLisFeatureSupported(kFeatureDLSS_G) -> (6, Result::eErrorNoSupportedAdapterFound)`; `:1596` `SupportedFeatures = kFeatureReflex (3), kFeatureDeepDVC (5)` and `:1598` `LoadedFeatures =` the same pair — `kFeatureDLSS_G` is **in neither list**, though `:1594` shows it was `RequestedFeatures`. ⚠ **The real cause is a min-spec default, not a requirement flag:** `:2537` `SLgetFeatureVersion(kFeatureDLSS_G) versionSL = 2.14.1, versionNGX = 0.0.0` — the NGX model set is **empty**, so `:1438` logs `Disabling DLSS-G since it is not supported on current hardware`. The `:2539` line `flags FeatureRequirementFlags::eHardwareSchedulingRequired\|eVulkanSupported\|eD3D12Supported` is a **declaration of what DLSS-G requires**, not the reason this adapter was rejected — reading it as the cause inverts the log. Ada/Blackwell only. Harmless on 5070/5080 — the request expresses intent |
+| **Multi Frame Generation** | ❌ Blackwell-exclusive (RTX 50) — and **not verifiable on this box either** | `bIsDynamicMFGSupported` is **never populated**, because DLSS-G never loads on an RTX 3070 (`eErrorNoSupportedAdapterFound`, above) and MFG support is resolved through that path. **This is not a pending check — the question was already answered negatively.** The project *does* request the setting: `Saved\Config\WindowsEditor\GameUserSettings.ini:79` `FrameGenMode=Dynamic`. ⚠ Writing "unverified" here would be a false open item; writing "verified unsupported" on 3070 hardware would be a claim about hardware this box is not |
 | **Streamline** | ✅ alive as a stock plugin | `StreamlineCore` v8.8.0-SL2.14.1; `log:2846` `NVIDIA Streamline supported 1` |
 | **SER / LSS** | ❌ not on Ampere | Boot log: `NVIDIA Shader Execution Reordering NOT supported!` (`log:1246`), `LSS not supported on this device.` (`log:1248`) |
 | **DeepDVC** | 🟡 loaded, not configured | `StreamlineDeepDVC` in the plugin list, `log:2545`; not one project cvar. **Leave it off** — there is no content it would move |
@@ -90,18 +96,44 @@ Re-verified 2026-09-27 against the boot log
 
 ### 2.1 Verbatim boot-log proof
 
+Two files, named. **Rows 543-654 and 2813-2814 are from the 26.09 session and keep their bare
+`log:` prefix; the last two lines are the 03.10 receipt and are cited by full path.**
+
 ```
-543: LogDLSSBlueprint: Loaded DLSS-SR plugin version 8.8.0-NGX310.9.1
-650: LogConfig: Set CVar [[r.NGX.DLSS.Enable:1]]
-651: LogConfig: Set CVar [[r.NGX.DLSS.Preset:12]]
-652: LogConfig: Set CVar [[r.NGX.DLSSRR.Preset:6]]
-653: LogConfig: Set CVar [[r.NGX.DLSS.DenoiserMode:1]]
-654: LogConfig: Set CVar [[r.NGX.DLSS.BuiltInDenoiserOverride:0]]
+# 26.09 session (bare log:, per §2 header)
+ 543: LogDLSSBlueprint: Loaded DLSS-SR plugin version 8.8.0-NGX310.9.1
+ 650: LogConfig: Set CVar [[r.NGX.DLSS.Enable:1]]
+ 651: LogConfig: Set CVar [[r.NGX.DLSS.Preset:12]]
+ 652: LogConfig: Set CVar [[r.NGX.DLSSRR.Preset:6]]
+ 653: LogConfig: Set CVar [[r.NGX.DLSS.DenoiserMode:1]]
+ 654: LogConfig: Set CVar [[r.NGX.DLSS.BuiltInDenoiserOverride:0]]
 2813: LogDLSS: NVIDIA NGX DLSS supported DLSS-SR=1 DLSS-RR=1
 2814: LogDLSS: FDLSSDenoiserWrapper(Active) wrapping ScreenSpaceDenoiser
-3643: LogDLSSNGXRHI: Creating NGX DLSS Feature … NGXDLSSPreset=Preset L(12),
-       NGXDLSSRRPreset=Preset F(6), NGXPerfQuality=DLAA(5), DenoiseMode=DLSSRR
+3643: LogDLSSNGXRHI: Creating NGX DLSS Feature …  ⚠ RETRACTED below — this line's preset half
+       did not read Preset L(12) in any log before 03.10
+# Saved/Logs/NightWithGrandpa-backup-2026.09.30-23.50.59.log  (preserved, 3907 lines)
+ 546: LogDLSSBlueprint: Loaded DLSS-SR plugin version 8.8.0-NGX310.9.1
+2821: LogDLSS: NVIDIA NGX DLSS supported DLSS-SR=1 DLSS-RR=1
+2822: LogDLSS: FDLSSDenoiserWrapper(Active) wrapping ScreenSpaceDenoiser
+2807: LogDLSSNGXRHI: … DlssRRAvailable = 1
+2848: LogStreamline: … sl::ReflexState::lowLatencyAvailable=1
+# _staging/dlss_game_preset12.log  (03.10.26 03:09:35, 2735 lines)
+2534: LogDLSSNGXRHI: Creating NGX DLSS Feature … NGXDLSSPreset=Preset L(12),
+       NGXDLSSRRPreset=Preset F(6), NGXPerfQuality=DLAA(5), … DenoiseMode=DLSSRR
 ```
+
+> ⛔ **RETRACTED 2026-10-03 — the `NGXDLSSPreset=Preset L(12)` half of that last line was
+> previously cited at `log:3643`, and it had never been observed.** MEASURED across every `*.log`
+> on disk: **389** `NGXDLSSPreset=` lines, **all 389** reading `Default(0)`; only **4** lines in
+> the whole tree read `Preset L(12)`, and **all four files open `Log file open, 10/03/26`**.
+> (The brief's narrower sweep counted 239 preserved observations, likewise all `Default(0)` — the
+> two figures differ by scope, not by contradiction.) **Cause, measured:** `GNGameUserSettings.cpp`
+> wrote `0` over the ini's `12`, so the project was running DLAA's default neural model, not
+> preset L — i.e. the line above was cited as proof of a state the game was not in.
+>
+> ✅ **Preset L is now genuinely applied**, receipt above. **The RR half (`Preset F(6)`) was never
+> part of this defect and stays valid** — it is proven in 38/38 observations. Do not carry the
+> retraction onto it.
 
 **Net verdict: DLSS SR/RR and Reflex work. NIS is installed and waiting for one line. FG/MFG
 are hardware limits on this box, not configuration.** The full map with log lines and a column
@@ -186,24 +218,31 @@ GameUserSettingsClassName=/Script/GrandpaNight.GNGameUserSettings` was added 25.
 dead. HDR fields persist to `Saved/Config/WindowsEditor/GameUserSettings.ini`
 (`HDRDisplayOutputNits=1000`, `HDRPaperWhiteNits=203`).
 
-### 4.1 🚧 The calibration screen now EXISTS and RENDERS — and it says HDR is off
+### 4.1 🚧 The calibration screen EXISTS and RENDERS — and is **UNREACHABLE**
 
 `GNNitCalibrationWidget.inl` builds a real 4-step wizard, and it was captured to PNG on
-30.09 (`Research/evidence/gn_calib_screen.png`, viewed with the `read` tool). **This changes the
-shape of the problem: it is no longer "HDR was never calibrated because no UI exists."** The UI
-exists, it renders, and it tells the player, in its own body text:
+30.09 (`Research/evidence/gn_calib_screen.png`, viewed with the `read` tool). It contains this
+body text:
 
 > *"HDR is switched off in this build's configuration, so the game is calibrating in SDR. This is
 > a project setting, not a fault in your display."*
 
-**The blocker is config, not absence of UI** — a much cheaper problem, and a much more
-embarrassing one to have mis-described for weeks.
+⛔ **RETRACTED 2026-10-03 — "The blocker is config, not absence of UI" is WRONG, and so is
+"it tells the player."** MEASURED: `SetCalibrationWidgetClass` has **zero callers repo-wide**, and
+**no menu row maps to `EGNMenuAction::NitsCalibration`.** The widget is therefore reachable only
+from a test. **The corrected order of blockers is: no entry point → then config.** A config fix
+would change text no player can currently see; and the string above is **one no player has ever
+read**, so it must not be cited as a user-facing warning. `AGENTS.md` §4, `known-false-claims.md`.
+
+⛔ **And `r.AllowHDR` is `ECVF_ReadOnly` with default `0`, so the HDR branch of that screen has
+ZERO runtime coverage** — it is a code path, not a verified behaviour.
 
 Render verdict (the 3 questions in `AGENTS.md` §4.1): it **renders**, `Apply` is correctly
-greyed with no measurement taken, and it is **partly unreadable** — the `0% 20% … 100%` tick
-strip is near-illegible light-grey on light-grey, and the title/status text is clipped at the
-left viewport edge. The screen reports the SDR state correctly; that part is a config fix, not a
-widget fix.
+greyed with no measurement taken, and it is **partly unreadable** — the title/status text is
+clipped at the left viewport edge. ⛔ **The near-illegible light-grey `0% 20% … 100%` tick strip
+belongs to the LOADING screen, not this one — the calibration screen never had tick labels.**
+That strip is retracted from this section rather than deleted, because it was mis-attributed here
+first.
 
 ### 4.2 Why nits still cannot be calibrated
 

@@ -182,6 +182,14 @@ deck, which is a no-op on the Tower and freezes Grandpa in the player's face for
   `antag.png` (1080 × 1080, from `E:\GNight\antag.png`).
   ⚠ **The mask's material can be lost on OBJ import** — it was reassigned by hand once. **Check
   `mats=[]` on the mask after any rebuild.**
+  ⛔ **Measured constraint on this material, 2026-10-03 — pore detail and SSS are UNREACHABLE, and
+  no amount of tuning changes that.** Byte scan of `Content\GN_Character\GN_Face.uasset`: it
+  references **exactly two textures** (`antag_face_4k`, `antag_eye_mask_4k`), contains **no
+  normal-map expression input**, and its shading model is **`MSM_DefaultLit`** (the only `MSM_`
+  token present). So: **no Normal input ⇒ no normal-driven pore detail; `MSM_DefaultLit` ⇒ no
+  subsurface scattering.** Both require re-authoring the material, not editing a value.
+  **The bullet above describes only what the material *is* and does not itself claim pores or SSS
+  — this is a constraint to cite before anyone plans that work, not a correction of the sentence.**
 - **Hood / cloak:** `GN_Hood` (open at the front, cutout above the face) + `GN_Cloak`
   (sinusoidal folds, heavy drape to the hem), material `GN_Cloth` (black, roughness 0.85).
 - **Jaw deformation:** the mask has an Armature modifier + `head`/`jaw` vertex groups (gradient
@@ -222,7 +230,16 @@ still **v44**.
   (`GN_Grandpa_Anim_GN_Endo_GN_Idle` / `Walk` / `Charge` / `Grab`), 3 materials
   (`GN_Face` / `GN_Metal` / `GN_Cloth`), `antag_face_4k.uasset` (12 448 667 B),
   `antag_eye_mask_4k.uasset`. Blueprint `BP_Threat.uasset` (79 202 B, 25.09 20:01).
-  A `GN_Grandpa_v43.uasset` also appeared on 27.09 alongside it.
+  A `GN_Grandpa_v43.uasset` also appeared alongside it — **26.09**, not 27.09
+  (6 410 524 B, `Content\GN_Character\`, mtime `26.09.26 01:27`).
+
+> ⛔ **`GN_Grandpa_v43` is UNUSED, and that is the fact that matters.** The date above was cited
+> wrong, but the omission was the real defect: nothing ever claimed the newer mesh *ships*.
+> **MEASURED by byte scan of `BP_Threat.uasset`: it contains `/Game/GN_Character/GN_Grandpa` and
+> zero occurrences of `GN_Grandpa_v43`.** So `BP_Threat` still points at the **14.09** mesh
+> (`GN_Grandpa.uasset`, 77 400 936 B), and the two worst visual defects v43 was built to fix — the
+> jaw rod bisecting the face, and the mask reading as a flat photo card — **are still on screen.**
+> **Both defects shipping is the finding; the file's existence was never the fix.**
 - 271k verts, 24 bones, 21 skin groups, 3 slots, 189 cm, import scale 1:1
   (`Research/aaa_detail_execution_plan.md`).
 
@@ -250,7 +267,18 @@ the cloak (824) and a 14-triangle orphan (16).
 > a hole." **Both readings are correct and they are in conflict.** The geometry has to change
 > before `chaos_cloth_setup_spec` (which assumes a hanging sheet) can mean anything.
 
-Also open: `GN_Cloth` is still `BLEND_Opaque` and must become `BLEND_Masked` + Two Sided.
+> ⛔ **UPGRADED 2026-10-03 — the blend-mode line is not "an open task", it is STRUCTURALLY
+> IMPOSSIBLE until the geometry changes.** The previous wording — *"`GN_Cloth` is still
+> `BLEND_Opaque` and must become `BLEND_Masked` + Two Sided"* — understated it, because it reads
+> as a two-value edit anyone could make in ten minutes.
+>
+> **The Masked tatter pass needs 2 bakes over 14 hole rims.** **Zero hole rims exist.** A blend
+> mode cannot conjure a cut edge: flip `BLEND_Opaque` → `BLEND_Masked` today and you get **no
+> tatter at all**, i.e. the flip yields nothing. Byte scan of `GN_Cloth.uasset` confirms the
+> starting state: `BLEND_Opaque` with shading model `MSM_Cloth`.
+>
+> **So the dependency order is: geometry (cut the seam, §5) → then blend mode.** The blend-mode
+> edit is the *last* step of a job that has not started, not the whole of it.
 
 ### 5.1 ⛔ `GN_Cloth.uasset` is a MATERIAL, and there are zero cloth assets
 
@@ -264,6 +292,21 @@ with its own four 1–3 MB textures under the same stem.
 "the cloak must drape", "the cape is a cloth sim", or "`chaos_cloth_setup_spec` assumes a
 hanging sheet" is a plan against a **non-existent asset**, not a defect in an existing one.
 **The cloth lane starts from nothing.**
+
+### 5.1a ⛔ Chaos Cloth is NOT STARTED — any wording implying partial progress is RETRACTED
+
+The single most repeated overstatement in this file's history was "the cloth is partly wired".
+**It is not.** Four measurements, all 2026-10-03:
+
+| Claim | Measured |
+|---|---|
+| "Cloth assets exist" | **No `UChaosClothAsset` exists anywhere.** A name sweep of `Content\` returns **5** files matching `Cloth`/`Clothing`/`Chaos` — `GN_Cloth.uasset` plus its **four** `T_GNCloth_*` textures. Four textures and one material, zero sim assets |
+| "`GN_Cloth.uasset` is a cloth asset" | It is a **`UMaterial`** (13 797 B), byte-scanned: `BLEND_Opaque` / `MSM_Cloth`, and it carries a `T_GNCloth_Normal` map. §5.1's 30.09 finding stands |
+| "The cloth lane is staged" | `_staging\build\GNCloth*` — `GNClothAssetTests.cpp`, `GNClothCollectionAuthor.cpp/.h`, `GNClothGateTick.cpp` — is **uncompiled and untracked** (`git status` reports all four as `??`), with **7 documented blockers** |
+| "The hood/cloak cloth sim is half-delivered" | The authored geometry is a **CLOAK only. There is no hood geometry to simulate.** §5's 12 744-face dome has **0 boundary edges** — it is a closed shell with nothing to hang |
+
+**Outcome #9's "hood/cloak" is therefore half-delivered at best, and "delivered" for the hood is
+not reachable from the current geometry at all.**
 
 ### 5.2 ⛔ The sim mesh is a quarter pinned, and the exporter writes no vertex colours
 

@@ -173,9 +173,11 @@ Specs: `Research/CUTSCENE_SPECS.md`, `Research/SEQUENCER_BUILD_SPEC.md`.
 
 - ✅ C++ core of the loop (Character / Threat / GameMode) — **built**
 - ✅ GameMode night clock, Grandpa's AI, hearing on AI Perception
-- 🚧 **Menu, pause menu (Esc) and HDR calibration screen — built in C++ and rendered**, but the
-  settings page is a **one-row stub with no Back button**, i.e. a soft-lock. Render verdicts:
-  `AGENTS.md` §4.1
+- 🚧 **Menu, pause menu (Esc) and HDR calibration screen — built in C++ and rendered, but the
+  calibration screen has NO runtime entry point**: `SetCalibrationWidgetClass` has **zero
+  callers** and no menu row maps to `EGNMenuAction::NitsCalibration`, so it is reachable only
+  from a test. The settings page is a **one-row stub with no Back button**, i.e. a soft-lock.
+  Render verdicts: `AGENTS.md` §4.1, `rendering-and-dlss.md` §4.1
 - ❌ **PhysicsAsset that can actually stop him** — see [`ai-and-npc.md`](ai-and-npc.md) §4
 - ❌ The `GNIA_Listen` vignette, the flashlight battery meter, the clock widget
 - ❌ The hiding verb (`E`) that the GDD's core mechanic depends on

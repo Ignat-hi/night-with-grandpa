@@ -59,17 +59,54 @@ The multichannel test is an exact equality
 (`check(ChannelOffsets.Num() == SPEAKER_Count)`, `SoundWave.cpp:1822-1823`), so 6-channel and
 2-channel files do not import as multichannel `USoundWave` **at all**.
 
-### 1.1 `AudioMaxChannels=32` — RETRACTED, settled, do not touch
+### 1.0 ⛔ 7.1.4 is not "unconfigured" — it is IMPOSSIBLE, and the endpoint proves it first
 
-`DefaultEngine.ini:26` = 32, and 32 is correct. It is a limit on simultaneous **voices**, not a
-channel layout: `WindowsTargetSettings.h:96-99` — *"The max number of channels (**voices**) to
-limit for this platform"*; `AudioMixerTypes.h:73` — *"(simultaneous voices)"*.
+The enum cap (§1's first row) is the second reason. **The first reason is measured, and it is on
+this machine:** the Windows render endpoint is **2 channels**.
+`_staging\build\art_pass_park_capture.log:2446` —
+`FAudioMixerWasapiRenderStream::InitializeHardware audio mixer requested num channels: 2, Wasapi
+render stream hardware supports num channels: 2`, and `:2448` `FAudioMixerWasapi initialized:
+SampleRate=48000 NumChannels=2 NumDirectOutChannels=0 bIsAggregateDevice=0`.
+
+**Therefore the honest deliverable is binaural / HRTF STEREO.** Not "7.1.4 later" — the output
+path this machine has cannot carry 12 channels, and `AudioSpeakers.h:5-16` caps `SPEAKER_Count`
+at 8 with no height speaker at all.
+
+⛔ **The 44 real 12-channel WAVs are therefore ARCHIVE-ONLY.** They are the source masters and
+they must be kept, but they cannot reach this machine's output and must never be described as a
+7.1.4 deliverable. Shipping them as the mix is a false claim in the audio, not a config gap.
+
+### 1.1 `AudioMaxChannels=32` — one half of a **minimum**, and the other half was 8
+
+`DefaultEngine.ini:26` = 32, and **32 is correct and stays**. It is a limit on simultaneous
+**voices**, not a channel layout: `WindowsTargetSettings.h:96-99` — *"The max number of channels
+(**voices**) to limit for this platform"*; `AudioMixerTypes.h:73` — *"(simultaneous voices)"*.
+
+⛔ **BUT IT IS NOT, BY ITSELF, THE CAP YOU GET. That line is one half of a minimum.**
+`WindowsTargetSettings.h:97`: *"The max channels used will be the minimum of this value and the
+global audio quality settings"* — and the global quality setting is
+`[/script/Engine.AudioSettings] +QualityLevels … MaxChannels` at **`DefaultEngine.ini:620`**.
+**The value at `:620` decides the effective cap.**
+
+> ⛔ **RETRACTED 2026-10-03 — "Conclusion: 32 stays. No action." was WRONG, and the earlier
+> framing "re-raised to 32 on 25.09, settled" was wrong for the same reason.** `MaxChannels=8`
+> **was still in the file** at `:620`, and it overrode the platform 32: `GameUserSettings.cpp:552-553`
+> applies the quality level's `MaxChannels` as the live cap, so **effective = min(32, 8) = 8**.
+> `GNAudioDirector` plans **20 voices** against that effective 8, and `AudioDevice.cpp:4286-4287`
+> culls the oldest voice **with no log line at all** — so footsteps dropped silently.
+>
+> ✅ **FIXED in `2249ad2`:** `DefaultEngine.ini:654` now reads
+> `+QualityLevels=(DisplayName="GN 48kHz 7.1",MaxChannels=32)`. `:26 AudioMaxChannels=32` was
+> **deliberately left untouched** — it is the *minimum* of the two, so lowering it would only lower
+> the ceiling. The corrected statement now lives in `GNAudioDirector.h:62-72`, which no longer
+> claims the cap "can never be the thing that silently eats a footstep" on the strength of the 32
+> alone. **Lesson: `32` and `8` agreeing numerically is not the same as them meaning the same
+> thing, and reading one of them is not reading the system.**
 
 > ⛔ **The instruction "raise `AudioMaxChannels` 8 → 96" in `Research/audio_execution_plan.md` is
-> WRONG and must be deleted, not executed.** It was born from a value of 8 that is no longer in
-> the file (raised to 32 on 25.09) and from a false premise that this is a channel limit. 96
-> next to `MaxChannels=96` is a category error: mixing a voice cap with a device channel count.
-> **Conclusion: 32 stays. No action.** Full reasoning: `Research/AudioMaxChannels_SETTLED.md`.
+> still WRONG and must not be executed.** 96 next to `MaxChannels=96` is a category error: mixing
+> a voice cap with a device channel count. The fix belonged at `:620`, not `:26`, and it is now
+> `32`.
 
 ### 1.2 3D audio is already on, and the toggle is one cvar
 
@@ -83,6 +120,13 @@ restart and no device re-initialisation.
 
 ⚠ **Grey the row out if `FAudioDevice::IsSpatializationPluginEnabled()` returned false** — or you
 get a dead switch, exactly like the four this project already has.
+
+⛔ **Occlusion is EXPLICITLY OFF, by code, on both play paths** — this is a decision recorded in
+the source, not a plugin that failed to load: `GNAudioDirector.cpp:1765`
+`Settings.bEnableOcclusion = false;` and `:1775` the same, with the in-file comment at `:1774`
+*"No occlusion path exists to enable."* `:1764` sets `bSpatialize = false` on the non-spatial
+path and `:1773` `true` on the spatial one, so spatialisation is per-source while **occlusion is
+uniformly absent**. Do not attribute silence-through-walls to Resonance Audio misconfiguration.
 
 > ⚠ **Correction to a recurring misreading of `au.itd.SetHeadWidth`.** The claim "it is consumed
 > as a *radius*" is **wrong**: the cvar's own doc string says *"head width from ear to ear, in
@@ -352,6 +396,16 @@ temperature/speed/reference sweeps until they passed. **Result: 44/44 final file
    (49 SFX + 12 music). The original list — 4 MetaSound · ~84 SoundWave · 4 ReverbEffect ·
    4-8 AudioVolume · 6 SoundClass · 5 Submix · 1 SoundMix · 3 Attenuation — is largely the
    61 that shipped; the sub-mix and AudioVolume scaffolding is the part not visibly confirmed.
+
+   > ⛔ **The "4 MetaSound" in that count are ORPHANS. "Not written yet" is the wrong reading —
+   > they exist and nothing plays them.** MEASURED against the four files
+   > (`Content\Audio\MetaSound\MS_GN_{Footstep,Whisper,Stinger,Ambience}.uasset`, all 29.09 20:31):
+   > **ZERO of the 11 contract parameters bound**, **1 of 6 footstep waves bound**, **ZERO C++
+   > references**, **ZERO level references**.
+   >
+   > ⚠ **`GNAudioDirector.h:29` already calls them "the MetaSound families", which misleads the
+   > next reader** into believing they sit on the playback path. They do not. That header sentence
+   > is the reason this reads as shipped.
 2. ✅ ~~**Wire playback.**~~ **DONE — see §0.1.** The wiring exists and the engine emits beds,
    stingers and voice lines. **Nobody has listened**, so musical quality remains §3.2's open
    question and not a wiring one.
@@ -368,6 +422,10 @@ temperature/speed/reference sweeps until they passed. **Result: 44/44 final file
    StandingWater. **Honestly: 18 of 75, forty percent.**
 6. **Both SFX 12-channel masters are 10/12 digitally empty.** 30/30 projects rendered, and the
    7.1 deliverable is a narrower mix in a 12-channel wrapper. Re-fold or stop shipping 7.1.
+   ⛔ **And "stop shipping 7.1" is no longer a preference — §1.0 makes it arithmetic.** The render
+   endpoint is 2 channels and `AudioSpeakers.h:5-16` caps `SPEAKER_Count` at 8, so **the
+   12-channel WAVs are ARCHIVE-ONLY masters and binaural/HRTF stereo is the deliverable.** Do not
+   re-open this as a mix question.
 7. **The rain beds are a stopgap, not a master.** 10–12 s beds repeat **30–50× per 6-minute
    night** (`MANIFEST.md:207`, the SFX lane's own words). Synthesis removes the licence blocker,
    not the sound-design task. LUFS is unmeasured.

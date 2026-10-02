@@ -74,6 +74,8 @@
 
 #include "Misc/AutomationTest.h"
 
+#include "AudioDevice.h"
+#include "AudioDeviceHandle.h"
 #include "Components/AudioComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -93,6 +95,7 @@
 #include "Misc/OutputDevice.h"
 #include "Misc/OutputDeviceRedirector.h"
 #include "Misc/Paths.h"
+#include "Sound/AudioSettings.h"
 #include "Sound/SoundWave.h"
 #include "UObject/UObjectIterator.h"
 
@@ -1908,14 +1911,99 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 	}
 
 	// The source budget: 3 beds x 2 voices (a crossfade needs the outgoing bed
-	// alive) + a 12-slot one-shot ring = 18 concurrent sources, comfortably under
-	// AudioMaxChannels' 32 (GNAudioDirector.h:30-34). If either number moved,
-	// the headroom argument would no longer hold.
+	// alive) + a 12-slot one-shot ring = 18 concurrent sources. If either number
+	// moved, the headroom argument would no longer hold.
 	constexpr int32 BedVoices = 3 * 2;
-	TestEqual(TEXT("the documented concurrent source count is 18"),
-		BedVoices + GExpectedOneShotPoolSize, 18);
-	TestTrue(TEXT("18 concurrent sources stay under the 32-voice cap"),
-		BedVoices + GExpectedOneShotPoolSize <= 32);
+	const int32 PlannedSources = BedVoices + GExpectedOneShotPoolSize;
+	TestEqual(TEXT("the documented concurrent source count is 18"), PlannedSources, 18);
+
+	// =====================================================================
+	// ⛔ THIS ASSERTION USED TO READ A LITERAL, AND COULD NOT FAIL.
+	// =====================================================================
+	//
+	// It read:
+	//     TestTrue(TEXT("18 concurrent sources stay under the 32-voice cap"),
+	//              BedVoices + GExpectedOneShotPoolSize <= 32);
+	//
+	// 32 is a number a human typed. Nothing in that expression read the engine,
+	// the ini, or the device, so the effective cap could have been ANY value and
+	// the test would still have passed. And it was: Config/DefaultEngine.ini's
+	// `+QualityLevels=(...,MaxChannels=8)` was the configured cap for the entire
+	// life of this line, so the game ran with min(32, 8) = 8 voices while this
+	// test cheerfully reported headroom. 18 <= 8 is false - it would have failed
+	// the moment it had been written against live state, which is the only
+	// property that makes an assertion worth having.
+	//
+	// IT NOW READS THE LIVE CAP, by the same route the engine applies it. The
+	// precedence chain, all read out of this 5.8 install:
+	//
+	//   1. FAudioDevice::GetQualityLevelSettings()      AudioDevice.cpp:415-420
+	//        const UAudioSettings* AudioSettings = GetDefault<UAudioSettings>();
+	//        const int32 QualityLevel = GEngine ? GEngine->GetGameUserSettings()->GetAudioQualityLevel() : 0;
+	//        return AudioSettings->GetQualityLevelSettings(QualityLevel);
+	//      -> the QualityLevels entry the ini authored (DefaultEngine.ini:654).
+	//
+	//   2. GameUserSettings.cpp:552-553, on EVERY quality change, not only at init:
+	//        FAudioQualitySettings AudioSettings = AudioDevice->GetQualityLevelSettings();
+	//        AudioDevice->SetMaxChannels(AudioSettings.MaxChannels);
+	//      AudioDeviceManager.cpp:1634-1638 does the same immediately after
+	//      Device->Init(...), from the same static.
+	//
+	//   3. The number that actually CULLS a voice is not that one. It is
+	//      FAudioDevice::GetMaxChannels() - AudioDevice.cpp:881-897 - which
+	//      folds in the scale cvar and an explicit cvar override and clamps to
+	//      MaxSources. AudioDevice.cpp:4286-4287 uses exactly it to drop the
+	//      OLDEST voice, with no warning:
+	//        int32 CurrentMaxChannels = GetMaxChannels();
+	//        FirstActiveIndex = FMath::Max(WaveInstances.Num() - CurrentMaxChannels, 0);
+	//
+	// So the headroom argument is asserted against BOTH: the cap the device is
+	// enforcing right now, and the configured cap that would be re-applied on the
+	// next quality change. The tighter of the two is the one that matters, and
+	// neither is a literal.
+	//
+	// The init ceiling is checked too, because it is the value
+	// AudioDeviceManager.cpp:1634 hands to Device->Init and the one
+	// SetMaxChannels refuses to exceed (AudioDevice.cpp:824-828, "Can't increase
+	// MaxChannels past MaxSources"). A quality level ABOVE it is dead config,
+	// which is the shape of the mistake this assertion used to hide.
+	const UAudioSettings* const AudioSettings = GetDefault<UAudioSettings>();
+	const int32 ConfiguredCap = FAudioDevice::GetQualityLevelSettings().MaxChannels;
+	const int32 InitCeiling = AudioSettings->GetHighestMaxChannels();
+
+	int32 LiveCap = 0;
+	bool bReadFromDevice = false;
+	if (GEngine != nullptr)
+	{
+		// operator-> has check(IsValid()) (AudioDeviceHandle.h:94-97), so the
+		// handle must be probed before it is dereferenced.
+		const FAudioDeviceHandle MainAudioDevice = GEngine->GetMainAudioDevice();
+		if (MainAudioDevice.IsValid())
+		{
+			LiveCap = MainAudioDevice->GetMaxChannels();
+			bReadFromDevice = true;
+		}
+	}
+
+	const int32 EffectiveCap = bReadFromDevice ? FMath::Min(LiveCap, ConfiguredCap) : ConfiguredCap;
+	AddInfo(FString::Printf(
+		TEXT("voice cap: live device GetMaxChannels()=%d (%s), configured ")
+		TEXT("FAudioDevice::GetQualityLevelSettings().MaxChannels=%d, ")
+		TEXT("GetHighestMaxChannels()=%d, effective cap used below=%d, planned sources=%d"),
+		LiveCap, bReadFromDevice ? TEXT("read") : TEXT("NO DEVICE"), ConfiguredCap,
+		InitCeiling, EffectiveCap, PlannedSources));
+
+	TestTrue(FString::Printf(
+			TEXT("%d planned concurrent sources stay under the LIVE effective voice cap of %d"),
+			PlannedSources, EffectiveCap),
+		PlannedSources <= EffectiveCap);
+
+	TestTrue(FString::Printf(
+			TEXT("the configured quality level's MaxChannels (%d) does not exceed the init ceiling ")
+			TEXT("GetHighestMaxChannels() (%d), or SetMaxChannels silently refuses it ")
+			TEXT("(AudioDevice.cpp:824-828)"),
+			ConfiguredCap, InitCeiling),
+		ConfiguredCap <= InitCeiling);
 
 	return true;
 }
