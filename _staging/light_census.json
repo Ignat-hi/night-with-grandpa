@@ -1,0 +1,57 @@
+{
+ "L_HomeDawn": {
+  "lights": [
+   {
+    "name": "DirectionalLight_0",
+    "class": "DirectionalLight",
+    "location": [
+     900.0,
+     -240.0,
+     2000.0
+    ],
+    "components": [
+     "DirectionalLightComponent"
+    ],
+    "intensity": 8.0,
+    "color": [
+     255,
+     204,
+     153
+    ],
+    "temperature": 0.0,
+    "use_temperature": false,
+    "cast_shadows": true,
+    "affects_world": true
+   },
+   {
+    "name": "SkyLight_0",
+    "class": "SkyLight",
+    "location": [
+     760.0,
+     -240.0,
+     240.0
+    ],
+    "components": []
+   },
+   {
+    "name": "PointLight_0",
+    "class": "PointLight",
+    "location": [
+     195.0,
+     -40.0,
+     200.0
+    ],
+    "components": [
+     "PointLightComponent"
+    ],
+    "intensity": 300.0,
+    "color": [
+     255,
+     133,
+     46
+    ],
+    "temperature": 6500.0,
+    "use_temperature": false,
+    "cast_shadows": true,
+    "affects_world": true,
+    "intensity_units": 
