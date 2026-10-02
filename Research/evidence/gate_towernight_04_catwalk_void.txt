@@ -1,0 +1,364 @@
+# GATE SIDECAR v1 -- capture_eyes_gate.py
+# The verdict is read from the PNG TOGETHER WITH THIS FILE.  An image alone is not evidence.
+shot                 : gate_towernight_04_catwalk_void
+gaten              : towernight_20261002_r1
+order                : 4 of 4
+level                : L_TowerNight
+level_package        : /Game/GrandpaNight/Maps/L_TowerNight
+engine_version       : 5.8.3-58210709+++UE5+Release-5.8
+captured_utc         : 2026-10-02T11:36:08Z
+png                  : E:\GNight\Saved\shots\gate_towernight_04_catwalk_void.png  (1526x862, 1830186 bytes)
+
+--- CAMERA ---
+camera_location_cm   : x=400.0 y=0.0 z=2000.0
+camera_rotation_deg  : pitch=0.0 yaw=0.0 roll=0.0
+camera_fov           : n/a
+camera_readback_ok   : True
+camera_readback_delta: 0.0 cm
+shot_note            : tower top looking down the catwalk; the known-good shot (capture_tower.py:7)
+
+--- EXPOSURE (trap: a single frame before the eye converges is not the scene) ---
+settle_frames        : 6 (last one kept, 5 discarded)
+mean_lum_series      : 130.12, 135.86, 137.80, 139.21, 140.22, 141.06
+exposure_settled     : True
+settle_delta         : 0.840 (threshold 2.00)
+lum_mean             : 141.06   (near-black floor 8.0)
+lum_min              : 1.11
+lum_max              : 255.00
+lum_p05              : 39.65
+lum_p95              : 228.79
+frac_clipped         : 0.247 %
+frame_verdict        : OK
+frame_verdict_reason : settled (delta 0.84), mean luminance 141.06
+
+--- TEMPORAL UPSCALER CONFOUND ---
+temporal_active      : True
+temporal_reason      : r.AntiAliasingMethod=4 (AAM_TemporalAA/AAM_TSR, SceneUtils.h:56-60)
+temporal_neutralised : True
+  r.AntiAliasingMethod             before=4            want=1      after=1            OK
+  r.TemporalAA.Upsampling          before=1            want=0      after=0            OK
+  r.NGX.DLSS.Enable                before=1            want=0      after=0            OK
+  r.TSR.History.ScreenPercentage   before=200          want=100    after=100          OK
+  r.ScreenPercentage.Default       before=100          want=100    after=100          OK
+
+--- CVARS IN FORCE AT CAPTURE ---
+  r.AntiAliasingMethod                       = 1
+  r.CustomDepthTemporalAAJitter              = 1
+  r.DefaultFeature.AntiAliasing              = 
+  r.DefaultFeature.AutoExposure              = 1
+  r.DefaultFeature.AutoExposure.Method       = 0
+  r.MSAACount                                = 2
+  r.NGX.DLSS.Enable                          = 0
+  r.NGX.DLSS.Preset                          = 0
+  r.ScreenPercentage.Default                 = 100
+  r.TSR.History.ScreenPercentage             = 100
+  r.TemporalAA.Upsampling                    = 0
+  r.TemporalAA.Upscaler                      = 1
+
+--- ACTOR ROSTER IN THE LEVEL (108) ---
+# This is the WHOLE level, not a per-frame frustum test: a row that is off-camera is
+# still listed, and a row that is MISSING means the actor is not in the level at all.
+# Both are useful signals; a partial list would read like 'this actor has no material'.
+  BP_Threat_C_0
+  Fog_Roof
+  Fog_Shaft
+  Lamp_LampRoom
+  Lamp_Z0
+  Lamp_Z1
+  Lamp_Z2
+  Lamp_Z3a
+  Lamp_Z3b
+  Lamp_Z4
+  Moonlight_Tower
+  NavMeshBoundsVolume_Tower
+  PPV_Tower
+  PlayerStart_1
+  PlayerStart_Tower
+  RecastNavMesh-Default
+  SM_Tower_Ground
+  SM_Tower_ShaftShell
+  Skylight_Night
+  Spot_Grate_Z1
+  Spot_Grate_Z3
+  TP_Z0
+  TP_Z1
+  TP_Z2
+  TP_Z3
+  TP_Z4
+  TP_Z5
+  TP_Z6
+  TP_Z7
+  TZ_DeckRing
+  TZ_PumpHall
+  TZ_Shaft
+  Tower_Antenna
+  Tower_Conduit_Z1
+  Tower_Conduit_Z2
+  Tower_Decks
+  Tower_Drum_Z2
+  Tower_Drum_Z3
+  Tower_Duct_Z2
+  Tower_Finial
+  Tower_Gauge_Z3_a
+  Tower_Gauge_Z3_b
+  Tower_Insul_a
+  Tower_Insul_b
+  Tower_Kit_Cable_Z0
+  Tower_Kit_Cable_Z2
+  Tower_Kit_Compressor
+  Tower_Kit_CrateA
+  Tower_Kit_CrateB
+  Tower_Kit_Crate_Z3
+  Tower_Kit_DrillPress
+  Tower_Kit_FireEscape
+  Tower_Kit_HandTruck
+  Tower_Kit_HangLamp_Z0
+  Tower_Kit_PipeLamp_Z3
+  Tower_Kit_PowerBox
+  Tower_Kit_Rack_Z2
+  Tower_Kit_ToolCart_Z1
+  Tower_Kit_ToolChest
+  Tower_Kit_UtilBox_Z1
+  Tower_Kit_UtilBox_Z3
+  Tower_Ladder_Z0_Z1
+  Tower_Ladder_Z1
+  Tower_Ladder_Z1_Z2
+  Tower_Ladder_Z2_Z3
+  Tower_Ladder_Z3_Z4
+  Tower_Ladder_Z4_Z5
+  Tower_Ladder_Z5_Z6
+  Tower_LampRoomGlass
+  Tower_Pipe_Z1
+  Tower_Pipe_Z2
+  Tower_Pipe_Z3
+  Tower_Plinth
+  Tower_Propane_Z2
+  Tower_PumpHall
+  Tower_RoofDeck
+  Tower_Sconce_Z0_a
+  Tower_Sconce_Z0_b
+  Tower_Sconce_Z2
+  Tower_Sconce_Z3
+  Tower_ServiceSlot_S1_Z2Z1
+  Tower_ServiceSlot_S2_Z3Z2
+  Tower_ServiceSlot_S3_Z4Z3
+  Tower_ServiceSlot_Yard
+  Tower_Shaft
+  Tower_ShopWindow
+  Tower_ShopWindow_Glass
+  Tower_Sign_Z3
+  Tower_SvcBr_Z0_L1
+  Tower_SvcBr_Z0_R1
+  Tower_SvcBr_Z1200_1
+  Tower_SvcBr_Z1200_2
+  Tower_SvcBr_Z400_1
+  Tower_SvcBr_Z400_2
+  Tower_SvcBr_Z800_1
+  Tower_SvcBr_Z800_2
+  Tower_Tank
+  Tower_Tray_Z2
+  Tower_Tray_Z3
+  Tower_Valve_Z3_a
+  Tower_Valve_Z3_b
+  Tower_Valve_Z3_c
+  Tower_VentCap
+  Tower_Vent_Z2
+  Tower_Winch_Z6
+  Tower_WindowGlowCard
+  Tower_Z7_Bridge
+  Window_Emissive
+
+--- MATERIAL CENSUS (per-actor, resolved via `unreal`, NOT via the MCP object bridge) ---
+# ObjectTools.get_properties returns null for every object-REFERENCE value through the
+# MCP bridge, which is why the per-actor slot identity was unanswerable that way.
+# Per-actor, not per-material: find the actor that differs from its neighbours and the
+# fault is on THAT ACTOR (an unassigned slot, an override).  If every actor is wrong the
+# same way, the fault is the MATERIAL graph.  That split is the whole point of this block.
+  SM_Tower_Ground                    mesh=/Game/Art/Tower/SM_Tower_Ground.SM_Tower_Ground      slots=1
+      -> /Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete
+  SM_Tower_ShaftShell                mesh=/Game/Art/Tower/SM_Tower_ShaftShell_V2.SM_Tower_ShaftShell_V2 slots=1
+      -> /Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete
+  Tower_Antenna                      mesh=/Game/Art/Tower/SM_Tower_AntennaMast.SM_Tower_AntennaMast slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Conduit_Z1                   mesh=/Game/Art/Tower/SM_Tower_ConduitRun.SM_Tower_ConduitRun slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Conduit_Z2                   mesh=/Game/Art/Tower/SM_Tower_ConduitRun.SM_Tower_ConduitRun slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Decks                        mesh=/Game/Art/Tower/SM_TowerDecks.SM_TowerDecks          slots=1
+      -> /Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete
+  Tower_Drum_Z2                      mesh=/Game/Art/Tower/SM_Tower_CableDrum.SM_Tower_CableDrum slots=1
+      -> /Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete
+  Tower_Drum_Z3                      mesh=/Game/Art/Tower/SM_Tower_CableDrum.SM_Tower_CableDrum slots=1
+      -> /Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete
+  Tower_Duct_Z2                      mesh=/Game/Art/PH_Industrial/SM_modular_airduct_rectangular_01.SM_modular_airduct_rectangular_01 slots=2
+      -> /Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006
+      -> /Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006
+  Tower_Finial                       mesh=/Game/Art/Tower/SM_TowerFinial.SM_TowerFinial        slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Gauge_Z3_a                   mesh=/Game/Art/Tower/SM_Tower_Gauge.SM_Tower_Gauge        slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Gauge_Z3_b                   mesh=/Game/Art/Tower/SM_Tower_Gauge.SM_Tower_Gauge        slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Insul_a                      mesh=/Game/Art/Tower/SM_Tower_Insulator.SM_Tower_Insulator slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Insul_b                      mesh=/Game/Art/Tower/SM_Tower_Insulator.SM_Tower_Insulator slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Kit_Cable_Z0                 mesh=/Game/Art/PH_Props/SM_FacAAA_modular_electric_cables.SM_FacAAA_modular_electric_cables slots=2
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+      -> /Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial
+  Tower_Kit_Cable_Z2                 mesh=/Game/Art/PH_Props/SM_FacAAA_modular_electric_cables.SM_FacAAA_modular_electric_cables slots=2
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+      -> /Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial
+  Tower_Kit_Compressor               mesh=/Game/Art/PH_Props/SM_FacAAA_old_military_compressor.SM_FacAAA_old_military_compressor slots=2
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+      -> /Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial
+  Tower_Kit_CrateA                   mesh=/Game/Art/PH_Props/SM_FacAAA_old_military_crate.SM_FacAAA_old_military_crate slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Kit_CrateB                   mesh=/Game/Art/PH_Props/SM_FacAAA_wooden_military_crate.SM_FacAAA_wooden_military_crate slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Kit_Crate_Z3                 mesh=/Game/Art/PH_Props/SM_FacAAA_old_military_crate.SM_FacAAA_old_military_crate slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Kit_DrillPress               mesh=/Game/Art/PH_Props/SM_FacAAA_drill_press_01.SM_FacAAA_drill_press_01 slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Kit_FireEscape               mesh=/Game/Art/PH_Props/SM_FacAAA_modular_fire_escape.SM_FacAAA_modular_fire_escape slots=2
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+      -> /Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial
+  Tower_Kit_HandTruck                mesh=/Game/Art/PH_Props/SM_FacAAA_hand_truck.SM_FacAAA_hand_truck slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Kit_HangLamp_Z0              mesh=/Game/Art/PH_Props/SM_FacAAA_hanging_industrial_lamp.SM_FacAAA_hanging_industrial_lamp slots=2
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+      -> /Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial
+  Tower_Kit_PipeLamp_Z3              mesh=/Game/Art/PH_Props/SM_FacAAA_industrial_pipe_lamp.SM_FacAAA_industrial_pipe_lamp slots=2
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+      -> /Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial
+  Tower_Kit_PowerBox                 mesh=/Game/Art/PH_Props/SM_FacAAA_power_box_01.SM_FacAAA_power_box_01 slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Kit_Rack_Z2                  mesh=/Game/Art/PH_Props/SM_FacAAA_steel_frame_shelves_01.SM_FacAAA_steel_frame_shelves_01 slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Kit_ToolCart_Z1              mesh=/Game/Art/PH_Props/SM_FacAAA_tool_cart.SM_FacAAA_tool_cart slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Kit_ToolChest                mesh=/Game/Art/PH_Props/SM_FacAAA_metal_tool_chest.SM_FacAAA_metal_tool_chest slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Kit_UtilBox_Z1               mesh=/Game/Art/PH_Props/SM_FacAAA_utility_box_01.SM_FacAAA_utility_box_01 slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Kit_UtilBox_Z3               mesh=/Game/Art/PH_Props/SM_FacAAA_utility_box_01.SM_FacAAA_utility_box_01 slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Ladder_Z0_Z1                 mesh=/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder        slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Ladder_Z1                    mesh=/Game/Art/PH_Industrial/SM_wooden_ladder.SM_wooden_ladder slots=1
+      -> /Game/Art/LevelMats/M_Home_Wood.M_Home_Wood
+  Tower_Ladder_Z1_Z2                 mesh=/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder        slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Ladder_Z2_Z3                 mesh=/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder        slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Ladder_Z3_Z4                 mesh=/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder        slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Ladder_Z4_Z5                 mesh=/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder        slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Ladder_Z5_Z6                 mesh=/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder        slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_LampRoomGlass                mesh=/Game/Art/Tower/SM_TowerLampRoom_Glass.SM_TowerLampRoom_Glass slots=1
+      -> /Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime
+  Tower_Pipe_Z1                      mesh=/Game/Art/PH_Industrial/SM_modular_industrial_pipes_01.SM_modular_industrial_pipes_01 slots=2
+      -> /Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006
+      -> /Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006
+  Tower_Pipe_Z2                      mesh=/Game/Art/PH_Industrial/SM_modular_industrial_pipes_01.SM_modular_industrial_pipes_01 slots=2
+      -> /Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006
+      -> /Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006
+  Tower_Pipe_Z3                      mesh=/Game/Art/PH_Industrial/SM_modular_industrial_pipes_01.SM_modular_industrial_pipes_01 slots=2
+      -> /Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006
+      -> /Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006
+  Tower_Plinth                       mesh=/Game/Art/Tower/SM_Tower_Plinth.SM_Tower_Plinth      slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Propane_Z2                   mesh=/Game/Art/PH_Industrial/SM_propane_tank.SM_propane_tank slots=1
+      -> /Game/Art/LevelMats/M_Home_Metal_Painted.M_Home_Metal_Painted
+  Tower_PumpHall                     mesh=/Game/Art/Tower/SM_TowerPumpHall.SM_TowerPumpHall    slots=1
+      -> /Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete
+  Tower_RoofDeck                     mesh=/Game/Art/Tower/SM_TowerRoofDeck.SM_TowerRoofDeck    slots=1
+      -> /Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete
+  Tower_Sconce_Z0_a                  mesh=/Game/Art/PH_Industrial/SM_industrial_caged_sconce.SM_industrial_caged_sconce slots=1
+      -> /Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006
+  Tower_Sconce_Z0_b                  mesh=/Game/Art/PH_Industrial/SM_industrial_caged_sconce.SM_industrial_caged_sconce slots=1
+      -> /Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006
+  Tower_Sconce_Z2                    mesh=/Game/Art/PH_Industrial/SM_industrial_caged_sconce.SM_industrial_caged_sconce slots=1
+      -> /Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006
+  Tower_Sconce_Z3                    mesh=/Game/Art/PH_Props/SM_industrial_wall_lamp.SM_industrial_wall_lamp slots=2
+      -> /Game/Art/AC_MetalPlates006/M_MetalPlates006.M_MetalPlates006
+      -> /Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime
+  Tower_ServiceSlot_S1_Z2Z1          mesh=/Game/Art/Tower/SM_TowerServiceSlot.SM_TowerServiceSlot slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_ServiceSlot_S2_Z3Z2          mesh=/Game/Art/Tower/SM_TowerServiceSlot.SM_TowerServiceSlot slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_ServiceSlot_S3_Z4Z3          mesh=/Game/Art/Tower/SM_TowerServiceSlot.SM_TowerServiceSlot slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_ServiceSlot_Yard             mesh=/Game/Art/Tower/SM_TowerServiceSlot.SM_TowerServiceSlot slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Shaft                        mesh=/Game/Art/Tower/SM_TowerShaft.SM_TowerShaft          slots=1
+      -> /Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete
+  Tower_ShopWindow                   mesh=/Game/Art/Tower/SM_TowerWindow.SM_TowerWindow        slots=1
+      -> /Game/Art/LevelMats/M_Tower_WindowGlow.M_Tower_WindowGlow
+  Tower_ShopWindow_Glass             mesh=/Game/Art/Tower/SM_TowerWindow_Glass.SM_TowerWindow_Glass slots=1
+      -> /Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime
+  Tower_Sign_Z3                      mesh=/Game/Art/Tower/SM_Tower_SignPlate.SM_Tower_SignPlate slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_SvcBr_Z0_L1                  mesh=/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_SvcBr_Z0_R1                  mesh=/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_SvcBr_Z1200_1                mesh=/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_SvcBr_Z1200_2                mesh=/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_SvcBr_Z400_1                 mesh=/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_SvcBr_Z400_2                 mesh=/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_SvcBr_Z800_1                 mesh=/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_SvcBr_Z800_2                 mesh=/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Tank                         mesh=/Game/Art/Tower/SM_Tower_Tank.SM_Tower_Tank          slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Tray_Z2                      mesh=/Game/Art/Tower/SM_Tower_CableTray.SM_Tower_CableTray slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Tray_Z3                      mesh=/Game/Art/Tower/SM_Tower_CableTray.SM_Tower_CableTray slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Valve_Z3_a                   mesh=/Game/Art/Tower/SM_Tower_ValveWheel.SM_Tower_ValveWheel slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Valve_Z3_b                   mesh=/Game/Art/Tower/SM_Tower_ValveWheel.SM_Tower_ValveWheel slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Valve_Z3_c                   mesh=/Game/Art/Tower/SM_Tower_ValveWheel.SM_Tower_ValveWheel slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_VentCap                      mesh=/Game/Art/Tower/SM_Tower_VentCap.SM_Tower_VentCap    slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Vent_Z2                      mesh=/Game/Art/Tower/SM_Tower_VentLouvre.SM_Tower_VentLouvre slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_Winch_Z6                     mesh=/Game/Art/Tower/SM_Tower_Winch.SM_Tower_Winch        slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+  Tower_WindowGlowCard               mesh=/Game/Art/Tower/SM_WindowGlowPlane.SM_WindowGlowPlane slots=1
+      -> /Game/Art/LevelMats/M_Tower_WindowGlow.M_Tower_WindowGlow
+  Tower_Z7_Bridge                    mesh=/Game/Art/Tower/SM_TowerBridge.SM_TowerBridge        slots=1
+      -> /Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal
+
+--- MCP CONTRACTS APPLIED ---
+  CaptureViewport: all SIX annotations keys sent every call (gridSpacing, gridExtent, gridHeight, maxLabelDistance, classFilter, maxLabels). A partial object fails the schema and returns a different frame than the one asked for.
+  annotations.classFilter is a UCLASS refPath (/Script/Engine.StaticMeshActor), never an actor path -- an actor refPath raises "is not valid Class for property 'ClassFilter'".
+  Payload read at returnValue.image.data. returnValue.image is a DICT, so len() on it is 2 and looks exactly like an empty capture.
+  returnValue accepted as an object OR as a JSON string; the transport decides which and the script says which it got instead of assuming.
+  text/event-stream unwrapped: the JSON is on a 'data:' line.
+  Proxies disabled for the loopback endpoint (empty ProxyHandler), matching -NoProxy in the PowerShell wrapper.
+  set_actor_transform is NEVER called -- it treats omitted fields as identity and once zeroed 27 actors. SetCameraTransform is used instead, and GetCameraTransform reads it back.
+  base64 never leaves this process: decoded to bytes, measured, written as .png, and dropped.
+  One worker thread per run, reused and JOINED in _shutdown before the tick callback is unregistered; no exit path abandons an in-flight request. A thread per call, never joined, faulted inside pymalloc and took the editor down on 29.09 -- see Research/editor_crash_forensics_2026-09-29.md.
+
+--- WARNINGS / FAILURES ON THIS SHOT ---
+  (none)
+
+--- WHAT THIS FILE DOES NOT SETTLE ---
+#  * Which MATERIAL a surface uses is read here, but a material CAN still be correct and
+#    a surface still look like a placeholder if the SHADER compiled without its textures,
+#    or if the mesh is on a different LOD group than the material expects.
+#  * Editor gizmos leak into every capture even with bShowUI=false (axis widget, nav
+#    buttons, light-bulb sprites, light-bounds wireframes, an ORIGIN widget).  They are not
+#    content.  Ignore them when judging.
+#  * UMG never appears: CaptureViewport renders the EDITOR viewport.
