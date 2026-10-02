@@ -1,0 +1,73 @@
+{
+ "art_textures": 479,
+ "candidates": 57,
+ "changed": [
+  [
+   "T_Asphalt002_Normal",
+   "TC_NORMALMAP"
+  ],
+  [
+   "T_Concrete002_Normal",
+   "TC_NORMALMAP"
+  ],
+  [
+   "T_MetalPlates006_Normal",
+   "TC_NORMALMAP"
+  ],
+  [
+   "T_Fabric031_NormalDX",
+   "TC_NORMALMAP"
+  ],
+  [
+   "T_Gravel043_NormalDX",
+   "TC_NORMALMAP"
+  ],
+  [
+   "T_Tiles141_NormalDX",
+   "TC_NORMALMAP"
+  ],
+  [
+   "T_Wallpaper002B_NormalDX",
+   "TC_NORMALMAP"
+  ],
+  [
+   "T_Wallpaper002C_NormalDX",
+   "TC_NORMALMAP"
+  ],
+  [
+   "T_Asphalt033_NormalDX",
+   "TC_NORMALMAP"
+  ],
+  [
+   "T_Bricks097_NormalDX",
+   "TC_NORMALMAP"
+  ],
+  [
+   "T_CorrugatedSteel009_NormalDX",
+   "TC_NORMALMAP"
+  ],
+  [
+   "T_PaintedPlaster017_NormalDX",
+   "TC_NORMALMAP"
+  ],
+  [
+   "T_Planks021_NormalDX",
+   "TC_NORMALMAP"
+  ],
+  [
+   "T_Plaster007_NormalDX",
+   "TC_NORMALMAP"
+  ],
+  [
+   "T_Rust004_NormalDX",
+   "TC_NORMALMAP"
+  ]
+ ],
+ "already_linear": 23,
+ "colour_skipped": [
+  "T_MetalPlates006_Color"
+ ],
+ "failed": [],
+ "readback_linear": 38,
+ "readback_still_srgb": []
+}
