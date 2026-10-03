@@ -1,0 +1,655 @@
+{
+  "mode": "REAL",
+  "level": "L_ParkNight",
+  "started_utc": "2026-10-03T11:26:00Z",
+  "elapsed_s": 61.18,
+  "camera": {},
+  "locate": {
+    "frame": [
+      1526,
+      862
+    ],
+    "px_per_cm": 6.024105786646737,
+    "analysis": {
+      "box": [
+        463,
+        131,
+        600
+      ],
+      "p50_255": 5.972,
+      "threshold": 82.126,
+      "component_count": 297,
+      "components": [
+        {
+          "area_px": 984,
+          "peak_255": 174.441,
+          "peak_px": [
+            513,
+            288
+          ],
+          "centroid_px": [
+            597.1,
+            319.7
+          ],
+          "bbox_px": [
+            463,
+            281,
+            272,
+            91
+          ]
+        },
+        {
+          "area_px": 414,
+          "peak_255": 172.256,
+          "peak_px": [
+            1056,
+            303
+          ],
+          "centroid_px": [
+            943.6,
+            316.7
+          ],
+          "bbox_px": [
+            825,
+            302,
+            238,
+            30
+          ]
+        },
+        {
+          "area_px": 333,
+          "peak_255": 173.583,
+          "peak_px": [
+            985,
+            253
+          ],
+          "centroid_px": [
+            970.4,
+            255.5
+          ],
+          "bbox_px": [
+            877,
+            239,
+            186,
+            34
+          ]
+        },
+        {
+          "area_px": 263,
+          "peak_255": 173.469,
+          "peak_px": [
+            519,
+            461
+          ],
+          "centroid_px": [
+            542.5,
+            460.1
+          ],
+          "bbox_px": [
+            463,
+            457,
+            159,
+            7
+          ]
+        },
+        {
+          "area_px": 174,
+          "peak_255": 159.475,
+          "peak_px": [
+            921,
+            466
+          ],
+          "centroid_px": [
+            962.9,
+            467.6
+          ],
+          "bbox_px": [
+            906,
+            465,
+            114,
+            6
+          ]
+        },
+        {
+          "area_px": 169,
+          "peak_255": 172.398,
+          "peak_px": [
+            828,
+            281
+          ],
+          "centroid_px": [
+            829.6,
+            280.8
+          ],
+          "bbox_px": [
+            782,
+            272,
+            95,
+            19
+          ]
+        },
+        {
+          "area_px": 135,
+          "peak_255": 245.228,
+          "peak_px": [
+            963,
+            676
+          ],
+          "centroid_px": [
+            963.8,
+            676.0
+          ],
+          "bbox_px": [
+            957,
+            670,
+            15,
+            14
+          ]
+        },
+        {
+          "area_px": 84,
+          "peak_255": 145.105,
+          "peak_px": [
+            1023,
+            470
+          ],
+          "centroid_px": [
+            1041.2,
+            470.8
+          ],
+          "bbox_px": [
+            1020,
+            470,
+            43,
+            3
+          ]
+        },
+        {
+          "area_px": 82,
+          "peak_255": 226.886,
+          "peak_px": [
+            726,
+            509
+          ],
+          "centroid_px": [
+            729.6,
+            509.6
+          ],
+          "bbox_px": [
+            721,
+            506,
+            20,
+            7
+          ]
+        },
+        {
+          "area_px": 62,
+          "peak_255": 136.247,
+          "peak_px": [
+            813,
+            679
+          ],
+          "centroid_px": [
+            809.2,
+            679.4
+          ],
+          "bbox_px": [
+            788,
+            679,
+            39,
+            2
+          ]
+        }
+      ]
+    },
+    "qualifying": [
+      {
+        "area_px": 135,
+        "peak_255": 245.228,
+        "peak_px": [
+          963,
+          676
+        ],
+        "centroid_px": [
+          963.8,
+          676.0
+        ],
+        "bbox_px": [
+          957,
+          670,
+          15,
+          14
+        ]
+      },
+      {
+        "area_px": 82,
+        "peak_255": 226.886,
+        "peak_px": [
+          726,
+          509
+        ],
+        "centroid_px": [
+          729.6,
+          509.6
+        ],
+        "bbox_px": [
+          721,
+          506,
+          20,
+          7
+        ]
+      }
+    ]
+  },
+  "rects": {
+    "EYE_SCR_L": [
+      700,
+      480,
+      60,
+      60
+    ],
+    "EYE_SCR_R": [
+      934,
+      646,
+      60,
+      60
+    ],
+    "BOTH": [
+      713,
+      573,
+      267,
+      30
+    ],
+    "GATE_RECT": [
+      739,
+      426,
+      60,
+      60
+    ]
+  },
+  "series": {
+    "EYE_SCR_L": {
+      "values_255": [
+        8.043611666666665,
+        8.067426944444447,
+        8.938095555555556,
+        8.580042222222222,
+        8.882959166666666,
+        8.924046388888891,
+        8.834148055555554,
+        8.934649444444446,
+        8.544264722222218,
+        8.492366944444445,
+        8.764790277777777,
+        8.251342222222222
+      ],
+      "capture_s": [
+        0.3378,
+        0.3376,
+        0.3375,
+        0.3372,
+        0.3373,
+        0.3378,
+        0.3378,
+        0.3372,
+        0.3374,
+        0.3374,
+        0.3375,
+        0.3371
+      ],
+      "decode_s": [
+        0.467,
+        0.464,
+        0.4626,
+        0.4724,
+        0.4576,
+        0.4589,
+        0.461,
+        0.4589,
+        0.4581,
+        0.462,
+        0.4596,
+        0.4581
+      ],
+      "min": 8.043611666666665,
+      "max": 8.938095555555556,
+      "mean": 8.604811967592592,
+      "c1": 0.10395159037265336,
+      "c2": 0.8706686111111086,
+      "c3_turns": 5,
+      "c4": 1.1112042607173218,
+      "c1_verdict": "FAIL",
+      "c2_verdict": "FAIL",
+      "c3_verdict": "PASS",
+      "c4_verdict": "PASS"
+    },
+    "EYE_SCR_R": {
+      "values_255": [
+        39.98780083333335,
+        40.07767694444446,
+        40.01295250000001,
+        40.04830361111111,
+        39.959034444444455,
+        40.007151944444445,
+        39.948996944444445,
+        40.038167499999986,
+        40.063603055555554,
+        40.12414388888891,
+        40.07643999999999,
+        40.12582972222222
+      ],
+      "capture_s": [
+        0.3383,
+        0.3374,
+        0.337,
+        0.3377,
+        0.3375,
+        0.3375,
+        0.3374,
+        0.3376,
+        0.338,
+        0.3374,
+        0.338,
+        0.3375
+      ],
+      "decode_s": [
+        0.6224,
+        0.6205,
+        0.6148,
+        0.6277,
+        0.6225,
+        0.6234,
+        0.6158,
+        0.619,
+        0.6135,
+        0.6171,
+        0.6224,
+        0.6329
+      ],
+      "min": 39.948996944444445,
+      "max": 40.12582972222222,
+      "mean": 40.039175115740754,
+      "c1": 0.004416494027826679,
+      "c2": 0.08987611111110994,
+      "c3_turns": 5,
+      "c4": 1.0044264635235696,
+      "c1_verdict": "FAIL",
+      "c2_verdict": "FAIL",
+      "c3_verdict": "PASS",
+      "c4_verdict": "PASS"
+    },
+    "BOTH": {
+      "values_255": [
+        14.75935280898876,
+        14.7286379525593,
+        14.983224968789015,
+        15.034633333333328,
+        14.85137865168539,
+        14.931389887640446,
+        14.932369538077399,
+        14.775346317103617,
+        14.85202684144819,
+        14.795914981273405,
+        14.993696379525595,
+        15.042729463171035
+      ],
+      "capture_s": [
+        0.6718,
+        0.3378,
+        0.3369,
+        0.3375,
+        0.3379,
+        0.3372,
+        0.3374,
+        0.3374,
+        0.3371,
+        0.3376,
+        0.3378,
+        0.3375
+      ],
+      "decode_s": [
+        0.5065,
+        0.5123,
+        0.5069,
+        0.5098,
+        0.5064,
+        0.5073,
+        0.516,
+        0.5108,
+        0.5052,
+        0.5106,
+        0.5112,
+        0.5058
+      ],
+      "min": 14.7286379525593,
+      "max": 15.042729463171035,
+      "mean": 14.890058426966291,
+      "c1": 0.021094041514498518,
+      "c2": 0.25458701622971525,
+      "c3_turns": 7,
+      "c4": 1.021325224479237,
+      "c1_verdict": "FAIL",
+      "c2_verdict": "FAIL",
+      "c3_verdict": "PASS",
+      "c4_verdict": "PASS"
+    },
+    "GATE_RECT": {
+      "values_255": [
+        8.069994999999999,
+        7.940972777777775,
+        7.81781888888889,
+        7.926050000000004,
+        7.789723888888888,
+        7.983153055555557,
+        7.785539444444447,
+        7.819465000000003,
+        8.072345833333333,
+        7.955505277777777,
+        7.818511388888886,
+        7.944341944444444
+      ],
+      "capture_s": [
+        0.3376,
+        0.3383,
+        0.3374,
+        0.3371,
+        0.3375,
+        0.3379,
+        0.6711,
+        0.3372,
+        0.6706,
+        0.3374,
+        0.3375,
+        0.3386
+      ],
+      "decode_s": [
+        0.3979,
+        0.397,
+        0.3998,
+        0.4016,
+        0.4045,
+        0.4038,
+        0.4008,
+        0.4058,
+        0.4013,
+        0.4068,
+        0.4064,
+        0.3958
+      ],
+      "min": 7.785539444444447,
+      "max": 8.072345833333333,
+      "mean": 7.910285208333334,
+      "c1": 0.036257401766846754,
+      "c2": 0.25288083333333056,
+      "c3_turns": 6,
+      "c4": 1.0368383451057517,
+      "c1_verdict": "FAIL",
+      "c2_verdict": "FAIL",
+      "c3_verdict": "PASS",
+      "c4_verdict": "PASS"
+    }
+  },
+  "criteria": {},
+  "sampling": {
+    "capture_mean_s": 0.3584,
+    "decode_mean_s": 0.4984,
+    "combined_mean_s": 0.8568,
+    "target_gap_s": 0.5,
+    "reaches_target": false,
+    "decode_path": "numpy",
+    "note": "capture and decode are timed separately on every sample; the 60x60 rects decode only the rows they need"
+  },
+  "numpy": {
+    "available": true
+  },
+  "warnings": [],
+  "failures": [],
+  "transcript": [
+    "  NOTE  unreal.EditorPythonScripting.set_keep_python_script_alive(True) -- the editor will NOT auto-quit after this script (EditorPythonExecuter.cpp:71-78)",
+    "  NOTE  post-tick callback registered; the run is now driven by the editor frame loop",
+    "",
+    "==============================================================================",
+    "H1  EYE RECT SERIES -- re-point the gate's rect at the eyes g2 measured",
+    "==============================================================================",
+    "  engine: 5.8.3-58210709+++UE5+Release-5.8   numpy in editor python: True",
+    "  MCP session 976c23d84df4... (attempt 1)",
+    "  NOTE  level loaded: /Game/GrandpaNight/Maps/L_ParkNight",
+    "  subject BP_Threat_C_0 (BP_Threat_C) at (-2500.0, 1500.0, 116.0) yaw 45.0  head bone z=178.0",
+    "  added light intensity readback: 0.0 cd (this pass is a DARK pass)",
+    "",
+    "  camera az=270 r=70cm aim z=194 -> (-2446.3, 1446.3, 194.0)",
+    "",
+    "  frame 1526x862  6.0241 px/cm  frame p50=5.97  threshold=82.13",
+    "  ALL components in the box, brightest first (the first ones may be editor overlays):",
+    "    peak  174.44  area   984  bbox 272x91  aspect  2.99  centroid [597.1, 319.7]",
+    "    peak  172.26  area   414  bbox 238x30  aspect  7.93  centroid [943.6, 316.7]   <- rejected: not compact",
+    "    peak  173.58  area   333  bbox 186x34  aspect  5.47  centroid [970.4, 255.5]   <- rejected: not compact",
+    "    peak  173.47  area   263  bbox 159x7   aspect 22.71  centroid [542.5, 460.1]   <- rejected: not compact",
+    "    peak  159.47  area   174  bbox 114x6   aspect 19.00  centroid [962.9, 467.6]   <- rejected: not compact",
+    "    peak  172.40  area   169  bbox  95x19  aspect  5.00  centroid [829.6, 280.8]   <- rejected: not compact",
+    "    peak  245.23  area   135  bbox  15x14  aspect  1.07  centroid [963.8, 676.0]",
+    "    peak  145.10  area    84  bbox  43x3   aspect 14.33  centroid [1041.2, 470.8]   <- rejected: not compact",
+    "",
+    "  candidates: peak>=100, 20<=area<=400, aspect within 1/3.0..3.0  ->  2",
+    "    peak  245.23 @ [963, 676]   centroid [963.8, 676.0] area  135 bbox [957, 670, 15, 14]",
+    "    peak  226.89 @ [726, 509]   centroid [729.6, 509.6] area   82 bbox [721, 506, 20, 7]",
+    "  screen-left  eye centroid (729.6, 509.6)",
+    "  screen-right eye centroid (963.8, 676.0)",
+    "  horizontal separation 234.2 px = 38.88 cm",
+    "",
+    "  EYE_SCR_L x= 700 y= 480  60x60",
+    "  EYE_SCR_R x= 934 y= 646  60x60",
+    "  BOTH      x= 713 y= 573  267x30",
+    "  GATE_RECT x= 739 y= 426  60x60",
+    "  the gate's own rect (739,426) is carried here UNCHANGED as the control",
+    "",
+    "==============================================================================",
+    "H4  SERIES EYE_SCR_L  rect=(700,480) 60x60",
+    "==============================================================================",
+    "     1  luma=  8.0436  capture= 0.338s  decode= 0.467s  gap=  --  ",
+    "     2  luma=  8.0674  capture= 0.338s  decode= 0.464s  gap= 0.006s",
+    "     3  luma=  8.9381  capture= 0.337s  decode= 0.463s  gap= 0.008s",
+    "     4  luma=  8.5800  capture= 0.337s  decode= 0.472s  gap= 0.010s",
+    "     5  luma=  8.8830  capture= 0.337s  decode= 0.458s  gap= 0.002s",
+    "     6  luma=  8.9240  capture= 0.338s  decode= 0.459s  gap= 0.005s",
+    "     7  luma=  8.8341  capture= 0.338s  decode= 0.461s  gap= 0.010s",
+    "     8  luma=  8.9346  capture= 0.337s  decode= 0.459s  gap= 0.010s",
+    "     9  luma=  8.5443  capture= 0.337s  decode= 0.458s  gap= 0.003s",
+    "    10  luma=  8.4924  capture= 0.337s  decode= 0.462s  gap= 0.003s",
+    "    11  luma=  8.7648  capture= 0.338s  decode= 0.460s  gap= 0.008s",
+    "    12  luma=  8.2513  capture= 0.337s  decode= 0.458s  gap= 0.004s",
+    "",
+    "  EYE_SCR_L lum60x60  min=8.0436 max=8.9381 mean=8.6048",
+    "    c1 (max-min)/mean = 0.10395   band 0.15-0.45   -> FAIL",
+    "    c2 max|delta|       = 0.87067   <= 0.08        -> FAIL",
+    "    c3 turning points   = 5        >= 2         -> PASS",
+    "    c4 max/min          = 1.11120   <= 1.50        -> PASS",
+    "",
+    "==============================================================================",
+    "H4  SERIES EYE_SCR_R  rect=(934,646) 60x60",
+    "==============================================================================",
+    "     1  luma= 39.9878  capture= 0.338s  decode= 0.622s  gap=  --  ",
+    "     2  luma= 40.0777  capture= 0.337s  decode= 0.621s  gap= 0.004s",
+    "     3  luma= 40.0130  capture= 0.337s  decode= 0.615s  gap= 0.009s",
+    "     4  luma= 40.0483  capture= 0.338s  decode= 0.628s  gap= 0.004s",
+    "     5  luma= 39.9590  capture= 0.337s  decode= 0.623s  gap= 0.010s",
+    "     6  luma= 40.0072  capture= 0.337s  decode= 0.623s  gap= 0.008s",
+    "     7  luma= 39.9490  capture= 0.337s  decode= 0.616s  gap= 0.006s",
+    "     8  luma= 40.0382  capture= 0.338s  decode= 0.619s  gap= 0.004s",
+    "     9  luma= 40.0636  capture= 0.338s  decode= 0.614s  gap= 0.009s",
+    "    10  luma= 40.1241  capture= 0.337s  decode= 0.617s  gap= 0.004s",
+    "    11  luma= 40.0764  capture= 0.338s  decode= 0.622s  gap= 0.001s",
+    "    12  luma= 40.1258  capture= 0.338s  decode= 0.633s  gap= 0.006s",
+    "",
+    "  EYE_SCR_R lum60x60  min=39.9490 max=40.1258 mean=40.0392",
+    "    c1 (max-min)/mean = 0.00442   band 0.15-0.45   -> FAIL",
+    "    c2 max|delta|       = 0.08988   <= 0.08        -> FAIL",
+    "    c3 turning points   = 5        >= 2         -> PASS",
+    "    c4 max/min          = 1.00443   <= 1.50        -> PASS",
+    "",
+    "==============================================================================",
+    "H4  SERIES BOTH  rect=(713,573) 267x30",
+    "==============================================================================",
+    "     1  luma= 14.7594  capture= 0.672s  decode= 0.506s  gap=  --  ",
+    "     2  luma= 14.7286  capture= 0.338s  decode= 0.512s  gap= 0.004s",
+    "     3  luma= 14.9832  capture= 0.337s  decode= 0.507s  gap= 0.004s",
+    "     4  luma= 15.0346  capture= 0.338s  decode= 0.510s  gap= 0.005s",
+    "     5  luma= 14.8514  capture= 0.338s  decode= 0.506s  gap= 0.006s",
+    "     6  luma= 14.9314  capture= 0.337s  decode= 0.507s  gap= 0.003s",
+    "     7  luma= 14.9324  capture= 0.337s  decode= 0.516s  gap= 0.007s",
+    "     8  luma= 14.7753  capture= 0.337s  decode= 0.511s  gap= 0.010s",
+    "     9  luma= 14.8520  capture= 0.337s  decode= 0.505s  gap= 0.002s",
+    "    10  luma= 14.7959  capture= 0.338s  decode= 0.511s  gap= 0.004s",
+    "    11  luma= 14.9937  capture= 0.338s  decode= 0.511s  gap= 0.006s",
+    "    12  luma= 15.0427  capture= 0.338s  decode= 0.506s  gap= 0.007s",
+    "",
+    "  BOTH      lum267x30  min=14.7286 max=15.0427 mean=14.8901",
+    "    c1 (max-min)/mean = 0.02109   band 0.15-0.45   -> FAIL",
+    "    c2 max|delta|       = 0.25459   <= 0.08        -> FAIL",
+    "    c3 turning points   = 7        >= 2         -> PASS",
+    "    c4 max/min          = 1.02133   <= 1.50        -> PASS",
+    "",
+    "==============================================================================",
+    "H4  SERIES GATE_RECT  rect=(739,426) 60x60",
+    "==============================================================================",
+    "     1  luma=  8.0700  capture= 0.338s  decode= 0.398s  gap=  --  ",
+    "     2  luma=  7.9410  capture= 0.338s  decode= 0.397s  gap= 0.010s",
+    "     3  luma=  7.8178  capture= 0.337s  decode= 0.400s  gap= 0.007s",
+    "     4  luma=  7.9261  capture= 0.337s  decode= 0.402s  gap= 0.009s",
+    "     5  luma=  7.7897  capture= 0.338s  decode= 0.405s  gap= 0.002s",
+    "     6  luma=  7.9832  capture= 0.338s  decode= 0.404s  gap= 0.006s",
+    "     7  luma=  7.7855  capture= 0.671s  decode= 0.401s  gap= 0.007s",
+    "     8  luma=  7.8195  capture= 0.337s  decode= 0.406s  gap= 0.007s",
+    "     9  luma=  8.0723  capture= 0.671s  decode= 0.401s  gap= 0.007s",
+    "    10  luma=  7.9555  capture= 0.337s  decode= 0.407s  gap= 0.005s",
+    "    11  luma=  7.8185  capture= 0.338s  decode= 0.406s  gap= 0.002s",
+    "    12  luma=  7.9443  capture= 0.339s  decode= 0.396s  gap= 0.005s",
+    "",
+    "  GATE_RECT lum60x60  min=7.7855 max=8.0723 mean=7.9103",
+    "    c1 (max-min)/mean = 0.03626   band 0.15-0.45   -> FAIL",
+    "    c2 max|delta|       = 0.25288   <= 0.08        -> FAIL",
+    "    c3 turning points   = 6        >= 2         -> PASS",
+    "    c4 max/min          = 1.03684   <= 1.50        -> PASS",
+    "",
+    "==============================================================================",
+    "SAMPLING",
+    "==============================================================================",
+    "  CaptureViewport mean 0.3584 s   decode mean 0.4984 s   combined 0.8568 s   target 0.50 s",
+    "  reaches the 0.5 s cadence: False",
+    "  decode path: numpy"
+  ],
+  "_t0": 1791026760.09331,
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "spawned_proxy": false,
+  "mcp_contracts_applied": [
+    "CaptureViewport: all SIX annotations keys sent every call (gridSpacing, gridExtent, gridHeight, maxLabelDistance, classFilter, maxLabels). A partial object fails the schema and returns a different frame than the one asked for.",
+    "annotations.classFilter is a UCLASS refPath (/Script/Engine.StaticMeshActor), never an actor path -- an actor refPath raises \"is not valid Class for property 'ClassFilter'\".",
+    "Payload read at returnValue.image.data. returnValue.image is a DICT, so len() on it is 2 and looks exactly like an empty capture.",
+    "returnValue accepted as an object OR as a JSON string; the transport decides which and the script says which it got instead of assuming.",
+    "text/event-stream unwrapped: the JSON is on a 'data:' line.",
+    "Proxies disabled for the loopback endpoint (empty ProxyHandler), matching -NoProxy in the PowerShell wrapper.",
+    "set_actor_transform is NEVER called -- it treats omitted fields as identity and once zeroed 27 actors. SetCameraTransform is used instead, and GetCameraTransform reads it back.",
+    "base64 never leaves this process: decoded to bytes, measured, written as .png, and dropped.",
+    "One worker thread per run, reused and JOINED in _shutdown before the tick callback is unregistered; no exit path abandons an in-flight request. A thread per call, never joined, faulted inside pymalloc and took the editor down on 29.09 -- see Research/editor_crash_forensics_2026-09-29.md."
+  ]
+}
