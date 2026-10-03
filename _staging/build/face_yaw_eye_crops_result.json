@@ -1,0 +1,189 @@
+{
+ "eye_patch": [
+  713,
+  437,
+  105,
+  61
+ ],
+ "c1_band": [
+  0.15,
+  0.45
+ ],
+ "c4_max_ratio": 1.5,
+ "instrument_defect": "nominal sample period 0.5 s is below this instrument's floor: CaptureViewport alone costs 0.642 s and sampling averages 2.365 s, so no flicker rate is claimed here",
+ "rows": [
+  {
+   "az": 0,
+   "note": "FRONTAL - the camera is on his nose, face azimuth 0 by measurement",
+   "stats": {
+    "src": "pie_az000.png",
+    "box": [
+     713,
+     437,
+     105,
+     61
+    ],
+    "n_px": 6405,
+    "min": 0.0,
+    "mean": 3.27,
+    "max": 255.0,
+    "p50": 0.11,
+    "p95": 7.07,
+    "p99": 85.0,
+    "c1_breathing_min": 77.9874,
+    "c1_in_band": false,
+    "c4_max_over_min": Infinity,
+    "c4_ok": false
+   },
+   "blobs": {
+    "threshold_frac_of_peak": 0.6,
+    "n_blobs": 4,
+    "top2_px_area": [
+     14,
+     10
+    ],
+    "centroids_in_patch": [
+     [
+      66.1,
+      32.7
+     ],
+     [
+      72.6,
+      32.3
+     ]
+    ],
+    "centroid_separation_px": 6.5,
+    "centroids_same_row_within_6px": true
+   },
+   "crop": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az000_eyes_x8.png"
+  },
+  {
+   "az": 180,
+   "note": "NEGATIVE CONTROL - the camera is directly behind his head",
+   "stats": {
+    "src": "pie_az180.png",
+    "box": [
+     713,
+     437,
+     105,
+     61
+    ],
+    "n_px": 6405,
+    "min": 0.0,
+    "mean": 44.72,
+    "max": 94.33,
+    "p50": 57.66,
+    "p95": 76.99,
+    "p99": 83.18,
+    "c1_breathing_min": 2.1095,
+    "c1_in_band": false,
+    "c4_max_over_min": Infinity,
+    "c4_ok": false
+   },
+   "blobs": {
+    "threshold_frac_of_peak": 0.6,
+    "n_blobs": 3,
+    "top2_px_area": [
+     3543,
+     504
+    ],
+    "centroids_in_patch": [
+     [
+      56.7,
+      42.6
+     ],
+     [
+      37.8,
+      5.3
+     ]
+    ],
+    "centroid_separation_px": 41.8,
+    "centroids_same_row_within_6px": false
+   },
+   "crop": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az180_eyes_x8.png"
+  },
+  {
+   "az": 90,
+   "note": "his left profile",
+   "stats": {
+    "src": "pie_az090.png",
+    "box": [
+     713,
+     437,
+     105,
+     61
+    ],
+    "n_px": 6405,
+    "min": 0.0,
+    "mean": 23.43,
+    "max": 132.81,
+    "p50": 25.97,
+    "p95": 52.43,
+    "p99": 58.66,
+    "c1_breathing_min": 5.6685,
+    "c1_in_band": false,
+    "c4_max_over_min": Infinity,
+    "c4_ok": false
+   },
+   "blobs": {
+    "threshold_frac_of_peak": 0.6,
+    "n_blobs": 2,
+    "top2_px_area": [
+     5,
+     4
+    ],
+    "centroids_in_patch": [
+     [
+      54.6,
+      33.8
+     ],
+     [
+      55.5,
+      29.5
+     ]
+    ],
+    "centroid_separation_px": 4.4,
+    "centroids_same_row_within_6px": true
+   },
+   "crop": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az090_eyes_x8.png"
+  },
+  {
+   "az": 270,
+   "note": "his right profile - where the face pointed BEFORE the correction",
+   "stats": {
+    "src": "pie_az270.png",
+    "box": [
+     713,
+     437,
+     105,
+     61
+    ],
+    "n_px": 6405,
+    "min": 0.0,
+    "mean": 29.32,
+    "max": 134.04,
+    "p50": 16.35,
+    "p95": 68.29,
+    "p99": 69.59,
+    "c1_breathing_min": 4.5713,
+    "c1_in_band": false,
+    "c4_max_over_min": Infinity,
+    "c4_ok": false
+   },
+   "blobs": {
+    "threshold_frac_of_peak": 0.6,
+    "n_blobs": 1,
+    "top2_px_area": [
+     9
+    ],
+    "centroids_in_patch": [
+     [
+      44.1,
+      32.2
+     ]
+    ]
+   },
+   "crop": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az270_eyes_x8.png"
+  }
+ ]
+}

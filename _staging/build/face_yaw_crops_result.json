@@ -1,0 +1,103 @@
+{
+ "out_dir": "E:\\GNight\\Research\\evidence\\face_yaw_correction",
+ "crops": [
+  {
+   "out": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\e4_facehunt_az270_head_x8.png",
+   "src": "E:\\GNight\\Research\\evidence\\eyes_flicker_e4\\e4_facehunt_yaw+270.png",
+   "crop": [
+    700,
+    395,
+    150,
+    160
+   ],
+   "scale": 8,
+   "brightness_divisor": 1.0,
+   "purpose": "THE DISPUTED IMAGE. Was the bright grid eye slits or the dental arcade?",
+   "bytes": 82164
+  },
+  {
+   "out": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\e4_facehunt_az270_head_x8_bright2.png",
+   "src": "E:\\GNight\\Research\\evidence\\eyes_flicker_e4\\e4_facehunt_yaw+270.png",
+   "crop": [
+    700,
+    395,
+    150,
+    160
+   ],
+   "scale": 8,
+   "brightness_divisor": 2.0,
+   "purpose": "same crop, /2, to check whether anything is being clipped at the top end",
+   "bytes": 69443
+  },
+  {
+   "out": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az270_head_x6.png",
+   "src": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az270.png",
+   "crop": [
+    690,
+    380,
+    200,
+    180
+   ],
+   "scale": 6,
+   "brightness_divisor": 5.0,
+   "purpose": "PRE-CORRECTION, camera looking into the face. Two bright side-by-side spots?",
+   "bytes": 51325
+  },
+  {
+   "out": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az270_face_x8.png",
+   "src": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az270.png",
+   "crop": [
+    730,
+    420,
+    110,
+    110
+   ],
+   "scale": 8,
+   "brightness_divisor": 5.0,
+   "purpose": "PRE-CORRECTION, tight on the two bright spots.",
+   "bytes": 26514
+  },
+  {
+   "out": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az000_head_x6.png",
+   "src": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az000.png",
+   "crop": [
+    630,
+    350,
+    200,
+    210
+   ],
+   "scale": 6,
+   "brightness_divisor": 6.0,
+   "purpose": "POST-CORRECTION, camera looking into the face (his nose).",
+   "bytes": 40474
+  },
+  {
+   "out": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az000_face_x8.png",
+   "src": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az000.png",
+   "crop": [
+    660,
+    400,
+    120,
+    120
+   ],
+   "scale": 8,
+   "brightness_divisor": 6.0,
+   "purpose": "POST-CORRECTION, tight on the face region.",
+   "bytes": 19372
+  },
+  {
+   "out": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\e5_facehunt_az270_head_x6.png",
+   "src": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e5_facehunt_yaw+270.png",
+   "crop": [
+    690,
+    380,
+    200,
+    180
+   ],
+   "scale": 6,
+   "brightness_divisor": 5.0,
+   "purpose": "E5's az270 at the same crop, for the exposure comparison against e4.",
+   "bytes": 42380
+  }
+ ]
+}

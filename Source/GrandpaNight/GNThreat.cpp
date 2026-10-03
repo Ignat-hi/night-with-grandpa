@@ -575,48 +575,65 @@ static bool GNProjectMoveDestination(const AActor& Threat, const FVector& Desire
 }
 
 
-/** Yaw, in degrees, that lands the authored face on the actor's nose.
+/** Yaw that lands the authored face on the actor's nose.  MEASURED - do not re-derive.
  *
- *  MEASURED, do not re-derive. The 24-step emissive sweep in
- *  _staging/build/eyes_face_truth_g2_result.json walks a camera around a spawned
- *  BP_Threat at 15 deg steps and asks, at each step, whether the two brightest
- *  compact emissive blobs are symmetric and side by side. `eye_signature`
- *  returns PAIR_OF_COMPACT_BLOBS at actor-local az 105, 195, 210, 240, 255, 270,
- *  285, 300 - and the tightest signatures by every measure are at the RIGHT
- *  side: az 270 reads peak_ratio 1.016 / area_ratio 1.226 / 13.02 cm apart, az
- *  285 reads 1.054 / 1.072 / 12.65 cm. az 0 and az 345 read NOT_A_PAIR. So the
- *  face is frontal at roughly -90 actor-local, dead on his right.
+ *  THE MEASUREMENT, and it is an orientation measurement, not a position one.
+ *  _staging/build/face_azimuth_measure.py spawns a SkeletalMeshActor at IDENTITY transform
+ *  carrying GN_Grandpa, so whatever frame SkeletalMeshComponent.get_bone_transform returns IS the
+ *  rig frame and no frame assumption is needed.  It then reads each bone's ROTATION - its three
+ *  local axes - which is the quantity a yaw claim needs and which a bone-position list can never
+ *  supply, because a rotation about Z leaves a vertical spine vertical.
  *
- *  WHY A COMPONENT ROTATION IS THE CORRECT LAYER, and why this is not a re-import.
- *  A RelativeRotation on the mesh component turns mesh and skeleton rigidly
- *  together, so it can never split the face away from the spine - which is
- *  exactly the point: it is not a face-vs-skeleton offset, it is the WHOLE rig
- *  sitting 90 deg off the actor, and only a whole-body rotation can close that.
- *  _staging/blender/out/bone_rest_measurements.json confirms the rig is
- *  internally consistent rather than twisted - foot_L runs (0.1,-0.03,0.1) ->
- *  (0.1,-0.20,0.03), i.e. forward is -Y in Blender, with clavicle_L at +X and
- *  thigh_R at -X, which is a normal humanoid. A normal humanoid facing the wrong
- *  way is a placement error, and placement errors are what this line is for.
+ *  RESULT: the rig's face points at azimuth +90.000 deg in its own frame, from two independent
+ *  routes that agree to 0.000 deg.
+ *    ROUTE A  the Blender->UE map solved from 20 bone positions: the winner is a Y-MIRROR
+ *             (x,y) -> (x,-y) at psi=0 with mean residual 0.00000 cm over 20 bones and a
+ *             5.06e9x separation from the runner-up.  A rotation cannot fit this data at all -
+ *             psi=0 keeps X but cannot flip Y, psi=+/-90 sends X to -Y - which is why an earlier
+ *             rotation-only fit scattered across 306.87 deg and nearly read as a broken instrument.
+ *             Blender's forward is -Y (foot_L's toes, head (10,-3,10) -> tail (10,-20,3)), so under
+ *             that mirror -Y becomes +Y: +90.000 deg.
+ *    ROUTE B  the rig's own bone axes, from orientation alone.  Every one of the 24 bones runs
+ *             along its own local -Y (minimum purity 0.9999), and a design-tail route and a
+ *             measured-child route agree 19/19.  The four forward-bearing bones - foot_L, foot_R
+ *             (toes) and head, jaw (chin) - each read +90.000 deg, spread 0.000 deg.
+ *  CONTROLS: pelvis->head 63.00 cm and pelvis->jaw 78.50 cm both match Blender exactly (0.00 cm
+ *  delta), and both are rotation invariant, so they test the instrument rather than the idea.
  *
- *  AddLocalRotation COMPOSES rather than assigns, so this lands on top of
- *  whatever the component already carries and does not depend on resolving the
- *  authored yaw exactly. That matters because the brief's rival "-180" figure
- *  (Research/WAVE_BRIEF_2026-09-30.md:41) is a doc claim with no measurement and
- *  a corrected float64 scan never found -180 at all. A prior lane proposed 80,
- *  which lands at -10 - visibly off-nose. 90 is the value the measurement names.
+ *  WHY -90 AND NOT +90.  UE wants a character to face its own +X.  The rig faces +90, so the
+ *  component must turn it by -90: 90 + (-90) = 0, which is his nose.  This is also the textbook
+ *  Blender-import correction, for the same reason - a Blender character faces -Y and needs -90 of
+ *  yaw in UE - which is why the sign error here was so easy to make and so cheap to miss.
  *
- *  ONLY CALLED ONCE, from the constructor. It is not re-applied in BeginPlay,
- *  precisely because AddLocalRotation is not idempotent: a second call would
- *  compose another +90 and return the face to -90. BeginPlay only READS the
- *  value back and logs it (see below), which is what catches the one way this
- *  can still be lost - a Blueprint child writing the Mesh component's relative
- *  rotation in its construction script, which runs after this constructor and
- *  would silently discard the compensation.
+ *  WHY IT IS APPLIED IN BeginPlay AND ASSIGNED RATHER THAN COMPOSED.  Both facts are measured.
+ *  Spawning the two actors side by side on this build:
+ *      plain AGNThreat            CharacterMesh0 relative_rotation.yaw =  90.0
+ *      BP_Threat_C instance       CharacterMesh0 relative_rotation.yaw = 180.0
+ *  A Blueprint instance re-initialises its components from the Blueprint archetype AFTER the
+ *  native constructor has run, so a relative rotation written in the constructor is discarded on
+ *  BP_Threat - the one antagonist the game ever spawns.  The committed +90 therefore never reached
+ *  the shipping actor: it produced 90 on a bare C++ actor and left BP_Threat_C on its authored
+ *  180.  That is also why the pre-fix and post-fix face hunts are geometrically IDENTICAL at
+ *  az 090/180/270 and differ only in exposure.
+ *  BeginPlay runs after the construction script, so it is the first frame on which a write can
+ *  stick.  And it writes an ABSOLUTE yaw instead of AddLocalRotation, which makes a second
+ *  application a no-op rather than another +90 - the constructor's own comment reasoned that
+ *  AddLocalRotation is not idempotent and so must not be re-applied, which was correct about the
+ *  function and wrong about the fix: the problem was never the second call, it was that the first
+ *  call did not survive.
+ *
+ *  MEASURED BEFORE THIS CHANGE, on BP_Threat_C: rel_yaw 180.0, so the face rendered at
+ *  90 + 180 = 270 deg actor-local - 90 deg off his nose, on his right.  That is a defect, so the
+ *  compensation is KEPT and its sign and mechanism CORRECTED; it is not reverted.
  */
-static constexpr float GNFaceYawCompensationDeg = 90.0f;
+static constexpr float GNFaceYawCompensationDeg = -90.0f;
 
-/** Applies GNFaceYawCompensationDeg to the mesh. Safe to call with a null mesh. */
-static void GNApplyFaceYawCompensation(const AActor& Threat)
+/** Lands the mesh component's yaw on GNFaceYawCompensationDeg.  Safe with a null mesh.
+ *
+ *  ASSIGNS rather than composes, and keeps the authored pitch and roll.  Assignment is what makes
+ *  this safe to call from a path that can run more than once.
+ */
+static void GNApplyFaceYawCompensation(AActor& Threat)
 {
 	// Named ThreatMesh for the reason ApplyEndoskeletonCollision names it: a local
 	// called `Mesh` would be a C4458 shadow of ACharacter::Mesh.
@@ -630,7 +647,10 @@ static void GNApplyFaceYawCompensation(const AActor& Threat)
 		return;
 	}
 
-	ThreatMesh->AddLocalRotation(FRotator(0.0f, GNFaceYawCompensationDeg, 0.0f));
+	const FRotator Authored = ThreatMesh->GetRelativeRotation();
+	FRotator Corrected = Authored;
+	Corrected.Yaw = GNFaceYawCompensationDeg;
+	ThreatMesh->SetRelativeRotation(Corrected);
 }
 
 
@@ -642,13 +662,12 @@ AGNThreat::AGNThreat()
 
 	ApplyEndoskeletonCollision();
 
-	// GetMesh() is non-null here and does not need to be deferred: ACharacter's own
-	// constructor has already created the SkeletalMeshComponent by the time this
-	// body runs, and AddLocalRotation only writes RelativeRotation - it reads no
-	// asset and no SkinnedMesh, so a Blueprint that has not yet assigned
-	// GN_Grandpa is irrelevant. The one thing that CAN still overwrite this is a
-	// Blueprint construction script, which is why BeginPlay reads it back.
-	GNApplyFaceYawCompensation(*this);
+	// The face-yaw compensation is deliberately NOT applied here.  It used to be, and that was the
+	// defect: a Blueprint instance re-initialises its components from the Blueprint archetype after
+	// the native constructor runs, so this write was discarded on BP_Threat_C -- measured 180.0 on
+	// the Blueprint instance against 90.0 on a bare AGNThreat.  It is applied in BeginPlay instead,
+	// which is the first frame that runs after the construction script.  See
+	// GNFaceYawCompensationDeg above for the measurement and the receipt.
 
 	Perception = CreateDefaultSubobject<UAIPerceptionComponent>(TEXT("Perception"));
 	HearingConfig = CreateDefaultSubobject<UAISenseConfig_Hearing>(TEXT("HearingConfig"));
@@ -886,25 +905,23 @@ void AGNThreat::BeginPlay()
 			static_cast<int32>(ThreatMesh->GetCollisionResponseToChannel(ECC_PhysicsBody)));
 	}
 
-	// READ-ONLY. The face-yaw compensation is deliberately NOT re-applied here:
-	// AddLocalRotation composes, so a second call would add another +90 and put
-	// the face back at -90. This block only proves the constructor's call
-	// SURVIVED, because the one thing that can undo it is a Blueprint child
-	// (BP_Threat) writing the Mesh component's relative rotation in its
-	// construction script - which runs after the C++ constructor and would
-	// discard the compensation with no error anywhere.
+	// APPLY, then read back.  BeginPlay is the first point at which this write can survive: a
+	// Blueprint construction script on BP_Threat has already run by now, and that script (or the
+	// archetype) is what silently discarded the constructor's version.
 	//
-	// So `grep "\[GNLog\] threat face yaw"` in Saved/Logs is the receipt, and it
-	// reads the component back rather than echoing the constant. Expected line:
-	//   [GNLog] threat face yaw applied=1 rel_yaw=90.000
-	// A rel_yaw near 0 means a construction script clobbered it; near 180 means
-	// something composed the compensation twice.
-	if (const USkeletalMeshComponent* const FaceMesh = GetMesh())
+	// `grep "\[GNLog\] threat face yaw"` in Saved/Logs is the receipt, and it reads the component
+	// back rather than echoing the constant.  Expected line on a healthy spawn:
+	//   [GNLog] threat face yaw applied=1 rel_yaw=-90.000
+	// rel_yaw 180 means BP_Threat's authored 180 came back, i.e. something after BeginPlay
+	// re-applied the archetype; anything else means the yaw did not land.
+	if (USkeletalMeshComponent* const FaceMesh = GetMesh())
 	{
+		GNApplyFaceYawCompensation(*this);
+
 		const FRotator RelRot = FaceMesh->GetRelativeRotation();
 		const float RelYaw = RelRot.Yaw;
-		// Wrapped to [-180,180) before comparing, so a stored 450 is not read as
-		// a failure when it is the same rotation as 90.
+		// Wrapped to [-180,180) before comparing, so a stored 270 is not read as a failure
+		// when it is the same rotation as -90.
 		float WrappedYaw = FMath::Fmod(RelYaw + 180.0f, 360.0f);
 		if (WrappedYaw < 0.0f)
 		{
@@ -923,8 +940,8 @@ void AGNThreat::BeginPlay()
 		{
 			UE_LOG(LogGNLog, Warning,
 				TEXT("[GNLog] threat face yaw LOST: mesh rel_yaw=%.3f, expected %.1f. ")
-				TEXT("A Blueprint construction script on BP_Threat is overwriting the SkeletalMesh ")
-				TEXT("component's relative rotation - the face will render 90 deg off his nose."),
+				TEXT("Something after BeginPlay overwrote the SkeletalMesh component's relative ")
+				TEXT("rotation - the face will render 90 deg off his nose."),
 				RelYaw, GNFaceYawCompensationDeg);
 		}
 	}

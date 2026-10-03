@@ -1,0 +1,269 @@
+{
+ "mode": "REAL",
+ "level": "L_ParkNight",
+ "started_utc": "2026-10-03T16:15:00.906746Z",
+ "elapsed_s": 46.18,
+ "map_assert": {
+  "requested": "/Game/GrandpaNight/Maps/L_ParkNight",
+  "names": {
+   "editor_level_library": "L_ParkNight",
+   "unreal_editor_subsystem": "L_ParkNight"
+  },
+  "assert_ok": true
+ },
+ "pie_reference": {
+  "source": "E:\\GNight\\_staging\\build\\face_yaw_pie_probe_result.json",
+  "threat": {
+   "actor": "BP_Threat_C_0",
+   "class": "BP_Threat_C",
+   "mesh_path": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+   "actor_loc": [
+    -2500.0,
+    1500.0,
+    116.0
+   ],
+   "component": "CharacterMesh0",
+   "relative_rotation_pyr": [
+    -0.0,
+    -90.0,
+    -0.0
+   ],
+   "rel_yaw": -90.0,
+   "head_world": [
+    -2495.76,
+    1504.24,
+    178.00000013942054
+   ],
+   "jaw_world": [
+    -2495.62,
+    1504.38,
+    193.50000118598112
+   ]
+  },
+  "rel_yaw": -90.0,
+  "face_azimuth_actor_deg": 0.0,
+  "verdict": "FACE IS ON HIS NOSE at runtime: the product's BeginPlay correction lands and rel_yaw reads -90.0.",
+  "log_scan": {
+   "copied": true,
+   "path": "E:\\GNight\\_staging\\build\\_face_yaw_pie_logcopy.txt",
+   "hits": 1,
+   "lines": [
+    "[2026.10.03-15.23.39:134][  2]LogGNLog: [GNLog] threat face yaw applied=1 rel_yaw=-90.000"
+   ]
+  },
+  "note": "measured in PIE, where the GameMode spawns the antagonist and BeginPlay runs"
+ },
+ "proxy": {
+  "actor": "BP_Threat_C_1",
+  "loc": [
+   -2500.0,
+   1500.0,
+   116.0
+  ],
+  "yaw": 45.0,
+  "component": "CharacterMesh0",
+  "mesh": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+  "authored_rel_yaw_in_editor_world": 180.0,
+  "head_world_at_authored": [
+   -2495.76,
+   1495.76,
+   178.0
+  ],
+  "head_offset_from_actor_at_authored_cm": [
+   4.24,
+   -4.24
+  ],
+  "rig_face_azimuth_deg": 90.0,
+  "authored_face_azimuth_actor_deg": 270.0,
+  "corrected_face_azimuth_actor_deg": 0.0
+ },
+ "passes": {
+  "asauthored": {
+   "rel_yaw": 180.0,
+   "face_azimuth_actor_deg": -90.0,
+   "note": "the state the e4/e5 frames show",
+   "light_cd": 6000.0,
+   "light_offset_cm": 100.0,
+   "frames": [
+    {
+     "az": 0.0,
+     "camera_world": [
+      -2389.7,
+      1601.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az000.png",
+     "bytes": 1456434
+    },
+    {
+     "az": 45.0,
+     "camera_world": [
+      -2495.8,
+      1645.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az045.png",
+     "bytes": 1725116
+    },
+    {
+     "az": 90.0,
+     "camera_world": [
+      -2601.8,
+      1601.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az090.png",
+     "bytes": 1803257
+    },
+    {
+     "az": 135.0,
+     "camera_world": [
+      -2645.8,
+      1495.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az135.png",
+     "bytes": 1986864
+    },
+    {
+     "az": 180.0,
+     "camera_world": [
+      -2601.8,
+      1389.7,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az180.png",
+     "bytes": 2077162
+    },
+    {
+     "az": 225.0,
+     "camera_world": [
+      -2495.8,
+      1345.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az225.png",
+     "bytes": 1926244
+    },
+    {
+     "az": 270.0,
+     "camera_world": [
+      -2389.7,
+      1389.7,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az270.png",
+     "bytes": 1605710
+    },
+    {
+     "az": 315.0,
+     "camera_world": [
+      -2345.8,
+      1495.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az315.png",
+     "bytes": 1458654
+    }
+   ]
+  },
+  "corrected": {
+   "rel_yaw": -90.0,
+   "face_azimuth_actor_deg": 0.0,
+   "note": "the PIE-measured runtime state",
+   "light_cd": 6000.0,
+   "light_offset_cm": 100.0,
+   "frames": [
+    {
+     "az": 0.0,
+     "camera_world": [
+      -2389.7,
+      1601.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az000.png",
+     "bytes": 1568732
+    },
+    {
+     "az": 45.0,
+     "camera_world": [
+      -2495.8,
+      1645.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az045.png",
+     "bytes": 1732017
+    },
+    {
+     "az": 90.0,
+     "camera_world": [
+      -2601.8,
+      1601.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az090.png",
+     "bytes": 1803596
+    },
+    {
+     "az": 135.0,
+     "camera_world": [
+      -2645.8,
+      1495.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az135.png",
+     "bytes": 1986261
+    },
+    {
+     "az": 180.0,
+     "camera_world": [
+      -2601.8,
+      1389.7,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az180.png",
+     "bytes": 2079620
+    },
+    {
+     "az": 225.0,
+     "camera_world": [
+      -2495.8,
+      1345.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az225.png",
+     "bytes": 1927358
+    },
+    {
+     "az": 270.0,
+     "camera_world": [
+      -2389.7,
+      1389.7,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az270.png",
+     "bytes": 1606738
+    },
+    {
+     "az": 315.0,
+     "camera_world": [
+      -2345.8,
+      1495.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az315.png",
+     "bytes": 1461733
+    }
+   ]
+  }
+ },
+ "warnings": [],
+ "failures": [],
+ "setter_probe": {
+  "set_relative_rotation": true,
+  "set_world_rotation": true,
+  "update_component_to_world": false,
+  "mark_render_transform_dirty": false,
+  "recreate_physics_state": false
+ }
+}

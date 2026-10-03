@@ -1,0 +1,136 @@
+{
+ "mode": "REAL",
+ "level": "L_ParkNight",
+ "started_utc": "2026-10-03T16:37:06.154262Z",
+ "elapsed_s": 25.76,
+ "map_assert": {
+  "requested": "/Game/GrandpaNight/Maps/L_ParkNight",
+  "names": {
+   "editor_level_library": "L_ParkNight",
+   "unreal_editor_subsystem": "L_ParkNight"
+  },
+  "assert_ok": true
+ },
+ "pie": {
+  "entry_point": "editor_play_simulate",
+  "started": true
+ },
+ "threat": {
+  "actor": "BP_Threat_C_0",
+  "class": "BP_Threat_C",
+  "mesh_path": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+  "world": "L_ParkNight",
+  "actor_loc": [
+   -2500.0,
+   1500.0,
+   116.0
+  ],
+  "actor_yaw": 45.0,
+  "relative_rotation_pyr": [
+   -0.0,
+   -90.0,
+   -0.0
+  ],
+  "rel_yaw": -90.0,
+  "head_world": [
+   -2495.76,
+   1504.24,
+   178.0
+  ],
+  "jaw_world": [
+   -2495.62,
+   1504.38,
+   193.5
+  ]
+ },
+ "rel_yaw": -90.0,
+ "face_azimuth_actor_deg": 0.0,
+ "frames": [
+  {
+   "az": 0.0,
+   "camera_world": [
+    -2389.7,
+    1610.3,
+    194.0
+   ],
+   "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az000.png",
+   "bytes": 1008453
+  },
+  {
+   "az": 45.0,
+   "camera_world": [
+    -2495.8,
+    1654.2,
+    194.0
+   ],
+   "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az045.png",
+   "bytes": 1172929
+  },
+  {
+   "az": 90.0,
+   "camera_world": [
+    -2601.8,
+    1610.3,
+    194.0
+   ],
+   "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az090.png",
+   "bytes": 1256148
+  },
+  {
+   "az": 135.0,
+   "camera_world": [
+    -2645.8,
+    1504.2,
+    194.0
+   ],
+   "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az135.png",
+   "bytes": 1504927
+  },
+  {
+   "az": 180.0,
+   "camera_world": [
+    -2601.8,
+    1398.2,
+    194.0
+   ],
+   "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az180.png",
+   "bytes": 1657602
+  },
+  {
+   "az": 225.0,
+   "camera_world": [
+    -2495.8,
+    1354.2,
+    194.0
+   ],
+   "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az225.png",
+   "bytes": 1626822
+  },
+  {
+   "az": 270.0,
+   "camera_world": [
+    -2389.7,
+    1398.2,
+    194.0
+   ],
+   "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az270.png",
+   "bytes": 1312972
+  },
+  {
+   "az": 315.0,
+   "camera_world": [
+    -2345.8,
+    1504.2,
+    194.0
+   ],
+   "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az315.png",
+   "bytes": 1202541
+  }
+ ],
+ "predicted_face_azimuth_deg": 0.0,
+ "warnings": [
+  "could not spawn a PointLight; a dark view will NOT mean 'no face'"
+ ],
+ "failures": [],
+ "keep_python_script_alive": "EditorPythonScripting"
+}
