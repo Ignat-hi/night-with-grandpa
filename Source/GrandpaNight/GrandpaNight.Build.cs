@@ -86,7 +86,28 @@ public class GrandpaNight : ModuleRules
   // Engine's own private list, so a test that names the symbol needs it named
   // here. Without this the failure is at LINK with an unresolved
   // CompressImageArray, not at compile, so a header-only check cannot find it.
-  "ImageCore"
+  "ImageCore",
+  // Outcome #9, Chaos Cloth (GNClothCollectionAuthor.* + Tests/GNClothAssetTests.cpp).
+  // Module names read out of the plugin's own ModuleRules files, not assumed:
+  //   "ChaosClothAsset"        Engine/Plugins/ChaosClothAsset/Source/ChaosClothAsset/ChaosClothAsset.Build.cs:5
+  //     owns CollectionClothFacade.h, CollectionClothFabricFacade.h,
+  //     CollectionClothSimPatternFacade.h and EClothCollectionExtendedSchemas.
+  //   "ChaosClothAssetEngine"  Engine/Plugins/ChaosClothAsset/Source/ChaosClothAssetEngine/
+  //     owns ClothAsset.h and ClothComponent.h. NOTE the two are SEPARATE modules sharing
+  //     one include prefix -- the headers are at <Module>/Public/ChaosClothAsset/*.h -- so
+  //     naming only one of them resolves the include and then fails at LINK.
+  //   "Chaos"                  FManagedArrayCollection, the value UChaosClothAsset::
+  //     SetClothCollections takes (ClothAsset.h:103), is CHAOS_API
+  //     (ManagedArrayCollection.h:63) and lives in Runtime/Experimental/Chaos. ChaosClothAsset
+  //     itself does NOT name it (ChaosClothAsset.Build.cs:11-21 lists Core, CoreUObject,
+  //     GeometryCore, MeshConversion, ClothingSystemRuntimeCommon, RenderCore), so it does
+  //     NOT arrive transitively and this is a hard LINK dependency, not a belt-and-braces one.
+  //   "UnrealEd"               UPackage::SavePackage / FAssetToolsModule, used by the author
+  //     to write CA_GN_Cloak. Editor-only, which is correct: the author is an editor tool.
+  "Chaos",
+  "ChaosClothAsset",
+  "ChaosClothAssetEngine",
+  "UnrealEd"
   });
     }
 }
