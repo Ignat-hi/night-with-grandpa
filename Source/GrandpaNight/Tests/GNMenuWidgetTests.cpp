@@ -799,7 +799,20 @@ bool FGNMenuSettingsBackRowNavigatesInsteadOfCycling::RunTest(const FString& Par
 	// With a real model the page is every setting the model knows plus Back. The
 	// count is read from the model, not written down, so a setting added to
 	// UGNMenuSystem cannot make this test fail for the wrong reason.
-	const int32 ExpectedRows = 1
+	//
+	// ? AND NonModelRows IS 2, NOT 1. The comment above is unchanged and still
+	// true of everything it names; what moved is how many rows are NOT settings.
+	// The HDR nits calibration row was added ahead of Back (GNMenuWidget.cpp,
+	// RebuildRows) because outcome #8 was unreachable from a player until a row
+	// dispatched EGNMenuAction::NitsCalibration existed - the subsystem's
+	// CalibrationWidgetClass is UPROPERTY(Transient), so the screen refused with
+	// "no-widget-class" and no menu row could ever reach it.
+	//
+	// Order matters to the two assertions below and is why this is a count and
+	// not a set: Back is still LAST (the calibration row goes before it), which
+	// is what lets a player leave the settings page.
+	const int32 NonModelRows = 2;   // NitsCalibration, then Back.
+	const int32 ExpectedRows = NonModelRows
 		+ Menu->GetDiscreteSettingRows().Num()
 		+ Menu->GetScalarSettingRows().Num();
 	if (!TestEqual(FString::Printf(TEXT("the settings page enumerates every model row (%d expected)"),

@@ -8,6 +8,7 @@
 #include "GNMenuPlayerController.h"
 #include "GNMenuSystem.h"
 #include "GNMenuWidget.h"
+#include "GNNitCalibration.h"
 #include "GNThreat.h"
 #include "GNShotDirector.h"
 #include "GNCutsceneEndpoint.h"
@@ -364,6 +365,19 @@ UUserWidget* AGrandpaNightGameMode::PresentMainMenu()
 	// see the note on UGNMenuSystem::SetNightAlreadyStarted, and the loop that
 	// this flag exists to prevent.
 	Menu->SetNightAlreadyStarted(true);
+
+	// The calibration screen's class is a UPROPERTY(Transient) on the subsystem
+	// (GNMenuSystem.h:806-807), so no asset can name it and it is null in every
+	// shipping configuration - which made OpenNitsCalibration refuse at
+	// GNMenuSystem.cpp:734-738 with "no-widget-class" and left outcome #8
+	// unreachable from a player. This is its only caller. Set here rather than in
+	// a subsystem constructor because the subsystem outlives any one front end,
+	// and this is the one place the game knows it is about to show a menu.
+	//
+	// The C++ class, not a Widget Blueprint: no WBP subclass exists anywhere under
+	// Content/, so StaticClass() is the whole class list - the same reasoning as
+	// the CreateWidget<UGNMenuWidget> below.
+	Menu->SetCalibrationWidgetClass(UGNNitCalibrationWidget::StaticClass());
 
 	Menu->OpenMainMenu();
 

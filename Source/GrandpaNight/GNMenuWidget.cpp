@@ -1783,13 +1783,31 @@ void UGNMenuWidget::RebuildRows()
 			{
 				AddDiscreteRow(Kind);
 			}
-			for (const EGNScalarKind Kind : Menu->GetScalarSettingRows())
-			{
-				AddScalarRow(Kind);
-			}
+		for (const EGNScalarKind Kind : Menu->GetScalarSettingRows())
+		{
+			AddScalarRow(Kind);
 		}
-		AddRow(EGNMenuAction::Back, EGNMenuRowBand::Secondary);
-		break;
+
+		// The HDR nits calibration, and it belongs HERE rather than on the front
+		// end: it is a once-per-machine display adjustment, not a way into the
+		// game, and UGNMenuSystem::OpenNitsCalibration's own comment (GNMenuSystem.cpp
+		// :771-773) already assumes it is reached "under the settings screen".
+		//
+		// Inside the guard, not beside it, and that is load-bearing rather than
+		// tidy: with no subsystem the model cannot be enumerated and the page is
+		// exactly one row, which is the row that lets the player leave. A
+		// calibration row added outside the guard would leave a no-subsystem page
+		// with two rows and a test that exists precisely because that page shipped.
+		//
+		// Before Back, so Back stays last. The scroll box handles the height; see
+		// the render test's ContentHeightFitsTheFrame.
+		//
+		// Banded Secondary explicitly, like Back below and for the same reason
+		// BandsForPage gives this page one band: nothing here ends anything.
+		AddRow(EGNMenuAction::NitsCalibration, EGNMenuRowBand::Secondary);
+	}
+	AddRow(EGNMenuAction::Back, EGNMenuRowBand::Secondary);
+	break;
 	}
 
 
