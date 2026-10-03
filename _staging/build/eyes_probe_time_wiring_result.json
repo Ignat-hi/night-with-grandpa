@@ -1,0 +1,269 @@
+{
+ "started_utc": "2026-10-03T21:47:27Z",
+ "material": "/Game/GN_Character/GN_Face",
+ "mode": "READ-ONLY -- no expression is written",
+ "errors": [],
+ "loader": "unreal.load_asset",
+ "n_expressions": 21,
+ "census": {
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTextureSample_0": {
+   "class": "MaterialExpressionTextureSample",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_0": {
+   "class": "MaterialExpressionTime",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_0": {
+   "class": "MaterialExpressionMultiply",
+   "const_b": 1.3819999694824219,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionSine_0": {
+   "class": "MaterialExpressionSine",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_1": {
+   "class": "MaterialExpressionMultiply",
+   "const_b": 0.41999998688697815,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionAdd_0": {
+   "class": "MaterialExpressionAdd",
+   "const_b": 1.0,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_1": {
+   "class": "MaterialExpressionTime",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_2": {
+   "class": "MaterialExpressionMultiply",
+   "const_b": 45.869998931884766,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionSine_1": {
+   "class": "MaterialExpressionSine",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_3": {
+   "class": "MaterialExpressionMultiply",
+   "const_b": 0.029999999329447746,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionAdd_1": {
+   "class": "MaterialExpressionAdd",
+   "const_b": 1.0,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionClamp_0": {
+   "class": "MaterialExpressionClamp",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTextureSample_1": {
+   "class": "MaterialExpressionTextureSample",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionScalarParameter_0": {
+   "class": "MaterialExpressionScalarParameter",
+   "default_value": 0.800000011920929,
+   "parameter_name": "EyeEmissive",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_4": {
+   "class": "MaterialExpressionMultiply",
+   "const_b": 1.0,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_5": {
+   "class": "MaterialExpressionMultiply",
+   "const_b": 1.0,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionConstant_0": {
+   "class": "MaterialExpressionConstant",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionConstant_1": {
+   "class": "MaterialExpressionConstant",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionLinearInterpolate_0": {
+   "class": "MaterialExpressionLinearInterpolate",
+   "const_b": 1.0,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionScalarParameter_1": {
+   "class": "MaterialExpressionScalarParameter",
+   "default_value": 0.550000011920929,
+   "parameter_name": "FlickerMin",
+   "desc": "E4 breath window FlickerMin (wired to the emissive Clamp)"
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionScalarParameter_2": {
+   "class": "MaterialExpressionScalarParameter",
+   "default_value": 1.4500000476837158,
+   "parameter_name": "FlickerMax",
+   "desc": "E4 breath window FlickerMax (wired to the emissive Clamp)"
+  }
+ },
+ "time_nodes": [
+  {
+   "key": "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_0",
+   "class": "MaterialExpressionTime",
+   "desc": ""
+  },
+  {
+   "key": "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_1",
+   "class": "MaterialExpressionTime",
+   "desc": ""
+  }
+ ],
+ "breath_multiply_nodes": [
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_0"
+ ],
+ "micro_multiply_nodes": [
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_2"
+ ],
+ "reach_counts": {
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTextureSample_0": 1,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_0": 1,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_0": 2,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionSine_0": 3,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_1": 4,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionAdd_0": 5,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_1": 1,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_2": 2,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionSine_1": 3,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_3": 4,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionAdd_1": 10,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionClamp_0": 13,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTextureSample_1": 1,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionScalarParameter_0": 1,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_4": 3,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_5": 17,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionConstant_0": 1,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionConstant_1": 1,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionLinearInterpolate_0": 4,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionScalarParameter_1": 1,
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionScalarParameter_2": 1
+ },
+ "time_reach": {
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_0": [
+   "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_0"
+  ],
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_1": [
+   "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_1"
+  ]
+ },
+ "time_feeds_breath_multiply": {
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_0": [],
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_1": []
+ },
+ "time_feeds_micro_multiply": {
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_0": [],
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_1": []
+ },
+ "breath_children": {
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_0": [
+   {
+    "child_class": "MaterialExpressionTime",
+    "child": "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_0"
+   }
+  ]
+ },
+ "expressions_reaching_time": {
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_0": [
+   "MaterialExpressionTime"
+  ],
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_0": [
+   "MaterialExpressionTime"
+  ],
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionSine_0": [
+   "MaterialExpressionTime"
+  ],
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_1": [
+   "MaterialExpressionTime"
+  ],
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionAdd_0": [
+   "MaterialExpressionTime"
+  ],
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_1": [
+   "MaterialExpressionTime"
+  ],
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_2": [
+   "MaterialExpressionTime"
+  ],
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionSine_1": [
+   "MaterialExpressionTime"
+  ],
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_3": [
+   "MaterialExpressionTime"
+  ],
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionAdd_1": [
+   "MaterialExpressionTime",
+   "MaterialExpressionTime"
+  ],
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionClamp_0": [
+   "MaterialExpressionTime",
+   "MaterialExpressionTime"
+  ],
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_5": [
+   "MaterialExpressionTime",
+   "MaterialExpressionTime"
+  ]
+ },
+ "scalars": {
+  "EyeEmissive": 0.800000011920929,
+  "FlickerMin": 0.550000011920929,
+  "FlickerMax": 1.4500000476837158
+ },
+ "verdict_time_is_orphan": false,
+ "verdict": "Time nodes ARE reachable downstream; the graph is wired.",
+ "done": true,
+ "exit": 0,
+ "transcript": [
+  "GN_Face: 21 expressions",
+  "Time nodes in the asset: 2",
+  "  /Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_0",
+  "  /Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_1",
+  "breath Multiply (const_b 1.382): 1   micro Multiply (const_b 45.87): 1",
+  "",
+  "-- DOES EACH TIME NODE FEED THE 1.382 MULTIPLY? --",
+  "  ['/Game/GN_Character/GN_Face', 'GN_Face:MaterialExpressionTime_0'] -> breath 1.382 multiply: NO  *** ORPHAN ***",
+  "  ['/Game/GN_Character/GN_Face', 'GN_Face:MaterialExpressionTime_1'] -> breath 1.382 multiply: NO  *** ORPHAN ***",
+  "-- DOES EACH TIME NODE FEED THE 45.87 MULTIPLY? --",
+  "  ['/Game/GN_Character/GN_Face', 'GN_Face:MaterialExpressionTime_0'] -> micro 45.87 multiply: NO  *** ORPHAN ***",
+  "  ['/Game/GN_Character/GN_Face', 'GN_Face:MaterialExpressionTime_1'] -> micro 45.87 multiply: NO  *** ORPHAN ***",
+  "",
+  "-- WHAT FEEDS THE 1.382 MULTIPLY (its child edges) --",
+  "  ['/Game/GN_Character/GN_Face', 'GN_Face:MaterialExpressionMultiply_0'] <- ['MaterialExpressionTime']",
+  "",
+  "-- WHICH EXPRESSIONS REACH A TIME NODE? --",
+  "  MaterialExpressionAdd GN_Face:MaterialExpressionAdd_0 reaches ['MaterialExpressionTime']",
+  "  MaterialExpressionAdd GN_Face:MaterialExpressionAdd_1 reaches ['MaterialExpressionTime', 'MaterialExpressionTime']",
+  "  MaterialExpressionClamp GN_Face:MaterialExpressionClamp_0 reaches ['MaterialExpressionTime', 'MaterialExpressionTime']",
+  "  MaterialExpressionMultiply GN_Face:MaterialExpressionMultiply_0 reaches ['MaterialExpressionTime']",
+  "  MaterialExpressionMultiply GN_Face:MaterialExpressionMultiply_1 reaches ['MaterialExpressionTime']",
+  "  MaterialExpressionMultiply GN_Face:MaterialExpressionMultiply_2 reaches ['MaterialExpressionTime']",
+  "  MaterialExpressionMultiply GN_Face:MaterialExpressionMultiply_3 reaches ['MaterialExpressionTime']",
+  "  MaterialExpressionMultiply GN_Face:MaterialExpressionMultiply_5 reaches ['MaterialExpressionTime', 'MaterialExpressionTime']",
+  "  MaterialExpressionSine GN_Face:MaterialExpressionSine_0 reaches ['MaterialExpressionTime']",
+  "  MaterialExpressionSine GN_Face:MaterialExpressionSine_1 reaches ['MaterialExpressionTime']",
+  "  MaterialExpressionTime GN_Face:MaterialExpressionTime_0 reaches ['MaterialExpressionTime']",
+  "  MaterialExpressionTime GN_Face:MaterialExpressionTime_1 reaches ['MaterialExpressionTime']",
+  "",
+  "scalar parameters: {\"EyeEmissive\": 0.800000011920929, \"FlickerMin\": 0.550000011920929, \"FlickerMax\": 1.4500000476837158}",
+  "",
+  "VERDICT: Time nodes ARE reachable downstream; the graph is wired."
+ ],
+ "elapsed_s": 0.0
+}
