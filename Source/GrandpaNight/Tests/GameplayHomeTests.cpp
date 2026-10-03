@@ -157,6 +157,21 @@ namespace GNHomeTestPrivate
 		return Found;
 	}
 
+	/** Comma-join, so a failed assertion names every offending entry. */
+	static FString JoinNames(const TArray<FString>& Names, const TCHAR* Separator)
+	{
+		FString Result;
+		for (int32 Index = 0; Index < Names.Num(); ++Index)
+		{
+			if (Index > 0)
+			{
+				Result += Separator;
+			}
+			Result += Names[Index];
+		}
+		return Result;
+	}
+
 	/**
 	 * ASCII substring search over a raw byte buffer.
 	 *
@@ -429,10 +444,36 @@ bool FGNHomeSceneAndLevelAgreeTest::RunTest(const FString& Parameters)
 {
 	using namespace GNHomeTestPrivate;
 
-	// The enum, written out rather than read through StaticEnum<T>().
-	// GrandpaNightGameMode.h:319-320 records that UEnum::GetValueAsString
-	// resolves StaticEnum<T>() and that it "does not link in this module", so
-	// calling it from a test would not compile. The literal list IS the pin.
+	// The four scene names, still written out - but no longer as the EVIDENCE for
+	// how many scene ids exist. The literal list is now only the set of names this
+	// test then looks for on disk.
+	//
+	// ⛔ WHAT THE CLAIM AT THE ASSERTION USED TO REST ON, AND WHY IT WAS WRONG.
+	// The old comment here read:
+	//
+	//   "GrandpaNightGameMode.h:319-320 records that UEnum::GetValueAsString
+	//   resolves StaticEnum<T>() and that it 'does not link in this module', so
+	//   calling it from a test would not compile. The literal list IS the pin."
+	//
+	// That justification is REFUTED, by two working call sites in this very
+	// module's test folder: GNAudioDirectorTests.cpp:876-877 already reads
+	// StaticEnum<EGNThreatAudioState>() and StaticEnum<EGNThreatState>(), and
+	// GNMenuWidgetTests.cpp:1425 reads StaticEnum<EGNMenuPage>(). All three
+	// enums are declared in headers of this module.
+	//
+	// The real cause of the C2280 that comment describes is written down in the
+	// module itself, at GNGameTypes.h:7-12: the `StaticEnum<T>()` specialisations
+	// are emitted by UHT only if GNGameTypes.generated.h is the LAST include, and
+	// calling it without that binds to the deleted fallback template. That is an
+	// include-ordering requirement, not a linkage prohibition - and
+	// GNGameTypes.generated.h IS last at GNGameTypes.h:12. So the enum reads
+	// fine and the assertion now reads it.
+	//
+	// The cost of trusting the comment: the assertion was
+	//     SceneNames.Num() == 4
+	// over a hand-typed array of four entries, so it was 4 == 4 forever. It
+	// named EGNSceneId in its message and never touched it. A fifth level added
+	// to the enum would have left it green while its message claimed otherwise.
 	const TArray<FString> SceneNames = {
 		TEXT("ParkNight"),
 		TEXT("FactoryNight"),
@@ -440,8 +481,69 @@ bool FGNHomeSceneAndLevelAgreeTest::RunTest(const FString& Parameters)
 		TEXT("HomeDawn"),
 	};
 
-	TestEqual(TEXT("EGNSceneId declares exactly four scene ids"),
-		SceneNames.Num(), 4);
+	// The LIVE count, from the reflected enum itself.
+	const UEnum* const SceneEnum = StaticEnum<EGNSceneId>();
+	if (!TestNotNull(TEXT("EGNSceneId is reflected, so StaticEnum<EGNSceneId>() resolves"),
+			SceneEnum))
+	{
+		return false;
+	}
+
+	// ⛔ Read the live count with the SENTINEL FILTERED, and the reason is measured,
+	// not theoretical: UHT appends a `_MAX` entry to every UENUM. The project's
+	// own record of that is GNLoadingScreen.cpp:701-703 ("the sentinel is the one
+	// entry holding the enum's maximum value, whether it was authored or
+	// generated") and GNCutsceneReceiver.cpp:147-155, where the unfiltered
+	// 23rd entry produced `cutscene voice id table MISMATCH derived=23
+	// expected=22` on a live PIE run. EGNSceneId has four authored values, so the
+	// reflected enum reports FIVE and an unfiltered count would fail against 4 for
+	// a reason that has nothing to do with the product.
+	//
+	// Deliberately NO string comparison of the enumerator names. GetValueAsString
+	// decides for itself whether to keep the enum-class prefix, and the engine
+	// source is not on this machine, so asserting on its exact output would be a
+	// guess dressed as a check. The comparison below is done in VALUES, which is
+	// unambiguous:
+	//
+	//   * count the real (non-sentinel) entries the REFLECTED enum has, via
+	//     NumEnums() / GetValueByIndex() / GetMaxEnumValue() - the exact calls at
+	//     GNLoadingScreen.cpp:709-713;
+	//   * resolve each hand-typed name back through GetValueByNameString, the
+	//     exact call at GNAudioDirectorTests.cpp:1027.
+	//
+	// Four distinct names resolving into an enum with exactly four real entries
+	// IS a bijection, so this catches a rename, a removal and an addition without
+	// ever depending on how a name is spelled back out.
+	const int64 SceneMaxValue = SceneEnum->GetMaxEnumValue();
+	int32 LiveRealEntries = 0;
+	for (int32 Index = 0; Index < SceneEnum->NumEnums(); ++Index)
+	{
+		if (SceneEnum->GetValueByIndex(Index) < SceneMaxValue)
+		{
+			++LiveRealEntries;
+		}
+	}
+
+	TestEqual(FString::Printf(TEXT("EGNSceneId declares exactly %d scene ids - read from StaticEnum "
+			"with the UHT _MAX sentinel filtered (%d real entries found), not from a hand-typed list"),
+			SceneNames.Num(), LiveRealEntries),
+		LiveRealEntries, SceneNames.Num());
+
+	// Every name this test goes on to look for on disk must be a real entry in
+	// the live enum. Without this the count above could pass while all four names
+	// were stale spellings of nothing.
+	TArray<FString> UnresolvedNames;
+	for (const FString& SceneName : SceneNames)
+	{
+		if (SceneEnum->GetValueByNameString(SceneName) == INDEX_NONE)
+		{
+			UnresolvedNames.Add(SceneName);
+		}
+	}
+	TestTrue(FString::Printf(
+			TEXT("every scene name this test looks for is a real EGNSceneId entry - unresolved: [%s]"),
+			*JoinNames(UnresolvedNames, TEXT(", "))),
+		UnresolvedNames.Num() == 0);
 
 	for (const FString& SceneName : SceneNames)
 	{
@@ -503,20 +605,139 @@ bool FGNHomeHasNoAuthoredBeatRowTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	if (GameModeCDO->ChaseBeatRules.Num() != 2)
+	// ⛔ The row count is read against the ENUM WINDOW SCANNED FROM THE REFLECTED
+	// ENUM, not a literal. This block used to be:
+	//
+	//     if (GameModeCDO->ChaseBeatRules.Num() != 2) { AddError(...); return false; }
+	//     TestEqual(TEXT("the chase beat table is exactly two rows, ..."),
+	//               GameModeCDO->ChaseBeatRules.Num(), 2);
+	//
+	// The first statement is a real check - it hard-fails and names the
+	// consequence. The second was pure arithmetic on the same value against the
+	// same typed 2 the `if` had just compared it to, so it could not fail and
+	// added nothing. It is replaced by the pattern GNChaseTests.cpp:351-353 uses
+	// for this exact array, with the surrounding sentinel assertion folded in from
+	// its :303-305.
+	//
+	// The window is SCANNED, and the reason is that the obvious repair is still a
+	// tautology. Writing it as `EGNChaseBeat::TowerClimb -
+	// EGNChaseBeat::YardSprint + 1` - the shape at GNChaseTests.cpp:297-298 -
+	// cannot track this enum, because naming the last enumerator means a beat
+	// added AFTER TowerClimb leaves that expression reading exactly what it read
+	// before. So both ends come off the reflected enum, and BOTH sentinels are
+	// filtered:
+	//
+	//   * None = 0, authored, and FindChaseBeatRule indexes rows with
+	//     `ordinal - 1` because of it - so it is not a beat.
+	//   * The UHT `_MAX` entry, which this project has already been bitten by:
+	//     GNLoadingScreen.cpp:701-703 ("the sentinel is the one entry holding the
+	//     enum's maximum value, whether it was authored or generated") and
+	//     GNCutsceneReceiver.cpp:147-155, where the unfiltered 23rd entry
+	//     produced `cutscene voice id table MISMATCH derived=23 expected=22` on a
+	//     live PIE run.
+	//
+	// Only UEnum members proven to compile in this build are called:
+	// NumEnums() / GetValueByIndex() / GetMaxEnumValue() are the exact calls at
+	// GNLoadingScreen.cpp:709-713.
+	const UEnum* const BeatEnum = StaticEnum<EGNChaseBeat>();
+	if (!TestNotNull(TEXT("EGNChaseBeat is reflected, so the real-beat window can be scanned from it "
+			"rather than typed"), BeatEnum))
 	{
-		AddError(FString::Printf(
-			TEXT("The beat table holds %d rows, not the two the constructor hard-codes at "
-				 "GrandpaNightGameMode.cpp:131. If a row was ADDED for L_HomeDawn this test "
-				 "must be rewritten to assert it and test 3's pacing budget recomputed, because "
-				 "a Home row changes the time left for Phase 4. If a row was REMOVED the product "
-				 "is broken: one of the two shipped beats is gone."),
-			GameModeCDO->ChaseBeatRules.Num()));
 		return false;
 	}
 
-	TestEqual(TEXT("the chase beat table is exactly two rows, hard-coded in the constructor"),
-		GameModeCDO->ChaseBeatRules.Num(), 2);
+	const int64 NoneValue = static_cast<int64>(EGNChaseBeat::None);
+	const int64 MaxSentinel = BeatEnum->GetMaxEnumValue();
+	int64 FirstRealBeat = MAX_int64;
+	int64 LastRealBeat = MIN_int64;
+	TArray<FString> RealBeatNames;
+	for (int32 Index = 0; Index < BeatEnum->NumEnums(); ++Index)
+	{
+		const int64 EntryValue = BeatEnum->GetValueByIndex(Index);
+		if (EntryValue <= NoneValue || EntryValue >= MaxSentinel)
+		{
+			continue;   // the authored None, or the UHT _MAX sentinel: neither is a beat
+		}
+		FirstRealBeat = FMath::Min(FirstRealBeat, EntryValue);
+		LastRealBeat = FMath::Max(LastRealBeat, EntryValue);
+		// GetNameStringByValue, NOT UEnum::GetValueAsString -- same reason and same
+		// failure as GameplayFactoryTests.cpp:979. GetValueAsString is
+		// template <typename EnumType> and static_asserts TIsEnum<EnumType> (Class.h:3364),
+		// so an int64 deduces EnumType=int64 and fires 'Should only call this with enum
+		// types'. The name still comes from the same UEnum that produced the value.
+		RealBeatNames.Add(BeatEnum->GetNameStringByValue(EntryValue));
+	}
+
+	TestTrue(TEXT("EGNChaseBeat has at least one real beat between the None sentinel and the UHT _MAX "
+			"sentinel, so the window below is a window and not an empty range"),
+		RealBeatNames.Num() > 0);
+
+	TestEqual(TEXT("EGNChaseBeat::None names no rule row - it is a SENTINEL, and FindChaseBeatRule "
+			"indexes rows with `ordinal - 1` precisely because of it [GrandpaNightGameMode.cpp:1321-1348]"),
+		GameModeCDO->FindChaseBeatRule(EGNChaseBeat::None),
+		static_cast<const FGNChaseBeatRule*>(nullptr));
+
+	// The consequence text the removed hard-fail carried is kept here, because a
+	// TestEqual failure is the only place a reader will now meet it: if a row was
+	// ADDED for L_HomeDawn, this test must be rewritten to assert it AND test 3's
+	// pacing budget recomputed, because a Home row changes the time left for
+	// Phase 4. If a row was REMOVED the product is broken - one of the two
+	// shipped beats is gone.
+	const int32 ExpectedRowCount = static_cast<int32>(LastRealBeat - FirstRealBeat + 1);
+	TestEqual(FString::Printf(
+			TEXT("the chase beat table holds one row per REAL beat - %d rows expected from the SCANNED "
+				 "window [%s] over values %lld..%lld, %d present. A row ADDED for L_HomeDawn means this "
+				 "test must be rewritten to assert it and test 3's pacing budget recomputed, because a "
+				 "Home row changes the time left for Phase 4. A row REMOVED means the product is broken "
+				 "- one of the two shipped beats is gone."),
+			ExpectedRowCount, *JoinNames(RealBeatNames, TEXT(", ")),
+			FirstRealBeat, LastRealBeat, GameModeCDO->ChaseBeatRules.Num()),
+		GameModeCDO->ChaseBeatRules.Num(), ExpectedRowCount);
+
+	// And every value in the scanned window must have its row, or the count above
+	// can pass while a beat is unreachable. This is the loop half of the same
+	// GNChaseTests pattern (its :355-363), and iterating the SCANNED range is the
+	// part that makes it track an added enumerator.
+	for (int64 BeatValue = FirstRealBeat; BeatValue <= LastRealBeat; ++BeatValue)
+	{
+		const EGNChaseBeat Beat = static_cast<EGNChaseBeat>(BeatValue);
+		TestNotNull(
+			*FString::Printf(TEXT("%s resolves to a rule row through the same accessor the runtime "
+				"uses - a null here means the beat can never be opened for this level"),
+				AGrandpaNightGameMode::GNChaseBeatName(Beat)),
+			GameModeCDO->FindChaseBeatRule(Beat));
+	}
+
+	// And every real beat must have its row, or the count above can pass while a
+	// beat is unreachable. This is the loop half of the same GNChaseTests pattern
+	// (its :355-363).
+	for (int32 BeatValue = FirstRealBeat; BeatValue <= LastRealBeat; ++BeatValue)
+	{
+		const EGNChaseBeat Beat = static_cast<EGNChaseBeat>(BeatValue);
+		TestNotNull(
+			*FString::Printf(TEXT("%s resolves to a rule row through the same accessor the runtime "
+				"uses - a null here means the beat can never be opened for this level"),
+				AGrandpaNightGameMode::GNChaseBeatName(Beat)),
+			GameModeCDO->FindChaseBeatRule(Beat));
+	}
+
+	// ⛔ BOUNDS GUARD, restored deliberately. The removed
+	// `if (... != 2) { AddError(...); return false; }` was not only an assertion:
+	// it was the ONLY thing stopping the three ChaseBeatRules[1] reads below (and
+	// the one in test 3) from going out of bounds on a SHRUNK table. TestEqual is
+	// non-fatal, so on its own it would let a one-row table sail past the count
+	// failure and then read past the end - a crash reported as a crash rather than
+	// as the row count it actually was. The count failure above is left in place
+	// AND the table is bounded here.
+	if (!TestTrue(FString::Printf(
+			TEXT("the beat table has at least 2 rows so the row-indexed assertions below are in "
+				 "bounds - it has %d. Indexing ChaseBeatRules[1] with a shorter table is an "
+				 "out-of-bounds read, not a failed assertion."),
+			GameModeCDO->ChaseBeatRules.Num()),
+		GameModeCDO->ChaseBeatRules.Num() >= 2))
+	{
+		return false;
+	}
 
 	// Both rows fire in the first half of the night. The largest trigger hour
 	// is 3.0, so nothing is authored for 4.0-6.0 - which is this level.

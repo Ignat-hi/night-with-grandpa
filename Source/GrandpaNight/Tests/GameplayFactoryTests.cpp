@@ -118,6 +118,21 @@ namespace GNGameplayFactoryTestPrivate
 	static constexpr EAutomationTestFlags GNGameplayFactoryTestFlags =
 		EAutomationTestFlags::EditorContext | EAutomationTestFlags::CommandletContext | EAutomationTestFlags::ProductFilter;
 
+	/** Comma-join, so a failed assertion names every offending entry. */
+	static FString JoinNames(const TArray<FString>& Names, const TCHAR* Separator)
+	{
+		FString Result;
+		for (int32 Index = 0; Index < Names.Num(); ++Index)
+		{
+			if (Index > 0)
+			{
+				Result += Separator;
+			}
+			Result += Names[Index];
+		}
+		return Result;
+	}
+
 	// =====================================================================
 	// L_FactoryNight's measured facts. Every constant below carries the
 	// instrument that produced it, and all of them were re-measured in the
@@ -902,10 +917,109 @@ bool FGNFactoryHostsNoChaseBeatTest::RunTest(const FString& Parameters)
 		"no-enumerator guard at GrandpaNightGameMode.cpp:1413-1420 is written against"),
 		static_cast<int32>(EGNChaseBeat::TowerClimb), 2);
 
-	TestEqual(TEXT("the beat table has exactly two rows, so there is no factory beat authored anywhere and none "
-		"can be reached by a level - a level cannot add an enumerator, because the enumerator lives in a header "
-		"three lanes are contending for"),
-		GameMode->ChaseBeatRules.Num(), 2);
+// ⛔ The row count is read against the ENUM WINDOW SCANNED FROM THE REFLECTED
+	// ENUM, not a literal and not a hand-named "last beat". It used to read:
+	//
+	//     TestEqual(TEXT("the beat table has exactly two rows, ..."),
+	//               GameMode->ChaseBeatRules.Num(), 2);
+	//
+	// whose comment claimed the table's contents "can only be reached by a level"
+	// because "a level cannot add an enumerator". That reasoning is sound and the
+	// assertion did not use it: the expected side was the same typed 2 as the
+	// enumerators asserted three lines above, so the row count agreed with itself
+	// and with nothing else.
+	//
+	// Note the trap in the obvious repair. Writing the window as
+	// `EGNChaseBeat::TowerClimb - EGNChaseBeat::YardSprint + 1` - which is the
+	// shape GNChaseTests.cpp:297-298 uses - is STILL a typed 2 here, because that
+	// test pins both enumerators to literals first. Naming the last enumerator
+	// cannot track the enum: a third real beat added after TowerClimb leaves
+	// `TowerClimb` meaning exactly what it meant before. So the window below is
+	// SCANNED, and the scan filters BOTH sentinels:
+	//
+	//   * None = 0, authored, and FindChaseBeatRule indexes rows with
+	//     `ordinal - 1` because of it - so it is not a beat.
+	//   * The UHT `_MAX` entry, which the project has already been bitten by:
+	//     GNLoadingScreen.cpp:701-703 ("the sentinel is the one entry holding the
+	//     enum's maximum value, whether it was authored or generated") and
+	//     GNCutsceneReceiver.cpp:147-155, where the unfiltered 23rd entry
+	//     produced `cutscene voice id table MISMATCH derived=23 expected=22` on a
+	//     live PIE run.
+	//
+	// Only UEnum members proven to compile in this build are called:
+	// NumEnums() / GetValueByIndex() / GetMaxEnumValue() are the exact calls at
+	// GNLoadingScreen.cpp:709-713.
+	//
+	// Net effect: add a third real beat to EGNChaseBeat and this fails naming the
+	// missing row - which is the thing that actually matters, because
+	// CheckChaseTriggers' no-enumerator guard
+	// [GrandpaNightGameMode.cpp:1413-1420] refuses any row outside the window, so
+	// an added enumerator without an added row is a beat that can never fire.
+	const UEnum* const BeatEnum = StaticEnum<EGNChaseBeat>();
+	if (!TestNotNull(TEXT("EGNChaseBeat is reflected, so the real-beat window can be scanned from it "
+			"rather than typed"), BeatEnum))
+	{
+		return false;
+	}
+
+	const int64 NoneValue = static_cast<int64>(EGNChaseBeat::None);
+	const int64 MaxSentinel = BeatEnum->GetMaxEnumValue();
+	int64 FirstRealBeat = MAX_int64;
+	int64 LastRealBeat = MIN_int64;
+	TArray<FString> RealBeatNames;
+	for (int32 Index = 0; Index < BeatEnum->NumEnums(); ++Index)
+	{
+		const int64 EntryValue = BeatEnum->GetValueByIndex(Index);
+		if (EntryValue <= NoneValue || EntryValue >= MaxSentinel)
+		{
+			continue;   // the authored None, or the UHT _MAX sentinel: neither is a beat
+		}
+		FirstRealBeat = FMath::Min(FirstRealBeat, EntryValue);
+		LastRealBeat = FMath::Max(LastRealBeat, EntryValue);
+		// GetNameStringByValue, NOT UEnum::GetValueAsString. The latter is
+		// `template <typename EnumType> FString GetValueAsString(EnumType)` and its
+		// only body is a static_assert(TIsEnum<EnumType>::Value) (Class.h:3364), so
+		// handing it the int64 this loop already holds cannot compile - it deduced
+		// EnumType=int64 and fired 'Should only call this with enum types'. The value
+		// is still resolved through the enum, which is the point: the NAME comes from
+		// the same UEnum that produced the value.
+		RealBeatNames.Add(BeatEnum->GetNameStringByValue(EntryValue));
+	}
+
+	TestTrue(TEXT("EGNChaseBeat has at least one real beat between the None sentinel and the UHT _MAX "
+			"sentinel, so the window below is a window and not an empty range"),
+		RealBeatNames.Num() > 0);
+
+	TestEqual(TEXT("EGNChaseBeat::None names no rule row - it is a SENTINEL, and FindChaseBeatRule "
+			"indexes rows with `ordinal - 1` precisely because of it"),
+		GameMode->FindChaseBeatRule(EGNChaseBeat::None),
+		static_cast<const FGNChaseBeatRule*>(nullptr));
+
+	const int32 ExpectedRowCount = static_cast<int32>(LastRealBeat - FirstRealBeat + 1);
+	TestEqual(FString::Printf(
+			TEXT("the beat table holds one row per REAL beat - %d rows expected from the SCANNED "
+				 "window [%s] over values %lld..%lld, %d present. A row whose enumerator sits outside "
+				 "that window is refused at runtime by the no-enumerator guard "
+				 "[GrandpaNightGameMode.cpp:1413-1420], so it is a row that can never fire and a "
+				 "factory beat that can never be reached. Widening the window is what a Phase-B patch "
+				 "has to do, and THIS is the assertion that will demand it."),
+			ExpectedRowCount, *JoinNames(RealBeatNames, TEXT(", ")),
+			FirstRealBeat, LastRealBeat, GameMode->ChaseBeatRules.Num()),
+		GameMode->ChaseBeatRules.Num(), ExpectedRowCount);
+
+	// The loop half of the GNChaseTests pattern (its :355-363): every value in the
+	// scanned window must have its row, so the count above cannot pass while a beat
+	// is unreachable. Iterating the SCANNED range rather than the two named beats is
+	// the part that makes this track an added enumerator.
+	for (int64 BeatValue = FirstRealBeat; BeatValue <= LastRealBeat; ++BeatValue)
+	{
+		const EGNChaseBeat Beat = static_cast<EGNChaseBeat>(BeatValue);
+		TestNotNull(
+			*FString::Printf(TEXT("%s resolves to a rule row through the same accessor the runtime "
+								 "uses - a null here means the beat can never be opened"),
+				AGrandpaNightGameMode::GNChaseBeatName(Beat)),
+			GameMode->FindChaseBeatRule(Beat));
+	}
 
 	// And the two rows are the two OTHER levels, by their own trigger hours and
 	// shapes. This is the claim the brief's premise rests on, so it is measured

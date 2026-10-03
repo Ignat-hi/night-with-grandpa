@@ -160,6 +160,137 @@ namespace GNAudioTestPrivate
 		return Result;
 	}
 
+	/** Entries of A that are absent from B. Order follows A, so a failure names
+	 *  the same clip in the same place on every run. */
+	TArray<FString> Difference(const TArray<FString>& A, const TArray<FString>& B)
+	{
+		TArray<FString> Only;
+		for (const FString& Name : A)
+		{
+			if (!B.Contains(Name))
+			{
+				Only.Add(Name);
+			}
+		}
+		return Only;
+	}
+
+	/**
+	 * Read the integer that follows Key in a log line, or Default if Key is
+	 * absent. Key must INCLUDE its own delimiter ("pool=" not "pool"), so a
+	 * missing key can never be satisfied by an unrelated number that happens to
+	 * sit near the key's stem.
+	 *
+	 * WHY THIS EXISTS. Several assertions in this file used to compare a
+	 * test-owned constant against a literal and therefore could not fail. The
+	 * director's private members that carry the real numbers - OneShots.Num(),
+	 * BedChannels.Num(), KnownClips.Num(), FootstepVariants - have no public
+	 * accessor and the test file may not add one, but the director PRINTS all of
+	 * them itself in one startup line (GNAudioDirector.cpp:425-436):
+	 *
+	 *   [GNLog] director up: registry=%d clips (generated=%d music=%d),
+	 *   footstep variants=%d over %d surfaces, one-shot pool=%d, beds=%d, ...
+	 *
+	 * Those are the values the running product allocated, read back through the
+	 * product's own output, so an assertion built on them breaks when the plan
+	 * moves instead of when a human edits a test constant. Default is only ever
+	 * returned when the key is genuinely absent, and every call site below turns
+	 * that into a failed assertion rather than a silent default.
+	 */
+	int32 ReadIntAfter(const FString& Line, const FString& Key, int32 Default)
+	{
+		// FString::Find RETURNS the index in UE 5.8. There is no
+		// Find(SubStr, int32& OutStartIndex, ...) overload left to fill - the
+		// surviving ones are Find(CharRangeType&&, SearchCase, SearchDir,
+		// StartPosition) -> int32 (UnrealString.h.inl:1069) and
+		// Find(const ElementType*, SearchCase, SearchDir, StartPosition) -> int32
+		// (:1093). Passing an int32 lvalue as the second argument is a C2665, and
+		// passing Key as an FString is excluded from the first overload by its own
+		// UE_REQUIRES, which rejects anything derived from UE_STRING_CLASS - hence
+		// the `*`.
+		int32 At = Line.Find(*Key, ESearchCase::CaseSensitive, ESearchDir::FromStart);
+		if (At == INDEX_NONE)
+		{
+			return Default;
+		}
+		At += Key.Len();
+		while (At < Line.Len() && (FChar::IsWhitespace(Line[At]) || Line[At] == TEXT('=')))
+		{
+			++At;
+		}
+		// An explicit index scan, not LeftWhile: FString has no LeftWhile, and the
+		// fix is NOT to invent one. Scans forward over digits and takes that span.
+		int32 DigitEnd = At;
+		while (DigitEnd < Line.Len() && FChar::IsDigit(Line[DigitEnd]))
+		{
+			++DigitEnd;
+		}
+		const FString Digits = Line.Mid(At, DigitEnd - At);
+		return Digits.IsEmpty() ? Default : FCString::Atoi(*Digits);
+	}
+
+	/**
+	 * The clip base name out of a `loaded <path>.wav: ...` line, or an empty
+	 * string. The line is emitted by LoadClip with Clip->bLooped already copied
+	 * from the PRIVATE registry entry (GNAudioDirector.cpp:1922 and the format
+	 * string at :1963-1965), so a `(looped)` suffix on this line IS the live
+	 * registry's verdict on that clip - which is how a test that cannot reach
+	 * KnownClips still reads what it says.
+	 */
+	FString LoadedClipBaseName(const FString& Line)
+	{
+		// THIS FUNCTION WAS A LANDMINE THAT COMPILED, and that is the whole note.
+		//
+		// It used to read:
+		//     int32 StartAt = INDEX_NONE;
+		//     if (!Line.Find(TEXT("loaded "), StartAt, ESearchCase::CaseSensitive,
+		//                     ESearchDir::FromStart))
+		//
+		// which is wrong twice over and still type-checks. UE 5.8's surviving
+		// FString::Find overloads are Find(SubStr, SearchCase, SearchDir,
+		// StartPosition) -> int32 (UnrealString.h.inl:1069, :1093, :1116) plus
+		// Find(const ElementType* SubStr, int32 InSubStrLen, SearchCase, SearchDir,
+		// StartPosition) -> int32 (:1140). Passing StartAt as the SECOND argument
+		// therefore binds it to InSubStrLen, not to an out-parameter - so
+		// StartAt's initialiser INDEX_NONE was handed to the engine as a LENGTH,
+		// and String.cpp.inl:466 check(SubStrLen >= 0) killed the process with
+		// "Assertion failed: SubStrLen >= 0 / Invalid SubStrLen: -1".
+		//
+		// It crashed the whole editor on the FIRST test of the run
+		// (GrandpaNight.Audio.ClipInventory), which is why one run reported
+		// "found 184, Test Completed 0" - 184 tests selected, zero verdicts,
+		// because the process died before it could record one.
+		//
+		// Second bug, independent: Find returns an INDEX, not a bool, so `!Find(...)`
+		// is true when the match is at index 0 and false when nothing matched at
+		// all. The old guard was exactly inverted.
+		static const FString LoadedMarker = TEXT("loaded ");
+		const int32 MarkerAt = Line.Find(LoadedMarker, ESearchCase::CaseSensitive, ESearchDir::FromStart);
+		if (MarkerAt == INDEX_NONE)
+		{
+			return FString();
+		}
+		const int32 StartAt = MarkerAt + LoadedMarker.Len();
+
+		static const FString ExtMarker = TEXT(".wav:");
+		const int32 ExtAt = Line.Find(ExtMarker, ESearchCase::CaseSensitive, ESearchDir::FromStart, StartAt);
+		if (ExtAt == INDEX_NONE)
+		{
+			return FString();
+		}
+
+		// Walk back over the directory part to the last separator, so the result
+		// is the bare base name regardless of whether WavPath came back absolute
+		// or project-relative.
+		FString Full = Line.Mid(StartAt, ExtAt - StartAt);
+		int32 SepAt = INDEX_NONE;
+		if (Full.FindLastChar(TEXT('/'), SepAt) || Full.FindLastChar(TEXT('\\'), SepAt))
+		{
+			Full.RightChopInline(SepAt + 1);
+		}
+		return Full;
+	}
+
 	inline FString ProjectRelativeDir(const TCHAR* Relative)
 	{
 		// Same two-step the director uses at GNAudioDirector.cpp:1065
@@ -440,10 +571,20 @@ namespace GNAudioTestPrivate
 	}
 
 	/**
-	 * The 6 variant ids BuildFootstepTable constructs for a surface, built the
-	 * same way the director builds them (GNAudioDirector.cpp:664-667:
-	 * "%s_%02d" over 1..6) but from the test's own prefix, so the assertion is
+	 * The variant ids BuildFootstepTable constructs for a surface, built the
+	 * same way the director builds them (GNAudioDirector.cpp:841-864, now read
+	 * in this session: the live `BuildFootstepTable` is at :841 and formats
+	 * "%s_%02d" at :861) but from the test's own prefix, so the assertion is
 	 * about the SHAPE the director must produce and not a copy of its output.
+	 *
+	 * The `1..6` below is a MIRROR of the product's own loop bound
+	 * (GNAudioDirector.cpp:859) and is NOT evidence on its own: comparing this
+	 * function's .Num() against a literal counted the mirror twice. The mirror's
+	 * count is therefore checked against the registry on disk in
+	 * FGNAudioSurfaceVariantTest, and the director's own total is read back off
+	 * its startup line there. If the product's bound moves, those fail and name
+	 * the drift; this function is deliberately left as the literal mirror so the
+	 * failure is a disagreement between two named things rather than a tautology.
 	 */
 	TArray<FName> ExpectedVariantIds(const FGNExpectedFootsteps& Entry)
 	{
@@ -1191,15 +1332,88 @@ bool FGNAudioSurfaceVariantTest::RunTest(const FString& Parameters)
 	// BuildFootstepTable constructs ids by string formatting
 	// (GNAudioDirector.cpp:646-669) and never consults KnownClips, so a renamed
 	// file would leave the table pointing at nothing. This part needs no world.
+	//
+	// The COUNT comes from the registry the director actually resolves against -
+	// the .wav files in Audio/Generated, via the same ClipFilePath the runtime
+	// uses - and NOT from a literal. It used to read
+	//
+	//     TestEqual(..., "%s has 6 variants", VariantIds.Num(), 6)
+	//
+	// which could not fail: ExpectedVariantIds loops `Variant = 1; Variant <= 6`
+	// over a TEST-LOCAL bound (GNAudioTestPrivate::ExpectedVariantIds), so the
+	// left side was 6 by construction and the right side was the same 6 typed a
+	// second time. It stayed green through a real renumbering of the footstep
+	// library. The set-equality assertion below is the stronger claim anyway -
+	// a count alone cannot see a variant renamed out of the 01..06 window while
+	// another was added inside it, and a gap in that window is exactly how a
+	// surface ends up with a dead index the draw can still select.
+	const TArray<FString> RegistryNames = ListWavBaseNames(GeneratedDir());
 	for (const FGNExpectedFootsteps& Entry : GExpectedFootsteps)
 	{
 		const TArray<FName> VariantIds = ExpectedVariantIds(Entry);
-		TestEqual(FString::Printf(TEXT("%s has 6 variants"), Entry.Prefix), VariantIds.Num(), 6);
+
+		TArray<FString> RegistryVariants;
+		for (const FString& Name : RegistryNames)
+		{
+			// "%s_", NOT "Footstep_%s_". Entry.Prefix is ALREADY the full stem
+			// "Footstep_WetConcrete" (see GExpectedFootsteps, :550-555), which is
+			// what ExpectedVariantIds relies on at :594 when it formats
+			// "%s_%02d". Prepending "Footstep_" a second time built the filter
+			// "Footstep_Footstep_WetConcrete_", which matches no file on disk, so
+			// RegistryVariants was ALWAYS empty and the test reported
+			//   table 6, registry 0
+			//   missing: Footstep_WetConcrete_01, ..., Footstep_WetConcrete_06
+			// on every surface - i.e. it claimed six clips were absent from a
+			// registry that holds all 18 (Audio/Generated has 49 .wav, six per
+			// surface). The ids in the failure text were right and the filter was
+			// wrong, which is why this read as a product defect and was not one.
+			if (Name.StartsWith(FString::Printf(TEXT("%s_"), Entry.Prefix)))
+			{
+				RegistryVariants.Add(Name);
+			}
+		}
+
+		TestEqual(FString::Printf(
+				TEXT("%s: the director's variant table and the registry hold the same NUMBER of "
+					 "clips (table %d, registry %d) - a count gap means one side names a file that "
+					 "does not exist, or a file nothing will ever play"),
+				Entry.Prefix, VariantIds.Num(), RegistryVariants.Num()),
+			VariantIds.Num(), RegistryVariants.Num());
+
+		TArray<FString> InTableNotOnDisk;
+		for (const FName& Id : VariantIds)
+		{
+			if (!RegistryVariants.Contains(Id.ToString()))
+			{
+				InTableNotOnDisk.Add(Id.ToString());
+			}
+		}
+		TestEqual(FString::Printf(
+				TEXT("%s: no variant the director can name is missing from the registry - missing: %s"),
+				Entry.Prefix, *JoinNames(InTableNotOnDisk, TEXT(", "))),
+			InTableNotOnDisk.Num(), 0);
+
+		TArray<FString> OnDiskNotInTable;
+		for (const FString& Name : RegistryVariants)
+		{
+			if (!VariantIds.Contains(FName(*Name)))
+			{
+				OnDiskNotInTable.Add(Name);
+			}
+		}
+		TestEqual(FString::Printf(
+				TEXT("%s: no registry clip is unreachable from the variant table - orphans: %s"),
+				Entry.Prefix, *JoinNames(OnDiskNotInTable, TEXT(", "))),
+			OnDiskNotInTable.Num(), 0);
 
 		for (int32 Index = 0; Index < VariantIds.Num(); ++Index)
 		{
-			// Naming: the prefix and the two-digit index, exactly as
-			// GNAudioDirector.cpp:666 formats them.
+// Naming: the prefix and the two-digit index, exactly as
+		// BuildFootstepTable formats them. Re-read in this session: the live
+		// BuildFootstepTable is GNAudioDirector.cpp:841 and the format call is
+		// at :861. The ":666" this comment used to carry is a stale inherited
+		// pointer - it predates the music lane and no longer resolves to the
+		// footstep table at all.
 			TestEqual(FString::Printf(TEXT("variant %d of %s is named correctly"), Index + 1, Entry.Prefix),
 				VariantIds[Index].ToString(),
 				FString::Printf(TEXT("%s_%02d"), Entry.Prefix, Index + 1));
@@ -1532,6 +1746,23 @@ bool FGNAudioClipInventoryTest::RunTest(const FString& Parameters)
 
 	// --- part 3: the 6 looped beds are exactly the looped ones ------------
 	// Registry ordering mirrored from GNAudioDirector.cpp:167-173.
+	//
+	// ⛔ THIS USED TO PIN THE MIRROR, NOT THE PRODUCT. It counted the ids that
+	// the TEST-LOCAL predicate ExpectedClipIsLooped (a six-way || chain typed at
+	// GNAudioTestPrivate:374-382) marked, and compared that count to a typed 6.
+	// Both sides were test-owned, so the assertion held no matter what
+	// GNClipTable's `bLooped` column said - which is the one thing it claimed to
+	// be about, and the comment above it pointed at GNAudioDirector.cpp:167-173
+	// as if it had read them. It could not have: KnownClips is private, the
+	// entry struct is private, and this file may not add an accessor.
+	//
+	// It DOES now, without one. LoadClip copies the private registry flag into
+	// the clip (GNAudioDirector.cpp:1922) and PRINTS it in its per-clip line
+	// (format string at :1963-1965, `Clip->bLooped ? " (looped)" : ""`). So
+	// playing every registered id once and reading what the product says about
+	// it observes the live registry flag for all 49 clips. The comparison is now
+	// mirror-vs-registry, which is a disagreement between two independent things
+	// and fails the moment either moves.
 	TArray<FString> LoopedFromMirror;
 	for (int32 Index = 0; Index < GExpectedClipCount; ++Index)
 	{
@@ -1540,12 +1771,117 @@ bool FGNAudioClipInventoryTest::RunTest(const FString& Parameters)
 			LoopedFromMirror.Add(GExpectedClipIds[Index]);
 		}
 	}
-	TestEqual(TEXT("exactly 6 clips are flagged looped (MANIFEST.md:56 'Ambience beds (LOOP) - 6 files')"),
-		LoopedFromMirror.Num(), 6);
 	for (const FString& Id : LoopedFromMirror)
 	{
 		TestTrue(FString::Printf(TEXT("looped clip '%s' exists"), *Id),
 			IFileManager::Get().FileExists(*ClipPath(FName(*Id))));
+	}
+
+	// The live read. A world is needed because the verdict is only printed when a
+	// clip is actually loaded, and the capture must exist BEFORE the world is
+	// built so it also sees the director's own startup line.
+	{
+		FGNScopedLogCapture LiveCapture;
+		FGNTestWorld LiveWorld;
+		if (!LiveWorld.Create(*this))
+		{
+			return false;
+		}
+		UGNAudioDirector* const LiveDirector = LiveWorld.GetDirector();
+		if (!TestNotNull(TEXT("UGNAudioDirector for the live loop-flag read"), LiveDirector))
+		{
+			return false;
+		}
+
+		TArray<FString> LoopedLiveRegistry;
+		TArray<FString> UnreadableIds;
+
+		// Wait for THIS clip's `loaded` line, bounded, and require the literal
+		// "loaded " marker rather than the bare id.
+		//
+		// Why not LastLineContaining(Id) directly: a bare id is not a unique
+		// needle. `Distant_Thunder` is a substring of `Distant_Thunder_Close`, and
+		// a play emits more than one line mentioning the clip, so "the last line
+		// containing the id" can be a queueing line with no `.wav:` in it -
+		// which LoadedClipBaseName reads as an empty name and reports as a
+		// mismatch on a clip that loaded perfectly. Requiring "loaded " picks the
+		// one line that carries the flag.
+		//
+		// Reads go through Num() and LineAt(), which take the capture's Mutex -
+		// the same discipline as FGNScopedLogCapture, and for the same reason.
+		auto FindLoadedLineFor = [&LiveCapture](const FString& ClipId) -> FString
+		{
+			const double Deadline = FPlatformTime::Seconds() + 5.0;
+			for (;;)
+			{
+				const int32 Count = LiveCapture.Capture.Num();
+				for (int32 Index = 0; Index < Count; ++Index)
+				{
+					const FString Candidate = LiveCapture.Capture.LineAt(Index);
+					if (Candidate.Contains(TEXT("loaded ")) && Candidate.Contains(ClipId))
+					{
+						return Candidate;
+					}
+				}
+				if (FPlatformTime::Seconds() >= Deadline)
+				{
+					return FString();
+				}
+				FPlatformProcess::Sleep(0.005f);
+			}
+		};
+
+		for (int32 Index = 0; Index < GExpectedClipCount; ++Index)
+		{
+			const FString Id(GExpectedClipIds[Index]);
+			LiveCapture.Capture.Reset();
+			LiveDirector->PlayOneShot(FName(*Id));
+
+			const FString LoadLine = FindLoadedLineFor(Id);
+
+			// TestFalse returns TRUE when the assertion PASSES, so the guard
+			// follows the failure path (see the same trap documented at
+			// FGNAudioMixerStateDumpTest).
+			if (!TestFalse(FString::Printf(TEXT("'%s' loads and reports itself: %s"), *Id,
+					LoadLine.IsEmpty() ? TEXT("no 'loaded' line was captured") : *LoadLine),
+					LoadLine.IsEmpty()))
+			{
+				UnreadableIds.Add(Id);
+				continue;
+			}
+
+			// The line names the file it loaded; require it to be THIS clip, so a
+			// stale line from a previous id cannot be read as this id's verdict.
+			TestEqual(FString::Printf(TEXT("the load line for '%s' is about '%s' itself"), *Id, *Id),
+				LoadedClipBaseName(LoadLine), Id);
+
+			if (LoadLine.Contains(TEXT("(looped)")))
+			{
+				LoopedLiveRegistry.Add(Id);
+			}
+		}
+
+		TestEqual(FString::Printf(
+				TEXT("every registered clip reported its own live loop flag - unreadable: %s"),
+				*JoinNames(UnreadableIds, TEXT(", "))),
+			UnreadableIds.Num(), 0);
+
+		TestEqual(FString::Printf(
+				TEXT("exactly 6 clips are flagged looped by the LIVE registry (MANIFEST.md:56 "
+					 "'Ambience beds (LOOP) - 6 files') - live found %d: %s"),
+				LoopedLiveRegistry.Num(), *JoinNames(LoopedLiveRegistry, TEXT(", "))),
+			LoopedLiveRegistry.Num(), 6);
+
+		// And the two independent sources must name the SAME clips, not merely
+		// agree on how many. This is the assertion that catches a registry flag
+		// moved onto the wrong id: the count stays 6 and only this fires.
+		const TArray<FString> MirrorOnly = Difference(LoopedFromMirror, LoopedLiveRegistry);
+		const TArray<FString> RegistryOnly = Difference(LoopedLiveRegistry, LoopedFromMirror);
+		TestTrue(FString::Printf(
+				TEXT("the mirror's looped set and the live registry's looped set are the same ids - "
+					 "mirror-only: [%s] | registry-only: [%s]"),
+				*JoinNames(MirrorOnly, TEXT(", ")), *JoinNames(RegistryOnly, TEXT(", "))),
+			MirrorOnly.Num() == 0 && RegistryOnly.Num() == 0);
 	}
 
 	// Thunder is the only family registered but deliberately unscheduled
@@ -1796,6 +2132,14 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 {
 	using namespace GNAudioTestPrivate;
 
+	// BEFORE the world. The director prints its own live plan in one startup
+	// line (GNAudioDirector.cpp:425-436) and it is emitted from Initialize, which
+	// FGNTestWorld::Create triggers - so a capture installed after the world is
+	// built misses the only line that carries the real pool and bed counts. The
+	// loop below calls ScopedCapture.Capture.Reset(), so the line is read and
+	// kept into locals before the first iteration.
+	FGNScopedLogCapture ScopedCapture;
+
 	FGNTestWorld TestWorld;
 	if (!TestWorld.Create(*this))
 	{
@@ -1807,7 +2151,49 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	FGNScopedLogCapture ScopedCapture;
+	// The director's OWN accounting of what it allocated: OneShots.Num(),
+	// BedChannels.Num(), KnownClips.Num() and the summed footstep table, all
+	// read off its startup line. These are the numbers the source-budget argument
+	// below has to be built from; the test-owned constants it used instead
+	// (GExpectedOneShotPoolSize and a typed `3 * 2`) are documented below and are
+	// now only CROSS-CHECKED against these.
+	const FString StartupLine = ScopedCapture.WaitForLineContaining(TEXT("director up:"));
+	// TestFalse returns TRUE when the assertion PASSES, so this reads as "the line
+	// was captured" and the branch below runs on the success path.
+	const bool bHaveStartupLine = TestFalse(
+		*FString::Printf(TEXT("the director printed its startup line carrying its "
+			"registry/pool/bed counts (captured: %s)"),
+			StartupLine.IsEmpty() ? TEXT("NOTHING - the line never arrived") : *StartupLine),
+		StartupLine.IsEmpty());
+
+	// Sentinel: the key was absent, so every read below is UNKNOWN, not zero.
+	// Fail that separately so a renamed log field can never be mistaken for a
+	// product that shrank to nothing.
+	const int32 kUnknown = -1;
+	int32 LiveOneShotPool = kUnknown;
+	int32 LiveBedChannels = kUnknown;
+	int32 LiveRegistryClips = kUnknown;
+	int32 LiveGeneratedClips = kUnknown;
+	int32 LiveMusicClips = kUnknown;
+	int32 LiveFootstepVariants = kUnknown;
+	int32 LiveFootstepSurfaces = kUnknown;
+	if (bHaveStartupLine)
+	{
+		LiveOneShotPool = ReadIntAfter(StartupLine, TEXT("one-shot pool="), kUnknown);
+		LiveBedChannels = ReadIntAfter(StartupLine, TEXT("beds="), kUnknown);
+		LiveRegistryClips = ReadIntAfter(StartupLine, TEXT("registry="), kUnknown);
+		// The lane split is printed in the same parenthetical:
+		// `registry=61 clips (generated=49 music=12)`.
+		LiveGeneratedClips = ReadIntAfter(StartupLine, TEXT("generated="), kUnknown);
+		LiveMusicClips = ReadIntAfter(StartupLine, TEXT("music="), kUnknown);
+		LiveFootstepVariants = ReadIntAfter(StartupLine, TEXT("footstep variants="), kUnknown);
+		// Keyed " over " with both spaces: the line reads
+		// `footstep variants=18 over 3 surfaces`, and a bare "over" could match
+		// inside a clip id or a path segment. The leading space is what makes it
+		// the surface count and not the word "over" somewhere else.
+		LiveFootstepSurfaces = ReadIntAfter(StartupLine, TEXT(" over "), kUnknown);
+		AddInfo(FString::Printf(TEXT("live director startup line: %s"), *StartupLine));
+	}
 
 	// The five states in the documented order. Each is distinct and each call is
 	// a genuine transition, so SetThreatState's idempotence guard
@@ -1871,9 +2257,15 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 		// cache footprint, the spatial toggle, the listener and the footstep
 		// gate. All seven appear in the header's "ONE line" promise.
 		TestTrue(TEXT("the line reports the crossfade flag"), Line.Contains(TEXT("xfade=")));
-		TestTrue(FString::Printf(TEXT("the line reports the one-shot pool over its fixed size of %d"),
-				GExpectedOneShotPoolSize),
-			Line.Contains(FString::Printf(TEXT("/%d"), GExpectedOneShotPoolSize)));
+		// The pool denominator is the LIVE OneShots.Num(), read off the startup
+		// line. It was GExpectedOneShotPoolSize, which is the same 12 the mirror
+		// types, so the assertion was comparing a constant with itself: the MIXER
+		// line could have said "/7" and this would still have passed, provided the
+		// test mirror had been updated alongside it.
+		TestTrue(FString::Printf(TEXT("the line reports the one-shot pool over its live size of %d "
+				"(read from the director's own startup line, not from a test constant)"),
+				LiveOneShotPool),
+			Line.Contains(FString::Printf(TEXT("/%d"), LiveOneShotPool)));
 		TestTrue(TEXT("the line reports the retiring bed count"), Line.Contains(TEXT("retiring=")));
 		TestTrue(TEXT("the line reports the decoded cache"), Line.Contains(TEXT("cached=")));
 		TestTrue(TEXT("the line reports the 3D-audio toggle"), Line.Contains(TEXT("spatial=")));
@@ -1910,12 +2302,96 @@ bool FGNAudioMixerStateDumpTest::RunTest(const FString& Parameters)
 		}
 	}
 
-	// The source budget: 3 beds x 2 voices (a crossfade needs the outgoing bed
-	// alive) + a 12-slot one-shot ring = 18 concurrent sources. If either number
-	// moved, the headroom argument would no longer hold.
-	constexpr int32 BedVoices = 3 * 2;
-	const int32 PlannedSources = BedVoices + GExpectedOneShotPoolSize;
-	TestEqual(TEXT("the documented concurrent source count is 18"), PlannedSources, 18);
+	// The source budget. Both operands now come off the director's OWN startup
+	// line (GNAudioDirector.cpp:425-436): `one-shot pool=%d` is OneShots.Num()
+	// and `beds=%d` is BedChannels.Num(), read by ReadIntAfter above.
+	//
+	// ⛔ WHAT THIS USED TO BE, and why it was half a fix. It read
+	//
+	//     constexpr int32 BedVoices = 3 * 2;
+	//     const int32 PlannedSources = BedVoices + GExpectedOneShotPoolSize;
+	//     TestEqual(TEXT("the documented concurrent source count is 18"),
+	//               PlannedSources, 18);
+	//
+	// where `3` was typed here and `GExpectedOneShotPoolSize` is a test-local
+	// `inline constexpr int32` at :139 mirroring GNAudioDirector.cpp:337. So
+	// PlannedSources was 6 + 12 on two test-owned constants and the expected side
+	// was the same arithmetic written out again: the whole expression was
+	// 3 * 2 + 12 == 18, which is true for any 12. It could not fail if the
+	// director's pool were retuned to 8 and the test mirror to 8 in step.
+	//
+	// The block below it was already half-fixed and stayed honest about the cap;
+	// only the PLAN side of the argument was still a fiction, which is why this
+	// row needed the operands rather than just the threshold.
+	//
+	// Two voices per bed channel is structural, not configuration: every bed
+	// crossfade holds Incoming and Outgoing at once (the FGNAmbienceChannel pair
+	// is the reason SetChannelClip has an Outgoing). It is the constant it is -
+	// but it is now multiplied by the LIVE bed count, so a fourth bed channel
+	// breaks this row instead of silently overrunning the cap below.
+	constexpr int32 kVoicesPerBedChannel = 2;
+	const int32 BedVoices = LiveBedChannels * kVoicesPerBedChannel;
+	const int32 PlannedSources = BedVoices + LiveOneShotPool;
+
+	// A missing key reads as the kUnknown sentinel, never as 0, so an absent
+	// field fails here instead of quietly making the plan smaller than the truth.
+	//
+	// The %d is not decoration. This reads bed_channels=%d off the startup line, so
+	// the assertion message has to be able to SHOW the number it is complaining
+	// about - and UE 5.8's checker caught the missing specifier as
+	// X(NotEnoughSpecifiers, "missing format specifier") against the `int` argument
+	// (FormatStringSan.h:130 walks the format string and the argument list in step).
+	// An assertion that cannot print the value it failed on is a worse receipt.
+	TestTrue(FString::Printf(TEXT("the director's live bed-channel count was readable off its startup "
+			"line (a fourth bed channel would change the plan and must be seen here): bed_channels=%d"),
+			LiveBedChannels),
+		LiveBedChannels > 0);
+	TestTrue(TEXT("the director's live one-shot pool size was readable off its startup line"),
+		LiveOneShotPool > 0);
+
+	// The registry total is BOTH lanes - 49 generated + 12 music = 61 - so it is
+	// NOT comparable to GExpectedClipCount, which mirrors the 49 GENERATED clips
+	// only. Asserting them against each other would have been a false failure at
+	// the shipped values, and comparing the live total to the generated mirror is
+	// exactly the kind of mismatch that gets "fixed" by loosening a threshold.
+	// The lane split is read from the same line and is itself checked, so a music
+	// cue added or removed shows up on the side that actually changed.
+	TestTrue(FString::Printf(TEXT("the director's live GENERATED registry count (%d) matches the %d "
+			"generated ids this file mirrors - an entry added or removed must move the registry, "
+			"not the mirror. The live TOTAL is %d and is deliberately NOT compared to %d: the "
+			"total is both lanes (generated + music)."),
+			LiveGeneratedClips, GExpectedClipCount, LiveRegistryClips, GExpectedClipCount),
+		LiveGeneratedClips == GExpectedClipCount);
+	TestTrue(TEXT("the live registry total is the sum of its two lanes, so neither lane can drift "
+			"unnoticed"),
+		LiveRegistryClips == LiveGeneratedClips + LiveMusicClips);
+
+	TestEqual(TEXT("the concurrent source count the director actually allocated is 18 - "
+			"read as (live beds x 2 voices) + live one-shot pool"),
+		PlannedSources, 18);
+
+	// The test mirror is retained as a CROSS-CHECK, not as the source of the
+	// number. This is the assertion that catches the mirror drifting away from
+	// the product: it fails when the two disagree, which the arithmetic above
+	// could never do on its own.
+	TestEqual(TEXT("the test's documented one-shot pool mirror still matches the live pool"),
+		GExpectedOneShotPoolSize, LiveOneShotPool);
+	TestEqual(TEXT("the test's documented bed count (3) still matches the live bed-channel count"),
+		3, LiveBedChannels);
+
+	// Footsteps: the live table is cross-checked against the test's own
+	// per-surface tables. Both are C arrays, hence UE_ARRAY_COUNT rather than
+	// .Num(). The variant total comes from the measured PCM size arrays, not from
+	// a typed 6.
+	int32 MirrorVariantTotal = 0;
+	for (const FGNExpectedFootsteps& Entry : GExpectedFootsteps)
+	{
+		MirrorVariantTotal += UE_ARRAY_COUNT(Entry.PcmBytes);
+	}
+	TestEqual(TEXT("the live footstep surface count matches the test's per-surface tables"),
+		LiveFootstepSurfaces, static_cast<int32>(UE_ARRAY_COUNT(GExpectedFootsteps)));
+	TestEqual(TEXT("the live footstep variant total matches the summed per-surface tables"),
+		LiveFootstepVariants, MirrorVariantTotal);
 
 	// =====================================================================
 	// ⛔ THIS ASSERTION USED TO READ A LITERAL, AND COULD NOT FAIL.
