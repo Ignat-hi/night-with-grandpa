@@ -1,0 +1,129 @@
+{
+  "what_this_is": "Outcome #6's missing evidence: a frame in which the subtitle text is ON SCREEN at the instant a voice line plays. The numerical side was already proven in _staging/subtitle_win2.copy.log (subtitle_s == audio_s, drift 0.19 ms max).",
+
+  "headline_frame": "Research/evidence/subtitles_while_voice_ONSCREEN.png",
+  "what_is_visibly_in_that_frame": [
+    "Unreal Editor 5.8.3 with PIE RUNNING: the level tab reads 'L_ParkNight (Игра в редакторе)' and the toolbar pause/stop buttons are live.",
+    "The main menu, drawn by UMG into the PIE viewport: '1979', 'Ночь с Дедом', 'Night with Grandpa', and the three rows 'Играть' / 'Настройки' / 'Выход'.",
+    "THE SUBTITLE: 'Тс-с-с...' in white, horizontally centred, baseline at y=894 of 1080, glyph bounding box x=710..820, y=882..902. This is the deliverable."
+  ],
+  "subtitle_text_captured": "Тс-с-с...",
+  "line_id": "grandpa_01 (EGNVoiceLineId::Grandpa01, ordinal=11)",
+
+  "is_playing": {
+    "UGNVoiceSubsystem::IsPlaying": false,
+    "why_that_is_the_correct_value_and_not_a_defect": "IsPlaying() is literally `ActiveAudio != nullptr` (GNVoiceSubsystem.h:141-142). This line reports audible=0 because the audio component is only built when the player controller HAS a pawn. A pure UI automation run has no pawn, so the line is timed and its subtitle is genuinely on screen while IsPlaying() is false. The widget is deliberately keyed off GetActiveSubtitle() instead (GNSubtitleWidget.cpp:130 and the 10-line comment at :132-145).",
+    "voice_line_was_actually_playing": true,
+    "proof": "voice play at 01.17.21:373 and voice end at 01.17.22:008 = 635 ms of a line whose manifest duration is 870 ms; the frame was grabbed inside that window."
+  },
+
+  "log": {
+    "file": "_staging/subtitle_ui_session.copy.log",
+    "provenance": "copy of Saved/Logs/NightWithGrandpa.log taken AFTER the editor was killed, with a bounded retry, because the engine holds -abslog open until it is dead. 3463 lines in the copy.",
+    "voice_play_record": {
+      "line": 3430,
+      "text": "[2026.10.03-01.17.21:373][585]LogGNLog: [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 subtitle_s=0.8700 audible=0 chars=9"
+    },
+    "voice_end_record": {
+      "line": 3438,
+      "text": "[2026.10.03-01.17.22:008][587]LogGNLog: [GNLog] voice end id=grandpa_01 line=EGNVoiceLineId::Grandpa01"
+    },
+    "widget_added_to_viewport": {
+      "line": 3296,
+      "text": "[2026.10.03-01.14.18:038][ 45]LogGNLog: [GNLog] voice subtitle widget added to viewport",
+      "source": "GNVoiceSubsystem.cpp:695-698"
+    },
+    "widget_bound_the_text": {
+      "line": 3433,
+      "text": "[2026.10.03-01.17.21:376][585]LogTemp: [GNSubtitle] line bound: bound=1 chars=9 text='Тс-с-с...'",
+      "source": "GNSubtitleWidget.cpp:167-168",
+      "note": "chars=9 matches the 9 characters read off the frame and the chars=9 in the voice play record at :3430. bound=1 means SubtitleText was non-null."
+    }
+  },
+
+  "ANSWER_TO_Q3_does_take_high_res_screenshot_composite_umg": {
+    "verdict": "NO. It is structurally impossible, and no amount of waiting changes it.",
+    "call_chain": [
+      "AutomationBlueprintFunctionLibrary.cpp:1234  SLevelViewport* LevelViewport = LevelEditor.GetFirstActiveLevelViewport().Get();   <- the EDITOR level viewport",
+      "AutomationBlueprintFunctionLibrary.cpp:1266  LevelViewport->GetActiveViewport()->TakeHighResScreenShot();",
+      "LevelViewportLayoutEntity.cpp:67              GetLevelViewportClient().TakeHighResScreenShot();",
+      "EditorViewportClient.cpp:6903-6908            FEditorViewportClient::TakeHighResScreenShot -> Viewport->TakeHighResScreenShot()",
+      "EditorViewportClient.cpp:7020                 FEditorViewportClient::Draw: if (GIsDumpingMovie || FScreenshotRequest::IsScreenshotRequested() || GIsHighResScreenshot)",
+      "EditorViewportClient.cpp:7064                 GetViewportScreenShot(InViewport, Bitmap, CaptureRect)   <- reads the 3D render target"
+    ],
+    "there_is_no_bShowUI_on_that_path": "FViewport::Draw hardcodes it off for the high-res arm: UnrealClient.cpp:1806  const bool bShowUI = false;",
+    "why_the_widget_is_unreachable_there": "AddToViewport lands the widget on a Slate child of the GAME viewport, not in the 3D render target: GameViewportSubsystem.cpp:192  ViewportClient->AddViewportWidgetContent(FullScreenCanvas.ToSharedRef(), Slot.ZOrder + 10).",
+    "the_only_ui_compositing_capture_in_the_engine": "GameViewportClient.cpp:2392-2417, gated on FScreenshotRequest::ShouldShowUI() at :2380, and it calls FSlateApplication::Get().TakeScreenshot(WindowRef, ...) at :2413.",
+    "empirical_control": {
+      "method": "identical near-white pixel count (R,G,B all >200) in the subtitle band x=380..1250, y=830..970",
+      "capture_route_take_high_res_screenshot": {
+        "file": "Research/evidence/subtitles_while_voice_b3.png",
+        "size": "1600x900",
+        "bright_pixels_in_band": 0,
+        "note": "Taken by the previous run of _staging/capture_subtitles.py at the moment its log printed SUBTITLE UP."
+      },
+      "screen_grab_at_the_same_kind_of_moment": {
+        "file": "Research/evidence/subtitles_while_voice_ONSCREEN.png",
+        "size": "1920x1080",
+        "bright_pixels_in_band": 498
+      },
+      "reading": "The subtitle is genuinely on screen. The high-res capture omits it because of the capture route, not because the UI is missing."
+    }
+  },
+
+  "why_the_frame_came_from_outside_the_engine_screenshot_api": {
+    "the_two_ui_routes_are_both_unreachable_from_a_python_session": [
+      "Console 'Screenshot showui' -> GameViewportClient.cpp:4301 RequestScreenshot(bShowUI=true). But UGameViewportClient::Exec has exactly ONE caller in the entire engine source, AutomationCommon.cpp:1129, inside #if WITH_AUTOMATION_TESTS. IConsoleManager::ProcessUserConsoleInput does not know 'Screenshot', and UEngine::Exec (UnrealEngine.cpp:5518) has no SHOT/SCREENSHOT arm. Issued anyway during this run; it produced no file.",
+      "AutomationLibrary.take_automation_screenshot_of_ui -> TakeAutomationScreenshotOfUI_Immediate, which DOES composite Slate (AutomationBlueprintFunctionLibrary.cpp:892, same primitive as :2413) and runs synchronously at :939. But its pixels are only written when GIsAutomationTesting is true - AutomationBlueprintFunctionLibrary.cpp:830 says so in as many words: 'Screenshot not captured - screenshots are only taken during automation tests'. _Immediate is also not a UFUNCTION (AutomationBlueprintFunctionLibrary.h:104), so Python cannot call it directly; the latent variant needs a FLatentActionInfo."
+    ],
+    "route_actually_used": "An OS-level grab of the editor window, armed by the engine's own 'voice play id=' log line, fired within ~300 ms of it. That is a capture of what the player sees, which is what the outcome asks for, and it is why the control comparison above is meaningful.",
+    "cost_of_this_choice": "The frame carries editor chrome (toolbar, outliner, Details panel, taskbar) and the frame is 1920x1080 rather than a clean 1600x900 game render. A clean game-only composite needs a C++ automation test, which was NOT written - no source was changed in this task."
+  },
+
+  "answers_to_q1_and_q2": {
+    "q1_is_the_widget_really_added_to_the_viewport": "YES, and it is the widget under test. GNVoiceSubsystem.cpp:671-699 EnsureSubtitleWidget() creates UGNSubtitleWidget with the world's first PlayerController and calls AddToViewport(0). Proof it is live rather than merely constructed: GNSubtitleWidget.cpp:167 logs once per text change, and NativeTick can only run while the widget is in a ticking Slate hierarchy. 'line bound: bound=1 chars=9' appears 6 times in the session copy (lines 3307, 3318, 3322, 3327, 3347, 3433).",
+    "q1_caveat_about_the_log_line": "GNVoiceSubsystem.cpp:698 logs 'voice subtitle widget added to viewport' UNCONDITIONALLY, and UUserWidget::AddToViewport returns void (UserWidget.cpp:1366-1378) while discarding the bool from UGameViewportSubsystem::AddWidget. So that line alone would not prove the widget is on screen - AddToScreen can fail at GameViewportSubsystem.cpp:146-151 with 'No game viewport was found' and the project would still log success. The 'line bound' lines are what actually prove it, and so is the frame.",
+    "q2_can_the_subsystem_and_the_widget_disagree": "On the TEXT, no. The harness polls GNUIStatics.cpp:217 Voice->GetActiveSubtitle(); the widget reads Voice->GetActiveSubtitle() at GNSubtitleWidget.cpp:130. Same getter, same ActiveIndex/ActiveLang, so they cannot differ.",
+    "q2_the_one_real_divergence": "OPACITY. The widget additionally drives SetRenderOpacity(GetSubtitleFade()) at GNSubtitleWidget.cpp:173-174, and GetSubtitleFade (GNVoiceSubsystem.cpp:655-669) returns min(Elapsed/0.25, LineTimer/0.5). It is exactly 0 on the tick a line starts and exactly 0 again once LineTimer < 0.5. For grandpa_01 (0.870 s) the fully-opaque window is only ~0.12 s wide, and at PIE's max tick rate of 3 Hz that is a single tick. So a harness that shoots on the FIRST non-empty read is shooting into the fade-in.",
+    "q2_what_this_harness_did_instead": "It gates on TWO CONSECUTIVE pumps carrying the same text (~0.33 s apart at 3 Hz), which lands past the 0.25 s fade-in and before the 0.5 s fade-out for every line in the manifest."
+  },
+
+  "traps_hit_and_measured_this_session": [
+    "-ExecCmds splits on a COMMA, not a semicolon: ParseExecCommands.cpp:28. A ';' joined string arrives as ONE command - the log echoed 'Cmd: gn.night.autoplay; py ...' as a single line and NEITHER ran.",
+    "gn.night.autoplay is mandatory and one-shot (GNMenuSystem.cpp:1948-1966). Without it the menu stays up, the world stays paused, the clock never advances and NO voice line plays: measured, 8 minutes of hunting and 0 'voice play' lines. Correct receipt this run: line 3292 area, 'autoplay OK: front end dismissed, world unpaused'.",
+    "GetSubtitleFade / IsPlaying / GetActiveLineId are unreachable from Python: probe() measured has.unreal.SubsystemBlueprintLibrary = False and unreal.World has no get_subsystem. A missing fade defaulted to 0.0 in an earlier run of this harness and silently gated out EVERY occurrence - a zero from an absent instrument.",
+    "LevelEditorSubsystem exposes only editor_play_simulate / editor_request_begin_play / editor_request_end_play / is_in_play_in_editor. There is NO editor_play_in_new_window, so a PIE-in-new-window capture cannot be requested from Python.",
+    "The live log is locked: ReadAllLines throws while the editor holds -abslog. Read it through a FileStream opened with FileShare.ReadWrite|Delete, and copy it only after the kill.",
+    "PowerShell -like treats [ and ] as a character class: searching for '*[GNSubtitle]*' returns nothing even when the line is present. Search for a bracket-free substring."
+  ],
+
+  "pie_mode_used": "simulate (LevelEditorSubsystem.editor_play_simulate). Attempt 1 was 'play' (editor_request_begin_play) and produced no world; attempt 2 was 'simulate' and worked. Log line 3199/3202.",
+
+  "frames_captured": {
+    "total_grabs": 70,
+    "with_subtitle_visible": 33,
+    "detector": "count of pixels with R,G,B all >200 inside x=380..1250, y=830..970; all 33 hits share the identical glyph bbox 710,882-820,902, i.e. one 9-character string in one place",
+    "kept": [
+      "Research/evidence/subtitles_while_voice_ONSCREEN.png (frame 61, no shader-compile overlay)",
+      "Research/evidence/subtitles_while_voice_ONSCREEN_second.png (frame 35, with the editor's 'Компиляция шейдеров 100%' overlay)",
+      "Research/evidence/subshot_screen20.png, subshot_screen01.png (early bursts)"
+    ]
+  },
+
+  "harness_files": [
+    "_staging/capture_subtitles_ui.py",
+    "_staging/grab_screen_on_subtitle.ps1",
+    "_staging/run_subtitle_capture.ps1",
+    "_staging/readlive.ps1",
+    "_staging/logsweep.ps1"
+  ],
+
+  "source_files_changed": "NONE. No C++ was edited, so no rebuild was required or performed.",
+  "build_state_when_run": "Binaries/Win64/UnrealEditor-GrandpaNight.dll 2026-10-03 04:29:09, newer than every file under Source/ (0 sources newer). The matching UBT log ends 'Result: Succeeded' (AppData/Local/UnrealBuildTool/Log.txt:114, 11.57 s).",
+
+  "known_limits_of_this_artefact": [
+    "Editor chrome is in the frame. It is not a clean game render.",
+    "The subtitle is the RU string; the project is RU/EN bilingual and ActiveLang was ru in this session.",
+    "The line had audible=0 (no pawn, so no audio component). The subtitle is on screen and the line is timed, but a human has still not heard this specific line play."
+  ]
+}
