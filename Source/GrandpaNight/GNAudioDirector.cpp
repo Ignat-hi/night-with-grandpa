@@ -1713,6 +1713,71 @@ bool UGNAudioDirector::StartClipOnVoice(FGNDirectorVoice& Voice, FName ClipId, f
 	// is paused, they survive a UI-sound teardown, and they ignore global pitch
 	// scale - so a pause-menu pitch change will not detune the rain.
 	Component.bIsUISound = bDry2D;
+	// GATE 3 OF 3, and the only one that was CLOSED for every clip this director
+	// has ever played. It goes here, immediately under the flag the retraction
+	// above just corrected, because that retraction is the reason this line reads
+	// the way it does: bIsUISound is NOT what takes a source out of world reverb,
+	// and bDry2D is not what decides the send either.
+	//
+	// Reverb reaches a source through a chain of gates and this is the last one:
+	//   AudioComponent.cpp:811   NewActiveSound.bReverb = bReverb;              <- this component
+	//   SoundWave.cpp:3829       WaveInstance->bReverb = ActiveSound.bReverb;   (no SoundClass branch)
+	//   SoundWave.cpp:3899       WaveInstance->bReverb = WaveInstance->bReverb && !WaveInstance->bIsMusic
+	//                               && (AllowReverbForMultichannelSources || WaveInstance->WaveData->NumChannels <= 2);
+	//   AudioMixerSource.cpp:1623  if (WaveInstance->bReverb) ... :1632 SetSubmixSendInfo(ReverbPluginSubmixPtr, WaveInstance->ReverbSendLevel);
+	// :1623 is the master switch for the ACTUAL submux send, so with it closed the
+	// ramp below was computed correctly and then thrown away before the mixer saw it.
+	//
+	// WHY IT WAS CLOSED, and this is measured on this build rather than inherited.
+	// There are EXACTLY FOUR assignments to bReverb in all of Engine/Source/Runtime
+	// (exhaustive scan of every .cpp/.h under Runtime): AudioComponent.cpp:811,
+	// SoundWave.cpp:3793, :3829 and :3899. :3793 is the sound-class branch
+	// (WaveInstance->bReverb = ActiveSound.bReverb || SoundClassProperties->bReverb)
+	// and it never runs here - UGNAudioDirector assigns no USoundClass and the wave
+	// is a USoundWaveProcedural carrying no SoundClassObject, grep: zero hits for
+	// SetSoundClass / SoundClassObject / bIsMusic across Source/GrandpaNight. So
+	// :3829 hands THIS component's value through, and UAudioComponent::bReverb is a
+	// bare bitfield with no constructor initialiser (AudioComponent.h:265) on a
+	// zeroed UObject - FALSE. FWaveInstance's own bReverb(true) at Audio.cpp:1067 is
+	// overwritten by :3829 before anything reads it. Runtime receipt:
+	// _staging\testrun_reverb_nullrhi.log:3078, `bReverb=0 bIsMusic=0
+	// SoundClassOverride=null Sound=SoundWaveProcedural_0`.
+	//
+	// WHY IT IS TIED TO !bDry2D, and the dry case is measured, not a shrug. A dry
+	// play never reaches the attenuation struct at all, and when bReverb IS set the
+	// engine substitutes the device default for the ramp:
+	//   AudioComponent.cpp:752    AttenuationSettingsToApply = bAllowSpatialization ? GetAttenuationSettingsToApply() : nullptr
+	//   AudioComponent.cpp:826    bHasAttenuationSettings = (AttenuationSettingsToApply != nullptr)   -> false
+	//   ActiveSound.cpp:72        bAudioLinkSpatializeAllSoundsCVar = 0, so the disjunct at :1182 is false
+	//   ActiveSound.cpp:1187      the ELSE branch, so UpdateAttenuation is NEVER called
+	//   ActiveSound.cpp:1189      ParseParams.ReverbSendMethod = EReverbSendMethod::Manual;   (FORCED)
+	//   ActiveSound.cpp:1196      ManualReverbSendLevel = AudioDevice->GetDefaultReverbSendLevel()
+	//                              -> AudioDevice.h:1935 -> AudioDevice.cpp:352 DefaultReverbSendLevel(0.0f)
+	//                              -> AudioDevice.cpp:514 <- AudioSettings.cpp:43 (0.0f)
+	//   SoundWave.cpp:3900        the gate OPENS on bReverb, which is the only thing this flag buys
+	//   SoundWave.cpp:3902        Manual is taken, so the ramp is not read
+	//   SoundWave.cpp:3904        ReverbSendLevel = Clamp(0.0f, 0, 1) = 0.0f
+	// So on a dry play this flag moves the send from "never computed" to "computed
+	// as zero" - the same number by a longer route - and NO field this file owns can
+	// change it. The 0.0 has exactly two owners, a USoundClass's
+	// Properties.Default2DReverbSendAmount (ActiveSound.cpp:1192) and
+	// r.DefaultReverbSendLevel, and neither is reachable from here. Writing it as
+	// !bDry2D is therefore not an aesthetic opinion that a rain bed is not a point
+	// source - the engine has no such opinion - it is the only condition under which
+	// the flag has ANY effect.
+	//
+	// CONSEQUENCE FOR THE SIX BEDS AND THE STINGERS, both dry, both unchanged here:
+	// the beds loop through :739/:1283 and the stingers reach this function through
+	// PlayOneShot (:660, and GrandpaNightGameMode.cpp:2037) and PlayMusicOneShot
+	// (GNAudioPlayMap.cpp:457), so all of them keep bReverb = false and all of them
+	// still send nothing to master reverb. That is the honest state: giving them a
+	// send needs the 2D default raised in Config/** or a USoundClass assigned, and
+	// NEITHER IS THIS FILE'S TO CHANGE. bIsMusic is deliberately NOT set either - it
+	// is the second conjunct of :3899 and a hard gate at any channel count, and all
+	// six beds are mono 48 kHz on disk, so the channel clause could never have saved
+	// them. The earlier "music is exempt" theory was wrong on both counts and reached
+	// the right answer for the wrong reason.
+	Component.bReverb = !bDry2D;
 	Component.bSuppressSubtitles = true;
 	// Set after registration, not before: SetWorldLocation resolves against a
 	// world the component does not have until it is registered.
