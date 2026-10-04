@@ -13,6 +13,8 @@
 
 #include "GNClothCollectionAuthor.h"
 
+#include "Dom/JsonObject.h"
+#include "Dom/JsonValue.h"
 #include "GeometryCollection/ManagedArrayCollection.h"
 #include "ChaosClothAsset/ClothAsset.h"
 #include "ChaosClothAsset/ClothComponent.h"
@@ -30,9 +32,13 @@
 #include "Animation/SkeletalMeshActor.h"
 #include "HAL/FileManager.h"
 #include "Logging/LogMacros.h"
+#include "Misc/CString.h"
+#include "Misc/FileHelper.h"
 #include "Misc/PackageName.h"
 #include "PhysicsEngine/PhysicsAsset.h"
 #include "Rendering/SkeletalMeshRenderData.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 #include "UObject/Package.h"
 #include "UObject/SavePackage.h"
 
@@ -1231,81 +1237,1180 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 }
 
 // =====================================================================================
-// ImportClothSimSheet -- the body UHT's thunk was calling and could not find.
+// GNClothSimSheetDecode -- the text decoders behind ImportClothSimSheet().
+//
+// ⛔ WHY THERE IS NO INTERCHANGE IMPORT HERE. The previous version of this function refused,
+//   at :1310, on the stated grounds that the decode "needs an editor-only Interchange FBX
+//   import (scale 1.0, fresh asset name) to read the sim mesh's vertex order and
+//   LayerElementColor". That reason was FALSE and has been measured away.
+//
+//   _staging/geo/GN_CloakCloth_sim.fbx is 101 lines of ASCII, 667,143 bytes, read with
+//   [System.IO.File]::ReadAllLines. Every array the sheet needs is a plain comma-separated
+//   float list on ONE line, and the six node headers are:
+//
+//     :33  Vertices: *13758 {            body :34
+//     :36  PolygonVertexIndex: *27000 {  body :37
+//     :45  Normals: *13758 {             body :46
+//     :54  Colors: *18344 {              body :55
+//     :63  UV: *9172 {                   body :64
+//     :66  UVIndex: *4586 {              body :67
+//
+//   There is no FBX SDK, no Interchange, no UAssetImportTask, no stale-asset cache and no
+//   unit-conversion step anywhere in this path. The header declares UnitScaleFactor 100
+//   (:20) and the geometry is in METRES (:3), so the x100 that turns metres into UE units
+//   is applied HERE, explicitly, by this code -- and it is checked against
+//   bounds_cm_predicted rather than trusted. An importer would have applied it invisibly.
+//
+// ⚠️ COMPILE SURFACE, all re-read against this engine tree on 2026-10-04. Three of the
+//   obvious spellings do NOT exist here, and each was a hard C1083/C2061 rather than a
+//   deprecation:
+//     * FString::ParseIntoArrayLines DOES exist, but not in Containers/UnrealString.h --
+//       it is in Containers/UnrealString.h.inl:1770, which UnrealString.h:18 includes.
+//     * FCString::Strtod does NOT exist in this build's Misc/CString.h. Only Atod (:515)
+//       and Atoi (:500) do. So no Strtod-based scanner.
+//     * FString::Split has only the two-way LeftS/RightS form here
+//       (UnrealString.h.inl:1325/:1329); there is no TArray-filling overload, so the
+//       comma split uses ParseIntoArray (UnrealString.h.inl:1746).
+//   Json is already in GrandpaNight.Build.cs:38, so Dom/JsonObject.h and
+//   Serialization/JsonSerializer.h add NO module dependency.
+// =====================================================================================
+namespace GNClothSimSheetDecode
+{
+	// ---- refusal plumbing ----------------------------------------------------------------
+	// Every refusal is emitted as "<key>: <detail>" and the list is joined with " | ". The
+	// keys are stable tokens, not prose, so a caller -- a Python lane, a test, or a grep --
+	// can branch on one without reading an English sentence. The full key list is
+	// enumerated on the declaration in GNClothCollectionAuthor.h.
+	using FReasons = TArray<FString>;
+
+	static void SheetReason(FReasons& R, const TCHAR* Key, const FString& Detail)
+	{
+		R.Add(FString::Printf(TEXT("%s: %s"), Key, *Detail));
+	}
+
+	static FString SheetJoinReasons(const FReasons& R)
+	{
+		FString Out;
+		for (const FString& S : R)
+		{
+			if (!Out.IsEmpty())
+			{
+				Out += TEXT(" | ");
+			}
+			Out += S;
+		}
+		return Out;
+	}
+
+	// ---- one FBX array node ---------------------------------------------------------------
+	// An FBX array is a header line `Name: *COUNT {` followed by a body line `a: v,v,v,...`.
+struct FSheetFbxNode
+	{
+		int32 Declared = 0;
+		TArray<double> Values;
+		/** Tokens rejected by IsNumeric(). COUNTED, never defaulted to 0. */
+		int32 Malformed = 0;
+		FString FirstMalformed;
+		bool bHeaderFound = false;
+	};
+
+/** One FBX node, by its header key. Shared by the reader and the malformed-token report. */
+struct FSheetFbxNodeRef
+{
+	const TCHAR* Key;
+	FSheetFbxNode* Node;
+};
+
+/**
+ * Locate one node and parse its body.
+ *
+ * WHY IsNumeric() GATES THE VALUE AND NOT THE OTHER WAY ROUND. FCString::Atod
+ * (Misc/CString.h:515) returns 0.0 for anything it cannot read, so a malformed token would
+ * enter the sheet as a REAL ZERO and surface much later as a pin mask that quietly does not
+ * pin -- with no path back to the token that caused it. FString::IsNumeric()
+ * (Containers/UnrealString.h.inl:1362) is the engine's own "digits, at most one dot,
+ * optionally signed" predicate (String/Numeric.h:11-16) and is an exact fit for this file:
+ * all 88,558 tokens across the six body lines match ^[+-]?[0-9]+(\.[0-9]+)?$ with zero
+ * embedded whitespace, zero exponents and zero nan/inf, measured this session. So anything it
+ * rejects really is malformed, and it is counted instead of defaulted.
+ *
+ * Returns false for a header it cannot read, a body it cannot find, or an absent node.
+ * bHeaderFound distinguishes the last one, so the caller can say WHICH.
+ */
+static bool SheetReadFbxNode(const TArray<FString>& Lines, const TCHAR* Key, FSheetFbxNode& Out)
+{
+	const FString Prefix = FString::Printf(TEXT("%s: *"), Key);
+	for (int32 i = 0; i < Lines.Num(); ++i)
+	{
+		FString Head = Lines[i];
+		Head.TrimStartAndEndInline();
+		// The header lines are indented 8 spaces on this file. StartsWith on the RAW line
+		// would match nothing and look exactly like a file that carries no arrays at all.
+		if (!Head.StartsWith(Prefix, ESearchCase::CaseSensitive))
+		{
+			continue;
+		}
+		Out.bHeaderFound = true;
+		const int32 Star = Head.Find(TEXT("*"), ESearchCase::CaseSensitive);
+		const int32 Brace = Head.Find(TEXT("{"), ESearchCase::CaseSensitive);
+		if (Star == INDEX_NONE || Brace == INDEX_NONE || Brace < Star + 2)
+		{
+			return false;
+		}
+		Out.Declared = FCString::Atoi(*Head.Mid(Star + 1, Brace - Star - 1));
+
+		if (i + 1 >= Lines.Num())
+		{
+			return false;   // header present, payload absent
+		}
+		FString Body = Lines[i + 1];
+		Body.TrimStartAndEndInline();
+		const int32 Marker = Body.Find(TEXT("a:"), ESearchCase::CaseSensitive);
+		if (Marker == INDEX_NONE)
+		{
+			return false;   // the next line is not an `a:` payload
+		}
+		Body = Body.Mid(Marker + 2);
+		Body.TrimStartAndEndInline();
+
+		TArray<FString> Tokens;
+		// bInCullEmpty=false on purpose. A stray or trailing comma yields an EMPTY token,
+		// which IsNumeric() rejects, which lands in Malformed. Culling empties would hide
+		// exactly the malformation this counter exists to catch.
+		Body.ParseIntoArray(Tokens, TEXT(","), /*bInCullEmpty=*/false);
+		Out.Values.Reserve(Tokens.Num());
+		for (const FString& Tok : Tokens)
+		{
+			if (!Tok.IsNumeric())
+			{
+				++Out.Malformed;
+				if (Out.FirstMalformed.IsEmpty())
+				{
+					Out.FirstMalformed = Tok;
+				}
+				continue;
+			}
+			Out.Values.Add(FCString::Atod(*Tok));
+		}
+		return true;
+	}
+	return false;
+}
+
+// ---- JSON accessors that cannot default ------------------------------------------------
+// GetNumberField (Dom/JsonObject.h:406) is deliberately NOT used anywhere below. A missing key
+// would come back as 0.0, and an authored 0 is a real value in this file -- pin weight 0 IS
+// the free region. So "absent" and "authored zero" would be the same number, which is exactly
+// the disease recorded at AGENTS.md section 3 trap 6, where project_point_to_navigation's
+// query_extent defaulted to (0,0,0), matched nothing, and was read for a week as "these meshes
+// carry no collision". TryGetNumberField (Dom/JsonObject.h:414/:417/:426) and the TryGet*Field
+// family on FJsonValue (Dom/JsonValue.h:44/:83/:89) distinguish the two, so every read below
+// returns a bool and a refusal names the key that was absent.
+static bool SheetJsonNum(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, double& Out)
+{
+	return O.IsValid() && O->TryGetNumberField(Key, Out);
+}
+static bool SheetJsonInt(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, int64& Out)
+{
+	double D = 0.0;
+	if (!SheetJsonNum(O, Key, D))
+	{
+		return false;
+	}
+	Out = static_cast<int64>(D);
+	return true;
+}
+static bool SheetJsonObj(const TSharedPtr<FJsonObject>& O, const TCHAR* Key,
+                const TSharedPtr<FJsonObject>*& Out)
+{
+	return O.IsValid() && O->TryGetObjectField(Key, Out) && Out != nullptr && Out->IsValid();
+}
+static bool SheetJsonArr(const TSharedPtr<FJsonObject>& O, const TCHAR* Key,
+                const TArray<TSharedPtr<FJsonValue>>*& Out)
+{
+	return O.IsValid() && O->TryGetArrayField(Key, Out) && Out != nullptr;
+}
+static bool SheetJsonStr(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, FString& Out)
+{
+	return O.IsValid() && O->TryGetStringField(Key, Out);
+}
+/** A two-number [lo,hi] axis range: bounds_m.x, bounds_cm_predicted.z, and so on. */
+static bool SheetJsonAxis2(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, double& Lo, double& Hi)
+{
+	const TArray<TSharedPtr<FJsonValue>>* A = nullptr;
+	if (!SheetJsonArr(O, Key, A) || A->Num() != 2)
+	{
+		return false;
+	}
+	const TSharedPtr<FJsonValue>& LoV = (*A)[0];
+	const TSharedPtr<FJsonValue>& HiV = (*A)[1];
+	if (!LoV.IsValid() || !HiV.IsValid())
+	{
+		return false;
+	}
+	return LoV->TryGetNumber(Lo) && HiV->TryGetNumber(Hi);
+}
+}  // namespace GNClothSimSheetDecode
+
+// =====================================================================================
+// ImportClothSimSheet -- decode GN_CloakCloth_sim.fbx + .pin.json into GClothSimSheetCache.
 //
 // WHY THIS NEEDS A BODY AT ALL, and not a `return false` on one line
-//   It is declared UFUNCTION(BlueprintCallable) at GNClothCollectionAuthor.h:210-215. UHT
+//   It is declared UFUNCTION(BlueprintCallable) at GNClothCollectionAuthor.h:277-280. UHT
 //   emits a static exec wrapper that calls the function by name, so a declaration with no
 //   definition is not a dead branch -- it is an unresolved external at LINK, and the whole
 //   game module fails to link, taking every other test in the project with it.
 //
-// HONEST SCOPE -- THIS IS THE MINIMUM, NOT THE FULL DECODE
-//   The full decode needs an FBX import through Interchange (UAssetImportTask /
-//   UInterchangeManager, editor-only) to obtain the sim mesh's VERTEX ORDER and its
-//   LayerElementColor, plus FFileHelper for the pin sidecar, and it must fill all seven
-//   FGNClothSimSheet fields including ColourVertexIndex. None of that can be exercised or
-//   even compiled-and-run without the editor, which this lane does not hold.
+// WHAT IT DOES NOW, and the contract it keeps
+//   It fills all six arrays of FGNClothSimSheet plus the three mirror constants, verifies
+//   the decode against the sidecar, and only then ASSIGNS GClothSimSheetCache -- last, so
+//   any refusal below leaves the cache empty and AuthorClothAsset's stage-4 gate at :838
+//   fires by name. A partially filled sheet is the one outcome strictly worse than an empty
+//   one, and the completeness gate at :869-906 exists precisely because that was possible.
 //
-//   So this body does the half that CAN be done without an import -- it proves both source
-//   files are present and non-empty on THIS machine, and reports their measured sizes --
-//   and then refuses, by name, with the reason. It does NOT fake success and it does NOT
-//   half-fill GClothSimSheetCache. A partially filled sheet is the one outcome strictly
-//   worse than an empty one: the gates in AuthorClothAsset now require Positions2D, Normals
-//   and ColourVertexIndex to be exactly Vertices long, so a partial fill is REJECTED rather
-//   than read out of bounds. That gate is the reason this can honestly be a stub.
+// TWO CONSTRAINTS ON THE CALLER, both unchanged and both from the code
+//   1. SAME PROCESS. GClothSimSheetCache is a file-scope global (:63) and this function
+//      RESETS it on entry. Two editor invocations will not work; the second wipes the
+//      first's sheet.
+//   2. Failures is ASSIGNED, not appended, by all three entry points (:710, :1229, and
+//      Failures.Reset() below), so a Blueprint caller may hand the same variable in twice.
+//
+// NOT EDITOR-ONLY, and deliberately so: every call here is Core (FFileHelper, FString) or
+// Json (FJsonSerializer). There is no WITH_EDITOR gate on this path and none is needed.
 // =====================================================================================
 bool UGNClothAuthorLibrary::ImportClothSimSheet(
 	const FString& FbxPath, const FString& JsonPath, FString& Failures)
 {
-	FString Notes;
-	// AuthorClothAsset and CensusClothAsset both ASSIGN to Failures rather than append, and
-	// a Blueprint caller can hand the same variable in twice. Clear it first so this function
-	// cannot report a previous call's failures as its own.
-	Failures.Reset();
-	auto Require = [&Notes, &Failures](const FString& Label, const FString& Path)
-	{
-		const int64 Bytes = IFileManager::Get().FileSize(*Path);
-		if (Bytes <= 0)
-		{
-			Failures += FString::Printf(
-				TEXT("%s is missing or empty at '%s' (FileSize reports %lld). "),
-				*Label, *Path, static_cast<long long>(Bytes));
-			return false;
-		}
-		Notes += FString::Printf(TEXT("%s=%lld bytes "), *Label,
-		                         static_cast<long long>(Bytes));
-		return true;
-	};
+	using namespace GNClothSimSheetDecode;
 
-	// The cache is a process-global that is never reset, so a failed import must not leave
-	// a previous run's sheet in place for AuthorClothAsset to pick up as if it were fresh.
+	FReasons R;
+
+	// Failures is ASSIGNED by AuthorClothAsset and CensusClothAsset, and a Blueprint caller
+	// can hand the same variable in twice. Clear it first so this function cannot report a
+	// previous call's failures as its own.
+	Failures.Reset();
+
+	// The cache is a process-global that nothing resets on success, so a failed import must
+	// not leave a previous run's sheet in place for AuthorClothAsset to pick up as if it
+	// were fresh.
 	GClothSimSheetCache.Reset();
 
-	const bool bFbx = Require(TEXT("fbx"), FbxPath);
-	const bool bJson = Require(TEXT("sidecar"), JsonPath);
+	// ---- [0] both inputs present and non-empty, ON THIS MACHINE ----------------------------
+	// A path that exists on the author's box and not on the build box reads identically to a
+	// typo, so the size is measured rather than the existence assumed.
+	int64 FbxBytes = IFileManager::Get().FileSize(*FbxPath);
+	int64 JsonBytes = IFileManager::Get().FileSize(*JsonPath);
+	if (FbxBytes <= 0)
+	{
+		SheetReason(R, TEXT("fbx.missing"),
+			FString::Printf(TEXT("'%s' is missing or empty; FileSize reports %lld"),
+			                *FbxPath, static_cast<long long>(FbxBytes)));
+	}
+	if (JsonBytes <= 0)
+	{
+		SheetReason(R, TEXT("json.missing"),
+			FString::Printf(TEXT("'%s' is missing or empty; FileSize reports %lld"),
+			                *JsonPath, static_cast<long long>(JsonBytes)));
+	}
+	if (R.Num() > 0)
+	{
+		Failures = SheetJoinReasons(R);
+		UE_LOG(LogGNClothAuthor, Error, TEXT("[GNCloth] ImportClothSimSheet: %s"), *Failures);
+		return false;
+	}
 
-	Failures += FString::Printf(
-		TEXT("ImportClothSimSheet is NOT IMPLEMENTED: it needs an editor-only Interchange "
-		     "FBX import (scale 1.0, fresh asset name) to read the sim mesh's vertex order "
-		     "and LayerElementColor, plus the pin sidecar. It will fill all seven "
-		     "FGNClothSimSheet fields including ColourVertexIndex and only then assign "
-		     "GClothSimSheetCache. Sources located: fbx=%s sidecar=%s. Measured on disk "
-		     "right now: %s"
-		     "Until it is written, AuthorClothAsset() fails at the 'pattern' stage by design "
-		     "-- that failure is correct behaviour, not a regression. Do not work around it "
-		     "by filling GClothSimSheetCache by hand: a sheet without ColourVertexIndex "
-		     "cannot build the weight maps, and AuthorClothAsset now rejects a short one."),
-		bFbx ? TEXT("found") : TEXT("MISSING"),
-		bJson ? TEXT("found") : TEXT("MISSING"),
-		// `*Notes`, because Notes is an FString and the format checker deduces
-		// arguments BY VALUE (FormatStringSan.h:84, std::decay_t<Ts>...). An FString
-		// deduced by value stays an FString, which does not satisfy `%s` - it
-		// reports "'%s' expects character pointer but got character". FString's
-		// operator* returns const TCHAR* by value, so dereferencing here is what
-		// turns it into the pointer the specifier wants.
-		*Notes);
+	// ---- [1] read both files as TEXT --------------------------------------------------------
+	// LoadFileToString, not a byte read and not an importer. The FBX is ASCII (measured: all
+	// 101 lines printable, every array a plain comma-separated float list) and the sidecar is
+	// JSON. Neither needs a binary path, and neither has a stale-asset cache to go wrong.
+	FString FbxText;
+	FString JsonText;
+	if (!FFileHelper::LoadFileToString(FbxText, *FbxPath))
+	{
+		SheetReason(R, TEXT("fbx.read"),
+			FString::Printf(TEXT("LoadFileToString failed on '%s'"), *FbxPath));
+	}
+	if (!FFileHelper::LoadFileToString(JsonText, *JsonPath))
+	{
+		SheetReason(R, TEXT("json.read"),
+			FString::Printf(TEXT("LoadFileToString failed on '%s'"), *JsonPath));
+	}
+	if (R.Num() > 0)
+	{
+		Failures = SheetJoinReasons(R);
+		UE_LOG(LogGNClothAuthor, Error, TEXT("[GNCloth] ImportClothSimSheet: %s"), *Failures);
+		return false;
+	}
 
-	UE_LOG(LogGNClothAuthor, Error, TEXT("[GNCloth] ImportClothSimSheet(%s, %s): %s"),
-	       *FbxPath, *JsonPath, *Failures);
-	return false;
+	TArray<FString> Lines;
+	// bInCullEmpty=false so line indices stay faithful to the file. SheetReadFbxNode then requires the
+	// line after a header to actually start with `a:`, so a blank line cannot be mistaken for
+	// a payload -- it becomes a refusal instead.
+	FbxText.ParseIntoArrayLines(Lines, /*bInCullEmpty=*/false);
+
+	TSharedPtr<FJsonObject> Root;
+	{
+		const TSharedRef<TJsonReader<TCHAR>> Reader = TJsonReaderFactory<TCHAR>::Create(JsonText);
+		// FJsonSerializer is an alias for TJsonSerializer<FJsonSerializerPolicy_JsonObject>
+		// (Serialization/JsonSerializer.h:676), whose FMapOfValues is TSharedPtr<FJsonObject>
+		// (:18) -- that is the overload taken here.
+		if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid())
+		{
+			SheetReason(R, TEXT("json.parse"),
+				FString::Printf(TEXT("FJsonSerializer::Deserialize failed on '%s'"), *JsonPath));
+			Failures = SheetJoinReasons(R);
+			UE_LOG(LogGNClothAuthor, Error, TEXT("[GNCloth] ImportClothSimSheet: %s"), *Failures);
+			return false;
+		}
+	}
+
+	// ---- [2] the six FBX nodes --------------------------------------------------------------
+	FSheetFbxNode NVert, NPoly, NNrm, NCol, NUV, NUVI;
+	const FSheetFbxNodeRef Nodes[] = {
+		{TEXT("Vertices"), &NVert},        {TEXT("PolygonVertexIndex"), &NPoly},
+		{TEXT("Normals"), &NNrm},          {TEXT("Colors"), &NCol},
+		{TEXT("UV"), &NUV},               {TEXT("UVIndex"), &NUVI},
+	};
+	for (const FSheetFbxNodeRef& N : Nodes)
+	{
+		if (SheetReadFbxNode(Lines, N.Key, *N.Node))
+		{
+			continue;
+		}
+		SheetReason(R, *FString::Printf(TEXT("fbx.node.%s"),
+			N.Node->bHeaderFound ? TEXT("unreadable") : TEXT("absent")),
+			FString::Printf(TEXT("'%s: *' %s in %s (%d lines). Expected the FBX form "
+			                     "`Name: *COUNT {` on one line and `a: v,v,...` on the next."),
+			                N.Key,
+			                N.Node->bHeaderFound ? TEXT("was found but could not be read")
+			                                      : TEXT("does not appear"),
+			                *FbxPath, Lines.Num()));
+		// Poison the declared count so no later stage can size an array from a node that was
+		// never read. A header that parsed but whose body is absent is the dangerous case:
+		// Declared would otherwise be a real number over an empty array.
+		N.Node->Declared = INDEX_NONE;
+	}
+	// Every malformed token in the file, named per node, before anything else. A decode that
+	// quietly substitutes 0 for a token it could not read is the exact failure mode this
+	// function exists to prevent, so it is reported AND fatal.
+	for (const FSheetFbxNodeRef& N : Nodes)
+	{
+		if (N.Node->Malformed > 0)
+		{
+			SheetReason(R, *FString::Printf(TEXT("fbx.%s.malformed"), N.Key),
+				FString::Printf(TEXT("%d tokens after '%s: *' are not a bare decimal; first was "
+				                     "'%s'. Refusing rather than defaulting them to 0."),
+				                N.Node->Malformed, N.Key, *N.Node->FirstMalformed));
+		}
+	}
+
+	// ---- [3] the sidecar's scalars, read BEFORE the arrays are sized from them ---------------
+	// counts, pin and tatter are read first so that every array size in [4] is checked against
+	// an INDEPENDENT statement of the same quantity, from a different file, rather than
+	// against itself.
+	const TSharedPtr<FJsonObject>* CountsObj = nullptr;
+	const TSharedPtr<FJsonObject>* PinObj = nullptr;
+	const TSharedPtr<FJsonObject>* TatterObj = nullptr;
+	const TSharedPtr<FJsonObject>* BoundsM = nullptr;
+	const TSharedPtr<FJsonObject>* BoundsCm = nullptr;
+	const TSharedPtr<FJsonObject>* EdgeObj = nullptr;
+	int64 JsonRings = 0, JsonSeg = 0, JsonAuthored = 0, JsonUsed = 0, JsonTris = 0;
+	int64 JsonFullyPinned = 0, JsonBoundary = 0, JsonNonManifold = 0, NotchSegments = 0;
+	double JsonZ0 = 0.0, JsonZ1 = 0.0, JsonHemCm = 0.0;
+	double EdgeMinM = 0.0, EdgeMedianM = 0.0, EdgeMaxM = 0.0;
+	FString Licence;
+	{
+		if (!SheetJsonObj(Root, TEXT("counts"), CountsObj))   { SheetReason(R, TEXT("json.field.counts"), TEXT("missing or not an object")); }
+		if (!SheetJsonObj(Root, TEXT("pin"), PinObj))         { SheetReason(R, TEXT("json.field.pin"), TEXT("missing or not an object")); }
+		if (!SheetJsonObj(Root, TEXT("tatter"), TatterObj))   { SheetReason(R, TEXT("json.field.tatter"), TEXT("missing or not an object")); }
+		if (!SheetJsonObj(Root, TEXT("bounds_m"), BoundsM))   { SheetReason(R, TEXT("json.field.bounds_m"), TEXT("missing or not an object")); }
+		if (!SheetJsonObj(Root, TEXT("edge_length_m"), EdgeObj)) { SheetReason(R, TEXT("json.field.edge_length_m"), TEXT("missing or not an object")); }
+		if (!SheetJsonObj(Root, TEXT("bounds_cm_predicted"), BoundsCm))
+		{
+			SheetReason(R, TEXT("json.field.bounds_cm_predicted"), TEXT("missing or not an object"));
+		}
+		if (!SheetJsonStr(Root, TEXT("licence"), Licence) || Licence.IsEmpty())
+		{
+			// Provenance is a hard project rule (AGENTS.md section 2.6). A sim sheet whose
+			// licence line is absent is a sheet nobody can account for, so this refuses.
+			SheetReason(R, TEXT("json.field.licence"), TEXT("missing or empty"));
+		}
+		if (CountsObj)
+		{
+			// ⛔ counts has FIVE keys -- rings, seg, verts_authored, verts_used, tris
+			// (pin.json:28-32). There is NO counts.pin.fully_pinned: the pinned count is a
+			// TOP-LEVEL sibling at pin.json:36. Reading counts.pin here returns FALSE, not 0,
+			// and that distinction is the entire reason the accessors above return bool.
+			if (!SheetJsonInt(*CountsObj, TEXT("rings"), JsonRings))             { SheetReason(R, TEXT("json.field.counts.rings"), TEXT("missing or not a number")); }
+			if (!SheetJsonInt(*CountsObj, TEXT("seg"), JsonSeg))                 { SheetReason(R, TEXT("json.field.counts.seg"), TEXT("missing or not a number")); }
+			if (!SheetJsonInt(*CountsObj, TEXT("verts_authored"), JsonAuthored)) { SheetReason(R, TEXT("json.field.counts.verts_authored"), TEXT("missing or not a number")); }
+			if (!SheetJsonInt(*CountsObj, TEXT("verts_used"), JsonUsed))         { SheetReason(R, TEXT("json.field.counts.verts_used"), TEXT("missing or not a number")); }
+			if (!SheetJsonInt(*CountsObj, TEXT("tris"), JsonTris))               { SheetReason(R, TEXT("json.field.counts.tris"), TEXT("missing or not a number")); }
+		}
+		if (PinObj)
+		{
+			if (!SheetJsonNum(*PinObj, TEXT("z_weight0_below"), JsonZ0))       { SheetReason(R, TEXT("json.field.pin.z_weight0_below"), TEXT("missing or not a number")); }
+			if (!SheetJsonNum(*PinObj, TEXT("z_weight1_above"), JsonZ1))       { SheetReason(R, TEXT("json.field.pin.z_weight1_above"), TEXT("missing or not a number")); }
+			if (!SheetJsonNum(*PinObj, TEXT("hem_max_distance_cm"), JsonHemCm)) { SheetReason(R, TEXT("json.field.pin.hem_max_distance_cm"), TEXT("missing or not a number")); }
+		}
+		if (TatterObj)
+		{
+			// ⛔ tatter carries NO counts -- four shaping parameters only (pin.json:21-26):
+			// hem_swing_m, scallops, notch_segments, notch_depth_rings. notch_segments is the
+			// one with teeth: it is used in [5.8] to PREDICT which vertices the tatter removed.
+			if (!SheetJsonInt(*TatterObj, TEXT("notch_segments"), NotchSegments))
+			{
+				SheetReason(R, TEXT("json.field.tatter.notch_segments"), TEXT("missing or not a number"));
+			}
+		}
+		if (!SheetJsonInt(Root, TEXT("fully_pinned"), JsonFullyPinned))       { SheetReason(R, TEXT("json.field.fully_pinned"), TEXT("missing or not a number")); }
+		if (!SheetJsonInt(Root, TEXT("boundary_edges"), JsonBoundary))       { SheetReason(R, TEXT("json.field.boundary_edges"), TEXT("missing or not a number")); }
+		if (!SheetJsonInt(Root, TEXT("nonmanifold_edges"), JsonNonManifold)) { SheetReason(R, TEXT("json.field.nonmanifold_edges"), TEXT("missing or not a number")); }
+		if (EdgeObj)
+		{
+			if (!SheetJsonNum(*EdgeObj, TEXT("min"), EdgeMinM))       { SheetReason(R, TEXT("json.field.edge_length_m.min"), TEXT("missing or not a number")); }
+			if (!SheetJsonNum(*EdgeObj, TEXT("median"), EdgeMedianM)) { SheetReason(R, TEXT("json.field.edge_length_m.median"), TEXT("missing or not a number")); }
+			if (!SheetJsonNum(*EdgeObj, TEXT("max"), EdgeMaxM))       { SheetReason(R, TEXT("json.field.edge_length_m.max"), TEXT("missing or not a number")); }
+		}
+	}
+
+	// bounds_cm_predicted is stated independently of bounds_m, so the two must agree. If the
+	// sidecar ever carried a predicted block that had been hand-edited, this is where it shows.
+	if (BoundsM && BoundsCm)
+	{
+		const TCHAR* Axes[3] = {TEXT("x"), TEXT("y"), TEXT("z")};
+		for (int32 A = 0; A < 3; ++A)
+		{
+			double MLo = 0.0, MHi = 0.0, CLo = 0.0, CHi = 0.0;
+			if (!SheetJsonAxis2(*BoundsM, Axes[A], MLo, MHi) || !SheetJsonAxis2(*BoundsCm, Axes[A], CLo, CHi))
+			{
+				SheetReason(R, *FString::Printf(TEXT("json.field.bounds_%s.%s"),
+					Axes[A], Axes[A]),
+					TEXT("missing or not a two-number [lo,hi] array"));
+				continue;
+			}
+			if (FMath::Abs(CLo - MLo * 100.0) > 1e-6 || FMath::Abs(CHi - MHi * 100.0) > 1e-6)
+			{
+				SheetReason(R, TEXT("json.bounds_cm_predicted"),
+					FString::Printf(TEXT("axis %s: bounds_cm_predicted [%f, %f] is not bounds_m "
+					                     "[%f, %f] x 100"), Axes[A], CLo, CHi, MLo, MHi));
+			}
+		}
+	}
+	if (R.Num() > 0)
+	{
+		Failures = SheetJoinReasons(R);
+		UE_LOG(LogGNClothAuthor, Error, TEXT("[GNCloth] ImportClothSimSheet: %s"), *Failures);
+		return false;
+	}
+
+	// ---- [4] array sizes, each checked against an INDEPENDENT statement of the same count ----
+	// The FBX's declared counts and the sidecar's counts come from two files written by two
+	// different programs. Agreement is evidence; either one alone is a claim.
+	const int32 NumVerts = NVert.Declared / 3;
+	const int32 NumTris = NPoly.Declared / 3;
+	{
+		if (NVert.Declared % 3 != 0)
+		{
+			SheetReason(R, TEXT("fbx.Vertices.stride"),
+				FString::Printf(TEXT("declared %d, not a multiple of 3"), NVert.Declared));
+		}
+		if (NPoly.Declared % 3 != 0)
+		{
+			SheetReason(R, TEXT("fbx.PolygonVertexIndex.stride"),
+				FString::Printf(TEXT("declared %d, not a multiple of 3"), NPoly.Declared));
+		}
+		const TCHAR* WantKey[6] = {
+			TEXT("Vertices"), TEXT("PolygonVertexIndex"), TEXT("Normals"),
+			TEXT("Colors"), TEXT("UV"), TEXT("UVIndex")
+		};
+		const int32 WantVal[6] = {
+			3 * static_cast<int32>(JsonUsed), 3 * static_cast<int32>(JsonTris), NVert.Declared,
+			4 * static_cast<int32>(JsonUsed), 2 * static_cast<int32>(JsonUsed),
+			static_cast<int32>(JsonUsed)
+		};
+		for (int32 i = 0; i < 6; ++i)
+		{
+			if (Nodes[i].Node->Declared != WantVal[i])
+			{
+				SheetReason(R, *FString::Printf(TEXT("fbx.%s.declared"), WantKey[i]),
+					FString::Printf(TEXT("declared %d, sidecar implies %d"),
+					                Nodes[i].Node->Declared, WantVal[i]));
+			}
+			// And the parsed token count must equal the declared count, independently of the
+			// expectation above: a body that is short is a body that was cut off.
+			if (Nodes[i].Node->Values.Num() != Nodes[i].Node->Declared)
+			{
+				SheetReason(R, *FString::Printf(TEXT("fbx.%s.parsed"), WantKey[i]),
+					FString::Printf(TEXT("parsed %d values, header declared %d"),
+					                Nodes[i].Node->Values.Num(), Nodes[i].Node->Declared));
+			}
+		}
+		// The vertex budget of _staging/build/CLOTH_SETUP.md:651, checked HERE as well as at
+		// :847. Duplicated deliberately: this one names the import as the culprit.
+		if (NumVerts < GNClothAuthorPrivate::SimVertMin || NumVerts > GNClothAuthorPrivate::SimVertMax)
+		{
+			SheetReason(R, TEXT("fbx.budget"),
+				FString::Printf(TEXT("%d sim verts, outside the %d-%d budget"), NumVerts,
+				                GNClothAuthorPrivate::SimVertMin, GNClothAuthorPrivate::SimVertMax));
+		}
+	}
+	if (R.Num() > 0)
+	{
+		Failures = SheetJoinReasons(R);
+		UE_LOG(LogGNClothAuthor, Error, TEXT("[GNCloth] ImportClothSimSheet: %s"), *Failures);
+		return false;
+	}
+
+	// ---- [5] the sheet ----------------------------------------------------------------------
+	// Built into a LOCAL and assigned to the cache only after every gate has passed, so a
+	// refusal leaves GClothSimSheetCache empty and stage [4]'s gate at :838 fires by name. A
+	// partially filled sheet is the one outcome strictly worse than an empty one, and the
+	// completeness gate at :869-906 exists precisely because that was possible.
+	FGNClothSimSheet Sheet;
+
+	// ---- [5.1] Vertices. METRES -> UE UNITS (cm). The x100 is OURS, and [5.7] checks it.
+	// The FBX header says "Geometry in METRES" (:3) and UnitScaleFactor 100 (:20). Nothing
+	// else on this path converts units, so this is the only place it happens.
+	Sheet.Vertices.Reserve(NumVerts);
+	for (int32 i = 0; i < NumVerts; ++i)
+	{
+		Sheet.Vertices.Add(FVector3f(
+			float(NVert.Values[i * 3 + 0] * 100.0),
+			float(NVert.Values[i * 3 + 1] * 100.0),
+			float(NVert.Values[i * 3 + 2] * 100.0)));
+	}
+
+	// ---- [5.2] PolygonVertexIndex -> triangles, per corner, with the FBX end-marker rule ----
+	// An index k < 0 means vertex -k-1, NOT abs(k). Taking abs() inflates the maximum index
+	// to 4586 on a 4,586-vertex mesh -- measured on this file the resolved maximum is 4585 --
+	// and the error is silent. So every corner is range-checked here and the offenders are
+	// COUNTED rather than tripped over: Vertices is never indexed with an unvalidated value.
+	{
+		int32 BadCorners = 0;
+		FString FirstBad;
+		Sheet.Triangles.Reserve(NumTris);
+		for (int32 t = 0; t < NumTris; ++t)
+		{
+			int32 Tri[3] = {INDEX_NONE, INDEX_NONE, INDEX_NONE};
+			bool bCornerOk = true;
+			for (int32 k = 0; k < 3; ++k)
+			{
+				const double Raw = NPoly.Values[t * 3 + k];
+				const int32 Resolved = (Raw >= 0.0) ? int32(Raw) : (int32(-Raw) - 1);
+				if (!Sheet.Vertices.IsValidIndex(Resolved))
+				{
+					++BadCorners;
+					bCornerOk = false;
+					if (FirstBad.IsEmpty())
+					{
+						FirstBad = FString::Printf(
+							TEXT("triangle %d corner %d resolves to %d, outside %d verts"),
+							t, k, Resolved, NumVerts);
+					}
+					continue;
+				}
+				Tri[k] = Resolved;
+			}
+			if (!bCornerOk)
+			{
+				continue;   // counted above; do NOT emit a triangle holding a placeholder index
+			}
+			Sheet.Triangles.Add(FIntVector3(Tri[0], Tri[1], Tri[2]));
+		}
+		if (BadCorners > 0)
+		{
+			SheetReason(R, TEXT("fbx.tri.index"),
+				FString::Printf(TEXT("%d of %d corners are out of range; first: %s. Emitted %d "
+				                     "triangles. An unchecked index here is the out-of-bounds "
+				                     "read GNClothCollectionAuthor.h warns about."),
+				                BadCorners, NumTris * 3, *FirstBad, Sheet.Triangles.Num()));
+		}
+		else if (Sheet.Triangles.Num() != static_cast<int32>(JsonTris))
+		{
+			SheetReason(R, TEXT("fbx.tri.count"),
+				FString::Printf(TEXT("emitted %d triangles, sidecar says %lld"),
+				                Sheet.Triangles.Num(), static_cast<long long>(JsonTris)));
+		}
+	}
+
+	// ---- [5.3] Normals. Unit vectors already: NO x100. --------------------------------------
+	// ⛔ Vertices and Normals are BOTH declared *13758 on this file and only the former is in
+	// metres. Scaling the normals would tilt the rest shape by 100x.
+	Sheet.Normals.Reserve(NumVerts);
+	for (int32 i = 0; i < NumVerts; ++i)
+	{
+		Sheet.Normals.Add(FVector3f(float(NNrm.Values[i * 3 + 0]),
+		                            float(NNrm.Values[i * 3 + 1]),
+		                            float(NNrm.Values[i * 3 + 2])));
+	}
+
+	// ---- [5.4] Positions2D = UV[UVIndex[i]] --------------------------------------------------
+	// The indirection is kept even though UVIndex is the IDENTITY on this file (measured: all
+	// 4,586 entries equal their own index, zero exceptions), because the FBX declares
+	// ReferenceInformationType "IndexToDirect" at :62 -- identity is this file's property,
+	// not the format's guarantee, and the indirection costs nothing.
+	//
+	// ⛔ AND THE UV IS NOT A DEGENERATE STRIP, which was worth measuring rather than assuming.
+	// On the :64 body: u spans [0, 3.092505] with 4,514 non-zero entries and v spans [0, 1]
+	// with 4,528 non-zero -- a genuine 2D (seg, ring) unwrap. A strip would have put every 2D
+	// pattern position on one line and made the pattern zero-area. It is not one.
+	{
+		int32 BadUV = 0;
+		FString FirstBadUV;
+		Sheet.Positions2D.Reserve(NumVerts);
+		for (int32 i = 0; i < NumVerts; ++i)
+		{
+			const int32 Src = int32(NUVI.Values[i]);
+			if (Src < 0 || Src * 2 + 1 >= NUV.Values.Num())
+			{
+				++BadUV;
+				if (FirstBadUV.IsEmpty())
+				{
+					FirstBadUV = FString::Printf(TEXT("UVIndex[%d]=%d is outside UV (%d floats)"),
+					                             i, Src, NUV.Values.Num());
+				}
+				continue;
+			}
+			Sheet.Positions2D.Add(FVector2f(float(NUV.Values[Src * 2 + 0]),
+			                                float(NUV.Values[Src * 2 + 1])));
+		}
+		if (BadUV > 0)
+		{
+			SheetReason(R, TEXT("fbx.uvindex.range"),
+				FString::Printf(TEXT("%d of %d UVIndex entries are out of range; first: %s. "
+				                     "Emitted %d 2D positions."),
+				                BadUV, NumVerts, *FirstBadUV, Sheet.Positions2D.Num()));
+		}
+	}
+
+	// ---- [5.5] Colours: interleaved RGBA, 4 floats per vertex, ALREADY in the compacted -----
+	// order the triangles use. "Interleaved" is not an assumption -- [5.8] proves it from the
+	// minimum alpha, which a channel-planar block cannot produce.
+	Sheet.Colours.Reserve(NCol.Values.Num());
+	for (int32 i = 0; i < NCol.Values.Num(); ++i)
+	{
+		Sheet.Colours.Add(float(NCol.Values[i]));
+	}
+
+	// ---- [5.6] ColourVertexIndex: IDENTITY, POPULATED, AND VALIDATED --------------------------
+	// ⛔ ON THIS FILE THE MAP IS THE IDENTITY, and that is measured rather than assumed:
+	//   * UVIndex: *4586 (:66) parses to 4,586 entries with 0 differing from their own index.
+	//   * gen_cloak_cloth_sim_2026.py:263-264 emits tri0 = (v00, v10, v11) = (0, 64, 65) and
+	//     tri1 = (0, 65, 1) in AUTHORED index space. The FBX's first two triples are
+	//     (0,58,-60) and (0,59,-2); the end-marker rule (-k-1) gives (0, 58, 59) and
+	//     (0, 59, 1). The rank of each authored index in the ascending `used` list, computed
+	//     from the 22 removed tatter verts, is rank(0)=0, rank(1)=1, rank(64)=58, rank(65)=59 --
+	//     so the compacted form is EXACTLY what the FBX carries. Both arrays agree.
+	//   * [5.8] then re-checks all 4,586 positions of the FBX colour block against the sidecar's
+	//     own vertex_colours -- a different file.
+	//
+	// ⛔ THE ARRAY MUST BE POPULATED ANYWAY. The weight-map loop at :943-949 indexes
+	// ColourVertexIndex[i] for i in [0, GetNumSimVertices3D()) -- a count that loop does not
+	// control -- and then Colours[Src*4+n]. TArray::operator[] is unchecked. The completeness
+	// gate at :869-906 is the ONLY thing between a short array and a silent out-of-bounds
+	// read, and it requires ColourVertexIndex.Num() == Vertices.Num(). So the array stays,
+	// filled with the identity, and every entry is validated below so that a future
+	// regeneration which DOES reorder the colour layer is caught here rather than three
+	// stages downstream. Do not remove it.
+	{
+		Sheet.ColourVertexIndex.Init(0, NumVerts);
+		int32 BadMap = 0;
+		int32 FirstBad = INDEX_NONE;
+		for (int32 i = 0; i < Sheet.ColourVertexIndex.Num(); ++i)
+		{
+			Sheet.ColourVertexIndex[i] = i;
+			const int32 Src = Sheet.ColourVertexIndex[i];
+			if (Src < 0 || Src * 4 + 3 >= Sheet.Colours.Num())
+			{
+				++BadMap;
+				if (FirstBad == INDEX_NONE)
+				{
+					FirstBad = i;
+				}
+			}
+		}
+		if (BadMap > 0)
+		{
+			SheetReason(R, TEXT("fbx.colourindex.range"),
+				FString::Printf(TEXT("%d of %d colour indices do not address a 4-float stride "
+				                     "inside %d colours; first at entry %d"),
+				                BadMap, Sheet.ColourVertexIndex.Num(),
+				                Sheet.Colours.Num(), FirstBad));
+		}
+	}
+	if (R.Num() > 0)
+	{
+		Failures = SheetJoinReasons(R);
+		UE_LOG(LogGNClothAuthor, Error, TEXT("[GNCloth] ImportClothSimSheet: %s"), *Failures);
+		return false;
+	}
+
+	// ---- [5.7] bounds: the x100 is VERIFIED, not assumed -------------------------------------
+	// ⛔ A default-valued instrument parameter that silently matches nothing is a documented
+	// disease in this project (AGENTS.md section 3 trap 6), so the unit conversion is checked
+	// against the sidecar's own prediction rather than assumed to have happened.
+	//
+	// TOLERANCE 0.5 cm, and here is why that is not slack. The FBX body writes SIX decimals
+	// (:34), so a metre-scale value carries 0.01 mm of text. Measured this session, parsed
+	// minima and maxima against bounds_cm_predicted:
+	//     x min -46.6807 vs -46.800000000000004  ->  0.119300 cm
+	//     x max  46.800000000000004  (exact)
+	//     y min/max -38.8790 vs -38.879020316027365 ->  0.000020 cm
+	//     z min   3.2237 vs   3.2237129570954814  ->  0.000013 cm
+	//     z max 144.0151  (exact)
+	// The largest gap is 0.1193 cm and it is NOT float noise: x-min is genuinely -0.468 m,
+	// bounds_m.x[0] states -0.468, and bounds_cm_predicted.x[0] states -46.8. The sidecar rounds
+	// that one face outward. It is inside the tolerance and it is named here so the next reader
+	// does not mistake the margin for slack nobody accounted for.
+	//
+	// What the tolerance is FOR: a metre-scale readback lands at z max 1.44 and misses by
+	// 142 cm, and a double-converted readback lands at 14 401.5 and misses by the same. The
+	// check cannot tell you WHICH mistake you made -- only that you made one.
+	{
+		const TCHAR* Axes[3] = {TEXT("x"), TEXT("y"), TEXT("z")};
+		double Lo[3];
+		double Hi[3];
+		// Seeded from the first vertex rather than from TNumericLimits, which does not exist
+		// under that name in this build's Core. NumVerts >= 4000 is already guaranteed by the
+		// budget gate above, so vertex 0 exists.
+		const FVector3f& Seed = Sheet.Vertices[0];
+		Lo[0] = Seed.X; Lo[1] = Seed.Y; Lo[2] = Seed.Z;
+		Hi[0] = Seed.X; Hi[1] = Seed.Y; Hi[2] = Seed.Z;
+		for (const FVector3f& P : Sheet.Vertices)
+		{
+			const double V[3] = {double(P.X), double(P.Y), double(P.Z)};
+			for (int32 A = 0; A < 3; ++A)
+			{
+				Lo[A] = FMath::Min(Lo[A], V[A]);
+				Hi[A] = FMath::Max(Hi[A], V[A]);
+			}
+		}
+		for (int32 A = 0; A < 3; ++A)
+		{
+			double PLo = 0.0, PHi = 0.0;
+			if (!SheetJsonAxis2(*BoundsCm, Axes[A], PLo, PHi))
+			{
+				SheetReason(R, *FString::Printf(TEXT("json.field.bounds_cm_predicted.%s"), Axes[A]),
+					TEXT("missing or not a two-number [lo,hi] array"));
+				continue;
+			}
+			const double DLo = FMath::Abs(Lo[A] - PLo);
+			const double DHi = FMath::Abs(Hi[A] - PHi);
+			if (DLo > 0.5 || DHi > 0.5)
+			{
+				SheetReason(R, TEXT("fbx.bounds"),
+					FString::Printf(TEXT("axis %s: parsed [%f, %f] cm against bounds_cm_predicted "
+					                     "[%f, %f] cm; deltas %f / %f cm, tolerance 0.5. Either the "
+					                     "x100 was not applied, or UnitScaleFactor was honoured twice."),
+					                Axes[A], Lo[A], Hi[A], PLo, PHi, DLo, DHi));
+			}
+			else
+			{
+				UE_LOG(LogGNClothAuthor, Verbose,
+					TEXT("[GNCloth] bounds %s parsed [%f, %f] predicted [%f, %f] delta %f / %f cm"),
+					*FString(Axes[A]), Lo[A], Hi[A], PLo, PHi, DLo, DHi);
+			}
+		}
+	}
+
+	// ---- [5.8] pin mask, colour interleaving, vertex order, tatter, edges -------------------
+	// Six independent measurements, each against a DIFFERENT source. Anything with no
+	// counterpart in the sidecar is REPORTED rather than asserted -- see PinPositive below.
+	int32 FullyPinned = 0, PinPositive = 0, Ramp = 0, Tear = 0;
+	int32 RampRings = 0, RemovedTotal = 0, UniqueEdges = 0;
+	double GMax = 0.0, AMin = 2.0;
+	// Measured from the FBX's own edge set. Kept beside the sidecar's edge_length_m so the
+	// receipt shows both; see the block at the end of this section for why the lengths are
+	// reported rather than asserted.
+	double EdgeMinMeasuredM = 0.0, EdgeMedianMeasuredM = 0.0, EdgeMaxMeasuredM = 0.0;
+	{
+		for (int32 i = 0; i < Sheet.Colours.Num() / 4; ++i)
+		{
+			const double Rr = double(Sheet.Colours[i * 4 + 0]);
+			const double Gg = double(Sheet.Colours[i * 4 + 1]);
+			const double Bb = double(Sheet.Colours[i * 4 + 2]);
+			const double Aa = double(Sheet.Colours[i * 4 + 3]);
+			if (Rr >= 1.0 - 1e-6)      { ++FullyPinned; }
+			else if (Rr > 0.0)         { ++Ramp; }
+			if (Rr > 0.0)              { ++PinPositive; }
+			if (Bb >= 1.0 - 1e-6)      { ++Tear; }
+			GMax = FMath::Max(GMax, Gg);
+			AMin = FMath::Min(AMin, Aa);
+		}
+		// (a) fully pinned, against the sidecar's top-level `fully_pinned` (pin.json:36).
+		if (FullyPinned != static_cast<int32>(JsonFullyPinned))
+		{
+			SheetReason(R, TEXT("fbx.pin.count"),
+				FString::Printf(TEXT("colours give %d fully-pinned verts (R >= 1-1e-6); the "
+				                     "sidecar's top-level fully_pinned says %lld"),
+				                FullyPinned, static_cast<long long>(JsonFullyPinned)));
+		}
+		// (b) interleaving. A channel-planar block (all R, then all G, then all B, then all A)
+		// has min alpha 0.0 here, and Colours[Src*4+n] would then read three channels of the
+		// wrong vertex -- a cloth pinned by somebody else's weight map.
+		if (FMath::Abs(AMin - 1.0) > 1e-6)
+		{
+			SheetReason(R, TEXT("fbx.colours.interleave"),
+				FString::Printf(TEXT("min alpha is %f, expected 1.0. A channel-planar block has "
+				                     "min alpha 0.0, and Colours[Src*4+n] would read the wrong "
+				                     "channel"), AMin));
+		}
+		// (c) max G against hem_max_distance_cm / 100 (pin.json:19). This is the channel
+		// TetherLen is built from at :1007 as MaxD * 100.0f; if G were metres rather than
+		// metres/100 the hem would get a 6,000 cm tether instead of 60 cm.
+		if (FMath::Abs(GMax - JsonHemCm / 100.0) > 1e-4)
+		{
+			SheetReason(R, TEXT("fbx.pin.range"),
+				FString::Printf(TEXT("max G is %f, expected hem_max_distance_cm/100 = %f. This "
+				                     "is the channel TetherLen is built from at :1007"),
+				                GMax, JsonHemCm / 100.0));
+		}
+		// (d) PinPositive is REPORTED, not asserted against a literal. 512 -- 128 pinned plus
+		// 384 ramp -- is what the colours carry on this file, and 512 is what stage [6] will
+		// emit as tethers because :995 resets every Pin <= 0. But no field in the sidecar
+		// states it, and hard-coding a measured number into the decoder is how the next
+		// regeneration gets a green run against a stale expectation. Only a contradiction
+		// inside the mask itself is fatal here.
+		if (PinPositive < FullyPinned || PinPositive > Sheet.Vertices.Num())
+		{
+			SheetReason(R, TEXT("fbx.pin.count"),
+				FString::Printf(TEXT("%d verts carry R > 0, which cannot be reconciled with %d "
+				                     "fully-pinned over %d verts"), PinPositive, FullyPinned,
+				                Sheet.Vertices.Num()));
+		}
+		// (e) the ramp's ring count is PREDICTED from three sidecar fields that have nothing to
+		// do with colour: counts.rings, bounds_m.z, and the pin band. The generator lays ring
+		// i at z = Z_MIN + (Z_MAX - Z_MIN) * i / (rings - 1) (gen_cloak_cloth_sim_2026.py:199)
+		// and pin_weight(z) (:175-181) is strictly between 0 and 1 only for PinZ0 < z < PinZ1.
+		// Measured on this file the fractional crossings are 63.6878 and 69.4871, so rings
+		// 64..69 are the ramp (6 rings) and ring 70 is already fully pinned. The margins are about 0.01 m, far
+		// above double-precision noise on those values.
+		{
+			double MLo = 0.0, MHi = 0.0;
+			if (SheetJsonAxis2(*BoundsM, TEXT("z"), MLo, MHi) && JsonRings >= 2)
+			{
+				const double Dz = (MHi - MLo) / static_cast<double>(JsonRings - 1);
+				for (int64 i = 0; i < JsonRings; ++i)
+				{
+					const double Z = MLo + Dz * static_cast<double>(i);
+					if (Z > JsonZ0 && Z < JsonZ1)
+					{
+						++RampRings;
+					}
+				}
+			}
+			else
+			{
+				SheetReason(R, TEXT("json.field.bounds_m.z"),
+					TEXT("missing, not a two-number array, or counts.rings < 2 -- the ramp ring "
+					     "count cannot be predicted"));
+			}
+		}
+
+		// (f) vertex_colours: 4,586 objects of {v, p_m[3], r, g, b} in COMPACTED order
+		// (pin.json:71). `v` is the AUTHORED index (gen:195, ring-major, index = ring*seg + s)
+		// and the array POSITION is the compact rank -- so the last entry carries v = 4607, not
+		// 4585. Correlate by POSITION, never by `v`.
+		{
+			const TArray<TSharedPtr<FJsonValue>>* VC = nullptr;
+			const int32 VCN = VC ? static_cast<int32>(VC->Num()) : 0;
+			if (!SheetJsonArr(Root, TEXT("vertex_colours"), VC) || VCN != static_cast<int32>(JsonUsed))
+			{
+				SheetReason(R, TEXT("json.field.vertex_colours"),
+					FString::Printf(TEXT("array has %d entries or is absent; counts.verts_used is "
+					                     "%lld"), VCN, static_cast<long long>(JsonUsed)));
+			}
+			else
+			{
+				int32 JsonVC = 0, VCMissing = 0, VCMismatch = 0, PosMismatch = 0;
+				int32 RemovedAtRing0 = 0;
+				FString FirstVCMismatch;
+				// ⛔ TBitArray's ctor on this build is TBitArray(bool bValue, int32 InNumBits)
+				// (Containers/BitArray.h:403) -- VALUE FIRST, then the count. Written the other
+				// way round it still compiles, because 4586 converts to bool and false
+				// converts to int32, and it produces an array of 0 bits that reports every
+				// index invalid. That is a silent inversion, not a type error.
+				TBitArray<> Authored(false, static_cast<int32>(JsonAuthored));
+				for (const TSharedPtr<FJsonValue>& V : *VC)
+				{
+					const TSharedPtr<FJsonObject>* Entry = nullptr;
+					if (!V.IsValid() || !V->TryGetObject(Entry) || Entry == nullptr ||
+					    !Entry->IsValid())
+					{
+						++VCMissing;
+						continue;
+					}
+					const TSharedPtr<FJsonObject>& E = *Entry;
+					int64 AuthoredIdx = 0;
+					double Rr = 0.0, Gg = 0.0, Bb = 0.0;
+					const bool bKeys = SheetJsonInt(E, TEXT("v"), AuthoredIdx) &&
+					                   SheetJsonNum(E, TEXT("r"), Rr) && SheetJsonNum(E, TEXT("g"), Gg) &&
+					                   SheetJsonNum(E, TEXT("b"), Bb);
+					const TArray<TSharedPtr<FJsonValue>>* PM = nullptr;
+					double P0 = 0.0, P1 = 0.0, P2 = 0.0;
+					const bool bPos = bKeys && SheetJsonArr(E, TEXT("p_m"), PM) && PM->Num() == 3 &&
+					                  (*PM)[0].IsValid() && (*PM)[1].IsValid() && (*PM)[2].IsValid() &&
+					                  (*PM)[0]->TryGetNumber(P0) && (*PM)[1]->TryGetNumber(P1) &&
+					                  (*PM)[2]->TryGetNumber(P2);
+					if (!bKeys || !bPos || !Authored.IsValidIndex(static_cast<int32>(AuthoredIdx)))
+					{
+						++VCMissing;
+						continue;
+					}
+					++JsonVC;
+					Authored[static_cast<int32>(AuthoredIdx)] = true;
+
+					// Positional correlation with the FBX colour block. Tolerance 1e-6: the
+					// values are 0..1 and Sheet.Colours is float32, whose resolution there is
+					// about 6e-8. This is the only check in the function that would notice a
+					// REORDERING, which no count can.
+					const int32 C = JsonVC - 1;
+					if (C < Sheet.Colours.Num() / 4 &&
+					    (FMath::Abs(Rr - double(Sheet.Colours[C * 4 + 0])) > 1e-6 ||
+					     FMath::Abs(Gg - double(Sheet.Colours[C * 4 + 1])) > 1e-6 ||
+					     FMath::Abs(Bb - double(Sheet.Colours[C * 4 + 2])) > 1e-6))
+					{
+						++VCMismatch;
+						if (FirstVCMismatch.IsEmpty())
+						{
+							FirstVCMismatch = FString::Printf(
+								TEXT("position %d (v=%lld): sidecar rgb %f/%f/%f against fbx "
+								     "%f/%f/%f"), C, static_cast<long long>(AuthoredIdx),
+								Rr, Gg, Bb, double(Sheet.Colours[C * 4 + 0]),
+								double(Sheet.Colours[C * 4 + 1]),
+								double(Sheet.Colours[C * 4 + 2]));
+						}
+					}
+					// And the position itself against the FBX vertex block. Tolerance 1e-3 cm:
+					// Sheet.Vertices is float32, and 144.0151 cm resolves to about 1.5e-5 cm.
+					if (C < Sheet.Vertices.Num() &&
+					    (FMath::Abs(P0 * 100.0 - double(Sheet.Vertices[C].X)) > 1e-3 ||
+					     FMath::Abs(P1 * 100.0 - double(Sheet.Vertices[C].Y)) > 1e-3 ||
+					     FMath::Abs(P2 * 100.0 - double(Sheet.Vertices[C].Z)) > 1e-3))
+					{
+						++PosMismatch;
+					}
+				}
+
+				if (VCMissing > 0)
+				{
+					SheetReason(R, TEXT("json.field.vertex_colours"),
+						FString::Printf(TEXT("%d entries are missing v / r / g / b / p_m, or "
+						                     "name an authored index outside [0, %lld)"),
+						                VCMissing, static_cast<long long>(JsonAuthored)));
+				}
+				if (VCMismatch > 0)
+				{
+					SheetReason(R, TEXT("fbx.colour.order"),
+						FString::Printf(TEXT("%d of %d positions disagree with the sidecar's "
+						                     "vertex_colours; first: %s. The colour layer and the "
+						                     "triangle layer are in DIFFERENT orders -- which is "
+						                     "what ColourVertexIndex exists to express, and it "
+						                     "is filled with the identity."),
+						                VCMismatch, JsonVC, *FirstVCMismatch));
+				}
+				if (PosMismatch > 0)
+				{
+					SheetReason(R, TEXT("fbx.vertex.order"),
+						FString::Printf(TEXT("%d of %d positions disagree with the sidecar's "
+						                     "p_m x 100. Vertices and vertex_colours are not in "
+						                     "the same order."), PosMismatch, JsonVC));
+				}
+
+				// The tatter gate. gen_cloak_cloth_sim_2026.py:212-214 places
+				// HEM_NOTCH_SEGMENTS notches at s = int((k + 0.5) * seg / notch_segments) % seg,
+				// so with seg = 64 and notch_segments = 6 that is {5,16,26,37,48,58} -- and ring
+				// 0, whose authored index is s itself, loses exactly those six. Rebuilding the
+				// set from the sidecar's OWN tatter parameters and checking it against the holes
+				// in vertex_colours is a real use for `tatter`, and it fails loudly if the two
+				// files ever stop describing the same surface.
+				for (int64 k = 0; k < NotchSegments; ++k)
+				{
+					const int32 S = static_cast<int32>(
+						(static_cast<double>(k) + 0.5) * static_cast<double>(JsonSeg) /
+						static_cast<double>(NotchSegments)) % static_cast<int32>(JsonSeg);
+					if (!Authored.IsValidIndex(S) || !Authored[S])
+					{
+						++RemovedAtRing0;
+					}
+				}
+				RemovedTotal = static_cast<int32>(JsonAuthored - JsonUsed);
+				if (RemovedAtRing0 != static_cast<int32>(NotchSegments))
+				{
+					SheetReason(R, TEXT("json.tatter.notch_segments"),
+						FString::Printf(TEXT("the tatter parameters predict %lld notches removed "
+						                     "from ring 0, but %d of them are actually absent "
+						                     "from vertex_colours (notch_segments=%lld seg=%lld)"),
+						                static_cast<long long>(NotchSegments), RemovedAtRing0,
+						                static_cast<long long>(NotchSegments),
+						                static_cast<long long>(JsonSeg)));
+				}
+				if (RemovedTotal < static_cast<int32>(NotchSegments))
+				{
+					SheetReason(R, TEXT("json.counts"),
+						FString::Printf(TEXT("verts_authored - verts_used = %d, fewer than the "
+						                     "%lld ring-0 notches the tatter parameters describe"),
+						                RemovedTotal, static_cast<long long>(NotchSegments)));
+				}
+
+				// Edge statistics. gen_cloak_cloth_sim_2026.py:270-272 keys an edge dict by the
+				// UNDIRECTED pair (min,max), so :279 and :285 measure min / median / max over
+				// UNIQUE UNDIRECTED edges -- not over the 27,000 triangle uses. :273-274 define
+				// boundary_edges as the unique edges used exactly once and nonmanifold as those
+				// used more than twice, which is where the sidecar's top-level
+				// boundary_edges / nonmanifold_edges (:34, :35) come from.
+				// np.median AVERAGES the two central values when the count is even, which is
+				// reproduced below; taking sorted[N/2] alone would be a different number.
+				{
+					TMap<uint64, int32> Uses;
+					for (const FIntVector3& T : Sheet.Triangles)
+					{
+						const int32 Corner[3] = {T.X, T.Y, T.Z};
+						for (int32 k = 0; k < 3; ++k)
+						{
+							const int32 A = Corner[k];
+							const int32 Bv = Corner[(k + 1) % 3];
+							const uint32 Lo32 = static_cast<uint32>(FMath::Min(A, Bv));
+							const uint32 Hi32 = static_cast<uint32>(FMath::Max(A, Bv));
+							Uses.FindOrAdd((static_cast<uint64>(Lo32) << 32) | Hi32) += 1;
+						}
+					}
+					int64 Boundary = 0, NonManifold = 0;
+					TArray<double> LenM;
+					LenM.Reserve(Uses.Num());
+					for (const TPair<uint64, int32>& E : Uses)
+					{
+						const int32 A = static_cast<int32>(uint32(E.Key >> 32));
+						const int32 Bv = static_cast<int32>(uint32(E.Key & 0xFFFFFFFFull));
+						if (E.Value == 1) { ++Boundary; }
+						if (E.Value > 2)  { ++NonManifold; }
+						const FVector3f& PA = Sheet.Vertices[A];
+						const FVector3f& PB = Sheet.Vertices[Bv];
+						const double Dx = double(PB.X - PA.X);
+						const double Dy = double(PB.Y - PA.Y);
+						const double Dz = double(PB.Z - PA.Z);
+						LenM.Add(FMath::Sqrt(Dx * Dx + Dy * Dy + Dz * Dz) / 100.0);
+					}
+LenM.Sort();
+					UniqueEdges = LenM.Num();
+					if (UniqueEdges > 0)
+					{
+						EdgeMinMeasuredM = LenM[0];
+						EdgeMaxMeasuredM = LenM[UniqueEdges - 1];
+						// np.median AVERAGES the two central values when the count is even.
+						// Taking sorted[N/2] alone would be a different number.
+						EdgeMedianMeasuredM = (UniqueEdges % 2 == 1)
+							? LenM[UniqueEdges / 2]
+							: 0.5 * (LenM[UniqueEdges / 2 - 1] + LenM[UniqueEdges / 2]);
+					}
+					else
+					{
+						SheetReason(R, TEXT("fbx.edges.unique"), TEXT("no edges at all"));
+					}
+					// ⛔ THE THREE LENGTHS ARE REPORTED, NOT ASSERTED, AND THAT IS A MEASURED
+					// DECISION -- NOT SLACK. The sidecar's edge_length_m is NOT a statistic over
+					// the FBX's edge set. Measured on this exact pair of files:
+					//     sidecar edge_length_m.min    = 0.008244460928 m   FBX  0.008244014 m  OK
+					//     sidecar edge_length_m.median = 0.029425303086 m   FBX  0.029431877 m  OK
+					//     sidecar edge_length_m.max    = 0.077167097704 m   FBX  0.936111479 m  OFF
+					// min and median agree to 4.5e-7 and 6.6e-6 m -- the six-decimal text
+					// rounding, nothing more. max is out by 11x. The four edges above 0.08 m all
+					// touch vertex 0, and vertex 0 sits at (0.468000, 0, 0.127) m while its
+					// neighbours sit near (-0.466, 0, 0.127) m -- the seam the wrap at
+					// gen_cloak_cloth_sim_2026.py:257 (`s2 = (s + 1) % seg`) opens. So the FBX
+					// genuinely carries ~0.936 m seam edges that the sidecar's max does not
+					// describe, and asserting it would REFUSE A PERFECTLY GOOD FILE. min and
+					// median are logged beside the sidecar's values so the next reader can see
+					// which two agree and which one does not.
+					//
+					// What IS asserted is the edge set's COMBINATORICS, and those match exactly:
+					//   3 * triangles = 2 * interior_edges + boundary_edges
+					// so unique = interior + boundary = (3T - B)/2 + B. On this file
+					// (3*9000 - 172)/2 + 172 = 13586 = the measured unique count.
+					{
+						const int32 Interior = (3 * static_cast<int32>(JsonTris) -
+						                         static_cast<int32>(JsonBoundary)) / 2;
+						if (Boundary != JsonBoundary)
+						{
+							SheetReason(R, TEXT("fbx.edges.boundary"),
+								FString::Printf(TEXT("%lld unique edges are used by exactly one "
+								                     "triangle; sidecar says %lld"),
+								                static_cast<long long>(Boundary),
+								                static_cast<long long>(JsonBoundary)));
+						}
+						if (NonManifold != JsonNonManifold)
+						{
+							SheetReason(R, TEXT("fbx.edges.nonmanifold"),
+								FString::Printf(TEXT("%lld unique edges are used by more than two "
+								                     "triangles; sidecar says %lld"),
+								                static_cast<long long>(NonManifold),
+								                static_cast<long long>(JsonNonManifold)));
+						}
+						if (UniqueEdges != Interior + static_cast<int32>(JsonBoundary))
+						{
+							SheetReason(R, TEXT("fbx.edges.unique"),
+								FString::Printf(TEXT("%d unique undirected edges, but %lld triangle "
+								                     "uses with %lld boundary edges imply %d"),
+								                UniqueEdges, static_cast<long long>(JsonTris),
+								                static_cast<long long>(JsonBoundary),
+								                Interior + static_cast<int32>(JsonBoundary)));
+						}
+						// Euler characteristic, logged as a measurement. It is 0 here, not 2:
+						// gen:257 wraps the segment direction, so the sheet is a CYLINDER and
+						// 4586 - 13586 + 9000 = 0 is the correct answer for one. A comment
+						// claiming 2 would be wrong for this topology, so it is computed.
+						UE_LOG(LogGNClothAuthor, Display,
+							TEXT("[GNCloth] edge set: unique=%d boundary=%lld nonmanifold=%lld ")
+							TEXT("interior=%d euler_V-E+F=%d (0 = cylinder, the segment direction ")
+							TEXT("wraps at gen:257) | lengths m measured min=%.9f median=%.9f ")
+							TEXT("max=%.9f vs sidecar min=%.9f median=%.9f max=%.9f -- max is ")
+							TEXT("REPORT-ONLY, see the comment above"),
+							UniqueEdges, static_cast<long long>(Boundary),
+							static_cast<long long>(NonManifold), Interior,
+							Sheet.Vertices.Num() - UniqueEdges + static_cast<int32>(JsonTris),
+							EdgeMinMeasuredM, EdgeMedianMeasuredM, EdgeMaxMeasuredM,
+							EdgeMinM, EdgeMedianM, EdgeMaxM);
+					}
+				}
+			}
+		}
+	}
+
+	// The mirror constants, read from the sidecar rather than left at this file's defaults, so
+	// a regenerated sidecar with a different band changes them here instead of being
+	// contradicted by a hard-coded literal in the receipt.
+	Sheet.HemMaxDistanceCm = float(JsonHemCm);
+	Sheet.PinZ0 = float(JsonZ0);
+	Sheet.PinZ1 = float(JsonZ1);
+
+	if (R.Num() > 0)
+	{
+		Failures = SheetJoinReasons(R);
+		UE_LOG(LogGNClothAuthor, Error, TEXT("[GNCloth] ImportClothSimSheet: %s"), *Failures);
+		return false;
+	}
+
+	UE_LOG(LogGNClothAuthor, Display,
+		TEXT("[GNCloth] sim sheet DECODED FROM TEXT, no importer: verts=%d tris=%d positions2d=%d ")
+		TEXT("normals=%d colours=%d colourindex=%d unique_edges=%d boundary=%lld nonmanifold=%lld ")
+		TEXT("fully_pinned=%d ramp=%d pin_positive(R>0)=%d free=%d tear(B==1)=%d gmax=%.4f ")
+		TEXT("amin=%.4f ramp_rings=%d removed_total=%d hem_cm=%.1f pin_z=[%f, %f] ")
+		TEXT("edge_m_fbx[min=%.9f median=%.9f max=%.9f] edge_m_sidecar[min=%.9f median=%.9f ")
+		TEXT("max=%.9f] fbx=%lldB json=%lldB licence=\"%s\""),
+		Sheet.Vertices.Num(), Sheet.Triangles.Num(), Sheet.Positions2D.Num(),
+		Sheet.Normals.Num(), Sheet.Colours.Num(), Sheet.ColourVertexIndex.Num(), UniqueEdges,
+		JsonBoundary, JsonNonManifold, FullyPinned, Ramp, PinPositive,
+		Sheet.Vertices.Num() - PinPositive, Tear, GMax, AMin, RampRings, RemovedTotal,
+		JsonHemCm, JsonZ0, JsonZ1,
+		EdgeMinMeasuredM, EdgeMedianMeasuredM, EdgeMaxMeasuredM,
+		EdgeMinM, EdgeMedianM, EdgeMaxM,
+		static_cast<long long>(FbxBytes), static_cast<long long>(JsonBytes), *Licence);
+
+	// ---- [6] assign LAST --------------------------------------------------------------------
+	// Every gate above has passed, so this is the first line that makes the sheet visible to
+	// AuthorClothAsset. Assigning earlier would leave a partial sheet behind on any refusal,
+	// and the cache is a global that nothing else resets.
+	GClothSimSheetCache = Sheet;
+	return true;
 }

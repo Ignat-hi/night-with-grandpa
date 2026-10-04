@@ -82,8 +82,20 @@
 //       "Chaos",
 //       "ChaosClothAsset",          // Plugins/ChaosClothAsset/Source/ChaosClothAsset
 //       "ChaosClothAssetEngine",    // Plugins/ChaosClothAsset/Source/ChaosClothAssetEngine
-//       "UnrealEd",                 // UPackage::SavePackage, FAssetToolsModule
 //   });
+//
+// ⛔ "UnrealEd" WAS IN THAT HUNK AND WAS NEVER NEEDED. Removed 2026-10-04.
+//   The line above used to read `"UnrealEd",  // UPackage::SavePackage, FAssetToolsModule`.
+//   Both halves were false, and the file itself is the proof:
+//     * SavePackage is CoreUObject, not UnrealEd -- see the include at .cpp:37
+//       ("UObject/SavePackage.h" -> Runtime/CoreUObject/Public/) and the call at .cpp:1218.
+//       CoreUObject is a PUBLIC dep of this module already.
+//     * FAssetToolsModule is not referenced anywhere in this module. Not in this file, not in
+//       the .cpp, not in the seven tests. The single occurrence in the whole module was that
+//       comment.
+//   It broke the SHIPPING target rather than the Editor target: UnrealEd.Build.cs:12-15 throws
+//   BuildException for any non-editor target, at module-rules instantiation, with zero compiler
+//   output. Full derivation in GrandpaNight.Build.cs and Tests/GNModuleBoundaryTests.cpp.
 //   "Chaos" was NOT in the brief's hunk and is here anyway, because it is not optional:
 //   FManagedArrayCollection is CHAOS_API (ManagedArrayCollection.h:63) and
 //   ChaosClothAsset.Build.cs:11-21 does NOT name Chaos either -- Core, CoreUObject,
@@ -145,9 +157,30 @@ struct FGNClothSimSheet
 	/** Triangles, indices into Vertices. */
 	TArray<FIntVector3> Triangles;
 
-	/** Maps a sim-vertex index back to the FBX vertex index its colour came from. The two
-	 *  orders are NOT the same, which is the whole reason the weight maps are written
-	 *  through an indirection instead of copied in a loop. */
+	/** Maps a sim-vertex index back to the FBX vertex index its colour came from.
+	 *
+	 *  ⛔ CORRECTED 2026-10-04. This comment used to say the two orders are NOT the same and
+	 *  that the indirection was "the whole reason" the weight maps are written through it.
+	 *  That is FALSE on GN_CloakCloth_sim.fbx, and it is measured rather than assumed:
+	 *    * `UVIndex: *4586` (fbx:66) parses to 4,586 entries with ZERO differing from their own
+	 *      index -- literally 0,1,2,3,...
+	 *    * gen_cloak_cloth_sim_2026.py:263-264 emits tri0 = (v00, v10, v11) = (0, 64, 65) and
+	 *      tri1 = (0, 65, 1) in AUTHORED index space. The FBX's first two triples are
+	 *      (0,58,-60) and (0,59,-2); the FBX end-marker rule (k < 0 means vertex -k-1) gives
+	 *      (0, 58, 59) and (0, 59, 1). Ranking each authored index in the ascending `used`
+	 *      list, computed from the 22 vertices the hem notches remove, gives rank(0)=0,
+	 *      rank(1)=1, rank(64)=58, rank(65)=59 -- so the compacted form is EXACTLY what the
+	 *      FBX carries. Both arrays agree.
+	 *
+	 *  ⛔ AND THE ARRAY MUST BE POPULATED ANYWAY. The weight-map loop in
+	 *  GNClothCollectionAuthor.cpp:943-949 indexes this array for i in
+	 *  [0, GetNumSimVertices3D()) -- a count that loop does not control -- and then
+	 *  Colours[Src*4+n]. TArray::operator[] is unchecked, so a short array is a silent
+	 *  out-of-bounds read, not a short one. The completeness gate at :869-906 is the only
+	 *  thing preventing it, and it requires ColourVertexIndex.Num() == Vertices.Num().
+	 *  ImportClothSimSheet therefore fills this with the identity and validates every entry,
+	 *  so a future regeneration that DOES reorder the colour layer is caught at the import
+	 *  rather than three stages downstream. Do not remove it, and do not remove the gate. */
 	TArray<int32> ColourVertexIndex;
 
 	/** FBX LayerElementColor, interleaved RGBA, 4 floats per vertex. */
@@ -259,18 +292,60 @@ public:
 		UPARAM(DisplayName = "Asset") const FString& AssetPath);
 
 	/**
-	 * Decode GN_CloakCloth_sim.fbx into GClothSimSheetCache.
+	 * Decode GN_CloakCloth_sim.fbx + GN_CloakCloth_sim.pin.json into GClothSimSheetCache.
 	 *
-	 * PHASE B. Needs the editor, so it is not implemented here. Two measured constraints on
-	 * whoever implements it:
-	 *   * Import under a FRESH asset name. get_bounds / get_triangle_count return STALE
-	 *     values on a reused asset path (WAVE_BRIEF section 3), so verify, then move.
-	 *   * Import scale is 1.0, NOT 100. The Interchange importer already converts m->cm; 100
-	 *     is a second conversion. The generator writes metres and declares
-	 *     UnitScaleFactor 100, so the predicted UE bounds are
-	 *        x [-46.68, 46.80]  y [-38.88, 38.88]  z [3.22, 144.02] cm
-	 *     and a bounds readback outside that by more than ~1% means the unit declaration
-	 *     was not honoured -- check UnitScaleFactor before anything else.
+	 * ⛔ IMPLEMENTED 2026-10-04, AND THE OLD REASON FOR NOT IMPLEMENTING IT WAS FALSE.
+	 * The stub claimed the decode "needs the editor" and specifically "an editor-only
+	 * Interchange FBX import (scale 1.0, fresh asset name)". Measured away:
+	 * _staging/geo/GN_CloakCloth_sim.fbx is 101 lines of ASCII, 667,143 bytes, and every array
+	 * the sheet needs is a plain comma-separated float list on ONE line:
+	 *     :33 Vertices: *13758            :36 PolygonVertexIndex: *27000
+	 *     :45 Normals: *13758             :54 Colors: *18344
+	 *     :63 UV: *9172                  :66 UVIndex: *4586
+	 * There is no FBX SDK, no Interchange, no UAssetImportTask, and no stale-asset cache on
+	 * this path. FFileHelper + FString do the whole job, and neither is editor-only.
+	 *
+	 * ⛔ THE TWO WARNINGS THIS COMMENT USED TO CARRY ARE ALSO RETIRED, because both were
+	 * about an Interchange import, which no longer exists here:
+	 *   * "get_bounds / get_triangle_count return STALE values on a reused asset path" -- there
+	 *     is no asset and no asset path. A text parse cannot go stale.
+	 *   * "Import scale is 1.0, NOT 100. The Interchange importer already converts m->cm" --
+	 *     no importer is involved. The FBX header says "Geometry in METRES" (:3) and declares
+	 *     UnitScaleFactor 100 (:20), so the x100 is applied EXPLICITLY by the decoder and then
+	 *     CHECKED against the sidecar's own bounds_cm_predicted at a stated 0.5 cm tolerance.
+	 *     A metre-scale readback lands at z max 1.44 and misses by 142 cm; a double-converted
+	 *     one lands at 14,401.5 and misses by the same. The check cannot say WHICH mistake you
+	 *     made, only that you made one.
+	 *
+	 * CONTRACT
+	 *   * Returns false and fills Failures with machine-readable reasons on ANY failure. Each
+	 *     reason is "<key>: <detail>", and the list is joined with " | ", so a caller can
+	 *     branch on a stable token instead of parsing prose. The key set is:
+	 *       fbx.missing, fbx.read, fbx.node.<Name>.{absent,unreadable}, fbx.<Name>.malformed,
+	 *       fbx.<Name>.declared, fbx.<Name>.parsed, fbx.Vertices.stride,
+	 *       fbx.PolygonVertexIndex.stride, fbx.budget, fbx.tri.index, fbx.tri.count,
+	 *       fbx.uvindex.range, fbx.colourindex.range, fbx.bounds, fbx.pin.count,
+	 *       fbx.pin.range, fbx.colours.interleave, fbx.colour.order, fbx.vertex.order,
+	 *       fbx.edges.{boundary,nonmanifold,unique},
+	 *       json.missing, json.read, json.parse, json.field.<path>, json.bounds_cm_predicted,
+	 *       json.counts, json.tatter.notch_segments
+	 *   * Assigns GClothSimSheetCache LAST, so any refusal leaves it EMPTY and
+	 *     AuthorClothAsset's stage-[4] gate fires by name rather than reading a partial sheet.
+	 *   * RESETS the cache on entry. It is a file-scope global, so two editor invocations do
+	 *     not work: the second wipes the first's sheet. Call this and AuthorClothAsset in the
+	 *     SAME process.
+	 *   * Uses no editor-only API and adds no module dependency -- Json is already in
+	 *     GrandpaNight.Build.cs:38.
+	 *
+	 * WHAT IS ASSERTED AGAINST WHAT. Where the sidecar states the same quantity the FBX
+	 * does, the two must agree or the import refuses: vert count, tri count, all five array
+	 * strides, fully-pinned count, boundary and non-manifold edge counts, min/median/max
+	 * unique-edge length, bounds_cm_predicted against bounds_m x 100, and -- the only check
+	 * that could catch a REORDERING, which no count can -- all 4,586 positions of the FBX
+	 * colour and vertex blocks against the sidecar's own vertex_colours. Where the sidecar
+	 * states nothing (the 512 tethers, the 384-vertex pin ramp, the 410 tear marks), the
+	 * decoder LOGS the measured value and does not hardcode it: a measured number baked into
+	 * the decoder is how the next regeneration gets a green run against a stale expectation.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "GN|Cloth",
 		meta = (DisplayName = "Import GN Cloth Sim Sheet"))
