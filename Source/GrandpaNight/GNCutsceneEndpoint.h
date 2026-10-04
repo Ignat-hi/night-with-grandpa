@@ -158,7 +158,19 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Cutscene|Endpoint")
 	FName ActiveCutsceneName = NAME_None;
 
-	/** Event keys mirrored this playback. A test asserts this is > 0, not == 0. */
+	/** Event keys mirrored this playback.
+	 *
+	 *  ⛔ WAS "A test asserts this is > 0, not == 0" - RETRACTED, because that
+	 *  criterion was green over a real defect. Every PIE log in this project's
+	 *  history reads `mirrored_events=6` against `event_keys=7`: the mirror was
+	 *  dropping `event_index=0` on all three cutscenes, and `> 0` never noticed.
+	 *  The dropped key is `SetGameplayFlag GN_InputLocked`, so THE PLAYER WAS NEVER
+	 *  LOCKED DURING ANY CUTSCENE. Root cause was the seed of
+	 *  `MirroredUpToSeconds`, not the comparison - see FirstWindowOpenBoundSeconds.
+	 *
+	 *  The criterion is now an EQUALITY against the asset's `CountEventKeys`, and
+	 *  the dispatched index SET must additionally be {0 .. event_keys-1}, each once.
+	 *  A tally alone cannot see a doubled dispatch. */
 	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Cutscene|Endpoint")
 	int32 MirroredEventCount = 0;
 
@@ -216,6 +228,51 @@ public:
 	static bool DescribeEventPayload(UObject* SequenceAsset, int32 EventIndex,
 		FGNCutscenePayload& OutPayload, FString& OutRefusal);
 
+	/**
+	 * The open bound the FIRST mirror window is seeded with.
+	 *
+	 * ⛔ IT IS NEGATIVE ON PURPOSE, and it is the whole fix for the player never
+	 * being locked. The window is half-open, (From, To] (see
+	 * KeyFallsInMirrorWindow), and `MirroredUpToSeconds` was seeded `0.0`. So the
+	 * first window was `(0.0, Now]`: a key authored at exactly t = 0.0 evaluated
+	 * `0.0 > 0.0` -> false and was DROPPED, and because every later window's `From`
+	 * is `> 0` (Tick sets `From := To`, :395) no later window could ever admit it.
+	 * The dropped key was `event_index=0`, which on CS_01_Gate is
+	 * `SetGameplayFlag GN_InputLocked` - the author wrote "lock the player before
+	 * frame 0 evaluates, not after" (author_cutscenes.py:269-270), so the one key
+	 * that could lock the player before the cutscene was the one the window ate.
+	 *
+	 * WHY NOT `>= FromSeconds`, WHICH IS THE OBVIOUS ONE-CHARACTER FIX: Tick makes
+	 * consecutive windows SHARE an endpoint (`From := To`, :395), so a closed-open
+	 * window would admit a key sitting exactly on a shared boundary in BOTH
+	 * windows - a doubled voice line. Seeding the first bound below zero keeps
+	 * `(From, To]` byte-identical: every key at `t > 0` lands in exactly the same
+	 * window as before, and the t = 0 key becomes reachable because its window's
+	 * `From` is now negative. No key can be admitted twice, because after the
+	 * first tick `From` is a real playback time `>= 0` and `> From` excludes 0.
+	 *
+	 * -1.0e9 rather than -DBL_MAX so the value stays a perfectly ordinary finite
+	 * double: nothing downstream ever compares it to infinity or subtracts from it.
+	 */
+	static constexpr double FirstWindowOpenBoundSeconds = -1.0e9;
+
+	/**
+	 * The mirror window predicate: does a key at KeySeconds fire in (From, To]?
+	 *
+	 * PUBLIC, and it is a seam rather than a convenience. The arithmetic here is
+	 * what silently ate event_index=0 on all three cutscenes, and the end-to-end
+	 * path cannot be tested headlessly: a synthesized UWorld does not drive a
+	 * ULevelSequencePlayer even with a GameInstance attached, so the only place the
+	 * real count is observable is PIE. A pure predicate CAN be tested anywhere, and
+	 * it is the same expression the mirror runs - one owner, so a test cannot pass
+	 * against a re-implementation of the rule it is meant to police.
+	 *
+	 * NOT a UFUNCTION: two doubles in and a bool out buys nothing in Blueprint, and
+	 * a static on an actor that is only ever called from C++ keeps the surface as
+	 * small as the defect was.
+	 */
+	static bool KeyFallsInMirrorWindow(double FromSeconds, double ToSeconds, double KeySeconds);
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
@@ -252,8 +309,12 @@ private:
 		meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UActorComponent> Receiver;
 
-	/** Seconds already mirrored, so each key fires exactly once per playthrough. */
-	double MirroredUpToSeconds = 0.0;
+	/** Seconds already mirrored, so each key fires exactly once per playthrough.
+	 *
+	 *  Seeded to FirstWindowOpenBoundSeconds, NOT 0.0 - see that constant for the
+	 *  whole argument. In one line: the first window is half-open, so a seed of 0.0
+	 *  made `(0.0, Now]` and a key authored at t = 0 could never fire in any window. */
+	double MirroredUpToSeconds = FirstWindowOpenBoundSeconds;
 
 	/** Cached so Tick does not re-read the level name every frame. */
 	FName PendingCueName = NAME_None;

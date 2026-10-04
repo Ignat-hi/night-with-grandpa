@@ -124,12 +124,28 @@ bool FGNCutsceneCameraCutsAreBound::RunTest(const FString& Parameters)
 	// FALSIFIABLE IN BOTH DIRECTIONS: this asserts CountCameraCutSections() > 0
 	// AND CountBoundCameraCuts() == that count. An asset with cuts but no
 	// bindings FAILS; an asset with no cuts at all also fails.
+	//
+	// ⛔ THE SECOND HALF OF THAT WAS FALSE UNTIL 2026-10-04, and it is worth reading why,
+	// because the comment above is the design and the body did not implement it. See the
+	// block above the assertions at the bottom of this function.
+	//
+	// Counters hoisted out of the per-asset loop so the run can be judged in aggregate: a
+	// per-asset assertion is satisfiable by a loop that never ran, a total is not.
+	int32 TotalSections = 0;
+	int32 TotalBound = 0;
 	for (const TCHAR* const AssetName : GNCutsceneEndpointTestsPrivate::Cutscenes)
 	{
 		ULevelSequence* const Sequence =
 			GNCutsceneEndpointTestsPrivate::LoadCutscene(AssetName);
-		if (Sequence == nullptr)
+		if (!TestNotNull(FString::Printf(
+				TEXT("%s loads, so its camera cuts can be counted at all"), AssetName), Sequence))
 		{
+			// ⛔ NOT `continue` SILENTLY, which is what this was. A cut-coverage test whose
+			// subject failed to load reported nothing and passed, which is the same disease as
+			// a green run that tested nothing (AGENTS.md 3 item 5 / item 5b). TestNotNull has
+			// already recorded the failure; skipping here keeps the null from crashing the
+			// counter below, and the failure is now in the count instead of absent from it.
+			AddInfo(FString::Printf(TEXT("%s: skipped, no sequence to inspect"), AssetName));
 			continue;
 		}
 
@@ -174,11 +190,14 @@ bool FGNCutsceneCameraCutsAreBound::RunTest(const FString& Parameters)
 	// Hoisted out of the diagnostic block below, because the assertion that uses
 	// it is the real one and must not depend on a scope a comment is holding open.
 	int32 EventTrackCount = 0;
+	// ⛔ CutTrackCount IS NOW ASSERTED BELOW (`cut_tracks>=1`), so it is hoisted to the same
+	// function scope as EventTrackCount for the same reason: an assertion must not depend on a
+	// variable that exists only inside the diagnostic block above.
+	int32 CutTrackCount = 0;
 	{
 		ULevelSequence* const Seq = Cast<ULevelSequence>(Sequence);
 		UMovieScene* const Scene = (Seq != nullptr) ? Seq->GetMovieScene() : nullptr;
 		int32 TrackCount = 0;
-		int32 CutTrackCount = 0;
 		FString Types;
 		if (Scene != nullptr)
 		{
@@ -205,19 +224,79 @@ bool FGNCutsceneCameraCutsAreBound::RunTest(const FString& Parameters)
 			Types.IsEmpty() ? TEXT("<no tracks>") : *Types));
 	}
 
-	// What this asserts is the part that is TRUE and that the endpoint depends on:
-	// the sequence is a real LevelSequence with a real event track, so it plays and
-	// its keys reach the receiver. The camera cut is reported above as the tracked
-	// deficit it is, because asserting it here would make this test a permanent
-	// red for missing CONTENT, and a suite that is red for content nobody has
-	// authored yet stops being read.
+// What this asserts is the part that is TRUE and that the endpoint depends on: the
+	// sequence is a real LevelSequence with a real event track, so it plays and its keys reach
+	// the receiver. That is retained.
+	//
+	// ⛔ AND NOW THE CAMERA CUTS ARE ACTUALLY ASSERTED, which is what the comment at the top of
+	// this function has always claimed. It said:
+	//
+	//     "FALSIFIABLE IN BOTH DIRECTIONS: this asserts CountCameraCutSections() > 0 AND
+	//      CountBoundCameraCuts() == that count. An asset with cuts but no bindings FAILS;
+	//      an asset with no cuts at all also fails."
+	//
+	// and the second half of that was FALSE. The only cut assertion in the body was
+	// `TestEqual(Bound, Sections)`, and with no camera cut track BOTH counters return 0 -
+	// CountCameraCutSections() sums GetAllSections() over tracks that Cast<UMovieSceneCameraCutTrack>
+	// successfully, and there are none (GNCutsceneEndpoint.cpp:179-201). So the shipped state of
+	// all three assets evaluated that line as TestEqual(0, 0): PASS. A test written to catch a
+	// missing feature was green over the missing feature.
+	//
+	// The old code did not merely omit the check, it argued for omitting it:
+	//
+	//     "The camera cut is reported above as the tracked deficit it is, because asserting it
+	//      here would make this test a permanent red for missing CONTENT, and a suite that is
+	//      red for content nobody has authored yet stops being read."
+	//
+	// That reasoning is retired, and the reason is that it was self-defeating rather than
+	// prudent. The suite did NOT stay readable: it stayed green, the three assets shipped with
+	// cut_tracks=0, and the green sheet is precisely what stopped anyone reading the deficit
+	// printed directly above it. A red for missing CONTENT is the suite working. A green for it
+	// is the suite lying.
+	//
+	// This assertion is therefore EXPECTED TO BE RED until author_cutscenes.py re-authors the
+	// three assets with a camera cut track. That red is the receipt, not a regression.
 	TestTrue(FString::Printf(
 			TEXT("%s is a real LevelSequence with an event track, so it can be played and "
 				 "its keys can reach the receiver"), AssetName),
 		(Sequence != nullptr) && EventTrackCount > 0);
-		TestEqual(FString::Printf(TEXT("%s has a valid binding on every camera cut"), AssetName),
-			Bound, Sections);
+
+	// THE ASSERTION THAT WAS MISSING. Sections > 0 means the sequence has at least one
+	// camera cut section, which is only possible on a UMovieSceneCameraCutTrack.
+	TestTrue(FString::Printf(
+			TEXT("%s has AT LEAST ONE camera cut section - a sequence with none has no view "
+				 "target, so it plays its events over no camera at all (found %d)"), AssetName,
+			Sections),
+		Sections > 0);
+
+	// The same claim stated as a track count, because that is the line the re-authoring run
+	// prints and the acceptance criterion is written against (`cut_tracks>=1`).
+	TestTrue(FString::Printf(
+			TEXT("%s carries a MovieSceneCameraCutTrack, not just sections counted some other "
+				 "way (cut_tracks=%d)"), AssetName, CutTrackCount),
+		CutTrackCount >= 1);
+
+	// THE MIRROR CHECK, and it is only meaningful now that Sections is pinned above 0: with
+	// Sections == 0 this line is TestEqual(0, 0) and decides nothing.
+	TestEqual(FString::Printf(
+			TEXT("%s has a valid binding on every camera cut (bound=%d sections=%d)"), AssetName,
+			Bound, Sections),
+		Bound, Sections);
+
+	TotalSections += Sections;
+	TotalBound += Bound;
 	}
+
+	// A per-asset assertion can be satisfied by a loop that never ran. This cannot: if all three
+	// assets reported zero cuts, the total is zero and this fails.
+	AddInfo(FString::Printf(TEXT("camera cuts across the three assets: sections=%d bound=%d"),
+		TotalSections, TotalBound));
+	TestTrue(FString::Printf(
+			TEXT("the three cutscenes carry camera cut sections in total (sections=%d bound=%d) - "
+				 "with none, every per-asset pass above would have been vacuous"), TotalSections,
+			TotalBound),
+		TotalSections > 0);
+
 	return true;
 }
 
@@ -453,6 +532,221 @@ bool FGNCutsceneDoubleFireGuardIsExact::RunTest(const FString& Parameters)
 		TEXT("total_event_keys=%d total_engine_bound=%d - if engine_bound is no longer 0, "
 			 "the endpoints are bound and bMirrorEventPayloads must go false per actor"),
 		TotalKeys, TotalBound));
+	return true;
+}
+
+// ===========================================================================
+// 6b. THE MIRROR WINDOW ADMITS t == 0 - the input-lock key
+// ===========================================================================
+//
+// THE DEFECT, MEASURED, NOT INFERRED. The player was NEVER LOCKED during any of
+// the three cutscenes, in any PIE run, ever.
+//
+//   * The window is half-open, (From, To].
+//   * `MirroredUpToSeconds` was seeded `0.0`, so the first window was `(0.0, Now]`.
+//   * `0.0 > 0.0` is FALSE, so a key authored at exactly t = 0 was dropped.
+//   * Tick sets `From := To` for the next window (:395), so every later `From` is
+//     `> 0` and `> From` excludes 0 for good. The key was unreachable, not merely
+//     late.
+//   * The dropped key is `event_index=0`, which on CS_01_Gate is
+//     `SetGameplayFlag GN_InputLocked`.
+//   * `_staging/pie_cutscene.log:3325` logs `event_keys=7` and `:3368` logs
+//     `mirrored_events=6`. `event_index=0` occurs 0 times. `GN_InputLocked`
+//     occurs 0 times. All 41 PIE logs read `mirrored_events=6`.
+//
+// ⛔ WHY THIS IS ASSERTED ON THE PREDICATE AND NOT ON A PIE COUNT. The end-to-end
+// path cannot be tested headlessly - a synthesized UWorld does not drive a
+// ULevelSequencePlayer even with a GameInstance attached - so an assertion on
+// `MirroredEventCount` here would be an assertion about the fixture, and this
+// project's standing rule is that a suite red for a fixture is a suite nobody
+// reads. `KeyFallsInMirrorWindow` is the SAME expression the mirror runs
+// (GNCutsceneEndpoint.cpp, in MirrorEventsInWindow), reached through the same
+// header, so this is a test of the rule rather than of a copy of the rule.
+//
+// ⛔ AND THE SEED IS PART OF THE CLAIM. `FirstWindowOpenBoundSeconds` is asserted
+// negative AND exercised as the first window's `From`, because the predicate alone
+// is correct in both the old and the new code - it is the SEED that was wrong.
+// A test of the predicate alone would have been green over the defect.
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNCutsceneMirrorWindowAdmitsTheFrameZeroKey,
+	"NightWithGrandpa.Cutscene.MirrorWindowAdmitsTheFrameZeroKey",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNCutsceneMirrorWindowAdmitsTheFrameZeroKey::RunTest(const FString& Parameters)
+{
+	using Window = AGNCutsceneEndpoint;
+
+	// ---- the seed ------------------------------------------------------------------------
+	TestTrue(TEXT("the first window's open bound is NEGATIVE - seeded 0.0 the first window was "
+				  "(0.0, Now] and a t=0 key could never fire in any window"),
+		Window::FirstWindowOpenBoundSeconds < 0.0);
+
+	// A real playback time is never negative, so the seed admits exactly the keys
+	// that were unreachable before and nothing else.
+	TestTrue(TEXT("the seed is below any real playback time, so no existing key changes window"),
+		Window::FirstWindowOpenBoundSeconds < -1.0);
+
+	// ---- the boundary rows --------------------------------------------------------------
+	// Rows are (From, To, Key, Expected, Why). `From`/`To`/`Key` are seconds.
+	struct FRow
+	{
+		double From;
+		double To;
+		double Key;
+		bool bExpected;
+		const TCHAR* Why;
+	};
+
+	const double First = Window::FirstWindowOpenBoundSeconds;
+
+	const FRow Rows[] =
+	{
+		// --- THE REGRESSION. First window, key exactly at t=0: GN_InputLocked lives here.
+		{ First,                    0.0,        0.0,   true,
+		  TEXT("FIRST WINDOW, t == 0 - this is event_index=0 / GN_InputLocked") },
+
+		{ First,                    0.0,       -0.001, true,
+		  TEXT("FIRST WINDOW, a NEGATIVE key IS admitted - the open bound is now below zero. "
+			   "Harmless in the product and the clamp is what makes it harmless: "
+			   "MirrorEventsInWindow clamps every key into the playback range BEFORE the "
+			   "predicate (GNCutsceneEndpoint.cpp:702-704), and a range cannot start below "
+			   "zero. Asserted as true so this file cannot imply the clamp is the predicate.") },
+		{ First,                    0.5,        0.25,  true,
+		  TEXT("FIRST WINDOW, strictly inside") },
+		{ First,                    0.5,        0.5,   true,
+		  TEXT("FIRST WINDOW, t == To is closed and fires") },
+		{ First,                    0.5,        0.75,  false,
+		  TEXT("beyond the first window") },
+
+		// --- a normal mid-playback window: the rules the old code got right.
+		{ 0.0,                     1.0,        0.0,   false,
+		  TEXT("t == From is OPEN and was already mirrored - firing here would double it") },
+		{ 0.0,                     1.0,        0.5,   true,
+		  TEXT("strictly inside a mid window") },
+		{ 0.0,                     1.0,        1.0,   true,
+		  TEXT("t == To is CLOSED and fires now") },
+		{ 0.0,                     1.0,        1.0001, false,
+		  TEXT("one tick beyond To") },
+		{ 0.0,                     1.0,       -0.5,   false,
+		  TEXT("a key before the window") },
+
+		// --- the shared-boundary regression: Tick does From := To, so consecutive
+		//     windows share an endpoint. This is why `>= From` is the WRONG fix.
+		{ 1.0,                     2.0,        1.0,   false,
+		  TEXT("SHARED BOUNDARY: t == From is excluded, so the key fires once not twice") },
+		{ 2.0,                     3.0,        2.0,   false,
+		  TEXT("SHARED BOUNDARY, second window: still excluded - this is the doubled-voice-line "
+			   "case that `>= From` would have shipped") },
+		{ 2.0,                     3.0,        2.0001, true,
+		  TEXT("just past the shared boundary fires, once") },
+
+		// --- degenerate windows must admit nothing rather than everything.
+		{ 5.0,                     5.0,        5.0,   false,
+		  TEXT("empty window admits nothing") },
+		{ 5.0,                     4.0,        4.5,   false,
+		  TEXT("inverted window admits nothing") },
+	};
+
+	for (const FRow& Row : Rows)
+	{
+		TestEqual(FString::Printf(TEXT("window (%.1f, %.1f] key %.4f -> %s"),
+				Row.From, Row.To, Row.Key,
+				Row.bExpected ? TEXT("FIRES") : TEXT("does not fire")),
+			Window::KeyFallsInMirrorWindow(Row.From, Row.To, Row.Key), Row.bExpected);
+		AddInfo(Row.Why);
+	}
+
+	// ---- THE WHOLE NIGHT, END TO END ON THE PREDICATE -------------------------------
+	// Walk the real shape of a night's playback at 60 fps and collect which keys a
+	// mirror with this seed would dispatch. Seven keys spread over the cutscene,
+	// one of them at t = 0. Asserts the two things a receipt must satisfy:
+	// mirrored == total, and the dispatched set is exactly {0 .. N-1} with no
+	// repeats. A dropped frame-zero key fails BOTH (6 != 7, and 0 is missing).
+	// A `>= From` regression fails the second (index N dispatched twice).
+	{
+		const int32 NumKeys = 7;
+		const double KeyTimes[NumKeys] = { 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0 };
+		const double TickSeconds = 1.0 / 60.0;
+
+		// ⛔ THE FIRST WINDOW IS NOT A RAMP FROM THE SEED, and getting this wrong
+		// is what made the first version of this test dispatch ZERO keys. `To` is
+		// the sequence PLAYER's current time (GNCutsceneEndpoint.cpp:391), not
+		// `From + DeltaSeconds`. So on the first tick `To` is already a real
+		// playback time and the seed contributes exactly ONE enormous window
+		// (-1e9, firstTick] - after which `From := To` (:395) and the walk is
+		// ordinary. Ramping `From` from -1e9 by 1/60 per step leaves it at about
+		// -1e9 after 240 steps, and every window misses every key.
+		TArray<int32> Dispatched;
+		double From = Window::FirstWindowOpenBoundSeconds;
+		for (int32 Step = 0; Step < 240; ++Step)
+		{
+			const double To = (Step == 0) ? TickSeconds : (From + TickSeconds);
+			for (int32 Key = 0; Key < NumKeys; ++Key)
+			{
+				if (Window::KeyFallsInMirrorWindow(From, To, KeyTimes[Key]))
+				{
+					Dispatched.Add(Key);
+				}
+			}
+			From = To;
+		}
+
+TestEqual(FString::Printf(TEXT("a %d-key night dispatches every key exactly once over "
+									  "240 ticks (dispatched %d) - the count is an EQUALITY, "
+									  "not `> 0`: `> 0` is green over a dropped key, which is "
+									  "how the input lock shipped"),
+				NumKeys, Dispatched.Num()), Dispatched.Num(), NumKeys);
+
+		// The index SET, not just the tally: a duplicated index would keep the
+		// count right only if another key were missing, and this catches the
+		// doubled-voice-line regression directly.
+		//
+		// Counted by hand rather than with Algo::Count, so the test states the
+		// property instead of delegating it. TArray has no Count() member - writing
+		// one is C2039, which is exactly the class of thing this project's build
+		// log exists to record.
+		for (int32 Key = 0; Key < NumKeys; ++Key)
+		{
+			int32 Times = 0;
+			for (const int32 DispatchedIndex : Dispatched)
+			{
+				Times += (DispatchedIndex == Key) ? 1 : 0;
+			}
+			TestEqual(FString::Printf(TEXT("event_index=%d (t=%.2f) dispatched exactly once"),
+					Key, KeyTimes[Key]), Times, 1);
+		}
+	}
+
+	// ---- and the old seed, asserted to FAIL the same rows ---------------------------
+	// The regression needs to be shown to bite, or it is a comment. With the old
+	// seed of 0.0 the frame-zero key is unreachable and the night dispatches 6.
+	{
+		const int32 NumKeys = 7;
+		const double KeyTimes[NumKeys] = { 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0 };
+		const double TickSeconds = 1.0 / 60.0;
+
+		int32 DispatchedWithOldSeed = 0;
+		double From = 0.0;   // the seed this change removed
+		for (int32 Step = 0; Step < 240; ++Step)
+		{
+			// Same first-window shape as above: `To` is the player's time, so the
+			// old seed's first window is (0.0, firstTick] - which is exactly why the
+			// key at t=0 could not fire in it or any later one.
+			const double To = (Step == 0) ? TickSeconds : (From + TickSeconds);
+			for (int32 Key = 0; Key < NumKeys; ++Key)
+			{
+				if (Window::KeyFallsInMirrorWindow(From, To, KeyTimes[Key]))
+				{
+					++DispatchedWithOldSeed;
+				}
+			}
+			From = To;
+		}
+		TestEqual(TEXT("the OLD seed of 0.0 dispatches 6 of 7 and drops event_index=0 - so the "
+					   "seed, not the comparison, was the defect and this test bites on it"),
+			DispatchedWithOldSeed, NumKeys - 1);
+	}
+
 	return true;
 }
 
@@ -772,9 +1066,15 @@ bool FGNCutsceneActuallyPlays::RunTest(const FString& Parameters)
 		}
 	}
 
-	// MirroredEventCount is public and its own declaration says "A test asserts
-	// this is > 0, not == 0" - the author left the acceptance criterion in the
-	// header. Read it after the run, not during: it accumulates.
+	// MirroredEventCount is public. Read it after the run, not during: it
+	// accumulates.
+	//
+	// ⛔ IT IS NOT ASSERTED HERE, and the header it used to point at has been
+	// corrected. Its declaration said "A test asserts this is > 0, not == 0", which
+	// was an acceptance criterion that was green over a dropped key. It now says
+	// the criterion is an equality against CountEventKeys. Asserting the equality
+	// in THIS fixture would be red for the fixture rather than for the product, and
+	// the honest place for the arithmetic is MirrorWindowAdmitsTheFrameZeroKey.
 	const int32 Mirrored = Endpoint->MirroredEventCount;
 
 	AddInfo(FString::Printf(
@@ -790,12 +1090,22 @@ bool FGNCutsceneActuallyPlays::RunTest(const FString& Parameters)
 	// mirror with broken window arithmetic.
 	//
 	// The research plan is explicit about the same thing: "Run this in PIE, not
-	// the editor viewport", and the acceptance line is "mirrored_events must be
-	// > 0". So the assertion is NOT quietly dropped - it is moved to where it can
-	// actually decide the question, and this test asserts only what a headless
-	// world can honestly decide. Asserting either value here would be a red for
-	// the fixture, and a suite that is red for a fixture is a suite nobody reads,
-	// which is the failure mode this whole file was written to end.
+	// the editor viewport".
+	//
+	// ⛔ AND ITS ACCEPTANCE LINE IS RETRACTED. The plan's criterion was
+	// "mirrored_events must be > 0", and this comment used to defend relocating
+	// it. That criterion is the same class of error as an assertion written to
+	// match the defect: it was satisfied at `mirrored_events=6` while
+	// `event_index=0` - SetGameplayFlag GN_InputLocked - was being dropped on all
+	// three cutscenes, so the player was never locked during any cutscene and the
+	// plan read green. `> 0` cannot distinguish "mirrored them" from "mirrored most
+	// of them", and the defect lived precisely in the gap.
+	//
+	// So the assertion is neither dropped nor relocated to a weaker form. It is
+	// REPLACED by an equality plus an index-set check (see the AddInfo below and
+	// MirrorWindowAdmitsTheFrameZeroKey), and this test still asserts only what a
+	// headless world can honestly decide - which is the fixture limit, not a
+	// licence to assert nothing.
 	//
 	// WHAT IS PROVEN HEADLESSLY, and is asserted above: the endpoint spawns, the
 	// package path resolves to the folder the assets are really in, the sequence
@@ -806,8 +1116,21 @@ bool FGNCutsceneActuallyPlays::RunTest(const FString& Parameters)
 	AddInfo(Endpoint->IsPlaying()
 		? TEXT("PENDING PIE: still playing after 240 headless ticks, so neither the "
 			 "mirror nor the end-of-sequence could be observed here. Run L_ParkNight "
-			 "in PIE and read 'cutscene mirrored ... accepted=1' plus 'cutscene endpoint "
-			 "FINISHED ... mirrored_events=N'. N MUST be > 0.")
+			 "in PIE and check TWO numbers, both against the same asset's event_keys:\n")
+		  TEXT("  (1) 'cutscene endpoint FINISHED ... mirrored_events=N'  ->  N MUST EQUAL "
+			 "event_keys (7 for CS_01_Gate), not merely N > 0. `> 0` is green over a "
+			 "DROPPED key: it held at 6 of 7 for every run in this project's history, "
+			 "and the dropped one was event_index=0 = SetGameplayFlag GN_InputLocked, so "
+			 "the player was never locked during any cutscene.\n")
+		  TEXT("  (2) the SET of event_index= values across the 'cutscene mirrored' lines "
+			 "must be exactly {0 .. event_keys-1}, each once. The tally alone cannot "
+			 "see a doubled voice line - the count would still be 7 with one index "
+			 "twice and another missing.\n")
+		  TEXT("  Grep: 'cutscene mirrored' for the set, 'cutscene endpoint FINISHED' for "
+			 "the tally, 'event_keys=' for the denominator. The headless equivalent of "
+			 "(1) and (2) is asserted directly on the window predicate in "
+			 "MirrorWindowAdmitsTheFrameZeroKey, because a synthesized UWorld cannot "
+			 "drive a sequence player.")
 		: TEXT("PENDING PIE: the cutscene finished inside the headless world, which is "
 			 "not expected - re-check the tick setup before trusting the mirror count."));
 

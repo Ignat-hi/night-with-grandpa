@@ -575,7 +575,7 @@ bool AGNCutsceneEndpoint::PlayCutsceneByName(FName CutsceneName)
 	LogPlaybackPlan(Path, EventKeys, EngineBoundEventCount);
 
 	MirroredEventCount = 0;
-	MirroredUpToSeconds = 0.0;
+	MirroredUpToSeconds = FirstWindowOpenBoundSeconds;
 	ActiveCutsceneName = CutsceneName;
 	bPlaying = true;
 
@@ -615,6 +615,20 @@ void AGNCutsceneEndpoint::LogPlaybackPlan(const FString& Path, int32 EventKeys, 
 // ===========================================================================
 // The mirror
 // ===========================================================================
+
+bool AGNCutsceneEndpoint::KeyFallsInMirrorWindow(double FromSeconds, double ToSeconds,
+	double KeySeconds)
+{
+	// (From, To] and nothing else. Deliberately not `>= From`: Tick hands the next
+	// window the previous window's `To` as its `From` (:395), so consecutive
+	// windows SHARE an endpoint and a key sitting exactly on it would be admitted
+	// twice - a doubled voice line. Deliberately not `> To` either, for the
+	// mirrored reason: a key at To belongs to the window that just closed.
+	//
+	// An inverted or empty window admits nothing, which is what makes the seed
+	// change to FirstWindowOpenBoundSeconds safe rather than a widening.
+	return KeySeconds > FromSeconds && KeySeconds <= ToSeconds;
+}
 
 int32 AGNCutsceneEndpoint::MirrorEventsInWindow(double FromSeconds, double ToSeconds)
 {
@@ -708,7 +722,15 @@ int32 AGNCutsceneEndpoint::MirrorEventsInWindow(double FromSeconds, double ToSec
 		// EXACTLY once per playthrough even with a 10 fps hitch, which a
 		// "frame == last frame" test would double-fire and a ">= From" test would
 		// drop on a boundary.
-		if (!(ClampedKey > FromSeconds && ClampedKey <= ToSeconds))
+		//
+		// ⛔ The comparison lives in KeyFallsInMirrorWindow and is asserted there,
+		// because it is the expression that silently ate event_index=0 on all three
+		// cutscenes: with the old seed of 0.0 the first window was `(0.0, Now]`, a
+		// key at t=0 evaluated `0.0 > 0.0` false, and no later window could admit
+		// it. The fix is the SEED (FirstWindowOpenBoundSeconds), not this test -
+		// `>= From` would double-fire every key landing on a shared boundary, which
+		// Tick manufactures on every tick at :395.
+		if (!KeyFallsInMirrorWindow(FromSeconds, ToSeconds, ClampedKey))
 		{
 			continue;
 		}
