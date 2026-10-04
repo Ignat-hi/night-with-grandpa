@@ -51,6 +51,10 @@
 //   TransferSkinWeightsNode.cpp:28  "SkeletalMeshLODRenderDataToDynamicMesh.h"
 //   TransferSkinWeightsNode.cpp:25  "BoneWeights.h"
 #include "DynamicMesh/DynamicMesh3.h"
+// FDynamicMeshAttributeSet is only FORWARD-declared by DynamicMesh3.h:46; the complete type
+// is needed to call GetSkinWeightsAttribute() (DynamicMeshAttributeSet.h:417) and HasBones()
+// (:522). Without this the two calls are C2027 "use of undefined type".
+#include "DynamicMesh/DynamicMeshAttributeSet.h"
 #include "Operations/TransferBoneWeights.h"
 #include "SkeletalMeshAttributes.h"
 #include "SkeletalMeshLODRenderDataToDynamicMesh.h"
@@ -436,7 +440,12 @@ namespace GNClothAuthorPrivate
 		// directly, which is the one thing this function has to get right.
 		FDynamicMesh3 SourceBodyMesh;
 		bool bHaveSourceBody = false;
-		if (const FSkeletalMeshRenderData* RenderData = Mesh->GetResourceForRendering())
+		// Hoisted out of the `if` so the Validate() diagnostic below can quote LOD0's skin
+		// buffers. It was a declaration-in-condition, which scoped the name to that block --
+		// so the one place that could explain WHY the converter skipped its skin-weights
+		// block could not see it.
+		const FSkeletalMeshRenderData* const RenderData = Mesh->GetResourceForRendering();
+		if (RenderData != nullptr)
 		{
 			if (RenderData->LODRenderData.IsValidIndex(0))
 			{
@@ -477,9 +486,102 @@ namespace GNClothAuthorPrivate
 		// reject legitimate matches. TransferSkinWeightsNode.cpp:60-63 documents the same.
 		if (TransferBoneWeights.Validate() != EOperationValidationResult::Ok)
 		{
-			OutError = TEXT("FTransferBoneWeights::Validate() failed, so no weights were "
-			                "written. This is checked rather than ignored because an unvalidated "
-			                "operator produces an EMPTY array per vertex -- which is the defect.");
+			// ⛔ NAME THE CONDITION. FTransferBoneWeights::Validate() (TransferBoneWeights.cpp:
+			// 152-181) returns the SAME Failed_UnknownReason for all five of its refusals, so
+			// a generic "Validate() failed" cannot be acted on -- it can only be reverse-
+			// engineered from the engine source, which is what this comment's predecessor had
+			// to do. Each condition is therefore evaluated here and named, and the five are
+			// reported TOGETHER rather than first-failure-only: they are not independent
+			// (a mesh with no skin-weights attribute also has no bones attribute, because
+			// SkeletalMeshLODRenderDataToDynamicMesh.cpp:240-252 attaches both inside one
+			// `if (Adapter.HasSkinWeights() && Options.bWantSkinWeights)` block), so reporting
+			// only the first one describes half the cause.
+			//
+// The five, verbatim from the engine:
+			//   :154 SourceMesh == nullptr                     -- cannot happen; we pass &SourceBodyMesh
+			//   :160 SourceBVH == nullptr && !InternalSourceBVH -- cannot happen; the ctor builds one
+			//   :165 SourceMesh->HasAttributes() == false
+			//   :170 GetSkinWeightsAttribute(SourceProfileName) == nullptr
+			//   :175 !bIgnoreBoneAttributes && !HasBones()
+			//
+			// Evaluated against the LOCAL mesh rather than through the operator, because
+			// FTransferBoneWeights keeps SourceMesh / SourceBVH / InternalSourceBVH /
+			// SourceProfileName `protected` (TransferBoneWeights.h:197,:203,:206) and reading
+			// them is a C2248. They are also not worth reading: two of the five are decided
+			// before this point (we passed &SourceBodyMesh, and the ctor at
+			// TransferBoneWeights.cpp:137-140 unconditionally builds a BVH), so the three
+			// that can actually be false are measured here.
+			//
+			// The profile name is bound to an FString BEFORE the format call:
+			// ProfileName.ToString() is a temporary, and *Temporary is exactly what
+			// FormatStringSanErrors.inl's X(SNeedsDereferencedWideString) rejects at compile
+			// time -- it cannot tell a temporary from an lvalue.
+			const FName SkinProfileName = FSkeletalMeshAttributes::DefaultSkinWeightProfileName;
+			const FString SkinProfileNameStr = SkinProfileName.ToString();
+			const bool bHasAttributes = SourceBodyMesh.HasAttributes();
+			// FDynamicMeshAttributeSet, NOT FDynamicMeshAttributes -- DynamicMesh3.h:46 forward-
+			// declares it under the former name and :1039/:1043 returns it. And it already
+			// returns nullptr when attributes are off, so no second guard is needed here.
+			const FDynamicMeshAttributeSet* Attrs = SourceBodyMesh.Attributes();
+			const bool bHasSkinAttr =
+				Attrs != nullptr && Attrs->GetSkinWeightsAttribute(SkinProfileName) != nullptr;
+			const bool bHasBones = Attrs != nullptr && Attrs->HasBones();
+			// WHY the :225 block was skipped, measured at the buffer the adapter tests.
+			// FSkeletalMeshLODRenderDataMeshAdapter::HasSkinWeights()
+			// (SkeletalMeshLODRenderDataMeshAdapter.h:314-322) is a four-term AND:
+			//   Mesh != nullptr && SkinWeightVertexBuffer.GetDataVertexBuffer() != nullptr
+			//   && ->IsInitialized() && ->GetNumVertices() > 0
+			// and SkeletalMeshLODRenderDataToDynamicMesh.cpp:225 gates the skin-weights AND the
+			// bones attributes on it, so a false there removes both (:240-252) and Validate()
+			// then fails twice. Each term is printed so the cause is a measurement. CPU access
+			// is reported too, not because it gates HasSkinWeights (it does not) but because
+			// the same header's ctor at :65 uses it to size SkinWeights, and a reader who
+			// sees "0 verts" there will otherwise assume the same cause.
+			const FSkeletalMeshLODRenderData* LOD0 =
+				RenderData != nullptr && RenderData->LODRenderData.IsValidIndex(0)
+					? &RenderData->LODRenderData[0]
+					: nullptr;
+			// `auto` rather than naming FDataVertexBuffer: that type lives in RenderCore and its
+			// qualified spelling is not worth a guess when the pointer type is all that is used.
+			const auto* SkinDVB =
+				LOD0 != nullptr ? LOD0->SkinWeightVertexBuffer.GetDataVertexBuffer() : nullptr;
+			const bool bCPUAccess =
+				LOD0 != nullptr
+					&& LOD0->StaticVertexBuffers.PositionVertexBuffer.GetAllowCPUAccess();
+			OutError = FString::Printf(
+				TEXT("FTransferBoneWeights::Validate() failed, so no weights were written. ")
+				TEXT("Measured conditions (SourceMesh is &SourceBodyMesh and the operator's ctor ")
+				TEXT("builds its own BVH, so those two cannot be the cause): ")
+				TEXT("HasAttributes=%d (%s) SkinWeightsAttribute[%s]=%d (%s) HasBones=%d (%s). ")
+				TEXT("bUseParallel=%d MaxNumInfluences=%d TransferMethod=%d. ")
+				TEXT("Checked rather than ignored because an unvalidated operator produces an EMPTY ")
+				TEXT("array per vertex -- which is the defect this stage exists to prevent."),
+				bHasAttributes ? 1 : 0,
+				bHasAttributes ? TEXT("ok") : TEXT("NO -- the converter never enabled attributes"),
+				*SkinProfileNameStr,
+				bHasSkinAttr ? 1 : 0,
+				bHasSkinAttr
+					? TEXT("ok")
+					: TEXT("NO -- SkeletalMeshLODRenderDataToDynamicMesh.cpp:225 skipped the whole "
+					       "block, so neither the skin-weights attribute nor the bones attribute "
+					       "(:240-252) exists; that block is gated on "
+					       "Adapter.HasSkinWeights() && Options.bWantSkinWeights"),
+				bHasBones ? 1 : 0,
+				bHasBones ? TEXT("ok") : TEXT("NO -- same skipped block (:250-252)"),
+				TransferBoneWeights.bUseParallel ? 1 : 0,
+				TransferBoneWeights.MaxNumInfluences,
+				static_cast<int32>(TransferBoneWeights.TransferMethod));
+			OutError += FString::Printf(
+				TEXT(" | HasSkinWeights() terms: LOD0=%d DataVertexBuffer=%d IsInitialized=%d ")
+				TEXT("SkinVerts=%d PositionCPUAccess=%d. The adapter ANDs these four ")
+				TEXT("(SkeletalMeshLODRenderDataMeshAdapter.h:316-319); one false skips the block."),
+				LOD0 != nullptr ? 1 : 0,
+				SkinDVB != nullptr ? 1 : 0,
+				(SkinDVB != nullptr && SkinDVB->IsInitialized()) ? 1 : 0,
+				(SkinDVB != nullptr && SkinDVB->IsInitialized())
+					? static_cast<int32>(SkinDVB->GetNumVertices())
+					: -1,
+				bCPUAccess ? 1 : 0);
 			return false;
 		}
 
@@ -2113,9 +2215,22 @@ bool UGNClothAuthorLibrary::ImportClothSimSheet(
 		// and the array POSITION is the compact rank -- so the last entry carries v = 4607, not
 		// 4585. Correlate by POSITION, never by `v`.
 		{
-			const TArray<TSharedPtr<FJsonValue>>* VC = nullptr;
-			const int32 VCN = VC ? static_cast<int32>(VC->Num()) : 0;
-			if (!SheetJsonArr(Root, TEXT("vertex_colours"), VC) || VCN != static_cast<int32>(JsonUsed))
+const TArray<TSharedPtr<FJsonValue>>* VC = nullptr;
+		// ⛔ ORDER IS LOAD-BEARING, AND IT WAS WRONG ONCE. `VCN` used to be computed on the
+		// line ABOVE the SheetJsonArr call that populates `VC`, so it was unconditionally 0:
+		// `VC ? VC->Num() : 0` sees a pointer that is still nullptr. `0 != 4586` is therefore
+		// always true, the reason fires on every run, and the whole validation block below
+		// was DEAD CODE that had never executed. The visible symptom was not a wrong vertex
+		// count -- it was that :2387 (`if (R.Num() > 0) return false`) refused the import on
+		// that one reason, `GClothSimSheetCache` was never assigned (:2414), and
+		// AuthorClothAsset then failed at :844 with "no sim sheet loaded" -- a message that
+		// points at the CALL SEQUENCE while the defect is three hundred lines earlier in this
+		// same file. pin.json DOES carry 4,586 vertex_colours entries (measured), so the
+		// array was there and the reader was reading a stale pointer.
+		// Read the array FIRST, then count it.
+		const bool bGotVC = SheetJsonArr(Root, TEXT("vertex_colours"), VC);
+		const int32 VCN = VC ? static_cast<int32>(VC->Num()) : 0;
+		if (!bGotVC || VCN != static_cast<int32>(JsonUsed))
 			{
 				SheetReason(R, TEXT("json.field.vertex_colours"),
 					FString::Printf(TEXT("array has %d entries or is absent; counts.verts_used is "
