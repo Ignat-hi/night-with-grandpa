@@ -85,6 +85,10 @@
 		{
 			"Name": "ChaosClothAssetEditorCore",
 			"Enabled": true
+		},
+		{
+			"Name": "GeometryProcessing",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [
