@@ -1644,11 +1644,69 @@ bool UGNAudioDirector::StartClipOnVoice(FGNDirectorVoice& Voice, FName ClipId, f
 	UAudioComponent& Component = *Voice.Component;
 	Component.SetSound(Voice.Wave);
 	Component.bAllowSpatialization = !bDry2D;
-	// bIsUISound is the engine's own "no spatialisation, no world reverb, no
-	// occlusion" flag — the same two flags UGNVoiceSubsystem.cpp:327-328 sets
-	// for the 2D voice line. Needed explicitly because
-	// DefaultEngine.ini:471 bSpatializeAllSources=True would otherwise
-	// spatialize the beds and props like everything else.
+	// ⛔⛔ TWO CLAIMS THAT WERE WRITTEN HERE WERE BOTH FALSE. Both are corrected
+	// below, with the measurement that corrects them, because a comment that
+	// misstates the engine is worse than no comment: it makes the next reader
+	// "fix" the mix to satisfy a rule that does not exist.
+	//
+	// ⛔ CLAIM 1, RETRACTED: "DefaultEngine.ini:471 bSpatializeAllSources=True would
+	// otherwise spatialize the beds and props like everything else."
+	//   MEASURED 2026-10-04 against the real config (898 lines) and the real
+	//   engine source. DefaultEngine.ini:471 is
+	//     "; exactly this reason, choosing by provenance at GameUserSettings.cpp:1174:"
+	//   - a comment about HDR/DLSS cvar write precedence, not audio. And
+	//   `bSpatializeAllSources` occurs ONCE in the whole 898-line file, at :603, and
+	//   that occurrence is ITSELF inside a comment listing properties that are not
+	//   properties of UAudioSettings at all:
+	//     "; ---   bSpatializeAllSources, bListenerFocusesSources, bEnableFocusInterpolation,"
+	//   So the setting is not merely at the wrong line - it is ABSENT from the
+	//   config entirely. It is not a property of UAudioSettings on this build (no
+	//   engine header declares it either, verified by a recursive scan of
+	//   Engine/Source). The recorded REASON was fiction on both halves.
+	//
+	//   THE FLAG ITSELF IS STILL CORRECT, for the boring reason: with the setting
+	//   absent, the engine default already applies, and a dry bed must not be
+	//   spatialised. That is a consequence, not a citation.
+	//
+	// ⛔ CLAIM 2, RETRACTED, AND IT IS THE ONE THAT MATTERED: "bIsUISound is the
+	// engine's own 'no spatialisation, no world reverb, no occlusion' flag."
+	//   MEASURED 2026-10-04. AudioComponent.h:222-224 says, in full:
+	//     /** Whether or not this sound plays when the game is paused in the UI */
+	//     UPROPERTY(..., Category = Sound, AdvancedDisplay)
+	//     uint8 bIsUISound : 1;
+	//   It is a UI/pause flag. EVERY consumer in Engine/Source agrees and none of
+	//   them is reverb or spatialisation:
+	//     AudioDevice.cpp:4228  PausedUpdate && !bIsUISound   (keep ticking while paused)
+	//     AudioDevice.cpp:4405  LoopingMode != LOOP_Forever && !bIsUISound
+	//     AudioDevice.cpp:4570  bGameTicking || bIsUISound    (concurrency while paused)
+	//     AudioDevice.cpp:5203/5211  bShouldStopUISounds teardown
+	//     AudioDevice.cpp:7762  bGameTicking || bIsUISound
+	//     Audio.cpp:524  FSoundSource::IsGameOnly()
+	//     Audio.cpp:840   global pitch scale is NOT applied to UI sounds
+	//   So the recorded consequence was false: setting this on the beds does NOT
+	//   take them out of world reverb.
+	//
+	// ⛔ AND THE REACHABILITY QUESTION ITERALLY CANNOT BE ANSWERED FROM THIS
+	// COMMENT, so it is left open rather than answered in the direction this file
+	// previously asserted. Reverb does not reach a source at all - it is resolved
+	// PER LISTENER, by position:
+	//     FAudioDevice::UpdateAudioVolumeEffects()  AudioDevice.cpp:4923
+	//       for (FListener& Listener : Listeners)                      :4934
+	//         GetAudioVolumeSettings(Listener.WorldID,
+	//             Listener.Transform.GetLocation(), ...)                :4937
+	//         Listener.ApplyInteriorSettings(...AudioVolumeID...)      :4939
+	//   So whether the 13 placed and bound AudioVolumes are audible depends on
+	//   whether the LISTENER - the UAudioListenerComponent on the player pawn -
+	//   is inside one, and on nothing about bDry2D at all. Per-source
+	//   spatialisation and bIsUISound are both irrelevant to that question.
+	//   UNVERIFIED: whether the player listener actually enters those volumes
+	//   during a night. Measuring it needs the pawn's listener position against
+	//   each AudioVolume's bounds in PIE; no such run is on disk.
+	//
+	// WHAT bIsUISound = true ACTUALLY DOES to these beds, which is worth knowing
+	// and is plausibly wanted: they keep playing and keep updating while the game
+	// is paused, they survive a UI-sound teardown, and they ignore global pitch
+	// scale - so a pause-menu pitch change will not detune the rain.
 	Component.bIsUISound = bDry2D;
 	Component.bSuppressSubtitles = true;
 	// Set after registration, not before: SetWorldLocation resolves against a

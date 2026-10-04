@@ -25,12 +25,28 @@
 //     UReverbEffect in Reverb/ and 4 USoundAttenuation in Attenuation/.
 //
 // The two facts are NOT in tension, and the distinction is the whole point: the
-// imported assets are there for the EDITOR to reference (reverb zones, the
-// attenuation curves, the MetaSound families), while THIS subsystem decodes
-// loose PCM at runtime and never touches a UAsset. The original sentence
-// collapsed those into one claim and was therefore wrong whichever way it was
-// read. Stated here because a header that misstates what is on disk is how a
-// later reader decides a folder is safe to delete.
+// imported assets are there for the EDITOR to reference (the reverb zones, the
+// attenuation curves), while THIS subsystem decodes loose PCM at runtime and never
+// touches a UAsset. The original sentence collapsed those into one claim and was
+// therefore wrong whichever way it was read. Stated here because a header that
+// misstates what is on disk is how a later reader decides a folder is safe to
+// delete.
+//
+// ⛔ "the MetaSound families" WAS ITSELF THE FICTION, and it has been cut rather
+// than corrected, because it invented a consumer that does not exist. Measured
+// 2026-10-04 against the four `MS_GN_*` assets in Content/Audio/MetaSound/:
+// ZERO of the 11 contract parameters bound, 1 of 6 footstep waves bound, ZERO C++
+// references and ZERO level references. They are ORPHANS. Naming them here as
+// something this header's own paragraph had to account for is what told the next
+// reader they sat on the playback path, and they do not.
+//
+// ⛔ CONSEQUENCE FOR THE MIX, and it is the same defect class as the retracted
+// bIsUISound note in GNAudioDirector.cpp: reverb reaches a mix through the
+// LISTENER's interior settings, resolved by position in
+// FAudioDevice::UpdateAudioVolumeEffects (AudioDevice.cpp:4923-4939), not through
+// anything a source sets for itself. So the 9 UReverbEffect assets and the 13
+// placed AudioVolumes are a question about where the player's listener goes —
+// UNVERIFIED, and not answerable from this header.
 //
 // (A sibling lane has separately flagged that one CS_FINALE_Escape_Dawn cue is
 // named misleadingly. That is a name in GNAudioPlayMap's beat table, not in this
