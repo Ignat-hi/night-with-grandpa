@@ -157,7 +157,23 @@ enum class EGNSettingBlocker : uint8
 	NotActiveOnThisDisplay	UMETA(DisplayName = "Not active on this display"),
 	/** The engine query that should produce the options failed, so there is
 	 *  nothing to offer and guessing would be worse than grey. */
-	QueryFailed				UMETA(DisplayName = "The platform query failed")
+	QueryFailed				UMETA(DisplayName = "The platform query failed"),
+	/** ⛔ APPENDED, ordinal 4, and never inserted: the block comment above
+	 *  EGNSettingKind explains that these ordinals are written into configs
+	 *  already on player disks, and that rule binds this enum too.
+	 *
+	 *  "This build cannot express it as a setting at all", which is a fourth
+	 *  thing and was unrepresentable until now. The three existing values
+	 *  each answer "can this MACHINE / DISPLAY / QUERY do it", and all three
+	 *  are false for Path Tracing - probe 4 (GetSupportsPathTracing) is TRUE
+	 *  on this RTX 3070, nothing failed, and the display is irrelevant to a
+	 *  renderer. So the row would have reported itself selectable and then
+	 *  refused on click, which is worse than grey.
+	 *
+	 *  The player-facing sentence is the UI lane's to write, per the
+	 *  no-player-facing-copy rule above; the DisplayName here is a fallback
+	 *  for a UI that has not supplied one. */
+	NotInThisBuild			UMETA(DisplayName = "Not available in this build")
 };
 
 /** Why a MENU action would be refused. Distinct from EGNSettingBlocker on
@@ -220,12 +236,35 @@ enum class EGNSettingKind : uint8
 	FrameGeneration		UMETA(DisplayName = "DLSS Frame Generation"),
 	/** HDR swapchain output on/off. */
 	HDROutput			UMETA(DisplayName = "HDR Output"),
-	/** EGN_ReflexMode - THREE options, not a boolean. Appended LAST so it is
-	 *  ordinal 14: the block comment above forbids inserting mid-enum, because
-	 *  these ordinals are written into configs already on player disks.
+	/** EGN_ReflexMode - THREE options, not a boolean. Appended when the Reflex
+	 *  lane landed it, so it was ordinal 14; Nanite and PathTracing were appended
+	 *  AFTER it and are now 15 and 16. It is no longer last.
+	 *  The block comment above forbids inserting mid-enum, because these
+	 *  ordinals are written into configs already on player disks - which is
+	 *  exactly why the two rows below had to go on the end rather than in
+	 *  beside the RT rows where they read more naturally.
 	 *  "NVIDIA Reflex" is the product's own name, which is why this is not
 	 *  "Reflex" alone, and why the row is deliberately left untranslated. */
-	Reflex				UMETA(DisplayName = "NVIDIA Reflex")
+	Reflex				UMETA(DisplayName = "NVIDIA Reflex"),
+	/** ⛔ APPENDED, ordinal 15. Never inserted beside HardwareRayTracing or
+	 *  GlobalIllumination where it reads more naturally - see the rule above.
+	 *  A GENUINE TWO-STATE ROW (0 off / 1 on), and the first honest statement
+	 *  about Nanite this project has made: r.Nanite is a real registered cvar,
+	 *  writable, ECVF_Scalability, default 1, and it carries an OnChanged
+	 *  delegate that builds a FGlobalComponentRecreateRenderStateContext, so it
+	 *  takes effect immediately rather than at next launch.
+	 *  Named as a composite-free single feature on purpose: this is the Nanite
+	 *  GEOMETRY switch only. Ray-traced GI is EGN_GIMode, one row up. */
+	Nanite				UMETA(DisplayName = "Nanite"),
+	/** ⛔ APPENDED, ordinal 16, and appended for a different reason than the two
+	 *  above: this row is UNREACHABLE BY CONSTRUCTION and exists only to keep
+	 *  the switches exhaustive. r.PathTracing is ECVF_ReadOnly and, in 5.8, is
+	 *  a VIEW MODE (VMI_PathTracing), not a render switch - see the case in
+	 *  GNMenuSystem.cpp for the full derivation. CommitRow has no default:,
+	 *  so an unhandled kind falls through and reports the PREVIOUS apply as
+	 *  this row's success. The row is permanently grey with
+	 *  EGNSettingBlocker::NotInThisBuild, and that is the honest state. */
+	PathTracing			UMETA(DisplayName = "Path Tracing")
 };
 
 /** Continuous settings. Split from EGNSettingKind because a slider cannot be
