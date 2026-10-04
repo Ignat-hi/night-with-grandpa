@@ -96,6 +96,10 @@
 #include "Misc/OutputDeviceRedirector.h"
 #include "Misc/Paths.h"
 #include "Sound/AudioSettings.h"
+// FSoundAttenuationSettings and EReverbSendMethod, for the reverb-send ramp test
+// at the end of this file. Without it the read-back below has no type to name,
+// which is the same C2280-shaped mistake the GNGameTypes.h include above records.
+#include "Sound/SoundAttenuation.h"
 #include "Sound/SoundWave.h"
 #include "UObject/UObjectIterator.h"
 
@@ -2681,6 +2685,451 @@ bool FGNAudioSpatializationToggleTest::RunTest(const FString& Parameters)
 	UGNUIStatics::SetSpatializationEnabled(true);
 	TestEqual(TEXT("restoring through UGNUIStatics is visible to the director too"),
 		Director->IsSpatializationEnabled() ? 1 : 0, 1);
+
+	return true;
+}
+
+// =========================================================================
+// 9. THE REVERB SEND RAMP - the one assertion here about an ORDER, not a value
+// =========================================================================
+//
+// WHY THIS TEST IS DIFFERENT FROM EVERY OTHER ONE IN THIS FILE. The other seven
+// read a VALUE the product produced. This one reads a RELATION between two
+// values the product produced, and the relation was wrong because of WHEN they
+// were assigned. A value test cannot see that at all: every individual number
+// was correct-looking, and only the ORDER of two assignments was wrong.
+//
+// THE DEFECT, in the engine's own words. SoundAttenuation.cpp:73-77, inside
+// FSoundAttenuationSettings::FSoundAttenuationSettings:
+//     , ReverbWetLevelMin(0.3f)
+//     , ReverbWetLevelMax(0.95f)
+//     , ReverbDistanceMin(UE_REAL_TO_FLOAT(AttenuationShapeExtents.X))
+//     , ReverbDistanceMax(UE_REAL_TO_FLOAT(AttenuationShapeExtents.X) + FalloffDistance)
+// Two of those four read AttenuationShapeExtents.X and they read it INSIDE THE
+// CONSTRUCTOR. GNAudioDirector.cpp:1820 default-constructs the struct
+// (`FSoundAttenuationSettings Settings;`), the wet branch at :1849-1850 then
+// assigns AttenuationShapeExtents and FalloffDistance - and before the fix at
+// :1902-1904 NOTHING refreshed the two distances. Both captured 0.0f, because at
+// construction the extent was still ZeroVector.
+//
+// The consequence is the LINEAR ramp at SoundWave.cpp:3909-3915:
+//     Denom = Max(0 - 0, 1)             = 1
+//     Alpha = Clamp(Distance / 1, 0, 1) = 1     for any Distance >= 1 cm
+//     Send  = Lerp(0.3, 0.95, 1.0)      = 0.95
+// A step function pinned at the maximum, at every distance, for every source.
+//
+// WHY "ReverbDistanceMin < ReverbDistanceMax" IS NOT THE ASSERTION, and this is
+// the whole trap. That comparison is satisfied by 0.0 < 1.0, so it would have
+// gone GREEN on the broken code and reported the defect fixed - the identical
+// shape to the six tests AGENTS.md section 3 trap 8 records, where the
+// assertion could not fail on the code it described. The assertion has to name
+// each number's OWNER: ReverbDistanceMin IS AttenuationShapeExtents.X, and for
+// any real falloff that is thousands of centimetres, not zero.
+//
+// BEFORE THIS EXISTED THERE WAS NO COVERAGE OF ATTENUATION IN THIS FILE AT ALL.
+// The only occurrence of the word before this block was the comment at :1929-
+// 1931 inside FGNAudioClipInventoryTest, and that one is about the clip
+// REGISTRY, not about attenuation:
+//
+//     // Every id must also survive the SPATIAL path, which is a different
+//     // StartClipOnVoice argument list (bDry2D = false plus a falloff, handled at
+//     // GNAudioDirector.cpp:996-1040) and so a different set of ways to fail.
+//
+// It names the falloff argument and asserts nothing about it. So the fix landed
+// with zero assertions able to fail if it were reverted, which is the same hole
+// AGENTS.md section 4 records for the anim-thrash fix before its five tests
+// existed.
+
+namespace GNAudioReverbTestPrivate
+{
+	/**
+	 * Every UAudioComponent registered against one specific world. The same
+	 * filter GNAudioTestPrivate::CollectQueuedPcmByteCounts uses at :852-874,
+	 * and for the same reason: the editor world and any earlier test world both
+	 * hold components, and a diff across a play is only meaningful inside one.
+	 *
+	 * It is a diff rather than a lookup because both the component and the
+	 * function that fills it are private - FGNDirectorVoice::Component and
+	 * UGNAudioDirector::ApplySpatialAttenuation (:982, in the private: block
+	 * that opens at :898). This test file may not add a seam to the header, so
+	 * the only observation available is the one the ENGINE makes: the component
+	 * the product handed to the mixer, read back through the engine's own
+	 * accessor.
+	 */
+	TArray<UAudioComponent*> CollectComponentsInWorld(UWorld* World)
+	{
+		TArray<UAudioComponent*> Found;
+		for (TObjectIterator<UAudioComponent> It; It; ++It)
+		{
+			UAudioComponent* Component = *It;
+			if (Component && Component->GetWorld() == World)
+			{
+				Found.Add(Component);
+			}
+		}
+		return Found;
+	}
+
+	/**
+	 * The engine's own reverb-send arithmetic, transcribed from
+	 * SoundWave.cpp:3909-3915 and from nowhere else:
+	 *     Denom = Max(ReverbSendRadialRange.Y - ReverbSendRadialRange.X, 1.0f)
+	 *     Alpha = Clamp((ListenerToSoundDistance - ReverbSendRadialRange.X) / Denom, 0.0f, 1.0f)
+	 *     Send  = Clamp(Lerp(ReverbSendLevelRange.X, ReverbSendLevelRange.Y, Alpha), 0.0f, 1.0f)
+	 * with ParseParams.ReverbSendLevelRange = { ReverbWetLevelMin, ReverbWetLevelMax }
+	 * and ParseParams.ReverbSendLevelDistanceRange = { ReverbDistanceMin, ReverbDistanceMax }
+	 * both copied at ActiveSound.cpp:2060-2061.
+	 *
+	 * It takes the struct by reference rather than four loose floats on
+	 * purpose: a caller that paired a min from one struct with a max from
+	 * another would reproduce the very defect under test while looking like a
+	 * clean measurement.
+	 */
+	float ReverbSendLevelAt(const FSoundAttenuationSettings& Settings, const float Distance)
+	{
+		const float Denom = FMath::Max(Settings.ReverbDistanceMax - Settings.ReverbDistanceMin, 1.0f);
+		const float Alpha = FMath::Clamp((Distance - Settings.ReverbDistanceMin) / Denom, 0.0f, 1.0f);
+		return FMath::Clamp(FMath::Lerp(Settings.ReverbWetLevelMin, Settings.ReverbWetLevelMax, Alpha), 0.0f, 1.0f);
+	}
+
+	/** One line per struct, so a failed assertion names the numbers and not just a boolean. */
+	FString DescribeRamp(const FSoundAttenuationSettings& S)
+	{
+		return FString::Printf(
+			TEXT("wet[%.2f..%.2f] over distance[%.1f..%.1f] cm -> send(1cm)=%.3f send(inner)=%.3f send(outer)=%.3f"),
+			S.ReverbWetLevelMin, S.ReverbWetLevelMax, S.ReverbDistanceMin, S.ReverbDistanceMax,
+			ReverbSendLevelAt(S, 1.0f), ReverbSendLevelAt(S, S.ReverbDistanceMin),
+			ReverbSendLevelAt(S, S.ReverbDistanceMax));
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNAudioReverbSendRampIsDistanceShapedTest,
+	"GrandpaNight.Audio.ReverbSendRampIsDistanceShaped",
+	GNAudioTestPrivate::GAudioTestFlags)
+
+bool FGNAudioReverbSendRampIsDistanceShapedTest::RunTest(const FString& Parameters)
+{
+	using namespace GNAudioTestPrivate;
+	using namespace GNAudioReverbTestPrivate;
+
+	FGNTestWorld TestWorld;
+	if (!TestWorld.Create(*this))
+	{
+		return false;
+	}
+	UGNAudioDirector* Director = TestWorld.GetDirector();
+	if (!TestNotNull(TEXT("UGNAudioDirector"), Director))
+	{
+		return false;
+	}
+
+	// --- the WET play, which is the one the defect was on --------------------
+	//
+	// PlayEndoOneShot is the only public entry point that reaches
+	// StartClipOnVoice with bDry2D = false and a non-zero FalloffCm
+	// (GNAudioDirector.cpp:1210-1212, "bDry2D false ... EffectiveFalloff"), so it
+	// is the one that takes the wet branch of ApplySpatialAttenuation. The clip
+	// chosen does not matter - the attenuation struct depends only on FalloffCm,
+	// never on the clip - so this is a prop rather than one of the six beds to
+	// keep the two plays visibly different.
+	const TArray<UAudioComponent*> Before = CollectComponentsInWorld(TestWorld.World);
+
+	const bool bWetStarted = Director->PlayEndoOneShot(
+		FName(GExpectedClipIds[6]), FVector(1000.0, 0.0, 0.0));
+	if (!TestTrue(TEXT("PlayEndoOneShot starts, so the wet branch of ApplySpatialAttenuation was reached"),
+		bWetStarted))
+	{
+		return false;
+	}
+
+	// The component is created lazily inside StartClipOnVoice (:1634-1647) and
+	// reused from the one-shot pool afterwards, so exactly one new component can
+	// appear per first play. More than one means the diff is not identifying this
+	// play and every read-back below would be ambiguous.
+	UAudioComponent* const Wet = [this, &Before, &TestWorld]()
+	{
+		UAudioComponent* Found = nullptr;
+		for (UAudioComponent* Candidate : CollectComponentsInWorld(TestWorld.World))
+		{
+			if (!Before.Contains(Candidate))
+			{
+				if (Found != nullptr)
+				{
+					AddError(FString::Printf(
+						TEXT("expected exactly ONE new UAudioComponent from one PlayEndoOneShot and found a second. ")
+						TEXT("The component is created lazily at GNAudioDirector.cpp:1636 and pooled from then on, ")
+						TEXT("so more than one means the world diff is not isolating this play and every read-back ")
+						TEXT("below is ambiguous.")));
+					return static_cast<UAudioComponent*>(nullptr);
+				}
+				Found = Candidate;
+			}
+		}
+		return Found;
+	}();
+
+	if (!TestNotNull(TEXT("the play created exactly one new UAudioComponent in the test world"), Wet))
+	{
+		return false;
+	}
+
+	// Read through the ENGINE'S accessor rather than the member.
+	// AudioComponent.cpp:1342-1357:
+	//     if (bOverrideAttenuation) { return &AttenuationOverrides; }
+	// is the same pointer the mixer would use, so a null here means the product
+	// never called AdjustAttenuation on this play and there is nothing to assert.
+	const FSoundAttenuationSettings* const Applied = Wet->GetAttenuationSettingsToApply();
+	if (!TestNotNull(TEXT("GetAttenuationSettingsToApply returns the director's override, so AdjustAttenuation ran"),
+		Applied))
+	{
+		return false;
+	}
+
+	// GATE 1 of 3: whether the engine READS the struct at all.
+	// AudioComponent.cpp:752   AttenuationSettingsToApply = bAllowSpatialization ? GetAttenuationSettingsToApply() : nullptr;
+	// and the director sets it at GNAudioDirector.cpp:1651, `bAllowSpatialization = !bDry2D`.
+	// Asserted because it is the difference between reading a struct the mixer
+	// reads and reading one the mixer threw away before this test saw it.
+	TestTrue(TEXT("the wet play keeps bAllowSpatialization, which is what makes AudioComponent.cpp:752 hand the "
+				  "struct to the engine instead of discarding it"),
+		Wet->bAllowSpatialization);
+
+	// --- this really is the WET branch, and a real falloff reached it ---------
+	// Without these two, a director that quietly stopped passing a falloff would
+	// satisfy every assertion below by handing over the neutral dry struct, which
+	// has ReverbDistanceMin = 0 for a reason that has nothing to do with this bug.
+	const float ShapeExtentCm = static_cast<float>(Applied->AttenuationShapeExtents.X);   // FVector is double under LWC; UE_REAL_TO_FLOAT is this cast (LargeWorldCoordinates.h:30)
+	AddInfo(FString::Printf(
+		TEXT("director's public EndoFalloffCm=%.1f; struct read back off the component: shape extent X=%.1f cm, ")
+		TEXT("FalloffDistance=%.1f cm, bSpatialize=%d, bAllowSpatialization=%d"),
+		Director->EndoFalloffCm, ShapeExtentCm, Applied->FalloffDistance,
+		Applied->bSpatialize ? 1 : 0, Wet->bAllowSpatialization ? 1 : 0));
+
+	TestTrue(TEXT("the wet branch ran: bSpatialize is true, and the neutral dry block sets it false"),
+		Applied->bSpatialize);
+	TestTrue(FString::Printf(TEXT("a real falloff reached the struct: the shape extent is %.1f cm, not 0"), ShapeExtentCm),
+		ShapeExtentCm > 0.0f);
+
+	// --- THE LOAD-BEARING ASSERTION -----------------------------------------
+	// ReverbDistanceMin's only owner is the shape extent (SoundAttenuation.cpp:75),
+	// so on any real falloff it is thousands of centimetres. 0.0f here IS the
+	// defect, and no other reading of the number is available.
+	TestEqual(FString::Printf(
+			TEXT("ReverbDistanceMin equals AttenuationShapeExtents.X (%.4f cm), the field it is derived from at ")
+			TEXT("SoundAttenuation.cpp:75. It read %.4f. Before GNAudioDirector.cpp:1902-1904 refreshed it AFTER ")
+			TEXT("the extent was assigned, the constructor had captured it while AttenuationShapeExtents was still ")
+			TEXT("ZeroVector, so both reverb distances were 0.0f and the whole ramp degenerated to a step at ")
+			TEXT("maximum wetness."),
+			ShapeExtentCm, Applied->ReverbDistanceMin),
+		Applied->ReverbDistanceMin, ShapeExtentCm);
+
+	TestEqual(FString::Printf(
+			TEXT("ReverbDistanceMax equals ReverbDistanceMin + FalloffDistance (%.4f + %.4f), the outer stop of ")
+			TEXT("the ramp at SoundAttenuation.cpp:76. It read %.4f."),
+			Applied->ReverbDistanceMin, Applied->FalloffDistance, Applied->ReverbDistanceMax),
+		Applied->ReverbDistanceMax, Applied->ReverbDistanceMin + Applied->FalloffDistance);
+
+	// GATE 2 of 3, and the one that decides WHICH computation runs at all.
+	// SoundWave.cpp:3902 takes Manual and reads ManualReverbSendLevel, which is
+	// 0.0f (SoundAttenuation.cpp:77); :3913 takes Linear and reads the Min/Max
+	// pair; :3917 takes Custom and reads a curve. Linear is the default
+	// (SoundAttenuation.cpp:35) and the only one of the three that uses the two
+	// distance fields this test is about, so if the method were anything else
+	// every assertion above would describe numbers nothing reads.
+	TestEqual(TEXT("ReverbSendMethod is Linear - the SoundWave.cpp:3913 branch, and the only one of the three "
+				  "that consumes ReverbDistanceMin/Max"),
+		static_cast<int32>(Applied->ReverbSendMethod), static_cast<int32>(EReverbSendMethod::Linear));
+
+	// GATE 2b: the master switch. ActiveSound.cpp:2055
+	//     if (Settings->bEnableReverbSend) { ...copy all five ramp fields... }
+	// and with it false, the four assertions above are a statement about fields
+	// nothing reads. It is true by default (SoundAttenuation.cpp:23,
+	// bEnableReverbSend(true)) AND re-asserted in the constructor body from
+	// USoundAttenuationEditorSettings::bEnableReverbSend (SoundAttenuation.cpp:
+	// 85-89, header :18, also true) - so it is true in the editor and in a
+	// packaged build, and no project setting silently closes it. Asserted rather
+	// than assumed precisely because it has two owners.
+	TestTrue(TEXT("bEnableReverbSend is true, so ActiveSound.cpp:2055 copies the ramp into ParseParams at all"),
+		Applied->bEnableReverbSend);
+
+	// --- THE RAMP, replayed on the numbers the product just produced ---------
+	//
+	// CONTROLS FIRST. A replay that is insensitive to its inputs would satisfy
+	// every "these two differ" claim below, so it is asked to produce a FLAT ramp
+	// before it is asked whether the product's ramp is shaped. The flat one is
+	// built from the pre-fix distance pair (0, 0) with the wet levels copied from
+	// the shipped struct, which is exactly the state the code was in.
+	FSoundAttenuationSettings Flat;
+	Flat.ReverbWetLevelMin = Applied->ReverbWetLevelMin;
+	Flat.ReverbWetLevelMax = Applied->ReverbWetLevelMax;
+	Flat.ReverbDistanceMin = 0.0f;
+	Flat.ReverbDistanceMax = 0.0f;
+
+	const float FlatNear = ReverbSendLevelAt(Flat, 1.0f);
+	const float FlatFar = ReverbSendLevelAt(Flat, 1.0f + Applied->FalloffDistance);
+	TestTrue(FString::Printf(
+			TEXT("CONTROL: the replay CAN report a flat ramp, or it cannot be trusted to report a shaped one. ")
+			TEXT("Fed the pre-fix pair (0, 0) it returns %.3f at 1 cm and %.3f at %.1f cm - %s."),
+			FlatNear, FlatFar, 1.0f + Applied->FalloffDistance,
+			FMath::IsNearlyEqual(FlatNear, FlatFar) ? TEXT("identical, as the defect requires")
+													: TEXT("DIFFERENT, so the replay itself is wrong")),
+		FMath::IsNearlyEqual(FlatNear, FlatFar));
+
+	TestEqual(FString::Printf(
+			TEXT("CONTROL: the degenerate pair sends exactly ReverbWetLevelMax (%.2f) at every distance. That is ")
+			TEXT("the number the fix exists to stop the project shipping."),
+			Applied->ReverbWetLevelMax),
+		FlatNear, Applied->ReverbWetLevelMax);
+
+	const float NearSend = ReverbSendLevelAt(*Applied, 1.0f);
+	const float InnerSend = ReverbSendLevelAt(*Applied, Applied->ReverbDistanceMin);
+	const float OuterSend = ReverbSendLevelAt(*Applied, Applied->ReverbDistanceMax);
+	AddInfo(FString::Printf(TEXT("shipped struct: %s"), *DescribeRamp(*Applied)));
+	AddInfo(FString::Printf(TEXT("pre-fix struct: %s"), *DescribeRamp(Flat)));
+
+	// SoundAttenuation.h:363-377 documents the pair as "the amount to send to
+	// master reverb when sound is located at a distance equal to" the minimum
+	// and maximum send distance. It only reads that way when the two distances
+	// are real radii, which is the property the fix restores.
+	TestEqual(FString::Printf(
+			TEXT("a source AT ReverbDistanceMin sends ReverbWetLevelMin (%.2f) - dry, on top of the listener. ")
+			TEXT("It read %.3f. With the pre-fix pair this was %.3f, the same as everywhere else."),
+			Applied->ReverbWetLevelMin, InnerSend, FlatNear),
+		InnerSend, Applied->ReverbWetLevelMin);
+
+	TestEqual(FString::Printf(
+			TEXT("a source AT ReverbDistanceMax sends ReverbWetLevelMax (%.2f) - wet, across the room. It read %.3f."),
+			Applied->ReverbWetLevelMax, OuterSend),
+		OuterSend, Applied->ReverbWetLevelMax);
+
+	TestTrue(FString::Printf(
+			TEXT("THE RAMP SHAPES. A source 1 cm from the listener sends %.3f and one %.1f cm away sends %.3f, a ")
+			TEXT("difference of %.3f. Before the fix both read %.3f: Denom = Max(0 - 0, 1) = 1 collapsed the entire ")
+			TEXT("curve into a step, so every spatialised source sat at maximum wetness at every distance."),
+			NearSend, Applied->ReverbDistanceMax, OuterSend, FMath::Abs(OuterSend - NearSend), FlatNear),
+		FMath::Abs(OuterSend - NearSend) > 0.01f);
+
+	// --- the DRY play, read the same way, as the contrast -------------------
+	//
+	// PlayOneShot is the bDry2D = true entry point (GNAudioDirector.cpp:1163-1165,
+	// "bDry2D true ... FalloffCm 0.0f"), so it takes the neutral block.
+	//
+	// IT DOES NOT REUSE THE COMPONENT ABOVE, and a real red run is what proved
+	// it: AcquireOneShotVoice hands out the next FREE slot of a 12-voice pool
+	// (GNAudioDirector.cpp:1157, :1185), so the dry play created a SECOND
+	// component, and a first draft of this block that re-read `Wet` saw the WET
+	// struct still sitting there and fired three assertions on it. The dry
+	// component is therefore looked up by WHAT IT IS - spatialisation off and
+	// the neutral block - and the lookup asserts that exactly ONE such component
+	// exists, because "some component is dry" is a weaker claim than "the dry
+	// play wrote its own neutral block".
+	TestTrue(TEXT("PlayOneShot starts, so the neutral dry block was written somewhere"),
+		Director->PlayOneShot(FName(GExpectedClipIds[7])));
+
+	UAudioComponent* Dry = nullptr;
+	int32 DryCandidates = 0;
+	for (UAudioComponent* Candidate : CollectComponentsInWorld(TestWorld.World))
+	{
+		const FSoundAttenuationSettings* const CandidateSettings = Candidate->GetAttenuationSettingsToApply();
+		if (Candidate->bAllowSpatialization == false && CandidateSettings != nullptr && CandidateSettings->bSpatialize == false)
+		{
+			++DryCandidates;
+			Dry = Candidate;
+		}
+	}
+
+	if (TestEqual(TEXT("exactly one component in the test world is a dry play, so the neutral block has one owner"),
+		DryCandidates, 1))
+	{
+		const FSoundAttenuationSettings* const DrySettings = Dry->GetAttenuationSettingsToApply();
+		AddInfo(FString::Printf(TEXT("dry struct:   %s"), *DescribeRamp(*DrySettings)));
+		TestEqual(TEXT("the dry block writes a zero shape extent, so it cannot inherit the previous play's sphere"),
+			static_cast<float>(DrySettings->AttenuationShapeExtents.X), 0.0f);
+		TestEqual(TEXT("the dry block writes a zero falloff distance, which is what makes bSpatialize=false coherent"),
+			DrySettings->FalloffDistance, 0.0f);
+
+		// NOT ASSERTED, and the reason is the substance of this block. The dry
+		// struct's ReverbDistanceMin is 0.0f and that is CORRECT, because the
+		// engine never reads it on this path:
+		//   bAllowSpatialization == false
+		//     -> AttenuationSettingsToApply = nullptr          AudioComponent.cpp:752
+		//     -> bHasAttenuationSettings = false               AudioComponent.cpp:826
+		//     -> ActiveSound.cpp:1187-1198 takes the ELSE branch: ReverbSendMethod =
+		//        Manual, ManualReverbSendLevel = SoundClass->Properties.
+		//        Default2DReverbSendAmount or AudioDevice->GetDefaultReverbSendLevel()
+		//     -> no SoundClass is assigned anywhere (grep: zero hits for
+		//        SetSoundClass / SoundClassObject in Source/GrandpaNight) so the
+		//        device default applies, and it is 0.0f three times over:
+		//        AudioDevice.cpp:352 (0.0f), :514 (from the ini field), and
+		//        AudioSettings.cpp:43 (DefaultReverbSendLevel_DEPRECATED = 0.0f)
+		//     -> SoundWave.cpp:3904 therefore yields ReverbSendLevel = 0.
+		// So writing Settings.bEnableReverbSend = false into the neutral block
+		// would be dead code wearing the costume of a fix: the field is read at
+		// exactly one place, ActiveSound.cpp:2055, inside UpdateAttenuation, which
+		// this path never calls. Measured on this build, not assumed.
+	}
+
+	// --- GATE 3 of 3, and the one that is CLOSED today -----------------------
+	//
+	// CHARACTERISATION, and it is deliberately an assertion rather than a log
+	// line: the point is that it fires when somebody turns reverb on, so that
+	// somebody has to read this comment before assuming the ramp above is what a
+	// listener hears.
+	//
+	// Reverb reaches the mix through three gates, and the struct being well
+	// formed is only the first two. The third is SoundWave.cpp:3899, the whole
+	// line:
+	//     WaveInstance->bReverb = WaveInstance->bReverb && !WaveInstance->bIsMusic
+	//         && (AllowReverbForMultichannelSources || WaveInstance->WaveData->NumChannels <= 2);
+	// There are EXACTLY four assignments to bReverb in all of
+	// Engine/Source/Runtime (measured this session, exhaustive scan):
+	//     AudioComponent.cpp:811  NewActiveSound.bReverb = bReverb;        the component's
+	//     SoundWave.cpp:3793      ... || SoundClassProperties->bReverb;   sound class found
+	//     SoundWave.cpp:3829      = ActiveSound.bReverb;                   no sound class
+	//     SoundWave.cpp:3899      the gate itself
+	// The director assigns no USoundClass and sets neither flag, and the wave it
+	// plays is a USoundWaveProcedural carrying no SoundClassObject, so :3793
+	// never runs and :3829 hands the COMPONENT's value straight through.
+	// UAudioComponent::bReverb is a bare bitfield with no constructor
+	// initialiser (AudioComponent.h:265) on a zeroed UObject, so it is FALSE -
+	// and FWaveInstance's own bReverb(true) at Audio.cpp:1067 is overwritten by
+	// that assignment before anything reads it.
+	//
+	// Read live off the played component rather than off this comment, so the
+	// claim is a measurement and never an inherited assertion.
+	AddInfo(FString::Printf(
+		TEXT("reverb gate 3 on the played component: bReverb=%d bIsMusic=%d SoundClassOverride=%s Sound=%s"),
+		Wet->bReverb ? 1 : 0, Wet->bIsMusic ? 1 : 0,
+		Wet->SoundClassOverride ? TEXT("SET") : TEXT("null"),
+		Wet->Sound ? *Wet->Sound->GetName() : TEXT("null")));
+
+	TestFalse(TEXT(
+		"CHARACTERISATION, and it is TRUE on this build, so it is asserted rather than logged: the played "
+		"component's bReverb is false. SoundWave.cpp:3899 gates the send on bReverb FIRST, so the whole ramp "
+		"asserted above - correct though it now is - never reaches the master reverb submix for ANY clip this "
+		"director plays, and the 0.95-everywhere defect was never audible. This is why no one described it as "
+		"silence and why someone heard 'the reverb is wrong' and mis-attributed it. The ordering fix is still "
+		"right: it removes a real degeneracy and it is what makes the ramp correct the moment gate 3 opens. It "
+		"is currently INERT, which is a different claim and is the honest one. If this assertion goes red, gate "
+		"3 has been opened deliberately - re-read this comment and re-check that the ramp above is still the one "
+		"you want before calling anything audible."),
+		Wet->bReverb);
+
+	// bIsMusic is the SECOND conjunct of :3899 and it is a hard gate at ANY
+	// channel count, so it is worth pinning separately from bReverb. The claim
+	// under test is the negative one from the research note this lane was asked
+	// to settle: bIsMusic is NOT set anywhere in this project, so it is not what
+	// exempts the six beds - nothing exempts them, they are dry for the
+	// structural reason above.
+	TestFalse(TEXT(
+		"CHARACTERISATION, TRUE on this build: bIsMusic is false, so the !WaveInstance->bIsMusic conjunct at "
+		"SoundWave.cpp:3899 never fires. The beds are NOT exempt by being music. Measured, not inherited: "
+		"UGNAudioDirector assigns no USoundClass and sets no bIsMusic (zero hits for SetSoundClass / "
+		"SoundClassObject / bIsMusic in Source/GrandpaNight), UAudioComponent::bIsMusic is a bare bitfield with "
+		"no initialiser (AudioComponent.h:262), and all six beds are mono 48 kHz on disk, so the channel-count "
+		"clause could not have saved them either. If this goes red, a SoundClass with bIsMusic has been assigned "
+		"and the beds are now exempt by the engine rather than by bAllowSpatialization."),
+		Wet->bIsMusic);
 
 	return true;
 }
