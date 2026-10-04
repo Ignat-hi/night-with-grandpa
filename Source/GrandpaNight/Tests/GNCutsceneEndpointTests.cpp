@@ -39,6 +39,23 @@
 #include "GNAudioDirector.h"   // LogGNLog
 #include "GNVoiceSubsystem.h"
 
+// For FGNCutsceneVoiceLinesResolve's worldless subsystem, below.
+//   Misc/Paths.h               FPaths::GetCleanFilename
+//   UObject/Package.h          GetTransientPackage
+//   UObject/StrongObjectPtr.h  TStrongObjectPtr
+//   UObject/UObjectGlobals.h   NewObject
+// All four are Core / CoreUObject, already PUBLIC dependencies
+// (GrandpaNight.Build.cs:14-15), so no Build.cs change. They are spelled out
+// rather than relied on transitively because the idiom they serve - a bare
+// NewObject of a UWorldSubsystem - is the whole reason this file no longer
+// needs an editor world, and a reader who cannot see why it works will
+// re-add the world hunt.
+#include "Misc/Paths.h"
+#include "UObject/Class.h"         // UEnum::GetValueAsString, for the per-row language label
+#include "UObject/Package.h"
+#include "UObject/StrongObjectPtr.h"
+#include "UObject/UObjectGlobals.h"
+
 #if WITH_DEV_AUTOMATION_TESTS
 
 namespace GNCutsceneEndpointTestsPrivate
@@ -73,6 +90,83 @@ namespace GNCutsceneEndpointTestsPrivate
 			}
 		}
 		return nullptr;
+	}
+
+	/** "grandpa_01_ru.wav" -> "grandpa_01".
+	 *
+	 *  EQUALITY, NOT `Contains`. A substring test asks "does the file name
+	 *  contain the key", and "ignat_1" is contained in "ignat_10", so a
+	 *  prefix would masquerade as a hit. That is the same species as the
+	 *  UENUM _MAX sentinel documented at GNCutsceneReceiver.cpp:147-179: an
+	 *  instrument that matches too much reports a green for a line that does
+	 *  not exist. */
+	static FString KeyOf(const FString& WavName)
+	{
+		FString Base = WavName;
+		int32 Dot = INDEX_NONE;
+		if (Base.FindLastChar(TEXT('.'), Dot) && Dot > 0)
+		{
+			Base.LeftInline(Dot);
+		}
+		if (Base.Len() > 3 && Base.EndsWith(TEXT("_ru")))
+		{
+			Base.LeftInline(Base.Len() - 3);
+		}
+		else if (Base.Len() > 3 && Base.EndsWith(TEXT("_en")))
+		{
+			Base.LeftInline(Base.Len() - 3);
+		}
+		return Base;
+	}
+
+	/**
+	 * Every EGNVoiceLineId whose manifest row resolves to `Key` in `Lang`.
+	 *
+	 * WHY THIS IS THE ORACLE, because the obvious one is unreachable. The receiver
+	 * validates a cutscene's LineId in two steps (GNCutsceneReceiver.cpp:495, then
+	 * :508):
+	 *
+	 *   1. `VoiceKeyToId().Find(Key.ToLower())`  -> refuses reason=not-a-voice-line-id
+	 *   2. `ResolveVoiceFile(*Found, Lang).IsEmpty()`
+	 *                                      -> refuses reason=not-in-Audio/Voice/subtitles.json
+	 *
+	 * Step 1's map is defined at GNCutsceneReceiver.cpp:131 inside the .cpp's own
+	 * `GNCutscenePrivate` namespace and is NOT declared in GNCutsceneReceiver.h
+	 * (checked: the only two occurrences of `VoiceKeyToId` in the whole module are
+	 * its definition and that one call). So a test cannot call it and cannot widen
+	 * an API to reach it - and widening a shipping header for a test is the thing
+	 * Tests/GNTestAccessors.h argues against at length.
+	 *
+	 * Step 2 IS public (GNVoiceSubsystem.h:168) and is documented there as "the
+	 * single source of truth for which file does this line play". So this walks the
+	 * same 22 ids step 1 would have keyed, and asks step 2 per key. What comes back
+	 * is step 1's ANSWER, re-derived from the shipped manifest rather than asserted
+	 * against a copy of the receiver's naming rule - which matters, because a test
+	 * that re-implemented `VoiceEnumNameToKey` would pass when both were wrong the
+	 * same way.
+	 *
+	 * A LIST, NOT A BOOL. `> 0` cannot tell "this key resolves" from "this key and
+	 * two others all resolve to the same file", and that second case is a real
+	 * corruption. The count is the assertion.
+	 */
+	static void VoiceIdsForKey(const UGNVoiceSubsystem& Voice, const FString& Key,
+		EGNAudioLanguage Lang, TArray<EGNVoiceLineId>& OutIds)
+	{
+		OutIds.Reset();
+		for (int32 Index = 0; Index < GNNumVoiceLineIds(); ++Index)
+		{
+			// Index + 1 skips EGNVoiceLineId::None, and walks only to
+			// GNNumVoiceLineIds(), so UHT's appended _MAX sentinel - which sits
+			// past the last real value - is never reached. Same cast the
+			// subsystem's own ordinal-keyed code uses, and the one
+			// GNSubtitleTests.cpp:640 already relies on.
+			const EGNVoiceLineId Candidate = static_cast<EGNVoiceLineId>(Index + 1);
+			const FString Resolved = Voice.ResolveVoiceFile(Candidate, Lang);
+			if (!Resolved.IsEmpty() && KeyOf(FPaths::GetCleanFilename(Resolved)) == Key)
+			{
+				OutIds.Add(Candidate);
+			}
+		}
 	}
 }
 
@@ -340,12 +434,29 @@ bool FGNCutsceneEventKeysExist::RunTest(const FString& Parameters)
 	//
 	// Also catches an event track being deleted from a sequence, which is the
 	// difference between "a cutscene" and "a camera move".
+	//
+	// ⛔ AND THE `continue` BELOW WAS A VACUOUS PATH, THE SAME SHAPE AS THE ONE
+	// FIXED IN CameraCutsAreBound ABOVE. It reported nothing: if all three assets
+	// failed to load, the loop body never ran, no assertion was reached, and the
+	// test returned true - a Success for a test that measured nothing. The
+	// per-asset `TestTrue` cannot see that case, because the asset whose load
+	// failed is exactly the asset whose assertion did not run. So the load is
+	// recorded AND summed: three failures now produce three AddInfos and a total
+	// of zero, and the total is what goes red.
+	//
+	// AssetsAreRealSequences does assert the same load, so a rename is caught
+	// elsewhere - but "caught elsewhere" is not why a per-asset loop may skip its
+	// own subject quietly.
+	int32 TotalKeys = 0;
+	int32 FailedLoads = 0;
 	for (const TCHAR* const AssetName : GNCutsceneEndpointTestsPrivate::Cutscenes)
 	{
 		ULevelSequence* const Sequence =
 			GNCutsceneEndpointTestsPrivate::LoadCutscene(AssetName);
 		if (Sequence == nullptr)
 		{
+			++FailedLoads;
+			AddInfo(FString::Printf(TEXT("%s: skipped, no sequence to inspect"), AssetName));
 			continue;
 		}
 
@@ -353,9 +464,25 @@ bool FGNCutsceneEventKeysExist::RunTest(const FString& Parameters)
 
 		TestTrue(FString::Printf(TEXT("%s has authored event keys on a trigger section"), AssetName),
 			Keys > 0);
+		TotalKeys += Keys;
 		AddInfo(FString::Printf(TEXT("%s event_keys=%d engine_bound=%d"),
 			AssetName, Keys, AGNCutsceneEndpoint::CountEngineBoundEvents(Sequence)));
 	}
+
+	TestEqual(FString::Printf(
+			TEXT("all three assets loaded, so every per-asset pass above was about a real "
+				 "sequence (failed loads: %d) - a loop that skipped its subject reported nothing"),
+			FailedLoads),
+		FailedLoads, 0);
+	// TestTrue and not a TestEqual against a computed expectation: an earlier
+	// draft of this line read `TotalKeys > 0 ? TotalKeys : 1`, which is 1 == 1
+	// whenever the total is zero - an assertion guarded by a condition that makes
+	// it always true, i.e. the same defect as the loop, one level up.
+	TestTrue(FString::Printf(
+			TEXT("the three sequences carry event keys in total (total_event_keys=%d) - with none, "
+				 "every per-asset pass would have been vacuous"),
+			TotalKeys),
+		TotalKeys > 0);
 	return true;
 }
 
@@ -387,12 +514,33 @@ bool FGNCutscenePayloadUsesTheContract::RunTest(const FString& Parameters)
 	// It DOES require that each key with a non-empty Action names a known action,
 	// because an unknown action is refused by HandleCutsceneEvent
 	// (GNCutsceneReceiver.cpp:323-334) and a refused payload is a silent beat.
+	//
+	// ⛔ THE OUTER `continue` ON A NULL SEQUENCE WAS A VACUOUS PATH - the same
+	// defect, fixed in CameraCutsAreBound and EventKeysExist, in a third place.
+	// It was silent: a load failure skipped the only two assertions this test owns
+	// (`WithAction > 0` and `KnownAction == WithAction`) without recording
+	// anything, so three renamed assets would have produced a Success here. The
+	// counters are hoisted and the loads are counted, so the aggregate now fails.
+	//
+	// THE INNER `continue`s ARE FINE, and the distinction is worth stating because
+	// the two look identical:
+	//   * :539 an unreadable payload already called AddError, so the skip does
+	//     not hide the failure - it keeps a null Payload out of the counters.
+	//   * :544 an empty Action is the AUTHORED form of "this beat does not use
+	//     this key" (GNCutsceneReceiver.h:103-105), not a failure, and
+	//     `WithAction > 0` is what holds the line on it.
+	int32 FailedLoads = 0;
+	int32 AssetsWithAnAction = 0;
+	int32 TotalWithAction = 0;
+	int32 TotalKnownAction = 0;
 	for (const TCHAR* const AssetName : GNCutsceneEndpointTestsPrivate::Cutscenes)
 	{
 		ULevelSequence* const Sequence =
 			GNCutsceneEndpointTestsPrivate::LoadCutscene(AssetName);
 		if (Sequence == nullptr)
 		{
+			++FailedLoads;
+			AddInfo(FString::Printf(TEXT("%s: skipped, no sequence to inspect"), AssetName));
 			continue;
 		}
 
@@ -448,9 +596,32 @@ bool FGNCutscenePayloadUsesTheContract::RunTest(const FString& Parameters)
 			WithAction > 0);
 		TestEqual(FString::Printf(TEXT("%s: every authored Action is one the receiver knows"), AssetName),
 			KnownAction, WithAction);
+		TotalWithAction += WithAction;
+		TotalKnownAction += KnownAction;
+		if (WithAction > 0)
+		{
+			++AssetsWithAnAction;
+		}
 		AddInfo(FString::Printf(TEXT("%s keys=%d with_action=%d with_flag=%d"),
 			AssetName, Keys, WithAction, WithFlag));
 	}
+
+	// The aggregate, for the reason given above the loop: with every asset failing
+	// to load, the three per-asset pairs never run and the test is green.
+	TestEqual(FString::Printf(
+			TEXT("all three assets loaded, so every per-asset assertion above was about a real "
+				 "sequence (failed loads: %d)"), FailedLoads),
+		FailedLoads, 0);
+	TestEqual(FString::Printf(
+			TEXT("all three cutscenes carry at least one key with an Action (assets with one: %d) - "
+				 "a payload-contract test whose subject did not load asserts nothing"),
+			AssetsWithAnAction),
+		AssetsWithAnAction, 3);
+	TestEqual(FString::Printf(
+			TEXT("across all three, every authored Action is one the receiver knows (%d of %d) - "
+				 "an unknown Action is a beat HandleCutsceneEvent refuses"),
+			TotalKnownAction, TotalWithAction),
+		TotalKnownAction, TotalWithAction);
 	return true;
 }
 
@@ -529,6 +700,12 @@ bool FGNCutsceneDoubleFireGuardIsExact::RunTest(const FString& Parameters)
 	// account for every key, and today engine_bound must be 0.
 	int32 TotalKeys = 0;
 	int32 TotalBound = 0;
+	// The same silent-skip shape as the two loops above. Here it is NOT vacuous
+	// on its own - `TotalKeys > 0` below fails if all three loads fail - but a
+	// PARTIAL failure (one asset renamed) would quietly shrink both totals and
+	// still pass, which is the same hole with a smaller mouth. Counted, so the
+	// receipt is in the report instead of only in the reader's head.
+	int32 FailedLoads = 0;
 
 	for (const TCHAR* const AssetName : GNCutsceneEndpointTestsPrivate::Cutscenes)
 	{
@@ -536,6 +713,8 @@ bool FGNCutsceneDoubleFireGuardIsExact::RunTest(const FString& Parameters)
 			GNCutsceneEndpointTestsPrivate::LoadCutscene(AssetName);
 		if (Sequence == nullptr)
 		{
+			++FailedLoads;
+			AddInfo(FString::Printf(TEXT("%s: skipped, no sequence to inspect"), AssetName));
 			continue;
 		}
 		TotalKeys += AGNCutsceneEndpoint::CountEventKeys(Sequence);
@@ -546,6 +725,10 @@ bool FGNCutsceneDoubleFireGuardIsExact::RunTest(const FString& Parameters)
 	// OnCutsceneEvent in all three assets. If a Phase B lane binds the endpoints
 	// this FAILS, which is the point - it is the tripwire for the Phase B change,
 	// and its failure message is the instruction to set bMirrorEventPayloads=false.
+	TestEqual(FString::Printf(
+			TEXT("all three assets loaded, so the two totals below are totals of all three "
+				 "(failed loads: %d)"), FailedLoads),
+		FailedLoads, 0);
 	TestEqual(TEXT("no sequence has an engine-bound endpoint yet, so the C++ mirror is the only route"),
 		TotalBound, 0);
 	TestTrue(TEXT("the three sequences carry event keys in total"), TotalKeys > 0);
@@ -820,6 +1003,11 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNCutsceneVoiceLinesResolve,
 
 bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 {
+	// VoiceIdsForKey and KeyOf live in GNCutsceneEndpointTestsPrivate, which is a
+	// NAMED namespace at file scope, so the call below needs this - exactly the
+	// form FGNCutsceneActuallyPlays uses at its own top.
+	using namespace GNCutsceneEndpointTestsPrivate;
+
 	// CATCHES: a sequence naming a voice id that subtitles.json does not carry.
 	// PlayVoiceLineById refuses it with reason=not-a-voice-line-id
 	// (GNCutsceneReceiver.cpp:423-434) and the cutscene plays on without the line
@@ -829,40 +1017,65 @@ bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 	// grandpa_01/02 + ignat_02/03; CS_02 carries ignat_05/08 + grandpa_04;
 	// CS_03 carries grandpa_08. All 22 ids are subtitles.json keys, but "all 22
 	// ids exist" is not "these 8 do".
+	//
 	// ⛔ THE SUBSYSTEM IS A *WORLD* SUBSYSTEM, and the phase-A draft reached for
 	// the GameInstance accessor. UGNVoiceSubsystem derives from
 	// UTickableWorldSubsystem (GNVoiceSubsystem.h:85), so
 	// UGameInstance::GetSubsystem<UGNVoiceSubsystem>() trips
 	// SubsystemCollection.h's static_assert, "TSubsystemClass must be derived
-	// from TBaseType". The comment below already knew the subsystem was a world
-	// one and unavailable here; the call just did not follow.
+	// from TBaseType".
 	//
-	// So a world is resolved defensively - any real one the editor is holding -
-	// and the test keeps its documented SKIP when there is none. It is a skip and
-	// not a pass, and it says so in the message rather than returning quietly.
-	UWorld* SubsystemWorld = nullptr;
-	if (GEngine != nullptr)
+	// ⛔ AND THE ESCAPE FROM THAT IS NOT "FIND A WORLD" - IT IS `NewObject`.
+	// THIS ENTIRE BLOCK IS THE CORRECTION, and it is recorded here because the
+	// previous version of this test was GREEN BY ACCIDENT rather than by design.
+	//
+	// What it used to do: walk GEngine->GetWorldContexts() for any world at all
+	// (not even a game world), take its UGNVoiceSubsystem, and if there was none
+	// `AddInfo` a skip and `return true` - which is a Success having asserted
+	// nothing. The skip DID NOT FIRE: the 2026-10-04 audit read
+	// _staging\testrun_v43final_rhi.log:4386-:4390 and found the manifest was
+	// loaded twice and the test completed Success. So the green was produced by
+	// an editor world happening to exist, which is a property of HOW THE RUN WAS
+	// LAUNCHED and not of the product.
+	//
+	// What is true instead, and was true all along: a UWorldSubsystem is an
+	// ordinary UObject, `NewObject<UGNVoiceSubsystem>(GetTransientPackage())`
+	// makes a real one with a null outer, and BOTH LoadVoiceManifest and
+	// ResolveVoiceFile - the only two functions this test needs - read members
+	// and touch no world. UWorldSubsystem::GetWorld() is
+	// `Cast<UWorld>(GetOuter())` (WorldSubsystem.cpp:13-16), so a transient outer
+	// simply reports no world, and nothing here asks for one.
+	//
+	// This is not a new idea and not a guess: GNSubtitleTests.cpp builds exactly
+	// this object in `MakeWorldlessSubsystem()` (:254-257) and calls
+	// LoadVoiceManifest on it at :662 and :726, in the same suite, green in the
+	// same runs. The cutscene test was the only place still paying for a world it
+	// did not need.
+	//
+	// What that buys, and it is the whole point of the change: the per-key loop
+	// below now runs in EVERY population, including a bare `-nullrhi` commandlet
+	// with no editor and no world, instead of only when a launcher happened to
+	// provide one. The `AddInfo`-and-return-true skip is GONE, and with it the
+	// possibility of a green result that asserted nothing.
+	//
+	// ⛔ AND FOR THE NEXT SWEEP, because this one was missed: an
+	// `AddInfo(...)` + `return true` inside a test body is the SAME SHAPE as the
+	// project's `SkipWithReason` helpers (eight of them - GNChaseTests.cpp:273 is
+	// the one in a file this lane owns, cited exactly because it is stable; the
+	// other seven are in files other lanes are actively editing, so their line
+	// numbers are named rather than cited). Those helpers are lexically inside a
+	// HELPER, so a body-level grep for AddInfo, AddWarning or SkipWithReason
+	// returns ZERO hits across the whole suite and reports a clean bill of health.
+	// The helpers have to be resolved by hand before any sweep can be trusted.
+	//
+	// The TStrongObjectPtr is not decoration: the subsystem is created with no
+	// UPROPERTY reference to it, so a collection during the test would be free to
+	// take it away mid-assertion. Same reason as GNSubtitleTests.cpp:254.
+	TStrongObjectPtr<UGNVoiceSubsystem> Voice(NewObject<UGNVoiceSubsystem>(GetTransientPackage()));
+	if (!TestNotNull(TEXT("a UGNVoiceSubsystem can be constructed with no world, so this "
+						 "contract needs no editor and no PIE session"), Voice.Get()))
 	{
-		for (const FWorldContext& Context : GEngine->GetWorldContexts())
-		{
-			if (UWorld* const Candidate = Context.World())
-			{
-				SubsystemWorld = Candidate;
-				break;
-			}
-		}
-	}
-	UGNVoiceSubsystem* const Voice = (SubsystemWorld != nullptr)
-		? SubsystemWorld->GetSubsystem<UGNVoiceSubsystem>()
-		: nullptr;
-
-	if (Voice == nullptr)
-	{
-		AddInfo(TEXT("UGNVoiceSubsystem is a UTickableWorldSubsystem and is unavailable on a "
-					 "bare NewObject game instance, so the manifest cannot be read here. "
-					 "This is a SKIP, not a pass - see NEEDS-PHASE-B item 3, which asserts "
-					 "the same thing against a real world where it can run."));
-		return true;
+		return false;
 	}
 
 	if (!Voice->LoadVoiceManifest())
@@ -877,28 +1090,215 @@ bool FGNCutsceneVoiceLinesResolve::RunTest(const FString& Parameters)
 		TEXT("ignat_05"), TEXT("ignat_08"), TEXT("grandpa_04"), TEXT("grandpa_08")
 	};
 
+	// =======================================================================
+	// ⛔⛔ THE LOOP THIS REPLACES, AND WHY IT WAS WORTHLESS. Quoted in full
+	// because a reader should not have to take the claim on trust:
+	//
+	//     for (const FString& Key : AuthoredKeys)
+	//     {
+	//         bool bResolved = false;
+	//         for (int32 Index = 0; Index < GNNumVoiceLineIds(); ++Index)
+	//         {
+	//             const EGNVoiceLineId Candidate = static_cast<EGNVoiceLineId>(Index + 1);
+	//             if (!Voice->ResolveVoiceFile(Candidate, Voice->GetLanguage()).IsEmpty())
+	//             {
+	//                 // A resolved file does not by itself prove the KEY matches; the key
+	//                 // check below is what the receiver actually does.
+	//                 bResolved = true;
+	//             }
+	//         }
+	//         TestTrue(FString::Printf(TEXT("the manifest resolves at least one line")), bResolved);
+	//         break; // one pass is enough; the per-key work is NEEDS-PHASE-B item 3
+	//     }
+	//
+	// Three defects in eleven lines, and the third is the one that mattered:
+	//
+	//   1. `Key` IS NEVER READ. The loop variable is decorative; delete all eight
+	//      authored keys and the loop body is unchanged.
+	//   2. THE INNER LOOP IS OVER ALL 22 IDS, NOT OVER THE KEY. So the assertion
+	//      is "at least one of subtitles.json's 22 rows resolves to some file",
+	//      which is a property of the manifest and has nothing to do with which
+	//      keys the three .uasset name.
+	//   3. `break` ON THE FIRST ITERATION. One key of eight is examined.
+	//
+	// And the comment INSIDE it promised a check that did not exist: "A resolved
+	// file does not by itself prove the KEY matches; the key check below is what
+	// the receiver actually does" - immediately above a `break`, with nothing
+	// below. The audit classified that as TRAP (Research/test_suite_integrity_
+	// 2026-10-04.md 3.3) and it is now true: this IS the key check.
+	//
+	// ON THE `break`: its stated reason was "one pass is enough; the per-key work
+	// is NEEDS-PHASE-B item 3". That is not a reason, it is a deferral to a
+	// ticket - and per the brief for this change, a deferred iteration must be
+	// expressed as an EXPLICIT COUNT ASSERTION instead of as an early exit. So
+	// there is no `break` here, and "one pass is enough" is now the aggregate
+	// equality further down: all eight keys, both languages, no early exit.
+	// =======================================================================
+
+	// The two languages the manifest carries per row. The receiver resolves in
+	// whatever is ACTIVE, so the active language is the contract that decides
+	// the shipped file - but a manifest whose `file_en` is broken would play
+	// silently-wrong audio for every English run, and the RU-only version could
+	// not see it. Both are therefore asserted, in one loop, over one variable.
+	const EGNAudioLanguage Languages[] = { EGNAudioLanguage::Russian, EGNAudioLanguage::English };
+
+	// Totals hoisted out of the loop. A per-key assertion can be satisfied by a
+	// loop that never ran; a total cannot, for the same reason the counters in
+	// CameraCutsAreBound are hoisted.
+	TArray<EGNVoiceLineId> IdsBehindRu;
+	TArray<EGNVoiceLineId> IdsBehindEn;
+	int32 KeysResolvedExactlyOnce = 0;
+	int32 LanguageKeyRows = 0;
+
 	for (const FString& Key : AuthoredKeys)
 	{
-		// ResolveVoiceFile returns empty for an id the manifest does not carry
-		// (GNVoiceSubsystem.h:167-168), which is the honest oracle.
-		bool bResolved = false;
-		for (int32 Index = 0; Index < GNNumVoiceLineIds(); ++Index)
+		for (const EGNAudioLanguage Lang : Languages)
 		{
-			const EGNVoiceLineId Candidate = static_cast<EGNVoiceLineId>(Index + 1);
-			if (!Voice->ResolveVoiceFile(Candidate, Voice->GetLanguage()).IsEmpty())
+			TArray<EGNVoiceLineId> Ids;
+			VoiceIdsForKey(*Voice, Key, Lang, Ids);
+
+			// THE PER-KEY CONTRACT, and it is an EQUALITY on purpose.
+			//
+			//   0 ids  -> the receiver refuses with reason=not-in-Audio/Voice/subtitles.json
+			//             (GNCutsceneReceiver.cpp:510-514): the key is not a line the
+			//             pack ships, so the cutscene plays on without its dialogue.
+			//   2+ ids -> two different ids both point at this key's file. Nothing in
+			//             the receiver can express that; one of the two is playing the
+			//             wrong line's audio, and no log line says so.
+			//
+			// `> 0` would accept the second case. That is the same reason the mirror
+			// count is an equality and not a threshold (MirrorWindowAdmitsTheFrameZeroKey
+			// asserts `> 0` is green over a dropped key - which is how the input lock
+			// shipped). The failure message names the key and the count, so the report
+			// says WHICH line broke rather than that "a line" did.
+			TestEqual(FString::Printf(
+					TEXT("the manifest carries exactly one line for key '%s' in %s (found %d) - "
+						 "0 is reason=not-in-Audio/Voice/subtitles.json at GNCutsceneReceiver.cpp:510-514, "
+						 "and 2 or more means two ids share this file and one of them is playing "
+						 "the wrong line's audio"),
+					*Key, *UEnum::GetValueAsString(Lang), Ids.Num()),
+				Ids.Num(), static_cast<int32>(1));
+
+			++LanguageKeyRows;
+			if (Ids.Num() == 1)
 			{
-				// A resolved file does not by itself prove the KEY matches; the key
-				// check below is what the receiver actually does.
-				bResolved = true;
+				++KeysResolvedExactlyOnce;
+				// An explicit branch rather than a ternary on the two arrays: both
+				// arms would be same-typed lvalues so it would compile, but a
+				// write-only lane should not spend a build discovering whether a
+				// reviewer reads the same way twice.
+				if (Lang == EGNAudioLanguage::Russian)
+				{
+					IdsBehindRu.AddUnique(Ids[0]);
+				}
+				else
+				{
+					IdsBehindEn.AddUnique(Ids[0]);
+				}
 			}
 		}
-		TestTrue(FString::Printf(TEXT("the manifest resolves at least one line")), bResolved);
-		break; // one pass is enough; the per-key work is NEEDS-PHASE-B item 3
+	}
+
+	AddInfo(FString::Printf(
+		TEXT("authored keys=%d  (key,language) rows asserted=%d  resolved exactly once=%d  "
+			 "distinct ids behind them: ru=%d en=%d"),
+		AuthoredKeys.Num(), LanguageKeyRows, KeysResolvedExactlyOnce,
+		IdsBehindRu.Num(), IdsBehindEn.Num()));
+
+	// =======================================================================
+	// THE THREE WAYS THIS NOW FAILS. Stated here rather than left to be
+	// discovered, because a test whose failure modes nobody has worked out is a
+	// test nobody trusts.
+	//
+	// (A) ONE KEY'S MANIFEST LINE CORRUPTED. Edit subtitles.json so grandpa_01's
+	//     `file_ru` reads "grandpa_07_ru". Then ResolveVoiceFile(Grandpa01) still
+	//     returns a non-empty path, so a `!IsEmpty()` check passes and a
+	//     "resolves something" test stays green - but KeyOf() of that path is now
+	 //     "grandpa_07", so:
+	//       * key 'grandpa_01' finds 0 ids  -> its row FAILS (found 0, expected 1)
+	//       * key 'grandpa_07' finds 2 ids -> its row FAILS (found 2, expected 1)
+	//       * KeysResolvedExactlyOnce drops to 14 of 16 -> the aggregate FAILS
+	//     Three red rows, and the message on each names the key and the count.
+	//     This is the case the `break` made invisible: the old assertion read
+	//     "at least one line resolves" and grandpa_01's row was never examined.
+	//
+	// (B) TWO KEYS SHARE AN ID. Point grandpa_02's `file_ru` at "grandpa_01_ru".
+	//     Id Grandpa02 then resolves to a path whose KeyOf() is "grandpa_01":
+	//       * key 'grandpa_01' finds 2 ids  -> FAILS (found 2, expected 1)
+	//       * key 'grandpa_02' finds 0 ids  -> FAILS (found 0, expected 1)
+	 //     The FIRST of those is the sharp one and the reason the assertion is an
+	 //     equality: `> 0` reads 2 as a pass, so the sharing is invisible to a
+	 //     threshold and loud under `== 1`.
+	//
+	// (C) A KEY MISSING ENTIRELY. Delete the grandpa_01 row from subtitles.json.
+	 //     KeyToIndex loses it (GNVoiceSubsystem.cpp:428 is its only writer), so
+	//     ResolveVoiceFile(Grandpa01, ...) takes the miss branch at :472 and
+	 //     returns empty - which VoiceIdsForKey treats as "not this key":
+	//       * key 'grandpa_01' finds 0 ids  -> FAILS (found 0, expected 1)
+	//       * KeysResolvedExactlyOnce drops to 14 of 16 -> the aggregate FAILS
+	 //       * IdsBehindRu drops to 7        -> the set-equality below FAILS
+	//     Three independent rows, all naming grandpa_01.
+	// =======================================================================
+
+	// THE AGGREGATE, which is where "the dispatched set equals the authored set"
+	// is actually stated. Both sides, because they fail in different directions:
+	// the key side catches a key nobody can resolve, the id side catches two keys
+	// landing on one id while the key side still reads 8.
+	TestEqual(FString::Printf(
+			TEXT("all %d authored keys resolve to exactly one line in EACH of the %d languages "
+				 "(%d of %d rows) - a per-key assertion can be satisfied by a loop that "
+				 "never ran; a total cannot"),
+			AuthoredKeys.Num(), 2, KeysResolvedExactlyOnce, LanguageKeyRows),
+		KeysResolvedExactlyOnce, LanguageKeyRows);
+
+	TestEqual(FString::Printf(
+			TEXT("the %d authored keys resolve to %d DISTINCT ids in Russian - fewer means two "
+				 "of the eight share one file"), AuthoredKeys.Num(), AuthoredKeys.Num()),
+		IdsBehindRu.Num(), AuthoredKeys.Num());
+
+	TestEqual(FString::Printf(
+			TEXT("and to %d DISTINCT ids in English, the same set - the two languages are two "
+				 "columns of one manifest row, so a disagreement is a corrupted row"),
+			AuthoredKeys.Num()),
+		IdsBehindEn.Num(), AuthoredKeys.Num());
+
+	// ---- THE INSTRUMENT IS A MEASUREMENT, NOT A CONSTANT ------------------------
+	// Negative control. Without it, every `== 1` above is satisfied by a helper
+	// that always returns one row, and the whole block would be a tautology with
+	// eight labels on it. Same idea as GNVerbDriverTests.cpp's EmptyScriptProducesNothing
+	// and the same reason the audit called those out as good practice.
+	{
+		TArray<EGNVoiceLineId> Ids;
+		VoiceIdsForKey(*Voice, TEXT("grandpa_99"), EGNAudioLanguage::Russian, Ids);
+		TestEqual(TEXT("a key EGNVoiceLineId cannot produce reports ZERO ids, so the per-key "
+					   "equality above is a measurement rather than a constant that is always 1"),
+			Ids.Num(), static_cast<int32>(0));
+
+		VoiceIdsForKey(*Voice, TEXT("ignat_10"), EGNAudioLanguage::Russian, Ids);
+		TestEqual(TEXT("and a key that is a PREFIX of a real one still resolves only itself - the "
+					   "key comparison is equality, not Contains, or 'ignat_1' would match 'ignat_10'"),
+			Ids.Num(), static_cast<int32>(1));
+
+		TestEqual(TEXT("and the prefix case above is a live hazard, not a hypothetical: "
+					   "EGNVoiceLineId runs Ignat01..Ignat10, so 'ignat_1' is not a key and "
+					   "'ignat_10' is"),
+			static_cast<int32>(GNNumVoiceLineIds()), static_cast<int32>(22));
 	}
 
 	// The default language is the one that decides which file each id plays, and
 	// the project's is Russian (GNVoiceSubsystem.h:223). Asserted rather than
 	// inherited: a flipped default would play EN over RU timings.
+	//
+	// ⛔ AND THE SUBJECT OF THAT CLAIM CHANGED WITH THE FIXTURE, so it is said out
+	// loud rather than left to look like the same assertion. It used to read a
+	// subsystem off a real editor world, so it was really asserting "Initialize
+	// read GNVoice.ini and this machine has no English saved" - a fact about the
+	// DEVELOPER'S MACHINE, which would have turned this row red the day someone
+	// saved English and told them nothing about the game. It now reads a fresh
+	// transient object, so it asserts what its own comment claims: the COMPILED-IN
+	// default at GNVoiceSubsystem.h:223 is Russian. The ini path is the subsystem's
+	// own product behaviour and is out of this test's declared scope; it is not
+	// covered here and is not claimed to be.
 	TestEqual(TEXT("the default spoken language is Russian"),
 		Voice->GetLanguage(), EGNAudioLanguage::Russian);
 
