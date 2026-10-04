@@ -86,6 +86,7 @@
 #include "Components/Border.h"
 #include "Components/Button.h"
 #include "Components/ScrollBox.h"
+#include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Engine/Engine.h"
@@ -94,6 +95,7 @@
 #include "GNMenuButtonAnim.h"
 #include "GNMenuSystem.h"
 #include "GNMenuWidget.h"
+#include "Styling/SlateTypes.h"	// ETextOverflowPolicy, explicitly rather than transitively
 
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -2989,6 +2991,379 @@ bool FGNMenuOptionColumnNamesEveryEnumRow::RunTest(const FString& Parameters)
 			GNMenuTextForOption(Reflex, 2, EGNMenuLanguage::Russian).ToString(), FString(TEXT("Вкл.")));
 	}
 
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// THE VALUE COLUMN HAS NO WIDTH, AND A ROW'S READABILITY DEPENDS ON ITS COPY
+// ---------------------------------------------------------------------------
+// ⛔ THE DEFECT, and why this test exists rather than a screenshot.
+//
+// A settings row is a UButton holding ONE UOverlay, and the row's label and its
+// value are SIBLINGS in that overlay. An overlay gives a child no width of its
+// own: HAlign_Fill means "all of the space", HAlign_Right means "your desired
+// width, placed against the right edge". So with both texts unbounded, each
+// text's allotted width was a function of the OTHER string's length - the row
+// had no layout, only two strings that happened to be short. A UTextBlock with
+// AutoWrapText(false) measures to its content, so a long enough value grew
+// LEFTWARDS out of its right-aligned slot, across the label, and the two
+// overprinted each other. Nothing clipped and nothing wrapped, because no width
+// constraint existed anywhere in the row to clip or wrap against.
+//
+// ⛔ AND A FIELD ASSERTION CANNOT SEE THE COLLISION. This file's assertions are
+// claims about fields - a widget exists, a text is non-empty, a policy equals an
+// enum. Every one of those was already true while the row overprinted itself.
+// The question AGENTS.md 4.1 asks as its third gate - "can the player READ it" -
+// had no assertion at all and still has none here, because reading it is a
+// pixel claim. What this test can do is the half that is a field claim: prove
+// the width contract EXISTS, and prove it is still big enough for the copy the
+// model actually produces. The PNG that settles the rest is named at the end.
+//
+// ⚠ AND THE OVERLAP IS NOT VISIBLE AT THE DESIGN FRAME, which arithmetic says
+// and no screenshot yet has. Roboto advance widths give "Dynamic (scales to
+// refresh rate)" at 18px about 255px and "DLSS Frame Generation" at 21px about
+// 222px, against a shared band of 1280 - 2*72 - 19 - 20 = 1097px. They cannot
+// collide; the Russian "Динамический (по частоте обновления)" is about 326px and
+// still cannot. So the honest severity is LATENT, not active - the defect is
+// that the row's correctness is a property of its copy rather than of its
+// layout, and any ninth option enum or longer translation arms it. It is fixed
+// here as a contract, not as a visible bug.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuRowValueColumnCannotOverdrawItsLabel,
+	"NightWithGrandpa.Menu.Widget.RowValueColumnCannotOverdrawItsLabel",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuRowValueColumnCannotOverdrawItsLabel::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	// The GAME's construction order, not the test's: Initialize (and therefore
+	// BuildTree, and therefore the "does this row want a value column" gate) runs
+	// INSIDE CreateWidget, before Configure. SettingsRowHasAValueColumn already
+	// established that a row built under the wrong shape has to be torn down, so
+	// building first and configuring second is the path that has to work.
+	UGNMenuRowWidget* Row = NewObject<UGNMenuRowWidget>(GetTransientPackage());
+	if (!TestNotNull(TEXT("the row is constructed"), Row))
+	{
+		return false;
+	}
+	TestTrue(TEXT("a row builds its tree before it is configured"), Row->EnsureTree());
+	Row->Configure(EGNMenuPage::Settings, EGNMenuAction::None,
+		EGNSettingKind::DisplayMode, EGNScalarKind::HDRPaperWhiteNits,
+		/*bInIsScalarRow*/ false);
+
+	// ---- 1. THE WIDTH CONTRACT EXISTS -------------------------------------
+	//
+	// ⛔ FAILS ON THE PRE-FIX TREE, and this is the assertion that fails: the
+	// value was added straight to the overlay with no container, so there is no
+	// widget of this name to find. The reason the name is read rather than a
+	// count compared is this file's own rule at :228 - "Reading a name CAN tell
+	// them apart, and can go red when a widget is deleted", and the six/seven
+	// GetBuiltWidgetCount assertions elsewhere cannot see this widget at all,
+	// because that function counts seven NAMED MEMBERS rather than walking the
+	// tree.
+	USizeBox* const ValueBox = Cast<USizeBox>(
+		Row->WidgetTree->FindWidget(FName(TEXT("GNMenuRowValueBox"))));
+	if (!TestNotNull(TEXT("the value column is inside a fixed-width box, so it has a band at all"),
+		ValueBox))
+	{
+		return false;
+	}
+	// Read OFF THE BUILT WIDGET, never re-declared: GNCharacter.h:409-421 states
+	// the rule this is following ("a test that re-declares 0.55 and 0.75 tests
+	// its own arithmetic; a test that reads them off the CDO tests the design").
+	// GetWidthOverride and not GetMaxDesiredWidth, because a FIXED width is the
+	// choice: a soft cap would let a short value shrink its box and the band
+	// would move with the copy, which is the defect again.
+	const float Cap = ValueBox->GetWidthOverride();
+	TestTrue(TEXT("the value column's cap is a positive number of pixels"), Cap > 0.0f);
+
+	// ---- 2. THE CAP IS STILL BIG ENOUGH FOR THE MODEL'S REAL COPY ---------
+	//
+	// This is the assertion that keeps the fix honest, and it is the one that
+	// goes red when someone adds a longer string. The longest value is asked of
+	// GNMenuTextForOption over every REACHABLE value of all SEVEN option enums in
+	// BOTH languages - the census pattern OptionColumnNamesEveryEnumRow
+	// established - rather than taken from a number typed here, so there is no
+	// second owner of the copy and nothing to drift. "Reachable" excludes the six
+	// legacy DLSS rows, and the skip is spelled out at the loop below.
+	struct FEnumRow { EGNSettingKind Kind; const UEnum* OptionEnum; };
+	const FEnumRow EnumRows[] =
+	{
+		{ EGNSettingKind::GlobalIllumination, StaticEnum<EGN_GIMode>() },
+		{ EGNSettingKind::Reflections, StaticEnum<EGN_Reflections>() },
+		{ EGNSettingKind::Shadows, StaticEnum<EGN_Shadows>() },
+		{ EGNSettingKind::QualityTier, StaticEnum<EGN_QualityTier>() },
+		{ EGNSettingKind::AntiAliasing, StaticEnum<EGN_AAMode>() },
+		{ EGNSettingKind::FrameGeneration, StaticEnum<EGN_FrameGenMode>() },
+		{ EGNSettingKind::Reflex, StaticEnum<EGN_ReflexMode>() },
+	};
+	TestEqual(TEXT("seven setting rows are backed by an option enum, and this test walks all seven"),
+		static_cast<int32>(UE_ARRAY_COUNT(EnumRows)), 7);
+
+	int32 LongestValueChars = 0;
+	FString LongestValueString;
+	for (const FEnumRow& EnumRow : EnumRows)
+	{
+		if (EnumRow.OptionEnum == nullptr)
+		{
+			continue;
+		}
+		FGNSettingsRow Probe;
+		Probe.Kind = EnumRow.Kind;
+		Probe.SelectedIndex = 0;
+		for (int32 Index = 0; Index < EnumRow.OptionEnum->NumEnums(); ++Index)
+		{
+			const FName Name = EnumRow.OptionEnum->GetNameByIndex(Index);
+			if (Name == FName(TEXT("_MAX")) || Name == FName(TEXT("MAX"))
+				|| Name == FName(TEXT("MAXHidden")))
+			{
+				continue;
+			}
+			// ⛔ EGN_AAMode IS THE ONE ENUM WHERE "EVERY MEMBER" IS THE WRONG
+			// SET, and this skip is the whole reason the cap is 36 and not 48.
+			//
+			// EGN_AAMode keeps twelve rows for ordinal compatibility with configs
+			// already on player disks (GNGameUserSettings.h:583-597), and six of
+			// them carry "(legacy ...)" DisplayNames of 35 to 48 characters. The
+			// menu never offers them: UGNMenuSystem's AA row reads the settings
+			// class's OWN filtered list rather than the raw enum
+			// (GNMenuSystem.cpp:1624-1644), and GetSelectableAAModes
+			// (GNGameUserSettings.cpp:824-847) returns three rows here - Off, TAA,
+			// TSR - plus DLSSQuality and FSRQuality when their plugins register. So
+			// the longest REACHABLE AA value is "DLSS Super Resolution" at 21.
+			//
+			// Skipped BY NAME and not by subtraction, which is this file's own rule
+			// (:2376-2380, "Sentinels are skipped BY NAME, not by subtraction, so
+			// an engine version that adds or drops _MAX cannot quietly change what
+			// this asserts"). And the representative is named explicitly rather
+			// than "the first DLSS row", so a reordering of EGN_AAMode cannot
+			// silently move which DLSS string the cap is sized against.
+			//
+			// ⚠ THE COST OF THIS SKIP, stated because it is a real hole: if the
+			// collapse in GetSelectableAAModes is ever undone, this census is
+			// behind the model and the cap will be sized for the wrong string. The
+			// authoritative check is that function, and it is a member of a class
+			// this test would otherwise have to construct - which is why the skip is
+			// by name and carries its citation instead.
+			if (EnumRow.Kind == EGNSettingKind::AntiAliasing
+				&& Name.ToString().StartsWith(TEXT("DLSS"))
+				&& Name != FName(TEXT("DLSSQuality")))
+			{
+				continue;
+			}
+			Probe.OptionValues.Add(static_cast<int32>(EnumRow.OptionEnum->GetValueByIndex(Index)));
+		}
+		for (int32 Index = 0; Index < Probe.OptionValues.Num(); ++Index)
+		{
+			const EGNMenuLanguage Languages[] =
+				{ EGNMenuLanguage::English, EGNMenuLanguage::Russian };
+			for (const EGNMenuLanguage Language : Languages)
+			{
+				const FString Text = GNMenuTextForOption(Probe, Index, Language).ToString();
+				if (Text.Len() > LongestValueChars)
+				{
+					LongestValueChars = Text.Len();
+					LongestValueString = Text;
+				}
+			}
+		}
+	}
+	TestTrue(TEXT("the option census found a longest value rather than nothing"),
+		LongestValueChars > 0);
+
+	// ⚠ THE FOUR ROWS THIS CENSUS DOES NOT WALK, and why that is not a hole.
+	// DisplayMode, Resolution, ResolutionScale and FrameRateLimit build their
+	// values from code rather than from an enum's DisplayName
+	// (GNMenuTextForOption's own switch), so there is no UEnum to iterate. Their
+	// strings are short by construction and read directly off that switch:
+	// "Uncapped" / "Без ограничения" at 15 characters (FrameRateLimit, the longest
+	// of the four), "Полноэкранный режим" at 19 (DisplayMode), "3840 x 2160" at 11
+	// (Resolution), "100" at 3 (ResolutionScale). All four are under the longest
+	// enum-backed value, so none of them is what sizes the cap. They are named
+	// here rather than walked because walking Resolution means inventing a packed
+	// value for GetResolutionForValue, and a made-up ordinal in a test I cannot
+	// run is a worse risk than a documented reading.
+
+	// The bound the cap has to clear, and it is a bound that needs NO FONT. 1 em
+	// is the em square, which is the ceiling on a glyph's ADVANCE in any
+	// horizontal script: Roboto's widest real glyph is 'W' at about 0.887 em and
+	// the Cyrillic Ш/Щ at about 0.78, so characters x 1 em x font size is a bound
+	// that neither font substitution nor a bold face can exceed. Clearing it means
+	// today's longest reachable value CANNOT be ellipsized by this cap - which is
+	// the property that keeps the fix from becoming the defect it replaced.
+	//
+	// ⚠ IT IS A LOOSE BOUND BY ROUGHLY A FACT OF TWO, and that is deliberate
+	// rather than sloppy: a tighter figure needs the real font, and the real font
+	// needs FSlateFontMeasure through a live renderer, which -nullrhi does not
+	// have (GNMenuWidgetRenderTests.cpp:104, FApp::CanEverRender()). Being
+	// pessimistic costs the label 180px of band and being optimistic would clip a
+	// value, so the ceiling is the right side to err on.
+	const float ValueFontPx = static_cast<float>(GNMenuLayout::TypeScale().Value);
+	const float RequiredPx = static_cast<float>(LongestValueChars) * ValueFontPx;
+	AddInfo(FString::Printf(
+		TEXT("longest value is %d characters ('%s'); at %.0fpx that needs at most %.0fpx, "
+			"and the cap is %.0fpx"),
+		LongestValueChars, *LongestValueString, ValueFontPx, RequiredPx, Cap));
+	TestTrue(FString::Printf(
+		TEXT("the cap (%.0fpx) can hold the longest value the model produces (%d chars at %.0fpx)"),
+		Cap, LongestValueChars, ValueFontPx),
+		Cap >= RequiredPx);
+
+	// ---- 3. THE LABEL KEEPS A BAND, AND THE TWO PARTITION THE ROW ---------
+	//
+	// The cap is not only the value's width; the label's overlay slot reserves the
+	// SAME number as right padding, which is what makes the two bands disjoint.
+	// Asserted as arithmetic on the struct's own members rather than on a
+	// measured string, because a measured string needs a font service that
+	// -nullrhi does not have.
+	//
+	// 1280 is the frame this project's own render harness draws
+	// (GNMenuWidgetRenderTests.cpp:88, DrawW), quoted here rather than imported
+	// because that constant is file-local to a test I do not own. It is a test
+	// fixture, not a product tunable: nothing in GNMenuLayout reads it.
+	constexpr int32 DesignFrameWidth = 1280;
+	const FGNMenuSpacing& Space = GNMenuLayout::Spacing();
+	const float RowContent =
+		static_cast<float>(DesignFrameWidth) - 2.0f * Space.BackdropX;
+	const float LabelBand = RowContent - Space.RowLabelInsetX - Cap;
+	AddInfo(FString::Printf(
+		TEXT("at %dpx wide: row content %.0fpx, label band [%.0f .. %.0f], value band [%.0f .. %.0f]"),
+		DesignFrameWidth, RowContent, Space.RowLabelInsetX, Space.RowLabelInsetX + LabelBand,
+		RowContent - Cap, RowContent));
+	TestTrue(TEXT("the label keeps a positive band at the design frame, so it is not erased "
+		"by reserving the value's width"), LabelBand > 0.0f);
+	// The widest label, in the same no-font bound, REPORTED and not asserted -
+	// because asserting it would be asserting a font measurement this
+	// environment cannot make. Roboto's real advances put the longest Russian
+	// label ("Вертикальная синхронизация", 26 characters) near 282px against
+	// this 469px band, so it fits with room to spare; the 1-em bound is roughly
+	// twice as pessimistic as the real thing, which is exactly why this is
+	// reported rather than asserted - an assertion here would either be a lie
+	// about the font or a gate that goes red the day the theme changes.
+	const UEnum* const SettingEnum = StaticEnum<EGNSettingKind>();
+	int32 LongestLabelChars = 0;
+	FString LongestLabelString;
+	for (int32 Index = 0; Index < SettingEnum->NumEnums(); ++Index)
+	{
+		const FName Name = SettingEnum->GetNameByIndex(Index);
+		if (Name == FName(TEXT("_MAX")) || Name == FName(TEXT("MAX"))
+			|| Name == FName(TEXT("MAXHidden")))
+		{
+			continue;
+		}
+		const EGNSettingKind Kind = static_cast<EGNSettingKind>(
+			SettingEnum->GetValueByIndex(Index));
+		const EGNMenuLanguage Languages[] =
+			{ EGNMenuLanguage::English, EGNMenuLanguage::Russian };
+		for (const EGNMenuLanguage Language : Languages)
+		{
+			const FString Text = GNMenuTextForSetting(Kind, Language).ToString();
+			if (Text.Len() > LongestLabelChars)
+			{
+				LongestLabelChars = Text.Len();
+				LongestLabelString = Text;
+			}
+		}
+	}
+	AddInfo(FString::Printf(
+		TEXT("longest label is %d characters ('%s'); the 1-em bound is %.0fpx against a %.0fpx "
+			"band - a FONT MEASUREMENT, not a layout fact, and the reason the render below is required"),
+		LongestLabelChars, *LongestLabelString, static_cast<float>(LongestLabelChars)
+			* static_cast<float>(GNMenuLayout::TypeScale().Row), LabelBand));
+
+	// ---- 4. AN OVERFLOW IS ANNOUNCED, NOT SILENT ------------------------
+	//
+	// ⛔ FAILS ON THE PRE-FIX TREE on both of these. The default policy is
+	// ETextOverflowPolicy::Clip - "Overflowing text will be clipped" - so a
+	// label or value that outgrew its band lost its last glyphs mid-stroke and
+	// said nothing. Ellipsis is "Overflowing text will be replaced with an
+	// ellipsis", which is the difference between a truncated word and a word
+	// that is visibly marked as truncated.
+	UTextBlock* const Value = Cast<UTextBlock>(
+		Row->WidgetTree->FindWidget(FName(TEXT("GNMenuRowValue"))));
+	UTextBlock* const Label = Cast<UTextBlock>(
+		Row->WidgetTree->FindWidget(FName(TEXT("GNMenuRowLabel"))));
+	if (!TestNotNull(TEXT("the value text block is still findable by its own name"), Value)
+		|| !TestNotNull(TEXT("the label text block is still findable by its own name"), Label))
+	{
+		return false;
+	}
+	const ETextOverflowPolicy ValuePolicy = Value->GetTextOverflowPolicy();
+	const ETextOverflowPolicy LabelPolicy = Label->GetTextOverflowPolicy();
+	AddInfo(FString::Printf(TEXT("overflow policies: value=%d label=%d (0 Clip, 1 Ellipsis, "
+		"2 MultilineEllipsis, 3 MiddleEllipsis)"),
+		static_cast<int32>(ValuePolicy), static_cast<int32>(LabelPolicy)));
+	TestTrue(TEXT("the value column replaces an overflow with an ellipsis rather than "
+		"silently clipping it"),
+		ValuePolicy == ETextOverflowPolicy::Ellipsis);
+	TestTrue(TEXT("the label replaces an overflow with an ellipsis rather than silently "
+		"clipping it"),
+		LabelPolicy == ETextOverflowPolicy::Ellipsis);
+	// And the wrap stays off. Ellipsis only means something on a single line:
+	// AutoWrapText(true) would wrap instead, and a wrapped value would grow the
+	// row vertically and break the RowHeight arithmetic the layout asserts.
+	TestFalse(TEXT("the value does not wrap - the cap handles it, on one line"),
+		Value->GetAutoWrapText());
+	TestFalse(TEXT("nor does the label"), Label->GetAutoWrapText());
+
+	// ---- 5. A LONG VALUE DOES NOT SILENTLY RENDER EMPTY ------------------
+	//
+	// The failure this names is quoted from this file at :1334 - "a screen full
+	// of empty rows is invisible - which is the same failure as a missing tree,
+	// reached a different way". A width cap is exactly the kind of change that
+	// could introduce it, so the cap's own worst case is asserted rather than
+	// assumed: an absurdly long value must still CARRY its text.
+	//
+	// ⛔ What this asserts, precisely, because the distinction is the whole point:
+	// no configuration reachable from C++ can shorten a UTextBlock's string. The
+	// cap bounds how much of it is DRAWN, and only the renderer draws it. So the
+	// assertion is that the configuration leaves the string intact and the policy
+	// is one that announces a trim - which is the strongest claim available
+	// without a render, and it is why "does not render empty" is stated as "is
+	// not empty and not clipped".
+	const FString AbsurdValue(TEXT(
+		"Overly long diagnostic value AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"));
+	Value->SetText(FText::AsCultureInvariant(AbsurdValue));
+	const FString CarriedValue = Value->GetText().ToString();
+	TestFalse(TEXT("an absurdly long value still carries text rather than rendering as an "
+		"empty row"), CarriedValue.IsEmpty());
+	TestEqual(TEXT("and carries all of it: the cap bounds the drawing, not the string"),
+		CarriedValue.Len(), AbsurdValue.Len());
+	TestTrue(TEXT("so what a player would lose is an announced ellipsis, not a silent blank"),
+		CarriedValue.Len() == AbsurdValue.Len()
+			&& Value->GetTextOverflowPolicy() == ETextOverflowPolicy::Ellipsis);
+	// The label is the other half of the same row and gets the same treatment.
+	const FString AbsurdLabel(TEXT(
+		"Overly long diagnostic label BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"));
+	Label->SetText(FText::AsCultureInvariant(AbsurdLabel));
+	TestEqual(TEXT("and the label keeps its own text whole for the same reason"),
+		Label->GetText().ToString().Len(), AbsurdLabel.Len());
+
+	// ---- 6. AND THE INVERSE: A MENU ROW STILL HAS NO VALUE COLUMN --------
+	//
+	// The cap must not become "every row draws a value", which is the shape fix
+	// this file has already had to undo once (SettingsRowHasAValueColumn's step
+	// 5). The gate is unchanged, so the count is unchanged.
+	Row->Configure(EGNMenuPage::MainMenu, EGNMenuAction::Play,
+		EGNSettingKind::DisplayMode, EGNScalarKind::HDRPaperWhiteNits);
+	TestEqual(TEXT("a menu row still builds six widgets - the cap did not give it a value column"),
+		Row->GetBuiltWidgetCount(), 6);
+	TestNull(TEXT("and still has no value box"),
+		Cast<USizeBox>(Row->WidgetTree->FindWidget(FName(TEXT("GNMenuRowValueBox")))));
+
+	// ⚠ WHAT ONLY A RENDER SETTLES, named so it is not lost:
+	//   Research\evidence\gn_settings_fg_dynamic.png - the settings page at
+	//   1280x720 with Frame Generation set to Dynamic, in RUSSIAN, read with the
+	//   `read` tool. It settles three things no assertion here can:
+	//     1. whether Ellipsis trims the tail or the head under ETextJustify::Right,
+	//        which is UNVERIFIED here (no document states the interaction, and the
+	//        engine source is not on this machine);
+	//     2. the real rendered widths, which need FSlateFontMeasure through a live
+	//        renderer and are therefore absent from this file by construction;
+	//     3. whether the longest Russian label fits the band or ellipsizes, which
+	//        is reported above as arithmetic and nowhere as a measurement.
+	//   Until that PNG exists, "the row no longer overlaps" is a claim about a
+	//   width contract and not about a pixel.
 	return true;
 }
 
