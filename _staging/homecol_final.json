@@ -1,0 +1,19 @@
+{
+ "notes": [
+  "start python=3.11.8 unreal=5.8.3-58210709+++UE5+Release-5.8",
+  "KEEPALIVE OK -- editor will not self-exit, ticks will run",
+  "P0 loaded L_ParkNight, awaiting bake",
+  "P0 park ready=True world=L_ParkNight",
+  "P0 CONTROL FAILED -- the instrument does not reproduce 441/441 in the park, so no Home number below is admissible.",
+  "DONE verdict=INSTRUMENT FAILED ITS CONTROL",
+  "DONE verdict=INSTRUMENT FAILED ITS CONTROL"
+ ],
+ "park_world": "L_ParkNight",
+ "park": {
+  "tag": "PARK 21x21@600",
+  "tested": 441,
+  "on_mesh": 0,
+  "verdict": "no navmesh points"
+ },
+ "verdict": "INSTRUMENT FAILED ITS CONTROL"
+}

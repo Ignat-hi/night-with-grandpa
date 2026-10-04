@@ -1,0 +1,88 @@
+RETRACTION: e2dde89 never resized anything. 31 of 53 art textures are still 32x32
+
+Corrects a committed, verified, "DONE" claim. Commit e2dde89 - "Fix the checkerboard: 15
+ambientCG textures were imported at 32x32" - did not resize a single texture, and the evidence
+is in that commit's OWN DIFF.
+
+HOW IT SURFACED
+
+After the lighting fix, Home's walls read as heavy blue speckle instead of plaster. The material
+probe found T_PaintedPlaster017_NormalDX at size 32x32 with TC_NORMALMAP compression, tiled
+across a whole wall. That was invisible while the frame was blown out at luminance 139 - a
+default-detail read cannot be judged under a wash.
+
+THE CENSUS
+
+  art textures examined   53
+  at <= 64 px             31
+  ...of those, normal       9
+  > 512 px                 22
+
+31 of 53 art textures are 32x32 stubs - colour maps AND data maps - across eight sets:
+PaintedPlaster017, CorrugatedSteel009, Bricks097, Asphalt033, Fabric031, Gravel043, Tiles141,
+Wallpaper002B, Wallpaper002C.
+
+THE RETRACTION
+
+texture_32px_rootcause_2026-10-01.md claims per-file growth:
+
+  T_PaintedPlaster017_Color      GROWTH 32x32 -> 1024x512
+  T_PaintedPlaster017_NormalDX   GROWTH 32x32 -> 1024x512
+  T_Asphalt033_Roughness         GROWTH 32x32 -> 1024x1024
+
+and closes with "Every size read back through blueprint_get_size_x/y after import, not assumed."
+
+THE GROWTH DID NOT HAPPEN, AND THE READBACK WAS WRONG. git show --stat e2dde89:
+
+  Bin  944192 -> 944192    T_Asphalt033_AmbientOcclusion
+  Bin 1241614 -> 1241614   T_Asphalt033_Color
+  Bin 2224768 -> 2224768   T_Asphalt033_NormalDX
+  Bin  922214 -> 922214    T_Bricks097_NormalDX
+  Bin 162727 -> 162726     T_CorrugatedSteel009_AmbientOcclusion   <- one byte
+  Bin 524848 -> 524847     T_CorrugatedSteel009_Color              <- one byte
+
+EVERY TEXTURE IS BYTE-IDENTICAL, except two that differ by ONE byte - a name-table or GUID churn,
+not image data. A 32x32 -> 1024x512 re-import rewrites the entire mip chain; there is no
+arithmetic by which it leaves a 2224768-byte file at 2224768 bytes.
+
+Verified now: T_Bricks097_NormalDX now=922214 at e2dde89=922214 IDENTICAL;
+T_Wallpaper002C_Roughness now=1584201 at e2dde89=1584201 IDENTICAL.
+
+So what e2dde89 actually did was adjust IMPORT/SAMPLER METADATA - which is why it touched the
+files at all and why byte counts barely moved. The size never changed, and today's census reads
+all of them back as 32x32.
+
+THIS IS WORSE THAN AN ORDINARY MISS, because the claim was decorated with the exact rigour this
+project demands: a table, a per-file GROWTH line, and a sentence asserting the value was read
+back rather than assumed. RIGOUR IN THE WRITE-UP IS NOT RIGOUR IN THE CHANGE.
+
+WHY IT SURVIVED BOTH GATES
+
+- The suite tests fields, not pixels. Nothing asserts a texture resolution.
+- level_visual_sweep_2026-10-01.md measured 313 images for brightness, flatness and
+  default-material fallback. TEXTURE RESOLUTION WAS NEVER A COLUMN, because a 32x32 map produces
+  a perfectly ordinary-looking image at any brightness.
+
+THE STATE OF THE FIX, HONESTLY
+
+Only THREE sets have full-resolution sources on disk, all under _staging/acg: Asphalt002_1K-JPG_pot,
+Concrete002_1K-JPG_pot, MetalPlates006_1K-JPG. None of the eight stubbed sets is among them. A
+search for the exact source filenames returns 0 hits anywhere on E:\GNight. ambientCG names them
+<Set>_1K-JPG_<Map>.png and none of those directories exists locally for the affected sets.
+
+So this is NOT a re-import - there is nothing local to re-import. It needs the eight sets fetched
+again from ambientCG, which is free and whose licence is already recorded for these exact sets,
+then an import whose resolution is read back from disk AND CHECKED AGAINST THE FILE SIZE IN GIT -
+which is the check that would have caught this.
+
+WHAT MUST NOT BE REPEATED
+
+The lesson is not "read the value back" - that was already claimed and was still wrong. It is:
+
+  A CHANGE THAT ALTERS BINARY ASSET DATA MUST SHOW THAT THE BYTES CHANGED. A commit whose
+  message claims images were rescaled, and whose diff shows every image byte-identical, has not
+  done the thing it says it did. git show --stat is the cheapest possible check and it was
+  available at the moment of the commit.
+
+No asset, source or level was changed by this commit. BP_Threat.uasset untouched:
+SHA256 109DEDAC...C4D3D.

@@ -1,0 +1,44 @@
+Commit the eight-lane audit wave's reports, ~340 KB of measured findings
+
+Thirteen audit reports were written and left untracked. The project's own rule is that a
+document nobody committed is a document that did not happen, so they are committed here
+unmodified - including the two claims that commit b0247b7 already corrected, because a
+correction that hides the original error is not a correction.
+
+  audio_voice_audit            28.5 KB  Halo Upmix present, not a lost instance; the
+                                         12-channel collapse is RENDER-TIME 2-channel
+                                         zero-padding; rain/wind never played; 22 ids
+  cloth_readiness               28.4 KB  cloak-only FBX, no hood; 3 compile blockers;
+                                         no sim-bone attachment; tests read edition data
+  committed_evidence_integrity  18.4 KB  receipts cited but not on disk
+  gdd_currency_audit           28.6 KB  16 stale GDD claims; night is 6 min not 8
+  level_material_refs           14.4 KB  the 49-slot repoint and its 3 failures
+  level_visual_audit            27.7 KB  per-level visual verdicts
+  level_visual_sweep            25.3 KB  313-image sweep; THREE checker pitches in one
+                                         room proves the engine DEFAULT material
+  menu_verbs_audit              25.5 KB  17 toggles: 12 works, 0 silent, 5 greyed,
+                                         5 missing; r.* cvars are ReadOnly
+  readme_gdd_text               56.2 KB  paste-ready README/GDD corrections
+  readme_provenance_plan        29.9 KB  the 3 unresolved assets + antag blocker
+  research_plans_status         58.0 KB  AAA plan furthest at 1/14; whisper jaw missing
+  retraction_ledger             42.6 KB  14 retractions, kept AS retractions
+  rt_dlss_hdr_evidence          24.9 KB  SM6+Agility real; the 17h soak has no log;
+                                         SR L(12) refuted, RR F(6) real
+
+TWO OF THESE ARE ALREADY KNOWN WRONG IN PART, and both corrections are committed rather
+than the text being edited:
+
+  * menu_verbs_audit says all six SetPeeking call sites are in tests. There are SEVEN in
+    Character/GNCharacter.cpp. Its conclusion still holds - nothing calls SetPeeking(true),
+    so the verb was unreachable - but the count was wrong. Peek is now bound to Q and the
+    count is 9 actions / 13 BindAction (8479b1c).
+  * rt_dlss_hdr_evidence reports NGXDLSSPreset=Default(0) as a defect. It is a documented
+    decision: the config owns the cvar at 12 until a player takes it over from the menu
+    (b0247b7).
+
+Left uncommitted and NOT staged here, because they belong to other lanes and still carry
+work in progress:
+
+  AUDIO_SOURCES.md  GDD.md  GNMenuSystem.cpp  antag_eye_mask_4k.uasset
+
+No project file touched. BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

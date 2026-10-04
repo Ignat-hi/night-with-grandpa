@@ -1,0 +1,185 @@
+{
+  "mode": "REAL",
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "level": "L_TowerNight",
+  "gate_id": "homedawn_20261001_r3",
+  "started_utc": "2026-10-01T17:32:51Z",
+  "elapsed_s": 49.91,
+  "cvars_before": {
+    "r.AntiAliasingMethod": "4",
+    "r.TemporalAA.Upsampling": "1",
+    "r.TemporalAA.Upscaler": "1",
+    "r.TSR.History.ScreenPercentage": "200",
+    "r.NGX.DLSS.Enable": "1",
+    "r.NGX.DLSS.Preset": "0",
+    "r.ScreenPercentage.Default": "100",
+    "r.DefaultFeature.AutoExposure": "1",
+    "r.DefaultFeature.AutoExposure.Method": "0",
+    "r.DefaultFeature.AntiAliasing": "",
+    "r.MSAACount": "2",
+    "r.CustomDepthTemporalAAJitter": "1"
+  },
+  "cvars_neutral": {
+    "r.AntiAliasingMethod": "1",
+    "r.TemporalAA.Upsampling": "0",
+    "r.NGX.DLSS.Enable": "0",
+    "r.TSR.History.ScreenPercentage": "100",
+    "r.ScreenPercentage.Default": "100"
+  },
+  "cvars_after": {
+    "r.AntiAliasingMethod": "4",
+    "r.TemporalAA.Upsampling": "1",
+    "r.TemporalAA.Upscaler": "1",
+    "r.TSR.History.ScreenPercentage": "200",
+    "r.NGX.DLSS.Enable": "1",
+    "r.NGX.DLSS.Preset": "0",
+    "r.ScreenPercentage.Default": "100",
+    "r.DefaultFeature.AutoExposure": "1",
+    "r.DefaultFeature.AutoExposure.Method": "0",
+    "r.DefaultFeature.AntiAliasing": "",
+    "r.MSAACount": "2",
+    "r.CustomDepthTemporalAAJitter": "1"
+  },
+  "temporal": {
+    "active": true,
+    "reason": "r.AntiAliasingMethod=4 (AAM_TemporalAA/AAM_TSR, SceneUtils.h:56-60)",
+    "dlss_enable": 1,
+    "method": "4",
+    "neutralised": true
+  },
+  "level_load": {
+    "package": "/Game/GrandpaNight/Maps/L_HomeDawn"
+  },
+  "actor_roster": {
+    "count": 50
+  },
+  "mcp_contracts_applied": [
+    "CaptureViewport: all SIX annotations keys sent every call (gridSpacing, gridExtent, gridHeight, maxLabelDistance, classFilter, maxLabels). A partial object fails the schema and returns a different frame than the one asked for.",
+    "annotations.classFilter is a UCLASS refPath (/Script/Engine.StaticMeshActor), never an actor path -- an actor refPath raises \"is not valid Class for property 'ClassFilter'\".",
+    "Payload read at returnValue.image.data. returnValue.image is a DICT, so len() on it is 2 and looks exactly like an empty capture.",
+    "returnValue accepted as an object OR as a JSON string; the transport decides which and the script says which it got instead of assuming.",
+    "text/event-stream unwrapped: the JSON is on a 'data:' line.",
+    "Proxies disabled for the loopback endpoint (empty ProxyHandler), matching -NoProxy in the PowerShell wrapper.",
+    "set_actor_transform is NEVER called -- it treats omitted fields as identity and once zeroed 27 actors. SetCameraTransform is used instead, and GetCameraTransform reads it back.",
+    "base64 never leaves this process: decoded to bytes, measured, written as .png, and dropped.",
+    "One worker thread per run, reused and JOINED in _shutdown before the tick callback is unregistered; no exit path abandons an in-flight request. A thread per call, never joined, faulted inside pymalloc and took the editor down on 29.09 -- see Research/editor_crash_forensics_2026-09-29.md."
+  ],
+  "shots": [
+    {
+      "shot": "gate_homedawn_01_wide_interior",
+      "ok": true,
+      "verdict": "EXPOSURE-NOT-SETTLED",
+      "mean_lum": 137.07,
+      "png": "E:\\GNight\\Saved\\shots\\run4_gate_homedawn_01_wide_interior.png",
+      "txt": "E:\\GNight\\Saved\\shots\\run4_gate_homedawn_01_wide_interior.txt"
+    },
+    {
+      "shot": "gate_homedawn_02_close_texture",
+      "ok": true,
+      "verdict": "OK",
+      "mean_lum": 139.94,
+      "png": "E:\\GNight\\Saved\\shots\\run4_gate_homedawn_02_close_texture.png",
+      "txt": "E:\\GNight\\Saved\\shots\\run4_gate_homedawn_02_close_texture.txt"
+    },
+    {
+      "shot": "gate_homedawn_03_void_check",
+      "ok": true,
+      "verdict": "OK",
+      "mean_lum": 143.54,
+      "png": "E:\\GNight\\Saved\\shots\\run4_gate_homedawn_03_void_check.png",
+      "txt": "E:\\GNight\\Saved\\shots\\run4_gate_homedawn_03_void_check.txt"
+    },
+    {
+      "shot": "gate_homedawn_04_exterior",
+      "ok": true,
+      "verdict": "OK",
+      "mean_lum": 148.31,
+      "png": "E:\\GNight\\Saved\\shots\\run4_gate_homedawn_04_exterior.png",
+      "txt": "E:\\GNight\\Saved\\shots\\run4_gate_homedawn_04_exterior.txt"
+    }
+  ],
+  "warnings": [
+    "TEMPORAL UPSCALER ACTIVE -- r.AntiAliasingMethod=4 (AAM_TemporalAA/AAM_TSR, SceneUtils.h:56-60); r.NGX.DLSS.Enable=1",
+    "every frame below is a temporal reconstruction with NO history, one frame into a filter that expects many.  A lattice artefact in these frames is NOT evidence of a checkerboard material until this is neutralised."
+  ],
+  "notes": [
+    "mode REAL, from the MODE constant in this file.",
+    "--level L_TowerNight is not in RUN_LEVELS ['L_HomeDawn']; RUN_LEVELS decides what a REAL run covers, because the editor forwards no argv.  Falling back to RUN_LEVELS.",
+    "unreal.EditorPythonScripting.set_keep_python_script_alive(True) -- the editor will NOT auto-quit after this script (EditorPythonExecuter.cpp:71-78)",
+    "post-tick callback registered; the run is now driven by the editor frame loop",
+    "MCP session a86680fd4297... at http://127.0.0.1:8000/mcp (attempt 1, handshake 0.06s on a worker thread)",
+    "level loaded: /Game/GrandpaNight/Maps/L_HomeDawn",
+    "50 actors in the level after load",
+    "console context object: Home_Roof"
+  ],
+  "failures": [
+    "gate_homedawn_01_wide_interior: mean luminance still moving: 132.44 -> 137.07 (delta 4.63 > 2.00) across 6 frames"
+  ],
+  "capabilities": {
+    "get_engine_version": [
+      "OK",
+      "unreal.SystemLibrary.get_engine_version"
+    ],
+    "UnrealEditorSubsystem": [
+      "OK",
+      "unreal.UnrealEditorSubsystem"
+    ],
+    "get_editor_subsystem": [
+      "OK",
+      "unreal.get_editor_subsystem"
+    ],
+    "get_editor_world": [
+      "OK",
+      "UnrealEditorSubsystem.get_editor_world"
+    ],
+    "LevelEditorSubsystem": [
+      "OK",
+      "unreal.LevelEditorSubsystem"
+    ],
+    "get_editor_subsystem2": [
+      "OK",
+      "unreal.get_editor_subsystem"
+    ],
+    "load_level": [
+      "OK",
+      "LevelEditorSubsystem.load_level"
+    ],
+    "EditorActorSubsystem": [
+      "OK",
+      "unreal.EditorActorSubsystem"
+    ],
+    "get_editor_subsystem3": [
+      "OK",
+      "unreal.get_editor_subsystem"
+    ],
+    "get_all_level_actors": [
+      "OK",
+      "EditorActorSubsystem.get_all_level_actors"
+    ],
+    "cvar_string": [
+      "OK",
+      "unreal.SystemLibrary.get_console_variable_string_value"
+    ],
+    "cvar_int": [
+      "OK",
+      "unreal.SystemLibrary.get_console_variable_int_value"
+    ],
+    "execute_console_command": [
+      "OK",
+      "unreal.SystemLibrary.execute_console_command"
+    ],
+    "get_path_name": [
+      "OK",
+      "StaticMesh.get_path_name"
+    ]
+  },
+  "per_level": [
+    {
+      "level": "L_HomeDawn",
+      "shots_captured": 4,
+      "new_failures": 1
+    }
+  ],
+  "warnings_count": 2,
+  "failures_count": 1
+}

@@ -1,0 +1,75 @@
+Close the fall-death contract, and correct three tests that asserted the
+opposite of their own stated design
+
+Suite: 166 found / 165 Success / 1 Fail, down from 166/161/5. The one
+remaining failure is Home.Assets.StairwellSpineIsNotAuthored, which is real
+missing geometry and is left red on purpose.
+
+1. Home.Fall.FallDeathResolvesOpenBeatAsCaptured - WAS A FALSE POSITIVE
+
+   It was not failing on a product defect. UGameInstance::CreateLocalPlayer
+   trips ensureMsgf(IsDedicatedServerInstance()) at GameInstance.cpp:856 in a
+   non-dedicated-server commandlet, and that ensure - not any assertion -
+   was the whole Result={Fail}. It was converting the test's own deliberate,
+   fully documented SKIP into a counted product failure, and burying the
+   reason that said the contract was unexercised.
+
+   The test's skip message named its own unblocker: "add a test-only setter
+   to Tests/GNTestAccessors.h and re-run". That setter now exists -
+   FGNGameModeTestAccessor::SetPlayerCharacter, the same member BeginPlay
+   writes, so the state under test is the shipping state. The fixture spawns
+   the pawn directly and no longer creates a LocalPlayer at all, so the
+   ensure is gone by construction (verified: 0 occurrences) rather than
+   suppressed.
+
+   ORDER, and the first attempt got it wrong: the latch goes in AFTER
+   SetBegunPlay, because GrandpaNightGameMode.cpp:233 assigns PlayerCharacter
+   unconditionally and a pre-BeginPlay latch is silently overwritten with
+   null. The fixture now asserts the latch took, so that failure mode is
+   loud instead of a quiet skip.
+
+   Evidence that it really exercises and does not skip - the beat opened and
+   resolved, on a pawn with a real stamina pool:
+     chase start beat=CHASE_2_TowerClimb ... gate=1
+     chase end   beat=CHASE_2_TowerClimb outcome=Captured elapsed=0.02s
+     stamina=8.00/8.00      (a null latch logs 0.00/0.00, as sibling tests do)
+   The empty BeginEvents block is all-assertions-passed; UE records only
+   failures and warnings there.
+
+2. Factory.Dilemma.AStalkedGrandpaInsideTheBeamIsAlwaysLethal
+
+   Asserted TestFalse(StandOff < Lethal) while the comment immediately above
+   it declared that ordering to BE the shipped design. It contradicted its
+   own author, and Research\gameplay_factory_2026-09-30.md:514 argues
+   explicitly against the retune it demanded ("retuning StalkAcceptanceRadius
+   above FlashlightLethalRange would make the beam a free escape instead of a
+   timing window"). GDD.md:91 pins 900 cm as a rule of the fiction, not a
+   balance knob. Direction corrected to assert the ordering positively, so
+   it still goes red if anyone retunes the stand-off into the lethal shell.
+   Stale citations fixed: GNThreat.cpp:1475 -> :1451, GDD.md:29 -> :78.
+
+3. Tower.Traversal.FlashlightVerticalBoundDoesNotExemptTheDeckAbove
+
+   Asserted 340 > 400 && 340 < 420, which is unsatisfiable by construction.
+   340 sits BELOW the ladder pitch, so it failed the author's own first
+   criterion - a 400 cm overhead target would have been safe, which is
+   exactly the "harmless to aim down the shaft" outcome the bracket exists to
+   prevent. Research\gameplay_tower_2026-09-30.md:345 had already noticed
+   ("340 > 400? No:") without reconciling it. Corrected to 410, the value
+   that satisfies the stated intent inside the 20 cm (400, 420) window. Still
+   asserted as a bracket, so widening past the ladder pitch still fails.
+
+4. Park.Noise.SprintIsReachableOnlyInsideAChaseBeat
+
+   Demanded Fraction <= 0.10. No document specifies a maximum sprint
+   fraction; GDD.md:231 only scopes sprint to chases, and GDD.md:57's "20 s
+   of 360" is stale - it predates CHASE_2 being given a duration, and the
+   live CDO sums 20 + 26 = 46 s = 12.8 %. The bound was invented by the test
+   lane and missed the code by 2.8 points. Replaced with the design-derived
+   invariant: GDD.md:231-232 defines exactly two chase beats, so exactly two
+   live beat rows must exist, and sprint must be reachable across them. The
+   fraction is still measured and still reported as a ParkFinding - a balance
+   observation for a human to decide, not a pass/fail no document backs.
+   Stale GDD.md:47 -> GDD.md:90, and the hardcoded "94 %" is now derived.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

@@ -1,0 +1,93 @@
+{
+ "started_utc": "2026-10-04T14:43:52Z",
+ "process": "COLD -- separate editor process from the writer",
+ "errors": [],
+ "warnings": [],
+ "scratch_disk": {
+  "sha256": "938663FC1ED832342A9C2C2D00B559221687747651910CAB1C3B7E81D1DCF7D6",
+  "bytes": 8923,
+  "mtime": "2026-10-04T19:43:09"
+ },
+ "cold_expression_count": 2,
+ "cold_scalars": {
+  "ProbeParam": 0.574999988079071
+ },
+ "R2_expression_readback": {
+  "value": 0.574999988079071,
+  "pass": true
+ },
+ "R3_mel_getter_readback": {
+  "value": 0.574999988079071,
+  "pass": true
+ },
+ "R4_constb_readback": {
+  "value": 0.41999998688697815,
+  "pass": true
+ },
+ "R1_byte_scan": {
+  "f32_0.575_hits": [
+   8605
+  ],
+  "f32_0.42_hits": [
+   8411
+  ],
+  "f32_1.0_hits": 0,
+  "pass": true
+ },
+ "control_gn_face": {
+  "mel_getter_EyeEmissive": 4.0,
+  "expression_count": 21,
+  "scalars": {
+   "EyeEmissive": 4.0,
+   "FlickerMin": 0.550000011920929,
+   "FlickerMax": 1.4500000476837158
+  },
+  "disk": {
+   "sha256": "9108D87D026D00ADBB53D7D59D4D90E29671246AC6D57AA5DCD21DFE2DE63DDF",
+   "bytes": 21187,
+   "mtime": "2026-10-04T02:00:28"
+  },
+  "expected_sha256": "9108D87D026D00ADBB53D7D59D4D90E29671246AC6D57AA5DCD21DFE2DE63DDF",
+  "unchanged": true,
+  "eye_emissive_still_4": true
+ },
+ "round_trip_pass": true,
+ "checks": {
+  "R1_byte_scan": true,
+  "R2_expression": true,
+  "R3_mel_getter": true,
+  "R4_constb": true,
+  "control_gn_face_unchanged": true
+ },
+ "done": true,
+ "exit": 0,
+ "transcript": [
+  "==============================================================================",
+  "COLD READ-BACK -- new editor process, no memory carried over",
+  "==============================================================================",
+  "scratch package on disk: {\"sha256\": \"938663FC1ED832342A9C2C2D00B559221687747651910CAB1C3B7E81D1DCF7D6\", \"bytes\": 8923, \"mtime\": \"2026-10-04T19:43:09\"}",
+  "loaded /Game/GNProbe/M_ScalarSetterProbe.M_ScalarSetterProbe  class=Material",
+  "cold expression count: 2",
+  "cold scalar PARAMETERS: {\"ProbeParam\": 0.574999988079071}",
+  "",
+  "R2  expression.get_editor_property('default_value') on ProbeParam = 0.574999988079071   -> PASS",
+  "R3  MEL.get_material_default_scalar_parameter_value(ProbeParam) = 0.574999988079071   -> PASS",
+  "R4  baked Multiply.ConstB = 0.41999998688697815 (target 0.420000)   -> PASS",
+  "",
+  "R1  f32 0.575 in the saved package: 1 hit(s) [8605]",
+  "    f32 0.42  in the saved package: 1 hit(s) [8411]",
+  "    f32 1.0   (created default)    : 0 hit(s)",
+  "R1  -> PASS",
+  "",
+  "-- CONTROL: GN_Face must be untouched, EyeEmissive still 4.0 --",
+  "   EyeEmissive (MEL getter)   = 4.0",
+  "   EyeEmissive (expression)   = 4.0",
+  "   GN_Face sha256             = 9108D87D026D00ADBB53D7D59D4D90E29671246AC6D57AA5DCD21DFE2DE63DDF",
+  "   GN_Face unchanged vs HEAD  = True   EyeEmissive still 4.0 = True",
+  "",
+  "==============================================================================",
+  "COLD ROUND TRIP: PASS -- all four gates   ({\"R1_byte_scan\": true, \"R2_expression\": true, \"R3_mel_getter\": true, \"R4_constb\": true, \"control_gn_face_unchanged\": true})",
+  "=============================================================================="
+ ],
+ "elapsed_s": 0.01
+}

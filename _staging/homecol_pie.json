@@ -1,0 +1,132 @@
+{
+ "notes": [
+  "start unreal=5.8.3-58210709+++UE5+Release-5.8",
+  "loaded L_HomeDawn ONCE -- no further world swaps this session",
+  "actor classes: {\"StaticMeshActor\": 19, \"DirectionalLight\": 1, \"SkyAtmosphere\": 1, \"SkyLight\": 1, \"PointLight\": 8, \"ExponentialHeightFog\": 1, \"PostProcessVolume\": 1, \"NavMeshBoundsVolume\": 1, \"NavModifierVolume\": 1, \"PlayerStart\": 1, \"TargetPoint\": 7, \"RecastNavMesh\": 1, \"AudioVolume\": 5, \"BP_Threat_C\": 1}",
+  "PlayerStart FROM DISK: [{\"name\": \"PlayerStart_0\", \"label\": \"PlayerStart_Home\", \"loc\": [700.0, 400.0, 81.0]}]",
+  "navmesh floor under the start (700,400): [700.0, 400.0, 0.0]",
+  "protected: {\"static_mesh_actors\": 19, \"NavMeshBoundsVolume_0\": 1, \"RecastNavMesh-Default\": 1, \"BP_Threat_C_0\": 1}",
+  "deleted 19 probe assets",
+  "issuing gn.night.autoplay",
+  "no PIE world after 240 s",
+  "DONE verdict=no PIE world",
+  "DONE verdict=no PIE world"
+ ],
+ "actor_classes": {
+  "StaticMeshActor": 19,
+  "DirectionalLight": 1,
+  "SkyAtmosphere": 1,
+  "SkyLight": 1,
+  "PointLight": 8,
+  "ExponentialHeightFog": 1,
+  "PostProcessVolume": 1,
+  "NavMeshBoundsVolume": 1,
+  "NavModifierVolume": 1,
+  "PlayerStart": 1,
+  "TargetPoint": 7,
+  "RecastNavMesh": 1,
+  "AudioVolume": 5,
+  "BP_Threat_C": 1
+ },
+ "playerstart_from_disk": [
+  {
+   "name": "PlayerStart_0",
+   "label": "PlayerStart_Home",
+   "loc": [
+    700.0,
+    400.0,
+    81.0
+   ]
+  }
+ ],
+ "playerstart_floor_under_it": [
+  700.0,
+  400.0,
+  0.0
+ ],
+ "protected": {
+  "static_mesh_actors": 19,
+  "NavMeshBoundsVolume_0": 1,
+  "RecastNavMesh-Default": 1,
+  "BP_Threat_C_0": 1
+ },
+ "probe_deleted": [
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_Bed__COL.SM_Home_Bed__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_Ceiling__COL.SM_Home_Ceiling__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_Chest__COL.SM_Home_Chest__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_Courtyard__COL.SM_Home_Courtyard__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_Curtain__COL.SM_Home_Curtain__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_Door__COL.SM_Home_Door__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_DoorInt__COL.SM_Home_DoorInt__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_Floor__COL.SM_Home_Floor__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_FloorWet__COL.SM_Home_FloorWet__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_Glass__COL.SM_Home_Glass__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_Ground__COL.SM_Home_Ground__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_Radiator__COL.SM_Home_Radiator__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_Roof__COL.SM_Home_Roof__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_Samovar__COL.SM_Home_Samovar__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_Stove__COL.SM_Home_Stove__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_Table__COL.SM_Home_Table__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_Walls__COL.SM_Home_Walls__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_Well__COL.SM_Home_Well__COL",
+   "result": "True"
+  },
+  {
+   "path": "/Game/Art/Home/_COLPROBE/SM_Home_WindowFrame__COL.SM_Home_WindowFrame__COL",
+   "result": "True"
+  }
+ ],
+ "verdict": "no PIE world"
+}

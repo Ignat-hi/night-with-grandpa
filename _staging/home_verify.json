@@ -1,0 +1,360 @@
+{
+ "ok": true,
+ "map": "/Game/GrandpaNight/Maps/L_HomeDawn",
+ "errors": [],
+ "checks": [
+  {
+   "check": "no actor lost across the resave (by object name)",
+   "ok": true,
+   "detail": "prior=50 now=50 lost=[]"
+  },
+  {
+   "check": "no actor changed label across the resave",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "check": "no actor lost across the resave (by label)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "check": "protected actor present: NavMeshBoundsVolume_Home",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "protected actor present: RecastNavMesh-Default",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "protected actor present: BP_Threat_C_0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "protected actor present: PlayerStart_Home",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "TP_Stairwell present",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "exactly 5 HZ_* audio zones (no duplicate corridor)",
+   "ok": true,
+   "detail": "found 5: ['HZ_H0_Courtyard', 'HZ_H2_Corridor', 'HZ_H4_MainRoom', 'HZ_H5_Bedroom', 'HZ_H7_Bathroom']"
+  },
+  {
+   "check": "corridor zone is HZ_H2_Corridor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "no Zone_Corridor duplicate was added",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "static mesh actors still 19",
+   "ok": true,
+   "detail": "found 19"
+  },
+  {
+   "check": "mesh actor present: Home_Walls",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "mesh actor present: Home_Floor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "mesh actor present: Home_Roof",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "mesh actor present: Home_Ceiling",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "mesh actor present: SM_Home_Ground",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "Lamp_Stairwell still present",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "8 TargetPoints now (7 prior + TP_Stairwell)",
+   "ok": true,
+   "detail": "['TP_Bed', 'TP_Courtyard', 'TP_Entrance', 'TP_MainRoom', 'TP_Samovar', 'TP_Stairwell', 'TP_Well', 'TP_Window_H6']"
+  }
+ ],
+ "map_probes": {
+  "editor world name": "L_HomeDawn",
+  "package path": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel",
+  "outer package": "/Game/GrandpaNight/Maps/L_HomeDawn"
+ },
+ "actor_count": 50,
+ "actors": [
+  {
+   "name": "StaticMeshActor_1",
+   "label": "Home_Roof",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_2",
+   "label": "Home_Ceiling",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_3",
+   "label": "Home_Floor",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_4",
+   "label": "Home_Courtyard",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_5",
+   "label": "Home_WindowFrames",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_6",
+   "label": "Home_Glass",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_7",
+   "label": "Home_Door_Entry",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_8",
+   "label": "Home_Door_Inner",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_9",
+   "label": "Home_Stove",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_10",
+   "label": "Home_Samovar",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_11",
+   "label": "Home_Bed",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_12",
+   "label": "Home_Table",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_13",
+   "label": "Home_Radiator",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_14",
+   "label": "Home_Chest",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_15",
+   "label": "Home_Well",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_16",
+   "label": "Home_FloorWet",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_17",
+   "label": "Home_Curtain_H6",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "DirectionalLight_0",
+   "label": "DawnSun_East",
+   "class": "DirectionalLight"
+  },
+  {
+   "name": "SkyAtmosphere_0",
+   "label": "SkyAtmosphere_Dawn",
+   "class": "SkyAtmosphere"
+  },
+  {
+   "name": "SkyLight_0",
+   "label": "Skylight_Dawn",
+   "class": "SkyLight"
+  },
+  {
+   "name": "PointLight_0",
+   "label": "Lamp_Vestibule",
+   "class": "PointLight"
+  },
+  {
+   "name": "PointLight_1",
+   "label": "Lamp_Kitchen",
+   "class": "PointLight"
+  },
+  {
+   "name": "PointLight_2",
+   "label": "Lamp_Corridor",
+   "class": "PointLight"
+  },
+  {
+   "name": "PointLight_3",
+   "label": "Lamp_Bathroom",
+   "class": "PointLight"
+  },
+  {
+   "name": "PointLight_4",
+   "label": "Lamp_MainRoom",
+   "class": "PointLight"
+  },
+  {
+   "name": "PointLight_5",
+   "label": "Lamp_MainRoom2",
+   "class": "PointLight"
+  },
+  {
+   "name": "PointLight_6",
+   "label": "Lamp_Window_H6",
+   "class": "PointLight"
+  },
+  {
+   "name": "PointLight_7",
+   "label": "Lamp_Stairwell",
+   "class": "PointLight"
+  },
+  {
+   "name": "ExponentialHeightFog_0",
+   "label": "Fog_Dawn",
+   "class": "ExponentialHeightFog"
+  },
+  {
+   "name": "PostProcessVolume_0",
+   "label": "PPV_HomeDawn",
+   "class": "PostProcessVolume"
+  },
+  {
+   "name": "NavMeshBoundsVolume_0",
+   "label": "NavMeshBoundsVolume_Home",
+   "class": "NavMeshBoundsVolume"
+  },
+  {
+   "name": "NavModifierVolume_0",
+   "label": "NavModifier_Well_Null",
+   "class": "NavModifierVolume"
+  },
+  {
+   "name": "PlayerStart_0",
+   "label": "PlayerStart_Home",
+   "class": "PlayerStart"
+  },
+  {
+   "name": "TargetPoint_0",
+   "label": "TP_Courtyard",
+   "class": "TargetPoint"
+  },
+  {
+   "name": "TargetPoint_1",
+   "label": "TP_Well",
+   "class": "TargetPoint"
+  },
+  {
+   "name": "TargetPoint_2",
+   "label": "TP_Entrance",
+   "class": "TargetPoint"
+  },
+  {
+   "name": "TargetPoint_3",
+   "label": "TP_MainRoom",
+   "class": "TargetPoint"
+  },
+  {
+   "name": "TargetPoint_4",
+   "label": "TP_Bed",
+   "class": "TargetPoint"
+  },
+  {
+   "name": "TargetPoint_5",
+   "label": "TP_Samovar",
+   "class": "TargetPoint"
+  },
+  {
+   "name": "TargetPoint_6",
+   "label": "TP_Window_H6",
+   "class": "TargetPoint"
+  },
+  {
+   "name": "RecastNavMesh-Default",
+   "label": "RecastNavMesh-Default",
+   "class": "RecastNavMesh"
+  },
+  {
+   "name": "StaticMeshActor_0",
+   "label": "Home_Walls",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "StaticMeshActor_19",
+   "label": "SM_Home_Ground",
+   "class": "StaticMeshActor"
+  },
+  {
+   "name": "AudioVolume_0",
+   "label": "HZ_H4_MainRoom",
+   "class": "AudioVolume"
+  },
+  {
+   "name": "AudioVolume_1",
+   "label": "HZ_H5_Bedroom",
+   "class": "AudioVolume"
+  },
+  {
+   "name": "AudioVolume_2",
+   "label": "HZ_H2_Corridor",
+   "class": "AudioVolume"
+  },
+  {
+   "name": "AudioVolume_3",
+   "label": "HZ_H7_Bathroom",
+   "class": "AudioVolume"
+  },
+  {
+   "name": "AudioVolume_4",
+   "label": "HZ_H0_Courtyard",
+   "class": "AudioVolume"
+  },
+  {
+   "name": "TargetPoint_7",
+   "label": "TP_Stairwell",
+   "class": "TargetPoint"
+  },
+  {
+   "name": "BP_Threat_C_0",
+   "label": "BP_Threat_C_0",
+   "class": "BP_Threat_C"
+  }
+ ]
+}

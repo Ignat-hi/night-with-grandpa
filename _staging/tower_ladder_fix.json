@@ -1,0 +1,11 @@
+{
+  "actor": "Tower_Ladder_Z5_Z6",
+  "level": "/Game/GrandpaNight/Maps/L_TowerNight",
+  "editor_world_name": "L_TowerNight",
+  "editor_world_path": "/Game/GrandpaNight/Maps/L_TowerNight.L_TowerNight",
+  "map_name_assert": "L_TowerNight",
+  "census_size": 108,
+  "names_containing_ladder": [],
+  "verdict": "FAIL",
+  "error": "RuntimeError: actor not found by exact name; names containing 'adder': []"
+}

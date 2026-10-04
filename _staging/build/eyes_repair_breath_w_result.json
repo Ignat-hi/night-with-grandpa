@@ -1,0 +1,50 @@
+{
+ "started_utc": "2026-10-03T21:00:28Z",
+ "targets": {
+  "breath": 1.382,
+  "micro": 45.87
+ },
+ "warnings": [],
+ "failures": [],
+ "transcript": [
+  "Sine branches, with the AMPLITUDE read from the node ABOVE the Sine:",
+  "   frequency const_b = 0.30000001192092896   amplitude const_b = 0.41999998688697815",
+  "   frequency const_b = 1.3819999694824219   amplitude const_b = 0.029999999329447746",
+  "breath = the branch with the LARGER amplitude (0.4200 vs 0.0300)",
+  "observed state matches the expected damaged state; proceeding",
+  "",
+  "breath frequency 0.300000 -> 1.382000   period 4.5464 s (0.2200 Hz)",
+  "micro  frequency 1.382000 -> 45.869999   period 0.1370 s (7.3004 Hz)",
+  "save -> True",
+  "post-repair const_b census: [1.0, 1.0, 0.41999998688697815, 1.3819999694824219, 0.029999999329447746, 45.869998931884766]",
+  "census matches the authored graph: True"
+ ],
+ "branches": [
+  {
+   "freq_before": 0.30000001192092896,
+   "amp": 0.41999998688697815
+  },
+  {
+   "freq_before": 1.3819999694824219,
+   "amp": 0.029999999329447746
+  }
+ ],
+ "result": {
+  "breath_before": 0.30000001192092896,
+  "breath_after": 1.3819999694824219,
+  "micro_before": 1.3819999694824219,
+  "micro_after": 45.869998931884766,
+  "saved": true,
+  "breath_period_s": 4.546443882725067
+ },
+ "post_census": [
+  1.0,
+  1.0,
+  0.41999998688697815,
+  1.3819999694824219,
+  0.029999999329447746,
+  45.869998931884766
+ ],
+ "census_matches_expected": true,
+ "done": true
+}

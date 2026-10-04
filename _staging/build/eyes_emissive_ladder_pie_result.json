@@ -1,0 +1,735 @@
+{
+ "purpose": "displayed eye luma vs EyeEmissive; separates tonemapper saturation from a wrong material slot, and locates the shoulder",
+ "started_utc": "2026-10-03T20:18:34Z",
+ "level": "L_ParkNight",
+ "ladder_requested": [
+  8.0,
+  6.0,
+  5.0,
+  4.0,
+  3.0,
+  2.25,
+  1.5,
+  1.0,
+  0.75,
+  0.5
+ ],
+ "rungs": [
+  {
+   "eye_emissive": 8.0,
+   "core_mean_255": 82.3141,
+   "core_max_255": 255.0,
+   "core_min_255": 0.897,
+   "core_p99_255": 255.0,
+   "saturated_px": 1,
+   "core_rect": [
+    777,
+    465,
+    9,
+    9
+   ],
+   "crop": "ladder_em08.00_core_x8.png"
+  },
+  {
+   "eye_emissive": 6.0,
+   "core_mean_255": 75.6386,
+   "core_max_255": 255.0,
+   "core_min_255": 0.0,
+   "core_p99_255": 255.0,
+   "saturated_px": 1,
+   "core_rect": [
+    777,
+    465,
+    9,
+    9
+   ],
+   "crop": "ladder_em06.00_core_x8.png",
+   "slope_from_prev": 3.3377499999999998
+  },
+  {
+   "eye_emissive": 5.0,
+   "core_mean_255": 72.1803,
+   "core_max_255": 254.0,
+   "core_min_255": 0.0,
+   "core_p99_255": 254.0,
+   "saturated_px": 1,
+   "core_rect": [
+    777,
+    465,
+    9,
+    9
+   ],
+   "crop": "ladder_em05.00_core_x8.png",
+   "slope_from_prev": 3.458299999999994
+  },
+  {
+   "eye_emissive": 4.0,
+   "core_mean_255": 67.5131,
+   "core_max_255": 251.0,
+   "core_min_255": 0.0,
+   "core_p99_255": 251.0,
+   "saturated_px": 1,
+   "core_rect": [
+    777,
+    465,
+    9,
+    9
+   ],
+   "crop": "ladder_em04.00_core_x8.png",
+   "slope_from_prev": 4.667200000000008
+  },
+  {
+   "eye_emissive": 3.0,
+   "core_mean_255": 61.7731,
+   "core_max_255": 248.0,
+   "core_min_255": 0.0,
+   "core_p99_255": 248.0,
+   "saturated_px": 0,
+   "core_rect": [
+    777,
+    465,
+    9,
+    9
+   ],
+   "crop": "ladder_em03.00_core_x8.png",
+   "slope_from_prev": 5.739999999999995
+  },
+  {
+   "eye_emissive": 2.25,
+   "core_mean_255": 56.6138,
+   "core_max_255": 235.0,
+   "core_min_255": 0.0,
+   "core_p99_255": 235.0,
+   "saturated_px": 0,
+   "core_rect": [
+    777,
+    465,
+    9,
+    9
+   ],
+   "crop": "ladder_em02.25_core_x8.png",
+   "slope_from_prev": 6.879066666666669
+  },
+  {
+   "eye_emissive": 1.5,
+   "core_mean_255": 50.246,
+   "core_max_255": 226.0,
+   "core_min_255": 0.0,
+   "core_p99_255": 226.0,
+   "saturated_px": 0,
+   "core_rect": [
+    777,
+    465,
+    9,
+    9
+   ],
+   "crop": "ladder_em01.50_core_x8.png",
+   "slope_from_prev": 8.490399999999994
+  },
+  {
+   "eye_emissive": 1.0,
+   "core_mean_255": 45.1628,
+   "core_max_255": 214.0,
+   "core_min_255": 0.0,
+   "core_p99_255": 214.0,
+   "saturated_px": 0,
+   "core_rect": [
+    777,
+    465,
+    9,
+    9
+   ],
+   "crop": "ladder_em01.00_core_x8.png",
+   "slope_from_prev": 10.16640000000001
+  },
+  {
+   "eye_emissive": 0.75,
+   "core_mean_255": 40.6047,
+   "core_max_255": 197.413,
+   "core_min_255": 0.0,
+   "core_p99_255": 197.413,
+   "saturated_px": 0,
+   "core_rect": [
+    777,
+    465,
+    9,
+    9
+   ],
+   "crop": "ladder_em00.75_core_x8.png",
+   "slope_from_prev": 18.232399999999984
+  },
+  {
+   "eye_emissive": 0.5,
+   "core_mean_255": 33.9767,
+   "core_max_255": 178.114,
+   "core_min_255": 0.0,
+   "core_p99_255": 178.114,
+   "saturated_px": 0,
+   "core_rect": [
+    777,
+    465,
+    9,
+    9
+   ],
+   "crop": "ladder_em00.50_core_x8.png",
+   "slope_from_prev": 26.512
+  }
+ ],
+ "warnings": [],
+ "failures": [],
+ "map_assert": {
+  "requested": "/Game/GrandpaNight/Maps/L_ParkNight",
+  "names": {
+   "unreal_editor_subsystem": "L_ParkNight"
+  },
+  "assert_ok": true
+ },
+ "keep_python_script_alive": "EditorPythonScripting",
+ "pie": {
+  "entry_point": "editor_play_simulate",
+  "started": true
+ },
+ "threat": {
+  "actor": "BP_Threat_C_0",
+  "class": "BP_Threat_C",
+  "mesh_path": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+  "world": "L_ParkNight",
+  "component": "CharacterMesh0",
+  "actor_loc": [
+   -2500.0,
+   1500.0,
+   116.0
+  ],
+  "actor_yaw": 45.0,
+  "rel_yaw": -90.0,
+  "mesh_slots": [
+   {
+    "index": 0,
+    "slot": "GN_Face",
+    "material": "/Game/GN_Character/GN_Face.GN_Face"
+   },
+   {
+    "index": 1,
+    "slot": "GN_Metal",
+    "material": "/Game/GN_Character/GN_Metal.GN_Metal"
+   },
+   {
+    "index": 2,
+    "slot": "GN_Cloth",
+    "material": "/Game/GN_Character/GN_Cloth.GN_Cloth"
+   }
+  ],
+  "component_override_materials": [],
+  "head_world": [
+   -2495.76,
+   1504.24,
+   178.0
+  ],
+  "jaw_world": [
+   -2495.62,
+   1504.38,
+   193.5
+  ]
+ },
+ "face_azimuth": {
+  "measured_rel_yaw": -90.0,
+  "derived_face_az_actor_deg": 0.0,
+  "delta_deg": 0.0
+ },
+ "camera": {
+  "head_world": [
+   -2495.76,
+   1504.24,
+   178.0
+  ],
+  "camera_world": [
+   -2389.69,
+   1610.31,
+   194.0
+  ],
+  "aim_world": [
+   -2495.76,
+   1504.24,
+   194.0
+  ],
+  "readback_delta_cm": 0.0
+ },
+ "cvars_before": {
+  "r.AntiAliasingMethod": "4",
+  "r.TemporalAA.Upsampling": "1",
+  "r.TemporalAA.Upscaler": "1",
+  "r.TSR.History.ScreenPercentage": "200",
+  "r.NGX.DLSS.Enable": "1",
+  "r.NGX.DLSS.Preset": "12",
+  "r.ScreenPercentage.Default": "100",
+  "r.DefaultFeature.AutoExposure": "1",
+  "r.DefaultFeature.AutoExposure.Method": "0",
+  "r.DefaultFeature.AntiAliasing": "",
+  "r.MSAACount": "2",
+  "r.CustomDepthTemporalAAJitter": "1"
+ },
+ "cvars_neutral": [
+  {
+   "cvar": "r.AntiAliasingMethod",
+   "before": "4",
+   "want": "1",
+   "after": "1",
+   "applied": true,
+   "ok": true,
+   "why": "AAM_FXAA=1: the first history-free method (SceneUtils.h:47, :56-60)",
+   "ini_hint": "Config\\DefaultEngine.ini:270 AND :391 -- both lines, they are written twice",
+   "error": null
+  },
+  {
+   "cvar": "r.TemporalAA.Upsampling",
+   "before": "1",
+   "want": "0",
+   "after": "0",
+   "applied": true,
+   "ok": true,
+   "why": "stop the temporal upsampler from claiming the frame",
+   "ini_hint": "Config\\DefaultEngine.ini:269",
+   "error": null
+  },
+  {
+   "cvar": "r.NGX.DLSS.Enable",
+   "before": "1",
+   "want": "0",
+   "after": "0",
+   "applied": true,
+   "ok": true,
+   "why": "DLSS-SR is a neural temporal reconstruction; off for the gate",
+   "ini_hint": "Config\\DefaultEngine.ini:485",
+   "error": null
+  },
+  {
+   "cvar": "r.TSR.History.ScreenPercentage",
+   "before": "200",
+   "want": "100",
+   "after": "100",
+   "applied": true,
+   "ok": true,
+   "why": "TSR history at 1:1 instead of the 2x the top quality tier asks for",
+   "ini_hint": "Config\\DefaultScalability.ini:662 (tier [AntiAliasingQuality@3])",
+   "error": null
+  },
+  {
+   "cvar": "r.ScreenPercentage.Default",
+   "before": "100",
+   "want": "100",
+   "after": "100",
+   "applied": true,
+   "ok": true,
+   "why": "no render-scale resample in front of the material",
+   "ini_hint": "Config\\DefaultEngine.ini:274",
+   "error": null
+  }
+ ],
+ "face_material": {
+  "path": "/Game/GN_Character/GN_Face.GN_Face",
+  "found_by": "mesh_slot[0] GN_Face",
+  "object": "<Object '/Game/GN_Character/GN_Face.GN_Face' (0x00000002095C4600) Class 'Material'>"
+ },
+ "param_probe": {
+  "set_8": true,
+  "error": null,
+  "via": "SkeletalMeshComponent.set_scalar_parameter_value_on_materials"
+ },
+ "settle_hist": [
+  1.8715,
+  1.8796,
+  1.8415,
+  1.8652
+ ],
+ "eye_core": {
+  "box": [
+   663,
+   331,
+   200,
+   200
+  ],
+  "box_max_255": 255.0,
+  "box_p99_255": 31.09,
+  "box_p50_255": 1.114,
+  "chosen": {
+   "frac": 0.6,
+   "thr_255": 153.0,
+   "cluster": {
+    "px": 24,
+    "cx": 118.79083333333334,
+    "cy": 138.53916666666666
+   },
+   "n_raw_blobs": 4,
+   "n_clusters": 2,
+   "all_clusters": [
+    {
+     "px": 24,
+     "cx": 118.79083333333334,
+     "cy": 138.53916666666666
+    },
+    {
+     "px": 9,
+     "cx": 84.33333333333333,
+     "cy": 138.11111111111111
+    }
+   ]
+  },
+  "core_rect": [
+   777,
+   465,
+   9,
+   9
+  ],
+  "core_side_px": 9
+ },
+ "elapsed_s": 130.23,
+ "transcript": [
+  "",
+  "== A  MAP ==",
+  "  map: {\"unreal_editor_subsystem\": \"L_ParkNight\"}",
+  "== B  KEEP ALIVE ==",
+  "== C  MCP ==",
+  "  MCP session 4aecac9b4ffa... (attempt 1, 0.33s)",
+  "== D  PIE ==",
+  "  PIE started via editor_play_simulate",
+  "== E  THREAT AND FACE AZIMUTH ==",
+  "  mesh slot[0] GN_Face                    -> /Game/GN_Character/GN_Face.GN_Face",
+  "  mesh slot[1] GN_Metal                   -> /Game/GN_Character/GN_Metal.GN_Metal",
+  "  mesh slot[2] GN_Cloth                   -> /Game/GN_Character/GN_Cloth.GN_Cloth",
+  "  rel_yaw -90.000 -> derived face az +0.000  delta 0.000",
+  "  camera 150.0 cm off the nose; readback delta 0.0",
+  "== F  NEUTRALISE TEMPORAL AA ==",
+  "  r.AntiAliasingMethod               was 4            now 1           ",
+  "  r.TemporalAA.Upsampling            was 1            now 0           ",
+  "  r.NGX.DLSS.Enable                  was 1            now 0           ",
+  "  r.TSR.History.ScreenPercentage     was 200          now 100         ",
+  "  r.ScreenPercentage.Default         was 100          now 100         ",
+  "== G  THE MATERIAL ON THE FACE ==",
+  "  /Game/GN_Character/GN_Face.GN_Face  (by mesh_slot[0] GN_Face)",
+  "  set EyeEmissive=8.0 on the live component -> ok=True err=None",
+  "== H  SETTLE (auto-exposure must converge before any ladder number is read) ==",
+  "  settle  0  head mean 1.8715/255  (0.67s)",
+  "  settle  1  head mean 1.8796/255  (0.67s)",
+  "  settle  2  head mean 1.8415/255  (0.67s)",
+  "  settle  3  head mean 1.8652/255  (0.67s)",
+  "  -> converged after 4 captures",
+  "== I  LOCATE THE EYE CORE ==",
+  "  box_max_255    255.0",
+  "  box_p99_255    31.09",
+  "  box_p50_255    1.114",
+  "  chosen core rect [777, 465, 9, 9]   ({\"frac\": 0.6, \"thr_255\": 153.0, \"cluster\": {\"px\": 24, \"cx\": 118.79083333333334, \"cy\": 138.53916666666666}, \"n_raw_blobs\": 4, \"n_clusters\": 2, \"all_clusters\": [{\"px\": 24, \"cx\": 118.79083333333334, \"cy\": 138.53916666666666}, {\"px\": 9, \"cx\": 84.33333333333333, \"cy\": 138.11111111111111}]})",
+  "== J  THE LADDER ==",
+  "  EyeEm    coreMean  coreMax   coreMin   sat>=250  cap_s    crop",
+  "  8.00     82.314    255.00    0.897     1         0.67     ladder_em08.00_core_x8.png",
+  "  6.00     75.639    255.00    0.000     1         0.67     ladder_em06.00_core_x8.png",
+  "  5.00     72.180    254.00    0.000     1         0.67     ladder_em05.00_core_x8.png",
+  "  4.00     67.513    251.00    0.000     1         0.67     ladder_em04.00_core_x8.png",
+  "  3.00     61.773    248.00    0.000     0         0.67     ladder_em03.00_core_x8.png",
+  "  2.25     56.614    235.00    0.000     0         0.67     ladder_em02.25_core_x8.png",
+  "  1.50     50.246    226.00    0.000     0         0.67     ladder_em01.50_core_x8.png",
+  "  1.00     45.163    214.00    0.000     0         0.67     ladder_em01.00_core_x8.png",
+  "  0.75     40.605    197.41    0.000     0         0.67     ladder_em00.75_core_x8.png",
+  "  0.50     33.977    178.11    0.000     0         0.67     ladder_em00.50_core_x8.png",
+  "== K  READ THE TRANSFER CURVE ==",
+  "   8.00 ->  6.00 : dMean   -6.675  slope 3.3377",
+  "   6.00 ->  5.00 : dMean   -3.458  slope 3.4583",
+  "   5.00 ->  4.00 : dMean   -4.667  slope 4.6672",
+  "   4.00 ->  3.00 : dMean   -5.740  slope 5.7400",
+  "   3.00 ->  2.25 : dMean   -5.159  slope 6.8791",
+  "   2.25 ->  1.50 : dMean   -6.368  slope 8.4904",
+  "   1.50 ->  1.00 : dMean   -5.083  slope 10.1664",
+  "   1.00 ->  0.75 : dMean   -4.558  slope 18.2324",
+  "   0.75 ->  0.50 : dMean   -6.628  slope 26.5120",
+  "  dynamic range over the ladder: +48.337/255  (relative 1.4227)",
+  "  plateau test over EyeEmissive >= 6.0: core mean spread 6.6755/255, saturated-pixel spread 0",
+  "  -> the top of the ladder still moves; no plateau at this range",
+  "  material slot verdict: GN_Face is on a mesh slot",
+  "== L  BREATH-PAIR PROBE: what criterion 1 would ACTUALLY read for a candidate breath ==",
+  "  (base,amp)       lo_em    hi_em    lo_disp  mid_disp hi_disp  c1_mid   sat   ",
+  "  (8.00, 0.20)  6.400    9.600    77.647   83.163   87.968   0.1241   2     ",
+  "  (8.00, 0.45)  4.400    11.600   69.540   82.690   93.551   0.2904   2     ",
+  "  (4.00, 0.45)  2.200    5.800    55.634   67.330   75.480   0.2948   1     ",
+  "  (3.00, 0.45)  1.650    4.350    52.011   61.729   69.159   0.2778   1     ",
+  "  (2.00, 0.42)  1.160    2.840    46.441   54.206   60.153   0.2530   0     ",
+  "  (2.00, 0.50)  1.000    3.000    45.195   55.485   61.796   0.2992   0     ",
+  "",
+  "  (base,amp)       c1_mid    c1_midpt  dispMax/Min crestSat   verdict vs E4",
+  "  (8.00, 0.20)  0.1241    0.1246    1.1329      2          c1 FAIL (0.1241), c4 PASS (1.1329)   CREST SATURATED",
+  "  (8.00, 0.45)  0.2904    0.2944    1.3453      2          c1 PASS (0.2904), c4 PASS (1.3453)   CREST SATURATED",
+  "  (4.00, 0.45)  0.2948    0.3027    1.3567      1          c1 PASS (0.2948), c4 PASS (1.3567)   CREST SATURATED",
+  "  (3.00, 0.45)  0.2778    0.2830    1.3297      1          c1 PASS (0.2778), c4 PASS (1.3297)   CREST SATURATED",
+  "  (2.00, 0.42)  0.2530    0.2573    1.2953      0          c1 PASS (0.2530), c4 PASS (1.2953)",
+  "  (2.00, 0.50)  0.2992    0.3103    1.3673      0          c1 PASS (0.2992), c4 PASS (1.3673)",
+  "",
+  "  candidates satisfying c1 AND c4 AND an unsaturated crest: [[2.0, 0.42], [2.0, 0.5]]",
+  "  r.AntiAliasingMethod               restored -> 4",
+  "  r.TemporalAA.Upsampling            restored -> 1",
+  "  r.NGX.DLSS.Enable                  restored -> 1",
+  "  r.TSR.History.ScreenPercentage     restored -> 200",
+  "  r.ScreenPercentage.Default         restored -> 100",
+  "  PIE ended via editor_request_end_play"
+ ],
+ "done": true,
+ "stage": "final",
+ "dynamic_range": {
+  "from_emissive": 8.0,
+  "to_emissive": 0.5,
+  "mean_high": 82.3141,
+  "mean_low": 33.9767,
+  "delta_mean": 48.3374,
+  "relative": 1.42266
+ },
+ "plateau_test": {
+  "rungs": [
+   8.0,
+   6.0
+  ],
+  "core_mean_spread": 6.6755,
+  "saturated_px_spread": 0
+ },
+ "verdict_material_slot": "GN_Face is on a mesh slot",
+ "breath_candidates": [
+  {
+   "base": 8.0,
+   "amp": 0.2,
+   "points": {
+    "lo": {
+     "emissive": 6.4,
+     "disp": 77.6467,
+     "disp_max": 255.0,
+     "sat": 1
+    },
+    "mid": {
+     "emissive": 8.0,
+     "disp": 83.1632,
+     "disp_max": 255.0,
+     "sat": 1
+    },
+    "hi": {
+     "emissive": 9.6,
+     "disp": 87.9683,
+     "disp_max": 255.0,
+     "sat": 2
+    }
+   },
+   "crops": {
+    "lo": "breath_b08.00_a00.20_lo_head_x4.png",
+    "mid": "breath_b08.00_a00.20_mid_head_x4.png",
+    "hi": "breath_b08.00_a00.20_hi_head_x4.png"
+   },
+   "c1_mid": 0.12411,
+   "c1_midpoint": 0.12465,
+   "disp_max_over_min": 1.13293,
+   "crest_sat_px": 2,
+   "crest_disp_max": 255.0,
+   "c1_in_band": false,
+   "c4_ok": true,
+   "crest_saturated": true
+  },
+  {
+   "base": 8.0,
+   "amp": 0.45,
+   "points": {
+    "lo": {
+     "emissive": 4.4,
+     "disp": 69.54,
+     "disp_max": 252.0,
+     "sat": 1
+    },
+    "mid": {
+     "emissive": 8.0,
+     "disp": 82.6896,
+     "disp_max": 255.0,
+     "sat": 1
+    },
+    "hi": {
+     "emissive": 11.6,
+     "disp": 93.5507,
+     "disp_max": 255.0,
+     "sat": 2
+    }
+   },
+   "crops": {
+    "lo": "breath_b08.00_a00.45_lo_head_x4.png",
+    "mid": "breath_b08.00_a00.45_mid_head_x4.png",
+    "hi": "breath_b08.00_a00.45_hi_head_x4.png"
+   },
+   "c1_mid": 0.29037,
+   "c1_midpoint": 0.29445,
+   "disp_max_over_min": 1.34528,
+   "crest_sat_px": 2,
+   "crest_disp_max": 255.0,
+   "c1_in_band": true,
+   "c4_ok": true,
+   "crest_saturated": true
+  },
+  {
+   "base": 4.0,
+   "amp": 0.45,
+   "points": {
+    "lo": {
+     "emissive": 2.2,
+     "disp": 55.6338,
+     "disp_max": 235.0,
+     "sat": 0
+    },
+    "mid": {
+     "emissive": 4.0,
+     "disp": 67.33,
+     "disp_max": 251.0,
+     "sat": 1
+    },
+    "hi": {
+     "emissive": 5.8,
+     "disp": 75.48,
+     "disp_max": 255.0,
+     "sat": 1
+    }
+   },
+   "crops": {
+    "lo": "breath_b04.00_a00.45_lo_head_x4.png",
+    "mid": "breath_b04.00_a00.45_mid_head_x4.png",
+    "hi": "breath_b04.00_a00.45_hi_head_x4.png"
+   },
+   "c1_mid": 0.29476,
+   "c1_midpoint": 0.30273,
+   "disp_max_over_min": 1.35673,
+   "crest_sat_px": 1,
+   "crest_disp_max": 255.0,
+   "c1_in_band": true,
+   "c4_ok": true,
+   "crest_saturated": true
+  },
+  {
+   "base": 3.0,
+   "amp": 0.45,
+   "points": {
+    "lo": {
+     "emissive": 1.65,
+     "disp": 52.0111,
+     "disp_max": 228.0,
+     "sat": 0
+    },
+    "mid": {
+     "emissive": 3.0,
+     "disp": 61.729,
+     "disp_max": 248.0,
+     "sat": 0
+    },
+    "hi": {
+     "emissive": 4.35,
+     "disp": 69.1586,
+     "disp_max": 252.0,
+     "sat": 1
+    }
+   },
+   "crops": {
+    "lo": "breath_b03.00_a00.45_lo_head_x4.png",
+    "mid": "breath_b03.00_a00.45_mid_head_x4.png",
+    "hi": "breath_b03.00_a00.45_hi_head_x4.png"
+   },
+   "c1_mid": 0.27779,
+   "c1_midpoint": 0.28303,
+   "disp_max_over_min": 1.32969,
+   "crest_sat_px": 1,
+   "crest_disp_max": 252.0,
+   "c1_in_band": true,
+   "c4_ok": true,
+   "crest_saturated": true
+  },
+  {
+   "base": 2.0,
+   "amp": 0.42,
+   "points": {
+    "lo": {
+     "emissive": 1.16,
+     "disp": 46.4407,
+     "disp_max": 219.0,
+     "sat": 0
+    },
+    "mid": {
+     "emissive": 2.0,
+     "disp": 54.2055,
+     "disp_max": 232.0,
+     "sat": 0
+    },
+    "hi": {
+     "emissive": 2.84,
+     "disp": 60.1533,
+     "disp_max": 242.0,
+     "sat": 0
+    }
+   },
+   "crops": {
+    "lo": "breath_b02.00_a00.42_lo_head_x4.png",
+    "mid": "breath_b02.00_a00.42_mid_head_x4.png",
+    "hi": "breath_b02.00_a00.42_hi_head_x4.png"
+   },
+   "c1_mid": 0.25297,
+   "c1_midpoint": 0.25729,
+   "disp_max_over_min": 1.29527,
+   "crest_sat_px": 0,
+   "crest_disp_max": 242.0,
+   "c1_in_band": true,
+   "c4_ok": true,
+   "crest_saturated": false
+  },
+  {
+   "base": 2.0,
+   "amp": 0.5,
+   "points": {
+    "lo": {
+     "emissive": 1.0,
+     "disp": 45.1954,
+     "disp_max": 214.0,
+     "sat": 0
+    },
+    "mid": {
+     "emissive": 2.0,
+     "disp": 55.4853,
+     "disp_max": 232.0,
+     "sat": 0
+    },
+    "hi": {
+     "emissive": 3.0,
+     "disp": 61.7957,
+     "disp_max": 248.0,
+     "sat": 0
+    }
+   },
+   "crops": {
+    "lo": "breath_b02.00_a00.50_lo_head_x4.png",
+    "mid": "breath_b02.00_a00.50_mid_head_x4.png",
+    "hi": "breath_b02.00_a00.50_hi_head_x4.png"
+   },
+   "c1_mid": 0.29918,
+   "c1_midpoint": 0.31031,
+   "disp_max_over_min": 1.3673,
+   "crest_sat_px": 0,
+   "crest_disp_max": 248.0,
+   "c1_in_band": true,
+   "c4_ok": true,
+   "crest_saturated": false
+  }
+ ],
+ "breath_choice": {
+  "candidates_passing_all_three": [
+   [
+    2.0,
+    0.42
+   ],
+   [
+    2.0,
+    0.5
+   ]
+  ],
+  "rule": "c1 inside E4's 0.15-0.45, displayed max/min <= 1.5 (E4 criterion 4), and NO saturated pixel at the crest -- the last is the brief's 'do not push the eye into the tonemapper shoulder'"
+ },
+ "cvars_restored": {
+  "r.AntiAliasingMethod": "4",
+  "r.TemporalAA.Upsampling": "1",
+  "r.NGX.DLSS.Enable": "1",
+  "r.TSR.History.ScreenPercentage": "200",
+  "r.ScreenPercentage.Default": "100"
+ }
+}

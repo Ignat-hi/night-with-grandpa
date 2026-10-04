@@ -1,0 +1,55 @@
+Stop a future agent from "fixing" a deliberate DLSS decision, and correct two audit claims
+
+Two of the 8-lane wave's claims do not survive reading the source. Both matter, and
+one of them would have had an agent delete correct code.
+
+1. "SR preset 12 is actively overwritten to 0" IS DELIBERATE AND MUST NOT BE FIXED
+
+The measurement is right: every created DLSS feature reports NGXDLSSPreset=Default(0),
+never 12. But the audit read the line without the comment above it, which says:
+
+  CONSEQUENCE OF THE PRECEDENCE FIX, STATED PLAINLY. Before it, this write lost to
+ Config/DefaultEngine.ini r.NGX.DLSS.Preset=12 at 0x05 and the effective preset stayed
+ 12. It now lands, so a player who opens the menu and picks the DLSS row gets preset 0
+ - per-mode model, chosen by the plugin - instead of a forced Ultra Performance model.
+ That is this class's documented position, not a new one, and the shipped default for a
+ player who never opens the menu is untouched at 12.
+
+So the intent is: never opens the menu -> preset 12 (Ultra Performance, from project
+config); opens the menu and picks a DLSS row -> preset 0 (per-mode, plugin-chosen). The
+runtime measurement is CONSISTENT with that, not in conflict with it.
+
+The genuinely open question is narrower and is a log to check, not a line to change: has
+a fresh player who never opens the menu actually been observed at preset 12? The
+EDLSSPreset block is the authority.
+
+2. "All six SetPeeking call sites are in tests" is WRONG; the conclusion survives
+
+There are 7 call sites in Character/GNCharacter.cpp, not zero, plus 6 in tests and 2 in
+the header. Read in context, all 7 in-game sites are internal RELEASES, every one
+SetPeeking(false): duration expired (:560), flashlight input idle (:759), flashlight on
+(:815), listening takes over (:906), the definition (:936), belt-and-braces before a
+light is assigned (:964), death/teardown (:1416).
+
+Nothing calls SetPeeking(true). So the conclusion stands - the verb is fully built and
+tested and a player cannot reach it - and the header's stated reason for not binding it
+is confirmed stale, because EGNMenuScreen has four members and no Controls tab.
+
+Also worth recording: GNCharacter lives at Source/GrandpaNight/Character/GNCharacter.cpp,
+NOT Source/GrandpaNight/GNCharacter.cpp. An earlier probe of mine used the wrong path,
+concluded the file was missing, and would have produced a false "the file does not
+exist" from a path typo.
+
+Binding peek needs five things, which is why it stayed undone: a new input action in the
+mapping asset and DefaultInput.ini, an enum entry, a BindAction (taking 11 to 12), a
+handler calling SetPeeking(true) on press, and a test asserting the binding exists.
+There is currently NO test asserting any binding at all, which is why this class of gap
+survives a green suite.
+
+THE PATTERN, FOURTH TIME TODAY: both errors are the project's own documented trap -
+"read the comment above an assertion before you change the code". Item 1 is the
+canonical case. Item 2 is a count taken over a guessed path. Both audits were otherwise
+careful, with controls and explicit UNVERIFIED marks; the failure is narrow and specific
+- a claim about a line made without the lines around it.
+
+No code changed. BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

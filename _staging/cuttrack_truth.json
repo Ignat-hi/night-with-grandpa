@@ -1,0 +1,46 @@
+{
+  "/Game/GrandpaNight/Cutscenes/CS_01_Gate": {
+    "loaded_track_count": 2,
+    "loaded_tracks": [
+      {
+        "class": "MovieSceneEventTrack",
+        "sections": 1
+      },
+      {
+        "class": "MovieSceneCameraCutTrack",
+        "sections": 1
+      }
+    ],
+    "loaded_camera_cut_sections": 1,
+    "nametable_strings": {
+      "MovieSceneCameraCutTrack": 1,
+      "CameraCutSection": 2,
+      "MovieSceneCameraCutSection": 2
+    },
+    "package_bytes": 21195
+  },
+  "/Game/GrandpaNight/Cutscenes/CS_02_Chase": {
+    "error": "load_asset returned None"
+  },
+  "/Game/GrandpaNight/Cutscenes/CS_03_Dawn": {
+    "loaded_track_count": 2,
+    "loaded_tracks": [
+      {
+        "class": "MovieSceneEventTrack",
+        "sections": 1
+      },
+      {
+        "class": "MovieSceneCameraCutTrack",
+        "sections": 1
+      }
+    ],
+    "loaded_camera_cut_sections": 1,
+    "nametable_strings": {
+      "MovieSceneCameraCutTrack": 1,
+      "CameraCutSection": 2,
+      "MovieSceneCameraCutSection": 2
+    },
+    "package_bytes": 21311
+  },
+  "verdict": "OK"
+}

@@ -1,0 +1,233 @@
+{
+ "aa_after": {
+  "r.AntiAliasingMethod": "1",
+  "r.CustomDepthTemporalAAJitter": "1",
+  "r.DefaultFeature.AntiAliasing": "",
+  "r.DefaultFeature.AutoExposure": "1",
+  "r.DefaultFeature.AutoExposure.Method": "0",
+  "r.MSAACount": "2",
+  "r.NGX.DLSS.Enable": "0",
+  "r.NGX.DLSS.Preset": "12",
+  "r.ScreenPercentage.Default": "100",
+  "r.TSR.History.ScreenPercentage": "100",
+  "r.TemporalAA.Upsampling": "0",
+  "r.TemporalAA.Upscaler": "1"
+ },
+ "aa_neutralised": [
+  {
+   "after": "1",
+   "applied": true,
+   "before": "4",
+   "cvar": "r.AntiAliasingMethod",
+   "error": null,
+   "ini_hint": "Config\\DefaultEngine.ini:270 AND :391 -- both lines, they are written twice",
+   "ok": true,
+   "want": "1",
+   "why": "AAM_FXAA=1: the first history-free method (SceneUtils.h:47, :56-60)"
+  },
+  {
+   "after": "0",
+   "applied": true,
+   "before": "1",
+   "cvar": "r.TemporalAA.Upsampling",
+   "error": null,
+   "ini_hint": "Config\\DefaultEngine.ini:269",
+   "ok": true,
+   "want": "0",
+   "why": "stop the temporal upsampler from claiming the frame"
+  },
+  {
+   "after": "0",
+   "applied": true,
+   "before": "1",
+   "cvar": "r.NGX.DLSS.Enable",
+   "error": null,
+   "ini_hint": "Config\\DefaultEngine.ini:485",
+   "ok": true,
+   "want": "0",
+   "why": "DLSS-SR is a neural temporal reconstruction; off for the gate"
+  },
+  {
+   "after": "100",
+   "applied": true,
+   "before": "200",
+   "cvar": "r.TSR.History.ScreenPercentage",
+   "error": null,
+   "ini_hint": "Config\\DefaultScalability.ini:662 (tier [AntiAliasingQuality@3])",
+   "ok": true,
+   "want": "100",
+   "why": "TSR history at 1:1 instead of the 2x the top quality tier asks for"
+  },
+  {
+   "after": "100",
+   "applied": true,
+   "before": "100",
+   "cvar": "r.ScreenPercentage.Default",
+   "error": null,
+   "ini_hint": "Config\\DefaultEngine.ini:274",
+   "ok": true,
+   "want": "100",
+   "why": "no render-scale resample in front of the material"
+  }
+ ],
+ "breath": {
+  "amplitude_model": "clamp-floored + full",
+  "hz": 0.21995212657835106,
+  "period_s": 4.546443881022361,
+  "window": [
+   0.55,
+   1.45
+  ]
+ },
+ "camera": {
+  "aim": "face azimuth + 180, stand-off 190 cm, height SEARCHED and SCORED on how centred the located eye pair is",
+  "dist_cm": 190.0,
+  "face_azimuth": -1.4210854715202004e-14,
+  "head_box": [
+   553,
+   221,
+   420,
+   420
+  ],
+  "height_ladder_cm": [
+   55.0,
+   85.0,
+   115.0,
+   145.0,
+   175.0
+  ],
+  "height_tried": [
+   {
+    "height_cm": 55.0,
+    "ok": false,
+    "why": "[h55] the antagonist's EYES were never verified in the head box: attempt 0: eyes=2 levelness_frac=0.1273 (need 2 eyes and <= 0.08) eye_peak=145.8 bright_frac=1.9974 (need >= 0.85 of the box p98) | att"
+   },
+   {
+    "eye_offset_frac": 0.2999,
+    "eye_offset_px": 126.0,
+    "eyes_found": 2,
+    "frame_max": 244.0,
+    "height_cm": 85.0,
+    "levelness_frac": 0.019523809523809523,
+    "ok": true
+   },
+   {
+    "height_cm": 115.0,
+    "ok": false,
+    "why": "[h115] the antagonist's EYES were never verified in the head box: attempt 0: eyes=2 levelness_frac=0.1953 (need 2 eyes and <= 0.08) eye_peak=247.0 bright_frac=3.5611 (need >= 0.85 of the box p98) | at"
+   },
+   {
+    "height_cm": 145.0,
+    "ok": false,
+    "why": "[h145] the antagonist's EYES were never verified in the head box: attempt 0: eyes=2 levelness_frac=0.1230 (need 2 eyes and <= 0.08) eye_peak=94.9 bright_frac=1.4305 (need >= 0.85 of the box p98) | att"
+   },
+   {
+    "eye_offset_frac": 0.4937,
+    "eye_offset_px": 207.3,
+    "eyes_found": 2,
+    "frame_max": 182.72,
+    "height_cm": 175.0,
+    "levelness_frac": 0.02592857142857143,
+    "ok": true
+   }
+  ],
+  "height_used_cm": 85.0,
+  "why": "yaw = face_azimuth + 180 so the camera looks back ALONG the face direction. The previous constant yaw=90 looked 90 deg away and the settle crop showed a bench, not a face.",
+  "yaw": 180.0
+ },
+ "checkpoint_E": 4.0,
+ "checkpoint_point": "shipped",
+ "clock": {
+  "ok": true,
+  "readback_paused": false,
+  "unpaused": true,
+  "was_paused": true,
+  "why": ""
+ },
+ "clock_advancing": {
+  "advanced": true,
+  "delta": 10.000062108039856,
+  "ok": true,
+  "read": [
+   0.0,
+   2.0000005066394806,
+   4.000001013278961,
+   6.000061005353928,
+   8.000061511993408,
+   10.000062108039856
+  ],
+  "why": "",
+  "witness": "GameplayStatics.get_time_seconds"
+ },
+ "cvars_before": {
+  "r.AntiAliasingMethod": "4",
+  "r.CustomDepthTemporalAAJitter": "1",
+  "r.DefaultFeature.AntiAliasing": "",
+  "r.DefaultFeature.AutoExposure": "1",
+  "r.DefaultFeature.AutoExposure.Method": "0",
+  "r.MSAACount": "2",
+  "r.NGX.DLSS.Enable": "1",
+  "r.NGX.DLSS.Preset": "12",
+  "r.ScreenPercentage.Default": "100",
+  "r.TSR.History.ScreenPercentage": "200",
+  "r.TemporalAA.Upsampling": "1",
+  "r.TemporalAA.Upscaler": "1"
+ },
+ "done": false,
+ "face_azimuth_delta_deg": 0.0,
+ "face_azimuth_derived": -1.4210854715202004e-14,
+ "face_azimuth_target": 0.0,
+ "generated": "2026-10-04 18:44:44",
+ "level": "L_ParkNight",
+ "map_assert": {
+  "pie_world_name": "L_ParkNight"
+ },
+ "mesh": "GN_Grandpa_v43",
+ "mesh_expected": "GN_Grandpa_v43",
+ "mesh_is_v43": true,
+ "mesh_path": "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43",
+ "pie_entry_point": "editor_play_simulate",
+ "points": [],
+ "r_defaultfeature_antialiasing_absent": true,
+ "rel_yaw": -90.00000000000001,
+ "rel_yaw_source": "SkeletalMeshComponent.relative_rotation",
+ "requested_points": "all",
+ "samples_per_point": 26,
+ "schema": "emissive_k_two_point/1",
+ "shipped_package_read": {
+  "control_ok": true,
+  "file_bytes": 21187,
+  "path": "E:\\GNight\\Content\\GN_Character\\GN_Face.uasset",
+  "scalars": {
+   "EyeEmissive": 4.0,
+   "FlickerMax": 1.4500000476837158,
+   "FlickerMin": 0.550000011920929
+  },
+  "tags": {
+   "EyeEmissive": 18897,
+   "FlickerMax": 19568,
+   "FlickerMin": 19189
+  },
+  "value": 4.0,
+  "why": "all three documented values read exactly and are distinct, so the EyeEmissive read is trusted and the one-parameter shift is excluded",
+  "word_at_plus29": {
+   "EyeEmissive": 90,
+   "FlickerMax": 90,
+   "FlickerMin": 90
+  }
+ },
+ "tonemap": {
+  "method": "ETonemappingMethod::Filmic (Engine/Private/Scene.cpp:440)",
+  "not_aces": true,
+  "not_agx": true,
+  "selftest": {
+   "asymptote_8bit": 259.432516179402,
+   "control": "filmic(0.18)",
+   "expected": 0.18,
+   "got": 0.18,
+   "note": "the curve's ceiling is 259.4/255, so L must reach 10.14 before an 8-bit write reads 255 -- 'clipped_px' at coreMax 251 is NOT this curve clipping",
+   "pass": true
+  }
+ },
+ "why_not_inherited": "The prior lane's K = 0.894627 is luma255_inverse(observed_crest)/(EyeEmissive*FlickerMax): a single-point inversion with zero degrees of freedom, so it reproduces whatever crest it was built from by construction and can never contradict the observation. It is NOT used here except as the planted value inside the offline self-test's synthetic control."
+}

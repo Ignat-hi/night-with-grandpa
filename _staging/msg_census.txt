@@ -1,0 +1,73 @@
+Census the Home/Tower lighting instead of guessing at it - and the intensity was the wrong lever
+
+Follows 84d3f49, which measured Home and Tower judgeable frames at mean luminance 139-150
+against Factory's 20-39 and Park's 9-30, and named a target. This is the measurement of the
+cause. Read-only: nothing was changed.
+
+  _staging/census_lights.py -> _staging/light_census.json, all four levels
+
+WHAT IT FOUND
+
+  Home    10 lights  8 point: 300, 200, 180, 150, 140, 120, 90, 70
+  Tower   12 lights  8 point 400..120, 2 spot 1200 and 900
+  Factory 20 lights  7 point @ 7000, 4 point @ 900, 2 spot @ 900
+
+THE FINDING IS THE OPPOSITE OF "HOME IS OVER-LIT"
+
+Factory's lights are 20-100x STRONGER in absolute intensity than Home's - 7000 against 70-300
+- and Factory renders FOUR TIMES DARKER. So this is not an intensity problem in the sense that
+"turn the lights down" describes, and reaching for an intensity slider would have been the wrong
+first move.
+
+1. HUE VARIETY IS THE DIFFERENCE. Factory carries two distinct fixture colours, a saturated red
+   255/20/13 and an amber 255/158/64, and its result has colour contrast. EVERY interior fixture
+   in Home and in Tower is 255/133/46 - not "mostly", not "approximately": the same saturated
+   amber on all eight point lights in Home and on all eight points plus both spots in Tower. A
+   room lit only by one hue at that saturation has no colour left anywhere, which is exactly what
+   the renders show.
+
+2. 255/133/46 IS NOT A LIGHT COLOUR, IT IS A COLOUR CHOICE. That is a strong orange, roughly
+   2500 K pushed much further. A warm incandescent interior should sit nearer 255/200/150. That
+   is why the image reads as one wash rather than as a lit room with warm bulbs in it.
+
+3. THERE IS NO POST-PROCESSING ANYWHERE. All four levels have exactly one PostProcessVolume_0,
+   unbound=True, with ZERO overrides enabled. So no level is doing anything about exposure,
+   contrast, saturation, vignette or white balance - the exact levers that turn "bright" into
+   "night". An unbound volume with no overrides is the same as no volume, and it is the cheapest
+   possible place to make this game look like a night game.
+
+That third point is the real finding. Scaling Home's 300 down to 150 would halve the amber wash
+and leave the same single hue, the same filled shadows and the same absence of contrast. The
+COLOUR and the POST-PROCESS carry this; the intensity numbers are downstream.
+
+THE FIX, IN THAT ORDER
+
+  1. Desaturate the interior fixture colour: 255/133/46 -> roughly 255/200/150. Restores hue
+     separation between lit and unlit surfaces without dimming anything. Single biggest lever.
+  2. Enable real post-process overrides on the existing unbound PostProcessVolume_0 in both
+     levels: exposure compensation down, vignette up, deliberate contrast/saturation. This is
+     where "night" comes from and it is currently unwired in ALL FOUR levels.
+  3. Only then trim interior point/spot intensity, if a re-capture still needs it.
+
+NOT CLAIMED, AND THE MEASUREMENT THAT CLOSES IT
+
+frac_clipped is 0.17-1.40 %, so these are NOT clipped - the scene is genuinely bright and
+low-contrast - and exposure_settled: True proves auto-exposure has converged, so LOWERING AUTO-
+EXPOSURE IS NOT THE FIX and would flatten the scene without darkening it.
+
+UNVERIFIED until a re-capture moves the number. The gate is the same per-frame mean luminance,
+with Home and Tower judgeable frames at ~20-40 rather than ~140. A change that only makes the
+images look moodier without moving that figure has not worked.
+
+TWO INSTRUMENTATION NOTES
+
+  * The first census pass returned STRUCTURE WITH NO MEASUREMENTS - light counts came back
+    (Home 10, Tower 12, Factory 20, Park 13) and every intensity read I=n/a and every colour
+    rgb=?. Cause: AGENTS 2.5 contract #4, light properties live on the COMPONENT not the actor,
+    and my try/except swallowed it into a plausible-looking table. A census with no measurements
+    in it is worse than no census, because it reads as a result.
+  * get_actor_location() returns a Vector that is NOT iterable in 5.8 Python and killed the
+    script before it printed anything; .x/.y/.z is required.
+
+No level, material, source or asset changed by this commit.
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

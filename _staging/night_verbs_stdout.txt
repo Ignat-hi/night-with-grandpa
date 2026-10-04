@@ -1,0 +1,3 @@
+=== L_ParkNight ===
+  log : E:\GNight\_staging\pie_L_ParkNight_192910.log
+  EDITOR DID NOT COME UP

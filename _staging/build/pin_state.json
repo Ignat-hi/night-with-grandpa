@@ -1,0 +1,213 @@
+{
+ "started_utc": "2026-10-04T14:47:29Z",
+ "material": "/Game/GN_Character/GN_Face.GN_Face",
+ "mode": "READ-ONLY",
+ "errors": [],
+ "nodes": {
+  "MaterialExpressionMultiply_0": {
+   "class": "MaterialExpressionMultiply",
+   "n_pins": 2,
+   "const_a": 0.0,
+   "const_b": 1.3819999694824219,
+   "n_connected": 2,
+   "feeds": [
+    "MaterialExpressionTime",
+    "NoneType"
+   ],
+   "n_non_null": 1,
+   "null_slots": [
+    1
+   ],
+   "const_a_LIVE": false,
+   "const_b_LIVE": true
+  },
+  "MaterialExpressionMultiply_1": {
+   "class": "MaterialExpressionMultiply",
+   "n_pins": 2,
+   "const_a": 0.0,
+   "const_b": 0.41999998688697815,
+   "n_connected": 2,
+   "feeds": [
+    "MaterialExpressionSine",
+    "NoneType"
+   ],
+   "n_non_null": 1,
+   "null_slots": [
+    1
+   ],
+   "const_a_LIVE": false,
+   "const_b_LIVE": true
+  },
+  "MaterialExpressionAdd_0": {
+   "class": "MaterialExpressionAdd",
+   "n_pins": 2,
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "n_connected": 2,
+   "feeds": [
+    "MaterialExpressionMultiply",
+    "NoneType"
+   ],
+   "n_non_null": 1,
+   "null_slots": [
+    1
+   ],
+   "const_a_LIVE": false,
+   "const_b_LIVE": true
+  },
+  "MaterialExpressionMultiply_2": {
+   "class": "MaterialExpressionMultiply",
+   "n_pins": 2,
+   "const_a": 0.0,
+   "const_b": 45.869998931884766,
+   "n_connected": 2,
+   "feeds": [
+    "MaterialExpressionTime",
+    "NoneType"
+   ],
+   "n_non_null": 1,
+   "null_slots": [
+    1
+   ],
+   "const_a_LIVE": false,
+   "const_b_LIVE": true
+  },
+  "MaterialExpressionMultiply_3": {
+   "class": "MaterialExpressionMultiply",
+   "n_pins": 2,
+   "const_a": 0.0,
+   "const_b": 0.029999999329447746,
+   "n_connected": 2,
+   "feeds": [
+    "MaterialExpressionSine",
+    "NoneType"
+   ],
+   "n_non_null": 1,
+   "null_slots": [
+    1
+   ],
+   "const_a_LIVE": false,
+   "const_b_LIVE": true
+  },
+  "MaterialExpressionAdd_1": {
+   "class": "MaterialExpressionAdd",
+   "n_pins": 2,
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "n_connected": 2,
+   "feeds": [
+    "MaterialExpressionAdd",
+    "MaterialExpressionMultiply"
+   ],
+   "n_non_null": 2,
+   "null_slots": [],
+   "const_a_LIVE": false,
+   "const_b_LIVE": false
+  },
+  "MaterialExpressionClamp_0": {
+   "class": "MaterialExpressionClamp",
+   "n_pins": 3,
+   "const_a": null,
+   "const_b": null,
+   "n_connected": 3,
+   "feeds": [
+    "MaterialExpressionAdd",
+    "MaterialExpressionScalarParameter",
+    "MaterialExpressionScalarParameter"
+   ],
+   "n_non_null": 3,
+   "null_slots": [],
+   "const_a_LIVE": false,
+   "const_b_LIVE": false
+  },
+  "MaterialExpressionMultiply_4": {
+   "class": "MaterialExpressionMultiply",
+   "n_pins": 2,
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "n_connected": 2,
+   "feeds": [
+    "MaterialExpressionTextureSample",
+    "MaterialExpressionScalarParameter"
+   ],
+   "n_non_null": 2,
+   "null_slots": [],
+   "const_a_LIVE": false,
+   "const_b_LIVE": false
+  },
+  "MaterialExpressionMultiply_5": {
+   "class": "MaterialExpressionMultiply",
+   "n_pins": 2,
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "n_connected": 2,
+   "feeds": [
+    "MaterialExpressionMultiply",
+    "MaterialExpressionClamp"
+   ],
+   "n_non_null": 2,
+   "null_slots": [],
+   "const_a_LIVE": false,
+   "const_b_LIVE": false
+  },
+  "MaterialExpressionLinearInterpolate_0": {
+   "class": "MaterialExpressionLinearInterpolate",
+   "n_pins": 3,
+   "const_a": 0.0,
+   "const_b": 1.0,
+   "n_connected": 3,
+   "feeds": [
+    "MaterialExpressionConstant",
+    "MaterialExpressionConstant",
+    "MaterialExpressionTextureSample"
+   ],
+   "n_non_null": 3,
+   "null_slots": [],
+   "const_a_LIVE": false,
+   "const_b_LIVE": false
+  }
+ },
+ "transcript": [
+  "GN_Face: 21 expressions",
+  "MaterialExpressionMultiply_0       MaterialExpressionMultiply             pins=2 arr=2 NONNULL=1 feeds=['MaterialExpressionTime', 'NoneType'] constA_LIVE=False constB_LIVE=True a=0.0 b=1.3819999694824219",
+  "MaterialExpressionMultiply_1       MaterialExpressionMultiply             pins=2 arr=2 NONNULL=1 feeds=['MaterialExpressionSine', 'NoneType'] constA_LIVE=False constB_LIVE=True a=0.0 b=0.41999998688697815",
+  "MaterialExpressionAdd_0            MaterialExpressionAdd                  pins=2 arr=2 NONNULL=1 feeds=['MaterialExpressionMultiply', 'NoneType'] constA_LIVE=False constB_LIVE=True a=0.0 b=1.0",
+  "MaterialExpressionMultiply_2       MaterialExpressionMultiply             pins=2 arr=2 NONNULL=1 feeds=['MaterialExpressionTime', 'NoneType'] constA_LIVE=False constB_LIVE=True a=0.0 b=45.869998931884766",
+  "MaterialExpressionMultiply_3       MaterialExpressionMultiply             pins=2 arr=2 NONNULL=1 feeds=['MaterialExpressionSine', 'NoneType'] constA_LIVE=False constB_LIVE=True a=0.0 b=0.029999999329447746",
+  "MaterialExpressionAdd_1            MaterialExpressionAdd                  pins=2 arr=2 NONNULL=2 feeds=['MaterialExpressionAdd', 'MaterialExpressionMultiply'] constA_LIVE=False constB_LIVE=False a=0.0 b=1.0",
+  "MaterialExpressionClamp_0          MaterialExpressionClamp                pins=3 arr=3 NONNULL=3 feeds=['MaterialExpressionAdd', 'MaterialExpressionScalarParameter', 'MaterialExpressionScalarParameter'] constA_LIVE=False constB_LIVE=False a=None b=None",
+  "MaterialExpressionMultiply_4       MaterialExpressionMultiply             pins=2 arr=2 NONNULL=2 feeds=['MaterialExpressionTextureSample', 'MaterialExpressionScalarParameter'] constA_LIVE=False constB_LIVE=False a=0.0 b=1.0",
+  "MaterialExpressionMultiply_5       MaterialExpressionMultiply             pins=2 arr=2 NONNULL=2 feeds=['MaterialExpressionMultiply', 'MaterialExpressionClamp'] constA_LIVE=False constB_LIVE=False a=0.0 b=1.0",
+  "MaterialExpressionLinearInterpolate_0 MaterialExpressionLinearInterpolate    pins=3 arr=3 NONNULL=3 feeds=['MaterialExpressionConstant', 'MaterialExpressionConstant', 'MaterialExpressionTextureSample'] constA_LIVE=False constB_LIVE=False a=0.0 b=1.0",
+  "",
+  "-- SUMMARY --",
+  "   LIVE amplitude MaterialExpressionMultiply_1       = 0.41999998688697815   <-- sets the crest",
+  "   LIVE amplitude MaterialExpressionMultiply_3       = 0.029999999329447746   <-- sets the crest",
+  "   DEAD ConstB   MaterialExpressionAdd_1            = 1.0  (its pin is wired; the constant is never read)",
+  "   DEAD ConstB   MaterialExpressionLinearInterpolate_0 = 1.0  (its pin is wired; the constant is never read)",
+  "   DEAD ConstB   MaterialExpressionMultiply_4       = 1.0  (its pin is wired; the constant is never read)",
+  "   DEAD ConstB   MaterialExpressionMultiply_5       = 1.0  (its pin is wired; the constant is never read)",
+  "",
+  "crest  = 1.0 + sum([0.42, 0.03]) = 1.4500",
+  "trough = 1.0 - sum([0.42, 0.03]) = 0.5500",
+  "clamp window [FlickerMin, FlickerMax] = [0.550000011920929, 1.4500000476837158]",
+  "=> clamp is INERT (never clips): True"
+ ],
+ "live_amplitudes": [
+  0.41999998688697815,
+  0.029999999329447746
+ ],
+ "live_offsets": [
+  1.0
+ ],
+ "dead_constb_nodes": [
+  "MaterialExpressionAdd_1",
+  "MaterialExpressionLinearInterpolate_0",
+  "MaterialExpressionMultiply_4",
+  "MaterialExpressionMultiply_5"
+ ],
+ "crest_from_connectivity": 1.45,
+ "trough_from_connectivity": 0.55,
+ "done": true,
+ "exit": 0
+}

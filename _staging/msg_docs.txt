@@ -1,0 +1,58 @@
+Truth pass: the suite is green in both populations, and four defects closed
+
+Updates AGENTS.md to the state this session measured, so the numbers in the
+file are not inherited. Every figure below was counted from a log produced by
+the final build in this session.
+
+TEST COUNTS (were: "161 found / 156 Success / 5 Fail" in six places)
+  -nullrhi   166 found / 166 Success / 0 Fail  _staging\testrun_final_nullrhi.log
+  RHI up     172 found / 172 Success / 0 Fail  _staging\testrun_render3.log
+Same build, each counted from its own Test Completed lines. The 6-test delta is
+the render tests, which under -nullrhi are not skipped but NEVER LISTED, so
+they cannot appear in any count. Never pair a count from one run with a delta
+from another.
+
+NEW TRAP 8 - "A test that asserts the opposite of its own author's stated
+design." Four instances were found in one session, and in every case the
+contradiction was written into the comment DIRECTLY ABOVE the assertion:
+
+  - GameplayFactory InsideTheBeamIsAlwaysLethal asserted TestFalse(StandOff <
+    Lethal) while its comment said "CHARACTERISATION, and it is TRUE at the
+    shipped values";
+  - GameplayTower asserted 340 > 400 && 340 < 420 - unsatisfiable for any
+    input, and the research note had already written "340 > 400? No:";
+  - GNLoadingScreen asserted the light pool is not a significant cluster while
+    its note claimed it was "below the significance threshold" - it is a
+    156,432 px gradient against a 461 px threshold;
+  - GameplayPark asserted sprint <= 10 % of the night, a fraction no document
+    specifies, and GDD.md:57's own "20 s of 360" is stale against the code's
+    46 s.
+
+Rule added: read the comment above an assertion before changing the code to
+satisfy it. Five of the six tests fixed this session were fixed by READING,
+and only one was a product change that should have been made first.
+
+ANIMATION row now records the thrash as FIXED (2018c69), with the revert
+receipt - 159/7 on the shipped token, 161/5 on the fix, exactly two tests
+flipping. Reverting a token is the only proof a regression test is load-bearing.
+
+LEVELS row: L_HomeDawn is 147,135 B, and the new Home spine row states the
+measured geometry - the flight is inside SM_Home_Floor (160 verts, 30
+distinct Z heights, 40.9 deg, inside the 44 deg agent_max_slope), all 8 spec
+zones are authored, the H2 corridor is 593 wall verts, TP_Stairwell now
+exists, and the corridor reverb zone was never missing - it is HZ_H2_Corridor.
+
+SETTINGS row: the soft-lock is fixed (UScrollBox, Back reachable), with the
+scrollbar still visually unverified because FWidgetRenderer returns a
+byte-identical capture either way.
+
+RENDER GATE section: both render failures closed (b57cef6), and the accent-bar
+one is now the argument FOR the whole section - the bar was drawn correctly
+the whole time at x=77 and the test was probing a hardcoded column 58 derived
+from a padding value. A test that pins a layout constant is a test that will
+point at nothing.
+
+Next-step 4 (fix the anim thrash) marked DONE; next-step 5's sprint figure
+corrected 5.6 % -> 12.8 %, since that predated CHASE_2 being given a duration.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

@@ -1,0 +1,63 @@
+Fix the white cloak, and retract the eye-mask diagnosis it was bundled with
+
+A visual audit of 289 renders found Grandpa's hood rendering PALE WHITE while the
+material's base colour is genuinely near-black. Two audits were run on it. One half
+was right and is fixed here; the other half was WRONG and is retracted, and the
+retraction is the more useful half of this commit.
+
+THE BUG, AND THE FIX, PROVEN WITH A CONTROL
+
+_staging/tex/T_GNCloth_ORM.png measured pixel-for-pixel as RGB(255,0,155) across
+2048x2048 with only 24 distinct colours. UE's ORM convention is R=AO, G=Roughness,
+B=Metallic, so that is AO 1.0, ROUGHNESS 0.0, METALLIC ~0.6 - a near-mirror. The
+cloak was rendering white because it was reflecting the environment, not because
+its colour was wrong. Three earlier observations had already cleared the base
+colour, so this was the last unexcluded cause.
+
+Replacement authored and verified BEFORE import: mean RGB (255,217,0) = AO 1.00,
+roughness 0.85, metallic 0.00, with mild roughness variation so it is not one
+dead-flat specular lobe. Cloth is a dielectric; any non-zero blue is the bug.
+
+The first proof attempt tried to export the re-imported texture back out and read
+its pixels. It produced NO FILE AND NO ERROR - the silent no-op this project keeps
+meeting - so that result was discarded rather than reported. Replaced with a
+positive control: the old placeholder and the new ORM were imported side by side
+under scratch names through the same importer.
+
+    control OLD placeholder -> 3 004 549 B
+    control NEW corrected  -> 3 409 991 B
+    live asset after re-import -> 3 410 114 B
+    VERDICT PASS, delta +405 442 B
+
+The live asset sits 123 B from the new control, which is the length difference of
+the longer asset name. Both scratch assets were deleted and Content\GN_Character
+verified to hold zero leftovers. No .umap was opened or saved.
+
+THE RETRACTION, which is the point
+
+The companion audit claimed the eye mask was broken because antag_eye_mask_4k.uasset
+is 31,375 B against antag_face_4k's 12,448,667 B - "397x too small to hold a 4K mip
+chain", so the ovals "mip-collapse to nothing".
+
+The peer was wrong. antag_face_4k is a DETAILED face texture and is expected to
+compress badly; the eye mask is 99.5% PURE BLACK, which is the cheapest data there
+is. Measured on the source: the bright region is 1352 x 148 px - 31% of the image
+width - and survives minification to mip 9 (8x8, eyeball 2.6 px). Only mip 11 goes
+sub-pixel. A re-import produced 31,488 B, i.e. unchanged, which is exactly what a
+correct import of a near-black image SHOULD produce.
+
+So the 31 KB is evidence the import was FINE, and both halves of the diagnosis are
+withdrawn. This is the project's own recurring failure mode - a measurement against
+the wrong peer - and it is now written up as a retraction in the audit itself rather
+than quietly edited away.
+
+WHAT THAT LEAVES OPEN, stated plainly: not the import. Whether GN_Face's emissive
+chain evaluates at runtime is still unproven. The "pixel-verified glowing eyes"
+claim REMAINS unsupported by anything openable - the cited artefact is a failed
+Blender render with an area-light gizmo, the flicker series is not on disk, and
+eyes_gate_retry.json reports bytes_b64: 0 in all 11 captures with its own verdict
+"MATERIAL DID NOT TAKE". The project has already retracted that claim three times;
+this retraction does not re-open it.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D. No source file changed, so the
+177/177 and 183/183 suite receipts stand.

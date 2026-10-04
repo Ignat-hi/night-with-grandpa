@@ -1,0 +1,919 @@
+{
+ "started_utc": "2026-10-03T22:06:17Z",
+ "level": "L_ParkNight",
+ "n_samples_requested": 30,
+ "authored_period_s": 4.5464,
+ "c1_band": [
+  0.15,
+  0.45
+ ],
+ "c4_max": 1.5,
+ "lighting": "PARK-LIT -- the shipping condition. E3's 'faint sodium rim light' was NOT applied: EditorLevelLibrary is absent in the PIE game world on this build.",
+ "statistic_choice": "E4's statistic UNCHANGED on a ONE-EYE CORE patch; the band was not widened. The pair patch and a bright-pixel statistic are reported for comparison and are explicitly not-in-E4.",
+ "samples": [
+  {
+   "i": 0,
+   "t_rel_s": 37.83,
+   "capture_s": 0.343,
+   "world_time_s": 31.5128,
+   "real_time_s": 33.144,
+   "mean_255": 1.4635,
+   "max_255": 4.043,
+   "min_255": 0.114,
+   "clipped_px": 0,
+   "pair_mean_255": 10.9038,
+   "pair_max_255": 139.219,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 108.3234
+  },
+  {
+   "i": 1,
+   "t_rel_s": 38.881,
+   "capture_s": 0.342,
+   "world_time_s": 32.2461,
+   "real_time_s": 34.6237,
+   "mean_255": 36.178,
+   "max_255": 145.034,
+   "min_255": 0.0,
+   "clipped_px": 0,
+   "pair_mean_255": 8.1121,
+   "pair_max_255": 152.806,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 125.1494
+  },
+  {
+   "i": 2,
+   "t_rel_s": 39.927,
+   "capture_s": 0.343,
+   "world_time_s": 32.9795,
+   "real_time_s": 35.6744,
+   "mean_255": 1.3191,
+   "max_255": 3.228,
+   "min_255": 0.0,
+   "clipped_px": 0,
+   "pair_mean_255": 12.1534,
+   "pair_max_255": 142.621,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 109.807
+  },
+  {
+   "i": 3,
+   "t_rel_s": 40.973,
+   "capture_s": 0.343,
+   "world_time_s": 33.713,
+   "real_time_s": 36.7205,
+   "mean_255": 1.0541,
+   "max_255": 3.228,
+   "min_255": 0.0,
+   "clipped_px": 0,
+   "pair_mean_255": 1.7179,
+   "pair_max_255": 117.806,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 95.8965
+  },
+  {
+   "i": 4,
+   "t_rel_s": 41.995,
+   "capture_s": 0.343,
+   "world_time_s": 34.4463,
+   "real_time_s": 37.7662,
+   "mean_255": 49.5532,
+   "max_255": 151.507,
+   "min_255": 0.228,
+   "clipped_px": 0,
+   "pair_mean_255": 16.4444,
+   "pair_max_255": 148.806,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 126.0212
+  },
+  {
+   "i": 5,
+   "t_rel_s": 43.035,
+   "capture_s": 0.343,
+   "world_time_s": 35.1796,
+   "real_time_s": 38.7887,
+   "mean_255": 50.1189,
+   "max_255": 149.806,
+   "min_255": 0.114,
+   "clipped_px": 0,
+   "pair_mean_255": 10.2261,
+   "pair_max_255": 146.849,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 125.9844
+  },
+  {
+   "i": 6,
+   "t_rel_s": 44.084,
+   "capture_s": 0.342,
+   "world_time_s": 35.913,
+   "real_time_s": 39.8288,
+   "mean_255": 1.2928,
+   "max_255": 3.228,
+   "min_255": 0.0,
+   "clipped_px": 0,
+   "pair_mean_255": 12.3329,
+   "pair_max_255": 141.92,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 109.7197
+  },
+  {
+   "i": 7,
+   "t_rel_s": 45.137,
+   "capture_s": 0.343,
+   "world_time_s": 36.6463,
+   "real_time_s": 40.8774,
+   "mean_255": 1.265,
+   "max_255": 3.929,
+   "min_255": 0.0,
+   "clipped_px": 0,
+   "pair_mean_255": 2.3199,
+   "pair_max_255": 111.176,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 91.2613
+  },
+  {
+   "i": 8,
+   "t_rel_s": 46.156,
+   "capture_s": 0.343,
+   "world_time_s": 37.3796,
+   "real_time_s": 41.9305,
+   "mean_255": 49.4137,
+   "max_255": 149.92,
+   "min_255": 1.043,
+   "clipped_px": 0,
+   "pair_mean_255": 16.5715,
+   "pair_max_255": 148.219,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 126.2409
+  },
+  {
+   "i": 9,
+   "t_rel_s": 47.198,
+   "capture_s": 0.343,
+   "world_time_s": 38.113,
+   "real_time_s": 42.9496,
+   "mean_255": 53.6201,
+   "max_255": 150.436,
+   "min_255": 0.0,
+   "clipped_px": 0,
+   "pair_mean_255": 13.1878,
+   "pair_max_255": 149.849,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 125.6536
+  },
+  {
+   "i": 10,
+   "t_rel_s": 48.227,
+   "capture_s": 0.343,
+   "world_time_s": 38.8464,
+   "real_time_s": 43.9923,
+   "mean_255": 1.4542,
+   "max_255": 4.929,
+   "min_255": 0.0,
+   "clipped_px": 0,
+   "pair_mean_255": 12.6192,
+   "pair_max_255": 140.621,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 110.466
+  },
+  {
+   "i": 11,
+   "t_rel_s": 49.283,
+   "capture_s": 0.342,
+   "world_time_s": 39.5798,
+   "real_time_s": 45.0199,
+   "mean_255": 1.3385,
+   "max_255": 4.929,
+   "min_255": 0.114,
+   "clipped_px": 0,
+   "pair_mean_255": 2.5849,
+   "pair_max_255": 129.578,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 103.4723
+  },
+  {
+   "i": 12,
+   "t_rel_s": 50.302,
+   "capture_s": 0.341,
+   "world_time_s": 40.3131,
+   "real_time_s": 46.0759,
+   "mean_255": 49.6375,
+   "max_255": 150.92,
+   "min_255": 0.342,
+   "clipped_px": 0,
+   "pair_mean_255": 16.7676,
+   "pair_max_255": 152.034,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 126.3473
+  },
+  {
+   "i": 13,
+   "t_rel_s": 51.337,
+   "capture_s": 0.343,
+   "world_time_s": 41.0464,
+   "real_time_s": 47.0952,
+   "mean_255": 52.9598,
+   "max_255": 153.034,
+   "min_255": 0.228,
+   "clipped_px": 0,
+   "pair_mean_255": 15.2536,
+   "pair_max_255": 145.849,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 125.395
+  },
+  {
+   "i": 14,
+   "t_rel_s": 52.376,
+   "capture_s": 0.343,
+   "world_time_s": 41.7798,
+   "real_time_s": 48.13,
+   "mean_255": 1.2117,
+   "max_255": 5.043,
+   "min_255": 0.0,
+   "clipped_px": 0,
+   "pair_mean_255": 12.8423,
+   "pair_max_255": 140.692,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 110.9692
+  },
+  {
+   "i": 15,
+   "t_rel_s": 53.435,
+   "capture_s": 0.342,
+   "world_time_s": 42.5131,
+   "real_time_s": 49.169,
+   "mean_255": 1.1554,
+   "max_255": 3.228,
+   "min_255": 0.114,
+   "clipped_px": 0,
+   "pair_mean_255": 2.6135,
+   "pair_max_255": 120.763,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 100.6731
+  },
+  {
+   "i": 16,
+   "t_rel_s": 54.445,
+   "capture_s": 0.343,
+   "world_time_s": 43.2464,
+   "real_time_s": 50.2279,
+   "mean_255": 49.5176,
+   "max_255": 149.92,
+   "min_255": 1.043,
+   "clipped_px": 0,
+   "pair_mean_255": 16.6146,
+   "pair_max_255": 148.219,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 126.2567
+  },
+  {
+   "i": 17,
+   "t_rel_s": 55.472,
+   "capture_s": 0.342,
+   "world_time_s": 43.9798,
+   "real_time_s": 51.239,
+   "mean_255": 50.4889,
+   "max_255": 151.735,
+   "min_255": 0.342,
+   "clipped_px": 0,
+   "pair_mean_255": 16.6908,
+   "pair_max_255": 148.735,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 126.8268
+  },
+  {
+   "i": 18,
+   "t_rel_s": 56.517,
+   "capture_s": 0.342,
+   "world_time_s": 44.7131,
+   "real_time_s": 52.2651,
+   "mean_255": 1.4257,
+   "max_255": 7.157,
+   "min_255": 0.0,
+   "clipped_px": 0,
+   "pair_mean_255": 13.1249,
+   "pair_max_255": 140.92,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 110.1901
+  },
+  {
+   "i": 19,
+   "t_rel_s": 57.575,
+   "capture_s": 0.344,
+   "world_time_s": 45.4464,
+   "real_time_s": 53.3099,
+   "mean_255": 1.5678,
+   "max_255": 4.929,
+   "min_255": 0.701,
+   "clipped_px": 0,
+   "pair_mean_255": 2.7537,
+   "pair_max_255": 115.92,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 94.9325
+  },
+  {
+   "i": 20,
+   "t_rel_s": 58.592,
+   "capture_s": 0.344,
+   "world_time_s": 46.1798,
+   "real_time_s": 54.3683,
+   "mean_255": 49.6637,
+   "max_255": 150.92,
+   "min_255": 0.114,
+   "clipped_px": 0,
+   "pair_mean_255": 16.7227,
+   "pair_max_255": 147.806,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 126.0119
+  },
+  {
+   "i": 21,
+   "t_rel_s": 59.639,
+   "capture_s": 0.343,
+   "world_time_s": 46.9131,
+   "real_time_s": 55.3858,
+   "mean_255": 49.3558,
+   "max_255": 147.92,
+   "min_255": 1.043,
+   "clipped_px": 0,
+   "pair_mean_255": 17.0224,
+   "pair_max_255": 147.806,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 126.1482
+  },
+  {
+   "i": 22,
+   "t_rel_s": 60.674,
+   "capture_s": 0.343,
+   "world_time_s": 47.6464,
+   "real_time_s": 56.432,
+   "mean_255": 1.359,
+   "max_255": 6.157,
+   "min_255": 0.0,
+   "clipped_px": 0,
+   "pair_mean_255": 13.0008,
+   "pair_max_255": 142.963,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 110.4902
+  },
+  {
+   "i": 23,
+   "t_rel_s": 61.726,
+   "capture_s": 0.342,
+   "world_time_s": 48.3798,
+   "real_time_s": 57.4671,
+   "mean_255": 0.9309,
+   "max_255": 2.114,
+   "min_255": 0.114,
+   "clipped_px": 0,
+   "pair_mean_255": 2.4526,
+   "pair_max_255": 116.518,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 96.0924
+  },
+  {
+   "i": 24,
+   "t_rel_s": 62.744,
+   "capture_s": 0.343,
+   "world_time_s": 49.1131,
+   "real_time_s": 58.5191,
+   "mean_255": 49.443,
+   "max_255": 149.92,
+   "min_255": 1.043,
+   "clipped_px": 0,
+   "pair_mean_255": 16.5294,
+   "pair_max_255": 148.105,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 126.2628
+  },
+  {
+   "i": 25,
+   "t_rel_s": 63.777,
+   "capture_s": 0.343,
+   "world_time_s": 49.8464,
+   "real_time_s": 59.5379,
+   "mean_255": 48.7201,
+   "max_255": 151.806,
+   "min_255": 1.271,
+   "clipped_px": 0,
+   "pair_mean_255": 16.7599,
+   "pair_max_255": 146.735,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 125.7265
+  },
+  {
+   "i": 26,
+   "t_rel_s": 64.818,
+   "capture_s": 0.372,
+   "world_time_s": 50.5798,
+   "real_time_s": 60.5708,
+   "mean_255": 1.0947,
+   "max_255": 4.929,
+   "min_255": 0.0,
+   "clipped_px": 0,
+   "pair_mean_255": 12.7912,
+   "pair_max_255": 141.735,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 109.3892
+  },
+  {
+   "i": 27,
+   "t_rel_s": 65.901,
+   "capture_s": 0.343,
+   "world_time_s": 51.3131,
+   "real_time_s": 61.6116,
+   "mean_255": 1.0347,
+   "max_255": 2.228,
+   "min_255": 0.114,
+   "clipped_px": 0,
+   "pair_mean_255": 2.5422,
+   "pair_max_255": 117.105,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 96.4257
+  },
+  {
+   "i": 28,
+   "t_rel_s": 66.911,
+   "capture_s": 0.343,
+   "world_time_s": 52.0464,
+   "real_time_s": 62.6942,
+   "mean_255": 49.5737,
+   "max_255": 151.92,
+   "min_255": 0.228,
+   "clipped_px": 0,
+   "pair_mean_255": 16.8048,
+   "pair_max_255": 149.034,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 126.1056
+  },
+  {
+   "i": 29,
+   "t_rel_s": 67.944,
+   "capture_s": 0.343,
+   "world_time_s": 52.7798,
+   "real_time_s": 63.704,
+   "mean_255": 48.789,
+   "max_255": 149.692,
+   "min_255": 1.271,
+   "clipped_px": 0,
+   "pair_mean_255": 16.99,
+   "pair_max_255": 146.148,
+   "pair_min_255": 0.0,
+   "hot_mean_255": 125.9244
+  }
+ ],
+ "warnings": [
+  "exposure did not converge to 3 consecutive captures inside 0.15/255"
+ ],
+ "failures": [],
+ "keep_python_script_alive": "EditorPythonScripting",
+ "phase_tag": "lowE5",
+ "material": {
+  "material": "/Game/GN_Character/GN_Face",
+  "loader": "unreal.load_asset",
+  "material_class": "Material",
+  "material_path": "/Game/GN_Character/GN_Face.GN_Face",
+  "is_instance": "UNVERIFIED (AttributeError: type object 'MaterialEditingLibrary' has no attribute 'is_material_instance')",
+  "instance_parent": null,
+  "n_expressions": 21,
+  "n_time_nodes": 2,
+  "time_nodes": [
+   {
+    "override_period": false,
+    "period": 0.0,
+    "bIgnorePause": false,
+    "bIgnoreGlobalTimeDilation": "UNVERIFIED"
+   },
+   {
+    "override_period": false,
+    "period": 0.0,
+    "bIgnorePause": false,
+    "bIgnoreGlobalTimeDilation": "UNVERIFIED"
+   }
+  ],
+  "constants_sample": [
+   {
+    "class": "MaterialExpressionMultiply",
+    "prop": "const_b",
+    "value": 1.3819999694824219
+   },
+   {
+    "class": "MaterialExpressionMultiply",
+    "prop": "const_b",
+    "value": 0.41999998688697815
+   },
+   {
+    "class": "MaterialExpressionAdd",
+    "prop": "const_b",
+    "value": 1.0
+   },
+   {
+    "class": "MaterialExpressionMultiply",
+    "prop": "const_b",
+    "value": 45.869998931884766
+   },
+   {
+    "class": "MaterialExpressionMultiply",
+    "prop": "const_b",
+    "value": 0.029999999329447746
+   },
+   {
+    "class": "MaterialExpressionAdd",
+    "prop": "const_b",
+    "value": 1.0
+   },
+   {
+    "class": "MaterialExpressionScalarParameter",
+    "prop": "default_value",
+    "value": 0.800000011920929
+   },
+   {
+    "class": "MaterialExpressionMultiply",
+    "prop": "const_b",
+    "value": 1.0
+   },
+   {
+    "class": "MaterialExpressionMultiply",
+    "prop": "const_b",
+    "value": 1.0
+   },
+   {
+    "class": "MaterialExpressionLinearInterpolate",
+    "prop": "const_b",
+    "value": 1.0
+   },
+   {
+    "class": "MaterialExpressionScalarParameter",
+    "prop": "default_value",
+    "value": 0.550000011920929
+   },
+   {
+    "class": "MaterialExpressionScalarParameter",
+    "prop": "default_value",
+    "value": 1.4500000476837158
+   }
+  ],
+  "breath_candidates": [
+   {
+    "class": "MaterialExpressionMultiply",
+    "prop": "const_b",
+    "value": 1.3819999694824219
+   },
+   {
+    "class": "MaterialExpressionAdd",
+    "prop": "const_b",
+    "value": 1.0
+   },
+   {
+    "class": "MaterialExpressionAdd",
+    "prop": "const_b",
+    "value": 1.0
+   },
+   {
+    "class": "MaterialExpressionMultiply",
+    "prop": "const_b",
+    "value": 1.0
+   },
+   {
+    "class": "MaterialExpressionMultiply",
+    "prop": "const_b",
+    "value": 1.0
+   },
+   {
+    "class": "MaterialExpressionLinearInterpolate",
+    "prop": "const_b",
+    "value": 1.0
+   },
+   {
+    "class": "MaterialExpressionScalarParameter",
+    "prop": "default_value",
+    "value": 1.4500000476837158
+   }
+  ],
+  "micro_candidates": [
+   {
+    "class": "MaterialExpressionMultiply",
+    "prop": "const_b",
+    "value": 45.869998931884766
+   }
+  ],
+  "breath_rad_s": 1.382,
+  "period_s_derived": 4.5464,
+  "period_source": "cold-read from GN_Face at run time"
+ },
+ "elapsed_s": 68.98,
+ "transcript": [
+  "",
+  "== A  MAP ==",
+  "  map: {\"unreal_editor_subsystem\": \"L_ParkNight\"}",
+  "== B  KEEP ALIVE ==",
+  "== C  MCP ==",
+  "  MCP session ed3fe7b249b9... (attempt 1, 0.33s)",
+  "== D0  MATERIAL COLD-READ (which period is actually on the GPU) ==",
+  "  GN_Face: 21 expressions, 2 Time nodes, is_instance=UNVERIFIED (AttributeError: type object 'MaterialEditingLibrary' has no attribute 'is_material_instance')",
+  "    Time: {\"override_period\": false, \"period\": 0.0, \"bIgnorePause\": false, \"bIgnoreGlobalTimeDilation\": \"UNVERIFIED\"}",
+  "    Time: {\"override_period\": false, \"period\": 0.0, \"bIgnorePause\": false, \"bIgnoreGlobalTimeDilation\": \"UNVERIFIED\"}",
+  "  breath 1.382000 rad/s -> period 4.5464 s  [cold-read from GN_Face at run time]",
+  "== D  PIE ==",
+  "  PIE started via editor_play_simulate",
+  "== E  THREAT AND FACE AZIMUTH ==",
+  "  rel_yaw -90.000 -> face az +0.000  delta 0.000",
+  "  camera 150 cm off the nose; readback delta 0.0",
+  "== E1  IS THE GAME PAUSED? ==",
+  "  is_game_paused -> True  [type.is_game_paused]",
+  "  unpause attempted=True type.set_game_paused(w, False)",
+  "  game_time delta after unpause: 0.6667 s -> running=True",
+  "  head [-2495.76, 1504.24, 178.0] -> [-2486.9, 1828.7, 172.43]  (moved 324.63 cm while unpausing)",
+  "  re-aimed 150 cm off the nose; readback delta 0.0",
+  "== F  NEUTRALISE TEMPORAL AA (neutralised, not merely read) ==",
+  "  r.AntiAliasingMethod               was 4            now 1           ",
+  "  r.TemporalAA.Upsampling            was 1            now 0           ",
+  "  r.NGX.DLSS.Enable                  was 1            now 0           ",
+  "  r.TSR.History.ScreenPercentage     was 200          now 100         ",
+  "  r.ScreenPercentage.Default         was 100          now 100         ",
+  "== G  SETTLE ==",
+  "  settle  0 head mean 5.6704/255 (0.67s)",
+  "  settle  1 head mean 4.4819/255 (0.67s)",
+  "  settle  2 head mean 6.5572/255 (0.67s)",
+  "  settle  3 head mean 6.4675/255 (0.67s)",
+  "  settle  4 head mean 4.6959/255 (0.67s)",
+  "  settle  5 head mean 6.9406/255 (0.67s)",
+  "  settle  6 head mean 6.4932/255 (0.67s)",
+  "  settle  7 head mean 5.5374/255 (0.67s)",
+  "  settle  8 head mean 7.8097/255 (0.67s)",
+  "  settle  9 head mean 7.3154/255 (0.67s)",
+  "  settle 10 head mean 6.1234/255 (0.67s)",
+  "  settle 11 head mean 7.8445/255 (0.67s)",
+  "  settle 12 head mean 7.6963/255 (0.67s)",
+  "  settle 13 head mean 6.7781/255 (0.67s)",
+  "WARN: exposure did not converge to 3 consecutive captures inside 0.15/255",
+  "== H  PATCHES ==",
+  "  box_max_255              157.03",
+  "  box_p99_255              127.85",
+  "  box_p50_255              2.228",
+  "  thr_frac                 0.6",
+  "  cluster_separation_px    82.99",
+  "  clusters: [{\"px\": 632, \"cx\": 120.26, \"cy\": 69.67}, {\"px\": 6, \"cx\": 50.0, \"cy\": 25.5}]",
+  "  CORE patch (E4's statistic, one eye)   : [773, 390, 20, 20]  side 20 px",
+  "  PAIR patch (E3 literal 60x60, compare) : [718, 370, 60, 60]",
+  "== I  THE SERIES (30 samples) ==",
+  "  n    t_s      coreMean  coreMax   coreMin   clip    pairMean  hotMean   cap_s",
+  "  0    37.83    1.464     4.04      0.114     0       10.904    108.323   0.34",
+  "  1    38.88    36.178    145.03    0.000     0       8.112     125.149   0.34",
+  "  2    39.93    1.319     3.23      0.000     0       12.153    109.807   0.34",
+  "  3    40.97    1.054     3.23      0.000     0       1.718     95.897    0.34",
+  "  4    42.00    49.553    151.51    0.228     0       16.444    126.021   0.34",
+  "  5    43.04    50.119    149.81    0.114     0       10.226    125.984   0.34",
+  "  6    44.08    1.293     3.23      0.000     0       12.333    109.720   0.34",
+  "  7    45.14    1.265     3.93      0.000     0       2.320     91.261    0.34",
+  "  8    46.16    49.414    149.92    1.043     0       16.572    126.241   0.34",
+  "  9    47.20    53.620    150.44    0.000     0       13.188    125.654   0.34",
+  "  10   48.23    1.454     4.93      0.000     0       12.619    110.466   0.34",
+  "  11   49.28    1.339     4.93      0.114     0       2.585     103.472   0.34",
+  "  12   50.30    49.638    150.92    0.342     0       16.768    126.347   0.34",
+  "  13   51.34    52.960    153.03    0.228     0       15.254    125.395   0.34",
+  "  14   52.38    1.212     5.04      0.000     0       12.842    110.969   0.34",
+  "  15   53.43    1.155     3.23      0.114     0       2.614     100.673   0.34",
+  "  16   54.45    49.518    149.92    1.043     0       16.615    126.257   0.34",
+  "  17   55.47    50.489    151.74    0.342     0       16.691    126.827   0.34",
+  "  18   56.52    1.426     7.16      0.000     0       13.125    110.190   0.34",
+  "  19   57.57    1.568     4.93      0.701     0       2.754     94.933    0.34",
+  "  20   58.59    49.664    150.92    0.114     0       16.723    126.012   0.34",
+  "  21   59.64    49.356    147.92    1.043     0       17.022    126.148   0.34",
+  "  22   60.67    1.359     6.16      0.000     0       13.001    110.490   0.34",
+  "  23   61.73    0.931     2.11      0.114     0       2.453     96.092    0.34",
+  "  24   62.74    49.443    149.92    1.043     0       16.529    126.263   0.34",
+  "  25   63.78    48.720    151.81    1.271     0       16.760    125.727   0.34",
+  "  26   64.82    1.095     4.93      0.000     0       12.791    109.389   0.37",
+  "  27   65.90    1.035     2.23      0.114     0       2.542     96.426    0.34",
+  "  28   66.91    49.574    151.92    0.228     0       16.805    126.106   0.34",
+  "  29   67.94    48.789    149.69    1.271     0       16.990    125.924   0.34"
+ ],
+ "done": false,
+ "stage": "checkpoint",
+ "pie": {
+  "entry_point": "editor_play_simulate",
+  "started": true
+ },
+ "threat": {
+  "actor": "BP_Threat_C_0",
+  "class": "BP_Threat_C",
+  "mesh_path": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+  "world": "L_ParkNight",
+  "actor_loc": [
+   -2500.0,
+   1500.0,
+   116.0
+  ],
+  "actor_yaw": 45.0,
+  "rel_yaw": -90.0,
+  "head_world": [
+   -2495.76,
+   1504.24,
+   178.0
+  ],
+  "jaw_world": [
+   -2495.62,
+   1504.38,
+   193.5
+  ]
+ },
+ "face_azimuth": {
+  "measured_rel_yaw": -90.0,
+  "derived_face_az_actor_deg": 0.0,
+  "delta_deg": 0.0
+ },
+ "camera": {
+  "head_world": [
+   -2495.76,
+   1504.24,
+   178.0
+  ],
+  "camera_world": [
+   -2389.69,
+   1610.31,
+   194.0
+  ],
+  "distance_cm": 150.0,
+  "fov": 60.0,
+  "az_deg": 0.0,
+  "readback_delta_cm": 0.0
+ },
+ "pause": {
+  "route": "type.is_game_paused",
+  "paused_before": true,
+  "clear_route": "type.set_game_paused(w, False)",
+  "unpause_attempted": true,
+  "game_time_delta_after_unpause_s": 0.6667,
+  "game_time_running_after_unpause": true
+ },
+ "game_clock_route": "type.get_time_seconds",
+ "real_clock_route": "type.get_real_time_seconds",
+ "reaim": {
+  "threat": {
+   "actor": "BP_Threat_C_0",
+   "class": "BP_Threat_C",
+   "mesh_path": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+   "world": "L_ParkNight",
+   "actor_loc": [
+    -2500.0,
+    1815.6,
+    113.38
+   ],
+   "actor_yaw": 45.0,
+   "rel_yaw": -90.0,
+   "head_world": [
+    -2486.9,
+    1828.7,
+    172.43
+   ],
+   "jaw_world": [
+    -2480.16,
+    1830.18,
+    186.31
+   ]
+  },
+  "head_before_unpause": [
+   -2495.76,
+   1504.24,
+   178.0
+  ],
+  "head_after_unpause": [
+   -2486.9,
+   1828.7,
+   172.43
+  ],
+  "head_moved_cm": 324.63,
+  "camera_world": [
+   -2380.83,
+   1934.77,
+   188.43
+  ],
+  "readback_delta_cm": 0.0
+ },
+ "cvars_before": {
+  "r.AntiAliasingMethod": "4",
+  "r.TemporalAA.Upsampling": "1",
+  "r.TemporalAA.Upscaler": "1",
+  "r.TSR.History.ScreenPercentage": "200",
+  "r.NGX.DLSS.Enable": "1",
+  "r.NGX.DLSS.Preset": "12",
+  "r.ScreenPercentage.Default": "100",
+  "r.DefaultFeature.AutoExposure": "1",
+  "r.DefaultFeature.AutoExposure.Method": "0",
+  "r.DefaultFeature.AntiAliasing": "",
+  "r.MSAACount": "2",
+  "r.CustomDepthTemporalAAJitter": "1"
+ },
+ "cvars_neutral": [
+  {
+   "cvar": "r.AntiAliasingMethod",
+   "before": "4",
+   "want": "1",
+   "after": "1",
+   "applied": true,
+   "ok": true,
+   "why": "AAM_FXAA=1: the first history-free method (SceneUtils.h:47, :56-60)",
+   "ini_hint": "Config\\DefaultEngine.ini:270 AND :391 -- both lines, they are written twice",
+   "error": null
+  },
+  {
+   "cvar": "r.TemporalAA.Upsampling",
+   "before": "1",
+   "want": "0",
+   "after": "0",
+   "applied": true,
+   "ok": true,
+   "why": "stop the temporal upsampler from claiming the frame",
+   "ini_hint": "Config\\DefaultEngine.ini:269",
+   "error": null
+  },
+  {
+   "cvar": "r.NGX.DLSS.Enable",
+   "before": "1",
+   "want": "0",
+   "after": "0",
+   "applied": true,
+   "ok": true,
+   "why": "DLSS-SR is a neural temporal reconstruction; off for the gate",
+   "ini_hint": "Config\\DefaultEngine.ini:485",
+   "error": null
+  },
+  {
+   "cvar": "r.TSR.History.ScreenPercentage",
+   "before": "200",
+   "want": "100",
+   "after": "100",
+   "applied": true,
+   "ok": true,
+   "why": "TSR history at 1:1 instead of the 2x the top quality tier asks for",
+   "ini_hint": "Config\\DefaultScalability.ini:662 (tier [AntiAliasingQuality@3])",
+   "error": null
+  },
+  {
+   "cvar": "r.ScreenPercentage.Default",
+   "before": "100",
+   "want": "100",
+   "after": "100",
+   "applied": true,
+   "ok": true,
+   "why": "no render-scale resample in front of the material",
+   "ini_hint": "Config\\DefaultEngine.ini:274",
+   "error": null
+  }
+ ],
+ "settle_hist": [
+  5.6704,
+  4.4819,
+  6.5572,
+  6.4675,
+  4.6959,
+  6.9406,
+  6.4932,
+  5.5374,
+  7.8097,
+  7.3154,
+  6.1234,
+  7.8445,
+  7.6963,
+  6.7781
+ ],
+ "patches": {
+  "box": [
+   663,
+   331,
+   200,
+   200
+  ],
+  "box_max_255": 157.03,
+  "box_p99_255": 127.85,
+  "box_p50_255": 2.228,
+  "thr_frac": 0.6,
+  "clusters": [
+   {
+    "px": 632,
+    "cx": 120.26,
+    "cy": 69.67
+   },
+   {
+    "px": 6,
+    "cx": 50.0,
+    "cy": 25.5
+   }
+  ],
+  "core_rect": [
+   773,
+   390,
+   20,
+   20
+  ],
+  "core_side_px": 20,
+  "pair_rect": [
+   718,
+   370,
+   60,
+   60
+  ],
+  "cluster_separation_px": 82.99
+ }
+}

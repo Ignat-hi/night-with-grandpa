@@ -1,0 +1,11 @@
+{
+  "dir_track_members": [
+    "add_track",
+    "find_tracks_by_exact_type",
+    "find_tracks_by_type",
+    "get_tracks",
+    "remove_track"
+  ],
+  "class": "LevelSequence",
+  "editor_property_error": "Exception: LevelSequence: Failed to find property 'tracks' for attribute 'tracks' on 'LevelSequence'"
+}

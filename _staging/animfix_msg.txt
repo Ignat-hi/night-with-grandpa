@@ -1,0 +1,45 @@
+Fix the animation thrash: the off-delay read the wrong accumulator
+
+Grandpa's Wander animation flipped Idle<->Walk 68.97 times a second
+(24,829 switches over a 360 s night) and sat near 1% of the walk cycle.
+The hysteresis read WanderMovingSeconds in BOTH arms of the gate:
+
+    bShouldPatrol = bWasPatrolling
+        ? (WanderMovingSeconds < WanderIdleAnimDelay)   // WRONG arm
+        : (WanderMovingSeconds >= WanderMovingAnimDelay);
+
+so WanderIdleSeconds was written every frame and read nowhere. Once the
+moving accumulator passed the 1.2 s off-delay, both branch tests inverted
+at once and the gate ran at frame rate.
+
+The off-delay is about being IDLE, so it must be gated on idle time. That
+is the whole fix, and it is one token.
+
+The gate is now extracted as a public bool UpdateWanderAnimHysteresis(
+float, bool) so a unit test can drive the real code instead of a copy of
+it, and GNThreatAnimHysteresisTests.cpp adds 5 tests around it.
+
+Two of them are load-bearing, and proven so by reverting the single token
+and re-running the whole suite:
+
+  shipped token   159 Success / 7 Fail
+  fixed token     161 Success / 5 Fail
+
+  IdleAccumulatorDrivesTheOffDelay   Fail -> Success
+  WanderHysteresisDoesNotFlipPerFrame Fail -> Success
+
+Suite: 166 found / 161 Success / 5 Fail. The 5 failures are byte-identical
+to the 5 real defects that were already red - Home stairwell, Home fall
+death, Tower flashlight vertical bound, Park sprint reachability, Factory
+stalk/beam overlap. Nothing was silenced to get here.
+
+Test-fixture work the tests needed to be able to fail honestly:
+ - spawn AGNThreat and SetSkeletalMesh(GN_Grandpa_v43). The C++ class never
+   assigns a mesh - BP_Threat does, as GNNThreatCollisionTests.cpp:25 says -
+   so PlayAnimation was a no-op and every assertion read null.
+ - the switch-count assertion was hardcoded to 4, which only holds if the
+   delays are instantaneous. The script's 3.0 s idle block is shorter than
+   the retuned 4.0 s off-delay, so 3 is the arithmetically correct answer.
+   It is now bounded by block boundaries rather than restating the gate.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D, 77735 B.

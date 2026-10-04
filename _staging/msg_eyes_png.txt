@@ -1,0 +1,30 @@
+Commit the 16 eyes-gate renders, which .gitignore excludes by default
+
+.gitignore:98 is a blanket *.png, so the images in the previous commit were left
+on disk and uncommitted - which this project's own rule calls a render that did
+not happen:
+
+  "Saved/ is gitignored; a render nobody committed is a render that did not
+   happen. Two of the three menu images are committed; gn_settings.png is not."
+
+Research/evidence/gn_menu_main.png and gn_calib_screen.png are BOTH tracked
+despite that same rule, so force-adding evidence renders is the established
+convention here rather than an accident - and the objective lists "MCP screenshots
+of all 4 levels" and eyes-approved finals as required evidence, so an audit could
+not otherwise check this claim.
+
+16 PNGs, 4 levels x 4 poses, 21.4 MB, each with the tool's own sidecar verdict
+alongside it in Saved/shots/:
+
+  parknight     01 OK   02 NEAR-BLACK-CHECK-FRAME   03 NEAR-BLACK-CHECK-FRAME   04 OK
+  factorynight  all four OK
+  towernight    all four OK
+  homedawn      all four OK
+
+The two non-OK frames are left in deliberately. They are the honest boundary: the
+tool uses NEAR-BLACK-CHECK-FRAME to REFUSE reading a dark frame as a dark scene,
+and those two are exactly the shots covering the park's ground material and
+enclosure - the two things still open. Deleting them would leave a cleaner-looking
+evidence set and a less honest one.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

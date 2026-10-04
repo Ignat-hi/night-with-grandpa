@@ -1,0 +1,19 @@
+{
+  "gate": "GNUIStatics.GetCurrentSubtitleText non-empty BEFORE each shot",
+  "gate_note": "IsPlaying() is deliberately NOT the gate; UGNUIStatics.h:172-182 says it is false exactly when a subtitle matters, because a cutscene plays the sound on a different component. The audio side of the claim is the engine's own `voice play ... played=1` line in the same log.",
+  "exposure_rule": "BURST of 4 frames every 4 ticks, keep the LAST: a single frame carries the previous adaptation state (Research/CAPTURE_EXPOSURE_ARTIFACT.md).",
+  "distinct_subtitles_seen": [
+    "Тс-с-с..."
+  ],
+  "frames": [
+    {
+      "i": 3,
+      "src": "E:\\GNight\\Saved\\Screenshots\\WindowsEditor\\subtitles_while_voice_b1.png",
+      "dst": "E:\\GNight\\Research\\evidence\\subtitles_while_voice_b3.png",
+      "bytes": 1406629,
+      "subtitle": "Тс-с-с..."
+    }
+  ],
+  "pumps": 2243,
+  "note": "subtitle went empty at burst frame 3"
+}

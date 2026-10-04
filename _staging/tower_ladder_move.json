@@ -1,0 +1,77 @@
+{
+  "actor": "StaticMeshActor_16",
+  "level": "/Game/GrandpaNight/Maps/L_TowerNight",
+  "editor_world_path": "/Game/GrandpaNight/Maps/L_TowerNight.L_TowerNight",
+  "map_name_assert": "L_TowerNight",
+  "census_size": 108,
+  "mesh": "/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder",
+  "before": {
+    "location": [
+      0.0,
+      0.0,
+      1720.0
+    ],
+    "rotation": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+    },
+    "scale": [
+      1.0,
+      1.0,
+      0.571428571
+    ]
+  },
+  "before_bounds": {
+    "bmin": [
+      -36.968,
+      -42.0,
+      1720.006
+    ],
+    "bmax": [
+      36.968,
+      28.0,
+      1960.006
+    ]
+  },
+  "identity_guard": "PASS (z, scale z, bbox y all match the prior lane receipt)",
+  "after": {
+    "location": [
+      0.0,
+      -300.0,
+      1720.0
+    ],
+    "rotation": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+    },
+    "scale": [
+      1.0,
+      1.0,
+      0.571428571
+    ]
+  },
+  "after_bounds": {
+    "bmin": [
+      -36.968,
+      -342.0,
+      1720.006
+    ],
+    "bmax": [
+      36.968,
+      -272.0,
+      1960.006
+    ]
+  },
+  "rotation_unchanged": true,
+  "scale_unchanged": true,
+  "z_unchanged": true,
+  "y_moved": true,
+  "ladder_z_span": 240.0,
+  "footprint_inside_hatch": true,
+  "clearance_x_cm": 13.03,
+  "clearance_y_cm": 8.01,
+  "saved": true,
+  "verdict": "OK"
+}

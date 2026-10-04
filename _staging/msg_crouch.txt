@@ -1,0 +1,39 @@
+Crouch was off on the pawn, so the quiet half of the sound table was unreachable
+
+The night logged, verbatim:
+  "GNCharacter_0 is trying to crouch, but crouching is disabled on this
+   character! (check CharacterMovement NavAgentSettings)"
+and `gait=crouch loudness=0.2475` occurred zero times. That line is
+Character.cpp:480, which fires only when `!CanEverCrouch()`.
+
+The chain, from the engine source:
+  Character.cpp:466            ACharacter::CanCrouch() requires
+                              CharacterMovement->CanEverCrouch()
+  NavMovementInterface.h:149  CanEverCrouch() returns
+                              GetNavAgentPropertiesRef().bCanCrouch
+  NavMovementComponent.h:151  GetNavAgentPropertiesRef() returns the component's
+                              OWN NavAgentProps member
+  NavigationTypes.h:405       FMovementProperties() initialises bCanCrouch to false
+
+False by engine default, and nothing in this module set it.
+
+NOT THE INI. Config/DefaultEngine.ini:896 does carry `bCanCrouch=False`, but that
+sits inside `+SupportedAgents=(...)` on
+[/Script/NavigationSystem.NavigationSystemV1] - the FNavDataConfig agent list the
+Recast navmesh is built for. Different struct, different property path: the movement
+component's NavAgentProps is UPROPERTY(EditAnywhere, BlueprintReadWrite) at
+NavMovementComponent.h:60 with NO `config` specifier, so no DefaultEngine.ini value
+can reach it. Editing that line would have looked like the fix and changed nothing.
+
+Consequence, and it is why this was not cosmetic: GNCharacter.h:139 records that the
+HideVolume does not exist yet, and GNCharacter.h:508-518 binds no E / GNIA_Interact.
+Crouch is therefore the ONLY way to move quietly, and with bCanCrouch false the whole
+loudness gradient collapsed to walk-or-get-seen.
+
+Re-applied in BeginPlay for the same reason as HearingRange in AGNThreat: a
+Blueprint CDO is written onto the instance after the native constructor, so a BP
+carrying the engine default would silently undo the constructor assignment.
+
+Measured, full 360 s night on both L_ParkNight and L_TowerNight:
+  'crouching is disabled' warnings   1 -> 0
+  'gait=crouch loudness=0.2475'      0 -> 1

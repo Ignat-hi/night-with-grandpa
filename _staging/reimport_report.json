@@ -1,0 +1,38 @@
+{
+ "targets": [
+  {
+   "bytes_after": 3410114,
+   "bytes_before": 3004673,
+   "bytes_grew_by": 405441,
+   "imported_object_paths": [
+    "/Game/GN_Character/T_GNCloth_ORM.T_GNCloth_ORM"
+   ],
+   "name": "T_GNCloth_ORM",
+   "package": "/Game/GN_Character/T_GNCloth_ORM.T_GNCloth_ORM",
+   "readback_error": "AttributeError: type object 'EditorAssetLibrary' has no attribute 'export_asset'",
+   "size_x": "<unreadable: Texture2D: Failed to find property 'size_x' for attribute 'size_x' on 'Texture2D'>",
+   "size_y": "<unreadable: Texture2D: Failed to find property 'size_y' for attribute 'size_y' on 'Texture2D'>",
+   "src": "E:\\GNight\\_staging\\tex\\T_GNCloth_ORM_FIXED.png",
+   "src_exists": true,
+   "verdict": "imported /Game/GN_Character/T_GNCloth_ORM.T_GNCloth_ORM at <unreadable: Texture2D: Failed to find property 'size_x' for attribute 'size_x' on 'Texture2D'>x<unreadable: Texture2D: Failed to find property 'size_y' for attribute 'size_y' on 'Texture2D'>, 3004673 B -> 3410114 B",
+   "why": "placeholder ORM was RGB(255,0,155) = roughness 0.0 metallic ~0.6, a mirror; cloth must be roughness 0.85 metallic 0.0"
+  },
+  {
+   "bytes_after": 31488,
+   "bytes_before": 31375,
+   "bytes_grew_by": 113,
+   "imported_object_paths": [
+    "/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k"
+   ],
+   "in_megabytes": 0.03,
+   "name": "antag_eye_mask_4k",
+   "package": "/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k",
+   "size_x": "<unreadable: Texture2D: Failed to find property 'size_x' for attribute 'size_x' on 'Texture2D'>",
+   "size_y": "<unreadable: Texture2D: Failed to find property 'size_y' for attribute 'size_y' on 'Texture2D'>",
+   "src": "E:\\GNight\\Art\\WIP\\antag_eye_mask_4k.png",
+   "src_exists": true,
+   "verdict": "FAIL - asset is still only 31488 B. The import took the file but did not build the mip chain; the eye mask is still broken and emissive is still zero at any scalar.",
+   "why": "asset was 31,375 B against a sibling 12,448,667 B - 397x too small for a 4K mip chain, so the ovals mip-collapse to zero emissive"
+  }
+ ]
+}

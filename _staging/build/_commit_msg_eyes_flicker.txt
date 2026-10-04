@@ -1,0 +1,61 @@
+Eyes-flicker gate at az 000: criterion 1 PASS, criterion 4 FAIL, objective #7 still FALSE
+
+The azimuth blocker is closed, but the one-constant edit was not the whole fix.
+
+eyes_flicker_gate_e4.py runs in the EDITOR world, where AGNThreat::BeginPlay does
+not execute, so the mesh keeps its authored rel_yaw of 180:
+
+    face azimuth = rig(+90.000) + rel_yaw
+    editor world   90 + 180 = 270   <- the old FACE HUNT's answer, right for THAT world
+    PIE            90 + (-90) = 0   <- his nose
+
+Setting az 0 in the editor-world gate would have framed the back of his head, a worse
+false negative than the one being fixed. So POSE_OVERRIDE now reads az 0.0 (:160),
+eye_patch_rect is deleted, and the numbers come from a new PIE gate that DERIVES the
+face azimuth from the runtime-measured rel_yaw and fails if it disagrees with the
+override by more than 1 degree. Measured this run: rel_yaw -90.0, derived 0.0,
+delta 0.0.
+
+eye_patch_rect is deleted, not moved: it was measured on an az-270 frame, i.e. his
+right profile, where the aimed head box maxes at 136.45 against 255.00 at az 000.
+
+VERDICTS, band unchanged (0.15-0.45), at a real 1.319 s sampling interval:
+  pair patch (734,439,60,60), E3's literal "60x60 both eyes", n=24:
+    criterion 1 (max-min)/mean = 0.37801 -> PASS
+    criterion 4 max/min          = 1.50114 -> FAIL (ceiling 1.5), by 0.076%
+  on-eye patch (776,466,10,6), nested INSIDE the pair patch, same 24 frames:
+    criterion 1                  = 0.00300 -> FAIL ("the dead-LED reading")
+    criterion 4                  = 1.00300 -> PASS
+
+The pass certifies the wrong pixels. The on-eye rect is verifiably inside the pair
+rect, and between the series extremes the eye core moved +0.476% while the surround
+moved +63.29%. E4's band requires min >= 0.55*max, so it is satisfiable only by a
+spatially flat patch; a 60x60 patch holding two eyes also holds the dark hood between
+them, and criterion 1 passes by picking up the mask field the level lights, not the
+emissive. Criterion 4's FAIL is real as measured and not robust: its minimum is
+sample 2, which precedes a +1.570 step; samples 5-24 give 1.22683 -> PASS.
+
+Objective #7's "pixel-verified" is STILL FALSE, now for a measured reason rather than
+a wrong aim.
+
+Instrument work:
+  png_fastpath.py decodes one rect instead of the frame, 3.5-4.0x faster (0.7475 s ->
+  0.19-0.24 s). Proven byte-exact against the harness decoder on 5 rects, and it
+  REPRODUCES the published receipt for pie_az000.png at rect (713,437,105,61):
+  mean 3.2698 vs 3.27, p50 0.114 vs 0.11, p99 85.0 vs 85.00. The y-lever is confirmed:
+  16 rows 0.012 s, 862 rows 0.743 s. The 0.5 s floor was NOT beaten - CaptureViewport
+  alone costs 0.656 s; the 2.365 s -> 1.319 s improvement is bought from decoding 4x
+  less. offline_dryrun_gate.py exercises the gate's pure helpers outside the editor
+  and found three of the nine recorded traps in three seconds each.
+
+Nine instrument traps are recorded in the verdict, including: "%s" % a LIST raises
+TypeError (% unpacks only tuples); a square default in a rect API silently turned the
+published 105x61 rect into 105x105; per-row unfilter is O(rows^2) and ran 25 minutes
+with no receipt; a mid-run checkpoint at the polled result path makes the launcher
+kill the editor mid-series; a settle probe that does not contain the subject cannot
+settle it (a 64x64 corner read 0.015 spread while the patch climbed 4.98->7.29);
+reading the cvars is not neutralising them (DLSS was 1 and AA 4 on the first pass);
+and an exposure cvar write can fail silently, which made two runs disagree 4x on an
+identical measurement.
+
+No .uasset, .umap, Config/ or Source/ file was written. EyeEmissive untouched.

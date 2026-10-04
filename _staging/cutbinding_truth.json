@@ -1,0 +1,76 @@
+{
+  "assets": {
+    "/Game/GrandpaNight/Cutscenes/CS_01_Gate": {
+      "tracks": [
+        {
+          "class": "MovieSceneEventTrack",
+          "sections": 1
+        },
+        {
+          "class": "MovieSceneCameraCutTrack",
+          "sections": 1
+        }
+      ],
+      "sequence_bindings": [
+        "CS_01_Gate_Cam"
+      ]
+    },
+    "/Game/GrandpaNight/Cutscenes/CS_02_Factory": {
+      "tracks": [
+        {
+          "class": "MovieSceneEventTrack",
+          "sections": 1
+        },
+        {
+          "class": "MovieSceneCameraCutTrack",
+          "sections": 1
+        }
+      ],
+      "sequence_bindings": [
+        "CS_02_Factory_Cam"
+      ]
+    },
+    "/Game/GrandpaNight/Cutscenes/CS_03_Dawn": {
+      "tracks": [
+        {
+          "class": "MovieSceneEventTrack",
+          "sections": 1
+        },
+        {
+          "class": "MovieSceneCameraCutTrack",
+          "sections": 1
+        }
+      ],
+      "sequence_bindings": [
+        "CS_03_Dawn_Cam"
+      ]
+    }
+  },
+  "cut_sections": {
+    "/Game/GrandpaNight/Cutscenes/CS_01_Gate#cut0": {
+      "section_class": "MovieSceneCameraCutSection",
+      "camera_binding": "ERR Exception: MovieSceneCameraCutSection: Failed to find property 'camera_binding' for attribute 'camera_binding' on 'MovieSceneCameraCutSection'",
+      "camera_binding_id": "<Struct 'MovieSceneObjectBindingID' (0x0000000104560B2C) {}>",
+      "resolve_error": "Exception: MovieSceneCameraCutSection: Failed to find property 'camera_binding' for attribute 'camera_binding' on 'MovieSceneCameraCutSection'"
+    },
+    "/Game/GrandpaNight/Cutscenes/CS_02_Factory#cut0": {
+      "section_class": "MovieSceneCameraCutSection",
+      "camera_binding": "ERR Exception: MovieSceneCameraCutSection: Failed to find property 'camera_binding' for attribute 'camera_binding' on 'MovieSceneCameraCutSection'",
+      "camera_binding_id": "<Struct 'MovieSceneObjectBindingID' (0x0000000104562F2C) {}>",
+      "resolve_error": "Exception: MovieSceneCameraCutSection: Failed to find property 'camera_binding' for attribute 'camera_binding' on 'MovieSceneCameraCutSection'"
+    },
+    "/Game/GrandpaNight/Cutscenes/CS_03_Dawn#cut0": {
+      "section_class": "MovieSceneCameraCutSection",
+      "camera_binding": "ERR Exception: MovieSceneCameraCutSection: Failed to find property 'camera_binding' for attribute 'camera_binding' on 'MovieSceneCameraCutSection'",
+      "camera_binding_id": "<Struct 'MovieSceneObjectBindingID' (0x000000010456412C) {}>",
+      "resolve_error": "Exception: MovieSceneCameraCutSection: Failed to find property 'camera_binding' for attribute 'camera_binding' on 'MovieSceneCameraCutSection'"
+    }
+  },
+  "registry_query_count": 0,
+  "levelsequence_assets": [
+    "/Game/GrandpaNight/Cutscenes/CS_01_Gate",
+    "/Game/GrandpaNight/Cutscenes/CS_02_Factory",
+    "/Game/GrandpaNight/Cutscenes/CS_03_Dawn"
+  ],
+  "verdict": "OK"
+}

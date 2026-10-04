@@ -1,0 +1,22 @@
+{
+ "control_new_bytes": 3409991,
+ "control_old_bytes": 3004549,
+ "live_bytes": 3410114,
+ "targets": {
+  "T_GNCloth_ORM_CONTROL_NEW": {
+   "paths": [
+    "/Game/GN_Character/T_GNCloth_ORM_CONTROL_NEW.T_GNCloth_ORM_CONTROL_NEW"
+   ],
+   "source": "E:\\GNight\\_staging\\tex\\T_GNCloth_ORM_FIXED.png",
+   "uasset_bytes": 3409991
+  },
+  "T_GNCloth_ORM_CONTROL_OLD": {
+   "paths": [
+    "/Game/GN_Character/T_GNCloth_ORM_CONTROL_OLD.T_GNCloth_ORM_CONTROL_OLD"
+   ],
+   "source": "E:\\GNight\\_staging\\tex\\T_GNCloth_ORM.png",
+   "uasset_bytes": 3004549
+  }
+ },
+ "verdict": "PASS"
+}

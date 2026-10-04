@@ -1,0 +1,1200 @@
+{
+  "meshes": [
+    {
+      "actor": "StaticMeshActor_2",
+      "mesh": "/Game/Art/Tower/SM_TowerDecks.SM_TowerDecks",
+      "loc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_3",
+      "mesh": "/Game/Art/Tower/SM_Tower_Tank.SM_Tower_Tank",
+      "loc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_4",
+      "mesh": "/Game/Art/Tower/SM_TowerRoofDeck.SM_TowerRoofDeck",
+      "loc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_5",
+      "mesh": "/Game/Art/Tower/SM_TowerLampRoom_Glass.SM_TowerLampRoom_Glass",
+      "loc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_6",
+      "mesh": "/Game/Art/Tower/SM_TowerFinial.SM_TowerFinial",
+      "loc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_7",
+      "mesh": "/Game/Art/Tower/SM_TowerBridge.SM_TowerBridge",
+      "loc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_8",
+      "mesh": "/Game/Art/Tower/SM_TowerWindow.SM_TowerWindow",
+      "loc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_9",
+      "mesh": "/Game/Art/Tower/SM_TowerWindow_Glass.SM_TowerWindow_Glass",
+      "loc": [
+        0.0,
+        146.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_10",
+      "mesh": "/Game/Art/Tower/SM_WindowGlowPlane.SM_WindowGlowPlane",
+      "loc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_11",
+      "mesh": "/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder",
+      "loc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_12",
+      "mesh": "/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder",
+      "loc": [
+        0.0,
+        0.0,
+        400.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_13",
+      "mesh": "/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder",
+      "loc": [
+        0.0,
+        0.0,
+        800.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_14",
+      "mesh": "/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder",
+      "loc": [
+        0.0,
+        0.0,
+        1200.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_15",
+      "mesh": "/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder",
+      "loc": [
+        0.0,
+        0.0,
+        1600.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        0.2857
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_16",
+      "mesh": "/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder",
+      "loc": [
+        0.0,
+        0.0,
+        1720.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        0.5714
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_17",
+      "mesh": "/Game/Art/Tower/SM_TowerServiceSlot.SM_TowerServiceSlot",
+      "loc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_18",
+      "mesh": "/Game/Art/Tower/SM_TowerServiceSlot.SM_TowerServiceSlot",
+      "loc": [
+        0.0,
+        52.0,
+        695.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_19",
+      "mesh": "/Game/Art/Tower/SM_TowerServiceSlot.SM_TowerServiceSlot",
+      "loc": [
+        0.0,
+        52.0,
+        1095.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_20",
+      "mesh": "/Game/Art/Tower/SM_TowerServiceSlot.SM_TowerServiceSlot",
+      "loc": [
+        0.0,
+        52.0,
+        1495.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_0",
+      "mesh": "/Game/Art/Tower/SM_TowerPumpHall.SM_TowerPumpHall",
+      "loc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_1",
+      "mesh": "/Game/Art/Tower/SM_TowerShaft.SM_TowerShaft",
+      "loc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_23",
+      "mesh": "/Game/Art/Tower/SM_Tower_ShaftShell_V2.SM_Tower_ShaftShell_V2",
+      "loc": [
+        0.0,
+        0.0,
+        991.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_24",
+      "mesh": "/Game/Art/Tower/SM_Tower_Ground.SM_Tower_Ground",
+      "loc": [
+        0.0,
+        0.0,
+        -33.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_21",
+      "mesh": "/Game/Art/PH_Industrial/SM_modular_industrial_pipes_01.SM_modular_industrial_pipes_01",
+      "loc": [
+        -250.0,
+        0.0,
+        252.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_22",
+      "mesh": "/Game/Art/PH_Industrial/SM_modular_industrial_pipes_01.SM_modular_industrial_pipes_01",
+      "loc": [
+        250.0,
+        0.0,
+        652.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_25",
+      "mesh": "/Game/Art/PH_Industrial/SM_modular_industrial_pipes_01.SM_modular_industrial_pipes_01",
+      "loc": [
+        -250.0,
+        0.0,
+        1052.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_26",
+      "mesh": "/Game/Art/PH_Industrial/SM_modular_airduct_rectangular_01.SM_modular_airduct_rectangular_01",
+      "loc": [
+        0.0,
+        0.0,
+        630.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_27",
+      "mesh": "/Game/Art/PH_Industrial/SM_propane_tank.SM_propane_tank",
+      "loc": [
+        185.0,
+        -195.0,
+        800.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_28",
+      "mesh": "/Game/Art/PH_Industrial/SM_industrial_caged_sconce.SM_industrial_caged_sconce",
+      "loc": [
+        -540.0,
+        0.0,
+        200.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_29",
+      "mesh": "/Game/Art/PH_Industrial/SM_industrial_caged_sconce.SM_industrial_caged_sconce",
+      "loc": [
+        540.0,
+        0.0,
+        200.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_30",
+      "mesh": "/Game/Art/PH_Industrial/SM_industrial_caged_sconce.SM_industrial_caged_sconce",
+      "loc": [
+        0.0,
+        -440.0,
+        780.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_31",
+      "mesh": "/Game/Art/PH_Props/SM_industrial_wall_lamp.SM_industrial_wall_lamp",
+      "loc": [
+        0.0,
+        440.0,
+        1180.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_32",
+      "mesh": "/Game/Art/PH_Industrial/SM_wooden_ladder.SM_wooden_ladder",
+      "loc": [
+        250.0,
+        0.0,
+        400.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_33",
+      "mesh": "/Game/Art/Tower/SM_Tower_ValveWheel.SM_Tower_ValveWheel",
+      "loc": [
+        -185.0,
+        -150.0,
+        1200.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_34",
+      "mesh": "/Game/Art/Tower/SM_Tower_ValveWheel.SM_Tower_ValveWheel",
+      "loc": [
+        -185.0,
+        150.0,
+        1200.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_35",
+      "mesh": "/Game/Art/Tower/SM_Tower_ValveWheel.SM_Tower_ValveWheel",
+      "loc": [
+        185.0,
+        -150.0,
+        1200.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_36",
+      "mesh": "/Game/Art/Tower/SM_Tower_Winch.SM_Tower_Winch",
+      "loc": [
+        0.0,
+        150.0,
+        1980.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_37",
+      "mesh": "/Game/Art/Tower/SM_Tower_Plinth.SM_Tower_Plinth",
+      "loc": [
+        0.0,
+        0.0,
+        1600.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_38",
+      "mesh": "/Game/Art/Tower/SM_Tower_VentCap.SM_Tower_VentCap",
+      "loc": [
+        0.0,
+        0.0,
+        2160.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_39",
+      "mesh": "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket",
+      "loc": [
+        -250.0,
+        -180.0,
+        110.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_40",
+      "mesh": "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket",
+      "loc": [
+        250.0,
+        180.0,
+        110.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_41",
+      "mesh": "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket",
+      "loc": [
+        -250.0,
+        -180.0,
+        270.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_42",
+      "mesh": "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket",
+      "loc": [
+        250.0,
+        180.0,
+        270.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_43",
+      "mesh": "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket",
+      "loc": [
+        -250.0,
+        -180.0,
+        670.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_44",
+      "mesh": "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket",
+      "loc": [
+        250.0,
+        180.0,
+        670.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_45",
+      "mesh": "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket",
+      "loc": [
+        -250.0,
+        -180.0,
+        1070.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_46",
+      "mesh": "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket",
+      "loc": [
+        250.0,
+        180.0,
+        1070.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_47",
+      "mesh": "/Game/Art/Tower/SM_Tower_Gauge.SM_Tower_Gauge",
+      "loc": [
+        250.0,
+        -60.0,
+        1295.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_48",
+      "mesh": "/Game/Art/Tower/SM_Tower_Gauge.SM_Tower_Gauge",
+      "loc": [
+        -250.0,
+        70.0,
+        1295.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_49",
+      "mesh": "/Game/Art/Tower/SM_Tower_SignPlate.SM_Tower_SignPlate",
+      "loc": [
+        0.0,
+        -250.0,
+        1310.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_50",
+      "mesh": "/Game/Art/Tower/SM_Tower_VentLouvre.SM_Tower_VentLouvre",
+      "loc": [
+        -250.0,
+        0.0,
+        920.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_51",
+      "mesh": "/Game/Art/Tower/SM_Tower_ConduitRun.SM_Tower_ConduitRun",
+      "loc": [
+        -250.0,
+        0.0,
+        210.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_52",
+      "mesh": "/Game/Art/Tower/SM_Tower_ConduitRun.SM_Tower_ConduitRun",
+      "loc": [
+        250.0,
+        0.0,
+        610.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_53",
+      "mesh": "/Game/Art/Tower/SM_Tower_CableTray.SM_Tower_CableTray",
+      "loc": [
+        -230.0,
+        0.0,
+        670.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_54",
+      "mesh": "/Game/Art/Tower/SM_Tower_CableTray.SM_Tower_CableTray",
+      "loc": [
+        230.0,
+        0.0,
+        1070.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_55",
+      "mesh": "/Game/Art/Tower/SM_Tower_CableDrum.SM_Tower_CableDrum",
+      "loc": [
+        -150.0,
+        150.0,
+        800.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_56",
+      "mesh": "/Game/Art/Tower/SM_Tower_CableDrum.SM_Tower_CableDrum",
+      "loc": [
+        150.0,
+        150.0,
+        1200.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_57",
+      "mesh": "/Game/Art/Tower/SM_Tower_AntennaMast.SM_Tower_AntennaMast",
+      "loc": [
+        0.0,
+        0.0,
+        2160.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_58",
+      "mesh": "/Game/Art/Tower/SM_Tower_Insulator.SM_Tower_Insulator",
+      "loc": [
+        130.0,
+        0.0,
+        2280.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_59",
+      "mesh": "/Game/Art/Tower/SM_Tower_Insulator.SM_Tower_Insulator",
+      "loc": [
+        -130.0,
+        0.0,
+        2280.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_60",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_old_military_compressor.SM_FacAAA_old_military_compressor",
+      "loc": [
+        -320.0,
+        -260.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_61",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_drill_press_01.SM_FacAAA_drill_press_01",
+      "loc": [
+        -320.0,
+        300.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_62",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_metal_tool_chest.SM_FacAAA_metal_tool_chest",
+      "loc": [
+        300.0,
+        280.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_63",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_hand_truck.SM_FacAAA_hand_truck",
+      "loc": [
+        120.0,
+        -330.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_64",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_old_military_crate.SM_FacAAA_old_military_crate",
+      "loc": [
+        -60.0,
+        330.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_65",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_wooden_military_crate.SM_FacAAA_wooden_military_crate",
+      "loc": [
+        90.0,
+        340.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_66",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_power_box_01.SM_FacAAA_power_box_01",
+      "loc": [
+        -520.0,
+        0.0,
+        90.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_67",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_modular_electric_cables.SM_FacAAA_modular_electric_cables",
+      "loc": [
+        -250.0,
+        0.0,
+        150.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_68",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_modular_electric_cables.SM_FacAAA_modular_electric_cables",
+      "loc": [
+        250.0,
+        0.0,
+        950.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_69",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_utility_box_01.SM_FacAAA_utility_box_01",
+      "loc": [
+        -250.0,
+        -80.0,
+        310.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_70",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_utility_box_01.SM_FacAAA_utility_box_01",
+      "loc": [
+        250.0,
+        80.0,
+        1110.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_71",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_steel_frame_shelves_01.SM_FacAAA_steel_frame_shelves_01",
+      "loc": [
+        -190.0,
+        0.0,
+        800.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_72",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_tool_cart.SM_FacAAA_tool_cart",
+      "loc": [
+        190.0,
+        0.0,
+        400.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_73",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_old_military_crate.SM_FacAAA_old_military_crate",
+      "loc": [
+        -150.0,
+        -150.0,
+        1200.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_74",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_modular_fire_escape.SM_FacAAA_modular_fire_escape",
+      "loc": [
+        0.0,
+        -250.0,
+        400.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_75",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_industrial_pipe_lamp.SM_FacAAA_industrial_pipe_lamp",
+      "loc": [
+        0.0,
+        250.0,
+        1350.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "actor": "StaticMeshActor_76",
+      "mesh": "/Game/Art/PH_Props/SM_FacAAA_hanging_industrial_lamp.SM_FacAAA_hanging_industrial_lamp",
+      "loc": [
+        0.0,
+        0.0,
+        220.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "points": [
+    {
+      "actor": "TargetPoint_0",
+      "loc": [
+        0.0,
+        250.0,
+        0.0
+      ]
+    },
+    {
+      "actor": "TargetPoint_1",
+      "loc": [
+        0.0,
+        150.0,
+        400.0
+      ]
+    },
+    {
+      "actor": "TargetPoint_2",
+      "loc": [
+        0.0,
+        150.0,
+        800.0
+      ]
+    },
+    {
+      "actor": "TargetPoint_3",
+      "loc": [
+        0.0,
+        150.0,
+        1200.0
+      ]
+    },
+    {
+      "actor": "TargetPoint_4",
+      "loc": [
+        0.0,
+        420.0,
+        1600.0
+      ]
+    },
+    {
+      "actor": "TargetPoint_5",
+      "loc": [
+        0.0,
+        260.0,
+        1720.0
+      ]
+    },
+    {
+      "actor": "TargetPoint_6",
+      "loc": [
+        -200.0,
+        0.0,
+        1980.0
+      ]
+    },
+    {
+      "actor": "TargetPoint_7",
+      "loc": [
+        2400.0,
+        0.0,
+        1980.0
+      ]
+    }
+  ],
+  "world": "/Game/GrandpaNight/Maps/L_TowerNight.L_TowerNight",
+  "verdict": "OK",
+  "mesh_summary": {
+    "/Game/Art/PH_Industrial/SM_industrial_caged_sconce.SM_industrial_caged_sconce": 3,
+    "/Game/Art/PH_Industrial/SM_modular_airduct_rectangular_01.SM_modular_airduct_rectangular_01": 1,
+    "/Game/Art/PH_Industrial/SM_modular_industrial_pipes_01.SM_modular_industrial_pipes_01": 3,
+    "/Game/Art/PH_Industrial/SM_propane_tank.SM_propane_tank": 1,
+    "/Game/Art/PH_Industrial/SM_wooden_ladder.SM_wooden_ladder": 1,
+    "/Game/Art/PH_Props/SM_FacAAA_drill_press_01.SM_FacAAA_drill_press_01": 1,
+    "/Game/Art/PH_Props/SM_FacAAA_hand_truck.SM_FacAAA_hand_truck": 1,
+    "/Game/Art/PH_Props/SM_FacAAA_hanging_industrial_lamp.SM_FacAAA_hanging_industrial_lamp": 1,
+    "/Game/Art/PH_Props/SM_FacAAA_industrial_pipe_lamp.SM_FacAAA_industrial_pipe_lamp": 1,
+    "/Game/Art/PH_Props/SM_FacAAA_metal_tool_chest.SM_FacAAA_metal_tool_chest": 1,
+    "/Game/Art/PH_Props/SM_FacAAA_modular_electric_cables.SM_FacAAA_modular_electric_cables": 2,
+    "/Game/Art/PH_Props/SM_FacAAA_modular_fire_escape.SM_FacAAA_modular_fire_escape": 1,
+    "/Game/Art/PH_Props/SM_FacAAA_old_military_compressor.SM_FacAAA_old_military_compressor": 1,
+    "/Game/Art/PH_Props/SM_FacAAA_old_military_crate.SM_FacAAA_old_military_crate": 2,
+    "/Game/Art/PH_Props/SM_FacAAA_power_box_01.SM_FacAAA_power_box_01": 1,
+    "/Game/Art/PH_Props/SM_FacAAA_steel_frame_shelves_01.SM_FacAAA_steel_frame_shelves_01": 1,
+    "/Game/Art/PH_Props/SM_FacAAA_tool_cart.SM_FacAAA_tool_cart": 1,
+    "/Game/Art/PH_Props/SM_FacAAA_utility_box_01.SM_FacAAA_utility_box_01": 2,
+    "/Game/Art/PH_Props/SM_FacAAA_wooden_military_crate.SM_FacAAA_wooden_military_crate": 1,
+    "/Game/Art/PH_Props/SM_industrial_wall_lamp.SM_industrial_wall_lamp": 1,
+    "/Game/Art/Tower/SM_TowerBridge.SM_TowerBridge": 1,
+    "/Game/Art/Tower/SM_TowerDecks.SM_TowerDecks": 1,
+    "/Game/Art/Tower/SM_TowerFinial.SM_TowerFinial": 1,
+    "/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder": 6,
+    "/Game/Art/Tower/SM_TowerLampRoom_Glass.SM_TowerLampRoom_Glass": 1,
+    "/Game/Art/Tower/SM_TowerPumpHall.SM_TowerPumpHall": 1,
+    "/Game/Art/Tower/SM_TowerRoofDeck.SM_TowerRoofDeck": 1,
+    "/Game/Art/Tower/SM_TowerServiceSlot.SM_TowerServiceSlot": 4,
+    "/Game/Art/Tower/SM_TowerShaft.SM_TowerShaft": 1,
+    "/Game/Art/Tower/SM_TowerWindow.SM_TowerWindow": 1,
+    "/Game/Art/Tower/SM_TowerWindow_Glass.SM_TowerWindow_Glass": 1,
+    "/Game/Art/Tower/SM_Tower_AntennaMast.SM_Tower_AntennaMast": 1,
+    "/Game/Art/Tower/SM_Tower_CableDrum.SM_Tower_CableDrum": 2,
+    "/Game/Art/Tower/SM_Tower_CableTray.SM_Tower_CableTray": 2,
+    "/Game/Art/Tower/SM_Tower_ConduitRun.SM_Tower_ConduitRun": 2,
+    "/Game/Art/Tower/SM_Tower_Gauge.SM_Tower_Gauge": 2,
+    "/Game/Art/Tower/SM_Tower_Ground.SM_Tower_Ground": 1,
+    "/Game/Art/Tower/SM_Tower_Insulator.SM_Tower_Insulator": 2,
+    "/Game/Art/Tower/SM_Tower_Plinth.SM_Tower_Plinth": 1,
+    "/Game/Art/Tower/SM_Tower_ServicesBracket.SM_Tower_ServicesBracket": 8,
+    "/Game/Art/Tower/SM_Tower_ShaftShell_V2.SM_Tower_ShaftShell_V2": 1,
+    "/Game/Art/Tower/SM_Tower_SignPlate.SM_Tower_SignPlate": 1,
+    "/Game/Art/Tower/SM_Tower_Tank.SM_Tower_Tank": 1,
+    "/Game/Art/Tower/SM_Tower_ValveWheel.SM_Tower_ValveWheel": 3,
+    "/Game/Art/Tower/SM_Tower_VentCap.SM_Tower_VentCap": 1,
+    "/Game/Art/Tower/SM_Tower_VentLouvre.SM_Tower_VentLouvre": 1,
+    "/Game/Art/Tower/SM_Tower_Winch.SM_Tower_Winch": 1,
+    "/Game/Art/Tower/SM_WindowGlowPlane.SM_WindowGlowPlane": 1
+  }
+}

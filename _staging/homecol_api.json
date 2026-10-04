@@ -1,0 +1,8 @@
+{
+ "notes": [
+  "hasattr unreal.EditorStaticMeshLibrary: True",
+  "hasattr unreal.StaticMeshEditorSubsystem: True",
+  "StaticMeshEditorSubsystem surface: ['add_simple_collisions', 'add_simple_collisions_with_notification', 'bulk_set_convex_decomposition_collisions', 'bulk_set_convex_decomposition_collisions_with_notification', 'enable_section_collision', 'get_collision_complexity', 'get_convex_collision_count', 'get_simple_collision_count', 'is_section_collision_enabled', 'remove_collisions', 'remove_collisions_with_notification', 'set_convex_decomposition_collisions', 'set_convex_decomposition_collisions_with_notification']",
+  "EXCEPTION:\nTraceback (most recent call last):\n  File \"E:/GNight/_staging/homecol_api.py\", line 145, in <module>\n    run()\n  File \"E:/GNight/_staging/homecol_api.py\", line 94, in run\n    % api_surface(unreal.EditorStaticLibrary))\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: module 'unreal' has no attribute 'EditorStaticLibrary'\n"
+ ]
+}

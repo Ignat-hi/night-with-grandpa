@@ -1,0 +1,96 @@
+The re-ingest repeated the failure it was written to end - recorded as a failure
+
+Second attempt at 93a9c81. It fetched the sources correctly, imported 31 of 32 textures, and
+reported every one as "32x32 -> 1024x1024 ... OK" in the same process. It did not work.
+
+WHAT DID WORK
+
+The sources. Nine ambientCG sets fetched into _staging/acg_reingest, 3.5 s each, zero failures.
+Every one of the 50 JPEGs measured with System.Drawing rather than trusted from the filename -
+all >= 512, none unreadable, and Asphalt033's maps are genuinely 1024x1024. So the 32x32 is an
+IMPORT ARTEFACT, not a small source, which had to be true before a fix was possible.
+
+The path bug, caught and corrected. The first run had a hand-typed PLAN and a FIXUPS table, and
+both were wrong: Fabric031's Color and NormalDX live DIRECTLY under LevelMats while its
+Roughness sits in the T/ subfolder, Tiles141's NormalDX had a doubled T_ prefix, and the FIXUPS
+table NEVER FIRED because PLAN.index(wrong_string) compares a string against a list of tuples.
+A wrong destination does not error - it imports to a NEW asset and leaves the stub in place. Six
+textures landed at T_T_*.uasset; I found them via git status, deleted them, and rebuilt the
+plan by walking Content/Art on disk. That is why run two reached 31 of 32 instead of 24.
+
+WHAT DID NOT WORK
+
+The script printed:
+
+  T_Asphalt033_NormalDX        32x32 -> 1024x1024   src=2.11 MB   OK
+  T_PaintedPlaster017_NormalDX 32x32 -> 1024x512    src=1.07 MB   OK
+
+Two independent checks say otherwise.
+
+1. A FRESH PROCESS STILL READS 32x32. Re-running the census in a clean editor: 33 of 55 at
+   <= 64 px, T_Asphalt033_NormalDX 32x32, T_PaintedPlaster017_NormalDX 32x32. The in-process
+   readback and the next boot disagree, and the next boot is the one that counts.
+
+2. THE BYTES DID NOT MOVE.
+
+  T_Asphalt033_Roughness.uasset      727796 ->  727797   (+1 B)
+  T_Gravel043_NormalDX.uasset      2285865 -> 2285864   (-1 B)
+  T_Tiles141_NormalDX.uasset         710647 ->  716870   (+6223 B)
+  T_Wallpaper002B_Roughness.uasset   479445 ->  485857   (+6412 B)
+
++/-1 BYTE IS A NAME-TABLE OR GUID WRITE. A few KB is import metadata. A 1024x1024 normal map's
+mip chain is hundreds of KB to MB. These files are already 0.4-2.3 MB WHILE REPORTING 32x32 -
+itself a clue, because a real 32x32 texture with a full mip chain is a few KB.
+
+THE ADMISSION
+
+This is the same failure as e2dde89, committed by me. That commit claimed a GROWTH table and
+shipped byte-identical files. This run printed "OK" and shipped +/-1-byte files. In both cases a
+readback IN THE EDITING PROCESS said the change happened, and only an independent check - file
+size in git, then a fresh boot - said it had not.
+
+So the retraction's rule was correct and was NOT strong enough:
+
+  A change that alters binary asset data must show that the bytes changed.
+
+This run had that rule in its own header and STILL passed on the in-process readback, because I
+printed OK from the same call that produced the readback. A VERIFICATION THAT SHARES A CODE
+PATH WITH THE THING IT VERIFIES IS NOT A VERIFICATION.
+
+THREE UNEXPLAINED SHRINKS, FLAGGED AS A POSSIBLE REGRESSION
+
+  T_Fabric031_Roughness.uasset      2130894 -> 481626   (-1649268)
+  T_Wallpaper002C_Roughness.uasset  1584201 -> 495188   (-1089013)
+
+If those held a full-resolution chain and the re-import replaced it with a properly compressed
+one, the shrink is expected. If they held something the import dropped, it is damage.
+UNRESOLVED, and it is the first thing to check before this work is trusted. Recorded rather
+than glossed: a commit that quietly shrinks two art assets and calls it progress is exactly the
+pattern this project keeps having to undo.
+
+WHAT IS CONFIRMED GOOD
+
+* 0 "Default Material will be used", 0 "Failed to compile Material" after the re-ingest. The
+  sampler contract from 8258ea1 SURVIVED a replace_existing_settings=True import, which was the
+  specific risk this script was built around - recorded sRGB and compression are restored after
+  the import, so node/texture agreement was not undone.
+* The six mis-placed assets were found and deleted.
+* T_Asphalt002_Disp is the one genuine gap: no displacement map in either the fetched zip or the
+  older _pot PNG ingest. Asphalt002_1K-JPG.zip DOES contain Asphalt002_1K-JPG_Displacement.jpg,
+  so it is fetchable and simply was not requested.
+
+NEXT EXPERIMENT, STATED SO IT CANNOT BE SELF-CONFIRMING AGAIN
+
+1. DO NOT TRUST blueprint_get_size_x(). It reported 1024x1024 in the editing process and 32x32
+   in the next boot for the same asset. The authoritative value is the texture's PlatformData mip
+   size, or failing that the .uasset byte size, and the two must be reconciled before anything
+   else is attempted.
+2. Find where the stored size cap actually lives. replace_existing_settings=True is the
+   documented way to clear it and it did not work here, so the cap is probably NOT in the import
+   task - likely the texture's LODGroup, or a TextureGroup the asset inherits (lod_group is
+   TEXTUREGROUP_WORLD_NORMAL_MAP on every one of these).
+3. Any future re-import is verified by FILE SIZE IN GIT, FROM A SEPARATE PROCESS, before the word
+   "OK" is allowed to appear anywhere.
+
+The 31 art textures are NOT fixed and are NOT claimed to be. BP_Threat.uasset untouched:
+SHA256 109DEDAC...C4D3D.

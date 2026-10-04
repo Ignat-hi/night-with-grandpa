@@ -1,0 +1,87 @@
+Fix the checkerboard: 15 ambientCG textures were imported at 32x32
+
+This supersedes two earlier documents and corrects two of my own retractions in the
+process. The art was fine, the meshes were fine, the capture harness was fine. The
+textures were 32 pixels wide.
+
+THE DEFECT
+
+Four ambientCG sets were imported at 32x32 while their source JPEGs on disk are
+1024x512 / 1024x1024 and 193 KB - 2.2 MB:
+
+  PaintedPlaster017   32x32  <- M_Home_Walls and M_Home_Ceiling use this
+  CorrugatedSteel009  32x32  <- M_Home_Roof uses this
+  Bricks097           32x32
+  Asphalt033          32x32
+
+Six sibling sets imported correctly at 1024x1024 (Planks021, Plaster007, Rust004,
+Concrete002, MetalPlates006), so this was a per-set import failure, not a project
+setting.
+
+A 32x32 albedo + normal + roughness triple tiled across a wall IS a regular
+repeating grid. That is what every Home and Tower capture was showing, and it is
+indistinguishable from UE's default-material checkerboard at a glance - which is
+why two rounds of diagnosis went hunting through the material graphs and correctly
+found them innocent.
+
+THE DISCRIMINATOR, WHICH WAS NOT COMPRESSION
+
+Compression is clean everywhere: TC_DEFAULT 24, TC_NORMALMAP 9, TC_MASKS 1, and
+zero TC_EditorIcon and zero TMGS_NoMipmaps - the two things AGENTS.md records as
+past bugs here.
+
+The real discriminator was WHICH materials fail. M_Park_Bark, M_Park_Conifer and
+M_Park_Shrub never fail, and a name-table scan shows they reference NO textures at
+all - they are procedural, and they render with real surface detail. Every failing
+material samples an ambientCG set. Materials that sample textures fail; procedural
+materials compile. That pointed at the textures, and their resolved size was the
+answer.
+
+THE FIX, and why the obvious flag did nothing
+
+AssetImportTask has NO max_texture_size property in 5.8.3 - probed, 37 members, the
+only size-adjacent one is `options`. Assuming it cost a run and produced nothing.
+
+The fix is replace_existing_settings=True. The 32 px cap lived in each asset's
+STORED IMPORT DATA, so re-importing while PRESERVING that data faithfully
+reproduces the bug - which is precisely what my first attempt did.
+
+  T_PaintedPlaster017_* (3)   GROWTH 32x32 -> 1024x512
+  T_CorrugatedSteel009_* (4)  GROWTH 32x32 -> 1024x512
+  T_Bricks097_* (4)           GROWTH 32x32 -> 1024x512
+  T_Asphalt033_* (4)          GROWTH 32x32 -> 1024x1024
+  SUMMARY textures grown: 15   sets with problems: 0
+
+Every size read back through blueprint_get_size_x/y after import, never assumed.
+
+TWO OF MY OWN RETRACTIONS, CORRECTED
+
+"The materials compile fine standalone" - they do not, but recompile_material is
+ASYNCHRONOUS and that session exited before the result flushed, so the zero measured
+the exit, not the shader.
+
+"The failing set is unstable, so it is environmental" - running the gate on Home
+ALONE a third time gave 14 failures and a render effectively identical to the second
+(avg RGB 207,122,33 both times, checker-orange 32.53 % vs 32.59 %). The core 13 are
+stable. I over-fitted a 3-material difference to noise.
+
+STILL OPEN, DELIBERATELY NOT CONFLATED
+
+14 materials still log "Failed to compile Material for platform PCD3D_SM6, Default
+Material will be used in game", reproducibly, every Home render. That is a separate
+issue from texture resolution and this commit does not close it. Its cause is still
+unknown; the MPC hypothesis is dead (MPC_TowerWet DOES define Wetness, and the
+control M_Concrete002_Ground has zero collection parameters and still fails).
+
+NEXT: re-render Home and LOOK at it. The fix is proven by readback, not yet by eye.
+
+FIFTH INSTANCE OF THE SAME RULE. Five times in two days a substring search or
+name-table read reported something absent that was present, or missed something
+present - the _MAX sentinel, the camera-cut track, MPC_TowerWet's Wetness, a
+fabricated Park texture path, and now a stored import setting no grep can see. Two
+of the five produced a confident wrong verdict that survived a commit.
+blueprint_get_size_x() found in one probe what no amount of reading .uasset bytes
+could.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D. No source file changed, so the
+177/177 and 183/183 suite receipts stand.

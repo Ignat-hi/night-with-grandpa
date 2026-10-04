@@ -1,0 +1,94 @@
+Checkerboard: the engine named its own cause; 15 textures fixed, 38 materials recompiled, NOT complete
+
+Research/level_visual_sweep_2026-10-01.md proved the grid is the ENGINE DEFAULT MATERIAL -
+probe_home_z400.png holds three distinct checker pitches in one room, which no single tiled
+texture can produce. This goes one level further and reads WHY.
+
+THE ENGINE SAYS, VERBATIM
+
+  LogMaterial: M_Home_Metal.uasset: Failed to compile Material for platform PCD3D_SM6,
+  Default Material will be used in game.
+    (Node TextureSampleParameter2D) Sampler type is Color, should be Normal for
+      /Game/Art/LevelMats/T/Rust004/T_Rust004_NormalDX
+
+"Default Material will be used in game" IS the checkerboard. UE substitutes the default
+surface material whenever a shader fails to compile. That one sentence explains every earlier
+dead end, because all of these were TRUE AT THE SAME TIME as a grid on screen:
+
+  * actor materials correct - 49/49 verified by readback
+  * material graphs rich and fully bound
+  * textures at full 1024, not the 32x32 stub
+  * and in run5, ZERO compile warnings
+
+None of that is inconsistent with a grid. A perfectly wired material whose SHADER fails to
+compile still renders as the default material.
+
+INVENTORY
+
+  materials force-recompiled            38
+  "Failed to compile Material ... SM6"  38
+  "Sampler type is ... should be ..."   82
+  distinct offending textures           20
+
+Before the forced recompile only 4 failures were logged. Not because 34 were fine - because
+ONLY LOADED MATERIALS COMPILE AT BOOT, so the rest were never attempted and never logged. Four
+warnings was an artefact of what happened to be in memory, which is why run5's zero warnings
+was never evidence.
+
+WHAT WAS CHANGED
+
+  _staging/fix_sampler_types.py       15 textures corrected (srgb=False, TC_NORMALMAP on the
+                                      normal maps). 15/15 landed on disk. Readback: 38 linear,
+                                      0 still sRGB, 0 failures.
+  _staging/recompile_materials.py     all 38 art materials force-recompiled, because a
+                                      material that failed to compile is CACHED AS FAILED
+                                      and a new process replays the error rather than retrying
+                                      it. That is the mechanism behind run5's paradox, and it
+                                      is why a texture fix alone could not have worked.
+
+WHAT IS NOT FIXED
+
+A fresh process STILL reports 38 failing materials and 82 sampler errors - while a read-only
+probe shows the textures are now individually correct:
+
+  T_Rust004_NormalDX    srgb=False TC_NORMALMAP -> Normal           (engine wants Normal)
+  T_Concrete002_Rough   srgb=False TC_MASKS     -> Masks            (engine wants Masks)
+  T_Rust004_Roughness   srgb=False TC_DEFAULT   -> Linear Color     (engine wants Linear Color)
+
+So the texture and the complaint cannot both describe the same moment, which means THE
+PER-TEXTURE FLAGS ARE NOT WHAT THE COMPILER READS.
+
+These textures carry lod_group, and this project set them to TMGS_FromTextureGroup - which
+AGENTS 2.6 records as this project's own project-wide fix (T_Asphalt002_* and T_Concrete002_*
+were moved off TMGS_NoMipmaps onto it). That mode is precisely the one in which the GROUP
+supplies the settings and the texture's own flags are ignored.
+
+Checked and eliminated as far as possible from here:
+  * Config/DefaultEngine.ini declares NO [TextureGroups] block, and no sRGB/TextureGroup
+    setting beyond WorkingColorSpaceChoice=sRGB
+  * there is no Engine/Content/EngineResources/TextureGroups folder, so the textures use the
+    ENGINE DEFAULTS: TEXTUREGROUP_World with sRGB = TRUE, TEXTUREGROUP_WorldNormalMap with
+    sRGB = false
+
+A roughness/metalness/AO map in TEXTUREGROUP_World therefore reports SAMPLERTYPE_Color - which
+is EXACTLY the error text - regardless of its own flag. That is the leading candidate.
+
+NOT YET PROVEN. Proving it needs the group objects, and they were not readable from Python in
+this pass: the probe reported grpSrgb=None, so "no override detected" is a FAILED READ, not a
+measurement. Stated as UNVERIFIED deliberately.
+
+NEXT EXPERIMENT
+
+  1. Print the real settings of TEXTUREGROUP_World and TEXTUREGROUP_WorldNormalMap. If
+     TEXTUREGROUP_World.sRGB is true, the mechanism is confirmed.
+  2. Move non-colour data maps out of TEXTUREGROUP_World. Do NOT put roughness maps in the
+     NormalMap group - that makes the sampler agree and leaves the compression wrong.
+  3. Recompile all 38 and require 0 "Default Material will be used in game".
+  4. Only then re-render and look. A zero-warning log is not a picture.
+
+Also recorded: probe_sampler_types.py reported 8 "MISMATCH" rows that are ITS OWN bug - it
+compared str(compression_settings) ("<TextureCompressionSettings.TC_NORMALMAP: 1>") against
+the literal "TC_NORMALMAP", so its derived sampler always fell through to Linear Color. The
+textures are correct; the comparison was not.
+
+No code changed. BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

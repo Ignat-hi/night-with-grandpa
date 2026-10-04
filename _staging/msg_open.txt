@@ -1,0 +1,68 @@
+Narrow the checkerboard to one discriminator, and retract two of my own hypotheses
+
+The 32x32 texture fix was real and is kept, but it was NOT the cause. Rendering Home
+again after it produced a byte-for-byte identical image:
+
+                    before fix      after fix
+  avg RGB           (207,122,33)    (207,122,33)
+  checker-orange    32.53 %         32.50 %
+  distinct colours  115             114
+  materials failing 14              14
+
+The material never compiles, so the pixels behind it do not matter yet.
+
+THE ONE DISCRIMINATOR THAT SURVIVES EVERY CONTROL
+
+  FAIL for PCD3D_SM6                   COMPILE
+    M_Home_Walls       1 coll node       M_Park_Bark         0 coll nodes
+    M_Home_Floor       1                 M_Park_Conifer      0
+    M_Home_Ceiling     1                 M_Park_Shrub        0
+    M_Home_Roof        1
+    M_Home_Metal       1                 M_Concrete002_Ground 0  <- and it FAILS
+    M_Home_Wood        1                 M_Concrete002        0  <- and it FAILS
+    M_Home_Courtyard   1
+    M_Home_Well        1
+    M_Tower_Concrete   1
+    M_Tower_Metal      1
+
+Every material that samples a texture fails. Every material that samples none
+compiles. M_Park_Bark has 8 expressions and zero texture samples and renders with
+real surface detail; M_Concrete002_Ground has 4 TextureSample and fails. Texture
+SIZE was the wrong variable.
+
+HYPOTHESES KILLED, WITH THE CONTROL THAT KILLED EACH
+
+  "The MPC parameter type mismatches." All 10 Home/Tower materials hold a
+  CollectionParameter on MPC_TowerWet, which defines Wetness (scalar) and WetTint
+  (vector), so a type disagreement would be a compile error. DEAD -
+  M_Concrete002_Ground and M_Concrete002 have ZERO collection nodes and still fail.
+
+  "A texture is capped or mis-compressed." DEAD - 37 textures probed: TC_DEFAULT 24,
+  TC_NORMALMAP 9, TC_MASKS 1, TC_EditorIcon 0, TMGS_NoMipmaps 0.
+
+  "Some textures are 32x32 placeholders." REAL BUG, WRONG CAUSE - fixed, image
+  unchanged.
+
+TWO MORE RETRACTIONS OF MY OWN
+
+  "The materials compile fine standalone" - recompile_material is ASYNCHRONOUS and
+  that session exited before the result flushed, so the zero measured the exit.
+
+  "The failing set is unstable, so it is environmental" - Home-only run 3 gave 14
+  failures and an identical image. The core 13 are stable. I over-fitted a
+  3-material difference between two runs that also rendered different levels.
+
+Both retractions came from reaching for an environmental explanation because the
+unwelcome one - these materials are broken - was sitting right there. It is still the
+best supported: 14 materials do not compile for PCD3D_SM6, every run, and the engine
+substitutes the Default Material, which IS the checkerboard.
+
+NEXT, ONE CHEAP ACTION: re-run the gate on Home with
+-LogCmds="LogMaterial VeryVerbose,LogShaderCompilers VeryVerbose". At default
+verbosity UE emits only the summary line with no detail. My earlier verbose attempt
+produced no error text because it ran in a park session where none of the failing
+materials are used, so nothing was ever compiled. The detail needs a level that
+actually renders one.
+
+No asset changed in this commit.
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

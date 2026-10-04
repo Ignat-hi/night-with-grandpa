@@ -1,0 +1,90 @@
+Home + Tower lighting: mean luminance 139 -> 53, amber wash gone, target NOT yet reached
+
+Closes the loop opened by 3f3168c, which measured the cause and refused to guess.
+
+WHAT CHANGED  (_staging/fix_home_tower_lighting.py, both levels verified on disk by git status)
+
+1. Fixture colour, 18 lights. Every interior point light in Home (8) and every point and spot
+   in Tower (10) was rgb=255/133/46 - a saturated orange, roughly 2500 K pushed much further.
+   Now 255/200/150, a warm incandescent.
+
+2. exposure_offset = -1.6 on the existing unbound PostProcessVolume_0 in both levels, with
+   b_override_exposure_offset. That volume had ZERO overrides enabled, so nothing at all was
+   being done about exposure, contrast, vignette or saturation in ANY level.
+
+INTENSITY WAS DELIBERATELY NOT TOUCHED. The census had shown Factory renders four times darker
+with lights 20-100x stronger, so intensity was the wrong first lever. It was left as the
+authorised next step, and the re-capture shows it is now the step that remains.
+
+THE GATE MOVED - same cameras, same harness
+
+  Home  close_texture   139.32 ->  53.09   -62%
+  Home  void_check      140.83 ->  56.49   -60%
+  Home  exterior        149.70 ->  58.81   -61%
+  Tower close_texture   136.25 ->  51.47   -62%
+
+Clipping stayed negligible: 0.044-0.404% against 0.17-1.40% before. So this is a real exposure
+reduction, not a crush - nothing is being clipped to make the number look better.
+
+THIS IS NOT THE TARGET YET. The goal was ~20-40 and the frames sit at 51-59. Stated as partial
+rather than rounded up. Tower catwalk_void returned OK-BUT-DRIFTING and carries no verdict:
+auto exposure was still moving, so its luminance is a snapshot of the eye adapting.
+
+WHAT THE PICTURE SHOWS
+
+Before: every surface crushed into one amber band, shadows filled, no colour anywhere.
+After: cool blue-grey plaster with visible surface texture, a bare bulb that now reads as an
+actual SOURCE with warm falloff across the ceiling, a dark window onto night with warm spill
+along the mullions, wood plank flooring with real grain, and a genuinely dark alcove.
+
+The thing that matters is not the number. THERE IS SOMEWHERE DARK FOR GRANDPA TO COME FROM NOW.
+That is the difference between a lit room and a night-survival horror scene.
+
+WHAT THE CHANGE EXPOSED NEXT
+
+The walls now read as heavy blue speckle rather than plaster - probably an over-strong normal
+on T_PaintedPlaster017_NormalDX (M_Home_Walls), invisible while the frame was blown out at 139.
+A default-detail read cannot be judged under a wash. UNVERIFIED; the fix is normal-strength
+reduction, not a texture reimport.
+
+A TOOLING CONSTRAINT, MEASURED, THAT SHAPES WHAT IS POSSIBLE
+
+Only 7 b_override_* flags exist on PostProcessSettings in UE 5.8:
+
+  b_override_exposure_offset
+  b_override_eye_adaptation_high_percent / low_percent
+  b_override_eye_adaptation_max_brightness / min_brightness
+  b_override_eye_adaption_speed_down / speed_up
+
+So VIGNETTE, COLOUR CONTRAST and COLOUR SATURATION OVERRIDES CANNOT BE SET FROM PYTHON AT ALL -
+the FOverrideBitField that gates them is not exposed. The values can be written and will be
+silently ignored. That is why this pass produced a genuine exposure shift and no vignette or
+grading, and why those levers need the editor UI rather than a script.
+
+Two name corrections found by PROBING rather than assuming, both of which would have reported
+success while setting nothing: exposure_compensation does not exist in 5.8 (it is
+exposure_offset), and color_contrast / color_saturation are Vector4, not floats.
+
+THREE FAILED SAVES, AND WHY THE SCRIPT HAD TO BE TRUSTED LESS THAN git status
+
+EditorLoadingAndSavingUtils.save_map was called three wrong ways and every failure landed
+AFTER the colours were already changed in memory, so each attempt printed a plausible
+per-level progress line and persisted nothing:
+
+  save_map(package)          -> required argument 'asset_path' (pos 2) not found
+  save_map(package, package) -> Cannot nativize 'str' as 'World'
+  save_map wants a World OBJECT; EditorAssetLibrary.save_asset is the working path
+
+Confirmed instead by git status --short Content/GrandpaNight/Maps showing both .umap modified. A
+per-level "saved" line is a claim; the working tree is the evidence.
+
+NEXT STEP, NAMED
+
+Frames are at 51-59 against a target of 20-40. The authorised step 3 is live: trim interior
+point/spot intensity, which the census showed is a real lever AFTER hue and exposure are
+handled. Re-capture and read the number. Do not push exposure_offset much further alone -
+clipping is already near zero and further pull crushes the dark areas rather than widening the
+range.
+
+Park and Factory NOT modified - they measure 9-30 and 20-39 and are already correct.
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

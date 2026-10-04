@@ -1,0 +1,74 @@
+Bind peek to Q, and add the test whose absence let it stay unbound for six days
+
+Outcome #5 requires "listen/peek/flashlight-battery" verified in PIE. Peek was
+unreachable: a player could not press it.
+
+THE DEFECT
+
+The verb had been fully built since 26.09 - SetPeeking, OnPeekingChanged, the 2.5 s
+ceiling, the FOV and camera offset, the battery cost, the listen interlock - and SIX
+tests in GNFearToolsTests.cpp drove it. None of them could have noticed it was
+unreachable, because all six call SetPeeking(true) DIRECTLY, bypassing the input layer.
+
+All seven SetPeeking call sites in GNCharacter.cpp were SetPeeking(false) releases:
+duration expired (:560), flashlight input idle (:759), flashlight on (:815), listening
+takes over (:906), the definition (:936), Blueprint-before-light-assigned (:964), death
+(:1416). SetPeeking(true) was called NOWHERE in the module.
+
+And the underlying cause is a gap in the TESTS, not the gameplay: nothing in the module
+asserted that a binding EXISTS. A verb with no key is indistinguishable from a working
+verb to every other assertion in the file, so the suite stayed green for six days.
+
+THE FIX
+
+  GNCharacter.h    PeekAction UPROPERTY + HandlePeekStart/HandlePeekEnd
+  GNCharacter.cpp  GNIA_Peek action, IMC->MapKey(PeekAction, EKeys::Q),
+                   two BindAction calls, two handler bodies
+  GNFearToolsTests.cpp  NightWithGrandpa.GNFearTools.Input.EveryVerbHasAKey
+
+Started + Completed, not Started alone: peek is a held posture with a duration timer and
+an OnPeekingChanged broadcast, so releasing the key has to end it the way the timer does.
+Bind only Started and the verb would run to 2.5 s every time - a different verb on the
+same key.
+
+Q, NOT E. README 3 reserves E for "укрытие / задержать дыхание" (cover / hold-breath). That
+row is struck through because the verb is unbuilt, NOT because it is abandoned, so taking
+E would spend a key a future verb already holds. Q is bound to nothing and appears nowhere.
+
+THE TEST, WHICH IS THE POINT
+
+It tests the binding TABLE, not the verb: every declared action must be mapped to its
+expected key. It reads the class default object, where the constructor has already built
+the whole action set and GNRuntimeIMC - so it needs no world, no spawn and no PIE, and
+cannot be one of the Tier-2 tests that silently do not run headless. Keys are compared as
+FNames, not display strings, because a display name is localised and the assertion must
+not depend on the user's locale.
+
+PROVEN LOAD-BEARING. Reverting the single IMC->MapKey(PeekAction, ...) line:
+
+  without the binding : 178 found, 177 Success,  1 Fail
+  with    the binding : 178 found, 178 Success,  0 Fail
+  the one failure    : Result={Fail} Name={EveryVerbHasAKey}
+
+No other test moves. RHI population on the fixed code: 184/184. Suite is green in both
+populations - 178/178 -nullrhi, 184/184 RHI, up from 177/183, the +1 being this test.
+
+_staging/run_suite.ps1 (new) - run the suite in one command, counting from the log's own
+Test Completed lines and failing loudly on a zero-found filter. It exists because writing
+the invocation by hand cost 60 minutes tonight: PowerShell split the unquoted -ExecCmds
+value, Unreal rebuilt it as "-ExecCmds=Automation RunTests GrandpaNight+N", the filter
+matched nothing, and the run sat silently for an hour. That is AGENTS 3 trap 5b, now
+written up, and the script prints the filter AS THE ENGINE RECEIVED IT so the next
+truncation is visible in one glance. It also copies the log before reading it, because
+the engine holds -abslog open until it is fully dead and a swallowed "file in use" turns
+every count into 0 from a null array.
+
+DOCS - the whole controls table was re-derived, not patched
+
+Adding one action shifted every later line: MapKey F/Ctrl/C/Shift/Space/Esc moved from
+:199/:200/:201/:204/:208/:215 to :200/:201/:210/:213/:217/:224, and BindAction from
+:633-645 to :642-661. Patching only the new row would have shipped EIGHT wrong pointers,
+which is this project's most-recorded error: an inherited pointer is a claim with a file
+attached, not evidence. Counts are now 9 actions, 13 BindAction, 12 MapKey sites, 18 keys.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D. GNMenuSystem.cpp NOT staged.

@@ -1,0 +1,22 @@
+Point the Tower row at the log that actually holds the full night
+
+The previous commit's log table listed `_staging\pie_L_TowerNight.log` as Tower's
+receipt. That file is the 200 s diagnostic run that overwrote the 360 s
+full-night receipt before the clobbering bug was fixed - so the citation named
+the wrong file while describing a run it no longer contained.
+
+This is the exact failure the previous commit was about ("a citation inherited
+from a brief is not evidence"), appearing one commit later inside my own table,
+which is the only reason it is worth a commit of its own rather than a quiet
+edit.
+
+  - Tower's full night:      pie_L_TowerNight_164811.log   (Win is NOT here;
+                                                              this run is the
+                                                              147.125 s Caught)
+  - Tower's superseded 360s: pie_L_TowerNight.log          (Win 360.121 s; log
+                                                              no longer on disk)
+
+The document now says plainly that the earlier Win's log does not exist, so that
+outcome is carried by the transcribed transcript rather than by a file nobody
+can open. Both files were verified present before this edit; the point is which
+one describes which run.

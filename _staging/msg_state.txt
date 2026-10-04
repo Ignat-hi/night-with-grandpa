@@ -1,0 +1,57 @@
+AGENTS: the GPU crashes are decoded and sustained-RT now has a real receipt
+
+Two AGENTS.md state rows were stale and both are now replaced with measured facts.
+
+GPU CRASHES: the decoder was installed all along and had simply never been run.
+docs/topic/build-and-toolchain.md 3.1 recorded the commands for eleven days.
+
+  & nv-aftermath-format.exe -j <dump>
+
+Both .nv-gpudmp files decode to an IDENTICAL signature, 23 minutes apart on driver 616.92:
+
+  Device state          Error_DMA_PageFault
+  Access Type           WRITE
+  Client                Graphics Processing Cluster
+  Fault Type            Failed to translate the virtual address
+  GPU virtual address   0
+  Engine reset          true      Adapter reset  false
+  Adapter               GA104-A   (the RTX 3070 die)
+
+A write to GPU VA 0 that fails to translate, with the GPC as client, is a null-pointer write
+on the GPU. Two identical signatures is one code path, not flakiness. The live boot log
+carries "Bindless is enabled (Configuration=RayTracing)" with 32768 resource / 2048 sampler
+descriptors, and DefaultEngine.ini has r.RayTracing=True plus bEnableNaniteBindlessShading and
+bEnableNaniteBindlessRasterization=True. The leading mechanism is a bindless descriptor
+resolving to null, enabled BY DEFAULT.
+
+SUSTAINED RT: first evidence with receipts, and it is not a longer session.
+
+  _staging/soak_pie.ps1 -Arm 1, driver 617.14, RT on, bindless on:
+
+  nights run / resolved   4 / 4        each a full 364 s night on L_ParkNight
+  GPU-active load         ~24.3 min
+  wall-clock              27 min
+  RHIInterruptThread      0
+  GPU crash markers       0, across all 13,802 lines of four preserved logs
+  outcome lines in log    4            matches 4 nights - the receipts survived
+  threat move requests    122
+  chase beats             16
+  SM6 / Agility / bindless / RT   verified FROM THE LOG, not from intent
+
+Three things this deliberately does NOT claim:
+
+  * It is NOT longer than the previous best of 27 minutes. It is four complete nights with
+    every receipt preserved, which is a different and better kind of evidence: a single window
+    can hide a fault that only appears on the second and third world load.
+  * It says NOTHING about the crashes' own driver. Both dumps are 616.92; this run is 617.14.
+    The honest statement is that the retained crashes are diagnosed and the current driver runs
+    clean under RT - not that the fault is fixed.
+  * Arms 2 and 3 (-d3d12.Bindless=0, r.RayTracing=0) are NOT yet warranted. They separate
+    "bindless" from "the RT configuration" and only earn their keep IF ARM 1 CRASHES. Arm 1 is
+    clean, so running them now would produce three clean arms and still separate nothing.
+
+Also replaced: the old row said the two DEVICE_HUNG dumps were "decoded by nobody" and gave a
+bundle count that had drifted. The count keeps drifting and build-and-toolchain.md 3 still says
+7 - count them, inherit neither number.
+
+No code changed. BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

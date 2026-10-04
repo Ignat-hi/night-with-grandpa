@@ -1,0 +1,597 @@
+{
+ "started_utc": "2026-10-04T14:43:08Z",
+ "scope": {
+  "may_write": [
+   "/Game/GNProbe/M_ScalarSetterProbe.M_ScalarSetterProbe"
+  ],
+  "must_not_write": [
+   "/Game/GN_Character/GN_Face.GN_Face",
+   "BP_Threat",
+   "antag_eye_mask_4k"
+  ],
+  "gn_face_mode": "READ-ONLY, hashed before and after"
+ },
+ "errors": [],
+ "warnings": [
+  "face.get_editor_property('expressions') -> Exception: Material: Property 'Expressions' for attribute 'expressions' on 'Material' is protected and cannot be read",
+  "face.get_editor_property('expression_collection') -> Exception: Material: Failed to find property 'expression_collection' for attribute 'expression_collection' on 'Material'",
+  "face.get_editor_property('scalar_parameter_values') -> Exception: Material: Failed to find property 'scalar_parameter_values' for attribute 'scalar_parameter_values' on 'Material'",
+  "face.get_editor_property('texture_parameter_values') -> Exception: Material: Failed to find property 'texture_parameter_values' for attribute 'texture_parameter_values' on 'Material'",
+  "face.get_editor_property('vector_parameter_values') -> Exception: Material: Failed to find property 'vector_parameter_values' for attribute 'vector_parameter_values' on 'Material'",
+  "face.get_editor_property('static_parameters') -> Exception: Material: Failed to find property 'static_parameters' for attribute 'static_parameters' on 'Material'",
+  "face.get_editor_property('base_color') -> Exception: Material: Failed to find property 'base_color' for attribute 'base_color' on 'Material'",
+  "face.get_editor_property('emissive_color') -> Exception: Material: Failed to find property 'emissive_color' for attribute 'emissive_color' on 'Material'",
+  "face.get_editor_property('cached_expression_data') -> Exception: Material: Failed to find property 'cached_expression_data' for attribute 'cached_expression_data' on 'Material'",
+  "post_edit_change -> AttributeError: 'Material' object has no attribute 'post_edit_change'",
+  "post_edit_change_property -> AttributeError: 'Material' object has no attribute 'post_edit_change_property'",
+  "EditorLoadingAndSavingUtils.save_packages(only_dirty=False) -> TypeError: EditorLoadingAndSavingUtils: Failed to convert parameter 'packages_to_save' when calling function 'EditorLoadingAndSavingUtils.SavePackages' on 'Default__EditorLoadingAndSavingUtils'\n  TypeError: NativizeProperty: Cannot nativize 'list' as 'PackagesToSave' (ArrayProperty)\n    TypeError: NativizeProperty: Cannot nativize 'Material' as 'TransientPythonProperty' (ObjectProperty)\n      TypeError: NativizeObject: Cannot nativize 'Material' as 'Object' (allowed Class type: 'Package')"
+ ],
+ "mel_dir_len": 126,
+ "mel_dir_full": [
+  "acquire_editor_element_handle",
+  "call_method",
+  "cast",
+  "clear_all_material_instance_parameters",
+  "connect_material_expressions",
+  "connect_material_property",
+  "create_material_expression",
+  "create_material_expression_in_function",
+  "delete_all_material_expressions",
+  "delete_all_material_expressions_in_function",
+  "delete_material_expression",
+  "delete_material_expression_in_function",
+  "delete_unused_expressions",
+  "disconnect_material_expressions",
+  "disconnect_material_property",
+  "duplicate_material_expression",
+  "get_child_instances",
+  "get_class",
+  "get_default_object",
+  "get_editor_property",
+  "get_fname",
+  "get_full_name",
+  "get_input_node_output_name_for_material_expression",
+  "get_inputs_for_material_expression",
+  "get_inputs_for_material_function_expression",
+  "get_material_default_scalar_parameter_value",
+  "get_material_default_static_switch_parameter_value",
+  "get_material_default_texture_parameter_value",
+  "get_material_default_vector_parameter_value",
+  "get_material_expression_input_names",
+  "get_material_expression_input_types",
+  "get_material_expression_node_position",
+  "get_material_expression_output_names",
+  "get_material_expressions",
+  "get_material_function_expressions",
+  "get_material_instance_runtime_virtual_texture_parameter_value",
+  "get_material_instance_scalar_parameter_value",
+  "get_material_instance_sparse_volume_texture_parameter_value",
+  "get_material_instance_static_switch_parameter_value",
+  "get_material_instance_texture_parameter_value",
+  "get_material_instance_vector_parameter_value",
+  "get_material_property_input_node",
+  "get_material_property_input_node_output_name",
+  "get_material_selected_nodes",
+  "get_material_used_textures",
+  "get_materials_referencing_function",
+  "get_name",
+  "get_nanite_override_material",
+  "get_num_material_expressions",
+  "get_num_material_expressions_in_function",
+  "get_num_shader_types",
+  "get_outer",
+  "get_outermost",
+  "get_package",
+  "get_path_name",
+  "get_scalar_parameter_names",
+  "get_scalar_parameter_source",
+  "get_static_switch_parameter_names",
+  "get_static_switch_parameter_source",
+  "get_statistics",
+  "get_texture_parameter_names",
+  "get_texture_parameter_source",
+  "get_typed_outer",
+  "get_used_textures",
+  "get_vector_parameter_names",
+  "get_vector_parameter_source",
+  "get_world",
+  "has_material_usage",
+  "has_material_usage_override",
+  "is_editor_property_overridden",
+  "is_material_instance_parameter_overridden",
+  "is_package_external",
+  "layout_material_expressions",
+  "layout_material_function_expressions",
+  "list_shaders",
+  "modify",
+  "recompile_material",
+  "refresh_material_editor",
+  "refresh_material_function_editor",
+  "refresh_material_instance_editor",
+  "rename",
+  "rename_material_function_parameter_group",
+  "rename_material_parameter_group",
+  "reset_editor_property",
+  "set_base_material_usage",
+  "set_editor_properties",
+  "set_editor_property",
+  "set_material_instance_parameter_override",
+  "set_material_instance_parent",
+  "set_material_instance_runtime_virtual_texture_parameter_value",
+  "set_material_instance_scalar_parameter_value",
+  "set_material_instance_sparse_volume_texture_parameter_value",
+  "set_material_instance_static_switch_parameter_value",
+  "set_material_instance_texture_parameter_value",
+  "set_material_instance_vector_parameter_value",
+  "set_material_usage",
+  "set_material_usage_override",
+  "static_class",
+  "update_material_function",
+  "update_material_instance"
+ ],
+ "dir_control": {
+  "probe": "get_material_default_scalar_parameter_value",
+  "found_in_dir": true,
+  "source_of_truth": "MaterialEditingLibrary.h:296"
+ },
+ "mel_material_setters": [
+  "set_material_usage",
+  "set_material_usage_override"
+ ],
+ "mel_getter_on_face": {
+  "ok": true,
+  "value": 4.0
+ },
+ "umaterial_property_candidates": {
+  "expressions": {
+   "ok": false,
+   "error": "Exception: Material: Property 'Expressions' for attribute 'expressions' on 'Material' is protected and cannot be read",
+   "verdict": "UNREADABLE"
+  },
+  "expression_collection": {
+   "ok": false,
+   "error": "Exception: Material: Failed to find property 'expression_collection' for attribute 'expression_collection' on 'Material'",
+   "verdict": "UNREADABLE"
+  },
+  "editor_only_data": {
+   "ok": true,
+   "value": "<Object '/Game/GN_Character/GN_Face.GN_Face:GN_FaceEditorOnlyData' (0x00000002116AC800) Class 'MaterialEditorOnlyData'>",
+   "type": "MaterialInterfaceEditorOnlyData",
+   "len": null,
+   "verdict": "READABLE"
+  },
+  "scalar_parameter_values": {
+   "ok": false,
+   "error": "Exception: Material: Failed to find property 'scalar_parameter_values' for attribute 'scalar_parameter_values' on 'Material'",
+   "verdict": "UNREADABLE"
+  },
+  "texture_parameter_values": {
+   "ok": false,
+   "error": "Exception: Material: Failed to find property 'texture_parameter_values' for attribute 'texture_parameter_values' on 'Material'",
+   "verdict": "UNREADABLE"
+  },
+  "vector_parameter_values": {
+   "ok": false,
+   "error": "Exception: Material: Failed to find property 'vector_parameter_values' for attribute 'vector_parameter_values' on 'Material'",
+   "verdict": "UNREADABLE"
+  },
+  "static_parameters": {
+   "ok": false,
+   "error": "Exception: Material: Failed to find property 'static_parameters' for attribute 'static_parameters' on 'Material'",
+   "verdict": "UNREADABLE"
+  },
+  "base_color": {
+   "ok": false,
+   "error": "Exception: Material: Failed to find property 'base_color' for attribute 'base_color' on 'Material'",
+   "verdict": "UNREADABLE"
+  },
+  "emissive_color": {
+   "ok": false,
+   "error": "Exception: Material: Failed to find property 'emissive_color' for attribute 'emissive_color' on 'Material'",
+   "verdict": "UNREADABLE"
+  },
+  "material_domain": {
+   "ok": true,
+   "value": "<MaterialDomain.MD_SURFACE: 0>",
+   "type": "MaterialDomain",
+   "len": null,
+   "verdict": "READABLE"
+  },
+  "blend_mode": {
+   "ok": true,
+   "value": "<BlendMode.BLEND_OPAQUE: 0>",
+   "type": "BlendMode",
+   "len": null,
+   "verdict": "READABLE"
+  },
+  "cached_expression_data": {
+   "ok": false,
+   "error": "Exception: Material: Failed to find property 'cached_expression_data' for attribute 'cached_expression_data' on 'Material'",
+   "verdict": "UNREADABLE"
+  }
+ },
+ "expressions_route": {
+  "get_editor_property": {
+   "raised": "Exception: Material: Property 'Expressions' for attribute 'expressions' on 'Material' is protected and cannot be read"
+  },
+  "get_material_expressions": {
+   "ok": true,
+   "value": 21
+  }
+ },
+ "face_expression_count": 21,
+ "face_census": {
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTextureSample_0": {
+   "class": "MaterialExpressionTextureSample",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_0": {
+   "class": "MaterialExpressionTime",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_0": {
+   "class": "MaterialExpressionMultiply",
+   "const_b": 1.3819999694824219,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionSine_0": {
+   "class": "MaterialExpressionSine",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_1": {
+   "class": "MaterialExpressionMultiply",
+   "const_b": 0.41999998688697815,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionAdd_0": {
+   "class": "MaterialExpressionAdd",
+   "const_b": 1.0,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTime_1": {
+   "class": "MaterialExpressionTime",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_2": {
+   "class": "MaterialExpressionMultiply",
+   "const_b": 45.869998931884766,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionSine_1": {
+   "class": "MaterialExpressionSine",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_3": {
+   "class": "MaterialExpressionMultiply",
+   "const_b": 0.029999999329447746,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionAdd_1": {
+   "class": "MaterialExpressionAdd",
+   "const_b": 1.0,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionClamp_0": {
+   "class": "MaterialExpressionClamp",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionTextureSample_1": {
+   "class": "MaterialExpressionTextureSample",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionScalarParameter_0": {
+   "class": "MaterialExpressionScalarParameter",
+   "default_value": 4.0,
+   "parameter_name": "EyeEmissive",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_4": {
+   "class": "MaterialExpressionMultiply",
+   "const_b": 1.0,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_5": {
+   "class": "MaterialExpressionMultiply",
+   "const_b": 1.0,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionConstant_0": {
+   "class": "MaterialExpressionConstant",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionConstant_1": {
+   "class": "MaterialExpressionConstant",
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionLinearInterpolate_0": {
+   "class": "MaterialExpressionLinearInterpolate",
+   "const_b": 1.0,
+   "const_a": 0.0,
+   "desc": ""
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionScalarParameter_1": {
+   "class": "MaterialExpressionScalarParameter",
+   "default_value": 0.550000011920929,
+   "parameter_name": "FlickerMin",
+   "desc": "E4 breath window FlickerMin (wired to the emissive Clamp)"
+  },
+  "/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionScalarParameter_2": {
+   "class": "MaterialExpressionScalarParameter",
+   "default_value": 1.4500000476837158,
+   "parameter_name": "FlickerMax",
+   "desc": "E4 breath window FlickerMax (wired to the emissive Clamp)"
+  }
+ },
+ "face_scalars": {
+  "EyeEmissive": 4.0,
+  "FlickerMin": 0.550000011920929,
+  "FlickerMax": 1.4500000476837158
+ },
+ "face_consts": {
+  "MaterialExpressionMultiply_0": {
+   "const_b": 1.3819999694824219
+  },
+  "MaterialExpressionMultiply_1": {
+   "const_b": 0.41999998688697815
+  },
+  "MaterialExpressionAdd_0": {
+   "const_b": 1.0
+  },
+  "MaterialExpressionMultiply_2": {
+   "const_b": 45.869998931884766
+  },
+  "MaterialExpressionMultiply_3": {
+   "const_b": 0.029999999329447746
+  },
+  "MaterialExpressionAdd_1": {
+   "const_b": 1.0
+  },
+  "MaterialExpressionMultiply_4": {
+   "const_b": 1.0
+  },
+  "MaterialExpressionMultiply_5": {
+   "const_b": 1.0
+  },
+  "MaterialExpressionLinearInterpolate_0": {
+   "const_b": 1.0
+  }
+ },
+ "lever_analysis": {
+  "offsets": {
+   "MaterialExpressionAdd_0": 1.0,
+   "MaterialExpressionAdd_1": 1.0
+  },
+  "offset_used": 1.0,
+  "amplitude_nodes": [
+   "MaterialExpressionMultiply_1",
+   "MaterialExpressionMultiply_3"
+  ],
+  "amplitude_values": [
+   0.41999998688697815,
+   0.029999999329447746
+  ],
+  "frequency_nodes": [
+   "MaterialExpressionMultiply_0",
+   "MaterialExpressionMultiply_2",
+   "MaterialExpressionMultiply_4",
+   "MaterialExpressionMultiply_5"
+  ],
+  "frequency_values": [
+   1.3819999694824219,
+   45.869998931884766,
+   1.0,
+   1.0
+  ],
+  "mathematical_crest": 1.45,
+  "mathematical_trough": 0.55,
+  "clamp_window": [
+   0.550000011920929,
+   1.4500000476837158
+  ],
+  "clamp_is_inert": true,
+  "eye_emissive": 4.0,
+  "pin_liveness": "NOT MEASURED HERE -- see pin_state_probe.py"
+ },
+ "transcript": [
+  "==============================================================================",
+  "PART 1  CENSUS  (read-only)",
+  "==============================================================================",
+  "dir(MaterialEditingLibrary) -> 126 attributes (100 public)",
+  "POSITIVE CONTROL for dir(): header:296 declares the C++ fn; dir() contains the snake_case name? True",
+  "MaterialEditingLibrary setters for a *material* default (no 'instance' in name): ['set_material_usage', 'set_material_usage_override']",
+  "MEL.get_material_default_scalar_parameter_value(GN_Face,'EyeEmissive') -> {'ok': True, 'value': 4.0}",
+  "  FAIL face.get_editor_property('expressions')        Exception: Material: Property 'Expressions' for attribute 'expressions' on 'Material' is protected and cannot be read",
+  "  FAIL face.get_editor_property('expression_collection') Exception: Material: Failed to find property 'expression_collection' for attribute 'expression_collection' on 'Material'",
+  "  FAIL face.get_editor_property('scalar_parameter_values') Exception: Material: Failed to find property 'scalar_parameter_values' for attribute 'scalar_parameter_values' on 'Material'",
+  "  FAIL face.get_editor_property('texture_parameter_values') Exception: Material: Failed to find property 'texture_parameter_values' for attribute 'texture_parameter_values' on 'Material'",
+  "  FAIL face.get_editor_property('vector_parameter_values') Exception: Material: Failed to find property 'vector_parameter_values' for attribute 'vector_parameter_values' on 'Material'",
+  "  FAIL face.get_editor_property('static_parameters')  Exception: Material: Failed to find property 'static_parameters' for attribute 'static_parameters' on 'Material'",
+  "  FAIL face.get_editor_property('base_color')         Exception: Material: Failed to find property 'base_color' for attribute 'base_color' on 'Material'",
+  "  FAIL face.get_editor_property('emissive_color')     Exception: Material: Failed to find property 'emissive_color' for attribute 'emissive_color' on 'Material'",
+  "  FAIL face.get_editor_property('cached_expression_data') Exception: Material: Failed to find property 'cached_expression_data' for attribute 'cached_expression_data' on 'Material'",
+  "",
+  "-- UMaterial.get_editor_property sweep (each is its own instrument) --",
+  "  expressions                  UNREADABLE         Exception: Material: Property 'Expressions' for attribute 'expressions",
+  "  expression_collection        UNREADABLE         Exception: Material: Failed to find property 'expression_collection' f",
+  "  editor_only_data             READABLE           ",
+  "  scalar_parameter_values      UNREADABLE         Exception: Material: Failed to find property 'scalar_parameter_values'",
+  "  texture_parameter_values     UNREADABLE         Exception: Material: Failed to find property 'texture_parameter_values",
+  "  vector_parameter_values      UNREADABLE         Exception: Material: Failed to find property 'vector_parameter_values'",
+  "  static_parameters            UNREADABLE         Exception: Material: Failed to find property 'static_parameters' for a",
+  "  base_color                   UNREADABLE         Exception: Material: Failed to find property 'base_color' for attribut",
+  "  emissive_color               UNREADABLE         Exception: Material: Failed to find property 'emissive_color' for attr",
+  "  material_domain              READABLE           ",
+  "  blend_mode                   READABLE           ",
+  "  cached_expression_data       UNREADABLE         Exception: Material: Failed to find property 'cached_expression_data' ",
+  "",
+  "-- None-vs-absent discrimination on 'expressions' --",
+  "  get_editor_property('expressions') -> {\"raised\": \"Exception: Material: Property 'Expressions' for attribute 'expressions' on 'Material' is protected and cannot be read\"}",
+  "  MEL.get_material_expressions(face)  -> {'ok': True, 'value': 21}  <-- the route that works",
+  "",
+  "GN_Face: 21 expressions (MEL.get_material_expressions)",
+  "scalar PARAMETERS (settable): {\"EyeEmissive\": 4.0, \"FlickerMin\": 0.550000011920929, \"FlickerMax\": 1.4500000476837158}",
+  "",
+  "-- EVERY constant in the graph: named parameter vs baked ConstB --",
+  "  MaterialExpressionAdd_0            MaterialExpressionAdd                  BAKED ConstB     = 1.0",
+  "  MaterialExpressionAdd_1            MaterialExpressionAdd                  BAKED ConstB     = 1.0",
+  "  MaterialExpressionLinearInterpolate_0 MaterialExpressionLinearInterpolate    BAKED ConstB     = 1.0",
+  "  MaterialExpressionMultiply_0       MaterialExpressionMultiply             BAKED ConstB     = 1.3819999694824219",
+  "  MaterialExpressionMultiply_1       MaterialExpressionMultiply             BAKED ConstB     = 0.41999998688697815",
+  "  MaterialExpressionMultiply_2       MaterialExpressionMultiply             BAKED ConstB     = 45.869998931884766",
+  "  MaterialExpressionMultiply_3       MaterialExpressionMultiply             BAKED ConstB     = 0.029999999329447746",
+  "  MaterialExpressionMultiply_4       MaterialExpressionMultiply             BAKED ConstB     = 1.0",
+  "  MaterialExpressionMultiply_5       MaterialExpressionMultiply             BAKED ConstB     = 1.0",
+  "  named parameters in this material: ['EyeEmissive', 'FlickerMax', 'FlickerMin']",
+  "  'BreathAmp' as a parameter name: ABSENT (byte-verified separately)  -> the breath amplitude is NOT a parameter",
+  "",
+  "-- THE LEVER -- crest = AddOffset + sum(|amplitude ConstB|), trough = AddOffset - sum --",
+  "   Add offsets      : {\"MaterialExpressionAdd_0\": 1.0, \"MaterialExpressionAdd_1\": 1.0}   (used: 1.0)",
+  "   FREQUENCIES      : [1.3819999694824219, 45.869998931884766, 1.0, 1.0]  (periods [4.5464, 0.137, 6.2832, 6.2832] s)",
+  "   AMPLITUDES       : [0.41999998688697815, 0.029999999329447746]   <-- baked ConstB, NO parameter name exists",
+  "   crest/trough     : 1.4500 / 0.5500",
+  "   clamp window     : [0.550000011920929, 1.4500000476837158]  -> clamp is INERT (equals the natural range): True",
+  "   => the crest is set by BAKED ConstB values. EyeEmissive is a separate scalar on the",
+  "      mask multiply; it scales the clamped signal and does NOT set the crest RATIO.",
+  "",
+  "==============================================================================",
+  "PART 2  COLD WRITE  (scratch target only: /Game/GNProbe/M_ScalarSetterProbe.M_ScalarSetterProbe)",
+  "==============================================================================",
+  "created scratch material /Game/GNProbe/M_ScalarSetterProbe  class=Material",
+  "created node ProbeParam   class=MaterialExpressionScalarParameter",
+  "created node ConstProbe   class=MaterialExpressionMultiply",
+  "baseline: ProbeParam=1.0  ConstProbe.ConstB=3.0",
+  "",
+  "-- ROUTE A: expression.set_editor_property + RecompileMaterial + dirty + save --",
+  "   set ok=True   in-process expression read-back=0.574999988079071   MEL getter read-back=0.574999988079071",
+  "   RecompileMaterial returned 0 message(s): []",
+  "",
+  "-- ROUTE B: baked ConstB (the breath amplitude lever) --",
+  "   set ok=True   in-process ConstB read-back=0.41999998688697815",
+  "",
+  "-- ROUTE C: delete the ScalarParameter and recreate it with the new default --",
+  "   recreated, new_default in-process=0.574999988079071",
+  "   route C verdict: POSSIBLE -- create/delete/recompile all exposed and functional",
+  "",
+  "-- dirtying + save (each path attempted; the DISK hash is the only evidence) --",
+  "   scratch BEFORE any save: {\"error\": \"FileNotFoundError: [Errno 2] No such file or directory: 'E:\\\\\\\\GNight\\\\\\\\Content\\\\\\\\GNProbe\\\\\\\\M_ScalarSetterProbe.uasset'\"}",
+  "   material.modify                                          -> {'ok': True, 'value': False}",
+  "  FAIL post_edit_change                               AttributeError: 'Material' object has no attribute 'post_edit_change'",
+  "   post_edit_change                                         -> {'ok': False, 'error': \"AttributeError: 'Material' object has no attribute 'post_edit_change'\"}",
+  "  FAIL post_edit_change_property                      AttributeError: 'Material' object has no attribute 'post_edit_change_property'",
+  "   post_edit_change_property                                -> {'ok': False, 'error': \"AttributeError: 'Material' object has no attribute 'post_edit_change_property'\"}",
+  "   EditorAssetLibrary.save_loaded_asset                     -> {'ok': True, 'value': True}",
+  "   EditorAssetLibrary.save_asset(only_if_is_dirty=False)    -> {'ok': True, 'value': True}",
+  "  FAIL EditorLoadingAndSavingUtils.save_packages(only_dirty=False) TypeError: EditorLoadingAndSavingUtils: Failed to convert parameter 'packages_to_save' when calling function 'EditorLoadingAndSavingUtils.SavePackages' on 'Default__EditorLoadingAndSavingUtils'\n  TypeError: NativizeProperty: Cannot nativize 'list' as 'PackagesToSave' (ArrayProperty)\n    TypeError: NativizeProperty: Cannot nativize 'Material' as 'TransientPythonProperty' (ObjectProperty)\n      TypeError: NativizeObject: Cannot nativize 'Material' as 'Object' (allowed Class type: 'Package')",
+  "   EditorLoadingAndSavingUtils.save_packages(only_dirty=False) -> {'ok': False, 'error': \"TypeError: EditorLoadingAndSavingUtils: Failed to convert parameter 'packages_to_save' when calling function 'EditorLoadingAndSavingUtils.SavePackages' on 'Default__EditorLoadingAndSavingUtils'\\n  TypeError: NativizeProperty: Cannot nativize 'list' as 'PackagesToSave' (ArrayProperty)\\n    TypeError: NativizeProperty: Cannot nativize 'Material' as 'TransientPythonProperty' (ObjectProperty)\\n      TypeError: NativizeObject: Cannot nativize 'Material' as 'Object' (allowed Class type: 'Package')\"}",
+  "   scratch AFTER  saves  : {\"sha256\": \"938663FC1ED832342A9C2C2D00B559221687747651910CAB1C3B7E81D1DCF7D6\", \"bytes\": 8923, \"mtime\": \"2026-10-04T19:43:09\"}",
+  "   save changed the file: True",
+  "",
+  "-- BYTE SCAN of the saved package (plain Python; independent of the writer) --",
+  "   f32 ProbeParam target 0.575000                     -> 1 hit(s) [8605]",
+  "   f32 ConstProbe target 0.420000                     -> 1 hit(s) [8411]",
+  "   f32 Control: package must contain 1.0 (created default) -> 0 hit(s) []",
+  "",
+  "GN_Face before 9108D87D026D00ADBB53D7D59D4D90E29671246AC6D57AA5DCD21DFE2DE63DDF",
+  "GN_Face after  9108D87D026D00ADBB53D7D59D4D90E29671246AC6D57AA5DCD21DFE2DE63DDF",
+  "GN_Face UNTOUCHED: True   <-- asserted on bytes, not on intent",
+  "",
+  "VERDICT SO FAR: in-process reads agree. That is NOT the receipt.",
+  "NEXT: kill the editor, relaunch, read /Game/GNProbe/M_ScalarSetterProbe cold."
+ ],
+ "elapsed_s": 0.92,
+ "face_hash_before": {
+  "sha256": "9108D87D026D00ADBB53D7D59D4D90E29671246AC6D57AA5DCD21DFE2DE63DDF",
+  "bytes": 21187,
+  "mtime": "2026-10-04T02:00:28"
+ },
+ "scratch_class": "Material",
+ "phase0_baseline": {
+  "probe_param": 1.0,
+  "const_probe_const_b": 3.0,
+  "mel_getter_probe_param": {
+   "ok": true,
+   "value": 1.0
+  }
+ },
+ "route_c_recreate": {
+  "deleted_path": "/Game/GNProbe/M_ScalarSetterProbe.M_ScalarSetterProbe:MaterialExpressionScalarParameter_0",
+  "count_after_delete": 1,
+  "recreated": true,
+  "new_default_in_process": 0.574999988079071,
+  "new_path": "/Game/GNProbe/M_ScalarSetterProbe.M_ScalarSetterProbe:MaterialExpressionScalarParameter_1",
+  "recompile": {
+   "ok": true,
+   "value": []
+  }
+ },
+ "hash_before_save": {
+  "error": "FileNotFoundError: [Errno 2] No such file or directory: 'E:\\\\GNight\\\\Content\\\\GNProbe\\\\M_ScalarSetterProbe.uasset'"
+ },
+ "dirty_attempts": {
+  "material.modify": {
+   "ok": true,
+   "value": false
+  },
+  "post_edit_change": {
+   "ok": false,
+   "error": "AttributeError: 'Material' object has no attribute 'post_edit_change'"
+  },
+  "post_edit_change_property": {
+   "ok": false,
+   "error": "AttributeError: 'Material' object has no attribute 'post_edit_change_property'"
+  },
+  "EditorAssetLibrary.save_loaded_asset": {
+   "ok": true,
+   "value": true
+  },
+  "EditorAssetLibrary.save_asset(only_if_is_dirty=False)": {
+   "ok": true,
+   "value": true
+  },
+  "EditorLoadingAndSavingUtils.save_packages(only_dirty=False)": {
+   "ok": false,
+   "error": "TypeError: EditorLoadingAndSavingUtils: Failed to convert parameter 'packages_to_save' when calling function 'EditorLoadingAndSavingUtils.SavePackages' on 'Default__EditorLoadingAndSavingUtils'\n  TypeError: NativizeProperty: Cannot nativize 'list' as 'PackagesToSave' (ArrayProperty)\n    TypeError: NativizeProperty: Cannot nativize 'Material' as 'TransientPythonProperty' (ObjectProperty)\n      TypeError: NativizeObject: Cannot nativize 'Material' as 'Object' (allowed Class type: 'Package')"
+  }
+ },
+ "post_save_hash": {
+  "sha256": "938663FC1ED832342A9C2C2D00B559221687747651910CAB1C3B7E81D1DCF7D6",
+  "bytes": 8923,
+  "mtime": "2026-10-04T19:43:09"
+ },
+ "save_changed_bytes": true,
+ "byte_scan": {
+  "ProbeParam target 0.575000": {
+   "hits": [
+    8605
+   ],
+   "count": 1
+  },
+  "ConstProbe target 0.420000": {
+   "hits": [
+    8411
+   ],
+   "count": 1
+  },
+  "Control: package must contain 1.0 (created default)": {
+   "hits": [],
+   "count": 0
+  }
+ },
+ "face_hash_after": {
+  "sha256": "9108D87D026D00ADBB53D7D59D4D90E29671246AC6D57AA5DCD21DFE2DE63DDF",
+  "bytes": 21187,
+  "mtime": "2026-10-04T02:00:28"
+ },
+ "gn_face_untouched": true,
+ "verdict_next": "COLD READ-BACK IS STILL REQUIRED. In-process success is not evidence: relaunch the editor and read the scratch material in a NEW process.",
+ "done": true,
+ "exit": 0
+}

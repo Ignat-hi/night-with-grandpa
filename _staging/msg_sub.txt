@@ -1,0 +1,82 @@
+Outcome #6: the subtitle screenshot is still missing, and the blocker is now named exactly
+
+Partly a blocker report, partly a real result. The blocker is one symbol wide. The result is that
+PIE can now be started and pumped from Python on this build - which nothing in this project had
+managed before.
+
+STILL MISSING: one frame with the subtitle on screen AT THE MOMENT the audio is running. The
+objective lists it as required evidence. Already proven: 44 WAVs imported, manifest loads, lines
+play, and GNSubtitleWidget keys off GetActiveSubtitle() by design.
+
+A subtitle photo taken after the audio finished would satisfy every visual check and prove nothing
+about synchronisation, so the harness asserts is_playing()==True AND a non-empty subtitle AT THE
+INSTANT OF CAPTURE, and refuses the frame otherwise.
+
+THE HARNESS WORKS, AND THAT IS THE TRANSFERABLE PART
+
+_staging/capture_subtitles.py, driving the editor with -ExecutePythonScript:
+
+  pump #1 fired dt=0.1250 phase=wait_pie
+  LevelEditorSubsystem play members: ['editor_play_simulate', 'editor_request_begin_play',
+                                      'editor_request_end_play', 'is_in_play_in_editor']
+  called editor_play_simulate()
+  audio director up director='GNAudioDirector_0'
+  cutscene endpoint BEGIN level=L_ParkNight cue=CS_01_Gate mirror=1 auto=1
+  threat anim resolve state=Wander seq=GN_Grandpa_Anim_GN_Endo_GN_Idle looping=1
+  threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1
+  game instance via GameplayStatics
+
+602 editor pumps, PIE started by the script itself, and a FULL LIVE NIGHT around it: menu
+subsystem, audio director, cutscene endpoint spawned, threat in Wander with the Idle sequence
+genuinely playing (mode=1, live=...GN_Idle, not None).
+
+That matters beyond this screenshot. run_level_pie.ps1 drives PIE through the MCP surface, and in
+this session it PRINTED "PIE started" WHILE PIE NEVER BEGAN - the autoplay console command logged
+"waiting for a game world, attempt=1800" for the whole run. editor_play_simulate() from a slate
+post-tick callback starts it reliably. The MCP path's "started" message acknowledges the REQUEST,
+not that a world appeared.
+
+THE BLOCKER, NAMED EXACTLY
+
+Reaching GNVoiceSubsystem from a Python-held GameInstance. Three accessors, three measured
+failures:
+
+  gi.get_subsystem(unreal.GNVoiceSubsystem)
+      AttributeError: 'GameInstance' object has no attribute 'get_subsystem'
+  unreal.SubsystemBlueprintLibrary.get_game_instance_subsystem(...)
+      module 'unreal' has no attribute 'SubsystemBlueprintLibrary'
+  gi.get_editor_property("voice_subsystem")
+      no such property
+
+get_subsystem is a C++ template and is not reflected. SubsystemBlueprintLibrary is not exposed
+under that name in 5.8.
+
+TO UNBLOCK: the correct Python accessor for a UGameInstanceSubsystem in UE 5.8.3 - ONE symbol,
+answerable by a 40-second probe enumerating dir(unreal) for anything matching Subsystem. Five
+wrong-symbol errors in a row, each costing a 5-8 minute editor launch, is where I stopped rather
+than continuing to guess.
+
+SIX SYMBOL ERRORS THIS HARNESS COST, ALL MEASURED
+
+  unreal.EGNVoiceLineId                      -> unreal.GNVoiceLineId     (UE drops the E)
+  ...keep_python_script_alive                -> .set_keep_python_script_alive
+  -ExecCmds + MCP StartPIE                   -> LevelEditorSubsystem.editor_play_simulate()
+  keep-alive set inside the tick callback    -> set it BEFORE the script returns
+  World.get_game_instance()                  -> unreal.GameplayStatics.get_game_instance(world)
+  GameInstance.get_subsystem / SubsystemBlueprintLibrary -> UNKNOWN
+
+On a reflective API, read the symbols before writing the calls. Four of these six were one dir()
+away from being right the first time, and each cost a full editor launch.
+
+A TOOLING TRAP WORTH NAMING SEPARATELY
+
+[System.IO.File]::WriteAllText($p, $t.Replace($a, $b)) where $a does NOT occur in $t writes the
+ORIGINAL STRING BACK UNCHANGED and raises nothing. Two rounds of "patching" this harness silently
+did nothing, and the symptom was identical to a bug in the code being patched.
+
+Assert that an edit landed. ReadAllText($p).Contains($b) is two lines and turns a silent no-op into
+an error. This is the fifth instance of that family this session - in-process success reported as a
+durable result - except here the edit was to a FILE, where git would have caught it had the file
+been tracked.
+
+BP_Threat.uasset untouched.

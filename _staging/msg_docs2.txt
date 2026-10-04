@@ -1,0 +1,38 @@
+Truth pass 2: Stalk and Charge are no longer "C++-only", and the counts move
+
+Updates the two most load-bearing stale statements in the file, both of which
+the previous commits made false.
+
+THE STALK/CHARGE ROW was the single biggest standing claim in the document:
+"UNREACHABLE BY CONSTRUCTION, not unproven... three of the five antagonist
+states are C++-only." It is now split honestly in two, because the two halves
+have different evidence and merging them is what produced the overclaim in the
+first place:
+
+  - THE GATE IS OBSERVED. crouch 0.2475 -> Wander, walk 0.5500 -> Stalk,
+    sprint 1.6500 -> Charge, crouch-while-Charge -> Charge, all read from the
+    real private handler (ff6c9c1). Load-bearing: threshold 0.3 -> 0.60 gives
+    162/6 and the log reads "state Wander".
+  - THE PERCEPTION PIPELINE IS STILL UNPROVEN. The synthesised stimulus
+    deliberately bypasses UAISense_Hearing's distance and occlusion, which is
+    the engine's, not ours. The honest coverage claim is "the gate", not "the
+    hearing", and the row now says exactly that instead of collapsing both into
+    one verdict.
+
+The mechanism half of the old claim SURVIVES and is kept: every promotion is
+still loudness-gated, the only two ReportNoiseEvent call sites are player
+actions, and an unattended PIE run with a player at (0,0,0) still emits
+nothing. That is why nothing was ever observed, and it is now separated from
+the question of whether the gate works.
+
+COUNTS: was 166/166 nullrhi and 172/172 RHI, now 168/168 and 174/174 from the
+final build, each counted from its own Test Completed lines, receipts
+_staging\testrun_final2_nullrhi.log and _staging\testrun_final2_rhi.log. The
+header banner, the section 3 trap-5 table, the section 4 Tests row and
+next-step 5 are all moved together so the file cannot disagree with itself.
+
+The "highest-value unblocked next steps" entry 5 is marked done for the ladder
+and narrowed to the pipeline, which is the part that genuinely needs a PIE run
+with a moving player rather than a test seam.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

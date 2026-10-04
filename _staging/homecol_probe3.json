@@ -1,0 +1,135 @@
+{
+ "notes": [
+  "WORLD L_HomeDawn",
+  "M1 add_simple_collisions: x.add_simple_collisions(static_mesh, shape_type) -> int32\r | Same as AddSimpleCollisionsWithNotification but changes are automatically applied.\r | \r | Args:\r |     static_mesh (StaticMesh): \r |     shape_type (ScriptCollisionShapeType): \r | \r | Returns:\r |     int32:",
+  "M1 set_convex_decomposition_collisions: x.set_convex_decomposition_collisions(static_mesh, hull_count, max_hull_verts, hull_precision) -> bool\r | Same as SetConvexDecompositionCollisionsWithNotification but changes are automatically applied.\r | \r | Args:\r |     static_mesh (StaticMesh): \r |     hull_count (int32): \r |     max_hull_verts (int32): \r |     hull_precision (int32): \r | \r | Returns:\r |     bool:",
+  "M1 get_simple_collision_count: x.get_simple_collision_count(static_mesh) -> int32\r | Get number of simple collisions present on a static mesh.\r | \r | Args:\r |     static_mesh (StaticMesh): Mesh to query on.\r | \r | Returns:\r |     int32: An integer representing the number of simple collisions on the input static mesh. An negative value indicates that the command could not be executed. See log for explanation.",
+  "M1 get_convex_collision_count: x.get_convex_collision_count(static_mesh) -> int32\r | Get number of convex collisions present on a static mesh.\r | \r | Args:\r |     static_mesh (StaticMesh): Mesh to query on.\r | \r | Returns:\r |     int32: An integer representing the number of convex collisions on the input static mesh. An negative value indicates that the command could not be executed. See log for explanation.",
+  "M1 get_collision_complexity: x.get_collision_complexity(static_mesh) -> CollisionTraceFlag\r | Get the Collision Trace behavior of a static mesh\r | \r | Args:\r |     static_mesh (StaticMesh): Mesh to query on.\r | \r | Returns:\r |     CollisionTraceFlag: the Collision Trace behavior.",
+  "M1 remove_collisions: x.remove_collisions(static_mesh) -> bool\r | Same as RemoveCollisionsWithNotification but changes are applied.\r | \r | Args:\r |     static_mesh (StaticMesh): \r | \r | Returns:\r |     bool:",
+  "M2 SM_Home_Floor    REAL                   box=None convex=None sphere=None trace_flag=None",
+  "M2 SM_Home_Floor    PROBE_autocollide_ON   box=None convex=None sphere=None trace_flag=None",
+  "M2 SM_Home_Walls    REAL                   box=None convex=None sphere=None trace_flag=None",
+  "M2 SM_Home_Walls    PROBE_autocollide_ON   box=None convex=None sphere=None trace_flag=None",
+  "M2 SM_Home_Ground   REAL                   box=None convex=None sphere=None trace_flag=None",
+  "M2 SM_Home_Ground   PROBE_autocollide_ON   box=None convex=None sphere=None trace_flag=None",
+  "M3 target simple before = 0",
+  "M3 shape list_of_one      -> {\"ok\": false, \"err\": \"TypeError: add_simple_collisions() required argument 'shape_type' (pos 2) not found\"}",
+  "M3 shape bare             -> {\"ok\": false, \"err\": \"TypeError: add_simple_collisions() required argument 'shape_type' (pos 2) not found\"}",
+  "M3 shape no_args          -> {\"ok\": false, \"err\": \"TypeError: add_simple_collisions() required argument 'static_mesh' (pos 1) not found\"}",
+  "M3 shape kw_meshes        -> {\"ok\": false, \"err\": \"TypeError: add_simple_collisions() required argument 'static_mesh' (pos 1) not found\"}",
+  "M3 shape kw_from_python   -> {\"ok\": false, \"err\": \"TypeError: StaticMeshEditorSubsystem: Failed to convert parameter 'static_mesh' when calling function 'StaticMeshEditorSubsystem.AddSimpleCollisions' on 'StaticMeshEditorSubsystem_0'\\n  TypeError: NativizePropert\"}",
+  "M3 target simple after  = 0",
+  "M4 REAL_no_collision            simple=0    convex=1    complexity=<CollisionTraceFlag.CTF_USE_DEFAULT: 0>  trace=null",
+  "M4 PROBE_autocollide_ON         simple=0    convex=1    complexity=<CollisionTraceFlag.CTF_USE_DEFAULT: 0>  trace=null",
+  "M4 REAL_Walls                   simple=0    convex=1    complexity=<CollisionTraceFlag.CTF_USE_DEFAULT: 0>  trace=null",
+  "M4 PROBE_Walls_autocollide_ON   simple=0    convex=1    complexity=<CollisionTraceFlag.CTF_USE_DEFAULT: 0>  trace=null",
+  "M5 Home floor hits on a 9x9 grid @250cm = 0 (excluding the 4 test actors above z=2000)",
+  "destroyed 4 transient test actors; level NOT saved"
+ ],
+ "world": "L_HomeDawn",
+ "docstrings": {
+  "add_simple_collisions": "x.add_simple_collisions(static_mesh, shape_type) -> int32\r\nSame as AddSimpleCollisionsWithNotification but changes are automatically applied.\r\n\r\nArgs:\r\n    static_mesh (StaticMesh): \r\n    shape_type (ScriptCollisionShapeType): \r\n\r\nReturns:\r\n    int32:",
+  "set_convex_decomposition_collisions": "x.set_convex_decomposition_collisions(static_mesh, hull_count, max_hull_verts, hull_precision) -> bool\r\nSame as SetConvexDecompositionCollisionsWithNotification but changes are automatically applied.\r\n\r\nArgs:\r\n    static_mesh (StaticMesh): \r\n    hull_count (int32): \r\n    max_hull_verts (int32): \r\n    hull_precision (int32): \r\n\r\nReturns:\r\n    bool:",
+  "get_simple_collision_count": "x.get_simple_collision_count(static_mesh) -> int32\r\nGet number of simple collisions present on a static mesh.\r\n\r\nArgs:\r\n    static_mesh (StaticMesh): Mesh to query on.\r\n\r\nReturns:\r\n    int32: An integer representing the number of simple collisions on the input static mesh. An negative value indicates that the command could not be executed. See log for explanation.",
+  "get_convex_collision_count": "x.get_convex_collision_count(static_mesh) -> int32\r\nGet number of convex collisions present on a static mesh.\r\n\r\nArgs:\r\n    static_mesh (StaticMesh): Mesh to query on.\r\n\r\nReturns:\r\n    int32: An integer representing the number of convex collisions on the input static mesh. An negative value indicates that the command could not be executed. See log for explanation.",
+  "get_collision_complexity": "x.get_collision_complexity(static_mesh) -> CollisionTraceFlag\r\nGet the Collision Trace behavior of a static mesh\r\n\r\nArgs:\r\n    static_mesh (StaticMesh): Mesh to query on.\r\n\r\nReturns:\r\n    CollisionTraceFlag: the Collision Trace behavior.",
+  "remove_collisions": "x.remove_collisions(static_mesh) -> bool\r\nSame as RemoveCollisionsWithNotification but changes are applied.\r\n\r\nArgs:\r\n    static_mesh (StaticMesh): \r\n\r\nReturns:\r\n    bool:"
+ },
+ "m2_agg_geom": {
+  "SM_Home_Floor": {
+   "REAL": {
+    "body_setup": "ERR AttributeError"
+   },
+   "PROBE_autocollide_ON": {
+    "body_setup": "ERR AttributeError"
+   }
+  },
+  "SM_Home_Walls": {
+   "REAL": {
+    "body_setup": "ERR AttributeError"
+   },
+   "PROBE_autocollide_ON": {
+    "body_setup": "ERR AttributeError"
+   }
+  },
+  "SM_Home_Ground": {
+   "REAL": {
+    "body_setup": "ERR AttributeError"
+   },
+   "PROBE_autocollide_ON": {
+    "body_setup": "ERR AttributeError"
+   }
+  }
+ },
+ "m3_shapes": {
+  "list_of_one": {
+   "ok": false,
+   "err": "TypeError: add_simple_collisions() required argument 'shape_type' (pos 2) not found"
+  },
+  "bare": {
+   "ok": false,
+   "err": "TypeError: add_simple_collisions() required argument 'shape_type' (pos 2) not found"
+  },
+  "no_args": {
+   "ok": false,
+   "err": "TypeError: add_simple_collisions() required argument 'static_mesh' (pos 1) not found"
+  },
+  "kw_meshes": {
+   "ok": false,
+   "err": "TypeError: add_simple_collisions() required argument 'static_mesh' (pos 1) not found"
+  },
+  "kw_from_python": {
+   "ok": false,
+   "err": "TypeError: StaticMeshEditorSubsystem: Failed to convert parameter 'static_mesh' when calling function 'StaticMeshEditorSubsystem.AddSimpleCollisions' on 'StaticMeshEditorSubsystem_0'\n  TypeError: NativizePropert"
+  },
+  "simple_after": "None"
+ },
+ "m4_trace_test": {
+  "REAL_no_collision": {
+   "mesh": "SM_Home_Floor",
+   "simple": "0",
+   "convex": "1",
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "bounds_z": [
+    110.0,
+    220.01
+   ],
+   "trace_through": null
+  },
+  "PROBE_autocollide_ON": {
+   "mesh": "SM_Home_Floor__COL",
+   "simple": "0",
+   "convex": "1",
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "bounds_z": [
+    110.0,
+    220.01
+   ],
+   "trace_through": null
+  },
+  "REAL_Walls": {
+   "mesh": "SM_Home_Walls",
+   "simple": "0",
+   "convex": "1",
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "bounds_z": [
+    121.5,
+    257.01
+   ],
+   "trace_through": null
+  },
+  "PROBE_Walls_autocollide_ON": {
+   "mesh": "SM_Home_Walls__COL",
+   "simple": "0",
+   "convex": "1",
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "bounds_z": [
+    121.5,
+    257.01
+   ],
+   "trace_through": null
+  }
+ },
+ "m5_home_floor_hits_9x9": 0
+}

@@ -1,0 +1,64 @@
+Fix the last two render failures: a dimmer light pool and an accent bar
+that was on screen the whole time
+
+The suite is green in BOTH populations for the first time:
+  -nullrhi   166 found / 166 Success / 0 Fail
+  RHI up     172 found / 172 Success / 0 Fail
+The 6-test delta is the render tests, which are not listed under -nullrhi at
+all, so they cannot appear in any count - measured on this pair, not paired
+across runs.
+
+1. The accent bar was never missing. The test probed a HARDCODED column,
+   `constexpr int32 AccentX = 58`, justified by "the backdrop's padding is 56
+   and the bar is 3px wide, both authored in GNMenuWidget.cpp". It measured
+   #000000, R-B = 0, a single pixel at y=0 - a failure that named a column
+   instead of a defect, and that would have gone GREEN the moment the padding
+   moved even with the bar deleted.
+
+   Scanning all 1280 columns finds it immediately: x=77, run y 52..63,
+   #5A1613, R-B = 71. It was drawn correctly the whole time; the test was
+   pointing at empty backdrop.
+
+   The assertion now locates the bar by scanning (LocateAccentBar) and asks
+   the question that was always meant - is there a red bar on this page, at
+   least a few pixels tall, redder than blue. That is STRONGER than the
+   hardcoded version, not weaker: it cannot be satisfied by a page that lost
+   the bar. The magic 58 is gone; a layout constant now lives in one place.
+
+2. The light pool was rendering at 4.36:1 and had to be under 3:1.
+
+   The design note predicted 0.045 linear -> sRGB 0.239 -> 1.90:1, and the
+   render measured a peak of 0.234 sRGB. The pool was rendering exactly as
+   authored; the note's DENOMINATOR was wrong. 1.90:1 is
+   (0.045+0.05)/(0.0+0.05) - it assumes the pool sits on PURE BLACK. It does
+   not: the backdrop under it renders near 0.015, so the real ratio is 4.36:1
+   on a 156,432 px cluster - clear of the floor, i.e. the wash had become a
+   visible element, which is the one outcome the file says must not happen.
+
+   Pool 0.045 -> 0.0104 linear, which measures 2.44:1 - under the floor with
+   margin, still a warm wash rather than nothing. Hue ratio untouched.
+
+3. ⛔ And the pool's VERDICT was unsatisfiable, the same bug class as the tower
+   bracket and the factory direction. It asserted `PoolClusters == 0` - that
+   the pool is not a significant cluster at all - while its own design note
+   claims the pool is "below the render test's significance threshold". The
+   pool is a 340x460 px seven-ring gradient measuring 156,432 px against a
+   threshold of (1280*720)/2000 = 461 px. No brightness makes a 156k px
+   gradient insignificant, so the assertion could only be satisfied by
+   deleting the effect the file says must not be deleted.
+
+   What the design means, in its own words, is "below the non-text floor" -
+   a claim about CONTRAST, and measurable: 4.36:1 before, 2.44:1 after. So the
+   pool is held to that, and it stays in the distinct-luminance COUNT because
+   it genuinely is one, while being excluded from WorstContrast by IDENTITY
+   rather than by brightness - it is located by its measured luminance and
+   then given its own explicit budget. Brighten the pool and it fails and
+   names it; add a faint rule and the 3:1 floor still fails and names that.
+   Neither can hide.
+
+   Worth recording: WorstContrast was latched BEFORE the pool check, so the
+   floor assertion was failing on the very element the file requires to sit
+   under it. Same defect, two symptoms. A "green" suite would have needed
+   either a brightness carve-out or a deletion.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

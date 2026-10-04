@@ -1,0 +1,68 @@
+Give L_HomeDawn a real TP_Stairwell, delete three UV-round orphans, and
+rewrite the test whose premise was wrong
+
+Suite is now fully green: 166 found / 166 Success / 0 Fail under -nullrhi,
+and 172 / 170 / 2 with RHI up (the 2 are the already-tracked render defects
+NightWithGrandpa.Loading.Widget.RendersWithMeasuredContrast and
+NightWithGrandpa.Menu.Widget.RendersPixels).
+
+Home.Assets.StairwellSpineIsNotAuthored asserted a deficit that does not
+exist, and its own header gave the reason: "not one of the 19 SM_Home_* meshes
+is a stair, a landing, a flight or a corridor". That is true of the FILE NAMES
+and false of the GEOMETRY. The flight is inside SM_Home_Floor, which is where
+gen_home.py builds it (gen_home.py:601-627). Measured on the authored .obj:
+
+  - 160 verts inside the shaft footprint x 8..116, y 116..252, across 30
+    distinct Z heights from 105.86 to 220.0 cm;
+  - steps alternate 7.00 cm nosing / 10.86 cm riser = 17.857 cm rise per
+    20.571 cm going = 40.9 deg, INSIDE the 44 deg agent_max_slope the navmesh
+    bakes at, so a 44/192 agent can walk it;
+  - the H2 corridor is 593 SM_Home_Walls verts inside x 320..1020, y 0..180,
+    with soffit and floor over it;
+  - all eight spec zones are authored (gen_home.py:261-267).
+
+So three separate things, and only one of them was a real gap:
+
+1. TP_Stairwell genuinely did not exist. Added at (140, 200, 0): inside the H1
+   vestibule, 20 cm east of the shaft's x=120 edge at mid-shaft y=200 so the
+   flight is really behind it, clear of the entrance door swing (x 150..240)
+   and the corridor doorway (x=320, y 60..150) - the two exclusions
+   gen_home.py:verify_stair_and_spawn checks the spawn against.
+
+2. The corridor reverb zone was NEVER missing. L_HomeDawn ships five
+   AudioVolumes named to the spec's own zone ids and the corridor is one of
+   them: HZ_H2_Corridor, with HZ_H0_Courtyard, HZ_H4_MainRoom, HZ_H5_Bedroom
+   and HZ_H7_Bathroom. The test expected "Zone_Corridor", a name this level
+   has never used and which would have been the only one of six not following
+   the convention. The EXPECTATION was wrong, not the level, so no duplicate
+   overlapping reverb volume was spawned - the test now asserts HZ_H2_Corridor,
+   which is load-bearing in a way the old name was not.
+
+3. The 20-vs-19 file count was a prefix-filter artefact. SM_Home_Ground_W3
+   (1 375 B) matches "SM_Home_" like any other mesh; it is a UV-unwrap-round
+   intermediate with 0 references in all four maps, as do SM_Tower_Ground_W3
+   and SM_Tower_ShaftShell_W3. Deleted all three, so 19 is now the real count.
+
+The test is renamed StairwellSpineIsNotAuthored -> StairwellSpineIsAuthored,
+because the old name is now false, and rewritten to assert the spine
+POSITIVELY as its own instruction demanded. It also records the flight
+measurement as info with its provenance rather than claiming it: the test is
+world-free and reads files and package bytes, so it cannot open a StaticMesh
+and read positions. Asserting the vertex data needs an editor-backed test.
+
+The map resaved 195,999 -> 147,135 B, a 25% shrink, so it was verified rather
+than assumed: _staging/home_verify.py re-loads the package from disk and
+diffs the full census, 20/20 checks pass - 50 actors, none lost by object
+name, none lost by label, none relabelled, all protected actors intact
+(NavMeshBoundsVolume_Home, RecastNavMesh-Default, BP_Threat_C_0,
+PlayerStart_Home), 19 StaticMeshActors, 5 HZ_* zones and no Zone_Corridor
+duplicate. The second save produced delta 0, so the shrink was one-time
+serialisation compaction, not ongoing loss.
+
+Two errors in that verifier are worth recording because both produced FAILURES
+on a map that had lost nothing: it compared a dict's KEYS (object names)
+against a set of LABEL values and duly reported all 50 actors "lost" while
+printing them; and it expected 20 static meshes when there are 19. A green
+verifier is worth exactly as much as its diff is correct.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

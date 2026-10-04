@@ -1,0 +1,2427 @@
+{
+ "phases": {
+  "0_world": {
+   "editor_world": "L_HomeDawn",
+   "map_name_assert": "L_HomeDawn"
+  },
+  "1_before": {
+   "actor_count": 49,
+   "actor_classes": {
+    "StaticMeshActor": 19,
+    "DirectionalLight": 1,
+    "SkyAtmosphere": 1,
+    "SkyLight": 1,
+    "PointLight": 8,
+    "ExponentialHeightFog": 1,
+    "PostProcessVolume": 1,
+    "NavMeshBoundsVolume": 1,
+    "NavModifierVolume": 1,
+    "PlayerStart": 1,
+    "TargetPoint": 7,
+    "RecastNavMesh": 1,
+    "AudioVolume": 5,
+    "BP_Threat_C": 1
+   },
+   "sma": [
+    {
+     "actor": "StaticMeshActor_1",
+     "label": "Home_Roof",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Roof",
+     "mesh_path": "/Game/Art/Home/SM_Home_Roof.SM_Home_Roof",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      -24.0,
+      -664.01,
+      270.0
+     ],
+     "max": [
+      1584.04,
+      184.0,
+      420.01
+     ],
+     "size": [
+      1608.04,
+      848.01,
+      150.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_2",
+     "label": "Home_Ceiling",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Ceiling",
+     "mesh_path": "/Game/Art/Home/SM_Home_Ceiling.SM_Home_Ceiling",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      0.0,
+      -640.0,
+      230.0
+     ],
+     "max": [
+      1560.0,
+      160.0,
+      250.01
+     ],
+     "size": [
+      1560.0,
+      800.0,
+      20.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_3",
+     "label": "Home_Floor",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Floor",
+     "mesh_path": "/Game/Art/Home/SM_Home_Floor.SM_Home_Floor",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      0.0,
+      -640.0,
+      0.0
+     ],
+     "max": [
+      1560.0,
+      160.0,
+      220.01
+     ],
+     "size": [
+      1560.0,
+      800.0,
+      220.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_4",
+     "label": "Home_Courtyard",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Courtyard",
+     "mesh_path": "/Game/Art/Home/SM_Home_Courtyard.SM_Home_Courtyard",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      -120.0,
+      23.99,
+      -6.0
+     ],
+     "max": [
+      1520.04,
+      1280.0,
+      250.01
+     ],
+     "size": [
+      1640.04,
+      1256.01,
+      256.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_5",
+     "label": "Home_WindowFrames",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_WindowFrame",
+     "mesh_path": "/Game/Art/Home/SM_Home_WindowFrame.SM_Home_WindowFrame",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      24.0,
+      -644.01,
+      75.0
+     ],
+     "max": [
+      1570.04,
+      187.0,
+      246.01
+     ],
+     "size": [
+      1546.04,
+      831.01,
+      171.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_6",
+     "label": "Home_Glass",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Glass",
+     "mesh_path": "/Game/Art/Home/SM_Home_Glass.SM_Home_Glass",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      34.0,
+      -637.0,
+      86.0
+     ],
+     "max": [
+      1563.0,
+      181.0,
+      234.0
+     ],
+     "size": [
+      1529.0,
+      818.0,
+      148.0
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_7",
+     "label": "Home_Door_Entry",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Door",
+     "mesh_path": "/Game/Art/Home/SM_Home_Door.SM_Home_Door",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      153.0,
+      3.99,
+      4.0
+     ],
+     "max": [
+      237.02,
+      10.0,
+      202.01
+     ],
+     "size": [
+      84.02,
+      6.01,
+      198.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_8",
+     "label": "Home_Door_Inner",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_DoorInt",
+     "mesh_path": "/Game/Art/Home/SM_Home_DoorInt.SM_Home_DoorInt",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      362.0,
+      -474.01,
+      2.0
+     ],
+     "max": [
+      978.02,
+      -170.0,
+      203.01
+     ],
+     "size": [
+      616.02,
+      304.01,
+      201.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_9",
+     "label": "Home_Stove",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Stove",
+     "mesh_path": "/Game/Art/Home/SM_Home_Stove.SM_Home_Stove",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      322.0,
+      -472.01,
+      0.0
+     ],
+     "max": [
+      636.02,
+      -194.0,
+      155.01
+     ],
+     "size": [
+      314.02,
+      278.01,
+      155.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_10",
+     "label": "Home_Samovar",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Samovar",
+     "mesh_path": "/Game/Art/Home/SM_Home_Samovar.SM_Home_Samovar",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      471.0,
+      -309.01,
+      79.4
+     ],
+     "max": [
+      509.02,
+      -264.0,
+      126.41
+     ],
+     "size": [
+      38.02,
+      45.01,
+      47.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_11",
+     "label": "Home_Bed",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Bed",
+     "mesh_path": "/Game/Art/Home/SM_Home_Bed.SM_Home_Bed",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      700.0,
+      -380.01,
+      0.0
+     ],
+     "max": [
+      900.04,
+      -240.0,
+      76.01
+     ],
+     "size": [
+      200.04,
+      140.01,
+      76.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_12",
+     "label": "Home_Table",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Table",
+     "mesh_path": "/Game/Art/Home/SM_Home_Table.SM_Home_Table",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      2.0,
+      -544.01,
+      0.0
+     ],
+     "max": [
+      1482.04,
+      -60.0,
+      172.01
+     ],
+     "size": [
+      1480.04,
+      484.01,
+      172.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_13",
+     "label": "Home_Radiator",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Radiator",
+     "mesh_path": "/Game/Art/Home/SM_Home_Radiator.SM_Home_Radiator",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      377.0,
+      -623.11,
+      0.0
+     ],
+     "max": [
+      1391.07,
+      -22.9,
+      151.01
+     ],
+     "size": [
+      1014.07,
+      600.21,
+      151.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_14",
+     "label": "Home_Chest",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Chest",
+     "mesh_path": "/Game/Art/Home/SM_Home_Chest.SM_Home_Chest",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      184.5,
+      -244.51,
+      0.0
+     ],
+     "max": [
+      279.52,
+      -194.0,
+      49.01
+     ],
+     "size": [
+      95.02,
+      50.51,
+      49.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_15",
+     "label": "Home_Well",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Well",
+     "mesh_path": "/Game/Art/Home/SM_Home_Well.SM_Home_Well",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      604.0,
+      644.56,
+      0.0
+     ],
+     "max": [
+      796.03,
+      755.43,
+      186.01
+     ],
+     "size": [
+      192.03,
+      110.88,
+      186.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_16",
+     "label": "Home_FloorWet",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": false,
+     "collision_enabled": "<CollisionEnabled.NO_COLLISION: 0>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_FloorWet",
+     "mesh_path": "/Game/Art/Home/SM_Home_FloorWet.SM_Home_FloorWet",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      320.0,
+      -640.0,
+      0.0
+     ],
+     "max": [
+      640.0,
+      -180.0,
+      0.01
+     ],
+     "size": [
+      320.0,
+      460.0,
+      0.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_17",
+     "label": "Home_Curtain_H6",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": false,
+     "collision_enabled": "<CollisionEnabled.NO_COLLISION: 0>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Curtain",
+     "mesh_path": "/Game/Art/Home/SM_Home_Curtain.SM_Home_Curtain",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      -3.0,
+      -656.01,
+      6.0
+     ],
+     "max": [
+      1558.02,
+      159.0,
+      248.01
+     ],
+     "size": [
+      1561.02,
+      815.01,
+      242.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_0",
+     "label": "Home_Walls",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Walls",
+     "mesh_path": "/Game/Art/Home/SM_Home_Walls.SM_Home_Walls",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      -26.2,
+      -666.61,
+      -7.0
+     ],
+     "max": [
+      1586.62,
+      186.2,
+      250.01
+     ],
+     "size": [
+      1612.82,
+      852.81,
+      257.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_19",
+     "label": "SM_Home_Ground",
+     "loc": [
+      400.0,
+      0.0,
+      -14.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Ground",
+     "mesh_path": "/Game/Art/Home/SM_Home_Ground.SM_Home_Ground",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      -4000.0,
+      -4000.01,
+      -10.0
+     ],
+     "max": [
+      4000.05,
+      4000.0,
+      10.0
+     ],
+     "size": [
+      8000.05,
+      8000.01,
+      20.0
+     ],
+     "slots": []
+    }
+   ],
+   "player_starts": [
+    {
+     "name": "PlayerStart_0",
+     "label": "PlayerStart_Home",
+     "loc": [
+      700.0,
+      400.0,
+      0.0
+     ]
+    }
+   ],
+   "navmesh_bounds_volumes": [
+    {
+     "name": "NavMeshBoundsVolume_0",
+     "loc": [
+      400.0,
+      0.0,
+      250.0
+     ],
+     "extent": [
+      4300.0,
+      4300.0,
+      450.0
+     ]
+    }
+   ],
+   "protected_present": {
+    "NavMeshBoundsVolume_0": [
+     "NavMeshBoundsVolume_0"
+    ],
+    "RecastNavMesh-Default": [
+     "RecastNavMesh-Default"
+    ],
+    "BP_Threat_C_0": [
+     "BP_Threat_C_0"
+    ]
+   }
+  },
+  "1_zero_simple": [],
+  "2_probe": {
+   "SM_Home_Bed": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     700.0,
+     -380.01,
+     0.0
+    ],
+    "max": [
+     900.04,
+     -240.0,
+     76.01
+    ],
+    "size": [
+     200.04,
+     140.01,
+     76.01
+    ]
+   },
+   "SM_Home_Ceiling": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     0.0,
+     -640.0,
+     230.0
+    ],
+    "max": [
+     1560.0,
+     160.0,
+     250.01
+    ],
+    "size": [
+     1560.0,
+     800.0,
+     20.01
+    ]
+   },
+   "SM_Home_Chest": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     184.5,
+     -244.51,
+     0.0
+    ],
+    "max": [
+     279.52,
+     -194.0,
+     49.01
+    ],
+    "size": [
+     95.02,
+     50.51,
+     49.01
+    ]
+   },
+   "SM_Home_Courtyard": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     -120.0,
+     23.99,
+     -6.0
+    ],
+    "max": [
+     1520.04,
+     1280.0,
+     250.01
+    ],
+    "size": [
+     1640.04,
+     1256.01,
+     256.01
+    ]
+   },
+   "SM_Home_Curtain": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     -3.0,
+     -656.01,
+     6.0
+    ],
+    "max": [
+     1558.02,
+     159.0,
+     248.01
+    ],
+    "size": [
+     1561.02,
+     815.01,
+     242.01
+    ]
+   },
+   "SM_Home_Door": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     153.0,
+     3.99,
+     4.0
+    ],
+    "max": [
+     237.02,
+     10.0,
+     202.01
+    ],
+    "size": [
+     84.02,
+     6.01,
+     198.01
+    ]
+   },
+   "SM_Home_DoorInt": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     362.0,
+     -474.01,
+     2.0
+    ],
+    "max": [
+     978.02,
+     -170.0,
+     203.01
+    ],
+    "size": [
+     616.02,
+     304.01,
+     201.01
+    ]
+   },
+   "SM_Home_Floor": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     0.0,
+     -640.0,
+     0.0
+    ],
+    "max": [
+     1560.0,
+     160.0,
+     220.01
+    ],
+    "size": [
+     1560.0,
+     800.0,
+     220.01
+    ]
+   },
+   "SM_Home_FloorWet": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     320.0,
+     -640.0,
+     0.0
+    ],
+    "max": [
+     640.0,
+     -180.0,
+     0.01
+    ],
+    "size": [
+     320.0,
+     460.0,
+     0.01
+    ]
+   },
+   "SM_Home_Glass": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     34.0,
+     -637.0,
+     86.0
+    ],
+    "max": [
+     1563.0,
+     181.0,
+     234.0
+    ],
+    "size": [
+     1529.0,
+     818.0,
+     148.0
+    ]
+   },
+   "SM_Home_Ground": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     -4000.0,
+     -4000.01,
+     -10.0
+    ],
+    "max": [
+     4000.05,
+     4000.0,
+     10.0
+    ],
+    "size": [
+     8000.05,
+     8000.01,
+     20.0
+    ]
+   },
+   "SM_Home_Radiator": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     377.0,
+     -623.11,
+     0.0
+    ],
+    "max": [
+     1391.07,
+     -22.9,
+     151.01
+    ],
+    "size": [
+     1014.07,
+     600.21,
+     151.01
+    ]
+   },
+   "SM_Home_Roof": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     -24.0,
+     -664.01,
+     270.0
+    ],
+    "max": [
+     1584.04,
+     184.0,
+     420.01
+    ],
+    "size": [
+     1608.04,
+     848.01,
+     150.01
+    ]
+   },
+   "SM_Home_Samovar": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     471.0,
+     -309.01,
+     79.4
+    ],
+    "max": [
+     509.02,
+     -264.0,
+     126.41
+    ],
+    "size": [
+     38.02,
+     45.01,
+     47.01
+    ]
+   },
+   "SM_Home_Stove": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     322.0,
+     -472.01,
+     0.0
+    ],
+    "max": [
+     636.02,
+     -194.0,
+     155.01
+    ],
+    "size": [
+     314.02,
+     278.01,
+     155.01
+    ]
+   },
+   "SM_Home_Table": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     2.0,
+     -544.01,
+     0.0
+    ],
+    "max": [
+     1482.04,
+     -60.0,
+     172.01
+    ],
+    "size": [
+     1480.04,
+     484.01,
+     172.01
+    ]
+   },
+   "SM_Home_Walls": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     -26.2,
+     -666.61,
+     -7.0
+    ],
+    "max": [
+     1586.62,
+     186.2,
+     250.01
+    ],
+    "size": [
+     1612.82,
+     852.81,
+     257.01
+    ]
+   },
+   "SM_Home_Well": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     604.0,
+     644.56,
+     0.0
+    ],
+    "max": [
+     796.03,
+     755.43,
+     186.01
+    ],
+    "size": [
+     192.03,
+     110.88,
+     186.01
+    ]
+   },
+   "SM_Home_WindowFrame": {
+    "simple": "ERR AttributeError",
+    "tri": "ERR AttributeError",
+    "min": [
+     24.0,
+     -644.01,
+     75.0
+    ],
+    "max": [
+     1570.04,
+     187.0,
+     246.01
+    ],
+    "size": [
+     1546.04,
+     831.01,
+     171.01
+    ]
+   }
+  },
+  "2_scale_guard": [
+   {
+    "mesh": "SM_Home_Bed",
+    "before": [
+     200.04,
+     140.01,
+     76.01
+    ],
+    "probe": [
+     200.04,
+     140.01,
+     76.01
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_Ceiling",
+    "before": [
+     1560.0,
+     800.0,
+     20.01
+    ],
+    "probe": [
+     1560.0,
+     800.0,
+     20.01
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_Chest",
+    "before": [
+     95.02,
+     50.51,
+     49.01
+    ],
+    "probe": [
+     95.02,
+     50.51,
+     49.01
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_Courtyard",
+    "before": [
+     1640.04,
+     1256.01,
+     256.01
+    ],
+    "probe": [
+     1640.04,
+     1256.01,
+     256.01
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_Curtain",
+    "before": [
+     1561.02,
+     815.01,
+     242.01
+    ],
+    "probe": [
+     1561.02,
+     815.01,
+     242.01
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_Door",
+    "before": [
+     84.02,
+     6.01,
+     198.01
+    ],
+    "probe": [
+     84.02,
+     6.01,
+     198.01
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_DoorInt",
+    "before": [
+     616.02,
+     304.01,
+     201.01
+    ],
+    "probe": [
+     616.02,
+     304.01,
+     201.01
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_Floor",
+    "before": [
+     1560.0,
+     800.0,
+     220.01
+    ],
+    "probe": [
+     1560.0,
+     800.0,
+     220.01
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_FloorWet",
+    "before": [
+     320.0,
+     460.0,
+     0.01
+    ],
+    "probe": [
+     320.0,
+     460.0,
+     0.01
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_Glass",
+    "before": [
+     1529.0,
+     818.0,
+     148.0
+    ],
+    "probe": [
+     1529.0,
+     818.0,
+     148.0
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_Ground",
+    "before": [
+     8000.05,
+     8000.01,
+     20.0
+    ],
+    "probe": [
+     8000.05,
+     8000.01,
+     20.0
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_Radiator",
+    "before": [
+     1014.07,
+     600.21,
+     151.01
+    ],
+    "probe": [
+     1014.07,
+     600.21,
+     151.01
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_Roof",
+    "before": [
+     1608.04,
+     848.01,
+     150.01
+    ],
+    "probe": [
+     1608.04,
+     848.01,
+     150.01
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_Samovar",
+    "before": [
+     38.02,
+     45.01,
+     47.01
+    ],
+    "probe": [
+     38.02,
+     45.01,
+     47.01
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_Stove",
+    "before": [
+     314.02,
+     278.01,
+     155.01
+    ],
+    "probe": [
+     314.02,
+     278.01,
+     155.01
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_Table",
+    "before": [
+     1480.04,
+     484.01,
+     172.01
+    ],
+    "probe": [
+     1480.04,
+     484.01,
+     172.01
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_Walls",
+    "before": [
+     1612.82,
+     852.81,
+     257.01
+    ],
+    "probe": [
+     1612.82,
+     852.81,
+     257.01
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_Well",
+    "before": [
+     192.03,
+     110.88,
+     186.01
+    ],
+    "probe": [
+     192.03,
+     110.88,
+     186.01
+    ],
+    "max_delta_cm": 0.0
+   },
+   {
+    "mesh": "SM_Home_WindowFrame",
+    "before": [
+     1546.04,
+     831.01,
+     171.01
+    ],
+    "probe": [
+     1546.04,
+     831.01,
+     171.01
+    ],
+    "max_delta_cm": 0.0
+   }
+  ],
+  "2_worst_scale_delta_cm": 0.0,
+  "3_reimport": {
+   "done": [],
+   "failed": [
+    "SM_Home_Bed (probe had no collision)",
+    "SM_Home_Ceiling (probe had no collision)",
+    "SM_Home_Chest (probe had no collision)",
+    "SM_Home_Courtyard (probe had no collision)",
+    "SM_Home_Curtain (probe had no collision)",
+    "SM_Home_Door (probe had no collision)",
+    "SM_Home_DoorInt (probe had no collision)",
+    "SM_Home_Floor (probe had no collision)",
+    "SM_Home_FloorWet (probe had no collision)",
+    "SM_Home_Glass (probe had no collision)",
+    "SM_Home_Ground (probe had no collision)",
+    "SM_Home_Radiator (probe had no collision)",
+    "SM_Home_Roof (probe had no collision)",
+    "SM_Home_Samovar (probe had no collision)",
+    "SM_Home_Stove (probe had no collision)",
+    "SM_Home_Table (probe had no collision)",
+    "SM_Home_Walls (probe had no collision)",
+    "SM_Home_Well (probe had no collision)",
+    "SM_Home_WindowFrame (probe had no collision)"
+   ],
+   "slot_restore": {}
+  },
+  "0_world_after": {
+   "editor_world": "L_HomeDawn",
+   "map_name_assert": "L_HomeDawn"
+  },
+  "4_after": {
+   "actor_count": 49,
+   "actor_classes": {
+    "StaticMeshActor": 19,
+    "DirectionalLight": 1,
+    "SkyAtmosphere": 1,
+    "SkyLight": 1,
+    "PointLight": 8,
+    "ExponentialHeightFog": 1,
+    "PostProcessVolume": 1,
+    "NavMeshBoundsVolume": 1,
+    "NavModifierVolume": 1,
+    "PlayerStart": 1,
+    "TargetPoint": 7,
+    "RecastNavMesh": 1,
+    "AudioVolume": 5,
+    "BP_Threat_C": 1
+   },
+   "sma": [
+    {
+     "actor": "StaticMeshActor_1",
+     "label": "Home_Roof",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Roof",
+     "mesh_path": "/Game/Art/Home/SM_Home_Roof.SM_Home_Roof",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      -24.0,
+      -664.01,
+      270.0
+     ],
+     "max": [
+      1584.04,
+      184.0,
+      420.01
+     ],
+     "size": [
+      1608.04,
+      848.01,
+      150.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_2",
+     "label": "Home_Ceiling",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Ceiling",
+     "mesh_path": "/Game/Art/Home/SM_Home_Ceiling.SM_Home_Ceiling",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      0.0,
+      -640.0,
+      230.0
+     ],
+     "max": [
+      1560.0,
+      160.0,
+      250.01
+     ],
+     "size": [
+      1560.0,
+      800.0,
+      20.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_3",
+     "label": "Home_Floor",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Floor",
+     "mesh_path": "/Game/Art/Home/SM_Home_Floor.SM_Home_Floor",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      0.0,
+      -640.0,
+      0.0
+     ],
+     "max": [
+      1560.0,
+      160.0,
+      220.01
+     ],
+     "size": [
+      1560.0,
+      800.0,
+      220.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_4",
+     "label": "Home_Courtyard",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Courtyard",
+     "mesh_path": "/Game/Art/Home/SM_Home_Courtyard.SM_Home_Courtyard",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      -120.0,
+      23.99,
+      -6.0
+     ],
+     "max": [
+      1520.04,
+      1280.0,
+      250.01
+     ],
+     "size": [
+      1640.04,
+      1256.01,
+      256.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_5",
+     "label": "Home_WindowFrames",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_WindowFrame",
+     "mesh_path": "/Game/Art/Home/SM_Home_WindowFrame.SM_Home_WindowFrame",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      24.0,
+      -644.01,
+      75.0
+     ],
+     "max": [
+      1570.04,
+      187.0,
+      246.01
+     ],
+     "size": [
+      1546.04,
+      831.01,
+      171.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_6",
+     "label": "Home_Glass",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Glass",
+     "mesh_path": "/Game/Art/Home/SM_Home_Glass.SM_Home_Glass",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      34.0,
+      -637.0,
+      86.0
+     ],
+     "max": [
+      1563.0,
+      181.0,
+      234.0
+     ],
+     "size": [
+      1529.0,
+      818.0,
+      148.0
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_7",
+     "label": "Home_Door_Entry",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Door",
+     "mesh_path": "/Game/Art/Home/SM_Home_Door.SM_Home_Door",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      153.0,
+      3.99,
+      4.0
+     ],
+     "max": [
+      237.02,
+      10.0,
+      202.01
+     ],
+     "size": [
+      84.02,
+      6.01,
+      198.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_8",
+     "label": "Home_Door_Inner",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_DoorInt",
+     "mesh_path": "/Game/Art/Home/SM_Home_DoorInt.SM_Home_DoorInt",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      362.0,
+      -474.01,
+      2.0
+     ],
+     "max": [
+      978.02,
+      -170.0,
+      203.01
+     ],
+     "size": [
+      616.02,
+      304.01,
+      201.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_9",
+     "label": "Home_Stove",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Stove",
+     "mesh_path": "/Game/Art/Home/SM_Home_Stove.SM_Home_Stove",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      322.0,
+      -472.01,
+      0.0
+     ],
+     "max": [
+      636.02,
+      -194.0,
+      155.01
+     ],
+     "size": [
+      314.02,
+      278.01,
+      155.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_10",
+     "label": "Home_Samovar",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Samovar",
+     "mesh_path": "/Game/Art/Home/SM_Home_Samovar.SM_Home_Samovar",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      471.0,
+      -309.01,
+      79.4
+     ],
+     "max": [
+      509.02,
+      -264.0,
+      126.41
+     ],
+     "size": [
+      38.02,
+      45.01,
+      47.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_11",
+     "label": "Home_Bed",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Bed",
+     "mesh_path": "/Game/Art/Home/SM_Home_Bed.SM_Home_Bed",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      700.0,
+      -380.01,
+      0.0
+     ],
+     "max": [
+      900.04,
+      -240.0,
+      76.01
+     ],
+     "size": [
+      200.04,
+      140.01,
+      76.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_12",
+     "label": "Home_Table",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Table",
+     "mesh_path": "/Game/Art/Home/SM_Home_Table.SM_Home_Table",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      2.0,
+      -544.01,
+      0.0
+     ],
+     "max": [
+      1482.04,
+      -60.0,
+      172.01
+     ],
+     "size": [
+      1480.04,
+      484.01,
+      172.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_13",
+     "label": "Home_Radiator",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Radiator",
+     "mesh_path": "/Game/Art/Home/SM_Home_Radiator.SM_Home_Radiator",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      377.0,
+      -623.11,
+      0.0
+     ],
+     "max": [
+      1391.07,
+      -22.9,
+      151.01
+     ],
+     "size": [
+      1014.07,
+      600.21,
+      151.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_14",
+     "label": "Home_Chest",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Chest",
+     "mesh_path": "/Game/Art/Home/SM_Home_Chest.SM_Home_Chest",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      184.5,
+      -244.51,
+      0.0
+     ],
+     "max": [
+      279.52,
+      -194.0,
+      49.01
+     ],
+     "size": [
+      95.02,
+      50.51,
+      49.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_15",
+     "label": "Home_Well",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Well",
+     "mesh_path": "/Game/Art/Home/SM_Home_Well.SM_Home_Well",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      604.0,
+      644.56,
+      0.0
+     ],
+     "max": [
+      796.03,
+      755.43,
+      186.01
+     ],
+     "size": [
+      192.03,
+      110.88,
+      186.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_16",
+     "label": "Home_FloorWet",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": false,
+     "collision_enabled": "<CollisionEnabled.NO_COLLISION: 0>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_FloorWet",
+     "mesh_path": "/Game/Art/Home/SM_Home_FloorWet.SM_Home_FloorWet",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      320.0,
+      -640.0,
+      0.0
+     ],
+     "max": [
+      640.0,
+      -180.0,
+      0.01
+     ],
+     "size": [
+      320.0,
+      460.0,
+      0.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_17",
+     "label": "Home_Curtain_H6",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": false,
+     "collision_enabled": "<CollisionEnabled.NO_COLLISION: 0>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Curtain",
+     "mesh_path": "/Game/Art/Home/SM_Home_Curtain.SM_Home_Curtain",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      -3.0,
+      -656.01,
+      6.0
+     ],
+     "max": [
+      1558.02,
+      159.0,
+      248.01
+     ],
+     "size": [
+      1561.02,
+      815.01,
+      242.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_0",
+     "label": "Home_Walls",
+     "loc": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Walls",
+     "mesh_path": "/Game/Art/Home/SM_Home_Walls.SM_Home_Walls",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      -26.2,
+      -666.61,
+      -7.0
+     ],
+     "max": [
+      1586.62,
+      186.2,
+      250.01
+     ],
+     "size": [
+      1612.82,
+      852.81,
+      257.01
+     ],
+     "slots": []
+    },
+    {
+     "actor": "StaticMeshActor_19",
+     "label": "SM_Home_Ground",
+     "loc": [
+      400.0,
+      0.0,
+      -14.0
+     ],
+     "scale3d": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "actor_enable_collision": true,
+     "collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "object_type": "<CollisionChannel.ECC_WORLD_STATIC: 0>",
+     "has_get_can_ever_affect_navigation": false,
+     "override_materials": [],
+     "mesh": "SM_Home_Ground",
+     "mesh_path": "/Game/Art/Home/SM_Home_Ground.SM_Home_Ground",
+     "simple": "ERR AttributeError",
+     "tri": "ERR AttributeError",
+     "min": [
+      -4000.0,
+      -4000.01,
+      -10.0
+     ],
+     "max": [
+      4000.05,
+      4000.0,
+      10.0
+     ],
+     "size": [
+      8000.05,
+      8000.01,
+      20.0
+     ],
+     "slots": []
+    }
+   ],
+   "player_starts": [
+    {
+     "name": "PlayerStart_0",
+     "label": "PlayerStart_Home",
+     "loc": [
+      700.0,
+      400.0,
+      0.0
+     ]
+    }
+   ],
+   "navmesh_bounds_volumes": [
+    {
+     "name": "NavMeshBoundsVolume_0",
+     "loc": [
+      400.0,
+      0.0,
+      250.0
+     ],
+     "extent": [
+      4300.0,
+      4300.0,
+      450.0
+     ]
+    }
+   ],
+   "protected_present": {
+    "NavMeshBoundsVolume_0": [
+     "NavMeshBoundsVolume_0"
+    ],
+    "RecastNavMesh-Default": [
+     "RecastNavMesh-Default"
+    ],
+    "BP_Threat_C_0": [
+     "BP_Threat_C_0"
+    ]
+   }
+  },
+  "4_zero_simple": [],
+  "5_floor_scan": {
+   "tested": 1681,
+   "surfaces": 0,
+   "walkable_normal_z>=0.90": 0,
+   "walkable": [],
+   "rejected_sample": []
+  }
+ },
+ "notes": [
+  "WORLD L_HomeDawn / map L_HomeDawn",
+  "SM_Home_*.obj sources found: 19",
+  "PHASE1 static mesh actors=19  with simple==0: 0",
+  "   StaticMeshActor_1        simple=ERR AttributeError tri=ERR AttributeError size=[1608.04, 848.01, 150.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "   StaticMeshActor_2        simple=ERR AttributeError tri=ERR AttributeError size=[1560.0, 800.0, 20.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "   StaticMeshActor_3        simple=ERR AttributeError tri=ERR AttributeError size=[1560.0, 800.0, 220.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "   StaticMeshActor_4        simple=ERR AttributeError tri=ERR AttributeError size=[1640.04, 1256.01, 256.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "   StaticMeshActor_5        simple=ERR AttributeError tri=ERR AttributeError size=[1546.04, 831.01, 171.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "   StaticMeshActor_6        simple=ERR AttributeError tri=ERR AttributeError size=[1529.0, 818.0, 148.0] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "   StaticMeshActor_7        simple=ERR AttributeError tri=ERR AttributeError size=[84.02, 6.01, 198.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "   StaticMeshActor_8        simple=ERR AttributeError tri=ERR AttributeError size=[616.02, 304.01, 201.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "   StaticMeshActor_9        simple=ERR AttributeError tri=ERR AttributeError size=[314.02, 278.01, 155.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "   StaticMeshActor_10       simple=ERR AttributeError tri=ERR AttributeError size=[38.02, 45.01, 47.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "   StaticMeshActor_11       simple=ERR AttributeError tri=ERR AttributeError size=[200.04, 140.01, 76.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "   StaticMeshActor_12       simple=ERR AttributeError tri=ERR AttributeError size=[1480.04, 484.01, 172.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "   StaticMeshActor_13       simple=ERR AttributeError tri=ERR AttributeError size=[1014.07, 600.21, 151.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "   StaticMeshActor_14       simple=ERR AttributeError tri=ERR AttributeError size=[95.02, 50.51, 49.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "   StaticMeshActor_15       simple=ERR AttributeError tri=ERR AttributeError size=[192.03, 110.88, 186.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "   StaticMeshActor_16       simple=ERR AttributeError tri=ERR AttributeError size=[320.0, 460.0, 0.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.NO_COLLISION: 0> profile=BlockAll enable_collision=False",
+  "   StaticMeshActor_17       simple=ERR AttributeError tri=ERR AttributeError size=[1561.02, 815.01, 242.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.NO_COLLISION: 0> profile=BlockAll enable_collision=False",
+  "   StaticMeshActor_0        simple=ERR AttributeError tri=ERR AttributeError size=[1612.82, 852.81, 257.01] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "   StaticMeshActor_19       simple=ERR AttributeError tri=ERR AttributeError size=[8000.05, 8000.01, 20.0] scale=[1.0, 1.0, 1.0] enabled=<CollisionEnabled.QUERY_AND_PHYSICS: 3> profile=BlockAll enable_collision=True",
+  "PHASE1 PlayerStart=[{\"name\": \"PlayerStart_0\", \"label\": \"PlayerStart_Home\", \"loc\": [700.0, 400.0, 0.0]}]",
+  "PHASE1 NavMeshBoundsVolume=[{\"name\": \"NavMeshBoundsVolume_0\", \"loc\": [400.0, 0.0, 250.0], \"extent\": [4300.0, 4300.0, 450.0]}]",
+  "PHASE2 probe import SM_Home_Bed -> SM_Home_Bed__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_Ceiling -> SM_Home_Ceiling__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_Chest -> SM_Home_Chest__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_Courtyard -> SM_Home_Courtyard__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_Curtain -> SM_Home_Curtain__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_Door -> SM_Home_Door__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_DoorInt -> SM_Home_DoorInt__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_Floor -> SM_Home_Floor__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_FloorWet -> SM_Home_FloorWet__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_Glass -> SM_Home_Glass__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_Ground -> SM_Home_Ground__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_Radiator -> SM_Home_Radiator__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_Roof -> SM_Home_Roof__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_Samovar -> SM_Home_Samovar__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_Stove -> SM_Home_Stove__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_Table -> SM_Home_Table__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_Walls -> SM_Home_Walls__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_Well -> SM_Home_Well__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe import SM_Home_WindowFrame -> SM_Home_WindowFrame__COL",
+  "  auto_generate_collision=True set=True",
+  "PHASE2 probe: 0/19 got simple collision > 0",
+  "PHASE2 scale guard: worst bounds delta = 0.000 cm (0 => scale unchanged)",
+  "PHASE3 reimported=0 failed=19 ['SM_Home_Bed (probe had no collision)', 'SM_Home_Ceiling (probe had no collision)', 'SM_Home_Chest (probe had no collision)', 'SM_Home_Courtyard (probe had no collision)', 'SM_Home_Curtain (probe had no collision)', 'SM_Home_Door (probe had no collision)', 'SM_Home_DoorInt (probe had no collision)', 'SM_Home_Floor (probe had no collision)', 'SM_Home_FloorWet (probe had no collision)', 'SM_Home_Glass (probe had no collision)', 'SM_Home_Ground (probe had no collision)', 'SM_Home_Radiator (probe had no collision)', 'SM_Home_Roof (probe had no collision)', 'SM_Home_Samovar (probe had no collision)', 'SM_Home_Stove (probe had no collision)', 'SM_Home_Table (probe had no collision)', 'SM_Home_Walls (probe had no collision)', 'SM_Home_Well (probe had no collision)', 'SM_Home_WindowFrame (probe had no collision)']",
+  "PHASE4 after reload: static mesh actors=19  with simple==0: 0",
+  "   StaticMeshActor_1        simple=ERR AttributeError tri=ERR AttributeError size=[1608.04, 848.01, 150.01] override=[]",
+  "   StaticMeshActor_2        simple=ERR AttributeError tri=ERR AttributeError size=[1560.0, 800.0, 20.01] override=[]",
+  "   StaticMeshActor_3        simple=ERR AttributeError tri=ERR AttributeError size=[1560.0, 800.0, 220.01] override=[]",
+  "   StaticMeshActor_4        simple=ERR AttributeError tri=ERR AttributeError size=[1640.04, 1256.01, 256.01] override=[]",
+  "   StaticMeshActor_5        simple=ERR AttributeError tri=ERR AttributeError size=[1546.04, 831.01, 171.01] override=[]",
+  "   StaticMeshActor_6        simple=ERR AttributeError tri=ERR AttributeError size=[1529.0, 818.0, 148.0] override=[]",
+  "   StaticMeshActor_7        simple=ERR AttributeError tri=ERR AttributeError size=[84.02, 6.01, 198.01] override=[]",
+  "   StaticMeshActor_8        simple=ERR AttributeError tri=ERR AttributeError size=[616.02, 304.01, 201.01] override=[]",
+  "   StaticMeshActor_9        simple=ERR AttributeError tri=ERR AttributeError size=[314.02, 278.01, 155.01] override=[]",
+  "   StaticMeshActor_10       simple=ERR AttributeError tri=ERR AttributeError size=[38.02, 45.01, 47.01] override=[]",
+  "   StaticMeshActor_11       simple=ERR AttributeError tri=ERR AttributeError size=[200.04, 140.01, 76.01] override=[]",
+  "   StaticMeshActor_12       simple=ERR AttributeError tri=ERR AttributeError size=[1480.04, 484.01, 172.01] override=[]",
+  "   StaticMeshActor_13       simple=ERR AttributeError tri=ERR AttributeError size=[1014.07, 600.21, 151.01] override=[]",
+  "   StaticMeshActor_14       simple=ERR AttributeError tri=ERR AttributeError size=[95.02, 50.51, 49.01] override=[]",
+  "   StaticMeshActor_15       simple=ERR AttributeError tri=ERR AttributeError size=[192.03, 110.88, 186.01] override=[]",
+  "   StaticMeshActor_16       simple=ERR AttributeError tri=ERR AttributeError size=[320.0, 460.0, 0.01] override=[]",
+  "   StaticMeshActor_17       simple=ERR AttributeError tri=ERR AttributeError size=[1561.02, 815.01, 242.01] override=[]",
+  "   StaticMeshActor_0        simple=ERR AttributeError tri=ERR AttributeError size=[1612.82, 852.81, 257.01] override=[]",
+  "   StaticMeshActor_19       simple=ERR AttributeError tri=ERR AttributeError size=[8000.05, 8000.01, 20.0] override=[]",
+  "PHASE5 tested=1681 surfaces=0 walkable(normal_z>=0.90)=0",
+  "PHASE5 G1 FAILED -- no walkable floor. NOT saving the level."
+ ],
+ "obj_dir": "E:/GNight/_staging/geo/out",
+ "import_dest": "/Game/Art/Home",
+ "home_obj_files": [
+  "SM_Home_Bed.obj",
+  "SM_Home_Ceiling.obj",
+  "SM_Home_Chest.obj",
+  "SM_Home_Courtyard.obj",
+  "SM_Home_Curtain.obj",
+  "SM_Home_Door.obj",
+  "SM_Home_DoorInt.obj",
+  "SM_Home_Floor.obj",
+  "SM_Home_FloorWet.obj",
+  "SM_Home_Glass.obj",
+  "SM_Home_Ground.obj",
+  "SM_Home_Radiator.obj",
+  "SM_Home_Roof.obj",
+  "SM_Home_Samovar.obj",
+  "SM_Home_Stove.obj",
+  "SM_Home_Table.obj",
+  "SM_Home_Walls.obj",
+  "SM_Home_Well.obj",
+  "SM_Home_WindowFrame.obj"
+ ],
+ "verdict": "G1 FAIL: collision added, no walkable surface found"
+}

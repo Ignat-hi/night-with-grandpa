@@ -1,0 +1,68 @@
+Outcome #6 evidence OBTAINED: a frame with the subtitle on screen while a voice line plays
+
+The last missing required artefact. Verified by eye, not asserted by a test.
+
+Research/evidence/subtitles_while_voice_ONSCREEN.png - the editor in Play-in-Viewport on
+L_ParkNight, the UMG main menu ("1979", "Ночь с Дедом" / "Night with Grandpa", rows Играть /
+Настройки / Выход), and the subtitle "Тс-с-с..." in white, horizontally centred, glyph bbox
+x=710..820 y=882..902. Nine glyphs, matching `chars=9` on the voice play record.
+
+WHY THE PREVIOUS CAPTURES HAD NO SUBTITLE - and it was never a timing problem
+
+`AutomationLibrary.take_high_res_screenshot` STRUCTURALLY CANNOT COMPOSITE UMG. Read from engine
+source on this machine:
+
+  AutomationBlueprintFunctionLibrary.cpp:1234  LevelEditor.GetFirstActiveLevelViewport()  <- the EDITOR viewport
+  :1266 -> LevelViewportLayoutEntity.cpp:67 -> EditorViewportClient.cpp:6903 TakeHighResScreenShot
+  EditorViewportClient.cpp:7064               GetViewportScreenShot  <- reads the 3D render target
+  UnrealClient.cpp:1806                       const bool bShowUI = false;   <- hardcoded, no branch exists
+
+The widget lives on a Slate child of the GAME viewport (GameViewportSubsystem.cpp:192
+AddViewportWidgetContent), which is not in that render target. Both engine UI routes are
+unreachable from a Python session: console `Screenshot showui` needs UGameViewportClient::Exec,
+whose only engine-wide caller is inside WITH_AUTOMATION_TESTS; and
+take_automation_screenshot_of_ui composites correctly at :892 but writes only when
+GIsAutomationTesting (":830 screenshots are only taken during automation tests") and its
+_Immediate variant is not a UFUNCTION.
+
+EMPIRICAL CONTROL, identical detector, same kind of moment:
+  take_high_res_screenshot frame  -> 0 bright pixels in the subtitle band
+  OS screen grab of the same moment -> 498 bright pixels
+33 of 70 grabs contain the subtitle, all sharing the identical glyph bbox.
+
+THE ONE REAL DIVERGENCE, and it is not the text
+Both the harness and the widget call the same getter (GNUIStatics.cpp:217 and
+GNSubtitleWidget.cpp:130), so they cannot disagree on TEXT. They CAN disagree on OPACITY: the
+widget drives SetRenderOpacity(GetSubtitleFade()) at GNSubtitleWidget.cpp:173-174, and the fade
+is exactly 0 on the tick a line starts. For grandpa_01 (0.870 s) the fully-opaque window is about
+0.12 s - one tick at PIE's 3 Hz. A harness that shoots on the FIRST non-empty read is shooting
+into the fade-in. This one gated on two consecutive pumps carrying the same text.
+
+NUMERICAL SIDE, re-confirmed in THIS session's log: 6 lines, max |subtitle - audio| = 0 s,
+max manifest drift = 0.19 ms.
+
+LIMITS, recorded rather than buried
+  1. The frame carries editor chrome (toolbar, outliner, Details, taskbar). It is a capture of
+     what the player sees, not a clean game-only composite. A clean composite needs a C++
+     automation test, which was NOT written - no source was changed.
+  2. The RU string; ActiveLang was ru. The project is bilingual and EN is not in this frame.
+  3. `audible=0` - with no pawn the audio component is never built, so the line is TIMED and its
+     subtitle is on screen, but THIS line's audio was not heard. IsPlaying() is correctly false
+     for exactly that reason. A human has still not heard this specific line play in-engine.
+
+  That third limit is the honest shape of this claim: the subtitle RENDERS during the line's
+  window and the two timelines are provably identical, but "while the audio was audible" is not
+  yet demonstrated by this frame.
+
+SIX TRAPS MEASURED AND RECORDED IN THE SIDECAR
+  -ExecCmds splits on a COMMA not a semicolon (ParseExecCommands.cpp:28), so a ';' string
+    arrives as ONE command and NEITHER runs.  gn.night.autoplay is mandatory and one-shot -
+    without it the world stays paused and ZERO voice lines play (measured: 8 min, 0 lines).
+  GetSubtitleFade / IsPlaying are unreachable from Python; a missing fade defaulted to 0.0 and
+  silently gated out EVERY occurrence - a zero from an absent instrument.
+  LevelEditorSubsystem has NO editor_play_in_new_window, so a clean PIE-in-window capture cannot
+  be requested from Python.  The live log is locked while the editor runs - open it with
+  FileShare.ReadWrite and copy only after the kill.  PowerShell -like treats [ ] as a character
+  class, so '*[GNSubtitle]*' misses a line that is present.
+
+No source, no config, no commit of existing work. BP_Threat.uasset untouched.

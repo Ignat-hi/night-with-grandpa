@@ -1,0 +1,37 @@
+Decode the cloth sim sheet, and bind the cloak to the spine
+
+The abandoned-lane file is compilable but was UNVALIDATED, so this commits
+the fix and the work behind it.
+
+The 11 C2664s were one type error with a 20-site footprint. The six sidecar
+sub-objects are declared `const TSharedPtr<FJsonObject>*` (:1611-1616) because
+SheetJsonObj's out-param is a pointer (:1423-1424, matching
+TryGetObjectField), while SheetJsonNum/Int/Str/Axis2 all take the VALUE
+(:1409/:1413/:1433/:1438). Passing the pointer where the value is expected is
+the error; adding `*` at the 20 call sites is the whole fix. Verified no logic
+was dropped: the 6 out-params and 6 null guards correctly keep the bare pointer,
+every SheetReason refusal is still in place, and the bail at :1700 returns
+before the two late-stage derefs at :1992/:2091, so a missing sidecar object
+cannot null-deref.
+
+The stub's reason for not existing was false and is now measured:
+GN_CloakCloth_sim.fbx is 101 lines of ASCII whose six arrays are plain
+comma-separated float lists (:33 Vertices *13758, :36 PolygonVertexIndex
+*27000, :45 Normals *13758, :54 Colors *18344, :63 UV *9172, :66 UVIndex
+*4586). No FBX SDK, no Interchange, no asset path. The x100 metres->cm
+conversion is applied explicitly and then CHECKED against the sidecar's own
+bounds_cm_predicted at 0.5 cm, so a missed or doubled conversion is refused
+rather than authored. UVIndex is identity (0 of 4586 differ) but the map is
+still populated and validated, because the loop that reads it indexes by a
+count it does not control and TArray::operator[] is unchecked.
+
+D4: skin weights are transferred by position (FTransferBoneWeights) instead of
+binding to the root, which is what ClothAsset.cpp:552-554 does when
+HasValidSkinweights is false -- ClothGeometryTools.cpp:839-840 would give all
+4,586 vertices bone 0 at weight 1.0, draping plausibly while ignoring the
+spine.
+
+Verified: Editor target Result: Succeeded, and the built DLL (11:43:24) is
+newer than the fix (11:43:00), so the binary carries it rather than a no-op
+build having masked it. UnrealEd stays out of Build.cs; SavePackage is
+CoreUObject (.cpp:43 include, :1224 call) with no WITH_EDITOR surface to guard.

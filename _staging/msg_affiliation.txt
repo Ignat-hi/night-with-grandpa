@@ -1,0 +1,44 @@
+The ladder was dead because a struct member nobody set defaults to false
+
+A 360 s PIE night measured `threat state -> Wander` exactly once, zero Stalk and
+zero Charge, while the log carried the loudness values all night (walk 0.5500,
+sprint 1.6500). Emission and discard turned out to be different code paths, and
+the discard sat one line upstream of our handler.
+
+FAISenseAffiliationFilter declares bDetectEnemies / bDetectNeutrals /
+bDetectFriendlies as `= false` (AIPerceptionTypes.h:217-224). GetAsFlags() shifts
+those false bits into a uint8, so an untouched filter yields 0, and
+AISense_Hearing.cpp:157 discards every noise on
+`ShouldSenseTeam(...) == false`. The sense was configured, registered and
+dominant; the player emitted loudness through ReportNoiseEvent; the engine threw
+all of it away.
+
+The filter lives on the SENSE CONFIG, not the component - AISense_Hearing.cpp:42
+digests `SenseConfig.DetectionByAffiliation`, so assigning it anywhere else would
+have been a silent no-op.
+
+All three flags are set, which makes GetAsFlags() return 7 == DetectAllFlags() and
+short-circuits ShouldSenseTeam on its first clause without consulting a team ID.
+SetGenericTeamId would therefore be a no-op here: with AttitudeSolverImpl unset
+GetAttitude() returns Neutral, so NoTeam-vs-NoTeam would also have passed a
+neutrals-only filter, but only because a global happens to be absent. AllFlags does
+not depend on that.
+
+Set in the constructor AND re-applied in BeginPlay, because BP_Threat is written
+onto the instance after the native constructor - the same trap HearingRange already
+documents at this file. ConfigureSense is re-issued so the digest is rebuilt
+through AIPerceptionComponent.cpp:154.
+
+Sight is untouched on purpose (GDD.md:74 - he hunts by sound, cataracts in both
+eyes). Nothing in the module configures UAISenseConfig_Sight at all, so there is
+no sight channel for "detect all" to open.
+
+Measured, L_TowerNight, full 360.1 s night, trigger=dawn_timer:
+  before  Wander x1, Stalk x0, Charge x0
+  after   Wander x4, Stalk x1, Charge x2
+
+Stalk plays GN_Walk for the first time in a live night. Charge is attributable to
+the 0.9000 landing noise and to sprint 1.6500 against ChargeHearingThreshold 0.75.
+Stalk followed a tracked 0.5500 walk against StalkHearingThreshold 0.3; the exact
+stimulus for that one transition is UNVERIFIED, because the log carries no
+perception trace to correlate it against.

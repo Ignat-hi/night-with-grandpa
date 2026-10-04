@@ -1,0 +1,86 @@
+Prove the cutscene in PIE, and kill the phantom voice-line the run exposed
+
+  -nullrhi   177 found / 177 Success / 0 Fail
+  RHI up     183 found / 183 Success / 0 Fail
+
+RUNTIME EVIDENCE, and it is the first for outcome #5's cutscene half. One PIE
+session on L_ParkNight, a full 360 s night, every system live. Receipt:
+Research/evidence/pi_parknight_cutscene_2026-10-01.md, with the log left
+unmodified alongside it.
+
+  autoplay OK: front end dismissed, world unpaused
+  cutscene endpoint PLAN ... event_keys=7 engine_bound=0 driver=cxx-mirror
+  cutscene mirrored event_index=1 t=0.400s action='PlayVoiceLine' line_id='grandpa_01' accepted=1
+  cutscene mirrored event_index=2 t=1.000s action='SetGameplayFlag' flag='GN_InputFree' accepted=1
+  cutscene mirrored event_index=3 t=1.600s action='PlaySting' cue_id='CS_INTRO_Arrival' accepted=1
+  cutscene mirrored event_index=4 t=3.200s action='PlayVoiceLine' line_id='ignat_02' accepted=1
+  cutscene mirrored event_index=5 t=5.000s action='PlayVoiceLine' line_id='ignat_03' accepted=1
+  cutscene mirrored event_index=6 t=7.000s action='PlayVoiceLine' line_id='grandpa_02' accepted=1
+  cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=6 engine_bound=0
+
+mirrored_events=6, and the plan's acceptance line is "> 0". Before this the
+same night produced ZERO cutscene lines. event_keys=7 against mirrored=6 is
+the key at t=0 falling outside the half-open (From, To] window on the first
+tick - the window behaving as designed, not a lost event.
+
+THE SAME RUN CLOSES SEVERAL OTHER OUTCOMES, so it is worth stating plainly:
+
+  player=(-2500,4400,100)                      #4 - a real pawn at the authored
+                                                PlayerStart, not (0,0,0). The
+                                                header banner's "shipped with no
+                                                pawn" was already wrong.
+  threat move request ... result=RequestSuccessful ... threat_nav=on-mesh
+    ... cause=ok, walkable=1 floor_normal_z=1.00   #5 - he navigates
+  chase end CHASE_1_YardSprint elapsed=20.00s of 20.0s
+  chase end CHASE_2_TowerClimb elapsed=26.00s of 26.0s  #5 - both chases, full
+                                                        duration
+  night survived state=Win night_hours=6.003 elapsed_s=360.162
+    event=OnNightSurvived                      #5 - dawn and a win
+  voice play ignat_02 drift_ms=+0.19 subtitle_s=2.2388 audible=1
+                                                #6 - TTS with synced subtitles,
+                                                sub-0.2 ms drift
+  threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 mode=1
+                                                #7 - and EXACTLY ONE anim line
+                                                across the whole night, against
+                                                24,829 before the hysteresis fix.
+                                                That is the one-token fix proven in
+                                                a live night, not only in a revert.
+
+AND THE RUN EXPOSED A REAL DEFECT, now fixed.
+
+  cutscene voice id table MISMATCH derived=23 expected=22
+
+The count was not derivable by reading the source: EGNVoiceLineId has 22 real
+entries, VoiceIdToKey covers all 22 and returns "" otherwise, and
+VoiceEnumNameToKey applied to those 22 names yields 22 DISTINCT keys. Three
+hypotheses were formed and the first two were wrong.
+
+⛔ THE THIRD WAS RIGHT AND I REFUTED IT WITH A BAD INSTRUMENT. A byte scan of
+the built module for "_MAX" came back absent, and I took that as proof the
+UENUM sentinel did not exist. It did. The name is EGNVoiceLineId_MAX, and a
+literal substring scan over a compiled binary is not evidence of absence -
+reflection data is not stored the way source strings are. This is the SAME trap
+as the cutscene assets themselves, where a name-table hit manufactured a phantom
+bindings=1 while the loaded track list said binding_count 0. A grep that reports
+"not found" in a binary has proved nothing until something corroborates it, and
+I had that lesson in writing in the same file I then got wrong.
+
+So the warning was rewritten to NAME ITS KEYS rather than report a bare count -
+which is the generalisable part, because a count nobody can explain by reading
+the code is the same defect as the hardcoded column 58 that sent the accent-bar
+investigation at empty backdrop. One build later it printed:
+
+  egnvoicelineid_max=23  grandma_01=19 ... ignat_10=10
+
+UHT appends a `_MAX` entry to a UENUM. The skip in VoiceKeyToId was by VALUE
+and only caught None (0), so the sentinel at ordinal 23 sailed through and
+became the key "egnvoicelineid_max" - a phantom row in the key->id map, and a
+warning on every run. Fixed by skipping names ending in `_MAX`, which is UHT's
+documented sentinel spelling, rather than by comparing counts - the comparison
+can say THAT one entry is wrong but not WHICH, and the fix had to name it.
+
+Verified in the only context where it ever appeared: PIE.
+  before   1 occurrence, derived=23 expected=22
+  after    0 occurrences, and every cutscene event still accepted=1
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

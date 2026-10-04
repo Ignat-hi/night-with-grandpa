@@ -1,0 +1,72 @@
+Make Stalk and Charge observable: the escalation ladder was never once
+observed executing, anywhere
+
+  -nullrhi   168 found / 168 Success / 0 Fail
+  RHI up     174 found / 174 Success / 0 Fail
+
+Three of the five antagonist states - Stalk, Charge, and the Retreat that
+follows a beam - had never been observed EXECUTING. Every log line claiming
+`expectedState=Charge` is a field the GameMode logged about what it WANTED,
+not a command, and every unattended PIE run had a player standing at the
+world origin emitting no noise at all. From the outside, "never observed" is
+indistinguishable from "the escalation is broken".
+
+It was not broken. The gate at GNThreat.cpp:1293-1314 is correct and matches
+GAMEPLAY_LOOP.md 3.5's table exactly:
+
+    crouch 0.2475  <  StalkHearingThreshold 0.30    heard, NOT acted on
+    walk   0.5500  >= 0.30                         -> Stalk
+    sprint 1.6500  >=  ChargeHearingThreshold 0.75  -> Charge
+
+Observed, from the run log:
+
+    ladder from the CDO: crouch 0.2475, walk 0.5500, sprint 1.6500
+    after a crouch (0.2475):          state Wander
+    after a walk (0.5500):            state Stalk
+    after a sprint (1.6500):          state Charge
+    after a crouch while Charge:      state Charge
+
+That last line is a design claim worth its own assertion: going quiet must
+not demote a Charge, or standing still would disarm the entire escalation.
+
+The gap was that OnPerceptionUpdated is private. A friend struct follows the
+pattern GNTestAccessors.h already documents; the ladder is driven through the
+REAL handler. ⛔ AND THE PUBLIC SetState WAS DELIBERATELY NOT USED - it is
+reachable from a test today, and promoting him with it would turn every
+assertion green while proving nothing, because the state machine would be
+stepped by fiat and the loudness ladder, which IS the design, would go
+untested.
+
+The scope is stated in the test rather than glossed: the stimulus is
+SYNTHESISED, so this proves the loudness gate against live product values and
+NOT UAISense_Hearing's distance/occlusion pipeline, which is the engine's. The
+honest coverage claim is "the gate", not "the hearing".
+
+LOAD-BEARING, by reverting the threshold to 0.60 so a walk no longer stalks:
+
+    shipped gate    168 Success / 0 Fail
+    reverted gate   162 Success / 6 Fail
+    both new tests  Fail
+    log             after a walk (0.5500): state Wander
+
+The regression was caught and the log named the mechanism.
+
+Two things worth recording, because both were wrong before they were right:
+
+  - FAIStimulus::bSuccessfullySensed is PROTECTED in 5.8. The three-field
+    construction (S.Strength = L; S.bSuccessfullySensed = true;) reads like
+    it should work - the ctor initialises both flags in its init list
+    (AIPerceptionTypes.h:178), which looks like visibility and is not. The
+    five-argument ctor takes a UAISense and DEFAULTS its FResult to
+    SensingSucceeded, which is what the handler gates on at :1273.
+  - FGNThreatTestAccessor lived inside GNThreatAnimHysteresisTests.cpp, which
+    worked only because that was the sole file needing it. A second file
+    needing the same accessor would define the type again and collide at link
+    time. It is in Tests/GNTestAccessors.h now, one struct per class, which is
+    what that header's own rationale describes.
+
+The thresholds are READ from the CDO and asserted as RELATIONS, not restated
+as numbers, so retuning the player ladder fails these instead of silently
+testing a stale copy of the design.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

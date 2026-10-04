@@ -1,0 +1,55 @@
+Make BUILD_REPORT.md current, which outcome #1 requires and which it was not
+
+The header of this file said, in the present tense:
+
+  "## TRUTH PASS OF 2026-10-01 - 0.1.6 IS SUPERSEDED AND THE PROJECT IS NOT GREEN
+   0.1.6 now reads Found 161 / 156 Success / 5 Fail"
+
+That is now false. Same command, same build, each count taken from its own run's
+Test Completed lines:
+
+  -nullrhi   found=177 success=177 fail=0   _staging\testrun_levels_nullrhi.log
+  RHI up     found=183 success=183 fail=0   _staging\testrun_levels_rhi.log
+
+The earlier pass is RETIRED, NOT WRONG - it was true of the tree it measured - and
+it is preserved as such rather than deleted, per this project's rule of marking
+instead of silence. Both remaining "Found 161" mentions now sit inside text
+explicitly marked superseded.
+
+The new banner records, with receipts, what is actually established:
+
+  - Build 0.1: _staging\b59.log, Result: Succeeded, 0 errors.
+  - The one-token animation fix proven in live gameplay, not only in a revert: ONE
+    `threat anim play` across a 360 s park night, against 24 829 before.
+  - All four levels played to a resolved night, zero `Warning: [GNLog]` on any of
+    them, both terminal states OBSERVED rather than asserted, and all three
+    Sequencers proven in PIE.
+  - Tower's outcome explicitly NOT deterministic, so it must not be written up as
+    a win.
+
+Three blockers and two corrections are recorded alongside, because a build report
+that lists only the wins is the thing this project has been correcting for a week:
+
+  - Sequencer camera cuts are NOT authorable through the bridge. MEASURED, not
+    inferred: animation_toolset.toolsets.sequencer.SequencerTools returns "not
+    found", as do three name variants, while SequencerCustomBindingTools loads
+    fine (9 tools) and load_level / get_current_level / StartPIE all work. So it
+    is a missing toolset rather than a broken bridge, and the sections still need
+    the Sequencer UI or a content-writer pass.
+  - EditorStartupMap silently swallows the command-line map. Both
+    GameDefaultMap (:2) and EditorStartupMap (:3) are L_ParkNight; the argument is
+    ignored with no error. run_level_pie.ps1 uses load_level(level_path=...) and
+    refuses to start PIE unless get_current_level agrees.
+  - Full LTO is STILL unproven and warning 1 stands verbatim. A green build is not
+    evidence that the link mode did anything, and I am not going to let a good
+    header quietly imply otherwise.
+
+And warning 8 is AMENDED rather than deleted, because only half of it was wrong.
+The caution stands - the win does resolve on the clock, so `OnNightSurvived`
+alone is still not gameplay evidence - but "the park has no pawn" is retired: a
+full PIE night logs player=(-2500,4400,100) in both `chase end` lines. Factory's
+pawn is a NEW open item, logging (5600,-5600,89) against a recorded PlayerStart of
+(2100,-2100,200); it spawns, so it is a position question and it stays UNVERIFIED
+until the authored position is re-measured from the level.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

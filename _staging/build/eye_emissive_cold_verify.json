@@ -1,0 +1,45 @@
+{
+  "param": "EyeEmissive",
+  "expect": 8.0,
+  "checks": {
+    "gate_path_is_8": true,
+    "exactly_one_node": true,
+    "node_is_8": true,
+    "slot0_is_the_material_itself": true
+  },
+  "class": "Material",
+  "is_material_instance": false,
+  "cold_read_via_gate_path": 8.0,
+  "node_default_values": [
+    8.0
+  ],
+  "file_mtime_epoch": 1791005041.8340518,
+  "file_size": 19897,
+  "mesh_materials": [
+    {
+      "actor": "BP_Threat_C_0",
+      "class": "BP_Threat_C",
+      "slot": 0,
+      "material": "/Game/GN_Character/GN_Face.GN_Face",
+      "material_class": "Material",
+      "eye_override": "no MID: the material default IS the value"
+    },
+    {
+      "actor": "BP_Threat_C_0",
+      "class": "BP_Threat_C",
+      "slot": 1,
+      "material": "/Game/GN_Character/GN_Metal.GN_Metal",
+      "material_class": "Material",
+      "eye_override": "no MID: the material default IS the value"
+    },
+    {
+      "actor": "BP_Threat_C_0",
+      "class": "BP_Threat_C",
+      "slot": 2,
+      "material": "/Game/GN_Character/GN_Cloth.GN_Cloth",
+      "material_class": "Material",
+      "eye_override": "no MID: the material default IS the value"
+    }
+  ],
+  "verdict": "PASS"
+}

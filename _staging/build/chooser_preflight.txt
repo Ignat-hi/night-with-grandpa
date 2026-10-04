@@ -1,0 +1,188 @@
+==============================================================================
+build_metasound_chooser.py  --  PREFLIGHT (no editor, no UBT)
+engine  : C:\Users\Ignat\UE5.8\UE_5.8
+project : E:\GNight
+plan    : 3 families built, 2 refused by design
+==============================================================================
+
+[1] ENGINE CITATIONS, re-derived from the installed source this run
+    engine: C:\Users\Ignat\UE5.8\UE_5.8
+      RF-01  OK     return FName("RandomInt32");
+      RF-02  OK     Info.ClassName = { StandardNodes::Namespace, TRandomNodeSpecialization<ValueType>::GetClassName(
+      RF-03  OK     return METASOUND_LOCTEXT("RandomNode_Int32RandomValueDisplayName", "Random (Int)");
+      RF-04  OK     METASOUND_REGISTER_NODE(FRandomNodeInt32)
+      RF-05  OK     return InStream.RandRange(InMin, InMax);
+      TS-01  OK     FName OperatorName = *FString::Printf(TEXT("Trigger Select (%d)"), NumOutputs);
+      TS-02  OK     REGISTER_TRIGGER_SELECT_NODE(6)
+      TS-03  OK     if (FMath::IsWithin(*IndexInput, 0, static_cast<int32>(NumOutputs)))
+      TS-04  OK     METASOUND_PARAM(OutputTrigger, "Out {0}", "Trigger Output {0}.");
+      RG-01  OK     const FLazyName ArrayRandomOperatorName{"Random Get"};
+      RG-02  OK     METASOUND_PARAM(InputNoRepeatOrder, "No Repeats", "The number of elements to track to avoid repe
+      RG-03  OK     InNoRepeatOrder = MaxIndex / 2;
+      RG-04  OK     *OutValue = InputArrayRef[*OutIndex % InputArrayRef.Num()];
+      RG-05  OK     TInputDataVertex<int32>(METASOUND_GET_PARAM_NAME_AND_METADATA(InputNoRepeatOrder), 1),
+      RG-06  OK     TInputDataVertex<int32>(METASOUND_GET_PARAM_NAME_AND_METADATA(InputSeed), -1),
+      RG-07  OK     TInputDataVertex<bool>(METASOUND_GET_PARAM_NAME_AND_METADATA(InputEnableSharedState), false),
+      RG-08  OK     RandomStream.Initialize(FPlatformTime::Cycles());
+      RG-09  OK     InNoRepeatOrder = 0;
+      RG-10  OK     const FText NodeDisplayName = METASOUND_LOCTEXT_FORMAT("RandomArrayGetNode_OpDisplayNamePattern"
+      CN-01  OK     const FLazyName ArrayNamespace{"Array"};
+      CN-02  OK     return FNodeClassName{ ArrayNamespace, InOperatorName, InDataTypeName };
+      CN-03  OK     #define METASOUND_DATA_TYPE_NAME_ARRAY_TYPE_SPECIFIER ":Array"
+      CN-04  OK     REGISTER_METASOUND_DATATYPE(Metasound::FWaveAsset, "WaveAsset", Metasound::ELiteralType::UObject
+      CN-05  OK     bSuccess = bSuccess && RegisterArrayNodes<TArrayType>(InModuleInfo);
+      CN-06  OK     using FRandomGetNodeType = typename Metasound::TArrayRandomGetNode<ArrayType>;
+      RP-01  OK     const FMetasoundFrontendClassName RandomClassName = FMetasoundFrontendClassName("Array", "Random
+      RP-02  OK     { .OutputNode = "RandomWave", .Output = "Value",	.InputNode = "WavePlayer", .Input = "Wave Asset
+      RS-01  OK     Seed = (Seed * 196314165U) + 907633515U;
+      RS-02  OK     *(uint32*)&Result = 0x3F800000U | (Seed >> 9);
+      RS-03  OK     return InMin + (InMax - InMin) * FRand();
+      BD-01  OK     UE_API UPARAM(DisplayName = "Source Builder") UMetaSoundSourceBuilder* CreateSourceBuilder(
+      BD-02  OK     UE_API UPARAM(DisplayName = "Object Array Literal") FMetasoundFrontendLiteral CreateObjectArrayM
+      BD-03  OK     UE_API UPARAM(DisplayName = "Int32 Literal") FMetasoundFrontendLiteral CreateIntMetaSoundLiteral
+      BD-04  OK     UE_API UPARAM(DisplayName = "Node Handle") FMetaSoundNodeHandle AddNodeByClassName(const FMetaso
+      BD-05  OK     UE_API void ConnectNodes(const FMetaSoundBuilderNodeOutputHandle& NodeOutputHandle, const FMetaS
+      BD-06  OK     UE_API void SetNodeInputDefault(const FMetaSoundBuilderNodeInputHandle& NodeInputHandle, const F
+      BD-07  OK     UE_API UPARAM(DisplayName = "Input Handle") FMetaSoundBuilderNodeInputHandle FindNodeInputByName
+      BD-08  OK     UE_API UPARAM(DisplayName = "Output Handle") FMetaSoundBuilderNodeOutputHandle FindNodeOutputByN
+      38/38 citations re-derived exactly.
+
+[2] PLUGIN AVAILABILITY (the cited nodes only exist if this holds)
+      Metasound.uplugin: EnabledByDefault=true, MetasoundStandardNodes
+      present as a Runtime module.  NightWithGrandpa.uproject lists no
+      MetaSound entry, which is FINE and expected: the plugin is on by
+      default.  No .uproject change is needed.
+
+[3] POOLS MEASURED ON DISK (not remembered)
+      MS_GN_Footstep     prefix=Footstep_WetConcrete   on disk=6  plan expects=6
+         Footstep_WetConcrete_01
+         Footstep_WetConcrete_02
+         Footstep_WetConcrete_03
+         Footstep_WetConcrete_04
+         Footstep_WetConcrete_05
+         Footstep_WetConcrete_06
+      MS_GN_EndoStep     prefix=Endo_Step_Metal        on disk=4  plan expects=4
+         Endo_Step_Metal_01
+         Endo_Step_Metal_02
+         Endo_Step_Metal_03
+         Endo_Step_Metal_04
+      MS_GN_MetalCreak   prefix=Metal_Creak            on disk=3  plan expects=3
+         Metal_Creak_01
+         Metal_Creak_02
+         Metal_Creak_03
+
+    REFUSED FAMILIES -- named so the refusal is a decision, not a gap:
+      MS_GN_Stinger      4 named, all present on disk
+        Four SEMANTICALLY DISTINCT cues, not four variants of one event.
+        Choosing between them at random would fire a jumpscare on a coin flip
+        instead of on the AI's Stalk->Charge transition. That is a gameplay
+        change wearing an audio lane's coat, and it is refused here rather
+        than quietly deferred.
+      MS_GN_Ambience     6 named, all present on disk
+        Beds need a CROSSFADE, not a random pick, and the director already
+        owns a 3-bed crossfade with its own xfade state. Randomising which bed
+        sounds would fight that machine, not improve it.
+
+[4] DETERMINISTIC PICK SEQUENCE (the test vector)
+    production: Seed=-1  -> engine resolves to FPlatformTime::Cycles(),
+               i.e. deliberately unreproducible.  Shipping that is
+               correct: a deterministic production sound is a machine.
+    test:      Seed=20261001, Enable Shared State=off, No Repeats=-1
+    computed from the LCG at RandomStream.h:364 and the picker at
+    MetasoundArrayRandomNode.cpp:186-267 -- derived, not copied.
+
+      MS_GN_Footstep     N=6  resolved No Repeats=3  (6/2=3)
+         first 12 indices: [0, 5, 3, 2, 0, 1, 4, 3, 2, 1, 4, 5]
+         next  12 indices: [3, 1, 4, 5, 3, 2, 1, 4, 3, 2, 0, 5]
+         as waves         : Footstep_WetConcrete_01, Footstep_WetConcrete_06, Footstep_WetConcrete_04, Footstep_WetConcrete_03, Footstep_WetConcrete_01, Footstep_WetConcrete_02
+         INVARIANT OK: no index repeats inside any window of 3 picks.
+
+      MS_GN_EndoStep     N=4  resolved No Repeats=2  (4/2=2)
+         first 12 indices: [0, 3, 2, 1, 0, 2, 3, 0, 1, 2, 3, 1]
+         next  12 indices: [2, 0, 3, 2, 1, 3, 0, 1, 3, 0, 1, 3]
+         as waves         : Endo_Step_Metal_01, Endo_Step_Metal_04, Endo_Step_Metal_03, Endo_Step_Metal_02, Endo_Step_Metal_01, Endo_Step_Metal_03
+         INVARIANT OK: no index repeats inside any window of 2 picks.
+
+      MS_GN_MetalCreak   N=3  resolved No Repeats=1  (3/2=1)
+         first 12 indices: [0, 2, 1, 2, 0, 1, 2, 0, 1, 0, 2, 1]
+         next  12 indices: [2, 0, 2, 1, 2, 1, 0, 1, 2, 0, 1, 2]
+         as waves         : Metal_Creak_01, Metal_Creak_03, Metal_Creak_02, Metal_Creak_03, Metal_Creak_01, Metal_Creak_02
+         INVARIANT OK: no index repeats inside any window of 1 pick.
+
+[5] TOPOLOGY PER FAMILY (every class name is a re-derived citation)
+
+      MS_GN_Footstep  --  3 nodes
+        On Play ----------------------> Random Get.'Next'
+        Random Get.'On Next' ----------> Wave Player.'Play'
+        Random Get.'Value' -----------> Wave Player.'Wave Asset'
+        Wave Player.'Out Mono' --------> UE.Source.Output
+        class names: ('UE','Wave Player','Mono')   CN-01/RF-02 style triple for the picker:
+                     ('Array','Random Get','WaveAsset:Array')
+                     ^ note the ':Array' suffix -- CN-03.  The
+                       intuitive 'WaveAsset[]' is NOT the name.
+        In Array     = object-array literal of the 6 Footstep_WetConcrete waves
+        No Repeats   = -1  (resolves to N/2 = 3)
+        Seed         = 20261001 in test / -1 in production
+        Shared State = false
+        Loop         = False   Level = 0.0 dB
+
+      MS_GN_EndoStep  --  3 nodes
+        On Play ----------------------> Random Get.'Next'
+        Random Get.'On Next' ----------> Wave Player.'Play'
+        Random Get.'Value' -----------> Wave Player.'Wave Asset'
+        Wave Player.'Out Mono' --------> UE.Source.Output
+        class names: ('UE','Wave Player','Mono')   CN-01/RF-02 style triple for the picker:
+                     ('Array','Random Get','WaveAsset:Array')
+                     ^ note the ':Array' suffix -- CN-03.  The
+                       intuitive 'WaveAsset[]' is NOT the name.
+        In Array     = object-array literal of the 4 Endo_Step_Metal waves
+        No Repeats   = -1  (resolves to N/2 = 2)
+        Seed         = 20261001 in test / -1 in production
+        Shared State = false
+        Loop         = False   Level = -2.0 dB
+
+      MS_GN_MetalCreak  --  3 nodes
+        On Play ----------------------> Random Get.'Next'
+        Random Get.'On Next' ----------> Wave Player.'Play'
+        Random Get.'Value' -----------> Wave Player.'Wave Asset'
+        Wave Player.'Out Mono' --------> UE.Source.Output
+        class names: ('UE','Wave Player','Mono')   CN-01/RF-02 style triple for the picker:
+                     ('Array','Random Get','WaveAsset:Array')
+                     ^ note the ':Array' suffix -- CN-03.  The
+                       intuitive 'WaveAsset[]' is NOT the name.
+        In Array     = object-array literal of the 3 Metal_Creak waves
+        No Repeats   = -1  (resolves to N/2 = 1)
+        Seed         = 20261001 in test / -1 in production
+        Shared State = false
+        Loop         = False   Level = -3.0 dB
+
+[6] WHAT --apply WILL GATE ON (and why each is a failure, not a log line)
+      every citation in ENGINE_FACTS re-derived        -> section [1]
+      the plugin carries the nodes' module            -> section [2]
+      plan pool == pool measured on disk              -> section [3]
+      the no-repeat invariant holds for 24 picks      -> section [4]
+      AddNodeByClassName succeeded for all 3 nodes
+      every pin lookup FOUND its pin (a miss raises, with the pin set tried)
+      every ConnectNodes reported Succeeded
+      every SetNodeInputDefault reported Succeeded
+      the picker's In Array literal loaded and is a WaveAsset:Array
+      contains_node() true for all three handles
+      BuildToAsset returned a NON-NULL asset at the requested path
+      the on-disk asset size is non-zero after save
+      NOTHING is written if any of the above fails: BuildToAsset lives in the
+      shared tail, after the whole graph is built, so a half-wired chooser is
+      never written to disk.
+
+    THE TRAP THIS FILE DOES NOT WALK INTO: BuildToAsset calls
+    IAssetTools::CreateAsset unconditionally, so a re-run against an
+    asset that already exists fails on a name collision rather than
+    overwriting -- and a script that 'verifies nothing on reuse' will
+    report success while proving nothing.  --apply therefore REFUSES to
+    run if the target asset already exists and tells you to delete it in
+    the Content Browser (delete_asset leaves the object resident).
+
+==============================================================================
+PREFLIGHT OK.  Nothing was created, nothing was modified.
+Authoring is COMPLETE.  Execution is NEEDS-PHASE-B: one editor lane,
+one session, --apply, then the full 100-test run.
+==============================================================================

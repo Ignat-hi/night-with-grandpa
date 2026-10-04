@@ -1,0 +1,63 @@
+Checkerboard GONE, and looked at: two renders show real PBR material, zero fallback
+
+The previous commit closed the material cause and said plainly that a zero-warning log is not
+a picture. This is the picture.
+
+WHAT THE RENDERS SHOW
+
+  checkerboard_gone_close_texture.png   close camera on the factory floor: a REAL industrial
+    diamond-plate tread - normal-mapped bevels on every lozenge, specular response along the
+    raised edges, roughness variation between plate faces and raised pattern, under the
+    factory's red emergency lighting. Camera pitch=-3.0 yaw=-45.0.
+
+  checkerboard_gone_exterior.png        wide exterior: building shell, red interior lighting,
+    rows of wall-mounted fixtures on two walls, catwalk/gantry structures, lit floor plane,
+    night sky gradient, ground plane.
+
+  No checkerboard in either. No default-material surface anywhere in frame.
+
+WHY THESE ARE EVIDENCE AND NOT JUST PICTURES
+
+The render gate exists because a dark scene reads as black and a temporal upscaler can invent
+detail. Both sidecars confirm the confounds were removed BEFORE capture:
+
+                              close_texture   exterior
+  exposure_settled            True (d 0.00)   True (d 0.01)
+  frame_verdict               OK              OK
+  mean luminance              20.18           37.34
+  temporal_neutralised        True            -
+  r.TemporalAA.Upsampling     1 -> 0  OK      -
+
+exposure_settled: True is the trap from Research/CAPTURE_EXPOSURE_ARTIFACT.md - a single frame
+captured before auto-exposure converges reads a dark scene as pure black, which is how the
+earlier "park sky is 89% black" figures were manufactured. temporal_neutralised: True means the
+upscale was off for the capture, so the normal-map detail on the diamond tread is geometry and
+not TSR guesswork.
+
+The run log carries the load-time half too: "Default Material will be used" = 0 and "Failed to
+compile Material" = 0 at capture time, all four frames OK.
+
+WHAT CHANGED, IN ONE LINE
+
+The material generator gave EVERY texture-sample node SAMPLERTYPE_COLOR. The compiler compares
+that against the texture's own sampler, refuses to compile on a mismatch, and UE silently
+substitutes the default material - which is the checkerboard. 43 nodes across 19 materials were
+retyped from their own textures (8258ea1), on top of 15 textures whose sRGB had been wrong
+(05a67fe). Neither half alone was sufficient; the compiler compares the two against each other.
+
+SCOPE OF THE CLAIM, stated rather than implied
+
+  * Home and Tower MATERIALS are proven to compile - the load-time count covered all 38 art
+    materials and the 19 edited ones are Home/Tower/Concrete. But the two renders above are
+    FACTORY. Home and Tower have NOT yet been photographed, so for those two the claim is
+    "0 compile failures", NOT "seen on screen".
+  * Materials outside /Game/Art - Grandpa's face, the character masters - were never touched
+    and are UNVERIFIED for this defect.
+  * The grid is gone. What replaces it is the project's actual art, which is a different and
+    still-open question about lighting and composition: the exterior reads very dark, and that
+    is a look decision to be judged, not a defect.
+
+Receipts: _staging/eyesgate_checker.log, _staging/build/capture_eyes_gate_ledger.json, and
+the per-shot sidecars in Saved/shots/.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

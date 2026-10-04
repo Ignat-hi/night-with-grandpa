@@ -1,0 +1,82 @@
+Gate the physics bodies on collision ENABLEMENT, not on their presence
+
+Both physics gates asserted `BodyCount >= 1` and that every body's BoneName
+resolves against the skeleton. Both of those are satisfied by a body that
+blocks nothing at all.
+
+THE FIELD, found by reading the engine's own consumer rather than guessing:
+
+  BodyInstance.cpp:4789-4804
+    if (USkeletalMeshComponent* SkelMeshComp = Cast<USkeletalMeshComponent>(InOwnerComp))
+    {
+      ...
+      else if (InSetup->CollisionReponse == EBodyCollisionResponse::BodyCollision_Disabled)
+      {
+        UseResponse.SetAllChannels(ECR_Ignore);
+        UseCollisionEnabled = ECollisionEnabled::PhysicsOnly;
+      }
+    }
+
+`InSetup->CollisionReponse` is UBodySetupCore::CollisionReponse (BodySetupCore.h:41,
+spelled without the 's' in the engine). A body authored BodyCollision_Disabled
+therefore sets EVERY channel to ECR_Ignore and demotes itself to PhysicsOnly: it
+stops blocking the player outright, while remaining a present entry in
+SkeletalBodySetups whose bone name resolves. Both gates stay green.
+
+A NOTE ON THE SUSPICION THAT PROMPTED THIS, because it should not be repeated.
+`bDisableCollisionsByDefault` does exist, but it is not what was feared and it is
+not a property of any saved asset:
+  * it is a member of FPhysAssetCreateParams (PhysicsAssetUtils.h:113), a
+    GENERATION-time parameter, DEFAULTED TRUE by the engine
+    (PhysicsAssetUtils.h:56) -- so "the generator sets it true" describes stock
+    behaviour, not a choice made in this project;
+  * its only effect is PhysicsAssetUtils.cpp:124-130,
+    PhysAsset->DisableCollision(i, BodyIndex), which fills
+    UPhysicsAsset::CollisionDisableTable (PhysicsAsset.h:261). That table is
+    SELF-vs-SELF -- adjacent bones of one asset not colliding with each other,
+    which is the desired ragdoll default. It cannot and does not disable the
+    body's collision with the world, which is where the antagonist's collision
+    with the player comes from.
+It is still reported, with its real size and its real meaning, so a reader who
+has seen the flag mentioned is not left guessing.
+
+WORTH KNOWING: `BodyCollision_Enabled` is referenced in exactly ONE place in the
+whole engine -- the comparison at BodyInstance.cpp:4796. Nothing ever WRITES it.
+The enum is Enabled=0, Disabled=1 (BodySetupEnums.h:39-40), so a default
+constructed CollisionReponse is Enabled by zero-init, and the only writer is
+BodySetup.cpp:1060, which fires solely for assets cooked below
+VER_UE4_BODYSETUP_COLLISION_CONVERSION. So no body here is expected to be
+disabled. The gate is added because the hole is real and cheap to close, NOT
+because a disabled body has been observed -- both gates now print the measured
+counts so that claim is checkable rather than assumed.
+
+THREE WAYS A BODY IS PRESENT, RESOLVABLE, NON-ZERO IN THE COUNT, AND INERT:
+
+  MeshKeepsCollisionBodies has a live USkeletalMeshComponent, so it asserts the
+  RUNTIME enablement -- the value the physics scene itself uses -- via
+  USkeletalMeshComponent::GetBodyInstance (SkeletalMeshComponent.h:2017) and
+  FBodyInstance::GetCollisionEnabled (BodyInstance.h:1274):
+    * no FBodyInstance was ever created for the body,
+    * GetCollisionEnabled() == ECollisionEnabled::NoCollision at runtime,
+    * AggGeom.GetElementCount() == 0, so no shapes are generated at all
+      (AggGeom is BodySetup.h:159, GetElementCount is AggregateGeom.h:72).
+
+  GrandpaMeshesCarryPhysics is WORLD-FREE by design and stays that way -- there is
+  no instantiated component to ask. It asserts the AUTHORED state instead, which
+  is where the defect lives: CollisionReponse must not be Disabled on every body,
+  and at least one body must carry geometry. Its world-freedom is a deliberate
+  property documented in the block comment above it, and converting it to need a
+  world would be a regression, so the two gates now cover the two halves rather
+  than one gate pretending to cover both.
+
+Verified reachable from C++, which answers the question that prompted this:
+UPhysicsAsset::SkeletalBodySetups is PUBLIC at PhysicsAsset.h:213. It is
+inaccessible from 5.8 Python, and it is plainly readable from C++ -- both gates
+already did it.
+
+VERIFICATION STATUS
+  Compile: clean. `_staging/cloth_fix_build3.log` has zero errors in this file;
+  its 27 errors are all GNMenuSystem.cpp, another lane's in-flight edit.
+  Runtime: NOT VERIFIED. No suite run, because the module does not link while
+  GNMenuSystem.cpp is broken. The enablement numbers are asserted by the gates
+  but have not been observed yet.

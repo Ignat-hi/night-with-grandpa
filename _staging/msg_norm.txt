@@ -1,0 +1,79 @@
+The walls have no normal-strength control; my hypothesis test was aborted by reading the name
+
+Follows 303015d, which parked the resolution line (blueprint_get_size_x() contradicts file sizes)
+and left one alternative live: the normal is simply TOO STRONG. That is a material property,
+independent of resolution, so it survives the parked line.
+
+Now measured rather than assumed, and more specific than expected.
+
+WHAT THE GRAPH CONTAINS
+
+M_Home_Walls - 20 expressions. M_Home_Ceiling - 22. Identical expression set in both:
+
+  TextureSampleParameter2D  T_PaintedPlaster017_Color
+  TextureSampleParameter2D  T_PaintedPlaster017_NormalDX
+  TextureSampleParameter2D  T_PaintedPlaster017_Roughness
+  ScalarParameter            <-- the ONLY parameter, and it is not this
+  Multiply / Constant3Vector x4
+  Constant  r=1.00
+  Constant  r=0.40
+  Constant  r=0.18
+
+THERE IS NO NORMAL-STRENGTH PARAMETER. The normal chain runs Multiply -> Constant3Vector ->
+Multiply -> Constant3Vector and terminates in a bare Constant 1.00 - a multiply by one, which
+attenuates nothing. The normal reaches the Normal pin at FULL STRENGTH and neither material has a
+knob to pull it back with.
+
+THE TEST I RAN, AND WHY IT WAS ABORTED RATHER THAN REPORTED
+
+I wrote _staging/fix_wall_normal_strength.py to set a scalar to 0.35 and re-capture. The first
+line of output was:
+
+  M_Home_Walls     param=Wetness   default_value=0.699999988079071
+    set Wetness: 0.699999988079071 -> 0.35  and recompiled
+  M_Home_Ceiling   param=Wetness   default_value=0.0
+    set Wetness: 0.0 -> 0.35  and recompiled
+
+THE PARAMETER IS Wetness, NOT A NORMAL STRENGTH. M_Home_Walls was at 0.70 and the script was
+about to write 0.35 into a wetness value and describe it in a commit message as a normal-strength
+correction.
+
+NOTHING WAS PERSISTED. The script saves only after a separate check, and the independent evidence
+agrees:
+
+  git status -- Content/Art/LevelMats/M_Home_Walls.uasset   (empty)
+  M_Home_Walls     20 732 B   last write 15:49:49
+  M_Home_Ceiling   22 004 B   last write 15:49:28
+
+Both timestamps predate the run. THE GUARD DID ITS JOB.
+
+The lesson is the one this project keeps teaching from both directions, and this is the cheapest
+instance yet: AN UNNAMED ASSUMPTION ABOUT WHAT A PARAMETER CONTROLS WAS CAUGHT BY READING THE
+PARAMETER'S OWN NAME IN THE OUTPUT, ONE LINE INTO THE RUN. The number was about to be written; the
+label is what stopped it. AGENTS.md carries the same rule in its other form - read the comment
+above an assertion before you change the code - and a parameter name is that comment.
+
+WHERE THE WALL SPECKLE STANDS
+
+  default material / checkerboard   eliminated - 0 compile failures, verified by render
+  32x32 normal map                  IN DOUBT - the accessor behind that count contradicts file sizes
+  over-strong normal map            LIVE, and now the leading explanation - full strength, no control
+
+The fix is a GRAPH edit, not a scalar: a Multiply between the NormalDX sample and the Normal pin
+at about 0.35. That is more invasive than setting a property, it touches a material three commits
+of work established as correct, and it must be verified by the pixel change in a re-captured
+frame - not by the absence of a warning.
+
+THE WALL SPECKLE IS STILL OPEN. What this pass established is that it is not a resolution problem
+and not a wiring problem: the normal arrives at full strength with no control on it.
+
+A SECOND, SMALLER THING THIS TURNED UP
+
+M_Home_Walls has Wetness = 0.70 while M_Home_Ceiling has Wetness = 0.0. If Wetness drives a wet
+surface blend, a wall at 0.70 is a damp wall, which under a dark blue-lit night scene contributes
+to the cold specular sheen in the capture. UNVERIFIED AND UNTOUCHED. Worth checking whether 0.70
+was authored deliberately, because it is the kind of value carried over from a floor material and
+never revisited. Not changed here.
+
+No material, level, source or asset was changed by this commit.
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

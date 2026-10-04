@@ -1,0 +1,69 @@
+Re-point 49 level meshes at real materials, and report that it changed nothing on screen
+
+The visual audit found Home rendering as the default checkerboard, and a name-table
+scan showed L_HomeDawn references ZERO materials while 22 Home-specific materials sit
+unused in Art/LevelMats/. This is the fix attempt. The data fix worked completely. The
+render did not change, and saying otherwise would be the exact failure mode this
+project keeps documenting.
+
+WHAT TOOK
+
+49 explicit mesh->material assignments, written at the StaticMesh ASSET level rather
+than as level overrides. No actor is touched, so it cannot lose one - AGENTS.md records
+a level edit that collapsed a nested array and destroyed two test files. It also fixes
+every level that places a mesh, not just one.
+
+  L_HomeDawn     19 meshes
+  L_TowerNight   27 meshes
+  L_FactoryNight  2 floors -> M_Concrete002_Ground
+
+  SUMMARY pairs=49 applied=49 failed=0
+
+Every assignment verified by a fresh get_editor_property readback. 20 .uasset files
+changed on disk; the other 29 were already correct. All three .umap hashes verified
+UNCHANGED - no level was opened or written.
+
+TWO MORE PROBES-FIRST LESSONS, making three this session
+
+StaticMeshEditorSubsystem.set_material does NOT exist in 5.8.3 - all 49 failed with
+AttributeError, and a probe then printed the subsystem's 87 exposed members to confirm
+none of them set materials. The working route is writing the mesh's own
+static_materials array with unreal.StaticMaterial structs. Third time this session a
+tool was assumed rather than probed, after get_current_level_name()'s required world
+argument and load_level() under -ExecutePythonScript.
+
+WHAT DOES NOT SUPPORT THE FIX
+
+Re-rendered through the same eyes gate, same poses, same settle ramp, prefixed remat_
+so the baseline could not be overwritten. Home is STILL the default checkerboard, and
+the measurable signal went the wrong way:
+
+  Home 01   before 29.55 % checker-orange   after 32.59 %
+  Tower 01  before  7.62 %                 after 26.45 %
+
+WHAT IS RULED OUT, so the next step is not guesswork
+
+  - the materials are real, not placeholders: M_Home_Walls -> T_PaintedPlaster017,
+    M_Home_Floor -> T_Planks021, M_Home_Roof -> T_CorrugatedSteel009, with
+    M_Concrete002_Ground as a working control
+  - those textures exist and are substantial (205 KB - 1.63 MB, 19 files, 6 sets)
+  - the level places exactly those 19 meshes and no other Art/ mesh
+  - the assignments took: 49/49 applied, read back, 20 files changed
+  - nothing overrides them: L_HomeDawn.umap does not contain "OverrideMaterials" at all
+
+The data chain is sound end to end and the render is unchanged. So either the eyes
+gate renders in a mode that ignores assigned materials - which would make EVERY
+checkerboard finding in this project a harness bug - or something at render time
+overrides the mesh material without appearing as OverrideMaterials in the package.
+
+Both are written up as UNRESOLVED in Research/level_mesh_repoint_2026-10-01.md. The
+assets are more correct than they were, and that is worth keeping, but it has NOT been
+shown to change anything on screen and is not reported as a fix.
+
+A REAL SEPARATE DEFECT surfaced: M_Home_Curtain_Fabric references
+/Game/Art/LevelMats/T/Fabric031/T_Fabric031_Color, which does not exist. The three
+fabric textures (6.0 MB, 9.7 MB, 2.1 MB) sit directly in Art/LevelMats/, not in a
+T/Fabric031/ subfolder. That material has been pointing at nothing.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D. No source file changed, so the
+177/177 and 183/183 suite receipts stand.

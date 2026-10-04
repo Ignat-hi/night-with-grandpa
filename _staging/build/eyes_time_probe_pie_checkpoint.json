@@ -1,0 +1,32 @@
+{
+ "started_utc": "2026-10-03T20:45:39Z",
+ "probe_w_rad_s": 0.3,
+ "probe_period_s": 20.944,
+ "authored_w_rad_s": 1.382,
+ "expected_multiplier_formula": "1.0 + 0.42*sin(0.30*t)",
+ "samples": [],
+ "warnings": [],
+ "failures": [],
+ "retune": {
+  "const_b_before": 1.3819999694824219,
+  "const_b_after": 0.30000001192092896,
+  "saved": true,
+  "probe_w": 0.3
+ },
+ "elapsed_s": 3.91,
+ "transcript": [
+  "== A  RETUNE THE BREATH TO A 5x SLOWER PERIOD ==",
+  "  breath frequency const_b 1.382000 -> 0.300000   save=True",
+  "  probe period = 2*pi/0.30 = 20.944 s",
+  "  expected multiplier m(t) = 1.0 + 0.42*sin(0.30*t):",
+  "     t=  0.0 s -> m = 1.0000",
+  "     t=  2.6 s -> m = 1.2954",
+  "     t=  5.2 s -> m = 1.4200",
+  "     t=  7.9 s -> m = 1.2929",
+  "     t= 10.5 s -> m = 0.9965",
+  "     t= 13.1 s -> m = 0.7021",
+  "     t= 15.7 s -> m = 0.5800"
+ ],
+ "done": false,
+ "stage": "checkpoint"
+}

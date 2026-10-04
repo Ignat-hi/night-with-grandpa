@@ -1,0 +1,93 @@
+{
+ "checks": [
+  {
+   "detail": "got 0.180000000000",
+   "name": "tonemap control filmic(0.18)==0.18",
+   "pass": true
+  },
+  {
+   "detail": "asymptote 259.4325",
+   "name": "curve asymptote > 255 (so 255 needs L>=10.1)",
+   "pass": true
+  },
+  {
+   "detail": "back 3.700000000",
+   "name": "luma255/luma255_inverse round-trip",
+   "pass": true
+  },
+  {
+   "detail": "series max/min = 1.00000 < 1.020: the signal did not move. This is a dead LED, a frozen Time input, or an aim off the eye -- and NOT a pass.",
+   "name": "dead-LED: liveness says NOT live",
+   "pass": true
+  },
+  {
+   "detail": "no liveness: series max/min = 1.00000 < 1.020: the signal did not move. This is a dead LED, a frozen Time input, or an aim off the eye -- and NOT a pass.. A non-moving series must never produce a criterion verdict.",
+   "name": "dead-LED: criterion 1 FAILS",
+   "pass": true
+  },
+  {
+   "detail": "no liveness: series max/min = 1.00000 < 1.020: the signal did not move. This is a dead LED, a frozen Time input, or an aim off the eye -- and NOT a pass.. max/min <= 1.50 is trivially satisfied by a signal that never moves, so this verdict is withheld.",
+   "name": "dead-LED: criterion 4 FAILS (this is the one that used to PASS)",
+   "pass": true
+  },
+  {
+   "detail": "ungated verdict PASS on c4=1.0000",
+   "name": "dead-LED: ungated criterion 4 would have PASSED (documents the defect)",
+   "pass": true
+  },
+  {
+   "detail": "series max/min = 1.04675 >= 1.020, so the signal moved",
+   "name": "breathing series: liveness says LIVE",
+   "pass": true
+  },
+  {
+   "detail": "planted 0.894627, recovered 0.895841399891685",
+   "name": "K fit recovers a planted K",
+   "pass": true
+  },
+  {
+   "detail": "rel width 0.19032, luma span 11.20",
+   "name": "K tolerance at the shipped value is reported and finite",
+   "pass": true
+  },
+  {
+   "detail": "shipped 0.19032 vs target 0.04039  (luma span 11.20 -> 52.36)",
+   "name": "K tolerance at the TARGET is TIGHTER than at the shipped value",
+   "pass": true
+  },
+  {
+   "detail": "centre 0.595 band 0.369..0.8210000000000001",
+   "name": "solver returns a value inside its own band",
+   "pass": true
+  },
+  {
+   "detail": "margin 0.05936122879416289",
+   "name": "solver centre has margin ABOVE the criterion-1 floor",
+   "pass": true
+  },
+  {
+   "detail": "",
+   "name": "solver keeps the band verbatim (0.15..0.45 NOT widened)",
+   "pass": true
+  },
+  {
+   "detail": "crest 189.4040355148265..211.44323693846843 ceiling 245",
+   "name": "solver centre keeps the predicted crest under the ceiling",
+   "pass": true
+  },
+  {
+   "detail": "shipped crest 251.00, ceiling 245",
+   "name": "shipped EyeEmissive 4.0 really does breach the crest ceiling (the reason for the lane)",
+   "pass": true
+  },
+  {
+   "detail": "core is not spatially flat: spread 0.6300 > 0.06 across 12 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+   "name": "non-flat core is INVALID, never a pass",
+   "pass": true
+  }
+ ],
+ "failed": 0,
+ "n": 17,
+ "passed": 17,
+ "verdict": "PASS"
+}

@@ -1,0 +1,213 @@
+{
+ "notes": [
+  "WORLD L_HomeDawn / map L_HomeDawn",
+  "StaticMeshEditorSubsystem acquired",
+  "CORR SM_Home_Bed     real simple=0      convex=1      | probe(autocollide ON) simple=0      convex=1     ",
+  "CORR SM_Home_Floor   real simple=0      convex=1      | probe(autocollide ON) simple=0      convex=1     ",
+  "CORR SM_Home_Ground  real simple=0      convex=1      | probe(autocollide ON) simple=0      convex=1     ",
+  "CORR SM_Home_Walls   real simple=0      convex=1      | probe(autocollide ON) simple=0      convex=1     ",
+  "PHASE1 distinct meshes=19  simple==0: 19  ['SM_Home_Roof', 'SM_Home_Ceiling', 'SM_Home_Floor', 'SM_Home_Courtyard', 'SM_Home_WindowFrame', 'SM_Home_Glass', 'SM_Home_Door', 'SM_Home_DoorInt', 'SM_Home_Stove', 'SM_Home_Samovar', 'SM_Home_Bed', 'SM_Home_Table', 'SM_Home_Radiator', 'SM_Home_Chest', 'SM_Home_Well', 'SM_Home_FloorWet', 'SM_Home_Curtain', 'SM_Home_Walls', 'SM_Home_Ground']",
+  "PHASE2 added collision to 0, refused 19 ['SM_Home_Bed (TypeError)', 'SM_Home_Ceiling (TypeError)', 'SM_Home_Chest (TypeError)', 'SM_Home_Courtyard (TypeError)', 'SM_Home_Curtain (TypeError)', 'SM_Home_Door (TypeError)', 'SM_Home_DoorInt (TypeError)', 'SM_Home_Floor (TypeError)', 'SM_Home_FloorWet (TypeError)', 'SM_Home_Glass (TypeError)', 'SM_Home_Ground (TypeError)', 'SM_Home_Radiator (TypeError)', 'SM_Home_Roof (TypeError)', 'SM_Home_Samovar (TypeError)', 'SM_Home_Stove (TypeError)', 'SM_Home_Table (TypeError)', 'SM_Home_Walls (TypeError)', 'SM_Home_Well (TypeError)', 'SM_Home_WindowFrame (TypeError)']",
+  "G1 FAIL -- not saving"
+ ],
+ "world": {
+  "name": "L_HomeDawn",
+  "map": "L_HomeDawn"
+ },
+ "corroboration": [
+  {
+   "mesh": "SM_Home_Bed",
+   "real_simple": 0,
+   "probe_simple": 0,
+   "real_convex": 1,
+   "probe_convex": 1,
+   "real_complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "probe_complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>"
+  },
+  {
+   "mesh": "SM_Home_Floor",
+   "real_simple": 0,
+   "probe_simple": 0,
+   "real_convex": 1,
+   "probe_convex": 1,
+   "real_complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "probe_complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>"
+  },
+  {
+   "mesh": "SM_Home_Ground",
+   "real_simple": 0,
+   "probe_simple": 0,
+   "real_convex": 1,
+   "probe_convex": 1,
+   "real_complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "probe_complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>"
+  },
+  {
+   "mesh": "SM_Home_Walls",
+   "real_simple": 0,
+   "probe_simple": 0,
+   "real_convex": 1,
+   "probe_convex": 1,
+   "real_complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "probe_complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>"
+  }
+ ],
+ "before": {
+  "SM_Home_Roof": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_1",
+   "actor_enable_collision": true
+  },
+  "SM_Home_Ceiling": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_2",
+   "actor_enable_collision": true
+  },
+  "SM_Home_Floor": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_3",
+   "actor_enable_collision": true
+  },
+  "SM_Home_Courtyard": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_4",
+   "actor_enable_collision": true
+  },
+  "SM_Home_WindowFrame": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_5",
+   "actor_enable_collision": true
+  },
+  "SM_Home_Glass": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_6",
+   "actor_enable_collision": true
+  },
+  "SM_Home_Door": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_7",
+   "actor_enable_collision": true
+  },
+  "SM_Home_DoorInt": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_8",
+   "actor_enable_collision": true
+  },
+  "SM_Home_Stove": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_9",
+   "actor_enable_collision": true
+  },
+  "SM_Home_Samovar": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_10",
+   "actor_enable_collision": true
+  },
+  "SM_Home_Bed": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_11",
+   "actor_enable_collision": true
+  },
+  "SM_Home_Table": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_12",
+   "actor_enable_collision": true
+  },
+  "SM_Home_Radiator": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_13",
+   "actor_enable_collision": true
+  },
+  "SM_Home_Chest": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_14",
+   "actor_enable_collision": true
+  },
+  "SM_Home_Well": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_15",
+   "actor_enable_collision": true
+  },
+  "SM_Home_FloorWet": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_16",
+   "actor_enable_collision": false
+  },
+  "SM_Home_Curtain": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_17",
+   "actor_enable_collision": false
+  },
+  "SM_Home_Walls": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_0",
+   "actor_enable_collision": true
+  },
+  "SM_Home_Ground": {
+   "simple": 0,
+   "convex": 1,
+   "complexity": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+   "actor": "StaticMeshActor_19",
+   "actor_enable_collision": true
+  }
+ },
+ "phase2_added": [],
+ "phase2_refused": [
+  "SM_Home_Bed (TypeError)",
+  "SM_Home_Ceiling (TypeError)",
+  "SM_Home_Chest (TypeError)",
+  "SM_Home_Courtyard (TypeError)",
+  "SM_Home_Curtain (TypeError)",
+  "SM_Home_Door (TypeError)",
+  "SM_Home_DoorInt (TypeError)",
+  "SM_Home_Floor (TypeError)",
+  "SM_Home_FloorWet (TypeError)",
+  "SM_Home_Glass (TypeError)",
+  "SM_Home_Ground (TypeError)",
+  "SM_Home_Radiator (TypeError)",
+  "SM_Home_Roof (TypeError)",
+  "SM_Home_Samovar (TypeError)",
+  "SM_Home_Stove (TypeError)",
+  "SM_Home_Table (TypeError)",
+  "SM_Home_Walls (TypeError)",
+  "SM_Home_Well (TypeError)",
+  "SM_Home_WindowFrame (TypeError)"
+ ],
+ "verdict": "G1 FAIL: add_simple_collisions produced nothing"
+}

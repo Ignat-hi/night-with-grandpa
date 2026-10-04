@@ -1,0 +1,32 @@
+{
+ "started_utc": "2026-10-03T20:58:42Z",
+ "warnings": [],
+ "failures": [],
+ "transcript": [
+  "requested breath frequency = 1.382000 rad/s",
+  "Multiply const_b census: [1.0, 1.0, 0.41999998688697815, 0.30000001192092896, 0.029999999329447746, 45.869998931884766]",
+  "Sine branches found (frequency node, amplitude): [(0.3, 27248), (45.87, 27280)]",
+  "breath branch chosen by LARGER amplitude: 45.8700 (the micro is 0.3000)",
+  "const_b 45.869999 -> 1.382000   save=True",
+  "period = 2*pi/1.3820 = 4.5464 s   (0.2200 Hz)",
+  "  (this is the AUTHORED value; the asset is in its shipping state)"
+ ],
+ "target": 1.382,
+ "sine_branches": [
+  [
+   0.30000001192092896,
+   "<Object '/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_0' (0x000000020F927A80) Class 'MaterialExpressionMultiply'>"
+  ],
+  [
+   45.869998931884766,
+   "<Object '/Game/GN_Character/GN_Face.GN_Face:MaterialExpressionMultiply_2' (0x000000020F927D00) Class 'MaterialExpressionMultiply'>"
+  ]
+ ],
+ "result": {
+  "before": 45.869998931884766,
+  "after": 1.3819999694824219,
+  "saved": true,
+  "period_s": 4.546443882725067
+ },
+ "done": true
+}

@@ -1,0 +1,85 @@
+First sustained-RT evidence with receipts: 4/4 nights, 24.3 min GPU-active, 0 crashes
+
+Outcome #2 asks for SM6 + Agility stable under sustained RT with no RHIInterruptThread and no
+GPU crash. Until now the project's only answer was an elapsed-time claim: a "17-hour soak" with
+no log on disk, and a 27-minute record. This is the first run that answers it with evidence.
+
+ARM 1, shipped baseline, RT on + bindless on, driver 617.14
+
+  nights run / resolved   4 / 4        (each a full 364 s night on L_ParkNight)
+  GPU-active load         ~24.3 min    (4 x 364 s)
+  wall-clock              27 min
+  RHIInterruptThread      0
+  GPU crash markers       0, scanned across all 13,802 lines of all four logs
+  threat move requests    122
+  chase beats             16
+  outcome lines in log    4            (matches 4 nights - the receipts survived)
+  SM6 / Agility / bindless / RT   all verified FROM THE LOG, not from intent
+
+Receipt: _staging/soakpie_arm1_144959.log plus _n2, _n3, _n4.
+
+WHAT IT ESTABLISHES, AND WHAT IT DOES NOT
+
+It establishes that on the CURRENT driver 617.14, with RT on and bindless on, the editor
+survived 24.3 minutes of real gameplay across four separate PIE sessions with no interrupt and
+no crash marker.
+
+It does NOT establish that the retained crashes are fixed. Both are driver 616.92, so this is
+evidence ABOUT 617.14, not about the driver they happened on. And 24.3 min is not longer than
+the previous best of 27 - this is not a longer session, it is FOUR COMPLETE NIGHTS WITH EVERY
+RECEIPT PRESERVED, which is a different and better kind of evidence: a single window can hide a
+fault that only appears on the second and third world load.
+
+Arms 2 and 3 are therefore NOT yet warranted. -d3d12.Bindless=0 and r.RayTracing=0 exist to
+separate bindless from the RT configuration, and they earn their keep ONLY IF ARM 1 CRASHES.
+Arm 1 is clean, so running them now would give three clean arms and still separate nothing.
+They become valuable the moment arm 1 faults.
+
+FIVE WAYS THIS HARNESS LIED BEFORE IT TOLD THE TRUTH - all variants of failures this project
+has already recorded, all written down because the next harness will hit them again
+
+1. It reported a pass for a run that did nothing. The first version booted the editor and
+   waited: it booted clean - SM6, Agility, bindless, RT, zero crash markers - while log growth
+   was 3203 lines at boot then ~3 lines/minute for eleven minutes, and the verdict had no
+   activity requirement. AN IDLE EDITOR DOES NOT EXERCISE THE GPU. This is the same conclusion
+   the ground_swap.log 2h15m figure and the missing 17-hour log both point to.
+
+2. One good night out of five was reported as a clean soak. Nights 2-5 logged essentially
+   nothing (0,0,0,0,0,0,0,0,0,6,0,0) and never resolved, yet the verdict read "RAN CLEAN under
+   sustained load" because the check was -gt 0 where it needed -eq $Nights.
+
+3. Nights 2-5 COULD NOT HAVE RUN, and the reason is a one-shot command. gn.night.autoplay is
+   one-shot by design: GNNightAutoplayTick returns false on success (GNMenuSystem.cpp:1944),
+   removing the ticker, and its help text says "Dismiss the front end ONCE a game world exists".
+   Passing it only in -ExecCmds dismisses the front end on the first PIE session and never
+   again. Measured: ONE "autoplay armed" line and ONE "autoplay OK" line in the whole log, for
+   five sessions, so nights 2-5 booted menu_open=1 paused=1 with the world never ticking - the
+   exact failure that command's own comment block describes at GNMenuSystem.cpp:1810-1821. The
+   MCP Toolsets plugin has NO console-exec capability (grepped Engine/Plugins/Experimental/
+   Toolsets for def *console / execute_console / console_command / execute_python: zero hits),
+   so autoplay cannot be re-issued over the bridge. THE EDITOR MUST BE RELAUNCHED PER NIGHT -
+   which is what run_level_pie.ps1 already does and what the four-level receipts relied on.
+   After that change: 2/2, then 4/4.
+
+4. Resolved-counting matched a previous night's line. The outcome search read the whole log, so
+   night 1's "night survived state=" was still present and nights 2-3 "resolved" in 34 SECONDS
+   each - a night cannot finish in 34 s. Now restricted to lines written after an offset taken
+   before StartPIE.
+
+5. GPU-active minutes were computed by summing STRING LENGTH. Results were
+   'resolved=True;working=3/12' strings summed with Measure-Object -Property Length, and on a
+   string Length is the CHARACTER COUNT - so two 364 s nights reported "~1 min of GPU-active
+   load", understating the soak more than an order of magnitude and pointing the wrong way. Each
+   night now records secs= and those are summed.
+
+Plus the receipt-destroying one: the per-night relaunch reused a single -abslog, so each boot
+TRUNCATED the previous night's log. A run reported "nights resolved 4" and "outcome lines in log
+1" in the same breath, and the crash scan covered ONE night while the timing summary implied
+four. Each night now writes its own _n2/_n3/_n4 file and the arm verdict scans all of them.
+Same failure as the early run_level_pie.ps1 that deleted the 360 s Tower receipt with a 200 s
+diagnostic. NEVER CLOBBER A RECEIPT.
+
+The instrument is _staging/soak_pie.ps1. Only an arm whose verdict is "RAN CLEAN under sustained
+load" with ALL nights resolved may be cited as a soak.
+
+No code changed. BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

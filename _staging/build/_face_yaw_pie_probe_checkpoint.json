@@ -1,0 +1,23 @@
+{
+ "started_utc": "2026-10-03T15:23:38.392888Z",
+ "elapsed_s": 0.45,
+ "map_assert": {
+  "requested": "/Game/GrandpaNight/Maps/L_ParkNight",
+  "names": {
+   "editor_level_library": "L_ParkNight",
+   "unreal_editor_subsystem": "L_ParkNight"
+  },
+  "assert_ok": true
+ },
+ "pie": {
+  "entry_point": "editor_play_simulate",
+  "started": true
+ },
+ "threat": {},
+ "rel_yaw": null,
+ "face_azimuth_actor_deg": null,
+ "verdict": null,
+ "warnings": [],
+ "failures": [],
+ "log_scan": {}
+}

@@ -1,0 +1,68 @@
+Close the reason there were no level renders: two camera tables were never written
+
+The objective's evidence list asks for "MCP screenshots of all 4 levels" and there
+were none. The cause was bookkeeping, not tooling:
+
+  _staging/build/capture_eyes_gate.py had full camera tables for Tower and Home,
+  and Park and Factory were marked
+
+      "PENDING": "no transcribed camera table.  Add the poses, cite their source,
+                  drop PENDING."
+
+  with RUN_LEVELS = ("L_TowerNight", "L_HomeDawn")
+
+So the project's own eyes gate - the one built specifically because a single frame
+in a night scene is worthless - had never been pointed at half the game. All 16
+shots now exist: 4 levels x 4 poses, each through the tool's 6-frame exposure
+settle ramp with its own sidecar. 14 of 16 verdict OK.
+
+THE FAILED FIRST ATTEMPT IS RECORDED BECAUSE IT IS THE SAME TRAP AS EVERY OTHER
+LOG-EVIDENCE ERROR IN THIS PROJECT.
+
+I drove EditorToolset.EditorAppToolset.CaptureViewport over the MCP bridge for all
+four levels. It returned well-formed 1.1 MB PNGs and every one was EMPTY - park
+99.9% pure black avgRGB(0,0), tower a flat sky gradient with no geometry. I was one
+step from filing that as "the levels are too dark". The cause is different: the
+editor log grew 0 LINES IN 20 SECONDS, so the viewport never ticks a frame in that
+launch and the capture is an uninitialised buffer. That is a broken instrument, not
+a property of the scene, and it would have produced a confident false verdict about
+all four levels.
+
+The first Tower capture also taught a second lesson worth keeping. 97% black, and
+the only readable content was CaptureViewport's own ANNOTATION OVERLAY - actor
+names with coordinates (TOWER_LADDER_23 @(0,0,16), SM_TOWER_SHAFTSHELL,
+NAVMESHBOUNDSVOLUME_TOWER). Those labels did prove the actors exist, which is why
+they were worth reading. But they draw on top of the frame REGARDLESS OF EXPOSURE,
+so a frame whose scene failed to render still looks like it has content. Judging a
+level from an overlaid capture means judging the annotation layer.
+
+ONE CORRECTION INSIDE THE EDIT: _shot(slug, x, y, z, yaw, pitch) takes YAW BEFORE
+PITCH. My eight new poses were written pitch-first, which aimed every camera at the
+floor or the sky. Caught by reading the signature before the run rather than after
+16 bad frames.
+
+The poses are authored from MEASURED PIE positions and cite their source per level
+- player=(-2500,4400,100) and threat actor=(-5600,5600,103) for the park,
+player=(5600,-5600,89) and navmesh z=10 for the factory. Not invented, and not
+transcribed from a capture I then measured.
+
+TWO CONTRADICTIONS RECORDED AS UNRESOLVED, because my eyes are not an actor census
+and this project's rule is that eyes gate the SCREEN while data settles the WORLD:
+
+  - Birch trees appear to be present in both park shots. AGENTS.md says "Trees in
+    the park | None. Birch closed on existence and licence, blocked on retrieval
+    (HTTP 401)". NOT called a refutation: these are night renders, OK on exposure
+    but still dark, and a pale prop is not a birch species asset. Needs a census -
+    and if a census shows foliage actors, both the licence claim and the 401 story
+    need revisiting before anything ships.
+  - "The park has no buildings/walls/fence" is no longer supportable as written; a
+    substantial wall-like mass is in frame. Whether that is SM_ParkWall, a rock or a
+    cliff cannot be told from the image, so the item stays open.
+
+The two park shots that are genuinely dark are verdict NEAR-BLACK-CHECK-FRAME, which
+the tool uses to REFUSE reading a dark frame as a dark scene. No verdict about the
+park's ground or enclosure may be taken from them. That limit is the honest one and
+it is exactly the two things still open.
+
+The four levels are not greyboxes - now measured across all four rather than
+asserted for one. BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

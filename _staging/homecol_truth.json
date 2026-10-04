@@ -1,0 +1,42 @@
+{
+ "notes": [
+  "P1 control world L_ParkNight (park)",
+  "P1 CONTROL park trace (0,0) -> null",
+  "P1 CONTROL park trace (500,500) -> null",
+  "P1 CONTROL park trace (-500,-500) -> null",
+  "P1 CONTROL park trace (1000,0) -> null",
+  "P1 CONTROL park trace (0,1000) -> null",
+  "P1 CONTROL: 0/5 hits in the park, whose navmesh is documented baked and healthy",
+  "P1 CONTROL FAILED -- instrument broken, stopping here"
+ ],
+ "p1_world": "L_ParkNight",
+ "p1_control": [
+  {
+   "x": 0,
+   "y": 0,
+   "hit": null
+  },
+  {
+   "x": 500,
+   "y": 500,
+   "hit": null
+  },
+  {
+   "x": -500,
+   "y": -500,
+   "hit": null
+  },
+  {
+   "x": 1000,
+   "y": 0,
+   "hit": null
+  },
+  {
+   "x": 0,
+   "y": 1000,
+   "hit": null
+  }
+ ],
+ "p1_control_hits": 0,
+ "verdict": "INSTRUMENT BROKEN: the trace finds nothing even in the park, whose navmesh is measured healthy. Every no-floor reading in this session is void."
+}

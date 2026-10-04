@@ -1,0 +1,72 @@
+Retract the compile-failure theory: the failures vanished and the checkerboard did not
+
+Third document on the checkerboard. This one supersedes the causal claims in the
+previous two, and it retracts my own best-supported theory of the last two runs.
+
+run 5 = Home-only gate with -LogCmds="LogMaterial VeryVerbose,LogShaderCompilers VeryVerbose"
+
+                       run 3      run 4      run 5
+  Failed to compile      14         14          0
+  avg RGB            (207,122,33)(207,122,33) (93,35,4)
+  checker-orange       32.53%      32.50%      2.31%
+  frame verdict           -          -          OK
+
+The materials compiled. The exposure settled differently. The image changed
+substantially. AND LOOKING AT IT, IT IS STILL A REGULAR GRID OF SQUARES ACROSS
+EVERY SURFACE.
+
+That kills the compile-failure hypothesis. It was the best-supported story for two
+runs and it is wrong: "Failed to compile Material ... Default Material will be used"
+was a COINCIDENT warning, not the mechanism.
+
+It also makes the warning itself suspect. 14 failures at default verbosity, 0 at
+VeryVerbose, on identical work, is not a property of the materials - it is a property
+of the run. Most likely shader-compile load or cache timing, where verbose logging
+slows the process enough for the async compiler to finish.
+
+So "14 broken materials" is RETRACTED as a defect claim and kept only as an
+observation about one configuration. And the discriminator I built on top of it -
+"materials that sample textures fail, procedural ones compile" - is retracted too,
+because it rested on those failures.
+
+WHAT IS NOW ESTABLISHED, NONE OF WHICH EXPLAINS IT
+
+  materials assigned to every Home actor      YES, gate's own per-actor census
+  graphs rich and bound                        YES, 20-29 expressions, no unbound params
+  texture resolution                           YES, 15 repaired 32x32 -> 1024x512/1024x1024
+  compression                                  YES, zero TC_EditorIcon, zero TMGS_NoMipmaps
+  level overrides                              NONE, OverrideMaterials absent from the package
+  materials compile for PCD3D_SM6              YES, run 5, zero failures
+  the image                                    STILL A REGULAR GRID
+
+WHAT IS LEFT, AND THE OBVIOUS TEST I KEEP NOT RUNNING
+
+1. IT IS THE TEXTURE. PaintedPlaster017 and Planks021 are ambientCG sets of TILED
+   ARCHITECTURAL SURFACES - plaster panels and planks. Tiled across a large interior
+   at a UV scale that repeats the tile many times, a panel texture reads as a grid.
+   On this reading it may not be a defect at all but a UV scale that makes a real
+   texture look like a placeholder. This is the leading candidate because it is the
+   only one consistent with everything being correct.
+2. THE LERP CHAIN. M_Home_Walls holds 5 LinearInterpolate and 4 Constant3Vector nodes
+   driven by MPC_TowerWet's scalar. A wrong lerp alpha would blend a constant, which
+   would be flat rather than gridded.
+3. THE CAPTURE MODE. Every image on record for this level came from the eyes gate.
+   render_gate_capture.py is a different implementation and has never been pointed at
+   Home.
+
+Test 3 is decisive and has been the obvious move for several runs: render Home
+through render_gate_capture.py, which spawns its own light and takes an unlit albedo
+read. Textured there means a harness artifact and a dozen prior verdicts need
+retracting. Gridded there means the grid is real and the remaining work is UV scale.
+
+THE LESSON, WITH A SHARPER EDGE
+
+Six times in two days a cheap proxy was trusted over the thing it proxied for: a byte
+scan, a name-table read, an anim play line count, a brightness histogram, a
+recompile_material return, and finally a LOG LINE COUNT. Each measured something
+reasonable and each pointed at a cause that a direct look contradicted.
+
+The rule: A SUMMARY LINE IS NOT A MECHANISM. "Default Material will be used" reports
+that something happened, not why - and here the report was configuration-dependent.
+
+No asset changed. BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

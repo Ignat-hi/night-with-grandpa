@@ -1,0 +1,73 @@
+The wall defect was a wet specular sheen from Wetness=0.70 - fixed and verified by eye
+
+I had been calling it "speckle". It is not speckle. It is a LOW-FREQUENCY blotchy SPECULAR
+sheen - the walls read as damp, and under the blue night lighting as crumpled foil. Different
+artifact, different cause, and the wrong name sent me after the wrong cause twice.
+
+  checkerboard / default material   eliminated   0 compile failures
+  32x32 normal map                  IN DOUBT      accessor contradicts file sizes
+  over-strong normal map            REFUTED       normal x0.35 moved a metric 1.4%
+  Wetness = 0.70 on the wall        THE CAUSE     0.70 -> 0.00 removed it, verified by eye
+
+THE CONTROL THAT NAMED THE CAUSE
+
+M_Home_Walls carries a ScalarParameter named `Wetness` at 0.70. M_Home_Ceiling carries the
+same parameter at 0.00. That difference is the control: the ceiling never showed the sheen, and
+the only material-level difference between the two graphs is that scalar. Both graphs otherwise
+share an identical expression set.
+
+Single variable, nothing else touched: Wetness 0.70 -> 0.00 on the wall. Sidecar for the
+re-capture, at the SAME camera pose as the pre-fix frame:
+
+  camera_location_cm   : x=330.0 y=-100.0 z=150.0
+  frame_verdict        : OK
+  frame_verdict_reason : settled (delta 0.01), mean luminance 48.24
+  temporal_neutralised : True
+
+Before: bright cyan-white blotches on both walls, wet foil look.
+After (Research/evidence/homedawn_walls_wetness_fixed.png): matte painted plaster, subtle
+surface variation, clean light falloff on the right wall.
+
+THREE MISTAKES OF MY OWN, THE THIRD BEING THE MOST EXPENSIVE LESSON HERE
+
+1. THE INSTRUMENT MEASURED THE WRONG THING. I built a Laplacian (high-frequency) metric and got
+   -1.4%, which I nearly filed as "small but real". The artifact was blotchy and low-frequency;
+   a Laplacian cannot see it. -1.4% on a metric blind to the defect is exactly what a no-op
+   looks like. I had not opened the image before running the number, and the image showed a wet
+   wall immediately. Read the frame BEFORE you build the metric.
+
+2. I SPLIT BUILD AND SAVE ACROSS TWO EDITOR PROCESSES, AND DISCARDED THE EDIT. Run 1 built and
+   recompiled, editor killed, run 2 saved. Written as a SAFETY measure - "only save after the
+   compile gate passes" - it destroyed the whole change. The in-memory graph had the nodes; the
+   package never learned of them; run 2 faithfully saved an UNCHANGED graph, returned True, and
+   rewrote the .uasset with a fresh thumbnail. So git said "Bin 20732 -> 20732 bytes", the blob
+   hash changed 36a18d68 -> d7027b55, and a fresh-process census said 20 expressions, unchanged.
+   Two of those three signals said it worked.
+
+   This is the FOURTH instance of one family in this project:
+     e2dde89  "resized 15 textures"      bytes unchanged
+     reingest "OK" x31                   bytes unchanged
+     Wetness  "set"                      never saved
+     this fix "built, saved=True"        graph unchanged on disk
+   All four are the same error: AN IN-PROCESS SUCCESS REPORTED AS A DURABLE RESULT. Build,
+   recompile and save in ONE process; verify in a fresh one. The safety step I added is what
+   caused it.
+
+3. MY OWN LOG LINE WAS COUNTED AS A COMPILE FAILURE. The gate regex matched the literal string
+   in the script's own instructions, so a run with zero failures reported 1. The gate now
+   excludes LogPython/GNLog lines before counting anything.
+
+THE NORMAL ATTENUATION WAS REVERTED, DELIBERATELY
+
+GN_NORMAL_STRENGTH was reverted (22->20, 24->22) because it was justified by a hypothesis now
+refuted. It flattened the wall by 65% for no measured benefit, and leaving it in would ship a
+change whose only justification no longer exists. One change, one reason, both verified. The only
+durable difference from the pre-fix state is M_Home_Walls Wetness 0.70 -> 0.00.
+
+STILL OPEN - NOT FIXED BY THIS
+
+Texture resolution remains unmeasured. The wall still shows soft, slightly streaky normal detail
+consistent with a magnified low-res normal map. This fix removed the SHEEN, not the BLUR.
+T_PaintedPlaster017_NormalDX still needs a real size read, by mip header or a two-scale render
+comparison, never blueprint_get_size_x(). And Wetness is the only parameter these two graphs
+expose by name - the other constants are unlabelled, so the census cannot yet claim complete.

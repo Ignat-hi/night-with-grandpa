@@ -1,0 +1,753 @@
+{
+ "applied": 49,
+ "failed": [],
+ "pairs": [
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x000000027EA1F900) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Walls.M_Home_Walls'\", material_slot_name: \"M_SM_Home_Walls\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x000000027EA1FF00) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Wallpaper002C.M_Home_Wallpaper002C'\", material_slot_name: \"M_SM_Home_Walls\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Home_Walls",
+   "mesh": "/Game/Art/Home/SM_Home_Walls",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001BE40F980) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Floor.M_Home_Floor'\", material_slot_name: \"M_SM_Home_Floor\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001BE40CE00) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Floor.M_Home_Floor'\", material_slot_name: \"M_SM_Home_Floor\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Home_Floor",
+   "mesh": "/Game/Art/Home/SM_Home_Floor",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001BE40AD80) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Floor_Wet.M_Home_Floor_Wet'\", material_slot_name: \"M_SM_Home_FloorWet\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001BE40AAC0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Floor_Wet.M_Home_Floor_Wet'\", material_slot_name: \"M_SM_Home_FloorWet\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Home_Floor_Wet",
+   "mesh": "/Game/Art/Home/SM_Home_FloorWet",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001BE40F640) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Ceiling.M_Home_Ceiling'\", material_slot_name: \"M_SM_Home_Ceiling\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001BE4092C0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Ceiling.M_Home_Ceiling'\", material_slot_name: \"M_SM_Home_Ceiling\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Home_Ceiling",
+   "mesh": "/Game/Art/Home/SM_Home_Ceiling",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000002024C8B40) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Roof.M_Home_Roof'\", material_slot_name: \"M_SM_Home_Roof\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000002024C8F00) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Roof.M_Home_Roof'\", material_slot_name: \"M_SM_Home_Roof\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Home_Roof",
+   "mesh": "/Game/Art/Home/SM_Home_Roof",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000002024C0A00) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Courtyard_Gravel.M_Home_Courtyard_Gravel'\", material_slot_name: \"GN_Ground_Courtyard\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000002024C37C0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Courtyard_Gravel.M_Home_Courtyard_Gravel'\", material_slot_name: \"GN_Ground_Courtyard\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Home_Courtyard_Gravel",
+   "mesh": "/Game/Art/Home/SM_Home_Ground",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000002024C0600) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Courtyard.M_Home_Courtyard'\", material_slot_name: \"M_SM_Home_Courtyard\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000002024C4040) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Courtyard_Gravel.M_Home_Courtyard_Gravel'\", material_slot_name: \"M_SM_Home_Courtyard\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Home_Courtyard",
+   "mesh": "/Game/Art/Home/SM_Home_Courtyard",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001BF1D28C0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Well.M_Home_Well'\", material_slot_name: \"M_SM_Home_Well\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001BF1D9E00) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Well.M_Home_Well'\", material_slot_name: \"M_SM_Home_Well\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Home_Well",
+   "mesh": "/Game/Art/Home/SM_Home_Well",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001BF1DAF80) {material_interface: \"/Script/Engine.MaterialInstanceConstant'/Game/Art/LevelMats/MI_Home_Window_Painted.MI_Home_Window_Painted'\", material_slot_name: \"M_SM_Home_WindowFrame\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001BF1D5180) {material_interface: \"/Script/Engine.MaterialInstanceConstant'/Game/Art/LevelMats/MI_Home_Window_Painted.MI_Home_Window_Painted'\", material_slot_name: \"M_SM_Home_WindowFrame\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/MI_Home_Window_Painted",
+   "mesh": "/Game/Art/Home/SM_Home_WindowFrame",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001B40D7100) {material_interface: \"/Script/Engine.MaterialInstanceConstant'/Game/Art/LevelMats/MI_Home_Door_Painted.MI_Home_Door_Painted'\", material_slot_name: \"M_SM_Home_Door\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001B40D3B00) {material_interface: \"/Script/Engine.MaterialInstanceConstant'/Game/Art/LevelMats/MI_Home_Door_Painted.MI_Home_Door_Painted'\", material_slot_name: \"M_SM_Home_Door\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/MI_Home_Door_Painted",
+   "mesh": "/Game/Art/Home/SM_Home_Door",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x000000021A0F3AC0) {material_interface: \"/Script/Engine.MaterialInstanceConstant'/Game/Art/LevelMats/MI_Home_DoorInt_Painted.MI_Home_DoorInt_Painted'\", material_slot_name: \"M_SM_Home_DoorInt\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x000000021A0F2F40) {material_interface: \"/Script/Engine.MaterialInstanceConstant'/Game/Art/LevelMats/MI_Home_DoorInt_Painted.MI_Home_DoorInt_Painted'\", material_slot_name: \"M_SM_Home_DoorInt\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/MI_Home_DoorInt_Painted",
+   "mesh": "/Game/Art/Home/SM_Home_DoorInt",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x000000021A0F0480) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Glass_Dawn.M_Home_Glass_Dawn'\", material_slot_name: \"M_SM_Home_Glass\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x000000021A0F24C0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Glass_Dawn.M_Home_Glass_Dawn'\", material_slot_name: \"M_SM_Home_Glass\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Home_Glass_Dawn",
+   "mesh": "/Game/Art/Home/SM_Home_Glass",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x000000021A0F1E00) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Curtain_Fabric.M_Home_Curtain_Fabric'\", material_slot_name: \"M_SM_Home_Curtain\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x000000021A0F1E00) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Curtain_Fabric.M_Home_Curtain_Fabric'\", material_slot_name: \"M_SM_Home_Curtain\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Home_Curtain_Fabric",
+   "mesh": "/Game/Art/Home/SM_Home_Curtain",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x000000021A0F0B00) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Metal_Painted.M_Home_Metal_Painted'\", material_slot_name: \"M_SM_Home_Radiator\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x000000021A0F10C0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Metal_Painted.M_Home_Metal_Painted'\", material_slot_name: \"M_SM_Home_Radiator\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Home_Metal_Painted",
+   "mesh": "/Game/Art/Home/SM_Home_Radiator",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x0000000219FAFF40) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Metal_Brass.M_Home_Metal_Brass'\", material_slot_name: \"M_SM_Home_Samovar\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x0000000219FA3EC0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Home_Metal_Brass.M_Home_Metal_Brass'\", material_slot_name: \"M_SM_Home_Samovar\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Home_Metal_Brass",
+   "mesh": "/Game/Art/Home/SM_Home_Samovar",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CECBB740) {material_interface: \"/Script/Engine.MaterialInstanceConstant'/Game/Art/LevelMats/MI_Home_Bed_Metal.MI_Home_Bed_Metal'\", material_slot_name: \"M_SM_Home_Bed\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CECBCAC0) {material_interface: \"/Script/Engine.MaterialInstanceConstant'/Game/Art/LevelMats/MI_Home_Bed_Metal.MI_Home_Bed_Metal'\", material_slot_name: \"M_SM_Home_Bed\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/MI_Home_Bed_Metal",
+   "mesh": "/Game/Art/Home/SM_Home_Bed",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CECBBB40) {material_interface: \"/Script/Engine.MaterialInstanceConstant'/Game/Art/LevelMats/MI_Home_Chest_Painted.MI_Home_Chest_Painted'\", material_slot_name: \"M_SM_Home_Chest\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CECB9BC0) {material_interface: \"/Script/Engine.MaterialInstanceConstant'/Game/Art/LevelMats/MI_Home_Chest_Painted.MI_Home_Chest_Painted'\", material_slot_name: \"M_SM_Home_Chest\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/MI_Home_Chest_Painted",
+   "mesh": "/Game/Art/Home/SM_Home_Chest",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CECBBFC0) {material_interface: \"/Script/Engine.MaterialInstanceConstant'/Game/Art/LevelMats/MI_Home_Stove_Sooted.MI_Home_Stove_Sooted'\", material_slot_name: \"M_SM_Home_Stove\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CECBACC0) {material_interface: \"/Script/Engine.MaterialInstanceConstant'/Game/Art/LevelMats/MI_Home_Stove_Sooted.MI_Home_Stove_Sooted'\", material_slot_name: \"M_SM_Home_Stove\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/MI_Home_Stove_Sooted",
+   "mesh": "/Game/Art/Home/SM_Home_Stove",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001AF329C80) {material_interface: \"/Script/Engine.MaterialInstanceConstant'/Game/Art/LevelMats/MI_Home_Table_Wood.MI_Home_Table_Wood'\", material_slot_name: \"M_SM_Home_Table\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001BD245F40) {material_interface: \"/Script/Engine.MaterialInstanceConstant'/Game/Art/LevelMats/MI_Home_Table_Wood.MI_Home_Table_Wood'\", material_slot_name: \"M_SM_Home_Table\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/MI_Home_Table_Wood",
+   "mesh": "/Game/Art/Home/SM_Home_Table",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEBD2A40) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEBD1DC0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Concrete",
+   "mesh": "/Game/Art/Tower/SM_Tower_ShaftShell",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEBD1D00) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete'\", material_slot_name: \"defaultMat\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEBD1040) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"defaultMat\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Concrete",
+   "mesh": "/Game/Art/Tower/SM_Tower_ShaftShell_V2",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEBD1200) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete'\", material_slot_name: \"GN_Ground_Concrete002\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEBD1440) {material_interface: \"/Script/Engine.Material'/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground'\", material_slot_name: \"GN_Ground_Concrete002\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Concrete",
+   "mesh": "/Game/Art/Tower/SM_Tower_Ground",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEBD1C80) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEBD16C0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Concrete",
+   "mesh": "/Game/Art/Tower/SM_Tower_Plinth",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEBD1F00) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEBD14C0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Concrete",
+   "mesh": "/Game/Art/Tower/SM_TowerShaft",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEBD1B40) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete'\", material_slot_name: \"GN_Tower_Concrete\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEBD1B40) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete'\", material_slot_name: \"GN_Tower_Concrete\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Concrete",
+   "mesh": "/Game/Art/Tower/SM_TowerPumpHall",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF9B000) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF9BAC0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Concrete",
+   "mesh": "/Game/Art/Tower/SM_TowerDecks",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF98B40) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Concrete.M_Tower_Concrete'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF98A00) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Concrete",
+   "mesh": "/Game/Art/Tower/SM_TowerRoofDeck",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF954C0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"M_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF96380) {material_interface: \"/Script/Engine.Material'/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial'\", material_slot_name: \"M_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_Tower_AntennaMast",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF95500) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"M_Tower_Concrete\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF95800) {material_interface: \"/Script/Engine.Material'/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial'\", material_slot_name: \"M_Tower_Concrete\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_Tower_CableDrum",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF94F80) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"M_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF94840) {material_interface: \"/Script/Engine.Material'/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial'\", material_slot_name: \"M_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_Tower_CableTray",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF93B80) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"M_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF940C0) {material_interface: \"/Script/Engine.Material'/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial'\", material_slot_name: \"M_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_Tower_ConduitRun",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF92EC0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"M_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF92F00) {material_interface: \"/Script/Engine.Material'/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial'\", material_slot_name: \"M_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_Tower_Gauge",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF92000) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"M_Tower_Concrete\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF92340) {material_interface: \"/Script/Engine.Material'/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial'\", material_slot_name: \"M_Tower_Concrete\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_Tower_Insulator",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF91780) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF918C0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_Tower_ServicesBracket",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF93540) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF92EC0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_Tower_Tank",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF94900) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF94280) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_Tower_ValveWheel",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF952C0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"M_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF94940) {material_interface: \"/Script/Engine.Material'/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial'\", material_slot_name: \"M_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_Tower_SignPlate",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF97D00) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF95640) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_Tower_VentCap",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF9AE00) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"M_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF9AB00) {material_interface: \"/Script/Engine.Material'/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial'\", material_slot_name: \"M_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_Tower_VentLouvre",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF98780) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF9BE00) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_Tower_Winch",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF94F80) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF95740) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_TowerFinial",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF93D40) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF93DC0) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_TowerLadder",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF92440) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF91640) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_TowerBridge",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF94E00) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF94E80) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Metal",
+   "mesh": "/Game/Art/Tower/SM_TowerServiceSlot",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF91940) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime'\", material_slot_name: \"GN_Tower_Glass\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF90000) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime'\", material_slot_name: \"GN_Tower_Glass\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Glass_Grime",
+   "mesh": "/Game/Art/Tower/SM_TowerLampRoom_Glass",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF95840) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime'\", material_slot_name: \"GN_Tower_Glass\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF9BC00) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Glass_Grime.M_Tower_Glass_Grime'\", material_slot_name: \"GN_Tower_Glass\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_Glass_Grime",
+   "mesh": "/Game/Art/Tower/SM_TowerWindow_Glass",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF92680) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_WindowGlow.M_Tower_WindowGlow'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF91880) {material_interface: \"/Script/Engine.Material'/Game/Art/LevelMats/M_Tower_Metal.M_Tower_Metal'\", material_slot_name: \"GN_Tower_Metal\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/LevelMats/M_Tower_WindowGlow",
+   "mesh": "/Game/Art/Tower/SM_TowerWindow",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF91A00) {material_interface: \"/Script/Engine.Material'/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground'\", material_slot_name: \"defaultMat\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF95E40) {material_interface: \"/Script/Engine.Material'/Game/Art/AC_Concrete002/M_Concrete002.M_Concrete002'\", material_slot_name: \"defaultMat\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/AC_Concrete002/M_Concrete002_Ground",
+   "mesh": "/Game/Art/Factory/SM_FactoryFloor_v2",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  },
+  {
+   "after": [
+    "<Struct 'StaticMaterial' (0x00000001CEF94D40) {material_interface: \"/Script/Engine.Material'/Game/Art/AC_Concrete002/M_Concrete002_Ground.M_Concrete002_Ground'\", material_slot_name: \"defaultMat\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "before": [
+    "<Struct 'StaticMaterial' (0x00000001CEF90000) {material_interface: \"/Script/Engine.Material'/Game/Art/AC_Concrete002/M_Concrete002.M_Concrete002'\", material_slot_name: \"defaultMat\", uv_channel_data: {}, overlay_material_interface: None}>"
+   ],
+   "material": "/Game/Art/AC_Concrete002/M_Concrete002_Ground",
+   "mesh": "/Game/Art/Factory/SM_FactoryFloor",
+   "result": "APPLIED",
+   "route": "B",
+   "slots": 1
+  }
+ ],
+ "probe": {
+  "chosen_setter": null,
+  "static_material_members": [
+   "assign",
+   "cast",
+   "copy",
+   "export_text",
+   "get_editor_property",
+   "import_text",
+   "material_interface",
+   "material_slot_name",
+   "overlay_material_interface",
+   "set_editor_properties",
+   "set_editor_property",
+   "static_struct",
+   "to_dict",
+   "to_tuple",
+   "uv_channel_data"
+  ],
+  "subsystem_methods": [
+   "acquire_editor_element_handle",
+   "add_simple_collisions",
+   "add_simple_collisions_with_notification",
+   "add_uv_channel",
+   "bulk_set_convex_decomposition_collisions",
+   "bulk_set_convex_decomposition_collisions_with_notification",
+   "call_method",
+   "cast",
+   "create_proxy_mesh_actor",
+   "enable_section_affect_distance_field_lighting",
+   "enable_section_cast_shadow",
+   "enable_section_collision",
+   "enable_section_force_opaque",
+   "enable_section_visible_in_ray_tracing",
+   "generate_box_uv_channel",
+   "generate_cylindrical_uv_channel",
+   "generate_planar_uv_channel",
+   "get_class",
+   "get_collision_complexity",
+   "get_convex_collision_count",
+   "get_default_object",
+   "get_editor_property",
+   "get_fname",
+   "get_full_name",
+   "get_lod_build_settings",
+   "get_lod_count",
+   "get_lod_group",
+   "get_lod_material_slot",
+   "get_lod_reduction_settings",
+   "get_lod_screen_sizes",
+   "get_name",
+   "get_nanite_settings",
+   "get_nanite_source_filename",
+   "get_num_uv_channels",
+   "get_number_materials",
+   "get_number_verts",
+   "get_outer",
+   "get_outermost",
+   "get_package",
+   "get_path_name",
+   "get_simple_collision_count",
+   "get_typed_outer",
+   "get_world",
+   "has_instance_vertex_colors",
+   "has_vertex_colors",
+   "import_lod",
+   "import_nanite_hi_res_mesh",
+   "insert_uv_channel",
+   "is_editor_property_overridden",
+   "is_package_external",
+   "is_section_affect_distance_field_lighting_enabled",
+   "is_section_cast_shadow_enabled",
+   "is_section_collision_enabled",
+   "is_section_force_opaque_enabled",
+   "is_section_visible_in_ray_tracing_enabled",
+   "join_static_mesh_actors",
+   "merge_static_mesh_actors",
+   "modify",
+   "reimport_all_custom_lo_ds",
+   "reimport_all_custom_lods",
+   "remove_collisions",
+   "remove_collisions_with_notification",
+   "remove_lods",
+   "remove_uv_channel",
+   "rename",
+   "replace_mesh_components_materials",
+   "replace_mesh_components_materials_on_actors",
+   "replace_mesh_components_meshes",
+   "replace_mesh_components_meshes_on_actors",
+   "reset_editor_property",
+   "set_allow_cpu_access",
+   "set_convex_decomposition_collisions",
+   "set_convex_decomposition_collisions_with_notification",
+   "set_editor_properties",
+   "set_editor_property",
+   "set_generate_lightmap_uv",
+   "set_lod_build_settings",
+   "set_lod_from_static_mesh",
+   "set_lod_group",
+   "set_lod_material_slot",
+   "set_lod_reduction_settings",
+   "set_lod_screen_sizes",
+   "set_lods",
+   "set_lods_with_notification",
+   "set_nanite_settings",
+   "static_class",
+   "update_nanite_source_filename"
+  ]
+ },
+ "saved": "True"
+}

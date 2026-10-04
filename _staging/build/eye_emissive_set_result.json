@@ -1,0 +1,21 @@
+{
+  "target": "/Game/GN_Character/GN_Face",
+  "param": "EyeEmissive",
+  "want": 8.0,
+  "steps": [
+    "loaded /Game/GN_Character/GN_Face as Material",
+    "recompile_material returned 0 error(s)",
+    "save_loaded_asset OK"
+  ],
+  "loaded_class": "Material",
+  "before_via_gate_path": 64.0,
+  "expression_count": 19,
+  "named_parameters": [
+    "EyeEmissive"
+  ],
+  "node_class": "MaterialExpressionScalarParameter",
+  "before_node_default_value": 64.0,
+  "after_node_default_value": 8.0,
+  "recompile_errors": [],
+  "after_via_gate_path_in_process": 8.0
+}

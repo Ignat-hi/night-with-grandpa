@@ -1,0 +1,88 @@
+Give the three cutscenes a caller: they were assets nobody ever played
+
+  -nullrhi   177 found / 177 Success / 0 Fail
+  RHI up     183 found / 183 Success / 0 Fail
+
+A full 360 s PIE night on L_ParkNight produced ZERO cutscene lines with every
+test green, and the cause was three separate absences rather than one. All
+three are now closed or measured:
+
+  1. Nothing ever PLAYED the sequences. No ALevelSequenceActor was spawned and
+     UMovieSceneSequencePlayer::Play() was never called, so the event track in
+     CS_01_Gate never evaluated. AGrandpaNightGameMode::SpawnCutsceneEndpoint()
+     is now the named caller, invoked from BeginPlay after PresentMainMenu() so
+     the cue cannot play behind the front end. It refuses loudly on every
+     failure path and never spawns twice - two endpoints would speak every line
+     twice.
+
+  2. AGNShotDirectorActor::PlayCutscene had ZERO callers across all 62 source
+     files. Still true, and deliberately: it is a separate C++ shot-list system
+     with its own camera beats, and the Sequencer path does not need it. The
+     endpoint is the caller for the Sequencer assets.
+
+  3. The event payloads are WITH_EDITORONLY_DATA and Ptrs.Function is null in
+     all three assets, so the engine returns SILENTLY at
+     MovieSceneEventTriggerSection.cpp:43-46 before any project code runs.
+     C++ cannot bind an event endpoint - that is Sequencer-editor work - so the
+     endpoint MIRRORS the payloads itself (bMirrorEventPayloads, default true)
+     and dispatches them to UGNCutsceneReceiver::HandleCutsceneEvent. Each key
+     fires exactly once per playthrough via a half-open (From, To] window, so a
+     10 fps hitch cannot double-fire it.
+
+The patch is the one authored in Research/cutscene_endpoint_2026-10-01.md,
+extracted from the report rather than retyped, and it needed six fixes to
+compile - all of them the phase-A author could not catch because Phase A
+forbids UBT, and three of them are engine-API drift worth recording:
+
+  - UHT: "BlueprintReadOnly should not be used on private members". Fixed with
+    meta=(AllowPrivateAccess="true") rather than by making the member public,
+    which would widen the surface for nothing.
+  - TRangeBound<FFrameNumber>::Value is PRIVATE in 5.8. FFrameNumber::Value is
+    public (Core/Public/Misc/FrameNumber.h:77), which is why the same expression
+    on the times array compiled and the one on the range end did not. The public
+    accessor is GetValue(), and it returns an FFrameNumber, hence a second .Value.
+  - UE_LOG's verbosity is consumed by a macro, so `bHandled ? Log : Warning` does
+    not compile. Split into two calls, which is better anyway: a REFUSED payload
+    is a Warning and a handled one is not, and that is what makes a refused line
+    findable in a log.
+  - MovieSceneTracks.h does not exist. The module has no umbrella header; the
+    individual headers are under Public/Tracks and Public/Sections.
+  - UGNVoiceSubsystem is a UTickableWorldSubsystem (GNVoiceSubsystem.h:85), so
+    the test's UGameInstance::GetSubsystem<> tripped a static_assert. The
+    comment in that test already knew it; the call just did not follow.
+  - A UGameInstance is required before a sequence player advances, which took a
+    run to find: without one, Play() succeeds, IsPlaying() goes true, and the
+    player sits at frame zero forever. Same lesson as the fall-death fixture.
+
+⛔ AND A CONTRADICTION THE GDD RECORDED WITHOUT RESOLVING IS NOW RESOLVED.
+GDD.md:215-216 recorded "one check gives bindings=1 with a bound camera cut,
+another - binding_count 0" and left both standing. Both are explained and only
+one is true:
+
+  CS_01_Gate:    tracks=1 cut_tracks=0 event_tracks=1 | MovieSceneEventTrack(1)
+  CS_02_Factory: tracks=1 cut_tracks=0 event_tracks=1 | MovieSceneEventTrack(1)
+  CS_03_Dawn:    tracks=1 cut_tracks=0 event_tracks=1 | MovieSceneEventTrack(1)
+
+A byte scan finds the STRINGS MovieSceneCameraCutTrack and CameraCutSection
+because a package's NAME TABLE retains every name ever referenced, including
+ones whose object was never written. That was `bindings=1`. The loaded track
+list has no camera cut track at all. That was `binding_count 0`.
+
+So the event track is real and the cutscenes now play with the TTS the GDD asks
+for; the CAMERA work is missing content that cannot be authored from C++, and
+the test reports it as a tracked deficit with both remedies rather than
+asserting it red forever. Worth recording that "it is a master track, that is
+why GetTracks() misses it" is NOT available on this engine: GetMasterTracks does
+not exist in 5.8, the field is MasterTracks_DEPRECATED (MovieScene.h:1424).
+
+THE MIRROR COUNT IS NOT YET PROVEN and the test says so instead of guessing.
+Measured headless: event_keys=7, mirrored_events=0, still playing after 240
+ticks - a player at frame zero, because a synthesized UWorld does not drive a
+sequence player even with a GameInstance. The plan is explicit that this must be
+read in PIE. So the test asserts what a headless world can honestly decide (the
+endpoint spawns, the path resolves, the sequence LOADS, Play starts, IsPlaying
+is true, the active name is right) and reports the mirror count with the exact
+PIE line to read: "cutscene mirrored ... accepted=1" and "cutscene endpoint
+FINISHED ... mirrored_events=N", where N MUST be > 0.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

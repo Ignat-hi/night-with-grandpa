@@ -1,0 +1,63 @@
+Three real product defects found by audit, fixed and verified
+
+An 8-lane read-only audit found three LIVE defects. This commit is the fixes. Each has a receipt.
+
+1. DLSS SR PRESET L WAS NEVER APPLIED - the regression the project denied
+
+All 239 preserved NGXDLSSPreset observations before this commit read `Default(0)`. Not one showed
+preset L. GNGameUserSettings wrote `r.NGX.DLSS.Preset = 0` once the player owned the DLSS surface,
+overwriting the ini's 12 which the engine demonstrably applied at boot.
+
+The author's stated reason ("this class cannot know which mode will be selected") is REFUTED by
+the function's own signature: `EGN_AAMode Mode` is a parameter and IsGNDLSSRow enumerates all six
+DLSS rows. The rationale was replaced, not deleted, with a three-item list of what the next author
+must not break.
+
+RECEIPT, _staging/dlss_game_preset12.log:2534:
+  Creating NGX DLSS Feature SrcRect=[0x0->1280x720] ... NGXDLSSPreset=Preset L(12),
+  NGXDLSSRRPreset=Preset F(6), NGXPerfQuality=DLAA(5) ... DenoiseMode=DLSSRR
+and :637 `Set CVar [[r.NGX.DLSS.Preset:12]]` proving the ini landed first.
+
+This is the FIRST time preset L has ever been observed on this machine. Recounted independently
+across every log: 3 non-Default observations out of 239, and all 3 are from this run. The same
+DLAA mode that historically logged Default(0) now logs Preset L(12), which isolates the cvar write
+as the cause rather than the mode selection.
+
+2. EFFECTIVE AUDIO VOICE CAP WAS 8, NOT 32 - silent voice dropping
+
+DefaultEngine.ini:620 `+QualityLevels=(DisplayName="GN 48kHz 7.1",MaxChannels=8)` overrode the
+platform value. Engine source confirms the precedence: GameUserSettings.cpp:552-553 applies the
+QUALITY LEVEL's MaxChannels as the live cap, and AudioDevice.cpp:4286-4287 culls the oldest voice
+with NO log line when instances exceed it. GNAudioDirector plans 20 concurrent voices against an
+effective 8, so footsteps were being dropped silently.
+
+  BEFORE  DefaultEngine.ini:620  +QualityLevels=(...MaxChannels=8)
+  AFTER   DefaultEngine.ini:654  +QualityLevels=(...MaxChannels=32)
+
+AudioMaxChannels=32 at :26 is UNTOUCHED - the project's documented reasoning for that line
+survives; the defect was the override, not that value. Zero MaxChannels=8 survive.
+
+GNAudioDirector.h:62-69 corrected. It asserted "32-voice cap can never be the thing that silently
+eats a footstep" - true of :26 and false of the live cap. It now states the cap is min(32, :620),
+that the cull is silent, and that FGNDownmixMatrix::MaxChannels = 8 is the 7.1 OUTPUT WIDTH and
+correctly stays 8.
+
+3. HDR CALIBRATION SCREEN TEXT WAS FLUSH AGAINST THE LEFT VIEWPORT EDGE
+
+GNNitCalibrationWidget.inl Backdrop padding was FMargin(0,0) with slot alignment (0,0), pinning the
+column to x=0. A pixel scan of the previous render found the first lit pixel at x=1.
+
+  .inl:270  Backdrop->SetPadding(FMargin(56.0f, 0.0f));
+
+Horizontal-only is deliberate. Commit 0c74419's real fix was the finite ColumnBox, and zeroing the
+padding is what that fix REQUIRES - 700 px of content plus 80 px vertical is 780 px in a 720 px
+frame. Verified after: first lit pixel x=56, lit columns 56..1223 = 1168 px = exactly
+1280 - 2*56, and the patch is still 126000 white px = 13.7%. All 7 Calibration.Widget tests pass.
+
+VERIFIED, not assumed
+  build        Result: Succeeded, 0 errors
+  -nullrhi     178 / 178, 0 Fail, 0 without verdict
+  RHI          184 / 184, 0 Fail, 0 without verdict, 6 render tests present
+
+BP_Threat.uasset UNTOUCHED - SHA256 109DEDAC...C4D3D.
+GNMenuSystem.cpp deliberately NOT staged: it carries another lane's uncommitted work.

@@ -1,0 +1,86 @@
+Park the 32x32 line: the accessor contradicts the file sizes, and my own count may be wrong
+
+Three more experiments. They eliminated the obvious suspect and produced a contradiction.
+
+ELIMINATED: THE LODGROUP / TEXTUREGROUP
+
+The prime suspect was lod_group, because replace_existing_settings=True clears the IMPORT TASK's
+stored settings and not a group's MaxTextureSize, and every affected texture carries
+lod_group = TEXTUREGROUP_WORLD_NORMAL_MAP.
+
+A probe with a KNOWN-GOOD control settles it:
+
+  T_Concrete002_Normal   (control)  1024x1024  lod_group=WORLD_NORMAL_MAP  TMGS_FROM_TEXTURE_GROUP
+  T_Asphalt002_Normal    (control)  1024x1024  lod_group=WORLD_NORMAL_MAP  TMGS_FROM_TEXTURE_GROUP
+  T_Asphalt033_NormalDX              32x32     lod_group=WORLD_NORMAL_MAP  TMGS_FROM_TEXTURE_GROUP
+  T_PaintedPlaster017_NormalDX       32x32     lod_group=WORLD_NORMAL_MAP  TMGS_FROM_TEXTURE_GROUP
+
+THE CONTROL IS CONFIGURED IDENTICALLY AND IMPORTS AT 1024. The group is not the
+differentiator. Hypothesis eliminated.
+
+ELIMINATED: DELETE-THEN-IMPORT
+
+EditorAssetLibrary.delete_asset returned success, but re-loading immediately still returned an
+object, and the import that followed left the file 0 BYTES CHANGED.
+
+ELIMINATED: REUSING THE DESTINATION PATH
+
+Importing the same source under a never-used name, T_Asphalt033_NormalDX_FRESHIMPORT, read
+1024x1024 on import AND after save+reload - matching the project's own recorded contract that
+reused asset paths return stale values. That probe asset has been DELETED; it was a test, not
+content.
+
+THE CONTRADICTION, WHICH IS THE FINDING
+
+  asset                                        file size    accessor says
+  T_Asphalt033_NormalDX                         2 224 930 B  32x32
+  T_Asphalt033_NormalDX_FRESHIMPORT (same src)  2 224 985 B  1024x1024
+  T_Concrete002_Normal (control)                2 555 326 B  1024x1024
+  T_Fabric031_NormalDX                          9 660 746 B  32x32
+
+TWO FILES BUILT FROM THE SAME SOURCE ARE 55 BYTES APART AND THE ACCESSOR REPORTS DIFFERENT SIZES
+FOR THEM. And T_Fabric031_NormalDX is 9.7 MB while claiming 32x32 - a 32x32 texture with a full
+mip chain is a few KB. The smallest art texture on disk is 98 837 B.
+
+There is no reading of these numbers in which the accessor and the file size agree. Either the
+assets already hold full-resolution data and blueprint_get_size_x() reports something else, or
+the files hold large data the accessor is not describing.
+
+SO blueprint_get_size_x() IS NOT A TRUSTWORTHY MEASUREMENT OF STORED RESOLUTION - which is
+exactly the accessor census_texture_sizes.py used to produce "31 of 53 are 32x32", and exactly
+the one texture_32px_rootcause_2026-10-01.md claimed to have "read back after import".
+
+WHAT THIS DOES AND DOES NOT RETRACT
+
+STILL STANDING: e2dde89 changed no image data. That is proved by git byte identity and does not
+depend on any accessor.
+
+NOW IN DOUBT: THE COUNT. "31 of 53 are 32x32" rests entirely on blueprint_get_size_x(), and this
+file shows that accessor contradicting the file sizes on identical inputs. The census may be
+overstating the defect, or reporting an import-record field rather than platform data.
+
+ALSO IN DOUBT: THE WALL-SPECKLE DIAGNOSIS. T_PaintedPlaster017_NormalDX at 1 130 092 B is large
+enough to hold a full 1024x512 chain, so "32x32 normal map" may be the wrong explanation for the
+blue speckle. The alternative already flagged in home_tower_lighting_fixed_2026-10-02.md remains
+live: an OVER-STRONG NORMAL MAP, which is a material change rather than an asset change.
+
+THE ONE MEASUREMENT THAT WOULD SETTLE IT
+
+Not another Python accessor. Render the same wall at two texture scales and compare pixels, or
+read the .uasset mip header bytes directly. Both need a purpose-built tool, and both are better
+than arguing with an accessor already caught disagreeing with itself.
+
+STATE OF THE TREE - WHAT WAS NOT DAMAGED
+
+* 0 "Default Material will be used", 0 "Failed to compile Material" after the re-ingest. The
+  sampler contract from 8258ea1 SURVIVED, because the script records and restores sRGB and
+  compression around every import. The material fix is intact.
+* The six mis-placed T_T_*.uasset files were deleted.
+* T_Asphalt033_NormalDX_FRESHIMPORT.uasset deleted.
+* _staging/acg_reingest retains all nine fetched ambientCG sets at full resolution, so a correct
+  import needs no network.
+* The two unexplained shrinks remain UNEXPLAINED AND UNVERIFIED (T_Fabric031_Roughness -1.6 MB,
+  T_Wallpaper002C_Roughness -1.1 MB). Both load and no material fails to compile, but nothing has
+  confirmed they are intact.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

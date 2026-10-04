@@ -1,0 +1,10 @@
+{
+  "doc": "Transform composed of Quat/Translation/Scale.\r\nnote: This is implemented in either Engine/Source/Runtime/Core/Public/Math/TransformVectorized.h or TransformNonVectorized.h depending on the platform.\r\n\r\n**C++ Source:**\r\n\r\n- **Module**: CoreUObject\r\n- **File**: NoExportTypes.h\r\n\r\n**Editor Properties:** (see get_editor_property/set_editor_property)\r\n\r\n- ``rotation`` (Quat):  [Read-Write] Rotation of this transformation, as a quaternion.\r\n- ``scale3d`` (Vector):  [Read-Write] 3D scale (always applied in local space) as a vector.\r\n- ``translation`` (Vector):  [Read-Write] Translation of this transf",
+  "kw_rotation_only": "FAIL Transform: Failed to convert parameter 'rotation' when calling function 'KismetMathLibrary.MakeTransform' on 'Default__KismetMathLibrary'\n  TypeError: NativizeProperty: Cannot nativize 'Quat' as 'Rotation' (StructProperty)\n    TypeError: NativizeStructInstance: Cannot nativize 'Quat' as 'Rotator'",
+  "kw_rotation_scale": "FAIL call() 'scale3d' is an invalid keyword argument for this function",
+  "kw_rotation_translation": "FAIL call() 'translation' is an invalid keyword argument for this function",
+  "kw_all_three": "FAIL call() 'translation' is an invalid keyword argument for this function",
+  "positional_rts": "FAIL Transform: Failed to convert parameter 'location' when calling function 'KismetMathLibrary.MakeTransform' on 'Default__KismetMathLibrary'\n  TypeError: NativizeProperty: Cannot nativize 'Quat' as 'Location' (StructProperty)\n    TypeError: NativizeStructInstance: Cannot nativize 'Quat' as 'Vector'",
+  "positional_rst": "FAIL Transform: Failed to convert parameter 'location' when calling function 'KismetMathLibrary.MakeTransform' on 'Default__KismetMathLibrary'\n  TypeError: NativizeProperty: Cannot nativize 'Quat' as 'Location' (StructProperty)\n    TypeError: NativizeStructInstance: Cannot nativize 'Quat' as 'Vector'",
+  "fatal": "TypeError: call() 'scale3d' is an invalid keyword argument for this function"
+}

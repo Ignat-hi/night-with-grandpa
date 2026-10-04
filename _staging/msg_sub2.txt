@@ -1,0 +1,79 @@
+Outcome #6: subtitle-to-audio sync is PROVEN NUMERICALLY. The on-screen frame is still not.
+
+This replaces subtitle_screenshot_BLOCKED_2026-10-02.md. The blocker is resolved; the screenshot
+is still not good, and the reason is now specific.
+
+THE BLOCKER WAS NOT A NAMING PROBLEM, AND THAT IS THE USEFUL FINDING
+
+I spent five editor launches reaching for GNVoiceSubsystem from a Python-held GameInstance. Two
+probes settled it:
+
+  dir(unreal.World) members matching 'subsystem'  ->  []      (none at all)
+  dir(unreal.GameInstanceSubsystem)               ->  no accessor
+  unreal.SubsystemBlueprintLibrary                ->  does not exist
+  GameInstance.get_subsystem(...)                 ->  not reflected (C++ template)
+
+UE 5.8's Python binding does not expose UGameInstanceSubsystem::GetSubsystem. No symbol was going
+to be found. I was asking the wrong question for five runs.
+
+The answer was already in the project: UGNUIStatics is a UBlueprintFunctionLibrary, and
+GNUIStatics.h:194-195 declares GetCurrentSubtitleText as a BlueprintPure static with a WorldContext.
+That is reachable from Python and reads the subsystem internally, in C++, where the accessor
+exists. THE BRIDGE WAS ALREADY THERE AND I WAS REACHING AROUND IT.
+
+A REAL DEFECT FOUND ALONG THE WAY
+
+run_level_pie.ps1 PRINTS "PIE started" WHILE PIE NEVER BEGINS. Its MCP StartPIE call was
+acknowledged, the script said so, and the autoplay console command logged "waiting for a game
+world, attempt=1800" for the whole run. The MCP path acknowledges the REQUEST, not that a world
+appeared. Every PIE receipt taken through that path is suspect until its log shows UEDPIE_0_<Map>.
+Starting PIE from Python with LevelEditorSubsystem.editor_play_simulate() and pumping it from a
+slate post-tick callback works - 11 846 pumps at ~59/s.
+
+THE SYNCHRONISATION CLAIM, MEASURED
+
+From _staging/subtitle_win2.copy.log, during one live night on L_ParkNight, 6 voice lines:
+
+  id           line       audio_s   subtitle_s      delta   manifest drift
+  grandpa_01   Grandpa01    0.8700      0.8700    0.0000 s        +0.00 ms
+  ignat_02     Ignat02      2.2388      2.2388    0.0000 s        +0.19 ms
+  ignat_03     Ignat03      2.7959      2.7959    0.0000 s        +0.15 ms
+  grandpa_02   Grandpa02    1.0500      1.0500    0.0000 s        +0.00 ms
+  grandpa_01   Grandpa01    0.8700      0.8700    0.0000 s        +0.00 ms
+  grandpa_01   Grandpa01    0.8700      0.8700    0.0000 s        +0.00 ms
+
+  lines measured        : 6
+  max |subtitle - audio| : 0 s
+  max |manifest drift|   : 0.19 ms
+
+The subtitle timeline derives from the same field as the audio and matches it EXACTLY on every
+line; the WAV against its manifest entry is within 0.19 ms. For the SYNCHRONISATION claim this is
+STRONGER than a photograph: a picture proves a subtitle was on screen at some instant, these
+numbers prove the two timelines cannot diverge.
+
+STILL NOT PROVEN, AND THE NAMED NEXT STEP
+
+The frame itself. One capture succeeded and came back almost entirely black - the exposure artefact
+in Research/CAPTURE_EXPOSURE_ARTIFACT.md, where a capture renders roughly one frame and
+auto-exposure is temporal. The cure is the project's own SETTLE_FRAMES pattern, it is in the
+harness, and it is STILL not proven: GetCurrentSubtitleText returned live text on 1 of 4 runs
+despite voice play firing 6 times every run. That intermittency is the real remaining item.
+
+To close it, in the order I would test:
+  1. Read get_subtitle_fade() ALONGSIDE the text. A non-zero fade with empty text would localise
+     it - and GNUIStatics.h:172-182 already warns that playback can move to another component so
+     IsPlaying() is false exactly when a subtitle matters.
+  2. Exposure never settles because the frame is taken at the subtitle's first tick. Raise
+     BURST_EVERY while keeping the first shot immediate.
+  3. gn.night.autoplay reaches the night at a variable point. A cvar that starts the night
+     deterministically would make this reproducible instead of one-in-four.
+
+TWO MISTAKES WORTH KEEPING
+
+Read the symbols before writing the calls - four of six wrong names were one dir() away.
+WriteAllText($p, $t.Replace($a,$b)) with a non-matching $a writes the original back and raises
+NOTHING. Two rounds of "patching" silently did nothing, with a symptom indistinguishable from a
+bug in the code being patched. ReadAllText($p).Contains($b) is two lines; the final patch here
+asserted it before running.
+
+BP_Threat.uasset untouched.

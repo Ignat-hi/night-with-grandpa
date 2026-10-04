@@ -1,0 +1,80 @@
+The failed re-ingest silently DOWNSCALED six textures. Now measured, and reverted.
+
+6e3f283 recorded that the re-ingest printed OK thirty-one times and shipped files whose bytes
+barely moved, and left two items open: "the unexplained shrinks", and a 31-of-53 texture count
+that rested on an accessor contradicting the file sizes. Both are now closed, and the answer is
+worse than "unexplained". The re-ingest DESTROYED resolution on six textures, and nothing noticed
+for the rest of the session.
+
+THE INSTRUMENT: FILE SIZE, NOT THE ACCESSOR
+
+blueprint_get_size_x() is unusable. A .uasset does not embed its source PNG - UE compresses it -
+so the honest proxy is file size, and it is decisive in both directions.
+
+Control: this project's genuinely small assets weigh 1 635 B (RE_GN_Home_Room), 1 640 B, 1 645 B.
+That is what a tiny asset looks like here, and a 32x32 texture cannot exceed a few KB.
+
+  art textures under  20 KB : 0
+  art textures under 100 KB : 22   (mostly small meshes)
+  art textures 500 KB or more : 42
+
+The "31 of 53 art textures are 32x32" claim is REFUTED BY ELIMINATION. The distribution runs
+78 KB -> 9.66 MB, which is what a mix of 512/1024/2048/4096 textures looks like, and nothing
+like 32x32.
+
+THE REGRESSION - THE OPPOSITE PROBLEM
+
+  asset                      HEAD        worktree     delta   kept
+  T_Wallpaper002C_NormalDX    6 302 433    1 760 031  -4542402   28 %
+  T_Wallpaper002C_Color       3 616 993    1 024 575  -2592418   28 %
+  T_Fabric031_Roughness       2 130 894      481 626  -1649268   23 %
+  T_Wallpaper002C_Roughness   1 584 201      495 188  -1089013   31 %
+  T_Asphalt002_Color          2 204 756    2 193 219    -11537   99 %
+
+Keeping 23-31 % of the bytes is the area ratio of a 2048 -> 1024 rescale. The re-ingest did not
+FAIL to resize these - it RESIZED them, in the wrong direction. It was written to fix a
+resolution problem and instead created one, at 1024, on textures that were already 2048.
+
+Two more, found by noticing the path convention had changed:
+
+  T_Fabric031_NormalDX   9 660 746 B  ->  2 041 892 B  (T/Fabric031/, untracked)  21 %
+
+That is the LARGEST asset in the project, replaced by a 2 MB copy under a path nothing
+references. git grep over Source/ returns 0 references to T/Fabric031, so both orphans are
+deleted.
+
+THE REST OF THE RESIDUE WAS BENIGN, AND PROVABLY SO
+
+  +155 B to +237 B  (Bricks097, Asphalt033, PaintedPlaster017, CorrugatedSteel009)
+    Every member of the group gained the SAME handful of bytes - the cost of a longer
+    source-path string. A pixel change cannot be 155 B across four files at once.
+
+  +6 kB to +11 kB  (Tiles141, Gravel043, Wallpaper002B)
+    About 1 % each. A different mip tail, not a resolution change - resolution moves bytes by
+    factors, not percents.
+
+WHAT WAS DONE
+
+Five downscaled assets restored from HEAD. Two orphaned T/Fabric031/* duplicates deleted. The 24
+metadata-only assets restored too, so the failed experiment leaves no footprint. Content/Art is
+now CLEAN - the re-ingest's entire footprint on disk is gone.
+
+Verified after touching 32 texture files:
+
+  art assets walked                      : 479
+  MATERIALS LOADED                       : 38   <- the denominator that makes 0 meaningful
+  Default Material / compile failures    : 0
+  -nullrhi 178/178  Fail 0  no verdict 0
+  RHI      184/184  Fail 0  no verdict 0  render tests 6
+
+WHY IT WENT UNNOTICED, AND THE RULE
+
+The re-ingest printed OK for every file it touched, and OK was correct - the re-import SUCCEEDED.
+It had no way to know it was resampling downward, because resampling is the importer doing its
+job, not an error. The instrument was the log line "resized ... -> OK", which cannot tell a fix
+from a regression. The instrument that works is file size against the committed version, per
+asset, before and after - a two-line check.
+
+Same family as the other three in-process-success failures this session, in a new disguise.
+There, success was claimed and nothing was written. Here, success was claimed and something WAS
+written - just the wrong thing.

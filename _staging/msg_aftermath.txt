@@ -1,0 +1,67 @@
+Decode the two GPU crashes: a null bindless write, not random hardware
+
+docs/topic/build-and-toolchain.md 3.1 named this "the highest-value unblocked step"
+and recorded the commands. They had never been run. They ran today.
+
+  & nv-aftermath-format.exe -j <dump>     (decoder IS installed, contrary to an
+                                            eleven-day belief that it was missing)
+
+BOTH DUMPS, IDENTICAL IN EVERY FAULT FIELD, 23 MINUTES APART
+
+                        dump 1              dump 2
+  Application           unrealeditor.exe    unrealeditor.exe
+  Dump date             14 Sep 03:14:49     14 Sep 02:51:04
+  Driver                616.92              616.92
+  Device state          Error_DMA_PageFault Error_DMA_PageFault
+  Adapter reset         false               false
+  Engine reset          TRUE                TRUE
+  Adapter name          GA104-A             GA104-A
+  Access Type           WRITE               WRITE
+  Client                Graphics Processing Cluster
+  Fault Type            Failed to translate the virtual address
+  GPU virtual address   0                   0
+
+A WRITE to GPU virtual address 0 that fails to translate, with the Graphics
+Processing Cluster as client, is a null-pointer write on the GPU. The engine
+recovered and the adapter did not, which is why the editor hangs rather than falling
+back. Two dumps reproducing an identical signature is one code path, not flakiness.
+GA104-A is the RTX 3070 die, so the adapter is correctly identified.
+
+THE LEADING MECHANISM IS ON BY DEFAULT
+
+  LogD3D12RHI: Bindless is supported. MaxNonSamplerDescriptors: 1000000, MaxSamplerDescriptors: 2048
+  LogD3D12RHI: Bindless is enabled (Configuration=RayTracing).
+               Initializing allocators with 32768 Resource and 2048 Sampler descriptors
+
+A bindless write landing on address 0 is the textbook shape of a descriptor that
+resolved to null. And because the configuration is RayTracing, RT is the mode this
+failure mode lives in - consistent with these being GPU crashes rather than editor
+crashes.
+
+TWO FACTS THAT NARROW THE CLAIM RATHER THAN SETTLE IT
+
+The driver has moved: both dumps are 616.92, the current driver is 617.14, and the RT
+audit records that the 14.09 crashes predate the update. So these two artefacts may
+describe a fault the current driver already fixes, and a clean soak now is evidence
+about 617.14 rather than about 616.92.
+
+Outcome #2 asked for a sustained RT session with no GPU crash. That claim previously
+rested on "stable after the startup crashes" with the crashes undiagnosed. Now they
+are. The honest statement is: the two retained crashes are 616.92 bindless null-writes
+under the RayTracing configuration; whether 617.14 still does this is UNVERIFIED and
+is exactly what a soak answers.
+
+THREE COMMANDS THAT WOULD SETTLE IT, none needing a code change
+
+  1. a soak on 617.14 with RT on - the outcome #2 artefact that does not exist. The
+     longest defensible session on record is 27 minutes; rt_evidence.md's claimed
+     17-hour soak has no log on disk, and the 2h15m figure from ground_swap.log is an
+     idle editor (2566 lines in minute 13, then 28 across all of hour 14).
+  2. -d3d12.Bindless=0, RT on. If the fault vanishes, the mechanism is confirmed and
+     the fix is a config decision.
+  3. r.RayTracing=0, bindless on. Separates "bindless" from "the RT configuration",
+     which every artefact on record currently confounds - bindless has only ever been
+     enabled with Configuration=RayTracing.
+
+Decoded JSON retained at _staging/aftermath/dump_4FB_0000.json and dump_802_0000.json.
+No project file touched. BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

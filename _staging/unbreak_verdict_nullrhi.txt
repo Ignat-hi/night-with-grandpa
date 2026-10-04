@@ -1,0 +1,23 @@
+=== suite: nullrhi  ->  E:\GNight\_staging\testrun_unbreak_nullrhi.log ===
+    filter: Automation RunTests GrandpaNight+NightWithGrandpa
+
+=== VERDICT (nullrhi) ===
+  engine saw    : -unattended -nopause -nosplash -log -NoLiveCoding -nullrhi -ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit" -abslog=E:\GNight\_stag
+  elapsed        : 28,3 s
+  found (filter) : 206
+  Test Completed : 206
+  Success        : 197
+  Fail           : 9
+  no verdict     : 0
+  render tests   : 0   (0 under -nullrhi means ABSENT, not skipped)
+
+  FAILURES:
+    [2026.10.04-09.31.20:027][615]LogAutomationController: Error: Test Completed. Result={Fail} Name={AssetHasSimulationData} Path={GrandpaNight.Cloth.AssetHasSimulationData}
+    [2026.10.04-09.31.20:044][617]LogAutomationController: Error: Test Completed. Result={Fail} Name={AssetIsAClothAssetNotAMaterial} Path={GrandpaNight.Cloth.AssetIsAClothAssetNotAMaterial}
+    [2026.10.04-09.31.20:061][619]LogAutomationController: Error: Test Completed. Result={Fail} Name={CensusFailsLoudlyOnAMaterial} Path={GrandpaNight.Cloth.CensusFailsLoudlyOnAMaterial}
+    [2026.10.04-09.31.20:085][622]LogAutomationController: Error: Test Completed. Result={Fail} Name={PinMaskRoundTrips} Path={GrandpaNight.Cloth.PinMaskRoundTrips}
+    [2026.10.04-09.31.20:104][624]LogAutomationController: Error: Test Completed. Result={Fail} Name={SimMeshIsSkinnedToRealBones} Path={GrandpaNight.Cloth.SimMeshIsSkinnedToRealBones}
+    [2026.10.04-09.31.20:169][630]LogAutomationController: Error: Test Completed. Result={Fail} Name={SuspensionFlagRoundTrips} Path={GrandpaNight.Cloth.SuspensionFlagRoundTrips}
+    [2026.10.04-09.31.22:229][778]LogAutomationController: Error: Test Completed. Result={Fail} Name={EscapeAndLoseGatesResolveAgainstRealLevels} Path={NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels}
+    [2026.10.04-09.31.23:926][979]LogAutomationController: Error: Test Completed. Result={Fail} Name={EveryStringHasARussianTranslation} Path={NightWithGrandpa.Menu.Widget.EveryStringHasARussianTranslation}
+    [2026.10.04-09.31.24:076][997]LogAutomationController: Error: Test Completed. Result={Fail} Name={RowValueColumnCannotOverdrawItsLabel} Path={NightWithGrandpa.Menu.Widget.RowValueColumnCannotOverdrawItsLabel}

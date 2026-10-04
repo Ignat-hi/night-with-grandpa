@@ -1,0 +1,83 @@
+Stop Build() from emptying the cloth asset it just built
+
+CA_GN_Cloak authored correctly and then saved as 5,279 bytes of nothing.
+The author reported sim_skinned_to_nonzero=4586 and sim_degenerate_root=0,
+`save` passed, and a fresh process read back sim_verts=0, weight_maps=0,
+sim_data_valid=0. The two measurements disagreed about the SAME object, so
+the boundary was the package write. It was not -- it was one call earlier.
+
+THE DROP, at GNClothCollectionAuthor.cpp `Asset->Build(ConstColls(Asset), ...)`:
+
+  ConstColls(Asset) is Asset->GetClothCollectionsInternal() (ClothAsset.h:221)
+  which returns a REFERENCE to UChaosClothAsset::ClothCollections (ClothAsset.h:272)
+  -- the same array SetClothCollections was just handed.
+
+UChaosClothAsset::Build (ClothAsset.cpp:428) then aliases them:
+
+  :437  TArray<...>& OutClothCollections = GetClothCollectionsInternal();
+  :438  OutClothCollections.Reset(InClothCollections.Num());
+  :446  for (LodIndex = 0; LodIndex < InClothCollections.Num(); ++LodIndex)
+
+The Reset empties the array the loop is about to iterate, so the loop runs
+ZERO times. Every per-LOD copy is skipped -- ClothFacade.Initialize (:475),
+the weight-map copy Append performs (CollectionClothFacade.cpp:943-949), and
+SetSkeleton/SetReferenceSkeleton (:545-546). Then :561 sees Num() < 1 and
+fabricates a fresh MakeShared collection with DefineSchema() (:563-565), and
+:570 assigns PhysicsAsset from a default-constructed FSoftObjectPath that only
+the skipped loop ever wrote -- clobbering stage [7]'s SetPhysicsAsset with
+nullptr. :576 then builds a simulation model from that empty collection, and
+SUCCEEDS, which is why GetNumClothSimulationModels()==1 and the :1306 gate
+passed.
+
+So Build did not fail. It succeeded on nothing and replaced the asset's
+collections with an empty one, and the save wrote that.
+
+TWO GATES WERE GREEN AND BOTH WERE RIGHT TO BE:
+
+  * Stages [7.5] and [7.6] run BEFORE Build, against the authored collection.
+    They measured the real 4,586 skinned vertices. Not wrong, just early.
+  * The SaveGate re-audits AFTER Build, found an EMPTY collection, and called
+    it clean -- because every clause of FGNClothSkinweightAudit::IsClean was
+    guarded by a `> 0` test, so zero vertices satisfied all of them. Audit
+    walks SimStride = Min3(NumSim, ...) at :292, so with NumSim == 0 the loop
+    body never runs and no counter can move.
+
+IsClean now rejects SimVerts == 0 outright. A gate that passes on empty input
+is the same failure this project keeps meeting: a check satisfied by the
+presence of a thing rather than by the thing doing its job.
+
+THE FIX: hold the authored collection in an array the asset does not share,
+pass THAT to Build, and give SetClothCollections a COPY -- it takes its
+parameter by rvalue reference (ClothAsset.h:103) and does
+ClothCollections = MoveTemp(...) (ClothAsset.cpp:422), so passing the owned
+array itself would drain it and reintroduce the same emptiness one call later.
+
+New stage [7.7] exists because everything above reads the IN-MEMORY asset,
+and this defect lived in the gap between that and the bytes. It resets the
+loaders (Linker.h:677 -- takes the OUTER, not a package name), reloads the
+package, and measures the LOADED copy: sim_verts, weight_maps, tethers,
+HasValidSimulationData, plus BOTH custom versions measured off the saved
+package via GetLinkerCustomVersions() (Package.h:598):
+
+  FFortniteMainBranchObjectVersion  vs ClothAssetSkinweightsValidation = 198
+    gates ClothAsset.cpp:211-232, the load-time BindMeshToRootBone.
+  FUE5MainStreamObjectVersion       vs ClothCollectionSingleLodSchema  = 118
+    gates ClothAsset.cpp:73-88, which calls ClothCollection->Reset() at :81
+    and DefineSchema() at :83 -- it would discard every array on load, and
+    FArchive::CustomVer returns -1 for an ABSENT guid, so an unstamped
+    package takes that branch.
+
+`save` now also records file_bytes, because 5,279 is the number that first
+exposed this.
+
+VERIFICATION STATUS -- READ THIS BEFORE TRUSTING THE FIX
+  Source-level: the whole chain above is read out of this build's engine
+  source at the line quoted, not inferred.
+  Compile: both translation units compile clean. `_staging/cloth_fix_build3.log`
+  carries 27 errors and every one is in GNMenuSystem.cpp, which is another
+  lane's in-flight edit (EGNSettingKind::Nanite / ::PathTracing are used but
+  not declared) and is outside this lane's ownership.
+  Runtime: NOT VERIFIED. No editor run, no fresh-process census, no
+  "must be resaved" count, because the module does not link while that file
+  is broken. The fix is not claimed to work. Re-run the author and the census
+  from a fresh process before recording outcome #9.

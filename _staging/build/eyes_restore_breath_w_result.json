@@ -1,0 +1,28 @@
+{
+ "started_utc": "2026-10-03T20:47:20Z",
+ "want": 0.3,
+ "restore": 1.382,
+ "warnings": [],
+ "failures": [],
+ "transcript": [
+  "all Multiply const_b seen in the emissive chain: [1.0, 1.0, 0.41999998688697815, 0.30000001192092896, 0.029999999329447746, 45.869998931884766]",
+  "nodes matching const_b ~= 0.30 with a Time in the subtree: 1",
+  "const_b 0.300000 -> 1.382000   save=True",
+  "breath period = 2*pi/1.3820 = 4.5464 s  (0.2200 Hz)"
+ ],
+ "all_const_b": [
+  1.0,
+  1.0,
+  0.41999998688697815,
+  0.30000001192092896,
+  0.029999999329447746,
+  45.869998931884766
+ ],
+ "result": {
+  "before": 0.30000001192092896,
+  "after": 1.3819999694824219,
+  "saved": true,
+  "period_s": 4.546443882725067
+ },
+ "done": true
+}

@@ -1,0 +1,51 @@
+Truth pass 3: the cutscenes are no longer inert, and the GDD's camera-cut
+contradiction is resolved rather than deferred
+
+  -nullrhi   177 found / 177 Success / 0 Fail
+  RHI up     183 found / 183 Success / 0 Fail
+
+The header banner said "the cutscenes are inert" and the section 4 row said
+"INERT, measured ... PlayCutscene has ZERO callers ... the bindings=1 vs
+binding_count 0 contradiction is now moot, not resolved". Both were true when
+written and 8bd1597 made them false. What replaces them is deliberately narrower
+than "cutscenes work", because two halves of the outcome are in different states.
+
+NOW CLOSED. The three Sequencers have a caller.
+AGrandpaNightGameMode::SpawnCutsceneEndpoint() runs from BeginPlay after
+PresentMainMenu() so the cue cannot play behind the front end, resolves the
+asset, spawns a ULevelSequencePlayer, and - because C++ cannot bind a Sequencer
+event endpoint, that being editor work - MIRRORS the event payloads itself and
+dispatches each to UGNCutsceneReceiver exactly once via a half-open (From, To]
+window. Before this, a full 360 s night produced zero cutscene lines with every
+test green.
+
+STILL OPEN, and the row says so: the CAMERA work is missing content. All three
+assets load as tracks=1 cut_tracks=0 event_tracks=1 | MovieSceneEventTrack(1).
+A byte scan finds the strings MovieSceneCameraCutTrack and CameraCutSection
+because a package's NAME TABLE retains every name ever referenced - that was
+GDD.md's `bindings=1`. The loaded track list has no camera cut track - that was
+`binding_count 0`. So the contradiction at GDD.md:215-216 is not moot, it is
+explained, and only one reading is true.
+
+The row also records that "it is a master track, so GetTracks() misses it" is NOT
+available on this engine: UMovieScene::GetMasterTracks does not exist in 5.8, the
+field is MasterTracks_DEPRECATED (MovieScene.h:1424). Written down so the next
+person does not spend a round trip on it.
+
+STILL UNPROVEN: runtime playback. Measured headless, event_keys=7 with
+mirrored_events=0 and the cutscene still playing after 240 ticks - a sequence
+player at frame zero, because a synthesized UWorld does not drive one even with a
+GameInstance attached. The test asserts what a headless world can honestly
+decide and reports the rest with the exact PIE lines to read, rather than going
+red for a fixture. The plan is explicit: "Run this in PIE, not the editor
+viewport", and mirrored_events MUST be > 0.
+
+PlayCutscene(FName) still has zero callers and the row now says that is
+DELIBERATE - it is a separate C++ shot-list system with its own camera beats,
+and the Sequencer path does not use it. Previously this read as a defect.
+
+Counts moved in all four places at once so the file cannot disagree with
+itself: header banner, section 3 trap-5 table, section 4 Tests row, section 4
+Cutscenes row.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

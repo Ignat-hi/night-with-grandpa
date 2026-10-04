@@ -1,0 +1,46 @@
+The Z5->Z6 ladder moves onto the hatch axis, and its name is a label not an actor
+
+gen_level_shells.py:85-91 already diagnosed this and wrote "Flagged for the editor
+lane"; nobody actioned it. The ladder sat at y -42..28, lining up with NEITHER the
+plinth recess (y -300..-100) NOR the roof-deck hatch (y -350..-250).
+
+Moved StaticMeshActor_16 from (0, 0, 1720) to (0, -300, 1720). Read back from a
+fresh load of the saved package:
+
+  before  loc 0, 0, 1720        rot 0,0,0        scale 1, 1, 0.571428571
+          bmin -36.968, -42.0, 1720.006
+          bmax  36.968,  28.0, 1960.006
+  after   loc 0, -300, 1720     rot 0,0,0        scale 1, 1, 0.571428571
+          bmin -36.968, -342.0, 1720.006
+          bmax  36.968, -272.0, 1960.006
+
+Rotation and scale are bit-identical, and the Z scale is untouched because it is
+load-bearing: 1720 + 420 x 0.571429 = 1960.0057 is what makes the ladder reach the
+throat. The verified Z span is still exactly 240.000. Footprint sits inside the
+hatch aperture with 13.03 cm clearance in X and 8.01 cm in Y.
+
+THE COMPLETE TRANSFORM MATTERS HERE. set_actor_transform treats omitted fields as
+IDENTITY, not "no change" - a scale-only call silently zeroed 27 factory actors once.
+Sending location alone would have zeroed this ladder's 0.571428571 and deleted the
+climb. Rotation and scale were read first, carried explicitly, and then PROVED
+unchanged by comparison against the captured originals.
+
+THE ACTOR IS NOT NAMED Tower_Ladder_Z5_Z6. That name is an authoring label used by
+build_tower_umap.py and three Research reports, and it survives in the package NAME
+TABLE - the same phantom-string class AGENTS.md 4 records for the cutscene assets. A
+full census of all four levels found ZERO actors whose name contains "adder":
+L_TowerNight 108, L_ParkNight 314, L_FactoryNight 227, L_HomeDawn 50. Every mesh in
+the tower is an anonymous StaticMeshActor_N. The live actor was identified by three
+exact agreements with the prior lane's own receipt (tower_rows_flat.txt): loc, scale,
+and the bbox. An identity guard re-checks all three before the write, so the script
+cannot move a different actor if the level changes underneath it.
+
+CHASE_2_TowerClimb IS NOT WON, and this is not a ladder problem. A full 360 s night
+on L_TowerNight logs `chase start beat=CHASE_2_TowerClimb player=(16388,554,-421330)`
+- the player is 421 km below the world before any climbing happens, so the beat
+resolves LosesHim in 2.00 s with escape=0cm against a 1960 cm gate. The verb driver
+walks the pawn off the map; it never reaches the tower. The escape height was NOT
+tuned to manufacture a pass.
+
+Unwinding CHASE_2 needs the driver to actually climb 1720 -> 1980, which is a
+verb-driver route problem, not a transform problem.

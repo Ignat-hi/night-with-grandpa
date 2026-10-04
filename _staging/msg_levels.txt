@@ -1,0 +1,93 @@
+Play all four levels in PIE, and correct a claim I had already written down
+
+Outcome #4 ("four playable levels") and outcome #5 ("PIE loop verified") were
+resting on one level. All four now have receipts. This is the tooling that
+produced them, the receipts, and one correction that matters more than the
+receipts.
+
+  L_ParkNight    Win  elapsed_s=360.162  CS_01_Gate    mirrored_events=6
+  L_FactoryNight Win  elapsed_s=360.113  CS_02_Factory event_keys=7
+  L_TowerNight   Lose outcome=Caught elapsed_s=147.125  no cutscene
+  L_HomeDawn     Lose outcome=Caught elapsed_s=9.843    CS_03_Dawn event_keys=7
+
+All four boot, take a real pawn, run the threat on-mesh, fire the chases, and
+resolve the night. ZERO `Warning: [GNLog]` lines across all four. 14 voice plays
+with subtitles, worst drift +0.46 ms.
+
+That closes four things that were previously asserted rather than observed:
+
+  - Win AND lose. Home dies to a REAL trigger, not a scripted ending -
+    `dist_to_threat=198.0cm attack_distance=220.0cm` - and the GN_Grab
+    animation plays non-looping, 0.77 s.
+  - ALL THREE Sequencer cutscenes now proven in PIE. Only CS_01_Gate had ever
+    been seen. The level->cue map is park=CS_01_Gate, factory=CS_02_Factory,
+    home=CS_03_Dawn. Tower correctly has none: `cue=<none>`, and no PLAN line,
+    which is the honest outcome for a level with no cutscene rather than a
+    silent one.
+  - The walk cycle in live gameplay. Factory plays GN_Walk alongside GN_Idle.
+  - Tower's outcome is NOT deterministic and must not be reported as a win: an
+    earlier 360 s run reached Win 360.121, this one is caught at 147.125. Both
+    are correct for a player who never moves, because it is one fixed position
+    and a wandering antagonist.
+
+TOOLING. `_staging/mcp.ps1` drives the editor bridge over direct HTTP, because
+the proxy fails intermittently with "fetch failed". Three things it had to get
+right, each learned by hitting it:
+
+  - the session id arrives as String[] of count 1 and must be forced to a
+    scalar, or every later call fails "Unknown session id" while the handshake
+    reports a valid id;
+  - it must be $global:, not $script: - dot-sourced functions do not reliably
+    share $script: scope, which produces that same failure;
+  - toolset names are FULLY QUALIFIED (`editor_toolset.toolsets.scene.SceneTools`).
+    The short names printed inside describe_toolset output are not addressable,
+    and list_toolsets returns a longer catalog that includes names appearing
+    only inside descriptions - so guessing from it is how "Toolset
+    'scene.SceneTools' not found" happened.
+
+`EditorStartupMap` really does swallow the map, now measured rather than
+remembered: passing a map on the editor command line is SILENTLY ignored, because
+Config\DefaultEngine.ini:2 and :3 are both L_ParkNight. `run_level_pie.ps1` uses
+load_level(level_path=...) and refuses to start PIE unless get_current_level
+agrees.
+
+⛔ AND THE DOCUMENTATION CORRECTION, which is the reason this commit is mostly
+words.
+
+I wrote "Tower's Walk animation never plays, and Factory's does" - reasoned from
+`threat anim play` being logged once while Factory logged 25. IT WAS FALSE. I
+added an instrument instead of arguing from the nav log, and it refuted me in
+one run:
+
+  73 samples, all EGNThreatState::Wander
+  live sequence: GN_Grandpa_Anim_GN_Endo_GN_Walk   73/73 samples
+  move_idle=0 (moving): 69      moving_s up to 13.000 against a 0.600 delay
+
+He walks the entire night. `PlayAnim` is called only when the gate FLIPS, so one
+log line is perfectly consistent with continuous walking - and I read a flip
+counter as a gait measurement. That is the same shape as two other mistakes in
+this project: the `MISMATCH derived=23` count that had to be rewritten to name
+its keys, and the accent-bar test probing hardcoded column 58. A count is a
+proxy, and this one silently reads 1 for a night of walking. Recording the
+MEASUREMENT METHOD next to the claim is what caught it; the method was missing.
+
+The instrument is removed - net diff on GNThreat.cpp is empty - so the shipped
+build does not emit a 2 s log line per threat. The samples survive in
+_staging/pie_L_TowerNight_164811.log.
+
+⛔ AND I DESTROYED MY OWN RECEIPT, which is the other half of the correction.
+run_level_pie.ps1 reused pie_<Map>.log and deleted it each run, so a 200 s
+diagnostic overwrote the 360 s full-night Tower receipt while it was in flight,
+and my document cited a file that no longer held the run it described. The
+"citation inherited from a brief is not evidence" trap, committed by me. Fixed
+at the source: runs are stamped pie_<Map>_<HHmmss>.log and the script never
+clobbers a receipt.
+
+Still UNVERIFIED and left open on purpose: Factory's pawn sits at
+(5600,-5600,89) while AGENTS.md records that level's PlayerStart at
+(2100,-2100,200). It spawned - no "Couldn't spawn Pawn", no FindPlayerStart
+warning - so it is a position question, not a spawn failure, and the authored
+position should be re-measured from the level rather than trusted from the table.
+
+Build NO ERRORS / Result: Succeeded. Suite unchanged at 177/177 (-nullrhi) and
+183/183 (RHI up). BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

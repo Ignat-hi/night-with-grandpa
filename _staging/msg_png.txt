@@ -1,0 +1,19 @@
+Commit the two renders the previous commit's claim depended on
+
+Research/checkerboard_gone_2026-10-02.md claimed the checkerboard is gone and cited two
+images. Those PNGs are matched by .gitignore, so 4b339ce went in WITHOUT them - which breaks
+this project's own rule, recorded in AGENTS 4.1:
+
+  "a render nobody committed is a render that did not happen"
+
+and the same warning is why the 16 earlier eyes-gate renders were force-added. Committing them
+now, so the claim and its picture travel together.
+
+  checkerboard_gone_close_texture.png   close camera on the factory floor: real industrial
+    diamond-plate tread, normal-mapped bevels, specular on the raised edges, roughness
+    variation, under the factory's red emergency lighting
+  checkerboard_gone_exterior.png        wide exterior: building shell, red interior lighting,
+    wall fixtures, catwalks, lit floor plane, night sky, ground plane
+
+Both sidecars recorded frame_verdict OK, exposure_settled True, temporal_neutralised True, so
+the images are trustworthy rather than merely pretty.

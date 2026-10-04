@@ -1,0 +1,52 @@
+Truth pass 4: the park pawn claim was wrong twice over, and PIE is now the
+primary evidence rather than a footnote
+
+Two open claims in the header banner are now resolved, and one of them was
+resisted by this file for a long time.
+
+"`L_ParkNight` shipped with no pawn" was FALSE, and the header kept listing it
+as an open defect after section 4 had already recorded the fix. A second,
+independent receipt now settles it: the same 360 s night logs
+`player=(-2500,4400,100)` in BOTH `chase end` lines, so the pawn is at the
+authored PlayerStart rather than a fallback at the origin. The row now carries
+both receipts and says the banner was wrong.
+
+"Runtime playback is PIE-unverified" was TRUE until `79c43d0`, and it is now
+the strongest evidence in the file rather than an open item:
+
+  cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=6
+
+Six events, all `accepted=1` - four voice lines (grandpa_01, ignat_02,
+ignat_03, grandpa_02), the CS_INTRO_Arrival music sting, and the input flag.
+The plan's acceptance line was "mirrored_events must be > 0"; it is 6. The same
+run also gives the FIRST runtime proof of the one-token animation fix: exactly
+ONE `threat anim play` across the whole night, against 24,829 before it.
+
+⛔ And the run's one genuine finding is recorded as a lesson rather than a
+number. It logged
+
+  cutscene voice id table MISMATCH derived=23 expected=22
+
+which is not derivable by reading the source - the enum has 22 real entries,
+VoiceIdToKey covers all 22, and the naming rule yields 22 distinct keys. The
+cause was UHT's `_MAX` UENUM sentinel, which the receiver's skip-by-value missed
+at ordinal 23, leaving a phantom `egnvoicelineid_max` row. Three hypotheses were
+formed; the third was right.
+
+⛔ AND I REFUTED THE RIGHT ONE WITH A BAD INSTRUMENT, which is the part worth
+keeping. A byte scan of the built module for "_MAX" came back absent and I took
+that as proof the sentinel did not exist. A literal substring scan over a
+compiled binary is not evidence of absence - reflection data is not stored the
+way source strings are. That is the same trap as the cutscene assets, where a
+name-table hit manufactured a phantom bindings=1 while the loaded track list said
+binding_count 0, and the same trap as the hardcoded column 58 that pointed the
+accent-bar investigation at empty backdrop. Three times in two days, three
+different instruments, one rule: a search that reports "not found" in a binary
+proves nothing until something else corroborates it.
+
+So the warning was rewritten to name its keys instead of reporting a bare
+count - because a count nobody can explain by reading the code is the same
+defect as a magic number, and it costs a round trip to diagnose either. It then
+printed `egnvoicelineid_max=23` immediately, and the fix was one condition.
+
+BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

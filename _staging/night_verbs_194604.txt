@@ -1,0 +1,145 @@
+=== L_ParkNight ===
+  log : E:\GNight\_staging\pie_L_ParkNight_194604.log
+  editor up, MCP connected
+  CaptureViewport not found in describe_toolset output - burst will report the schema error itself
+  get_current_level : {"returnValue":"/Game/GrandpaNight/Maps/L_ParkNight"}
+  PIE started
+  PIE WORLD CONFIRMED: UEDPIE_0_L_ParkNight
+  AUTOPLAY READBACK: autoplay world=L_ParkNight map=UEDPIE_0_L_ParkNight menu_open=1 paused=1 -> menu_open=0 paused=0 attempt=818
+  capture burst: BEGIN already in the log = True
+    capture 1 FAILED at t+0.0773121s: return is not JSON
+    capture 2 FAILED at t+0.1831341s: return is not JSON
+    capture 3 FAILED at t+0.269913s: return is not JSON
+    capture 4 FAILED at t+0.3594362s: return is not JSON
+    capture 5 FAILED at t+0.4309608s: return is not JSON
+    capture 6 FAILED at t+0.5105404s: return is not JSON
+    capture 7 FAILED at t+0.5835602s: return is not JSON
+    capture 8 FAILED at t+0.6516718s: return is not JSON
+    capture 9 FAILED at t+0.72296s: return is not JSON
+    capture 10 FAILED at t+0.7940995s: return is not JSON
+    capture 11 FAILED at t+0.8575739s: return is not JSON
+    capture 12 FAILED at t+0.9335676s: return is not JSON
+    capture 13 FAILED at t+1.0121364s: return is not JSON
+    capture 14 FAILED at t+1.0873539s: return is not JSON
+    capture 15 FAILED at t+1.1504178s: return is not JSON
+    capture 16 FAILED at t+1.2222559s: return is not JSON
+    capture 17 FAILED at t+1.2787063s: return is not JSON
+    capture 18 FAILED at t+1.3264149s: return is not JSON
+    capture 19 FAILED at t+1.3943842s: return is not JSON
+    capture 20 FAILED at t+1.4511641s: return is not JSON
+    capture 21 FAILED at t+1.5055574s: return is not JSON
+    capture 22 FAILED at t+1.565437s: return is not JSON
+    capture 23 FAILED at t+1.6299241s: return is not JSON
+    capture 24 FAILED at t+1.6809636s: return is not JSON
+    capture 25 FAILED at t+1.7389998s: return is not JSON
+    capture 26 FAILED at t+1.7828379s: return is not JSON
+    capture 27 FAILED at t+1.8250275s: return is not JSON
+    capture 28 FAILED at t+1.8701119s: return is not JSON
+    capture 29 FAILED at t+1.9149136s: return is not JSON
+    capture 30 FAILED at t+1.9716582s: return is not JSON
+    capture 31 FAILED at t+2.0420891s: return is not JSON
+    capture 32 FAILED at t+2.0839024s: return is not JSON
+    capture 33 FAILED at t+2.1282061s: return is not JSON
+    capture 34 FAILED at t+2.1783006s: return is not JSON
+    capture 35 FAILED at t+2.2326577s: return is not JSON
+    capture 36 FAILED at t+2.2786607s: return is not JSON
+    capture 37 FAILED at t+2.3239808s: return is not JSON
+    capture 38 FAILED at t+2.3665791s: return is not JSON
+    capture 39 FAILED at t+2.4143241s: return is not JSON
+    capture 40 FAILED at t+2.467668s: return is not JSON
+    capture 41 FAILED at t+2.5202686s: return is not JSON
+    capture 42 FAILED at t+2.5628843s: return is not JSON
+    capture 43 FAILED at t+2.6063881s: return is not JSON
+    capture 44 FAILED at t+2.6497599s: return is not JSON
+    capture 45 FAILED at t+2.6967081s: return is not JSON
+    capture 46 FAILED at t+2.7382856s: return is not JSON
+    capture 47 FAILED at t+2.7821927s: return is not JSON
+    capture 48 FAILED at t+2.8435439s: return is not JSON
+    capture 49 FAILED at t+2.8968363s: return is not JSON
+    capture 50 FAILED at t+2.9395403s: return is not JSON
+    capture 51 FAILED at t+2.9810075s: return is not JSON
+    capture 52 FAILED at t+3.021922s: return is not JSON
+    capture 53 FAILED at t+3.0636825s: return is not JSON
+    capture 54 FAILED at t+3.107374s: return is not JSON
+    capture 55 FAILED at t+3.1475423s: return is not JSON
+    capture 56 FAILED at t+3.192099s: return is not JSON
+    capture 57 FAILED at t+3.2445471s: return is not JSON
+    capture 58 FAILED at t+3.2901827s: return is not JSON
+    capture 59 FAILED at t+3.3326675s: return is not JSON
+    capture 60 FAILED at t+3.3759726s: return is not JSON
+    capture 61 FAILED at t+3.4165333s: return is not JSON
+    capture 62 FAILED at t+3.459096s: return is not JSON
+    capture 63 FAILED at t+3.5021449s: return is not JSON
+    capture 64 FAILED at t+3.5447942s: return is not JSON
+    capture 65 FAILED at t+3.5888266s: return is not JSON
+    capture 66 FAILED at t+3.6438404s: return is not JSON
+    capture 67 FAILED at t+3.6871111s: return is not JSON
+    capture 68 FAILED at t+3.7300476s: return is not JSON
+    capture 69 FAILED at t+3.7730898s: return is not JSON
+    capture 70 FAILED at t+3.8131769s: return is not JSON
+    capture 71 FAILED at t+3.8549165s: return is not JSON
+    capture 72 FAILED at t+3.8986712s: return is not JSON
+    capture 73 FAILED at t+3.9410664s: return is not JSON
+    capture 74 FAILED at t+3.9807995s: return is not JSON
+    capture 75 FAILED at t+4.0312789s: return is not JSON
+    capture 76 FAILED at t+4.0852062s: return is not JSON
+    capture 77 FAILED at t+4.1300584s: return is not JSON
+    capture 78 FAILED at t+4.1749252s: return is not JSON
+    capture 79 FAILED at t+4.2183519s: return is not JSON
+    capture 80 FAILED at t+4.2612167s: return is not JSON
+    capture 81 FAILED at t+4.3037645s: return is not JSON
+    capture 82 FAILED at t+4.3453469s: return is not JSON
+    capture 83 FAILED at t+4.389825s: return is not JSON
+    capture 84 FAILED at t+4.4365368s: return is not JSON
+    capture 85 FAILED at t+4.4878838s: return is not JSON
+    capture 86 FAILED at t+4.5280706s: return is not JSON
+    capture 87 FAILED at t+4.570399s: return is not JSON
+    capture 88 FAILED at t+4.6141848s: return is not JSON
+    capture 89 FAILED at t+4.6565124s: return is not JSON
+    capture 90 FAILED at t+4.6995234s: return is not JSON
+    capture 91 FAILED at t+4.7418641s: return is not JSON
+    capture 92 FAILED at t+4.7815898s: return is not JSON
+    capture 93 FAILED at t+4.82598s: return is not JSON
+    capture 94 FAILED at t+4.8615748s: return is not JSON
+    capture 95 FAILED at t+4.9021939s: return is not JSON
+    capture 96 FAILED at t+4.9435336s: return is not JSON
+    capture 97 FAILED at t+4.9853571s: return is not JSON
+    capture 98 FAILED at t+5.0143374s: return is not JSON
+    capture 99 FAILED at t+5.0548443s: return is not JSON
+    capture 100 FAILED at t+5.0818787s: return is not JSON
+    capture 101 FAILED at t+5.1110594s: return is not JSON
+    capture 102 FAILED at t+5.1534895s: return is not JSON
+    capture 103 FAILED at t+5.1819916s: return is not JSON
+    capture 104 FAILED at t+5.2103672s: return is not JSON
+    capture 105 FAILED at t+5.2402135s: return is not JSON
+    capture 106 FAILED at t+5.2806374s: return is not JSON
+    capture 107 FAILED at t+5.3096936s: return is not JSON
+    capture 108 FAILED at t+5.337928s: return is not JSON
+    capture 109 FAILED at t+5.3666116s: return is not JSON
+    capture 110 FAILED at t+5.3958516s: return is not JSON
+    capture 111 FAILED at t+5.4379756s: return is not JSON
+    capture 112 FAILED at t+5.466436s: return is not JSON
+    capture 113 FAILED at t+5.5073795s: return is not JSON
+    capture 114 FAILED at t+5.5347473s: return is not JSON
+    capture 115 FAILED at t+5.5627398s: return is not JSON
+    capture 116 FAILED at t+5.5910363s: return is not JSON
+    capture 117 FAILED at t+5.6201147s: return is not JSON
+    capture 118 FAILED at t+5.6484452s: return is not JSON
+    capture 119 FAILED at t+5.6774386s: return is not JSON
+    capture 120 FAILED at t+5.7187233s: return is not JSON
+    capture 121 FAILED at t+5.7518647s: return is not JSON
+    capture 122 FAILED at t+5.7804994s: return is not JSON
+    capture 123 FAILED at t+5.8118328s: return is not JSON
+    capture 124 FAILED at t+5.8423595s: return is not JSON
+    control capture 125 FAILED: return is not JSON
+    control capture 126 FAILED: return is not JSON
+  CAMCUT BURST DONE: 126 capture(s) -> E:\GNight\Research\evidence\cutscene_camcut_pie  (cutscene reported FINISHED/REFUSED, plus 2 control frames)
+  capture index: E:\GNight\Research\evidence\cutscene_camcut_pie\capture_index.json
+  t=40s  lines=3638  finished=0
+  t=70s  lines=3638  finished=0
+  t=100s  lines=3638  finished=0
+  t=130s  lines=3638  finished=0
+  t=160s  lines=3638  finished=0
+  t=190s  lines=3638  finished=0
+  t=220s  lines=3638  finished=0
+EXITCODE=-1 

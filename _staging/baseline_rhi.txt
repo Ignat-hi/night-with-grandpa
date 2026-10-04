@@ -1,0 +1,36 @@
+=== suite: rhi  ->  E:\GNight\_staging\testrun_base1010v_rhi.log ===
+    filter: Automation RunTests GrandpaNight+NightWithGrandpa
+Using bundled DotNet SDK version: 10.0 win-x64
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" -Mode=ValidatePlatforms -OutputSDKs  -AllPlatforms  -project="E:/GNight/NightWithGrandpa.uproject" -log="E:/GNight/Saved/Logs/AutoSDKInfo.txt" -verbose -timestamps
+Log file: E:\GNight\Saved\Logs\AutoSDKInfo.txt
+##PlatformValidate: Win64 VALID 10.0.22621.0
+##PlatformValidate: Mac INVALID 26.1.1
+##PlatformValidate: IOS INVALID 26.1.1
+##PlatformValidate: Android INVALID r27c
+##PlatformValidate: Linux INVALID v26_clang-20.1.8-rockylinux8
+##PlatformValidate: LinuxArm64 INVALID <UNKNOWN>
+##PlatformValidate: TVOS INVALID 26.1.1
+##PlatformValidate: VisionOS INVALID <UNKNOWN>
+Unable to find required SDK version 'MainVersion' for platform LinuxArm64. Check your SDK.json files
+Unable to find required SDK version 'MainVersion' for platform VisionOS. Check your SDK.json files
+Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 300b
+File 'E:/GNight/Plugins/StreamlineCore/Binaries/ThirdParty/Win64/sl.common.dll' is signed by NVIDIA and the signature was verified.
+File 'E:/GNight/Plugins/StreamlineCore/Binaries/ThirdParty/Win64/sl.deepdvc.dll' is signed by NVIDIA and the signature was verified.
+File 'E:/GNight/Plugins/StreamlineCore/Binaries/ThirdParty/Win64/sl.dlss_g.dll' is signed by NVIDIA and the signature was verified.
+File 'E:/GNight/Plugins/StreamlineCore/Binaries/ThirdParty/Win64/sl.pcl.dll' is signed by NVIDIA and the signature was verified.
+File 'E:/GNight/Plugins/StreamlineCore/Binaries/ThirdParty/Win64/sl.reflex.dll' is signed by NVIDIA and the signature was verified.
+
+=== VERDICT (rhi) ===
+  engine saw    : -unattended -nopause -nosplash -log -NoLiveCoding -ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit" -abslog=E:\GNight\_staging\testr
+  elapsed        : 37,4 s
+  found (filter) : 212
+  Test Completed : 212
+  Success        : 209
+  Fail           : 3
+  no verdict     : 0
+  render tests   : 6   (0 under -nullrhi means ABSENT, not skipped)
+
+  FAILURES:
+    [2026.10.04-14.22.50:440][199]LogAutomationController: Error: Test Completed. Result={Fail} Name={AssetHasSimulationData} Path={GrandpaNight.Cloth.AssetHasSimulationData}
+    [2026.10.04-14.22.50:506][207]LogAutomationController: Error: Test Completed. Result={Fail} Name={SimMeshIsSkinnedToRealBones} Path={GrandpaNight.Cloth.SimMeshIsSkinnedToRealBones}
+    [2026.10.04-14.22.52:308][349]LogAutomationController: Error: Test Completed. Result={Fail} Name={EscapeAndLoseGatesResolveAgainstRealLevels} Path={NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels}

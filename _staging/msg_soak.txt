@@ -1,0 +1,67 @@
+Add the bindless/RT soak instrument; arm 1 boots clean but is IDLE, and four of its own bugs
+
+Research/gpu_crash_decode_2026-10-01.md diagnosed the only two retained GPU crashes as a
+null bindless write under the RayTracing configuration, and prescribed three arms to separate
+"bindless" from "RT" - because every artefact on record has bindless enabled only with
+Configuration=RayTracing, so the two have never been disentangled. _staging/soak_bindless_rt.ps1
+is that instrument.
+
+ARM 1, shipped baseline, RT on + bindless on, driver 617.14, 12 minutes
+
+  SM6                    YES   RHI D3D12 with Feature Level SM6 is supported and will be used
+  Agility SDK            YES   DirectX Agility SDK runtime found
+  Bindless enabled       YES   Bindless is enabled (Configuration=RayTracing)
+  RT evidence            present
+  RHIInterruptThread      0
+  real GPU crash markers   0
+  VERDICT                 IDLE - proves nothing
+
+THE FINDING IS THE IDLE VERDICT, NOT THE CLEAN BOOT
+
+Line growth per minute: 3203 at boot, then 0,0,1,0,0,3,1,31,1,0,3. The editor came up and then
+sat there adding ~3 lines a minute for eleven minutes. An idle editor does not exercise the GPU,
+so a clean result from an idle run is not evidence of stability.
+
+This independently confirms the audit's suspicion about the "17-hour soak": that claim has no
+log on disk, and the 2h15m figure in ground_swap.log is the same shape - 2566 lines in minute
+13, then 28 lines across all of hour 14. A LONG-RUNNING EDITOR IS NOT A SOAK. The instrument
+says "IDLE - this arm proves nothing, do not cite it" precisely so a boot cannot be filed as a
+stability result. Consequence: the arms must drive a PIE night via run_level_pie.ps1, not idle.
+
+FOUR WAYS THE INSTRUMENT LIED, EACH A DOCUMENTED PROJECT FAILURE MODE
+
+Every one produced a plausible number rather than an error.
+
+1. Reading a log the editor still holds. ReadAllLines on the live -abslog throws "being used
+   by another process" and a bare catch returned @(), so all twelve samples read 0 lines while
+   the log was 461 KB / 3203 lines. A COUNT OF 0 THAT CAME FROM AN EXCEPTION IS NOT A RESULT.
+   Fixed by copying with a bounded retry and reading the copy, as in run_suite.ps1.
+
+2. PowerShell's ',' binds looser than '+'. Inline in an array literal, '-abslog="' + $log +
+   '"' became three elements - '-abslog="', <path>, '"' - and the stray quote mangled the
+   command line. Fixed by building composite arguments with interpolation, which cannot split.
+
+3. $Arms and $arms are the SAME variable - PowerShell names are case-insensitive - so
+   "$arms = if ($Arm -eq 'all') {...}" overwrote the config hashtable. $Arms['1'] then indexed
+   a one-element array and returned null, and the arm ran with no cvars and every verdict field
+   reading zero while looking like a real run. Cost: one wasted 12-minute arm. Now $ArmConfig
+   and $ArmList.
+
+4. A crash regex that matched Aftermath starting up. The first pattern had a bare "Aftermath",
+   so "LogNvidiaAftermath: Aftermath initialized" and "Aftermath enabled" counted as crash
+   markers on a healthy boot - a clean run read as a crash. That is the project's recurring
+   disease in miniature: A SUBSTRING MATCH THAT MEANS THE OPPOSITE OF THE FINDING. Corrected
+   to require Aftermath to be reporting a crash, and checked in both directions: old pattern 2
+   false positives on the healthy boot, new pattern 0. Positive control so specificity was not
+   bought with blindness - the new pattern's DMA_PageFault alternative DOES match the decoded
+   real crash in _staging/aftermath/dump_4FB_0000.json.
+
+STILL NEEDED
+
+The current crashes are diagnosed and the current driver boots clean, but no claim about GPU
+stability under load is established. To get there: drive PIE in each arm so the idle guard can
+be satisfied by real work; run arm 1 to a soak length - the longest defensible session on record
+is still 27 minutes - then arms 2 (-d3d12.Bindless=0) and 3 (r.RayTracing=0), which is what
+actually separates the two variables.
+
+No code changed. BP_Threat.uasset untouched: SHA256 109DEDAC...C4D3D.

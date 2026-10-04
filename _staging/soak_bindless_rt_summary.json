@@ -1,0 +1,12 @@
+{
+  "Arm": "1",
+  "Name": "RT on,  bindless ON  (shipped baseline)",
+  "Died": false,
+  "Lines": 3243,
+  "Interrupt": 0,
+  "GpuMarkers": 2,
+  "BindlessOn": 1,
+  "SM6": true,
+  "Idle": true,
+  "Log": "E:\\GNight\\_staging\\soak_arm1_130229.log"
+}

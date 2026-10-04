@@ -1,0 +1,54 @@
+{
+  "cams": {
+    "L_ParkNight": {
+      "world": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight",
+      "actor_count": 314,
+      "cams": []
+    },
+    "L_FactoryNight": {
+      "world": "/Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight",
+      "actor_count": 227,
+      "cams": []
+    },
+    "L_TowerNight": {
+      "world": "/Game/GrandpaNight/Maps/L_TowerNight.L_TowerNight",
+      "actor_count": 108,
+      "cams": []
+    },
+    "L_HomeDawn": {
+      "world": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn",
+      "actor_count": 50,
+      "cams": []
+    }
+  },
+  "ladder": {
+    "mesh": "/Game/Art/Tower/SM_TowerLadder.SM_TowerLadder",
+    "location": [
+      0.0,
+      -300.0,
+      1720.0
+    ],
+    "rotation": {
+      "pitch": 0.0,
+      "yaw": 0.0,
+      "roll": -0.0
+    },
+    "scale": [
+      1.0,
+      1.0,
+      0.571428571
+    ],
+    "bmin": [
+      -36.968,
+      -342.0,
+      1720.006
+    ],
+    "bmax": [
+      36.968,
+      -272.0,
+      1960.006
+    ],
+    "z_span": 240.0
+  },
+  "verdict": "OK"
+}

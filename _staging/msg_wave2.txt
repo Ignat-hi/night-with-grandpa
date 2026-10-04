@@ -1,0 +1,86 @@
+Wave 1 of the audit-driven fixes: 6 live defects closed, docs corrected, one test made real
+
+Six agents, one per finding, strict single-owner file paths. Four documents, three source/config
+changes and one test, all with receipts.
+
+ENGINE FIXES (build green, both suites green)
+
+1. A TEST THAT COULD NOT FAIL. GNAudioDirectorTests.cpp asserted `BedVoices + pool <= 32`
+   against a number a human typed, read from nowhere - so it stayed green through the entire life
+   of the 8-voice bug. It now reads LIVE state: the enforced cap from
+   `GEngine->GetMainAudioDevice()->GetMaxChannels()` (the same function that culls at
+   AudioDevice.cpp:4286-4287), the configured cap from
+   `FAudioDevice::GetQualityLevelSettings().MaxChannels`, and the init ceiling.
+   It saw 32 against 18 planned. Against the old cap of 8 the new assertion is `18 <= 8` -
+   FALSE. The old assertion passed regardless. Receipt:
+   `_staging/testrun_enginelane_rhi.log.copy:3500`.
+
+2. THE CALIBRATION SCREEN'S OVERLAPING TEXT. The previous lane's ColumnBox theory was correct but
+   incomplete: entry row plus buttons span 56..1223 = 1168 px, so `WidthOverride(1100)` is inert
+   because a USizeBox reports DESIRED size and the Border's Fill alignment ignores it.
+   The actual cause is one frame deeper: `SetAutoWrapText(true)` alone measures height one frame
+   late, because `FSlateTextBlockLayout::CachedSize` is zero-constructed and documented as "the
+   last known size from the previous OnPaint", so `CalculateWrappingWidth()` returns 0 - no wrap -
+   on the first pass. Desired height is one line, OnPaint then wraps properly and paints line 2
+   over the next row. `FWidgetRenderer::DrawWidget` paints once and never recovers.
+   FIX, one line: `GNNitCalibrationWidget.inl:144  Block->SetWrapTextAt(1100.0f);`
+   `CalculateWrappingWidth()` takes `CachedWrapTextAt` first, so it stands on the first pass.
+   PROVEN LOAD-BEARING: reverting only that line leaves the suite 184/184 GREEN and the render
+   regresses - the tests cannot see it. Measured: notice line 2 shrinks to x 56..122 with the
+   value line moving to y 440..460, leaving 14 rows clear.
+
+DOCUMENTATION CORRECTED - 50+ refuted claims, now evidence-cited
+
+AGENTS.md, README.md (in Russian), and docs/topic/{rendering-and-dlss, audio-and-music,
+build-and-toolchain, ai-and-npc, horror-mechanics}. The material corrections:
+
+  - "full LTO" RETRACTED as refuted, not unproven. /O2 appears in 0 of 98 response files, /GL in
+    26, /LTCG in 3. Of 1161 objects entering the Shipping link only 35 are LTCG. The project
+    module IS whole-program optimised; LTO does not cross the engine boundary. The "22 prebuilt
+    engine import libraries" belongs to the EDITOR link - Shipping links 123 libs, zero of them
+    engine modules.
+  - DLSS SR preset L: the doc contradicted ITSELF. One line recorded the contradicting evidence
+    (`NGXDLSSPreset=Default`) while another asserted preset L. The Default line was the proof that
+    should have been trusted. Now cited to the receipt that finally shows Preset L(12).
+  - MFG/DMFG: no longer "pending". DLSS-G never loads (eErrorNoSupportedAdapterFound), so
+    bIsDynamicMFGSupported is never populated - verification is IMPOSSIBLE on RTX 3070 and has
+    already been answered negatively. eHardwareSchedulingRequired is a declaration of requirement
+    flags, not the cause.
+  - THE HDR CALIBRATION SCREEN IS UNREACHABLE. Three documents claimed it "tells the player" that
+    HDR is off. SetCalibrationWidgetClass has ZERO callers and no menu row maps to
+    EGNMenuAction::NitsCalibration, so no player can ever see that string. Three documents stated
+    the opposite of the truth and are now corrected.
+  - Audio: "32 stays, no action" RETRACTED. The :620 MaxChannels=8 overrode the platform 32 and
+    the director planned 20 voices against an effective 8, culled silently.
+  - AAA detail is ~5% - 1 of 27 items, zero of four acceptance gates ever executed. GN_Face has no
+    Normal input and is MSM_DefaultLit; GN_Cloth is BLEND_Opaque so the tatter pass is impossible.
+  - Chaos Cloth NOT STARTED, and GN_Cloth.uasset is a UMaterial, not a cloth asset. The authored
+    geometry is a cloak with no hood, so "hood/cloak" is half-delivered at most.
+  - BP_Threat references GN_Grandpa, NOT GN_Grandpa_v43. The mesh that fixes the two worst visual
+    defects is UNUSED, so both defects are still on screen.
+  - MetaSounds: 4 exist and are ORPHANS - zero of 11 contract parameters, 1 of 6 waves bound,
+    zero C++ and zero level references. "Not written yet" was the wrong reading.
+  - 7.1.4 IMPOSSIBLE: the endpoint is 2 channels and AudioSpeakers.h caps SPEAKER_Count at 8. The
+    honest deliverable is binaural/HRTF stereo; the 44 twelve-channel WAVs are ARCHIVE-ONLY.
+
+ONE OF THE AGENTS PUSHED BACK ON MY OWN FIGURES
+Three numbers I supplied did not survive re-measurement and the agent used its own: the
+SupportedFeatures/LoadedFeatures anchors are 1596/1598 not 1600/1602, and the NGXDLSSPreset
+observation count is 389 across all logs, not 239. Same verdict, wider scope - and it stated that
+rather than swapping the figure silently. The 239 figure remains true for the narrower set it
+was counted over, and both are now cited with their scope.
+
+VERIFIED
+  build      Result: Succeeded, 0 errors
+  -nullrhi   178 / 178, 0 Fail, 0 without verdict
+  RHI        184 / 184, 0 Fail, 0 without verdict, 6 render tests
+
+NOT STAGED, other lanes' uncommitted work preserved: Source/GrandpaNight/GNMenuSystem.cpp,
+docs/topic/known-false-claims.md, GDD.md, AUDIO_SOURCES.md,
+Content/GN_Character/antag_eye_mask_4k.uasset.
+BP_Threat.uasset UNTOUCHED - SHA256 109DEDAC...C4D3D.
+
+RESIDUAL, reported not hidden: the calibration screen's bottom slack fell from 31 px to 7 px
+because the notice now correctly claims its second line. Nothing is clipped, but the screen is now
+one text line from clipping; a longer notice needs shorter wording or a smaller font, NOT less
+padding. The file's stale "143 px of slack" claim was already wrong and is corrected.

@@ -1,0 +1,55 @@
+{
+  "what_this_is": "Subtitle ON SCREEN while a voice line plays. The numerical sync side was already proven in _staging/subtitle_win2.copy.log; this is the frame.",
+  "capture_routes_fired_same_tick": [
+    "Screenshot showui nosuffix filename=E:/GNight/Research/evidence/subtitle_ui_b_showui_1.png"
+  ],
+  "capture_routes_that_produced_a_file": {
+    "take_high_res_screenshot": true,
+    "Screenshot showui (console)": false,
+    "why_the_console_route_is_absent": "UGameViewportClient::Exec has exactly ONE caller in the whole engine source, AutomationCommon.cpp:1129, inside WITH_AUTOMATION_TESTS. IConsoleManager::ProcessUserConsoleInput does not know 'Screenshot', and UEngine::Exec (UnrealEngine.cpp:5518) has no SHOT/SCREENSHOT arm. So RequestScreenshot(bShowUI=true) is unreachable from a Python session, and the frame has to come from outside the engine's screenshot API."
+  },
+  "control_route": "AutomationLibrary.take_high_res_screenshot -> editor LEVEL viewport -> GetViewportScreenShot on the 3D render target. Engine source EditorViewportClient.cpp:7064, with bShowUI hardcoded false at UnrealClient.cpp:1806. Structurally cannot contain UMG.",
+  "fix_route": "console 'Screenshot showui' -> GameViewportClient.cpp:4301 RequestScreenshot(bShowUI=true) -> GameViewportClient.cpp:2413 FSlateApplication::TakeScreenshot(WindowRef) = full Slate composite.",
+  "line_id": null,
+  "all_shots": [
+    {
+      "text": "Тс-с-с...",
+      "subsystem": null
+    }
+  ],
+  "subtitle_fade_readable_from_python": false,
+  "why_fade_is_not_recorded": "UGNVoiceSubsystem is a UWorldSubsystem and this build exposes no Python path to one: probe() measured has.unreal.SubsystemBlueprintLibrary = False and unreal.World has no get_subsystem. A missing fade silently defaulted to 0.0 in an earlier run of this harness and gated out EVERY occurrence - a zero from an absent instrument, which is the same failure class as a zero from an exception.",
+  "subtitle_text": "Тс-с-с...",
+  "subtitle_fade_at_shot": null,
+  "is_playing_at_shot": null,
+  "subtitle_pump_source": "GNUIStatics.cpp:217 Voice->GetActiveSubtitle() - the SAME getter GNSubtitleWidget.cpp:130 reads, so text cannot disagree",
+  "opacity_source": "GNSubtitleWidget.cpp:173-174 SetRenderOpacity(GetSubtitleFade()); gate was fade>=0.90 read live",
+  "pie_mode_used": "simulate",
+  "distinct_subtitles_seen": [
+    "Тс-с-с..."
+  ],
+  "frames": [],
+  "pumps": 325,
+  "probe": {
+    "LevelEditorSubsystem.play_methods": [
+      "editor_play_simulate",
+      "editor_request_begin_play",
+      "editor_request_end_play",
+      "is_in_play_in_editor"
+    ],
+    "AutomationLibrary.screenshot_methods": [
+      "finish_loading_before_screenshot",
+      "get_default_screenshot_options_for_gameplay",
+      "get_default_screenshot_options_for_rendering",
+      "take_automation_screenshot",
+      "take_automation_screenshot_at_camera",
+      "take_automation_screenshot_of_ui",
+      "take_high_res_screenshot"
+    ],
+    "has.unreal.EditorLevelLibrary": true,
+    "has.unreal.SubsystemBlueprintLibrary": false,
+    "has.unreal.SystemLibrary": true,
+    "AutomationLibrary.has_take_automation_screenshot_of_ui": true
+  },
+  "note": "captured 1 occurrences"
+}
