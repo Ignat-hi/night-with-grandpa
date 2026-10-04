@@ -70,6 +70,7 @@
 #include "ChaosClothAsset/ClothComponent.h"
 #include "ChaosClothAsset/CollectionClothFacade.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/World.h"
 #include "GNClothCollectionAuthor.h"
 #include "HAL/IConsoleManager.h"
 #include "Materials/MaterialInterface.h"
@@ -429,13 +430,55 @@ bool FGNClothSuspensionFlagRoundTripsTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
+	// ⛔ GIVE IT THE REAL ASSET, because on a proxy-less component the gate bit is NOT
+	// observable and the assertion below cannot pass - which the pre-condition note above
+	// already said out loud. `ClothComponent.cpp:112` is
+	//     return bSuspendSimulation || !IsSimulationEnabled();
+	// and `ClothComponent.cpp:119` is
+	//     return bEnableSimulation && ClothSimulationProxy.IsValid() && ...
+	// A bare NewObject has no proxy, so IsSimulationEnabled() is false, so
+	// IsSimulationSuspended() is TRUE for both calls and `bSuspended == bResumed` always.
+	// That is not a flaky product and it is not a wrong assertion: it is a test asserting
+	// the opposite of the precondition printed eleven lines above it, which is the failure
+	// shape AGENTS.md 3 trap 8 names. The fix is not to weaken the assertion - the file's own
+	// rule at :89-93 forbids guarding the only real assertion behind the very condition it
+	// exists to catch - it is to make the precondition true.
+	//
+	// The asset is read off disk, so this is also the only assertion in the file that
+	// exercises the SHIPPED asset rather than a synthesised one: CA_GN_Cloak went from an
+	// empty 5,279-byte shell to 4,586 simulation vertices, and a component that cannot hold
+	// it is exactly the defect this lane exists to catch.
+	UChaosClothAsset* const ClothAsset =
+		LoadObject<UChaosClothAsset>(nullptr, TEXT("/Game/GN_Character/CA_GN_Cloak"));
+	Comp->SetAsset(ClothAsset);
+	if (UWorld* const World = GWorld)
+	{
+		// Registration is what creates the proxy (ClothComponent.cpp:135 GetCollections ->
+		// CreateClothSimulation); without it SetAsset stores a pointer and nothing reads it.
+		Comp->RegisterComponentWithWorld(World);
+	}
+
 	// Document the pre-condition rather than assert on it, because on a bare component with
 	// no asset the proxy is legitimately absent.
 	AddInfo(FString::Printf(
-		TEXT("pre : IsSimulationEnabled=%s IsSimulationSuspended=%s "
+		TEXT("pre : IsSimulationEnabled=%s IsSimulationSuspended=%s asset=%s "
 		     "(a proxy-less component reads suspended regardless of the flag)"),
 		Comp->IsSimulationEnabled() ? TEXT("true") : TEXT("false"),
-		Comp->IsSimulationSuspended() ? TEXT("true") : TEXT("false")));
+		Comp->IsSimulationSuspended() ? TEXT("true") : TEXT("false"),
+		ClothAsset != nullptr ? TEXT("CA_GN_Cloak") : TEXT("NONE")));
+	if (!Comp->IsSimulationEnabled())
+	{
+		// ⛔ FAIL LOUDLY RATHER THAN RUN A VACUOUS ROUND TRIP. Reporting "the gate bit is
+		// not observable" as a pass would make this test a green that asserts nothing, and
+		// the engine line above says exactly why it is unobservable - so a reader is told
+		// the precondition rather than handed a verdict about a bit that never moved.
+		AddError(TEXT("IsSimulationEnabled() is false even after SetAsset + "
+		              "RegisterComponentWithWorld, so IsSimulationSuspended() is stuck at true "
+		              "(ClothComponent.cpp:112 ORs it with !IsSimulationEnabled(), and :119 "
+		              "requires a valid ClothSimulationProxy). Suspend/Resume is not observable "
+		              "in this fixture -- this is a finding about the FIXTURE, not a pass."));
+		return false;
+	}
 
 	// The round trip that is safe to assert: the two setters are one-bit writes
 	// (ClothComponent.h:149 and :153) and must be observable as a change in the predicate,
