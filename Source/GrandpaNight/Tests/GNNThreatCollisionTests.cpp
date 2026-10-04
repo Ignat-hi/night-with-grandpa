@@ -129,6 +129,17 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "PhysicsEngine/PhysicsAsset.h"
+// The three types the collision-ENABLEMENT assertions need, none of which PhysicsAsset.h
+// pulls in on its own. All three verified present in this engine tree:
+//   BodyInstance.h:1274        FBodyInstance::GetCollisionEnabled(bool), ECollisionEnabled
+//   BodySetupEnums.h:39-40     EBodyCollisionResponse::BodyCollision_{Enabled,Disabled}
+//   AggregateGeom.h:23/:72     FKAggregateGeom, GetElementCount()
+// CollisionReponse and AggGeom are reached THROUGH USkeletalBodySetup:
+// UBodySetup : UBodySetupCore (BodySetup.h:148) and UBodySetup::AggGeom (BodySetup.h:159),
+// with UBodySetupCore::CollisionReponse at BodySetupCore.h:41.
+#include "PhysicsEngine/BodyInstance.h"
+#include "BodySetupEnums.h"
+#include "PhysicsEngine/AggregateGeom.h"
 // USkeletalBodySetup is only FORWARD declared by PhysicsAsset.h:21, and the gate reads
 // BodySetup->BoneName off every entry of UPhysicsAsset::SkeletalBodySetups.
 #include "PhysicsEngine/SkeletalBodySetup.h"
@@ -1002,11 +1013,97 @@ bool FGNNThreatMeshKeepsCollisionBodiesTest::RunTest(const FString& Parameters)
 	const UPhysicsAsset* const PhysicsAsset = Mesh->GetPhysicsAsset();
 	const int32 BodyCount = PhysicsAsset ? PhysicsAsset->SkeletalBodySetups.Num() : 0;
 
+	// ⛔ ADDED 2026-10-04: PRESENCE IS NOT ENABLEMENT.
+	//
+	// `BodyCount >= 1` is satisfied by a body that blocks nothing. The engine's own read of
+	// the per-body switch is BodyInstance.cpp:4789-4804:
+	//
+	//     if (USkeletalMeshComponent* SkelMeshComp = Cast<USkeletalMeshComponent>(InOwnerComp))
+	//     {
+	//       ...
+	//       else if (InSetup->CollisionReponse == EBodyCollisionResponse::BodyCollision_Disabled)
+	//       {
+	//         UseResponse.SetAllChannels(ECR_Ignore);
+	//         UseCollisionEnabled = ECollisionEnabled::PhysicsOnly;
+	//       }
+	//
+	// `InSetup->CollisionReponse` is `UBodySetupCore::CollisionReponse` (BodySetupCore.h:41,
+	// spelled without the 's' in the engine). A body carrying BodyCollision_Disabled therefore
+	// sets EVERY channel to ECR_Ignore and demotes itself to PhysicsOnly -- it stops blocking
+	// the player outright -- while remaining a present entry in SkeletalBodySetups whose BoneName
+	// resolves against the skeleton. Both of the assertions above pass. That is the shape of
+	// defect this project keeps meeting: a check that is satisfied by the presence of a thing
+	// rather than by the thing doing its job.
+	//
+	// A NOTE ON THE OLD SUSPICION, because it is worth not repeating. The flag
+	// `bDisableCollisionsByDefault` does exist, but it is NOT what used to be feared and it is
+	// not a property of a saved asset at all:
+	//   * it is a member of `FPhysAssetCreateParams` (PhysicsAssetUtils.h:113), a GENERATION-time
+	//     parameter, and it is DEFAULTED TRUE by the engine (PhysicsAssetUtils.h:56) -- so
+	//     "the generator sets it true" describes stock behaviour, not a choice made here;
+	//   * its only effect is PhysicsAssetUtils.cpp:124-130, `PhysAsset->DisableCollision(i,
+	//     BodyIndex)` for every body against the body just created, which fills
+	//     `UPhysicsAsset::CollisionDisableTable` (PhysicsAsset.h:261). That table is SELF-vs-SELF
+	//     -- adjacent bones of one asset not colliding with each other, which is the desired
+	//     default for a ragdoll. It does not and cannot disable the body's collision with the
+	//     world, which is what the antagonist's collision with the player comes from.
+	// It is still reported below, because a reader who has seen the flag mentioned deserves to
+	// see its real size and its real meaning rather than have it silently dropped.
+	//
+	// The flag that DOES gate world collision is `CollisionReponse`, and that is what this
+	// block asserts.
+	int32 BodiesWithCollision = 0;
+	int32 BodiesDisabled = 0;
+	TArray<FString> DisabledBoneNames;
+	TArray<FString> ShapelessBoneNames;
+	if (PhysicsAsset != nullptr)
+	{
+		for (const USkeletalBodySetup* const BodySetup : PhysicsAsset->SkeletalBodySetups)
+		{
+			if (BodySetup == nullptr)
+			{
+				continue;
+			}
+			const FString BoneNameStr = BodySetup->BoneName.ToString();
+			if (BodySetup->CollisionReponse == EBodyCollisionResponse::BodyCollision_Disabled)
+			{
+				++BodiesDisabled;
+				DisabledBoneNames.AddUnique(BoneNameStr);
+			}
+			else
+			{
+				++BodiesWithCollision;
+			}
+			// A body with no simple geometry generates no shapes, so it blocks nothing even
+			// with CollisionReponse enabled. AggGeom is BodySetup.h:159; GetElementCount() is
+			// AggregateGeom.h:72.
+			if (BodySetup->AggGeom.GetElementCount() <= 0)
+			{
+				ShapelessBoneNames.AddUnique(BoneNameStr);
+			}
+		}
+	}
+
 	AddInfo(FString::Printf(
 		TEXT("mesh=%s physics_asset=%s bodies=%d"),
 		*MeshAsset->GetName(),
 		PhysicsAsset ? *PhysicsAsset->GetName() : TEXT("<NONE>"),
 		BodyCount));
+	AddInfo(FString::Printf(
+		TEXT("collision_enablement: with_collision=%d disabled=%d shapeless=%d "
+		     "collision_disable_table=%d (self-vs-self, NOT world collision)"),
+		BodiesWithCollision, BodiesDisabled, ShapelessBoneNames.Num(),
+		PhysicsAsset ? PhysicsAsset->CollisionDisableTable.Num() : 0));
+	if (DisabledBoneNames.Num() > 0)
+	{
+		AddInfo(FString::Printf(TEXT("bodies with CollisionReponse=BodyCollision_Disabled: %s"),
+		                        *FString::Join(DisabledBoneNames, TEXT(","))));
+	}
+	if (ShapelessBoneNames.Num() > 0)
+	{
+		AddInfo(FString::Printf(TEXT("bodies with an EMPTY AggGeom: %s"),
+		                        *FString::Join(ShapelessBoneNames, TEXT(","))));
+	}
 
 	// THE ASSERTION. One body is the floor, not two: the design target is the two that
 	// GN_Grandpa_PhysicsAsset carries (pelvis, spine_03), but the claim that must hold for any
@@ -1016,8 +1113,76 @@ bool FGNNThreatMeshKeepsCollisionBodiesTest::RunTest(const FString& Parameters)
 			 "with no PhysicsAsset gives the antagonist no collision at all, and SetSkeletalMesh "
 			 "would have dropped it silently: ApplyEndoskeletonCollision writes a profile and a "
 			 "channel table and creates NO bodies"),
-		*MeshAsset->GetName(), BodyCount),
+*MeshAsset->GetName(), BodyCount),
 		BodyCount >= 1);
+
+	// ⛔ AND NOW THE ASSERTION THAT ACTUALLY MATTERS, RUNTIME-SIDE. Added 2026-10-04.
+	//
+	// This test is the one that HAS a live USkeletalMeshComponent, so it is the only place in
+	// the project that can read the enablement the physics scene itself uses rather than
+	// inferring it from the asset. `GetBodyInstance` is
+	// USkeletalMeshComponent::GetBodyInstance(FName, bool, int32), SkeletalMeshComponent.h:2017.
+	// `FBodyInstance::GetCollisionEnabled(bool)` is BodyInstance.h:1274.
+	//
+	// Three separate ways a body can be present, resolvable, non-zero in the count, and inert
+	// are asserted, because any one of them alone would leave the antagonist a ghost:
+	//   * no runtime FBodyInstance was ever created for it;
+	//   * CollisionReponse == BodyCollision_Disabled, which BodyInstance.cpp:4800-4804 turns
+	//     into SetAllChannels(ECR_Ignore) + ECollisionEnabled::PhysicsOnly;
+	//   * an empty AggGeom, which generates no shapes at all (BodySetup.h:159).
+	if (PhysicsAsset != nullptr)
+	{
+		int32 BodiesWithShapes = 0;
+		TArray<FString> NoInstance;
+		TArray<FString> NoCollisionAtRuntime;
+		for (const USkeletalBodySetup* const BodySetup : PhysicsAsset->SkeletalBodySetups)
+		{
+			if (BodySetup == nullptr)
+			{
+				continue;
+			}
+			const FString BoneNameStr = BodySetup->BoneName.ToString();
+			if (BodySetup->AggGeom.GetElementCount() > 0)
+			{
+				++BodiesWithShapes;
+			}
+			const FBodyInstance* const Body = Mesh->GetBodyInstance(BodySetup->BoneName);
+			if (Body == nullptr)
+			{
+				NoInstance.AddUnique(BoneNameStr);
+				continue;
+			}
+			if (Body->GetCollisionEnabled() == ECollisionEnabled::NoCollision)
+			{
+				NoCollisionAtRuntime.AddUnique(BoneNameStr);
+			}
+		}
+
+		const FString PhysName = PhysicsAsset->GetName();
+		AddInfo(FString::Printf(
+			TEXT("runtime: with_shapes=%d no_instance=%d no_collision=%d"),
+			BodiesWithShapes, NoInstance.Num(), NoCollisionAtRuntime.Num()));
+
+		TestEqual(FString::Printf(
+			TEXT("every body in %s instantiated a runtime FBodyInstance (missing %d: %s) -- a body "
+				 "with no instance is a body the physics scene never created"),
+			*PhysName, NoInstance.Num(), *FString::Join(NoInstance, TEXT(","))),
+			NoInstance.Num(), 0);
+
+		TestEqual(FString::Printf(
+			TEXT("no body in %s reports ECollisionEnabled::NoCollision at runtime (offending %d: "
+				 "%s). BodyInstance.cpp:4800-4804 turns CollisionReponse=BodyCollision_Disabled "
+				 "into SetAllChannels(ECR_Ignore) + PhysicsOnly, which is present-and-inert: the "
+				 "body count stays >= 1 and the antagonist stops blocking the player"),
+			*PhysName, NoCollisionAtRuntime.Num(), *FString::Join(NoCollisionAtRuntime, TEXT(","))),
+			NoCollisionAtRuntime.Num(), 0);
+
+		TestTrue(FString::Printf(
+			TEXT("%s has at least one body that actually carries collision geometry (%d of %d do) "
+				 "-- AggGeom is BodySetup.h:159 and an empty one generates no shapes"),
+			*PhysName, BodiesWithShapes, BodyCount),
+			BodiesWithShapes >= 1);
+	}
 
 	// And the bodies must be real: a PhysicsAsset whose body bones are absent from this mesh's
 	// skeleton creates nothing at runtime while reporting a non-zero count here. The skeleton is
@@ -1103,11 +1268,72 @@ bool FGNNThreatGrandpaMeshesCarryPhysicsTest::RunTest(const FString& Parameters)
 		const UPhysicsAsset* const PhysicsAsset = Mesh->GetPhysicsAsset();
 		const int32 BodyCount = PhysicsAsset ? PhysicsAsset->SkeletalBodySetups.Num() : 0;
 
+		// ⛔ ADDED 2026-10-04: PRESENCE IS NOT ENABLEMENT, same hole as the sibling gate.
+		//
+		// This test is deliberately WORLD-FREE (see the block comment above), so it cannot read
+		// `FBodyInstance::GetCollisionEnabled` the way MeshKeepsCollisionBodies does -- there is
+		// no instantiated component here, by design. What it CAN read is the AUTHORED state,
+		// and that is where the defect lives: `UBodySetupCore::CollisionReponse`
+		// (BodySetupCore.h:41) is what BodyInstance.cpp:4796/:4800 branch on when the physics
+		// state is built, so a body authored BodyCollision_Disabled is inert from the moment it
+		// is created, in this world or any other. Asserted here so the world-free gate is not
+		// satisfiable by an asset that blocks nothing.
+		//
+		// `CollisionDisableTable` is reported, NOT asserted, and the reason matters:
+		// `bDisableCollisionsByDefault` defaults to true in FPhysAssetCreateParams
+		// (PhysicsAssetUtils.h:56) and fills that table via DisableCollision (PhysicsAssetUtils.cpp
+		// :124-130), which is SELF-vs-SELF -- adjacent bones of this asset not colliding with
+		// each other. That is correct ragdoll behaviour and must not fail a gate.
+		int32 BodiesWithCollision = 0;
+		int32 BodiesWithShapes = 0;
+		int32 BodiesDisabled = 0;
+		TArray<FString> DisabledBoneNames;
+		TArray<FString> ShapelessBoneNames;
+		if (PhysicsAsset != nullptr)
+		{
+			for (const USkeletalBodySetup* const BodySetup : PhysicsAsset->SkeletalBodySetups)
+			{
+				if (BodySetup == nullptr)
+				{
+					continue;
+				}
+				const FString BoneNameStr = BodySetup->BoneName.ToString();
+				if (BodySetup->CollisionReponse == EBodyCollisionResponse::BodyCollision_Disabled)
+				{
+					++BodiesDisabled;
+					DisabledBoneNames.AddUnique(BoneNameStr);
+				}
+				else
+				{
+					++BodiesWithCollision;
+				}
+				if (BodySetup->AggGeom.GetElementCount() > 0)
+				{
+					++BodiesWithShapes;
+				}
+				else
+				{
+					ShapelessBoneNames.AddUnique(BoneNameStr);
+				}
+			}
+		}
+
 		AddInfo(FString::Printf(TEXT("%s: physics_asset=%s bodies=%d skeleton=%s"),
 			*Mesh->GetName(),
 			PhysicsAsset ? *PhysicsAsset->GetName() : TEXT("NONE"),
 			BodyCount,
 			Mesh->GetSkeleton() ? *Mesh->GetSkeleton()->GetName() : TEXT("none")));
+		AddInfo(FString::Printf(
+			TEXT("%s: collision_enablement with_collision=%d disabled=%d with_shapes=%d "
+			     "shapeless=%d collision_disable_table=%d (self-vs-self, NOT world collision)"),
+			*Mesh->GetName(), BodiesWithCollision, BodiesDisabled, BodiesWithShapes,
+			ShapelessBoneNames.Num(),
+			PhysicsAsset ? PhysicsAsset->CollisionDisableTable.Num() : 0));
+		if (DisabledBoneNames.Num() > 0)
+		{
+			AddInfo(FString::Printf(TEXT("%s: bodies authored CollisionReponse=BodyCollision_Disabled: %s"),
+			                        *Mesh->GetName(), *FString::Join(DisabledBoneNames, TEXT(","))));
+		}
 
 		// Bound to a named FString first: *Mesh->GetName() dereferences a TEMPORARY, and UE's
 		// format checker (FormatStringSanErrors.inl X(SNeedsDereferencedWideString)) rejects
@@ -1121,7 +1347,31 @@ bool FGNNThreatGrandpaMeshesCarryPhysicsTest::RunTest(const FString& Parameters)
 				 "failing test, because ApplyEndoskeletonCollision writes a collision profile and "
 				 "a channel table and creates no bodies at all"),
 			*MeshName, BodyCount),
-			BodyCount >= 1);
+BodyCount >= 1);
+
+		// ⛔ AND THE ENABLEMENT HALF, authored-state side. Same date and same reason as the
+		// sibling gate: `BodyCount >= 1` is compatible with an antagonist that blocks nothing.
+		// This test is WORLD-FREE by design (see the block comment above), so there is no
+		// instantiated component here and `FBodyInstance::GetCollisionEnabled` cannot be read.
+		// What CAN be read is the authored state, and that is where the defect lives:
+		// `UBodySetupCore::CollisionReponse` (BodySetupCore.h:41) is what
+		// BodyInstance.cpp:4796/:4800 branch on when the physics state is built, so a body
+		// authored BodyCollision_Disabled is inert from the moment it is created.
+		TestTrue(FString::Printf(
+			TEXT("%s: at least one body is authored with collision ENABLED (%d of %d). "
+			     "BodyInstance.cpp:4800-4804 maps CollisionReponse=BodyCollision_Disabled to "
+			     "SetAllChannels(ECR_Ignore) + PhysicsOnly, so a fully-disabled asset satisfies "
+			     "BodyCount >= 1 and stops colliding with the player. Offending bones: %s"),
+			*MeshName, BodiesWithCollision, BodyCount,
+			*FString::Join(DisabledBoneNames, TEXT(","))),
+			BodiesWithCollision >= 1);
+
+		TestTrue(FString::Printf(
+			TEXT("%s: at least one body carries collision geometry (%d of %d have a non-empty "
+			     "AggGeom, BodySetup.h:159); a body with no shapes generates none. Shapeless: %s"),
+			*MeshName, BodiesWithShapes, BodyCount,
+			*FString::Join(ShapelessBoneNames, TEXT(","))),
+			BodiesWithShapes >= 1);
 
 		// The bodies must name bones this mesh actually has, or they exist on paper only.
 		const USkeleton* const Skeleton = Mesh->GetSkeleton();
