@@ -322,6 +322,28 @@ enum contains **no height speaker at all**. Twelve channels cannot be represente
 because there is nothing to represent them in. Not "hard", not "needs a plugin" — the enum has
 eight members. See [`audio-and-music.md`](audio-and-music.md) §1.
 
+> ✅ **RE-CONFIRMED 10-01, and a near-miss next to it is now named.** The speaker ceiling stands
+> and is re-derived in this file's own config comment at `DefaultEngine.ini:612-613`.
+>
+> ⛔ **But `Config\DefaultEngine.ini:618-620` says something subtly wrong, and the wrongness is
+> load-bearing.** It reads: *"MaxChannels=96 was aspirational and unroutable. **8 is the real
+> ceiling and is also what `SPEAKER_Count` gives us, so the two now agree instead of lying.**"*
+> followed by `+QualityLevels=(DisplayName="GN 48kHz 7.1",MaxChannels=8)`.
+>
+> **They agree numerically and mean different things.** `AudioMaxChannels` /
+> `FAudioPlatformSettings::MaxChannels` is a **concurrent voice limit** — how many sounds may be
+> live at once — **not a speaker-layout count.** The layout ceiling is `SPEAKER_Count = 8`
+> (`AudioSpeakers.h:5-16`), and the two are unrelated quantities that happen to share a number.
+> The value at `:26` is `AudioMaxChannels=32`; the value at `:620` is `MaxChannels=8` **inside a
+> `QualityLevels` entry** (`FAudioQualitySettings`, `AudioSettings.h:89-90`).
+>
+> **So "fix `AudioMaxChannels=8`" is a misunderstanding and must not be applied.**
+> `Research\web_verify_wave_2026-09-30.md:38`, `:40`, `:156` (3 independent sources).
+> `Config/**` is not this file's to edit — **reported, not changed.**
+>
+> **Lesson:** two settings that hold the same number are not the same setting, and a comment
+> asserting that they "agree" can make a coincidence load-bearing for a year. See §24.
+
 ## 15. 🔊 "Audio assets are in the project and simply not imported"
 
 ~~"49 SFX and 4 masters are in the project, waiting to be imported."~~
@@ -481,6 +503,16 @@ mixing a voice cap with a device channel count. `WindowsTargetSettings.h:96-99`,
 `AudioMixerTypes.h:73`. **32 stays. No action.**
 `Research/AudioMaxChannels_SETTLED.md`.
 
+> ✅ **RE-CONFIRMED 10-01 with a sharper statement, because "no action" was right for the wrong
+> reason and that is how the next person gets it wrong.** `AudioMaxChannels=32` at
+> `DefaultEngine.ini:26` is a **concurrent voice limit**. The speaker-layout ceiling is
+> `SPEAKER_Count = 8` (`AudioSpeakers.h:5-16`) and is **not adjustable by this setting at all** —
+> it is an enum size. `Research\web_verify_wave_2026-09-30.md:38`, `:40`, `:156`.
+>
+> **"32 stays" because nobody should have been touching it, not because 32 is the right channel
+> count.** There is no channel count in `AudioMaxChannels` to be right about. See §14 for the
+> near-miss sitting in the config's own comment.
+
 ## 25. 🎬 "Sequencer cannot author an event key with a payload — engine limitation"
 
 ~~"**None exist.** Sequencer cannot author an event key with a payload — engine limitation."~~
@@ -527,6 +559,22 @@ the path. The animation plays.**
 | an anim delegate is missing `BlueprintAssignable` | **`GNThreat.h` has no anim delegate.** Zero `DECLARE_DYNAMIC_*` in the class; the module's only dynamic multicast delegate is voice, `GNVoiceSubsystem.h:79` |
 | a BP event node must be bound | the handover is **`BlueprintImplementableEvent`** — `GNThreat.h:246-253` — invoked **unguarded** at `GNThreat.cpp:501,463,492`, so an unimplemented one is a legal no-op |
 | `animToPlay=None` means the animation is broken | **a FALSE NEGATIVE.** It reads `AnimationData.AnimToPlay`, which `PlayAnimation` never writes in 5.8 |
+
+> ✅ **CONFIRMED AND EXTENDED 2026-10-01 — this entry's conclusion is right and its evidence is
+> thin. `known-false-claims.md` §42 replaces the single log line with a 360-second PIE
+> measurement: 24 831 `threat anim play` lines, **24 831 `mode=1`, zero `mode=2`, zero
+> `live='None'`** (`_staging\H_runH_allgn.log`, L3302 → L28264). `PlayAnim` is C++-only
+> (`GNThreat.h:226`, call sites `GNThreat.cpp:1151`/`:1426`) and there is no anim
+> `BlueprintAssignable` to add — so the delegate hypothesis is **moot, not merely refuted**.
+>
+> 🔴 **And §42 names the defect that was hiding behind this one: the anim thrashes Idle↔Walk at
+> 68.97 switches/second** (24 829 switches over 360 s). The hysteresis at
+> `GNThreat.cpp:1401-1427` is not holding. **That is now the project's only known animation
+> defect** — and nobody found it while looking for `animToPlay=None`.
+>
+> ⛔ **The citation at `:531` is a rotating-log citation and this file's own standing rule 14
+> applies to it.** It was still resolvable on 10-01; the §42 measurement is preferred because it
+> is a PIE run rather than a 29.09 session.
 
 **It demonstrably plays** — `Saved\Logs\NightWithGrandpa_2-backup-2026.09.28-11.10.03.log:3304`:
 
@@ -834,6 +882,41 @@ because they are pinned to a commit.
 **`_archive_xttsv2_cpml_20260928\`**. The pack was swapped to VoxCPM2 and the CPML output was
 archived, not deleted. **Answer the licence question from that archive.**
 
+> ✅ **RE-VERIFIED 10-01: the verdict is right, the split is 43 + 1, and there is a live landmine
+> that will put the defect back.** `AUDIO_SOURCES.md:35` carries the measured split —
+> **43 VoxCPM2 + 1 procedural, Apache-2.0**, 0 unmatched, 0 ambiguous, live-vs-archived **0/44**,
+> 48 000 Hz on all 44. `AUDIO_SOURCES.md:17-24` states the same in prose. Nothing here needs
+> changing except the emphasis below.
+>
+> 🔴 **The file is machine-generated and the generator was caught hardcoding the CPML text.**
+> `E:\GNight\.tools\audio\build_audio_sources.py` was **304 lines** and hardcoded the retracted
+> licence at **`:95`**, **`:97-100`** (*"Coqui XTTS-v2 … Coqui Public Model License (CPML) …
+> CPML is NON-COMMERCIAL"*), **`:215`** (*`44 x voice WAV | CPML, non-commercial`*), **`:221`**,
+> **`:247`**, **`:268`**. I read all six lines myself at ~12:5x on 01-10 and **every one of the
+> five line numbers `AUDIO_SOURCES.md:49-54` claimed was correct.**
+>
+> ✅✅ **SUPERSEDED THE SAME SESSION, ~13:06 — the generator is fixed, and the fix is better than
+> the defect was.** Measured after: **383 lines**, with `_VOXCPM2_LICENCE` at `:101-111` citing the
+> HF model card's `license: apache-2.0` **and an HF revision hash**
+> (`32279effe8c19989596f05d353d1447f51d9e915`) as chain of custody; `_VOICE_PROV` at `:112-118`
+> asserting *"**There is NO Coqui model and NO CPML anywhere on the playback path**"*; the archived
+> pack reclassified `SUPERSEDED, does not ship` at `:256` and `:307-309`; and `--check` /
+> `--force` plus a `REFUSING to overwrite` guard at `:176-178`, `:362`, `:371`, so the silent
+> overwrite that could have destroyed the hand-authored rows **no longer exists**.
+>
+> ⚠ **The residual risk is the lossy half, not the licence half.** The generator emits **fewer**
+> lines than the file (the 51-row skeleton from `audio_audit.json`, without the corrections, the
+> audibility section or the addendum), so **`--force` deletes hand-authored documentation while
+> writing *correct* licence text** — which is the easiest kind of data loss to mistake for a
+> successful regeneration. Flagged in `AUDIO_SOURCES.md` next to the re-run instructions.
+> **A second owner is warranted for that, not for the licence.**
+>
+> **Lesson, and it is a coordination failure wearing a documentation costume:** an owning lane
+> correctly held `.tools\audio\build_audio_sources.py` and **also wrote `AUDIO_SOURCES.md`, which
+> this lane owns.** Two lanes held one file for twenty minutes and neither knew. Nothing was lost,
+> because a failed `oldString` match forced a re-read before writing — **and a failed match is
+> information, not an obstacle.** See `Research\truth_pass_2026-10-01.md` §10.1.
+
 ## 33. ⛔ "68 of 68 tests pass" read as "the suite is green" — 30.09
 
 ~~"`_staging\testrun_pc.log`: **68 `Result={Success}`, 0 fail. The automation suite is green."~~
@@ -863,6 +946,14 @@ was invisible because the log never prints the tests it did *not* select. **Any 
 that comes from a log line is a count of tests that were found** — the denominator has to come
 from the source, and the two must be compared deliberately or they will never meet.
 
+> ⛔ **SUPERSEDED 10-01 by §46 — and the fix held, which is the point.** The corrected command
+> `Automation RunTests GrandpaNight+NightWithGrandpa` (the `+` is load-bearing) has been in use
+> since 30.09 16:00 and it did select both roots. The current measurement is **`Found 161`, 156
+> Success, 5 Fail** — the 16 formerly-dead tests execute, and **the suite is no longer green**,
+> because five characterisation tests are red on purpose. **This entry's lesson generalised
+> exactly as written and then stopped being the headline:** the prefix trap is closed; what is
+> open is that 5 real defects are shipping red.
+
 ## 34. ⛔ "There are no cutscenes" / "there are cutscenes with bindings=1" — 30.09
 
 ~~"**None exist.** There is not a single level-sequence, camera or director actor in `Content` —
@@ -889,6 +980,15 @@ and distinguishes nothing. The real sequences are named after the three *phases*
 the wrong type, and separately by a count (`of 72 .uasset`) taken when the directory held a
 seventh of its current contents. **Match on type and path, never on name alone.**
 
+> ⛔ **AND THE WHOLE QUESTION IS MOOT, 10-01 — see §44.** The three sequences exist; **the system
+> that would play them does not.** `PlayCutscene` has **zero callers**, `AGNShotDirectorActor` is
+> **never spawned** (only `TActorIterator`'d at `GrandpaNightGameMode.cpp:1819-1821`), and
+> `GNCutsceneReceiver.cpp:789` states the payload is INERT until a Director Blueprint binds an
+> Event Endpoint. **`bindings=1` and `binding_count 0` are both still on the record and neither is
+> withdrawn** — standing rule 16 is about not resolving contradictions, and this is not a
+> resolution. It is a demotion: **the contradiction stopped being load-bearing.** A camera cut is
+> not a cutscene, and settling the binding count would not make one play.
+
 ## 35. ⛔ "L_TowerNight and L_HomeDawn do not exist" — 30.09
 
 ~~"`L_TowerNight` and `L_HomeDawn` **do not exist as `.umap` at all.**"~~ (and the 27.09 sizes
@@ -903,6 +1003,28 @@ tagging them `UNVERIFIED`. A number you admit you did not measure is not a numbe
 both still lack the enclosing shell their specs require. "The map exists" and "the map is
 playable" are two claims and this file used to conflate them in both directions.
 
+> ⛔ **BOTH HALVES OF THAT PARAGRAPH ARE NOW WRONG, 10-01. Superseded by §39 and §40.**
+>
+> **Every size in the line above is stale.** Measured from disk 2026-10-01:
+> `L_ParkNight` **666 675 B**, `L_FactoryNight` **445 803 B**, `L_TowerNight` **219 482 B**,
+> `L_HomeDawn` **195 999 B**. Only Home is close to the old figure, and Home is the one that
+> changed least — **the park nearly tripled, and nobody noticed.** That is standing rule 20 in
+> its purest form: a value that never moved cited at a line that moved, except here the value
+> moved too and the document did not.
+>
+> **"Tower and Home bake no navmesh at all" is refuted for Home**: 418/441 grid points project,
+> with a 441/441 park control licensing the instrument (§40). For **Tower the claim is still
+> `UNVERIFIED` in both directions** — the tower lane's own report measures the *bake band*
+> (`z 280..2210`) disagreeing with the *ground floor* (`z 0`) and says in terms that its flood
+> is *"a geometric upper bound on the navmesh, not the navmesh"*. **The accurate Tower statement
+> is: the recorded bake band and the ground floor disagree, and the live bake is unmeasured.**
+> Do not replace one unverified claim with another.
+>
+> **"Both still lack the enclosing shell" survives for Tower.** For Home the gameplay lane
+> measured **0 spine-shaped assets** in `Content/Art/Home` and found the orphan markers
+> `TP_Stairwell` and `Zone_Corridor` — *the names outlived the geometry*, which is a missing
+> mesh, not a wrong shell claim. `gameplay_home_2026-09-30.md` §1b.
+
 ## 36. ⛔ "Full LTO" — 30.09
 
 ~~"MSVC … `/Ox /Ot /GL` compile + `/LTCG` link, **full LTO** (`bAllowLTCG = true` in both
@@ -914,6 +1036,55 @@ consumes **22 prebuilt engine import libraries** — prebuilt third-party code i
 **"LTO enabled for project code" is defensible. "Full LTO" is not, and the bare phrase is the
 kind that survives three hops into a summary and hardens into a fact.** Same shape as the
 "in principle / not proven" caution already recorded for the build in `README.md`.
+
+> ✅ **RE-VERIFIED 10-01 and still `UNPROVEN`. Not re-litigated, re-checked.** `_staging\b20.log`
+> — `Result: Succeeded`, 0 errors, 01-10 06:14:59. The same three facts hold: `/GL` and `/LTCG`
+> are in the response files, **no log line shows LTCG running**, and the Shipping link consumes
+> **22 prebuilt engine import libraries**. ⛔ **A successful build is not evidence that the link
+> mode did anything**, and the build log that says `Result: Succeeded` is the log a reader will
+> quote.
+
+### ⛔ 36a. "`UNPROVEN`" was itself wrong — the claim is REFUTED, and the 22 belongs to another link — 10-04
+
+**`UNPROVEN` is not the right verdict, and it was reached by reading the wrong file.** All three
+"facts" above were read out of a *build log*, and a link **response file** answers all three
+directly. Measured this session on
+`Intermediate\Build\Win64\x64\GrandpaNight\Shipping\GrandpaNight-Win64-Shipping.exe.rsp`
+(**1 378 lines**, counted with `[System.IO.File]::ReadAllLines`):
+
+| Claim | Verdict | Measured |
+|---|---|---|
+| "`/GL` and `/LTCG` are in the response files" | ✅ **CONFIRMED** | link rsp **`:15`** is exactly `/LTCG`; the Shipping *compile* rsp `Shipping\Core\SharedPCH.Core.Cpp20.h.obj.rsp` carries `/Ox`, `/Ot`, `/GL`, `/GF`, `/Oi`, `/Ob2` |
+| "`/O2`" | ✅ **CONFIRMED ABSENT** | `/O2` occurs **0** times in the link rsp and **0** times in the compile rsp. The optimisation level is `/Ox /Ot`. **Do not read "whole-program optimised" as `/O2`** — it is not, and never was |
+| "the Shipping link consumes **22 prebuilt engine import libraries**" | ⛔ **RETIRED — WRONG LINK** | the Shipping link consumes **123** `.lib` entries, of which **ZERO** are engine modules. `_staging\b20.log`, the file this claim was read from, is **31 lines long** and is an **Editor**-target build; the 22 belongs to the **Editor** link's `UnrealEditor-*.lib` set. ⛔ **`b20.log` cannot measure the Shipping link at all** — it is the wrong log for the claim, which is exactly why it read clean and said nothing |
+| "**full** LTO" | ⛔ **REFUTED** | the link consumes **1 162** `.obj` (not 1 161), and `/GL`-status lives **inside** each object, never in the response file. **The "35 LTCG / 1 126 non-LTCG" split is `UNVERIFIED` in this lane.** What *is* established: engine code arrives as those 1 162 `.obj` and **0** engine-module import libraries, so **LTO does not cross the engine boundary at all** |
+
+**Zero engine modules, with the instrument proven on a positive control.** The engine-module sweep
+(basename matching `^(UnrealEditor|UnrealGame|Engine|Core|CoreUObject|EngineSettings)` over all
+123 libs) returns **0** — and the same sweep returns **56** non-`ThirdParty/` libs, including four
+*engine SDK* libraries (`Runtime/OodleDataCompression/…/oo2core_win64.lib`,
+`Runtime/UEJpegComp/Lib/uejpeg_w64.lib`, `Runtime/RadAudioCodec/SDK/Lib/radaudio_decoder_win64.lib`,
+`Runtime/BinkAudioDecoder/SDK/BinkAudio/Lib/binka_ue_decode_win64_static.lib`) plus 24 Windows SDK
+libs. **The sweep finds engine-SDK libraries and misses only engine *modules* — which is the claim.**
+
+**The honest replacement sentence, and it is shorter than the one it replaces:** *the project module
+is whole-program optimised (`/GL` + `/LTCG`); LTO does not cross the engine boundary, because the
+engine is linked as 1 162 objects and zero engine-module import libraries.* **"Full LTO" must not
+be quoted again, and neither may "`/O2`".**
+
+**Two of my own measurements were wrong before they were right, and both are this file's standing
+rules happening to me.** (1) A bare `/GL` substring search over the link rsp returned **5** "hits"
+— **all five false positives inside paths** (`GLTFExporter`, `GlobalConfigurationData`,
+`GLTFCore`). An unanchored flag search over a response file counts filenames. (2) The build log the
+original claim cites is 31 lines and measures a different target. **Both errors are §29 and §30: the
+instrument answered a question nobody asked it.**
+
+**Gaps, stated rather than filled.** The **35 / 1 126 LTCG split is `UNVERIFIED` here** — no object
+carries a readable LTCG attribute without a linker-aware tool, and the **Editor** link's response
+file **does not exist on this machine** (`*.exe.rsp` under `Intermediate\Build\Win64` returns the
+Shipping file and nothing else), so the **22** cannot be re-derived here either. ⛔ **Quote 1 162,
+123, 0 and `/Ox /Ot`; leave the split open rather than replacing one unverified number with
+another.**
 
 ## 37. ⛔ "GN_Cloth is a cloth asset" / "the cloak is pinned 26.7%" — 30.09
 
@@ -952,6 +1123,936 @@ and title text clipped at the left viewport edge. **The procedure is now `AGENTS
 screen.* Both must exist before a UI feature is called done. The 63 assertions were correct and
 the screen was still broken — that combination is not a contradiction, it is two different
 questions.
+
+## 39. ⛔ "`L_ParkNight` has a PlayerStart" / "a full night completed, so the level is playable" — 10-01
+
+~~"PIE ran and a full six-hour night completed to `OnNightSurvived` — `night_hours=6.006
+elapsed_s=360.330 event=OnNightSurvived`." The park is playable.
+(`NightWithGrandpa.log:3601`.)~~
+
+**→ The receipt is a night with NO PAWN. `AGENTS.md` §4 and §12 of this file both carried it as
+verified gameplay evidence; it is a clock test.**
+
+`_staging\H_runG_allgn.log` (mtime 2026-10-01 07:07:21), on `L_ParkNight`:
+
+```
+LogGameMode: FindPlayerStart: PATHS NOT DEFINED or NO PLAYERSTART with positive rating
+LogGameMode: Warning: SpawnDefaultPawnAtTransform: Couldn't spawn Pawn of type GNCharacter
+              at Rotation: Pitch 0.000000 Yaw 0.000000 Roll -0.000000
+[GNLog] chase end beat=CHASE_1_YardSprint outcome=Captured elapsed=0.33s of 20.0s
+         player=(0,0,0) … contact=0cm threatState=Wander stamina=0.00/6.00
+[GNLog] chase end beat=CHASE_2_TowerClimb outcome=Captured elapsed=0.33s of 26.0s
+         player=(0,0,0) … contact=0cm threatState=Wander stamina=0.00/6.00
+```
+
+Same shape in `_staging\H_runK_allgn.log` at `elapsed=0.04s`. `player=(0,0,0)` is the world
+origin; `contact=0cm` with `outcome=Captured` is **a capture of nothing** — the lose-gate fired
+on zero distance because there was no distance. **The night still won**, because the win
+resolves on `CurrentGameHour >= 6.0f` (`GrandpaNightGameMode.cpp:950-961`) and a world with no
+pawn satisfies that perfectly.
+
+**Fixed, with a receipt tight enough to be a coordinate match:**
+`_staging\levelL_verify.json` gives `L_ParkNight` two starts, the new one
+**`PlayerStart_1` at (−2500, 4400, 124)**. `_staging\H_runH_allgn.log` (mtime 07:22:07) then
+logs `player=(-2500,4400,100)` on both beats — the authored x/y with a 24 cm capsule offset —
+with `FindPlayerStart` and `Couldn't spawn Pawn` **both absent** from that run's line set, and
+`contact=1201cm`, `outcome=Timeout`. `_staging\H_runI_allgn.log` is a third receipt
+(`player=(-1717,1983,101)`, both beats `Timeout`).
+
+**Lesson:** *a receipt was accepted because the line it sat on said the right word.* Nobody
+asked what the world contained. **A win condition that reads a clock is satisfied by an empty
+world**, so "the night completed" is a claim about the timer until a pawn is in it.
+
+## 40. ⛔ "`L_HomeDawn` has no floor" / "its meshes carry no collision data" — 10-01
+
+~~"`tested=1681 histogram={"no-floor": 1681} accepted=0 surfaces=0` — **NO POINT PASSED - nothing
+placed. Home's meshes present no upward-facing walkable surface in the probed area.**"~~
+(`_staging\levelL_home_report.json`.) Escalated to a root cause in
+`_staging\commit_msg_three_levels.txt:40-54`: *"17 of its 19 meshes DECLARE BlockAll … the
+components are configured but the static meshes carry no collision data … That is ONE root
+cause explaining TWO symptoms: why Home's navmesh never bakes and why its PlayerStart is
+rejected … Home cannot be made playable by a PlayerStart alone."*
+
+**→ RETRACTED 10-01. Home has a walkable navmesh. Three rounds of work were aimed at a floor
+that was there.**
+
+**The cause is the instrument's own default, quoted from the engine's docstring** by
+`_staging\homecol_final2.json:5`:
+
+```
+X.project_point_to_navigation(world_context_object, point, nav_data, filter_class,
+                              query_extent=[0.000000, 0.000000, 0.000000]) -> Vector or None
+```
+
+**`query_extent` defaults to `(0,0,0)`, and a zero extent matches nothing.** Every `no-floor`
+caller passed the default, so the function returned `None` 1 681 times in a row and each `None`
+was re-read as a fact about geometry.
+
+**The correction, licensed by a control** (`_staging\homecol_final4.json:10`):
+
+```
+HOME 21x21@400 tested=441 on_mesh=418 adjacency=0/792 ISLANDS=418 sizes=[1,1,1,1,1,1] z=[0.0..260.0]
+```
+
+with the park control at **441/441** — the instrument is sound. And the independent argument,
+which needs no instrument at all: **Recast can only generate from collision geometry, so 418
+projecting points is itself proof the `SM_Home_*` meshes carry collision.** A third
+confirmation in `_staging\homecol_pie.json`: `"navmesh floor under the start (700,400):
+[700.0, 400.0, 0.0]"`, and the authored `PlayerStart_0` **projects at z=0.0**.
+
+⚠ **`adjacency=0/792` and `ISLANDS=418` in that same line are artefacts, and the lane said so**
+(`homecol_close.py:34-36`): 418 islands is what a broken pathfinder produces when every query
+fails. **A true island count for `L_HomeDawn` is `UNVERIFIED`.** 418/441 on-mesh is sound; the
+island structure is not measured.
+
+**Lesson, and it is a class not an anecdote — see §41:** *a default-valued instrument parameter,
+read as a property of the world.* The value never moved; the caller's argument list did.
+
+## 41. ⛔ Four instruments that lie — measured, 10-01
+
+| Tool | Reading | Reality | Receipt |
+|---|---|---|---|
+| `line_trace_single` | `no-floor`, `impact_normal.z` unverifiable | **0/5 hits in the PARK**, whose navmesh is measured 441/441 and whose floor is at z=20. **Broken.** | `_staging\homecol_truth.json` — *"Every no-floor reading in this session is void."* |
+| `find_path_to_location_synchronously` | `ISLANDS=418`; adjacency 0/840 | **0 of 840 grid-adjacent pairs link in the PARK**, where the documented value is 840/840. **Broken.** | `homecol_close.py:31-36` |
+| `get_simple_collision_count` / `get_convex_collision_count` | "19 meshes have `simple=0`, therefore no collision" | **They contradict each other on all 19, and the negative control came back non-empty:** a mesh built deliberately as `REAL_no_collision` reports **`convex=1`**. **Neither is evidence.** | `_staging\homecol_apply.json` (`simple==0: 19`, all `convex=1`); `_staging\homecol_probe3.json` M4 |
+| `get_can_ever_affect_navigation` | (called as a capability check) | **Does not exist in 5.8 Python.** All 19 Home meshes: `'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'`. | `_staging\levelL_home_diag.json`; called at `levelL_home_diag.py:91` |
+
+Plus one that fails the **other** way, and is therefore more dangerous:
+
+> **`find_actors(name=…)` filters on LABEL, not actor name.** `_staging\commit_msg_three_levels.txt:59-63`:
+> *"It returned 'PlayerStart count0' for Tower - a level that demonstrably has two. **Trusting it
+> would have 'confirmed' a missing PlayerStart on a level that has one**, and led to a redundant
+> or misplaced placement. I caught it only because an empty-name census contradicted it."*
+
+**Lesson:** a broken trace fails toward *"the world is fine"*; a label-filtered census fails
+toward *"the level is missing something"*, **and the fix for that is a level edit.** The
+instruments that point at your own work are the ones to distrust hardest.
+
+## 42. ⛔ "`animToPlay=None, mode=AnimationBlueprint`" — the defect does not exist — 10-01
+
+~~The animation is broken because the mesh is left in `AnimationBlueprint` mode with
+`animToPlay=None`.~~ **→ NO SUCH CONDITION OCCURS. And the delegate hypothesis is moot, because
+there is nothing to bind.**
+
+`E:\GNight\_staging\H_runH_allgn.log` (4 638 187 B, 28 278 lines) is a **PIE** run on
+`L_ParkNight` — its own log carries `LogPlayLevel: PIE: Created PIE world by copying editor
+world from /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight to
+/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight`. Counted from that file's own lines:
+
+| Measure | Value |
+|---|---:|
+| `[GNLog] threat anim play` lines | **24 831** (L3302 → L28264) |
+| … `GN_Idle` / `GN_Walk` | 12 416 / 12 415 |
+| … **`mode=1`** | **24 831** |
+| … **`mode=2`** | **0** |
+| … **`live='None'`** | **0** |
+| window | **360 s** — the whole night |
+
+`mode=1` is `AnimationSingleNode`, set at `GNThreat.cpp:1190`; `live=` is read off the
+single-node instance at `GNThreat.cpp:1204` and printed at `:1206-1211`. L3302 verbatim:
+`threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'`.
+Three further PIE runs agree (`H_runI` 12 932 / `H_runK` 3 748 / `H_runL` 492, all `mode=1`,
+all 0 `live='None'`).
+
+⛔ **A caveat that must travel with the number.** In the *automation* run
+`_staging\testrun_wave_full.log` the same line prints `mode=1 live='None'` 5 times out of 5.
+That is a headless test world with no mesh resolved. **A receipt is only as good as the world it
+came from** — the same lesson as §39 in a different hat.
+
+**The delegate hypothesis is moot, and here is why, re-derived this session:** `PlayAnim` is a
+plain C++ method, `GNThreat.h:226`, **not** a `UFUNCTION`; its only two call sites are C++
+(`GNThreat.cpp:1151`, `:1426`); `GNThreat.h:205-207` says in its own words *"There is also no
+`BlueprintAssignable` delegate on … the handover is a `BlueprintImplementableEvent` call-out,
+not a binding"*; and the header lists the absence at `GNThreat.h:200` (*"absent: `PlayAnim`,
+`PlayAnimForState`, and the category `Grandpa|Anim`"*). The only
+`BlueprintImplementableEvent`s on the class are State/Attack/Retreat (`GNThreat.h:276`/`:279`/
+`:282`) — **none is anim.**
+
+### 🔴 THE DEFECT THAT REPLACED IT: the animation thrashes Idle↔Walk at 68.97 switches/second
+
+**24 829 Idle↔Walk switches across 360 s.** The hysteresis at `GNThreat.cpp:1401-1427` (ending
+in `PlayAnim(bShouldPatrol ? AnimPatrol : AnimWander, true)` at `:1426`) **is not holding.** A
+2.97 s idle clip and a 1.30 s walk clip, each restarted about every 14 ms, read as a
+**vibrating** antagonist rather than a walk, for the entire night. One 27-line block.
+
+**Lesson:** a wrong hypothesis is not merely harmless while it is wrong. It **occupies the place
+where the right answer would have been looked for.** For a session the search was for
+`animToPlay=None` while the actual fault fired 69 times a second, and nobody counted.
+
+## 43. ⛔ "Stalk/Charge are unproven at runtime" — they are unreachable by construction — 10-01
+
+**Not a sampling accident. A gate.** `AGNThreat::OnPerceptionUpdated` is at
+`GNThreat.cpp:1266`, and both promotions are loudness-gated:
+
+```
+GNThreat.cpp:1293   const bool bLoudEnoughToCharge = bChargeOnLoudNoise …
+GNThreat.cpp:1295   const bool bLoudEnoughToStalk  = LastNoiseLoudness >= StalkHearingThreshold;
+GNThreat.cpp:1303   SetState(EGNThreatState::Charge);
+```
+
+**Every emitter in the module is a player action** — the only two `ReportNoiseEvent` call sites
+are `GNCharacter.cpp:1620` and `:1625`, budgeted at `GNCharacter.h:1054` (footstep 0.55),
+`:1079` (landing 0.90), `:723` (sprint ×3.0 ⇒ 1.65), `:681` (dying torch 0.35).
+
+> **A pawn that does not move emits nothing.** Six logged chase beats, zero occurrences of
+> `Stalk` or `Charge` — and §39's receipts are six chase beats with players at `(0,0,0)` and
+> `stamina=0.00/6.00`.
+
+**The same gate blocks two more features nobody had connected to it:** the **flashlight-beam
+kill** (resolves at `GNThreat.cpp:1608` `SetState(EGNThreatState::Attack);` — reaching an
+Attack requires being Stalked, which requires being heard) and **battery drain** (the 0.35 dying
+flashlight is the cheapest wake in the table and needs a pawn too).
+
+**And `expectedState` is a logged field, not a command.** `GrandpaNightGameMode.cpp:1499-1500`
+is a `UE_LOG` inside `StartChaseBeat`; the beat's `ExpectedThreatState` is **never written to
+the threat actor by anything.** Reading `expectedState=Charge` as "the game wanted him in
+Charge" reads a column header as data.
+
+**Lesson:** *"unproven" and *"unreachable"* are different words and the project paid for the
+confusion. A runtime observation is evidence about a gate; only a reading of the gate tells you
+the observation was always going to come out that way.*
+
+## 44. ⛔ "The cutscenes exist with `bindings=1`" — the assets exist, the system is INERT — 10-01
+
+**`PlayCutscene` has ZERO callers.** Whole-module grep: `GNShotDirector.cpp:139` is the
+*definition*; `GNShotDirector.h:161` the declaration; every other hit is a comment or a
+`UPROPERTY` naming it. **Not one call site.**
+
+**The director actor is searched for, never spawned.** `AGNShotDirectorActor` appears 20 times:
+19 are its own out-of-line definitions, and the twentieth is
+`GrandpaNightGameMode.cpp:1819-1821` — a **`TActorIterator`**, i.e. a *search* for an actor
+expected to already exist, inside a "stop any live cutscene" path. There is no
+`SpawnActor<AGNShotDirectorActor>` in the module. **The class that plays the cutscenes has never
+been placed in any of the four levels.**
+
+**And the receiver says the payload is inert, in its own log line**
+(`GNCutsceneReceiver.cpp:789`):
+
+> `[GNLog] cutscene console: no UGNCutsceneReceiver in the world - a payload is INERT until a
+> Director Blueprint adds an Event Endpoint on the sequence's event track and points it at
+> OnCutsceneEvent`
+
+⛔ **Citation correction:** this line is in `GNCutsceneReceiver.**cpp**:789`, not `.h:789`. The
+header carries the contract (`:26`, `:67`, `:114`, `:139`, `:144`); this string is in the
+implementation. **Filing a citation against the wrong file is how a citation dies quietly.**
+
+**This also moots §34's unresolved `bindings=1` / `binding_count 0` contradiction.** Whether the
+camera-cut binding is present no longer decides anything, because nothing calls the function
+that would use it. **A camera cut is not a cutscene.** §34's standing is unchanged — the
+contradiction is still on the record — but it is no longer the question anyone was asking.
+
+**Lesson:** *an asset existing is not a system existing.* Three `.uasset` files, a 500-line
+director class, and a receiver component, with **zero** of them connected. `AGENTS.md` §4 listed
+the cutscenes as "🚧 3 cutscenes now exist"; that is true and it is not a cutscene.
+
+## 45. ⛔ "`EditorStartupMap`" — never documented anywhere, and it cost a week — 10-01
+
+Not a false claim but a **trap that was never written down**, which is the worse failure. It is
+now `AGENTS.md` §2.5 item 0 and §3 trap 7.
+
+`Config\DefaultEngine.ini`, re-read this session:
+
+```
+:2   GameDefaultMap=/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight
+:3   EditorStartupMap=/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight
+```
+
+**Under `-ExecutePythonScript` the editor boots the park regardless of what the script believes
+it is measuring.** `_staging\homecol_pie.py:12-13` — *"Because the editor boots cold
+(EditorStartupMap is the park) and Home is loaded from disk here, reading PlayerStart_0 back in
+this session IS the from-disk verification."*
+
+**Five rounds of "floor" work were aimed at the wrong map** (§40). The run that finally got it
+right is the one that added `map_name_assert`, now in every `levelL_*.json`:
+
+```json
+"editor_world_name": "L_HomeDawn",
+"map_name_assert":   "L_HomeDawn",
+```
+
+**Rule: `load_level` explicitly, then assert `World->GetMapName()` three independent ways** —
+`get_current_level()`, the engine's own `LogPlayLevel: … to /Game/…/UEDPIE_0_<Name>` copy line,
+and a literal `GetMapName()` print. **And load once.** `homecol_pie.py:9-14` records the cost of
+the other mistake: swapping worlds inside a slate post-tick callback caused
+`EditorServer.cpp:1951 "World Memory Leaks: 1 leaks objects and packages"` and killed the run
+that was supposed to verify the fix.
+
+**Lesson:** *a default that points at a specific asset is a setting, not a neutral starting
+point.* `GameDefaultMap` is what a player gets. `EditorStartupMap` is what **every measurement
+in the project** gets unless it overrides it — and nothing in the project did, for a week.
+
+## 46. ⛔ "100 tests, 100 pass, 0 fail" — 10-01
+
+~~`Found 100 automation tests … 100 Success, 0 Fail, EXIT CODE: 0` (`_staging\testrun_full_100.log`).
+The suite is green.~~ **→ SUPERSEDED. `Found 161`, 156 Success, 5 Fail. The `+` is load-bearing and
+always was (§33).**
+
+Counted by me with `[System.IO.File]::ReadAllLines`, counting **lines** — never
+`.Matches.Count`, never `Measure-Object -Line`:
+
+| Run | Log | `Found` | Success | Fail |
+|---|---|---:|---:|---:|
+| `-nullrhi`, all four `Gameplay*` files compiled | `_staging\testrun_wave_full.log` (721 127 B, 5 077 lines) | **L913** `Found 161 automation tests based on 'GrandpaNight+NightWithGrandpa'` | **156** | **5** |
+| `-nullrhi`, those four renamed aside | `_staging\testrun_b29_nullrhi.log` | **L730** `Found 123` | 123 | 0 |
+| RHI up, those four renamed aside | `_staging\testrun_b28_rhi.log` | **L838** `Found 129` | 127 | 2 |
+
+**The 6-test difference is the render tests, and under `-nullrhi` they are not *skipped* — they
+are never listed**, so they cannot appear in any count: `RendersPixels 0 · SettingsRenders 0 ·
+RendersWithMeasuredContrast 0 · RendersThePatch 0 · MainHoverRendersTheAnimatedState 0 ·
+PausePageRenders 0`, 0 occurrences each, whole file.
+
+⛔ **The two numbers are one matched pair and must be quoted as a pair.** `Found 161` has **no
+RHI-up counterpart on disk**, so "161 vs 129" is not a comparison — it is two different mornings.
+**Pairing a count from one run with a delta from another is the §2.4 hazard wearing a lab coat.**
+
+**The 5 failures are real defects, red on purpose** — they are the characterisation tests the
+four gameplay lanes wrote on 30.09, which were authored to turn red when the level is fixed so
+the finding must be rewritten rather than silently invalidated:
+
+| Line in `testrun_wave_full.log` | Test path |
+|---:|---|
+| 3501 | `NightWithGrandpa.GameplayFactory.Dilemma.AStalkedGrandpaInsideTheBeamIsAlwaysLethal` |
+| 3579 | `NightWithGrandpa.GameplayPark.Noise.SprintIsReachableOnlyInsideAChaseBeat` |
+| 4525 | `NightWithGrandpa.Home.Assets.StairwellSpineIsNotAuthored` |
+| 4645 | `NightWithGrandpa.Home.Fall.FallDeathResolvesOpenBeatAsCaptured` |
+| 5042 | `NightWithGrandpa.Tower.Traversal.FlashlightVerticalBoundDoesNotExemptTheDeckAbove` |
+
+`EXIT CODE -1` is UE's expected non-zero exit **because** tests failed; it is not an abort.
+Build: `_staging\b20.log`, `Result: Succeeded`, 0 errors. ⛔ **Full LTO stays `UNPROVEN` (§36) —
+`/GL` and `/LTCG` are in the flags, no log line shows LTCG running, and the link consumes 22
+prebuilt engine import libraries.**
+
+**Lesson:** a green automation run is a statement about the tests that were **found**, never
+about the tests that exist (§33, standing rule 17). A red run is at least honest about its
+denominator — **five red tests carry more information than a hundred green ones whose filter
+was never checked.**
+
+---
+
+## 47. ⛔ `mesh yaw-180` is "hard state that must survive" — it is a doc claim with no measurement — 10-04
+
+~~"`BP_Threat anim graph + saved Walk pins + mesh yaw-180`" — listed under **"Hard state that must
+survive — do not touch"**.~~ (`Research\WAVE_BRIEF_2026-09-30.md:41`, header `:36` "Hard state that
+must survive - do not touch".)
+
+**→ RETRACTED. The line is real; the protection is not. A yaw-180 was never established by anything,
+so "must survive" describes a fear, not a measurement.**
+
+**A corrected float64 scan of the asset, run this session.** `Content\GN_Character\BP_Threat.uasset`
+(**77 735 B**, mtime 2026-09-30 11:39:56), byte-pattern search for the IEEE-754 bit patterns:
+
+| Pattern | Exact occurrences |
+|---|---|
+| float64 `+180.0` | **1** |
+| float64 `-180.0` | **0** |
+| float32 `180.0` | 0 |
+
+**The instrument is proven by its own non-zero in the same run** (one `+180.0`), which is what
+standing rule 11 asks for — a null is only as good as a nearby hit. ⛔ **`−180` never appears, so
+"yaw-180" was never the authored value in that direction.**
+
+**⛔ The brief's companion claim — "125 commits contain no yaw line for `BP_Threat` or `GNThreat.cpp`
+" — is REFUTED as measured, and I am recording the refutation rather than the number.** This repo
+has **147** commits (`git rev-list --count HEAD`; `git log --format=%H --all` also returns 147), and
+only **10** touch `Content/GN_Character/BP_Threat.uasset` or `Source/GrandpaNight/GNThreat.cpp`.
+Diffing those 10 yields **138** lines matching `yaw|rotation|AddLocalRotation`. Commit **`e1b2a494`**
+is titled *"Correct the face yaw: -90, applied in BeginPlay as an absolute assignment"* and its own
+message contains `66236f2 added a +90 deg mesh-component yaw` and
+`GNFaceYawCompensationDeg  90.0f -> -90.0f`. ⛔ **There is a yaw commit. "No commit contains a yaw
+line" is false, and the "125" is not reproducible against any count in this repository.**
+
+**What the face actually measures — two independent routes, agreeing to 0.000°.**
+`_staging\build\_face_yaw_pie_logcopy.txt:3381-3389` (a PIE run, not the editor):
+
+```
+:3381  rig-frame face azimuth (measured, orientation)   +90.000 deg
+:3384  mesh component rel_yaw in PIE (measured)         -90.000 deg
+:3387  => actor-frame face azimuth                      +0.000 deg
+```
+
+Route 2 agrees, in a different artefact: `_staging\build\eyes_emissive_ladder_pie_result.json:399`
+— `rel_yaw -90.000 -> derived face az +0.000  delta 0.000`. And `_commit_msg_eyes_flicker.txt:8-10`
+states the arithmetic: `face azimuth = rig(+90.000) + rel_yaw` → editor `90 + 180 = 270`, PIE
+`90 + (−90) = 0`, *"his nose"*. **So `+90.000°` off-nose in the rig frame, two routes, `delta 0.000`
+— that part of the brief is CONFIRMED.** The refuted part is the *protection*, not the measurement.
+
+**Lesson:** *a "do not touch" list is a claim about history, and history is the only thing that can
+establish it.* The mechanism is §29 in a different costume — the protected slot was occupied by a
+wrong belief, so nobody looked for the commit that would have justified it. **A byte-scan of the
+asset settles what a commit list cannot.**
+
+## 48. ⛔ A C++ constructor cannot set a Blueprint child's component rotation — 10-04
+
+~~"`AddLocalRotation(+90)` in `AGNThreat`'s constructor corrects the face yaw."~~ →
+**→ REFUTED. It never reached the only actor the game spawns.** The fix must be an **absolute
+assignment in `BeginPlay`**, and the reason is engine-structural, not a mistake in the code.
+
+**The measurement, two actors side by side on this build**
+(`Research\face_yaw_verdict_2026-10-03.md:89-94`):
+
+| spawn | mesh `relative_rotation.yaw` |
+|---|---|
+| plain `AGNThreat` (no Blueprint) | **90.0** |
+| `BP_Threat_C` (the Blueprint the game spawns) | **180.0** |
+
+`face_yaw_verdict_2026-10-03.md:96-99`, verbatim: *"A Blueprint instance re-initialises its
+components from the Blueprint archetype **after** the native constructor runs, so a relative rotation
+written in the constructor is **discarded on `BP_Threat`**. The committed `+90` therefore produced 90
+on a bare C++ actor and **left `BP_Threat_C` on its authored 180** — the one antagonist the game ever
+spawns."*
+
+**The engine line that does it, read this session.** `Runtime\CoreUObject\Private\UObject\UObjectGlobals.cpp`:
+
+- `:4109` `PostConstructInit();` — called from the `FObjectInitializer` constructor, i.e. **after**
+  the class constructor has run.
+- `:4134` `void FObjectInitializer::PostConstructInit()`
+- `:4163` `const bool bIsDeferredSubObject = Obj->HasAnyFlags(RF_InheritableComponentTemplate);`
+  — *"`when this sub-object was created it's archetype object (the super's sub-obj) may not have
+  been created yet`"* (`:4166-4170`)
+- `:4233` `if (bShouldInitializePropsFromArchetype)`
+- `:4242` `UObject* Defaults = ObjectArchetype ? ObjectArchetype : BaseClass->GetDefaultObject(false);`
+- **`:4243` `InitProperties(Obj, BaseClass, Defaults, bCopyTransientsFromClassDefaults);`**
+
+**`:4243` is the overwrite.** It runs after every constructor, so a constructor-written component
+transform on a Blueprint-derived actor is not "set too early", it is **replaced**.
+
+⛔ **The commit message records the second half of the trap, and it is the expensive half:**
+`3f088603` — *"the committed +90 yaw compensation failed to reach the shipping actor … BeginPlay runs
+AFTER the … The same trap is recorded at `Research/face_yaw_verdict_2026-10-03.md:109-111`."* And
+`:99-101`: the commit's own `BeginPlay` receipt *"would have reported `applied=0`; it never ran,
+because the frames it was checked against were captured in the editor world, where `BeginPlay` does
+not execute."* **The fix existed, was correct, and was verified in a world where it cannot run** —
+the same defect class as §45.
+
+**Replacement rule:** *any per-instance component state on a `BP_`-derived actor is written in
+`BeginPlay`, as an assignment, never in the constructor as an accumulation.* `AddLocalRotation`
+compounds; `BeginPlay` must assign.
+
+## 49. ⛔ The eye gate spent 20+ runs photographing a rect that could not pass its own band — 10-04
+
+~~"Criterion 1 in band ⇒ the eyes are animating."~~ **→ the criterion was measuring the wrong
+pixels, and the criterion itself is only satisfiable by a spatially flat patch.**
+
+**Half 1 — the band can only be passed by a flat patch.** `_staging\build\_commit_msg_eyes_flicker.txt`
+(criterion 1 = `(max-min)/mean`), measured over the same 24 frames at a 1.319 s sampling interval:
+
+| rect | criterion 1 | verdict |
+|---|---|---|
+| pair patch `(734,439,60,60)` — E3's literal "60×60 both eyes" | **0.37801** | ✅ **PASS** |
+| on-eye patch `(776,466,10,6)`, **nested inside** the pair patch | **0.00300** | ⛔ **FAIL** — *"the dead-LED reading"* |
+
+`:32-35`, verbatim: *"**E4's band requires `min >= 0.55*max`, so it is satisfiable only by a spatially
+flat patch**; a 60x60 patch holding two eyes also holds the dark hood between them, and criterion 1
+passes by picking up the mask field the level lights, not the emissive."* And `:30-31`: *"between the
+series extremes **the eye core moved +0.476% while the surround moved +63.29%**."* ⛔ **The passing
+rect passed on the surround; the failing rect is the one actually on the eye.** `:38-39`: *"Objective
+#7's "pixel-verified" is **STILL FALSE**, now for a measured reason rather than a wrong aim."*
+
+**Half 2 — `MaterialExpressionTime` was not ignoring pause, and both nodes say so.**
+`_staging\build\eyes_flicker_time_base_result.json:422` and `:428`, `"bIgnorePause": false`, **two
+nodes**, and `:552-553`
+`"Time: {\"override_period\": false, \"period\": 0.0, \"bIgnorePause\": false, \"bIgnoreGlobalTimeDilation\": \"UNVERIFIED\"}"`.
+
+**Half 3 — the in-band numbers, which do NOT match the figures I was handed.** Same family of
+artefact, `_staging\build\eyes_emissive_ladder_pie_result.json`:
+
+| line | `c1_mid` | `c1_in_band` |
+|---|---|---|
+| `:520-525` | **0.12411** | **false** |
+| `:557-562` | **0.29037** | **true** |
+| `:594-599` | **0.29476** | **true** |
+| `:631-636` | **0.27779** | **true** |
+| `:668-673` | **0.25297** | **true** |
+| `:705-710` | **0.29918** | **true** |
+
+⛔ **The failing value is 0.12411 and the in-band cluster is 0.25297–0.29918.** The figures I was
+briefed with — "0.02–0.05 FAIL stopped" and "0.285 IN BAND running" — **do not appear in any
+artefact on disk.** Quoting them would be exactly this file's standing rule 20.
+
+⛔ **GAPS, left open rather than filled.** I could **not** verify: (a) the `GetTimeSeconds()`-reads-
+exactly-0.0-across-30-samples figure; (b) the "real time advanced 33.16 s" figure; (c) the
+"20+ runs" count; (d) the "vertebral stack at the back of the hood" framing — the source says
+*"the dark hood **between** them"*, which is a different location and I will not upgrade it. **A
+sweep for `33.1[0-9]`, `GetTimeSeconds`, `vertebral` and `IN BAND` across `_staging` and `Research`
+returned no matching receipt.** The pause finding above stands on its own two receipts; the
+"photographing a paused game" framing is **`UNVERIFIED`** and is not asserted here.
+
+**Lesson:** *a criterion whose band can only be met by a spatially flat subject will pass on the
+surround and fail on the subject.* The pass was real, the verdict was wrong, and only a **nested**
+second rect exposed it — a control that is a subset of the thing it audits.
+
+## 50. ⛔ `UMovieScene` keeps the camera-cut track in a DEDICATED field — so the test could not go green — 10-04
+
+~~"Both counters walked the root track list, so `cut_tracks=0` on a correctly authored asset is a
+suspicious reading."~~ → **→ REFUTED IN THE OTHER DIRECTION, and it is worse than a stale reading:
+on this engine the counters **could not** have gone green, whatever the asset contained.**
+
+**The engine's own comment, verbatim, at the cited line.**
+`Engine\Plugins\MovieScene\SequencerScripting\Source\SequencerScripting\Private\ExtensionLibraries\MovieSceneSequenceExtensions.cpp:87`:
+
+```cpp
+// Have to check camera cut tracks separately since they're not in the root tracks array (why?)
+```
+
+⛔ **That file is a PLUGIN, not `Engine\Source`.** A sweep of `Engine\Source` for
+`MovieSceneSequenceExtensions.*` returns **nothing**; the file lives at
+`Engine\Plugins\MovieScene\SequencerScripting\…`. **An earlier lane that searched only
+`Engine\Source` would have concluded the citation was fabricated.** It is real, in a directory the
+search never looked in. (Compare §29: a wrong hypothesis occupies the slot where the right answer
+would have been found.)
+
+**The same compensation appears three times in that one file**, not once: `:62-64`, `:87-92`,
+`:116-120`. And the branch that creates it, `:141-148`:
+
+```cpp
+if (TrackType->IsChildOf(UMovieSceneCameraCutTrack::StaticClass()))
+    return MovieScene->AddCameraCutTrack(TrackType);   // dedicated field
+else
+    return MovieScene->AddTrack(TrackType);             // root Tracks[]
+```
+
+**The dedicated field, verified by line:**
+
+- `Runtime\MovieScene\Public\MovieScene.h:758` `UMovieSceneTrack* GetCameraCutTrack() const;`
+- `Runtime\MovieScene\Private\MovieScene.cpp:1357` `UMovieSceneTrack* UMovieScene::AddCameraCutTrack( … )`
+  — `:1369` `CameraCutTrack = NewObject<UMovieSceneTrack>(this, TrackClass, NAME_None, RF_Transactional);`
+  and **`:1366-1373` never touches `Tracks[]`**
+- `Runtime\MovieScene\Private\MovieScene.cpp:1379-1382` `UMovieSceneTrack* UMovieScene::GetCameraCutTrack() const { return CameraCutTrack; }`
+- **The arithmetic proof:** `Runtime\MovieScene\Private\MovieSceneTimeHelpers.cpp:133`
+  `int32 TotalNumTracks = MovieScene->GetTracks().Num() + (MovieScene->GetCameraCutTrack() ? 1 : 0);`
+  — the cut track is **added to the count separately**, which is only necessary if `GetTracks()`
+  does not contain it.
+
+**And the alternative hiding-place is closed, with a control.** `GetMasterTracks` — **0** hits across
+`Runtime\MovieScene`; the control `GetTracks()` — **48** hits, same sweep, same method. ⛔ **A null
+with a non-zero beside it is a null you may quote.**
+
+The project's own derivation is at `Source\GrandpaNight\GNCutsceneEndpoint.cpp:179-200`, and
+`Research\cutscene_camcuts_spec_2026-10-04.md:768` closes the same door: *"`UMovieScene::GetMasterTracks`
+could hide the cut track | **NOT AVAILABLE on 5.8** | `MasterTracks_DEPRECATED` at `MovieScene.h:1424`;
+`GetTracks()` at `:706`; no `GetMasterTracks`"*.
+
+**Lesson:** *a test that reads a container the engine does not put the subject in cannot fail, and
+therefore cannot pass either.* The consequence is sharper than "the test was weak": **`Result={Success}`
+on `CameraCutsAreBound` carried no information about the assets at all.**
+
+## 51. ⛔ `AGENTS.md` §2.4's line numbers are ALL stale — every one — 10-04
+
+~~"`Config\DefaultEngine.ini` … `[/Script/NavigationSystem.NavigationSystemV1]` header **`:816`** …
+`!SupportedAgents=ClearArray` **`:861`** … agent values **`:862`** … `[/Script/NavigationSystem.RecastNavMesh]`
+header `:766` … 864 lines."~~ → **→ ALL FIVE POINTERS ARE WRONG. Re-read this session, counted with
+`[System.IO.File]::ReadAllLines`:**
+
+| cited | actually holds |
+|---|---|
+| "864 lines" | **898 lines** |
+| `:816` = `NavigationSystemV1` header | `:816` = `; polygon at all, so the antagonist stood inert for the whole night with` — **a comment** |
+| `:861` = `!SupportedAgents=ClearArray` | `:861` = `; This line pins ENavigationBuildLock::AsyncLoadLock (0x20) ON.  UNavigationSystemV1::` — **a comment** |
+| `:862` = agent values | `:862` = `; Build() early-returns at NavigationSystem.cpp:4460 while it is held, logging` — **a comment** |
+| `:766` = `RecastNavMesh` header | `:766` = **empty** |
+
+**The real pointers:** `:850` `[/Script/NavigationSystem.NavigationSystemV1]` · `:895`
+`!SupportedAgents=ClearArray` · `:896` `+SupportedAgents=(Name="Default", … AgentRadius=44.000000,
+AgentHeight=192.000000 …)`.
+
+**The values are correct and the bake is real — only the pointers moved.** `:896` still carries
+**44 / 192**, and `Config\DefaultEngine.ini:814`'s `bForceRebuildOnLoad=True` still forces the
+re-bake. ⛔ **A reader following `AGENTS.md` §2.4 to `:816` lands on a comment and would reasonably
+conclude the navmesh config is missing.** That is the most expensive possible failure mode for a
+stale pointer: it does not look like an error, it looks like an absence.
+
+This is standing rule 20's fourth instance and its largest: *a value that never moved can still be
+cited at a line that moved.* **Re-read `DefaultEngine.ini` before citing any line in it.**
+
+## 52. ⛔ "`L_TowerNight` is `UNVERIFIED` in both directions" — REFUTED, the tower bakes — 10-04
+
+~~"`L_TowerNight` is still `UNVERIFIED` in both directions — and the sharpest true claim is narrower
+than either old one: the **recorded** bake band (`z 280..2210`) **disagrees with the ground floor**
+(`z 0`), and the live bake has not been measured."~~ → **→ REFUTED. The tower bakes. The
+"disagreement" compared the navmesh's bounds to the level's floor.**
+
+`_staging\pie_L_TowerNight.log:2907`, verbatim:
+
+```
+[2026.10.01-11.43.52:661][  0]LogNavigationDataBuild: Display:    RebuildAll building NavData:  Name Default class /Script/NavigationSystem.RecastNavMesh agent radius 44.0.
+```
+
+and again at **`:3218`** after the world swap. Supporting lines in the same file: `:2914` and `:3220`
+`ANavigationData::RebuildAll load time: 0.07s` / `0.10s`, and `:3236`
+`FRecastNavMeshGenerator::ProcessTileTasksAndGetUpdatedTiles build time: 7.67s` — **a generator that
+spent 7.67 s producing tiles is a generator that ran.**
+
+⛔ **The instrument control, which is what makes this a measurement:** the same line's
+`agent radius 44.0` is the authored §51 value. **A bake reporting the project's own agent radius is
+a bake of this project's navmesh, not a leftover.**
+
+**What the old "disagreement" actually was.** A Recast navmesh is generated **above** the walkable
+surface — its bounds legitimately sit higher than a floor's `z`. Reading `z 280..2210` off the
+navmesh and `z 0` off the ground floor and calling them contradictory compares **two different
+objects'** extents. ⛔ **That is the §13 species applied to a navmesh: a geometric bound on the
+mesh, read as a claim about the level.**
+
+⚠ **Scope, so this does not over-claim.** This closes *"the tower does not bake"*. It does **not**
+measure the tower's on-mesh coverage fraction, its island count, or whether its floor plan is
+complete. Those remain `UNVERIFIED`, and §51's stale pointers mean the tower's *config* has never
+been re-read at the lines now in force.
+
+## 53. ⛔ `bCanJump=False` is INERT — and what actually stops the antagonist jumping — 10-04
+
+~~"`Config\DefaultEngine.ini:896` sets `bCanJump=False`, so the antagonist cannot jump."~~ →
+**→ REFUTED as a mechanism. The config line is real and it does nothing.**
+
+**Measured sweep of the engine source** (`C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source`, `*.h` + `*.cpp`):
+
+| what | count |
+|---|---|
+| `*.h` + `*.cpp` files under `Engine\Source` | **41 752** |
+| lines containing `bCanJump` | **21** |
+| of those, in `Runtime\NavigationSystem` | **0** |
+
+⛔ **The zero is quoted with its control: the same sweep returned 21 non-zero hits**, so the absence
+is a finding and not a broken search. (Two of the 21 are the unrelated identifiers
+`bCanJumpToNativeFunction` / `bCanJumpToNativeVariable`; the navigation-side hits are
+`Runtime\Engine\Classes\AI\Navigation\NavigationTypes.h:390` — the *field* — and
+`NavMovementInterface.h:152` `return GetNavAgentPropertiesRef().bCanJump;`, both under
+`Runtime\Engine`, **not** `Runtime\NavigationSystem`.)
+
+**And the field is overwritten in the constructor the project already uses.**
+`Runtime\Engine\Private\Components\CharacterMovementComponent.cpp:801`, verbatim:
+
+```cpp
+NavAgentProps.bCanJump = true;
+```
+
+**What actually stops him, verified this session:**
+`Source\GrandpaNight\GNThreat.cpp:694`
+
+```cpp
+GetCharacterMovement()->JumpZVelocity = 0.0f;
+```
+
+— beside `:692` `MaxWalkSpeed = WanderSpeed;` and `:693` `bCanWalkOffLedges = false;`. **Three
+lines in one constructor, and only one of the three is a navmesh-agent capability.**
+
+⛔ **Correction to the figures I was handed, recorded because the register is the point:** the
+sweep is **21** hits over **41 752** files, not *17 over 18 681*. I could not reproduce either number
+from the brief; I report what my own instrument returned, and the control proves the null.
+
+**Lesson:** *a config field that a constructor assigns unconditionally is documentation, not
+behaviour.* `bCanJump` is written by `CharacterMovementComponent`'s own constructor, so a project
+config value for it is read by nothing. **Read the constructor before believing a config line that
+sounds like a switch.**
+
+## 54. ⛔ `ReverbVolume` is not a UE 5.8 class — and its zero is a renamed class, not an absence — 10-04
+
+~~"A name-table scan for `ReverbVolume` across the four `.umap` returns 0 — the reverb zones are not
+authored as reverb volumes."~~ → **→ REFUTED. `ReverbVolume` is not a 5.8 class name at all, so the
+zero measures a rename.**
+
+**The class is `AAudioVolume`:** `Runtime\Engine\Classes\Sound\AudioVolume.h:152`
+`class AAudioVolume : public AVolume` (forward-declared `:21`, listed in `World.h:2004`
+`TArray<class AAudioVolume*> AudioVolumes;`).
+
+**The rename is in the engine, in writing.**
+`Runtime\CoreUObject\Private\UObject\CoreRedirects.cpp:3945-3946`, verbatim:
+
+```cpp
+CLASS_REDIRECT("ReverbVolume", "/Script/Engine.AudioVolume");
+CLASS_REDIRECT("ReverbVolumeToggleable", "/Script/Engine.AudioVolume");
+```
+
+⛔ **`ReverbVolume` exists in 5.8 only as a `CLASS_REDIRECT` source name.** Sweeping
+`Engine\Source` for it returns exactly those **2** hits and nothing else — **so a null from an
+engine sweep is reported with its own control (2) rather than as an absence of a class.**
+
+**The `.umap` scan, with the control that makes it mean something.** All four maps, ASCII name scan:
+
+| pattern | `L_ParkNight` | `L_TowerNight` | `L_FactoryNight` | `L_HomeDawn` | total |
+|---|---|---|---|---|---|
+| `ReverbVolume` | 0 | 0 | 0 | 0 | **0** |
+| `AudioVolume` | 8 | 8 | 6 | 12 | **34** |
+
+✅ **The instrument is proven on a known-positive in the same sweep and the same four files** —
+`AudioVolume` returns 34. ⛔ **Without that control the `0` reads as "no zones authored", which is
+the opposite of the truth.**
+
+**Lesson:** *a name that was redirected still resolves, and a sweep for the old name returns a clean
+zero over a fully-populated asset.* This is §25's third instance and §13's general form: **a 404'd
+class read from the outside as "the capability is missing."** **Always sweep for the current name
+in the same run.**
+
+## 55. ⛔ "The 13 reverb zones are inaudible" — all four assumed causes are irrelevant, and the real defect is an ordering bug — 10-04
+
+~~"`reverb_plugin_effect: None`, no native master reverb, and `bIsUISound` — so the zones do
+nothing."~~ → **→ REFUTED. The zones are LIVE. Three of the four named causes are irrelevant to
+reverb, and the fourth misread a struct default as a setting.**
+
+| assumed cause | verdict | evidence |
+|---|---|---|
+| "no native master reverb" | ⛔ **irrelevant** | master reverb is engine built-in; a null `ReverbEffect` is the normal path, not a disabled one |
+| "`reverb_plugin_effect: None` means no reverb" | ⛔ **that IS the default** | `Runtime\Engine\Classes\Sound\ReverbSettings.h:84` `, ReverbPluginEffect(nullptr)` in the `FReverbSettings` constructor (`:78`) |
+| "`bIsUISound` suppresses it" | ⛔ **`bIsUISound` is a PAUSE flag** | `Runtime\Engine\Classes\Components\AudioComponent.h:222` `/** Whether or not this sound plays when the game is paused in the UI */`, `:224` `uint8 bIsUISound : 1;`. **36 hits project-wide; not one is in any reverb path.** Its consumers are pause (`AudioDevice.cpp:4570` `if (!WaveInstance->ShouldStopDueToMaxConcurrency() && (bGameTicking || WaveInstance->bIsUISound))`, `:7762`), concurrency (same line), and pitch (`Runtime\AudioMixer\Private\AudioMixerSource.cpp:1417` `if (!WaveInstance->bIsUISound)` → `:1419` `Pitch *= AudioDevice->GetGlobalPitchScale().GetValue();`) |
+
+**Reverb resolves PER LISTENER, by position — so a zone cannot be globally "off".**
+`Runtime\Engine\Private\AudioDevice.cpp:4923` `void FAudioDevice::UpdateAudioVolumeEffects()`, `:4934`
+`for (FListener& Listener : Listeners)`, and **`:4937`**
+
+```cpp
+GetAudioVolumeSettings(Listener.WorldID, Listener.Transform.GetLocation(), NewPlayerAudioVolumeSettings);
+```
+
+— into `FAudioDevice::GetAudioVolumeSettings(const uint32 WorldID, const FVector& Location, …)`
+at **`:3616`**. ⚠ **`AudioDevice.cpp:3627`, cited alongside it, is inside that function but is an
+audio-**occlusion** test** (`Proxy.BodyInstance->GetSquaredDistanceToBody(…)`), not the per-listener
+dispatch. **`:4937` is the load-bearing line; `:3627` is not evidence of anything reverb.**
+
+**The real defect: an attenuation-ordering bug, and the arithmetic is the engine's own.**
+`Source\GrandpaNight\GNAudioDirector.cpp:1853-1904`. The engine constructor,
+`Runtime\Engine\Private\SoundAttenuation.cpp:73-77`, verbatim:
+
+```
+:73  , ReverbWetLevelMin(0.3f)
+:74  , ReverbWetLevelMax(0.95f)
+:75  , ReverbDistanceMin(UE_REAL_TO_FLOAT(AttenuationShapeExtents.X))
+:76  , ReverbDistanceMax(UE_REAL_TO_FLOAT(AttenuationShapeExtents.X) + FalloffDistance)
+:77  , ManualReverbSendLevel(0.0f)
+```
+
+⛔ **`:75-76` read `AttenuationShapeExtents` and `FalloffDistance` at construction time — when both
+are still zero.** The project then assigns the shape at `:1849-1850`, *after* those two lines have
+run, and nothing refreshes them. `ReverbSendMethod` defaults to Linear (`SoundAttenuation.cpp:35`
+`, ReverbSendMethod(EReverbSendMethod::Linear)`), so the degenerate ramp is the branch taken.
+`Runtime\Engine\Private\SoundWave.cpp:3910-3915`:
+
+```
+:3910  const float Denom  = FMath::Max(ReverbSendRadialRange.Y - ReverbSendRadialRange.X, 1.0f);
+:3911  const float Alpha  = FMath::Clamp((… - ReverbSendRadialRange.X) / Denom, 0.0f, 1.0f);
+:3915  … FMath::Lerp(ParseParams.ReverbSendLevelRange.X, ParseParams.ReverbSendLevelRange.Y, Alpha) …
+```
+
+With `Min = Max = 0`: `Denom = 1`, `Alpha = 1` for any distance ≥ 1 cm, so `SendLevel = Lerp(0.3, 0.95, 1.0)
+= 0.95`. ⛔ **Every spatialised source sent at MAXIMUM wetness at EVERY distance, permanently.** The
+fix is `:1902-1904` (`ReverbInnerCm = AttenuationShapeExtents.X; ReverbDistanceMin = ReverbInnerCm;
+ReverbDistanceMax = ReverbInnerCm + FalloffDistance;`) — **derived from the two fields the branches
+above set, so each number has one owner.**
+
+`GNAudioDirector.cpp:1876-1879` states the reason nobody caught it, and it belongs in this file:
+*"Too wet and completely flat — never absent — which is exactly why it presented as 'the reverb
+sounds wrong' rather than 'there is no reverb', and why nobody described 0.95-everywhere as
+silence."* **A defect pinned at maximum is not an absence, and an absence-shaped search never finds
+it.**
+
+## 56. ⛔ `bEnableReverbSend` is read only inside `UpdateAttenuation` — so setting it false would be dead code — 10-04
+
+~~"`bEnableReverbSend` is read at exactly one place, `ActiveSound.cpp:2055`, inside
+`UpdateAttenuation`."~~ → **→ the CONCLUSION is confirmed and the COUNT is wrong. It is read at two
+sites, and the fix is therefore "do not write it at all".**
+
+Full engine sweep for `bEnableReverbSend`, **8 hits, and they separate into three kinds**:
+
+| site | kind |
+|---|---|
+| `Runtime\Engine\Classes\Sound\SoundAttenuation.h:182` | the field |
+| `Runtime\Engine\Private\SoundAttenuation.cpp:23` `, bEnableReverbSend(true)` | ctor default — **true** |
+| `Runtime\Engine\Private\SoundAttenuation.cpp:87` `bEnableReverbSend = SoundAttenuationEditorSettings->bEnableReverbSend;` | editor-settings copy |
+| `Runtime\Engine\Private\SoundAttenuation.cpp:220` | `operator==` |
+| `Editor\DetailCustomizations\…\AttenuationSettingsCustomizations.cpp:501` | details-panel binding |
+| **`Runtime\Engine\Private\ActiveSound.cpp:2055`** | **read #1** |
+| **`Runtime\Engine\Private\ActiveSound.cpp:2213`** | **read #2 — not in the brief** |
+| `Runtime\Engine\Classes\Sound\SoundAttenuationEditorSettings.h:18` | editor settings default |
+
+⛔ **Both reads are in the same function.** `ActiveSound.cpp:2031`
+`void FActiveSound::UpdateAttenuation(float DeltaTime, FSoundParseParameters& ParseParams, int32 ListenerIndex, const FSoundAttenuationSettings* SettingsAttenuationNode)`;
+walking backwards from `:2213` for a column-0 `FActiveSound::` definition reaches the **same `:2031`**,
+and there is no other top-level function between `:2031` and `:2213`. **So "exactly one place" is
+wrong by one site and right by one function** — and the function is the part that matters.
+
+**And the dry path provably never reaches it.** `ActiveSound.cpp:1182`
+`if (bHasAttenuationSettings || bAudioLinkSpatializeAllSoundsCVar)` → **`:1184`**
+`UpdateAttenuation(DeltaTime, ParseParams, ClosestListenerIndex);`, with the `else` at `:1187-1192`
+setting `ParseParams.ReverbSendMethod = EReverbSendMethod::Manual;`. `bHasAttenuationSettings` is
+false whenever `bAllowSpatialization` is false, because
+`Runtime\Engine\Private\Components\AudioComponent.cpp:488` and `:752` both read
+`bAllowSpatialization ? GetAttenuationSettingsToApply() : nullptr` and **`:826`** sets
+`NewActiveSound.bHasAttenuationSettings = (AttenuationSettingsToApply != nullptr);`.
+
+`GNAudioDirector.cpp:1926-1929` reaches the same conclusion and phrases it well: *"bEnableReverbSend
+is read at exactly one place, ActiveSound.cpp:2055, inside UpdateAttenuation — which this path never
+calls — so setting it false in the dry block would be **dead code wearing the costume of a fix**.
+Measured on this build, not assumed."* ⛔ **Keep the conclusion, correct the count, and carry the
+one-line correction into that comment next time it is next to the code.**
+
+**Lesson:** *"exactly one place" is a count, and a count is the easiest claim in a codebase to be
+one off.* The **function** was the load-bearing half and it held.
+
+## 57. ⛔ `DirectoriesToAlwaysStageAsNonUFS` resolves against `Content\`, and its config section is `Game` — 10-04
+
+~~"`DirectoriesToAlwaysStageAsNonUFS` in `DefaultEngine.ini` stages the loose audio."~~ →
+**→ REFUTED twice over: the path is resolved against the wrong root, and the section is read from
+the wrong file. The one-liner now sitting in three source comments is a silent no-op.**
+
+**1 — it is `Content\`-relative.**
+`Engine\Source\Developer\DeveloperToolSettings\Classes\Settings\ProjectPackagingSettings.h`
+(**687 lines**):
+
+- `:596` `* Note: These paths are relative to your project Content directory`
+- `:598` `UPROPERTY(config, EditAnywhere, Category=Packaging, AdvancedDisplay, meta=(DisplayName="Additional Non-Asset Directories To Copy", RelativeToGameContentDir))`
+- `:599` `TArray<FDirectoryPath> DirectoriesToAlwaysStageAsNonUFS;`
+
+⛔ **`RelativeToGameContentDir` on `:598` is the declaration, and `:596` is the engine saying the
+same thing in prose.** A value written as if it were project-root-relative resolves to a path that
+does not exist, and **a staging path that does not exist stages nothing, silently.**
+
+**2 — the section is `config=Game`, so `DefaultEngine.ini` is inert.**
+`ProjectPackagingSettings.h:178` `UCLASS(MinimalAPI, config=Game, defaultconfig)` — the class body
+begins `:179` `class UProjectPackagingSettings`. ⛔ **`config=Game` means `DefaultGame.ini`.** Every
+`[...ProjectPackagingSettings]` key written into `DefaultEngine.ini` is read by nothing.
+
+**3 — and `DirectoriesToNeverStage` does not exist in 5.8.** Sweep of `Engine\Source` (`*.h`, `*.cpp`):
+
+| pattern | hits |
+|---|---|
+| `DirectoriesToNeverStage` | **0** |
+| `DirectoriesToAlwaysStageAsNonUFS` *(control)* | **2** — `ProjectPackagingSettings.h:599` and `:615` |
+
+✅ **The zero is quoted with its control in the same sweep by the same method**, so it is a finding.
+⛔ **Writing a key for a property that does not exist is §25 and §41 in one line: it produces no
+error and no warning.**
+
+**Lesson:** *a config key has three independent ways to be inert — the wrong file, the wrong root,
+and a property name that never existed — and all three look identical from the ini.*
+
+## 58. ⛔ The camera-cut script was not idempotent — it grew a dead camera per run and the test could not see it — 10-04
+
+~~"The camera-cut stage is idempotent: a re-run reuses the asset."~~ →
+**→ REFUTED. It purged stale TRACKS and never stale BINDINGS, so every run appended one. The run
+reported 0 failures.**
+
+`_staging\build\author_cutscenes.py:1506`, verbatim: **"2026-10-04: A RE-RUN LEFT AN ORPHANED
+CAMERA BINDING, AND THE RUN REPORTED "0 FAILURES"."** Measured across two runs of that file on the
+same three assets, `:1510-1511`:
+
+```
+:1510  wave24b (29.09)  : "binding CREATED ... (bindings 0 -> 1)"   x3
+:1511  this run (04.10) : "binding CREATED ... (bindings 1 -> 2)"   x3
+```
+
+and the fresh-process read-back at `:1515-1517`: `binding_count=2`, **BOTH** named
+`"CS_01_Gate_Cam"`, **BOTH** carrying a `MovieSceneSpawnTrack` + `MovieScene3DTransformTrack` with
+**the same 24 keys at the same four frames** — and exactly **ONE** camera cut, pointing at one of
+them.
+
+`:1519-1520`, verbatim: *"So the second binding is an **ORPHAN**: a spawnable that **still spawns a
+CineCameraActor when the sequence plays**, that **no cut ever selects**, and that **nothing in the
+run reported**."*
+
+**The cause is structural, `:1522-1525`:** *"this stage REMOVES a stale CameraCutTrack and a stale
+EventTrack at the top … but there was **no matching removal for a stale BINDING**, so every run adds
+one and none is ever reclaimed. The file is not idempotent, and an asset that grows a dead camera
+per run is not a re-author — it is an append."*
+
+**And the acceptance test is blind to it by construction, `:1528`:** *"CameraCutsAreBound **counts
+ROOT tracks** (`GNCutsceneEndpoint.cpp:189`), so an extra binding **cannot make it red**. Only a
+fresh process that enumerates `binding.get_tracks()` sees it."* ✅ **`:189` re-read this session** —
+`Source\GrandpaNight\GNCutsceneEndpoint.cpp:189` sits inside the block `GNCutsceneEndpoint.cpp:179-200`
+headed *"THE CAMERA CUT TRACK IS NOT IN `MovieScene->GetTracks()`, AND THAT IS BY ENGINE DESIGN."*
+**The blind spot and §50 are the same defect seen from two ends.**
+
+**The fix, `:1531-1539`:** purge, not reuse — *"Reuse would need a reliable way to identify the
+camera binding — its display name is the only handle available and this file **renames bindings right
+after creating them**, so name-matching would be matching against its own output"* →
+`:1536` `removed = _purge_camera_bindings(seq)`.
+
+⚠ **Correction to the figures I was handed.** The source records the transitions **`0 -> 1`** and
+**`1 -> 2`**. A **`2 -> 3`** step is the obvious next instance of the same mechanism but **that string
+is not in the file**, and I will not cite it. ⛔ **Every asset carried at most 2 bindings as
+measured — "3 orphan bindings" is not what the receipt says.**
+
+**Lesson:** *idempotency is a property of the whole write, and purging half the artefacts is not
+purging.* And a test scoped to a container the subject is not in (§50) reports green **by
+construction**, not by luck.
+
+## 59. ⛔ A frame-0 key could never be mirrored — so the player was NEVER locked during any cutscene — 10-04
+
+~~"`MirroredEventCount` — a test asserts this is `> 0`, not `== 0`."~~ →
+**→ REFUTED. `> 0` was green over a real defect: the player was never input-locked during any of the
+three cutscenes, and the criterion could not have noticed.**
+
+The retraction is already written into the source, which is the best receipt available.
+`Source\GrandpaNight\GNCutsceneEndpoint.h:163-169`, verbatim:
+
+> **"? WAS "A test asserts this is > 0, not == 0" - RETRACTED, because that criterion was green over a
+> real defect. Every PIE log in this project's history reads `mirrored_events=6` against
+> `event_keys=7`: the mirror was dropping `event_index=0` on all three cutscenes, and `> 0` never
+> noticed. The dropped key is `SetGameplayFlag GN_InputLocked`, so THE PLAYER WAS NEVER LOCKED
+> DURING ANY CUTSCENE."**
+
+**The mechanism, and the arithmetic that makes it unavoidable.**
+`GNCutsceneEndpoint.h:236-243`: *"`MirroredUpToSeconds` was seeded `0.0`. So the first window was
+`(0.0, Now]`: a key authored at exactly t = 0.0 evaluated `0.0 > 0.0` → false and was DROPPED, and
+because every later window's `From` is `> 0` (Tick sets `From := To`, `:395`) no later window could
+ever admit it. The dropped key was `event_index=0`, which on CS_01_Gate is `SetGameplayFlag
+GN_InputLocked` — the author wrote "lock the player before frame 0 evaluates, not after"
+(`author_cutscenes.py:269-270`), so the one key that could lock the player before the cutscene was the
+one the window ate."*
+
+**The half-open predicate, re-read this session.**
+`Source\GrandpaNight\GNCutsceneEndpoint.cpp:711`, verbatim:
+
+```cpp
+return KeySeconds > FromSeconds && KeySeconds <= ToSeconds;
+```
+
+with `:703-707` explaining why neither `>= From` nor `> To` is admissible. **⛔ `711` is where the
+`0.0 > 0.0` false is evaluated — the comparison was never the bug.**
+
+**The fix is the SEED, not the comparison.** `GNCutsceneEndpoint.cpp:659`
+`MirroredUpToSeconds = FirstWindowOpenBoundSeconds;` with
+`GNCutsceneEndpoint.h:257` `static constexpr double FirstWindowOpenBoundSeconds = -1.0e9;` and
+`:317` `double MirroredUpToSeconds = FirstWindowOpenBoundSeconds;`. `GNCutsceneEndpoint.cpp:810-812`:
+*"a key at t=0 evaluated `0.0 > 0.0` false, and no later window could admit it. **The fix is the
+SEED** (`FirstWindowOpenBoundSeconds`), not this test — `>= From` would double-fire every key landing
+on a shared boundary."*
+
+**And the criterion was replaced, not weakened.**
+`GNCutsceneEndpoint.h:171-173`: *"The criterion is now an **EQUALITY** against the asset's
+`CountEventKeys`, and the dispatched index SET must additionally be `{0 .. event_keys-1}`, each
+once. A tally alone cannot see a doubled dispatch."* `Tests\GNCutsceneEndpointTests.cpp:1544-1546`:
+*"it held at **6 of 7** for every run in this project's history, and the dropped one was
+`event_index=0` = `SetGameplayFlag GN_InputLocked`."*
+
+⚠ **Two corrections to the identifiers and figures I was handed, recorded because they would not
+survive a reader.** (1) **The flag is `GN_InputLocked`, dispatched by `SetGameplayFlag` — the strings
+`ACTION_SET_FLAG` and `FLAG_INPUT_LOCKED` appear nowhere in `Source\GrandpaNight`.** The engine
+name would have been unfalsifiable in a repo-wide grep. (2) **The log-occurrence count does not
+reproduce.** Sweeping `Saved\Logs` + `_staging` (**980** `*.log`/`*.copy`/`*.sample` files, counting
+lines with `[System.IO.File]::ReadAllLines`): `mirrored_events=6` = **51** lines, not 39; across
+**53** distinct files. `event_keys=7` = **477** lines (it is printed once per plan line, not once
+per run, so it is not a run counter). ⛔ **`Saved\Logs` rotates and the editor deletes backups
+mid-session (§30, standing rule 14) — a log-occurrence count is a measurement of a file set, and
+this one is quoted with its file set.**
+
+**Lesson:** *a criterion that asks "did anything happen" cannot see "the first thing did not".*
+`> 0` was satisfied by 6 of 7. **The denominator was the missing half of the assertion**, and the
+same shape as §46's `Found N` / `N Success`: **compare against what exists, not against zero.**
+
+## 60. ✅ CONFIRMED, NOT ADDED — `query_extent=(0,0,0)` is still stated as a rule — 10-04
+
+Item re-checked rather than added, because a duplicate retraction is how this file grows a second
+version of the truth. **§40 and standing rule 22 already carry it and both are intact as of this
+edit** — §40's rule text reads *"**`query_extent` defaults to `(0,0,0)`, and a zero extent
+matches nothing**"* (quoted there from the engine's own docstring at
+`_staging\homecol_final2.json:5`, with the licensed control at `_staging\homecol_final4.json:10`
+— `on_mesh=418`, park control 441/441), and standing rule 22 opens *"A default-valued instrument
+parameter is a measurement of the caller, not of the world."* **Nothing in §47-§59 disturbs it,
+and no second copy was added.**
+
+⛔ **And this section is itself standing rule 20's next victim, caught in the act.** The first draft
+of this paragraph cited the rule as `known-false-claims.md:1145`. That was the line number **before
+§47-§59 were inserted above it**; §40's text now sits further down the file. **A pointer written
+inside the file that the pointer lives in is the shortest-lived citation there is**, so it has been
+replaced by a section number plus the quoted sentence — which cannot rot. **This is why §51 exists,
+and it is why no entry in §47-§59 cites another entry of §47-§59 by line number.**
 
 ---
 
@@ -1027,3 +2128,73 @@ questions.
     a gate that found a real defect (illegible tick strip) is still not a test suite, and an
     assertion that passes is still not a screen. **A passing assertion is a claim about a field;
     a render is the only claim about the screen.**
+22. **A default-valued instrument parameter is a measurement of the caller, not of the world.**
+    `query_extent=(0,0,0)` produced 1 681 confident `None`s and three rounds of work on a floor
+    that was there — §40. The returned value was never wrong; the caller's argument list was.
+23. **Prove the instrument on a world you already know, before you use it on one you do not.**
+    The park is this project's control: navmesh 441/441, floor at z=20. A tool that returns
+    zero *there* has told you about itself — §41, and the whole design of the `homecol_*`
+    harness, which runs the park first and refuses to report a number if the park fails.
+24. **A negative control that comes back non-empty invalidates the tool, not the world.**
+    A mesh built deliberately as `REAL_no_collision` reported `convex=1` — §41. If you did not
+    build the control, you did not measure the instrument.
+25. **A count that will justify a level edit must come from a full census.**
+    `find_actors(name=…)` filters on **label** and fails toward *manufacturing work* — §41. It is
+    the one instrument in this project that reports a defect where there is none, and its output
+    is a `.umap` edit.
+26. **A log field that records an expectation is not a command.** `expectedState=Charge` is
+    `UE_LOG` text — §43. Column headers are not data.
+27. **An asset existing is not a system existing.** Three sequences, a director class with zero
+    callers, and a receiver whose payload is inert by its own log line — §44.
+28. **Assert which map you are in, or do not believe the number.** `EditorStartupMap` is the
+    park — §45. **Load once**; swapping worlds in a tick callback leaks and kills the run.
+29. **A wrong hypothesis occupies the place where the right answer would have been looked for.**
+    §42: the search was for `animToPlay=None` while the real fault fired 69 times a second. A
+    false lead is not inert — it is a searchlight pointed at the wrong wall.
+30. **"Unproven" and "unreachable" are different words.** §43. A runtime observation is evidence
+    about a gate; only reading the gate tells you the observation was always going to come out
+    that way. **A default that satisfies itself proves nothing.**
+31. **A test scoped to a container the engine does not put the subject in cannot fail, so it cannot
+    pass either.** `UMovieScene` keeps the camera-cut track in a dedicated field
+    (`MovieSceneSequenceExtensions.cpp:87`) — §50. `CameraCutsAreBound` counted root tracks and
+    reported `Success` on assets with no cut track at all. **`Result={Success}` from a test whose
+    subject it structurally cannot see carries no information.**
+32. **Any per-instance state on a `BP_`-derived actor is written in `BeginPlay`, as an assignment.**
+    `FObjectInitializer::PostConstructInit` re-initialises from the archetype *after* the
+    constructor (`UObjectGlobals.cpp:4243`) — §48. `AddLocalRotation` in a constructor compounds and
+    is then discarded; on `BP_Threat_C` the constructor's `+90` never existed.
+33. **A config field that a constructor assigns unconditionally is documentation, not behaviour.**
+    `bCanJump` is set `true` at `CharacterMovementComponent.cpp:801` whatever the ini says — §53.
+    What actually stops the antagonist is `GNThreat.cpp:694` `JumpZVelocity = 0.0f`. **Read the
+    constructor before believing a config line that sounds like a switch.**
+34. **A config key has three independent ways to be inert, and all three look identical from the
+    ini.** Wrong file (`config=Game` → `DefaultGame.ini`, §57), wrong root
+    (`RelativeToGameContentDir`, §57), or a property name that never existed
+    (`DirectoriesToNeverStage`, 0 hits, §57). **None of them produces an error.**
+35. **A criterion whose band can only be met by a spatially flat subject will pass on the surround
+    and fail on the subject.** `min >= 0.55*max` over a 60×60 two-eye patch read 0.378 while the
+    10×6 on-eye rect nested inside it read 0.003 — §49. **Audit a patch with a rect nested inside
+    it**; that control is what exposed it.
+36. **A defect pinned at MAXIMUM is not an absence, and an absence-shaped search never finds it.**
+    Every reverb send sat at `Lerp(0.3, 0.95, 1.0) = 0.95` forever, which read as "too wet", not
+    "silent" — §55. ⛔ **`0.95-everywhere` was never described as silence, and that is why it
+    survived.**
+37. **Read a link response file, not a build log, for anything about linking.** §36a. The Shipping
+    link's flags, object count and library set are all in one `.exe.rsp`; the 31-line log it was
+    read from measures a *different target*. **And an unanchored flag search over a response file
+    counts filenames** — a bare `/GL` returned 5 hits, every one inside a path like `GLTFExporter`.
+38. **`DefaultEngine.ini` is 898 lines and none of §2.4's five pointers survive.** §51. `:816`, `:861`
+    and `:862` are all comments and `:766` is blank; the real lines are `:850`, `:895`, `:896`. The
+    **values never moved**, only the pointers — which is why this file keeps a rule about it.
+39. **Cite the denominator, or the criterion is decoration.** `> 0` held at 6 of 7 for every run in
+    the project's history while the player was never locked during any cutscene — §59. `Found N` is
+    the same gap — §46. **A tally cannot see a doubled dispatch or a dropped first element; a set
+    and an equality can.**
+40. **A name that was redirected still resolves, and a sweep for the old name returns a clean zero.**
+    `ReverbVolume` is a `CLASS_REDIRECT` source name for `AudioVolume`
+    (`CoreRedirects.cpp:3945-3946`) — §54. **Sweep for the current name in the same run** and quote
+    the control beside the zero.
+41. **A search directory is part of the claim.** `MovieSceneSequenceExtensions.cpp` is real, at the
+    cited line, verbatim — inside `Engine\Plugins`, not `Engine\Source` (§50). **A citation
+    "unfound" in the wrong subtree is not a phantom; and a phantom-looking citation is not
+    evidence of absence.**
