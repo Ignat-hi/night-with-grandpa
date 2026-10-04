@@ -57,8 +57,21 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Math/UnrealMathUtility.h"
+#include "NavigationSystem.h"
 #include "UObject/Package.h"
 #include "UObject/UObjectGlobals.h"
+
+// The nav-probe seam, defined in GNThreat.cpp. Forward-declared rather than
+// pulled in from a header on purpose: GNThreat.h is not this change's to widen,
+// and these are world-free query helpers that no shipping caller outside
+// GNProjectMoveDestination should be reaching for. See the section header on the
+// nav probe tests for why a namespace-scope seam needs no accessor struct.
+namespace GNThreatNavProbe
+{
+	float VerticalSnapBudgetCm();
+	FVector QueryExtent();
+	bool AcceptsProjection(const FVector& Desired, const FVector& Projected);
+}
 
 namespace GNThreatPerceptionTestPrivate
 {
@@ -377,6 +390,336 @@ bool FGNThreatWalkStalksAndSprintChargesTest::RunTest(const FString& Parameters)
 		"NOT exercise UAISense_Hearing's distance or occlusion pipeline, which is the "
 		"engine's. The perception pipeline is still unverified in this project, and "
 		"the honest statement of what is now covered is 'the gate', not 'the hearing'."));
+
+	return true;
+}
+
+// ===========================================================================
+// 3. THE NAV PROBE. A projection must not change floors, and three states
+//    had no rule saying so.
+//
+// ===========================================================================
+//
+// WHY A NAV QUERY LIVES UNDER THE Perception ROOT, because that looks wrong.
+//
+// GNProjectMoveDestination is fed by perception. Stalk aims at
+// LastKnownNoiseLocation - a stimulus product - and Charge aims at
+// Player->GetActorLocation(), the target of the very stimuli the ladder above
+// escalates on. The query that consumes those two goals is the tail of the same
+// chain, so its contract belongs beside the gate that produces them. The file
+// owns one subject: "what the antagonist does with what he perceived".
+//
+// ⛔ AND THE HEADLINE IS A REFUTATION, NOT A FIX. The bug as reported was that
+// the 200 cm uniform cube let a goal on a deck at z=520 project DOWN onto the
+// ground floor, so the antagonist arrived 500 cm below the player and believed
+// he had succeeded. That does not happen, and the engine tree says so twice:
+//
+//   DetourNavMeshQuery.cpp:1291    if (h > localExtents[1]) continue;
+//   PImplRecastNavMesh.cpp:2013    && -ModifiedExtent.Z <= ClosestPointDelta.Z
+//                                        && ClosestPointDelta.Z <= ModifiedExtent.Z
+//
+// `findNearestPoly2D` scores candidates by horizontal distance
+// (DetourNavMeshQuery.cpp:1288) but FILTERS them by vertical extent at :1291,
+// where `h` is Recast's Y axis = UE's Z. 520 > 200, so the ground-floor polygon
+// is discarded before it can be scored and ProjectPointToNavMesh returns false.
+// GNProjectMoveDestination already turned that into "issue no request at all".
+//
+// So what was actually wrong is narrower and is what these tests pin:
+//
+//   A. The bound existed only as a side effect of one constant serving X, Y and
+//      Z. Retune the horizontal reach - which the function's own comment records
+//      as a live need at 50/74/105/113 cm - and the VERTICAL snap moves with it,
+//      which on any deck pitch below the new value re-opens exactly this hole.
+//   B. Nothing tied the number to the project's own stated snap, so it was one
+//      more literal free to drift.
+//   C. ⛔ AND THE REFUSAL WAS SILENT, which is the expensive half. The
+//      GNLogNavRequest call sat INSIDE the guard that issues the request, so a
+//      querier that could not reach the player's floor logged nothing, moved
+//      nothing, and stood still while the chase contact test counted the gap to
+//      LoseDistanceCm. From outside that reads as "CHASE_2 ended LosesHim" - a
+//      gameplay outcome - when the cause was a refused projection.
+//
+// ⛔ WHAT IS *NOT* PROVEN HERE, stated before the assertions rather than after.
+// This is a WORLD-FREE test and it has to be. The end-to-end form - a real
+// navmesh, a querier on the ground floor, a goal at z=520, assert no successful
+// arrival - needs a baked ARecastNavMesh, and every route to one runs through
+// world construction this project has already been billed for: AGENTS.md 3 trap
+// 7 records EditorServer.cpp:1951 "World Memory Leaks" killing a run over world
+// swapping inside a tick callback, and the FScopedPerceptionWorld above exists
+// only because a synthesized world cannot carry a navmesh. Authoring geometry
+// and forcing a synchronous bake inside a unit test is a different kind of test
+// wearing this one's name.
+//
+// So what is asserted here is the ARITHMETIC, plus the relations that keep the
+// number honest. Two consequences follow and both are load-bearing:
+//
+//   - ⛔ The predicate's own truth table is unit-tested; that GNProjectMove-
+//     Destination still CALLS it is not. No world-free unit test can prove a
+//     call site exists - that is a reachability property, and the receipt for it
+//     is the `nav snap refused` log line in a PIE run, not an assertion here.
+//   - ⛔ The end-to-end invariant "a goal on a deck the antagonist cannot reach
+//     must not read as arrival" remains UNVERIFIED by test. What this file makes
+//     true is that the query cannot silently return the wrong floor as a
+//     success, because every caller now refuses a projection whose Z moved more
+//     than the snap budget.
+//
+// ⛔ AND THE DECK PITCH BELOW IS THE ONE NUMBER HERE THAT CANNOT BE READ LIVE.
+// 400 cm is a measured property of L_TowerNight's authored geometry, not a
+// config value and not a CDO default, so it is restated here with its
+// provenance rather than pretended to be read. Every other number in this
+// section is read from the shipping code or from config at run time.
+namespace GNThreatNavProbeTestPrivate
+{
+	/** The L_TowerNight deck pitch, in cm.
+	 *
+	 *  MEASURED, and it is the number the whole vertical-snap rule exists to stay
+	 *  under: decks are pitched 400 cm apart against a 45 cm configured step
+	 *  height, and across 105 measured links the largest rise is 40 cm with 6 gaps
+	 *  the player cannot clear (worst 274.4 cm). 400 - 274.4 = 125.6 cm of that
+	 *  pitch is simply not walkable by anyone, let alone by him. ⛔ Restated,
+	 *  not read: see the note above. If the tower's decks are re-pitched, this
+	 *  constant is what gets updated - NOT the snap budget assertion beside it. */
+	static constexpr float TowerDeckPitchCm = 400.0f;
+
+	/** The largest step the configured agent can physically take, read live from
+	 *  the navigation system's supported agents rather than restated, because
+	 *  Config/DefaultEngine.ini:896 authors it as
+	 *  `AgentStepHeight=45.000000` inside `+SupportedAgents` and a designer can
+	 *  retune it. Reading it is what stops this section from becoming a stale
+	 *  copy of the config - the same reason ReadLoudnessLadder above exists. */
+	static float ConfiguredAgentStepHeightCm()
+	{
+		const TArray<FNavDataConfig>& Agents =
+			GetDefault<UNavigationSystemV1>()->GetSupportedAgents();
+		return Agents.Num() > 0 ? Agents[0].AgentStepHeight : -1.0f;
+	}
+}
+
+// ===========================================================================
+// 3a. THE TRUTH TABLE. A projection that changed floors is not a success.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNThreatNavProbeRefusesAFloorChangeTest,
+	"NightWithGrandpa.GNThreat.Perception.NavProbeRefusesAFloorChange",
+	GNThreatPerceptionTestPrivate::GNThreatPerceptionTestFlags)
+
+bool FGNThreatNavProbeRefusesAFloorChangeTest::RunTest(const FString& Parameters)
+{
+	using namespace GNThreatNavProbeTestPrivate;
+
+	const float Snap = GNThreatNavProbe::VerticalSnapBudgetCm();
+
+	AddInfo(FString::Printf(
+		TEXT("vertical snap budget %.1f cm; tower deck pitch %.1f cm; configured "
+			 "agent step %.1f cm"),
+		Snap, TowerDeckPitchCm, ConfiguredAgentStepHeightCm()));
+
+	// --- FAILURE MODE 1: the reported bug. A goal a storey up, projected onto
+	// the floor the querier is standing on, must NOT read as a usable goal.
+	const FVector GoalOnDeck(0.0f, 0.0f, 520.0f);
+	const FVector LandedOnFloorBelow(0.0f, 0.0f, 0.0f);
+	TestFalse(FString::Printf(
+			TEXT("FAILURE MODE 1 - a goal at z=%.0f that lands on the floor at z=%.0f is "
+				 "REFUSED (|dz|=%.0f > snap %.0f). A projection that changed floors is "
+				 "indistinguishable from arrival, so it must not become a move goal"),
+			GoalOnDeck.Z, LandedOnFloorBelow.Z,
+			FMath::Abs(LandedOnFloorBelow.Z - GoalOnDeck.Z), Snap),
+		GNThreatNavProbe::AcceptsProjection(GoalOnDeck, LandedOnFloorBelow));
+
+	// --- the same storey, projected ONTO the deck, is accepted. Without this
+	// the rule above would be satisfied by a predicate that refuses everything.
+	TestTrue(TEXT("and the same goal projected onto ITS OWN deck at z=520 is accepted, so "
+				  "the rule discriminates rather than blanket-refusing"),
+		GNThreatNavProbe::AcceptsProjection(
+			GoalOnDeck, FVector(0.0f, 0.0f, 520.0f)));
+
+	// --- FAILURE MODE 2: the measured tower geometry, both directions.
+	// The worst gap the player cannot clear (274.4 cm) is smaller than the
+	// reported 520 cm, so it is the SHARPER case: a refusal has to survive a
+	// rise well under a storey. 274.4 > 200, refused.
+	TestFalse(TEXT("FAILURE MODE 2a - the tower's worst uncleared gap, 274.4 cm, is still "
+				  "REFUSED. The reported 520 cm is the easy case; this is the one that "
+				  "would survive a looser threshold"),
+		GNThreatNavProbe::AcceptsProjection(
+			FVector(0.0f, 0.0f, 0.0f), FVector(0.0f, 0.0f, 274.4f)));
+
+	// And DOWNWARD, which is the direction the report described and the one a
+	// cube extent makes easiest to get wrong: projecting from a deck onto the
+	// floor beneath is refused by the same rule, not by an asymmetry.
+	TestFalse(TEXT("FAILURE MODE 2b - the same 274.4 cm is refused DOWNWARD too. The rule "
+				  "is on |dz|, so a querier on a deck cannot be sent to the floor below "
+				  "any more than a querier below can be sent up"),
+		GNThreatNavProbe::AcceptsProjection(
+			FVector(0.0f, 0.0f, 274.4f), FVector(0.0f, 0.0f, 0.0f)));
+
+	// --- FAILURE MODE 3: the fix must not be "reject anything that moved".
+	// This is the anti-regression half and it is the assertion that catches a
+	// wrong fix, which is the failure mode this project has hit four times.
+	// Horizontal travel is unbounded ON PURPOSE: the walkable surface is eroded
+	// by the agent radius (76 cm at 44 over a 38 cm cell) and measured goals sat
+	// 50/74/105/113 cm outside it, all on the querier's own floor. A 3D distance
+	// rule - which is what FindRetreatDestination uses - would refuse all of them
+	// and reproduce the documented "Failed for 3 of 4 goals" regression.
+	const FVector SameFloorGoal(-2500.0f, 4400.0f, 96.0f);
+	const FVector SameFloorLanding(-2500.0f - 105.0f, 4400.0f, 96.0f);
+	TestTrue(FString::Printf(
+			TEXT("FAILURE MODE 3 - a 105 cm HORIZONTAL snap on the same floor (dz=%.1f) is "
+				 "ACCEPTED. This is the measured worst goal travel in the project; "
+				 "refusing it would put back the off-navmesh failure the 200 cm "
+				 "horizontal reach exists to fix"),
+			FMath::Abs(SameFloorLanding.Z - SameFloorGoal.Z)),
+		GNThreatNavProbe::AcceptsProjection(SameFloorGoal, SameFloorLanding));
+
+	// A large horizontal snap with a large X AND Y, still flat. The rule must be
+	// blind to both horizontal axes independently, not just to the path length.
+	TestTrue(TEXT("and a diagonal 199 cm horizontal snap (dx=140, dy=140) on the same floor "
+				  "is still accepted - the rule is on Z alone and cannot be satisfied by a "
+				  "3D distance"),
+		GNThreatNavProbe::AcceptsProjection(
+			FVector(0.0f, 0.0f, 0.0f), FVector(140.0f, 140.0f, 0.0f)));
+
+	// --- one configured step up is a legitimate projection, not a floor change.
+	// The navmesh builds links exactly this high, so a projection that snaps up
+	// one tread must survive. This is what stops the budget being set so tight
+	// that every stair in the game is rejected.
+	const float Step = ConfiguredAgentStepHeightCm();
+	TestTrue(FString::Printf(
+			TEXT("a rise of one configured step (%.1f cm) is ACCEPTED - that is a tread, "
+				 "and the navmesh builds links exactly this high"),
+			Step),
+		GNThreatNavProbe::AcceptsProjection(
+			FVector(0.0f, 0.0f, 0.0f), FVector(0.0f, 0.0f, Step)));
+
+	// --- the boundary is inclusive, and that is pinned deliberately.
+	// `<=` not `<`: at exactly the budget the goal is accepted. If a future edit
+	// flips this to `<`, the difference is one float at one value and no
+	// gameplay-level symptom would ever show it - so it is pinned here.
+	TestTrue(FString::Printf(
+			TEXT("the boundary is INCLUSIVE: |dz| == snap (%.1f) is accepted"), Snap),
+		GNThreatNavProbe::AcceptsProjection(
+			FVector(0.0f, 0.0f, 0.0f), FVector(0.0f, 0.0f, Snap)));
+
+	TestFalse(FString::Printf(
+			TEXT("and one float past it (%.1f) is refused, so the inclusive boundary is "
+				 "pinned from both sides rather than only the permissive one"),
+			Snap + 1.0f),
+		GNThreatNavProbe::AcceptsProjection(
+			FVector(0.0f, 0.0f, 0.0f), FVector(0.0f, 0.0f, Snap + 1.0f)));
+
+	// --- the querier's own position is not an input, and that is on purpose.
+	// The rule cannot know which storey the querier is on without a navmesh
+	// query, so it does not pretend to: it asks only whether the projection kept
+	// the goal's floor. A caller that wants "my floor" gets it from the fact that
+	// goals are generated at the querier's own Z - Wander forces Z to SpawnAnchor.Z
+	// (GNThreat.cpp RandPoint), and Stalk/Chase aim at a perceived position.
+	TestTrue(TEXT("the querier's own Z is not an input: a projection that kept the goal's "
+				 "floor is accepted regardless of where the querier stands, which is why "
+				 "no second nav query was needed to implement this"),
+		GNThreatNavProbe::AcceptsProjection(
+			FVector(900.0f, -900.0f, 520.0f), FVector(0.0f, 0.0f, 520.0f)));
+
+	return true;
+}
+
+// ===========================================================================
+// 3b. THE BOUND IS THE PROJECT'S OWN, AND IT CANNOT CROSS A STOREY.
+//
+// This is the test that would have caught the bug as a RELATION rather than as
+// an incident. It does not need a tower, a deck or a bake: it needs the snap
+// budget and the deck pitch to be the right pair of numbers, and it reads both.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNThreatNavProbeVerticalBoundIsSaneTest,
+	"NightWithGrandpa.GNThreat.Perception.NavProbeVerticalBoundIsSane",
+	GNThreatPerceptionTestPrivate::GNThreatPerceptionTestFlags)
+
+bool FGNThreatNavProbeVerticalBoundIsSaneTest::RunTest(const FString& Parameters)
+{
+	using namespace GNThreatNavProbeTestPrivate;
+
+	const float Snap = GNThreatNavProbe::VerticalSnapBudgetCm();
+	const float Step = ConfiguredAgentStepHeightCm();
+	const float RetreatSnap = GetDefault<AGNThreat>()->RetreatNavSnapRadius;
+	const FVector Extent = GNThreatNavProbe::QueryExtent();
+
+	AddInfo(FString::Printf(
+		TEXT("snap budget %.1f | retreat snap %.1f | agent step %.1f | deck pitch %.1f | "
+			 "query extent (%.0f, %.0f, %.0f)"),
+		Snap, RetreatSnap, Step, TowerDeckPitchCm, Extent.X, Extent.Y, Extent.Z));
+
+	// --- the invariant, stated as the bug in one comparison. If the vertical
+	// snap can reach one deck pitch, it can silently snap down a storey, and
+	// every reported symptom follows from that being possible.
+	TestTrue(FString::Printf(
+			TEXT("THE INVARIANT: the vertical snap budget (%.1f) is STRICTLY LESS THAN one "
+				 "tower deck pitch (%.1f), so a projection can never silently cross a "
+				 "storey. This is the reported bug, stated as a relation between two "
+				 "numbers instead of as an incident on one level"),
+			Snap, TowerDeckPitchCm),
+		Snap < TowerDeckPitchCm);
+
+	// --- and the same for the engine's own configured agent, which is the
+	// number that decides what the navmesh links were even built to cross.
+	TestTrue(FString::Printf(
+			TEXT("the snap budget (%.1f) covers the configured agent step (%.1f) with room "
+				 "to spare, so it cannot be tighter than one physical step and reject "
+				 "every stair in the game"),
+			Snap, Step),
+		Step > 0.0f && Snap >= Step);
+
+	// --- ⛔ THE BINDING ONE. The snap budget is tied to the value the project
+	// already declared for exactly this question. GNThreat.h:137-141 states the
+	// intent - "Deliberately tight so a projection grabs the floor of the deck he
+	// is standing on and not the deck above" - and ships RetreatNavSnapRadius at
+	// 200 for Retreat to use. This asserts the probe budget has not become a
+	// THIRD independent literal: retune the retreat snap and this goes red, and
+	// the budget is then updated to match rather than left stale.
+	TestEqual(TEXT("the nav probe's vertical snap budget is the SAME number as the "
+				  "retreat nav snap radius, so 'which floor does a projection land on' "
+				  "has one answer in this codebase and not one per call site"),
+		Snap, RetreatSnap);
+
+	// --- the decoupling, as a structural property of the query.
+	// The reported bug's enabling condition was ONE constant serving X, Y and Z.
+	// This asserts Z is not read from the horizontal constant, which is the only
+	// world-free way to say so.
+	TestEqual(TEXT("the shipping query extent is not a cube in its Z: Z comes from the "
+				  "vertical snap budget, so retuning horizontal reach cannot move the "
+				  "vertical bound. ⛔ CAVEAT, and it is a real limit of this assertion: "
+				  "while both constants are 200 the two values are equal, so this "
+				  "cannot detect a future re-coupling on its own. It pins the SHAPE "
+				  "(three independently named axes), not the divergence"),
+		// Explicit double on both sides: FVector's components are double in 5.8
+		// (FVector is TVector<FReal>, FReal = double) while the budget is a float,
+		// and TestEqual has a float overload AND a double overload, so passing one
+		// of each is C2666 rather than a conversion. It compiles either way once
+		// named; the ambiguity is the only thing being resolved here.
+		Extent.Z, static_cast<double>(Snap));
+
+	TestEqual(TEXT("X and Y still carry the horizontal reach unchanged, so the measured "
+				  "50/74/105/113 cm off-navmesh goals keep projecting"),
+		Extent.X, Extent.Y);
+
+	// --- and the honest ceiling on the whole section: the budget is tight
+	// ENOUGH that the tower's walkable links are inside it. 40 cm is the largest
+	// rise across 105 measured links; if the budget were under it, the antagonist
+	// could not even follow the tower's own stairs and the refusal would be
+	// rejecting legitimate navigation rather than only floor changes.
+	TestTrue(FString::Printf(
+			TEXT("the snap budget (%.1f) is above the tower's largest walkable link rise "
+				 "(40.0 cm), so it refuses floor changes without refusing the tower's own "
+				 "stairs"),
+			Snap),
+		Snap > 40.0f);
+
+	AddInfo(TEXT(
+		"SCOPE, so none of the above is overclaimed: every number above is read from the "
+		"shipping code or from config at run time EXCEPT the 400 cm deck pitch, which is "
+		"a measured property of L_TowerNight's authored geometry and is restated here "
+		"with that provenance. These assertions cover the ARITHMETIC of the refusal and "
+		"the SANITY of the bound. They do NOT cover that GNProjectMoveDestination calls "
+		"it - a world-free unit test cannot prove a call site exists - and they do NOT "
+		"cover the end-to-end invariant on a baked navmesh. The receipt for the call is "
+		"a `nav snap refused` line in a PIE log; the receipt for the end-to-end "
+		"invariant is still outstanding."));
 
 	return true;
 }
