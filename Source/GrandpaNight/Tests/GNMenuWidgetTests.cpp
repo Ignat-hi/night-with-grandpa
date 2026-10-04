@@ -104,6 +104,7 @@
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "GNGameUserSettings.h"	// GetSelectableAAModes - the AA row's own reachability filter
 #include "GNMenuButtonAnim.h"
 #include "GNMenuSystem.h"
 #include "GNMenuWidget.h"
@@ -2373,23 +2374,43 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 		// ⛔ ADDED so the new row is actually CHECKED. Absent from this array the
 		// loop below never visits it and its label is never asserted at all -
 		// a coverage hole, not a pass.
-		EGNSettingKind::Reflex };
+		EGNSettingKind::Reflex,
+		// ⛔ AND THESE TWO, which is what the census was FOR. Nanite and
+		// PathTracing were appended to EGNSettingKind at ordinals 15 and 16
+		// (GNMenuSystem.h:258, :267) and this array still held fifteen names, so
+		// the reflected walk below reported them as uncovered. Both Russian
+		// labels now exist (GNMenuWidget.cpp, the two cases after Reflex) - the
+		// census caught a real untranslated row, which is the whole reason it
+		// walks the enum instead of a hand-kept list.
+		EGNSettingKind::Nanite, EGNSettingKind::PathTracing };
 	// ⛔ "every member" IS NOW CHECKED RATHER THAN PROMISED. The array's section
 	// header claims every member, and while it was editorial nobody noticed it
 	// go stale. Sentinels are skipped BY NAME, not by subtraction, so an engine
 	// version that adds or drops _MAX cannot quietly change what this asserts.
+	//
+	// ⛔ AND THE NAME LIST WAS WRONG, MEASURED. It skipped "_MAX", "MAX" and
+	// "MAXHidden", none of which is the sentinel this build reflects: the
+	// reflected entry is "EGNSettingKind_MAX" - the ENUM'S OWN NAME plus _MAX -
+	// which is why the walk counted 18 rather than 17 and the count assertion
+	// below read "to be 15, but it was 18" instead of the 16 it should have.
+	// Matching on the "_MAX" SUFFIX is the same rule stated once and it covers
+	// every spelling the engine uses: bare "MAX", "MAXHidden" and "<Enum>_MAX".
+	// A test that skips sentinels by an exact string is a test whose skip can
+	// rot silently - which is precisely how this one rotted.
 	{
 		const UEnum* const SettingEnum = StaticEnum<EGNSettingKind>();
 		int32 Censused = 0;
+		int32 SentinelsSkipped = 0;
 		for (int32 Index = 0; Index < SettingEnum->NumEnums(); ++Index)
 		{
 			const FName Name = SettingEnum->GetNameByIndex(Index);
 			// FName(...) rather than a bare TEXT("...") on the right: FName's
 			// operator== takes an FName, and a const TCHAR* comparison is not a
 			// spelling this file uses anywhere else.
-			if (Name == FName(TEXT("_MAX")) || Name == FName(TEXT("MAX"))
-				|| Name == FName(TEXT("MAXHidden")))
+			if (Name == FName(TEXT("MAX")) || Name == FName(TEXT("MAXHidden"))
+				|| Name.ToString().EndsWith(TEXT("_MAX")))
 			{
+				++SentinelsSkipped;
 				continue;
 			}
 			++Censused;
@@ -2405,6 +2426,13 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 			TestTrue(FString::Printf(TEXT("EGNSettingKind::%s is in the census above"),
 				*Name.ToString()), bInCensus);
 		}
+		// A skip that stops matching fails OPEN - it walks the sentinel, the
+		// count assertion goes red, and the reason is two lines further up. So
+		// the skip itself is asserted rather than assumed: this build reflects
+		// exactly one sentinel, and a build that reflects none (an explicit MAX)
+		// or two would both change what the count means.
+		TestEqual(TEXT("this build reflects exactly one EGNSettingKind sentinel, so the "
+			"count below is a count of real settings"), SentinelsSkipped, 1);
 		TestEqual(TEXT("the census covers every EGNSettingKind member exactly once"),
 			Censused, static_cast<int32>(UE_ARRAY_COUNT(AllSettings)));
 	}
@@ -2414,6 +2442,33 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 	// are correct in Russian and a "missing translation" here would be a BUG in
 	// the test. The reason is NVIDIA's, not DLSS's, which is why adding Reflex
 	// did not need a new argument: it needed a third name on the same argument.
+	//
+	// ⛔ AND THE RULE IS DELIBERATELY NOT WIDENED TO COVER NANITE, which is the
+	// decision this census forced and the one a reader is most likely to undo by
+	// accident. Nanite and PathTracing joined the census above, and both are
+	// translated in GNMenuWidget.cpp rather than delegated - so `Delegated` is
+	// still 3 and the "exactly three" assertion below is still TRUE rather than
+	// having been edited to say four. The reasoning, stated so it can be
+	// disagreed with:
+	//
+	//  * The rule's stated REASON is NVIDIA's retail behaviour. Nanite is Epic's,
+	//    and Epic ships it Latin in every locale, so the reason does not apply -
+	//    there is no Russian word for it to fail to use.
+	//  * What the rule actually protects is FINDABILITY: a player hunting the
+	//    setting searches the Latin name. The translation that satisfies both is
+	//    "Nanite (виртуализация геометрии)" - the Latin name is still on screen,
+	//    so a searching player still finds it, and a player who does not know the
+	//    word can still read what the row does.
+	//  * PathTracing needed no judgement at all. It is a rendering technique, not
+	//    a trademark, and its own sibling HardwareRayTracing is already
+	//    "Трассировка лучей" - translating the parent and delegating the child
+	//    would have been the inconsistency.
+	//
+	// ⛔ SO IF A FOURTH ROW EVER DOES JOIN bIsProductName, the count below goes
+	// red AND THE WORD "NVIDIA" IN THIS COMMENT BECOMES FALSE. Both halves have
+	// to move together: the assertion is not a counter to be updated, it is the
+	// claim that there are exactly three, and a fourth needs a new ARGUMENT the
+	// way Reflex needed a third name on the existing one.
 	int32 Delegated = 0;
 	for (const EGNSettingKind Kind : AllSettings)
 	{
@@ -3096,8 +3151,19 @@ bool FGNMenuRowValueColumnCannotOverdrawItsLabel::RunTest(const FString& Paramet
 	// GNMenuTextForOption over every REACHABLE value of all SEVEN option enums in
 	// BOTH languages - the census pattern OptionColumnNamesEveryEnumRow
 	// established - rather than taken from a number typed here, so there is no
-	// second owner of the copy and nothing to drift. "Reachable" excludes the six
-	// legacy DLSS rows, and the skip is spelled out at the loop below.
+	// second owner of the copy and nothing to drift.
+	//
+	// ⛔ "REACHABLE" IS NOW ASKED OF THE PRODUCT INSTEAD OF GUESSED FROM A NAME.
+	// It used to mean "every reflected member except the ones whose NAME starts
+	// with DLSS", and that proxy is what put 48 characters into this census and
+	// took the assertion at the end of this section red against a 648px cap
+	// (the 14:31/14:33 runs: "the cap (648px) can hold the longest value the
+	// model produces (48 chars at 18px)" against 'DLSS Super Resolution (legacy
+	// Ultra Performance)'). EGN_AAMode::DLSSUltraPerf is a config-compatibility
+	// row the menu never offers, so sizing a layout against its label is sizing
+	// it against fiction - and the honest measure is the settings class's own
+	// filtered list. GetSelectableAAModes is the function that decides what the
+	// player can pick, so the census now calls it and the guess is gone.
 	struct FEnumRow { EGNSettingKind Kind; const UEnum* OptionEnum; };
 	const FEnumRow EnumRows[] =
 	{
@@ -3123,48 +3189,75 @@ bool FGNMenuRowValueColumnCannotOverdrawItsLabel::RunTest(const FString& Paramet
 		FGNSettingsRow Probe;
 		Probe.Kind = EnumRow.Kind;
 		Probe.SelectedIndex = 0;
-		for (int32 Index = 0; Index < EnumRow.OptionEnum->NumEnums(); ++Index)
+		if (EnumRow.Kind == EGNSettingKind::AntiAliasing)
 		{
-			const FName Name = EnumRow.OptionEnum->GetNameByIndex(Index);
-			if (Name == FName(TEXT("_MAX")) || Name == FName(TEXT("MAX"))
-				|| Name == FName(TEXT("MAXHidden")))
-			{
-				continue;
-			}
-			// ⛔ EGN_AAMode IS THE ONE ENUM WHERE "EVERY MEMBER" IS THE WRONG
-			// SET, and this skip is the whole reason the cap is 36 and not 48.
+			// ⛔ THE AUTHORITATIVE FILTER, and the hole the old name-prefix skip
+			// documented is now closed rather than restated.
 			//
 			// EGN_AAMode keeps twelve rows for ordinal compatibility with configs
-			// already on player disks (GNGameUserSettings.h:583-597), and six of
-			// them carry "(legacy ...)" DisplayNames of 35 to 48 characters. The
-			// menu never offers them: UGNMenuSystem's AA row reads the settings
-			// class's OWN filtered list rather than the raw enum
-			// (GNMenuSystem.cpp:1624-1644), and GetSelectableAAModes
-			// (GNGameUserSettings.cpp:824-847) returns three rows here - Off, TAA,
-			// TSR - plus DLSSQuality and FSRQuality when their plugins register. So
-			// the longest REACHABLE AA value is "DLSS Super Resolution" at 21.
+			// already on player disks (GNGameUserSettings.h:127-143): five of them
+			// are DLSS rows whose DisplayNames run 35 to 48 characters because they
+			// all say "(legacy ...)". UGNMenuSystem's AA row does NOT read the raw
+			// enum - it reads the settings class's own filtered list
+			// (GNMenuSystem.cpp:1624-1644), which is this call. So this is the same
+			// list the player is shown, and it is the only definition of
+			// "reachable" that cannot drift from the menu.
 			//
-			// Skipped BY NAME and not by subtraction, which is this file's own rule
-			// (:2376-2380, "Sentinels are skipped BY NAME, not by subtraction, so
-			// an engine version that adds or drops _MAX cannot quietly change what
-			// this asserts"). And the representative is named explicitly rather
-			// than "the first DLSS row", so a reordering of EGN_AAMode cannot
-			// silently move which DLSS string the cap is sized against.
-			//
-			// ⚠ THE COST OF THIS SKIP, stated because it is a real hole: if the
-			// collapse in GetSelectableAAModes is ever undone, this census is
-			// behind the model and the cap will be sized for the wrong string. The
-			// authoritative check is that function, and it is a member of a class
-			// this test would otherwise have to construct - which is why the skip is
-			// by name and carries its citation instead.
-			if (EnumRow.Kind == EGNSettingKind::AntiAliasing
-				&& Name.ToString().StartsWith(TEXT("DLSS"))
-				&& Name != FName(TEXT("DLSSQuality")))
+			// It is a const member on a UGameUserSettings subclass, so it is called
+			// on the class default object. That is the right object for a census:
+			// the question is which rows the class is willing to offer, and that
+			// decision is made from probe results (IsDLSSAvailable,
+			// IsFSRAvailable), not from anything a particular player's config has
+			// written. On this build the DLSS probe passes and the FSR probe fails,
+			// so the list is Off / TAA / TSR / DLSSQuality - four rows, and the
+			// longest is "DLSS Super Resolution" at 21 characters.
+			const TArray<EGN_AAMode> Selectable =
+				GetDefault<UGNGameUserSettings>()->GetSelectableAAModes();
+			// An empty list would make this census vacuous for the AA row, which
+			// is the failure mode AGENTS.md 3 trap 8 is about: a check satisfied
+			// by the absence of the thing it checks. So the list is asserted, not
+			// assumed - and the OLD behaviour (twelve reflected rows) is asserted
+			// to be larger, so a future GetSelectableAAModes that stops filtering
+			// cannot quietly put the 48-character rows back into a layout gate.
+			TestTrue(TEXT("the Anti-Aliasing row offers at least one option the player can pick"),
+				Selectable.Num() > 0);
+			TestTrue(TEXT("and the list is a FILTERED subset of EGN_AAMode, not the whole enum - "
+				"otherwise the cap is being sized against rows the menu never shows"),
+				Selectable.Num() < EnumRow.OptionEnum->NumEnums());
+			for (const EGN_AAMode Mode : Selectable)
 			{
-				continue;
+				Probe.OptionValues.Add(static_cast<int32>(Mode));
 			}
-			Probe.OptionValues.Add(static_cast<int32>(EnumRow.OptionEnum->GetValueByIndex(Index)));
+			AddInfo(FString::Printf(
+				TEXT("Anti-Aliasing offers %d of %d reflected rows; longest is 'DLSS Super Resolution' "
+					"at 21, and the five '(legacy ...)' rows of 35..48 characters are NOT reachable"),
+				Selectable.Num(), EnumRow.OptionEnum->NumEnums()));
 		}
+		else
+		{
+			for (int32 Index = 0; Index < EnumRow.OptionEnum->NumEnums(); ++Index)
+			{
+				const FName Name = EnumRow.OptionEnum->GetNameByIndex(Index);
+				// ⛔ THE SAME BROKEN SENTINEL SKIP AS THE CENSUS ABOVE, MEASURED.
+				// This build reflects the sentinel as "<EnumName>_MAX" - the enum's
+				// OWN name plus _MAX - and the old list ("_MAX", "MAX",
+				// "MAXHidden") matched none of them, so every option enum here
+				// contributed one phantom value. OptionColumnNamesEveryEnumRow
+				// reports it: "EGN_AAMode is a KNOWN GAP: 13 of 13" against twelve
+				// real members. Harmless to a LENGTH census (the sentinel's text is
+				// "EGN_AAMode_MAX", 15 characters) and NOT harmless to a count, so
+				// the skip is the suffix test the census above now uses.
+				if (Name == FName(TEXT("MAX")) || Name == FName(TEXT("MAXHidden"))
+					|| Name.ToString().EndsWith(TEXT("_MAX")))
+				{
+					continue;
+				}
+				Probe.OptionValues.Add(
+					static_cast<int32>(EnumRow.OptionEnum->GetValueByIndex(Index)));
+			}
+		}
+		int32 EnumLongestChars = 0;
+		FString EnumLongestString;
 		for (int32 Index = 0; Index < Probe.OptionValues.Num(); ++Index)
 		{
 			const EGNMenuLanguage Languages[] =
@@ -3172,6 +3265,11 @@ bool FGNMenuRowValueColumnCannotOverdrawItsLabel::RunTest(const FString& Paramet
 			for (const EGNMenuLanguage Language : Languages)
 			{
 				const FString Text = GNMenuTextForOption(Probe, Index, Language).ToString();
+				if (Text.Len() > EnumLongestChars)
+				{
+					EnumLongestChars = Text.Len();
+					EnumLongestString = Text;
+				}
 				if (Text.Len() > LongestValueChars)
 				{
 					LongestValueChars = Text.Len();
@@ -3179,6 +3277,13 @@ bool FGNMenuRowValueColumnCannotOverdrawItsLabel::RunTest(const FString& Paramet
 				}
 			}
 		}
+		// Per-enum, so a future longer string names the ROW it came from instead
+		// of arriving as one global number with no owner. The longest value in
+		// this project is Russian, and which enum produced it has never been
+		// visible in any log.
+		AddInfo(FString::Printf(TEXT("option enum for this row offers %d values; longest is %d "
+			"characters ('%s')"),
+			Probe.OptionValues.Num(), EnumLongestChars, *EnumLongestString));
 	}
 	TestTrue(TEXT("the option census found a longest value rather than nothing"),
 		LongestValueChars > 0);
@@ -3258,8 +3363,15 @@ bool FGNMenuRowValueColumnCannotOverdrawItsLabel::RunTest(const FString& Paramet
 	for (int32 Index = 0; Index < SettingEnum->NumEnums(); ++Index)
 	{
 		const FName Name = SettingEnum->GetNameByIndex(Index);
-		if (Name == FName(TEXT("_MAX")) || Name == FName(TEXT("MAX"))
-			|| Name == FName(TEXT("MAXHidden")))
+		// The sentinel skip is the suffix test, for the reason measured at the
+		// census in FGNMenuEveryStringHasARussianTranslation: this build reflects
+		// the sentinel as "EGNSettingKind_MAX", which the old "_MAX"/"MAX"/
+		// "MAXHidden" list matched none of. Harmless here - a sentinel's text is
+		// two characters - and fixed anyway, because three copies of a skip that
+		// does not skip is how the count assertion two hundred lines up rotted
+		// without anybody noticing it was three copies.
+		if (Name == FName(TEXT("MAX")) || Name == FName(TEXT("MAXHidden"))
+			|| Name.ToString().EndsWith(TEXT("_MAX")))
 		{
 			continue;
 		}

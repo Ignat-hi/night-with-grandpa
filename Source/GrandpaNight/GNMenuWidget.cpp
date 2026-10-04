@@ -666,6 +666,41 @@ FText GNMenuTextForSetting(EGNSettingKind Kind, EGNMenuLanguage Language)
 	// Delegating it here is also what keeps the Delegated count in
 	// FGNMenuEveryStringHasARussianTranslation honest at 3 rather than 2.
 	case EGNSettingKind::Reflex:				return English;
+	// ⛔ THE LAST TWO ROWS, AND WHY NEITHER IS A FOURTH PRODUCT NAME.
+	//
+	// Nanite and PathTracing were appended to EGNSettingKind (GNMenuSystem.h:258,
+	// :267) and the table above was not extended, so they fell to `default:
+	// return English` and shipped UNTRANSLATED. That is a real gap and not a
+	// stylistic one: the test at GNMenuWidgetTests.cpp:2422 asserts every census
+	// row renders in Russian, so the pair was a live red test, and a Russian
+	// player saw two English labels in an otherwise Russian page.
+	//
+	// The delegation rule above is deliberately NARROW - it names NVIDIA's product
+	// names, and says why (a player looking for the setting looks for the Latin
+	// name, and NVIDIA does not translate them in Russian retail). Neither of
+	// these two is an NVIDIA product name, so neither may join that set:
+	//
+	//  * PathTracing is a RENDERING TECHNIQUE, not a trademark, and its own
+	//    sibling one row up is already translated - HardwareRayTracing is
+	//    "Трассировка лучей" at :653. Translating the parent while leaving the
+	//    child Latin would be the inconsistency, not the translation.
+	//  * Nanite is EPIC's, and it has no Russian word: Epic ships it Latin in
+	//    every locale, so there is nothing to translate TO. Inventing a
+	//    neologism for it would be worse than useless.
+	//
+	// ⛔ SO NANITE KEEPS ITS LATIN NAME AND GAINS A RUSSIAN GLOSS, which is the
+	// same shape AntiAliasing already uses at :657 ("Сглаживание / Апскейл"):
+	// the proper noun a player will search for stays findable, and the row also
+	// says in Russian what the thing IS. That is a genuine translation - the
+	// Russian string differs from the English one and carries Russian words, so
+	// `Delegated` correctly stays at 3 and the "exactly three" count in
+	// FGNMenuEveryStringHasARussianTranslation remains TRUE rather than being
+	// edited to match. A row that reads "Nanite" alone in a Russian menu is
+	// indistinguishable, to the player, from a row that failed to load.
+	case EGNSettingKind::Nanite:
+		return FText::AsCultureInvariant(TEXT("Nanite (виртуализация геометрии)"));
+	case EGNSettingKind::PathTracing:
+		return FText::AsCultureInvariant(TEXT("Трассировка путей"));
 	default:									return English;
 	}
 }
