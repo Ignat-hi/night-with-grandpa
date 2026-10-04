@@ -193,7 +193,21 @@ bool FGNCutsceneCameraCutsAreBound::RunTest(const FString& Parameters)
 	// ⛔ CutTrackCount IS NOW ASSERTED BELOW (`cut_tracks>=1`), so it is hoisted to the same
 	// function scope as EventTrackCount for the same reason: an assertion must not depend on a
 	// variable that exists only inside the diagnostic block above.
+	//
+	// ⛔ AND THIS DIAGNOSTIC ITSELF HAD THE BLIND SPOT THE COUNTERS HAD. It counted camera cut
+	// tracks by walking `Scene->GetTracks()`, which by ENGINE DESIGN never contains one:
+	// UMovieScene stores it in a dedicated `CameraCutTrack` field (MovieScene.h:758,
+	// MovieScene.cpp:1357-1376) and the scripting extension has to splice it in by hand
+	// (MovieSceneSequenceExtensions.cpp:62-65, and :87-92 where Epic's own comment reads
+	// "Have to check camera cut tracks separately since they're not in the root tracks array
+	// (why?)"). So this line printed `cut_tracks=0` on a FULLY AUTHORED cutscene while the
+	// assertions below were about to go green -- a diagnostic that contradicted its own test.
+	//
+	// It now asks the scene directly, through the only accessor that sees the dedicated field,
+	// and prints the root-list count ALONGSIDE it so the two can never be confused again. The
+	// comparison is the receipt: on all three assets `root-list only=0` while `cut_tracks=1`.
 	int32 CutTrackCount = 0;
+	int32 CutTrackCountFromRootList = 0;
 	{
 		ULevelSequence* const Seq = Cast<ULevelSequence>(Sequence);
 		UMovieScene* const Scene = (Seq != nullptr) ? Seq->GetMovieScene() : nullptr;
@@ -209,18 +223,26 @@ bool FGNCutsceneCameraCutsAreBound::RunTest(const FString& Parameters)
 					T ? *T->GetClass()->GetName() : TEXT("<null>"), N);
 				if (T != nullptr && T->IsA<UMovieSceneCameraCutTrack>())
 				{
-					++CutTrackCount;
+					++CutTrackCountFromRootList;
 				}
 				if (T != nullptr && T->IsA<UMovieSceneEventTrack>())
 				{
 					++EventTrackCount;
 				}
 			}
+			// The dedicated field, which is where a camera cut track actually lives when it was
+			// authored through seq.add_track(...) or the Sequencer UI.
+			if (Scene->GetCameraCutTrack() != nullptr)
+			{
+				++CutTrackCount;
+			}
+			CutTrackCount += CutTrackCountFromRootList;
 		}
 		AddInfo(FString::Printf(
-			TEXT("%s: scene=%s tracks=%d cut_tracks=%d event_tracks=%d counted_cuts=%d | %s"),
+			TEXT("%s: scene=%s tracks=%d cut_tracks=%d (root-list only=%d) event_tracks=%d "
+				 "counted_cuts=%d | %s"),
 			AssetName, (Scene != nullptr) ? TEXT("ok") : TEXT("NULL"),
-			TrackCount, CutTrackCount, EventTrackCount, Sections,
+			TrackCount, CutTrackCount, CutTrackCountFromRootList, EventTrackCount, Sections,
 			Types.IsEmpty() ? TEXT("<no tracks>") : *Types));
 	}
 

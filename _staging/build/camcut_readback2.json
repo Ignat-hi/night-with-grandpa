@@ -1,0 +1,164 @@
+{
+  "assets": {
+    "CS_01_Gate": {
+      "binding_count": 1,
+      "binding_guids": [
+        "CD076DEF497B800D1290418E87138FD1"
+      ],
+      "binding_xform_sections": 1,
+      "binding_xform_tracks": 1,
+      "bound_cuts": 1,
+      "camera_is_animated": true,
+      "counted_cuts": 1,
+      "cuts": [
+        {
+          "guid": "CD076DEF497B800D1290418E87138FD1",
+          "text": "(Guid=CD076DEF497B800D1290418E87138FD1,SequenceID=0,ResolveParentIndex=0)",
+          "valid": true,
+          "where": "root"
+        }
+      ],
+      "cuts_resolve_to_a_binding": true,
+      "loaded": true,
+      "path": "/Game/GrandpaNight/Cutscenes/CS_01_Gate",
+      "root_cut_sections": 1,
+      "root_cut_tracks": 1,
+      "root_event_tracks": 1,
+      "root_xform_sections": 0,
+      "root_xform_tracks": 0,
+      "tracks": [
+        {
+          "accessor": "get_sections",
+          "class": "MovieSceneEventTrack",
+          "sections": 1,
+          "where": "root"
+        },
+        {
+          "accessor": "get_sections",
+          "class": "MovieSceneCameraCutTrack",
+          "sections": 1,
+          "where": "root"
+        },
+        {
+          "accessor": "get_sections",
+          "class": "MovieSceneSpawnTrack",
+          "sections": 1,
+          "where": "binding"
+        },
+        {
+          "accessor": "get_sections",
+          "class": "MovieScene3DTransformTrack",
+          "sections": 1,
+          "where": "binding"
+        }
+      ]
+    },
+    "CS_02_Factory": {
+      "binding_count": 1,
+      "binding_guids": [
+        "2CBBB0B74C10E4BBB457EFAE37C5DE63"
+      ],
+      "binding_xform_sections": 1,
+      "binding_xform_tracks": 1,
+      "bound_cuts": 1,
+      "camera_is_animated": true,
+      "counted_cuts": 1,
+      "cuts": [
+        {
+          "guid": "2CBBB0B74C10E4BBB457EFAE37C5DE63",
+          "text": "(Guid=2CBBB0B74C10E4BBB457EFAE37C5DE63,SequenceID=0,ResolveParentIndex=0)",
+          "valid": true,
+          "where": "root"
+        }
+      ],
+      "cuts_resolve_to_a_binding": true,
+      "loaded": true,
+      "path": "/Game/GrandpaNight/Cutscenes/CS_02_Factory",
+      "root_cut_sections": 1,
+      "root_cut_tracks": 1,
+      "root_event_tracks": 1,
+      "root_xform_sections": 0,
+      "root_xform_tracks": 0,
+      "tracks": [
+        {
+          "accessor": "get_sections",
+          "class": "MovieSceneEventTrack",
+          "sections": 1,
+          "where": "root"
+        },
+        {
+          "accessor": "get_sections",
+          "class": "MovieSceneCameraCutTrack",
+          "sections": 1,
+          "where": "root"
+        },
+        {
+          "accessor": "get_sections",
+          "class": "MovieSceneSpawnTrack",
+          "sections": 1,
+          "where": "binding"
+        },
+        {
+          "accessor": "get_sections",
+          "class": "MovieScene3DTransformTrack",
+          "sections": 1,
+          "where": "binding"
+        }
+      ]
+    },
+    "CS_03_Dawn": {
+      "binding_count": 1,
+      "binding_guids": [
+        "B5283F564BD307B927E630812EF69244"
+      ],
+      "binding_xform_sections": 1,
+      "binding_xform_tracks": 1,
+      "bound_cuts": 1,
+      "camera_is_animated": true,
+      "counted_cuts": 1,
+      "cuts": [
+        {
+          "guid": "B5283F564BD307B927E630812EF69244",
+          "text": "(Guid=B5283F564BD307B927E630812EF69244,SequenceID=0,ResolveParentIndex=0)",
+          "valid": true,
+          "where": "root"
+        }
+      ],
+      "cuts_resolve_to_a_binding": true,
+      "loaded": true,
+      "path": "/Game/GrandpaNight/Cutscenes/CS_03_Dawn",
+      "root_cut_sections": 1,
+      "root_cut_tracks": 1,
+      "root_event_tracks": 1,
+      "root_xform_sections": 0,
+      "root_xform_tracks": 0,
+      "tracks": [
+        {
+          "accessor": "get_sections",
+          "class": "MovieSceneEventTrack",
+          "sections": 1,
+          "where": "root"
+        },
+        {
+          "accessor": "get_sections",
+          "class": "MovieSceneCameraCutTrack",
+          "sections": 1,
+          "where": "root"
+        },
+        {
+          "accessor": "get_sections",
+          "class": "MovieSceneSpawnTrack",
+          "sections": 1,
+          "where": "binding"
+        },
+        {
+          "accessor": "get_sections",
+          "class": "MovieScene3DTransformTrack",
+          "sections": 1,
+          "where": "binding"
+        }
+      ]
+    }
+  },
+  "method": "root tracks via LevelSequence.get_tracks() PLUS binding-attached tracks via binding.get_tracks(); no byte scan"
+}

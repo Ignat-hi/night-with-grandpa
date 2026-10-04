@@ -1,0 +1,188 @@
+{
+  "assets": {
+    "CS_01_Gate": {
+      "binding_count": 2,
+      "event_sections": 1,
+      "loaded": true,
+      "xform_sections": [
+        {
+          "binding": "4DD1CF9746663D0446556E88948597D6",
+          "binding_name": "CS_01_Gate_Cam",
+          "channel_key_counts": {
+            "Location.X": 4,
+            "Location.Y": 4,
+            "Location.Z": 4,
+            "Rotation.X": 4,
+            "Rotation.Y": 4,
+            "Rotation.Z": 4,
+            "Scale.X": 0,
+            "Scale.Y": 0,
+            "Scale.Z": 0
+          },
+          "channels_expected": 6,
+          "channels_seen": 9,
+          "distinct_frames": [
+            0,
+            90,
+            180,
+            269
+          ],
+          "frames_expected": 4,
+          "section": 0,
+          "total_keys": 24,
+          "track": "MovieScene3DTransformTrack"
+        },
+        {
+          "binding": "FB04186D483AE9DAB6F982BFBEC7F793",
+          "binding_name": "CS_01_Gate_Cam",
+          "channel_key_counts": {
+            "Location.X": 4,
+            "Location.Y": 4,
+            "Location.Z": 4,
+            "Rotation.X": 4,
+            "Rotation.Y": 4,
+            "Rotation.Z": 4,
+            "Scale.X": 0,
+            "Scale.Y": 0,
+            "Scale.Z": 0
+          },
+          "channels_expected": 6,
+          "channels_seen": 9,
+          "distinct_frames": [
+            0,
+            90,
+            180,
+            269
+          ],
+          "frames_expected": 4,
+          "section": 0,
+          "total_keys": 24,
+          "track": "MovieScene3DTransformTrack"
+        }
+      ]
+    },
+    "CS_02_Factory": {
+      "binding_count": 2,
+      "event_sections": 1,
+      "loaded": true,
+      "xform_sections": [
+        {
+          "binding": "86E9F5B34E28839DEE8B30AA1FB53D5B",
+          "binding_name": "CS_02_Factory_Cam",
+          "channel_key_counts": {
+            "Location.X": 4,
+            "Location.Y": 4,
+            "Location.Z": 4,
+            "Rotation.X": 4,
+            "Rotation.Y": 4,
+            "Rotation.Z": 4,
+            "Scale.X": 0,
+            "Scale.Y": 0,
+            "Scale.Z": 0
+          },
+          "channels_expected": 6,
+          "channels_seen": 9,
+          "distinct_frames": [
+            0,
+            120,
+            210,
+            299
+          ],
+          "frames_expected": 4,
+          "section": 0,
+          "total_keys": 24,
+          "track": "MovieScene3DTransformTrack"
+        },
+        {
+          "binding": "9A3E80C844E6FDBF47DE66A01660706D",
+          "binding_name": "CS_02_Factory_Cam",
+          "channel_key_counts": {
+            "Location.X": 4,
+            "Location.Y": 4,
+            "Location.Z": 4,
+            "Rotation.X": 4,
+            "Rotation.Y": 4,
+            "Rotation.Z": 4,
+            "Scale.X": 0,
+            "Scale.Y": 0,
+            "Scale.Z": 0
+          },
+          "channels_expected": 6,
+          "channels_seen": 9,
+          "distinct_frames": [
+            0,
+            120,
+            210,
+            299
+          ],
+          "frames_expected": 4,
+          "section": 0,
+          "total_keys": 24,
+          "track": "MovieScene3DTransformTrack"
+        }
+      ]
+    },
+    "CS_03_Dawn": {
+      "binding_count": 2,
+      "event_sections": 1,
+      "loaded": true,
+      "xform_sections": [
+        {
+          "binding": "89BA58F54DE56BB96A9D8887978AA8FA",
+          "binding_name": "CS_03_Dawn_Cam",
+          "channel_key_counts": {
+            "Location.X": 4,
+            "Location.Y": 4,
+            "Location.Z": 4,
+            "Rotation.X": 4,
+            "Rotation.Y": 4,
+            "Rotation.Z": 4,
+            "Scale.X": 0,
+            "Scale.Y": 0,
+            "Scale.Z": 0
+          },
+          "channels_expected": 6,
+          "channels_seen": 9,
+          "distinct_frames": [
+            0,
+            110,
+            220,
+            329
+          ],
+          "frames_expected": 4,
+          "section": 0,
+          "total_keys": 24,
+          "track": "MovieScene3DTransformTrack"
+        },
+        {
+          "binding": "A5A2CDD14F89FF1837B862903B5274A1",
+          "binding_name": "CS_03_Dawn_Cam",
+          "channel_key_counts": {
+            "Location.X": 4,
+            "Location.Y": 4,
+            "Location.Z": 4,
+            "Rotation.X": 4,
+            "Rotation.Y": 4,
+            "Rotation.Z": 4,
+            "Scale.X": 0,
+            "Scale.Y": 0,
+            "Scale.Z": 0
+          },
+          "channels_expected": 6,
+          "channels_seen": 9,
+          "distinct_frames": [
+            0,
+            110,
+            220,
+            329
+          ],
+          "frames_expected": 4,
+          "section": 0,
+          "total_keys": 24,
+          "track": "MovieScene3DTransformTrack"
+        }
+      ]
+    }
+  },
+  "method": "per-channel key counts read from the saved asset"
+}

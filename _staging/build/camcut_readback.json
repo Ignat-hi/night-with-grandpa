@@ -1,0 +1,89 @@
+{
+  "assets": {
+    "CS_01_Gate": {
+      "binding_count": 2,
+      "binding_guids": [
+        "<STRUCT 'GUID' (0X00000000DBE2DBC0) {}>",
+        "<STRUCT 'GUID' (0X00000000DBE2D920) {}>"
+      ],
+      "bound_cuts": 1,
+      "counted_cuts": 1,
+      "cut_tracks": 1,
+      "cuts": [
+        {
+          "guid": "4DD1CF9746663D0446556E88948597D6",
+          "text": "(Guid=4DD1CF9746663D0446556E88948597D6,SequenceID=0,ResolveParentIndex=0)",
+          "valid": true
+        }
+      ],
+      "cuts_resolve_to_a_binding": false,
+      "event_tracks": 1,
+      "loaded": true,
+      "path": "/Game/GrandpaNight/Cutscenes/CS_01_Gate",
+      "section_accessor": "get_sections",
+      "tracks": [
+        "MovieSceneEventTrack(1)",
+        "MovieSceneCameraCutTrack(1)"
+      ],
+      "tracks_total": 2,
+      "xform_tracks": 0
+    },
+    "CS_02_Factory": {
+      "binding_count": 2,
+      "binding_guids": [
+        "<STRUCT 'GUID' (0X00000000DBE2D770) {}>",
+        "<STRUCT 'GUID' (0X00000000DBE2D970) {}>"
+      ],
+      "bound_cuts": 1,
+      "counted_cuts": 1,
+      "cut_tracks": 1,
+      "cuts": [
+        {
+          "guid": "9A3E80C844E6FDBF47DE66A01660706D",
+          "text": "(Guid=9A3E80C844E6FDBF47DE66A01660706D,SequenceID=0,ResolveParentIndex=0)",
+          "valid": true
+        }
+      ],
+      "cuts_resolve_to_a_binding": false,
+      "event_tracks": 1,
+      "loaded": true,
+      "path": "/Game/GrandpaNight/Cutscenes/CS_02_Factory",
+      "section_accessor": "get_sections",
+      "tracks": [
+        "MovieSceneEventTrack(1)",
+        "MovieSceneCameraCutTrack(1)"
+      ],
+      "tracks_total": 2,
+      "xform_tracks": 0
+    },
+    "CS_03_Dawn": {
+      "binding_count": 2,
+      "binding_guids": [
+        "<STRUCT 'GUID' (0X00000000DBE2DC30) {}>",
+        "<STRUCT 'GUID' (0X00000000DBE2DBF0) {}>"
+      ],
+      "bound_cuts": 1,
+      "counted_cuts": 1,
+      "cut_tracks": 1,
+      "cuts": [
+        {
+          "guid": "89BA58F54DE56BB96A9D8887978AA8FA",
+          "text": "(Guid=89BA58F54DE56BB96A9D8887978AA8FA,SequenceID=0,ResolveParentIndex=0)",
+          "valid": true
+        }
+      ],
+      "cuts_resolve_to_a_binding": false,
+      "event_tracks": 1,
+      "loaded": true,
+      "path": "/Game/GrandpaNight/Cutscenes/CS_03_Dawn",
+      "section_accessor": "get_sections",
+      "tracks": [
+        "MovieSceneEventTrack(1)",
+        "MovieSceneCameraCutTrack(1)"
+      ],
+      "tracks_total": 2,
+      "xform_tracks": 0
+    }
+  },
+  "method": "loaded track objects; no byte scan, no name-table search"
+}

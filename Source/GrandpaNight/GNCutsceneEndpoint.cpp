@@ -176,6 +176,85 @@ int32 AGNCutsceneEndpoint::CountEventKeys(UObject* SequenceAsset)
 	return Keys.Num();
 }
 
+	// ============================================================================================
+	// THE CAMERA CUT TRACK IS NOT IN MovieScene->GetTracks(), AND THAT IS BY ENGINE DESIGN.
+	// ============================================================================================
+	// MEASURED on this engine, and it is the reason both counters below used to return 0 for
+	// every cutscene in the project no matter how correctly the assets were authored.
+	//
+	// UMovieScene keeps the camera cut track in a DEDICATED FIELD, not in the root track list:
+	//
+	//   MovieScene.h:758          UMovieSceneTrack* GetCameraCutTrack() const;
+	//   MovieScene.cpp:1357-1376  AddCameraCutTrack() assigns CameraCutTrack = NewObject<...>
+	//                              and NEVER touches Tracks[]
+	//   MovieScene.cpp:1379-1382  GetCameraCutTrack() { return CameraCutTrack; }
+	//
+	// and the scripting extension has to compensate for it, in two places, with Epic's own
+	// comment naming the reason:
+	//
+	//   MovieSceneSequenceExtensions.cpp:141-143
+	//       if (TrackType->IsChildOf(UMovieSceneCameraCutTrack::StaticClass()))
+	//           return MovieScene->AddCameraCutTrack(TrackType);      // dedicated field
+	//       else
+	//           return MovieScene->AddTrack(TrackType);                // root Tracks[]
+	//
+	//   MovieSceneSequenceExtensions.cpp:62-65   (GetTracks)
+	//       Tracks = MovieScene->GetTracks();
+	//       if (UMovieSceneTrack* CameraCutTrack = MovieScene->GetCameraCutTrack())
+	//           Tracks.Add(CameraCutTrack);
+	//
+	//   MovieSceneSequenceExtensions.cpp:87-92   (FindTracksByType)
+	//       // Have to check camera cut tracks separately since they're not in the root tracks
+	//       // array (why?)
+	//
+	// So a sequence whose ONLY cut track was authored through seq.add_track(...) -- which is
+	// the route author_cutscenes.py uses, and the route the Sequencer UI itself uses -- has
+	// GetTracks().Num() == 1 (the event track) and no camera cut track anywhere in it.
+	//
+	// ⛔ AND THIS IS THE THIRD WRONG EXPLANATION THIS FILE HAS ALREADY REFUTED, which is worth
+	// recording because the first two were also plausible and also wrong:
+	//   1. "a byte scan finds the track"            -- false, the name table retains every name
+	//   2. "it is a MASTER track, that is why GetTracks() misses it"  -- the reasoning was
+	//      RIGHT and the dismissal was wrong: GNCutsceneEndpointTests.cpp:171-175 rejected it
+	//      because UMovieScene::GetMasterTracks does not exist in 5.8 (the field is
+	//      MasterTracks_DEPRECATED, MovieScene.h:1424). The track is not a master track at
+	//      all -- it is a sibling of the root list, in its own field.
+	//   3. this one: a dedicated field, with GetCameraCutTrack() as the only accessor.
+	//
+	// WHY IT MATTERS BEYOND THE TEST: both counters are UFUNCTION(BlueprintPure), so any
+	// Blueprint asking "does this cutscene have a view target?" was told 0 for all three
+	// assets. A counter that cannot see the thing it counts is worse than no counter.
+	//
+	// The double-count guard is not paranoia: AddCameraCutTrack() never puts the track in
+	// Tracks[], but an asset IMPORTED from FBX or Alembic can carry a legacy camera cut track
+	// in the root list instead, and counting both would report 2 cuts where there is 1.
+	//
+	// File scope rather than inside GNCutsceneEndpointPrivate, because the namespace is already
+	// closed above this point (the two counters below are AGNCutsceneEndpoint members and open
+	// with `using namespace`). An earlier version of this edit closed the namespace a second
+	// time here and did not compile.
+static void GatherCameraCutTracks(const UMovieScene* Scene,
+	TArray<const UMovieSceneCameraCutTrack*>& Out)
+{
+	if (Scene == nullptr)
+	{
+		return;
+	}
+	for (UMovieSceneTrack* const Track : Scene->GetTracks())
+	{
+		if (const UMovieSceneCameraCutTrack* const Cut = Cast<UMovieSceneCameraCutTrack>(Track))
+		{
+			Out.Add(Cut);
+		}
+	}
+	// The dedicated field. Added only when it is not already in the root list.
+	if (const UMovieSceneCameraCutTrack* const Dedicated =
+			Cast<UMovieSceneCameraCutTrack>(Scene->GetCameraCutTrack()))
+	{
+		Out.AddUnique(Dedicated);
+	}
+}
+
 int32 AGNCutsceneEndpoint::CountCameraCutSections(UObject* SequenceAsset)
 {
 	using namespace GNCutsceneEndpointPrivate;
@@ -185,10 +264,11 @@ int32 AGNCutsceneEndpoint::CountCameraCutSections(UObject* SequenceAsset)
 	{
 		return 0;
 	}
+	TArray<const UMovieSceneCameraCutTrack*> CutTracks;
+	GatherCameraCutTracks(Scene, CutTracks);
 	int32 Count = 0;
-	for (UMovieSceneTrack* const Track : Scene->GetTracks())
+	for (const UMovieSceneCameraCutTrack* const CutTrack : CutTracks)
 	{
-		UMovieSceneCameraCutTrack* const CutTrack = Cast<UMovieSceneCameraCutTrack>(Track);
 		if (CutTrack != nullptr)
 		{
 			// GetAllSections(), NOT GetSections() - the latter does not exist.
@@ -209,10 +289,11 @@ int32 AGNCutsceneEndpoint::CountBoundCameraCuts(UObject* SequenceAsset)
 	{
 		return 0;
 	}
+	TArray<const UMovieSceneCameraCutTrack*> CutTracks;
+	GatherCameraCutTracks(Scene, CutTracks);
 	int32 Count = 0;
-	for (UMovieSceneTrack* const Track : Scene->GetTracks())
+	for (const UMovieSceneCameraCutTrack* const CutTrack : CutTracks)
 	{
-		UMovieSceneCameraCutTrack* const CutTrack = Cast<UMovieSceneCameraCutTrack>(Track);
 		if (CutTrack == nullptr)
 		{
 			continue;
@@ -222,7 +303,7 @@ int32 AGNCutsceneEndpoint::CountBoundCameraCuts(UObject* SequenceAsset)
 			// GetCameraBindingID is public BlueprintPure at
 			// MovieSceneCameraCutSection.h:41-45, so this needs no world.
 			if (const UMovieSceneCameraCutSection* const Cut =
-				Cast<UMovieSceneCameraCutSection>(Section))
+					Cast<UMovieSceneCameraCutSection>(Section))
 			{
 				if (Cut->GetCameraBindingID().IsValid())
 				{

@@ -1148,10 +1148,25 @@ REQUIRED = [
     ("LevelSequenceFactoryNew", ("LevelSequenceFactoryNew",)),
     ("AssetToolsHelpers", ("AssetToolsHelpers",)),
     ("EditorAssetLibrary", ("EditorAssetLibrary",)),
+    # PROMOTED FROM OPTIONAL 2026-10-04.  It was optional, the camera stage failed, it WARNED,
+    # and main()'s save gate is `if not FAILS:` -> save_all() -- so FAILS stayed empty,
+    # save_all() ran, and three .uasset went to disk with tracks=1 cut_tracks=0.  A camera cut
+    # track is not a presentation nicety: without it the sequence has NO view target, so the
+    # cutscene plays its events and never shows a frame.  Required means capability_report()
+    # returns False, main() prints "ABORTED BEFORE WRITING ANYTHING." and returns 1 before the
+    # first get_or_create_sequence(), so no asset is touched at all.
+    # (Grep `if not FAILS:` for the save gate rather than trusting a line number here -- this
+    # comment has already been shifted once by the edit that introduced it.)
+    ("MovieSceneCameraCutTrack", ("MovieSceneCameraCutTrack",)),
 ]
 
 OPTIONAL = [
-    ("MovieSceneCameraCutTrack", ("MovieSceneCameraCutTrack",)),
+    # MovieSceneSequenceExtensions is PROBED but not required.  It is the module that carries
+    # get_binding_id(), the route that actually produces a usable FMovieSceneObjectBindingID --
+    # but its absence must not be decided here, because a preflight abort on a missing module
+    # NAME would be a guess.  It is enforced where it can be measured instead: add_camera_cut()
+    # fails if no route yields a NON-ZERO binding id, and that failure skips save_all().
+    ("MovieSceneSequenceExtensions", ("MovieSceneSequenceExtensions",)),
     ("MovieScene3DTransformTrack", ("MovieScene3DTransformTrack",)),
     ("MovieSceneScriptingDoubleChannel", ("MovieSceneScriptingDoubleChannel",)),
     ("CineCameraActor", ("CineCameraActor",)),
@@ -1183,8 +1198,12 @@ def capability_report():
         say("  NOTHING WAS WRITTEN.  The three cutscenes cannot be authored on this build.")
         return False
     say("")
-    say("  All REQUIRED APIs present.  The optional ones decide how much camera work is done;")
-    say("  a missing optional degrades that feature and is reported, it does not abort.")
+    say("  All REQUIRED APIs present.  Of the optional ones, the transform-track surface")
+    say("  (MovieScene3DTransformTrack / MovieSceneScriptingDoubleChannel) decides how much of the")
+    say("  camera MOVE is animated: a missing one degrades that feature and is reported, it does")
+    say("  not abort.  The CAMERA CUT TRACK is no longer in that class -- it is required, because a")
+    say("  sequence with no cut track has no view target at all, and shipping one is the failure")
+    say("  this file exists to prevent.")
     return True
 
 
@@ -1308,12 +1327,28 @@ def add_camera(seq, cs):
     say("  -- camera: %s" % cs["title"])
     cam_cls = probe("CineCameraActor", "CineCameraActor")
     if cam_cls is None:
-        warn("%s: CineCameraActor is not exposed, so no camera binding was created.  The event "
-             "track is unaffected and still fires." % cs["title"])
+        # NOT a warn.  A camera cut is a POINTER to a binding; with no CineCameraActor there is
+        # no binding, so there is nothing for a cut to point at and the cutscene would play its
+        # events over no view at all.  This used to warn and return, which is one of the two
+        # silent doors by which three camera-less cutscenes reached disk.
+        fail("%s: CineCameraActor is not exposed on this build, so there is no camera BINDING and "
+             "therefore no camera cut that could bind to anything. The event track would still "
+             "fire, so this used to be survivable -- and it is why the three shipped cutscenes "
+             "have no cut track. Not authoring a cutscene nobody can see." % cs["title"])
         return None
     xform_cls = probe("MovieScene3DTransformTrack", "MovieScene3DTransformTrack")
     dbl_cls = probe("MovieSceneScriptingDoubleChannel", "MovieSceneScriptingDoubleChannel")
+    # Probed because _purge_camera_bindings() isinstance()s against it.  Without the probe a
+    # build that renamed the class would raise AttributeError deep inside the purge, where the
+    # traceback names a line in a helper rather than the missing capability.
+    probe("MovieSceneSpawnTrack", "MovieSceneSpawnTrack")
     cut_cls = probe("MovieSceneCameraCutTrack", "MovieSceneCameraCutTrack")
+    if cut_cls is None:
+        # Unreachable after the promotion above -- capability_report() aborts first -- so reaching
+        # here means the two lists disagree.  Say so rather than skipping the stage in silence.
+        fail("%s: MovieSceneCameraCutTrack is REQUIRED but probe() found it absent. The capability "
+             "report and this stage disagree, which is a bug in this file, not a missing feature."
+             % cs["title"])
     if xform_cls is None or dbl_cls is None:
         warn("%s: no transform-track surface, so the camera is spawned but NOT animated.  Add the "
              "keys by hand in the Sequencer." % cs["title"])
@@ -1323,6 +1358,9 @@ def add_camera(seq, cs):
     # the deprecated one is the fallback, and the choice is logged either way.
     binding = add_camera_binding(seq, cam_cls)
     if binding is None:
+        fail("%s: no camera binding was created, so there is nothing for a camera cut to point "
+             "at. add_camera_binding() has already reported why; this is the consequence."
+             % cs["title"])
         return None
     try:
         binding.set_name("%s_Cam" % cs["title"])
@@ -1359,6 +1397,75 @@ def _binding_count(seq):
     return n, "ok"
 
 
+def _purge_camera_bindings(seq):
+    """Remove every pre-existing spawnable CineCameraActor binding. Returns how many.
+
+    Written because the run that found this defect reported "0 warnings, 0 failures" while
+    leaving a dead camera in each of the three assets -- see the long comment at the call
+    site for the measured before/after binding counts across two runs.
+
+    A binding is a camera binding when its OBJECT TEMPLATE is a CineCameraActor.
+
+    MEASURED 2026-10-04, and this is the second wrong guess in this function, which is why
+    the route is recorded rather than just used:
+
+      * `MovieSceneSequenceExtensions.remove_binding(binding, seq)` does NOT EXIST. The full
+        member list of that class was enumerated (87 members) and it is absent; the call
+        raised AttributeError on all three assets. The first run of this purge therefore
+        removed nothing, WARNed about it, and still created a third camera binding.
+      * `MovieSceneBindingProxy.remove()` DOES exist, and takes no arguments -- the proxy
+        knows its own sequence. That is the route used.
+      * `LevelSequenceEditorSubsystem` has remove_all_bindings / remove_invalid_bindings but
+        nothing that removes ONE binding, and using remove_all_bindings would delete the
+        possessable root the event track needs.
+
+    The identification route is the template, not the spawn track: `get_object_template()`
+    returns the spawnable's template object, so isinstance() against CineCameraActor is a
+    direct answer. A MovieSceneSpawnTrack is only a hint that SOME spawnable exists, and an
+    earlier version of this function matched on it and would have deleted a non-camera
+    spawnable while claiming to have cleaned cameras.
+
+    NOT SILENT IF IT CANNOT DO IT. If get_bindings() raises the function returns -1 and the
+    caller says so as a WARN rather than a pass -- because "I could not check for orphans"
+    and "there are none" are the same sentence, and that conflation is the mistake this
+    whole file exists to stop making (see _binding_id_is_valid, and the query_extent
+    =(0,0,0) trap in AGENTS.md 3 item 6).
+    """
+    try:
+        bindings = list(U.MovieSceneSequenceExtensions.get_bindings(seq))
+    except Exception as exc:
+        warn("could not enumerate bindings to purge orphaned cameras: %s: %s"
+             % (type(exc).__name__, str(exc)[:140]))
+        return -1
+
+    doomed = []
+    for b in bindings:
+        try:
+            tmpl = b.get_object_template()
+        except Exception as exc:
+            warn("a binding did not expose an object template (%s: %s); it is left alone "
+                 "rather than guessed at" % (type(exc).__name__, str(exc)[:110]))
+            continue
+        if tmpl is None:
+            continue
+        if isinstance(tmpl, U.CineCameraActor):
+            try:
+                doomed.append((b, str(b.get_name()), str(tmpl.get_name())))
+            except Exception:
+                doomed.append((b, "<unnamed>", "<unnamed>"))
+
+    n = 0
+    for b, nm, tmpl_name in doomed:
+        try:
+            b.remove()
+            n += 1
+            say("     removed orphaned camera binding %s (template %s)" % (nm, tmpl_name))
+        except Exception as exc:
+            warn("could not remove camera binding %s: %s: %s -- it will keep spawning an "
+                 "unselected CineCameraActor" % (nm, type(exc).__name__, str(exc)[:120]))
+    return n
+
+
 def add_camera_binding(seq, cam_cls):
     """Add a spawnable CineCameraActor binding. Returns the proxy, or None.
 
@@ -1393,6 +1500,43 @@ def add_camera_binding(seq, cam_cls):
             warn("get_editor_subsystem(LevelSequenceEditorSubsystem) raised %s: %s"
                  % (type(exc).__name__, exc))
 
+    before, _ = _binding_count(seq)
+
+    # ============================================================================================
+    # 2026-10-04: A RE-RUN LEFT AN ORPHANED CAMERA BINDING, AND THE RUN REPORTED "0 FAILURES".
+    # ============================================================================================
+    # MEASURED across two runs of THIS file on the same three assets:
+    #
+    #   wave24b (29.09)  : "binding CREATED ... (bindings 0 -> 1)"   x3
+    #   this run (04.10) : "binding CREATED ... (bindings 1 -> 2)"   x3
+    #
+    # and a fresh-process read-back of the saved .uasset then found, per cutscene:
+    #
+    #   binding_count=2, BOTH named "CS_01_Gate_Cam", BOTH carrying a
+    #   MovieSceneSpawnTrack + a MovieScene3DTransformTrack with the SAME 24 keys at the SAME
+    #   four frames -- and exactly ONE camera cut, pointing at one of them.
+    #
+    # So the second binding is an ORPHAN: a spawnable that still spawns a CineCameraActor when
+    # the sequence plays, that no cut ever selects, and that nothing in the run reported. The
+    # cause is structural rather than a slip: this stage REMOVES a stale CameraCutTrack and a
+    # stale EventTrack at the top (see the per-cutscene "removed a stale ..." lines) but there
+    # was no matching removal for a stale BINDING, so every run adds one and none is ever
+    # reclaimed. The file is not idempotent, and an asset that grows a dead camera per run is
+    # not a re-author -- it is an append.
+    #
+    # It is invisible to the acceptance test as well, which is the more uncomfortable half:
+    # CameraCutsAreBound counts ROOT tracks (GNCutsceneEndpoint.cpp:189), so an extra binding
+    # cannot make it red. Only a fresh process that enumerates binding.get_tracks() sees it.
+    #
+    # THE FIX IS TO PURGE, NOT TO REUSE. Reuse would need a reliable way to identify the camera
+    # binding -- its display name is the only handle available and this file renames bindings
+    # right after creating them, so name-matching would be matching against its own output.
+    # Purging every pre-existing spawnable-CineCameraActor binding first makes the count
+    # deterministic: 0 in, exactly 1 out, on the first run and on the hundredth.
+    removed = _purge_camera_bindings(seq)
+    if removed:
+        say("     purged %d pre-existing camera binding(s) left by an earlier run -- they "
+            "spawn a CineCameraActor that no cut selects" % removed)
     before, _ = _binding_count(seq)
 
     attempts = []
@@ -1699,147 +1843,291 @@ def key_camera_transform(seq, binding, cs, xform_cls, dbl_cls):
     return added
 
 
+def _guid_value(g):
+    """The four uint32 lanes of a Guid as ONE hex string, or None if the shape is unfamiliar.
+
+    COMPARE VALUES, NOT str().  str() of a UE Guid prints the OBJECT ADDRESS -
+    "<Struct 'Guid' (0x00000000D9A2FA20) {}>" - so an earlier version of this check compared
+    two addresses, always found them unequal, and failed three perfectly good bindings.  An
+    identity check on a wrapper object is not a value check; this one looks at the four uint32
+    components.  Hoisted to module scope so the route resolver and the read-back check below
+    use the SAME comparison instead of two that can disagree.
+    """
+    if g is None:
+        return None
+    try:
+        if hasattr(g, "to_string"):
+            return str(g.to_string()).upper()
+        lanes = []
+        for k in ("a", "b", "c", "d"):
+            if hasattr(g, k):
+                lanes.append(int(getattr(g, k)) & 0xFFFFFFFF)
+        if len(lanes) == 4:
+            return "%08X%08X%08X%08X" % tuple(lanes)
+    except Exception as exc:
+        say("     _guid_value: unfamiliar Guid shape (%s: %s)" % (type(exc).__name__, exc))
+        return None
+    # Never swallow this into a silent None: a shape this function cannot read is a finding,
+    # and a caller that treats it as "not all zero" would call a null binding valid.
+    say("     _guid_value: object exposes neither to_string() nor a/b/c/d; shape UNKNOWN, so "
+        "this Guid cannot be certified and is treated as unreadable rather than as valid")
+    return None
+
+
+def _binding_id_guid(bid):
+    """The Guid carried by an FMovieSceneObjectBindingID, as a hex string, or None.
+
+    Accepts the STRUCT or a BARE Guid, because those are the two things this file has actually
+    held at different points in its own history and it must be able to certify either.  Every
+    failure path says which member it could not read; none of them returns a value that a caller
+    could mistake for "non-zero, therefore bound".
+    """
+    if bid is None:
+        return None
+    if hasattr(bid, "to_string"):
+        return _guid_value(bid)                      # already a bare Guid
+    if not hasattr(bid, "get_editor_property"):
+        say("     binding id is neither a Guid nor a struct (no to_string, no get_editor_property)")
+        return None
+    try:
+        inner = bid.get_editor_property("guid")
+    except Exception as exc:
+        say("     the binding id struct has no readable 'guid' member (%s: %s)"
+            % (type(exc).__name__, str(exc)[:140]))
+        return None
+    return _guid_value(inner)
+
+
+def _binding_id_is_valid(bid):
+    """True ONLY for a binding id carrying a NON-ZERO guid.
+
+    An all-zero guid is a NULL binding: the cut exists, the sequence plays, and the player never
+    gets a view target.  This is the predicate that makes "0 == 0" impossible to mistake for a
+    pass, which is precisely how the original defect survived three runs.
+    """
+    v = _binding_id_guid(bid)
+    if v is None:
+        return False
+    return not set(v) <= {"0"}
+
+
+def _resolve_camera_binding_id(seq, binding, title):
+    """A FINISHED, NON-NULL FMovieSceneObjectBindingID for `binding`, or None after failing.
+
+    ============================================================================================
+    THE ROUTE THIS FILE NEVER TRIED, AND IT IS THE ENGINE'S OWN FACTORY.
+    ============================================================================================
+    Everything below used to go through `binding.get_id()`, which returns a Guid, and then try
+    to wrap that Guid in an FMovieSceneObjectBindingID by hand.  Both halves of that are wrong:
+
+      * MEASURED 2026-09-29, three sequences, the bare-Guid write:
+            TypeError: MovieSceneCameraCutSection: Failed to convert type 'Guid' to property
+            'CameraBindingID' (StructProperty) for attribute 'camera_binding_id'
+            NativizeStructInstance: Cannot nativize 'Guid' as 'MovieSceneObjectBindingID'
+      * MEASURED 2026-09-29, the hand-built struct: `holder.set_editor_property("guid", bid)`
+        does NOT take on this build.  The struct reads back as 00000000000000000000000000000000,
+        the setter then ACCEPTS that null struct without raising, and the run reported
+        "0 warnings, 0 failures" while saving three cutscenes whose camera cut pointed at
+        nothing.  All three .uasset were byte-identical afterwards, so the binding was not
+        persisting either.
+
+    So the hand-built route is not a fallback, it is a KNOWN-BAD route.  The correct one is the
+    engine's own factory, which takes the SEQUENCE as well as the proxy precisely because a
+    binding id is only meaningful relative to its sequence:
+
+      MovieSceneSequenceExtensions.h:456-457
+          UFUNCTION(BlueprintCallable, meta=(ScriptMethod))
+          static FMovieSceneObjectBindingID GetBindingID(UMovieSceneSequence* Sequence,
+                                                         const FMovieSceneBindingProxy& Binding);
+
+    and the engine's own doc comment on that function names camera cuts as its use case
+    (MovieSceneSequenceExtensions.h:466).  FMovieSceneObjectBindingID is
+    USTRUCT(BlueprintType, ...) at MovieSceneObjectBindingID.h:201, so the returned struct is
+    nativisable as-is -- there is nothing to construct and nothing to set by hand.
+
+    ROUTE 2 IS KEPT ONLY AS A DIAGNOSTIC: it is retained so the run PRINTS what the hand-built
+    route produces on this build, which is the evidence that route 1 was needed.  It is never
+    accepted unless it independently carries a non-zero guid.
+    """
+    # ---- ROUTE 1: the engine builds the finished struct ------------------------
+    ext = probe("MovieSceneSequenceExtensions", "MovieSceneSequenceExtensions")
+    getter = getattr(ext, "get_binding_id", None) if ext is not None else None
+    if getter is None:
+        say("     route 1 unavailable: %s exposes no get_binding_id"
+            % ("unreal.MovieSceneSequenceExtensions" if ext is not None
+               else "unreal.MovieSceneSequenceExtensions is absent"))
+    else:
+        cand = None
+        try:
+            cand = getter(seq, binding)
+        except Exception as exc:
+            say("     route 1 get_binding_id(seq, binding) raised: %s: %s"
+                % (type(exc).__name__, str(exc)[:160]))
+            cand = None
+        if cand is None:
+            say("     route 1 get_binding_id(seq, binding) returned None")
+        else:
+            v = _binding_id_guid(cand)
+            if v is not None and not set(v) <= {"0"}:
+                CAPS["camera_binding_id_route"] = ("OK",
+                                                  "MovieSceneSequenceExtensions.get_binding_id")
+                say("     route 1 OK -- the engine's own struct carries guid %s" % v)
+                return cand
+            say("     route 1 returned a struct carrying NO usable guid (read back %s); "
+                "treating it as NULL rather than as a binding"
+                % (v or "<unreadable, which is not a pass>"))
+
+    # ---- ROUTE 1b: THE SAME FUNCTION, HOISTED. --------------------------------
+    # get_binding_id is declared UFUNCTION(BlueprintCallable, meta=(ScriptMethod)), and a
+    # ScriptMethod is exposed TWICE by the Python bindings: as a static on the extension class
+    # (route 1) AND as a method bound onto the FIRST PARAMETER's class, i.e. onto the sequence
+    # itself.  Which of the two exists depends on how the plugin's bindings were generated on a
+    # given engine build, and this script cannot open the engine to find out -- so it tries the
+    # hoisted form as well.  This is the same reason add_events() probes add_event_trigger_section
+    # on the INSTANCE rather than on the track class (:1905-1913): "hasattr on the class is the
+    # wrong test" for a ScriptMethod, and guessing wrong here would report the route unavailable
+    # and fall through to the known-bad hand-built one.
+    hoisted = getattr(seq, "get_binding_id", None)
+    if hoisted is not None:
+        try:
+            cand = hoisted(binding)
+        except Exception as exc:
+            say("     route 1b seq.get_binding_id(binding) raised: %s: %s"
+                % (type(exc).__name__, str(exc)[:160]))
+            cand = None
+        if cand is not None:
+            v = _binding_id_guid(cand)
+            if v is not None and not set(v) <= {"0"}:
+                CAPS["camera_binding_id_route"] = ("OK", "hoisted seq.get_binding_id(binding)")
+                say("     route 1b OK -- the hoisted ScriptMethod carries guid %s" % v)
+                return cand
+            say("     route 1b returned a struct carrying NO usable guid (read back %s); "
+                "treating it as NULL" % (v or "<unreadable>"))
+        else:
+            say("     route 1b seq.get_binding_id(binding) returned None")
+    else:
+        say("     route 1b unavailable: the sequence exposes no hoisted get_binding_id")
+
+    # ---- ROUTE 2: build it here.  Diagnostic, and known-bad on this build. -----
+    try:
+        raw = binding.get_id()
+    except Exception as exc:
+        say("     route 2 binding.get_id() raised: %s: %s" % (type(exc).__name__, str(exc)[:140]))
+        raw = None
+    struct_cls = probe("MovieSceneObjectBindingID", "MovieSceneObjectBindingID")
+    if raw is not None and struct_cls is not None:
+        try:
+            holder = struct_cls()
+        except Exception as exc:
+            say("     route 2 MovieSceneObjectBindingID() raised: %s: %s"
+                % (type(exc).__name__, str(exc)[:140]))
+            holder = None
+        if holder is not None:
+            try:
+                holder.set_editor_property("guid", raw)
+            except Exception as exc:
+                say("     route 2 set_editor_property('guid', ...) raised: %s: %s"
+                    % (type(exc).__name__, str(exc)[:140]))
+            v2 = _binding_id_guid(holder)
+            if v2 is not None and not set(v2) <= {"0"}:
+                CAPS["camera_binding_id_route"] = ("OK", "hand-built MovieSceneObjectBindingID")
+                say("     route 2 carried the guid %s after all on this build -- route 1 was "
+                    "unavailable, not necessary. Recorded so the next run knows." % v2)
+                return holder
+            say("     route 2 (hand-built) produced %s -- the KNOWN-BAD all-zero struct from "
+                "2026-09-29. Not used." % (v2 or "<unreadable>"))
+    else:
+        say("     route 2 not attempted: raw=%s struct_cls=%s"
+            % ("<none>" if raw is None else "present",
+               "<absent>" if struct_cls is None else "present"))
+
+    CAPS["camera_binding_id_route"] = ("MISSING", "no route produced a non-zero binding id")
+    fail("%s: NO route produced a NON-ZERO FMovieSceneObjectBindingID, so a camera cut would be "
+         "bound to nothing. A null binding id is a cutscene that does not cut: the track and the "
+         "section exist, the sequence plays, the events fire, and the player never gets a view "
+         "target. The setter accepts a null struct SILENTLY, which is the exact failure this "
+         "check exists to catch. Not writing a null-bound cut." % title)
+    return None
+
+
 def add_camera_cut(seq, binding, cut_cls, cs):
     """One camera cut at frame 0, bound to the camera binding, spanning the cutscene."""
     try:
         track = seq.add_track(cut_cls)
     except Exception as exc:
-        warn("%s: could not add a camera cut track: %s: %s" % (cs["title"], type(exc).__name__, exc))
+        fail("%s: could not add a camera cut track: %s: %s" % (cs["title"], type(exc).__name__, exc))
         return None
     if track is None:
-        warn("%s: add_track returned None for the camera cut track" % cs["title"])
+        fail("%s: add_track returned None for the camera cut track, so the sequence has no view "
+             "target. This is the failure that shipped: it used to WARN, main()'s save gate is "
+             "`if not FAILS:`, so the asset saved anyway." % cs["title"])
         return None
     try:
         section = track.add_section()
     except Exception as exc:
-        warn("%s: camera cut add_section failed: %s: %s" % (cs["title"], type(exc).__name__, exc))
+        fail("%s: camera cut add_section failed: %s: %s" % (cs["title"], type(exc).__name__, exc))
         return None
     if section is None:
-        warn("%s: camera cut track produced no section" % cs["title"])
+        fail("%s: the camera cut track produced no section. A track with no section cuts nothing."
+             % cs["title"])
         return None
     try:
         section.set_range(0, cs["end_frame"])
     except Exception as exc:
-        warn("%s: camera cut set_range failed: %s" % (cs["title"], exc))
+        # Deliberately still a WARN, and deliberately so: this matches how add_events() treats
+        # its own set_range (:1892-1894) -- the section keeps its default infinite range and
+        # every key still fires. A range is not a binding. What is a binding is below, and that
+        # is a hard failure.
+        warn("%s: camera cut set_range failed: %s: %s -- the section keeps its default infinite "
+             "range, which still covers the whole cutscene" % (cs["title"], type(exc).__name__, exc))
+
     # Bind the cut to the camera.  MovieSceneCameraCutSection exposes SetCameraBindingID as a
     # UFUNCTION(BlueprintCallable) and CameraBindingID as UPROPERTY(EditAnywhere)
     # (Sections/MovieSceneCameraCutSection.h:39-49).
     #
-    # THE BARE GUID IS THE BUG, AND IT WAS FOUND BY A WARN THAT WAS NOT AN ERROR.
-    # MEASURED 2026-09-29, this exact call, three sequences:
-    #   TypeError: MovieSceneCameraCutSection: Failed to convert type 'Guid' to property
-    #   'CameraBindingID' (StructProperty) for attribute 'camera_binding_id'
-    #   NativizeStructInstance: Cannot nativize 'Guid' as 'MovieSceneObjectBindingID'
+    # HOW THE STRUCT IS OBTAINED is now _resolve_camera_binding_id(), which tries the engine's
+    # own get_binding_id(seq, binding) FIRST.  The history of the two routes that came before it
+    # -- a bare Guid, then a hand-built struct -- is recorded there in full, because both of them
+    # fail in the way this project has been bitten by before: silently, and green.
+    bid = _resolve_camera_binding_id(seq, binding, cs["title"])
+    if bid is None:
+        return None      # already failed, with the reason
+
+    # Two write routes, both with the SAME correctly-populated struct. The setter is the UFUNCTION
+    # the engine documents (MovieSceneCameraCutSection.h:39-49); the reflection path is the
+    # fallback for builds where the UFUNCTION is not exposed to Python.
     #
-    # `binding.get_id()` returns a Guid.  `camera_binding_id` is not a Guid - it is an
-    # FMovieSceneObjectBindingID, a STRUCT wrapping one.  The old comment above claimed
-    # the struct "has no python-reachable constructor from a Guid", and used that as the
-    # reason to pass the bare Guid anyway.  That reasoning was wrong and self-defeating:
-    # the property write raised, the raise was caught, the cut was left unbound, and the
-    # run still reported "0 failures" - a green sheet over three cutscenes whose camera
-    # never takes.
-    #
-    # FMovieSceneObjectBindingID is a plain USTRUCT with a single Guid member, so it
-    # nativises fine through its own Python type.  Build the STRUCT and write that.
-    # The fallback below exists because a struct constructor is exactly the sort of API
-    # that has been spelled differently across versions, and a silent no-op here costs a
-    # whole cutscene.
-    try:
-        bid = binding.get_id()
-        struct_cls = probe("MovieSceneObjectBindingID", "MovieSceneObjectBindingID")
-        if struct_cls is None:
-            fail("%s: unreal.MovieSceneObjectBindingID is not exposed on this build; cannot "
-                 "construct the CameraBindingID struct" % cs["title"])
+    # ⛔ AND THE READ-BACK IS NOW LOAD-BEARING.  It used to `say()` the value and return on the
+    # first route that did not RAISE -- so a route that wrote a null struct without complaint
+    # was accepted, which is the same all-zero defect the resolver exists to prevent, one level
+    # up. "It did not raise" is not "it was written": a value that cannot be read back is a
+    # failure here, never a pass.
+    for route, writer in (("set_camera_binding_id", lambda: section.set_camera_binding_id(bid)),
+                          ("set_editor_property",
+                           lambda: section.set_editor_property("camera_binding_id", bid))):
+        try:
+            writer()
+        except Exception as exc:
+            say("     route %s did not take: %s: %s" % (route, type(exc).__name__, str(exc)[:140]))
+            continue
+        try:
+            back = section.get_editor_property("camera_binding_id")
+        except Exception as exc:
+            say("     route %s wrote but the read-back itself raised: %s: %s -- an unwritable "
+                "binding is not a bound one"
+                % (route, type(exc).__name__, str(exc)[:140]))
+            continue
+        if _binding_id_is_valid(back):
+            say("     camera cut at f0 bound to the camera via %s; read-back guid=%s"
+                % (route, _binding_id_guid(back)))
             return section
+        say("     route %s did not raise but wrote NO usable guid (read back %s); trying the next "
+            "route" % (route, _binding_id_guid(back) or "<unreadable>"))
 
-        # THE STRUCT MUST CARRY THE REAL GUID.  A default-constructed
-        # MovieSceneObjectBindingID nativises fine, the setter accepts it without
-        # raising, and the read-back looks like a struct - so the first version of
-        # this fix reported "0 warnings, 0 failures" while binding every cut to a
-        # NULL binding, which is unbound in exactly the way we are trying to escape.
-        # The read-back below is therefore checked for a NON-ZERO guid, not merely
-        # for being a struct.
-        # NOTE: `struct_cls.static_struct()` returns a ScriptStruct, which is NOT
-        # callable on this build ("'ScriptStruct' object is not callable"). The UStruct
-        # type itself is constructible with no arguments -- which is what the earlier
-        # "call() takes at most 0 arguments (1 given)" error was actually telling us.
-        # So: construct via the class, then set the single Guid member by reflection.
-        holder = struct_cls()
-        holder.set_editor_property("guid", bid)
-        # Prove the guid survived the round trip into the struct before writing it.
-        #
-        # COMPARE VALUES, NOT str(). `str()` of a UE Guid prints the OBJECT ADDRESS -
-        # "<Struct 'Guid' (0x00000000D9A2FA20) {}>" - so the first version of this
-        # check compared two addresses, always found them unequal, and failed three
-        # perfectly good bindings. An identity check on a wrapper object is not a
-        # value check; this one looks at the four uint32 components.
-        def _guid_value(g):
-            """The four uint32 lanes of a Guid, or None if the shape is unfamiliar."""
-            try:
-                if hasattr(g, "to_string"):
-                    return str(g.to_string()).upper()
-                lanes = []
-                for k in ("a", "b", "c", "d"):
-                    if hasattr(g, k):
-                        lanes.append(int(getattr(g, k)) & 0xFFFFFFFF)
-                if len(lanes) == 4:
-                    return "%08X%08X%08X%08X" % tuple(lanes)
-            except Exception:
-                pass
-            return None
-
-        want = _guid_value(bid)
-        carried = holder.get_editor_property("guid")
-        got = _guid_value(carried)
-
-        # AN ALL-ZERO GUID IS A NULL BINDING, and it is the failure this whole
-        # investigation is about. Measured 2026-09-29: `holder.set_editor_property(
-        # "guid", bid)` does NOT take on this build -- the struct reads back as
-        # 00000000000000000000000000000000 -- and the setter then accepts that
-        # null struct without raising, so the run reported "0 warnings, 0 failures"
-        # and saved three cutscenes whose camera cut points at nothing. The three
-        # .uasset files were byte-identical afterwards, so the BINDING is not
-        # persisting either.
-        #
-        # So a zero guid is a FAILURE, not a pass. The alternative is the state this
-        # file used to be in: green, saved, and wrong.
-        if got is not None and set(got) <= {"0"}:
-            fail("%s: the CameraBindingID struct came back ALL-ZERO (set %s, read back %s), so "
-                 "the camera cut would be bound to nothing. A null binding id is a cutscene that "
-                 "does not cut, and the setter accepts it silently - that is the exact failure this "
-                 "check exists to catch. Not writing a null-bound cut."
-                 % (cs["title"], want, got))
-            return section
-
-        if want is not None and got is not None and want != got:
-            fail("%s: the CameraBindingID struct did not carry the guid (wanted %s, read "
-                 "back %s). Refusing to write a cut bound to the wrong id."
-                 % (cs["title"], want, got))
-            return section
-        say("     struct carries the binding guid %s" % (got or "(unreadable, write-only on this build)"))
-
-        # Two write routes, both with the SAME correctly-populated struct. The
-        # setter is the UFUNCTION the engine documents (MovieSceneCameraCutSection.h:39-49);
-        # the reflection path is the fallback for builds where the UFUNCTION is not
-        # exposed to Python.
-        for route, writer in (("setter", lambda: section.set_camera_binding_id(holder)),
-                              ("set_editor_property",
-                               lambda: section.set_editor_property("camera_binding_id", holder))):
-            try:
-                writer()
-                got = section.get_editor_property("camera_binding_id")
-                say("     camera cut at f0 bound to the camera via %s; read-back=%r"
-                    % (route, str(got)[:60]))
-                return section
-            except Exception as exc:
-                say("     route %s did not take: %s: %s" % (route, type(exc).__name__, str(exc)[:120]))
-        fail("%s: the CameraBindingID struct was correct but NEITHER write route took, so the cut "
-             "is still UNBOUND - a broken cutscene, not an advisory." % cs["title"])
-    except Exception as exc:
-        fail("%s: could not bind the camera cut to the camera (%s: %s). The cut is UNBOUND and "
-             "will not take - this is a broken cutscene, not an advisory." % (cs["title"],
-                                                                               type(exc).__name__, exc))
-    return section
+    fail("%s: the binding id was correct but NEITHER write route produced a readable non-zero "
+         "CameraBindingID, so the cut is still UNBOUND - a broken cutscene, not an advisory."
+         % cs["title"])
+    return None
 
 
 
