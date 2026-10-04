@@ -1,0 +1,2643 @@
+{
+  "map_wanted": "L_ParkNight",
+  "cutscene_expected": "CS_01_Gate",
+  "config": {
+    "map": "L_ParkNight",
+    "cutscene": "CS_01_Gate",
+    "cs_seconds": 9.0,
+    "window_s": 43.0,
+    "night_s": 430,
+    "sample_gap_s": 0.3,
+    "shot_w": 1280,
+    "shot_h": 720,
+    "full_night": true,
+    "hold_editor": true
+  },
+  "shot_w": 1280,
+  "shot_h": 720,
+  "cs_seconds_measured_for_window": 9.0,
+  "hold_editor": true,
+  "map_assert": {
+    "editor_world_at_script_start": "L_ParkNight",
+    "pie_world": "L_ParkNight",
+    "world_path_name": "/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight",
+    "asserted_on": "pie_world + world_path_name (no editor_world_confirmed in config)",
+    "all_three_agree": true
+  },
+  "api": {
+    "AutomationLibrary": true,
+    "take_high_res_screenshot": true,
+    "take_high_res_screenshot_doc": "X.take_high_res_screenshot(res_x, res_y, filename, camera=None, mask_enabled=False, capture_hdr=False, comparison_tolerance=ComparisonTolerance.LOW, comparison_notes=\"\", delay=0.000000, force_game_vie",
+    "EditorLevelLibrary.get_pie_worlds": true,
+    "UnrealEditorSubsystem.get_game_world": true,
+    "PlayerController.get_view_target": true,
+    "CineCameraActor": true
+  },
+  "pie_started": false,
+  "autoplay_issued": true,
+  "pawn": {
+    "at_start": {
+      "player_controller": "GNMenuPlayerController_0",
+      "pawn_source": "PlayerController.get_controlled_pawn",
+      "pawn": "GNCharacter_0",
+      "pawn_class": "GNCharacter",
+      "loc": [
+        -2500.0,
+        4400.0,
+        100.3
+      ]
+    },
+    "samples": [
+      {
+        "t": 9.8,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 15.3,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 20.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 25.9,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 31.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 36.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 41.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 46.8,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 52.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 57.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 62.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 67.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 72.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 77.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 82.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 88.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 93.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 98.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 103.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 108.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 113.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 119.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 124.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 129.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 134.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 139.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 145.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 150.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 155.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 160.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 165.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 170.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 176.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 181.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 186.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 191.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 196.5,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 201.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 207.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 212.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 217.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 223.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 228.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 233.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 238.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 243.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 249.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 254.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 259.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 264.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 269.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 275.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 280.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 285.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 290.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 295.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 301.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 306.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 311.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 316.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 322.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 327.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 332.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 337.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 342.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 347.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 352.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 357.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 362.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 368.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 373.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 378.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 383.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 388.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 394.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 399.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 404.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 409.7,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 415.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 420.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      },
+      {
+        "t": 425.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          -2500.0,
+          4400.0,
+          100.3
+        ]
+      }
+    ]
+  },
+  "samples": [
+    {
+      "n": 0,
+      "t": 11.07,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_000.png",
+      "cine_loc": [
+        1800.0,
+        -900.0,
+        165.0
+      ],
+      "cine_rot": [
+        -4.0,
+        20.0,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2500.0,
+        1815.5,
+        113.5
+      ],
+      "threat_dist_cm": 5085.9,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 0,
+      "t": 10.65,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_000.png",
+      "cine_loc": [
+        1800.0,
+        -900.0,
+        165.0
+      ],
+      "cine_rot": [
+        -4.0,
+        20.0,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2500.0,
+        1815.5,
+        113.5
+      ],
+      "threat_dist_cm": 5085.9,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 2,
+      "t": 11.51,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_002.png",
+      "cine_loc": [
+        1800.0,
+        -900.0,
+        165.0
+      ],
+      "cine_rot": [
+        -4.0,
+        20.0,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2500.0,
+        1815.5,
+        113.5
+      ],
+      "threat_dist_cm": 5085.9,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 0,
+      "t": 10.23,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_000.png",
+      "cine_loc": [
+        1800.0,
+        -900.0,
+        165.0
+      ],
+      "cine_rot": [
+        -4.0,
+        20.0,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2500.0,
+        1815.5,
+        113.5
+      ],
+      "threat_dist_cm": 5085.9,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 0,
+      "t": 9.85,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_000.png",
+      "cine_loc": [
+        1800.0,
+        -900.0,
+        165.0
+      ],
+      "cine_rot": [
+        -4.0,
+        20.0,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2500.0,
+        1815.5,
+        113.5
+      ],
+      "threat_dist_cm": 5085.9,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 5,
+      "t": 12.0,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_005.png",
+      "cine_loc": [
+        1819.9,
+        -893.7,
+        165.1
+      ],
+      "cine_rot": [
+        -3.9,
+        20.3,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2500.0,
+        1815.5,
+        113.5
+      ],
+      "threat_dist_cm": 5099.4,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 6,
+      "t": 12.65,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_006.png",
+      "cine_loc": [
+        1874.0,
+        -876.7,
+        165.3
+      ],
+      "cine_rot": [
+        -3.8,
+        21.0,
+        0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2500.0,
+        1815.5,
+        113.5
+      ],
+      "threat_dist_cm": 5136.3,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 7,
+      "t": 13.21,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_007.png",
+      "cine_loc": [
+        1953.6,
+        -851.2,
+        165.7
+      ],
+      "cine_rot": [
+        -3.5,
+        22.1,
+        0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2570.0,
+        1851.5,
+        113.3
+      ],
+      "threat_dist_cm": 5269.7,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 8,
+      "t": 13.79,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_008.png",
+      "cine_loc": [
+        2050.3,
+        -819.9,
+        166.2
+      ],
+      "cine_rot": [
+        -3.2,
+        23.4,
+        0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2629.4,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 5460.5,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 9,
+      "t": 14.37,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_009.png",
+      "cine_loc": [
+        2155.6,
+        -785.2,
+        166.7
+      ],
+      "cine_rot": [
+        -2.8,
+        24.8,
+        0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.7,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 5531.1,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 10,
+      "t": 14.78,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_010.png",
+      "cine_loc": [
+        2260.8,
+        -749.6,
+        167.2
+      ],
+      "cine_rot": [
+        -2.5,
+        26.2,
+        0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.7,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 5604.8,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 11,
+      "t": 15.25,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_011.png",
+      "cine_loc": [
+        2357.5,
+        -715.6,
+        167.8
+      ],
+      "cine_rot": [
+        -2.1,
+        27.5,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.7,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 5673.0,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 12,
+      "t": 15.74,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_012.png",
+      "cine_loc": [
+        2442.5,
+        -683.7,
+        168.3
+      ],
+      "cine_rot": [
+        -1.9,
+        28.5,
+        0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.7,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 5732.9,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 13,
+      "t": 16.22,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_013.png",
+      "cine_loc": [
+        2539.2,
+        -645.2,
+        168.9
+      ],
+      "cine_rot": [
+        -1.5,
+        29.7,
+        0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.6,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 5800.9,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 14,
+      "t": 16.62,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_014.png",
+      "cine_loc": [
+        2644.4,
+        -601.9,
+        169.6
+      ],
+      "cine_rot": [
+        -1.2,
+        30.9,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.6,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 5875.6,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 15,
+      "t": 17.07,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_015.png",
+      "cine_loc": [
+        2748.1,
+        -558.3,
+        170.3
+      ],
+      "cine_rot": [
+        -0.8,
+        32.1,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.6,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 5950.0,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 16,
+      "t": 17.54,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_016.png",
+      "cine_loc": [
+        2845.0,
+        -517.0,
+        170.9
+      ],
+      "cine_rot": [
+        -0.5,
+        33.2,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.6,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 6020.3,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 17,
+      "t": 18.01,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_017.png",
+      "cine_loc": [
+        2925.0,
+        -482.6,
+        171.5
+      ],
+      "cine_rot": [
+        -0.3,
+        34.2,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.6,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 6079.0,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 18,
+      "t": 18.45,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_018.png",
+      "cine_loc": [
+        2979.5,
+        -458.9,
+        171.9
+      ],
+      "cine_rot": [
+        -0.1,
+        34.8,
+        0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.6,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 6119.3,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 19,
+      "t": 18.9,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_019.png",
+      "cine_loc": [
+        3000.0,
+        -450.0,
+        172.0
+      ],
+      "cine_rot": [
+        -0.0,
+        35.0,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.6,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 6134.5,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 20,
+      "t": 19.33,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_020.png",
+      "cine_loc": [
+        3000.0,
+        -450.0,
+        172.0
+      ],
+      "cine_rot": [
+        -0.0,
+        35.0,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.6,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 6134.5,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 21,
+      "t": 19.79,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_021.png",
+      "cine_loc": [
+        3000.0,
+        -450.0,
+        172.0
+      ],
+      "cine_rot": [
+        -0.0,
+        35.0,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.6,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 6134.5,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 22,
+      "t": 20.25,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_022.png",
+      "cine_loc": [
+        3000.0,
+        -450.0,
+        172.0
+      ],
+      "cine_rot": [
+        -0.0,
+        35.0,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.6,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 6134.5,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 23,
+      "t": 20.7,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_023.png",
+      "cine_loc": [
+        3000.0,
+        -450.0,
+        172.0
+      ],
+      "cine_rot": [
+        -0.0,
+        35.0,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.6,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 6134.5,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 24,
+      "t": 21.13,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_024.png",
+      "cine_loc": [
+        3000.0,
+        -450.0,
+        172.0
+      ],
+      "cine_rot": [
+        -0.0,
+        35.0,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.6,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 6134.5,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 25,
+      "t": 21.6,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_025.png",
+      "cine_loc": [
+        3000.0,
+        -450.0,
+        172.0
+      ],
+      "cine_rot": [
+        -0.0,
+        35.0,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.6,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 6134.5,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 26,
+      "t": 22.07,
+      "world": "L_ParkNight",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_01_Gate_Cam_0",
+      "cine_actors": [
+        "CS_01_Gate_Cam_0"
+      ],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_026.png",
+      "cine_loc": [
+        3000.0,
+        -450.0,
+        172.0
+      ],
+      "cine_rot": [
+        -0.0,
+        35.0,
+        -0.0
+      ],
+      "cine_fov": 37.5,
+      "threat_name": "BP_Threat_C_0",
+      "threat_loc": [
+        -2626.6,
+        1993.4,
+        115.3
+      ],
+      "threat_dist_cm": 6134.4,
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 27,
+      "t": 22.57,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_027.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 28,
+      "t": 23.01,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_028.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 29,
+      "t": 23.46,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_029.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 30,
+      "t": 23.98,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_030.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 31,
+      "t": 24.47,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_031.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 32,
+      "t": 24.94,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_032.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 33,
+      "t": 25.39,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_033.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 34,
+      "t": 25.87,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_034.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 35,
+      "t": 26.37,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_035.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 36,
+      "t": 26.83,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_036.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 37,
+      "t": 27.31,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_037.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 38,
+      "t": 27.82,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_038.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 39,
+      "t": 28.34,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_039.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 40,
+      "t": 28.78,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_040.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 41,
+      "t": 29.2,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_041.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 42,
+      "t": 29.69,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_042.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 43,
+      "t": 30.18,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_043.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 44,
+      "t": 30.61,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_044.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 45,
+      "t": 31.06,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_045.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 46,
+      "t": 31.56,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_046.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 47,
+      "t": 32.13,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_047.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 48,
+      "t": 32.59,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_048.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 49,
+      "t": 33.03,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_049.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 50,
+      "t": 33.56,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_050.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 51,
+      "t": 34.07,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_051.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 52,
+      "t": 34.51,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_052.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 53,
+      "t": 34.98,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_053.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 54,
+      "t": 35.5,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_054.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 55,
+      "t": 35.97,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_055.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 56,
+      "t": 36.42,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_056.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 57,
+      "t": 36.9,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_057.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 58,
+      "t": 37.4,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_058.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 59,
+      "t": 37.91,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_059.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 60,
+      "t": 38.36,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_060.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 61,
+      "t": 38.76,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_061.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 62,
+      "t": 39.21,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_062.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 63,
+      "t": 39.71,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_063.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 64,
+      "t": 40.19,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_064.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 65,
+      "t": 40.68,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_065.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 66,
+      "t": 41.19,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_066.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 67,
+      "t": 41.65,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_067.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 68,
+      "t": 42.07,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_068.png",
+      "shot_task": "AutomationEditorTask"
+    },
+    {
+      "n": 69,
+      "t": 42.57,
+      "world": "L_ParkNight",
+      "view_target": "GNCharacter",
+      "view_target_is_cine": false,
+      "view_target_actor": "GNCharacter_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_069.png",
+      "shot_task": "AutomationEditorTask"
+    }
+  ],
+  "cut": {
+    "frames_total": 70,
+    "frames_with_cine_view_target": 27,
+    "frames_with_pawn_view_target": 43,
+    "distinct_view_targets": [
+      "CineCameraActor",
+      "GNCharacter"
+    ],
+    "cine_actor_names_in_world": [
+      "CS_01_Gate_Cam_0"
+    ],
+    "first_cine_t": 11.07,
+    "last_cine_t": 22.07,
+    "cine_span_s": 11.0,
+    "cine_cam_transforms": [
+      {
+        "n": 0,
+        "t": 11.07,
+        "loc": [
+          1800.0,
+          -900.0,
+          165.0
+        ],
+        "rot": [
+          -4.0,
+          20.0,
+          -0.0
+        ],
+        "fov": 37.5,
+        "threat_dist_cm": 5085.9
+      },
+      {
+        "n": 0,
+        "t": 10.65,
+        "loc": [
+          1800.0,
+          -900.0,
+          165.0
+        ],
+        "rot": [
+          -4.0,
+          20.0,
+          -0.0
+        ],
+        "fov": 37.5,
+        "threat_dist_cm": 5085.9
+      },
+      {
+        "n": 2,
+        "t": 11.51,
+        "loc": [
+          1800.0,
+          -900.0,
+          165.0
+        ],
+        "rot": [
+          -4.0,
+          20.0,
+          -0.0
+        ],
+        "fov": 37.5,
+        "threat_dist_cm": 5085.9
+      },
+      {
+        "n": 0,
+        "t": 10.23,
+        "loc": [
+          1800.0,
+          -900.0,
+          165.0
+        ],
+        "rot": [
+          -4.0,
+          20.0,
+          -0.0
+        ],
+        "fov": 37.5,
+        "threat_dist_cm": 5085.9
+      },
+      {
+        "n": 0,
+        "t": 9.85,
+        "loc": [
+          1800.0,
+          -900.0,
+          165.0
+        ],
+        "rot": [
+          -4.0,
+          20.0,
+          -0.0
+        ],
+        "fov": 37.5,
+        "threat_dist_cm": 5085.9
+      },
+      {
+        "n": 5,
+        "t": 12.0,
+        "loc": [
+          1819.9,
+          -893.7,
+          165.1
+        ],
+        "rot": [
+          -3.9,
+          20.3,
+          -0.0
+        ],
+        "fov": 37.5,
+        "threat_dist_cm": 5099.4
+      },
+      {
+        "n": 6,
+        "t": 12.65,
+        "loc": [
+          1874.0,
+          -876.7,
+          165.3
+        ],
+        "rot": [
+          -3.8,
+          21.0,
+          0.0
+        ],
+        "fov": 37.5,
+        "threat_dist_cm": 5136.3
+      },
+      {
+        "n": 7,
+        "t": 13.21,
+        "loc": [
+          1953.6,
+          -851.2,
+          165.7
+        ],
+        "rot": [
+          -3.5,
+          22.1,
+          0.0
+        ],
+        "fov": 37.5,
+        "threat_dist_cm": 5269.7
+      },
+      {
+        "n": 8,
+        "t": 13.79,
+        "loc": [
+          2050.3,
+          -819.9,
+          166.2
+        ],
+        "rot": [
+          -3.2,
+          23.4,
+          0.0
+        ],
+        "fov": 37.5,
+        "threat_dist_cm": 5460.5
+      },
+      {
+        "n": 9,
+        "t": 14.37,
+        "loc": [
+          2155.6,
+          -785.2,
+          166.7
+        ],
+        "rot": [
+          -2.8,
+          24.8,
+          0.0
+        ],
+        "fov": 37.5,
+        "threat_dist_cm": 5531.1
+      },
+      {
+        "n": 10,
+        "t": 14.78,
+        "loc": [
+          2260.8,
+          -749.6,
+          167.2
+        ],
+        "rot": [
+          -2.5,
+          26.2,
+          0.0
+        ],
+        "fov": 37.5,
+        "threat_dist_cm": 5604.8
+      },
+      {
+        "n": 11,
+        "t": 15.25,
+        "loc": [
+          2357.5,
+          -715.6,
+          167.8
+        ],
+        "rot": [
+          -2.1,
+          27.5,
+          -0.0
+        ],
+        "fov": 37.5,
+        "threat_dist_cm": 5673.0
+      }
+    ],
+    "screenshots_requested": 70
+  },
+  "screenshot": {
+    "method": "take_high_res_screenshot",
+    "fires": 70,
+    "files": [
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_000.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_000.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_002.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_000.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_000.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_005.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_006.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_007.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_008.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_009.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_010.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_011.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_012.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_013.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_014.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_015.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_016.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_017.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_018.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_019.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_020.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_021.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_022.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_023.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_024.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_025.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_026.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_027.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_028.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_029.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_030.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_031.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_032.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_033.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_034.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_035.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_036.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_037.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_038.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_039.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_040.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_041.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_042.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_043.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_044.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_045.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_046.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_047.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_048.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_049.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_050.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_051.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_052.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_053.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_054.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_055.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_056.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_057.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_058.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_059.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_060.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_061.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_062.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_063.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_064.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_065.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_066.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_067.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_068.png",
+      "E:\\GNight\\Research\\evidence\\cutscene_camcut_pie\\L_ParkNight_CS_01_Gate_cut_069.png"
+    ],
+    "bytes": []
+  },
+  "errors": [
+    "keep_python_script_alive: AttributeError: module 'unreal' has no attribute 'EditorPythonScriptingLibrary'"
+  ],
+  "night": {},
+  "verdict": {
+    "CAMERA_CUT_TOOK_VIEW_TARGET": true,
+    "samples": 70,
+    "cine_frames": 27,
+    "pawn_frames": 43,
+    "distinct_view_targets": [
+      "CineCameraActor",
+      "GNCharacter"
+    ],
+    "screenshots_requested": 70,
+    "errors": 1,
+    "map_all_three_agree": true
+  },
+  "keep_alive_set": "EXC module 'unreal' has no attribute 'EditorPythonScriptingLibrary'",
+  "finished": true
+}

@@ -1,58 +1,83 @@
-"""cutscene_camcut_pie.py -- prove the Sequencer CAMERA CUT takes the view target,
-and photograph what it frames.
+"""
+cutscene_camcut_pie.py -- PROVE the Sequencer camera cut takes the view target in PIE, and
+photograph what it frames.
 
-STATUS: WRITTEN, NOT RUN. No image and no field assertion exists yet for the camera
-cuts. Everything below is design + provenance, and the receipt it writes is the only
-thing it is allowed to claim.
+STATUS: supersedes the version of this file written 2026-10-04, which had THREE faults and
+was never run. All three are recorded because each one is a way a receipt can look like it
+happened when it did not.
 
-WHY THE MCP BRIDGE CANNOT DO THIS
-=================================
+  FAULT 1 -- THE REPORTED ONE: no captureTransform, so 3/3 MCP CaptureViewport calls
+             returned `input param "captureTransform" needs a default value` and produced
+             0 images. That is an MCP-BRIDGE schema refusal, and it is irrelevant here:
+             this script does not use the bridge at all. See `Why not CaptureViewport`.
 
-`Research/live_pie_verb_night_2026-10-04.md` section 8b records two independent
-reasons, the first measured and both read from plugin source on this machine:
+  FAULT 2 -- THE SILENT ONE, and the reason 0 images would have happened even with a
+             transform. The old `game_world()` used
+                 unreal.EditorLevelLibrary.get_game_world()          # does not exist in 5.8
+                 unreal.UnrealEditorSubsystem.get_game_worlds()     # does not exist in 5.8
+             BOTH were probed and both are absent from 5.8 Python (probe1). The fallback
+             was inside a bare `except: pass`, so `game_world()` returned None on every
+             call, `sample()` returned None on every call, and `samples` stayed empty --
+             a clean run and a totally broken instrument printing the same thing.
+             The real accessors are `EditorLevelLibrary.get_pie_worlds()` and
+             `UnrealEditorSubsystem.get_game_world()` (probe2, MEASURED member lists).
 
-1. `EditorAppToolset.cpp:1076-1079` declares
+  FAULT 3 -- THE CALL-SHAPE ONE. The old sampler called
+                 fn(0.0, 0, 0, path)
+             on AutomationLibrary. Measured (probe1): that raises
+                 TypeError: AutomationLibrary: Failed to convert parameter 'filename'
+             The real signature (AutomationBlueprintFunctionLibrary.h:143, and the live
+             docstring) is (res_x:int32, res_y:int32, filename:str, ...). The old shape is
+             `take_automation_screenshot`'s.
 
-       FViewportCapture UEditorAppToolset::CaptureViewport(
-           TOptional<FTransform> CaptureTransform,
-           TOptional<FViewportAnnotationConfig> Annotations,
-           bool bShowUI)
+WHY NOT CaptureViewport (measured on this engine, 2026-10-05)
+============================================================
+  EditorAppToolset.cpp:1076-1079  TOptional<FTransform> CaptureTransform, ...
+  EditorAppToolset.cpp:1089       FEditorViewportClient* ViewportClient =
+                                     GCurrentLevelEditingViewportClient;
+Two independent reasons it cannot photograph the cut:
+  1. It reads the LEVEL EDITING viewport. SLevelViewport.cpp:4991 swaps that for the PIE
+     viewport on play and restores it at :5192, so `GCurrentLevelEditingViewportClient` is
+     the editor's own client, not the one the Sequencer drives.
+  2. Even if it were the right viewport, passing a captureTransform REPLACES the camera
+     pose (:1117-1121 sets view location + rotation, :1129-1135 restores them after). The
+     thing under test is the view target the engine chose. Pinning a camera of my own
+     overwrites the evidence with my own framing -- which is exactly the failure mode the
+     brief warns about, wearing the costume of a fix.
+The instrument used instead is AutomationLibrary.take_high_res_screenshot, which routes
+through AutomationBlueprintFunctionLibrary.cpp:1266
+`LevelViewport->GetActiveViewport()->TakeHighResScreenShot()`. Under PIE that
+`GetActiveViewport()` IS the swapped-in PIE viewport (SLevelViewport.cpp:4991), so the
+frame is the game frame. And it is PROVEN on this machine:
+Saved\\Screenshots\\WindowsEditor\\subtitles_while_voice_b1.png, 1 406 629 B, 03.10.2026.
+Note :1235 `bNeedGameViewToggle = bForceGameView && !LevelViewport->IsInGameView()` --
+with the default force_game_view=True the engine puts the level viewport into game view
+itself, so no camera is imposed.
 
-   `TOptional` in C++, but the plugin's schema layer still demands a value.
-   Measured verbatim, 3/3 calls:
+FIELDS vs SCREEN
+================
+This script records BOTH for every sample, and never treats one as the other:
+  FIELD  -- PlayerController.get_view_target() -> is it a CineCameraActor?
+  SCREEN -- a PNG named for the same sample index.
+AGENTS.md 4.1: a passing assertion is a claim about a FIELD; a render is the only claim
+about the SCREEN. The settings page shipped as one row with no Back button while the whole
+suite was green.
 
-       Function "CaptureViewport", input param "captureTransform" needs a default value.
+THE THREE CUTSCENES ARE ON THREE DIFFERENT LEVELS
+==================================================
+`AGNCutsceneEndpoint::CutsceneForLevel` (GNCutsceneEndpoint.cpp:148-169) maps
+L_ParkNight -> CS_01_Gate, L_FactoryNight -> CS_02_Factory, L_HomeDawn -> CS_03_Dawn, and
+L_TowerNight -> NAME_None by design. So "capture all three on the park" is not possible:
+one level resolves to exactly one cutscene. This script therefore takes the map from its
+own config and runs once per level; the three receipts are three runs.
 
-   So "use the camera that is already there" cannot be expressed.
-
-2. `EditorAppToolset.cpp:1089` reads
-
-       FEditorViewportClient* ViewportClient = GCurrentLevelEditingViewportClient;
-
-   It renders the LEVEL EDITING viewport. A Sequencer camera cut moves the GAME
-   viewport's view target. Supplying a transform would therefore photograph a
-   camera of my choosing and prove nothing about the cut.
-
-So this script uses the two instruments that can:
-
-  FIELD  -- `PlayerController.get_view_target()` during playback. If the cut fired
-            this is a `CineCameraActor` spawned by the sequence player, not the
-            pawn. This is the assertion the brief actually asked for, and it is a
-            field, so it survives even on a night where the pixels are too dark to
-            read.
-  SCREEN -- `AutomationLibrary.take_high_res_screenshot`, which routes through
-            `FScreenshotRequest` and therefore targets the game viewport under PIE.
-
-Every sample records BOTH, so a reader can tell a cut that took the view target
-from one that did not, and can match each PNG to the frame that produced it.
-
-OUTPUTS (nothing under Content/ is read or written)
-  E:\\GNight\\_staging\\cutscene_camcut_pie\\result.json   the receipt
-  E:\\GNight\\_staging\\cutscene_camcut_pie\\shot_NN.png  the frames
-  every [GNCAM] line in the editor log is this script talking
+MEASURED PLAYBACK LENGTHS (probe2, so the window is sized from data not a guess)
+  CS_01_Gate    exclusive_end=270 @ 30fps =  9.0 s
+  CS_02_Factory exclusive_end=300 @ 30fps = 10.0 s
+  CS_03_Dawn    exclusive_end=330 @ 30fps = 11.0 s
 
 USAGE
-  pwsh -File E:\\GNight\\_staging\\run_camcut_pie.ps1
+  pwsh -File E:\\GNight\\_staging\\run_camcut_pie.ps1 -MapName L_ParkNight
 """
 
 import json
@@ -62,233 +87,514 @@ import traceback
 
 import unreal
 
-OUT_DIR = r"E:\GNight\_staging\cutscene_camcut_pie"
-RESULT = os.path.join(OUT_DIR, "result.json")
-MAP_WANTED = "L_ParkNight"
+# ---- config, written by run_camcut_pie.ps1 before the editor is launched -------
+CFG_PATH = r"E:\GNight\_staging\camcut_pie_config.json"
+OUT_DIR = r"E:\GNight\Research\evidence\cutscene_camcut_pie"
 
-# CS_01_Gate is 270 frames at 30 fps = 9.0 s. A 16 s window covers it with margin
-# for however long PIE takes to bring the world up.
-WINDOW_S = 16.0
-SAMPLE_GAP_S = 0.35
+CFG = {}
+try:
+    with open(CFG_PATH) as fh:
+        CFG = json.load(fh)
+except Exception as exc:
+    CFG = {}
+    unreal.log("[GNCAM] CONFIG READ FAILED %s: %s" % (type(exc).__name__, exc))
 
-_result = {
-    "map": None,
-    "map_assert": False,
+MAP_WANTED = CFG.get("map", "L_ParkNight")
+EXPECT_CS = CFG.get("cutscene", "")
+SHOT_W = int(CFG.get("shot_w", 1280))
+SHOT_H = int(CFG.get("shot_h", 720))
+# Measured duration of this level's cutscene + slack, so the burst outlives the cut
+# instead of being a guess. probe2 gave 270/300/330 frames at 30 fps.
+CS_SECONDS = float(CFG.get("cs_seconds", 9.0))
+# Long enough to catch the front end coming down and the cut firing, short enough that a
+# failed night does not spin for the whole 360 s.
+WINDOW_S = float(CFG.get("window_s", CS_SECONDS + 14.0))
+NIGHT_S = float(CFG.get("night_s", 420.0))
+SAMPLE_GAP_S = float(CFG.get("sample_gap_s", 0.30))
+RUN_FULL_NIGHT = bool(CFG.get("full_night", True))
+# Hold the editor open after finish() so the PowerShell harness can still reach :8000 and
+# run the captureTransform CONTROL. MEASURED: without this the control always reported
+# "connection refused (127.0.0.1:8000)", because finish() calls quit_editor() and the
+# engine is gone before the harness's next statement. The harness kills it instead.
+HOLD_EDITOR = bool(CFG.get("hold_editor", False))
+# The harness boots the editor, connects MCP, loads the level and only then starts PIE, so
+# this has to outlast all of that. It is a ceiling, not a wait: the tick proceeds the
+# instant a PIE world appears.
+WAIT_PIE_S = float(CFG.get("wait_pie_s", 300.0))
+
+RESULT_PATH = os.path.join(OUT_DIR, "result_%s.json" % MAP_WANTED)
+
+_r = {
+    "map_wanted": MAP_WANTED,
+    "cutscene_expected": EXPECT_CS,
+    "config": CFG,
+    "shot_w": SHOT_W,
+    "shot_h": SHOT_H,
+    "cs_seconds_measured_for_window": CS_SECONDS,
+    "hold_editor": HOLD_EDITOR,
+    "map_assert": {},
     "api": {},
-    "started_pie": False,
+    "pie_started": False,
     "autoplay_issued": False,
+    "pawn": {},
     "samples": [],
-    "distinct_view_targets": [],
-    "cine_actor_names": [],
-    "screenshots": [],
-    "screenshot_method": None,
+    "cut": {},
+    "screenshot": {"method": None, "fires": 0, "files": [], "bytes": []},
     "errors": [],
+    "night": {},
     "verdict": None,
 }
 
 
-def say(msg):
-    unreal.log("[GNCAM] %s" % msg)
+_tick_handle = [None]
+
+
+def say(m):
+    unreal.log("[GNCAM] %s" % m)
 
 
 def dump():
     try:
         if not os.path.isdir(OUT_DIR):
             os.makedirs(OUT_DIR)
-        with open(RESULT, "w") as fh:
-            json.dump(_result, fh, indent=2, default=str)
-        say("wrote %s" % RESULT)
+        with open(RESULT_PATH, "w") as fh:
+            json.dump(_r, fh, indent=2, default=str)
+        say("wrote %s" % RESULT_PATH)
     except Exception as exc:
-        # Never swallow this: a receipt that cannot be written is the difference
-        # between a measured run and a run that appears to have happened.
+        # Never swallow this. A receipt that cannot be written is the difference between a
+        # measured run and a run that appears to have happened.
         say("COULD NOT WRITE RECEIPT: %s: %s" % (type(exc).__name__, exc))
         say(traceback.format_exc())
 
 
-def quit_editor():
+def _do_quit_editor():
+    # Release the keep-alive FIRST, so the engine's own deferred QUIT_EDITOR runs even if
+    # quit_editor() itself fails (EditorPythonExecuter.cpp:71).
+    try:
+        unreal.EditorPythonScriptingLibrary.set_keep_python_script_alive(False)
+    except Exception:
+        pass
     try:
         unreal.SystemLibrary.quit_editor()
     except Exception as exc:
         say("quit_editor failed: %s: %s" % (type(exc).__name__, exc))
 
 
-def game_world():
-    """The PIE world.
+def quit_editor():
+    """The guard every call site goes through.
 
-    NOT `EditorLevelLibrary.get_all_level_actors()`: AGENTS.md 3 trap 2 records it
-    returning EMPTY in PIE while logging 'The Editor is currently in play mode.',
-    which reads exactly like "the antagonist is absent".
+    `HOLD_EDITOR` exists for one measured reason: the PowerShell harness runs the
+    captureTransform CONTROL over MCP AFTER the night, and a control that always reports
+    "connection refused (127.0.0.1:8000)" proves nothing. With the hold set, the editor
+    stays up and the harness kills it once the control is done.
     """
-    world = None
+    if HOLD_EDITOR:
+        say("HOLD_EDITOR set -- NOT quitting; the harness will run the control and kill me")
+        return
+    _do_quit_editor()
+
+
+# ==================================================================================
+# THE WORLD. Three independent accessors, tried in order, EVERY one recorded.
+# `EditorLevelLibrary.get_pie_worlds()` is the one probe2 measured as present.
+# ==================================================================================
+def game_world():
+    # MEASURED: `get_pie_worlds()` requires `include_dedicated_server` positionally in 5.8
+    # -- calling it bare raised TypeError 113 times in one run and filled the receipt's
+    # error list with noise that hid everything else.
     try:
-        world = unreal.EditorLevelLibrary.get_game_world()
-    except Exception:
-        world = None
-    if world is not None:
-        return world
-    # Fallback that does not depend on the deprecated LevelLibrary accessor.
+        ws = unreal.EditorLevelLibrary.get_pie_worlds(False)
+        if ws:
+            for w in ws:
+                if "UEDPIE_0_" in w.get_name():
+                    return w
+            return ws[0]
+    except Exception as exc:
+        _r["errors"].append("get_pie_worlds: %s: %s" % (type(exc).__name__, exc))
     try:
-        for ctx in unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_worlds():
-            if ctx.get_name().startswith("UEDPIE_0_"):
-                return ctx
-    except Exception:
-        pass
+        w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()
+        if w is not None:
+            return w
+    except Exception as exc:
+        _r["errors"].append("UnrealEditorSubsystem.get_game_world: %s: %s"
+                            % (type(exc).__name__, exc))
+    return None
+
+
+# ==================================================================================
+# THE MAP, ASSERTED THREE INDEPENDENT WAYS (AGENTS.md 3 trap 7).
+#   1. the EDITOR world name      -- sampled BEFORE PIE starts, because
+#      `EditorLevelLibrary.get_editor_world()` returns None once PIE owns the tick
+#      (MEASURED: it read 'L_ParkNight' pre-PIE and None post-PIE in the same run). An
+#      assertion that can only be evaluated in a phase where it reads null is a gate that
+#      does not work, so each of the three is captured in the phase where it is valid and
+#      the verdict ANDs them, rather than all three being demanded simultaneously.
+#   2. the PIE world name
+#   3. the PIE world path name -- `World.get_map_name` DOES NOT EXIST in 5.8 Python
+#      (probe3: hasattr False); get_path_name() returns
+#      '/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight'.
+# A fourth, independent confirmation arrives from the engine itself and is asserted by the
+# PowerShell harness, not here: LogPlayLevel's UEDPIE_0_<Map> copy line.
+# EditorStartupMap is the park (Config/DefaultEngine.ini:3) whatever this believes.
+# ==================================================================================
+def assert_map(world, phase):
+    got = _r["map_assert"]
+    if phase == "pre-pie":
+        try:
+            ed = unreal.EditorLevelLibrary.get_editor_world()
+            got["editor_world_at_script_start"] = ed.get_name() if ed else None
+        except Exception as exc:
+            got["editor_world_at_script_start"] = "EXC %s" % exc
+    else:
+        try:
+            got["pie_world"] = world.get_name() if world else None
+        except Exception as exc:
+            got["pie_world"] = "EXC %s" % exc
+        try:
+            got["world_path_name"] = str(world.get_path_name()) if world else None
+        except Exception as exc:
+            got["world_path_name"] = "EXC %s" % exc
+
+    for k in sorted(got):
+        say("map_assert.%-28s = %r" % (k, got[k]))
+
+    # The three independent ways, each captured where it can be true:
+    #   editor_world_at_script_start  -- what the editor booted (EditorStartupMap is the
+    #     park, Config/DefaultEngine.ini:3, so this is NOT the requested level for
+    #     L_FactoryNight / L_HomeDawn and must not be asserted as such)
+    #   editor_world_confirmed        -- the level the harness actually LOADED, handed in
+    #     the config from the MCP bridge's own get_current_level, i.e. an independent
+    #     channel from this script's Python
+    #   pie_world + world_path_name   -- the world the cut actually played in
+    #   plus, outside Python, the engine's own LogPlayLevel UEDPIE_0_<Map> copy line.
+    need = ("editor_world_confirmed", "pie_world", "world_path_name")
+    if all(k in got for k in need):
+        got["all_three_agree"] = all(
+            MAP_WANTED in str(got.get(k) or "") for k in need)
+        say("map_assert ALL THREE AGREE = %s" % got["all_three_agree"])
+        return got["all_three_agree"]
+    # No level was loaded (the harness starts PIE itself), so fall back to the pair that
+    # this script CAN see, and say which pair it used rather than pretending.
+    pair = ("pie_world", "world_path_name")
+    if all(k in got for k in pair):
+        got["asserted_on"] = "pie_world + world_path_name (no editor_world_confirmed in config)"
+        got["all_three_agree"] = all(MAP_WANTED in str(got.get(k) or "") for k in pair)
+        say("map_assert (two-way fallback) AGREE = %s" % got["all_three_agree"])
+        return got["all_three_agree"]
     return None
 
 
 def probe_api():
-    """Record whether each API this script needs EXISTS in 5.8.3.
+    al = getattr(unreal, "AutomationLibrary", None)
+    _r["api"]["AutomationLibrary"] = al is not None
+    if al is not None:
+        _r["api"]["take_high_res_screenshot"] = hasattr(al, "take_high_res_screenshot")
+        try:
+            _r["api"]["take_high_res_screenshot_doc"] = (al.take_high_res_screenshot.__doc__ or "")[:200]
+        except Exception as exc:
+            _r["api"]["take_high_res_screenshot_doc"] = "EXC %s" % exc
+    _r["api"]["EditorLevelLibrary.get_pie_worlds"] = hasattr(
+        unreal.EditorLevelLibrary, "get_pie_worlds")
+    _r["api"]["UnrealEditorSubsystem.get_game_world"] = hasattr(
+        unreal.UnrealEditorSubsystem, "get_game_world")
+    _r["api"]["PlayerController.get_view_target"] = hasattr(
+        unreal.PlayerController, "get_view_target")
+    _r["api"]["CineCameraActor"] = hasattr(unreal, "CineCameraActor")
+    for k in sorted(_r["api"]):
+        say("api.%-44s = %s" % (k, _r["api"][k]))
 
-    A missing API is written into the receipt as `false` rather than skipped,
-    because 'the script did not crash' and 'the assertion ran' are different claims
-    and only one of them is worth anything."""
-    automation = getattr(unreal, "AutomationLibrary", None)
-    system = getattr(unreal, "SystemLibrary", None)
-    stats = getattr(unreal, "GameplayStatics", None)
-    library = getattr(unreal, "EditorLevelLibrary", None)
-    editor = None
+
+# ==================================================================================
+# THE PAWN GATE. AGENTS.md: a night no longer survives on the clock alone; the pawn must
+# be alive and above the kill plane. A fallback spawn logs (0,0,0).
+# ==================================================================================
+def sample_pawn(world):
+    # `PlayerController.get_pawn` DOES NOT EXIST in 5.8 Python -- measured on the first
+    # real run: "AttributeError: 'PlayerController' object has no attribute 'get_pawn'",
+    # and it killed the tick on its first sample. The member list (probe3) has
+    # `get_controlled_pawn`. `GameplayStatics.get_player_character(world, 0)` is tried
+    # too because it is the same call the product itself makes
+    # (GrandpaNightGameMode.cpp:235) -- if the two disagree, that disagreement is the
+    # finding, so both are recorded rather than one being preferred silently.
+    pc = unreal.GameplayStatics.get_player_controller(world, 0)
+    pawn = None
+    how = None
+    if pc is not None:
+        try:
+            pawn = pc.get_controlled_pawn()
+            how = "PlayerController.get_controlled_pawn"
+        except Exception as exc:
+            _r["errors"].append("get_controlled_pawn: %s: %s" % (type(exc).__name__, exc))
+    if pawn is None:
+        try:
+            pawn = unreal.GameplayStatics.get_player_character(world, 0)
+            how = "GameplayStatics.get_player_character"
+        except Exception as exc:
+            _r["errors"].append("get_player_character: %s: %s" % (type(exc).__name__, exc))
+
+    out = {"player_controller": pc.get_name() if pc else None,
+           "pawn_source": how,
+           "pawn": pawn.get_name() if pawn else None,
+           "pawn_class": pawn.get_class().get_name() if pawn else None,
+           "loc": None}
+    if pawn:
+        v = pawn.get_actor_location()
+        out["loc"] = [round(v.x, 1), round(v.y, 1), round(v.z, 1)]
+    return out
+
+
+def find_threat(world):
+    """The antagonist. AGNThreat (GNThreat.h:23), spawned as BP_Threat_C_0 -- the census
+    (probe3) found exactly one Character in the editor world and it was `BP_Threat_C_0`.
+    He WALKS, so his position is what makes 'is he in frame' a measurement rather than an
+    opinion."""
     try:
-        editor = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+        actors = unreal.GameplayStatics.get_all_actors_of_class(world, unreal.Character)
     except Exception as exc:
-        _result["api"]["LevelEditorSubsystem"] = "unavailable: %s" % exc
-
-    _result["api"].update({
-        "AutomationLibrary": automation is not None,
-        "SystemLibrary": system is not None,
-        "GameplayStatics": stats is not None,
-        "EditorLevelLibrary": library is not None,
-        "CineCameraActor": hasattr(unreal, "CineCameraActor"),
-        "take_high_res_screenshot": bool(automation and hasattr(automation, "take_high_res_screenshot")),
-        "take_automation_screenshot": bool(automation and hasattr(automation, "take_automation_screenshot")),
-        "execute_console_command": bool(system and hasattr(system, "execute_console_command")),
-        "quit_editor": bool(system and hasattr(system, "quit_editor")),
-        "editor_play_in_viewport": bool(editor and hasattr(editor, "editor_play_in_viewport")),
-        "editor_play_simulate": bool(library and hasattr(library, "editor_play_simulate")),
-        "EditorLevelLibrary.get_game_world": bool(library and hasattr(library, "get_game_world")),
-        "UnrealEditorSubsystem.get_game_worlds": hasattr(unreal, "UnrealEditorSubsystem", "get_game_worlds"),
-    })
-    for key in sorted(_result["api"]):
-        say("api.%-38s = %s" % (key, _result["api"][key]))
-    return automation
-
-
-def sample(t):
-    """One observation. Returns the record, or None when there is no world yet."""
-    world = game_world()
-    if world is None:
+        _r["errors"].append("threat census: %s: %s" % (type(exc).__name__, exc))
         return None
+    for a in actors:
+        cn = a.get_class().get_name()
+        if "Threat" in cn or "Grandpa" in a.get_name():
+            return a
+    for a in actors:
+        if a.get_class().get_name() in ("BP_Threat_C", "BP_Threat"):
+            return a
+    return actors[0] if len(actors) == 1 else None
 
-    controller = unreal.GameplayStatics.get_player_controller(world, 0)
-    target = controller.get_view_target() if controller else None
+
+def sample(t, world):
+    """One observation: FIELD (view target) + SCREEN (a PNG)."""
+    idx = len(_r["samples"])
+
+    pc = unreal.GameplayStatics.get_player_controller(world, 0)
+    target = pc.get_view_target() if pc else None
     target_class = target.get_class().get_name() if target else None
 
     cine_actors = []
     if hasattr(unreal, "CineCameraActor"):
-        cine_actors = sorted(a.get_name() for a in
-                             unreal.GameplayStatics.get_all_actors_of_class(world, unreal.CineCameraActor))
+        try:
+            cine_actors = sorted(a.get_name() for a in
+                                 unreal.GameplayStatics.get_all_actors_of_class(
+                                     world, unreal.CineCameraActor))
+        except Exception as exc:
+            _r["errors"].append("cine census: %s: %s" % (type(exc).__name__, exc))
 
-    record = {
+    rec = {
+        "n": idx,
         "t": round(t, 2),
         "world": world.get_name(),
         "view_target": target_class,
         "view_target_is_cine": target_class == "CineCameraActor",
+        "view_target_actor": target.get_name() if target else None,
         "cine_actors": cine_actors,
         "shot": None,
     }
 
-    index = len(_result["samples"])
-    path = os.path.join(OUT_DIR, "shot_%02d.png" % index)
-    for method in ("take_high_res_screenshot", "take_automation_screenshot"):
-        fn = getattr(unreal.AutomationLibrary, method, None)
-        if fn is None:
-            continue
+    if target is not None and target_class == "CineCameraActor":
+        loc = target.get_actor_location()
+        rot = target.get_actor_rotation()
+        rec["cine_loc"] = [round(loc.x, 1), round(loc.y, 1), round(loc.z, 1)]
+        rec["cine_rot"] = [round(rot.pitch, 1), round(rot.yaw, 1), round(rot.roll, 1)]
         try:
-            # (rotation, start_x, start_y, filename). 0,0,0 means "the whole
-            # viewport", which is what we want: the framing IS the measurement.
-            fn(0.0, 0, 0, path)
-            record["shot"] = path
-            _result["screenshots"].append(path)
-            _result["screenshot_method"] = method
-            break
+            cam = target.get_cine_camera_component()
+            if cam is not None:
+                rec["cine_fov"] = round(cam.get_editor_property("field_of_view"), 1)
         except Exception as exc:
-            _result["errors"].append("%s: %s: %s" % (method, type(exc).__name__, exc))
+            rec["cine_fov"] = "EXC %s" % exc
+        # THE COMPOSITION QUESTION, measured. Is the antagonist actually in this shot?
+        # `unreal.Vector` has no `dist` (probe3: hasattr False) but does have `length`,
+        # so the subtraction is explicit rather than relying on a missing method.
+        th = find_threat(world)
+        if th is not None:
+            tl = th.get_actor_location()
+            rec["threat_name"] = th.get_name()
+            rec["threat_loc"] = [round(tl.x, 1), round(tl.y, 1), round(tl.z, 1)]
+            rec["threat_dist_cm"] = round((loc - tl).length(), 1)
 
-    say("t=%5.2f  view_target=%-18s cine=%d  shot=%s"
-        % (t, target_class, len(cine_actors), os.path.basename(record["shot"] or "NONE")))
-    return record
+    # ---- THE SCREEN. Correct shape per probe1: (res_x, res_y, filename). ----------
+    if EXPECT_CS:
+        path = os.path.join(OUT_DIR, "%s_%s_cut_%03d.png" % (MAP_WANTED, EXPECT_CS, idx))
+    else:
+        path = os.path.join(OUT_DIR, "%s_cut_%03d.png" % (MAP_WANTED, idx))
+    try:
+        if not os.path.isdir(OUT_DIR):
+            os.makedirs(OUT_DIR)
+        task = unreal.AutomationLibrary.take_high_res_screenshot(SHOT_W, SHOT_H, path)
+        _r["screenshot"]["method"] = "take_high_res_screenshot"
+        _r["screenshot"]["fires"] += 1
+        rec["shot"] = path
+        rec["shot_task"] = type(task).__name__
+        _r["screenshot"]["files"].append(path)
+    except Exception as exc:
+        _r["errors"].append("shot %d: %s: %s" % (idx, type(exc).__name__, exc))
+        rec["shot_error"] = "%s: %s" % (type(exc).__name__, exc)
+
+    say("t=%6.2f  vt=%-16s cine=%-2d threat_d=%-9s shot=%s"
+        % (t, target_class, len(cine_actors),
+           rec.get("threat_dist_cm", "-"), os.path.basename(rec["shot"] or "NONE")))
+    return rec
 
 
-def finish():
-    """The verdict, computed from the samples rather than asserted in prose."""
-    samples = _result["samples"]
-    targets = sorted(set(s["view_target"] for s in samples if s["view_target"]))
+def finish(state):
+    """The verdict, computed from the samples. Not asserted in prose.
+
+    ⛔ IDEMPOTENT, and it has to be. `unregister_slate_post_tick_callback` does NOT take the
+    callback -- it takes the handle `register_slate_post_tick_callback` returned, so passing
+    the function raised
+        TypeError: unregister_slate_post_tick_callback: Failed to convert argument
+                   'function' to '_DelegateHandle'
+    on EVERY tick after "done". That exception propagated into the tick's outer handler,
+    which appended an error and called finish() again -- so the receipt was rewritten
+    dozens of times, and the harness's Stop-Process caught one mid-write and left
+    result_L_ParkNight.json truncated at line 2813 (81 776 B, no closing brace). A receipt
+    that cannot be parsed is not a receipt, so both the handle and this guard are the fix.
+    """
+    if _r.get("finished"):
+        return
+    _r["finished"] = True
+    say("FINISH (once)")
+    samples = _r["samples"]
     cine_frames = [s for s in samples if s["view_target_is_cine"]]
-    pawn_frames = [s for s in samples if s["view_target"] == "GNCharacter"]
-    cine_names = sorted(set(name for s in samples for name in s["cine_actors"]))
-    _result["distinct_view_targets"] = targets
-    _result["cine_actor_names"] = cine_names
-    _result["verdict"] = {
-        "samples": len(samples),
-        "distinct_view_targets": targets,
+    pawn_frames = [s for s in samples if s.get("view_target") == "GNCharacter"]
+    targets = sorted(set(str(s.get("view_target")) for s in samples if s.get("view_target")))
+    cine_names = sorted(set(n for s in samples for n in (s.get("cine_actors") or [])))
+    with_cam = [s for s in cine_frames if s.get("cine_loc")]
+
+    _r["cut"] = {
+        "frames_total": len(samples),
         "frames_with_cine_view_target": len(cine_frames),
         "frames_with_pawn_view_target": len(pawn_frames),
-        "cine_actor_names": cine_names,
-        "screenshots": len(_result["screenshots"]),
-        "screenshot_method": _result["screenshot_method"],
-        # The claim the brief asked for, reduced to one boolean with its own
-        # evidence attached. False is a legitimate, publishable answer.
-        "CAMERA_CUT_TOOK_VIEW_TARGET": len(cine_frames) > 0,
+        "distinct_view_targets": targets,
+        "cine_actor_names_in_world": cine_names,
+        "first_cine_t": cine_frames[0]["t"] if cine_frames else None,
+        "last_cine_t": cine_frames[-1]["t"] if cine_frames else None,
+        "cine_span_s": round(cine_frames[-1]["t"] - cine_frames[0]["t"], 2)
+        if len(cine_frames) > 1 else 0.0,
+        "cine_cam_transforms": [
+            {"n": s["n"], "t": s["t"], "loc": s.get("cine_loc"),
+             "rot": s.get("cine_rot"), "fov": s.get("cine_fov"),
+             "threat_dist_cm": s.get("threat_dist_cm")} for s in with_cam[:12]
+        ],
+        "screenshots_requested": _r["screenshot"]["fires"],
     }
-    say("VERDICT %s" % json.dumps(_result["verdict"], default=str))
+    # ⛔ A VERDICT MAY NOT BE A BOOLEAN BUILT ON ZERO SAMPLES.
+    # This is the single worst failure shape in this project and it already happened once:
+    # the first real run (camcut_L_ParkNight_015937.log) died on its first sample with
+    # AttributeError, and still wrote result.json reading
+    #     "CAMERA_CUT_TOOK_VIEW_TARGET": false, "samples": 0
+    # which is indistinguishable, in that file, from a measured negative. A gate that
+    # cannot fail is a gate that does not work (the same reasoning as
+    # GNDawnGateFallbackFloorZ in GrandpaNightGameMode.cpp:1300). So with no samples the
+    # verdict is the string "UNDETERMINED -- 0 samples", never a bool, and `errors` is
+    # carried beside it so the reason is never a guess.
+    if not samples:
+        _r["verdict"] = {
+            "CAMERA_CUT_TOOK_VIEW_TARGET": "UNDETERMINED -- 0 samples collected",
+            "why_this_is_not_false": "A false here would be indistinguishable from a "
+                                     "measured negative. See the module docstring.",
+            "samples": 0,
+            "errors": _r["errors"],
+        }
+        say("VERDICT %s" % json.dumps(_r["verdict"], default=str))
+        dump()
+        return
+
+    _r["verdict"] = {
+        "CAMERA_CUT_TOOK_VIEW_TARGET": len(cine_frames) > 0,
+        "samples": len(samples),
+        "cine_frames": len(cine_frames),
+        "pawn_frames": len(pawn_frames),
+        "distinct_view_targets": targets,
+        "screenshots_requested": _r["screenshot"]["fires"],
+        "errors": len(_r["errors"]),
+        "map_all_three_agree": _r["map_assert"].get("all_three_agree"),
+    }
+    say("VERDICT %s" % json.dumps(_r["verdict"], default=str))
+    say("CUT %s" % json.dumps(_r["cut"], default=str))
     dump()
+    say("STATE %s" % json.dumps(state, default=str))
 
 
 def run():
     if not os.path.isdir(OUT_DIR):
         os.makedirs(OUT_DIR)
-    say("=== cutscene camera-cut PIE probe (WRITTEN, FIRST RUN) ===")
-
-    editor_world = unreal.EditorLevelLibrary.get_editor_world()
-    _result["map"] = editor_world.get_name() if editor_world else None
-    _result["map_assert"] = MAP_WANTED in (_result["map"] or "")
-    say("editor world = %r  assert=%s" % (_result["map"], _result["map_assert"]))
-    if not _result["map_assert"]:
-        # EditorStartupMap is the park whatever this script believes
-        # (Config/DefaultEngine.ini:3), so assert rather than assume -- but if the
-        # park is somehow not what booted, measuring is still correct here. Record
-        # it and carry on instead of refusing, because refusing would leave the
-        # open question exactly where it started.
-        _result["errors"].append(
-            "editor world is not %s (got %r); measurements continue but the map is unproven"
-            % (MAP_WANTED, _result["map"]))
-
+    say("=== camcut PIE probe  map=%s cutscene=%s window=%.1fs ==="
+        % (MAP_WANTED, EXPECT_CS, WINDOW_S))
     probe_api()
 
-    level_editor = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
-    if hasattr(level_editor, "editor_play_in_viewport"):
-        level_editor.editor_play_in_viewport()
-        _result["started_pie"] = True
-        say("StartPIE via LevelEditorSubsystem.editor_play_in_viewport()")
-    elif hasattr(unreal.EditorLevelLibrary, "editor_play_simulate"):
-        unreal.EditorLevelLibrary.editor_play_simulate()
-        _result["started_pie"] = True
-        say("StartPIE via EditorLevelLibrary.editor_play_simulate() (viewport mode unavailable)")
-    else:
-        _result["errors"].append("no way to start PIE from Python in this build")
-        finish()
-        quit_editor()
-        return
+    # ⛔⛔ THE EDITOR QUITS THE MOMENT THIS SCRIPT RETURNS. Read on this machine:
+    #   EditorPythonExecuter.cpp:71-78
+    #       if (bIsRunning) { if (!GetKeepPythonScriptAlive()) { RequestExit(); return; } }
+    #   EditorPythonExecuter.cpp:119-127  RequestExit() -> HandleDeferCommand("QUIT_EDITOR")
+    #   EditorPythonScriptingLibrary.h, SetKeepPythonScriptAlive:
+    #       "If this is false (default), it will close the editor during the next tick
+    #        (when executing a Python script in the editor-environment using the
+    #        UnrealEditor-Cmd commandline tool). If this is true, it will not close the
+    #        editor by itself, and you will have to close it manually."
+    # MEASURED, not read: the first two runs each died at ~30 s with
+    # `LogExit: Exiting.` and `Log file closed` immediately after the first field sample,
+    # and ZERO `[GNCAM] t=` lines ever reached the log. Every probe script in this repo
+    # finishes inside a second, so the trap has never fired for any of them -- which is
+    # exactly why it is invisible until something needs to keep ticking.
+    # So: hold the editor open, and release it explicitly in finish().
+    try:
+        unreal.EditorPythonScriptingLibrary.set_keep_python_script_alive(True)
+        _r["keep_alive_set"] = True
+        say("EditorPythonScriptingLibrary.set_keep_python_script_alive(True) -- "
+            "without this the editor quits on this script's return (EditorPythonExecuter.cpp:71)")
+    except Exception as exc:
+        _r["keep_alive_set"] = "EXC %s" % exc
+        _r["errors"].append("keep_python_script_alive: %s: %s" % (type(exc).__name__, exc))
+        say("COULD NOT SET keep-alive (%s: %s) -- the editor will quit when this script "
+            "returns and no capture burst can survive" % (type(exc).__name__, exc))
 
-    state = {"t0": None, "last": 0.0, "done": False}
+    world = game_world()
+    if world is None:
+        # Assert the EDITOR world now, while it is still readable. See assert_map().
+        assert_map(None, "pre-pie")
+
+    # ==================================================================================
+    # THIS SCRIPT DOES NOT START PIE. The PowerShell harness starts it over MCP with
+    # playMode=PlayMode_InViewPort, for two reasons both of which cost a run to learn:
+    #
+    # 1. `LevelEditorSubsystem` in 5.8 has NO `editor_play_in_viewport` -- its members with
+    #    "play" are editor_play_simulate, editor_request_begin_play, editor_request_end_play,
+    #    is_in_play_in_editor (probe2). So from Python the only route is SIMULATE, and
+    #    SIMULATE HAS NO LOCAL PLAYER. Measured on the Simulate run: the view target was
+    #    `SpectatorPawn` for all 75 samples, `get_player_character` returned None, and
+    #    MovieSceneCameraCutGameHandler.cpp:406-409 could not do its job:
+    #        if (ensureMsgf(PC, TEXT("Can't set view target when there is no player
+    #        controller!"))) { PC->SetViewTarget(CameraActor, TransitionParams); }
+    #    That is why the cut never took the view target -- not because the cut is broken.
+    #    The CineCameraActor `CS_01_Gate_Cam_0` WAS spawned in that same run, so the
+    #    sequence's camera-cut track evaluated and instantiated its camera.
+    #
+    # 2. InViewport is also what makes a screenshot possible: SLevelViewport.cpp:4991 swaps
+    #    ActiveViewport to the PIE viewport, and
+    #    AutomationBlueprintFunctionLibrary.cpp:1266 screenshots
+    #    `LevelViewport->GetActiveViewport()`. On Simulate there is no such swap and no
+    #    rendering local player, and 75 fires produced 0 files.
+    #
+    # So: wait for the harness to start PIE, with a long enough timeout to cover an editor
+    # that has to load the level first (this is also the only route for L_FactoryNight and
+    # L_HomeDawn, because EditorStartupMap is the park -- Config/DefaultEngine.ini:3).
+
+    state = {"t0": None, "last_sample": 0.0, "stage": "waiting-for-pie",
+             "autoplay_at": None, "last_pawn_sample": 0.0, "wait_logged": False}
 
     def on_tick(_dt):
-        # A slate post-tick callback is the only thing that runs while PIE owns the
-        # tick. NOTHING here swaps worlds inside the callback: AGENTS.md 3 trap 7
-        # records `EditorServer.cpp:1951 "World Memory Leaks: 1 leaks objects and
-        # packages"` caused by exactly that.
+        # A slate post-tick callback is the only thing that runs while PIE owns the tick.
+        # NOTHING here swaps worlds (AGENTS.md 3 trap 7 records
+        # EditorServer.cpp:1951 "World Memory Leaks" caused by exactly that).
         try:
-            if state["done"]:
-                unreal.unregister_slate_post_tick_callback(on_tick)
+            if state["stage"] == "done":
+                # The HANDLE, not the function. See finish()'s docstring.
+                try:
+                    unreal.unregister_slate_post_tick_callback(_tick_handle[0])
+                except Exception as exc:
+                    say("unregister failed (%s: %s) -- the callback stays armed and will "
+                        "keep returning here" % (type(exc).__name__, exc))
                 return
 
             now = time.time()
@@ -296,51 +602,92 @@ def run():
                 state["t0"] = now
                 return
             elapsed = now - state["t0"]
-            if elapsed > WINDOW_S + 8.0:
-                state["done"] = True
-                say("window closed at %.1fs" % elapsed)
-                finish()
+
+            w = game_world()
+            if w is None:
+                if not state["wait_logged"] and elapsed > 15.0:
+                    say("still no PIE world at %.0fs -- the harness starts it over MCP"
+                        % elapsed)
+                    state["wait_logged"] = True
+                if elapsed > WAIT_PIE_S:
+                    say("NO PIE WORLD after %.0fs" % elapsed)
+                    _r["errors"].append("no PIE world after %.0fs" % WAIT_PIE_S)
+                    state["stage"] = "done"
+                    finish(state)
+                    quit_editor()
+                return
+
+            if state["stage"] == "waiting-for-pie":
+                if not assert_map(w, "pie"):
+                    _r["errors"].append("map assertion failed; measuring anyway but the "
+                                        "map is unproven")
+                # The front end must come down or the night clock cannot advance, and the
+                # cutscene refuses to cue behind the menu (GNCutsceneEndpoint.cpp:442-445).
+                # Harmless if the -ExecCmds autoplay already armed: the product logs
+                # "autoplay already armed, ignoring the repeat".
+                unreal.SystemLibrary.execute_console_command(w, "gn.night.autoplay")
+                _r["autoplay_issued"] = True
+                state["autoplay_at"] = elapsed
+                state["stage"] = "sampling"
+                say("world=%s map ok; gn.night.autoplay issued at t=%.2f"
+                    % (w.get_name(), elapsed))
+                _r["pawn"]["at_start"] = sample_pawn(w)
+                say("pawn at start = %s" % json.dumps(_r["pawn"]["at_start"], default=str))
+                try:
+                    lp = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
+                    say("UnrealEditorSubsystem = %s" % type(lp).__name__)
+                except Exception:
+                    pass
+                return
+
+            # ---- one field sample of the pawn every 5 s, for the whole night --------
+            if RUN_FULL_NIGHT and now - state["last_pawn_sample"] > 5.0:
+                state["last_pawn_sample"] = now
+                _r["pawn"].setdefault("samples", []).append(
+                    {"t": round(elapsed, 1), **sample_pawn(w)})
+
+            # ---- the capture burst, sized from the MEASURED cutscene length ---------
+            if elapsed <= WINDOW_S and now - state["last_sample"] >= SAMPLE_GAP_S:
+                state["last_sample"] = now
+                rec = sample(elapsed, w)
+                if rec is not None:
+                    _r["samples"].append(rec)
+
+            if elapsed > WINDOW_S and state["stage"] == "sampling":
+                state["stage"] = "night"
+                say("capture burst closed at %.1fs with %d samples"
+                    % (elapsed, len(_r["samples"])))
+
+            # The stop condition is unconditional. `RUN_FULL_NIGHT` only decides whether
+            # we keep sampling pawns while we wait, not whether the run ever ends -- the
+            # first Quick run had no terminal branch here and only stopped because the
+            # editor quit underneath it.
+            if elapsed > (NIGHT_S if RUN_FULL_NIGHT else WINDOW_S + 8.0):
+                state["stage"] = "done"
+                say("run window closed at %.1fs" % elapsed)
+                finish(state)
                 quit_editor()
-                return
 
-            world = game_world()
-            if world is None:
-                return
-
-            if not _result["autoplay_issued"]:
-                # The same console command the -ExecCmds route uses, so the front end
-                # comes down and the endpoint's auto-cue fires
-                # (GNCutsceneEndpoint.cpp:427-448). Executed against the PIE world,
-                # because a paused world is the whole reason autoplay exists.
-                unreal.SystemLibrary.execute_console_command(world, "gn.night.autoplay")
-                _result["autoplay_issued"] = True
-                say("gn.night.autoplay issued against %s" % world.get_name())
-                return
-
-            if elapsed < 0.25 or now - state["last"] < SAMPLE_GAP_S:
-                return
-            state["last"] = now
-
-            record = sample(elapsed)
-            if record is not None:
-                _result["samples"].append(record)
         except Exception as exc:
-            _result["errors"].append("tick: %s: %s" % (type(exc).__name__, exc))
+            _r["errors"].append("tick: %s: %s" % (type(exc).__name__, exc))
             say("TICK ERROR %s: %s" % (type(exc).__name__, exc))
             say(traceback.format_exc())
-            state["done"] = True
-            finish()
+            state["stage"] = "done"
+            finish(state)
             quit_editor()
 
-    unreal.register_slate_post_tick_callback(on_tick)
-    say("armed. window=%.1fs gap=%.2fs" % (WINDOW_S, SAMPLE_GAP_S))
+    # register returns a delegate handle; unregister needs THAT, not the function.
+    _tick_handle[0] = unreal.register_slate_post_tick_callback(on_tick)
+    say("slate post-tick handle = %s" % _tick_handle[0])
+    say("armed. window=%.1fs night=%.0fs gap=%.2fs shot=%dx%d"
+        % (WINDOW_S, NIGHT_S, SAMPLE_GAP_S, SHOT_W, SHOT_H))
 
 
 try:
     run()
 except Exception as exc:
-    _result["errors"].append("run: %s: %s" % (type(exc).__name__, exc))
+    _r["errors"].append("run: %s: %s" % (type(exc).__name__, exc))
     say("RUN ERROR %s: %s" % (type(exc).__name__, exc))
     say(traceback.format_exc())
-    finish()
+    finish({"stage": "run-error"})
     quit_editor()
