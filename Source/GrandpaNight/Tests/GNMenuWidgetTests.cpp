@@ -64,6 +64,13 @@
 //       rather than retype: an empty label means the lookup broke, and a retype
 //       means there are two sources to drift.
 //
+//   OptionColumnNamesEveryEnumRow - the CENSUS over the seven enum-backed
+//       settings rows, and the only test that walks every member of every option
+//       enum rather than the values somebody remembered. Its assertion is that no
+//       option renders as its own ordinal in either language, which is the
+//       failure OptionEnumFor's doc describes and which no count-based assertion
+//       can see: "2" is non-empty and identical in Russian and English.
+//
 // A RULE THIS FILE ENFORCES, LEARNED THE HARD WAY
 // ================================================
 // A test may not assert `X >= 1` while its comment claims a specific identity.
@@ -1340,6 +1347,7 @@ bool FGNMenuTextComesFromTheEnums::RunTest(const FString& Parameters)
 		{ TEXT("setting: GI"),       GNMenuTextForSetting(EGNSettingKind::GlobalIllumination) },
 		{ TEXT("setting: AA"),       GNMenuTextForSetting(EGNSettingKind::AntiAliasing) },
 		{ TEXT("setting: FG"),       GNMenuTextForSetting(EGNSettingKind::FrameGeneration) },
+		{ TEXT("setting: Reflex"),    GNMenuTextForSetting(EGNSettingKind::Reflex) },
 		{ TEXT("scalar: paper"),     GNMenuTextForScalar(EGNScalarKind::HDRPaperWhiteNits) },
 		{ TEXT("scalar: peak"),      GNMenuTextForScalar(EGNScalarKind::HDRPeakNits) },
 		{ TEXT("blocker: hardware"), GNMenuTextForBlocker(EGNSettingBlocker::NotOnThisHardware) },
@@ -1360,6 +1368,23 @@ bool FGNMenuTextComesFromTheEnums::RunTest(const FString& Parameters)
 	TestEqual(TEXT("the Ray Reconstruction row names DLSS"),
 		GNMenuTextForSetting(EGNSettingKind::RayReconstruction).ToString(),
 		FString(TEXT("DLSS Ray Reconstruction")));
+	// Same rule for the THIRD NVIDIA product name: the row names the technology
+	// rather than describing it, so a player can search for what they already
+	// know the feature is called. "Reflex" alone or "Low Latency" would both be
+	// a label that describes the effect instead of naming the product.
+	TestEqual(TEXT("the Reflex row names NVIDIA Reflex, not 'Reflex' or 'Low Latency'"),
+		GNMenuTextForSetting(EGNSettingKind::Reflex).ToString(),
+		FString(TEXT("NVIDIA Reflex")));
+	// And it must be DISTINCT from the two siblings, or the settings page has
+	// three rows competing for one name - which is the defect the settings-page
+	// distinctness assertion (GNMenuWidgetTests.cpp:1032) exists to catch, and it
+	// can only catch it if the labels really are different.
+	TestNotEqual(TEXT("the Reflex row does not collide with Frame Generation"),
+		GNMenuTextForSetting(EGNSettingKind::Reflex).ToString(),
+		GNMenuTextForSetting(EGNSettingKind::FrameGeneration).ToString());
+	TestNotEqual(TEXT("the Reflex row does not collide with Ray Reconstruction"),
+		GNMenuTextForSetting(EGNSettingKind::Reflex).ToString(),
+		GNMenuTextForSetting(EGNSettingKind::RayReconstruction).ToString());
 
 	// A row whose stored value matches none of its options must say so rather
 	// than invent one. This is the model returning SelectedIndex == INDEX_NONE,
@@ -2249,14 +2274,47 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 	// than in front of a player. That is the same family as the value column
 	// defect, where a row existed and was wired to nothing.
 	//
-	// The four DELEGATED keys are named explicitly at the bottom. They are the
-	// engine's own reflected enums (EGN_GIMode, EGN_Reflections, EGN_Shadows,
-	// EGN_QualityTier, EGN_AAMode, EGN_FrameGenMode), which no locres in this
-	// project can translate because there IS no locres: Content/Localization does
-	// not exist (measured) and GNUIStatics.h:258's string table is not wired.
-	// A settings screen with four English rows in a Russian menu is a KNOWN,
-	// ENUMERATED gap; a settings screen with an UNENUMERATED one is a bug. The
-	// test asserts the gap is exactly this list.
+	// ⛔ THIS PARAGRAPH WAS WRONG AND CONFLATED TWO DIFFERENT LISTS. It said
+	// "the four DELEGATED keys ... (EGN_GIMode, EGN_Reflections, EGN_Shadows,
+	// EGN_QualityTier, EGN_AAMode, EGN_FrameGenMode)" - which is SIX names, not
+	// four, and none of them is a DELEGATED key. There are two separate sets and
+	// conflating them is what let the number rot:
+	//
+	//  * DELEGATED ROW LABELS - 3 of them. RayReconstruction, FrameGeneration
+	//    and Reflex return the English FText from GNMenuTextForSetting on
+	//    purpose, because they are NVIDIA product names. Counted by the
+	//    `Delegated` assertion at the bottom of this section.
+	//  * OPTION-COLUMN ENUMS - 7 of them. EGN_GIMode, EGN_Reflections,
+	//    EGN_Shadows, EGN_QualityTier, EGN_AAMode, EGN_FrameGenMode and
+	//    EGN_ReflexMode. These are the rows whose VALUE reaches EnumText, which
+	//    had no translation table. They are a different defect with a different
+	//    owner (GNMenuWidget.cpp) and they are NOT what `Delegated` counts.
+	//
+	// ⚠ THIS PARAGRAPH WAS CORRECT ABOUT THE SEPARATION AND WRONG ABOUT THE
+	// CONSEQUENCE, and only the second half has changed. "so their options render
+	// in English inside a Russian menu" was true of all seven when written.
+	// TWO are now Russian - EGN_FrameGenMode's eight values and EGN_ReflexMode's
+	// three, in GNMenuOptionEnumText (GNMenuWidget.cpp:747). The other FIVE
+	// (EGN_GIMode, EGN_Reflections, EGN_Shadows, EGN_QualityTier, EGN_AAMode)
+	// still render their values in English, and the reason they were not taken
+	// at the same time is a copy one rather than a structural one: four of the
+	// five are dominated by product names that the SAME rule which keeps
+	// "DLSS Ray Reconstruction" Latin (:2396-2405 below) keeps Latin - Lumen,
+	// TSR, TAA, DLSS Super Resolution, FSR, Virtual Shadow Maps - so a partial
+	// translation would produce a mixed string ("DLSS Super Resolution
+	// (качественный)") that is worse for a player than either language whole.
+	// That is an argument, not a measurement, and it is stated so a reader can
+	// disagree with it.
+	//
+	// No locres in this project can translate either set: Content/Localization
+	// does not exist (measured) and GNUIStatics.h:258's string table is not
+	// wired. So the Russian text in both tables is FText::AsCultureInvariant,
+	// which is the same mechanism the row labels above already use.
+	//
+	// This test asserts the row-label gap is exactly the three above. The
+	// option-column set is asserted by NAME further down (the N-option block)
+	// rather than by count, because a count there would go stale exactly the way
+	// the "four" above did; and the two translated enums are pinned per value.
 
 	// -- pages ----------------------------------------------------------------
 	// NOTE: the main and pause pages are titled with the GAME'S NAME, so
@@ -2297,11 +2355,51 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 		EGNSettingKind::HardwareRayTracing, EGNSettingKind::GlobalIllumination,
 		EGNSettingKind::Reflections, EGNSettingKind::Shadows,
 		EGNSettingKind::AntiAliasing, EGNSettingKind::RayReconstruction,
-		EGNSettingKind::FrameGeneration, EGNSettingKind::HDROutput };
-	// The two that are NOT translated, and why. NVIDIA's product names are not
+		EGNSettingKind::FrameGeneration, EGNSettingKind::HDROutput,
+		// ⛔ ADDED so the new row is actually CHECKED. Absent from this array the
+		// loop below never visits it and its label is never asserted at all -
+		// a coverage hole, not a pass.
+		EGNSettingKind::Reflex };
+	// ⛔ "every member" IS NOW CHECKED RATHER THAN PROMISED. The array's section
+	// header claims every member, and while it was editorial nobody noticed it
+	// go stale. Sentinels are skipped BY NAME, not by subtraction, so an engine
+	// version that adds or drops _MAX cannot quietly change what this asserts.
+	{
+		const UEnum* const SettingEnum = StaticEnum<EGNSettingKind>();
+		int32 Censused = 0;
+		for (int32 Index = 0; Index < SettingEnum->NumEnums(); ++Index)
+		{
+			const FName Name = SettingEnum->GetNameByIndex(Index);
+			// FName(...) rather than a bare TEXT("...") on the right: FName's
+			// operator== takes an FName, and a const TCHAR* comparison is not a
+			// spelling this file uses anywhere else.
+			if (Name == FName(TEXT("_MAX")) || Name == FName(TEXT("MAX"))
+				|| Name == FName(TEXT("MAXHidden")))
+			{
+				continue;
+			}
+			++Censused;
+			const int64 Value = SettingEnum->GetValueByIndex(Index);
+			bool bInCensus = false;
+			for (const EGNSettingKind Kind : AllSettings)
+			{
+				if (static_cast<int64>(Kind) == Value)
+				{
+					bInCensus = true;
+				}
+			}
+			TestTrue(FString::Printf(TEXT("EGNSettingKind::%s is in the census above"),
+				*Name.ToString()), bInCensus);
+		}
+		TestEqual(TEXT("the census covers every EGNSettingKind member exactly once"),
+			Censused, static_cast<int32>(UE_ARRAY_COUNT(AllSettings)));
+	}
+	// The THREE that are NOT translated, and why. NVIDIA's product names are not
 	// translated in Russian retail and a player looking for the frame-generation
-	// setting looks for the Latin name, so these are correct in Russian and a
-	// "missing translation" here would be a BUG in the test.
+	// setting - or the low-latency setting - looks for the Latin name, so these
+	// are correct in Russian and a "missing translation" here would be a BUG in
+	// the test. The reason is NVIDIA's, not DLSS's, which is why adding Reflex
+	// did not need a new argument: it needed a third name on the same argument.
 	int32 Delegated = 0;
 	for (const EGNSettingKind Kind : AllSettings)
 	{
@@ -2309,23 +2407,33 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 		const FString En = GNMenuTextForSetting(Kind, EGNMenuLanguage::English).ToString();
 		TestFalse(*FString::Printf(TEXT("setting '%s' renders in Russian"), *En), Ru.IsEmpty());
 		const bool bIsProductName = (Kind == EGNSettingKind::RayReconstruction
-			|| Kind == EGNSettingKind::FrameGeneration);
+			|| Kind == EGNSettingKind::FrameGeneration
+			|| Kind == EGNSettingKind::Reflex);
 		if (bIsProductName)
 		{
 			++Delegated;
 			// And they must still NAME the technology, in both languages - that is
 			// the assertion TextComesFromTheEnums makes in English, and it holds
 			// here for the Russian side too.
-			TestTrue(*FString::Printf(TEXT("'%s' keeps the DLSS name in Russian"), *En),
-				Ru.Contains(TEXT("DLSS")));
+			//
+			// ⛔ GENERALISED, because the old form failed both ways. It asked for
+			// "DLSS", which "NVIDIA Reflex" does not contain - too narrow, so
+			// adding Reflex to bIsProductName alone broke here. And a Contains
+			// check is too loose: it accepts a row that had "DLSS" bolted onto an
+			// otherwise-translated label. The claim is therefore stated exactly as
+			// the code behaves - GNMenuTextForSetting returns the English FText
+			// for these three - so a delegated row's Russian IS its English,
+			// verbatim, which is the strongest thing that can be true of it.
+			TestEqual(*FString::Printf(TEXT("'%s' is untranslated verbatim, so it still names the technology"), *En),
+				Ru, En);
 		}
 		else
 		{
 			TestNotEqual(*FString::Printf(TEXT("setting '%s' is actually translated"), *En), Ru, En);
 		}
 	}
-	TestEqual(TEXT("exactly two settings are deliberately untranslated - the DLSS product "
-		"names - so a third one appearing means a real gap"), Delegated, 2);
+	TestEqual(TEXT("exactly three settings are deliberately untranslated - the NVIDIA product "
+		"names - so a fourth one appearing means a real gap"), Delegated, 3);
 
 	// -- scalars and blockers -------------------------------------------------
 	for (const EGNScalarKind Kind : { EGNScalarKind::HDRPaperWhiteNits,
@@ -2394,6 +2502,239 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 			Ru, GNMenuTextForOption(Window, 0, EGNMenuLanguage::English).ToString());
 	}
 
+	// -- and the N-option enum rows, which NOTHING asserted until now ----------
+	// ⛔ WHY THIS BLOCK EXISTS AT ALL. GNMenuTextForOption falls through three
+	// layers - the DisplayMode/Resolution/ResolutionScale/FrameRateLimit switch,
+	// then IsBooleanRow, then EnumText - and the suite exercised only the first
+	// two. Measured before this block, by line count across every file in
+	// Source/GrandpaNight/Tests: GNMenuTextForOption was called 10 times in the
+	// whole suite and the rows passed were VSync, FrameRateLimit, QualityTier
+	// (orphan case only) and DisplayMode. NO enum-backed row's option text was
+	// asserted anywhere. An enum row that is neither in the first switch nor
+	// boolean reaches EnumText(nullptr, ...), which returns the BARE NUMBER; a
+	// row reading "0 1 2" instead of "Off On Boost" is a real defect that every
+	// existing assertion passes, because "2" is not empty. That is also why
+	// SettingsPageEnumeratesEveryRow's WithRenderedValue == SettingRows check
+	// (GNMenuWidgetTests.cpp:1010-1011) cannot be the thing that notices.
+	//
+	// It is written against EGN_ReflexMode and EGN_FrameGenMode BY NAME rather
+	// than against "whatever row happens to be newest", because those two are
+	// both rows that were wrong on disk and this is the test that says so.
+	FGNSettingsRow Reflex;
+	Reflex.Kind = EGNSettingKind::Reflex;
+	Reflex.OptionValues = { 0, 1, 2 };
+	Reflex.SelectedIndex = 1;
+	TestEqual(TEXT("Reflex option 0 is named, not numbered"),
+		GNMenuTextForOption(Reflex, 0, EGNMenuLanguage::English).ToString(), FString(TEXT("Off")));
+	TestEqual(TEXT("Reflex option 1 is named, not numbered"),
+		GNMenuTextForOption(Reflex, 1, EGNMenuLanguage::English).ToString(), FString(TEXT("On")));
+	TestEqual(TEXT("Reflex option 2 is named, not numbered"),
+		GNMenuTextForOption(Reflex, 2, EGNMenuLanguage::English).ToString(), FString(TEXT("Boost")));
+	// The three must be DISTINCT, which is the entire reason the row has three
+	// options: Boost rendering as "On" is the exact lie a boolean collapse
+	// produces, and distinctness catches that without pinning a wording this
+	// project could legitimately change.
+	{
+		TArray<FString> ReflexTexts;
+		for (int32 Index = 0; Index < 3; ++Index)
+		{
+			ReflexTexts.AddUnique(GNMenuTextForOption(Reflex, Index, EGNMenuLanguage::English).ToString());
+		}
+		TestEqual(TEXT("all three Reflex options read differently to a player"), ReflexTexts.Num(), 3);
+	}
+	// And none may be the bare number, which is what a missing OptionEnumFor
+	// entry produces. Asserted as a SHAPE, not as a string, so renaming Off to
+	// "Disabled" later does not break it and "2" can never pass it.
+	for (int32 Index = 0; Index < 3; ++Index)
+	{
+		TestNotEqual(FString::Printf(TEXT("Reflex option %d is not a bare number"), Index),
+			GNMenuTextForOption(Reflex, Index, EGNMenuLanguage::English).ToString(),
+			FString::FromInt(Index));
+	}
+
+	// -- Frame Generation: the row that WAS a lie, asserted so it cannot be one
+	// ⛔ REGRESSION TEST FOR THE IsBooleanRow DEFECT. FrameGeneration was listed
+	// in that function, so all EIGHT of its modes rendered "On"/"Off" and a
+	// player who had picked 4X saw the same text as one who had picked Off.
+	// Nothing caught it because nothing passed this row to GNMenuTextForOption.
+	// Ordinals are EGN_FrameGenMode's: 0 Off, 1 Auto, 2 Dynamic, 3..7 X2..X6.
+	FGNSettingsRow FrameGen;
+	FrameGen.Kind = EGNSettingKind::FrameGeneration;
+	FrameGen.OptionValues = { 0, 1, 2, 3, 4, 5, 6, 7 };
+	FrameGen.SelectedIndex = 5;
+	TestEqual(TEXT("Frame Generation 4X renders its own name, not On/Off"),
+		GNMenuTextForOption(FrameGen, 5, EGNMenuLanguage::English).ToString(), FString(TEXT("4X")));
+	// All eight must read differently, and 4X must not be either boolean word.
+	// Before the fix this set was exactly {"On", "Off"}, so the count assertion
+	// below reported 2 - and it is the assertion that would have caught it.
+	{
+		TArray<FString> FrameGenTexts;
+		for (int32 Index = 0; Index < 8; ++Index)
+		{
+			FrameGenTexts.AddUnique(GNMenuTextForOption(FrameGen, Index, EGNMenuLanguage::English).ToString());
+		}
+		AddInfo(FString::Printf(TEXT("Frame Generation's eight options read: %s"),
+			*FString::Join(FrameGenTexts, TEXT(" | "))));
+		TestEqual(TEXT("all eight Frame Generation modes read differently to a player"),
+			FrameGenTexts.Num(), 8);
+		TestNotEqual(TEXT("Frame Generation 4X is not the boolean 'On'"),
+			GNMenuTextForOption(FrameGen, 5, EGNMenuLanguage::English).ToString(), FString(TEXT("On")));
+		// The Russian side is asserted too, because the pre-fix row produced the
+		// translated pair here and that is the half of the lie a Russian player
+		// would actually have read.
+		TestNotEqual(TEXT("Frame Generation 4X is not the boolean 'On' in Russian either"),
+			GNMenuTextForOption(FrameGen, 5, EGNMenuLanguage::Russian).ToString(), FString(TEXT("Вкл.")));
+	}
+
+	// -- and the RUSSIAN OPTION COLUMN ----------------------------------------
+	// ⛔ WHY THIS BLOCK IS HERE AND NOT OPTIONAL. GNMenuOptionEnumText
+	// (GNMenuWidget.cpp:747) is the second half of a trade the boolean fix made
+	// openly: putting FrameGeneration back into OptionEnumFor made the row
+	// CORRECT and made it ENGLISH, in a project whose language default is
+	// Russian (GNVoiceSubsystem.h:223). Correct-but-English is still a
+	// half-translated settings page, and this is the assertion that stops it
+	// being one.
+	//
+	// It asserts through GNMenuTextForOption and never through the table itself.
+	// GNMenuOptionEnumText is `static` and not in GNMenuWidget.h on purpose: a
+	// test that called it directly would assert that the table has an entry,
+	// while the thing that matters is what the row PRINTS.
+	//
+	// ⚠ THE ARITHMETIC THAT MAKES THESE ASSERTIONS NON-TRIVIAL: five of FG's
+	// eight Russian strings are the SAME as their English ("2X".."6X" - a
+	// multiplier is a number and a unit, the same argument the "144 FPS"
+	// FrameRateLimit row makes above at :2452-2457). So "the Russian column is
+	// translated" is NOT true of all eight, and an assertion that demanded it
+	// would be wrong. What is demanded, per value, is below.
+	FGNSettingsRow FrameGenRu;
+	FrameGenRu.Kind = EGNSettingKind::FrameGeneration;
+	FrameGenRu.OptionValues = { 0, 1, 2, 3, 4, 5, 6, 7 };
+	FrameGenRu.SelectedIndex = 0;
+	TestEqual(TEXT("Frame Generation Off is Russian"),
+		GNMenuTextForOption(FrameGenRu, 0, EGNMenuLanguage::Russian).ToString(), FString(TEXT("Выкл.")));
+	TestEqual(TEXT("Frame Generation Auto is Russian"),
+		GNMenuTextForOption(FrameGenRu, 1, EGNMenuLanguage::Russian).ToString(), FString(TEXT("Авто")));
+	TestEqual(TEXT("Frame Generation Dynamic is Russian"),
+		GNMenuTextForOption(FrameGenRu, 2, EGNMenuLanguage::Russian).ToString(),
+		FString(TEXT("Динамический (по частоте обновления)")));
+	// The five multipliers, asserted as IDENTICAL rather than merely non-empty.
+	// This is the same argument as the FPS row: a player reads "4X" the same way
+	// in either language, and translating it would dress a measurement as a word.
+	// Asserted per value so that a translator who decides to localise 2X gets a
+	// red test rather than a silent divergence.
+	for (int32 Index = 3; Index < 8; ++Index)
+	{
+		TestEqual(FString::Printf(
+			TEXT("Frame Generation multiplier %d is a number and is the same in both languages"), Index),
+			GNMenuTextForOption(FrameGenRu, Index, EGNMenuLanguage::Russian).ToString(),
+			GNMenuTextForOption(FrameGenRu, Index, EGNMenuLanguage::English).ToString());
+	}
+	// And the eight Russian strings are DISTINCT - the property the original
+	// boolean collapse destroyed, re-asserted on the side that a Russian player
+	// reads. A table that accidentally gave Off and Auto the same word would
+	// pass every TestEqual above and fail only this.
+	{
+		TArray<FString> RussianTexts;
+		for (int32 Index = 0; Index < 8; ++Index)
+		{
+			RussianTexts.AddUnique(
+				GNMenuTextForOption(FrameGenRu, Index, EGNMenuLanguage::Russian).ToString());
+		}
+		AddInfo(FString::Printf(TEXT("Frame Generation's eight Russian options read: %s"),
+			*FString::Join(RussianTexts, TEXT(" | "))));
+		TestEqual(TEXT("all eight Frame Generation modes read differently in Russian too"),
+			RussianTexts.Num(), 8);
+		// And none of them is the bare ordinal, in the Russian column this time -
+		// the shape assertion, because "0" and "1" are exactly what a missing
+		// table entry or a missing OptionEnumFor entry produces.
+		for (int32 Index = 0; Index < 8; ++Index)
+		{
+			TestNotEqual(FString::Printf(TEXT("Frame Generation option %d is not a bare number in Russian"), Index),
+				GNMenuTextForOption(FrameGenRu, Index, EGNMenuLanguage::Russian).ToString(),
+				FString::FromInt(Index));
+		}
+	}
+	// ⚠ ENGLISH MUST BE UNCHANGED BY ALL OF THAT. GNMenuOptionEnumText returns
+	// the same EnumText call the old fall-through made when the language is
+	// English, and an assertion is worth more than that claim.
+	TestEqual(TEXT("and the English column is still the enum's own DisplayName"),
+		GNMenuTextForOption(FrameGenRu, 2, EGNMenuLanguage::English).ToString(),
+		FString(TEXT("Dynamic (scales to refresh rate)")));
+	TestEqual(TEXT("and English Off is still the product's own word, not a Russian one"),
+		GNMenuTextForOption(FrameGenRu, 0, EGNMenuLanguage::English).ToString(), FString(TEXT("Off")));
+
+	FGNSettingsRow ReflexRu;
+	ReflexRu.Kind = EGNSettingKind::Reflex;
+	ReflexRu.OptionValues = { 0, 1, 2 };
+	ReflexRu.SelectedIndex = 0;
+	TestEqual(TEXT("Reflex Off is Russian"),
+		GNMenuTextForOption(ReflexRu, 0, EGNMenuLanguage::Russian).ToString(), FString(TEXT("Выкл.")));
+	TestEqual(TEXT("Reflex On is Russian"),
+		GNMenuTextForOption(ReflexRu, 1, EGNMenuLanguage::Russian).ToString(), FString(TEXT("Вкл.")));
+	// ⚠ BOOST IS DELIBERATELY LATIN IN RUSSIAN TOO, and this assertion exists so
+	// that the decision is a decision. "Boost" is the name NVIDIA gives the mode;
+	// a player who has read about Reflex is looking for that word, and it is the
+	// one mode of the three that is genuinely a choice rather than a switch - so
+	// it is the one whose name must be findable. The comment above
+	// GNMenuOptionEnumText's Reflex case states the same thing in prose; this is
+	// the machine-checkable half.
+	TestEqual(TEXT("Reflex Boost stays the product's own word in Russian"),
+		GNMenuTextForOption(ReflexRu, 2, EGNMenuLanguage::Russian).ToString(), FString(TEXT("Boost")));
+	TestEqual(TEXT("and English Reflex is untouched by the Russian table"),
+		GNMenuTextForOption(ReflexRu, 2, EGNMenuLanguage::English).ToString(), FString(TEXT("Boost")));
+
+	// ⛔ THE FALLBACK, asserted rather than asserted-about. An option value the
+	// table has never heard of must degrade the same way the English column does
+	// - never to an empty cell, and never to something worse than what a player
+	// would have read before the table existed.
+	//
+	// 200 is used because it is outside EGN_FrameGenMode's whole ordinal range and
+	// outside every value GNMenuSystem can put in OptionValues - so this is a
+	// genuine "unknown", not a value the shipping path produces. The real case it
+	// stands for is a config written by a build whose option list was longer,
+	// which FGNSettingsRow::SelectedIndex calls a real case at GNMenuSystem.h:310.
+	//
+	// ⚠ WHAT IS *NOT* ASSERTED HERE, and the omission is deliberate: this does not
+	// claim the string is not "200". Whether EnumText produces a name or the bare
+	// number for an ordinal the UENUM has never heard of is a property of the
+	// ENGINE's GetDisplayNameTextByValue, and the engine source is not on this
+	// machine, so any assertion about it here would be a guess dressed as a test
+	// (this file's own header rule, :67-74). What IS asserted is the property
+	// GNMenuOptionEnumText actually owns: the Russian column is never WORSE than
+	// the English one for the same value, and is never empty. The value-the-enum-
+	// does-know direction - which is the one that reaches a player - is asserted
+	// by the QualityTier block immediately below, where the correct answer is a
+	// real English DisplayName rather than an ordinal.
+	{
+		FGNSettingsRow Unknown;
+		Unknown.Kind = EGNSettingKind::FrameGeneration;
+		Unknown.OptionValues = { 200 };
+		Unknown.SelectedIndex = 0;
+		TestFalse(TEXT("an unknown Frame Generation value renders something"),
+			GNMenuTextForOption(Unknown, 0, EGNMenuLanguage::Russian).IsEmpty());
+		TestEqual(TEXT("and the unknown value degrades the same way in both languages"),
+			GNMenuTextForOption(Unknown, 0, EGNMenuLanguage::Russian).ToString(),
+			GNMenuTextForOption(Unknown, 0, EGNMenuLanguage::English).ToString());
+	}
+	// ⛔ A VALUE THE ENUM *DOES* KNOW BUT THE TABLE DOES NOT is the other
+	// direction, and it is the one that matters for the five untranslated enums -
+	// and it is the one that reaches a player. EGN_QualityTier::Reference is a
+	// real member, so EnumText produces its real English DisplayName, and that is
+	// exactly what must come through untouched: a Russian name never invented, a
+	// number never substituted.
+	{
+		FGNSettingsRow Tier;
+		Tier.Kind = EGNSettingKind::QualityTier;
+		Tier.OptionValues = { static_cast<int32>(EGN_QualityTier::Reference) };
+		Tier.SelectedIndex = 0;
+		const FString Shown =
+			GNMenuTextForOption(Tier, 0, EGNMenuLanguage::Russian).ToString();
+		TestEqual(TEXT("a row with no Russian option column keeps the enum's own English name"),
+			Shown, FString(TEXT("Reference (Ampere 8 GB)")));
+		TestNotEqual(TEXT("and it is still a name rather than its ordinal"),
+			Shown, FString::FromInt(static_cast<int32>(EGN_QualityTier::Reference)));
+	}
+
 	// -- and the language actually REACHES the screen --------------------------
 	// Everything above proves the table is complete. This proves it is used: a
 	// complete table that no widget reads is a table nobody sees, and that is the
@@ -2439,6 +2780,214 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 	GNMenuLoc::ClearOverride();
 	TestFalse(TEXT("no language override is left set after the localisation tests"),
 		GNMenuLoc::HasOverride());
+
+	return true;
+}
+
+/**
+ * Every enum-backed settings row renders a NAME, never an ordinal - and the two
+ * rows that now have Russian option columns render it in Russian.
+ *
+ * ⛔ WHY A SEPARATE TEST AND NOT MORE ASSERTIONS IN
+ * FGNMenuEveryStringHasARussianTranslation. Two reasons, and the second is the
+ * one that matters.
+ *
+ * First: that test is about ROW LABELS, and its own census is over
+ * EGNSettingKind. The option column is a different dispatch on the same enum -
+ * OptionEnumFor, then the Russian table - and a failure there reports against a
+ * row label the reader never confuses with a value.
+ *
+ * Second, and this is the real one: that test pins COPY. This one pins
+ * RESOLUTION, and the failure it exists to prevent is not a missing translation,
+ * it is a MISSING ENUM. A new EGNSettingKind whose options are an enum, added to
+ * GNMenuSystem without an entry in OptionEnumFor, renders "0 1 2" in every
+ * language and passes every assertion in this file - a number is non-empty, and
+ * a number is the same in Russian and English. So the list below is a CENSUS:
+ * it names all seven enum-backed rows, and the assertion is that each one
+ * produces a non-numeric, non-empty string in BOTH languages.
+ */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuOptionColumnNamesEveryEnumRow,
+	"NightWithGrandpa.Menu.Widget.OptionColumnNamesEveryEnumRow",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuOptionColumnNamesEveryEnumRow::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	// The seven, each with the enum that owns its options. A table rather than seven
+	// hand-typed FGNSettingsRow blocks, because the thing being asserted is "this
+	// row has an option enum and a name for EVERY value of it" - and hand-typing
+	// the values is how a row gets tested with only the two somebody happened to
+	// think of.
+	//
+	// ⛔ `const`, NOT `static`, AND THAT IS NOT COSMETIC. StaticEnum<T>() is a
+	// function call, so a file-scope table of these would be DYNAMICALLY
+	// initialised, and the project's whole failure class is a static initialiser
+	// running before the thing it reads exists. A local const array is
+	// initialised on entry to this function, where every UEnum is already
+	// registered, and it costs nothing.
+	struct FEnumRow
+	{
+		EGNSettingKind Kind;
+		const UEnum* OptionEnum;
+		const TCHAR* EnumName;
+		/** True for the two rows GNMenuOptionEnumText translates. The five false
+		 *  ones are a KNOWN GAP, and the flag is what forces a reader to decide
+		 *  rather than inherit. */
+		bool bHasRussianColumn;
+	};
+	const FEnumRow EnumRows[] =
+	{
+		{ EGNSettingKind::GlobalIllumination, StaticEnum<EGN_GIMode>(),
+			TEXT("EGN_GIMode"), false },
+		{ EGNSettingKind::Reflections, StaticEnum<EGN_Reflections>(),
+			TEXT("EGN_Reflections"), false },
+		{ EGNSettingKind::Shadows, StaticEnum<EGN_Shadows>(),
+			TEXT("EGN_Shadows"), false },
+		{ EGNSettingKind::QualityTier, StaticEnum<EGN_QualityTier>(),
+			TEXT("EGN_QualityTier"), false },
+		{ EGNSettingKind::AntiAliasing, StaticEnum<EGN_AAMode>(),
+			TEXT("EGN_AAMode"), false },
+		{ EGNSettingKind::FrameGeneration, StaticEnum<EGN_FrameGenMode>(),
+			TEXT("EGN_FrameGenMode"), true },
+		{ EGNSettingKind::Reflex, StaticEnum<EGN_ReflexMode>(),
+			TEXT("EGN_ReflexMode"), true },
+	};
+
+	// The census count itself. Seven, named explicitly, so that adding an eighth
+	// enum-backed row without extending this list is a red test rather than a row
+	// that quietly escapes coverage.
+	TestEqual(TEXT("seven setting rows are backed by an option enum, and this test names all seven"),
+		static_cast<int32>(UE_ARRAY_COUNT(EnumRows)), 7);
+
+	for (const FEnumRow& Row : EnumRows)
+	{
+		if (!TestNotNull(FString::Printf(TEXT("%s is reflected"), Row.EnumName), Row.OptionEnum))
+		{
+			continue;
+		}
+
+		// Every value of the enum, in one row, with every index valid. This is the
+		// census the per-value assertions in the localisation test do not do: they
+		// walk FG and Reflex by ordinal from a hand-written list, and a member
+		// added to EGN_AAMode or EGN_Shadows would not be visited by either.
+		FGNSettingsRow Probe;
+		Probe.Kind = Row.Kind;
+		for (int32 Index = 0; Index < Row.OptionEnum->NumEnums(); ++Index)
+		{
+			const FName Name = Row.OptionEnum->GetNameByIndex(Index);
+			if (Name == FName(TEXT("_MAX")) || Name == FName(TEXT("MAX"))
+				|| Name == FName(TEXT("MAXHidden")))
+			{
+				continue;
+			}
+			Probe.OptionValues.Add(
+				static_cast<int32>(Row.OptionEnum->GetValueByIndex(Index)));
+		}
+		Probe.SelectedIndex = 0;
+
+		TestFalse(FString::Printf(TEXT("%s has at least one value to render"), Row.EnumName),
+			Probe.OptionValues.Num() == 0);
+
+		int32 RussianDifferences = 0;
+		for (int32 Index = 0; Index < Probe.OptionValues.Num(); ++Index)
+		{
+			const FString Prefix = FString::Printf(TEXT("%s option %d"), Row.EnumName, Index);
+			const FString English = GNMenuTextForOption(
+				Probe, Index, EGNMenuLanguage::English).ToString();
+			const FString Russian = GNMenuTextForOption(
+				Probe, Index, EGNMenuLanguage::Russian).ToString();
+
+			// 1. Not empty, in either language.
+			TestFalse(Prefix, English.IsEmpty());
+			TestFalse(Prefix, Russian.IsEmpty());
+			// 2. NOT THE ORDINAL. This is the assertion the whole test exists for.
+			// A row with no OptionEnumFor entry produces exactly
+			// FString::FromInt(Value), which satisfies 1 forever.
+			TestNotEqual(Prefix, English, FString::FromInt(Probe.OptionValues[Index]));
+			TestNotEqual(Prefix, Russian, FString::FromInt(Probe.OptionValues[Index]));
+			// 3. And it is the enum's OWN DisplayName in English, read through
+			// reflection rather than retyped - which is the file's rule at
+			// GNMenuWidget.cpp:3 and the reason no string in this file is a
+			// hand-typed English option name.
+			TestEqual(Prefix, English,
+				Row.OptionEnum->GetDisplayNameTextByValue(Probe.OptionValues[Index]).ToString());
+			if (English != Russian)
+			{
+				++RussianDifferences;
+			}
+		}
+
+		// ⛔ THE TRANSLATED SET IS ASSERTED BY EXACT COUNT, NOT BY A FLOURISH. The claim
+	// is "this row's option column is Russian for every value EXCEPT the ones
+	// listed below, and the exception is named here", so the exception has to be a
+	// number rather than an inequality - an inequality passes when the table
+	// half-finishes, which is precisely the state this project shipped once.
+	//
+	// THE TWO EXCEPTIONS, and both are deliberate rather than accidental:
+	//   EGN_FrameGenMode - five of eight. X2..X6 are "2X".."6X": a multiplier is
+	//     a number and a unit, the same argument the "144 FPS" FrameRateLimit row
+	//     makes, and translating it would dress a measurement up as a word. Three
+	//     translated: Off, Auto, Dynamic.
+	//   EGN_ReflexMode - one of three. Boost is NVIDIA's own name for the mode and
+	//     is the one of the three that is genuinely a choice rather than a switch,
+	//     so it is the one a player has to be able to find. Two translated:
+	//     Off, On.
+	// So the expected counts are 3 and 2, and a sixth Russian value appearing in
+	// EGN_FrameGenMode turns this red rather than being quietly accepted.
+	//
+	// ⚠ FOR THE OTHER FIVE, NOTHING IS ASSERTED ABOUT COUNTS, and that is
+	// deliberate. They render English today - a KNOWN GAP recorded in the header
+	// of FGNMenuEveryStringHasARussianTranslation - and pinning "zero
+	// differences" would make the fix that closes the gap require editing a count
+	// in the same commit as the translation, which is the right friction for a
+	// DECISION and the wrong friction for a copy string. What is pinned is that
+	// each of them resolves to its enum's own English name in both languages
+	// (asserted per value, above), so a half-finished table there degrades to
+	// correct English rather than to an ordinal.
+	if (Row.bHasRussianColumn)
+	{
+		const int32 Expected = (Row.Kind == EGNSettingKind::FrameGeneration) ? 3 : 2;
+		TestEqual(FString::Printf(
+			TEXT("%s has a Russian option column for every value except its named product names"),
+			Row.EnumName), RussianDifferences, Expected);
+	}
+	else
+	{
+		// Reported, not asserted. This is the honest form: the gap is real, it is
+		// five rows wide, and a reader of this test should not have to infer it
+		// from a failure that will only ever appear once the fix lands.
+		AddInfo(FString::Printf(TEXT("%s is a KNOWN GAP: %d of %d option values render "
+			"English in a Russian menu"),
+			Row.EnumName, Probe.OptionValues.Num() - RussianDifferences, Probe.OptionValues.Num()));
+	}
+	}
+
+	// ⛔ AND THE ROW THAT WAS THE BUG IS STILL THE ROW THE BUG WAS. A census that
+	// passed because FG collapsed to two strings would be a census of the wrong
+	// thing; this is the specific regression, restated here so the census and the
+	// regression cannot drift apart.
+	{
+		FGNSettingsRow FrameGen;
+		FrameGen.Kind = EGNSettingKind::FrameGeneration;
+		FrameGen.OptionValues = { 0, 1, 2, 3, 4, 5, 6, 7 };
+		FrameGen.SelectedIndex = 5;
+		TestEqual(TEXT("Frame Generation 4X is its own name, and neither language calls it a switch"),
+			GNMenuTextForOption(FrameGen, 5, EGNMenuLanguage::English).ToString(), FString(TEXT("4X")));
+		TestEqual(TEXT("and in Russian it is the same multiplier, not 'Вкл.'"),
+			GNMenuTextForOption(FrameGen, 5, EGNMenuLanguage::Russian).ToString(), FString(TEXT("4X")));
+	}
+	// And Reflex, whose collapse would be a different lie: Boost rendered as On.
+	{
+		FGNSettingsRow Reflex;
+		Reflex.Kind = EGNSettingKind::Reflex;
+		Reflex.OptionValues = { 0, 1, 2 };
+		Reflex.SelectedIndex = 2;
+		TestEqual(TEXT("Reflex Boost is its own name in English"),
+			GNMenuTextForOption(Reflex, 2, EGNMenuLanguage::English).ToString(), FString(TEXT("Boost")));
+		TestNotEqual(TEXT("and Boost is not 'Вкл.' in Russian either"),
+			GNMenuTextForOption(Reflex, 2, EGNMenuLanguage::Russian).ToString(), FString(TEXT("Вкл.")));
+	}
 
 	return true;
 }
