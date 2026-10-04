@@ -129,6 +129,13 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "PhysicsEngine/PhysicsAsset.h"
+// USkeletalBodySetup is only FORWARD declared by PhysicsAsset.h:21, and the gate reads
+// BodySetup->BoneName off every entry of UPhysicsAsset::SkeletalBodySetups.
+#include "PhysicsEngine/SkeletalBodySetup.h"
+// For the mesh-keeps-its-bodies gate: USkeletalMesh and USkeleton::GetReferenceSkeleton(),
+// which is the authority on whether a body's bone name resolves against this mesh.
+#include "Animation/Skeleton.h"
+#include "Engine/SkeletalMesh.h"
 #include "UObject/Package.h"
 #include "UObject/UObjectGlobals.h"
 
@@ -913,6 +920,236 @@ bool FGNNThreatCollisionSurvivesReapplyTest::RunTest(const FString& Parameters)
 	ExpectNarrowedEndoskeletonTable(*this, Mesh);
 
 	Grandpa->Destroy();
+	return true;
+}
+
+// ===========================================================================
+// 5. THE MESH SWAP MUST NOT COST THE ANTAGONIST ITS COLLISION.
+// ===========================================================================
+
+// ⛔ WHY THIS TEST EXISTS AT ALL, since the suite above already counts bodies and says so.
+//
+// FGNNThreatCollisionProfileIsNarrowed (the test above) deliberately REPORTS the body count
+// instead of asserting it, and says why in its own message: "This suite asserts the PROFILE
+// ONLY... A green run here is NOT evidence that the physics is fixed." That was the right
+// call for the test's scope. The consequence is that NOTHING in the project asserted a body
+// count -- and ApplyEndoskeletonCollision() (GNThreat.cpp) is seven writes, one profile plus
+// a six-entry channel table, which creates NO bodies at all.
+//
+// So the v43 mesh swap was one line away from silently taking the antagonist from 2 bodies to
+// 0: SetSkeletalMesh() rebuilds the component's bodies from the MESH's PhysicsAsset, v43
+// shipped with none of its own (measured pre-swap: GN_Grandpa.mesh_physics_asset =
+// GN_Grandpa_PhysicsAsset, GN_Grandpa_v43.mesh_physics_asset = None), and no log line, no
+// assert and no test would have said so. This is that missing assert.
+//
+// IT IS ASSERTED, NOT REPORTED, and that is the whole difference between this test and the one
+// above. It is written to be RED on a mesh with no PhysicsAsset and GREEN on one with bodies,
+// which is the property that makes it a gate rather than a log line.
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNNThreatMeshKeepsCollisionBodiesTest,
+	"NightWithGrandpa.GNThreat.Collision.MeshKeepsCollisionBodies",
+	GNNThreatCollisionTestPrivate::GNThreatCollisionTestFlags)
+
+bool FGNNThreatMeshKeepsCollisionBodiesTest::RunTest(const FString& Parameters)
+{
+	using namespace GNNThreatCollisionTestPrivate;
+
+	// The world is NOT deferred here: the mesh swap lives in BeginPlay (GNThreat.cpp, between
+	// Super::BeginPlay() and ApplyEndoskeletonCollision()), so a deferred world would withhold
+	// the very call under test and this would pass vacuously on a mesh that never got swapped.
+	FScopedTestWorld World(TEXT("GNNThreatMeshKeepsCollisionBodies"), /*bInDeferBeginPlay=*/false);
+	if (!World.IsUsable())
+	{
+		return SkipWithReason(*this, World.UnusableReason());
+	}
+
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AGNThreat* const Grandpa = World.World->SpawnActor<AGNThreat>(
+		FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
+	if (!TestNotNull(TEXT("an AGNThreat spawned"), Grandpa))
+	{
+		return false;
+	}
+	TestTrue(TEXT("BeginPlay ran, so the mesh swap was actually exercised"),
+		Grandpa->HasActorBegunPlay());
+
+	USkeletalMeshComponent* const Mesh = Grandpa->GetMesh();
+	if (!TestNotNull(TEXT("the threat has a mesh"), Mesh))
+	{
+		Grandpa->Destroy();
+		return false;
+	}
+
+	USkeletalMesh* const MeshAsset = Mesh->GetSkeletalMeshAsset();
+
+	// The bare C++ actor ships no mesh of its own -- BP_Threat owns that -- so with no asset
+	// there is nothing to assert a body count ON. That is a skip with a reason, not a pass and
+	// not a failure: the claim under test is about the MESH, and a mesh that was never assigned
+	// has no opinion about physics.
+	if (!TestNotNull(TEXT(
+			"the threat has a USkeletalMesh asset (BP_Threat assigns it; a bare C++ actor does not)"),
+		MeshAsset))
+	{
+		AddInfo(TEXT("SKIPPED the body count: no skeletal mesh asset on this actor. This test "
+					 "gates the MESH, so it needs one."));
+		Grandpa->Destroy();
+		return true;
+	}
+
+	// GetPhysicsAsset() is SkinnedMeshComponent.h:2205 and the body array is the public
+	// UPhysicsAsset::SkeletalBodySetups (PhysicsAsset.h:213).
+	const UPhysicsAsset* const PhysicsAsset = Mesh->GetPhysicsAsset();
+	const int32 BodyCount = PhysicsAsset ? PhysicsAsset->SkeletalBodySetups.Num() : 0;
+
+	AddInfo(FString::Printf(
+		TEXT("mesh=%s physics_asset=%s bodies=%d"),
+		*MeshAsset->GetName(),
+		PhysicsAsset ? *PhysicsAsset->GetName() : TEXT("<NONE>"),
+		BodyCount));
+
+	// THE ASSERTION. One body is the floor, not two: the design target is the two that
+	// GN_Grandpa_PhysicsAsset carries (pelvis, spine_03), but the claim that must hold for any
+	// future mesh swap is only that the antagonist is not made into a ghost.
+	TestTrue(FString::Printf(
+		TEXT("%s resolves to a PhysicsAsset with at least ONE skeletal body (found %d) -- a mesh "
+			 "with no PhysicsAsset gives the antagonist no collision at all, and SetSkeletalMesh "
+			 "would have dropped it silently: ApplyEndoskeletonCollision writes a profile and a "
+			 "channel table and creates NO bodies"),
+		*MeshAsset->GetName(), BodyCount),
+		BodyCount >= 1);
+
+	// And the bodies must be real: a PhysicsAsset whose body bones are absent from this mesh's
+	// skeleton creates nothing at runtime while reporting a non-zero count here. The skeleton is
+	// the one that owns the ref pose, so it is the authority on whether the bone names resolve.
+	const USkeleton* const Skeleton = MeshAsset->GetSkeleton();
+	if (TestNotNull(TEXT("the mesh has a skeleton"), Skeleton))
+	{
+		TArray<FName> Missing;
+		if (PhysicsAsset != nullptr)
+		{
+			for (const USkeletalBodySetup* const BodySetup : PhysicsAsset->SkeletalBodySetups)
+			{
+				if (BodySetup == nullptr)
+				{
+					continue;
+				}
+				const FName BoneName = BodySetup->BoneName;
+				// FindBoneIndex returns a plain int32 INDEX (FReferenceSkeleton), not an
+				// FMeshBoneIndex, so the check is INDEX_NONE rather than !IsValid().
+				if (Skeleton->GetReferenceSkeleton().FindBoneIndex(BoneName) == INDEX_NONE)
+				{
+					Missing.Add(BoneName);
+				}
+			}
+		}
+		TestEqual(FString::Printf(
+			TEXT("every body bone in %s resolves against %s -- a body naming a bone the mesh does "
+				 "not have is a body that never simulates"),
+			PhysicsAsset ? *PhysicsAsset->GetName() : TEXT("<none>"),
+			*Skeleton->GetName()),
+			Missing.Num(), 0);
+	}
+
+	Grandpa->Destroy();
+	return true;
+}
+
+// ===========================================================================
+// 6. v43 SPECIFICALLY CARRIES ITS PHYSICS. This one cannot skip.
+// ===========================================================================
+
+// ⛔ WHY A SECOND, WORLD-FREE TEST, when the one above already counts bodies.
+//
+// The one above runs on a spawned AGNThreat, and a BARE C++ actor ships no USkeletalMesh --
+// BP_Threat assigns that -- so with no mesh asset it takes the SKIP branch and reports nothing.
+// That is honest but it is not a gate: a test that skips on the very configuration it is
+// guarding cannot fail, and the configuration being guarded is "which mesh asset does the
+// antagonist resolve to".
+//
+// So the claim is asserted where it is decidable with no world at all: on the MESH ASSET. It is
+// written to be RED on v43 as it shipped and GREEN only once GN_Grandpa_PhysicsAsset is
+// assigned to it, which is the ordering the swap depends on -- the physics asset goes on FIRST,
+// then GNThreat::BeginPlay swaps the mesh, because SetSkeletalMesh rebuilds the component's
+// bodies from the mesh's asset and ApplyEndoskeletonCollision creates none.
+//
+// MEASURED PRE-SWAP, the state this test was written against:
+//     GN_Grandpa      .physics_asset = GN_Grandpa_PhysicsAsset   (2 bodies)
+//     GN_Grandpa_v43  .physics_asset = None                       (0 bodies)
+// so this was RED for v43 before the assignment and for exactly one reason.
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNNThreatGrandpaMeshesCarryPhysicsTest,
+	"NightWithGrandpa.GNThreat.Collision.GrandpaMeshesCarryPhysics",
+	GNNThreatCollisionTestPrivate::GNThreatCollisionTestFlags)
+
+bool FGNNThreatGrandpaMeshesCarryPhysicsTest::RunTest(const FString& Parameters)
+{
+	// BOTH meshes, and the shipped one is asserted too rather than only v43. A gate that only
+	// watches the new asset would be satisfied by deleting the old one, and the shipped mesh is
+	// still referenced by anything that does not go through BeginPlay.
+	static const TCHAR* const MeshPaths[] = {
+		TEXT("/Game/GN_Character/GN_Grandpa.GN_Grandpa"),
+		TEXT("/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43"),
+	};
+
+	for (const TCHAR* const MeshPath : MeshPaths)
+	{
+		USkeletalMesh* const Mesh = LoadObject<USkeletalMesh>(nullptr, MeshPath);
+		if (!TestNotNull(FString::Printf(TEXT("%s loads"), MeshPath), Mesh))
+		{
+			continue;
+		}
+
+		const UPhysicsAsset* const PhysicsAsset = Mesh->GetPhysicsAsset();
+		const int32 BodyCount = PhysicsAsset ? PhysicsAsset->SkeletalBodySetups.Num() : 0;
+
+		AddInfo(FString::Printf(TEXT("%s: physics_asset=%s bodies=%d skeleton=%s"),
+			*Mesh->GetName(),
+			PhysicsAsset ? *PhysicsAsset->GetName() : TEXT("NONE"),
+			BodyCount,
+			Mesh->GetSkeleton() ? *Mesh->GetSkeleton()->GetName() : TEXT("none")));
+
+		// Bound to a named FString first: *Mesh->GetName() dereferences a TEMPORARY, and UE's
+		// format checker (FormatStringSanErrors.inl X(SNeedsDereferencedWideString)) rejects
+		// that at compile time -- it cannot tell a temporary from an lvalue.
+		const FString MeshName = Mesh->GetName();
+
+		TestTrue(FString::Printf(
+			TEXT("%s carries a PhysicsAsset with at least ONE skeletal body (found %d). v43 shipped "
+				 "with none: swapping the mesh without assigning GN_Grandpa_PhysicsAsset first "
+				 "would have taken the antagonist from 2 bodies to 0 with no log line and no "
+				 "failing test, because ApplyEndoskeletonCollision writes a collision profile and "
+				 "a channel table and creates no bodies at all"),
+			*MeshName, BodyCount),
+			BodyCount >= 1);
+
+		// The bodies must name bones this mesh actually has, or they exist on paper only.
+		const USkeleton* const Skeleton = Mesh->GetSkeleton();
+		if (TestNotNull(FString::Printf(TEXT("%s has a skeleton"), *MeshName), Skeleton)
+			&& PhysicsAsset != nullptr)
+		{
+			TArray<FName> Missing;
+			for (const USkeletalBodySetup* const BodySetup : PhysicsAsset->SkeletalBodySetups)
+			{
+				if (BodySetup == nullptr)
+				{
+					continue;
+				}
+				if (Skeleton->GetReferenceSkeleton().FindBoneIndex(BodySetup->BoneName) == INDEX_NONE)
+				{
+					Missing.Add(BodySetup->BoneName);
+				}
+			}
+			// The expected bones are named in the message because a pass here means something
+			// specific: GN_Grandpa_PhysicsAsset is documented to hold pelvis and spine_03, and
+			// both meshes share GN_Grandpa_Skeleton, so those two must be the ones that resolve.
+			TestEqual(FString::Printf(
+				TEXT("every body bone in %s resolves against %s (expected pelvis and spine_03 from "
+					 "GN_Grandpa_PhysicsAsset, shared GN_Grandpa_Skeleton)"),
+				*PhysicsAsset->GetName(), *Skeleton->GetName()),
+				Missing.Num(), 0);
+		}
+	}
 	return true;
 }
 

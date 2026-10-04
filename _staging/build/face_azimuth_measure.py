@@ -83,6 +83,27 @@ LEVEL_PACKAGE = "/Game/GrandpaNight/Maps/L_ParkNight"
 MESH_PKG = "/Game/GN_Character/GN_Grandpa"
 MESH_PKG_V43 = "/Game/GN_Character/GN_Grandpa_v43"
 
+# 2026-10-04: MESH_PKG_V43 WAS DECLARED AND NEVER USED, so v43's authored facing had never been
+# measured. Both meshes reference the same GN_Grandpa_Skeleton, so the RIG FRAME azimuth is
+# necessarily identical -- the ref pose lives on the skeleton, not the mesh -- and that is an
+# argument, not a measurement. What is NOT guaranteed is the import yaw: it is a property of
+# the mesh's own asset, and the -90 compensation applied to v43 is only correct if v43's
+# import orientation matches the shipped mesh's. So the mesh under test and the output file
+# are both selectable, and a v43 run writes to its OWN result file rather than overwriting the
+# shipped-mesh measurement that face_yaw_verdict_2026-10-03.md cites.
+#
+#   GN_AZIMUTH_MESH   /Game/GN_Character/GN_Grandpa_v43   -> the mesh to measure
+#   GN_AZIMUTH_OUT    ...face_azimuth_measure_v43.json     -> where to write it
+_MESH = (os.environ.get("GN_AZIMUTH_MESH") or "").strip() or MESH_PKG
+_OUT = (os.environ.get("GN_AZIMUTH_OUT") or "").strip()
+if _OUT:
+    RESULT_JSON = _OUT
+elif _MESH != MESH_PKG:
+    # A non-default mesh with no explicit output path would silently overwrite the shipped
+    # mesh's receipt, so the filename is derived instead of defaulted.
+    RESULT_JSON = os.path.join(PROJECT, "_staging", "build",
+                               "face_azimuth_measure_%s.json" % _MESH.rsplit("/", 1)[-1])
+
 # Scratch spawn point: far from the antagonist's authored spot, and high, so nothing in the park can
 # occlude or light the probe differently between runs.
 SCRATCH = (-8400.0, -8400.0, 600.0)
@@ -95,6 +116,10 @@ RESULT = {
     "route_a_face_azimuth": None, "route_b_face_azimuth": None,
     "bp_threat_relative_rotation": {}, "verdict": {}, "warnings": [], "failures": [],
 }
+# Recorded because the whole point of a selectable mesh is that the two runs are comparable,
+# and a result file that does not say which mesh produced it is not comparable to anything.
+RESULT["mesh_under_test"] = _MESH
+RESULT["result_json"] = RESULT_JSON
 
 T0 = None
 
@@ -319,9 +344,10 @@ def main():
 
         # ===============================================================================
         banner("D  PROBE MESH at IDENTITY transform -- so the returned frame IS the rig frame")
-        mesh = U.load_asset(MESH_PKG)
+        say("  mesh under test (GN_AZIMUTH_MESH): %s" % _MESH)
+        mesh = U.load_asset(_MESH)
         if mesh is None:
-            fail("could not load %s" % MESH_PKG)
+            fail("could not load %s" % _MESH)
             return 1
         say("  mesh: %s" % mesh.get_path_name())
         try:

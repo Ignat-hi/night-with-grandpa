@@ -1,0 +1,19 @@
+{
+  "assignment_took": true,
+  "final": {
+    "bodies": null,
+    "bones": [],
+    "note": "body array is not python-visible on PhysicsAsset in 5.8; the C++ gate GNThreat.Collision.GrandpaMeshesCarryPhysics is the authoritative count",
+    "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton"
+  },
+  "final_physics_asset": "/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset",
+  "note": "already assigned; nothing written",
+  "pa_preview_skeletal_mesh": "<not python-visible: PhysicsAsset: Failed to find property 'preview_skeletal_mesh' for attribute 'pre>",
+  "pa_skeletal_body_setups": "<not python-visible: PhysicsAsset: Failed to find property 'skeletal_body_setups' for attribute 'skel>",
+  "physics": "/Game/GN_Character/GN_Grandpa_PhysicsAsset",
+  "physics_after": "/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset",
+  "physics_before": "/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset",
+  "v43": "/Game/GN_Character/GN_Grandpa_v43",
+  "v43_skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+  "wrote": []
+}

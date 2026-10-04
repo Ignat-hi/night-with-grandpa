@@ -1,0 +1,35 @@
+{
+  "bp_threat": {
+    "cdo_error": "TypeError: NativizeClass: Cannot nativize 'Blueprint' as 'Class' (allowed Class type: '<any>')\n  TypeError: NativizeObject: Cannot ",
+    "loaded": true
+  },
+  "meshes": {
+    "/Game/GN_Character/GN_Grandpa": {
+      "bodies_from_this_mesh": null,
+      "loaded": true,
+      "mesh_physics_asset": "/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset",
+      "path": "/Game/GN_Character/GN_Grandpa",
+      "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+      "triangles": null
+    },
+    "/Game/GN_Character/GN_Grandpa_v43": {
+      "bodies_from_this_mesh": 0,
+      "loaded": true,
+      "mesh_physics_asset": null,
+      "path": "/Game/GN_Character/GN_Grandpa_v43",
+      "skeleton": "/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton",
+      "triangles": null
+    }
+  },
+  "physics_asset": {
+    "bodies": null,
+    "bone_names": [],
+    "errors": [
+      "skeletal_body_setups: Exception: PhysicsAsset: Failed to find property 'skeletal_body_setups' for attribute 'skeletal_body_setups' on 'PhysicsA"
+    ],
+    "loaded": true,
+    "path": "/Game/GN_Character/GN_Grandpa_PhysicsAsset",
+    "preview_skeletal_mesh": "<PhysicsAsset: Failed to find property 'preview_skeletal_mesh' for attribute 'preview_skele>",
+    "shapes": []
+  }
+}

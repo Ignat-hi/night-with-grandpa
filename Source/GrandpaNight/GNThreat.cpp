@@ -22,6 +22,11 @@
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Components/SkeletalMeshComponent.h"
+// For the v43 mesh swap in BeginPlay: LoadObject<USkeletalMesh>, and
+// UPhysicsAsset::SkeletalBodySetups for the body-count read-back that proves the swap did
+// not silently drop collision.
+#include "Engine/SkeletalMesh.h"
+#include "PhysicsEngine/PhysicsAsset.h"
 
 // Stable, greppable state name. Deliberately NOT UEnum::GetValueAsString: that
 // template resolves StaticEnum<EGNThreatState>(), which does not link in this
@@ -840,6 +845,123 @@ void AGNThreat::ApplyEndoskeletonCollision()
 void AGNThreat::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// ============================================================================================
+	// THE MESH SWAP TO v43. Read this before moving it, because the ORDER is load-bearing.
+	// ============================================================================================
+	// WHY v43. GN_Grandpa spends 466,490 of its 483,228 triangles in the top 20 cm of the head
+	// (96.54%); v43 spends 15,960 (31.3%). At the jumpscare framing that is ~0.27 px per
+	// triangle edge on the shipped mesh against ~1.48 on v43 -- and the two defects the extra
+	// density was hiding are the jaw rod BISECTING the face and the mask reading as a flat
+	// photo card. Both are on screen today. The density loss is not visible at that framing.
+	//
+	// WHY HERE, AND NOT AFTER ApplyEndoskeletonCollision(). SetSkeletalMesh() rebuilds the
+	// component's physics from the MESH's PhysicsAsset and resets the body instance, so a swap
+	// placed after the collision setup would discard the channel table that call just wrote.
+	// This is the same class of ordering constraint as the re-apply itself (see below), and
+	// it is why the seam sits between Super::BeginPlay() and ApplyEndoskeletonCollision().
+	//
+	// ⛔ AND WHY THE PHYSICS ASSET MUST ALREADY BE ON v43, WHICH IS WHY IT IS NOT DONE HERE.
+	// ApplyEndoskeletonCollision() (below) is SEVEN WRITES: one SetCollisionProfileName and a
+	// six-entry channel table. It creates NO bodies. v43 shipped with NO PhysicsAsset of its
+	// own -- MEASURED pre-swap: GN_Grandpa.mesh_physics_asset = GN_Grandpa_PhysicsAsset,
+	// GN_Grandpa_v43.mesh_physics_asset = None, i.e. 2 bodies -> 0 -- so this swap taken alone
+	// would have removed the antagonist's collision with NO log line and NO failing test,
+	// because nothing in the suite asserted a body count.
+	// GN_Grandpa_PhysicsAsset was therefore assigned to v43 in the editor FIRST, and
+	// NightWithGrandpa.Threat.MeshKeepsCollisionBodies is the gate that keeps it that way.
+	// Both meshes share GN_Grandpa_Skeleton, so the asset assigns to v43 directly and its
+	// pelvis/spine_03 bodies resolve against the same bone table.
+	//
+	// WHY A BeginPlay SWAP AND NOT A UPROPERTY. BP_Threat is a Blueprint asset that this lane
+	// must not write (SHA256-pinned), and a default-property on the C++ class would be
+	// overridden by the Blueprint's own mesh assignment the moment the BP child exists -- which
+	// is precisely how the committed +90 yaw compensation failed to reach the shipping actor
+	// (Research/face_yaw_verdict_2026-10-03.md:87-98). A BeginPlay write runs AFTER the
+	// Blueprint's construction script, so it is the only seam that reaches BP_Threat_C.
+	//
+	// THE COST, STATED: it is invisible to an EDITOR-world capture, because BeginPlay does not
+	// run there. The same trap is recorded at Research/face_yaw_verdict_2026-10-03.md:109-111.
+	// Every acceptance capture for this change is PIE, without exception.
+	//
+	// ⛔ NOT THE -90 YAW COMPENSATION. That already lives in this actor and is already correct
+	// for v43: measured on v43 itself, Route A +90.000 deg and Route B +90.000 deg from bone
+	// orientation, agreement 0.000, spread 0.000, decisive
+	// (_staging/build/face_azimuth_measure_GN_Grandpa_v43.json, verdict.route_*). The rig frame
+	// lives on the shared GN_Grandpa_Skeleton, so both meshes measure identically and the
+	// compensation transfers. It was measured rather than assumed, because v43's authored facing
+	// had never been measured before this.
+	//
+	// THE GUARD. A soft pointer that is already set to v43 is left alone, so the swap cannot
+	// double-apply if a designer sets the mesh in the Blueprint, and a second BeginPlay (PIE
+	// restart) does not re-enter. It also logs, because a mesh swap that silently failed would
+	// be indistinguishable from a mesh swap that worked.
+	{
+		static const TCHAR* const DesiredMeshPath =
+			TEXT("/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43");
+		USkeletalMeshComponent* const MeshComp = GetMesh();
+		if (MeshComp == nullptr)
+		{
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] threat mesh swap skipped: no mesh component"));
+		}
+		else if (MeshComp->GetSkeletalMeshAsset() != nullptr &&
+			MeshComp->GetSkeletalMeshAsset()->GetPathName() == DesiredMeshPath)
+		{
+			// Already v43 -- either the Blueprint set it, or BeginPlay ran twice. Say so
+			// rather than re-swapping, so the log distinguishes the two.
+			UE_LOG(LogGNLog, Display,
+				TEXT("[GNLog] threat mesh already v43, not swapping again"));
+		}
+		else if (USkeletalMesh* const V43 = LoadObject<USkeletalMesh>(nullptr, DesiredMeshPath))
+		{
+			const FString Before = MeshComp->GetSkeletalMeshAsset()
+				? MeshComp->GetSkeletalMeshAsset()->GetName() : TEXT("<none>");
+			MeshComp->SetSkeletalMesh(V43);
+			// The body count is read back HERE rather than assumed, because SetSkeletalMesh is
+			// exactly the call that silently drops it. GetPhysicsAsset() is
+			// SkinnedMeshComponent.h:2205 and the array is the public
+			// UPhysicsAsset::SkeletalBodySetups (PhysicsAsset.h:213).
+			const UPhysicsAsset* const After = MeshComp->GetPhysicsAsset();
+			const int32 Bodies = After ? After->SkeletalBodySetups.Num() : 0;
+			UE_LOG(LogGNLog, Display,
+				TEXT("[GNLog] threat mesh swapped %s -> GN_Grandpa_v43; physics bodies now %d"),
+				*Before, Bodies);
+			if (Bodies == 0)
+			{
+				// ⛔ WARNING, NOT ERROR, AND THE SEVERITY IS LOAD-BEARING -- MEASURED.
+				// This line was Error first. UE's automation framework fails a test that logs an
+				// Error while it runs, so a per-actor Error here failed EVERY test that spawns
+				// an AGNThreat -- measured 11 of them, including CapsuleSizes,
+				// MeshBlocksPawnOnly, ProfileSurvivesBeginPlayReapply, five GNThreat.Anim tests
+				// and WalkStalksAndSprintCharges. None of those is about physics: they were
+				// failed by a stranger's log line, which is the same failure mode as an
+				// over-broad assertion, only louder.
+				//
+				// The fault is ASSET-level, not actor-level: it is decided by which PhysicsAsset
+				// v43 carries, and that has exactly one right owner --
+				// NightWithGrandpa.GNThreat.Collision.GrandpaMeshesCarryPhysics, which asserts
+				// it on the asset with no world and fails deterministically. This line stays as
+				// the runtime receipt, and stays a Warning so it informs without commandeering
+				// every test that happens to spawn a threat.
+				UE_LOG(LogGNLog, Warning,
+					TEXT("[GNLog] threat mesh swap left ZERO collision bodies. v43 has no "
+						 "PhysicsAsset of its own; assign GN_Grandpa_PhysicsAsset to it or the "
+						 "antagonist will pass through the player. Gated by "
+						 "GNThreat.Collision.GrandpaMeshesCarryPhysics."));
+			}
+		}
+		else
+		{
+			// Warning for the same reason as the zero-body line above: a per-actor Error fails
+			// every unrelated test that spawns a threat. "v43 does not load" is also caught
+			// deterministically by GrandpaMeshesCarryPhysics, which loads this exact path.
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] threat mesh swap could not load %s; staying on %s"),
+				DesiredMeshPath,
+				MeshComp->GetSkeletalMeshAsset() ? *MeshComp->GetSkeletalMeshAsset()->GetName()
+												  : TEXT("<none>"));
+		}	}
 
 	// Re-apply the endoskeleton collision here, and the reason is MECHANICAL, not
 	// symmetry with the hearing re-apply further down.
