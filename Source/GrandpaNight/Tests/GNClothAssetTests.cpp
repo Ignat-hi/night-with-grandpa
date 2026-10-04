@@ -1,15 +1,30 @@
-// GNClothAssetTests.cpp -- IN THE MODULE as of 2026-10-03.
+// GNClothAssetTests.cpp -- IN THE MODULE as of 2026-10-03. D4 test added 2026-10-04.
 //
-// ⛔ AND ONE OF THESE SIX CANNOT PASS ON A CORRECT-LOOKING ASSET. D4 is unfixed and the
-// engine repairs it silently: ManagedArrayCollection.h:36-37 forces every attribute in a
-// group to the same length, so GetSimBoneIndices() comes back as one EMPTY entry per vertex,
-// ClothAsset.cpp:43 HasValidSkinweights returns false, ClothAsset.cpp:552 fires
-// ensureAlwaysMsgf, and ClothAsset.cpp:554 calls BindMeshToRootBone, whose sim branch is
-// ClothGeometryTools.cpp:839-840 -- `BoneIndices[i] = {0}; BoneWeights[i] = {1.0f};`. The
-// whole cloak binds to the SKELETON ROOT at weight 1.0 and drapes plausibly while ignoring
-// the spine. HasValidSimulationData() is CollectionClothFacade.cpp:28-35 and checks FIVE
-// COUNTS -- it never reads a bone index or a weight, so no test in this file can see it.
-// Full chain: GNClothCollectionAuthor.h. A green run of all six is NOT "cloth authored".
+// ✅ THE SEVENTH TEST IS THE ONE THAT COULD SEE D4, AND THERE ARE NOW SEVEN.
+//   D4 was the silent root binding: ManagedArrayCollection.h:36-37 forces every attribute in a
+//   group to the same length, so GetSimBoneIndices() came back as one EMPTY entry per vertex,
+//   ClothAsset.cpp:43 HasValidSkinweights returned false, ClothAsset.cpp:552 fired
+//   ensureAlwaysMsgf, and ClothAsset.cpp:554 called BindMeshToRootBone, whose sim branch is
+//   ClothGeometryTools.cpp:839-840 -- `BoneIndices[i] = {0}; BoneWeights[i] = {1.0f};`. The
+//   whole cloak bound to the SKELETON ROOT at weight 1.0 and draped plausibly while ignoring
+//   the spine. Tests 1-6 could not see it because HasValidSimulationData() is
+//   CollectionClothFacade.cpp:28-35 and checks FIVE COUNTS -- it never reads a bone index or a
+//   weight. That is why test 7, SimMeshIsSkinnedToRealBones, exists: it is the only assertion
+//   here that reads the arrays' CONTENTS. Full chain: GNClothCollectionAuthor.h.
+//
+// ⚠️ AND IT IS THE ONLY TEST HERE THAT PROVES THE FIX SURVIVED A RELOAD. The author writes
+//   the weights at runtime, but UChaosClothAsset::Serialize (ClothAsset.cpp:188) re-runs
+//   BindMeshToRootBone at :211-232 whenever the package's custom version is below
+//   ClothAssetSkinweightsValidation, replacing the collection. Test 7 loads the asset back OFF
+//   DISK, so a Serialize-time re-bind shows up here as bone 0 rather than silently returning.
+//
+// ⛔ The fix is authored but NOT YET PROVEN. CA_GN_Cloak does not exist in Content/ today
+// (Research/cloth_d4_spec_2026-10-04.md §9 row 5), and these are EDITION tests over on-disk
+// assets. Test 7 will therefore be authored RED until the author runs once. That is
+// deliberate and it is the project's own rule: a test that has never been seen red has not
+// been shown to detect the defect it claims to detect. Do not silence it to get a green run --
+// see the "NEVER let ... pass by accident" note below for why that has bitten this file
+// before.
 //
 // Report: E:\GNight\Research\chaos_cloth_2026-10-01.md
 //
@@ -22,7 +37,7 @@
 // outcome #9 has no automated coverage at all, and every claim about it is a log line a
 // human has to read.
 //
-// WHY THESE SIX AND NOT MORE
+// WHY THESE SEVEN AND NOT MORE
 // Every test below is aimed at a failure mode that this project has ALREADY shipped, or at
 // a documented engine no-op. A test that cannot fail on a real defect is a count, not a
 // gate -- and the project has been counting wrong things all session (161/156/5, and a
@@ -253,11 +268,14 @@ bool FGNClothAssetHasSimulationDataTest::RunTest(const FString& Parameters)
 		AddError(TEXT("HasValidRenderData() is false (CollectionClothFacade.h:61). The cloak "
 		              "simulates and then renders nothing."));
 	}
-	// Budget. _staging/build/CLOTH_SETUP.md:4.14 sets the band at 4,000-6,000.
+	// Budget. _staging/build/CLOTH_SETUP.md:651 sets the band at 4,000-6,000.
+	// Both of these lines used to cite "CLOTH_SETUP.md:4.14", which is not a line in that
+	// file: it is 802 lines long and has no such numbering. The pointer was inherited from a
+	// predecessor's note rather than read out of the document. Corrected 2026-10-04.
 	if (TotalSimVerts < 4000 || TotalSimVerts > 6000)
 	{
 		AddError(FString::Printf(TEXT("sim mesh has %d verts, outside the 4,000-6,000 budget "
-		                              "(CLOTH_SETUP.md 4.14)."), TotalSimVerts));
+		                              "(CLOTH_SETUP.md:651)."), TotalSimVerts));
 	}
 	if (TotalTethers < 8)
 	{
@@ -721,6 +739,334 @@ bool FGNClothSimSheetProvenanceTest::RunTest(const FString& Parameters)
 	{
 		AddError(TEXT("the sheet reports non-manifold edges. A cloth sheet with a non-manifold "
 		              "edge has no consistent interior and the solver will not converge."));
+	}
+	return true;
+}
+
+// =====================================================================================
+// 7. THE SIM MESH IS SKINNED TO REAL BONES, NOT TO BONE 0
+//    Target: D4, the silent root binding -- AND the Serialize-time re-bind that undoes it.
+//
+//    The chain, re-derived against this build's engine source 2026-10-04:
+//      ManagedArrayCollection.h:36-37  every attribute in a group is the same length, so
+//                                       Pat.Initialize sizes the bone arrays and leaves each
+//                                       per-vertex TArray EMPTY.
+//      CollectionClothFacade.h:335-336 GetSimBoneIndices/GetSimBoneWeights come back as one
+//                                       EMPTY entry per vertex.
+//      ClothAsset.cpp:43-67           HasValidSkinweights returns false on
+//                                       `!BoneIndices[Index].Num()`.
+//      ClothAsset.cpp:552             ensureAlwaysMsgf fires on every SetClothCollections.
+//      ClothAsset.cpp:554             calls BindMeshToRootBone.
+//      ClothGeometryTools.cpp:839-840 whose entire body is
+//                                       `BoneIndices[i] = {0}; BoneWeights[i] = {1.0f};`.
+//    All 4,586 sim vertices bind to the skeleton root at weight 1.0. The cloak drapes and
+//    swings plausibly while ignoring the spine entirely.
+//
+//    ⛔ AND IT COMES BACK. UChaosClothAsset::Serialize (ClothAsset.cpp:188) re-runs
+//    BindMeshToRootBone at :211-232 when the package's custom version is below
+//    FFortniteMainBranchObjectVersion::ClothAssetSkinweightsValidation, REPLACING the
+//    collection (:223-225). So a build-time fix does not by itself survive a reload -- which
+//    is the entire reason this test loads the asset OFF DISK rather than inspecting anything
+//    the author returned in memory.
+//
+//    WHY COUNTING CANNOT FIND IT: HasValidSimulationData, CollectionClothFacade.cpp:28-35,
+//    is FIVE COUNTS and reads no bone index. The array is the RIGHT LENGTH and full of EMPTY
+//    entries -- the one failure shape every count-based gate in tests 1-6 sails past.
+//
+//    WHAT IT DELIBERATELY DOES NOT ASSERT, because each of these was a wrong assumption once:
+//      * It does NOT require `spine_02` to appear. The reference bone is NOT the binding
+//        bone: its only functional consumer is ClothSimulationModel.cpp:216, whose sole use
+//        (:298-301) is to force-register it as a kinematic bone. A correct fix may bind the
+//        cloak to spine_01 and clavicles and never touch spine_02.
+//      * It does NOT assume a vertex ORDER correspondence between the sim sheet and the body.
+//        There is none: 4,586 used sim verts (GN_CloakCloth_sim.pin.json:31) versus an
+//        unrelated body mesh. Hence position-based transfer, per cloth_d4_spec section 3.2.
+//
+//    ⛔ AUTHORED RED ON PURPOSE. CA_GN_Cloak does not exist yet, and these are edition tests.
+//    See the banner at the top of this file. If this ever passes without an author run, the
+//    path is wrong, not the test.
+// =====================================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNClothSimMeshIsSkinnedToRealBonesTest,
+	"GrandpaNight.Cloth.SimMeshIsSkinnedToRealBones",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNClothSimMeshIsSkinnedToRealBonesTest::RunTest(const FString& Parameters)
+{
+	using namespace GNClothTestPrivate;
+
+	UChaosClothAsset* Asset = LoadChecked<UChaosClothAsset>(*this, TEXT("cloth asset"),
+	                                                       kClothAssetPath);
+	if (!Asset)
+	{
+		return false;
+	}
+	USkeletalMesh* Mesh = LoadChecked<USkeletalMesh>(*this, TEXT("skeletal mesh"),
+	                                                 kSkeletonMeshPath);
+	if (!Mesh)
+	{
+		return false;
+	}
+
+	// ClothAsset.cpp:546 -- the asset's reference skeleton IS the skeletal mesh's.
+	// Use the MESH's, not USkeleton's: ClothAsset.h:240-241 says the USkeleton copy "might
+	// not necessarily match the one created for this asset". FindRawBoneIndex (not
+	// FindBoneIndex) is deliberate, to match ClothSimulationModel.cpp:216 and remove any
+	// compact-vs-raw index ambiguity.
+	const FReferenceSkeleton& RefSkel = Mesh->GetRefSkeleton();
+
+	// The bones a hooded cloak may legally touch, with the CAPITAL lateral suffix. There is
+	// no `upperarm_l`: FindRawBoneIndex is an exact FName lookup (ReferenceSkeleton.h:337), so
+	// a lowercase spelling returns INDEX_NONE and clause (3) would fail on a CORRECT asset.
+	// That is not hypothetical -- a lowercase-only name-table filter is exactly what
+	// produced the false "no upperarm" reading in cloth_d4_spec section 0, Control 3.
+	//
+	// `head` and `jaw` are DELIBERATELY ABSENT. The hood is a SEPARATE RIGID mesh
+	// (_staging/blender/out/GN_Hood_Rigid.obj, 6,372 verts) whose bottom edge is 147.40 cm,
+	// ABOVE the cloak sheet's top at 144.02 cm -- so a cloth influence on `head` means the
+	// transfer reached geometry the cloak does not touch. That is worth a red if it ever
+	// happens, and the message below says which bone, rather than reporting "weights odd".
+	//
+	// ⚠️ THE KNOWN GEOMETRY GAP, which this test does NOT paper over: the cloak pin band tops
+	// at 141.02 cm and the hood starts at 147.40 cm -- 6.38 cm of nothing across the neck.
+	// Invisible here by construction; obvious in one render frame. It is a fix_hood_apex.py
+	// geometry fix, not a cloth-sim fix. See cloth_d4_spec section 6.3(c).
+	static const TCHAR* kCloakBones[] = {
+		TEXT("spine_01"), TEXT("spine_02"), TEXT("spine_03"), TEXT("neck"),
+		TEXT("clavicle_L"), TEXT("clavicle_R"),
+		TEXT("upperarm_L"), TEXT("upperarm_R"),
+	};
+	TSet<int32> AllowedIndices;
+	TArray<FString> AllowedNames;
+	for (const TCHAR* BoneName : kCloakBones)
+	{
+		const int32 BoneIndex = RefSkel.FindRawBoneIndex(FName(BoneName));  // ReferenceSkeleton.h:331
+		if (BoneIndex == INDEX_NONE)
+		{
+			// A missing bone is a finding about the SKELETON, not about the cloth. Saying so
+			// in the message is deliberate: a failure text that invites the wrong conclusion
+			// will eventually produce the wrong conclusion.
+			AddError(FString::Printf(TEXT("GN_Grandpa has no bone '%s' -- note the CAPITAL ")
+			                         TEXT("lateral suffix. That makes the expected influence set ")
+			                         TEXT("wrong, which is a finding about the SKELETON, not a D4 ")
+			                         TEXT("failure; do not report it as one."), BoneName));
+			continue;
+		}
+		AllowedIndices.Add(BoneIndex);
+		AllowedNames.Add(FString(BoneName));
+	}
+	if (AllowedIndices.IsEmpty())
+	{
+		AddError(TEXT("none of the expected cloak bones exist, so every assertion below would ")
+		         TEXT("pass VACUOUSLY. Failing loudly instead of reporting a green run."));
+		return false;
+	}
+
+	// Engine ceilings. ClothVertBoneData.h:24 MaxTotalInfluences = 12, enforced by a `check`
+	// (not an ensure) at ClothSimulationModel.cpp:306 -- exceeding it CRASHES a dev build.
+	// The engine's own dataflow default is 8 (TransferSkinWeightsNode.cpp:60), which is what
+	// the author writes.
+	static constexpr int32 EngineHardMax = 12;
+	static constexpr int32 ExpectedMax = 8;
+	static constexpr float WeightSumTolerance = 1.e-3f;
+
+	int32 TotalVerts = 0;
+	int32 EmptyEntries = 0;
+	int32 DegenerateRootVertices = 0;
+	int32 OutOfSkeleton = 0;
+	int32 OutOfInfluenceSet = 0;
+	int32 BadWeightSum = 0;
+	int32 OverInfluence = 0;
+	int32 SkinnedToRealBone = 0;
+	TSet<int32> BonesObserved;
+
+	for (const TSharedRef<const FManagedArrayCollection>& C : ConstColls(Asset))
+	{
+		UE::Chaos::ClothAsset::FCollectionClothConstFacade F(C);
+		const int32 NumVerts = F.GetNumSimVertices3D();
+		if (NumVerts == 0)
+		{
+			// Not `continue` into a vacuous pass: a collection reporting zero sim vertices
+			// makes every loop below a no-op and the whole test reports nothing.
+			AddError(TEXT("a collection reports 0 sim vertices, so the loops below would all be ")
+			         TEXT("vacuous. Failing loudly rather than reporting a clean run."));
+			continue;
+		}
+		TotalVerts += NumVerts;
+
+		const TConstArrayView<TArray<int32>> BoneIndices = F.GetSimBoneIndices();
+		const TConstArrayView<TArray<float>> BoneWeights = F.GetSimBoneWeights();
+		if (BoneIndices.Num() != NumVerts || BoneWeights.Num() != NumVerts)
+		{
+			// Length-check BEFORE any indexing. ClothAsset.cpp:50 `check`s these agree, but a
+			// check here would take the process down and name no collection; and indexing
+			// NumVerts entries into a shorter array is an out-of-bounds read, which is a bug,
+			// not a diagnostic.
+			AddError(FString::Printf(TEXT("bone arrays are %d indices / %d weights against %d ")
+			                         TEXT("sim vertices. ClothAsset.cpp:50 checks these are equal."),
+			                         BoneIndices.Num(), BoneWeights.Num(), NumVerts));
+			continue;
+		}
+
+		for (int32 VertexIndex = 0; VertexIndex < NumVerts; ++VertexIndex)
+		{
+			const TArray<int32>& Indices = BoneIndices[VertexIndex];
+			const TArray<float>& Weights = BoneWeights[VertexIndex];
+
+			// (1) NON-VACUITY. The EMPTY entry IS the defect, so it is asserted directly: an
+			//     empty array would sail through any "is this a real bone?" question.
+			if (Indices.IsEmpty() || Weights.IsEmpty())
+			{
+				++EmptyEntries;
+				continue;
+			}
+			if (Indices.Num() != Weights.Num())
+			{
+				AddError(FString::Printf(TEXT("vertex %d has %d indices and %d weights. ")
+				                         TEXT("ClothSimulationModel.cpp:305 checks these match."),
+				                         VertexIndex, Indices.Num(), Weights.Num()));
+				continue;
+			}
+
+			// (2) THE DEGENERATE CASE, REJECTED BY NAME. This is the literal body of
+			//     ClothGeometryTools.cpp:839-840. Catching it here means the failure names the
+			//     defect instead of reporting "weights look odd" -- and it catches a PARTIAL
+			//     fix that binds some vertices to the root, which the influence-set check
+			//     alone would not.
+			if (Indices.Num() == 1 && Indices[0] == 0 && Weights.Num() == 1 &&
+			    FMath::IsNearlyEqual(Weights[0], 1.0f, 1.e-4f))
+			{
+				++DegenerateRootVertices;
+				continue;
+			}
+
+			// (3) EVERY influence is a real bone AND in the cloak set. IsValidIndex is the
+			//     out-of-skeleton check (ReferenceSkeleton.h:361, same as ClothAsset.cpp:59);
+			//     the set membership is what makes "a real bone" mean "a CLOAK bone", and is
+			//     what catches a position-sampling bug that picks a thigh or a finger.
+			float Sum = 0.0f;
+			bool bAllExpected = true;
+			for (int32 Influence = 0; Influence < Indices.Num(); ++Influence)
+			{
+				const int32 BoneIndex = Indices[Influence];
+				Sum += Weights[Influence];
+				if (!RefSkel.IsValidIndex(BoneIndex))
+				{
+					AddError(FString::Printf(TEXT("vertex %d influence %d is bone index %d, not ")
+					                         TEXT("a valid bone. ClothAsset.cpp:59 checks exactly ")
+					                         TEXT("this."), VertexIndex, Influence, BoneIndex));
+					bAllExpected = false;
+					continue;
+				}
+				if (!AllowedIndices.Contains(BoneIndex))
+				{
+					++OutOfInfluenceSet;
+					bAllExpected = false;
+				}
+				else
+				{
+					BonesObserved.Add(BoneIndex);
+				}
+			}
+
+			if (Indices.Num() > ExpectedMax)
+			{
+				++OverInfluence;
+				if (OverInfluence <= 5)
+				{
+					AddError(FString::Printf(TEXT("vertex %d has %d influences. The engine's `check` ")
+					                         TEXT("ceiling is %d (ClothVertBoneData.h:24, ")
+					                         TEXT("ClothSimulationModel.cpp:306) and the dataflow default ")
+					                         TEXT("is %d (TransferSkinWeightsNode.cpp:60)."),
+					                         VertexIndex, Indices.Num(), EngineHardMax, ExpectedMax));
+				}
+			}
+
+			// (4) WEIGHTS SUM TO ONE. Catches a transfer that never normalised, which looks
+			//     perfectly fine in a screenshot and wrong the moment the solver reads it.
+			if (!FMath::IsNearlyEqual(Sum, 1.0f, WeightSumTolerance))
+			{
+				++BadWeightSum;
+				if (BadWeightSum <= 5)   // a sample, not 4,586 identical lines
+				{
+					AddError(FString::Printf(TEXT("vertex %d weights sum to %.6f, not 1.0 ")
+					                         TEXT("(tolerance %g)."), VertexIndex, Sum,
+					                         WeightSumTolerance));
+				}
+			}
+
+			if (bAllExpected)
+			{
+				++SkinnedToRealBone;
+			}
+		}
+	}
+
+	TArray<FString> ObservedNames;
+	for (const int32 BoneIndex : BonesObserved)
+	{
+		ObservedNames.Add(RefSkel.GetRawRefBoneInfo()[BoneIndex].Name.ToString());  // :273
+	}
+	AddInfo(FString::Printf(
+		TEXT("sim verts=%d  empty=%d  degenerate(bone0,w1)=%d  out-of-skeleton=%d  ")
+		TEXT("outside influence set=%d  bad weight sum=%d  over %d influences=%d  ")
+		TEXT("skinned to a cloak bone=%d"),
+		TotalVerts, EmptyEntries, DegenerateRootVertices, OutOfSkeleton, OutOfInfluenceSet,
+		BadWeightSum, ExpectedMax, OverInfluence, SkinnedToRealBone));
+	AddInfo(FString::Printf(TEXT("allowed=[%s]  observed=[%s]  -- `spine_02` is NOT required to ")
+	                       TEXT("appear; it is the kinematic floor (ClothSimulationModel.cpp:")
+	                       TEXT("298-301), not the binding bone."),
+	                       *FString::Join(AllowedNames, TEXT(",")),
+	                       *FString::Join(ObservedNames, TEXT(","))));
+
+	// ---- THE GATE. Every message names the engine line that produces the failure. ----------
+	if (TotalVerts == 0)
+	{
+		AddError(TEXT("no sim vertices were examined at all; this test proved nothing."));
+	}
+	if (EmptyEntries > 0)
+	{
+		AddError(FString::Printf(TEXT("%d of %d sim vertices have an EMPTY bone-index entry. ")
+		                         TEXT("This is D4 exactly: ManagedArrayCollection.h:36-37 sizes the ")
+		                         TEXT("group, Pat.Initialize leaves the entries empty, ")
+		                         TEXT("ClothAsset.cpp:53 returns false on `!BoneIndices[i].Num()`, ")
+		                         TEXT("and ClothGeometryTools.cpp:839-840 overwrites them with bone 0."),
+		                         EmptyEntries, TotalVerts));
+	}
+	if (DegenerateRootVertices > 0)
+	{
+		AddError(FString::Printf(TEXT("%d of %d sim vertices are bound to bone 0 at weight 1.0 — ")
+		                         TEXT("the literal body of ClothGeometryTools.cpp:839-840. The cloak ")
+		                         TEXT("is welded to the skeleton root and ignores the spine. If this ")
+		                         TEXT("fires on a freshly authored asset, the likely cause is ")
+		                         TEXT("ClothAsset.cpp:211-232 re-binding on load, not the transfer."),
+		                         DegenerateRootVertices, TotalVerts));
+	}
+	if (OutOfSkeleton > 0 || OutOfInfluenceSet > 0)
+	{
+		AddError(FString::Printf(TEXT("%d influences are out of skeleton and %d are real bones ")
+		                         TEXT("outside the cloak set. The transfer sampled the wrong part ")
+		                         TEXT("of the body."), OutOfSkeleton, OutOfInfluenceSet));
+	}
+	if (BadWeightSum > 0)
+	{
+		AddError(FString::Printf(TEXT("%d vertices have weights that do not sum to 1.0 within %g. ")
+		                         TEXT("Normalisation was skipped."), BadWeightSum,
+		                         WeightSumTolerance));
+	}
+	if (OverInfluence > 0)
+	{
+		AddError(FString::Printf(TEXT("%d vertices exceed %d influences, against a hard engine ")
+		                         TEXT("ceiling of %d."), OverInfluence, ExpectedMax, EngineHardMax));
+	}
+	if (TotalVerts > 0 && SkinnedToRealBone == 0)
+	{
+		// The clause that makes all the others non-vacuous. HasValidSimulationData
+		// (CollectionClothFacade.cpp:28-35) is five COUNTS: it passes this asset happily, so
+		// a green run of tests 1-6 says nothing about D4 either way.
+		AddError(TEXT("NOT ONE sim vertex is skinned to a bone in the expected cloak set. ")
+		         TEXT("Passing this file's other six tests does not contradict that: ")
+		         TEXT("HasValidSimulationData, CollectionClothFacade.cpp:28-35, is five COUNTS and ")
+		         TEXT("reads no bone index."));
 	}
 	return true;
 }

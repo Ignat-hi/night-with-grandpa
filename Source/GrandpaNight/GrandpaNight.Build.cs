@@ -107,7 +107,67 @@ public class GrandpaNight : ModuleRules
   "Chaos",
   "ChaosClothAsset",
   "ChaosClothAssetEngine",
-  "UnrealEd"
+  "UnrealEd",
+  // ---- D4: position-based skin-weight transfer, so the cloak binds to the SPINE --------
+  // The defect these four exist for: the cloak's sim vertices were left with ONE EMPTY
+  // bone-index entry each, ClothAsset.cpp:552 fired ensureAlwaysMsgf, :554 called
+  // BindMeshToRootBone, and ClothGeometryTools.cpp:839-840 bound all 4,586 vertices to
+  // bone 0 at weight 1.0. The fix samples the body's own skin weights at each sim vertex's
+  // position, using the engine's own operator.
+  //
+  // ⛔ THE SPEC GOT THIS WRONG AND IT WAS WORTH CHECKING FIRST. Research/cloth_d4_spec_
+  // 2026-10-04.md:586 and its UNVERIFIED row 1 (:1207) both say TransferBoneWeights.h
+  // lives under DynamicMesh/Private/Operations/ and is therefore unreachable from a game
+  // module, and rank "add the Build.cs prerequisite" as a separate blocking task (#6).
+  // MEASURED: it is Public.
+  //   Engine/Plugins/Runtime/GeometryProcessing/Source/DynamicMesh/
+  //     Public/Operations/TransferBoneWeights.h   <- 303 lines, class UE::Geometry::
+  //                                                      FTransferBoneWeights
+  //     Private/Operations/TransferBoneWeights.cpp
+  // There is no Private/Operations/TransferBoneWeights.h. So no blocker, and the fallback
+  // in spec section 3.3 (hand-rolled nearest-bone-segment, weight 1.0) is NOT needed and is
+  // NOT used -- it cannot express a spine/shoulder blend and the spec itself ranks it
+  // inferior. Note DynamicMesh.Build.cs declares NO AnimationCore dependency even though
+  // its own public header includes BoneWeights.h at line 8, which is why "AnimationCore" is
+  // named explicitly here rather than relied on transitively.
+  //
+  //   "DynamicMesh"                Operations/TransferBoneWeights.h (FTransferBoneWeights),
+  //                                DynamicMesh/DynamicMesh3.h. Module type Runtime /
+  //                                LoadingPhase Default per GeometryProcessing.uplugin:14-17,
+  //                                so it links into a game module.
+  //   "MeshConversionEngineTypes"  SkeletalMeshLODRenderDataToDynamicMesh.h. This is the
+  //                                ONLY converter for a skinned USkeletalMesh here --
+  //                                FSkeletalMeshToDynamicMesh does not exist in this tree
+  //                                (measured: 0 files), and it is a separate Runtime module
+  //                                at Engine/Source/Runtime/MeshConversionEngineTypes.
+  //   "SkeletalMeshDescription"    SkeletalMeshAttributes.h, for
+  //                                FSkeletalMeshAttributes::DefaultSkinWeightProfileName
+  //                                (:95). Reaches the project transitively through
+  //                                MeshConversionEngineTypes, but named explicitly for the
+  //                                reason already stated at :44-48 above -- another module's
+  //                                dependency list is not a contract to read our own
+  //                                includes off.
+  //   "AnimationCore"              BoneWeights.h (UE::AnimationCore::FBoneWeights,
+  //                                MaxInlineBoneWeightCount), included by
+  //                                TransferBoneWeights.h:8.
+  "DynamicMesh",
+  "MeshConversionEngineTypes",
+  "SkeletalMeshDescription",
+  "AnimationCore",
+  //   "GeometryCore"            DynamicMesh/DynamicMesh3.h -- which is NOT in DynamicMesh.
+  //                            MEASURED: it lives at
+  //                            Engine/Source/Runtime/GeometryCore/Public/DynamicMesh/DynamicMesh3.h,
+  //                            i.e. GeometryCore owns the DynamicMesh headers and the
+  //                            DynamicMesh module owns the OPERATIONS on them. DynamicMesh
+  //                            reaches it transitively (DynamicMesh.Build.cs lists GeometryCore
+  //                            as a PUBLIC dep), but this module includes the header
+  //                            directly, so it is named directly for the reason at :44-48.
+  //                            It also carries EOperationValidationResult, which is a
+  //                            GLOBAL-namespace enum at GeometryTypes.h:58 and what
+  //                            FTransferBoneWeights::Validate() returns
+  //                            (TransferBoneWeights.h:230). Read it unqualified -- it is not
+  //                            inside UE::Geometry, and spelling it UE::Geometry:: would fail.
+  "GeometryCore"
   });
     }
 }

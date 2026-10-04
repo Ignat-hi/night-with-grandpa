@@ -36,6 +36,20 @@
 #include "UObject/Package.h"
 #include "UObject/SavePackage.h"
 
+// ---- D4: the position-based skin-weight transfer -------------------------------------
+// This include set is copied from the engine's own caller, and deliberately so -- the node
+// that does this exact job compiles in this same build, so nothing here is guesswork:
+//   TransferSkinWeightsNode.cpp:20  "Operations/TransferBoneWeights.h"
+//   TransferSkinWeightsNode.cpp:11  "DynamicMesh/DynamicMesh3.h"
+//   TransferSkinWeightsNode.cpp:23  "SkeletalMeshAttributes.h"
+//   TransferSkinWeightsNode.cpp:28  "SkeletalMeshLODRenderDataToDynamicMesh.h"
+//   TransferSkinWeightsNode.cpp:25  "BoneWeights.h"
+#include "DynamicMesh/DynamicMesh3.h"
+#include "Operations/TransferBoneWeights.h"
+#include "SkeletalMeshAttributes.h"
+#include "SkeletalMeshLODRenderDataToDynamicMesh.h"
+#include "BoneWeights.h"
+
 DEFINE_LOG_CATEGORY_STATIC(LogGNClothAuthor, Log, All);
 
 // D2. The definition the header only DECLARED. GNClothCollectionAuthor.h:115 is
@@ -50,8 +64,11 @@ FGNClothSimSheet GClothSimSheetCache;
 
 namespace GNClothAuthorPrivate
 {
-	// ---- Sim budget, from _staging/build/CLOTH_SETUP.md section 4.14 --------------------
-	// "Sim mesh vertex count in the 4,000-6,000 band."
+	// ---- Sim budget, from _staging/build/CLOTH_SETUP.md:651 --------------------------------
+	// :651 is "- [ ] Sim mesh vertex count in the 4,000-6,000 band. Log it." The file is
+	// 802 lines and has no "4.14" numbering -- this used to say "section 4.14", which is a
+	// pointer inherited from a comment in Tests/GNClothAssetTests.cpp rather than a line ever
+	// read out of the file. Corrected 2026-10-04.
 	static constexpr int32 SimVertMin = 4000;
 	static constexpr int32 SimVertMax = 6000;
 
@@ -140,6 +157,418 @@ namespace GNClothAuthorPrivate
 		const UChaosClothAsset* Asset)
 	{
 		return Asset->GetClothCollections();
+	}
+
+	// ---- D4: influence budget and the audit ------------------------------------------------
+	// TransferSkinWeightsNode.cpp:60 uses 8. The engine's HARD ceiling is 12 --
+	// Engine/Source/Runtime/ClothingSystemRuntimeInterface/Public/ClothVertBoneData.h:24
+	//   static const int8 MaxTotalInfluences = 12;
+	// and it is a `check`, not an `ensure`, at ClothSimulationModel.cpp:306, so exceeding it
+	// is a development-build CRASH. 12 is therefore a floor, not a target, and 8 is the
+	// engine's own default.
+	static constexpr int32 MaxClothInfluences = 8;
+	static constexpr int32 EngineHardMaxInfluences = 12;
+	static constexpr float WeightSumTolerance = 1.e-3f;
+
+	/**
+	 * The project-side mirror of ClothAsset.cpp:43-67 HasValidSkinweights, PLUS the
+	 * degenerate-root case that HasValidSkinweights is happy to accept.
+	 *
+	 * WHY IT HAS TO EXIST TWICE. HasValidSkinweights is `static` inside
+	 * `namespace UE::Chaos::ClothAsset::Private` in ClothAsset.cpp:41-67, so it cannot be
+	 * called from here. Its logic is re-derived rather than shared, and the two places it is
+	 * mirrored are: the author, immediately after SetClothCollections, and the test, on the
+	 * asset loaded back from disk.
+	 *
+	 * THE EXTRA CLAUSE, and it is the whole point. HasValidSkinweights only asks "is every
+	 * index a real bone?". `{0}` with weight `{1.0f}` PASSES it -- bone 0 is a real bone. So
+	 * the engine's own predicate cannot distinguish "correctly skinned to the spine" from
+	 * "BindMeshToRootBone ran". DegenerateRootVertices counts exactly that signature.
+	 */
+	struct FGNClothSkinweightAudit
+	{
+		int32 SimVerts = 0;
+		int32 SimEmptyEntries = 0;
+		int32 SimDegenerateRoot = 0;
+		int32 SimOutOfSkeleton = 0;
+		int32 SimBadWeightSum = 0;
+		int32 SimOverInfluence = 0;
+		int32 SimSkinnedToNonZeroBone = 0;
+		int32 RenderVerts = 0;
+		int32 RenderEmptyEntries = 0;
+		int32 RenderDegenerateRoot = 0;
+		/** Distinct bones the cloak actually touched, in name form, for the receipt. */
+		TSet<FString> BonesObserved;
+
+		/**
+		 * True only when the cloak is genuinely skinned. Every clause names the defect it
+		 * rejects, because "weights look odd" is not a finding a reader can act on.
+		 */
+		bool IsClean() const
+		{
+			// Skinned to NOTHING. The D4 state: Pat.Initialize sized the arrays and left one
+			// EMPTY entry per vertex, so every loop above is vacuous and SimVerts can be 4,586.
+			if (SimVerts > 0 && SimSkinnedToNonZeroBone == 0)
+			{
+				return false;
+			}
+			if (SimEmptyEntries > 0 || SimOutOfSkeleton > 0 || SimOverInfluence > 0 ||
+			    SimBadWeightSum > 0)
+			{
+				return false;
+			}
+			// Render is validated separately by ClothAsset.cpp:220 the same way, so a render
+			// group that exists but is unskinned is just as broken as a sim group that is.
+			if (RenderVerts > 0 && (RenderEmptyEntries > 0 || RenderDegenerateRoot > 0))
+			{
+				return false;
+			}
+			return true;
+		}
+
+		FString Describe() const
+		{
+			// Sorted, not TSet iteration order. A receipt gets diffed between runs, and an
+			// unordered bone list makes every diff noisy for no informational gain.
+			TArray<FString> Sorted = BonesObserved.Array();
+			Sorted.Sort();
+			return FString::Printf(
+				TEXT("sim_verts=%d sim_empty=%d sim_degenerate_root=%d sim_out_of_skeleton=%d ")
+				TEXT("sim_bad_weight_sum=%d sim_over_%d_influences=%d sim_skinned_to_nonzero=%d ")
+				TEXT("render_verts=%d render_empty=%d render_degenerate_root=%d bones=[%s]"),
+				SimVerts, SimEmptyEntries, SimDegenerateRoot, SimOutOfSkeleton,
+				SimBadWeightSum, MaxClothInfluences, SimOverInfluence,
+				SimSkinnedToNonZeroBone, RenderVerts, RenderEmptyEntries, RenderDegenerateRoot,
+				*FString::Join(Sorted, TEXT(",")));
+		}
+	};
+
+	/** True for the literal body of ClothGeometryTools.cpp:839-840. */
+	static bool IsRootBoneBinding(const TArray<int32>& Indices, const TArray<float>& Weights)
+	{
+		return Indices.Num() == 1 && Indices[0] == 0 && Weights.Num() == 1 &&
+		       FMath::IsNearlyEqual(Weights[0], 1.0f, 1.e-4f);
+	}
+
+	/**
+	 * Walk one collection and fill the audit. Never throws, never returns early on a bad
+	 * vertex -- it counts every clause so the receipt can state ALL of them at once. An
+	 * exception swallowed into a "0 problems" default is the failure mode this project has
+	 * been bitten by repeatedly, so every read is length-checked before it is done.
+	 */
+	static void AuditClothSkinweights(const FReferenceSkeleton& RefSkeleton,
+	                                  const TArray<TSharedRef<const FManagedArrayCollection>>& Colls,
+	                                  FGNClothSkinweightAudit& Out)
+	{
+		using namespace UE::Chaos::ClothAsset;
+
+		for (const TSharedRef<const FManagedArrayCollection>& C : Colls)
+		{
+			FCollectionClothConstFacade F(C);
+			if (!F.IsValid())
+			{
+				continue;
+			}
+
+			// ---- sim group ---------------------------------------------------------------
+			const int32 NumSim = F.GetNumSimVertices3D();
+			const TConstArrayView<TArray<int32>> SimIndices = F.GetSimBoneIndices();
+			const TConstArrayView<TArray<float>> SimWeights = F.GetSimBoneWeights();
+			Out.SimVerts += NumSim;
+			// ClothAsset.cpp:50 `check`s these agree. Audit rather than check, because a
+			// check in a shipped asset takes the process down and tells you nothing about
+			// which collection was wrong; a mismatch leaves SimSkinnedToNonZeroBone at 0,
+			// which IsClean() already rejects.
+			const int32 SimStride = FMath::Min3(NumSim, SimIndices.Num(), SimWeights.Num());
+			for (int32 VertexIndex = 0; VertexIndex < SimStride; ++VertexIndex)
+			{
+				const TArray<int32>& Indices = SimIndices[VertexIndex];
+				const TArray<float>& Weights = SimWeights[VertexIndex];
+				if (Indices.IsEmpty() || Weights.IsEmpty())
+				{
+					++Out.SimEmptyEntries;
+					continue;
+				}
+				if (Indices.Num() != Weights.Num())
+				{
+					++Out.SimBadWeightSum;
+					continue;
+				}
+				if (IsRootBoneBinding(Indices, Weights))
+				{
+					++Out.SimDegenerateRoot;
+					continue;
+				}
+				if (Indices.Num() > MaxClothInfluences)
+				{
+					++Out.SimOverInfluence;
+				}
+				float Sum = 0.0f;
+				bool bAllInSkeleton = true;
+				for (int32 Influence = 0; Influence < Indices.Num(); ++Influence)
+				{
+					const int32 BoneIndex = Indices[Influence];
+					Sum += Weights[Influence];
+					// ReferenceSkeleton.h:361 IsValidIndex. Also what ClothAsset.cpp:59
+					// checks, and it is the only place an out-of-range index is caught.
+					if (!RefSkeleton.IsValidIndex(BoneIndex))
+					{
+						++Out.SimOutOfSkeleton;
+						bAllInSkeleton = false;
+						continue;
+					}
+					// ReferenceSkeleton.h:273 GetRawRefBoneInfo, indexed by RAW bone index --
+					// the same index space ClothSimulationModel.cpp:310 writes into
+					// FClothVertBoneData::BoneIndices.
+					Out.BonesObserved.Add(RefSkeleton.GetRawRefBoneInfo()[BoneIndex].Name.ToString());
+					if (BoneIndex != 0)
+					{
+						++Out.SimSkinnedToNonZeroBone;
+					}
+				}
+				if (bAllInSkeleton && !FMath::IsNearlyEqual(Sum, 1.0f, WeightSumTolerance))
+				{
+					++Out.SimBadWeightSum;
+				}
+			}
+
+			// ---- render group -------------------------------------------------------------
+			// Only if one exists. ClothAsset.cpp:220 runs HasValidSkinweights on the render
+			// group unconditionally, but its loop at :51 never executes when the arrays are
+			// zero-length, so an ABSENT render group is vacuously valid and must not be
+			// reported as a defect. A render group that exists and is unskinned is a defect,
+			// and the counts below say which case this is.
+			const int32 NumRender = F.GetNumRenderVertices();
+			const TConstArrayView<TArray<int32>> RenderIndices = F.GetRenderBoneIndices();
+			const TConstArrayView<TArray<float>> RenderWeights = F.GetRenderBoneWeights();
+			Out.RenderVerts += NumRender;
+			const int32 RenderStride = FMath::Min3(NumRender, RenderIndices.Num(), RenderWeights.Num());
+			for (int32 VertexIndex = 0; VertexIndex < RenderStride; ++VertexIndex)
+			{
+				const TArray<int32>& Indices = RenderIndices[VertexIndex];
+				const TArray<float>& Weights = RenderWeights[VertexIndex];
+				if (Indices.IsEmpty() || Weights.IsEmpty())
+				{
+					++Out.RenderEmptyEntries;
+					continue;
+				}
+				if (IsRootBoneBinding(Indices, Weights))
+				{
+					++Out.RenderDegenerateRoot;
+				}
+			}
+		}
+	}
+
+	/**
+	 * Populate SimBoneIndices/SimBoneWeights (and the render pair when a render group
+	 * exists) from the body's own skin weights, SAMPLED BY POSITION.
+	 *
+	 * WHY NOT BY INDEX: SimVertices3D is GN_CloakCloth_sim.fbx -- 4,586 used verts per
+	 * _staging/geo/GN_CloakCloth_sim.pin.json:31 -- a standalone sim sheet that shares no
+	 * vertex order with GN_Grandpa. Index i of one is meaningless for index i of the other,
+	 * so an index-based transfer yields plausible, entirely arbitrary weights: strictly
+	 * worse than bone 0, because it survives every count-based check this project owns.
+	 *
+	 * WHY THIS OPERATOR: it is the engine's own. TransferSkinWeightsNode.cpp:760-767
+	 * (TransferClosestPointOnSurface) drives the same per-vertex call off
+	 * GetSimPosition3D()[VertexID], and the whole include set above was copied from that
+	 * file's includes, so nothing here is guesswork about a version.
+	 *
+	 * @return false with the reason in OutError. Never returns true on a partial transfer:
+	 * a half-skinned cloak is the exact defect class this file exists to prevent.
+	 */
+	static bool TransferBodySkinWeightsToCloth(USkeletalMesh* Mesh,
+	                                           UE::Chaos::ClothAsset::FCollectionClothFacade& Cloth,
+	                                           FString& OutError)
+	{
+		// ⛔ THIS USING-DIRECTIVE IS LOAD-BEARING, and it is here because the bare
+		// names below DO NOT COMPILE WITHOUT IT. EOperationValidationResult is NOT
+		// in the global namespace, whatever a change note may say: it is declared at
+		// GeometryTypes.h:58 INSIDE `namespace UE {` (:8) `namespace Geometry {` (:10),
+		// closed at :207/:208. So its real name is UE::Geometry::EOperationValidationResult
+		// and `Validate() != EOperationValidationResult::Ok` at the call site below
+		// resolves only through this line. Delete it and the build breaks; that is
+		// why the reason is written down rather than left implicit.
+		//
+		// FDynamicMesh3 in the same namespace is why it is needed at all - and note
+		// its count accessors carry NO Get prefix (see below).
+		using namespace UE::Geometry;
+		OutError.Reset();
+
+		if (!Mesh)
+		{
+			OutError = TEXT("no skeletal mesh; cannot sample the body");
+			return false;
+		}
+		const FReferenceSkeleton& RefSkeleton = Mesh->GetRefSkeleton();
+
+		// Name -> RAW reference-skeleton index. TransferSkinWeightsNode.cpp:736-741 builds
+		// exactly this, and it must be uint16 to match the operator's signature
+		// (TransferBoneWeights.h:261) -- an int32 map compiles nowhere and silently fails to
+		// deduce the exported template instantiation at TransferBoneWeights.cpp:769.
+		TMap<FName, uint16> TargetBoneToIndex;
+		TargetBoneToIndex.Reserve(RefSkeleton.GetRawBoneNum());
+		for (int32 BoneIdx = 0; BoneIdx < RefSkeleton.GetRawBoneNum(); ++BoneIdx)
+		{
+			TargetBoneToIndex.Add(RefSkeleton.GetRawRefBoneInfo()[BoneIdx].Name, uint16(BoneIdx));
+		}
+		if (TargetBoneToIndex.IsEmpty())
+		{
+			OutError = FString::Printf(TEXT("%s has 0 raw bones"), *Mesh->GetPathName());
+			return false;
+		}
+
+		// GN_Grandpa as a DynamicMesh3 carrying its skin weights under the profile name the
+		// operator asks for. SkeletalMeshLODRenderDataToDynamicMesh.cpp:246 attaches that
+		// profile and :252-261 populates the bone names from the SAME ref skeleton, which is
+		// what makes the re-index a no-op lookup rather than a guess.
+		//
+		// The render-data path is taken deliberately rather than the node's mesh-description
+		// path (TransferSkinWeightsNode.cpp:91-101): that one needs the MeshDescription module
+		// and an FMeshDescription, and the render-data path takes the FReferenceSkeleton
+		// directly, which is the one thing this function has to get right.
+		FDynamicMesh3 SourceBodyMesh;
+		bool bHaveSourceBody = false;
+		if (const FSkeletalMeshRenderData* RenderData = Mesh->GetResourceForRendering())
+		{
+			if (RenderData->LODRenderData.IsValidIndex(0))
+			{
+				FSkeletalMeshLODRenderDataToDynamicMesh::ConversionOptions Opts;
+				Opts.bWantUVs = false;
+				Opts.bWantVertexColors = false;
+				Opts.bWantMaterialIDs = false;
+				Opts.bWantSkinWeights = true;   // TransferSkinWeightsNode.cpp:121
+				bHaveSourceBody = FSkeletalMeshLODRenderDataToDynamicMesh::Convert(
+					&RenderData->LODRenderData[0], RefSkeleton, Opts, SourceBodyMesh);
+			}
+		}
+		// TriangleCount() and VertexCount() carry NO Get prefix -- DynamicMesh3.h:383 and
+		// :378. Writing GetTriangleCount() is a clean compile error, which is why it is worth
+		// reading the header rather than assuming the Unreal convention.
+		if (!bHaveSourceBody || SourceBodyMesh.TriangleCount() == 0)
+		{
+			OutError = FString::Printf(
+				TEXT("could not build a DynamicMesh3 from %s LOD0 (Convert=%d, tris=%d). Without ")
+				TEXT("the body there is nothing to sample and the cloak has no bones to bind to."),
+				*Mesh->GetPathName(), bHaveSourceBody ? 1 : 0, SourceBodyMesh.TriangleCount());
+			return false;
+		}
+
+		FTransferBoneWeights TransferBoneWeights(
+			&SourceBodyMesh, FSkeletalMeshAttributes::DefaultSkinWeightProfileName);
+		// Single-threaded on purpose. The author already builds its own tree and this runs
+		// inside a commandlet-ish editor script; the operator's own parallel path is used by
+		// a node that is already batched. bUseParallel only changes how ONE point is found
+		// against the BVH, so this is a scheduling choice with no effect on the result.
+		TransferBoneWeights.bUseParallel = false;
+		TransferBoneWeights.MaxNumInfluences = MaxClothInfluences;
+		TransferBoneWeights.TransferMethod =
+			FTransferBoneWeights::ETransferBoneWeightsMethod::ClosestPointOnSurface;
+		// SearchRadius / NormalThreshold stay at their -1 defaults (TransferBoneWeights.h:133
+		// and :141) = "consider every point, ignore normals". That is CORRECT here rather than
+		// lazy: the cloak is a separate sheet hanging outside the body, so a normal test would
+		// reject legitimate matches. TransferSkinWeightsNode.cpp:60-63 documents the same.
+		if (TransferBoneWeights.Validate() != EOperationValidationResult::Ok)
+		{
+			OutError = TEXT("FTransferBoneWeights::Validate() failed, so no weights were "
+			                "written. This is checked rather than ignored because an unvalidated "
+			                "operator produces an EMPTY array per vertex -- which is the defect.");
+			return false;
+		}
+
+		// ---- sim group ---------------------------------------------------------------------
+		const int32 NumSim = Cloth.GetNumSimVertices3D();
+		if (NumSim <= 0)
+		{
+			OutError = TEXT("the collection reports 0 sim vertices; there is nothing to skin");
+			return false;
+		}
+		TArrayView<TArray<int32>> SimIndices = Cloth.GetSimBoneIndices();
+		TArrayView<TArray<float>> SimWeights = Cloth.GetSimBoneWeights();
+		const TArrayView<FVector3f> SimPositions = Cloth.GetSimPosition3D();
+		if (SimIndices.Num() != NumSim || SimWeights.Num() != NumSim ||
+		    SimPositions.Num() != NumSim)
+		{
+			OutError = FString::Printf(
+				TEXT("sim arrays are %d indices / %d weights / %d positions against %d sim ")
+				TEXT("vertices. ManagedArrayCollection.h:36-37 promises they agree, so this is ")
+				TEXT("a finding, not a tolerance."),
+				SimIndices.Num(), SimWeights.Num(), SimPositions.Num(), NumSim);
+			return false;
+		}
+		int32 SimTransferFailures = 0;
+		for (int32 VertexID = 0; VertexID < NumSim; ++VertexID)
+		{
+			// Reset FIRST, unconditionally. TransferBoneWeights.cpp:719-721 returns false on a
+			// failed match WITHOUT touching OutBones, so without this the array keeps whatever
+			// it had -- and the whole D4 defect is an array that is the right length and empty.
+			SimIndices[VertexID].Reset();
+			SimWeights[VertexID].Reset();
+			if (!TransferBoneWeights.TransferWeightsToPoint(
+					SimIndices[VertexID], SimWeights[VertexID], SimPositions[VertexID],
+					&TargetBoneToIndex))
+			{
+				++SimTransferFailures;
+			}
+		}
+
+		// ---- render group, only if one exists ------------------------------------------------
+		// The render mesh is UNWELDED -- ClothGeometryTools.cpp:620-621 indexes it through
+		// SimVertex3DLookup, so render vertex i is NOT sim vertex i. Transferring by position
+		// (TransferSkinWeightsNode.cpp:790-808) sidesteps the lookup entirely and is correct
+		// for an unwelded topology for exactly the reason the sim path is.
+		int32 RenderTransferFailures = 0;
+		int32 NumRender = 0;
+		if (Cloth.GetNumRenderVertices() > 0)
+		{
+			NumRender = Cloth.GetNumRenderVertices();
+			TArrayView<TArray<int32>> RenderIndices = Cloth.GetRenderBoneIndices();
+			TArrayView<TArray<float>> RenderWeights = Cloth.GetRenderBoneWeights();
+			const TArrayView<FVector3f> RenderPositions = Cloth.GetRenderPosition();
+			if (RenderIndices.Num() == NumRender && RenderWeights.Num() == NumRender &&
+			    RenderPositions.Num() == NumRender)
+			{
+				for (int32 VertexID = 0; VertexID < NumRender; ++VertexID)
+				{
+					RenderIndices[VertexID].Reset();
+					RenderWeights[VertexID].Reset();
+					if (!TransferBoneWeights.TransferWeightsToPoint(
+							RenderIndices[VertexID], RenderWeights[VertexID],
+							RenderPositions[VertexID], &TargetBoneToIndex))
+					{
+						++RenderTransferFailures;
+					}
+				}
+			}
+			else
+			{
+				// Reported, not fatal: a render group with the wrong stride is the engine's
+				// own HasValidRenderData() to complain about, and ClothAsset.cpp:220 treats a
+				// zero-length render array as vacuously valid.
+				OutError += FString::Printf(
+					TEXT("[render group skipped] %d verts but %d indices / %d weights / %d ")
+					TEXT("positions; the sim group was skinned and the render group left alone. "),
+					NumRender, RenderIndices.Num(), RenderWeights.Num(), RenderPositions.Num());
+			}
+		}
+
+		if (SimTransferFailures > 0 || RenderTransferFailures > 0)
+		{
+			// APPEND, never assign: the render-skipped note above may already be in here, and
+			// overwriting it with the failure text would drop the reason the render group was
+			// skipped in the first place.
+			OutError += FString::Printf(
+				TEXT("the closest-point transfer failed for %d of %d sim vertices and %d of %d ")
+				TEXT("render vertices. Every failed vertex keeps an EMPTY bone array, which is ")
+				TEXT("precisely the D4 state, so this refuses to continue. "),
+				SimTransferFailures, NumSim, RenderTransferFailures, NumRender);
+			return false;
+		}
+		// NOTE: OutError is also used for NON-fatal warnings, so the caller must not treat a
+		// non-empty OutError as failure -- it only fails on the bool. The caller is required to
+		// SURFACE a non-empty OutError even when bReturnsTrue, or it is a swallowed message.
+		return true;
 	}
 }  // namespace GNClothAuthorPrivate
 
@@ -627,9 +1056,124 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 	Asset->SetSkeleton(Mesh->GetSkeleton());
 	Asset->SetPhysicsAsset(Phys ? Phys : Mesh->GetPhysicsAsset());
 
+	// ---- [7.5] D4: skin the sim + render vertices to the body, BY POSITION ---------------
+	// THIS IS THE HIGHEST-VALUE EDIT IN THE FILE, and it must happen HERE: while `Cloth`
+	// still wraps the live mutable `Collection`, and BEFORE SetClothCollections at the next
+	// line, because that is the call which validates the weights and, on failure, destroys
+	// them.
+	//
+	// The chain this exists to break, all re-read out of this build's engine source:
+	//   ManagedArrayCollection.h:36-37  every attribute in a group is the same length, so
+	//                                    Pat.Initialize at the line above sizes the bone
+	//                                    arrays and leaves one EMPTY entry per vertex.
+	//   CollectionClothFacade.h:335-336 GetSimBoneIndices()/GetSimBoneWeights() hand back one
+	//                                    EMPTY TArray per vertex.
+	//   ClothAsset.cpp:43-67           HasValidSkinweights returns false on
+	//                                    `!BoneIndices[Index].Num()`.
+	//   ClothAsset.cpp:552             ensureAlwaysMsgf fires.
+	//   ClothAsset.cpp:554             BindMeshToRootBone.
+	//   ClothGeometryTools.cpp:839-840 whose whole body is
+	//                                    BoneIndices[i] = { 0 }; BoneWeights[i] = { 1.0f };
+	// Result: all 4,586 cloak vertices welded to the skeleton ROOT at weight 1.0, draping
+	// plausibly while ignoring the spine.
+	//
+	// NOT BY INDEX -- see TransferBodySkinWeightsToCloth's comment. The sim verts are a
+	// separate sheet (GN_CloakCloth_sim.pin.json:31, verts_used 4586) and share no vertex
+	// order with the body, so an index-based transfer would be arbitrary rather than merely
+	// wrong.
+	{
+		FString TransferError;
+		if (!TransferBodySkinWeightsToCloth(Mesh, Cloth, TransferError))
+		{
+			// Refuse to save, loudly. Continuing would hand SetClothCollections an unskinned
+			// collection and produce exactly the bone-0 asset this stage exists to prevent.
+			Empty(R, TEXT("skinning"), TransferError);
+			Failures = R.Failures;
+			return R;
+		}
+		TMap<FString, float> N;
+		N.Add(TEXT("sim_verts"), float(Cloth.GetNumSimVertices3D()));
+		N.Add(TEXT("render_verts"), float(Cloth.GetNumRenderVertices()));
+		N.Add(TEXT("max_influences"), float(MaxClothInfluences));
+		N.Add(TEXT("engine_hard_max_influences"), float(EngineHardMaxInfluences));
+		// TransferBodySkinWeightsToCloth uses OutError for NON-FATAL warnings too (the
+		// render-group-skipped case), so it can be non-empty on success. Dropping it here
+		// would be a swallowed message, which is the exact failure shape this file was written
+		// to reject -- so it goes into the receipt.
+		Pass(R, TEXT("skinning"), N,
+		     FString::Printf(TEXT("position-based transfer from %s, MaxNumInfluences=%d. %s"),
+		                      *Mesh->GetPathName(), MaxClothInfluences, *TransferError));
+	}
+
 	TArray<TSharedRef<const FManagedArrayCollection>> Colls;
 	Colls.Add(Collection);
 	Asset->SetClothCollections(MoveTemp(Colls), /*bReregisterComponents*/ false);
+
+	// ---- [7.6] READ THE WEIGHTS BACK OFF THE ASSET, and refuse to save a root-bound cloak --
+	// THIS IS THE GUARD AGAINST BOTH WRITE SITES, and it exists because the build-time fix
+	// alone is not sufficient. Two engine sites can overwrite what was just written:
+	//
+	//   WRITE SITE 1, live, in memory. ClothAsset.cpp:550-555 runs INSIDE
+	//   SetClothCollections above. If HasValidSkinweights is false -- including for the
+	//   RENDER group, :551 -- :552 fires an ensure and :554 calls BindMeshToRootBone. So
+	//   verifying only the arrays I wrote proves nothing: this read is of the ASSET, after
+	//   the engine has had its turn with it.
+	//
+	//   WRITE SITE 2, on load, and it is the one that survives a rebuild.
+	//   UChaosClothAsset::Serialize, ClothAsset.cpp:188, and inside it :211-232:
+	//       if (Ar.CustomVer(FFortniteMainBranchObjectVersion::GUID)
+	//             < FFortniteMainBranchObjectVersion::ClothAssetSkinweightsValidation)
+	//       { ... :223 MakeShared a COPY ... :224 BindMeshToRootBone(NewClothCollection)
+	//         ... :225 ClothCollection = MoveTemp(NewClothCollection); }
+	//   So a package saved BELOW that version has D4 re-applied on every load, silently,
+	//   AFTER a correct fix. A build-time-only patch therefore does not hold.
+	//
+	//   WHY THIS GUARD SURVIVES SERIALIZE, stated precisely rather than hopefully:
+	//     * That block is gated on the PACKAGE's recorded custom version, and the constant is
+	//       FFortniteMainBranchObjectVersion::ClothAssetSkinweightsValidation = 198
+	//       (Engine/Source/Runtime/Core/Public/UObject/FortniteMainBranchObjectVersions.inl
+	//       :608, FORTNITE_MAIN_VERSION(ClothAssetSkinweightsValidation, 198)). It is
+	//       reachable from a game module -- the enum is in a Public header, included via
+	//       UObject/FortniteMainBranchObjectVersion.h.
+	//     * The package is created FRESH at this line by CreatePackage and saved by this same
+	//       5.8.3 engine at the line below, so its container is stamped with this engine's
+	//       LATEST version, which is >= 198 by construction and the :211 test is false.
+	//     * Therefore write site 2 cannot fire on this asset. That is an argument, not a
+	//       measurement -- which is exactly why the OBSERVATION below exists.
+	//     * MEASURE IT, do not argue it: ClothAsset.cpp:227-228 emit
+	//       "%ls had invalid simulation mesh skin weights. This asset must be resaved."
+	//       A load with ZERO such lines is positive proof the weights survived. grep the
+	//       session log for "must be resaved" -- zero hits is the receipt.
+	//     * The regression that would be invisible to both of the above is caught by the
+	//       test on this file's own loaded-from-disk asset,
+	//       Tests/GNClothAssetTests.cpp::SimMeshIsSkinnedToRealBones. If Serialize ever
+	//       re-binds, that test sees {0}/{1.0f} and goes red.
+	//
+	// And the reason the save is gated rather than merely reported: an empty or root-bound
+	// cloth asset saves CLEANLY, opens cleanly, and drapes plausibly. A warning in a receipt
+	// nobody reads is how the settings page shipped with one row.
+	{
+		const FReferenceSkeleton& RefSkeleton = Mesh->GetRefSkeleton();
+		FGNClothSkinweightAudit Audit;
+		AuditClothSkinweights(RefSkeleton, ConstColls(Asset), Audit);
+
+		TMap<FString, float> N;
+		N.Add(TEXT("sim_verts"), float(Audit.SimVerts));
+		N.Add(TEXT("sim_skinned_to_nonzero"), float(Audit.SimSkinnedToNonZeroBone));
+		N.Add(TEXT("sim_degenerate_root"), float(Audit.SimDegenerateRoot));
+		N.Add(TEXT("sim_empty"), float(Audit.SimEmptyEntries));
+		Pass(R, TEXT("skinning_readback"), N, Audit.Describe());
+
+		if (!Audit.IsClean())
+		{
+			Fail(R, FString::Printf(
+				TEXT("D4 readback FAILED -- refusing to save. %s. ClothAsset.cpp:552-554 (this ")
+				TEXT("call) or :211-232 (on the next load) rebound the cloak to bone 0, whose ")
+				TEXT("body is `BoneIndices[i]={0}; BoneWeights[i]={1.0f};` at ")
+				TEXT("ClothGeometryTools.cpp:839-840."),
+				*Audit.Describe()));
+		}
+	}
 
 	FText ErrorText;
 	FText VerboseText;
@@ -645,12 +1189,24 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 		Fail(R, FString::Printf(TEXT("UChaosClothAsset::Build reported: %s"),
 		                        *ErrorText.ToString()));
 	}
+	// The gate is re-evaluated, not cached from the readback above: Build() at the line above
+	// is another engine call that could in principle touch the collections, so the condition
+	// that decides whether to save is the most recent one.
+	FGNClothSkinweightAudit SaveGate;
+	AuditClothSkinweights(Mesh->GetRefSkeleton(), ConstColls(Asset), SaveGate);
+
 	if (Asset->GetNumClothSimulationModels() == 0)
 	{
 		Fail(R, TEXT("GetNumClothSimulationModels() == 0 after Build (ClothAsset.h:169-172). "
 		             "The asset is an empty shell. Refusing to save it, because an empty "
 		             "cloth asset saves cleanly and renders nothing -- the same failure "
 		             "shape as a settings page whose only exit is a label."));
+	}
+	else if (!SaveGate.IsClean())
+	{
+		Fail(R, FString::Printf(
+			TEXT("D4 gate re-checked after Build and still FAILED -- refusing to save. %s"),
+			*SaveGate.Describe()));
 	}
 	else
 	{

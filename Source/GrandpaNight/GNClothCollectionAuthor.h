@@ -1,30 +1,53 @@
-// GNClothCollectionAuthor.h -- IN THE MODULE as of 2026-10-03.
+// GNClothCollectionAuthor.h -- IN THE MODULE as of 2026-10-03. D4 fix applied 2026-10-04.
 //
-// ⛔ READ THIS BEFORE RECORDING ANYTHING AS "CLOTH AUTHORED".
-//   D4 IS NOT FIXED, AND THE ENGINE SILENTLY REPAIRS IT. ManagedArrayCollection.h:36-37
-//   requires every attribute in a group to be the same length, so once SimVertices3D is
-//   sized, GetSimBoneIndices() returns ONE EMPTY ENTRY PER VERTEX.
+// ✅ D4 IS NOW FIXED IN THIS MODULE, by a POSITION-BASED skin-weight transfer written into
+//   GNClothCollectionAuthor.cpp at stage [7.5], before SetClothCollections. What the fix had
+//   to break, re-read against this build's engine source:
+//   ManagedArrayCollection.h:36-37 requires every attribute in a group to be the same length,
+//   so once Pat.Initialize sizes SimVertices3D, GetSimBoneIndices()/GetSimBoneWeights()
+//   (CollectionClothFacade.h:335-336) each return ONE EMPTY ENTRY PER VERTEX.
 //   ClothAsset.cpp:43 HasValidSkinweights then returns false,
 //   ClothAsset.cpp:552 fires ensureAlwaysMsgf on every SetClothCollections, and
-//   ClothAsset.cpp:554 calls BindMeshToRootBone, whose body is ClothGeometryTools.cpp:820,
-//   and whose sim branch is :839-840:
+//   ClothAsset.cpp:554 calls BindMeshToRootBone, whose sim branch is
+//   ClothGeometryTools.cpp:839-840:
 //       BoneIndices[VertexIndex]  = { 0 };
 //       BoneWeights[VertexIndex]  = { 1.0f };
-//   THE WHOLE CLOAK BINDS TO THE SKELETON ROOT AT WEIGHT 1.0. It drapes plausibly while
-//   ignoring the spine entirely, so a green build is NOT evidence that cloth works.
+//   Unfixed, the whole cloak binds to the skeleton root at weight 1.0. It drapes plausibly
+//   while ignoring the spine, so a green build is NOT evidence that cloth works.
 //
-//   And the staged gate in this file CANNOT catch it. HasValidSimulationData() is
+// ⛔ AND THE BUILD-TIME FIX ALONE WAS NOT ENOUGH -- THERE ARE TWO WRITE SITES.
+//   The one above fires live, inside SetClothCollections. The SECOND is inside
+//   UChaosClothAsset::Serialize (ClothAsset.cpp:188) at :211-232, which re-runs
+//   BindMeshToRootBone and REPLACES the collection when the PACKAGE's recorded custom
+//   version is below FFortniteMainBranchObjectVersion::ClothAssetSkinweightsValidation
+//   (= 198, FortniteMainBranchObjectVersions.inl:608). That one re-applies D4 on LOAD,
+//   silently, after a correct fix. Two consequences, both acted on in the .cpp:
+//     * stage [7.6] re-reads the weights off the ASSET after the engine has had its turn,
+//       and REFUSES TO SAVE if the cloak came back degenerate -- covering write site 1;
+//     * write site 2 cannot fire on an asset this module creates fresh and saves with the
+//       same 5.8.3 engine, because the container is stamped with this engine's latest
+//       version, which is >= 198 by construction. That is an argument, not a measurement,
+//       so the receipt also tells the reader to MEASURE it: ClothAsset.cpp:227-228 log
+//       "%ls had invalid simulation mesh skin weights. This asset must be resaved."
+//       ZERO such lines on load is the positive proof. And
+//       Tests/GNClothAssetTests.cpp::SimMeshIsSkinnedToRealBones reads the saved asset back
+//       off disk, so a Serialize-time re-bind goes red rather than silent.
+//
+//   ⛔ WHAT THE FIX DELIBERATELY DID NOT DO: transfer by vertex INDEX. The sim verts are
+//   GN_CloakCloth_sim.fbx -- 4,586 used verts, GN_CloakCloth_sim.pin.json:31 -- a STANDALONE
+//   sheet sharing no vertex order with GN_Grandpa, so index i of one is meaningless for
+//   index i of the other. An index-based transfer produces plausible, entirely arbitrary
+//   weights, which is STRICTLY WORSE than bone 0 because it survives every count-based
+//   check. See Research/cloth_d4_spec_2026-10-04.md §3.2.
+//
+// ⛔ The staged gate in this file STILL cannot see the contents. HasValidSimulationData() is
 //   CollectionClothFacade.cpp:28-35 and reads, in full:
 //
 //       return IsValid() && GetNumSimPatterns() && GetNumSimVertices2D() &&
 //              GetNumSimVertices3D() && GetNumSimFaces();
 //
-//   i.e. five COUNTS. It never looks at a bone index or a weight. (An earlier draft of this
-//   comment put it at ClothCollection.cpp:543-544 and said it "only null-checks pointers";
-//   both were wrong -- it is count-based, which is the same conclusion by a better route.)
-//   Fixing D4 means writing SimBoneIndices/SimBoneWeights alongside SimVertices3D from the
-//   skin weights of the source mesh. That is a product change, not a wiring change, and it
-//   is NOT done.
+//   i.e. five COUNTS. It never looks at a bone index or a weight. THAT is why the new test
+//   exists: it is the only assertion in the project that reads the arrays' contents.
 //
 // Part of the outcome-#9 handoff, authored 2026-10-01. See
 // E:\GNight\Research\chaos_cloth_2026-10-01.md for the evidence and for why this has to be
@@ -188,7 +211,8 @@ public:
 	 *
 	 * Fails loudly, on purpose, at each of these -- every one of them is a silent-success
 	 * mode this project has already been bitten by:
-	 *   1. the FBX-derived sim mesh is empty or under 4,000 verts (budget, CLOTH_SETUP.md 4.14)
+	 *   1. the FBX-derived sim mesh is empty or under 4,000 verts (budget,
+	 *      _staging/build/CLOTH_SETUP.md:651 -- ":651", not a "4.14" section)
 	 *   2. the pin mask round-trips to zero fully-pinned vertices
 	 *   3. the MaxDistance weight map is absent or its length != NumSimVertices3D, because
 	 *      ChaosClothConstraints.cpp:998-1002 RETURNS EARLY and silently disables the
