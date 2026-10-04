@@ -313,6 +313,37 @@
 // change and no new link risk.
 #include "RHI.h"
 
+// DataDrivenShaderPlatformInfo.h for FDataDrivenShaderPlatformInfo::IsValid /
+// GetSupportsNanite, the probe behind IsNaniteHardwareAvailable().
+//
+// ⛔ THIS INCLUDE IS WHY THE RHI GATE IS NOT OPTIONAL. GetSupportsNanite opens
+// with
+//     check(IsValid(Platform));
+// (DataDrivenShaderPlatformInfo.h:539) and indexes Infos[Platform] on the next
+// line, so passing the pre-RHI value of GMaxRHIShaderPlatform - which is
+// SP_NumPlatforms, one PAST the end of the array - is an out-of-bounds read that
+// the check turns into an assert. IsValid() is the engine's own guard for
+// exactly this case, and IsNaniteHardwareAvailable() calls it before the query.
+//
+// RenderCore is already a private dependency of this module
+// (GrandpaNight.Build.cs:79-80), proven by HDRHelper.h above, so this adds no new
+// link dependency - it is the same RenderCore public header directory.
+#include "DataDrivenShaderPlatformInfo.h"
+
+// GNAudioDirector.h for LogGNLog - the module's ONE receipt category, and the
+// only reason this file uses it at all. Every other UE_LOG here is LogTemp,
+// because SetGNCVarInt's two refusals predate the category and rewiring them
+// would change log lines other lanes cite. The Nanite writes below are new, and
+// they log a SETTING'S OBSERVABLE EFFECT, which is exactly what [GNLog] exists
+// for: the project's rule is that a write nobody can see reported is a write
+// nobody can verify. Same string shape as the menu row's own line
+// ("[GNLog] menu nanite ..."), so one grep finds both halves of a toggle.
+//
+// No include cycle: GNAudioDirector.h pulls CoreMinimal, Subsystems,
+// Tickable, GNGameTypes and its own generated header - it does NOT include this
+// file, or GNGameUserSettings.h, so the pair is safe in either order.
+#include "GNAudioDirector.h"
+
 // AssetRegistry: the lossy-tier availability probe. Reachable WITHOUT touching
 // GrandpaNight.Build.cs because Engine lists AssetRegistry as a PUBLIC dependency
 // (Engine.Build.cs:98, with Epic's own comment "Here until we update all modules
@@ -1316,6 +1347,47 @@ void UGNGameUserSettings::ApplyGraphicsSettings()
 	// tier coerces the choice to CSM.
 	// -----------------------------------------------------------------------
 	const bool bNaniteAvailable = GetQualityTier() != EGN_QualityTier::Low;
+
+	// -----------------------------------------------------------------------
+	// Nanite geometry
+	//
+	// ⛔ THIS IS THE ONE ROW THAT WRITES ITS OWN FEATURE cvAR, and it is worth
+	// being explicit about why that is not an inconsistency. Every other row here
+	// is either a view-layer switch (GI method, reflection method, VSM) or a
+	// plugin-owned surface (DLSS, Reflex, FG) that this class may not write
+	// directly. r.Nanite is neither: it is a plain registered cvar, writable, at
+	// StaticMeshSceneProxy.cpp:109-118
+	//     TAutoConsoleVariable<int32> CVarRenderNaniteMeshes(
+	//         TEXT("r.Nanite"), 1,
+	//         TEXT("Render static meshes using Nanite."),
+	//         FConsoleVariableDelegate::CreateLambda([](IConsoleVariable*)
+	//             { FGlobalComponentRecreateRenderStateContext Context; }),
+	//         ECVF_Scalability | ECVF_RenderThreadSafe);
+	// so SetGNCVarInt is the correct and sufficient writer. SetGNCVarInt also
+	// READS IT BACK, which is what turns "the menu accepted the click" into "the
+	// renderer now sees the value" - the receipt no row in this project had
+	// before.
+	//
+	// NOTE THE TWO NAMES ARE DIFFERENT THINGS and must not be conflated: the
+	// local bNaniteAvailable above is the QUALITY TIER's documented meaning
+	// ("this tier asks for Nanite-class hardware", and it gates VSM at :1320),
+	// while bNaniteEnabled is the PLAYER'S CHOICE. This block writes the player's
+	// choice; the line above is left exactly as it was.
+	//
+	// The write is skipped when the platform cannot do Nanite at all, rather than
+	// writing a 1 the renderer would ignore - and the gate is the same one the
+	// menu greys the row with, so the two can never disagree.
+	if (IsNaniteHardwareAvailable())
+	{
+		SetGNCVarInt(TEXT("r.Nanite"), bNaniteEnabled ? 1 : 0, true,
+			bGNNaniteSurfaceOwned ? ECVF_SetByCode : ECVF_SetByGameSetting);
+	}
+	else
+	{
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] settings nanite SKIPPED: platform has no Nanite support, r.Nanite left at engine default"));
+	}
+
 	EGN_Shadows EffectiveShadows = ShadowsMode;
 	if (!bNaniteAvailable && EffectiveShadows == EGN_Shadows::VSM)
 	{
@@ -1398,6 +1470,37 @@ void UGNGameUserSettings::ApplyGraphicsSettings()
 	SetGNCVarInt(TEXT("r.MegaLights.EnableForProject"), bNaniteAvailable ? 1 : 0);
 	SetGNCVarInt(TEXT("r.MegaLights.HardwareRayTracing"), bNeedsHW ? 1 : 0);
 	SetGNCVarInt(TEXT("r.MegaLights.SoftwareRayTracing.Allow"), bNeedsHW ? 0 : 1);
+
+	// -----------------------------------------------------------------------
+	// RT scene construction - r.RayTracing.Scene.BuildMode
+	//
+	// ⛔ THIS IS THE SETTING THAT DECIDES WHETHER "RAY TRACING IS ON" IS TRUE.
+	// Everything above it selects WHICH ray-traced effects are wanted.
+	// BuildMode is what makes the renderer build an RT scene AT ALL, and without
+	// a scene every one of those effects silently does nothing.
+	//
+	// WHY IT WAS 0 IN THE ARM-1 SOAK, measured this session:
+	//   Config/DefaultScalability.ini:256 sets r.RayTracing.Scene.BuildMode=0
+	//   inside [GlobalIlluminationQuality@2] (that section starts at :211), and
+	//   ApplyQualityTier maps EGN_QualityTier::Reference -> OverallLevel = 2
+	//   (GNGameUserSettings.cpp:1435, before this block was added).
+	// So the shipped quality tier applied a scalability level whose whole purpose
+	// is to say "do not build an RT scene", while the boot log cheerfully printed
+	// "Ray tracing is enabled (dynamic)". RenderUtils.cpp:1032 prints neither
+	// BuildMode nor whether a scene exists, so that line was never evidence of
+	// anything - it reports the requested mode, not the built scene.
+	// The other three levels are consistent with each other: @0 -> 0 (:164/:170),
+	// @1 -> 0 (:206), @3 -> 1 (:305). Only @2 disagreed with its own tier.
+	//
+	// WHY bNeedsHW AND NOT bNaniteAvailable. BuildMode is the RENDERER'S switch,
+	// and the question it answers is "does this machine have ray-tracing
+	// hardware", which is what bNeedsHW already means and already gates three
+	// other RT cvars on. bNaniteAvailable is the quality tier's word about
+	// Nanite-class hardware; a project with Nanite switched OFF entirely still
+	// gets ray-traced shadows and ray-traced reflections, and keying scene
+	// construction off Nanite would silently strip those. Same reason it is not
+	// gated on the Nanite row at all - this is a different feature.
+	SetGNCVarInt(TEXT("r.RayTracing.Scene.BuildMode"), bNeedsHW ? 1 : 0);
 
 	GNEndApplyVerification(*this);
 
@@ -1578,6 +1681,58 @@ void UGNGameUserSettings::SetRayReconstruction(bool bEnabled)
 	// DLSS is live, so deciding RR is deciding DLSS state too.
 	bRayReconstruction = bEnabled;
 	bGNDLSSSurfaceOwned = true;
+}
+
+// ---------------------------------------------------------------------------
+// Nanite
+// ---------------------------------------------------------------------------
+
+bool UGNGameUserSettings::IsNaniteHardwareAvailable()
+{
+	// ⛔ THE ORDER OF THESE THREE LINES IS THE CONTRACT, and it is not
+	// defensive padding. Read them as one gate with two stages:
+	//
+	//   1. GIsRHIInitialized - there is no renderer at all. Under -nullrhi and
+	//      on a dedicated server this is false, and the honest answer is "this
+	//      build cannot do Nanite", not a crash.
+	//   2. IsValid(GMaxRHIShaderPlatform) - a renderer exists but the platform
+	//      slot is not populated. GMaxRHIShaderPlatform is SP_NumPlatforms
+	//      before the RHI starts, i.e. ONE PAST THE END of the table
+	//      FDataDrivenShaderPlatformInfo::Infos indexes, and
+	//      GetSupportsNanite's opening check(IsValid(Platform)) is what turns
+	//      that out-of-bounds read into an assert
+	//      (DataDrivenShaderPlatformInfo.h:539).
+	//   3. Only now is the query safe to ask.
+	//
+	// WHY IT MATTERS SPECIFICALLY: DescribeSetting() runs during widget
+	// CONSTRUCTION, so this is called before the first frame of every menu,
+	// which is before any code path that could have warmed the platform table.
+	// Ungated, every -nullrhi automation run and every dedicated server would
+	// die in the menu rather than in a test.
+	//
+	// Static, and world-free on purpose: the menu asks it from a widget with no
+	// world, and a probe that needed one could not be asked that early anyway.
+	if (!GIsRHIInitialized)
+	{
+		return false;
+	}
+	if (!FDataDrivenShaderPlatformInfo::IsValid(GMaxRHIShaderPlatform))
+	{
+		return false;
+	}
+	return FDataDrivenShaderPlatformInfo::GetSupportsNanite(GMaxRHIShaderPlatform);
+}
+
+void UGNGameUserSettings::SetNaniteEnabled(bool bEnabled)
+{
+	bNaniteEnabled = bEnabled;
+	// The handover, and it is the same one SetRayReconstruction and SetAAMode
+	// do. r.Nanite is registered ECVF_Scalability (0x02)
+	// (StaticMeshSceneProxy.cpp:109-118), so a plain ECVF_SetByGameSetting
+	// (0x03) write would already outrank it - but a [SystemSettings] block or a
+	// device profile sits at 0x05 and above and would silently win instead.
+	// Once the player has touched this row the menu is the authority, at 0x0E.
+	bGNNaniteSurfaceOwned = true;
 }
 
 // ---------------------------------------------------------------------------
@@ -2149,6 +2304,15 @@ void UGNGameUserSettings::SetToDefaults()
 	ShadowsMode = EGN_Shadows::VSM;
 	AAMode = EGN_AAMode::TSR;
 	bRayReconstruction = true;
+	// ? Nanite carries the SAME obligation as the three below, for the same
+	// reason: every Config property this class owns is re-asserted here, so a
+	// property added without a matching line silently survives "Restore
+	// Defaults". The value is the UPROPERTY initialiser's (true), not a literal
+	// that can drift from it - and true rather than false because
+	// Config/DefaultEngine.ini:243 sets r.Nanite.ProjectEnabled=True and
+	// r.Nanite defaults to 1, so restoring to false would be a default the
+	// project does not otherwise have.
+	bNaniteEnabled = true;
 	// ⚠ THIS WAS MISSING, and it is the one a player would notice: every other
 	// Config property in this class is re-asserted here, so "Restore Defaults"
 	// reset all of them and left frame generation on whatever it had been. The
