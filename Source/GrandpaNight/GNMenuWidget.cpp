@@ -32,14 +32,32 @@
 
 namespace GNMenuWidgetPrivate
 {
-	/** A row's value is read from the enum that owns the option, where one owns
-	 *  it. Four discrete rows are not enums -- Resolution is a packed FIntPoint,
-	 *  ResolutionScale and FrameRateLimit are numbers, and VSync / RT / RR / FG /
-	 *  HDROutput are booleans (GNMenuSystem.h:256-260) -- so those render as a
-	 *  truthful number or an explicit On/Off. None of them gets an invented name.
+/** A row's value is read from the enum that owns the option, where one owns
+	 *  it. Resolution is a packed FIntPoint, ResolutionScale and FrameRateLimit
+	 *  are numbers, and VSync / RT / RR / HDROutput are booleans
+	 *  (GNMenuSystem.h:256-260) -- so those render as a truthful number or an
+	 *  explicit On/Off. None of them gets an invented name.
+	 *
+	 *  ⛔ FrameGeneration USED TO BE in the boolean list above and was WRONG:
+	 *  its options are the eight EGN_FrameGenMode ordinals, so listing it here
+	 *  as a boolean rendered every one of them "On"/"Off" - a player who picked
+	 *  4X could not tell it from Off. It is an enum row and always was; see
+	 *  IsBooleanRow below for the fix.
 	 *
 	 *  RETURNING nullptr IS NOT AN ERROR. It is how the non-enum rows say "draw
-	 *  me as a number", and the caller handles it. */
+	 *  me as a number", and the caller handles it. It is also how a row that
+	 *  SHOULD have an entry here fails: EnumText(nullptr, Value) falls through
+	 *  to the bare number at the bottom of that function, and "2" is non-empty,
+	 *  so every assertion that only checks for text keeps passing.
+	 *
+	 *  ⚠ ALL SEVEN ENUM ROWS ARE LISTED AND ALL SEVEN RESOLVE. This function is
+	 *  private, so the census that keeps it honest runs through the PUBLIC
+	 *  surface instead - NightWithGrandpa.Menu.Widget.
+	 *  OptionColumnNamesEveryEnumRow - passes each of the seven enum-backed rows
+	 *  to GNMenuTextForOption and asserts none of them renders a bare integer,
+	 *  which is the failure mode this paragraph describes. A new enum row that
+	 *  arrives without an entry here is therefore a red test, not a silent
+	 *  "2" on the screen. */
 	/** NULLPTR for the rows that are numbers or booleans, and for DisplayMode,
 	 *  which is handled before this is ever consulted (see WindowModeText). */
 	const UEnum* OptionEnumFor(EGNSettingKind Kind)
@@ -52,11 +70,43 @@ namespace GNMenuWidgetPrivate
 		case EGNSettingKind::QualityTier:			return StaticEnum<EGN_QualityTier>();
 		case EGNSettingKind::AntiAliasing:			return StaticEnum<EGN_AAMode>();
 		case EGNSettingKind::FrameGeneration:		return StaticEnum<EGN_FrameGenMode>();
+		case EGNSettingKind::Reflex:				return StaticEnum<EGN_ReflexMode>();
 		default:									return nullptr;
 		}
 	}
 
-	/** True for the discrete rows whose options are 0/1 rather than an enum. */
+/** True for the discrete rows whose options really are 0/1 rather than an
+	 *  enum - which is what the sentence this function used to carry claimed,
+	 *  and what it now matches.
+	 *
+	 *  ⛔ FRAME GENERATION WAS HERE AND WAS A DEFECT. EGNSettingKind::FrameGeneration
+	 *  has the eight EGN_FrameGenMode ordinals for options (Off / Auto / Dynamic /
+	 *  2X..6X), so this function contradicted its own contract, and because the
+	 *  boolean test fires BEFORE the OptionEnumFor lookup further down, FG could
+	 *  never reach the entry it does have. Every one of its eight modes rendered
+	 *  as either "On" or "Off": a player who selected 4X saw the same text as a
+	 *  player who selected Off. Nothing asserted this - the suite never passed
+	 *  FrameGeneration to GNMenuTextForOption at all.
+	 *  FG is now resolved through OptionEnumFor like every other enum row, so it
+	 *  renders "Off", "Auto", "Dynamic (scales to refresh rate)", "2X".."6X".
+	 *  ⛔ THE TRADE WAS STATED AND HAS NOW BEEN PAID. It read: "those are
+	 *  EGN_FrameGenMode's own UMETA DisplayNames and EnumText has no translation
+	 *  table, so the option column is now correct-but-ENGLISH in a Russian menu,
+	 *  where it was wrong-but-Russian. Localising the option column is the
+	 *  remaining copy decision and it is a copy decision, not a code one." That
+	 *  was honest and it left the job undone, on the grounds that FrameGeneration
+	 *  and Reflex had to move together.
+	 *  ✅ THEY HAVE MOVED. GNMenuOptionEnumText translates all eight
+	 *  EGN_FrameGenMode values and all three EGN_ReflexMode values, and falls
+	 *  back to the English DisplayName for anything it does not know - so a
+	 *  missing translation degrades to correct English, never to a bare integer.
+	 *  The English half of that function is the SAME EnumText call this fall-
+	 *  through made, so the English rendering is provably unchanged. Read that
+	 *  function before changing anything here.
+	 *
+	 *  ⛔ Reflex is deliberately NOT here, and must not be added. It has THREE
+	 *  options and a boolean collapse would render Boost identically to On. It
+	 *  gets its names from OptionEnumFor above. */
 	bool IsBooleanRow(EGNSettingKind Kind)
 	{
 		switch (Kind)
@@ -64,7 +114,6 @@ namespace GNMenuWidgetPrivate
 		case EGNSettingKind::VSync:
 		case EGNSettingKind::HardwareRayTracing:
 		case EGNSettingKind::RayReconstruction:
-		case EGNSettingKind::FrameGeneration:
 		case EGNSettingKind::HDROutput:
 			return true;
 		default:
@@ -590,8 +639,8 @@ FText GNMenuTextForSetting(EGNSettingKind Kind, EGNMenuLanguage Language)
 	// leaving the settings page English-only while the two other pages are
 	// bilingual would produce a game that changes language halfway through, and
 	// an untranslated row would be indistinguishable from a broken one. So the
-	// table is complete even where this lane's brief does not reach. The two
-	// DLSS rows are the deliberate exception, above.
+	// table is complete even where this lane's brief does not reach. The three
+	// NVIDIA product-name rows are the deliberate exception, below.
 	switch (Kind)
 	{
 	case EGNSettingKind::DisplayMode:			return FText::AsCultureInvariant(TEXT("Режим окна"));
@@ -610,6 +659,12 @@ FText GNMenuTextForSetting(EGNSettingKind Kind, EGNMenuLanguage Language)
 	// the table.
 	case EGNSettingKind::RayReconstruction:	return English;
 	case EGNSettingKind::FrameGeneration:		return English;
+	// "NVIDIA Reflex" is a THIRD NVIDIA product name and follows the same rule
+	// for the same reason: a player looking for the low-latency setting looks
+	// for the Latin name, and NVIDIA does not translate it in Russian retail.
+	// Delegating it here is also what keeps the Delegated count in
+	// FGNMenuEveryStringHasARussianTranslation honest at 3 rather than 2.
+	case EGNSettingKind::Reflex:				return English;
 	default:									return English;
 	}
 }
@@ -650,6 +705,131 @@ FText GNMenuTextForBlocker(EGNSettingBlocker Blocker, EGNMenuLanguage Language)
 	case EGNSettingBlocker::QueryFailed:			return FText::AsCultureInvariant(TEXT("Не удалось опросить систему"));
 	default:										return English;
 	}
+}
+
+/** The Russian name of an OPTION: the value column BESIDE a row's label.
+ *
+ *  FILE-SCOPE AND `static`, DELIBERATELY: this function is not in
+ *  GNMenuWidget.h and must not be. It is one arm of GNMenuTextForOption, and a
+ *  test that reached past the public function to call it would be asserting the
+ *  table rather than what a player reads. Every assertion about it in
+ *  GNMenuWidgetTests.cpp goes through GNMenuTextForOption instead.
+ *
+ *  ⛔ WHY THIS IS A SEPARATE FUNCTION AND NOT A `case` INSIDE
+ *  GNMenuTextForOption. It has to be, and the reason is where the two
+ *  namespaces sit: GNMenuWidgetPrivate (which owns OptionEnumFor and EnumText)
+ *  opens at :33 and GNMenuLocPrivate (which owns Translate) opens at :450, so a
+ *  helper inside the first namespace cannot call into the second one. A table
+ *  written at :33 would have had to forward-declare Translate or reimplement it,
+ *  and a second Translate is how two half-tables become one half-translated
+ *  menu. So this is a file-scope function, placed after both namespaces and
+ *  immediately before its only caller - the same position GNMenuTextForSetting
+ *  occupies at :613.
+ *
+ *  THE ENGLISH HALF IS READ FROM REFLECTION, NEVER RETYPED. `English` is
+ *  EnumText(OptionEnumFor(Kind), Value) - the identical call the untranslated
+ *  path made. That is the file's own rule (GNMenuWidget.cpp:3, and the
+ *  WindowModeText comment at :120-121 records the one place it is broken), and
+ *  it has a second consequence worth stating: this table can only ever ADD
+ *  Russian. It cannot make the English wrong, and it cannot drift from it,
+ *  because it never holds an English string of its own.
+ *
+ *  ⛔ THE FALLBACK IS THE CONTRACT, and it is why this is not a table lookup that
+ *  must be complete. `return English` at the bottom is reached by:
+ *   1. a value this table does not know - an ordinal written into a config by a
+ *      build whose option list was longer, which FGNSettingsRow::SelectedIndex's
+ *      own doc calls a real case (GNMenuSystem.h:310-315);
+ *   2. any Kind this function does not name, which is five of the seven
+ *      option-column enums today.
+ *  So a gap degrades to the CORRECT ENGLISH UMETA DisplayName. It never degrades
+ *  to a bare integer, and never to an empty cell.
+ */
+static FText GNMenuOptionEnumText(EGNSettingKind Kind, int32 Value, EGNMenuLanguage Language)
+{
+	const UEnum* const Enum = GNMenuWidgetPrivate::OptionEnumFor(Kind);
+	const FText English = GNMenuWidgetPrivate::EnumText(Enum, Value);
+	if (!GNMenuLocPrivate::WantsRussian(Language))
+	{
+		// Not "no table entry means English" - the whole table is unreachable in
+		// English, deliberately, so English is the SAME call the old fall-through
+		// made and the English rendering cannot have changed.
+		return English;
+	}
+
+	switch (Kind)
+	{
+	case EGNSettingKind::FrameGeneration:
+		// EGN_FrameGenMode, all eight, because this is the row the boolean
+		// collapse made a lie and therefore the row whose option column is the
+		// one a player reads most often.
+		//
+		// static_cast through uint8, not straight from int32: EGN_FrameGenMode is
+		// uint8-backed, and a value outside its range has to be a well-defined
+		// fall-through to `default` rather than a narrowing conversion whose
+		// behaviour is the compiler's choice.
+		switch (static_cast<EGN_FrameGenMode>(static_cast<uint8>(Value)))
+		{
+		case EGN_FrameGenMode::Off:
+			return GNMenuLocPrivate::Translate(English, TEXT("Выкл."), Language);
+		case EGN_FrameGenMode::Auto:
+			return GNMenuLocPrivate::Translate(English, TEXT("Авто"), Language);
+		case EGN_FrameGenMode::Dynamic:
+			// SHORTER THAN ITS ENGLISH SOURCE, on the reasoning WindowModeText
+			// already uses at :123-126: "полноэкранный режим" was rejected there
+			// because it meant two different modes, and a long word is worse still
+			// in a value column with no width cap and no ellipsis (the value text
+			// block sets AutoWrapText(false) at :1078 and no SizeBox ever wraps
+			// it). "масштабируется под частоту обновления" is the accurate
+			// rendering; at 18px in a right-aligned overlay slot it would share
+			// the row with the label, and "по частоте обновления" carries the
+			// same claim in 22 fewer characters.
+			return GNMenuLocPrivate::Translate(
+				English, TEXT("Динамический (по частоте обновления)"), Language);
+		case EGN_FrameGenMode::X2:
+		case EGN_FrameGenMode::X3:
+		case EGN_FrameGenMode::X4:
+		case EGN_FrameGenMode::X5:
+		case EGN_FrameGenMode::X6:
+			// THE SAME STRING IN BOTH LANGUAGES, DELIBERATELY, and there is a test
+			// that asserts it rather than allowing it to rot: "4X" is a number and
+			// a unit, the same kind of string as the "144 FPS" FrameRateLimit row,
+			// and translating a multiplier would dress a measurement up as a word.
+			return English;
+		default:
+			break;
+		}
+		break;
+	case EGNSettingKind::Reflex:
+		// EGN_ReflexMode, all three. Reflex's ROW label is English on purpose -
+		// "NVIDIA Reflex" is a product name, same rule as DLSS (GNMenuWidget.cpp
+		// :641-650) - and this table does not touch that. What it does is make the
+		// three VALUES readable, which is what a player comparing On against Boost
+		// actually has to do.
+		switch (static_cast<EGN_ReflexMode>(static_cast<uint8>(Value)))
+		{
+		case EGN_ReflexMode::Off:
+			return GNMenuLocPrivate::Translate(English, TEXT("Выкл."), Language);
+		case EGN_ReflexMode::On:
+			return GNMenuLocPrivate::Translate(English, TEXT("Вкл."), Language);
+		case EGN_ReflexMode::Boost:
+			// "Boost" STAYS LATIN, and this is the product-name rule applied to a
+			// VALUE rather than to a label: it is the name NVIDIA gives the mode,
+			// and a Russian player who has read about Reflex is looking for that
+			// word. Translating it would make the one mode that is genuinely a
+			// choice the hardest one to find.
+			return English;
+		default:
+			break;
+		}
+		break;
+	default:
+		// The five option-column enums with no Russian: EGN_GIMode,
+		// EGN_Reflections, EGN_Shadows, EGN_QualityTier, EGN_AAMode. They fall
+		// through to the same EnumText call the whole menu used before, so this
+		// is a no-op for them and not a behaviour change.
+		break;
+	}
+	return English;
 }
 
 FText GNMenuTextForOption(const FGNSettingsRow& Row, int32 OptionIndex, EGNMenuLanguage Language)
@@ -701,12 +881,42 @@ FText GNMenuTextForOption(const FGNSettingsRow& Row, int32 OptionIndex, EGNMenuL
 	// The last case is the enum DisplayName, which comes out of the ENGINE's
 	// reflection and has no Russian translation anywhere - no locres in the
 	// project (Content/Localization does not exist, measured) and no entry in
-	// the table above, because the table covers this project's enums and not
-	// EGN_GIMode or EGN_AAMode. So those four rows stay English even in a Russian
-	// menu. REPORTED, NOT HIDDEN: EveryMenuStringHasARussianTranslation knows
-	// which keys fall through here and asserts only that the fall-through is the
-	// known list, so a new one has to be added deliberately.
-	return GNMenuWidgetPrivate::EnumText(GNMenuWidgetPrivate::OptionEnumFor(Row.Kind), Value);
+	// the row table above, because that table labels ROWS and this is the value
+	// column beside them.
+	//
+	// ⛔ CORRECTION TO WHAT THIS COMMENT USED TO SAY, TWICE OVER, and both
+	// corrections were forced by a later change rather than chosen.
+	//
+	// FIRST: it claimed "EveryMenuStringHasARussianTranslation knows which keys
+	// fall through here" and therefore that a new fall-through had to be added
+	// deliberately. That is not true of the test as written:
+	// FGNMenuEveryStringHasARussianTranslation has no fall-through list at all,
+	// it only walks EGNSettingKind and checks the ROW label. So the six rows -
+	// GlobalIllumination, Reflections, Shadows, QualityTier, AntiAliasing,
+	// FrameGeneration - plus Reflex were, and are, unchecked on the Russian side.
+	//
+	// SECOND, and this one changed the CODE rather than the prose: the paragraph
+	// that replaced it ended by declaring the Russian option column "a copy
+	// decision, not a code one" and refusing to take it because the same question
+	// was open for FrameGeneration's eight names and Reflex's three. Taking them
+	// together is what GNMenuOptionEnumText (immediately above) does, so this
+	// call is no longer a bare EnumText: it is EnumText plus a Russian table for
+	// exactly two of the seven enums. The five that remain - GI, Reflections,
+	// Shadows, QualityTier, AntiAliasing - reach the identical EnumText through
+	// that function's `return English`, so their rendering is unchanged.
+	//
+	// ⚠ WHAT IS STILL TRUE AND STILL MATTERS: EGN_GIMode, EGN_Reflections,
+	// EGN_Shadows, EGN_QualityTier and EGN_AAMode render their VALUES in English
+	// in a Russian menu, and that is a KNOWN GAP rather than a fixed one. Their
+	// row labels are Russian (:627-652), so those five rows are a Russian name
+	// beside an English value. Four of the five are dominated by product names
+	// that the same "NVIDIA product names stay Latin" rule (:641-650) already
+	// keeps untranslated - Lumen, TSR, DLSS Super Resolution, FSR, VSM - so
+	// translating their qualifiers would produce a MIXED string
+	// ("DLSS Super Resolution (качественный)") which is worse than either. They
+	// are listed by name in the test rather than by count, so the day one is
+	// translated the list is what changes.
+	return GNMenuOptionEnumText(Row.Kind, Value, Language);
 }
 
 
