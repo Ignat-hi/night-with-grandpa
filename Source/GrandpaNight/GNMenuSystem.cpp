@@ -1705,9 +1705,8 @@ FGNSettingsRow UGNMenuSystem::DescribeSetting(EGNSettingKind Kind) const
 			Row.Blocker = EGNSettingBlocker::NotActiveOnThisDisplay;
 		}
 		break;
-	}
 
-case EGNSettingKind::Nanite:
+	case EGNSettingKind::Nanite:
 	{
 		// A GENUINE TWO-STATE ROW, and the first honest statement about Nanite
 		// this project has made. What was true before this row existed,
@@ -1813,6 +1812,14 @@ case EGNSettingKind::Nanite:
 		Row.Blocker = EGNSettingBlocker::NotInThisBuild;
 		break;
 	}
+	} // <- the switch terminator. It used to sit here, right after HDROutput's
+	// break, and stayed there when the Nanite and PathTracing cases were appended
+	// BELOW it - so both new cases were outside the switch and MSVC reported
+	// "illegal case" on each plus an "illegal break" on the break that ended the
+	// HDROutput case it had just orphaned. Four of the eight errors in this file
+	// were that one misplaced brace. The Nanite and PathTracing cases keep their
+	// own braces (they scope case-local names) unlike every other case here,
+	// which is why this closing brace is not adjacent to its own case body.
 
 	return Row;
 }
@@ -1945,11 +1952,10 @@ bool UGNMenuSystem::CommitRow(const TCHAR* What, UGNGameUserSettings& Settings, 
 		// owns the number lives on the same screen. Passing the STORED value is
 		// what keeps the two rows independent instead of one silently
 		// overwriting the other.
-		Settings.SetHDROutput(Value != 0, Settings.GetPeakNits());
+Settings.SetHDROutput(Value != 0, Settings.GetPeakNits());
 		break;
-	}
 
-case EGNSettingKind::Nanite:
+	case EGNSettingKind::Nanite:
 		// Not an inlined field write, for the same reason the AA and Ray
 		// Reconstruction rows are not (GNMenuSystem.h:429-434, :445-451): the
 		// class has to own the cvar AND report whether the write landed, because
@@ -1985,6 +1991,11 @@ case EGNSettingKind::Nanite:
 		LogRefusal(EGNMenuAction::None, What,
 			TEXT("no-cvar-to-write-path-tracing-is-a-view-mode-in-5.8"));
 		return false;
+	} // <- the switch terminator, and the SECOND misplaced brace of the same two.
+	// See the note on the matching brace at the end of DescribeSetting: this one
+	// also stayed behind after HDROutput when the two cases were appended below
+	// it, which put Nanite and PathTracing outside CommitRow's switch. That is
+	// the fall-through the PathTracing comment above warns about, made real.
 
 	ApplyAndSaveSettings();
 
