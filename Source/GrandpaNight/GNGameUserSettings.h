@@ -492,6 +492,55 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Graphics")
 	bool IsRayReconstructionEnabled() const { return bRayReconstruction; }
 
+	// --- Nanite ---
+	//
+	// The Nanite GEOMETRY switch, and only that. This is deliberately NOT the
+	// "Hardware Ray Tracing (composite)" row and NOT EGN_GIMode: those own
+	// ray-traced GI, and conflating them is what made the composite row a lie.
+	//
+	// Unlike every other graphics row in this class, Nanite is ON by default
+	// and that is not a preference - it is what the project already ships.
+	// Measured in the installed 5.8.3 tree:
+	//   * r.Nanite is registered at StaticMeshSceneProxy.cpp:109-118 as
+	//     TAutoConsoleVariable<int32>(TEXT("r.Nanite"), 1, ...,
+	//     ECVF_Scalability | ECVF_RenderThreadSafe) - writable, default 1,
+	//     and carrying an OnChanged delegate that builds a
+	//     FGlobalComponentRecreateRenderStateContext, so it applies at once.
+	//   * Config/DefaultEngine.ini:243 sets r.Nanite.ProjectEnabled=True.
+	// So defaulting this property to false would make the first Apply silently
+	// switch off something the player never touched.
+	//
+	// The Off state is MEANINGFUL, which is what makes the toggle honest rather
+	// than decorative: Config/DefaultEngine.ini:20 sets
+	// bGenerateNaniteFallbackMeshes=True, so every Nanite mesh in this project
+	// has a fallback mesh to become. Off does not mean the geometry vanishes.
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	bool IsNaniteEnabled() const { return bNaniteEnabled; }
+
+	/** Records the choice and hands the r.Nanite SURFACE to the player, so the
+	 *  write in ApplyGraphicsSettings() outranks DefaultScalability.ini.
+	 *  The cvar itself is written by ApplyGraphicsSettings, exactly as every
+	 *  other setting here - not inlined here - because a GameSetting-priority
+	 *  write loses to [SystemSettings] and to a device profile. */
+	UFUNCTION(BlueprintCallable, Category = "Graphics")
+	void SetNaniteEnabled(bool bEnabled);
+
+	/** Can THIS BUILD render Nanite at all? False on a platform with no Nanite
+	 *  support, which greys the row rather than offering a switch that does
+	 *  nothing.
+	 *
+	 *  ⛔ THE RHI GATE IS LOAD-BEARING, NOT DEFENSIVE PADDING. Both
+	 *  FDataDrivenShaderPlatformInfo::GetSupportsNanite and
+	 *  GetSupportsPathTracing open with check(IsValid(Platform)), and
+	 *  GMaxRHIShaderPlatform is SP_NumPlatforms before the RHI starts - so an
+	 *  ungated probe reads past the end of the table and CRASHES. This is not
+	 *  hypothetical: DescribeSetting() runs during widget construction, so
+	 *  every -nullrhi run and every dedicated server would take this path
+	 *  before the first frame. IsValid() is the engine's own guard for exactly
+	 *  this, and GIsRHIInitialized is checked first so the answer is a false
+	 *  rather than an assert when there is no renderer at all. */
+	static bool IsNaniteHardwareAvailable();
+
 	// --- Hardware quality tier ---
 	UFUNCTION(BlueprintCallable, Category = "Graphics")
 	void SetQualityTier(EGN_QualityTier Tier) { QualityTier = Tier; }
@@ -1240,6 +1289,14 @@ protected:
 	UPROPERTY(Config, EditAnywhere, Category = "Graphics")
 	bool bRayReconstruction = true;
 
+	/** Nanite geometry, on by default because that is what the project already
+	 *  ships - see the long note on IsNaniteEnabled(). Defaulting it false would
+	 *  make the first Apply silently change a setting the player never touched.
+	 *  SetToDefaults() must agree with this initialiser, or "Restore Defaults"
+	 *  silently drifts. */
+	UPROPERTY(Config, EditAnywhere, Category = "Graphics")
+	bool bNaniteEnabled = true;
+
 	/** DLSS Frame Generation. Default Dynamic per the project owner: scale the
 	 *  FG multiplier to the display refresh rate. On hardware without Dynamic
 	 *  MFG this falls back to Auto, which the plugin guarantees is supported
@@ -1741,6 +1798,21 @@ protected:
 	// back from disk: every launch starts with the project default in force
 	// again. Same transient-by-design contract as bLastApplyVerified above.
 	bool bGNDLSSSurfaceOwned = false;
+
+	/** The same handover, for r.Nanite, and it exists because r.Nanite is
+	 *  ECVF_Scalability (0x02) while [SystemSettings] and device profiles sit at
+	 *  0x05 and above. Set true by SetNaniteEnabled only.
+	 *
+	 *  A separate flag from bGNDLSSSurfaceOwned rather than a shared one,
+	 *  because the hazards are unrelated: Nanite has nothing to do with DLSS, and
+	 *  coupling them would let choosing an AA row escalate the Nanite write (and
+	 *  switching Nanite escalate the DLSS one).
+	 *
+	 *  Deliberately NOT a UPROPERTY, on the same transient-by-design contract as
+	 *  bGNDLSSSurfaceOwned: every launch starts with the project default in force
+	 *  again, so a player who never opens the menu cannot inherit a stale 0x0E
+	 *  write from a previous session. */
+	bool bGNNaniteSurfaceOwned = false;
 
 	// --- nits clamp policy (compile-time constants, deliberately not config:
 	// --- these are correctness bounds, not player preferences) ---
