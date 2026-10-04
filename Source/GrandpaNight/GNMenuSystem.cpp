@@ -104,6 +104,16 @@
 #include "GameFramework/PlayerController.h"
 #include "GenericPlatform/GenericWindow.h"
 #include "HAL/PlatformMisc.h"
+#include "Containers/Ticker.h"   // FTSTicker - gn.night.autoplay
+// The hardware probes in GNMenuPrivate below. RenderCore and RHI are both
+// private dependencies of this module (GrandpaNight.Build.cs), and these are the
+// headers that actually own the queries:
+//   RenderUtils.h                    IsRayTracingEnabled / UseNanite (RENDERCORE_API)
+//   RHIGlobals.h                     GRHISupportsRayTracing, GIsRHIInitialized
+//   DataDrivenShaderPlatformInfo.h   GetSupportsPathTracing / GetSupportsNanite
+#include "DataDrivenShaderPlatformInfo.h"
+#include "RenderUtils.h"
+#include "RHIGlobals.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/CoreMisc.h"
@@ -217,6 +227,183 @@ namespace GNMenuPrivate
 		}
 		return Best;
 	}
+
+	// =======================================================================
+	// Hardware probes. Six of them, one per fact, and every fact is read from
+	// a real engine query. NO DEVICE-NAME STRING MATCHING, which is the defect
+	// this block exists to replace.
+	//
+	// ? WHAT WAS REPLACED, AND WHY IT WAS NOT A GATE AT ALL. The RT row used to
+	// ask UGNGameUserSettings::IsRayReconstructionAvailable() (the old line 1361),
+	// whose body is settings-state + plugin-presence and nothing else:
+	//
+	//     const bool bHardwareRTInUse = (GIMode == LumenHW || GIMode == PathTracing)
+	//         || ReflectionsMode == RayTraced || ShadowsMode == RayTraced;
+	//     return bHardwareRTInUse
+	//         && FindGNConsoleVariable(G_DLSSDenoiserModeCVarNames, ...) != nullptr;
+	//
+	// Both halves are things THIS PROJECT DECIDED (what the player picked) and
+	// things a PLUGIN DID (did DLSS load). Neither is a property of the GPU, and
+	// the class default is GIMode = LumenHW (GNGameUserSettings.h:1066), so on a
+	// GTX 1660 box - a tier this project itself calls "Low (No RTX Features)"
+	// (GNGameUserSettings.h:186) - the row reported SELECTABLE. The blocker it
+	// set is literally named NotOnThisHardware, and the code could not support
+	// the name.
+	//
+	// ? SELECTABILITY IS HARDWARE CAPABILITY, NEVER FEATURE STATE. Every probe
+	// that gates a row below is a "can this machine do it" question. None of them
+	// folds in whether the feature happens to be ON right now, because that is
+	// the exact mistake the HDR row's own comment names (old line 1465-1473):
+	// "Gating the enable on IsHDRActive() would make HDR permanently
+	// unrequestable on a real panel that happens to be in SDR right now." Read it
+	// the other way and a player who has RT switched OFF can never switch it ON.
+	// The live-state probe (IsRayTracingUsableNow) exists for the SelectedIndex
+	// read-back instead, where it belongs.
+	// =======================================================================
+
+	/** Is there an RHI to ask, and is its shader platform a real one?
+	 *
+	 *  ⛔ NOT DECORATION. This gate is load-bearing in a headless run and it was
+	 *  found by reading the probes, not by testing them:
+	 *    - FDataDrivenShaderPlatformInfo::GetSupportsPathTracing opens with
+	 *      `check(IsValid(Platform))`  (DataDrivenShaderPlatformInfo.h:431)
+	 *    - FDataDrivenShaderPlatformInfo::GetSupportsNanite opens with the same
+	 *      `check(IsValid(Platform))` (DataDrivenShaderPlatformInfo.h:539)
+	 *    - RenderUtils.cpp:1917 puts `checkf(GIsRHIInitialized, ...)` inside
+	 *      IsRayTracingAllowed(), which IsRayTracingEnabled() calls.
+	 *  GMaxRHIShaderPlatform is SP_NumPlatforms before the RHI starts, and
+	 *  DescribeSetting runs during widget construction, so an ungated probe here
+	 *  would take down a dedicated server and every -nullrhi automation run in
+	 *  this project. "Nothing is rendering" is answered false, never asserted. */
+	static bool IsRHIAvailable()
+	{
+		return GIsRHIInitialized
+			&& FDataDrivenShaderPlatformInfo::IsValid(GMaxRHIShaderPlatform);
+	}
+
+	/** PROBE 1 of 6 - are there RT cores on this GPU?
+	 *
+	 *  GRHISupportsRayTracing is a macro for GRHIGlobals.RayTracing.Supported
+	 *  (RHIGlobals.h:907), the same global the ENGINE'S OWN boot-time gate reads:
+	 *
+	 *      if (GRHISupportsRayTracing && bRayTracingAllowedOnCurrentPlatform)
+	 *      { GRayTracingMode = DesiredRayTracingMode; ... }
+	 *
+	 *  (Runtime/RenderCore/Private/RenderUtils.cpp:1028). Using it means the menu
+	 *  and the renderer cannot disagree about what this machine supports. */
+	static bool HasRayTracingCores()
+	{
+		return IsRHIAvailable() && GRHISupportsRayTracing;
+	}
+
+	/** PROBE 2 of 6 - does the driver/shader platform expose the RT SHADERS?
+	 *
+	 *  A GPU can have RT cores and no RT shader library: that is the exact
+	 *  combination the full pipeline needs and does not have. The engine keeps
+	 *  the two apart (RHIGlobals.h:907 vs :908) and VulkanRHI clears both plus
+	 *  inline RT on one AMD driver path (VulkanRHI.cpp:961-963), so a probe that
+	 *  reads only the cores answers true on hardware that cannot run a single RT
+	 *  pass. RR and the path tracer both need this half. */
+	static bool HasRayTracingShaders()
+	{
+		return IsRHIAvailable() && GRHISupportsRayTracingShaders;
+	}
+
+	/** PROBE 3 of 6 - is RT RUNNING right now?
+	 *
+	 *  IsRayTracingEnabled(), declared `extern RENDERCORE_API bool
+	 *  IsRayTracingEnabled();` at Runtime/RenderCore/Public/RenderUtils.h:612,
+	 *  whose own doc comment reads: "Returns `true` when running on RT-capable
+	 *  machine, RT support is enabled for the project and by game graphics
+	 *  options and RT is enabled with r.Raytracing.Enable. This function may only
+	 *  be called at runtime, never during cooking."
+	 *
+	 *  Body, Runtime/RenderCore/Private/RenderUtils.cpp:1903-1913, folds in
+	 *  GRayTracingMode and r.Raytracing.Enable. ⛔ SO IT IS NEVER A SELECTABILITY
+	 *  GATE - see the block comment above. It exists here for the row's
+	 *  SelectedIndex, i.e. "is the player looking at the state that is on". */
+	static bool IsRayTracingUsableNow()
+	{
+		return IsRHIAvailable() && IsRayTracingEnabled();
+	}
+
+	/** PROBE 4 of 6 - can this shader platform run the PATH TRACER?
+	 *
+	 *  FDataDrivenShaderPlatformInfo::GetSupportsPathTracing(GMaxRHIShaderPlatform)
+	 *  (DataDrivenShaderPlatformInfo.h:429-433) is a two-flag AND:
+	 *
+	 *      return Infos[Platform].bSupportsRayTracing && Infos[Platform].bSupportsPathTracing;
+	 *
+	 *  and the header declares what the second flag means (DataDrivenShaderPlatformInfo.h:54):
+	 *  "Whether real-time path tracer is supported on this platform (avoids
+	 *  compiling unnecessary shaders)". The engine asks it for exactly this
+	 *  purpose in the editor's own view-mode menu
+	 *  (Editor/UnrealEd/Private/ViewportToolbar/UnrealEdViewportToolbar.cpp:1897). */
+	static bool IsPathTracingSupported()
+	{
+		return IsRHIAvailable()
+			&& FDataDrivenShaderPlatformInfo::GetSupportsPathTracing(GMaxRHIShaderPlatform);
+	}
+
+	/** PROBE 5 of 6 - does this shader platform support NANITE at all?
+	 *
+	 *  FDataDrivenShaderPlatformInfo::GetSupportsNanite(GMaxRHIShaderPlatform)
+	 *  (DataDrivenShaderPlatformInfo.h:537-541, reading bSupportsNanite declared
+	 *  at :61). This is the hardware half, and it is NOT the whole answer - see
+	 *  probe 6. */
+	static bool IsNaniteSupported()
+	{
+		return IsRHIAvailable()
+			&& FDataDrivenShaderPlatformInfo::GetSupportsNanite(GMaxRHIShaderPlatform);
+	}
+
+	/** PROBE 6 of 6 - is NANITE actually in use for this shader platform?
+	 *
+	 *  UseNanite(), declared `RENDERCORE_API bool UseNanite(EShaderPlatform
+	 *  ShaderPlatform, bool bCheckForAtomicSupport = true, bool bCheckForProjectSetting = true);`
+	 *  at Runtime/RenderCore/Public/RenderUtils.h:448, and its body
+	 *  (RenderUtils.cpp:1478-1483) is the engine's own whole answer in one line:
+	 *
+	 *      static const auto EnableNaniteCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Nanite"));
+	 *      const bool bNaniteEnabled = (EnableNaniteCVar != nullptr) ? (EnableNaniteCVar->GetInt() != 0) : true;
+	 *      return bNaniteEnabled && DoesMaterialQualitySupportNanite(ShaderPlatform)
+	 *          && DoesRuntimeSupportNanite(ShaderPlatform, bCheckForAtomicSupport, bCheckForProjectSetting);
+	 *
+	 *  Which is cvar AND material-quality AND the runtime gate, and the runtime
+	 *  gate is DoesRuntimeSupportNanite (RenderUtils.cpp:1274-1327): the project
+	 *  switch r.Nanite.ProjectEnabled, a valid DDPI entry, GPUScene, SupportsNanite,
+	 *  64-bit image atomics, and - on D3D12 - an SM 6.6 + Agility SDK driver.
+	 *
+	 *  ⛔ READ THIS ROW BEFORE CHANGING IT. UseNanite() reads `r.Nanite` through a
+	 *  function-local `static const auto`, i.e. it binds the POINTER ONCE on first
+	 *  call. RenderCore is a lower module than Engine, and `r.Nanite` is registered
+	 *  by the ENGINE module (Runtime/Engine/Private/StaticMeshSceneProxy.cpp:109-118)
+	 *  - so if the first UseNanite() call ever happened before the Engine module
+	 *  finished loading, this would cache nullptr and then report Nanite ON for
+	 *  the rest of the session no matter what the cvar says. UNVERIFIED whether
+	 *  that ordering can occur; it is named because a menu probe that can silently
+	 *  disagree with the renderer is the defect this whole block exists to end. */
+	static bool IsNaniteUsableNow()
+	{
+		return IsNaniteSupported() && UseNanite(GMaxRHIShaderPlatform);
+	}
+
+	/** The composite the RT row and the DLSS Ray Reconstruction row gate on.
+	 *
+	 *  Probes 1 and 2 only. Probe 3 is deliberately absent, and its exclusion is
+	 *  the difference between a row a player can turn ON and a row that is greyed
+	 *  out forever the moment RT is off - which is the state this project ships
+	 *  in on a Low tier, so the mistake would be invisible on the dev box and
+	 *  permanent on a player's.
+	 *
+	 *  RR is gated on the same two and not on IsRayReconstructionAvailable(): a
+	 *  DLSS denoiser is a property of the plugin being present, which
+	 *  IsRayReconstructionAvailable() already answers; what it cannot answer is
+	 *  whether there is any RT signal for it to denoise, and probes 1+2 are that. */
+	static bool IsRTFeatureHardwareAvailable()
+	{
+		return HasRayTracingCores() && HasRayTracingShaders();
+	}
 }
 
 // ===========================================================================
@@ -272,6 +459,9 @@ const TCHAR* UGNMenuSystem::GNSettingKindName(EGNSettingKind Kind)
 	case EGNSettingKind::RayReconstruction:	return TEXT("RayReconstruction");
 	case EGNSettingKind::FrameGeneration:		return TEXT("FrameGeneration");
 	case EGNSettingKind::HDROutput:			return TEXT("HDROutput");
+	case EGNSettingKind::Reflex:				return TEXT("Reflex");
+	case EGNSettingKind::Nanite:				return TEXT("Nanite");
+	case EGNSettingKind::PathTracing:			return TEXT("PathTracing");
 	}
 	return TEXT("Unknown");
 }
@@ -1147,7 +1337,15 @@ TArray<EGNSettingKind> UGNMenuSystem::GetDiscreteSettingRows() const
 		EGNSettingKind::AntiAliasing,
 		EGNSettingKind::RayReconstruction,
 		EGNSettingKind::FrameGeneration,
-		EGNSettingKind::HDROutput
+		EGNSettingKind::HDROutput,
+		// ? APPENDED, AND THE ORDERING IS THE SPEC. Both rows below are appended
+		// LAST because EGNSettingKind's ordinals are written into configs already on
+		// player disks (GNMenuSystem.h:224-226) and inserting mid-enum would silently
+		// re-label every saved row above them. Read order is features, then output:
+		// Nanite is a rendering feature and belongs with the RT block, and Path
+		// Tracing is last because it is the one row that can never be chosen.
+		EGNSettingKind::Nanite,
+		EGNSettingKind::PathTracing
 	};
 }
 
@@ -1355,9 +1553,29 @@ FGNSettingsRow UGNMenuSystem::DescribeSetting(EGNSettingKind Kind) const
 				&& Settings->GetReflectionsMode() == GNMenuPrivate::ReflectionsRT
 				&& Settings->GetShadowsMode() == GNMenuPrivate::ShadowsRT) ? 1 : 0;
 
-		// The one honest availability gate the settings class exposes for RT
-		// hardware, rather than a device-name guess.
-		if (!Settings->IsRayReconstructionAvailable())
+		// A REAL HARDWARE GATE, and this line is the whole point of the probe
+		// block above. It used to ask IsRayReconstructionAvailable(), which is a
+		// question about this project's own settings plus whether the DLSS plugin
+		// loaded - so on this project's own "Low (No RTX Features)" tier it
+		// answered TRUE and offered a player on a no-RT card three ray-traced
+		// features. NotOnThisHardware is a claim about the GPU, and this now
+		// asks the GPU, through the same two globals the engine's own boot gate
+		// reads (RenderUtils.cpp:1028).
+		//
+		// Probe 3 (is RT running RIGHT NOW) is deliberately not part of it. It
+		// gates nothing here; it is what SelectedIndex would need if the row
+		// reported runtime state rather than stored state, and folding it in here
+		// would grey the row out for a player who has RT switched off - i.e. it
+		// would make RT impossible to turn on.
+		//
+		// What this gate does NOT cover, and the reason the row is still not proof
+		// that RT runs: r.RayTracing.Scene.BuildMode is 0 at the dev box's own tier
+		// (Config/DefaultScalability.ini:256, inside [GlobalIlluminationQuality@2],
+		// and ApplyQualityTier maps Reference -> 2). No RT scene, no RT passes,
+		// whatever these three writable cvars say. Writing it belongs to the
+		// settings class - this file writes no cvar, and GNMenuSystem.h:12-17 is
+		// the rule that says why.
+		if (!GNMenuPrivate::IsRTFeatureHardwareAvailable())
 		{
 			Row.bSelectable = false;
 			Row.Blocker = EGNSettingBlocker::NotOnThisHardware;
@@ -1429,7 +1647,18 @@ FGNSettingsRow UGNMenuSystem::DescribeSetting(EGNSettingKind Kind) const
 		Row.OptionValues.Add(0);
 		Row.OptionValues.Add(1);
 		Row.SelectedIndex = Settings->IsRayReconstructionEnabled() ? 1 : 0;
-		if (!Settings->IsRayReconstructionAvailable())
+		// A DLSS Ray Reconstruction row needs BOTH halves, and until now it had
+		// only one. IsRayReconstructionAvailable() answers the plugin half (did
+		// DLSS register its denoiser cvar). It cannot answer the signal half: a
+		// denoiser with no ray-traced input has nothing to denoise, and on a card
+		// with no RT cores the row was offering exactly that. Probes 1 and 2 are
+		// the signal half, straight off the GPU.
+		//
+		// Probe 3 stays out of this too, for the same reason as the composite RT
+		// row: a gate that folds in whether the feature is currently ON makes the
+		// feature impossible to switch on.
+		if (!Settings->IsRayReconstructionAvailable()
+			|| !GNMenuPrivate::IsRTFeatureHardwareAvailable())
 		{
 			Row.bSelectable = false;
 			Row.Blocker = EGNSettingBlocker::NotOnThisHardware;
@@ -1475,6 +1704,113 @@ FGNSettingsRow UGNMenuSystem::DescribeSetting(EGNSettingKind Kind) const
 			Row.bSelectable = false;
 			Row.Blocker = EGNSettingBlocker::NotActiveOnThisDisplay;
 		}
+		break;
+	}
+
+case EGNSettingKind::Nanite:
+	{
+		// A GENUINE TWO-STATE ROW, and the first honest statement about Nanite
+		// this project has made. What was true before this row existed,
+		// measured this session in the installed 5.8.3 tree:
+		//
+		//   * r.Nanite IS a registered console variable, and it is NOT
+		//     read-only. Runtime/Engine/Private/StaticMeshSceneProxy.cpp:109-118:
+		//         TAutoConsoleVariable<int32> CVarRenderNaniteMeshes(
+		//             TEXT("r.Nanite"),
+		//             1,
+		//             TEXT("Render static meshes using Nanite."),
+		//             FConsoleVariableDelegate::CreateLambda([](IConsoleVariable*)
+		//                 { FGlobalComponentRecreateRenderStateContext Context; }),
+		//             ECVF_Scalability | ECVF_RenderThreadSafe);
+		//     ECVF_Scalability, default 1, and it CARRIES AN OnChanged DELEGATE.
+		//
+		//     ? THIS REFUTES THE AUDIT THAT SAID NO WRITABLE NANITE CVAR EXISTS.
+		//     Research/rt_userselectable_audit_2026-10-04.md section 5.2 row S6
+		//     says "writable cvar does not exist" and rests it on
+		//     r.Nanite.ProjectEnabled being ECVF_ReadOnly. That is true OF THAT
+		//     CVAR and irrelevant to the question: the runtime master is
+		//     r.Nanite, it is writable, and a scan for the literal "r.Nanite"
+		//     misses it because a registration site and a read site are
+		//     indistinguishable in a text search.
+		//
+		//   * NANITE IS ALREADY ON in the shipped build, from two independent
+		//     defaults: r.Nanite defaults to 1 (StaticMeshSceneProxy.cpp:111)
+		//     and Config/DefaultEngine.ini:243 sets r.Nanite.ProjectEnabled=True.
+		//     So SelectedIndex starts at 1 and the row tells the truth about the
+		//     present rather than proposing a change nobody asked for.
+		//
+		//   * ITS Off STATE IS MEANINGFUL, which is what makes a toggle honest
+		//     rather than decorative: Config/DefaultEngine.ini:20 sets
+		//     bGenerateNaniteFallbackMeshes=True, so every Nanite mesh in this
+		//     project has a fallback mesh to become. Off does not mean the
+		//     geometry disappears.
+		//
+		//   * AND IT TAKES EFFECT IMMEDIATELY, which is the whole difference
+		//     from the four read-only masters. The OnChanged delegate builds a
+		//     FGlobalComponentRecreateRenderStateContext, so every primitive is
+		//     rebuilt against the new value in the same frame. No restart, no
+		//     "relaunch to apply" note, no silent no-op.
+		Row.OptionValues.Add(0);
+		Row.OptionValues.Add(1);
+		Row.SelectedIndex = Settings->IsNaniteEnabled() ? 1 : 0;
+		//
+		// Gated on probe 5 ONLY (GetSupportsNanite, the hardware/platform flag).
+		// Probe 6 (UseNanite) folds in r.Nanite's CURRENT value among other
+		// things, so gating on it would grey the row the moment the player
+		// switched Nanite off - the row would become the one control that
+		// cannot undo its own last change. Probe 6 is not discarded: the commit
+		// branch below logs it, so a toggle whose effect cannot otherwise be
+		// observed still says what it did.
+		if (!GNMenuPrivate::IsNaniteSupported())
+		{
+			Row.bSelectable = false;
+			Row.Blocker = EGNSettingBlocker::NotOnThisHardware;
+		}
+		break;
+	}
+
+	case EGNSettingKind::PathTracing:
+	{
+		// OFF IS THE ONLY OPTION, AND THAT IS NOT A PLACEHOLDER. Two-state was
+		// the wrong question. The real problem is that there is NO CVAR TO
+		// WRITE, which three independent engine sites establish:
+		//
+		//   1. The path tracer is entered from exactly one place, and it is a
+		//      SHOW FLAG, not a cvar -
+		//      Runtime/Renderer/Private/DeferredShadingRenderer.cpp:4113-4114:
+		//          if (ViewFamily.EngineShowFlags.PathTracing
+		//              && FDataDrivenShaderPlatformInfo::GetSupportsPathTracing(Scene->GetShaderPlatform()))
+		//          { ... RenderPathTracing(...); }
+		//   2. That show flag is set from a view mode and nowhere else -
+		//      Runtime/Engine/Private/ShowFlags.cpp:437:
+		//          EngineShowFlags.SetPathTracing(ViewModeIndex == VMI_PathTracing);
+		//   3. VMI_PathTracing is bound only by EDITOR surfaces -
+		//      SLevelViewport.cpp:2014, SEditorViewport.cpp:691,
+		//      SSCSEditorViewport.cpp:73, UnrealEdViewportToolbar.cpp:1901-1903 -
+		//      and the game client falls back to VMI_Lit instead
+		//      (GameViewportClient.cpp:4752-4761).
+		//
+		// So r.PathTracing is NOT "render with the path tracer". Its own help
+		// text says what it is (PathTracing.cpp:10): "Enables the path tracing
+		// renderer (to guard the compilation of path tracer specific material
+		// permutations)". It is a shader-permutation guard, ECVF_ReadOnly
+		// (PathTracing.cpp:11), read at boot by UnrealEngine.cpp:3913 to decide
+		// whether to load energy textures. A row that offered On/Off and wrote
+		// it would be a switch that flips a field and changes no pixels - the
+		// defect class this project has now been bitten by four separate times.
+		//
+		// WHY NOT GATED ON HARDWARE: probe 4 (GetSupportsPathTracing) is TRUE on
+		// this RTX 3070, so gating on it would report the row selectable and
+		// then refuse it on click, which is worse than grey. WHY NOT
+		// QueryFailed: nothing failed. WHY NOT NotActiveOnThisDisplay: the
+		// display is irrelevant to a renderer. The blocker this row needs did
+		// not exist, so NotInThisBuild is appended to EGNSettingBlocker - and
+		// its player-facing sentence is the UI lane's to write, per the
+		// no-player-facing-copy rule at GNMenuSystem.h:78-83.
+		Row.OptionValues.Add(0);
+		Row.SelectedIndex = 0;
+		Row.bSelectable = false;
+		Row.Blocker = EGNSettingBlocker::NotInThisBuild;
 		break;
 	}
 
@@ -1612,6 +1948,43 @@ bool UGNMenuSystem::CommitRow(const TCHAR* What, UGNGameUserSettings& Settings, 
 		Settings.SetHDROutput(Value != 0, Settings.GetPeakNits());
 		break;
 	}
+
+case EGNSettingKind::Nanite:
+		// Not an inlined field write, for the same reason the AA and Ray
+		// Reconstruction rows are not (GNMenuSystem.h:429-434, :445-451): the
+		// class has to own the cvar AND report whether the write landed, because
+		// ECVF_Scalability is 0x02 and DefaultScalability.ini can own
+		// r.Nanite.ProjectEnabled out from under a menu. SetNaniteEnabled() is
+		// the single owner; this row is not a second writer.
+		Settings.SetNaniteEnabled(Value != 0);
+		// Probe 6, spent here rather than in DescribeSetting. It is the ONLY
+		// place a [GNLog] line can carry the engine's own verdict on whether the
+		// toggle changed anything, and that is the receipt this whole feature has
+		// never had: 0 rows in the project have ever logged their runtime effect.
+		// Written BEFORE the apply so the pair brackets it - the second number is
+		// the verdict the renderer will use on the next frame, because
+		// UseNanite() re-reads r.Nanite on every call (RenderUtils.cpp:1480-1482).
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] menu nanite pre-apply requested=%d runtime_now=%d hardware=%d"),
+			Value,
+			GNMenuPrivate::IsNaniteUsableNow() ? 1 : 0,
+			GNMenuPrivate::IsNaniteSupported() ? 1 : 0);
+		break;
+
+	case EGNSettingKind::PathTracing:
+		// UNREACHABLE BY CONSTRUCTION, and that is the point. DescribeSetting
+		// sets bSelectable = false unconditionally, so SelectSetting refuses at
+		// its row-unavailable guard before it can reach here. The case exists
+		// anyway, and it exists for a specific reason worth naming: CommitRow's
+		// switch has no default:, so an unhandled EGNSettingKind falls straight
+		// through to ApplyAndSaveSettings() and then asserts on
+		// DidLastApplyTakeEffect() - i.e. it reports the PREVIOUS apply as this
+		// row's success. That is the FrameGeneration defect shape, and the only
+		// cure is an exhaustive switch. So this arm refuses in its own words
+		// rather than falling through.
+		LogRefusal(EGNMenuAction::None, What,
+			TEXT("no-cvar-to-write-path-tracing-is-a-view-mode-in-5.8"));
+		return false;
 
 	ApplyAndSaveSettings();
 
@@ -1799,3 +2172,173 @@ bool UGNMenuSystem::DidLastApplyTakeEffect() const
 	UGNGameUserSettings* const Settings = ResolveSettings();
 	return (Settings != nullptr) && Settings->DidLastApplyTakeEffect();
 }
+
+// ===========================================================================
+// gn.night.autoplay  -  unattended-playback affordance (added 2026-10-01)
+// ===========================================================================
+//
+// WHY THIS EXISTS - and it is not a harness.
+//
+// The front end is a hard gate on unattended evidence. On boot the game mode
+// presents the main menu and the menu PAUSES the world:
+//
+//   [GNLog] menu world paused=1
+//   [GNLog] menu state=MainMenu paused=1 origin=MainMenu
+//   [GNLog] main menu presented level=L_ParkNight ... night_started=1
+//
+// A paused world does not tick, so the night clock (GrandpaNightGameMode.cpp:929,
+// `CurrentGameHour += DeltaSeconds / RealSecondsPerGameHour`) never advances, no
+// AI ticks, no audio beat fires, and dawn is unreachable unattended. Measured in
+// both routes this session: -game froze at 2760 log lines with the world frame
+// counter stuck at [116], and PIE froze identically.
+//
+// No console command dismisses the menu, and no console command can reach an
+// input API. The engine DOES have one -
+// APlayerController::InputKey(const FInputKeyParams&) at
+// GameFramework/PlayerController.h:1787 - but it is not reachable from a console
+// command, and the only input route that WAS reachable (a Slate inspector
+// toolset, which drives the editor window's widget tree with
+// ProcessKeyCharEvent / ProcessMouseButtonDownEvent) does not see this menu: the
+// menu is a UMG widget inside the game's viewport, and that tree renders the 3D
+// viewport as a childless splitter. PressKey on the focused element returned
+// true and changed nothing.
+//
+// So this command performs EXACTLY the call the menu's own Play row makes -
+// UGNMenuSystem::CloseMenu() - on the core ticker, once a game world exists.
+// That is a front-end dismissal and nothing more: it sets no game state, touches
+// no actor, forges no outcome, and asserts nothing. Everything measured after
+// it is the engine running the real night.
+//
+// It prints the one fact that decides whether the run is real at all:
+//
+//   [GNLog] autoplay world=<name> map=<map> menu_open=<0|1> paused=<0|1>
+//                 -> menu_open=<0|1> paused=<0|1> attempt=<n>
+//
+// paused=0 on the 'after' side, followed by a rising night clock, is the proof
+// that the pause is gone and the log below it is a game rather than a paused
+// screenshot. If menu_open stays 1 the dismissal did not take and nothing after
+// it may be reported as gameplay.
+
+namespace
+{
+	/** The one game world to act on: a PIE world if there is one, else the first
+	 *  game world. Deliberately not GWorld, which is the editor world whenever
+	 *  PIE is running. */
+	UWorld* GNFindPlayableWorld()
+	{
+		if (GEngine == nullptr)
+		{
+			return nullptr;
+		}
+		for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+		{
+			if (Ctx.WorldType == EWorldType::PIE && Ctx.World() != nullptr)
+			{
+				return Ctx.World();
+			}
+		}
+		for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+		{
+			if ((Ctx.WorldType == EWorldType::Game || Ctx.WorldType == EWorldType::GamePreview)
+				&& Ctx.World() != nullptr)
+			{
+				return Ctx.World();
+			}
+		}
+		return nullptr;
+	}
+
+	UGNMenuSystem* GNResolvePlayableMenu(UWorld* World)
+	{
+		if (World == nullptr)
+		{
+			return nullptr;
+		}
+		UGameInstance* const GI = World->GetGameInstance();
+		return GI != nullptr ? GI->GetSubsystem<UGNMenuSystem>() : nullptr;
+	}
+
+FTSTicker::FDelegateHandle GNAutoplayHandle;
+	int32 GNAutoplayAttempts = 0;
+
+	bool GNNightAutoplayTick(float)
+	{
+		++GNAutoplayAttempts;
+
+		UWorld* const World = GNFindPlayableWorld();
+		if (World == nullptr)
+		{
+			if (GNAutoplayAttempts % 600 == 0)
+			{
+				UE_LOG(LogGNLog, Log, TEXT("[GNLog] autoplay waiting for a game world, attempt=%d"), GNAutoplayAttempts);
+			}
+			return true; // keep waiting
+		}
+
+		UGNMenuSystem* const Menu = GNResolvePlayableMenu(World);
+		const bool bMenuBefore = Menu != nullptr && Menu->IsMenuOpen();
+		const bool bPausedBefore = World->IsPaused();
+
+		if (Menu == nullptr)
+		{
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] autoplay REFUSED world=%s map=%s reason=no-UGNMenuSystem-on-the-game-instance"),
+				*World->GetName(), *World->GetMapName());
+			return false; // stop: retrying cannot fix a missing subsystem
+		}
+
+		if (bMenuBefore)
+		{
+			Menu->CloseMenu();
+		}
+
+		const bool bMenuAfter = Menu->IsMenuOpen();
+		const bool bPausedAfter = World->IsPaused();
+
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] autoplay world=%s map=%s menu_open=%d paused=%d -> menu_open=%d paused=%d attempt=%d"),
+			*World->GetName(), *World->GetMapName(),
+			bMenuBefore ? 1 : 0, bPausedBefore ? 1 : 0,
+			bMenuAfter ? 1 : 0, bPausedAfter ? 1 : 0, GNAutoplayAttempts);
+
+		if (bMenuAfter || bPausedAfter)
+		{
+			// The dismissal did not take. Stop rather than spin, so the run is
+			// reported as blocked instead of as a night that quietly did nothing.
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] autoplay GAVE UP after %d attempts: the world is still paused, so the night clock cannot advance. Nothing below this line is gameplay."),
+				GNAutoplayAttempts);
+			return false;
+		}
+
+		UE_LOG(LogGNLog, Display,
+			TEXT("[GNLog] autoplay OK: front end dismissed, world unpaused. The lines below are the engine playing the night."));
+		return false;
+	}
+}
+
+static FAutoConsoleCommand GNNightAutoplayCmd(
+	TEXT("gn.night.autoplay"),
+	TEXT("Dismiss the front end once a game world exists, and print whether the world is actually unpaused.\n")
+	TEXT("This is the same call the menu's Play row makes (UGNMenuSystem::CloseMenu). It sets no game\n")
+	TEXT("state and forges no outcome; it exists only because a paused world cannot tick, so an\n")
+	TEXT("unattended run cannot otherwise reach dawn. Requires a game world to already be starting\n")
+	TEXT("(PIE or -game) - run it from -ExecCmds and it waits for one."),
+	FConsoleCommandDelegate::CreateLambda([]()
+	{
+		GNAutoplayAttempts = 0;
+		if (!GNAutoplayHandle.IsValid())
+		{
+			// The CORE ticker, not the world's: a paused world does not tick its
+			// own tickers, so a world ticker could never perform the dismissal
+			// that unpauses it. That ordering is the whole reason this command
+			// needs a ticker at all.
+			GNAutoplayHandle = FTSTicker::GetCoreTicker().AddTicker(
+				FTickerDelegate::CreateStatic(&GNNightAutoplayTick), 0.0f);
+			UE_LOG(LogGNLog, Log, TEXT("[GNLog] autoplay armed on the core ticker"));
+		}
+		else
+		{
+			UE_LOG(LogGNLog, Log, TEXT("[GNLog] autoplay already armed, ignoring the repeat"));
+		}
+	}));
