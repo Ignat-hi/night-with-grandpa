@@ -41,6 +41,17 @@
 #include "Serialization/JsonSerializer.h"
 #include "UObject/Package.h"
 #include "UObject/SavePackage.h"
+// Both live in Core/Public/UObject/ on this build -- re-measured, not carried over:
+//   FortniteMainBranchObjectVersion.h  -> FFortniteMainBranchObjectVersion (ClothAssetSkinweightsValidation)
+//   UE5MainStreamObjectVersion.h       -> FUE5MainStreamObjectVersion      (ClothCollectionSingleLodSchema)
+// Stage [7.7] reads both off the saved package's custom version container, so these are
+// needed by the code and not merely by a comment. FCustomVersionContainer and FCustomVersion
+// come from Core/Public/Serialization/CustomVersion.h -- NOT "Serialization/ArchiveVersion.h",
+// which does not exist in this tree and is a C1083 rather than a soft failure.
+#include "UObject/FortniteMainBranchObjectVersion.h"
+#include "UObject/UE5MainStreamObjectVersion.h"
+#include "Serialization/CustomVersion.h"
+#include "UObject/UObjectGlobals.h"
 
 // ---- D4: the position-based skin-weight transfer -------------------------------------
 // This include set is copied from the engine's own caller, and deliberately so -- the node
@@ -216,9 +227,27 @@ namespace GNClothAuthorPrivate
 		 */
 		bool IsClean() const
 		{
+			// ⛔ ADDED 2026-10-04, AND IT IS THE GATE THAT WAS PASSING BY TESTING NOTHING.
+			// Every clause below is guarded by a `> 0` test, which is correct for the cases
+			// they were written for and catastrophic for one case: a collection with ZERO sim
+			// vertices satisfies all of them. The audit walks
+			//   AuditClothSkinweights, :292  SimStride = Min3(NumSim, ...)
+			// so with NumSim == 0 the per-vertex loop body never executes, no counter can
+			// move, and IsClean() returns true for a collection that contains no cloth at all.
+			//
+			// This is not hypothetical. It is precisely how CA_GN_Cloak shipped an empty asset:
+			// UChaosClothAsset::Build replaced the authored collection with a fresh
+			// DefineSchema() one (see the [7.7] block below), this gate re-read the empty
+			// collection at the save site, found nothing wrong with it, and let the save
+			// through. A green gate is a statement about the data it looked at, and this one
+			// was looking at nothing.
+			if (SimVerts <= 0)
+			{
+				return false;
+			}
 			// Skinned to NOTHING. The D4 state: Pat.Initialize sized the arrays and left one
 			// EMPTY entry per vertex, so every loop above is vacuous and SimVerts can be 4,586.
-			if (SimVerts > 0 && SimSkinnedToNonZeroBone == 0)
+			if (SimSkinnedToNonZeroBone == 0)
 			{
 				return false;
 			}
@@ -1213,9 +1242,72 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 		                      *Mesh->GetPathName(), MaxClothInfluences, *TransferError));
 	}
 
-	TArray<TSharedRef<const FManagedArrayCollection>> Colls;
-	Colls.Add(Collection);
-	Asset->SetClothCollections(MoveTemp(Colls), /*bReregisterComponents*/ false);
+	// ⛔⛔ THE SAVE-BOUNDARY FIX, 2026-10-04. THIS IS WHERE THE ARRAYS WERE BEING LOST. ⛔⛔
+	//
+	// The previous version of this line was:
+	//
+	//     TArray<TSharedRef<const FManagedArrayCollection>> Colls;
+	//     Colls.Add(Collection);
+	//     Asset->SetClothCollections(MoveTemp(Colls), false);
+	//     ...
+	//     Asset->Build(ConstColls(Asset), nullptr, &ErrorText, &VerboseText);   // <-- HERE
+	//
+	// `ConstColls(Asset)` is `Asset->GetClothCollectionsInternal()` (ClothAsset.h:221-225),
+	// which returns a reference to the member `UChaosClothAsset::ClothCollections`
+	// (ClothAsset.h:272) -- the SAME array `SetClothCollections` had just been handed.
+	// `UChaosClothAsset::Build` (ClothAsset.cpp:428) then does, in this order:
+	//
+	//     :437  TArray<...>& OutClothCollections = GetClothCollectionsInternal();
+	//     :438  OutClothCollections.Reset(InClothCollections.Num());
+	//
+	// `OutClothCollections` and `InClothCollections` are ALIASES of one array. The Reset on
+	// :438 therefore empties the array the very next line iterates, so
+	//
+	//     :446  for (LodIndex = 0; LodIndex < InClothCollections.Num(); ++LodIndex)
+	//
+	// runs ZERO times. Every per-LOD copy in that function -- `ClothFacade.Initialize` at
+	// :475, the fabric/pattern/weight-map copies that `Append` performs
+	// (CollectionClothFacade.cpp:743-982, weight maps at :943-949), and the
+	// SetSkeleton/SetReferenceSkeleton pair at :545-546 -- is skipped. Then:
+	//
+	//     :561  if (OutClothCollections.Num() < 1)   // true
+	//     :563      ClothCollection = MakeShared<FManagedArrayCollection>();
+	//     :565      ClothFacade.DefineSchema();       // EMPTY schema, and note: no
+	//                                                 // Solvers/Fabrics extended schemas
+	//     :566      OutClothCollections.Emplace(...);
+	//     :570  PhysicsAsset = Cast<UPhysicsAsset>(PhysicsAssetPathName.TryLoad());
+	//           // PhysicsAssetPathName is the default-constructed FSoftObjectPath declared
+	//           // at :445 and only ever assigned inside the loop that did not run, so this
+	//           // CLOBBERS the SetPhysicsAsset() from stage [7] with nullptr.
+	//     :576  Build(InOutTransitionCache);          // builds a model from the EMPTY
+	//                                                 // collection -- and it SUCCEEDS, which
+	//                                                 // is why GetNumClothSimulationModels()
+	//                                                 // is 1 and the gate at :1306 passed.
+	//
+	// So `Build` did not fail. It succeeded, on nothing, and REPLACED the asset's collections
+	// with an empty one. The save at the bottom of this function then wrote that empty
+	// collection to disk -- 5,279 bytes -- and a fresh process faithfully read back
+	// sim_verts=0, weight_maps=0, sim_data_valid=0.
+	//
+	// WHY EVERY EARLIER GATE WAS GREEN, which is the part worth keeping:
+	//   * stage [7.5] and stage [7.6] run BEFORE Build, against the authored collection, so
+	//     they measured the real 4,586 skinned vertices and correctly reported
+	//     sim_degenerate_root=0. They were right.
+	//   * the SaveGate at :1303 re-audited AFTER Build, found an empty collection, and --
+	//     because every clause of IsClean() was guarded by `> 0` -- declared it clean. That is
+	//     the false green, and IsClean() now rejects SimVerts == 0 for exactly this reason.
+	//
+	// THE FIX: keep an owned array that the asset does not share, hand Build THAT, and give
+	// SetClothCollections a copy so the move cannot drain it. Build then copies our collection
+	// into a fresh destination of its own and the asset ends up holding real data.
+	TArray<TSharedRef<const FManagedArrayCollection>> OwnedColls;
+	OwnedColls.Add(Collection);
+	// A COPY, not a move. `SetClothCollections` takes its parameter by rvalue reference
+	// (ClothAsset.h:103) and does `ClothCollections = MoveTemp(InClothCollections)`
+	// (ClothAsset.cpp:422), so passing OwnedColls itself would drain it and reintroduce the
+	// same emptiness one call later -- a smaller version of the same bug.
+	Asset->SetClothCollections(TArray<TSharedRef<const FManagedArrayCollection>>(OwnedColls),
+	                           /*bReregisterComponents*/ false);
 
 	// ---- [7.6] READ THE WEIGHTS BACK OFF THE ASSET, and refuse to save a root-bound cloak --
 	// THIS IS THE GUARD AGAINST BOTH WRITE SITES, and it exists because the build-time fix
@@ -1285,11 +1377,33 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 
 	FText ErrorText;
 	FText VerboseText;
-	Asset->Build(ConstColls(Asset), nullptr, &ErrorText, &VerboseText);
+	// ⛔ NOT `ConstColls(Asset)`. That is the alias that emptied the asset; see the long note
+	// above. `OwnedColls` is a separate array holding the same collection, so Build's
+	// `OutClothCollections.Reset()` (:438) cannot reach it and its LOD loop at :446 runs once.
+	Asset->Build(OwnedColls, nullptr, &ErrorText, &VerboseText);
 	{
 		TMap<FString, float> N;
 		N.Add(TEXT("num_simulation_models"), float(Asset->GetNumClothSimulationModels()));
 		N.Add(TEXT("error_text_len"), float(ErrorText.ToString().Len()));
+		// The instrumentation that localises the defect: these four are read off the ASSET
+		// after Build has had its turn, and they are the numbers that were silently zero.
+		// `build_out_collections` is what Build left in the asset; `owned_in_collections` is
+		// what we handed it. A 1 vs 1 with a nonzero vertex count on both sides means the
+		// copy happened. `build_out_collections=1` with `sim_verts=0` is the pre-fix signature
+		// and is now impossible, because Build cannot produce an empty collection from a
+		// non-empty input without the save gate at the bottom refusing to save.
+		N.Add(TEXT("build_out_collections"), float(ConstColls(Asset).Num()));
+		N.Add(TEXT("owned_in_collections"), float(OwnedColls.Num()));
+		int32 BuildOutSimVerts = 0;
+		int32 BuildOutWeightMaps = 0;
+		for (const TSharedRef<const FManagedArrayCollection>& C : ConstColls(Asset))
+		{
+			const UE::Chaos::ClothAsset::FCollectionClothConstFacade F(C);
+			BuildOutSimVerts += F.GetNumSimVertices3D();
+			BuildOutWeightMaps += F.GetWeightMapNames().Num();
+		}
+		N.Add(TEXT("sim_verts"), float(BuildOutSimVerts));
+		N.Add(TEXT("weight_maps"), float(BuildOutWeightMaps));
 		Pass(R, TEXT("build"), N, ErrorText.ToString());
 	}
 	if (!ErrorText.IsEmpty())
@@ -1326,10 +1440,136 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 		const bool bSaved = UPackage::SavePackage(Package, Asset, *Pkg, SaveArgs);
 		TMap<FString, float> N;
 		N.Add(TEXT("saved"), bSaved ? 1.0f : 0.0f);
+		// The file size is the cheap end-of-the-road probe, and it is the number that first
+		// exposed this defect: the empty asset measured 5,279 B, because Build had replaced
+		// the collection and there was nothing left to write. Recorded so a future run can
+		// see the same number move.
+		N.Add(TEXT("file_bytes"), bSaved ? float(IFileManager::Get().FileSize(*Pkg)) : 0.0f);
 		Pass(R, TEXT("save"), N, Pkg);
 		if (!bSaved)
 		{
 			Fail(R, FString::Printf(TEXT("SavePackage(%s) failed"), *Pkg));
+		}
+		else
+		{
+			// ---- [7.7] RE-READ THE FILE, DO NOT TRUST THE OBJECT ----------------------------
+			// Everything above this block reads the IN-MEMORY asset. That object and the bytes
+			// on disk are different claims, and this whole defect lived in the gap between
+			// them: the author reported 4,586 skinned vertices and the census, in a fresh
+			// process, reported 0. So the last thing this function does is evict the asset from
+			// memory and load the PACKAGE BACK, then measure the loaded copy.
+			//
+			// `ResetLoaders` is what makes this a real reload rather than a re-read of the same
+			// object: without it `StaticLoadObject` finds the live UChaosClothAsset still in
+			// memory and hands the same pointer straight back, which would make this stage a
+			// no-op that always passes. `ResetLoaders(UObject* InOuter)` is Linker.h:677 -- it
+			// takes the OUTER, not a package name, which is why a name here is a C2665 rather
+			// than a silent no-op. The in-process reload is weaker evidence than a fresh
+			// process -- it cannot catch a linker-state difference -- so it is a gate here and
+			// the fresh-process census remains the receipt.
+			CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS);
+			ResetLoaders(Package);
+
+			UChaosClothAsset* const Reloaded = Cast<UChaosClothAsset>(
+				StaticLoadObject(nullptr, nullptr, *OutputAssetPath));
+			if (Reloaded == nullptr)
+			{
+				Fail(R, FString::Printf(
+					TEXT("[7.7] %s did not load back after being saved. A package that cannot be "
+					     "re-read is not a package."), *OutputAssetPath));
+			}
+			else
+			{
+				int32 ReloadedSimVerts = 0;
+				int32 ReloadedWeightMaps = 0;
+				int32 ReloadedRenderVerts = 0;
+				int32 ReloadedTethers = 0;
+				bool bReloadedSimValid = true;
+				for (const TSharedRef<const FManagedArrayCollection>& C : ConstColls(Reloaded))
+				{
+					const UE::Chaos::ClothAsset::FCollectionClothConstFacade F(C);
+					bReloadedSimValid &= F.HasValidSimulationData();
+					ReloadedSimVerts += F.GetNumSimVertices3D();
+					ReloadedRenderVerts += F.GetNumRenderVertices();
+					ReloadedTethers += F.GetTetherReferenceLength().Num();
+					ReloadedWeightMaps += F.GetWeightMapNames().Num();
+				}
+
+				// The two custom versions that gate the two engine write sites, MEASURED on
+				// the package that was just written rather than argued from first principles:
+				//   FFortniteMainBranchObjectVersion::ClothAssetSkinweightsValidation = 198
+				//     gates ClothAsset.cpp:211-232, the load-time BindMeshToRootBone.
+				//   FUE5MainStreamObjectVersion::ClothCollectionSingleLodSchema = 118
+				//     gates ClothAsset.cpp:73-88, which calls ClothCollection->Reset() at :81
+				//     and DefineSchema() at :83 -- i.e. it would discard every array on load.
+				//     FArchive::CustomVer returns -1 for an ABSENT guid, and -1 < 118, so an
+				//     unstamped package would take that branch. This is the number that says
+				//     whether it did.
+				// `UPackage::GetCustomVersions()` DOES NOT EXIST in this build -- that is a C2039, and
+				// `UPackage` inherits no such accessor from UObject either. The recorded container
+				// is `UPackage::GetLinkerCustomVersions()` (Package.h:598), which returns the
+				// container the linker stamped from the file, and is exactly the thing
+				// `FArchive::CustomVer` consults on load.
+				const FCustomVersionContainer& Versions =
+					Reloaded->GetOutermost()->GetLinkerCustomVersions();
+				const FCustomVersion* const SkinVer =
+					Versions.GetVersion(FFortniteMainBranchObjectVersion::GUID);
+				const FCustomVersion* const LodVer =
+					Versions.GetVersion(FUE5MainStreamObjectVersion::GUID);
+
+				TMap<FString, float> M;
+				M.Add(TEXT("sim_verts"), float(ReloadedSimVerts));
+				M.Add(TEXT("render_verts"), float(ReloadedRenderVerts));
+				M.Add(TEXT("weight_maps"), float(ReloadedWeightMaps));
+				M.Add(TEXT("tethers"), float(ReloadedTethers));
+				M.Add(TEXT("sim_data_valid"), bReloadedSimValid ? 1.0f : 0.0f);
+				M.Add(TEXT("num_collections"), float(ConstColls(Reloaded).Num()));
+				M.Add(TEXT("num_simulation_models"), float(Reloaded->GetNumClothSimulationModels()));
+				M.Add(TEXT("pkg_skinweights_version"),
+				      SkinVer ? float(SkinVer->Version) : -1.0f);
+				M.Add(TEXT("pkg_single_lod_schema_version"),
+				      LodVer ? float(LodVer->Version) : -1.0f);
+				M.Add(TEXT("engine_skinweights_version"),
+				      float(int32(FFortniteMainBranchObjectVersion::ClothAssetSkinweightsValidation)));
+				M.Add(TEXT("engine_single_lod_schema_version"),
+				      float(int32(FUE5MainStreamObjectVersion::ClothCollectionSingleLodSchema)));
+				Pass(R, TEXT("reload"), M, FString::Printf(
+					TEXT("read back %s from disk, not the in-memory object"), *Pkg));
+
+				// THE GATE. `sim_verts == 0` is the exact number the fresh-process census
+				// reported, so it is the exact number asserted here. The skinweight version
+				// is asserted too, because "the arrays came back" and "the engine will not
+				// silently re-bind them to bone 0 on the next load" are separate claims.
+				if (ReloadedSimVerts <= 0)
+				{
+					Fail(R, FString::Printf(
+						TEXT("[7.7] the saved file reads back with sim_verts=%d. The author "
+						     "reported %d before the save, so the arrays were lost between "
+						     "Build() and the package write -- this stage exists to catch that "
+						     "and it just did."),
+						ReloadedSimVerts, SaveGate.SimVerts));
+				}
+				if (ReloadedWeightMaps <= 0)
+				{
+					Fail(R, FString::Printf(
+						TEXT("[7.7] the saved file reads back with weight_maps=%d. AddWeightMap "
+						     "wrote three and the solver silently drops any map whose length "
+						     "is not NumSimVertices3D."),
+						ReloadedWeightMaps));
+				}
+				if (SkinVer == nullptr ||
+				    SkinVer->Version < int32(FFortniteMainBranchObjectVersion::ClothAssetSkinweightsValidation))
+				{
+					Fail(R, FString::Printf(
+						TEXT("[7.7] the package records FFortniteMainBranchObjectVersion %d, "
+						     "below ClothAssetSkinweightsValidation (%d), so ClothAsset.cpp:211 "
+						     "will re-run BindMeshToRootBone on every load and weld the cloak "
+						     "to bone 0. A recorded -1 means the GUID is absent, and FArchive::"
+						     "CustomVer returns -1 for an absent GUID."),
+						SkinVer ? int32(SkinVer->Version) : -1,
+						int32(FFortniteMainBranchObjectVersion::ClothAssetSkinweightsValidation)));
+				}
+			}
 		}
 	}
 
