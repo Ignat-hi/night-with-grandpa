@@ -113,6 +113,18 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
+// Added 2026-10-04 for the reverb-reachability body of
+// FGTowerShaftAttenuationIsAuthoredNotWiredTest, which reads the four .umap
+// files and the four USoundAttenuation assets off disk instead of skipping.
+// GameplayHomeTests.cpp already carries the same three headers for the same
+// reason, and the two files cannot drift on which half of the argument they are
+// making.
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+// UE_ARRAY_COUNT, verified: Engine/Source/Runtime/Core/Public/Templates/
+// UnrealTemplate.h:222 `#define UE_ARRAY_COUNT( array ) (sizeof(UEArrayCountHelper(array)) - 1)`
+#include "Templates/UnrealTemplate.h"
+
 namespace GNTowerGameplayTestPrivate
 {
 	// Exactly one filter (ProductFilter, AutomationTest.h:133), at least one
@@ -234,6 +246,105 @@ namespace GNTowerGameplayTestPrivate
 		Test.AddWarning(FString::Printf(
 			TEXT("CONTRACT NOT EXERCISED (this is not a pass): %s"), Reason));
 		return true;
+	}
+
+	/**
+	 * ASCII substring search over a raw byte buffer.
+	 *
+	 * NOT via FString::Contains on a decoded buffer. A .umap is binary with
+	 * embedded nulls and arbitrary high bytes, and decoding it and handing it
+	 * to a TCHAR string is how a search silently returns false on evidence that
+	 * IS present. A byte compare cannot lie that way.
+	 *
+	 * Transcribed from GNHomeTestPrivate::BufferContainsAscii in
+	 * GameplayHomeTests.cpp, so the two files cannot drift in what a search
+	 * MEANS - the same reason SkipWithReason above is transcribed from
+	 * GNChaseTests.cpp:246. Named rather than line-numbered on purpose: a
+	 * cross-file line reference is dead the moment either file is edited, and
+	 * this session moved both of them.
+	 */
+	static bool BufferContainsAscii(const TArray<uint8>& Buffer, const ANSICHAR* Needle)
+	{
+		const int32 NeedleLen = FCStringAnsi::Strlen(Needle);
+		if (NeedleLen <= 0 || Buffer.Num() < NeedleLen)
+		{
+			return false;
+		}
+		const uint8 First = static_cast<uint8>(Needle[0]);
+		for (int32 i = 0; i <= Buffer.Num() - NeedleLen; ++i)
+		{
+			if (Buffer[i] != First)
+			{
+				continue;
+			}
+			if (FMemory::Memcmp(Buffer.GetData() + i, Needle, NeedleLen) == 0)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * TCHAR overload, so a name read out of a table can be passed without the
+	 * caller converting it first.
+	 *
+	 * WHY THIS IS NOT `TCHAR_TO_ANSI`: that macro is deprecated in 5.x and its
+	 * own definition says so - Containers/StringConv.h:1016 expands to
+	 * (ANSICHAR*)StringCast<ANSICHAR>(...).Get() behind a
+	 * UE_DEPRECATED_MACRO(5.xx) note.
+	 *
+	 * Every needle in this file is pure ASCII - asset names, zone names, actor
+	 * labels - so the conversion is one byte per code unit and nothing else. The
+	 * guard keeps that TRUE rather than assumed: a needle with a code unit above
+	 * 0x7F returns false instead of comparing a truncated byte, which is the
+	 * same silent false-on-present-evidence failure the ANSICHAR overload exists
+	 * to prevent.
+	 */
+	static bool BufferContainsAscii(const TArray<uint8>& Buffer, const TCHAR* Needle)
+	{
+		int32 NeedleLen = 0;
+		for (const TCHAR* Cursor = Needle; *Cursor != TEXT('\0'); ++Cursor)
+		{
+			if (static_cast<uint32>(*Cursor) > 0x7Fu)
+			{
+				return false;
+			}
+			++NeedleLen;
+		}
+		if (NeedleLen <= 0 || Buffer.Num() < NeedleLen)
+		{
+			return false;
+		}
+
+		for (int32 i = 0; i <= Buffer.Num() - NeedleLen; ++i)
+		{
+			if (Buffer[i] != static_cast<uint8>(Needle[0]))
+			{
+				continue;
+			}
+
+			bool bMatched = true;
+			for (int32 k = 1; k < NeedleLen; ++k)
+			{
+				if (Buffer[i + k] != static_cast<uint8>(Needle[k]))
+				{
+					bMatched = false;
+					break;
+				}
+			}
+			if (bMatched)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Absolute path to a project-relative path. */
+	static FString ProjectPath(const TCHAR* Relative)
+	{
+		return FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / Relative);
 	}
 }
 
@@ -664,23 +775,37 @@ bool FGTowerShaftAttenuationIsAuthoredNotWiredTest::RunTest(const FString& Param
 	// kills). That is a good design and it is the project's, not mine: GDD.md:159
 	// already asks for "the whole tower hums" and for him climbing.
 	//
-	// WHAT IS ALREADY WIRED, measured from the level's own name table this
-	// session (L_TowerNight.umap, 168 023 B):
-	//   /Game/Audio/Reverb/RE_GN_Tower_Hall
-	//   /Game/Audio/Reverb/RE_GN_Tower_Shaft
-	//   AudioVolume_0 / AudioVolume_1 / AudioVolume_2
-	//   actor labels: InteriorVolume, ExteriorVolume, Fog_Roof, Fog_Shaft
-	// So the SHAFT'S REVERB IS AUTHORED AND PLACED. An earlier draft of this test
-	// claimed the shaft was silent; that was wrong, and it was wrong because it
-	// read the attenuation asset's orphanhood and generalised it to the whole
-	// acoustic design. Reverb is a TAIL on a sound and it is live.
+	// WHAT IS ALREADY WIRED, and re-measured here rather than asserted from a
+	// comment. Measured 2026-10-04 by byte-exact ASCII scan of the four .umap
+	// files as they sit on disk:
+	//   /Game/Audio/Reverb/RE_GN_Tower_Hall    in L_TowerNight
+	//   /Game/Audio/Reverb/RE_GN_Tower_Shaft   in L_TowerNight
+	//   the classes AudioVolume, BrushComponent and ReverbSettings, and the
+	//   three zone names TZ_PumpHall / TZ_Shaft / TZ_DeckRing
+	// So the SHAFT'S REVERB IS AUTHORED AND PLACED. An earlier draft of this
+	// test claimed the shaft was silent; that was wrong, and it was wrong
+	// because it read the attenuation asset's orphanhood and generalised it to
+	// the whole acoustic design. Reverb is a TAIL on a sound and it is live.
+	// FGNZoneExportCensusTest in GameplayHomeTests.cpp carries the project-wide
+	// version of this census, across all four maps and all 9 reverb assets.
 	//
-	// WHAT IS NOT WIRED, and it is precisely the half the design needs:
-	// GNAudioDirector.cpp:1726 names four per-space attenuation assets -
-	// ATT_GN_Park_Open / _Factory_Open / _Tower_Close / _Home_Close - and its own
-	// next paragraph (GNAudioDirector.cpp:1747-1755) says they have no consumer:
-	// "the honest statement is that no consumer exists for them yet", because
-	// AAudioVolume has no Attenuation property in 5.8.
+	// ⛔ WHAT IS NOT WIRED, and it is precisely the half the design needs. The
+	// four USoundAttenuation assets - ATT_GN_Park_Open / _Factory_Open /
+	// _Tower_Close / _Home_Close - exist on disk under
+	// Content/Audio/Attenuation (1818-1933 B each) and are named at
+	// GNAudioDirector.cpp:1788. The honest statement that no consumer exists
+	// for them yet is at GNAudioDirector.cpp:1810-1813 - ONE HUNDRED AND
+	// EIGHTY-THREE LINES after the function opens at :1778, and NOT at the
+	// :1726 / :1747-1755 this test used to cite. ⛔ Both of those old
+	// citations were checked in this session and are STALE: :1726 reads
+	// "// than merely inert." and :1747 begins the SetVolumeMultiplier /
+	// FadeIn comment. A skip whose justification cites the wrong lines is worse
+	// than no skip, because the next reader inherits a phantom citation - which
+	// is exactly what this project's own rule says about an inherited
+	// citation. The code path that makes it true is at :1820
+	// (`FSoundAttenuationSettings Settings;`, default-constructed inline) and
+	// :1937 (`Component.AdjustAttenuation(Settings);`), so no asset is ever
+	// loaded; a module-wide grep for SetSoundAttenuation returns 0.
 	//
 	// THE DISTINCTION THAT MATTERS, and it is not pedantry: reverb lengthens and
 	// colours a sound WITHOUT moving it, while attenuation decides how loud a
@@ -688,22 +813,315 @@ bool FGTowerShaftAttenuationIsAuthoredNotWiredTest::RunTest(const FString& Param
 	// from. This level's entire design rests on the second one and it is the one
 	// with no consumer. Reverb without attenuation gives the tower ambience and
 	// costs it the mechanic.
+	//
+	// ⛔ WHY THE ATTENUATION HALF IS STILL A TICKET AND THE REVERB HALF IS NOW
+	// AN ASSERTION. The question used to be "does anything consume these", and
+	// that question cannot be answered headless without an editor - so it was a
+	// skip, contributing 65 lines of comment and ZERO assertions while
+	// reporting Result={Success}. But the question was never the reachable one.
+	// "Can the player hear this room" is decided by whether the LISTENER's
+	// position falls inside the volume's brush, and that is arithmetic:
+	//
+	//   AudioDevice.cpp:4937  GetAudioVolumeSettings(Listener.WorldID,
+	//                       Listener.Transform.GetLocation(), ...)
+	//   AudioDevice.cpp:3627  if (Proxy.BodyInstance->GetSquaredDistanceToBody(
+	//                       Location, DistanceSqr, Dummy) && DistanceSqr == 0.f)
+	//
+	// Reverb in 5.8 is resolved PER LISTENER, by position, with a STRICT inside
+	// test - so it is a point-in-volume question, not a per-source property, and
+	// it needs no world. The rest of this body asserts it. The consumer question
+	// is NOT dropped, it is now an assertion of its own kind further down: the
+	// assets are on disk, and NO LEVEL REFERENCES ANY OF THEM.
 	using namespace GNTowerGameplayTestPrivate;
 
-	SkipWithReason(*this,
-		TEXT("ATT_GN_Tower_Close - the tower's per-space ATTENUATION - has NO CONSUMER, and "
-			 "that is stated by the project's own source rather than inferred: "
-			 "GNAudioDirector.cpp:1747-1755 says the four per-space assets are authored but "
-			 "'no consumer exists for them yet', and that AAudioVolume has no Attenuation "
-			 "property in 5.8, so author_audio_zones.py's zone table 'attenuation=' field is "
-			 "validated in preflight and wired to nothing. The REVERB half is NOT orphaned - "
-			 "RE_GN_Tower_Shaft and RE_GN_Tower_Hall are placed on AudioVolume_0/1/2, which "
-			 "this test verified from the L_TowerNight.umap name table. So the missing piece is "
-			 "narrow and specific: the spatialisation/falloff that would make a sound two decks "
-			 "up arrive as 'somewhere in this column' rather than as a bearing. Closing it needs "
-			 "a consumer (a per-space sound asset, or an audio component in the level) and "
-			 "therefore a .umap edit: NEEDS-PHASE-B item A4 in "
-			 "Research/gameplay_tower_2026-09-30.md."));
+	// -----------------------------------------------------------------------
+	// THE ZONE TABLE. Brush bounds in world cm, transcribed from
+	// _staging\build\author_audio_zones_ledger.json (the `zones` array:
+	// `centre` and `size` per zone, with readback.decay_time and
+	// readback.volume), which is dated 29.09.2026 20:31. RT60 and volume are
+	// the ledger's own readback of the authored UReverbEffect decay and the
+	// zone's reverb volume, so the pairing is checkable without opening it.
+	//
+	// Min/Max are computed from centre +/- size/2 rather than copied, because
+	// a transcribed min and a transcribed max are two numbers to keep in sync
+	// and only one of them can be wrong on its own.
+	// -----------------------------------------------------------------------
+	struct FZoneBox
+	{
+		const TCHAR* Zone;
+		const TCHAR* Effect;
+		float Rt60Seconds;
+		float Volume;
+		float MinX, MaxX;
+		float MinY, MaxY;
+		float MinZ, MaxZ;
+	};
+
+	const FZoneBox Zones[] =
+	{
+		// TZ_PumpHall  centre (0, 0, 128)     size (1100, 900,  296)
+		{ TEXT("TZ_PumpHall"),  TEXT("RE_GN_Tower_Hall"),  1.6f, 0.65f,
+		  -550.0f,  550.0f, -450.0f,  450.0f,  -20.0f,  276.0f },
+		// TZ_Shaft     centre (0, 0, 980.5)   size ( 500, 500, 1481)
+		{ TEXT("TZ_Shaft"),     TEXT("RE_GN_Tower_Shaft"), 3.2f, 0.85f,
+		  -250.0f,  250.0f, -250.0f,  250.0f,  240.0f, 1721.0f },
+		// TZ_DeckRing  centre (0, 0, 1850)    size ( 820, 820,  500)
+		{ TEXT("TZ_DeckRing"),  TEXT("RE_GN_Tower_Shaft"), 3.2f, 0.60f,
+		  -410.0f,  410.0f, -410.0f,  410.0f, 1600.0f, 2100.0f },
+	};
+
+	// Both AUTHORED starts, so the claim does not depend on which one the engine
+	// picks. There is no ChoosePlayerStart / RestartPlayer override anywhere in
+	// Source/GrandpaNight, so AGameModeBase's default order applies and which
+	// one wins is UNVERIFIED - which is precisely why this asserts about BOTH.
+	//   PlayerStart_0 (300, 350,  0)  _staging/levelL_place_report.json:21-25
+	//   PlayerStart_1 (  0, 400, 90)  _staging/levelL_fix_report.json:77
+	//     ("PLACED PlayerStart_1 at (0, 400, 90)"; :78's census_after shows both
+	//      PlayerStart_0 and PlayerStart_1 and :79 the save returned True)
+	struct FAuthoredStart { const TCHAR* Actor; float X, Y, Z; };
+	const FAuthoredStart Starts[] =
+	{
+		{ TEXT("PlayerStart_0"), 300.0f, 350.0f,   0.0f },
+		{ TEXT("PlayerStart_1"),   0.0f, 400.0f,  90.0f },
+	};
+
+	auto ContainsPoint = [](const FZoneBox& Box, const float X, const float Y, const float Z)
+	{
+		return X >= Box.MinX && X <= Box.MaxX
+			&& Y >= Box.MinY && Y <= Box.MaxY
+			&& Z >= Box.MinZ && Z <= Box.MaxZ;
+	};
+
+	// -----------------------------------------------------------------------
+	// CONTROLS, BEFORE ANY NEGATIVE IS BELOW THEM. Without these the "outside"
+	// assertions prove nothing: a predicate returning false for every input
+	// would satisfy every one of them.
+	//
+	// POSITIVE, PER ZONE: the zone's own centre must read inside its own box on
+	// every axis. NEGATIVE, PER ZONE, PER AXIS: 10 m (1000 cm) outside on X, on
+	// Y and on Z must each read outside - the Z one especially, because Z is
+	// where a transcription error would hide and the tower's whole design is
+	// vertical.
+	// -----------------------------------------------------------------------
+	for (const FZoneBox& Box : Zones)
+	{
+		const float CentreX = 0.5f * (Box.MinX + Box.MaxX);
+		const float CentreY = 0.5f * (Box.MinY + Box.MaxY);
+		const float CentreZ = 0.5f * (Box.MinZ + Box.MaxZ);
+
+		TestTrue(FString::Printf(
+				TEXT("CONTROL, POSITIVE: %s's own centre (%.0f, %.0f, %.0f) reads inside its own box "
+					 "on all three axes, so every negative below is a real negative"),
+				Box.Zone, CentreX, CentreY, CentreZ),
+			ContainsPoint(Box, CentreX, CentreY, CentreZ));
+
+		TestFalse(FString::Printf(
+				TEXT("CONTROL, NEGATIVE: 10 m east of %s's east face (x %.0f) reads outside"),
+				Box.Zone, Box.MaxX),
+			ContainsPoint(Box, Box.MaxX + 1000.0f, CentreY, CentreZ));
+
+		TestFalse(FString::Printf(
+				TEXT("CONTROL, NEGATIVE: 10 m north of %s's north face (y %.0f) reads outside"),
+				Box.Zone, Box.MaxY),
+			ContainsPoint(Box, CentreX, Box.MaxY + 1000.0f, CentreZ));
+
+		TestFalse(FString::Printf(
+				TEXT("CONTROL, NEGATIVE: 10 m above %s's ceiling (z %.0f) reads outside - this is the "
+					 "axis the tower's design lives on"),
+				Box.Zone, Box.MaxZ),
+			ContainsPoint(Box, CentreX, CentreY, Box.MaxZ + 1000.0f));
+	}
+
+	// -----------------------------------------------------------------------
+	// THE CLAIM. Both authored starts are INSIDE TZ_PumpHall, so the pump hall's
+	// RE_GN_Tower_Hall (RT60 1.6 s) is reachable the moment the night starts.
+	//
+	// Both are OUTSIDE TZ_Shaft and TZ_DeckRing, and THAT IS THE LEVEL'S
+	// DESIGN, NOT A DEFECT. The shaft is the reward for climbing: its 3.2 s tail
+	// is meant to be earned by going up, and a start that already sat inside it
+	// would hand the tower's best acoustic moment to a player who never left the
+	// ground floor. It also is not reachable today by either pawn - see tests 1
+	// and 9 in this file: the player has no ladder verb and the antagonist has
+	// no jump at all. So the shaft reverb is authored, placed, and correctly out
+	// of reach, and all three of those facts are asserted here rather than one
+	// of them being left implicit.
+	// -----------------------------------------------------------------------
+	for (const FAuthoredStart& Start : Starts)
+	{
+		for (const FZoneBox& Box : Zones)
+		{
+			const bool bInside = ContainsPoint(Box, Start.X, Start.Y, Start.Z);
+
+			// FCString::Strcmp, NOT `Box.Zone == TEXT("TZ_PumpHall")`: Box.Zone is
+			// a const TCHAR* and the literal is a TCHAR array, so `==` would
+			// compare two ADDRESSES and silently take the wrong branch on every
+			// row. Every name comparison in this body goes through Strcmp for
+			// that reason.
+			if (FCString::Strcmp(Box.Zone, TEXT("TZ_PumpHall")) == 0)
+			{
+				TestTrue(FString::Printf(
+						TEXT("%s at (%.0f, %.0f, %.0f) is INSIDE TZ_PumpHall [x %.0f..%.0f, "
+							 "y %.0f..%.0f, z %.0f..%.0f], so %s's RT60 %.1f s reverb at volume "
+							 "%.2f is REACHABLE from the moment the night starts"),
+						Start.Actor, Start.X, Start.Y, Start.Z,
+						Box.MinX, Box.MaxX, Box.MinY, Box.MaxY, Box.MinZ, Box.MaxZ,
+						Box.Effect, Box.Rt60Seconds, Box.Volume),
+					bInside);
+			}
+			else
+			{
+				TestFalse(FString::Printf(
+						TEXT("%s at (%.0f, %.0f, %.0f) is OUTSIDE %s [z %.0f..%.0f] - and that is the "
+							 "LEVEL'S DESIGN, not a defect: the shaft's %.1f s tail at volume %.2f is "
+							 "meant to be earned by climbing, and a start already inside it would hand "
+							 "the tower's best acoustic moment to a player who never left the ground "
+							 "floor"),
+						Start.Actor, Start.X, Start.Y, Start.Z, Box.Zone,
+						Box.MinZ, Box.MaxZ, Box.Rt60Seconds, Box.Volume),
+					bInside);
+			}
+		}
+	}
+
+	// -----------------------------------------------------------------------
+	// THE ORPHANHOOD, MADE FALSIFIABLE. The old body stated in prose that the
+	// four USoundAttenuation assets had no consumer and asserted nothing. This
+	// asserts the half that CAN be measured headless, which is that the assets
+	// are ON DISK and that NO LEVEL REFERENCES ANY OF THEM.
+	//
+	// The positive control is what makes the zero mean something: the same scan
+	// must find each asset's own name inside the asset's own file. Measured
+	// 2026-10-04, all four contain their own name and all four maps contain 0
+	// occurrences of the "ATT_GN_" prefix and 0 of "SoundAttenuation".
+	// -----------------------------------------------------------------------
+	static const TCHAR* const GNAttenuationAssets[] =
+	{
+		TEXT("ATT_GN_Park_Open"),
+		TEXT("ATT_GN_Factory_Open"),
+		TEXT("ATT_GN_Tower_Close"),
+		TEXT("ATT_GN_Home_Close"),
+	};
+
+	int32 AssetsOnDisk = 0;
+	for (const TCHAR* Asset : GNAttenuationAssets)
+	{
+		TArray<uint8> AssetBytes;
+		const FString AssetPath = ProjectPath(
+			*FString::Printf(TEXT("Content/Audio/Attenuation/%s.uasset"), Asset));
+
+		if (!FFileHelper::LoadFileToArray(AssetBytes, *AssetPath) || AssetBytes.Num() == 0)
+		{
+			AddError(FString::Printf(
+				TEXT("%s.uasset is unreadable at %s - so this test cannot conclude it is ORPHANED, "
+					 "only that it could not be found"),
+				Asset, *AssetPath));
+			continue;
+		}
+
+		// CONTROL, POSITIVE. The asset must contain its own name. If this is
+		// false the scan is broken and the zero below is a broken instrument
+		// rather than a measurement.
+		TestTrue(FString::Printf(
+				TEXT("CONTROL, POSITIVE: %s.uasset (%d B) contains its own name, so the byte scan "
+					 "fires on these files and a zero against the maps is a real zero"),
+				Asset, AssetBytes.Num()),
+			BufferContainsAscii(AssetBytes, Asset));
+
+		TestFalse(FString::Printf(
+				TEXT("CONTROL, NEGATIVE: the junk token is absent from %s.uasset, so the positive "
+					 "control does not rest on one lucky string"),
+				Asset),
+			BufferContainsAscii(AssetBytes, "ZZZ_absent_control"));
+
+		++AssetsOnDisk;
+	}
+
+	TestEqual(TEXT("all four per-space USoundAttenuation assets exist on disk - so the gap below is "
+				  "CONSUMPTION and not authoring, which is the distinction the four numbers in this "
+				  "file keep making"),
+		AssetsOnDisk, static_cast<int32>(UE_ARRAY_COUNT(GNAttenuationAssets)));
+
+	// The zero. Every level, because the orphanhood claim as written is
+	// project-wide and a tower-only scan could not support it.
+	struct FLevelRow
+	{
+		const TCHAR* Level;
+		const TCHAR* OwnReverbAsset;
+	};
+
+	static const FLevelRow GNLevelRows[] =
+	{
+		{ TEXT("L_ParkNight"),    TEXT("RE_GN_Park_Outdoor") },
+		{ TEXT("L_FactoryNight"), TEXT("RE_GN_Factory_Hall") },
+		{ TEXT("L_TowerNight"),   TEXT("RE_GN_Tower_Hall") },
+		{ TEXT("L_HomeDawn"),     TEXT("RE_GN_Home_Room") },
+	};
+
+	int32 LevelsRead = 0;
+	for (const FLevelRow& Row : GNLevelRows)
+	{
+		TArray<uint8> MapBytes;
+		const FString MapPath = ProjectPath(
+			*FString::Printf(TEXT("Content/GrandpaNight/Maps/%s.umap"), Row.Level));
+
+		if (!FFileHelper::LoadFileToArray(MapBytes, *MapPath) || MapBytes.Num() == 0)
+		{
+			AddError(FString::Printf(
+				TEXT("%s.umap is unreadable at %s - so this test cannot conclude it references no "
+					 "attenuation asset, only that it could not be read"),
+				Row.Level, *MapPath));
+			continue;
+		}
+		++LevelsRead;
+
+		// CONTROL, POSITIVE. The package must carry its OWN reverb asset name, so
+		// the scan demonstrably reaches this level's name table. Without it, the
+		// 'ATT_GN_' zero below would be consistent with a scan that reads nothing.
+		TestTrue(FString::Printf(
+				TEXT("CONTROL, POSITIVE: %s carries its own reverb asset %s, so the byte scan reaches "
+					 "this package's name table and the zero below is a measurement"),
+				Row.Level, Row.OwnReverbAsset),
+			BufferContainsAscii(MapBytes, Row.OwnReverbAsset));
+
+		TestFalse(FString::Printf(
+				TEXT("%s references NO per-space attenuation asset - the string 'ATT_GN_' is absent "
+					 "from its %d bytes, so every sound played in this level falls back to the "
+					 "engine's default attenuation"),
+				Row.Level, MapBytes.Num()),
+			BufferContainsAscii(MapBytes, "ATT_GN_"));
+
+		TestFalse(FString::Printf(
+				TEXT("%s does not name the SoundAttenuation class at all, which is the same fact a "
+					 "second way: nothing in the level is a USoundAttenuation instance"),
+				Row.Level),
+			BufferContainsAscii(MapBytes, "SoundAttenuation"));
+	}
+
+	TestEqual(TEXT("all four maps were read, so 'no level references these assets' covers the whole "
+				  "project rather than the three that happened to open"),
+		LevelsRead, static_cast<int32>(UE_ARRAY_COUNT(GNLevelRows)));
+
+	AddInfo(TEXT(
+		"THE TICKET THAT REMAINS, unchanged by anything above, and stated here so the skip's "
+		"finding does not die with the skip: the four USoundAttenuation assets are authored and "
+		"referenced by nothing. GNAudioDirector.cpp:1820 default-constructs "
+		"FSoundAttenuationSettings and :1937 calls Component.AdjustAttenuation(Settings), so no "
+		"asset is ever loaded - and the 'no consumer exists for them yet' sentence is at "
+		":1810-1813, NOT at the :1726 / :1747-1755 this test used to cite, both of which were "
+		"checked in this session and name unrelated comments. Closing it needs a consumer (a "
+		"per-space sound asset, or an audio component in the level) and therefore a .umap edit: "
+		"NEEDS-PHASE-B item A4 in Research/gameplay_tower_2026-09-30.md."));
+
+	AddInfo(TEXT(
+		"WHAT THIS TEST STILL CANNOT SEE, stated rather than left to be found. (1) The zone "
+		"BOUNDS are transcribed from a 29.09 ledger and L_TowerNight.umap was resaved 02.10 17:19, "
+		"so a brush resize is invisible here - FGNHomeReverbReachabilityTest in "
+		"GameplayHomeTests.cpp carries the sibling transcription for Home, with the same "
+		"disclosure. (2) Whether the player's listener "
+		"ACTUALLY enters a zone during a night is UNVERIFIED; the strongest available instrument "
+		"is the LogAudio line AudioEffect.cpp:406-409 prints on every reverb change, which names "
+		"the asset, the volume and the fade. (3) This is a containment test, not a capture: it "
+		"proves the reverb is REACHABLE, never that anyone has heard it."));
 
 	return true;
 }
