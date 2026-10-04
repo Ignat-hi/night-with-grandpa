@@ -18,6 +18,11 @@
 #include "HAL/FileManager.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/FileHelper.h"
+// UE_REAL_TO_FLOAT, used in ApplySpatialAttenuation to mirror the engine's own
+// FSoundAttenuationSettings constructor formula (SoundAttenuation.cpp:75-76)
+// verbatim. It happens to be reachable transitively via SoundAttenuation.h today;
+// naming it means the reverb ramp does not silently change type if that stops.
+#include "Misc/LargeWorldCoordinates.h"
 #include "Misc/Paths.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundWaveProcedural.h"
@@ -1845,6 +1850,90 @@ void UGNAudioDirector::ApplySpatialAttenuation(UAudioComponent& Component, float
 		Settings.FalloffDistance = FalloffCm;
 	}
 
+	// THE REVERB RAMP, and its POSITION in this function - after the shape is
+	// known, above AdjustAttenuation - is the entire content of this fix. Read it
+	// against the engine's own constructor:
+	//
+	//   SoundAttenuation.cpp:73-77, in FSoundAttenuationSettings::FSoundAttenuationSettings
+	//       , ReverbWetLevelMin(0.3f)
+	//       , ReverbWetLevelMax(0.95f)
+	//       , ReverbDistanceMin(UE_REAL_TO_FLOAT(AttenuationShapeExtents.X))
+	//       , ReverbDistanceMax(UE_REAL_TO_FLOAT(AttenuationShapeExtents.X) + FalloffDistance)
+	//
+	// At the `FSoundAttenuationSettings Settings;` line above, the struct is
+	// default-constructed, so AttenuationShapeExtents is still ZeroVector at the
+	// moment those two ctor lines run and BOTH distances capture 0.0f. Nothing
+	// refreshed them once the `else` branch assigned the extent and
+	// FalloffDistance, and ReverbSendMethod defaults to Linear
+	// (SoundAttenuation.cpp:35) - so the Manual branch that ManualReverbSendLevel
+	// (0.0f) at :77 would otherwise have taken is NOT the branch that is taken.
+	// The Linear ramp degenerated (SoundWave.cpp:3909-3915):
+	//
+	//     Denom     = Max(0 - 0, 1)             = 1
+	//     Alpha     = Clamp(Distance / 1, 0, 1) = 1     for any Distance >= 1 cm
+	//     SendLevel = Lerp(0.3, 0.95, 1.0)      = 0.95
+	//
+	// Every spatialised source in the project sent at MAXIMUM wetness at EVERY
+	// distance, permanently. Too wet and completely flat - never absent - which is
+	// exactly why it presented as "the reverb sounds wrong" rather than "there is no
+	// reverb", and why nobody described 0.95-everywhere as silence.
+	//
+	// DERIVED, NEVER LITERAL, and that is the substance rather than a style note.
+	// Both distances are computed from the two fields set by the branches above,
+	// using the engine's own formula, so each number has exactly ONE owner and
+	// AttenuationShapeExtents stays the single source of truth. A literal pair here
+	// would be the BatteryLowFraction shape of defect - one number, two owners, one
+	// of them a comment - and it would silently disagree with the shape the first
+	// time a distance tier changed.
+	//
+	// Meaning, per SoundAttenuation.h:363-377: at ReverbDistanceMin the source
+	// sends ReverbWetLevelMin (0.3 - dry, right on top of the listener) and at
+	// ReverbDistanceMax it sends ReverbWetLevelMax (0.95 - wet, across the room).
+	// That is the curve the Min/Max pair exists for. The inner radius is the sphere
+	// radius, AttenuationShapeExtents.X; the outer is that plus FalloffDistance.
+	//
+	// The SAME trap is armed one line below it in the engine, at
+	// SoundAttenuation.cpp:80-81, for PriorityAttenuationDistanceMin/Max, read from
+	// the same two fields. It is inert today because bEnablePriorityAttenuation
+	// defaults false (:24) and nothing here sets it - deliberately NOT set here
+	// either, because writing a distance pair that is never read is exactly the
+	// dead code this project does not ship. Whoever enables it must refresh those
+	// two at this same point, with the same formula and the names swapped.
+	const float ReverbInnerCm = UE_REAL_TO_FLOAT(Settings.AttenuationShapeExtents.X);
+	Settings.ReverbDistanceMin = ReverbInnerCm;
+	Settings.ReverbDistanceMax = ReverbInnerCm + Settings.FalloffDistance;
+
+	// WHY THE DRY BRANCH STILL EVALUATES TO 0/0 HERE, AND WHY THAT IS NOT A SECOND
+	// INSTANCE OF THIS BUG. Do not "fix" it with a special case.
+	//
+	// A dry play never reaches this struct at all:
+	//   StartClipOnVoice, `Component.bAllowSpatialization = !bDry2D;`   (false when dry)
+	//   AudioComponent.cpp:488 and :752  AttenuationSettingsToApply = bAllowSpatialization ? ... : nullptr
+	//   AudioComponent.cpp:826          NewActiveSound.bHasAttenuationSettings = (AttenuationSettingsToApply != nullptr)
+	//   ActiveSound.cpp:1182-1198       bHasAttenuationSettings is FALSE, so the ENGINE
+	//                                     takes its own else branch:
+	//                                       ParseParams.ReverbSendMethod = Manual;
+	//                                       ManualReverbSendLevel = SoundClass->Properties.Default2DReverbSendAmount
+	//                                                           or AudioDevice->GetDefaultReverbSendLevel();
+	//                                     and both of those default to 0.0f (SoundClass.cpp:34,
+	//                                     AudioDevice.cpp:352), so SoundWave.cpp:3904 yields
+	//                                     ReverbSendLevel = 0.
+	//
+	// The six beds therefore send NOTHING to master reverb, which is precisely the
+	// intent the "per-space asset has no representation for this play is dry"
+	// paragraph above already promised, and which the neutral block already
+	// delivers "rather than merely inert" (see the StartClipOnVoice comment on why
+	// attenuation is re-applied on every play). bEnableReverbSend is read at
+	// exactly one place, ActiveSound.cpp:2055, inside UpdateAttenuation - which
+	// this path never calls - so setting it false in the dry block would be dead
+	// code wearing the costume of a fix. Measured on this build, not assumed.
+	//
+	// Two consequences worth keeping. (1) The beds are already dry, so this fix
+	// changes nothing for them and everything for the 49 props and the 44 voice
+	// lines, which is where the 0.95 was actually audible. (2) Because
+	// AudioComponent.cpp:488 discards the struct whenever bAllowSpatialization is
+	// false, the WET branch's ramp has to be right on its own merits: for a dry
+	// play it is thrown away, and for a spatialised play it IS the entire send.
 	Component.AdjustAttenuation(Settings);
 }
 
