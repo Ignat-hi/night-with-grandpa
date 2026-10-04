@@ -147,6 +147,109 @@
 // CHARGE VALUE falling, not by a band crossing, and the driver prints the
 // predicted band time on every beat so the receipt says why the band line is
 // absent rather than leaving a reader to guess.
+//
+// ===========================================================================
+// ⛔ THE PAWN MUST NOT LEAVE THE WORLD - MEASURED 2026-10-04
+// ===========================================================================
+//
+// Until this section existed, the driver shoved the pawn along its own forward
+// vector with NO bound of any kind, and the pawn walked off the edge of the
+// park and fell 4.3 km below the world for the remaining 280 s of a 360 s night.
+// That contaminates THREE receipts at once - the two chase beats, the tower
+// ladder CHASE_2 win, and every movement or perception claim derived from a
+// night run - because all three were resolved against a player who was no
+// longer in the game.
+//
+// THE EVIDENCE, from a command run in the session that wrote this section.
+// Four samples of the player's own transform in one night, all from
+// `_staging/pie_L_ParkNight_223254.log`, a 3 529-line file:
+//
+//   :3425  chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=60.0s
+//          player=(-4090,4400,101)
+//   :3455  chase end   beat=CHASE_1_YardSprint outcome=LosesHim elapsed=12.58s
+//          player=(-8282,4400,-14142)
+//   :3481  chase start beat=CHASE_2_TowerClimb trigger=clock-3.00h elapsed=180.0s
+//          player=(-27251,4400,-427516)
+//   :3490  chase end   beat=CHASE_2_TowerClimb outcome=LosesHim elapsed=2.01s
+//          player=(-27251,4400,-435547)
+//
+// THREE THINGS IN THOSE FOUR NUMBERS, AND THE THIRD IS THE MECHANISM:
+//
+//  1. Y IS CONSTANT AT 4400. Not approximately - exactly, across 15.9 m of X and
+//     435 km of Z. A pawn driven by a navmesh, a `MoveTo`, or anything that
+//     consults the world turns. This one drove in a straight line because the
+//     driver fed it `GetActorForwardVector()`, which is pinned to the spawn yaw.
+//  2. `-427516` cm is 4.3 km. That is not a fall onto the park's far side; it is
+//     an unbounded descent with no landing, which is why `Landed()` never ran and
+//     `FallDeathHeight` never fired - see item 3 of the trap list below.
+//  3. X IS MONOTONIC DECREASING AND THE ARITHMETIC MATCHES `MaxWalkSpeed`. The
+//     two pre-chase walk holds are 8 s crouched and 3 s upright, against
+//     `MaxWalkSpeedCrouched` 110 (GNCharacter.cpp:69) and `WalkSpeed` 240
+//     (GNCharacter.h:715): 8*110 + 3*240 = **1600 cm**, and the log shows
+//     -2500 -> -4090 = **1590 cm**. Then the 16 s sprint hold against
+//     `SprintSpeed` 400 (GNCharacter.h:727) plus a walk, with stamina cutting in
+//     and out at :3446 and :3451, covers -4090 -> -8282 = **4192 cm** over
+//     12.58 s = 333 cm/s average. Both agree to under 1%.
+//     **The pawn was not teleported, not moved by a path, and not shoved off by
+//     physics. It walked, at exactly the speed the movement component gives it,
+//     in exactly the direction the driver told it to, until the ground ran out.**
+//     So the mechanism is `AddMovementInput` with no containment - NOT a naive
+//     `SetActorLocation`, NOT a `MoveTo` following an off-mesh path, and NOT a
+//     target point outside the nav bounds. The driver contains none of those
+//     three, and a reader hunting for them will find nothing.
+//
+// THE TRAP THAT MADE IT INVISIBLE FOR A WEEK: `FallDeathHeight` 150
+// (GNCharacter.h:1092) is checked in `Landed()` (GNCharacter.cpp:792-797), which
+// runs on LANDING. A pawn that leaves the world never lands, so the product's own
+// fall-death safety net never fires, the pawn never dies, and the night resolves
+// `OnNightSurvived` - logged once in this very file at `night survived` - with a
+// player 4.3 km underground. **A survival receipt is not evidence that a player
+// was present.** (The same trap retired the old park `OnNightSurvived` receipt;
+// see AGENTS.md §4, `L_ParkNight` pawn.)
+//
+// The same signature is in two other runs on disk, so this is not one map:
+//   `_staging/pie_L_ParkNight_195118.log:3436` `player=(-28282,4400,-445819)`
+//   `_staging/pie_L_TowerNight_205717.log:3445` `player=(16388,554,-429330)`
+// and the first one to be fixed is NOT evidence that the second is.
+//
+// ---------------------------------------------------------------------------
+// THE TWO HALVES OF THE FIX, AND WHY THERE ARE TWO
+// ---------------------------------------------------------------------------
+//
+// PREVENTION - `ProbeFloorAhead`. Before `ReapplyActiveHolds` adds movement
+// input, look for a floor `FloorProbeAheadCm` ahead of the pawn and add the input
+// only if there is one. The pawn decelerates at the rim and stops, instead of
+// being launched off it. This is the ROOT, because it removes the unbounded push
+// rather than repairing its consequence.
+//
+// INVARIANT - `EnforceFloorGuard`. Every advance and every beat re-checks the
+// pawn's Z against a latched floor datum and, if the pawn is below it, logs the
+// full transform plus the verb, zeroes the velocity and puts the pawn back. This
+// is what makes the defect IMPOSSIBLE rather than unlikely, and it is
+// deliberately NOT implemented as a trace: the floor probe is a heuristic that
+// can be wrong at a navmesh seam or a doorway, and an invariant implemented as a
+// heuristic is not an invariant. The guard is pure Z arithmetic against a datum
+// latched from the pawn's own grounded position, so it holds in a world with no
+// geometry at all - which is exactly the world a headless test fixture is, and
+// exactly why it is the half a test can assert on.
+//
+// THE ONE DELIBERATE COMPROMISE, stated so a reviewer can reject it: the probe
+// only takes effect once it has measured a floor UNDER THE PAWN at least once
+// (`bFloorProbeArmed`). In a world containing no geometry the probe can never
+// arm, and the driver then adds movement input exactly as it always did. That is
+// not a silent pass - the guard, which is the half that makes the defect
+// impossible, is armed unconditionally and is the part under test - but it IS a
+// real limitation and it is logged (`floor probe never armed`) rather than left
+// for a reader to infer from a missing line. The alternative, refusing to move
+// on absence of evidence, is a driver that cannot run anywhere, including a real
+// level before its first frame.
+//
+// WHY A TRIP SUPPRESSES MOVEMENT RATHER THAN ONLY REPOSITIONING: once the guard
+// has had to rescue the pawn, the night's movement and perception evidence is
+// already void - the pawn is no longer where a receipt says it is. Continuing to
+// shove input after that manufactures more contaminated evidence and buries the
+// one Error line that matters under thousands of repeats, so movement is
+// suppressed, said so once, and the rest of the script runs.
 
 #pragma once
 
@@ -503,9 +606,132 @@ public:
 
 	/** Total re-applications across every hold. The number that catches a
 	 *  one-shot `AddMovementInput`: a hold that ran many seconds and reports 1
-	 *  never actually held. */
+	 *  never actually held.
+	 *
+	 *  ⛔ A run that tripped the floor guard reports a count SHORTER than its hold
+	 *  windows, because a suppressed tick is not a re-application. That shortfall
+	 *  is the honest receipt - do not "fix" it by counting suppressed ticks. */
 	UFUNCTION(BlueprintPure, Category = "Grandpa|VerbDriver")
 	int32 GetMovementHoldTicks() const { return MovementHoldTicks; }
+
+	// ---------------------------------------------------------------------
+	// Containment. See the header's THE PAWN MUST NOT LEAVE THE WORLD section
+	// for the measurement these four numbers are the receipt for.
+	// ---------------------------------------------------------------------
+
+	/**
+	 * The floor datum: an ABSOLUTE Z, latched once and then FROZEN.
+	 *
+	 * Frozen is the safety property, and it was arrived at by being wrong first. An
+	 * earlier version re-followed the pawn's Z on every grounded sample, and a pawn
+	 * that is off the world but NOT in `MOVE_Falling` - because it was PLACED there
+	 * by a bad spawn, a level script or a physics shove rather than having walked
+	 * off an edge - dragged the datum down with it, so the guard measured the fall
+	 * against itself and stayed silent. A datum that follows the pawn cannot catch
+	 * the pawn. This one behaves like `AWorldSettings::KillZ`: measured once,
+	 * compared forever.
+	 *
+	 * Read before the first advance it is 0.0f with `HasFloorDatum()` false, which
+	 * is a real "not measured" and NOT a floor at z=0 - `L_HomeDawn` genuinely has
+	 * one, which is why `HasFloorDatum()` exists at all.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|VerbDriver")
+	float GetFloorZ() const { return FloorZ; }
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|VerbDriver")
+	bool HasFloorDatum() const { return bHaveFloorZ; }
+
+	/**
+	 * CONFIGURE the datum instead of letting it be latched.
+	 *
+	 * This is the "configured floor Z" the containment contract is written
+	 * against, and it is what a level whose geometry drops more than
+	 * `GetFloorMarginCm()` in one continuous stretch must call - the frozen datum
+	 * will not follow it down. It also survives `ResetRun`, because an explicit
+	 * configuration that a re-arm silently discarded would be a configuration
+	 * that could be lost by pressing the wrong button.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|VerbDriver")
+	void SetFloorZ(float InFloorZ)
+	{
+		FloorZ = InFloorZ;
+		bHaveFloorZ = true;
+		bFloorZConfigured = true;
+	}
+
+	UFUNCTION(BlueprintPure, Category = "Grandpa|VerbDriver")
+	bool IsFloorZConfigured() const { return bFloorZConfigured; }
+
+	/** How far below `GetFloorZ()` the pawn may get before it is restored.
+	 *
+	 *  ⛔ 150.0f IS A DEPLOYED VALUE AND NOT A MIRROR OF `FallDeathHeight`, and the
+	 *  distinction is the whole reason this paragraph exists.
+	 *
+	 *  The tempting claim is "the margin IS `FallDeathHeight`". It cannot be, and the
+	 *  project's own rule forbids it - the one written on `GetBatteryChargeSeconds`
+	 *  below: a number with two owners, one of them a comment, cannot fail when the
+	 *  designer moves the real one. And the real one is UNREACHABLE from here:
+	 *  `FallDeathHeight` is `private` in `AGNCharacter` (GNCharacter.h:851 opens
+	 *  `private`, :1092 declares the field) and there is NO public getter for it -
+	 *  measured this session, zero `Fall` members in the whole `public` section. So
+	 *  no test can read it and an equality assertion against it cannot be written at
+	 *  all. (The same is true of `WalkSpeed` and `SprintSpeed`, which are
+	 *  `protected` at :715 and :727 - citable, not callable.)
+	 *
+	 *  What is true, and is the actual rationale: `Landed()` calls
+	 *  `TriggerDeath()` when a drop exceeds `FallDeathHeight` 150
+	 *  (GNCharacter.cpp:792-797), so 150 cm is the depth past which the product
+	 *  stops caring whether the night is still recoverable. The margin sits there
+	 *  so containment fires no LATER than that. If a designer moves
+	 *  `FallDeathHeight`, the guard keeps working and this rationale weakens - it
+	 *  does not silently become wrong, because `floor_margin=` is printed on the
+	 *  datum line AND on the polled FINISHED line, so the value actually in force is
+	 *  on the record of every night that used it.
+	 *
+	 *  A level that needs a different tolerance does it the honest way: `SetFloorZ`
+	 *  for a level whose floor genuinely sits elsewhere. There is deliberately NO
+	 *  setter for the margin itself - nothing in the module or the suite moves it,
+	 *  and a public setter with no caller is dead surface that reads as a supported
+	 *  knob. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|VerbDriver")
+	float GetFloorMarginCm() const { return FloorMarginCm; }
+
+	/**
+	 * Times the guard found the pawn below the floor and put it back. MUST be 0 in
+	 * any receipt quoted as movement or perception evidence.
+	 *
+	 * A DEFECT COUNTER, NOT A RECEIPT, and `ResetRun` deliberately does not clear
+	 * it: "did this ever happen" is the question a reader of a saved log asks
+	 * across a whole editor session, and a counter that resets is a counter that
+	 * can be made to read zero.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|VerbDriver")
+	int32 GetFloorGuardTripCount() const { return FloorGuardTrips; }
+
+	/** Times the ahead-probe refused to add movement input because there was no
+	 *  floor in front of the pawn. The prevention half's own receipt. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|VerbDriver")
+	int32 GetFloorProbeBlockCount() const { return FloorProbeBlocks; }
+
+	/** True once a floor has been measured under the pawn. False in a world with
+	 *  no geometry - see the compromise paragraph in the header. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|VerbDriver")
+	bool IsFloorProbeArmed() const { return bFloorProbeArmed; }
+
+	/** True once a trip has switched the movement channel off for the rest of the
+	 *  run. The flag a harness reads to decide the night's movement evidence is
+	 *  void. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|VerbDriver")
+	bool IsMovementSuppressed() const { return bMovementSuppressed; }
+
+	/** The last trip, verbatim, or an empty string if there has never been one.
+	 *  Plain C++ for the reason given on `GetScript()`: nothing to gain from a
+	 *  UFUNCTION on a getter a test and a harness both read from C++. */
+	const FString& GetFloorGuardTripLine() const { return LastFloorGuardTrip; }
+
+	/** Where the guard puts the pawn back to. Zero until the datum is latched. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|VerbDriver")
+	FVector GetLastSafePawnLocation() const { return LastSafeLocation; }
 
 	UFUNCTION(BlueprintPure, Category = "Grandpa|VerbDriver")
 	bool HasFinished() const { return bFinished; }
@@ -596,6 +822,53 @@ private:
 	 *  pawn is the AGENTS.md §3 trap-7 shape. */
 	AGNCharacter* ResolvePawn();
 
+	/**
+	 * THE INVARIANT. Latch or refresh the floor datum from the pawn's own grounded
+	 * position, and if the pawn is below the datum by more than `FloorMarginCm`,
+	 * log the full transform with the verb that caused it, suppress movement and
+	 * put the pawn back.
+	 *
+	 * Called from THREE places and all three are load-bearing:
+	 *   * `AdvanceScriptTo` on entry, for a pawn that was ALREADY falling when the
+	 *     night began - the guard that only ran after a verb would never see it;
+	 *   * `BeginBeat`, immediately after that beat's verbs, so a fall is
+	 *     attributed to the beat that caused it rather than to whatever fired
+	 *     last before the next advance;
+	 *   * `AdvanceScriptTo` on exit, after `ReapplyActiveHolds`, for a fall caused
+	 *     by this tick's own movement input.
+	 *
+	 * Returns true if it tripped. `Phase` is a token naming the call site and is
+	 * printed, so the log distinguishes "arrived already falling" from "left the
+	 * world on tick N".
+	 */
+	bool EnforceFloorGuard(AGNCharacter& Pawn, const TCHAR* Phase);
+
+	/**
+	 * THE PREVENTION. Is there a floor `FloorProbeAheadCm` in front of the pawn?
+	 *
+	 * A DOWNWARD LINE TRACE, not a capsule sweep and not a navmesh projection, and
+	 * the choice is worth its reasons. A navmesh projection is what the threat uses
+	 * (`ProjectPointToNavigation` in GNThreat.cpp) and it is the wrong instrument
+	 * here for a measured reason: over a void it reports a refusal rather than a
+	 * floor, which in this project produced three `nav snap refused
+	 * reason=no-polygon-in-slab desired_z=-3684.5` warnings
+	 * (`_staging/pie_L_ParkNight_223254.log:3449-3450, :3457`) that are the
+	 * SYMPTOM of the fall rather than a way to prevent it. A sweep would test
+	 * whether the capsule FITS, which is a stricter question than the one being
+	 * asked and would block the pawn at kerbs the level intends to be walkable.
+	 *
+	 * `ECC_Visibility` because that is the channel gameplay traces conventionally
+	 * use and the one these level meshes block by default. `UNVERIFIED` that every
+	 * mesh in all four levels blocks it - this has never been measured, and if a
+	 * mesh turns out to ignore Visibility the probe simply never arms, which the
+	 * guard does not depend on and the `floor probe never armed` line reports.
+	 */
+	bool ProbeFloorAhead(const AGNCharacter& Pawn) const;
+
+	/** Downward trace from `At`, over the `FloorProbeUpCm` /
+	 *  `FloorProbeDownCm` band. Fills `OutFloorZ` and returns true on a hit. */
+	bool TraceFloorBelow(const UWorld& World, const FVector& At, float& OutFloorZ) const;
+
 	/** Log the one terminal line. */
 	void EmitFinishedLine();
 
@@ -642,6 +915,89 @@ private:
 	int32 MovementHoldTicks = 0;
 	UPROPERTY()
 	bool bFinished = false;
+
+	// ---- containment state. The header's THE PAWN MUST NOT LEAVE THE WORLD
+	// ---- section is the argument for every field in this block.
+
+	/** Pawn ORIGIN Z. Latched once by `EnforceFloorGuard` or set by `SetFloorZ`, and
+	 *  FROZEN after that - see `GetFloorZ()` for why following would be the bug. */
+	UPROPERTY()
+	float FloorZ = 0.0f;
+
+	/** Separate from `FloorZ` BECAUSE A REAL FLOOR CAN BE AT Z 0 - `L_HomeDawn`
+	 *  measures on-mesh at z=0.0 - so 0.0f cannot double as "not measured". */
+	UPROPERTY()
+	bool bHaveFloorZ = false;
+
+	/** Set by `SetFloorZ`, and the reason `ResetRun` leaves the datum alone: a
+	 *  configuration a re-arm could silently discard is a configuration that can be
+	 *  lost by pressing the wrong button. */
+	UPROPERTY()
+	bool bFloorZConfigured = false;
+
+	/** Depth below `FloorZ` the pawn may reach. 150, a deployed value with a
+	 *  stated rationale rather than a mirror of a private tunable; see
+	 *  `GetFloorMarginCm()` for why the distinction is load-bearing. */
+	UPROPERTY()
+	float FloorMarginCm = 150.0f;
+
+	/** How far ahead of the pawn the probe looks. 200 cm against a capsule radius
+	 *  of 34 (`GNCharacter.cpp:43 InitCapsuleSize(34.0f, 82.0f)`), so the probe
+	 *  reaches 166 cm - nearly five capsule radii - past the leading edge, which is
+	 *  more than the pawn covers while braking from `SprintSpeed` 400
+	 *  (`GNCharacter.h:727`). A property, not a constant, because that ratio is
+	 *  the thing to retune if either number moves. */
+	UPROPERTY()
+	float FloorProbeAheadCm = 200.0f;
+
+	/** The band the downward traces search. Up 200 so a probe point in a kerb or a
+	 *  puddle still finds the surface below it; down 400 so a pawn standing on a
+	 *  floor is not read as being over a void. */
+	UPROPERTY()
+	float FloorProbeUpCm = 200.0f;
+
+	UPROPERTY()
+	float FloorProbeDownCm = 400.0f;
+
+	/** True once a floor has been measured UNDER the pawn. Gates the probe only;
+	 *  the guard does not read it. */
+	UPROPERTY()
+	bool bFloorProbeArmed = false;
+
+	/** Latched so the "probe never armed" line is printed once, not every tick. */
+	UPROPERTY()
+	bool bLoggedProbeUnarmed = false;
+
+	UPROPERTY()
+	int32 FloorGuardTrips = 0;
+
+	UPROPERTY()
+	int32 FloorProbeBlocks = 0;
+
+	UPROPERTY()
+	bool bMovementSuppressed = false;
+
+	UPROPERTY()
+	FString LastFloorGuardTrip;
+
+	/** The grounded transform the guard restores the pawn to: where the driver first
+	 *  found it, X and Y included. A FULL transform and not a Z, because a rescue
+	 *  that only fixed the height would drop the pawn at a different X and Y and
+	 *  call that a containment fix. Frozen with the datum, for the same reason. */
+	UPROPERTY()
+	FVector LastSafeLocation = FVector::ZeroVector;
+
+	/** Attribution for the trip line: the last beat the driver recorded, which is
+	 *  the only verb the driver can blame. `EGNVerbDriverVerb::None` until the
+	 *  first onset. */
+	UPROPERTY()
+	EGNVerbDriverVerb LastAppliedVerb = EGNVerbDriverVerb::None;
+
+	UPROPERTY()
+	int32 LastAppliedBeatIndex = INDEX_NONE;
+
+	UPROPERTY()
+	FName LastAppliedLabel;
 
 	/** Latched once the driver has logged that it is waiting for an unpaused
 	 *  world, so the refusal is printed once rather than 60 times a second. */

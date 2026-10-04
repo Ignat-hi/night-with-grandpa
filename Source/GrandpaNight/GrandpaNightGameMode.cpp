@@ -19,6 +19,13 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
+// For AWorldSettings::KillZ, which the dawn gate reads as the world's own kill
+// plane. KillZ is a verified public `float` UPROPERTY on AWorldSettings —
+// "any actor falling below this level gets destroyed" (Epic 5.8 API docs,
+// /Engine/Source/Runtime/Engine/Classes/GameFramework/WorldSettings.h) — but see
+// the kill-plane comment at EvaluateDawnGate below for why reading it ALONE
+// would not catch the defect this gate exists to fix.
+#include "GameFramework/WorldSettings.h"
 
 // The project's own log category, declared at GNAudioDirector.h:75. Every line
 // below is prefixed [GNLog] so one grep over Saved/Logs recovers the whole
@@ -974,14 +981,28 @@ void AGrandpaNightGameMode::Tick(float DeltaSeconds)
 
 	if (CurrentGameHour >= 6.0f)
 	{
-		// Exactly one win, however the frames land. Two independent reasons, and
-		// the second is the load-bearing one:
+		// Exactly ONE RESULT, however the frames land. Two independent reasons,
+		// and the second is the load-bearing one:
 		//   * CurrentGameHour is monotone and only ever grows, so the first frame
 		//     past 6.0 is the only frame that satisfies the test;
 		//   * ResolveWin latches bNightOver, and Tick returns on bNightOver from
 		//     the next frame on. Even a caller that reached ResolveWin by hand,
 		//     or a hitch that lands three game-hours in one frame, cannot produce
 		//     a second transition.
+		//
+		// ⛔ "WIN" WAS WRONG HERE UNTIL 2026-10-04, AND THAT IS THE POINT OF THE
+		// LAST COMMENT. Reaching 6:00 no longer GUARANTEES a win: it guarantees a
+		// result. ResolveWin now runs the dawn gate (EvaluateDawnGate, above it in
+		// this file) and a night with no live player inside the world resolves as
+		// a LOSS carrying trigger=dawn_gate_<reason>. The measured reason this was
+		// written: a 360 s PIE night on L_ParkNight printed `state=Win
+		// event=OnNightSurvived` with the player pawn at z = -427516, 4.3 km below
+		// the world — a night this block used to report as survived no matter what.
+		//
+		// The latch argument above is UNCHANGED by that, and worth stating because
+		// it is the reason the gate cannot re-fire per frame: whichever way the
+		// gate resolves it ends up calling a resolver, and every resolver latches
+		// bNightOver. So exactly one result is still exactly one result.
 		ResolveWin(FName(TEXT("dawn_timer")));
 	}
 }
@@ -1154,6 +1175,183 @@ void AGrandpaNightGameMode::CommitDeath(FName Trigger)
 	ResolveLose(Trigger);
 }
 
+// ===========================================================================
+// THE DAWN GATE — a win has to mean somebody was there to win it.
+//
+// ⛔ THE DEFECT THIS EXISTS TO FIX. Measured 2026-10-04. A full 360 s PIE night
+// on L_ParkNight printed
+//     night survived state=Win night_hours=6.000 elapsed_s=360.006
+//         event=OnNightSurvived
+// while the player pawn sat at z = -427516 — 4.3 km BELOW THE WORLD — and had
+// been there for seconds. The win came off the CLOCK ALONE. Tick's
+//     if (CurrentGameHour >= 6.0f) { ResolveWin(FName(TEXT("dawn_timer"))); }
+// asked nothing whatsoever about the player, so an empty world, a pawn that
+// fell out of the level, and a corpse all satisfied it and all three printed
+// "you survived".
+//
+// The project's own record already knows this trap by name, and records that it
+// has bitten before: AGENTS.md §4 ("`L_ParkNight` pawn") retires a 360 s
+// OnNightSurvived receipt as VOID because the night behind it had no player in
+// it at all. Two nights, the same false claim, a week apart. It was never
+// unguarded by accident — it was unguarded because no line of code ever asked.
+//
+// So the gate lives at ResolveWin and not at the Tick call site, deliberately:
+// the header's own contract (GrandpaNightGameMode.h:446-455) says the dawn timer
+// is the ONLY legal source of a win, which means ResolveWin is the choke point
+// every win must pass. Gating inside Tick would leave a C++ caller of
+// ResolveWin able to buy a win with no survivor, and the whole defect is that
+// this function trusted its caller.
+//
+// ORDERING IS PART OF THE CONTRACT. The gate sits BELOW the two existing
+// guards, and that is why every refusal-ledger count already asserted in
+// GNTerminalStateTests.cpp is unaffected: a second ResolveWin on a night that
+// already has a result is still refused for `night_already_has_a_result`, and a
+// win attempted over a death beat is still refused for
+// `a_death_beat_is_in_progress`. The gate is only ever reached by a night that
+// would otherwise have won.
+// ===========================================================================
+
+/**
+ * The dawn gate's verdict on whether this night was actually survived.
+ *
+ * FILE-SCOPE AND NOT A MEMBER, and the reason is ownership rather than taste:
+ * the gate needs no new public surface, because the only thing that must be
+ * able to ask it is ResolveWin, which is already the single audited entry to a
+ * win. Everything here reads through API that is already public and already
+ * verified — GetPlayerCharacter(), AActor::GetWorld(),
+ * AWorldSettings::KillZ, AGNCharacter::IsDead() — so this predicate adds no
+ * seam for a Blueprint and no test-only door.
+ *
+ * The trigger strings ARE the contract. Each is `dawn_gate_<reason>`, which is
+ * distinct from every other trigger the night writes (`dawn_timer`,
+ * `threat_attack`, `jumpscare_handoff`, `level_objective`), so a harness — or a
+ * person — can tell "lost because nobody was there" apart from "lost because he
+ * caught you" without parsing prose, and a grep for `state=Win` can never be
+ * satisfied by one of these.
+ */
+enum class EGNDawnGate : uint8
+{
+	/** A live player was present at dawn. The only verdict that may become a win. */
+	Survived,
+
+	/** No player pawn was ever latched. An empty world cannot survive anything. */
+	NoPlayerPawn,
+
+	/** No world, or no world settings, so no kill plane can be read at all. */
+	NoWorldContext,
+
+	/** The pawn is present and is dead — `bDead`, set by AGNCharacter::TriggerDeath. */
+	PlayerIsDead,
+
+	/** The pawn is below the kill plane. It has left the level. */
+	PlayerBelowFloor,
+};
+
+static const TCHAR* GNDawnGateTrigger(EGNDawnGate Gate)
+{
+	switch (Gate)
+	{
+	case EGNDawnGate::Survived:         return TEXT("dawn_timer");
+	case EGNDawnGate::NoPlayerPawn:     return TEXT("dawn_gate_no_player");
+	case EGNDawnGate::NoWorldContext:   return TEXT("dawn_gate_no_world");
+	case EGNDawnGate::PlayerIsDead:     return TEXT("dawn_gate_player_dead");
+	case EGNDawnGate::PlayerBelowFloor: return TEXT("dawn_gate_player_below_floor");
+	default:                            return TEXT("dawn_gate_unknown");
+	}
+}
+
+/**
+ * Was there a survivor at dawn?
+ *
+ * Three conditions, all three necessary, and the third is the one the measured
+ * defect turns on.
+ *
+ *  1. A PLAYER PAWN IS LATCHED. `PlayerCharacter` is written exactly once, in
+ *     BeginPlay (:235, via UGameplayStatics::GetPlayerCharacter(this, 0)), so a
+ *     world that never produced a pawn leaves it null for the whole night. This
+ *     condition is what makes "an empty world" unable to report a win, and it is
+ *     the case the project has already been fooled by twice.
+ *
+ *  2. THAT PAWN IS ALIVE. `IsDead()` is GNCharacter.h:169, latched by
+ *     TriggerDeath (:1701). The gate needs this independently of the clock's
+ *     own `bNotifiedDeath` early-out (Tick :919): that early-out only fires when
+ *     something actually CALLED NotifyPlayerDied, so a pawn killed by any path
+ *     that does not notify would otherwise still be a win at dawn. Defence in
+ *     depth against exactly the "silent path" shape that produced the defect.
+ *
+ *  3. THAT PAWN IS STILL IN THE WORLD. And the reasoning here is the part worth
+ *     reading twice, because the obvious implementation is wrong.
+ *
+ *     ⛔ READING `KillZ` ALONE DOES NOT CATCH THE MEASURED CASE. The engine's
+ *     default KillZ is roughly -1048575 cm and the engine's own hard removal is
+ *     around -1050000 (both UNVERIFIED for this project's exact level value —
+ *     there is no KillZ anywhere in Config/, so the authored WorldSettings
+ *     carries whatever the engine gave it). The pawn in the 2026-10-04 receipt
+ *     was at z = -427516, which is FOUR KILOMETRES above that plane. A bare
+ *     `Player.Z < Settings->KillZ` would have returned FALSE, the gate would
+ *     have passed, and the false win would have shipped unchanged — a predicate
+ *     that reads as a fix and is not one.
+ *
+ *     So the plane is composed instead of read, and the composition is stated
+ *     as a MAX: the gate honours a STRICTER authored kill plane when a level
+ *     author sets one, and falls back to this project's own floor when the
+ *     engine default is effectively infinite.
+ *
+ *     The fallback is -10000 cm, and it is defensible from the project's own
+ *     authored data rather than from taste: every one of the four levels has
+ *     its lowest authored geometry at z >= 0 (park floor z = 20, per AGENTS.md
+ *     §2.4; factory, tower ground floor and home all at z = 0), and the
+ *     recorded tower bake band tops out at z = 2210. So -10000 cm is 100 m below
+ *     the lowest floor in the game and cannot clip a legitimate player standing
+ *     on it, while sitting 417 km above the measured -427516.
+ *
+ *     ⛔ AND THE COST IS STATED RATHER THAN HIDDEN, in the same spirit as
+ *     GNVerbDriver's `FloorMarginCm` note: a level that ever authors geometry
+ *     below -10000 cm must raise this constant. Nothing currently does, and the
+ *     alternative — trusting the engine default — is a gate that does not work.
+ */
+static EGNDawnGate EvaluateDawnGate(const AGrandpaNightGameMode& GameMode)
+{
+	const AGNCharacter* const Player = GameMode.GetPlayerCharacter();
+	if (Player == nullptr)
+	{
+		return EGNDawnGate::NoPlayerPawn;
+	}
+
+	if (Player->IsDead())
+	{
+		return EGNDawnGate::PlayerIsDead;
+	}
+
+	const UWorld* const World = GameMode.GetWorld();
+	if (World == nullptr)
+	{
+		return EGNDawnGate::NoWorldContext;
+	}
+
+	const AWorldSettings* const WorldSettings = World->GetWorldSettings();
+	if (WorldSettings == nullptr)
+	{
+		return EGNDawnGate::NoWorldContext;
+	}
+
+	// See condition 3. See also `SetPlayerCharacter` in Tests/GNTestAccessors.h:99
+	// for why a headless world has to latch its own pawn.
+	static constexpr float GNDawnGateFallbackFloorZ = -10000.0f;
+	const float KillPlaneZ = FMath::Max(WorldSettings->KillZ, GNDawnGateFallbackFloorZ);
+
+	// Narrowing cast because `FVector::Z` is a `double` in UE5 and this is a
+	// `float` comparison — the same narrowing GNVerbDriver.cpp:1246 does on its
+	// own floor datum, and for the same reason.
+	const FVector PlayerLocation = Player->GetActorLocation();
+	if (static_cast<float>(PlayerLocation.Z) < KillPlaneZ)
+	{
+		return EGNDawnGate::PlayerBelowFloor;
+	}
+
+	return EGNDawnGate::Survived;
+}
+
 void AGrandpaNightGameMode::ResolveWin(FName Trigger)
 {
 	// THE win/lose latch. Both resolvers test it and neither ever clears it, so
@@ -1171,6 +1369,54 @@ void AGrandpaNightGameMode::ResolveWin(FName Trigger)
 	if (TerminalState == EGNTerminalState::Jumpscare || TerminalState == EGNTerminalState::Death)
 	{
 		LogTerminalRefused(TEXT("ResolveWin"), TEXT("a_death_beat_is_in_progress"));
+		return;
+	}
+
+	// ---- THE DAWN GATE --------------------------------------------------------
+	//
+	// A night is won by a survivor. If there was no survivor, there was no win,
+	// and the night's honest result is a loss.
+	//
+	// WHY A LOSS AND NOT A REFUSAL-AND-HOLD. The alternative — decline to resolve
+	// and leave the night open — is not available, and the reason is mechanical
+	// rather than editorial. Tick's clock is monotone and CurrentGameHour is
+	// already >= 6.0f on this frame, so a night that declined here would
+	// re-evaluate the gate EVERY FRAME for as long as the world lives, which is
+	// ~3600 identical log lines per second at 60 fps. And if it declined
+	// SILENTLY instead, the player would sit in front of a frozen 6:00 screen
+	// with no result and no way out. A loss is the only outcome that ends the
+	// night, matches GDD.md §2 (death is the loss; the result prose is silence
+	// and rain on black), and cannot be mistaken for a win by any consumer.
+	//
+	// It is routed through ResolveLose rather than through a private shortcut so
+	// that there remains exactly ONE path to a recorded result. ResolveLose is
+	// the audited sibling of this function: it takes the same `bNightOver` latch
+	// (so the night cannot end twice), writes the one `state=Lose` line, and
+	// broadcasts OnNightFailed. Nothing here calls FinishNight directly, which
+	// is the same rule gameplay_park_2026-09-30.md §4 P1 states for the
+	// bClockAwardsWin patch.
+	//
+	// TWO LINES, ON PURPOSE, AND THEY DO NOT COLLIDE. LogTerminalRefused first
+	// so the CAUSE is on its own greppable line before the result is recorded,
+	// then the loss. LogTerminalRefused's own contract is that it prints neither
+	// "night survived" nor "night failed", and neither `trigger=` nor `outcome=`
+	// nor `event=` — so the cause line cannot be counted as a result by the
+	// verify_loop.py greps, and the result line cannot be read as carrying the
+	// cause. The single `state=Lose` the night writes carries
+	// `trigger=dawn_gate_<reason>`, which is where the reason becomes part of
+	// the night's permanent record.
+	//
+	// ONE PROSE INACCURACY, NAMED RATHER THAN PAPERED OVER: ResolveLose writes
+	// `outcome=Caught`, and a pawn at z = -427516 was not caught. That string is
+	// the coarse night-RESULT class and the trigger beside it is the CAUSE, and
+	// changing the prose would mean a second result token that
+	// verify_loop.py:1506 does not know about. So the coarse word stays and the
+	// precise one lives in the trigger.
+	const EGNDawnGate Gate = EvaluateDawnGate(*this);
+	if (Gate != EGNDawnGate::Survived)
+	{
+		LogTerminalRefused(TEXT("ResolveWin"), GNDawnGateTrigger(Gate));
+		ResolveLose(FName(GNDawnGateTrigger(Gate)));
 		return;
 	}
 

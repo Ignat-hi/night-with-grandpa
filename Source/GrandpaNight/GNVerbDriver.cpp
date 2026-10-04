@@ -17,6 +17,7 @@
 #include "GNThreat.h"
 
 #include "Containers/Ticker.h"
+#include "CollisionQueryParams.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -310,6 +311,36 @@ void AGNVerbDriver::ResetRun()
 	bLoggedWaiting = false;
 	bLoggedNoPawn = false;
 
+	// The datum and the probe are per-WORLD, not per-night, so a second night in
+	// the same editor - possibly on a different level - must re-measure them.
+	// Re-latching is what stops a night in the factory being judged against the
+	// park's floor.
+	//
+	// ⛔ EXCEPT an explicitly configured datum, which survives on purpose. See
+	// `bFloorZConfigured`: a `SetFloorZ` that a `ResetRun` could wipe is a
+	// configuration that can be lost by pressing the wrong button, and a guard
+	// silently re-latching a different datum mid-session is the AGENTS.md §3
+	// trap-7 shape - the receipt looks fine and describes a different world.
+	if (!bFloorZConfigured)
+	{
+		bHaveFloorZ = false;
+		FloorZ = 0.0f;
+		LastSafeLocation = FVector::ZeroVector;
+	}
+	bFloorProbeArmed = false;
+	bLoggedProbeUnarmed = false;
+	bMovementSuppressed = false;
+	LastAppliedVerb = EGNVerbDriverVerb::None;
+	LastAppliedBeatIndex = INDEX_NONE;
+	LastAppliedLabel = NAME_None;
+
+	// ⛔ FloorGuardTrips, FloorProbeBlocks and LastFloorGuardTrip are DELIBERATELY
+	// NOT CLEARED HERE, and this is the one asymmetry in ResetRun. They are DEFECT
+	// COUNTERS, not receipts: the question a reader of a saved log asks is "did
+	// this ever happen", across a whole editor session, and a counter that resets
+	// is a counter that can be made to read zero by re-arming the driver. The
+	// script, the clock and the results are all per-night; these are not.
+
 	for (int32 Channel = 0; Channel < ChannelCount; ++Channel)
 	{
 		ActiveHoldBeatByChannel[Channel] = INDEX_NONE;
@@ -389,6 +420,13 @@ void AGNVerbDriver::AdvanceScriptTo(float TargetScriptTimeSeconds, AGNCharacter*
 		return;
 	}
 
+	// CONTAINMENT ON ENTRY, and it must be here rather than only after a verb: a
+	// pawn that is ALREADY falling when the night starts would otherwise be
+	// driven - verbs fired, movement shoved - for the rest of the night by a
+	// driver that only looks after it has acted. This call also latches the floor
+	// datum on the first sample, which is what arms the guard at all.
+	EnforceFloorGuard(*Pawn, TEXT("advance-entry"));
+
 	// 1. Fire every onset in (ScriptTimeSeconds, Target]. A beat whose authored
 	//    start is already in the past fires NOW, at the current time, and the log
 	//    line carries both numbers so a reader can see the slip rather than
@@ -421,6 +459,11 @@ void AGNVerbDriver::AdvanceScriptTo(float TargetScriptTimeSeconds, AGNCharacter*
 	// 3. Re-assert the live holds. AFTER the onsets and the closures, so a tick
 	//    that both opens and closes a verb does not leave a stale input applied.
 	ReapplyActiveHolds(ScriptTimeSeconds);
+
+	// CONTAINMENT ON EXIT, after this tick's movement input. Between the two
+	// calls above and this one, the only things that can have moved the pawn are
+	// the verbs and the shove, so this is where a fall caused by either is caught.
+	EnforceFloorGuard(*Pawn, TEXT("advance-exit"));
 
 	// 4. Close out. The night ends when the clock passes its end OR when the last
 	//    onset has fired and every hold has closed; the first is what a real night
@@ -773,6 +816,16 @@ void AGNVerbDriver::BeginBeat(int32 BeatIndex, float AtScriptSeconds)
 	// yet - and the receipt would say the verb did nothing when it did.
 	ReapplyActiveHolds(AtScriptSeconds);
 
+	// CONTAINMENT, HERE AND NOT ONLY IN AdvanceScriptTo, because this is the only
+	// place the causal verb is known. `EnforceFloorGuard` reads `LastAppliedVerb`,
+	// which `RecordBeat` sets - and `RecordBeat` runs on the line below, AFTER this
+	// guard. So the attribution is set here, explicitly, from this beat's own row,
+	// rather than inherited from whatever fired last.
+	LastAppliedVerb = Row.Verb;
+	LastAppliedBeatIndex = BeatIndex;
+	LastAppliedLabel = Row.Label;
+	EnforceFloorGuard(*Pawn, TEXT("beat"));
+
 	RecordBeat(BeatIndex, AtScriptSeconds, bOnSide);
 }
 
@@ -888,6 +941,14 @@ void AGNVerbDriver::RecordBeat(int32 BeatIndex, float AtScriptSeconds, bool bHol
 	Result.AudibleRadiusCm = Result.NoiseLoudness * GetDefault<AGNThreat>()->HearingRange;
 	Result.BatteryNormalized = Pawn->GetFlashlightBatteryNormalized();
 
+	// Attribution for the containment trip line, and set HERE as well as in
+	// BeginBeat so that a record written by any other path still leaves the driver
+	// knowing which verb was last pressed. Cheap, and it removes a whole class of
+	// "the log blamed the wrong verb" report.
+	LastAppliedVerb = Row.Verb;
+	LastAppliedBeatIndex = BeatIndex;
+	LastAppliedLabel = Row.Label;
+
 	BeatResults.Add(Result);
 
 	UE_LOG(LogGNLog, Log,
@@ -925,11 +986,91 @@ void AGNVerbDriver::ReapplyActiveHolds(float AtScriptSeconds)
 	// crosses the 120 cm gate at GNCharacter.cpp:310-311, never emits a footstep,
 	// and produces a night that looks like a broken driver rather than a broken
 	// game. THIS IS THE WHOLE REASON A DURATION EXISTS IN THE SCHEMA.
+	//
+	// ⛔⛔ AND THIS IS THE LINE THAT WALKED THE PAWN OFF THE EDGE OF THE WORLD.
+	// Unguarded, it was `AddMovementInput(GetActorForwardVector(), 1.0f)` re-asserted
+	// every tick with no distance bound, no floor probe, no steering and no
+	// containment, against a forward vector pinned to the spawn yaw - which is why
+	// Y reads 4400 at every one of the four samples in the header's evidence while
+	// X runs monotonically to -27251 and Z to -427516. Read the header's section
+	// before changing the arithmetic here; the three branches below are the whole
+	// difference between that and a pawn that stops at the rim.
 	if (ActiveHoldBeatByChannel[0] != INDEX_NONE)
 	{
-		Pawn->AddMovementInput(Pawn->GetActorForwardVector(), 1.0f);
-		++ChannelHoldTicks[0];
-		++MovementHoldTicks;
+		bool bAddInput = true;
+
+		if (bMovementSuppressed)
+		{
+			// Already reported in EnforceFloorGuard, once, with the reason. Nothing
+			// to add per tick. The counters are deliberately NOT incremented: a
+			// suppressed tick is not a re-application, and a receipt that counted it
+			// would be claiming movement evidence the run did not produce.
+			bAddInput = false;
+		}
+		else if (!bFloorProbeArmed)
+		{
+			// ⛔ THE COMPROMISE, and it is stated here rather than in a comment
+			// somewhere else because it is the one thing a reviewer should reject
+			// if they disagree. The probe cannot conclude anything in a world where
+			// no floor has ever been found, and this branch ADDS THE INPUT ANYWAY.
+			//
+			// The alternative - refuse to move on absence of evidence - is a driver
+			// that cannot run anywhere: not in a headless fixture (this module's own
+			// tests build one with no geometry), and not in a real level before its
+			// first grounded sample. It would also break
+			// `HoldReappliesMovementEveryTick`, whose comment at
+			// Tests/GNVerbDriverTests.cpp:800-805 states the design being tested:
+			// "nothing consumes the vector in a headless world, so a re-applied hold
+			// leaves it accumulated and non-zero". That test is the specification
+			// and it is not being weakened to get green here - the guarantee has been
+			// moved onto the arm-agnostic half, which is `EnforceFloorGuard`.
+			//
+			// Not silent, though: the first tick that reaches this branch says so.
+			if (!bLoggedProbeUnarmed)
+			{
+				bLoggedProbeUnarmed = true;
+				UE_LOG(LogGNLog, Warning,
+					TEXT("[GNLog] verbdriver floor probe NOT ARMED - no floor has been found "
+						 "under the pawn, so the ahead-probe cannot refuse anything and "
+						 "movement input is unshaped. The PAWN_BELOW_FLOOR guard is armed "
+						 "regardless and is what makes leaving the world impossible"));
+			}
+		}
+		else if (!ProbeFloorAhead(*Pawn))
+		{
+			// ⛔ THE ROOT FIX. There is no floor in front of the pawn, so this tick
+			// adds no input. The pawn is already at the rim and decelerates to a
+			// stop on it; it is not launched over. This is a clamp against a floor
+			// trace and explicitly NOT "pick a safer path" - the driver never turns
+			// the pawn, because steering is pathfinding and the driver's job is to
+			// press verbs, not to route.
+			++FloorProbeBlocks;
+			bAddInput = false;
+
+			if (FloorProbeBlocks == 1)
+			{
+				// The first one in full, because it is the one that says WHERE the
+				// rim is. The count carries the rest.
+				UE_LOG(LogGNLog, Warning,
+					TEXT("[GNLog] verbdriver movement blocked floor_ahead=0 "
+						 "probe_ahead=%.1fcm loc=(%.1f,%.1f,%.1f) fwd=(%.2f,%.2f,%.2f) "
+						 "blocks=%d - the pawn is at a rim and will decelerate instead of "
+						 "walking off it"),
+					FloorProbeAheadCm,
+					Pawn->GetActorLocation().X, Pawn->GetActorLocation().Y,
+					Pawn->GetActorLocation().Z,
+					Pawn->GetActorForwardVector().X, Pawn->GetActorForwardVector().Y,
+					Pawn->GetActorForwardVector().Z,
+					FloorProbeBlocks);
+			}
+		}
+
+		if (bAddInput)
+		{
+			Pawn->AddMovementInput(Pawn->GetActorForwardVector(), 1.0f);
+			++ChannelHoldTicks[0];
+			++MovementHoldTicks;
+		}
 	}
 
 	// Sprint. `SetSprintHeld` only records that the key is down (:495) and is
@@ -961,16 +1102,332 @@ float AGNVerbDriver::GetBatteryChargeSeconds() const
 }
 
 // ===========================================================================
+// CONTAINMENT - the pawn must not leave the world
+// ===========================================================================
+//
+// READ THE HEADER'S "THE PAWN MUST NOT LEAVE THE WORLD" SECTION FIRST. It carries
+// the measurement (four player transforms, Y constant at 4400 across 435 km of Z)
+// and the arithmetic that identifies the mechanism as this class's own unbounded
+// `AddMovementInput` rather than a `SetActorLocation`, a `MoveTo` or a bad target
+// point - none of which this file contains.
+
+bool AGNVerbDriver::TraceFloorBelow(const UWorld& World, const FVector& At, float& OutFloorZ) const
+{
+	OutFloorZ = 0.0f;
+
+	const FVector Start = At + FVector(0.0f, 0.0f, FloorProbeUpCm);
+	const FVector End = At - FVector(0.0f, 0.0f, FloorProbeDownCm);
+
+	FCollisionQueryParams Query(FName(TEXT("GNVerbDriverFloorProbe")),
+		/*bInTraceComplex=*/false);
+
+	// The pawn itself must not be its own floor. A character capsule blocks
+	// Visibility, so without this the trace started just above the pawn would find
+	// the pawn and every level would look like solid ground - a probe that cannot
+	// fail is not a probe.
+	//
+	// `TargetPawn` and not `ResolvePawn()`: this function is `const` and
+	// `ResolvePawn` is not, and resolving here would also have the tick mutate the
+	// pawn pointer as a side effect of a measurement.
+	Query.AddIgnoredActor(this);
+	if (TargetPawn != nullptr)
+	{
+		Query.AddIgnoredActor(TargetPawn);
+	}
+
+	FHitResult Hit;
+	if (!World.LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Query))
+	{
+		return false;
+	}
+
+	// `static_cast` and not a bare assignment, because `FVector` is `FVector3d` in
+	// UE5 and `Hit.ImpactPoint.Z` is a `double` being narrowed into a `float&`. The
+	// project builds with a strict warning policy, and C4244 on a reference
+	// assignment is exactly the kind of thing that turns a green build red for a
+	// reason nobody is looking at.
+	OutFloorZ = static_cast<float>(Hit.ImpactPoint.Z);
+	return true;
+}
+
+bool AGNVerbDriver::ProbeFloorAhead(const AGNCharacter& Pawn) const
+{
+	const UWorld* const World = Pawn.GetWorld();
+	if (World == nullptr)
+	{
+		return false;
+	}
+
+	// Normalised and horizontal on purpose. `GetActorForwardVector()` is the full
+	// 3D vector, so on any pitch or roll it has a Z component and the probe point
+	// would sit above or below the pawn's own level - a driver that measures the
+	// floor ahead from the wrong height.
+	const FVector Forward = Pawn.GetActorForwardVector().GetSafeNormal2D();
+	if (Forward.IsNearlyZero())
+	{
+		// Refuse rather than guess a direction. A pawn with no horizontal forward
+		// has no "ahead" to probe, and reporting "no floor" for it would stop the
+		// driver moving a pawn that is standing on perfectly good ground.
+		return true;
+	}
+
+	float FloorZFound = 0.0f;
+	return TraceFloorBelow(*World, Pawn.GetActorLocation() + Forward * FloorProbeAheadCm, FloorZFound);
+}
+
+bool AGNVerbDriver::EnforceFloorGuard(AGNCharacter& Pawn, const TCHAR* Phase)
+{
+	const FVector Location = Pawn.GetActorLocation();
+	const FRotator Rotation = Pawn.GetActorRotation();
+	UCharacterMovementComponent* const Move = Pawn.GetCharacterMovement();
+
+	// `IsFalling()` rather than reading `MovementMode`, for the reason the project
+	// already gives at GNCharacter.cpp:775-777: MovementMode is not exposed and
+	// IsFalling() is the public accessor that also covers a custom falling mode.
+	const bool bFalling = (Move != nullptr) && Move->IsFalling();
+
+	const UWorld* const World = GetWorld();
+
+	// One trace serves both halves: the datum needs to know whether the pawn is
+	// standing on something, and the prevention probe needs to know whether there
+	// is a floor at all. Asking once and reusing the answer keeps the guard and the
+	// probe from disagreeing about the same world on the same tick.
+	float ProbedFloorZ = 0.0f;
+	const bool bFloorUnderPawn = (World != nullptr)
+		&& TraceFloorBelow(*World, Location, ProbedFloorZ);
+
+	// ---- arm the prevention half ------------------------------------------------
+	//
+	// Separate from the datum below and deliberately NOT nested inside it: the probe
+	// must still be able to arm on a tick when the datum is already latched, because
+	// a pawn may spawn airborne and only find ground a frame later.
+	if (!bFloorProbeArmed && bFloorUnderPawn)
+	{
+		bFloorProbeArmed = true;
+		// The counterpart to `floor probe NOT ARMED`. A reader who sees one of these
+		// two lines knows which half of the containment is doing the work, and the
+		// gap between the floor and the pawn's origin is the capsule half-height -
+		// printed so that assumption is checked rather than inherited.
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] verbdriver floor probe ARMED floor_z=%.1f pawn_origin_z=%.1f "
+				 "gap=%.1fcm - movement input is now gated on a floor %.1fcm ahead"),
+			ProbedFloorZ, Location.Z, Location.Z - ProbedFloorZ, FloorProbeAheadCm);
+	}
+
+	// ---- latch the datum, ONCE --------------------------------------------------
+	//
+	// ⛔ AND THEN FREEZE IT. That is the whole safety property, and it was arrived at
+	// by being wrong first: an earlier version re-followed the pawn's Z on every
+	// grounded sample, and a pawn that is off the world but NOT in MOVE_Falling -
+	// because it was PLACED there by a bad spawn, a level script or a physics shove,
+	// rather than having walked off an edge - dragged the datum down with it and the
+	// guard measured the fall against itself and stayed silent. A datum that
+	// follows the pawn cannot catch the pawn. This one is an ABSOLUTE reference, the
+	// way `AWorldSettings::KillZ` is: measured once, compared forever.
+	//
+	// The cost is stated rather than hidden: a level that descends more than
+	// `FloorMarginCm` in one continuous stretch must have its floor configured
+	// through `SetFloorZ`, because the datum will not follow it down. The park, the
+	// factory and the tower's ground floor are all flat or stepped well inside 150 cm
+	// (`MaxStepSize` is 45 cm), and the tower stairwell is the documented case that
+	// would need the setter.
+	if (!bHaveFloorZ)
+	{
+		if (bFalling)
+		{
+			// A falling pawn's origin is not a floor, so latching one would set the
+			// datum in mid-air. The next grounded sample latches it instead.
+			return false;
+		}
+
+		bHaveFloorZ = true;
+		// Narrowing cast for the same reason as the trace above: `Location.Z` is a
+		// `double` in UE5 and `FloorZ` is a `float`.
+		FloorZ = static_cast<float>(Location.Z);
+		LastSafeLocation = Location;
+
+		// `floor_under_pawn` is in this line DELIBERATELY, and it is the one field
+		// that can read 0 on a perfectly healthy run: in a world whose geometry the
+		// Visibility trace cannot see, the datum is taken ON FAITH. Printing it is
+		// the difference between a reader who knows and a reader who assumes - the
+		// rule this project keeps re-learning at `get_simple_collision_count` and
+		// `find_path_to_location_synchronously`, both of which reported a confident
+		// wrong answer and neither of which admitted it.
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] verbdriver floor datum latched floor_z=%.1f margin=%.1f "
+				 "probe_ahead=%.1f floor_under_pawn=%d from pawn origin at loc=(%.1f,%.1f,%.1f) "
+				 "- the datum is FROZEN from here; a level that drops more than the "
+				 "margin in one stretch must call SetFloorZ"),
+			FloorZ, FloorMarginCm, FloorProbeAheadCm, bFloorUnderPawn ? 1 : 0,
+			Location.X, Location.Y, Location.Z);
+	}
+
+	// ---- the rescue point -------------------------------------------------------
+	//
+	// Refreshed on every grounded, in-bounds sample, and SEPARATE from the datum
+	// above. Two reasons it cannot just be "where the datum was latched":
+	//
+	//   * `SetFloorZ` arms the datum without ever knowing where the pawn is, so a
+	//     configured datum arrives with no rescue point and the first trip would
+	//     restore the pawn to `FVector::ZeroVector` - the world origin, which on
+	//     this project's park is roughly 60 m from the authored spawn and a
+	//     spectacularly wrong "safe" position;
+	//   * a rescue point that is only ever the spawn means every trip in a night
+	//     teleports the pawn back to t=0's location, discarding wherever it had
+	//     legitimately walked to.
+	//
+	// "In-bounds" means at or above `FloorZ - FloorMarginCm`, so this can never
+	// record an off-world position as safe.
+	if (!bFalling && Location.Z >= FloorZ - FloorMarginCm)
+	{
+		LastSafeLocation = Location;
+	}
+
+	// `>` and not `>=`: a pawn exactly `FloorMarginCm` below the datum is still inside
+	// the depth the product itself tolerates before `Landed()` calls
+	// `TriggerDeath()` (GNCharacter.cpp:792-797), so reporting it as a containment
+	// failure would be reporting a survivable stair misstep as a defect. The
+	// relationship between the two numbers - and the fact that it is a stated
+	// rationale rather than a shared constant, because `FallDeathHeight` is private
+	// with no getter - is written out on `GetFloorMarginCm()` in the header.
+	//
+	// `double`, not `float`: `FVector` is `FVector3d` in UE5, so `Location.Z` is a
+	// `double` and computing the depth in `float` would be a narrowing conversion
+	// at a place where the value is four orders of magnitude away from zero. The
+	// `%.1f` that prints it below reads a `double` correctly either way.
+	const double Depth = (static_cast<double>(FloorZ) - FloorMarginCm) - Location.Z;
+	if (Depth <= 0.0)
+	{
+		return false;
+	}
+
+	++FloorGuardTrips;
+
+	// ⛔ LOUD, AND LOUD WITH THE FULL TRANSFORM AND THE VERB, because a clamp
+	// without the numbers is the same disease as a silent clamp: the reader cannot
+	// tell which verb did it, and cannot tell 4 km from 4 cm.
+	//
+	// `trips=` is in the line because the volume of this log IS the diagnostic. If
+	// a night's guard fires once, the movement evidence is void. If it fires
+	// thousands of times, the suppression below is not working and the count says
+	// so without anyone re-reading the log.
+	LastFloorGuardTrip = FString::Printf(
+		TEXT("[GNLog] verbdriver PAWN_BELOW_FLOOR trips=%d phase=%s verb=%s beat=%d "
+			 "label=%s t_script=%.2f loc=(%.1f,%.1f,%.1f) rot=(pitch=%.2f,yaw=%.2f,"
+			 "roll=%.2f) vel=(%.1f,%.1f,%.1f) falling=%d floor_z=%.1f margin=%.1f "
+			 "below_by=%.1f restore=(%.1f,%.1f,%.1f) movement_hold_ticks=%d"),
+		FloorGuardTrips,
+		Phase,
+		GNVerbDriverPrivate::VerbName(LastAppliedVerb),
+		LastAppliedBeatIndex,
+		*LastAppliedLabel.ToString(),
+		ScriptTimeSeconds,
+		Location.X, Location.Y, Location.Z,
+		Rotation.Pitch, Rotation.Yaw, Rotation.Roll,
+		// `Pawn.GetVelocity()`, not `Move->Velocity`. `AActor::GetVelocity()` is
+		// public and is the idiom this project already uses
+		// (`GetVelocity().Size() > 40.0f`, GNCharacter.cpp:308); reaching into
+		// `UMovementComponent::Velocity` has no precedent here and buys nothing.
+		Pawn.GetVelocity().X, Pawn.GetVelocity().Y, Pawn.GetVelocity().Z,
+		bFalling ? 1 : 0,
+		FloorZ, FloorMarginCm, Depth,
+		LastSafeLocation.X, LastSafeLocation.Y, LastSafeLocation.Z,
+		MovementHoldTicks);
+
+	UE_LOG(LogGNLog, Error, TEXT("%s"), *LastFloorGuardTrip);
+
+	// RESTORE, AND STOP THE MOTION THAT CAUSED IT.
+	//
+	// Both halves matter. `SetActorLocation` alone leaves the horizontal velocity
+	// the fall inherited, so the pawn is teleported back to the floor and
+	// immediately slides off it again - the rescue would undo itself. And
+	// `TeleportPhysics`, not `TeleportNone`, because `TeleportNone` respects
+	// collision and can therefore refuse to put a pawn back on the very floor it
+	// is being rescued to, which is a clamp that reports success and does nothing.
+	Pawn.SetActorLocation(LastSafeLocation, /*bSweep=*/false, nullptr, ETeleportType::TeleportPhysics);
+	if (Move != nullptr)
+	{
+		// StopMovementImmediately zeroes Velocity AND calls UpdateComponentVelocity
+		// (MovementComponent.cpp), so a second explicit Velocity write here would
+		// be dead code rather than belt-and-braces.
+		Move->StopMovementImmediately();
+
+		// ⛔ AND THE PAWN HAS TO STOP BELIEVING IT IS STILL FALLING. Without this
+		// the rescue is a two-frame fix: the pawn is teleported to the floor still
+		// in MOVE_Falling, gravity takes it again on the next movement tick, and the
+		// guard trips once per frame for the rest of the night - which is the log
+		// flood that would get the Error line ignored, and the reason a reader would
+		// learn to dismiss the one line that matters.
+		//
+		// Safe here because it runs ONLY after a rescue, and the rescue point is by
+		// construction a position at which the pawn was not falling. If the
+		// movement component disagrees on the next tick and re-enters falling, the
+		// guard catches it again and `trips=` says so - which is the diagnosable
+		// case, and the reason `trips=` is in the line rather than only the first
+		// occurrence.
+		if (Move->IsFalling())
+		{
+			Move->SetMovementMode(MOVE_Walking);
+		}
+	}
+
+	// ⛔ NOTHING IS RE-LATCHED HERE, and the absence is deliberate. An earlier
+	// version reset `FloorZ = LastSafeLocation.Z` on the way out, on the reasoning
+	// that the datum should follow the rescue. It is a no-op - the datum is frozen
+	// and `LastSafeLocation` is frozen with it - so it was dead code asserting a
+	// behaviour the guard does not have. The trip count is the only thing that
+	// changes.
+
+	if (!bMovementSuppressed)
+	{
+		bMovementSuppressed = true;
+		// Said once, because a trip that repeats every tick would bury the Error
+		// line above under the same Warning thousands of times.
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] verbdriver movement SUPPRESSED reason=pawn-left-the-world "
+				 "trips=%d - this night's movement, chase and perception evidence is VOID, "
+				 "because the pawn was not where the receipt says it was. The remaining "
+				 "beats still fire so the script's own receipt stays complete"),
+			FloorGuardTrips);
+	}
+
+	return true;
+}
+
+// ===========================================================================
 // Terminal line
 // ===========================================================================
 
 FString AGNVerbDriver::GetFinishedLogLine() const
 {
-	return FString::Printf(
+	// The five original tokens are UNCHANGED and in their original order, because
+	// `_staging/run_level_pie.ps1` and
+	// Tests/GNVerbDriverTests.cpp:1103-1112 both read this string and neither is
+	// mine to edit. Only APPENDED to.
+	//
+	// ⛔ WHY THE CONTAINMENT COUNTS HAVE TO BE ON THIS LINE, which is the one the
+	// harness polls for. A night in which the pawn fell 4.3 km below the world
+	// still printed `verbdriver FINISHED` with every beat applied and a healthy
+	// `movement_hold_ticks`, because nothing was wrong from the driver's own point
+	// of view - it had pressed every verb it was asked to press. That line is
+	// therefore a claim about the SCRIPT, and a reader who took it as a claim about
+	// the NIGHT was reading a contaminated receipt. `floor_guard_trips=` is what
+	// turns it into a claim about the night: it MUST be 0 for any movement, chase
+	// or perception evidence quoted from that run, and a harness that does not read
+	// it is reading a number that no longer means what it looks like.
+	FString Line = FString::Printf(
 		TEXT("[GNLog] verbdriver FINISHED beats_applied=%d beats_rejected=%d "
 			 "movement_hold_ticks=%d t_script=%.2f night_s=%.1f"),
 		BeatResults.Num(), Rejections.Num(), MovementHoldTicks,
 		ScriptTimeSeconds, NightDurationSeconds);
+
+	Line += FString::Printf(
+		TEXT(" floor_z=%.1f floor_margin=%.1f floor_probe_armed=%d floor_probe_blocks=%d "
+			 "floor_guard_trips=%d movement_suppressed=%d"),
+		FloorZ, FloorMarginCm, bFloorProbeArmed ? 1 : 0, FloorProbeBlocks,
+		FloorGuardTrips, bMovementSuppressed ? 1 : 0);
+
+	return Line;
 }
 
 void AGNVerbDriver::EmitFinishedLine()

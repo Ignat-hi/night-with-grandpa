@@ -1,6 +1,12 @@
 // GNClothAssetTests.cpp -- IN THE MODULE as of 2026-10-03. D4 test added 2026-10-04.
 //
-// ✅ THE SEVENTH TEST IS THE ONE THAT COULD SEE D4, AND THERE ARE NOW SEVEN.
+// ✅ THE SEVENTH TEST IS THE ONE THAT COULD SEE D4, AND THERE ARE NOW EIGHT.
+//   Test 8, RenderMeshIsPopulatedAndSkinned (added 2026-10-04), is the eighth: the last real
+//   cloth gap. Test 7 proved the SIM mesh is skinned to real bones; nothing proved the RENDER
+//   mesh existed at all, and it did not -- CA_GN_Cloak simulated 4,586 vertices and rendered
+//   nothing, which is why test 2 (AssetHasSimulationData) was red on a fully populated asset.
+//   Test 8 also makes the count-only point on the render side: a root-bound render group has
+//   the correct counts, so the root-bind assertion there is the load-bearing one.
 //   D4 was the silent root binding: ManagedArrayCollection.h:36-37 forces every attribute in a
 //   group to the same length, so GetSimBoneIndices() came back as one EMPTY entry per vertex,
 //   ClothAsset.cpp:43 HasValidSkinweights returned false, ClothAsset.cpp:552 fired
@@ -37,7 +43,7 @@
 // outcome #9 has no automated coverage at all, and every claim about it is a log line a
 // human has to read.
 //
-// WHY THESE SEVEN AND NOT MORE
+// WHY THESE EIGHT AND NOT MORE
 // Every test below is aimed at a failure mode that this project has ALREADY shipped, or at
 // a documented engine no-op. A test that cannot fail on a real defect is a count, not a
 // gate -- and the project has been counting wrong things all session (161/156/5, and a
@@ -68,6 +74,9 @@
 #include "GeometryCollection/ManagedArrayCollection.h"
 #include "ChaosClothAsset/ClothAsset.h"
 #include "ChaosClothAsset/ClothComponent.h"
+// Test 8 reads FClothGeometryTools::HasRenderMesh (ClothGeometryTools.cpp:479-483), the
+// engine's own render-side boolean. Same "ChaosClothAsset" module as the headers above.
+#include "ChaosClothAsset/ClothGeometryTools.h"
 #include "ChaosClothAsset/CollectionClothFacade.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
@@ -108,6 +117,164 @@ namespace GNClothTestPrivate
 		const UChaosClothAsset* Asset)
 	{
 		return Asset->GetClothCollections();
+	}
+
+	// =====================================================================================
+	// THE SHARED INFLUENCE VERDICT, and why it is shared rather than written twice.
+	//
+	// The sim test (Cloth.SimMeshIsSkinnedToRealBones) and the render test
+	// (Cloth.RenderMeshIsPopulatedAndSkinned) MUST agree about which bones a cloak may
+	// touch, because the engine guarantees the render group is a VERBATIM COPY of the sim
+	// group: ClothGeometryTools.cpp:620-621 writes
+	//     RenderBoneIndices[VertexIndex] = SimBoneIndices[VertexIndex3D];
+	//     RenderBoneWeights[VertexIndex] = SimBoneWeights[VertexIndex3D];
+	// and then :627 calls BindMeshToRootBone(..., bBindRenderMesh=true), whose render half
+	// (:850-854) overwrites every one of those with {0} / {1.0f}. So the copy is destroyed
+	// inside the same function, which is why stage [7.4] must be followed by stage [7.5]
+	// (GNClothCollectionAuthor.cpp:514, :990-1016).
+	//
+	// ⛔ CONSEQUENCE FOR COVERAGE, and it is the reason this helper exists: because the two
+	// groups are equal BY CONSTRUCTION once [7.5] has run, a render-side influence
+	// assertion is not independently decisive -- it cannot catch something the sim
+	// assertion misses. What it DOES do, and what nothing else does, is pin the copy: it
+	// fails if [7.5] is ever skipped or reordered, because then the render group is 100%
+	// root-bound and the influence set collapses to bone 0 alone. Measured on this asset:
+	// GNClothCollectionAuthor's own `rendermesh` stage reports
+	// root_bound_before_7_5=4586, i.e. EVERY render vertex, before [7.5] repairs it.
+	//
+	// Two copies of this list would be two lists that drift. One copy cannot.
+	// =====================================================================================
+
+	/** The authored pin band's bottom edge, in centimetres.
+	 *  _staging/geo/GN_CloakCloth_sim.pin.json:17 `z_weight0_below` = 1.295151333808899 m.
+	 *  Above this the cloak is PINNED to the torso; below it the sheet hangs free and
+	 *  encircles the legs. See the class-2 derivation in
+	 *  SimMeshIsSkinnedToRealBones, which is the narrative version of this constant. */
+	static constexpr float kPinBandBottomZ = 129.515f;
+
+	/** Class 1: legal at any height. Correct for the pinned torso band at 129.5-141.0 cm. */
+	static const TCHAR* const kCloakTorsoBones[] = {
+		TEXT("spine_01"), TEXT("spine_02"), TEXT("spine_03"), TEXT("neck"),
+		TEXT("clavicle_L"), TEXT("clavicle_R"),
+		TEXT("upperarm_L"), TEXT("upperarm_R"),
+	};
+
+	/** Class 2: legal ONLY below kPinBandBottomZ. The cloak is floor-length (hem 3.22 cm off
+	 *  the ground, pin.json:60-63) so its lower 126.3 cm wraps the legs, and a
+	 *  position-based nearest-triangle transfer is obliged to sample leg triangles there. */
+	static const TCHAR* const kCloakLegBones[] = {
+		TEXT("pelvis"), TEXT("thigh_L"), TEXT("thigh_R"), TEXT("shin_L"), TEXT("shin_R"),
+	};
+
+	/** ⛔ `head` and `jaw` are in NEITHER list, permanently. The hood is a separate rigid
+	 *  mesh (GN_Hood_Rigid.obj, 6,372 verts) whose bottom edge is 147.40 cm, ABOVE this
+	 *  sheet's top of 144.0151 cm. Head influence would mean the transfer reached geometry
+	 *  the cloak does not touch. Do not "helpfully" add them. */
+
+	enum class EGCloakBoneClass : uint8
+	{
+		Torso,        /**< Class 1: legal anywhere on the sheet. */
+		LegBelowPin,  /**< Class 2: legal only below kPinBandBottomZ. */
+		LegAbovePin,  /**< Class 2 bone in the PINNED band -- a sampler defect. */
+		NotAllowed,   /**< In neither class. */
+	};
+
+	struct FCloakInfluenceSets
+	{
+		TSet<int32> Torso;
+		TSet<int32> Leg;
+		TArray<FString> TorsoNames;
+		TArray<FString> LegNames;
+		bool bAnyResolved = false;
+
+		EGCloakBoneClass Classify(int32 BoneIndex, bool bHaveZ, float Z) const
+		{
+			if (Torso.Contains(BoneIndex))
+			{
+				return EGCloakBoneClass::Torso;
+			}
+			if (Leg.Contains(BoneIndex))
+			{
+				// ⛔ If the height could not be read, the gate does NOT default open. An
+				// unverifiable leg influence is reported as LegAbovePin so it lands in a
+				// count the reader sees, instead of being silently blessed.
+				return (!bHaveZ || Z >= kPinBandBottomZ)
+					? EGCloakBoneClass::LegAbovePin
+					: EGCloakBoneClass::LegBelowPin;
+			}
+			return EGCloakBoneClass::NotAllowed;
+		}
+	};
+
+	/** Resolve both classes against the reference skeleton. A missing bone is reported by
+	 *  NAME and class, because "the allow-list is wrong" and "the cloak is wrong" call for
+	 *  different fixes and a merged message produces the wrong one. */
+	static FCloakInfluenceSets ResolveCloakBones(
+		FAutomationTestBase& Test, const FReferenceSkeleton& RefSkel)
+	{
+		FCloakInfluenceSets Out;
+		for (const TCHAR* BoneName : kCloakTorsoBones)
+		{
+			// FindRawBoneIndex, not FindBoneIndex: an exact FName lookup
+			// (ReferenceSkeleton.h:337) that matches ClothSimulationModel.cpp:216 and removes
+			// any compact-vs-raw index ambiguity. Note the CAPITAL lateral suffix -- a
+			// lowercase-only name filter is exactly what produced the false "no upperarm"
+			// reading in cloth_d4_spec section 0.
+			if (const int32 BoneIndex = RefSkel.FindRawBoneIndex(FName(BoneName)))
+			{
+				Out.Torso.Add(BoneIndex);
+				Out.TorsoNames.Add(FString(BoneName));
+				Out.bAnyResolved = true;
+			}
+			else
+			{
+				Test.AddError(FString::Printf(
+					TEXT("GN_Grandpa has no bone '%s' -- note the CAPITAL lateral suffix. That ")
+					TEXT("makes the expected TORSO influence set wrong, which is a finding about ")
+					TEXT("the SKELETON, not about the cloth; do not report it as a cloth ")
+					TEXT("failure."), BoneName));
+			}
+		}
+		for (const TCHAR* BoneName : kCloakLegBones)
+		{
+			if (const int32 BoneIndex = RefSkel.FindRawBoneIndex(FName(BoneName)))
+			{
+				Out.Leg.Add(BoneIndex);
+				Out.LegNames.Add(FString(BoneName));
+				Out.bAnyResolved = true;
+			}
+			else
+			{
+				Test.AddError(FString::Printf(
+					TEXT("GN_Grandpa has no bone '%s' -- note the CAPITAL lateral suffix. That ")
+					TEXT("makes the expected LEG influence set wrong, which is a finding about ")
+					TEXT("the SKELETON, not about the cloth."), BoneName));
+			}
+		}
+		return Out;
+	}
+
+	/** The per-bone height extent table both tests print. "observed=[a,b,c]" cannot say
+	 *  whether a leg influence is on the hem (correct) or the collar (a defect), so the
+	 *  receipt carries WHERE each bone acts. Sorted, for a diffable line. */
+	static void ReportBoneZExtents(
+		FAutomationTestBase& Test, const FReferenceSkeleton& RefSkel,
+		const TMap<int32, FVector2f>& BoneZExtent, const TMap<int32, int32>& BoneVertCount,
+		const TSet<int32>& LegIndices)
+	{
+		TArray<int32> Keys;
+		BoneZExtent.GetKeys(Keys);
+		Keys.Sort();
+		for (const int32 BoneIndex : Keys)
+		{
+			const FVector2f Extent = BoneZExtent[BoneIndex];
+			const int32* Count = BoneVertCount.Find(BoneIndex);
+			Test.AddInfo(FString::Printf(
+				TEXT("  bone %-12s verts=%-6d z=[%8.2f , %8.2f] cm%s"),
+				*RefSkel.GetRawRefBoneInfo()[BoneIndex].Name.ToString(),  // :273
+				Count ? *Count : 0, Extent.X, Extent.Y,
+				LegIndices.Contains(BoneIndex) ? TEXT("   <- class 2, gated") : TEXT("")));
+		}
 	}
 }  // namespace GNClothTestPrivate
 
@@ -873,36 +1040,70 @@ bool FGNClothSimMeshIsSkinnedToRealBonesTest::RunTest(const FString& Parameters)
 	// at 141.02 cm and the hood starts at 147.40 cm -- 6.38 cm of nothing across the neck.
 	// Invisible here by construction; obvious in one render frame. It is a fix_hood_apex.py
 	// geometry fix, not a cloth-sim fix. See cloth_d4_spec section 6.3(c).
-	static const TCHAR* kCloakBones[] = {
-		TEXT("spine_01"), TEXT("spine_02"), TEXT("spine_03"), TEXT("neck"),
-		TEXT("clavicle_L"), TEXT("clavicle_R"),
-		TEXT("upperarm_L"), TEXT("upperarm_R"),
-	};
-	TSet<int32> AllowedIndices;
-	TArray<FString> AllowedNames;
-	for (const TCHAR* BoneName : kCloakBones)
-	{
-		const int32 BoneIndex = RefSkel.FindRawBoneIndex(FName(BoneName));  // ReferenceSkeleton.h:331
-		if (BoneIndex == INDEX_NONE)
-		{
-			// A missing bone is a finding about the SKELETON, not about the cloth. Saying so
-			// in the message is deliberate: a failure text that invites the wrong conclusion
-			// will eventually produce the wrong conclusion.
-			AddError(FString::Printf(TEXT("GN_Grandpa has no bone '%s' -- note the CAPITAL ")
-			                         TEXT("lateral suffix. That makes the expected influence set ")
-			                         TEXT("wrong, which is a finding about the SKELETON, not a D4 ")
-			                         TEXT("failure; do not report it as one."), BoneName));
-			continue;
-		}
-		AllowedIndices.Add(BoneIndex);
-		AllowedNames.Add(FString(BoneName));
-	}
+	//
+// ⚠️⚠️ CLASS 1 -- TORSO BONES. Legal at ANY height on the sheet.
+// The lists and the height gate live in GNClothTestPrivate, because the render-side test
+// asserts the SAME influence set and two copies of a list this consequential would
+// eventually disagree. The derivation is below; the data is shared.
+	const FCloakInfluenceSets Bones = ResolveCloakBones(*this, RefSkel);
+	const TSet<int32>& AllowedIndices = Bones.Torso;
+	const TSet<int32>& LegBoneIndices = Bones.Leg;
+	const TArray<FString>& AllowedNames = Bones.TorsoNames;
+	const TArray<FString>& LegBoneNames = Bones.LegNames;
 	if (AllowedIndices.IsEmpty())
 	{
 		AddError(TEXT("none of the expected cloak bones exist, so every assertion below would ")
 		         TEXT("pass VACUOUSLY. Failing loudly instead of reporting a green run."));
 		return false;
 	}
+
+	// =====================================================================================
+	// ⚠️⚠️⚠️ CLASS 2 -- LEG BONES, AND WHY THE ALLOW-LIST ABOVE WAS INCOMPLETE
+	//
+	// THIS IS A REVERSAL, and the evidence is GEOMETRY, not a threshold that was tuned until
+	// the suite went green. Do not "simplify" it back into a flat list.
+	//
+	// WHAT THE AUTHORED SHEET ACTUALLY IS. All four numbers below are read out of the
+	// authored geometry file, not estimated:
+	//     _staging/geo/GN_CloakCloth_sim.pin.json:60-63  bounds_cm_predicted.z
+	//         = [3.2237 , 144.0151] cm
+	//     _staging/geo/GN_CloakCloth_sim.pin.json:16-17  pin.z_weight1_above / z_weight0_below
+	//         = 141.015 cm / 129.515 cm
+	//     _staging/geo/GN_CloakCloth_sim.pin.json:19      pin.hem_max_distance_cm = 60.0
+	// So the hem is 3.22 cm off the GROUND. This is a FLOOR-LENGTH garment: it passes the
+	// hip (~90 cm), the knee (~50 cm) and reaches the ankle. Only 11.5 cm of it is pinned to
+	// the torso (141.0 - 129.5); the other 126.3 cm -- 91.7% of the sheet -- hangs free.
+	//
+	// WHY THAT MAKES LEG INFLUENCE CORRECT INSTEAD OF A DEFECT. The transfer is POSITION
+	// BASED and samples the nearest body TRIANGLE, then copies that triangle's own skin
+	// weights. Below the hip, the nearest body surface to a cloak flaring to +/-46.8 cm in X
+	// (pin.json:53-54) IS a leg. There is no nearer alternative, so a nearest-triangle
+	// transfer is MATHEMATICALLY OBLIGED to return leg triangles for hem vertices, and no
+	// SearchRadius can talk it out of it: a radius is a match gate, and the legs are not a
+	// poor match for a hem vertex, they are the ONLY match.
+	//
+	// It is also the physically RIGHT answer. A floor-length cloak bound to the pelvis alone
+	// would drive its hem through both shins on every stride. Leg influence below the hip is
+	// what makes the garment behave like cloth.
+	//
+	// WHY THE OLD LIST WAS WRONG, and it was wrong in one specific way: kCloakBones above is
+	// the CORRECT influence set for the PINNED TORSO BAND at 129.5-141.0 cm, which is where
+	// it was evidently written from. It never accounted for the 126.3 cm below that band. So
+	// the defect was the LIST, not the asset -- which is option (a) of the three on offer.
+	//
+	// ⛔ AND IT IS NOT AN UNGATED WIDENING. Leg bones are legal ONLY below the authored pin
+	// band, and the gate is the authored constant z_weight0_below, not a number chosen to
+	// make this pass. Above 129.515 cm -- on the pinned chest band -- a leg influence is a
+	// genuine defect: the ribcage is not driven by the thigh, and a transfer that reached
+	// there has sampled the wrong part of the body. That case is caught and counted
+	// separately below as LegBoneAbovePinBand. The change therefore makes this test
+	// STRICTER than it was, in the one place it can be.
+	//
+	// `head` and `jaw` stay absent from BOTH classes, and that is unchanged: the hood is a
+	// separate rigid mesh whose bottom edge (147.40 cm) sits ABOVE the sheet's top
+	// (144.0151 cm), so head influence would mean the transfer reached geometry the cloak
+	// does not touch. The lists themselves are in GNClothTestPrivate.
+	// =====================================================================================
 
 	// Engine ceilings. ClothVertBoneData.h:24 MaxTotalInfluences = 12, enforced by a `check`
 	// (not an ensure) at ClothSimulationModel.cpp:306 -- exceeding it CRASHES a dev build.
@@ -920,7 +1121,18 @@ bool FGNClothSimMeshIsSkinnedToRealBonesTest::RunTest(const FString& Parameters)
 	int32 BadWeightSum = 0;
 	int32 OverInfluence = 0;
 	int32 SkinnedToRealBone = 0;
+	// ⛔ THE REVERSAL'S TALLY. LegBoneAbovePinBand is the count that makes this test
+	// STRICTER rather than merely permissive: it is a leg influence on the PINNED torso band,
+	// which no amount of "a cloak wraps the legs" justifies. If it is ever non-zero, the
+	// garment's chest is being dragged by a thigh and THAT is a real defect.
+	int32 LegBoneInfluence = 0;
+	int32 LegBoneAbovePinBand = 0;
 	TSet<int32> BonesObserved;
+	// Per-bone vertex-height extent, so the receipt says WHERE each bone actually acts
+	// instead of only WHICH bones appeared. A flat "observed=[...]" list cannot distinguish
+	// a correct hem from a correct collar.
+	TMap<int32, FVector2f> BoneZExtent;   // X = min Z seen (cm), Y = max Z seen (cm)
+	TMap<int32, int32> BoneVertCount;
 
 	for (const TSharedRef<const FManagedArrayCollection>& C : ConstColls(Asset))
 	{
@@ -938,6 +1150,10 @@ bool FGNClothSimMeshIsSkinnedToRealBonesTest::RunTest(const FString& Parameters)
 
 		const TConstArrayView<TArray<int32>> BoneIndices = F.GetSimBoneIndices();
 		const TConstArrayView<TArray<float>> BoneWeights = F.GetSimBoneWeights();
+		// Sim vertex positions, for the class-2 height gate. CollectionClothFacade.h:114. Same
+		// 3D-vertex indexing as the bone arrays above (:117-118), which is why the gate can be
+		// applied per influence without a lookup table.
+		const TConstArrayView<FVector3f> SimPositions = F.GetSimPosition3D();
 		if (BoneIndices.Num() != NumVerts || BoneWeights.Num() != NumVerts)
 		{
 			// Length-check BEFORE any indexing. ClothAsset.cpp:50 `check`s these agree, but a
@@ -948,6 +1164,18 @@ bool FGNClothSimMeshIsSkinnedToRealBonesTest::RunTest(const FString& Parameters)
 			                         TEXT("sim vertices. ClothAsset.cpp:50 checks these are equal."),
 			                         BoneIndices.Num(), BoneWeights.Num(), NumVerts));
 			continue;
+		}
+		// The height gate needs a position per vertex. If the array is short the gate cannot
+		// run, and a gate that silently does not run is exactly the failure shape this file
+		// exists to be immune to -- so it is reported rather than defaulted open.
+		const bool bHavePositions = SimPositions.Num() == NumVerts;
+		if (!bHavePositions)
+		{
+			AddError(FString::Printf(TEXT("sim positions are %d against %d sim vertices, so ")
+			                         TEXT("the class-2 leg-bone HEIGHT GATE cannot run and every ")
+			                         TEXT("leg influence below is UNVERIFIED rather than legal. ")
+			                         TEXT("CollectionClothFacade.h:114 sizes these together."),
+			                         SimPositions.Num(), NumVerts));
 		}
 
 		for (int32 VertexIndex = 0; VertexIndex < NumVerts; ++VertexIndex)
@@ -982,12 +1210,23 @@ bool FGNClothSimMeshIsSkinnedToRealBonesTest::RunTest(const FString& Parameters)
 				continue;
 			}
 
-			// (3) EVERY influence is a real bone AND in the cloak set. IsValidIndex is the
-			//     out-of-skeleton check (ReferenceSkeleton.h:361, same as ClothAsset.cpp:59);
-			//     the set membership is what makes "a real bone" mean "a CLOAK bone", and is
-			//     what catches a position-sampling bug that picks a thigh or a finger.
+			// (3) EVERY influence is a real bone AND in one of the two cloak classes. IsValidIndex
+			//     is the out-of-skeleton check (ReferenceSkeleton.h:361, same as ClothAsset.cpp:59).
+			//     Membership is what makes "a real bone" mean "a CLOAK bone", and it is what
+			//     catches a position-sampling bug that picks a finger.
+			//
+			//     THE THREE-WAY SPLIT is the whole point of the class-2 block above:
+			//       class 1 (torso) -> legal at any height;
+			//       class 2 (legs)  -> legal ONLY below the authored pin band;
+			//       neither         -> OutOfInfluenceSet, as before.
+			//     A leg bone above the pin band is counted SEPARATELY rather than folded into
+			//     OutOfInfluenceSet, because it names a different defect with a different fix:
+			//     the transfer reached a leg from the chest, which is a sampler bug, not a
+			//     garment-design disagreement.
 			float Sum = 0.0f;
 			bool bAllExpected = true;
+			const float VertexZ = (bHavePositions && SimPositions.IsValidIndex(VertexIndex))
+				? SimPositions[VertexIndex].Z : 0.0f;
 			for (int32 Influence = 0; Influence < Indices.Num(); ++Influence)
 			{
 				const int32 BoneIndex = Indices[Influence];
@@ -1000,14 +1239,53 @@ bool FGNClothSimMeshIsSkinnedToRealBonesTest::RunTest(const FString& Parameters)
 					bAllExpected = false;
 					continue;
 				}
-				if (!AllowedIndices.Contains(BoneIndex))
+				if (LegBoneIndices.Contains(BoneIndex))
+				{
+					++LegBoneInfluence;
+					if (!bHavePositions || VertexZ >= kPinBandBottomZ)
+					{
+						++LegBoneAbovePinBand;
+						bAllExpected = false;
+						if (LegBoneAbovePinBand <= 5)
+						{
+							AddError(FString::Printf(
+								TEXT("vertex %d at z=%.2f cm takes leg bone '%s', which is ")
+								TEXT("ILLEGAL at or above the authored pin band bottom ")
+								TEXT("(z=%.3f cm, pin.json:17 z_weight0_below). The ribcage is not ")
+								TEXT("driven by the thigh: below that height the cloak is free and ")
+								TEXT("wraps the legs, above it the cloak is pinned to the torso. A ")
+								TEXT("leg influence up here means the transfer sampled the wrong part ")
+								TEXT("of the body."),
+								VertexIndex, VertexZ,
+								*RefSkel.GetRawRefBoneInfo()[BoneIndex].Name.ToString(),
+								kPinBandBottomZ));
+						}
+					}
+					BonesObserved.Add(BoneIndex);
+				}
+				else if (AllowedIndices.Contains(BoneIndex))
+				{
+					BonesObserved.Add(BoneIndex);
+				}
+				else
 				{
 					++OutOfInfluenceSet;
 					bAllExpected = false;
 				}
-				else
+
+				// Per-bone height extent, so the receipt carries WHERE each bone acts.
+				if (bHavePositions)
 				{
-					BonesObserved.Add(BoneIndex);
+					BoneVertCount.FindOrAdd(BoneIndex)++;
+					if (FVector2f* Extent = BoneZExtent.Find(BoneIndex))
+					{
+						Extent->X = FMath::Min(Extent->X, VertexZ);
+						Extent->Y = FMath::Max(Extent->Y, VertexZ);
+					}
+					else
+					{
+						BoneZExtent.Add(BoneIndex, FVector2f(VertexZ, VertexZ));
+					}
 				}
 			}
 
@@ -1060,6 +1338,16 @@ bool FGNClothSimMeshIsSkinnedToRealBonesTest::RunTest(const FString& Parameters)
 	                       TEXT("298-301), not the binding bone."),
 	                       *FString::Join(AllowedNames, TEXT(",")),
 	                       *FString::Join(ObservedNames, TEXT(","))));
+	AddInfo(FString::Printf(
+		TEXT("class 2 LEG bones allowed=[%s] gated at z < %.3f cm (pin.json:17): ")
+		TEXT("leg influences=%d  of which ABOVE the pin band=%d"),
+		*FString::Join(LegBoneNames, TEXT(",")), kPinBandBottomZ, LegBoneInfluence,
+		LegBoneAbovePinBand));
+	// ⛔ WHY THIS TABLE, and it is the receipt for the reversal above. "observed=[...]" says
+	// WHICH bones appeared; it cannot say whether a leg influence sits on the hem, where it
+	// belongs, or on the collar, where it would be a defect. This table is what makes the
+	// class-2 decision checkable by the next reader instead of taken on trust.
+	ReportBoneZExtents(*this, RefSkel, BoneZExtent, BoneVertCount, LegBoneIndices);
 
 	// ---- THE GATE. Every message names the engine line that produces the failure. ----------
 	if (TotalVerts == 0)
@@ -1087,8 +1375,26 @@ bool FGNClothSimMeshIsSkinnedToRealBonesTest::RunTest(const FString& Parameters)
 	if (OutOfSkeleton > 0 || OutOfInfluenceSet > 0)
 	{
 		AddError(FString::Printf(TEXT("%d influences are out of skeleton and %d are real bones ")
-		                         TEXT("outside the cloak set. The transfer sampled the wrong part ")
+		                         TEXT("outside BOTH cloak classes. Note that head and jaw are in ")
+		                         TEXT("NEITHER class and never will be: the hood is a separate ")
+		                         TEXT("rigid mesh whose bottom edge (147.40 cm) is ABOVE this ")
+		                         TEXT("sheet's top (144.02 cm). The transfer sampled the wrong part ")
 		                         TEXT("of the body."), OutOfSkeleton, OutOfInfluenceSet));
+	}
+	if (LegBoneAbovePinBand > 0)
+	{
+		// Separate from OutOfInfluenceSet on purpose: this is a SAMPLER finding (a leg
+		// reached the pinned chest band), not a garment-design disagreement, and merging the
+		// two would hide which one happened.
+		AddError(FString::Printf(TEXT("%d leg-bone influences sit AT OR ABOVE the authored pin ")
+		                         TEXT("band bottom (z=%.3f cm). Below that height a leg influence ")
+		                         TEXT("is correct -- the cloak is floor-length (hem at 3.22 cm, ")
+		                         TEXT("pin.json:60-63) and wraps the legs. Above it the cloak is ")
+		                         TEXT("pinned to the torso, so this is a defect. ⛔ DO NOT fix this by ")
+		                         TEXT("widening the gate: the gate is the authored pin-band ")
+		                         TEXT("constant, and raising it to swallow these would re-hide the ")
+		                         TEXT("very sampling bug the gate exists to catch."),
+		                         LegBoneAbovePinBand, kPinBandBottomZ));
 	}
 	if (BadWeightSum > 0)
 	{
@@ -1109,6 +1415,661 @@ bool FGNClothSimMeshIsSkinnedToRealBonesTest::RunTest(const FString& Parameters)
 		AddError(TEXT("NOT ONE sim vertex is skinned to a bone in the expected cloak set. ")
 		         TEXT("Passing this file's other six tests does not contradict that: ")
 		         TEXT("HasValidSimulationData, CollectionClothFacade.cpp:28-35, is five COUNTS and ")
+		         TEXT("reads no bone index."));
+	}
+	return true;
+}
+
+// =====================================================================================
+// 8. THE RENDER MESH EXISTS, IS THE SIZE THE ENGINE CONTRACT SAYS, AND IS NOT ROOT-BOUND
+//    Target: the last real cloth gap. CA_GN_Cloak simulates 4,586 vertices and RENDERS
+//    NOTHING -- HasValidRenderData() (CollectionClothFacade.cpp:37-43) is false.
+//    Failure caught: an author run that produces a perfect sim mesh and a perfect save with
+//    no render group at all, which saves cleanly, opens cleanly, and draws nothing.
+//    Test 2 catches the ABSENCE via HasValidRenderData(); this one additionally pins the
+//    counts to the engine's own contract and reads the bone arrays' CONTENTS.
+// =====================================================================================
+//
+//    WHY A COUNT-ONLY TEST IS NOT ENOUGH, and this is the reason the root-bind clause is
+//    here and not optional:
+//    ⛔ FClothGeometryTools::CopySimMeshToRenderMesh ENDS by calling
+//       BindMeshToRootBone(ClothCollection, /*bBindSimMesh*/false, /*bBindRenderMesh*/true)
+//       -- ClothGeometryTools.cpp:624-627 -- whose render half, :844-855, writes
+//           BoneIndices[i] = { 0 };  BoneWeights[i] = { 1.0f };      // :852-853
+//       on EVERY render vertex. So the render group this test counts arrives with the RIGHT
+//       vertex count, the RIGHT face count, ONE pattern, a valid HasValidRenderData(), and a
+//       perfectly correct set of counts -- and every one of those would be 4,586 / 9,000 / 1
+//       whether the cloak is bound to the spine or welded to the skeleton root.
+//       A count-only assertion therefore PASSES ON THE DEGENERATE GROUP, which is the same
+//       mistake the banner at the top of this file records for tests 1-6 against D4, repeated
+//       one group over. The load-bearing assertion here is DegenerateRootVertices == 0.
+//
+//    THE EXPECTED NUMBERS, and where each comes from. Two independent derivations per row,
+//    because one is not a receipt:
+//      sim 2D verts  4,586   GN_CloakCloth_sim.pin.json:31 verts_used 4586
+//                          == ClothGeometryTools.cpp:539 GetNumSimVertices2D()
+//      sim faces     9,000   GN_CloakCloth_sim.pin.json:32 tris 9000
+//                          == ClothGeometryTools.cpp:538 GetNumSimFaces()
+//      render verts  4,586   :539 feeds :544 SetNumRenderVertices(bSingleRenderPattern=true)
+//      render faces  9,000   :538 feeds :545 SetNumRenderFaces(bSingleRenderPattern=true)
+//      patterns          1   :536 NumRenderPatterns = bSingleRenderPattern ? 1 : ...
+//    ⛔ NOT A MULTIPLE OF ANYTHING ELSE. The 172 boundary edges (pin.json:34) are a property
+//    of the cylinder's two open rims -- chi = 4586 - 13586 + 9000 = 0 -- and
+//    CopySimMeshToRenderMesh never touches the seam machinery, so they create no extra
+//    render vertices. A spec that multiplies by them is wrong.
+//    ⛔ AND render vertex i IS sim vertex i here. :533 says `// Use 2D topology (unwelded
+//    mesh)`, but welding only happens through the seam facade
+//    (CollectionClothSeamFacade.cpp:120) and this collection has ZERO seams, so
+//    SimVertex3DLookup is the identity written at CollectionClothSimPatternFacade.cpp:280.
+//    So the test asserts the CONTRACT (render == sim2D, render faces == sim faces) AND the
+//    CONSTANT, and a regression in both meshes at once is still caught.
+//
+//    ⛔ AUTHORED RED ON PURPOSE, and it is red for a reason that is not the test's fault:
+//    the stage that creates the render group is stage [7.4] of
+//    GNClothCollectionAuthor.cpp, and creating it writes a .uasset. Until an author pass has
+//    run and RE-SAVED CA_GN_Cloak, this asset still has no render group and this test is
+//    correctly red. Per the banner at the top of this file: do not silence it to get a green
+//    run. A green here means the asset was regenerated, nothing else.
+// =====================================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNClothRenderMeshIsPopulatedAndSkinnedTest,
+	"GrandpaNight.Cloth.RenderMeshIsPopulatedAndSkinned",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNClothRenderMeshIsPopulatedAndSkinnedTest::RunTest(const FString& Parameters)
+{
+	using namespace GNClothTestPrivate;
+
+	// The measured sheet. See the derivation table above this test.
+	static constexpr int32 kExpectedRenderVerts = 4586;
+	static constexpr int32 kExpectedRenderFaces = 9000;
+	static constexpr int32 kExpectedRenderPatterns = 1;
+	static constexpr float WeightSumTolerance = 1.e-3f;
+
+	UChaosClothAsset* Asset = LoadChecked<UChaosClothAsset>(*this, TEXT("cloth asset"),
+	                                                       kClothAssetPath);
+	if (!Asset)
+	{
+		return false;
+	}
+	USkeletalMesh* Mesh = LoadChecked<USkeletalMesh>(*this, TEXT("skeletal mesh"),
+	                                                 kSkeletonMeshPath);
+	if (!Mesh)
+	{
+		return false;
+	}
+	// ClothAsset.cpp:546 -- the asset's reference skeleton is the mesh's. FindRawBoneIndex, not
+	// FindBoneIndex, to match ClothSimulationModel.cpp:216 and remove any compact-vs-raw
+	// ambiguity. Same reasoning as SimMeshIsSkinnedToRealBones above.
+	const FReferenceSkeleton& RefSkel = Mesh->GetRefSkeleton();
+
+	// ⛔⛔ THE RENDER-GROUP INFLUENCE SET, which until now this test did not assert at all.
+	//
+	// The gap, stated precisely: clause (3) below used to check only
+	// RefSkel.IsValidIndex(BoneIndex). That asks "is this a bone?" and never "is this a
+	// CLOAK bone?", so a render group carrying pelvis/thigh/shin influence -- the same five
+	// bones that made the sim-side test red -- would have sailed through here in silence.
+	// Every other clause in this test is a COUNT or a validity check, so none of them can
+	// see it either. The sim side was covered; the render side had ZERO coverage of the
+	// influence set.
+	//
+	// What this CAN and CANNOT prove, so the assertion is not oversold:
+	//   * It CANNOT be independently decisive, because ClothGeometryTools.cpp:620-621 makes
+	//     the render groups a verbatim copy of the sim ones. Equal by construction.
+	//   * What it DOES pin is the copy. Stage [7.4] calls CopySimMeshToRenderMesh, whose
+	//     :627 tail calls BindMeshToRootBone(..., bBindRenderMesh=true), and whose render
+	//     half (:850-854) writes BoneIndices[i]={0}, BoneWeights[i]={1.0f} on EVERY vertex.
+	//     So immediately after [7.4] the render group is 100% root-bound -- measured, not
+	//     inferred: GNClothCollectionAuthor's `rendermesh` stage reports
+	//     root_bound_before_7_5=4586. Only stage [7.5] restores the copied bones. This
+	//     assertion is what fails if [7.5] is ever skipped, reordered, or regressed, and
+	//     the counts above (4,586 / 9,000 / 1 pattern, HasValidRenderData true) would still
+	//     pass on that degenerate group -- which is the whole argument in the banner.
+	const FCloakInfluenceSets Bones = ResolveCloakBones(*this, RefSkel);
+	if (Bones.Torso.IsEmpty())
+	{
+		AddError(TEXT("none of the expected cloak bones exist, so the influence-set clauses ")
+		         TEXT("below would run against an empty allow-list and pass VACUOUSLY. Failing ")
+		         TEXT("loudly instead of reporting a green run."));
+		return false;
+	}
+
+	int32 TotalRenderPatterns = 0;
+	int32 TotalRenderVerts = 0;
+	int32 TotalRenderFaces = 0;
+	int32 TotalSimVerts2D = 0;
+	int32 TotalSimFaces = 0;
+	int32 EmptyEntries = 0;
+	int32 StrideMismatch = 0;
+	int32 DegenerateRootVertices = 0;
+	int32 OutOfSkeleton = 0;
+	int32 BadWeightSum = 0;
+	int32 SkinnedToRealBone = 0;
+	int32 ZeroTangents = 0;
+	int32 NonWhiteColors = 0;
+	bool bAllRenderDataValid = true;
+	bool bHasRenderMesh = true;
+	bool bAllValidIndex = true;
+	// The render-side mirror of the sim-side class-2 tally. Same names, same gate, same
+	// meaning -- see the class-2 derivation in SimMeshIsSkinnedToRealBones.
+	int32 LegBoneInfluence = 0;
+	int32 LegBoneAbovePinBand = 0;
+	int32 RenderOutOfInfluenceSet = 0;
+	TSet<int32> BonesObserved;
+	TMap<int32, FVector2f> BoneZExtent;
+	TMap<int32, int32> BoneVertCount;
+
+	for (const TSharedRef<const FManagedArrayCollection>& C : ConstColls(Asset))
+	{
+		UE::Chaos::ClothAsset::FCollectionClothConstFacade F(C);
+		// CollectionClothFacade.h:61, and ClothGeometryTools.cpp:479-483 -- the two engine
+		// booleans that actually mean "the cloak renders". Both are recorded; both are read.
+		bAllRenderDataValid &= F.HasValidRenderData();
+		// ClothGeometryTools.h:13 -- namespace UE::Chaos::ClothAsset. Spelled out in full,
+		// for the same reason the facade is: this file has no using-directive for that
+		// namespace, and `using namespace GNClothTestPrivate;` does not bring it in.
+		bHasRenderMesh &= UE::Chaos::ClothAsset::FClothGeometryTools::HasRenderMesh(C);
+
+		TotalRenderPatterns += F.GetNumRenderPatterns();
+		TotalRenderVerts += F.GetNumRenderVertices();
+		TotalRenderFaces += F.GetNumRenderFaces();
+		TotalSimVerts2D += F.GetNumSimVertices2D();
+		TotalSimFaces += F.GetNumSimFaces();
+
+		if (F.GetNumRenderVertices() == 0)
+		{
+			// Not a bare `continue`: that would leave every counter at zero and the report
+			// below would read as a clean run over nothing, which is the failure shape this
+			// whole test exists to be immune to. The gate at the bottom catches TotalRenderVerts
+			// == 0 explicitly; saying so here names WHICH collection and which predicate.
+			AddError(TEXT("a collection has 0 render vertices, so the loops below are vacuous and ")
+			         TEXT("this test proved nothing. HasValidRenderData() is false for it ")
+			         TEXT("(CollectionClothFacade.cpp:37-43) and so is HasRenderMesh ")
+			         TEXT("(ClothGeometryTools.cpp:479-483). The render group is ABSENT -- it was ")
+			         TEXT("never written, not written wrongly."));
+			continue;
+		}
+
+		const TConstArrayView<TArray<int32>> BoneIndices = F.GetRenderBoneIndices();
+		const TConstArrayView<TArray<float>> BoneWeights = F.GetRenderBoneWeights();
+		// Render vertex positions, for the class-2 height gate. CollectionClothFacade.h:208,
+		// same render-vertex indexing as the bone arrays above (:214-215).
+		const TConstArrayView<FVector3f> RenderPositions = F.GetRenderPosition();
+		if (BoneIndices.Num() != F.GetNumRenderVertices() ||
+		    BoneWeights.Num() != F.GetNumRenderVertices())
+		{
+			// Length-check BEFORE any indexing. ClothAsset.cpp:50 `check`s these agree, but a
+			// check here would take the process down and name no collection, and indexing N
+			// entries into a shorter array is an out-of-bounds read -- a bug, not a diagnostic.
+			AddError(FString::Printf(TEXT("render bone arrays are %d indices / %d weights ")
+				                         TEXT("against %d render vertices. ")
+				                         TEXT("ClothAsset.cpp:50 checks these are equal."),
+				                         BoneIndices.Num(), BoneWeights.Num(),
+				                         F.GetNumRenderVertices()));
+			continue;
+		}
+		// Same non-silent-degradation rule as the sim side: if the heights cannot be read the
+		// gate cannot run, and FCloakInfluenceSets::Classify is written to report that as
+		// LegAbovePin rather than to bless the influence. Stated here so the reason the
+		// counters below are trustworthy is visible.
+		if (RenderPositions.Num() != F.GetNumRenderVertices())
+		{
+			AddError(FString::Printf(TEXT("render positions are %d against %d render vertices, ")
+			                         TEXT("so the class-2 leg-bone HEIGHT GATE cannot run and ")
+			                         TEXT("every render leg influence below is counted UNVERIFIED ")
+			                         TEXT("rather than legal. CollectionClothFacade.h:208 sizes ")
+			                         TEXT("these together."), RenderPositions.Num(),
+			                         F.GetNumRenderVertices()));
+		}
+
+		for (int32 VertexIndex = 0; VertexIndex < F.GetNumRenderVertices(); ++VertexIndex)
+		{
+			const TArray<int32>& Indices = BoneIndices[VertexIndex];
+			const TArray<float>& Weights = BoneWeights[VertexIndex];
+
+			// (1) NON-VACUITY on the ARRAY, not just the group. An empty entry IS the defect
+			//     and it is what trips ClothAsset.cpp:53, so it is asserted directly: an empty
+			//     array sails through any "is this a real bone?" question.
+			if (Indices.IsEmpty() || Weights.IsEmpty())
+			{
+				++EmptyEntries;
+				continue;
+			}
+			if (Indices.Num() != Weights.Num())
+			{
+				++StrideMismatch;
+				continue;
+			}
+
+			// (2) ⛔ THE LOAD-BEARING ASSERTION IN THIS TEST. This is the literal body of
+			//     ClothGeometryTools.cpp:852-853, the render half of BindMeshToRootBone, which
+			//     CopySimMeshToRenderMesh itself calls at :627. A root-bound group has the
+			//     RIGHT counts -- 4,586 verts, 9,000 faces, 1 pattern -- so every other clause
+			//     in this test passes on it. This is what a count-only test cannot see, and it
+			//     is the same argument the banner at the top of this file makes about D4 on
+			//     the sim side.
+			if (Indices.Num() == 1 && Indices[0] == 0 &&
+			    FMath::IsNearlyEqual(Weights[0], 1.0f, 1.e-4f))
+			{
+				++DegenerateRootVertices;
+				continue;
+			}
+
+			// (3) EVERY influence is a real bone AND in one of the two cloak classes.
+			//     ⛔ THE SECOND HALF OF THIS CLAUSE IS NEW, and it is the reason the render
+			//     group had no influence-set coverage. IsValidIndex alone asks "is this a
+			//     bone?"; membership asks "is this a CLOAK bone?", which is what catches a
+			//     transfer that reached a leg or a finger from the collar. Before this, the
+			//     sim test caught that and the render test did not -- and the render mesh is
+			//     the one the player actually sees.
+			float Sum = 0.0f;
+			bool bAllReal = true;
+			const float VertexZ = (RenderPositions.IsValidIndex(VertexIndex))
+				? RenderPositions[VertexIndex].Z : 0.0f;
+			for (int32 Influence = 0; Influence < Indices.Num(); ++Influence)
+			{
+				const int32 BoneIndex = Indices[Influence];
+				Sum += Weights[Influence];
+				if (!RefSkel.IsValidIndex(BoneIndex))
+				{
+					++OutOfSkeleton;
+					bAllReal = false;
+					continue;
+				}
+
+				const EGCloakBoneClass Class =
+					Bones.Classify(BoneIndex, RenderPositions.IsValidIndex(VertexIndex), VertexZ);
+				switch (Class)
+				{
+				case EGCloakBoneClass::Torso:
+					break;
+				case EGCloakBoneClass::LegBelowPin:
+					++LegBoneInfluence;
+					break;
+				case EGCloakBoneClass::LegAbovePin:
+					++LegBoneInfluence;
+					++LegBoneAbovePinBand;
+					bAllReal = false;
+					if (LegBoneAbovePinBand <= 5)
+					{
+						AddError(FString::Printf(
+							TEXT("render vertex %d at z=%.2f cm takes leg bone '%s', ILLEGAL at ")
+							TEXT("or above the authored pin band bottom (z=%.3f cm, ")
+							TEXT("pin.json:17). Below that height the cloak is free and wraps ")
+							TEXT("the legs; above it the cloak is pinned to the torso. ⛔ On the ")
+							TEXT("RENDER group this is the signature of stage [7.5] not having ")
+							TEXT("run: CopySimMeshToRenderMesh copies the sim bones at ")
+							TEXT("ClothGeometryTools.cpp:620-621 and then destroys that copy at ")
+							TEXT(":627 -> :850-854. Check the stage ORDER before the geometry."),
+							VertexIndex, VertexZ,
+							*RefSkel.GetRawRefBoneInfo()[BoneIndex].Name.ToString(),
+							kPinBandBottomZ));
+					}
+					break;
+				case EGCloakBoneClass::NotAllowed:
+				default:
+					++RenderOutOfInfluenceSet;
+					bAllReal = false;
+					break;
+				}
+				BonesObserved.Add(BoneIndex);
+
+				// Per-bone height extent, so the receipt carries WHERE each bone acts.
+				BoneVertCount.FindOrAdd(BoneIndex)++;
+				if (FVector2f* Extent = BoneZExtent.Find(BoneIndex))
+				{
+					Extent->X = FMath::Min(Extent->X, VertexZ);
+					Extent->Y = FMath::Max(Extent->Y, VertexZ);
+				}
+				else
+				{
+					BoneZExtent.Add(BoneIndex, FVector2f(VertexZ, VertexZ));
+				}
+			}
+			// (4) WEIGHTS SUM TO ONE, which :614's negated normals and a skipped
+			//     normalisation both survive.
+			if (bAllReal && !FMath::IsNearlyEqual(Sum, 1.0f, WeightSumTolerance))
+			{
+				++BadWeightSum;
+			}
+			if (bAllReal)
+			{
+				++SkinnedToRealBone;
+			}
+		}
+
+		// (5) Zero-length tangents, REPORTED NOT GATED. ClothGeometryTools.cpp:618-619 calls
+		//     Normalize() unguarded and Normalize() on a zero FVector3f returns zero, with no
+		//     log and no assert, so a vertex touched only by degenerate-UV triangles ends up
+		//     with a zero tangent and nothing says so. Whether that matters is a RENDER
+		//     judgement; the count is a field assertion, so the count is reported.
+		const TConstArrayView<FVector3f> TangentU = F.GetRenderTangentU();
+		const TConstArrayView<FVector3f> TangentV = F.GetRenderTangentV();
+		for (int32 VertexIndex = 0; VertexIndex < F.GetNumRenderVertices(); ++VertexIndex)
+		{
+			if (TangentU.IsValidIndex(VertexIndex) && TangentV.IsValidIndex(VertexIndex) &&
+			    TangentU[VertexIndex].IsNearlyZero() && TangentV[VertexIndex].IsNearlyZero())
+			{
+				++ZeroTangents;
+			}
+		}
+		// (6) Render colour is forced opaque white at ClothGeometryTools.cpp:617. The FBX's
+		//     R/G/B pin channels are NOT vertex colours to the renderer -- they were consumed
+		//     into weight maps -- so a non-white render colour means the data was authored
+		//     somewhere this test has not accounted for. Cheap, and it is a real signal.
+		const TConstArrayView<FLinearColor> Colors = F.GetRenderColor();
+		for (int32 VertexIndex = 0; VertexIndex < F.GetNumRenderVertices(); ++VertexIndex)
+		{
+			if (Colors.IsValidIndex(VertexIndex) &&
+			    !Colors[VertexIndex].Equals(FLinearColor::White, 1.e-3f))
+			{
+				++NonWhiteColors;
+			}
+		}
+	}
+
+	// The bone distribution ON THE RENDER MESH, which is its own claim and not the sim's.
+	// Sorted for a diffable receipt, same reason as the author's Describe().
+	TArray<FString> ObservedNames;
+	for (const int32 BoneIndex : BonesObserved)
+	{
+		ObservedNames.Add(RefSkel.GetRawRefBoneInfo()[BoneIndex].Name.ToString());  // :273
+	}
+	ObservedNames.Sort();
+
+	AddInfo(FString::Printf(
+		TEXT("render patterns=%d  render verts=%d  render faces=%d  (sim2D=%d  simFaces=%d)"),
+		TotalRenderPatterns, TotalRenderVerts, TotalRenderFaces, TotalSimVerts2D,
+		TotalSimFaces));
+	AddInfo(FString::Printf(
+		TEXT("empty=%d  stride mismatch=%d  DEGENERATE(bone0,w1)=%d  out-of-skeleton=%d  ")
+		TEXT("bad weight sum=%d  skinned to a real bone=%d  zero tangents=%d  ")
+		TEXT("non-white colours=%d"),
+		EmptyEntries, StrideMismatch, DegenerateRootVertices, OutOfSkeleton, BadWeightSum,
+		SkinnedToRealBone, ZeroTangents, NonWhiteColors));
+	AddInfo(FString::Printf(TEXT("render mesh bones observed=[%s]"),
+	                       *FString::Join(ObservedNames, TEXT(","))));
+	// ⛔ THE RENDER-SIDE INFLUENCE RECEIPT, and the reason it is not simply "same as the sim
+	// side". Equal by construction (ClothGeometryTools.cpp:620-621) does NOT mean
+	// automatically equal: :627 hands the group to BindMeshToRootBone, which rewrites every
+	// vertex to bone 0. So these counts are what prove stage [7.5] ran.
+	AddInfo(FString::Printf(
+		TEXT("class 2 LEG bones allowed=[%s] gated at z < %.3f cm (pin.json:17): ")
+		TEXT("leg influences=%d  of which ABOVE the pin band=%d  outside BOTH classes=%d"),
+		*FString::Join(Bones.LegNames, TEXT(",")), kPinBandBottomZ, LegBoneInfluence,
+		LegBoneAbovePinBand, RenderOutOfInfluenceSet));
+	ReportBoneZExtents(*this, RefSkel, BoneZExtent, BoneVertCount, Bones.Leg);
+
+	// ---- THE HISTOGRAM, IN SUMMARY FORM, BECAUSE THE TABLE ABOVE IS SORTED BY NAME ----
+	//
+	// ReportBoneZExtents prints a count and a height band per bone, sorted ALPHABETICALLY
+	// (it is diffed between runs). That is the right order for a receipt and the wrong one
+	// for reading a distribution: nothing in it says which bone DOMINATES, and "12 bones,
+	// 4586 verts" is a statement about cardinality, not about shape. A flat fill and a
+	// correct transfer have the same cardinality when the flat fill happens to touch a
+	// handful of indices.
+	//
+	// So: the dominant bone, its share, and -- the number that actually carries the claim --
+	// how many vertices are NOT on it. On a flat fill that last figure is 0, and it is the
+	// only one of the three that cannot be produced by a single index.
+	int32 RenderDominantBone = INDEX_NONE;
+	int32 RenderDominantCount = 0;
+	for (const TPair<int32, int32>& Pair : BoneVertCount)
+	{
+		if (Pair.Value > RenderDominantCount)
+		{
+			RenderDominantCount = Pair.Value;
+			RenderDominantBone = Pair.Key;
+		}
+	}
+	const int32 RenderDistinctBones = BoneVertCount.Num();
+	// Read from TotalRenderVerts, NOT from the sum of the histogram. The two are equal only
+	// if every vertex contributed to exactly one bone, which is not guaranteed by the walk
+	// above, and a share computed against a wrong denominator is a wrong percentage that
+	// still looks like a percentage.
+	const int32 RenderOffDominant = TotalRenderVerts - RenderDominantCount;
+	const FString RenderDominantName =
+		(RefSkel.IsValidIndex(RenderDominantBone) && RenderDominantBone != INDEX_NONE)
+			? RefSkel.GetRawRefBoneInfo()[RenderDominantBone].Name.ToString()
+			: FString(TEXT("<none>"));
+	AddInfo(FString::Printf(
+		TEXT("render BONE HISTOGRAM: %d distinct bone(s); dominant '%s' = %d of %d verts "
+		     "(%.2f%%); %d verts (%.2f%%) NOT on the dominant bone"),
+		RenderDistinctBones, *RenderDominantName, RenderDominantCount, TotalRenderVerts,
+		TotalRenderVerts > 0 ? (100.0 * RenderDominantCount / TotalRenderVerts) : 0.0,
+		RenderOffDominant,
+		TotalRenderVerts > 0 ? (100.0 * RenderOffDominant / TotalRenderVerts) : 0.0));
+	AddInfo(FString::Printf(
+		TEXT("HasValidRenderData=%d  HasRenderMesh=%d  (%d expected render verts)"),
+		bAllRenderDataValid ? 1 : 0, bHasRenderMesh ? 1 : 0, kExpectedRenderVerts));
+
+	// ---- THE GATE ------------------------------------------------------------------------
+	// ⛔ THE CLAUSE THAT MAKES THE WHOLE TEST NON-VACUOUS. Everything above iterates over the
+	// render vertices; with none of them, every count is zero, every loop body never runs, and
+	// a test without this line reports a clean run over nothing. It is the same guard
+	// SimMeshIsSkinnedToRealBones carries at its own TotalVerts == 0.
+	if (TotalRenderVerts == 0 && TotalRenderPatterns == 0)
+	{
+		// NOT FString::Printf. In UE 5.8 that is
+		// UnrealString.h.inl:1376  template <typename... Types> static FString Printf(
+		//                             TCheckedFormatString<FmtCharType, Types...> Fmt, Types... Args)
+		// -- a variadic template, so a call with NO variadic arguments fails deduction and is
+		// a C2143, not a harmless no-op. Measured on this build. A message with no %-conversions
+		// therefore goes to AddError directly, which is what the rest of this file does.
+		AddError(TEXT("CA_GN_Cloak has NO render group at all: 0 patterns, 0 render vertices, 0 ")
+		         TEXT("render faces. HasValidRenderData() is false (CollectionClothFacade.cpp:37-43) ")
+		         TEXT("and HasRenderMesh() is false (ClothGeometryTools.cpp:479-483). The cloak ")
+		         TEXT("SIMULATES and RENDERS NOTHING -- not even a pin band, because ")
+		         TEXT("ClothAssetBuilder.cpp:161-162 derives NumSections from GetNumRenderPatterns(), ")
+		         TEXT("so there is no FSkelMeshSection to draw. UChaosClothAsset::CreatePreviewAssetCopy ")
+		         TEXT("(ClothAsset.cpp:816-823) will substitute a SIM-MODEL PREVIEW, so a screenshot ")
+		         TEXT("of this asset looks plausible and shows the simulation mesh, not the cloak. ")
+		         TEXT("Fix: run GNClothCollectionAuthor.AuthorClothAsset, whose stage [7.4] calls ")
+		         TEXT("FClothGeometryTools::CopySimMeshToRenderMesh. This test went red BEFORE that ")
+		         TEXT("run and is expected to stay red until the asset is re-saved."));
+	}
+	else if (TotalRenderVerts == 0 || TotalRenderPatterns == 0)
+	{
+		AddError(FString::Printf(TEXT("the render group is PARTIAL: %d patterns / %d vertices / ")
+		                         TEXT("%d faces. One absence with three readers is the usual "
+		                             "shape -- SetNumRenderPatterns is the only writer of "
+		                             "RenderPatterns and each pattern owns a pair of vertex/face "
+		                             "extents -- so a partial one is a finding about the extents, "
+		                             "not a tolerance."),
+		                         TotalRenderPatterns, TotalRenderVerts, TotalRenderFaces));
+	}
+	if (!bAllRenderDataValid)
+	{
+		AddError(TEXT("HasValidRenderData() is false on at least one collection ")
+		         TEXT("(CollectionClothFacade.h:61). The engine's render-side boolean says the ")
+		         TEXT("same thing: see the count above."));
+	}
+	if (!bHasRenderMesh)
+	{
+		AddError(TEXT("FClothGeometryTools::HasRenderMesh is false (ClothGeometryTools.cpp:479-483) ")
+		         TEXT("even where the counts above look right. Two readers of the same arrays ")
+		         TEXT("disagreeing is a finding about the per-pattern extents."));
+	}
+	if (TotalRenderPatterns < kExpectedRenderPatterns)
+	{
+		AddError(FString::Printf(TEXT("%d render patterns, expected at least %d ")
+		                         TEXT("(ClothGeometryTools.cpp:536 with bSingleRenderPattern=true). ")
+		                         TEXT("One pattern == one FSkelMeshSection == one draw call."),
+		                         TotalRenderPatterns, kExpectedRenderPatterns));
+	}
+	// THE CONTRACT and the CONSTANT, both. The contract alone would pass if the sim sheet
+	// regressed; the constant alone would pass if the engine contract changed. Together they
+	// mean a change to either mesh has to be justified in a comment.
+	if (TotalRenderVerts != TotalSimVerts2D)
+	{
+		AddError(FString::Printf(TEXT("%d render vertices against %d sim vertices 2D. ")
+		                         TEXT("ClothGeometryTools.cpp:539 reads GetNumSimVertices2D() and ")
+		                         TEXT(":544 copies it verbatim, so these are the same number by ")
+		                         TEXT("construction -- which is exactly why a difference is a ")
+		                         TEXT("finding about the writer, not a tolerance."),
+		                         TotalRenderVerts, TotalSimVerts2D));
+	}
+	if (TotalRenderFaces != TotalSimFaces)
+	{
+		AddError(FString::Printf(TEXT("%d render faces against %d sim faces. ")
+		                         TEXT("ClothGeometryTools.cpp:538 reads GetNumSimFaces() and :545 ")
+		                         TEXT("copies it verbatim."), TotalRenderFaces, TotalSimFaces));
+	}
+	if (TotalRenderVerts != kExpectedRenderVerts)
+	{
+		AddError(FString::Printf(TEXT("render mesh has %d vertices, expected %d ")
+		                         TEXT("(GN_CloakCloth_sim.pin.json:31 verts_used). ⛔ NOT a multiple "
+		                             "of the 172 boundary edges (pin.json:34): chi = "
+		                             "4586 - 13586 + 9000 = 0, the sheet is a cylinder, and "
+		                             "CopySimMeshToRenderMesh never touches the seam machinery."),
+		                         TotalRenderVerts, kExpectedRenderVerts));
+	}
+	if (TotalRenderFaces != kExpectedRenderFaces)
+	{
+		AddError(FString::Printf(TEXT("render mesh has %d faces, expected %d ")
+		                         TEXT("(GN_CloakCloth_sim.pin.json:32 tris)."),
+		                         TotalRenderFaces, kExpectedRenderFaces));
+	}
+	if (DegenerateRootVertices > 0)
+	{
+		AddError(FString::Printf(
+			TEXT("%d of %d render vertices are bound to bone 0 at weight 1.0 -- the literal body ")
+			TEXT("of ClothGeometryTools.cpp:852-853, the render half of BindMeshToRootBone, ")
+			TEXT("which CopySimMeshToRenderMesh calls at :624-627. ⛔ THE COUNTS ABOVE ARE ")
+			TEXT("CORRECT ON THIS GROUP: 4,586 verts, 9,000 faces, 1 pattern, and ")
+			TEXT("HasValidRenderData() true. A count-only test PASSES here. The render mesh is ")
+			TEXT("welded to the skeleton root and ignores the spine. If this fires on a freshly ")
+			TEXT("authored asset, the cause is ORDER: stage [7.4] must run BEFORE stage [7.5], ")
+			TEXT("because [7.4] IS the call that binds to root."),
+			DegenerateRootVertices, TotalRenderVerts));
+	}
+	// ---- ⛔ THE GENERALIZED GATE: A FLAT FILL WEARING A NON-ZERO BONE INDEX ----------
+	//
+	// WHY THIS IS SEPARATE FROM DegenerateRootVertices ABOVE. That counter asks one
+	// question about ONE signature: bone 0, weight 1.0f. It is the engine's signature, so
+	// checking it is right and checking only it is not enough -- a group flat-filled onto
+	// spine_02, or onto pelvis, has `DegenerateRootVertices == 0` and every count in this
+	// test exactly right.
+	//
+	// ⛔ AND THIS IS NOT A HYPOTHETICAL NEIGHBOUR. It is the MIRROR of the defect the whole
+	// author is organised around. Stage [7.5] transfers skin weights onto the RENDER group
+	// by position and must run AFTER stage [7.4]'s CopySimMeshToRenderMesh, because that
+	// call ends by destroying the sim bone copy it just made
+	// (ClothGeometryTools.cpp:620-621, then :624-627). Get the order wrong the other way and
+	// the render group is left holding the SIM group's distribution -- a single coherent set
+	// of bones applied to the whole sheet. Flat, non-zero, and invisible to every count in
+	// this file.
+	//
+	// WHY 2 IS A STRUCTURAL BOUND AND NOT A FITTED NUMBER. The [7.5] transfer samples the
+	// nearest body TRIANGLE per vertex (TransferSkinWeightsNode.cpp:760-767,
+	// TransferClosestPointOnSurface) over a sheet whose measured bounds are z = 3.22 cm to
+	// 144.02 cm (this file's SimSheetProvenance). The nearest body surface to a hem vertex
+	// flaring to +/-46.8 cm in X is a LEG; to a vertex at 144 cm under the collar it is a
+	// CLAVICLE. A SearchRadius cannot change that -- a radius is a match gate, and in both
+	// cases the leg and the clavicle are the ONLY match for their own heights. So "the whole
+	// garment resolves to one bone" is not a value this operator can return at any radius,
+	// and 2 is the smallest integer that is not 1.
+	//
+	// The margin on a healthy asset is large and is REPORTED above rather than asserted:
+	// 12 distinct bones, dominant spine_02 at 84.47%, 712 of 4586 vertices (15.53%) off the
+	// dominant bone. A gate placed at 8 would have been tuned until green; this one cannot be
+	// satisfied by the defect it is looking for at all.
+	//
+	// NON-VACUITY: TotalRenderVerts == 0 is already a hard error above, and both clauses are
+	// guarded on a non-zero denominator, so neither can pass by reading nothing.
+	if (TotalRenderVerts > 0 && RenderDistinctBones < 2)
+	{
+		AddError(FString::Printf(
+			TEXT("the render group resolves to %d distinct bone(s) across %d vertices. A ")
+			TEXT("position-based transfer over a sheet spanning 3.22-144.02 cm cannot return one ")
+			TEXT("bone for the whole garment, so this is a FLAT FILL on a non-zero index -- the ")
+			TEXT("same defect as root-binding and invisible to DegenerateRootVertices, which ")
+			TEXT("recognises only bone 0. Stage [7.4]/[7.5] ordering is what to check: ")
+			TEXT("ClothGeometryTools.cpp:620-621 copies the sim bones and :624-627 destroys that ")
+			TEXT("copy, so [7.5] has to overwrite it afterwards."),
+			RenderDistinctBones, TotalRenderVerts));
+	}
+	// The share version of the same claim, and it catches a case the distinct-bone gate
+	// cannot: 4585 of 4586 on spine_02 with one stray on a clavicle clears `>= 2` while being
+	// just as flat. The bound is the structural ceiling -- a flat fill is 100% by definition,
+	// so requiring strictly fewer than the whole sheet describes the SHAPE of the defect
+	// rather than setting a tolerance on the data.
+	if (TotalRenderVerts > 0 && RenderOffDominant <= 0)
+	{
+		// The MEASURED numbers are printed, not asserted in prose. This message used to
+		// hardcode "every one of the N render vertices ... a 100% share", which is true by
+		// construction at this threshold -- and was still a lie the moment the threshold
+		// moved. The load-bearing probe caught exactly that: with the bound temporarily set
+		// to `< 713` the gate fired while printing "every one of the 4586 ... 100%" beside a
+		// measured 712 off the dominant bone. A failure message that restates a conclusion
+		// instead of the measurement is a receipt that cannot be trusted when the
+		// conclusion and the measurement disagree, which is the only moment it is read.
+		AddError(FString::Printf(
+			TEXT("the render group's dominant bone '%s' covers %d of %d vertices, leaving %d ")
+			TEXT("off it (%.2f%% share). A flat fill is 100%% by definition and a ")
+			TEXT("nearest-triangle transfer over a floor-length garment cannot produce one; ")
+			TEXT("measured on a healthy asset this figure is 712 of 4586 (15.53%%) off the ")
+			TEXT("dominant bone."),
+			*RenderDominantName, RenderDominantCount, TotalRenderVerts, RenderOffDominant,
+			TotalRenderVerts > 0 ? (100.0 * RenderDominantCount / TotalRenderVerts) : 0.0));
+	}
+	if (EmptyEntries > 0)
+	{
+		AddError(FString::Printf(TEXT("%d of %d render vertices have an EMPTY bone-index ")
+		                         TEXT("entry. ClothAsset.cpp:53 returns false on ")
+		                         TEXT("`!BoneIndices[i].Num()`, :552 fires ensureAlwaysMsgf and :554 ")
+		                         TEXT("welds -- so an empty array is the D4 state on the render mesh."),
+		                         EmptyEntries, TotalRenderVerts));
+	}
+	if (StrideMismatch > 0)
+	{
+		AddError(FString::Printf(TEXT("%d render vertices have a bone-index/weight stride ")
+		                         TEXT("mismatch. ClothAsset.cpp:53 rejects it too."),
+		                         StrideMismatch));
+	}
+	if (OutOfSkeleton > 0)
+	{
+		AddError(FString::Printf(TEXT("%d render influences are not valid bone indices ")
+		                         TEXT("(ReferenceSkeleton.h:361, the same check as ")
+		                         TEXT("ClothAsset.cpp:59)."), OutOfSkeleton));
+	}
+	// ⛔ THE RENDER-SIDE INFLUENCE-SET GATE. Without this clause the render group's bone set
+	// was never checked against anything, so the five leg bones that made the sim test red
+	// would have arrived on the mesh the player actually sees with no test objecting.
+	if (RenderOutOfInfluenceSet > 0)
+	{
+		AddError(FString::Printf(
+			TEXT("%d render influences are real bones outside BOTH cloak classes. head and jaw ")
+			TEXT("are in neither class and never will be: the hood is a separate rigid mesh ")
+			TEXT("whose bottom edge (147.40 cm) is ABOVE this sheet's top (144.02 cm). ⛔ If ")
+			TEXT("these are bone 0, the cause is ORDER -- stage [7.4] calls ")
+			TEXT("CopySimMeshToRenderMesh, whose :627 tail root-binds every render vertex via ")
+			TEXT("BindMeshToRootBone :850-854, and only stage [7.5] restores the copied bones."),
+			RenderOutOfInfluenceSet));
+	}
+	if (LegBoneAbovePinBand > 0)
+	{
+		AddError(FString::Printf(
+			TEXT("%d render leg-bone influences sit AT OR ABOVE the authored pin band bottom ")
+			TEXT("(z=%.3f cm). Below that height a leg influence is correct -- the cloak is ")
+			TEXT("floor-length (hem 3.22 cm off the ground, pin.json:60-63) and its lower ")
+			TEXT("126.3 cm wraps the legs. Above it the cloak is pinned to the torso. ⛔ DO NOT ")
+			TEXT("fix this by widening the gate: kPinBandBottomZ is the authored pin-band ")
+			TEXT("constant, and raising it to swallow these would re-hide the sampler bug the ")
+			TEXT("gate exists to catch."), LegBoneAbovePinBand, kPinBandBottomZ));
+	}
+	if (BadWeightSum > 0)
+	{
+		AddError(FString::Printf(TEXT("%d render vertices have weights that do not sum to 1.0 ")
+		                         TEXT("within %g. Normalisation was skipped."),
+		                         BadWeightSum, WeightSumTolerance));
+	}
+	if (TotalRenderVerts > 0 && SkinnedToRealBone == 0)
+	{
+		// The same non-vacuity clause SimMeshIsSkinnedToRealBones carries. HasValidRenderData
+		// is FOUR COUNTS and reads no bone index, so it is green on a fully degenerate group.
+		AddError(TEXT("NOT ONE render vertex is skinned to a real bone. Passing the count and ")
+		         TEXT("HasValidRenderData clauses above does not contradict that: ")
+		         TEXT("HasValidRenderData, CollectionClothFacade.cpp:37-43, is four COUNTS and ")
 		         TEXT("reads no bone index."));
 	}
 	return true;

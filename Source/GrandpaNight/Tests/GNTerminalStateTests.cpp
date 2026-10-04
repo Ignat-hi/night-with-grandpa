@@ -254,6 +254,20 @@
 // "GrandpaNightGameMode.h" resolves against GrandpaNight.Build.cs:32 (file header).
 #include "GrandpaNightGameMode.h"
 
+// AGNCharacter, for the player pawn the constructor spawns and latches.
+//
+// ⛔ A real include, NOT a forward declaration, and not optional.
+// GrandpaNightGameMode.h:16 declares `class AGNCharacter;` and stops there, so
+// the pointer type alone compiles -- and then World->SpawnActor<AGNCharacter>
+// needs the COMPLETE type to construct the actor, and
+// PlayerPawn->SetActorLocation needs it to call through. A forward declaration
+// would produce a C2027-ish "incomplete type" deep in the template rather than
+// at the include, which is a much worse place to find it. This is the same
+// include the dawn-gate fixture uses for the same spawn
+// (Tests/GNDawnGateTests.cpp, `#include "Character/GNCharacter.h"`), and the
+// path resolves against GrandpaNight.Build.cs:32 the same way.
+#include "Character/GNCharacter.h"
+
 // The friended test-only accessor. FGNGameModeTestAccessor::Tick reaches the
 // protected AGrandpaNightGameMode::Tick override. The reconstructed copy of this
 // file called GameMode->Tick() directly, which does not compile: Tick is
@@ -820,16 +834,79 @@ namespace GNTerminalStateTestPrivate
 		// reports rather than divides by zero. Patching that here would have
 		// deleted the test's whole subject.
 
-			// The audit ledger is emptied HERE, and for the same reason the sink
-			// is Reset() above: so that every count below starts from zero in every
-			// configuration, including one where a future BeginPlay decides to log
-			// something. A count is only evidence if the thing it counts could not
-			// have been recorded before the phase started.
-			if (GameMode != nullptr)
+		// The audit ledger is emptied HERE, and for the same reason the sink
+		// is Reset() above: so that every count below starts from zero in every
+		// configuration, including one where a future BeginPlay decides to log
+		// something. A count is only evidence if the thing it counts could not
+		// have been recorded before the phase started.
+		if (GameMode != nullptr)
+		{
+			GameMode->ClearTerminalAuditLog();
+		}
+
+		// ---- A PLAYER PAWN, AND IT IS NOT OPTIONAL ----------------------------------
+		//
+		// WHY THIS BLOCK EXISTS AT ALL. EvaluateDawnGate (GrandpaNightGameMode.cpp:1313)
+		// is the FIRST thing ResolveWin consults (:1415), and its first clause is
+		//   const AGNCharacter* const Player = GameMode.GetPlayerCharacter();
+		//   if (Player == nullptr) { return EGNDawnGate::NoPlayerPawn; }
+		// With no pawn the gate returns NoPlayerPawn, ResolveWin routes to
+		// ResolveLose(trigger=dawn_gate_no_player) and RETURNS (:1416-1421) -- so a
+		// fixture that spawned only the game mode could not express a win AT ALL.
+		// Every test below that meant to win was asserting the dawn gate's own
+		// verdict and calling it a win, which is the defect this block removes.
+		//
+		// ⛔ WHY IT WAS GREEN BEFORE THE GATE EXISTED, restated because this is the
+		// shape of the bug and not a missing feature. The win resolved on the CLOCK
+		// alone: an empty world satisfies "6 game hours elapsed", so the fixture
+		// reported 60-frame wins, `state=Win` written exactly once, and
+		// `trigger=dawn_timer` on the win line -- all of it true, and none of it
+		// evidence that a player survived anything. AGENTS.md §4 records the same
+		// receipt being voided on L_ParkNight for exactly this reason ("The 360 s
+		// OnNightSurvived receipt this file carried for two days was a night with no
+		// player"). A win with nobody in the world is not a weaker win; it is a
+		// different claim.
+		//
+		// ⛔ ORDER IS LOAD-BEARING AND IT IS NOT SUBTLE. AGrandpaNightGameMode::
+		// BeginPlay assigns PlayerCharacter unconditionally from
+		// UGameplayStatics::GetPlayerCharacter(this, 0) (GrandpaNightGameMode.cpp:242),
+		// which is null in a synthesized world with no local player. Because this
+		// fixture calls SetBegunPlay(true) at :714 BEFORE spawning the game mode,
+		// AActor::PostActorConstruction sees World->HasBegunPlay() and runs the game
+		// mode's BeginPlay at the SpawnActor on the line above -- so the latch below
+		// MUST come after it, or BeginPlay overwrites it with null and the test
+		// measures the gate's NoPlayerPawn branch while claiming to measure a win.
+		// GNDawnGateTests.cpp:215-222 documents the same trap after hitting it, and
+		// GameplayHomeTests.cpp:475-479 hit it first.
+		if (GameMode != nullptr)
+		{
+			FActorSpawnParameters PawnSpawnParams;
+			PawnSpawnParams.SpawnCollisionHandlingOverride =
+				ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+			// Origin, not a raised Z. The dawn gate's floor clause is
+			//   PlayerLocation.Z < FMath::Max(WorldSettings->KillZ, -10000.0f)
+			// (:1341-1348), and origin clears it under every KillZ this fixture can
+			// produce. A deliberately elevated pawn would make the tests depend on a
+			// world-settings default they do not own.
+			PlayerPawn = World->SpawnActor<AGNCharacter>(
+				FVector::ZeroVector, FRotator::ZeroRotator, PawnSpawnParams);
+
+			if (PlayerPawn != nullptr)
 			{
-				GameMode->ClearTerminalAuditLog();
+				// Teleport, not a sweep and not None. A CharacterMovementComponent
+				// will otherwise fight the spawn's own placement and the pawn can end
+				// up somewhere the test did not ask for -- and the pawn's real
+				// position is the gate's input, read at GetActorLocation() (:1346).
+				PlayerPawn->SetActorLocation(FVector::ZeroVector, /*bSweep=*/false,
+					/*OutSweepHitResult=*/nullptr, ETeleportType::TeleportPhysics);
+
+				// Writes the same member BeginPlay writes (GNTestAccessors.h:99-102),
+				// so the state under test is the shipping state and not a parallel one.
+				FGNGameModeTestAccessor::SetPlayerCharacter(*GameMode, PlayerPawn);
 			}
 		}
+	}
 
 		~FScopedTerminalWorld()
 		{
@@ -888,6 +965,20 @@ namespace GNTerminalStateTestPrivate
 		 * verifies nothing at all. No physics-scene check: nothing below reads
 		 * collision, and demanding a physics scene would make these tests skip
 		 * in configurations where they would in fact have run fine.
+		 *
+		 * ⛔ AND IT DELIBERATELY DOES NOT TEST PlayerPawn. Read that as a decision,
+		 * not an oversight. PlayerPawn is now load-bearing for every win in this
+		 * file, so the obvious "fix" for a failing run is to add `&& PlayerPawn !=
+		 * nullptr` here -- and that converts a LOUD failure into five SILENT SKIPS.
+		 * A skipped test reports no verdict, so the suite goes green while the
+		 * dawn gate stops being exercised at all, which is AGENTS.md §3 trap 5
+		 * restated as a fixture bug: a run that passes by testing nothing.
+		 *
+		 * The failure is left to arrive where it is diagnosable. With no pawn the
+		 * gate returns NoPlayerPawn, ResolveWin routes to ResolveLose, and the run
+		 * reports `expected Win, observed Lose` AND a `trigger=dawn_gate_no_player`
+		 * line in the audit ledger this fixture already owns -- which names the
+		 * cause. A skip would name nothing.
 		 */
 		bool IsUsable() const { return World != nullptr && GameMode != nullptr; }
 
@@ -1256,6 +1347,22 @@ namespace GNTerminalStateTestPrivate
 		FWorldContext* WorldContext = nullptr;
 		AGrandpaNightGameMode* GameMode = nullptr;
 		UGameInstance* GameInstance = nullptr;
+		/**
+		 * The pawn the dawn gate reads. Latched onto the game mode in the constructor
+		 * AFTER the game mode's own BeginPlay, because that BeginPlay overwrites the
+		 * latch with null -- see the block in the constructor for the full argument.
+		 *
+		 * A raw pointer, not a TObjectPtr, and the reason is the one given for
+		 * GameMode directly above: a TObjectPtr is only an owning handle when it is a
+		 * UPROPERTY of a UObject, and this is a plain stack struct, so a TObjectPtr
+		 * member would be a strong-looking reference the collector does not trace.
+		 * The pawn is owned by the world's actor list, which the destructor walks in
+		 * RouteEndPlay above, so it outlives every use of this pointer.
+		 *
+		 * It is public so a test can assert on it directly -- a fixture that hides the
+		 * pawn makes "was there a player" unanswerable from the outside.
+		 */
+		AGNCharacter* PlayerPawn = nullptr;
 		TUniquePtr<FGNLogSink> Sink;
 
 		/** mutable because VerifyCaptureIsLive and VerifyAuditIsLive are const:

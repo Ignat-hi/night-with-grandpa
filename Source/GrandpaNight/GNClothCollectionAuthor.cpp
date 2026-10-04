@@ -18,6 +18,13 @@
 #include "GeometryCollection/ManagedArrayCollection.h"
 #include "ChaosClothAsset/ClothAsset.h"
 #include "ChaosClothAsset/ClothComponent.h"
+// Stage [7.4] calls FClothGeometryTools::CopySimMeshToRenderMesh (ClothGeometryTools.h:43) and
+// FClothGeometryTools::HasRenderMesh (:28), both UE_API in the "ChaosClothAsset" module, which
+// is already a private dependency at GrandpaNight.Build.cs:126. The UChaosClothAsset-level
+// wrapper of the same name is NOT used: it is UE_DEPRECATED(5.6) (ClothAsset.h:126-127), it works
+// on a COPY it then swaps in (ClothAsset.cpp:793, :797), and it would fight the OwnedColls
+// arrangement that the [7.6] comment block exists to protect.
+#include "ChaosClothAsset/ClothGeometryTools.h"
 #include "ChaosClothAsset/CollectionClothFacade.h"
 #include "ChaosClothAsset/CollectionClothFabricFacade.h"
 #include "ChaosClothAsset/CollectionClothSimPatternFacade.h"
@@ -32,6 +39,9 @@
 #include "Animation/SkeletalMeshActor.h"
 #include "HAL/FileManager.h"
 #include "Logging/LogMacros.h"
+// BuildRenderGroupFromSimMesh TryLoad()s the render material and names it in its error, which
+// is the only way a dead material path stops being a count-matching NULL (ClothAsset.cpp:493).
+#include "Materials/MaterialInterface.h"
 #include "Misc/CString.h"
 #include "Misc/FileHelper.h"
 #include "Misc/PackageName.h"
@@ -245,9 +255,55 @@ namespace GNClothAuthorPrivate
 		int32 SimOverInfluence = 0;
 		int32 SimSkinnedToNonZeroBone = 0;
 		int32 RenderVerts = 0;
+		int32 RenderFaces = 0;
+		int32 RenderPatterns = 0;
 		int32 RenderEmptyEntries = 0;
 		int32 RenderDegenerateRoot = 0;
-		/** Distinct bones the cloak actually touched, in name form, for the receipt. */
+		/**
+		 * AND over every collection walked: F.HasValidRenderData(). This is a different
+		 * predicate from any counter above -- it is the one the renderer and the test both
+		 * actually ask. CollectionClothFacade.cpp:37-43 is IsValid() && GetNumRenderPatterns()
+		 * && GetNumRenderVertices() && GetNumRenderFaces(), and those last three are ONE fact:
+		 * SetNumRenderPatterns (:1391-1406) is the only writer of RenderPatterns and each
+		 * pattern owns a (RenderVerticesStart/End, RenderFacesStart/End) pair, so zero patterns
+		 * means zero vertices AND zero faces, structurally. Kept as a bool rather than derived
+		 * from the counters because a derived value would restate the conclusion and not check
+		 * it.
+		 */
+		bool bAllRenderDataValid = true;
+		/**
+		 * ⛔ ADDED 2026-10-04 (lane W4-R5). The number of DISTINCT bones the render
+		 * group resolves to, and the height band it spans.
+		 *
+		 * WHY IT IS NOT A COUNTER LIKE THE OTHERS. RenderDegenerateRoot asks a
+		 * question about ONE signature -- literally bone 0 at weight 1.0 -- and
+		 * therefore cannot see a flat fill that happens to use a different index.
+		 * `BindMeshToRootBone` is the engine's version of that flat fill; a stage
+		 * ordering mistake that re-copied the SIM bones onto the render mesh after
+		 * [7.5] would produce the mirror image (every vertex on one bone, not on
+		 * bone 0) and would sail past RenderDegenerateRoot == 0.
+		 *
+		 * DistinctBones is the structural bound instead, and it holds for a reason
+		 * that is about GEOMETRY rather than about this data: stage [7.5] transfers
+		 * skin weights by sampling the nearest body TRIANGLE per vertex
+		 * (TransferSkinWeightsNode.cpp:760-767, TransferClosestPointOnSurface),
+		 * and the sheet spans 3.2 cm to 144.0 cm over a 189 cm figure. The nearest
+		 * body surface to a hem vertex flaring to +/-46.8 cm in X is a LEG, and to a
+		 * vertex at 144 cm under the collar it is a CLAVICLE. No SearchRadius
+		 * changes that -- a radius is a match gate, and both are the only match for
+		 * their own heights. So "one bone for the whole garment" is not a value
+		 * this transfer can produce at any radius, which is what makes the bound
+		 * safe rather than fitted.
+		 */
+		int32 RenderDistinctBones = 0;
+		/** Height band the render group spans, cm. Reported so the reader can see
+		 *  the distribution is over a real garment and not a flat patch. */
+		float RenderZMin = 0.0f;
+		float RenderZMax = 0.0f;
+		// Distinct bones the SIM mesh actually touched, in name form, for the receipt.
+		// The render mesh's own distribution is reported separately by the [7.4] receipt and by
+		// Cloth.RenderMeshIsPopulatedAndSkinned; mixing the two here would make one name list
+		// that cannot say which mesh it describes.
 		TSet<FString> BonesObserved;
 
 		/**
@@ -285,9 +341,50 @@ namespace GNClothAuthorPrivate
 			{
 				return false;
 			}
-			// Render is validated separately by ClothAsset.cpp:220 the same way, so a render
-			// group that exists but is unskinned is just as broken as a sim group that is.
-			if (RenderVerts > 0 && (RenderEmptyEntries > 0 || RenderDegenerateRoot > 0))
+			// ⛔ ADDED 2026-10-04, AND IT IS THE SAME VACUOUS PASS ONE GROUP OVER.
+			// The clause this replaces was
+			//     if (RenderVerts > 0 && (RenderEmptyEntries > 0 || RenderDegenerateRoot > 0))
+			// i.e. "if a render group EXISTS and is broken, reject it" -- which is true, and
+			// which passed on CA_GN_Cloak for exactly as long as the render group was ABSENT.
+			// `RenderVerts > 0` is the same `> 0` guard the comment above this function calls
+			// "the gate that was passing by testing nothing", applied to the render half.
+			//
+			// WHY AN ABSENT RENDER GROUP IS A DEFECT, restated because the old comment above
+			// AuditClothSkinweights got it backwards and this function is the gate that has to
+			// be right:
+			//   * The engine has a name for the condition and it is FALSE, not vacuously true.
+			//     FClothGeometryTools::HasRenderMesh, ClothGeometryTools.cpp:479-483, is
+			//     `GetNumRenderVertices() > 0 && GetNumRenderFaces() > 0`, and its doc-comment
+			//     at ClothGeometryTools.h:27 is "Return whether at least one pattern of this
+			//     collection has any faces to render."
+			//   * HasValidSkinweights IS vacuously true for an absent group (its :51 loop runs
+			//     zero times and falls to `return true` at ClothAsset.cpp:66) -- but that is a
+			//     fact about a SKIN-WEIGHT VALIDATOR, not about whether the cloak renders. The
+			//     engine's own render-data boolean is a different function that never calls it.
+			//   * And the engine treats the zero-render-data state as DEGRADED, not valid:
+			//     UChaosClothAsset::CreatePreviewAssetCopy, ClothAsset.cpp:816-823, substitutes
+			//     a sim-model preview when GetTotalFaces() is 0. So a thumbnail of the asset
+			//     shows a proxy of the SIMULATION mesh, which looks plausible and is not the
+			//     deliverable.
+			//   * ClothAssetBuilder.cpp:161-162 derives NumSections from GetNumRenderPatterns(),
+			//     so zero patterns means an FSkeletalMeshRenderData that is valid and EMPTY.
+			//   * ClothAsset.cpp:454 does NOT catch it: Build rejects a LOD only when it has
+			//     neither render NOR sim data. Sim-valid + render-invalid sails straight
+			//     through -- which is precisely the state this asset shipped in.
+			if (!bAllRenderDataValid)
+			{
+				return false;
+			}
+			if (RenderVerts <= 0)
+			{
+				// Belt to the braces above, and it names a DIFFERENT failure: bAllRenderDataValid
+				// can only be false because one of the four conjuncts failed, and three of them
+				// are counts. So RenderVerts == 0 with bAllRenderDataValid == true is not
+				// reachable through the facade -- it means the collection was never walked at
+				// all, which is the AuditClothSkinweights :336 `IsValid()` continue.
+				return false;
+			}
+			if (RenderEmptyEntries > 0 || RenderDegenerateRoot > 0)
 			{
 				return false;
 			}
@@ -303,10 +400,14 @@ namespace GNClothAuthorPrivate
 			return FString::Printf(
 				TEXT("sim_verts=%d sim_empty=%d sim_degenerate_root=%d sim_out_of_skeleton=%d ")
 				TEXT("sim_bad_weight_sum=%d sim_over_%d_influences=%d sim_skinned_to_nonzero=%d ")
-				TEXT("render_verts=%d render_empty=%d render_degenerate_root=%d bones=[%s]"),
+			TEXT("render_patterns=%d render_verts=%d render_faces=%d render_empty=%d ")
+			TEXT("render_degenerate_root=%d render_distinct_bones=%d render_data_valid=%d "
+			     "render_z=[%.2f,%.2f] bones=[%s]"),
 				SimVerts, SimEmptyEntries, SimDegenerateRoot, SimOutOfSkeleton,
 				SimBadWeightSum, MaxClothInfluences, SimOverInfluence,
-				SimSkinnedToNonZeroBone, RenderVerts, RenderEmptyEntries, RenderDegenerateRoot,
+				SimSkinnedToNonZeroBone, RenderPatterns, RenderVerts, RenderFaces,
+				RenderEmptyEntries, RenderDegenerateRoot, RenderDistinctBones,
+				bAllRenderDataValid ? 1 : 0, RenderZMin, RenderZMax,
 				*FString::Join(Sorted, TEXT(",")));
 		}
 	};
@@ -329,6 +430,17 @@ namespace GNClothAuthorPrivate
 	                                  FGNClothSkinweightAudit& Out)
 	{
 		using namespace UE::Chaos::ClothAsset;
+
+		// ONE set for the whole walk, declared OUTSIDE the collection loop, and that
+		// placement is the correctness of RenderDistinctBones rather than a style choice.
+		// Accumulating `Out.RenderDistinctBones += Bones.Num()` per collection would count
+		// the same bone once per collection that touches it: two collections that each
+		// resolve to spine_02 alone would report 2 distinct bones and sail past the
+		// `< 2` gate in [7.7], which is precisely the flat fill the gate exists to catch.
+		// CA_GN_Cloak happens to have exactly one collection (num_collections=1 in the
+		// [7.7] receipt) so both spellings agree today -- which is exactly why the wrong
+		// one ships: it is correct on the only data anyone has.
+		TSet<int32> AllRenderBones;
 
 		for (const TSharedRef<const FManagedArrayCollection>& C : Colls)
 		{
@@ -401,24 +513,97 @@ namespace GNClothAuthorPrivate
 			}
 
 			// ---- render group -------------------------------------------------------------
-			// Only if one exists. ClothAsset.cpp:220 runs HasValidSkinweights on the render
-			// group unconditionally, but its loop at :51 never executes when the arrays are
-			// zero-length, so an ABSENT render group is vacuously valid and must not be
-			// reported as a defect. A render group that exists and is unskinned is a defect,
-			// and the counts below say which case this is.
+			// ⛔ REWRITTEN 2026-10-04. The previous version of this comment read:
+			//   "Only if one exists. ClothAsset.cpp:220 runs HasValidSkinweights on the render
+			//    group unconditionally, but its loop at :51 never executes when the arrays are
+			//    zero-length, so an ABSENT render group is vacuously valid and must not be
+			//    reported as a defect."
+			// and that conclusion is WRONG, on three counts. The observation underneath it is
+			// true and is kept below; the conclusion drawn from it is deleted.
+			//
+			// 1. THE PREDICATE IS THE WRONG FUNCTION. ClothAsset.cpp:43-67 HasValidSkinweights is
+			//    a SKIN-WEIGHT validator. Its :51 loop runs zero times on a zero-length array and
+			//    falls to `return true` at :66 -- so yes, an absent render group is vacuously
+			//    "valid skin weights". That was never the question. The question is whether the
+			//    cloak RENDERS, and the engine answers that with two different functions that
+			//    both return FALSE here:
+			//      * FCollectionClothConstFacade::HasValidRenderData, CollectionClothFacade.cpp:37-43
+			//        -- IsValid() && GetNumRenderPatterns() && GetNumRenderVertices() &&
+			//           GetNumRenderFaces(). Four mandatory conjuncts. Never vacuous: it calls
+			//           IsValid() itself, and the other three are counts.
+			//      * FClothGeometryTools::HasRenderMesh, ClothGeometryTools.cpp:479-483 --
+			//        `GetNumRenderVertices() > 0 && GetNumRenderFaces() > 0`, with the
+			//        doc-comment at ClothGeometryTools.h:27 "Return whether at least one pattern
+			//        of this collection has any faces to render."
+			//    Promoting a skin-weight validator's vacuous case into a mesh validator's verdict
+			//    is the whole error, and it is why Cloth.AssetHasSimulationData was red for a
+			//    week with nothing in this file objecting.
+			//
+			// 2. "ClothAsset.cpp:220 runs it unconditionally" MISLOCATES THE CALL. It is
+			//    ClothAsset.cpp:551, and the `ensure` it guards sits inside
+			//    `if (!ensureAlwaysMsgf(...))` at :552, so it is a GUARDED check, not an
+			//    unconditional one.
+			//
+			// 3. A LOOP THAT NEVER EXECUTES PROVES NOTHING ABOUT ITS ARRAY. It proves the loop
+			//    had nothing to check. Quoting that as validation inverts the direction of the
+			//    inference -- and the engine's own opinion of the state is unambiguous:
+			//    ClothAsset.cpp:816-823 substitutes a sim-model PREVIEW for an asset with no
+			//    render data, i.e. it treats it as degraded. A preview of the simulation mesh
+			//    looks plausible in a thumbnail and is not the cloak.
+			//
+			// WHAT SURVIVES, and is the reason the counters below still exist: a render group
+			// that is PRESENT and unskinned is a second, distinct defect, and it is the one the
+			// ORDER of stage [7.4] relative to [7.5] decides -- see BuildRenderGroupFromSimMesh.
 			const int32 NumRender = F.GetNumRenderVertices();
 			const TConstArrayView<TArray<int32>> RenderIndices = F.GetRenderBoneIndices();
 			const TConstArrayView<TArray<float>> RenderWeights = F.GetRenderBoneWeights();
+			// Read the predicate the renderer and the test both ask, rather than inferring it
+			// from NumRender. IsClean() gates on this field, so an absent render group can no
+			// longer pass this audit by having nothing to walk.
+			Out.bAllRenderDataValid &= F.HasValidRenderData();
 			Out.RenderVerts += NumRender;
+			Out.RenderFaces += F.GetNumRenderFaces();
+			Out.RenderPatterns += F.GetNumRenderPatterns();
 			const int32 RenderStride = FMath::Min3(NumRender, RenderIndices.Num(), RenderWeights.Num());
+			// The render group's own height band, for the DistinctBones receipt. Read
+			// through the facade with an IsValidIndex guard on EVERY access, because a
+			// count of distinct bones printed next to a height band that was never
+			// measured would be a receipt that looks complete and is not.
+			const TConstArrayView<FVector3f> RenderPositions = F.GetRenderPosition();
+			bool bAnyRenderZ = false;
 			for (int32 VertexIndex = 0; VertexIndex < RenderStride; ++VertexIndex)
 			{
 				const TArray<int32>& Indices = RenderIndices[VertexIndex];
 				const TArray<float>& Weights = RenderWeights[VertexIndex];
+
+				if (RenderPositions.IsValidIndex(VertexIndex))
+				{
+					const float Z = RenderPositions[VertexIndex].Z;
+					if (!bAnyRenderZ)
+					{
+						Out.RenderZMin = Z;
+						Out.RenderZMax = Z;
+						bAnyRenderZ = true;
+					}
+					else
+					{
+						Out.RenderZMin = FMath::Min(Out.RenderZMin, Z);
+						Out.RenderZMax = FMath::Max(Out.RenderZMax, Z);
+					}
+				}
+
 				if (Indices.IsEmpty() || Weights.IsEmpty())
 				{
 					++Out.RenderEmptyEntries;
 					continue;
+				}
+				// Every bone a vertex is weighted toward counts, not just the heaviest
+				// one. A group where vertex A is 60% spine_02 and vertex B is 40% spine_02
+				// is two bones influencing the sheet, and collapsing that to "the dominant
+				// index" would hide a real second influence.
+				for (const int32 BoneIndex : Indices)
+				{
+					AllRenderBones.Add(BoneIndex);
 				}
 				if (IsRootBoneBinding(Indices, Weights))
 				{
@@ -426,6 +611,8 @@ namespace GNClothAuthorPrivate
 				}
 			}
 		}
+		// Assigned once, after the whole walk, from the single set declared above.
+		Out.RenderDistinctBones = AllRenderBones.Num();
 	}
 
 	/**
@@ -680,10 +867,28 @@ namespace GNClothAuthorPrivate
 		}
 
 		// ---- render group, only if one exists ------------------------------------------------
-		// The render mesh is UNWELDED -- ClothGeometryTools.cpp:620-621 indexes it through
-		// SimVertex3DLookup, so render vertex i is NOT sim vertex i. Transferring by position
-		// (TransferSkinWeightsNode.cpp:790-808) sidesteps the lookup entirely and is correct
-		// for an unwelded topology for exactly the reason the sim path is.
+		// The render mesh is the SIM mesh TOPOLOGY, taken through a SimVertex3DLookup
+		// indirection -- ClothGeometryTools.cpp:611 indexes position/normal and :620-621 the
+		// bone arrays through it. That is correct as written and the transfer is by POSITION
+		// (TransferSkinWeightsNode.cpp:790-808), so it sidesteps the lookup entirely and is
+		// correct either way.
+		//
+		// ⛔ CORRECTED 2026-10-04. The first half of the old comment here was
+		// "The render mesh is UNWELDED ... so render vertex i is NOT sim vertex i". The first
+		// clause is right; the second was WRONG for this asset and would have taught the next
+		// reader a falsehood. :533 does say `// Use 2D topology (unwelded mesh)` -- but welding
+		// only happens through the SEAM machinery (CollectionClothSeamFacade.cpp:120 writes
+		// SimVertex3DLookup[ReverseIndex] = PrimaryIndex3D), and this collection has ZERO
+		// seams: SetNumSeams / AddSeam / GetNumSeams occur 0 times in this file, so the lookup
+		// is the identity written at CollectionClothSimPatternFacade.cpp:280. Unwelded IN THE
+		// CODE PATH, welded IN FACT -- and render vertex i IS sim vertex i here.
+		//
+		// The guard below is therefore `> 0` for a different reason than "only if one exists":
+		// it is now "skip an absent group", and stage [7.4] runs before this function, so by
+		// the time control arrives the group is present. The guard is kept because
+		// TransferBodySkinWeightsToCloth is a static helper with no assertion about its caller's
+		// ordering, and a function that indexes a render array it did not check the length of
+		// would be the bug.
 		int32 RenderTransferFailures = 0;
 		int32 NumRender = 0;
 		if (Cloth.GetNumRenderVertices() > 0)
@@ -709,9 +914,22 @@ namespace GNClothAuthorPrivate
 			}
 			else
 			{
-				// Reported, not fatal: a render group with the wrong stride is the engine's
-				// own HasValidRenderData() to complain about, and ClothAsset.cpp:220 treats a
-				// zero-length render array as vacuously valid.
+				// Reported, not fatal: a render group with the wrong stride is a real
+				// finding, and it is HasValidRenderData()'s to state -- but
+				// ClothAsset.cpp:53 returns false only on `!BoneIndices[i].Num()`, and this
+				// branch is reached with non-zero counts, so the engine's own guard would NOT
+				// catch it. It is left non-fatal here because [7.4] refuses to save on a
+				// failed render group long before this note is reachable; see
+				// BuildRenderGroupFromSimMesh's own verification list, which checks every one
+				// of these lengths.
+				//
+				// ⛔ CORRECTED 2026-10-04. This branch used to justify itself with
+				// "ClothAsset.cpp:220 treats a zero-length render array as vacuously valid."
+				// Both halves were wrong: the call is at ClothAsset.cpp:551 (not :220), and it
+				// is a guarded check -- the ensure sits inside `if (!ensureAlwaysMsgf(...))` at
+				// :552 -- and vacuous truth about a skin-weight validator says nothing about
+				// whether the cloak renders. See the rewritten comment in
+				// AuditClothSkinweights for the full refutation.
 				OutError += FString::Printf(
 					TEXT("[render group skipped] %d verts but %d indices / %d weights / %d ")
 					TEXT("positions; the sim group was skinned and the render group left alone. "),
@@ -734,6 +952,276 @@ namespace GNClothAuthorPrivate
 		// NOTE: OutError is also used for NON-fatal warnings, so the caller must not treat a
 		// non-empty OutError as failure -- it only fails on the bool. The caller is required to
 		// SURFACE a non-empty OutError even when bReturnsTrue, or it is a swallowed message.
+		return true;
+	}
+
+	/**
+	 * The render material soft path handed to CopySimMeshToRenderMesh, and why it is this one.
+	 *
+	 * ⛔ THE CONTRACT THIS FUNCTION EXISTS TO HONOUR: Build() OWNS Asset->GetMaterials().
+	 * UChaosClothAsset::Build, ClothAsset.cpp:440-442, does
+	 *     TArray<FSkeletalMaterial>& OutMaterials = GetMaterials();  OutMaterials.Reset();
+	 * and then repopulates it at :477-495 from the COLLECTION's per-pattern
+	 * RenderMaterialSoftObjectPathName, TryLoad()ing each one at :487. So:
+	 *   * Writing to Asset->GetMaterials() from here is SILENTLY UNDONE at :442. Do not do it.
+	 *   * UChaosClothAsset::CopySimMeshToRenderMesh's own Materials assignment
+	 *     (ClothAsset.cpp:800-808) is correct in THAT function only because it never calls
+	 *     Build afterwards -- :780-809 ends at :808 with no Build. In AuthorClothAsset the
+	 *     sequence is the opposite, so porting those five lines here would be a silent no-op.
+	 *   * The ONLY input is therefore a LOADABLE soft path. A path that fails to load still
+	 *     gets a slot (:493 is the empty-slot fallback) and the array is the right length, so
+	 *     the failure surfaces later as a NULL material -- not as a count mismatch. Stage
+	 *     [7.4] therefore TryLoad()s it and refuses to continue if it does not resolve.
+	 *
+	 * WHY THE ENGINE'S OWN EDITOR MATERIAL. There is no M_GNCloth in this project: measured,
+	 * the only cloth-named assets under Content\ are GN_Cloth.uasset -- which is a UMaterial,
+	 * the exact confusion Cloth.AssetIsAClothAssetNotAMaterial exists to catch -- and four
+	 * T_GNCloth_* textures. So the honest first choice is the fallback the engine itself uses
+	 * at ClothAsset.cpp:786-788 and CopySimulationToRenderMeshNode.cpp:36-38, which is
+	 * measured to exist on disk at Engine/Content/EditorMaterials/Cloth/CameraLitDoubleSided
+	 * .uasset (16,625 B). It is an EDITOR material and must not be mistaken for a shipped one:
+	 * authoring M_GNCloth and binding the four textures is separate work and is NOT a
+	 * prerequisite for the render group existing.
+	 */
+	static FSoftObjectPath DefaultClothRenderMaterialPath()
+	{
+		return FSoftObjectPath(
+			TEXT("/Engine/EditorMaterials/Cloth/CameraLitDoubleSided.CameraLitDoubleSided"));
+	}
+
+	/**
+	 * Populate the render group (RenderPatterns / RenderVertices / RenderFaces) from the
+	 * authored sim mesh, using the engine's own writer.
+	 *
+	 * ⛔⛔ ORDERING IS LOAD-BEARING. THIS MUST RUN BEFORE STAGE [7.5] AND BEFORE
+	 * SetClothCollections. Two engine lines make every other position fatal, and they fail in
+	 * two DIFFERENT ways, which is why neither is obvious from the other:
+	 *
+	 *   (a) ClothGeometryTools.cpp:624-627 -- CopySimMeshToRenderMesh ENDS by calling
+	 *         BindMeshToRootBone(ClothCollection, bBindSimMesh=false, bBindRenderMesh=true)
+	 *       whose render half, :844-855, is
+	 *         BoneIndices[VertexIndex] = { 0 };  BoneWeights[VertexIndex] = { 1.0f };
+	 *       on EVERY render vertex, at :852-853. So running this stage AFTER [7.5] does not
+	 *       merely overwrite the good transfer -- it RE-CREATES D4, byte-for-byte, on the
+	 *       render mesh, and every count still looks correct. ClothingAssetToClothAssetExporter
+	 *       .cpp:164-165 knows this and passes bBindRenderMesh=false *before* calling in.
+	 *       Run [7.4] first and let [7.5]'s render branch overwrite :627's output.
+	 *
+	 *   (b) ClothAsset.cpp:551-554 -- inside SetClothCollections. HasValidSkinweights on a
+	 *       POPULATED-but-unskinned render group returns FALSE (ClothAsset.cpp:53 rejects
+	 *       `!BoneIndices[Index].Num()`), so :552 fires ensureAlwaysMsgf and :554 calls
+	 *       BindMeshToRootBone. So running this stage AFTER SetClothCollections with the
+	 *       weights not yet written also produces D4 on the render mesh.
+	 *
+	 * The two states are inverted, which is the whole trap:
+	 *       absent render group  -> HasValidSkinweights VACUOUSLY true (:51 loop runs zero
+	 *                                times, :66 returns true) -> :552 does NOT fire -> 0 render
+	 *                                verts, test red, nothing renders, no log line anywhere.
+	 *       present + skinned    -> true -> :552 does not fire -> correct.
+	 *       present + unskinned  -> false -> :552 FIRES -> welded to bone 0.
+	 * The middle row is the only safe one, and it requires [7.4] BEFORE [7.5] BEFORE
+	 * SetClothCollections. That is why the caller's failure path is a HARD STOP (Empty +
+	 * return) rather than Fail-and-continue: continuing past a half-built render group is how
+	 * you get D4 instead of an honest error.
+	 *
+	 * @param Cloth            the facade already wrapping `Collection`
+	 * @param Collection       the raw TSharedRef. ⛔ Cloth.GetClothCollection() is PRIVATE
+	 *        (CollectionClothFacade.h:495 `private:`, :499 the accessor, reachable only by the
+	 *        five friends at :501-503), so the facade cannot be asked for it -- the caller
+	 *        already holds the TSharedRef at its MakeShared, and that is what gets passed.
+	 * @param RenderMaterialPathName  stored on the render pattern
+	 *        (CollectionClothRenderPatternFacade.cpp:274-277). MUST BE LOADABLE; see
+	 *        DefaultClothRenderMaterialPath's comment for the whole material contract.
+	 * @return false with the reason in OutError. Never true on a partial render group.
+	 */
+	// Spelled out in full, like every other facade in this file: `using namespace
+	// UE::Chaos::ClothAsset;` lives in the BODY below and a parameter list is in the
+	// declaration scope that precedes it, so the unqualified name is C2065 here.
+	static bool BuildRenderGroupFromSimMesh(
+		UE::Chaos::ClothAsset::FCollectionClothFacade& Cloth,
+		const TSharedRef<FManagedArrayCollection>& Collection,
+		const FSoftObjectPath& RenderMaterialPathName,
+		FString& OutError)
+	{
+		using namespace UE::Chaos::ClothAsset;
+
+		// The material contract, checked HERE rather than discovered later as a null slot.
+		// ClothAsset.cpp:493 keeps the array the right length even when TryLoad() fails, so a
+		// dead path is a count-matching null material, i.e. invisible to every count-based
+		// assertion this file owns.
+		UMaterialInterface* const Material =
+			Cast<UMaterialInterface>(RenderMaterialPathName.TryLoad());
+		if (Material == nullptr)
+		{
+			OutError = FString::Printf(
+				TEXT("render material '%s' did not load. Build stores this path on the render ")
+				TEXT("pattern (ClothGeometryTools.cpp:543) and TryLoad()s it into the asset at ")
+				TEXT("ClothAsset.cpp:487; :493 still emits a slot when the load fails, so a dead ")
+				TEXT("path yields a NULL material of the CORRECT count -- which every count-based ")
+				TEXT("check passes. Refusing to build rather than producing that."),
+				*RenderMaterialPathName.ToString());
+			return false;
+		}
+
+		// Idempotence. DeleteRenderMesh is ClothGeometryTools.cpp:485-489 and is just
+		// SetNumRenderPatterns(0). It is NOT required -- :537 overwrites the count anyway --
+		// but calling it makes this function safe to run twice, and it MUST be before
+		// CopySimMeshToRenderMesh, never between the two.
+		FClothGeometryTools::DeleteRenderMesh(Collection);
+
+		const int32 ExpectVerts = Cloth.GetNumSimVertices2D();
+		const int32 ExpectFaces = Cloth.GetNumSimFaces();
+		if (ExpectVerts <= 0 || ExpectFaces <= 0)
+		{
+			// CopySimMeshToRenderMesh is void and reads :539/:538 to size every render array.
+			// On a zero sim mesh it would write a render group with 0 of everything, which is
+			// indistinguishable from the state this stage exists to leave behind.
+			OutError = FString::Printf(
+				TEXT("the sim mesh is %d vertices 2D / %d faces. ClothGeometryTools.cpp:538-539 ")
+				TEXT("sizes the ENTIRE render group from those two numbers, so calling the writer ")
+				TEXT("now would reproduce exactly the empty render group this stage fixes."),
+				ExpectVerts, ExpectFaces);
+			return false;
+		}
+
+		// The engine's writer. bSingleRenderPattern=true is what
+		// UChaosClothAsset::CopySimMeshToRenderMesh passes (ClothAsset.cpp:794), and it is
+		// what makes :536 produce 1 pattern rather than GetNumSimPatterns().
+		constexpr bool bSingleRenderPattern = true;
+		FClothGeometryTools::CopySimMeshToRenderMesh(Collection, RenderMaterialPathName,
+		                                              bSingleRenderPattern);
+
+		// ---- VERIFY. The engine function returns void and reports nothing, so every
+		// ---- acceptance check is written by hand on the far side of it.
+		const FCollectionClothConstFacade Check(Collection);
+		const int32 GotPatterns = Check.GetNumRenderPatterns();
+		const int32 GotVerts = Check.GetNumRenderVertices();
+		const int32 GotFaces = Check.GetNumRenderFaces();
+		// :544/:545 copy these verbatim when bSingleRenderPattern is true. Asserting the
+		// CONTRACT and not just the numbers means a regression in the sim sheet is caught as a
+		// contract break rather than as two silently-changing counts.
+		if (GotPatterns != 1 || GotVerts != ExpectVerts || GotFaces != ExpectFaces)
+		{
+			OutError = FString::Printf(
+				TEXT("after CopySimMeshToRenderMesh the group is %d patterns / %d vertices / %d ")
+				TEXT("faces, expected 1 / %d / %d. The counts come from GetNumSimVertices2D() and ")
+				TEXT("GetNumSimFaces() at ClothGeometryTools.cpp:538-539 and are copied verbatim ")
+				TEXT("at :544-545, so a mismatch means the writer did not run to completion."),
+				GotPatterns, GotVerts, GotFaces, ExpectVerts, ExpectFaces);
+			return false;
+		}
+		if (!Check.HasValidRenderData())
+		{
+			OutError = TEXT("HasValidRenderData() is still false after the writer ran. ")
+				TEXT("CollectionClothFacade.cpp:37-43 also requires IsValid(), so this is the ")
+				TEXT("schema rather than the arrays.");
+			return false;
+		}
+		if (!FClothGeometryTools::HasRenderMesh(Collection))
+		{
+			OutError = TEXT("FClothGeometryTools::HasRenderMesh is false even though the counts ")
+				TEXT("are right (ClothGeometryTools.cpp:479-483). Two different readers of the ")
+				TEXT("same arrays disagreeing is a finding about the extents, not a tolerance.");
+			return false;
+		}
+
+		// Every render vertex must arrive with a NON-EMPTY bone array. ⛔ It will arrive
+		// ROOT-BOUND -- :627 binds it and only stage [7.5], which runs AFTER this one,
+		// replaces that with the real transfer. So this check asserts non-emptiness, which is
+		// what feeds ClothAsset.cpp:551, and deliberately does NOT assert non-degeneracy here:
+		// asserting that here would fail on correct code.
+		//
+		// Empty is the state that trips the engine: ClothAsset.cpp:53 rejects
+		// `!BoneIndices[Index].Num()`, :552 fires, :554 welds. Every array present and
+		// populated is the precondition for [7.5] and for a silent pass at :552.
+		const TConstArrayView<TArray<int32>> RenderIndices = Check.GetRenderBoneIndices();
+		const TConstArrayView<TArray<float>> RenderWeights = Check.GetRenderBoneWeights();
+		int32 EmptyEntries = 0;
+		int32 StrideMismatch = 0;
+		int32 RootBound = 0;
+		const int32 Stride = FMath::Min3(GotVerts, RenderIndices.Num(), RenderWeights.Num());
+		for (int32 VertexIndex = 0; VertexIndex < Stride; ++VertexIndex)
+		{
+			const TArray<int32>& Indices = RenderIndices[VertexIndex];
+			const TArray<float>& Weights = RenderWeights[VertexIndex];
+			if (Indices.IsEmpty() || Weights.IsEmpty())
+			{
+				++EmptyEntries;
+				continue;
+			}
+			if (Indices.Num() != Weights.Num())
+			{
+				++StrideMismatch;
+				continue;
+			}
+			if (Indices.Num() == 1 && Indices[0] == 0 &&
+			    FMath::IsNearlyEqual(Weights[0], 1.0f, 1.e-4f))
+			{
+				++RootBound;
+			}
+		}
+		if (RenderIndices.Num() != GotVerts || RenderWeights.Num() != GotVerts)
+		{
+			OutError = FString::Printf(
+				TEXT("render bone arrays are %d indices / %d weights against %d render vertices. ")
+				TEXT("ManagedArrayCollection.h:36-37 promises they agree, so this is a finding, ")
+				TEXT("not a tolerance."), RenderIndices.Num(), RenderWeights.Num(), GotVerts);
+			return false;
+		}
+		if (EmptyEntries > 0 || StrideMismatch > 0)
+		{
+			OutError = FString::Printf(
+				TEXT("%d render vertices have an EMPTY bone array and %d have mismatched stride. ")
+				TEXT("Empty is the D4 state: ClothAsset.cpp:53 returns false on it, :552 fires and ")
+				TEXT(":554 welds the render mesh to bone 0. Refusing to continue."),
+				EmptyEntries, StrideMismatch);
+			return false;
+		}
+
+		// Zero-length tangents: REPORTED, NOT GATED. ClothGeometryTools.cpp:618-619 calls
+		// Normalize() unguarded, and Normalize() on a zero FVector3f returns zero, with no log
+		// and no assert. A vertex touched only by degenerate-UV triangles therefore ends up
+		// with a zero tangent and nothing says so. That is a RENDER judgement (see
+		// AGENTS.md 4.1) -- the count is a field assertion and the consequence is not, so the
+		// count goes in the receipt and the render gate decides.
+		int32 ZeroTangents = 0;
+		const TConstArrayView<FVector3f> TangentU = Check.GetRenderTangentU();
+		const TConstArrayView<FVector3f> TangentV = Check.GetRenderTangentV();
+		for (int32 VertexIndex = 0; VertexIndex < GotVerts; ++VertexIndex)
+		{
+			if (TangentU.IsValidIndex(VertexIndex) && TangentV.IsValidIndex(VertexIndex) &&
+			    TangentU[VertexIndex].IsNearlyZero() && TangentV[VertexIndex].IsNearlyZero())
+			{
+				++ZeroTangents;
+			}
+		}
+
+		// The UV renormalisation and V-flip, :615-616. Proving the range is [0,1] shows that
+		// block ran; the sim sheet's own u spans [0, 3.09] for the cylinder wrap, so a u that
+		// came back above 1 would mean the divide never happened. Reported, not gated -- a
+		// degenerate sheet legitimately produces an out-of-range corner.
+		FVector2f MinUV(TNumericLimits<float>::Max());
+		FVector2f MaxUV(TNumericLimits<float>::Lowest());
+		const TConstArrayView<TArray<FVector2f>> UVs = Check.GetRenderUVs();
+		for (int32 VertexIndex = 0; VertexIndex < GotVerts; ++VertexIndex)
+		{
+			if (!UVs.IsValidIndex(VertexIndex) || UVs[VertexIndex].IsEmpty())
+			{
+				continue;
+			}
+			MinUV = FVector2f::Min(MinUV, UVs[VertexIndex][0]);
+			MaxUV = FVector2f::Max(MaxUV, UVs[VertexIndex][0]);
+		}
+
+		OutError = FString::Printf(
+			TEXT("group=%d verts=%d faces=%d (from sim2D=%d simFaces=%d) zero_tangents=%d ")
+			TEXT("root_bound_before_7_5=%d (expected: all of them -- ClothGeometryTools.cpp:852-853) ")
+			TEXT("uv=[%.4f,%.4f]..[%.4f,%.4f] material=%s"),
+			GotPatterns, GotVerts, GotFaces, ExpectVerts, ExpectFaces, ZeroTangents, RootBound,
+			MinUV.X, MinUV.Y, MaxUV.X, MaxUV.Y, *Material->GetPathName());
+		// NOTE: like TransferBodySkinWeightsToCloth, OutError carries a NON-FATAL report on
+		// success. The bool is the verdict; the caller must surface this string either way or
+		// it is a swallowed measurement.
 		return true;
 	}
 }  // namespace GNClothAuthorPrivate
@@ -1243,6 +1731,45 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 	Asset->SetSkeleton(Mesh->GetSkeleton());
 	Asset->SetPhysicsAsset(Phys ? Phys : Mesh->GetPhysicsAsset());
 
+	// ---- [7.4] RENDER GROUP: turn the sim mesh into a render mesh -------------------------
+	// ⛔⛔ THIS STAGE'S POSITION IS THE WHOLE FIX. It must be HERE: after the sim pattern is
+	// built, BEFORE [7.5] at the next line, and before SetClothCollections further down.
+	// BuildRenderGroupFromSimMesh's doc comment carries the two engine lines that make each
+	// other position fatal; in short, CopySimMeshToRenderMesh ENDS by binding the render mesh
+	// to bone 0 (ClothGeometryTools.cpp:624-627 -> :852-853), so running this AFTER [7.5]
+	// re-creates D4 on the render mesh with every count still correct.
+	//
+	// WHY IT IS NEEDED AT ALL. CA_GN_Cloak simulated 4,586 vertices and rendered NOTHING.
+	// HasValidRenderData() (CollectionClothFacade.cpp:37-43) was false on three of its four
+	// conjuncts, and those three are ONE absence: SetNumRenderPatterns is the only writer of
+	// RenderPatterns and each pattern owns a (RenderVerticesStart/End, RenderFacesStart/End)
+	// pair, so zero patterns means zero vertices and zero faces structurally. Nothing in this
+	// file called it, because CensusClothAsset records it at :842 and never gates on it --
+	// which it now does, in Audit::IsClean().
+	{
+		FString RenderError;
+		if (!BuildRenderGroupFromSimMesh(Cloth, Collection, DefaultClothRenderMaterialPath(),
+		                                 RenderError))
+		{
+			// ⛔ HARD STOP, not Fail-and-continue. If this stage half-succeeded and the run
+			// continued, SetClothCollections below would evaluate the render group at
+			// ClothAsset.cpp:551, find it populated-but-unskinned, fire :552 and call :554's
+			// BindMeshToRootBone -- i.e. continuing produces D4 on the render mesh instead of
+			// an honest error. An abort here is the cheaper failure.
+			Empty(R, TEXT("rendermesh"), RenderError);
+			Failures = R.Failures;
+			return R;
+		}
+		TMap<FString, float> N;
+		N.Add(TEXT("render_verts"), float(Cloth.GetNumRenderVertices()));
+		N.Add(TEXT("render_faces"), float(Cloth.GetNumRenderFaces()));
+		N.Add(TEXT("render_patterns"), float(Cloth.GetNumRenderPatterns()));
+		// `render_verts` here and again in [7.5]'s receipt at the line below are the cheapest
+		// possible confirmation this stage landed: [7.5] reads the count AFTER its own transfer,
+		// and it is the number that was 0 before this stage existed.
+		Pass(R, TEXT("rendermesh"), N, RenderError);
+	}
+
 	// ---- [7.5] D4: skin the sim + render vertices to the body, BY POSITION ---------------
 	// THIS IS THE HIGHEST-VALUE EDIT IN THE FILE, and it must happen HERE: while `Cloth`
 	// still wraps the live mutable `Collection`, and BEFORE SetClothCollections at the next
@@ -1259,8 +1786,10 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 	//                                    `!BoneIndices[Index].Num()`.
 	//   ClothAsset.cpp:552             ensureAlwaysMsgf fires.
 	//   ClothAsset.cpp:554             BindMeshToRootBone.
-	//   ClothGeometryTools.cpp:839-840 whose whole body is
+	//   ClothGeometryTools.cpp:839-840 whose SIM half is
 	//                                    BoneIndices[i] = { 0 }; BoneWeights[i] = { 1.0f };
+	//   (the same function's RENDER half is :844-855, identical body at :852-853 -- that is
+	//   the one stage [7.4] above exists to order itself against.)
 	// Result: all 4,586 cloak vertices welded to the skeleton ROOT at weight 1.0, draping
 	// plausibly while ignoring the spine.
 	//
@@ -1343,7 +1872,8 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 	//   * stage [7.5] and stage [7.6] run BEFORE Build, against the authored collection, so
 	//     they measured the real 4,586 skinned vertices and correctly reported
 	//     sim_degenerate_root=0. They were right.
-	//   * the SaveGate at :1303 re-audited AFTER Build, found an empty collection, and --
+	//   * the SaveGate -- the `FGNClothSkinweightAudit SaveGate` audit that runs AFTER Build,
+//     in the if/else chain above the SavePackage call -- re-audited the empty collection and --
 	//     because every clause of IsClean() was guarded by `> 0` -- declared it clean. That is
 	//     the false green, and IsClean() now rejects SimVerts == 0 for exactly this reason.
 	//
@@ -1446,14 +1976,93 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 		N.Add(TEXT("owned_in_collections"), float(OwnedColls.Num()));
 		int32 BuildOutSimVerts = 0;
 		int32 BuildOutWeightMaps = 0;
+		int32 BuildOutRenderVerts = 0;
+		int32 BuildOutRenderFaces = 0;
+		int32 BuildOutRenderPatterns = 0;
+		bool bBuildOutRenderDataValid = true;
 		for (const TSharedRef<const FManagedArrayCollection>& C : ConstColls(Asset))
 		{
 			const UE::Chaos::ClothAsset::FCollectionClothConstFacade F(C);
 			BuildOutSimVerts += F.GetNumSimVertices3D();
 			BuildOutWeightMaps += F.GetWeightMapNames().Num();
+			BuildOutRenderVerts += F.GetNumRenderVertices();
+			BuildOutRenderFaces += F.GetNumRenderFaces();
+			BuildOutRenderPatterns += F.GetNumRenderPatterns();
+			bBuildOutRenderDataValid &= F.HasValidRenderData();
 		}
 		N.Add(TEXT("sim_verts"), float(BuildOutSimVerts));
 		N.Add(TEXT("weight_maps"), float(BuildOutWeightMaps));
+
+		// ---- the render group, read off the ASSET after Build --------------------------
+		// These cannot be asserted inside stage [7.4], because Build is what derives them:
+		// ClothAsset.cpp:477-495 populates Asset->Materials from the collection's per-pattern
+		// paths, and ClothAssetBuilder.cpp:161-162 derives the LOD's section count from
+		// GetNumRenderPatterns(). Before Build runs, all three numbers below are still absent.
+		N.Add(TEXT("render_verts"), float(BuildOutRenderVerts));
+		N.Add(TEXT("render_faces"), float(BuildOutRenderFaces));
+		N.Add(TEXT("render_patterns"), float(BuildOutRenderPatterns));
+		N.Add(TEXT("render_data_valid"), bBuildOutRenderDataValid ? 1.0f : 0.0f);
+		// The material slot. NumMaterials == GetNumRenderPatterns() (ClothAssetBuilder.cpp:161)
+		// and :493 emits an EMPTY slot on a failed TryLoad(), so the COUNT is right either way
+		// and only the null-ness is a finding. This is the check that makes "count-only" stop
+		// being enough for the material half of the contract.
+		// `MaterialInterface`, not `Material` -- SkinnedAssetCommon.h:432, and the name
+		// `Material` does not exist on FSkeletalMaterial (measured, C2039).
+		const int32 NumMaterials = Asset->GetMaterials().Num();
+		N.Add(TEXT("materials"), float(NumMaterials));
+		const bool bMaterialBound =
+			NumMaterials > 0 && Asset->GetMaterials()[0].MaterialInterface != nullptr;
+		N.Add(TEXT("material_bound"), bMaterialBound ? 1.0f : 0.0f);
+		// The render data the renderer will actually draw, via the same call
+		// UChaosClothAsset::CreatePreviewAssetCopy uses to decide an asset is degraded
+		// (ClothAsset.cpp:816-819). Zero here means the thumbnail would show a SIM-MODEL
+		// PROXY rather than the cloak, which is the failure that looks most like success.
+		float BuildOutTotalFaces = 0.0f;
+		float BuildOutRenderSections = 0.0f;
+		if (const FSkeletalMeshRenderData* const RenderData = Asset->GetResourceForRendering())
+		{
+			if (RenderData->LODRenderData.IsValidIndex(0))
+			{
+				BuildOutTotalFaces = float(RenderData->LODRenderData[0].GetTotalFaces());
+				// `RenderSections`, not `Sections` -- SkeletalMeshLODRenderData.h:143. The
+				// `Sections` in ClothAssetBuilder.cpp:162 is a different class: LODModel there is
+				// an FSkeletalMeshLODRenderInfo. Naming the right member matters here because the
+				// count IS the point -- 1 pattern must become 1 draw section.
+				BuildOutRenderSections =
+					float(RenderData->LODRenderData[0].RenderSections.Num());
+			}
+		}
+		N.Add(TEXT("render_total_faces"), BuildOutTotalFaces);
+		N.Add(TEXT("render_sections"), BuildOutRenderSections);
+		if (!bBuildOutRenderDataValid || BuildOutRenderPatterns <= 0 ||
+		    BuildOutRenderVerts <= 0 || BuildOutRenderFaces <= 0)
+		{
+			Fail(R, FString::Printf(
+				TEXT("Build left %d render patterns / %d verts / %d faces in the asset ")
+				TEXT("(HasValidRenderData=%d), expected 1 / %d / %d. CopySimMeshToRenderMesh ")
+				TEXT("wrote them into the collection we handed Build, so a loss here means Build ")
+				TEXT("did not copy the render group -- ClothAsset.cpp:475 ClothFacade.Initialize ")
+				TEXT("is the step that would have dropped it."),
+				BuildOutRenderPatterns, BuildOutRenderVerts, BuildOutRenderFaces,
+				bBuildOutRenderDataValid ? 1 : 0, BuildOutSimVerts, BuildOutSimVerts));
+		}
+		if (!bMaterialBound)
+		{
+			Fail(R, FString::Printf(
+				TEXT("Asset->GetMaterials() has %d entries and [0].Material is %s after Build. ")
+				TEXT("ClothAsset.cpp:493 emits an EMPTY slot when TryLoad() fails, so the count is ")
+				TEXT("right either way and the null IS the finding."),
+				NumMaterials,
+				NumMaterials > 0 ? TEXT("null") : TEXT("<no slots>")));
+		}
+		if (BuildOutTotalFaces <= 0.0f)
+		{
+			Fail(R, TEXT("Asset->GetResourceForRendering()->LODRenderData[0].GetTotalFaces() is 0 ")
+			         TEXT("after Build. UChaosClothAsset::CreatePreviewAssetCopy (ClothAsset.cpp:")
+			         TEXT("816-823) treats exactly this as DEGRADED and substitutes a sim-model ")
+			         TEXT("preview, so a screenshot of this asset would look plausible and show ")
+			         TEXT("the simulation mesh rather than the cloak."));
+		}
 		Pass(R, TEXT("build"), N, ErrorText.ToString());
 	}
 	if (!ErrorText.IsEmpty())
@@ -1611,6 +2220,21 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 				M.Add(TEXT("reloaded_sim_skinned_to_nonzero"), float(ReloadAudit.SimSkinnedToNonZeroBone));
 				M.Add(TEXT("reloaded_sim_degenerate_root"), float(ReloadAudit.SimDegenerateRoot));
 				M.Add(TEXT("reloaded_sim_verts"), float(ReloadAudit.SimVerts));
+				// ⛔ ADDED 2026-10-04 (lane W4-R5). The render half of the SAME audit,
+				// which was computed from the reloaded collection and then dropped on
+				// the floor -- the receipt carried six `reloaded_` keys and every one of
+				// them was about the sim mesh. A receipt that cannot say what the render
+				// group looks like on disk is a receipt about half the asset, and the
+				// half that is actually drawn.
+				M.Add(TEXT("reloaded_render_verts"), float(ReloadAudit.RenderVerts));
+				M.Add(TEXT("reloaded_render_faces"), float(ReloadAudit.RenderFaces));
+				M.Add(TEXT("reloaded_render_patterns"), float(ReloadAudit.RenderPatterns));
+				M.Add(TEXT("reloaded_render_degenerate_root"), float(ReloadAudit.RenderDegenerateRoot));
+				M.Add(TEXT("reloaded_render_empty"), float(ReloadAudit.RenderEmptyEntries));
+				M.Add(TEXT("reloaded_render_data_valid"), ReloadAudit.bAllRenderDataValid ? 1.0f : 0.0f);
+				M.Add(TEXT("reloaded_render_distinct_bones"), float(ReloadAudit.RenderDistinctBones));
+				M.Add(TEXT("reloaded_render_z_min_cm"), ReloadAudit.RenderZMin);
+				M.Add(TEXT("reloaded_render_z_max_cm"), ReloadAudit.RenderZMax);
 				// The ARCHIVE's reading - the container FArchive::CustomVer consults.
 				M.Add(TEXT("archive_skinweights_version"), float(SkinVerNum));
 				M.Add(TEXT("archive_single_lod_schema_version"), float(LodVerNum));
@@ -1674,6 +2298,109 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 						TEXT("[7.7] only %d of %d reloaded simulation vertices carry a non-zero "
 						     "skin weight. The weights did not survive the package write."),
 						ReloadAudit.SimSkinnedToNonZeroBone, ReloadAudit.SimVerts));
+				}
+
+				// ---- AND NOW THE RENDER HALF, WHICH IS THE ONE THAT WAS MISSING -------
+				//
+				// ⛔ ADDED 2026-10-04 (lane W4-R5). The audit object above is produced by
+				// AuditClothSkinweights, which fills BOTH halves -- SimDegenerateRoot at :437
+				// and RenderDegenerateRoot at :537 -- and this stage then gated only the sim
+				// half. The render value was computed from the RELOADED collection and
+				// discarded. Its own banner at :2125-2133 says the audit is the gate and
+				// the version only corroborates, so the half that is discarded is half the
+				// claim the comment makes.
+				//
+				// WHY IT IS REACHABLE RATHER THAN HYPOTHETICAL. ClothAsset.cpp:211-232 runs
+				// its repair on load and calls, at :224,
+				//   BindMeshToRootBone(NewClothCollection, !bHasValidSimSkinweights,
+				//                                    !bHasValidRenderSkinweights);
+				// The two flags are INDEPENDENT. bBindSimMesh and bBindRenderMesh are two
+				// separate parameters (ClothGeometryTools.cpp:820-823) driving two separate
+				// loops (:831-842 sim, :844-855 render), so a collection whose SIM weights are
+				// valid and whose RENDER weights are not gets `false, true` -- the render mesh
+				// is welded to bone 0 and the sim mesh is left completely alone. Every sim
+				// gate above passes on exactly that state. So the one defect this whole author
+				// exists to prevent -- a render group welded to the root -- passed the gate
+				// that was supposed to catch it, by construction.
+				//
+				// WHY NO ENGINE FIX IS AVAILABLE, MEASURED NOT ASSUMED. The engine's only
+				// skin-weight predicate is HasValidSkinweights, ClothAsset.cpp:43-67, and it
+				// asks two things: is each array non-empty (:53) and is each index a real bone
+				// (:59). It never looks at the distribution and never looks at a weight
+				// value. `{0}` with weight `{1.0f}` passes it, because bone 0 is a real bone.
+				// So a fully root-bound render group returns TRUE at :66, :224 never fires,
+				// :552's ensureAlwaysMsgf never fires, and bAllRenderDataValid is still 1.
+				// There is no engine-side signal to gate on, which is why the gate is here.
+				//
+				// NON-VACUITY, and it is checked in this order on purpose. A `> 0` guard is
+				// the shape that made the previous version of IsClean() pass by testing
+				// nothing (see :286-299): with zero render vertices no counter can move and
+				// the gate is silent. So RenderVerts is demanded FIRST, non-zero, and only
+				// then is degeneracy read. RenderVerts <= 0 on a reloaded asset is itself a
+				// failure -- it is the state CA_GN_Cloak once shipped in.
+				if (ReloadAudit.RenderVerts <= 0)
+				{
+					Fail(R, FString::Printf(
+						TEXT("[7.7] the reloaded asset has %d render patterns / %d render vertices "
+						     "/ %d render faces. The cloak SIMULATES and RENDERS NOTHING: "
+						     "ClothAssetBuilder.cpp:161-162 derives NumSections from "
+						     "GetNumRenderPatterns(), so there is no FSkelMeshSection to draw, "
+						     "and UChaosClothAsset::CreatePreviewAssetCopy (ClothAsset.cpp:816-823) "
+						     "substitutes a SIM-MODEL PREVIEW so a thumbnail of this asset looks "
+						     "plausible and is not the cloak. Checked before the degeneracy "
+						     "clauses below because all of them are vacuous at zero vertices."),
+						ReloadAudit.RenderPatterns, ReloadAudit.RenderVerts,
+						ReloadAudit.RenderFaces));
+				}
+				else if (!ReloadAudit.bAllRenderDataValid)
+				{
+					Fail(R, TEXT("[7.7] HasValidRenderData() is false on the RELOADED asset "
+						"(CollectionClothFacade.cpp:37-43). The in-memory gate accepted this "
+						"collection, so the save round-trip lost render data."));
+				}
+				else if (ReloadAudit.RenderEmptyEntries > 0)
+				{
+					Fail(R, FString::Printf(
+						TEXT("[7.7] %d of the %d reloaded render vertices have an EMPTY bone "
+						     "index or weight array. That is the D4 state on the render group: "
+						     "the arrays are sized and never written."),
+						ReloadAudit.RenderEmptyEntries, ReloadAudit.RenderVerts));
+				}
+				else if (ReloadAudit.RenderDegenerateRoot > 0)
+				{
+					Fail(R, FString::Printf(
+						TEXT("[7.7] %d of the %d reloaded RENDER vertices are bound to bone 0 at "
+						     "weight 1.0 - the literal body of ClothGeometryTools.cpp:852-853, "
+						     "reached through ClothAsset.cpp:224's BindMeshToRootBone with "
+						     "bBindSimMesh=false and bBindRenderMesh=true. The simulation mesh "
+						     "is correctly skinned, which is why every sim gate above passed; "
+						     "the render mesh is the one the player sees, and it now drapes "
+						     "plausibly off the skeleton root and ignores the spine entirely. "
+						     "Nothing in the engine reports this: HasValidSkinweights "
+						     "(ClothAsset.cpp:43-67) only asks whether each index is a real bone, "
+						     "and bone 0 is one."),
+						ReloadAudit.RenderDegenerateRoot, ReloadAudit.RenderVerts));
+				}
+				// The generalization, and it is the one that would have caught the case
+				// above without knowing which bone the engine picked. A render group whose
+				// vertices ALL carry the identical single (bone, weight=1.0) signature is
+				// flat-filled by definition, whatever the index is: no position-based
+				// transfer over a sheet spanning 3.2-144.0 cm can return one bone for the
+				// whole garment, because the nearest body triangle at the hem is a leg and at
+				// the collar it is a clavicle. The measured value on a healthy asset is far
+				// from this bound -- 12 distinct bones, with 712 of 4586 vertices (15.53%)
+				// OFF the dominant one -- so the threshold is the structural ceiling rather
+				// than a number fitted to the data.
+				else if (ReloadAudit.RenderDistinctBones < 2)
+				{
+					Fail(R, FString::Printf(
+						TEXT("[7.7] the reloaded render group resolves to %d distinct bone(s). A "
+						     "sheet spanning %.1f-%.1f cm cannot be nearest-triangle skinned to a "
+						     "single bone, so this is a flat fill wearing a non-zero bone index "
+						     "-- the same defect as root-binding, one index away from being "
+						     "invisible to the {0}/{1.0} check above."),
+						ReloadAudit.RenderDistinctBones, ReloadAudit.RenderZMin,
+						ReloadAudit.RenderZMax));
 				}
 				// The version is asserted too, as CORROBORATION and not as the claim: the
 				// audit above is what proves the behaviour, and this is the number that
