@@ -68,6 +68,44 @@ AGNCharacter::AGNCharacter()
 	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
 	GetCharacterMovement()->MaxWalkSpeedCrouched = 110.0f;
 
+	// --- CROUCH IS THE PAWN'S ONLY STEALTH VERB, AND IT WAS DEAD ON ARRIVAL ---
+	//
+	// A live 360 s PIE night logged, verbatim:
+	//   "GNCharacter_0 is trying to crouch, but crouching is disabled on this
+	//    character! (check CharacterMovement NavAgentSettings)"
+	// and `gait=crouch loudness=0.2475` occurred zero times. The log line is
+	// Character.cpp:480, which fires only when `!CanEverCrouch()`.
+	//
+	// The chain, from the engine source:
+	//   Character.cpp:466   ACharacter::CanCrouch() requires
+	//                       CharacterMovement->CanEverCrouch().
+	//   NavMovementInterface.h:149  CanEverCrouch() returns
+	//                       GetNavAgentPropertiesRef().bCanCrouch.
+	//   NavMovementComponent.h:151/153  GetNavAgentPropertiesRef() returns the
+	//                       component's OWN NavAgentProps member.
+	//   NavigationTypes.h:405  FMovementProperties() initialises bCanCrouch to
+	//                       FALSE.
+	//
+	// So it was false by engine default and nothing in this module set it.
+	//
+	// ⛔ NOT THE INI. Config/DefaultEngine.ini:896 carries `bCanCrouch=False`, but
+	// that is inside `+SupportedAgents=(...)` on
+	// [/Script/NavigationSystem.NavigationSystemV1] - the FNavDataConfig agent list
+	// the RECAST NAVMESH is built for. It is a different struct from the movement
+	// component's FNavAgentProperties and a different property path: the component's
+	// NavAgentProps is declared UPROPERTY(EditAnywhere, BlueprintReadWrite) at
+	// NavMovementComponent.h:60, with NO `config` specifier, so no value in
+	// DefaultEngine.ini can reach it. Editing that ini line would have looked like
+	// the fix and changed nothing. Hence C++.
+	//
+	// CONSEQUENCE, and it is the reason this is not cosmetic: GNCharacter.h:139
+	// records that the HideVolume does not exist yet, and GNCharacter.h:508-518
+	// binds no `E` / GNIA_Interact. Crouch is therefore currently the ONLY way to
+	// move quietly, and with bCanCrouch false the crouch half of the sound table
+	// (0.2475, below StalkHearingThreshold) was unreachable - the whole loudness
+	// gradient collapsed to walk-or-get-seen.
+	GetCharacterMovement()->NavAgentProps.bCanCrouch = true;
+
 	// --- Jump / fall (GDD.md:167 «прыгает по настилам», «падение = смерть») ---
 	//
 	// This used to be JumpZVelocity = 0, AirControl = 0, bCanWalkOffLedges =
@@ -229,6 +267,15 @@ void AGNCharacter::InitializeInputBootstrap()
 void AGNCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// bCanCrouch re-applied here for the same reason HearingRange is re-applied in
+	// AGNThreat::BeginPlay: a Blueprint's CDO properties are written onto the
+	// instance AFTER the native constructor, so a BP that carried the engine's
+	// default (NavigationTypes.h:405, bCanCrouch(false)) would silently undo the
+	// constructor assignment and the pawn would return to logging "trying to crouch,
+	// but crouching is disabled". BeginPlay is the first frame that runs after all
+	// property initialisation. Full derivation on the constructor block.
+	GetCharacterMovement()->NavAgentProps.bCanCrouch = true;
 
 	// --- Self-contained Enhanced Input bootstrap, step 2 of 2 ---
 	// The assets themselves were built in the constructor (InitializeInputBootstrap)
