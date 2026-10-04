@@ -71,6 +71,18 @@
 //       failure OptionEnumFor's doc describes and which no count-based assertion
 //       can see: "2" is non-empty and identical in Russian and English.
 //
+//   RowValueColumnCannotOverdrawItsLabel - the row's WIDTH CONTRACT. A row's
+//       label and value are siblings in one UOverlay, and an overlay gives a
+//       child no width of its own, so with both texts unbounded each one's
+//       allotted width was a function of the OTHER string's length: whether a row
+//       read correctly was a property of its copy rather than of its layout. It
+//       asserts the value sits in a fixed-width box, that the cap is still big
+//       enough for the longest value the MODEL produces (re-derived through
+//       GNMenuTextForOption, so a longer string goes red), and that an overflow
+//       is announced with an ellipsis rather than silently clipped. ⛔ It cannot
+//       assert that the row READS correctly - that is a pixel claim, and the PNG
+//       that would settle it is named in the test.
+//
 // A RULE THIS FILE ENFORCES, LEARNED THE HARD WAY
 // ================================================
 // A test may not assert `X >= 1` while its comment claims a specific identity.
