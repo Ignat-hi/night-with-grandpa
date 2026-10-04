@@ -3065,24 +3065,41 @@ bool FGNAudioReverbSendRampIsDistanceShapedTest::RunTest(const FString& Paramete
 		//     -> SoundWave.cpp:3904 therefore yields ReverbSendLevel = 0.
 		// So writing Settings.bEnableReverbSend = false into the neutral block
 		// would be dead code wearing the costume of a fix: the field is read at
-		// exactly one place, ActiveSound.cpp:2055, inside UpdateAttenuation, which
-		// this path never calls. Measured on this build, not assumed.
+		// exactly TWO places, ActiveSound.cpp:2055 and :2213, and BOTH are inside
+		// UpdateAttenuation - defined at :2031, so :2055 and :2213 are both within
+		// it - which this path never calls. Re-measured this session by an
+		// exhaustive scan of every bEnableReverbSend site under
+		// Engine/Source/Runtime, which returns seven and not the five a first pass
+		// suggested: the two reads above, plus the declaration
+		// (SoundAttenuation.h:182), the editor-settings default
+		// (SoundAttenuationEditorSettings.h:18, true), the ctor initialiser
+		// (SoundAttenuation.cpp:23, true), the ctor body refresh from those
+		// settings (:87) and the equality operator (:220). None of the other five
+		// is a read on the playback path.
 	}
 
-	// --- GATE 3 of 3, and the one that is CLOSED today -----------------------
+	// --- GATE 3 of 3: the switch that was closed for EVERY clip, ever --------
 	//
-	// CHARACTERISATION, and it is deliberately an assertion rather than a log
-	// line: the point is that it fires when somebody turns reverb on, so that
-	// somebody has to read this comment before assuming the ramp above is what a
-	// listener hears.
+	// THIS IS THE TEST THAT WOULD HAVE CAUGHT IT. It is the one assertion in this
+	// block that fails on the code as it shipped: every assertion above it can be
+	// true - a well-formed ramp, a live method, an enabled send, a spatialised
+	// component - while the reverb is still completely inaudible, because this
+	// gate is a bare bit on a component and it was false.
 	//
-	// Reverb reaches the mix through three gates, and the struct being well
-	// formed is only the first two. The third is SoundWave.cpp:3899, the whole
-	// line:
+	// Reverb reaches the mix through three gates, and a well-formed struct is only
+	// the first two. The third is SoundWave.cpp:3899, the whole line:
 	//     WaveInstance->bReverb = WaveInstance->bReverb && !WaveInstance->bIsMusic
 	//         && (AllowReverbForMultichannelSources || WaveInstance->WaveData->NumChannels <= 2);
-	// There are EXACTLY four assignments to bReverb in all of
-	// Engine/Source/Runtime (measured this session, exhaustive scan):
+	// and it is the MASTER SWITCH rather than a modifier, because the mixer send
+	// hangs off it - AudioMixerSource.cpp:1623 `if (WaveInstance->bReverb)` and
+	// :1632 `MixerSourceVoice->SetSubmixSendInfo(ReverbPluginSubmixPtr,
+	// WaveInstance->ReverbSendLevel)`. While it was false no audio reached the
+	// reverb submix at ANY send level, so the ramp asserted above was computed
+	// correctly and then discarded before the mixer ever saw it.
+	//
+	// WHY IT READ FALSE. There are EXACTLY FOUR assignments to bReverb in all of
+	// Engine/Source/Runtime (exhaustive scan of every .cpp/.h under Runtime, re-run
+	// this session):
 	//     AudioComponent.cpp:811  NewActiveSound.bReverb = bReverb;        the component's
 	//     SoundWave.cpp:3793      ... || SoundClassProperties->bReverb;   sound class found
 	//     SoundWave.cpp:3829      = ActiveSound.bReverb;                   no sound class
@@ -3091,9 +3108,17 @@ bool FGNAudioReverbSendRampIsDistanceShapedTest::RunTest(const FString& Paramete
 	// plays is a USoundWaveProcedural carrying no SoundClassObject, so :3793
 	// never runs and :3829 hands the COMPONENT's value straight through.
 	// UAudioComponent::bReverb is a bare bitfield with no constructor
-	// initialiser (AudioComponent.h:265) on a zeroed UObject, so it is FALSE -
-	// and FWaveInstance's own bReverb(true) at Audio.cpp:1067 is overwritten by
-	// that assignment before anything reads it.
+	// initialiser (AudioComponent.h:265) on a zeroed UObject, so it read FALSE -
+	// and FWaveInstance's own bReverb(true) at Audio.cpp:1067 was overwritten by
+	// that assignment before anything read it. Receipt from before the fix:
+	// _staging\testrun_reverb_nullrhi.log:3078, `bReverb=0 bIsMusic=0
+	// SoundClassOverride=null Sound=SoundWaveProcedural_0`.
+	//
+	// WHY "0.95 AT EVERY DISTANCE" WAS NEVER AUDIBLE, which is why nobody ever
+	// described it as silence: it was not flat, it was unreachable. Whoever said
+	// "the reverb is wrong" was hearing the 2D default and the absence of world
+	// reverb, not a degenerate ramp - and the ramp fix was real, correct, and
+	// INERT until this bit came with it.
 	//
 	// Read live off the played component rather than off this comment, so the
 	// claim is a measurement and never an inherited assertion.
@@ -3103,16 +3128,17 @@ bool FGNAudioReverbSendRampIsDistanceShapedTest::RunTest(const FString& Paramete
 		Wet->SoundClassOverride ? TEXT("SET") : TEXT("null"),
 		Wet->Sound ? *Wet->Sound->GetName() : TEXT("null")));
 
-	TestFalse(TEXT(
-		"CHARACTERISATION, and it is TRUE on this build, so it is asserted rather than logged: the played "
-		"component's bReverb is false. SoundWave.cpp:3899 gates the send on bReverb FIRST, so the whole ramp "
-		"asserted above - correct though it now is - never reaches the master reverb submix for ANY clip this "
-		"director plays, and the 0.95-everywhere defect was never audible. This is why no one described it as "
-		"silence and why someone heard 'the reverb is wrong' and mis-attributed it. The ordering fix is still "
-		"right: it removes a real degeneracy and it is what makes the ramp correct the moment gate 3 opens. It "
-		"is currently INERT, which is a different claim and is the honest one. If this assertion goes red, gate "
-		"3 has been opened deliberately - re-read this comment and re-check that the ramp above is still the one "
-		"you want before calling anything audible."),
+	TestTrue(
+		TEXT("GATE 3 IS OPEN. bReverb is true on the wet play, set by "
+			 "GNAudioDirector.cpp:1780 (`Component.bReverb = !bDry2D`). This is the assertion that fails on the "
+			 "shipped code: before it, bReverb was a bare bitfield defaulting to false on a zeroed UObject "
+			 "(AudioComponent.h:265), SoundWave.cpp:3829 handed that false through because no USoundClass is "
+			 "assigned anywhere in this project, and SoundWave.cpp:3899 therefore closed the gate for every "
+			 "clip this director has ever played - so AudioMixerSource.cpp:1623 never called SetSubmixSendInfo "
+			 "and the distance-shaped ramp asserted above, correct as it now is, reached no listener. If this "
+			 "goes red, gate 3 has been closed again: check for a USoundClass being assigned (which would move "
+			 "the value to SoundWave.cpp:3793), for a bIsMusic flag (the second conjunct of :3899, a hard gate "
+			 "at any channel count), or for NumChannels > 2 with AllowReverbForMultichannelSources off."),
 		Wet->bReverb);
 
 	// bIsMusic is the SECOND conjunct of :3899 and it is a hard gate at ANY
@@ -3130,6 +3156,208 @@ bool FGNAudioReverbSendRampIsDistanceShapedTest::RunTest(const FString& Paramete
 		"clause could not have saved them either. If this goes red, a SoundClass with bIsMusic has been assigned "
 		"and the beds are now exempt by the engine rather than by bAllowSpatialization."),
 		Wet->bIsMusic);
+
+	return true;
+}
+
+// =========================================================================
+// 10. GATE 3 IS OPEN ONLY WHERE THE ENGINE CAN HONOUR IT
+// =========================================================================
+//
+// WHY THIS IS A SECOND TEST AND NOT MORE ASSERTIONS ON THE ONE ABOVE. The ramp
+// test reads a WET play and asks "is the switch on". This one asks the question
+// that actually decides the mix: "is the switch on EVERYWHERE it is turned on
+// for a reason, and off everywhere it would be a lie". A single unconditional
+// `Component.bReverb = true` satisfies the first test completely and is wrong
+// here, because on a dry play the flag buys nothing - so a test that only ever
+// looked at a wet component would call that fix correct.
+//
+// WHAT "BUYS NOTHING" MEANS, from the engine and not by symmetry. On a dry play
+// the attenuation struct never reaches the engine:
+//   AudioComponent.cpp:752    AttenuationSettingsToApply = bAllowSpatialization ? GetAttenuationSettingsToApply() : nullptr
+//   AudioComponent.cpp:826    bHasAttenuationSettings = (AttenuationSettingsToApply != nullptr)  -> false
+//   ActiveSound.cpp:72        bAudioLinkSpatializeAllSoundsCVar = 0, so :1182's second disjunct is false
+//   ActiveSound.cpp:1182      if (bHasAttenuationSettings || bAudioLinkSpatializeAllSoundsCVar)
+//                             -> FALSE, so the ELSE branch at :1187 runs and UpdateAttenuation -
+//                               defined at :2031 - is NEVER called
+//   ActiveSound.cpp:1189      ParseParams.ReverbSendMethod = EReverbSendMethod::Manual;   (FORCED)
+//   ActiveSound.cpp:1190-1197 no SoundClass, so ManualReverbSendLevel =
+//                             AudioDevice->GetDefaultReverbSendLevel()
+//                             -> AudioDevice.h:1935 -> AudioDevice.cpp:352 DefaultReverbSendLevel(0.0f)
+//                             -> AudioDevice.cpp:514 <- AudioSettings.cpp:43 (0.0f)
+// and only THEN does the flag matter:
+//   SoundWave.cpp:3899        the gate opens on bReverb  <- the only thing the flag buys
+//   SoundWave.cpp:3900-3902  `if (WaveInstance->bReverb)` then Manual is taken, so the ramp is not read
+//   SoundWave.cpp:3904        ReverbSendLevel = Clamp(ParseParams.ManualReverbSendLevel, 0, 1) = 0.0f
+// So bReverb = true on a dry play moves the send from "never computed" to
+// "computed as zero". Identical number, longer route. And no field
+// GNAudioDirector owns can change that 0.0: its only two owners are a
+// USoundClass's Properties.Default2DReverbSendAmount (ActiveSound.cpp:1192) and
+// r.DefaultReverbSendLevel, which are Config/** and content - neither is this
+// lane's to change.
+//
+// CONSEQUENCE, and it is the part that is easy to get wrong in BOTH directions:
+// the six music beds and the stingers are dry, so they keep bReverb = false and
+// they still send NOTHING to master reverb. Setting it true on them would be
+// provably inert AND misleading. Making them audible needs the 2D default raised
+// or a SoundClass assigned, which is a different lane.
+//
+// WHAT IS *NOT* ASSERTED HERE, because it is not observable and saying so is
+// more useful than a proxy that implies otherwise: the resulting
+// FWaveInstance::ReverbSendLevel. The wave instances are constructed inside
+// FSoundWave::Parse (SoundWave.cpp:3899-3922) and held by the FActiveSound on
+// the audio device's active-sound list; there is no accessor from a test world
+// to them, and FActiveSound itself is private to the director. So this test
+// pins the INPUTS (the component bit, the struct, the method) and the engine
+// arithmetic is transcribed above, but the OUTPUT is UNVERIFIED here and the
+// only honest check on it is the WASAPI loopback measurement.
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNAudioReverbGateScopeTest,
+	"GrandpaNight.Audio.ReverbGateIsOpenOnlyWhereTheEngineCanHonourIt",
+	GNAudioTestPrivate::GAudioTestFlags)
+
+bool FGNAudioReverbGateScopeTest::RunTest(const FString& Parameters)
+{
+	using namespace GNAudioTestPrivate;
+	using namespace GNAudioReverbTestPrivate;
+
+	FGNTestWorld TestWorld;
+	if (!TestWorld.Create(*this))
+	{
+		return false;
+	}
+	UGNAudioDirector* Director = TestWorld.GetDirector();
+	if (!TestNotNull(TEXT("UGNAudioDirector"), Director))
+	{
+		return false;
+	}
+
+	// --- the WET play ---------------------------------------------------------
+	// PlayEndoOneShot is the only public entry point that reaches StartClipOnVoice
+	// with bDry2D = false and a non-zero FalloffCm (GNAudioDirector.cpp:1211-1213),
+	// so it is the one that takes the wet branch and is the one that gets a send.
+	if (!TestTrue(TEXT("PlayEndoOneShot starts, so the wet path wrote a component"),
+		Director->PlayEndoOneShot(FName(GExpectedClipIds[6]), FVector(1000.0, 0.0, 0.0))))
+	{
+		return false;
+	}
+
+	// --- the DRY play ---------------------------------------------------------
+	// PlayOneShot is the bDry2D = true entry point (GNAudioDirector.cpp:1164-1166),
+	// and it is also how the four stingers fire (GNAudioDirector.cpp:660).
+	if (!TestTrue(TEXT("PlayOneShot starts, so the dry path wrote a component"),
+		Director->PlayOneShot(FName(GExpectedClipIds[7]))))
+	{
+		return false;
+	}
+
+	// THE POOLED-SLOT TRAP, and this lookup is written around it deliberately.
+	// AcquireOneShotVoice hands out the next FREE slot of a 12-voice pool
+	// (GNAudioDirector.cpp:1157, :1185), so the two plays above did NOT share a
+	// component. A first draft of the ramp test re-read the wet pointer for the dry
+	// play and fired three assertions on the wrong component. So NEITHER play is
+	// found by "a new component appeared" and NEITHER is found by index; each is
+	// looked up by what makes it what it is, and the count is asserted so that
+	// "some component is dry" can never pass in place of "the dry play wrote its
+	// own state".
+	UAudioComponent* Wet = nullptr;
+	UAudioComponent* Dry = nullptr;
+	int32 WetCandidates = 0;
+	int32 DryCandidates = 0;
+	for (UAudioComponent* Candidate : CollectComponentsInWorld(TestWorld.World))
+	{
+		const FSoundAttenuationSettings* const S = Candidate->GetAttenuationSettingsToApply();
+		if (Candidate->bAllowSpatialization)
+		{
+			++WetCandidates;
+			Wet = Candidate;
+		}
+		else if (S != nullptr && S->bSpatialize == false)
+		{
+			++DryCandidates;
+			Dry = Candidate;
+		}
+	}
+
+	AddInfo(FString::Printf(TEXT("components in the test world: wet=%d dry=%d"), WetCandidates, DryCandidates));
+
+	if (!TestEqual(TEXT("exactly one spatialised component, so the wet lookup has one owner"), WetCandidates, 1))
+	{
+		return false;
+	}
+	if (!TestEqual(TEXT("exactly one dry component, so the neutral block has one owner"), DryCandidates, 1))
+	{
+		return false;
+	}
+	if (!TestNotNull(TEXT("the wet component"), Wet) || !TestNotNull(TEXT("the dry component"), Dry))
+	{
+		return false;
+	}
+
+	// Stated as its own assertion because the whole point of the lookup is that
+	// these are two DIFFERENT components. If a future pool change makes the dry
+	// play reuse the wet component, every pair below becomes ambiguous and this
+	// is the assertion that says so first.
+	TestTrue(TEXT("the two plays used two DIFFERENT components - the one-shot pool hands out separate slots "
+				  "(GNAudioDirector.cpp:1157, :1185), so neither read-back below is looking at the other's state"),
+		Wet != Dry);
+
+	TestTrue(TEXT("the wet play is spatialised (bAllowSpatialization, GNAudioDirector.cpp:1651, `= !bDry2D`), "
+				  "which is the precondition for AudioComponent.cpp:752 to hand the attenuation struct to the engine"),
+		Wet->bAllowSpatialization);
+	TestFalse(TEXT("the dry play is not spatialised, so AudioComponent.cpp:752 discards the whole struct"),
+		Dry->bAllowSpatialization);
+
+	// --- THE SCOPE, one bit per side -----------------------------------------
+	// Written as two assertions rather than one equality so a failure names WHICH
+	// side moved. "bReverb is true everywhere" and "bReverb is true nowhere" are
+	// both failures here, and they are opposite mistakes.
+	TestTrue(TEXT(
+		"THE WET SIDE IS OPEN. bReverb is true on a spatialised play, which is the only case in which the engine "
+		"can honour it: with bHasAttenuationSettings true, ActiveSound.cpp:1184 calls UpdateAttenuation, "
+		":2055 copies ReverbWetLevelMin/Max and ReverbDistanceMin/Max into ParseParams, and the ramp is the "
+		"branch SoundWave.cpp:3913 actually takes. Gate 3 - SoundWave.cpp:3899 - then lets "
+		"AudioMixerSource.cpp:1632 send it. Before GNAudioDirector.cpp:1780 this was false and no wet prop in "
+		"the project sent anything to master reverb, ever."),
+		Wet->bReverb);
+
+	TestFalse(TEXT(
+		"THE DRY SIDE IS DELIBERATELY SHUT, and this is the assertion that fails if somebody 'fixes' the six "
+		"beds and the stingers by setting bReverb = true unconditionally. It would be provably inert: a dry play "
+		"reaches ActiveSound.cpp:1187's else branch, :1189 FORCES ReverbSendMethod = Manual, and :1196 sets "
+		"ManualReverbSendLevel from AudioDevice->GetDefaultReverbSendLevel(), which is 0.0f (AudioDevice.cpp:352, "
+		"fed from AudioSettings.cpp:43). SoundWave.cpp:3902 then takes Manual and :3904 reads that 0.0, so the "
+		"send is 0.0 with the flag set and 0.0 without it. Giving the beds and stingers a real send needs "
+		"r.DefaultReverbSendLevel raised or a USoundClass with Default2DReverbSendAmount assigned - Config/** "
+		"and content, neither of which belongs to this change."),
+		Dry->bReverb);
+
+	// The two owners of the wet side's ramp, restated on the wet component so
+	// this test stands on its own if it is ever read without the ramp test above.
+	const FSoundAttenuationSettings* const WetSettings = Wet->GetAttenuationSettingsToApply();
+	if (TestNotNull(TEXT("the wet component carries the director's attenuation override"), WetSettings))
+	{
+		TestTrue(TEXT("bEnableReverbSend is true on the wet struct, or ActiveSound.cpp:2055 copies nothing and the "
+					  "two assertions above describe fields no one reads"),
+			WetSettings->bEnableReverbSend);
+		TestTrue(TEXT("the wet struct's shape extent is non-zero, so ReverbDistanceMin has a real inner radius "
+					  "rather than the 0.0f the constructor captured from a still-zero extent"),
+			static_cast<float>(WetSettings->AttenuationShapeExtents.X) > 0.0f);
+	}
+
+	// bIsMusic is the second conjunct of SoundWave.cpp:3899 and a hard gate at any
+	// channel count. It is NOT set anywhere in this project, which is the measured
+	// fact that killed the earlier "music is exempt" theory: all six beds are mono
+	// 48 kHz on disk, so the NumChannels clause could never have saved them either,
+	// and it is bAllowSpatialization that excludes them. Pinned on BOTH components
+	// because a flag set on one play and not the other would be a pooled-state leak.
+	TestFalse(TEXT("bIsMusic is false on the wet play, so the !WaveInstance->bIsMusic conjunct at "
+				  "SoundWave.cpp:3899 never fires there (measured: no USoundClass and no bIsMusic anywhere in "
+				  "Source/GrandpaNight; UAudioComponent::bIsMusic is a bare bitfield, AudioComponent.h:262)"),
+		Wet->bIsMusic);
+	TestFalse(TEXT("bIsMusic is false on the dry play too, so neither play is exempt by being music - the beds "
+				  "are dry structurally, at GNAudioDirector.cpp:1780's own !bDry2D"),
+		Dry->bIsMusic);
 
 	return true;
 }
