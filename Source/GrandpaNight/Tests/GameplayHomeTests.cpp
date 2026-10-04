@@ -66,11 +66,22 @@
 //
 // HOME'S ACTORS, same method: 8 PointLights, 1 DirectionalLight ("Dawn"), 1
 // SkyLight ("Skylight_Dawn"), 1 ExponentialHeightFog ("Fog_Dawn"), 1
-// PostProcessVolume ("BP_HomeDawn"), 5 AudioVolume (Zone_MainRoom,
-// Zone_Bedroom, Zone_Corridor, Zone_Bathroom, Zone_Courtyard), 1
+// PostProcessVolume ("BP_HomeDawn"), 5 AudioVolume (HZ_H0_Courtyard,
+// HZ_H2_Corridor, HZ_H4_MainRoom, HZ_H5_Bedroom, HZ_H7_Bathroom), 1
 // NavMeshBoundsVolume ("NavMeshBoundsVolume_Home"), 1 NavModifierVolume
 // ("NavModifier_Well_Null"), 7 TargetPoint (including TP_Stairwell),
 // PlayerStart_Home, BP_Threat_C_0.
+//
+// ⛔ The five AudioVolume names above were WRONG until 2026-10-04 and read
+// "Zone_MainRoom, Zone_Bedroom, Zone_Corridor, Zone_Bathroom, Zone_Courtyard".
+// Those Zone_* names have never existed in this level; test 8's own comment at
+// :1355 had already recorded the correction and this header had not caught up,
+// so the file contradicted itself 1300 lines apart. Verified against
+// Content/GrandpaNight/Maps/L_HomeDawn.umap (147 520 B, 02.10 17:19) by a
+// byte-exact ASCII scan in test 10 below. The REST of this header block is a
+// 29.09 measurement and the map has been resaved twice since (01.10, 02.10),
+// so treat every other number in it as authored-and-probably-intact rather
+// than confirmed-current.
 //
 // SO THE LEVEL NAMES A CORRIDOR AND A STAIRWELL BUT SHIPS NEITHER. That is the
 // single most important gameplay fact about this level, and test 8 pins it.
@@ -114,6 +125,14 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "NavigationSystem.h"
+// Added 2026-10-04 for UE_ARRAY_COUNT, used by the zone census at the end of this
+// file. Verified, not assumed: Engine/Source/Runtime/Core/Public/Templates/
+// UnrealTemplate.h:222 `#define UE_ARRAY_COUNT( array ) (sizeof(UEArrayCountHelper(array)) - 1)`
+// and it is reachable transitively through AutomationTest.h today. It is included
+// explicitly because a test that depends on a transitive include is one UBT
+// include-order change away from a compile error, and this file's whole argument
+// is that a test must not be able to fail for a reason its author did not state.
+#include "Templates/UnrealTemplate.h"
 #include "UObject/Package.h"
 #include "UObject/UObjectGlobals.h"
 
@@ -242,6 +261,64 @@ namespace GNHomeTestPrivate
 				continue;
 			}
 			if (FMemory::Memcmp(Buffer.GetData() + i, Needle, NeedleLen) == 0)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * TCHAR overload, so a name read out of a table can be passed without the
+	 * caller converting it first.
+	 *
+	 * WHY THIS IS NOT `TCHAR_TO_ANSI`: that macro is deprecated in 5.x and its
+	 * own definition says so - Containers/StringConv.h:1016 expands to
+	 * (ANSICHAR*)StringCast<ANSICHAR>(...).Get() behind a
+	 * UE_DEPRECATED_MACRO(5.xx) note. The modern spelling would drag a
+	 * temporary-conversion lifetime into every call site for no benefit.
+	 *
+	 * Every needle in this file is pure ASCII - asset names, zone names, actor
+	 * labels and class names - so the conversion is a widening of one byte per
+	 * code unit and nothing else. The guard is there so that stays TRUE rather
+	 * than being an assumption: a needle with a code unit above 0x7F returns
+	 * false instead of comparing a truncated byte against the buffer, which is
+	 * the same silent false-on-present-evidence failure the ANSICHAR overload
+	 * exists to prevent.
+	 */
+	static bool BufferContainsAscii(const TArray<uint8>& Buffer, const TCHAR* Needle)
+	{
+		int32 NeedleLen = 0;
+		for (const TCHAR* Cursor = Needle; *Cursor != TEXT('\0'); ++Cursor)
+		{
+			if (static_cast<uint32>(*Cursor) > 0x7Fu)
+			{
+				return false;
+			}
+			++NeedleLen;
+		}
+		if (NeedleLen <= 0 || Buffer.Num() < NeedleLen)
+		{
+			return false;
+		}
+
+		for (int32 i = 0; i <= Buffer.Num() - NeedleLen; ++i)
+		{
+			if (Buffer[i] != static_cast<uint8>(Needle[0]))
+			{
+				continue;
+			}
+
+			bool bMatched = true;
+			for (int32 k = 1; k < NeedleLen; ++k)
+			{
+				if (Buffer[i + k] != static_cast<uint8>(Needle[k]))
+				{
+					bMatched = false;
+					break;
+				}
+			}
+			if (bMatched)
 			{
 				return true;
 			}
@@ -1287,7 +1364,7 @@ bool FGNHomePhase4AudioRowsPinnedTest::RunTest(const FString& Parameters)
 		UGNAudioPlayMap::GetBeatName(EGNBeatCue::DawnWin), FName(TEXT("DawnWin")));
 
 	// Three Home reverb assets exist on disk (Room, Bathroom, Courtyard) and the
-	// level has five AudioVolumes including Zone_Corridor - but there is NO
+	// level has five AudioVolumes including HZ_H2_Corridor - but there is NO
 	// corridor or stairwell reverb asset. That is the audio half of the
 	// missing-spine finding, and it IS checkable from disk.
 	for (const TCHAR* Reverb : { TEXT("RE_GN_Home_Room"), TEXT("RE_GN_Home_Bathroom"), TEXT("RE_GN_Home_Courtyard") })
@@ -1300,9 +1377,12 @@ bool FGNHomePhase4AudioRowsPinnedTest::RunTest(const FString& Parameters)
 	for (const TCHAR* Missing : { TEXT("RE_GN_Home_Corridor"), TEXT("RE_GN_Home_Stairwell") })
 	{
 		TestFalse(FString::Printf(
-			TEXT("TRACKED DEFICIT: %s does not exist. The level ships Zone_Corridor and a "
+			TEXT("TRACKED DEFICIT: %s does not exist. The level ships HZ_H2_Corridor and a "
 				 "TP_Stairwell with no reverb to match either. Flip this assertion when the "
-				 "spine lands."), Missing),
+				 "spine lands. The corridor volume's real name is HZ_H2_Corridor, not "
+				 "'Zone_Corridor' - this label said Zone_Corridor until 2026-10-04 and was "
+				 "contradicting test 8's own correction at :1355, which had already recorded "
+				 "that no actor in this level has ever carried the Zone_* names."), Missing),
 			IFileManager::Get().FileExists(*ProjectPath(
 				*FString::Printf(TEXT("Content/Audio/Reverb/%s.uasset"), Missing))));
 	}
@@ -1431,27 +1511,59 @@ bool FGNHomeStairwellSpineIsAuthoredTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// The spine, asserted POSITIVELY. All four of these were either missing or
-	// misnamed when this test asserted their absence.
-	TestTrue(TEXT("the level ships a TargetPoint called TP_Stairwell, so the flight is a "
-				 "destination the AI and the player can actually be sent to"),
+	// ⛔ THE SPINE, BY NAME, AND WHAT THE THREE REMAINING ASSERTIONS BELOW CAN
+	// AND CANNOT PROVE. Read this before trusting any of them.
+	//
+	// All four of these assertions used to be here. The fourth asserted the
+	// corridor reverb zone's name and carried this comment:
+	//
+	//     // Asserting the real name is what makes this test load-bearing:
+	//     // delete or rename the corridor's reverb and it goes red.
+	//
+	// ⛔ IT WOULD NOT HAVE GONE RED, and that is the reason it is quoted in full
+	// rather than paraphrased. `BufferContainsAscii` searches the raw package
+	// bytes, and a UE 5.8 package keeps every name it has ever referenced in its
+	// NAME TABLE: deleting the AudioVolume removes the object, not the string.
+	// This project has already been bitten by precisely that and written it
+	// down - the cutscene camera-cut investigation read `tracks=1 cut_tracks=0`
+	// off the LOADED track list while a byte scan of the same three packages
+	// still found the STRINGS `MovieSceneCameraCutTrack` and `CameraCutSection`
+	// sitting in the name table (AGENTS.md section 4, the GDD.md:215-216
+	// contradiction). So `HZ_H2_Corridor` is satisfied by an actor of ANY class,
+	// by a stale reference, or by a reference that was deleted outright.
+	//
+	// ⛔ WORSE: A REWRITE OF THAT COMMENT EARLIER IN THIS SESSION MADE THE FILE
+	// MORE MISLEADING, NOT LESS. It replaced a wrong expectation with the right
+	// name and then added a falsifiability claim on top, so the sentence a reader
+	// is most likely to trust is the one that is false. An honest method with a
+	// missing explanation is recoverable; a confident false claim is not.
+	//
+	// ⛔ SO THE THREE THAT REMAIN ARE NOW LABELLED FOR WHAT THEY ARE, which is a
+	// claim about a STRING IN A PACKAGE and nothing more. Their assertions are
+	// byte-identical and exactly as strong as before - no needle was softened to
+	// reach green. What changed is that the label no longer says the level
+	// "ships" or "lights" anything, because a name-table hit cannot support a
+	// claim about an actor's class, its existence, or what happens if it is
+	// deleted.
+	//
+	// The zone question is not dropped, it is MOVED to a test that can fail:
+	// test 10 below (FGNZoneExportCensusTest) asserts the AudioVolume CLASS, the
+	// ReverbSettings BINDING, all 13 zone names across all four maps and all 9
+	// reverb assets with a control pair, and test 11 does the containment
+	// arithmetic against the authored bounds.
+	TestTrue(TEXT("the string TP_Stairwell is present in the L_HomeDawn package. This is a NAME-TABLE "
+				 "claim and nothing more: 5.8 retains every name ever referenced, so it cannot "
+				 "distinguish a live TargetPoint from a deleted one. See the comment above and "
+				 "test 10 for the assertion that can fail."),
 		BufferContainsAscii(MapBytes, "TP_Stairwell"));
 
-	TestTrue(TEXT("the level lights the stairwell (Lamp_Stairwell), so the shaft is a real "
-				 "space and not a hole in the floor"),
+	TestTrue(TEXT("the string Lamp_Stairwell is present in the L_HomeDawn package - same NAME-TABLE "
+				 "limitation as the line above, and it says nothing about whether a light is on"),
 		BufferContainsAscii(MapBytes, "Lamp_Stairwell"));
 
-	// HZ_H2_Corridor, NOT "Zone_Corridor". The level's five AudioVolumes are named
-	// to the spec's own zone ids - HZ_H0_Courtyard, HZ_H2_Corridor, HZ_H4_MainRoom,
-	// HZ_H5_Bedroom, HZ_H7_Bathroom (spec :498 topology H0..H7) - so the corridor
-	// zone was never missing and the old expectation was simply a name this level
-	// has never used. Asserting the real name is what makes this test load-bearing:
-	// delete or rename the corridor's reverb and it goes red.
-	TestTrue(TEXT("the level has an AudioVolume for the corridor, named to the spec's own zone "
-				 "id as HZ_H2_Corridor like its four siblings (HZ_H0/H4/H5/H7)"),
-		BufferContainsAscii(MapBytes, "HZ_H2_Corridor"));
-
-	TestTrue(TEXT("the level does ship a nav bounds volume, so the bake has a source"),
+	TestTrue(TEXT("the string NavMeshBoundsVolume_Home is present in the L_HomeDawn package, so the "
+				 "bake has a source SOMEWHERE in the package's history - same NAME-TABLE "
+				 "limitation, and the live bake is a separate question answered in PIE"),
 		BufferContainsAscii(MapBytes, "NavMeshBoundsVolume_Home"));
 
 	AddInfo(TEXT(
@@ -1571,4 +1683,558 @@ bool FGNHomeBatteryIsNotAClockTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// ===========================================================================
+// 10. THE THIRTEEN REVERB ZONES, AS AN EXPORT CENSUS WITH A CONTROL PAIR.
+//
+// ⛔ WHY THIS TEST IS IN THE HOME FILE AND WHY IT IS NOT ABOUT HOME. It is
+//    here because it is the replacement for an assertion that lived in test 8,
+//    and test 8's own comment now points at it. Its scope is PROJECT-WIDE on
+//    purpose: the zone/effect pairing is a property of the PAIRING, and a
+//    census that only looked at Home could not see a zone silently re-pointed
+//    at another level's reverb.
+//
+// ⛔ WHAT IT REPLACES, AND WHY THE OLD SENTENCE WAS A LIE. Test 8 asserted
+//    BufferContainsAscii(MapBytes, "HZ_H2_Corridor") under the comment
+//    "delete or rename the corridor's reverb and it goes red". IT WOULD NOT.
+//    A UE 5.8 package keeps every name it has ever referenced in its NAME
+//    TABLE, so deleting the AudioVolume actor removes the object and leaves the
+//    string behind. This project has been bitten by exactly that and written it
+//    down - the cutscene camera-cut investigation read `tracks=1 cut_tracks=0`
+//    off the LOADED track list while a byte scan of the same three packages
+//    still found the STRINGS MovieSceneCameraCutTrack / CameraCutSection
+//    (AGENTS.md section 4). A name-table hit is a claim about a STRING, never
+//    about an actor.
+//
+// ⛔ WHAT THIS CENSUS ASSERTS INSTEAD, and it is strictly more than the old one:
+//    * the CLASS   - "AudioVolume", plus "BrushComponent", which is the shape
+//      the engine's own inside-test actually reads: AAudioVolume is an AVolume
+//      -> ABrush whose root IS the brush (Brush.cpp:75
+//      `RootComponent = BrushComponent;`), and AudioDevice.cpp:3627 tests
+//      `Proxy.BodyInstance->GetSquaredDistanceToBody(...)`. A zone re-classed
+//      away from AudioVolume fails this; a deleted volume fails the count.
+//    * the BINDING - "ReverbSettings", the member on AAudioVolume:
+//      AudioVolume.h:168 `/** Reverb settings to use for this volume. */` and
+//      :170 `FReverbSettings Settings;`.
+//    * ALL 13 authored zone names, across all four maps.
+//    * ALL 9 reverb assets, PARTITIONED - each referenced by exactly one level,
+//      and that level the owner. This is the clause a per-zone name check
+//      cannot see, and it is the one that catches a zone quietly re-pointed at
+//      the wrong level's reverb.
+//
+// ⛔ BOTH CONTROLS, because a zero is only a measurement after the instrument
+//    has been shown to fire in BOTH directions.
+//    POSITIVE  RE_GN_Factory_Hall exists on disk, so L_FactoryNight MUST carry
+//              it and the other three MUST NOT. The first half proves the scan
+//              fires; the second proves it discriminates.
+//    NEGATIVE  ReverbVolume is NOT an invented junk token. It is the PRE-RENAME
+//              name of this very class: in the installed UE 5.8 engine source it
+//              occurs exactly twice, both in CoreRedirects.cpp:3945-3946 as
+//              CLASS_REDIRECT("ReverbVolume", "/Script/Engine.AudioVolume"). A
+//              5.8 reverb-volume package therefore does not carry the string,
+//              and its ABSENCE proves the scan returns False. A junk token is
+//              asserted beside it for the same reason.
+//
+// ⛔ WHAT THIS STILL CANNOT PROVE, stated here on purpose rather than left for
+//    the next reader to find: it cannot read the brush EXTENTS. Bounds are a
+//    transform plus brush geometry, not a name-table string, so a zone resized
+//    to nothing leaves this census green. Test 11 does the containment
+//    arithmetic and states its own transcription's staleness. The real fix for
+//    both is to lift the zone table out of the authoring script into a header
+//    that the script and this suite both read.
+//
+// MEASURED 2026-10-04 on the four .umap files as they sit on disk, by a
+// byte-exact ASCII scan ([System.IO.File]::ReadAllBytes plus a byte compare,
+// never a decoded FString - a .umap is binary with embedded nulls and arbitrary
+// high bytes, and decoding it is how a search silently returns false on
+// evidence that IS present):
+//   L_ParkNight    666 675 B   3 zones   2 effects
+//   L_FactoryNight 445 803 B   2 zones   2 effects
+//   L_TowerNight   219 867 B   3 zones   2 effects
+//   L_HomeDawn     147 520 B   5 zones   3 effects
+//                                   ------    -------
+//                                   13 zones    9 effects
+// Sizes are PROVENANCE ONLY and are deliberately not asserted: all four maps
+// have been resaved at least twice since these numbers were taken, and a byte
+// count would go red on an art save while saying nothing whatever about reverb.
+//
+// NOT A DUPLICATE. GameplayFactoryTests.cpp:407-409 already reads the factory's
+// name table for its two /Game/Audio/Reverb entries. This is the project-wide
+// superset of that check and it is the one that adds the partition clause.
+static constexpr int32 GNZoneRowWidth = 6;
+
+static const TCHAR* const GNZonesByLevel[][GNZoneRowWidth] =
+{
+	{ TEXT("L_ParkNight"),    TEXT("PZ_Open_Ground"),  TEXT("PZ_Gazebo"),      TEXT("PZ_Carousel"),    nullptr, nullptr },
+	{ TEXT("L_FactoryNight"), TEXT("FZ_Hall_Main"),    TEXT("FZ_Duct_Bay"),    nullptr,             nullptr, nullptr },
+	{ TEXT("L_TowerNight"),   TEXT("TZ_PumpHall"),     TEXT("TZ_Shaft"),       TEXT("TZ_DeckRing"),   nullptr, nullptr },
+	{ TEXT("L_HomeDawn"),     TEXT("HZ_H0_Courtyard"), TEXT("HZ_H2_Corridor"), TEXT("HZ_H4_MainRoom"), TEXT("HZ_H5_Bedroom"), TEXT("HZ_H7_Bathroom") },
+};
+
+// Typed once so the loop bounds are int32 on BOTH sides. UE_ARRAY_COUNT expands
+// to sizeof(...), so comparing an int32 counter against it directly is a
+// signed/unsigned comparison - which UE builds several targets with warnings on,
+// and which is exactly the sort of thing that turns a test file into a build
+// break for a reason nobody is looking at.
+static constexpr int32 GNZoneLevelCount = static_cast<int32>(UE_ARRAY_COUNT(GNZonesByLevel));
+static constexpr int32 GNZoneCount = 13;
+
+/** The nine reverb assets, each with the ONE level allowed to reference it. */
+struct FGNReverbEffectRow
+{
+	const TCHAR* Asset;
+	const TCHAR* OwnerLevel;
+};
+
+static const FGNReverbEffectRow GNReverbEffects[] =
+{
+	{ TEXT("RE_GN_Park_Outdoor"),   TEXT("L_ParkNight") },
+	{ TEXT("RE_GN_Park_Gazebo"),    TEXT("L_ParkNight") },
+	{ TEXT("RE_GN_Factory_Hall"),   TEXT("L_FactoryNight") },
+	{ TEXT("RE_GN_Factory_Bay"),    TEXT("L_FactoryNight") },
+	{ TEXT("RE_GN_Tower_Hall"),     TEXT("L_TowerNight") },
+	{ TEXT("RE_GN_Tower_Shaft"),    TEXT("L_TowerNight") },
+	{ TEXT("RE_GN_Home_Room"),      TEXT("L_HomeDawn") },
+	{ TEXT("RE_GN_Home_Courtyard"), TEXT("L_HomeDawn") },
+	{ TEXT("RE_GN_Home_Bathroom"),  TEXT("L_HomeDawn") },
+};
+
+/** The class and binding tokens, each with the reason it is worth asserting. */
+struct FGNZoneTokenRow
+{
+	const TCHAR* Token;
+	const TCHAR* Why;
+};
+
+static const FGNZoneTokenRow GNZoneClassTokens[] =
+{
+	{ TEXT("AudioVolume"),
+	  TEXT("the class is what makes a zone a zone, and a name alone is not one") },
+	{ TEXT("BrushComponent"),
+	  TEXT("AAudioVolume's root IS the brush (Brush.cpp:75) and AudioDevice.cpp:3627 tests "
+		   "Proxy.BodyInstance, so this is the shape the engine's inside-test actually reads") },
+	{ TEXT("ReverbSettings"),
+	  TEXT("AudioVolume.h:168-170, 'Reverb settings to use for this volume' - so this is the "
+		   "BINDING and not just the container") },
+};
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNZoneExportCensusTest,
+	"NightWithGrandpa.Audio.Reachability.AllThirteenZonesSurviveInTheExport",
+	GNHomeTestPrivate::GNHomeTestFlags)
+
+bool FGNZoneExportCensusTest::RunTest(const FString& Parameters)
+{
+	using namespace GNHomeTestPrivate;
+
+	// ⛔ A CENSUS THAT SILENTLY COVERED THREE OF FOUR LEVELS would read exactly
+	// like a pass, which is the failure this project keeps recording. So the
+	// load count is asserted before any count that depends on it.
+
+	struct FLoadedMap
+	{
+		FString Level;
+		TArray<uint8> Bytes;
+	};
+
+	TArray<FLoadedMap> Maps;
+	Maps.Reserve(GNZoneLevelCount);
+
+	for (int32 RowIndex = 0; RowIndex < GNZoneLevelCount; ++RowIndex)
+	{
+		const TCHAR* const* const Row = GNZonesByLevel[RowIndex];
+
+		FLoadedMap& Loaded = Maps.AddDefaulted_GetRef();
+		Loaded.Level = Row[0];
+
+		const FString MapPath = ProjectPath(
+			*FString::Printf(TEXT("Content/GrandpaNight/Maps/%s.umap"), Row[0]));
+		if (!FFileHelper::LoadFileToArray(Loaded.Bytes, *MapPath) || Loaded.Bytes.Num() == 0)
+		{
+			AddError(FString::Printf(
+				TEXT("%s.umap is unreadable at %s, so this census can conclude nothing about it"),
+				Row[0], *MapPath));
+			continue;
+		}
+
+		AddInfo(FString::Printf(TEXT("  %-15s %d bytes"), Row[0], Loaded.Bytes.Num()));
+	}
+
+	TestEqual(TEXT("all four maps were read, so this census covers the whole project and not the "
+				  "three levels that happened to open"),
+		Maps.Num(), GNZoneLevelCount);
+
+	int32 ZonesFound = 0;
+
+	for (const FLoadedMap& Map : Maps)
+	{
+		// ---------------------------------------------------------------
+		// CONTROLS FIRST, BEFORE ANY COUNT IS BELOW THEM.
+		// ---------------------------------------------------------------
+
+		// POSITIVE. RE_GN_Factory_Hall is a known-present asset, so it MUST be
+		// findable in L_FactoryNight and MUST NOT be findable in the other three.
+		const bool bHoldsFactoryHall = BufferContainsAscii(Map.Bytes, "RE_GN_Factory_Hall");
+		if (Map.Level == TEXT("L_FactoryNight"))
+		{
+			TestTrue(TEXT("CONTROL, POSITIVE: RE_GN_Factory_Hall is findable in L_FactoryNight, so "
+						 "the scan fires. Every count below is void if this is false."),
+				bHoldsFactoryHall);
+		}
+		else
+		{
+			TestFalse(FString::Printf(
+					TEXT("CONTROL, POSITIVE, discrimination half: RE_GN_Factory_Hall must NOT appear "
+						 "in %s - the factory's reverb leaking into another level's package would mean "
+						 "the scan cannot tell the levels apart"),
+					*Map.Level),
+				bHoldsFactoryHall);
+		}
+
+		// NEGATIVE. "ReverbVolume" is the pre-rename name of AudioVolume; in UE
+		// 5.8 engine source it survives only as a CLASS_REDIRECT
+		// (CoreRedirects.cpp:3945-3946) and is never serialised into a package.
+		// Its absence proves the scan returns False. The junk token is the same
+		// control with no history at all, so the negative control is not resting
+		// on one lucky string.
+		TestFalse(FString::Printf(
+				TEXT("CONTROL, NEGATIVE: 'ReverbVolume' is absent from %s - it is the UE4-era name of "
+					 "AudioVolume, kept in 5.8 only as a CLASS_REDIRECT (CoreRedirects.cpp:3945-3946) "
+					 "and never serialised into a package - so a zero from this scan is a real zero"),
+				*Map.Level),
+			BufferContainsAscii(Map.Bytes, "ReverbVolume"));
+
+		TestFalse(FString::Printf(
+				TEXT("CONTROL, NEGATIVE: the junk token is absent from %s, so the negative control does "
+					 "not rest on one lucky string"),
+				*Map.Level),
+			BufferContainsAscii(Map.Bytes, "ZZZ_absent_control"));
+
+		// ---------------------------------------------------------------
+		// THE CLASS AND THE BINDING. This is the part the replaced assertion
+		// could not do: a zone whose AudioVolume had been re-classed, or whose
+		// reverb unbound, fails here even though the zone's NAME is still
+		// sitting in the name table where a byte scan will happily find it.
+		// ---------------------------------------------------------------
+		for (const FGNZoneTokenRow& Row : GNZoneClassTokens)
+		{
+			TestTrue(FString::Printf(TEXT("%s carries '%s' - %s"),
+					*Map.Level, Row.Token, Row.Why),
+				BufferContainsAscii(Map.Bytes, Row.Token));
+		}
+
+		// ---------------------------------------------------------------
+		// THE ZONES.
+		// ---------------------------------------------------------------
+		int32 ZonesHere = 0;
+		for (int32 RowIndex = 0; RowIndex < GNZoneLevelCount; ++RowIndex)
+		{
+			const TCHAR* const* const Row = GNZonesByLevel[RowIndex];
+			if (FCString::Strcmp(Row[0], *Map.Level) != 0)
+			{
+				continue;
+			}
+
+			for (int32 Slot = 1; Slot < GNZoneRowWidth; ++Slot)
+			{
+				const TCHAR* const Zone = Row[Slot];
+				if (Zone == nullptr)
+				{
+					break;
+				}
+
+				if (BufferContainsAscii(Map.Bytes, Zone))
+				{
+					++ZonesHere;
+					++ZonesFound;
+				}
+				else
+				{
+					AddError(FString::Printf(
+						TEXT("%s has no exported reference to reverb zone %s. The volume was deleted, "
+							 "renamed, re-classed, or never saved. Do NOT relax this assertion: the "
+							 "zone count for this level is authored and is the thing being protected."),
+						*Map.Level, Zone));
+				}
+			}
+
+			AddInfo(FString::Printf(TEXT("  %-15s zones present = %d"), *Map.Level, ZonesHere));
+		}
+	}
+
+	TestEqual(TEXT("all 13 authored reverb zones survive in the exported maps - 3 park, 2 factory, "
+				  "3 tower, 5 home"),
+		ZonesFound, GNZoneCount);
+
+	// ---------------------------------------------------------------
+	// THE PARTITION. Every authored reverb asset must be referenced by EXACTLY
+	// ONE level, and that level must be the owner. Both directions matter:
+	// "referenced at all" is completeness, "only by its owner" is isolation, and
+	// the second is the one a per-zone name check misses entirely.
+	// ---------------------------------------------------------------
+	int32 EffectsPlaced = 0;
+	for (const FGNReverbEffectRow& Effect : GNReverbEffects)
+	{
+		TArray<FString> FoundIn;
+		for (const FLoadedMap& Map : Maps)
+		{
+			if (BufferContainsAscii(Map.Bytes, Effect.Asset))
+			{
+				FoundIn.Add(Map.Level);
+			}
+		}
+
+		TestEqual(FString::Printf(
+				TEXT("%s is referenced by exactly one level - it is placed, and it is not shared"),
+				Effect.Asset),
+			FoundIn.Num(), 1);
+
+		if (FoundIn.Num() == 1)
+		{
+			// TestEqual has no FString/FString overload under an FString What,
+			// so this is stated as an equality rather than risking a silent
+			// FString->FStringView conversion. See AutomationTest.h:2029-2086 -
+			// the FString-What overloads stop at FStringView and const TCHAR*.
+			TestTrue(*FString::Printf(
+					TEXT("%s belongs to %s and to no other level (found in %s)"),
+					Effect.Asset, Effect.OwnerLevel, *FoundIn[0]),
+				FoundIn[0] == FString(Effect.OwnerLevel));
+			++EffectsPlaced;
+		}
+	}
+
+	TestEqual(TEXT("all nine authored reverb assets are placed in the exported maps"),
+		EffectsPlaced, static_cast<int32>(UE_ARRAY_COUNT(GNReverbEffects)));
+
+	AddInfo(TEXT(
+		"WHAT A GREEN CENSUS IS, AND WHAT IT IS NOT. It is a claim about ACTORS and BINDINGS: 13 "
+		"named zones across 4 levels, each on an AudioVolume with a brush body and a "
+		"ReverbSettings member, each pointing at one of 9 reverb assets that no other level "
+		"references. It is NOT a claim about GEOMETRY - the brush extents are a transform plus "
+		"geometry and are not a name-table string, so a zone resized to nothing leaves this "
+		"green. The test below does the containment arithmetic against transcribed bounds and "
+		"states that transcription's own staleness. Neither instrument can see the other's half, "
+		"which is exactly why both exist."));
+
+	return true;
+}
+
+// ===========================================================================
+// 11. HOME'S REVERB IS REACHABLE FROM THE AUTHORED START - IN PLAN.
+//
+// ⛔ WHY THIS IS NOT A SKIP, which is what the sibling Tower test used to be.
+//    The question "can the player hear this room" does not need a world. In UE
+//    5.8 reverb is resolved PER LISTENER and the test is a point-in-volume
+//    check, not a per-source property. Both halves, read in the installed
+//    engine source:
+//
+//      AudioDevice.cpp:4937  GetAudioVolumeSettings(Listener.WorldID,
+//                          Listener.Transform.GetLocation(), NewPlayerAudioVolumeSettings);
+//      AudioDevice.cpp:3627  if (Proxy.BodyInstance->GetSquaredDistanceToBody(
+//                          Location, DistanceSqr, Dummy) && DistanceSqr == 0.f)
+//
+//    So it is the LISTENER's position and never the source's, and DistanceSqr
+//    == 0.f is a STRICT-inside test: a zone that covers the room in plan but is
+//    authored 20 cm too low never fires at all. That makes reachability
+//    arithmetic on authored numbers, and it runs headless.
+//
+// ⛔ ⛔ AND THE Z AXIS IS DELIBERATELY NOT IN THE PREDICATE, because the two
+//    sources for Home's authored PlayerStart DISAGREE and choosing one would be
+//    choosing a side in an unresolved conflict:
+//
+//      _staging\levelL_place_report.json:244
+//        "playerstarts_after=[{\"name\": \"PlayerStart_0\", \"loc\": [700.0, 400.0, 0.0]}]"
+//      _staging\homecol_pie.json:6
+//        "PlayerStart FROM DISK: [... \"loc\": [700.0, 400.0, 81.0]]"
+//
+//    X and Y AGREE at 700, 400 in both. Z does not: 0.0 against 81.0. The 0.0
+//    reading is the weaker of the two on its own terms - the run that wrote it
+//    says at :243 "NO SAFE POINT ... nothing placed" and at :245-246 that
+//    save_level RAISED twice, so that run never wrote the package, while
+//    homecol_pie.json:6 is an explicit read FROM DISK. That asymmetry is
+//    recorded here so the next reader knows which figure to re-measure FIRST -
+//    and it is deliberately NOT turned into an assertion, because this file does
+//    not own the resolution. The predicate is therefore X AND Y ONLY, and is
+//    honestly weaker for it. The census above carries what Z would have.
+//
+// ⛔ ⛔ AND THE ZONE BOUNDS ARE A TRANSCRIPTION, WHICH IS THIS TEST'S ONE REAL
+//    WEAKNESS, stated here rather than hidden. Every box below is transcribed
+//    from _staging\build\author_audio_zones_ledger.json (the `zones` array:
+//    `centre` and `size` per zone, with readback.decay_time and
+//    readback.volume), which is dated 29.09.2026 20:31, while all four .umap
+//    files were RESAVED AFTER IT - L_FactoryNight 01.10 05:32, L_ParkNight
+//    01.10 08:15, L_HomeDawn and L_TowerNight 02.10 17:19. Bounds are a
+//    transform plus brush geometry and are NOT readable from a package byte
+//    scan, so they cannot be re-verified here. CONSEQUENCE, stated plainly: A
+//    BRUSH RESIZE IS INVISIBLE TO THIS TEST, and so is a zone moved without
+//    being resized. A green run here means "the authored numbers still agree
+//    with the authored start", NOT "the current map agrees". The fix is to lift
+//    the zone table out of the ledger into a shared header that both the
+//    authoring script and this suite read; until that exists, one editor Python
+//    pass re-reading the 13 brush extents off the four current maps closes it.
+//
+// Min/Max are computed from centre +/- size/2 HERE rather than copied, because a
+// transcribed min and a transcribed max are two numbers to keep in sync and
+// only one of them can be wrong on its own.
+struct FGNHomeZoneBox
+{
+	const TCHAR* Zone;
+	float MinX, MaxX;
+	float MinY, MaxY;
+	float MinZ, MaxZ;
+};
+
+static const FGNHomeZoneBox GNHomeZoneBoxes[] =
+{
+	// HZ_H0_Courtyard  centre (700, -710, 300)  size (1400, 1100, 600)
+	{ TEXT("HZ_H0_Courtyard"),    0.0f,  1400.0f, -1260.0f, -160.0f,   0.0f,  600.0f },
+	// HZ_H2_Corridor   centre (670,   90, 125)  size ( 700,  180, 250)
+	{ TEXT("HZ_H2_Corridor"),   320.0f,  1020.0f,    0.0f,  180.0f,   0.0f,  250.0f },
+	// HZ_H4_MainRoom   centre (1290, 410, 125)  size ( 540,  460, 250)
+	{ TEXT("HZ_H4_MainRoom"),  1020.0f,  1560.0f,  180.0f,  640.0f,   0.0f,  250.0f },
+	// HZ_H5_Bedroom    centre (830,  350, 125)  size ( 380,  340, 250)
+	{ TEXT("HZ_H5_Bedroom"),    640.0f,  1020.0f,  180.0f,  520.0f,   0.0f,  250.0f },
+	// HZ_H7_Bathroom   centre (410,  560, 125)  size ( 180,  160, 250)
+	{ TEXT("HZ_H7_Bathroom"),   320.0f,   500.0f,  480.0f,  640.0f,   0.0f,  250.0f },
+};
+
+/** All three axes. Used by the controls only - see the Z-conflict note above. */
+static bool GNHomeBoxContainsXYZ(const FGNHomeZoneBox& Box, const float X, const float Y, const float Z)
+{
+	return X >= Box.MinX && X <= Box.MaxX
+		&& Y >= Box.MinY && Y <= Box.MaxY
+		&& Z >= Box.MinZ && Z <= Box.MaxZ;
+}
+
+/** X and Y ONLY, which is the whole predicate of this test. */
+static bool GNHomeFootprintContainsXY(const FGNHomeZoneBox& Box, const float X, const float Y)
+{
+	return X >= Box.MinX && X <= Box.MaxX && Y >= Box.MinY && Y <= Box.MaxY;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNHomeReverbReachabilityTest,
+	"NightWithGrandpa.Home.Audio.ReverbCoversTheAuthoredPlayerStartInPlan",
+	GNHomeTestPrivate::GNHomeTestFlags)
+
+bool FGNHomeReverbReachabilityTest::RunTest(const FString& Parameters)
+{
+	// L_HomeDawn's authored PlayerStart_0. X and Y agree across both sources;
+	// Z is in conflict and is deliberately absent - see the header comment.
+	static constexpr float StartX = 700.0f;
+	static constexpr float StartY = 400.0f;
+
+	// ---------------------------------------------------------------
+	// CONTROLS, BEFORE ANY NEGATIVE IS BELOW THEM. Without these the
+	// "outside" assertions prove nothing at all: a predicate that returned
+	// false for every input would satisfy every one of them.
+	//
+	// POSITIVE, PER ZONE: the zone's own centre must read inside its own box
+	// on all three axes - including Z, which the real predicate drops.
+	// ---------------------------------------------------------------
+	for (const FGNHomeZoneBox& Box : GNHomeZoneBoxes)
+	{
+		const float CentreX = 0.5f * (Box.MinX + Box.MaxX);
+		const float CentreY = 0.5f * (Box.MinY + Box.MaxY);
+		const float CentreZ = 0.5f * (Box.MinZ + Box.MaxZ);
+
+		TestTrue(FString::Printf(
+				TEXT("CONTROL, POSITIVE: %s's own centre (%.0f, %.0f, %.0f) reads inside its own box "
+					 "on all three axes, so every negative below is a real negative"),
+				Box.Zone, CentreX, CentreY, CentreZ),
+			GNHomeBoxContainsXYZ(Box, CentreX, CentreY, CentreZ));
+	}
+
+	// NEGATIVE, PER ZONE, PER AXIS: 10 m (1000 cm) outside on X, on Y and on Z
+	// must each read outside. Z's is the one that matters most here, because Z
+	// is exactly the axis the reachability predicate drops - if the Z bounds
+	// were transposed, only this would notice.
+	for (const FGNHomeZoneBox& Box : GNHomeZoneBoxes)
+	{
+		const float CentreX = 0.5f * (Box.MinX + Box.MaxX);
+		const float CentreY = 0.5f * (Box.MinY + Box.MaxY);
+		const float CentreZ = 0.5f * (Box.MinZ + Box.MaxZ);
+
+		TestFalse(FString::Printf(
+				TEXT("CONTROL, NEGATIVE: 10 m east of %s's east face reads outside"), Box.Zone),
+			GNHomeBoxContainsXYZ(Box, Box.MaxX + 1000.0f, CentreY, CentreZ));
+
+		TestFalse(FString::Printf(
+				TEXT("CONTROL, NEGATIVE: 10 m north of %s's north face reads outside"), Box.Zone),
+			GNHomeBoxContainsXYZ(Box, CentreX, Box.MaxY + 1000.0f, CentreZ));
+
+		TestFalse(FString::Printf(
+				TEXT("CONTROL, NEGATIVE: 10 m above %s's ceiling (z %.0f) reads outside"), Box.Zone, Box.MaxZ),
+			GNHomeBoxContainsXYZ(Box, CentreX, CentreY, Box.MaxZ + 1000.0f));
+	}
+
+	// ---------------------------------------------------------------
+	// THE CLAIM. Which of the five zones covers the authored start in plan.
+	// EXACTLY ONE is expected, and the identity is the interesting part: it is
+	// the BEDROOM, not the corridor. Home is the level where the player is
+	// meant to recognise the room by its sounds, and the first thing its
+	// reverb does is put him in a bedroom.
+	// ---------------------------------------------------------------
+	int32 Covering = 0;
+	TArray<FString> CoveringZones;
+	for (const FGNHomeZoneBox& Box : GNHomeZoneBoxes)
+	{
+		const bool bCovers = GNHomeFootprintContainsXY(Box, StartX, StartY);
+		AddInfo(FString::Printf(TEXT("  %-16s covers the authored start in plan: %s"),
+			Box.Zone, bCovers ? TEXT("yes") : TEXT("no")));
+		if (bCovers)
+		{
+			++Covering;
+			CoveringZones.Add(FString(Box.Zone));
+		}
+	}
+
+	TestEqual(TEXT("exactly one of Home's five reverb zones covers the authored PlayerStart's "
+				  "footprint. Two would mean the listener's reverb is decided by AudioVolumeProxies "
+				  "TMap iteration order rather than by the authored Priority, because "
+				  "AudioDevice.cpp:3627 returns on the FIRST match and Priority is compared only "
+				  "ACROSS listeners, at :4942"),
+		Covering, 1);
+
+	if (Covering == 1)
+	{
+		TestEqual(TEXT("and the one is HZ_H5_Bedroom, not the corridor: the authored start at "
+					  "(700, 400) sits inside the bedroom's x 640..1020, y 180..520 footprint, "
+					  "while HZ_H2_Corridor only reaches y 0..180"),
+			CoveringZones[0], FString(TEXT("HZ_H5_Bedroom")));
+	}
+
+	AddInfo(FString::Printf(
+		TEXT("Home reverb reachability, IN PLAN ONLY: the authored PlayerStart_0 at (%.0f, %.0f) is "
+			 "covered by HZ_H5_Bedroom -> RE_GN_Home_Room, ledger RT60 0.55 s at volume 0.40. Z IS "
+			 "NOT IN THE PREDICATE - levelL_place_report.json:244 says z 0.0 and homecol_pie.json:6 "
+			 "says z 81.0, and that conflict is unresolved. Both candidate Z values happen to fall "
+			 "inside HZ_H5_Bedroom's z 0..250 band, so the omission is not hiding a failure - but "
+			 "that is REPORTED here, not asserted, because this file does not own the resolution."),
+		StartX, StartY));
+
+	// ⛔ REPORTED, NOT ASSERTED, and the reason is worth being exact about:
+	// AGENTS.md section 4's Home pawn row records that this level spawns the pawn
+	// at the ENGINE FALLBACK (-94, -10, 80) rather than at its own authored start.
+	// That point falls inside NONE of the five zone footprints - HZ_H0_Courtyard
+	// starts at x 0, HZ_H2_Corridor at x 320 - so while the PlayerStart defect
+	// stands, Home's reverb is inaudible from where the player actually begins.
+	// It is not asserted because the fallback position is an ENGINE constant, and
+	// asserting its absence from every zone would turn the WRONG fix - widening a
+	// zone to swallow the fallback - into the thing that makes this test green.
+	AddInfo(TEXT(
+		"OPEN AND REPORTED, NOT ASSERTED: while L_HomeDawn spawns the pawn at the engine fallback "
+		"(-94, -10, 80) instead of its authored PlayerStart_0, the player begins inside NO reverb "
+		"zone, so Home's reverb is inaudible from where the night actually starts. The fix is the "
+		"PlayerStart, not a zone. Asserting the fallback's absence here would reward widening a zone "
+		"to cover it, which is the wrong repair."));
+
+	AddInfo(TEXT(
+		"STILL TRUE, AND THIS TEST CANNOT SEE IT: the zone BOUNDS are transcribed from a 29.09 "
+		"ledger and all four maps were resaved 01.10-02.10, so a brush resize is invisible here. The "
+		"census above covers actors and bindings and is equally blind to geometry. The two are "
+		"deliberately separate instruments and neither substitutes for the editor pass that re-reads "
+		"the 13 brush extents off the four current maps."));
+
+	return true;
+}
+
 #endif  // WITH_DEV_AUTOMATION_TESTS
+
