@@ -102,12 +102,43 @@ public class GrandpaNight : ModuleRules
   //     itself does NOT name it (ChaosClothAsset.Build.cs:11-21 lists Core, CoreUObject,
   //     GeometryCore, MeshConversion, ClothingSystemRuntimeCommon, RenderCore), so it does
   //     NOT arrive transitively and this is a hard LINK dependency, not a belt-and-braces one.
-  //   "UnrealEd"               UPackage::SavePackage / FAssetToolsModule, used by the author
-  //     to write CA_GN_Cloak. Editor-only, which is correct: the author is an editor tool.
   "Chaos",
   "ChaosClothAsset",
   "ChaosClothAssetEngine",
-  "UnrealEd",
+  // ⛔ "UnrealEd" WAS HERE AND IT BROKE THE SHIPPING TARGET. REMOVED 2026-10-04; read this
+  // before adding any editor-only module back.
+  //
+  //   The symptom was not a compile error. UnrealEd.Build.cs:12-15 is
+  //       if(!Target.bCompileAgainstEditor)
+  //       {
+  //           throw new BuildException("Unable to instantiate UnrealEd module for non-editor targets.");
+  //       }
+  //   so UBT threw while INSTANTIATING THE MODULE RULES -- before a single compile action was
+  //   scheduled, with zero compiler diagnostics. The last green Shipping receipt,
+  //   _staging\build_shipping9.log ("Result: Succeeded", 30.09 02:09:48), PREDATES the commit
+  //   that added this line (a3f2e7b, 03.10 18:58:53) by 3 days 16 hours. AGENTS.md section 4's
+  //   "green on both targets" was therefore stale, not optimistic.
+  //
+  //   ⛔ AND THE REASON IT WAS ADDED WAS FALSE. Both halves of the old note are wrong, and both
+  //   were checkable in one grep:
+  //     * "UPackage::SavePackage" is NOT in UnrealEd. It is declared in
+  //       Runtime/CoreUObject/Public/UObject/SavePackage.h, and CoreUObject is already a PUBLIC
+  //       dependency at line 15. The author includes it (GNClothCollectionAuthor.cpp:37) and
+  //       calls it (:1218) -- neither needs UnrealEd.
+  //     * "FAssetToolsModule" is not used AT ALL. A sweep of every .cpp/.h/.inl in this module
+  //       for FAssetToolsModule | IAssetTools | AssetTools | GEditor | UEditorEngine |
+  //       UAssetEditorSubsystem | UnrealEdGlobals | EditorUtility | "UnrealEd" returns exactly
+  //       ONE hit, and it is this comment block. Nothing else. (AssetToolsModule.h does exist,
+  //       at Developer/AssetTools/Public/ -- which is where a reader would have got the idea.)
+  //   So the author needed no editor-only module, and the right fix is deletion, not guards.
+  //   Nothing is wrapped in #if WITH_EDITOR because there is no editor-only surface to wrap --
+  //   and a decorative guard that cannot fail is worse than none.
+  //   ENFORCED BY: Tests/GNModuleBoundaryTests.cpp, which fails if ANY Editor- or
+  //   Developer-category module ever appears in either dependency list.
+  //   WHY NO NEW EDITOR MODULE INSTEAD: the author is a UBlueprintFunctionLibrary consumed
+  //   only by editor Python and by Tests/GNClothAssetTests.cpp:73. A Runtime module may not
+  //   depend on an Editor-type module, so moving the author to one would force the cloth test
+  //   file across with it and re-baseline the suite this whole project measures itself by.
   // ---- D4: position-based skin-weight transfer, so the cloak binds to the SPINE --------
   // The defect these four exist for: the cloak's sim vertices were left with ONE EMPTY
   // bone-index entry each, ClothAsset.cpp:552 fired ensureAlwaysMsgf, :554 called

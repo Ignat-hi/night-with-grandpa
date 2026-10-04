@@ -117,6 +117,52 @@
 #include "UObject/Package.h"
 #include "UObject/UObjectGlobals.h"
 
+// =====================================================================================
+// ⛔ THE MISSING #if, AND WHY IT IS THE SECOND INDEPENDENT SHIPPING BREAK.
+//
+//   Every one of the other 21 guarded test files opens with exactly this pair, and this file
+//   had NONE. That is not a style difference -- it is the whole defect.
+//
+//   Tests/GNTestAccessors.h:34 wraps FGNGameModeTestAccessor in `#if WITH_DEV_AUTOMATION_TESTS`
+//   (closing at :161), because it is a friend struct that pokes at private members and has no
+//   business existing in a shipped build. WITH_DEV_AUTOMATION_TESTS is 0 in Shipping. So the
+//   accessor does not exist there, while the two references below --
+//     :369  FGNGameModeTestAccessor::SetPlayerCharacter(*GameMode, PlayerPawn);
+//     :414  FGNGameModeTestAccessor::Tick(*GameMode, DeltaSeconds);
+//   -- sat in unguarded file scope and were compiled anyway. Shipping died with four
+//   diagnostics, all of them pointing at CALL SITES in a test file and none of them at the
+//   missing include guard that actually caused them:
+//
+//     GameplayHomeTests.cpp(369,4): error C2653: 'FGNGameModeTestAccessor': is not a class or
+//                                  namespace name
+//     GameplayHomeTests.cpp(369,29): error C3861: 'SetPlayerCharacter': identifier not found
+//     GameplayHomeTests.cpp(414,5): error C2653: 'FGNGameModeTestAccessor': is not a class or
+//                                  namespace name
+//     GameplayHomeTests.cpp(414,30): error C3861: 'Tick': identifier not found
+//
+//   ⛔ WHY IT SURVIVED SINCE 30.09, AND WHY NOBODY SAW IT. The last green Shipping receipt,
+//   _staging\build_shipping9.log ("Result: Succeeded", 30.09 02:09:48), predates commit 49dede3
+//   (03.10 19:00:49) by 3 days 17 hours -- and 49dede3 landed TWO MINUTES AFTER a3f2e7b
+//   (03.10 18:58:53), which broke Shipping a second, independent way by adding UnrealEd. Two
+//   breaks, one evening, two minutes apart. Every Editor build since is perfectly green,
+//   because WITH_DEV_AUTOMATION_TESTS is 1 there and the accessor exists. A green Editor build
+//   is not evidence about a Shipping build; it is a statement about a different macro.
+//
+// ⛔ WHY THE GUARD IS THE WHOLE FIX AND IS SAFE. WITH_DEV_AUTOMATION_TESTS is 1 in every
+//   configuration the test suite has ever run in -- Editor, -nullrhi, and RHI-up alike -- so
+//   this block is live in all of them and the test COUNT is unchanged. It compiles to nothing
+//   only in Shipping and Test, which is precisely where a test suite has no business existing.
+//   Nothing in this file's 1526 lines changes behaviour in any configuration that runs tests.
+//
+//   ⛔ GameplayHomeTests.cpp and GNMenuButtonAnimTests.cpp are the ONLY two of 23 test files
+//   that lacked this guard. GNMenuButtonAnimTests.cpp happens not to reference a
+//   dev-only symbol and therefore compiles -- but it is the same latent hazard and the same
+//   one-line omission, left in place rather than quietly fixed here because it is not blocking
+//   the build and rewriting files that are not broken is how a diff stops being reviewable.
+//   Verified by: a per-file sweep for WITH_DEV_AUTOMATION_TESTS across Source\GrandpaNight\Tests.
+// =====================================================================================
+#if WITH_DEV_AUTOMATION_TESTS
+
 namespace GNHomeTestPrivate
 {
 	// Exactly one filter (ProductFilter) and at least one application context,
@@ -1524,3 +1570,5 @@ bool FGNHomeBatteryIsNotAClockTest::RunTest(const FString& Parameters)
 
 	return true;
 }
+
+#endif  // WITH_DEV_AUTOMATION_TESTS
