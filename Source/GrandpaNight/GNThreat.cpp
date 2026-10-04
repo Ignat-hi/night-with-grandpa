@@ -866,6 +866,52 @@ AGNThreat::AGNThreat()
 	// it; see the comment there.
 	HearingConfig->HearingRange = HearingRange;
 	HearingConfig->SetMaxAge(4.0f);
+
+	// --- THE AFFILIATION GATE. This three-line block is the entire reason the
+	// escalation ladder was dead at runtime, and it is here because of a DEFAULT,
+	// not a bug in our thresholds.
+	//
+	// The chain, from the engine source:
+	//
+	//   AIPerceptionTypes.h:217-224  FAISenseAffiliationFilter declares all three
+	//     of bDetectEnemies / bDetectNeutrals / bDetectFriendlies as
+	//     `= false`. There is no initialiser that sets them true anywhere.
+	//   AIPerceptionTypes.h:226  GetAsFlags() shifts each of those false bits into
+	//     a uint8, so an untouched filter yields AffiliationFlags == 0.
+	//   AISense_Hearing.cpp:42  the per-listener digest is built from
+	//     `SenseConfig.DetectionByAffiliation.GetAsFlags()` - i.e. from the SENSE
+	//     CONFIG's filter, not from the component's, which is why assigning this on
+	//     the wrong object would have been a silent no-op.
+	//   AISense_Hearing.cpp:157  every noise event then fails
+	//     `ShouldSenseTeam(...) == false` and is `continue`d.
+	//
+	// So the sense was configured, registered and dominant, the player emitted
+	// loudness through ReportNoiseEvent, and the engine threw all of it away one
+	// line before our handler. A 360 s PIE night measured `threat state -> Wander`
+	// exactly once and zero Stalk / zero Charge, with the loudness values all
+	// present in the log (walk 0.5500 x2, sprint 1.6500) because emission and
+	// discard are different code paths.
+	//
+	// WHY ALL THREE, AND NOT SetGenericTeamId:
+	// With all three set, GetAsFlags() returns 1|2|4 == 7, which is exactly
+	// DetectAllFlags() (AIPerceptionTypes.h:229). ShouldSenseTeam then
+	// short-circuits on its FIRST clause, `AffiliationFlags == AllFlags`
+	// (AIPerceptionTypes.h:234), and returns true without ever consulting a team
+	// ID. Assigning a team would therefore be a no-op for this gate: with
+	// FGenericTeamId::AttitudeSolverImpl unset, GetAttitude() returns Neutral
+	// (GenericTeamAgentInterface.h:52), so NoTeam-vs-NoTeam would have passed a
+	// bDetectNeutrals-only filter too - but it would depend on the absence of a
+	// global attitude solver to keep working. AllFlags does not.
+	//
+	// SIGHT IS DELIBERATELY UNTOUCHED. GDD.md:74 - he hunts by sound and is nearly
+	// blind (cataracts in both eyes). Nothing in this module configures
+	// UAISenseConfig_Sight at all (zero references, measured), so there is no
+	// sight channel for "detect all" to accidentally open: this filter governs
+	// HEARING only.
+	HearingConfig->DetectionByAffiliation.bDetectEnemies = true;
+	HearingConfig->DetectionByAffiliation.bDetectNeutrals = true;
+	HearingConfig->DetectionByAffiliation.bDetectFriendlies = true;
+
 	Perception->ConfigureSense(*HearingConfig);
 	Perception->bAutoActivate = true;
 	// Hearing is Grandpa's world. Sight config intentionally absent.
@@ -1323,6 +1369,20 @@ void AGNThreat::BeginPlay()
 	// and the digest is rebuilt. Without this the new range would be stored and
 	// never consulted.
 	HearingConfig->HearingRange = HearingRange;
+
+	// The affiliation filter, for exactly the reason HearingRange is re-applied
+	// here and not only in the constructor: BP_Threat is written onto the
+	// instance AFTER the native constructor, so a Blueprint that carried the
+	// engine's default all-false filter would silently restore it. The filter is
+	// baked into the digest at AISense_Hearing.cpp:42 and the ConfigureSense below
+	// rebuilds that digest through OnListenerConfigUpdated
+	// (AIPerceptionComponent.cpp:154), so it has to be re-issued in the same place.
+	// Full derivation of why these three flags are false by default is on the
+	// constructor block above.
+	HearingConfig->DetectionByAffiliation.bDetectEnemies = true;
+	HearingConfig->DetectionByAffiliation.bDetectNeutrals = true;
+	HearingConfig->DetectionByAffiliation.bDetectFriendlies = true;
+
 	Perception->ConfigureSense(*HearingConfig);
 
 	// Guard against duplicate binding when the Blueprint is reinstanced while
