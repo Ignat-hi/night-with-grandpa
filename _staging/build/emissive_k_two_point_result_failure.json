@@ -1,0 +1,6 @@
+{
+ "error": "RuntimeError: [target] the emissive setter did not verify: 1 of 1 MIDs did not read back 0.575 (BP_Threat_C_0[0] read None) -- the frame would show a blend of two EyeEmissive values",
+ "ok": false,
+ "traceback": "Traceback (most recent call last):\n  File \"E:/GNight/_staging/build/emissive_k_two_point.py\", line 748, in main\n    yield from run()\n  File \"E:/GNight/_staging/build/emissive_k_two_point.py\", line 551, in run\n    raise RuntimeError(\"[%s] the emissive setter did not verify: %s\"\nRuntimeError: [target] the emissive setter did not verify: 1 of 1 MIDs did not read back 0.575 (BP_Threat_C_0[0] read None) -- the frame would show a blend of two EyeEmissive values\n",
+ "utc": "2026-10-04T13:51:09Z"
+}

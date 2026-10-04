@@ -1,0 +1,101 @@
+{
+ "cvars": {
+  "r.AntiAliasingMethod": {
+   "int": 4,
+   "str": "4"
+  },
+  "r.BloomIntensity": {
+   "int": 0,
+   "str": ""
+  },
+  "r.DefaultFeature.AntiAliasing": {
+   "int": 0,
+   "str": ""
+  },
+  "r.DefaultFeature.AutoExposure": {
+   "int": 1,
+   "str": "1"
+  },
+  "r.DefaultFeature.AutoExposure.Method": {
+   "int": 0,
+   "str": "0"
+  },
+  "r.DefaultFeature.MotionBlur": {
+   "int": 1,
+   "str": "1"
+  },
+  "r.EyeAdaptation.ExposureBias": {
+   "int": 0,
+   "str": ""
+  },
+  "r.NGX.DLSS.Enable": {
+   "int": 1,
+   "str": "1"
+  },
+  "r.Tonemapper": {
+   "int": 0,
+   "str": ""
+  },
+  "r.Tonemapper.Sharpen": {
+   "int": -1,
+   "str": "-1"
+  }
+ },
+ "exprs_route_errors": [
+  "expression_collection: Exception: Material: Failed to find property 'expression_collection' for attribute 'expression_collection' on 'Material'",
+  "expressions: Exception: Material: Property 'Expressions' for attribute 'expressions' on 'Material' is protected and cannot be read"
+ ],
+ "face_class": "Material",
+ "face_loaded": true,
+ "n_expressions": null,
+ "notes": [],
+ "parameter_nodes": [],
+ "unreal": {
+  "GameplayStatics": {
+   "missing": [
+    "get_game_time_in_seconds",
+    "get_all_actors_in_level"
+   ],
+   "present": [
+    "get_time_seconds",
+    "get_real_time_seconds",
+    "is_game_paused",
+    "set_game_paused",
+    "get_all_actors_of_class",
+    "get_player_controller"
+   ]
+  },
+  "MaterialEditingLibrary": {
+   "missing": [
+    "set_material_scalar_parameter_value",
+    "get_material_scalar_parameter_value"
+   ],
+   "present": [
+    "set_material_instance_scalar_parameter_value",
+    "get_material_instance_scalar_parameter_value",
+    "update_material_instance"
+   ]
+  },
+  "World": {
+   "missing": [
+    "get_current_time",
+    "get_time_seconds",
+    "get_real_time_seconds",
+    "get_actors",
+    "get_game_instance",
+    "get_first_player_controller"
+   ],
+   "present": []
+  },
+  "png_fastpath": {
+   "missing": [
+    "read_magnified"
+   ],
+   "present": [
+    "rect_luma",
+    "write_magnified"
+   ]
+  }
+ },
+ "world_class": "World"
+}

@@ -1,0 +1,2082 @@
+{
+ "aa_after": {
+  "r.AntiAliasingMethod": "1",
+  "r.CustomDepthTemporalAAJitter": "1",
+  "r.DefaultFeature.AntiAliasing": "",
+  "r.DefaultFeature.AutoExposure": "1",
+  "r.DefaultFeature.AutoExposure.Method": "0",
+  "r.MSAACount": "2",
+  "r.NGX.DLSS.Enable": "0",
+  "r.NGX.DLSS.Preset": "12",
+  "r.ScreenPercentage.Default": "100",
+  "r.TSR.History.ScreenPercentage": "100",
+  "r.TemporalAA.Upsampling": "0",
+  "r.TemporalAA.Upscaler": "1"
+ },
+ "aa_neutralised": [
+  {
+   "after": "1",
+   "applied": true,
+   "before": "4",
+   "cvar": "r.AntiAliasingMethod",
+   "error": null,
+   "ini_hint": "Config\\DefaultEngine.ini:270 AND :391 -- both lines, they are written twice",
+   "ok": true,
+   "want": "1",
+   "why": "AAM_FXAA=1: the first history-free method (SceneUtils.h:47, :56-60)"
+  },
+  {
+   "after": "0",
+   "applied": true,
+   "before": "1",
+   "cvar": "r.TemporalAA.Upsampling",
+   "error": null,
+   "ini_hint": "Config\\DefaultEngine.ini:269",
+   "ok": true,
+   "want": "0",
+   "why": "stop the temporal upsampler from claiming the frame"
+  },
+  {
+   "after": "0",
+   "applied": true,
+   "before": "1",
+   "cvar": "r.NGX.DLSS.Enable",
+   "error": null,
+   "ini_hint": "Config\\DefaultEngine.ini:485",
+   "ok": true,
+   "want": "0",
+   "why": "DLSS-SR is a neural temporal reconstruction; off for the gate"
+  },
+  {
+   "after": "100",
+   "applied": true,
+   "before": "200",
+   "cvar": "r.TSR.History.ScreenPercentage",
+   "error": null,
+   "ini_hint": "Config\\DefaultScalability.ini:662 (tier [AntiAliasingQuality@3])",
+   "ok": true,
+   "want": "100",
+   "why": "TSR history at 1:1 instead of the 2x the top quality tier asks for"
+  },
+  {
+   "after": "100",
+   "applied": true,
+   "before": "100",
+   "cvar": "r.ScreenPercentage.Default",
+   "error": null,
+   "ini_hint": "Config\\DefaultEngine.ini:274",
+   "ok": true,
+   "want": "100",
+   "why": "no render-scale resample in front of the material"
+  }
+ ],
+ "breath": {
+  "amplitude_model": "clamp-floored + full",
+  "hz": 0.21995212657835106,
+  "period_s": 4.546443881022361,
+  "window": [
+   0.55,
+   1.45
+  ]
+ },
+ "camera": {
+  "aim": "face azimuth + 180, stand-off 190 cm, height SEARCHED and SCORED on how centred the located eye pair is",
+  "dist_cm": 190.0,
+  "face_azimuth": -1.4210854715202004e-14,
+  "head_box": [
+   553,
+   221,
+   420,
+   420
+  ],
+  "height_ladder_cm": [
+   55.0,
+   85.0,
+   115.0,
+   145.0,
+   175.0
+  ],
+  "height_tried": [
+   {
+    "height_cm": 55.0,
+    "ok": false,
+    "why": "[h55] the antagonist's EYES were never verified in the head box: attempt 0: eyes=2 levelness_frac=0.1273 (need 2 eyes and <= 0.08) eye_peak=145.8 bright_frac=1.9974 (need >= 0.85 of the box p98) | att"
+   },
+   {
+    "eye_offset_frac": 0.2999,
+    "eye_offset_px": 126.0,
+    "eyes_found": 2,
+    "frame_max": 244.0,
+    "height_cm": 85.0,
+    "levelness_frac": 0.019523809523809523,
+    "ok": true
+   },
+   {
+    "height_cm": 115.0,
+    "ok": false,
+    "why": "[h115] the antagonist's EYES were never verified in the head box: attempt 0: eyes=2 levelness_frac=0.1953 (need 2 eyes and <= 0.08) eye_peak=247.0 bright_frac=3.5611 (need >= 0.85 of the box p98) | at"
+   },
+   {
+    "height_cm": 145.0,
+    "ok": false,
+    "why": "[h145] the antagonist's EYES were never verified in the head box: attempt 0: eyes=2 levelness_frac=0.1230 (need 2 eyes and <= 0.08) eye_peak=94.9 bright_frac=1.4305 (need >= 0.85 of the box p98) | att"
+   },
+   {
+    "eye_offset_frac": 0.4937,
+    "eye_offset_px": 207.3,
+    "eyes_found": 2,
+    "frame_max": 182.72,
+    "height_cm": 175.0,
+    "levelness_frac": 0.02592857142857143,
+    "ok": true
+   }
+  ],
+  "height_used_cm": 85.0,
+  "why": "yaw = face_azimuth + 180 so the camera looks back ALONG the face direction. The previous constant yaw=90 looked 90 deg away and the settle crop showed a bench, not a face.",
+  "yaw": 180.0
+ },
+ "checkpoint_E": 4.0,
+ "checkpoint_point": "shipped",
+ "clock": {
+  "ok": true,
+  "readback_paused": false,
+  "unpaused": true,
+  "was_paused": true,
+  "why": ""
+ },
+ "clock_advancing": {
+  "advanced": true,
+  "delta": 10.000062108039856,
+  "ok": true,
+  "read": [
+   0.0,
+   2.0000005066394806,
+   4.000001013278961,
+   6.000061005353928,
+   8.000061511993408,
+   10.000062108039856
+  ],
+  "why": "",
+  "witness": "GameplayStatics.get_time_seconds"
+ },
+ "cvars_before": {
+  "r.AntiAliasingMethod": "4",
+  "r.CustomDepthTemporalAAJitter": "1",
+  "r.DefaultFeature.AntiAliasing": "",
+  "r.DefaultFeature.AutoExposure": "1",
+  "r.DefaultFeature.AutoExposure.Method": "0",
+  "r.MSAACount": "2",
+  "r.NGX.DLSS.Enable": "1",
+  "r.NGX.DLSS.Preset": "12",
+  "r.ScreenPercentage.Default": "100",
+  "r.TSR.History.ScreenPercentage": "200",
+  "r.TemporalAA.Upsampling": "1",
+  "r.TemporalAA.Upscaler": "1"
+ },
+ "done": false,
+ "face_azimuth_delta_deg": 0.0,
+ "face_azimuth_derived": -1.4210854715202004e-14,
+ "face_azimuth_target": 0.0,
+ "failed": null,
+ "finished_at": "2026-10-04 18:51:09",
+ "generated": "2026-10-04 18:44:44",
+ "level": "L_ParkNight",
+ "map_assert": {
+  "pie_world_name": "L_ParkNight"
+ },
+ "mesh": "GN_Grandpa_v43",
+ "mesh_expected": "GN_Grandpa_v43",
+ "mesh_is_v43": true,
+ "mesh_path": "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43",
+ "pie_entry_point": "editor_play_simulate",
+ "points": [
+  {
+   "E": 4.0,
+   "all_patches_flat": false,
+   "any_sample_clipped": [],
+   "any_sample_coreMax_at_or_above_ceiling": [],
+   "bright_series": [
+    58.31210416666672,
+    61.915749999999946,
+    61.44191666666663,
+    61.61456249999997,
+    61.94199999999995,
+    60.574749999999995,
+    59.15543750000001,
+    59.019020833333336,
+    61.3608958333333,
+    61.38962499999996,
+    61.83977083333331,
+    61.454104166666646,
+    59.107770833333326,
+    60.4211875,
+    61.394395833333306,
+    61.68016666666663,
+    61.7476458333333,
+    61.32899999999998,
+    58.27789583333337,
+    58.18300000000004,
+    61.706041666666636,
+    61.613083333333314,
+    61.77683333333331,
+    61.44049999999998,
+    58.20362500000005,
+    61.117354166666665
+   ],
+   "clipped_px_series": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "coreMax_series": [
+    65.247,
+    72.589,
+    72.29,
+    69.888,
+    71.703,
+    67.948,
+    67.361,
+    67.475,
+    71.475,
+    72.29,
+    72.589,
+    66.834,
+    66.133,
+    66.361,
+    69.589,
+    70.176,
+    71.475,
+    67.361,
+    66.247,
+    65.361,
+    70.703,
+    69.475,
+    68.888,
+    67.475,
+    65.133,
+    68.589
+   ],
+   "crest_below_ceiling": true,
+   "crest_bright_mean": 61.94199999999995,
+   "crest_ceiling": 245.0,
+   "crest_coreMax": 72.589,
+   "criterion_1": {
+    "band": [
+     0.15,
+     0.45
+    ],
+    "target": 0.3,
+    "value": 0.06193463756661438,
+    "verdict": "INVALID",
+    "why": "patch was not spatially flat on 26/26 samples"
+   },
+   "criterion_4": {
+    "ceiling": 1.5,
+    "value": 1.0646065001804634,
+    "verdict": "INVALID",
+    "why": "1.06461 <= 1.50"
+   },
+   "eye_xy_series": [
+    [
+     887.9,
+     551.1
+    ],
+    [
+     873.6,
+     544.0
+    ],
+    [
+     870.5,
+     542.9
+    ],
+    [
+     870.6,
+     542.9
+    ],
+    [
+     873.5,
+     543.8
+    ],
+    [
+     882.9,
+     547.8
+    ],
+    [
+     886.4,
+     550.1
+    ],
+    [
+     885.7,
+     549.9
+    ],
+    [
+     870.5,
+     542.9
+    ],
+    [
+     870.5,
+     542.9
+    ],
+    [
+     870.7,
+     542.9
+    ],
+    [
+     881.8,
+     547.1
+    ],
+    [
+     886.9,
+     550.5
+    ],
+    [
+     881.6,
+     547.5
+    ],
+    [
+     876.4,
+     544.9
+    ],
+    [
+     870.6,
+     542.9
+    ],
+    [
+     871.0,
+     543.0
+    ],
+    [
+     882.0,
+     547.2
+    ],
+    [
+     887.7,
+     551.0
+    ],
+    [
+     887.9,
+     551.1
+    ],
+    [
+     871.3,
+     543.1
+    ],
+    [
+     870.6,
+     542.9
+    ],
+    [
+     872.0,
+     543.2
+    ],
+    [
+     882.3,
+     547.4
+    ],
+    [
+     887.8,
+     551.0
+    ],
+    [
+     877.9,
+     545.5
+    ]
+   ],
+   "fixed_rect_series": [
+    {
+     "bright_mean": 9.777659444444632,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.777659444444632,
+     "dark_n": 0,
+     "flat_spread": 0.20454793004028576,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 0
+    },
+    {
+     "bright_mean": 9.775939722222418,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.775939722222418,
+     "dark_n": 0,
+     "flat_spread": 0.20458391283383742,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 1
+    },
+    {
+     "bright_mean": 9.750950000000174,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.750950000000174,
+     "dark_n": 0,
+     "flat_spread": 0.2051082202246924,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 2
+    },
+    {
+     "bright_mean": 9.753964444444623,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.753964444444623,
+     "dark_n": 0,
+     "flat_spread": 0.20504483191335615,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 3
+    },
+    {
+     "bright_mean": 9.74582027777795,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.74582027777795,
+     "dark_n": 0,
+     "flat_spread": 0.20521617914095175,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 4
+    },
+    {
+     "bright_mean": 9.798039722222402,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.798039722222402,
+     "dark_n": 0,
+     "flat_spread": 0.20412246293142786,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 5
+    },
+    {
+     "bright_mean": 9.757283333333508,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.757283333333508,
+     "dark_n": 0,
+     "flat_spread": 0.20497508698629888,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 6
+    },
+    {
+     "bright_mean": 9.776821388889093,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.776821388889093,
+     "dark_n": 0,
+     "flat_spread": 0.2045654636048591,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 7
+    },
+    {
+     "bright_mean": 9.725449166666847,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.725449166666847,
+     "dark_n": 0,
+     "flat_spread": 0.20564602885950303,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 8
+    },
+    {
+     "bright_mean": 9.70235416666684,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.70235416666684,
+     "dark_n": 0,
+     "flat_spread": 0.20613553841099194,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 9
+    },
+    {
+     "bright_mean": 9.79588416666687,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.79588416666687,
+     "dark_n": 0,
+     "flat_spread": 0.20416737948020433,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 10
+    },
+    {
+     "bright_mean": 9.772226111111308,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.772226111111308,
+     "dark_n": 0,
+     "flat_spread": 0.20466165817898352,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 11
+    },
+    {
+     "bright_mean": 9.760548333333526,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.760548333333526,
+     "dark_n": 0,
+     "flat_spread": 0.20490652079143373,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 12
+    },
+    {
+     "bright_mean": 9.76095833333351,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.76095833333351,
+     "dark_n": 0,
+     "flat_spread": 0.20489791388311054,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 13
+    },
+    {
+     "bright_mean": 9.716671111111284,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.716671111111284,
+     "dark_n": 0,
+     "flat_spread": 0.20583180979676716,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 14
+    },
+    {
+     "bright_mean": 9.811120555555725,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.811120555555725,
+     "dark_n": 0,
+     "flat_spread": 0.20385031339437204,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 15
+    },
+    {
+     "bright_mean": 9.784438333333513,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.784438333333513,
+     "dark_n": 0,
+     "flat_spread": 0.20440621442586263,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 16
+    },
+    {
+     "bright_mean": 9.734877222222389,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.734877222222389,
+     "dark_n": 0,
+     "flat_spread": 0.20544686433584183,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 17
+    },
+    {
+     "bright_mean": 9.713861111111285,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.713861111111285,
+     "dark_n": 0,
+     "flat_spread": 0.20589135227724045,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 18
+    },
+    {
+     "bright_mean": 9.727353333333507,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.727353333333507,
+     "dark_n": 0,
+     "flat_spread": 0.20560577286181622,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 19
+    },
+    {
+     "bright_mean": 9.79843583333356,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.79843583333356,
+     "dark_n": 0,
+     "flat_spread": 0.20411421108623753,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 20
+    },
+    {
+     "bright_mean": 9.774506388889074,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.774506388889074,
+     "dark_n": 0,
+     "flat_spread": 0.20461391301288115,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 21
+    },
+    {
+     "bright_mean": 9.763266111111284,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.763266111111284,
+     "dark_n": 0,
+     "flat_spread": 0.20484948143775977,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 22
+    },
+    {
+     "bright_mean": 9.730741111111296,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.730741111111296,
+     "dark_n": 0,
+     "flat_spread": 0.2055341907839115,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 23
+    },
+    {
+     "bright_mean": 9.69644777777796,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.69644777777796,
+     "dark_n": 0,
+     "flat_spread": 0.2062611015740777,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 24
+    },
+    {
+     "bright_mean": 9.815630833333486,
+     "bright_n": 3600,
+     "clipped_px": 0,
+     "coreMax": 10.787,
+     "coreMean": 9.815630833333486,
+     "dark_n": 0,
+     "flat_spread": 0.20375664427069534,
+     "rect": [
+      573,
+      241,
+      60,
+      60
+     ],
+     "sample": 25
+    }
+   ],
+   "instrument": {
+    "breath_cycles_covered": 4.215083742966723,
+    "capture_mean_s": 0.737063141969534,
+    "cycles_ok": true,
+    "min_cycles_required": 2.0,
+    "period_estimate_marginal": false,
+    "sample_interval_s": 0.7665456676483154,
+    "samples_per_cycle": 6.168323474802494,
+    "span_s": 19.163641691207886
+   },
+   "liveness": {
+    "live": true,
+    "min_ratio_required": 1.02,
+    "rel_range": 1.0646065001804634,
+    "why": "series max/min = 1.06461 >= 1.020, so the signal moved"
+   },
+   "name": "shipped",
+   "samples": [
+    {
+     "bright_mean": 58.31210416666672,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 65.247,
+     "coreMean": 58.31210416666672,
+     "dark_n": 0,
+     "eye_xy": [
+      887.9,
+      551.1
+     ],
+     "eye_xy_both": [
+      [
+       887.9,
+       551.1
+      ],
+      [
+       751.7,
+       552.1
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.23569720551872247,
+     "flat_why": "core is not spatially flat: spread 0.2357 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 1.01,
+      "p98_255": 67.36,
+      "pair_score": 10613993.4,
+      "separation_px": 136.2,
+      "threshold_255": 40.42
+     },
+     "rect": [
+      884,
+      548,
+      8,
+      6
+     ],
+     "sample": 0,
+     "t_rel": 0.0
+    },
+    {
+     "bright_mean": 61.915749999999946,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 72.589,
+     "coreMean": 61.915749999999946,
+     "dark_n": 0,
+     "eye_xy": [
+      873.6,
+      544.0
+     ],
+     "eye_xy_both": [
+      [
+       873.6,
+       544.0
+      ],
+      [
+       746.6,
+       551.9
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.27526114114744654,
+     "flat_why": "core is not spatially flat: spread 0.2753 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 7.89,
+      "p98_255": 70.57,
+      "pair_score": 11998873.4,
+      "separation_px": 127.31,
+      "threshold_255": 42.34
+     },
+     "rect": [
+      870,
+      541,
+      8,
+      6
+     ],
+     "sample": 1,
+     "t_rel": 4.290215969085693
+    },
+    {
+     "bright_mean": 61.44191666666663,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 72.29,
+     "coreMean": 61.44191666666663,
+     "dark_n": 0,
+     "eye_xy": [
+      870.5,
+      542.9
+     ],
+     "eye_xy_both": [
+      [
+       870.5,
+       542.9
+      ],
+      [
+       745.9,
+       551.8
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.2857821004390328,
+     "flat_why": "core is not spatially flat: spread 0.2858 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 8.86,
+      "p98_255": 73.99,
+      "pair_score": 11713482.6,
+      "separation_px": 124.92,
+      "threshold_255": 44.39
+     },
+     "rect": [
+      866,
+      540,
+      8,
+      6
+     ],
+     "sample": 2,
+     "t_rel": 8.13992428779602
+    },
+    {
+     "bright_mean": 61.61456249999997,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 69.888,
+     "coreMean": 61.61456249999997,
+     "dark_n": 0,
+     "eye_xy": [
+      870.6,
+      542.9
+     ],
+     "eye_xy_both": [
+      [
+       870.6,
+       542.9
+      ],
+      [
+       746.1,
+       551.8
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.2478472520193585,
+     "flat_why": "core is not spatially flat: spread 0.2478 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 8.89,
+      "p98_255": 74.36,
+      "pair_score": 11818357.4,
+      "separation_px": 124.81,
+      "threshold_255": 44.62
+     },
+     "rect": [
+      867,
+      540,
+      8,
+      6
+     ],
+     "sample": 3,
+     "t_rel": 11.938755989074707
+    },
+    {
+     "bright_mean": 61.94199999999995,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 71.703,
+     "coreMean": 61.94199999999995,
+     "dark_n": 0,
+     "eye_xy": [
+      873.5,
+      543.8
+     ],
+     "eye_xy_both": [
+      [
+       873.5,
+       543.8
+      ],
+      [
+       747.4,
+       552.0
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.2590003551709667,
+     "flat_why": "core is not spatially flat: spread 0.2590 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 8.21,
+      "p98_255": 70.95,
+      "pair_score": 12418583.6,
+      "separation_px": 126.4,
+      "threshold_255": 42.57
+     },
+     "rect": [
+      870,
+      541,
+      8,
+      6
+     ],
+     "sample": 4,
+     "t_rel": 15.760986566543579
+    },
+    {
+     "bright_mean": 60.574749999999995,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 67.948,
+     "coreMean": 60.574749999999995,
+     "dark_n": 0,
+     "eye_xy": [
+      882.9,
+      547.8
+     ],
+     "eye_xy_both": [
+      [
+       882.9,
+       547.8
+      ],
+      [
+       749.5,
+       552.2
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.2268932187091155,
+     "flat_why": "core is not spatially flat: spread 0.2269 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 4.46,
+      "p98_255": 68.47,
+      "pair_score": 11897051.6,
+      "separation_px": 133.53,
+      "threshold_255": 41.08
+     },
+     "rect": [
+      879,
+      545,
+      8,
+      6
+     ],
+     "sample": 5,
+     "t_rel": 19.92366337776184
+    },
+    {
+     "bright_mean": 59.15543750000001,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 67.361,
+     "coreMean": 59.15543750000001,
+     "dark_n": 0,
+     "eye_xy": [
+      886.4,
+      550.1
+     ],
+     "eye_xy_both": [
+      [
+       886.4,
+       550.1
+      ],
+      [
+       750.1,
+       552.2
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.26807341252441924,
+     "flat_why": "core is not spatially flat: spread 0.2681 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 2.1,
+      "p98_255": 67.77,
+      "pair_score": 11471372.2,
+      "separation_px": 136.32,
+      "threshold_255": 40.66
+     },
+     "rect": [
+      882,
+      547,
+      8,
+      6
+     ],
+     "sample": 6,
+     "t_rel": 23.75813055038452
+    },
+    {
+     "bright_mean": 59.019020833333336,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 67.475,
+     "coreMean": 59.019020833333336,
+     "dark_n": 0,
+     "eye_xy": [
+      885.7,
+      549.9
+     ],
+     "eye_xy_both": [
+      [
+       885.7,
+       549.9
+      ],
+      [
+       749.6,
+       552.1
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.2636268745280917,
+     "flat_why": "core is not spatially flat: spread 0.2636 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 2.21,
+      "p98_255": 67.77,
+      "pair_score": 11670192.2,
+      "separation_px": 136.11,
+      "threshold_255": 40.66
+     },
+     "rect": [
+      882,
+      547,
+      8,
+      6
+     ],
+     "sample": 7,
+     "t_rel": 27.599618673324585
+    },
+    {
+     "bright_mean": 61.3608958333333,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 71.475,
+     "coreMean": 61.3608958333333,
+     "dark_n": 0,
+     "eye_xy": [
+      870.5,
+      542.9
+     ],
+     "eye_xy_both": [
+      [
+       870.5,
+       542.9
+      ],
+      [
+       745.8,
+       551.8
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.2663259683233384,
+     "flat_why": "core is not spatially flat: spread 0.2663 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 8.85,
+      "p98_255": 74.29,
+      "pair_score": 11684625.5,
+      "separation_px": 124.97,
+      "threshold_255": 44.57
+     },
+     "rect": [
+      866,
+      540,
+      8,
+      6
+     ],
+     "sample": 8,
+     "t_rel": 31.786427974700928
+    },
+    {
+     "bright_mean": 61.38962499999996,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 72.29,
+     "coreMean": 61.38962499999996,
+     "dark_n": 0,
+     "eye_xy": [
+      870.5,
+      542.9
+     ],
+     "eye_xy_both": [
+      [
+       870.5,
+       542.9
+      ],
+      [
+       745.9,
+       551.7
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.2764636532638865,
+     "flat_why": "core is not spatially flat: spread 0.2765 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 8.84,
+      "p98_255": 74.29,
+      "pair_score": 11650360.8,
+      "separation_px": 124.95,
+      "threshold_255": 44.57
+     },
+     "rect": [
+      866,
+      540,
+      8,
+      6
+     ],
+     "sample": 9,
+     "t_rel": 35.5661187171936
+    },
+    {
+     "bright_mean": 61.83977083333331,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 72.589,
+     "coreMean": 61.83977083333331,
+     "dark_n": 0,
+     "eye_xy": [
+      870.7,
+      542.9
+     ],
+     "eye_xy_both": [
+      [
+       870.7,
+       542.9
+      ],
+      [
+       746.0,
+       551.7
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.2887785604531065,
+     "flat_why": "core is not spatially flat: spread 0.2888 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 8.81,
+      "p98_255": 74.18,
+      "pair_score": 11697092.5,
+      "separation_px": 125.01,
+      "threshold_255": 44.51
+     },
+     "rect": [
+      867,
+      540,
+      8,
+      6
+     ],
+     "sample": 10,
+     "t_rel": 39.40489482879639
+    },
+    {
+     "bright_mean": 61.454104166666646,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 66.834,
+     "coreMean": 61.454104166666646,
+     "dark_n": 0,
+     "eye_xy": [
+      881.8,
+      547.1
+     ],
+     "eye_xy_both": [
+      [
+       881.8,
+       547.1
+      ],
+      [
+       749.0,
+       552.3
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.20366418434895706,
+     "flat_why": "core is not spatially flat: spread 0.2037 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 5.22,
+      "p98_255": 68.7,
+      "pair_score": 12220054.9,
+      "separation_px": 132.98,
+      "threshold_255": 41.22
+     },
+     "rect": [
+      878,
+      544,
+      8,
+      6
+     ],
+     "sample": 11,
+     "t_rel": 43.20982646942139
+    },
+    {
+     "bright_mean": 59.107770833333326,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 66.133,
+     "coreMean": 59.107770833333326,
+     "dark_n": 0,
+     "eye_xy": [
+      886.9,
+      550.5
+     ],
+     "eye_xy_both": [
+      [
+       886.9,
+       550.5
+      ],
+      [
+       750.8,
+       552.1
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.24558530621854924,
+     "flat_why": "core is not spatially flat: spread 0.2456 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 1.66,
+      "p98_255": 67.47,
+      "pair_score": 11200281.1,
+      "separation_px": 136.18,
+      "threshold_255": 40.48
+     },
+     "rect": [
+      883,
+      547,
+      8,
+      6
+     ],
+     "sample": 12,
+     "t_rel": 47.040071964263916
+    },
+    {
+     "bright_mean": 60.4211875,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 66.361,
+     "coreMean": 60.4211875,
+     "dark_n": 0,
+     "eye_xy": [
+      881.6,
+      547.5
+     ],
+     "eye_xy_both": [
+      [
+       881.6,
+       547.5
+      ],
+      [
+       748.3,
+       552.0
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.1993174993457387,
+     "flat_why": "core is not spatially flat: spread 0.1993 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 4.5,
+      "p98_255": 68.47,
+      "pair_score": 12040598.6,
+      "separation_px": 133.35,
+      "threshold_255": 41.08
+     },
+     "rect": [
+      878,
+      545,
+      8,
+      6
+     ],
+     "sample": 13,
+     "t_rel": 51.26915526390076
+    },
+    {
+     "bright_mean": 61.394395833333306,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 69.589,
+     "coreMean": 61.394395833333306,
+     "dark_n": 0,
+     "eye_xy": [
+      876.4,
+      544.9
+     ],
+     "eye_xy_both": [
+      [
+       876.4,
+       544.9
+      ],
+      [
+       758.9,
+       506.2
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.21244610070612452,
+     "flat_why": "core is not spatially flat: spread 0.2124 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 38.71,
+      "p98_255": 70.47,
+      "pair_score": 17004182.0,
+      "separation_px": 123.75,
+      "threshold_255": 42.28
+     },
+     "rect": [
+      872,
+      542,
+      8,
+      6
+     ],
+     "sample": 14,
+     "t_rel": 55.108524799346924
+    },
+    {
+     "bright_mean": 61.68016666666663,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 70.176,
+     "coreMean": 61.68016666666663,
+     "dark_n": 0,
+     "eye_xy": [
+      870.6,
+      542.9
+     ],
+     "eye_xy_both": [
+      [
+       870.6,
+       542.9
+      ],
+      [
+       746.0,
+       551.7
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.257100472599242,
+     "flat_why": "core is not spatially flat: spread 0.2571 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 8.84,
+      "p98_255": 74.29,
+      "pair_score": 11819711.1,
+      "separation_px": 124.94,
+      "threshold_255": 44.57
+     },
+     "rect": [
+      867,
+      540,
+      8,
+      6
+     ],
+     "sample": 15,
+     "t_rel": 58.9003529548645
+    },
+    {
+     "bright_mean": 61.7476458333333,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 71.475,
+     "coreMean": 61.7476458333333,
+     "dark_n": 0,
+     "eye_xy": [
+      871.0,
+      543.0
+     ],
+     "eye_xy_both": [
+      [
+       871.0,
+       543.0
+      ],
+      [
+       746.1,
+       551.7
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.2598155732657824,
+     "flat_why": "core is not spatially flat: spread 0.2598 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 8.75,
+      "p98_255": 73.06,
+      "pair_score": 11803996.6,
+      "separation_px": 125.23,
+      "threshold_255": 43.84
+     },
+     "rect": [
+      867,
+      540,
+      8,
+      6
+     ],
+     "sample": 16,
+     "t_rel": 62.72027134895325
+    },
+    {
+     "bright_mean": 61.32899999999998,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 67.361,
+     "coreMean": 61.32899999999998,
+     "dark_n": 0,
+     "eye_xy": [
+      882.0,
+      547.2
+     ],
+     "eye_xy_both": [
+      [
+       882.0,
+       547.2
+      ],
+      [
+       749.5,
+       552.2
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.21267263447961016,
+     "flat_why": "core is not spatially flat: spread 0.2127 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 5.07,
+      "p98_255": 68.83,
+      "pair_score": 12099329.7,
+      "separation_px": 132.58,
+      "threshold_255": 41.3
+     },
+     "rect": [
+      878,
+      544,
+      8,
+      6
+     ],
+     "sample": 17,
+     "t_rel": 66.54757332801819
+    },
+    {
+     "bright_mean": 58.27789583333337,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 66.247,
+     "coreMean": 58.27789583333337,
+     "dark_n": 0,
+     "eye_xy": [
+      887.7,
+      551.0
+     ],
+     "eye_xy_both": [
+      [
+       887.7,
+       551.0
+      ],
+      [
+       751.6,
+       552.1
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.2510385763041232,
+     "flat_why": "core is not spatially flat: spread 0.2510 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 1.08,
+      "p98_255": 67.47,
+      "pair_score": 10739493.6,
+      "separation_px": 136.09,
+      "threshold_255": 40.48
+     },
+     "rect": [
+      884,
+      548,
+      8,
+      6
+     ],
+     "sample": 18,
+     "t_rel": 70.71951341629028
+    },
+    {
+     "bright_mean": 58.18300000000004,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 65.361,
+     "coreMean": 58.18300000000004,
+     "dark_n": 0,
+     "eye_xy": [
+      887.9,
+      551.1
+     ],
+     "eye_xy_both": [
+      [
+       887.9,
+       551.1
+      ],
+      [
+       751.8,
+       552.1
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.25340735266314895,
+     "flat_why": "core is not spatially flat: spread 0.2534 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 0.98,
+      "p98_255": 67.47,
+      "pair_score": 10670766.1,
+      "separation_px": 136.04,
+      "threshold_255": 40.48
+     },
+     "rect": [
+      884,
+      548,
+      8,
+      6
+     ],
+     "sample": 19,
+     "t_rel": 74.57943964004517
+    },
+    {
+     "bright_mean": 61.706041666666636,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 70.703,
+     "coreMean": 61.706041666666636,
+     "dark_n": 0,
+     "eye_xy": [
+      871.3,
+      543.1
+     ],
+     "eye_xy_both": [
+      [
+       871.3,
+       543.1
+      ],
+      [
+       746.2,
+       551.7
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.25884013248297555,
+     "flat_why": "core is not spatially flat: spread 0.2588 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 8.63,
+      "p98_255": 72.29,
+      "pair_score": 11912050.2,
+      "separation_px": 125.48,
+      "threshold_255": 43.37
+     },
+     "rect": [
+      867,
+      540,
+      8,
+      6
+     ],
+     "sample": 20,
+     "t_rel": 78.41550970077515
+    },
+    {
+     "bright_mean": 61.613083333333314,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 69.475,
+     "coreMean": 61.613083333333314,
+     "dark_n": 0,
+     "eye_xy": [
+      870.6,
+      542.9
+     ],
+     "eye_xy_both": [
+      [
+       870.6,
+       542.9
+      ],
+      [
+       746.0,
+       551.8
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.24115008040770564,
+     "flat_why": "core is not spatially flat: spread 0.2412 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 8.87,
+      "p98_255": 74.47,
+      "pair_score": 11757115.4,
+      "separation_px": 124.92,
+      "threshold_255": 44.68
+     },
+     "rect": [
+      867,
+      540,
+      8,
+      6
+     ],
+     "sample": 21,
+     "t_rel": 82.24752306938171
+    },
+    {
+     "bright_mean": 61.77683333333331,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 68.888,
+     "coreMean": 61.77683333333331,
+     "dark_n": 0,
+     "eye_xy": [
+      872.0,
+      543.2
+     ],
+     "eye_xy_both": [
+      [
+       872.0,
+       543.2
+      ],
+      [
+       746.5,
+       551.9
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.23100892729475203,
+     "flat_why": "core is not spatially flat: spread 0.2310 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 8.64,
+      "p98_255": 72.06,
+      "pair_score": 11986461.9,
+      "separation_px": 125.77,
+      "threshold_255": 43.24
+     },
+     "rect": [
+      868,
+      540,
+      8,
+      6
+     ],
+     "sample": 22,
+     "t_rel": 86.08517980575562
+    },
+    {
+     "bright_mean": 61.44049999999998,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 67.475,
+     "coreMean": 61.44049999999998,
+     "dark_n": 0,
+     "eye_xy": [
+      882.3,
+      547.4
+     ],
+     "eye_xy_both": [
+      [
+       882.3,
+       547.4
+      ],
+      [
+       749.2,
+       552.3
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.20742018701019682,
+     "flat_why": "core is not spatially flat: spread 0.2074 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 4.85,
+      "p98_255": 68.55,
+      "pair_score": 12060059.2,
+      "separation_px": 133.24,
+      "threshold_255": 41.13
+     },
+     "rect": [
+      878,
+      544,
+      8,
+      6
+     ],
+     "sample": 23,
+     "t_rel": 89.9034583568573
+    },
+    {
+     "bright_mean": 58.20362500000005,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 65.133,
+     "coreMean": 58.20362500000005,
+     "dark_n": 0,
+     "eye_xy": [
+      887.8,
+      551.0
+     ],
+     "eye_xy_both": [
+      [
+       887.8,
+       551.0
+      ],
+      [
+       751.4,
+       552.1
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.23417785404259586,
+     "flat_why": "core is not spatially flat: spread 0.2342 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 1.1,
+      "p98_255": 67.36,
+      "pair_score": 10756825.9,
+      "separation_px": 136.33,
+      "threshold_255": 40.42
+     },
+     "rect": [
+      884,
+      548,
+      8,
+      6
+     ],
+     "sample": 24,
+     "t_rel": 93.75455355644226
+    },
+    {
+     "bright_mean": 61.117354166666665,
+     "bright_n": 48,
+     "clipped_px": 0,
+     "coreMax": 68.589,
+     "coreMean": 61.117354166666665,
+     "dark_n": 0,
+     "eye_xy": [
+      877.9,
+      545.5
+     ],
+     "eye_xy_both": [
+      [
+       877.9,
+       545.5
+      ],
+      [
+       766.1,
+       514.9
+      ]
+     ],
+     "flat_ok": false,
+     "flat_spread": 0.21038214391507046,
+     "flat_why": "core is not spatially flat: spread 0.2104 > 0.06 across 48 bright px. c1 is only meaningful on a flat patch, so this is INVALID, not a pass.",
+     "locate": {
+      "eyes_found": 2,
+      "levelness_px": 30.65,
+      "p98_255": 69.65,
+      "pair_score": 15545145.2,
+      "separation_px": 115.96,
+      "threshold_255": 41.79
+     },
+     "rect": [
+      874,
+      543,
+      8,
+      6
+     ],
+     "sample": 25,
+     "t_rel": 97.60219025611877
+    }
+   ],
+   "setter": {
+    "package_read": {
+     "control_ok": true,
+     "file_bytes": 21187,
+     "path": "E:\\GNight\\Content\\GN_Character\\GN_Face.uasset",
+     "scalars": {
+      "EyeEmissive": 4.0,
+      "FlickerMax": 1.4500000476837158,
+      "FlickerMin": 0.550000011920929
+     },
+     "tags": {
+      "EyeEmissive": 18897,
+      "FlickerMax": 19568,
+      "FlickerMin": 19189
+     },
+     "value": 4.0,
+     "why": "all three documented values read exactly and are distinct, so the EyeEmissive read is trusted and the one-parameter shift is excluded",
+     "word_at_plus29": {
+      "EyeEmissive": 90,
+      "FlickerMax": 90,
+      "FlickerMin": 90
+     }
+    },
+    "read_back": {
+     "agree": false,
+     "mid_count": 1,
+     "mids": [
+      {
+       "actor": "BP_Threat_C_0",
+       "chain": [
+        "/Game/GN_Character/GN_Face.GN_Face"
+       ],
+       "component": "CharacterMesh0",
+       "err": "TypeError: MaterialEditingLibrary: Failed to convert parameter 'instance' when calling function 'MaterialEditingLibrary.GetMaterialInstanceScalarParameterValue' on 'Default__MaterialEditingLibrary'\n  TypeError: NativizeProperty: Cannot nativize 'Material' as 'Instance' (ObjectProperty)\n    TypeError: NativizeObject: Cannot nativize 'Material' as 'Object' (allowed Class type: 'MaterialInstanceConstant')",
+       "is_dynamic": false,
+       "material_path": "/Game/GN_Character/GN_Face.GN_Face",
+       "slot": 0,
+       "value": null
+      }
+     ],
+     "parent_nodes": [],
+     "parent_path": "/Game/GN_Character/GN_Face.GN_Face",
+     "values": []
+    },
+    "value": 4.0,
+    "value_fitted": 4.0,
+    "value_source": "GN_Face.uasset bytes at tag 0x0049D1+25, gated on the three-parameter control; the editor cannot report it",
+    "written": false
+   },
+   "settle_info": {
+    "eye_peak": 94.219,
+    "eye_peak_over_p98": 1.3605631768953068,
+    "eyes": [
+     [
+      880.0,
+      546.2
+     ],
+     [
+      772.0,
+      518.5
+     ]
+    ],
+    "face_verified": true,
+    "frame": {
+     "frame_max": 239.0,
+     "frame_mean": 25.67,
+     "frame_p99": 0.0
+    },
+    "levelness_frac": 0.06597619047619048,
+    "locate": {
+     "eyes_found": 2,
+     "levelness_px": 27.71,
+     "p98_255": 69.25,
+     "pair_score": 13518681.3,
+     "separation_px": 111.52,
+     "threshold_255": 41.55
+    }
+   },
+   "single_point_K": {
+    "K": 0.018246656548603288,
+    "K_tol_high": 0.018611807499640403,
+    "K_tol_low": 0.01788584634017026,
+    "K_tol_relative": 0.03978598257365195,
+    "condition_note": "~1.0 is well posed. A large value means the observed luma span is too small to constrain K, and the tolerance interval is the real uncertainty, not noise.",
+    "condition_number_pred_over_obs_span": 0.9906825938635063,
+    "fit_amplitude": 0.0375,
+    "fit_phase_deg": 160.0,
+    "fit_rms_radiance": 0.002179023758292772,
+    "fit_rms_relative": 0.029797525512683713,
+    "fit_sse": 0.00012345175801931323,
+    "luma_tolerance_used": 1.0,
+    "method": "closed-form least squares on UN-INVERTED luma, gridded over the two unknown breath parameters (amplitude, phase); K is the exact minimiser of the linear sub-problem, so there is no initial guess and no iteration bias",
+    "modelled_luma_span": 3.723975870332829,
+    "n_samples": 26,
+    "note": "K here is the LUMPED linear gain per unit EyeEmissive: exposure x light x material scaling. It is not 'exposure' alone and must not be quoted as such.",
+    "observed_luma_span": 3.758999999999908,
+    "span_s": 97.60219025611877,
+    "window_half_range": 0.44999999999999996
+   },
+   "t_rel": [
+    0.0,
+    4.290215969085693,
+    8.13992428779602,
+    11.938755989074707,
+    15.760986566543579,
+    19.92366337776184,
+    23.75813055038452,
+    27.599618673324585,
+    31.786427974700928,
+    35.5661187171936,
+    39.40489482879639,
+    43.20982646942139,
+    47.040071964263916,
+    51.26915526390076,
+    55.108524799346924,
+    58.9003529548645,
+    62.72027134895325,
+    66.54757332801819,
+    70.71951341629028,
+    74.57943964004517,
+    78.41550970077515,
+    82.24752306938171,
+    86.08517980575562,
+    89.9034583568573,
+    93.75455355644226,
+    97.60219025611877
+   ]
+  }
+ ],
+ "r_defaultfeature_antialiasing_absent": true,
+ "rel_yaw": -90.00000000000001,
+ "rel_yaw_source": "SkeletalMeshComponent.relative_rotation",
+ "requested_points": "all",
+ "samples_per_point": 26,
+ "schema": "emissive_k_two_point/1",
+ "shipped_package_read": {
+  "control_ok": true,
+  "file_bytes": 21187,
+  "path": "E:\\GNight\\Content\\GN_Character\\GN_Face.uasset",
+  "scalars": {
+   "EyeEmissive": 4.0,
+   "FlickerMax": 1.4500000476837158,
+   "FlickerMin": 0.550000011920929
+  },
+  "tags": {
+   "EyeEmissive": 18897,
+   "FlickerMax": 19568,
+   "FlickerMin": 19189
+  },
+  "value": 4.0,
+  "why": "all three documented values read exactly and are distinct, so the EyeEmissive read is trusted and the one-parameter shift is excluded",
+  "word_at_plus29": {
+   "EyeEmissive": 90,
+   "FlickerMax": 90,
+   "FlickerMin": 90
+  }
+ },
+ "tonemap": {
+  "method": "ETonemappingMethod::Filmic (Engine/Private/Scene.cpp:440)",
+  "not_aces": true,
+  "not_agx": true,
+  "selftest": {
+   "asymptote_8bit": 259.432516179402,
+   "control": "filmic(0.18)",
+   "expected": 0.18,
+   "got": 0.18,
+   "note": "the curve's ceiling is 259.4/255, so L must reach 10.14 before an 8-bit write reads 255 -- 'clipped_px' at coreMax 251 is NOT this curve clipping",
+   "pass": true
+  }
+ },
+ "why_not_inherited": "The prior lane's K = 0.894627 is luma255_inverse(observed_crest)/(EyeEmissive*FlickerMax): a single-point inversion with zero degrees of freedom, so it reproduces whatever crest it was built from by construction and can never contradict the observation. It is NOT used here except as the planted value inside the offline self-test's synthetic control."
+}
