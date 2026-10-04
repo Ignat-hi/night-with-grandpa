@@ -1,0 +1,38 @@
+{
+  "boxes": {
+    "head": [
+      330,
+      60,
+      900,
+      760
+    ],
+    "jaw": [
+      540,
+      500,
+      460,
+      190
+    ],
+    "mask": [
+      520,
+      300,
+      500,
+      260
+    ]
+  },
+  "files": [
+    "v43_jsc_head_x2.png",
+    "shipped_jsc_head_x2.png",
+    "COMPARE_jsc_head_v43_vs_shipped.png",
+    "v43_jsc_mask_x4.png",
+    "shipped_jsc_mask_x4.png",
+    "COMPARE_jsc_mask_v43_vs_shipped.png",
+    "v43_jsc_jaw_x4.png",
+    "shipped_jsc_jaw_x4.png",
+    "COMPARE_jsc_jaw_v43_vs_shipped.png"
+  ],
+  "note": "per-crop percentile levels stretch; not a measurement",
+  "shipped": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\shipjsc_az000.png",
+  "stage1_scale": 2,
+  "stage2_scale": 4,
+  "v43": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\v43jsc_az000.png"
+}

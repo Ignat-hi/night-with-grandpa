@@ -1,8 +1,8 @@
 {
  "mode": "REAL",
  "level": "L_ParkNight",
- "started_utc": "2026-10-03T16:37:06.154262Z",
- "elapsed_s": 25.76,
+ "started_utc": "2026-10-04T04:29:38.431912Z",
+ "elapsed_s": 25.84,
  "map_assert": {
   "requested": "/Game/GrandpaNight/Maps/L_ParkNight",
   "names": {
@@ -18,7 +18,7 @@
  "threat": {
   "actor": "BP_Threat_C_0",
   "class": "BP_Threat_C",
-  "mesh_path": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+  "mesh_path": "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43",
   "world": "L_ParkNight",
   "actor_loc": [
    -2500.0,
@@ -54,7 +54,7 @@
     194.0
    ],
    "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az000.png",
-   "bytes": 1008453
+   "bytes": 1011246
   },
   {
    "az": 45.0,
@@ -64,7 +64,7 @@
     194.0
    ],
    "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az045.png",
-   "bytes": 1172929
+   "bytes": 1176941
   },
   {
    "az": 90.0,
@@ -74,7 +74,7 @@
     194.0
    ],
    "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az090.png",
-   "bytes": 1256148
+   "bytes": 1266985
   },
   {
    "az": 135.0,
@@ -84,7 +84,7 @@
     194.0
    ],
    "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az135.png",
-   "bytes": 1504927
+   "bytes": 1520180
   },
   {
    "az": 180.0,
@@ -94,7 +94,7 @@
     194.0
    ],
    "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az180.png",
-   "bytes": 1657602
+   "bytes": 1669169
   },
   {
    "az": 225.0,
@@ -104,7 +104,7 @@
     194.0
    ],
    "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az225.png",
-   "bytes": 1626822
+   "bytes": 1641577
   },
   {
    "az": 270.0,
@@ -114,7 +114,7 @@
     194.0
    ],
    "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az270.png",
-   "bytes": 1312972
+   "bytes": 1327311
   },
   {
    "az": 315.0,
@@ -124,7 +124,7 @@
     194.0
    ],
    "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az315.png",
-   "bytes": 1202541
+   "bytes": 1194751
   }
  ],
  "predicted_face_azimuth_deg": 0.0,

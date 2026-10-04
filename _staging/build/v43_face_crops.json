@@ -1,0 +1,53 @@
+{
+  "boxes": {
+    "head": [
+      640,
+      335,
+      250,
+      250
+    ],
+    "jaw": [
+      700,
+      452,
+      145,
+      72
+    ],
+    "mask": [
+      690,
+      400,
+      165,
+      115
+    ]
+  },
+  "files": [
+    "v43_head_x5.png",
+    "shipped_head_x5.png",
+    "COMPARE_head_v43_vs_shipped.png",
+    "v43_mask_x8.png",
+    "shipped_mask_x8.png",
+    "COMPARE_mask_v43_vs_shipped.png",
+    "v43_jaw_x8.png",
+    "shipped_jaw_x8.png",
+    "COMPARE_jaw_v43_vs_shipped.png"
+  ],
+  "gain": 2.6,
+  "out_dir": "E:\\GNight\\Research\\evidence\\face_v43",
+  "sources": {
+    "shipped": {
+      "path": "C:\\Users\\Ignat\\AppData\\Local\\Temp\\opencode\\preswap\\preswap_az000.png",
+      "size": [
+        1526,
+        862
+      ]
+    },
+    "v43": {
+      "path": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\pie_az000.png",
+      "size": [
+        1526,
+        862
+      ]
+    }
+  },
+  "stage1_scale": 5,
+  "stage2_scale": 8
+}

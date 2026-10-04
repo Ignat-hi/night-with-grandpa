@@ -75,6 +75,38 @@ LIGHT_LIFT_CM = 45.0
 LIGHT_CD = 3000.0
 TICK_BUDGET = 60 * 60 * 20
 
+# 2026-10-04: the v43 acceptance gate needs the JUMPSCARE framing, and 150 cm is not it.
+#
+# The reason this is a knob and not a second script: the mesh-damage argument for the swap is
+# stated in triangles-per-pixel AT THE JUMPSCARE FRAMING (~1.48 px per triangle edge on v43
+# against ~0.27 on the shipped mesh), and the two defects being cleared -- the jaw rod
+# bisecting the face and the mask reading as a flat photo card -- are described as "fully
+# visible" at that framing. Judging them at 150 cm judges a different shot: this session's
+# 150 cm PIE ring showed the mask dot-grid defect unmistakably and showed NO jaw rod in
+# EITHER mesh, which is a statement about the framing rather than about the fix.
+#
+# So distance, azimuth list, filename prefix and output are all selectable, and the result
+# records the values used. Defaults are unchanged, so an unqualified run still reproduces the
+# original ring frame for frame.
+#
+#   GN_PIE_CAM_CM      camera distance in cm          (default 150)
+#   GN_PIE_AZ          comma-separated azimuths       (default the eight-way ring)
+#   GN_PIE_PREFIX      png filename prefix            (default "pie_az")
+#   GN_PIE_RESULT      result json path               (default face_yaw_pie_capture_result.json)
+#
+# The light moves with the camera (LIGHT_OFFSET_CM is added to the distance), so a closer run
+# is lit identically across its own ring and stays a controlled comparison within itself.
+_env_cm = (os.environ.get("GN_PIE_CAM_CM") or "").strip()
+if _env_cm:
+    CAM_DISTANCE_CM = float(_env_cm)
+_env_az = (os.environ.get("GN_PIE_AZ") or "").strip()
+if _env_az:
+    AZIMUTHS = tuple(float(x) for x in _env_az.split(",") if x.strip())
+PNG_PREFIX = (os.environ.get("GN_PIE_PREFIX") or "pie_az").strip()
+_env_res = (os.environ.get("GN_PIE_RESULT") or "").strip()
+if _env_res:
+    RESULT_JSON = _env_res
+
 ROWS = []
 RESULT = {
     "mode": None, "level": LEVEL, "started_utc": None, "elapsed_s": None,
@@ -175,6 +207,35 @@ def find_threat(w):
                 continue
             rec = {"actor": str(a.get_name()), "class": a.get_class().get_name(),
                    "mesh_path": m.get_path_name(), "world": w.get_name()}
+
+            # ⛔ OPTIONAL RUNTIME MESH OVERRIDE, and it exists to make the BEFORE capture at the
+            # JUMPSCARE framing possible without a rebuild.
+            #
+            # The v43 swap lives in AGNThreat::BeginPlay, so the only way to photograph the
+            # SHIPPED mesh in the same shot is to put it back on the live actor after play has
+            # begun. Doing it here rather than by flipping a C++ constant and rebuilding keeps
+            # the comparison otherwise perfectly controlled: same actor, same PIE world, same
+            # head and jaw transforms, same single moving light, same camera, same framing.
+            # Only the mesh asset differs, which is exactly the variable under test.
+            #
+            # It is a MEASUREMENT override, not a product change: nothing is written to disk and
+            # the editor session ends without saving. GN_FORCE_MESH is unset by default.
+            _force = (os.environ.get("GN_FORCE_MESH") or "").strip()
+            if _force:
+                try:
+                    forced = H.U.load_asset(_force)
+                    if forced is None:
+                        warn("GN_FORCE_MESH=%s did not load; leaving the actor's own mesh"
+                             % _force)
+                    else:
+                        c.set_skeletal_mesh(forced)
+                        rec["mesh_forced_to"] = _force
+                        rec["mesh_path"] = c.get_skeletal_mesh_asset().get_path_name()
+                        say("  RUNTIME OVERRIDE: mesh set to %s (measurement only, nothing saved)"
+                            % rec["mesh_path"])
+                except Exception as exc:
+                    warn("GN_FORCE_MESH override failed: %s: %s" % (type(exc).__name__, exc))
+
             lo = a.get_actor_location()
             ro = a.get_actor_rotation()
             rec["actor_loc"] = [round(float(lo.x), 2), round(float(lo.y), 2), round(float(lo.z), 2)]
@@ -392,7 +453,7 @@ def run():
             b, why = yield from capture_once(xf)
             if b is not None:
                 blob = b
-        path = os.path.join(EVIDENCE_DIR, "pie_az%03d.png" % int(off))
+        path = os.path.join(EVIDENCE_DIR, "%s%03d.png" % (PNG_PREFIX, int(off)))
         if blob is None:
             fail("az %03d: capture failed (%s)" % (off, why))
             continue
