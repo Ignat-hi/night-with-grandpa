@@ -151,15 +151,44 @@ namespace GNClothAuthorPrivate
 	}
 
 	/** An empty stage is a failure. A stage that reports nothing is how the settings page
-	 *  shipped with one row, so every stage carries a verdict whether or not it worked. */
-	static void Empty(FGNClothAuthorResult& R, const FString& Stage, const FString& Why)
+	 *  shipped with one row, so every stage carries a verdict whether or not it worked.
+	 *
+	 *  ⛔ `bQuiet` EXISTS BECAUSE THIS FUNCTION IS POINTED AT BAD INPUT ON PURPOSE.
+	 *  `CensusFailsLoudlyOnAMaterial` calls `CensusClothAsset` on a UMaterial and on a path
+	 *  that does not exist, and asserts that the verdict comes back FALSE **and carries a
+	 *  reason**. With the default (log at Error) the reason arrived - and took the enclosing
+	 *  test down with it, because FAutomationTestBase treats any Error logged inside a test
+	 *  as that test's failure. So the caller could not assert "it failed loudly" without also
+	 *  being failed by the loudness. That is the wrong shape: the verdict belongs to the
+	 *  RETURN VALUE and the stage list, and the log channel belongs to whoever is deciding
+	 *  whether to abort. This function's own contract already says so -
+	 *  "the caller must not treat a non-empty OutError as failure... it only fails on the
+	 *  bool" (:705-707) - and the Error log was that contract's one exception, made by
+	 *  accident rather than by decision.
+	 *
+	 *  So: `bQuiet` logs at Warning, which is still in the session log, still greppable, and
+	 *  does not manufacture a failure in an unrelated test. The DEFAULT stays Error, because
+	 *  AuthorClothAsset's own failures are supposed to be unmissable in a log nobody reads. */
+	static void Empty(FGNClothAuthorResult& R, const FString& Stage, const FString& Why,
+	                  bool bQuiet = false)
 	{
 		FGNClothAuthorStage S;
 		S.Stage = Stage;
 		S.bPassed = false;
 		S.Notes = Why;
 		R.Stages.Add(S);
-		Fail(R, FString::Printf(TEXT("stage '%s' produced nothing: %s"), *Stage, *Why));
+		if (bQuiet)
+		{
+			R.bPassed = false;
+			R.Failures += (R.Failures.IsEmpty() ? TEXT("") : TEXT(" | "))
+				+ FString::Printf(TEXT("stage '%s' produced nothing: %s"), *Stage, *Why);
+			UE_LOG(LogGNClothAuthor, Warning,
+				TEXT("[GNCloth] stage '%s' produced nothing: %s"), *Stage, *Why);
+		}
+		else
+		{
+			Fail(R, FString::Printf(TEXT("stage '%s' produced nothing: %s"), *Stage, *Why));
+		}
 	}
 
 	/** The CONST GetClothCollections() overload, ClothAsset.h:90-96.
@@ -718,12 +747,24 @@ FGNClothAuthorResult UGNClothAuthorLibrary::CensusClothAsset(const FString& Asse
 	UObject* Raw = LoadObject<UObject>(nullptr, *AssetPath);
 	if (!Raw)
 	{
-		Empty(R, TEXT("load"), FString::Printf(TEXT("%s did not load"), *AssetPath));
+		// Quiet for the same reason as the cast below: a census pointed at a path that does
+		// not exist is a census being USED, and FGNClothCensusFailsLoudlyOnAMaterial asserts
+		// exactly that (GNClothAssetTests.cpp:553-561). The verdict is in the return value and
+		// in stage 'load'; logging it at Error would fail the caller for asking the question.
+		Empty(R, TEXT("load"), FString::Printf(TEXT("%s did not load"), *AssetPath),
+		      /*bQuiet*/ true);
 		return R;
 	}
 	{
+		// ⛔ THIS NUMBER WAS A LITERAL 0.0f, so every receipt in this project has been
+		// reporting "is_chaos_cloth_asset=0" beside the note "class=ChaosClothAsset" - an
+		// instrument contradicting itself one field away, on the one question the whole
+		// census exists to answer (FGNClothAssetIsNotAMaterialTest). A census that
+		// hardcodes the answer to its own headline claim is AGENTS.md 3 trap 6: "matches
+		// nothing" and "nothing is there" are the same sentence.
 		TMap<FString, float> N;
-		N.Add(TEXT("is_chaos_cloth_asset"), 0.0f);
+		N.Add(TEXT("is_chaos_cloth_asset"),
+		      Cast<UChaosClothAsset>(Raw) != nullptr ? 1.0f : 0.0f);
 		Pass(R, TEXT("load"), N, AssetPath);
 	}
 
@@ -734,12 +775,21 @@ FGNClothAuthorResult UGNClothAuthorLibrary::CensusClothAsset(const FString& Asse
 	UChaosClothAsset* Asset = Cast<UChaosClothAsset>(Raw);
 	if (!Asset)
 	{
-		TMap<FString, float> N;
-		N.Add(TEXT("num_simulation_models"), -1.0f);
-		Pass(R, TEXT("cast"), N,
-		     FString::Printf(TEXT("%s is %s, NOT a UChaosClothAsset. GN_Cloth.uasset is a "
-		                          "UMaterialInterface -- that mistake is already in Content."),
-		                     *Raw->GetClass()->GetName(), *AssetPath));
+		// ⛔ `Pass` HERE WAS A FALSE PASS, and it is why this stage went red for a week
+		// with a message nobody could act on. A cast that did not happen was recorded as
+		// a stage that PASSED, and the early return skipped the
+		// `R.bPassed = R.Failures.IsEmpty()` normalisation at the bottom of this
+		// function - so the caller got bPassed=false with an EMPTY Failures string.
+		// That is the bare-False defect: a verdict with no reason, indistinguishable
+		// from a crash. `Empty()` records the stage as failed AND states why, which is
+		// what FGNClothCensusFailsLoudlyOnAMaterialTest actually asks for at
+		// GNClothAssetTests.cpp:528-533.
+		Empty(R, TEXT("cast"), FString::Printf(
+			TEXT("%s is a %s, NOT a UChaosClothAsset. GN_Cloth.uasset is a UMaterial -- that "
+			     "mistake is already in Content, and a census that passed it could not tell a "
+			     "configured cloth asset from a file whose name merely starts with GN_Cloth."),
+			*Raw->GetClass()->GetName(), *AssetPath),
+			/*bQuiet*/ true);
 		return R;
 	}
 
@@ -1506,16 +1556,49 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 				//     unstamped package would take that branch. This is the number that says
 				//     whether it did.
 				// `UPackage::GetCustomVersions()` DOES NOT EXIST in this build -- that is a C2039, and
-				// `UPackage` inherits no such accessor from UObject either. The recorded container
-				// is `UPackage::GetLinkerCustomVersions()` (Package.h:598), which returns the
-				// container the linker stamped from the file, and is exactly the thing
-				// `FArchive::CustomVer` consults on load.
+				// `UPackage` inherits no such accessor from UObject either.
+				//
+				// ⛔ AND `UPackage::GetLinkerCustomVersions()` IS ALSO THE WRONG CONTAINER,
+				// MEASURED. It read -1 for BOTH GUIDs on a package whose arrays provably
+				// survived this very reload: `ClothAsset.cpp:73` Reset()s the collection
+				// outright when CustomVer < 118, and the numbers below read sim_verts=4586
+				// and weight_maps=3, so CustomVer was >= 118 and that branch did NOT run.
+				//
+				// The reason is Package.h:598. `GetLinkerCustomVersions` returns the
+				// PACKAGE-LEVEL `FAdditionalInfo::LinkerCustomVersion`, which the linker does
+				// not populate from an object's `Ar.UsingCustomVersion` declarations.
+				// `UChaosClothAsset::Serialize` declares its own two GUIDs at
+				// `ClothAsset.cpp:195-196` (and `:71` for the stream one), and THOSE tags are
+				// what `FArchive::CustomVer` reads back. The accessor for that is
+				// `UObjectBaseUtility::GetLinkerCustomVersion(FGuid)`
+				// (`ObjectBaseUtility.cpp:56`): it returns the linker's
+				// `Summary.GetCustomVersionContainer()` when a loader exists - the same
+				// container the archive reads - and falls back to the package-level one when
+				// there is none. So THAT is what this stage reads now, and the package-level
+				// reading is kept beside it so the difference is visible in the receipt
+				// instead of being something the next reader has to rediscover.
+				const int32 SkinVerNum =
+					Reloaded->GetLinkerCustomVersion(FFortniteMainBranchObjectVersion::GUID);
+				const int32 LodVerNum =
+					Reloaded->GetLinkerCustomVersion(FUE5MainStreamObjectVersion::GUID);
 				const FCustomVersionContainer& Versions =
 					Reloaded->GetOutermost()->GetLinkerCustomVersions();
 				const FCustomVersion* const SkinVer =
 					Versions.GetVersion(FFortniteMainBranchObjectVersion::GUID);
 				const FCustomVersion* const LodVer =
 					Versions.GetVersion(FUE5MainStreamObjectVersion::GUID);
+
+				// ⛔ AND THE VERSION IS ONLY A PROXY, so the stage now also measures the
+				// BEHAVIOUR it stands in for. `ClothAsset.cpp:211-232` does exactly one
+				// thing when it fires: it copies the collection and calls
+				// `FClothGeometryTools::BindMeshToRootBone` (:224) - the degenerate bind this
+				// whole author exists to avoid, BoneIndices={0} and BoneWeights={1.0f} for
+				// every vertex (ClothGeometryTools.cpp:839-840). So "did Serialize weld the
+				// cloak to bone 0" is answerable by auditing the RELOADED collection's skin
+				// weights, which is a direct measurement of the outcome rather than an
+				// inference from a number. The audit is the gate; the version corroborates.
+				FGNClothSkinweightAudit ReloadAudit;
+				AuditClothSkinweights(Reloaded->GetRefSkeleton(), ConstColls(Reloaded), ReloadAudit);
 
 				TMap<FString, float> M;
 				M.Add(TEXT("sim_verts"), float(ReloadedSimVerts));
@@ -1525,6 +1608,14 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 				M.Add(TEXT("sim_data_valid"), bReloadedSimValid ? 1.0f : 0.0f);
 				M.Add(TEXT("num_collections"), float(ConstColls(Reloaded).Num()));
 				M.Add(TEXT("num_simulation_models"), float(Reloaded->GetNumClothSimulationModels()));
+				M.Add(TEXT("reloaded_sim_skinned_to_nonzero"), float(ReloadAudit.SimSkinnedToNonZeroBone));
+				M.Add(TEXT("reloaded_sim_degenerate_root"), float(ReloadAudit.SimDegenerateRoot));
+				M.Add(TEXT("reloaded_sim_verts"), float(ReloadAudit.SimVerts));
+				// The ARCHIVE's reading - the container FArchive::CustomVer consults.
+				M.Add(TEXT("archive_skinweights_version"), float(SkinVerNum));
+				M.Add(TEXT("archive_single_lod_schema_version"), float(LodVerNum));
+				// The PACKAGE container's reading, kept so the gap between the two is in the
+				// receipt rather than in the next reader's head.
 				M.Add(TEXT("pkg_skinweights_version"),
 				      SkinVer ? float(SkinVer->Version) : -1.0f);
 				M.Add(TEXT("pkg_single_lod_schema_version"),
@@ -1534,7 +1625,9 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 				M.Add(TEXT("engine_single_lod_schema_version"),
 				      float(int32(FUE5MainStreamObjectVersion::ClothCollectionSingleLodSchema)));
 				Pass(R, TEXT("reload"), M, FString::Printf(
-					TEXT("read back %s from disk, not the in-memory object"), *Pkg));
+					TEXT("read back %s from disk, not the in-memory object; archive_ version "
+						 "pair is UObjectBaseUtility::GetLinkerCustomVersion's, pkg_ pair is "
+						 "the package container's"), *Pkg));
 
 				// THE GATE. `sim_verts == 0` is the exact number the fresh-process census
 				// reported, so it is the exact number asserted here. The skinweight version
@@ -1557,17 +1650,53 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 						     "is not NumSimVertices3D."),
 						ReloadedWeightMaps));
 				}
-				if (SkinVer == nullptr ||
-				    SkinVer->Version < int32(FFortniteMainBranchObjectVersion::ClothAssetSkinweightsValidation))
+				// THE DECISIVE GATE: did the load re-bind the cloak to the skeleton root?
+				// This replaces a version-number gate, and it is strictly stronger: a version
+				// is a proxy for a behaviour, and this IS the behaviour.
+				if (ReloadAudit.SimVerts <= 0)
+				{
+					Fail(R, TEXT("[7.7] the reloaded asset has no simulation mesh at all, so "
+						"every skin-weight assertion below would pass vacuously. Failing loudly "
+						"rather than reporting a clean run on an empty collection."));
+				}
+				else if (ReloadAudit.SimDegenerateRoot > 0)
 				{
 					Fail(R, FString::Printf(
-						TEXT("[7.7] the package records FFortniteMainBranchObjectVersion %d, "
-						     "below ClothAssetSkinweightsValidation (%d), so ClothAsset.cpp:211 "
-						     "will re-run BindMeshToRootBone on every load and weld the cloak "
-						     "to bone 0. A recorded -1 means the GUID is absent, and FArchive::"
-						     "CustomVer returns -1 for an absent GUID."),
-						SkinVer ? int32(SkinVer->Version) : -1,
-						int32(FFortniteMainBranchObjectVersion::ClothAssetSkinweightsValidation)));
+						TEXT("[7.7] %d of the %d reloaded simulation vertices are bound to bone 0 "
+						     "at weight 1.0 - exactly what ClothAsset.cpp:224 (BindMeshToRootBone) "
+						     "writes. Serialize re-bound the cloak on load, so it drapes plausibly "
+						     "and ignores the spine entirely."),
+						ReloadAudit.SimDegenerateRoot, ReloadAudit.SimVerts));
+				}
+				else if (ReloadAudit.SimSkinnedToNonZeroBone < ReloadAudit.SimVerts)
+				{
+					Fail(R, FString::Printf(
+						TEXT("[7.7] only %d of %d reloaded simulation vertices carry a non-zero "
+						     "skin weight. The weights did not survive the package write."),
+						ReloadAudit.SimSkinnedToNonZeroBone, ReloadAudit.SimVerts));
+				}
+				// The version is asserted too, as CORROBORATION and not as the claim: the
+				// audit above is what proves the behaviour, and this is the number that
+				// explains it. A version that disagrees with a PASSING audit is a defect in
+				// this reading rather than in the asset, so it is reported and not failed on -
+				// and saying so here is the point, because the previous version of this gate
+				// failed on the proxy and would have kept failing on a healthy asset.
+				if (SkinVerNum < int32(FFortniteMainBranchObjectVersion::ClothAssetSkinweightsValidation))
+				{
+					// `UE_LOG`, not `AddInfo`: this is a library UFUNCTION, not a test, and
+					// FAutomationTestBase's reporting helpers do not exist here. The line is
+					// still the receipt - it lands in the session log under LogGNClothAuthor,
+					// which is where the "must be resaved" grep reads from.
+					UE_LOG(LogGNClothAuthor, Display,
+						TEXT("[7.7] the ARCHIVE reports FFortniteMainBranchObjectVersion %d "
+							 "(package container: %d), below ClothAssetSkinweightsValidation (%d) "
+							 "- and the reloaded audit found %d degenerate-root vertices out of "
+							 "%d, so ClothAsset.cpp:211 did not fire. Read the audit, not the "
+							 "version: :224 is the only thing that version gates, and the audit "
+							 "measures :224's effect directly."),
+						SkinVerNum, SkinVer ? int32(SkinVer->Version) : -1,
+						int32(FFortniteMainBranchObjectVersion::ClothAssetSkinweightsValidation),
+						ReloadAudit.SimDegenerateRoot, ReloadAudit.SimVerts);
 				}
 			}
 		}

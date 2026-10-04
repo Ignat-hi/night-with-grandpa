@@ -1,0 +1,177 @@
+{
+ "mode": "REAL",
+ "cloth_asset": "/Game/GN_Character/CA_GN_Cloak",
+ "census_before": {
+  "is_passed": true,
+  "failures": ""
+ },
+ "import": {
+  "is_passed": true,
+  "failures": ""
+ },
+ "author": {
+  "is_passed": true,
+  "failures": "",
+  "stages": [
+   {
+    "stage": "mesh",
+    "verdict": "passed=True",
+    "numbers": {
+     "skeleton_bones": 25.0,
+     "mesh_verts_lod0": 372058.0
+    },
+    "notes": "/Game/GN_Character/GN_Grandpa"
+   },
+   {
+    "stage": "collection",
+    "verdict": "passed=True",
+    "numbers": {
+     "gravity_z": -980.6649780273438,
+     "air_damping": 0.03500000014901161,
+     "sub_steps": 4.0
+    },
+    "notes": "refbone=spine_02"
+   },
+   {
+    "stage": "fabric",
+    "verdict": "passed=True",
+    "numbers": {
+     "num_fabrics": 1.0,
+     "stretch_stiffness": 100.0,
+     "damping": 0.10000000149011612
+    },
+    "notes": "engine FDefaultFabric, overridden stiff/damped"
+   },
+   {
+    "stage": "pattern",
+    "verdict": "passed=True",
+    "numbers": {
+     "sim_verts": 4586.0,
+     "sim_faces": 9000.0,
+     "patterns": 1.0
+    },
+    "notes": ""
+   },
+   {
+    "stage": "weightmaps",
+    "verdict": "passed=True",
+    "numbers": {
+     "weight_map_len": 4586.0,
+     "fully_pinned": 128.0
+    },
+    "notes": "Pin=PinWeights MaxDistance=MaxDistance Tear=TearMask"
+   },
+   {
+    "stage": "tethers",
+    "verdict": "passed=True",
+    "numbers": {
+     "tethers": 512.0,
+     "max_num_attachments": 4.0
+    },
+    "notes": "MaxDistance 0 == hard pin; grows to 60.0 cm at the hem"
+   },
+   {
+    "stage": "skinning",
+    "verdict": "passed=True",
+    "numbers": {
+     "sim_verts": 4586.0,
+     "render_verts": 0.0,
+     "max_influences": 8.0,
+     "engine_hard_max_influences": 12.0
+    },
+    "notes": "position-based transfer from /Game/GN_Character/GN_Grandpa.GN_Grandpa, MaxNumInfluences=8. "
+   },
+   {
+    "stage": "skinning_readback",
+    "verdict": "passed=True",
+    "numbers": {
+     "sim_verts": 4586.0,
+     "sim_skinned_to_nonzero": 4586.0,
+     "sim_degenerate_root": 0.0,
+     "sim_empty": 0.0
+    },
+    "notes": "sim_verts=4586 sim_empty=0 sim_degenerate_root=0 sim_out_of_skeleton=0 sim_bad_weight_sum=0 sim_over_8_influences=0 sim_skinned_to_nonzero=4586 render_verts=0 render_empty=0 render_degenerate_root=0 bones=[clavicle_L,clavicle_R,pelvis,shin_L,shin_R,spine_01,spine_02,spine_03,thigh_L,thigh_R,upperarm_L,upperarm_R]"
+   },
+   {
+    "stage": "build",
+    "verdict": "passed=True",
+    "numbers": {
+     "num_simulation_models": 1.0,
+     "error_text_len": 0.0,
+     "build_out_collections": 1.0,
+     "owned_in_collections": 1.0,
+     "sim_verts": 4586.0,
+     "weight_maps": 3.0
+    },
+    "notes": ""
+   },
+   {
+    "stage": "save",
+    "verdict": "passed=True",
+    "numbers": {
+     "saved": 1.0,
+     "file_bytes": 691408.0
+    },
+    "notes": "E:/GNight/Content/GN_Character/CA_GN_Cloak.uasset"
+   },
+   {
+    "stage": "reload",
+    "verdict": "passed=True",
+    "numbers": {
+     "sim_verts": 4586.0,
+     "render_verts": 0.0,
+     "weight_maps": 3.0,
+     "tethers": 4586.0,
+     "sim_data_valid": 1.0,
+     "num_collections": 1.0,
+     "num_simulation_models": 1.0,
+     "reloaded_sim_skinned_to_nonzero": 4586.0,
+     "reloaded_sim_degenerate_root": 0.0,
+     "reloaded_sim_verts": 4586.0,
+     "archive_skinweights_version": 268.0,
+     "archive_single_lod_schema_version": 123.0,
+     "pkg_skinweights_version": -1.0,
+     "pkg_single_lod_schema_version": -1.0,
+     "engine_skinweights_version": 198.0,
+     "engine_single_lod_schema_version": 118.0
+    },
+    "notes": "read back E:/GNight/Content/GN_Character/CA_GN_Cloak.uasset from disk, not the in-memory object; archive_ version pair is UObjectBaseUtility::GetLinkerCustomVersion's, pkg_ pair is the package container's"
+   }
+  ]
+ },
+ "census_after": {
+  "is_passed": true,
+  "failures": "",
+  "stages": [
+   {
+    "stage": "load",
+    "verdict": "passed=True",
+    "numbers": {
+     "is_chaos_cloth_asset": 1.0
+    },
+    "notes": "/Game/GN_Character/CA_GN_Cloak"
+   },
+   {
+    "stage": "cast",
+    "verdict": "passed=True",
+    "numbers": {
+     "num_simulation_models": 1.0,
+     "num_collections": 1.0
+    },
+    "notes": "class=ChaosClothAsset"
+   },
+   {
+    "stage": "collections",
+    "verdict": "passed=True",
+    "numbers": {
+     "sim_verts": 4586.0,
+     "tethers": 4586.0,
+     "weight_maps": 3.0,
+     "sim_data_valid": 1.0,
+     "render_data_valid": 0.0
+    },
+    "notes": "PinWeights,MaxDistance,TearMask"
+   }
+  ]
+ }
+}
