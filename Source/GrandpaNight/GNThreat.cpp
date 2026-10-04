@@ -167,6 +167,67 @@ static void GNNavRequestCauseText(EGNNavRequestCause Cause, const TCHAR*& OutNam
  *  Wander. */
 static constexpr float GNNavProbeExtentCm = 200.0f;
 
+/** VERTICAL bound on how far a projected move destination may travel in Z, and
+ *  separately named so that retuning the horizontal reach above cannot move it.
+ *
+ *  ⛔ THE BUG THIS WAS WRITTEN FOR IS REFUTED BY THE ENGINE SOURCE, and the
+ *  refutation is the reason this constant is split out rather than deleted.
+ *  The claim was that a uniform 200 cm cube let a goal on a deck at z=520 project
+ *  DOWN onto the ground floor under the querier, so the antagonist "arrived"
+ *  500 cm below the player. That cannot happen. Two engine checks stop it, both
+ *  measured on this engine tree:
+ *
+ *    DetourNavMeshQuery.cpp:1291    if (h > localExtents[1])
+ *                                       continue;
+ *    PImplRecastNavMesh.cpp:2013    && -ModifiedExtent.Z <= ClosestPointDelta.Z
+ *                                        && ClosestPointDelta.Z <= ModifiedExtent.Z
+ *
+ *  `findNearestPoly2D` is "2D" in the sense that it SCORES candidates by
+ *  horizontal distance - DetourNavMeshQuery.cpp:1288 `dtVdist2DSqr(referenceLocation,
+ *  closestPtPoly)` - but it FILTERS them by the vertical extent at :1291, where
+ *  `h = dtAbs(center[1] - closestPtPoly[1])` and Recast's Y axis is UE's Z. A
+ *  polygon 520 cm below a goal at z=520 is 520 > 200, so it is skipped before it
+ *  can be scored, `PolyRef` stays 0, and ProjectPointToNavMesh returns false.
+ *  GNProjectMoveDestination already handles that: it returns false and the caller
+ *  issues NO request at all.
+ *
+ *  So the 200 cm Z slab was already doing this job - by ACCIDENT, as the
+ *  numerical coincidence of two independently chosen constants. Three things
+ *  reopen the hole without anyone editing a line of this file:
+ *
+ *    1. RecastNavMesh.h:1287 `GetModifiedQueryExtent` ADDS
+ *       `VerticalDeviationFromGroundCompensation` to Extent.Z. That is a config
+ *       property (RecastNavMesh.h:986) whose stated purpose is "Value added to
+ *       each search height to compensate for error between navmesh polys and
+ *       walkable geometry". It is unset in DefaultEngine.ini, so it is 0.0f and
+ *       the slab is exactly 200 - but setting it is the documented way to
+ *       inflate the slab, and the inflation is invisible from here.
+ *    2. GNNavProbeExtentCm was ONE constant for X, Y and Z, so raising the
+ *       horizontal reach - which GNProjectMoveDestination's own comment records
+ *       as a live, recurring need at 50/74/105/113 cm - would have raised the
+ *       VERTICAL snap in lockstep and opened the cross-deck window on any level
+ *       whose deck pitch is below the new value. L_TowerNight's is 400 cm.
+ *    3. The engine's slab is a safety net, not this project's specification.
+ *
+ *  200 cm is the project's own number and not a round one chosen here:
+ *  GNThreat.h:137-141 states the intent verbatim - "Deliberately tight so a
+ *  projection grabs the floor of the deck he is standing on and not the deck
+ *  above" - and RetreatNavSnapRadius ships at 200.0f, so this is the value the
+ *  codebase already chose for exactly this predicate and has run in the field.
+ *
+ *  ⛔ NOT TIGHTENED TO AgentStepHeight, and the omission is deliberate. The
+ *  configured step height is 45 cm (Config/DefaultEngine.ini:896,
+ *  AgentStepHeight=45.000000) and 45 would be physically tighter, but NO
+ *  measurement in this project bounds VERTICAL projection travel: the
+ *  50/74/105/113 cm figures quoted above are horizontal. Tightening to 45 would
+ *  be inventing a vertical number, which is the failure mode this project has
+ *  been bitten by repeatedly. UNVERIFIED: the vertical erosion of the walkable
+ *  surface on L_ParkNight and L_FactoryNight is unmeasured, so the first PIE
+ *  run after this must still show Wander patrolling (walkable=1) and must still
+ *  show goal_nav_travel in the 50-113 cm band. If it does not, this constant is
+ *  what gets retuned - not the assertion. */
+static constexpr float GNNavProbeVerticalSnapCm = 200.0f;
+
 /** How long an IDENTICAL repeat of the same state may be folded into silence.
  *  2 s keeps a persistent fault visible for the whole night at ~30 lines a
  *  minute instead of 60 identical lines a second, which is the failure mode
@@ -559,6 +620,108 @@ static void GNLogNavRequest(const AActor& Threat, EGNThreatState State,
  *          issue NO request at all -- handing the path following component a
  *          hopeless request is the failure the Retreat branch already
  *          documents (see UpdateMovement). */
+
+/** The nav-probe seams. Three numbers and one bool, all world-free.
+ *
+ *  ⛔ WHY A NAMESPACE AND NOT FRIENDS. The obvious door is an accessor struct in
+ *  Tests/GNTestAccessors.h, which is what UpdateWanderAnimHysteresis and
+ *  ReportNoise use. That file is not this change's to edit, and a friend of
+ *  AGNThreat would need a GNThreat.h edit for a shipping-API door that only a
+ *  test uses. A namespace-scope seam declared in one translation unit and
+ *  forward-declared in the other needs no header at all: same module, same
+ *  change, no public surface widened. That is the whole reason it is shaped this
+ *  way, and the reason it is not a static.
+ *
+ *  NOTHING HERE IS STUBBED. QueryExtent returns the literal vector the shipping
+ *  projection passes to ProjectPointToNavigation, and AcceptsProjection is the
+ *  literal predicate that decides whether the result is used. If either stops
+ *  being what the shipping path uses, this file and
+ *  Tests/GNThreatPerceptionTests.cpp stop describing the same function - which
+ *  is the failure the tests are there to catch. */
+namespace GNThreatNavProbe
+{
+	/** The vertical snap budget, in cm. The one number a cross-floor projection
+	 *  has to beat to be refused. Exposed so the test can assert it against the
+	 *  project's own declared snap (RetreatNavSnapRadius) and against the level's
+	 *  deck pitch, rather than letting it drift into a restated literal. */
+	float VerticalSnapBudgetCm()
+	{
+		return GNNavProbeVerticalSnapCm;
+	}
+
+	/** The exact extent the shipping projection asks the nav system for.
+	 *
+	 *  NOT a cube. That is the whole of the decoupling: X and Y come from the
+	 *  horizontal reach constant and Z comes from the vertical snap budget, so
+	 *  the two can never be retuned as one. */
+	FVector QueryExtent()
+	{
+		return FVector(GNNavProbeExtentCm, GNNavProbeExtentCm, GNNavProbeVerticalSnapCm);
+	}
+
+	/** Whether a projection that returned `Projected` for the goal `Desired` may
+	 *  be used as a move destination.
+	 *
+	 *  HORIZONTAL travel is unbounded ON PURPOSE. It has to be: the walkable
+	 *  surface is eroded by the agent radius (76 cm at 44 radius over a 38 cm
+	 *  cell) and the measured goals sat 50, 74, 105 and 113 cm outside it, all
+	 *  of them on the very floor the querier stands on. A rule that rejected on
+	 *  horizontal travel would reintroduce the exact "Failed for 3 of 4 goals"
+	 *  regression documented at GNProjectMoveDestination.
+	 *
+	 *  VERTICAL travel is the entire content of the rule, because a projection
+	 *  that had to change floors is indistinguishable, to everything downstream,
+	 *  from a projection that succeeded. FindRetreatDestination has applied this
+	 *  same rejection since it shipped - it tests `FVector::Dist(Projected.Location,
+	 *  Desired) <= RetreatNavSnapRadius` and its own comment says why: "A
+	 *  projection that had to travel further than the snap radius landed on a
+	 *  different island - usually the deck above." This is the three hunting
+	 *  states - Wander, Stalk, Charge - finally getting that rule. */
+	bool AcceptsProjection(const FVector& Desired, const FVector& Projected)
+	{
+		return FMath::Abs(Projected.Z - Desired.Z) <= GNNavProbeVerticalSnapCm;
+	}
+}
+
+/** One rate-limited line per stall, saying which of the two refusals it was and
+ *  how far the projection had to travel when it was refused off-floor.
+ *
+ *  ⛔ WHY THIS EXISTS AT ALL, because the bug it reports is SILENT. Before it,
+ *  every refusal in GNProjectMoveDestination returned a bare false and the
+ *  GNLogNavRequest call sat INSIDE the `if` that guards the request - so a
+ *  querier that could not reach the player's floor emitted no line, issued no
+ *  move, and simply stood there while the chase contact test counted the gap up
+ *  to LoseDistanceCm. On L_TowerNight that reads from the outside as
+ *  "CHASE_2 ended LosesHim", which is a gameplay outcome, when the actual cause
+ *  was a refused projection. That confusion is the expensive part of this bug,
+ *  and it is why the fix reports as well as refuses.
+ *
+ *  Reuses GNMoveRequestLogPeriod so it folds on the same terms as the request
+ *  log: the folded count is printed on the next line, so a persistent refusal
+ *  self-reports as a rising number instead of as silence. */
+static void GNNoteNavSnapRefusal(const AActor& Threat, const FVector& Desired,
+	float VerticalTravel, bool bProjectedOffFloor)
+{
+	static float LastLogTime = -1.0f;
+	static uint32 Folded = 0;
+
+	const UWorld* const World = Threat.GetWorld();
+	const float Now = World ? World->GetTimeSeconds() : 0.0f;
+	if (Now - LastLogTime < GNMoveRequestLogPeriod)
+	{
+		++Folded;
+		return;
+	}
+	LastLogTime = Now;
+
+	UE_LOG(LogGNLog, Warning,
+		TEXT("[GNLog] nav snap refused reason=%s desired_z=%.1f travel_z=%.1f "
+			 "snap_cm=%.1f folded=%u"),
+		bProjectedOffFloor ? TEXT("projected-off-floor") : TEXT("no-polygon-in-slab"),
+		Desired.Z, VerticalTravel, GNNavProbeVerticalSnapCm, Folded);
+	Folded = 0;
+}
+
 static bool GNProjectMoveDestination(const AActor& Threat, const FVector& Desired,
 	FVector& OutDestination)
 {
@@ -568,10 +731,31 @@ static bool GNProjectMoveDestination(const AActor& Threat, const FVector& Desire
 		return false;
 	}
 
+	// SPLIT EXTENTS, not a cube, and taken from the seam the test reads so the two
+	// can never describe different functions. The horizontal reach this projection
+	// needs and the vertical snap the tower must not cross are different quantities
+	// with different failure modes; binding them to one constant is what let a
+	// horizontal retune silently become a cross-floor one - see the note on
+	// GNNavProbeVerticalSnapCm, case 2.
 	FNavLocation Projected;
 	if (!NavSys->ProjectPointToNavigation(Desired, Projected,
-		FVector(GNNavProbeExtentCm, GNNavProbeExtentCm, GNNavProbeExtentCm)))
+		GNThreatNavProbe::QueryExtent()))
 	{
+		// The engine refused: no polygon anywhere in the slab. Correct, and worth
+		// one line, because it is indistinguishable at the call site from the case
+		// below and the two have opposite gameplay meanings.
+		GNNoteNavSnapRefusal(Threat, Desired, 0.0f, /*bProjectedOffFloor=*/false);
+		return false;
+	}
+
+	// The engine accepted a projection. Verify it landed on the floor the goal
+	// named. On today's engine this is redundant with the query's own Z filter,
+	// and it stays anyway - see GNNavProbeVerticalSnapCm case 1 for the config
+	// knob that would otherwise make it load-bearing without warning.
+	if (!GNThreatNavProbe::AcceptsProjection(Desired, Projected.Location))
+	{
+		GNNoteNavSnapRefusal(Threat, Desired,
+			Projected.Location.Z - Desired.Z, /*bProjectedOffFloor=*/true);
 		return false;
 	}
 
