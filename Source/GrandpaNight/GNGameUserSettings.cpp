@@ -334,6 +334,10 @@
 #include "Sound/SoundWave.h"
 #include "Sound/SoundWaveProcedural.h"
 #include "StreamlineLibraryDLSSG.h"
+// StreamlineLibraryReflex.h, for UStreamlineLibraryReflex — the ONLY writer of
+// t.Streamline.Reflex.Mode / .Enable. Not optional: see the accessors' block
+// comment in the header for why SetGNCVarInt cannot stand in for it.
+#include "StreamlineLibraryReflex.h"
 
 // ---------------------------------------------------------------------------
 // Audio tier content roots.
@@ -1664,6 +1668,51 @@ namespace
 		}
 	}
 
+	/** EGN_ReflexMode -> the plugin's enum. THE ONLY PLACE THE 0/1/2 vs 0/1/3
+	 *  MISMATCH IS ALLOWED TO LIVE, and it is not a typo on either side.
+	 *
+	 *  EGN_ReflexMode's ordinals are 0/1/2, which are sl::ReflexMode verbatim
+	 *  (sl_reflex.h:32-34) and are also t.Streamline.Reflex.Mode's own range
+	 *  (StreamlineReflex.cpp:76-79). EStreamlineReflexMode's are 0/1/3, because
+	 *  that enum encodes FLAGS rather than modes: the plugin's own static_asserts
+	 *  pin ReflexBoost == EStreamlineReflexMode::Boost at
+	 *  StreamlineLibraryReflex.cpp:43, and SetFlags is what switches on the
+	 *  boost bit and writes sl::eLowLatencyWithBoost — ordinal 2 — into the cvar
+	 *  (StreamlineReflex.cpp:266-268).
+	 *
+	 *  So a raw 3 must never reach the cvar: it is out of range for a 0..2 cvar
+	 *  and would appear to work only because GetFlags() clamps it
+	 *  (StreamlineReflex.cpp:274), i.e. by accident. The library owns the
+	 *  translation and this function owns the mapping into it.
+	 *
+	 *  An out-of-range EGN_ReflexMode (a hand-edited config) resolves to Off,
+	 *  for ToStreamlineMode's reason: Off is the only value that cannot turn a
+	 *  feature ON that nobody asked for. */
+	EStreamlineReflexMode ToStreamlineReflexMode(EGN_ReflexMode Mode)
+	{
+		switch (Mode)
+		{
+		case EGN_ReflexMode::Off:		return EStreamlineReflexMode::Off;
+		case EGN_ReflexMode::On:		return EStreamlineReflexMode::Enabled;
+		case EGN_ReflexMode::Boost:	return EStreamlineReflexMode::Boost;
+		default:						return EStreamlineReflexMode::Off;
+		}
+	}
+
+	/** The inverse, with the same rule for anything undecodable. Note that the
+	 *  Enabled arm is spelled out rather than defaulted, so a future fourth
+	 *  plugin mode is a compile-visible gap here instead of a silent Off. */
+	EGN_ReflexMode FromStreamlineReflexMode(EStreamlineReflexMode Mode)
+	{
+		switch (Mode)
+		{
+		case EStreamlineReflexMode::Enabled:	return EGN_ReflexMode::On;
+		case EStreamlineReflexMode::Boost:		return EGN_ReflexMode::Boost;
+		case EStreamlineReflexMode::Off:		return EGN_ReflexMode::Off;
+		default:								return EGN_ReflexMode::Off;
+		}
+	}
+
 	/** True for the modes that name an exact multiplier. */
 	bool IsGNExplicitFrameGenRequest(EGN_FrameGenMode Mode)
 	{
@@ -1851,6 +1900,194 @@ void UGNGameUserSettings::ApplyFrameGenSettings()
 }
 
 // ---------------------------------------------------------------------------
+// Reflex. Three options, not a boolean, and the reason is the shipped default
+// rather than a preference: DefaultEngine.ini:577-578 already sets
+// t.Streamline.Reflex.Enable=1 and t.Streamline.Reflex.Mode=1, so Reflex is ON
+// in this build before any menu is touched. The control the player needs is
+// therefore Off / On / Boost, and a two-state toggle would hide Boost entirely
+// from a player who can reach it.
+// ---------------------------------------------------------------------------
+
+bool UGNGameUserSettings::IsReflexAvailable() const
+{
+	// The plugin's own query, not the device name — the rule IsFrameGenAvailable
+	// states at :1698-1716. IsReflexSupported() returns false rather than
+	// crashing when Streamline is compiled out
+	// (StreamlineLibraryReflex.cpp:110 comment), so this is safe on every
+	// platform, including a non-Windows-x64 build where WITH_STREAMLINE is 0.
+	//
+	// True on this dev box: the boot log records
+	//   SLisFeatureSupported(kFeatureReflex) -> (0, eOk)
+	//   pluginManager.cpp:1193[loadPlugins] P100 - sl.reflex
+	//   FStreamlineLatencyBase::IsStreamlineReflexSupported lowLatencyAvailable=1
+	// which is also why this row is honest HERE while the FrameGeneration row
+	// above is greyed out: Reflex loaded and DLSS-G did not.
+	//
+	// ⛔ No hardware floor is claimed here, deliberately, for the same reason the
+	// FG block claims none: the runtime query is the only authority.
+	return UStreamlineLibraryReflex::IsReflexSupported();
+}
+
+TArray<EGN_ReflexMode> UGNGameUserSettings::GetSupportedReflexModes() const
+{
+	TArray<EGN_ReflexMode> Result;
+
+	// ⚠ SAME BUILD-DEPENDENT EMPTINESS AS GETSUPPORTEDFRAMEGENMODES, and the same
+	// repair. The plugin's list is assembled by enumerating its own enum and
+	// keeping whatever IsReflexModeSupported accepts
+	// (StreamlineLibraryReflex.cpp:121-137). That query short-circuits to true
+	// for Off before it consults the hardware (:105-108), so on a Reflex-capable
+	// Windows x64 build the list is {Off, On, Boost}. But WITH_STREAMLINE is 0 for
+	// anything that is not Windows x64, and then every non-Off mode fails, so the
+	// floor below is what keeps the row usable rather than empty.
+	for (const EStreamlineReflexMode Mode : UStreamlineLibraryReflex::GetSupportedReflexModes())
+	{
+		// AddUnique, not Add: this array is the source of a UI list, and a
+		// duplicated row is a bug the player sees rather than one we log. Two
+		// plugin modes can also collapse onto one EGN_ReflexMode if NVIDIA ever
+		// grows a fourth, and AddUnique makes that collapse visible as a shorter
+		// list instead of a duplicated dropdown entry.
+		Result.AddUnique(FromStreamlineReflexMode(Mode));
+	}
+
+	// The floor. An empty dropdown with no Off row is a control the player cannot
+	// leave. Same repair, same reason, as GetSupportedFrameGenModes() above.
+	if (!Result.Contains(EGN_ReflexMode::Off))
+	{
+		Result.Insert(EGN_ReflexMode::Off, 0);
+	}
+	return Result;
+}
+
+EGN_ReflexMode UGNGameUserSettings::GetReflexMode() const
+{
+	// The REQUEST. A pure field read, matching GetFrameGenMode().
+	return ReflexMode;
+}
+
+void UGNGameUserSettings::SetReflexMode(EGN_ReflexMode NewMode)
+{
+	// A pure field write, matching SetFrameGenMode() and the five graphics
+	// setters. The apply is ApplyReflexSettings' job, not the setter's, for
+	// SetFrameGenMode's two reasons: a standalone apply would be inconsistent with
+	// its siblings, and it would run outside
+	// GNBeginApplyVerification/GNEndApplyVerification, so any refusal it recorded
+	// would be discarded by the next pass's reset and could never reach the menu.
+	ReflexMode = NewMode;
+}
+
+EGN_ReflexMode UGNGameUserSettings::GetAppliedReflexMode() const
+{
+	// ⛔ LIVE, and deliberately NOT a decode of what we just wrote — which is
+	// what GetAppliedFrameGenMode() is, and why that one cannot differ from the
+	// request. Here it can, and the difference is real:
+	//
+	//   UStreamlineLibraryReflex::GetReflexMode() asks the max-tick-rate handler
+	//   for GetEnabled() and GetFlags() (StreamlineLibraryReflex.cpp:79-98), and
+	//   BOTH of those consult t.Streamline.Reflex.Auto (StreamlineReflex.cpp:223
+	//   and :277). Auto is ECVF_ReadOnly (:63) and defaults to 1, and
+	//   DoActiveStreamlineFeaturesRequireReflex() is IsDLSSGActive() (:203-206).
+	//   So with DLSS Frame Generation live, Mode=0 reads back as ReflexOn and a
+	//   player who chose Off is being run On.
+	//
+	// Reading through the plugin rather than through our own field is what makes
+	// that sayable; see ApplyReflexSettings' mismatch arm.
+	if (!UStreamlineLibraryReflex::IsReflexSupported())
+	{
+		return EGN_ReflexMode::Off;
+	}
+	return FromStreamlineReflexMode(UStreamlineLibraryReflex::GetReflexMode());
+}
+
+void UGNGameUserSettings::ApplyReflexSettings()
+{
+	// Game thread only, for ApplyFrameGenSettings' reason: both call sites — the
+	// settings apply and the tier apply — are on the game thread, and the plugin's
+	// writers reach the cvars through the streaming handler.
+	GNBeginApplyVerification();
+
+	// No Reflex-capable GPU. Nothing to write and nothing to report: Off is the
+	// truth, the row is already greyed by IsReflexAvailable(), and writing
+	// t.Streamline.Reflex.Enable=0 blind would be claiming to control a feature
+	// the plugin has already disabled at the Streamline level.
+	if (!UStreamlineLibraryReflex::IsReflexSupported())
+	{
+		GNEndApplyVerification(*this);
+		return;
+	}
+
+	// Resolve the request against what the hardware will actually accept. Off is
+	// never substituted away and a supported mode is never swapped for a
+	// different one: handing a player who pressed Boost a different mode is a
+	// lie by omission, which is the exact policy ApplyFrameGenSettings states at
+	// :1855-1861 for an explicit multiplier.
+	//
+	// ⛔ AND THIS VALIDATION IS NOT REDUNDANT WITH THE READ-BELOW. It is what
+	// stops a bad request being written at all; the read-back catches a good
+	// request the plugin overrode afterwards. Different failures, two checks.
+	EGN_ReflexMode Desired = ReflexMode;
+	if (!UStreamlineLibraryReflex::IsReflexModeSupported(ToStreamlineReflexMode(Desired)))
+	{
+		Desired = EGN_ReflexMode::Off;
+		// Reported under t.Streamline.Reflex.Mode, the cvar that actually carries
+		// the mode (StreamlineReflex.cpp:73-80) and the one the plugin writes
+		// first. Reflex has no cvar of its own beyond these, so a cvar name is the
+		// only identifier the menu's "requested but not applied" line can be
+		// given — and this one is verified registered.
+		GNNoteUnapplied(TEXT("t.Streamline.Reflex.Mode"));
+		UE_LOG(LogTemp, Warning,
+			TEXT("GN settings: Reflex mode %d is not supported by this GPU; resolved to Off rather than ")
+			TEXT("substituting a different mode. GetUnappliedCVarNames() reports it."),
+			static_cast<int32>(ReflexMode));
+	}
+
+	// The library writes BOTH cvars itself —
+	// t.Streamline.Reflex.Enable (StreamlineReflex.cpp:199) and
+	// t.Streamline.Reflex.Mode (:259/:263/:267) — at ECVF_SetByCommandline, and
+	// it owns the Boost(3) -> cvar(2) translation this file must not reimplement.
+	// SetGNCVarInt cannot be used instead: its ECVF_SetByGameSetting write is
+	// refused by CanChange once the cvars are held at 0x07, which would make the
+	// row work on the first toggle and fail on every one after it.
+	UStreamlineLibraryReflex::SetReflexMode(ToStreamlineReflexMode(Desired));
+
+	// Read the request back through the SAME path the plugin's own tick handler
+	// uses, and report a disagreement.
+	//
+	// ⛔ This arm is NOT a hypothetical guard. t.Streamline.Reflex.Auto is
+	// ECVF_ReadOnly and defaults to 1, so whenever DLSS Frame Generation is
+	// active it forces Reflex On regardless of what was just asked for. On an
+	// RTX 40/50-series build a player who picks Off gets On, and the row would be
+	// lying. Comparing the two is what turns that from a silent lie into the one
+	// report the menu already knows how to render (UI_SPEC.md §6.9, the same
+	// channel ApplyFrameGenSettings uses).
+	//
+	// On THIS box the arm cannot fire: DLSS-G is absent from the plugin's
+	// LoadedFeatures (SLisFeatureSupported(kFeatureDLSS_G) ->
+	// eErrorNoSupportedAdapterFound), so IsDLSSGActive() is false. It is
+	// UNVERIFIED until it runs on DLSS-G hardware — and that is why it is here
+	// rather than deferred, because the run that needs it is the one this dev box
+	// cannot produce.
+	//
+	// ⚠ AND THE INVERSE CASE IS DELIBERATELY NOT REPORTED. GetFlags() clamps the
+	// cvar into 0..2 before decoding it (StreamlineReflex.cpp:274), so if the
+	// cvar were somehow out of range the read-back would report the clamped
+	// value as differing from the request. That is a real difference and the
+	// player should hear about it, so it takes this same arm rather than a
+	// second one.
+	const EGN_ReflexMode Applied = GetAppliedReflexMode();
+	if (Applied != Desired)
+	{
+		GNNoteUnapplied(TEXT("t.Streamline.Reflex.Mode"));
+		UE_LOG(LogTemp, Warning,
+			TEXT("GN settings: Reflex mode %d was requested but %d is in force. ")
+			TEXT("t.Streamline.Reflex.Auto is ECVF_ReadOnly and forces Reflex on while DLSS-G is active."),
+			static_cast<int32>(Desired), static_cast<int32>(Applied));
+	}
+
+	GNEndApplyVerification(*this);
+}
+
+// ---------------------------------------------------------------------------
 
 void UGNGameUserSettings::ApplyNonResolutionSettings()
 {
@@ -1860,6 +2097,15 @@ void UGNGameUserSettings::ApplyNonResolutionSettings()
 	// cannot live inside ApplyGraphicsSettings' cvar map. It goes here so a
 	// normal settings apply carries it.
 	ApplyFrameGenSettings();
+
+	// Reflex rides the same path, for the same reason: the mode is applied
+	// through the plugin library rather than a raw cvar, so it cannot live inside
+	// ApplyGraphicsSettings' cvar map either. Without this a player who chose
+	// Boost once would find it gone on the next launch, because the value would
+	// sit in the config as a number nothing reads — and unlike FG, Reflex is ON by
+	// default in this project's ini, so "nothing applies it" is not a neutral
+	// state: it leaves the cvar wherever the ini left it.
+	ApplyReflexSettings();
 
 	// Audio loudness rides the same apply path, so a player who set it once gets
 	// it back on every launch and on every settings Apply — without this the
@@ -1909,6 +2155,14 @@ void UGNGameUserSettings::SetToDefaults()
 	// value must be the enum's own default (Dynamic), not a literal that can
 	// drift from the UPROPERTY initialiser in the header.
 	FrameGenMode = EGN_FrameGenMode::Dynamic;
+	// Reflex carries the SAME obligation, for the same reason: every Config
+	// property this class owns is re-asserted here, so a property added without
+	// a matching line silently survives "Restore Defaults". The value is the
+	// UPROPERTY initialiser's (On), not a literal that can drift from it — and On
+	// rather than Off because Config/DefaultEngine.ini:577-578 already ships
+	// Reflex enabled at Mode=1, so restoring to Off would be a default the
+	// project does not otherwise have.
+	ReflexMode = EGN_ReflexMode::On;
 	QualityTier = EGN_QualityTier::Reference;
 	bAutoApplyHDROutput = true;
 	// ⚠ THE THREE NEW HDR PROPERTIES BELOW ARE THE SAME "Restore Defaults left it
