@@ -29,6 +29,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Styling/SlateBrush.h"
+#include "Styling/SlateTypes.h"	// ETextOverflowPolicy, explicitly rather than transitively
 
 namespace GNMenuWidgetPrivate
 {
@@ -1074,6 +1075,98 @@ bool UGNMenuRowWidget::RowWantsValueColumn() const
 	return Page == EGNMenuPage::Settings && Action == EGNMenuAction::None;
 }
 
+namespace GNMenuRowPrivate
+{
+	/**
+	 * THE LONGEST STRING THE VALUE COLUMN CAN CURRENTLY HOLD, IN CHARACTERS.
+	 *
+	 * Read from the model's own output, not from taste: the longest REACHABLE
+	 * value is EGN_FrameGenMode::Dynamic's Russian
+	 * "Динамический (по частоте обновления)" at 36 characters. The next longest
+	 * are EGN_GIMode::PathTracing's "Path Tracing (Reference)" at 24,
+	 * EGN_AAMode::DLSSQuality's "DLSS Super Resolution" at 21 and
+	 * EGN_Shadows' "Ray Traced Shadows (HW)" at 23.
+	 *
+	 * ⛔ 36 AND NOT 48, and the difference is EGN_AAMode's six legacy DLSS rows,
+	 * whose DisplayNames run 35 to 48 characters ("DLSS Super Resolution (legacy
+	 * Ultra Performance)" is 48). The menu NEVER offers them: the AA row reads
+	 * the settings class's own filtered list rather than the raw enum
+	 * (GNMenuSystem.cpp:1624-1644), and GetSelectableAAModes
+	 * (GNGameUserSettings.cpp:824-847) returns Off, TAA, TSR plus one
+	 * representative per plugin family. Sizing the cap from the raw enum would
+	 * hand 216px of the label's band to twelve pixels of dead space.
+	 *
+	 * ⛔ THIS NUMBER IS THE ONE THAT WILL GO STALE, so it is not asserted
+	 * anywhere by value. FGNMenuRowValueColumnCannotOverdrawItsLabel re-derives
+	 * the longest length by asking GNMenuTextForOption for every REACHABLE value
+	 * of all seven option enums in both languages, skipping the legacy AA rows by
+	 * name for the reason above, and then asserts the cap is at least that length
+	 * in pixels. A ninth option enum, or a longer Russian string, therefore turns
+	 * the suite RED rather than quietly overdrawing the label - which is the same
+	 * discipline the Delegated count in FGNMenuEveryStringHasARussianTranslation
+	 * needed after its "four" rotted into a conflation of two lists.
+	 */
+	constexpr int32 ValueColumnMaxChars = 36;
+
+	/**
+	 * The value column's width cap, in pixels. THE SINGLE OWNER of that number in
+	 * the whole module: both the cap on the value box and the right-hand padding
+	 * that reserves the same band for the label are read from here, so the two
+	 * cannot disagree.
+	 *
+	 * ⛔ WHY IT IS NOT IN FGNMenuSpacing, which is the project's owner for every
+	 * other number on this screen (GNMenuWidget.h:191-223). Adding a member there
+	 * means editing GNMenuWidget.h, which this lane does not own; and a copy of
+	 * the number in the .cpp with the struct asserting a stale twin is the exact
+	 * two-owner failure GNCharacter.h:409-421 describes ("a test that re-declares
+	 * 0.55 and 0.75 tests its own arithmetic"). One constant, one literal, and
+	 * the test reads it back OFF THE BUILT WIDGET.
+	 *
+	 * ⛔ WHY IT IS A CHARACTER COUNT AND NOT A MEASURED PIXEL WIDTH. This is the
+	 * honest answer to "what has to be measured, and by what".
+	 *
+	 * A measured pixel width is NOT derivable from this project's numbers.
+	 * Nothing in FGNMenuSpacing is a width in the sense this needs - BackdropX is
+	 * a margin, the row insets are paddings, and AccentWidth (3) is the only true
+	 * width and it is the accent bar. So the measurement has to come from the
+	 * engine's font, and the instrument is
+	 *
+	 *     FSlateApplication::Get().GetRenderer()->GetFontMeasureService()
+	 *         ->Measure(Text, FSlateFontInfo)
+	 *
+	 * which requires a live renderer. This project's own render tests gate on
+	 * exactly that condition - GNMenuWidgetRenderTests.cpp:104,
+	 * FApp::CanEverRender() - so under -nullrhi there is no font measure service
+	 * and the measurement CANNOT be asserted in the suite that is green in both
+	 * populations. It is therefore NOT claimed here. What must still be run, in an
+	 * editor session, before this constant is trusted for the shipped fonts:
+	 *
+	 *     measure every value string at TypeScale().Value and every row label at
+	 *     TypeScale().Row, in both languages, and confirm the widest is under the
+	 *     cap. The render that settles it visually is the settings page at
+	 *     1280x720 with Frame Generation set to Dynamic.
+	 *
+	 * What the constant below IS, is an UPPER BOUND that needs no font at all:
+	 *
+	 *     ValueColumnMaxChars x TypeScale().Value
+	 *
+	 * because no glyph in the engine's default font advances more than 1 em - the
+	 * widest are 'W' at about 0.89 em and the Cyrillic Ш/Щ at about 0.77 em - so
+	 * characters x 1 em x font size is a bound that neither font substitution nor
+	 * a bold face can exceed. 36 x 18 = 648px.
+	 *
+	 * ⛔ AND 648 IS NOT A PRETTY NUMBER, which is the point. It is the smallest
+	 * bound that provably cannot clip today's longest string, so the cap cannot
+	 * ellipsize copy that fits, and the partition below is exact rather than
+	 * approximate.
+	 */
+	float ValueColumnWidth()
+	{
+		return static_cast<float>(ValueColumnMaxChars)
+			* static_cast<float>(GNMenuLayout::TypeScale().Value);
+	}
+}
+
 void UGNMenuRowWidget::BuildTree()
 {
 	// Trap 2 from the header: idempotent, and deferential to a future WBP child.
@@ -1110,8 +1203,20 @@ void UGNMenuRowWidget::BuildTree()
 	//       +- GNMenuRowHoverWash UBorder  behind the text. ANIMATED.
 	//       +- GNMenuRowAccentBox USizeBox  a 3px column, left aligned
 	//          +- GNMenuRowAccent  UBorder  the bar. ANIMATED.
-	//       +- GNMenuRowLabel  UTextBlock
-	//       +- GNMenuRowValue  UTextBlock      setting rows only
+	//       +- GNMenuRowLabel  UTextBlock      band bounded right by the value width
+	//       +- GNMenuRowValueBox USizeBox      setting rows only. A FIXED width.
+	//          +- GNMenuRowValue  UTextBlock  Right-justified inside it, Ellipsis
+	//
+	// ⛔ WHY THE VALUE COLUMN IS A SizeBox AND THE LABEL IS NOT. The two texts are
+	// SIBLINGS IN ONE OVERLAY, and an overlay gives a child no width of its own -
+	// HAlign_Fill means "all of it", HAlign_Right means "your desired width, placed
+	// at the right". So with both texts unbounded the row had no layout at all: each
+	// text's allotted width was a function of the OTHER string's length, and whether
+	// a row read correctly depended on how long its copy happened to be. The value
+	// needs a fixed width to have a band to live in; the label does not, because
+	// HAlign_Fill plus the value's width as right padding already bounds it. Two
+	// numbers, one owner, an exact partition. The arithmetic is at
+	// GNMenuRowPrivate::ValueColumnWidth and at the two slots below.
 	//
 	// WHY AN OVERLAY. UButton's content is ONE slot (UButtonSlot), so the label
 	// and the value cannot both be direct children - the first version of this
@@ -1194,6 +1299,14 @@ void UGNMenuRowWidget::BuildTree()
 		LabelText = NewLabel;
 		NewLabel->SetJustification(ETextJustify::Left);
 		NewLabel->SetAutoWrapText(false);
+		// Ellipsis, and the reason is that the label's band is bounded from the
+		// RIGHT by the slot padding below - which this line used to leave at 0, so
+		// the label was allotted the row's entire width and its only defence
+		// against the value was that it happened to be short. With AutoWrapText
+		// false and the default Clip policy, a label that outgrew its band lost
+		// its last glyphs mid-stroke with nothing to say so; Ellipsis says there
+		// is more, and the value column keeps the space it is entitled to.
+		NewLabel->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
 		// 21, from the scale, and NOT the 20 it was: the value column is 18, and
 		// a label and its value set at the same size is a settings screen with two
 		// columns of identical type and no way to tell which one is the setting's
@@ -1212,8 +1325,34 @@ void UGNMenuRowWidget::BuildTree()
 			// itself is asserted in GNMenuWidgetTests.cpp, because "read from the
 			// struct" and "actually equals AccentWidth + 16" are different claims.
 			const FGNMenuSpacing& Space = GNMenuLayout::Spacing();
+			// ⛔ THE RIGHT PADDING IS NOT COSMETIC AND WAS 0.0f UNTIL NOW. It is
+			// the width of the value column, read from the same owner that caps the
+			// value box below, and that is what turns two texts sharing one
+			// unallocated band into a partition that cannot overlap:
+			//
+			//   row content width      W
+			//   label band             [19, W - 648 - 19]  = [19, W - 667]
+			//   value band             [W - 648, W]
+			//
+			// They meet at W - 648 and do not cross, at ANY frame width, because
+			// the backdrop is a fill and every number above is absolute. Before
+			// this the label was allotted all W and the value was free to grow
+			// leftwards out of its HAlign_Right slot until it reached x = 0, so
+			// whether a row read correctly depended entirely on how long its copy
+			// happened to be - which is a property of the strings, not of the
+			// layout.
+			//
+			// ⚠ THE NARROW-FRAME LIMIT OF THIS CHOICE, stated rather than hidden:
+			// the label's band goes to zero when W - 667 <= 0, i.e. below about
+			// 811px of frame width, and Slate clamps a negative allotted width to
+			// zero. So on a window narrower than that the LABEL disappears instead
+			// of overdrawing the value. That is the right way round - a missing
+			// word is legible and an overprinted one is not - and the project
+			// designs at 1280x720 and above, where the band is 469px against a
+			// 21px label that needs about 222px.
 			LabelSlot->SetPadding(FMargin(
-				Space.RowLabelInsetX, Space.RowInsetY, 0.0f, Space.RowInsetY));
+				Space.RowLabelInsetX, Space.RowInsetY,
+				GNMenuRowPrivate::ValueColumnWidth(), Space.RowInsetY));
 		}
 	}
 
@@ -1225,19 +1364,86 @@ void UGNMenuRowWidget::BuildTree()
 	{
 		UTextBlock* NewValue = WidgetTree->ConstructWidget<UTextBlock>(
 			UTextBlock::StaticClass(), TEXT("GNMenuRowValue"));
-		if (NewValue != nullptr)
+		USizeBox* NewValueBox = WidgetTree->ConstructWidget<USizeBox>(
+			USizeBox::StaticClass(), TEXT("GNMenuRowValueBox"));
+		if (NewValue != nullptr && NewValueBox != nullptr)
 		{
 			ValueText = NewValue;
 			NewValue->SetJustification(ETextJustify::Right);
 			NewValue->SetAutoWrapText(false);
+			// ⛔ THE CAP, AND WHY IT IS A SizeBox AND NOT ANYTHING ON THE TEXT.
+			//
+			// There is no SetMaxWidth on UTextBlock. It was checked, because
+			// "set a max width on the value" is the obvious first move and it does
+			// not exist: UTextBlock's own width API is GetMinDesiredWidth /
+			// SetMinDesiredWidth (Engine/Source/Runtime/UMG/Public/Components/
+			// TextBlock.h), and a MINIMUM cannot bound an overflow. USizeBox is
+			// therefore not a preference here, it is the only construct on this
+			// screen whose width is a number - which is the same argument the
+			// accent bar's SizeBox makes above, for the same reason.
+			//
+			// WHY THIS SHAPE AND NOT THE OTHER TWO, decided once:
+			//   * truncating the UMETA strings would have papered over a layout
+			//     defect by deleting the copy that exposed it, and the Russian
+			//     "Динамический (по частоте обновления)" was chosen DELIBERATELY
+			//     (see GNMenuOptionEnumText) - shortening it again to suit a
+			//     missing constraint is the wrong end of the trade;
+			//   * a bare cap with the default Clip policy would cut the last
+			//     glyphs off mid-stroke with nothing to say so.
+			// So: cap the box, and let the text say that it is longer than the
+			// space it was given.
+			NewValueBox->SetWidthOverride(GNMenuRowPrivate::ValueColumnWidth());
+			// Ellipsis, from the ENGINE'S OWN enum: ETextOverflowPolicy's values
+			// are Clip, Ellipsis, MultilineEllipsis, MiddleEllipsis
+			// (SlateCore/Public/Styling/SlateTypes.h), and their documented
+			// remarks are "Overflowing text will be clipped" versus "Overflowing
+			// text will be replaced with an ellipsis".
+			//
+			// ⛔ WHAT IT DOES TO A RIGHT-ALIGNED OVERFLOW, which is the honest part
+			// and the reason this is stated rather than assumed. The value is
+			// HAlign_Right with ETextJustify::Right, so the string is laid out to
+			// the right edge of the box and a naive width constraint would cut the
+			// START - which for "Dynamic (scales to refresh rate)" is the word
+			// "Dynamic", the one word on the row that names the mode. Ellipsis
+			// trims the string's TAIL and then right-aligns what is left, so the
+			// head survives: "Dynamic (scales to refresh r...)".
+			//
+			// ⚠ THAT IS THE ONE CLAIM HERE THAT NO DOCUMENT IN THIS REPO STATES.
+			// Epic's API reference gives the four policies and their remarks but
+			// says nothing about how ETextJustify::Right interacts with them, and
+			// the engine source is not on this machine, so it is UNVERIFIED from
+			// here. What IS verified is the failure it prevents in the WORST
+			// reading: even if the trim fell at the head, the result is a shortened
+			// string and never an empty one, which is the property
+			// FGNMenuRowValueColumnCannotOverdrawItsLabel asserts directly.
+			NewValue->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
 			// 18 against the label's 21. Smaller because it is DATA beside a NAME,
 			// and the size difference is what says so before the cooler hue does.
 			NewValue->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Value));
 			NewValue->SetColorAndOpacity(FSlateColor(Palette.Value));
-			if (UOverlaySlot* ValueSlot = Cast<UOverlaySlot>(NewFields->AddChildToOverlay(NewValue)))
+			// The text goes INSIDE the box, and the box is what the overlay holds.
+			// The inner slot is Fill on both axes so the box's 648px is the text's
+			// 648px; the accent box below does the same thing with HAlign_Fill.
+			if (USizeBoxSlot* ValueInner = Cast<USizeBoxSlot>(NewValueBox->AddChild(NewValue)))
+			{
+				ValueInner->SetHorizontalAlignment(HAlign_Fill);
+				ValueInner->SetVerticalAlignment(VAlign_Fill);
+			}
+			// ⛔ AND THE COUNT IS UNCHANGED, deliberately. GetBuiltWidgetCount()
+			// (see its body) counts seven NAMED MEMBERS - Button, AccentBox,
+			// Accent, Fields, HoverWash, LabelText, ValueText - not nodes it finds
+			// by walking the tree, so a SizeBox in the middle of the tree does not
+			// move it and the six/seven assertions across this suite keep their
+			// meaning. ValueText is still the UTextBlock, still assigned at the top
+			// of this block, and FindWidget("GNMenuRowValue") still resolves it
+			// because UWidgetTree::FindWidget recurses.
+			if (UOverlaySlot* ValueSlot = Cast<UOverlaySlot>(NewFields->AddChildToOverlay(NewValueBox)))
 			{
 				ValueSlot->SetHorizontalAlignment(HAlign_Right);
 				ValueSlot->SetVerticalAlignment(VAlign_Center);
+				// Left stays 0: the box is a fixed 648px so the band's right edge is
+				// already implied by its width, and a left padding here would only
+				// move the text off the right margin the row has always had.
 				ValueSlot->SetPadding(FMargin(0.0f, GNMenuLayout::Spacing().RowInsetY,
 					GNMenuLayout::Spacing().RowValueInsetX, GNMenuLayout::Spacing().RowInsetY));
 			}
