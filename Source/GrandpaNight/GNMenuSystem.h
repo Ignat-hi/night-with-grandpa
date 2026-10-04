@@ -219,7 +219,13 @@ enum class EGNSettingKind : uint8
 	/** EGN_FrameGenMode, already filtered by the plugin's own support query. */
 	FrameGeneration		UMETA(DisplayName = "DLSS Frame Generation"),
 	/** HDR swapchain output on/off. */
-	HDROutput			UMETA(DisplayName = "HDR Output")
+	HDROutput			UMETA(DisplayName = "HDR Output"),
+	/** EGN_ReflexMode - THREE options, not a boolean. Appended LAST so it is
+	 *  ordinal 14: the block comment above forbids inserting mid-enum, because
+	 *  these ordinals are written into configs already on player disks.
+	 *  "NVIDIA Reflex" is the product's own name, which is why this is not
+	 *  "Reflex" alone, and why the row is deliberately left untranslated. */
+	Reflex				UMETA(DisplayName = "NVIDIA Reflex")
 };
 
 /** Continuous settings. Split from EGNSettingKind because a slider cannot be
@@ -234,6 +240,38 @@ enum class EGNScalarKind : uint8
 	 *  luminance, not a replacement for it (GNGameUserSettings.h:954-958). */
 	HDRUILevel			UMETA(DisplayName = "HDR UI Level")
 };
+
+// ⛔ EGN_ReflexMode USED TO BE DECLARED HERE, immediately above this line, and
+// that could not compile. Recorded rather than deleted silently, because the
+// reasoning that put it here was sound in one direction and unexamined in the
+// other.
+//
+// The argument for declaring it here was: "FGNSettingsRow::OptionValues holds
+// it, this header owns FGNSettingsRow, and GNGameUserSettings.h does NOT include
+// this header, so an enum declared over there cannot be used by the menu layer
+// without a new include." All true. But the same fact cuts the other way, and
+// that is what was missed: THIS HEADER ALREADY INCLUDES GNGameUserSettings.h
+// (:107), so the menu layer sees an enum declared over there perfectly well,
+// with no new include on this side. Meanwhile UGNGameUserSettings needs the
+// enum BACK, for the UPROPERTY(Config) that persists the player's choice, and
+// it cannot have it - it cannot include this header, because that would make
+// the two mutually dependent. UHT refuses the pair outright:
+//
+//   GNMenuSystem.h(1): Error: Circular dependency detected:
+//   GNMenuSystem.h(1): Error: includes/requires '...\GNGameUserSettings.h'
+//   GNGameUserSettings.h(1): Error: includes/requires '...\GNMenuSystem.h'
+//
+// UHT resolves a property's enum type to the header that declares it, so merely
+// NAMING the type in a UPROPERTY creates that "requires" edge - an include in
+// the .cpp is not enough, which was the original mistaken remedy.
+//
+// So EGN_ReflexMode now lives in GNGameUserSettings.h beside its six siblings
+// (EGN_GIMode, EGN_Reflections, EGN_Shadows, EGN_QualityTier, EGN_AAMode,
+// EGN_FrameGenMode), where it is declared ONCE, where UHT can see it without a
+// cycle, and where this header's :107 include already delivers it. Nothing
+// here needed to change to keep reading it: OptionEnumFor() and the settings
+// layer both reach it through that existing include. GNMenuWidget.cpp and
+// GNMenuWidgetTests.cpp are unaffected and were not modified.
 
 /** One discrete row, resolved: the options, which one is stored, and whether
  *  the row can be used at all. */
