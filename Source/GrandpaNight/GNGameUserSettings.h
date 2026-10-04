@@ -256,6 +256,48 @@ enum class EGN_FrameGenMode : uint8
 };
 
 /**
+ * NVIDIA Reflex mode, as the PLAYER chooses it. THREE options, not a boolean -
+ * and the reason is the shipped default, not a preference: this project already
+ * ships t.Streamline.Reflex.Enable=1 / Mode=1 (Config\DefaultEngine.ini:577-578),
+ * so the honest control is Off / On / Boost and a two-state toggle would hide
+ * Boost from a player who can reach it.
+ *
+ * Ordinals 0/1/2, which are sl::ReflexMode verbatim (StreamlineCore/.../ThirdParty/
+ * Streamline/include/sl_reflex.h:32-34) and are ALSO the cvar's own range
+ * (t.Streamline.Reflex.Mode help text, StreamlineReflex.cpp:76-79).
+ *
+ * ⛔ DELIBERATELY NOT NVIDIA's EStreamlineReflexMode. That enum's Boost is 3,
+ * not 2 (StreamlineLibraryReflex.h:36), because it is the FLAG bitmask rather
+ * than the mode ordinal - the plugin's own static_asserts say so at
+ * StreamlineLibraryReflex.cpp:41-43. Reusing it would put a 3 into a player's
+ * GameUserSettings.ini as an option value, where it means something the cvar
+ * does not. UGNGameUserSettings::ApplyReflexSettings owns the translation, the
+ * same way ToStreamlineMode() owns it for frame generation.
+ *
+ * ⛔ IT WAS BRIEFLY DECLARED IN GNMenuSystem.h, next to FGNSettingsRow, and that
+ * CANNOT COMPILE. The menu layer reaches this enum through GNMenuSystem.h's own
+ * existing include of this header (:107), so declaring it here costs that side
+ * nothing - but UGNGameUserSettings needs the enum back for the UPROPERTY(Config)
+ * that persists the player's choice, and it cannot include GNMenuSystem.h
+ * without making the two mutually dependent. UHT resolves a property's enum type
+ * to the header that declares it, so merely NAMING the type creates the edge and
+ * UHT refuses the pair ("Circular dependency detected"). Hence the six siblings
+ * above, and hence this one beside them. Declared ONCE - a second UENUM of this
+ * name would be a UHT error, not a merge conflict. See the block comment left at
+ * the old location in GNMenuSystem.h.
+ */
+UENUM(BlueprintType)
+enum class EGN_ReflexMode : uint8
+{
+	Off		UMETA(DisplayName = "Off"),
+	/** t.Streamline.Reflex.Mode = 1. This project's shipped default. */
+	On		UMETA(DisplayName = "On"),
+	/** t.Streamline.Reflex.Mode = 2. A frame-pacing crutch; costs power, and
+	 *  can add latency on an already-healthy frame time. */
+	Boost	UMETA(DisplayName = "Boost")
+};
+
+/**
  * Audio source codec tier.
  *
  * ⛔ THIS IS AN IMPORT-TIME PROPERTY. A CODEC CANNOT BE SWITCHED AT RUNTIME,
@@ -653,6 +695,122 @@ public:
 	 */
 	UFUNCTION(BlueprintPure, Category = "Graphics|NVIDIA")
 	EGN_FrameGenMode GetAppliedFrameGenMode() const;
+
+	// --- NVIDIA Reflex ----------------------------------------------------
+	// Reflex is the third Streamline surface this class owns, and it is here for
+	// the same reason DLSS-FG is: there is no cvar whose value IS the mode.
+	// UStreamlineLibraryReflex::SetReflexMode is the only writer, it translates
+	// the Boost ordinal (3, StreamlineLibraryReflex.h:36) into the cvar's own
+	// range (0..2, StreamlineReflex.cpp:76-79), and it writes at
+	// ECVF_SetByCommandline (StreamlineReflex.cpp:199, :259, :263, :267).
+	//
+	// ⛔ SetGNCVarInt IS THE WRONG TOOL HERE, and it fails in a way that looks
+	// like a flaky control rather than a refused write. It sets at
+	// ECVF_SetByGameSetting (0x03); once the library has held these cvars at
+	// 0x07, CanChange refuses every 0x03 write. So a raw-cvar implementation
+	// works on the FIRST toggle and silently fails on every one after it, while
+	// SetFrameGenMode-style callers keep reporting success.
+	//
+	// ⚠ LOAD ORDER, same caveat as the FG block above: StreamlineReflexBlueprint
+	// is LoadingPhase PostEngineInit, so IsReflexAvailable() is only meaningful
+	// after engine init, and ApplyReflexSettings() must be reached from the
+	// normal settings apply. IsReflexSupported() returns false rather than
+	// crashing when WITH_STREAMLINE is 0 (StreamlineLibraryReflex.cpp:110), so
+	// every entry point below is safe on any platform.
+	//
+	// ⛔ EGN_ReflexMode IS DECLARED IN THIS HEADER, which breaks the pattern the
+	// Reflex lane originally chose (it was placed in GNMenuSystem.h so the menu
+	// layer could see it). It is here because UGNGameUserSettings needs it for
+	// the UPROPERTY below, and it cannot include GNMenuSystem.h: that header
+	// includes THIS one at :107, and UHT refuses the pair outright. The menu side
+	// loses nothing, because GNMenuSystem.h already includes this header. The
+	// block comment at the old location in GNMenuSystem.h records the reasoning.
+
+	/** True when the current GPU can run Reflex at all, asked of the plugin
+	 *  (IsStreamlineFeatureSupported behind IsReflexSupported) rather than
+	 *  inferred from a device name — the rule IsFrameGenAvailable() states.
+	 *  Grey the row on false. True on this dev box: the boot log records
+	 *  SLisFeatureSupported(kFeatureReflex) -> (0, eOk) and
+	 *  FStreamlineLatencyBase::IsStreamlineReflexSupported lowLatencyAvailable=1.
+	 *
+	 *  ⛔ This deliberately states NO hardware floor, for the same reason the FG
+	 *  block does: the runtime query is the only authority, and a comment that
+	 *  named a chipset would be an unsourced claim. */
+	UFUNCTION(BlueprintPure, Category = "Graphics|NVIDIA")
+	bool IsReflexAvailable() const;
+
+	/** The modes the current GPU actually reports, for populating a dropdown.
+	 *  Never hand the player a mode the hardware will refuse.
+	 *
+	 *  Guaranteed to contain EGN_ReflexMode::Off and to be non-empty, because the
+	 *  plugin's own list is empty on a build where Streamline is compiled out
+	 *  (WITH_STREAMLINE=0). An empty dropdown with no Off row is a control the
+	 *  player cannot leave, so the floor is enforced here — the same repair, for
+	 *  the same reason, that GetSupportedFrameGenModes() applies.
+	 *
+	 *  On this box it is {Off, On, Boost}: IsReflexModeSupported returns true
+	 *  unconditionally for anything that is not Off once the feature query
+	 *  passes (StreamlineLibraryReflex.cpp:105-115, whose own comment reads
+	 *  "TODO, right now Enabled and Boost"). ⛔ That is the plugin's COARSE gate,
+	 *  not proof that Boost engages at runtime — NVIDIA does not distinguish the
+	 *  two. Whether Boost visibly lowers latency here is UNVERIFIED.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Graphics|NVIDIA")
+	TArray<EGN_ReflexMode> GetSupportedReflexModes() const;
+
+	/** The REQUESTED mode: what the player picked, which is what the row shows.
+	 *  Not what is in force — that is GetAppliedReflexMode(), and on DLSS-G
+	 *  hardware the two genuinely differ. */
+	UFUNCTION(BlueprintPure, Category = "Graphics|NVIDIA")
+	EGN_ReflexMode GetReflexMode() const;
+
+	/** Stores the requested mode. Like every other Set* on this class it is a
+	 *  pure field write — it does NOT apply. Reflex is carried by the normal
+	 *  settings apply, exactly like FG, GI, shadows and AA, so a menu that
+	 *  changes Reflex and then calls ApplyGraphicsSettings() sees one consistent
+	 *  apply instead of a half-applied one. */
+	UFUNCTION(BlueprintCallable, Category = "Graphics|NVIDIA")
+	void SetReflexMode(EGN_ReflexMode NewMode);
+
+	/** The mode IN FORCE, read live through the plugin rather than cached.
+	 *
+	 *  ⚠ WHAT MAKES THIS DIFFERENT FROM GetAppliedFrameGenMode(), which cannot
+	 *  differ from the request by construction: the plugin's own read path is
+	 *  NOT a decode of what we just wrote. GetReflexMode() asks the max-tick-rate
+	 *  handler for GetEnabled()/GetFlags() (StreamlineLibraryReflex.cpp:79-98),
+	 *  and BOTH of those consult t.Streamline.Reflex.Auto
+	 *  (StreamlineReflex.cpp:223 and :277) — a cvar that is ECVF_ReadOnly
+	 *  (:63) and defaults to 1. Whenever DLSS Frame Generation is active that
+	 *  Auto path forces Reflex On regardless of what was asked for. So on a
+	 *  40/50-series card a player who picks Off gets On, and a row that showed
+	 *  the requested value would be lying. Reading the same path the plugin's own
+	 *  tick handler reads is what makes the difference visible instead.
+	 *
+	 *  On THIS dev box the difference is unreachable: DLSS-G is absent from the
+	 *  plugin's LoadedFeatures (SLisFeatureSupported(kFeatureDLSS_G) ->
+	 *  eErrorNoSupportedAdapterFound), so IsDLSSGActive() is false and both cvars
+	 *  are read honestly. Config/DefaultEngine.ini still sets
+	 *  r.Streamline.DLSSG.Enable=1, which is inert on Ampere and would not be on
+	 *  a newer card — so this is a forward-looking honesty requirement, not a
+	 *  hypothetical one.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Graphics|NVIDIA")
+	EGN_ReflexMode GetAppliedReflexMode() const;
+
+	/** Applies the requested Reflex mode, from the settings apply path. Not a
+	 *  UFUNCTION, matching ApplyFrameGenSettings(): it is an apply step reached
+	 *  by the settings apply and by the tier apply, never by a widget.
+	 *
+	 *  THE POLICY, mirroring ApplyFrameGenSettings()'s and for its reason: a
+	 *  supported mode is never swapped for a different one. A player who pressed
+	 *  Boost must never silently receive On; an unsupported request resolves to
+	 *  Off (deterministic, and it never enables something nobody asked for) and
+	 *  is reported through GetUnappliedCVarNames() — the channel the menu already
+	 *  reads for "requested but not applied" (UI_SPEC.md §6.9). Separately, a
+	 *  request the plugin's Auto override overrode is ALSO reported, which is the
+	 *  only way that case can become sayable at all.
+	 */
+	void ApplyReflexSettings();
 
 	/**
 	 * The sg.* level actually in force, read back from the live registry.
@@ -1090,6 +1248,23 @@ protected:
 	 *  multiplier is never substituted — see ApplyFrameGenSettings(). */
 	UPROPERTY(Config, EditAnywhere, Category = "Graphics|NVIDIA")
 	EGN_FrameGenMode FrameGenMode = EGN_FrameGenMode::Dynamic;
+
+	/** NVIDIA Reflex. Default On, and that is not a preference — it is what this
+	 *  project already SHIPS: Config/DefaultEngine.ini sets
+	 *  t.Streamline.Reflex.Enable=1 and t.Streamline.Reflex.Mode=1, which is
+	 *  Reflex on in low-latency mode with no boost, and the boot log confirms
+	 *  both reach the console. Defaulting the property to anything else would
+	 *  make the first Apply silently change a setting the player never touched.
+	 *
+	 *  Boost is reachable from this row and is not the default: the project's own
+	 *  reasoning on DefaultEngine.ini is that boost is a frame-pacing crutch that
+	 *  costs power. This UPROPERTY's initialiser and SetToDefaults() must agree,
+	 *  or "Restore Defaults" silently drifts.
+	 *
+	 *  ⛔ The enum is EGN_ReflexMode from this header, not from GNMenuSystem.h
+	 *  where the Reflex lane first put it — see the note on its declaration. */
+	UPROPERTY(Config, EditAnywhere, Category = "Graphics|NVIDIA")
+	EGN_ReflexMode ReflexMode = EGN_ReflexMode::On;
 
 	/** One-click hardware preset. Default Reference = this dev box
 	 *  (i7-12700 + RTX 3070 Ampere 8 GB). */
