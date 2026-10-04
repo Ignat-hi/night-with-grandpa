@@ -104,6 +104,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GenericPlatform/GenericWindow.h"
 #include "HAL/PlatformMisc.h"
+#include "HAL/IConsoleManager.h"   // the before/after cvar receipt below
 #include "Containers/Ticker.h"   // FTSTicker - gn.night.autoplay
 // The hardware probes in GNMenuPrivate below. RenderCore and RHI are both
 // private dependencies of this module (GrandpaNight.Build.cs), and these are the
@@ -464,6 +465,153 @@ const TCHAR* UGNMenuSystem::GNSettingKindName(EGNSettingKind Kind)
 	case EGNSettingKind::PathTracing:			return TEXT("PathTracing");
 	}
 	return TEXT("Unknown");
+}
+
+// ===========================================================================
+// The receipt: what a row's cvars held, BEFORE and AFTER the apply
+// ===========================================================================
+//
+// WHY THIS EXISTS, AND IT IS NOT A MATTER OF TASTE.
+//
+// UGNGameUserSettings::SetGNCVarInt is the single write path for every cvar the
+// settings class owns, and it logs to LogTemp on exactly THREE conditions and no
+// others (GNGameUserSettings.cpp:611-653): the cvar is not registered, the cvar
+// is ECVF_ReadOnly, and the post-write read-back did not match the request. On a
+// SUCCESSFUL write it returns true and says nothing at all.
+//
+// So "no line in the log" is not a receipt - it is indistinguishable from a
+// writer that was never called. That is why the GI, shadows, reflections and
+// Nanite rows were all marked UNVERIFIED by the prior lane and why no amount of
+// re-reading that log could ever settle them: the instrument they would have had
+// to use does not log in the case they were asking about.
+//
+// Note also that the three lines it DOES write are LogTemp, not LogGNLog, so a
+// grep for this module's own marker finds none of them. Both halves matter, and
+// this helper is what supplies the missing half: a positive LogGNLog receipt per
+// cvar, carrying the value before the write and the value after.
+//
+// ⛔ READ-ONLY BY CONSTRUCTION. This function only ever READS. It finds cvars
+// through IConsoleManager::Get().FindConsoleVariable and calls GetInt() on them.
+// It never calls Set(), so adding it cannot change what any setting writes, and
+// it cannot reintroduce the class of bug this project has already paid for once
+// - GNGameUserSettings.cpp writing 0 over a deliberately-authored ini 12, which is
+// why all 239 preserved DLSS observations read Default(0) while preset L was
+// supposed to be live.
+//
+// ? WHY THE CVAR LISTS ARE NAMED HERE RATHER THAN ASKED OF THE SETTINGS CLASS.
+// The names are duplicated from the apply functions
+// (GNGameUserSettings.cpp:1289-1307 GI, :1325-1339 reflections, :1399-1410
+// shadows, :1382 Nanite) rather than exported from them, and that duplication is
+// a real cost. It is paid deliberately for one reason: UGNGameUserSettings is not
+// this lane's file, and a receipt that had to modify the write path in order to
+// observe it would not be a receipt. A DRIFT between the list below and the list
+// the class writes is the defect this introduces, and it is visible rather than
+// silent: a cvar in the snapshot that does not move across the apply is logged as
+// before == after, which is exactly the signal a drifted name would produce.
+
+/** One cvar, and its value at the moment it was read. */
+struct FGNCVarReading
+{
+	const TCHAR* Name = nullptr;
+	int32 Value = 0;
+	/** False when the cvar is not registered in this build, which is itself a
+	 *  fact worth logging rather than a reason to skip the line. */
+	bool bRegistered = false;
+};
+
+/**
+ * The cvars a given row's apply is expected to touch.
+ *
+ * ⛔ THIS IS NOT AN EXHAUSTIVE MAP OF THE CLASS. Four rows are covered - the four
+ * this project's register listed as UNVERIFIED - and a row not named here returns
+ * an empty list, which logs nothing. That is honest: a receipt that claimed to
+ * describe a row's cvars while naming two of the nine it writes would be worse
+ * than silence. The empty case is why LogRowCVarEffect reports the row it was
+ * given even when the list is empty.
+ */
+static TArray<FGNCVarReading> SnapshotRowCVars(EGNSettingKind Kind)
+{
+	auto Read = [](const TCHAR* CVarName)
+	{
+		FGNCVarReading Reading;
+		Reading.Name = CVarName;
+		if (const IConsoleVariable* const Var = IConsoleManager::Get().FindConsoleVariable(CVarName))
+		{
+			Reading.bRegistered = true;
+			Reading.Value = Var->GetInt();
+		}
+		return Reading;
+	};
+
+	auto ReadAll = [&Read](std::initializer_list<const TCHAR*> Names)
+	{
+		TArray<FGNCVarReading> Out;
+		Out.Reserve(Names.size());
+		for (const TCHAR* const Name : Names)
+		{
+			Out.Add(Read(Name));
+		}
+		return Out;
+	};
+
+	switch (Kind)
+	{
+	case EGNSettingKind::GlobalIllumination:
+		// Every branch of ApplyGIMode writes DynamicGlobalIlluminationMethod and
+		// Lumen.HardwareRayTracing; the third and fourth are branch-specific, which
+		// is why all four are listed. Listing all four means the receipt shows
+		// which pair the chosen branch actually moved.
+		return ReadAll({
+			TEXT("r.DynamicGlobalIlluminationMethod"),
+			TEXT("r.Lumen.HardwareRayTracing"),
+			TEXT("r.Lumen.HardwareRayTracing.LightingMode"),
+			TEXT("r.Lumen.TraceMeshSDFs.Allow") });
+
+	case EGNSettingKind::Reflections:
+		return ReadAll({
+			TEXT("r.ReflectionMethod"),
+			TEXT("r.Lumen.Reflections.Allow"),
+			TEXT("r.Lumen.Reflections.HardwareRayTracing") });
+
+	case EGNSettingKind::Shadows:
+		return ReadAll({
+			TEXT("r.Shadow.Virtual.Enable"),
+			TEXT("r.RayTracing.Shadows") });
+
+	case EGNSettingKind::Nanite:
+		return ReadAll({ TEXT("r.Nanite") });
+
+	default:
+		return TArray<FGNCVarReading>();
+	}
+}
+
+/**
+ * Log one line per cvar, carrying the reading from before the apply beside the
+ * one from after it.
+ *
+ * `changed` is logged as its own field rather than left for the reader to derive
+ * from before != after, because "did not change" and "changed back to the same
+ * value" print identically in a before/after pair and are different facts - the
+ * first is a dead toggle, the second is a working one on a no-op click. Both are
+ * in the log; the reader is spared the inference.
+ */
+static void LogRowCVarEffect(const TCHAR* What, const TArray<FGNCVarReading>& Before)
+{
+	for (const FGNCVarReading& Was : Before)
+	{
+		const IConsoleVariable* const Var =
+			IConsoleManager::Get().FindConsoleVariable(Was.Name);
+		const int32 Now = (Var != nullptr) ? Var->GetInt() : Was.Value;
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] menu setting cvar row=%s name=%s before=%d after=%d changed=%d registered=%d"),
+			What,
+			Was.Name,
+			Was.Value,
+			Now,
+			(Now != Was.Value) ? 1 : 0,
+			(Var != nullptr) ? 1 : 0);
+	}
 }
 
 // ===========================================================================
@@ -1338,12 +1486,14 @@ TArray<EGNSettingKind> UGNMenuSystem::GetDiscreteSettingRows() const
 		EGNSettingKind::RayReconstruction,
 		EGNSettingKind::FrameGeneration,
 		EGNSettingKind::HDROutput,
-		// ? APPENDED, AND THE ORDERING IS THE SPEC. Both rows below are appended
-		// LAST because EGNSettingKind's ordinals are written into configs already on
-		// player disks (GNMenuSystem.h:224-226) and inserting mid-enum would silently
-		// re-label every saved row above them. Read order is features, then output:
-		// Nanite is a rendering feature and belongs with the RT block, and Path
-		// Tracing is last because it is the one row that can never be chosen.
+		// ? APPENDED, AND THE ORDERING IS THE SPEC. The three rows below are
+		// appended LAST because EGNSettingKind's ordinals are written into configs
+		// already on player disks (GNMenuSystem.h:224-226) and inserting mid-enum
+		// would silently re-label every saved row above them. Read order is
+		// features, then output: Reflex and Nanite are rendering features and
+		// belong with the RT block, and Path Tracing is last because it is the one
+		// row that can never be chosen.
+		EGNSettingKind::Reflex,
 		EGNSettingKind::Nanite,
 		EGNSettingKind::PathTracing
 	};
@@ -1706,6 +1856,70 @@ FGNSettingsRow UGNMenuSystem::DescribeSetting(EGNSettingKind Kind) const
 		}
 		break;
 
+	case EGNSettingKind::Reflex:
+	{
+		// THE ROW THAT WAS MISSING IN THREE PLACES, NOT ONE.
+		//
+		// EGNSettingKind::Reflex is ordinal 14 (GNMenuSystem.h:248) and the enum
+		// member, GNSettingKindName's arm (GNMenuSystem.cpp:462) and the whole
+		// settings surface behind it - IsReflexAvailable, GetSupportedReflexModes,
+		// GetReflexMode, SetReflexMode, GetAppliedReflexMode, ApplyReflexSettings
+		// (GNGameUserSettings.h:789-862) - all existed and worked. What did not
+		// exist was any way for a PLAYER to reach them, because this switch had no
+		// arm for the kind. The prior lane recorded the row list as the only gap;
+		// it is one of three, and the other two are worse than an absent row:
+		//
+		//   * GetDiscreteSettingRows() never listed it, so the settings screen
+		//     never built a widget for it.
+//   * THIS switch had no arm either, and a switch with no default: means an
+	//     unhandled kind leaves Row with bSelectable=true and
+	//     Blocker=Available - both set unconditionally at :1550-1551 - and an
+		//     EMPTY OptionValues. So the row would have reported itself as
+		//     AVAILABLE while offering no options at all: a dropdown with nothing
+		//     in it, claimed to be working.
+//   * CommitRow had no arm either, which is the fall-through the PathTracing
+	//     case below documents at :2218-2227: it would ApplyAndSaveSettings,
+	//     inherit the PREVIOUS row's DidLastApplyTakeEffect(), and log
+	//     `applied=1` for a setting it never wrote.
+		//
+		// All three are fixed here, and the three-way pattern is the same one the
+		// Frame Generation row uses below, because Reflex is the same SHAPE as FG:
+		// an enum with three ordinals that are also the cvar's own range, filtered
+		// by a plugin support list rather than offered raw.
+		const TArray<EGN_ReflexMode> Supported = Settings->GetSupportedReflexModes();
+		for (const EGN_ReflexMode Mode : Supported)
+		{
+			Row.OptionValues.Add(static_cast<int32>(Mode));
+		}
+
+		// GetReflexMode(), NOT GetAppliedReflexMode(), for the same reason FG uses
+		// GetFrameGenMode(): the dropdown shows what the PLAYER CHOSE. And for
+		// Reflex that distinction is not academic - GNGameUserSettings.h:828-847
+		// spells out that GetReflexMode() reads the requested mode while
+		// GetAppliedReflexMode() decodes what the plugin is actually running, and
+		// the two can disagree because t.Streamline.Reflex.Auto is ECVF_ReadOnly
+		// (StreamlineReflex.cpp:223, :277) and the Auto path forces Reflex On
+		// regardless of what was asked for. A dropdown that showed the decoded
+		// value would snap back to "On" under a player who had chosen Boost, and
+		// the fix they would reach for is to click it again.
+		Row.SelectedIndex = GNMenuPrivate::FindIndex(
+			Row.OptionValues, static_cast<int32>(Settings->GetReflexMode()));
+
+		// Two greys, and the second one is the FG rule rather than a reflex on FG:
+		// a feature the hardware cannot run, and a feature with nothing to choose
+		// between. GetSupportedReflexModes() is documented as never empty and
+		// always containing Off (GNGameUserSettings.h:794-802), so Num() <= 1
+		// means "this build offers exactly one mode" - a row with a single option
+		// is a dropdown that cannot be changed, which is the setting-page defect
+		// this project already shipped once.
+		if (!Settings->IsReflexAvailable() || Row.OptionValues.Num() <= 1)
+		{
+			Row.bSelectable = false;
+			Row.Blocker = EGNSettingBlocker::NotOnThisHardware;
+		}
+		break;
+	}
+
 	case EGNSettingKind::Nanite:
 	{
 		// A GENUINE TWO-STATE ROW, and the first honest statement about Nanite
@@ -1862,6 +2076,12 @@ bool UGNMenuSystem::CommitRow(const TCHAR* What, UGNGameUserSettings& Settings, 
 	// write a value the list no longer offers.
 	const int32 Value = Row.OptionValues[OptionIndex];
 
+	// READ THE CVARS BEFORE THE SWITCH, not after it and not inside the arms.
+	// Inside an arm it would be too late for that arm, and after the apply it
+	// would only ever be able to report `before == after` - which is the one
+	// pair of values that cannot tell a working toggle from a dead one.
+	const TArray<FGNCVarReading> CVarBefore = SnapshotRowCVars(Row.Kind);
+
 	switch (Row.Kind)
 	{
 	case EGNSettingKind::DisplayMode:
@@ -1955,6 +2175,23 @@ bool UGNMenuSystem::CommitRow(const TCHAR* What, UGNGameUserSettings& Settings, 
 Settings.SetHDROutput(Value != 0, Settings.GetPeakNits());
 		break;
 
+	case EGNSettingKind::Reflex:
+		// Not an inlined cvar write, and the reason is the same one that keeps
+		// AA, Ray Reconstruction, Nanite and the RT rows out of this switch:
+		// SetReflexMode is a FIELD write that does not apply
+		// (GNGameUserSettings.h:817-822), and UStreamlineLibraryReflex is the
+		// only writer that can translate EGN_ReflexMode into the cvar's own
+		// 0..2 range at ECVF_SetByCommandline (GNGameUserSettings.h:749-756,
+		// StreamlineReflex.cpp:199, :259, :263, :267). Writing the cvar here would
+		// put a third ordinal vocabulary in the project for the same switch - the
+		// exact drift GetSupportedReflexModes exists to prevent.
+		//
+		// The apply itself arrives through ApplyAndSaveSettings() below, which is
+		// what reaches ApplyReflexSettings(). That ordering is load-bearing and is
+		// why the field write must come first.
+		Settings.SetReflexMode(static_cast<EGN_ReflexMode>(Value));
+		break;
+
 	case EGNSettingKind::Nanite:
 		// Not an inlined field write, for the same reason the AA and Ray
 		// Reconstruction rows are not (GNMenuSystem.h:429-434, :445-451): the
@@ -1998,6 +2235,23 @@ Settings.SetHDROutput(Value != 0, Settings.GetPeakNits());
 	// the fall-through the PathTracing comment above warns about, made real.
 
 	ApplyAndSaveSettings();
+
+	// ? LOGGED BEFORE THE VERDICT, AND ON BOTH PATHS, DELIBERATELY.
+	//
+	// The obvious place is next to the applied=1 line further down, and that
+	// would be wrong twice. First, that line is only reached when the apply
+	// verified - so a row whose apply FAILED would produce no per-cvar evidence
+	// at all, which is precisely the run in which you most want to know which
+	// cvar refused. Second, the refusal reason this switch already logs
+	// (apply-did-not-take-effect) names no cvar, because SetGNCVarInt's own
+	// report is aggregated into a bool.
+	//
+	// So this sits between the apply and the check, and emits one line per cvar
+	// either way. `changed=0` on a row that then reports applied=1 is a real and
+	// diagnosable state: the row reports success and the cvars it is supposed to
+	// own did not move, which means the apply reached a different function than
+	// the snapshot names.
+	LogRowCVarEffect(What, CVarBefore);
 
 	// The settings class writes every cvar and reads it back, because a
 	// GameSetting-priority write loses to [SystemSettings] and to a device
