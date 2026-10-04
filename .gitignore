@@ -49,10 +49,26 @@ Plugins/**/*.zip
 Plugins/**/Intermediate/
 
 # --- Large regenerable art + audio ----------------------------------
-# Blender WIP renders and every intermediate audio pass are outputs, not
-# sources. The .blend sources and the final masters ARE tracked.
-Art/**/*.png
-Art/**/*.jpg
+# CORRECTED 2026-10-04. This block used to read "Blender WIP renders and
+# every intermediate audio pass are outputs, not sources" and led with
+#     Art/**/*.png
+#     Art/**/*.jpg
+# That was measurably wrong for Art/, and it was the single highest-value
+# data-loss bug in this file. Art/ IS source: 45 GN_Endo_*.blend files are
+# tracked here today, and the raster beside them is the hand-painted
+# endo_v1 -> v46 iteration history (antag_face_4k*.png, jaw5_*.png,
+# antag_eye_mask_4k.png) plus the two Art/Ref substance/normal references.
+# No command in this repo regenerates a single one of those PNGs - they came
+# out of a paint program by hand, so "excluded because regenerable" was a
+# claim with no command behind it, which is the exact failure mode the header
+# above warns about. The blanket *.png at the raster-evidence section below
+# also caught them independently, so both had to go; they are re-included by
+# the !Art/** negations next to !Content/**, where this file already keeps
+# its "except this source" escapes.
+#
+# What is still ignored under Art/: the two formats Blender writes for
+# viewport/intermediate renders, which are outputs. Zero files currently
+# match either, so both rules are inert today.
 Art/**/*.exr
 Art/**/*.tga
 # Final audio masters are REAPER outputs of a project that is itself tracked,
@@ -102,6 +118,28 @@ _staging/textures/
 *.blend1
 *.bin
 !Content/**/*.png
+# --- Authored art that the *.png blanket above was swallowing ---------
+# The blanket (*) above exists for throwaway capture scratch, and for
+# scratch it is right: Saved/, _staging/, .tools/, Plugins/ and .tts/ are
+# already excluded by their own directory rules above, so the blanket only
+# adds coverage at the project ROOT and under Research/.
+#
+# Two things at the root ARE source, and the blanket took them by accident:
+#
+#  /antag.png    The sole source of the antagonist's face. Unattributed
+#                 photograph of an identifiable person, ~2.4 MB, and the
+#                 project's central character cannot be re-authored from
+#                 anything else in this repo. Untracked today, so a
+#                 `git clean -xdf` or a fresh clone destroys it outright.
+#  Art/**/*.png  See the CORRECTED block above: 167 painted iteration frames
+#  Art/**/*.jpg  and 2 reference maps, none regenerable by any command here.
+#
+# Anchored: the leading slash on /antag.png means this file and only this
+# file at the root. It does NOT open the root to PNGs generally - stray
+# root-level capture scratch stays ignored, which is what the blanket is for.
+!/antag.png
+!Art/**/*.png
+!Art/**/*.jpg
 
 # --- Scrape/working files from research passes ----------------------
 # One-off JSON/HTML dumps of marketplace search responses, all at the project
