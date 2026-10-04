@@ -26,7 +26,27 @@ public class GrandpaNight : ModuleRules
             // exposed as EStreamlineDLSSGMode (Off/Auto/OnDynamic/2X..6X) and
             // SetDLSSGMode() writes the cvars itself. Omit this and the
             // Dynamic-MFG default below cannot compile.
-            "StreamlineDLSSGBlueprint"
+            "StreamlineDLSSGBlueprint",
+            // NVIDIA Reflex, for UStreamlineLibraryReflex. Same argument as the
+            // line above, and the same reason a raw cvar write is WRONG here:
+            //   * SetReflexMode() is the only writer that translates the Boost
+            //     ordinal (3 - StreamlineLibraryReflex.h:36) into the cvar's own
+            //     range (0..2 - StreamlineReflex.cpp:76-79). Writing a raw 3
+            //     would appear to work only because GetFlags() clamps it
+            //     (StreamlineReflex.cpp:274), i.e. by accident, not by design.
+            //   * It reaches the cvars through
+            //     FStreamlineMaxTickRateHandler::SetEnabled/SetFlags, which set
+            //     them at ECVF_SetByCommandline (0x07) - StreamlineReflex.cpp:199,
+            //     :259, :263, :267. SetGNCVarInt's default ECVF_SetByGameSetting
+            //     (0x03) CANNOT move a cvar already held at 0x07, so a raw write
+            //     would work on the first toggle and log "did not take" on every
+            //     one after it.
+            // Module name read from the plugin's own ModuleRules file name,
+            // Plugins\StreamlineReflex\Source\StreamlineReflexBlueprint\
+            // StreamlineReflexBlueprint.build.cs - not inferred from the folder.
+            // Anchored on the "StreamlineDLSSGBlueprint" entry rather than on a
+            // line number, because this file has grown under other lanes.
+            "StreamlineReflexBlueprint"
         });
 
         PublicIncludePaths.Add("GrandpaNight");
