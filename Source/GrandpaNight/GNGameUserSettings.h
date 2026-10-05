@@ -888,9 +888,49 @@ public:
 	bool DidLastApplyTakeEffect() const { return bLastApplyVerified; }
 
 	/** Names of the cvars the last apply could not confirm, for the menu's
-	 *  "requested but not applied" line. Empty after a clean apply. */
+	 *  "requested but not applied" line. Empty after a clean apply.
+	 *
+	 *  ⚠ "THE LAST APPLY", NOT "THE LAST PASS". Since 2026-10-05 the outermost
+	 *  ApplyNonResolutionSettings() brackets every sub-apply, so this reports the
+	 *  WHOLE apply. It did not, and the two are different claims: the sub-passes
+	 *  each opened their own outermost pass and each overwrote this array, so the
+	 *  values the menu saw belonged to whichever sub-pass ran last (the HDR one,
+	 *  or the audio-tier one when bAutoApplyHDROutput is false) and every refusal
+	 *  the graphics, frame-gen and reflex passes had recorded was discarded by
+	 *  the next pass's reset. See ApplyNonResolutionSettings' own comment. */
 	UFUNCTION(BlueprintPure, Category = "Graphics")
 	const TArray<FString>& GetUnappliedCVarNames() const { return UnappliedCVarNames; }
+
+	/**
+	 * Queue a refusal into the next apply pass, by cvar name, so that the verdict
+	 * that pass reports can be observed. Returns nothing and writes nothing.
+	 *
+	 * ⛔ THIS IS A TEST SEAM AND NOTHING ELSE. It is public only so an automation
+	 * test can place a refusal INSIDE a specific apply pass, which is the one
+	 * thing that makes the 2026-10-05 fix observable.
+	 *
+	 * WHY A QUEUE AND NOT A DIRECT WRITE, and this is the whole reason the seam
+	 * works. Every refusal source in the product depends on something the engine
+	 * or a plugin owns — r.PathTracing is ECVF_ReadOnly and pinned False in
+	 * DefaultEngine.ini, the DLSS and Reflex refusals need a GPU that lacks the
+	 * requested mode — so no test can produce one deterministically on whatever
+	 * machine it runs on. A queued refusal is drained by GNBeginApplyVerification
+	 * at the START OF EVERY PASS, not only the outermost, which is what lets a
+	 * test put it inside a SUB-apply: ApplyGraphicsSettings is pass A of five, and
+	 * a refusal recorded there is discarded by the next pass's reset on the
+	 * pre-2026-10-05 code because nothing bracketed the five together.
+	 *
+	 * It queues rather than records immediately because a refusal recorded with
+	 * no pass open is in the same staging array the next outermost Begin resets —
+	 * it would be erased on the old code AND on the new, and would therefore
+	 * prove nothing about the fix.
+	 *
+	 * ⚠ It bypasses SetGNCVarInt on purpose. It is a test instrument for the
+	 * BRACKET, not for the writer; the writer's own refusal bookkeeping is
+	 * separately covered by the cvar tests, and a seam that drove the writer
+	 * would be testing the wrong layer.
+	 */
+	void QueueUnappliedCVarForTests(const FString& Name);
 
 	/** Apply everything. Call after changing any setting. */
 	UFUNCTION(BlueprintCallable, Category = "Graphics")

@@ -556,6 +556,20 @@ static TArray<FString> G_GNUnappliedCVarNames;
 static bool G_bGNApplyVerified = true;
 static int32 G_GNApplyDepth = 0;
 
+/**
+ * Test-only refusals waiting to enter a pass. See QueueUnappliedCVarForTests in
+ * the header for why this exists and why it is drained at EVERY depth rather than
+ * only the outermost.
+ *
+ * ⚠ IT IS DRAINED OUTSIDE THE `if (G_GNApplyDepth++ == 0)` BLOCK ON PURPOSE.
+ * Draining it only at depth 0 would put the refusal in the outermost pass, which
+ * is exactly what the 2026-10-05 fix now preserves, so the test would pass on the
+ * old code too and prove nothing. Draining at every depth is what lets the test
+ * place the refusal INSIDE ApplyGraphicsSettings — pass A of five — which is the
+ * only position the pre-fix code threw away.
+ */
+static TArray<FString> G_GNPendingTestRefusals;
+
 /** Records a cvar this class expected to change and could not confirm. */
 static void GNNoteUnapplied(const FString& Name)
 {
@@ -566,11 +580,21 @@ static void GNNoteUnapplied(const FString& Name)
 /** Call once at the top of an apply pass. Safe to nest. */
 static void GNBeginApplyVerification()
 {
-	if (G_GNApplyDepth++ == 0)
+	const bool bOutermost = (G_GNApplyDepth++ == 0);
+	if (bOutermost)
 	{
 		G_GNUnappliedCVarNames.Reset();
 		G_bGNApplyVerified = true;
 	}
+
+	// Queued test refusals enter here, at every depth — see the note on
+	// G_GNPendingTestRefusals. Empty in a run that contains no test, so this is
+	// one branch on an empty array per apply pass.
+	for (const FString& Name : G_GNPendingTestRefusals)
+	{
+		GNNoteUnapplied(Name);
+	}
+	G_GNPendingTestRefusals.Reset();
 }
 
 /** Call once at the bottom of an apply pass. Only the outermost one reports. */
@@ -707,6 +731,16 @@ static bool SetGNCVarFloat(const TCHAR* Name, float Value, bool bVerify = true, 
 		return false;
 	}
 	return true;
+}
+
+
+/** See the header. One line, and it is deliberately NOT one that writes. */
+void UGNGameUserSettings::QueueUnappliedCVarForTests(const FString& Name)
+{
+	if (!Name.IsEmpty())
+	{
+		G_GNPendingTestRefusals.AddUnique(Name);
+	}
 }
 
 
@@ -2216,12 +2250,29 @@ void UGNGameUserSettings::ApplyReflexSettings()
 	// report the menu already knows how to render (UI_SPEC.md §6.9, the same
 	// channel ApplyFrameGenSettings uses).
 	//
-	// On THIS box the arm cannot fire: DLSS-G is absent from the plugin's
-	// LoadedFeatures (SLisFeatureSupported(kFeatureDLSS_G) ->
-	// eErrorNoSupportedAdapterFound), so IsDLSSGActive() is false. It is
-	// UNVERIFIED until it runs on DLSS-G hardware — and that is why it is here
-	// rather than deferred, because the run that needs it is the one this dev box
-	// cannot produce.
+	// ⛼ RETRACTED 2026-10-04 — "On THIS box the arm cannot fire." THAT WAS FALSE,
+	// and the repo's own log refutes it in the same commit:
+	// _staging\testrun_w4r5_rhi.log:2548, at 19:52:45.760, reads
+	//     GN settings: Reflex mode 1 was requested but 0 is in force.
+	// on a box where DLSS-G is genuinely absent from LoadedFeatures
+	// (SLisFeatureSupported(kFeatureDLSS_G) -> eErrorNoSupportedAdapterFound), so
+	// the Auto/DLSS-G story this comment used to tell is NOT what happened there.
+	// The real cause is in the same log: StreamlineReflexBlueprint's DLL does not
+	// load until :2821 (19:52:46.520) — 760 ms AFTER this apply ran. Until
+	// RegisterStreamlineReflexHooks (:2826) runs there is no
+	// FStreamlineMaxTickRateHandler registered, and BOTH SetReflexMode and
+	// GetReflexMode walk IModularFeatures' IMaxTickRateHandlerModule list
+	// (StreamlineLibraryReflex.cpp:63-74 and :82-95) — so the write silently
+	// reaches no handler and the read falls through to
+	// `return EStreamlineReflexMode::Off` (:97).
+	//
+	// WHY THAT MATTERS MORE THAN THE NO-OP. The shipped default survives, because
+	// Config\DefaultEngine.ini:577-578 sets Enable=1 / Mode=1 through the console
+	// variable system rather than through us, and a player's explicit later choice
+	// goes out long after the plugin has loaded. So the harm is not a broken
+	// feature — it is a log line that named a cause it had not checked, which the
+	// next reader inherits as a finding. Hence the two-armed message below: it
+	// reports the force-on cause only when DLSS-G was actually verified active.
 	//
 	// ⚠ AND THE INVERSE CASE IS DELIBERATELY NOT REPORTED. GetFlags() clamps the
 	// cvar into 0..2 before decoding it (StreamlineReflex.cpp:274), so if the
@@ -2233,10 +2284,42 @@ void UGNGameUserSettings::ApplyReflexSettings()
 	if (Applied != Desired)
 	{
 		GNNoteUnapplied(TEXT("t.Streamline.Reflex.Mode"));
-		UE_LOG(LogTemp, Warning,
-			TEXT("GN settings: Reflex mode %d was requested but %d is in force. ")
-			TEXT("t.Streamline.Reflex.Auto is ECVF_ReadOnly and forces Reflex on while DLSS-G is active."),
-			static_cast<int32>(Desired), static_cast<int32>(Applied));
+
+		// ⛔ TWO ARMS, BECAUSE THE CAUSE WAS CHECKED IN NEITHER. The first version
+		// of this message printed ONE cause — the Auto/DLSS-G force-on — on EVERY
+		// mismatch. The retraction above names the run that proves it wrong. So the
+		// force-on is now named only when DLSS-G was actually verified active, and
+		// every other mismatch gets the cause that the evidence supports instead.
+		// A log line that asserts a cause it did not verify is worse than no line.
+		//
+		// The check is the same public query ApplyFrameGenSettings' own availability
+		// gate uses (:1905), plus the applied mode (:1973). DoActiveStreamlineFeatures-
+		// RequireReflex() is IsDLSSGActive() and is private to the plugin
+		// (StreamlineReflex.cpp:203-206), so "supported AND not Off" is the closest
+		// honest reading this module can make without a new dependency.
+		const bool bDLSSGActive = UStreamlineLibraryDLSSG::IsDLSSGSupported()
+			&& UStreamlineLibraryDLSSG::GetDLSSGMode() != EStreamlineDLSSGMode::Off;
+
+		if (bDLSSGActive)
+		{
+			UE_LOG(LogTemp, Warning,
+				TEXT("GN settings: Reflex mode %d was requested but %d is in force. ")
+				TEXT("CHECKED CAUSE: DLSS Frame Generation is active and t.Streamline.Reflex.Auto is ")
+				TEXT("ECVF_ReadOnly, so it forces Reflex on regardless of the request ")
+				TEXT("(StreamlineReflex.cpp:223)."),
+				static_cast<int32>(Desired), static_cast<int32>(Applied));
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning,
+				TEXT("GN settings: Reflex mode %d was requested but %d is in force. ")
+				TEXT("NOT the DLSS-G force-on — DLSS-G is inactive, and that was checked rather than ")
+				TEXT("assumed. The write reaches IMaxTickRateHandlerModule implementations registered by ")
+				TEXT("RegisterStreamlineReflexHooks, so the likeliest cause is that this apply ran before ")
+				TEXT("StreamlineReflexBlueprint had loaded (LoadingPhase PostEngineInit) and reached no ")
+				TEXT("handler at all; StreamlineLibraryReflex.cpp:97 returns Off for that case."),
+				static_cast<int32>(Desired), static_cast<int32>(Applied));
+		}
 	}
 
 	GNEndApplyVerification(*this);
@@ -2246,6 +2329,69 @@ void UGNGameUserSettings::ApplyReflexSettings()
 
 void UGNGameUserSettings::ApplyNonResolutionSettings()
 {
+	// ? THE OUTER PASS, ADDED 2026-10-05, AND IT IS THE FIX FOR A DEFECT THAT
+	// WAS NOT ABOUT ANY SINGLE CVAR.
+	//
+	// WHAT WAS WRONG. Every function below opens and closes its OWN outermost
+	// verification pass, and every GNEndApplyVerification OVERWRITES both
+	// bLastApplyVerified and UnappliedCVarNames (GNGameUserSettings.cpp:609-610).
+	// Without a pass around them, this function therefore ran five independent
+	// outermost passes in sequence:
+	//
+	//   A ApplyGraphicsSettings   :1192-:1539  ~20 cvars, r.PathTracing refusal
+	//   B ApplyFrameGenSettings   :2017-:2088  r.Streamline.DLSSG.Enable refusal
+	//   C ApplyReflexSettings     :2196-:2325  t.Streamline.Reflex.Mode refusal
+	//   D ApplyAudioQuality       :3368-:3406  tier refusal
+	//   E ApplyHDRSettings        :2787-:2887  HDR.DisplayOutputUnsupported
+	//
+	// so the verdict the menu reads is pass E's, or pass D's when
+	// bAutoApplyHDROutput is false — and every refusal recorded by A, B and C was
+	// thrown away by the NEXT pass's G_GNUnappliedCVarNames.Reset() at :586.
+	// DidLastApplyTakeEffect() was true because D and E happened to be clean, not
+	// because the apply was.
+	//
+	// WHY IT REACHED THE PLAYER. This is the engine hook that
+	// UGameUserSettings::ApplySettings calls, and ApplyAndSaveSettings is the
+	// COMMON TAIL of every single settings row commit in GNMenuSystem
+	// (GNMenuSystem.cpp:2237 for a row, :2385 for a scalar). One Apply is
+	// therefore what one keypress produces, and the one Apply was reporting the
+	// last of its five sub-passes. The `applied=1` line at GNMenuSystem.cpp:2267
+	// is guarded by DidLastApplyTakeEffect() at :2261, so a row whose own cvar
+	// was refused could still print applied=1, and a refusal on a cvar the player
+	// never touched on that press vanished silently. It also swallowed the ONE
+	// path that was honest: the QualityTier row calls ApplyQualityTier()
+	// (GNMenuSystem.cpp:2121), which has held its own outer pass since it was
+	// written, and the ApplyAndSaveSettings four lines later overwrote it.
+	//
+	// WHY IT IS NOT SIMPLY "WRAP IT AND DONE" — the nested pairs are already
+	// written for this. GNBeginApplyVerification only resets at depth 0 (:583)
+	// and only the outermost GNEndApplyVerification reports (:603), so every
+	// early-return inside a sub-pass (ApplyFrameGenSettings :2025,
+	// ApplyReflexSettings :2204, ApplyHDRSettings :2803 and :2828) now
+	// decrements to depth 1, returns without writing, and the single End below
+	// writes the accumulated verdict exactly once. ApplySDRFallback and
+	// ApplyHDROutputCVars are already documented as safe to call standalone
+	// (:2737-2746, :2892-2896) and stay that way: at depth 0 they are their own
+	// outermost pass, and from here they nest.
+	//
+	// WHY IT IS NOT A CRY-WOLF RISK. The concern recorded at :2731-2734 is real
+	// but it is about the SOURCE of the report, not about this bracket: a
+	// persistent, genuinely unfixable refusal now becomes a permanent "requested
+	// but not applied" line, and r.PathTracing is exactly that on this config
+	// (DefaultEngine.ini:240 and :407 both pin it False and it is ECVF_ReadOnly,
+	// PathTracing.cpp:7, so no menu action can ever satisfy it). That line is the
+	// correct thing to show — the class built this channel precisely so a dead
+	// toggle could say so (UI_SPEC.md §6.9) — and the alternative this fixes is a
+	// row that claims success while its cvars did not move, which is the failure
+	// the whole staging block exists to prevent (:536-554).
+	//
+	// SINGLE EXIT, DELIBERATELY. A `return` between the two brackets would strand
+	// G_GNApplyDepth above 0, and every later pass would then skip its own reset
+	// AND skip its own report — freezing bLastApplyVerified at whatever it held,
+	// which is a strictly worse version of the bug this line fixes. Neither
+	// branch below returns, and nothing may be added that does.
+	GNBeginApplyVerification();
+
 	Super::ApplyNonResolutionSettings();
 	ApplyGraphicsSettings();
 	// Frame generation is applied through the plugin library, not a cvar, so it
@@ -2287,6 +2433,8 @@ void UGNGameUserSettings::ApplyNonResolutionSettings()
 	{
 		SaveConfig();
 	}
+
+	GNEndApplyVerification(*this);
 }
 
 void UGNGameUserSettings::SetToDefaults()
