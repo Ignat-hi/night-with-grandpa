@@ -1,0 +1,27 @@
+Footsteps were dead in all three forms, so the director now emits them itself
+
+A byte scan of all 647 Content packages found OnFootstepTaken implemented
+ZERO times. The audit reported one dead entry point; all three were dead:
+PlayFootstep, PlaySurfaceStep and PlayPuddleSplash each had exactly one
+caller, a console command. In a first-person horror game about listening for a
+stalker, silent footsteps are a defect, not a polish item.
+
+The scan also found K2Node_OverrideFunction at 0 of 647, so no Blueprint in
+the project overrides ANY function. The whole BlueprintImplementableEvent
+family is a dead seam, which is why the seam could not be driven from the
+character and is driven from the director's Tick instead.
+
+Cadence is read off the pawn via GetFootstepIntervalDistance rather than
+re-typed, so the audio and AI noise buses cannot disagree about step rate.
+Surface detection traces downward and reads UPhysicalMaterial, with the pawn
+ignored so the capsule cannot answer its own question.
+
+CONTENT GAP, labelled as one in the header, the .cpp and the test: there are
+zero PhysicalMaterial assets and no DefaultPhysicalMaterial, so every trace
+resolves to WetConcrete today. The three-surface bus is undiscriminating until
+a designer assigns materials, and then it is a zero-code-change win.
+
+NOT COMPILED. UBT and the editor belonged to another lane. The tests are
+written and their load-bearing claim is stated: deleting the single
+EmitPlayerFootsteps() call leaves the file compiling and failing, with zero new
+components in the world.

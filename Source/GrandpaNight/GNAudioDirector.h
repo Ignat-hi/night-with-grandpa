@@ -148,6 +148,15 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "Tickable.h"
 #include "GNGameTypes.h"
+// For SurfaceTypeToFootstepSurface's parameter type. EPhysicalSurface is an
+// UNSCOPED enum declared in Chaos/ChaosEngineInterface.h:20 and
+// PhysicalMaterial.h pulls it in at its own :5, so including the file is both
+// shorter and safer than a forward declaration - and it is named rather than
+// left transitive because that function is part of this class's interface, not
+// an implementation detail. (ChaosEngineInterface.h warns against including
+// Chaos headers directly; PhysicalMaterial.h already does exactly that, so
+// there is no incremental cost here.)
+#include "PhysicalMaterials/PhysicalMaterial.h"
 #include "GNAudioDirector.generated.h"
 
 class AActor;
@@ -580,6 +589,69 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Audio|Ambience")
 	bool PlayPuddleSplash(float Strength = 1.0f, float VolumeDb = 0.0f);
 
+	/**
+	 * How many player footsteps the SHIPPING path has actually played.
+	 *
+	 * ADDED 2026-10-06 (lane W8-1). The three Play* footstep entry points above
+	 * had exactly ONE caller each in the whole module, and every one of them was
+	 * a console command: `gn.audio.step`, `gn.audio.step2`, `gn.audio.splash`.
+	 * Nothing in the game ever reached them, so the shipped build was silent on
+	 * the player's own footsteps in a game whose antagonist hunts by sound. That
+	 * was not a missing asset and not a broken mixer - the 18 files were imported
+	 * and the 18 variant ids resolved - it was a MISSING CALL.
+	 *
+	 * This counter is the observable for that class of defect: it moves only when
+	 * a step is really played, so `grep` for it in a PIE log, or the `steps=`
+	 * token on the MIXER line, separates "footsteps are wired" from "footsteps
+	 * exist on disk" without a debugger. It is incremented in EmitPlayerFootsteps
+	 * and nowhere else, so it cannot drift from the mix.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Audio|Ambience")
+	int32 GetPlayerFootstepCount() const { return PlayerFootstepCount; }
+
+	/**
+	 * The surface the last played step resolved to.
+	 *
+	 * Reported so a surface fault is a NUMBER in the log rather than an absence:
+	 * with this at WetConcrete while the player stands on the factory catwalk, the
+	 * trace or the SurfaceType->EGNSurface mapping is what is wrong, and the MIXER
+	 * dump says so. Paired with GetPlayerFootstepCount it is the difference
+	 * between "no footsteps" and "footsteps, all on the wrong surface".
+	 */
+	UFUNCTION(BlueprintPure, Category = "Audio|Ambience")
+	EGNSurface GetLastFootstepSurface() const { return LastFootstepSurface; }
+
+	/**
+	 * EPhysicalSurface -> EGNSurface, as a pure table with no world and no trace.
+	 *
+	 * PUBLIC, and deliberately so. The trace that resolves a real step's surface
+	 * cannot be exercised in a headless fixture — there is no UPhysicalMaterial
+	 * to author and no .uasset to reference one from — so a mapping that lived
+	 * behind the trace would be a mapping that NOTHING can ever assert. Exposing
+	 * it is what lets `GrandpaNight.AudioFootstep.Surface` check the table
+	 * directly, and it is the same reason SurfaceGainOffsetDb's siblings are
+	 * readable rather than buried.
+	 *
+	 * ⛔ AND THE HONEST LIMIT OF IT, measured 2026-10-06: THE PROJECT HAS ZERO
+	 * PhysicalMaterial ASSETS. A byte scan of all 643 .uasset under Content/
+	 * finds no PhysicalMaterial package, and DefaultEngine.ini's
+	 * [/Script/Engine.PhysicsSettings] (:750) sets no DefaultPhysicalMaterial, so
+	 * UPhysicalMaterial::DetermineSurfaceType(nullptr) falls back to
+	 * GEngineDefaultPhysMaterial and returns SurfaceType_Default
+	 * (PhysicalMaterial.cpp:186-193). CONSEQUENCE: today every step resolves to
+	 * WetConcrete on every level, and the three-surface bus is real but
+	 * UNDISCRIMINATING. That is a CONTENT gap, not a code one — the instant a
+	 * designer assigns a PhysicalMaterial to a mesh, SurfaceType1/2/3 below take
+	 * effect with no code change, which is the shape this was built to have. Only
+	 * the three surfaces with files behind them get slots: WetAsphalt, WoodPlank
+	 * and StandingWater are listed as still missing in
+	 * Audio/Generated/MANIFEST.md §7 and are NOT given enumerators, for the same
+	 * reason the puddle block refuses to invent a StandingWater set — a slot with
+	 * no files makes an ordinary step return false and the failure looks like a
+	 * broken gate.
+	 */
+	static EGNSurface SurfaceTypeToFootstepSurface(EPhysicalSurface SurfaceType);
+
 	/** Global trim on the footstep bus, on top of the per-surface offsets. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Ambience", meta = (ClampMin = "-24.0", ClampMax = "12.0"))
 	float FootstepGainDb = 0.0f;
@@ -860,6 +932,29 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Tuning", meta = (ClampMin = "1.0", ClampMax = "2.0"))
 	float PuddlePitchScale = 1.35f;
 
+	// --- Player footstep surface probe (lane W8-1, 2026-10-06) ---
+
+	/**
+	 * How far ABOVE the foot the downward surface probe starts.
+	 *
+	 * 200 cm, and it is the same number with the same reasoning as
+	 * GNVerbDriver's FloorProbeUpCm (GNVerbDriver.h:957): a probe origin at the
+	 * capsule centre can sit inside a kerb, a step or a puddle, and a trace that
+	 * starts inside geometry reports that geometry instead of the floor under it.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Tuning", meta = (ClampMin = "0.0", ClampMax = "400.0"))
+	float FootstepProbeUpCm = 200.0f;
+
+	/**
+	 * How far BELOW the foot the surface probe reaches.
+	 *
+	 * 400 cm, again GNVerbDriver's FloorProbeDownCm (GNVerbDriver.h:960) and again
+	 * for its stated reason: a pawn standing on a floor must not read as standing
+	 * over a void, and a floor is not always at the capsule's own height.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio|Tuning", meta = (ClampMin = "50.0", ClampMax = "1000.0"))
+	float FootstepProbeDownCm = 400.0f;
+
 	/**
 	 * How far the Endo reaches while listening, as a MULTIPLIER on EndoFalloffCm
 	 * rather than a raw cm value, so the two cannot drift apart when the base
@@ -1059,6 +1154,40 @@ private:
 
 	static float SurfaceGainOffsetDb(EGNSurface Surface);
 
+	// --- The player's own footsteps (lane W8-1, 2026-10-06) ---
+
+	/**
+	 * The SHIPPING caller of the footstep bus. Called from Tick, once per frame.
+	 *
+	 * It exists because the three public Play* entry points had no caller but a
+	 * console command between them (see GetPlayerFootstepCount for the census).
+	 * A game about a stalker who hunts by sound cannot ship with the player's own
+	 * steps missing while his noise event - which drives him - is present, because
+	 * those two things disagree with each other in exactly the way a player
+	 * notices: he hears you, you do not hear yourself.
+	 *
+	 * The predicate is deliberately the SAME one AGNCharacter::Tick uses for its
+	 * noise (GNCharacter.cpp:355-364): not dead, and at least
+	 * GetFootstepIntervalDistance() of travel since the last step. The cadence
+	 * number is READ OFF THE PAWN rather than re-declared here, which is the whole
+	 * point - a second literal 120 cm in this file would be a second owner of the
+	 * step cadence, and the audio bus and the AI noise bus would then be able to
+	 * disagree about when a step happened.
+	 */
+	void EmitPlayerFootsteps();
+
+	/**
+	 * Which of the three generated surfaces is under a point.
+	 *
+	 * Traces down, reads the hit's UPhysicalMaterial, and maps its EPhysicalSurface
+	 * through SurfaceTypeToFootstepSurface. Returns WetConcrete when the trace hits
+	 * nothing: an un-hit trace must not be a silent footstep, and WetConcrete is
+	 * the documented dominant surface of a wet 1979 park (SFX_IMPLEMENTATION_SPEC.md
+	 * §"6 names", and EGNSurface's own comment), so the fallback is the surface
+	 * that is actually under the player most of the time.
+	 */
+	EGNSurface ResolveFootstepSurface(const FVector& FootLocation) const;
+
 	// --- World / player resolution ---
 
 	/**
@@ -1151,6 +1280,54 @@ private:
 
 	/** FPlatformTime::Seconds() of the last accepted footstep. */
 	double LastFootstepTimeSeconds = -1.0e9;
+
+	// --- Player footstep cadence state (lane W8-1) ---
+
+	/**
+	 * Where the last player step was taken from. The datum the distance cadence
+	 * is measured against, and it is primed before it is compared: a director
+	 * that starts ticking a night 30 s into it must not fire one enormous step
+	 * for all the distance the pawn covered while nobody was listening.
+	 */
+	FVector LastFootstepProbeLocation = FVector::ZeroVector;
+
+	/**
+	 * False until the first observation has been taken. A separate bool rather
+	 * than a sentinel location because the pawn's real spawn point can be the
+	 * origin, and FVector::ZeroVector cannot double as "not measured" - the same
+	 * trap FGNVerbDriverBeatRecord::bHaveFloorZ exists to avoid
+	 * (GNVerbDriver.h:927-930), where L_HomeDawn's floor is genuinely at z=0.
+	 */
+	bool bFootstepCadencePrimed = false;
+
+	/**
+	 * The pawn LastFootstepProbeLocation is a location ON.
+	 *
+	 * THE DIRECTOR SURVIVES A LEVEL TRANSITION, so the datum does not. This is a
+	 * UGameInstanceSubsystem precisely so the ambience bed can cross
+	 * L_ParkNight -> L_FactoryNight without re-loading 6 MB of PCM, which means
+	 * it is still holding a coordinate from the level that just went away. On the
+	 * next level the new pawn's location is thousands of centimetres from it, so
+	 * the first distance comparison of every level after the first is a phantom
+	 * step across the seam - audible, and reported at a wrong distance. Compared
+	 * against the pawn it was measured for, this re-primes instead.
+	 */
+	UPROPERTY(Transient)
+	TWeakObjectPtr<AActor> FootstepCadencePawn;
+
+	/** Incremented in EmitPlayerFootsteps, and nowhere else. See the getter. */
+	int32 PlayerFootstepCount = 0;
+
+	/** The surface the last PLAYED step used, so the MIXER dump can report it. */
+	EGNSurface LastFootstepSurface = EGNSurface::WetConcrete;
+
+	/**
+	 * True once EmitPlayerFootsteps has logged that the possessed pawn is not an
+	 * AGNCharacter. A latch rather than a per-frame line: without it the log
+	 * would carry one identical line per frame for a whole silent night, and a
+	 * flood is not evidence.
+	 */
+	bool bLoggedNonGNCharacterPawn = false;
 
 	/**
 	 * Per-instance random stream, following GNThreat.h:302-303 (FRandomStream

@@ -5,11 +5,14 @@
 
 #include "GNAudioDirector.h"
 
+#include "Character/GNCharacter.h"
 #include "Components/AudioComponent.h"
 #include "Engine/Attenuation.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
+#include "Engine/HitResult.h"
 #include "Engine/World.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GNAudio24.h"
@@ -528,6 +531,17 @@ void UGNAudioDirector::Tick(float /*DeltaTime*/)
 	PumpVoiceLoop(MusicChannel.Incoming);
 	PumpVoiceLoop(MusicChannel.Outgoing);
 	RetireFinishedBedFades();
+
+	// LAST, and the ordering is the reason. Everything above it is starvation
+	// insurance for a looped bed — a bed that runs dry audibly DROPS OUT — while a
+	// footstep that is one frame late is a footstep a fraction of a stride out of
+	// phase with the leg. So the two must never contend for the frame: if the
+	// beds are re-queued first, a slow frame delays a footstep, and if the
+	// footstep goes first, a slow frame starves a bed. The first-ever call also
+	// has to come after SetThreatState above, because that is what brings the
+	// mixer up, and a step played into a mixer that has not started is a step
+	// that competes with the bed voices for the one-shot pool.
+	EmitPlayerFootsteps();
 }
 
 // =========================================================================
@@ -1141,6 +1155,238 @@ bool UGNAudioDirector::PlayPuddleSplash(float Strength, float VolumeDb)
 	return StartClipOnVoice(*Voice, ClipId, Gain, Pitch,
 		/*bLooped*/ false, /*bDry2D*/ false, /*FadeSeconds*/ 0.0f,
 		SplashLocation, FootstepFalloffCm, EGNVoiceRole::Footstep);
+}
+
+// =========================================================================
+// The player's own footsteps — the shipping caller (lane W8-1, 2026-10-06)
+// -------------------------------------------------------------------------
+// Everything above this block is reachable only from a console command. Nothing
+// in a running game reached any of it, so the player never heard their own
+// steps. The three functions below are what make the bus live, and each one is
+// written so that the reason it exists is still readable when the defect comes
+// back.
+//
+// They live here rather than in the character because the character's own
+// footstep event, OnFootstepTaken (GNCharacter.h:547), is a
+// BlueprintImplementableEvent, and a BlueprintImplementableEvent has no C++
+// caller: only a Blueprint can implement one. MEASURED 2026-10-06: it has no
+// implementer either — a latin1 byte scan of all 647 files under Content/
+// (643 .uasset + 4 .umap) finds "OnFootstepTaken" in 0 of them, and
+// "K2Node_OverrideFunction" in 0 of them, so not one Blueprint in the project
+// overrides any function at all. The seam exists, is documented in three
+// research notes as "the natural place to drive this", and is bound to nothing.
+//
+// That is also why this cannot be fixed from GNCharacter.cpp without touching
+// that file: adding a C++ caller to OnFootstepTaken means editing the character.
+// Driving it from the director instead costs one line in Tick and needs no
+// change to a class that other lanes own.
+//
+// THE ONE COST OF DOING IT HERE, STATED RATHER THAN HIDDEN: the cadence detector
+// is duplicated. AGNCharacter::Tick measures the same distance to decide when to
+// report a noise event (GNCharacter.cpp:357-363), and this block measures it again
+// to decide when to play a sound. The distance number is READ OFF THE PAWN
+// (GetFootstepIntervalDistance) rather than re-typed, so the two cannot disagree
+// about how far a step is — but they are two evaluations of one predicate, and
+// the day GNCharacter grows a real footstep event this block should be deleted in
+// favour of it. The alternative was worse: an audio bus with no steps.
+//
+void UGNAudioDirector::EmitPlayerFootsteps()
+{
+	// Same resolution as every other player-audio path in this file: the local
+	// controller's OWN pawn. In the editor and in the front end there is no
+	// local controller, so this is a no-op rather than a step per editor tick.
+	APlayerController* PC = ResolveLocalPlayerController();
+	APawn* const Pawn = PC ? PC->GetPawn() : nullptr;
+	if (!Pawn)
+	{
+		return;
+	}
+
+	AGNCharacter* const Character = Cast<AGNCharacter>(Pawn);
+	if (!Character)
+	{
+		// Latched, and it names the class: a possessed pawn that is not an
+		// AGNCharacter means the step cadence and the gait flags have no owner,
+		// and the honest response to that is one line in the log rather than a
+		// silent night. Falling back to a hard-coded 120 cm here instead would
+		// invent a second cadence the moment it is needed, which is the thing
+		// this block exists to avoid.
+		if (!bLoggedNonGNCharacterPawn)
+		{
+			bLoggedNonGNCharacterPawn = true;
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] player footstep emitter OFF pawn_class=%s reason=not-an-AGNCharacter (the step cadence and gait live on the character; add an AGNCharacter pawn or the emitter will not fire)"),
+				*GetNameSafe(Pawn->GetClass()));
+		}
+		return;
+	}
+
+	// A corpse does not walk, and the character gates its own noise on the same
+	// fact (GNCharacter.cpp:355), so the two do not stop together.
+	if (Character->IsDead())
+	{
+		return;
+	}
+
+	const FVector FootLocation = Pawn->GetActorLocation();
+
+	// Primed, not compared. A director that comes up mid-night must not fire one
+	// step for every centimetre the pawn covered while it was not listening.
+	//
+	// And re-primed whenever the pawn is not the one the datum belongs to, which
+	// is the level-transition case: this subsystem is a UGameInstanceSubsystem
+	// and so deliberately OUTLIVES the map, which means the datum is a coordinate
+	// in a world that no longer exists and the new pawn is thousands of
+	// centimetres from it. Without this the first step of every level after the
+	// first is a phantom step across the seam, at a distance nothing walked.
+	if (!bFootstepCadencePrimed || FootstepCadencePawn.Get() != Pawn)
+	{
+		bFootstepCadencePrimed = true;
+		FootstepCadencePawn = Pawn;
+		LastFootstepProbeLocation = FootLocation;
+		return;
+	}
+
+	const float IntervalCm = Character->GetFootstepIntervalDistance();
+	const float TravelledCm = FVector::Dist(FootLocation, LastFootstepProbeLocation);
+	if (TravelledCm < IntervalCm)
+	{
+		return;
+	}
+
+	// The datum moves only on a step that is actually GIVEN to the bus. Moving it
+	// before the call would let a rate-limited or variant-less step swallow the
+	// distance and go silent for a second interval — the gate's rejected call is
+	// a no-op by contract (PlayFootstep's own note), and this keeps that true for
+	// the cadence too.
+	//
+	// NB the double gate: this distance check and MinFootstepIntervalSeconds are
+	// NOT the same limit and neither subsumes the other. The distance one is the
+	// step cadence; the seconds one stops strafing from stacking steps inside a
+	// single interval. Both are needed, and PlaySurfaceStep still owns the second.
+	//
+	// AND THE DATUM IS ADVANCED ONLY AFTER THE PLAY SUCCEEDS, which is why the
+	// assignment is not here. A step the seconds gate rejects is DEFERRED, not
+	// lost: the pawn keeps the distance it has covered, so the very next tick
+	// retries and succeeds the moment the gate opens. Advancing first would let a
+	// rejected step swallow the whole interval and go silent for a second one.
+	// In practice the gate almost never bites a legitimate step - the cadence at
+	// sprint is 120 cm / 400 cm/s = 0.30 s against a 0.20 s gate - so this is the
+	// strafing case, and there deferring is exactly the documented intent of a
+	// gate whose rejected call is a no-op rather than an error.
+	FGNStepContext Context;
+	Context.Surface = ResolveFootstepSurface(FootLocation);
+	Context.bCrouched = Character->IsCrouched();
+	Context.bSprinting = Character->IsChaseSprintActive();
+	// bInPuddle and PuddleStrength are left at their FGNStepContext defaults
+	// (false / 1.0) ON PURPOSE. A sweep of every .cpp and .h in Source/ finds the
+	// word "Puddle" in no file except this one and a passing mention in
+	// GNVerbDriver.h - so there is NO code path anywhere in the module that can
+	// say whether the pawn is wading, and this emitter cannot invent one without
+	// also guessing. Guessing here would apply the wet transform to every step in
+	// a rain-soaked park, which is the whole park. The field stays settable from
+	// Blueprint (FGNStepContext is BlueprintType) for the level that authors a
+	// puddle volume, and Audio/Generated/MANIFEST.md §7 still lists StandingWater
+	// as having no files at all.
+	if (!PlaySurfaceStep(Context))
+	{
+		return;
+	}
+
+	LastFootstepProbeLocation = FootLocation;
+	++PlayerFootstepCount;
+	// The requested surface, which on this path IS the played surface:
+	// PlaySurfaceStep takes the context by const reference and does not write
+	// back, and bInPuddle is false for every call from here, so its WetConcrete
+	// substitution cannot apply. Reading Context.Surface rather than trying to
+	// reconstruct what PlaySurfaceStep did internally keeps this from becoming a
+	// second, drifting copy of that function's surface logic.
+	LastFootstepSurface = Context.Surface;
+
+	UE_LOG(LogGNLog, Verbose,
+		TEXT("[GNLog] player footstep n=%d surface=%s crouched=%d sprinting=%d travelled_cm=%.1f interval_cm=%.1f"),
+		PlayerFootstepCount,
+		*UEnum::GetValueAsString(LastFootstepSurface),
+		Context.bCrouched ? 1 : 0,
+		Context.bSprinting ? 1 : 0,
+		TravelledCm,
+		IntervalCm);
+}
+
+EGNSurface UGNAudioDirector::ResolveFootstepSurface(const FVector& FootLocation) const
+{
+	UWorld* const World = ResolveWorld();
+	if (!World)
+	{
+		return EGNSurface::WetConcrete;
+	}
+
+	// Start ABOVE the foot and end BELOW it, so a foot resting inside a kerb or a
+	// step still resolves to the floor underneath rather than to whatever the
+	// probe origin happens to be buried in. The band is FootstepProbeUpCm /
+	// FootstepProbeDownCm and both defaults are GNVerbDriver's floor-guard
+	// numbers (GNVerbDriver.h:957, :960) for the same stated reason.
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(FootstepSurfaceProbe), /*bTraceComplex*/ false);
+	Params.bReturnPhysicalMaterial = true;
+
+	// The pawn itself must not be the answer. Without this the trace starts
+	// inside the character and every step reports the character's own capsule —
+	// a permanent, plausible-looking wrong answer, which is worse than no trace.
+	if (const APlayerController* PC = ResolveLocalPlayerController())
+	{
+		if (const APawn* Pawn = PC->GetPawn())
+		{
+			Params.AddIgnoredActor(Pawn);
+		}
+	}
+
+	FHitResult Hit;
+	const FVector Start = FootLocation + FVector::UpVector * FootstepProbeUpCm;
+	const FVector End = FootLocation - FVector::UpVector * FootstepProbeDownCm;
+
+	// ECC_Visibility because it is the channel a footstep cares about: it answers
+	// "what is under the boot", not "what can the player's body hit".
+	if (!World->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params) || !Hit.bBlockingHit)
+	{
+		// No floor under the foot. WetConcrete, not a silent step and not
+		// MetalGrate: the documented dominant surface, and the choice that is
+		// least alarming if it is ever wrong.
+		return EGNSurface::WetConcrete;
+	}
+
+	// The engine's own resolver, not a hand-rolled read of the hit. It is what
+	// every other surface query in the engine goes through, and it handles the
+	// null case itself by falling back to GEngineDefaultPhysMaterial
+	// (PhysicalMaterial.cpp:186-193) — so a hit with no physical material is a
+	// SurfaceType_Default and is mapped by the table below, not special-cased
+	// here.
+	return SurfaceTypeToFootstepSurface(
+		UPhysicalMaterial::DetermineSurfaceType(Hit.PhysMaterial.Get()));
+}
+
+EGNSurface UGNAudioDirector::SurfaceTypeToFootstepSurface(EPhysicalSurface SurfaceType)
+{
+	// Three slots for three generated sets, and NOTHING for WetAsphalt,
+	// WoodPlank or StandingWater — Audio/Generated/MANIFEST.md §7 lists all three
+	// as still missing and the 18 files on disk cover exactly these three
+	// surfaces. A fourth enumerator with no files behind it is what the puddle
+	// block above refuses to invent, and the reason is the same: PlaySurfaceStep
+	// would return false for an ordinary park step and the failure would read as
+	// a broken rate gate.
+	//
+	// SurfaceType_Default is WetConcrete rather than an error because that is
+	// what DetermineSurfaceType returns for a null material AND for the
+	// engine's own default material, and this project has zero PhysicalMaterial
+	// assets, so it is the value every step resolves to today. See the header's
+	// note: this table is the shape that makes a PhysicalMaterial asset a
+	// zero-code-change win, not a claim that the surfaces already discriminate.
+	switch (SurfaceType)
+	{
+	case SurfaceType1: return EGNSurface::WetConcrete;
+	case SurfaceType2: return EGNSurface::Gravel;
+	case SurfaceType3: return EGNSurface::MetalGrate;
+	default:           return EGNSurface::WetConcrete;
+	}
 }
 
 // =========================================================================
@@ -2561,7 +2807,7 @@ void UGNAudioDirector::DumpMixerState()
 	// `[<channel>:<clip>@<n>dB]` stays a self-contained token: a gain is
 	// terminated by its own "dB]" and never by the next bed's name.
 	UE_LOG(LogGNLog, Log,
-		TEXT("[GNLog] MIXER state=%s xfade=%d beds=%s retiring=%d retiring_beds=%s %s pool=%d/%d cached=%d/%.2fMB spatial=%d ear=%d listener=%s step_gate=%.2fs"),
+		TEXT("[GNLog] MIXER state=%s xfade=%d beds=%s retiring=%d retiring_beds=%s %s pool=%d/%d cached=%d/%.2fMB spatial=%d ear=%d listener=%s step_gate=%.2fs player_steps=%d last_step_surface=%s"),
 		*UEnum::GetValueAsString(ThreatState),
 		IsCrossfading() ? 1 : 0,
 		*Beds,
@@ -2575,7 +2821,9 @@ void UGNAudioDirector::DumpMixerState()
 		IsSpatializationEnabled() ? 1 : 0,
 		bEarMode ? 1 : 0,
 		*GetNameSafe(ListenerTarget.Get()),
-		StepGateRemaining);
+		StepGateRemaining,
+		PlayerFootstepCount,
+		*UEnum::GetValueAsString(GetLastFootstepSurface()));
 }
 
 // =========================================================================

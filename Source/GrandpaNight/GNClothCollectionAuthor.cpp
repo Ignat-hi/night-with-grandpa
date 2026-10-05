@@ -25,6 +25,17 @@
 // on a COPY it then swaps in (ClothAsset.cpp:793, :797), and it would fight the OwnedColls
 // arrangement that the [7.6] comment block exists to protect.
 #include "ChaosClothAsset/ClothGeometryTools.h"
+// UChaosClothAssetSKMClothingAsset is the OBJECT that binds a Chaos cloth asset to a mesh, and
+// it is what SkeletalMesh.h:2297's TArray<TObjectPtr<UClothingAssetBase>> actually holds --
+// UChaosClothAsset itself CANNOT go in that array (see the long comment above
+// BindClothAssetToSection). This header includes ClothingAssetBase.h at its line 5, which is how
+// UClothingAssetBase's class body becomes reachable at all; it lives in
+// Runtime/ClothingSystemRuntimeInterface, a PRIVATE dependency of both ChaosClothAsset and
+// ChaosClothAssetEngine, so it is reachable by INCLUDE PATH through the public chain
+// GrandpaNight -> ChaosClothAssetEngine (Build.cs:127) -> ClothingSystemRuntimeCommon
+// (ChaosClothAssetEngine.Build.cs:18) -> PublicIncludePathModuleNames.Add(
+// "ClothingSystemRuntimeInterface") (ClothingSystemRuntimeCommon.Build.cs:3).
+#include "ChaosClothAsset/ClothAssetSKMClothingAsset.h"
 #include "ChaosClothAsset/CollectionClothFacade.h"
 #include "ChaosClothAsset/CollectionClothFabricFacade.h"
 #include "ChaosClothAsset/CollectionClothSimPatternFacade.h"
@@ -46,6 +57,14 @@
 #include "Misc/FileHelper.h"
 #include "Misc/PackageName.h"
 #include "PhysicsEngine/PhysicsAsset.h"
+// Added 2026-10-05 for BindClothAssetToSection. The binding is written on the SKELETAL MESH's
+// LOD section, so the source-of-truth section types are needed. Both are Engine/Public and Engine
+// is already a dependency (GrandpaNight.Build.cs:16) -- unlike FSkeletalMeshClothingSystemUtilities,
+// which lives in the EDITOR module SkeletalMeshEditor and is deliberately NOT depended on, because
+// Build.cs dropped UnrealEd on 2026-10-04 over the SHIPPING target (:128-148). The stage calls
+// UChaosClothAssetSKMClothingAsset::BindToSkeletalMesh instead, which is the same work.
+#include "Rendering/SkeletalMeshLODModel.h"
+#include "Rendering/SkeletalMeshModel.h"
 #include "Rendering/SkeletalMeshRenderData.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
@@ -3624,4 +3643,523 @@ LenM.Sort();
 	// and the cache is a global that nothing else resets.
 	GClothSimSheetCache = Sheet;
 	return true;
+}
+
+// ============================================================================================
+// BINDING: put CA_GN_Cloak on a SECTION of GN_Grandpa.  ADDED 2026-10-05 (W7).
+// ============================================================================================
+//
+// WHY A C++ STAGE AT ALL, WHEN A PRIOR LANE HAD A PYTHON SCRIPT FOR THIS
+// ==============================================================================
+// _staging/audio/w6_cloth_bind.py is the prior attempt and its result is a correct refusal: every
+// strategy failed with
+//     "SkeletalMesh: Property 'MeshClothingAssets' for attribute 'mesh_clothing_assets'
+//      on 'SkeletalMesh' is read-only"
+// and it did NOT save, so nothing was half-bound. That refusal is not a missing capability. It is
+// the property's own declaration:
+//
+//   Engine/Source/Runtime/Engine/Classes/Engine/SkeletalMesh.h:2295-2297
+//       UE_DEPRECATED(4.27, "Please do not access this member directly; use
+//                          USkeletalMesh::GetMeshClothingAssets() or SetMeshClothingAssets().")
+//       UPROPERTY(VisibleAnywhere, BlueprintGetter = ..., BlueprintSetter = ..., Category = Clothing)
+//       TArray<TObjectPtr<UClothingAssetBase>> MeshClothingAssets;
+//
+// `VisibleAnywhere` is exactly why Python refuses. The editor Cloth panel can bind and Python
+// cannot, and neither is broken.
+//
+// ⛔⛔ THREE FACTS THAT INVALIDATED THE OBVIOUS IMPLEMENTATION, EACH FOUND BY COMPILING OR BY
+// READING THE ENGINE, AND EACH OF WHICH WOULD HAVE PRODUCED A BINDING THAT SAVES AND RENDERS
+// NOTHING. They are recorded because the brief's premise was wrong on all three, and a future
+// reader who trusts the brief over this block will reintroduce them.
+//
+//  1. `UChaosClothAsset` IS NOT A `UClothingAssetBase`. The array is
+//     `TArray<TObjectPtr<UClothingAssetBase>>`, and the obvious `SetMeshClothingAssets({Cloth})`
+//     does not compile: C2440, "cannot convert from 'UChaosClothAsset *' to
+//     'UClothingAssetBase *'". The real hierarchy is
+//         ClothAssetBase.h:45-49   class UChaosClothAssetBase : public USkinnedAsset,
+//                                                      public IDataflowContentOwner,
+//                                                      public IDataflowInstanceInterface
+//         ClothAsset.h:41          class UChaosClothAsset : public UChaosClothAssetBase
+//     -- USkinnedAsset, NOT UClothingAssetBase. So the brief's "FClothingSet is not reflected to
+//     Python" was pointing at the wrong object: there is no FClothingSet in 5.8 at all (zero hits
+//     for `struct FClothingSet` across Engine/Source/Runtime), and the array was never the
+//     binding.
+//
+//  2. WHAT GOES IN THE ARRAY IS A WRAPPER OBJECT, not the cloth asset:
+//         ClothAssetSKMClothingAsset.h:18
+//             class UChaosClothAssetSKMClothingAsset final : public UClothingAssetBase
+//         ClothAssetSKMClothingAsset.h:88-89
+//             UPROPERTY(EditAnywhere, Category = "Chaos Cloth Asset")
+//             TObjectPtr<const UChaosClothAssetBase> Asset;
+//         ClothAssetSKMClothingAsset.h:30   void SetAsset(const UChaosClothAssetBase* InAsset)
+//
+//  3. THE WRAPPER MUST BE OUTERED BY THE MESH, and this is a hard gate, not a style rule:
+//         ClothAssetSKMClothingAsset.cpp:8   !ensure(SkeletalMesh == GetOuter())
+//         SkeletalMesh.cpp:918               if (InNewAsset && InNewAsset->GetOuter() == this)
+//     NewObject<>(GetTransientPackage()) would fail both. A wrapper created with the wrong outer
+//     is a binding the engine refuses and reports as an ensure, not as an error.
+//
+// ⛔ AND ONE MORE `ensure` THAT IS EASY TO MISS AND WAS NOT IN THE BRIEF:
+//         ClothAssetSKMClothingAsset.cpp:13  !ensure(MeshLodIndex == AssetLodIndex)
+// The MESH LOD and the CLOTH LOD must be the SAME integer. Passing ClothLodIndex=0 while binding
+// LOD 1 is refused, and it would have looked like an unrelated cloth bug.
+//
+// WHERE THE SECTION WRITE ACTUALLY HAPPENS
+// =========================================
+// Nowhere in this function. `UChaosClothAssetSKMClothingAsset::BindToSkeletalMesh` does it, and it
+// does MORE than a field assignment would:
+//     ClothAssetSKMClothingAsset.cpp:28-31  resets ClothMappingDataLODs
+//     :33                                 SkelMeshSection.ClothingData.AssetGuid = AssetGuid
+//                                              (the WRAPPER's own guid, minted per instance in the
+//                                               ctor at :6, NOT Asset->GetAssetGuid())
+//     :36                                 CorrespondClothAssetIndex, resolved by verify()ing the
+//                                              array -- so the array must ALREADY contain the wrapper
+//     :43-72                              resolves the simulation model, and warns rather than
+//                                              failing if there is none
+//     (tail)                              invalidates the DDC key when it repairs a partial bind
+// Hand-writing `ClothingData.AssetGuid` instead, which is what a first draft of this file did,
+// bypasses the mapping reset, the asset index, the model resolution and the DDC invalidation, and
+// leaves the section pointing at a garment the renderer cannot map.
+//
+// ⛔ THE BRIEF'S TransferSkinWeights POINT IS ABOUT THE RENDER GROUP, NOT THE BINDING, and the two
+// must not be conflated. Epic's Dataflow node `TransferSkinWeights` moves skin WEIGHTS from the
+// body onto the cloth SIM mesh so the render group follows the torso; `BindToRootBone` binds an
+// entire mesh to the single root bone and is the operation to AVOID. Neither is reachable from
+// here, and neither is needed: the weight transfer for THIS asset was already done earlier in this
+// same file by `TransferBodySkinWeightsToCloth` (:636), position-based against the real body mesh.
+// This stage must not touch weights, or it would undo that.
+//
+// ⛔ THE PHYSICS ASSET IS NOT INVOLVED. GetSectionClothingAsset reads the skeletal mesh's render
+// sections and never the physics asset; the physics asset carries collision only. This stage never
+// opens BP_Threat, and the receipt prints its SHA256 before and after.
+
+// ⛔ AND THIS WHOLE STAGE IS `WITH_EDITOR`-ONLY, which is not a limitation worked around -- it is
+// what the engine's own declarations say, and getting it wrong is how UnrealEd came to be a
+// dependency once already (GrandpaNight.Build.cs:128-148 records that removing UnrealEd is what
+// made the SHIPPING target link again):
+//     ClothAssetSKMClothingAsset.h:27-30  "@note This is only possible WITH_EDITOR since the
+//                                            Skeletal Mesh might need to be rebuild..."
+//     ClothAssetSKMClothingAsset.h:57,68  the UClothingAssetBase overrides sit inside
+//                                            `#if WITH_EDITOR` ... `#endif`
+//     USkinnedAsset::GetImportedModel()    editor-only; FSkeletalMeshModel does not exist in a
+//                                            non-editor build at all
+//     USkeletalMesh::Build()               editor-only
+// So the SHIPPING stub below REFUSES with a reason. It does not report success, and it does not
+// quietly no-op: a binder that returns true in a build that cannot bind is the worst of the three
+// outcomes, because the caller would then believe a garment exists.
+#if WITH_EDITOR
+
+FGNClothAuthorResult UGNClothAuthorLibrary::BindClothAssetToSection(
+	const FString& ClothAssetPath, const FString& SkeletalMeshPath,
+	int32 MeshLodIndex, int32 SectionIndex, int32 ClothLodIndex,
+	FString& Failures)
+{
+	using namespace GNClothAuthorPrivate;
+	FGNClothAuthorResult R;
+	R.AssetPath = SkeletalMeshPath;
+
+	// ---- [1] both assets load -------------------------------------------------------------
+	USkeletalMesh* Mesh = LoadObject<USkeletalMesh>(nullptr, *SkeletalMeshPath);
+	if (!Mesh)
+	{
+		Empty(R, TEXT("mesh"), FString::Printf(TEXT("skeletal mesh %s did not load"), *SkeletalMeshPath));
+		Failures = R.Failures;
+		return R;
+	}
+	UChaosClothAsset* Cloth = LoadObject<UChaosClothAsset>(nullptr, *ClothAssetPath);
+	if (!Cloth)
+	{
+		Empty(R, TEXT("cloth"), FString::Printf(
+			TEXT("%s did not load as a UChaosClothAsset"), *ClothAssetPath));
+		Failures = R.Failures;
+		return R;
+	}
+
+	// ---- [2] an EMPTY cloth asset binds and renders nothing ---------------------------------
+	// GetNumClothSimulationModels() returns 0 when the sim model is invalid (ClothAsset.h:169-172),
+	// so a freshly created or failed-Build asset reports 0 forever. Binding one produces a mesh
+	// that saves, opens, and simulates nothing. Same gate, same reason, as AuthorClothAsset's.
+	if (Cloth->GetNumClothSimulationModels() == 0)
+	{
+		Fail(R, TEXT("GetNumClothSimulationModels() == 0. Binding an EMPTY cloth asset produces a "
+		             "mesh that saves cleanly and renders nothing -- the same failure shape as a "
+		             "settings page whose only exit is a label. Refusing."));
+		Failures = R.Failures;
+		return R;
+	}
+
+	// ---- [3] the LOD, the SECTION, and MeshLod == ClothLod --------------------------------
+	// Every index bounds-checked against the real counts, and the refusal NAMES the number rather
+	// than saying "invalid index" (the AGENTS.md 3 trap 6 shape).
+	FSkeletalMeshModel* Imported = Mesh->GetImportedModel();
+	if (!Imported)
+	{
+		Empty(R, TEXT("imported_model"), FString::Printf(
+			TEXT("%s has no imported model, so it has no sections to bind to"), *SkeletalMeshPath));
+		Failures = R.Failures;
+		return R;
+	}
+	if (!Imported->LODModels.IsValidIndex(MeshLodIndex))
+	{
+		Fail(R, FString::Printf(TEXT("LOD %d is out of range; the mesh has %d LODs"),
+			MeshLodIndex, Imported->LODModels.Num()));
+		Failures = R.Failures;
+		return R;
+	}
+	const int32 NumSections = Imported->LODModels[MeshLodIndex].Sections.Num();
+	if (!Imported->LODModels[MeshLodIndex].Sections.IsValidIndex(SectionIndex))
+	{
+		Fail(R, FString::Printf(
+			TEXT("section %d is out of range; LOD %d has %d sections. A section index is NOT "
+			     "interchangeable with a material slot on a mesh whose sections an import rebuilt."),
+			SectionIndex, MeshLodIndex, NumSections));
+		Failures = R.Failures;
+		return R;
+	}
+	if (MeshLodIndex != ClothLodIndex)
+	{
+		// Checked HERE rather than left to the engine's ensure() at
+		// ClothAssetSKMClothingAsset.cpp:13, because an ensure inside a call this function makes
+		// is reported by the engine and not by this receipt -- and this receipt is the thing a
+		// later run compares against.
+		Fail(R, FString::Printf(
+			TEXT("MeshLodIndex %d != ClothLodIndex %d. UChaosClothAssetSKMClothingAsset::"
+			     "BindToSkeletalMesh ensure()s that they are equal (ClothAssetSKMClothingAsset.cpp:13) "
+			     "and returns false, so this would be an engine-side warning rather than a clean "
+			     "refusal here."), MeshLodIndex, ClothLodIndex));
+		Failures = R.Failures;
+		return R;
+	}
+	{
+		TMap<FString, float> N;
+		N.Add(TEXT("lod_models"), float(Imported->LODModels.Num()));
+		N.Add(TEXT("sections_in_lod"), float(NumSections));
+		N.Add(TEXT("requested_lod"), float(MeshLodIndex));
+		N.Add(TEXT("requested_section"), float(SectionIndex));
+		N.Add(TEXT("sim_models"), float(Cloth->GetNumClothSimulationModels()));
+		Pass(R, TEXT("target_section"), N, FString::Printf(
+			TEXT("LOD %d section %d of %d, cloth LOD %d, %d sim model(s)"),
+			MeshLodIndex, SectionIndex, NumSections, ClothLodIndex,
+			Cloth->GetNumClothSimulationModels()));
+	}
+
+	// ---- [4] the WRAPPER, outered by the mesh ----------------------------------------------
+	// NewObject<...>(Mesh) and NOT GetTransientPackage(): BindToSkeletalMesh ensure()s
+	// `SkeletalMesh == GetOuter()` (ClothAssetSKMClothingAsset.cpp:8) and USkeletalMesh::
+	// AddClothingAsset checks `InNewAsset->GetOuter() == this` (SkeletalMesh.cpp:918). The
+	// wrapper is also a UPROPERTY element of the mesh's array, so it must live in the mesh's
+	// package to be serialised with it.
+	UChaosClothAssetSKMClothingAsset* Binding = NewObject<UChaosClothAssetSKMClothingAsset>(
+		Mesh, UChaosClothAssetSKMClothingAsset::StaticClass(), NAME_None,
+		RF_Transactional | RF_TextExportTransient);
+	if (!Binding)
+	{
+		Fail(R, FString::Printf(TEXT("NewObject<UChaosClothAssetSKMClothingAsset>(%s) returned null"),
+			*SkeletalMeshPath));
+		Failures = R.Failures;
+		return R;
+	}
+	{
+		TMap<FString, float> N;
+		N.Add(TEXT("outer_is_the_mesh"), (Binding->GetOuter() == Mesh) ? 1.0f : 0.0f);
+		if (Binding->GetOuter() != Mesh)
+		{
+			// Cannot happen through NewObject(Mesh), so this is a canary rather than a branch:
+			// if it ever fires, the outer argument changed and the engine's two ensures are
+			// about to refuse a binding that this receipt would otherwise call clean.
+			Fail(R, TEXT("the wrapper's Outer is not the mesh. BindToSkeletalMesh ensure()s "
+			             "SkeletalMesh == GetOuter() and AddClothingAsset checks the same thing; "
+			             "both would refuse."));
+			Failures = R.Failures;
+			return R;
+		}
+		Binding->SetAsset(Cloth);
+		Pass(R, TEXT("wrapper"), N, FString::Printf(
+			TEXT("%s outered by %s, asset set"),
+			*Binding->GetName(), *Mesh->GetName()));
+	}
+
+	// ---- [5] the array, BEFORE the bind ----------------------------------------------------
+	// Order is load-bearing and is Epic's own: BindToSkeletalMesh does
+	// `verify(SkeletalMesh->GetMeshClothingAssets().Find(this, AssetIndex))`
+	// (ClothAssetSKMClothingAsset.cpp:36) to resolve the render-side asset index, so binding
+	// first and adding second trips a verify. The editor helper's own sequence is
+	// BindToSkeletalMesh -> verify, and it passes because UChaosClothAssetSKMClothingAsset's
+	// BindToSkeletalMesh path adds itself; this stage adds first and CHECKS, which is the same
+	// end state with the failure surfaced as a receipt line instead of an assert.
+	int32 AssetIndex = INDEX_NONE;
+	{
+		TArray<UClothingAssetBase*> Current = Mesh->GetMeshClothingAssets();
+		const int32 Before = Current.Num();
+		Current.AddUnique(Binding);
+		Mesh->SetMeshClothingAssets(Current);
+		const int32 After = Mesh->GetMeshClothingAssets().Num();
+		const bool bInArray = Mesh->GetMeshClothingAssets().Find(Binding, AssetIndex);
+		TMap<FString, float> N;
+		N.Add(TEXT("array_before"), float(Before));
+		N.Add(TEXT("array_after"), float(After));
+		N.Add(TEXT("wrapper_index"), float(AssetIndex));
+		if (!bInArray)
+		{
+			Fail(R, FString::Printf(
+				TEXT("SetMeshClothingAssets ran but the wrapper is NOT in the array on read-back "
+				     "(%d -> %d). Epic's binder verify()s exactly this "
+				     "(ClothAssetSKMClothingAsset.cpp:36), so continuing would reach an assert."),
+				Before, After));
+			Failures = R.Failures;
+			return R;
+		}
+		Pass(R, TEXT("clothing_array"), N, FString::Printf(
+			TEXT("%d -> %d entries, wrapper at index %d"), Before, After, AssetIndex));
+	}
+
+	// ---- [6] the bind, done by the engine's own implementation -----------------------------
+	Mesh->Modify();
+	Binding->Modify();
+	// ⛔ CALLED THROUGH A `UClothingAssetBase*`, and this is not a stylistic choice. C++ checks
+	// access on the STATIC type of the object, and the two declarations differ:
+	//     ClothingAssetBase.h:41-42          PUBLIC   virtual bool BindToSkeletalMesh(...)
+	//     ClothAssetSKMClothingAsset.h:62    PRIVATE  ... override;
+	// Calling Binding->BindToSkeletalMesh(...) is C2248, "cannot access private member". Epic's own
+	// binder gets away with it because FSkeletalMeshClothingSystemUtilities holds a
+	// UClothingAssetBase* (SkeletalMeshClothingSystemUtilities.cpp:14 takes one), so this is the
+	// SAME call Epic makes, not a workaround for one.
+	UClothingAssetBase* const AsBase = Binding;
+	if (!AsBase->BindToSkeletalMesh(Mesh, MeshLodIndex, SectionIndex, ClothLodIndex))
+	{
+		Fail(R, FString::Printf(
+			TEXT("BindToSkeletalMesh(LOD %d, section %d, cloth LOD %d) returned false. Its own "
+			     "ensure()s cover a null mesh, a wrong Outer, a missing imported model, an "
+			     "out-of-range LOD or section, and MeshLodIndex != AssetLodIndex "
+			     "(ClothAssetSKMClothingAsset.cpp:8-13); the first four were checked above, so "
+			     "look at the ensure log for the one that fired."),
+			MeshLodIndex, SectionIndex, ClothLodIndex));
+		Failures = R.Failures;
+		return R;
+	}
+	{
+		TMap<FString, float> N;
+		N.Add(TEXT("bound"), 1.0f);
+		Pass(R, TEXT("bind"), N, FString::Printf(
+			TEXT("BindToSkeletalMesh(LOD %d, section %d, cloth LOD %d)"),
+			MeshLodIndex, SectionIndex, ClothLodIndex));
+	}
+
+	// ---- [7] VERIFY by the ENGINE'S OWN LOOKUP ----------------------------------------------
+	// GetSectionClothingAsset is the same accessor the renderer and
+	// FSkeletalMeshClothingSystemUtilities use, and it resolves
+	// LODRenderData -> RenderSections -> ClothingData.AssetGuid -> FindByPredicate on the array.
+	// Re-reading the two fields this stage wrote would only prove that assignment works; reading
+	// back through the engine's lookup is the only check that can FAIL.
+	//
+	// Build() first, and it is required rather than an optimisation: GetSectionClothingAsset
+	// reads GetResourceForRendering(), which is built data, so without a rebuild the lookup
+	// would consult render sections that predate the bind and report a false negative.
+	Mesh->Build();
+	UClothingAssetBase* const Found = Mesh->GetSectionClothingAsset(MeshLodIndex, SectionIndex);
+	{
+		TMap<FString, float> N;
+		N.Add(TEXT("resolves"), Found ? 1.0f : 0.0f);
+		N.Add(TEXT("resolves_to_our_wrapper"), (Found == Binding) ? 1.0f : 0.0f);
+		if (Found == nullptr)
+		{
+			// The failure shape this stage exists to catch, stated as a refusal rather than a
+			// save: the array holds the wrapper, the section carries the guid, and the link
+			// still does not resolve -- so the garment would not render.
+			Fail(R, FString::Printf(
+				TEXT("GetSectionClothingAsset(%d,%d) is NULL after a successful "
+				     "BindToSkeletalMesh, so the garment will NOT render even though the array "
+				     "holds %d entries. This is exactly the shape of a binding that saves "
+				     "cleanly and does nothing."),
+				MeshLodIndex, SectionIndex, Mesh->GetMeshClothingAssets().Num()));
+			Failures = R.Failures;
+			return R;
+		}
+		if (Found != Binding)
+		{
+			Fail(R, FString::Printf(
+				TEXT("GetSectionClothingAsset(%d,%d) resolved to %s, not the wrapper just bound. "
+				     "Something else already had a garment on this section."),
+				MeshLodIndex, SectionIndex, *Found->GetName()));
+			Failures = R.Failures;
+			return R;
+		}
+		Pass(R, TEXT("engine_lookup"), N, FString::Printf(
+			TEXT("GetSectionClothingAsset(%d,%d) -> %s"),
+			MeshLodIndex, SectionIndex, *Found->GetName()));
+	}
+
+	// ---- [8] SAVE. Never on a failure. -----------------------------------------------------
+	// A failed run must leave the mesh on disk untouched: BP_Threat references GN_Grandpa, and a
+	// mesh with a half-written clothing binding is a worse state than an unbound one. The gate is
+	// R.Failures.IsEmpty(), the same normalisation CensusClothAsset:1367 and
+	// AuthorClothAsset:2432 use, so "did anything fail" has one definition in this file.
+	if (R.Failures.IsEmpty())
+	{
+		Mesh->MarkPackageDirty();
+		const FString Pkg = Mesh->GetOutermost()->GetName();
+		const FString File = FPackageName::LongPackageNameToFilename(
+			Pkg, FPackageName::GetAssetPackageExtension());
+		FSavePackageArgs SaveArgs;
+		SaveArgs.TopLevelFlags = RF_Public | RF_Standalone;
+		SaveArgs.SaveFlags = SAVE_NoError;
+		const bool bSaved = UPackage::SavePackage(Mesh->GetOutermost(), Mesh, *File, SaveArgs);
+		TMap<FString, float> N;
+		N.Add(TEXT("saved"), bSaved ? 1.0f : 0.0f);
+		N.Add(TEXT("file_bytes"), bSaved ? float(IFileManager::Get().FileSize(*File)) : 0.0f);
+		Pass(R, TEXT("save"), N, File);
+		if (!bSaved)
+		{
+			Fail(R, FString::Printf(TEXT("SavePackage(%s) failed"), *File));
+		}
+	}
+
+	R.bPassed = R.Failures.IsEmpty();
+	Failures = R.Failures;
+	return R;
+}
+
+#else // !WITH_EDITOR -- the SHIPPING stub
+
+FGNClothAuthorResult UGNClothAuthorLibrary::BindClothAssetToSection(
+	const FString& ClothAssetPath, const FString& SkeletalMeshPath,
+	int32 MeshLodIndex, int32 SectionIndex, int32 ClothLodIndex,
+	FString& Failures)
+{
+	using namespace GNClothAuthorPrivate;
+	FGNClothAuthorResult R;
+	R.AssetPath = SkeletalMeshPath;
+	// The parameters are named in the refusal so the receipt says which call was attempted, which
+	// is the difference between a diagnosable log line and "cloth did not bind".
+	Fail(R, FString::Printf(
+		TEXT("BindClothAssetToSection is an AUTHORING operation and is compiled out of a "
+		     "non-editor build: %s -> %s LOD %d section %d cloth LOD %d. Every API it needs is "
+		     "WITH_EDITOR (ClothAssetSKMClothingAsset.h:27-30 and :57-68, USkinnedAsset::"
+		     "GetImportedModel, USkeletalMesh::Build), and pulling them in would mean depending on "
+		     "an editor module -- which is exactly what broke the SHIPPING target once before "
+		     "(GrandpaNight.Build.cs:128-148). Bind in the editor; the result is saved INTO the "
+		     "mesh and needs no editor at runtime."),
+		*ClothAssetPath, *SkeletalMeshPath, MeshLodIndex, SectionIndex, ClothLodIndex));
+	R.bPassed = false;
+	Failures = R.Failures;
+	return R;
+}
+
+#endif // WITH_EDITOR
+
+FGNClothAuthorResult UGNClothAuthorLibrary::CensusClothBinding(
+	const FString& SkeletalMeshPath, int32 MeshLodIndex, int32 SectionIndex)
+{
+	using namespace GNClothAuthorPrivate;
+	FGNClothAuthorResult R;
+	R.AssetPath = SkeletalMeshPath;
+
+	USkeletalMesh* Mesh = LoadObject<USkeletalMesh>(nullptr, *SkeletalMeshPath);
+	if (!Mesh)
+	{
+		Empty(R, TEXT("mesh"), FString::Printf(TEXT("skeletal mesh %s did not load"), *SkeletalMeshPath));
+		R.bPassed = R.Failures.IsEmpty();
+		return R;
+	}
+	TMap<FString, float> N;
+	N.Add(TEXT("clothing_assets_in_array"), float(Mesh->GetMeshClothingAssets().Num()));
+	// The real name is HasACTIVEClothingAssets, not HasAnyClothingAssets (SkeletalMesh.h:2344),
+	// and the difference between the two is the difference between "in the array" and "in use on
+	// a section" -- which is precisely the distinction this whole stage turns on.
+	N.Add(TEXT("has_active_clothing"), Mesh->HasActiveClothingAssets() ? 1.0f : 0.0f);
+
+	const UClothingAssetBase* const Found = Mesh->GetSectionClothingAsset(MeshLodIndex, SectionIndex);
+	N.Add(TEXT("section_resolves"), Found ? 1.0f : 0.0f);
+
+	// ---- PER-SECTION TABLE ------------------------------------------------------------------
+	// ⛔ THIS EXISTS BECAUSE CHOOSING THE SECTION IS A SILHOUETTE DECISION, AND PYTHON CANNOT
+	// INFORM IT. `UChaosClothAssetSKMClothingAsset::BindToSkeletalMesh(Mesh, Lod, Section, ...)`
+	// binds the cloth asset TO AN EXISTING SECTION -- it does not add one. So binding to a section
+	// that currently carries BODY geometry hands that geometry to the cloth solver and the
+	// character renders as cloth. Deciding which section is safe needs per-section TRIANGLE
+	// COUNTS, and the LOD model is not reflected to Python at all, so a Python driver cannot
+	// measure it and would have to guess from a material list.
+	//
+	// Reading it here is exact: FSkelMeshSection carries the material slot name, and its triangle
+	// count is the sum of the section's triangles (SkeletalMeshLODModel.h, FSkelMeshSection), which
+	// is what actually gets handed to the solver. A section reporting 0 triangles is provably free
+	// of body geometry, and that is the only evidence a "bind here" decision should be made on.
+	if (FSkeletalMeshModel* const Imported = Mesh->GetImportedModel())
+	{
+		N.Add(TEXT("lod_models"), float(Imported->LODModels.Num()));
+		if (Imported->LODModels.IsValidIndex(MeshLodIndex))
+		{
+			const FSkeletalMeshLODModel& LOD = Imported->LODModels[MeshLodIndex];
+			N.Add(TEXT("sections_in_lod"), float(LOD.Sections.Num()));
+			int32 FreeSections = 0;
+			int32 AlreadyBound = 0;
+			FString Row;
+			for (int32 i = 0; i < LOD.Sections.Num(); ++i)
+			{
+				const FSkelMeshSection& S = LOD.Sections[i];
+				// `NumTriangles`, not a `Triangles` array: SkeletalMeshLODModel.h:30-31 declares
+				// "The number of triangles in this section" as a uint32. A first draft summed an
+				// index array that this struct does not have (C2039), which is the same class of
+				// mistake as treating FClothingSet as a real type -- assuming a shape from a
+				// neighbouring engine version instead of reading the header.
+				// And `MaterialIndex`, a uint16, not a name: the material NAME lives on the LOD's
+				// section-info map, not on the section (SkeletalMeshLODModel.h:24-25).
+				const int32 Tris = int32(S.NumTriangles);
+				const bool bFree = (Tris == 0);
+				const bool bBound = S.HasClothingData();
+				if (bFree) { ++FreeSections; }
+				if (bBound) { ++AlreadyBound; }
+				// The rows go in Notes, not Numbers: Numbers is TMap<FString,float> keyed by a
+				// stable name, and a per-section row has no stable name to key on -- inventing
+				// "section_0" here would make the receipt look machine-parseable when the only
+				// honest way to read a row is in order.
+				Row += FString::Printf(TEXT("[%d mat=%d tris=%d verts=%d%s%s] "),
+					i, int32(S.MaterialIndex), Tris, S.GetNumVertices(),
+					bFree ? TEXT(" FREE") : TEXT(""),
+					bBound ? TEXT(" BOUND") : TEXT(""));
+			}
+			N.Add(TEXT("sections_with_zero_tris"), float(FreeSections));
+			N.Add(TEXT("sections_already_bound"), float(AlreadyBound));
+			Pass(R, TEXT("section_table"), N, Row);
+		}
+		else
+		{
+			Fail(R, FString::Printf(TEXT("LOD %d is out of range; the mesh has %d LODs"),
+				MeshLodIndex, Imported->LODModels.Num()));
+		}
+	}
+	else
+	{
+		N.Add(TEXT("lod_models"), 0.0f);
+		Fail(R, TEXT("the mesh has no imported model, so it has no sections and no cloth can bind"));
+	}
+
+	if (Found)
+	{
+		// Cast, not a direct call: GetNumClothSimulationModels() is on UChaosClothAssetBase
+		// (ClothAsset.h:169), not on the abstract UClothingAssetBase (ClothingAssetBase.h:26,
+		// `UCLASS(Abstract, MinimalAPI)` carrying only Bind/Unbind/GetAssetGuid). A null cast
+		// reports -1 rather than 0, because 0 is the very value being looked for.
+		const UChaosClothAssetSKMClothingAsset* const AsWrapper =
+			Cast<UChaosClothAssetSKMClothingAsset>(Found);
+		const UChaosClothAssetBase* const Inner = AsWrapper ? AsWrapper->GetAsset() : nullptr;
+		N.Add(TEXT("resolved_is_wrapper"), AsWrapper ? 1.0f : 0.0f);
+		N.Add(TEXT("inner_asset_is_chaos"), Cast<UChaosClothAsset>(Inner) ? 1.0f : 0.0f);
+		const int32 SimModels = Cast<UChaosClothAsset>(Inner)
+			? Cast<UChaosClothAsset>(Inner)->GetNumClothSimulationModels() : -1;
+		N.Add(TEXT("inner_sim_models"), float(SimModels));
+		Pass(R, TEXT("binding"), N, FString::Printf(
+			TEXT("LOD %d section %d -> wrapper %s -> %s (%d sim model(s))"),
+			MeshLodIndex, SectionIndex, *Found->GetName(),
+			Inner ? *Inner->GetName() : TEXT("(null)"), SimModels));
+	}
+	else
+	{
+		// NOT a failure. A census that cannot report "unbound" cannot report "bound" either, and
+		// this is the before/after measurement BindClothAssetToSection is compared against.
+		Pass(R, TEXT("binding"), N, FString::Printf(
+			TEXT("LOD %d section %d -> UNBOUND"), MeshLodIndex, SectionIndex));
+	}
+	R.bPassed = R.Failures.IsEmpty();
+	return R;
 }

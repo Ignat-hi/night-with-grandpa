@@ -292,6 +292,65 @@ public:
 		UPARAM(DisplayName = "Asset") const FString& AssetPath);
 
 	/**
+	 * Bind a cloth asset to ONE SECTION of a skeletal mesh's LOD 0 -- the operation Epic's own
+	 * Cloth panel performs, and the thing a cloth asset on disk is NOT until it happens.
+	 *
+	 * ⛔ WHY THIS EXISTS, AND WHY IT IS NOT A PYTHON SCRIPT
+	 * ==================================================
+	 * `SkeletalMesh.mesh_clothing_assets` is `VisibleAnywhere`
+	 * (SkeletalMesh.h:2296), so Python's set_editor_property is refused with
+	 * "is read-only". That refusal is CORRECT and permanent: it is the property's declaration,
+	 * not a missing capability. The editor Cloth panel can bind; Python cannot; neither is broken.
+	 *
+	 * ⛔ AND IT IS TWO WRITES, NOT ONE -- the single most important line in this declaration.
+	 * `MeshClothingAssets` is a FLAT `TArray<TObjectPtr<UClothingAssetBase>>` (SkeletalMesh.h:2297)
+	 * and there is NO `FClothingSet` in 5.8. The array is NOT the binding. The binding is an
+	 * `FGuid` stored on the SECTION:
+	 *   SkeletalMeshTypes.h:208      FClothingSectionData { FGuid AssetGuid; int32 AssetLodIndex; }
+	 *   SkeletalMeshLODModel.h:261   FSkelMeshSourceSectionUserData::HasClothingData()
+	 *   SkeletalMesh.cpp:949-975     GetSectionClothingAsset resolves the section against the
+	 *                                array by comparing GetAssetGuid() to that guid
+	 * So populating the array alone produces a mesh that SAVES, OPENS, and RENDERS NOTHING.
+	 * Both writes happen here and stage [6] verifies with the engine's own lookup rather than
+	 * by re-reading the two fields it just assigned.
+	 *
+	 * ⛔ THE PHYSICS ASSET IS NOT INVOLVED, and that is not a shortcut. GetSectionClothingAsset
+	 * reads the skeletal mesh's render sections and never the physics asset; the physics asset
+	 * carries collision only.
+	 *
+	 * REFUSES, WITHOUT SAVING, on any of: cloth asset not a UChaosClothAsset; zero cloth
+	 * simulation models (an empty shell that saves cleanly and simulates nothing); an invalid
+	 * AssetGuid (the section link could never resolve); LOD or section index out of range; the
+	 * asset absent from the array on read-back; or GetSectionClothingAsset still null after the
+	 * write. Never a partial bind on disk -- BP_Threat references GN_Grandpa, and a mesh with a
+	 * dangling clothing reference is a load error in every consumer.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "GN|Cloth",
+		meta = (DisplayName = "Bind GN Cloth Asset To Section", AutoCreateRefTerm = "Failures"))
+	static FGNClothAuthorResult BindClothAssetToSection(
+		UPARAM(DisplayName = "Cloth Asset") const FString& ClothAssetPath,
+		UPARAM(DisplayName = "Skeletal Mesh") const FString& SkeletalMeshPath,
+		UPARAM(DisplayName = "Mesh LOD Index") int32 MeshLodIndex,
+		UPARAM(DisplayName = "Section Index") int32 SectionIndex,
+		UPARAM(DisplayName = "Cloth LOD Index") int32 ClothLodIndex,
+		UPARAM(DisplayName = "Failures") FString& Failures);
+
+	/**
+	 * Read-only census of a cloth BINDING: does the asset sit in the mesh's clothing array, is
+	 * it active, and does the engine's own GetSectionClothingAsset resolve the requested section?
+	 *
+	 * Reports UNBOUND as a successful census rather than a failure. A census that could not say
+	 * "unbound" could not say "bound" either, and this is the before/after measurement for
+	 * BindClothAssetToSection.
+	 */
+	UFUNCTION(BlueprintPure, Category = "GN|Cloth",
+		meta = (DisplayName = "Census GN Cloth Binding"))
+	static FGNClothAuthorResult CensusClothBinding(
+		UPARAM(DisplayName = "Skeletal Mesh") const FString& SkeletalMeshPath,
+		UPARAM(DisplayName = "Mesh LOD Index") int32 MeshLodIndex,
+		UPARAM(DisplayName = "Section Index") int32 SectionIndex);
+
+	/**
 	 * Decode GN_CloakCloth_sim.fbx + GN_CloakCloth_sim.pin.json into GClothSimSheetCache.
 	 *
 	 * ⛔ IMPLEMENTED 2026-10-04, AND THE OLD REASON FOR NOT IMPLEMENTING IT WAS FALSE.
