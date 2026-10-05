@@ -1,0 +1,3479 @@
+{
+ "mode": "LIVE",
+ "ceiling_dbtp": -4.0,
+ "oversample": 4,
+ "files": [
+  {
+   "file": "Audio/Music\\CS_FINALE_Escape_Dawn.wav",
+   "out": "Audio/Mastered/Music/CS_FINALE_Escape_Dawn.wav",
+   "group": "music_cue",
+   "target_rms_dbfs": -16.0,
+   "gain_db": 0.0,
+   "ch": 2,
+   "sr": 48000,
+   "bits": 24,
+   "before": {
+    "truepeak_dbtp": -0.37,
+    "rms_dbfs": -19.93,
+    "lra_approx_lu": 19.98,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -0.37,
+   "needs_limiter": true,
+   "limiter_depth_db": 3.63,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 3.68,
+   "tp_after_limit_db": -4.05,
+   "after": {
+    "truepeak_dbtp": -4.05,
+    "rms_dbfs": -21.84,
+    "lra_approx_lu": 20.31,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Music\\CS_INTRO_Arrival.wav",
+   "out": "Audio/Mastered/Music/CS_INTRO_Arrival.wav",
+   "group": "music_cue",
+   "target_rms_dbfs": -16.0,
+   "gain_db": 0.0,
+   "ch": 2,
+   "sr": 48000,
+   "bits": 24,
+   "before": {
+    "truepeak_dbtp": -0.87,
+    "rms_dbfs": -18.51,
+    "lra_approx_lu": 48.3,
+    "clipped_samples": 1
+   },
+   "tp_after_gain_db": -0.87,
+   "needs_limiter": true,
+   "limiter_depth_db": 3.13,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 4.05,
+   "tp_after_limit_db": -4.92,
+   "after": {
+    "truepeak_dbtp": -4.92,
+    "rms_dbfs": -22.41,
+    "lra_approx_lu": 48.31,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Music\\CS_MIDPOINT_Discovery.wav",
+   "out": "Audio/Mastered/Music/CS_MIDPOINT_Discovery.wav",
+   "group": "music_cue",
+   "target_rms_dbfs": -16.0,
+   "gain_db": 0.0,
+   "ch": 2,
+   "sr": 48000,
+   "bits": 24,
+   "before": {
+    "truepeak_dbtp": -2.66,
+    "rms_dbfs": -19.46,
+    "lra_approx_lu": 31.0,
+    "clipped_samples": 7
+   },
+   "tp_after_gain_db": -2.66,
+   "needs_limiter": true,
+   "limiter_depth_db": 1.34,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 4.05,
+   "tp_after_limit_db": -6.51,
+   "after": {
+    "truepeak_dbtp": -6.51,
+    "rms_dbfs": -23.41,
+    "lra_approx_lu": 30.95,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Music\\MUS_Ambient_Factory.wav",
+   "out": "Audio/Mastered/Music/MUS_Ambient_Factory.wav",
+   "group": "music_bed",
+   "target_rms_dbfs": -20.0,
+   "gain_db": -2.22,
+   "ch": 2,
+   "sr": 48000,
+   "bits": 24,
+   "before": {
+    "truepeak_dbtp": -0.08,
+    "rms_dbfs": -17.78,
+    "lra_approx_lu": 10.93,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -2.3,
+   "needs_limiter": true,
+   "limiter_depth_db": 1.7,
+   "gain_applied_db": -2.22,
+   "limiter_reduction_db": 1.8,
+   "tp_after_limit_db": -4.09,
+   "after": {
+    "truepeak_dbtp": -4.09,
+    "rms_dbfs": -21.75,
+    "lra_approx_lu": 10.93,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Music\\MUS_Ambient_Park.wav",
+   "out": "Audio/Mastered/Music/MUS_Ambient_Park.wav",
+   "group": "music_bed",
+   "target_rms_dbfs": -20.0,
+   "gain_db": 0.0,
+   "ch": 2,
+   "sr": 48000,
+   "bits": 24,
+   "before": {
+    "truepeak_dbtp": -4.56,
+    "rms_dbfs": -24.61,
+    "lra_approx_lu": 18.57,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -4.56,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -4.56,
+   "after": {
+    "truepeak_dbtp": -4.56,
+    "rms_dbfs": -24.61,
+    "lra_approx_lu": 18.57,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Music\\MUS_Chase_1.wav",
+   "out": "Audio/Mastered/Music/MUS_Chase_1.wav",
+   "group": "music_cue",
+   "target_rms_dbfs": -16.0,
+   "gain_db": 0.0,
+   "ch": 2,
+   "sr": 48000,
+   "bits": 24,
+   "before": {
+    "truepeak_dbtp": -1.82,
+    "rms_dbfs": -17.48,
+    "lra_approx_lu": 19.47,
+    "clipped_samples": 1
+   },
+   "tp_after_gain_db": -1.82,
+   "needs_limiter": true,
+   "limiter_depth_db": 2.18,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 4.05,
+   "tp_after_limit_db": -5.87,
+   "after": {
+    "truepeak_dbtp": -5.87,
+    "rms_dbfs": -21.15,
+    "lra_approx_lu": 19.61,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Music\\MUS_Chase_2.wav",
+   "out": "Audio/Mastered/Music/MUS_Chase_2.wav",
+   "group": "music_cue",
+   "target_rms_dbfs": -16.0,
+   "gain_db": 0.0,
+   "ch": 2,
+   "sr": 48000,
+   "bits": 24,
+   "before": {
+    "truepeak_dbtp": -3.13,
+    "rms_dbfs": -18.66,
+    "lra_approx_lu": 26.87,
+    "clipped_samples": 1
+   },
+   "tp_after_gain_db": -3.13,
+   "needs_limiter": true,
+   "limiter_depth_db": 0.87,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 4.05,
+   "tp_after_limit_db": -4.33,
+   "after": {
+    "truepeak_dbtp": -4.33,
+    "rms_dbfs": -20.29,
+    "lra_approx_lu": 26.44,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Music\\MUS_Menu_Title.wav",
+   "out": "Audio/Mastered/Music/MUS_Menu_Title.wav",
+   "group": "music_cue",
+   "target_rms_dbfs": -16.0,
+   "gain_db": 0.0,
+   "ch": 2,
+   "sr": 48000,
+   "bits": 24,
+   "before": {
+    "truepeak_dbtp": -4.16,
+    "rms_dbfs": -17.8,
+    "lra_approx_lu": 15.62,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -4.16,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -4.16,
+   "after": {
+    "truepeak_dbtp": -4.16,
+    "rms_dbfs": -17.8,
+    "lra_approx_lu": 15.62,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Music\\PCM16\\STG_Death.wav",
+   "out": "Audio/Mastered/Music/PCM16/STG_Death.wav",
+   "group": "music_cue",
+   "target_rms_dbfs": -16.0,
+   "gain_db": 0.0,
+   "ch": 2,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -14.9,
+    "rms_dbfs": -28.25,
+    "lra_approx_lu": 30.17,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -14.9,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -14.9,
+   "after": {
+    "truepeak_dbtp": -14.9,
+    "rms_dbfs": -28.25,
+    "lra_approx_lu": 30.17,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Music\\PCM16\\STG_Jumpscare.wav",
+   "out": "Audio/Mastered/Music/PCM16/STG_Jumpscare.wav",
+   "group": "music_cue",
+   "target_rms_dbfs": -16.0,
+   "gain_db": 0.0,
+   "ch": 2,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -6.82,
+    "rms_dbfs": -27.74,
+    "lra_approx_lu": 41.14,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -6.82,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -6.82,
+   "after": {
+    "truepeak_dbtp": -6.82,
+    "rms_dbfs": -27.74,
+    "lra_approx_lu": 41.14,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Music\\PCM16\\STG_Lose.wav",
+   "out": "Audio/Mastered/Music/PCM16/STG_Lose.wav",
+   "group": "music_cue",
+   "target_rms_dbfs": -16.0,
+   "gain_db": 0.0,
+   "ch": 2,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -8.78,
+    "rms_dbfs": -31.12,
+    "lra_approx_lu": 20.07,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -8.78,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -8.78,
+   "after": {
+    "truepeak_dbtp": -8.78,
+    "rms_dbfs": -31.12,
+    "lra_approx_lu": 20.07,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Music\\PCM16\\STG_Win_Dawn.wav",
+   "out": "Audio/Mastered/Music/PCM16/STG_Win_Dawn.wav",
+   "group": "music_cue",
+   "target_rms_dbfs": -16.0,
+   "gain_db": 0.0,
+   "ch": 2,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -6.26,
+    "rms_dbfs": -26.47,
+    "lra_approx_lu": 38.37,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -6.26,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -6.26,
+   "after": {
+    "truepeak_dbtp": -6.26,
+    "rms_dbfs": -26.47,
+    "lra_approx_lu": 38.37,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandma_01_en.wav",
+   "out": "Audio/Mastered/Voice/grandma_01_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.73,
+    "rms_dbfs": -19.91,
+    "lra_approx_lu": 6.17,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -3.73,
+   "needs_limiter": true,
+   "limiter_depth_db": 0.27,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.64,
+   "tp_after_limit_db": -6.37,
+   "after": {
+    "truepeak_dbtp": -6.37,
+    "rms_dbfs": -22.55,
+    "lra_approx_lu": 6.17,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandma_01_ru.wav",
+   "out": "Audio/Mastered/Voice/grandma_01_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -3.19,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -1.92,
+    "rms_dbfs": -14.81,
+    "lra_approx_lu": 9.3,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -5.11,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -3.19,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -5.11,
+   "after": {
+    "truepeak_dbtp": -5.11,
+    "rms_dbfs": -18.0,
+    "lra_approx_lu": 9.3,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandma_02_en.wav",
+   "out": "Audio/Mastered/Voice/grandma_02_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -0.06,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -2.28,
+    "rms_dbfs": -17.94,
+    "lra_approx_lu": 5.4,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -2.34,
+   "needs_limiter": true,
+   "limiter_depth_db": 1.66,
+   "gain_applied_db": -0.06,
+   "limiter_reduction_db": 2.58,
+   "tp_after_limit_db": -4.82,
+   "after": {
+    "truepeak_dbtp": -4.82,
+    "rms_dbfs": -20.58,
+    "lra_approx_lu": 5.41,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandma_02_ru.wav",
+   "out": "Audio/Mastered/Voice/grandma_02_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -0.84,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -2.62,
+    "rms_dbfs": -17.16,
+    "lra_approx_lu": 8.1,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -3.46,
+   "needs_limiter": true,
+   "limiter_depth_db": 0.54,
+   "gain_applied_db": -0.84,
+   "limiter_reduction_db": 1.8,
+   "tp_after_limit_db": -5.26,
+   "after": {
+    "truepeak_dbtp": -5.26,
+    "rms_dbfs": -19.79,
+    "lra_approx_lu": 8.1,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandma_03_en.wav",
+   "out": "Audio/Mastered/Voice/grandma_03_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.02,
+    "rms_dbfs": -18.74,
+    "lra_approx_lu": 10.89,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -3.02,
+   "needs_limiter": true,
+   "limiter_depth_db": 0.98,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.64,
+   "tp_after_limit_db": -5.65,
+   "after": {
+    "truepeak_dbtp": -5.65,
+    "rms_dbfs": -21.38,
+    "lra_approx_lu": 10.89,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandma_03_ru.wav",
+   "out": "Audio/Mastered/Voice/grandma_03_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -1.34,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -2.48,
+    "rms_dbfs": -16.66,
+    "lra_approx_lu": 5.86,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -3.82,
+   "needs_limiter": true,
+   "limiter_depth_db": 0.18,
+   "gain_applied_db": -1.34,
+   "limiter_reduction_db": 1.3,
+   "tp_after_limit_db": -5.12,
+   "after": {
+    "truepeak_dbtp": -5.12,
+    "rms_dbfs": -19.3,
+    "lra_approx_lu": 5.86,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandma_04_en.wav",
+   "out": "Audio/Mastered/Voice/grandma_04_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -4.15,
+    "rms_dbfs": -20.56,
+    "lra_approx_lu": 7.99,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -4.15,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -4.15,
+   "after": {
+    "truepeak_dbtp": -4.15,
+    "rms_dbfs": -20.56,
+    "lra_approx_lu": 7.99,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandma_04_ru.wav",
+   "out": "Audio/Mastered/Voice/grandma_04_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -2.35,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.1,
+    "rms_dbfs": -15.65,
+    "lra_approx_lu": 6.5,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -5.45,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -2.35,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -5.45,
+   "after": {
+    "truepeak_dbtp": -5.45,
+    "rms_dbfs": -18.0,
+    "lra_approx_lu": 6.5,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandpa_01_en.wav",
+   "out": "Audio/Mastered/Voice/grandpa_01_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.4,
+    "rms_dbfs": -18.71,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -3.4,
+   "needs_limiter": true,
+   "limiter_depth_db": 0.6,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.64,
+   "tp_after_limit_db": -6.04,
+   "after": {
+    "truepeak_dbtp": -6.04,
+    "rms_dbfs": -21.35,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandpa_01_ru.wav",
+   "out": "Audio/Mastered/Voice/grandpa_01_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.43,
+    "rms_dbfs": -23.55,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -3.43,
+   "needs_limiter": true,
+   "limiter_depth_db": 0.57,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.64,
+   "tp_after_limit_db": -6.07,
+   "after": {
+    "truepeak_dbtp": -6.07,
+    "rms_dbfs": -26.19,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandpa_02_en.wav",
+   "out": "Audio/Mastered/Voice/grandpa_02_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -1.35,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -4.48,
+    "rms_dbfs": -16.65,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -5.83,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -1.35,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -5.83,
+   "after": {
+    "truepeak_dbtp": -5.83,
+    "rms_dbfs": -18.0,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandpa_02_ru.wav",
+   "out": "Audio/Mastered/Voice/grandpa_02_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -4.0,
+    "rms_dbfs": -19.96,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -4.0,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -4.0,
+   "after": {
+    "truepeak_dbtp": -4.0,
+    "rms_dbfs": -19.96,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandpa_03_en.wav",
+   "out": "Audio/Mastered/Voice/grandpa_03_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.58,
+    "rms_dbfs": -18.96,
+    "lra_approx_lu": 4.91,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -3.58,
+   "needs_limiter": true,
+   "limiter_depth_db": 0.42,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.64,
+   "tp_after_limit_db": -6.22,
+   "after": {
+    "truepeak_dbtp": -6.22,
+    "rms_dbfs": -21.6,
+    "lra_approx_lu": 4.92,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandpa_03_ru.wav",
+   "out": "Audio/Mastered/Voice/grandpa_03_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -1.13,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.98,
+    "rms_dbfs": -16.87,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -5.11,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -1.13,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -5.11,
+   "after": {
+    "truepeak_dbtp": -5.11,
+    "rms_dbfs": -18.0,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandpa_04_en.wav",
+   "out": "Audio/Mastered/Voice/grandpa_04_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -0.11,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.21,
+    "rms_dbfs": -17.89,
+    "lra_approx_lu": 8.86,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -3.32,
+   "needs_limiter": true,
+   "limiter_depth_db": 0.68,
+   "gain_applied_db": -0.11,
+   "limiter_reduction_db": 2.53,
+   "tp_after_limit_db": -5.85,
+   "after": {
+    "truepeak_dbtp": -5.85,
+    "rms_dbfs": -20.53,
+    "lra_approx_lu": 8.86,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandpa_04_ru.wav",
+   "out": "Audio/Mastered/Voice/grandpa_04_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.77,
+    "rms_dbfs": -19.35,
+    "lra_approx_lu": 14.5,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -3.77,
+   "needs_limiter": true,
+   "limiter_depth_db": 0.23,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.64,
+   "tp_after_limit_db": -6.39,
+   "after": {
+    "truepeak_dbtp": -6.39,
+    "rms_dbfs": -21.99,
+    "lra_approx_lu": 14.5,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandpa_05_en.wav",
+   "out": "Audio/Mastered/Voice/grandpa_05_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -1.26,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -2.86,
+    "rms_dbfs": -16.74,
+    "lra_approx_lu": 11.59,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -4.12,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -1.26,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -4.12,
+   "after": {
+    "truepeak_dbtp": -4.12,
+    "rms_dbfs": -18.0,
+    "lra_approx_lu": 11.59,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandpa_05_ru.wav",
+   "out": "Audio/Mastered/Voice/grandpa_05_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -1.94,
+    "rms_dbfs": -19.35,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -1.94,
+   "needs_limiter": true,
+   "limiter_depth_db": 2.06,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.64,
+   "tp_after_limit_db": -4.58,
+   "after": {
+    "truepeak_dbtp": -4.58,
+    "rms_dbfs": -21.98,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandpa_06_en.wav",
+   "out": "Audio/Mastered/Voice/grandpa_06_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.38,
+    "rms_dbfs": -18.97,
+    "lra_approx_lu": 5.24,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -3.38,
+   "needs_limiter": true,
+   "limiter_depth_db": 0.62,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.64,
+   "tp_after_limit_db": -6.01,
+   "after": {
+    "truepeak_dbtp": -6.01,
+    "rms_dbfs": -21.6,
+    "lra_approx_lu": 5.25,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandpa_06_ru.wav",
+   "out": "Audio/Mastered/Voice/grandpa_06_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -2.39,
+    "rms_dbfs": -19.62,
+    "lra_approx_lu": 11.54,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -2.39,
+   "needs_limiter": true,
+   "limiter_depth_db": 1.61,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.64,
+   "tp_after_limit_db": -5.03,
+   "after": {
+    "truepeak_dbtp": -5.03,
+    "rms_dbfs": -22.26,
+    "lra_approx_lu": 11.54,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandpa_07_en.wav",
+   "out": "Audio/Mastered/Voice/grandpa_07_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -1.41,
+    "rms_dbfs": -20.0,
+    "lra_approx_lu": 12.64,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -1.41,
+   "needs_limiter": true,
+   "limiter_depth_db": 2.59,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.64,
+   "tp_after_limit_db": -4.05,
+   "after": {
+    "truepeak_dbtp": -4.05,
+    "rms_dbfs": -22.65,
+    "lra_approx_lu": 12.64,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandpa_07_ru.wav",
+   "out": "Audio/Mastered/Voice/grandpa_07_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.78,
+    "rms_dbfs": -21.71,
+    "lra_approx_lu": 8.43,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -3.78,
+   "needs_limiter": true,
+   "limiter_depth_db": 0.22,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.64,
+   "tp_after_limit_db": -6.39,
+   "after": {
+    "truepeak_dbtp": -6.39,
+    "rms_dbfs": -24.35,
+    "lra_approx_lu": 8.43,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandpa_08_en.wav",
+   "out": "Audio/Mastered/Voice/grandpa_08_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.9,
+    "rms_dbfs": -19.19,
+    "lra_approx_lu": 13.61,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -3.9,
+   "needs_limiter": true,
+   "limiter_depth_db": 0.1,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.64,
+   "tp_after_limit_db": -6.52,
+   "after": {
+    "truepeak_dbtp": -6.52,
+    "rms_dbfs": -21.82,
+    "lra_approx_lu": 13.61,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\grandpa_08_ru.wav",
+   "out": "Audio/Mastered/Voice/grandpa_08_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -4.67,
+    "rms_dbfs": -21.85,
+    "lra_approx_lu": 57.59,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -4.67,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -4.67,
+   "after": {
+    "truepeak_dbtp": -4.67,
+    "rms_dbfs": -21.85,
+    "lra_approx_lu": 57.59,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_01_en.wav",
+   "out": "Audio/Mastered/Voice/ignat_01_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -2.94,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -2.53,
+    "rms_dbfs": -15.06,
+    "lra_approx_lu": 5.85,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -5.47,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -2.94,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -5.47,
+   "after": {
+    "truepeak_dbtp": -5.47,
+    "rms_dbfs": -18.0,
+    "lra_approx_lu": 5.85,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_01_ru.wav",
+   "out": "Audio/Mastered/Voice/ignat_01_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -2.83,
+    "rms_dbfs": -20.5,
+    "lra_approx_lu": 26.17,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -2.83,
+   "needs_limiter": true,
+   "limiter_depth_db": 1.17,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.64,
+   "tp_after_limit_db": -5.47,
+   "after": {
+    "truepeak_dbtp": -5.47,
+    "rms_dbfs": -23.13,
+    "lra_approx_lu": 26.17,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_02_en.wav",
+   "out": "Audio/Mastered/Voice/ignat_02_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -2.06,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -2.5,
+    "rms_dbfs": -15.94,
+    "lra_approx_lu": 7.69,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -4.56,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -2.06,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -4.56,
+   "after": {
+    "truepeak_dbtp": -4.56,
+    "rms_dbfs": -18.0,
+    "lra_approx_lu": 7.69,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_02_ru.wav",
+   "out": "Audio/Mastered/Voice/ignat_02_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -3.77,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.49,
+    "rms_dbfs": -14.23,
+    "lra_approx_lu": 3.23,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -7.26,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -3.77,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -7.26,
+   "after": {
+    "truepeak_dbtp": -7.26,
+    "rms_dbfs": -18.0,
+    "lra_approx_lu": 3.23,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_03_en.wav",
+   "out": "Audio/Mastered/Voice/ignat_03_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -1.14,
+    "rms_dbfs": -18.21,
+    "lra_approx_lu": 19.01,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -1.14,
+   "needs_limiter": true,
+   "limiter_depth_db": 2.86,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.91,
+   "tp_after_limit_db": -4.05,
+   "after": {
+    "truepeak_dbtp": -4.05,
+    "rms_dbfs": -21.12,
+    "lra_approx_lu": 19.01,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_03_ru.wav",
+   "out": "Audio/Mastered/Voice/ignat_03_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -2.39,
+    "rms_dbfs": -18.27,
+    "lra_approx_lu": 25.44,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -2.39,
+   "needs_limiter": true,
+   "limiter_depth_db": 1.61,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.64,
+   "tp_after_limit_db": -5.03,
+   "after": {
+    "truepeak_dbtp": -5.03,
+    "rms_dbfs": -20.91,
+    "lra_approx_lu": 25.44,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_04_en.wav",
+   "out": "Audio/Mastered/Voice/ignat_04_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -1.07,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -1.27,
+    "rms_dbfs": -16.93,
+    "lra_approx_lu": 14.88,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -2.34,
+   "needs_limiter": true,
+   "limiter_depth_db": 1.66,
+   "gain_applied_db": -1.07,
+   "limiter_reduction_db": 1.71,
+   "tp_after_limit_db": -4.05,
+   "after": {
+    "truepeak_dbtp": -4.05,
+    "rms_dbfs": -19.71,
+    "lra_approx_lu": 14.88,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_04_ru.wav",
+   "out": "Audio/Mastered/Voice/ignat_04_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -2.07,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.62,
+    "rms_dbfs": -15.93,
+    "lra_approx_lu": 13.4,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -5.69,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -2.07,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -5.69,
+   "after": {
+    "truepeak_dbtp": -5.69,
+    "rms_dbfs": -18.0,
+    "lra_approx_lu": 13.4,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_05_en.wav",
+   "out": "Audio/Mastered/Voice/ignat_05_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -0.18,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -1.58,
+    "rms_dbfs": -17.82,
+    "lra_approx_lu": 27.53,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -1.76,
+   "needs_limiter": true,
+   "limiter_depth_db": 2.24,
+   "gain_applied_db": -0.18,
+   "limiter_reduction_db": 2.46,
+   "tp_after_limit_db": -4.19,
+   "after": {
+    "truepeak_dbtp": -4.19,
+    "rms_dbfs": -20.46,
+    "lra_approx_lu": 27.53,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_05_ru.wav",
+   "out": "Audio/Mastered/Voice/ignat_05_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -1.29,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.52,
+    "rms_dbfs": -16.71,
+    "lra_approx_lu": 44.99,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -4.81,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -1.29,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -4.81,
+   "after": {
+    "truepeak_dbtp": -4.81,
+    "rms_dbfs": -18.0,
+    "lra_approx_lu": 44.99,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_06_en.wav",
+   "out": "Audio/Mastered/Voice/ignat_06_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -0.66,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -2.15,
+    "rms_dbfs": -17.34,
+    "lra_approx_lu": 9.2,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -2.81,
+   "needs_limiter": true,
+   "limiter_depth_db": 1.19,
+   "gain_applied_db": -0.66,
+   "limiter_reduction_db": 1.98,
+   "tp_after_limit_db": -4.79,
+   "after": {
+    "truepeak_dbtp": -4.79,
+    "rms_dbfs": -19.98,
+    "lra_approx_lu": 9.2,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_06_ru.wav",
+   "out": "Audio/Mastered/Voice/ignat_06_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -0.86,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.56,
+    "rms_dbfs": -17.14,
+    "lra_approx_lu": 3.54,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -4.42,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -0.86,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -4.42,
+   "after": {
+    "truepeak_dbtp": -4.42,
+    "rms_dbfs": -18.0,
+    "lra_approx_lu": 3.54,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_07_en.wav",
+   "out": "Audio/Mastered/Voice/ignat_07_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -2.29,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -2.59,
+    "rms_dbfs": -15.71,
+    "lra_approx_lu": 6.33,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -4.88,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -2.29,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -4.88,
+   "after": {
+    "truepeak_dbtp": -4.88,
+    "rms_dbfs": -18.0,
+    "lra_approx_lu": 6.33,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_07_ru.wav",
+   "out": "Audio/Mastered/Voice/ignat_07_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -2.33,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -3.17,
+    "rms_dbfs": -15.67,
+    "lra_approx_lu": 3.73,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -5.5,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -2.33,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -5.5,
+   "after": {
+    "truepeak_dbtp": -5.5,
+    "rms_dbfs": -18.0,
+    "lra_approx_lu": 3.73,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_08_en.wav",
+   "out": "Audio/Mastered/Voice/ignat_08_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -1.8,
+    "rms_dbfs": -19.29,
+    "lra_approx_lu": 61.31,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -1.8,
+   "needs_limiter": true,
+   "limiter_depth_db": 2.2,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.64,
+   "tp_after_limit_db": -4.4,
+   "after": {
+    "truepeak_dbtp": -4.4,
+    "rms_dbfs": -21.93,
+    "lra_approx_lu": 61.32,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_08_ru.wav",
+   "out": "Audio/Mastered/Voice/ignat_08_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -3.28,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -4.07,
+    "rms_dbfs": -14.72,
+    "lra_approx_lu": 9.45,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -7.35,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -3.28,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -7.35,
+   "after": {
+    "truepeak_dbtp": -7.35,
+    "rms_dbfs": -18.0,
+    "lra_approx_lu": 9.45,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_09_en.wav",
+   "out": "Audio/Mastered/Voice/ignat_09_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -1.04,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -1.6,
+    "rms_dbfs": -16.96,
+    "lra_approx_lu": 8.24,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -2.64,
+   "needs_limiter": true,
+   "limiter_depth_db": 1.36,
+   "gain_applied_db": -1.04,
+   "limiter_reduction_db": 1.6,
+   "tp_after_limit_db": -4.23,
+   "after": {
+    "truepeak_dbtp": -4.23,
+    "rms_dbfs": -19.6,
+    "lra_approx_lu": 8.24,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_09_ru.wav",
+   "out": "Audio/Mastered/Voice/ignat_09_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -4.91,
+    "rms_dbfs": -19.03,
+    "lra_approx_lu": 21.59,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -4.91,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -4.91,
+   "after": {
+    "truepeak_dbtp": -4.91,
+    "rms_dbfs": -19.03,
+    "lra_approx_lu": 21.59,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_10_en.wav",
+   "out": "Audio/Mastered/Voice/ignat_10_en.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -1.12,
+    "rms_dbfs": -19.61,
+    "lra_approx_lu": 22.24,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -1.12,
+   "needs_limiter": true,
+   "limiter_depth_db": 2.88,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 2.99,
+   "tp_after_limit_db": -4.05,
+   "after": {
+    "truepeak_dbtp": -4.05,
+    "rms_dbfs": -22.6,
+    "lra_approx_lu": 22.24,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Voice\\ignat_10_ru.wav",
+   "out": "Audio/Mastered/Voice/ignat_10_ru.wav",
+   "group": "voice",
+   "target_rms_dbfs": -18.0,
+   "gain_db": -1.35,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -1.55,
+    "rms_dbfs": -16.65,
+    "lra_approx_lu": 21.62,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -2.9,
+   "needs_limiter": true,
+   "limiter_depth_db": 1.1,
+   "gain_applied_db": -1.35,
+   "limiter_reduction_db": 1.29,
+   "tp_after_limit_db": -4.17,
+   "after": {
+    "truepeak_dbtp": -4.17,
+    "rms_dbfs": -19.28,
+    "lra_approx_lu": 21.62,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Bucket_Drop.wav",
+   "out": "Audio/Mastered/Generated/Bucket_Drop.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": -3.85,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -7.52,
+    "rms_dbfs": -18.15,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -11.37,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -3.85,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -11.37,
+   "after": {
+    "truepeak_dbtp": -11.37,
+    "rms_dbfs": -22.0,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Chain_Rattle.wav",
+   "out": "Audio/Mastered/Generated/Chain_Rattle.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -12.8,
+    "rms_dbfs": -25.99,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -12.8,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -12.8,
+   "after": {
+    "truepeak_dbtp": -12.8,
+    "rms_dbfs": -25.99,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Distant_Thunder.wav",
+   "out": "Audio/Mastered/Generated/Distant_Thunder.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -14.59,
+    "rms_dbfs": -33.07,
+    "lra_approx_lu": 62.08,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -14.59,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -14.59,
+   "after": {
+    "truepeak_dbtp": -14.59,
+    "rms_dbfs": -33.07,
+    "lra_approx_lu": 62.08,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Distant_Thunder_Close.wav",
+   "out": "Audio/Mastered/Generated/Distant_Thunder_Close.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -5.63,
+    "rms_dbfs": -27.5,
+    "lra_approx_lu": 22.43,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -5.63,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -5.63,
+   "after": {
+    "truepeak_dbtp": -5.63,
+    "rms_dbfs": -27.5,
+    "lra_approx_lu": 22.43,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Door_Swing.wav",
+   "out": "Audio/Mastered/Generated/Door_Swing.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -13.73,
+    "rms_dbfs": -39.3,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -13.73,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -13.73,
+   "after": {
+    "truepeak_dbtp": -13.73,
+    "rms_dbfs": -39.3,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Endo_Jaw_Clack.wav",
+   "out": "Audio/Mastered/Generated/Endo_Jaw_Clack.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -9.79,
+    "rms_dbfs": -27.4,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -9.79,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -9.79,
+   "after": {
+    "truepeak_dbtp": -9.79,
+    "rms_dbfs": -27.4,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Endo_Jaw_Open.wav",
+   "out": "Audio/Mastered/Generated/Endo_Jaw_Open.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": -5.58,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -8.76,
+    "rms_dbfs": -16.42,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -14.34,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -5.58,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -14.34,
+   "after": {
+    "truepeak_dbtp": -14.34,
+    "rms_dbfs": -22.0,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Endo_Metal_Impact.wav",
+   "out": "Audio/Mastered/Generated/Endo_Metal_Impact.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -8.54,
+    "rms_dbfs": -23.66,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -8.54,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -8.54,
+   "after": {
+    "truepeak_dbtp": -8.54,
+    "rms_dbfs": -23.66,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Endo_Servo_Whine.wav",
+   "out": "Audio/Mastered/Generated/Endo_Servo_Whine.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -13.68,
+    "rms_dbfs": -22.06,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -13.68,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -13.68,
+   "after": {
+    "truepeak_dbtp": -13.68,
+    "rms_dbfs": -22.06,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Endo_Step_Metal_01.wav",
+   "out": "Audio/Mastered/Generated/Endo_Step_Metal_01.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -10.76,
+    "rms_dbfs": -25.51,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -10.76,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -10.76,
+   "after": {
+    "truepeak_dbtp": -10.76,
+    "rms_dbfs": -25.51,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Endo_Step_Metal_02.wav",
+   "out": "Audio/Mastered/Generated/Endo_Step_Metal_02.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -9.72,
+    "rms_dbfs": -25.56,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -9.72,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -9.72,
+   "after": {
+    "truepeak_dbtp": -9.72,
+    "rms_dbfs": -25.56,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Endo_Step_Metal_03.wav",
+   "out": "Audio/Mastered/Generated/Endo_Step_Metal_03.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -10.9,
+    "rms_dbfs": -25.51,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -10.9,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -10.9,
+   "after": {
+    "truepeak_dbtp": -10.9,
+    "rms_dbfs": -25.51,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Endo_Step_Metal_04.wav",
+   "out": "Audio/Mastered/Generated/Endo_Step_Metal_04.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -8.69,
+    "rms_dbfs": -24.23,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -8.69,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -8.69,
+   "after": {
+    "truepeak_dbtp": -8.69,
+    "rms_dbfs": -24.23,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Factory_RoomTone.wav",
+   "out": "Audio/Mastered/Generated/Factory_RoomTone.wav",
+   "group": "music_bed",
+   "target_rms_dbfs": -20.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -29.8,
+    "rms_dbfs": -33.99,
+    "lra_approx_lu": 0.78,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -29.8,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -29.8,
+   "after": {
+    "truepeak_dbtp": -29.8,
+    "rms_dbfs": -33.99,
+    "lra_approx_lu": 0.78,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_Gravel_01.wav",
+   "out": "Audio/Mastered/Generated/Footstep_Gravel_01.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -12.63,
+    "rms_dbfs": -31.53,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -12.63,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -12.63,
+   "after": {
+    "truepeak_dbtp": -12.63,
+    "rms_dbfs": -31.53,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_Gravel_02.wav",
+   "out": "Audio/Mastered/Generated/Footstep_Gravel_02.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -13.85,
+    "rms_dbfs": -30.55,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -13.85,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -13.85,
+   "after": {
+    "truepeak_dbtp": -13.85,
+    "rms_dbfs": -30.55,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_Gravel_03.wav",
+   "out": "Audio/Mastered/Generated/Footstep_Gravel_03.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -14.14,
+    "rms_dbfs": -32.99,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -14.14,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -14.14,
+   "after": {
+    "truepeak_dbtp": -14.14,
+    "rms_dbfs": -32.99,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_Gravel_04.wav",
+   "out": "Audio/Mastered/Generated/Footstep_Gravel_04.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -14.04,
+    "rms_dbfs": -31.55,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -14.04,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -14.04,
+   "after": {
+    "truepeak_dbtp": -14.04,
+    "rms_dbfs": -31.55,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_Gravel_05.wav",
+   "out": "Audio/Mastered/Generated/Footstep_Gravel_05.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -13.13,
+    "rms_dbfs": -31.38,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -13.13,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -13.13,
+   "after": {
+    "truepeak_dbtp": -13.13,
+    "rms_dbfs": -31.38,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_Gravel_06.wav",
+   "out": "Audio/Mastered/Generated/Footstep_Gravel_06.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -14.08,
+    "rms_dbfs": -32.06,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -14.08,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -14.08,
+   "after": {
+    "truepeak_dbtp": -14.08,
+    "rms_dbfs": -32.06,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_MetalGrate_01.wav",
+   "out": "Audio/Mastered/Generated/Footstep_MetalGrate_01.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -11.17,
+    "rms_dbfs": -29.26,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -11.17,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -11.17,
+   "after": {
+    "truepeak_dbtp": -11.17,
+    "rms_dbfs": -29.26,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_MetalGrate_02.wav",
+   "out": "Audio/Mastered/Generated/Footstep_MetalGrate_02.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -11.41,
+    "rms_dbfs": -29.66,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -11.41,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -11.41,
+   "after": {
+    "truepeak_dbtp": -11.41,
+    "rms_dbfs": -29.66,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_MetalGrate_03.wav",
+   "out": "Audio/Mastered/Generated/Footstep_MetalGrate_03.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -9.96,
+    "rms_dbfs": -27.82,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -9.96,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -9.96,
+   "after": {
+    "truepeak_dbtp": -9.96,
+    "rms_dbfs": -27.82,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_MetalGrate_04.wav",
+   "out": "Audio/Mastered/Generated/Footstep_MetalGrate_04.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -11.29,
+    "rms_dbfs": -27.07,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -11.29,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -11.29,
+   "after": {
+    "truepeak_dbtp": -11.29,
+    "rms_dbfs": -27.07,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_MetalGrate_05.wav",
+   "out": "Audio/Mastered/Generated/Footstep_MetalGrate_05.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -8.11,
+    "rms_dbfs": -23.62,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -8.11,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -8.11,
+   "after": {
+    "truepeak_dbtp": -8.11,
+    "rms_dbfs": -23.62,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_MetalGrate_06.wav",
+   "out": "Audio/Mastered/Generated/Footstep_MetalGrate_06.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -9.64,
+    "rms_dbfs": -29.21,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -9.64,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -9.64,
+   "after": {
+    "truepeak_dbtp": -9.64,
+    "rms_dbfs": -29.21,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_WetConcrete_01.wav",
+   "out": "Audio/Mastered/Generated/Footstep_WetConcrete_01.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -12.55,
+    "rms_dbfs": -31.21,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -12.55,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -12.55,
+   "after": {
+    "truepeak_dbtp": -12.55,
+    "rms_dbfs": -31.21,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_WetConcrete_02.wav",
+   "out": "Audio/Mastered/Generated/Footstep_WetConcrete_02.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -10.2,
+    "rms_dbfs": -30.31,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -10.2,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -10.2,
+   "after": {
+    "truepeak_dbtp": -10.2,
+    "rms_dbfs": -30.31,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_WetConcrete_03.wav",
+   "out": "Audio/Mastered/Generated/Footstep_WetConcrete_03.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -13.07,
+    "rms_dbfs": -31.77,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -13.07,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -13.07,
+   "after": {
+    "truepeak_dbtp": -13.07,
+    "rms_dbfs": -31.77,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_WetConcrete_04.wav",
+   "out": "Audio/Mastered/Generated/Footstep_WetConcrete_04.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -12.71,
+    "rms_dbfs": -34.91,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -12.71,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -12.71,
+   "after": {
+    "truepeak_dbtp": -12.71,
+    "rms_dbfs": -34.91,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_WetConcrete_05.wav",
+   "out": "Audio/Mastered/Generated/Footstep_WetConcrete_05.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -11.27,
+    "rms_dbfs": -31.11,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -11.27,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -11.27,
+   "after": {
+    "truepeak_dbtp": -11.27,
+    "rms_dbfs": -31.11,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Footstep_WetConcrete_06.wav",
+   "out": "Audio/Mastered/Generated/Footstep_WetConcrete_06.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -10.63,
+    "rms_dbfs": -30.93,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -10.63,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -10.63,
+   "after": {
+    "truepeak_dbtp": -10.63,
+    "rms_dbfs": -30.93,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Glass_Break.wav",
+   "out": "Audio/Mastered/Generated/Glass_Break.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -9.32,
+    "rms_dbfs": -26.88,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -9.32,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -9.32,
+   "after": {
+    "truepeak_dbtp": -9.32,
+    "rms_dbfs": -26.88,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Ladder_Rung.wav",
+   "out": "Audio/Mastered/Generated/Ladder_Rung.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -9.34,
+    "rms_dbfs": -22.15,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -9.34,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -9.34,
+   "after": {
+    "truepeak_dbtp": -9.34,
+    "rms_dbfs": -22.15,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Metal_Creak_01.wav",
+   "out": "Audio/Mastered/Generated/Metal_Creak_01.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -13.11,
+    "rms_dbfs": -26.3,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -13.11,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -13.11,
+   "after": {
+    "truepeak_dbtp": -13.11,
+    "rms_dbfs": -26.3,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Metal_Creak_02.wav",
+   "out": "Audio/Mastered/Generated/Metal_Creak_02.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -12.41,
+    "rms_dbfs": -30.88,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -12.41,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -12.41,
+   "after": {
+    "truepeak_dbtp": -12.41,
+    "rms_dbfs": -30.88,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Metal_Creak_03.wav",
+   "out": "Audio/Mastered/Generated/Metal_Creak_03.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -13.39,
+    "rms_dbfs": -25.5,
+    "lra_approx_lu": 12.31,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -13.39,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -13.39,
+   "after": {
+    "truepeak_dbtp": -13.39,
+    "rms_dbfs": -25.5,
+    "lra_approx_lu": 12.31,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Paper_Rustle.wav",
+   "out": "Audio/Mastered/Generated/Paper_Rustle.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -17.49,
+    "rms_dbfs": -34.02,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -17.49,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -17.49,
+   "after": {
+    "truepeak_dbtp": -17.49,
+    "rms_dbfs": -34.02,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Park_Ambience.wav",
+   "out": "Audio/Mastered/Generated/Park_Ambience.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -13.42,
+    "rms_dbfs": -33.64,
+    "lra_approx_lu": 6.59,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -13.42,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -13.42,
+   "after": {
+    "truepeak_dbtp": -13.42,
+    "rms_dbfs": -33.64,
+    "lra_approx_lu": 6.59,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Rain_Bed_Heavy.wav",
+   "out": "Audio/Mastered/Generated/Rain_Bed_Heavy.wav",
+   "group": "music_bed",
+   "target_rms_dbfs": -20.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -11.64,
+    "rms_dbfs": -29.98,
+    "lra_approx_lu": 1.59,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -11.64,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -11.64,
+   "after": {
+    "truepeak_dbtp": -11.64,
+    "rms_dbfs": -29.98,
+    "lra_approx_lu": 1.59,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Rain_Bed_Medium.wav",
+   "out": "Audio/Mastered/Generated/Rain_Bed_Medium.wav",
+   "group": "music_bed",
+   "target_rms_dbfs": -20.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -14.66,
+    "rms_dbfs": -36.0,
+    "lra_approx_lu": 2.28,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -14.66,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -14.66,
+   "after": {
+    "truepeak_dbtp": -14.66,
+    "rms_dbfs": -36.0,
+    "lra_approx_lu": 2.28,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Ratchet_Clank.wav",
+   "out": "Audio/Mastered/Generated/Ratchet_Clank.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -10.15,
+    "rms_dbfs": -23.16,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -10.15,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -10.15,
+   "after": {
+    "truepeak_dbtp": -10.15,
+    "rms_dbfs": -23.16,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Carousel_HorseCreak.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Carousel_HorseCreak.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -9.6,
+    "rms_dbfs": -27.36,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -9.6,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -9.6,
+   "after": {
+    "truepeak_dbtp": -9.6,
+    "rms_dbfs": -27.36,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Carousel_OrganStrain.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Carousel_OrganStrain.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -6.39,
+    "rms_dbfs": -23.91,
+    "lra_approx_lu": 13.85,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -6.39,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -6.39,
+   "after": {
+    "truepeak_dbtp": -6.39,
+    "rms_dbfs": -23.91,
+    "lra_approx_lu": 13.85,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Carousel_Running.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Carousel_Running.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": -1.37,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -10.58,
+    "rms_dbfs": -20.63,
+    "lra_approx_lu": 3.45,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -11.95,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -1.37,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -11.95,
+   "after": {
+    "truepeak_dbtp": -11.95,
+    "rms_dbfs": -22.0,
+    "lra_approx_lu": 3.45,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Carousel_SpinUp.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Carousel_SpinUp.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": -6.78,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -8.29,
+    "rms_dbfs": -15.22,
+    "lra_approx_lu": 5.78,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -15.07,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -6.78,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -15.07,
+   "after": {
+    "truepeak_dbtp": -15.07,
+    "rms_dbfs": -22.0,
+    "lra_approx_lu": 5.78,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Carousel_Stop.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Carousel_Stop.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": -3.8,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -7.83,
+    "rms_dbfs": -18.2,
+    "lra_approx_lu": 7.39,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -11.63,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -3.8,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -11.63,
+   "after": {
+    "truepeak_dbtp": -11.63,
+    "rms_dbfs": -22.0,
+    "lra_approx_lu": 7.39,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Clock_Tick.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Clock_Tick.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -10.63,
+    "rms_dbfs": -33.86,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -10.63,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -10.63,
+   "after": {
+    "truepeak_dbtp": -10.63,
+    "rms_dbfs": -33.86,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Door_Hold_Loop.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Door_Hold_Loop.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": -2.46,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -14.77,
+    "rms_dbfs": -19.54,
+    "lra_approx_lu": 5.86,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -17.23,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -2.46,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -17.23,
+   "after": {
+    "truepeak_dbtp": -17.23,
+    "rms_dbfs": -22.0,
+    "lra_approx_lu": 5.86,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Flashlight_Click.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Flashlight_Click.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -9.22,
+    "rms_dbfs": -29.0,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -9.22,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -9.22,
+   "after": {
+    "truepeak_dbtp": -9.22,
+    "rms_dbfs": -29.0,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Flat_Bed.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Flat_Bed.wav",
+   "group": "music_bed",
+   "target_rms_dbfs": -20.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -18.91,
+    "rms_dbfs": -28.83,
+    "lra_approx_lu": 14.81,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -18.91,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -18.91,
+   "after": {
+    "truepeak_dbtp": -18.91,
+    "rms_dbfs": -28.83,
+    "lra_approx_lu": 14.81,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Footstep_StandingWater_01.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Footstep_StandingWater_01.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -11.24,
+    "rms_dbfs": -28.61,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -11.24,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -11.24,
+   "after": {
+    "truepeak_dbtp": -11.24,
+    "rms_dbfs": -28.61,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Footstep_StandingWater_02.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Footstep_StandingWater_02.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -10.89,
+    "rms_dbfs": -27.57,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -10.89,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -10.89,
+   "after": {
+    "truepeak_dbtp": -10.89,
+    "rms_dbfs": -27.57,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Footstep_StandingWater_03.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Footstep_StandingWater_03.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -10.27,
+    "rms_dbfs": -28.5,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -10.27,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -10.27,
+   "after": {
+    "truepeak_dbtp": -10.27,
+    "rms_dbfs": -28.5,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Footstep_StandingWater_04.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Footstep_StandingWater_04.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -9.17,
+    "rms_dbfs": -30.33,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -9.17,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -9.17,
+   "after": {
+    "truepeak_dbtp": -9.17,
+    "rms_dbfs": -30.33,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Footstep_StandingWater_05.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Footstep_StandingWater_05.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -11.7,
+    "rms_dbfs": -30.31,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -11.7,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -11.7,
+   "after": {
+    "truepeak_dbtp": -11.7,
+    "rms_dbfs": -30.31,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Footstep_StandingWater_06.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Footstep_StandingWater_06.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -10.92,
+    "rms_dbfs": -29.2,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -10.92,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -10.92,
+   "after": {
+    "truepeak_dbtp": -10.92,
+    "rms_dbfs": -29.2,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Player_Breath_Fast.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Player_Breath_Fast.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -16.75,
+    "rms_dbfs": -32.48,
+    "lra_approx_lu": 4.25,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -16.75,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -16.75,
+   "after": {
+    "truepeak_dbtp": -16.75,
+    "rms_dbfs": -32.48,
+    "lra_approx_lu": 4.25,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Player_Breath_Idle.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Player_Breath_Idle.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -19.32,
+    "rms_dbfs": -34.73,
+    "lra_approx_lu": 4.51,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -19.32,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -19.32,
+   "after": {
+    "truepeak_dbtp": -19.32,
+    "rms_dbfs": -34.73,
+    "lra_approx_lu": 4.51,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Rain_Heavy_Loop.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Rain_Heavy_Loop.wav",
+   "group": "music_bed",
+   "target_rms_dbfs": -20.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -12.27,
+    "rms_dbfs": -24.19,
+    "lra_approx_lu": 1.92,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -12.27,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -12.27,
+   "after": {
+    "truepeak_dbtp": -12.27,
+    "rms_dbfs": -24.19,
+    "lra_approx_lu": 1.92,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\SFX_Batch2\\Tower_Bed.wav",
+   "out": "Audio/Mastered/Generated/SFX_Batch2/Tower_Bed.wav",
+   "group": "music_bed",
+   "target_rms_dbfs": -20.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -16.24,
+    "rms_dbfs": -26.26,
+    "lra_approx_lu": 10.78,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -16.24,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -16.24,
+   "after": {
+    "truepeak_dbtp": -16.24,
+    "rms_dbfs": -26.26,
+    "lra_approx_lu": 10.78,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Stinger_Approach.wav",
+   "out": "Audio/Mastered/Generated/Stinger_Approach.wav",
+   "group": "stinger",
+   "target_rms_dbfs": -14.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -4.74,
+    "rms_dbfs": -15.05,
+    "lra_approx_lu": 8.44,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -4.74,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -4.74,
+   "after": {
+    "truepeak_dbtp": -4.74,
+    "rms_dbfs": -15.05,
+    "lra_approx_lu": 8.44,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Stinger_Death.wav",
+   "out": "Audio/Mastered/Generated/Stinger_Death.wav",
+   "group": "stinger",
+   "target_rms_dbfs": -14.0,
+   "gain_db": -2.07,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -4.0,
+    "rms_dbfs": -11.93,
+    "lra_approx_lu": 18.18,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -6.07,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -2.07,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -6.07,
+   "after": {
+    "truepeak_dbtp": -6.07,
+    "rms_dbfs": -14.0,
+    "lra_approx_lu": 18.18,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Stinger_Jumpscare.wav",
+   "out": "Audio/Mastered/Generated/Stinger_Jumpscare.wav",
+   "group": "stinger",
+   "target_rms_dbfs": -14.0,
+   "gain_db": -1.14,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -5.55,
+    "rms_dbfs": -12.86,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -6.69,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": -1.14,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -6.69,
+   "after": {
+    "truepeak_dbtp": -6.69,
+    "rms_dbfs": -14.0,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Stinger_Whisper.wav",
+   "out": "Audio/Mastered/Generated/Stinger_Whisper.wav",
+   "group": "stinger",
+   "target_rms_dbfs": -14.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -19.61,
+    "rms_dbfs": -34.55,
+    "lra_approx_lu": 4.18,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -19.61,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -19.61,
+   "after": {
+    "truepeak_dbtp": -19.61,
+    "rms_dbfs": -34.55,
+    "lra_approx_lu": 4.18,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Valve_Hiss.wav",
+   "out": "Audio/Mastered/Generated/Valve_Hiss.wav",
+   "group": "sfx",
+   "target_rms_dbfs": -22.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -14.7,
+    "rms_dbfs": -31.04,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -14.7,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -14.7,
+   "after": {
+    "truepeak_dbtp": -14.7,
+    "rms_dbfs": -31.04,
+    "lra_approx_lu": 0.0,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Wind_Bed_Gusty.wav",
+   "out": "Audio/Mastered/Generated/Wind_Bed_Gusty.wav",
+   "group": "music_bed",
+   "target_rms_dbfs": -20.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -17.52,
+    "rms_dbfs": -29.6,
+    "lra_approx_lu": 0.56,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -17.52,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -17.52,
+   "after": {
+    "truepeak_dbtp": -17.52,
+    "rms_dbfs": -29.6,
+    "lra_approx_lu": 0.56,
+    "clipped_samples": 0
+   }
+  },
+  {
+   "file": "Audio/Generated\\Wind_Bed_Low.wav",
+   "out": "Audio/Mastered/Generated/Wind_Bed_Low.wav",
+   "group": "music_bed",
+   "target_rms_dbfs": -20.0,
+   "gain_db": 0.0,
+   "ch": 1,
+   "sr": 48000,
+   "bits": 16,
+   "before": {
+    "truepeak_dbtp": -20.34,
+    "rms_dbfs": -32.19,
+    "lra_approx_lu": 0.48,
+    "clipped_samples": 0
+   },
+   "tp_after_gain_db": -20.34,
+   "needs_limiter": false,
+   "limiter_depth_db": 0.0,
+   "gain_applied_db": 0.0,
+   "limiter_reduction_db": 0.0,
+   "tp_after_limit_db": -20.34,
+   "after": {
+    "truepeak_dbtp": -20.34,
+    "rms_dbfs": -32.19,
+    "lra_approx_lu": 0.48,
+    "clipped_samples": 0
+   }
+  }
+ ]
+}

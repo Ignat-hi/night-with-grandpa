@@ -1,0 +1,40 @@
+GN batch render
+started 2026-10-05 19:45:57
+jobs: 155
+sample target: E://GNight//Audio//Mastered_714//Generated/Bucket_Drop.wav
+
+  5/155 rendered=5 failed=0 noprol=0
+  10/155 rendered=10 failed=0 noprol=0
+  15/155 rendered=15 failed=0 noprol=0
+  20/155 rendered=20 failed=0 noprol=0
+  25/155 rendered=25 failed=0 noprol=0
+  30/155 rendered=30 failed=0 noprol=0
+  35/155 rendered=35 failed=0 noprol=0
+  40/155 rendered=40 failed=0 noprol=0
+  45/155 rendered=45 failed=0 noprol=0
+  50/155 rendered=50 failed=0 noprol=0
+  55/155 rendered=55 failed=0 noprol=0
+  60/155 rendered=60 failed=0 noprol=0
+  65/155 rendered=65 failed=0 noprol=0
+  70/155 rendered=70 failed=0 noprol=0
+  75/155 rendered=75 failed=0 noprol=0
+  80/155 rendered=80 failed=0 noprol=0
+  85/155 rendered=85 failed=0 noprol=0
+  90/155 rendered=90 failed=0 noprol=0
+  95/155 rendered=95 failed=0 noprol=0
+  100/155 rendered=100 failed=0 noprol=0
+  105/155 rendered=105 failed=0 noprol=0
+  110/155 rendered=110 failed=0 noprol=0
+  115/155 rendered=115 failed=0 noprol=0
+  120/155 rendered=120 failed=0 noprol=0
+  125/155 rendered=125 failed=0 noprol=0
+  130/155 rendered=130 failed=0 noprol=0
+  135/155 rendered=135 failed=0 noprol=0
+  140/155 rendered=140 failed=0 noprol=0
+  145/155 rendered=145 failed=0 noprol=0
+  150/155 rendered=150 failed=0 noprol=0
+  155/155 rendered=155 failed=0 noprol=0
+
+=== DONE ===
+rendered: 155   failed: 0   no-pro-l: 0   of 155
+finished 2026-10-05 20:17:35

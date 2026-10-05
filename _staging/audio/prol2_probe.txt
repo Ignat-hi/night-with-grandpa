@@ -1,0 +1,47 @@
+Pro-L 2 probe v3
+generated 2026-10-05 11:26:15
+reaper ?
+
+found Pro-L 2: track_index=1 fx_index=0
+track name: Track 2
+
+--- DEFAULT / current state ---
+idx  name                             norm  formatted
+0    Gain                         0.000000  0.00 dB
+1    Style                        0.714286  Modern
+9    Oversampling                 0.000000  Off
+10   True Peak Limiting           1.000000  On
+11   Dithering                    0.000000  Off
+12   Noise Shaping                0.666667  Optimized
+13   Filter DC Offset             0.000000  Off
+18   Output Level                 1.000000  0.00 dBTP
+19   Lock Output                  1.000000  Locked
+22   True Peak Metering           1.000000  Show True Peaks
+
+=== preset enumeration ===
+  enumerated 0 presets
+NO 'gentle' PRESET AMONG 0 ENUMERATED
+
+--- AFTER FAILED PRESET SEARCH (unchanged) ---
+idx  name                             norm  formatted
+0    Gain                         0.000000  0.00 dB
+1    Style                        0.714286  Modern
+9    Oversampling                 0.000000  Off
+10   True Peak Limiting           1.000000  On
+11   Dithering                    0.000000  Off
+12   Noise Shaping                0.666667  Optimized
+13   Filter DC Offset             0.000000  Off
+18   Output Level                 1.000000  0.00 dBTP
+19   Lock Output                  1.000000  Locked
+22   True Peak Metering           1.000000  Show True Peaks
+
+=== fx_enable flags (0 = module bypassed) ===
+  Gain         absent           : 
+  EQ           absent           : 
+  Compressor   absent           : 
+  Expander     absent           : 
+  Gate         absent           : 
+  Limiter      absent           : 
+  De-Esser     absent           : 
+  Stereo       absent           : 
+  Sidechain    absent           : 

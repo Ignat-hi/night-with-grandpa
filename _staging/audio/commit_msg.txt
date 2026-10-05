@@ -1,0 +1,32 @@
+The audio pipeline renders, and the verifier proves the files contain data
+
+Four rendered-file defects had each produced a confident wrong answer, so the
+verifier now checks CONTENT and not counts: not silent, has variance, not
+clipped, under ceiling, no DC, sane crest. A zero-filled file scores 1 distinct
+sample value and is caught. A count of files proves nothing about a file.
+
+153 of 155 renders were pure digital silence plus one clipped at +1.35 dBTP.
+Causes, each of which reported success:
+
+- <SOURCE base64("NOTEMPTYSRC")> was a placeholder with no audio in it. The
+  counter that reported those files as rendered was unconditional, so it never
+  noticed. Deleted with 1.68 GB of junk.
+- <SOURCE FILE "path"> on one line registers a source TYPE of FILE, which is not
+  a type, so every item went OFFLINE. Canonical form is <SOURCE WAVE> followed
+  by FILE on its own line.
+- <ITEM> at project scope is discarded silently; it must be a child of <TRACK>.
+- The render sample rate lives in RENDER_FMT field 3, not RENDER_SRATE, so
+  writing 0 there silently fell back to 44100.
+- os.clock() is PROCESS CPU TIME on Windows, not wall clock. REAPER had burned
+  4220 CPU-seconds in an 89-minute GUI session, so the loop guard fired on
+  iteration 1 and reported 0 rendered, 0 failed.
+- The 24-bit stereo WAV writer interleaved channels wrongly and used 8-bit
+  offset-binary instead of two's complement, sign-flipping every negative
+  sample. The 16-bit path was bit-identical, which is exactly why it hid.
+
+A writer round-trip gate now runs before anything is written and aborts the job
+if any of mono/stereo times 16/24/32-bit cannot round-trip within one LSB.
+
+Measured on the sources: worst true peak -0.18 to -4.00 dBTP, files over the
+-4 dBTP ceiling 43 to 0, clipped samples 5 to 0, DC offset removed from 26
+files. The Pro-L 7.1.4 chain renders 155 files at 153 content-verified pass.
