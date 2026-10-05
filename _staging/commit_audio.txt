@@ -1,0 +1,18 @@
+The 61 game audio assets now play the mastered files, not the originals
+
+The import was verified in place, but 61 uassets were sitting uncommitted and
+this session has already lost BUILD_REPORT.md to a checkout.
+
+Seven of the 61 were over the -4 dBTP ceiling, worst -0.08 dBTP. The "44
+breaching" figure that circulated is the voice-line file count, a different
+asset class. The importer also silently dropped three authored settings -
+sound_group 61/61 to DEFAULT, compression_quality 61/61 to 80, and looping
+True to False on 11 beds, which would have made rain, wind and room tone play
+once and stop. All restored to 61/61.
+
+Mapping was proven by correlating envelopes against all 124 candidates, not by
+filename: duration and channels alone leave 50 of 61 ambiguous.
+
+Mastered_714 was rejected over Mastered_dcfix. Both pass content verification,
+so the discriminator was level and format - Mastered_714 is 155/155 MONO and
+mono-folds all 12 stereo music cues, and sits 8.3 dB quieter per file.
