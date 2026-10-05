@@ -1,0 +1,36 @@
+The renders the verdict cites, committed because a verdict about a frame is not a frame
+
+.gitignore:114 carries a `*.png` blanket over Research/ -- ~316 MB of regenerable capture
+scratch -- so the images behind this wave's framing verdict were on disk and NOT in the
+repo. AGENTS.md 4.1: "a render nobody committed is a render that did not happen". The
+existing 7 baseline PNGs under cutscene_camcut_pie/ got in with `git add -f`, and these
+nine do the same rather than by widening the blanket: the full 191-frame, 108 MB capture
+set stays untracked, and only the frames a claim rests on are recorded.
+
+Six are the composed shots:
+
+  CS_01_Gate_COMPOSED_cut_011/020   26/26 frames contain him, worst 2.93 deg. He is behind
+                                    the park railing, hooded, mask lit, with the striped
+                                    pole and a dead tree behind him.
+  CS_02_Factory_COMPOSED_cut_011/018  27/27, worst 6.48 deg. Hood, mask, ribcage and thin
+                                    limbs readable against the red tannery wall.
+  CS_03_Dawn_COMPOSED_cut_000/008   32/32. The hooded figure in his tattered cloak, dawn-lit
+                                    in profile, 42% of frame height at 5.5 m.
+
+Three are the finding, and they are why the third cut took three attempts:
+
+  FINDING_CS_03_Dawn_SHIPPED_wall_at_z160
+        the key that shipped, reproduced through a second independent instrument. At z=160,
+        92 cm below the floor both pawns stand on, it renders the south exterior wall.
+  FINDING_CS_03_Dawn_standoff600_in_frustum_but_wall
+        the shot that certified 51/51 in frustum and renders NOTHING. This is the whole of
+        AGENTS.md 4.1 in one file: in-frustum is a claim about a field, visibility is a
+        claim about the screen, and only the second one is the deliverable.
+  FINDING_CS_03_Dawn_inside_the_flat_eye_height
+        the position that shipped instead, showing the room -- floor, back wall, furniture,
+        a light. Standing further back is only free if you check where "back" is.
+
+Plus the three after_w5 result_*.json, which pair every image with the arithmetic: camera
+transform, antagonist position, off-axis angle and distance for every sampled frame. A
+screenshot has no log receipt of its own, so the receipt and the picture are committed
+together or neither means anything.
