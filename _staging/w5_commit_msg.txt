@@ -1,0 +1,53 @@
+The cuts fire and two of the three now frame him; the third is the AI, not the camera
+
+CS_01_Gate and CS_02_Factory go from 0/27 and 0/29 frames containing the antagonist to
+26/26 and 27/27, and both are confirmed by LOOKING at the render rather than by the
+arithmetic: he is behind the park railing in the first, lit red on the tannery floor in
+the second. CS_03_Dawn goes from 15/32-into-a-wall to 32/32.
+
+The cause was that the camera keys carried HAND-GUESSED angles, and nothing in that data
+said what an angle was supposed to point at, so nothing could catch it being wrong --
+author_cutscenes.py:301 said "pans with him" while the keys rotated 75-100 degrees away.
+The angles are no longer authored. Each key is a camera POSITION, each shot carries the
+antagonist's MEASURED path, and _look_at derives the aim. compose_framing then certifies
+offline, on every frame rather than every key, that he is inside the frustum.
+
+CS_03_Dawn needed three attempts and the third is the one that ships, because the first two
+were each right about a different thing:
+
+  - 11/33, worst 132 deg. Correct aim, wrong HEIGHT: the camera sat at z=160 while both
+    pawns stand with their feet at z=252, so it was 92 cm below the floor, outside the flat,
+    filming the south exterior wall. Every in-shot frame was that wall.
+  - 51/51 in frustum, and the render is a featureless wall with nothing in it. Containing
+    every route he has been observed to take needs a ~1255 cm standoff, and the flat is not
+    that deep. In-frustum is a claim about a FIELD; visibility is a claim about the SCREEN.
+  - 32/32 and he is in the picture, framed from inside the flat on the ONE fact stable
+    across all three nights: he stands at (700,700) for the first 3.6 s. His route out of
+    that spot is random -- south-west one night, south-east the next, north-west the third
+    -- so a fixed key cannot promise more than the hold, and envelope coverage is reported
+    as a figure (1655/1986) rather than asserted as a pass.
+
+The certification now separates the AUTHORED PATH, which must pass and does, from the
+OBSERVED ENVELOPE, which is a coverage figure. Both print with their margin.
+
+Two instruments were found broken while building this, and both are recorded as found:
+
+  - the bridge's load_level refuses on a dirty package, so the editor silently stayed on the
+    park. The map assertion caught it twice before a single image was taken. w5_load_level.py
+    uses the MAP LOAD console command instead, which is the route the project's own PIE
+    harness already used, and the assertion now rejects a line that merely CONTAINS the level
+    path -- its first version passed on "Cannot load ... level does not exist".
+  - no trace API reachable from Python passes a down-must-hit/up-must-miss control on this
+    build, so occlusion is NOT measurable here. It is reported as unmeasured, not as zero.
+
+The emissive gate also stopped writing receipts. It answered criterion 5 and then died
+transcribing the answer: the receipt block read mod["sigma_floor_luma"] while the dict
+builds sigma_floor_linear at :1581. Renamed rather than aliased, because filling a field
+called _luma from a linear value makes the receipt lie about its own units. 53/53 self-test
+still green.
+
+Suites, each verified complete before the count is quoted:
+  -nullrhi  219 found / 219 completed / 0 missing   218 Success + 1 Fail
+  RHI up   225 found / 225 completed / 0 missing   224 Success + 1 Fail
+The single failure is GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels, red on
+purpose. No collateral flip.

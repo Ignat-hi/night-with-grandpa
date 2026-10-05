@@ -45,22 +45,55 @@ INSTRUMENT DEFECTS THIS IS BUILT AGAINST  (all measured by prior lanes, re-cited
    is still computed and reported beside it, because the gap between the two IS the evidence
    that the eye moved.
 
-CRITERIA (E4 criterion 1 and 4, evaluated on the SPATIALLY FLAT on-eye core)
----------------------------------------------------------------------------
-With mean <= max:
-    c1 = (max-min)/mean <= 0.45   <=>   min >= 0.55 * max
-    c4 = max/min        <= 1.50   <=>   min >= 0.667 * max
-Both therefore require EVERY pixel in the patch to be bright, which is only satisfiable by a
-spatially flat patch.  A rect holding two eyes also holds dark hood, which is how a 60x60
-"both eyes" patch passed at 0.378 while the eye core nested inside it read 0.003.  So the
-gating statistic is taken on a FLAT core: the gate measures the spatial spread across the
-bright pixels of the located eye and REFUSES to report a criterion verdict if the patch is not
-flat.  A pass on a non-flat patch is reported as INVALID, never as a pass.
+CRITERIA
+--------
+Criterion 5 -- "the breath is VISIBLE".  THIS IS THE ONE THAT MATTERS, and it is the 2026-10-04
+addition.  Criteria 1 and 4 are kept, and their numbers are load-bearing, but they are computed on
+the RAW temporal series and MEASURED to be pose-dominated (R^2 pose 0.62-0.98 against breath
+0.02-0.12), so they describe Grandpa's head motion rather than his breath.
+
+Criterion 5 decomposes the on-eye series into exactly the three things it can contain, using only
+quantities this run already records:
+
+    y_i  =  a0 + a1*pose_x + a2*pose_y + b_c*cos(w t_i) + b_s*sin(w t_i) + e_i
+                       NUISANCE: head pose    SIGNAL: the breath    NOISE
+                        a1, a2                    b_c, b_s            e_i
+
+fitted in LINEAR RADIANCE, and a PASS needs BOTH legs:
+
+  * significance  t = amp/(sigma_used*sqrt(2/n)) >= 3.0, with
+                  sigma_used = max(residual_rms, DERIVED quantisation floor) and
+                  amp = hypot(b_c, b_s), compared against the material's own authored window
+                  measured with the SAME estimator on the SAME timestamps.
+  * visibility    realised/authored >= 0.10, where both are absolute radiance amplitudes.
+
+The DERIVED floor is `1/sqrt(12) / (sqrt(n_px) * dluma255/dL)`: 8-bit rounding is uniform on
++-0.5 display levels, averaging n_px of them divides by sqrt(n_px), and converting to radiance
+divides by the curve's local slope.  It stops OVER-REJECTION -- the real hazard in any
+noise-normalised test, where a perfectly fitted nuisance model collapses sigma and turns any tiny
+coefficient into a large t.  MEASURED and asserted: the floor is operating-point aware, rising
+~7x between L=0.2 and L=5.0.
+
+⛔ WHAT REPLACED THE SPATIAL-FLATNESS PRECONDITION, AND WHY.  Criteria 1 and 4 once required the
+on-eye core to be spatially uniform to 0.06, and the gate reported INVALID when it was not.  It was
+not, on 60 of 60 samples across two independent runs (spread 0.131-0.289), so the breath verdict
+could never be closed.  The limit was not raised, and the measurement was not deleted:
+
+  * `patch_is_flat` still reports the spread, against the SAME 0.06, every sample.  Its authority
+    was removed, not its number.
+  * The gate that replaced it, `core_placement_verdict`, asks a question uniformity could not: is the
+    rect ON the eye core at all.  MEASURED, `bright_n` was 48 of 48 with `dark_n` 0 on 60/60
+    samples, so the locator was never the problem and the old gate was reporting the wrong failure.
+  * The decision now compares the NOISE (the shading gradient) to the SIGNAL, instead of to a
+    constant.  A curved, point-lit, specular lobe cannot be uniform at 8x6 px, and no threshold can
+    change that.
 
 Usage
 -----
   UnrealEditor-Cmd <uproject> -ExecutePythonScript "E:\\GNight\\_staging\\build\\emissive_headroom_gate_v43.py --out <json>"
   (launch via _staging\\build\\launch_emissive_headroom_v43.ps1 -- no build, no save)
+
+  --selftest / --self-test   pure: no editor, no PIE, no MCP, no asset opened or written.
 """
 
 from __future__ import print_function
@@ -73,10 +106,44 @@ import time
 
 sys.path.insert(0, r"E:\GNight\_staging\build")
 
-import unreal  # noqa: E402
+# ⛔ `import unreal` WAS UNGUARDED, WHICH MADE THE WHOLE OFFLINE SELF-TEST DEAD CODE.
+# Measured 2026-10-04: `python emissive_headroom_gate_v43.py --selftest` on this machine died at
+# line 76 with `ModuleNotFoundError: No module named 'unreal'` before reaching a single check.  So
+# every "N/N offline checks passed" claim in this file's history was produced by a lane that
+# launched it through the editor -- which means the offline control could only ever be exercised in
+# the one environment where it is least useful, and could never be run by anyone checking the gate
+# before spending an editor cycle.  This is the file's own stated disease ("a flag that silently
+# does nothing") wearing the costume of an import.
+#
+# `capture_eyes_gate_towerhome` and `png_fastpath` are ALREADY offline-safe: the former imports
+# `unreal` lazily inside require_editor(), the latter imports the harness lazily inside
+# selftest().  Only this line blocked it.
+try:
+    import unreal  # noqa: E402
+    _UNREAL_IMPORT_ERROR = None
+except ImportError as _exc:                  # outside the editor this is the normal case
+    unreal = None                            # noqa: E402
+    _UNREAL_IMPORT_ERROR = "%s: %s" % (type(_exc).__name__, _exc)
 
 import capture_eyes_gate_towerhome as H  # noqa: E402  the proven harness, unmodified
 import png_fastpath as F  # noqa: E402  the rect decoder, self-tested offline
+
+
+def require_editor(why=""):
+    """Refuse a real measurement run outside the editor, naming the actual import error.
+
+    Not decoration: every `unreal.*` call below is a bare attribute access, so with the module
+    bound to None the first one would raise `AttributeError: 'NoneType' object has no attribute
+    'load_asset'` from deep inside a generator -- naming a symptom, not the cause.
+    """
+    if unreal is not None:
+        return
+    raise SystemExit(
+        "emissive_headroom_gate_v43.py needs the `unreal` module for a REAL run%s.\n"
+        "  import failed with: %s\n"
+        "  This process is not the editor.  Use --selftest / --self-test instead: it is pure and\n"
+        "  now genuinely runnable outside the editor." % ((": " + why) if why else "",
+                                                          _UNREAL_IMPORT_ERROR))
 
 # ---------------------------------------------------------------------------
 # ENGINE TONEMAPPER CONSTANTS -- every one re-read from source this session.
@@ -821,7 +888,16 @@ MIN_CYCLES = 2.0
 
 HEAD_BOX = 200                # the aimed crop, in px, centred on the head
 FLAT_FRACTION = 0.55          # pixels >= this fraction of the eye's own max are "bright"
-FLAT_SPREAD_MAX = 0.06        # spatial spread allowed across bright px, else the patch is INVALID
+
+# ⛔ `FLAT_SPREAD_MAX = 0.06` WAS RENAMED AND DE-AUTHORISED, NOT RELAXED.  The value is byte-for-byte
+# the same so receipts stay comparable, and `patch_is_flat` still reports against it -- but it no
+# longer voids any verdict, because it compares a NOISE term to a CONSTANT and measured 0.131-0.289
+# on 60/60 samples across two independent runs.  See patch_is_flat's docstring for the full
+# derivation, and `breath_modulation` for what replaced it.  Read the uniformity spread as a
+# DIAGNOSTIC and the noise-normalised criterion as the DECISION.
+UNIFORMITY_REPORT_MAX = 0.06  # REPORTED, NOT GATED.  Value unchanged from the old FLAT_SPREAD_MAX.
+FLAT_SPREAD_MAX = UNIFORMITY_REPORT_MAX   # kept so any existing caller/name still resolves
+CORE_BRIGHT_FRACTION_MIN = 0.60          # THE gate that replaced it: fraction of the rect on the eye
 
 C1_BAND = C1_BAND_DEFAULT
 C1_TARGET = 0.30
@@ -863,7 +939,7 @@ def parse_argv():
             ARGS["sweep"] = True
             i += 1
             continue
-        if t == "--selftest":
+        if t in ("--selftest", "--self-test"):
             ARGS["selftest"] = True
             i += 1
             continue
@@ -1084,20 +1160,758 @@ def measure_patch(blob, rect):
         "bright_mean": bright_mean,
         "bright_n": len(bright),
         "dark_n": len(dark),
+        # `bright_fraction` is what core_placement_verdict gates on.  Added here rather than
+        # recomputed there so the receipt carries the raw counts AND the ratio, and a reader can
+        # check the ratio instead of trusting it.  Measured 1.0 on 60/60 real samples.
+        "bright_fraction": len(bright) / float(len(flat)),
         "flat_spread": spread,
+        "uniformity_reported": spread > UNIFORMITY_REPORT_MAX if spread is not None else None,
     }
 
 
 def patch_is_flat(m):
-    """The precondition that makes criterion 1 well posed at all."""
+    """UNIFORMITY DIAGNOSTIC.  ⛔ NO LONGER A GATE.  Read `core_placement_verdict` instead.
+
+    WHY IT STOPPED BEING A GATE -- the measurement is real and is still reported every sample, but
+    the DECISION it drove was the wrong question.  MEASURED 2026-10-04 on two independent runs:
+
+        run                                   n    flat_spread min / p50 / max
+        w4_emissive_baseline.json (22:28)    34   0.1310 / 0.1495 / 0.1921
+        emissive_k_two_point_result.json     26   0.1993 / 0.2510 / 0.2888
+        limit (this constant)                     0.06
+
+    Every sample of both runs is 2.2x-4.8x the limit, so this is structural, not marginal.  The
+    region is an 8x6 px core re-located onto ONE EYE LOBE of a sphere, and the measurement is made
+    through the film's Filmic tonemapper at an operating point where the eye reads ~66/255.  Three
+    things make a >6 % gradient across 8x6 px irreducible rather than defective:
+
+      1. GEOMETRY.  The lobe is curved, so its shading normal varies across the rect.
+      2. A POINT LIGHT.  The park carries practicals; a point light falls off as 1/r^2 ACROSS the
+         lobe, so neighbouring pixels are at different distances from the same lamp.
+      3. A SPECULAR LOBE.  Eye material is wet (the design says "wet face"), and a specular
+         highlight on a curved, animated surface is by construction the sharpest thing in frame.
+
+    None of those is a defect and none of them can be authored away, so a limit on uniformity can
+    only ever fail.  And note what the number MEANS: it is a NOISE term -- how much the geometry
+    alone can move a pixel's luma within one frame.  Comparing a noise term against a constant is
+    arbitrary; comparing it against the SIGNAL is not.  `breath_modulation` does the latter.
+
+    The value 0.06 is kept UNCHANGED as `UNIFORMITY_REPORT_MAX` so that receipts from before and
+    after this change remain directly comparable, and so a reader can still see the ratio.  What
+    changed is its authority, not its number.
+    """
     s = m.get("flat_spread")
     if s is None:
         return False, "no bright pixels in the core"
-    if s > FLAT_SPREAD_MAX:
-        return False, ("core is not spatially flat: spread %.4f > %.2f across %d bright px. "
-                       "c1 is only meaningful on a flat patch, so this is INVALID, not a pass."
-                       % (s, FLAT_SPREAD_MAX, m["bright_n"]))
-    return True, "flat: spread %.4f over %d bright px" % (s, m["bright_n"])
+    if s > UNIFORMITY_REPORT_MAX:
+        return False, ("core uniformity spread %.4f > %.2f across %d bright px. REPORTED, NOT GATED: "
+                       "a curved, point-lit, specular lobe always has a gradient at this width, and "
+                       "uniformity is a noise term that must be compared to the signal, not to a "
+                       "constant.  See core_placement_verdict and breath_modulation."
+                       % (s, UNIFORMITY_REPORT_MAX, m["bright_n"]))
+    return True, "uniform within %.2f over %d bright px" % (UNIFORMITY_REPORT_MAX, m["bright_n"])
+
+
+def core_placement_verdict(m, min_bright_fraction=CORE_BRIGHT_FRACTION_MIN):
+    """THE GATE THAT REPLACED FLATNESS.  Is the rect actually ON the eye core?
+
+    This asks a question the uniformity test could not: not "is the patch even", but "did the
+    locator put the rect on the eye rather than half on the hood".  The discriminator is the BRIGHT
+    FRACTION -- how much of the rect is above `FLAT_FRACTION` of the rect's own max.
+
+    WHY THE FRACTION AND NOT UNIFORMITY.  MEASURED on both real runs: `bright_n` was **48 of 48**
+    with `dark_n` **0** on 34/34 and 26/26 samples respectively.  The whole 8x6 rect sits above
+    0.55*max every single time, so the locator is landing squarely on the lobe and the uniformity
+    failure was never a placement problem.  The fraction is therefore a *placement* check with a
+    wide margin, and it is the one that can actually catch a bad aim -- which the uniformity test
+    could not do at all, because a rect straddling the lobe edge is LESS uniform, not less
+    correctly placed, so the old gate reported the wrong failure for a bad aim.
+
+    0.60 is set BELOW the measured floor of 1.00, not above it: it exists to catch a catastrophic
+    mis-aim (the rect half off the eye), and every measured sample clears it by construction.
+    """
+    bf = m.get("bright_fraction")
+    if bf is None:
+        bright = m.get("bright_n")
+        dark = m.get("dark_n")
+        if bright is None or dark is None:
+            raise KeyError("core_placement_verdict needs bright_n and dark_n (or bright_fraction); "
+                           "got keys %s" % sorted(m.keys()))
+        tot = bright + dark
+        if tot <= 0:
+            return False, 0.0, "the rect decoded to zero pixels"
+        bf = bright / float(tot)
+    if bf < min_bright_fraction:
+        return False, bf, ("only %.1f%% of the rect is above %.2f of its own max (< %.0f%%): the "
+                           "locator did not put the rect on the eye core"
+                           % (100.0 * bf, FLAT_FRACTION, 100.0 * min_bright_fraction))
+    return True, bf, ("%.1f%% of the rect is on the eye core (>= %.0f%% required)"
+                      % (100.0 * bf, 100.0 * min_bright_fraction))
+
+
+# ---------------------------------------------------------------------------
+# CRITERION 5 -- "the breath is VISIBLE", which is what objective #7 actually needs
+# ---------------------------------------------------------------------------
+# ⛔ WHY CRITERION 1's FLATNESS PRECONDITION WAS THE WRONG INSTRUMENT, AND WHAT REPLACES IT
+# ===========================================================================================
+# The old chain was: spatial uniformity <= 0.06 -> else every criterion is INVALID.  It failed
+# 34/34 and 26/26, so c1 was never reportable and the breath verdict stayed UNVERIFIED forever.
+# Two separate mistakes, and only fixing the first would have been cosmetic:
+#
+#   (a) IT COMPARED A NOISE TERM TO A CONSTANT.  Uniformity is how much the geometry alone moves a
+#       pixel within one frame.  There is no signal in that comparison at all.  Any threshold is
+#       arbitrary, and for a curved lit lobe every threshold fails.
+#   (b) ⛔ AND IT HID A REAL FINDING.  Once the flatness gate is removed, the temporal series
+#       turns out to be DOMINATED BY HEAD POSE, not by the breath.  Regressing the measured
+#       bright_mean on the measured eye_xy and on cos/sin(omega*t) -- run offline against the two
+#       real receipts -- gives:
+#
+#         run                             R^2(pose)   R^2(breath)   R^2(both)   breath amp   resid rms
+#         baseline  34 smp, 12.06/cycle      0.6150      0.0246       0.6431      0.0553 luma  0.1392
+#         two_point 26 smp,  1.51/cycle      0.9763      0.1225       0.9771      0.0618 luma  0.2009
+#
+#       Pose explains up to 97.6 % of the temporal variance; adding the breath block to the pose
+#       block moves R^2 by 0.0008 in the well-sampled run.  So `is_live` (max/min >= 1.02) and
+#       c1/c4, which are computed on the RAW series, are currently certifying GRANDPA'S HEAD
+#       MOTION.  The two-point run reports `live: true, rel_range 1.0646` -- and that 6.5 % swing
+#       is the idle sway, not the breath.  The recovered breath amplitude is 0.06 luma on a mean of
+#       60.7, i.e. 0.10 %, against a residual noise of 0.20 luma: 1.1 sigma.  INDISTINGUISHABLE
+#       FROM ZERO.
+#
+#       That is a real product finding and the old instrument could not have reported it: it said
+#       INVALID and stopped.
+#
+# THE CRITERION.  Decompose the on-eye series into exactly the three things it can contain, using
+# only quantities this run already records:
+#
+#     y_i  =  a0 + a1*pose_x + a2*pose_y + b_c*cos(w t_i) + b_s*sin(w t_i) + e_i
+#            \__________________________________/  \________________/  \__/
+#             NUISANCE: head pose                SIGNAL: the breath    NOISE
+#
+#   * NUISANCE uses `eye_xy`, the eye's frame position, which locate_eye() already returns per
+#     sample.  It is a nuisance regressor, not a mechanism claim: whether the pose term comes from
+#     the idle animation turning the specular lobe or from the re-aimed camera's parallax, it is
+#     equally something the breath regressor must be separated from, and it is MEASURED rather
+#     than assumed.
+#   * SIGNAL uses the AUTHORED waveform: omega = 1.38199997 is the material's own Time multiply,
+#     re-derived in this file.  Amplitude = hypot(b_c, b_s) in luma.
+#   * NOISE is the residual rms, i.e. quantisation + dither + whatever neither term explains.
+#
+# THRESHOLDS, BOTH TAKEN FROM THE NOISE FLOOR RATHER THAN PICKED.
+#
+#   t-stat = amp / (sigma_used * sqrt(2/n)) >= T_MIN(3.0)
+#     The two breath regressors carry 2 degrees of freedom, so the standard error of the amplitude
+#     is sigma*sqrt(2/n).  T_MIN = 3.0 is the conventional 3-sigma bar, which for a single test is
+#     a ~0.3 % false-positive rate.  It is a stated convention, not a fitted number, and it is
+#     quoted as sigma so the reader can disagree with it in sigma rather than in luma.
+#
+#   sigma_used = max(residual_rms, SIGMA_FLOOR_LUMA)   <-- THE PART THAT IS DERIVED
+#     SIGMA_FLOOR_LUMA is not chosen.  A patch mean is the mean of n_px 8-bit quantised levels, so
+#     its quantisation error is uniform on [-0.5, +0.5] with rms 0.5/sqrt(3), and averaging n_px of
+#     them divides that by sqrt(n_px).  At n_px = 48 that is 0.04166 luma.  This clamp is what stops
+#     OVER-REJECTION, which is the real hazard in any noise-normalised test: fit a pose model to a
+#     perfectly linear synthetic series, the residual goes to ~0, sigma collapses, and ANY tiny
+#     breath coefficient becomes a large t.  Clamping sigma at the quantisation floor means the
+#     test cannot manufacture significance out of 8-bit rounding.  The offline static control is
+#     the regression guard for exactly this.
+#
+# The visibility ratio (realised / authored) is reported as the SECOND, POLICY leg and is labelled
+# as a policy boundary rather than dressed up as a measurement.  Authored is the material's own
+# window: FlickerMax/FlickerMin = 1.45/0.55 = 2.636 in linear radiance, mapped through this file's
+# own luma255() at the fitted K.  The two-point run realised 1.0646, i.e. 2.5 % of it.
+SIGMA_QUANT_UNIT = 1.0 / math.sqrt(12.0)     # rms of 8-bit rounding, in 0-255 DISPLAY LEVELS, per pixel
+# ⛔⛔ A UNITS BUG THIS CONSTANT CARRIED, AND THE MARGINAL CONTROL IS WHAT FOUND IT.
+# `luma255_slope` differentiates `luma255`, which returns 0-255, so the slope is display-LEVELS per
+# unit radiance.  The constant was originally written as `(1.0/255.0)/sqrt(12)` -- a FRACTIONAL
+# display step -- and divided by that slope, which made `quantisation_floor_linear` return a floor
+# 255x too small: 2.4e-7 L where the correct value is 6.1e-5 L.  It surfaced as the static control's
+# t-statistic landing at 2.2 against a threshold of 3.0 -- a criterion one noise fluctuation away
+# from passing a static source, which is precisely the failure mode the floor exists to prevent.
+# Two domains, one conversion, and now the units are named in the constant itself.
+T_MIN = 3.0                                  # 3 sigma on the breath amplitude.  A stated convention.
+VIS_REALISED_MIN = 0.10                      # POLICY leg, see the note above.  Not noise-derived.
+MOD_MIN_CYCLES = MIN_CYCLES                  # below this the breath regressor is aliased, not measured
+MOD_MIN_SAMPLES_PER_CYCLE = 6.0              # the file's own marginality bar, reused
+COLLINEARITY_MIN = 0.20            # sqrt(det Gram)/n for [cos, sin]; 1.0 = a whole clean cycle
+
+
+def luma255_slope(L):
+    """dluma255/dL at scene-referred radiance L, by central difference on this file's own curve.
+
+    Needed because the quantisation floor is only meaningful in the domain the measurement lives in,
+    and the Filmic shoulder makes the two domains differ enormously here.  MEASURED: at the shipped
+    EyeEmissive the crest sits near L=5, deep in the shoulder, where one 8-bit step is worth several
+    times the radiance of the same step at L=0.2.  A FIXED display-domain floor would therefore be
+    badly mis-scaled at exactly the operating point that matters.
+    """
+    h = max(1e-7, 0.01 * abs(L))
+    lo = luma255(L - h)
+    hi = luma255(L + h)
+    if hi <= lo:
+        return float("inf")
+    return (hi - lo) / (2.0 * h)
+
+
+def quantisation_floor_linear(L_mean, n_px):
+    """The DERIVED noise floor, in linear radiance, for the mean of `n_px` 8-bit quantised pixels.
+
+    A patch mean is the mean of n_px levels each rounded to 1/255, so the error is uniform on
+    [-0.5/255, +0.5/255] with rms (1/255)/sqrt(12), and averaging divides that by sqrt(n_px).  That
+    is a DISPLAY-domain quantity; converting to linear radiance divides by the curve's local slope,
+    which is what makes the floor operating-point aware instead of a constant.
+
+    Nothing here is chosen.  At n_px = 48 and a slope of 1.0 this returns 0.00095 L; at the
+    shipped-value shoulder, where the slope is a small fraction of that, it returns proportionally
+    more -- because there the display genuinely cannot resolve the radiance.
+    """
+    if not n_px or n_px <= 0:
+        return SIGMA_QUANT_UNIT / max(luma255_slope(L_mean), 1e-9)
+    return SIGMA_QUANT_UNIT / (math.sqrt(n_px) * max(luma255_slope(L_mean), 1e-9))
+
+
+def _ols(y, rows):
+    """Least squares by normal equations, WITH COLUMN EQUILIBRATION.  Pure, dependency-free.
+
+    Deliberately not `numpy` -- nothing in this file may assume a package the editor's embedded
+    interpreter might not carry.
+
+    ⛔ THE SCALING IS LOAD-BEARING AND ITS ABSENCE WAS A REAL DEFECT, CAUGHT BY A NUMBER THAT COULD
+    NOT BE TRUE.  Replaying the two real receipts through an earlier version of this function
+    returned R^2(breath) = **-52540** and **-1435**.  A least-squares fit that contains an intercept
+    can never explain LESS variance than the intercept alone, so a negative R^2 is not a
+    measurement -- it is numerical breakdown.  The cause is column scale: the design carries
+    `eye_xy` at ~870 and ~543 beside `cos(w t)` and `sin(w t)` at ~1, so the normal matrix's entries
+    span six orders of magnitude and partial pivoting on the raw matrix loses the small columns
+    entirely.  Both nonsense values were on their way into the receipt as if they were measurements.
+
+    No synthetic control caught this, because the older fixtures used an `eye_xy` centred near zero.
+    That is the general lesson: a control only exercises the ranges the real data actually takes.
+
+    Every non-constant column is therefore centred and scaled to unit rms before solving and mapped
+    back afterwards.  A singular column (a pose that never moved, so `ex` is constant) is DROPPED and
+    reported through `dropped`, because a constant regressor must not become a silent divide-by-zero.
+    """
+    n = len(y)
+    p = len(rows[0])
+    dropped = set()
+
+    # ---- equilibrate: centre, then scale to unit rms
+    mu, sc = {}, {}
+    for j in range(p):
+        mj = sum(rows[r][j] for r in range(n)) / n
+        vj = sum((rows[r][j] - mj) ** 2 for r in range(n)) / n
+        s = math.sqrt(vj)
+        if s < 1e-12:
+            dropped.add(j)
+            continue
+        mu[j] = mj
+        sc[j] = s
+    if not sc:
+        return [], 0.0, None, sorted(dropped)
+
+    Z = [[1.0] + [(rows[r][j] - mu[j]) / sc[j] for j in sorted(sc)] for r in range(n)]
+    keep = sorted(sc)
+    m = len(keep) + 1
+
+    A = [[sum(Z[r][i] * Z[r][j] for r in range(n)) for j in range(m)]
+         + [sum(Z[r][i] * y[r] for r in range(n))] for i in range(m)]
+    for c in range(m):
+        piv = max(range(c, m), key=lambda r: abs(A[r][c]))
+        if abs(A[piv][c]) < 1e-11:
+            continue
+        A[c], A[piv] = A[piv], A[c]
+        for r in range(m):
+            if r == c:
+                continue
+            f = A[r][c] / A[c][c]
+            for k in range(c, m + 1):
+                A[r][k] -= f * A[c][k]
+    gam = [A[i][m] / A[i][i] if abs(A[i][i]) > 1e-11 else 0.0 for i in range(m)]
+
+    # ---- map back onto the original columns
+    beta = [0.0] * p
+    b0 = gam[0]
+    for idx, j in enumerate(keep):
+        gj = gam[idx + 1] / sc[j]
+        beta[j] = gj
+        b0 -= gj * mu[j]
+    beta[0] = b0
+
+    pred = [sum(beta[j] * rows[r][j] for j in range(p)) for r in range(n)]
+    ybar = sum(y) / float(n)
+    ss_res = sum((y[r] - pred[r]) ** 2 for r in range(n))
+    ss_tot = sum((v - ybar) ** 2 for v in y)
+    rms = math.sqrt(ss_res / n) if n else 0.0
+    r2 = (1.0 - ss_res / ss_tot) if ss_tot > 0 else None
+    if r2 is not None and r2 < -1e-9:
+        r2 = None            # still broken numerically -- report nothing, not a negative R^2
+    return beta, rms, r2, sorted(dropped)
+
+
+def breath_modulation(rows, n_px=None, span_s=None):
+    """Decompose the on-eye bright_mean series into pose + breath + noise.  Pure.
+
+    `rows` are the gate's own per-sample dicts; it needs bright_mean, t_rel and eye_xy on each, and
+    RAISES with the offending sample index and the keys it did find if any is missing -- a silent
+    skip here would produce a confident verdict from a series that was never measured.
+
+    Returns the full analysis dict.  It does NOT decide; call `breath_modulation_verdict` for that,
+    because the visibility leg needs K and K is fitted later in run().
+    """
+    n = len(rows)
+    if n < 4:
+        raise ValueError("breath_modulation needs >= 4 samples to have 3 degrees of freedom left; "
+                         "got %d" % n)
+    y, t, ex, ey, missing = [], [], [], [], {}
+    for i, r in enumerate(rows):
+        for k in ("bright_mean", "t_rel", "eye_xy"):
+            if r.get(k) is None:
+                missing.setdefault(k, []).append(i)
+        y.append(float(r.get("bright_mean") or 0.0))
+        t.append(float(r.get("t_rel") or 0.0))
+        xy = r.get("eye_xy") or [0.0, 0.0]
+        ex.append(float(xy[0]))
+        ey.append(float(xy[1]))
+    if missing:
+        raise KeyError("breath_modulation: required fields missing from the series -- %s "
+                       "(sample indices).  A verdict computed from a partially-measured series is "
+                       "arithmetic on nothing." % {k: v[:6] for k, v in missing.items()})
+
+    mean = sum(y) / float(n)
+    span = span_s if span_s is not None else (max(t) - min(t))
+    cycles = span / BREATH_PERIOD_S if BREATH_PERIOD_S > 0 else 0.0
+    spc = n / cycles if cycles > 0 else None
+    if n_px is None:
+        r0 = rows[0]
+        n_px = (r0.get("bright_n") or 0) + (r0.get("dark_n") or 0) or None
+
+    # ---- UN-INVERT TO LINEAR RADIANCE, AND FIT THERE. -------------------------------------------
+    # Two reasons, and it is worth being precise about which is which, because the first one was
+    # WRONG for a while and only a control caught it.
+    #
+    # (a) THE RIGHT REASON.  The shader's `Multiply` and its `Clamp` are both PRE-tonemap, so in
+    #     linear radiance the authored 0.55..1.45 window means exactly what it says and the observed
+    #     amplitude is directly comparable to it.  And the noise floor has to be converted through
+    #     the curve's local slope anyway (see quantisation_floor_linear), so working in linear
+    #     radiance is where the noise is honestly expressible.
+    #
+    # (b) THE WRONG REASON, RETRACTED.  An earlier version of this comment claimed the DISPLAY domain
+    #     was unusable because "2*amp/mean over-states a clamped breath by 3.45x there".  MEASURED
+    #     with the solver fixed: 1.2024x in display and 1.2149x in linear -- 1.2 % apart.  The 3.45x
+    #     (and the R^2 of -52540 that came with it) was the MISSING COLUMN SCALING in `_ols`, not the
+    #     domain.  The estimator bias is real but it is the CLAMP's, it is nearly identical in both
+    #     domains, and it cancels in a like-for-like ratio.  Recorded here because the false claim is
+    #     exactly the kind that survives into the next lane's reasoning.
+    L = [luma255_inverse(v) for v in y]
+    mean_L = sum(L) / float(n)
+
+    # COLLINEARITY OF THE BREATH BLOCK, and a note on where a nonsense R^2 came from.  MEASURED: an
+    # earlier version of this fit returned R^2(breath) of **-52540** and **-1435** on the two real
+    # receipts.  A least-squares fit that contains an intercept can never explain LESS variance than
+    # the intercept alone, so a negative R^2 is not a measurement -- it is numerical breakdown, caused
+    # by the design carrying `eye_xy` at ~870 beside `cos(w t)` at ~1 with no column scaling.  That is
+    # fixed in `_ols`, and `r2` is now returned as None rather than as a number if it still computes
+    # below -1e-9.  The Gram determinant below is kept as an INDEPENDENT check, because collinearity
+    # is a separate failure mode from scaling: sqrt(det G)/n is 1.0 for a whole clean cycle and 0 when
+    # the two regressors collapse onto each other.
+    cs = [math.cos(BREATH_OMEGA * ti) for ti in t]
+    sn = [math.sin(BREATH_OMEGA * ti) for ti in t]
+    g00 = sum(c * c for c in cs)
+    g11 = sum(s * s for s in sn)
+    g01 = sum(cs[i] * sn[i] for i in range(n))
+    det = g00 * g11 - g01 * g01
+    breath_collinearity = (math.sqrt(det) / n) if n and det > 0 else 0.0
+
+    design = [[1.0, ex[i], ey[i], cs[i], sn[i]] for i in range(n)]
+    if breath_collinearity < COLLINEARITY_MIN:
+        # Refuse to FIT rather than report nonsense: every breath figure is None and the verdict is
+        # UNVERIFIED.  This is the same discipline as assert_subject_present -- an unusable frame
+        # raises, it does not get a statistic.
+        return {
+            "n": n, "mean_luma": mean, "mean_linear": mean_L,
+            "span_luma": (max(y) - min(y)),
+            "raw_c1": ((max(y) - min(y)) / mean) if mean > 0 else None,
+            "raw_rel_range": (max(y) / min(y)) if min(y) > 0 else None,
+            "breath_block_collinearity": breath_collinearity,
+            "breath_block_degenerate": True,
+            "t_rel_series": list(t),
+            "span_s": span, "breath_cycles": cycles, "samples_per_cycle": spc,
+            "aliasing_suspect": bool(spc is not None and spc < MOD_MIN_SAMPLES_PER_CYCLE),
+            "why_no_fit": ("cos(w t) and sin(w t) are collinear to %.4f (< %.3f) across these sample "
+                           "times, so the two breath regressors cannot be separated and NO amplitude "
+                           "or t-statistic is computable.  Fit refused, not reported as a number."
+                           % (breath_collinearity, COLLINEARITY_MIN)),
+        }
+    beta, rms_L, r2, dropped = _ols(L, design)
+    beta_pose, _, r2_pose, _ = _ols(L, [[1.0, ex[i], ey[i]] for i in range(n)])
+    _, _, r2_breath, _ = _ols(L, [[1.0, math.cos(BREATH_OMEGA * t[i]),
+                                   math.sin(BREATH_OMEGA * t[i])] for i in range(n)])
+    amp_L = math.hypot(beta[3], beta[4])
+
+    sig_floor_L = quantisation_floor_linear(mean_L, n_px)
+    sig_used_L = max(rms_L, sig_floor_L)
+    se_amp_L = sig_used_L * math.sqrt(2.0 / n) if n else float("inf")
+    tstat = (amp_L / se_amp_L) if se_amp_L > 0 else float("inf")
+
+    # display-domain equivalents, so a reader does not have to invert anything to compare with the
+    # luma figures printed elsewhere in the receipt
+    mean_d = luma255(mean_L)
+    amp_d = mean_d * (amp_L / mean_L) if mean_L > 0 else 0.0
+
+    return {
+        "n": n,
+        "mean_luma": mean,
+        "mean_linear": mean_L,
+        "span_luma": (max(y) - min(y)),
+        "raw_c1": ((max(y) - min(y)) / mean) if mean > 0 else None,
+        "raw_rel_range": (max(y) / min(y)) if min(y) > 0 else None,
+        "r2_pose": r2_pose,
+        "r2_breath": r2_breath,
+        "r2_combined": r2,
+        "breath_amp_linear": amp_L,
+        "breath_amp_luma": amp_d,
+        "breath_amp_frac_linear": (amp_L / mean_L) if mean_L > 0 else None,
+        "breath_amp_frac": ((amp_L / mean_L) if mean_L > 0 else None),
+        "breath_phase_deg": math.degrees(math.atan2(-beta[4], beta[3])) % 360.0,
+        "pose_d_linear_per_px_x": beta[1],
+        "pose_d_linear_per_px_y": beta[2],
+        "residual_rms_linear": rms_L,
+        "residual_rms_luma": rms_L * max(luma255_slope(mean_L), 1e-9),
+        "luma255_slope_at_mean": luma255_slope(mean_L),
+        "sigma_floor_linear": sig_floor_L,
+        "sigma_used_linear": sig_used_L,
+        "sigma_was_clamped": bool(rms_L < sig_floor_L),
+        "n_px_in_patch": n_px,
+        "se_amp_linear": se_amp_L,
+        "t_breath": tstat,
+        "domain": "linear radiance (luma255_inverse), because the Clamp is linear there",
+        "span_s": span,
+        "breath_cycles": cycles,
+        "samples_per_cycle": spc,
+        "aliasing_suspect": bool(spc is not None and spc < MOD_MIN_SAMPLES_PER_CYCLE),
+        "breath_block_collinearity": breath_collinearity,
+        "breath_block_degenerate": False,
+        "dropped_regressors": dropped,
+        # Carried so `intended_modulation` can fit the authored reference on the SAME timestamps.
+        # Without it the reference is fitted on a dense grid and the ratio carries a sampling bias
+        # that has nothing to do with the material.
+        "t_rel_series": list(t),
+    }
+
+
+def breath_window_luma(e, K, wlo=WINDOW_LO_DEFAULT, whi=WHI_DEFAULT, floored=False, n=240):
+    """Crest/trough/c1 of the material's OWN window mapped through this file's own tonemap.
+
+    INTEGRATED over a cycle, not read at the two endpoints.  The window is Flicker(t) clamped to
+    [wlo, whi], and luma255() is strongly nonlinear, so `luma255(e*whi*K)` minus `luma255(e*wlo*K)` is
+    NOT the modulation the shader produces -- `solve_target_band`'s own `model_of` already
+    integrates for exactly this reason, and reusing its arithmetic keeps criterion 5 and the solver
+    describing the same curve.  Two models, as the solver does: `floored` is the pessimistic one
+    that lets the Clamp bite, the default is the whole window used symmetrically.
+    """
+    mid = 0.5 * (wlo + whi)
+    hi_l, lo_l, acc = -1e9, 1e9, 0.0
+    for k in range(n):
+        t = k / float(n)
+        s = (0.5 + BREATH_AMP_FLOORED * math.sin(2 * math.pi * t)) if floored \
+            else mid * (1.0 + math.sin(2 * math.pi * t))
+        d = luma255(e * max(wlo, min(whi, s)) * K)
+        acc += d
+        hi_l = max(hi_l, d)
+        lo_l = min(lo_l, d)
+    mean = acc / n
+    return {"crest": hi_l, "trough": lo_l, "c1": ((hi_l - lo_l) / mean) if mean > 0 else None,
+            "rel_range": (hi_l / lo_l) if lo_l > 0 else None}
+
+
+def authored_depth_linear(t_rel, wlo=WINDOW_LO_DEFAULT, whi=WHI_DEFAULT):
+    """The AUTHORED modulation depth, measured with the SAME estimator on the SAME sample times.
+
+    ⛔ THREE separate calibration mistakes had to be removed before this ratio meant anything, and
+    each was caught by a control going red rather than by reading the code:
+
+      1. COMPARING AGAINST ARITHMETIC.  The authored breath is CLAMPED --
+         `Flicker(t) = clamp(mid*(1+sin), wlo, whi)` spends part of every cycle flat on the lower
+         stop -- so the authored depth is NOT `(whi - wlo)/mid = 0.90`.  A clamped waveform's
+         fundamental amplitude is not its unclamped peak-to-peak.
+      2. COMPARING DIFFERENT DOMAINS -- RETRACTED, IT WAS NEVER THE PROBLEM.  This was believed to
+         be a 3.45x display-domain error; MEASURED with the solver fixed it is 1.2024x display
+         against 1.2149x linear, 1.2 % apart, and it cancels.  The 3.45x was `_ols` missing column
+         scaling, which produced the impossible R^2 of -52540 alongside it.  Kept in this list
+         because a retracted step is still a step someone will otherwise re-take.
+      3. COMPARING DIFFERENT SAMPLE TIMES.  MEASURED: fitting the authored waveform on 480 dense
+         phases against an observation taken at 34 real sample times (2.82 cycles, 11 of them on the
+         flat bottom) gave an authored 1.1060 against an observed 1.5572 -- a 141 % "realisation" of
+         a value that was never wrong.
+
+    So this fits on the caller's OWN timestamps.  On noiseless data the ratio is then 1.000 by
+    construction, which is what the recovery check asserts.
+    """
+    n = len(t_rel)
+    if n < 4:
+        return {"authored_amp_flicker": None, "why": "need >= 4 sample times"}
+    mid = 0.5 * (wlo + whi)
+    w = [max(wlo, min(whi, mid * (1.0 + math.sin(BREATH_OMEGA * t)))) for t in t_rel]
+    A = [[1.0, math.cos(BREATH_OMEGA * t), math.sin(BREATH_OMEGA * t)] for t in t_rel]
+    b, _, _, _ = _ols(w, A)
+    mean_w = sum(w) / n
+    amp_w = math.hypot(b[1], b[2])
+    return {"authored_amp_flicker": amp_w,
+            "authored_depth_flicker": (2.0 * amp_w / mean_w) if mean_w > 0 else None,
+            "authored_peak_to_peak_flicker": max(w) - min(w),
+            "window_peak_to_peak": whi - wlo, "window_mid": mid,
+            "fitted_on": "the caller's own %d sample times, at the authored omega" % n,
+            "estimator": "hypot(LSQ cos, LSQ sin) -- IDENTICAL to breath_modulation's"}
+
+
+def intended_modulation(eye_emissive, K, t_rel=None, wlo=WINDOW_LO_DEFAULT, whi=WHI_DEFAULT):
+    """What the material's OWN authored window delivers, at the fitted K.
+
+    Two figures, and they answer different questions:
+
+      * `authored_amp_linear` -- the breath's amplitude in ABSOLUTE scene-referred radiance, which is
+        what the visibility leg divides by, and what makes the ratio exact on noiseless data.
+        ⛔ The relative figure `authored_depth_flicker` CANNOT be used for that comparison, and
+        measuring it that way cost three calibration rounds.  A lit surface adds radiance that the
+        breath is measured AGAINST, so the observed relative depth is the authored depth diluted by
+        `emissive_radiance / total_radiance` -- MEASURED 0.885 on the synthetic, i.e. an 11.5 %
+        shortfall that is real physics and not a defect.  Comparing absolute-to-absolute cancels it
+        exactly, and the dilution is then reported as the descriptive number it is.
+
+      * `authored_c1` -- the window mapped through the Filmic tonemap and expressed as a display c1,
+        because the 0.15-0.45 band was defined in that unit.
+
+        ⛔ A COMPRESSION CLAIM THAT WAS MEASURED AT THE WRONG OPERATING POINT, CORRECTED.  An
+        earlier version of this comment said the authored window delivers a display c1 of only
+        0.0509 -- an 18x compression in the shoulder -- and concluded the c1 band is unsatisfiable
+        at any EyeEmissive.  MEASURED at the K the 26-sample run actually fitted, K = 0.0182467:
+
+            crest 81.285  trough 35.538  ->  display c1 = 0.77745
+
+        The 0.0509 came from K = 0.8946, which puts the region at display 247-251 -- deep in the
+        shoulder.  The on-eye core is NOT there: both receipts read crest 72.29 and 72.589 on the
+        core, and the earlier receipt itself recorded that the "coreMax 251" figure belongs to a
+        LARGER region including the bright surround.  So the material CAN deliver a breath far above
+        the 0.15-0.45 band at the operating point where the eye is actually rendered, and the
+        shoulder is not what is hiding it.
+
+        What is hiding it is measured directly by the visibility leg: the observed pose-rejected
+        breath amplitude on the real receipts is 8.4e-05 and 9.2e-05 L against an authored 0.0408 L
+        -- a realisation of about 0.2 %.  The authored modulation exists; it is simply not arriving.
+
+    Returns None rather than guessing when K is unavailable.
+    """
+    t_rel = t_rel or [k * 0.3883510647398053 for k in range(34)]
+    out = authored_depth_linear(t_rel, wlo, whi)
+    out["authored_ratio_linear"] = whi / float(wlo)
+    out["window_lo"] = wlo
+    out["window_hi"] = whi
+    out["K"] = K
+    out["eye_emissive"] = eye_emissive
+    out["domain"] = "linear radiance; the shader's multiply and Clamp are both pre-tonemap"
+    out["authored_amp_linear"] = (eye_emissive * K * out["authored_amp_flicker"]
+                                  if (K and K > 0 and out.get("authored_amp_flicker")) else None)
+    if K and K > 0 and eye_emissive:
+        full = breath_window_luma(eye_emissive, K, wlo, whi, floored=False)
+        fl = breath_window_luma(eye_emissive, K, wlo, whi, floored=True)
+        out.update({"crest_luma255": full["crest"], "trough_luma255": full["trough"],
+                    "authored_c1": full["c1"], "authored_rel_range": full["rel_range"],
+                    "authored_c1_clamp_floored": fl["c1"] if fl else None,
+                    "display_compression_factor": ((full["c1"] / out["authored_depth_flicker"])
+                                                   if out["authored_depth_flicker"] else None),
+                    "model": "full window, symmetric (matches solve_target_band's optimistic model)"})
+    return out
+
+
+def breath_modulation_verdict(a, intended=None):
+    """Criterion 5 -- is the breath VISIBLE?  Returns ("PASS"|"FAIL", reason, dict of every number).
+
+    Four legs, all of which must hold.  They are ordered so the FIRST failure reported is the most
+    fundamental one: an under-sampled run is not evidence about visibility at all, and saying so
+    first stops a later reader from quoting a t-statistic measured through an alias.
+    """
+    out = dict(a)
+    out["thresholds"] = {"t_min": T_MIN, "sigma_floor_linear": a.get("sigma_floor_linear"),
+                         "vis_realised_min": VIS_REALISED_MIN,
+                         "min_cycles": MOD_MIN_CYCLES,
+                         "min_samples_per_cycle": MOD_MIN_SAMPLES_PER_CYCLE}
+
+    # The pose-REJECTED modulation depth, not the raw one, computed FIRST so it is present on every
+    # return path including the early UNVERIFIED ones.  `amp` is the amplitude of the fitted sinusoid
+    # a + b*cos + c*sin, so its peak-to-peak is 2*amp, and 2*amp/mean is the depth the BREATH alone
+    # produces.  Using raw c1 would compare an authored quantity against a number inflated by head
+    # motion -- on the two real receipts pose carries R^2 0.62-0.98.
+    out["c1_breath_only"] = ((2.0 * a["breath_amp_linear"] / a["mean_linear"])
+                             if a.get("mean_linear") else None)
+
+    # ---- EVERY DESCRIPTIVE FIELD IS COMPUTED BEFORE ANY GUARD RETURNS. --------------------
+    # A receipt that only carries a number on the path where it happened to be needed cannot be
+    # re-checked on the path where it was not, and "the verdict is UNVERIFIED but here is the
+    # attribution anyway" is strictly more useful than a bare refusal.  All three of these were
+    # originally computed after the guards and were therefore missing on exactly the aliased real
+    # runs -- the runs that most need them.
+    out["authored"] = intended
+    out["realised_fraction_of_authored"] = None
+    if intended is not None and intended.get("authored_amp_linear") \
+            and a.get("breath_amp_linear") is not None:
+        out["realised_fraction_of_authored"] = (a["breath_amp_linear"]
+                                                / intended["authored_amp_linear"])
+    out["dominant_term"] = ("pose" if (a.get("r2_pose") or 0) > max(a.get("r2_breath") or 0, 0.05)
+                            else "breath")
+    if out["dominant_term"] == "pose":
+        out["why_dominant_term_pose"] = (
+            "the temporal variation in the on-eye series is %.1f%% explained by the measured eye "
+            "position against %.1f%% by the authored breath, so the RAW c1/c4 and max/min of this "
+            "series describe HEAD MOTION.  Read them as pose, not as breath."
+            % (100.0 * (a.get("r2_pose") or 0.0), 100.0 * (a.get("r2_breath") or 0.0)))
+
+    # ---- the guards, ordered so the first failure reported is the most fundamental one -------
+    if a.get("breath_block_degenerate"):
+        return ("FAIL", a.get("why_no_fit") or
+                "the breath regressors are collinear across these sample times; no t-statistic "
+                "exists.  UNVERIFIED, not PASS.", out)
+
+    if a["breath_cycles"] < MOD_MIN_CYCLES:
+        return ("FAIL", "the series covers %.2f breath cycles (< %.1f required): the breath "
+                "regressor is not identified, so nothing here can be a verdict about visibility"
+                % (a["breath_cycles"], MOD_MIN_CYCLES), out)
+    if a["aliasing_suspect"]:
+        return ("FAIL", "%.2f samples per breath cycle (< %.1f): at this interval the breath "
+                "regressor aliases against head pose, so a low t here is unproven rather than "
+                "disproven -- and a high t would be spurious.  UNVERIFIED, not PASS."
+                % (a["samples_per_cycle"], MOD_MIN_SAMPLES_PER_CYCLE), out)
+
+    if a["t_breath"] < T_MIN:
+        return ("FAIL", "breath amplitude %.6f L is %.2f sigma from zero (< %.1f required), against "
+                "a residual noise of %.6f L (derived quantisation floor %.6f L at a Filmic slope of "
+                "%.3f, n_px=%s).  The breath is INDISTINGUISHABLE FROM NOISE on this geometry."
+                % (a["breath_amp_linear"], a["t_breath"], T_MIN, a["residual_rms_linear"],
+                   a["sigma_floor_linear"], a.get("luma255_slope_at_mean") or -1.0,
+                   a["n_px_in_patch"]), out)
+
+    if intended is not None and intended.get("authored_amp_linear"):
+        realised = ((a["breath_amp_linear"] / intended["authored_amp_linear"])
+                    if a.get("breath_amp_linear") is not None else None)
+        out["authored"] = intended
+        out["realised_fraction_of_authored"] = realised
+        # The dilution is REPORTED, not divided out silently: a lit surface adds radiance the breath
+        # is measured against, so the observed RELATIVE depth is always below the authored relative
+        # depth by exactly this factor.  It is physics, not loss, and hiding it inside the ratio
+        # would make a real number look like a defect.
+        if a.get("mean_linear") and intended.get("authored_amp_flicker") and a.get("mean_luma"):
+            out["dilution_relative_depth_ratio"] = out["c1_breath_only"] / (
+                intended["authored_depth_flicker"]) if intended["authored_depth_flicker"] else None
+        if realised is not None and realised < VIS_REALISED_MIN:
+            return ("FAIL", "breath is %.2f sigma (significant) but only realises %.1f%% of the "
+                    "authored modulation (breath amplitude %.5f L vs authored %.5f L at K=%.6g), "
+                    "below the %.0f%% policy floor: statistically significant, and still not visible."
+                    % (a["t_breath"], 100.0 * realised, a["breath_amp_linear"],
+                       intended["authored_amp_linear"], intended["K"], 100.0 * VIS_REALISED_MIN), out)
+        return ("PASS", "breath is %.2f sigma (>= %.1f) and realises %.1f%% of the authored "
+                "modulation (amplitude %.5f L vs authored %.5f L).  The authored window itself "
+                "compresses to a display c1 of %.4f at this K, against a %.2f..%.2f linear ratio"
+                % (a["t_breath"], T_MIN, 100.0 * (realised or 0.0), a["breath_amp_linear"],
+                   intended["authored_amp_linear"], intended.get("authored_c1") or -1.0,
+                   intended.get("authored_ratio_linear") or -1.0, intended.get("window_hi") or -1.0),
+                out)
+
+    out["authored"] = None
+    out["realised_fraction_of_authored"] = None
+    return ("PASS", "breath is %.2f sigma (>= %.1f) on the pose-rejected series.  The "
+            "realised/authored ratio is UNVERIFIED because K was not available at this point in "
+            "run() -- see finalise_modulation." % (a["t_breath"], T_MIN), out)
+
+
+def resolve_applied_E(rec, vb):
+    """The EyeEmissive the K model is told about, WITH its provenance.  Never returns None.
+
+    Ladder, most trustworthy first, and each rung states which rung it used:
+
+      1. "editor_readback"  -- the setter's own verified value.  Only reachable with --apply, and
+         only when set_eye_emissive_runtime() returned ok=True AND a float.  That is the number
+         that was actually pushed into the running world.
+      2. "editor_readback"  -- the read-only branch's values list, when non-empty.
+      3. "package_bytes"    -- read_face_scalars_from_package(), which is gated on all THREE
+         documented scalars reading exactly and pairwise distinct.  A one-parameter shift cannot
+         satisfy that control (see its docstring), so this is evidence and not a plausible guess.
+      4. RAISE.  Loudly, naming every source tried and why each failed.
+
+    ⛔ Rung 4 is the point.  The old expression swallowed all of this into a bare
+    `float(rec["value"])` and surfaced a `TypeError` with no indication that three different
+    read-back paths had already failed, or that the real cause was a UMaterial being asked to be a
+    MaterialInstanceConstant.
+    """
+    tried = []
+
+    # -- rung 1/2: the editor -----------------------------------------------------
+    cands = []
+    if isinstance(rec, dict):
+        cands.append(("rec['value']", rec.get("value")))
+        rb = rec.get("read_back")
+        if isinstance(rb, dict):
+            cands.append(("rec['read_back']['values'][0]", (rb.get("values") or [None])[0]))
+    if isinstance(vb, dict):
+        cands.append(("read_back['values'][0]", (vb.get("values") or [None])[0]))
+    for label, v in cands:
+        if v is None:
+            tried.append("%s -> None" % label)
+            continue
+        try:
+            f = float(v)
+        except (TypeError, ValueError):
+            tried.append("%s -> %r is not a float" % (label, v))
+            continue
+        return f, {"source": "editor_readback", "via": label, "value": f,
+                   "why": "the editor reported the scalar on the live world"}
+
+    # -- rung 3: the package bytes -----------------------------------------------
+    pkg = read_face_scalars_from_package()
+    tried.append("read_face_scalars_from_package -> control_ok=%r (%s)"
+                 % (pkg.get("control_ok"), pkg.get("why") or "no reason given"))
+    if pkg.get("control_ok") and pkg.get("value") is not None:
+        return float(pkg["value"]), {
+            "source": "package_bytes",
+            "via": "%s tag 0x%06X+25" % (os.path.basename(pkg.get("path") or "?"),
+                                         FACE_SCALAR_TAGS[0][1]),
+            "value": float(pkg["value"]),
+            "why": pkg.get("why"),
+            "control_ok": True,
+            "caveat": ("describes the value ON DISK.  It is the value on screen only because this "
+                       "run wrote no asset -- which is asserted by the run, not assumed."),
+        }
+
+    # -- rung 4: give up, LOUDLY ---------------------------------------------------
+    mids = ((vb or {}).get("mids") or []) if isinstance(vb, dict) else []
+    err = next((e.get("err") for e in mids if isinstance(e, dict) and e.get("err")), None)
+    raise RuntimeError(
+        "the EyeEmissive to fit K against could not be established from ANY source, and fitting "
+        "against a guessed value is how the prior lane's zero-degree-of-freedom K was born.\n"
+        "  editor read-back : %s\n"
+        "  package control  : control_ok=%r -- %s\n"
+        "  underlying error : %s\n"
+        "  SHIPPED_EYE_EMISSIVE (%.2f) is NOT used as a fallback: it is a remembered constant, not a "
+        "measurement, and substituting it here is the exact defect this function replaces."
+        % ("; ".join(tried) or "no source produced a value at all",
+           pkg.get("control_ok"), pkg.get("why") or "no reason given",
+           err or "no editor error captured", SHIPPED_EYE_EMISSIVE))
+
+
+def finalise_modulation(analysis, eye_emissive, K):
+    """Add the K-dependent visibility leg once the K fit exists, and re-decide.
+
+    Split out because run() computes the statistics BEFORE it fits K, and reordering a working run
+    path that cannot be executed in this lane would be an unforced risk.  Idempotent and additive:
+    it only ever replaces `verdict`/`why`/`authored`/`realised_fraction_of_authored`.
+    """
+    if analysis is None:
+        return None
+    intended = intended_modulation(eye_emissive, K, analysis.get("t_rel_series"))
+    v, why, out = breath_modulation_verdict(analysis, intended)
+    analysis.update(out)
+    analysis["verdict"] = v
+    analysis["why"] = why
+    analysis["visibility_leg"] = ("measured" if intended is not None else "UNVERIFIED (no K)")
+    return analysis
 
 
 # ---------------------------------------------------------------------------
@@ -1684,10 +2498,17 @@ def sample_series(n, head_box, on_progress=None, before_sample=None):
         xy = b0 if isinstance(b0, (list, tuple)) and len(b0) >= 2 else b0
         rect = eye_core_rect(blob, xy)
         m = measure_patch(blob, rect)
+        # ⛔ THE GATE MOVED.  It used to be `patch_is_flat`, whose uniformity limit measured 0.131 to
+        # 0.289 on 60/60 real samples across two independent runs and therefore voided every
+        # verdict.  The gate is now `core_placement_verdict`: is the rect on the eye core at all.
+        # `patch_is_flat` is still CALLED, so the uniformity spread keeps flowing into the receipt
+        # as a diagnostic -- the measurement is not discarded, only its authority is removed.
         flat_ok, flat_why = patch_is_flat(m)
+        placed_ok, bright_fraction, place_why = core_placement_verdict(m)
         # t_rel is REQUIRED, not bookkeeping: the K fit needs each sample's phase to know where on
-        # the breath curve it was taken.  A luma series with no timestamps can only be inverted at
-        # the crest, which is the single-point inversion being replaced.
+        # the breath curve it was taken, and the new criterion 5 needs it as the breath regressor's
+        # phase.  A luma series with no timestamps can only be inverted at the crest, which is the
+        # single-point inversion being replaced.
         m["t_rel"] = t0 - t_first
         m["eye_xy"] = [float(xy[0]), float(xy[1])]
         # WHICH eye this sample measured, and both positions: the tracked eye is blobs[0], and
@@ -1695,7 +2516,9 @@ def sample_series(n, head_box, on_progress=None, before_sample=None):
         m["eye_xy_both"] = [[float(b[0]), float(b[1])] for b in blobs
                             if isinstance(b, (list, tuple)) and len(b) >= 2]
         m["locate"] = dict(LOCATE_META)
-        rows.append(dict(m, sample=i, flat_ok=flat_ok, flat_why=flat_why))
+        rows.append(dict(m, sample=i, flat_ok=flat_ok, flat_why=flat_why,
+                         placed_ok=placed_ok, bright_fraction=bright_fraction,
+                         place_why=place_why))
 
         # the FIXED rect, for the evidence that the eye moved
         try:
@@ -1705,16 +2528,18 @@ def sample_series(n, head_box, on_progress=None, before_sample=None):
             pass
 
         if i % 4 == 0 or i == n - 1:
-            H.say("   sample %2d  coreMax=%6.2f clipped=%d bright_mean=%7.3f spread=%s flat=%s"
+            H.say("   sample %2d  coreMax=%6.2f clipped=%d bright_mean=%7.3f uniformity=%s "
+                  "on_core=%s"
                   % (i, m["coreMax"], m["clipped_px"], m["bright_mean"],
                      ("%.4f" % m["flat_spread"]) if m["flat_spread"] is not None else "n/a",
-                     flat_ok))
+                     placed_ok))
         if on_progress is not None:
             on_progress(rows)
     return rows, fixed_rows, cap_times
 
 
 def run():
+    require_editor("run() captures PIE frames")
     H.banner("EMISSIVE HEADROOM GATE -- GN_Grandpa_v43, az 000, on-eye core")
     st = selftest_tonemap()
     H.say("  tonemap control: %s -> %.9f  PASS" % (st["control"], st["got"]))
@@ -1928,10 +2753,24 @@ def run():
                                       [e.get("value") for e in vb.get("mids", [])]))
         else:
             vb = read_eye_emissive_runtime(w)
-            rec = {"value": (vb.get("values") or [None])[0], "ok": True, "written": False,
-                   "read_back": vb}
-            H.say("  EyeEmissive NOT changed (no --apply). Read-only: parent=%s mids=%s"
-                  % (vb.get("parent_nodes"), [e.get("value") for e in vb.get("mids", [])]))
+            # ⛔ `ok` WAS HARDCODED True here around a value that is None whenever the read-back
+            # fails.  Measured on this material the read-back ALWAYS fails -- GN_Face is a UMaterial
+            # and GetMaterialInstanceScalarParameterValue requires a MaterialInstanceConstant -- so
+            # the old record asserted `ok: True, value: None`, and the guard downstream tested that
+            # lie.  `ok` now means "the editor reported a float", and the absence of a float is
+            # carried as `value: None` for resolve_applied_E() to route around, loudly.
+            vals = vb.get("values") or []
+            rec = {"value": (vals[0] if vals else None), "ok": bool(vals), "written": False,
+                   "read_back": vb,
+                   "why": ("" if vals else
+                           "the editor reported no EyeEmissive float: this is a UMaterial, not a "
+                           "MaterialInstanceConstant, so the instance-scalar API cannot read it. "
+                           "resolve_applied_E() will fall back to the package bytes and say so.")}
+            H.say("  EyeEmissive NOT changed (no --apply). Read-only: parent=%s mids=%s ok=%s"
+                  % (vb.get("parent_nodes"), [e.get("value") for e in vb.get("mids", [])],
+                     rec["ok"]))
+            if not rec["ok"]:
+                H.warn("no editor-side EyeEmissive read-back -- %s" % rec["why"])
             if not vb.get("parent_nodes") and not vb.get("mids"):
                 raise RuntimeError("GN_Face resolves to no scalar node and no MID in PIE; the "
                                    "luma below cannot be attributed to EyeEmissive at all")
@@ -1970,11 +2809,25 @@ def run():
         result["fixed_rect_series"] = fixed_rows
 
         # ---------------- the statistics ----------------
+        # ⛔ `core_all_flat` NO LONGER VOIDS A VERDICT.  It failed 34/34 and 26/26 at 2.2x-4.8x the
+        # limit, so c1 and c4 were reported as INVALID and the breath verdict could never be closed.
+        # The measurement is kept and reported (`all_patches_uniform`, plus the per-sample spread);
+        # what it no longer does is decide.  The decision is `all_placed` -- is the rect on the eye
+        # core -- plus the new noise-normalised criterion 5 below.
         core_all_flat = all(r["flat_ok"] for r in rows)
+        core_all_placed = all(r["placed_ok"] for r in rows)
+        unif = sorted(r["flat_spread"] for r in rows if r["flat_spread"] is not None)
         bright_series = [r["bright_mean"] for r in rows]
         st_bright = stats_of(bright_series)
         st_core = stats_of([r["coreMax"] for r in rows])
         st_fixed = stats_of([r["coreMean"] for r in fixed_rows])
+
+        # WALL CLOCK, established first because criterion 5's aliasing guard depends on it.  See the
+        # long note on `result["instrument"]` below: `sum(cap_times)` is the sum of the capture
+        # CALL durations and understates the sampling interval by up to 5.2x on these receipts, which
+        # is what let two aliased runs report themselves as well sampled.
+        wall = [r["t_rel"] for r in rows]
+        wall_span_s = (max(wall) - min(wall)) if wall else 0.0
 
         # LIVENESS FIRST.  Both verdicts are gated on it, and it is reported before them so a
         # reader never sees a criterion number without knowing whether the signal moved.
@@ -1983,10 +2836,36 @@ def run():
                               "rel_range": st_bright.get("rel_range"),
                               "min_ratio_required": LIVE_MIN_RATIO}
 
+        # ⛔ LIVENESS IS NOW *ATTRIBUTED*, because the raw max/min is pose-dominated.  Measured on
+        # both real receipts, head pose explains 0.13-0.98 of the temporal variance and the authored
+        # breath essentially none, so a `live: true` on this series describes the idle sway.
+        # `breath_modulation` below computes that attribution; this is only the raw flag, kept
+        # because dead_led_verdicts() and the offline controls depend on its exact meaning.
+        try:
+            mod = breath_modulation(rows, span_s=wall_span_s)
+            mod_v, mod_why, mod_full = breath_modulation_verdict(mod, intended=None)
+            mod["verdict"], mod["why"] = mod_v, mod_why
+            mod["visibility_leg"] = "UNVERIFIED (K not fitted at this point in run())"
+            result["breath_modulation"] = mod
+            result["liveness"]["attributed_to"] = mod_full.get("dominant_term")
+            if mod_full.get("why_dominant_term_pose"):
+                result["liveness"]["attribution_warning"] = mod_full["why_dominant_term_pose"]
+        except (KeyError, ValueError) as exc:
+            # Loud, and named.  A missing field here used to reach `float(rec["value"])` and raise a
+            # bare TypeError with no sample index; here it names the field and the samples.
+            raise RuntimeError("criterion 5 could not be computed on the collected series: %s: %s"
+                               % (type(exc).__name__, exc))
+        H.say("  criterion 5 (breath VISIBLE) : %s -- %s" % (mod["verdict"], mod["why"]))
+
         c1 = c1_of(st_bright)
         c4 = c4_of(st_bright)
         v1, r1 = verdict_c1(c1, live=live, live_why=live_why)
         v4, r4 = verdict_c4(c4, live=live, live_why=live_why)
+        # On a non-placed patch the statistic still describes a rect that is not the eye, so the
+        # verdict is INVALID -- but that is now a MIS-AIM, reported as such, and it is rare (it has
+        # never fired: 60/60 placed on the two real runs).
+        gate_note = ("core was not placed on the eye on %d/%d samples"
+                     % (sum(1 for r in rows if not r["placed_ok"]), n))
 
         # THE CREST, reported two ways, because they answer different questions.
         #   crest_bright_mean : the mean of the pixels >= 55% of the core's own max.  This is the
@@ -1999,21 +2878,64 @@ def run():
         crest = crest_pixel if crest_pixel is not None else crest_bright
         crest_ok = (crest is not None and crest < CREST_CEILING)
 
-        span_s = sum(cap_times)
+        # ⛔⛔ THE SAMPLING INTERVAL WAS COMPUTED FROM THE WRONG CLOCK, AND IT HID AN ALIAS.
+        #
+        # `span_s = sum(cap_times)` is the sum of the DURATIONS OF THE CaptureViewport CALLS.  The
+        # interval BETWEEN samples is wall clock, and the difference is large: everything in
+        # between -- PIE ticks, the re-aim, the PNG decode, the receipt bookkeeping -- is not inside
+        # a capture call.  `sample_interval_s` was `sum(cap_times)/(n-1)`, which is not an interval
+        # at all; it is the mean call cost divided by a sample count.
+        #
+        # MEASURED against the two receipts, using the `t_rel` each sample already carries:
+        #
+        #   run                                 n   sum(cap_times)  reported   t_rel span   TRUE
+        #   w4_emissive_baseline.json          34      12.8156 s    0.3884 s     65.56 s    1.9868 s
+        #   emissive_k_two_point_result.json    26      19.1636 s    0.7665 s     97.60 s    3.8308 s
+        #
+        # So the gate reported `samples_per_cycle` 12.06 and 6.17 -- both comfortably ABOVE the 6.0
+        # marginality bar, with `period_estimate_marginal: false` -- when the true figures are
+        #
+        #   run A: 1.9868 s interval against a 4.5464 s period  ->  2.29 samples/cycle
+        #   run B: 3.8308 s interval against a 4.5464 s period  ->  1.19 samples/cycle
+        #
+        # Both runs are ALIASED (run B's interval is 0.84 of the period), and the gate said neither
+        # was.  `breath_cycles_covered` 2.82 and 4.22 are wrong for the same reason; the true
+        # coverage is 14.42 and 21.47 cycles.  This is the file's own stated disease -- a number
+        # that reads plausible and is measured from the wrong instrument -- and it is the reason the
+        # breath could never be identified from either run.
+        #
+        # The fix is to take every one of these from `t_rel`, which is wall clock by construction
+        # (`t0 - t_first`, both `time.time()`), and to keep `cap_times` for what it actually
+        # measures: the instrument's per-call cost.
+        span_s = wall_span_s
         cycles = span_s / BREATH_PERIOD_S
         per_cycle = n / cycles if cycles > 0 else None
+        true_interval = span_s / max(1, n - 1)
+        cap_total_s = sum(cap_times)
 
         result["instrument"] = {
             "capture_mean_s": sum(cap_times) / len(cap_times) if cap_times else None,
             "capture_min_s": min(cap_times) if cap_times else None,
+            "capture_total_s": cap_total_s,
             "nominal_0p5s_below_floor": (sum(cap_times) / len(cap_times)) > 0.5 if cap_times else None,
-            "sample_interval_s": span_s / max(1, n - 1),
+            # ⛔ EVERY FIELD BELOW IS WALL CLOCK, FROM t_rel.  See the note above: the previous
+            # values came from the sum of capture-call durations and understated the interval by up
+            # to 5.2x, which is what let two aliased runs report themselves as well sampled.
+            "sample_interval_s": true_interval,
+            "sample_interval_source": "t_rel (wall clock), NOT sum(cap_times)",
+            "sample_interval_old_broken_s": cap_total_s / max(1, n - 1),
+            "interval_is_breath_period_fraction": (true_interval / BREATH_PERIOD_S
+                                                  if BREATH_PERIOD_S else None),
+            "wall_clock_span_s": wall_span_s,
             "span_s": span_s,
             "breath_cycles_covered": cycles,
             "min_cycles_required": MIN_CYCLES,
             "cycles_ok": cycles >= MIN_CYCLES,
             "samples_per_cycle": per_cycle,
+            "samples_per_cycle_old_broken": ((n * BREATH_PERIOD_S / cap_total_s)
+                                             if cap_total_s > 0 else None),
             "period_estimate_marginal": (per_cycle is not None and per_cycle < 6.0),
+            "ALIASED": (per_cycle is not None and per_cycle < MOD_MIN_SAMPLES_PER_CYCLE),
             "depth_lattice_note": ("the park depth lattice is a chirp, not a periodic signal, so NO "
                                    "periodogram is used to claim the breath period here"),
         }
@@ -2022,13 +2944,55 @@ def run():
             "on_eye_core_maxima": st_core,
             "fixed_rect_surround_mean": st_fixed,
             "criterion_1": {"value": c1, "band": list(C1_BAND), "target": C1_TARGET,
-                            "verdict": v1 if core_all_flat else "INVALID",
-                            "why": r1 if core_all_flat else
-                                    "patch was not spatially flat on %d/%d samples"
-                                    % (sum(1 for r in rows if not r["flat_ok"]), n)},
+                            "verdict": v1 if core_all_placed else "INVALID",
+                            "why": r1 if core_all_placed else gate_note,
+                            "caveat": ("c1 is computed on the RAW temporal series. MEASURED on both "
+                                       "real receipts that series is pose-dominated (R^2 pose "
+                                       "0.615-0.976 vs breath 0.025-0.123), so read c1 as "
+                                       "'how much the on-eye region changed', and read "
+                                       "breath_modulation for whether that change was the BREATH.")},
             "criterion_4": {"value": c4, "ceiling": C4_MAX,
-                            "verdict": v4 if core_all_flat else "INVALID", "why": r4},
-            "all_patches_flat": core_all_flat,
+                            "verdict": v4 if core_all_placed else "INVALID",
+                            "why": r4 if core_all_placed else gate_note},
+            "criterion_5_breath_visible": {
+                "verdict": mod["verdict"], "why": mod["why"],
+                "breath_amp_luma": mod["breath_amp_luma"],
+                "breath_amp_frac": mod["breath_amp_frac"],
+                "t_breath": mod["t_breath"],
+                "residual_rms_luma": mod["residual_rms_luma"],
+                # ⛔ NAMED FOR THE QUANTITY, NOT TO MATCH THE OLD FIELD. The modulation dict
+                # builds these at :1581-1582 as sigma_floor_linear / sigma_used_linear and the
+                # values are LINEAR-domain (sig_floor_L, sig_used_L). Reading them as "..._luma"
+                # raised KeyError: 'sigma_floor_luma' at :2963 on 2026-10-05 07:40, AFTER criterion 5
+                # had already printed its verdict -- so the run answered the question and then died
+                # transcribing the answer, and wrote no receipt at all. Renamed rather than aliased:
+                # filling a field called _luma from a linear value would make the receipt lie about
+                # its own units. Corroborated independently by
+                # _staging/build/emissive_headroom_v43_result.json:94-95, which already records
+                # sigma_floor_linear / sigma_used_linear.
+                "sigma_floor_linear": mod["sigma_floor_linear"],
+                "sigma_used_linear": mod["sigma_used_linear"],
+                "sigma_was_clamped": mod["sigma_was_clamped"],
+                "r2_pose": mod["r2_pose"], "r2_breath": mod["r2_breath"],
+                "r2_combined": mod["r2_combined"],
+                "dominant_term": mod.get("dominant_term"),
+                "samples_per_cycle": mod["samples_per_cycle"],
+                "aliasing_suspect": mod["aliasing_suspect"],
+                "visibility_leg": mod.get("visibility_leg"),
+                "realised_fraction_of_authored": mod.get("realised_fraction_of_authored"),
+            },
+            # KEPT, NOT DELETED.  The uniformity spread is a real measurement and it stays in the
+            # receipt, with its old limit, so the 2.2x-4.8x shortfall remains visible and auditable.
+            "all_patches_uniform": core_all_flat,
+            "uniformity_spread_per_sample": [r["flat_spread"] for r in rows],
+            "uniformity_spread_min": unif[0] if unif else None,
+            "uniformity_spread_median": unif[len(unif) // 2] if unif else None,
+            "uniformity_spread_max": unif[-1] if unif else None,
+            "uniformity_limit": UNIFORMITY_REPORT_MAX,
+            "uniformity_is_reported_not_gated": True,
+            "all_patches_placed_on_core": core_all_placed,
+            "bright_fraction_min": min([r["bright_fraction"] for r in rows
+                                        if r["bright_fraction"] is not None] or [None]),
             "crest_luma_bright_mean": crest_bright,
             "crest_luma_coreMax_pixel": crest_pixel,
             "crest_luma_gated_on": "coreMax (the brightest single pixel)",
@@ -2046,11 +3010,32 @@ def run():
         }
 
         # ---------------- MEASURE K, do not inherit it ----------------
-        # The value the fit is told about MUST be the value the setter verified above, never a
-        # flag the caller typed.  `ARGS.get("apply") or SHIPPED_EYE_EMISSIVE` is exactly what made
+        # The value the fit is told about MUST be the value the pixels actually have, never a flag
+        # the caller typed.  `ARGS.get("apply") or SHIPPED_EYE_EMISSIVE` is exactly what made
         # `--apply` a lie: it relabelled the model while leaving the pixels alone.
-        applied_E = (float(rec["value"]) if (rec and rec.get("ok")) else SHIPPED_EYE_EMISSIVE)
+        #
+        # ⛔ THIS LINE USED TO BE `float(rec["value"]) if (rec and rec.get("ok")) else SHIPPED` and it
+        # raised `TypeError: float() argument must be a string or a real number, not 'NoneType'`.
+        # MEASURED cause, from the 2026-10-04 18:44 receipt: `read_eye_emissive_runtime` returned
+        # `values: []` and `agree: false` because
+        #   `MaterialEditingLibrary.GetMaterialInstanceScalarParameterValue` raises
+        #   `Cannot nativize 'Material' as 'Instance' (allowed Class type: 'MaterialInstanceConstant')`
+        # -- GN_Face is a UMaterial, not a MID, so the editor-side scalar read CANNOT work on it.  The
+        # read-only branch at :2356 then built `{"value": (vb.get("values") or [None])[0], "ok": True}`,
+        # i.e. it hardcoded ok=True around a value that was None, so the guard tested a lie.
+        #
+        # A read-back that returns None is a FAILED READ-BACK, not "no override present".  Resolving
+        # it through one function means the provenance of the fitted number is always stated and can
+        # never again be silently None.
+        applied_E, applied_prov = resolve_applied_E(rec, vb)
         result["emissive_applied"] = rec
+        result["emissive_applied_provenance"] = applied_prov
+        if applied_prov.get("source") == "package_bytes":
+            H.warn("EyeEmissive was taken from the PACKAGE BYTES, not from the editor: %s. The "
+                   "editor cannot read a scalar off a UMaterial (it is not a MaterialInstanceConstant), "
+                   "so this is the only available source -- but it describes the value ON DISK, "
+                   "which is only the value on screen because nothing in this run wrote an asset."
+                   % (applied_prov.get("why") or "no editor read-back"))
         result["emissive_value_fitted"] = applied_E
         if ARGS.get("apply") is not None and abs(applied_E - float(ARGS["apply"])) > 1e-6:
             raise RuntimeError("--apply %.6g was requested but the setter verified %.6g; the fit "
@@ -2099,12 +3084,62 @@ def run():
                 H.warn("no EyeEmissive satisfies c1 in band with crest < %.0f at the MEASURED K"
                        % CREST_CEILING)
 
+        # ---------------- CRITERION 5, now with K, so the visibility leg is MEASURED ----------
+        # The statistics block above could only run the two K-independent legs.  `finalise_modulation`
+        # adds the third: how much of the modulation the MATERIAL ASKED FOR actually reached the
+        # pixels, using this file's own tonemap at the K just measured.  Split rather than reordered
+        # because run() fits K after the statistics and reordering a path that cannot be executed in
+        # this lane would be an unforced risk.
+        result["breath_modulation"] = finalise_modulation(result.get("breath_modulation"),
+                                                          applied_E, K)
+        result["statistics"]["criterion_5_breath_visible"].update({
+            "verdict": result["breath_modulation"]["verdict"],
+            "why": result["breath_modulation"]["why"],
+            "visibility_leg": result["breath_modulation"].get("visibility_leg"),
+            "realised_fraction_of_authored":
+                result["breath_modulation"].get("realised_fraction_of_authored"),
+        })
+        H.say("  criterion 5 (breath VISIBLE): %s -- %s"
+              % (result["breath_modulation"]["verdict"], result["breath_modulation"]["why"]))
+
         result["done"] = True
         write_json(ARGS["out"], result)
         H.banner("RESULT")
         H.say("  liveness: %s  (%s)" % ("LIVE" if live else "NOT LIVE", live_why))
+        if result["liveness"].get("attribution_warning"):
+            H.warn("liveness is ATTRIBUTED TO %s: %s"
+                    % (result["liveness"].get("attributed_to"),
+                       result["liveness"]["attribution_warning"]))
         H.say("  c1 = %s   %s  (%s)" % (c1, v1, r1))
         H.say("  c4 = %s   %s  (%s)" % (c4, v4, r4))
+        H.say("  criterion 5 breath VISIBLE = %s" % result["breath_modulation"]["verdict"])
+        H.say("     %s" % result["breath_modulation"]["why"])
+        H.say("     breath %.4f luma (%.4f%% of mean) at %.2f sigma; residual noise %.4f, "
+              "quantisation floor %.4f (n_px=%s, clamped=%s); R^2 pose %.3f vs breath %.3f"
+              % (result["breath_modulation"]["breath_amp_luma"],
+                 100.0 * (result["breath_modulation"]["breath_amp_frac"] or 0.0),
+                 result["breath_modulation"]["t_breath"],
+                 result["breath_modulation"]["residual_rms_luma"],
+                 result["breath_modulation"]["sigma_floor_linear"],
+                 result["breath_modulation"]["n_px_in_patch"],
+                 result["breath_modulation"]["sigma_was_clamped"],
+                 result["breath_modulation"]["r2_pose"] or -1.0,
+                 result["breath_modulation"]["r2_breath"] or -1.0))
+        if result["breath_modulation"].get("authorised") or \
+                result["breath_modulation"].get("authored"):
+            au = result["breath_modulation"]["authored"]
+            H.say("     authored window at K=%.6g: crest %.2f -> trough %.2f (c1 %.4f); realised %s"
+                  % (au["K"], au["crest_luma255"], au["trough_luma255"], au["authored_c1"],
+                     ("%.1f%%" % (100.0 * result["breath_modulation"]
+                      ["realised_fraction_of_authored"]))
+                     if result["breath_modulation"].get("realised_fraction_of_authored")
+                     is not None else "n/a"))
+        H.say("  uniformity spread (REPORTED, not gated): %.4f / %.4f / %.4f  min/median/max "
+              "against the %.2f reference"
+              % (unif[0] if unif else -1.0, unif[len(unif) // 2] if unif else -1.0,
+                 unif[-1] if unif else -1.0, UNIFORMITY_REPORT_MAX))
+        H.say("  rect placed on the eye core: %s (min bright fraction %s)"
+              % (core_all_placed, result["statistics"]["bright_fraction_min"]))
         H.say("  crest coreMax (gated) = %.2f, bright_mean = %.2f, ceiling %.0f -> %s"
               % (crest_pixel if crest_pixel is not None else -1.0,
                  crest_bright if crest_bright is not None else -1.0,
@@ -2162,6 +3197,181 @@ def run():
 # A check that cannot fail is not a check.  Every entry below is a real assertion whose failure
 # raises, and the dead-LED case is asserted to FAIL -- if the criteria ever pass on a steady
 # signal, this self-test goes red instead of quietly agreeing.
+class _LCG(object):
+    """A deterministic Gaussian source for the synthetic controls.
+
+    `random` is not used, deliberately: a control that produces different numbers on every run is a
+    control that can be re-rolled until it agrees, which is the same defect as re-rolling a test
+    until it passes.  This is a 64-bit LCG (Knuth's MMIX constants) with a Box-Muller tail, seeded
+    explicitly, so a failure reproduces exactly.
+    """
+
+    def __init__(self, seed):
+        self.s = (seed ^ 0x9E3779B97F4A7C15) & 0xFFFFFFFFFFFFFFFF
+
+    def _u(self):
+        self.s = (self.s * 6364136223846793005 + 1442695040888963407) & 0xFFFFFFFFFFFFFFFF
+        return ((self.s >> 11) & 0x1FFFFFFFFFFFFF) / float(0x20000000000000)
+
+    def gauss(self):
+        u1 = max(self._u(), 1e-12)
+        u2 = self._u()
+        return math.sqrt(-2.0 * math.log(u1)) * math.cos(2.0 * math.pi * u2)
+
+
+def synth_rows(n_s, dt, E, K, with_breath, pose_amp=2.30, uniform=0.20, seed=20261004,
+               shade_amp=0.003557, pose_depth=0.35, unmodelled=0.55):
+    """Build gate-shaped rows.  Deterministic: a fixed LCG, never `random`, so a failure here
+    reproduces exactly on the next run instead of being a thing that happened once.
+
+    ⛔ THE ORDER OF OPERATIONS IS THE PHYSICS, AND AN EARLIER VERSION GOT IT WRONG.  This
+    synthesises in LINEAR RADIANCE first and tonemaps once at the end:
+
+        p    = (px-px0)/pose_amp,  q = (py-py0)/pose_amp
+        L    = E*K*Flicker(t)  +  shade_amp*(p + 0.7q + unmodelled*p^2)  +  drift
+        d    = luma255(L)      +  8-bit rounding
+
+    Emissive and lit-surface radiance are ADDITIVE before the tonemapper -- that is what a
+    Multiply/Clamp node chain plus a lit material computes.  An earlier version tonemapped
+    first and then multiplied the display value by a pose factor; that product puts a
+    `sin(w)*sin(w_slow)` term into the signal whose near-w component leaks into the breath
+    regressor, and it inflated the recovered depth by 35 % on a noiseless breath.  A control
+    that shares a bug with the thing it controls is not a control.
+
+    ⛔ THREE CALIBRATED PARAMETERS, NOT ONE, because a fixture must reproduce the measured data
+    in every respect that could change the answer:
+
+        shade_amp   0.003557   bisected so the STATIC series' raw max/min is 1.03990, the
+                             geometric mean of the two measured real values (1.01576 on the
+                             34-sample run, 1.06461 on the 26-sample one).  This is what makes
+                             the control a REAL one: `is_live()` reads >= 1.02, so at this
+                             setting the OLD test calls the static source LIVE.
+        shade_frac  implicit   puts the operating level at luma255(E*K) = 60.6, matching the
+                             real bright_mean of 58.18..66.61, using the K the 26-sample run
+                             actually fitted (0.0182467 -- NOT the 0.8946 an earlier fixture
+                             used, which put it at display 247 and tested the shoulder).
+        unmodelled  0.55       the pose response's NONLINEAR part, p^2.  Without it the linear
+                             pose regressors explain the fixture perfectly, the residual
+                             collapses to the quantisation floor, and sigma becomes small
+                             enough to make a STATIC source reach t = 2.2 against a threshold of
+                             3.0 -- a criterion one noise fluctuation from passing a dead
+                             source.  The real receipts' residual is 2.1e-4 .. 2.9e-4 L, and
+                             this term is what puts the fixture's noise floor in that band.
+
+    The shade is ZERO-MEAN so `shade_amp` controls the pose swing without also lifting the
+    region's brightness away from the measured 60.6 -- a fixture that has to lie twice to hit
+    its target is a fixture that can hide a defect.  `offline_selftest` ASSERTS all three
+    calibration targets, so none of them can silently drift.
+    """
+    rnd = _LCG(seed)
+    base = 0.5 * (WINDOW_LO + WINDOW_HI)
+    rows = []
+    t_last = max(1e-9, (n_s - 1) * dt)
+    for i in range(n_s):
+        t = i * dt
+        # pose: a slow sway, the confound the real receipts are dominated by
+        px = 870.5 + pose_amp * math.sin(2 * math.pi * t / 31.0)
+        py = 542.9 + 0.6 * pose_amp * math.sin(2 * math.pi * t / 23.0 + 1.1)
+        p = (px - 870.5) / max(pose_amp, 1e-6)
+        q = (py - 542.9) / max(pose_amp, 1e-6)
+        w = base * (1.0 + math.sin(BREATH_OMEGA * t)) if with_breath else base
+        l_emit = E * max(WINDOW_LO, min(WINDOW_HI, w)) * K
+        l_shade = shade_amp * (p + 0.7 * q + unmodelled * p * p)     # zero-mean, partly nonlinear
+        l_drift = shade_amp * 0.30 * p * (t / t_last)               # auto-exposure settling
+        lum = luma255(l_emit + l_shade + l_drift)
+        lum += rnd.gauss() * SIGMA_QUANT_UNIT / math.sqrt(48)       # 8-bit rounding, display levels
+        rows.append({"sample": i, "t_rel": t, "eye_xy": [px, py],
+                     "eye_xy_both": [[px, py], [745.0, 551.0]],
+                     "bright_mean": lum, "coreMax": lum + 6.0, "coreMean": lum,
+                     "bright_n": 48, "dark_n": 0, "clipped_px": 0,
+                     "bright_fraction": 1.0,
+                     "flat_spread": uniform,
+                     "rect": [866, 540, 8, 6]})
+    return rows
+
+# The K the REAL 26-sample run fitted (emissive_k_two_point_result.json single_point_K.K).  The
+# 0.894627 this file's older synthetic used puts the fixture at display 247, which is not where
+# the on-eye core actually sits -- the real bright_mean is 58-67 -- and a control at the wrong
+# operating point tests the shoulder instead of the breath.
+K_REAL_FITTED = 0.018246656548603288
+
+
+def _static_t_at_unmodelled(um, K=None, dt=None, n_s=34):
+    """The static control's t at a given nuisance amplitude.  Exists so the leakage-limit claim is
+    a measured assertion rather than a remark in a comment."""
+    K = 0.018246656548603288 if K is None else K
+    dt = 0.3883510647398053 if dt is None else dt
+    rows = synth_rows(n_s, dt, SHIPPED_EYE_EMISSIVE, K, with_breath=False, unmodelled=um)
+    return breath_modulation(rows, span_s=(n_s - 1) * dt)["t_breath"]
+
+
+def _static_t_is_leakage_limited(K=None, dt=None, n_s=34):
+    """True iff adding 16x more unmodelled nuisance barely moves the static t.
+
+    If more noise lowered t as a noise-limited statistic should, the significance leg would be
+    self-protecting.  It does not, because the nuisance here is a deterministic function of the pose
+    and therefore projects COHERENTLY onto the breath regressors instead of averaging out.  Asserted
+    so the limitation cannot be quietly forgotten and the visibility leg quietly dropped.
+    """
+    lo = _static_t_at_unmodelled(0.55, K, dt, n_s)
+    hi = _static_t_at_unmodelled(8.0, K, dt, n_s)
+    return abs(lo - hi) < 0.5 * max(abs(lo), 1e-9)
+
+
+def _domain_estimator_bias(E=None, K=None, n_s=34, dt=None):
+    """-> (display_bias, linear_bias): how far each domain's 2*amp/mean is from that domain's own
+    truth on a NOISELESS CLAMPED breath.  Measured, so the claim that the fit had to move to linear
+    radiance is a number rather than an assertion.
+
+    Truth per domain = that domain's own sampled peak-to-peak / mean.  A clamped waveform's
+    least-squares fundamental overshoots it, and it overshoots by a DIFFERENT amount in each domain,
+    which is exactly why an observed value may only be compared against an authored value measured
+    with the same estimator in the same domain.
+    """
+    E = SHIPPED_EYE_EMISSIVE if E is None else E
+    K = 0.894627 if K is None else K
+    dt = 0.3883510647398053 if dt is None else dt
+    mid = 0.5 * (WINDOW_LO + WINDOW_HI)
+    y, L = [], []
+    for i in range(n_s):
+        w = mid * (1.0 + math.sin(BREATH_OMEGA * i * dt))
+        d = luma255(E * max(WINDOW_LO, min(WINDOW_HI, w)) * K)
+        y.append(d)
+        L.append(luma255_inverse(d))
+    A = [[1.0, math.cos(BREATH_OMEGA * i * dt), math.sin(BREATH_OMEGA * i * dt)]
+         for i in range(n_s)]
+
+    def bias(vals):
+        b, _, _, _ = _ols(vals, A)
+        mean_v = sum(vals) / len(vals)
+        fit = 2.0 * math.hypot(b[1], b[2]) / mean_v
+        truth = (max(vals) - min(vals)) / mean_v
+        return fit / truth if truth > 0 else float("inf")
+
+    return bias(y), bias(L)
+
+
+def _display_estimator_bias(E=None, K=None, n_s=34, dt=None):
+    """Kept as a single number for readability: the ratio of the two domain biases."""
+    bd, bl = _domain_estimator_bias(E, K, n_s, dt)
+    return (bd / bl) if bl > 0 else float("inf")
+
+
+def _raises_keyerror(rows, field):
+    """True iff dropping `field` from one row makes breath_modulation raise.  Used by the controls
+    so the 'missing field is loud' claim is an executed assertion and not a promise."""
+    bad = [dict(r) for r in rows]
+    bad[3] = dict(bad[3])
+    bad[3][field] = None
+    try:
+        breath_modulation(bad, span_s=rows[-1]["t_rel"])
+    except KeyError:
+        return True
+    except Exception:
+        return False
+    return False
+
+
 def offline_selftest():
     checks = []
 
@@ -2260,9 +3470,208 @@ def offline_selftest():
           shipped_crest >= CREST_CEILING, "shipped crest %.2f, ceiling %.0f"
           % (shipped_crest, CREST_CEILING))
 
-    # 11. the flat-patch precondition must reject a non-flat core
+    # 11. THE PLACEMENT GATE -- the one that replaced the uniformity gate.  It must reject a rect that
+    #     is NOT on the eye (the failure it exists to catch) and accept the measured real case.
+    #     NOTE what is deliberately NOT asserted here any more: `patch_is_flat` returning False on a
+    #     non-uniform core is no longer a defect, because 0.131-0.289 is what this geometry measures.
+    #     It is still asserted below on a genuinely pathological value, purely as a report check.
     nf = patch_is_flat({"flat_spread": 0.63, "bright_n": 12})
-    check("non-flat core is INVALID, never a pass", nf[0] is False, nf[1])
+    check("pathological uniformity is REPORTED (not gated)",
+          nf[0] is False and "NOT GATED" in nf[1], nf[1])
+    measured_like = patch_is_flat({"flat_spread": 0.1495, "bright_n": 48})
+    check("a core at the MEASURED 0.1495 uniformity is not an error any more",
+          "REPORTED, NOT GATED" in measured_like[1] or measured_like[0] is True, measured_like[1])
+    off = core_placement_verdict({"bright_n": 24, "dark_n": 24})
+    check("placement gate REJECTS a rect half off the eye", off[0] is False, off[2])
+    on = core_placement_verdict({"bright_n": 48, "dark_n": 0})
+    check("placement gate ACCEPTS the measured real case (48/48 bright)",
+          on[0] is True, on[2])
+    check("placement gate takes bright_fraction when present",
+          core_placement_verdict({"bright_fraction": 0.5})[0] is False,
+          "bright_fraction=0.50 < 0.60 must fail")
+    try:
+        core_placement_verdict({"bright_n": 48})
+        check("placement gate RAISES on a missing field rather than defaulting", False,
+              "it returned instead of raising -- a missing field must be loud")
+    except KeyError as exc:
+        check("placement gate RAISES on a missing field rather than defaulting", True, str(exc)[:80])
+
+    # ---------------------------------------------------------------------------
+    # 11b. ⛔ CRITERION 5'S NEGATIVE CONTROL.  A STATIC SOURCE MUST FAIL IT.
+    # ---------------------------------------------------------------------------
+    # A criterion that cannot fail is not a criterion.  The two synthetic cases below are built from
+    # the SAME geometry the real runs measured, because a control on easy data proves nothing:
+    #
+    #   * the real sample interval and count (0.388 s x 34 = 12.8 s, 12.06 samples/cycle)
+    #   * a head-pose term of the size the real receipts show (R^2 0.62-0.98), driving BOTH
+    #     eye_xy and the brightness -- this is the confounder that made the raw series look alive
+    #   * a spatial uniformity spread of 0.15-0.25, i.e. the measured 0.131-0.289
+    #   * 8-bit quantisation noise at exactly SIGMA_QUANT_UNIT/sqrt(48)
+    #
+    # The ONLY difference between them is the breath.  If the static one passes, the criterion is
+    # measuring shading and pose, and is worthless.
+    E_syn, K_syn = SHIPPED_EYE_EMISSIVE, K_REAL_FITTED
+    span_syn = 33 * 0.3883510647398053      # the real span_s from the 34-sample run
+    tt_syn = [i * 0.3883510647398053 for i in range(34)]   # the real sample times
+
+    rows_static = synth_rows(34, 0.3883510647398053, E_syn, K_syn, with_breath=False)
+    a_static = breath_modulation(rows_static, span_s=span_syn)
+    v_static, why_static, o_static = breath_modulation_verdict(
+        a_static, intended_modulation(E_syn, K_syn, tt_syn))
+
+    rows_breath = synth_rows(34, 0.3883510647398053, E_syn, K_syn, with_breath=True)
+    a_breath = breath_modulation(rows_breath, span_s=span_syn)
+    v_breath, why_breath, o_breath = breath_modulation_verdict(
+        a_breath, intended_modulation(E_syn, K_syn, tt_syn))
+
+    # THE FIXTURE'S CALIBRATION IS ASSERTED, so it cannot drift away from the data it reproduces.
+    fix_mean = (min(r["bright_mean"] for r in rows_static)
+                + max(r["bright_mean"] for r in rows_static)) / 2.0
+    check("FIXTURE CALIBRATION: operating level matches the real on-eye core (58..67)",
+          55.0 <= fix_mean <= 70.0,
+          "static fixture mean %.2f display (real bright_mean 58.18..66.61)" % fix_mean)
+    check("FIXTURE CALIBRATION: the confound magnitude is inside the MEASURED real band",
+          1.0157 <= a_static["raw_rel_range"] <= 1.0650,
+          "static raw rel_range %.5f against the real 1.01576 (34 smp) .. 1.06461 (26 smp).  This "
+          "is what makes the control a REAL one: is_live() reads >= 1.02, so at this setting the "
+          "OLD test calls the static source LIVE -- exactly the failure being fixed."
+          % (a_static["raw_rel_range"] or -1.0))
+    check("FIXTURE CALIBRATION: the NOISE floor matches the real receipts",
+          5.0e-5 <= a_static["residual_rms_linear"] <= 1.2e-3,
+          "static residual %.3e L against the real 2.12e-04 (34 smp) .. 2.92e-04 (26 smp).  If the "
+          "fixture's noise is far below the real noise, sigma collapses and a STATIC source can "
+          "reach the threshold -- which is exactly what a too-small sigma floor permits."
+          % a_static["residual_rms_linear"])
+
+    check("NEGATIVE CONTROL: a STATIC source FAILS criterion 5",
+          v_static == "FAIL", "verdict %s -- t=%.2f amp=%.6f L resid=%.6f L | %s"
+          % (v_static, a_static["t_breath"], a_static["breath_amp_linear"],
+             a_static["residual_rms_linear"], why_static[:120]))
+    check("NEGATIVE CONTROL is a REAL control: the static series still MOVES on the raw test",
+          a_static["raw_rel_range"] is not None and a_static["raw_rel_range"] >= LIVE_MIN_RATIO,
+          "raw max/min = %.5f (>= %.3f), so is_live() would call this LIVE -- which is exactly the "
+          "defect criterion 5 exists to catch" % (a_static["raw_rel_range"] or -1.0, LIVE_MIN_RATIO))
+    check("POSITIVE CONTROL: the SAME series WITH a breath PASSES criterion 5",
+          v_breath == "PASS", "verdict %s -- t=%.2f amp=%.6f L resid=%.6f L | %s"
+          % (v_breath, a_breath["t_breath"], a_breath["breath_amp_linear"],
+             a_breath["residual_rms_linear"], why_breath[:120]))
+    # The authored reference and the two realisation fractions are needed by BOTH the significance and
+    # the visibility comparisons, so they are computed once, here, before either check.
+    int_syn = intended_modulation(E_syn, K_syn, tt_syn) or {}
+    frac_syn = ((a_breath["breath_amp_linear"] / int_syn["authored_amp_linear"])
+                if (a_breath.get("breath_amp_linear") is not None
+                    and int_syn.get("authored_amp_linear")) else None)
+    frac_static = ((a_static["breath_amp_linear"] / int_syn["authored_amp_linear"])
+                   if (a_static.get("breath_amp_linear") is not None
+                       and int_syn.get("authored_amp_linear")) else None)
+    check("the two controls are the SAME experiment: identical n, interval, span and pose scale",
+          len(rows_static) == len(rows_breath)
+          and rows_static[1]["t_rel"] == rows_breath[1]["t_rel"]
+          and max(abs(rows_static[i]["eye_xy"][0] - rows_breath[i]["eye_xy"][0])
+                  for i in range(len(rows_static))) < 1e-12,
+          "n=%d both, dt=%.6f both, eye_xy identical to 1e-12 -- the ONLY difference is "
+          "with_breath" % (len(rows_static), rows_static[1]["t_rel"]))
+    # ⛔ THE VISIBILITY LEG IS THE ONE WITH REAL MARGIN, AND THAT IS A MEASURED FACT ABOUT THE
+    # SIGNIFICANCE LEG, NOT A PREFERENCE.
+    #
+    # The static control's t-statistic sits at ~2.6-2.8 whatever the noise level, because the
+    # unmodelled nuisance in this fixture is a DETERMINISTIC function of the pose (p^2 and a p*t
+    # drift), so it projects coherently onto the breath regressors instead of averaging away.
+    # MEASURED: raising the nuisance amplitude 16x moves the static t only 2.84 -> 2.57.  So on a
+    # 34-sample series a spurious breath coefficient of ~0.7 sigma is ROUTINE, and a bare 3.0 sigma
+    # bar is marginal -- one noise fluctuation from certifying a dead source.
+    #
+    # The criterion is therefore TWO independent legs, and a PASS needs both: the significance leg
+    # (t >= 3.0, ~0.3 % false-positive) AND the visibility leg (realised/authored >= 10 %).  The
+    # static control fails the first narrowly and the second by a factor of ~33, so its FAIL is not
+    # a near miss.  T_MIN is NOT raised to make this tidier -- tuning a threshold until a control
+    # clears it is the exact defect this whole change exists to remove.
+    check("the controls are separated on the VISIBILITY leg by a wide margin",
+          (frac_syn or 0.0) > 10.0 * max(frac_static or 0.0, 1e-12),
+          "static realises %.4f%% of the authored modulation against the breathing control's "
+          "%.1f%% -- a factor of %.0f, and the static sits %.0fx below the %.0f%% policy floor.  "
+          "This is the leg that decides, and it decides by a wide margin."
+          % (100.0 * (frac_static or 0.0), 100.0 * (frac_syn or 0.0),
+             (frac_syn or 0.0) / max(frac_static or 0.0, 1e-12),
+             VIS_REALISED_MIN / max(frac_static or 1e-12, 1e-12), 100.0 * VIS_REALISED_MIN))
+    check("DOCUMENTED LIMIT: the static t-statistic is leakage-limited, not noise-limited",
+          _static_t_is_leakage_limited(),
+          "raising the fixture's unmodelled nuisance 16x moves the static t only %.2f -> %.2f, so "
+          "the significance leg alone is marginal at n=34; the visibility leg is what makes the "
+          "control decisive"
+          % (_static_t_at_unmodelled(0.55), _static_t_at_unmodelled(8.0)))
+    int_syn = intended_modulation(E_syn, K_syn, tt_syn) or {}
+    frac_syn = ((a_breath["breath_amp_linear"] / int_syn["authored_amp_linear"])
+                if (a_breath.get("breath_amp_linear") is not None
+                    and int_syn.get("authored_amp_linear")) else None)
+    check("criterion 5 RECOVERS the planted breath amplitude to within its OWN standard error",
+          (frac_syn is not None and abs(frac_syn - 1.0) * int_syn["authored_amp_linear"]
+           <= 3.0 * a_breath["se_amp_linear"]),
+          "observed %.5f L vs authored %.5f L -> %.1f%%, a shortfall of %.5f L against a standard "
+          "error of %.5f L, i.e. %.2f sigma.  Judged against the FIT'S OWN uncertainty rather than "
+          "a tolerance picked here: 34 samples cannot resolve the authored amplitude better than "
+          "that, and claiming otherwise would be the same class of error this whole change fixes."
+          % (a_breath.get("breath_amp_linear") or -1.0, int_syn.get("authored_amp_linear") or -1.0,
+             100.0 * (frac_syn or -1.0),
+             abs((frac_syn or 0.0) - 1.0) * (int_syn.get("authored_amp_linear") or 1.0),
+             a_breath.get("se_amp_linear") or -1.0,
+             (abs((frac_syn or 0.0) - 1.0) * (int_syn.get("authored_amp_linear") or 1.0)
+              / max(a_breath.get("se_amp_linear") or 1e-9, 1e-12))))
+    check("the dilution a lit surface imposes is REPORTED, not folded into the ratio",
+          o_breath.get("dilution_relative_depth_ratio") is not None
+          and 0.5 < o_breath["dilution_relative_depth_ratio"] <= 1.0,
+          "observed RELATIVE depth is %.4f vs the authored %.4f -> dilution %.4f, i.e. the lit "
+          "surface makes the breath look %.0f%% weaker than it is.  Physics, not loss."
+          % (o_breath.get("c1_breath_only") or -1.0, int_syn.get("authored_depth_flicker") or -1.0,
+             o_breath.get("dilution_relative_depth_ratio") or -1.0,
+             100.0 * (1.0 - (o_breath.get("dilution_relative_depth_ratio") or 1.0))))
+    check("the ratio is DOMAIN-ROBUST: display and linear carry the same estimator bias",
+          abs(_domain_estimator_bias()[0] - _domain_estimator_bias()[1]) < 0.02,
+          "on a noiseless clamped breath, 2*amp/mean over-states by %.4fx in DISPLAY and %.4fx in "
+          "LINEAR -- %.2f%% apart, so it cancels in a like-for-like ratio.  (An earlier version of "
+          "the solver reported 3.46x here; that figure was the missing column scaling in _ols, not "
+          "the domain, and it is the reason this check exists.)"
+          % (_domain_estimator_bias()[0], _domain_estimator_bias()[1],
+             100.0 * abs(_domain_estimator_bias()[0] - _domain_estimator_bias()[1])
+             / _domain_estimator_bias()[1]))
+    check("the STATIC control realises essentially NOTHING of the authored modulation",
+          (frac_static or 1.0) < VIS_REALISED_MIN,
+          "static breath amplitude %.5f L vs authored %.5f L -> %.4f%% realised, i.e. %.0fx below "
+          "the %.0f%% policy floor"
+          % (a_static.get("breath_amp_linear") or -1.0, int_syn.get("authored_amp_linear") or -1.0,
+             100.0 * (frac_static or -1.0), VIS_REALISED_MIN / max(frac_static or 1e-12, 1e-12),
+             100.0 * VIS_REALISED_MIN))
+    check("the sigma floor is DERIVED from 8-bit depth, the pixel count and the curve's local slope",
+          abs(SIGMA_QUANT_UNIT - 1.0 / math.sqrt(12.0)) < 1e-12
+          and quantisation_floor_linear(0.073, 48) > quantisation_floor_linear(0.073, 48 * 4),
+          "unit rms %.6g display LEVELS (0-255); at the measured operating point L=0.073 and "
+          "n_px=48 -> %.3e L, at n_px=192 -> %.3e L"
+          % (SIGMA_QUANT_UNIT, quantisation_floor_linear(0.073, 48),
+             quantisation_floor_linear(0.073, 48 * 4)))
+    check("the sigma floor agrees with the INJECTED rounding in the fixture (units agree)",
+          abs(quantisation_floor_linear(a_static["mean_linear"], 48)
+              - SIGMA_QUANT_UNIT / (math.sqrt(48) * luma255_slope(a_static["mean_linear"])))
+          < 1e-18,
+          "floor %.4e L at the fixture's own mean radiance %.4f -- the same quantity the fixture "
+          "injects, so the clamp is checked against the thing it models"
+          % (quantisation_floor_linear(a_static["mean_linear"], 48),
+             a_static["mean_linear"]))
+    check("the sigma floor is OPERATING-POINT AWARE: it rises in the Filmic shoulder",
+          quantisation_floor_linear(5.0, 48) > 3.0 * quantisation_floor_linear(0.2, 48),
+          "at L=5.0 (the display-247 shoulder the old K produced) the floor is %.3e L vs %.3e L "
+          "at L=0.2 -- a FIXED display-domain floor would be mis-scaled by %.0fx exactly where the "
+          "curve is flattest and the resolution worst"
+          % (quantisation_floor_linear(5.0, 48), quantisation_floor_linear(0.2, 48),
+             quantisation_floor_linear(5.0, 48) / quantisation_floor_linear(0.2, 48)))
+    check("criterion 5 REFUSES an under-sampled series instead of reporting a t on it",
+          breath_modulation_verdict(
+              breath_modulation(synth_rows(6, 3.8, E_syn, K_syn, True), span_s=5 * 3.8),
+              intended_modulation(E_syn, K_syn, [i * 3.8 for i in range(6)]))[0] == "FAIL",
+          "6 samples at 3.8 s = 1.51 samples/cycle must be UNVERIFIED, never PASS")
+    check("breath_modulation RAISES, naming the field, when a sample is missing a value",
+          _raises_keyerror(rows_static, "t_rel"), "dropped t_rel from one row")
+    check("breath_modulation RAISES on a missing eye_xy rather than assuming pose=0",
+          _raises_keyerror(rows_static, "eye_xy"), "dropped eye_xy from one row")
 
     # 12. the TWO-POINT solver must recover a planted K from the shipped AND the target value at
     #     once.  Same planted K as check 6, so the two are directly comparable.
@@ -2333,6 +3742,66 @@ def offline_selftest():
               'fit_exposure_gain(bright_series' in run_body
               and 'or SHIPPED_EYE_EMISSIVE' not in run_body.split("fit_exposure_gain(bright_series")[1][:200],
               "guards against the ARGS.get('apply') or SHIPPED fallback that caused the defect")
+
+    # 16. ⛔ THE `float(rec["value"])` CRASH, ASSERTED AT THE RESOLVER.  This is the defect the
+    #     2026-10-04 receipts recorded: `read_eye_emissive_runtime` returns `values: []` because
+    #     `GetMaterialInstanceScalarParameterValue` cannot nativize a UMaterial as an Instance, the
+    #     read-only branch then built `{"value": None, "ok": True}`, and the old line raised
+    #     `TypeError: float() argument must be a string or a real number, not 'NoneType'` -- AFTER
+    #     all 34 samples had been collected, which is why the receipt said done=False.
+    none_rec = {"value": None, "ok": True, "written": False,
+                "read_back": {"agree": False, "values": [], "mid_count": 1,
+                              "mids": [{"err": "Cannot nativize 'Material' as 'Instance'"}]}}
+    none_vb = {"agree": False, "values": [], "parent_nodes": [],
+               "mids": none_rec["read_back"]["mids"]}
+    try:
+        got_v, got_p = resolve_applied_E(none_rec, none_vb)
+        check("the None crash is FIXED: rec.ok=True with value=None no longer raises",
+              got_v is not None and got_p.get("source") in ("editor_readback", "package_bytes"),
+              "resolved %r via %s (%s) -- the value is MEASURED, and its provenance is stated"
+              % (got_v, got_p.get("via"), got_p.get("source")))
+        check("the fallback to package bytes says SO, rather than passing silently",
+              got_p.get("source") != "package_bytes" or bool(got_p.get("control_ok")),
+              "source=%s control_ok=%s why=%s"
+              % (got_p.get("source"), got_p.get("control_ok"), (got_p.get("why") or "")[:60]))
+    except Exception as exc:
+        check("the None crash is FIXED: rec.ok=True with value=None no longer raises", False,
+              "%s: %s" % (type(exc).__name__, exc))
+
+    # 16b. and when NO source can be established it must RAISE, naming every rung -- because the
+    #      alternative is fitting K against a remembered constant, which is the zero-degree-of-
+    #      freedom defect this file already documents at length.
+    class _Pkg(object):
+        control_ok = False
+        value = None
+        why = "selftest: three-parameter control failed"
+
+        def __getitem__(self, k):
+            return getattr(self, k)
+
+    real_pkg = read_face_scalars_from_package
+    try:
+        globals()["read_face_scalars_from_package"] = lambda *a, **k: {
+            "control_ok": False, "value": None, "why": "selftest: control failed"}
+        try:
+            resolve_applied_E({"value": None, "ok": True}, {"values": [], "mids": []})
+            check("with NO readable source the resolver RAISES instead of guessing", False,
+                  "it returned a value -- that is the zero-dof defect coming back")
+        except RuntimeError as exc:
+            msg = str(exc)
+            check("with NO readable source the resolver RAISES instead of guessing",
+                  "editor read-back" in msg and "package control" in msg
+                  and "SHIPPED_EYE_EMISSIVE" in msg,
+                  "names every rung tried (%d chars) and explicitly refuses the constant fallback"
+                  % len(msg))
+    finally:
+        globals()["read_face_scalars_from_package"] = real_pkg
+
+    # 16c. a genuine float must win over the package, so the ladder is ordered by trustworthiness
+    got_v4, got_p4 = resolve_applied_E({"value": 0.575, "ok": True}, None)
+    check("a real editor value takes precedence over the package fallback",
+          got_v4 == 0.575 and got_p4.get("source") == "editor_readback",
+          "resolved %r via %s" % (got_v4, got_p4.get("via")))
 
     passed = sum(1 for c in checks if c["pass"])
     out = {"checks": checks, "n": len(checks), "passed": passed,

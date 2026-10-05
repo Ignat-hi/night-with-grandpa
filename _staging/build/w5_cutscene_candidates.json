@@ -1,0 +1,742 @@
+{
+ "generated_from": "author_cutscenes.CUTSCENES after build_camera()",
+ "shot_w": 1280,
+ "shot_h": 720,
+ "candidates": [
+  {
+   "label": "CS_01_Gate_f000",
+   "group": "authored",
+   "level": "L_ParkNight",
+   "note": "aims at subject (-2500,1816,114), 16.97 m away. 0.0",
+   "subject": [
+    -2500.0,
+    1815.5,
+    113.5
+   ],
+   "location": {
+    "x": -1121.0,
+    "y": 829.0,
+    "z": 180.0
+   },
+   "rotation": {
+    "pitch": -2.246,
+    "yaw": 144.4211,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_01_Gate_f090",
+   "group": "authored",
+   "level": "L_ParkNight",
+   "note": "aims at subject (-2500,1816,114), 14.46 m away. 0.0",
+   "subject": [
+    -2500.0,
+    1815.5,
+    113.5
+   ],
+   "location": {
+    "x": -1322.0,
+    "y": 979.0,
+    "z": 176.0
+   },
+   "rotation": {
+    "pitch": -2.477,
+    "yaw": 144.6214,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_01_Gate_f180",
+   "group": "authored",
+   "level": "L_ParkNight",
+   "note": "aims at subject (-2585,1887,114), 13.07 m away. 0.0",
+   "subject": [
+    -2584.8,
+    1887.0,
+    113.8
+   ],
+   "location": {
+    "x": -1522.0,
+    "y": 1128.0,
+    "z": 172.0
+   },
+   "rotation": {
+    "pitch": -2.5516,
+    "yaw": 144.4696,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_01_Gate_f269",
+   "group": "authored",
+   "level": "L_ParkNight",
+   "note": "aims at subject (-2628,1993,115), 14.05 m away. 0.0",
+   "subject": [
+    -2627.9,
+    1993.4,
+    115.3
+   ],
+   "location": {
+    "x": -1522.0,
+    "y": 1128.0,
+    "z": 172.0
+   },
+   "rotation": {
+    "pitch": -2.3122,
+    "yaw": 141.9556,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_01_Gate_f091_interp",
+   "group": "authored",
+   "level": "L_ParkNight",
+   "note": "interpolated transform at frame 91, 14.43 m from the subject",
+   "subject": [
+    -2500.0,
+    1815.5,
+    113.5
+   ],
+   "location": {
+    "x": -1324.2222222222222,
+    "y": 980.6555555555556,
+    "z": 175.95555555555555
+   },
+   "rotation": {
+    "pitch": -2.4778,
+    "yaw": 144.6197,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_01_Gate_f180_interp",
+   "group": "authored",
+   "level": "L_ParkNight",
+   "note": "interpolated transform at frame 180, 13.07 m from the subject",
+   "subject": [
+    -2584.8,
+    1887.0,
+    113.8
+   ],
+   "location": {
+    "x": -1522.0,
+    "y": 1128.0,
+    "z": 172.0
+   },
+   "rotation": {
+    "pitch": -2.5516,
+    "yaw": 144.4696,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "BASELINE_CS_01_Gate_f000",
+   "group": "baseline",
+   "level": "L_ParkNight",
+   "note": "the key that shipped",
+   "subject": [
+    -2500.0,
+    1815.5,
+    113.5
+   ],
+   "location": {
+    "x": 1800.0,
+    "y": -900.0,
+    "z": 165.0
+   },
+   "rotation": {
+    "pitch": -4.0,
+    "yaw": 20.0,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "BASELINE_CS_01_Gate_f180",
+   "group": "baseline",
+   "level": "L_ParkNight",
+   "note": "the key that shipped",
+   "subject": [
+    -2500.0,
+    1815.5,
+    113.5
+   ],
+   "location": {
+    "x": 3000.0,
+    "y": -450.0,
+    "z": 172.0
+   },
+   "rotation": {
+    "pitch": 0.0,
+    "yaw": 35.0,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_02_Factory_f000",
+   "group": "authored",
+   "level": "L_FactoryNight",
+   "note": "aims at subject (-5600,5600,103), 29.76 m away. 0.0",
+   "subject": [
+    -5600.0,
+    5600.0,
+    102.7
+   ],
+   "location": {
+    "x": -3243.0,
+    "y": 3784.0,
+    "z": 180.0
+   },
+   "rotation": {
+    "pitch": -1.4882,
+    "yaw": 142.3868,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_02_Factory_f120",
+   "group": "authored",
+   "level": "L_FactoryNight",
+   "note": "aims at subject (-5412,5207,103), 23.27 m away. 0.0",
+   "subject": [
+    -5411.6,
+    5206.9,
+    102.7
+   ],
+   "location": {
+    "x": -3461.0,
+    "y": 3940.0,
+    "z": 176.0
+   },
+   "rotation": {
+    "pitch": -1.8051,
+    "yaw": 146.9962,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_02_Factory_f210",
+   "group": "authored",
+   "level": "L_FactoryNight",
+   "note": "aims at subject (-5310,4995,103), 16.98 m away. 0.0",
+   "subject": [
+    -5310.1,
+    4995.4,
+    102.7
+   ],
+   "location": {
+    "x": -3840.0,
+    "y": 4149.0,
+    "z": 172.0
+   },
+   "rotation": {
+    "pitch": -2.3394,
+    "yaw": 150.0691,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_02_Factory_f299",
+   "group": "authored",
+   "level": "L_FactoryNight",
+   "note": "aims at subject (-5319,4656,103), 15.65 m away. 0.0",
+   "subject": [
+    -5319.1,
+    4655.5,
+    102.7
+   ],
+   "location": {
+    "x": -3840.0,
+    "y": 4149.0,
+    "z": 172.0
+   },
+   "rotation": {
+    "pitch": -2.538,
+    "yaw": 161.0968,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_02_Factory_f102_interp",
+   "group": "authored",
+   "level": "L_FactoryNight",
+   "note": "interpolated transform at frame 102, 24.13 m from the subject",
+   "subject": [
+    -5434.8,
+    5255.4,
+    102.7
+   ],
+   "location": {
+    "x": -3428.3,
+    "y": 3916.6,
+    "z": 176.6
+   },
+   "rotation": {
+    "pitch": -1.7576,
+    "yaw": 146.3048,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_02_Factory_f201_interp",
+   "group": "authored",
+   "level": "L_FactoryNight",
+   "note": "interpolated transform at frame 201, 17.60 m from the subject",
+   "subject": [
+    -5320.2,
+    5016.5,
+    102.7
+   ],
+   "location": {
+    "x": -3802.1,
+    "y": 4128.1,
+    "z": 172.4
+   },
+   "rotation": {
+    "pitch": -2.286,
+    "yaw": 149.7618,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "BASELINE_CS_02_Factory_f000",
+   "group": "baseline",
+   "level": "L_FactoryNight",
+   "note": "the key that shipped",
+   "subject": [
+    -5454.2,
+    5295.9,
+    102.7
+   ],
+   "location": {
+    "x": -600.0,
+    "y": 2400.0,
+    "z": 200.0
+   },
+   "rotation": {
+    "pitch": -6.0,
+    "yaw": -140.0,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "BASELINE_CS_02_Factory_f210",
+   "group": "baseline",
+   "level": "L_FactoryNight",
+   "note": "the key that shipped",
+   "subject": [
+    -5454.2,
+    5295.9,
+    102.7
+   ],
+   "location": {
+    "x": 400.0,
+    "y": 1200.0,
+    "z": 180.0
+   },
+   "rotation": {
+    "pitch": 1.0,
+    "yaw": -110.0,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_03_Dawn_f000",
+   "group": "authored",
+   "level": "L_HomeDawn",
+   "note": "aims at subject (700,700,348), 5.54 m away. 0.0",
+   "subject": [
+    700.0,
+    700.0,
+    348.2
+   ],
+   "location": {
+    "x": 700.0,
+    "y": 150.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -6.9249,
+    "yaw": 90.0,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_03_Dawn_f110",
+   "group": "authored",
+   "level": "L_HomeDawn",
+   "note": "aims at subject (522,827,348), 6.14 m away. 0.0",
+   "subject": [
+    522.1,
+    826.6,
+    348.2
+   ],
+   "location": {
+    "x": 692.0,
+    "y": 240.0,
+    "z": 414.0
+   },
+   "rotation": {
+    "pitch": -6.1492,
+    "yaw": 106.1537,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_03_Dawn_f220",
+   "group": "authored",
+   "level": "L_HomeDawn",
+   "note": "aims at subject (315,974,348), 6.99 m away. 0.0",
+   "subject": [
+    315.0,
+    974.1,
+    348.2
+   ],
+   "location": {
+    "x": 678.0,
+    "y": 380.0,
+    "z": 412.0
+   },
+   "rotation": {
+    "pitch": -5.2358,
+    "yaw": 121.4253,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_03_Dawn_f329",
+   "group": "authored",
+   "level": "L_HomeDawn",
+   "note": "aims at subject (381,714,348), 4.51 m away. 0.0",
+   "subject": [
+    381.3,
+    713.8,
+    348.2
+   ],
+   "location": {
+    "x": 678.0,
+    "y": 380.0,
+    "z": 412.0
+   },
+   "rotation": {
+    "pitch": -8.1301,
+    "yaw": 131.6325,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_03_Dawn_f112_interp",
+   "group": "authored",
+   "level": "L_HomeDawn",
+   "note": "interpolated transform at frame 112, 6.19 m from the subject",
+   "subject": [
+    514.4,
+    832.1,
+    348.2
+   ],
+   "location": {
+    "x": 691.7454545454545,
+    "y": 242.54545454545453,
+    "z": 413.96363636363634
+   },
+   "rotation": {
+    "pitch": -6.1326,
+    "yaw": 106.4314,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "CS_03_Dawn_f221_interp",
+   "group": "authored",
+   "level": "L_HomeDawn",
+   "note": "interpolated transform at frame 221, 6.99 m from the subject",
+   "subject": [
+    315.0,
+    974.1,
+    348.2
+   ],
+   "location": {
+    "x": 678.0,
+    "y": 380.0,
+    "z": 412.0
+   },
+   "rotation": {
+    "pitch": -5.2624,
+    "yaw": 121.5189,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "BASELINE_CS_03_Dawn_f000",
+   "group": "baseline",
+   "level": "L_HomeDawn",
+   "note": "the key that shipped",
+   "subject": [
+    369.5,
+    935.2,
+    348.2
+   ],
+   "location": {
+    "x": 1000.0,
+    "y": -300.0,
+    "z": 160.0
+   },
+   "rotation": {
+    "pitch": 2.0,
+    "yaw": 95.0,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "BASELINE_CS_03_Dawn_f220",
+   "group": "baseline",
+   "level": "L_HomeDawn",
+   "note": "the key that shipped",
+   "subject": [
+    369.5,
+    935.2,
+    348.2
+   ],
+   "location": {
+    "x": 820.0,
+    "y": -180.0,
+    "z": 170.0
+   },
+   "rotation": {
+    "pitch": 4.0,
+    "yaw": 60.0,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "PROBE_behind_player",
+   "group": "probe",
+   "level": "L_HomeDawn",
+   "note": "aimed at the MIDPOINT of the two observed route extremes (799,610,348), 4.76 m",
+   "subject": [
+    799.0,
+    610.5,
+    348.2
+   ],
+   "location": {
+    "x": 700.0,
+    "y": 150.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -8.0718,
+    "yaw": 77.867,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "PROBE_south_of_player",
+   "group": "probe",
+   "level": "L_HomeDawn",
+   "note": "aimed at the MIDPOINT of the two observed route extremes (799,610,348), 7.20 m",
+   "subject": [
+    799.0,
+    610.5,
+    348.2
+   ],
+   "location": {
+    "x": 700.0,
+    "y": -100.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -5.32,
+    "yaw": 82.0676,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "PROBE_southwest",
+   "group": "probe",
+   "level": "L_HomeDawn",
+   "note": "aimed at the MIDPOINT of the two observed route extremes (799,610,348), 6.11 m",
+   "subject": [
+    799.0,
+    610.5,
+    348.2
+   ],
+   "location": {
+    "x": 250.0,
+    "y": 350.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -6.2732,
+    "yaw": 25.3843,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "PROBE_southeast",
+   "group": "probe",
+   "level": "L_HomeDawn",
+   "note": "aimed at the MIDPOINT of the two observed route extremes (799,610,348), 4.05 m",
+   "subject": [
+    799.0,
+    610.5,
+    348.2
+   ],
+   "location": {
+    "x": 1050.0,
+    "y": 300.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -9.4981,
+    "yaw": 128.9512,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "PROBE_east_of_subject",
+   "group": "probe",
+   "level": "L_HomeDawn",
+   "note": "aimed at the MIDPOINT of the two observed route extremes (799,610,348), 3.21 m",
+   "subject": [
+    799.0,
+    610.5,
+    348.2
+   ],
+   "location": {
+    "x": 1100.0,
+    "y": 700.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -12.0091,
+    "yaw": -163.4406,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "PROBE_north_of_subject",
+   "group": "probe",
+   "level": "L_HomeDawn",
+   "note": "aimed at the MIDPOINT of the two observed route extremes (799,610,348), 8.14 m",
+   "subject": [
+    799.0,
+    610.5,
+    348.2
+   ],
+   "location": {
+    "x": 300.0,
+    "y": 1250.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -4.7078,
+    "yaw": -52.0352,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "PROBE_old_key_raised",
+   "group": "probe",
+   "level": "L_HomeDawn",
+   "note": "aimed at the MIDPOINT of the two observed route extremes (799,610,348), 9.35 m",
+   "subject": [
+    799.0,
+    610.5,
+    348.2
+   ],
+   "location": {
+    "x": 1000.0,
+    "y": -300.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -4.0977,
+    "yaw": 102.4488,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "PROBE_standoff_400",
+   "group": "probe",
+   "level": "L_HomeDawn",
+   "note": "aimed at the MIDPOINT of the two observed route extremes (799,610,348), 10.18 m",
+   "subject": [
+    799.0,
+    610.5,
+    348.2
+   ],
+   "location": {
+    "x": 700.0,
+    "y": -400.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -3.7641,
+    "yaw": 84.4045,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "PROBE_standoff_600",
+   "group": "probe",
+   "level": "L_HomeDawn",
+   "note": "aimed at the MIDPOINT of the two observed route extremes (799,610,348), 12.16 m",
+   "subject": [
+    799.0,
+    610.5,
+    348.2
+   ],
+   "location": {
+    "x": 700.0,
+    "y": -600.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -3.1481,
+    "yaw": 85.3245,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "PROBE_standoff_800",
+   "group": "probe",
+   "level": "L_HomeDawn",
+   "note": "aimed at the MIDPOINT of the two observed route extremes (799,610,348), 14.21 m",
+   "subject": [
+    799.0,
+    610.5,
+    348.2
+   ],
+   "location": {
+    "x": 640.0,
+    "y": -800.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -2.6944,
+    "yaw": 83.5684,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "PROBE_standoff_1000",
+   "group": "probe",
+   "level": "L_HomeDawn",
+   "note": "aimed at the MIDPOINT of the two observed route extremes (799,610,348), 16.30 m",
+   "subject": [
+    799.0,
+    610.5,
+    348.2
+   ],
+   "location": {
+    "x": 560.0,
+    "y": -1000.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -2.3494,
+    "yaw": 81.5588,
+    "roll": 0.0
+   }
+  }
+ ]
+}

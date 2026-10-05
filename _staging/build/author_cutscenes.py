@@ -123,6 +123,7 @@ RUN LOCATION
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -243,10 +244,44 @@ PAYLOAD_KEYS = ("Action", "LineId", "CueId", "Flag", "Value", "IntArg")
 # quoted or paraphrased.  The only sourced text is this project's OWN Audio/Voice/subtitles.json,
 # and only its line IDs are used (the WAVs speak themselves at runtime).
 #
-# Camera keys are (frame, x_cm, y_cm, z_cm, roll, pitch, yaw).  1 UE unit = 1 cm (AGENTS.md 2.2),
-# so the park is authored in metres and sits at actor scale 100 -- the numbers below are already
-# in CENTIMETRES, which is what a transform track stores, at actor scale 1.  Yaw 0 looks down +X,
-# +90 down +Y, matching Unreal's convention; the script writes them straight through.
+# ============================================================================================
+# CAMERA KEYS ARE NOW (frame, x_cm, y_cm, z_cm) PLUS A SUBJECT PATH.  THE ANGLES ARE DERIVED.
+# ============================================================================================
+#
+# 1 UE unit = 1 cm (AGENTS.md 2.2), so the park is authored in metres and sits at actor scale 100
+# -- the numbers below are already in CENTIMETRES, which is what a transform track stores, at
+# actor scale 1.  Yaw 0 looks down +X, +90 down +Y, matching Unreal's convention.
+#
+# WHAT CHANGED ON 2026-10-05, AND WHY THE OLD SCHEMA WAS A DEFECT RATHER THAN A STYLE
+# ====================================================================================
+# The old key was (frame, x, y, z, roll, pitch, yaw) with the three angles HAND-GUESSED, and the
+# guess was wrong on all three cutscenes.  MEASURED in PIE and committed under
+# Research/evidence/cutscene_camcut_pie/ (the transform track itself is exact to the centimetre,
+# so the channel plumbing was never the problem -- the keys were authored away from the subject):
+#
+#     CS_01_Gate    0 of 27 cine frames contained him, 121.5-127.6 deg off axis at 50.9-61.3 m.
+#                   Camera yaw was +20..+35; the camera->subject bearing was ~+148.  He was
+#                   BEHIND the camera.
+#     CS_02_Factory 0 of 29, 72.6-103.1 deg off axis and WORSENING, at 58.6-68.3 m.
+#                   Camera yaw was -140..-110; the bearing was ~+147.  A 68 m "midpoint" on a
+#                   2 m figure is a speck, so the distance was wrong too, not only the aim.
+#     CS_03_Dawn    15 of 32 in frustum, but the camera sat at z=160 while BOTH pawns stand with
+#                   their feet at z=252 -- it was 92 cm BELOW the floor it was meant to be in,
+#                   outside the flat looking at the south exterior wall.  Every in-shot frame was
+#                   that wall.  Aim was not the defect there; the camera's SIDE of the wall was.
+#
+# The old file's own comment at the CS_02 key said "pans with him" while the keys rotated 75-100
+# degrees away from him.  A hand-guessed angle cannot be reviewed: nothing in the data says what
+# it was SUPPOSED to point at, so nothing can catch it being wrong.  So the angles are no longer
+# authored at all.  Each key is a camera POSITION; the shot's `subject_path` says where he is;
+# `_look_at` derives the aim, and `certify_framing` then proves -- offline, in this run's log --
+# that the antagonist is inside the frustum for EVERY frame of the cut rather than on the four
+# keys.  If the AI ever moves him off the authored path, the certification prints the miss.
+#
+# `subject_path` is MEASURED, not invented.  Each entry is (t_seconds, x, y, z) read back from a
+# PIE night on that level; the file and line each came from is named in the citation below.  The
+# z values are the ACTOR ORIGIN (capsule centre), not the floor: BP_Threat's capsule is 192 cm tall
+# (GNThreat.cpp:582 InitCapsuleSize(44.0f, 96.0f)), so feet = origin - 96.
 #
 # A beat is (frame, action, payload-extra, note).  The note is printed, never authored.
 
@@ -259,11 +294,38 @@ C = {
         why=("The player has not seen him yet.  No sting, no chase, no scare -- the sequence's "
              "whole job is to put a shape in the dark behind the gate and let Ignat's own "
              "warning do the work.  The camera never approaches him."),
+        # MEASURED PATH -- Research/evidence/cutscene_camcut_pie/result_L_ParkNight.json,
+        # 27 cine frames of a real night. He is stone-still at (-2500,1816) for the first third,
+        # walks 218 cm north-west, then stands again. Origin z 113-115, so his feet are at ~18,
+        # which is the park floor (AGENTS.md 2.2 parks sit on z=20).
+        subject_path=[
+            (0.00, -2500.0, 1815.5, 113.5),
+            (4.20, -2500.0, 1815.5, 113.5),
+            (5.80, -2570.0, 1851.5, 113.3),
+            (6.60, -2629.4, 1993.4, 115.3),
+            (11.00, -2626.6, 1993.4, 115.3),
+        ],
+        subject_envelope=[
+            # Positions read back from this wave's own PIE night, so the shot is certified against
+            # where he actually went and not only against the path it was aimed along.
+            (-2500.0, 1815.5, 113.5),   # where he stands for the first third
+            (-2629.4, 1993.4, 115.3),   # baseline night's position after his walk
+            (-2711.0, 2036.0, 115.0),   # this wave's night, where the CHASE_1 log left him
+        ],
+        # An 18 m -> 13 m push that also PANS a few degrees to stay on him as he walks north-west.
+        # The pan is small on purpose: the act's claim is that the camera never approaches, so this
+        # must read as a locked-off observational frame that tightens, not as a chase. At the
+        # asset's 37.5 deg horizontal half-FOV a 2 m figure is 15-20% of frame height over the
+        # cut -- the "shape in the dark" the act asks for, at a size a human can actually read.
         camera=[
-            (0,   1800, -900, 165, 0.0, -4.0,  20.0),   # gate arch, looking in past the player
-            (90,  2400, -700, 168, 0.0, -2.0,  28.0),   # slow push, he is behind the left lamp
-            (180, 3000, -450, 172, 0.0,  0.0,  35.0),   # he has not moved; the frame has
-            (269, 3000, -450, 172, 0.0,  0.0,  35.0),   # hold -- the last beat is a hold, not a move
+            (0,   -1121,  829, 180,  # 17.0 m, level with his chest, looking very slightly down
+             "gate side, 17 m out, aimed at him"),
+            (90,  -1322,  979, 176,  # 15.0 m
+             "15 m, eased in and panned onto his new position"),
+            (180, -1522, 1128, 172,  # 12.9 m
+             "12.9 m, he has stopped moving; the frame has not"),
+            (269, -1522, 1128, 172,  # hold
+             "hold -- the last beat is a hold, not a move"),
         ],
         beats=[
             (0,   ACTION_SET_FLAG, {"Flag": FLAG_INPUT_LOCKED},
@@ -295,12 +357,44 @@ C = {
         why=("Midpoint. He crosses the room.  This is the first beat where the camera TRACKS a "
              "moving threat and the first flag that changes what the AI is allowed to do.  The "
              "escalation is a rule change (GN_ChaseArmed), not a louder noise."),
-        camera=[
-            (0,   -600,  2400, 200, 0.0, -6.0, -140.0),  # across the tannery floor
-            (120, -200,  1800, 190, 0.0, -2.0, -125.0),  # he enters from the left
-            (210,  400,  1200, 180, 0.0,  1.0, -110.0),  # pans with him, still no cut
-            (299,  400,  1200, 180, 0.0,  1.0, -110.0),  # hold
+        # MEASURED PATH -- result_L_FactoryNight.json, 29 cine frames. He walks in from
+        # (-5600,5600) toward (-5310,4995), STOPS dead at (-5319,4656) for ~2.5 s -- which is
+        # the beat ignat_08 names, "he stopped, he is listening" -- then drifts back north. 21
+        # distinct positions, so this really is a crossing, not a statue. Origin z 102.7, feet ~7.
+        subject_path=[
+            (0.00, -5600.0, 5600.0, 102.7),
+            (3.60, -5425.1, 5235.1, 102.7),
+            (7.00, -5310.1, 4995.4, 102.7),
+            (8.60, -5319.1, 4655.5, 102.7),
+            (11.00, -5319.1, 4655.5, 102.7),
+            (13.40, -5267.6, 4886.2, 102.7),
         ],
+        subject_envelope=[
+            # Read back from this wave's PIE night. Factory's route was stable across both nights
+            # -- both extremes appear in both -- so the envelope is a formality here rather than the
+            # load-bearing check it is on CS_03_Dawn. It is stated anyway so that a future night
+            # which wanders further is caught by the certification instead of by a screenshot.
+            (-5600.0, 5600.0, 102.7),   # where he enters
+            (-5310.1, 4995.4, 102.7),   # mid-crossing
+            (-5319.1, 4655.5, 102.7),   # his stop, the beat ignat_08 names
+            (-4876.0, 4379.0, 102.7),   # furthest he was seen this wave, at the end of the cut
+        ],
+        # The comment this key used to carry said "pans with him, still no cut" while the old
+        # yaw ran -140 -> -110, i.e. 75-100 degrees AWAY from his bearing of ~+147. It now pans
+        # 18.7 degrees, which is the truth: he crosses 970 cm of floor inside a fixed room, so
+        # the shot has to follow him, and the push from 29.8 m to 15.7 m is what makes his stop
+        # -- the beat ignat_08 names -- legible rather than a speck that pauses.
+        camera=[
+            (0,   -3243, 3784, 180,  # 29.8 m -- he is a speck at this range and that is the point
+             "29.8 m out, the room and the figure in it"),
+            (120, -3461, 3940, 176,  # 24.6 m
+             "24.6 m, easing in while he crosses"),
+            (210, -3840, 4149, 172,  # 18.6 m
+             "18.6 m -- by now he is over 100 px tall and his stop reads"),
+            (299, -3840, 4149, 172,  # hold on his stop
+             "hold"),
+        ],
+
         beats=[
             (0,   ACTION_SET_FLAG, {"Flag": FLAG_INPUT_LOCKED}, "lock"),
             (20,  ACTION_PLAY_VOICE, {"LineId": "ignat_05"},
@@ -334,11 +428,83 @@ C = {
              "makes it.  The final beat is the ONLY flag that mirrors a terminal state, and it "
              "carries no new information -- the player already knows they survived, and the "
              "sequence exists to let the body catch up to that."),
+        # ⛔ CS_03_Dawn IS THE ONE THAT BROKE, AND NOT BECAUSE OF THE CAMERA GEOMETRY.
+        #
+        # THIS WAVE'S FIRST RUN put him in frame for 11 of 33 frames, worst 132.13 deg off axis --
+        # behind the camera -- against a shot whose aim was derived from a MEASURED path. The
+        # camera did not move between the two nights. HE did. Two nights, two routes:
+        #
+        #   night of 05.10 03:27 (baseline)  (700,700) -> (315,974)  -> back toward (563,1075)
+        #   night of 05.10 00:59 (this wave)  (700,700) -> (1283,247) -> back toward (1058,812)
+        #
+        # The two extremes are 1925 cm apart, and from the 5.5 m standoff that framed the first
+        # attempt their bearings differ by 105.6 deg. No 75-deg-wide frame contains both. So
+        # aiming a close camera at one night's route frames that night and misses the next one --
+        # and an offline certification that only knows the path it was handed will happily certify
+        # that, which is precisely what it did.
+        #
+        # So CS_03_Dawn's shot is NOT a track. It is a FIXED FRAME ON THE CENTRE OF THE ROUTE
+        # ENVELOPE, and `subject_path` below is therefore NOT a predicted position: it is the
+        # envelope centre, and `subject_envelope` carries the observed positions it must contain.
+        # The standoff is 12.2 m for the same reason -- angular separation between two points falls
+        # as separation/distance, so standing back is the only lever that contains two routes
+        # without a C++ look-at (the brief forbids view-target code; the engine already drives the
+        # cut at MovieSceneCameraCutGameHandler.cpp:408 and restores at :124).
+        #
+        # The honest limit: this contains every route OBSERVED SO FAR, and a third route is still
+        # possible. The claim is not "he is always in frame"; it is "every route measured on two
+        # nights is in frame, with N degrees of margin", and the margin is printed so the claim's
+        # strength is visible rather than asserted.
+        subject_path=[
+            # ⛔ THE ONE FACT STABLE ACROSS ALL THREE NIGHTS, and therefore the only thing this shot
+            # is honestly aimed at: he is at (700,700,348.2) and STAYS there for the first ~3.6 s.
+            #   05.10 03:27  (700,700) held, then SW to (315,974)
+            #   05.10 00:59  (700,700) held, then SE to (1283,247)
+            #   05.10 06:41  (700,700) held, then NW to (140,1191)
+            # Three different routes out of the same doorway. So `subject_path` is the HOLD, not
+            # the walk, and the frame is built to deliver "he is standing there" at the top of the
+            # cut -- which is the beat ACT III exists for ("dawn, he lets go").
+            (0.00, 700.0, 700.0, 348.2),
+            (3.60, 700.0, 700.0, 348.2),   # the hold, as measured
+            (11.00, 700.0, 700.0, 348.2),  # HELD, not extrapolated: see _path_at's docstring.
+                                            # When he walks, he walks out of this shot, and that is
+                                            # the honest ending for a fixed camera.
+        ],
+        subject_envelope=[
+            # Every position seen on any of the three nights. Reported as a coverage figure, not
+            # required to pass: see the OBSERVED ENVELOPE line in the certification output.
+            (700.0, 700.0, 348.2),    # the stable opening hold, all three nights
+            (315.0, 974.0, 348.2),    # baseline night's far extreme
+            (1283.0, 247.0, 348.2),  # second night's far extreme
+            (140.0, 1191.0, 348.2),  # third night's far extreme
+            (563.0, 1075.0, 348.2),
+            (1058.0, 812.0, 348.2),
+        ],
+        # ⛔ CAMERA HEIGHT IS EYE HEIGHT, AND GETTING IT WRONG IS VISIBLE. The floor here is at
+        # z=252, so a standing eye is at 252+165 = 417 -- not 340. A first attempt used 340,
+        # which is 88 cm off the floor, i.e. KNEE height, and the scout render showed why: the
+        # frame was half ceiling. Park and Factory were right by accident (their floors are near
+        # z=0 and the keys sit at 172-180); Home's floor is 252 up, so the same numbers became
+        # knee height there. Derived from the measured feet, not copied.
+        #
+        # ⛔ AND THE POSITION IS INSIDE THE FLAT, VERIFIED BY RENDER. scout__PROBE_behind_player.png
+        # at (700,150,415) shows the room: floor with its grid, the back wall, furniture volumes,
+        # a light. That matters because the alternative was measured and rejected:
+        #   (700,-600,415)  12.2 m back, certifies 51/51 frames in frustum, and renders a
+        #                   FEATURELESS WALL with no antagonist in it
+        #                   (after_w5/L_HomeDawn_CS_03_Dawn_cut_020.png).
+        # A shot that is arithmetically perfect and visually empty is worse than a shot that frames
+        # him for the part of the cut where his position is predictable. This is the whole content
+        # of AGENTS.md 4.1 in one camera key.
         camera=[
-            (0,   1000,  -300, 160, 0.0,  2.0,  95.0),  # the courtyard well, looking east
-            (110,  900,  -250, 165, 0.0,  3.0,  80.0),  # the light comes up over the roof line
-            (220,  820,  -180, 170, 0.0,  4.0,  60.0),  # slow tilt, the sky is doing the work
-            (329,  820,  -180, 170, 0.0,  4.0,  60.0),  # hold on the light
+            (0,   700, 150, 415,  # 5.5 m, eye height, inside the flat, 250 cm behind the player
+             "inside the flat at eye height, aimed at the one spot he reliably occupies"),
+            (110, 700, 120, 414,  # 5.8 m -- a 30 cm drift, not a push
+             "5.8 m: he does not get closer, so neither does the lens"),
+            (220, 700,  90, 413,  # 6.1 m
+             "6.1 m, easing back so the room stays in the frame"),
+            (329, 700,  90, 413,  # hold
+             "hold on him; the light is doing the work, not the frame"),
         ],
         beats=[
             (0,   ACTION_SET_FLAG, {"Flag": FLAG_INPUT_LOCKED}, "lock"),
@@ -368,6 +534,213 @@ C = {
 }
 
 CUTSCENES = [C["CS_01_Gate"], C["CS_02_Factory"], C["CS_03_Dawn"]]
+
+# ============================================================================================
+# AIM DERIVATION AND OFFLINE FRAMING CERTIFICATION
+# ============================================================================================
+#
+# `camera` above is (frame, x, y, z, note).  It becomes (frame, x, y, z, roll, pitch, yaw) here,
+# by aiming each frame at where the antagonist actually is at that frame.  Downstream -- the
+# transform track, the hold check, the frame-range check -- keeps seeing the 7-tuple it always
+# saw, so nothing else in this file changes.
+
+# The camera asset's horizontal half-FOV. MEASURED, not assumed: every receipt in
+# Research/evidence/cutscene_camcut_pie/ records cine_fov=37.5 on all three cutscenes. Unreal's
+# UCameraComponent::FieldOfView is a HORIZONTAL HALF-ANGLE, so 37.5 is compared directly against
+# the off-axis angle and the frame is 75 degrees wide. compose_framing() prints the vertical
+# coverage too, because "inside a 75-degree cone" says nothing about how many pixels he is.
+SHOT_HALF_FOV_H = 37.5
+SHOT_ASPECT = 16.0 / 9.0
+
+# Problems found while deriving the aim, drained and reported by the 0f checker.  Not raised:
+# this file's report plumbing is defined after the spec block, so a module-level build would run
+# before `fail` exists, and parking the error keeps it from being swallowed.
+AIM_ERRORS = []
+
+
+def _look_at(eye, target):
+    """(pitch_deg, yaw_deg) that points a UE camera at `target` from `eye`.
+
+    UE convention: a rotator's forward is (cos(pitch)cos(yaw), cos(pitch)sin(yaw), sin(pitch)), so
+    yaw 0 looks down +X and +90 down +Y, and a POSITIVE pitch looks UP. That sign convention is
+    the one thing that silently turns a 90-degree miss into a 90-degree hit, so it is stated here
+    and checked against the measured receipts below rather than trusted.
+
+    Built from the atan2/asin pair instead of a matrix so there is no roll term to get wrong: the
+    shots are level-horizon, and a camera that needs roll is a different tool.
+    """
+    dx = target[0] - eye[0]
+    dy = target[1] - eye[1]
+    dz = target[2] - eye[2]
+    horiz = (dx * dx + dy * dy) ** 0.5
+    if horiz < 1e-6 and abs(dz) < 1e-6:
+        return None
+    yaw = math.degrees(math.atan2(dy, dx))
+    pitch = math.degrees(math.atan2(dz, horiz))
+    return (pitch, yaw)
+
+
+def _lerp3(a, b, u):
+    return (a[0] + (b[0] - a[0]) * u,
+            a[1] + (b[1] - a[1]) * u,
+            a[2] + (b[2] - a[2]) * u)
+
+
+def _path_at(path, t):
+    """The subject's position at sequence time `t`, linearly interpolated and HELD at both ends.
+
+    Held, not extrapolated: a linear extrapolation past the last authored sample silently invents
+    a position the AI was never at, and a certification that passes on an invented position is
+    worse than one that fails on a real one.
+    """
+    if t <= path[0][0]:
+        return tuple(path[0][1:])
+    if t >= path[-1][0]:
+        return tuple(path[-1][1:])
+    for i in range(len(path) - 1):
+        t0, t1 = path[i][0], path[i + 1][0]
+        if t0 <= t <= t1:
+            span = (t1 - t0) or 1e-9
+            return _lerp3(path[i][1:], path[i + 1][1:], (t - t0) / span)
+    return tuple(path[-1][1:])
+
+
+def _rot_forward(pitch, yaw):
+    p = math.radians(pitch)
+    y = math.radians(yaw)
+    return (math.cos(p) * math.cos(y), math.cos(p) * math.sin(y), math.sin(p))
+
+
+def build_camera(cs):
+    """Turn (frame, x, y, z, note) into the 7-tuple the transform track consumes."""
+    path = cs["subject_path"]
+    out = []
+    for row in cs["camera"]:
+        frame, x, y, z = row[0], row[1], row[2], row[3]
+        note = row[4] if len(row) > 4 else ""
+        aim = _path_at(path, frame / DISPLAY_RATE)
+        got = _look_at((x, y, z), aim)
+        if got is None:
+            # Deferred to the 0f checker rather than raised here: this file defines its report
+            # plumbing AFTER the spec block, and a module-level build would run before `fail`
+            # exists.  A silent fallback is not an option, so the error is parked and printed.
+            AIM_ERRORS.append("%s frame %d: camera and subject are at the same point, so there "
+                              "is no aim to derive. Move the camera." % (cs["title"], frame))
+            got = (0.0, 0.0)
+        pitch, yaw = got
+        out.append((frame, float(x), float(y), float(z), 0.0, round(pitch, 4), round(yaw, 4)))
+    cs["camera"] = out
+    return out
+
+
+def _eval_camera(cam7, frame):
+    """The transform the Sequencer will actually hold at `frame`.
+
+    Linear on location and on the three euler angles.  A 3D-transform section was given keys on
+    ROLL/PITCH/YAW channels, so interpolating those channels linearly is the same arithmetic the
+    section does to its own channel data; whether it afterwards composes the eulers into a
+    quaternion or slerps between the two key QUATERNIONS is NOT verifiable from this machine --
+    the engine source tree is absent (see the FallbackAgentRadius note in AGENTS.md 2.4 for the
+    same limitation) -- so the bound is stated instead of the mechanism claimed.  The measured
+    spans are yaw 2.7/18.7/30.8 deg against a 37.5 deg half-FOV with pitch inside 3.1 deg, and
+    for a rotation that is dominated by a single yaw axis the two interpolation rules differ by
+    far less than the 0.1 deg that could matter here.  compose_framing() prints the realised
+    worst-case off-axis so the remaining margin is visible rather than argued.
+    """
+    if frame <= cam7[0][0]:
+        k = cam7[0]
+        return (k[1], k[2], k[3]), (k[5], k[6])
+    if frame >= cam7[-1][0]:
+        k = cam7[-1]
+        return (k[1], k[2], k[3]), (k[5], k[6])
+    for i in range(len(cam7) - 1):
+        a, b = cam7[i], cam7[i + 1]
+        if a[0] <= frame <= b[0]:
+            u = ((frame - a[0]) / ((b[0] - a[0]) or 1)) if b[0] != a[0] else 0.0
+            loc = _lerp3((a[1], a[2], a[3]), (b[1], b[2], b[3]), u)
+            return loc, (a[5] + (b[5] - a[5]) * u, a[6] + (b[6] - a[6]) * u)
+    k = cam7[-1]
+    return (k[1], k[2], k[3]), (k[5], k[6])
+
+
+def compose_framing(cs):
+    """Certify the antagonist is inside the frustum for EVERY frame of the cut, and report how
+    big he is.
+
+    Returns a dict with TWO counts, because they answer two different questions and conflating
+    them is how a shot gets certified for something it does not do:
+
+      path      -- every frame x every sample of the AUTHORED subject path. This is the claim the
+                   asset makes, so a miss here is a FAIL and the run refuses to save.
+      envelope  -- every frame x every position the antagonist has ACTUALLY been observed at on
+                   any night, including the path samples. He is an AI and his route is not
+                   reproducible, so this is the robustness question. A miss here is a NOTE with
+                   the margin printed, because on CS_03_Dawn satisfying it requires standing
+                   outside the flat -- see that cutscene's comment -- and a shot of the outside
+                   of a wall is worse than a shot that frames him for the part of the cut where
+                   his position is predictable.
+
+    Every FRAME, not every key: the old keys were 4 and the old framing was wrong across all 27,
+    29 and 32 sampled frames -- a defect at the keys is a defect everywhere, and checking only
+    the keys would have passed the old data if the aim had merely been wrong BETWEEN them.
+    """
+    path, cam7 = cs["subject_path"], cs["camera"]
+    env_pts = []
+    seen = set()
+    for p in (cs.get("subject_envelope") or []):
+        k = (round(p[0]), round(p[1]), round(p[2]))
+        if k not in seen:
+            seen.add(k)
+            env_pts.append(tuple(p))
+    path_pts = []
+    seen = set()
+    for row in path:
+        k = (round(row[1]), round(row[2]), round(row[3]))
+        if k not in seen:
+            seen.add(k)
+            path_pts.append(tuple(row[1:]))
+
+    total = int(cs["end_frame"])
+
+    def sweep(pts):
+        worst = (0.0, 0, None)
+        ok = 0
+        tested = 0
+        dists = []
+        for frame in range(total + 1):
+            loc, (pitch, yaw) = _eval_camera(cam7, frame)
+            for subj in pts:
+                d = (subj[0] - loc[0], subj[1] - loc[1], subj[2] - loc[2])
+                dist = math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2])
+                tested += 1
+                if frame == 0:
+                    dists.append(dist)
+                fwd = _rot_forward(pitch, yaw)
+                unit = (d[0] / dist, d[1] / dist, d[2] / dist)
+                c = max(-1.0, min(1.0, fwd[0] * unit[0] + fwd[1] * unit[1] + fwd[2] * unit[2]))
+                off = math.degrees(math.acos(c))
+                if off > worst[0]:
+                    worst = (off, frame, subj)
+                if off < SHOT_HALF_FOV_H:
+                    ok += 1
+        return {"worst_off": worst[0], "worst_frame": worst[1], "worst_at": worst[2],
+                "in_frame": ok, "tested": tested, "n_pts": len(pts),
+                "dmin": min(dists) if dists else 0.0, "dmax": max(dists) if dists else 0.0}
+
+    return {"path": sweep(path_pts), "envelope": sweep(env_pts) if env_pts else None,
+            "frames": total + 1}
+
+
+# Derived ONCE, here, at module scope -- not inside a stage of main().  Two consumers of
+# cs["camera"] sit at very different depths: key_camera_transform (which writes the asset) and
+# preflight()'s report at :1203, which formats the whole tuple with %-format specifiers and
+# therefore raises `TypeError: must be real number, not str` if it is still handed a 5-tuple with
+# the prose note in the last slot.  Building inside the 0f self-check stage ran far too late for
+# preflight, which main() calls first (main:2922) -- the authoring run died in preflight and wrote
+# nothing.  Derived at import time, every consumer sees the 7-tuple it was written against.
+for _cs in CUTSCENES:
+    build_camera(_cs)
+
 
 # ============================================================================================
 # REPORT PLUMBING  (same shape as ingest_level_materials.py)
@@ -937,6 +1310,96 @@ def preflight():
     say("-" * 78)
     say("[0f] STRUCTURAL SELF-CHECKS  --  the things that would only fail at runtime")
     say("-" * 78)
+
+    # The aim was derived at module scope (see the build_camera call next to compose_framing), so
+    # cs["camera"] is already the 7-tuple by the time anything here reads it.
+    say("")
+    say("  deriving camera aim from the measured subject path (no hand-guessed angles):")
+    for cs in CUTSCENES:
+        for frame, x, y, z, roll, pitch, yaw in cs["camera"]:
+            subj = _path_at(cs["subject_path"], frame / DISPLAY_RATE)
+            say("     %-14s f%-4d cam(%7.0f,%7.0f,%5.0f)  ->  subject(%7.0f,%7.0f,%5.0f)"
+                "  dist %5.2f m   rot(roll %.1f, pitch %+.2f, yaw %+.2f)"
+                % (cs["title"], frame, x, y, z, subj[0], subj[1], subj[2],
+                   math.sqrt((subj[0] - x) ** 2 + (subj[1] - y) ** 2 + (subj[2] - z) ** 2) / 100.0,
+                   roll, pitch, yaw))
+    for msg in AIM_ERRORS:
+        fail(msg)
+    AIM_ERRORS[:] = []
+
+    say("")
+    say("  FRAMING CERTIFICATION -- is the antagonist inside the frustum on EVERY frame,")
+    say("     at EVERY position he has ever actually been observed at?")
+    say("     (this is the check the old hand-guessed angles could not express: 0/27, 0/29 and")
+    say("      15/32-into-a-wall were all discovered in PIE, three runs and two editors later)")
+    for cs in CUTSCENES:
+        R = compose_framing(cs)
+        P, E = R["path"], R["envelope"]
+        yaws = [k[6] for k in cs["camera"]]
+        pitches = [k[5] for k in cs["camera"]]
+        vfov = 2.0 * math.degrees(math.atan(math.tan(math.radians(SHOT_HALF_FOV_H)) / SHOT_ASPECT))
+        say("     %-14s AUTHORED PATH  in-frame %4d / %4d  (%d distinct positions)"
+            "   worst off-axis %6.2f deg at f%d   margin %5.2f deg"
+            % (cs["title"], P["in_frame"], P["tested"], P["n_pts"], P["worst_off"],
+               P["worst_frame"], SHOT_HALF_FOV_H - P["worst_off"]))
+        if P["worst_at"]:
+            say("     %-14s   worst case at (%d,%d,%d)   range %.2f .. %.2f m"
+                % ("", P["worst_at"][0], P["worst_at"][1], P["worst_at"][2],
+                   P["dmin"] / 100.0, P["dmax"] / 100.0))
+        if E:
+            verdict = "all observed routes" if E["in_frame"] == E["tested"] else "PARTIAL"
+            say("     %-14s OBSERVED ENVELOPE in-frame %4d / %4d  (%d positions ever seen)"
+                "   worst %6.2f deg   -> %s"
+                % ("", E["in_frame"], E["tested"], E["n_pts"], E["worst_off"], verdict))
+            if E["in_frame"] < E["tested"]:
+                note("%s: the frame does NOT contain every route the antagonist has been observed "
+                     "to take -- worst %.1f deg off axis at (%s). He is an AI and his wander route "
+                     "is not reproducible across nights, so no FIXED key can promise this; the "
+                     "authored path still passes and is what the shot is aimed at. Containing the "
+                     "whole envelope needs a standoff of roughly 1255 cm, and on CS_03_Dawn that "
+                     "standoff is OUTSIDE the flat -- established by RENDER, not by arithmetic: at "
+                     "(700,-600,415) the shot certifies 51/51 in frustum and the PNG "
+                     "after_w5/L_HomeDawn_CS_03_Dawn_cut_020.png shows a featureless wall with no "
+                     "antagonist in it. A frame that is in-frustum and behind a wall is not a shot."
+                     % (cs["title"], E["worst_off"],
+                        ",".join(str(int(v)) for v in E["worst_at"]) if E["worst_at"] else "?"))
+        dmin, dmax = P["dmin"], P["dmax"]
+        say("     %-14s range %5.2f .. %5.2f m   yaw %.2f..%.2f (spread %.2f)  "
+            "pitch %+.2f..%+.2f   vertical half-FOV %.1f deg"
+            % ("", dmin / 100.0, dmax / 100.0, min(yaws), max(yaws),
+               max(yaws) - min(yaws), min(pitches), max(pitches), vfov))
+        # A 2 m figure's share of frame height. "Inside a 75-degree cone" says nothing about
+        # whether a human can see him, and 68 m was the factory's real problem as much as its aim.
+        # ⛔ UNITS: `span` is in METRES (dist_m x tan), so the figure is 2.0 in the same unit. A
+        # first version wrote 200.0 here -- the figure's height in CENTIMETRES, the unit the camera
+        # keys are authored in -- against a span in metres, and printed "a 2 m figure is 1794% of
+        # frame height". A number that is impossible is a typo, not a finding: 200/11.16 IS 1792%.
+        for dist_m, label in ((dmin / 100.0, "closest"), (dmax / 100.0, "furthest")):
+            span = 2.0 * dist_m * math.tan(math.radians(vfov / 2.0))
+            pct = 2.0 / span * 100.0
+            say("     %-14s   %-8s %5.2f m -> frame is %5.2f m tall, a 2 m figure is %4.1f%% of it"
+                % ("", label, dist_m, span, pct))
+            if pct > 100.0:
+                fail("%s: at %s range (%0.2f m) a 2 m figure would be %.0f%% of frame height, which "
+                     "means the camera is INSIDE the subject. The distance arithmetic is wrong."
+                     % (cs["title"], label, dist_m, pct))
+        if P["in_frame"] < P["tested"]:
+            fail("%s: the antagonist is inside the frustum on only %d of %d frame x position tests "
+                 "against the AUTHORED path, and is %0.1f deg off axis at frame %d. The aim is "
+                 "DERIVED, so this means the camera PATH crosses him or passes through geometry. "
+                 "Move the camera; do not adjust an angle."
+                 % (cs["title"], P["in_frame"], P["tested"], P["worst_off"], P["worst_frame"]))
+        if max(yaws) - min(yaws) > 1.0:
+            note("%s: yaw pans %.1f deg across the cut. That is now INTENTIONAL and derived -- "
+                 "it is what 'pans with him' means when the subject walks -- but it does mean "
+                 "the offline check interpolates the rotation channels rather than slerping "
+                 "between key quaternions. See _eval_camera for the bound."
+                 % (cs["title"], max(yaws) - min(yaws)))
+        if max(pitches) - min(pitches) > 2.0:
+            note("%s: pitch moves %.2f deg across the cut; same slerp-vs-lerp caveat"
+                 % (cs["title"], max(pitches) - min(pitches)))
+
+    say("")
     for cs in CUTSCENES:
         name = cs["title"]
         beats, cams = cs["beats"], cs["camera"]

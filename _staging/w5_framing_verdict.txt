@@ -1,0 +1,70 @@
+
+==============================================================================
+L_FactoryNight  /  CS_02_Factory   (THIS WAVE's receipts)
+==============================================================================
+  CAMERA_CUT_TOOK_VIEW_TARGET : True
+  samples 71  cine 27  pawn 44  errors 1
+  map asserted 3 ways        : True
+  cut FINISHED               : 11.96 .. 24.22  (12.26s)
+
+  distance camera->antagonist : min 1063 cm  max 2976 cm  (10.6 .. 29.8 m)
+  INSIDE THE HORIZONTAL FOV   : 27 of 27 cine frames
+
+  the five WORST frames (off-axis, descending) -- if the worst one is inside the
+  half-FOV then every frame is, and the shot is composed for the whole cut:
+     t= 24.22  off-axis   6.48 deg (half-FOV 37.5)  dist  10.6 m  cam(  -3840,   4149,  172)  threat(  -4876,   4379,  103)
+     t= 23.76  off-axis   4.29 deg (half-FOV 37.5)  dist  11.1 m  cam(  -3840,   4149,  172)  threat(  -4909,   4438,  103)
+     t= 23.28  off-axis   3.11 deg (half-FOV 37.5)  dist  11.6 m  cam(  -3840,   4149,  172)  threat(  -4942,   4497,  103)
+     t= 21.51  off-axis   2.93 deg (half-FOV 37.5)  dist  13.7 m  cam(  -3840,   4149,  172)  threat(  -5076,   4734,  103)
+     t= 21.97  off-axis   2.86 deg (half-FOV 37.5)  dist  13.1 m  cam(  -3840,   4149,  172)  threat(  -5043,   4675,  103)
+
+  ==> COMPOSED : 27/27 frames, worst off-axis 6.48 deg against a 37.5 deg half-FOV
+
+==============================================================================
+L_HomeDawn  /  CS_03_Dawn   (THIS WAVE's receipts)
+==============================================================================
+  CAMERA_CUT_TOOK_VIEW_TARGET : True
+  samples 62  cine 32  pawn 30  errors 1
+  map asserted 3 ways        : True
+  cut FINISHED               : 15.67 .. 29.7  (14.03s)
+
+  distance camera->antagonist : min 554 cm  max 1202 cm  (5.5 .. 12.0 m)
+  INSIDE THE HORIZONTAL FOV   : 32 of 32 cine frames
+
+  the five WORST frames (off-axis, descending) -- if the worst one is inside the
+  half-FOV then every frame is, and the shot is composed for the whole cut:
+     t= 29.70  off-axis  35.14 deg (half-FOV 37.5)  dist  11.4 m  cam(    700,     90,  413)  threat(     42,   1024,  348)
+     t= 29.21  off-axis  31.81 deg (half-FOV 37.5)  dist  11.5 m  cam(    700,     90,  413)  threat(     93,   1069,  348)
+     t= 28.74  off-axis  28.53 deg (half-FOV 37.5)  dist  11.7 m  cam(    700,     90,  413)  threat(    145,   1114,  348)
+     t= 28.21  off-axis  25.35 deg (half-FOV 37.5)  dist  11.8 m  cam(    700,     90,  413)  threat(    196,   1158,  348)
+     t= 27.70  off-axis  22.41 deg (half-FOV 37.5)  dist  12.0 m  cam(    700,     90,  413)  threat(    245,   1201,  348)
+
+  ==> COMPOSED : 32/32 frames, worst off-axis 35.14 deg against a 37.5 deg half-FOV
+
+==============================================================================
+L_ParkNight  /  CS_01_Gate   (THIS WAVE's receipts)
+==============================================================================
+  CAMERA_CUT_TOOK_VIEW_TARGET : True
+  samples 62  cine 26  pawn 36  errors 1
+  map asserted 3 ways        : True
+  cut FINISHED               : 11.66 .. 24.04  (12.38s)
+
+  distance camera->antagonist : min 1197 cm  max 1697 cm  (12.0 .. 17.0 m)
+  INSIDE THE HORIZONTAL FOV   : 26 of 26 cine frames
+
+  the five WORST frames (off-axis, descending) -- if the worst one is inside the
+  half-FOV then every frame is, and the shot is composed for the whole cut:
+     t= 24.04  off-axis   2.93 deg (half-FOV 37.5)  dist  12.0 m  cam(  -1522,   1128,  172)  threat(  -2500,   1816,  113)
+     t= 23.53  off-axis   2.74 deg (half-FOV 37.5)  dist  12.0 m  cam(  -1522,   1128,  172)  threat(  -2500,   1816,  113)
+     t= 23.04  off-axis   2.32 deg (half-FOV 37.5)  dist  12.0 m  cam(  -1522,   1128,  172)  threat(  -2500,   1816,  113)
+     t= 22.47  off-axis   1.93 deg (half-FOV 37.5)  dist  12.0 m  cam(  -1522,   1128,  172)  threat(  -2500,   1816,  113)
+     t= 21.91  off-axis   1.42 deg (half-FOV 37.5)  dist  12.0 m  cam(  -1522,   1128,  172)  threat(  -2500,   1816,  113)
+
+  ==> COMPOSED : 26/26 frames, worst off-axis 2.93 deg against a 37.5 deg half-FOV
+
+==============================================================================
+SUMMARY, THIS WAVE
+==============================================================================
+  L_FactoryNight   27/27 in frame   worst   6.48 deg   COMPOSED
+  L_HomeDawn       32/32 in frame   worst  35.14 deg   COMPOSED
+  L_ParkNight      26/26 in frame   worst   2.93 deg   COMPOSED
