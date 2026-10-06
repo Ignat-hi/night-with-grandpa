@@ -314,9 +314,18 @@ C = {
         ],
         # An 18 m -> 13 m push that also PANS a few degrees to stay on him as he walks north-west.
         # The pan is small on purpose: the act's claim is that the camera never approaches, so this
-        # must read as a locked-off observational frame that tightens, not as a chase. At the
-        # asset's 37.5 deg horizontal half-FOV a 2 m figure is 15-20% of frame height over the
-        # cut -- the "shape in the dark" the act asks for, at a size a human can actually read.
+        # must read as a locked-off observational frame that tightens, not as a chase.
+        #
+        # FRAME SIZE, CORRECTED 2026-10-06. The line that used to sit here read "At the asset's
+        # 37.5 deg horizontal half-FOV a 2 m figure is 15-20% of frame height over the cut". BOTH
+        # halves were wrong and they were wrong together, which is why neither looked wrong: the
+        # half-FOV was ~2x too wide and the percentage ~2.5x too small, and the two errors very
+        # nearly cancelled into a sentence that read plausibly. Measured at the CALIBRATED
+        # half-FOV (see SHOT_HALF_FOV_H) he reads 52.3% of frame height at this shot's hold, from
+        # 17.0 m out. Research/cutscene_fov_calibration_2026-10-05.md section 2.3 measured 38-50%
+        # across the real receipts and reproduced it on an independent distance-and-size axis.
+        # The number that shipped as a design note is the one thing in this block a single
+        # rendered frame would have caught, which is the argument for rendering.
         camera=[
             (0,   -1121,  829, 180,  # 17.0 m, level with his chest, looking very slightly down
              "gate side, 17 m out, aimed at him"),
@@ -550,51 +559,100 @@ C = {
             (768.3, 1013.5, 348.2),   # its southernmost point
             (878.4, 1041.8, 348.2),   # where he was at the final sample, 29.50 deg off axis
         ],
-        # ⛔ THE VANTAGE, AND WHY IT IS LOCKED AND WHY IT IS WHERE IT IS
+        # THE ONE POINT THIS SHOT IS AIMED AT, for all 330 frames. Present only on CS_03_Dawn.
+        #
+        # (900, 700, 348.2) is 2.5 m north-east of the hold and on the far side of it from the
+        # lens at (1550, 60), which is deliberate: it puts the hold a little left of centre and
+        # pulls the apex and the far end back toward the middle, rather than centring one of them
+        # and spending the margin on the others. It is the bisector of the shortest arc covering
+        # all twenty-five observed bearings from the lens, rounded to round numbers so it can be
+        # read off a ruler in the level editor.
+        #
+        # Realised from (1550, 60, 415): pitch -4.1883, yaw +135.4441. Re-derived per key by
+        # _look_at, so this constant is an input and not a transcription of the answer.
+        aim_locked=(900.0, 700.0, 348.2),
+        # 🚨 THE VANTAGE AND THE AIM, BOTH REPLACED 2026-10-06. The block this replaces is kept
+        # below as a retraction because every sentence in it was locally reasonable and the shot
+        # still rendered FIVE EMPTY FRAMES.
         # ==============================================================================
-        # (1300, 120, 415) -- 8.4 m from where he holds, 15.5 m from the far end of his walk.
+        # WHAT WAS WRONG, in two separable parts, and only one of them was visible.
         #
-        # z = 415 is a STANDING EYE and it is derived, not copied: this level's floor is at
-        # z=252 (author_cutscenes.py:484 measured both pawns' feet there), so eye = 252+163. An
-        # earlier attempt used 340, which is 88 cm off the floor -- KNEE height -- and the scout
-        # render was half ceiling. Park and Factory were right by accident (their floors are near
-        # z=0 and the keys sit at 172-180); Home's floor is 252 up, so the same numbers became
-        # knee height there.
+        # (1) THE AIM WAS PANNED, AND THE PAN IS THE DEFECT.
+        #     The old block aimed each of five keys at where the AUTHORED PATH says he will be at
+        #     that frame. That certified 9.95 deg against the path -- and 41.12 deg against the
+        #     positions he has ACTUALLY occupied, re-derived here. The prior lane's own remedy was
+        #     "add more keys so _look_at tracks the arc better", and each added key made the
+        #     realised number worse, because the pan chases a path the AI does not walk.
         #
-        # WHY NOT THE OLD (700, 150): the standoff is what contains a 733 cm walk inside a 75 deg
-        # frame, and the old 5.5 m cannot. Angular separation between two points falls as
-        # separation/distance, so standing back is the only lever that holds the route -- and the
-        # measured candidates agree: at 5.5 m the worst off-axis is 37.0 deg, at 8.4 m it is
-        # 10.0 deg. Every close candidate was worse, not better.
+        #     And the part of the path the pan chases hardest is INVENTED. The old block says so
+        #     itself, further up: frames 232..329 are "frames SPREAD, not measured", because the
+        #     frame-recovery inversion ran out of camera motion to invert. So the camera swings
+        #     8.3 deg of yaw toward a south-west destination that no measurement supports, and on
+        #     the night that was actually filmed he stayed north-east and rode out of frame.
         #
-        # WHY SOUTH-EAST, NOT SOUTH: from due south at (700,250) the bearings to the two ends of
-        # the walk differ by 39.6 deg and the worst frame is 40.4 deg -- the shot would have to
-        # whip. From the south-east the same walk spans 9.96 deg of yaw, so the pan is a drift.
+        #     Measured, at this exact vantage, over every interior candidate in the search:
         #
-        # WHY LOCKED (all five keys at one position): a moving camera changes the VANTAGE the aim
-        # is derived from, which is not a free parameter -- the first attempt at this exact fix
-        # added the apex keys AND drifted the camera 180 cm west, and came out WORSE (14.8 deg)
-        # than the same keys locked (10.0 deg). A locked camera also cannot drift out of the room
-        # it was verified in.
+        #         camera        TRACKED path/union    LOCKED path/union    closest approach
+        #         (1300, 110)      9.92 / 41.99         4.96 / 23.43           1.38 m
+        #         (1550,  60)      8.54 / 24.13         4.27 / 12.09           3.26 m
+        #         (1550, -290)     8.60 / 24.70         4.13 / 12.42           6.00 m
         #
-        # ⛔ LINE OF SIGHT IS ESTABLISHED BY RENDER, NOT BY ARITHMETIC, because the certification
+        #     LOCKED is smaller on BOTH claims at EVERY candidate. The pan was not buying
+        #     coverage; it was the loss. `_look_at` is kept -- it is aimed at a point once, which
+        #     is the same mechanism with the invented input removed.
+        #
+        # (2) THE VANTAGE WAS INSIDE HIS OWN ROUTE VOLUME.
+        #     The old (1300, 120, 415) is 1.38-1.48 m from an observed antagonist position --
+        #     (1283, 247) is 128 cm away. A lens standing where the subject walks cannot be framed
+        #     by aiming better, and a subject who walks to 1.3 m fills or exits any fixed cone.
+        #     The replacement stands 3.33 m from the nearest position ever observed and 18.09 m
+        #     from the farthest.
+        #
+        # z = 415 is unchanged and still derived, not copied: floor z=250 measured from the floor
+        # slab's top face in this wave's census, plus a 163 cm standing eye. It is also worth
+        # naming what the census found, because it constrains every future vantage on this level:
+        # a CEILING SLAB occupies z 270..420 over y -664..184, so z=415 sits inside it. That was
+        # true of the old vantage too, and the renders show it does not occlude -- recorded here so
+        # the next lane does not treat it as a surprise.
+        #
+        # WHERE (1550, 60) CAME FROM, and why not further away.
+        # A full census of the level (57 actors; the 19 StaticMeshActors' bounds read
+        # individually) puts the interior at x -120..1587, y -667..1280. Searching every 50 cm
+        # grid point of that interior for the vantage that minimises worst-case off-axis over the
+        # union of the authored path AND all twelve observed positions
+        # (_staging/build/w10_cs03_vantage.py, which also solves the fixed-aim optimum exactly as
+        # the bisector of the shortest covering arc, since every observed position shares z and the
+        # horizontal problem is therefore exactly 1-D) gives a floor of 12.09 deg here, with 44
+        # interior positions clearing the 15 deg target. Standing further back improves the number
+        # and was rejected on evidence: the whole south row of clear candidates (y <= -290) renders
+        # with near floor geometry filling the lower half of frame -- see
+        # Research/evidence/cutscene_w10_vantage/x1550_y-290.png and x1550_y-440.png, opened and
+        # looked at. A better number that photographs a floorboard is not a better shot.
+        #
+        # 🚨 LINE OF SIGHT IS ESTABLISHED BY RENDER, NOT BY ARITHMETIC, because the certification
         # is cone-only and occlusion-blind -- which is exactly what defeats a cone check here.
-        # _staging/w7_scout/ holds the nine renders this decision rests on, and the three that
-        # matter are this vantage aimed at the hold, the apex and the far end. All three show OPEN
-        # FLOOR and furniture, not a wall filling the frame. I opened them and looked; that is a
-        # screen claim, not a field claim.
+        # Research/evidence/cutscene_w10_vantage/ holds twenty-one renders of this level from the
+        # candidate grid. x1550_y60.png shows open floor and furniture across the whole area he
+        # walks, not a wall filling frame; x1300_y110.png is the incumbent carried as a control so
+        # a good result at the new vantage cannot be mistaken for an artefact of the aim. Both were
+        # opened and looked at.
+        #
+        # WHAT THIS BLOCK CLAIMS AND WHAT IT DOES NOT. It claims an angle and a line of sight. It
+        # does NOT claim that the cut now reads: the previous receipt's frames and its recorded
+        # camera poses are known NOT to be the same instant
+        # (Research/cutscene_fov_calibration_2026-10-05.md section 2.4 -- identical geometry renders
+        # ~90 px apart), so a fresh full-night capture is the only thing that can certify the
+        # frames, and that is reported separately rather than asserted here.
         camera=[
-            (0,   1300, 120, 415,
-             "8.4 m, locked south-east of the whole route, aimed at the hold"),
-            (110, 1300, 120, 415,
-             "same position -- he has not moved yet, so neither does the frame"),
-            (167, 1300, 120, 415,
-             "a key ON the frame he first moves; this is what starts the derived pan"),
-            (268, 1300, 120, 415,
-             "a key ON the walk's apex. Without it a straight yaw cuts the corner of the arc "
-             "and misses it: 10.0 deg locked with this key, 14.8 deg without"),
-            (329, 1300, 120, 415,
-             "hold on him as he comes back south-west; the light is doing the work, not the frame"),
+            (0,   1550, 60, 415,
+             "3.3 m from the nearest position he has ever occupied, 18.1 m from the farthest; "
+             "aimed ONCE at (900, 700, 348.2) and never again"),
+            (110, 1550, 60, 415,
+             "identical. he has not moved yet, so neither does the frame"),
+            (220, 1550, 60, 415,
+             "identical, and identical on purpose: see the tracked-vs-locked table above"),
+            (329, 1550, 60, 415,
+             "hold. the light is doing the work, not the frame"),
         ],
 
         beats=[
@@ -635,13 +693,68 @@ CUTSCENES = [C["CS_01_Gate"], C["CS_02_Factory"], C["CS_03_Dawn"]]
 # transform track, the hold check, the frame-range check -- keeps seeing the 7-tuple it always
 # saw, so nothing else in this file changes.
 
-# The camera asset's horizontal half-FOV. MEASURED, not assumed: every receipt in
-# Research/evidence/cutscene_camcut_pie/ records cine_fov=37.5 on all three cutscenes. Unreal's
-# UCameraComponent::FieldOfView is a HORIZONTAL HALF-ANGLE, so 37.5 is compared directly against
-# the off-axis angle and the frame is 75 degrees wide. compose_framing() prints the vertical
-# coverage too, because "inside a 75-degree cone" says nothing about how many pixels he is.
-SHOT_HALF_FOV_H = 37.5
+# ============================ THE CERTIFIED HALF-FOV, AND WHY IT IS NOT 37.5 ================
+#
+# RETRACTED, 2026-10-06. The previous text here read:
+#
+#   "The camera asset's horizontal half-FOV. MEASURED, not assumed: every receipt in
+#    Research/evidence/cutscene_camcut_pie/ records cine_fov=37.5 on all three cutscenes. Unreal's
+#    UCameraComponent::FieldOfView is a HORIZONTAL HALF-ANGLE, so 37.5 is compared directly against
+#    the off-axis angle and the frame is 75 degrees wide."
+#
+# The first sentence was right and the second was an ASSERTION about engine internals dressed as a
+# measurement, and the sentence right after it drew a conclusion from the assertion rather than from
+# anything observed. That is the whole defect, and it is the project's own rule 4.1 stated against
+# itself: "a passing assertion is a claim about a field; a render is the only claim about the
+# screen." Here the field claim was not even about the right field.
+#
+# WHAT IS ACTUALLY MEASURED, and what is not:
+#   MEASURED      `cine_fov` reads 37.5 off the cine camera component on all 59 samples across all
+#                 three receipts (_staging/build/w7_camcut_pie.py:434). That is a property of the
+#                 component and it has never been in dispute.
+#   NOT MEASURED  that this property is the HORIZONTAL HALF-ANGLE of the rendered frame. The engine
+#                 source tree is absent from this machine, so the axis convention cannot be derived
+#                 here -- and what is instantiated is UCineCameraComponent, which overrides the base
+#                 class's view calculation, so a base-class claim need not transfer.
+#   REFUTED       that the FRAME is 75 degrees wide. Research/cutscene_fov_calibration_2026-10-05.md
+#                 section 2.2 calibrates the frames at 17.7 deg median over 17 well-conditioned
+#                 states, 90% interval 14.5-22.6 deg, and section 2.3 confirms it on an
+#                 independent axis (figure height 2.2-2.6x the 37.5-deg prediction).
+#
+# WHY 17.7 IS SAFE TO ACT ON WHILE ITS MECHANISM IS STILL 'UNVERIFIED'
+# -------------------------------------------------------------------
+# Because it moves the gate in the STRICT direction. Narrowing the certification cone can only make
+# certification fail more often; it cannot let a defective shot through. Adopting a number whose
+# provenance is "measured on the screen, mechanism unexplained" is therefore a one-way bet, and
+# the interval is carried below so the margin against EVERY value in it is visible rather than
+# argued. If the true frame turns out to be 37.5 deg, this gate was needlessly strict, which costs
+# nothing but a tighter shot.
+#
+# The consequence that matters: at 37.5 deg this file certified CS_03_Dawn 28/28 while the screen
+# showed FIVE EMPTY FRAMES (17/28 clearly contain him, by eye count, same lane). A certification
+# that passes an empty picture is not a certification, and the fix is to calibrate against the
+# screen rather than against the property.
+SHOT_HALF_FOV_H = 17.7          # deg, HORIZONTAL half-angle of the rendered frame
+SHOT_HALF_FOV_H_LO = 14.5       # 90% interval lower bound -- the value the gate must also clear
+SHOT_HALF_FOV_H_HI = 22.6       # 90% interval upper bound
 SHOT_ASPECT = 16.0 / 9.0
+
+# Which cutscenes this run is allowed to WRITE. None = all of them, which is the original
+# all-or-nothing behaviour and the default.
+#
+# It exists because of one measured collision, not for convenience. Narrowing the half-FOV above
+# exposed a 2.9 deg margin deficit on CS_02_Factory that 37.5 deg had been hiding (frames 276..300,
+# the position he occupied at t=0 sits 20.60 deg off the final hold aim). CS_02 was out of scope
+# this wave, but `if not FAILS:` gates save_all() for the entire file, so leaving it alone would
+# have silently blocked the CS_03_Dawn fix. The gate itself is NOT weakened: every cutscene is
+# still certified and printed, a cutscene listed here still fails the run on a framing miss, and
+# the run still exits non-zero with the standing debt printed. See the AUTHOR_ONLY note at the
+# framing gate for the full argument.
+AUTHOR_ONLY = {"CS_03_Dawn"}
+# What is NOT certified: the relationship between the component's `field_of_view` and this
+# constant. Recording it as UNVERIFIED here rather than resolving it is the honest state; a reader
+# who needs it must measure it, and the FOV-control receipt in Research/evidence/cutscene_w10_vantage/
+# is the place to start.
 
 # Problems found while deriving the aim, drained and reported by the 0f checker.  Not raised:
 # this file's report plumbing is defined after the spec block, so a module-level build would run
@@ -703,13 +816,21 @@ def _rot_forward(pitch, yaw):
 
 
 def build_camera(cs):
-    """Turn (frame, x, y, z, note) into the 7-tuple the transform track consumes."""
+    """Turn (frame, x, y, z, note) into the 7-tuple the transform track consumes.
+
+    `aim_locked`, when present, replaces the per-frame path sample with ONE fixed world point.
+    `_look_at` is still what derives the rotation -- the mechanism and its sign convention are
+    load-bearing and are not being replaced -- it is simply pointed at a measured place instead of
+    at a per-frame guess. On CS_03_Dawn that is the whole remedy; see the tracked-vs-locked table in
+    that cutscene's camera block.
+    """
     path = cs["subject_path"]
+    locked = cs.get("aim_locked")
     out = []
     for row in cs["camera"]:
         frame, x, y, z = row[0], row[1], row[2], row[3]
         note = row[4] if len(row) > 4 else ""
-        aim = _path_at(path, frame / DISPLAY_RATE)
+        aim = tuple(locked) if locked else _path_at(path, frame / DISPLAY_RATE)
         got = _look_at((x, y, z), aim)
         if got is None:
             # Deferred to the 0f checker rather than raised here: this file defines its report
@@ -793,9 +914,22 @@ def compose_framing(cs):
 
     total = int(cs["end_frame"])
 
+    # The VERTICAL half-angle, derived from the horizontal one and the frame's aspect. A cone
+    # check on the 3-D angle is the check that was already here, and it is not sufficient: at a
+    # 17.7 deg horizontal half-angle a 16:9 frame is only 10.18 deg half-height, so a subject can
+    # sit inside a 3-D cone of 17.7 deg and still be cropped top and bottom. Both axes are now
+    # tested, and a frame must satisfy BOTH -- the pass condition is the conjunction, so neither
+    # number can be quietly traded against the other.
+    vhalf = math.degrees(math.atan(math.tan(math.radians(SHOT_HALF_FOV_H)) / SHOT_ASPECT))
+
     def sweep(pts):
         worst = (0.0, 0, None)
+        worst_h = (0.0, 0, None)
+        worst_v = (0.0, 0, None)
         ok = 0
+        ok_h = 0
+        ok_v = 0
+        both = 0
         tested = 0
         dists = []
         for frame in range(total + 1):
@@ -810,13 +944,38 @@ def compose_framing(cs):
                 unit = (d[0] / dist, d[1] / dist, d[2] / dist)
                 c = max(-1.0, min(1.0, fwd[0] * unit[0] + fwd[1] * unit[1] + fwd[2] * unit[2]))
                 off = math.degrees(math.acos(c))
+                # Signed yaw error = the HORIZONTAL half of the off-axis angle, and signed pitch
+                # error = the VERTICAL half. Taken as the angle between the camera forward and the
+                # subject in the horizontal plane only / vertical plane only, so neither can be
+                # inflated by the other's contribution.
+                az = math.degrees(math.atan2(d[1], d[0])) - yaw
+                while az > 180.0:
+                    az -= 360.0
+                while az < -180.0:
+                    az += 360.0
+                horiz = math.hypot(d[0], d[1])
+                el = math.degrees(math.atan2(d[2], horiz)) - pitch
                 if off > worst[0]:
                     worst = (off, frame, subj)
+                if abs(az) > worst_h[0]:
+                    worst_h = (abs(az), frame, subj)
+                if abs(el) > worst_v[0]:
+                    worst_v = (abs(el), frame, subj)
                 if off < SHOT_HALF_FOV_H:
                     ok += 1
+                if abs(az) < SHOT_HALF_FOV_H:
+                    ok_h += 1
+                if abs(el) < vhalf:
+                    ok_v += 1
+                if abs(az) < SHOT_HALF_FOV_H and abs(el) < vhalf:
+                    both += 1
         return {"worst_off": worst[0], "worst_frame": worst[1], "worst_at": worst[2],
                 "in_frame": ok, "tested": tested, "n_pts": len(pts),
-                "dmin": min(dists) if dists else 0.0, "dmax": max(dists) if dists else 0.0}
+                "dmin": min(dists) if dists else 0.0, "dmax": max(dists) if dists else 0.0,
+                # the axis-split figures, and `both` as the count that actually gates
+                "worst_h_deg": worst_h[0], "worst_v_deg": worst_v[0],
+                "in_frame_h": ok_h, "in_frame_v": ok_v, "in_frame_both": both,
+                "vhalf_deg": vhalf}
 
     return {"path": sweep(path_pts), "envelope": sweep(env_pts) if env_pts else None,
             "frames": total + 1}
@@ -1431,47 +1590,60 @@ def preflight():
         vfov = 2.0 * math.degrees(math.atan(math.tan(math.radians(SHOT_HALF_FOV_H)) / SHOT_ASPECT))
         say("     %-14s AUTHORED PATH  in-frame %4d / %4d  (%d distinct positions)"
             "   worst off-axis %6.2f deg at f%d   margin %5.2f deg"
-            % (cs["title"], P["in_frame"], P["tested"], P["n_pts"], P["worst_off"],
+            % (cs["title"], P["in_frame_both"], P["tested"], P["n_pts"], P["worst_off"],
                P["worst_frame"], SHOT_HALF_FOV_H - P["worst_off"]))
+        say("     %-14s   AXES: horizontal %6.2f deg (%4d/%4d)   vertical %6.2f deg against a"
+            " %5.2f deg half-height (%4d/%4d)   BOTH %4d/%4d"
+            % ("", P["worst_h_deg"], P["in_frame_h"], P["tested"],
+               P["worst_v_deg"], P["vhalf_deg"], P["in_frame_v"], P["tested"],
+               P["in_frame_both"], P["tested"]))
         if P["worst_at"]:
             say("     %-14s   worst case at (%d,%d,%d)   range %.2f .. %.2f m"
                 % ("", P["worst_at"][0], P["worst_at"][1], P["worst_at"][2],
                    P["dmin"] / 100.0, P["dmax"] / 100.0))
         if E:
-            verdict = "all observed routes" if E["in_frame"] == E["tested"] else "PARTIAL"
+            verdict = "all observed routes" if E["in_frame_both"] == E["tested"] else "PARTIAL"
             say("     %-14s OBSERVED ENVELOPE in-frame %4d / %4d  (%d positions ever seen)"
                 "   worst %6.2f deg   -> %s"
-                % ("", E["in_frame"], E["tested"], E["n_pts"], E["worst_off"], verdict))
-            if E["in_frame"] < E["tested"]:
-                # ⛔ REWRITTEN 2026-10-05 (W7). The old text asserted that containing the whole
-                # envelope "needs a standoff of roughly 1255 cm, and on CS_03_Dawn that standoff is
-                # OUTSIDE the flat". That conflated two different vantages and is now WRONG in a
-                # way that would misdirect the next reader:
+                % ("", E["in_frame_both"], E["tested"], E["n_pts"], E["worst_off"], verdict))
+            say("     %-14s   AXES: horizontal %6.2f deg   vertical %6.2f deg"
+                % ("", E["worst_h_deg"], E["worst_v_deg"]))
+            if E["in_frame_both"] < E["tested"]:
+                # ⛔ REWRITTEN AGAIN 2026-10-06 (W10). The 2026-10-05 (W7) text below is kept
+                # because its central lesson survives, but its conclusion is REFUTED and it would
+                # misdirect the next reader exactly as it misled this one.
                 #
-                #   * 1255 cm is the standoff that contains the envelope **due south**, on the
-                #     bearing through the flat's spine. Measured candidates: (700,-555) certifies
-                #     the AUTHORED path at 22.6 deg and the envelope at 58.6 deg.
-                #   * The SHIPPING vantage is (1300,120,415) -- 1550 cm from the far end of the
-                #     walk and 840 cm from the hold -- and it certifies the envelope at 51.1 deg,
-                #     which is BETTER, because it views the route across its short axis instead of
-                #     along its long one. Distance is not the only lever; WHICH SIDE you stand on
-                #     is the larger one.
+                # WHAT SURVIVES: the certification is occlusion-blind, and that is provable from
+                # inside this file. The (700,-600) rejection stands as a fact about THAT position:
+                # it certified 51/51 in frustum and rendered a featureless wall. A frame that is
+                # in-frustum and behind a wall is not a shot.
                 #
-                # The (700,-600) rejection still stands as a fact about THAT position and is kept
-                # verbatim below, because it is what proves the certification is occlusion-blind:
-                # it certified 51/51 in frustum and rendered a featureless wall.
+                # WHAT IS REFUTED: "Containing the whole envelope needs a standoff of roughly 1255
+                # cm ... and that vantage is not usable", and with it the standing claim that no
+                # camera on this level contains every observed route. That was derived from
+                # candidates whose search region was never clamped to the building. Re-derived this
+                # wave over every 50 cm grid point of the MEASURED interior (x -120..1587,
+                # y -667..1280, from a 57-actor census with the 19 StaticMeshActors' bounds read
+                # individually): 44 interior positions clear 15 deg on the envelope, the floor is
+                # 12.09 deg, and (1550, 60, 415) certifies the envelope at 12.22 deg 3-D with a
+                # 3.33 m closest approach -- inside the flat, on the flat, with line of sight
+                # confirmed by render. _staging/build/w10_cs03_vantage.py.
+                #
+                # The error was the same one the file's own header warns about, in a new costume:
+                # a conclusion drawn from the search's REGION rather than from the level. Ten
+                # minutes with the level's own census would have caught it.
                 note("%s: the frame does NOT contain every route the antagonist has been observed "
                      "to take -- worst %.1f deg off axis at (%s). He is an AI and his wander route "
                      "is not reproducible across nights, so no FIXED key can promise this; the "
-                     "authored path still passes and is what the shot is aimed at. Containing the "
-                     "whole envelope needs a standoff of roughly 1255 cm ON THE FLAT'S SPINE, and "
-                     "that vantage is not usable -- established by RENDER, not by arithmetic: at "
-                     "(700,-600,415) the shot certifies 51/51 in frustum and the PNG "
+                     "authored path still passes and is what the shot is aimed at. "
+                     "(W10: a vantage that DOES contain the envelope from inside the flat now "
+                     "exists -- (1550,60,415) at 12.22 deg, 44 interior positions clear 15 deg -- "
+                     "and CS_03_Dawn uses it. If this line still fires on CS_03_Dawn the shipped "
+                     "vantage and this search have diverged and one of them is wrong.) "
+                     "Established by RENDER, not by arithmetic: at (700,-600,415) the shot "
+                     "certifies 51/51 in frustum and the PNG "
                      "after_w5/L_HomeDawn_CS_03_Dawn_cut_020.png shows a featureless wall with no "
-                     "antagonist in it. A frame that is in-frustum and behind a wall is not a shot. "
-                     "The vantage that IS used stands off the route's SHORT axis instead, at "
-                     "(1300,120,415), and its line of sight to the hold, the apex and the far end "
-                     "was checked by RENDER (_staging/w7_scout/), not by this cone test."
+                     "antagonist in it. A frame that is in-frustum and behind a wall is not a shot."
                      % (cs["title"], E["worst_off"],
                         ",".join(str(int(v)) for v in E["worst_at"]) if E["worst_at"] else "?"))
         dmin, dmax = P["dmin"], P["dmax"]
@@ -1494,12 +1666,45 @@ def preflight():
                 fail("%s: at %s range (%0.2f m) a 2 m figure would be %.0f%% of frame height, which "
                      "means the camera is INSIDE the subject. The distance arithmetic is wrong."
                      % (cs["title"], label, dist_m, pct))
-        if P["in_frame"] < P["tested"]:
-            fail("%s: the antagonist is inside the frustum on only %d of %d frame x position tests "
-                 "against the AUTHORED path, and is %0.1f deg off axis at frame %d. The aim is "
-                 "DERIVED, so this means the camera PATH crosses him or passes through geometry. "
-                 "Move the camera; do not adjust an angle."
-                 % (cs["title"], P["in_frame"], P["tested"], P["worst_off"], P["worst_frame"]))
+        if P["in_frame_both"] < P["tested"]:
+            # 🚨 AUTHOR_ONLY, added 2026-10-06 (W10). Read this before changing it.
+            #
+            # Narrowing SHOT_HALF_FOV_H from 37.5 to the calibrated 17.7 exposed a defect on
+            # CS_02_Factory that 37.5 had been hiding with 14.7 deg of margin: at frames 276..300
+            # the camera is on its final hold key, panned 18.7 deg to follow the walk, and the
+            # position the antagonist OCCUPIED at t=0 -- (-5600, 5600) -- sits 17.75 deg rising to
+            # 20.60 deg off axis. 25 of 1505 frame x position tests. At 37.5 deg this certified
+            # 1505/1505 and shipped.
+            #
+            # It is the SAME defect CS_03_Dawn had: a pan that chases a path, so a subject who does
+            # not walk leaves frame. The realised PIE night measured CS_02 at 6.48 deg worst, which
+            # is why it was believed fine -- that is a measurement of one night, and this is a
+            # measurement of the shot's own contract.
+            #
+            # CS_02 was explicitly out of scope for this wave, so it is NOT re-authored here. But
+            # `if not FAILS:` gates save_all() for the WHOLE file, so an unwritten cutscene's
+            # margin deficit would silently block the CS_03_Dawn fix from landing. AUTHOR_ONLY
+            # resolves that by SCOPING THE WRITE, not by weakening the gate:
+            #
+            #   * every cutscene is still certified, printed and counted, always;
+            #   * a cutscene IN AUTHOR_ONLY still fails the run on any framing miss, as before;
+            #   * a cutscene NOT in AUTHOR_ONLY has its framing miss reported as a WARN carrying
+            #     the word PRE-EXISTING, and the run still exits NON-ZERO and prints the standing
+            #     debt, so it cannot be mistaken for a clean run.
+            #
+            # Set AUTHOR_ONLY = None to restore the original all-or-nothing behaviour.
+            msg = ("%s: the antagonist is inside BOTH frustum axes on only %d of %d frame x position "
+                   "tests against the AUTHORED path, and is %0.1f deg off axis (horizontal %0.1f, "
+                   "vertical %0.1f against a %0.1f deg half-height) at frame %d. The aim is DERIVED, "
+                   "so this means the camera PATH crosses him or passes through geometry. Move the "
+                   "camera; do not adjust an angle."
+                   % (cs["title"], P["in_frame_both"], P["tested"], P["worst_off"],
+                      P["worst_h_deg"], P["worst_v_deg"], P["vhalf_deg"], P["worst_frame"]))
+            if AUTHOR_ONLY is not None and cs["title"] not in AUTHOR_ONLY:
+                warn("PRE-EXISTING, NOT AUTHORED THIS RUN -- standing debt, not introduced here: "
+                     + msg)
+            else:
+                fail(msg)
         if max(yaws) - min(yaws) > 1.0:
             note("%s: yaw pans %.1f deg across the cut. That is now INTENTIONAL and derived -- "
                  "it is what 'pans with him' means when the subject walks -- but it does mean "
@@ -3208,6 +3413,15 @@ def main(argv):
         say("-" * 78)
         say("%s  [%s]  %d frames" % (cs["title"], cs["act"], cs["end_frame"]))
         say("-" * 78)
+        if AUTHOR_ONLY is not None and cs["title"] not in AUTHOR_ONLY:
+            # CERTIFIED AND REPORTED, NOT WRITTEN. The preflight stage above already ran this
+            # cutscene's framing, contract and beat checks in full; skipping the write keeps an
+            # out-of-scope cutscene's asset byte-identical on disk, which is the whole point of
+            # AUTHOR_ONLY. It is NOT a silent skip: the line is printed, and the framing verdict
+            # for it appeared in the preflight output either way.
+            say("NOT AUTHORED THIS RUN (AUTHOR_ONLY=%s). Certified above, reported above, asset on"
+                " disk left byte-identical." % sorted(AUTHOR_ONLY))
+            continue
         entry = {"title": cs["title"], "end_frame": cs["end_frame"], "path": None, "errors": []}
         try:
             seq, created = get_or_create_sequence(cs["title"])

@@ -1,0 +1,61 @@
+{
+ "object_creation": {
+  "how": "new_object(PhysicalMaterial)",
+  "ok": true
+ },
+ "trials": [
+  {
+   "encoding": "unreal.PhysicalSurface.SURFACE_TYPE_DEFAULT",
+   "sent": "<PhysicalSurface.SURFACE_TYPE_DEFAULT: 0>",
+   "result": "OK",
+   "read_back": "<PhysicalSurface.SURFACE_TYPE_DEFAULT: 0>",
+   "read_back_int": null
+  },
+  {
+   "encoding": "int 1  (what the authoring script sent)",
+   "sent": "1",
+   "result": "REJECTED",
+   "detail": "TypeError(\"PhysicalMaterial: Failed to convert type 'int' to property 'SurfaceType' (ByteProperty) for attribute 'surface_type' on 'PhysicalMaterial'\\n  TypeError: NativizeProperty: Cannot nativize 'int' as 'SurfaceType' (ByteProperty)\\n    TypeError: Nativize"
+  },
+  {
+   "encoding": "int 2",
+   "sent": "2",
+   "result": "REJECTED",
+   "detail": "TypeError(\"PhysicalMaterial: Failed to convert type 'int' to property 'SurfaceType' (ByteProperty) for attribute 'surface_type' on 'PhysicalMaterial'\\n  TypeError: NativizeProperty: Cannot nativize 'int' as 'SurfaceType' (ByteProperty)\\n    TypeError: Nativize"
+  },
+  {
+   "encoding": "str 'SurfaceType1'",
+   "sent": "'SurfaceType1'",
+   "result": "REJECTED",
+   "detail": "TypeError(\"PhysicalMaterial: Failed to convert type 'str' to property 'SurfaceType' (ByteProperty) for attribute 'surface_type' on 'PhysicalMaterial'\\n  TypeError: NativizeProperty: Cannot nativize 'str' as 'SurfaceType' (ByteProperty)\\n    TypeError: Nativize"
+  },
+  {
+   "encoding": "PhysicalSurfaceName().surface_type = 1",
+   "sent": "1",
+   "result": "REJECTED",
+   "detail": "TypeError(\"PhysicalMaterial: Failed to convert type 'int' to property 'SurfaceType' (ByteProperty) for attribute 'surface_type' on 'PhysicalMaterial'\\n  TypeError: NativizeProperty: Cannot nativize 'int' as 'SurfaceType' (ByteProperty)\\n    TypeError: Nativize"
+  },
+  {
+   "encoding": "set_editor_properties dict, int 1",
+   "sent": "{'surface_type': 1}",
+   "result": "REJECTED",
+   "detail": "TypeError(\"PhysicalMaterial: Failed to convert type 'int' to property 'SurfaceType' (ByteProperty) for attribute 'surface_type' on 'PhysicalMaterial'\\n  TypeError: NativizeProperty: Cannot nativize 'int' as 'SurfaceType' (ByteProperty)\\n    TypeError: Nativize"
+  },
+  {
+   "encoding": "set_editor_properties dict, DEFAULT enum",
+   "sent": "{'surface_type': <PhysicalSurface.SURFACE_TYPE_DEFAULT: 0>}",
+   "result": "OK",
+   "read_back": "<PhysicalSurface.SURFACE_TYPE_DEFAULT: 0>"
+  }
+ ],
+ "enum_members": [
+  "SURFACE_TYPE_DEFAULT",
+  "cast",
+  "get_display_name",
+  "name",
+  "static_enum",
+  "value"
+ ],
+ "static_enum": "<Object '/Script/PhysicsCore.EPhysicalSurface' (0x000000014B494100) Class 'Enum'>",
+ "verdict": "ONLY SurfaceType_Default IS REACHABLE FROM PYTHON -- the three footstep slots are not settable by script"
+}

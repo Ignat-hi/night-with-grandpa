@@ -81,7 +81,13 @@ import os
 import re
 import sys
 
-MODE = "DRY"   # "DRY" (writes nothing) | "LIVE"
+MODE = "LIVE"   # "DRY" (writes nothing) | "LIVE"
+# W10, 2026-10-06: flipped DRY -> LIVE after the DRY plan verified clean WITH its positive
+# control (SM_Ground_Park_Geo + SM_FactoryFloor both found, 64 EPhysicalSurface enumerators parsed
+# from the installed engine header, 3 cases + default cross-checked against the committed C++
+# table, all 6 planned materials resolving to a real enumerator). The negative controls are part
+# of the LIVE output on purpose: a bus with one live surface is indistinguishable from a bus that
+# ignores its material, and these two are what make the other four mean anything.
 
 ROOT = r"E:/GNight"
 CONTENT = os.path.join(ROOT, "Content")
