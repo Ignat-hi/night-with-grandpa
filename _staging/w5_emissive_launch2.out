@@ -1,0 +1,101 @@
+=== stopping editor ===
+=== pre-arm PackageRestoreData (BOTH known paths) ===
+  armed E:\GNight\Saved\Autosaves\PackageRestoreData.json
+  absent (nothing to arm): E:\GNight\Saved\PackageRestoreData.json
+=== launch (MCP on :8000, 640x360, window NORMAL) ===
+    script: E:\GNight\_staging\build\emissive_headroom_gate_v43.py
+=== poll for the receipt ===
+t=10s waiting
+t=20s waiting
+t=30s waiting
+t=40s waiting
+t=50s waiting
+t=60s waiting
+t=70s waiting
+t=80s waiting
+t=90s waiting
+t=100s waiting
+t=110s waiting
+t=120s waiting
+t=130s waiting
+t=140s waiting
+t=150s waiting
+t=160s waiting
+t=170s waiting
+t=180s waiting
+t=190s waiting
+t=200s waiting
+t=210s waiting
+t=220s waiting
+t=230s waiting
+t=240s waiting
+t=250s waiting
+t=260s waiting
+t=270s waiting
+t=280s waiting
+t=290s waiting
+t=300s waiting
+t=311s waiting
+t=321s waiting
+t=331s waiting
+t=341s waiting
+t=351s waiting
+t=361s waiting
+t=371s waiting
+t=381s waiting
+t=391s waiting
+t=401s waiting
+t=411s waiting
+t=421s waiting
+t=431s waiting
+t=441s waiting
+t=451s waiting
+t=461s waiting
+t=471s waiting
+t=481s waiting
+t=491s waiting
+t=501s waiting
+t=511s waiting
+t=521s waiting
+t=531s waiting
+t=541s waiting
+t=551s waiting
+t=561s waiting
+t=571s waiting
+t=581s waiting
+t=591s waiting
+t=601s waiting
+t=611s waiting
+t=621s waiting
+t=631s waiting
+t=641s waiting
+t=651s waiting
+t=661s waiting
+t=671s waiting
+t=681s waiting
+t=691s waiting
+t=701s waiting
+t=711s waiting
+t=721s waiting
+t=731s waiting
+t=741s waiting
+t=751s waiting
+t=761s waiting
+t=771s waiting
+t=781s waiting
+t=791s waiting
+t=801s waiting
+t=811s waiting
+t=821s waiting
+t=831s waiting
+t=841s waiting
+t=851s waiting
+t=861s waiting
+t=871s waiting
+t=881s waiting
+t=891s waiting
+t=901s waiting
+=== stopping editor so the next process reads it cold ===
+=== done=False after 909s ===
+NO RECEIPT -- the run is UNVERIFIED, and a missing receipt is not a zero
+

@@ -1,0 +1,196 @@
+{
+ "generated_from": "w7_cs03_geometry.py candidates + measured aim points",
+ "shot_w": 1280,
+ "shot_h": 720,
+ "candidates": [
+  {
+   "label": "A_pick__aim_1_hold",
+   "group": "w7probe",
+   "level": "L_HomeDawn",
+   "note": "from A_pick ((1300,120,415)) at 8.37 m -- where he holds for the first 5.6 s of the cut",
+   "subject": [
+    700.0,
+    700.0,
+    348.2
+   ],
+   "location": {
+    "x": 1300.0,
+    "y": 120.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -4.5766,
+    "yaw": 135.971,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "A_pick__aim_2_apex",
+   "group": "w7probe",
+   "level": "L_HomeDawn",
+   "note": "from A_pick ((1300,120,415)) at 15.12 m -- the walk's apex, frame ~268",
+   "subject": [
+    244.8,
+    1200.6,
+    348.2
+   ],
+   "location": {
+    "x": 1300.0,
+    "y": 120.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -2.5324,
+    "yaw": 134.3186,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "A_pick__aim_3_farend",
+   "group": "w7probe",
+   "level": "L_HomeDawn",
+   "note": "from A_pick ((1300,120,415)) at 15.51 m -- the far end of the measured walk, frame 329",
+   "subject": [
+    42.0,
+    1024.5,
+    348.2
+   ],
+   "location": {
+    "x": 1300.0,
+    "y": 120.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -2.4687,
+    "yaw": 144.2839,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "B_runnerup__aim_1_hold",
+   "group": "w7probe",
+   "level": "L_HomeDawn",
+   "note": "from B_runnerup ((1150,250,415)) at 6.40 m -- where he holds for the first 5.6 s of the cut",
+   "subject": [
+    700.0,
+    700.0,
+    348.2
+   ],
+   "location": {
+    "x": 1150.0,
+    "y": 250.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -5.9922,
+    "yaw": 135.0,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "B_runnerup__aim_2_apex",
+   "group": "w7probe",
+   "level": "L_HomeDawn",
+   "note": "from B_runnerup ((1150,250,415)) at 13.14 m -- the walk's apex, frame ~268",
+   "subject": [
+    244.8,
+    1200.6,
+    348.2
+   ],
+   "location": {
+    "x": 1150.0,
+    "y": 250.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -2.9133,
+    "yaw": 133.5986,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "B_runnerup__aim_3_farend",
+   "group": "w7probe",
+   "level": "L_HomeDawn",
+   "note": "from B_runnerup ((1150,250,415)) at 13.54 m -- the far end of the measured walk, frame 329",
+   "subject": [
+    42.0,
+    1024.5,
+    348.2
+   ],
+   "location": {
+    "x": 1150.0,
+    "y": 250.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -2.8289,
+    "yaw": 145.0462,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "C_incumbent__aim_1_hold",
+   "group": "w7probe",
+   "level": "L_HomeDawn",
+   "note": "from C_incumbent ((700,150,415)) at 5.54 m -- where he holds for the first 5.6 s of the cut",
+   "subject": [
+    700.0,
+    700.0,
+    348.2
+   ],
+   "location": {
+    "x": 700.0,
+    "y": 150.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -6.9249,
+    "yaw": 90.0,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "C_incumbent__aim_2_apex",
+   "group": "w7probe",
+   "level": "L_HomeDawn",
+   "note": "from C_incumbent ((700,150,415)) at 11.47 m -- the walk's apex, frame ~268",
+   "subject": [
+    244.8,
+    1200.6,
+    348.2
+   ],
+   "location": {
+    "x": 700.0,
+    "y": 150.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -3.339,
+    "yaw": 113.4259,
+    "roll": 0.0
+   }
+  },
+  {
+   "label": "C_incumbent__aim_3_farend",
+   "group": "w7probe",
+   "level": "L_HomeDawn",
+   "note": "from C_incumbent ((700,150,415)) at 10.96 m -- the far end of the measured walk, frame 329",
+   "subject": [
+    42.0,
+    1024.5,
+    348.2
+   ],
+   "location": {
+    "x": 700.0,
+    "y": 150.0,
+    "z": 415.0
+   },
+   "rotation": {
+    "pitch": -3.4929,
+    "yaw": 126.9589,
+    "roll": 0.0
+   }
+  }
+ ]
+}

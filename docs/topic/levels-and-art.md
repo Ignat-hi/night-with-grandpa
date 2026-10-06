@@ -54,17 +54,41 @@ call went through `ProgrammaticToolset.execute_tool_script`, whose arguments are
 (`log:3196`, `:3214`, `:3255`, `:3289` … `:4214`). Close it by enumerating `get_actor_scale3d()`
 over the actors in the editor — the command is `BUILD_REPORT.md` §0.13.2.
 
-## 2. `Content/` inventory — 306 `.uasset`
+## 2. `Content/` inventory — 643 `.uasset`
 
-**Recounted 2026-09-30: `Content/` holds 306 `.uasset`.** The figures below are the 27.09
-breakdown and are kept because the *provenance* facts in it (which folders exist, which meshes
-were imported) still hold — but the **total and the "zero audio" line are both dead.**
+**Recounted 2026-10-05: `Content/` holds 643 `.uasset`** (`Get-ChildItem -Recurse -Filter *.uasset`).
+⛔ **The previous figure of 306 is RETRACTED — it was inherited, not measured.** The figures below
+are the 27.09/30.09 breakdown and are kept only because the *provenance* facts in it (which
+folders exist, which meshes were imported) still hold — the **total and every per-folder count are
+both dead.**
 
-⛔ **"72 `.uasset`" and "Zero audio assets" are both RETRACTED.** The 72 was true on 27.09.
-Audio was imported on 29.09: `Content\Audio\SFX\` 49 + `Content\Audio\Music\` 12 = **61
-imported clips**, mirrored lossily under `Content\Audio_Lossy\Music\`. 306 total.
+Current breakdown, measured (top-level / second-level):
 
-Folder breakdown **as of 27.09** (`BUILD_REPORT.md` §0.13.1), retained for provenance:
+| Folder | Count (10-05) |
+|---|---:|
+| `Art/` | **479** |
+| `Art/Park` | 260 |
+| `Art/LevelMats` | 73 |
+| `Art/PH_Props` | 61 |
+| `Art/Tower` | 29 |
+| `Art/Home` | 19 |
+| `Art/Factory` | 11 |
+| `Art/PH_Industrial` | 10 |
+| `Art/AC_{Concrete002,MetalPlates006,Asphalt002}` | 5 + 5 + 5 |
+| `Art/Foliage` | 1 |
+| `Audio/` | **78** — `SFX` 49 · `Music` 12 · `Reverb` 9 · `MetaSound` 4 · `Attenuation` 4 |
+| `Audio_Lossy/` | **61** — `SFX` 49 + `Music` 12 (lossy mirror) |
+| `GN_Character/` | **22** |
+| `GrandpaNight/Cutscenes/` | **3** |
+| **Total** | **643** |
+
+⛔ **"72 `.uasset`" and "Zero audio assets" are both RETRACTED, twice over.** The 72 was true on
+27.09. Audio was imported on 29.09: `Content\Audio\SFX\` 49 + `Content\Audio\Music\` 12 = **61
+imported clips**, mirrored under `Content\Audio_Lossy\`, which brings the Audio line to **78** once
+`Reverb`, `Attenuation` and the 4 MetaSounds are counted.
+
+Folder breakdown **as of 27.09** (`BUILD_REPORT.md` §0.13.1), retained for provenance only — the
+counts are superseded, the *existence* of the folders is not:
 
 | Folder | Count (27.09) |
 |---|---|
@@ -76,7 +100,7 @@ Folder breakdown **as of 27.09** (`BUILD_REPORT.md` §0.13.1), retained for prov
 | `Art/AC_MetalPlates006/` | 5 |
 | `Art/AC_Concrete002/` | 5 |
 | `Art/AC_Asphalt002/` | 5 |
-| **Total** | **72** ⛔ superseded by 306 |
+| **Total** | **72** ⛔ superseded by **643** |
 
 **`Content/Art/Factory/` EXISTS** and holds **10** factory meshes
 (`SM_Factory{Wall,Shelf,Machine,Floor,Column}` in base and `_v2` form). **This closes the

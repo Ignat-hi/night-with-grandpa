@@ -1,0 +1,95 @@
+{
+ "started_utc": "2026-10-03T20:35:41Z",
+ "material": "/Game/GN_Character/GN_Face",
+ "target": {
+  "EyeEmissive": 4.0,
+  "BreathAmp": 0.42,
+  "MicroAmp": 0.03,
+  "FlickerMin": 0.55,
+  "FlickerMax": 1.45,
+  "BreathW_rad_s": 1.382,
+  "expected_period_s": 4.5464
+ },
+ "steps": [
+  "read_before",
+  "params_ready",
+  "clamp_wired",
+  "set_eye_failed",
+  "done"
+ ],
+ "warnings": [],
+ "failures": [
+  "could not set EyeEmissive default: AttributeError: 'dict' object has no attribute 'set_editor_property'"
+ ],
+ "transcript": [
+  "loaded /Game/GN_Character/GN_Face",
+  "  walked 15 nodes reachable from MP_EMISSIVE_COLOR (the asset census count is separate)",
+  "  walked 15 nodes: 2 Time, 1 Clamp, 1 ScalarParameter",
+  "  EyeEmissive default before = 8.0",
+  "  Multiplies whose subtree contains a Time: [(1.0, 0.0), (0.20000000298023224, 0.0), (1.3819999694824219, 0.0), (0.029999999329447746, 0.0), (45.869998931884766, 0.0)]",
+  "  breath frequency Multiply const_b = 1.3819999694824219",
+  "  micro  frequency Multiply const_b = 45.869998931884766",
+  "  amplitude Multiplies (const_b): [0.20000000298023224, 0.029999999329447746]",
+  "  breath amplitude Multiply const_b = 0.20000000298023224",
+  "  micro  amplitude Multiply const_b = 0.029999999329447746",
+  "-- flushed; steps complete: read_before",
+  "  scalar parameters present before: ['EyeEmissive']",
+  "  created FlickerMin default 0.5500 at (-600,-700)",
+  "  created FlickerMax default 1.4500 at (-600,-820)",
+  "-- flushed; steps complete: read_before, params_ready",
+  "  connect FlickerMin -> Clamp.Min returned True",
+  "  connect FlickerMax -> Clamp.Max returned True",
+  "  Clamp connected inputs after wiring = 3  (was 1)",
+  "-- flushed; steps complete: read_before, params_ready, clamp_wired",
+  "FAILURE: could not set EyeEmissive default: AttributeError: 'dict' object has no attribute 'set_editor_property'",
+  "-- flushed; steps complete: read_before, params_ready, clamp_wired, set_eye_failed"
+ ],
+ "before": {
+  "walked_nodes": 15,
+  "expression_count": 19,
+  "classes": [
+   "MaterialExpressionAdd",
+   "MaterialExpressionClamp",
+   "MaterialExpressionMultiply",
+   "MaterialExpressionScalarParameter",
+   "MaterialExpressionSine",
+   "MaterialExpressionTextureSample",
+   "MaterialExpressionTime"
+  ],
+  "tree": {
+   "class": "MaterialExpressionMultiply",
+   "const_b": 1.0,
+   "const_a": 0.0
+  },
+  "n_time": 2,
+  "n_clamp": 1,
+  "n_scalar": 1,
+  "EyeEmissive_default": 8.0,
+  "time_multiplys": [
+   1.0,
+   0.20000000298023224,
+   1.3819999694824219,
+   0.029999999329447746,
+   45.869998931884766
+  ],
+  "breath_w": 1.3819999694824219,
+  "micro_w": 45.869998931884766,
+  "amp_const_b": [
+   0.20000000298023224,
+   0.029999999329447746
+  ]
+ },
+ "flushed_utc": "2026-10-03T20:35:41Z",
+ "connect_results": {
+  "FlickerMin": {
+   "pin": "Min",
+   "returned": true
+  },
+  "FlickerMax": {
+   "pin": "Max",
+   "returned": true
+  }
+ },
+ "clamp_connected_inputs_after": 3,
+ "done": true
+}

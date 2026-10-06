@@ -1,0 +1,35 @@
+=== W11 CLOTH DIAGNOSTIC START ===
+[1] CLOTH ASSETS
+    CA_GN_Cloak -> <Object '/Game/GN_Character/CA_GN_Cloak.CA_GN_Cloak' (0x000000023D691200) Class 'ChaosClothAsset'>  class=ChaosClothAsset
+-- ChaosClothAsset = CA_GN_Cloak
+     skeleton                           <Object '/Game/GN_Character/GN_Grandpa_Skeleton.GN_Grandpa_Skeleton' (0x00000001CA1A4800) Class 'Skeleton'>
+     physics_asset                      <Object '/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset' (0x00000001CC0CCD00) Class 'PhysicsAsset'>
+
+[2] SKELETAL MESHES
+    /Game/GN_Character/GN_Grandpa_v43 -> GN_Grandpa_v43 class=SkeletalMesh
+       physics_asset = <Object '/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset' (0x00000001CC0CCD00) Class 'PhysicsAsset'>
+       skeletal_body_setups -> ERR:PhysicsAsset: Failed to find property 'skeletal_body_setups' for attribute 'skeletal_body_
+    /Game/GN_Character/GN_Grandpa -> GN_Grandpa class=SkeletalMesh
+       physics_asset = <Object '/Game/GN_Character/GN_Grandpa_PhysicsAsset.GN_Grandpa_PhysicsAsset' (0x00000001CC0CCD00) Class 'PhysicsAsset'>
+       skeletal_body_setups -> ERR:PhysicsAsset: Failed to find property 'skeletal_body_setups' for attribute 'skeletal_body_
+
+[3] CLOTHING SECTIONS PER MESH (runtime binding)
+    /Game/GN_Character/GN_Grandpa_v43 : mesh_clothing_assets = 1
+        [0] <Object '/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43:ChaosClothAssetSKMClothingAsset_0' (0x00000002F5D8AC60) Class 'ChaosClothAssetSKMClothingAsset'>
+    /Game/GN_Character/GN_Grandpa : mesh_clothing_assets = 0
+
+[4] CENSUS: every skeletal mesh asset -> cloth sections
+    census ERR argument of type 'Name' is not iterable
+
+[5] CHAOS CLOTH CVARS (current values)
+    p.ChaosClothAsset.SimulationDataCheckFinite          = true
+    p.ChaosClothAsset.SimulationDataResetOnNonFinite     = true
+    p.ChaosCloth.Solver.Iterations                       = 
+    p.ChaosCloth.Solver.SubstepCount                     = 
+    p.ChaosCloth.Solver.PositionIterations               = 
+    p.ChaosCloth.Solver.VelocityIterations               = 
+    p.ChaosCloth.Solver.Dt                               = 
+    p.ChaosCloth.Solver.MaxVelocity                      = 0
+    p.ChaosCloth.Solver.CollisionMargin                  = 
+    p.ChaosCloth.Solver.FrictionCoefficient              = 
+=== W11 CLOTH DIAG END ===

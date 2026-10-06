@@ -1,0 +1,6 @@
+=== stopping editor ===
+=== pre-arm RestoreEnabled=false ===
+armed
+=== launch ===
+MCP serving (HTTP 200)
+elapsed: 10/06/2026 06:28:26

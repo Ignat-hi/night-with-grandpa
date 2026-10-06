@@ -1,0 +1,58 @@
+{
+  "mode": "REAL",
+  "level": "L_ParkNight",
+  "started_utc": "2026-10-03T11:01:58Z",
+  "elapsed_s": 18.92,
+  "camera": {},
+  "locate": {},
+  "rects": {},
+  "series": {},
+  "criteria": {},
+  "sampling": {},
+  "numpy": {
+    "available": true
+  },
+  "warnings": [],
+  "failures": [
+    "UNCAUGHT TypeError: px_per_cm() takes from 2 to 4 positional arguments but 5 were given"
+  ],
+  "transcript": [
+    "  NOTE  unreal.EditorPythonScripting.set_keep_python_script_alive(True) -- the editor will NOT auto-quit after this script (EditorPythonExecuter.cpp:71-78)",
+    "  NOTE  post-tick callback registered; the run is now driven by the editor frame loop",
+    "",
+    "==============================================================================",
+    "H1  EYE RECT SERIES -- re-point the gate's rect at the eyes g2 measured",
+    "==============================================================================",
+    "  engine: 5.8.3-58210709+++UE5+Release-5.8   numpy in editor python: True",
+    "  MCP session 14a7816c423a... (attempt 1)",
+    "  NOTE  level loaded: /Game/GrandpaNight/Maps/L_ParkNight",
+    "  subject BP_Threat_C_0 (BP_Threat_C) at (-2500.0, 1500.0, 116.0) yaw 45.0  head bone z=178.0",
+    "  added light intensity readback: 0.0 cd (this pass is a DARK pass)",
+    "",
+    "  camera az=270 r=70cm aim z=194 -> (-2446.3, 1446.3, 194.0)",
+    "  FAIL  UNCAUGHT TypeError: px_per_cm() takes from 2 to 4 positional arguments but 5 were given",
+    "        Traceback (most recent call last):",
+    "          File \"E:/GNight/_staging/build/eyes_rect_series_h1.py\", line 651, in _wrapped",
+    "            code = yield from _ret",
+    "                   ^^^^^^^^^^^^^^^",
+    "          File \"E:/GNight/_staging/build/eyes_rect_series_h1.py\", line 414, in run",
+    "            ppc = px_per_cm(RADIUS_CM, fh_, HFOV_DEG, fw_, fh_)",
+    "                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "        TypeError: px_per_cm() takes from 2 to 4 positional arguments but 5 were given"
+  ],
+  "_t0": 1791025318.896771,
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "spawned_proxy": false,
+  "traceback": "Traceback (most recent call last):\n  File \"E:/GNight/_staging/build/eyes_rect_series_h1.py\", line 651, in _wrapped\n    code = yield from _ret\n           ^^^^^^^^^^^^^^^\n  File \"E:/GNight/_staging/build/eyes_rect_series_h1.py\", line 414, in run\n    ppc = px_per_cm(RADIUS_CM, fh_, HFOV_DEG, fw_, fh_)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: px_per_cm() takes from 2 to 4 positional arguments but 5 were given\n",
+  "mcp_contracts_applied": [
+    "CaptureViewport: all SIX annotations keys sent every call (gridSpacing, gridExtent, gridHeight, maxLabelDistance, classFilter, maxLabels). A partial object fails the schema and returns a different frame than the one asked for.",
+    "annotations.classFilter is a UCLASS refPath (/Script/Engine.StaticMeshActor), never an actor path -- an actor refPath raises \"is not valid Class for property 'ClassFilter'\".",
+    "Payload read at returnValue.image.data. returnValue.image is a DICT, so len() on it is 2 and looks exactly like an empty capture.",
+    "returnValue accepted as an object OR as a JSON string; the transport decides which and the script says which it got instead of assuming.",
+    "text/event-stream unwrapped: the JSON is on a 'data:' line.",
+    "Proxies disabled for the loopback endpoint (empty ProxyHandler), matching -NoProxy in the PowerShell wrapper.",
+    "set_actor_transform is NEVER called -- it treats omitted fields as identity and once zeroed 27 actors. SetCameraTransform is used instead, and GetCameraTransform reads it back.",
+    "base64 never leaves this process: decoded to bytes, measured, written as .png, and dropped.",
+    "One worker thread per run, reused and JOINED in _shutdown before the tick callback is unregistered; no exit path abandons an in-flight request. A thread per call, never joined, faulted inside pymalloc and took the editor down on 29.09 -- see Research/editor_crash_forensics_2026-09-29.md."
+  ]
+}

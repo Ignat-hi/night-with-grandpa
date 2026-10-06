@@ -1,0 +1,15 @@
+START
+editor world = L_HomeDawn
+BARE CineCameraActor default field_of_view = 90.0000  -> frame 180.0 deg wide
+CERTIFIED SHOT_HALF_FOV_H              = 17.7000  -> frame 35.4 deg wide
+ratio bare/certified = 5.085
+CineCameraActor in EDITOR world = 0  names=[]
+/Game/GrandpaNight/Cutscenes/CS_03_Dawn -> LevelSequence
+   movie_scene ERR LevelSequence: Failed to find property 'movie_scene' for attribute 'movie_scene' on 'Level
+   spawnables ERR LevelSequence: Failed to find property 'spawnables' for attribute 'spa
+   possessables ERR LevelSequence: Failed to find property 'possessables' for attribute 'p
+/Game/GrandpaNight/Cutscenes/CS_02_Factory -> LevelSequence
+   movie_scene ERR LevelSequence: Failed to find property 'movie_scene' for attribute 'movie_scene' on 'Level
+   spawnables ERR LevelSequence: Failed to find property 'spawnables' for attribute 'spa
+   possessables ERR LevelSequence: Failed to find property 'possessables' for attribute 'p
+DONE

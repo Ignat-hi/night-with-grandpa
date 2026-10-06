@@ -1,0 +1,6 @@
+[31;1mMethodInvocationException: [0mE:\GNight\_staging\levelL_launch.ps1:71[0m
+[31;1m[0m[36;1mLine |[0m
+[31;1m[0m[36;1m[36;1m  71 | [0m     [36;1m$lines = [System.IO.File]::ReadAllLines($LOG)[0m
+[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1m?????????? ??? ?????? "ReadAllLines" ? ??????????? "1": "The process cannot access the file[0m
+[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m[31;1m[36;1m     | [31;1m'E:\GNight\Saved\Logs\runM_levels.log' because it is being used by another process."[0m

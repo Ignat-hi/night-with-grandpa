@@ -1,0 +1,73 @@
+  [orig]  1/61 Bucket_Drop            PASS tp=  -7.52 clipped=0
+  [orig]  2/61 Chain_Rattle           PASS tp=  -12.8 clipped=0
+  [orig]  3/61 Distant_Thunder        PASS tp= -14.59 clipped=0
+  [orig]  4/61 Distant_Thunder_Close  PASS tp=  -5.63 clipped=0
+  [orig]  5/61 Door_Swing             PASS tp= -13.73 clipped=0
+  [orig]  6/61 Endo_Jaw_Clack         PASS tp=  -9.79 clipped=0
+  [orig]  7/61 Endo_Jaw_Open          PASS tp=  -8.76 clipped=0
+  [orig]  8/61 Endo_Metal_Impact      PASS tp=  -8.54 clipped=0
+  [orig]  9/61 Endo_Servo_Whine       PASS tp= -13.68 clipped=0
+  [orig] 10/61 Endo_Step_Metal_01     PASS tp= -10.76 clipped=0
+  [orig] 11/61 Endo_Step_Metal_02     PASS tp=  -9.72 clipped=0
+  [orig] 12/61 Endo_Step_Metal_03     PASS tp=  -10.9 clipped=0
+  [orig] 13/61 Endo_Step_Metal_04     PASS tp=  -8.69 clipped=0
+  [orig] 14/61 Factory_RoomTone       PASS tp=  -29.8 clipped=0
+  [orig] 15/61 Footstep_Gravel_01     PASS tp= -12.63 clipped=0
+  [orig] 16/61 Footstep_Gravel_02     PASS tp= -13.85 clipped=0
+  [orig] 17/61 Footstep_Gravel_03     PASS tp= -14.14 clipped=0
+  [orig] 18/61 Footstep_Gravel_04     PASS tp= -14.04 clipped=0
+  [orig] 19/61 Footstep_Gravel_05     PASS tp= -13.13 clipped=0
+  [orig] 20/61 Footstep_Gravel_06     PASS tp= -14.08 clipped=0
+  [orig] 21/61 Footstep_MetalGrate_01 PASS tp= -11.17 clipped=0
+  [orig] 22/61 Footstep_MetalGrate_02 PASS tp= -11.41 clipped=0
+  [orig] 23/61 Footstep_MetalGrate_03 PASS tp=  -9.96 clipped=0
+  [orig] 24/61 Footstep_MetalGrate_04 PASS tp= -11.29 clipped=0
+  [orig] 25/61 Footstep_MetalGrate_05 PASS tp=  -8.11 clipped=0
+  [orig] 26/61 Footstep_MetalGrate_06 PASS tp=  -9.64 clipped=0
+  [orig] 27/61 Footstep_WetConcrete_01 PASS tp= -12.55 clipped=0
+  [orig] 28/61 Footstep_WetConcrete_02 PASS tp=  -10.2 clipped=0
+  [orig] 29/61 Footstep_WetConcrete_03 PASS tp= -13.07 clipped=0
+  [orig] 30/61 Footstep_WetConcrete_04 PASS tp= -12.71 clipped=0
+  [orig] 31/61 Footstep_WetConcrete_05 PASS tp= -11.27 clipped=0
+  [orig] 32/61 Footstep_WetConcrete_06 PASS tp= -10.63 clipped=0
+  [orig] 33/61 Glass_Break            PASS tp=  -9.32 clipped=0
+  [orig] 34/61 Ladder_Rung            PASS tp=  -9.34 clipped=0
+  [orig] 35/61 Metal_Creak_01         PASS tp= -13.11 clipped=0
+  [orig] 36/61 Metal_Creak_02         PASS tp= -12.41 clipped=0
+  [orig] 37/61 Metal_Creak_03         PASS tp= -13.39 clipped=0
+  [orig] 38/61 Paper_Rustle           PASS tp= -17.49 clipped=0
+  [orig] 39/61 Park_Ambience          PASS tp= -13.42 clipped=0
+  [orig] 40/61 Rain_Bed_Heavy         PASS tp= -11.64 clipped=0
+  [orig] 41/61 Rain_Bed_Medium        PASS tp= -14.66 clipped=0
+  [orig] 42/61 Ratchet_Clank          PASS tp= -10.15 clipped=0
+  [orig] 43/61 Stinger_Approach       PASS tp=  -4.74 clipped=0
+  [orig] 44/61 Stinger_Death          PASS tp=   -4.0 clipped=0
+  [orig] 45/61 Stinger_Jumpscare      PASS tp=  -5.55 clipped=0
+  [orig] 46/61 Stinger_Whisper        PASS tp= -19.61 clipped=0
+  [orig] 47/61 Valve_Hiss             PASS tp=  -14.7 clipped=0
+  [orig] 48/61 Wind_Bed_Gusty         PASS tp= -17.52 clipped=0
+  [orig] 49/61 Wind_Bed_Low           PASS tp= -20.34 clipped=0
+  [orig] 50/61 CS_FINALE_Escape_Dawn  FAIL tp=  -0.37 clipped=0
+  [orig] 51/61 CS_INTRO_Arrival       FAIL tp=  -0.87 clipped=1
+  [orig] 52/61 CS_MIDPOINT_Discovery  FAIL tp=  -2.66 clipped=7
+  [orig] 53/61 MUS_Ambient_Factory    FAIL tp=  -0.08 clipped=0
+  [orig] 54/61 MUS_Ambient_Park       PASS tp=  -4.56 clipped=0
+  [orig] 55/61 MUS_Chase_1            FAIL tp=  -1.82 clipped=1
+  [orig] 56/61 MUS_Chase_2            FAIL tp=  -3.13 clipped=1
+  [orig] 57/61 MUS_Menu_Title         PASS tp=  -4.16 clipped=0
+  [orig] 58/61 STG_Death              FAIL tp=  -14.9 clipped=0
+  [orig] 59/61 STG_Jumpscare          FAIL tp=  -2.03 clipped=1
+  [orig] 60/61 STG_Lose               PASS tp=  -8.78 clipped=0
+  [orig] 61/61 STG_Win_Dawn           PASS tp=  -5.68 clipped=0
+
+=== ORIGINAL (currently shipped) ===
+PASS 53/61
+OVER_CEILING (-4 dBTP breached): 7
+   CS_FINALE_Escape_Dawn  tp=-0.37 dBTP
+   CS_INTRO_Arrival       tp=-0.87 dBTP
+   CS_MIDPOINT_Discovery  tp=-2.66 dBTP
+   MUS_Ambient_Factory    tp=-0.08 dBTP
+   MUS_Chase_1            tp=-1.82 dBTP
+   MUS_Chase_2            tp=-3.13 dBTP
+   STG_Jumpscare          tp=-2.03 dBTP
+CLIPPED: 0

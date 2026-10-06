@@ -1,0 +1,8 @@
+[02:40:55] CHAIN START
+[02:40:55] === L_ParkNight night=430 ===
+[02:48:43] --- L_ParkNight done, exit 0, stdout E:\GNight\_staging\chain_L_ParkNight.out ---
+[02:48:43] === L_FactoryNight night=430 ===
+[02:56:31] --- L_FactoryNight done, exit 0, stdout E:\GNight\_staging\chain_L_FactoryNight.out ---
+[02:56:31] === L_HomeDawn night=430 ===
+[03:04:23] --- L_HomeDawn done, exit 0, stdout E:\GNight\_staging\chain_L_HomeDawn.out ---
+[03:04:23] CHAIN END

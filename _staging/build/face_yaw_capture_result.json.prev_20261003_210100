@@ -1,0 +1,267 @@
+{
+ "mode": "REAL",
+ "level": "L_ParkNight",
+ "started_utc": "2026-10-03T15:57:28.962642Z",
+ "elapsed_s": 46.18,
+ "map_assert": {
+  "requested": "/Game/GrandpaNight/Maps/L_ParkNight",
+  "names": {
+   "editor_level_library": "L_ParkNight",
+   "unreal_editor_subsystem": "L_ParkNight"
+  },
+  "assert_ok": true
+ },
+ "pie_reference": {
+  "source": "E:\\GNight\\_staging\\build\\face_yaw_pie_probe_result.json",
+  "threat": {
+   "actor": "BP_Threat_C_0",
+   "class": "BP_Threat_C",
+   "mesh_path": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+   "actor_loc": [
+    -2500.0,
+    1500.0,
+    116.0
+   ],
+   "component": "CharacterMesh0",
+   "relative_rotation_pyr": [
+    -0.0,
+    -90.0,
+    -0.0
+   ],
+   "rel_yaw": -90.0,
+   "head_world": [
+    -2495.76,
+    1504.24,
+    178.00000013942054
+   ],
+   "jaw_world": [
+    -2495.62,
+    1504.38,
+    193.50000118598112
+   ]
+  },
+  "rel_yaw": -90.0,
+  "face_azimuth_actor_deg": 0.0,
+  "verdict": "FACE IS ON HIS NOSE at runtime: the product's BeginPlay correction lands and rel_yaw reads -90.0.",
+  "log_scan": {
+   "copied": true,
+   "path": "E:\\GNight\\_staging\\build\\_face_yaw_pie_logcopy.txt",
+   "hits": 1,
+   "lines": [
+    "[2026.10.03-15.23.39:134][  2]LogGNLog: [GNLog] threat face yaw applied=1 rel_yaw=-90.000"
+   ]
+  },
+  "note": "measured in PIE, where the GameMode spawns the antagonist and BeginPlay runs"
+ },
+ "proxy": {
+  "actor": "BP_Threat_C_1",
+  "loc": [
+   -2500.0,
+   1500.0,
+   116.0
+  ],
+  "yaw": 45.0,
+  "component": "CharacterMesh0",
+  "mesh": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+  "authored_rel_yaw_in_editor_world": 180.0,
+  "head_world": [
+   -2495.76,
+   1495.76,
+   178.0
+  ],
+  "jaw_world": [
+   -2495.62,
+   1495.62,
+   193.5
+  ],
+  "rig_face_azimuth_deg": 90.0,
+  "authored_face_azimuth_actor_deg": 270.0,
+  "corrected_face_azimuth_actor_deg": 0.0
+ },
+ "passes": {
+  "asauthored": {
+   "rel_yaw": 180.0,
+   "face_azimuth_actor_deg": -90.0,
+   "note": "the state the e4/e5 frames show",
+   "light_cd": 6000.0,
+   "light_offset_cm": 100.0,
+   "frames": [
+    {
+     "az": 0.0,
+     "camera_world": [
+      -2389.7,
+      1601.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az000.png",
+     "bytes": 1117088
+    },
+    {
+     "az": 45.0,
+     "camera_world": [
+      -2495.8,
+      1645.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az045.png",
+     "bytes": 1296847
+    },
+    {
+     "az": 90.0,
+     "camera_world": [
+      -2601.8,
+      1601.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az090.png",
+     "bytes": 1352360
+    },
+    {
+     "az": 135.0,
+     "camera_world": [
+      -2645.8,
+      1495.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az135.png",
+     "bytes": 1603787
+    },
+    {
+     "az": 180.0,
+     "camera_world": [
+      -2601.8,
+      1389.7,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az180.png",
+     "bytes": 1761303
+    },
+    {
+     "az": 225.0,
+     "camera_world": [
+      -2495.8,
+      1345.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az225.png",
+     "bytes": 1708709
+    },
+    {
+     "az": 270.0,
+     "camera_world": [
+      -2389.7,
+      1389.7,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az270.png",
+     "bytes": 1426738
+    },
+    {
+     "az": 315.0,
+     "camera_world": [
+      -2345.8,
+      1495.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_asauthored_az315.png",
+     "bytes": 1284857
+    }
+   ]
+  },
+  "corrected": {
+   "rel_yaw": -90.0,
+   "face_azimuth_actor_deg": 0.0,
+   "note": "the PIE-measured runtime state",
+   "light_cd": 6000.0,
+   "light_offset_cm": 100.0,
+   "frames": [
+    {
+     "az": 0.0,
+     "camera_world": [
+      -2389.7,
+      1601.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az000.png",
+     "bytes": 1252973
+    },
+    {
+     "az": 45.0,
+     "camera_world": [
+      -2495.8,
+      1645.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az045.png",
+     "bytes": 1245382
+    },
+    {
+     "az": 90.0,
+     "camera_world": [
+      -2601.8,
+      1601.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az090.png",
+     "bytes": 1349009
+    },
+    {
+     "az": 135.0,
+     "camera_world": [
+      -2645.8,
+      1495.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az135.png",
+     "bytes": 1604556
+    },
+    {
+     "az": 180.0,
+     "camera_world": [
+      -2601.8,
+      1389.7,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az180.png",
+     "bytes": 1761314
+    },
+    {
+     "az": 225.0,
+     "camera_world": [
+      -2495.8,
+      1345.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az225.png",
+     "bytes": 1708754
+    },
+    {
+     "az": 270.0,
+     "camera_world": [
+      -2389.7,
+      1389.7,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az270.png",
+     "bytes": 1426438
+    },
+    {
+     "az": 315.0,
+     "camera_world": [
+      -2345.8,
+      1495.8,
+      194.0
+     ],
+     "png": "E:\\GNight\\Research\\evidence\\face_yaw_correction\\faceyaw_corrected_az315.png",
+     "bytes": 1286303
+    }
+   ]
+  }
+ },
+ "warnings": [
+  "PointLight.set_editor_property('intensity', 6000.0) raised Exception: PointLight: Failed to find property 'intensity' for attribute 'intensity' on 'PointLight'",
+  "PointLight.set_editor_property('attenuation_radius', 4000.0) raised Exception: PointLight: Failed to find property 'attenuation_radius' for attribute 'attenuation_radius' on 'PointLight'",
+  "could not confirm the PointLight's intensity; every frame may be unlit and a dark view will NOT mean 'no face'"
+ ],
+ "failures": []
+}

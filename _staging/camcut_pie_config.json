@@ -1,0 +1,13 @@
+{
+  "map": "L_ParkNight",
+  "cutscene": "CS_01_Gate",
+  "cs_seconds": 9.0,
+  "window_s": 43.0,
+  "night_s": 430,
+  "sample_gap_s": 0.3,
+  "shot_w": 1280,
+  "shot_h": 720,
+  "full_night": true,
+  "hold_editor": true,
+  "editor_world_confirmed": "L_ParkNight"
+}

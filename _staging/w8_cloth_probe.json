@@ -1,0 +1,176 @@
+{
+  "mesh": "/Game/GN_Character/GN_Grandpa",
+  "cloth": "/Game/GN_Character/CA_GN_Cloak",
+  "bp_threat_sha": "109DEDAC27FD9C49F3CC60790374B45EBA965B931EF8C31C92856ACFC43C4D3D",
+  "bp_threat_bytes": 77735,
+  "mesh_class": "SkeletalMesh",
+  "material_slots": [
+    {
+      "index": 0,
+      "slot_name": "GN_Face",
+      "material": "GN_Face",
+      "path": "/Game/GN_Character/GN_Face.GN_Face"
+    },
+    {
+      "index": 1,
+      "slot_name": "GN_Metal",
+      "material": "GN_Metal",
+      "path": "/Game/GN_Character/GN_Metal.GN_Metal"
+    },
+    {
+      "index": 2,
+      "slot_name": "GN_Cloth",
+      "material": "GN_Cloth",
+      "path": "/Game/GN_Character/GN_Cloth.GN_Cloth"
+    }
+  ],
+  "material_slot_count": 3,
+  "cloth_class": "ChaosClothAsset",
+  "cloth_census": {
+    "b_passed": true,
+    "asset_path": "/Game/GN_Character/CA_GN_Cloak",
+    "failures": "",
+    "stages": [
+      {
+        "stage": "load",
+        "passed": true,
+        "numbers": {
+          "is_chaos_cloth_asset": 1.0
+        },
+        "notes": "/Game/GN_Character/CA_GN_Cloak"
+      },
+      {
+        "stage": "cast",
+        "passed": true,
+        "numbers": {
+          "num_simulation_models": 1.0,
+          "num_collections": 1.0
+        },
+        "notes": "class=ChaosClothAsset"
+      },
+      {
+        "stage": "collections",
+        "passed": true,
+        "numbers": {
+          "sim_verts": 4586.0,
+          "tethers": 4586.0,
+          "weight_maps": 3.0,
+          "sim_data_valid": 1.0,
+          "render_data_valid": 1.0
+        },
+        "notes": "PinWeights,MaxDistance,TearMask"
+      }
+    ]
+  },
+  "binding_census": {
+    "lod0_sec0": {
+      "b_passed": true,
+      "asset_path": "/Game/GN_Character/GN_Grandpa",
+      "failures": "",
+      "stages": [
+        {
+          "stage": "section_table",
+          "passed": true,
+          "numbers": {
+            "clothing_assets_in_array": 0.0,
+            "has_active_clothing": 0.0,
+            "section_resolves": 0.0,
+            "lod_models": 1.0,
+            "sections_in_lod": 3.0,
+            "sections_with_zero_tris": 0.0,
+            "sections_already_bound": 0.0
+          },
+          "notes": "[0 mat=0 tris=463536 verts=360497] [1 mat=1 tris=14824 verts=9131] [2 mat=2 tris=4868 verts=2430] "
+        },
+        {
+          "stage": "binding",
+          "passed": true,
+          "numbers": {
+            "clothing_assets_in_array": 0.0,
+            "has_active_clothing": 0.0,
+            "section_resolves": 0.0,
+            "lod_models": 1.0,
+            "sections_in_lod": 3.0,
+            "sections_with_zero_tris": 0.0,
+            "sections_already_bound": 0.0
+          },
+          "notes": "LOD 0 section 0 -> UNBOUND"
+        }
+      ]
+    },
+    "lod0_sec1": {
+      "b_passed": true,
+      "asset_path": "/Game/GN_Character/GN_Grandpa",
+      "failures": "",
+      "stages": [
+        {
+          "stage": "section_table",
+          "passed": true,
+          "numbers": {
+            "clothing_assets_in_array": 0.0,
+            "has_active_clothing": 0.0,
+            "section_resolves": 0.0,
+            "lod_models": 1.0,
+            "sections_in_lod": 3.0,
+            "sections_with_zero_tris": 0.0,
+            "sections_already_bound": 0.0
+          },
+          "notes": "[0 mat=0 tris=463536 verts=360497] [1 mat=1 tris=14824 verts=9131] [2 mat=2 tris=4868 verts=2430] "
+        },
+        {
+          "stage": "binding",
+          "passed": true,
+          "numbers": {
+            "clothing_assets_in_array": 0.0,
+            "has_active_clothing": 0.0,
+            "section_resolves": 0.0,
+            "lod_models": 1.0,
+            "sections_in_lod": 3.0,
+            "sections_with_zero_tris": 0.0,
+            "sections_already_bound": 0.0
+          },
+          "notes": "LOD 0 section 1 -> UNBOUND"
+        }
+      ]
+    },
+    "lod0_sec2": {
+      "b_passed": true,
+      "asset_path": "/Game/GN_Character/GN_Grandpa",
+      "failures": "",
+      "stages": [
+        {
+          "stage": "section_table",
+          "passed": true,
+          "numbers": {
+            "clothing_assets_in_array": 0.0,
+            "has_active_clothing": 0.0,
+            "section_resolves": 0.0,
+            "lod_models": 1.0,
+            "sections_in_lod": 3.0,
+            "sections_with_zero_tris": 0.0,
+            "sections_already_bound": 0.0
+          },
+          "notes": "[0 mat=0 tris=463536 verts=360497] [1 mat=1 tris=14824 verts=9131] [2 mat=2 tris=4868 verts=2430] "
+        },
+        {
+          "stage": "binding",
+          "passed": true,
+          "numbers": {
+            "clothing_assets_in_array": 0.0,
+            "has_active_clothing": 0.0,
+            "section_resolves": 0.0,
+            "lod_models": 1.0,
+            "sections_in_lod": 3.0,
+            "sections_with_zero_tris": 0.0,
+            "sections_already_bound": 0.0
+          },
+          "notes": "LOD 0 section 2 -> UNBOUND"
+        }
+      ]
+    }
+  },
+  "gn_cloth_slots": [
+    2
+  ],
+  "decision": "BIND LOD 0 section 2 -- its material slot holds GN_Cloth"
+}

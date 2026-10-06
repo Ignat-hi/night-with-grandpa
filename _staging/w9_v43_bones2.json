@@ -1,0 +1,13 @@
+{
+	"jsonrpc": "2.0",
+	"id": 2,
+	"result":
+	{
+		"content": [
+			{
+				"type": "text",
+				"text": "{\"returnValue\":[\"GN_Endo\",\"root\",\"pelvis\",\"spine_01\",\"spine_02\",\"spine_03\",\"neck\",\"head\",\"jaw\",\"clavicle_L\",\"upperarm_L\",\"forearm_L\",\"hand_L\",\"fingers_L\",\"clavicle_R\",\"upperarm_R\",\"forearm_R\",\"hand_R\",\"fingers_R\",\"thigh_L\",\"shin_L\",\"foot_L\",\"thigh_R\",\"shin_R\",\"foot_R\"]}"
+			}
+		]
+	}
+}

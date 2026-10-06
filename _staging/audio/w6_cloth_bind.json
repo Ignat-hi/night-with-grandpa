@@ -1,0 +1,24 @@
+{
+ "attempts": [
+  {
+   "strategy": "set mesh_clothing_assets=[cloth]",
+   "ok": false,
+   "detail": "SkeletalMesh: Property 'MeshClothingAssets' for attribute 'mesh_clothing_assets' on 'SkeletalMesh' is read-onl"
+  },
+  {
+   "strategy": "struct element",
+   "ok": false,
+   "detail": "SkeletalMesh: Property 'MeshClothingAssets' for attribute 'mesh_clothing_assets' on 'SkeletalMesh' is read-onl"
+  },
+  {
+   "strategy": "legacy UClothingAsset route",
+   "ok": false,
+   "detail": "CA_GN_Cloak is a ChaosClothAsset; a UClothingAsset is a different class and would be a different asset, not a binding"
+  }
+ ],
+ "bound": false,
+ "bp_unchanged": true,
+ "element_properties": [
+  "asset"
+ ]
+}

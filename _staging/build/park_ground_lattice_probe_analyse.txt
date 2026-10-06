@@ -1,1 +1,12 @@
 captures found: 0  (SELFTEST artefacts excluded)
+
+⛔⛔ ZERO CAPTURES FOUND.  REFUSING TO REPORT A VERDICT FROM AN
+   EMPTY ARRAY.  This is not 'no lattice measurable' -- that phrase
+   requires captures that were analysed and yielded nothing.  This is
+   'the instrument was never given anything'.  The distinction is
+   the whole difference between a negative measurement and no
+   measurement at all.
+   Look for E:\GNight\Saved\shots\park_lattice_*.txt.  If the real run wrote them,
+   the capture path changed; if it did not, the run never reached
+   STEP 2.  Check the editor log for the CaptureViewport calls.
+   NO JSON ARTIFACT WRITTEN.

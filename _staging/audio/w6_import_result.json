@@ -1,0 +1,864 @@
+{
+ "tree": "E:\\GNight\\Audio\\Mastered_dcfix",
+ "plan": [
+  [
+   "Bucket_Drop",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Bucket_Drop.wav"
+  ],
+  [
+   "Chain_Rattle",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Chain_Rattle.wav"
+  ],
+  [
+   "Distant_Thunder",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Distant_Thunder.wav"
+  ],
+  [
+   "Distant_Thunder_Close",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Distant_Thunder_Close.wav"
+  ],
+  [
+   "Door_Swing",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Door_Swing.wav"
+  ],
+  [
+   "Endo_Jaw_Clack",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Endo_Jaw_Clack.wav"
+  ],
+  [
+   "Endo_Jaw_Open",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Endo_Jaw_Open.wav"
+  ],
+  [
+   "Endo_Metal_Impact",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Endo_Metal_Impact.wav"
+  ],
+  [
+   "Endo_Servo_Whine",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Endo_Servo_Whine.wav"
+  ],
+  [
+   "Endo_Step_Metal_01",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Endo_Step_Metal_01.wav"
+  ],
+  [
+   "Endo_Step_Metal_02",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Endo_Step_Metal_02.wav"
+  ],
+  [
+   "Endo_Step_Metal_03",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Endo_Step_Metal_03.wav"
+  ],
+  [
+   "Endo_Step_Metal_04",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Endo_Step_Metal_04.wav"
+  ],
+  [
+   "Factory_RoomTone",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Factory_RoomTone.wav"
+  ],
+  [
+   "Footstep_Gravel_01",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_Gravel_01.wav"
+  ],
+  [
+   "Footstep_Gravel_02",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_Gravel_02.wav"
+  ],
+  [
+   "Footstep_Gravel_03",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_Gravel_03.wav"
+  ],
+  [
+   "Footstep_Gravel_04",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_Gravel_04.wav"
+  ],
+  [
+   "Footstep_Gravel_05",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_Gravel_05.wav"
+  ],
+  [
+   "Footstep_Gravel_06",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_Gravel_06.wav"
+  ],
+  [
+   "Footstep_MetalGrate_01",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_MetalGrate_01.wav"
+  ],
+  [
+   "Footstep_MetalGrate_02",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_MetalGrate_02.wav"
+  ],
+  [
+   "Footstep_MetalGrate_03",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_MetalGrate_03.wav"
+  ],
+  [
+   "Footstep_MetalGrate_04",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_MetalGrate_04.wav"
+  ],
+  [
+   "Footstep_MetalGrate_05",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_MetalGrate_05.wav"
+  ],
+  [
+   "Footstep_MetalGrate_06",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_MetalGrate_06.wav"
+  ],
+  [
+   "Footstep_WetConcrete_01",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_WetConcrete_01.wav"
+  ],
+  [
+   "Footstep_WetConcrete_02",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_WetConcrete_02.wav"
+  ],
+  [
+   "Footstep_WetConcrete_03",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_WetConcrete_03.wav"
+  ],
+  [
+   "Footstep_WetConcrete_04",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_WetConcrete_04.wav"
+  ],
+  [
+   "Footstep_WetConcrete_05",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_WetConcrete_05.wav"
+  ],
+  [
+   "Footstep_WetConcrete_06",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_WetConcrete_06.wav"
+  ],
+  [
+   "Glass_Break",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Glass_Break.wav"
+  ],
+  [
+   "Ladder_Rung",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Ladder_Rung.wav"
+  ],
+  [
+   "Metal_Creak_01",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Metal_Creak_01.wav"
+  ],
+  [
+   "Metal_Creak_02",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Metal_Creak_02.wav"
+  ],
+  [
+   "Metal_Creak_03",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Metal_Creak_03.wav"
+  ],
+  [
+   "Paper_Rustle",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Paper_Rustle.wav"
+  ],
+  [
+   "Park_Ambience",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Park_Ambience.wav"
+  ],
+  [
+   "Rain_Bed_Heavy",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Rain_Bed_Heavy.wav"
+  ],
+  [
+   "Rain_Bed_Medium",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Rain_Bed_Medium.wav"
+  ],
+  [
+   "Ratchet_Clank",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Ratchet_Clank.wav"
+  ],
+  [
+   "Stinger_Approach",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Stinger_Approach.wav"
+  ],
+  [
+   "Stinger_Death",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Stinger_Death.wav"
+  ],
+  [
+   "Stinger_Jumpscare",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Stinger_Jumpscare.wav"
+  ],
+  [
+   "Stinger_Whisper",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Stinger_Whisper.wav"
+  ],
+  [
+   "Valve_Hiss",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Valve_Hiss.wav"
+  ],
+  [
+   "Wind_Bed_Gusty",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Wind_Bed_Gusty.wav"
+  ],
+  [
+   "Wind_Bed_Low",
+   "/Game/Audio/SFX",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Wind_Bed_Low.wav"
+  ],
+  [
+   "CS_FINALE_Escape_Dawn",
+   "/Game/Audio/Music",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\CS_FINALE_Escape_Dawn.wav"
+  ],
+  [
+   "CS_INTRO_Arrival",
+   "/Game/Audio/Music",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\CS_INTRO_Arrival.wav"
+  ],
+  [
+   "CS_MIDPOINT_Discovery",
+   "/Game/Audio/Music",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\CS_MIDPOINT_Discovery.wav"
+  ],
+  [
+   "MUS_Ambient_Factory",
+   "/Game/Audio/Music",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\MUS_Ambient_Factory.wav"
+  ],
+  [
+   "MUS_Ambient_Park",
+   "/Game/Audio/Music",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\MUS_Ambient_Park.wav"
+  ],
+  [
+   "MUS_Chase_1",
+   "/Game/Audio/Music",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\MUS_Chase_1.wav"
+  ],
+  [
+   "MUS_Chase_2",
+   "/Game/Audio/Music",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\MUS_Chase_2.wav"
+  ],
+  [
+   "MUS_Menu_Title",
+   "/Game/Audio/Music",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\MUS_Menu_Title.wav"
+  ],
+  [
+   "STG_Death",
+   "/Game/Audio/Music",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\PCM16\\STG_Death.wav"
+  ],
+  [
+   "STG_Jumpscare",
+   "/Game/Audio/Music",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\PCM16\\STG_Jumpscare.wav"
+  ],
+  [
+   "STG_Lose",
+   "/Game/Audio/Music",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\PCM16\\STG_Lose.wav"
+  ],
+  [
+   "STG_Win_Dawn",
+   "/Game/Audio/Music",
+   "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\PCM16\\STG_Win_Dawn.wav"
+  ]
+ ],
+ "results": [
+  {
+   "base": "Bucket_Drop",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Bucket_Drop.wav",
+   "imported": [
+    "/Game/Audio/SFX/Bucket_Drop.Bucket_Drop"
+   ]
+  },
+  {
+   "base": "Chain_Rattle",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Chain_Rattle.wav",
+   "imported": [
+    "/Game/Audio/SFX/Chain_Rattle.Chain_Rattle"
+   ]
+  },
+  {
+   "base": "Distant_Thunder",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Distant_Thunder.wav",
+   "imported": [
+    "/Game/Audio/SFX/Distant_Thunder.Distant_Thunder"
+   ]
+  },
+  {
+   "base": "Distant_Thunder_Close",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Distant_Thunder_Close.wav",
+   "imported": [
+    "/Game/Audio/SFX/Distant_Thunder_Close.Distant_Thunder_Close"
+   ]
+  },
+  {
+   "base": "Door_Swing",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Door_Swing.wav",
+   "imported": [
+    "/Game/Audio/SFX/Door_Swing.Door_Swing"
+   ]
+  },
+  {
+   "base": "Endo_Jaw_Clack",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Endo_Jaw_Clack.wav",
+   "imported": [
+    "/Game/Audio/SFX/Endo_Jaw_Clack.Endo_Jaw_Clack"
+   ]
+  },
+  {
+   "base": "Endo_Jaw_Open",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Endo_Jaw_Open.wav",
+   "imported": [
+    "/Game/Audio/SFX/Endo_Jaw_Open.Endo_Jaw_Open"
+   ]
+  },
+  {
+   "base": "Endo_Metal_Impact",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Endo_Metal_Impact.wav",
+   "imported": [
+    "/Game/Audio/SFX/Endo_Metal_Impact.Endo_Metal_Impact"
+   ]
+  },
+  {
+   "base": "Endo_Servo_Whine",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Endo_Servo_Whine.wav",
+   "imported": [
+    "/Game/Audio/SFX/Endo_Servo_Whine.Endo_Servo_Whine"
+   ]
+  },
+  {
+   "base": "Endo_Step_Metal_01",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Endo_Step_Metal_01.wav",
+   "imported": [
+    "/Game/Audio/SFX/Endo_Step_Metal_01.Endo_Step_Metal_01"
+   ]
+  },
+  {
+   "base": "Endo_Step_Metal_02",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Endo_Step_Metal_02.wav",
+   "imported": [
+    "/Game/Audio/SFX/Endo_Step_Metal_02.Endo_Step_Metal_02"
+   ]
+  },
+  {
+   "base": "Endo_Step_Metal_03",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Endo_Step_Metal_03.wav",
+   "imported": [
+    "/Game/Audio/SFX/Endo_Step_Metal_03.Endo_Step_Metal_03"
+   ]
+  },
+  {
+   "base": "Endo_Step_Metal_04",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Endo_Step_Metal_04.wav",
+   "imported": [
+    "/Game/Audio/SFX/Endo_Step_Metal_04.Endo_Step_Metal_04"
+   ]
+  },
+  {
+   "base": "Factory_RoomTone",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Factory_RoomTone.wav",
+   "imported": [
+    "/Game/Audio/SFX/Factory_RoomTone.Factory_RoomTone"
+   ]
+  },
+  {
+   "base": "Footstep_Gravel_01",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_Gravel_01.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_Gravel_01.Footstep_Gravel_01"
+   ]
+  },
+  {
+   "base": "Footstep_Gravel_02",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_Gravel_02.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_Gravel_02.Footstep_Gravel_02"
+   ]
+  },
+  {
+   "base": "Footstep_Gravel_03",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_Gravel_03.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_Gravel_03.Footstep_Gravel_03"
+   ]
+  },
+  {
+   "base": "Footstep_Gravel_04",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_Gravel_04.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_Gravel_04.Footstep_Gravel_04"
+   ]
+  },
+  {
+   "base": "Footstep_Gravel_05",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_Gravel_05.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_Gravel_05.Footstep_Gravel_05"
+   ]
+  },
+  {
+   "base": "Footstep_Gravel_06",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_Gravel_06.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_Gravel_06.Footstep_Gravel_06"
+   ]
+  },
+  {
+   "base": "Footstep_MetalGrate_01",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_MetalGrate_01.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_MetalGrate_01.Footstep_MetalGrate_01"
+   ]
+  },
+  {
+   "base": "Footstep_MetalGrate_02",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_MetalGrate_02.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_MetalGrate_02.Footstep_MetalGrate_02"
+   ]
+  },
+  {
+   "base": "Footstep_MetalGrate_03",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_MetalGrate_03.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_MetalGrate_03.Footstep_MetalGrate_03"
+   ]
+  },
+  {
+   "base": "Footstep_MetalGrate_04",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_MetalGrate_04.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_MetalGrate_04.Footstep_MetalGrate_04"
+   ]
+  },
+  {
+   "base": "Footstep_MetalGrate_05",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_MetalGrate_05.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_MetalGrate_05.Footstep_MetalGrate_05"
+   ]
+  },
+  {
+   "base": "Footstep_MetalGrate_06",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_MetalGrate_06.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_MetalGrate_06.Footstep_MetalGrate_06"
+   ]
+  },
+  {
+   "base": "Footstep_WetConcrete_01",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_WetConcrete_01.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_WetConcrete_01.Footstep_WetConcrete_01"
+   ]
+  },
+  {
+   "base": "Footstep_WetConcrete_02",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_WetConcrete_02.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_WetConcrete_02.Footstep_WetConcrete_02"
+   ]
+  },
+  {
+   "base": "Footstep_WetConcrete_03",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_WetConcrete_03.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_WetConcrete_03.Footstep_WetConcrete_03"
+   ]
+  },
+  {
+   "base": "Footstep_WetConcrete_04",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_WetConcrete_04.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_WetConcrete_04.Footstep_WetConcrete_04"
+   ]
+  },
+  {
+   "base": "Footstep_WetConcrete_05",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_WetConcrete_05.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_WetConcrete_05.Footstep_WetConcrete_05"
+   ]
+  },
+  {
+   "base": "Footstep_WetConcrete_06",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Footstep_WetConcrete_06.wav",
+   "imported": [
+    "/Game/Audio/SFX/Footstep_WetConcrete_06.Footstep_WetConcrete_06"
+   ]
+  },
+  {
+   "base": "Glass_Break",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Glass_Break.wav",
+   "imported": [
+    "/Game/Audio/SFX/Glass_Break.Glass_Break"
+   ]
+  },
+  {
+   "base": "Ladder_Rung",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Ladder_Rung.wav",
+   "imported": [
+    "/Game/Audio/SFX/Ladder_Rung.Ladder_Rung"
+   ]
+  },
+  {
+   "base": "Metal_Creak_01",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Metal_Creak_01.wav",
+   "imported": [
+    "/Game/Audio/SFX/Metal_Creak_01.Metal_Creak_01"
+   ]
+  },
+  {
+   "base": "Metal_Creak_02",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Metal_Creak_02.wav",
+   "imported": [
+    "/Game/Audio/SFX/Metal_Creak_02.Metal_Creak_02"
+   ]
+  },
+  {
+   "base": "Metal_Creak_03",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Metal_Creak_03.wav",
+   "imported": [
+    "/Game/Audio/SFX/Metal_Creak_03.Metal_Creak_03"
+   ]
+  },
+  {
+   "base": "Paper_Rustle",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Paper_Rustle.wav",
+   "imported": [
+    "/Game/Audio/SFX/Paper_Rustle.Paper_Rustle"
+   ]
+  },
+  {
+   "base": "Park_Ambience",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Park_Ambience.wav",
+   "imported": [
+    "/Game/Audio/SFX/Park_Ambience.Park_Ambience"
+   ]
+  },
+  {
+   "base": "Rain_Bed_Heavy",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Rain_Bed_Heavy.wav",
+   "imported": [
+    "/Game/Audio/SFX/Rain_Bed_Heavy.Rain_Bed_Heavy"
+   ]
+  },
+  {
+   "base": "Rain_Bed_Medium",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Rain_Bed_Medium.wav",
+   "imported": [
+    "/Game/Audio/SFX/Rain_Bed_Medium.Rain_Bed_Medium"
+   ]
+  },
+  {
+   "base": "Ratchet_Clank",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Ratchet_Clank.wav",
+   "imported": [
+    "/Game/Audio/SFX/Ratchet_Clank.Ratchet_Clank"
+   ]
+  },
+  {
+   "base": "Stinger_Approach",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Stinger_Approach.wav",
+   "imported": [
+    "/Game/Audio/SFX/Stinger_Approach.Stinger_Approach"
+   ]
+  },
+  {
+   "base": "Stinger_Death",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Stinger_Death.wav",
+   "imported": [
+    "/Game/Audio/SFX/Stinger_Death.Stinger_Death"
+   ]
+  },
+  {
+   "base": "Stinger_Jumpscare",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Stinger_Jumpscare.wav",
+   "imported": [
+    "/Game/Audio/SFX/Stinger_Jumpscare.Stinger_Jumpscare"
+   ]
+  },
+  {
+   "base": "Stinger_Whisper",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Stinger_Whisper.wav",
+   "imported": [
+    "/Game/Audio/SFX/Stinger_Whisper.Stinger_Whisper"
+   ]
+  },
+  {
+   "base": "Valve_Hiss",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Valve_Hiss.wav",
+   "imported": [
+    "/Game/Audio/SFX/Valve_Hiss.Valve_Hiss"
+   ]
+  },
+  {
+   "base": "Wind_Bed_Gusty",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Wind_Bed_Gusty.wav",
+   "imported": [
+    "/Game/Audio/SFX/Wind_Bed_Gusty.Wind_Bed_Gusty"
+   ]
+  },
+  {
+   "base": "Wind_Bed_Low",
+   "pkg": "/Game/Audio/SFX",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Generated\\Wind_Bed_Low.wav",
+   "imported": [
+    "/Game/Audio/SFX/Wind_Bed_Low.Wind_Bed_Low"
+   ]
+  },
+  {
+   "base": "CS_FINALE_Escape_Dawn",
+   "pkg": "/Game/Audio/Music",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\CS_FINALE_Escape_Dawn.wav",
+   "imported": [
+    "/Game/Audio/Music/CS_FINALE_Escape_Dawn.CS_FINALE_Escape_Dawn"
+   ]
+  },
+  {
+   "base": "CS_INTRO_Arrival",
+   "pkg": "/Game/Audio/Music",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\CS_INTRO_Arrival.wav",
+   "imported": [
+    "/Game/Audio/Music/CS_INTRO_Arrival.CS_INTRO_Arrival"
+   ]
+  },
+  {
+   "base": "CS_MIDPOINT_Discovery",
+   "pkg": "/Game/Audio/Music",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\CS_MIDPOINT_Discovery.wav",
+   "imported": [
+    "/Game/Audio/Music/CS_MIDPOINT_Discovery.CS_MIDPOINT_Discovery"
+   ]
+  },
+  {
+   "base": "MUS_Ambient_Factory",
+   "pkg": "/Game/Audio/Music",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\MUS_Ambient_Factory.wav",
+   "imported": [
+    "/Game/Audio/Music/MUS_Ambient_Factory.MUS_Ambient_Factory"
+   ]
+  },
+  {
+   "base": "MUS_Ambient_Park",
+   "pkg": "/Game/Audio/Music",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\MUS_Ambient_Park.wav",
+   "imported": [
+    "/Game/Audio/Music/MUS_Ambient_Park.MUS_Ambient_Park"
+   ]
+  },
+  {
+   "base": "MUS_Chase_1",
+   "pkg": "/Game/Audio/Music",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\MUS_Chase_1.wav",
+   "imported": [
+    "/Game/Audio/Music/MUS_Chase_1.MUS_Chase_1"
+   ]
+  },
+  {
+   "base": "MUS_Chase_2",
+   "pkg": "/Game/Audio/Music",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\MUS_Chase_2.wav",
+   "imported": [
+    "/Game/Audio/Music/MUS_Chase_2.MUS_Chase_2"
+   ]
+  },
+  {
+   "base": "MUS_Menu_Title",
+   "pkg": "/Game/Audio/Music",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\MUS_Menu_Title.wav",
+   "imported": [
+    "/Game/Audio/Music/MUS_Menu_Title.MUS_Menu_Title"
+   ]
+  },
+  {
+   "base": "STG_Death",
+   "pkg": "/Game/Audio/Music",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\PCM16\\STG_Death.wav",
+   "imported": [
+    "/Game/Audio/Music/STG_Death.STG_Death"
+   ]
+  },
+  {
+   "base": "STG_Jumpscare",
+   "pkg": "/Game/Audio/Music",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\PCM16\\STG_Jumpscare.wav",
+   "imported": [
+    "/Game/Audio/Music/STG_Jumpscare.STG_Jumpscare"
+   ]
+  },
+  {
+   "base": "STG_Lose",
+   "pkg": "/Game/Audio/Music",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\PCM16\\STG_Lose.wav",
+   "imported": [
+    "/Game/Audio/Music/STG_Lose.STG_Lose"
+   ]
+  },
+  {
+   "base": "STG_Win_Dawn",
+   "pkg": "/Game/Audio/Music",
+   "wav": "E:\\GNight\\Audio\\Mastered_dcfix\\Music\\PCM16\\STG_Win_Dawn.wav",
+   "imported": [
+    "/Game/Audio/Music/STG_Win_Dawn.STG_Win_Dawn"
+   ]
+  }
+ ],
+ "settings_drifted": 61,
+ "saved": [
+  "/Game/Audio/SFX/Bucket_Drop.Bucket_Drop",
+  "/Game/Audio/SFX/Chain_Rattle.Chain_Rattle",
+  "/Game/Audio/SFX/Distant_Thunder.Distant_Thunder",
+  "/Game/Audio/SFX/Distant_Thunder_Close.Distant_Thunder_Close",
+  "/Game/Audio/SFX/Door_Swing.Door_Swing",
+  "/Game/Audio/SFX/Endo_Jaw_Clack.Endo_Jaw_Clack",
+  "/Game/Audio/SFX/Endo_Jaw_Open.Endo_Jaw_Open",
+  "/Game/Audio/SFX/Endo_Metal_Impact.Endo_Metal_Impact",
+  "/Game/Audio/SFX/Endo_Servo_Whine.Endo_Servo_Whine",
+  "/Game/Audio/SFX/Endo_Step_Metal_01.Endo_Step_Metal_01",
+  "/Game/Audio/SFX/Endo_Step_Metal_02.Endo_Step_Metal_02",
+  "/Game/Audio/SFX/Endo_Step_Metal_03.Endo_Step_Metal_03",
+  "/Game/Audio/SFX/Endo_Step_Metal_04.Endo_Step_Metal_04",
+  "/Game/Audio/SFX/Factory_RoomTone.Factory_RoomTone",
+  "/Game/Audio/SFX/Footstep_Gravel_01.Footstep_Gravel_01",
+  "/Game/Audio/SFX/Footstep_Gravel_02.Footstep_Gravel_02",
+  "/Game/Audio/SFX/Footstep_Gravel_03.Footstep_Gravel_03",
+  "/Game/Audio/SFX/Footstep_Gravel_04.Footstep_Gravel_04",
+  "/Game/Audio/SFX/Footstep_Gravel_05.Footstep_Gravel_05",
+  "/Game/Audio/SFX/Footstep_Gravel_06.Footstep_Gravel_06",
+  "/Game/Audio/SFX/Footstep_MetalGrate_01.Footstep_MetalGrate_01",
+  "/Game/Audio/SFX/Footstep_MetalGrate_02.Footstep_MetalGrate_02",
+  "/Game/Audio/SFX/Footstep_MetalGrate_03.Footstep_MetalGrate_03",
+  "/Game/Audio/SFX/Footstep_MetalGrate_04.Footstep_MetalGrate_04",
+  "/Game/Audio/SFX/Footstep_MetalGrate_05.Footstep_MetalGrate_05",
+  "/Game/Audio/SFX/Footstep_MetalGrate_06.Footstep_MetalGrate_06",
+  "/Game/Audio/SFX/Footstep_WetConcrete_01.Footstep_WetConcrete_01",
+  "/Game/Audio/SFX/Footstep_WetConcrete_02.Footstep_WetConcrete_02",
+  "/Game/Audio/SFX/Footstep_WetConcrete_03.Footstep_WetConcrete_03",
+  "/Game/Audio/SFX/Footstep_WetConcrete_04.Footstep_WetConcrete_04",
+  "/Game/Audio/SFX/Footstep_WetConcrete_05.Footstep_WetConcrete_05",
+  "/Game/Audio/SFX/Footstep_WetConcrete_06.Footstep_WetConcrete_06",
+  "/Game/Audio/SFX/Glass_Break.Glass_Break",
+  "/Game/Audio/SFX/Ladder_Rung.Ladder_Rung",
+  "/Game/Audio/SFX/Metal_Creak_01.Metal_Creak_01",
+  "/Game/Audio/SFX/Metal_Creak_02.Metal_Creak_02",
+  "/Game/Audio/SFX/Metal_Creak_03.Metal_Creak_03",
+  "/Game/Audio/SFX/Paper_Rustle.Paper_Rustle",
+  "/Game/Audio/SFX/Park_Ambience.Park_Ambience",
+  "/Game/Audio/SFX/Rain_Bed_Heavy.Rain_Bed_Heavy",
+  "/Game/Audio/SFX/Rain_Bed_Medium.Rain_Bed_Medium",
+  "/Game/Audio/SFX/Ratchet_Clank.Ratchet_Clank",
+  "/Game/Audio/SFX/Stinger_Approach.Stinger_Approach",
+  "/Game/Audio/SFX/Stinger_Death.Stinger_Death",
+  "/Game/Audio/SFX/Stinger_Jumpscare.Stinger_Jumpscare",
+  "/Game/Audio/SFX/Stinger_Whisper.Stinger_Whisper",
+  "/Game/Audio/SFX/Valve_Hiss.Valve_Hiss",
+  "/Game/Audio/SFX/Wind_Bed_Gusty.Wind_Bed_Gusty",
+  "/Game/Audio/SFX/Wind_Bed_Low.Wind_Bed_Low",
+  "/Game/Audio/Music/CS_FINALE_Escape_Dawn.CS_FINALE_Escape_Dawn",
+  "/Game/Audio/Music/CS_INTRO_Arrival.CS_INTRO_Arrival",
+  "/Game/Audio/Music/CS_MIDPOINT_Discovery.CS_MIDPOINT_Discovery",
+  "/Game/Audio/Music/MUS_Ambient_Factory.MUS_Ambient_Factory",
+  "/Game/Audio/Music/MUS_Ambient_Park.MUS_Ambient_Park",
+  "/Game/Audio/Music/MUS_Chase_1.MUS_Chase_1",
+  "/Game/Audio/Music/MUS_Chase_2.MUS_Chase_2",
+  "/Game/Audio/Music/MUS_Menu_Title.MUS_Menu_Title",
+  "/Game/Audio/Music/STG_Death.STG_Death",
+  "/Game/Audio/Music/STG_Jumpscare.STG_Jumpscare",
+  "/Game/Audio/Music/STG_Lose.STG_Lose",
+  "/Game/Audio/Music/STG_Win_Dawn.STG_Win_Dawn"
+ ]
+}

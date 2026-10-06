@@ -1,0 +1,580 @@
+{
+ "map_ok": true,
+ "actor_count": 50,
+ "rows": [
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_1",
+   "label": "Home_Roof",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_2",
+   "label": "Home_Ceiling",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_3",
+   "label": "Home_Floor",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_4",
+   "label": "Home_Courtyard",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_5",
+   "label": "Home_WindowFrames",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_6",
+   "label": "Home_Glass",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_7",
+   "label": "Home_Door_Entry",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_8",
+   "label": "Home_Door_Inner",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_9",
+   "label": "Home_Stove",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_10",
+   "label": "Home_Samovar",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_11",
+   "label": "Home_Bed",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_12",
+   "label": "Home_Table",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_13",
+   "label": "Home_Radiator",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_14",
+   "label": "Home_Chest",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_15",
+   "label": "Home_Well",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_16",
+   "label": "Home_FloorWet",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_17",
+   "label": "Home_Curtain_H6",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "DirectionalLight",
+   "name": "DirectionalLight_0",
+   "label": "DawnSun_East",
+   "loc": [
+    900.0,
+    -240.0,
+    2000.0
+   ]
+  },
+  {
+   "class": "SkyAtmosphere",
+   "name": "SkyAtmosphere_0",
+   "label": "SkyAtmosphere_Dawn",
+   "loc": [
+    760.0,
+    300.0,
+    400.0
+   ]
+  },
+  {
+   "class": "SkyLight",
+   "name": "SkyLight_0",
+   "label": "Skylight_Dawn",
+   "loc": [
+    760.0,
+    -240.0,
+    240.0
+   ]
+  },
+  {
+   "class": "PointLight",
+   "name": "PointLight_0",
+   "label": "Lamp_Vestibule",
+   "loc": [
+    195.0,
+    -40.0,
+    200.0
+   ]
+  },
+  {
+   "class": "PointLight",
+   "name": "PointLight_1",
+   "label": "Lamp_Kitchen",
+   "loc": [
+    480.0,
+    -330.0,
+    236.0
+   ]
+  },
+  {
+   "class": "PointLight",
+   "name": "PointLight_2",
+   "label": "Lamp_Corridor",
+   "loc": [
+    700.0,
+    -90.0,
+    236.0
+   ]
+  },
+  {
+   "class": "PointLight",
+   "name": "PointLight_3",
+   "label": "Lamp_Bathroom",
+   "loc": [
+    410.0,
+    -560.0,
+    236.0
+   ]
+  },
+  {
+   "class": "PointLight",
+   "name": "PointLight_4",
+   "label": "Lamp_MainRoom",
+   "loc": [
+    1260.0,
+    -400.0,
+    236.0
+   ]
+  },
+  {
+   "class": "PointLight",
+   "name": "PointLight_5",
+   "label": "Lamp_MainRoom2",
+   "loc": [
+    1300.0,
+    -616.0,
+    79.0
+   ]
+  },
+  {
+   "class": "PointLight",
+   "name": "PointLight_6",
+   "label": "Lamp_Window_H6",
+   "loc": [
+    1360.0,
+    150.0,
+    190.0
+   ]
+  },
+  {
+   "class": "PointLight",
+   "name": "PointLight_7",
+   "label": "Lamp_Stairwell",
+   "loc": [
+    62.0,
+    -184.0,
+    210.0
+   ]
+  },
+  {
+   "class": "ExponentialHeightFog",
+   "name": "ExponentialHeightFog_0",
+   "label": "Fog_Dawn",
+   "loc": [
+    700.0,
+    300.0,
+    0.0
+   ]
+  },
+  {
+   "class": "PostProcessVolume",
+   "name": "PostProcessVolume_0",
+   "label": "PPV_HomeDawn",
+   "loc": [
+    780.0,
+    -240.0,
+    125.0
+   ]
+  },
+  {
+   "class": "NavMeshBoundsVolume",
+   "name": "NavMeshBoundsVolume_0",
+   "label": "NavMeshBoundsVolume_Home",
+   "loc": [
+    400.0,
+    0.0,
+    250.0
+   ]
+  },
+  {
+   "class": "NavModifierVolume",
+   "name": "NavModifierVolume_0",
+   "label": "NavModifier_Well_Null",
+   "loc": [
+    700.0,
+    700.0,
+    93.0
+   ]
+  },
+  {
+   "class": "PlayerStart",
+   "name": "PlayerStart_0",
+   "label": "PlayerStart_Home",
+   "loc": [
+    700.0,
+    400.0,
+    342.0
+   ]
+  },
+  {
+   "class": "TargetPoint",
+   "name": "TargetPoint_0",
+   "label": "TP_Courtyard",
+   "loc": [
+    700.0,
+    1000.0,
+    0.0
+   ]
+  },
+  {
+   "class": "TargetPoint",
+   "name": "TargetPoint_1",
+   "label": "TP_Well",
+   "loc": [
+    700.0,
+    700.0,
+    60.0
+   ]
+  },
+  {
+   "class": "TargetPoint",
+   "name": "TargetPoint_2",
+   "label": "TP_Entrance",
+   "loc": [
+    195.0,
+    -60.0,
+    0.0
+   ]
+  },
+  {
+   "class": "TargetPoint",
+   "name": "TargetPoint_3",
+   "label": "TP_MainRoom",
+   "loc": [
+    1260.0,
+    -400.0,
+    0.0
+   ]
+  },
+  {
+   "class": "TargetPoint",
+   "name": "TargetPoint_4",
+   "label": "TP_Bed",
+   "loc": [
+    800.0,
+    -310.0,
+    0.0
+   ]
+  },
+  {
+   "class": "TargetPoint",
+   "name": "TargetPoint_5",
+   "label": "TP_Samovar",
+   "loc": [
+    490.0,
+    -286.0,
+    0.0
+   ]
+  },
+  {
+   "class": "TargetPoint",
+   "name": "TargetPoint_6",
+   "label": "TP_Window_H6",
+   "loc": [
+    1360.0,
+    140.0,
+    0.0
+   ]
+  },
+  {
+   "class": "RecastNavMesh",
+   "name": "RecastNavMesh-Default",
+   "label": "RecastNavMesh-Default",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_0",
+   "label": "Home_Walls",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "class": "StaticMeshActor",
+   "name": "StaticMeshActor_19",
+   "label": "SM_Home_Ground",
+   "loc": [
+    400.0,
+    0.0,
+    -14.0
+   ]
+  },
+  {
+   "class": "AudioVolume",
+   "name": "AudioVolume_0",
+   "label": "HZ_H4_MainRoom",
+   "loc": [
+    1290.0,
+    410.0,
+    125.0
+   ]
+  },
+  {
+   "class": "AudioVolume",
+   "name": "AudioVolume_1",
+   "label": "HZ_H5_Bedroom",
+   "loc": [
+    830.0,
+    350.0,
+    125.0
+   ]
+  },
+  {
+   "class": "AudioVolume",
+   "name": "AudioVolume_2",
+   "label": "HZ_H2_Corridor",
+   "loc": [
+    670.0,
+    90.0,
+    125.0
+   ]
+  },
+  {
+   "class": "AudioVolume",
+   "name": "AudioVolume_3",
+   "label": "HZ_H7_Bathroom",
+   "loc": [
+    410.0,
+    560.0,
+    125.0
+   ]
+  },
+  {
+   "class": "AudioVolume",
+   "name": "AudioVolume_4",
+   "label": "HZ_H0_Courtyard",
+   "loc": [
+    700.0,
+    -710.0,
+    300.0
+   ]
+  },
+  {
+   "class": "TargetPoint",
+   "name": "TargetPoint_7",
+   "label": "TP_Stairwell",
+   "loc": [
+    140.0,
+    200.0,
+    0.0
+   ]
+  },
+  {
+   "class": "BP_Threat_C",
+   "name": "BP_Threat_C_0",
+   "label": "BP_Threat_C_0",
+   "loc": [
+    700.0,
+    700.0,
+    92.0
+   ]
+  }
+ ],
+ "threat": {
+  "loc": [
+   700.0,
+   700.0,
+   92.0
+  ],
+  "rot": 180.0,
+  "tuning": {
+   "wander_radius": 1800.0,
+   "attack_distance": 220.0,
+   "hearing_range": 4000.0,
+   "stalk_acceptance_radius": 440.0,
+   "retreat_distance": 2400.0,
+   "flashlight_lethal_range": 900.0,
+   "flashlight_vertical_lethal_range": 900.0,
+   "wander_speed": 170.0,
+   "walk_speed": "UNSETTABLE",
+   "stalk_speed": 260.0,
+   "charge_speed": 520.0
+  },
+  "candidates": [
+   {
+    "x": 700,
+    "y": 1150,
+    "on_mesh": false,
+    "z": null,
+    "planar_from_pawn": 750.0
+   },
+   {
+    "x": 700,
+    "y": 1200,
+    "on_mesh": false,
+    "z": null,
+    "planar_from_pawn": 800.0
+   },
+   {
+    "x": 700,
+    "y": 1300,
+    "on_mesh": false,
+    "z": null,
+    "planar_from_pawn": 900.0
+   },
+   {
+    "x": 1150,
+    "y": 400,
+    "on_mesh": false,
+    "z": null,
+    "planar_from_pawn": 450.0
+   },
+   {
+    "x": 1150,
+    "y": 1150,
+    "on_mesh": false,
+    "z": null,
+    "planar_from_pawn": 874.6
+   },
+   {
+    "x": 200,
+    "y": 1150,
+    "on_mesh": false,
+    "z": null,
+    "planar_from_pawn": 901.4
+   },
+   {
+    "x": 700,
+    "y": 1450,
+    "on_mesh": false,
+    "z": null,
+    "planar_from_pawn": 1050.0
+   }
+  ]
+ },
+ "on_mesh": 0,
+ "hits": []
+}

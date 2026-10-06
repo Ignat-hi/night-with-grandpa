@@ -1,0 +1,20 @@
+== SYMBOL CHECK in UnrealEditor-GrandpaNight.dll
+   present: target_section, wrapper_index, clothing_array, engine_lookup
+== the stages BindClothAssetToSection is built from are present in this binary
+== BEFORE
+   GN_Grandpa      77400936 B  2026-09-14 23:04:55  099563D993EF029F
+   BP_Threat          77735 B  2026-09-30 11:39:56  109DEDAC27FD9C49
+   CA_GN_Cloak      1241042 B  2026-10-04 22:04:32  02941FA8A3CEEB66
+== launch -ExecCmds=-ExecCmds="py E:\GNight\_staging\build\w8_cloth_bind.py"
+
+== SCRIPT LOG LINES, verbatim from a COPY of the engine log
+   (no [W8...] lines -- the script did not run)
+
+== errors in the log: 0
+
+== AFTER
+   GN_Grandpa      77400936 B  2026-09-14 23:04:55  099563D993EF029F
+   BP_Threat          77735 B  2026-09-30 11:39:56  109DEDAC27FD9C49
+   CA_GN_Cloak      1241042 B  2026-10-04 22:04:32  02941FA8A3CEEB66
+
+== NO FRESH RECEIPT at E:\GNight\_staging\w8_cloth_bind.json -- treat the run as UNVERIFIED

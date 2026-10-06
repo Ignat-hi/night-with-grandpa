@@ -1,0 +1,1044 @@
+{
+ "started_utc": "2026-10-03T20:01:20Z",
+ "material_path": "/Game/GN_Character/GN_Face",
+ "try_pin_name_api": false,
+ "stage_done": [
+  "load",
+  "census",
+  "scalars_textures",
+  "walk_MP_EMISSIVE_COLOR",
+  "walk_MP_BASE_COLOR",
+  "walk_MP_ROUGHNESS",
+  "walk_done",
+  "eval_clamp",
+  "eval_root",
+  "instances",
+  "threat_slots",
+  "done"
+ ],
+ "properties": {
+  "MP_EMISSIVE_COLOR": {
+   "root_class": "MaterialExpressionMultiply",
+   "rendered": [
+    "MaterialExpressionMultiply  @(0.0,-100.0)  consts={\"const_a\": 0.0, \"const_b\": 1.0}  pins=UNRESOLVED",
+    "  . connected pin[0] resolved to 'A':",
+    "      MaterialExpressionMultiply  @(-600.0,150.0)  consts={\"const_a\": 0.0, \"const_b\": 1.0}  pins=UNRESOLVED",
+    "        . connected pin[0] resolved to 'A':",
+    "            MaterialExpressionTextureSample  @(-800.0,100.0)  texture=<Object '/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k' (0x000000020CFC7E00) Class 'Texture2D'>  pins=UNRESOLVED",
+    "              . pin[0] 'Coordinates' UNCONNECTED -> const fallback",
+    "        . connected pin[1] resolved to 'B':",
+    "            MaterialExpressionScalarParameter  @(-800.0,250.0)  name=EyeEmissive  consts={\"default_value\": 8.0}  pins=no_inputs",
+    "  . connected pin[1] resolved to 'B':",
+    "      MaterialExpressionClamp  @(-200.0,-500.0)  UNREADABLE:{\"const_min\": [\"const_min(Exception)\", \"constmin(Exception)\"], \"const_max\": [\"const_max(Exception)\", \"constmax(Exception)\"]}  pins=UNRESOLVED",
+    "        . connected pin[0] resolved to 'Min':",
+    "            MaterialExpressionAdd  @(-400.0,-500.0)  consts={\"const_a\": 0.0, \"const_b\": 1.0}  pins=UNRESOLVED",
+    "              . connected pin[0] resolved to 'A':",
+    "                  MaterialExpressionAdd  @(-600.0,-400.0)  consts={\"const_a\": 0.0, \"const_b\": 1.0}  pins=UNRESOLVED",
+    "                    . connected pin[0] resolved to 'A':",
+    "                        MaterialExpressionMultiply  @(-800.0,-400.0)  consts={\"const_a\": 0.0, \"const_b\": 0.20000000298023224}  pins=UNRESOLVED",
+    "                          . connected pin[0] resolved to 'A':",
+    "                              MaterialExpressionSine  @(-1000.0,-400.0)  pins=UNRESOLVED",
+    "                                . connected pin[0] resolved to 'Input':",
+    "                                    MaterialExpressionMultiply  @(-1200.0,-400.0)  consts={\"const_a\": 0.0, \"const_b\": 1.3819999694824219}  pins=UNRESOLVED",
+    "                                      . connected pin[0] resolved to 'A':",
+    "                                          MaterialExpressionTime  @(-1400.0,-400.0)  time={\"override_period\": 0.0, \"period\": 0.0, \"ignore_pause\": 0.0}  pins=no_inputs",
+    "                                      . pin[1] 'B' UNCONNECTED -> const fallback",
+    "                          . pin[1] 'B' UNCONNECTED -> const fallback",
+    "                    . pin[1] 'B' UNCONNECTED -> const fallback",
+    "              . connected pin[1] resolved to 'B':",
+    "                  MaterialExpressionMultiply  @(-800.0,-600.0)  consts={\"const_a\": 0.0, \"const_b\": 0.029999999329447746}  pins=UNRESOLVED",
+    "                    . connected pin[0] resolved to 'A':",
+    "                        MaterialExpressionSine  @(-1000.0,-600.0)  pins=UNRESOLVED",
+    "                          . connected pin[0] resolved to 'Input':",
+    "                              MaterialExpressionMultiply  @(-1200.0,-600.0)  consts={\"const_a\": 0.0, \"const_b\": 45.869998931884766}  pins=UNRESOLVED",
+    "                                . connected pin[0] resolved to 'A':",
+    "                                    MaterialExpressionTime  @(-1400.0,-600.0)  time={\"override_period\": 0.0, \"period\": 0.0, \"ignore_pause\": 0.0}  pins=no_inputs",
+    "                                . pin[1] 'B' UNCONNECTED -> const fallback",
+    "                    . pin[1] 'B' UNCONNECTED -> const fallback",
+    "        . pin[1] 'Max' UNCONNECTED -> const fallback",
+    "        . pin[2] 'Input' UNCONNECTED -> const fallback"
+   ],
+   "classes_in_order": [
+    "MaterialExpressionMultiply",
+    "MaterialExpressionMultiply",
+    "MaterialExpressionTextureSample",
+    "MaterialExpressionScalarParameter",
+    "MaterialExpressionClamp",
+    "MaterialExpressionAdd",
+    "MaterialExpressionAdd",
+    "MaterialExpressionMultiply",
+    "MaterialExpressionSine",
+    "MaterialExpressionMultiply",
+    "MaterialExpressionTime",
+    "MaterialExpressionMultiply",
+    "MaterialExpressionSine",
+    "MaterialExpressionMultiply",
+    "MaterialExpressionTime"
+   ],
+   "pin_resolutions": [
+    "UNRESOLVED",
+    "no_inputs"
+   ],
+   "pin_tiers_used": [
+    "?"
+   ],
+   "time_nodes": [
+    {
+     "override_period": 0.0,
+     "period": 0.0,
+     "ignore_pause": 0.0
+    },
+    {
+     "override_period": 0.0,
+     "period": 0.0,
+     "ignore_pause": 0.0
+    }
+   ],
+   "constants": {
+    "0_MaterialExpressionMultiply": {
+     "const_a": 0.0,
+     "const_b": 1.0
+    },
+    "1_MaterialExpressionMultiply": {
+     "const_a": 0.0,
+     "const_b": 1.0
+    },
+    "3_MaterialExpressionScalarParameter": {
+     "default_value": 8.0
+    },
+    "5_MaterialExpressionAdd": {
+     "const_a": 0.0,
+     "const_b": 1.0
+    },
+    "6_MaterialExpressionAdd": {
+     "const_a": 0.0,
+     "const_b": 1.0
+    },
+    "7_MaterialExpressionMultiply": {
+     "const_a": 0.0,
+     "const_b": 0.20000000298023224
+    },
+    "9_MaterialExpressionMultiply": {
+     "const_a": 0.0,
+     "const_b": 1.3819999694824219
+    },
+    "11_MaterialExpressionMultiply": {
+     "const_a": 0.0,
+     "const_b": 0.029999999329447746
+    },
+    "13_MaterialExpressionMultiply": {
+     "const_a": 0.0,
+     "const_b": 45.869998931884766
+    }
+   },
+   "clamps": [
+    {
+     "const_min": null,
+     "const_max": null,
+     "clamp_unreadable": {
+      "const_min": [
+       "const_min(Exception)",
+       "constmin(Exception)"
+      ],
+      "const_max": [
+       "const_max(Exception)",
+       "constmax(Exception)"
+      ]
+     }
+    }
+   ]
+  },
+  "MP_BASE_COLOR": {
+   "root_class": "MaterialExpressionTextureSample",
+   "rendered": [
+    "MaterialExpressionTextureSample  @(-260.0,0.0)  texture=<Object '/Game/GN_Character/antag_face_4k.antag_face_4k' (0x000000020CFC8400) Class 'Texture2D'>  pins=UNRESOLVED",
+    "  . pin[0] 'Coordinates' UNCONNECTED -> const fallback"
+   ],
+   "classes_in_order": [
+    "MaterialExpressionTextureSample"
+   ],
+   "pin_resolutions": [
+    "UNRESOLVED"
+   ],
+   "pin_tiers_used": [
+    "?"
+   ],
+   "time_nodes": [],
+   "constants": {},
+   "clamps": []
+  },
+  "MP_ROUGHNESS": {
+   "root_class": "MaterialExpressionLinearInterpolate",
+   "rendered": [
+    "MaterialExpressionLinearInterpolate  @(-1000.0,370.0)  pins=UNRESOLVED",
+    "  . connected pin[0] resolved to 'A':",
+    "      MaterialExpressionConstant  @(-1200.0,300.0)  consts={\"r\": 0.5}  pins=no_inputs",
+    "  . connected pin[1] resolved to 'B':",
+    "      MaterialExpressionConstant  @(-1200.0,450.0)  consts={\"r\": 0.05000000074505806}  pins=no_inputs",
+    "  . connected pin[2] resolved to 'Alpha':",
+    "      MaterialExpressionTextureSample  @(-800.0,100.0)  texture=<Object '/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k' (0x000000020CFC7E00) Class 'Texture2D'>  pins=UNRESOLVED",
+    "        . pin[0] 'Coordinates' UNCONNECTED -> const fallback"
+   ],
+   "classes_in_order": [
+    "MaterialExpressionLinearInterpolate",
+    "MaterialExpressionConstant",
+    "MaterialExpressionConstant",
+    "MaterialExpressionTextureSample"
+   ],
+   "pin_resolutions": [
+    "UNRESOLVED",
+    "no_inputs"
+   ],
+   "pin_tiers_used": [
+    "?"
+   ],
+   "time_nodes": [],
+   "constants": {
+    "1_MaterialExpressionConstant": {
+     "r": 0.5
+    },
+    "2_MaterialExpressionConstant": {
+     "r": 0.05000000074505806
+    }
+   },
+   "clamps": []
+  }
+ },
+ "all_expressions": [],
+ "instances": [],
+ "threat_slots": [
+  {
+   "via": "mesh_asset_direct",
+   "component": "GN_Grandpa",
+   "error": "Exception: SkeletalMesh: Failed to find property 'override_materials' for attribute 'override_materials' on 'SkeletalMesh'"
+  }
+ ],
+ "eval": {
+  "scalarmap": {
+   "EyeEmissive": 8.0
+  },
+  "clamp_count": 1,
+  "time_node_count": 2,
+  "sine_node_count": 2,
+  "pin_resolutions": [
+   "UNRESOLVED",
+   "no_inputs"
+  ],
+  "clamps": [
+   {
+    "clamp_index": 0,
+    "const_min": null,
+    "const_max": null,
+    "clamp_unreadable": {
+     "const_min": [
+      "const_min(Exception)",
+      "constmin(Exception)"
+     ],
+     "const_max": [
+      "const_max(Exception)",
+      "constmax(Exception)"
+     ]
+    },
+    "pin_resolution": "UNRESOLVED",
+    "pin_tier_used": "xy_heuristic",
+    "n_candidates_per_t": [
+     1
+    ],
+    "curve_first_9": [
+     [
+      1.0
+     ],
+     [
+      1.0
+     ],
+     [
+      1.0
+     ],
+     [
+      1.0
+     ],
+     [
+      1.0
+     ],
+     [
+      1.0
+     ],
+     [
+      1.0
+     ],
+     [
+      1.0
+     ],
+     [
+      1.0
+     ]
+    ],
+    "t_span": [
+     0.0,
+     9.1
+    ],
+    "envelope": [
+     0.7700731674416386,
+     1.0
+    ],
+    "n_distinct": 1016,
+    "min": 0.7700731674416386,
+    "max": 1.0,
+    "spread_over_mean": 0.25979359134705643,
+    "is_time_driven": true,
+    "verdict": "MOVES"
+   }
+  ],
+  "root_probe_times": [
+   0.0,
+   1.1375
+  ],
+  "root_probe_rationale": "t=0 against t=T/4 (the breath crest); t=T/2 is the MEAN and cannot discriminate",
+  "root_at_t0": [
+   8.0
+  ],
+  "root_at_quarter_period": [
+   8.0
+  ],
+  "root_is_time_driven": false
+ },
+ "failures": [],
+ "warnings": [],
+ "transcript": [
+  "loaded /Game/GN_Character/GN_Face",
+  "-- flushed receipt; stages complete: load",
+  "expression_count = 19",
+  "classes: MaterialExpressionTextureSample, MaterialExpressionTime, MaterialExpressionMultiply, MaterialExpressionSine, MaterialExpressionMultiply, MaterialExpressionAdd, MaterialExpressionTime, MaterialExpressionMultiply, MaterialExpressionSine, MaterialExpressionMultiply, MaterialExpressionAdd, MaterialExpressionClamp, MaterialExpressionTextureSample, MaterialExpressionScalarParameter, MaterialExpressionMultiply, MaterialExpressionMultiply, MaterialExpressionConstant, MaterialExpressionConstant, MaterialExpressionLinearInterpolate",
+  "-- flushed receipt; stages complete: load, census",
+  "scalar parameter names: EyeEmissive",
+  "EyeEmissive DEFAULT = 8.0   (E2 authored 8.0)",
+  "texture used: /Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k",
+  "texture used: /Game/GN_Character/antag_face_4k.antag_face_4k",
+  "-- flushed receipt; stages complete: load, census, scalars_textures",
+  "",
+  "======== MP_EMISSIVE_COLOR  <- MaterialExpressionMultiply ========",
+  "MaterialExpressionMultiply  @(0.0,-100.0)  consts={\"const_a\": 0.0, \"const_b\": 1.0}  pins=UNRESOLVED",
+  "  . connected pin[0] resolved to 'A':",
+  "      MaterialExpressionMultiply  @(-600.0,150.0)  consts={\"const_a\": 0.0, \"const_b\": 1.0}  pins=UNRESOLVED",
+  "        . connected pin[0] resolved to 'A':",
+  "            MaterialExpressionTextureSample  @(-800.0,100.0)  texture=<Object '/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k' (0x000000020CFC7E00) Class 'Texture2D'>  pins=UNRESOLVED",
+  "              . pin[0] 'Coordinates' UNCONNECTED -> const fallback",
+  "        . connected pin[1] resolved to 'B':",
+  "            MaterialExpressionScalarParameter  @(-800.0,250.0)  name=EyeEmissive  consts={\"default_value\": 8.0}  pins=no_inputs",
+  "  . connected pin[1] resolved to 'B':",
+  "      MaterialExpressionClamp  @(-200.0,-500.0)  UNREADABLE:{\"const_min\": [\"const_min(Exception)\", \"constmin(Exception)\"], \"const_max\": [\"const_max(Exception)\", \"constmax(Exception)\"]}  pins=UNRESOLVED",
+  "        . connected pin[0] resolved to 'Min':",
+  "            MaterialExpressionAdd  @(-400.0,-500.0)  consts={\"const_a\": 0.0, \"const_b\": 1.0}  pins=UNRESOLVED",
+  "              . connected pin[0] resolved to 'A':",
+  "                  MaterialExpressionAdd  @(-600.0,-400.0)  consts={\"const_a\": 0.0, \"const_b\": 1.0}  pins=UNRESOLVED",
+  "                    . connected pin[0] resolved to 'A':",
+  "                        MaterialExpressionMultiply  @(-800.0,-400.0)  consts={\"const_a\": 0.0, \"const_b\": 0.20000000298023224}  pins=UNRESOLVED",
+  "                          . connected pin[0] resolved to 'A':",
+  "                              MaterialExpressionSine  @(-1000.0,-400.0)  pins=UNRESOLVED",
+  "                                . connected pin[0] resolved to 'Input':",
+  "                                    MaterialExpressionMultiply  @(-1200.0,-400.0)  consts={\"const_a\": 0.0, \"const_b\": 1.3819999694824219}  pins=UNRESOLVED",
+  "                                      . connected pin[0] resolved to 'A':",
+  "                                          MaterialExpressionTime  @(-1400.0,-400.0)  time={\"override_period\": 0.0, \"period\": 0.0, \"ignore_pause\": 0.0}  pins=no_inputs",
+  "                                      . pin[1] 'B' UNCONNECTED -> const fallback",
+  "                          . pin[1] 'B' UNCONNECTED -> const fallback",
+  "                    . pin[1] 'B' UNCONNECTED -> const fallback",
+  "              . connected pin[1] resolved to 'B':",
+  "                  MaterialExpressionMultiply  @(-800.0,-600.0)  consts={\"const_a\": 0.0, \"const_b\": 0.029999999329447746}  pins=UNRESOLVED",
+  "                    . connected pin[0] resolved to 'A':",
+  "                        MaterialExpressionSine  @(-1000.0,-600.0)  pins=UNRESOLVED",
+  "                          . connected pin[0] resolved to 'Input':",
+  "                              MaterialExpressionMultiply  @(-1200.0,-600.0)  consts={\"const_a\": 0.0, \"const_b\": 45.869998931884766}  pins=UNRESOLVED",
+  "                                . connected pin[0] resolved to 'A':",
+  "                                    MaterialExpressionTime  @(-1400.0,-600.0)  time={\"override_period\": 0.0, \"period\": 0.0, \"ignore_pause\": 0.0}  pins=no_inputs",
+  "                                . pin[1] 'B' UNCONNECTED -> const fallback",
+  "                    . pin[1] 'B' UNCONNECTED -> const fallback",
+  "        . pin[1] 'Max' UNCONNECTED -> const fallback",
+  "        . pin[2] 'Input' UNCONNECTED -> const fallback",
+  "-- flushed receipt; stages complete: load, census, scalars_textures, walk_MP_EMISSIVE_COLOR",
+  "",
+  "======== MP_BASE_COLOR  <- MaterialExpressionTextureSample ========",
+  "MaterialExpressionTextureSample  @(-260.0,0.0)  texture=<Object '/Game/GN_Character/antag_face_4k.antag_face_4k' (0x000000020CFC8400) Class 'Texture2D'>  pins=UNRESOLVED",
+  "  . pin[0] 'Coordinates' UNCONNECTED -> const fallback",
+  "-- flushed receipt; stages complete: load, census, scalars_textures, walk_MP_EMISSIVE_COLOR, walk_MP_BASE_COLOR",
+  "",
+  "======== MP_ROUGHNESS  <- MaterialExpressionLinearInterpolate ========",
+  "MaterialExpressionLinearInterpolate  @(-1000.0,370.0)  pins=UNRESOLVED",
+  "  . connected pin[0] resolved to 'A':",
+  "      MaterialExpressionConstant  @(-1200.0,300.0)  consts={\"r\": 0.5}  pins=no_inputs",
+  "  . connected pin[1] resolved to 'B':",
+  "      MaterialExpressionConstant  @(-1200.0,450.0)  consts={\"r\": 0.05000000074505806}  pins=no_inputs",
+  "  . connected pin[2] resolved to 'Alpha':",
+  "      MaterialExpressionTextureSample  @(-800.0,100.0)  texture=<Object '/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k' (0x000000020CFC7E00) Class 'Texture2D'>  pins=UNRESOLVED",
+  "        . pin[0] 'Coordinates' UNCONNECTED -> const fallback",
+  "-- flushed receipt; stages complete: load, census, scalars_textures, walk_MP_EMISSIVE_COLOR, walk_MP_BASE_COLOR, walk_MP_ROUGHNESS",
+  "-- flushed receipt; stages complete: load, census, scalars_textures, walk_MP_EMISSIVE_COLOR, walk_MP_BASE_COLOR, walk_MP_ROUGHNESS, walk_done",
+  "scalarmap used for evaluation: {\"EyeEmissive\": 8.0}",
+  "emissive chain: 2 Time, 2 Sine, 1 Clamp; pin tiers ['UNRESOLVED', 'no_inputs']",
+  "",
+  "---- EMISSIVE CLAMP #0 (E2's 'Flicker') as f(t) ----",
+  "   clamp const_min=None const_max=None   UNREADABLE={\"const_min\": [\"const_min(Exception)\", \"constmin(Exception)\"], \"const_max\": [\"const_max(Exception)\", \"constmax(Exception)\"]}",
+  "   pin tier used=xy_heuristic   (declared: UNRESOLVED)",
+  "   t=0.0000 -> [1.0]",
+  "   t=1.1375 -> [1.0]",
+  "   t=2.2750 -> [0.9806053587763566]",
+  "   t=3.4125 -> [0.784365230682603]",
+  "   t=4.5500 -> [1.0]",
+  "   t=5.6875 -> [1.0]",
+  "   t=6.8250 -> [0.9718369078777542]",
+  "   t=9.1000 -> [1.0]",
+  "   ENVELOPE over 2 cycles = [0.7700731674416386, 1.0]  (n_distinct=1016)",
+  "   spread/mean=0.259794  TIME_DRIVEN=True  VERDICT=MOVES",
+  "-- flushed receipt; stages complete: load, census, scalars_textures, walk_MP_EMISSIVE_COLOR, walk_MP_BASE_COLOR, walk_MP_ROUGHNESS, walk_done, eval_clamp",
+  "",
+  "---- EMISSIVE ROOT (texture=1.0, so this is the MULTIPLIER chain) ----",
+  "   f(0.0000) = [8.0]",
+  "   f(1.1375) = [8.0]   (a QUARTER period = the crest, not the mean)",
+  "   TIME_DRIVEN = False",
+  "-- flushed receipt; stages complete: load, census, scalars_textures, walk_MP_EMISSIVE_COLOR, walk_MP_BASE_COLOR, walk_MP_ROUGHNESS, walk_done, eval_clamp, eval_root",
+  "material instances scanned under /Game/GN_Character: 21",
+  "-- flushed receipt; stages complete: load, census, scalars_textures, walk_MP_EMISSIVE_COLOR, walk_MP_BASE_COLOR, walk_MP_ROUGHNESS, walk_done, eval_clamp, eval_root, instances",
+  "-- flushed receipt; stages complete: load, census, scalars_textures, walk_MP_EMISSIVE_COLOR, walk_MP_BASE_COLOR, walk_MP_ROUGHNESS, walk_done, eval_clamp, eval_root, instances, threat_slots"
+ ],
+ "flushed_utc": "2026-10-03T20:01:20Z",
+ "expression_count": 19,
+ "expression_classes": [
+  "MaterialExpressionTextureSample",
+  "MaterialExpressionTime",
+  "MaterialExpressionMultiply",
+  "MaterialExpressionSine",
+  "MaterialExpressionMultiply",
+  "MaterialExpressionAdd",
+  "MaterialExpressionTime",
+  "MaterialExpressionMultiply",
+  "MaterialExpressionSine",
+  "MaterialExpressionMultiply",
+  "MaterialExpressionAdd",
+  "MaterialExpressionClamp",
+  "MaterialExpressionTextureSample",
+  "MaterialExpressionScalarParameter",
+  "MaterialExpressionMultiply",
+  "MaterialExpressionMultiply",
+  "MaterialExpressionConstant",
+  "MaterialExpressionConstant",
+  "MaterialExpressionLinearInterpolate"
+ ],
+ "scalar_parameter_names": [
+  "EyeEmissive"
+ ],
+ "EyeEmissive_default": 8.0,
+ "textures": [
+  {
+   "path": "/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k"
+  },
+  {
+   "path": "/Game/GN_Character/antag_face_4k.antag_face_4k"
+  }
+ ],
+ "_roots": {
+  "MP_EMISSIVE_COLOR": [
+   {
+    "class": "MaterialExpressionMultiply",
+    "editor_x": 0.0,
+    "editor_y": -100.0,
+    "desc": "",
+    "consts": {
+     "const_a": 0.0,
+     "const_b": 1.0
+    },
+    "pin_names": [
+     "A",
+     "B"
+    ],
+    "pin_names_source": "declared table (mirrors GetExpressionInputNames); the naming API is disabled after a native crash in it",
+    "connected_count": 2,
+    "child_pins_named": [],
+    "child_pins_unnamed": [
+     {
+      "pin": null,
+      "cls": "MaterialExpressionMultiply"
+     },
+     {
+      "pin": null,
+      "cls": "MaterialExpressionClamp"
+     }
+    ],
+    "pin_resolution": "UNRESOLVED",
+    "pin_tier_used": "envelope"
+   },
+   [
+    [
+     {
+      "class": "MaterialExpressionMultiply",
+      "editor_x": -600.0,
+      "editor_y": 150.0,
+      "desc": "",
+      "consts": {
+       "const_a": 0.0,
+       "const_b": 1.0
+      },
+      "pin_names": [
+       "A",
+       "B"
+      ],
+      "pin_names_source": "declared table (mirrors GetExpressionInputNames); the naming API is disabled after a native crash in it",
+      "connected_count": 2,
+      "child_pins_named": [],
+      "child_pins_unnamed": [
+       {
+        "pin": null,
+        "cls": "MaterialExpressionTextureSample"
+       },
+       {
+        "pin": null,
+        "cls": "MaterialExpressionScalarParameter"
+       }
+      ],
+      "pin_resolution": "UNRESOLVED",
+      "pin_tier_used": "envelope"
+     },
+     [
+      [
+       {
+        "class": "MaterialExpressionTextureSample",
+        "editor_x": -800.0,
+        "editor_y": 100.0,
+        "desc": "",
+        "texture_prop": "<Object '/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k' (0x000000020CFC7E00) Class 'Texture2D'>",
+        "pin_names": [
+         "Coordinates"
+        ],
+        "pin_names_source": "declared table (mirrors GetExpressionInputNames); the naming API is disabled after a native crash in it",
+        "connected_count": 3,
+        "child_pins_named": [],
+        "child_pins_unnamed": [
+         {
+          "pin": null,
+          "cls": "NoneType"
+         },
+         {
+          "pin": null,
+          "cls": "NoneType"
+         },
+         {
+          "pin": null,
+          "cls": "NoneType"
+         }
+        ],
+        "pin_resolution": "UNRESOLVED",
+        "pin_tier_used": "no_inputs"
+       },
+       []
+      ],
+      [
+       {
+        "class": "MaterialExpressionScalarParameter",
+        "editor_x": -800.0,
+        "editor_y": 250.0,
+        "desc": "",
+        "parameter_name": "EyeEmissive",
+        "consts": {
+         "default_value": 8.0
+        },
+        "pin_names": [],
+        "connected_count": 0,
+        "child_pins_named": [],
+        "child_pins_unnamed": [],
+        "pin_resolution": "no_inputs",
+        "pin_tier_used": "no_inputs"
+       },
+       []
+      ]
+     ]
+    ],
+    [
+     {
+      "class": "MaterialExpressionClamp",
+      "editor_x": -200.0,
+      "editor_y": -500.0,
+      "desc": "",
+      "clamp": {},
+      "clamp_unreadable": {
+       "const_min": [
+        "const_min(Exception)",
+        "constmin(Exception)"
+       ],
+       "const_max": [
+        "const_max(Exception)",
+        "constmax(Exception)"
+       ]
+      },
+      "clamp_all_readable": {
+       "const_min": "raised Exception",
+       "const_max": "raised Exception",
+       "min_default_value": "raised Exception",
+       "max_default_value": "raised Exception",
+       "const_min_default": "raised Exception",
+       "const_max_default": "raised Exception",
+       "min": "raised Exception",
+       "max": "raised Exception",
+       "ClampMin": "raised Exception",
+       "ClampMax": "raised Exception"
+      },
+      "clamp_resolved_min": null,
+      "clamp_resolved_max": null,
+      "clamp_connected_count": 3,
+      "clamp_connected_pins": [
+       "?MaterialExpressionAdd",
+       "?NoneType",
+       "?NoneType"
+      ],
+      "pin_names": [
+       "Min",
+       "Max",
+       "Input"
+      ],
+      "pin_names_source": "declared table (mirrors GetExpressionInputNames); the naming API is disabled after a native crash in it",
+      "connected_count": 3,
+      "child_pins_named": [],
+      "child_pins_unnamed": [
+       {
+        "pin": null,
+        "cls": "MaterialExpressionAdd"
+       },
+       {
+        "pin": null,
+        "cls": "NoneType"
+       },
+       {
+        "pin": null,
+        "cls": "NoneType"
+       }
+      ],
+      "pin_resolution": "UNRESOLVED",
+      "pin_tier_used": "xy_heuristic"
+     },
+     [
+      [
+       {
+        "class": "MaterialExpressionAdd",
+        "editor_x": -400.0,
+        "editor_y": -500.0,
+        "desc": "",
+        "consts": {
+         "const_a": 0.0,
+         "const_b": 1.0
+        },
+        "pin_names": [
+         "A",
+         "B"
+        ],
+        "pin_names_source": "declared table (mirrors GetExpressionInputNames); the naming API is disabled after a native crash in it",
+        "connected_count": 2,
+        "child_pins_named": [],
+        "child_pins_unnamed": [
+         {
+          "pin": null,
+          "cls": "MaterialExpressionAdd"
+         },
+         {
+          "pin": null,
+          "cls": "MaterialExpressionMultiply"
+         }
+        ],
+        "pin_resolution": "UNRESOLVED",
+        "pin_tier_used": "envelope"
+       },
+       [
+        [
+         {
+          "class": "MaterialExpressionAdd",
+          "editor_x": -600.0,
+          "editor_y": -400.0,
+          "desc": "",
+          "consts": {
+           "const_a": 0.0,
+           "const_b": 1.0
+          },
+          "pin_names": [
+           "A",
+           "B"
+          ],
+          "pin_names_source": "declared table (mirrors GetExpressionInputNames); the naming API is disabled after a native crash in it",
+          "connected_count": 2,
+          "child_pins_named": [],
+          "child_pins_unnamed": [
+           {
+            "pin": null,
+            "cls": "MaterialExpressionMultiply"
+           },
+           {
+            "pin": null,
+            "cls": "NoneType"
+           }
+          ],
+          "pin_resolution": "UNRESOLVED",
+          "pin_tier_used": "xy_heuristic"
+         },
+         [
+          [
+           {
+            "class": "MaterialExpressionMultiply",
+            "editor_x": -800.0,
+            "editor_y": -400.0,
+            "desc": "",
+            "consts": {
+             "const_a": 0.0,
+             "const_b": 0.20000000298023224
+            },
+            "pin_names": [
+             "A",
+             "B"
+            ],
+            "pin_names_source": "declared table (mirrors GetExpressionInputNames); the naming API is disabled after a native crash in it",
+            "connected_count": 2,
+            "child_pins_named": [],
+            "child_pins_unnamed": [
+             {
+              "pin": null,
+              "cls": "MaterialExpressionSine"
+             },
+             {
+              "pin": null,
+              "cls": "NoneType"
+             }
+            ],
+            "pin_resolution": "UNRESOLVED",
+            "pin_tier_used": "xy_heuristic"
+           },
+           [
+            [
+             {
+              "class": "MaterialExpressionSine",
+              "editor_x": -1000.0,
+              "editor_y": -400.0,
+              "desc": "",
+              "pin_names": [
+               "Input"
+              ],
+              "pin_names_source": "declared table (mirrors GetExpressionInputNames); the naming API is disabled after a native crash in it",
+              "connected_count": 1,
+              "child_pins_named": [],
+              "child_pins_unnamed": [
+               {
+                "pin": null,
+                "cls": "MaterialExpressionMultiply"
+               }
+              ],
+              "pin_resolution": "UNRESOLVED",
+              "pin_tier_used": "xy_heuristic"
+             },
+             [
+              [
+               {
+                "class": "MaterialExpressionMultiply",
+                "editor_x": -1200.0,
+                "editor_y": -400.0,
+                "desc": "",
+                "consts": {
+                 "const_a": 0.0,
+                 "const_b": 1.3819999694824219
+                },
+                "pin_names": [
+                 "A",
+                 "B"
+                ],
+                "pin_names_source": "declared table (mirrors GetExpressionInputNames); the naming API is disabled after a native crash in it",
+                "connected_count": 2,
+                "child_pins_named": [],
+                "child_pins_unnamed": [
+                 {
+                  "pin": null,
+                  "cls": "MaterialExpressionTime"
+                 },
+                 {
+                  "pin": null,
+                  "cls": "NoneType"
+                 }
+                ],
+                "pin_resolution": "UNRESOLVED",
+                "pin_tier_used": "xy_heuristic"
+               },
+               [
+                [
+                 {
+                  "class": "MaterialExpressionTime",
+                  "editor_x": -1400.0,
+                  "editor_y": -400.0,
+                  "desc": "",
+                  "time": {
+                   "override_period": 0.0,
+                   "period": 0.0,
+                   "ignore_pause": 0.0
+                  },
+                  "pin_names": [],
+                  "connected_count": 0,
+                  "child_pins_named": [],
+                  "child_pins_unnamed": [],
+                  "pin_resolution": "no_inputs",
+                  "pin_tier_used": "no_inputs"
+                 },
+                 []
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         {
+          "class": "MaterialExpressionMultiply",
+          "editor_x": -800.0,
+          "editor_y": -600.0,
+          "desc": "",
+          "consts": {
+           "const_a": 0.0,
+           "const_b": 0.029999999329447746
+          },
+          "pin_names": [
+           "A",
+           "B"
+          ],
+          "pin_names_source": "declared table (mirrors GetExpressionInputNames); the naming API is disabled after a native crash in it",
+          "connected_count": 2,
+          "child_pins_named": [],
+          "child_pins_unnamed": [
+           {
+            "pin": null,
+            "cls": "MaterialExpressionSine"
+           },
+           {
+            "pin": null,
+            "cls": "NoneType"
+           }
+          ],
+          "pin_resolution": "UNRESOLVED",
+          "pin_tier_used": "xy_heuristic"
+         },
+         [
+          [
+           {
+            "class": "MaterialExpressionSine",
+            "editor_x": -1000.0,
+            "editor_y": -600.0,
+            "desc": "",
+            "pin_names": [
+             "Input"
+            ],
+            "pin_names_source": "declared table (mirrors GetExpressionInputNames); the naming API is disabled after a native crash in it",
+            "connected_count": 1,
+            "child_pins_named": [],
+            "child_pins_unnamed": [
+             {
+              "pin": null,
+              "cls": "MaterialExpressionMultiply"
+             }
+            ],
+            "pin_resolution": "UNRESOLVED",
+            "pin_tier_used": "xy_heuristic"
+           },
+           [
+            [
+             {
+              "class": "MaterialExpressionMultiply",
+              "editor_x": -1200.0,
+              "editor_y": -600.0,
+              "desc": "",
+              "consts": {
+               "const_a": 0.0,
+               "const_b": 45.869998931884766
+              },
+              "pin_names": [
+               "A",
+               "B"
+              ],
+              "pin_names_source": "declared table (mirrors GetExpressionInputNames); the naming API is disabled after a native crash in it",
+              "connected_count": 2,
+              "child_pins_named": [],
+              "child_pins_unnamed": [
+               {
+                "pin": null,
+                "cls": "MaterialExpressionTime"
+               },
+               {
+                "pin": null,
+                "cls": "NoneType"
+               }
+              ],
+              "pin_resolution": "UNRESOLVED",
+              "pin_tier_used": "xy_heuristic"
+             },
+             [
+              [
+               {
+                "class": "MaterialExpressionTime",
+                "editor_x": -1400.0,
+                "editor_y": -600.0,
+                "desc": "",
+                "time": {
+                 "override_period": 0.0,
+                 "period": 0.0,
+                 "ignore_pause": 0.0
+                },
+                "pin_names": [],
+                "connected_count": 0,
+                "child_pins_named": [],
+                "child_pins_unnamed": [],
+                "pin_resolution": "no_inputs",
+                "pin_tier_used": "no_inputs"
+               },
+               []
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ],
+  "MP_BASE_COLOR": [
+   {
+    "class": "MaterialExpressionTextureSample",
+    "editor_x": -260.0,
+    "editor_y": 0.0,
+    "desc": "",
+    "texture_prop": "<Object '/Game/GN_Character/antag_face_4k.antag_face_4k' (0x000000020CFC8400) Class 'Texture2D'>",
+    "pin_names": [
+     "Coordinates"
+    ],
+    "pin_names_source": "declared table (mirrors GetExpressionInputNames); the naming API is disabled after a native crash in it",
+    "connected_count": 3,
+    "child_pins_named": [],
+    "child_pins_unnamed": [
+     {
+      "pin": null,
+      "cls": "NoneType"
+     },
+     {
+      "pin": null,
+      "cls": "NoneType"
+     },
+     {
+      "pin": null,
+      "cls": "NoneType"
+     }
+    ],
+    "pin_resolution": "UNRESOLVED"
+   },
+   []
+  ],
+  "MP_ROUGHNESS": [
+   {
+    "class": "MaterialExpressionLinearInterpolate",
+    "editor_x": -1000.0,
+    "editor_y": 370.0,
+    "desc": "",
+    "pin_names": [
+     "A",
+     "B",
+     "Alpha"
+    ],
+    "pin_names_source": "declared table (mirrors GetExpressionInputNames); the naming API is disabled after a native crash in it",
+    "connected_count": 3,
+    "child_pins_named": [],
+    "child_pins_unnamed": [
+     {
+      "pin": null,
+      "cls": "MaterialExpressionConstant"
+     },
+     {
+      "pin": null,
+      "cls": "MaterialExpressionConstant"
+     },
+     {
+      "pin": null,
+      "cls": "MaterialExpressionTextureSample"
+     }
+    ],
+    "pin_resolution": "UNRESOLVED"
+   },
+   [
+    [
+     {
+      "class": "MaterialExpressionConstant",
+      "editor_x": -1200.0,
+      "editor_y": 300.0,
+      "desc": "",
+      "consts": {
+       "r": 0.5
+      },
+      "pin_names": [],
+      "connected_count": 0,
+      "child_pins_named": [],
+      "child_pins_unnamed": [],
+      "pin_resolution": "no_inputs"
+     },
+     []
+    ],
+    [
+     {
+      "class": "MaterialExpressionConstant",
+      "editor_x": -1200.0,
+      "editor_y": 450.0,
+      "desc": "",
+      "consts": {
+       "r": 0.05000000074505806
+      },
+      "pin_names": [],
+      "connected_count": 0,
+      "child_pins_named": [],
+      "child_pins_unnamed": [],
+      "pin_resolution": "no_inputs"
+     },
+     []
+    ],
+    [
+     {
+      "class": "MaterialExpressionTextureSample",
+      "editor_x": -800.0,
+      "editor_y": 100.0,
+      "desc": "",
+      "texture_prop": "<Object '/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k' (0x000000020CFC7E00) Class 'Texture2D'>",
+      "pin_names": [
+       "Coordinates"
+      ],
+      "pin_names_source": "declared table (mirrors GetExpressionInputNames); the naming API is disabled after a native crash in it",
+      "connected_count": 3,
+      "child_pins_named": [],
+      "child_pins_unnamed": [
+       {
+        "pin": null,
+        "cls": "NoneType"
+       },
+       {
+        "pin": null,
+        "cls": "NoneType"
+       },
+       {
+        "pin": null,
+        "cls": "NoneType"
+       }
+      ],
+      "pin_resolution": "UNRESOLVED"
+     },
+     []
+    ]
+   ]
+  ]
+ },
+ "instances_scanned": 21,
+ "threat_strategy_errors": [
+  "blueprint_cdo: AttributeError: 'Blueprint' object has no attribute 'get_components_by_class'",
+  "generated_class_cdo: AttributeError: 'Blueprint' object has no attribute 'get_components_by_class'"
+ ],
+ "threat_slot_strategy": "mesh_asset_direct",
+ "mesh_slot_error": "Exception: SkeletalMesh: Failed to find property 'skeletal_mesh_asset' for attribute 'skeletal_mesh_asset' on 'SkeletalMesh'",
+ "done": true
+}

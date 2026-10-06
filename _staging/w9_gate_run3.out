@@ -1,0 +1,19 @@
+MCP connected
+get_current_level : {"returnValue":"/Game/GrandpaNight/Maps/L_ParkNight"}
+--- spawn ---
+  try '/Game/GN_Character/BP_Threat.BP_Threat_C' -> {"returnValue":{"refPath":"/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.BP_Threat_C_3"}}
+spawned: {"returnValue":{"refPath":"/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.BP_Threat_C_3"}}
+--- light ---
+  /Script/Engine.PointLight -> {"returnValue":{"refPath":"/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.PointLight_13"}}
+  components: {"returnValue":[{"refPath":"/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.PointLight_13.LightComponent0"},{"refPath":"/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.PointLight_13.BillboardComponent_0"}]}
+  light component: /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.PointLight_13.LightComponent0
+    COMPONENT intensity=600000 -> {"returnValue":true}
+    COMPONENT use_temperature=True -> SetObjectProperties on '/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.PointLight_13.LightComponent0' (PointLightComponent): the following properties could not be set: use_temperature
+    COMPONENT temperature=5600 -> {"returnValue":true}
+    COMPONENT attenuation_radius=5000 -> SetObjectProperties on '/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.PointLight_13.LightComponent0' (PointLightComponent): the following properties could not be set: attenuation_radius
+  front_3q   -> E:\GNight\Research\evidence\cloth_w9\cloth_front_3q.png (72435 bytes)
+  side       -> E:\GNight\Research\evidence\cloth_w9\cloth_side.png (843955 bytes)
+  back       -> E:\GNight\Research\evidence\cloth_w9\cloth_back.png (1148383 bytes)
+  front_lo   -> E:\GNight\Research\evidence\cloth_w9\cloth_front_lo.png (224257 bytes)
+
+kept 4 frames in E:\GNight\Research\evidence\cloth_w9

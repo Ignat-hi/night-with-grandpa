@@ -1,0 +1,10 @@
+subject: /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.BP_Threat_C_6
+bounds: {"returnValue":{"min":{"x":-2550.6822294773647,"y":1420,"z":787.83546232261881},"max":{"x":-2260,"y":1580,"z":1013.5982654902385},"isValid":true}}
+CENTRE x=-2405,3411147386823 y=1500 z=900,7168639064287
+  T1_front   1171002 bytes
+  T2_3q      1076939 bytes
+  T3_side    919605 bytes
+  T4_back    1097002 bytes
+  T5_back3q  1160865 bytes
+  T6_torso   1391595 bytes
+kept 6

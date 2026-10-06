@@ -1,0 +1,129 @@
+=== L_HomeDawn / CS_03_Dawn ===
+  window 45s (cut 11s + 34s cue-latency allowance)   night 430s
+  log : E:\GNight\_staging\camcut_L_HomeDawn_032714.log
+  MCP serving
+  get_current_level : {"returnValue":"/Game/GrandpaNight/Maps/L_HomeDawn"}
+  config rewritten with editor_world_confirmed=L_HomeDawn
+  PIE started (PlayMode_InViewPort)
+
+=== log lines: 5449 ===
+  Cmd: ENTRIES : 2
+    Cmd: gn.night.autoplay
+    Cmd: py E:\GNight\_staging\build\cutscene_camcut_pie.py
+
+=== MAP (three independent ways + the engine's own UEDPIE line) ===
+  MAP_ASSERT : 5
+    [2026.10.04-22.27.42:688][  0]LogPython: [GNCAM] map_assert.editor_world_at_script_start = 'L_ParkNight'
+    [2026.10.04-22.27.54:651][ 50]LogPython: [GNCAM] map_assert.editor_world_at_script_start = 'L_ParkNight'
+    [2026.10.04-22.27.54:651][ 50]LogPython: [GNCAM] map_assert.pie_world                    = 'L_HomeDawn'
+    [2026.10.04-22.27.54:651][ 50]LogPython: [GNCAM] map_assert.world_path_name              = '/Game/GrandpaNight/Maps/UEDPIE_0_L_HomeDawn.L_HomeDawn'
+    [2026.10.04-22.27.54:651][ 50]LogPython: [GNCAM] map_assert (two-way fallback) AGREE = True
+5
+  MAP_CONFIRM : 5
+    [2026.10.04-22.27.54:483][ 50]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_HomeDawn
+    [2026.10.04-22.27.54:490][ 50]LogPlayLevel: PIE: Created PIE world by copying editor world from /Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn to /Game/GrandpaNight/Maps/UEDPIE_0_L_HomeDawn.L_HomeDawn (0.007221s)
+    [2026.10.04-22.27.54:556][ 50]LogWorld: Bringing World /Game/GrandpaNight/Maps/UEDPIE_0_L_HomeDawn.L_HomeDawn up for play (max tick rate 3) at 2026.10.05-03.27.54
+    [2026.10.04-22.27.54:651][ 50]LogPython: [GNCAM] map_assert.world_path_name              = '/Game/GrandpaNight/Maps/UEDPIE_0_L_HomeDawn.L_HomeDawn'
+    autoplay world=L_HomeDawn map=UEDPIE_0_L_HomeDawn menu_open=1 paused=1 -> menu_open=0 paused=0 attempt=1
+5
+
+=== PAWN (the dawn gate) ===
+  PAWN_START : 1
+    [2026.10.04-22.27.54:651][ 50]LogPython: [GNCAM] pawn at start = {"player_controller": "GNMenuPlayerController_0", "pawn_source": "PlayerController.get_controlled_pawn", "pawn": "GNCharacter_0", "pawn_class": "GNCharacter", "loc": [700.0, 400.0, 334.2]}
+1
+  SPAWN_WARN : NONE
+0
+
+=== CUTSCENE ===
+  CS : 4
+    cutscene endpoint BEGIN level=L_HomeDawn cue=CS_03_Dawn mirror=1 auto=1 receiver=GNCutsceneReceiver
+    cutscene endpoint SPAWNED endpoint='GNCutsceneEndpoint_0' level=L_HomeDawn
+    cutscene endpoint PLAN cutscene='None' path='/Game/GrandpaNight/Cutscenes/CS_03_Dawn' event_keys=7 engine_bound=0 driver=cxx-mirror mirror=1
+    cutscene endpoint FINISHED cutscene='CS_03_Dawn' mirrored_events=7 engine_bound=0
+4
+
+=== THE SAMPLES (one field line each, paired with a PNG) ===
+  sample lines : 68
+    t= 12.78  vt=CineCameraActor  cine=1  threat_d=1060.9    shot=L_HomeDawn_CS_03_Dawn_cut_000.png
+    t= 13.21  vt=CineCameraActor  cine=1  threat_d=1060.9    shot=L_HomeDawn_CS_03_Dawn_cut_001.png
+    t= 12.36  vt=CineCameraActor  cine=1  threat_d=1060.9    shot=L_HomeDawn_CS_03_Dawn_cut_000.png
+    t= 11.95  vt=CineCameraActor  cine=1  threat_d=1060.9    shot=L_HomeDawn_CS_03_Dawn_cut_000.png
+    t= 11.61  vt=CineCameraActor  cine=1  threat_d=1060.9    shot=L_HomeDawn_CS_03_Dawn_cut_000.png
+    t= 13.84  vt=CineCameraActor  cine=1  threat_d=1059.2    shot=L_HomeDawn_CS_03_Dawn_cut_005.png
+    t= 14.47  vt=CineCameraActor  cine=1  threat_d=1054.7    shot=L_HomeDawn_CS_03_Dawn_cut_006.png
+    t= 15.14  vt=CineCameraActor  cine=1  threat_d=1098.2    shot=L_HomeDawn_CS_03_Dawn_cut_007.png
+    ...
+    t= 43.07  vt=GNCharacter      cine=0  threat_d=-         shot=L_HomeDawn_CS_03_Dawn_cut_064.png
+    t= 43.62  vt=GNCharacter      cine=0  threat_d=-         shot=L_HomeDawn_CS_03_Dawn_cut_065.png
+    t= 44.09  vt=GNCharacter      cine=0  threat_d=-         shot=L_HomeDawn_CS_03_Dawn_cut_066.png
+    t= 44.56  vt=GNCharacter      cine=0  threat_d=-         shot=L_HomeDawn_CS_03_Dawn_cut_067.png
+
+  CUT_SUMMARY : 1
+    [2026.10.04-22.34.53:441][906]LogPython: [GNCAM] CUT {"frames_total": 68, "frames_with_cine_view_target": 32, "frames_with_pawn_view_target": 36, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "cine_actor_names_in_world": ["CS_03_Dawn_Cam_0"], "first_cine_t": 12.78, "last_cine_t": 27.07, "cine_span_s": 14.29, "cine_cam_transforms": [{"n": 0, "t": 12.78, "loc": [1000.0, -300.0, 160.0], "rot": [2.0, 95.0, -0.0], "fov": 37.5, "threat_dist_cm": 1060.9}, {"n": 1, "t": 13.21, "loc": [1000.0, -300.0, 160.0], "rot": [2.0, 95.0, -0.0], "fov": 37.5, "threat_dist_cm": 1060.9}, {"n": 0, "t": 12.36, "loc": [1000.0, -300.0, 160.0], "rot": [2.0, 95.0, -0.0], "fov": 37.5, "threat_dist_cm": 1060.9}, {"n": 0, "t": 11.95, "loc": [1000.0, -300.0, 160.0], "rot": [2.0, 95.0, -0.0], "fov": 37.5, "threat_dist_cm": 1060.9}, {"n": 0, "t": 11.61, "loc": [1000.0, -300.0, 160.0], "rot": [2.0, 95.0, -0.0], "fov": 37.5, "threat_dist_cm": 1060.9}, {"n": 5, "t": 13.84, "loc": [997.6, -299.0, 160.1], "rot": [2.0, 94.7, 0.0], "fov": 37.5, "threat_dist_cm": 1059.2}, {"n": 6, "t": 14.47, "loc": [991.1, -296.1, 160.4], "rot": [2.1, 93.8, -0.0], "fov": 37.5, "threat_dist_cm": 1054.7}, {"n": 7, "t": 15.14, "loc": [981.4, -291.8, 160.9], "rot": [2.2, 92.5, -0.0], "fov": 37.5, "threat_dist_cm": 1098.2}, {"n": 8, "t": 15.8, "loc": [969.2, -286.2, 161.5], "rot": [2.3, 90.8, -0.0], "fov": 37.5, "threat_dist_cm": 1143.4}, {"n": 9, "t": 16.32, "loc": [955.4, -279.7, 162.2], "rot": [2.4, 88.8, -0.0], "fov": 37.5, "threat_dist_cm": 1188.0}, {"n": 10, "t": 16.78, "loc": [940.9, -272.7, 162.9], "rot": [2.6, 86.7, 0.0], "fov": 37.5, "threat_dist_cm": 1232.5}, {"n": 11, "t": 17.23, "loc": [926.5, -265.3, 163.6], "rot": [2.7, 84.5, -0.0], "fov": 37.5, "threat_dist_cm": 1277.4}], "screenshots_requested": 68}
+1
+  VERDICT : 1
+    [2026.10.04-22.34.53:441][906]LogPython: [GNCAM] VERDICT {"CAMERA_CUT_TOOK_VIEW_TARGET": true, "samples": 68, "cine_frames": 32, "pawn_frames": 36, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "screenshots_requested": 68, "errors": 1, "map_all_three_agree": true}
+1
+
+=== PRODUCT BUCKETS (the night itself) ===
+  AUTOPLAY : 2
+    autoplay armed on the core ticker
+    autoplay OK: front end dismissed, world unpaused. The lines below are the engine playing the night.
+2
+  THREAT : 17
+    threat state -> Wander
+    threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'
+    threat move request state=Wander result=RequestSuccessful dest=(284,996,260) dist=518cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=88cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(700,700,348) nav_agent=(700,700,252) nav_mesh=(700,700,260) agent_vs_mesh=7.8cm walkable=1 floor_impact_z=250.0 floor_normal_z=1.00 capsule_bottom_z=252.2 bottom_vs_mesh=-7.8cm
+    threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'
+    threat move request state=Wander result=RequestSuccessful dest=(389,685,260) dist=311cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=88cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(315,974,348) nav_agent=(315,974,252) nav_mesh=(315,974,260) agent_vs_mesh=7.8cm walkable=1 floor_impact_z=250.0 floor_normal_z=1.00 capsule_bottom_z=252.2 bottom_vs_mesh=-7.8cm
+    threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Walk' looping=1 len=1.30s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Walk'
+17
+  CHASE : NONE
+0
+  NIGHT : NONE
+0
+  WARNINGS : 6
+    nav snap refused reason=no-polygon-in-slab desired_z=356.0 travel_z=0.0 snap_cm=200.0 folded=2
+    nav snap refused reason=no-polygon-in-slab desired_z=356.0 travel_z=0.0 snap_cm=200.0 folded=4
+    cutscene input released controller=GNMenuPlayerController_0
+    nav snap refused reason=no-polygon-in-slab desired_z=356.0 travel_z=0.0 snap_cm=200.0 folded=0
+    nav snap refused reason=no-polygon-in-slab desired_z=356.0 travel_z=0.0 snap_cm=200.0 folded=3
+    nav snap refused reason=no-polygon-in-slab desired_z=356.0 travel_z=0.0 snap_cm=200.0 folded=4
+6
+  errors/ensures : 74
+    [GNCAM] Traceback (most recent call last):
+        # EditorServer.cpp:1951 "World Memory Leaks" caused by exactly that).
+    [GNCAM] Traceback (most recent call last):
+        # EditorServer.cpp:1951 "World Memory Leaks" caused by exactly that).
+    [GNCAM] Traceback (most recent call last):
+        # EditorServer.cpp:1951 "World Memory Leaks" caused by exactly that).
+    [GNCAM] Traceback (most recent call last):
+        # EditorServer.cpp:1951 "World Memory Leaks" caused by exactly that).
+    [GNCAM] Traceback (most recent call last):
+        # EditorServer.cpp:1951 "World Memory Leaks" caused by exactly that).
+
+=== PNGs ON DISK ===
+  L_HomeDawn PNGs : 64
+    L_HomeDawn_CS_03_Dawn_cut_000.png  516707 B
+    L_HomeDawn_CS_03_Dawn_cut_005.png  532296 B
+    L_HomeDawn_CS_03_Dawn_cut_006.png  533339 B
+    L_HomeDawn_CS_03_Dawn_cut_007.png  530740 B
+    L_HomeDawn_CS_03_Dawn_cut_008.png  550218 B
+    ... (64 total)
+
+=== VERDICT FROM result.json ===
+{
+  "CAMERA_CUT_TOOK_VIEW_TARGET": true,
+  "samples": 68,
+  "cine_frames": 32,
+  "pawn_frames": 36,
+  "distinct_view_targets": [
+    "CineCameraActor",
+    "GNCharacter"
+  ],
+  "screenshots_requested": 68,
+  "errors": 1,
+  "map_all_three_agree": true
+}
+
+  log: E:\GNight\_staging\camcut_L_HomeDawn_032714.log

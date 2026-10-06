@@ -1,0 +1,125 @@
+=== L_FactoryNight / CS_02_Factory ===
+  window 44s (cut 10s + 34s cue-latency allowance)   night 420s
+  log : E:\GNight\_staging\w5_camcut_L_FactoryNight_055015.log
+  MCP serving
+  get_current_level : {"returnValue":"/Game/GrandpaNight/Maps/L_FactoryNight"}
+  config rewritten with editor_world_confirmed=L_FactoryNight
+  PIE started (PlayMode_InViewPort)
+
+=== log lines: 5510 ===
+  Cmd: ENTRIES : 2
+    Cmd: gn.night.autoplay
+    Cmd: py E:\GNight\_staging\build\w5_camcut_pie.py
+
+=== MAP (three independent ways + the engine's own UEDPIE line) ===
+  MAP_ASSERT : 5
+    [2026.10.05-00.50.39:774][  0]LogPython: [GNCAM] map_assert.editor_world_at_script_start = 'L_ParkNight'
+    [2026.10.05-00.50.50:669][ 31]LogPython: [GNCAM] map_assert.editor_world_at_script_start = 'L_ParkNight'
+    [2026.10.05-00.50.50:669][ 31]LogPython: [GNCAM] map_assert.pie_world                    = 'L_FactoryNight'
+    [2026.10.05-00.50.50:669][ 31]LogPython: [GNCAM] map_assert.world_path_name              = '/Game/GrandpaNight/Maps/UEDPIE_0_L_FactoryNight.L_FactoryNight'
+    [2026.10.05-00.50.50:669][ 31]LogPython: [GNCAM] map_assert (two-way fallback) AGREE = True
+5
+  MAP_CONFIRM : 5
+    [2026.10.05-00.50.50:411][ 31]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_FactoryNight
+    [2026.10.05-00.50.50:431][ 31]LogPlayLevel: PIE: Created PIE world by copying editor world from /Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight to /Game/GrandpaNight/Maps/UEDPIE_0_L_FactoryNight.L_FactoryNight (0.019872s)
+    [2026.10.05-00.50.50:511][ 31]LogWorld: Bringing World /Game/GrandpaNight/Maps/UEDPIE_0_L_FactoryNight.L_FactoryNight up for play (max tick rate 3) at 2026.10.05-05.50.50
+    [2026.10.05-00.50.50:669][ 31]LogPython: [GNCAM] map_assert.world_path_name              = '/Game/GrandpaNight/Maps/UEDPIE_0_L_FactoryNight.L_FactoryNight'
+    autoplay world=L_FactoryNight map=UEDPIE_0_L_FactoryNight menu_open=1 paused=1 -> menu_open=0 paused=0 attempt=1
+5
+
+=== PAWN (the dawn gate) ===
+  PAWN_START : 1
+    [2026.10.05-00.50.50:670][ 31]LogPython: [GNCAM] pawn at start = {"player_controller": "GNMenuPlayerController_0", "pawn_source": "PlayerController.get_controlled_pawn", "pawn": "GNCharacter_0", "pawn_class": "GNCharacter", "loc": [5600.0, -5600.0, 200.0]}
+1
+  SPAWN_WARN : NONE
+0
+
+=== CUTSCENE ===
+  CS : 4
+    cutscene endpoint BEGIN level=L_FactoryNight cue=CS_02_Factory mirror=1 auto=1 receiver=GNCutsceneReceiver
+    cutscene endpoint SPAWNED endpoint='GNCutsceneEndpoint_0' level=L_FactoryNight
+    cutscene endpoint PLAN cutscene='None' path='/Game/GrandpaNight/Cutscenes/CS_02_Factory' event_keys=7 engine_bound=0 driver=cxx-mirror mirror=1
+    cutscene endpoint FINISHED cutscene='CS_02_Factory' mirrored_events=7 engine_bound=0
+4
+
+=== THE SAMPLES (one field line each, paired with a PNG) ===
+  sample lines : 71
+    t= 11.96  vt=CineCameraActor  cine=1  threat_d=2976.5    shot=L_FactoryNight_CS_02_Factory_cut_000.png
+    t= 10.29  vt=CineCameraActor  cine=1  threat_d=2976.5    shot=L_FactoryNight_CS_02_Factory_cut_000.png
+    t= 12.53  vt=CineCameraActor  cine=1  threat_d=2972.4    shot=L_FactoryNight_CS_02_Factory_cut_002.png
+    t= 13.22  vt=CineCameraActor  cine=1  threat_d=2961.0    shot=L_FactoryNight_CS_02_Factory_cut_003.png
+    t= 13.82  vt=CineCameraActor  cine=1  threat_d=2942.9    shot=L_FactoryNight_CS_02_Factory_cut_004.png
+    t= 14.39  vt=CineCameraActor  cine=1  threat_d=2858.9    shot=L_FactoryNight_CS_02_Factory_cut_005.png
+    t= 14.94  vt=CineCameraActor  cine=1  threat_d=2767.1    shot=L_FactoryNight_CS_02_Factory_cut_006.png
+    t= 15.37  vt=CineCameraActor  cine=1  threat_d=2671.7    shot=L_FactoryNight_CS_02_Factory_cut_007.png
+    ...
+    t= 42.62  vt=GNCharacter      cine=0  threat_d=-         shot=L_FactoryNight_CS_02_Factory_cut_067.png
+    t= 43.06  vt=GNCharacter      cine=0  threat_d=-         shot=L_FactoryNight_CS_02_Factory_cut_068.png
+    t= 43.53  vt=GNCharacter      cine=0  threat_d=-         shot=L_FactoryNight_CS_02_Factory_cut_069.png
+    t= 43.97  vt=GNCharacter      cine=0  threat_d=-         shot=L_FactoryNight_CS_02_Factory_cut_070.png
+
+  CUT_SUMMARY : 1
+    [2026.10.05-00.57.40:565][925]LogPython: [GNCAM] CUT {"frames_total": 71, "frames_with_cine_view_target": 27, "frames_with_pawn_view_target": 44, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "cine_actor_names_in_world": ["CS_02_Factory_Cam_0"], "first_cine_t": 11.96, "last_cine_t": 24.22, "cine_span_s": 12.26, "cine_cam_transforms": [{"n": 0, "t": 11.96, "loc": [-3243.0, 3784.0, 180.0], "rot": [-1.5, 142.4, -0.0], "fov": 37.5, "threat_dist_cm": 2976.5}, {"n": 0, "t": 10.29, "loc": [-3243.0, 3784.0, 180.0], "rot": [-1.5, 142.4, -0.0], "fov": 37.5, "threat_dist_cm": 2976.5}, {"n": 2, "t": 12.53, "loc": [-3246.2, 3786.5, 179.9], "rot": [-1.5, 142.5, 0.0], "fov": 37.5, "threat_dist_cm": 2972.4}, {"n": 3, "t": 13.22, "loc": [-3255.2, 3793.5, 179.7], "rot": [-1.5, 142.7, -0.0], "fov": 37.5, "threat_dist_cm": 2961.0}, {"n": 4, "t": 13.82, "loc": [-3269.5, 3804.6, 179.4], "rot": [-1.5, 143.1, -0.0], "fov": 37.5, "threat_dist_cm": 2942.9}, {"n": 5, "t": 14.39, "loc": [-3288.3, 3818.9, 179.0], "rot": [-1.6, 143.6, -0.0], "fov": 37.5, "threat_dist_cm": 2858.9}, {"n": 6, "t": 14.94, "loc": [-3311.1, 3835.9, 178.6], "rot": [-1.6, 144.1, 0.0], "fov": 37.5, "threat_dist_cm": 2767.1}, {"n": 7, "t": 15.37, "loc": [-3337.2, 3855.1, 178.1], "rot": [-1.6, 144.7, -0.0], "fov": 37.5, "threat_dist_cm": 2671.7}, {"n": 8, "t": 16.07, "loc": [-3365.8, 3875.6, 177.5], "rot": [-1.7, 145.4, -0.0], "fov": 37.5, "threat_dist_cm": 2573.6}, {"n": 9, "t": 16.46, "loc": [-3396.5, 3897.1, 177.0], "rot": [-1.7, 146.0, -0.0], "fov": 37.5, "threat_dist_cm": 2473.7}, {"n": 10, "t": 16.94, "loc": [-3427.9, 3918.4, 176.5], "rot": [-1.8, 146.5, 0.0], "fov": 37.5, "threat_dist_cm": 2374.3}, {"n": 11, "t": 17.43, "loc": [-3460.5, 3939.7, 176.0], "rot": [-1.8, 147.0, -0.0], "fov": 37.5, "threat_dist_cm": 2273.4}], "screenshots_requested": 71}
+1
+  VERDICT : 1
+    [2026.10.05-00.57.40:565][925]LogPython: [GNCAM] VERDICT {"CAMERA_CUT_TOOK_VIEW_TARGET": true, "samples": 71, "cine_frames": 27, "pawn_frames": 44, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "screenshots_requested": 71, "errors": 1, "map_all_three_agree": true}
+1
+
+=== PRODUCT BUCKETS (the night itself) ===
+  AUTOPLAY : 2
+    autoplay armed on the core ticker
+    autoplay OK: front end dismissed, world unpaused. The lines below are the engine playing the night.
+2
+  THREAT : 72
+    threat state -> Wander
+    threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'
+    threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'
+    threat move request state=Wander result=RequestSuccessful dest=(-5204,4959,10) dist=759cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=93cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-5600,5600,103) nav_agent=(-5600,5600,7) nav_mesh=(-5600,5600,10) agent_vs_mesh=3.3cm walkable=1 floor_impact_z=4.6 floor_normal_z=1.00 capsule_bottom_z=6.7 bottom_vs_mesh=-3.3cm
+    threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Walk' looping=1 len=1.30s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Walk'
+    threat move request state=Wander result=RequestSuccessful dest=(-4613,3916,10) dist=1212cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=93cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-5209,4967,103) nav_agent=(-5209,4967,7) nav_mesh=(-5209,4967,10) agent_vs_mesh=3.3cm walkable=1 floor_impact_z=4.6 floor_normal_z=1.00 capsule_bottom_z=6.7 bottom_vs_mesh=-3.3cm
+72
+  CHASE : 4
+    chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=60.0s player=(5600,-5600,89) threat=(-5024,5546,103) contact=15398cm threatState=Wander expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1
+    chase end beat=CHASE_1_YardSprint outcome=LosesHim elapsed=3.00s of 20.0s player=(5600,-5600,89) threat=(-5122,5045,103) contact=15109cm threatState=Wander outOfContact=3.00s stamina=6.00/6.00 gate=0
+    chase start beat=CHASE_2_TowerClimb trigger=clock-3.00h elapsed=180.0s player=(5600,-5600,89) threat=(-5285,4947,103) contact=15156cm threatState=Wander expectedState=Stalk pool=8.0s recovery=10.0s escape=0cm/1960cm lose=3000cm/2.0s gate=1
+    chase end beat=CHASE_2_TowerClimb outcome=LosesHim elapsed=2.00s of 26.0s player=(5600,-5600,89) threat=(-5289,4837,103) contact=15083cm threatState=Wander outOfContact=2.00s stamina=8.00/8.00 gate=0
+4
+  NIGHT : 1
+    night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.000 elapsed_s=360.006 event=OnNightSurvived
+1
+  WARNINGS : 32
+    nav snap refused reason=no-polygon-in-slab desired_z=106.0 travel_z=0.0 snap_cm=200.0 folded=2
+    cutscene input released controller=GNMenuPlayerController_0
+    nav snap refused reason=no-polygon-in-slab desired_z=106.0 travel_z=0.0 snap_cm=200.0 folded=0
+    nav snap refused reason=no-polygon-in-slab desired_z=106.0 travel_z=0.0 snap_cm=200.0 folded=2
+    nav snap refused reason=no-polygon-in-slab desired_z=106.0 travel_z=0.0 snap_cm=200.0 folded=0
+    nav snap refused reason=no-polygon-in-slab desired_z=106.0 travel_z=0.0 snap_cm=200.0 folded=1
+32
+  errors/ensures : 0
+
+=== PNGs ON DISK ===
+  L_FactoryNight PNGs : 70
+    L_FactoryNight_CS_02_Factory_cut_000.png  340673 B
+    L_FactoryNight_CS_02_Factory_cut_002.png  325479 B
+    L_FactoryNight_CS_02_Factory_cut_003.png  306917 B
+    L_FactoryNight_CS_02_Factory_cut_004.png  305386 B
+    L_FactoryNight_CS_02_Factory_cut_005.png  308748 B
+    ... (70 total)
+
+=== VERDICT FROM result.json ===
+{
+  "CAMERA_CUT_TOOK_VIEW_TARGET": true,
+  "samples": 71,
+  "cine_frames": 27,
+  "pawn_frames": 44,
+  "distinct_view_targets": [
+    "CineCameraActor",
+    "GNCharacter"
+  ],
+  "screenshots_requested": 71,
+  "errors": 1,
+  "map_all_three_agree": true
+}
+
+  log: E:\GNight\_staging\w5_camcut_L_FactoryNight_055015.log
+

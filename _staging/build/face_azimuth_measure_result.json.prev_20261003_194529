@@ -1,0 +1,1213 @@
+{
+ "mode": "REAL",
+ "level": "L_ParkNight",
+ "started_utc": "2026-10-03T14:32:49.383638Z",
+ "elapsed_s": 1.57,
+ "map_assert": {
+  "requested": "/Game/GrandpaNight/Maps/L_ParkNight",
+  "names": {
+   "editor_level_library": "L_ParkNight",
+   "editor_world_subsystem": "raised TypeError: descriptor 'get_editor_world' of 'UnrealEditorSubsystem' object needs an argument",
+   "unreal_editor_subsystem": "raised AttributeError: 'NoneType' object has no attribute 'get_name'"
+  },
+  "assert_ok": true
+ },
+ "api_probe": {
+  "get_bone_transform": true,
+  "get_bone_transform_by_name": false,
+  "get_bone_name": true,
+  "get_bone_index": true,
+  "get_parent_bone": true,
+  "get_num_bones": true,
+  "get_relative_rotation": false,
+  "get_component_transform": false,
+  "get_skeletal_mesh_asset": true,
+  "set_skeletal_mesh_asset": true,
+  "class:SkeletalMeshActor": true,
+  "class:Skeleton": true,
+  "class:SkeletalMesh": true
+ },
+ "probe_actor": {
+  "spawn": [
+   -8400.0,
+   -8400.0,
+   600.0
+  ],
+  "mesh_setter": "set_skeletal_mesh_asset",
+  "animation_mode": "<AnimationMode.ANIMATION_BLUEPRINT: 0>",
+  "anim_instance": null,
+  "actor_world": {
+   "loc": [
+    -8400.0,
+    -8400.0,
+    600.0
+   ],
+   "rot_pyr": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "component_relative": {
+   "relative_location": [
+    -8400.0,
+    -8400.0,
+    600.0
+   ],
+   "relative_rotation_pyr": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "relative_scale3d": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "accessors_used": {
+   "relative_location": [
+    {
+     "name": "get_relative_location",
+     "ok": false,
+     "err": "AttributeError: 'SkeletalMeshComponent' object has no attribute 'get_relative_location'"
+    },
+    {
+     "name": "get_editor_property:get_relative_location",
+     "ok": true
+    }
+   ],
+   "relative_rotation": [
+    {
+     "name": "get_relative_rotation",
+     "ok": false,
+     "err": "AttributeError: 'SkeletalMeshComponent' object has no attribute 'get_relative_rotation'"
+    },
+    {
+     "name": "get_editor_property:get_relative_rotation",
+     "ok": true
+    }
+   ],
+   "relative_scale3d": [
+    {
+     "name": "get_relative_scale3d",
+     "ok": false,
+     "err": "AttributeError: 'SkeletalMeshComponent' object has no attribute 'get_relative_scale3d'"
+    },
+    {
+     "name": "get_editor_property:get_relative_scale3d",
+     "ok": true
+    }
+   ]
+  },
+  "mesh": "/Game/GN_Character/GN_Grandpa.GN_Grandpa"
+ },
+ "bones": [
+  {
+   "bone": "root",
+   "detail": {
+    "loc_cm": [
+     -8400.0,
+     -8400.0,
+     600.0
+    ],
+    "rotator_pyr": [
+     0.0,
+     0.0,
+     -90.0
+    ],
+    "axis_X": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "axis_Y": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "axis_Z": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "az_X": 90.0,
+    "az_Y": 180.0,
+    "az_Z": 0.0
+   }
+  },
+  {
+   "bone": "pelvis",
+   "detail": {
+    "loc_cm": [
+     -8400.0,
+     -8400.0,
+     695.0
+    ],
+    "rotator_pyr": [
+     0.0,
+     0.0,
+     -90.0
+    ],
+    "axis_X": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "axis_Y": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "axis_Z": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "az_X": 90.0,
+    "az_Y": 180.0,
+    "az_Z": 0.0
+   }
+  },
+  {
+   "bone": "spine_01",
+   "detail": {
+    "loc_cm": [
+     -8400.0,
+     -8400.0,
+     702.0
+    ],
+    "rotator_pyr": [
+     0.0,
+     0.0,
+     -97.125
+    ],
+    "axis_X": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "axis_Y": [
+     0.0,
+     -0.124,
+     -0.9923
+    ],
+    "axis_Z": [
+     0.0,
+     0.9923,
+     -0.124
+    ],
+    "az_X": 90.0,
+    "az_Y": 180.0,
+    "az_Z": 0.0
+   }
+  },
+  {
+   "bone": "spine_02",
+   "detail": {
+    "loc_cm": [
+     -8400.0,
+     -8398.0,
+     718.0
+    ],
+    "rotator_pyr": [
+     0.0,
+     0.0,
+     -97.125
+    ],
+    "axis_X": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "axis_Y": [
+     0.0,
+     -0.124,
+     -0.9923
+    ],
+    "axis_Z": [
+     0.0,
+     0.9923,
+     -0.124
+    ],
+    "az_X": 90.0,
+    "az_Y": 180.0,
+    "az_Z": 0.0
+   }
+  },
+  {
+   "bone": "spine_03",
+   "detail": {
+    "loc_cm": [
+     -8400.0,
+     -8396.0,
+     734.0
+    ],
+    "rotator_pyr": [
+     0.0,
+     0.0,
+     -94.086
+    ],
+    "axis_X": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "axis_Y": [
+     0.0,
+     -0.0712,
+     -0.9975
+    ],
+    "axis_Z": [
+     0.0,
+     0.9975,
+     -0.0712
+    ],
+    "az_X": 90.0,
+    "az_Y": 180.0,
+    "az_Z": 0.0
+   }
+  },
+  {
+   "bone": "neck",
+   "detail": {
+    "loc_cm": [
+     -8400.0,
+     -8395.0,
+     748.0
+    ],
+    "rotator_pyr": [
+     0.0,
+     0.0,
+     -95.711
+    ],
+    "axis_X": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "axis_Y": [
+     0.0,
+     -0.0995,
+     -0.995
+    ],
+    "axis_Z": [
+     0.0,
+     0.995,
+     -0.0995
+    ],
+    "az_X": 90.0,
+    "az_Y": 180.0,
+    "az_Z": 0.0
+   }
+  },
+  {
+   "bone": "head",
+   "detail": {
+    "loc_cm": [
+     -8400.0,
+     -8394.0,
+     758.0
+    ],
+    "rotator_pyr": [
+     0.0,
+     0.0,
+     -95.194
+    ],
+    "axis_X": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "axis_Y": [
+     0.0,
+     -0.0905,
+     -0.9959
+    ],
+    "axis_Z": [
+     0.0,
+     0.9959,
+     -0.0905
+    ],
+    "az_X": 90.0,
+    "az_Y": 180.0,
+    "az_Z": 0.0
+   }
+  },
+  {
+   "bone": "jaw",
+   "detail": {
+    "loc_cm": [
+     -8400.0,
+     -8393.8,
+     773.5
+    ],
+    "rotator_pyr": [
+     0.0,
+     0.0,
+     102.407
+    ],
+    "axis_X": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "axis_Y": [
+     0.0,
+     -0.2149,
+     0.9766
+    ],
+    "axis_Z": [
+     0.0,
+     -0.9766,
+     -0.2149
+    ],
+    "az_X": 90.0,
+    "az_Y": 180.0,
+    "az_Z": 180.0
+   }
+  },
+  {
+   "bone": "clavicle_L",
+   "detail": {
+    "loc_cm": [
+     -8398.0,
+     -8396.0,
+     746.0
+    ],
+    "rotator_pyr": [
+     -6.196,
+     82.103,
+     -7.112
+    ],
+    "axis_X": [
+     0.1366,
+     0.9847,
+     -0.1079
+    ],
+    "axis_Y": [
+     -0.9847,
+     0.1231,
+     -0.1231
+    ],
+    "axis_Z": [
+     -0.1079,
+     0.1231,
+     0.9865
+    ],
+    "az_X": 7.9,
+    "az_Y": -82.87,
+    "az_Z": -41.24
+   }
+  },
+  {
+   "bone": "upperarm_L",
+   "detail": {
+    "loc_cm": [
+     -8382.0,
+     -8398.0,
+     748.0
+    ],
+    "rotator_pyr": [
+     3.679,
+     3.82,
+     87.845
+    ],
+    "axis_X": [
+     0.9957,
+     0.0665,
+     0.0642
+    ],
+    "axis_Y": [
+     -0.0665,
+     0.0332,
+     0.9972
+    ],
+    "axis_Z": [
+     0.0642,
+     -0.9972,
+     0.0375
+    ],
+    "az_X": 86.18,
+    "az_Y": -63.43,
+    "az_Z": 176.32
+   }
+  },
+  {
+   "bone": "forearm_L",
+   "detail": {
+    "loc_cm": [
+     -8380.0,
+     -8399.0,
+     718.0
+    ],
+    "rotator_pyr": [
+     3.857,
+     4.089,
+     86.658
+    ],
+    "axis_X": [
+     0.9952,
+     0.0711,
+     0.0673
+    ],
+    "axis_Y": [
+     -0.0711,
+     0.0534,
+     0.996
+    ],
+    "axis_Z": [
+     0.0673,
+     -0.996,
+     0.0582
+    ],
+    "az_X": 85.91,
+    "az_Y": -53.13,
+    "az_Z": 176.14
+   }
+  },
+  {
+   "bone": "hand_L",
+   "detail": {
+    "loc_cm": [
+     -8378.0,
+     -8400.5,
+     690.0
+    ],
+    "rotator_pyr": [
+     4.471,
+     4.77,
+     86.289
+    ],
+    "axis_X": [
+     0.9935,
+     0.0829,
+     0.078
+    ],
+    "axis_Y": [
+     -0.0829,
+     0.058,
+     0.9949
+    ],
+    "axis_Z": [
+     0.078,
+     -0.9949,
+     0.0645
+    ],
+    "az_X": 85.23,
+    "az_Y": -55.01,
+    "az_Z": 175.52
+   }
+  },
+  {
+   "bone": "fingers_L",
+   "detail": {
+    "loc_cm": [
+     -8377.0,
+     -8401.2,
+     678.0
+    ],
+    "rotator_pyr": [
+     5.342,
+     5.725,
+     86.032
+    ],
+    "axis_X": [
+     0.9907,
+     0.0993,
+     0.0931
+    ],
+    "axis_Y": [
+     -0.0993,
+     0.0596,
+     0.9933
+    ],
+    "axis_Z": [
+     0.0931,
+     -0.9933,
+     0.0689
+    ],
+    "az_X": 84.27,
+    "az_Y": -59.04,
+    "az_Z": 174.64
+   }
+  },
+  {
+   "bone": "thigh_L",
+   "detail": {
+    "loc_cm": [
+     -8391.0,
+     -8399.0,
+     693.0
+    ],
+    "rotator_pyr": [
+     1.431,
+     1.397,
+     91.362
+    ],
+    "axis_X": [
+     0.9994,
+     0.0244,
+     0.025
+    ],
+    "axis_Y": [
+     -0.0244,
+     -0.0244,
+     0.9994
+    ],
+    "axis_Z": [
+     0.025,
+     -0.9994,
+     -0.0238
+    ],
+    "az_X": 88.6,
+    "az_Y": -135.0,
+    "az_Z": 178.57
+   }
+  },
+  {
+   "bone": "shin_L",
+   "detail": {
+    "loc_cm": [
+     -8390.0,
+     -8398.0,
+     652.0
+    ],
+    "rotator_pyr": [
+     0.0,
+     -0.0,
+     91.364
+    ],
+    "axis_X": [
+     1.0,
+     -0.0,
+     0.0
+    ],
+    "axis_Y": [
+     -0.0,
+     -0.0238,
+     0.9997
+    ],
+    "axis_Z": [
+     -0.0,
+     -0.9997,
+     -0.0238
+    ],
+    "az_X": 90.0,
+    "az_Y": -180.0,
+    "az_Z": -180.0
+   }
+  },
+  {
+   "bone": "foot_L",
+   "detail": {
+    "loc_cm": [
+     -8390.0,
+     -8397.0,
+     610.0
+    ],
+    "rotator_pyr": [
+     -0.0,
+     -0.0,
+     157.62
+    ],
+    "axis_X": [
+     1.0,
+     -0.0,
+     -0.0
+    ],
+    "axis_Y": [
+     -0.0,
+     -0.9247,
+     0.3807
+    ],
+    "axis_Z": [
+     -0.0,
+     -0.3807,
+     -0.9247
+    ],
+    "az_X": 90.0,
+    "az_Y": -180.0,
+    "az_Z": -180.0
+   }
+  },
+  {
+   "bone": "thigh_R",
+   "detail": {
+    "loc_cm": [
+     -8409.0,
+     -8399.0,
+     693.0
+    ],
+    "rotator_pyr": [
+     -1.431,
+     -1.397,
+     91.362
+    ],
+    "axis_X": [
+     0.9994,
+     -0.0244,
+     -0.025
+    ],
+    "axis_Y": [
+     0.0244,
+     -0.0244,
+     0.9994
+    ],
+    "axis_Z": [
+     -0.025,
+     -0.9994,
+     -0.0238
+    ],
+    "az_X": 91.4,
+    "az_Y": 135.0,
+    "az_Z": -178.57
+   }
+  },
+  {
+   "bone": "shin_R",
+   "detail": {
+    "loc_cm": [
+     -8410.0,
+     -8398.0,
+     652.0
+    ],
+    "rotator_pyr": [
+     -0.0,
+     0.0,
+     91.364
+    ],
+    "axis_X": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "axis_Y": [
+     0.0,
+     -0.0238,
+     0.9997
+    ],
+    "axis_Z": [
+     0.0,
+     -0.9997,
+     -0.0238
+    ],
+    "az_X": 90.0,
+    "az_Y": 180.0,
+    "az_Z": 180.0
+   }
+  },
+  {
+   "bone": "foot_R",
+   "detail": {
+    "loc_cm": [
+     -8410.0,
+     -8397.0,
+     610.0
+    ],
+    "rotator_pyr": [
+     0.0,
+     0.0,
+     157.62
+    ],
+    "axis_X": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "axis_Y": [
+     0.0,
+     -0.9247,
+     0.3807
+    ],
+    "axis_Z": [
+     0.0,
+     -0.3807,
+     -0.9247
+    ],
+    "az_X": 90.0,
+    "az_Y": 180.0,
+    "az_Z": 180.0
+   }
+  },
+  {
+   "bone": "clavicle_R",
+   "detail": {
+    "loc_cm": [
+     -8402.0,
+     -8396.0,
+     746.0
+    ],
+    "rotator_pyr": [
+     6.196,
+     -82.103,
+     -7.112
+    ],
+    "axis_X": [
+     0.1366,
+     -0.9847,
+     0.1079
+    ],
+    "axis_Y": [
+     0.9847,
+     0.1231,
+     -0.1231
+    ],
+    "axis_Z": [
+     0.1079,
+     0.1231,
+     0.9865
+    ],
+    "az_X": 172.1,
+    "az_Y": 82.87,
+    "az_Z": 41.24
+   }
+  },
+  {
+   "bone": "upperarm_R",
+   "detail": {
+    "loc_cm": [
+     -8418.0,
+     -8398.0,
+     748.0
+    ],
+    "rotator_pyr": [
+     -3.679,
+     -3.82,
+     87.845
+    ],
+    "axis_X": [
+     0.9957,
+     -0.0665,
+     -0.0642
+    ],
+    "axis_Y": [
+     0.0665,
+     0.0332,
+     0.9972
+    ],
+    "axis_Z": [
+     -0.0642,
+     -0.9972,
+     0.0375
+    ],
+    "az_X": 93.82,
+    "az_Y": 63.43,
+    "az_Z": -176.32
+   }
+  },
+  {
+   "bone": "forearm_R",
+   "detail": {
+    "loc_cm": [
+     -8420.0,
+     -8399.0,
+     718.0
+    ],
+    "rotator_pyr": [
+     -3.857,
+     -4.089,
+     86.658
+    ],
+    "axis_X": [
+     0.9952,
+     -0.0711,
+     -0.0673
+    ],
+    "axis_Y": [
+     0.0711,
+     0.0534,
+     0.996
+    ],
+    "axis_Z": [
+     -0.0673,
+     -0.996,
+     0.0582
+    ],
+    "az_X": 94.09,
+    "az_Y": 53.13,
+    "az_Z": -176.14
+   }
+  },
+  {
+   "bone": "hand_R",
+   "detail": {
+    "loc_cm": [
+     -8422.0,
+     -8400.5,
+     690.0
+    ],
+    "rotator_pyr": [
+     -4.471,
+     -4.77,
+     86.289
+    ],
+    "axis_X": [
+     0.9935,
+     -0.0829,
+     -0.078
+    ],
+    "axis_Y": [
+     0.0829,
+     0.058,
+     0.9949
+    ],
+    "axis_Z": [
+     -0.078,
+     -0.9949,
+     0.0645
+    ],
+    "az_X": 94.77,
+    "az_Y": 55.01,
+    "az_Z": -175.52
+   }
+  },
+  {
+   "bone": "fingers_R",
+   "detail": {
+    "loc_cm": [
+     -8423.0,
+     -8401.2,
+     678.0
+    ],
+    "rotator_pyr": [
+     -5.342,
+     -5.725,
+     86.032
+    ],
+    "axis_X": [
+     0.9907,
+     -0.0993,
+     -0.0931
+    ],
+    "axis_Y": [
+     0.0993,
+     0.0596,
+     0.9933
+    ],
+    "axis_Z": [
+     -0.0931,
+     -0.9933,
+     0.0689
+    ],
+    "az_X": 95.73,
+    "az_Y": 59.04,
+    "az_Z": -174.64
+   }
+  }
+ ],
+ "vertical_control": {
+  "pelvis_z": 695.0,
+  "head_z": 758.0,
+  "measured_pelvis_to_head_cm": 63.0,
+  "blender_pelvis_to_head_cm": 63.0,
+  "measured_pelvis_to_jaw_cm": 78.5,
+  "blender_pelvis_to_jaw_cm": 78.5,
+  "delta_cm": 0.0,
+  "verdict": "PASS"
+ },
+ "import_yaw_solve": {
+  "per_bone": [
+   {
+    "bone": "spine_03",
+    "blender_xy_cm": [
+     0.0,
+     -4.0
+    ],
+    "measured_xy_cm": [
+     0.0,
+     4.0
+    ],
+    "psi_deg": -180.0,
+    "residual_cm": 0.0,
+    "blender_radius_cm": 4.0
+   },
+   {
+    "bone": "neck",
+    "blender_xy_cm": [
+     0.0,
+     -5.0
+    ],
+    "measured_xy_cm": [
+     0.0,
+     5.0
+    ],
+    "psi_deg": -180.0,
+    "residual_cm": 0.0,
+    "blender_radius_cm": 5.0
+   },
+   {
+    "bone": "head",
+    "blender_xy_cm": [
+     0.0,
+     -6.0
+    ],
+    "measured_xy_cm": [
+     0.0,
+     6.0
+    ],
+    "psi_deg": -180.0,
+    "residual_cm": 0.0,
+    "blender_radius_cm": 6.0
+   },
+   {
+    "bone": "jaw",
+    "blender_xy_cm": [
+     0.0,
+     -6.2
+    ],
+    "measured_xy_cm": [
+     0.0,
+     6.2
+    ],
+    "psi_deg": -180.0,
+    "residual_cm": 0.0,
+    "blender_radius_cm": 6.2
+   },
+   {
+    "bone": "clavicle_L",
+    "blender_xy_cm": [
+     2.0,
+     -4.0
+    ],
+    "measured_xy_cm": [
+     2.0,
+     4.0
+    ],
+    "psi_deg": -126.87,
+    "residual_cm": 7.155,
+    "blender_radius_cm": 4.47
+   },
+   {
+    "bone": "upperarm_L",
+    "blender_xy_cm": [
+     18.0,
+     -2.0
+    ],
+    "measured_xy_cm": [
+     18.0,
+     2.0
+    ],
+    "psi_deg": -12.68,
+    "residual_cm": 7.951,
+    "blender_radius_cm": 18.11
+   },
+   {
+    "bone": "forearm_L",
+    "blender_xy_cm": [
+     20.0,
+     -1.0
+    ],
+    "measured_xy_cm": [
+     20.0,
+     1.0
+    ],
+    "psi_deg": -5.725,
+    "residual_cm": 3.995,
+    "blender_radius_cm": 20.02
+   },
+   {
+    "bone": "hand_L",
+    "blender_xy_cm": [
+     22.0,
+     0.5
+    ],
+    "measured_xy_cm": [
+     22.0,
+     -0.5
+    ],
+    "psi_deg": 2.604,
+    "residual_cm": 1.999,
+    "blender_radius_cm": 22.01
+   },
+   {
+    "bone": "fingers_L",
+    "blender_xy_cm": [
+     23.0,
+     1.2
+    ],
+    "measured_xy_cm": [
+     23.0,
+     -1.2
+    ],
+    "psi_deg": 5.973,
+    "residual_cm": 4.793,
+    "blender_radius_cm": 23.03
+   },
+   {
+    "bone": "thigh_L",
+    "blender_xy_cm": [
+     9.0,
+     -1.0
+    ],
+    "measured_xy_cm": [
+     9.0,
+     1.0
+    ],
+    "psi_deg": -12.68,
+    "residual_cm": 3.976,
+    "blender_radius_cm": 9.06
+   },
+   {
+    "bone": "shin_L",
+    "blender_xy_cm": [
+     10.0,
+     -2.0
+    ],
+    "measured_xy_cm": [
+     10.0,
+     2.0
+    ],
+    "psi_deg": -22.62,
+    "residual_cm": 7.845,
+    "blender_radius_cm": 10.2
+   },
+   {
+    "bone": "foot_L",
+    "blender_xy_cm": [
+     10.0,
+     -3.0
+    ],
+    "measured_xy_cm": [
+     10.0,
+     3.0
+    ],
+    "psi_deg": -33.398,
+    "residual_cm": 11.494,
+    "blender_radius_cm": 10.44
+   },
+   {
+    "bone": "thigh_R",
+    "blender_xy_cm": [
+     -9.0,
+     -1.0
+    ],
+    "measured_xy_cm": [
+     -9.0,
+     1.0
+    ],
+    "psi_deg": 12.68,
+    "residual_cm": 3.976,
+    "blender_radius_cm": 9.06
+   },
+   {
+    "bone": "shin_R",
+    "blender_xy_cm": [
+     -10.0,
+     -2.0
+    ],
+    "measured_xy_cm": [
+     -10.0,
+     2.0
+    ],
+    "psi_deg": 22.62,
+    "residual_cm": 7.845,
+    "blender_radius_cm": 10.2
+   },
+   {
+    "bone": "foot_R",
+    "blender_xy_cm": [
+     -10.0,
+     -3.0
+    ],
+    "measured_xy_cm": [
+     -10.0,
+     3.0
+    ],
+    "psi_deg": 33.398,
+    "residual_cm": 11.494,
+    "blender_radius_cm": 10.44
+   },
+   {
+    "bone": "clavicle_R",
+    "blender_xy_cm": [
+     -2.0,
+     -4.0
+    ],
+    "measured_xy_cm": [
+     -2.0,
+     4.0
+    ],
+    "psi_deg": 126.87,
+    "residual_cm": 7.155,
+    "blender_radius_cm": 4.47
+   },
+   {
+    "bone": "upperarm_R",
+    "blender_xy_cm": [
+     -18.0,
+     -2.0
+    ],
+    "measured_xy_cm": [
+     -18.0,
+     2.0
+    ],
+    "psi_deg": 12.68,
+    "residual_cm": 7.951,
+    "blender_radius_cm": 18.11
+   },
+   {
+    "bone": "forearm_R",
+    "blender_xy_cm": [
+     -20.0,
+     -1.0
+    ],
+    "measured_xy_cm": [
+     -20.0,
+     1.0
+    ],
+    "psi_deg": 5.725,
+    "residual_cm": 3.995,
+    "blender_radius_cm": 20.02
+   },
+   {
+    "bone": "hand_R",
+    "blender_xy_cm": [
+     -22.0,
+     0.5
+    ],
+    "measured_xy_cm": [
+     -22.0,
+     -0.5
+    ],
+    "psi_deg": -2.604,
+    "residual_cm": 1.999,
+    "blender_radius_cm": 22.01
+   },
+   {
+    "bone": "fingers_R",
+    "blender_xy_cm": [
+     -23.0,
+     1.2
+    ],
+    "measured_xy_cm": [
+     -23.0,
+     -1.2
+    ],
+    "psi_deg": -5.973,
+    "residual_cm": 4.793,
+    "blender_radius_cm": 23.03
+   }
+  ],
+  "n": 20,
+  "arithmetic_mean_deg": -36.0,
+  "linear_spread_deg": 306.87,
+  "circular_mean_deg": -0.0,
+  "concentration": 0.4098,
+  "max_residual_cm": 11.494,
+  "self_consistent": false
+ },
+ "axis_controls": {},
+ "route_a_face_azimuth": 270.0,
+ "route_b_face_azimuth": null,
+ "bp_threat_relative_rotation": {},
+ "verdict": {},
+ "warnings": [
+  "the probe component is not at identity (offset 8400.0000), so the bone frame is that component's frame and the rig-frame claim below is weakened",
+  "the solved import yaw does NOT cluster across bones (spread 306.870 deg); the probe mesh or the Blender table does not describe the same rig, and no yaw is claimed from Route A"
+ ],
+ "failures": [
+  "unhandled: Traceback (most recent call last):\n  File \"E:/GNight/_staging/build/face_azimuth_measure.py\", line 511, in main\n    inv = q.inverse()\n          ^^^^^^^^^\nAttributeError: 'Quat' object has no attribute 'inverse'\n"
+ ],
+ "identity_frame_ok": false
+}

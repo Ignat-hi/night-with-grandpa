@@ -1,0 +1,368 @@
+[
+ {
+  "asset": "/Game/Audio/SFX/Bucket_Drop.Bucket_Drop",
+  "base": "Bucket_Drop",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Chain_Rattle.Chain_Rattle",
+  "base": "Chain_Rattle",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Distant_Thunder.Distant_Thunder",
+  "base": "Distant_Thunder",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Distant_Thunder_Close.Distant_Thunder_Close",
+  "base": "Distant_Thunder_Close",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Door_Swing.Door_Swing",
+  "base": "Door_Swing",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Endo_Jaw_Clack.Endo_Jaw_Clack",
+  "base": "Endo_Jaw_Clack",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Endo_Jaw_Open.Endo_Jaw_Open",
+  "base": "Endo_Jaw_Open",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Endo_Metal_Impact.Endo_Metal_Impact",
+  "base": "Endo_Metal_Impact",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Endo_Servo_Whine.Endo_Servo_Whine",
+  "base": "Endo_Servo_Whine",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Endo_Step_Metal_01.Endo_Step_Metal_01",
+  "base": "Endo_Step_Metal_01",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Endo_Step_Metal_02.Endo_Step_Metal_02",
+  "base": "Endo_Step_Metal_02",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Endo_Step_Metal_03.Endo_Step_Metal_03",
+  "base": "Endo_Step_Metal_03",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Endo_Step_Metal_04.Endo_Step_Metal_04",
+  "base": "Endo_Step_Metal_04",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Factory_RoomTone.Factory_RoomTone",
+  "base": "Factory_RoomTone",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_Gravel_01.Footstep_Gravel_01",
+  "base": "Footstep_Gravel_01",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_Gravel_02.Footstep_Gravel_02",
+  "base": "Footstep_Gravel_02",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_Gravel_03.Footstep_Gravel_03",
+  "base": "Footstep_Gravel_03",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_Gravel_04.Footstep_Gravel_04",
+  "base": "Footstep_Gravel_04",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_Gravel_05.Footstep_Gravel_05",
+  "base": "Footstep_Gravel_05",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_Gravel_06.Footstep_Gravel_06",
+  "base": "Footstep_Gravel_06",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_MetalGrate_01.Footstep_MetalGrate_01",
+  "base": "Footstep_MetalGrate_01",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_MetalGrate_02.Footstep_MetalGrate_02",
+  "base": "Footstep_MetalGrate_02",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_MetalGrate_03.Footstep_MetalGrate_03",
+  "base": "Footstep_MetalGrate_03",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_MetalGrate_04.Footstep_MetalGrate_04",
+  "base": "Footstep_MetalGrate_04",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_MetalGrate_05.Footstep_MetalGrate_05",
+  "base": "Footstep_MetalGrate_05",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_MetalGrate_06.Footstep_MetalGrate_06",
+  "base": "Footstep_MetalGrate_06",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_WetConcrete_01.Footstep_WetConcrete_01",
+  "base": "Footstep_WetConcrete_01",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_WetConcrete_02.Footstep_WetConcrete_02",
+  "base": "Footstep_WetConcrete_02",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_WetConcrete_03.Footstep_WetConcrete_03",
+  "base": "Footstep_WetConcrete_03",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_WetConcrete_04.Footstep_WetConcrete_04",
+  "base": "Footstep_WetConcrete_04",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_WetConcrete_05.Footstep_WetConcrete_05",
+  "base": "Footstep_WetConcrete_05",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Footstep_WetConcrete_06.Footstep_WetConcrete_06",
+  "base": "Footstep_WetConcrete_06",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Glass_Break.Glass_Break",
+  "base": "Glass_Break",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Ladder_Rung.Ladder_Rung",
+  "base": "Ladder_Rung",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Metal_Creak_01.Metal_Creak_01",
+  "base": "Metal_Creak_01",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Metal_Creak_02.Metal_Creak_02",
+  "base": "Metal_Creak_02",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Metal_Creak_03.Metal_Creak_03",
+  "base": "Metal_Creak_03",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Paper_Rustle.Paper_Rustle",
+  "base": "Paper_Rustle",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Park_Ambience.Park_Ambience",
+  "base": "Park_Ambience",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Rain_Bed_Heavy.Rain_Bed_Heavy",
+  "base": "Rain_Bed_Heavy",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Rain_Bed_Medium.Rain_Bed_Medium",
+  "base": "Rain_Bed_Medium",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Ratchet_Clank.Ratchet_Clank",
+  "base": "Ratchet_Clank",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Stinger_Approach.Stinger_Approach",
+  "base": "Stinger_Approach",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Stinger_Death.Stinger_Death",
+  "base": "Stinger_Death",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Stinger_Jumpscare.Stinger_Jumpscare",
+  "base": "Stinger_Jumpscare",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Stinger_Whisper.Stinger_Whisper",
+  "base": "Stinger_Whisper",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Valve_Hiss.Valve_Hiss",
+  "base": "Valve_Hiss",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Wind_Bed_Gusty.Wind_Bed_Gusty",
+  "base": "Wind_Bed_Gusty",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/SFX/Wind_Bed_Low.Wind_Bed_Low",
+  "base": "Wind_Bed_Low",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/Music/CS_FINALE_Escape_Dawn.CS_FINALE_Escape_Dawn",
+  "base": "CS_FINALE_Escape_Dawn",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/Music/CS_INTRO_Arrival.CS_INTRO_Arrival",
+  "base": "CS_INTRO_Arrival",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/Music/CS_MIDPOINT_Discovery.CS_MIDPOINT_Discovery",
+  "base": "CS_MIDPOINT_Discovery",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/Music/MUS_Ambient_Factory.MUS_Ambient_Factory",
+  "base": "MUS_Ambient_Factory",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/Music/MUS_Ambient_Park.MUS_Ambient_Park",
+  "base": "MUS_Ambient_Park",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/Music/MUS_Chase_1.MUS_Chase_1",
+  "base": "MUS_Chase_1",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/Music/MUS_Chase_2.MUS_Chase_2",
+  "base": "MUS_Chase_2",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/Music/MUS_Menu_Title.MUS_Menu_Title",
+  "base": "MUS_Menu_Title",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/Music/STG_Death.STG_Death",
+  "base": "STG_Death",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/Music/STG_Jumpscare.STG_Jumpscare",
+  "base": "STG_Jumpscare",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/Music/STG_Lose.STG_Lose",
+  "base": "STG_Lose",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ },
+ {
+  "asset": "/Game/Audio/Music/STG_Win_Dawn.STG_Win_Dawn",
+  "base": "STG_Win_Dawn",
+  "exists": false,
+  "err": "AssetTools: Failed to convert parameter 'assets_to_export' when calling function 'AssetTools.ExportAssets' on 'Default__"
+ }
+]

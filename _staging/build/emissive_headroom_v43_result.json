@@ -1,0 +1,2175 @@
+{
+ "aa_neutralised": [
+  {
+   "after": "1",
+   "applied": true,
+   "before": "4",
+   "cvar": "r.AntiAliasingMethod",
+   "error": null,
+   "ini_hint": "Config\\DefaultEngine.ini:270 AND :391 -- both lines, they are written twice",
+   "ok": true,
+   "want": "1",
+   "why": "AAM_FXAA=1: the first history-free method (SceneUtils.h:47, :56-60)"
+  },
+  {
+   "after": "0",
+   "applied": true,
+   "before": "1",
+   "cvar": "r.TemporalAA.Upsampling",
+   "error": null,
+   "ini_hint": "Config\\DefaultEngine.ini:269",
+   "ok": true,
+   "want": "0",
+   "why": "stop the temporal upsampler from claiming the frame"
+  },
+  {
+   "after": "0",
+   "applied": true,
+   "before": "1",
+   "cvar": "r.NGX.DLSS.Enable",
+   "error": null,
+   "ini_hint": "Config\\DefaultEngine.ini:485",
+   "ok": true,
+   "want": "0",
+   "why": "DLSS-SR is a neural temporal reconstruction; off for the gate"
+  },
+  {
+   "after": "100",
+   "applied": true,
+   "before": "200",
+   "cvar": "r.TSR.History.ScreenPercentage",
+   "error": null,
+   "ini_hint": "Config\\DefaultScalability.ini:662 (tier [AntiAliasingQuality@3])",
+   "ok": true,
+   "want": "100",
+   "why": "TSR history at 1:1 instead of the 2x the top quality tier asks for"
+  },
+  {
+   "after": "100",
+   "applied": true,
+   "before": "100",
+   "cvar": "r.ScreenPercentage.Default",
+   "error": null,
+   "ini_hint": "Config\\DefaultEngine.ini:274",
+   "ok": true,
+   "want": "100",
+   "why": "no render-scale resample in front of the material"
+  }
+ ],
+ "breath": {
+  "hz": 0.21995212657835106,
+  "period_s": 4.546443881022361,
+  "source": "ConstB 1.38199997 = 2*pi/4.5464, tag start 0x004349"
+ },
+ "breath_modulation": {
+  "aliasing_suspect": true,
+  "authored": {
+   "K": 0.020342228199882316,
+   "authored_amp_flicker": 0.5490786175738376,
+   "authored_amp_linear": 0.044677930153451666,
+   "authored_c1": 0.7580089705539015,
+   "authored_c1_clamp_floored": 0.48620546188645625,
+   "authored_depth_flicker": 1.1000314309056944,
+   "authored_peak_to_peak_flicker": 0.8999999999999999,
+   "authored_ratio_linear": 2.6363636363636362,
+   "authored_rel_range": 2.235613154292132,
+   "crest_luma255": 88.1176604988099,
+   "display_compression_factor": 0.6890793746955086,
+   "domain": "linear radiance; the shader's multiply and Clamp are both pre-tonemap",
+   "estimator": "hypot(LSQ cos, LSQ sin) -- IDENTICAL to breath_modulation's",
+   "eye_emissive": 4.0,
+   "fitted_on": "the caller's own 26 sample times, at the authored omega",
+   "model": "full window, symmetric (matches solve_target_band's optimistic model)",
+   "trough_luma255": 39.415433000845276,
+   "window_hi": 1.45,
+   "window_lo": 0.55,
+   "window_mid": 1.0,
+   "window_peak_to_peak": 0.8999999999999999
+  },
+  "breath_amp_frac": 0.0006891923891547356,
+  "breath_amp_frac_linear": 0.0006891923891547356,
+  "breath_amp_linear": 5.610923585245455e-05,
+  "breath_amp_luma": 0.04566252129160119,
+  "breath_block_collinearity": 0.49993068066260543,
+  "breath_block_degenerate": false,
+  "breath_cycles": 10.665868673611282,
+  "breath_phase_deg": 165.22870239838892,
+  "c1_breath_only": 0.0013783847783094712,
+  "domain": "linear radiance (luma255_inverse), because the Clamp is linear there",
+  "dominant_term": "pose",
+  "dropped_regressors": [
+   0
+  ],
+  "luma255_slope_at_mean": 655.325109843858,
+  "mean_linear": 0.08141302303304608,
+  "mean_luma": 66.25502644230764,
+  "n": 26,
+  "n_px_in_patch": 48,
+  "pose_d_linear_per_px_x": 0.0008906954950203917,
+  "pose_d_linear_per_px_y": 0.0013089823575504653,
+  "r2_breath": 0.03497167333049522,
+  "r2_combined": 0.579242423408677,
+  "r2_pose": 0.5496929301316269,
+  "raw_c1": 0.007469559064538018,
+  "raw_rel_range": 1.0074938326908398,
+  "realised_fraction_of_authored": 0.0012558602347902132,
+  "residual_rms_linear": 0.00014557852709202735,
+  "residual_rms_luma": 0.09540126425748988,
+  "samples_per_cycle": 2.4376823675250487,
+  "se_amp_linear": 4.0376218772063705e-05,
+  "sigma_floor_linear": 6.358167273125617e-05,
+  "sigma_used_linear": 0.00014557852709202735,
+  "sigma_was_clamped": false,
+  "span_luma": 0.4948958333333451,
+  "span_s": 48.4917733669281,
+  "t_breath": 1.3896604872588147,
+  "t_rel_series": [
+   0.0,
+   1.9308969974517822,
+   3.85249662399292,
+   5.758229494094849,
+   7.667337417602539,
+   9.603589057922363,
+   11.504384279251099,
+   13.426333665847778,
+   15.347511291503906,
+   17.27803063392639,
+   19.19981026649475,
+   21.186031818389893,
+   23.107555389404297,
+   25.274458408355713,
+   27.20866632461548,
+   29.152475357055664,
+   31.07507610321045,
+   32.996620416641235,
+   34.92272233963013,
+   36.86216688156128,
+   38.784958839416504,
+   40.7262921333313,
+   42.6507933139801,
+   44.58876371383667,
+   46.54370379447937,
+   48.4917733669281
+  ],
+  "thresholds": {
+   "min_cycles": 2.0,
+   "min_samples_per_cycle": 6.0,
+   "sigma_floor_linear": 6.358167273125617e-05,
+   "t_min": 3.0,
+   "vis_realised_min": 0.1
+  },
+  "verdict": "FAIL",
+  "visibility_leg": "measured",
+  "why": "2.44 samples per breath cycle (< 6.0): at this interval the breath regressor aliases against head pose, so a low t here is unproven rather than disproven -- and a high t would be spurious.  UNVERIFIED, not PASS.",
+  "why_dominant_term_pose": "the temporal variation in the on-eye series is 55.0% explained by the measured eye position against 3.5% by the authored breath, so the RAW c1/c4 and max/min of this series describe HEAD MOTION.  Read them as pose, not as breath."
+ },
+ "clock": {
+  "ok": true,
+  "readback_paused": false,
+  "unpaused": true,
+  "was_paused": true,
+  "why": ""
+ },
+ "clock_advancing": {
+  "advanced": true,
+  "delta": 10.000002354383469,
+  "ok": true,
+  "read": [
+   0.0,
+   2.0000005066394806,
+   4.000000923871994,
+   6.000001430511475,
+   8.000001937150955,
+   10.000002354383469
+  ],
+  "why": "",
+  "witness": "GameplayStatics.get_time_seconds"
+ },
+ "cvars_before": {
+  "r.AntiAliasingMethod": "4",
+  "r.CustomDepthTemporalAAJitter": "1",
+  "r.DefaultFeature.AntiAliasing": "",
+  "r.DefaultFeature.AutoExposure": "1",
+  "r.DefaultFeature.AutoExposure.Method": "0",
+  "r.MSAACount": "2",
+  "r.NGX.DLSS.Enable": "1",
+  "r.NGX.DLSS.Preset": "12",
+  "r.ScreenPercentage.Default": "100",
+  "r.TSR.History.ScreenPercentage": "200",
+  "r.TemporalAA.Upsampling": "1",
+  "r.TemporalAA.Upscaler": "1"
+ },
+ "done": true,
+ "emissive_applied": {
+  "ok": false,
+  "read_back": {
+   "agree": false,
+   "mid_count": 1,
+   "mids": [
+    {
+     "actor": "BP_Threat_C_0",
+     "chain": [
+      "/Game/GN_Character/GN_Face.GN_Face"
+     ],
+     "component": "CharacterMesh0",
+     "err": "TypeError: MaterialEditingLibrary: Failed to convert parameter 'instance' when calling function 'MaterialEditingLibrary.GetMaterialInstanceScalarParameterValue' on 'Default__MaterialEditingLibrary'\n  TypeError: NativizeProperty: Cannot nativize 'Material' as 'Instance' (ObjectProperty)\n    TypeError: NativizeObject: Cannot nativize 'Material' as 'Object' (allowed Class type: 'MaterialInstanceConstant')",
+     "is_dynamic": false,
+     "material_path": "/Game/GN_Character/GN_Face.GN_Face",
+     "slot": 0,
+     "value": null
+    }
+   ],
+   "parent_nodes": [],
+   "parent_path": "/Game/GN_Character/GN_Face.GN_Face",
+   "values": []
+  },
+  "value": null,
+  "why": "the editor reported no EyeEmissive float: this is a UMaterial, not a MaterialInstanceConstant, so the instance-scalar API cannot read it. resolve_applied_E() will fall back to the package bytes and say so.",
+  "written": false
+ },
+ "emissive_applied_provenance": {
+  "caveat": "describes the value ON DISK.  It is the value on screen only because this run wrote no asset -- which is asserted by the run, not assumed.",
+  "control_ok": true,
+  "source": "package_bytes",
+  "value": 4.0,
+  "via": "GN_Face.uasset tag 0x0049D1+25",
+  "why": "all three documented values read exactly and are distinct, so the EyeEmissive read is trusted and the one-parameter shift is excluded"
+ },
+ "emissive_value_fitted": 4.0,
+ "exposure_gain": {
+  "K": 0.020342228199882316,
+  "K_tol_high": 0.02072508407140699,
+  "K_tol_low": 0.01996251006956444,
+  "K_tol_relative": 0.03748724054953629,
+  "condition_note": "~1.0 is well posed. A large value means the observed luma span is too small to constrain K, and the tolerance interval is the real uncertainty, not noise.",
+  "condition_number_pred_over_obs_span": 8.023571622832272,
+  "fit_amplitude": 0.0375,
+  "fit_phase_deg": 250.00000000000003,
+  "fit_rms_radiance": 0.0021103603052610594,
+  "fit_rms_relative": 0.02592165511903974,
+  "fit_sse": 0.00011579413606856036,
+  "luma_tolerance_used": 1.0,
+  "method": "closed-form least squares on UN-INVERTED luma, gridded over the two unknown breath parameters (amplitude, phase); K is the exact minimiser of the linear sub-problem, so there is no initial guess and no iteration bias",
+  "modelled_luma_span": 3.970832164591357,
+  "n_samples": 26,
+  "note": "K here is the LUMPED linear gain per unit EyeEmissive: exposure x light x material scaling. It is not 'exposure' alone and must not be quoted as such.",
+  "observed_luma_span": 0.4948958333333451,
+  "span_s": 48.4917733669281,
+  "why_not_inherited": "The prior lane's K = 0.894627 is luma255_inverse(observed_crest)/(EyeEmissive*FlickerMax), a single-point inversion. It has zero degrees of freedom -- it reproduces whatever crest it was built from by construction -- so it can never contradict the observation and cannot be evidence. Independently: at the shipped EyeEmissive the whole breath spans only 251->238 (c1 = 0.033..0.051), a 5% span, and inverting a curve that flat has unbounded gain. The brief's own reason -- that the prior slope pair (3.41 @8.0, 26.62 @0.5) comes out off by an IDENTICAL factor 2.118570 against the curve, which a wrong K cannot do -- points the same way: that pair measured something other than the eye core.",
+  "window_half_range": 0.44999999999999996
+ },
+ "face_azimuth_delta_deg": 0.0,
+ "face_azimuth_derived": -1.4210854715202004e-14,
+ "face_azimuth_target": 0.0,
+ "fixed_rect_series": [
+  {
+   "bright_fraction": 0.10916666666666666,
+   "bright_mean": 0.8606819338422377,
+   "bright_n": 393,
+   "clipped_px": 0,
+   "coreMax": 1.114,
+   "coreMean": 0.1135911111111107,
+   "dark_n": 3207,
+   "flat_spread": 0.4798520612095277,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 0,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.18694444444444444,
+   "bright_mean": 0.8501515601783065,
+   "bright_n": 673,
+   "clipped_px": 0,
+   "coreMax": 1.114,
+   "coreMean": 0.17929277777777852,
+   "dark_n": 2927,
+   "flat_spread": 0.4857957326025251,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 1,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.2513888888888889,
+   "bright_mean": 0.859339226519344,
+   "bright_n": 905,
+   "clipped_px": 0,
+   "coreMax": 1.114,
+   "coreMean": 0.23651666666666948,
+   "dark_n": 2695,
+   "flat_spread": 0.48060182434916854,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 2,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.30694444444444446,
+   "bright_mean": 0.8771357466063446,
+   "bright_n": 1105,
+   "clipped_px": 0,
+   "coreMax": 1.114,
+   "coreMean": 0.2911769444444491,
+   "dark_n": 2495,
+   "flat_spread": 0.470850722477,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 3,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.2286111111111111,
+   "bright_mean": 1.0578031591737616,
+   "bright_n": 823,
+   "clipped_px": 0,
+   "coreMax": 1.701,
+   "coreMean": 0.3704236111111182,
+   "dark_n": 2777,
+   "flat_spread": 0.6626941826752942,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 4,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.30333333333333334,
+   "bright_mean": 1.0683150183150296,
+   "bright_n": 1092,
+   "clipped_px": 0,
+   "coreMax": 1.815,
+   "coreMean": 0.4537472222222305,
+   "dark_n": 2508,
+   "flat_spread": 0.7628835933481832,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 5,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.3713888888888889,
+   "bright_mean": 1.1062692595362904,
+   "bright_n": 1337,
+   "clipped_px": 0,
+   "coreMax": 1.815,
+   "coreMean": 0.5477836111111221,
+   "dark_n": 2263,
+   "flat_spread": 0.7367103378987676,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 6,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.4266666666666667,
+   "bright_mean": 1.1207949218750157,
+   "bright_n": 1536,
+   "clipped_px": 0,
+   "coreMax": 1.815,
+   "coreMean": 0.6213430555555683,
+   "dark_n": 2064,
+   "flat_spread": 0.7271624666505081,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 7,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.49277777777777776,
+   "bright_mean": 1.1293246899661957,
+   "bright_n": 1774,
+   "clipped_px": 0,
+   "coreMax": 1.815,
+   "coreMean": 0.6944927777777921,
+   "dark_n": 1826,
+   "flat_spread": 0.7216702222497194,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 8,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.5397222222222222,
+   "bright_mean": 1.1511667524446922,
+   "bright_n": 1943,
+   "clipped_px": 0,
+   "coreMax": 1.815,
+   "coreMean": 0.7672780555555709,
+   "dark_n": 1657,
+   "flat_spread": 0.70797736146324,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 9,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.07972222222222222,
+   "bright_mean": 1.7658257839721254,
+   "bright_n": 287,
+   "clipped_px": 0,
+   "coreMax": 2.114,
+   "coreMean": 0.8401297222222389,
+   "dark_n": 3313,
+   "flat_spread": 0.5017482517482517,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 10,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.10611111111111111,
+   "bright_mean": 1.7742827225131008,
+   "bright_n": 382,
+   "clipped_px": 0,
+   "coreMax": 2.114,
+   "coreMean": 0.9001177777777953,
+   "dark_n": 3218,
+   "flat_spread": 0.4993567196241792,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 11,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.1363888888888889,
+   "bright_mean": 1.786329938900223,
+   "bright_n": 491,
+   "clipped_px": 0,
+   "coreMax": 2.114,
+   "coreMean": 0.9590713888889077,
+   "dark_n": 3109,
+   "flat_spread": 0.4959889999635102,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 12,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.1638888888888889,
+   "bright_mean": 1.8131338983051084,
+   "bright_n": 590,
+   "clipped_px": 0,
+   "coreMax": 2.228,
+   "coreMean": 1.0105583333333532,
+   "dark_n": 3010,
+   "flat_spread": 0.5515312470495345,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 13,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.2125,
+   "bright_mean": 1.8371647058823803,
+   "bright_n": 765,
+   "clipped_px": 0,
+   "coreMax": 2.228,
+   "coreMean": 1.0789855555555765,
+   "dark_n": 2835,
+   "flat_spread": 0.544317010226748,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 14,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.22611111111111112,
+   "bright_mean": 1.8434410319410597,
+   "bright_n": 814,
+   "clipped_px": 0,
+   "coreMax": 2.228,
+   "coreMean": 1.1124438888889103,
+   "dark_n": 2786,
+   "flat_spread": 0.5424637852109897,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 15,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.26916666666666667,
+   "bright_mean": 1.8481909184726824,
+   "bright_n": 969,
+   "clipped_px": 0,
+   "coreMax": 2.228,
+   "coreMean": 1.1660316666666837,
+   "dark_n": 2631,
+   "flat_spread": 0.5410696427544323,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 16,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.2841666666666667,
+   "bright_mean": 1.8532649071359069,
+   "bright_n": 1023,
+   "clipped_px": 0,
+   "coreMax": 2.228,
+   "coreMean": 1.1916691666666797,
+   "dark_n": 2577,
+   "flat_spread": 0.5395882672517829,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 17,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.3030555555555556,
+   "bright_mean": 1.865149404216347,
+   "bright_n": 1091,
+   "clipped_px": 0,
+   "coreMax": 2.228,
+   "coreMean": 1.2177552777777878,
+   "dark_n": 2509,
+   "flat_spread": 0.5361500787762125,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 18,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.32611111111111113,
+   "bright_mean": 1.8923126064736282,
+   "bright_n": 1174,
+   "clipped_px": 0,
+   "coreMax": 2.815,
+   "coreMean": 1.2499838888888917,
+   "dark_n": 2426,
+   "flat_spread": 0.5886976581929382,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 19,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.3441666666666667,
+   "bright_mean": 1.893294592413271,
+   "bright_n": 1239,
+   "clipped_px": 0,
+   "coreMax": 2.228,
+   "coreMean": 1.271852777777781,
+   "dark_n": 2361,
+   "flat_spread": 0.5281798215698483,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 20,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.3616666666666667,
+   "bright_mean": 1.9145591397849817,
+   "bright_n": 1302,
+   "clipped_px": 0,
+   "coreMax": 2.815,
+   "coreMean": 1.3032422222222222,
+   "dark_n": 2298,
+   "flat_spread": 0.5818571893919714,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 21,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.37805555555555553,
+   "bright_mean": 1.932624540778876,
+   "bright_n": 1361,
+   "clipped_px": 0,
+   "coreMax": 2.815,
+   "coreMean": 1.326346111111111,
+   "dark_n": 2239,
+   "flat_spread": 0.5764182211776332,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 22,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.3813888888888889,
+   "bright_mean": 1.9476504005827013,
+   "bright_n": 1373,
+   "clipped_px": 0,
+   "coreMax": 2.815,
+   "coreMean": 1.3428219444444423,
+   "dark_n": 2227,
+   "flat_spread": 0.5719712324484474,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 23,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.3958333333333333,
+   "bright_mean": 1.9640989473684574,
+   "bright_n": 1425,
+   "clipped_px": 0,
+   "coreMax": 2.815,
+   "coreMean": 1.3670380555555497,
+   "dark_n": 2175,
+   "flat_spread": 0.5671812010757205,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 24,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 0.4075,
+   "bright_mean": 1.960807089297923,
+   "bright_n": 1467,
+   "clipped_px": 0,
+   "coreMax": 2.815,
+   "coreMean": 1.3784972222222132,
+   "dark_n": 2133,
+   "flat_spread": 0.5681334008226547,
+   "rect": [
+    683,
+    351,
+    60,
+    60
+   ],
+   "sample": 25,
+   "uniformity_reported": true
+  }
+ ],
+ "generated": "2026-10-05 08:21:37",
+ "instrument": {
+  "ALIASED": true,
+  "breath_cycles_covered": 10.665868673611282,
+  "capture_mean_s": 0.34915162049807036,
+  "capture_min_s": 0.3386564254760742,
+  "capture_total_s": 9.077942132949829,
+  "cycles_ok": true,
+  "depth_lattice_note": "the park depth lattice is a chirp, not a periodic signal, so NO periodogram is used to claim the breath period here",
+  "interval_is_breath_period_fraction": 0.4266347469444513,
+  "min_cycles_required": 2.0,
+  "nominal_0p5s_below_floor": false,
+  "period_estimate_marginal": true,
+  "sample_interval_old_broken_s": 0.36311768531799316,
+  "sample_interval_s": 1.939670934677124,
+  "sample_interval_source": "t_rel (wall clock), NOT sum(cap_times)",
+  "samples_per_cycle": 2.4376823675250487,
+  "samples_per_cycle_old_broken": 13.021402777786871,
+  "span_s": 48.4917733669281,
+  "wall_clock_span_s": 48.4917733669281
+ },
+ "level": "L_ParkNight",
+ "liveness": {
+  "attributed_to": "pose",
+  "attribution_warning": "the temporal variation in the on-eye series is 55.0% explained by the measured eye position against 3.5% by the authored breath, so the RAW c1/c4 and max/min of this series describe HEAD MOTION.  Read them as pose, not as breath.",
+  "live": false,
+  "min_ratio_required": 1.02,
+  "rel_range": 1.0074938326908398,
+  "why": "series max/min = 1.00749 < 1.020: the signal did not move. This is a dead LED, a frozen Time input, or an aim off the eye -- and NOT a pass."
+ },
+ "map_assert": {
+  "expects_UEDPIE_0_L_ParkNight": true,
+  "pie_world_name": "L_ParkNight",
+  "source": "PIE game world"
+ },
+ "material_scalars_rederived": {
+  "EyeEmissive": 4.0,
+  "FlickerMax": 1.45,
+  "FlickerMin": 0.55,
+  "source": "GN_Face.uasset DefaultValue tag starts 0x0049D1 / 0x004AF5 / 0x004C70 (plan section 1)"
+ },
+ "mesh": "GN_Grandpa_v43",
+ "mesh_expected": "GN_Grandpa_v43",
+ "mesh_is_v43": true,
+ "mesh_path": "/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43",
+ "pie_entry_point": "editor_play_simulate",
+ "pie_required_reason": "GNThreat.cpp:901/916/920 swaps the mesh to GN_Grandpa_v43 inside BeginPlay. BP_Threat.uasset still names GN_Grandpa (measured: 8 hits, 0 v43 hits in 77,735 B) and BeginPlay does not run in the editor world, so a non-PIE run measures the OLD mesh.",
+ "r_defaultfeature_antialiasing_absent": true,
+ "rel_yaw": -90.00000000000001,
+ "rel_yaw_source": "SkeletalMeshComponent.relative_rotation",
+ "samples": [
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.08852083333328,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 71.589,
+   "coreMean": 66.08852083333328,
+   "dark_n": 0,
+   "eye_xy": [
+    710.5,
+    481.4
+   ],
+   "eye_xy_both": [
+    [
+     710.5,
+     481.4
+    ],
+    [
+     756.3,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.1564870853454443,
+   "flat_why": "core uniformity spread 0.1565 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.24,
+    "p98_255": 78.88,
+    "pair_score": 5142304.7,
+    "separation_px": 55.46,
+    "threshold_255": 47.33
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    478,
+    8,
+    6
+   ],
+   "sample": 0,
+   "t_rel": 0.0,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.11704166666662,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 72.176,
+   "coreMean": 66.11704166666662,
+   "dark_n": 0,
+   "eye_xy": [
+    710.4,
+    481.5
+   ],
+   "eye_xy_both": [
+    [
+     710.4,
+     481.5
+    ],
+    [
+     756.3,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.19274909582690808,
+   "flat_why": "core uniformity spread 0.1927 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.21,
+    "p98_255": 78.99,
+    "pair_score": 5154374.2,
+    "separation_px": 55.46,
+    "threshold_255": 47.39
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 1,
+   "t_rel": 1.9308969974517822,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.14239583333328,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 71.649,
+   "coreMean": 66.14239583333328,
+   "dark_n": 0,
+   "eye_xy": [
+    710.4,
+    481.4
+   ],
+   "eye_xy_both": [
+    [
+     710.4,
+     481.4
+    ],
+    [
+     756.3,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.15554320145771372,
+   "flat_why": "core uniformity spread 0.1555 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.24,
+    "p98_255": 79.18,
+    "pair_score": 5154184.1,
+    "separation_px": 55.52,
+    "threshold_255": 47.51
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    478,
+    8,
+    6
+   ],
+   "sample": 2,
+   "t_rel": 3.85249662399292,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.07208333333331,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 71.877,
+   "coreMean": 66.07208333333331,
+   "dark_n": 0,
+   "eye_xy": [
+    710.5,
+    481.5
+   ],
+   "eye_xy_both": [
+    [
+     710.5,
+     481.5
+    ],
+    [
+     756.3,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.1866295018698013,
+   "flat_why": "core uniformity spread 0.1866 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.18,
+    "p98_255": 79.11,
+    "pair_score": 5167669.6,
+    "separation_px": 55.45,
+    "threshold_255": 47.46
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 3,
+   "t_rel": 5.758229494094849,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.10008333333329,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 71.29,
+   "coreMean": 66.10008333333329,
+   "dark_n": 0,
+   "eye_xy": [
+    710.5,
+    481.5
+   ],
+   "eye_xy_both": [
+    [
+     710.5,
+     481.5
+    ],
+    [
+     756.3,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.17939463011267023,
+   "flat_why": "core uniformity spread 0.1794 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.17,
+    "p98_255": 79.18,
+    "pair_score": 5183827.2,
+    "separation_px": 55.47,
+    "threshold_255": 47.51
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 4,
+   "t_rel": 7.667337417602539,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.04202083333328,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 71.361,
+   "coreMean": 66.04202083333328,
+   "dark_n": 0,
+   "eye_xy": [
+    710.4,
+    481.5
+   ],
+   "eye_xy_both": [
+    [
+     710.4,
+     481.5
+    ],
+    [
+     756.3,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.17173914209292906,
+   "flat_why": "core uniformity spread 0.1717 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.18,
+    "p98_255": 79.29,
+    "pair_score": 5181693.6,
+    "separation_px": 55.49,
+    "threshold_255": 47.57
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 5,
+   "t_rel": 9.603589057922363,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.12579166666661,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 71.176,
+   "coreMean": 66.12579166666661,
+   "dark_n": 0,
+   "eye_xy": [
+    710.4,
+    481.5
+   ],
+   "eye_xy_both": [
+    [
+     710.4,
+     481.5
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.1642021929164051,
+   "flat_why": "core uniformity spread 0.1642 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.15,
+    "p98_255": 79.29,
+    "pair_score": 5199448.7,
+    "separation_px": 55.53,
+    "threshold_255": 47.57
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 6,
+   "t_rel": 11.504384279251099,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.04041666666662,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 71.475,
+   "coreMean": 66.04041666666662,
+   "dark_n": 0,
+   "eye_xy": [
+    710.4,
+    481.6
+   ],
+   "eye_xy_both": [
+    [
+     710.4,
+     481.6
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.18063181006580573,
+   "flat_why": "core uniformity spread 0.1806 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.14,
+    "p98_255": 79.29,
+    "pair_score": 5198475.4,
+    "separation_px": 55.52,
+    "threshold_255": 47.57
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 7,
+   "t_rel": 13.426333665847778,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.15816666666662,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 71.589,
+   "coreMean": 66.15816666666662,
+   "dark_n": 0,
+   "eye_xy": [
+    710.4,
+    481.5
+   ],
+   "eye_xy_both": [
+    [
+     710.4,
+     481.5
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.17316078387903744,
+   "flat_why": "core uniformity spread 0.1732 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.16,
+    "p98_255": 79.4,
+    "pair_score": 5188775.4,
+    "separation_px": 55.5,
+    "threshold_255": 47.64
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 8,
+   "t_rel": 15.347511291503906,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.19812499999996,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 72.176,
+   "coreMean": 66.19812499999996,
+   "dark_n": 0,
+   "eye_xy": [
+    710.4,
+    481.5
+   ],
+   "eye_xy_both": [
+    [
+     710.4,
+     481.5
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.18364568482868676,
+   "flat_why": "core uniformity spread 0.1836 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.14,
+    "p98_255": 79.4,
+    "pair_score": 5197371.2,
+    "separation_px": 55.48,
+    "threshold_255": 47.64
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 9,
+   "t_rel": 17.27803063392639,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.12881249999997,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 72.176,
+   "coreMean": 66.12881249999997,
+   "dark_n": 0,
+   "eye_xy": [
+    710.4,
+    481.5
+   ],
+   "eye_xy_both": [
+    [
+     710.4,
+     481.5
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.19271478676560244,
+   "flat_why": "core uniformity spread 0.1927 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.18,
+    "p98_255": 79.58,
+    "pair_score": 5191321.0,
+    "separation_px": 55.54,
+    "threshold_255": 47.75
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 10,
+   "t_rel": 19.19981026649475,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.23241666666664,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 71.877,
+   "coreMean": 66.23241666666664,
+   "dark_n": 0,
+   "eye_xy": [
+    710.5,
+    481.5
+   ],
+   "eye_xy_both": [
+    [
+     710.5,
+     481.5
+    ],
+    [
+     756.3,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.18617771509167844,
+   "flat_why": "core uniformity spread 0.1862 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.16,
+    "p98_255": 79.65,
+    "pair_score": 5202931.5,
+    "separation_px": 55.47,
+    "threshold_255": 47.79
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 11,
+   "t_rel": 21.186031818389893,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.2630208333333,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 72.062,
+   "coreMean": 66.2630208333333,
+   "dark_n": 0,
+   "eye_xy": [
+    710.5,
+    481.6
+   ],
+   "eye_xy_both": [
+    [
+     710.5,
+     481.6
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.17723309098054635,
+   "flat_why": "core uniformity spread 0.1772 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.12,
+    "p98_255": 79.65,
+    "pair_score": 5216740.7,
+    "separation_px": 55.5,
+    "threshold_255": 47.79
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 12,
+   "t_rel": 23.107555389404297,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.23866666666662,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 71.475,
+   "coreMean": 66.23866666666662,
+   "dark_n": 0,
+   "eye_xy": [
+    710.4,
+    481.6
+   ],
+   "eye_xy_both": [
+    [
+     710.4,
+     481.6
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.1695082429195435,
+   "flat_why": "core uniformity spread 0.1695 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.09,
+    "p98_255": 79.76,
+    "pair_score": 5226302.3,
+    "separation_px": 55.51,
+    "threshold_255": 47.86
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 13,
+   "t_rel": 25.274458408355713,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.24195833333329,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 71.176,
+   "coreMean": 66.24195833333329,
+   "dark_n": 0,
+   "eye_xy": [
+    709.7,
+    482.3
+   ],
+   "eye_xy_both": [
+    [
+     709.7,
+     482.3
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.16391423613054937,
+   "flat_why": "core uniformity spread 0.1639 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 30.44,
+    "p98_255": 79.76,
+    "pair_score": 5410680.5,
+    "separation_px": 55.76,
+    "threshold_255": 47.86
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 14,
+   "t_rel": 27.20866632461548,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.3062708333333,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 72.062,
+   "coreMean": 66.3062708333333,
+   "dark_n": 0,
+   "eye_xy": [
+    710.4,
+    481.7
+   ],
+   "eye_xy_both": [
+    [
+     710.4,
+     481.7
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.17990756907419203,
+   "flat_why": "core uniformity spread 0.1799 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.04,
+    "p98_255": 79.88,
+    "pair_score": 5241887.7,
+    "separation_px": 55.48,
+    "threshold_255": 47.93
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 15,
+   "t_rel": 29.152475357055664,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.3556458333333,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 72.176,
+   "coreMean": 66.3556458333333,
+   "dark_n": 0,
+   "eye_xy": [
+    710.4,
+    481.6
+   ],
+   "eye_xy_both": [
+    [
+     710.4,
+     481.6
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.1769856935685265,
+   "flat_why": "core uniformity spread 0.1770 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.06,
+    "p98_255": 79.88,
+    "pair_score": 5242238.5,
+    "separation_px": 55.49,
+    "threshold_255": 47.93
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 16,
+   "t_rel": 31.07507610321045,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.37760416666661,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 72.176,
+   "coreMean": 66.37760416666661,
+   "dark_n": 0,
+   "eye_xy": [
+    710.5,
+    481.6
+   ],
+   "eye_xy_both": [
+    [
+     710.5,
+     481.6
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.18314912315116344,
+   "flat_why": "core uniformity spread 0.1831 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.06,
+    "p98_255": 79.88,
+    "pair_score": 5244867.5,
+    "separation_px": 55.45,
+    "threshold_255": 47.93
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 17,
+   "t_rel": 32.996620416641235,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.32368749999996,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 72.176,
+   "coreMean": 66.32368749999996,
+   "dark_n": 0,
+   "eye_xy": [
+    710.4,
+    481.6
+   ],
+   "eye_xy_both": [
+    [
+     710.4,
+     481.6
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.1921485442135588,
+   "flat_why": "core uniformity spread 0.1921 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.07,
+    "p98_255": 79.99,
+    "pair_score": 5246149.0,
+    "separation_px": 55.49,
+    "threshold_255": 47.99
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 18,
+   "t_rel": 34.92272233963013,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.39693749999996,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 72.29,
+   "coreMean": 66.39693749999996,
+   "dark_n": 0,
+   "eye_xy": [
+    710.4,
+    481.6
+   ],
+   "eye_xy_both": [
+    [
+     710.4,
+     481.6
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.17859257439396223,
+   "flat_why": "core uniformity spread 0.1786 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.06,
+    "p98_255": 79.99,
+    "pair_score": 5241538.2,
+    "separation_px": 55.47,
+    "threshold_255": 47.99
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 19,
+   "t_rel": 36.86216688156128,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.4835833333333,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 72.176,
+   "coreMean": 66.4835833333333,
+   "dark_n": 0,
+   "eye_xy": [
+    710.4,
+    481.7
+   ],
+   "eye_xy_both": [
+    [
+     710.4,
+     481.7
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.1766451116378355,
+   "flat_why": "core uniformity spread 0.1766 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 31.01,
+    "p98_255": 79.99,
+    "pair_score": 5262837.9,
+    "separation_px": 55.45,
+    "threshold_255": 47.99
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 20,
+   "t_rel": 38.784958839416504,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.32924999999996,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 72.062,
+   "coreMean": 66.32924999999996,
+   "dark_n": 0,
+   "eye_xy": [
+    709.6,
+    482.3
+   ],
+   "eye_xy_both": [
+    [
+     709.6,
+     482.3
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.17812654296558464,
+   "flat_why": "core uniformity spread 0.1781 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 30.37,
+    "p98_255": 79.99,
+    "pair_score": 5432678.5,
+    "separation_px": 55.77,
+    "threshold_255": 47.99
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 21,
+   "t_rel": 40.7262921333313,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.42493749999996,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 72.062,
+   "coreMean": 66.42493749999996,
+   "dark_n": 0,
+   "eye_xy": [
+    709.6,
+    482.4
+   ],
+   "eye_xy_both": [
+    [
+     709.6,
+     482.4
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.17508484671137256,
+   "flat_why": "core uniformity spread 0.1751 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 30.33,
+    "p98_255": 79.99,
+    "pair_score": 5454931.0,
+    "separation_px": 55.78,
+    "threshold_255": 47.99
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 22,
+   "t_rel": 42.6507933139801,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.38110416666662,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 72.176,
+   "coreMean": 66.38110416666662,
+   "dark_n": 0,
+   "eye_xy": [
+    709.6,
+    482.4
+   ],
+   "eye_xy_both": [
+    [
+     709.6,
+     482.4
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.18142211027046176,
+   "flat_why": "core uniformity spread 0.1814 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 30.33,
+    "p98_255": 79.99,
+    "pair_score": 5449937.1,
+    "separation_px": 55.74,
+    "threshold_255": 47.99
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 23,
+   "t_rel": 44.58876371383667,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.52683333333329,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 72.176,
+   "coreMean": 66.52683333333329,
+   "dark_n": 0,
+   "eye_xy": [
+    709.6,
+    482.3
+   ],
+   "eye_xy_both": [
+    [
+     709.6,
+     482.3
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.17481667798206754,
+   "flat_why": "core uniformity spread 0.1748 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 30.39,
+    "p98_255": 80.06,
+    "pair_score": 5434452.4,
+    "separation_px": 55.78,
+    "threshold_255": 48.04
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 24,
+   "t_rel": 46.54370379447937,
+   "uniformity_reported": true
+  },
+  {
+   "bright_fraction": 1.0,
+   "bright_mean": 66.53531249999996,
+   "bright_n": 48,
+   "clipped_px": 0,
+   "coreMax": 72.176,
+   "coreMean": 66.53531249999996,
+   "dark_n": 0,
+   "eye_xy": [
+    709.7,
+    482.3
+   ],
+   "eye_xy_both": [
+    [
+     709.7,
+     482.3
+    ],
+    [
+     756.4,
+     512.7
+    ]
+   ],
+   "flat_ok": false,
+   "flat_spread": 0.1782211513622937,
+   "flat_why": "core uniformity spread 0.1782 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "locate": {
+    "eyes_found": 2,
+    "levelness_px": 30.37,
+    "p98_255": 79.99,
+    "pair_score": 5440584.7,
+    "separation_px": 55.74,
+    "threshold_255": 47.99
+   },
+   "place_why": "100.0% of the rect is on the eye core (>= 60% required)",
+   "placed_ok": true,
+   "rect": [
+    706,
+    479,
+    8,
+    6
+   ],
+   "sample": 25,
+   "t_rel": 48.4917733669281,
+   "uniformity_reported": true
+  }
+ ],
+ "schema": "emissive_headroom_v43/1",
+ "solved_target": null,
+ "statistics": {
+  "all_patches_placed_on_core": true,
+  "all_patches_uniform": false,
+  "any_sample_clipped": [],
+  "any_sample_coreMax_at_or_above_ceiling": [],
+  "bright_fraction_min": 1.0,
+  "bright_mean_per_sample": [
+   66.08852083333328,
+   66.11704166666662,
+   66.14239583333328,
+   66.07208333333331,
+   66.10008333333329,
+   66.04202083333328,
+   66.12579166666661,
+   66.04041666666662,
+   66.15816666666662,
+   66.19812499999996,
+   66.12881249999997,
+   66.23241666666664,
+   66.2630208333333,
+   66.23866666666662,
+   66.24195833333329,
+   66.3062708333333,
+   66.3556458333333,
+   66.37760416666661,
+   66.32368749999996,
+   66.39693749999996,
+   66.4835833333333,
+   66.32924999999996,
+   66.42493749999996,
+   66.38110416666662,
+   66.52683333333329,
+   66.53531249999996
+  ],
+  "clipped_px_per_sample": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "coreMax_per_sample": [
+   71.589,
+   72.176,
+   71.649,
+   71.877,
+   71.29,
+   71.361,
+   71.176,
+   71.475,
+   71.589,
+   72.176,
+   72.176,
+   71.877,
+   72.062,
+   71.475,
+   71.176,
+   72.062,
+   72.176,
+   72.176,
+   72.176,
+   72.29,
+   72.176,
+   72.062,
+   72.062,
+   72.176,
+   72.176,
+   72.176
+  ],
+  "crest_below_ceiling": true,
+  "crest_below_ceiling_bright_mean": true,
+  "crest_ceiling": 245.0,
+  "crest_luma": 72.29,
+  "crest_luma_bright_mean": 66.53531249999996,
+  "crest_luma_coreMax_pixel": 72.29,
+  "crest_luma_gated_on": "coreMax (the brightest single pixel)",
+  "criterion_1": {
+   "band": [
+    0.15,
+    0.45
+   ],
+   "caveat": "c1 is computed on the RAW temporal series. MEASURED on both real receipts that series is pose-dominated (R^2 pose 0.615-0.976 vs breath 0.025-0.123), so read c1 as 'how much the on-eye region changed', and read breath_modulation for whether that change was the BREATH.",
+   "target": 0.3,
+   "value": 0.007469559064538018,
+   "verdict": "FAIL",
+   "why": "no liveness: series max/min = 1.00749 < 1.020: the signal did not move. This is a dead LED, a frozen Time input, or an aim off the eye -- and NOT a pass.. A non-moving series must never produce a criterion verdict."
+  },
+  "criterion_4": {
+   "ceiling": 1.5,
+   "value": 1.0074938326908398,
+   "verdict": "FAIL",
+   "why": "no liveness: series max/min = 1.00749 < 1.020: the signal did not move. This is a dead LED, a frozen Time input, or an aim off the eye -- and NOT a pass.. max/min <= 1.50 is trivially satisfied by a signal that never moves, so this verdict is withheld."
+  },
+  "criterion_5_breath_visible": {
+   "aliasing_suspect": true,
+   "breath_amp_frac": 0.0006891923891547356,
+   "breath_amp_luma": 0.04566252129160119,
+   "dominant_term": null,
+   "r2_breath": 0.03497167333049522,
+   "r2_combined": 0.579242423408677,
+   "r2_pose": 0.5496929301316269,
+   "realised_fraction_of_authored": 0.0012558602347902132,
+   "residual_rms_luma": 0.09540126425748988,
+   "samples_per_cycle": 2.4376823675250487,
+   "sigma_floor_linear": 6.358167273125617e-05,
+   "sigma_used_linear": 0.00014557852709202735,
+   "sigma_was_clamped": false,
+   "t_breath": 1.3896604872588147,
+   "verdict": "FAIL",
+   "visibility_leg": "measured",
+   "why": "2.44 samples per breath cycle (< 6.0): at this interval the breath regressor aliases against head pose, so a low t here is unproven rather than disproven -- and a high t would be spurious.  UNVERIFIED, not PASS."
+  },
+  "fixed_rect_surround_mean": {
+   "max": 1.3784972222222132,
+   "mean": 0.8843150320512905,
+   "min": 0.1135911111111107,
+   "n": 26,
+   "p50": 1.0105583333333532,
+   "rel_range": 12.13560822443067,
+   "spread": 1.430379520041606,
+   "std": 0.40596871212326824
+  },
+  "on_eye_core_bright_mean": {
+   "max": 66.53531249999996,
+   "mean": 66.25502644230764,
+   "min": 66.04041666666662,
+   "n": 26,
+   "p50": 66.24195833333329,
+   "rel_range": 1.0074938326908398,
+   "spread": 0.007469559064538018,
+   "std": 0.14704777044708903
+  },
+  "on_eye_core_maxima": {
+   "max": 72.29,
+   "mean": 71.87815384615382,
+   "min": 71.176,
+   "n": 26,
+   "p50": 72.062,
+   "rel_range": 1.0156513431493763,
+   "spread": 0.015498450369000596,
+   "std": 0.35820875867697544
+  },
+  "uniformity_is_reported_not_gated": true,
+  "uniformity_limit": 0.06,
+  "uniformity_spread_max": 0.19274909582690808,
+  "uniformity_spread_median": 0.1782211513622937,
+  "uniformity_spread_min": 0.15554320145771372,
+  "uniformity_spread_per_sample": [
+   0.1564870853454443,
+   0.19274909582690808,
+   0.15554320145771372,
+   0.1866295018698013,
+   0.17939463011267023,
+   0.17173914209292906,
+   0.1642021929164051,
+   0.18063181006580573,
+   0.17316078387903744,
+   0.18364568482868676,
+   0.19271478676560244,
+   0.18617771509167844,
+   0.17723309098054635,
+   0.1695082429195435,
+   0.16391423613054937,
+   0.17990756907419203,
+   0.1769856935685265,
+   0.18314912315116344,
+   0.1921485442135588,
+   0.17859257439396223,
+   0.1766451116378355,
+   0.17812654296558464,
+   0.17508484671137256,
+   0.18142211027046176,
+   0.17481667798206754,
+   0.1782211513622937
+  ]
+ },
+ "tonemap": {
+  "constants": {
+   "FilmBlackClip": 0.0,
+   "FilmShoulder": 0.26,
+   "FilmSlope": 0.88,
+   "FilmToe": 0.55,
+   "FilmWhiteClip": 0.04
+  },
+  "method": "ETonemappingMethod::Filmic (Engine/Private/Scene.cpp:440)",
+  "not_aces": true,
+  "not_agx": true,
+  "selftest": {
+   "asymptote_8bit": 259.432516179402,
+   "control": "filmic(0.18)",
+   "expected": 0.18,
+   "got": 0.18,
+   "note": "the curve's ceiling is 259.4/255, so L must reach 10.14 before an 8-bit write reads 255 -- 'clipped_px' at coreMax 251 is NOT this curve clipping",
+   "pass": true
+  }
+ }
+}

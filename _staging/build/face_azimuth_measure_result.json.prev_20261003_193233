@@ -1,0 +1,55 @@
+{
+ "mode": "REAL",
+ "level": "L_ParkNight",
+ "started_utc": "2026-10-03T14:27:25.638543Z",
+ "elapsed_s": 0.93,
+ "map_assert": {
+  "requested": "/Game/GrandpaNight/Maps/L_ParkNight",
+  "names": {
+   "editor_level_library": "L_ParkNight",
+   "editor_world_subsystem": "raised TypeError: descriptor 'get_editor_world' of 'UnrealEditorSubsystem' object needs an argument",
+   "unreal_editor_subsystem": "raised AttributeError: 'NoneType' object has no attribute 'get_name'"
+  },
+  "assert_ok": true
+ },
+ "api_probe": {
+  "get_bone_transform": true,
+  "get_bone_transform_by_name": false,
+  "get_bone_name": true,
+  "get_bone_index": true,
+  "get_parent_bone": true,
+  "get_num_bones": true,
+  "get_relative_rotation": false,
+  "get_component_transform": false,
+  "get_skeletal_mesh_asset": true,
+  "set_skeletal_mesh_asset": true,
+  "class:SkeletalMeshActor": true,
+  "class:Skeleton": true,
+  "class:SkeletalMesh": true
+ },
+ "probe_actor": {
+  "spawn": [
+   -8400.0,
+   -8400.0,
+   600.0
+  ],
+  "mesh_setter": "set_skeletal_mesh_asset",
+  "animation_mode": "<AnimationMode.ANIMATION_BLUEPRINT: 0>",
+  "anim_instance": null,
+  "actor_world": "raised AttributeError",
+  "component_world": "raised AttributeError",
+  "mesh": "/Game/GN_Character/GN_Grandpa.GN_Grandpa"
+ },
+ "bones": [],
+ "vertical_control": {},
+ "import_yaw_solve": {},
+ "axis_controls": {},
+ "route_a_face_azimuth": null,
+ "route_b_face_azimuth": null,
+ "bp_threat_relative_rotation": {},
+ "verdict": {},
+ "warnings": [],
+ "failures": [
+  "unhandled: Traceback (most recent call last):\n  File \"E:/GNight/_staging/build/face_azimuth_measure.py\", line 319, in main\n    \"rotator_pyr\": [round(c, 3) for c in (q.pitch, q.yaw, q.roll)],\n                                          ^^^^^^^\nAttributeError: 'Quat' object has no attribute 'pitch'\n"
+ ]
+}

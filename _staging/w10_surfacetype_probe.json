@@ -1,0 +1,136 @@
+{
+ "attributes": [
+  "ChaosPhysicalMaterial",
+  "GNSurface",
+  "InterchangePhysicalCameraFactoryNode",
+  "InterchangePhysicalCameraNode",
+  "MaterialExpressionDistanceToNearestSurface",
+  "MaterialExpressionLandscapePhysicalMaterialOutput",
+  "MaterialExpressionSubsurfaceMediumMaterialOutput",
+  "MaterialSubSurfaceType",
+  "PCGCreateSurfaceFromPolygon2DSettings",
+  "PCGCreateSurfaceFromSplineSettings",
+  "PCGInteractiveToolSettings_SplineSurface",
+  "PCGPolygon2DInteriorSurfaceData",
+  "PCGSplineInteriorSurfaceData",
+  "PCGSurfaceData",
+  "PCGSurfaceSamplerSettings",
+  "PhysicalAnimationComponent",
+  "PhysicalAnimationData",
+  "PhysicalMaterial",
+  "PhysicalMaterialDamageModifier",
+  "PhysicalMaterialFactoryNew",
+  "PhysicalMaterialInput",
+  "PhysicalMaterialMask",
+  "PhysicalMaterialMaskColor",
+  "PhysicalMaterialMaskFactory",
+  "PhysicalMaterialSoftCollisionMode",
+  "PhysicalMaterialStrength",
+  "PhysicalSurface",
+  "PhysicalSurfaceName",
+  "SubsurfaceImplementationTechniqueHint",
+  "SubsurfaceProfile",
+  "SubsurfaceProfileFactory",
+  "SubsurfaceProfileStruct",
+  "PhysicalMaterial.*",
+  "PhysicalSurface.*"
+ ],
+ "candidates": [
+  {
+   "encoding": "int 1 (what the script sent)",
+   "value_repr": "1",
+   "result": "REJECTED",
+   "detail": "AttributeError(\"module 'unreal' has no attribute 'get_transient_package'\")"
+  },
+  {
+   "encoding": "unreal.PhysicalMaterial.SurfaceType.SURFACE_TYPE1",
+   "value_repr": "None",
+   "result": "NOT-AVAILABLE"
+  },
+  {
+   "encoding": "unreal.PhysicalMaterial.SurfaceType.SURFACE_TYPE_1",
+   "value_repr": "None",
+   "result": "NOT-AVAILABLE"
+  },
+  {
+   "encoding": "unreal.PhysicalSurface.SURFACE_TYPE1",
+   "value_repr": "None",
+   "result": "NOT-AVAILABLE"
+  },
+  {
+   "encoding": "unreal.PhysicalSurface.SURFACE1",
+   "value_repr": "None",
+   "result": "NOT-AVAILABLE"
+  },
+  {
+   "encoding": "unreal.SurfaceType1",
+   "value_repr": "None",
+   "result": "NOT-AVAILABLE"
+  },
+  {
+   "encoding": "str 'SurfaceType1'",
+   "value_repr": "'SurfaceType1'",
+   "result": "REJECTED",
+   "detail": "AttributeError(\"module 'unreal' has no attribute 'get_transient_package'\")"
+  },
+  {
+   "encoding": "str 'SurfaceType_Default'",
+   "value_repr": "'SurfaceType_Default'",
+   "result": "REJECTED",
+   "detail": "AttributeError(\"module 'unreal' has no attribute 'get_transient_package'\")"
+  }
+ ],
+ "enum_type": "unreal.PhysicalMaterial has 39 members",
+ "verdict": "NO ENCODING ACCEPTED -- UPhysicalMaterial.SurfaceType is not settable from Python",
+ "enum_members": {
+  "PhysicalSurface": [
+   "SURFACE_TYPE_DEFAULT",
+   "cast",
+   "get_display_name",
+   "name",
+   "static_enum",
+   "value"
+  ],
+  "PhysicalMaterial": [
+   "acquire_editor_element_handle",
+   "call_method",
+   "cast",
+   "damage_modifier",
+   "debug_color",
+   "density",
+   "friction",
+   "friction_combine_mode",
+   "get_class",
+   "get_default_object",
+   "get_editor_property",
+   "get_fname",
+   "get_full_name",
+   "get_name",
+   "get_outer",
+   "get_outermost",
+   "get_package",
+   "get_path_name",
+   "get_typed_outer",
+   "get_world",
+   "is_editor_property_overridden",
+   "is_package_external",
+   "modify",
+   "override_friction_combine_mode",
+   "override_restitution_combine_mode",
+   "raise_mass_to_power",
+   "rename",
+   "reset_editor_property",
+   "restitution",
+   "restitution_combine_mode",
+   "set_editor_properties",
+   "set_editor_property",
+   "sleep_angular_velocity_threshold",
+   "sleep_counter_threshold",
+   "sleep_linear_velocity_threshold",
+   "static_class",
+   "static_friction",
+   "strength",
+   "surface_type"
+  ]
+ }
+}

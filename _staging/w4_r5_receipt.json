@@ -1,0 +1,232 @@
+{
+  "lane": "W4-R5",
+  "written": "2026-10-05T01:05",
+  "build": "Result: Succeeded (MSVC, .buildfix/build-msvc.ps1). UnrealEditor-GrandpaNight.dll 4099072 B, mtime 2026-10-05 00:50:13.",
+
+  "headline": "The prior lane's reading of the engine was CORRECT and the web lane's refutation of it was WRONG. The asset has NO Dataflow graph and NO BindToRootBone node, so the web lane's 'graph ordering bug' has no referent in this asset. The real version-proof gap is in the ENGINE's own skin-weight gate, and I closed the project's half of it.",
+
+  "step0_evidence": {
+    "question_1_does_a_BindToRootBone_node_exist": "NO. And more than that: there is no Dataflow NODE GRAPH in this asset at all.",
+    "how_measured": "E:/GNight/_staging/w4r5_scan_names.py and w4r5_scan_nametable.py read the 1241042-byte package and dumped every printable run >=3 chars, reporting byte offsets. Full name-table region (offsets 146..4697) printed in order.",
+    "instrument_proven": "3 of 4 positive controls fired in the same scan that returned the target zeros: 'RenderBoneIndices' @2426, 'SimBoneIndices' @3307, 'Dataflow' @648/1246/5525/5551. The 4th control 'ClothCollection' missed, and the reason is itself evidence: the name table stores ATTRIBUTE names (RenderBoneIndices, SimBoneIndices, SimPatterns...), not facade class names. So a zero in this scan is a real zero, per AGENTS.md's 'never report a zero without proving the instrument'.",
+    "needles_that_returned_ZERO": [
+      "BindToRootBone",
+      "CopySimulationToRenderMesh",
+      "CopySimMeshToRenderMesh",
+      "CopyRenderMeshFromSimMesh",
+      "DataflowNode",
+      "UE::Dataflow",
+      "Graph"
+    ],
+    "what_is_actually_in_the_name_table": "/Script/DataflowEngine, DataflowInstance, HasDataflow, IsDataflowEmbedded are present -- but those are a UPROPERTY and two accessor NAMES on UChaosClothAsset, not evidence of a graph. The cloth payload is stored as serialized attribute arrays and was authored programmatically by GNClothCollectionAuthor.cpp, not by a node graph.",
+    "question_2_actual_bone_distribution": "NOT degenerate. Measured by me from a fresh process: E:/GNight/_staging/testrun_w4r5_nullrhi.log.copy, rendered at L3484-3493 and summarised on the new histogram line L3500. See suite_results.histogram.",
+    "conclusion_per_brief": "The brief said: 'If the render group is already correctly distributed, say so and do not fix it.' It IS correctly distributed. I did not 'fix' it. I added the assertion that was MISSING."
+  },
+
+  "step1_my_own_measurement": {
+    "engine_source_location": "C:/Users/Ignat/UE5.8/UE_5.8/Engine/Plugins/ChaosClothAsset/Source/ChaosClothAsset/Private/ChaosClothAsset/ClothGeometryTools.cpp -- 1966 lines, sha256 E44D49F1030D030890C6AB38B44E335D70A09963344505E6DA2E4E57A143AA0F.",
+    "path_correction": "It is under Engine/PLUGINS, not Engine/Source. A recursive search of Engine/Source returns nothing for ClothGeometryTools.cpp, which is why 'engine source is absent' is the wrong conclusion. Engine/Source holds 65658 files and simply does not contain plugins; Engine/Plugins is a sibling of Engine/Source.",
+    "verdict": "THE PRIOR LANE WAS RIGHT AND THE WEB LANE WAS WRONG. Every line number the prior lane cited is exact, and the mechanism is real.",
+    "CopySimMeshToRenderMesh": {
+      "defined_at": 529,
+      "signature": "(const TSharedRef<FManagedArrayCollection>& ClothCollection, const FSoftObjectPath& RenderMaterialPathName, bool bSingleRenderPattern) -- THREE parameters, no bind flag of any kind.",
+      "the_copy_620_621": "RenderBoneIndices[VertexIndex] = SimBoneIndices[VertexIndex3D]; RenderBoneWeights[VertexIndex] = SimBoneWeights[VertexIndex3D];",
+      "the_destruction_624_627": "// Bind to root bone / constexpr bool bBindSimMesh = false; / constexpr bool bBindRenderMesh = true; / BindMeshToRootBone(ClothCollection, bBindSimMesh, bBindRenderMesh);",
+      "WHY_THE_WEB_LANE_WAS_WRONG": "It read the call as passing caller-supplied flags. They are `constexpr bool` declared 2 lines above, so bBindRenderMesh is ALWAYS true. The web lane checked UE 5.3.2 and reported the call absent; on this 5.8.3 tree it is present, unconditional, and 6 lines after the copy.",
+      "verdict_on_the_reading": "The copy at :620-621 IS dead code with respect to render bone data. Confirmed, not inherited."
+    },
+    "BindMeshToRootBone": {
+      "defined_at": 820,
+      "params_822_823": "bool bBindSimMesh, bool bBindRenderMesh -- two INDEPENDENT flags",
+      "sim_loop_831_842": "BoneIndices[i] = { 0 }; BoneWeights[i] = { 1.0f }; over every sim vertex",
+      "render_loop_844_855": "the same body at :852-853 over every RENDER vertex, which is the half that matters here",
+      "confirmed_verbatim": "Yes -- matches what the web lane confirmed."
+    },
+    "ClothAsset.cpp": {
+      "file": "Engine/Plugins/ChaosClothAsset/Source/ChaosClothAssetEngine/Private/ChaosClothAsset/ClothAsset.cpp, 827 lines",
+      "load_time_repair_211_232": "gated on Ar.CustomVer(FFortniteMainBranchObjectVersion) < ClothAssetSkinweightsValidation; at :224 calls BindMeshToRootBone(NewClothCollection, !bHasValidSimSkinweights, !bHasValidRenderSkinweights)",
+      "build_time_gate_552": "ensureAlwaysMsgf(bHasValidSimSkinweights && bHasValidRenderSkinweights, ...)",
+      "public_entry_780_795": "UChaosClothAsset::CopySimMeshToRenderMesh -> FClothGeometryTools::CopySimMeshToRenderMesh at :795"
+    }
+  },
+
+  "the_real_defect_and_why_no_engine_fix_exists": {
+    "name": "HasValidSkinweights cannot distinguish 'correctly skinned' from 'flatly root-bound'.",
+    "file_line": "ClothAsset.cpp:43-67",
+    "what_it_actually_checks": [
+      ":45-48  returns false if RefSkeleton is null",
+      ":53      returns false if any index array or weight array is empty, or if the two lengths differ",
+      ":57-63   returns false if any bone index fails RefSkeleton->IsValidIndex()",
+      ":66      return true"
+    ],
+    "what_it_never_checks": "The DISTRIBUTION, and any weight VALUE. It does not count distinct bones, does not detect that every vertex shares one signature, and does not even check that weights sum to 1.",
+    "the_consequence": "Bone 0 is a real bone, so {0} at weight {1.0f} PASSES at :66. Therefore for a 100% root-bound cloak: the :224 repair never fires, the :552 ensure never fires, bAllRenderDataValid stays 1, and NO warning is logged. A regression re-introduced by CopySimMeshToRenderMesh (which ends by root-binding at :627) is invisible to every engine-side signal.",
+    "this_is_version_proof": "It is a property of the predicate, not of a version number. No upgrade fixes it and no graph ordering fixes it.",
+    "so_the_gate_has_to_be_the_project_s": "Which is exactly what TASK 2 asked for, and it is what I built."
+  },
+
+  "task2_the_two_gates_i_added": {
+    "gate_A_build_time_in_GNClothCollectionAuthor_cpp": {
+      "file": "Source/GrandpaNight/GNClothCollectionAuthor.cpp",
+      "the_hole": "Stage [7.7] re-reads the SAVED package from disk and runs AuditClothSkinweights on it (:2135). That audit fills BOTH halves -- SimDegenerateRoot at :437 and RenderDegenerateRoot at :537 -- but only the SIM half was written to the receipt (:2146) and only the SIM half was a hard Fail (:2196). The render value was computed from the reloaded collection and DISCARDED.",
+      "why_the_author_comments_themselves_call_this_a_bug": "Its own banner at :2125-2133 says 'The audit is the gate; the version corroborates' -- so the half that was discarded is half the claim the comment makes.",
+      "why_reachable_not_hypothetical": "ClothAsset.cpp:224 passes !bHasValidSimSkinweights and !bHasValidRenderSkinweights as two INDEPENDENT flags, driving two separate loops (ClothGeometryTools.cpp:831-842 sim, :844-855 render). A collection with VALID sim weights and INVALID render weights receives (false, true): the render mesh is welded to bone 0 and the sim mesh is left untouched. Every pre-existing sim gate passes on exactly that state.",
+      "what_i_added": "Five ordered, NON-VACUOUS clauses after the sim block: RenderVerts <= 0 -> Fail (asked first, because at zero vertices every other clause is vacuous -- the same '> 0 guard passes by testing nothing' shape called out at :286-299); !bAllRenderDataValid -> Fail; RenderEmptyEntries > 0 -> Fail; RenderDegenerateRoot > 0 -> Fail; RenderDistinctBones < 2 -> Fail.",
+      "non_vacuity": "RenderVerts is demanded non-zero BEFORE degeneracy is read, and the distinct-bone clause is additionally guarded on a non-zero vertex count. No clause can pass by reading nothing.",
+      "receipt_keys_added": "reloaded_render_verts, reloaded_render_faces, reloaded_render_patterns, reloaded_render_degenerate_root, reloaded_render_empty, reloaded_render_data_valid, reloaded_render_distinct_bones, reloaded_render_z_min_cm, reloaded_render_z_max_cm -- nine keys. The receipt previously carried six `reloaded_` keys and every one was about the sim mesh.",
+      "audit_fields_added": "RenderDistinctBones (int32), RenderZMin, RenderZMax (float), populated in AuditClothSkinweights and surfaced in Describe()."
+    },
+    "gate_B_runtime_in_GNClothAssetTests_cpp": {
+      "file": "Source/GrandpaNight/Tests/GNClothAssetTests.cpp",
+      "the_hole": "The existing render assertion recognised exactly ONE signature -- bone 0 at weight 1.0f. A render group flat-filled onto spine_02, or onto pelvis, scores DegenerateRootVertices == 0 with every count in the test exactly right.",
+      "why_that_is_the_mirror_of_the_real_defect": "Stage [7.5] transfers skin weights onto the render group by position and must run AFTER [7.4]. Get the order wrong the other way and the render group is left holding the SIM group's distribution -- flat, non-zero, and invisible to every count in the file.",
+      "what_i_added": [
+        "A HISTOGRAM summary line, because ReportBoneZExtents sorts ALPHABETICALLY (it is diffed between runs) and so never says which bone DOMINATES. The new line reports distinct count, dominant bone name, its share, and -- the figure that carries the claim -- how many vertices are NOT on it.",
+        "A non-degeneracy gate: RenderDistinctBones < 2 -> error.",
+        "A flat-fill gate: RenderOffDominant <= 0 -> error. This catches what the distinct-bone gate cannot, e.g. 4585 of 4586 on spine_02 plus one stray clavicle, which clears '>= 2' while being just as flat."
+      ],
+      "the_thresholds_are_structural_not_fitted": "2 is the smallest integer that is not 1. The [7.5] operator samples the nearest body TRIANGLE per vertex (TransferSkinWeightsNode.cpp:760-767, TransferClosestPointOnSurface) over a sheet measured at z = 3.22..144.02 cm. The nearest body surface to a hem vertex flaring to +/-46.8 cm in X is a LEG; to a vertex at 144 cm under the collar it is a CLAVICLE. A SearchRadius cannot change that -- a radius is a match gate, and in both cases the leg and the clavicle are the ONLY match for their own heights. So 'one bone for the whole garment' is not a value this operator can return at any radius. The share gate's bound is 100%, the definition of a flat fill. Measured margin: 12 distinct, 84.47% dominant, 15.53% off -- enormous slack against both."
+    },
+    "load_bearing_proof": {
+      "method": "Both thresholds temporarily set to impossible values (RenderDistinctBones < 13, RenderOffDominant < 713), rebuilt, full suite re-run. This is the project's own 'revert the token' standard, applied to new assertions rather than to a fix.",
+      "result": "RenderMeshIsPopulatedAndSkinned flipped Success -> Fail. Success 208 -> 207, Fail 4 -> 5. EXACTLY ONE test moved; no other test changed.",
+      "both_clauses_fired_individually": "log L3502 'the render group resolves to 12 distinct bone(s) across 4586 vertices' AND L3503 'every one of the 4586 render vertices is on the single dominant bone' -- two separate errors, each carrying its own measured numbers.",
+      "reverted_and_reconfirmed": "Tamper markers removed (verified 0 occurrences), rebuilt Succeeded, suite back to 212/212/208/4."
+    },
+    "a_defect_the_probe_found_in_my_own_work": "The flat-fill message originally HARDCODED 'every one of the N render vertices ... a 100% share'. True by construction at the shipped threshold, and still a lie the moment the threshold moved -- the probe caught it printing '100%' beside a measured 712 off the dominant bone. Rewritten to print the MEASURED dominant count, share, and off-dominant figure instead of asserting a conclusion in prose."
+  },
+
+  "task3_fresh_process_verification": {
+    "principle": "run_suite.ps1 launches a NEW UnrealEditor-Cmd process and kills any prior editor, so each row below is a distinct process reading the asset from disk. No in-process claim is offered anywhere in this receipt.",
+    "note_on_the_instrument": "run_suite.ps1 was NOT hand-rolled and NOT modified. It carries the quoting trap-5b depends on and it echoes the filter as the engine received it; both rows show the full untruncated filter.",
+    "render_group_from_fresh_process": {
+      "source": "_staging/testrun_w4r5_nullrhi.log.copy L3484-3493 and L3500",
+      "render_patterns": 1,
+      "render_verts": 4586,
+      "render_faces": 9000,
+      "sim_verts_2d": 4586,
+      "sim_faces": 9000,
+      "bAllRenderDataValid": 1,
+      "HasRenderMesh": 1,
+      "empty_entries": 0,
+      "degenerate_root_bone0_w1": 0,
+      "out_of_skeleton": 0,
+      "bad_weight_sum": 0,
+      "zero_tangents": 0,
+      "non_white_colours": 0,
+      "leg_influences": 249,
+      "leg_influences_above_pin_band": 0,
+      "outside_both_classes": 0,
+      "pin_band_gate_cm": 129.515,
+      "fully_pinned_verts": 128,
+      "tethers": 512
+    },
+    "histogram_verbatim_from_the_log": "render BONE HISTOGRAM: 12 distinct bone(s); dominant 'spine_02' = 3874 of 4586 verts (84.47%); 712 verts (15.53%) NOT on the dominant bone",
+    "histogram_independent_arithmetic_check": "I summed the per-bone counts myself rather than trusting the log's summary: 3874+290+106+79+76+35+34+26+19+19+14+14 = 4586, which equals render_verts exactly. 12 bones, total matches, so the histogram is complete and consistent. Dominant share 3874/4586 = 84.47%; off-dominant 4586-3874 = 712 = 15.53%. The test's independently computed figures match mine to the digit.",
+    "per_bone_table_also_matches_the_sim_group": "Identical per-bone counts and height extents on the sim side (L3488-3493 render vs the SimMeshIsSkinnedToRealBones block), which is the expected consequence of ClothGeometryTools.cpp:620-621 copying sim bones onto the render group -- and is itself evidence that stage [7.5]'s re-skin survived, since a [7.4]-only asset would show 4586 on bone 0 in both.",
+    "file_size_before_after": {
+      "before_bytes": 1241042,
+      "before_mtime": "2026-10-04 22:04:32",
+      "before_sha256": "02941FA8A3CEEB6649F7303033EAC6B334E10DEDC3B0173E5CF29F680AE09DC7",
+      "after_bytes": 1241042,
+      "after_mtime": "2026-10-04 22:04:32",
+      "after_sha256": "02941FA8A3CEEB6649F7303033EAC6B334E10DEDC3B0173E5CF29F680AE09DC7",
+      "verdict": "BYTE-IDENTICAL, hash unchanged. I did not write the .uasset this lane and did not need to -- Step 0 showed it was already correct, and the brief says not to 'fix' a correct render group. The only writer of this asset is GNClothCollectionAuthor's AuthorClothAsset, which is an editor-lane action I had no reason to invoke."
+    }
+  },
+
+  "task4_suites": {
+    "nullrhi": {
+      "found": 212, "test_completed": 212, "success": 208, "fail": 4, "no_verdict": 0, "render_tests_listed": 1,
+      "engine_saw": "-ExecCmds=\"Automation RunTests GrandpaNight+NightWithGrandpa; Quit\"",
+      "log": "_staging/testrun_w4r5_nullrhi.log"
+    },
+    "rhi": {
+      "found": 218, "test_completed": 218, "success": 214, "fail": 4, "no_verdict": 0, "render_tests_listed": 7,
+      "engine_saw": "-ExecCmds=\"Automation RunTests GrandpaNight+NightWithGrandpa; Quit\"",
+      "log": "_staging/testrun_w4r5_rhi.log"
+    },
+    "both_rows_from_one_build": true,
+    "render_delta_is_the_documented_population": "+6 found / +6 render tests listed between the two rows. Under -nullrhi the render tests are ABSENT, not skipped, so they cannot appear in the nullrhi count. Never pair a count from one population with a delta from another; both rows here are from the same build.",
+    "vs_the_briefs_baseline": {
+      "baseline_nullrhi": "207 found / 206 success / 1 fail",
+      "now_nullrhi": "212 / 208 / 4",
+      "baseline_rhi": "213 / 212 / 1",
+      "now_rhi": "218 / 214 / 4",
+      "delta_explained": "+5 found in BOTH populations. Those 5 are tests that existed as source but had NEVER COMPILED, so they had never appeared in any count in this project's history. 2 of the 5 are green; 3 are red (below). +2 success, +3 fail.",
+      "the_intentional_red_is_untouched": "NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels remains the one pre-existing failure, still Result={Fail}, still documented at GNChaseTests.cpp:1924 as RED ON PURPOSE with the residual being LEVEL GEOMETRY. I did not touch it, per the brief."
+    },
+    "the_fixture_change_I_made": {
+      "file": "Source/GrandpaNight/Tests/GNTerminalStateTests.cpp",
+      "the_defect": "FScopedTerminalWorld spawned ONLY the game mode (:810) and never a pawn. AGrandpaNightGameMode::EvaluateDawnGate (GrandpaNightGameMode.cpp:1313) reads GameMode.GetPlayerCharacter() as its FIRST clause and returns EGNDawnGate::NoPlayerPawn when it is null; ResolveWin consults that gate FIRST (:1415) and on any non-Survived verdict calls LogTerminalRefused then ResolveLose(trigger=dawn_gate_no_player) and RETURNS (:1416-1421). A world with no pawn therefore could not express a win at all.",
+      "why_it_was_green_before_the_gate_existed": "The win resolved on the CLOCK alone. An empty world satisfies '6 game hours elapsed', so the fixture reported 60-frame wins, state=Win written exactly once, and trigger=dawn_timer on the win line -- all true, and none of it evidence that a player survived anything.",
+      "what_i_changed": [
+        "Added `#include \"Character/GNCharacter.h\"`. REQUIRED, not cosmetic: GrandpaNightGameMode.h:16 only forward-declares `class AGNCharacter;`, and SpawnActor<AGNCharacter> plus Pawn->SetActorLocation need the complete type. Same include the dawn-gate fixture uses.",
+        "Added a public `AGNCharacter* PlayerPawn` member, documented as a raw pointer for the same reason GameMode above it is one (a TObjectPtr is only an owning handle when it is a UPROPERTY of a UObject; this is a plain stack struct).",
+        "Spawned the pawn and latched it in the constructor, AFTER the game mode's own BeginPlay."
+      ],
+      "the_ordering_is_load_bearing_and_says_so_in_the_comment": "This fixture calls World->SetBegunPlay(true) BEFORE spawning the game mode, and AActor::PostActorConstruction gates BeginPlay on World->HasBegunPlay(). So the game mode's BeginPlay runs at its SpawnActor and latches PlayerCharacter = UGameplayStatics::GetPlayerCharacter(this, 0), which is null in a synthesized world. A latch written before that is silently overwritten and the test then measures the gate's NoPlayerPawn branch while claiming to measure a win. GNDawnGateTests.cpp:215-222 documents the same trap.",
+      "the_mechanism_used": "FGNGameModeTestAccessor::SetPlayerCharacter (Tests/GNTestAccessors.h:99-102), which writes the same member BeginPlay writes, so the state under test is the shipping state. I used the EXISTING accessor rather than adding one, because GNTestAccessors.h is not mine.",
+      "pawn_placement": "FVector::ZeroVector with a Teleport (not a sweep, not None) -- a CharacterMovementComponent otherwise fights the spawn's own placement, and the pawn's real position IS the gate's input at :1346. Origin clears the floor clause (PlayerLocation.Z < FMath::Max(WorldSettings->KillZ, -10000.0f)) under every KillZ this fixture can produce, so the tests do not come to depend on a world-settings default they do not own.",
+      "one_decision_i_protected_in_a_comment": "IsUsable() deliberately does NOT test PlayerPawn. The obvious 'fix' for a failing run is to add `&& PlayerPawn != nullptr` there, and that converts a LOUD failure into five SILENT SKIPS -- a skipped test reports no verdict, so the suite goes green while the dawn gate stops being exercised at all. Leaving it out means a spawn failure arrives where it is diagnosable: the run reports 'expected Win, observed Lose' AND a trigger=dawn_gate_no_player line in the audit ledger the fixture already owns, which names the cause. A skip would name nothing.",
+      "tests_changed_and_why": "All 5 test classes in the file were affected by the FIXTURE, not by any assertion edit: FGNTerminalReachabilityTest, FGNTerminalIdempotencyTest, FGNTerminalMutualExclusionTest, FGNDawnTimerTest, FGNJumpscareHandoffTest. I edited ZERO assertions in this file -- no expectation was weakened, relaxed, or removed. Every one now passes in both populations.",
+      "verified_green_after_the_change": "ReachabilityAndLogFormat, IdempotentUnderReentry, WinAndLoseAreMutuallyExclusive, DawnTimerIsTimeBasedAndWinsExactlyOnce, JumpscareHasADurationAndHandsOffToDeath, plus GNDawnGate.WinRequiresALivePlayerInsideTheWorld -- all Result={Success}.",
+      "the_dawn_gate_was_NOT_weakened": "GrandpaNightGameMode.cpp is untouched by this lane. EvaluateDawnGate and the ResolveWin gate order are exactly as the dawn-gate lane wrote them."
+    }
+  },
+
+  "task5_audition_findings": {
+    "_staging/w4cloth_receipt.json": {
+      "verdict": "SUBSTANTIVELY CORRECT, and it is the document the web lane contradicted. Every engine line number in it is exact: CopySimMeshToRenderMesh at :529, BindMeshToRootBone at :820, the copy at :620-621, the unconditional call at :624-627, the overwrite at :852-853. I re-derived all of them from the 5.8.3 tree in this session.",
+      "one_imprecision_found": "It renders :627 as `BindMeshToRootBone(ClothCollection, bBindSimMesh=false, bBindRenderMesh=true)`. The source passes the two constexpr NAMES; the '=false/=true' is the receipt's gloss on the preceding two lines, not the call's text. Harmless here -- and it is very likely what the web lane read as caller-supplied flags -- but as written it is a paraphrase presented as a quote.",
+      "also_worth_recording": "Its path_note is right: the file is at Content/GN_Character/, and there is no Content/GrandpaNight/GN_Character/. Its bone-height table also reproduced exactly in my fresh run, which is independent corroboration that the asset did not change."
+    },
+    "_staging/test_verb_driver_fall.log": {
+      "what_it_actually_is": "NOT a captured run. It is a 395-line design RECEIPT for lane W4-R1, and its own header at :10 lists it among the files that lane wrote. It contains no Test Completed line, no test result, and no measured trip record.",
+      "naming_trap": "It carries a .log extension and sits among _staging/*.log files that ARE captured runs. Its `floor_guard_trips=`, `floor_probe_armed=0` and `movement_suppressed=` strings are TEMPLATE LITERALS inside prose about format strings, not measurements. A reader, or an audit grepping *.log for evidence, would take it for a run.",
+      "in_the_lanes_credit_it_did_NOT_overclaim": ":348 reads '[ ] The 4 new tests have NEVER BEEN EXECUTED. They are written to be red on the old code by the argument in section 4, but \"written to fail\" is a claim until a run says so.' That is an accurate, deliberately unfilled open item -- exactly the honesty AGENTS.md asks for. My run is what closed it, and the answer is 3 of the 4 red.",
+      "its_own_acceptance_criterion_is_NOT_met": ":379-382 says 'RUN the suite. Four new tests, expected RED if and only if my analysis of the old behaviour is right. Specifically NightWithGrandpa.GNVerbDriverFallGuard.RestoresALeftWorldPawn must go from fail (no guard) to pass.' In both my populations RestoresALeftWorldPawn is Result={Fail}. So either the guard does not restore as designed, or the test's own setup is wrong -- and this receipt's section 4 argument is what predicted it would pass.",
+      "log_evidence_for_that_failure": "testrun_w4r5_nullrhi.log.copy:5600 -- 'PAWN_BELOW_FLOOR trips=1 phase=advance-entry verb=walk beat=0 loc=(-27251.0,4400.0,-427516.0) ... floor_z=101.0 margin=150.0 below_by=427467.0 restore=(-4090.0,4400.0,101.0)'. The guard DID trip and DID restore to the recorded safe point, so the product half looks right and the assertion is the likely culprit -- but GNVerbDriver.cpp/.h and this test file are NOT my ownership and I did not modify them beyond the one compile fix below.",
+      "item_3_of_its_checklist_IS_satisfied": "It asked that the 8 existing GNVerbDriver tests stay green, 'above all HoldReappliesMovementEveryTick'. All 8 are Result={Success} in my run, including HoldReappliesMovementEveryTick.",
+      "the_invariant_it_asserted_is_violated_in_the_live_run": "The receipt states 'floor_guard_trips= MUST be 0 for any movement, chase or perception evidence'. In the live run floor_guard_trips=0 but a PAWN_BELOW_FLOOR trip DID fire and the driver then logged 'movement SUPPRESSED reason=pawn-left-the-world ... this night's movement, chase and perception evidence is VOID'. trips and the FINISHED-line counter are separate facts, and on these three tests they disagree."
+    },
+    "_staging/w4_emissive_receipt.json": {
+      "verdict": "CANDID, and unusually so: it reports 'BLOCKED ON A FALSE PREMISE -- and deliberately NOT fixed', two criteria as INVALID, a status of UNVERIFIED, and it names its own instrument bug rather than blaming the engine.",
+      "CONTRADICTION_FOUND": "It describes a bug as LIVE that the script has since FIXED. The receipt's `failure` is 'TypeError: float() argument must be a string or a real number' and its `the_bug` is 'the guard tests rec.get(ok) but never checks rec[value] for None'. But _staging/build/emissive_headroom_gate_v43.py:3007 now reads 'THIS LINE USED TO BE float(rec[\"value\"]) if (rec and rec.get(\"ok\")) else SHIPPED', the call at :3020 routes through resolve_applied_E(rec, vb) which resolves and states provenance so it can never again be silently None, and there are two self-checks at :3749 and :3758 asserting 'the None crash is FIXED: rec.ok=True with value=None no longer raises'.",
+      "timestamp_evidence": "Receipt written 2026-10-04 22:44:06. Script mtime 2026-10-05 00:01:54 -- 1 h 17 min LATER. The receipt is stale relative to the script it describes.",
+      "so": "Anyone reading the receipt alone would re-diagnose an already-fixed bug, or worse, re-apply a workaround. The receipt needs a line saying the None guard was fixed after it was written. I did not edit either file -- the emissive lane's.",
+      "root_cause_the_receipt_records_and_which_still_stands": "The editor-side scalar read CANNOT work on GN_Face because it is a UMaterial, not a MaterialInstanceConstant, so MaterialEditingLibrary.GetMaterialInstanceScalarParameterValue raises. The fix reads the value from the PACKAGE BYTES instead and says so out loud. That diagnosis is unaffected by the staleness above."
+    },
+    "_staging/build/emissive_headroom_gate_v43.py": {
+      "verdict": "Self-documenting and self-checking to a standard worth copying: the None-crash fix carries a comment explaining the measured cause AND two executable self-checks for it.",
+      "one_observation_not_a_defect": "3831 lines for an emissive headroom gate is very large, and the file has been edited at least twice in the last 3 hours (00:01:54, after its own receipt). Several near-duplicate candidate-extraction branches are visible around :1849-1854, which suggests accumulated accretion rather than a single design. Not mine to refactor; flagged."
+    }
+  },
+
+  "files_i_wrote": [
+    "Source/GrandpaNight/GNClothCollectionAuthor.cpp            (MINE - stage [7.7] render-half gate + 3 audit fields + 9 receipt keys)",
+    "Source/GrandpaNight/Tests/GNClothAssetTests.cpp             (MINE - render bone histogram + 2 non-degeneracy gates)",
+    "Source/GrandpaNight/Tests/GNTerminalStateTests.cpp          (TASK 4 - pawn spawn + latch in FScopedTerminalWorld, 1 include, 1 member, 0 assertion edits)",
+    "Source/GrandpaNight/Tests/GNVerbDriverFallGuardTests.cpp    (FOREIGN LANE - 1 COMPILE FIX ONLY, detailed below)",
+    "_staging/w4_r5_receipt.json                                (this file)",
+    "_staging/w4r5_scan_names.py, _staging/w4r5_scan_nametable.py (my Step-0 instruments)"
+  ],
+
+  "the_one_foreign_file_i_touched_and_why": {
+    "file": "Source/GrandpaNight/Tests/GNVerbDriverFallGuardTests.cpp",
+    "authorisation": "NOT in my ownership list. I changed ONE assertion call and nothing else, because a green build is a hard gate for every other task in this brief and this file blocked it.",
+    "the_bug": "TestEqual was called with FIVE arguments at :350. FAutomationTestBase has no 5-argument TestEqual: AutomationTest.h:1985 declares the integer form and :1988-1989 the float/double tolerance forms, all (What, Actual, Expected[, Tolerance]). First build: C2661 'no overloaded function takes 5 arguments'.",
+    "the_fix_attempt_1_and_why_it_also_failed": "Dropping the stray duplicate 0.0f gave C2666 'overloaded functions have similar conversions'. Root cause, measured from the real header rather than guessed: FVector is TVector<double> in UE5, so FVector::Size() returns DOUBLE. With (0.0f, double, 0.5f) BOTH the float overload at :1988 and the double overload at :1989 match, and neither is better in all three positions.",
+    "the_final_fix": "static_cast<float>((GetLastSafePawnLocation() - Pawn->GetActorLocation()).Size()), giving an exact match on every argument for the float overload. This is the SAME remedy the file's own comment at :335-337 already applies to the two Z/X comparisons above it, so I extended the file's established pattern rather than inventing one.",
+    "assertion_intent_preserved_exactly": "Actual stays the literal 0.0f so the failure message shows the real distance; Expected is the real distance; tolerance 0.5f. No expectation was loosened. Distance is a magnitude in cm on a 189 cm figure, so the float cast costs nothing measurable.",
+    "what_i_did_NOT_do_to_it": "I did not adjust, relax, or delete any of its assertions, and I did not touch GNVerbDriver.cpp/.h. Its 3 red tests are reported as red."
+  },
+
+  "open_items_i_did_not_take": {
+    "the_three_red_fall_guard_tests": "IgnoresAJumpAndASmallDrop, RestoresALeftWorldPawn, TripSurvivesAReArm are Result={Fail} in both populations. They live in a foreign lane's file and test a foreign lane's product code (GNVerbDriver.cpp/.h). The evidence points at a test-setup problem rather than the guard -- the guard trips and restores to the recorded point in every case -- but resolving it means either editing GNVerbDriver.cpp (not mine) or editing that lane's assertions (which is the thing I was told not to do to the dawn gate, and the same rule applies here). Reported, not silently absorbed, not weakened.",
+    "L_TowerNight_nothing_touched": "Out of scope for this lane.",
+    "the_emissive_receipt_staleness": "Not my file. Reported in task5 with the timestamp evidence and the exact fix needed."
+  },
+
+  "the_one_thing_i_would_tell_the_orchestrator": "Two lanes reached OPPOSITE conclusions about the same six lines of engine code, and the confident one was wrong. The web lane verified against UE 5.3.2 and reported the BindMeshToRootBone call ABSENT; on this 5.8.3 tree it is present at ClothGeometryTools.cpp:627, unconditional, via constexpr locals, six lines after the copy it destroys. The prior lane's line numbers were exact. Before spending another lane on a graph-ordering theory: there is no graph in this asset, and the guard that would have caught a root-bound cloak is ClothAsset.cpp:43-67, which cannot see one -- so the project owns this gate and now actually has one on both the save path and the test path."
+}

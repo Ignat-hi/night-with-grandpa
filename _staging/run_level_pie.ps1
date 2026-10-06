@@ -251,9 +251,40 @@ if ($autoLine.Count) { Write-Output "  AUTOPLAY READBACK: $(($autoLine[-1] -repl
 # target, a pinned camera would overwrite the evidence with our own framing. It
 # would also repeat the failure the brief names - a fixed camera that loses the
 # actor, because he WALKS.
+# ⛔ THE REPORTED BLOCKER, FIXED 2026-10-05. `captureTransform` IS NOW SUPPLIED, EXPLICITLY,
+# with a real value -- which is what the brief asked for and what removes the
+# `input param "captureTransform" needs a default value` refusal measured 3/3.
+#
+# BUT IT IS NOT THE RECEIPT, AND THE HEADER OF THIS FILE SAYS WHY. Re-read before trusting
+# a PNG from this function:
+#   EditorAppToolset.cpp:1089   ViewportClient = GCurrentLevelEditingViewportClient
+#   EditorAppToolset.cpp:1117   if (bModifyTransform) SetViewLocation/SetViewRotation
+#   EditorAppToolset.cpp:1129   ON_SCOPE_EXIT restores the saved pose
+# So a captureTransform renders the LEVEL EDITING viewport from a camera I chose and then
+# puts the pose back. A Sequencer cut moves the GAME viewport's view target
+# (MovieSceneCameraCutGameHandler.cpp:408 PC->SetViewTarget). This cannot see it, and
+# supplying a transform is what makes it look like it can.
+#
+# The framing receipt is produced by run_camcut_pie.ps1, which uses
+# AutomationLibrary.take_high_res_screenshot -> AutomationBlueprintFunctionLibrary.cpp:1266
+# LevelViewport->GetActiveViewport()->TakeHighResScreenShot(). Proven on this machine:
+# Saved\Screenshots\WindowsEditor\subtitles_while_voice_b1.png (1 406 629 B, 03.10.2026).
+#
+# This function is retained as a CONTROL: it proves the schema error is gone and records
+# what the bridge returns. Its output is named CONTROL_* so it can never be mistaken for
+# the cut's framing.
+$CAPTURE_TRANSFORM = @{
+    # The park gate, in authored units, NOT identity: location is a real position and
+    # rotation a real heading, so the receipt records a camera somebody chose on purpose.
+    location = @{ x = -2500.0; y = 4400.0; z = 400.0 }
+    rotation = @{ pitch = -8.0;  yaw = 175.0; roll = 0.0 }
+    scale    = @{ x = 1.0; y = 1.0; z = 1.0 }
+}
+
 function Save-Capture([string] $Path) {
     $raw = Mcp-Call -Toolset $APP -Tool 'CaptureViewport' `
-            -Arguments @{ annotations = $ANNOTATIONS; bShowUI = $false } -Timeout 180
+            -Arguments @{ captureTransform = $CAPTURE_TRANSFORM; annotations = $ANNOTATIONS; bShowUI = $false } `
+            -Timeout 180
     # ⛔ THE RETURN IS NOT GUARANTEED TO BE JSON, AND THE FAILURE TEXT IS THE DIAGNOSIS.
     # Measured 2026-10-04: 126 consecutive calls returned a non-JSON string and the
     # harness printed "return is not JSON" 126 times, which is a symptom repeated,

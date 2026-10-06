@@ -1,0 +1,61 @@
+{
+  "PlayerController members with 'pawn'": [
+    "client_spawn_generic_camera_lens_effect",
+    "get_controlled_pawn",
+    "get_spectator_pawn",
+    "on_possessed_pawn_changed",
+    "spawn_collision_handling_method"
+  ],
+  "PlayerController members with 'character'": [],
+  "GameplayStatics.get_player_character(editor,0)": null,
+  "GameplayStatics.get_player_pawn(editor,0)": null,
+  "GameplayStatics.get_player_controller(editor,0)": null,
+  "World members with 'name'": [
+    "get_fname",
+    "get_full_name",
+    "get_name",
+    "get_path_name",
+    "rename"
+  ],
+  "World members with 'package' or 'map'": [
+    "get_package",
+    "is_package_external"
+  ],
+  "editor world get_outer()": "<Object '/Game/GrandpaNight/Maps/L_ParkNight' (0x00000000D77FE700) Class 'Package'>",
+  "editor world get_current_level()": "EXC: AttributeError: 'World' object has no attribute 'get_current_level'",
+  "World.get_name exists": true,
+  "World.get_path_name exists": true,
+  "World.get_map_name exists": false,
+  "World.get_current_level exists": false,
+  "World.get_outer exists": true,
+  "editor world get_path_name()": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight",
+  "GameplayStatics.get_all_actors_of_class(world, Character)": {
+    "count": 1,
+    "names": [
+      "BP_Threat_C_0"
+    ]
+  },
+  "unreal.Vector dist/length": {
+    "has_dist": false,
+    "has_length": true
+  },
+  "CineCameraActor component members": [
+    "add_tick_prerequisite_component",
+    "attach_to_component",
+    "camera_component",
+    "create_input_component",
+    "find_camera_component_when_view_target",
+    "find_component_by_tag",
+    "get_cine_camera_component",
+    "get_component_by_class",
+    "get_components_by_class",
+    "get_components_by_interface",
+    "get_components_by_tag",
+    "get_overlapping_components",
+    "get_parent_component",
+    "get_touching_components",
+    "remove_tick_prerequisite_component",
+    "root_component",
+    "scene_component"
+  ]
+}

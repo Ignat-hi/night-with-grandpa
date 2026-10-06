@@ -1,0 +1,13 @@
+subject(BOUND): /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.BP_Threat_C_1
+bounds(BOUND) centre x=-2405,3411147386823 y=1500 z=260,7168639064286
+bounds size: {0:N1} x {1:N1} x {2:N1} cm
+-f
+290,682229477365
+160
+225,76280316762
+  T1_front   1794486 bytes -> ab_T1_front_BOUND.png
+  T2_3q      1575157 bytes -> ab_T2_3q_BOUND.png
+  T3_side    1330771 bytes -> ab_T3_side_BOUND.png
+  T4_back    1423144 bytes -> ab_T4_back_BOUND.png
+  T6_torso   2125999 bytes -> ab_T6_torso_BOUND.png
+done(BOUND)

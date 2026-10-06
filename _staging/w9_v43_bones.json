@@ -1,0 +1,14 @@
+{
+	"jsonrpc": "2.0",
+	"id": 2,
+	"result":
+	{
+		"content": [
+			{
+				"type": "text",
+				"text": "Parameter error: /Game/GN_Character/GN_Grandpa_v43 is not a valid object path for property 'mesh'."
+			}
+		],
+		"isError": true
+	}
+}

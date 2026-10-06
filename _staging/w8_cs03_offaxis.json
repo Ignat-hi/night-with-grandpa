@@ -1,0 +1,792 @@
+{
+  "source_receipt": "E:\\GNight\\_staging\\w7_pie\\result_L_HomeDawn.json",
+  "cutscene": "CS_03_Dawn",
+  "map": "L_HomeDawn",
+  "map_assert": {
+    "editor_world_at_script_start": "L_ParkNight",
+    "pie_world": "L_HomeDawn",
+    "world_path_name": "/Game/GrandpaNight/Maps/UEDPIE_0_L_HomeDawn.L_HomeDawn",
+    "asserted_on": "pie_world + world_path_name (no editor_world_confirmed in config)",
+    "all_three_agree": true
+  },
+  "half_fov_h_deg": 37.5,
+  "cine_frames": 32,
+  "off_axis_worst_deg": 29.52,
+  "off_axis_min_deg": 2.72,
+  "inside_half_fov_count": 32,
+  "under_10deg_count": 6,
+  "cam_yaw_first": 136.0,
+  "cam_yaw_last": 144.1,
+  "cam_yaw_span_deg": 9.8,
+  "cam_yaw_distinct": 17,
+  "per_frame": [
+    {
+      "n": 0,
+      "t": 11.67,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_000.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 136.0,
+      "cam_pitch": -4.6,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "bearing_deg": 122.12,
+      "off_axis_deg": 13.88,
+      "off_axis_signed_deg": -13.88,
+      "dist_cm": 1273.3,
+      "bearing_pitch_deg": -3.01,
+      "inside_half_fov": true
+    },
+    {
+      "n": 0,
+      "t": 11.26,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_000.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 136.0,
+      "cam_pitch": -4.6,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "bearing_deg": 122.12,
+      "off_axis_deg": 13.88,
+      "off_axis_signed_deg": -13.88,
+      "dist_cm": 1273.3,
+      "bearing_pitch_deg": -3.01,
+      "inside_half_fov": true
+    },
+    {
+      "n": 0,
+      "t": 10.85,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_000.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 136.0,
+      "cam_pitch": -4.6,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "bearing_deg": 122.12,
+      "off_axis_deg": 13.88,
+      "off_axis_signed_deg": -13.88,
+      "dist_cm": 1273.3,
+      "bearing_pitch_deg": -3.01,
+      "inside_half_fov": true
+    },
+    {
+      "n": 0,
+      "t": 10.43,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_000.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 136.0,
+      "cam_pitch": -4.6,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "bearing_deg": 122.12,
+      "off_axis_deg": 13.88,
+      "off_axis_signed_deg": -13.88,
+      "dist_cm": 1273.3,
+      "bearing_pitch_deg": -3.01,
+      "inside_half_fov": true
+    },
+    {
+      "n": 0,
+      "t": 10.11,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_000.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 136.0,
+      "cam_pitch": -4.6,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "bearing_deg": 122.12,
+      "off_axis_deg": 13.88,
+      "off_axis_signed_deg": -13.88,
+      "dist_cm": 1273.3,
+      "bearing_pitch_deg": -3.01,
+      "inside_half_fov": true
+    },
+    {
+      "n": 5,
+      "t": 13.14,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_005.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 136.0,
+      "cam_pitch": -4.6,
+      "threat_loc": [
+        563.1,
+        1175.3,
+        348.2
+      ],
+      "bearing_deg": 124.93,
+      "off_axis_deg": 11.07,
+      "off_axis_signed_deg": -11.07,
+      "dist_cm": 1288.9,
+      "bearing_pitch_deg": -2.97,
+      "inside_half_fov": true
+    },
+    {
+      "n": 6,
+      "t": 14.2,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_006.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 136.0,
+      "cam_pitch": -4.6,
+      "threat_loc": [
+        499.1,
+        1152.4,
+        348.2
+      ],
+      "bearing_deg": 127.8,
+      "off_axis_deg": 8.2,
+      "off_axis_signed_deg": -8.2,
+      "dist_cm": 1308.3,
+      "bearing_pitch_deg": -2.93,
+      "inside_half_fov": true
+    },
+    {
+      "n": 7,
+      "t": 15.04,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_007.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 136.0,
+      "cam_pitch": -4.6,
+      "threat_loc": [
+        435.1,
+        1129.5,
+        348.2
+      ],
+      "bearing_deg": 130.59,
+      "off_axis_deg": 5.41,
+      "off_axis_signed_deg": -5.41,
+      "dist_cm": 1331.0,
+      "bearing_pitch_deg": -2.88,
+      "inside_half_fov": true
+    },
+    {
+      "n": 8,
+      "t": 15.79,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_008.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 136.0,
+      "cam_pitch": -4.6,
+      "threat_loc": [
+        371.0,
+        1106.6,
+        348.2
+      ],
+      "bearing_deg": 133.28,
+      "off_axis_deg": 2.72,
+      "off_axis_signed_deg": -2.72,
+      "dist_cm": 1356.8,
+      "bearing_pitch_deg": -2.82,
+      "inside_half_fov": true
+    },
+    {
+      "n": 9,
+      "t": 16.42,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_009.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 136.0,
+      "cam_pitch": -4.6,
+      "threat_loc": [
+        371.0,
+        1106.6,
+        348.2
+      ],
+      "bearing_deg": 133.28,
+      "off_axis_deg": 2.72,
+      "off_axis_signed_deg": -2.72,
+      "dist_cm": 1356.8,
+      "bearing_pitch_deg": -2.82,
+      "inside_half_fov": true
+    },
+    {
+      "n": 10,
+      "t": 16.96,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_010.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 136.0,
+      "cam_pitch": -4.6,
+      "threat_loc": [
+        429.7,
+        1133.8,
+        348.2
+      ],
+      "bearing_deg": 130.64,
+      "off_axis_deg": 5.36,
+      "off_axis_signed_deg": -5.36,
+      "dist_cm": 1337.8,
+      "bearing_pitch_deg": -2.86,
+      "inside_half_fov": true
+    },
+    {
+      "n": 11,
+      "t": 17.52,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_011.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 136.0,
+      "cam_pitch": -4.6,
+      "threat_loc": [
+        491.4,
+        1162.3,
+        348.2
+      ],
+      "bearing_deg": 127.8,
+      "off_axis_deg": 8.2,
+      "off_axis_signed_deg": -8.2,
+      "dist_cm": 1320.9,
+      "bearing_pitch_deg": -2.9,
+      "inside_half_fov": true
+    },
+    {
+      "n": 12,
+      "t": 18.04,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_012.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 136.0,
+      "cam_pitch": -4.6,
+      "threat_loc": [
+        553.1,
+        1190.9,
+        348.2
+      ],
+      "bearing_deg": 124.89,
+      "off_axis_deg": 11.11,
+      "off_axis_signed_deg": -11.11,
+      "dist_cm": 1307.3,
+      "bearing_pitch_deg": -2.93,
+      "inside_half_fov": true
+    },
+    {
+      "n": 13,
+      "t": 18.64,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_013.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 136.0,
+      "cam_pitch": -4.6,
+      "threat_loc": [
+        553.1,
+        1190.9,
+        348.2
+      ],
+      "bearing_deg": 124.89,
+      "off_axis_deg": 11.11,
+      "off_axis_signed_deg": -11.11,
+      "dist_cm": 1307.3,
+      "bearing_pitch_deg": -2.93,
+      "inside_half_fov": true
+    },
+    {
+      "n": 14,
+      "t": 19.17,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_014.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 136.0,
+      "cam_pitch": -4.6,
+      "threat_loc": [
+        553.1,
+        1190.9,
+        348.2
+      ],
+      "bearing_deg": 124.89,
+      "off_axis_deg": 11.11,
+      "off_axis_signed_deg": -11.11,
+      "dist_cm": 1307.3,
+      "bearing_pitch_deg": -2.93,
+      "inside_half_fov": true
+    },
+    {
+      "n": 15,
+      "t": 19.68,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_015.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 135.9,
+      "cam_pitch": -4.5,
+      "threat_loc": [
+        617.3,
+        1198.2,
+        348.2
+      ],
+      "bearing_deg": 122.34,
+      "off_axis_deg": 13.56,
+      "off_axis_signed_deg": -13.56,
+      "dist_cm": 1277.9,
+      "bearing_pitch_deg": -3.0,
+      "inside_half_fov": true
+    },
+    {
+      "n": 16,
+      "t": 20.2,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_016.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 135.9,
+      "cam_pitch": -4.4,
+      "threat_loc": [
+        684.9,
+        1205.8,
+        348.2
+      ],
+      "bearing_deg": 119.53,
+      "off_axis_deg": 16.37,
+      "off_axis_signed_deg": -16.37,
+      "dist_cm": 1249.7,
+      "bearing_pitch_deg": -3.06,
+      "inside_half_fov": true
+    },
+    {
+      "n": 17,
+      "t": 20.76,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_017.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 135.8,
+      "cam_pitch": -4.3,
+      "threat_loc": [
+        752.4,
+        1213.5,
+        348.2
+      ],
+      "bearing_deg": 116.6,
+      "off_axis_deg": 19.2,
+      "off_axis_signed_deg": -19.2,
+      "dist_cm": 1224.8,
+      "bearing_pitch_deg": -3.13,
+      "inside_half_fov": true
+    },
+    {
+      "n": 18,
+      "t": 21.29,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_018.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 135.7,
+      "cam_pitch": -4.2,
+      "threat_loc": [
+        752.4,
+        1213.5,
+        348.2
+      ],
+      "bearing_deg": 116.6,
+      "off_axis_deg": 19.1,
+      "off_axis_signed_deg": -19.1,
+      "dist_cm": 1224.8,
+      "bearing_pitch_deg": -3.13,
+      "inside_half_fov": true
+    },
+    {
+      "n": 19,
+      "t": 21.83,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_019.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 135.6,
+      "cam_pitch": -4.1,
+      "threat_loc": [
+        752.4,
+        1213.5,
+        348.2
+      ],
+      "bearing_deg": 116.6,
+      "off_axis_deg": 19.0,
+      "off_axis_signed_deg": -19.0,
+      "dist_cm": 1224.8,
+      "bearing_pitch_deg": -3.13,
+      "inside_half_fov": true
+    },
+    {
+      "n": 20,
+      "t": 22.42,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_020.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 135.4,
+      "cam_pitch": -3.9,
+      "threat_loc": [
+        757.5,
+        1149.1,
+        348.2
+      ],
+      "bearing_deg": 117.8,
+      "off_axis_deg": 17.6,
+      "off_axis_signed_deg": -17.6,
+      "dist_cm": 1165.3,
+      "bearing_pitch_deg": -3.29,
+      "inside_half_fov": true
+    },
+    {
+      "n": 21,
+      "t": 23.04,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_021.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 135.2,
+      "cam_pitch": -3.6,
+      "threat_loc": [
+        762.9,
+        1081.3,
+        348.2
+      ],
+      "bearing_deg": 119.19,
+      "off_axis_deg": 16.01,
+      "off_axis_signed_deg": -16.01,
+      "dist_cm": 1103.2,
+      "bearing_pitch_deg": -3.47,
+      "inside_half_fov": true
+    },
+    {
+      "n": 22,
+      "t": 23.62,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_022.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 135.0,
+      "cam_pitch": -3.3,
+      "threat_loc": [
+        768.3,
+        1013.5,
+        348.2
+      ],
+      "bearing_deg": 120.76,
+      "off_axis_deg": 14.24,
+      "off_axis_signed_deg": -14.24,
+      "dist_cm": 1041.9,
+      "bearing_pitch_deg": -3.68,
+      "inside_half_fov": true
+    },
+    {
+      "n": 23,
+      "t": 24.18,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_023.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 134.7,
+      "cam_pitch": -3.1,
+      "threat_loc": [
+        768.3,
+        1013.5,
+        348.2
+      ],
+      "bearing_deg": 120.76,
+      "off_axis_deg": 13.94,
+      "off_axis_signed_deg": -13.94,
+      "dist_cm": 1041.9,
+      "bearing_pitch_deg": -3.68,
+      "inside_half_fov": true
+    },
+    {
+      "n": 24,
+      "t": 24.7,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_024.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 134.5,
+      "cam_pitch": -2.8,
+      "threat_loc": [
+        768.3,
+        1013.5,
+        348.2
+      ],
+      "bearing_deg": 120.76,
+      "off_axis_deg": 13.74,
+      "off_axis_signed_deg": -13.74,
+      "dist_cm": 1041.9,
+      "bearing_pitch_deg": -3.68,
+      "inside_half_fov": true
+    },
+    {
+      "n": 25,
+      "t": 25.29,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_025.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 134.4,
+      "cam_pitch": -2.7,
+      "threat_loc": [
+        770.6,
+        1078.1,
+        348.2
+      ],
+      "bearing_deg": 118.92,
+      "off_axis_deg": 15.48,
+      "off_axis_signed_deg": -15.48,
+      "dist_cm": 1096.7,
+      "bearing_pitch_deg": -3.49,
+      "inside_half_fov": true
+    },
+    {
+      "n": 26,
+      "t": 25.81,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_026.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 134.3,
+      "cam_pitch": -2.5,
+      "threat_loc": [
+        773.0,
+        1146.0,
+        348.2
+      ],
+      "bearing_deg": 117.19,
+      "off_axis_deg": 17.11,
+      "off_axis_signed_deg": -17.11,
+      "dist_cm": 1155.4,
+      "bearing_pitch_deg": -3.31,
+      "inside_half_fov": true
+    },
+    {
+      "n": 27,
+      "t": 26.36,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_027.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 134.8,
+      "cam_pitch": -2.5,
+      "threat_loc": [
+        775.4,
+        1214.0,
+        348.2
+      ],
+      "bearing_deg": 115.62,
+      "off_axis_deg": 19.18,
+      "off_axis_signed_deg": -19.18,
+      "dist_cm": 1215.1,
+      "bearing_pitch_deg": -3.15,
+      "inside_half_fov": true
+    },
+    {
+      "n": 28,
+      "t": 26.95,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_028.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 136.8,
+      "cam_pitch": -2.5,
+      "threat_loc": [
+        775.4,
+        1214.0,
+        348.2
+      ],
+      "bearing_deg": 115.62,
+      "off_axis_deg": 21.18,
+      "off_axis_signed_deg": -21.18,
+      "dist_cm": 1215.1,
+      "bearing_pitch_deg": -3.15,
+      "inside_half_fov": true
+    },
+    {
+      "n": 29,
+      "t": 27.45,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_029.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 139.7,
+      "cam_pitch": -2.5,
+      "threat_loc": [
+        808.6,
+        1158.5,
+        348.2
+      ],
+      "bearing_deg": 115.32,
+      "off_axis_deg": 24.38,
+      "off_axis_signed_deg": -24.38,
+      "dist_cm": 1150.8,
+      "bearing_pitch_deg": -3.33,
+      "inside_half_fov": true
+    },
+    {
+      "n": 30,
+      "t": 27.98,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_030.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 142.4,
+      "cam_pitch": -2.5,
+      "threat_loc": [
+        843.5,
+        1100.2,
+        348.2
+      ],
+      "bearing_deg": 114.97,
+      "off_axis_deg": 27.43,
+      "off_axis_signed_deg": -27.43,
+      "dist_cm": 1083.3,
+      "bearing_pitch_deg": -3.54,
+      "inside_half_fov": true
+    },
+    {
+      "n": 31,
+      "t": 28.53,
+      "shot": "E:\\GNight\\_staging\\w7_pie\\L_HomeDawn_CS_03_Dawn_cut_031.png",
+      "shot_exists": true,
+      "cam_loc": [
+        1300.0,
+        120.0,
+        415.0
+      ],
+      "cam_yaw": 144.1,
+      "cam_pitch": -2.5,
+      "threat_loc": [
+        878.4,
+        1041.8,
+        348.2
+      ],
+      "bearing_deg": 114.58,
+      "off_axis_deg": 29.52,
+      "off_axis_signed_deg": -29.52,
+      "dist_cm": 1015.8,
+      "bearing_pitch_deg": -3.77,
+      "inside_half_fov": true
+    }
+  ]
+}

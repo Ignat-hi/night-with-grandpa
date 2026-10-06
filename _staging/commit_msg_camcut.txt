@@ -1,0 +1,44 @@
+The camera cuts fire, and all three of them are aimed at nothing
+
+Outcome #5 asked for a rendered receipt that the Sequencer camera cuts fire and the
+framing is right. The first half is now measured and true. The second half is false for
+all three cutscenes, and the frames are committed so the verdict can be re-checked.
+
+  CS_01_Gate    L_ParkNight     cut TOOK the view target, 27 cine frames. 0/27 frames
+                               contain him: 121.5-127.6 deg off axis at 50.9-61.3 m.
+  CS_02_Factory L_FactoryNight  cut TOOK the view target, 29 cine frames. 0/29 frames:
+                               72.6-103.1 deg off axis at 58.6-68.3 m.
+  CS_03_Dawn    L_HomeDawn      cut TOOK the view target, 32 cine frames. 15/32 inside
+                               the frustum, but every frame renders a featureless wall:
+                               he is in shot and occluded.
+
+The transform track is not the problem. Measured positions land on the authored keys to
+the centimetre (CS_01_Gate f0 authored loc(1800,-900,165) rot(0,-4,20), measured
+(1800.0,-900.0,165.0) (-4.0,20.0)). The keys point somewhere the antagonist is not.
+CS_02_Factory's own comment says "pans with him" while its keys rotate away from him.
+All three fixes are .uasset camera-key re-authoring, outside this lane's ownership.
+
+The reported blocker is fixed: captureTransform is supplied explicitly
+(loc -2500,4400,400 / rot -8,175,0 / scale 1) and the schema error is gone. It is NOT the
+receipt, for two reasons read in engine source: EditorAppToolset.cpp:1089 renders the
+LEVEL EDITING viewport, and :1117-1121 overwrites the pose under test then :1129 restores
+it. CONTROL_captureTransform_levelviewport.png shows this on its face -- the frame carries
+the editor's axis gizmos. The framing comes from take_high_res_screenshot instead.
+
+No C++ view-target code was added, and none is needed. The cut had been failing because
+Python cannot start PIE InViewport (LevelEditorSubsystem has no editor_play_in_viewport in
+5.8), and Simulate has no local player: the view target was SpectatorPawn for all 75
+samples and MovieSceneCameraCutGameHandler.cpp:406-409 had no controller to talk to. PIE is
+now started over MCP with playMode=PlayMode_InViewPort.
+
+Pawn gate, all three non-fallback: park (-2500,4400,100.3) and factory (5600,-5600,200.0)
+both reach OnNightSurvived at 360.001 s and 360.171 s. Home reaches no win at all --
+Caught at elapsed_s=29.844 with dist_to_threat=192.4cm against attack_distance=220.0cm, so
+EvaluateDawnGate's third condition has no receipt on that level.
+
+Four faults, and the one in the brief was the fourth: the camera cut never took the view
+target; a minimised window made 75 screenshot calls return success and write 0 files; a
+cs+14s window truncated two of three cuts; and the editor quit the moment the probe
+returned (EditorPythonExecuter.cpp:71-78). Also fixed: unregister_slate_post_tick_callback
+needs the handle, not the function, and passing the function re-entered finish() until it
+left result_L_ParkNight.json truncated at line 2813.

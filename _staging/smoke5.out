@@ -1,0 +1,114 @@
+=== L_ParkNight / CS_01_Gate ===
+  window 30s (measured cutscene 9s + 14s)   night 220s
+  log : E:\GNight\_staging\camcut_L_ParkNight_023210.log
+  MCP serving
+  get_current_level : {"returnValue":"/Game/GrandpaNight/Maps/L_ParkNight"}
+  PIE started (PlayMode_InViewPort)
+
+=== log lines: 4474 ===
+  Cmd: ENTRIES : 2
+    Cmd: gn.night.autoplay
+    Cmd: py E:\GNight\_staging\build\cutscene_camcut_pie.py
+
+=== MAP (three independent ways + the engine's own UEDPIE line) ===
+  MAP_ASSERT : 5
+    [2026.10.04-21.32.30:739][  0]LogPython: [GNCAM] map_assert.editor_world           = 'L_ParkNight'
+    [2026.10.04-21.32.44:172][736]LogPython: [GNCAM] map_assert.editor_world           = 'L_ParkNight'
+    [2026.10.04-21.32.44:172][736]LogPython: [GNCAM] map_assert.pie_world              = 'L_ParkNight'
+    [2026.10.04-21.32.44:172][736]LogPython: [GNCAM] map_assert.world_path_name        = '/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight'
+    [2026.10.04-21.32.44:172][736]LogPython: [GNCAM] map_assert ALL THREE AGREE = True
+5
+  MAP_CONFIRM : 6
+    [2026.10.04-21.32.43:997][736]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight
+    [2026.10.04-21.32.44:023][736]LogPlayLevel: PIE: Created PIE world by copying editor world from /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight to /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight (0.026545s)
+    [2026.10.04-21.32.44:095][736]LogWorld: Bringing World /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight up for play (max tick rate 0) at 2026.10.05-02.32.44
+    [2026.10.04-21.32.44:172][736]LogPython: [GNCAM] map_assert.world_path_name        = '/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight'
+    autoplay world=L_ParkNight map=UEDPIE_0_L_ParkNight menu_open=1 paused=1 -> menu_open=0 paused=0 attempt=1
+    [2026.10.04-21.33.09:410][627]LogWorld: BeginTearingDown for /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight
+6
+
+=== PAWN (the dawn gate) ===
+  PAWN_START : 1
+    [2026.10.04-21.32.44:172][736]LogPython: [GNCAM] pawn at start = {"player_controller": "GNMenuPlayerController_0", "pawn_source": "PlayerController.get_controlled_pawn", "pawn": "GNCharacter_0", "pawn_class": "GNCharacter", "loc": [-2500.0, 4400.0, 100.3]}
+1
+  SPAWN_WARN : NONE
+0
+
+=== CUTSCENE ===
+  CS : 4
+    cutscene endpoint BEGIN level=L_ParkNight cue=CS_01_Gate mirror=1 auto=1 receiver=GNCutsceneReceiver
+    cutscene endpoint SPAWNED endpoint='GNCutsceneEndpoint_0' level=L_ParkNight
+    cutscene endpoint PLAN cutscene='None' path='/Game/GrandpaNight/Cutscenes/CS_01_Gate' event_keys=7 engine_bound=0 driver=cxx-mirror mirror=1
+    cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0
+4
+
+=== THE SAMPLES (one field line each, paired with a PNG) ===
+  sample lines : 37
+    t= 14.08  vt=CineCameraActor  cine=1  threat_d=5085.9    shot=L_ParkNight_CS_01_Gate_cut_000.png
+    t= 13.67  vt=CineCameraActor  cine=1  threat_d=5085.9    shot=L_ParkNight_CS_01_Gate_cut_000.png
+    t= 13.26  vt=CineCameraActor  cine=1  threat_d=5085.9    shot=L_ParkNight_CS_01_Gate_cut_000.png
+    t= 12.81  vt=CineCameraActor  cine=1  threat_d=5085.9    shot=L_ParkNight_CS_01_Gate_cut_000.png
+    t= 14.78  vt=CineCameraActor  cine=1  threat_d=5099.4    shot=L_ParkNight_CS_01_Gate_cut_004.png
+    t= 15.38  vt=CineCameraActor  cine=1  threat_d=5136.3    shot=L_ParkNight_CS_01_Gate_cut_005.png
+    t= 15.95  vt=CineCameraActor  cine=1  threat_d=5191.4    shot=L_ParkNight_CS_01_Gate_cut_006.png
+    t= 16.47  vt=CineCameraActor  cine=1  threat_d=5258.9    shot=L_ParkNight_CS_01_Gate_cut_007.png
+    ...
+    t= 28.34  vt=GNCharacter      cine=0  threat_d=-         shot=L_ParkNight_CS_01_Gate_cut_033.png
+    t= 28.82  vt=GNCharacter      cine=0  threat_d=-         shot=L_ParkNight_CS_01_Gate_cut_034.png
+    t= 29.26  vt=GNCharacter      cine=0  threat_d=-         shot=L_ParkNight_CS_01_Gate_cut_035.png
+    t= 29.76  vt=GNCharacter      cine=0  threat_d=-         shot=L_ParkNight_CS_01_Gate_cut_036.png
+
+  CUT_SUMMARY : 1
+    [2026.10.04-21.33.09:404][627]LogPython: [GNCAM] CUT {"frames_total": 37, "frames_with_cine_view_target": 26, "frames_with_pawn_view_target": 11, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "cine_actor_names_in_world": ["CS_01_Gate_Cam_0"], "first_cine_t": 14.08, "last_cine_t": 24.67, "cine_span_s": 10.59, "cine_cam_transforms": [{"n": 0, "t": 14.08, "loc": [1800.0, -900.0, 165.0], "rot": [-4.0, 20.0, -0.0], "fov": 37.5, "threat_dist_cm": 5085.9}, {"n": 0, "t": 13.67, "loc": [1800.0, -900.0, 165.0], "rot": [-4.0, 20.0, -0.0], "fov": 37.5, "threat_dist_cm": 5085.9}, {"n": 0, "t": 13.26, "loc": [1800.0, -900.0, 165.0], "rot": [-4.0, 20.0, -0.0], "fov": 37.5, "threat_dist_cm": 5085.9}, {"n": 0, "t": 12.81, "loc": [1800.0, -900.0, 165.0], "rot": [-4.0, 20.0, -0.0], "fov": 37.5, "threat_dist_cm": 5085.9}, {"n": 4, "t": 14.78, "loc": [1819.9, -893.7, 165.1], "rot": [-3.9, 20.3, -0.0], "fov": 37.5, "threat_dist_cm": 5099.4}, {"n": 5, "t": 15.38, "loc": [1874.0, -876.7, 165.3], "rot": [-3.8, 21.0, -0.0], "fov": 37.5, "threat_dist_cm": 5136.3}, {"n": 6, "t": 15.95, "loc": [1953.6, -851.2, 165.7], "rot": [-3.5, 22.1, -0.0], "fov": 37.5, "threat_dist_cm": 5191.4}, {"n": 7, "t": 16.47, "loc": [2050.3, -819.9, 166.2], "rot": [-3.2, 23.4, 0.0], "fov": 37.5, "threat_dist_cm": 5258.9}, {"n": 8, "t": 16.92, "loc": [2155.6, -785.2, 166.7], "rot": [-2.8, 24.8, 0.0], "fov": 37.5, "threat_dist_cm": 5333.2}, {"n": 9, "t": 17.37, "loc": [2260.8, -749.6, 167.2], "rot": [-2.5, 26.2, 0.0], "fov": 37.5, "threat_dist_cm": 5408.3}, {"n": 10, "t": 17.81, "loc": [2357.5, -715.6, 167.8], "rot": [-2.1, 27.5, -0.0], "fov": 37.5, "threat_dist_cm": 5477.9}, {"n": 11, "t": 18.27, "loc": [2442.5, -683.7, 168.3], "rot": [-1.9, 28.5, -0.0], "fov": 37.5, "threat_dist_cm": 5538.9}], "screenshots_requested": 37}
+1
+  VERDICT : 1
+    [2026.10.04-21.33.09:403][627]LogPython: [GNCAM] VERDICT {"CAMERA_CUT_TOOK_VIEW_TARGET": true, "samples": 37, "cine_frames": 26, "pawn_frames": 11, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "screenshots_requested": 37, "errors": 1, "map_all_three_agree": true}
+1
+
+=== PRODUCT BUCKETS (the night itself) ===
+  AUTOPLAY : 2
+    autoplay armed on the core ticker
+    autoplay OK: front end dismissed, world unpaused. The lines below are the engine playing the night.
+2
+  THREAT : 6
+    threat state -> Wander
+    threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'
+    threat move request state=Wander result=RequestSuccessful dest=(-2833,74,20) dist=1775cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=111cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=1 actor=(-2500,1815,114) nav_agent=(-2500,1815,18) nav_mesh=(0,0,0) agent_vs_mesh=3089.7cm walkable=0 floor_impact_z=110.2 floor_normal_z=0.00 capsule_bottom_z=17.5 bottom_vs_mesh=+17.5cm
+    threat move request state=Wander result=RequestSuccessful dest=(-2546,114,20) dist=1705cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=111cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=1 actor=(-2500,1816,113) nav_agent=(-2500,1816,17) nav_mesh=(0,0,0) agent_vs_mesh=3089.9cm walkable=0 floor_impact_z=0.0 floor_normal_z=0.00 capsule_bottom_z=17.4 bottom_vs_mesh=+17.4cm
+    threat move request state=Wander result=RequestSuccessful dest=(-2452,721,20) dist=1100cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=111cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(-2500,1816,113) nav_agent=(-2500,1816,17) nav_mesh=(0,0,0) agent_vs_mesh=3090.2cm walkable=0 floor_impact_z=0.0 floor_normal_z=0.00 capsule_bottom_z=17.2 bottom_vs_mesh=+17.2cm
+    threat move request state=Wander result=RequestSuccessful dest=(-1179,2226,20) dist=1387cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=111cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=1 actor=(-2500,1816,113) nav_agent=(-2500,1816,17) nav_mesh=(0,0,0) agent_vs_mesh=3090.2cm walkable=0 floor_impact_z=0.0 floor_normal_z=0.00 capsule_bottom_z=17.2 bottom_vs_mesh=+17.2cm
+6
+  CHASE : NONE
+0
+  NIGHT : NONE
+0
+  WARNINGS : 1
+    cutscene input released controller=GNMenuPlayerController_0
+1
+  errors/ensures : 0
+
+=== PNGs ON DISK ===
+  L_ParkNight PNGs : 34
+    L_ParkNight_CS_01_Gate_cut_000.png  297826 B
+    L_ParkNight_CS_01_Gate_cut_004.png  300320 B
+    L_ParkNight_CS_01_Gate_cut_005.png  300210 B
+    L_ParkNight_CS_01_Gate_cut_006.png  300036 B
+    L_ParkNight_CS_01_Gate_cut_007.png  307454 B
+    ... (34 total)
+
+=== VERDICT FROM result.json ===
+{
+  "CAMERA_CUT_TOOK_VIEW_TARGET": true,
+  "samples": 37,
+  "cine_frames": 26,
+  "pawn_frames": 11,
+  "distinct_view_targets": [
+    "CineCameraActor",
+    "GNCharacter"
+  ],
+  "screenshots_requested": 37,
+  "errors": 1,
+  "map_all_three_agree": true
+}
+
+  log: E:\GNight\_staging\camcut_L_ParkNight_023210.log

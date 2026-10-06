@@ -1,0 +1,40 @@
+{
+ "started_utc": "2026-10-03T21:37:22Z",
+ "material": "/Game/GN_Character/GN_Face",
+ "parameter": "EyeEmissive",
+ "errors": [],
+ "value_source": "marker file eye_probe_value.txt",
+ "requested_value": 0.8,
+ "loader": "unreal.load_asset",
+ "n_matching_parameters": 1,
+ "before": 4.0,
+ "after": 0.800000011920929,
+ "saver": "EditorAssetLibrary.save_asset",
+ "saved": true,
+ "after_state": {
+  "scalars": {
+   "EyeEmissive": 0.800000011920929,
+   "FlickerMin": 0.550000011920929,
+   "FlickerMax": 1.4500000476837158
+  },
+  "breath_rad_s": 1.3819999694824219,
+  "period_s": 4.546443882725067,
+  "n_expressions": 21
+ },
+ "emissive_range": [
+  0.44,
+  1.16
+ ],
+ "done": true,
+ "exit": 0,
+ "transcript": [
+  "loaded /Game/GN_Character/GN_Face via unreal.load_asset",
+  "expressions: 21",
+  "EyeEmissive default before = 4.0",
+  "EyeEmissive default -> 0.800000011920929",
+  "saved via EditorAssetLibrary.save_asset -> True",
+  "after: 21 expressions, breath 1.382000 rad/s (period 4.5464 s), emissive range [0.44, 1.16]",
+  "scalars: {\"EyeEmissive\": 0.800000011920929, \"FlickerMin\": 0.550000011920929, \"FlickerMax\": 1.4500000476837158}"
+ ],
+ "elapsed_s": 0.01
+}

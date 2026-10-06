@@ -1,0 +1,500 @@
+{
+ "rows": [
+  {
+   "asset": "/Game/Audio/Music/CS_FINALE_Escape_Dawn.CS_FINALE_Escape_Dawn",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/Music/CS_INTRO_Arrival.CS_INTRO_Arrival",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/Music/CS_MIDPOINT_Discovery.CS_MIDPOINT_Discovery",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/Music/MUS_Ambient_Factory.MUS_Ambient_Factory",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/Music/MUS_Ambient_Park.MUS_Ambient_Park",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/Music/MUS_Chase_1.MUS_Chase_1",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/Music/MUS_Chase_2.MUS_Chase_2",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/Music/MUS_Menu_Title.MUS_Menu_Title",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/Music/STG_Death.STG_Death",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/Music/STG_Jumpscare.STG_Jumpscare",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/Music/STG_Lose.STG_Lose",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/Music/STG_Win_Dawn.STG_Win_Dawn",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Bucket_Drop.Bucket_Drop",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Chain_Rattle.Chain_Rattle",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Distant_Thunder.Distant_Thunder",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Distant_Thunder_Close.Distant_Thunder_Close",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Door_Swing.Door_Swing",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Endo_Jaw_Clack.Endo_Jaw_Clack",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Endo_Jaw_Open.Endo_Jaw_Open",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Endo_Metal_Impact.Endo_Metal_Impact",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Endo_Servo_Whine.Endo_Servo_Whine",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Endo_Step_Metal_01.Endo_Step_Metal_01",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Endo_Step_Metal_02.Endo_Step_Metal_02",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Endo_Step_Metal_03.Endo_Step_Metal_03",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Endo_Step_Metal_04.Endo_Step_Metal_04",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Factory_RoomTone.Factory_RoomTone",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_Gravel_01.Footstep_Gravel_01",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_Gravel_02.Footstep_Gravel_02",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_Gravel_03.Footstep_Gravel_03",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_Gravel_04.Footstep_Gravel_04",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_Gravel_05.Footstep_Gravel_05",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_Gravel_06.Footstep_Gravel_06",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_MetalGrate_01.Footstep_MetalGrate_01",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_MetalGrate_02.Footstep_MetalGrate_02",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_MetalGrate_03.Footstep_MetalGrate_03",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_MetalGrate_04.Footstep_MetalGrate_04",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_MetalGrate_05.Footstep_MetalGrate_05",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_MetalGrate_06.Footstep_MetalGrate_06",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_WetConcrete_01.Footstep_WetConcrete_01",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_WetConcrete_02.Footstep_WetConcrete_02",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_WetConcrete_03.Footstep_WetConcrete_03",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_WetConcrete_04.Footstep_WetConcrete_04",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_WetConcrete_05.Footstep_WetConcrete_05",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_WetConcrete_06.Footstep_WetConcrete_06",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Glass_Break.Glass_Break",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Ladder_Rung.Ladder_Rung",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Metal_Creak_01.Metal_Creak_01",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Metal_Creak_02.Metal_Creak_02",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Metal_Creak_03.Metal_Creak_03",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Paper_Rustle.Paper_Rustle",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Park_Ambience.Park_Ambience",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Rain_Bed_Heavy.Rain_Bed_Heavy",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Rain_Bed_Medium.Rain_Bed_Medium",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Ratchet_Clank.Ratchet_Clank",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Stinger_Approach.Stinger_Approach",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Stinger_Death.Stinger_Death",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Stinger_Jumpscare.Stinger_Jumpscare",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Stinger_Whisper.Stinger_Whisper",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Valve_Hiss.Valve_Hiss",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Wind_Bed_Gusty.Wind_Bed_Gusty",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Wind_Bed_Low.Wind_Bed_Low",
+   "sound_group": "set",
+   "compression_quality": "set",
+   "looping": "set",
+   "volume": "set",
+   "pitch": "set"
+  }
+ ],
+ "fails": [],
+ "verify_bad": [],
+ "saved": 61,
+ "sound_group_distribution": {
+  "<SoundGroup.SOUNDGROUP_MUSIC: 3>": 12,
+  "<SoundGroup.SOUNDGROUP_EFFECTS: 1>": 49
+ },
+ "looping_true": 11
+}

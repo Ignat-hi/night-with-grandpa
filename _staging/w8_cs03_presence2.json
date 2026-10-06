@@ -1,0 +1,328 @@
+{
+  "unique_states": 28,
+  "in_frame_count": 28,
+  "ground_truth_frames": [
+    0,
+    8,
+    17,
+    31
+  ],
+  "contrast_threshold": 12.0,
+  "ground_truth_agreement": 3,
+  "ground_truth_checked": 4,
+  "sheet": "E:\\GNight\\_staging\\w8_cs03_contact_sheet.png",
+  "sheet_size": [
+    1852,
+    1284
+  ],
+  "per_frame": [
+    {
+      "n": 0,
+      "t": 11.67,
+      "off_axis_deg": 13.88,
+      "dist_cm": 1273.3,
+      "sx": 434,
+      "sy": 337,
+      "in_frame": true,
+      "contrast": 32.4,
+      "human": "present_occluded"
+    },
+    {
+      "n": 5,
+      "t": 13.14,
+      "off_axis_deg": 11.07,
+      "dist_cm": 1288.9,
+      "sx": 477,
+      "sy": 336,
+      "in_frame": true,
+      "contrast": 32.5,
+      "human": null
+    },
+    {
+      "n": 6,
+      "t": 14.2,
+      "off_axis_deg": 8.2,
+      "dist_cm": 1308.3,
+      "sx": 520,
+      "sy": 336,
+      "in_frame": true,
+      "contrast": 32.6,
+      "human": null
+    },
+    {
+      "n": 7,
+      "t": 15.04,
+      "off_axis_deg": 5.41,
+      "dist_cm": 1331.0,
+      "sx": 561,
+      "sy": 335,
+      "in_frame": true,
+      "contrast": 32.5,
+      "human": null
+    },
+    {
+      "n": 8,
+      "t": 15.79,
+      "off_axis_deg": 2.72,
+      "dist_cm": 1356.8,
+      "sx": 600,
+      "sy": 334,
+      "in_frame": true,
+      "contrast": 32.8,
+      "human": "present_occluded"
+    },
+    {
+      "n": 9,
+      "t": 16.42,
+      "off_axis_deg": 2.72,
+      "dist_cm": 1356.8,
+      "sx": 600,
+      "sy": 334,
+      "in_frame": true,
+      "contrast": 33.6,
+      "human": null
+    },
+    {
+      "n": 10,
+      "t": 16.96,
+      "off_axis_deg": 5.36,
+      "dist_cm": 1337.8,
+      "sx": 562,
+      "sy": 335,
+      "in_frame": true,
+      "contrast": 33.6,
+      "human": null
+    },
+    {
+      "n": 11,
+      "t": 17.52,
+      "off_axis_deg": 8.2,
+      "dist_cm": 1320.9,
+      "sx": 520,
+      "sy": 335,
+      "in_frame": true,
+      "contrast": 33.2,
+      "human": null
+    },
+    {
+      "n": 12,
+      "t": 18.04,
+      "off_axis_deg": 11.11,
+      "dist_cm": 1307.3,
+      "sx": 476,
+      "sy": 336,
+      "in_frame": true,
+      "contrast": 32.5,
+      "human": null
+    },
+    {
+      "n": 13,
+      "t": 18.64,
+      "off_axis_deg": 11.11,
+      "dist_cm": 1307.3,
+      "sx": 476,
+      "sy": 336,
+      "in_frame": true,
+      "contrast": 32.5,
+      "human": null
+    },
+    {
+      "n": 14,
+      "t": 19.17,
+      "off_axis_deg": 11.11,
+      "dist_cm": 1307.3,
+      "sx": 476,
+      "sy": 336,
+      "in_frame": true,
+      "contrast": 32.4,
+      "human": null
+    },
+    {
+      "n": 15,
+      "t": 19.68,
+      "off_axis_deg": 13.56,
+      "dist_cm": 1277.9,
+      "sx": 439,
+      "sy": 338,
+      "in_frame": true,
+      "contrast": 31.6,
+      "human": null
+    },
+    {
+      "n": 16,
+      "t": 20.2,
+      "off_axis_deg": 16.37,
+      "dist_cm": 1249.7,
+      "sx": 395,
+      "sy": 341,
+      "in_frame": true,
+      "contrast": 30.2,
+      "human": null
+    },
+    {
+      "n": 17,
+      "t": 20.76,
+      "off_axis_deg": 19.2,
+      "dist_cm": 1224.8,
+      "sx": 350,
+      "sy": 343,
+      "in_frame": true,
+      "contrast": 28.8,
+      "human": "present_edge_sliver"
+    },
+    {
+      "n": 18,
+      "t": 21.29,
+      "off_axis_deg": 19.1,
+      "dist_cm": 1224.8,
+      "sx": 351,
+      "sy": 344,
+      "in_frame": true,
+      "contrast": 28.1,
+      "human": null
+    },
+    {
+      "n": 19,
+      "t": 21.83,
+      "off_axis_deg": 19.0,
+      "dist_cm": 1224.8,
+      "sx": 353,
+      "sy": 346,
+      "in_frame": true,
+      "contrast": 27.5,
+      "human": null
+    },
+    {
+      "n": 20,
+      "t": 22.42,
+      "off_axis_deg": 17.6,
+      "dist_cm": 1165.3,
+      "sx": 375,
+      "sy": 351,
+      "in_frame": true,
+      "contrast": 27.2,
+      "human": null
+    },
+    {
+      "n": 21,
+      "t": 23.04,
+      "off_axis_deg": 16.01,
+      "dist_cm": 1103.2,
+      "sx": 401,
+      "sy": 358,
+      "in_frame": true,
+      "contrast": 27.0,
+      "human": null
+    },
+    {
+      "n": 22,
+      "t": 23.62,
+      "off_axis_deg": 14.24,
+      "dist_cm": 1041.9,
+      "sx": 428,
+      "sy": 365,
+      "in_frame": true,
+      "contrast": 26.7,
+      "human": null
+    },
+    {
+      "n": 23,
+      "t": 24.18,
+      "off_axis_deg": 13.94,
+      "dist_cm": 1041.9,
+      "sx": 433,
+      "sy": 368,
+      "in_frame": true,
+      "contrast": 25.6,
+      "human": null
+    },
+    {
+      "n": 24,
+      "t": 24.7,
+      "off_axis_deg": 13.74,
+      "dist_cm": 1041.9,
+      "sx": 436,
+      "sy": 373,
+      "in_frame": true,
+      "contrast": 24.8,
+      "human": null
+    },
+    {
+      "n": 25,
+      "t": 25.29,
+      "off_axis_deg": 15.48,
+      "dist_cm": 1096.7,
+      "sx": 409,
+      "sy": 372,
+      "in_frame": true,
+      "contrast": 23.1,
+      "human": null
+    },
+    {
+      "n": 26,
+      "t": 25.81,
+      "off_axis_deg": 17.11,
+      "dist_cm": 1155.4,
+      "sx": 383,
+      "sy": 372,
+      "in_frame": true,
+      "contrast": 22.2,
+      "human": null
+    },
+    {
+      "n": 27,
+      "t": 26.36,
+      "off_axis_deg": 19.18,
+      "dist_cm": 1215.1,
+      "sx": 350,
+      "sy": 369,
+      "in_frame": true,
+      "contrast": 21.3,
+      "human": null
+    },
+    {
+      "n": 28,
+      "t": 26.95,
+      "off_axis_deg": 21.18,
+      "dist_cm": 1215.1,
+      "sx": 317,
+      "sy": 369,
+      "in_frame": true,
+      "contrast": 21.3,
+      "human": null
+    },
+    {
+      "n": 29,
+      "t": 27.45,
+      "off_axis_deg": 24.38,
+      "dist_cm": 1150.8,
+      "sx": 262,
+      "sy": 372,
+      "in_frame": true,
+      "contrast": 21.1,
+      "human": null
+    },
+    {
+      "n": 30,
+      "t": 27.98,
+      "off_axis_deg": 27.43,
+      "dist_cm": 1083.3,
+      "sx": 207,
+      "sy": 375,
+      "in_frame": true,
+      "contrast": 20.5,
+      "human": null
+    },
+    {
+      "n": 31,
+      "t": 28.53,
+      "off_axis_deg": 29.52,
+      "dist_cm": 1015.8,
+      "sx": 168,
+      "sy": 378,
+      "in_frame": true,
+      "contrast": 19.9,
+      "human": "absent"
+    }
+  ]
+}

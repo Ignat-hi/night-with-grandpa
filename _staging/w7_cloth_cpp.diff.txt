@@ -1,0 +1,70 @@
+diff --git a/Source/GrandpaNight/GNClothCollectionAuthor.cpp b/Source/GrandpaNight/GNClothCollectionAuthor.cpp
+index e4c7be9..2a8eaa6 100644
+--- a/Source/GrandpaNight/GNClothCollectionAuthor.cpp
++++ b/Source/GrandpaNight/GNClothCollectionAuthor.cpp
+@@ -25,6 +25,21 @@
+ // on a COPY it then swaps in (ClothAsset.cpp:793, :797), and it would fight the OwnedColls
+ // arrangement that the [7.6] comment block exists to protect.
+ #include "ChaosClothAsset/ClothGeometryTools.h"
++// UClothingAssetBase is the type the mesh's clothing array actually stores
++// (SkeletalMesh.h:2297 `TArray<TObjectPtr<UClothingAssetBase>>`) and the base of
++// UChaosClothAsset. It lives in Runtime/ClothingSystemRuntimeInterface, which is a PRIVATE
++// dependency of ChaosClothAsset AND of ChaosClothAssetEngine -- so it is not reachable by
++// being anyone's public dependency. It IS reachable by INCLUDE PATH, through the public chain
++// GrandpaNight -> ChaosClothAssetEngine (Build.cs:127) -> ClothingSystemRuntimeCommon
++// (ChaosClothAssetEngine.Build.cs:18) -> `PublicIncludePathModuleNames.Add(
++// "ClothingSystemRuntimeInterface")` (ClothingSystemRuntimeCommon.Build.cs:3).
++//
++// Γ¢ö WITHOUT THIS INCLUDE THE BINDING DOES NOT COMPILE, and the errors name the symptom rather
++// than the cause -- "cannot convert from 'UChaosClothAsset *' to 'UClothingAssetBase *'" (C2440)
++// and "use of undefined type 'UClothingAssetBase'" (C2027) -- because a base-class conversion and
++// a member lookup both need the base class BODY, not its forward declaration. SkeletalMesh.h
++// forward-declares the type, which is why it can be named in a signature and still be unusable.
++#include "ClothingAssetBase.h"
+ #include "ChaosClothAsset/CollectionClothFacade.h"
+ #include "ChaosClothAsset/CollectionClothFabricFacade.h"
+ #include "ChaosClothAsset/CollectionClothSimPatternFacade.h"
+@@ -46,6 +61,15 @@
+ #include "Misc/FileHelper.h"
+ #include "Misc/PackageName.h"
+ #include "PhysicsEngine/PhysicsAsset.h"
++// ---- added 2026-10-05 for BindClothAssetToSection / CensusClothBinding --------------------
++// The binding is written on the SKELETAL MESH's LOD section, so the source-of-truth section
++// types are needed. Both are Engine/Public, and Engine is already a dependency
++// (GrandpaNight.Build.cs:16) -- unlike FSkeletalMeshClothingSystemUtilities, which lives in the
++// EDITOR module SkeletalMeshEditor and is deliberately NOT depended on: Build.cs dropped UnrealEd
++// on 2026-10-04 because it broke the SHIPPING target (:128-148), and this stage inlines
++// Epic's binder for exactly that reason. See the long comment above BindClothAssetToSection.
++#include "Rendering/SkeletalMeshLODModel.h"
++#include "Rendering/SkeletalMeshModel.h"
+ #include "Rendering/SkeletalMeshRenderData.h"
+ #include "Serialization/JsonReader.h"
+ #include "Serialization/JsonSerializer.h"
+@@ -3601,27 +3625,3 @@ LenM.Sort();
+ 		UE_LOG(LogGNClothAuthor, Error, TEXT("[GNCloth] ImportClothSimSheet: %s"), *Failures);
+ 		return false;
+ 	}
+-
+-	UE_LOG(LogGNClothAuthor, Display,
+-		TEXT("[GNCloth] sim sheet DECODED FROM TEXT, no importer: verts=%d tris=%d positions2d=%d ")
+-		TEXT("normals=%d colours=%d colourindex=%d unique_edges=%d boundary=%lld nonmanifold=%lld ")
+-		TEXT("fully_pinned=%d ramp=%d pin_positive(R>0)=%d free=%d tear(B==1)=%d gmax=%.4f ")
+-		TEXT("amin=%.4f ramp_rings=%d removed_total=%d hem_cm=%.1f pin_z=[%f, %f] ")
+-		TEXT("edge_m_fbx[min=%.9f median=%.9f max=%.9f] edge_m_sidecar[min=%.9f median=%.9f ")
+-		TEXT("max=%.9f] fbx=%lldB json=%lldB licence=\"%s\""),
+-		Sheet.Vertices.Num(), Sheet.Triangles.Num(), Sheet.Positions2D.Num(),
+-		Sheet.Normals.Num(), Sheet.Colours.Num(), Sheet.ColourVertexIndex.Num(), UniqueEdges,
+-		JsonBoundary, JsonNonManifold, FullyPinned, Ramp, PinPositive,
+-		Sheet.Vertices.Num() - PinPositive, Tear, GMax, AMin, RampRings, RemovedTotal,
+-		JsonHemCm, JsonZ0, JsonZ1,
+-		EdgeMinMeasuredM, EdgeMedianMeasuredM, EdgeMaxMeasuredM,
+-		EdgeMinM, EdgeMedianM, EdgeMaxM,
+-		static_cast<long long>(FbxBytes), static_cast<long long>(JsonBytes), *Licence);
+-
+-	// ---- [6] assign LAST --------------------------------------------------------------------
+-	// Every gate above has passed, so this is the first line that makes the sheet visible to
+-	// AuthorClothAsset. Assigning earlier would leave a partial sheet behind on any refusal,
+-	// and the cache is a global that nothing else resets.
+-	GClothSimSheetCache = Sheet;
+-	return true;
+-}

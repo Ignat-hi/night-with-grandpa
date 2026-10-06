@@ -1,0 +1,11 @@
+editor window pid=19820 rect=(0,0) 1920x1080
+MARKER at log line 3304: [2026.10.03-01.14.18:544][ 47]LogGNLog: [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 subtitle_s=0.8700 audible=0 chars=9
+  burst of 14 saved (cumulative 14)
+MARKER at log line 3315: [2026.10.03-01.14.21:541][ 56]LogGNLog: [GNLog] voice play id=ignat_02 line=EGNVoiceLineId::Ignat02 ordinal=2 lang=ru file=ignat_02_ru.wav audio_s=2.2388 manifest_s=2.239 drift_ms=+0.19 subtitle_s=2.2388 audible=0 chars=34
+  burst of 14 saved (cumulative 28)
+MARKER at log line 3324: [2026.10.03-01.14.25:208][ 67]LogGNLog: [GNLog] voice play id=grandpa_02 line=EGNVoiceLineId::Grandpa02 ordinal=12 lang=ru file=grandpa_02_ru.wav audio_s=1.0500 manifest_s=1.050 drift_ms=+0.00 subtitle_s=1.0500 audible=0 chars=12
+  burst of 14 saved (cumulative 42)
+MARKER at log line 3344: [2026.10.03-01.15.17:906][225]LogGNLog: [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 subtitle_s=0.8700 audible=0 chars=9
+  burst of 14 saved (cumulative 56)
+MARKER at log line 3430: [2026.10.03-01.17.21:373][585]LogGNLog: [GNLog] voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 subtitle_s=0.8700 audible=0 chars=9
+  burst of 14 saved (cumulative 70)

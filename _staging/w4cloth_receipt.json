@@ -1,0 +1,155 @@
+{
+ "lane": "W4 ENGINE IMPLEMENTOR",
+ "written": "2026-10-04T22:20",
+ "task1_cloth_render_group": {
+  "verdict": "DONE",
+  "asset": "Content/GN_Character/CA_GN_Cloak.uasset",
+  "asset_path_note": "The task brief gave this as Content/GrandpaNight/GN_Character/CA_GN_Cloak.uasset. The file on disk is at Content/GN_Character/CA_GN_Cloak.uasset -- there is no Content/GrandpaNight/GN_Character/ directory. Recorded from disk, not from the brief.",
+  "size_bytes_before": 691408,
+  "size_bytes_after": 1241042,
+  "size_delta_bytes": 549634,
+  "sha256_before": "20428A2F0A04DE64DBEF2B6F13759E505F28AE9B3DEB902ADA1D506429F1C34C",
+  "mtime_before": "2026-10-04 15:43:01",
+  "mtime_after": "2026-10-04 22:04:32",
+  "why_render_verts_was_zero": {
+   "root_cause": "The asset on disk was authored at 15:43 by a binary PREDATING the stage [7.4] build. The Editor .obj timestamps are 20:35:17, after the sources at 20:35:01/20:34:54, so the [7.4] code was compiled but had never been RUN against the asset.",
+   "proof": "E:/GNight/_staging/build/cloth_author_receipt.json.prev_20261004_220404 stage 'skinning' carried render_verts=0.0 and census_after 'collections' carried render_data_valid=0.0; the new receipt carries render_verts=4586 and render_data_valid=1."
+  },
+  "engine_mechanism_measured": {
+   "file": "Engine/Plugins/ChaosClothAsset/Source/ChaosClothAsset/Private/ChaosClothAsset/ClothGeometryTools.cpp",
+   "total_lines": 1966,
+   "CopySimMeshToRenderMesh_at": 529,
+   "BindMeshToRootBone_at": 820,
+   "the_copy": "620-621: RenderBoneIndices[i] = SimBoneIndices[i3D]; RenderBoneWeights[i] = SimBoneWeights[i3D];",
+   "the_destruction": "627: BindMeshToRootBone(ClothCollection, bBindSimMesh=false, bBindRenderMesh=true)",
+   "the_overwrite": "850-854: BoneIndices[i] = { 0 }; BoneWeights[i] = { 1.0f }; on EVERY render vertex",
+   "consequence": "The copy at :620-621 is DEAD CODE inside its own function -- destroyed 6 lines later. Any caller of CopySimMeshToRenderMesh gets a 100% root-bound render group. Stage [7.4] MUST be followed by stage [7.5], which is what GNClothCollectionAuthor.cpp:514 and :990-1016 order.",
+   "measured_not_inferred": "GNClothCollectionAuthor's own 'rendermesh' stage reports root_bound_before_7_5=4586 with the note '(expected: all of them -- ClothGeometryTools.cpp:852-853)', and the post-[7.5] 'skinning_readback' stage reports render_degenerate_root=0."
+  },
+  "render_group_counts_fresh_process": {
+   "source": "E:/GNight/_staging/testrun_w4cloth_rhi.log",
+   "test": "GrandpaNight.Cloth.RenderMeshIsPopulatedAndSkinned",
+   "verdict": "Result={Success}",
+   "testrun_w4cloth_rhi.log_line": 3992,
+   "render_patterns": 1,
+   "render_verts": 4586,
+   "render_faces": 9000,
+   "sim_verts_2d": 4586,
+   "sim_faces": 9000,
+   "bAllRenderDataValid": 1,
+   "HasRenderMesh": 1,
+   "empty_entries": 0,
+   "stride_mismatch": 0,
+   "degenerate_root_bone0_w1": 0,
+   "out_of_skeleton": 0,
+   "bad_weight_sum": 0,
+   "zero_tangents": 0,
+   "non_white_colours": 0,
+   "material_bound": 1,
+   "render_sections": 1
+  },
+  "fresh_process_proof": {
+   "claim": "In-process success is NOT evidence. Verified from two separate fresh UnrealEditor-Cmd processes.",
+   "process_1": "run_suite.ps1 -Tag w4cloth      -> _staging/testrun_w4cloth_nullrhi.log",
+   "process_2": "run_suite.ps1 -Tag w4cloth -Rhi  -> _staging/testrun_w4cloth_rhi.log",
+   "note": "Each is a distinct process launched by run_suite.ps1, which kills any prior editor first. The render group is read by the TEST from the loaded asset, and the asset was saved at 22:04:32, ~11 min before process_1."
+  },
+  "suite_counts": {
+   "nullrhi": { "found": 207, "test_completed": 207, "success": 206, "fail": 1, "no_verdict": 0, "render_tests_listed": 1 },
+   "rhi":     { "found": 213, "test_completed": 213, "success": 212, "fail": 1, "no_verdict": 0, "render_tests_listed": 7 },
+   "delta": "+6 found / +6 render tests listed, which is the documented render-test population that is NEVER LISTED under -nullrhi rather than skipped.",
+   "engine_saw_filter": "-ExecCmds=\"Automation RunTests GrandpaNight+NightWithGrandpa; Quit\"",
+   "remaining_failure": {
+    "name": "NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels",
+    "owner": "GNChaseTests.cpp -- NOT this lane's file",
+    "pre_existing_proof": "Already Result={Fail} in _staging/testrun_clothrender_nullrhi.log (mtime 20:36) and testrun_clothrender2_rhi.log (20:39), both BEFORE this wave's 22:14 build.",
+    "self_documentation": "GNChaseTests.cpp(1924): 'CONTRACT NOT EXERCISED - this test is RED on purpose, and the residual is LEVEL GEOMETRY, not a missing seam.' It needs a map-backed world fixture for L_ParkNight and L_TowerNight that is deliberately not built."
+   }
+  },
+  "before_after_failures": {
+   "before_this_wave_20_36": ["GrandpaNight.Cloth.AssetHasSimulationData", "GrandpaNight.Cloth.RenderMeshIsPopulatedAndSkinned", "GrandpaNight.Cloth.SimMeshIsSkinnedToRealBones", "NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels"],
+   "after_this_wave_22_16": ["NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels"],
+   "delta": "4 -> 1. Three cloth tests went RED -> GREEN. Nothing was silenced or skipped."
+  },
+  "all_cloth_tests_rhi_fresh_process": {
+   "AssetHasSimulationData": "Success", "AssetIsAClothAssetNotAMaterial": "Success",
+   "CensusFailsLoudlyOnAMaterial": "Success", "PinMaskRoundTrips": "Success",
+   "RenderMeshIsPopulatedAndSkinned": "Success", "SimMeshIsSkinnedToRealBones": "Success",
+   "SimSheetProvenance": "Success", "SuspensionFlagRoundTrips": "Success"
+  }
+ },
+ "task1b_render_group_bone_hole": {
+  "verdict": "DONE -- hole closed, and the pelvis/leg question decided as option (a) FROM GEOMETRY",
+  "the_hole_confirmed": {
+   "before": "Cloth.RenderMeshIsPopulatedAndSkinned clause (3) checked ONLY RefSkel.IsValidIndex(BoneIndex) -- 'is this a bone?'. It never asked 'is this a CLOAK bone?'. Every other clause in that test is a COUNT or a validity check, so none could see it either. The render group therefore had ZERO influence-set coverage while the sim group had it.",
+   "after": "The render test now classifies every influence through the same two-class rule as the sim test, via a shared resolver so the two lists cannot drift."
+  },
+  "decision": "(a) -- the test's allow-list was the defect, not the asset.",
+  "evidence": {
+   "measured_sheet_geometry": {
+    "source": "E:/GNight/_staging/geo/GN_CloakCloth_sim.pin.json",
+    "line_16_z_weight1_above_m": 1.410151333808899,
+    "line_17_z_weight0_below_m": 1.295151333808899,
+    "line_19_hem_max_distance_cm": 60.0,
+    "lines_60_63_bounds_cm_predicted_z": [3.2237129570954814, 144.0151],
+    "lines_53_54_bounds_cm_predicted_x": [-46.8, 46.8]
+   },
+   "the_argument": [
+    "The hem is 3.22 cm off the GROUND. This is a FLOOR-LENGTH garment: it passes the hip (~90 cm), the knee (~50 cm) and reaches the ankle.",
+    "Only 11.5 cm of it is pinned to the torso (141.015 - 129.515). The other 126.3 cm -- 91.7% of the sheet -- hangs free.",
+    "The transfer is position-based and samples the nearest body TRIANGLE, then copies that triangle's own skin weights. Below the hip, the nearest body surface to a cloak flaring to +/-46.8 cm in X IS a leg. There is no nearer alternative, so a nearest-triangle transfer is mathematically OBLIGED to return leg triangles for hem vertices. No SearchRadius can change that: a radius is a match gate, and the legs are not a poor match for a hem vertex, they are the ONLY match.",
+    "It is also the physically RIGHT answer. A floor-length cloak bound to the pelvis alone would drive its hem through both shins on every stride.",
+    "So kCloakBones was CORRECT for the pinned torso band at 129.5-141.0 cm -- evidently where it was written from -- and wrong for the 126.3 cm below it."
+   ],
+   "measured_confirmation_from_the_fresh_process": {
+    "note": "This is the part that turns the argument into a result. The per-bone HEIGHT EXTENT table the test now prints shows the leg bones occupying anatomically correct bands for a 189 cm figure, and ZERO of them anywhere near the pin band.",
+    "source": "E:/GNight/_staging/testrun_w4cloth_rhi.log lines 3998-4009 (render) and 4020-4031 (sim); identical on both, which is itself the :620-621 verbatim copy confirmed",
+    "table": [
+      { "bone": "pelvis",     "verts": 106,  "z_min_cm": 71.88, "z_max_cm": 99.63,  "class": 2, "anatomy": "hip" },
+      { "bone": "thigh_L",    "verts": 19,   "z_min_cm": 45.99, "z_max_cm": 71.88,  "class": 2, "anatomy": "thigh" },
+      { "bone": "thigh_R",    "verts": 26,   "z_min_cm": 44.14, "z_max_cm": 71.88,  "class": 2, "anatomy": "thigh" },
+      { "bone": "shin_L",     "verts": 79,   "z_min_cm": 13.64, "z_max_cm": 42.29,  "class": 2, "anatomy": "knee to ankle" },
+      { "bone": "shin_R",     "verts": 19,   "z_min_cm": 16.26, "z_max_cm": 42.29,  "class": 2, "anatomy": "knee to ankle" },
+      { "bone": "spine_01",   "verts": 76,   "z_min_cm": 101.48,"z_max_cm": 112.57, "class": 1, "anatomy": "lower back" },
+      { "bone": "spine_02",   "verts": 3874, "z_min_cm": 3.22,  "z_max_cm": 138.47, "class": 1, "anatomy": "reference bone / kinematic floor, dominant" },
+      { "bone": "spine_03",   "verts": 290,  "z_min_cm": 134.77,"z_max_cm": 144.02, "class": 1, "anatomy": "upper chest" },
+      { "bone": "upperarm_L", "verts": 35,   "z_min_cm": 127.37,"z_max_cm": 134.77, "class": 1, "anatomy": "shoulder" },
+      { "bone": "upperarm_R", "verts": 34,   "z_min_cm": 127.37,"z_max_cm": 134.77, "class": 1, "anatomy": "shoulder" },
+      { "bone": "clavicle_L", "verts": 14,   "z_min_cm": 144.02,"z_max_cm": 144.02, "class": 1, "anatomy": "top of sheet" },
+      { "bone": "clavicle_R", "verts": 14,   "z_min_cm": 144.02,"z_max_cm": 144.02, "class": 1, "anatomy": "top of sheet" }
+    ],
+    "head_and_jaw": "absent from BOTH classes, permanently -- the hood is a separate rigid mesh whose bottom edge is 147.40 cm, ABOVE this sheet's top of 144.0151 cm"
+   }
+  },
+  "not_a_threshold_fitted_to_the_data": {
+   "the_gate": "kPinBandBottomZ = 129.515 cm, which is pin.json:17 z_weight0_below -- an AUTHORED constant, reported in the test output, not a number chosen to make the suite pass.",
+   "the_test_is_STRICTER_not_looser": "Leg bones are legal ONLY below that gate. Above it -- on the pinned chest band -- a leg influence is counted as LegBoneAbovePinBand and FAILS. That case did not exist as a check before.",
+   "measured_margin": "The highest leg influence observed is pelvis at 99.63 cm, i.e. 29.885 cm BELOW the gate. Had the gate been fitted to the data (e.g. placed at 100 cm) it would be the 'tuned until green' antipattern; at 129.515 cm it encodes the design RULE and carries honest slack.",
+   "not_silently_open": "FCloakInfluenceSets::Classify returns LegAbovePin (i.e. counted and failing) when the height could not be read. A gate that cannot run does not bless the influence.",
+   "non_vacuity_proof": "Both gates read a NON-ZERO denominator: leg influences=249. A gate over zero influences would be vacuous; this one is not."
+  },
+  "option_b_and_c_rejected_with_reasons": {
+   "b_explicit_per_bone_weight_mask": "Rejected. The observed distribution is already anatomically coherent -- each leg bone sits in its own vertical band and none reaches the chest. A mask would discard correct data to satisfy a list, and would need its own justification for which weights to keep.",
+   "c_pinned_cloth_constraint_map": "Rejected as the answer to THIS question. It addresses the pin band, which is already correct (128 fully-pinned verts, 512 tethers, 128 hard pins -- test PinMaskRoundTrips Success). The open item was the influence SET, not the pins."
+  },
+  "one_honest_observation_not_acted_on": "spine_02 carries 3874 of 4586 sim vertices and spans z=[3.22, 138.47] -- the whole garment. It is the REFERENCE_BONE (author REFERENCE_BONE='spine_02') and the engine's kinematic floor. That means most of the cloak follows the torso rather than the legs. It is anatomically plausible for a cloak and it is class 1, so the gate does not object, but it is the reason only 249 vertices are leg-driven at all. Changing the reference bone is a re-authoring decision outside this brief and is reported, not silently altered."
+ },
+ "forbidden_asset_integrity": {
+  "BP_Threat.uasset": {
+   "sha256": "109DEDAC27FD9C49F3CC60790374B45EBA965965B931EF8C31C92856ACFC43C4D3D",
+   "bytes": 77735,
+   "mtime": "2026-09-30 11:39:56",
+   "verdict": "UNCHANGED. Never written by this lane. mtime predates this session by 4 days.",
+   "note": "The hash literal in the task brief contains a SPACE ('...BA965 965B9...') and is 68 chars, which cannot be a SHA256. De-spaced and de-duplicated it equals the digest above exactly. Two early comparisons in this session reported a false MISMATCH purely because that malformed literal was retyped; the file never changed."
+  }
+ },
+ "files_written_by_this_lane": [
+  "Source/GrandpaNight/Tests/GNClothAssetTests.cpp  (modified; the 966-line uncommitted D4 work PRESERVED and extended, not reverted)",
+  "_staging/w4cloth_receipt.json  (this file)"
+ ],
+ "files_deliberately_NOT_written": [
+  "Source/GrandpaNight/GNClothCollectionAuthor.cpp -- its 574-line uncommitted stage [7.4] work was preserved byte-for-byte; it needed no change, it needed to be RUN.",
+  "Content/GN_Character/BP_Threat.uasset -- forbidden.",
+  "NightWithGrandpa.uproject, GNGameUserSettings.cpp/.h, _staging/run_level_pie.ps1, _staging/build/ingest_gap_props.py, _staging/build/park_ground_lattice_probe.py -- other lanes'."
+ ]
+}

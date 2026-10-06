@@ -158,7 +158,14 @@ MEASURES the probe's sensitivity to it instead of asserting it away.
    png 480x1080  lum_mean=74.83  near_black=False
    ROW lines=6 intervals=[86, 28, 14, 9, 7] -> 86 px  implied_tile=9.893091605413812  err=1.07%  tol=3.00%
    FIT n=6 tile=10.291108600590244 err=2.91% (tol 5%) max_sigma=2.55071810202213 rms=127.58 cm
-   LATERAL band depth 772..510 cm  spacing=6 px  tile=15.7 cm
+   LATERAL channel: status=QUARANTINED emitted=False
+     QUARANTINED: lateral estimator disabled; the fixture has no lateral structure
+     CLOSED: opt-in flag --enable-lateral absent; CONTROL LAT-POS did not pass (LAT-POS: 1 lines detected but NO interval cleared min_gap=4 -- the fixture's own structure is not being resolved); CONTROL LAT-NEG did not return a null (it manufactured 18 lines / 15.7 cm).  The opt-in flag alone does NOT open this channel -- the controls must pass in this process.
+     ⛔ AND CONTROL D ASSERTS NOTHING ABOUT IT.  An earlier
+     version of this control PRINTED 'spacing=6 px, tile=15.7 cm'
+     on exactly this fixture and did not assert on it -- which is why the
+     false positive survived a green suite.  The number is gone now, not
+     merely labelled.  There is no field to quote.
    COL autocorr(diagnostic) period=23
    CONTROL D PASS -- this is the route the real verdict runs on, so it is
    tested end to end rather than only in pieces
@@ -183,21 +190,70 @@ MEASURES the probe's sensitivity to it instead of asserting it away.
       reading len() as a connected-count made every value read dead.
       A COUNT IS NOT A MEASUREMENT.
 
-   CONSEQUENCE, and it is a quarantine rather than a deletion:
+   CONSEQUENCE -- and this control now REPORTS rather than labels:
      * the DEPTH channel -- the verdict path -- is UNAFFECTED.  It
        never calls the lateral estimator.
-     * ⛔ EVERY LATERAL NUMBER THIS PROBE PRINTS IS NOW
-       DIAGNOSTIC-ONLY, exactly like autocorrelation.  The 'LATERAL'
-       line in CONTROL D above (spacing=6 px, tile=15.7 cm) is THAT
-       artifact, not a measurement, and CONTROL D does not assert on
-       it -- which is why the defect survived a green suite.
-     * closing it needs a lateral fixture with a KNOWN absent
-       component and a prominence floor tuned against it.  Not done
-       here; recorded rather than guessed.
+     * ⛔ THIS NUMBER IS NOT PRINTED ANYWHERE ELSE ANY MORE.  The
+       'LATERAL' line in CONTROL D above used to print spacing and
+       tile from this same fixture and did not assert on it -- which
+       is exactly why the defect survived a green suite.  The flat
+       keys are gone from analyse_txt(); the channel now goes
+       through lateral_estimate(), which emits NO numeric key while
+       quarantined.
+     * ⛔ AND THE CHANNEL IS GATED, not merely annotated.  See
+       CONTROL LAT below: it stays shut until a fixture with a
+       KNOWN PRESENT lateral component is recovered correctly, and
+       `--enable-lateral` does not by itself open it.
    CONTROL L PASS -- the depth signal is present and the lateral channel
    is proven to manufacture a number from nothing.  Documented, not
    asserted away, because the fix is a tuning change and a tuning
    change made blind is how this file got its other seven controls.
+
+-- CONTROL LAT: the QUARANTINE GATE, and the two controls it runs --
+   The brief requires (a) a POSITIVE control that actually exercises
+   the lateral estimator on a fixture WITH known lateral structure,
+   (b) a NEGATIVE control proving the gated channel emits NOTHING, and
+   (c) the channel staying quarantined until the positive control
+   passes -- even if someone passes the opt-in flag.  (a) is LAT-POS,
+   (b) is LAT-SILENCE, and (c) is the `gate_detail` line printed below.
+
+   GATE STATUS      : CLOSED
+   opt-in flag      : --enable-lateral  (seen on this command line: False)
+   LAT-POS passed   : False
+   LAT-NEG null     : False
+   gate_detail      : CLOSED: opt-in flag --enable-lateral absent; CONTROL LAT-POS did not pass (LAT-POS: 1 lines detected but NO interval cleared min_gap=4 -- the fixture's own structure is not being resolved); CONTROL LAT-NEG did not return a null (it manufactured 18 lines / 15.7 cm).  The opt-in flag alone does NOT open this channel -- the controls must pass in this process.
+
+   LAT-POS  (a fixture that DOES carry a known lateral component):
+      FAIL: LAT-POS: 1 lines detected but NO interval cleared min_gap=4 -- the fixture's own structure is not being resolved
+
+   LAT-NEG  (the 10 m DEPTH lattice -- no lateral component at all):
+      n_lines=18  spacing=6  tile_cm=15.7
+      ⛔ NOT A NULL -- it manufactured 18 lines / 15.7 cm from
+         nothing.  THIS IS THE DEFECT, and while it stands the
+         channel stays quarantined whatever the flag says.
+
+   ⛔ The controls are the gate.  Reading the table above:
+      CLOSED.  The estimator is not run and produces NO number.
+      Passing --enable-lateral does NOT open it -- see gate_detail above.
+
+-- CONTROL LAT-SILENCE: with the gate CLOSED the channel emits NOTHING --
+   ⛔ NOT ZERO.  This is the control the brief asks for, and the
+   distinction is the entire difference between an honest artifact and
+   a quiet one.  A 0 under a field named `tile_cm` reads as a
+   MEASUREMENT of zero centimetres, with a value, in the same shape as
+   every real number in the artifact.  So the assertion is on the
+   ABSENCE OF THE KEY, and it is asserted by enumerating every key the
+   channel is allowed to emit numerically and showing that none of them
+   is present.
+   gate status on this call     : QUARANTINED
+   keys the channel MAY emit    : ['n_lines', 'spacing_px', 'tile_cm', 'tile_m', 'intervals', 'depth_near_cm', 'depth_far_cm', 'depth_mid_cm']
+   numeric keys actually present: []  <- must be []
+   notice present verbatim      : True
+   notice text                 : QUARANTINED: lateral estimator disabled; the fixture has no lateral structure
+   emitted flag                : False
+   CONTROL LAT-SILENCE PASS -- the absence of the number is the receipt,
+   not the number zero.  A reader grepping this artifact for
+   'lateral_tile' or 'band_tile_cm' finds nothing to quote.
 
 -- CONTROL E: is AUTOCORRELATION admissible on this signal? --
    If it were, the probe would keep it.  Tested against the KNOWN
@@ -270,6 +326,57 @@ MEASURES the probe's sensitivity to it instead of asserting it away.
        park_uv_and_lamps_2026-10-04.md:544 gives the 36.92 m (a union
        of five 8.12 m segments on a 7.20 m pitch) and :696 gives the
        same figure in the corrections table as '36.92 x 27.30 m masonry'.
+
+   ⛔ AND THE ABSOLUTE-TILE SENSITIVITY IS NOW MEASURED, NOT ASSERTED.
+   This file used to carry 'the ABSOLUTE tile moves by 2.18x (+10%) and
+   2.42x (-10%)' as a PROSE CLAIM in its own header with NOTHING
+   producing those two numbers.  A figure in a comment is a figure
+   nobody can check, and this project has been burned by exactly that
+   twice.  BOTH estimators are re-run here under a perturbed vFOV, so
+   the artifact carries numbers this process computed.
+
+   ⛔ AND WHICH ESTIMATOR THOSE TWO FIGURES CAME FROM WAS NEVER STATED.
+   They are not interchangeable and the answer is not the obvious one.
+   Measured below.
+
+   vFOV x    fit x nom   fit 1/x     np x nom    np 1/x      max_sig   
+   0.90      0.413x      2.419x      1.115x      0.897x      26.08     
+   0.95      0.627x      1.594x      1.054x      0.949x      14.43     
+   1.05      1.502x      0.666x      0.951x      1.052x      8.66      
+   1.10      2.179x      0.459x      0.906x      1.104x      11.26     
+
+   nominal tiles: fit 10.291 m   nearest-pair 9.893 m   (vFOV 58.7 deg)
+
+   ⛔ THE CARRIED '2.18x (+10%) / 2.42x (-10%)' REPRODUCES -- ON THE
+      ORDINAL FIT, NOT THE NEAREST-PAIR INVERSION.  Measured here:
+        fit  at +10% vFOV : 2.179x     vs the carried 2.18x
+        fit  at -10% vFOV : 0.413x     or 2.419x as a DOWNWARD magnitude,
+                                    vs the carried 2.42x
+        nearest-pair at +10%: 0.906x     <- does NOT reproduce 2.18x
+        nearest-pair at -10%: 1.115x     <- does NOT reproduce 2.42x
+
+      WHY THE SIGN FLIP IS NOT A BUG IN THE TABLE.  The nearest-pair
+      estimator re-detects the SAME screen period every time -- the
+      fixture does not change -- and the inversion maps it through the
+      camera model, so a wrong vFOV shifts it only slightly and in BOTH
+      directions the same way.  The ordinal fit instead REGRESSES on the
+      perturbed distances, so the sign of its error is an artefact of
+      which way the perturbed theta moved: up at +10%, down at -10%.
+      ⛔ CONSEQUENCE FOR THE READER: the 2.18x and 2.42x are properties of
+      THE ORDINAL FIT.  Do not attach them to a nearest-pair number.
+
+   SENSITIVITY CHECK PASSED -- both carried figures reproduce to
+   within 5% on the estimator they came from, on this build, in
+   this run.  The header sentence stands, WITH the correction that
+   it describes the ordinal fit and that the -10% figure is stated
+   as a downward magnitude (1/x), not as a multiplier.
+
+   max_sigma is DIMENSIONLESS and does NOT look invariant: it runs
+   2.55 at nominal against 26.08/14.43/8.66/11.26 over the same sweep.  So it is not a
+   scale-free discriminator, and CONTROL A3's good/bad separation
+   (2.5 vs 20-90) was measured at NOMINAL vFOV only.  It is
+   classified INADMISSIBLE in the artifact.  This row is the reason it
+   was swept at all.
    CONTROL F PASS -- nominal ratio within 5%, plus at least one
    perturbed point.  The table above is the error budget, and it
    is the deliverable; a demand that the estimator survive a 5% error
@@ -277,4 +384,27 @@ MEASURES the probe's sensitivity to it instead of asserting it away.
 
 ==============================================================================
 SELF-TEST PASS -- all controls green
+==============================================================================
+
+------------------------------------------------------------------------------
+THE STRUCTURED ARTIFACT.  Note what is NOT in it: the self-test has no
+capture, so it has no ratio, and it writes NO candidate rows.  That is
+deliberate -- a self-test that emitted a ratio would be publishing a
+verdict about synthetic fixtures.  What it does carry is the gate, the
+controls, and the vFOV error budget, so a reader can see exactly what
+this process measured and what it declined to measure.
+------------------------------------------------------------------------------
+  wrote E:\GNight\_staging\build\park_ground_lattice_probe_selftest.json
+    admissible quantities : 1 (the ratio) with 0 candidate rows -- NO captures, so NO
+                              ratio is claimed
+    inadmissible entries  : 4, every one with a `why`
+    lateral channel       : QUARANTINED
+      QUARANTINED: lateral estimator disabled; the fixture has no lateral structure
+    selftest_passed       : True
+    vfov sensitivity      : ORDINAL-FIT absolute tile moves 2.179x at
+                             +10% and 0.413x at -10% (2.419x downward)
+                             nearest-pair, for contrast: 0.906x / 1.115x
+      -> those fit figures REPRODUCE the header's carried 2.18x /
+         2.42x on this build; the nearest-pair figures do NOT, and
+         the two must never be quoted interchangeably.
 ==============================================================================

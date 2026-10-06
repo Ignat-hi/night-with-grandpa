@@ -1,0 +1,27 @@
+{
+ "saved": true,
+ "umap_before": 147520,
+ "umap_after": 147622,
+ "new_loc": [
+  624.0,
+  1197.0,
+  348.0
+ ],
+ "wander_radius": 500.0,
+ "attack_distance": 150.0,
+ "planar_separation": 800.6,
+ "box": [
+  [
+   124.0,
+   1124.0
+  ],
+  [
+   697.0,
+   1697.0
+  ]
+ ],
+ "nearest_box_to_pawn": 321.8,
+ "margin": 171.8,
+ "p_contact_zero": true,
+ "bp_unchanged": true
+}

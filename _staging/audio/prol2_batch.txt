@@ -1,0 +1,28 @@
+Pro-L 2: track=0 fx=0
+
+=== preset search ===
+  SetPresetByIndex 0 -> Program 1
+  SetPresetByIndex 1 -> Program 2
+  SetPresetByIndex 2 -> Program 3
+  SetPresetByIndex 3 -> Program 4
+  SetPresetByIndex 4 -> Program 5
+  navigating presets from "Program 128"
+NO gentle preset reachable by script (no .ffp on disk; factory presets
+live in the plugin binary). The 4 explicit owner settings are applied
+instead, which is the actual deliverable.
+
+=== calibration ===
+  param 9 SOLVED at norm=0.5000 -> "8x"
+  param 18 NOT SOLVED. tried: 0.0000->-30.00 dBTP  0.1250->-26.25 dBTP  0.2000->-24.00 dBTP  0.2500->-22.50 dBTP  0.3333->-20.00 dBTP  0.5000->-15.00 dBTP  0.6000->-12.00 dBTP  0.6667->-9.99 dBTP  0.7500->-7.50 dBTP  0.8000->-6.00 dBTP  0.8750->-3.75 dBTP  0.9000->-3.00 dBTP  0.9500->-1.50 dBTP  1.0000->0.00 dBTP
+
+=== FINAL CHAIN STATE (read back from the plugin) ===
+  Gain                   = 0.00 dB
+  Style                  = Modern
+  Oversampling           = 8x
+  True Peak Limiting     = On
+  Dithering              = 24 Bits
+  Noise Shaping          = Optimized
+  Filter DC Offset       = On
+  Output Level           = 0.00 dBTP
+  Lock Output            = Locked
+  True Peak Metering     = Show True Peaks

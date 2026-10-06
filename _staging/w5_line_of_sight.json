@@ -1,0 +1,11 @@
+{
+ "map": "L_HomeDawn",
+ "world": "L_HomeDawn",
+ "apis": [
+  {
+   "api": "no API passed both controls",
+   "usable": false
+  }
+ ],
+ "candidates": []
+}

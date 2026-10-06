@@ -1,0 +1,99 @@
+=== L_ParkNight / CS_01_Gate ===
+  window 24s (measured cutscene 9s + 14s)   night 200s
+  log : E:\GNight\_staging\camcut_L_ParkNight_015937.log
+
+=== log lines: 3500 ===
+  Cmd: ENTRIES : 1
+    Cmd: gn.night.autoplay
+
+=== MAP (three independent ways) ===
+  MAP_ASSERT : 9
+    [2026.10.04-21.00.00:821][  2]LogPython: [GNCAM] map_assert.editor_world           = 'L_ParkNight'
+    [2026.10.04-21.00.00:821][  2]LogPython: [GNCAM] map_assert.pie_world              = None
+    [2026.10.04-21.00.00:821][  2]LogPython: [GNCAM] map_assert.world_get_map_name     = None
+    [2026.10.04-21.00.00:821][  2]LogPython: [GNCAM] map_assert ALL THREE AGREE = False
+    [2026.10.04-21.00.01:972][  3]LogPython: [GNCAM] map_assert.editor_world           = None
+    [2026.10.04-21.00.01:972][  3]LogPython: [GNCAM] map_assert.pie_world              = 'L_ParkNight'
+9
+
+=== PAWN (the dawn gate) ===
+  PAWN_START : NONE
+0
+  MAP_CONFIRM : 5
+    [2026.10.04-21.00.00:916][  2]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight
+    [2026.10.04-21.00.01:049][  2]LogPlayLevel: PIE: Created PIE world by copying editor world from /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight to /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight (0.132314s)
+    [2026.10.04-21.00.01:436][  2]LogWorld: Bringing World /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight up for play (max tick rate 3) at 2026.10.05-02.00.01
+    autoplay world=L_ParkNight map=UEDPIE_0_L_ParkNight menu_open=1 paused=1 -> menu_open=0 paused=0 attempt=2
+    [2026.10.04-21.00.01:987][  3]LogWorld: BeginTearingDown for /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight
+5
+
+=== CUTSCENE ===
+  CS : 3
+    cutscene endpoint BEGIN level=L_ParkNight cue=CS_01_Gate mirror=1 auto=1 receiver=GNCutsceneReceiver
+    cutscene endpoint SPAWNED endpoint='GNCutsceneEndpoint_0' level=L_ParkNight
+    cutscene endpoint PLAN cutscene='None' path='/Game/GrandpaNight/Cutscenes/CS_01_Gate' event_keys=7 engine_bound=0 driver=cxx-mirror mirror=1
+3
+
+=== CAMCUT FIELDS ===
+  API : 7
+    [2026.10.04-21.00.00:819][  2]LogPython: [GNCAM] api.AutomationLibrary                            = True
+    [2026.10.04-21.00.00:819][  2]LogPython: [GNCAM] api.CineCameraActor                              = True
+    [2026.10.04-21.00.00:819][  2]LogPython: [GNCAM] api.EditorLevelLibrary.get_pie_worlds            = True
+    [2026.10.04-21.00.00:819][  2]LogPython: [GNCAM] api.PlayerController.get_view_target             = True
+    [2026.10.04-21.00.00:819][  2]LogPython: [GNCAM] api.UnrealEditorSubsystem.get_game_world         = True
+    [2026.10.04-21.00.00:819][  2]LogPython: [GNCAM] api.take_high_res_screenshot                     = True
+7
+  PAWN : NONE
+0
+
+=== THE SAMPLES (one line per field reading, paired with a PNG) ===
+  sample lines : 0
+
+  CUT_SUMMARY : 1
+    [2026.10.04-21.00.01:974][  3]LogPython: [GNCAM] CUT {"frames_total": 0, "frames_with_cine_view_target": 0, "frames_with_pawn_view_target": 0, "distinct_view_targets": [], "cine_actor_names_in_world": [], "first_cine_t": null, "last_cine_t": null, "cine_span_s": 0.0, "cine_cam_transforms": [], "screenshots_requested": 0}
+1
+  VERDICT : 1
+    [2026.10.04-21.00.01:974][  3]LogPython: [GNCAM] VERDICT {"CAMERA_CUT_TOOK_VIEW_TARGET": false, "samples": 0, "cine_frames": 0, "pawn_frames": 0, "distinct_view_targets": [], "screenshots_requested": 0, "errors": 4, "map_all_three_agree": false}
+1
+  STATE : 1
+    [2026.10.04-21.00.01:975][  3]LogPython: [GNCAM] STATE {"t0": 1791147601.7153144, "last_sample": 0.0, "stage": "done", "autoplay_at": 0.2562556266784668, "last_pawn_sample": 0.0}
+1
+
+=== PRODUCT BUCKETS (the night itself) ===
+  AUTOPLAY : 3
+    autoplay armed on the core ticker
+    autoplay OK: front end dismissed, world unpaused. The lines below are the engine playing the night.
+    autoplay armed on the core ticker
+3
+  THREAT : 2
+    threat state -> Wander
+    threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'
+2
+  CHASE : NONE
+0
+  NIGHT : NONE
+0
+  WARNINGS : 3
+    threat nav projection FAILED (attempt 1/60) threat='BP_Threat_C_0' requested=(-2500,1500,116) rungs=(200,600,1500)cm reason=no-polygon-within-max-ladder-extent - the NavMeshBoundsVolume does not cover this point, or the navmesh was never built there - the Recast bake may still be running, so this will be retried; a level that fails every attempt has a NavMeshBoundsVolume that does not cover the spawn, which no retry can fix.
+    threat nav projection: retrying every 8.0s for up to 60 attempts. Until one lands he is off-mesh and will not move, because MoveToLocation fails from an off-navmesh start and GNThreat discards EPathFollowingRequestResult (cpp:792,803,815,833).
+    cutscene input released controller=none
+3
+  errors/ensures : 1
+    [GNCAM] Traceback (most recent call last):
+
+=== PNGs ON DISK ===
+  L_ParkNight PNGs : 0
+
+=== VERDICT FROM result.json ===
+{
+  "CAMERA_CUT_TOOK_VIEW_TARGET": false,
+  "samples": 0,
+  "cine_frames": 0,
+  "pawn_frames": 0,
+  "distinct_view_targets": [],
+  "screenshots_requested": 0,
+  "errors": 4,
+  "map_all_three_agree": false
+}
+
+  log: E:\GNight\_staging\camcut_L_ParkNight_015937.log

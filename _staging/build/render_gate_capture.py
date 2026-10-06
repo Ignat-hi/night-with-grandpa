@@ -663,7 +663,23 @@ def spawn_light(x, y, z, intensity):
         fail("spawned directional light has no component")
         return None
     comp.set_editor_property("intensity", intensity)
-    comp.set_editor_property("light_color", unreal.LinearColor(1.0, 1.0, 1.0, 1.0))
+    # 5.8 API CHANGE, measured 2026-10-01, and it is why this whole harness was
+    # dead. It died before producing a single image with:
+    #
+    #   UNCAUGHT TypeError: DirectionalLightComponent: Failed to convert type
+    #   'LinearColor' to property 'LightColor' (StructProperty) for attribute
+    #   'light_color'
+    #
+    # Probed rather than guessed: unreal.LightColor does NOT exist in 5.8.3 Python,
+    # unreal.Color DOES (members a,b,g,r - an FColor, i.e. 0-255 floats), and
+    # unreal.LinearColor exists but is the wrong struct for this property.
+    #
+    # This matters beyond the one line: this file is the ONLY capture harness in the
+    # project that takes an unlit albedo read and spawns its own light, which makes
+    # it the instrument able to settle whether the Home/Tower "default checkerboard"
+    # is a harness artifact or a real material. It has been unusable this whole time
+    # for a one-line type error.
+    comp.set_editor_property("light_color", unreal.Color(255.0, 255.0, 255.0, 255.0))
     try:
         comp.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
     except Exception:                                     # noqa: BLE001

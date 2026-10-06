@@ -1,0 +1,5 @@
+[31;1mInvalidOperation: [0mE:\GNight\_staging\run_camcut_pie.ps1:105[0m
+[31;1m[0m[36;1mLine |[0m
+[31;1m[0m[36;1m[36;1m 105 | [0m . m.IO.File]::WriteAllBytes($restore, [36;1m[System.IO.Text.Encoding][0m::Unicod .[0m
+[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m                                       ~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1m?? ??????? ????? ??? [System.IO.Text.Encoding].[0m

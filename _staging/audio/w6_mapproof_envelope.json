@@ -1,0 +1,612 @@
+[
+ {
+  "asset": "Bucket_Drop",
+  "best": "Bucket_Drop",
+  "best_corr": 1.0,
+  "runner_up": "Stinger_Jumpscare",
+  "runner_up_corr": 0.93693,
+  "margin": 0.06307,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Chain_Rattle",
+  "best": "Chain_Rattle",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_StandingWater_03",
+  "runner_up_corr": 0.60444,
+  "margin": 0.39556,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Distant_Thunder",
+  "best": "Distant_Thunder",
+  "best_corr": 1.0,
+  "runner_up": "Metal_Creak_02",
+  "runner_up_corr": 0.88089,
+  "margin": 0.11911,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Distant_Thunder_Close",
+  "best": "Distant_Thunder_Close",
+  "best_corr": 1.0,
+  "runner_up": "Metal_Creak_02",
+  "runner_up_corr": 0.85278,
+  "margin": 0.14722,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Door_Swing",
+  "best": "Door_Swing",
+  "best_corr": 1.0,
+  "runner_up": "Endo_Step_Metal_01",
+  "runner_up_corr": 0.81348,
+  "margin": 0.18652,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Endo_Jaw_Clack",
+  "best": "Endo_Jaw_Clack",
+  "best_corr": 1.0,
+  "runner_up": "Endo_Step_Metal_04",
+  "runner_up_corr": 0.98481,
+  "margin": 0.01519,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Endo_Jaw_Open",
+  "best": "Endo_Jaw_Open",
+  "best_corr": 1.0,
+  "runner_up": "CS_MIDPOINT_Discovery",
+  "runner_up_corr": 0.64615,
+  "margin": 0.35385,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Endo_Metal_Impact",
+  "best": "Endo_Metal_Impact",
+  "best_corr": 1.0,
+  "runner_up": "Endo_Step_Metal_01",
+  "runner_up_corr": 0.96366,
+  "margin": 0.03634,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Endo_Servo_Whine",
+  "best": "Endo_Servo_Whine",
+  "best_corr": 1.0,
+  "runner_up": "MUS_Chase_2",
+  "runner_up_corr": 0.53508,
+  "margin": 0.46492,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Endo_Step_Metal_01",
+  "best": "Endo_Step_Metal_01",
+  "best_corr": 1.0,
+  "runner_up": "Endo_Step_Metal_03",
+  "runner_up_corr": 0.98558,
+  "margin": 0.01442,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Endo_Step_Metal_02",
+  "best": "Endo_Step_Metal_02",
+  "best_corr": 1.0,
+  "runner_up": "Endo_Jaw_Clack",
+  "runner_up_corr": 0.97528,
+  "margin": 0.02472,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Endo_Step_Metal_03",
+  "best": "Endo_Step_Metal_03",
+  "best_corr": 1.0,
+  "runner_up": "Endo_Step_Metal_01",
+  "runner_up_corr": 0.98558,
+  "margin": 0.01442,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Endo_Step_Metal_04",
+  "best": "Endo_Step_Metal_04",
+  "best_corr": 1.0,
+  "runner_up": "Endo_Jaw_Clack",
+  "runner_up_corr": 0.98481,
+  "margin": 0.01519,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Factory_RoomTone",
+  "best": "Factory_RoomTone",
+  "best_corr": 1.0,
+  "runner_up": "Metal_Creak_01",
+  "runner_up_corr": 0.75016,
+  "margin": 0.24984,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_Gravel_01",
+  "best": "Footstep_Gravel_01",
+  "best_corr": 1.0,
+  "runner_up": "Glass_Break",
+  "runner_up_corr": 0.80041,
+  "margin": 0.19959,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_Gravel_02",
+  "best": "Footstep_Gravel_02",
+  "best_corr": 1.0,
+  "runner_up": "Endo_Step_Metal_01",
+  "runner_up_corr": 0.92634,
+  "margin": 0.07366,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_Gravel_03",
+  "best": "Footstep_Gravel_03",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_Gravel_04",
+  "runner_up_corr": 0.80962,
+  "margin": 0.19038,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_Gravel_04",
+  "best": "Footstep_Gravel_04",
+  "best_corr": 1.0,
+  "runner_up": "Flashlight_Click",
+  "runner_up_corr": 0.82766,
+  "margin": 0.17234,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_Gravel_05",
+  "best": "Footstep_Gravel_05",
+  "best_corr": 0.99998,
+  "runner_up": "Endo_Step_Metal_04",
+  "runner_up_corr": 0.87442,
+  "margin": 0.12556,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_Gravel_06",
+  "best": "Footstep_Gravel_06",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_MetalGrate_03",
+  "runner_up_corr": 0.76564,
+  "margin": 0.23436,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_MetalGrate_01",
+  "best": "Footstep_MetalGrate_01",
+  "best_corr": 1.0,
+  "runner_up": "Door_Hold_Loop",
+  "runner_up_corr": 0.95768,
+  "margin": 0.04232,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_MetalGrate_02",
+  "best": "Footstep_MetalGrate_02",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_MetalGrate_06",
+  "runner_up_corr": 0.99088,
+  "margin": 0.00912,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_MetalGrate_03",
+  "best": "Footstep_MetalGrate_03",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_MetalGrate_05",
+  "runner_up_corr": 0.99146,
+  "margin": 0.00854,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_MetalGrate_04",
+  "best": "Footstep_MetalGrate_04",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_MetalGrate_06",
+  "runner_up_corr": 0.99098,
+  "margin": 0.00902,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_MetalGrate_05",
+  "best": "Footstep_MetalGrate_05",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_MetalGrate_03",
+  "runner_up_corr": 0.99146,
+  "margin": 0.00854,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_MetalGrate_06",
+  "best": "Footstep_MetalGrate_06",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_MetalGrate_04",
+  "runner_up_corr": 0.99098,
+  "margin": 0.00902,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_WetConcrete_01",
+  "best": "Footstep_WetConcrete_01",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_WetConcrete_06",
+  "runner_up_corr": 0.99062,
+  "margin": 0.00938,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_WetConcrete_02",
+  "best": "Footstep_WetConcrete_02",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_WetConcrete_03",
+  "runner_up_corr": 0.99764,
+  "margin": 0.00236,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_WetConcrete_03",
+  "best": "Footstep_WetConcrete_03",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_WetConcrete_02",
+  "runner_up_corr": 0.99764,
+  "margin": 0.00236,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_WetConcrete_04",
+  "best": "Footstep_WetConcrete_04",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_WetConcrete_05",
+  "runner_up_corr": 0.9948,
+  "margin": 0.0052,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_WetConcrete_05",
+  "best": "Footstep_WetConcrete_05",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_WetConcrete_04",
+  "runner_up_corr": 0.9948,
+  "margin": 0.0052,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Footstep_WetConcrete_06",
+  "best": "Footstep_WetConcrete_06",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_WetConcrete_04",
+  "runner_up_corr": 0.99445,
+  "margin": 0.00555,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Glass_Break",
+  "best": "Glass_Break",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_Gravel_05",
+  "runner_up_corr": 0.83534,
+  "margin": 0.16466,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Ladder_Rung",
+  "best": "Ladder_Rung",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_MetalGrate_04",
+  "runner_up_corr": 0.98442,
+  "margin": 0.01558,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Metal_Creak_01",
+  "best": "Metal_Creak_01",
+  "best_corr": 1.0,
+  "runner_up": "Metal_Creak_02",
+  "runner_up_corr": 0.92143,
+  "margin": 0.07857,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Metal_Creak_02",
+  "best": "Metal_Creak_02",
+  "best_corr": 1.0,
+  "runner_up": "Metal_Creak_03",
+  "runner_up_corr": 0.93942,
+  "margin": 0.06058,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Metal_Creak_03",
+  "best": "Metal_Creak_03",
+  "best_corr": 1.0,
+  "runner_up": "Metal_Creak_02",
+  "runner_up_corr": 0.93942,
+  "margin": 0.06058,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Paper_Rustle",
+  "best": "Paper_Rustle",
+  "best_corr": 1.0,
+  "runner_up": "ignat_08_ru",
+  "runner_up_corr": 0.61835,
+  "margin": 0.38165,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Park_Ambience",
+  "best": "Park_Ambience",
+  "best_corr": 1.0,
+  "runner_up": "ignat_05_ru",
+  "runner_up_corr": 0.28517,
+  "margin": 0.71483,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Rain_Bed_Heavy",
+  "best": "Rain_Bed_Heavy",
+  "best_corr": 1.0,
+  "runner_up": "Endo_Servo_Whine",
+  "runner_up_corr": 0.24621,
+  "margin": 0.75379,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Rain_Bed_Medium",
+  "best": "Rain_Bed_Medium",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_Gravel_02",
+  "runner_up_corr": 0.361,
+  "margin": 0.639,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Ratchet_Clank",
+  "best": "Ratchet_Clank",
+  "best_corr": 1.0,
+  "runner_up": "Door_Hold_Loop",
+  "runner_up_corr": 0.8278,
+  "margin": 0.1722,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Stinger_Approach",
+  "best": "Stinger_Approach",
+  "best_corr": 1.0,
+  "runner_up": "Flat_Bed",
+  "runner_up_corr": 0.8618,
+  "margin": 0.1382,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Stinger_Death",
+  "best": "Stinger_Death",
+  "best_corr": 1.0,
+  "runner_up": "CS_FINALE_Escape_Dawn",
+  "runner_up_corr": 0.88246,
+  "margin": 0.11754,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Stinger_Jumpscare",
+  "best": "Stinger_Jumpscare",
+  "best_corr": 1.0,
+  "runner_up": "Ladder_Rung",
+  "runner_up_corr": 0.96116,
+  "margin": 0.03884,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Stinger_Whisper",
+  "best": "Stinger_Whisper",
+  "best_corr": 1.0,
+  "runner_up": "grandpa_01_ru",
+  "runner_up_corr": 0.63405,
+  "margin": 0.36595,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Valve_Hiss",
+  "best": "Valve_Hiss",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_StandingWater_02",
+  "runner_up_corr": 0.90103,
+  "margin": 0.09897,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Wind_Bed_Gusty",
+  "best": "Wind_Bed_Gusty",
+  "best_corr": 1.0,
+  "runner_up": "Footstep_Gravel_03",
+  "runner_up_corr": 0.25006,
+  "margin": 0.74994,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "Wind_Bed_Low",
+  "best": "Wind_Bed_Low",
+  "best_corr": 1.0,
+  "runner_up": "grandpa_02_en",
+  "runner_up_corr": 0.35924,
+  "margin": 0.64076,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "CS_FINALE_Escape_Dawn",
+  "best": "CS_FINALE_Escape_Dawn",
+  "best_corr": 0.99814,
+  "runner_up": "Carousel_HorseCreak",
+  "runner_up_corr": 0.88328,
+  "margin": 0.11486,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "CS_INTRO_Arrival",
+  "best": "CS_INTRO_Arrival",
+  "best_corr": 0.99998,
+  "runner_up": "Endo_Jaw_Clack",
+  "runner_up_corr": 0.7317,
+  "margin": 0.26828,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "CS_MIDPOINT_Discovery",
+  "best": "CS_MIDPOINT_Discovery",
+  "best_corr": 0.99999,
+  "runner_up": "Carousel_OrganStrain",
+  "runner_up_corr": 0.67002,
+  "margin": 0.32998,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "MUS_Ambient_Factory",
+  "best": "MUS_Ambient_Factory",
+  "best_corr": 0.99999,
+  "runner_up": "Valve_Hiss",
+  "runner_up_corr": 0.89269,
+  "margin": 0.1073,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "MUS_Ambient_Park",
+  "best": "MUS_Ambient_Park",
+  "best_corr": 0.99998,
+  "runner_up": "Endo_Step_Metal_01",
+  "runner_up_corr": 0.93333,
+  "margin": 0.06665,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "MUS_Chase_1",
+  "best": "MUS_Chase_1",
+  "best_corr": 0.99989,
+  "runner_up": "grandpa_02_ru",
+  "runner_up_corr": 0.64091,
+  "margin": 0.35898,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "MUS_Chase_2",
+  "best": "MUS_Chase_2",
+  "best_corr": 0.99897,
+  "runner_up": "grandpa_01_en",
+  "runner_up_corr": 0.63335,
+  "margin": 0.36562,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "MUS_Menu_Title",
+  "best": "MUS_Menu_Title",
+  "best_corr": 0.99999,
+  "runner_up": "grandpa_01_ru",
+  "runner_up_corr": 0.38592,
+  "margin": 0.61408,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "STG_Death",
+  "best": "STG_Death",
+  "best_corr": 0.99985,
+  "runner_up": "grandma_04_en",
+  "runner_up_corr": 0.33078,
+  "margin": 0.66906,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "STG_Jumpscare",
+  "best": "STG_Jumpscare",
+  "best_corr": 1.0,
+  "runner_up": "Metal_Creak_01",
+  "runner_up_corr": 0.69766,
+  "margin": 0.30234,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "STG_Lose",
+  "best": "STG_Lose",
+  "best_corr": 0.99985,
+  "runner_up": "STG_Win_Dawn",
+  "runner_up_corr": 0.44053,
+  "margin": 0.55931,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ },
+ {
+  "asset": "STG_Win_Dawn",
+  "best": "STG_Win_Dawn",
+  "best_corr": 0.99997,
+  "runner_up": "STG_Lose",
+  "runner_up_corr": 0.44044,
+  "margin": 0.55953,
+  "rank_of_samed_name": 1,
+  "verdict": "OK"
+ }
+]

@@ -1,0 +1,32 @@
+
+==============================================================================
+== SCOUT L_HomeDawn : 15 candidate poses
+==============================================================================
+  launch -ExecCmds=-ExecCmds="py E:\GNight\_staging\build\w5_load_level.py"
+  MCP serving
+  loader says LOADED L_HomeDawn : True 
+  assert ch1  get_current_level contains 'L_HomeDawn' : True
+               raw: {"returnValue":"/Game/GrandpaNight/Maps/L_HomeDawn"}
+  assert ch2  engine log RESOLVED the level asset        : True
+               mentions: 13, of which refusals: 0
+               last good line: [2026.10.04-23.49.56:224][  0]LogPython: [W5LOAD] LOADED L_HomeDawn (settled)
+  assert ch3  L_HomeDawn.umap exists on disk (147520 B)        : True
+  ==> all three agree: measuring L_HomeDawn
+  CS_03_Dawn_f000                     1158945 B   aims at subject (700,700,348), 5.54 m away. inside the flat, behind the player's own spawn, at eye height
+  CS_03_Dawn_f110                     1116446 B   aims at subject (522,827,348), 6.14 m away. 7.0 m, easing in
+  CS_03_Dawn_f220                     1041926 B   aims at subject (315,974,348), 6.99 m away. 5.4 m, close enough to read the mask
+  CS_03_Dawn_f329                     1134348 B   aims at subject (381,714,348), 4.51 m away. hold -- the light is doing the work, not the frame
+  CS_03_Dawn_f112_interp              1117312 B   interpolated transform at frame 112, 6.19 m from the subject
+  CS_03_Dawn_f221_interp              1044371 B   interpolated transform at frame 221, 6.99 m from the subject
+  BASELINE_CS_03_Dawn_f000            1596360 B   the key that shipped
+  BASELINE_CS_03_Dawn_f220            1722617 B   the key that shipped
+  PROBE_behind_player                  571218 B   aimed at the measured mid-cut subject (6,315,974), 9.55 m
+  PROBE_south_of_player                594952 B   aimed at the measured mid-cut subject (6,315,974), 10.28 m
+  PROBE_southwest                      547498 B   aimed at the measured mid-cut subject (6,315,974), 6.80 m
+  PROBE_southeast                      588950 B   aimed at the measured mid-cut subject (6,315,974), 12.22 m
+  PROBE_east_of_subject                613197 B   aimed at the measured mid-cut subject (6,315,974), 13.22 m
+  PROBE_north_of_subject               584733 B   aimed at the measured mid-cut subject (6,315,974), 11.67 m
+  PROBE_old_key_raised                 636240 B   aimed at the measured mid-cut subject (6,315,974), 13.30 m
+
+scout images under E:\GNight\Research\evidence\cutscene_camcut_pie\scout_<Level>\
+

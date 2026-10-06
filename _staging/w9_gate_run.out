@@ -1,0 +1,33 @@
+MCP connected
+get_current_level : {"returnValue":"/Game/GrandpaNight/Maps/L_ParkNight"}
+--- spawn ---
+  try '/Game/GN_Character/BP_Threat.BP_Threat_C' -> {"returnValue":{"refPath":"/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.BP_Threat_C_1"}}
+spawned: {"returnValue":{"refPath":"/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.BP_Threat_C_1"}}
+--- light ---
+  light: {"returnValue":{"refPath":"/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.PointLight_11"}}
+    intensity -> Function "set_properties", input param "instance" is required by the function input schema Json, but is missing from the incoming function input params Json.
+Function schema Json -
+{"type":"object","properties":{"instance":{"type":"object","title":"/Script/CoreUObject.Object","description":"???????????? ????? ?????? ?? UObject ??? UClass.","properties":{"refPath":{"type":"string","description":"??????, ?????????? ??? ?????? ??????? ????."}},"required":["refPath"]},"values":{"type":"string"}},"required":["instance","values"]}
+Function input params Json -
+{"obj":{"refPath":"/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.PointLight_11"},"values":"{\"intensity\":900000.0}"}
+    temperature -> Function "set_properties", input param "instance" is required by the function input schema Json, but is missing from the incoming function input params Json.
+Function schema Json -
+{"type":"object","properties":{"instance":{"type":"object","title":"/Script/CoreUObject.Object","description":"???????????? ????? ?????? ?? UObject ??? UClass.","properties":{"refPath":{"type":"string","description":"??????, ?????????? ??? ?????? ??????? ????."}},"required":["refPath"]},"values":{"type":"string"}},"required":["instance","values"]}
+Function input params Json -
+{"obj":{"refPath":"/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.PointLight_11"},"values":"{\"temperature\":5200.0}"}
+    use_temperature -> Function "set_properties", input param "instance" is required by the function input schema Json, but is missing from the incoming function input params Json.
+Function schema Json -
+{"type":"object","properties":{"instance":{"type":"object","title":"/Script/CoreUObject.Object","description":"???????????? ????? ?????? ?? UObject ??? UClass.","properties":{"refPath":{"type":"string","description":"??????, ?????????? ??? ?????? ??????? ????."}},"required":["refPath"]},"values":{"type":"string"}},"required":["instance","values"]}
+Function input params Json -
+{"obj":{"refPath":"/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.PointLight_11"},"values":"{\"use_temperature\":true}"}
+    attenuation_radius -> Function "set_properties", input param "instance" is required by the function input schema Json, but is missing from the incoming function input params Json.
+Function schema Json -
+{"type":"object","properties":{"instance":{"type":"object","title":"/Script/CoreUObject.Object","description":"???????????? ????? ?????? ?? UObject ??? UClass.","properties":{"refPath":{"type":"string","description":"??????, ?????????? ??? ?????? ??????? ????."}},"required":["refPath"]},"values":{"type":"string"}},"required":["instance","values"]}
+Function input params Json -
+{"obj":{"refPath":"/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.PointLight_11"},"values":"{\"attenuation_radius\":3000.0}"}
+  front_3q   -> E:\GNight\Research\evidence\cloth_w9\cloth_front_3q.png (873704 bytes)
+  side       -> E:\GNight\Research\evidence\cloth_w9\cloth_side.png (782103 bytes)
+  back       -> E:\GNight\Research\evidence\cloth_w9\cloth_back.png (941819 bytes)
+  front_lo   -> E:\GNight\Research\evidence\cloth_w9\cloth_front_lo.png (1288865 bytes)
+
+kept 4 frames in E:\GNight\Research\evidence\cloth_w9

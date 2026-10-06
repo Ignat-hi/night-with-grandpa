@@ -1,0 +1,57 @@
+{
+  "EditorLevelLibrary members with 'world'": [
+    "editor_end_play",
+    "editor_play_simulate",
+    "get_editor_world",
+    "get_game_world",
+    "get_pie_worlds",
+    "get_world"
+  ],
+  "UnrealEditorSubsystem members with 'world' or 'play'": [
+    "get_editor_world",
+    "get_game_world",
+    "get_world",
+    "screen_to_world",
+    "world_to_screen"
+  ],
+  "LevelEditorSubsystem members with 'play'": [
+    "editor_play_simulate",
+    "editor_request_begin_play",
+    "editor_request_end_play",
+    "is_in_play_in_editor"
+  ],
+  "EditorLevelLibrary.get_all_level_actors (editor world count)": "EXC: TypeError: get_all_level_actors() takes no keyword arguments",
+  "GameplayStatics.get_player_controller(world=editor,0)": "None",
+  "sequence.CS_01_Gate": {
+    "asset": "CS_01_Gate",
+    "range_type": "SequencerScriptingRange",
+    "playback_range": "<Struct 'SequencerScriptingRange' (0x00000000DE89A640) {has_start_value: True, has_end_value: True, inclusive_start: 0, exclusive_end: 270}>",
+    "display_rate": "<Struct 'FrameRate' (0x000000010D02CEB8) {numerator: 30, denominator: 1}>",
+    "sections_on_cut_track": null
+  },
+  "cut_sections.CS_01_Gate": "EXC: AttributeError: 'MovieSceneCameraCutSection' object has no attribute 'get_range'",
+  "binding0.CS_01_Gate": "EXC: AttributeError: 'MovieSceneBindingProxy' object has no attribute 'get_possessable_class'",
+  "sequence.CS_02_Factory": {
+    "asset": "CS_02_Factory",
+    "range_type": "SequencerScriptingRange",
+    "playback_range": "<Struct 'SequencerScriptingRange' (0x00000000DE89A3C0) {has_start_value: True, has_end_value: True, inclusive_start: 0, exclusive_end: 300}>",
+    "display_rate": "<Struct 'FrameRate' (0x000000010D0294A0) {numerator: 30, denominator: 1}>",
+    "sections_on_cut_track": null
+  },
+  "cut_sections.CS_02_Factory": "EXC: AttributeError: 'MovieSceneCameraCutSection' object has no attribute 'get_range'",
+  "binding0.CS_02_Factory": "EXC: AttributeError: 'MovieSceneBindingProxy' object has no attribute 'get_possessable_class'",
+  "sequence.CS_03_Dawn": {
+    "asset": "CS_03_Dawn",
+    "range_type": "SequencerScriptingRange",
+    "playback_range": "<Struct 'SequencerScriptingRange' (0x0000000101799BA0) {has_start_value: True, has_end_value: True, inclusive_start: 0, exclusive_end: 330}>",
+    "display_rate": "<Struct 'FrameRate' (0x000000010D029950) {numerator: 30, denominator: 1}>",
+    "sections_on_cut_track": null
+  },
+  "cut_sections.CS_03_Dawn": "EXC: AttributeError: 'MovieSceneCameraCutSection' object has no attribute 'get_range'",
+  "binding0.CS_03_Dawn": "EXC: AttributeError: 'MovieSceneBindingProxy' object has no attribute 'get_possessable_class'",
+  "CineCameraActor members (camera accessors)": [
+    "camera_component",
+    "find_camera_component_when_view_target",
+    "get_cine_camera_component"
+  ]
+}

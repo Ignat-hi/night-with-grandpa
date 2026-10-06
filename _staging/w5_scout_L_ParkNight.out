@@ -1,0 +1,25 @@
+
+==============================================================================
+== SCOUT L_ParkNight : 8 candidate poses
+==============================================================================
+  launch -ExecCmds=-ExecCmds="py E:\GNight\_staging\build\w5_load_level.py"
+  MCP serving
+  loader says LOADED L_ParkNight : True 
+  assert ch1  get_current_level contains 'L_ParkNight' : True
+               raw: {"returnValue":"/Game/GrandpaNight/Maps/L_ParkNight"}
+  assert ch2  engine log RESOLVED the level asset        : True
+               mentions: 20, of which refusals: 0
+               last good line: [2026.10.04-23.48.17:336][  0]LogPython: [W5LOAD] LOADED L_ParkNight (settled)
+  assert ch3  L_ParkNight.umap exists on disk (666675 B)        : True
+  ==> all three agree: measuring L_ParkNight
+  CS_01_Gate_f000                     1144114 B   aims at subject (-2500,1816,114), 16.97 m away. gate side, 17 m out, aimed at him
+  CS_01_Gate_f090                     1440655 B   aims at subject (-2500,1816,114), 14.46 m away. 15 m, eased in and panned onto his new position
+  CS_01_Gate_f180                     1665154 B   aims at subject (-2585,1887,114), 13.07 m away. 12.9 m, he has stopped moving; the frame has not
+  CS_01_Gate_f269                     1694705 B   aims at subject (-2628,1993,115), 14.05 m away. hold -- the last beat is a hold, not a move
+  CS_01_Gate_f091_interp              1487398 B   interpolated transform at frame 91, 14.43 m from the subject
+  CS_01_Gate_f180_interp              1701966 B   interpolated transform at frame 180, 13.07 m from the subject
+  BASELINE_CS_01_Gate_f000             933584 B   the key that shipped
+  BASELINE_CS_01_Gate_f180             685499 B   the key that shipped
+
+scout images under E:\GNight\Research\evidence\cutscene_camcut_pie\scout_<Level>\
+

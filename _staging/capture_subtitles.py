@@ -19,9 +19,10 @@ OUT_DIR = r"E:\GNight\Research\evidence"
 SHOT_DIR = r"E:\GNight\Saved\Screenshots"
 TAG = "subtitles_while_voice"
 GRACE_TICKS = 30
-TIMEOUT_S = 420.0
-BURST = 5            # frames in the burst
-BURST_EVERY = 2      # ticks between frames - a subtitle line can be only ~0.87 s long
+WARMUP_TICKS = 300      # ~40 s of pumping BEFORE hunting: exposure must converge first
+TIMEOUT_S = 900.0
+BURST = 4            # frames in the burst
+BURST_EVERY = 4      # ticks between frames, with _s["settle"] reset each shot
 
 _s = {"phase": "boot", "pumps": 0, "wait": 0, "note": "", "frames": [], "seen": []}
 
@@ -40,11 +41,22 @@ def pie_world():
 
 
 def current_subtitle(world):
-    """UGNUIStatics.h:194. Not gated on IsPlaying() - see that header's warning at :172-182."""
+    """UGNUIStatics.h:194. NOT gated on IsPlaying(); see that header at :172-182.
+
+    UE 5.8 exposes no string method on FText to Python. Calling one raised an
+    AttributeError which the surrounding except turned into a bare 'no subtitle', so
+    three runs reported a timeout while the engine was playing voice lines in every
+    one of them. str() is the correct conversion on this build.
+    """
     try:
-        return unreal.GNUIStatics.get_current_subtitle_text(world).to_string()
+        raw = unreal.GNUIStatics.get_current_subtitle_text(world)
     except Exception as exc:
-        _s["note"] = "GetCurrentSubtitleText: %s" % exc
+        _s["note"] = "get_current_subtitle_text raised: %s" % exc
+        return None
+    try:
+        return str(raw)
+    except Exception as exc:
+        _s["note"] = "FText conversion failed: %s" % exc
         return None
 
 
@@ -120,9 +132,25 @@ def step():
                 _s["note"] = "no PIE world appeared"
                 _s["phase"] = "finish"
             return
+        _s["phase"] = "warmup"
+        _s["t0"] = time.time()
+        _s["warm"] = 0
+        out("  PIE world present; warming %d ticks for exposure" % WARMUP_TICKS)
+        return
+
+    if ph == "warmup":
+        if pie_world() is None:
+            _s["phase"] = "finish"
+            _s["note"] = "PIE world vanished during warmup"
+            return
+        _s["warm"] += 1
+        if _s["warm"] % 600 == 0:
+            out("  warmup %d/%d ticks" % (_s["warm"], WARMUP_TICKS))
+        if _s["warm"] < WARMUP_TICKS:
+            return
+        out("  warmup done, hunting")
         _s["phase"] = "hunt"
         _s["t0"] = time.time()
-        out("  PIE world present")
         return
 
     if ph == "hunt":
@@ -167,10 +195,10 @@ def step():
             _s["phase"] = "finish"
             return
         _s["shot"] += 1
+        _s["settle"] = 0          # RESET, or every subsequent shot fires on the next tick
         _s["after"] = time.time() - 1.0
         try:
             unreal.AutomationLibrary.take_high_res_screenshot(1600, 900, "%s_b%d" % (TAG, _s["shot"]))
-            _s["settle"] = 0
             _s["phase"] = "collect"
             _s["waiting_for"] = _s["shot"]
             out("  burst shot %d/%d (subtitle=%r)" % (_s["shot"], BURST, txt))

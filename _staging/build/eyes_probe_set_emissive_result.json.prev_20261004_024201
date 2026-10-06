@@ -1,0 +1,50 @@
+{
+ "started_utc": "2026-10-03T21:40:02Z",
+ "material": "/Game/GN_Character/GN_Face",
+ "parameter": "EyeEmissive",
+ "errors": [
+  "mat.mark_package_dirty: AttributeError: 'Material' object has no attribute 'mark_package_dirty'"
+ ],
+ "value_source": "marker file eye_probe_value.txt",
+ "requested_value": 0.8,
+ "loader": "unreal.load_asset",
+ "n_matching_parameters": 1,
+ "before": 4.0,
+ "after": 0.800000011920929,
+ "dirty_method": "Material.modify",
+ "saver": "EditorAssetLibrary.save_asset",
+ "saved_returned": true,
+ "disk": {
+  "sha256": "9108D87D026D00ADBB53D7D59D4D90E29671246AC6D57AA5DCD21DFE2DE63DDF",
+  "bytes": 21187,
+  "mtime": "2026-10-04T02:00:28"
+ },
+ "after_state": {
+  "scalars": {
+   "EyeEmissive": 0.800000011920929,
+   "FlickerMin": 0.550000011920929,
+   "FlickerMax": 1.4500000476837158
+  },
+  "breath_rad_s": 1.3819999694824219,
+  "period_s": 4.546443882725067,
+  "n_expressions": 21
+ },
+ "emissive_range": [
+  0.44,
+  1.16
+ ],
+ "done": true,
+ "exit": 0,
+ "transcript": [
+  "loaded /Game/GN_Character/GN_Face via unreal.load_asset",
+  "expressions: 21",
+  "EyeEmissive default before = 4.0",
+  "EyeEmissive default -> 0.800000011920929",
+  "mat.modify() called",
+  "save_asset returned -> True  (a TRUE here is NOT evidence; the disk hash is)",
+  "disk sha256 9108D87D026D00ADBB53D7D59D4D90E29671246AC6D57AA5DCD21DFE2DE63DDF  21187 bytes  mtime 2026-10-04T02:00:28",
+  "after: 21 expressions, breath 1.382000 rad/s (period 4.5464 s), emissive range [0.44, 1.16]",
+  "scalars: {\"EyeEmissive\": 0.800000011920929, \"FlickerMin\": 0.550000011920929, \"FlickerMax\": 1.4500000476837158}"
+ ],
+ "elapsed_s": 0.01
+}

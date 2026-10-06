@@ -1,0 +1,22 @@
+{
+ "started_utc": "2026-10-03T20:54:19Z",
+ "warnings": [],
+ "failures": [
+  "expected exactly 1 structural match, found 2 -- refusing to guess"
+ ],
+ "transcript": [
+  "requested breath frequency = 1.382000 rad/s",
+  "Multiply const_b census: [1.0, 1.0, 0.41999998688697815, 0.30000001192092896, 0.029999999329447746, 45.869998931884766]",
+  "structural matches (DIRECT Time child, no value range): 2"
+ ],
+ "target": 1.382,
+ "census": [
+  1.0,
+  1.0,
+  0.41999998688697815,
+  0.30000001192092896,
+  0.029999999329447746,
+  45.869998931884766
+ ],
+ "done": true
+}

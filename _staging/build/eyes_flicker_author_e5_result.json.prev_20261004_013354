@@ -1,0 +1,56 @@
+{
+ "started_utc": "2026-10-03T20:32:26Z",
+ "material": "/Game/GN_Character/GN_Face",
+ "target": {
+  "EyeEmissive": 4.0,
+  "BreathAmp": 0.42,
+  "MicroAmp": 0.03,
+  "FlickerMin": 0.55,
+  "FlickerMax": 1.45,
+  "BreathW_rad_s": 1.382,
+  "expected_period_s": 4.5464
+ },
+ "steps": [
+  "done"
+ ],
+ "warnings": [],
+ "failures": [],
+ "transcript": [
+  "loaded /Game/GN_Character/GN_Face",
+  "  walked 12 nodes: 1 Time, 1 Clamp, 1 ScalarParameter",
+  "  EyeEmissive default before = 8.0",
+  "  Multiplies whose subtree contains a Time: [(1.0, 0.0), (0.20000000298023224, 0.0), (1.3819999694824219, 0.0)]",
+  "  breath frequency Multiply const_b = 1.3819999694824219",
+  "  micro  frequency Multiply const_b = None"
+ ],
+ "before": {
+  "expression_count": 19,
+  "classes": [
+   "CYCLE",
+   "MaterialExpressionAdd",
+   "MaterialExpressionClamp",
+   "MaterialExpressionMultiply",
+   "MaterialExpressionScalarParameter",
+   "MaterialExpressionSine",
+   "MaterialExpressionTextureSample",
+   "MaterialExpressionTime"
+  ],
+  "tree": {
+   "class": "MaterialExpressionMultiply",
+   "const_b": 1.0,
+   "const_a": 0.0
+  },
+  "n_time": 1,
+  "n_clamp": 1,
+  "n_scalar": 1,
+  "EyeEmissive_default": 8.0,
+  "time_multiplys": [
+   1.0,
+   0.20000000298023224,
+   1.3819999694824219
+  ]
+ },
+ "fatal": "Traceback (most recent call last):\n  File \"E:/GNight/_staging/build/eyes_flicker_author_e5.py\", line 552, in <module>\n    main()\n  File \"E:/GNight/_staging/build/eyes_flicker_author_e5.py\", line 357, in main\n    say(\"  amplitude Multiplies (const_b): %s\" % [f.get(\"const_b\") for f in amp_muls])\n                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:/GNight/_staging/build/eyes_flicker_author_e5.py\", line 357, in <listcomp>\n    say(\"  amplitude Multiplies (const_b): %s\" % [f.get(\"const_b\") for f in amp_muls])\n                                                  ^^^^^\nAttributeError: 'tuple' object has no attribute 'get'\n",
+ "done": true,
+ "flushed_utc": "2026-10-03T20:32:26Z"
+}

@@ -1,0 +1,243 @@
+{
+ "mode": "REAL",
+ "level": "L_ParkNight",
+ "level_package": "/Game/GrandpaNight/Maps/L_ParkNight",
+ "started_utc": "2026-10-03T18:31:40Z",
+ "elapsed_s": 10.0,
+ "map_assert": {
+  "requested": "/Game/GrandpaNight/Maps/L_ParkNight",
+  "names": {
+   "editor_level_library": "raised AttributeError: module 'unreal' has no attribute 'EDITORLevelLibrary'",
+   "unreal_editor_subsystem": "L_ParkNight"
+  },
+  "assert_ok": true
+ },
+ "pie": {
+  "entry_point": "editor_play_simulate",
+  "started": true
+ },
+ "threat": {
+  "actor": "BP_Threat_C_0",
+  "class": "BP_Threat_C",
+  "mesh_path": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+  "world": "L_ParkNight",
+  "actor_loc": [
+   -2500.0,
+   1500.0,
+   116.0
+  ],
+  "actor_yaw": 45.0,
+  "relative_rotation_pyr": [
+   -0.0,
+   -90.0,
+   -0.0
+  ],
+  "rel_yaw": -90.0,
+  "head_world": [
+   -2495.76,
+   1504.24,
+   178.0
+  ],
+  "jaw_world": [
+   -2495.62,
+   1504.38,
+   193.5
+  ]
+ },
+ "rel_yaw": -90.0,
+ "face_azimuth": {
+  "rig_face_az_deg": 90.0,
+  "rig_source": "Research/face_yaw_verdict_2026-10-03.md sections 1 and 3; two routes, agreement 0.000 deg",
+  "measured_rel_yaw": -90.0,
+  "derived_face_az_actor_deg": 0.0,
+  "pose_override_az_deg": 0.0,
+  "delta_deg": 0.0,
+  "editor_world_would_have_been_deg": 270.0,
+  "why_this_matters": "the editor-world gate ran at az 270 because rel_yaw is 180 THERE (BeginPlay does not run in the editor world); in PIE rel_yaw is -90 and the same arithmetic gives az 0.  Setting az 0 without changing world would have framed the back of his head."
+ },
+ "pose_override": {
+  "dz": 16.0,
+  "az": 0.0
+ },
+ "camera": {
+  "head_world": [
+   -2495.76,
+   1504.24,
+   178.0
+  ],
+  "aim_world": [
+   -2495.76,
+   1504.24,
+   194.0
+  ],
+  "camera_world": [
+   -2389.69,
+   1610.31,
+   194.0
+  ],
+  "distance_cm": 150.0,
+  "fov": 60.0,
+  "az_deg": 0.0,
+  "actor_yaw": 45.0,
+  "rot_pyr": [
+   0.0,
+   -135.0,
+   0.0
+  ],
+  "readback_delta_cm": 0.0
+ },
+ "light": {
+  "note": "E3 states the capture condition as 'flashlight OFF + faint sodium rim light'.  The level's own lighting leaves the head at Rec.601 p50 1.11/255, and 'no glowing eyes' is consistent with BOTH a dead emissive and an unlit face, which call for opposite work.  A temporary PointLight is spawned and DESTROYED.  The level is never saved.",
+  "spawned": false
+ },
+ "cvars_before": {
+  "r.EyeAdaptation.ExposureCompensation": "",
+  "r.DefaultFeature.AutoExposure": "1",
+  "r.EyeAdaptation.AutoExposureMethod": "",
+  "r.AntiAliasingMethod": "4",
+  "r.NGX.DLSS.Enable": "1"
+ },
+ "cvars_after": {},
+ "eye_geometry": {
+  "right_eye": [
+   781.2,
+   469.4
+  ],
+  "left_eye": [
+   747.3,
+   469.1
+  ],
+  "midpoint": [
+   764.2,
+   469.2
+  ],
+  "separation_px": 33.9,
+  "separation_cm": 3.85,
+  "source": "brightest-pixel level pairs inside the aimed head box"
+ },
+ "patch_selection": {},
+ "series_a": [],
+ "series_b": [],
+ "sampling": {},
+ "e4": {},
+ "verdict": null,
+ "warnings": [
+  "light spawn raised AttributeError: module 'unreal' has no attribute 'EDITORLevelLibrary'"
+ ],
+ "failures": [],
+ "crops": [
+  {
+   "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e4_pie\\gate_head_x6.png",
+   "rect": [
+    663,
+    331,
+    200
+   ],
+   "scale": 6,
+   "gain": 1.0
+  },
+  {
+   "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e4_pie\\gate_head_x6_gain3.png",
+   "rect": [
+    663,
+    331,
+    200
+   ],
+   "scale": 6,
+   "gain": 3.0
+  },
+  {
+   "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e4_pie\\gate_eyerow_x10.png",
+   "rect": [
+    736,
+    457,
+    [
+     90,
+     24
+    ]
+   ],
+   "scale": 10,
+   "gain": 1.0
+  },
+  {
+   "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e4_pie\\gate_eyerow_x10_gain3.png",
+   "rect": [
+    736,
+    457,
+    [
+     90,
+     24
+    ]
+   ],
+   "scale": 10,
+   "gain": 3.0
+  }
+ ],
+ "keep_python_script_alive": "EditorPythonScripting",
+ "transcript": [
+  "",
+  "==============================================================================",
+  "A  MAP ASSERT -- requested explicitly; EditorStartupMap is NOT relied on",
+  "==============================================================================",
+  "  map names: {\"editor_level_library\": \"raised AttributeError: module 'unreal' has no attribute 'EDITORLevelLibrary'\", \"unreal_editor_subsystem\": \"L_ParkNight\"}",
+  "",
+  "==============================================================================",
+  "B  KEEP THE EDITOR ALIVE",
+  "==============================================================================",
+  "  unreal.EditorPythonScripting.set_keep_python_script_alive(True)",
+  "",
+  "==============================================================================",
+  "C  MCP",
+  "==============================================================================",
+  "  MCP session 24f810ce4e89... (attempt 1, 0.23s)",
+  "",
+  "==============================================================================",
+  "D  START PIE -- the GameMode spawns the antagonist and BeginPlay sets the yaw",
+  "==============================================================================",
+  "  PIE started via editor_play_simulate   (editor_play_in_viewport kills an unattended minimised editor; Simulate In Editor is the entry point that works headless)",
+  "",
+  "==============================================================================",
+  "E  THE ANTAGONIST, AND THE FACE AZIMUTH DERIVED FROM ITS RUNTIME rel_yaw",
+  "==============================================================================",
+  "  BP_Threat_C_0  class=BP_Threat_C  mesh=/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+  "  world=L_ParkNight  actor_loc=[-2500.0, 1500.0, 116.0]  actor_yaw=45.0",
+  "  mesh relative_rotation = [-0.0, -90.0, -0.0]   <- the value BeginPlay wrote",
+  "  rig(+90.000) + rel_yaw(-90.000) = face azimuth +0.000 actor-local",
+  "  POSE_OVERRIDE az = 0.0   delta = 0.000 deg   (the editor world would have needed 270.0)",
+  "  -> az 0.0 is the actor's OWN +X: the camera stands on his nose.",
+  "  head bone world (-2495.76, 1504.24, 178.00)  dz +16.0",
+  "  aim (-2495.76, 1504.24, 194.00)   camera (-2389.69, 1610.31, 194.00)   150 cm   fov 60",
+  "  camera read-back delta 0.000 cm",
+  "",
+  "==============================================================================",
+  "F  E3's LIGHT -- 'faint sodium rim light', supplied because the level provides none",
+  "==============================================================================",
+  "  WARN  light spawn raised AttributeError: module 'unreal' has no attribute 'EDITORLevelLibrary'",
+  "",
+  "==============================================================================",
+  "G  SETTLE, then LOCATE THE EYES -- by eye, confirmed by crop, detector as cross-check",
+  "==============================================================================",
+  "  settle ramp (64x64 corner mean): 4.790, 4.789, 4.782, 4.796",
+  "  -> pie_az000_face.png",
+  "",
+  "  EYE DETECTOR CROSS-CHECK (reported, NOT used to place the rect)",
+  "    aimed head box [663, 331, 200, 200] : p50=1.114 p99=33.90 max=255.00",
+  "    thr 0.60 x max (=153.00) -> 4 blob(s): px=14 @(779,470), px=10 @(786,469), px=5 @(745,470), px=4 @(750,468)",
+  "    thr 0.75 x max (=191.25) -> 4 blob(s): px=9 @(779,470), px=5 @(785,469), px=2 @(751,468), px=2 @(745,470)",
+  "    the 0.75 level keeps only the BRIGHTER eye; the 0.60 level shows both.  A fraction of",
+  "    the box max is therefore not a fair eye locator, which is why the rect is by eye.",
+  "    right eye (lobes clustered) from the 0.75 level: (781.2, 469.4)  px=14",
+  "    left eye (lobes clustered) from the 0.60 level: (747.3, 469.1)  px=9",
+  "",
+  "  EYE GEOMETRY (from the detector, and it agrees with the by-eye reading)",
+  "    right eye centre  (781.2, 469.4)",
+  "    left  eye centre  (747.3, 469.1)",
+  "    separation 33.9 px  (3.8 cm at 0.1135 cm/px; the verdict doc measured 4.2 cm)",
+  "",
+  "  MAGNIFIED CROPS -- written before the series, to be read with eyes before numbers",
+  "    head_x6                rect (663, 331, 200)  x6 -> E:\\GNight\\Research\\evidence\\eyes_flicker_e4_pie\\gate_head_x6.png",
+  "    head_x6_gain3          rect (663, 331, 200)  x6  gain/3.0 -> E:\\GNight\\Research\\evidence\\eyes_flicker_e4_pie\\gate_head_x6_gain3.png",
+  "    eyerow_x10             rect (736, 457, (90, 24))  x10 -> E:\\GNight\\Research\\evidence\\eyes_flicker_e4_pie\\gate_eyerow_x10.png",
+  "    eyerow_x10_gain3       rect (736, 457, (90, 24))  x10  gain/3.0 -> E:\\GNight\\Research\\evidence\\eyes_flicker_e4_pie\\gate_eyerow_x10_gain3.png"
+ ]
+}

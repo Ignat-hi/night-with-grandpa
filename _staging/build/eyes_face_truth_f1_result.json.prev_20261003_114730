@@ -1,0 +1,2696 @@
+{
+  "mode": "REAL",
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "level": "L_ParkNight",
+  "started_utc": "2026-10-03T06:34:40Z",
+  "elapsed_s": 172.19,
+  "map_assert": {
+    "world.get_name()": "L_ParkNight",
+    "world.get_path_name()": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight",
+    "get_current_level().get_path_name()": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel",
+    "actor_outer_chain": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel"
+  },
+  "census": {
+    "total_actors": 314,
+    "near_count": 1,
+    "near": [
+      {
+        "label": "GN_Grandpa_Threat",
+        "class": "BP_Threat_C",
+        "loc": [
+          -2500.0,
+          1500.0,
+          116.0
+        ],
+        "dist_cm": 0.0,
+        "skeletal_mesh_components": 1,
+        "mesh": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+        "slots": [
+          "/Game/GN_Character/GN_Face.GN_Face",
+          "/Game/GN_Character/GN_Metal.GN_Metal",
+          "/Game/GN_Character/GN_Cloth.GN_Cloth"
+        ]
+      }
+    ]
+  },
+  "identity": {
+    "mesh_path": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+    "visible": "True",
+    "hidden_in_game": "False",
+    "bHiddenInGame": "False",
+    "slots": [
+      "/Game/GN_Character/GN_Face.GN_Face",
+      "/Game/GN_Character/GN_Metal.GN_Metal",
+      "/Game/GN_Character/GN_Cloth.GN_Cloth"
+    ],
+    "bone_count": 25,
+    "bone_names": [
+      "GN_Endo",
+      "root",
+      "pelvis",
+      "spine_01",
+      "spine_02",
+      "spine_03",
+      "neck",
+      "head",
+      "jaw",
+      "clavicle_L",
+      "upperarm_L",
+      "forearm_L",
+      "hand_L",
+      "fingers_L",
+      "clavicle_R",
+      "upperarm_R",
+      "forearm_R",
+      "hand_R",
+      "fingers_R",
+      "thigh_L",
+      "shin_L",
+      "foot_L",
+      "thigh_R",
+      "shin_R",
+      "foot_R"
+    ],
+    "face_hint_bones": [
+      "root",
+      "pelvis",
+      "spine_01",
+      "spine_02",
+      "spine_03",
+      "neck",
+      "head",
+      "jaw",
+      "clavicle_L",
+      "clavicle_R"
+    ],
+    "eye_bones": [],
+    "bones_world": {
+      "root": [
+        -2500.0,
+        1500.0,
+        20.0
+      ],
+      "pelvis": [
+        -2500.0,
+        1500.0,
+        115.0
+      ],
+      "spine_01": [
+        -2500.0,
+        1500.0,
+        122.0
+      ],
+      "spine_02": [
+        -2498.59,
+        1498.59,
+        138.0
+      ],
+      "spine_03": [
+        -2497.17,
+        1497.17,
+        154.0
+      ],
+      "neck": [
+        -2496.46,
+        1496.46,
+        168.0
+      ],
+      "head": [
+        -2495.76,
+        1495.76,
+        178.0
+      ],
+      "jaw": [
+        -2495.62,
+        1495.62,
+        193.5
+      ],
+      "clavicle_L": [
+        -2498.59,
+        1495.76,
+        166.0
+      ],
+      "clavicle_R": [
+        -2495.76,
+        1498.59,
+        166.0
+      ]
+    }
+  },
+  "ring": [
+    {
+      "az": 0.0,
+      "radius_cm": 70.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_ring_az000_r070.png",
+      "camera_world": [
+        -2450.5,
+        1549.5,
+        193.5
+      ],
+      "aim_world": [
+        -2500.0,
+        1500.0,
+        193.5
+      ],
+      "angle_off_nose_deg": 0.0,
+      "side": "FRONT",
+      "frame": [
+        1526,
+        862
+      ],
+      "px_per_cm": 6.0241,
+      "bone_projection": {
+        "root": {
+          "px": 763.0,
+          "py": 1476.2,
+          "depth_cm": 70.0,
+          "z_cm": 20.0
+        },
+        "pelvis": {
+          "px": 763.0,
+          "py": 903.9,
+          "depth_cm": 70.0,
+          "z_cm": 115.0
+        },
+        "spine_01": {
+          "px": 763.0,
+          "py": 861.7,
+          "depth_cm": 70.0,
+          "z_cm": 122.0
+        },
+        "spine_02": {
+          "px": 800.6,
+          "py": 765.3,
+          "depth_cm": 70.0,
+          "z_cm": 138.0
+        },
+        "spine_03": {
+          "px": 838.6,
+          "py": 669.0,
+          "depth_cm": 70.0,
+          "z_cm": 154.0
+        },
+        "neck": {
+          "px": 857.5,
+          "py": 584.6,
+          "depth_cm": 70.0,
+          "z_cm": 168.0
+        },
+        "head": {
+          "px": 876.2,
+          "py": 524.4,
+          "depth_cm": 70.0,
+          "z_cm": 178.0
+        },
+        "jaw": {
+          "px": 879.9,
+          "py": 431.0,
+          "depth_cm": 70.0,
+          "z_cm": 193.5
+        },
+        "clavicle_L": {
+          "px": 836.3,
+          "py": 592.1,
+          "depth_cm": 72.0,
+          "z_cm": 166.0
+        },
+        "clavicle_R": {
+          "px": 840.6,
+          "py": 601.5,
+          "depth_cm": 68.0,
+          "z_cm": 166.0
+        }
+      },
+      "frame_stats": {
+        "lum_mean": 35.75,
+        "lum_min": 0.0,
+        "lum_max": 255.0,
+        "lum_p05": 1.0,
+        "lum_p95": 217.89,
+        "lum_frac_clipped": 0.038,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "az": 45.0,
+      "radius_cm": 70.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_ring_az045_r070.png",
+      "camera_world": [
+        -2500.0,
+        1570.0,
+        193.5
+      ],
+      "aim_world": [
+        -2500.0,
+        1500.0,
+        193.5
+      ],
+      "angle_off_nose_deg": 45.0,
+      "side": "LEFT",
+      "frame": [
+        1526,
+        862
+      ],
+      "px_per_cm": 6.0241,
+      "bone_projection": {
+        "root": {
+          "px": 763.0,
+          "py": 1476.2,
+          "depth_cm": 70.0,
+          "z_cm": 20.0
+        },
+        "pelvis": {
+          "px": 763.0,
+          "py": 903.9,
+          "depth_cm": 70.0,
+          "z_cm": 115.0
+        },
+        "spine_01": {
+          "px": 763.0,
+          "py": 861.7,
+          "depth_cm": 70.0,
+          "z_cm": 122.0
+        },
+        "spine_02": {
+          "px": 789.1,
+          "py": 758.7,
+          "depth_cm": 71.4,
+          "z_cm": 138.0
+        },
+        "spine_03": {
+          "px": 814.4,
+          "py": 659.7,
+          "depth_cm": 72.8,
+          "z_cm": 154.0
+        },
+        "neck": {
+          "px": 826.6,
+          "py": 577.2,
+          "depth_cm": 73.5,
+          "z_cm": 168.0
+        },
+        "head": {
+          "px": 838.5,
+          "py": 519.0,
+          "depth_cm": 74.2,
+          "z_cm": 178.0
+        },
+        "jaw": {
+          "px": 840.8,
+          "py": 431.0,
+          "depth_cm": 74.4,
+          "z_cm": 193.5
+        },
+        "clavicle_L": {
+          "px": 788.1,
+          "py": 587.2,
+          "depth_cm": 74.2,
+          "z_cm": 166.0
+        },
+        "clavicle_R": {
+          "px": 841.5,
+          "py": 593.4,
+          "depth_cm": 71.4,
+          "z_cm": 166.0
+        }
+      },
+      "frame_stats": {
+        "lum_mean": 60.46,
+        "lum_min": 0.0,
+        "lum_max": 255.0,
+        "lum_p05": 1.7,
+        "lum_p95": 228.89,
+        "lum_frac_clipped": 0.112,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "az": 90.0,
+      "radius_cm": 70.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_ring_az090_r070.png",
+      "camera_world": [
+        -2549.5,
+        1549.5,
+        193.5
+      ],
+      "aim_world": [
+        -2500.0,
+        1500.0,
+        193.5
+      ],
+      "angle_off_nose_deg": 90.0,
+      "side": "LEFT",
+      "frame": [
+        1526,
+        862
+      ],
+      "px_per_cm": 6.0241,
+      "bone_projection": {
+        "root": {
+          "px": 763.0,
+          "py": 1476.2,
+          "depth_cm": 70.0,
+          "z_cm": 20.0
+        },
+        "pelvis": {
+          "px": 763.0,
+          "py": 903.9,
+          "depth_cm": 70.0,
+          "z_cm": 115.0
+        },
+        "spine_01": {
+          "px": 763.0,
+          "py": 861.7,
+          "depth_cm": 70.0,
+          "z_cm": 122.0
+        },
+        "spine_02": {
+          "px": 763.0,
+          "py": 756.1,
+          "depth_cm": 72.0,
+          "z_cm": 138.0
+        },
+        "spine_03": {
+          "px": 763.0,
+          "py": 656.1,
+          "depth_cm": 74.0,
+          "z_cm": 154.0
+        },
+        "neck": {
+          "px": 763.0,
+          "py": 574.4,
+          "depth_cm": 75.0,
+          "z_cm": 168.0
+        },
+        "head": {
+          "px": 763.0,
+          "py": 517.0,
+          "depth_cm": 76.0,
+          "z_cm": 178.0
+        },
+        "jaw": {
+          "px": 763.0,
+          "py": 431.0,
+          "depth_cm": 76.2,
+          "z_cm": 193.5
+        },
+        "clavicle_L": {
+          "px": 727.3,
+          "py": 587.7,
+          "depth_cm": 74.0,
+          "z_cm": 166.0
+        },
+        "clavicle_R": {
+          "px": 798.7,
+          "py": 587.7,
+          "depth_cm": 74.0,
+          "z_cm": 166.0
+        }
+      },
+      "frame_stats": {
+        "lum_mean": 83.66,
+        "lum_min": 0.0,
+        "lum_max": 255.0,
+        "lum_p05": 2.0,
+        "lum_p95": 222.89,
+        "lum_frac_clipped": 0.033,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "az": 135.0,
+      "radius_cm": 70.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_ring_az135_r070.png",
+      "camera_world": [
+        -2570.0,
+        1500.0,
+        193.5
+      ],
+      "aim_world": [
+        -2500.0,
+        1500.0,
+        193.5
+      ],
+      "angle_off_nose_deg": 135.0,
+      "side": "LEFT",
+      "frame": [
+        1526,
+        862
+      ],
+      "px_per_cm": 6.0241,
+      "bone_projection": {
+        "root": {
+          "px": 763.0,
+          "py": 1476.2,
+          "depth_cm": 70.0,
+          "z_cm": 20.0
+        },
+        "pelvis": {
+          "px": 763.0,
+          "py": 903.9,
+          "depth_cm": 70.0,
+          "z_cm": 115.0
+        },
+        "spine_01": {
+          "px": 763.0,
+          "py": 861.7,
+          "depth_cm": 70.0,
+          "z_cm": 122.0
+        },
+        "spine_02": {
+          "px": 736.9,
+          "py": 758.7,
+          "depth_cm": 71.4,
+          "z_cm": 138.0
+        },
+        "spine_03": {
+          "px": 711.6,
+          "py": 659.7,
+          "depth_cm": 72.8,
+          "z_cm": 154.0
+        },
+        "neck": {
+          "px": 699.4,
+          "py": 577.2,
+          "depth_cm": 73.5,
+          "z_cm": 168.0
+        },
+        "head": {
+          "px": 687.5,
+          "py": 519.0,
+          "depth_cm": 74.2,
+          "z_cm": 178.0
+        },
+        "jaw": {
+          "px": 685.2,
+          "py": 431.0,
+          "depth_cm": 74.4,
+          "z_cm": 193.5
+        },
+        "clavicle_L": {
+          "px": 684.5,
+          "py": 593.4,
+          "depth_cm": 71.4,
+          "z_cm": 166.0
+        },
+        "clavicle_R": {
+          "px": 737.9,
+          "py": 587.2,
+          "depth_cm": 74.2,
+          "z_cm": 166.0
+        }
+      },
+      "frame_stats": {
+        "lum_mean": 95.8,
+        "lum_min": 0.0,
+        "lum_max": 255.0,
+        "lum_p05": 24.16,
+        "lum_p95": 163.41,
+        "lum_frac_clipped": 0.01,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "az": 180.0,
+      "radius_cm": 70.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_ring_az180_r070.png",
+      "camera_world": [
+        -2549.5,
+        1450.5,
+        193.5
+      ],
+      "aim_world": [
+        -2500.0,
+        1500.0,
+        193.5
+      ],
+      "angle_off_nose_deg": 180.0,
+      "side": "BACK",
+      "frame": [
+        1526,
+        862
+      ],
+      "px_per_cm": 6.0241,
+      "bone_projection": {
+        "root": {
+          "px": 763.0,
+          "py": 1476.2,
+          "depth_cm": 70.0,
+          "z_cm": 20.0
+        },
+        "pelvis": {
+          "px": 763.0,
+          "py": 903.9,
+          "depth_cm": 70.0,
+          "z_cm": 115.0
+        },
+        "spine_01": {
+          "px": 763.0,
+          "py": 861.7,
+          "depth_cm": 70.0,
+          "z_cm": 122.0
+        },
+        "spine_02": {
+          "px": 725.4,
+          "py": 765.3,
+          "depth_cm": 70.0,
+          "z_cm": 138.0
+        },
+        "spine_03": {
+          "px": 687.4,
+          "py": 669.0,
+          "depth_cm": 70.0,
+          "z_cm": 154.0
+        },
+        "neck": {
+          "px": 668.5,
+          "py": 584.6,
+          "depth_cm": 70.0,
+          "z_cm": 168.0
+        },
+        "head": {
+          "px": 649.8,
+          "py": 524.4,
+          "depth_cm": 70.0,
+          "z_cm": 178.0
+        },
+        "jaw": {
+          "px": 646.1,
+          "py": 431.0,
+          "depth_cm": 70.0,
+          "z_cm": 193.5
+        },
+        "clavicle_L": {
+          "px": 685.4,
+          "py": 601.5,
+          "depth_cm": 68.0,
+          "z_cm": 166.0
+        },
+        "clavicle_R": {
+          "px": 689.7,
+          "py": 592.1,
+          "depth_cm": 72.0,
+          "z_cm": 166.0
+        }
+      },
+      "frame_stats": {
+        "lum_mean": 98.47,
+        "lum_min": 0.0,
+        "lum_max": 255.0,
+        "lum_p05": 24.74,
+        "lum_p95": 171.04,
+        "lum_frac_clipped": 0.016,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "az": 225.0,
+      "radius_cm": 70.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_ring_az225_r070.png",
+      "camera_world": [
+        -2500.0,
+        1430.0,
+        193.5
+      ],
+      "aim_world": [
+        -2500.0,
+        1500.0,
+        193.5
+      ],
+      "angle_off_nose_deg": -135.0,
+      "side": "RIGHT",
+      "frame": [
+        1526,
+        862
+      ],
+      "px_per_cm": 6.0241,
+      "bone_projection": {
+        "root": {
+          "px": 763.0,
+          "py": 1476.2,
+          "depth_cm": 70.0,
+          "z_cm": 20.0
+        },
+        "pelvis": {
+          "px": 763.0,
+          "py": 903.9,
+          "depth_cm": 70.0,
+          "z_cm": 115.0
+        },
+        "spine_01": {
+          "px": 763.0,
+          "py": 861.7,
+          "depth_cm": 70.0,
+          "z_cm": 122.0
+        },
+        "spine_02": {
+          "px": 735.8,
+          "py": 772.2,
+          "depth_cm": 68.6,
+          "z_cm": 138.0
+        },
+        "spine_03": {
+          "px": 707.3,
+          "py": 679.0,
+          "depth_cm": 67.2,
+          "z_cm": 154.0
+        },
+        "neck": {
+          "px": 692.6,
+          "py": 592.8,
+          "depth_cm": 66.5,
+          "z_cm": 168.0
+        },
+        "head": {
+          "px": 677.8,
+          "py": 530.4,
+          "depth_cm": 65.8,
+          "z_cm": 178.0
+        },
+        "jaw": {
+          "px": 674.8,
+          "py": 431.0,
+          "depth_cm": 65.6,
+          "z_cm": 193.5
+        },
+        "clavicle_L": {
+          "px": 734.7,
+          "py": 607.3,
+          "depth_cm": 65.8,
+          "z_cm": 166.0
+        },
+        "clavicle_R": {
+          "px": 681.3,
+          "py": 600.1,
+          "depth_cm": 68.6,
+          "z_cm": 166.0
+        }
+      },
+      "frame_stats": {
+        "lum_mean": 62.93,
+        "lum_min": 0.0,
+        "lum_max": 255.0,
+        "lum_p05": 10.04,
+        "lum_p95": 157.89,
+        "lum_frac_clipped": 0.011,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "az": 270.0,
+      "radius_cm": 70.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_ring_az270_r070.png",
+      "camera_world": [
+        -2450.5,
+        1450.5,
+        193.5
+      ],
+      "aim_world": [
+        -2500.0,
+        1500.0,
+        193.5
+      ],
+      "angle_off_nose_deg": -90.0,
+      "side": "RIGHT",
+      "frame": [
+        1526,
+        862
+      ],
+      "px_per_cm": 6.0241,
+      "bone_projection": {
+        "root": {
+          "px": 763.0,
+          "py": 1476.2,
+          "depth_cm": 70.0,
+          "z_cm": 20.0
+        },
+        "pelvis": {
+          "px": 763.0,
+          "py": 903.9,
+          "depth_cm": 70.0,
+          "z_cm": 115.0
+        },
+        "spine_01": {
+          "px": 763.0,
+          "py": 861.7,
+          "depth_cm": 70.0,
+          "z_cm": 122.0
+        },
+        "spine_02": {
+          "px": 763.0,
+          "py": 775.1,
+          "depth_cm": 68.0,
+          "z_cm": 138.0
+        },
+        "spine_03": {
+          "px": 763.0,
+          "py": 683.4,
+          "depth_cm": 66.0,
+          "z_cm": 154.0
+        },
+        "neck": {
+          "px": 763.0,
+          "py": 596.4,
+          "depth_cm": 65.0,
+          "z_cm": 168.0
+        },
+        "head": {
+          "px": 763.0,
+          "py": 533.1,
+          "depth_cm": 64.0,
+          "z_cm": 178.0
+        },
+        "jaw": {
+          "px": 763.0,
+          "py": 431.0,
+          "depth_cm": 63.8,
+          "z_cm": 193.5
+        },
+        "clavicle_L": {
+          "px": 803.1,
+          "py": 606.7,
+          "depth_cm": 66.0,
+          "z_cm": 166.0
+        },
+        "clavicle_R": {
+          "px": 722.9,
+          "py": 606.7,
+          "depth_cm": 66.0,
+          "z_cm": 166.0
+        }
+      },
+      "frame_stats": {
+        "lum_mean": 47.42,
+        "lum_min": 0.0,
+        "lum_max": 255.0,
+        "lum_p05": 8.97,
+        "lum_p95": 157.97,
+        "lum_frac_clipped": 0.015,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "az": 315.0,
+      "radius_cm": 70.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_ring_az315_r070.png",
+      "camera_world": [
+        -2430.0,
+        1500.0,
+        193.5
+      ],
+      "aim_world": [
+        -2500.0,
+        1500.0,
+        193.5
+      ],
+      "angle_off_nose_deg": -45.0,
+      "side": "RIGHT",
+      "frame": [
+        1526,
+        862
+      ],
+      "px_per_cm": 6.0241,
+      "bone_projection": {
+        "root": {
+          "px": 763.0,
+          "py": 1476.2,
+          "depth_cm": 70.0,
+          "z_cm": 20.0
+        },
+        "pelvis": {
+          "px": 763.0,
+          "py": 903.9,
+          "depth_cm": 70.0,
+          "z_cm": 115.0
+        },
+        "spine_01": {
+          "px": 763.0,
+          "py": 861.7,
+          "depth_cm": 70.0,
+          "z_cm": 122.0
+        },
+        "spine_02": {
+          "px": 790.2,
+          "py": 772.2,
+          "depth_cm": 68.6,
+          "z_cm": 138.0
+        },
+        "spine_03": {
+          "px": 818.7,
+          "py": 679.0,
+          "depth_cm": 67.2,
+          "z_cm": 154.0
+        },
+        "neck": {
+          "px": 833.4,
+          "py": 592.8,
+          "depth_cm": 66.5,
+          "z_cm": 168.0
+        },
+        "head": {
+          "px": 848.2,
+          "py": 530.4,
+          "depth_cm": 65.8,
+          "z_cm": 178.0
+        },
+        "jaw": {
+          "px": 851.2,
+          "py": 431.0,
+          "depth_cm": 65.6,
+          "z_cm": 193.5
+        },
+        "clavicle_L": {
+          "px": 844.7,
+          "py": 600.1,
+          "depth_cm": 68.6,
+          "z_cm": 166.0
+        },
+        "clavicle_R": {
+          "px": 791.3,
+          "py": 607.3,
+          "depth_cm": 65.8,
+          "z_cm": 166.0
+        }
+      },
+      "frame_stats": {
+        "lum_mean": 34.11,
+        "lum_min": 0.0,
+        "lum_max": 255.0,
+        "lum_p05": 1.11,
+        "lum_p95": 100.22,
+        "lum_frac_clipped": 0.012,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "az": 0.0,
+      "radius_cm": 150.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_ring_az000_r150.png",
+      "camera_world": [
+        -2393.9,
+        1606.1,
+        193.5
+      ],
+      "aim_world": [
+        -2500.0,
+        1500.0,
+        193.5
+      ],
+      "angle_off_nose_deg": 0.0,
+      "side": "FRONT",
+      "frame": [
+        1526,
+        862
+      ],
+      "px_per_cm": 2.8112,
+      "bone_projection": {
+        "root": {
+          "px": 763.0,
+          "py": 918.8,
+          "depth_cm": 150.0,
+          "z_cm": 20.0
+        },
+        "pelvis": {
+          "px": 763.0,
+          "py": 651.7,
+          "depth_cm": 150.0,
+          "z_cm": 115.0
+        },
+        "spine_01": {
+          "px": 763.0,
+          "py": 632.0,
+          "depth_cm": 150.0,
+          "z_cm": 122.0
+        },
+        "spine_02": {
+          "px": 780.6,
+          "py": 587.0,
+          "depth_cm": 150.0,
+          "z_cm": 138.0
+        },
+        "spine_03": {
+          "px": 798.3,
+          "py": 542.0,
+          "depth_cm": 150.0,
+          "z_cm": 154.0
+        },
+        "neck": {
+          "px": 807.1,
+          "py": 502.7,
+          "depth_cm": 150.0,
+          "z_cm": 168.0
+        },
+        "head": {
+          "px": 815.8,
+          "py": 474.6,
+          "depth_cm": 150.0,
+          "z_cm": 178.0
+        },
+        "jaw": {
+          "px": 817.6,
+          "py": 431.0,
+          "depth_cm": 150.0,
+          "z_cm": 193.5
+        },
+        "clavicle_L": {
+          "px": 797.7,
+          "py": 507.3,
+          "depth_cm": 152.0,
+          "z_cm": 166.0
+        },
+        "clavicle_R": {
+          "px": 798.7,
+          "py": 509.4,
+          "depth_cm": 148.0,
+          "z_cm": 166.0
+        }
+      },
+      "frame_stats": {
+        "lum_mean": 33.71,
+        "lum_min": 0.0,
+        "lum_max": 255.0,
+        "lum_p05": 2.0,
+        "lum_p95": 82.8,
+        "lum_frac_clipped": 0.009,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "az": 45.0,
+      "radius_cm": 150.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_ring_az045_r150.png",
+      "camera_world": [
+        -2500.0,
+        1650.0,
+        193.5
+      ],
+      "aim_world": [
+        -2500.0,
+        1500.0,
+        193.5
+      ],
+      "angle_off_nose_deg": 45.0,
+      "side": "LEFT",
+      "frame": [
+        1526,
+        862
+      ],
+      "px_per_cm": 2.8112,
+      "bone_projection": {
+        "root": {
+          "px": 763.0,
+          "py": 918.8,
+          "depth_cm": 150.0,
+          "z_cm": 20.0
+        },
+        "pelvis": {
+          "px": 763.0,
+          "py": 651.7,
+          "depth_cm": 150.0,
+          "z_cm": 115.0
+        },
+        "spine_01": {
+          "px": 763.0,
+          "py": 632.0,
+          "depth_cm": 150.0,
+          "z_cm": 122.0
+        },
+        "spine_02": {
+          "px": 775.3,
+          "py": 585.6,
+          "depth_cm": 151.4,
+          "z_cm": 138.0
+        },
+        "spine_03": {
+          "px": 787.5,
+          "py": 540.0,
+          "depth_cm": 152.8,
+          "z_cm": 154.0
+        },
+        "neck": {
+          "px": 793.5,
+          "py": 501.0,
+          "depth_cm": 153.5,
+          "z_cm": 168.0
+        },
+        "head": {
+          "px": 799.3,
+          "py": 473.4,
+          "depth_cm": 154.2,
+          "z_cm": 178.0
+        },
+        "jaw": {
+          "px": 800.5,
+          "py": 431.0,
+          "depth_cm": 154.4,
+          "z_cm": 193.5
+        },
+        "clavicle_L": {
+          "px": 775.1,
+          "py": 506.2,
+          "depth_cm": 154.2,
+          "z_cm": 166.0
+        },
+        "clavicle_R": {
+          "px": 800.0,
+          "py": 507.6,
+          "depth_cm": 151.4,
+          "z_cm": 166.0
+        }
+      },
+      "frame_stats": {
+        "lum_mean": 53.56,
+        "lum_min": 0.0,
+        "lum_max": 255.0,
+        "lum_p05": 3.11,
+        "lum_p95": 211.89,
+        "lum_frac_clipped": 0.029,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "az": 90.0,
+      "radius_cm": 150.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_ring_az090_r150.png",
+      "camera_world": [
+        -2606.1,
+        1606.1,
+        193.5
+      ],
+      "aim_world": [
+        -2500.0,
+        1500.0,
+        193.5
+      ],
+      "angle_off_nose_deg": 90.0,
+      "side": "LEFT",
+      "frame": [
+        1526,
+        862
+      ],
+      "px_per_cm": 2.8112,
+      "bone_projection": {
+        "root": {
+          "px": 763.0,
+          "py": 918.8,
+          "depth_cm": 150.0,
+          "z_cm": 20.0
+        },
+        "pelvis": {
+          "px": 763.0,
+          "py": 651.7,
+          "depth_cm": 150.0,
+          "z_cm": 115.0
+        },
+        "spine_01": {
+          "px": 763.0,
+          "py": 632.0,
+          "depth_cm": 150.0,
+          "z_cm": 122.0
+        },
+        "spine_02": {
+          "px": 763.0,
+          "py": 585.0,
+          "depth_cm": 152.0,
+          "z_cm": 138.0
+        },
+        "spine_03": {
+          "px": 763.0,
+          "py": 539.2,
+          "depth_cm": 154.0,
+          "z_cm": 154.0
+        },
+        "neck": {
+          "px": 763.0,
+          "py": 500.4,
+          "depth_cm": 155.0,
+          "z_cm": 168.0
+        },
+        "head": {
+          "px": 763.0,
+          "py": 472.9,
+          "depth_cm": 156.0,
+          "z_cm": 178.0
+        },
+        "jaw": {
+          "px": 763.0,
+          "py": 431.0,
+          "depth_cm": 156.2,
+          "z_cm": 193.5
+        },
+        "clavicle_L": {
+          "px": 745.8,
+          "py": 506.3,
+          "depth_cm": 154.0,
+          "z_cm": 166.0
+        },
+        "clavicle_R": {
+          "px": 780.2,
+          "py": 506.3,
+          "depth_cm": 154.0,
+          "z_cm": 166.0
+        }
+      },
+      "frame_stats": {
+        "lum_mean": 78.74,
+        "lum_min": 0.0,
+        "lum_max": 255.0,
+        "lum_p05": 1.11,
+        "lum_p95": 204.11,
+        "lum_frac_clipped": 0.008,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "az": 135.0,
+      "radius_cm": 150.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_ring_az135_r150.png",
+      "camera_world": [
+        -2650.0,
+        1500.0,
+        193.5
+      ],
+      "aim_world": [
+        -2500.0,
+        1500.0,
+        193.5
+      ],
+      "angle_off_nose_deg": 135.0,
+      "side": "LEFT",
+      "frame": [
+        1526,
+        862
+      ],
+      "px_per_cm": 2.8112,
+      "bone_projection": {
+        "root": {
+          "px": 763.0,
+          "py": 918.8,
+          "depth_cm": 150.0,
+          "z_cm": 20.0
+        },
+        "pelvis": {
+          "px": 763.0,
+          "py": 651.7,
+          "depth_cm": 150.0,
+          "z_cm": 115.0
+        },
+        "spine_01": {
+          "px": 763.0,
+          "py": 632.0,
+          "depth_cm": 150.0,
+          "z_cm": 122.0
+        },
+        "spine_02": {
+          "px": 750.7,
+          "py": 585.6,
+          "depth_cm": 151.4,
+          "z_cm": 138.0
+        },
+        "spine_03": {
+          "px": 738.5,
+          "py": 540.0,
+          "depth_cm": 152.8,
+          "z_cm": 154.0
+        },
+        "neck": {
+          "px": 732.5,
+          "py": 501.0,
+          "depth_cm": 153.5,
+          "z_cm": 168.0
+        },
+        "head": {
+          "px": 726.7,
+          "py": 473.4,
+          "depth_cm": 154.2,
+          "z_cm": 178.0
+        },
+        "jaw": {
+          "px": 725.5,
+          "py": 431.0,
+          "depth_cm": 154.4,
+          "z_cm": 193.5
+        },
+        "clavicle_L": {
+          "px": 726.0,
+          "py": 507.6,
+          "depth_cm": 151.4,
+          "z_cm": 166.0
+        },
+        "clavicle_R": {
+          "px": 750.9,
+          "py": 506.2,
+          "depth_cm": 154.2,
+          "z_cm": 166.0
+        }
+      },
+      "frame_stats": {
+        "lum_mean": 92.68,
+        "lum_min": 4.3,
+        "lum_max": 255.0,
+        "lum_p05": 32.63,
+        "lum_p95": 162.9,
+        "lum_frac_clipped": 0.005,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "az": 180.0,
+      "radius_cm": 150.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_ring_az180_r150.png",
+      "camera_world": [
+        -2606.1,
+        1393.9,
+        193.5
+      ],
+      "aim_world": [
+        -2500.0,
+        1500.0,
+        193.5
+      ],
+      "angle_off_nose_deg": 180.0,
+      "side": "BACK",
+      "frame": [
+        1526,
+        862
+      ],
+      "px_per_cm": 2.8112,
+      "bone_projection": {
+        "root": {
+          "px": 763.0,
+          "py": 918.8,
+          "depth_cm": 150.0,
+          "z_cm": 20.0
+        },
+        "pelvis": {
+          "px": 763.0,
+          "py": 651.7,
+          "depth_cm": 150.0,
+          "z_cm": 115.0
+        },
+        "spine_01": {
+          "px": 763.0,
+          "py": 632.0,
+          "depth_cm": 150.0,
+          "z_cm": 122.0
+        },
+        "spine_02": {
+          "px": 745.4,
+          "py": 587.0,
+          "depth_cm": 150.0,
+          "z_cm": 138.0
+        },
+        "spine_03": {
+          "px": 727.7,
+          "py": 542.0,
+          "depth_cm": 150.0,
+          "z_cm": 154.0
+        },
+        "neck": {
+          "px": 718.9,
+          "py": 502.7,
+          "depth_cm": 150.0,
+          "z_cm": 168.0
+        },
+        "head": {
+          "px": 710.2,
+          "py": 474.6,
+          "depth_cm": 150.0,
+          "z_cm": 178.0
+        },
+        "jaw": {
+          "px": 708.4,
+          "py": 431.0,
+          "depth_cm": 150.0,
+          "z_cm": 193.5
+        },
+        "clavicle_L": {
+          "px": 727.3,
+          "py": 509.4,
+          "depth_cm": 148.0,
+          "z_cm": 166.0
+        },
+        "clavicle_R": {
+          "px": 728.3,
+          "py": 507.3,
+          "depth_cm": 152.0,
+          "z_cm": 166.0
+        }
+      },
+      "frame_stats": {
+        "lum_mean": 95.55,
+        "lum_min": 0.0,
+        "lum_max": 255.0,
+        "lum_p05": 18.11,
+        "lum_p95": 175.04,
+        "lum_frac_clipped": 0.006,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "az": 225.0,
+      "radius_cm": 150.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_ring_az225_r150.png",
+      "camera_world": [
+        -2500.0,
+        1350.0,
+        193.5
+      ],
+      "aim_world": [
+        -2500.0,
+        1500.0,
+        193.5
+      ],
+      "angle_off_nose_deg": -135.0,
+      "side": "RIGHT",
+      "frame": [
+        1526,
+        862
+      ],
+      "px_per_cm": 2.8112,
+      "bone_projection": {
+        "root": {
+          "px": 763.0,
+          "py": 918.8,
+          "depth_cm": 150.0,
+          "z_cm": 20.0
+        },
+        "pelvis": {
+          "px": 763.0,
+          "py": 651.7,
+          "depth_cm": 150.0,
+          "z_cm": 115.0
+        },
+        "spine_01": {
+          "px": 763.0,
+          "py": 632.0,
+          "depth_cm": 150.0,
+          "z_cm": 122.0
+        },
+        "spine_02": {
+          "px": 750.5,
+          "py": 588.5,
+          "depth_cm": 148.6,
+          "z_cm": 138.0
+        },
+        "spine_03": {
+          "px": 737.6,
+          "py": 544.2,
+          "depth_cm": 147.2,
+          "z_cm": 154.0
+        },
+        "neck": {
+          "px": 731.1,
+          "py": 504.4,
+          "depth_cm": 146.5,
+          "z_cm": 168.0
+        },
+        "head": {
+          "px": 724.6,
+          "py": 475.8,
+          "depth_cm": 145.8,
+          "z_cm": 178.0
+        },
+        "jaw": {
+          "px": 723.2,
+          "py": 431.0,
+          "depth_cm": 145.6,
+          "z_cm": 193.5
+        },
+        "clavicle_L": {
+          "px": 750.2,
+          "py": 510.6,
+          "depth_cm": 145.8,
+          "z_cm": 166.0
+        },
+        "clavicle_R": {
+          "px": 725.3,
+          "py": 509.0,
+          "depth_cm": 148.6,
+          "z_cm": 166.0
+        }
+      },
+      "frame_stats": {
+        "lum_mean": 69.03,
+        "lum_min": 0.0,
+        "lum_max": 238.0,
+        "lum_p05": 8.97,
+        "lum_p95": 161.74,
+        "lum_frac_clipped": 0.0,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "az": 270.0,
+      "radius_cm": 150.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_ring_az270_r150.png",
+      "camera_world": [
+        -2393.9,
+        1393.9,
+        193.5
+      ],
+      "aim_world": [
+        -2500.0,
+        1500.0,
+        193.5
+      ],
+      "angle_off_nose_deg": -90.0,
+      "side": "RIGHT",
+      "frame": [
+        1526,
+        862
+      ],
+      "px_per_cm": 2.8112,
+      "bone_projection": {
+        "root": {
+          "px": 763.0,
+          "py": 918.8,
+          "depth_cm": 150.0,
+          "z_cm": 20.0
+        },
+        "pelvis": {
+          "px": 763.0,
+          "py": 651.7,
+          "depth_cm": 150.0,
+          "z_cm": 115.0
+        },
+        "spine_01": {
+          "px": 763.0,
+          "py": 632.0,
+          "depth_cm": 150.0,
+          "z_cm": 122.0
+        },
+        "spine_02": {
+          "px": 763.0,
+          "py": 589.1,
+          "depth_cm": 148.0,
+          "z_cm": 138.0
+        },
+        "spine_03": {
+          "px": 763.0,
+          "py": 545.1,
+          "depth_cm": 146.0,
+          "z_cm": 154.0
+        },
+        "neck": {
+          "px": 763.0,
+          "py": 505.2,
+          "depth_cm": 145.0,
+          "z_cm": 168.0
+        },
+        "head": {
+          "px": 763.0,
+          "py": 476.4,
+          "depth_cm": 144.0,
+          "z_cm": 178.0
+        },
+        "jaw": {
+          "px": 763.0,
+          "py": 431.0,
+          "depth_cm": 143.8,
+          "z_cm": 193.5
+        },
+        "clavicle_L": {
+          "px": 781.1,
+          "py": 510.4,
+          "depth_cm": 146.0,
+          "z_cm": 166.0
+        },
+        "clavicle_R": {
+          "px": 744.9,
+          "py": 510.4,
+          "depth_cm": 146.0,
+          "z_cm": 166.0
+        }
+      },
+      "frame_stats": {
+        "lum_mean": 52.49,
+        "lum_min": 0.0,
+        "lum_max": 255.0,
+        "lum_p05": 8.86,
+        "lum_p95": 170.44,
+        "lum_frac_clipped": 0.005,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "az": 315.0,
+      "radius_cm": 150.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_ring_az315_r150.png",
+      "camera_world": [
+        -2350.0,
+        1500.0,
+        193.5
+      ],
+      "aim_world": [
+        -2500.0,
+        1500.0,
+        193.5
+      ],
+      "angle_off_nose_deg": -45.0,
+      "side": "RIGHT",
+      "frame": [
+        1526,
+        862
+      ],
+      "px_per_cm": 2.8112,
+      "bone_projection": {
+        "root": {
+          "px": 763.0,
+          "py": 918.8,
+          "depth_cm": 150.0,
+          "z_cm": 20.0
+        },
+        "pelvis": {
+          "px": 763.0,
+          "py": 651.7,
+          "depth_cm": 150.0,
+          "z_cm": 115.0
+        },
+        "spine_01": {
+          "px": 763.0,
+          "py": 632.0,
+          "depth_cm": 150.0,
+          "z_cm": 122.0
+        },
+        "spine_02": {
+          "px": 775.5,
+          "py": 588.5,
+          "depth_cm": 148.6,
+          "z_cm": 138.0
+        },
+        "spine_03": {
+          "px": 788.4,
+          "py": 544.2,
+          "depth_cm": 147.2,
+          "z_cm": 154.0
+        },
+        "neck": {
+          "px": 794.9,
+          "py": 504.4,
+          "depth_cm": 146.5,
+          "z_cm": 168.0
+        },
+        "head": {
+          "px": 801.4,
+          "py": 475.8,
+          "depth_cm": 145.8,
+          "z_cm": 178.0
+        },
+        "jaw": {
+          "px": 802.8,
+          "py": 431.0,
+          "depth_cm": 145.6,
+          "z_cm": 193.5
+        },
+        "clavicle_L": {
+          "px": 800.7,
+          "py": 509.0,
+          "depth_cm": 148.6,
+          "z_cm": 166.0
+        },
+        "clavicle_R": {
+          "px": 775.8,
+          "py": 510.6,
+          "depth_cm": 145.8,
+          "z_cm": 166.0
+        }
+      },
+      "frame_stats": {
+        "lum_mean": 38.82,
+        "lum_min": 0.0,
+        "lum_max": 252.0,
+        "lum_p05": 1.7,
+        "lum_p95": 114.79,
+        "lum_frac_clipped": 0.003,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    }
+  ],
+  "projection": {
+    "front_camera_world": [
+      -2450.5,
+      1549.5,
+      193.5
+    ],
+    "aim_world": [
+      -2500.0,
+      1500.0,
+      193.5
+    ],
+    "frame": [
+      1526,
+      862
+    ],
+    "px_per_cm": 6.0241,
+    "frame_verdict": "OK",
+    "frame_verdict_reason": "settled (delta 0.04), mean luminance 36.02",
+    "settle_series": [
+      35.71,
+      35.65,
+      35.81,
+      35.88,
+      36.06,
+      36.02
+    ],
+    "stats": {
+      "lum_mean": 36.02,
+      "lum_min": 0.0,
+      "lum_max": 255.0,
+      "lum_p05": 1.11,
+      "lum_p95": 217.89,
+      "lum_frac_clipped": 0.039,
+      "png_w": 1526,
+      "png_h": 862,
+      "png_bytes": 1306275
+    },
+    "crops": [
+      {
+        "x": 736,
+        "y": 492,
+        "size": 200,
+        "scale": 4,
+        "bone_screen": [
+          836.3,
+          592.1
+        ],
+        "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_front70_bone_clavicle_L_x4.png",
+        "bone": "clavicle_L"
+      },
+      {
+        "x": 741,
+        "y": 502,
+        "size": 200,
+        "scale": 4,
+        "bone_screen": [
+          840.6,
+          601.5
+        ],
+        "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_front70_bone_clavicle_R_x4.png",
+        "bone": "clavicle_R"
+      },
+      {
+        "x": 776,
+        "y": 424,
+        "size": 200,
+        "scale": 4,
+        "bone_screen": [
+          876.2,
+          524.4
+        ],
+        "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_front70_bone_head_x4.png",
+        "bone": "head"
+      },
+      {
+        "x": 780,
+        "y": 331,
+        "size": 200,
+        "scale": 4,
+        "bone_screen": [
+          879.9,
+          431.0
+        ],
+        "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_front70_bone_jaw_x4.png",
+        "bone": "jaw"
+      },
+      {
+        "x": 758,
+        "y": 485,
+        "size": 200,
+        "scale": 4,
+        "bone_screen": [
+          857.5,
+          584.6
+        ],
+        "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_front70_bone_neck_x4.png",
+        "bone": "neck"
+      },
+      {
+        "x": 663,
+        "y": 662,
+        "size": 200,
+        "scale": 4,
+        "bone_screen": [
+          763.0,
+          903.9
+        ],
+        "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_front70_bone_pelvis_x4.png",
+        "bone": "pelvis"
+      },
+      {
+        "x": 663,
+        "y": 662,
+        "size": 200,
+        "scale": 4,
+        "bone_screen": [
+          763.0,
+          1476.2
+        ],
+        "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_front70_bone_root_x4.png",
+        "bone": "root"
+      },
+      {
+        "x": 663,
+        "y": 662,
+        "size": 200,
+        "scale": 4,
+        "bone_screen": [
+          763.0,
+          861.7
+        ],
+        "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_front70_bone_spine_01_x4.png",
+        "bone": "spine_01"
+      },
+      {
+        "x": 701,
+        "y": 662,
+        "size": 200,
+        "scale": 4,
+        "bone_screen": [
+          800.6,
+          765.3
+        ],
+        "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_front70_bone_spine_02_x4.png",
+        "bone": "spine_02"
+      },
+      {
+        "x": 739,
+        "y": 569,
+        "size": 200,
+        "scale": 4,
+        "bone_screen": [
+          838.6,
+          669.0
+        ],
+        "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_front70_bone_spine_03_x4.png",
+        "bone": "spine_03"
+      }
+    ],
+    "gate_rect_magnified_on_this_frame": "f1_front70_GATERECT_739_426_x8.png"
+  },
+  "material": {
+    "available": true,
+    "properties": {
+      "MP_EMISSIVE_COLOR": {
+        "connected": true,
+        "root_node": "MaterialExpressionMultiply",
+        "chain": [
+          "MaterialExpressionMultiply",
+          "MaterialExpressionMultiply",
+          "MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k",
+          "MaterialExpressionScalarParameter  name=EyeEmissive",
+          "MaterialExpressionClamp",
+          "MaterialExpressionAdd",
+          "MaterialExpressionAdd",
+          "MaterialExpressionMultiply",
+          "MaterialExpressionSine",
+          "MaterialExpressionMultiply",
+          "MaterialExpressionTime",
+          "MaterialExpressionMultiply",
+          "MaterialExpressionSine",
+          "MaterialExpressionMultiply",
+          "MaterialExpressionTime"
+        ],
+        "leaves": [
+          "MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k",
+          "MaterialExpressionScalarParameter  name=EyeEmissive",
+          "MaterialExpressionTime   (no connected inputs -- a bare node)",
+          "MaterialExpressionTime   (no connected inputs -- a bare node)"
+        ]
+      },
+      "MP_BASE_COLOR": {
+        "connected": true,
+        "root_node": "MaterialExpressionTextureSample",
+        "chain": [
+          "MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_face_4k.antag_face_4k"
+        ],
+        "leaves": [
+          "MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_face_4k.antag_face_4k"
+        ]
+      },
+      "MP_ROUGHNESS": {
+        "connected": true,
+        "root_node": "MaterialExpressionLinearInterpolate",
+        "chain": [
+          "MaterialExpressionLinearInterpolate",
+          "MaterialExpressionConstant  const=0.5",
+          "MaterialExpressionConstant  const=0.05000000074505806",
+          "MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k"
+        ],
+        "leaves": [
+          "MaterialExpressionConstant  const=0.5",
+          "MaterialExpressionConstant  const=0.05000000074505806",
+          "MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k"
+        ]
+      }
+    },
+    "nodes": [],
+    "textures": [
+      {
+        "path": "/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k",
+        "size": "4320x4320"
+      },
+      {
+        "path": "/Game/GN_Character/antag_face_4k.antag_face_4k",
+        "size": "4320x4320"
+      }
+    ],
+    "expression_count": 19,
+    "scalar_parameters": "raised TypeError: get_scalar_parameter_names() takes at most 1 argument (2 given)",
+    "EyeEmissive_default": 8.0
+  },
+  "series": [
+    {
+      "n": 1,
+      "gap_s": 0.0,
+      "capture_s": 0.341,
+      "decode_s": 0.954,
+      "loop_s": 0.955,
+      "lum60_norm": 0.02688,
+      "mean_255": 6.854,
+      "p50_255": 5.701,
+      "p98_255": 24.463,
+      "max_255": 143.719,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_series_JAW_01.png"
+    },
+    {
+      "n": 2,
+      "gap_s": 1.304,
+      "capture_s": 0.342,
+      "decode_s": 0.956,
+      "loop_s": 0.957,
+      "lum60_norm": 0.02614,
+      "mean_255": 6.666,
+      "p50_255": 5.701,
+      "p98_255": 23.164,
+      "max_255": 96.947,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_series_JAW_02.png"
+    },
+    {
+      "n": 3,
+      "gap_s": 1.307,
+      "capture_s": 0.342,
+      "decode_s": 0.97,
+      "loop_s": 0.971,
+      "lum60_norm": 0.02636,
+      "mean_255": 6.721,
+      "p50_255": 5.701,
+      "p98_255": 24.164,
+      "max_255": 94.709,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_series_JAW_03.png"
+    },
+    {
+      "n": 4,
+      "gap_s": 1.324,
+      "capture_s": 0.341,
+      "decode_s": 0.963,
+      "loop_s": 0.964,
+      "lum60_norm": 0.02757,
+      "mean_255": 7.03,
+      "p50_255": 5.701,
+      "p98_255": 24.381,
+      "max_255": 127.121,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_series_JAW_04.png"
+    },
+    {
+      "n": 5,
+      "gap_s": 1.312,
+      "capture_s": 0.341,
+      "decode_s": 0.954,
+      "loop_s": 0.955,
+      "lum60_norm": 0.02803,
+      "mean_255": 7.147,
+      "p50_255": 5.701,
+      "p98_255": 28.762,
+      "max_255": 135.431,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_series_JAW_05.png"
+    },
+    {
+      "n": 6,
+      "gap_s": 1.304,
+      "capture_s": 0.341,
+      "decode_s": 0.962,
+      "loop_s": 0.963,
+      "lum60_norm": 0.02589,
+      "mean_255": 6.602,
+      "p50_255": 5.701,
+      "p98_255": 19.093,
+      "max_255": 99.246,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_series_JAW_06.png"
+    },
+    {
+      "n": 7,
+      "gap_s": 1.316,
+      "capture_s": 0.341,
+      "decode_s": 0.962,
+      "loop_s": 0.963,
+      "lum60_norm": 0.02602,
+      "mean_255": 6.635,
+      "p50_255": 5.701,
+      "p98_255": 19.783,
+      "max_255": 81.05,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_series_JAW_07.png"
+    },
+    {
+      "n": 8,
+      "gap_s": 1.315,
+      "capture_s": 0.341,
+      "decode_s": 0.959,
+      "loop_s": 0.96,
+      "lum60_norm": 0.02774,
+      "mean_255": 7.073,
+      "p50_255": 5.701,
+      "p98_255": 25.502,
+      "max_255": 126.235,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_series_JAW_08.png"
+    },
+    {
+      "n": 9,
+      "gap_s": 1.313,
+      "capture_s": 0.342,
+      "decode_s": 0.955,
+      "loop_s": 0.955,
+      "lum60_norm": 0.02817,
+      "mean_255": 7.184,
+      "p50_255": 5.701,
+      "p98_255": 25.05,
+      "max_255": 137.719,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_series_JAW_09.png"
+    },
+    {
+      "n": 10,
+      "gap_s": 1.311,
+      "capture_s": 0.341,
+      "decode_s": 0.969,
+      "loop_s": 0.97,
+      "lum60_norm": 0.02727,
+      "mean_255": 6.955,
+      "p50_255": 5.701,
+      "p98_255": 22.762,
+      "max_255": 122.388,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_series_JAW_10.png"
+    },
+    {
+      "n": 11,
+      "gap_s": 1.318,
+      "capture_s": 0.341,
+      "decode_s": 0.956,
+      "loop_s": 0.957,
+      "lum60_norm": 0.02765,
+      "mean_255": 7.051,
+      "p50_255": 5.701,
+      "p98_255": 24.783,
+      "max_255": 88.349,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_series_JAW_11.png"
+    },
+    {
+      "n": 12,
+      "gap_s": 1.306,
+      "capture_s": 0.341,
+      "decode_s": 0.96,
+      "loop_s": 0.961,
+      "lum60_norm": 0.02797,
+      "mean_255": 7.132,
+      "p50_255": 5.701,
+      "p98_255": 24.947,
+      "max_255": 122.235,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_series_JAW_12.png"
+    }
+  ],
+  "sampling": {
+    "nominal_gap_s": 0.5,
+    "measured_gap_mean_s": 1.202,
+    "measured_gap_min_s": 0.0,
+    "measured_gap_max_s": 1.324,
+    "capture_cost_mean_s": 0.341,
+    "capture_cost_floor_s": 0.341,
+    "decode_cost_mean_s": 0.96,
+    "reachable": true
+  },
+  "fork": "A -- INSTRUMENT",
+  "verdict": {
+    "fork": "A -- INSTRUMENT",
+    "gate_camera_side": "RIGHT",
+    "gate_angle_off_nose_deg": -90.0,
+    "front_azimuth": 0.0,
+    "mesh_path": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+    "eye_bones": [],
+    "emissive_default": 8.0,
+    "sampling_reachable": true,
+    "e4": {
+      "c1": {
+        "value": 0.08401,
+        "verdict": "FAIL",
+        "threshold": [
+          0.15,
+          0.45
+        ],
+        "why": "(max-min)/mean = (0.02817 - 0.02589) / 0.02714"
+      },
+      "c2": {
+        "value": 0.00214,
+        "verdict": "PASS",
+        "threshold": 0.08,
+        "why": "max |delta| between consecutive samples"
+      },
+      "c4": {
+        "value": 1.08806,
+        "verdict": "PASS",
+        "threshold": 1.5,
+        "why": "max/min"
+      },
+      "lum60_series_norm": [
+        0.02688,
+        0.02614,
+        0.02636,
+        0.02757,
+        0.02803,
+        0.02589,
+        0.02602,
+        0.02774,
+        0.02817,
+        0.02727,
+        0.02765,
+        0.02797
+      ],
+      "lum60_min": 0.02589,
+      "lum60_max": 0.02817,
+      "lum60_mean": 0.02714
+    }
+  },
+  "warnings": [
+    "no rung was both bright enough (face p50 in (12.0, 190.0)) and unclipped (face p98 <= 248); took the lowest-penalty rung (face p50=4.70 p98=64.06) and report it as a calibration MISS -- at this exposure the face may not be readable, and that limits every conclusion below."
+  ],
+  "failures": [],
+  "capabilities": {},
+  "transcript": [
+    "  NOTE  unreal.EditorPythonScripting.set_keep_python_script_alive(True) -- the editor will NOT auto-quit after this script (EditorPythonExecuter.cpp:71-78)",
+    "  NOTE  post-tick callback registered; the run is now driven by the editor frame loop",
+    "",
+    "==============================================================================",
+    "EYES FORK -- is objective #7's 'pixel-verified' emissive claim instrument or content?",
+    "==============================================================================",
+    "evidence -> E:\\GNight\\Research\\evidence\\eyes_face_truth_f1",
+    "transcript -> E:\\GNight\\_staging\\build\\eyes_face_truth_f1_result.json",
+    "writes no .uasset, no .umap, no Config/, no Source/.",
+    "engine: 5.8.3-58210709+++UE5+Release-5.8",
+    "MCP session ad7802394067... at http://127.0.0.1:8000/mcp (attempt 1)",
+    "  NOTE  level loaded: /Game/GrandpaNight/Maps/L_ParkNight",
+    "",
+    "==============================================================================",
+    "MAP ASSERT -- independent reads",
+    "==============================================================================",
+    "  world.get_name()                               = L_ParkNight",
+    "  world.get_path_name()                          = /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight",
+    "  get_current_level().get_path_name()            = /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel",
+    "  actor_outer_chain                              = /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel",
+    "  -> 4 read(s) name L_ParkNight independently",
+    "",
+    "==============================================================================",
+    "P1 CENSUS -- everything near the antagonist, no name filter",
+    "==============================================================================",
+    "  actors whose CLASS carries 'Threat': 1",
+    "    GN_Grandpa_Threat                  class=BP_Threat_C",
+    "  SELECTED GN_Grandpa_Threat (BP_Threat_C) at (-2500.0, 1500.0, 116.0) rot pitch=0.0 yaw=45.0",
+    "  total actors in L_ParkNight: 314",
+    "  actors within 400 cm of the antagonist: 1",
+    "    GN_Grandpa_Threat                  BP_Threat_C            d=   0.0 cm  slots=['/Game/GN_Character/GN_Face.GN_Face', '/Game/GN_Character/GN_Metal.GN_Metal', '/Game/GN_Character/GN_Cloth.GN_Cloth']",
+    "        mesh: /Game/GN_Character/GN_Grandpa.GN_Grandpa",
+    "",
+    "==============================================================================",
+    "P2 IDENTITY -- the mesh the gate never identified, and the rig's bones",
+    "==============================================================================",
+    "  SkeletalMeshComponents on GN_Grandpa_Threat: 1",
+    "  SKELETAL MESH: /Game/GN_Character/GN_Grandpa.GN_Grandpa",
+    "  component visible          = True",
+    "  component hidden_in_game   = False",
+    "  component bHiddenInGame    = False",
+    "    material slot 0 -> /Game/GN_Character/GN_Face.GN_Face",
+    "    material slot 1 -> /Game/GN_Character/GN_Metal.GN_Metal",
+    "    material slot 2 -> /Game/GN_Character/GN_Cloth.GN_Cloth",
+    "  get_num_bones() = 25",
+    "  bones matching face hints: root, pelvis, spine_01, spine_02, spine_03, neck, head, jaw, clavicle_L, clavicle_R",
+    "  bones matching eye/lid    : NONE",
+    "  NOTE  this rig has NO bone whose name contains 'eye' or 'lid'.  So the emissive eye region cannot be a separate skinned mesh driven by eye bones; it has to be a region of the head mesh's texture/material.  That is a fact about the rig, not a defect.",
+    "  face-ish bone world positions:",
+    "    clavicle_L     [-2498.59, 1495.76, 166.0]",
+    "    clavicle_R     [-2495.76, 1498.59, 166.0]",
+    "    head           [-2495.76, 1495.76, 178.0]",
+    "    jaw            [-2495.62, 1495.62, 193.5]",
+    "    neck           [-2496.46, 1496.46, 168.0]",
+    "    pelvis         [-2500.0, 1500.0, 115.0]",
+    "    root           [-2500.0, 1500.0, 20.0]",
+    "    spine_01       [-2500.0, 1500.0, 122.0]",
+    "    spine_02       [-2498.59, 1498.59, 138.0]",
+    "    spine_03       [-2497.17, 1497.17, 154.0]",
+    "  aim height = 193.5 cm, the world z of the 'jaw' bone",
+    "",
+    "==============================================================================",
+    "THE GATE'S POSE, RE-DERIVED FROM THE LIVE BONES",
+    "==============================================================================",
+    "  gate POSE_OVERRIDE az=270 -> camera (-2393.9, 1393.9, 193.5)",
+    "  angle from his nose: -90.0 deg  ==  RIGHT",
+    "    az=  0.0 ->    0.0 deg off nose = FRONT",
+    "    az= 45.0 ->   45.0 deg off nose = LEFT",
+    "    az= 90.0 ->   90.0 deg off nose = LEFT",
+    "    az=135.0 ->  135.0 deg off nose = LEFT",
+    "    az=180.0 ->  180.0 deg off nose = BACK",
+    "    az=225.0 -> -135.0 deg off nose = RIGHT",
+    "    az=270.0 ->  -90.0 deg off nose = RIGHT",
+    "    az=315.0 ->  -45.0 deg off nose = RIGHT",
+    "  the FRONT camera at 70 cm is (-2450.5, 1549.5, 193.5) -- az=0, which the gate never took",
+    "",
+    "==============================================================================",
+    "LIGHT -- E3 asks for 'faint sodium rim'; the level's own lighting leaves him black",
+    "==============================================================================",
+    "  spawned PointLight_11 at (-2485.2, 1669.4, 273.5)",
+    "  light component: PointLightComponent (via PointLightComponent)",
+    "  CALIB     300 cd : face 160x160 p50=   1.11 mean=   3.06 p98=  28.45 max= 121.70  TOO DARK",
+    "  CALIB    1500 cd : face 160x160 p50=   4.70 mean=   9.12 p98=  64.06 max= 142.02  TOO DARK",
+    "  CALIB    6000 cd : face 160x160 p50= 190.68 mean= 191.40 p98= 215.22 max= 233.33  TOO DARK",
+    "  CALIB   24000 cd : face 160x160 p50= 239.25 mean= 239.35 p98= 246.54 max= 255.00  TOO DARK",
+    "  WARN  no rung was both bright enough (face p50 in (12.0, 190.0)) and unclipped (face p98 <= 248); took the lowest-penalty rung (face p50=4.70 p98=64.06) and report it as a calibration MISS -- at this exposure the face may not be readable, and that limits every conclusion below.",
+    "  LIGHT CHOSEN 1500 cd (readback 1500.0)",
+    "",
+    "==============================================================================",
+    "P3 THE RING -- 8 azimuths x 2 radii.  LOOK AT THESE BEFORE ANY NUMBER BELOW.",
+    "==============================================================================",
+    "  az=0 is the FRONT of his nose.  The gate used az=270 = RIGHT.",
+    "  RING az000 r070 :    0.0 deg off nose = FRONT  frame mean=  35.75  f1_ring_az000_r070.png  head@(876,524) jaw@(879,431)",
+    "  RING az045 r070 :   45.0 deg off nose = LEFT   frame mean=  60.46  f1_ring_az045_r070.png  head@(838,519) jaw@(840,431)",
+    "  RING az090 r070 :   90.0 deg off nose = LEFT   frame mean=  83.66  f1_ring_az090_r070.png  head@(763,517) jaw@(763,431)",
+    "  RING az135 r070 :  135.0 deg off nose = LEFT   frame mean=  95.80  f1_ring_az135_r070.png  head@(687,519) jaw@(685,431)",
+    "  RING az180 r070 :  180.0 deg off nose = BACK   frame mean=  98.47  f1_ring_az180_r070.png  head@(649,524) jaw@(646,431)",
+    "  RING az225 r070 : -135.0 deg off nose = RIGHT  frame mean=  62.93  f1_ring_az225_r070.png  head@(677,530) jaw@(674,431)",
+    "  RING az270 r070 :  -90.0 deg off nose = RIGHT  frame mean=  47.42  f1_ring_az270_r070.png  head@(763,533) jaw@(763,431)",
+    "  RING az315 r070 :  -45.0 deg off nose = RIGHT  frame mean=  34.11  f1_ring_az315_r070.png  head@(848,530) jaw@(851,431)",
+    "  RING az000 r150 :    0.0 deg off nose = FRONT  frame mean=  33.71  f1_ring_az000_r150.png  head@(815,474) jaw@(817,431)",
+    "  RING az045 r150 :   45.0 deg off nose = LEFT   frame mean=  53.56  f1_ring_az045_r150.png  head@(799,473) jaw@(800,431)",
+    "  RING az090 r150 :   90.0 deg off nose = LEFT   frame mean=  78.74  f1_ring_az090_r150.png  head@(763,472) jaw@(763,431)",
+    "  RING az135 r150 :  135.0 deg off nose = LEFT   frame mean=  92.68  f1_ring_az135_r150.png  head@(726,473) jaw@(725,431)",
+    "  RING az180 r150 :  180.0 deg off nose = BACK   frame mean=  95.55  f1_ring_az180_r150.png  head@(710,474) jaw@(708,431)",
+    "  RING az225 r150 : -135.0 deg off nose = RIGHT  frame mean=  69.03  f1_ring_az225_r150.png  head@(724,475) jaw@(723,431)",
+    "  RING az270 r150 :  -90.0 deg off nose = RIGHT  frame mean=  52.49  f1_ring_az270_r150.png  head@(763,476) jaw@(763,431)",
+    "  RING az315 r150 :  -45.0 deg off nose = RIGHT  frame mean=  38.82  f1_ring_az315_r150.png  head@(801,475) jaw@(802,431)",
+    "",
+    "  az=0 is the FRONT.  The gate's POSE_OVERRIDE used az=270, which the arithmetic above",
+    "  places 90 deg from the nose.  The eight images above are the evidence; read them before",
+    "  any number in this file.",
+    "",
+    "==============================================================================",
+    "P4 PROJECTION -- crops centred on PROJECTED BONES, and the gate's rect for comparison",
+    "==============================================================================",
+    "  settle ramp: 35.71, 35.65, 35.81, 35.88, 36.06, 36.02",
+    "  frame mean/min/max/p05/p95: 36.02 / 0.00 / 255.00 / 1.11 / 217.89",
+    "  frame_verdict: OK -- settled (delta 0.04), mean luminance 36.02",
+    "  front reference -> E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_front70_settled.png",
+    "  frame 1526x862, 6.0241 px/cm at 70 cm",
+    "    bone clavicle_L     z=  166.0 -> screen (  836.3,  592.1)  crop x=736 y=492 200x200 at x4",
+    "    bone clavicle_R     z=  166.0 -> screen (  840.6,  601.5)  crop x=741 y=502 200x200 at x4",
+    "    bone head           z=  178.0 -> screen (  876.2,  524.4)  crop x=776 y=424 200x200 at x4",
+    "    bone jaw            z=  193.5 -> screen (  879.9,  431.0)  crop x=780 y=331 200x200 at x4",
+    "    bone neck           z=  168.0 -> screen (  857.5,  584.6)  crop x=758 y=485 200x200 at x4",
+    "    bone pelvis         z=  115.0 -> screen (  763.0,  903.9)  crop x=663 y=662 200x200 at x4",
+    "    bone root           z=   20.0 -> screen (  763.0, 1476.2)  crop x=663 y=662 200x200 at x4",
+    "    bone spine_01       z=  122.0 -> screen (  763.0,  861.7)  crop x=663 y=662 200x200 at x4",
+    "    bone spine_02       z=  138.0 -> screen (  800.6,  765.3)  crop x=701 y=662 200x200 at x4",
+    "    bone spine_03       z=  154.0 -> screen (  838.6,  669.0)  crop x=739 y=569 200x200 at x4",
+    "    whole head+neck -> f1_front70_WHOLEHEAD_x2.png  rect x=696 y=416 361x361 at x2",
+    "    gate rect (739,426) magnified x8 -> f1_front70_GATERECT_739_426_x8.png",
+    "",
+    "==============================================================================",
+    "P5 MATERIAL -- GN_Face graph, walked from its own property pins",
+    "==============================================================================",
+    "",
+    "  MP_EMISSIVE_COLOR: {\"connected\": true, \"root_node\": \"MaterialExpressionMultiply\", \"chain\": [\"MaterialExpressionMultiply\", \"MaterialExpressionMultiply\", \"MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k\", \"MaterialExpressionScalarParameter  name=EyeEmissive\", \"MaterialExpressionClamp\", \"MaterialExpressionAdd\", \"MaterialExpressionAdd\", \"MaterialExpressionMultiply\", \"MaterialExpressionSine\", \"MaterialExpressionMultiply\", \"MaterialExpressionTime\", \"MaterialExpressionMultiply\", \"MaterialExpressionSine\", \"MaterialExpressionMultiply\", \"MaterialExpressionTime\"], \"leaves\": [",
+    "",
+    "==============================================================================",
+    "P6 EYE SEARCH on the front frame -- brightest small clusters inside the head box",
+    "==============================================================================",
+    "  head box from the projected head bone: x=774 y=422 205x205  (34 cm across)",
+    "  head box stats: p50=5.70 mean=18.01 p98=73.34 max=210.00",
+    "  local-contrast argmax inside the head box: x=908 y=560",
+    "    cand 1  x= 908 y= 560  p50=   3.70 p98=  79.44 max=  87.65  mean=  25.80",
+    "    cand 2  x= 894 y= 560  p50=   3.81 p98=  79.08 max=  87.65  mean=  28.25",
+    "    cand 3  x= 873 y= 557  p50=   4.11 p98=  79.38 max=  87.54  mean=  28.53",
+    "    cand 4  x= 861 y= 554  p50=   4.11 p98=  78.61 max=  87.54  mean=  27.49",
+    "    cand 5  x= 849 y= 551  p50=   4.70 p98=  78.52 max=  87.54  mean=  26.69",
+    "",
+    "  Every candidate crop above is a PHOTOGRAPH, not a score.  Read them, then decide",
+    "  whether any of them is an eye pair.  A number that cannot tell a tooth from an eye",
+    "  must not be asked to.",
+    "",
+    "  SERIES RECT (skeleton-derived): x=850 y=401 60x60, i.e. the jaw bone at z=70.0",
+    "",
+    "  SERIES on JAW -- 12 captures, nominal 0.5 s apart",
+    "     1  gap=0.000  cap=0.341  decode=0.954  loop=0.955  lum60=0.02688  mean=   6.85 p98=  24.46",
+    "     2  gap=1.304  cap=0.342  decode=0.956  loop=0.957  lum60=0.02614  mean=   6.67 p98=  23.16",
+    "     3  gap=1.307  cap=0.342  decode=0.970  loop=0.971  lum60=0.02636  mean=   6.72 p98=  24.16",
+    "     4  gap=1.324  cap=0.341  decode=0.963  loop=0.964  lum60=0.02757  mean=   7.03 p98=  24.38",
+    "     5  gap=1.312  cap=0.341  decode=0.954  loop=0.955  lum60=0.02803  mean=   7.15 p98=  28.76",
+    "     6  gap=1.304  cap=0.341  decode=0.962  loop=0.963  lum60=0.02589  mean=   6.60 p98=  19.09",
+    "     7  gap=1.316  cap=0.341  decode=0.962  loop=0.963  lum60=0.02602  mean=   6.63 p98=  19.78",
+    "     8  gap=1.315  cap=0.341  decode=0.959  loop=0.960  lum60=0.02774  mean=   7.07 p98=  25.50",
+    "     9  gap=1.313  cap=0.342  decode=0.955  loop=0.955  lum60=0.02817  mean=   7.18 p98=  25.05",
+    "    10  gap=1.311  cap=0.341  decode=0.969  loop=0.970  lum60=0.02727  mean=   6.96 p98=  22.76",
+    "    11  gap=1.318  cap=0.341  decode=0.956  loop=0.957  lum60=0.02765  mean=   7.05 p98=  24.78",
+    "    12  gap=1.306  cap=0.341  decode=0.960  loop=0.961  lum60=0.02797  mean=   7.13 p98=  24.95",
+    "",
+    "  SAMPLING: measured gap 1.202 s against a nominal 0.5 s.",
+    "    CaptureViewport alone costs 0.341 s per call (min 0.341).  The nominal 0.5 s cadence is",
+    "    BELOW the tool's own floor: no decode optimisation can reach it.",
+    "",
+    "==============================================================================",
+    "E4 CRITERIA ON THE JAW RECT",
+    "==============================================================================",
+    "  c1  value=0.08401   verdict=FAIL  (max-min)/mean = (0.02817 - 0.02589) / 0.02714",
+    "  c2  value=0.00214   verdict=PASS  max |delta| between consecutive samples",
+    "  c4  value=1.08806   verdict=PASS  max/min",
+    "  lum60 series: 0.02688, 0.02614, 0.02636, 0.02757, 0.02803, 0.02589, 0.02602, 0.02774, 0.02817, 0.02727, 0.02765, 0.02797",
+    "  THRESHOLDS ARE UNCHANGED.  0.15-0.45 stands and was not widened.",
+    "",
+    "==============================================================================",
+    "P6b EMISSIVE ISOLATION -- added light OFF, so only emissive can be bright",
+    "==============================================================================",
+    "  added PointLight intensity set to 0.0 (readback 0.0)",
+    "    az000                  FRONT  headbox(788,436 176) p50=   1.11 p98=  64.47 max= 127.00  EMISSIVE SIGNAL p98-p50 =    63.36   brightest px (837,504) = 127.0",
+    "    az045                  LEFT   headbox(755,436 167) p50=   1.11 p98=  26.50 max=  28.31  EMISSIVE SIGNAL p98-p50 =    25.38   brightest px (917,493) = 28.3",
+    "    az315                  RIGHT  headbox(755,437 187) p50=   7.72 p98=  71.12 max= 255.00  EMISSIVE SIGNAL p98-p50 =    63.39   brightest px (841,511) = 255.0",
+    "    az090                  LEFT   headbox(681,436 163) p50=  45.73 p98=  68.71 max= 170.86  EMISSIVE SIGNAL p98-p50 =    22.98   brightest px (688,481) = 170.9",
+    "",
+    "  EMISSIVE SIGNAL per view (p98 - p50 of the head box with the added light at 0):",
+    "    az000                     63.36",
+    "    az045                     25.39",
+    "    az315                     63.40",
+    "    az090                     22.98",
+    "    max over views = 63.40   (a value near 0 means nothing emissive reaches a visible pixel)",
+    "  NOTE  an emissive signal of 63.40/255 survives with the added light at 0.  That is emission, not reflection.  Look at the f1_iso_*_hot_x8 crops to see whether it is a PAIR.",
+    "",
+    "  temporary PointLight destroyed: True",
+    "",
+    "==============================================================================",
+    "P7 VERDICT",
+    "==============================================================================",
+    "  the gate measured from: RIGHT (az=270, -90.0 deg off the nose)",
+    "  the front of the face is az=0, 90 deg from the gate's own pose.",
+    "  FORK: A -- INSTRUMENT",
+    "  fork                         A -- INSTRUMENT",
+    "  gate_camera_side             RIGHT",
+    "  gate_angle_off_nose_deg      -90.0",
+    "  front_azimuth                0.0",
+    "  mesh_path                    /Game/GN_Character/GN_Grandpa.GN_Grandpa",
+    "  eye_bones                    []",
+    "  emissive_default             8.0",
+    "  sampling_reachable           True"
+  ],
+  "_t0": 1791009280.964929,
+  "threat": {
+    "label": "GN_Grandpa_Threat",
+    "class": "BP_Threat_C",
+    "loc_cm": [
+      -2500.0,
+      1500.0,
+      116.0
+    ],
+    "rot_pyr": [
+      0.0,
+      45.0,
+      -0.0
+    ]
+  },
+  "aim_z_cm": 193.5,
+  "gate_pose": {
+    "az": 270.0,
+    "camera_world": [
+      -2393.9,
+      1393.9,
+      193.5
+    ],
+    "angle_off_nose_deg": -90.0,
+    "side": "RIGHT",
+    "front_camera_world_70cm": [
+      -2450.5,
+      1549.5,
+      193.5
+    ]
+  },
+  "light": {
+    "note": "temporary PointLight, far field, DESTROYED before this run returns; the level is never saved",
+    "intensities_tried": [
+      {
+        "cd": 300.0,
+        "readback_cd": "300.0",
+        "face_box": [
+          798,
+          397,
+          160
+        ],
+        "p50_255": 1.114,
+        "mean_255": 3.061,
+        "p98_255": 28.452,
+        "max_255": 121.701,
+        "bright_enough": false,
+        "not_clipped": true,
+        "in_band": false,
+        "penalty": 10.886
+      },
+      {
+        "cd": 1500.0,
+        "readback_cd": "1500.0",
+        "face_box": [
+          798,
+          397,
+          160
+        ],
+        "p50_255": 4.701,
+        "mean_255": 9.125,
+        "p98_255": 64.061,
+        "max_255": 142.023,
+        "bright_enough": false,
+        "not_clipped": true,
+        "in_band": false,
+        "penalty": 7.299
+      },
+      {
+        "cd": 6000.0,
+        "readback_cd": "6000.0",
+        "face_box": [
+          798,
+          397,
+          160
+        ],
+        "p50_255": 190.675,
+        "mean_255": 191.404,
+        "p98_255": 215.219,
+        "max_255": 233.327,
+        "bright_enough": false,
+        "not_clipped": true,
+        "in_band": false,
+        "penalty": 178.675
+      },
+      {
+        "cd": 24000.0,
+        "readback_cd": "24000.0",
+        "face_box": [
+          798,
+          397,
+          160
+        ],
+        "p50_255": 239.245,
+        "mean_255": 239.352,
+        "p98_255": 246.544,
+        "max_255": 255.0,
+        "bright_enough": false,
+        "not_clipped": true,
+        "in_band": false,
+        "penalty": 227.245
+      }
+    ],
+    "chosen_cd": 1500.0,
+    "chosen_because": "no rung was both bright enough (face p50 in (12.0, 190.0)) and unclipped (face p98 <= 248); took the lowest-penalty rung (face p50=4.70 p98=64.06) and report it as a calibration MISS -- at this exposure the face may not be readable, and that limits every conclusion below.",
+    "destroyed": "True"
+  },
+  "eye_candidates_front": {
+    "head_box": {
+      "x": 774,
+      "y": 422,
+      "size": 205
+    },
+    "candidates": [
+      {
+        "x": 908,
+        "y": 560,
+        "size": 60,
+        "why": "aimed-head-region search: argmax over 60x60 windows INSIDE the centred 205x205 head box of p98(window) - median(window).  Local contrast, not absolute brightness -- absolute brightness selects the moonlit ground on this frame.",
+        "on_front": {
+          "x": 908,
+          "y": 560,
+          "size": 60,
+          "lum_mean_255": 25.804,
+          "lum60_norm": 0.10119,
+          "min_255": 1.815,
+          "max_255": 87.654,
+          "p50_255": 3.701,
+          "p98_255": 79.44
+        },
+        "crop_png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_front70_cand1_x8.png"
+      },
+      {
+        "x": 894,
+        "y": 560,
+        "size": 60,
+        "why": "pair search",
+        "on_front": {
+          "x": 894,
+          "y": 560,
+          "size": 60,
+          "lum_mean_255": 28.254,
+          "lum60_norm": 0.1108,
+          "min_255": 1.815,
+          "max_255": 87.654,
+          "p50_255": 3.815,
+          "p98_255": 79.077
+        },
+        "crop_png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_front70_cand2_x8.png"
+      },
+      {
+        "x": 873,
+        "y": 557,
+        "size": 60,
+        "why": "pair search",
+        "on_front": {
+          "x": 873,
+          "y": 557,
+          "size": 60,
+          "lum_mean_255": 28.526,
+          "lum60_norm": 0.11187,
+          "min_255": 1.228,
+          "max_255": 87.54,
+          "p50_255": 4.114,
+          "p98_255": 79.376
+        },
+        "crop_png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_front70_cand3_x8.png"
+      },
+      {
+        "x": 861,
+        "y": 554,
+        "size": 60,
+        "why": "pair search",
+        "on_front": {
+          "x": 861,
+          "y": 554,
+          "size": 60,
+          "lum_mean_255": 27.487,
+          "lum60_norm": 0.10779,
+          "min_255": 1.228,
+          "max_255": 87.54,
+          "p50_255": 4.114,
+          "p98_255": 78.614
+        },
+        "crop_png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_front70_cand4_x8.png"
+      },
+      {
+        "x": 849,
+        "y": 551,
+        "size": 60,
+        "why": "pair search",
+        "on_front": {
+          "x": 849,
+          "y": 551,
+          "size": 60,
+          "lum_mean_255": 26.688,
+          "lum60_norm": 0.10466,
+          "min_255": 1.228,
+          "max_255": 87.54,
+          "p50_255": 4.701,
+          "p98_255": 78.522
+        },
+        "crop_png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_front70_cand5_x8.png"
+      }
+    ]
+  },
+  "e4": {
+    "c1": {
+      "value": 0.08401,
+      "verdict": "FAIL",
+      "threshold": [
+        0.15,
+        0.45
+      ],
+      "why": "(max-min)/mean = (0.02817 - 0.02589) / 0.02714"
+    },
+    "c2": {
+      "value": 0.00214,
+      "verdict": "PASS",
+      "threshold": 0.08,
+      "why": "max |delta| between consecutive samples"
+    },
+    "c4": {
+      "value": 1.08806,
+      "verdict": "PASS",
+      "threshold": 1.5,
+      "why": "max/min"
+    },
+    "lum60_series_norm": [
+      0.02688,
+      0.02614,
+      0.02636,
+      0.02757,
+      0.02803,
+      0.02589,
+      0.02602,
+      0.02774,
+      0.02817,
+      0.02727,
+      0.02765,
+      0.02797
+    ],
+    "lum60_min": 0.02589,
+    "lum60_max": 0.02817,
+    "lum60_mean": 0.02714
+  },
+  "series_rect": {
+    "x": 850,
+    "y": 401,
+    "size": 60,
+    "why": "centred on the PROJECTED JAW BONE of the front view; derived from the skeleton, not from a picture"
+  },
+  "emissive_isolation": {
+    "conditions": [
+      {
+        "tag": "az000",
+        "camera_world": [
+          -2450.5,
+          1549.5,
+          193.5
+        ],
+        "side": "FRONT",
+        "head_box": [
+          788,
+          436,
+          176
+        ],
+        "p50_255": 1.114,
+        "p98_255": 64.475,
+        "max_255": 127.0,
+        "emissive_signal_p98_minus_p50": 63.361,
+        "brightest_px": [
+          837,
+          504
+        ],
+        "brightest_val": 127.0,
+        "hot_crop_png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_iso_az000_hot_x8.png",
+        "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_iso_az000.png"
+      },
+      {
+        "tag": "az045",
+        "camera_world": [
+          -2500.0,
+          1570.0,
+          193.5
+        ],
+        "side": "LEFT",
+        "head_box": [
+          755,
+          436,
+          167
+        ],
+        "p50_255": 1.114,
+        "p98_255": 26.499,
+        "max_255": 28.314,
+        "emissive_signal_p98_minus_p50": 25.385,
+        "brightest_px": [
+          917,
+          493
+        ],
+        "brightest_val": 28.31,
+        "hot_crop_png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_iso_az045_hot_x8.png",
+        "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_iso_az045.png"
+      },
+      {
+        "tag": "az315",
+        "camera_world": [
+          -2430.0,
+          1500.0,
+          193.5
+        ],
+        "side": "RIGHT",
+        "head_box": [
+          755,
+          437,
+          187
+        ],
+        "p50_255": 7.723,
+        "p98_255": 71.118,
+        "max_255": 255.0,
+        "emissive_signal_p98_minus_p50": 63.395,
+        "brightest_px": [
+          841,
+          511
+        ],
+        "brightest_val": 255.0,
+        "hot_crop_png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_iso_az315_hot_x8.png",
+        "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_iso_az315.png"
+      },
+      {
+        "tag": "az090",
+        "camera_world": [
+          -2549.5,
+          1549.5,
+          193.5
+        ],
+        "side": "LEFT",
+        "head_box": [
+          681,
+          436,
+          163
+        ],
+        "p50_255": 45.731,
+        "p98_255": 68.714,
+        "max_255": 170.858,
+        "emissive_signal_p98_minus_p50": 22.983,
+        "brightest_px": [
+          688,
+          481
+        ],
+        "brightest_val": 170.86,
+        "hot_crop_png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_iso_az090_hot_x8.png",
+        "png": "E:\\GNight\\Research\\evidence\\eyes_face_truth_f1\\f1_iso_az090.png"
+      }
+    ],
+    "azimuths": [
+      0.0,
+      45.0,
+      315.0,
+      90.0
+    ],
+    "light_off_readback": "0.0"
+  },
+  "mcp_contracts_applied": [
+    "CaptureViewport: all SIX annotations keys sent every call (gridSpacing, gridExtent, gridHeight, maxLabelDistance, classFilter, maxLabels). A partial object fails the schema and returns a different frame than the one asked for.",
+    "annotations.classFilter is a UCLASS refPath (/Script/Engine.StaticMeshActor), never an actor path -- an actor refPath raises \"is not valid Class for property 'ClassFilter'\".",
+    "Payload read at returnValue.image.data. returnValue.image is a DICT, so len() on it is 2 and looks exactly like an empty capture.",
+    "returnValue accepted as an object OR as a JSON string; the transport decides which and the script says which it got instead of assuming.",
+    "text/event-stream unwrapped: the JSON is on a 'data:' line.",
+    "Proxies disabled for the loopback endpoint (empty ProxyHandler), matching -NoProxy in the PowerShell wrapper.",
+    "set_actor_transform is NEVER called -- it treats omitted fields as identity and once zeroed 27 actors. SetCameraTransform is used instead, and GetCameraTransform reads it back.",
+    "base64 never leaves this process: decoded to bytes, measured, written as .png, and dropped.",
+    "One worker thread per run, reused and JOINED in _shutdown before the tick callback is unregistered; no exit path abandons an in-flight request. A thread per call, never joined, faulted inside pymalloc and took the editor down on 29.09 -- see Research/editor_crash_forensics_2026-09-29.md."
+  ]
+}

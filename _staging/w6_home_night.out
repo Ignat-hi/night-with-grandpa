@@ -1,0 +1,77 @@
+=== L_HomeDawn ===
+  log : E:\GNight\_staging\pie_L_HomeDawn_212753.log
+  editor up, MCP connected
+  get_current_level : {"returnValue":"/Game/GrandpaNight/Maps/L_HomeDawn"}
+  PIE started
+  PIE WORLD CONFIRMED: UEDPIE_0_L_HomeDawn
+  AUTOPLAY READBACK: autoplay world=L_HomeDawn map=UEDPIE_0_L_HomeDawn menu_open=1 paused=1 -> menu_open=0 paused=0 attempt=51
+  t=34s  lines=3411  finished=1
+  elapsed: 34s  editor_died=False
+
+  ENGINE SAW : -log -abslog=E:\GNight\_staging\pie_L_HomeDawn_212753.log -ExecCmds=gn.night.autoplay,gn.night.verbdriver -ModelContextProtocolStartServer -ModelContextProtocolPort=8000 -ResX=1280 -ResY=720 -windowed
+  Cmd: ENTRIES FOR OUR COMMANDS : 2
+    Cmd: gn.night.autoplay
+    Cmd: gn.night.verbdriver
+  armed: autoplay=1  verbdriver=1
+  MAP_CONFIRM : 6
+    Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_HomeDawn
+    PIE: Created PIE world by copying editor world from /Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn to /Game/GrandpaNight/Maps/UEDPIE_0_L_HomeDawn.L_HomeDawn (0.008868s)
+    Bringing World /Game/GrandpaNight/Maps/UEDPIE_0_L_HomeDawn.L_HomeDawn up for play (max tick rate 3) at 2026.10.05-21.28.32
+    [GNLog] autoplay world=L_HomeDawn map=UEDPIE_0_L_HomeDawn menu_open=1 paused=1 -> menu_open=0 paused=0 attempt=51
+    [GNLog] verbdriver SPAWNED actor=GNVerbDriver_0 world=L_HomeDawn map=UEDPIE_0_L_HomeDawn beats=9 - the night below is driven, and the terminal line is 'verbdriver FINISHED'
+  AUTOPLAY : 2
+    [GNLog] autoplay armed on the core ticker
+    Display: [GNLog] autoplay OK: front end dismissed, world unpaused. The lines below are the engine playing the night.
+  VERBDRIVER : 4
+    [GNLog] verbdriver armed on the core ticker, waiting for a game world
+    [GNLog] verbdriver armed beats=9 rejected=0 night_s=360.0
+    [GNLog] verbdriver SPAWNED actor=GNVerbDriver_0 world=L_HomeDawn map=UEDPIE_0_L_HomeDawn beats=9 - the night below is driven, and the terminal line is 'verbdriver FINISHED'
+    [GNLog] verbdriver resolved pawn=GNCharacter_0 from the first player controller
+  VERBS : 10
+    [GNLog] verbdriver beat=0 verb=jump label=gate-open-jump t_script=7.74 t_world=8.08 authored=8.00 hold=0 dur=0.00 state_readback=0 noise_loudness=0.9000 audible_cm=3600 product_logs_noise=0 battery=480.00/480.00
+    [GNLog] verbdriver beat=1 verb=hold-flashlight label=torch-drain t_script=9.99 t_world=10.00 authored=10.00 hold=1 dur=105.00 state_readback=1 noise_loudness=0.0000 audible_cm=0 product_logs_noise=0 battery=480.00/480.00
+    [GNLog] verbdriver beat=2 verb=crouch label=crouch t_script=11.99 t_world=12.00 authored=12.00 hold=1 dur=8.00 state_readback=0 noise_loudness=0.2475 audible_cm=990 product_logs_noise=1 battery=478.00/480.00
+    [GNLog] verbdriver beat=3 verb=walk label=crouch-walk t_script=11.99 t_world=12.00 authored=12.00 hold=1 dur=8.00 state_readback=1 noise_loudness=0.5500 audible_cm=2200 product_logs_noise=1 battery=478.00/480.00
+    [GNLog] verbdriver beat=3 closed verb=walk label=crouch-walk t_script=20.00 held_ticks=126 state_readback=1 battery=477.29/480.00
+  VDONE : 1
+    [GNLog] verbdriver SPAWNED actor=GNVerbDriver_0 world=L_HomeDawn map=UEDPIE_0_L_HomeDawn beats=9 - the night below is driven, and the terminal line is 'verbdriver FINISHED'
+  LADDER : 3
+    [GNLog] threat state -> Wander
+    [GNLog] threat state -> Charge
+    [GNLog] threat state -> Attack
+  NOISE : NONE
+  SPRINT : NONE
+  FLASHLIGHT : 1
+    [GNLog] flashlight on battery=480.00/480.00 (100%) band=full drain=1.00/s recover=2.00/s
+  BATTERY : NONE
+  CUTSCENE : 11
+    [GNLog] cutscene endpoint BEGIN level=L_HomeDawn cue=CS_03_Dawn mirror=1 auto=1 receiver=GNCutsceneReceiver
+    [GNLog] cutscene endpoint SPAWNED endpoint='GNCutsceneEndpoint_0' level=L_HomeDawn
+    [GNLog] cutscene endpoint PLAN cutscene='None' path='/Game/GrandpaNight/Cutscenes/CS_03_Dawn' event_keys=7 engine_bound=0 driver=cxx-mirror mirror=1
+    [GNLog] cutscene mirrored cutscene='CS_03_Dawn' event_index=0 t=0.000s action='SetGameplayFlag' line_id='' flag='GN_InputLocked' accepted=1
+    [GNLog] cutscene mirrored cutscene='CS_03_Dawn' event_index=1 t=0.800s action='PlayVoiceLine' line_id='grandma_03' flag='' accepted=1
+  CAMCUT : NONE
+  VOICE : 4
+    [GNLog] voice play id=grandma_03 line=EGNVoiceLineId::Grandma03 ordinal=21 lang=ru file=grandma_03_ru.wav audio_s=2.0387 manifest_s=2.039 drift_ms=+0.27 subtitle_s=2.0387 audible=1 chars=31
+    [GNLog] voice play id=grandpa_08 line=EGNVoiceLineId::Grandpa08 ordinal=18 lang=ru file=grandpa_08_ru.wav audio_s=2.4650 manifest_s=2.465 drift_ms=+0.00 subtitle_s=2.4650 audible=1 chars=25
+    [GNLog] voice play id=grandpa_03 line=EGNVoiceLineId::Grandpa03 ordinal=13 lang=ru file=grandpa_03_ru.wav audio_s=1.5260 manifest_s=1.526 drift_ms=+0.00 subtitle_s=1.5260 audible=1 chars=26
+    [GNLog] voice play id=grandpa_08 line=EGNVoiceLineId::Grandpa08 ordinal=18 lang=ru file=grandpa_08_ru.wav audio_s=2.4650 manifest_s=2.465 drift_ms=+0.00 subtitle_s=2.4650 audible=1 chars=25
+  THREAT_NAV : 5
+    [GNLog] threat move request state=Wander result=RequestSuccessful dest=(562,1060,260) dist=174cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=88cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(624,1197,348) nav_agent=(624,1197,252) nav_mesh=(624,1197,260) agent_vs_mesh=7.8cm walkable=1 floor_impact_z=250.0 floor_normal_z=1.00 capsule_bottom_z=252.2 bottom_vs_mesh=-7.8cm
+    [GNLog] threat move request state=Wander result=RequestSuccessful dest=(343,723,260) dist=287cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=88cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=1 move=Moving partial=0 actor=(582,854,348) nav_agent=(582,854,252) nav_mesh=(582,854,260) agent_vs_mesh=7.8cm walkable=1 floor_impact_z=250.0 floor_normal_z=1.00 capsule_bottom_z=252.2 bottom_vs_mesh=-7.8cm
+    [GNLog] threat move request state=Wander result=RequestSuccessful dest=(646,1216,260) dist=616cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=88cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=1 move=Moving partial=0 actor=(139,878,348) nav_agent=(139,878,252) nav_mesh=(139,878,260) agent_vs_mesh=7.8cm walkable=1 floor_impact_z=250.0 floor_normal_z=1.00 capsule_bottom_z=252.2 bottom_vs_mesh=-7.8cm
+    [GNLog] threat move request state=Charge result=RequestSuccessful dest=(700,400,260) dist=799cm accept=150.0cm threat_nav=on-mesh threat_nav_travel=88cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(605,1188,348) nav_agent=(605,1188,252) nav_mesh=(605,1188,260) agent_vs_mesh=7.8cm walkable=1 floor_impact_z=250.0 floor_normal_z=1.00 capsule_bottom_z=252.2 bottom_vs_mesh=-7.8cm
+    [GNLog] threat move request state=Charge result=AlreadyAtGoal dest=(700,400,260) dist=216cm accept=150.0cm threat_nav=on-mesh threat_nav_travel=88cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=already-there - acceptance radius already satisfied, so nothing was requested folded_since_last_line=50 move=Idle partial=0 actor=(676,596,348) nav_agent=(676,596,252) nav_mesh=(676,596,260) agent_vs_mesh=7.8cm walkable=1 floor_impact_z=250.0 floor_normal_z=1.00 capsule_bottom_z=252.2 bottom_vs_mesh=-7.8cm
+  CHASE : NONE
+  OUTCOME : 1
+    [GNLog] night failed state=Lose trigger=jumpscare_handoff outcome=Caught night_hours=0.212 elapsed_s=12.695 event=OnNightFailed
+  ANIM : 3
+    [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'
+    [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Charge' looping=1 len=1.47s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Charge'
+    [GNLog] threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Grab' looping=0 len=0.77s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Grab'
+  NIGHTCLOCK : NONE
+  WARNINGS : 3
+    Warning: [GNLog] nav snap refused reason=no-polygon-in-slab desired_z=356.0 travel_z=0.0 snap_cm=200.0 folded=0
+    Warning: [GNLog] cutscene input released controller=GNMenuPlayerController_0
+    Warning: [GNLog] verbdriver movement SUPPRESSED reason=pawn-left-the-world trips=1 - this night's movement, chase and perception evidence is VOID, because the pawn was not where the receipt says it was. The remaining beats still fire so the script's own receipt stays complete
+  log: E:\GNight\_staging\pie_L_HomeDawn_212753.log

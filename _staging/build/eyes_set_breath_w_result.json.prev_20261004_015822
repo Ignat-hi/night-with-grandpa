@@ -1,0 +1,12 @@
+{
+ "started_utc": "2026-10-03T20:57:24Z",
+ "warnings": [],
+ "failures": [],
+ "transcript": [
+  "requested breath frequency = 1.382000 rad/s",
+  "FATAL\nTraceback (most recent call last):\n  File \"E:/GNight/_staging/build/eyes_set_breath_w.py\", line 164, in <module>\n    main()\n  File \"E:/GNight/_staging/build/eyes_set_breath_w.py\", line 135, in main\n    rec(root)\n  File \"E:/GNight/_staging/build/eyes_set_breath_w.py\", line 118, in rec\n    census.append(num(node.get_editor_property(\"const_b\")))\n    ^^^^^^\nNameError: name 'census' is not defined\n"
+ ],
+ "target": 1.382,
+ "fatal": "Traceback (most recent call last):\n  File \"E:/GNight/_staging/build/eyes_set_breath_w.py\", line 164, in <module>\n    main()\n  File \"E:/GNight/_staging/build/eyes_set_breath_w.py\", line 135, in main\n    rec(root)\n  File \"E:/GNight/_staging/build/eyes_set_breath_w.py\", line 118, in rec\n    census.append(num(node.get_editor_property(\"const_b\")))\n    ^^^^^^\nNameError: name 'census' is not defined\n",
+ "done": true
+}

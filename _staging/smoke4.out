@@ -1,0 +1,108 @@
+=== L_ParkNight / CS_01_Gate ===
+  window 26s (measured cutscene 9s + 14s)   night 200s
+  log : E:\GNight\_staging\camcut_L_ParkNight_022354.log
+
+=== log lines: 3613 ===
+  Cmd: ENTRIES : 2
+    Cmd: gn.night.autoplay
+    Cmd: py E:\GNight\_staging\build\cutscene_camcut_pie.py
+
+=== MAP (three independent ways + the engine's own UEDPIE line) ===
+  MAP_ASSERT : 5
+    [2026.10.04-21.24.18:992][  0]LogPython: [GNCAM] map_assert.editor_world           = 'L_ParkNight'
+    [2026.10.04-21.24.20:351][  2]LogPython: [GNCAM] map_assert.editor_world           = 'L_ParkNight'
+    [2026.10.04-21.24.20:351][  2]LogPython: [GNCAM] map_assert.pie_world              = 'L_ParkNight'
+    [2026.10.04-21.24.20:352][  2]LogPython: [GNCAM] map_assert.world_path_name        = '/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight'
+    [2026.10.04-21.24.20:352][  2]LogPython: [GNCAM] map_assert ALL THREE AGREE = True
+5
+  MAP_CONFIRM : 7
+    [2026.10.04-21.24.19:618][  1]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight
+    [2026.10.04-21.24.19:771][  1]LogPlayLevel: PIE: Created PIE world by copying editor world from /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight to /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight (0.152773s)
+    [2026.10.04-21.24.19:901][  1]LogWorld: Bringing World /Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight up for play (max tick rate 3) at 2026.10.05-02.24.19
+    autoplay world=L_ParkNight map=UEDPIE_0_L_ParkNight menu_open=1 paused=1 -> menu_open=0 paused=0 attempt=1
+    [2026.10.04-21.24.20:352][  2]LogPython: [GNCAM] map_assert.world_path_name        = '/Game/GrandpaNight/Maps/UEDPIE_0_L_ParkNight.L_ParkNight'
+    autoplay world=L_ParkNight map=UEDPIE_0_L_ParkNight menu_open=0 paused=0 -> menu_open=0 paused=0 attempt=1
+7
+
+=== PAWN (the dawn gate) ===
+  PAWN_START : 1
+    [2026.10.04-21.24.20:352][  2]LogPython: [GNCAM] pawn at start = {"player_controller": "PlayerController_0", "pawn_source": "GameplayStatics.get_player_character", "pawn": null, "pawn_class": null, "loc": null}
+1
+  SPAWN_WARN : NONE
+0
+
+=== CUTSCENE ===
+  CS : 4
+    cutscene endpoint BEGIN level=L_ParkNight cue=CS_01_Gate mirror=1 auto=1 receiver=GNCutsceneReceiver
+    cutscene endpoint SPAWNED endpoint='GNCutsceneEndpoint_0' level=L_ParkNight
+    cutscene endpoint PLAN cutscene='None' path='/Game/GrandpaNight/Cutscenes/CS_01_Gate' event_keys=7 engine_bound=0 driver=cxx-mirror mirror=1
+    cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0
+4
+
+=== THE SAMPLES (one field line each, paired with a PNG) ===
+  sample lines : 75
+    t=  1.45  vt=SpectatorPawn    cine=1  threat_d=-         shot=L_ParkNight_CS_01_Gate_cut_000.png
+    t=  1.05  vt=SpectatorPawn    cine=1  threat_d=-         shot=L_ParkNight_CS_01_Gate_cut_000.png
+    t=  0.64  vt=SpectatorPawn    cine=1  threat_d=-         shot=L_ParkNight_CS_01_Gate_cut_000.png
+    t=  0.28  vt=SpectatorPawn    cine=1  threat_d=-         shot=L_ParkNight_CS_01_Gate_cut_000.png
+    t=  2.08  vt=SpectatorPawn    cine=1  threat_d=-         shot=L_ParkNight_CS_01_Gate_cut_004.png
+    t=  2.42  vt=SpectatorPawn    cine=1  threat_d=-         shot=L_ParkNight_CS_01_Gate_cut_005.png
+    t=  2.75  vt=SpectatorPawn    cine=1  threat_d=-         shot=L_ParkNight_CS_01_Gate_cut_006.png
+    t=  3.15  vt=SpectatorPawn    cine=1  threat_d=-         shot=L_ParkNight_CS_01_Gate_cut_007.png
+    ...
+    t= 24.74  vt=SpectatorPawn    cine=0  threat_d=-         shot=L_ParkNight_CS_01_Gate_cut_071.png
+    t= 25.07  vt=SpectatorPawn    cine=0  threat_d=-         shot=L_ParkNight_CS_01_Gate_cut_072.png
+    t= 25.41  vt=SpectatorPawn    cine=0  threat_d=-         shot=L_ParkNight_CS_01_Gate_cut_073.png
+    t= 25.74  vt=SpectatorPawn    cine=0  threat_d=-         shot=L_ParkNight_CS_01_Gate_cut_074.png
+
+  CUT_SUMMARY : 1
+    [2026.10.04-21.24.54:174][101]LogPython: [GNCAM] CUT {"frames_total": 75, "frames_with_cine_view_target": 0, "frames_with_pawn_view_target": 0, "distinct_view_targets": ["SpectatorPawn"], "cine_actor_names_in_world": ["CS_01_Gate_Cam_0"], "first_cine_t": null, "last_cine_t": null, "cine_span_s": 0.0, "cine_cam_transforms": [], "screenshots_requested": 75}
+1
+  VERDICT : 1
+    [2026.10.04-21.24.54:174][101]LogPython: [GNCAM] VERDICT {"CAMERA_CUT_TOOK_VIEW_TARGET": false, "samples": 75, "cine_frames": 0, "pawn_frames": 0, "distinct_view_targets": ["SpectatorPawn"], "screenshots_requested": 75, "errors": 113, "map_all_three_agree": true}
+1
+
+=== PRODUCT BUCKETS (the night itself) ===
+  AUTOPLAY : 4
+    autoplay armed on the core ticker
+    autoplay OK: front end dismissed, world unpaused. The lines below are the engine playing the night.
+    autoplay armed on the core ticker
+    autoplay OK: front end dismissed, world unpaused. The lines below are the engine playing the night.
+4
+  THREAT : 3
+    threat state -> Wander
+    threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'
+    threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'
+3
+  CHASE : NONE
+0
+  NIGHT : NONE
+0
+  WARNINGS : 24
+    threat nav projection FAILED (attempt 1/60) threat='BP_Threat_C_0' requested=(-2500,1500,116) rungs=(200,600,1500)cm reason=no-polygon-within-max-ladder-extent - the NavMeshBoundsVolume does not cover this point, or the navmesh was never built there - the Recast bake may still be running, so this will be retried; a level that fails every attempt has a NavMeshBoundsVolume that does not cover the spawn, which no retry can fix.
+    threat nav projection: retrying every 8.0s for up to 60 attempts. Until one lands he is off-mesh and will not move, because MoveToLocation fails from an off-navmesh start and GNThreat discards EPathFollowingRequestResult (cpp:792,803,815,833).
+    nav snap refused reason=no-polygon-in-slab desired_z=116.0 travel_z=0.0 snap_cm=200.0 folded=3
+    cutscene input released controller=PlayerController_0
+    nav snap refused reason=no-polygon-in-slab desired_z=116.0 travel_z=0.0 snap_cm=200.0 folded=5
+    nav snap refused reason=no-polygon-in-slab desired_z=116.0 travel_z=0.0 snap_cm=200.0 folded=5
+24
+  errors/ensures : 0
+
+=== PNGs ON DISK ===
+  L_ParkNight PNGs : 0
+
+=== VERDICT FROM result.json ===
+{
+  "CAMERA_CUT_TOOK_VIEW_TARGET": false,
+  "samples": 75,
+  "cine_frames": 0,
+  "pawn_frames": 0,
+  "distinct_view_targets": [
+    "SpectatorPawn"
+  ],
+  "screenshots_requested": 75,
+  "errors": 113,
+  "map_all_three_agree": true
+}
+
+  log: E:\GNight\_staging\camcut_L_ParkNight_022354.log

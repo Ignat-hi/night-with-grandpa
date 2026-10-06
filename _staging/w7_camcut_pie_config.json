@@ -1,0 +1,13 @@
+{
+  "map": "L_HomeDawn",
+  "cutscene": "CS_03_Dawn",
+  "cs_seconds": 11.0,
+  "window_s": 45.0,
+  "night_s": 420,
+  "sample_gap_s": 0.3,
+  "shot_w": 1280,
+  "shot_h": 720,
+  "full_night": false,
+  "hold_editor": true,
+  "editor_world_confirmed": "L_HomeDawn"
+}

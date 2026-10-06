@@ -1,0 +1,273 @@
+{
+ "checks": [
+  {
+   "detail": "got 0.180000000000",
+   "name": "tonemap control filmic(0.18)==0.18",
+   "pass": true
+  },
+  {
+   "detail": "asymptote 259.4325",
+   "name": "curve asymptote > 255 (so 255 needs L>=10.1)",
+   "pass": true
+  },
+  {
+   "detail": "back 3.700000000",
+   "name": "luma255/luma255_inverse round-trip",
+   "pass": true
+  },
+  {
+   "detail": "series max/min = 1.00000 < 1.020: the signal did not move. This is a dead LED, a frozen Time input, or an aim off the eye -- and NOT a pass.",
+   "name": "dead-LED: liveness says NOT live",
+   "pass": true
+  },
+  {
+   "detail": "no liveness: series max/min = 1.00000 < 1.020: the signal did not move. This is a dead LED, a frozen Time input, or an aim off the eye -- and NOT a pass.. A non-moving series must never produce a criterion verdict.",
+   "name": "dead-LED: criterion 1 FAILS",
+   "pass": true
+  },
+  {
+   "detail": "no liveness: series max/min = 1.00000 < 1.020: the signal did not move. This is a dead LED, a frozen Time input, or an aim off the eye -- and NOT a pass.. max/min <= 1.50 is trivially satisfied by a signal that never moves, so this verdict is withheld.",
+   "name": "dead-LED: criterion 4 FAILS (this is the one that used to PASS)",
+   "pass": true
+  },
+  {
+   "detail": "ungated verdict PASS on c4=1.0000",
+   "name": "dead-LED: ungated criterion 4 would have PASSED (documents the defect)",
+   "pass": true
+  },
+  {
+   "detail": "series max/min = 1.04675 >= 1.020, so the signal moved",
+   "name": "breathing series: liveness says LIVE",
+   "pass": true
+  },
+  {
+   "detail": "planted 0.894627, recovered 0.895841399891685",
+   "name": "K fit recovers a planted K",
+   "pass": true
+  },
+  {
+   "detail": "rel width 0.19032, luma span 11.20",
+   "name": "K tolerance at the shipped value is reported and finite",
+   "pass": true
+  },
+  {
+   "detail": "shipped 0.19032 vs target 0.04039  (luma span 11.20 -> 52.36)",
+   "name": "K tolerance at the TARGET is TIGHTER than at the shipped value",
+   "pass": true
+  },
+  {
+   "detail": "centre 0.595 band 0.369..0.8210000000000001",
+   "name": "solver returns a value inside its own band",
+   "pass": true
+  },
+  {
+   "detail": "margin 0.05936122879416289",
+   "name": "solver centre has margin ABOVE the criterion-1 floor",
+   "pass": true
+  },
+  {
+   "detail": "",
+   "name": "solver keeps the band verbatim (0.15..0.45 NOT widened)",
+   "pass": true
+  },
+  {
+   "detail": "crest 189.4040355148265..211.44323693846843 ceiling 245",
+   "name": "solver centre keeps the predicted crest under the ceiling",
+   "pass": true
+  },
+  {
+   "detail": "shipped crest 251.00, ceiling 245",
+   "name": "shipped EyeEmissive 4.0 really does breach the crest ceiling (the reason for the lane)",
+   "pass": true
+  },
+  {
+   "detail": "core uniformity spread 0.6300 > 0.06 across 12 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "name": "pathological uniformity is REPORTED (not gated)",
+   "pass": true
+  },
+  {
+   "detail": "core uniformity spread 0.1495 > 0.06 across 48 bright px. REPORTED, NOT GATED: a curved, point-lit, specular lobe always has a gradient at this width, and uniformity is a noise term that must be compared to the signal, not to a constant.  See core_placement_verdict and breath_modulation.",
+   "name": "a core at the MEASURED 0.1495 uniformity is not an error any more",
+   "pass": true
+  },
+  {
+   "detail": "only 50.0% of the rect is above 0.55 of its own max (< 60%): the locator did not put the rect on the eye core",
+   "name": "placement gate REJECTS a rect half off the eye",
+   "pass": true
+  },
+  {
+   "detail": "100.0% of the rect is on the eye core (>= 60% required)",
+   "name": "placement gate ACCEPTS the measured real case (48/48 bright)",
+   "pass": true
+  },
+  {
+   "detail": "bright_fraction=0.50 < 0.60 must fail",
+   "name": "placement gate takes bright_fraction when present",
+   "pass": true
+  },
+  {
+   "detail": "\"core_placement_verdict needs bright_n and dark_n (or bright_fraction); got keys",
+   "name": "placement gate RAISES on a missing field rather than defaulting",
+   "pass": true
+  },
+  {
+   "detail": "static fixture mean 63.12 display (real bright_mean 58.18..66.61)",
+   "name": "FIXTURE CALIBRATION: operating level matches the real on-eye core (58..67)",
+   "pass": true
+  },
+  {
+   "detail": "static raw rel_range 1.05454 against the real 1.01576 (34 smp) .. 1.06461 (26 smp).  This is what makes the control a REAL one: is_live() reads >= 1.02, so at this setting the OLD test calls the static source LIVE -- exactly the failure being fixed.",
+   "name": "FIXTURE CALIBRATION: the confound magnitude is inside the MEASURED real band",
+   "pass": true
+  },
+  {
+   "detail": "static residual 1.606e-04 L against the real 2.12e-04 (34 smp) .. 2.92e-04 (26 smp).  If the fixture's noise is far below the real noise, sigma collapses and a STATIC source can reach the threshold -- which is exactly what a too-small sigma floor permits.",
+   "name": "FIXTURE CALIBRATION: the NOISE floor matches the real receipts",
+   "pass": true
+  },
+  {
+   "detail": "verdict FAIL -- t=2.84 amp=0.000111 L resid=0.000161 L | breath amplitude 0.000111 L is 2.84 sigma from zero (< 3.0 required), against a residual noise of 0.000161 L (derived qu",
+   "name": "NEGATIVE CONTROL: a STATIC source FAILS criterion 5",
+   "pass": true
+  },
+  {
+   "detail": "raw max/min = 1.05454 (>= 1.020), so is_live() would call this LIVE -- which is exactly the defect criterion 5 exists to catch",
+   "name": "NEGATIVE CONTROL is a REAL control: the static series still MOVES on the raw test",
+   "pass": true
+  },
+  {
+   "detail": "verdict PASS -- t=23.53 amp=0.039922 L resid=0.006995 L | breath is 23.53 sigma (>= 3.0) and realises 100.1% of the authored modulation (amplitude 0.03992 L vs authored 0.03990 L",
+   "name": "POSITIVE CONTROL: the SAME series WITH a breath PASSES criterion 5",
+   "pass": true
+  },
+  {
+   "detail": "n=34 both, dt=0.388351 both, eye_xy identical to 1e-12 -- the ONLY difference is with_breath",
+   "name": "the two controls are the SAME experiment: identical n, interval, span and pose scale",
+   "pass": true
+  },
+  {
+   "detail": "static realises 0.2770% of the authored modulation against the breathing control's 100.1% -- a factor of 361, and the static sits 36x below the 10% policy floor.  This is the leg that decides, and it decides by a wide margin.",
+   "name": "the controls are separated on the VISIBILITY leg by a wide margin",
+   "pass": true
+  },
+  {
+   "detail": "raising the fixture's unmodelled nuisance 16x moves the static t only 2.84 -> 2.57, so the significance leg alone is marginal at n=34; the visibility leg is what makes the control decisive",
+   "name": "DOCUMENTED LIMIT: the static t-statistic is leakage-limited, not noise-limited",
+   "pass": true
+  },
+  {
+   "detail": "observed 0.03992 L vs authored 0.03990 L -> 100.1%, a shortfall of 0.00002 L against a standard error of 0.00170 L, i.e. 0.01 sigma.  Judged against the FIT'S OWN uncertainty rather than a tolerance picked here: 34 samples cannot resolve the authored amplitude better than that, and claiming otherwise would be the same class of error this whole change fixes.",
+   "name": "criterion 5 RECOVERS the planted breath amplitude to within its OWN standard error",
+   "pass": true
+  },
+  {
+   "detail": "observed RELATIVE depth is 1.0192 vs the authored 1.0772 -> dilution 0.9462, i.e. the lit surface makes the breath look 5% weaker than it is.  Physics, not loss.",
+   "name": "the dilution a lit surface imposes is REPORTED, not folded into the ratio",
+   "pass": true
+  },
+  {
+   "detail": "on a noiseless clamped breath, 2*amp/mean over-states by 1.2024x in DISPLAY and 1.2149x in LINEAR -- 1.03% apart, so it cancels in a like-for-like ratio.  (An earlier version of the solver reported 3.46x here; that figure was the missing column scaling in _ols, not the domain, and it is the reason this check exists.)",
+   "name": "the ratio is DOMAIN-ROBUST: display and linear carry the same estimator bias",
+   "pass": true
+  },
+  {
+   "detail": "static breath amplitude 0.00011 L vs authored 0.03990 L -> 0.2770% realised, i.e. 36x below the 10% policy floor",
+   "name": "the STATIC control realises essentially NOTHING of the authored modulation",
+   "pass": true
+  },
+  {
+   "detail": "unit rms 0.288675 display LEVELS (0-255); at the measured operating point L=0.073 and n_px=48 -> 6.069e-05 L, at n_px=192 -> 3.034e-05 L",
+   "name": "the sigma floor is DERIVED from 8-bit depth, the pixel count and the curve's local slope",
+   "pass": true
+  },
+  {
+   "detail": "floor 6.2149e-05 L at the fixture's own mean radiance 0.0772 -- the same quantity the fixture injects, so the clamp is checked against the thing it models",
+   "name": "the sigma floor agrees with the INJECTED rounding in the fixture (units agree)",
+   "pass": true
+  },
+  {
+   "detail": "at L=5.0 (the display-247 shoulder the old K produced) the floor is 2.503e-02 L vs 1.096e-04 L at L=0.2 -- a FIXED display-domain floor would be mis-scaled by 229x exactly where the curve is flattest and the resolution worst",
+   "name": "the sigma floor is OPERATING-POINT AWARE: it rises in the Filmic shoulder",
+   "pass": true
+  },
+  {
+   "detail": "6 samples at 3.8 s = 1.51 samples/cycle must be UNVERIFIED, never PASS",
+   "name": "criterion 5 REFUSES an under-sampled series instead of reporting a t on it",
+   "pass": true
+  },
+  {
+   "detail": "dropped t_rel from one row",
+   "name": "breath_modulation RAISES, naming the field, when a sample is missing a value",
+   "pass": true
+  },
+  {
+   "detail": "dropped eye_xy from one row",
+   "name": "breath_modulation RAISES on a missing eye_xy rather than assuming pose=0",
+   "pass": true
+  },
+  {
+   "detail": "planted 0.894627, recovered 0.8958413998916845",
+   "name": "two-point K fit recovers a planted K",
+   "pass": true
+  },
+  {
+   "detail": "CONSISTENT: the two operating points differ by 0.0000% in K, threshold 5%",
+   "name": "two-point solve REPORTS cross-point agreement (the real purpose of point 2)",
+   "pass": true
+  },
+  {
+   "detail": "max pairwise separation 2.479e-15 (threshold 5%)",
+   "name": "planted data: the two operating points AGREE on one K",
+   "pass": true
+  },
+  {
+   "detail": "joint 0.18701 >= best single 0.04039 -- so quote K from the target point alone",
+   "name": "HONEST: joint tolerance is NOT better than the best single point (documented limit)",
+   "pass": true
+  },
+  {
+   "detail": "the two-point solve needs >= 2 points of >= 8 paired samples, got 1 point(s)",
+   "name": "two-point solver REFUSES a single point (no false confidence)",
+   "pass": true
+  },
+  {
+   "detail": "set_eye_emissive_runtime calls in run(): 1",
+   "name": "--apply is WIRED to the real setter inside run(), not just printed",
+   "pass": true
+  },
+  {
+   "detail": "an unverified apply must abort the run, not warn",
+   "name": "run() REFUSES to continue when the setter did not read back",
+   "pass": true
+  },
+  {
+   "detail": "guards against the ARGS.get('apply') or SHIPPED fallback that caused the defect",
+   "name": "the K fit is fed the value the setter VERIFIED, never a bare ARGS[\"apply\"]",
+   "pass": true
+  },
+  {
+   "detail": "resolved 4.0 via GN_Face.uasset tag 0x0049D1+25 (package_bytes) -- the value is MEASURED, and its provenance is stated",
+   "name": "the None crash is FIXED: rec.ok=True with value=None no longer raises",
+   "pass": true
+  },
+  {
+   "detail": "source=package_bytes control_ok=True why=all three documented values read exactly and are distinct, s",
+   "name": "the fallback to package bytes says SO, rather than passing silently",
+   "pass": true
+  },
+  {
+   "detail": "names every rung tried (608 chars) and explicitly refuses the constant fallback",
+   "name": "with NO readable source the resolver RAISES instead of guessing",
+   "pass": true
+  },
+  {
+   "detail": "resolved 0.575 via rec['value']",
+   "name": "a real editor value takes precedence over the package fallback",
+   "pass": true
+  }
+ ],
+ "failed": 0,
+ "n": 53,
+ "passed": 53,
+ "verdict": "PASS"
+}

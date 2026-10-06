@@ -1,0 +1,63 @@
+{
+ "started_utc": "2026-10-03T19:52:58Z",
+ "material_path": "/Game/GN_Character/GN_Face",
+ "try_pin_name_api": true,
+ "stage_done": [
+  "load",
+  "census",
+  "scalars_textures"
+ ],
+ "properties": {},
+ "all_expressions": [],
+ "instances": [],
+ "threat_slots": [],
+ "eval": {},
+ "failures": [],
+ "warnings": [],
+ "transcript": [
+  "loaded /Game/GN_Character/GN_Face",
+  "-- flushed receipt; stages complete: load",
+  "expression_count = 19",
+  "classes: MaterialExpressionTextureSample, MaterialExpressionTime, MaterialExpressionMultiply, MaterialExpressionSine, MaterialExpressionMultiply, MaterialExpressionAdd, MaterialExpressionTime, MaterialExpressionMultiply, MaterialExpressionSine, MaterialExpressionMultiply, MaterialExpressionAdd, MaterialExpressionClamp, MaterialExpressionTextureSample, MaterialExpressionScalarParameter, MaterialExpressionMultiply, MaterialExpressionMultiply, MaterialExpressionConstant, MaterialExpressionConstant, MaterialExpressionLinearInterpolate",
+  "-- flushed receipt; stages complete: load, census",
+  "scalar parameter names: EyeEmissive",
+  "EyeEmissive DEFAULT = 8.0   (E2 authored 8.0)",
+  "texture used: /Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k",
+  "texture used: /Game/GN_Character/antag_face_4k.antag_face_4k"
+ ],
+ "flushed_utc": "2026-10-03T19:52:58Z",
+ "expression_count": 19,
+ "expression_classes": [
+  "MaterialExpressionTextureSample",
+  "MaterialExpressionTime",
+  "MaterialExpressionMultiply",
+  "MaterialExpressionSine",
+  "MaterialExpressionMultiply",
+  "MaterialExpressionAdd",
+  "MaterialExpressionTime",
+  "MaterialExpressionMultiply",
+  "MaterialExpressionSine",
+  "MaterialExpressionMultiply",
+  "MaterialExpressionAdd",
+  "MaterialExpressionClamp",
+  "MaterialExpressionTextureSample",
+  "MaterialExpressionScalarParameter",
+  "MaterialExpressionMultiply",
+  "MaterialExpressionMultiply",
+  "MaterialExpressionConstant",
+  "MaterialExpressionConstant",
+  "MaterialExpressionLinearInterpolate"
+ ],
+ "scalar_parameter_names": [
+  "EyeEmissive"
+ ],
+ "EyeEmissive_default": 8.0,
+ "textures": [
+  {
+   "path": "/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k"
+  },
+  {
+   "path": "/Game/GN_Character/antag_face_4k.antag_face_4k"
+  }
+ ]
+}

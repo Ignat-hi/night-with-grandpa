@@ -1,0 +1,15 @@
+{
+ "mode": null,
+ "level": "L_ParkNight",
+ "started_utc": null,
+ "elapsed_s": 0.02,
+ "map_assert": {},
+ "pie": {},
+ "threat": {},
+ "rel_yaw": null,
+ "face_azimuth_actor_deg": null,
+ "frames": [],
+ "predicted_face_azimuth_deg": 0.0,
+ "warnings": [],
+ "failures": []
+}

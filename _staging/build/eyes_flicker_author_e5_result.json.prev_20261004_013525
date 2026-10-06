@@ -1,0 +1,25 @@
+{
+ "started_utc": "2026-10-03T20:34:16Z",
+ "material": "/Game/GN_Character/GN_Face",
+ "target": {
+  "EyeEmissive": 4.0,
+  "BreathAmp": 0.42,
+  "MicroAmp": 0.03,
+  "FlickerMin": 0.55,
+  "FlickerMax": 1.45,
+  "BreathW_rad_s": 1.382,
+  "expected_period_s": 4.5464
+ },
+ "steps": [
+  "done"
+ ],
+ "warnings": [],
+ "failures": [],
+ "transcript": [
+  "loaded /Game/GN_Character/GN_Face",
+  "  walked 15 nodes reachable from MP_EMISSIVE_COLOR (the asset census count is separate)"
+ ],
+ "fatal": "Traceback (most recent call last):\n  File \"E:/GNight/_staging/build/eyes_flicker_author_e5.py\", line 560, in <module>\n    main()\n  File \"E:/GNight/_staging/build/eyes_flicker_author_e5.py\", line 288, in main\n    R[\"before\"][\"walked_nodes\"] = len(nodes)\n    ~^^^^^^^^^^\nKeyError: 'before'\n",
+ "done": true,
+ "flushed_utc": "2026-10-03T20:34:16Z"
+}

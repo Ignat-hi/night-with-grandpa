@@ -1,0 +1,19 @@
+{
+ "asset": "/Game/GrandpaNight/PhysicalMaterials/PM_GN_Default",
+ "ordinal": 0,
+ "surface_type_name": "SurfaceType_Default",
+ "expect": "WetConcrete",
+ "set": true,
+ "read_back": "<PhysicalSurface.SURFACE_TYPE_DEFAULT: 0>",
+ "saved": true,
+ "unreachable": [
+  "PM_GN_WetConcrete (SurfaceType1)",
+  "PM_GN_Gravel (SurfaceType2)",
+  "PM_GN_MetalGrate (SurfaceType3)",
+  "PM_GN_NegCtrl_NoSurface (SurfaceType_Default)",
+  "PM_GN_NegCtrl_UnmappedSlot (SurfaceType4)"
+ ],
+ "blocker": "EPhysicalSurface enumerators other than SurfaceType_Default are UMETA(Hidden) (ChaosEngineInterface.h:22-85) and are not emitted into the Python stub; the binding's nativizer rejects int and str alike. Measured, with a positive control.",
+ "errors": [],
+ "read_back_via": "back.value"
+}

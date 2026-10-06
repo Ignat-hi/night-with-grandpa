@@ -1,0 +1,56 @@
+{
+  "AutomationLibrary": true,
+  "screenshot_methods": [
+    "finish_loading_before_screenshot",
+    "get_default_screenshot_options_for_gameplay",
+    "get_default_screenshot_options_for_rendering",
+    "take_automation_screenshot",
+    "take_automation_screenshot_at_camera",
+    "take_automation_screenshot_of_ui",
+    "take_high_res_screenshot"
+  ],
+  "doc.take_high_res_screenshot": "X.take_high_res_screenshot(res_x, res_y, filename, camera=None, mask_enabled=False, capture_hdr=False, comparison_tolerance=ComparisonTolerance.LOW, comparison_notes=\"\", delay=0.000000, force_game_view=True) -> AutomationEditorTask\r\ntake high res screenshot in editor.\r\n\r\nArgs:\r\n    res_x (int32): \r\n    res_y (int32): \r\n    filename (str): \r\n    camera (CameraActor): \r\n    mask_enabled (bool): \r\n  ",
+  "call.take_high_res_screenshot(640,360,path)": "returned AutomationEditorTask",
+  "call.take_high_res_screenshot(0.0,0,0,path) [OLD SHAPE]": "EXC: TypeError: AutomationLibrary: Failed to convert parameter 'filename' when calling function 'AutomationBlueprintFunctionLibrary.TakeHighResScreenshot' on 'Default__AutomationBlueprintFunctionLibrary'\n  TypeError: NativizeProperty: Cannot nativize 'int' as 'Filename' (StrProperty)\n    TypeError: Nativize: Cannot nativize 'int' as 'String'",
+  "PlayerController.get_view_target exists": true,
+  "CineCameraActor exists": true,
+  "CameraComponent exists": true,
+  "Actor.get_actor_location": true,
+  "CameraComponent.get_field_of_view": false,
+  "EditorLevelLibrary.get_game_world": false,
+  "UnrealEditorSubsystem.get_game_worlds": "EXC: AttributeError: 'UnrealEditorSubsystem' object has no attribute 'get_game_worlds'",
+  "EditorLevelLibrary.get_editor_world": "L_ParkNight",
+  "asset.CS_01_Gate": {
+    "asset": "CS_01_Gate",
+    "class": "LevelSequence",
+    "tracks": 2,
+    "track_classes": [
+      "MovieSceneEventTrack",
+      "MovieSceneCameraCutTrack"
+    ],
+    "bindings": 1,
+    "first_binding_id_ok": true
+  },
+  "asset.CS_02_Factory": {
+    "asset": "CS_02_Factory",
+    "class": "LevelSequence",
+    "tracks": 2,
+    "track_classes": [
+      "MovieSceneEventTrack",
+      "MovieSceneCameraCutTrack"
+    ],
+    "bindings": 1,
+    "first_binding_id_ok": true
+  },
+  "asset.CS_03_Dawn": {
+    "asset": "CS_03_Dawn",
+    "class": "LevelSequence",
+    "tracks": 2,
+    "track_classes": [
+      "MovieSceneEventTrack",
+      "MovieSceneCameraCutTrack"
+    ],
+    "bindings": 1,
+    "first_binding_id_ok": true
+  }
+}

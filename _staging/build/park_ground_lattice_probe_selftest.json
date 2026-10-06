@@ -1,0 +1,159 @@
+{
+  "schema": "park_ground_lattice_probe/2.0",
+  "probe": "park_ground_lattice_probe.py",
+  "mode": "SELFTEST",
+  "generated_utc": "2026-10-04T18:15:55Z",
+  "camera_model": {
+    "eye_cm": 164.0,
+    "pitch_down_deg": 22.0,
+    "vfov_deg": 58.7,
+    "hfov_deg": 88.9,
+    "vfov_status": "UNVERIFIED -- nothing in this project states the editor viewport FOV. This is the single largest error term in the inversion."
+  },
+  "quarantine": {
+    "notice": "QUARANTINED: lateral estimator disabled; the fixture has no lateral structure",
+    "status": "QUARANTINED",
+    "channel": "lateral (column) estimator: band_col_profile -> detect_lines -> line_intervals -> lateral_tile_cm",
+    "opt_in_flag": "--enable-lateral",
+    "opt_in_seen": false,
+    "gate_is_two_conditions": "the flag alone does NOT open the channel; lateral_control_status() must also report LAT-POS passed AND LAT-NEG null, in this process.",
+    "controls": {
+      "evaluated": true,
+      "positive_passed": false,
+      "negative_null": false,
+      "open": false,
+      "positive": {
+        "passed": false,
+        "fail": "LAT-POS: 1 lines detected but NO interval cleared min_gap=4 -- the fixture's own structure is not being resolved"
+      },
+      "negative": {
+        "fixture": "10 m DEPTH lattice, no lateral component",
+        "n_lines": 18,
+        "intervals_head": [
+          17,
+          6,
+          12,
+          11,
+          6,
+          6,
+          6,
+          5
+        ],
+        "spacing_px": 6,
+        "tile_cm": 15.719673630002548,
+        "null": false
+      },
+      "detail": "CLOSED: opt-in flag --enable-lateral absent; CONTROL LAT-POS did not pass (LAT-POS: 1 lines detected but NO interval cleared min_gap=4 -- the fixture's own structure is not being resolved); CONTROL LAT-NEG did not return a null (it manufactured 18 lines / 15.7 cm).  The opt-in flag alone does NOT open this channel -- the controls must pass in this process."
+    },
+    "emits_when_closed": "NOTHING. No numeric key is present at all -- not zero, not null, ABSENT. Zero is a number and a 0 under a field named tile_cm reads as a measurement of zero."
+  },
+  "admissible": {
+    "exactly_one_quantity": "RATIO = implied_world_tile_m / (10.000/k), compared across the k candidates.",
+    "ratio": {
+      "warning_before_you_quote_anything": "The RATIO above is admissible. ANY ABSOLUTE TILE IS NOT, and this run measured by how much. On the ORDINAL FIT the absolute tile moves 2.179x at +10% vFOV and 0.413x at -10% -- i.e. a factor of 2.419 DOWNWARD -- which reproduces the carried '2.18x / 2.42x' claim on this build. On the NEAREST-PAIR inversion the same sweep moves only 0.906x / 1.115x, so those two carried figures MUST NOT be quoted beside a nearest-pair number. vFOV=58.7 deg is UNVERIFIED in this project: nothing here states the editor viewport FOV. Do not read the ratio as a tile size.",
+      "vfov_sensitivity": {
+        "note": "MEASURED by CONTROL F of this run, on this build. Not inherited from a report.",
+        "which_estimator_the_carried_2_18x_2_42x_belong_to": "the ORDINAL FIT (fit_depth_family). NOT the nearest-pair inversion, whose sensitivity is about 1.1x. The header never said which, and a reader would reasonably have assumed the estimator named nearest to the number.",
+        "absolute_multiplier_fit_at_+10pct_vFOV": 2.179116346547116,
+        "absolute_multiplier_fit_at_-10pct_vFOV": 0.4133637585814986,
+        "absolute_multiplier_fit_downward_magnitude_at_-10pct_vFOV": 2.419176764386906,
+        "absolute_multiplier_nearest_pair_at_+10pct_vFOV": 0.9059852372766262,
+        "absolute_multiplier_nearest_pair_at_-10pct_vFOV": 1.1145259364609639,
+        "absolute_tile_nominal_m": {
+          "fit": 10.291108600590244,
+          "nearest_pair": 9.893091605413812
+        },
+        "sensitivity_check_passed": true,
+        "carried_claim": {
+          "text": "the ABSOLUTE tile moves by 2.18x (+10%) and 2.42x (-10%)",
+          "attributed_by_this_header_to": "UNDECLARED -- corrected here to the ordinal fit, with the -10% figure stated as a downward magnitude (1/x)",
+          "reproduced_fit_at_+10pct": true,
+          "reproduced_fit_at_-10pct_inverse": true
+        },
+        "ratio_error_by_vFOV_factor": [
+          {
+            "vFOV_factor": 0.9,
+            "error_pct": 25.407939942864687
+          },
+          {
+            "vFOV_factor": 0.95,
+            "error_pct": 16.838365196300742
+          },
+          {
+            "vFOV_factor": 1.0,
+            "error_pct": 1.316199604238233
+          }
+        ],
+        "max_sigma_by_vFOV_factor": [
+          {
+            "vFOV_factor": 0.9,
+            "max_sigma": 26.08289987855302
+          },
+          {
+            "vFOV_factor": 0.95,
+            "max_sigma": 14.432591027759544
+          },
+          {
+            "vFOV_factor": 1.05,
+            "max_sigma": 8.663065197838822
+          },
+          {
+            "vFOV_factor": 1.1,
+            "max_sigma": 11.259784390161851
+          }
+        ]
+      },
+      "candidates": []
+    },
+    "null_result_meaning": "NO LINES AT ANY k means 'NO LATTICE MEASURABLE'. Never 'the grid is fixed', never 'the artifact is gone'. A negative measurement cannot distinguish 'no artifact' from 'instrument too weak at this k', and the k=0.25 fixture proves that on a signal known to be present. The zero is admissible only because CONTROL B proved the instrument on a flat frame first."
+  },
+  "inadmissible": [
+    {
+      "quantity": "lateral_channel_global",
+      "value": "NOT EMITTED -- quarantined",
+      "why": "CONTROL L measures 18 lines and a 15.7 cm tile from a fixture with no lateral structure, so the channel manufactures a number from nothing. Closing it needs a fixture with a KNOWN lateral component that the estimator recovers (CONTROL LAT-POS) and a depth-only fixture it leaves empty (CONTROL LAT-NEG). Both are run below; while either fails, this channel emits nothing at all -- not zero, ABSENT."
+    },
+    {
+      "quantity": "predicted_screen_period_px_per_candidate_k",
+      "value": [
+        {
+          "k": 1.0,
+          "tile_m": 10.0,
+          "predicted_px": 85.10902396270835
+        },
+        {
+          "k": 0.25,
+          "tile_m": 40.0,
+          "predicted_px": 21.589200132332333
+        },
+        {
+          "k": 0.5,
+          "tile_m": 20.0,
+          "predicted_px": 43.05196191083884
+        },
+        {
+          "k": 2.5,
+          "tile_m": 4.0,
+          "predicted_px": 197.02185978920184
+        }
+      ],
+      "why": "A forward projection of the camera model, not a measurement of anything. It is here so a reader can see what the instrument EXPECTED before seeing what it found -- which matters, because an expectation printed beside a result invites the reader to treat agreement as evidence. It becomes evidence only once vFOV is measured."
+    },
+    {
+      "quantity": "vfov_degree_assumption",
+      "value": 58.7,
+      "why": "Nothing in this project states the editor viewport FOV. It is the single largest error term in every inversion in this file. The park's own masonry would pin it exactly (36.92 m of wall across a known screen width); until someone measures it, every absolute length here carries an unquantified scale error."
+    },
+    {
+      "quantity": "carried_header_sensitivity_claim",
+      "value": {
+        "text": "the ABSOLUTE tile moves by 2.18x (+10%) and 2.42x (-10%)",
+        "attributed_by_this_header_to": "UNDECLARED -- corrected here to the ordinal fit, with the -10% figure stated as a downward magnitude (1/x)",
+        "reproduced_fit_at_+10pct": true,
+        "reproduced_fit_at_-10pct_inverse": true
+      },
+      "why": "The sentence 'the ABSOLUTE tile moves by 2.18x (+10%) and 2.42x (-10%)' sat in this file's own header as prose with nothing producing it. CONTROL F now measures it. See admissible.ratio.vfov_sensitivity for the numbers and for WHICH estimator they belong to -- the claim was never attributed, and it belongs to the ordinal fit, not to the nearest-pair inversion, whose sensitivity is about 1.1x."
+    }
+  ],
+  "selftest_passed": true
+}

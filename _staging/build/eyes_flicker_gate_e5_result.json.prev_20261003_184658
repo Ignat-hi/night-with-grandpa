@@ -1,0 +1,1242 @@
+{
+  "mode": "REAL",
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "level": "L_ParkNight",
+  "level_package": "/Game/GrandpaNight/Maps/L_ParkNight",
+  "map_assert": {
+    "expected": "L_ParkNight",
+    "reads": {
+      "world.get_name() (post-load)": "L_ParkNight",
+      "world.get_path_name()": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight",
+      "world taken BEFORE load_level": "stale by construction",
+      "...get_current_level().get_path_name()": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel",
+      "...get_current_level().get_name()": "PersistentLevel   <- always 'PersistentLevel'; NOT a map identity",
+      "actor_outer_chain": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel"
+    }
+  },
+  "started_utc": "2026-10-03T13:39:08Z",
+  "elapsed_s": 75.44,
+  "camera_path": {
+    "head_z_cm": 178.0,
+    "how": "SKELETON: world z of the 'head' bone from SkeletalMeshComponent.get_bone_transform; 'jaw' bone z 193.5 (a face bone, so this is in the head, not the pelvis)",
+    "pose_override": {
+      "dz": 16.0,
+      "az": 0.0
+    },
+    "pose_close_cm": 150.0,
+    "camera_world": [
+      -2393.9,
+      1606.1,
+      194.0
+    ],
+    "aim_world": [
+      -2500.0,
+      1500.0,
+      194.0
+    ],
+    "rot_pyr": [
+      0.0,
+      -135.0,
+      0.0
+    ],
+    "readback_delta_cm": 0.0,
+    "fov": 60.0
+  },
+  "threat": {
+    "label": "GN_Grandpa_Threat",
+    "class": "BP_Threat_C",
+    "loc_cm": [
+      -2500.0,
+      1500.0,
+      116.0
+    ],
+    "rot_pyr": [
+      0.0,
+      45.0,
+      -0.0
+    ]
+  },
+  "mesh": {
+    "meshes": [],
+    "gn_face_slots": [
+      0
+    ]
+  },
+  "materials": [
+    {
+      "slot": 0,
+      "material": "/Game/GN_Character/GN_Face.GN_Face"
+    },
+    {
+      "slot": 1,
+      "material": "/Game/GN_Character/GN_Metal.GN_Metal"
+    },
+    {
+      "slot": 2,
+      "material": "/Game/GN_Character/GN_Cloth.GN_Cloth"
+    }
+  ],
+  "recon": {
+    "bones_world": {
+      "root": [
+        -2500.0,
+        1500.0,
+        20.0
+      ],
+      "pelvis": [
+        -2500.0,
+        1500.0,
+        115.0
+      ],
+      "spine_03": [
+        -2497.2,
+        1497.2,
+        154.0
+      ],
+      "neck": [
+        -2496.5,
+        1496.5,
+        168.0
+      ],
+      "head": [
+        -2495.8,
+        1495.8,
+        178.0
+      ],
+      "jaw": [
+        -2495.6,
+        1495.6,
+        193.5
+      ],
+      "_component_relative_location": [
+        0.0,
+        0.0,
+        -96.0
+      ]
+    }
+  },
+  "cvars_before": {
+    "r.AntiAliasingMethod": "4",
+    "r.TemporalAA.Upsampling": "1",
+    "r.TemporalAA.Upscaler": "1",
+    "r.TSR.History.ScreenPercentage": "200",
+    "r.NGX.DLSS.Enable": "1",
+    "r.NGX.DLSS.Preset": "12",
+    "r.ScreenPercentage.Default": "100",
+    "r.DefaultFeature.AutoExposure": "1",
+    "r.DefaultFeature.AutoExposure.Method": "0",
+    "r.DefaultFeature.AntiAliasing": "",
+    "r.MSAACount": "2",
+    "r.CustomDepthTemporalAAJitter": "1"
+  },
+  "cvars_neutral": {
+    "r.AntiAliasingMethod": "1",
+    "r.TemporalAA.Upsampling": "0",
+    "r.NGX.DLSS.Enable": "0",
+    "r.TSR.History.ScreenPercentage": "100",
+    "r.ScreenPercentage.Default": "100"
+  },
+  "cvars_after": {
+    "r.AntiAliasingMethod": "4",
+    "r.TemporalAA.Upsampling": "1",
+    "r.TemporalAA.Upscaler": "1",
+    "r.TSR.History.ScreenPercentage": "200",
+    "r.NGX.DLSS.Enable": "1",
+    "r.NGX.DLSS.Preset": "12",
+    "r.ScreenPercentage.Default": "100",
+    "r.DefaultFeature.AutoExposure": "1",
+    "r.DefaultFeature.AutoExposure.Method": "0",
+    "r.DefaultFeature.AntiAliasing": "",
+    "r.MSAACount": "2",
+    "r.CustomDepthTemporalAAJitter": "1"
+  },
+  "temporal": {
+    "active": true,
+    "reason": "r.AntiAliasingMethod=4 (AAM_TemporalAA/AAM_TSR, SceneUtils.h:56-60)",
+    "dlss_enable": 1,
+    "method": "4",
+    "neutralised": true
+  },
+  "reference": {
+    "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e4_ref_1.5m_settled.png",
+    "patch_crop_png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e5_selected_patch_crop_x8.png",
+    "settle_series": [
+      28.62,
+      28.74,
+      28.94,
+      28.97,
+      28.95,
+      28.91
+    ],
+    "frame_verdict": "OK",
+    "frame_verdict_reason": "settled (delta 0.04), mean luminance 28.91",
+    "stats": {
+      "lum_mean": 28.91,
+      "lum_min": 0.0,
+      "lum_max": 251.56,
+      "lum_p05": 1.0,
+      "lum_p95": 76.44,
+      "lum_frac_clipped": 0.001,
+      "png_w": 1526,
+      "png_h": 862,
+      "png_bytes": 1269528
+    },
+    "captured_utc": "2026-10-03T13:39:47Z"
+  },
+  "eye_patch": {
+    "rect": {
+      "x": 667,
+      "y": 335,
+      "size": 60,
+      "why": "aimed-head-region search: argmax over 60x60 windows INSIDE the centred 200x200 head box of p98(window) - median(window).  Local contrast, not absolute brightness -- absolute brightness selects the moonlit ground on this frame."
+    },
+    "on_reference": {
+      "x": 667,
+      "y": 335,
+      "size": 60,
+      "lum_mean_255": 38.764,
+      "lum60_norm": 0.15202,
+      "min_255": 0.0,
+      "max_255": 249.0,
+      "p50_255": 7.929,
+      "p98_255": 238.701
+    },
+    "head_box": {
+      "x": 663,
+      "y": 331,
+      "size": 200
+    },
+    "head_box_stats": {
+      "x": 663,
+      "y": 331,
+      "size": 200,
+      "lum_mean_255": 65.078,
+      "lum60_norm": 0.25521,
+      "min_255": 0.0,
+      "max_255": 254.0,
+      "p50_255": 7.228,
+      "p98_255": 235.0
+    },
+    "candidates": [
+      {
+        "score_contrast": 230.77,
+        "x": 667,
+        "y": 335,
+        "p98_255": 238.7,
+        "median_255": 7.93,
+        "dist_to_box_centre_px": 93.3
+      },
+      {
+        "score_contrast": 230.77,
+        "x": 671,
+        "y": 331,
+        "p98_255": 238.7,
+        "median_255": 7.93,
+        "dist_to_box_centre_px": 93.5
+      },
+      {
+        "score_contrast": 230.77,
+        "x": 663,
+        "y": 339,
+        "p98_255": 238.7,
+        "median_255": 7.93,
+        "dist_to_box_centre_px": 93.5
+      },
+      {
+        "score_contrast": 230.77,
+        "x": 667,
+        "y": 331,
+        "p98_255": 238.7,
+        "median_255": 7.93,
+        "dist_to_box_centre_px": 96.2
+      },
+      {
+        "score_contrast": 230.77,
+        "x": 663,
+        "y": 335,
+        "p98_255": 238.7,
+        "median_255": 7.93,
+        "dist_to_box_centre_px": 96.2
+      }
+    ],
+    "fraction_at_75pct_of_patch_max": 0.1167,
+    "wholeframe_locator_argmax_NOT_used": {
+      "x": 682,
+      "y": 496,
+      "size": 60
+    },
+    "frame_p50_255": 13.744,
+    "frame_p95_255": 76.976,
+    "crop_png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e5_selected_patch_crop_x8.png"
+  },
+  "series": [
+    {
+      "n": 1,
+      "utc": "13:39:55",
+      "capture_cost_s": 0.341,
+      "decode_cost_s": 1.034,
+      "gap_s": 0.0,
+      "t_abs": 1791034794.5506244,
+      "lum60_norm": 0.83382,
+      "patch_mean_255": 212.623,
+      "patch_p98_255": 239.114,
+      "patch_min_255": 14.929,
+      "patch_max_255": 251.0,
+      "frame_mean_255": 25.75,
+      "frame_p95_255": 156.19,
+      "frac_clipped_pct": 0.005,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\gn16_e_flicker_01.png"
+    },
+    {
+      "n": 2,
+      "utc": "13:39:58",
+      "capture_cost_s": 0.669,
+      "decode_cost_s": 1.02,
+      "gap_s": 2.057,
+      "t_abs": 1791034796.607741,
+      "lum60_norm": 0.83381,
+      "patch_mean_255": 212.621,
+      "patch_p98_255": 239.114,
+      "patch_min_255": 14.929,
+      "patch_max_255": 250.701,
+      "frame_mean_255": 25.72,
+      "frame_p95_255": 156.47,
+      "frac_clipped_pct": 0.005,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\gn16_e_flicker_02.png"
+    },
+    {
+      "n": 3,
+      "utc": "13:40:00",
+      "capture_cost_s": 0.669,
+      "decode_cost_s": 1.037,
+      "gap_s": 2.372,
+      "t_abs": 1791034798.9801717,
+      "lum60_norm": 0.83381,
+      "patch_mean_255": 212.623,
+      "patch_p98_255": 239.114,
+      "patch_min_255": 14.929,
+      "patch_max_255": 250.701,
+      "frame_mean_255": 25.79,
+      "frame_p95_255": 156.47,
+      "frac_clipped_pct": 0.006,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\gn16_e_flicker_03.png"
+    },
+    {
+      "n": 4,
+      "utc": "13:40:03",
+      "capture_cost_s": 0.669,
+      "decode_cost_s": 1.023,
+      "gap_s": 2.382,
+      "t_abs": 1791034801.3625624,
+      "lum60_norm": 0.83371,
+      "patch_mean_255": 212.596,
+      "patch_p98_255": 239.114,
+      "patch_min_255": 14.929,
+      "patch_max_255": 250.701,
+      "frame_mean_255": 25.76,
+      "frame_p95_255": 156.47,
+      "frac_clipped_pct": 0.004,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\gn16_e_flicker_04.png"
+    },
+    {
+      "n": 5,
+      "utc": "13:40:05",
+      "capture_cost_s": 0.336,
+      "decode_cost_s": 1.015,
+      "gap_s": 2.375,
+      "t_abs": 1791034803.7373953,
+      "lum60_norm": 0.83384,
+      "patch_mean_255": 212.628,
+      "patch_p98_255": 239.114,
+      "patch_min_255": 14.929,
+      "patch_max_255": 250.701,
+      "frame_mean_255": 25.87,
+      "frame_p95_255": 156.47,
+      "frac_clipped_pct": 0.005,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\gn16_e_flicker_05.png"
+    },
+    {
+      "n": 6,
+      "utc": "13:40:07",
+      "capture_cost_s": 0.67,
+      "decode_cost_s": 1.019,
+      "gap_s": 2.032,
+      "t_abs": 1791034805.7690637,
+      "lum60_norm": 0.8339,
+      "patch_mean_255": 212.646,
+      "patch_p98_255": 239.114,
+      "patch_min_255": 14.929,
+      "patch_max_255": 250.701,
+      "frame_mean_255": 25.86,
+      "frame_p95_255": 156.47,
+      "frac_clipped_pct": 0.005,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\gn16_e_flicker_06.png"
+    },
+    {
+      "n": 7,
+      "utc": "13:40:09",
+      "capture_cost_s": 0.669,
+      "decode_cost_s": 1.038,
+      "gap_s": 2.367,
+      "t_abs": 1791034808.1357396,
+      "lum60_norm": 0.83394,
+      "patch_mean_255": 212.654,
+      "patch_p98_255": 239.114,
+      "patch_min_255": 15.043,
+      "patch_max_255": 250.701,
+      "frame_mean_255": 25.84,
+      "frame_p95_255": 156.0,
+      "frac_clipped_pct": 0.005,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\gn16_e_flicker_07.png"
+    },
+    {
+      "n": 8,
+      "utc": "13:40:12",
+      "capture_cost_s": 0.669,
+      "decode_cost_s": 1.022,
+      "gap_s": 2.387,
+      "t_abs": 1791034810.522788,
+      "lum60_norm": 0.83377,
+      "patch_mean_255": 212.612,
+      "patch_p98_255": 239.114,
+      "patch_min_255": 14.929,
+      "patch_max_255": 250.701,
+      "frame_mean_255": 25.83,
+      "frame_p95_255": 156.47,
+      "frac_clipped_pct": 0.005,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\gn16_e_flicker_08.png"
+    },
+    {
+      "n": 9,
+      "utc": "13:40:14",
+      "capture_cost_s": 0.669,
+      "decode_cost_s": 1.007,
+      "gap_s": 2.375,
+      "t_abs": 1791034812.8976796,
+      "lum60_norm": 0.83393,
+      "patch_mean_255": 212.653,
+      "patch_p98_255": 239.114,
+      "patch_min_255": 14.929,
+      "patch_max_255": 251.114,
+      "frame_mean_255": 25.84,
+      "frame_p95_255": 156.59,
+      "frac_clipped_pct": 0.005,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\gn16_e_flicker_09.png"
+    },
+    {
+      "n": 10,
+      "utc": "13:40:16",
+      "capture_cost_s": 0.67,
+      "decode_cost_s": 1.039,
+      "gap_s": 2.355,
+      "t_abs": 1791034815.2530916,
+      "lum60_norm": 0.83396,
+      "patch_mean_255": 212.659,
+      "patch_p98_255": 239.114,
+      "patch_min_255": 14.929,
+      "patch_max_255": 250.701,
+      "frame_mean_255": 25.93,
+      "frame_p95_255": 156.59,
+      "frac_clipped_pct": 0.005,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\gn16_e_flicker_10.png"
+    },
+    {
+      "n": 11,
+      "utc": "13:40:19",
+      "capture_cost_s": 0.669,
+      "decode_cost_s": 1.052,
+      "gap_s": 2.384,
+      "t_abs": 1791034817.637562,
+      "lum60_norm": 0.83388,
+      "patch_mean_255": 212.639,
+      "patch_p98_255": 239.114,
+      "patch_min_255": 14.929,
+      "patch_max_255": 250.701,
+      "frame_mean_255": 25.92,
+      "frame_p95_255": 156.47,
+      "frac_clipped_pct": 0.006,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\gn16_e_flicker_11.png"
+    },
+    {
+      "n": 12,
+      "utc": "13:40:21",
+      "capture_cost_s": 0.669,
+      "decode_cost_s": 1.016,
+      "gap_s": 2.4,
+      "t_abs": 1791034820.0375104,
+      "lum60_norm": 0.83386,
+      "patch_mean_255": 212.635,
+      "patch_p98_255": 239.114,
+      "patch_min_255": 14.929,
+      "patch_max_255": 250.701,
+      "frame_mean_255": 25.95,
+      "frame_p95_255": 156.47,
+      "frac_clipped_pct": 0.004,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\gn16_e_flicker_12.png"
+    }
+  ],
+  "sampling": {
+    "nominal_gap_s": 0.5,
+    "measured_gap_mean_s": 2.317,
+    "measured_gap_min_s": 2.032,
+    "measured_gap_max_s": 2.4,
+    "total_span_s": 25.487,
+    "capture_cost_mean_s": 0.614
+  },
+  "e4": {
+    "lum60_series_norm": [
+      0.83382,
+      0.83381,
+      0.83381,
+      0.83371,
+      0.83384,
+      0.8339,
+      0.83394,
+      0.83377,
+      0.83393,
+      0.83396,
+      0.83388,
+      0.83386
+    ],
+    "lum60_series_255": [
+      212.624,
+      212.622,
+      212.622,
+      212.596,
+      212.629,
+      212.644,
+      212.655,
+      212.611,
+      212.652,
+      212.66,
+      212.639,
+      212.634
+    ],
+    "lum60_min": 0.83371,
+    "lum60_max": 0.83396,
+    "lum60_mean": 0.83385,
+    "deltas": [
+      -1e-05,
+      0.0,
+      -0.0001,
+      0.00013,
+      6e-05,
+      4e-05,
+      -0.00017,
+      0.00016,
+      3e-05,
+      -8e-05,
+      -2e-05
+    ],
+    "abs_delta_max": 0.00017,
+    "turning_points": 4,
+    "c1": {
+      "value": 0.0003,
+      "verdict": "FAIL",
+      "why": "below 0.15 = the dead-LED reading E4 criterion 1 names",
+      "threshold": [
+        0.15,
+        0.45
+      ]
+    },
+    "c2": {
+      "value": 0.00017,
+      "verdict": "PASS",
+      "why": "|delta| <= 0.08",
+      "threshold": 0.08
+    },
+    "c3": {
+      "value": 4,
+      "verdict": "PASS",
+      "why": "4 turning points >= 2",
+      "threshold": 2
+    },
+    "c4": {
+      "value": 1.0003,
+      "verdict": "PASS",
+      "why": "ratio 1.0003 <= 1.50",
+      "threshold": 1.5
+    },
+    "c5": {
+      "verdict": "SEE-IMAGE",
+      "why": "criterion 5 is a readability judgement on the frames, not a number; it is reported separately with the images named"
+    },
+    "c5_numeric_hints": {
+      "patch_min_255_over_series": [
+        14.929,
+        14.929,
+        14.929,
+        14.929,
+        14.929,
+        14.929,
+        15.043,
+        14.929,
+        14.929,
+        14.929,
+        14.929,
+        14.929
+      ],
+      "patch_max_255_over_series": [
+        251.0,
+        250.701,
+        250.701,
+        250.701,
+        250.701,
+        250.701,
+        250.701,
+        250.701,
+        251.114,
+        250.701,
+        250.701,
+        250.701
+      ],
+      "frac_clipped_pct_over_series": [
+        0.005,
+        0.005,
+        0.006,
+        0.004,
+        0.005,
+        0.005,
+        0.005,
+        0.005,
+        0.005,
+        0.005,
+        0.006,
+        0.004
+      ]
+    },
+    "renderer_redrew": true,
+    "frame_mean_spread_255": 0.23
+  },
+  "verdict": {
+    "numeric_criteria_passed": 3,
+    "numeric_criteria_total": 4,
+    "numeric_verdict": "FAIL",
+    "criterion_5": "deferred to the image",
+    "run_clean": true
+  },
+  "warnings": [
+    "get_bounds() raised AttributeError: 'SkeletalMeshComponent' object has no attribute 'get_bounds' -- no mesh extent for the head estimate",
+    "no intensity landed in (18.0, 130.0); took the closest head p50 (6.34).  Reported as a calibration miss, not as a chosen value.",
+    "the real sampling interval is 2.32s, not E3's 0.5s.  E4's criterion 2 threshold (|delta| <= 0.08) is written FOR 0.5s sampling; at 2.32s the micro-shimmer term in the E2 graph (6.283 x 7.3 Hz) aliases and criterion 2 is measured against a rate the threshold was not authored for.  Reported as measured, NOT corrected."
+  ],
+  "failures": [],
+  "capabilities": {
+    "MaterialEditingLibrary": "OK",
+    "expressions": "get_material_expressions",
+    "expression_count": 19
+  },
+  "_t0": 1791034748.89697,
+  "spawn_markers": [
+    {
+      "label": "TP_GrandpaSpawn",
+      "class": "TargetPoint"
+    }
+  ],
+  "graph": {
+    "available": true,
+    "properties": {
+      "MP_EMISSIVE_COLOR": {
+        "connected": true,
+        "root_node": "MaterialExpressionMultiply",
+        "chain": [
+          "MaterialExpressionMultiply",
+          "MaterialExpressionMultiply",
+          "MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k",
+          "MaterialExpressionScalarParameter  name=EyeEmissive",
+          "MaterialExpressionClamp",
+          "MaterialExpressionAdd",
+          "MaterialExpressionAdd",
+          "MaterialExpressionMultiply",
+          "MaterialExpressionSine",
+          "MaterialExpressionMultiply",
+          "MaterialExpressionTime",
+          "MaterialExpressionMultiply",
+          "MaterialExpressionSine",
+          "MaterialExpressionMultiply",
+          "MaterialExpressionTime"
+        ],
+        "leaves": [
+          "MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k",
+          "MaterialExpressionScalarParameter  name=EyeEmissive",
+          "MaterialExpressionTime   (no connected inputs -- a bare node)",
+          "MaterialExpressionTime   (no connected inputs -- a bare node)"
+        ]
+      },
+      "MP_BASE_COLOR": {
+        "connected": true,
+        "root_node": "MaterialExpressionTextureSample",
+        "chain": [
+          "MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_face_4k.antag_face_4k"
+        ],
+        "leaves": [
+          "MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_face_4k.antag_face_4k"
+        ]
+      },
+      "MP_ROUGHNESS": {
+        "connected": true,
+        "root_node": "MaterialExpressionLinearInterpolate",
+        "chain": [
+          "MaterialExpressionLinearInterpolate",
+          "MaterialExpressionConstant  const=0.5",
+          "MaterialExpressionConstant  const=0.05000000074505806",
+          "MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k"
+        ],
+        "leaves": [
+          "MaterialExpressionConstant  const=0.5",
+          "MaterialExpressionConstant  const=0.05000000074505806",
+          "MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k"
+        ]
+      }
+    },
+    "nodes": [],
+    "textures": [
+      {
+        "path": "/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k",
+        "size": "4320x4320"
+      },
+      {
+        "path": "/Game/GN_Character/antag_face_4k.antag_face_4k",
+        "size": "4320x4320"
+      }
+    ],
+    "expression_count": 19,
+    "scalar_parameters": "raised TypeError: get_scalar_parameter_names() takes at most 1 argument (2 given)",
+    "EyeEmissive_default": 8.0
+  },
+  "diagnostic_wide": {
+    "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e4_diag_wide_450cm.png",
+    "distance_cm": 450.0,
+    "camera_world": [
+      -2181.8,
+      1818.2,
+      147.0
+    ],
+    "aim_world": [
+      -2500.0,
+      1500.0,
+      147.0
+    ],
+    "frame_stats": {
+      "lum_mean": 23.53,
+      "lum_min": 0.0,
+      "lum_max": 182.72,
+      "lum_p05": 0.11,
+      "lum_p95": 61.25,
+      "lum_frac_clipped": 0.0,
+      "png_w": 1526,
+      "png_h": 862
+    },
+    "frame_median_255": 11.9,
+    "frac_pixels_above_1.35x_median": 0.40512
+  },
+  "face_hunt": [
+    {
+      "azimuth_offset_deg": 0.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e5_facehunt_yaw+000.png",
+      "camera_world": [
+        -2393.9,
+        1606.1,
+        194.0
+      ],
+      "head_patch": {
+        "x": 663,
+        "y": 331,
+        "size": 200,
+        "lum_mean_255": 64.559,
+        "lum60_norm": 0.25317,
+        "min_255": 0.0,
+        "max_255": 253.957,
+        "p50_255": 6.815,
+        "p98_255": 235.0
+      },
+      "frame_stats": {
+        "lum_mean": 28.71,
+        "lum_min": 0.0,
+        "lum_max": 251.67,
+        "lum_p05": 0.7,
+        "lum_p95": 76.47,
+        "lum_frac_clipped": 0.001,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "azimuth_offset_deg": 90.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e5_facehunt_yaw+090.png",
+      "camera_world": [
+        -2606.1,
+        1606.1,
+        194.0
+      ],
+      "head_patch": {
+        "x": 663,
+        "y": 331,
+        "size": 200,
+        "lum_mean_255": 113.339,
+        "lum60_norm": 0.44447,
+        "min_255": 2.0,
+        "max_255": 255.0,
+        "p50_255": 87.219,
+        "p98_255": 235.854
+      },
+      "frame_stats": {
+        "lum_mean": 37.14,
+        "lum_min": 0.0,
+        "lum_max": 254.19,
+        "lum_p05": 0.11,
+        "lum_p95": 136.63,
+        "lum_frac_clipped": 0.001,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "azimuth_offset_deg": 180.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e5_facehunt_yaw+180.png",
+      "camera_world": [
+        -2606.1,
+        1393.9,
+        194.0
+      ],
+      "head_patch": {
+        "x": 663,
+        "y": 331,
+        "size": 200,
+        "lum_mean_255": 46.637,
+        "lum60_norm": 0.18289,
+        "min_255": 0.0,
+        "max_255": 255.0,
+        "p50_255": 35.0,
+        "p98_255": 180.185
+      },
+      "frame_stats": {
+        "lum_mean": 37.59,
+        "lum_min": 0.0,
+        "lum_max": 251.3,
+        "lum_p05": 3.23,
+        "lum_p95": 90.77,
+        "lum_frac_clipped": 0.001,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    },
+    {
+      "azimuth_offset_deg": 270.0,
+      "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e5_facehunt_yaw+270.png",
+      "camera_world": [
+        -2393.9,
+        1393.9,
+        194.0
+      ],
+      "head_patch": {
+        "x": 663,
+        "y": 331,
+        "size": 200,
+        "lum_mean_255": 19.597,
+        "lum60_norm": 0.07685,
+        "min_255": 0.0,
+        "max_255": 255.0,
+        "p50_255": 11.673,
+        "p98_255": 121.935
+      },
+      "frame_stats": {
+        "lum_mean": 29.29,
+        "lum_min": 0.0,
+        "lum_max": 247.07,
+        "lum_p05": 2.93,
+        "lum_p95": 82.1,
+        "lum_frac_clipped": 0.0,
+        "png_w": 1526,
+        "png_h": 862
+      }
+    }
+  ],
+  "closeup": {
+    "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e4_closeup_fov25.png",
+    "requested_fov": 25.0,
+    "fov_key": "LevelViewport",
+    "fov_verified": false,
+    "frame_stats": {
+      "lum_mean": 38.55,
+      "lum_min": 0.0,
+      "lum_max": 255.0,
+      "lum_p05": 1.0,
+      "lum_p95": 217.89,
+      "lum_frac_clipped": 0.021,
+      "png_w": 1526,
+      "png_h": 862
+    },
+    "eye_rect": {
+      "x": 478,
+      "y": 326,
+      "size": 60
+    },
+    "eye_patch": {
+      "x": 478,
+      "y": 326,
+      "size": 60,
+      "lum_mean_255": 232.507,
+      "lum60_norm": 0.91179,
+      "min_255": 66.402,
+      "max_255": 248.114,
+      "p50_255": 235.114,
+      "p98_255": 239.0
+    },
+    "top5_candidates": [
+      {
+        "mean_255": 232.817,
+        "median_255": 235.114,
+        "min_255": 63.815,
+        "max_255": 253.114,
+        "coverage_at_80pct_of_max": 0.9983,
+        "score_mean_255": 232.817,
+        "x": 476,
+        "y": 330,
+        "dist_to_centre_px": 266.6
+      },
+      {
+        "mean_255": 232.716,
+        "median_255": 235.701,
+        "min_255": 38.815,
+        "max_255": 253.114,
+        "coverage_at_80pct_of_max": 0.9942,
+        "score_mean_255": 232.716,
+        "x": 474,
+        "y": 330,
+        "dist_to_centre_px": 268.6
+      },
+      {
+        "mean_255": 232.712,
+        "median_255": 235.701,
+        "min_255": 50.815,
+        "max_255": 253.114,
+        "coverage_at_80pct_of_max": 0.9969,
+        "score_mean_255": 232.712,
+        "x": 476,
+        "y": 328,
+        "dist_to_centre_px": 267.2
+      },
+      {
+        "mean_255": 232.536,
+        "median_255": 235.701,
+        "min_255": 41.815,
+        "max_255": 253.114,
+        "coverage_at_80pct_of_max": 0.995,
+        "score_mean_255": 232.536,
+        "x": 476,
+        "y": 326,
+        "dist_to_centre_px": 267.7
+      },
+      {
+        "mean_255": 232.507,
+        "median_255": 235.114,
+        "min_255": 66.402,
+        "max_255": 248.114,
+        "coverage_at_80pct_of_max": 0.9989,
+        "score_mean_255": 232.507,
+        "x": 478,
+        "y": 326,
+        "dist_to_centre_px": 265.8
+      }
+    ],
+    "note": "CaptureViewport ignores transform FOV (EditorAppToolset.cpp:1117-1121); the lens is changed through LevelEditorSubsystem.SetLevelViewportFOV and no getter confirmed the value, so the FOV itself is UNVERIFIED"
+  },
+  "readable_2_5m": {
+    "png": "E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e4_readable_2.5m.png",
+    "distance_cm": 250.0,
+    "camera_world": [
+      -2323.2,
+      1676.8,
+      194.0
+    ],
+    "head_box_stats": {
+      "x": 663,
+      "y": 331,
+      "size": 200,
+      "lum_mean_255": 68.436,
+      "lum60_norm": 0.26837,
+      "min_255": 0.0,
+      "max_255": 255.0,
+      "p50_255": 8.929,
+      "p98_255": 235.0
+    },
+    "centred_patch": {
+      "x": 733,
+      "y": 401,
+      "size": 60,
+      "lum_mean_255": 93.518,
+      "lum60_norm": 0.36674,
+      "min_255": 3.0,
+      "max_255": 232.0,
+      "p50_255": 20.0,
+      "p98_255": 215.886
+    },
+    "blobs_above_75pct_of_max": {
+      "count": 1,
+      "sizes_px": [
+        9953
+      ],
+      "centroids": [
+        [
+          720.9,
+          451.7
+        ]
+      ],
+      "threshold_255": 191.25,
+      "min_px": 6
+    }
+  },
+  "transcript": [
+    "  NOTE  unreal.EditorPythonScripting.set_keep_python_script_alive(True) -- the editor will NOT auto-quit after this script (EditorPythonExecuter.cpp:71-78)",
+    "  NOTE  post-tick callback registered; the run is now driven by the editor frame loop",
+    "",
+    "==============================================================================",
+    "PASS E / E3 / E4 -- eyes flicker  (level L_ParkNight)",
+    "==============================================================================",
+    "writes only E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\*.png, E:\\GNight\\_staging\\build\\eyes_flicker_gate_e5_result.json and E:\\GNight\\Saved\\shots\\_gate_run_done.json",
+    "touches no .uasset, no .umap, no Config/, no Source/.  cvar writes are session-only.",
+    "transcript -> E:\\GNight\\_staging\\build\\eyes_flicker_gate_e5_result.json",
+    "engine          : 5.8.3-58210709+++UE5+Release-5.8",
+    "MCP session 4679786642f8... at http://127.0.0.1:8000/mcp (attempt 1, handshake 0.05s on the one worker thread)",
+    "  NOTE  level loaded: /Game/GrandpaNight/Maps/L_ParkNight",
+    "",
+    "  MAP ASSERT -- independent reads, every one probed (AGENTS.md 3 trap 7)",
+    "    world.get_name() (post-load)                         = L_ParkNight",
+    "    world.get_path_name()                                = /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight",
+    "    world taken BEFORE load_level                        = stale by construction",
+    "    ...get_current_level().get_path_name()               = /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel",
+    "    ...get_current_level().get_name()                    = PersistentLevel   <- always 'PersistentLevel'; NOT a map identity",
+    "    actor_outer_chain                                    = /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel",
+    "    -> 4 read(s) name L_ParkNight independently; the capture is of the intended level",
+    "",
+    "==============================================================================",
+    "RECON -- the antagonist and its material chain",
+    "==============================================================================",
+    "  actors in L_ParkNight: 314",
+    "  antagonist candidates (class carries 'Threat'): 1",
+    "    GN_Grandpa_Threat            class=BP_Threat_C      skeletal_mesh=True",
+    "  other 'Grandpa'/'Threat' actors (NOT the antagonist, listed for the record): 1",
+    "    TP_GrandpaSpawn              class=TargetPoint      <- spawn marker, has no mesh or material",
+    "  SELECTED: GN_Grandpa_Threat (BP_Threat_C), skeletal_mesh=True",
+    "  threat transform : loc=(-2500.0, 1500.0, 116.0) rot=(pitch 0.0, yaw 45.0, roll -0.0)",
+    "  skeletal mesh components: 1",
+    "    slot 0 -> /Game/GN_Character/GN_Face.GN_Face",
+    "    slot 1 -> /Game/GN_Character/GN_Metal.GN_Metal",
+    "    slot 2 -> /Game/GN_Character/GN_Cloth.GN_Cloth",
+    "  WARN  get_bounds() raised AttributeError: 'SkeletalMeshComponent' object has no attribute 'get_bounds' -- no mesh extent for the head estimate",
+    "  GN_Face is on slot(s) [0] -- the emissive chain under test IS on this mesh.",
+    "  bone API on the component: get_bone_index=True, get_bone_name=True, get_bone_transform=True, get_bone_transform_by_name=False, get_bounds=False, get_num_bones=True",
+    "    bone root      world = ( -2500.0,   1500.0,     20.0)",
+    "    bone pelvis    world = ( -2500.0,   1500.0,    115.0)",
+    "    bone spine_03  world = ( -2497.2,   1497.2,    154.0)",
+    "    bone neck      world = ( -2496.5,   1496.5,    168.0)",
+    "    bone head      world = ( -2495.8,   1495.8,    178.0)",
+    "    bone jaw       world = ( -2495.6,   1495.6,    193.5)",
+    "    component relative_location = (0.0, 0.0, -96.0)",
+    "  head aim z      : 178.0  (SKELETON: world z of the 'head' bone from SkeletalMeshComponent.get_bone_transform; 'jaw' bone z 193.5 (a face bone, so this is in the head, not the pelvis))",
+    "  GN_Face resolved at: /Game/GN_Character/GN_Face",
+    "  expressions: 19   named/scalar-parameter rows: 1",
+    "    MaterialExpressionScalarParameter      name=EyeEmissive      const=None",
+    "    MaterialExpressionConstant             name=                 const=0.5",
+    "    MaterialExpressionConstant             name=                 const=0.05000000074505806",
+    "",
+    "==============================================================================",
+    "CVARS IN FORCE BEFORE THE CAPTURE",
+    "==============================================================================",
+    "  r.AntiAliasingMethod                       = 4",
+    "  r.CustomDepthTemporalAAJitter              = 1",
+    "  r.DefaultFeature.AntiAliasing              = ",
+    "  r.DefaultFeature.AutoExposure              = 1",
+    "  r.DefaultFeature.AutoExposure.Method       = 0",
+    "  r.MSAACount                                = 2",
+    "  r.NGX.DLSS.Enable                          = 1",
+    "  r.NGX.DLSS.Preset                          = 12",
+    "  r.ScreenPercentage.Default                 = 100",
+    "  r.TSR.History.ScreenPercentage             = 200",
+    "  r.TemporalAA.Upsampling                    = 1",
+    "  r.TemporalAA.Upscaler                      = 1",
+    "",
+    "  console context object: SM_Gazebo",
+    "",
+    "  CVAR NEUTRALISATION",
+    "    r.AntiAliasingMethod               4            -> 1            OK    AAM_FXAA=1: the first history-free method (SceneUtils.h:47, :56-60)",
+    "    r.TemporalAA.Upsampling            1            -> 0            OK    stop the temporal upsampler from claiming the frame",
+    "    r.NGX.DLSS.Enable                  1            -> 0            OK    DLSS-SR is a neural temporal reconstruction; off for the gate",
+    "    r.TSR.History.ScreenPercentage     200          -> 100          OK    TSR history at 1:1 instead of the 2x the top quality tier asks for",
+    "    r.ScreenPercentage.Default         100          -> 100          OK    no render-scale resample in front of the material",
+    "",
+    "==============================================================================",
+    "PHASE 0 -- GN_Face graph walk (settles 'broken emissive' vs 'unlit face')",
+    "==============================================================================",
+    "",
+    "  GN_FACE GRAPH -- 19 expressions, walked from the material's own property pins",
+    "    scalar parameters: raised TypeError: get_scalar_parameter_names() takes at most 1 argument (2 given)",
+    "    EyeEmissive DEFAULT = 8.0   (E2 authored 8.0; the gate's 6.4-9.6 range assumes it)",
+    "    texture used: /Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k 4320x4320",
+    "    texture used: /Game/GN_Character/antag_face_4k.antag_face_4k 4320x4320",
+    "",
+    "    MP_EMISSIVE_COLOR  <- MaterialExpressionMultiply",
+    "       1. MaterialExpressionMultiply",
+    "       2. MaterialExpressionMultiply",
+    "       3. MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k",
+    "       4. MaterialExpressionScalarParameter  name=EyeEmissive",
+    "       5. MaterialExpressionClamp",
+    "       6. MaterialExpressionAdd",
+    "       7. MaterialExpressionAdd",
+    "       8. MaterialExpressionMultiply",
+    "       9. MaterialExpressionSine",
+    "      10. MaterialExpressionMultiply",
+    "      11. MaterialExpressionTime",
+    "      12. MaterialExpressionMultiply",
+    "      13. MaterialExpressionSine",
+    "      14. MaterialExpressionMultiply",
+    "      15. MaterialExpressionTime",
+    "      LEAVES (what the value is actually made of):",
+    "        MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k",
+    "        MaterialExpressionScalarParameter  name=EyeEmissive",
+    "        MaterialExpressionTime   (no connected inputs -- a bare node)",
+    "        MaterialExpressionTime   (no connected inputs -- a bare node)",
+    "",
+    "    MP_BASE_COLOR  <- MaterialExpressionTextureSample",
+    "       1. MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_face_4k.antag_face_4k",
+    "      LEAVES (what the value is actually made of):",
+    "        MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_face_4k.antag_face_4k",
+    "",
+    "    MP_ROUGHNESS  <- MaterialExpressionLinearInterpolate",
+    "       1. MaterialExpressionLinearInterpolate",
+    "       2. MaterialExpressionConstant  const=0.5",
+    "       3. MaterialExpressionConstant  const=0.05000000074505806",
+    "       4. MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k",
+    "      LEAVES (what the value is actually made of):",
+    "        MaterialExpressionConstant  const=0.5",
+    "        MaterialExpressionConstant  const=0.05000000074505806",
+    "        MaterialExpressionTextureSample  texture=/Game/GN_Character/antag_eye_mask_4k.antag_eye_mask_4k",
+    "",
+    "==============================================================================",
+    "PHASE 2 -- settle at 1.5 m and LOCATE the 60x60 eye patch",
+    "==============================================================================",
+    "  head/aim world  : (-2500.0, 1500.0, 194.0)",
+    "  camera world    : (-2393.9, 1606.1, 194.0)   150 cm out, yaw 45.0 deg",
+    "  camera rotation : pitch 0.00 yaw -135.00 roll 0",
+    "  fov 60.0 (override: {'dz': 16.0, 'az': 0.0})",
+    "",
+    "  DIAGNOSTIC WIDE (450 cm, aimed at the root/head midpoint)",
+    "    camera (-2181.8, 1818.2, 147.0)  frame mean=23.53 median=11.90  pixels>1.35xmedian: 40.51%",
+    "    -> E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e4_diag_wide_450cm.png",
+    "",
+    "  LIGHT CALIBRATION      25 cd (readback 25.0)",
+    "    head region 200x200 : p50=2.11 mean=31.07 max=211.14   frame mean=22.07 clipped=0.00%   out of band",
+    "    -> E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e4_calib_0025cd.png",
+    "",
+    "  LIGHT CALIBRATION      60 cd (readback 60.0)",
+    "    head region 200x200 : p50=3.23 mean=47.81 max=238.93   frame mean=24.61 clipped=0.00%   out of band",
+    "    -> E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e4_calib_0060cd.png",
+    "",
+    "  LIGHT CALIBRATION     150 cd (readback 150.0)",
+    "    head region 200x200 : p50=6.34 mean=64.58 max=253.00   frame mean=28.62 clipped=0.00%   out of band",
+    "    -> E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e4_calib_0150cd.png",
+    "",
+    "  LIGHT CHOSEN: 150 cd (readback 150.0), temperature 3200.0 K",
+    "  WARN  no intensity landed in (18.0, 130.0); took the closest head p50 (6.34).  Reported as a calibration miss, not as a chosen value.",
+    "  FACE HUNT  yaw  +0 : head 200x200 p50=6.82 mean=64.56 max=253.96   frame mean=28.71   -> e5_facehunt_yaw+000.png",
+    "  FACE HUNT  yaw +90 : head 200x200 p50=87.22 mean=113.34 max=255.00   frame mean=37.14   -> e5_facehunt_yaw+090.png",
+    "  FACE HUNT  yaw+180 : head 200x200 p50=35.00 mean=46.64 max=255.00   frame mean=37.59   -> e5_facehunt_yaw+180.png",
+    "  FACE HUNT  yaw+270 : head 200x200 p50=11.67 mean=19.60 max=255.00   frame mean=29.29   -> e5_facehunt_yaw+270.png",
+    "",
+    "  FACE HUNT: the head region at yaw+0 vs yaw+180 decides whether the camera was in front of\n  him or behind him.  Judged from the four images, not from these numbers.",
+    "",
+    "  settle ramp     : 28.62, 28.74, 28.94, 28.97, 28.95, 28.91",
+    "  frame mean/min/max/p05/p95: 28.91 / 0.00 / 251.56 / 1.00 / 76.44",
+    "  frame_verdict  : OK -- settled (delta 0.04), mean luminance 28.91",
+    "  reference frame -> E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e4_ref_1.5m_settled.png",
+    "",
+    "  PATCH SELECTION",
+    "    aimed head box      : x=663 y=331 200x200   p50=7.23 mean=65.08 max=254.00",
+    "    E3 lum60 patch     : x=667 y=335 60x60   lum60=0.15202 mean=38.76 p98=238.70 max=249.00",
+    "      detector cand 1: contrast   230.77  x= 667 y= 335  p98= 238.70 median=   7.93",
+    "      detector cand 2: contrast   230.77  x= 671 y= 331  p98= 238.70 median=   7.93",
+    "      detector cand 3: contrast   230.77  x= 663 y= 339  p98= 238.70 median=   7.93",
+    "      detector cand 4: contrast   230.77  x= 667 y= 331  p98= 238.70 median=   7.93",
+    "      detector cand 5: contrast   230.77  x= 663 y= 335  p98= 238.70 median=   7.93",
+    "    fraction of the patch at >=75% of its own max: 0.1167",
+    "    whole-frame locator argmax (NOT used): x=682 y=496 mean=209.66  <- the moonlit ground",
+    "    frame p50=13.74 p95=76.98",
+    "  patch crop     -> E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e5_selected_patch_crop_x8.png  (exact rect 667,335 60x60 at x8, nearest-neighbour)",
+    "",
+    "  CLOSEUPE: SetLevelViewportFOV(25, 'LevelViewport') accepted; no getter confirmed the key, so the FOV is UNVERIFIED for this capture.",
+    "    frame mean=38.55  eye window x=478 y=326 mean=232.51 coverage@80%=0.998  -> E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e4_closeup_fov25.png",
+    "    viewport FOV restored to 60",
+    "",
+    "==============================================================================",
+    "PHASE 3 -- E3 SERIES: 12 captures, nominal 0.5 s apart, patch locked at x=667 y=335",
+    "==============================================================================",
+    "  the nominal 0.5 s spacing is E3's.  The REAL interval is measured per capture and",
+    "  reported, because E3's own comment says CaptureViewport costs ~1 s, and criterion 2",
+    "  (|delta| <= 0.08) is only meaningful at the sampling rate the criterion names.",
+    "   1/12  lum60=0.83382  patch mean= 212.62 p98= 239.11  frame mean= 25.75  capture 0.34s decode 1.03s gap 0.00s",
+    "   2/12  lum60=0.83381  patch mean= 212.62 p98= 239.11  frame mean= 25.72  capture 0.67s decode 1.02s gap 2.06s",
+    "   3/12  lum60=0.83381  patch mean= 212.62 p98= 239.11  frame mean= 25.79  capture 0.67s decode 1.04s gap 2.37s",
+    "   4/12  lum60=0.83371  patch mean= 212.60 p98= 239.11  frame mean= 25.76  capture 0.67s decode 1.02s gap 2.38s",
+    "   5/12  lum60=0.83384  patch mean= 212.63 p98= 239.11  frame mean= 25.87  capture 0.34s decode 1.02s gap 2.38s",
+    "   6/12  lum60=0.83390  patch mean= 212.65 p98= 239.11  frame mean= 25.86  capture 0.67s decode 1.02s gap 2.03s",
+    "   7/12  lum60=0.83394  patch mean= 212.65 p98= 239.11  frame mean= 25.84  capture 0.67s decode 1.04s gap 2.37s",
+    "   8/12  lum60=0.83377  patch mean= 212.61 p98= 239.11  frame mean= 25.83  capture 0.67s decode 1.02s gap 2.39s",
+    "   9/12  lum60=0.83393  patch mean= 212.65 p98= 239.11  frame mean= 25.84  capture 0.67s decode 1.01s gap 2.38s",
+    "  10/12  lum60=0.83396  patch mean= 212.66 p98= 239.11  frame mean= 25.93  capture 0.67s decode 1.04s gap 2.35s",
+    "  11/12  lum60=0.83388  patch mean= 212.64 p98= 239.11  frame mean= 25.92  capture 0.67s decode 1.05s gap 2.38s",
+    "  12/12  lum60=0.83386  patch mean= 212.63 p98= 239.11  frame mean= 25.95  capture 0.67s decode 1.02s gap 2.40s",
+    "",
+    "  MEASURED SAMPLING: mean gap 2.32s (min 2.03, max 2.40), span 25.49s, capture cost 0.61s",
+    "  WARN  the real sampling interval is 2.32s, not E3's 0.5s.  E4's criterion 2 threshold (|delta| <= 0.08) is written FOR 0.5s sampling; at 2.32s the micro-shimmer term in the E2 graph (6.283 x 7.3 Hz) aliases and criterion 2 is measured against a rate the threshold was not authored for.  Reported as measured, NOT corrected.",
+    "",
+    "  E4 CRITERION 5 -- 2.5 m gameplay range, same light, distance the only change",
+    "    camera (-2323.2, 1676.8, 194.0)  250 cm from the eye line",
+    "    head box 200x200 : p50=8.93 mean=68.44 max=255.00   centred 60x60: mean=93.52 max=232.00",
+    "    distinct bright blobs at >=75% of the head-box max: 1  -> [9953]",
+    "    -> E:\\GNight\\Research\\evidence\\eyes_flicker_e5\\e4_readable_2.5m.png",
+    "",
+    "==============================================================================",
+    "PHASE 4 -- E4 ACCEPTANCE, five criteria, evaluated as written",
+    "==============================================================================",
+    "",
+    "  lum60 series (normalised 0..1, Rec.601/255):",
+    "    0.83382, 0.83381, 0.83381, 0.83371, 0.83384, 0.83390, 0.83394, 0.83377, 0.83393, 0.83396, 0.83388, 0.83386",
+    "  lum60 series (0..255):",
+    "    212.62, 212.62, 212.62, 212.60, 212.63, 212.64, 212.65, 212.61, 212.65, 212.66, 212.64, 212.63",
+    "  delta series:",
+    "    -0.00001, +0.00000, -0.00010, +0.00013, +0.00006, +0.00004, -0.00017, +0.00016, +0.00003, -0.00008, -0.00002",
+    "  min 0.83371  max 0.83396  mean 0.83385",
+    "",
+    "  criterion                            measured   threshold          why",
+    "  1  breathing visible  (max-min)/mean 0.00030    0.15-0.45    FAIL  below 0.15 = the dead-LED reading E4 criterion 1 names",
+    "  2  not strobe  max|delta|            0.00017    <=0.08       PASS  |delta| <= 0.08",
+    "  3  periodic  turning points          4          >=2          PASS  4 turning points >= 2",
+    "  4  range clamp  max/min              1.00030    <=1.50       PASS  ratio 1.0003 <= 1.50",
+    "",
+    "  CONTROL: whole-frame mean luminance moved 0.23/255 across the series -- so the renderer did redraw between captures.  That makes a frozen eye patch a MATERIAL result, not a frozen-renderer artefact.",
+    "",
+    "  NUMERIC VERDICT (criteria 1-4): 3/4 -> FAIL",
+    "  criterion 5 is judged from the frames; the frames are listed in the result JSON.",
+    "",
+    "==============================================================================",
+    "RESTORING CVARS",
+    "==============================================================================",
+    "  r.AntiAliasingMethod               was 4            now 4            restored",
+    "  r.TemporalAA.Upsampling            was 1            now 1            restored",
+    "  r.NGX.DLSS.Enable                  was 1            now 1            restored",
+    "  r.TSR.History.ScreenPercentage     was 200          now 200          restored",
+    "  r.ScreenPercentage.Default         was 100          now 100          restored"
+  ],
+  "mcp_contracts_applied": [
+    "CaptureViewport: all SIX annotations keys sent every call (gridSpacing, gridExtent, gridHeight, maxLabelDistance, classFilter, maxLabels). A partial object fails the schema and returns a different frame than the one asked for.",
+    "annotations.classFilter is a UCLASS refPath (/Script/Engine.StaticMeshActor), never an actor path -- an actor refPath raises \"is not valid Class for property 'ClassFilter'\".",
+    "Payload read at returnValue.image.data. returnValue.image is a DICT, so len() on it is 2 and looks exactly like an empty capture.",
+    "returnValue accepted as an object OR as a JSON string; the transport decides which and the script says which it got instead of assuming.",
+    "text/event-stream unwrapped: the JSON is on a 'data:' line.",
+    "Proxies disabled for the loopback endpoint (empty ProxyHandler), matching -NoProxy in the PowerShell wrapper.",
+    "set_actor_transform is NEVER called -- it treats omitted fields as identity and once zeroed 27 actors. SetCameraTransform is used instead, and GetCameraTransform reads it back.",
+    "base64 never leaves this process: decoded to bytes, measured, written as .png, and dropped.",
+    "One worker thread per run, reused and JOINED in _shutdown before the tick callback is unregistered; no exit path abandons an in-flight request. A thread per call, never joined, faulted inside pymalloc and took the editor down on 29.09 -- see Research/editor_crash_forensics_2026-09-29.md."
+  ]
+}

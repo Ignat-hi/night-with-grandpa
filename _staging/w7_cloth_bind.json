@@ -1,0 +1,126 @@
+{
+ "started": "2026-10-06T01:33:56",
+ "mesh": "/Game/GN_Character/GN_Grandpa",
+ "cloth": "/Game/GN_Character/CA_GN_Cloak",
+ "mesh_lod": 0,
+ "bp_threat_sha_before": "109DEDAC27FD9C49F3CC60790374B45EBA965B931EF8C31C92856ACFC43C4D3D",
+ "mesh_sha_before": "099563D993EF029F563A584997FB4E35FA33B1A47A2C0F2301BA72C248F3A010",
+ "mesh_bytes_before": 77400936,
+ "mesh_backup": "E:\\GNight\\_staging\\w7_backup\\GN_Grandpa.uasset",
+ "cloth_census": {
+  "b_passed": true,
+  "asset_path": "/Game/GN_Character/CA_GN_Cloak",
+  "failures": "",
+  "stages": [
+   {
+    "stage": "load",
+    "passed": true,
+    "numbers": {
+     "is_chaos_cloth_asset": 1.0
+    },
+    "notes": "/Game/GN_Character/CA_GN_Cloak"
+   },
+   {
+    "stage": "cast",
+    "passed": true,
+    "numbers": {
+     "num_simulation_models": 1.0,
+     "num_collections": 1.0
+    },
+    "notes": "class=ChaosClothAsset"
+   },
+   {
+    "stage": "collections",
+    "passed": true,
+    "numbers": {
+     "sim_verts": 4586.0,
+     "tethers": 4586.0,
+     "weight_maps": 3.0,
+     "sim_data_valid": 1.0,
+     "render_data_valid": 1.0
+    },
+    "notes": "PinWeights,MaxDistance,TearMask"
+   }
+  ]
+ },
+ "census_before": {
+  "b_passed": true,
+  "asset_path": "/Game/GN_Character/GN_Grandpa",
+  "failures": "",
+  "stages": [
+   {
+    "stage": "section_table",
+    "passed": true,
+    "numbers": {
+     "clothing_assets_in_array": 0.0,
+     "has_active_clothing": 0.0,
+     "section_resolves": 0.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 0.0
+    },
+    "notes": "[0 mat=0 tris=463536 verts=360497] [1 mat=1 tris=14824 verts=9131] [2 mat=2 tris=4868 verts=2430] "
+   },
+   {
+    "stage": "binding",
+    "passed": true,
+    "numbers": {
+     "clothing_assets_in_array": 0.0,
+     "has_active_clothing": 0.0,
+     "section_resolves": 0.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 0.0
+    },
+    "notes": "LOD 0 section 0 -> UNBOUND"
+   }
+  ]
+ },
+ "silhouette_gate": {
+  "decision": null,
+  "why": "every one of the 3 sections in LOD 0 carries geometry, so there is no section provably free of the body to bind the cloak to"
+ },
+ "bound": false,
+ "stopped_reason": "every one of the 3 sections in LOD 0 carries geometry, so there is no section provably free of the body to bind the cloak to",
+ "census_after": {
+  "b_passed": true,
+  "asset_path": "/Game/GN_Character/GN_Grandpa",
+  "failures": "",
+  "stages": [
+   {
+    "stage": "section_table",
+    "passed": true,
+    "numbers": {
+     "clothing_assets_in_array": 0.0,
+     "has_active_clothing": 0.0,
+     "section_resolves": 0.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 0.0
+    },
+    "notes": "[0 mat=0 tris=463536 verts=360497] [1 mat=1 tris=14824 verts=9131] [2 mat=2 tris=4868 verts=2430] "
+   },
+   {
+    "stage": "binding",
+    "passed": true,
+    "numbers": {
+     "clothing_assets_in_array": 0.0,
+     "has_active_clothing": 0.0,
+     "section_resolves": 0.0,
+     "lod_models": 1.0,
+     "sections_in_lod": 3.0,
+     "sections_with_zero_tris": 0.0,
+     "sections_already_bound": 0.0
+    },
+    "notes": "LOD 0 section 0 -> UNBOUND"
+   }
+  ]
+ },
+ "bp_threat_sha_after": "109DEDAC27FD9C49F3CC60790374B45EBA965B931EF8C31C92856ACFC43C4D3D",
+ "bp_threat_unchanged": true,
+ "mesh_sha_after": "099563D993EF029F563A584997FB4E35FA33B1A47A2C0F2301BA72C248F3A010",
+ "mesh_changed": false
+}

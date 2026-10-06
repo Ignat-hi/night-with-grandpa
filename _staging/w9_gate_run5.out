@@ -1,0 +1,21 @@
+map: {"returnValue":"/Game/GrandpaNight/Maps/L_ParkNight"}
+--- spawn ---
+  {"returnValue":{"refPath":"/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.BP_Threat_C_5"}}
+bounds: {"returnValue":{"min":{"x":-2550.6822294773647,"y":1420,"z":787.83546232261881},"max":{"x":-2260,"y":1580,"z":1013.5982654902385},"isValid":true}}
+MEASURED CENTRE: x=-2 405,3 y=1 500,0 z=900,7
+light: /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.PointLight_15
+light props readback: Function "get_properties", input param "properties" is required by the function input schema Json, but is missing from the incoming function input params Json.
+Function schema Json -
+{"type":"object","properties":{"instance":{"type":"object","title":"/Script/CoreUObject.Object","description":"???????????? ????? ?????? ?? UObject ??? UClass.","properties":{"refPath":{"type":"string","description":"??????, ?????????? ??? ?????? ??????? ????."}},"required":["refPath"]},"properties":{"type":"array","items":{"type":"string"}}},"required":["instance","properties"]}
+Function input params Json -
+{"instance":{"refPath":"/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.PointLight_15.LightComponent0"},"names":"[\"intensity\",\"temperature\"]"}
+skylight /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.SkyLight_2 REMOVED (it flattened the frame): {"returnValue":true}
+KEY LIGHT /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.PointLight_16.LightComponent0 readback: GetObjectProperties on '/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.PointLight_16.LightComponent0' (PointLightComponent): the following properties could not be read: attenuation_radius
+OLD light still present: /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight:PersistentLevel.PointLight_15
+  A_front    983736 bytes  yaw=90 pitch=-2,7
+  B_front3q  1025506 bytes  yaw=135 pitch=-2,7
+  C_side     903828 bytes  yaw=180 pitch=-2,7
+  D_back     952451 bytes  yaw=-90 pitch=-2,7
+  E_back3q   878816 bytes  yaw=-45 pitch=-2,7
+  F_top      1354485 bytes  yaw=0 pitch=-90,0
+kept 6

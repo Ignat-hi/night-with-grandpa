@@ -1,0 +1,736 @@
+#include "GNCutsceneEndpoint.h"
+
+#include "Engine/World.h"
+#include "Engine/GameInstance.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/Paths.h"
+#include "UObject/UObjectGlobals.h"
+
+#include "GNCutsceneReceiver.h"
+#include "GNMenuSystem.h"
+#include "GNShotDirector.h"
+#include "GNAudioDirector.h"          // LogGNLog, declared at GNAudioDirector.h:126
+
+// The three MovieScene includes are legal HERE and only here - see the header's
+// closing note and GrandpaNight.Build.cs:44-47.
+#include "LevelSequence.h"
+#include "LevelSequenceActor.h"
+#include "LevelSequencePlayer.h"
+#include "MovieSceneSequencePlayer.h"
+#include "MovieSceneSequencePlaybackSettings.h"
+#include "MovieScene.h"
+#include "MovieSceneSequence.h"
+#include "MovieSceneTracks.h"
+#include "Tracks/MovieSceneEventTrack.h"
+#include "Tracks/MovieSceneCameraCutTrack.h"
+#include "Sections/MovieSceneEventTriggerSection.h"
+#include "Sections/MovieSceneCameraCutSection.h"
+#include "Channels/MovieSceneEventChannel.h"
+#include "Channels/MovieSceneEvent.h"
+
+namespace GNCutsceneEndpointPrivate
+{
+	static const TCHAR* CutsceneRoot = TEXT("/Game/GrandpaNight/Cutscenes/");
+
+	// The six payload keys, as literals so a test can assert them and a reader
+	// can grep them. Order matches FGNCutscenePayload.
+	static const FName KeyAction(TEXT("Action"));
+	static const FName KeyLineId(TEXT("LineId"));
+	static const FName KeyCueId(TEXT("CueId"));
+	static const FName KeyFlag(TEXT("Flag"));
+	static const FName KeyValue(TEXT("Value"));
+	static const FName KeyIntArg(TEXT("IntArg"));
+
+	/** Case-insensitive key read, so "action" and "Action" both land. */
+	static FString ReadKey(const TMap<FName, FMovieSceneEventPayloadVariable>& Map, const FName Key)
+	{
+		if (const FMovieSceneEventPayloadVariable* Found = Map.Find(Key))
+		{
+			return Found->Value;
+		}
+		// Deliberately NOT found-by-iteration. A receiver that guesses a key is a
+		// receiver that hides a typo in a 1500-frame sequence
+		// (GNCutsceneReceiver.cpp:300-302), and the map's own key set is the
+		// contract - an unknown key is an empty string, which is what
+		// HandleCutsceneEvent already documents for an unused key.
+		return FString();
+	}
+
+	static ULevelSequence* AsSequence(UObject* Object)
+	{
+		return Cast<ULevelSequence>(Object);
+	}
+
+	/** Every trigger section on the asset, in track order. */
+	static void GatherTriggerSections(ULevelSequence* Sequence, TArray<const UMovieSceneEventTriggerSection*>& Out)
+	{
+		UMovieScene* const Scene = Sequence ? Sequence->GetMovieScene() : nullptr;
+		if (Scene == nullptr)
+		{
+			return;
+		}
+		// UMovieScene::GetTracks() at MovieScene.h:706.
+		for (UMovieSceneTrack* const Track : Scene->GetTracks())
+		{
+			UMovieSceneEventTrack* const EventTrack = Cast<UMovieSceneEventTrack>(Track);
+			if (EventTrack == nullptr)
+			{
+				continue;
+			}
+			// MovieSceneEventTrack.h:59 GetAllSections(). The cast to the TRIGGER
+			// section is what these assets hold - MovieSceneEventTriggerSection.cpp:36-37
+			// reads the same channel, and MovieSceneEventTrack.cpp:111-115 explains why
+			// a trigger-only track never takes the legacy compile path.
+			for (UMovieSceneSection* const Section : EventTrack->GetAllSections())
+			{
+				if (const UMovieSceneEventTriggerSection* const Trigger =
+					Cast<UMovieSceneEventTriggerSection>(Section))
+				{
+					Out.Add(Trigger);
+				}
+			}
+		}
+	}
+
+	/** Flattened (section, index) pairs so an event index is stable across sections. */
+	static void GatherEventKeys(ULevelSequence* Sequence,
+		TArray<TPair<const UMovieSceneEventTriggerSection*, int32>>& OutKeys)
+	{
+		TArray<const UMovieSceneEventTriggerSection*> Sections;
+		GatherTriggerSections(Sequence, Sections);
+		for (const UMovieSceneEventTriggerSection* const Section : Sections)
+		{
+			// MovieSceneEventTriggerSection.h:33 EventChannel, a
+			// FMovieSceneEventChannel -> TMovieSceneChannelData<FMovieSceneEvent>
+			// (MovieSceneEventChannel.h:25-49). TArrayView -> .Num()/.GetData(),
+			// NOT .GetValues().
+			const TArrayView<const FMovieSceneEvent> Events =
+				Section->EventChannel.GetData().GetValues();
+			for (int32 Index = 0; Index < Events.Num(); ++Index)
+			{
+				OutKeys.Emplace(Section, Index);
+			}
+		}
+	}
+}
+
+// ===========================================================================
+// Construction
+// ===========================================================================
+
+AGNCutsceneEndpoint::AGNCutsceneEndpoint()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = true;
+
+	// The receiver is a SUBCOBJECT, never a placed component, so it cannot be
+	// missing in one level and present in another. Its C++ default body is what
+	// actually runs: OnCutsceneEvent is BlueprintNativeEvent
+	// (GNCutsceneReceiver.h:138-140) with the dispatch at
+	// GNCutsceneReceiver.cpp:287-291, so no Blueprint graph is required for the
+	// payload to land.
+	Receiver = CreateDefaultSubobject<UGNCutsceneReceiver>(TEXT("GNCutsceneReceiver"));
+}
+
+// ===========================================================================
+// Statics
+// ===========================================================================
+
+FString AGNCutsceneEndpoint::CutscenePackagePath(FName CutsceneName)
+{
+	if (CutsceneName.IsNone())
+	{
+		return FString();
+	}
+	return FString::Printf(TEXT("%s%s"), GNCutsceneEndpointPrivate::CutsceneRoot, *CutsceneName.ToString());
+}
+
+FName AGNCutsceneEndpoint::CutsceneForLevel(const FString& CleanLevelName)
+{
+	// The three cutscenes are named after the three PHASES (CS_01_Gate /
+	// CS_02_Factory / CS_03_Dawn), and their payload values confirm the mapping:
+	// CS_02 carries GN_ChaseArmed, CS_03 carries GN_Dawn + GN_ScareArmed.
+	if (CleanLevelName.Equals(TEXT("L_ParkNight"), ESearchCase::IgnoreCase))
+	{
+		return FName(TEXT("CS_01_Gate"));
+	}
+	if (CleanLevelName.Equals(TEXT("L_FactoryNight"), ESearchCase::IgnoreCase))
+	{
+		return FName(TEXT("CS_02_Factory"));
+	}
+	if (CleanLevelName.Equals(TEXT("L_HomeDawn"), ESearchCase::IgnoreCase))
+	{
+		return FName(TEXT("CS_03_Dawn"));
+	}
+	// L_TowerNight deliberately has NO cutscene. Returning NAME_None here is the
+	// honest answer; substituting the park cutscene would play a gate scene in
+	// a water tower.
+	return NAME_None;
+}
+
+int32 AGNCutsceneEndpoint::CountEventKeys(UObject* SequenceAsset)
+{
+	using namespace GNCutsceneEndpointPrivate;
+	TArray<TPair<const UMovieSceneEventTriggerSection*, int32>> Keys;
+	GatherEventKeys(AsSequence(SequenceAsset), Keys);
+	return Keys.Num();
+}
+
+int32 AGNCutsceneEndpoint::CountCameraCutSections(UObject* SequenceAsset)
+{
+	using namespace GNCutsceneEndpointPrivate;
+	ULevelSequence* const Sequence = AsSequence(SequenceAsset);
+	UMovieScene* const Scene = Sequence ? Sequence->GetMovieScene() : nullptr;
+	if (Scene == nullptr)
+	{
+		return 0;
+	}
+	int32 Count = 0;
+	for (UMovieSceneTrack* const Track : Scene->GetTracks())
+	{
+		UMovieSceneCameraCutTrack* const CutTrack = Cast<UMovieSceneCameraCutTrack>(Track);
+		if (CutTrack != nullptr)
+		{
+			// GetAllSections(), NOT GetSections() - the latter does not exist.
+			// Pure-virtual at MovieSceneTrack.h:539, overridden at
+			// MovieSceneCameraCutTrack.h:54.
+			Count += CutTrack->GetAllSections().Num();
+		}
+	}
+	return Count;
+}
+
+int32 AGNCutsceneEndpoint::CountBoundCameraCuts(UObject* SequenceAsset)
+{
+	using namespace GNCutsceneEndpointPrivate;
+	ULevelSequence* const Sequence = AsSequence(SequenceAsset);
+	UMovieScene* const Scene = Sequence ? Sequence->GetMovieScene() : nullptr;
+	if (Scene == nullptr)
+	{
+		return 0;
+	}
+	int32 Count = 0;
+	for (UMovieSceneTrack* const Track : Scene->GetTracks())
+	{
+		UMovieSceneCameraCutTrack* const CutTrack = Cast<UMovieSceneCameraCutTrack>(Track);
+		if (CutTrack == nullptr)
+		{
+			continue;
+		}
+		for (UMovieSceneSection* const Section : CutTrack->GetAllSections())
+		{
+			// GetCameraBindingID is public BlueprintPure at
+			// MovieSceneCameraCutSection.h:41-45, so this needs no world.
+			if (const UMovieSceneCameraCutSection* const Cut =
+				Cast<UMovieSceneCameraCutSection>(Section))
+			{
+				if (Cut->GetCameraBindingID().IsValid())
+				{
+					++Count;
+				}
+			}
+		}
+	}
+	return Count;
+}
+
+int32 AGNCutsceneEndpoint::CountEngineBoundEvents(UObject* SequenceAsset)
+{
+	using namespace GNCutsceneEndpointPrivate;
+	TArray<TPair<const UMovieSceneEventTriggerSection*, int32>> Keys;
+	GatherEventKeys(AsSequence(SequenceAsset), Keys);
+
+	int32 Count = 0;
+	for (const auto& Pair : Keys)
+	{
+		// MovieSceneEvent.h:56-57 - a plain UPROPERTY, NOT editor-only, and
+		// null in all three shipped assets. This is the counter that tells Phase B
+		// whether binding the endpoints actually took.
+		if (Pair.Key->EventChannel.GetData().GetValues()[Pair.Value].Ptrs.Function != nullptr)
+		{
+			++Count;
+		}
+	}
+	return Count;
+}
+
+bool AGNCutsceneEndpoint::DescribeEventPayload(UObject* SequenceAsset, int32 EventIndex,
+	FGNCutscenePayload& OutPayload, FString& OutRefusal)
+{
+	using namespace GNCutsceneEndpointPrivate;
+	OutPayload = FGNCutscenePayload();
+	OutRefusal.Reset();
+
+	ULevelSequence* const Sequence = AsSequence(SequenceAsset);
+	if (Sequence == nullptr)
+	{
+		OutRefusal = TEXT("not-a-level-sequence");
+		return false;
+	}
+
+	TArray<TPair<const UMovieSceneEventTriggerSection*, int32>> Keys;
+	GatherEventKeys(Sequence, Keys);
+	if (!Keys.IsValidIndex(EventIndex))
+	{
+		OutRefusal = FString::Printf(TEXT("event-index-out-of-range index=%d keys=%d"),
+			EventIndex, Keys.Num());
+		return false;
+	}
+
+#if WITH_EDITORONLY_DATA
+	// PayloadVariables is WITH_EDITORONLY_DATA (MovieSceneEvent.h:80-84). In a
+	// cooked build this whole block vanishes and the call says so - which is the
+	// entire point: a cutscene that cannot speak must SAY it cannot speak.
+	const TArrayView<const FMovieSceneEvent> Events =
+		Keys[EventIndex].Key->EventChannel.GetData().GetValues();
+	const TMap<FName, FMovieSceneEventPayloadVariable>& Map =
+		Events[Keys[EventIndex].Value].PayloadVariables;
+
+	// ObjectValue (MovieSceneEvent.h:37-39) is deliberately ignored: it is a bare
+	// UPROPERTY with no reflection specifiers and is unreachable from any
+	// authoring script. See GNCutsceneReceiver.h:83-93.
+	OutPayload.Action = ReadKey(Map, KeyAction);
+	OutPayload.LineId = ReadKey(Map, KeyLineId);
+	OutPayload.CueId = ReadKey(Map, KeyCueId);
+	OutPayload.Flag = ReadKey(Map, KeyFlag);
+	OutPayload.Value = ReadKey(Map, KeyValue);
+	OutPayload.IntArg = ReadKey(Map, KeyIntArg);
+	return true;
+#else
+	(void)Keys;
+	OutRefusal = TEXT("payloads-are-editor-only-data");
+	return false;
+#endif
+}
+
+// ===========================================================================
+// Lifecycle
+// ===========================================================================
+
+void AGNCutsceneEndpoint::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Resolve the level's own cutscene ONCE, here, and log it - including the
+	// refusal when the level has none. A level with no cutscene is a normal case
+	// (L_TowerNight) and must not be an error, but it must also not be silence.
+	const FString ThisLevel = UGameplayStatics::GetCurrentLevelName(this, true);
+	const FString Clean = FPaths::GetCleanFilename(ThisLevel);
+	PendingCueName = CutsceneForLevel(Clean);
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] cutscene endpoint BEGIN level=%s cue=%s mirror=%d auto=%d receiver=%s"),
+		*Clean,
+		PendingCueName.IsNone() ? TEXT("<none>") : *PendingCueName.ToString(),
+		bMirrorEventPayloads ? 1 : 0,
+		bAutoCueOnMenuClose ? 1 : 0,
+		Receiver ? *Receiver->GetName() : TEXT("None"));
+}
+
+void AGNCutsceneEndpoint::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	// THE CUE, deferred to the first tick after the front end closes.
+	//
+	// BeginPlay spawns the night (GrandpaNightGameMode.cpp:229-248) and opens the
+	// menu OVER it (:247, :355). A cutscene must not play behind the menu, so the
+	// cue waits for UGNMenuSystem::IsMenuOpen() to go false - which is exactly the
+	// player having pressed Play (GNMenuSystem.cpp:642-648).
+	//
+	// This lives here rather than in GNMenuSystem::ConfirmPlay for a hard reason:
+	// GNMenuSystem.cpp is modified in the working tree and belongs to another
+	// lane, and the wave brief makes file ownership absolute. Waiting on
+	// IsMenuOpen() gets the same product behaviour by touching no shared file -
+	// and the endpoint already ticks for the mirror, so it costs nothing.
+	if (!bAutoCueDone && bAutoCueOnMenuClose)
+	{
+		if (PendingCueName.IsNone())
+		{
+			bAutoCueDone = true;
+			UE_LOG(LogGNLog, Verbose,
+				TEXT("[GNLog] cutscene endpoint auto-cue skipped level-no-cutscene"));
+			return;
+		}
+
+		const UGameInstance* const GameInstance = UGameplayStatics::GetGameInstance(this);
+		const UGNMenuSystem* const Menu = GameInstance
+			? GameInstance->GetSubsystem<UGNMenuSystem>()
+			: nullptr;
+
+		if (Menu != nullptr && Menu->IsMenuOpen())
+		{
+			return; // still the front end; try next tick
+		}
+
+		bAutoCueDone = true;
+		PlayCutsceneByName(PendingCueName);
+	}
+
+	if (!bPlaying)
+	{
+		return;
+	}
+
+	ULevelSequencePlayer* const Player = Cast<ULevelSequencePlayer>(SequencePlayer);
+	if (Player == nullptr)
+	{
+		// Cannot happen through PlayCutsceneByName, which refuses without a player
+		// (:see the no-sequence-player reason). Checked anyway because a null here
+		// would otherwise be an endless tick with no log.
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene endpoint REFUSED reason=lost-player cutscene='%s'"),
+			*ActiveCutsceneName.ToString());
+		bPlaying = false;
+		return;
+	}
+
+	// FQualifiedFrameTime::AsSeconds() returns DOUBLE, not float
+	// (Core/Public/Misc/QualifiedFrameTime.h:43-46). GetCurrentTime is
+	// MovieSceneSequencePlayer.h:236-237.
+	const double Now = Player->GetCurrentTime().AsSeconds();
+	if (Now > MirroredUpToSeconds)
+	{
+		MirroredEventCount += MirrorEventsInWindow(MirroredUpToSeconds, Now);
+		MirroredUpToSeconds = Now;
+	}
+
+	// Completion by POLL, never by blocking on the movie player.
+	if (!Player->IsPlaying())   // MovieSceneSequencePlayer.h:363-364
+	{
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] cutscene endpoint FINISHED cutscene='%s' mirrored_events=%d engine_bound=%d"),
+			*ActiveCutsceneName.ToString(), MirroredEventCount, EngineBoundEventCount);
+		bPlaying = false;
+	}
+}
+
+void AGNCutsceneEndpoint::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	// The receiver releases its own input lock on EndPlay
+	// (GNCutsceneReceiver.h:200-206, GNCutsceneReceiver.cpp:273), which is why a
+	// cutscene cannot leave the next level's player unable to move. Nothing to do
+	// beyond stopping playback so a level transition is not a half-played cutscene.
+	if (bPlaying)
+	{
+		if (ULevelSequencePlayer* const Player = Cast<ULevelSequencePlayer>(SequencePlayer))
+		{
+			Player->Stop();
+		}
+		bPlaying = false;
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+// ===========================================================================
+// Public API
+// ===========================================================================
+
+bool AGNCutsceneEndpoint::PlayCutsceneByName(FName CutsceneName)
+{
+	LastRefusalReason.Reset();
+
+	// Every refusal below sets LastRefusalReason AND logs a Warning. A caller can
+	// therefore never confuse "started" with "did nothing" - which is the defect
+	// class this lane exists to remove (see AGENTS.md 4.1: a passing assertion is a
+	// claim about a field; a render is the only claim about the screen).
+
+	UWorld* const World = GetWorld();
+	if (World == nullptr)
+	{
+		LastRefusalReason = TEXT("no-world");
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene endpoint REFUSED reason=no-world cutscene='%s'"),
+			*CutsceneName.ToString());
+		return false;
+	}
+	if (World->bIsTearingDown)
+	{
+		// Same predicate the project already reads: PlayCutscene refuses on it at
+		// GNShotDirector.cpp:142 and the GameMode folds null into it at
+		// GrandpaNightGameMode.cpp:1804-1805.
+		LastRefusalReason = TEXT("world-tearing-down");
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene endpoint REFUSED reason=world-tearing-down cutscene='%s'"),
+			*CutsceneName.ToString());
+		return false;
+	}
+	if (CutsceneName.IsNone())
+	{
+		LastRefusalReason = TEXT("name-none");
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene endpoint REFUSED reason=name-none"));
+		return false;
+	}
+
+	const FString Path = CutscenePackagePath(CutsceneName);
+
+	// LoadObject<ULevelSequence> needs no world, so a test can inspect an asset
+	// without a PIE session - which is the whole reason the statics above exist.
+	ULevelSequence* const Sequence = LoadObject<ULevelSequence>(nullptr, *Path);
+	if (Sequence == nullptr)
+	{
+		LastRefusalReason = TEXT("no-such-asset");
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene endpoint REFUSED reason=no-such-asset cutscene='%s' path='%s'"),
+			*CutsceneName.ToString(), *Path);
+		return false;
+	}
+
+	// A live cutscene first, so the live-mirrored window cannot leak into the new
+	// one. MirroredUpToSeconds is reset below for exactly that reason.
+	if (bPlaying)
+	{
+		StopCutscene();
+	}
+
+	FMovieSceneSequencePlaybackSettings Settings;
+	// bAutoPlay is a uint32 : 1 at MovieSceneSequencePlaybackSettings.h:69-70.
+	// There is NO AutoPlayMethod on this struct in 5.8 - do not write one.
+	Settings.bAutoPlay = false;
+	// ⛔ ForceRestoreState is EMovieSceneCompletionModeOverride
+	// (MovieSceneSequencePlaybackSettings.h:41), and the field is
+	// FinishCompletionStateOverride (:117). It is NOT "RestoreState" and there is
+	// NO EMovieSceneStateRestoreMode on this build - my first draft named both and
+	// neither would have compiled.
+	Settings.FinishCompletionStateOverride = EMovieSceneCompletionModeOverride::ForceRestoreState;
+
+	// LevelSequencePlayer.h:105-106 - the ENGINE spawns the ALevelSequenceActor
+	// and hands it back through OutActor. Nothing else in this module spawns it.
+	ALevelSequenceActor* OutActor = nullptr;
+	ULevelSequencePlayer* const Player =
+		ULevelSequencePlayer::CreateLevelSequencePlayer(World, Sequence, Settings, OutActor);
+
+	if (Player == nullptr || OutActor == nullptr)
+	{
+		LastRefusalReason = TEXT("create-player-failed");
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene endpoint REFUSED reason=create-player-failed cutscene='%s' path='%s'"),
+			*CutsceneName.ToString(), *Path);
+		return false;
+	}
+
+	SequenceActor = OutActor;
+	SequencePlayer = Player;
+
+	// Stamp the sequence name onto the receiver so every refusal it logs names
+	// the sequence (GNCutsceneReceiver.h:179-185), and hand it the player so it
+	// can read the live frame (GNCutsceneReceiver.h:186-198, :215-221).
+	if (UGNCutsceneReceiver* const CutsceneReceiver = Cast<UGNCutsceneReceiver>(Receiver))
+	{
+		CutsceneReceiver->ActiveSequence = CutsceneName;
+		CutsceneReceiver->SequencePlayer = Player;
+	}
+
+	const int32 EventKeys = CountEventKeys(Sequence);
+	EngineBoundEventCount = CountEngineBoundEvents(Sequence);
+
+	if (EventKeys == 0)
+	{
+		// Refused rather than played: a sequence with no event keys is a camera
+		// cut with no script, and starting it would report success for a cutscene
+		// that can never speak a line.
+		LastRefusalReason = TEXT("no-event-track");
+		Player->Stop();
+		SequenceActor = nullptr;
+		SequencePlayer = nullptr;
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene endpoint REFUSED reason=no-event-track cutscene='%s' path='%s' (a cut with no script would report success and never speak)"),
+			*CutsceneName.ToString(), *Path);
+		return false;
+	}
+
+	if (!bMirrorEventPayloads && EngineBoundEventCount == 0)
+	{
+		// The dangerous no-op: mirroring off with nothing bound. Every payload in
+		// the sequence would be silently discarded and the cutscene would play to
+		// an unvoiced room. Refused, loudly.
+		LastRefusalReason = TEXT("no-payload-route");
+		Player->Stop();
+		SequenceActor = nullptr;
+		SequencePlayer = nullptr;
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene endpoint REFUSED reason=no-payload-route cutscene='%s' event_keys=%d engine_bound=0 mirror=0"),
+			*CutsceneName.ToString(), EventKeys);
+		return false;
+	}
+
+#if !WITH_EDITORONLY_DATA
+	// In a cooked build the payload map does not exist
+	// (MovieSceneEvent.h:80-84), so unless the editor bound the endpoints there
+	// is provably no route. Say that instead of playing a mute cutscene.
+	if (EngineBoundEventCount == 0)
+	{
+		LastRefusalReason = TEXT("payloads-editor-only-data");
+		Player->Stop();
+		SequenceActor = nullptr;
+		SequencePlayer = nullptr;
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene endpoint REFUSED reason=payloads-editor-only-data cutscene='%s' event_keys=%d engine_bound=0"),
+			*CutsceneName.ToString(), EventKeys);
+		return false;
+	}
+#endif
+
+	LogPlaybackPlan(Path, EventKeys, EngineBoundEventCount);
+
+	MirroredEventCount = 0;
+	MirroredUpToSeconds = 0.0;
+	ActiveCutsceneName = CutsceneName;
+	bPlaying = true;
+
+	// MovieSceneSequencePlayer.h:192-193. The camera cut track evaluates from
+	// here, which is the FIRST thing that has ever made it evaluate.
+	Player->Play();
+
+	return true;
+}
+
+bool AGNCutsceneEndpoint::StopCutscene()
+{
+	if (!bPlaying)
+	{
+		return false;
+	}
+	if (ULevelSequencePlayer* const Player = Cast<ULevelSequencePlayer>(SequencePlayer))
+	{
+		Player->Stop();
+	}
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] cutscene endpoint STOPPED cutscene='%s' mirrored_events=%d"),
+		*ActiveCutsceneName.ToString(), MirroredEventCount);
+	bPlaying = false;
+	return true;
+}
+
+void AGNCutsceneEndpoint::LogPlaybackPlan(const FString& Path, int32 EventKeys, int32 EngineBound) const
+{
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] cutscene endpoint PLAN cutscene='%s' path='%s' event_keys=%d engine_bound=%d driver=%s mirror=%d"),
+		*ActiveCutsceneName.ToString(), *Path, EventKeys, EngineBound,
+		EngineBound > 0 ? (bMirrorEventPayloads ? TEXT("mixed") : TEXT("engine")) : TEXT("cxx-mirror"),
+		bMirrorEventPayloads ? 1 : 0);
+}
+
+// ===========================================================================
+// The mirror
+// ===========================================================================
+
+int32 AGNCutsceneEndpoint::MirrorEventsInWindow(double FromSeconds, double ToSeconds)
+{
+	using namespace GNCutsceneEndpointPrivate;
+
+	// The asset comes off the PLAYER, not off SequenceActor: SequenceActor is the
+	// ALevelSequenceActor and carries no asset reference worth reading here.
+	ULevelSequencePlayer* const Player = Cast<ULevelSequencePlayer>(SequencePlayer);
+	ULevelSequence* const Asset = (Player != nullptr)
+		? Cast<ULevelSequence>(Player->GetSequence())
+		: nullptr;
+
+	if (Asset == nullptr)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene REFUSED at cutscene='%s' reason=no-sequence-asset (the mirror has no timestamps to read)"),
+			*ActiveCutsceneName.ToString());
+		return 0;
+	}
+
+	TArray<TPair<const UMovieSceneEventTriggerSection*, int32>> Keys;
+	GatherEventKeys(Asset, Keys);
+	if (Keys.Num() == 0)
+	{
+		return 0;
+	}
+
+	// Frame numbers -> seconds. UMovieScene::GetPlaybackRange() is at
+	// MovieScene.h:803 and returns TRange<FFrameNumber>; GetTickResolution() is at
+	// MovieScene.h:811 and returns FFrameRate, so a sequence authored at 24 fps is
+	// not read at 30. (GetDisplayRate() at :824 is the DISPLAY rate and is the
+	// wrong one here - a sequence authored at 24 fps displayed at 30 would place
+	// every event at the wrong second.)
+	const TRange<FFrameNumber> Range = Asset->GetMovieScene()->GetPlaybackRange();
+	const FFrameRate TickRate = Asset->GetMovieScene()->GetTickResolution();
+	const double FramesPerSecond = static_cast<double>(TickRate.AsDecimal());
+
+	UGNCutsceneReceiver* const CutsceneReceiver = Cast<UGNCutsceneReceiver>(Receiver);
+	if (CutsceneReceiver == nullptr)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] cutscene REFUSED at cutscene='%s' reason=no-receiver (payloads have nowhere to go)"),
+			*ActiveCutsceneName.ToString());
+		return 0;
+	}
+
+	int32 Fired = 0;
+
+	for (const auto& Pair : Keys)
+	{
+		const UMovieSceneEventTriggerSection* const Section = Pair.Key;
+		const int32 Index = Pair.Value;
+
+		const TArrayView<const FMovieSceneEvent> Events = Section->EventChannel.GetData().GetValues();
+		if (!Events.IsValidIndex(Index))
+		{
+			continue;
+		}
+
+		// ⛔ THE PER-KEY GUARD. MovieSceneEventTriggerSection.cpp:43-46 returns
+		// SILENTLY when Ptrs.Function is null - so a key WITH a function is one the
+		// engine will fire itself, and mirroring it would fire it twice.
+		// Checking per key rather than per cutscene is what makes this incapable of
+		// a double-fire in either direction: bound keys are skipped by the mirror,
+		// unbound keys are invisible to the engine.
+		if (Events[Index].Ptrs.Function != nullptr)
+		{
+			continue;
+		}
+
+		const TArrayView<const FFrameNumber> Times = Section->EventChannel.GetData().GetTimes();
+		if (!Times.IsValidIndex(Index) || FramesPerSecond <= 0.0)
+		{
+			continue;
+		}
+
+		const double KeySeconds = static_cast<double>(Times[Index].Value) / FramesPerSecond;
+		const double ClampedKey = FMath::Clamp(KeySeconds,
+			static_cast<double>(Range.GetLowerBound().Value),
+			static_cast<double>(Range.GetUpperBound().Value));
+
+		// Half-open window (From, To]. A key exactly at From already fired on the
+		// previous tick; a key at To fires now. This is what makes each key fire
+		// EXACTLY once per playthrough even with a 10 fps hitch, which a
+		// "frame == last frame" test would double-fire and a ">= From" test would
+		// drop on a boundary.
+		if (!(ClampedKey > FromSeconds && ClampedKey <= ToSeconds))
+		{
+			continue;
+		}
+
+		FGNCutscenePayload Payload;
+		FString Refusal;
+		if (!DescribeEventPayload(Asset, Index, Payload, Refusal))
+		{
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] cutscene REFUSED at cutscene='%s' event_index=%d reason=%s"),
+				*ActiveCutsceneName.ToString(), Index, *Refusal);
+			continue;
+		}
+
+		// The receiver is already fully defensive about all six strings
+		// (GNCutsceneReceiver.cpp:293-382) and returns false with a logged reason
+		// for every one of them. Its answer is passed straight through, so an
+		// unplayable payload is counted here too rather than hidden.
+		const bool bHandled = CutsceneReceiver->HandleCutsceneEvent(
+			Payload.Action, Payload.LineId, Payload.CueId,
+			Payload.Flag, Payload.Value, Payload.IntArg);
+
+		++Fired;
+		UE_LOG(LogGNLog, bHandled ? Log : Warning,
+			TEXT("[GNLog] cutscene mirrored cutscene='%s' event_index=%d t=%.3fs action='%s' line_id='%s' flag='%s' accepted=%d"),
+			*ActiveCutsceneName.ToString(), Index, ClampedKey,
+			*Payload.Action, *Payload.LineId, *Payload.Flag, bHandled ? 1 : 0);
+	}
+
+	return Fired;
+}

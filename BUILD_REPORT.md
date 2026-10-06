@@ -1,8 +1,1280 @@
 # BUILD REPORT — NightWithGrandpa (UE **5.8.3**)
 
-> ## RECEIPT OF 2026-10-02 (art + texture pass) - THIS BLOCK IS NEWEST AND WINS ON EVERY FACT BELOW
+> ## RECEIPT OF 2026-10-04 (21:34, EVENING — post-`ee3cd5c`) — **THIS BLOCK IS NEWEST AND WINS ON EVERY FACT BELOW**
 >
-> ### Suite re-verified green, and the build is clean
+> **Nature of this pass.** Documentation lane `W4-L2`, **strictly read-only**: no compiler ran, no
+> editor was launched, no UBT invocation was made, no test was run, `Config\` was not modified, and
+> **no `.uasset`/`.umap` was written**. I own exactly one file — this one. Every number below was
+> counted by a command run while writing this block with `[System.IO.File]::ReadAllLines` — **lines**,
+> never `.Matches.Count`, never `Measure-Object -Line`. `rg` is not installed on this box. Where a
+> figure is inherited rather than measured it says **`UNVERIFIED (inherited)`** in the row, because
+> §0.4 trap 2 makes an inherited line number a claim with a file attached.
+>
+> ### 0. THE GAP, AND WHY THE PREVIOUS BLOCK IS ALSO STALE
+>
+> | | |
+> |---|---|
+> | `git log -1 --format=%H%n%ci -- BUILD_REPORT.md` | **`8c00cdf82bab8906992f271c5141ded94025f8e6`**, **`2026-10-02 20:27:13 +0500`** |
+> | `git rev-list --count 8c00cdf..HEAD` | **73** |
+> | `HEAD` at the time of writing | **`ee3cd5c`**, `2026-10-04 21:31:46 +0500` — *"A checkout already ate BUILD_REPORT.md, so 201 receipts land before the next one"* |
+> | `HEAD` total commits in repo | **188** |
+>
+> So this file's own last commit is **73 commits stale**, and the block immediately below (the
+> 14:23→15:23 pass) measured **64** of them and described only **10**. **This block re-measures; the
+> two below are history and are kept in full.**
+>
+> ⛔ **And the previous block's own figures have already moved — again, in the same direction.**
+> Four LTO census figures, the Shipping and Editor binary sizes, the level sizes, the test counts and
+> every `DefaultEngine.ini` line number moved inside the six hours since it was written. That is not
+> a criticism of it; it is the reason this file exists. Each superseded figure is marked in place
+> below rather than erased, per §0.4 trap 16.
+>
+> ### ⭐ THE TEST BASELINE — re-derived, both populations, and the FOUR reds are now NAMED
+>
+> Re-derived from the logs on disk, **not inherited**. Each log was copied with a bounded retry
+> before reading, because the engine holds `-abslog` open until it is fully dead and reading it
+> straight after `Kill()` throws *"being used by another process"* — **and a swallowed throw makes
+> every count 0 from a null array, which looks exactly like a clean run.** Counts come from **each
+> population's own** `Test Completed` lines. **Never pair a count from one population with a delta
+> from the other.**
+>
+> | Measure | `-nullrhi` | RHI up |
+> |---|---|---|
+> | Receipt | **`_staging\testrun_affilcrouch_nullrhi.log`** | **`_staging\testrun_clothrender2_rhi.log`** |
+> | Bytes / lines | **862 391** / **5 937** | **964 413** / **6 554** |
+> | `:1` opens | `Log file open, 10/04/26 20:37:08` | `Log file open, 10/04/26 20:38:53` |
+> | Invocation, as the engine received it | **`:569`** — `-unattended -nopause -nosplash -log -NoLiveCoding -nullrhi -ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit" -abslog=…` | **`:590`** — same, **without** `-nullrhi` |
+> | `Found N automation tests` | **207** at **`:2672`** | **213** at **`:3186`** |
+> | `Test Completed.` lines | **207** | **213** |
+> | `Result={Success}` | **203** | **209** |
+> | `Result={Fail}` | **4** | **4** |
+> | Completed without a verdict | **0** | **0** |
+> | `**** TEST COMPLETE ****` marker | **1**, at **`:5935`** | **1**, at **`:6552`** |
+> | Exit code | **`-1`** | **`-1`** |
+> | Why non-zero | **`:5933`** `Setting GIsCriticalError due to test failures (will cause non-zero exit code).` | **`:6550`** — same string |
+>
+> `:2672` verbatim: `Found 207 automation tests based on 'GrandpaNight+NightWithGrandpa'`.
+> `:3186` verbatim: `Found 213 automation tests based on 'GrandpaNight+NightWithGrandpa'`.
+> **A non-zero automation exit here is UE working correctly, not an abort.**
+>
+> #### 🚨 A FAILED RUN THAT LOOKS LIKE A PASSING ONE — same minute, one directory away
+>
+> ⛔ **`_staging\testrun_clothrender_rhi.log` (20:37:04) is NOT a receipt. It was killed mid-run.**
+> Measured: it announces `Found 213 automation tests`, completes **117**, and its **last line is
+> `:5003` `Received RunTests EV100Reference from B607E5F154FDD…`** — a test that never reported a
+> verdict. It carries **zero** `**** TEST COMPLETE ****` markers where both complete logs carry
+> exactly one. A file whose name ends `_rhi.log`, sits in the same directory as two valid receipts,
+> and starts with the right `Found 213` line will be quoted by the next pass as the RHI baseline.
+> **It has the right prefix and no terminator; a receipt needs the terminator.**
+> The complete RHI receipt from the same minute is **`testrun_clothrender2_rhi.log`**, and that is
+> the one cited above. **Neither file is this lane's to delete** — recorded, not cleaned.
+>
+> #### The FOUR failures — the identical set in BOTH populations, so they are product, not harness
+>
+> | # | Test path | `-nullrhi` line | RHI line |
+> |---:|---|---:|---:|
+> | 1 | `GrandpaNight.Cloth.AssetHasSimulationData` | `:3441` | `:3959` |
+> | 2 | **`GrandpaNight.Cloth.RenderMeshIsPopulatedAndSkinned`** | `:3479` | `:3997` |
+> | 3 | **`GrandpaNight.Cloth.SimMeshIsSkinnedToRealBones`** | `:3498` | `:4016` |
+> | 4 | **`NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels`** | `:4144` | `:4672` |
+>
+> **Rows 1-3 are one cause: `CA_GN_Cloak` is still a stub.** `Content\GN_Character\CA_GN_Cloak.uasset`
+> is **5 279 B** (mtime `04.10.2026 12:59:00`) — `UNVERIFIED (inherited)` from the block below, which
+> measured it with `Get-Item`; the file was not re-measured this pass. **Rows 2 and 3 are NEW since
+> the 14:23 block**, which listed six cloth reds; the sixth, `SuspensionFlagRoundTrips`, is now
+> **green** at `:4037` — that is `35c3bda`, *"SuspensionFlagRoundTrips asserted the opposite of its
+> own precondition"*, and it is a **test** fix, not a product fix.
+> **Row 4 is not cloth.** It landed with `9593010` and is diagnosed in neither the block below nor
+> here. ⛔ **A documentation lane does not decide whether a test or a product is wrong**, and
+> `AGENTS.md` §3 trap 8 is the standing warning that four of this project's tests asserted the
+> opposite of their own stated design. **Left OPEN, named, not guessed.**
+>
+> #### The 6-test delta is measured WITHIN this pair — they are ABSENT under `-nullrhi`, not skipped
+>
+> `213 − 207 = 6`, and a **set difference on `Path={…}`**, not a subtraction, puts all six in the
+> RHI log and in **neither** `-nullrhi` path set. The reverse difference is **empty**, so the
+> asymmetry is exact in both directions:
+>
+> | Absent under `-nullrhi` | Its line in `testrun_clothrender2_rhi.log` |
+> |---|---:|
+> | `NightWithGrandpa.Calibration.Widget.RendersThePatch` | `:4344` |
+> | `NightWithGrandpa.Loading.Widget.RendersWithMeasuredContrast` | `:6141` |
+> | `NightWithGrandpa.Menu.Widget.MainHoverRendersTheAnimatedState` | `:6221` |
+> | `NightWithGrandpa.Menu.Widget.PausePageRenders` | `:6273` |
+> | `NightWithGrandpa.Menu.Widget.RendersPixels` | `:6293` |
+> | `NightWithGrandpa.Menu.Widget.SettingsRenders` | `:6434` |
+>
+> **A test that is never listed cannot appear in any count.** That is why a `-nullrhi` figure and an
+> RHI figure are two populations and not one suite with a tolerance.
+>
+> #### The supersession chain for the suite — every figure this project has ever printed
+>
+> | Receipt | `-nullrhi` | RHI | Retired by |
+> |---|---:|---:|---|
+> | `testrun_full_100.log` | 100/100 | — | `RunTests` was a **prefix filter**; it could not select the `GrandpaNight.*` root (`AGENTS.md` §3 trap 5) |
+> | `testrun_wave_full.log` | 161/156/**5** | — | 10-01 |
+> | `testrun_peek_nullrhi.log` / `_rhi.log` | **178/178** | **184/184** | 10-03 — `a3f2e7b` added 6 cloth tests |
+> | `testrun_yawcorrect_nullrhi.log` | 184/179/**5** | — | 10-04 (14:23 block) |
+> | `testrun_unbreak_nullrhi.log` / `_rhi.log` | **206/197/9** | **212/203/9** | **this block** |
+> | **`testrun_affilcrouch_nullrhi.log` / `testrun_clothrender2_rhi.log`** | **207/203/4** | **213/209/4** | **current** |
+>
+> ### 🛑 `RunTests` QUOTING — the standing rule, and it is still load-bearing tonight
+>
+> The engine received, byte for byte, at `testrun_affilcrouch_nullrhi.log:569`:
+>
+> ```
+> -ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit"
+> ```
+>
+> Both halves are load-bearing and both have cost this project a session:
+>
+> | Break | What the engine actually received | Symptom |
+> |---|---|---|
+> | **Unquoted** — PowerShell splits the value on spaces | `GrandpaNight+N` | Matches **no** test. `Found` prints nothing, the run **hangs for 60 minutes**, and a timeout kills it. **No error, no warning, no count** — it looks exactly like a slow machine |
+> | **Prefix only** — `Automation RunTests NightWithGrandpa` | `NightWithGrandpa` | Selects **neither** the 16 `GrandpaNight.*` tests nor the render tests' siblings. The suite reports **green**, and the green is a statement about the tests that were *found* |
+> | ⛔ **`-ExecCmds` splits on COMMAS, not semicolons** | `Automation` + `RunTests GrandpaNight+NightWithGrandpa` + `Quit` are **three separate commands** separated by **commas**; a semicolon-separated value can therefore silently arm **nothing** and return success | A run that reports 0 work done and exits 0 |
+>
+> **Use `_staging\run_suite.ps1 -Tag <name>` and never hand-roll the invocation.** Measured: the
+> script is **151 lines** and carries all three guards — it builds `$exec` as one argv element with
+> its own quotes, prints `filter: Automation RunTests GrandpaNight+NightWithGrandpa` **as the engine
+> will receive it** so the next truncation is visible in one glance, counts `render tests`
+> separately with the note *"0 under -nullrhi means ABSENT, not skipped"*, copies the log with a
+> bounded retry before reading it, and **fails loudly on a found count of 0** instead of waiting.
+>
+> ### 🛑 KILL → BUILD → RELAUNCH. The Live Coding mutex, re-confirmed as permanent
+>
+> §0.4 trap 1 already carries this and **nothing here replaces it**. Re-read this pass so the
+> pointers are current rather than inherited: `_staging\rebuild_and_launch.ps1` is **51 lines** —
+> `Get-Process UnrealEditor … | Stop-Process -Force`, `Start-Sleep -Seconds 6`, then the build, then
+> `Saved\Autosaves\PackageRestoreData.json` is re-armed, then `Start-Process` on
+> `C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe`, then it polls
+> `http://127.0.0.1:8000/mcp` for a real **HTTP 200**.
+>
+> **Why it is permanent and not folklore:** a live `UnrealEditor.exe` holds the Live Coding mutex, and
+> any UBT run after it fails **in under a second** with `Unable to build while Live Coding is active`,
+> `Failed (OtherCompilationError)`, and **zero compile errors**. Nothing is wrong with the code, and
+> the build log names no file. **Run the script. Do not hand-roll a UBT invocation after it.**
+>
+> ### ⛔ `full LTO` — REFUTED, and re-measured. FOUR MORE census figures moved since 15:23
+>
+> The verdict is unchanged and remains the honest one: **the project module is whole-program
+> optimised, and LTO does not span the engine.** `/O2` is **0** in every `.rsp` on the box. But the
+> supporting census has moved twice in six hours, and a receipt that keeps citing a stale census is
+> the failure this file exists to prevent.
+>
+> | Instrument | Measured 21:34 | 15:23 block | 14:23 block |
+> |---|---:|---:|---:|
+> | `.rsp` under `Intermediate\` | **114** | 113 | 101 |
+> | files containing `/GL` | **26** | 26 | 25 |
+> | files containing `/Ox` / `/Ot` | **25** / **25** | 25 / 25 | 25 / 25 |
+> | files containing `/LTCG` | **3** | 3 | 3 |
+> | **`/O2`** | **0** | 0 | 0 |
+> | Shipping link `.rsp` lines | **1 381** (mtime **04.10.2026 16:03:48**) | 1 378 | 1 377 |
+> | `/LTCG` in the Shipping link | **`:15`** | `:15` | 1 line |
+> | **`.obj` entering the Shipping link** | **1 165** | 1 162 | 1 161 |
+> | `.lib` entering the Shipping link | **123** | 123 | 123 |
+> | **engine modules among those 123** | **ZERO** | ZERO | ZERO |
+> | **project objects among the 1 165** | **15** | 12 | 11 |
+> | `.obj` entering the **Editor** link | **13** (rsp 117 lines, mtime **04.10.2026 20:29:50**) | 11 | 6 |
+> | **`.lib` entering the Editor link** | **56** | — | — |
+> | **`UnrealEditor-*.lib` in the Editor link** | **31** | — | — |
+> | `/LTCG` in the Editor link | **`:14`** | `:14` | `:14` |
+>
+> ⛔ **The "22 prebuilt engine import libraries" figure was on the WRONG LINK, and on the right link
+> the number is now 31.** The measurement that settles it: an exact-name test for `UnrealEditor-` and
+> `UnrealEngine-` across the whole Shipping `.rsp` returns **0 hits**, while the **Editor** link's
+> `.rsp` carries **31** `UnrealEditor-*.lib`. A fuzzy path match for `Engine|Runtime` inside the
+> Shipping `.rsp` does return lines, and **every one is a third-party SDK or a Windows SDK**
+> (`oo2core_win64.lib`, `OpenEXRCore-3_4.lib`, `uejpeg_w64.lib`, `draco.lib`,
+> `opencv_world455.lib`, `uiautomationcore.lib`, `shcore.lib`, …) whose *directory* contains the
+> word. **None is an engine module, and the distinction is the whole claim.** Engine code reaches
+> Shipping as those **1 165** `.obj`, which is why LTO cannot span it — that is the **measured**
+> reason, and it is not a guess.
+>
+> The **15** project objects are: **8** `Module.GrandpaNight.N.cpp.obj` unity blobs (`.1` through
+> `.8`), plus **4** individually-compiled project files — `GNClothCollectionAuthor.cpp.obj`,
+> `GNMenuWidget.cpp.obj`, `GNClothAssetTests.cpp.obj`, `GNMenuWidgetTests.cpp.obj` — plus **3**
+> SharedPCH (`SharedPCH.Core.Project…`, `SharedPCH.CoreUObject.Project…`,
+> `SharedPCH.Engine.Project…`). The growth 12 → 15 is exactly `a3f2e7b` (the cloth author and its
+> test) landing in the Shipping link.
+>
+> ⛔ **`UNVERIFIED`, AND IT IS THE SAME HOLE AS THE LAST TWO PASSES: the per-object LTCG split.**
+> Whether an object is LTCG is a property of its own compile step and is **not recorded in the link
+> `.rsp`** — the file carries `/LTCG` once, at `:15`, as the link flag, and no per-object marker. So
+> the **"35 LTCG / 1 126 not"** figures are **inherited**, sourced to
+> `docs\topic\build-and-toolchain.md:79-81`, and are **marked rather than restated as measured.**
+> ⚠ **And the arithmetic has now drifted twice:** that split sums to **1 161**, which was the object
+> count as of the 14:23 block. Today's is **1 165**. **Do not repair that by arithmetic — re-derive
+> it from the compile logs or leave it marked.** **What is proven is the thirteen numbers in the
+> table above and nothing more.**
+>
+> ### 🔨 BUILD RECEIPTS — the newest Shipping link on disk, and the binaries as they stand
+>
+> | | Value | Where |
+> |---|---|---|
+> | **Newest Shipping link** | **`Result: Succeeded`**, `Total execution time: 41.77 seconds` | **`_staging\build_shipping_engfix.log:36`**, `:37` (log `:28` `[8/9] Link [x64] GrandpaNight-Win64-Shipping.exe`) |
+> | Prior Shipping link | `Result: Succeeded`, 42.13 s | `unbreak_shipping_build2.log:34`, `:35` |
+> | **`.exe` on disk NOW** | **180 784 640 B**, mtime **04.10.2026 21:10:17** | `Get-Item` |
+> | **`UnrealEditor-GrandpaNight.dll` NOW** | **3 982 336 B**, mtime **04.10.2026 20:35:28** | `Get-Item` |
+> | Prior `.exe` / DLL figures | 180 765 184 B @ 14:30:28 · 3 944 960 B @ 15:23:08 | the 14:23 block — **both now stale on their face** |
+> | `Content\*.uasset` | **643** | `Get-ChildItem -Recurse -Filter *.uasset` |
+>
+> ⛔ **The `.exe` at 21:10:17 post-dates every Shipping build log on disk** (newest `:36` verdict at
+> 16:04:28). So the newest *binary* has **no matching build receipt**, and the newest *receipt* has
+> no matching binary. **Neither can be quoted as "the" Shipping state.** Both are given above as two
+> separate facts, which is the only honest pairing available. This is the `known-false-claims.md`
+> §2.4 hazard — *pairing a byte count with the wrong build log* — and it is why the two rows are not
+> merged. ⛔ **`Result: Succeeded` is still the only verdict any artefact carries; no numeric exit
+> code exists in any build log** (`rebuild_and_launch.ps1` filters it away by design), so
+> §0.1.10 item 2 **STANDS and is not closed by this pass**.
+>
+> ### 🔒 `BP_Threat` PROTECTED STATE — INTACT, re-hashed, and never written
+>
+> | Property | Measured 21:34 |
+> |---|---|
+> | SHA256 | **`109DEDAC27FD9C49F3CC60790374B45EBA965B931EF8C31C92856ACFC43C4D3D`** |
+> | Bytes | **77 735** |
+> | mtime | **30.09.2026 11:39:56** |
+> | `git status --short -- Content/GN_Character/BP_Threat.uasset` | **empty** (clean vs HEAD) |
+>
+> `Get-FileHash -Algorithm SHA256`. The mtime is five days older than every commit in this block, so
+> the asset was not opened, re-imported or re-saved by any of the 73. **The painted Chaos Cloth
+> weights are the reason this file is quarantined** — a `GN_Grandpa` re-import would invalidate
+> them (`Research\aaa_detail_execution_plan.md:323-325`, cited there; `UNVERIFIED (inherited)` here).
+>
+> ### ⛔ `Config\DefaultEngine.ini` — 898 lines, and **the pointers moved a second time**
+>
+> `known-false-claims.md` §51 killed every `AGENTS.md` §2.4 pointer on 10-04. Re-read tonight with
+> `[System.IO.File]::ReadAllLines`. `git status --porcelain -- Config/` is **empty** and the last
+> commit to touch the file is **`2249ad2`** (2026-10-03 03:20:33), so the 898 lines are committed
+> and these are not a dirty-tree artefact.
+>
+> | What | `AGENTS.md` §2.4 says | 15:23 block | **Actual, 21:34** |
+> |---|---:|---:|---:|
+> | `[/Script/NavigationSystem.NavigationSystemV1]` header | `:816` | `:850` | **`:850`** ✅ |
+> | `bForceRebuildOnLoad=True` | `:814` | `:848` | **`:848`** ✅ |
+> | `!SupportedAgents=ClearArray` | `:861` | `:895` | **`:895`** ✅ |
+> | agent values (`AgentRadius=44.000000,AgentHeight=192.000000,AgentStepHeight=45.000000`) | `:862` | `:896` | **`:896`** ✅ |
+> | `[/Script/NavigationSystem.RecastNavMesh]` header | `:766` | `:800` | **`:800`** |
+> | ⛔ its `AgentRadius` / `AgentHeight` — the **wrong** pair | `:767-768` | `:801-802` | **`:801-802`** |
+> | `GameDefaultMap` | — | — | **`:2`** |
+> | `EditorStartupMap` | `:3` | `:3` | **`:3`** ✅ |
+> | `bTickWhilePaused=False` false lead | `:857` | `:857` | **`:857`** ✅ still a **navigation** field |
+>
+> **The values are unchanged — 44 / 192 / step 45 — and the authoring is NOT to be redone.** Only the
+> pointers move, and they have now moved twice.
+>
+> 🚨 **A NEW STALE POINTER, FOUND INSIDE THE RETRACTION REGISTER ITSELF.**
+> `known-false-claims.md` §51's closing sentence still reads *"`Config\DefaultEngine.ini:814`'s
+> `bForceRebuildOnLoad=True` still forces the re-bake."* **`:814` is a comment** — measured, it reads
+> `; Tower's non-zero bounds came from some OTHER trigger mid-session, not from the`. The value is
+> at **`:848`**. **This is the tenth instance of §0.4 trap 16, and it is the first one living inside
+> the document that exists to record the previous nine.** `known-false-claims.md` is not this lane's
+> file: **reported, not edited.**
+>
+> 🚨 **`bCanJump=False` is INERT, and the line that actually stops him has MOVED.**
+> `DefaultEngine.ini:896` carries `bCanJump=False` and it does nothing. `GNThreat.cpp` is **2 206
+> lines** tonight and the operative statement is **`:924`
+> `GetCharacterMovement()->JumpZVelocity = 0.0f;`**, beside `:922` `MaxWalkSpeed = WanderSpeed;` and
+> `:923` `bCanWalkOffLedges = false;`. ⛔ **`known-false-claims.md` §53 cites `:694`** and the 14:23
+> block cites **`:878`** — **both are wrong, and §53 is the register's own citation.** Re-derived
+> this pass, not inherited.
+>
+> ### 🔊 `MaxChannels=8` WAS **NOT** INERT — and it is now **32**, at line numbers that moved
+>
+> ⛔ **The correction is right; the two numbers in the brief that framed it are stale, and this file
+> will not transcribe them.** `2249ad2` fixed **both** caps, so `MaxChannels` is **not 8** and
+> `AudioMaxChannels` is **not 8** — both are **32**. Measured:
+>
+> | Line | Verbatim |
+> |---|---|
+> | **`:26`** | `AudioMaxChannels=32` |
+> | **`:654`** | `+QualityLevels=(DisplayName="GN 48kHz 7.1",MaxChannels=32)` |
+> | **`:618-619`** | `; MaxChannels here is a SIMULTANEOUS-VOICE cap, NOT a speaker count. 32, and the` / `; previous 8 was a speaker count pasted into a voice field.` |
+> | **`:621-627`** | `; THE TWO 8s ARE UNRELATED, AND SAYING THEY "AGREE" WAS THE BUG.` … `; comment that used to sit here ("8 is the real ceiling and is also what` … `; SPEAKER_Count gives us, so the two now agree instead of lying") was reasoning` / `; from a coincidence. The 7.1 output width is untouched and still 8.` |
+> | **`:629-646`** | why 8 was a **silent** defect, not an error: it **overrides** the platform cap (`WindowsTargetSettings.h:97`), it is re-applied live on every quality change (`GameUserSettings.cpp:552-553`) and right after init (`AudioDeviceManager.cpp:1634-1638`), **nothing warns** — and past the cap `AudioDevice.cpp:4286-4287` drops the **OLDEST** voices (`FirstActiveIndex = WaveInstances.Num() - GetMaxChannels()`) |
+> | **`:640-646`** | `GNAudioDirector` plans **20** concurrent sources (3 beds × 2 for the crossfade + 1 music bus × 2 + a 12-slot one-shot ring). **At 20 planned against an effective 8 that was the normal case, not an edge case** |
+> | **`:648-653`** | `32` makes effective `= min(32, 32) = 32`, the value `GNAudioDirector.h:62-69` always assumed. `; Do NOT "fix" this by editing AudioMaxChannels at :26 instead: that value is` / `; correct and stays 32.` |
+>
+> ⛔ **The old comment claimed the two 8s "agree", and that claim was the bug** — they agreed
+> **numerically** and meant **different things**. `MaxChannels` is a **concurrent-voice limit**;
+> `AudioMaxChannels` is the platform's **voice** ceiling; and the real **8** is
+> `EAudioSpeakers::SPEAKER_Count` (`AudioSpeakers.h:5-16`, `LeftBack`/`RightBack`), i.e. **how many
+> channels a 7.1 OUTPUT carries**. ⚠ **7.1.4 remains IMPOSSIBLE, not merely unconfigured** — the
+> header comment at `:611-615` says so and is unchanged. **The 44 real 12-channel WAVs are
+> ARCHIVE-ONLY.**
+>
+> ### 🧭 NAVMESH — park healthy, Home 418/441, and **Tower "UNVERIFIED" is itself RETRACTED**
+>
+> | Level | Measured | Where |
+> |---|---|---|
+> | **`L_ParkNight`** | **441/441 on-mesh (100 %)**, **840 tried / 840 linked** adjacency, **`ISLANDS=1 sizes=[441]`**, threat's island holds all 441 samples, in **both** the EDITOR and the PIE world, `pathfinding_context` = `BP_Threat_C_0` **and** `None` | **`_staging\nav_island_report.txt`** — `CharMoveComp.nav_agent_props agent_radius=44.0; agent_height=192.0` |
+> | **`L_HomeDawn`** | **418/441 on-mesh**, `z=[0.0..260.0]`, **with a 441/441 park control in the same run** | `_staging\homecol_final4.json` — `HOME 21x21@400 tested=441 on_mesh=418` |
+> | **`L_TowerNight`** | ⛔ **bakes.** `RebuildAll building NavData: … agent radius 44.0.` at `:2907` and again at `:3218`; `RebuildAll load time: 0.07s`/`0.10s`; `ProcessTileTasksAndGetUpdatedTiles build time: 7.67s` | `known-false-claims.md` §52 citing `_staging\pie_L_TowerNight.log` — `UNVERIFIED (inherited)`, I did not re-read the PIE log |
+>
+> 🚨 **CORRECTION TO THE BRIEF I WAS HANDED, AND IT IS THE THIRD TIME THIS PROJECT HAS REPEATED
+> ITS OWN NAVMESH RETRACTION.** The brief says *"Tower is `UNVERIFIED` in both directions."* ⛔ **That
+> claim was itself retracted on 10-04** — `known-false-claims.md` §52, and the receipt is quoted
+> above. The old "disagreement" compared the **navmesh's** bounds (`z 280..2210`) to the **level's
+> floor** (`z 0`): **two different objects' extents.** A Recast navmesh is generated *above* the
+> walkable surface. **And the control is what makes it a measurement:** the bake reports
+> `agent radius 44.0`, which is this project's own authored value — **a bake of this project's
+> navmesh, not a leftover.**
+> ⚠ **Scope, so this does not over-claim:** this closes *"the tower does not bake"*. It does **not**
+> measure the tower's on-mesh coverage fraction, its island count, or whether its floor plan is
+> complete. **Those remain `UNVERIFIED`, and this block does not repair them.**
+>
+> ⛔ **AND `ISLANDS=418` FOR HOME IS AN ARTEFACT, not a measurement — visible inside the file that
+> prints it.** `homecol_final4.json` records the **park** in the same run as
+> `adjacency=0/840 ISLANDS=441 sizes=[1, 1, 1, 1, 1, 1]` — **441 islands of one sample each**, which
+> is what a **broken pathfinder** produces, not what a navmesh produces. The same run licenses the
+> instrument only for the **on-mesh** count, which is why the **418/441 is sound and the island
+> count is not.** `find_path_to_location_synchronously` links **0/840** in a park whose adjacency is
+> independently **840/840** (`nav_island_report.txt`). **Any island count derived from it is
+> arithmetic on a null.** Home's true island count is `UNVERIFIED` and this block says so.
+>
+> ### 🔬 `EditorStartupMap` — the trap that cost a week, re-confirmed at the same line
+>
+> `Config\DefaultEngine.ini:2` and **`:3`** both name `L_ParkNight`:
+> `GameDefaultMap=/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight` and
+> `EditorStartupMap=/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight`.
+> Under `-ExecutePythonScript` the editor therefore **boots the park regardless of what the script
+> believes.** Five rounds of "floor" work were aimed at the wrong map
+> (`known-false-claims.md` §45).
+>
+> **Rule, unchanged: any script that measures a level must `load_level` explicitly and then assert
+> the map name THREE independent ways** — `get_current_level()`, the engine's own
+> `LogPlayLevel: … to /Game/…/UEDPIE_0_<Name>` copy line, and a literal `World->GetMapName()` print.
+> **And load ONCE** — swapping worlds back and forth inside a slate post-tick callback logged
+> `EditorServer.cpp:1951 "World Memory Leaks: 1 leaks objects and packages"`
+> (`_staging\homecol_pie.py:9-14`, `UNVERIFIED (inherited)`).
+>
+> ### 📏 `query_extent` — one default, 1 681 false readings, three lanes
+>
+> `project_point_to_navigation`'s `query_extent` **defaults to `(0,0,0)`, and a zero extent matches
+> nothing.** Every "no floor" probe in this project passed the default, so the function returned
+> `None` **1 681** times and three separate lanes read that as *"Home's meshes carry no collision
+> data."* The instrument's own docstring spells the default out at
+> `_staging\homecol_final2.json:5` (`known-false-claims.md` §60, which **CONFIRMS** rather than adds
+> this one).
+>
+> **Generalised rule, and it is the highest-yield sentence in this section:** *a default that is a
+> zero, an empty string, or `None` is a value you must pass explicitly, every time — because
+> "matches nothing" and "nothing is there" are the same sentence.*
+>
+> ### 🧨 FIVE INSTRUMENTS ON THIS BOX THAT ARE NOT EVIDENCE OF ANYTHING
+>
+> Each was measured on this project and each **fails toward manufacturing work.** ⛔ **A null from
+> one of these is a statement about the instrument, never about the world.**
+>
+> | Instrument | What it does here | Why the output is not evidence |
+> |---|---|---|
+> | **`line_trace_single`** | returns **`null` at 0 of 5** points in the **park**, whose navmesh measures **441/441** and whose floor is at `z=20` | It is broken. **`impact_normal.z` is unverifiable**, so §2.2's scale acceptance step cannot be run at all. `homecol_final4.json` shows it as `ray={"hit": false}` on **every** Home mesh, including ones that demonstrably carry collision |
+> | **`find_path_to_location_synchronously`** | links **0/840** grid-adjacent pairs in the park, where adjacency is independently **840/840** | Every island count derived from it is an artefact — that is what `ISLANDS=418` was |
+> | **`get_simple_collision_count` / `get_convex_collision_count`** | they **contradict each other**, and the **negative control came back non-empty**: a mesh built deliberately collision-free reports `convex=1` | **Neither is evidence.** Use Recast's own bake: if it generated a navmesh, the geometry has collision |
+> | **`get_can_ever_affect_navigation`** | **does not exist in 5.8 Python.** All 19 Home meshes return `'StaticMeshComponent' object has no attribute 'get_can_ever_affect_navigation'` | A missing API reported as a missing capability |
+> | **`find_actors(name=…)`** | filters on **LABEL, not actor name.** It reported *"PlayerStart count 0"* for `L_TowerNight`, a level with two | **The most dangerous one on the list, because it fails toward manufacturing work** — its output is a `.umap` edit, not a null. Any actor count that will justify a level edit must come from a **full census** with the actor's own name enumerated, and the two compared on purpose |
+>
+> Plus two that are contract-shaped and not instruments: **`set_actor_transform` treats OMITTED
+> fields as IDENTITY** (a scale-only call silently zeroed **27** factory actors — always send the
+> complete transform), and **`unreal.StaticMesh` has no `bounds` via `get_editor_property`** while
+> `get_bounds()` returns one `BoxSphereBounds`, not a 2-tuple — **and a bare `except: return None`
+> around it turns a crash into a silent "bounds unreadable" 80 lines later. Never swallow an
+> exception silently.**
+>
+> ### 👁 THE RENDER GATE — RUN TONIGHT, FIRST-HAND, FOUR SCREENS
+>
+> **It is the highest-yield check in this project and it had no written procedure anywhere until
+> 2026-09-30** (`known-false-claims.md` §38 recorded that absence).
+>
+> **Why it exists.** The suite is a set of assertions about **fields**: a row exists, a tree is
+> built, a label comes from the right enum, a button greys until active. **All of them were green
+> while the settings page shipped as one row with no way back out.** Those are different claims, and
+> conflating them is how the soft-lock shipped.
+>
+> **The procedure.** 1. Build the widget in C++ — a real tree, not a stub. 2. Capture to PNG:
+> `Research\evidence\` for anything that should survive, `Saved\shots\` for scratch. ⚠ **`Saved\` is
+> gitignored — a render nobody committed is a render that did not happen.** 3. **Open it with the
+> `read` tool and LOOK.** Native vision is the gate; `ask-eyes.ps1` / Qwen3-VL is a fallback.
+> 4. Judge on **three** questions, because the first two pass on a broken screen:
+> *does it render at all?* · *can the player **LEAVE** it?* · *can the player **READ** it?*
+> 5. Record the verdict with the image path, and **commit the image alongside the claim.**
+>
+> **Rule: *a passing assertion is a claim about a field; a render is the only claim about the
+> screen. A feature is not done until both exist.***
+>
+> #### The four screens captured 04.10.2026 20:39 and judged with the `read` tool this pass
+>
+> | Screen | Renders? | Can the player LEAVE it? | Can the player READ it? | Verdict |
+> |---|---|---|---|---|
+> | **`Saved\shots\gn_menu_main.png`** (28 672 B, 20:39:26) | ✅ three rows — `Play` / `Open Settings` / `Quit`, accent hairline under the title | ✅ `Quit` | ✅ high contrast | 🚩 **rows are ENGLISH-ONLY** while `EveryStringHasARussianTranslation` is **green** at `:6195`. The RU subtitle `Ночь с Дедом` *is* present. No selection highlight is visible on `Play` although `SelectionStartsOnAPrimaryRow` is green |
+> | **`Saved\shots\gn_settings.png`** (49 897 B, 20:39:26) | ✅ **10 rows**, all labelled with values | 🚩 **NO `Back` ROW IS ON SCREEN.** `Reflections` is clipped by the bottom edge. **`SettingsLastRowIsBackAndSaysSo` and `SettingsBackRowNavigatesInsteadOfCycling` are both GREEN** (`:6403`, `:6395`) — so the row **exists in the model and is below the fold.** No scrollbar visible | ✅ contrast is good | 🚩 **THE SOFT-LOCK IS FIXED IN THE TREE AND STILL OPEN ON SCREEN.** This is trap 17, caught by looking |
+> | **`Saved\shots\gn_calib_screen.png`** (51 387 B, 20:39:22) | ✅ SDR patch swatch, `SDR 1/4 — Scene Level (black point)`, the HDR banner, `Measure` / `Next` / `Apply` / `Cancel` | ✅ `Cancel` and `Measure` | ✅ **and the left-edge clipping is GONE** — text starts at x≈57 with margin, where the 30.09 capture started at x≈0 | ✅ **RESOLVED.** Also ✅ **NO TICK LABELS**, which **confirms** the misattribution retraction: the `0% 20% … 100%` strip is the **LOADING** screen's. The string *"HDR is switched off in this build's configuration…"* is now **in a render** — a string no player had ever seen |
+> | **`Saved\shots\gn_loading_screen.png`** (33 548 B, 20:39:25) | ✅ `Night with Grandpa · 1979` / **`Black Pond`** / `No load in flight - progress unavailable` / progress rule | n/a — it is not a navigable page | ✅ title is high contrast. ⚠ the right-hand **light pool** renders as a flat dark-grey rectangle with no visible content, and there is a **thin light artefact clipped at the left viewport edge** (x≈0, y≈0-70) — the same species as the calibration screen's old clipping | 🚧 the tick strip is **absent at this state**, so the strip's contrast is **still not visually verified** in any committed capture |
+>
+> #### Rulings this pass adds to the register
+>
+> 1. 🚩 **NEW, and it is the whole argument for this section in one image.** The settings page's
+>    `Back` row is **off-screen at 1280×720** while two tests that name it are **green**. The
+>    30.09→10-01 fix (`UScrollBox` + `SetScrollBarVisibility(Visible)`) is **real in the widget tree
+>    and invisible in the frame** — and the 14:23 block recorded it as *"the scrollbar itself is
+>    still visually unverified"*, which was the correct hedge and is now **answered: not verified,
+>    and the row is not on screen.** ⚠ **`FWidgetRenderer` returns a byte-identical capture either
+>    way**, so no test in this suite can settle it. **Only a human looking at the PNG can.**
+> 2. ✅ **The calibration screen's only render-only defect is FIXED** (left-edge clipping gone), and
+>    its tick-label non-existence is **confirmed by eye**, closing the misattribution retraction with
+>    a receipt instead of an argument.
+> 3. 🚩 **A green `EveryStringHasARussianTranslation` and an English-only main page coexist.** ⚠
+>    **Not diagnosed here.** The RU strings may exist in the model and simply not be applied in this
+>    capture's locale — **and that is exactly why it is filed as an observation and not a verdict.**
+>    §3 trap 8 again: read the comment above an assertion before changing code to satisfy it.
+>
+> ### 🚫 STANDING RETRACTIONS — preserved as retractions, not as silence
+>
+> Every row was true once, is false now, and names what replaced it. **Nothing here was deleted.**
+>
+> | Retracted claim | Replaced by | Killed by |
+> |---|---|---|
+> | **"Full LTO"** (implied by the objective), and *"no build log shows LTCG running"* read as evidence **against** LTCG | ⛔ **REFUTED, not unproven.** The project module **is** whole-program optimised; **LTO does not span the engine.** `/GL` on 26 `.rsp`, `/Ox`+`/Ot` on 25, `/LTCG` on 3 and on **both** link steps, **`/O2` on 0** — and engine code arrives as **1 165** `.obj`, not as import libraries | §0.1.3; `docs/topic\build-and-toolchain.md`; trap 11 |
+> | **"The Shipping link consumes 22 prebuilt engine import libraries"** | ⛔ **Wrong link, and the right link now reads 31.** Shipping: **123** `.lib`, **zero** engine modules. Editor: **56** `.lib` of which **31** are `UnrealEditor-*.lib` | §0.1.3, corrected twice on 10-04 |
+> | **"100 tests, 100 pass, 0 fail"** | ⛔ **The wrong population.** `RunTests NightWithGrandpa` is a **prefix filter** and could not select the `GrandpaNight.*` root; the run was green about the tests it *found*. Now **207/203/4** and **213/209/4**, with the 6 render tests **absent** under `-nullrhi` | `AGENTS.md` §3 trap 5; table above |
+> | **"178/178 and 184/184, both green"** | ⛔ **Retired by `a3f2e7b`,** which added 6 cloth tests. Not a regression — a population change | `a3f2e7b`; `testrun_yawcorrect_nullrhi.log` |
+> | **"L_HomeDawn has no floor" / "its meshes carry no collision data"** | ⛔ **REFUTED.** **418/441 on-mesh at z=0.0**, with a **441/441 park control in the same run**. The old `no-floor: 1681` was `query_extent=(0,0,0)` — **a zero extent matches nothing** | `known-false-claims.md` §40, §60; `_staging\homecol_final4.json` |
+> | **"Tower and Home bake no navmesh"** | ⛔ **Both refuted.** Tower: `RebuildAll building NavData … agent radius 44.0` at `:2907`/`:3218`, `ProcessTileTasksAndGetUpdatedTiles build time: 7.67s`. Home: 418/441. ⛔ **And the *tower* half of this retraction had to be retracted a second time** — see the navmesh section above | `known-false-claims.md` §40, §52 |
+> | **"L_TowerNight is UNVERIFIED in both directions"** | ⛔ **THIS BLOCK'S OWN BRIEF REPEATED IT.** It was retracted on 10-04: the "disagreement" compared the **navmesh's** bounds to the **level's floor** — two different objects' extents | `known-false-claims.md` §52 |
+> | **"He does not move, and it is not navigation"** | ⛔ **Refuted as a diagnosis.** It rested on a **single 90-second PIE sample** (`max distance from start = 0 cm`), which **cannot distinguish "he is stuck" from "he had not started yet" or "he was in a state that does not path"** — the report never recorded which. Later runs walk, and a full 360 s night on the park logs 122 threat move requests against on-mesh geometry | `AGENTS.md` §2.4 |
+> | **`both-on-navmesh-but-no-path`** | ⛔ **A phantom string. It occurs ZERO times in all 14 logs on disk.** The real line says **`cause=ok`** | `AGENTS.md` §2.4 |
+> | **"The tick strip was the calibration screen's"** | ⛔ **RETRACTED — it is the LOADING screen's.** Confirmed by eye tonight: `gn_calib_screen.png` carries **no** tick labels at all | `AGENTS.md` §4.1; the 2026-09-30 note; `Saved\shots\gn_calib_screen.png` 20:39:22 |
+> | **"Nobody tells the player HDR is off"** | ✅ **RESOLVED, and this one is closed rather than refuted.** `CalibrationWidgetClass` was `UPROPERTY(Transient)` with **zero** callers, so `OpenNitsCalibration` always refused with `no-widget-class`. `PresentMainMenu` now sets it — `GrandpaNightGameMode.cpp:380` `Menu->SetCalibrationWidgetClass(UGNNitCalibrationWidget::StaticClass());` — and the row is on the Settings page at `GNMenuWidget.cpp:2258`. **The banner string is now visible in a committed render** | `ba7981c`; `GNMenuSystem.cpp:921-925`; `Saved\shots\gn_calib_screen.png` |
+> | **"The 44 voice lines are XTTS-v2 and therefore CPML"** | ⛔ **They are VoxCPM2 under Apache-2.0**, verified by SHA256 against 7 candidate packs — **43 VoxCPM2 + 1 procedural**. There is no Coqui model and no CPML on the playback path. **The archived pack is `SUPERSEDED, does not ship`** (`Audio\Voice_Upgrade\_archive_xttsv2_cpml_20260928`) | `AUDIO_SOURCES.md:17-24`, `:114`, `:127-128`; `9c61cb8` moved the CC BY-NC-SA silero pack **out** of the staged voice folder |
+> | **"MaxChannels=8 is inert"** | ⛔ **It was NOT inert, and it was a concurrent-VOICE cap, not a speaker count.** It overrode the platform cap, is re-applied on every quality change and right after init, **warns about nothing**, and dropped the **oldest** voices past the cap — against a director planning **20**. Fixed to **32** in both places | `2249ad2`; `DefaultEngine.ini:26`, `:629-654` |
+> | **"A green Editor build would have caught the Shipping break"** | ⛔ **REFUTED, and it is the most expensive structural fact in this file.** `UnrealEd` **does not fail to compile** in an Editor target — `UnrealEd.Build.cs:12-15` throws only for `!Target.bCompileAgainstEditor`. **Both** breaks were invisible to every Editor build this project has ever run, and Shipping was broken for **3 days 17 hours** with nothing saying so. The fix was **deletion**, not a guard | `2637598`; the gate is `3e76cf5`; trap 13 |
+>
+> ### 📋 `UNVERIFIED` REGISTER — this pass
+>
+> Per §0.4 trap 2, a citation inherited from another document is a claim with a file attached. Each
+> item is **marked, not restated.**
+>
+> | # | Item | Why it is open | Closing action |
+> |---:|---|---|---|
+> | **A** | **The per-object LTCG split (35 / 1 126).** Not in the link `.rsp`; LTCG-ness is a per-compile property. And the split sums to **1 161**, retired twice over — today is **1 165** | inherited from `docs\topic\build-and-toolchain.md:79-81` | Re-derive from the compile logs, or leave marked. ⛔ **Do not repair by arithmetic** |
+> | **B** | **The newest Shipping binary has no build receipt, and the newest build receipt has no binary.** `.exe` **21:10:17** vs newest `Result: Succeeded` **16:04:28** | measured; the pairing does not exist on disk | One `fa322e3`-style repeatable Shipping build, or accept two separate facts forever |
+> | **C** | **`L_TowerNight`'s on-mesh coverage fraction, island count and floor-plan completeness.** §52 closed only *"the tower does not bake"* | not measured; `pie_L_TowerNight.log` not re-read this pass | A `project_point_to_navigation` grid on the tower **with an explicit `query_extent`** |
+> | **D** | **`L_HomeDawn`'s true island count.** `homecol_final4.json` reports `ISLANDS=418` **and `adjacency=0/840` on the park control in the same run** — the broken-pathfinder artefact | the file that prints it also disproves its own island count | Re-run adjacency with a working pathfinder, or cite `nav_island_report.txt`'s method |
+> | **E** | **Whether `CA_GN_Cloak` regenerates after `54f1187`.** The commit states *"Runtime: NOT VERIFIED… The fix is not claimed to work"*, and nothing since has run the author to a fresh-process census | `UNVERIFIED (inherited)` from the 14:23 block | One author run + one census from a fresh process. **`CA_GN_Cloak.uasset` was not re-measured this pass** |
+> | **F** | **Whether RT actually runs now that `BuildMode` is written** (`GNGameUserSettings.cpp:1503`). No RT run has been measured since | `UNVERIFIED (inherited)` | One PIE at the RT tier with a log line proving an RT pass |
+> | **G** | **Whether a player pressing the new Nits Calibration row gets the screen.** The row and the wiring are proven; **the press is not** | `ba7981c` closed reachability in code, not in a play session | One PIE run that opens the Settings page and activates the row |
+> | **H** | **The settings `Back` row's on-screen position and the scrollbar's visibility.** Both tests are green; the frame shows neither | `FWidgetRenderer` returns a byte-identical capture either way | A viewport capture at the shipping resolution, looked at |
+> | **I** | **Whether the main page's rows are Russian in a RU session.** The RU subtitle renders; the rows are English; the translation test is green | not diagnosed here, deliberately | One capture with the locale set to RU |
+> | **J** | **`Research\` file count.** `Get-ChildItem Research -Filter *.md` returns **301** at the root plus **4** under `Research\evidence\`. `ee3cd5c`'s own stat line names **51** Research paths. **Three different numbers, three different questions** — and the commit subject says "201 receipts", which matches none of them | measured; the discrepancy is unexplained | Ask the orchestrator what "201" counted, or drop the figure from the subject's authority |
+> | **K** | **The 652→? changed-path count in the working tree.** `git status --porcelain` at 21:34 lists `M AUDIO_SOURCES.md`, `M BUILD_REPORT.md`, `M GDD.md`, `M Content/GN_Character/antag_eye_mask_4k.uasset`, `M Source/GrandpaNight/GNClothCollectionAuthor.cpp`, `M …\Tests\GNClothAssetTests.cpp`, `M _staging/build/render_gate_capture.py`, `M _staging/capture_subtitles.py`, `M _staging/readlog.ps1`, plus a large untracked tail | measured; the exact total was not recounted this pass | An orchestrator decision, not a documentation one. ⚠ **This very file is one `git checkout` from losing this block** |
+> | **L** | **`GNMenuButtonAnimTests.cpp` is still unguarded.** **1 585 lines, zero `#if`/`#endif`, the only one of 23** test `.cpp` files; the boundary gate covers `Build.cs` and **not** the test files' own guards | re-measured this pass — still true | One `#if WITH_DEV_AUTOMATION_TESTS` guard. **Not this lane's file** |
+>
+> ### 📌 THE 73 COMMITS SINCE `8c00cdf`, grouped — every group names its receipt
+>
+> | Theme | Commits | What changed, and where the receipt is |
+> |---|---|---|
+> | **Shipping made unbreakable** | `3eed3ae` `b355ad6` `2637598` `3e76cf5` `a83a2f4` `9ad3174` `fa322e3` | `UnrealEd` **deleted** from `GrandpaNight.Build.cs` (tombstone at `:128`), the unguarded test file guarded, a **discriminating** module-boundary gate (`Tests\GNModuleBoundaryTests.cpp`, **588 lines**), Reflex/Nanite/RT-BuildMode declared, and a **repeatable** Shipping script. Gate green at `testrun_clothrender2_rhi.log:4201`, `:4208` |
+> | **v43 shipped** | `3f08860` `ef9cb23` `8d1e477` | Mesh swap in `BeginPlay` — `GNThreat.cpp:1131` desired path, **`:1150`** `SetSkeletalMesh(V43)`, **`:1158`** the readback log — plus the PhysicsAsset that made the collision half safe, and the jumpscare framing that shows both face defects gone |
+> | **Camera cuts** | `c6913dd` `0db585f` | Cuts on **all three** cutscenes, the counter that could not see them, and the frame-zero key. `NightWithGrandpa.Cutscene.CameraCutsAreBound` green at `:4398` |
+> | **Cloth, honestly** | `00fa091` `c289d07` `54f1187` `7ee99d2` `20d1cfb` `a3f2e7b` | Two author defects found by running the decode, the `Build()`-empties-the-asset defect, the collision-**enablement** gate, position-based skin-weight transfer, and the author that finally **compiles**. **Rows 1-3 of today's four reds live here** |
+> | **Menu / settings** | `aa2158c` `be81321` `4146b0c` `6048688` `788c3ac` `44f3487` `a1c9bd2` `a500449` `3ade5dd` `94025a0` `0a227bf` | Setting kinds, blockers, the autoplay row, Nanite and PathTracing rows, and **two switch terminators that had orphaned the new cases**. ⚠ **And the render-only `Back`-below-the-fold finding, which none of them fixed** |
+> | **Audio** | `bc9edd9` `ce234ce` `0cdc1c2` `f127066` `9c61cb8` `79800e6` | Distance-shaped reverb send ramp, further send coverage, and the CC BY-NC-SA silero pack **moved out** of the staged voice folder |
+> | **Gates that resolve against real levels** | `4133ed6` `609860c` `9593010` `f1f91cf` `53bd1bd` `7ee99d2` | Zone-export census, tower geometry gates, chase escape/lose gates (**today's row 4**), two nav-probe bounds fixes, and the physics-enablement gate |
+> | **Eyes, face, cloth, ladder, crouch — the 10-03/10-04 art+AI wave** | `ba7981c` `ffc5f5c` `66236f2` `e1b2a49` `b15fbe9` `04ce2dd` `cc9b89c` `a8b9494` `49dede3` `9e34173` `66fcba6` `35c3bda` `993471b` `957ae99` `8172b8b` | HDR calibration reachable · `EyeEmissive` **64.0 → 8.0 → 4.0** · face yaw **+90.000° → −90.000°** as an absolute `BeginPlay` assignment · the eye breath's **Clamp** window wired · **six unfailable assertions made to read live state** · the emissive gate's impossible run found · the **verb driver** run for a whole night · `SuspensionFlagRoundTrips` corrected against its own precondition · the ladder's dead **struct member default** · **crouch off on the pawn** · the Z5→Z6 ladder onto the hatch axis |
+> | **Docs, provenance, and the checkout incident** | `59c8aae` `f743853` `10bbc87` `45dfd99` `ee3cd5c` | The 10-04 truth pass **kept as retractions**, marketplace URLs for the DLSS/Streamline plugin entries, the 44 RU/EN voice lines staged **AsNonUFS**, `.gitignore` stopped from swallowing authored art source, and **201 receipts landing before the next write to this file** |
+>
+> ### 🔁 Corrections this block makes to the brief it was handed — recorded because the register is the point
+>
+> A truth pass that only corrects other documents is half a pass. **Four figures in my own brief were
+> stale, and three of them are the exact species of error this file exists to catch.**
+>
+> | The brief said | Measured 21:34 |
+> |---|---|
+> | `MaxChannels=8` at `DefaultEngine.ini:620`, and `AudioMaxChannels=8` at `:26` | **Both are 32.** `2249ad2` fixed both. The pointers are **`:654`** and **`:26`**; `:620` is now a blank line inside the comment block, and the *"the two agree"* claim the brief repeated was the bug `:621-627` retracts |
+> | `NavigationSystemV1` header at `:816`, entries `:861-862`, and "⛔ the `:767-768` pair is the WRONG lines" | The header/entries are **`:850` / `:895` / `:896`**. ✅ **`:767-768` is genuinely not the pair — but the pair is now `:801-802`**, under `[…RecastNavMesh]`, where it is a documented no-op |
+> | **`L_TowerNight` is `UNVERIFIED` in both directions** | ⛔ **Retracted on 10-04** before this pass began (`known-false-claims.md` §52). The tower bakes. **Repeating a retired retraction is how it came back** |
+> | `GNThreat.cpp` line pointers carried forward from the 15:23 block | `GNThreat.cpp` is **2 206 lines** and has moved under every one of them. `JumpZVelocity` is `:924`, not `:878` and not §53's `:694`; `InitCapsuleSize(44, 96)` is `:850`, not `AGENTS.md`'s `:582`; the v43 swap is `:1131`/`:1150`, not `:1085`/`:1104` |
+>
+> ### 🔁 A last note on the shape of this file
+>
+> **Three truth passes in twelve hours, each superseding the one above it, each finding that its
+> predecessor's *values* were right and its *pointers* had moved.** That is not churn; it is the
+> cost of a 73-commit day measured honestly. The alternative — one receipt, written once, trusted
+> forever — is the failure this file has already documented nine times.
+> **The rule that survives all of it: a stale number is worse than a missing number, because it reads
+> as permission not to look.**
+>
+> ---
+>
+> ## RECEIPT OF 2026-10-04 (LATE — 14:23→15:23) — ⛔ **RETIRED BY THE BLOCK ABOVE, KEPT IN FULL**
+>
+> **Nature of this pass.** Documentation lane, **strictly read-only**: no compiler ran, no
+> editor was launched, no UBT invocation was made, no test was run, `Config\` was not modified,
+> no `.umap`/`.uasset` was opened or saved. Every number below was counted by a command run
+> while writing this block, with `[System.IO.File]::ReadAllLines` — **lines**, never
+> `.Matches.Count`, never `Measure-Object -Line`. `rg` is not installed on this box.
+>
+> ### 0. THE GAP THIS BLOCK CLOSES
+>
+> `git log -1 --format=%H%n%ci -- BUILD_REPORT.md` →
+> **`8c00cdf82bab8906992f271c5141ded94025f8e6`**, **`2026-10-02 20:27:13 +0500`**.
+> `git rev-list --count 8c00cdf..HEAD` → **64**. So the file's own last commit is 64 commits
+> stale, and the block immediately below (the 10-04 receipt) describes only the first **10** of
+> those 64. **Everything in this block is measured; everything below it is history and is kept.**
+>
+> ⛔ **Two numbers in the block below did not survive re-derivation, and both moved in the
+> direction of "the census grows":** the Shipping object count is **1 162**, not 1 161, and the
+> project-object subset is **12**, not 11. Both are corrected in place in §0.1.3.
+>
+> ### ⭐ THE CURRENT TEST BASELINE — re-derived, both populations, 9 failures named
+>
+> Re-derived from the logs on disk, **not inherited**. Each log was copied with a bounded retry
+> before reading, because the engine holds `-abslog` open until it is fully dead and reading it
+> immediately after `Kill()` throws *"being used by another process"* — **and a swallowed throw
+> makes every count 0 from a null array, which looks exactly like a clean run.** Counts come
+> from **each population's own** `Test Completed` lines. **Never pair a count from one population
+> with a delta from the other.**
+>
+> | Measure | `-nullrhi` | RHI up |
+> |---|---|---|
+> | Receipt | **`_staging\testrun_unbreak_nullrhi.log`** | **`_staging\testrun_unbreak_rhi.log`** |
+> | Bytes / lines | **860 172** / **5 933** | **964 103** / **6 555** |
+> | `:1` opens | `Log file open, 10/04/26 14:30:57` | `Log file open, 10/04/26 14:32:39` |
+> | `Found N automation tests` | **206** at **`:2672`** | **212** at **`:3192`** |
+> | `Test Completed.` lines | **206** | **212** |
+> | `Result={Success}` | **197** | **203** |
+> | `Result={Fail}` | **9** | **9** |
+> | Completed without a verdict | **0** | **0** |
+> | Exit code | **`-1`** at **`:5931`** | **`-1`** at **`:6553`** |
+>
+> `:2672` verbatim: `Found 206 automation tests based on 'GrandpaNight+NightWithGrandpa'`.
+> `:3192` verbatim: `Found 212 automation tests based on 'GrandpaNight+NightWithGrandpa'`.
+> `:5929` and `:6551` verbatim, and this is *why* `-1`:
+> `Setting GIsCriticalError due to test failures (will cause non-zero exit code).`
+> **A non-zero automation exit here is UE working correctly, not an abort.**
+>
+> **The 6-test delta is measured WITHIN this pair, not across two runs.** `212 − 206 = 6`, and
+> all six appear in the RHI log and in **neither** `-nullrhi` line set — they are **ABSENT under
+> `-nullrhi`, not skipped**, so they cannot appear in any `-nullrhi` count:
+>
+> | Absent under `-nullrhi` | Its line in `testrun_unbreak_rhi.log` |
+> |---|---|
+> | `RendersThePatch` | `:4345` |
+> | `RendersWithMeasuredContrast` | `:6143` |
+> | `MainHoverRendersTheAnimatedState` | `:6229` |
+> | `PausePageRenders` | `:6281` |
+> | `RendersPixels` | `:6301` |
+> | `SettingsRenders` | `:6435` |
+>
+> #### The NINE failures — identical set in BOTH populations, so they are product, not harness
+>
+> | # | Test path | `-nullrhi` line | RHI line |
+> |---:|---|---:|---:|
+> | 1 | `GrandpaNight.Cloth.AssetHasSimulationData` | `:3440` | `:3966` |
+> | 2 | `GrandpaNight.Cloth.AssetIsAClothAssetNotAMaterial` | `:3452` | `:3978` |
+> | 3 | `GrandpaNight.Cloth.CensusFailsLoudlyOnAMaterial` | `:3465` | `:3991` |
+> | 4 | `GrandpaNight.Cloth.PinMaskRoundTrips` | `:3478` | `:4004` |
+> | 5 | **`GrandpaNight.Cloth.SimMeshIsSkinnedToRealBones`** | `:3489` | `:4015` |
+> | 6 | `GrandpaNight.Cloth.SuspensionFlagRoundTrips` | `:3511` | `:4037` |
+> | 7 | **`NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels`** | `:4139` | `:4672` |
+> | 8 | **`NightWithGrandpa.Menu.Widget.EveryStringHasARussianTranslation`** | `:5647` | `:6197` |
+> | 9 | **`NightWithGrandpa.Menu.Widget.RowValueColumnCannotOverdrawItsLabel`** | `:5749` | `:6356` |
+>
+> **Rows 1-6 are one cause: the cloth asset.** `Content\GN_Character\CA_GN_Cloak.uasset` exists
+> and is **5 279 B** (mtime **04.10.2026 12:59:00**) — measured with `Get-Item`. It is a **stub**,
+> and `54f1187`'s own message names the byte count as the number that first exposed the defect:
+> *"CA_GN_Cloak authored correctly and then saved as 5,279 bytes of nothing."* Six cloth tests,
+> five red; **`SimSheetProvenance` is the survivor** (`testrun_unbreak_rhi.log:4025`).
+> **Rows 7-9 are new reds, not cloth, and they are the ones to look at.**
+>
+> ### ✅ SHIPPING IS GREEN NOW — and the receipt is TWO logs, not one
+>
+> | | Value | Where |
+> |---|---|---|
+> | Shipping link | `[6/7] Link [x64] GrandpaNight-Win64-Shipping.exe` | **`unbreak_shipping_build2.log:26`** |
+> | Shipping verdict | **`Result: Succeeded`** | **`unbreak_shipping_build2.log:34`** |
+> | Shipping time | `Total execution time: 42.13 seconds` | `unbreak_shipping_build2.log:35` |
+> | **`.exe` on disk** | **180 765 184 B**, mtime **04.10.2026 14:30:28** | `Get-Item` |
+> | `C4996` hits in that log | **0** | line-hit scan |
+> | Editor verdict | **`Result: Succeeded`**, `Total execution time: 31.98 seconds` | **`unbreak_editor_build2.log:45`**, `:46` |
+> | Editor DLL | **3 944 960 B**, mtime **04.10.2026 15:23:08** | `Get-Item` |
+> | Earlier Shipping build | `Result: Succeeded`, 33 actions, `52.64 seconds` | `build_shipping_final.log:61`, `:62` |
+>
+> ⛔ **TWO CORRECTIONS TO THE FIGURE AS IT WAS HANDED TO THIS LANE, both measured:**
+>
+> 1. ⛔ **The 180 765 184 B does NOT belong to `build_shipping_final.log`.** That log is
+>    **11:46:02**; the `.exe` is **14:30:28**, which is `unbreak_shipping_build2.log`'s build
+>    (**14:30:30**). The 33-action `build_shipping_final.log` is a *different, earlier* link.
+>    **Pairing a byte count with the wrong build log is the `known-false-claims.md` §2.4 hazard
+>    wearing a lab coat** — the same rule that governs not fusing test populations.
+> 2. ⛔ **"exit 0" is in NO artefact.** Neither log records a numeric exit code; both stop at
+>    `Result: Succeeded`. **§0.1.10 item 2 therefore STANDS and is not closed by this pass** —
+>    `rebuild_and_launch.ps1:16` still filters the code away by design.
+>
+> ### 🛑 TWO SHIPPING BREAKS EXISTED, BOTH ARE FIXED, AND NEITHER WAS VISIBLE TO AN EDITOR BUILD
+>
+> This is the single most important structural fact of the 64 commits, because **both breaks were
+> invisible to every Editor build this project has ever run** — the target that builds 95 % of the
+> time was blind to both.
+>
+> | # | The break | Why it was invisible | The fix — **deletion, not guards** |
+> |---:|---|---|---|
+> | 1 | **`UnrealEd` in `GrandpaNight.Build.cs`** | It does not fail to **compile**. `UnrealEd.Build.cs:12-15` is `if(!Target.bCompileAgainstEditor)` / `{` / `throw new BuildException("Unable to instantiate UnrealEd module for non-editor targets.");` / `}` — measured this pass at `C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Editor\UnrealEd\UnrealEd.Build.cs`. The throw is at **`:14`**, so the block is **`:12-15`**, not `:12-14` | **The dependency line was deleted**, not `#if`-ed. `GrandpaNight.Build.cs:128` now carries the tombstone *"UnrealEd WAS HERE AND IT BROKE THE SHIPPING TARGET. REMOVED 2026-10-04"* |
+> | 2 | **`GameplayHomeTests.cpp` had no `#if WITH_DEV_AUTOMATION_TESTS`** | It was **1 of only 2 files among 23** with no guard. The automation macros do not exist in Shipping, so the Editor target compiled it and the Shipping target did not | A guard was added — `2637598` touched exactly two files, `GrandpaNight.Build.cs` and `GameplayHomeTests.cpp` |
+>
+> **Why deletion, and not a guard, is the honest description of break 1:** `UPackage::SavePackage` is
+> **CoreUObject**, not UnrealEd — the include is `UObject/SavePackage.h` at
+> `GNClothCollectionAuthor.cpp:43` and the call is at `:1440` — and **`FAssetToolsModule` is not
+> referenced anywhere in the module.** Measured: a scan of every `.cpp`/`.h` under
+> `Source\GrandpaNight\` for `FAssetToolsModule|AssetTools` returns hits **only inside comments
+> explaining that it was never referenced**. The dependency was never needed, so guarding it would
+> have preserved a lie.
+>
+> ✅ **And the class of break now has a gate.** `3e76cf5` added
+> `Tests\GNModuleBoundaryTests.cpp` (588 lines), which scans `GrandpaNight.Build.cs` for
+> Editor-only modules and is **proven to discriminate**: `GrandpaNight.Module.GateDetectsUnrealEd`
+> and `GrandpaNight.Module.NoEditorOnlyDependency` both pass in this run
+> (`testrun_unbreak_rhi.log:4202`, `:4209`). The gate runs a **positive control** over a synthetic
+> list containing `UnrealEd` (`:560`-`:571`), because a gate that has never failed is not a gate.
+>
+> 🚨 **ONE LIVE GAP IN THAT GUARD, measured this pass and not previously recorded.** Of the **23**
+> test `.cpp` files under `Source\GrandpaNight\Tests\`, **22** carry
+> `#if WITH_DEV_AUTOMATION_TESTS`. **The one that does not is `GNMenuButtonAnimTests.cpp` — 1 585
+> lines and not a single `#if` or `#endif` anywhere in it.** Shipping is green today, so nothing is
+> broken; but this is the exact shape of the defect that broke Shipping twice, and it is the only
+> test file in the module that would compile its test bodies into a Shipping build. Recorded as
+> OPEN, not fixed — it is not this lane's file.
+>
+> ### 🛑 `full LTO` — REFUTED, and re-measured. Three figures in §0.1.3 have moved.
+>
+> The verdict below is unchanged and remains the honest one: **the project module is whole-program
+> optimised, and LTO does not span the engine.** `/O2` is **0** in every `.rsp`. But the supporting
+> census has grown, and a receipt that keeps citing a stale census is the failure this file exists
+> to prevent.
+>
+> | Instrument | Measured this pass | Was (10-04 block) |
+> |---|---:|---:|
+> | `.rsp` under `Intermediate\` | **113** | 101 |
+> | files containing `/GL` | **26** | 25 |
+> | files containing `/Ox` / `/Ot` | **25** / **25** | 25 / 25 |
+> | files containing `/LTCG` | **3** | 3 |
+> | **`/O2`** | **0** | 0 |
+> | Shipping link `.rsp` lines | **1 378** (mtime **04.10.2026 14:29:49**) | 1 377 |
+> | `/LTCG` in the Shipping link | **`:15`** | 1 line |
+> | **`.obj` entering the Shipping link** | **1 162** | ⛔ 1 161 |
+> | `.lib` entering the Shipping link | **123** | 123 |
+> | **engine modules among those 123** | **ZERO** | ZERO |
+> | **project objects among the 1 162** | **12** | ⛔ 11 |
+> | `.obj` entering the **Editor** link | **11** (rsp 115 lines, mtime **04.10.2026 15:22:40**) | ⛔ 6, and stale-flagged |
+> | `/LTCG` in the Editor link | **`:14`** | `:14` |
+>
+> **How "zero engine modules" was proven this time, which is stronger than the previous pass:**
+> an exact-name test for `UnrealEditor-` and `UnrealEngine-` across the whole Shipping `.rsp`
+> returns **0 hits**. A fuzzy path match for `Engine|Runtime` does return 10 lines, and **every one
+> is a third-party SDK** (`oo2core_win64.lib`, `OpenEXRCore-3_4.lib`, `uejpeg_w64.lib`,
+> `binka_ue_decode_win64_static.lib`, `draco.lib`, `opencv_world455.lib`, …) whose *directory*
+> contains the word. **Two of them are Windows SDK** — `uiautomationcore.lib`, `shcore.lib`. None is
+> an engine module, and the distinction is the whole claim.
+>
+> The **12** project objects are: **8** `Module.GrandpaNight.N.cpp.obj` unity blobs, plus
+> **`GNMenuWidgetTests.cpp.obj`** - which reaches Shipping only because adaptive non-unity excludes
+> it from the unity file (`unbreak_shipping_build2.log:15`) - plus **3** SharedPCH
+> (`SharedPCH.Core.Project...`, `SharedPCH.CoreUObject.Project...`, `SharedPCH.Engine.Project...`).
+> NOTE: **`GNMenuWidget.cpp.obj` is in the EDITOR link and NOT in the Shipping one**, which is why
+> the Editor link carries 11 objects against Shipping's 12 without either being a subset of the other.
+>
+> ⛔ **`UNVERIFIED` IN THIS LANE, AND IT IS THE SAME HOLE AS LAST TIME: the per-object LTCG split.**
+> Whether an object is LTCG is a property of its own compile step and is **not recorded in the link
+> `.rsp`** — the file carries `/LTCG` once, as the link flag, and no per-object marker. So the
+> "**35** LTCG / **1 126** not" figures are **inherited**, sourced to
+> `docs\topic\build-and-toolchain.md:79-81`, and are **marked rather than restated as measured**.
+> ⚠ **Note the arithmetic drift this creates:** the inherited split sums to 1 161, which is the
+> *retired* object count. Against today's **1 162** the split is either stale or one object is
+> uncounted. **Do not repair that by arithmetic — re-derive it or leave it marked.**
+> **What is proven is the four numbers measured above and nothing more:** `/GL` is on the project's
+> objects, `/LTCG` is on both link steps, `/O2` is nowhere, and engine code arrives as objects
+> rather than as libraries — which is the measured boundary.
+>
+> ### ⛔ A `git checkout` DESTROYED A LANE'S WORK AT 13:32:58 — second time in this project
+>
+> The incident is recorded by the lane it happened to, at
+> `Research\subtitle_audible_capture_2026-10-04.md:12-13`, verbatim:
+> *"A prior lane in this project had its work destroyed mid-run by a `git checkout` at 13:32:58
+> and had to rewrite itself from context."*
+>
+> ⛔ **Git cannot corroborate it, and this lane says so rather than dressing it up.**
+> `git reflog --date=iso -20` returns **20 `commit:` entries and not one `checkout:` or
+> `reset:`** — all 64 commits since `8c00cdf` are linear commits with no branch movement in the
+> reflog. So the destruction left **no trace in the repository's own history**, and the only
+> evidence is a lane's own account. That is worth stating plainly: **a `git checkout` is invisible
+> in the reflog precisely when it destroys uncommitted work**, which is the only case anyone
+> reports.
+>
+> 🚨 **And the corrective action the victim recommended has NOT been taken.** That same file, at
+> `:23-28`, asks the orchestrator to *"Stage it explicitly, by name, and commit it as its own
+> commit so it has a revert point of its own."* `git status --short` shows
+> `?? Research/subtitle_audible_capture_2026-10-04.md` — **still untracked.** So the file that
+> documents the incident is itself one `git add -A` away from the same fate.
+>
+> **Standing rule, now twice paid for:** `AGENTS.md` §2.1 rule 4 already requires strict
+> single-owner file paths per agent, and it has now failed **twice** — once on 29.09 (two agents on
+> `GNCharacter.*` / `GrandpaNightGameMode.*`) and once here. **A shared path is not a coordination
+> problem, it is a data race with a human scheduler.**
+>
+> ### 👁 THE EYE GATE: three instrument errors, and ONE OF THE THREE DESCRIPTIONS IS WRONG
+>
+> The band and the statistic are settled and were re-read this pass. The measurement history is
+> the lesson, and it is three separate instrument faults — not one.
+>
+> | # | Instrument fault | What it produced |
+> |---:|---|---|
+> | 1 | **The game was PAUSED.** `is_game_paused(world)` → `True`; `GetTimeSeconds()` is exactly **0.0 on 30/30 samples** while real time advances **33.1599 s** over a **32.431 s** wall span. Both `MaterialExpressionTime` nodes carry `bIgnorePause=False` — the default — so they freeze by design | **20+ runs** concluded the eye material was inert. Already standing trap 8; nothing below replaces it |
+> | 2 | **The band `min ≥ 0.55·max` is satisfiable only by a SPATIALLY FLAT patch.** A rect containing two eyes *and the dark hood between them* never is | The 60×60 two-eye patch **passed at 0.378** while the on-eye core **nested inside it read 0.003** — `Research\emissive_headroom_result_2026-10-04.md:169-171` and `:422-425`, and `emissive_headroom_plan_2026-10-04.md:549`/`:556`/`:637`. A pass at 0.378 on a core reading 0.003 is **a level-mask-lighting statistic**; it cannot certify that *the eye* breathes |
+> | 3 | ⛔ **The aim was off** — **but see the correction below** | Two earlier framings were wrong before `az=270` was found |
+>
+> **Criterion 1 with the clock running was 0.285, IN BAND** (band **0.15–0.45**, never widened) —
+> already receipted in the block below from
+> `Research\eyes_flicker_time_verdict_2026-10-04.md:79-90`. The same statistic stopped reads
+> **0.02 / 0.04 / 0.05 / 0.05** against running reads **0.31 / 0.285 / 0.261**.
+>
+> ⛔ **CORRECTION — "aimed at the vertebral stack at the BACK of the hood" is NOT what the record
+> says, and this lane will not transcribe it.** The four-azimuth sweep is tabulated at
+> `Research\eyes_flicker_gate_e4_2026-10-03.md:44-47`, and it reads:
+>
+> | yaw offset | what is there | eyes? |
+> |---|---|---|
+> | +0 | smooth white cone, dark speckled patch | no |
+> | +90 | pale ovoid mask, **bronze rod across the brow**, grey chevron plate | **no** |
+> | +180 | cone from behind, the rod from the far side | no |
+> | **+270** | **dark hooded head, studded face plate, two glowing eyes** | **yes** |
+>
+> So the two wrong framings were **`+0`** and **`+180`**, the rod at `+90` is across the **BROW**
+> (a front feature), and the correct aim is **`az=270`**. The document's own summary at `:8` is the
+> accurate one: *"the instrument that was supposed to measure it had never been pointed at a
+> face."* **The "vertebral stack" framing appears nowhere in the artefact and is marked
+> `UNVERIFIED` below.** The failure-mode table entry that does exist is
+> `emissive_headroom_plan_2026-10-04.md:698` — `face azimuth delta > 1°` → **`HARNESS BUG`**,
+> *"aimed at the back of a head."*
+>
+> ### ✅ A BLUEPRINT RE-INITIALISES FROM THE ARCHETYPE AFTER THE NATIVE CONSTRUCTOR
+>
+> Unchanged and already trap 12; re-derived from source this pass rather than inherited.
+> `GNThreat.cpp:1064-1065` states the seam in the file that depends on it: *"A BeginPlay write runs
+> AFTER the Blueprint's construction script, so it is the only seam that reaches BP_Threat_C."*
+> `AddLocalRotation` in a constructor never reached `BP_Threat_C`, with no error anywhere.
+>
+> **The face is at +90.000° off-nose by two routes agreeing to 0.000°** — `GNThreat.cpp:1072-1073`
+> verbatim: *"measured on v43 itself, Route A +90.000 deg and Route B +90.000 deg from bone
+> orientation, agreement 0.000, spread 0.000, decisive"*, receipt
+> `_staging\build\face_azimuth_measure_GN_Grandpa_v43.json` (`"verdict": "PASS"`).
+> **The fix is an absolute assignment in `BeginPlay`,** and it costs something the file says out
+> loud at `:1067-1069`: it is **invisible to an editor-world capture, because `BeginPlay` does not
+> run there** — so every acceptance capture for this class of change is PIE, without exception.
+>
+> ### ✅ `GN_Grandpa_v43` IS NOW SHIPPED — and both face defects are gone by eye
+>
+> This closes a defect `AGENTS.md` §4 still carries as OPEN. The swap is a **C++ override in
+> `BeginPlay`**, not a re-import: `GNThreat.cpp:1085` holds the desired path
+> `/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43`, `:1104` calls `MeshComp->SetSkeletalMesh(V43)`,
+> and `:1079-1080` documents the guard — a soft pointer already set to v43 is **left alone**, so the
+> swap cannot double-apply.
+>
+> 🚩 **The order is load-bearing and the collision half was nearly lost.** `:1048-1057` and
+> `:1126-1133`: v43 shipped with **no PhysicsAsset of its own** — measured pre-swap,
+> `GN_Grandpa.mesh_physics_asset = GN_Grandpa_PhysicsAsset` (2 bodies) against
+> `GN_Grandpa_v43.mesh_physics_asset = None` (0 bodies) — so `SetSkeletalMesh()` rebuilding the
+> component's bodies would have taken the antagonist **from 2 bodies to 0 with no log line**.
+> `GN_Grandpa_PhysicsAsset` was therefore assigned to v43 **in the editor first** (`ef9cb23`), and
+> `GNThreat.cpp:1132-1133` now logs loudly if the post-swap body count is zero.
+>
+> **The eye verdict, which is the reason for the swap.** The **shipped** mesh showed *"a long thin
+> vertical rod down the centre of the face"* and *"an unmistakable orange halftone dot grid"*;
+> v43 shows a modelled face with *"two clean solid white eye slits. No rod, no dot grid, no
+> scanline."* ⚠ **One caveat the record itself raises, kept rather than dropped:**
+> `emissive_headroom_plan_2026-10-04.md:745` notes the committed crops in `eyes_flicker_e4_pie/`
+> show **two lobes per eye, not slits**, and calls reconciling the two *"worth reconciling."* So
+> **"slits" and "lobes" are both in the record and they are not the same observation.**
+>
+> ### ⛔ `UMovieScene` KEEPS THE CAMERA-CUT TRACK IN A DEDICATED FIELD — but not in the file cited
+>
+> The **substance** is confirmed and it is the reason the old counter could not have gone green on a
+> correct asset: the camera-cut track is **not in the root track list**. It is a dedicated member
+> with its own accessors —
+> `Engine\Source\Runtime\MovieScene\Private\MovieScene.cpp:1379`
+> `UMovieSceneTrack* UMovieScene::GetCameraCutTrack() const`, `:1381` `return CameraCutTrack;`,
+> `:1397` `void UMovieScene::SetCameraCutTrack(UMovieSceneTrack* InTrack)`, `:1407`
+> `CameraCutTrack = InTrack;`. Corroborated by consumers that must ask for it separately:
+> `MovieSceneTimeHelpers.cpp:133` adds `+ (MovieScene->GetCameraCutTrack() ? 1 : 0)` to the track
+> count, and `:178` iterates it outside the root list.
+> **A counter that walks the root list therefore cannot see a camera cut, and would report zero
+> cuts on an asset that has them.**
+>
+> ⛔ **`UNVERIFIED`: the file this was handed as evidence does not exist on this machine.**
+> `MovieSceneSequenceExtensions.cpp` returns **zero** hits from a recursive search of
+> `C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\`. **The engine comment at that path and line cannot be
+> quoted**, because there is no such file here. The claim is carried on `MovieScene.cpp`, which was
+> measured. **Do not cite `:87` of a non-existent file in a later pass — cite `MovieScene.cpp:1379`.**
+>
+> ### ⛔ `AGENTS.md` §2.4's `DefaultEngine.ini` LINE NUMBERS ARE ALL STALE
+>
+> `Config\DefaultEngine.ini` is **898 lines**. Measured this pass, line by line:
+>
+> | What | `AGENTS.md` §2.4 says | **Actual** |
+> |---|---:|---:|
+> | `[/Script/NavigationSystem.NavigationSystemV1]` header | `:816` | **`:850`** |
+> | `bForceRebuildOnLoad=True` | `:814` | **`:848`** |
+> | `!SupportedAgents=ClearArray` | `:861` | **`:895`** |
+> | agent values (`AgentRadius=44.000000,AgentHeight=192.000000,AgentStepHeight=45.000000`) | `:862` | **`:896`** |
+> | the `bTickWhilePaused=False` false lead | `:857` | `:857` ✅ still correct, still a **navigation** field under the `:850` header |
+>
+> **The values are unchanged — 44 / 192 / step 45 — and the authoring is NOT to be redone.** Only
+> the pointers moved, by 34 lines, because the file grew. `AGENTS.md` is **not this lane's file**:
+> reported, not edited. **This is the ninth instance of the project's standing rule: a stale line
+> number is worse than no number, because it reads as permission not to look.**
+>
+> ### ⛔ `bCanJump=False` IS INERT — it never reaches the movement component
+>
+> `DefaultEngine.ini:896`'s `SupportedAgents` entry carries **`bCanJump=False`**, and it does
+> nothing. `GNThreat.cpp:878` sets **`GetCharacterMovement()->JumpZVelocity = 0.0f;`**, three lines
+> after `:877` `bCanWalkOffLedges = false`. **The actor's own movement component is what decides, and
+> it decides by velocity, not by the nav agent's capability flags.** The ini flag is not a defect and
+> not a fix; it is a field that reads like a control and is not one. It is recorded because
+> `AgentStepHeight=45.000000` on the same line **is** load-bearing — it is the number the tower
+> climb is measured against (see OPEN 3).
+>
+> ### 🔴 OPEN — stated as open, with the measurement that says so
+>
+> | # | OPEN item | The measurement |
+> |---:|---|---|
+> | 1 | **`CA_GN_Cloak` is a 5 279 B stub pending regeneration.** | `Get-Item` → **5 279 B**, mtime **04.10.2026 12:59:00`. Six cloth tests, **five red by design**. `54f1187` root-caused why a *correct* author still saved nothing: `UChaosClothAsset::Build` aliases `GetClothCollectionsInternal()`, `Reset()`s the array at `ClothAsset.cpp:438`, and the copy loop at `:446` then runs **zero** times — so Build **succeeded on nothing** and the save wrote that. Its own closing line: *"Runtime: NOT VERIFIED… The fix is not claimed to work."* **Regenerate and re-census from a fresh process before recording outcome #9** |
+> | 2 | **The factory has no second floor.** | `Research\factory_audit_2026-10-04.md:493` — *"The second floor of the drying shop does not exist."* `:478` — the win location *"has no geometry at all. Ladders exist with nothing above them."* `factory_second_floor_2026-10-04.md:209` has costed the deck top at **`-520.0`**. **Phase 2 cannot be completed as written** |
+> | 3 | **`L_TowerNight` cannot be climbed, and `CHASE_2`'s win condition *is* that climb.** | `Research\tower_audit_2026-10-04.md:689`/`:761` — **max rise across 105 measured links: 40 cm.** `:313`/`:686` — nav agent step height **45 cm**, citing `DefaultEngine.ini:896` `AgentStepHeight=45.000000` (✅ re-confirmed this pass). `:310`/`:762` — **six** of fifteen island gaps exceed the jump, **worst shortfall 274.4 cm**. `:726` — *"a 22 m building with four floors has no route between any two of them"* and *"**The single blocking item.**"* ⚠ Note the tension honestly: the 40 cm pitch *fits* a 45 cm step, so the blocker is **the gaps, not the pitch** — and `bCanJump=False` cannot help because `JumpZVelocity = 0.0f` |
+> | 4 | **Path Tracing is a VIEW MODE only in 5.8 — no runtime cvar exists.** | `r.PathTracing` is `ECVF_ReadOnly` (`GNGameUserSettings.cpp:485-487`), and in 5.8 it is **`VMI_PathTracing`, not a render switch** — `GNMenuSystem.h:261-267` and `GNMenuSystem.cpp:1786`: *"VMI_PathTracing is bound only by EDITOR surfaces"*. The menu therefore **probes** it and can never turn it on (`GNMenuSystem.cpp:1594-1602`). The row exists and is honest; it is not a switch |
+> | 5 | **The RT soak is NOT ray-tracing proof.** | The 10-02 soak ran at the project's own quality tier, where **`r.RayTracing.Scene.BuildMode=0`** — `Config\DefaultScalability.ini:256`, inside `[GlobalIlluminationQuality@2]` (header `:211`), and `ApplyQualityTier` maps Reference → 2; `GNMenuSystem.cpp:1572-1574` says it outright: *"No RT scene, no RT passes, whatever these three writable cvars say."* ⚠ **The gap was closed in code after the soak** — `GNGameUserSettings.cpp:1503` now sets `BuildMode = bNeedsHW ? 1 : 0` (`c12b622`/`9ad3174`, 14:28 on 04.10). **No RT run has been measured since.** So: the soak proves *stability*, not *ray tracing* |
+> | 6 | **`GNMenuButtonAnimTests.cpp` has no `WITH_DEV_AUTOMATION_TESTS` guard.** | 1 585 lines, **zero** `#if`/`#endif`. The only unguarded test file among 23, and the same shape as the defect that broke Shipping twice. Not this lane's file |
+> | 7 | **Three new reds that are not cloth** — `EscapeAndLoseGatesResolveAgainstRealLevels`, `EveryStringHasARussianTranslation`, `RowValueColumnCannotOverdrawItsLabel`. | Identical in both populations (`:4139`/`:4672`, `:5647`/`:6197`, `:5749`/`:6356`), so **product, not harness**. Each landed with the commits that added its feature (`9593010`, `be81321`/`788c3ac`, `a1c9bd2`/`a500449`). **Not diagnosed in this lane** — a documentation lane does not decide whether a test or a product is wrong, and §3 trap 8 of `AGENTS.md` is the standing warning that four of this project's tests asserted the opposite of their own stated design |
+>
+> ### `UNVERIFIED` register — added by this pass
+>
+> Per §0.4 trap 2, a citation inherited from another document is a claim with a file attached.
+> Each item below is marked rather than restated.
+>
+> | # | Item | Closing action |
+> |---:|---|---|
+> | A | **The per-object LTCG split (35 / 1 126).** Not in the link `.rsp`; LTCG-ness is a per-compile property. And the split now sums to the **retired** 1 161, not today's 1 162 | Re-derive from the compile logs, or leave marked. **Do not repair by arithmetic** |
+> | B | **"The eye gate was aimed at the vertebral stack at the back of the hood."** No such phrasing in the artefact; the sweep at `eyes_flicker_gate_e4_2026-10-03.md:44-47` shows the wrong aims were `+0` and `+180`, and the rod at `+90` is across the **brow** | Locate the lane note that used this phrase, or drop the phrasing |
+> | C | **"The engine's own comment at `MovieSceneSequenceExtensions.cpp:87`."** No such file on this machine — zero hits across `Engine\Source` | Cite `MovieScene.cpp:1379` instead. Already done above |
+> | D | **The `git checkout` at 13:32:58.** `git reflog` shows 20 `commit:` entries and **no** `checkout:`/`reset:` — the repository's own history cannot corroborate it. Only `Research\subtitle_audible_capture_2026-10-04.md:12-13` records it | Accept the lane's account as a lane's account; do not cite it as a git fact |
+> | E | **Whether `CA_GN_Cloak` regenerates correctly after `54f1187`.** The commit states *"Runtime: NOT VERIFIED… The fix is not claimed to work"*, and nothing since has run the author to a fresh-process census | One author run + one census from a fresh process |
+> | F | **Whether RT actually runs now that `BuildMode` is written.** No RT run has been measured since `GNGameUserSettings.cpp:1503` landed at 14:28 on 04.10 | One PIE at the RT tier with a log line proving an RT pass |
+> | G | **The 652 changed paths in the working tree.** `git status --short` → **652**, overwhelmingly `??` untracked `_staging\*` scratch and `Art/WIP\*` PNGs, plus `M BUILD_REPORT.md` (this block, uncommitted), `M Source/GrandpaNight/GNMenuWidget.cpp` and `M …\Tests\GNMenuWidgetTests.cpp`, and **28** deleted `__pycache__/*.pyc` | An orchestrator decision, not a documentation one. **Note the live hazard: this very file is one `git checkout` from losing this block** |
+> | H | **The `UnrealEditor-GrandpaNight.dll` size rotated *during this pass*** — **3 941 376 B at 14:29:35**, then **3 944 960 B at 15:23:08**. Two different values, twenty minutes apart, same file | A perfect live demonstration of §0.1.9's rule. The **15:23:08** figure is the current one; treat any other as stale on its face |
+>
+> ### The 64 commits, grouped
+>
+> | Theme | Commits | What changed |
+> |---|---|---|
+> | **Shipping made unbreakable** | `3eed3ae` `b355ad6` `2637598` `3e76cf5` `a83a2f4` `9ad3174` `fa322e3` | UnrealEd removed, the unguarded test file guarded, a discriminating module-boundary gate, Reflex/Nanite/RT-BuildMode declared, and `fa322e3` made the Shipping build **repeatable** by mirroring `build-msvc.ps1` |
+> | **v43 shipped** | `3f08860` `ef9cb23` `8d1e477` | Mesh swap in `BeginPlay`, the PhysicsAsset that made it safe, and the jumpscare framing that shows both face defects gone |
+> | **Camera cuts** | `c6913dd` `0db585f` | Cuts on all three cutscenes, plus the counter that could not see them, plus the frame-zero key |
+> | **Cloth, honestly** | `00fa091` `c289d07` `54f1187` `7ee99d2` `20d1cfb` | Two author defects found by running the decode, the `Build()`-empties-the-asset defect, and the collision-**enablement** gate |
+> | **Menu / settings** | `aa2158c` `be81321` `4146b0c` `6048688` `788c3ac` `44f3487` `a1c9bd2` `a500449` `3ade5dd` `94025a0` `0a227bf` | Setting kinds, blockers, the autoplay row, Nanite and PathTracing rows, and two switch terminators that had orphaned the new cases |
+> | **Gates that resolve against real levels** | `4133ed6` `609860c` `9593010` `f1f91cf` `53bd1bd` | Zone-export census, tower geometry gates, chase escape/lose gates, and two nav-probe bounds fixes |
+> | **Audio** | `bc9edd9` `ce234ce` `0cdc1c2` `f127066` `9c61cb8` `79800e6` | Distance-shaped reverb send ramp, further send coverage, and the CC BY-NC-SA silero pack moved out of the staged voice folder |
+> | **Docs and provenance** | `59c8aae` `f743853` `10bbc87` `45dfd99` | The 10-04 truth pass kept as retractions, marketplace URLs, the 44 RU/EN voice lines staged AsNonUFS, and `.gitignore` stopped from swallowing authored art source |
+>
+> ### The three new tests that guard the two Shipping breaks
+>
+> `GrandpaNight.Module.GateDetectsUnrealEd` · `GrandpaNight.Module.NoEditorOnlyDependency` ·
+> `NightWithGrandpa.Cutscene.CameraCutsAreBound` — all three `Result={Success}` at
+> `testrun_unbreak_rhi.log:4202`, `:4209`, `:4399`. **The second one is the load-bearing test in
+> this whole receipt**: it is what turns "we removed UnrealEd once" into "the next person cannot
+> add it back without a red suite."
+>
+> ---
+>
+> ## RECEIPT OF 2026-10-04 (eye breath + face yaw + HDR reachability + cloth author) — ⛔ **RETIRED BY THE BLOCK ABOVE, KEPT IN FULL**
+>
+> **Nature of this pass.** Documentation lane, **strictly read-only**: no compiler ran, no
+> editor was launched, no UBT invocation was made, no test was run, `Config\` was not modified,
+> no `.umap`/`.uasset` was opened or saved. Every number below was counted by a command run
+> while writing this block, with `[System.IO.File]::ReadAllLines` — **lines**, never
+> `.Matches.Count`, never `Measure-Object -Line`. `rg` is not installed on this box.
+>
+> The report's previous edit was `8c00cdf` (2026-10-02 20:27:13). **Ten commits landed after
+> it**, and this block supersedes every figure they moved. `git log --oneline -14`, newest
+> first: `a8b9494` `cc9b89c` `04ce2dd` `b15fbe9` `e1b2a49` `49dede3` `a3f2e7b` `66236f2`
+> `3f34da2` `95aaf84` `ffc5f5c` `ba7981c`.
+>
+> ### ⭐ The suite is **179 / 184** with **5 known-red cloth tests**. The 178/178 + 184/184 green pair is RETIRED.
+>
+> Newest full-suite receipt on disk: **`_staging\testrun_yawcorrect_nullrhi.log`** — 795 600 B,
+> **5 523** lines, `:1` `Log file open, 10/03/26 21:50:56`, mtime 03.10.2026 21:51:15.
+>
+> | Measure | Value | Where |
+> |---|---|---|
+> | `Found N automation tests` | **184**, on `'GrandpaNight+NightWithGrandpa'` | **`:2673`** |
+> | `Test Completed.` lines | **184** | — |
+> | `Result={Success}` lines | **179** | — |
+> | `Result={Fail}` lines | **5** | — |
+> | Completed without a verdict | **0** | — |
+> | Automation exit code | **`-1`** | **`:5521`** `**** TEST COMPLETE. EXIT CODE: -1 ****` |
+> | Why non-zero | **`:5519`** `Setting GIsCriticalError due to test failures (will cause non-zero exit code).` | — |
+> | Invocation | `-ExecCmds="Automation RunTests GrandpaNight+NightWithGrandpa; Quit" -unattended -nopause -nosplash -log -NoLiveCoding -nullrhi` | **`:33`** |
+>
+> **The delta from the 10-02 receipt is entirely `a3f2e7b` and it is not a regression.**
+> That commit added `Tests\GNClothAssetTests.cpp` with **6** tests, so `-nullrhi` found
+> **178 + 6 = 184**. Five of the six fail **by design**, because the asset they test does not
+> exist; the sixth passes. `SimSheetProvenance` is the survivor.
+>
+> | Line in `testrun_yawcorrect_nullrhi.log` | Failing test | Why it is red |
+> |---:|---|---|
+> | **`:3384`** | `GrandpaNight.Cloth.AssetHasSimulationData` | loads the missing cloth asset |
+> | **`:3395`** | `GrandpaNight.Cloth.AssetIsAClothAssetNotAMaterial` | loads the missing cloth asset |
+> | **`:3409`** | `GrandpaNight.Cloth.CensusFailsLoudlyOnAMaterial` | asserts the census rejects a `UMaterial`; needs the real asset |
+> | **`:3424`** | `GrandpaNight.Cloth.PinMaskRoundTrips` | loads the missing cloth asset |
+> | **`:3445`** | `GrandpaNight.Cloth.SuspensionFlagRoundTrips` | needs authored simulation data |
+>
+> **The missing asset, named.** `Tests\GNClothAssetTests.cpp:72` reads
+> `static const TCHAR* kClothAssetPath = TEXT("/Game/GN_Character/CA_GN_Cloak");`, consumed at
+> `:112`, `:192` and `:287` — which are exactly the three rows above marked "loads the missing
+> cloth asset". `Test-Path E:\GNight\Content\GN_Character\CA_GN_Cloak.uasset` returns **`False`**.
+> The test names at `:105`, `:185`, `:280`, `:401`, `:483` (and the passing `:557`) were read
+> this pass to confirm the log's names are the source's names.
+>
+> ⚠ **There is no RHI-up run of this 184-test build on disk.** The newest RHI receipt is
+> `testrun_yawfix_rhi.log` (03.10.2026 18:35:07), three hours and one source change earlier.
+> **Never pair a count from one population with a delta from the other.**
+>
+> ### `BP_Threat` protected state — INTACT, and it was never written this session
+>
+> | Property | Measured 2026-10-04 |
+> |---|---|
+> | SHA256 | **`109DEDAC27FD9C49F3CC60790374B45EBA965B931EF8C31C92856ACFC43C4D3D`** |
+> | Bytes | **77 735** |
+> | mtime | **30.09.2026 11:39:56** |
+> | `git status --short -- Content/GN_Character/BP_Threat.uasset` | **empty** (clean vs HEAD) |
+>
+> `Content\GN_Character\BP_Threat.uasset` is the **only** actor-side asset in the ten commits'
+> blast radius, and none of the ten touched it. `a3f2e7b`'s own message states why that matters:
+> re-importing `GN_Grandpa` would invalidate the painted Chaos Cloth weights
+> (`Research\aaa_detail_execution_plan.md:323-325`, cited there, `UNVERIFIED` in this lane).
+>
+> ### ⛔ `full LTO` is **REFUTED**, not merely unproven — and the 22-library figure was on the WRONG link
+>
+> §0.1.3 and warning 1 still carried the older wording ("**NOT PROVEN, NOT CLAIMED**", and
+> "structurally unavailable against 22 prebuilt engine import libraries"). Both are corrected
+> below. What I measured this pass, from the response files on disk:
+>
+> | Instrument | Measured | Where |
+> |---|---|---|
+> | `.rsp` under `Intermediate\` | **101** files, all under `Intermediate\Build\Win64\x64\` | `Get-ChildItem -Recurse -Filter *.rsp` |
+> | `/GL` | **25** files | line-hit scan |
+> | `/Ox` / `/Ot` | **25** / **25** files | line-hit scan |
+> | `/LTCG` | **3** lines | line-hit scan |
+> | **`/O2`** | **0** — in every one of the 101 | line-hit scan |
+> | Shipping link response file | **1 377** lines | `Intermediate\Build\Win64\x64\GrandpaNight\Shipping\GrandpaNight-Win64-Shipping.exe.rsp` |
+> | **`.obj` entering the Shipping link** | **1 161** | same file, `.obj` line hits |
+> | **`.lib` entering the Shipping link** | **123** | same file, `.lib` line hits |
+> | **engine modules among those 123** | **ZERO** — the only engine-named hits are `uiautomationcore.lib` and `shcore.lib`, both Windows SDK | same file |
+> | `/LTCG` in the Shipping link | **1** line | same file |
+> | project objects in the Shipping link | **11** (4 `Module.GrandpaNight.*.cpp.obj` + `GNCharacter` + `GrandpaNightGameMode` + `GNMenuPlayerController` + `GNMainMenuGateTests` + 3 SharedPCH) | same file |
+>
+> **Write it as:** *"the project module is whole-program optimised; LTO does not span the
+> engine."* Engine code arrives as those **1 161** `.obj`, not as import libraries, so it sits
+> outside the whole-program unit — which is the measured reason, and it is **not** the reason
+> §0.1.3 gave. **`/O2` appears nowhere**, so "whole-program optimised" must never be quoted as
+> if it meant `/O2`. The flags are `/Ox /Ot` + `/GL` + `/LTCG`.
+>
+> ⛔ **The 22 figure belonged to the EDITOR link, not Shipping.** §0.1.3 attributed
+> `UnrealEditor-*.lib` to the Shipping link; measured above, Shipping consumes **123** libraries
+> of which **none** is an engine module. The 22 belongs to `UnrealEditor-GrandpaNight.dll.rsp`.
+> Pointed at the wrong link it read as proof that prebuilt code blocks LTO — which is the
+> inference the 1 161-object measurement replaces. Retraction recorded in
+> `docs\topic\build-and-toolchain.md:90-94`; the standing wording here is corrected in place.
+>
+> ⚠ **`UNVERIFIED` in this lane: the "35 of 1 161 objects are LTCG" split.** Whether an object
+> is LTCG is a property of its own compile step, and it is **not recorded in the link `.rsp`** —
+> the file contains `/LTCG` once, as the link flag, and no per-object marker. The 35/1 126 split
+> is therefore **inherited, not re-derived here**, and its source is
+> `docs\topic\build-and-toolchain.md:79-81`. Per this file's own rule (trap 2 below) a citation
+> inherited from another document is a claim with a file attached, so it is marked rather than
+> restated as measured. **The 1 161, the 123, the zero engine modules and the zero `/O2` above
+> were all measured this pass and stand on their own.**
+>
+> ### The ten commits, and what each one MEASURED
+>
+> #### 1. `ba7981c` — the HDR nits calibration is now reachable from a player
+>
+> The blocker was a property, not a missing call.
+> `Source\GrandpaNight\GNMenuSystem.h:806-807` reads
+> `UPROPERTY(Transient)` / `TSubclassOf<UGNNitCalibrationWidget> CalibrationWidgetClass;`, so no
+> asset can name it and it is null in every shipping configuration — and
+> `Source\GrandpaNight\GNMenuSystem.cpp:734-738` is the refusal it caused:
+> `if (CalibrationWidgetClass == nullptr) { … TEXT("no-widget-class") … return false; }`.
+> `SetCalibrationWidgetClass` had **zero** callers.
+>
+> **The fix is one line**, `Source\GrandpaNight\GrandpaNightGameMode.cpp:380`:
+> `Menu->SetCalibrationWidgetClass(UGNNitCalibrationWidget::StaticClass());` — inside
+> `PresentMainMenu`, with the reasoning at `:369-379`. `StaticClass()` on the pure C++ class is
+> the whole class list: no Widget Blueprint subclass of `UGNNitCalibrationWidget` exists under
+> `Content\`.
+>
+> **The row goes on the Settings page, and that was measured rather than chosen for taste:**
+> Settings needs **1** test site rebased (the count of non-settings rows, 1 → 2) and no
+> `BandsForPage` product change, because that page takes its rows from the model. MainMenu
+> would have needed **6** test sites moved, two of them characterisations of "three rows".
+> And the code already expected this screen: `GNMenuSystem.cpp:771-773` says the calibration is
+> a mouse-driven modal "and the world is already paused **under the settings screen**".
+>
+> ⚠ **`UNVERIFIED`, and it is the whole point of outcome #8: no test calls `PresentMainMenu`.**
+> The class is now set on the code path that shows a front end, and the 1 184-test run above
+> confirms nothing regressed — but **a player pressing the row is not proven**, because the
+> only thing exercised is the assignment. Closing action: one PIE session, press the row, read
+> `[GNLog] menu calibration class set valid=1` (`GNMenuSystem.cpp:728-729`) followed by a
+> calibration screen on the viewport.
+>
+> #### 2. `ffc5f5c` — `GN_Face`'s `EyeEmissive` is back to the authored **8.0**, cold-verified
+>
+> It shipped at **64.0**, eight times the authored value, and the E4 gate's own 6.4–9.6 sanity
+> range assumed 8.0. `Content\GN_Character\GN_Face.uasset` 19 824 → **19 897** B.
+>
+> **Why the node's `DefaultValue` was written directly.**
+> `Engine\Source\Editor\MaterialEditor\Public\MaterialEditingLibrary.h:296` declares
+> `static UE_API float GetMaterialDefaultScalarParameterValue(UMaterial*, FName)` — the
+> **getter**, and nothing beside it. There is no setter to call.
+>
+> **Verified COLD, in a separate process that did not do the writing** —
+> `_staging\build\eye_emissive_cold_verify.json`: `cold_read_via_gate_path: 8.0`,
+> `exactly_one_node: true`, `is_material_instance: false`, and slot 0 of `BP_Threat_C_0` is
+> `/Game/GN_Character/GN_Face.GN_Face` as a **`Material`**, not a Material Instance — so no
+> per-instance override can silently win over the default. `verdict: PASS`.
+>
+> ⛔ **This did NOT close the eye gate, and `ffc5f5c` says so itself.** Re-run at 8.0 gives
+> criterion 1 = **0.0283** against a 0.15–0.45 band — worse than the 0.0400 measured at 64.0.
+> The reason is the sampler, not the value: the 60×60 rect does not contain eyes, and at
+> x=739 y=426 it lands on the vertebral stack at the back of the hood. The gate's own detector
+> returned `candidates: []` at both values
+> (`_staging\build\e4_instrument_check.json`, `patch_rect_yxy: [426, 739, 60]`,
+> `criterion1_measurable: false`). **No threshold was widened.**
+>
+> #### 3. `a3f2e7b` — the Chaos Cloth collection author **compiles**. The cloth asset is still NOT authored.
+>
+> Committed: `Source\GrandpaNight\GNClothCollectionAuthor.h` (13 366 B) and `.cpp` (34 965 B),
+> `Tests\GNClothAssetTests.cpp` (the 6 tests), and four modules at
+> `Source\GrandpaNight\GrandpaNight.Build.cs:107-109` — `Chaos`, `ChaosClothAsset`,
+> `ChaosClothAssetEngine` (plus `UnrealEd`), each with its reason in the comment at `:90-105`.
+> `Test-Path Content\GN_Character\CA_GN_Cloak.uasset` = **`False`**; the only thing named
+> "cloth" under `Content\` is `GN_Cloth.uasset` (13 797 B), which is a **`UMaterial`**.
+>
+> **The files did not build as delivered. Six compile blockers, and I re-derived four of them
+> against the engine source on this machine** (the engine tree *is* present here, at
+> `C:\Users\Ignat\UE5.8\UE_5.8\`):
+>
+> | # | Blocker | Verified where |
+> |---|---|---|
+> | 1 | C2548 illegal default-argument order — a defaulted-less `FString&` out-param sat after defaulted params | recorded at the site in `GNClothCollectionAuthor.h` |
+> | 2 | C1083 `GameFramework/SkeletalMeshActor.h` does not exist; `Engine\Classes` is an include root, so it is `Animation/SkeletalMeshActor.h` | recorded at the site |
+> | 3 | C7595 `SNeedsPtrButGotChar` — `*kMaterialPath` on a `const TCHAR*` | recorded at the site |
+> | 4 | **`EClothCollectionExtendedSchemas` lives in `namespace UE::Chaos::ClothAsset`** with no using-directive in the author | ✅ `Engine\Plugins\ChaosClothAsset\Source\ChaosClothAsset\Private\ChaosClothAsset\ClothCollection.h:14` opens the namespace, `:706` closes it, `:34` and `:393` use the enum inside it |
+> | 5 | **`GetLODRenderData(0)` does not exist in 5.8** — the method takes no argument | ✅ `Engine\Source\Runtime\Engine\Private\SkeletalRenderGPUSkin.h:290` `FSkeletalMeshLODRenderData* GetLODRenderData() const { return &SkelMeshRenderData->LODRenderData[LODIdx]; }` — note it is in **`Private\`**, not `Public\` |
+> | 6 | **`FString::operator/` is gone from 5.8** | ✅ `Engine\Source\Runtime\Core\Public\Containers\UnrealString.h` — **zero** `operator/` line hits |
+>
+> **And one thing that looks like an error but is not.** The deprecation on the non-const
+> `GetClothCollections()` is `UE_DEPRECATED(5.7, …)` at
+> `Engine\Plugins\ChaosClothAsset\Source\ChaosClothAssetEngine\Public\ChaosClothAsset\ClothAsset.h:83`
+> (the non-const overload at `:84`, the const one at `:90`, the replacement
+> `GetClothCollectionsInternal()` at `:221`). On MSVC that is **warning C4996**, not an error,
+> and this project has **no warnings-as-errors** — so it does not block the build and must not
+> be "fixed" by loosening anything.
+>
+> #### 4. `49dede3` — six previously-unfailable assertions now read live state
+>
+> Repaired `Tests\GNAudioDirectorTests.cpp`, `Tests\GameplayFactoryTests.cpp`,
+> `Tests\GameplayHomeTests.cpp`. Two of the repairs are load-bearing on their own: without them
+> **the suite does not report at all**.
+>
+> **A test that crashed the editor on test one.** The first run of that work read
+> `found 184, Test Completed 0` in 16.5 s — not a silent filter, not a hang: the process died
+> on `GrandpaNight.Audio.ClipInventory` and a dead process records no verdicts. Cause, quoted by
+> the commit: `Assertion failed: SubStrLen >= 0 [String.cpp.inl:466] Invalid SubStrLen: -1`,
+> inside `GNAudioTestPrivate::LoadedClipBaseName()`. UE 5.8's surviving `FString::Find`
+> overloads bind a **second positional `int32` as `InSubStrLen`**, so an `int32` initialised to
+> `INDEX_NONE` was handed to the engine as a LENGTH — **and it compiled**. The guard was
+> `if (!Line.Find(...))`, which is inverted, because `Find` returns an *index*.
+> Two siblings of the same class, also silent until run: `FString` has **no** `LeftWhile`, and
+> `ReadIntAfter` had the same `InSubStrLen` binding.
+>
+> **Two false-red traps caught while repairing, both worth keeping:**
+>
+> | Trap | The false red it would have produced |
+> |---|---|
+> | **UHT appends a `_MAX` sentinel to every `UENUM`** | `cutscene voice id table MISMATCH derived=23 expected=22` — quoted verbatim at `Source\GrandpaNight\GNCutsceneReceiver.cpp:150`, with the whole explanation at `:147-158`. The skip was by VALUE and caught only `None` (0), so ordinal 23 sailed through and `VoiceEnumNameToKey` turned it into the phantom key `egnvoicelineid_max` |
+> | **the live `registry=` total is 61, not 49** | `Tests\GNAudioDirectorTests.cpp:129` `inline constexpr int32 GExpectedClipCount = 49;` mirrors the **49 generated** clips only. The live total is **both** lanes — 49 generated + 12 music = **61** — so comparing it to 49 is a false failure at the shipped values. Repaired at `:2352-2367`, which asserts `LiveRegistryClips == LiveGeneratedClips + LiveMusicClips` and deliberately does **not** compare the total to `GExpectedClipCount` |
+>
+> ⚠ One test was **green and wrong**: `GrandpaNight.Audio.SurfaceVariants` passed at HEAD and
+> now fails — **the failure was the test's, not the product's**, per the commit.
+>
+> #### 5. `66236f2` → `e1b2a49` — the antagonist's face yaw, measured, corrected, and proven in PIE
+>
+> **The measurement that was never taken, and then was.** `66236f2` added a **+90°**
+> mesh-component yaw. It is wrong by **180°** and it **never reached the shipping actor**.
+> `_staging\build\eyes_face_truth_g2_result.json` holds bone **POSITIONS**, and a rotation about
+> Z leaves a vertical spine vertical — so that file is consistent with all 360 yaws, which is
+> what `66236f2`'s own message concedes. `e1b2a49` took it from bone **ORIENTATION** with the
+> probe mesh at IDENTITY (asserted: relative rotation (0,0,0), scale (1,1,1)), so no frame
+> assumption is needed, and the pointing axis is **discovered per bone** from the child
+> direction rather than assumed.
+>
+> ```
+> ROUTE B, orientation only: all 24 bones run along their own local -Y, minimum purity 0.9999
+>   foot_L +90.000   foot_R +90.000   head +90.000   jaw +90.000     spread 0.000 deg
+> ROUTE A (Blender->UE map from 20 bones): winner is a Y-MIRROR at psi=0, mean residual
+>   0.00000 cm, 5.06e9x separation from the runner-up.
+> ROUTE AGREEMENT 0.000 deg.
+> CONTROLS: pelvis->head 63.00 cm and pelvis->jaw 78.50 cm both match Blender exactly, and both
+>   are rotation invariant, so they test the instrument and not the hypothesis.
+> => THE RIG'S FACE POINTS AT AZIMUTH +90.000 deg IN ITS OWN FRAME.
+> ```
+>
+> **⛔ WHY THE FIRST ATTEMPT DID NOTHING — and this is the transferable half.** Two actors
+> spawned side by side, mesh `relative_rotation.yaw` read back: a plain `AGNThreat` read
+> **90.0**, `BP_Threat_C` read **180.0**. **A Blueprint instance re-initialises its components
+> from the archetype AFTER the native constructor runs**, so an `AddLocalRotation` written in
+> the constructor is discarded on `BP_Threat`. The committed +90 landed on a bare C++ actor and
+> left the shipping one on its authored 180. The old comment reasoned correctly about the
+> function and wrongly about the fix: the problem was never a second call, it was that **the
+> first call did not survive**.
+>
+> **The fix.** `Source\GrandpaNight\GNThreat.cpp:629` `static constexpr float
+> GNFaceYawCompensationDeg = -90.0f;` · `:652` `Corrected.Yaw = GNFaceYawCompensationDeg;` — an
+> **absolute assignment**, authored pitch and roll preserved, which is what makes it idempotent
+> · `:919` the call, moved **constructor → `BeginPlay`**, the first frame that runs after the
+> Blueprint construction script · `:936-937` the readback that applies, then verifies and logs.
+>
+> | Receipt | Line | Exact text |
+> |---|---|---|
+> | **PIE (the fix)** | `Saved\Logs\NightWithGrandpa.log:3300` | `[2026.10.03-22.18.27:174][ 13]LogGNLog: [GNLog] threat face yaw applied=1 rel_yaw=-90.000` |
+> | suite receipt (the fix) | `_staging\testrun_yawcorrect_nullrhi.log:3980` | `[2026.10.03-16.51.13:002][751]LogGNLog: [GNLog] threat face yaw applied=1 rel_yaw=-90.000` |
+> | ⛔ **the wrong-sign predecessor** | `_staging\testrun_yawfix_nullrhi.log:3980` | `[2026.10.03-13.34.18:956][755]LogGNLog: [GNLog] threat face yaw applied=1 rel_yaw=90.000` |
+>
+> Both receipts read `applied=1`. Face azimuth: **+90 (rig) + (−90) (rel_yaw) = 0.000°**, on his
+> nose. **The rig genuinely faces 90° off — that is measured twice — so the compensation was
+> not reverted, only its sign and its mechanism corrected.** Full reasoning, controls, and the
+> eight instrument traps: `Research\face_yaw_verdict_2026-10-03.md`.
+>
+> ⛔ **A protected-state entry in `Research\WAVE_BRIEF_2026-09-30.md` is REFUTED and must be
+> corrected in any document that lists it.** `:41` reads
+> `` - `BP_Threat anim graph + saved Walk pins + mesh yaw-180` ``. The **mesh yaw-180** half was
+> a **doc claim with no measurement behind it**. A corrected float64 scan found `+180` once and
+> **never** `-180`, and 125 commits contain no yaw line for `BP_Threat` or `GNThreat.cpp`. The
+> correct statement is the measured one above: the shipped actor sat at its **authored 180**,
+> which was a **defect** (270° face azimuth, 90° off his nose to his right), **not** protected
+> state to preserve. `WAVE_BRIEF_2026-09-30.md` is **not this lane's file** — reported, not
+> edited.
+>
+> #### 6. `b15fbe9` `04ce2dd` `cc9b89c` `a8b9494` — the eye breath is authored, and **20+ fruitless runs were a paused clock**
+>
+> **The graph was already time-driven** (two `Time` nodes, two `Sines`, all authored constants
+> exact) and the eyes never flickered. Three measured findings, in the order they were found:
+>
+> | # | Finding | Fix |
+> |---|---|---|
+> | 1 | **The `Clamp`'s Min and Max were BOTH unconnected**, so `UMaterialExpressionClamp` used its untouched constructor defaults `min 0.0` / `max 1.0` instead of the intended window. Every crest was crushed to **1.0** — measured curve ceiling exactly **1.000**, never 1.2 — making the breath one-sided (1.00 down to 0.77, never up). The bounds were also unreadable: **ten** candidate property spellings all raise on this build. | Wired as **named scalar parameters**: `FlickerMin 0.55`, `FlickerMax 1.45`. Fixes the window *and* makes it verifiable. Cold read: `clamp_connected_count 3` |
+> | 2 | **E2's 0.8–1.2 window cannot pass E4's own gate.** Measured in PIE at the window's three static values, base 8.0: displayed **77.647 / 83.163 / 87.968**, so `(max−min)/mean = 0.1241` — below E4's 0.15 floor. The cause is **tonemapper compression, not saturation**: the measured response is **3.41** luma per emissive unit at 8.0 against **26.62** at 0.5, so roughly a third of the authored swing never reaches the screen. **E4's band was written as though displayed luma tracked the multiplier linearly.** | — (a finding about the band, not the asset) |
+> | 3 | So the base and amplitude were retuned **from six measured candidates rather than tuned**: base **8.0 → 4.0**, `BreathAmp` **0.2 → 0.42**, period **unchanged at 4.5464 s** (0.22 Hz). Displayed c1 = **0.2948** (middle of the 0.15–0.45 band, robust on both sides), displayed max/min **1.3567 ≤ 1.5** | authored, `eyes_flicker_author_e5_result.json`: `steps: [read_before, params_ready, clamp_wired, numbers_set, saved, verified, done]`, `warnings: []`, `failures: []` |
+>
+> **Objective #7 "flicker chain wired" is TRUE. Criterion 1 = 0.285, IN BAND.** One variable
+> changed — whether the game is paused. Same statistic, same level, same instrument, same
+> `EyeEmissive`. Band **0.15–0.45 unchanged**; **no band was widened**
+> (`Research\eyes_flicker_time_verdict_2026-10-04.md:79-90`):
+>
+> | run | clock | `c1` | range /255 | span | in band | `c4` |
+> |---|---|---|---|---|---|---|
+> | `base` | stopped | **0.02** | 189.1 – 193.0 | 2.0 % | **FAIL** | 1.02 |
+> | `lowE` | stopped | **0.04** | 156.3 – 162.0 | 3.6 % | **FAIL** | 1.04 |
+> | `lowE2` | stopped | **0.05** | 154.4 – 162.7 | 5.2 % | **FAIL** | 1.04 |
+> | `lowE3` | stopped | **0.05** | 154.4 – 162.7 | 5.2 % | **FAIL** | 1.04 |
+> | `lowE5` | **running** | **0.31** | 91.3 – 126.8 | 30.9 % | **PASS** | — |
+> | `lowE6` | **running** | **0.285** | 93.6 – 126.0 | 28.5 % | **PASS** | **1.346** |
+> | `lowE7` | **running** | **0.261** | 99.7 – 131.0 | 26.1 % | **PASS** | **1.314** |
+>
+> **⛔ THE ROOT CAUSE OF 20+ FRUITLESS RUNS: the game was PAUSED.**
+> `GameplayStatics.is_game_paused(world)` returns `True`, and while paused
+> (`eyes_flicker_time_verdict_2026-10-04.md:38-40`):
+>
+> ```
+> game_time_first_s : 0.0     game_time_last_s     : 0.0
+> game_time_advanced_s : 0.0   real_time_advanced_s : 33.1599
+> wall_clock_span_s  : 32.431  game_over_wall_ratio : 0.0
+> ```
+>
+> Game time is pinned at **exactly 0.0 on 30/30 samples** while real time advances 33.16 s over
+> a 32.43 s wall span and the renderer keeps producing frames. Both `MaterialExpressionTime`
+> nodes carry `override_period=False, period=0.0, **bIgnorePause=False**`, so a pause freezes
+> them **by design**: `sin(1.382 × 0) = 0`, the clamp input collapses to the constant `1.0`, and
+> the emissive is a constant. **A constant times anything is constant — but the constant was
+> the clock, not the graph.**
+>
+> **The graph IS wired**, proven by input closure via `get_inputs_for_material_expression`:
+> `Clamp_0 → [Time_0, Time_1]` · `Add_0/Add_1 → [Time]` · `Sine_0/Sine_1 → [Time]` ·
+> `Multiply_0 (const_b 1.382) → [Time]` · `Multiply_1 (const_b 45.87) → [Time]`.
+> ⛔ **A first pass at that probe printed `*** ORPHAN ***` and the label was WRONG** — it
+> tested reachability in the wrong direction, because `get_inputs_for_material_expression`
+> returns a node's **inputs**. The retraction is preserved in the verdict rather than deleted,
+> because the false label is the likelier thing for the next reader to copy.
+>
+> **Two things refuted along the way, kept as refutations:**
+> - **`MaterialTime` appears in 0 of the 6 files in `Config\`** — verified this pass by
+>   line-hit scan over `DefaultEngine.ini`, `DefaultEditor.ini`, `DefaultGame.ini`,
+>   `DefaultDeviceProfiles.ini`, `DefaultInput.ini`, `DefaultScalability.ini`: **0 hits.**
+> - ⛔ **`DefaultEngine.ini:857` `bTickWhilePaused=False` is a FALSE LEAD.** It sits inside
+>   `[/Script/NavigationSystem.NavigationSystemV1]`, whose header is at **`DefaultEngine.ini:850`**
+>   — it is a **navigation** field, not a global pause. Both lines re-read this pass. Quoted
+>   alone it sends the next lane after a config freeze that does not exist.
+>
+> ### 🔴 OPEN — stated as open. Six items, none of them done.
+>
+> | # | OPEN item | The measurement that says it is open |
+> |---:|---|---|
+> | 1 | **Emissive headroom — the breath is INVISIBLE even with the clock running.** This is the sharpest one: the criterion passed and the player still would not see it. | At the authored `EyeEmissive = 4.0` (emissive range 2.20–5.80), **30/30** samples read **`coreMax = 251.0`** with **`clipped_px = 1`** (`eyes_flicker_time_verdict_2026-10-04.md:96-98`). Both extremes of the multiplier clip to the same white, so **no breath can be visible in the render at that value even with the clock running.** Probed at `EyeEmissive 0.80`: `box_max 198.3`, all 30 samples `clipped_px = 0`. `GN_Face` was **reverted byte-exact**; per `a8b9494` this is **an owner decision, not a change made here** |
+> | 2 | **A clean single-eye E4 verdict is `UNVERIFIED`.** | The single-eye patch is **not stable once he animates**. Un-pausing walks the antagonist **324.63 cm** off spawn, and the locked camera then photographs empty park — caught by *looking at the frame*, which is entirely black. Re-aiming fixed it (drift then 0.93–1.14 cm), but the reproducible numbers are on the **two-eye** statistic the brief had ruled out as the verdict. At **0.23–0.34 samples/cycle** any frequency estimate is `UNRELIABLE` and **none is reported** |
+> | 3 | **Cloth is NOT authored.** `a3f2e7b` commits the *author*, not an asset. | `CA_GN_Cloak.uasset` absent; the 5 red tests above. `GN_Cloth.uasset` is a **`UMaterial`** |
+> | 4 | **Sequencer camera cuts are still missing.** Carried from the 10-01 measurement and **not re-measured this pass** (`UNVERIFIED` in this lane). | The three cutscenes carry no `MovieSceneCameraCutTrack`, and `animation_toolset.toolsets.sequencer.SequencerTools` returns **"not found"** — a missing toolset, not a broken bridge. Adding the sections requires the Sequencer editor UI or a content-writer pass |
+> | 5 | **RT / Path-Tracing / Lumen are not proven user-selectable.** | `Config\DefaultEngine.ini:232` `r.RayTracing=True` is `ECVF_ReadOnly` (its own comment at `:392-397` records the `Error: r.RayTracing is read only!`), and `:240` / `:407` `r.PathTracing=False`. Whether the **settings menu** can move any of them is `UNVERIFIED` — `GNGameUserSettings.cpp` writes Lumen HW RT (`:1068`, `:1075`) but no run in this pass exercised the rows |
+> | 6 | **Reflex is live, but whether its preset and mode reach a player is `UNVERIFIED`.** | `Test-Path E:\GNight\Plugins\EpicReflex` → **`False`**, and that is **not a defect**: Reflex reaches this project through **Streamline's `t.Streamline.Reflex.*`** (`DefaultEngine.ini:577-578`), while `r.Streamline.Reflex.*` was the removed Epic plugin's namespace. `Plugins\` holds `StreamlineReflex` + 8 others, re-listed 2026-10-04. What is open is the **user-selectable** half: no run in this pass exercised a settings row, so "Reflex is on for players" is a config claim, not a receipt |
+>
+> ### ⚠ One uncommitted source change is in the tree, and it is inside the receipt above
+>
+> `git status --short` shows **` M Source/GrandpaNight\GNMenuSystem.cpp`** (+171 lines) — a
+> `gn.night.autoplay` console command that calls `UGNMenuSystem::CloseMenu()` from the **core**
+> ticker to dismiss the front end unattended. It is **not** in any of the ten commits, and it
+> **was compiled by the 184-test receipt above**: the file's mtime is **2026-10-01 06:49:40**,
+> which precedes the suite run at 2026-10-03 21:51:15. So the 179/5 counts above describe the
+> tree as it stands, including this change. **It is uncommitted, and it is not this lane's
+> file** — recorded here so a reader is not surprised, not edited here. The other four modified
+> tracked files (`AUDIO_SOURCES.md`, `GDD.md`, `docs/topic/known-false-claims.md`,
+> `Content\GN_Character\antag_eye_mask_4k.uasset`) all carry **2026-10-01** mtimes and predate
+> this pass as well.
+>
+> ### Commits for this pass
+>
+> `ba7981c` · `ffc5f5c` · `a3f2e7b` · `49dede3` · `66236f2` → `e1b2a49` · `b15fbe9` · `04ce2dd` ·
+> `cc9b89c` · `a8b9494`
+
+---
+
+> ## RECEIPT OF 2026-10-02 (art + texture pass) — ⛔ RETIRED BY THE BLOCK ABOVE, KEPT IN FULL
+>
+> ⛔ **THE ONLY THING THE BLOCK ABOVE RETIRES FROM HERE IS THE TEST COUNTS.** The 178/178 and
+> 184/184 pairs below were true of the tree they measured and are **not a regression** — they
+> were superseded because `a3f2e7b` added 6 cloth tests on 10-03, three days after this block was
+> written. **Current: 184 found / 179 Success / 5 Fail**, and the 5 are all
+> `GrandpaNight.Cloth.*`. Everything else in this block — the `Wetness` fix, the six restored
+> textures, the resolution measurement, the three traps — **stands unchanged.**
+>
+> ### Suite re-verified green, and the build is clean *(as of 2026-10-02; the counts are retired, the build rows are not)*
 >
 > | | | receipt |
 > |---|---|---|
@@ -91,13 +1363,21 @@
 >
 > `385cbb8` wall sheen fixed - `ee827a4` six downscaled textures restored - `d05cb73` texture
 > resolution closed by measurement - `4681fde` README cross-check and a units-error retraction.
-> ## ⚡ RECEIPT OF 2026-10-01 EVENING — §0.1 IS THE LIVE RECEIPT AND IT WINS ON EVERY BUILD FACT
+> ## ⚡ RECEIPT OF 2026-10-01 EVENING — ⛔ §0.1 IS **NOT** THE LIVE RECEIPT. RETIRED TWICE.
 > >
-> > ### The suite is GREEN in both populations. The 2026-10-01 "not green" pass below is SUPERSEDED.
+> > ⛔ **"§0.1 IS THE LIVE RECEIPT AND IT WINS ON EVERY BUILD FACT" is FALSE as of 2026-10-04.**
+> > §0.1's LTO reasoning was **REFUTED** and corrected (the 22 libraries were the Editor link's),
+> > its DLL figure is retired, and its `.umap` and `Content\` figures are retired. **The live
+> > receipt is the 21:34 block at the very top of this file.** What survives from §0.1: the
+> > citation rules, the exit-code gap, the MCP contracts, and the `Query`/trap list — the
+> > *method*, not the *numbers*.
+> >
+> > ### The suite was GREEN in both populations on 2026-10-01. That pair is now retired TWICE.
 > >
 > > It said `Found 161 / 156 Success / 5 Fail`. That was true of the tree it measured and is
-> > **retired, not wrong**. Current, same command, counted from each run's own `Test Completed`
-> > lines, same build:
+> > **retired, not wrong**. Superseded first by the 178/178 + 184/184 pair, and then by
+> > **184 found / 179 Success / 5 Fail** on 2026-10-04. Counted from each run's own
+> > `Test Completed` lines, same command:
 > >
 > > | Population | Found | Success | Fail | Receipt |
 > > |---|---|---|---|---|
@@ -233,10 +1513,20 @@
 > **Full verification log for the 10-01 truth pass:** `Research/truth_pass_2026-10-01.md`.
 >
 > ### ⚠ FIVE THINGS A LATER AGENT MUST NOT "FIX"
-> 1. **Do not claim full LTO.** `/GL` + `/LTCG` are confirmed on the current link; full LTO is
+> 1. ~~**Do not claim full LTO.** `/GL` + `/LTCG` are confirmed on the current link; full LTO is
 >    **not proven and is not claimed**. It is structurally unavailable against 22 prebuilt engine
 >    import libraries. See §0.1.3 — this is the objective's requirement and the report does not
->    pretend to meet it.
+>    pretend to meet it.~~
+>
+>    **⛔ SUPERSEDED 2026-10-04 — two errors in that paragraph, both now corrected in §0.1.3.**
+>    (a) "**not proven**" is too weak: **full LTO is REFUTED**, not merely unproven — the
+>    project module *is* whole-program optimised and LTO demonstrably does not span the engine.
+>    (b) **The 22 prebuilt engine import libraries belong to the EDITOR link, not Shipping.**
+>    Shipping consumes **123** libraries of which **ZERO** are engine modules; engine code
+>    arrives as **1 162** `.obj`. Measured 2026-10-04, table in the **top block** (this figure was
+>    **1 161** when first measured and grew by one; see §0.1.3).
+>    The wording that stands: **"the project module is whole-program optimised; LTO does not span
+>    the engine."**
 > 2. **Do not write "build exit 0."** No artefact on this machine records a numeric build exit
 >    code. `Result: Succeeded` is verified; `$LASTEXITCODE` is not. See §0.1.4.
 > 3. **Do not re-assert "the `r.NGX.*` / `r.Streamline.*` cvars are inert dummies."** That claim
@@ -265,16 +1555,24 @@
 
 ### 0.1.1 What is on disk right now
 
-`Get-ChildItem E:\GNight\Binaries\Win64\` — **measured this pass**:
+> **⛔ THE EDITOR ROWS BELOW ARE RETIRED — re-measured 2026-10-04.**
+> `UnrealEditor-GrandpaNight.dll` is **3 428 864 B**, `mtime 2026-10-04 03:19` → **03.10.2026
+> 20:01:05**, alongside `.pdb` **96 292 864**, `GrandpaNightEditor.target` **995 725**, and
+> `UnrealEditor.modules` **102**, all at that timestamp. `GrandpaNight-Win64-Shipping.exe` is
+> **unchanged** at **180 350 976 B, 30.09.2026 02:09:47** — the Shipping target has not been
+> rebuilt since, so the 30.09 receipt below still describes it. The retired-figure chain is
+> extended in §0.1.9.
+
+`Get-ChildItem E:\GNight\Binaries\Win64\` — **measured 2026-09-30 02:19**:
 
 | File | Bytes | LastWriteTime |
 |---|---|---|
 | **`GrandpaNight-Win64-Shipping.exe`** | **180 350 976** | **2026-09-30 02:09:47** |
 | `GrandpaNight-Win64-Shipping.pdb` | 268 414 976 | 2026-09-30 02:09:47 |
 | `GrandpaNight-Win64-Shipping.target` | 123 602 | 2026-09-30 02:09:48 |
-| **`UnrealEditor-GrandpaNight.dll`** | **2 452 480** | **2026-09-30 02:14:46** |
-| `UnrealEditor-GrandpaNight.pdb` | 85 446 656 | 2026-09-30 02:14:46 |
-| `UnrealEditor.modules` | 102 | 2026-09-30 02:14:47 |
+| ~~**`UnrealEditor-GrandpaNight.dll`**~~ | ~~**2 452 480**~~ → **3 428 864** | ~~2026-09-30 02:14:46~~ → **2026-10-03 20:01:05** |
+| ~~`UnrealEditor-GrandpaNight.pdb`~~ | ~~85 446 656~~ → **96 292 864** | ~~2026-09-30 02:14:46~~ → **2026-10-03 20:01:05** |
+| `UnrealEditor.modules` | 102 | 2026-09-30 02:14:47 → 2026-10-03 20:01:05 |
 
 `UnrealEditor.modules` names exactly one module: `"GrandpaNight": "UnrealEditor-GrandpaNight.dll"`,
 `BuildId 55116800`.
@@ -361,37 +1659,95 @@ files differ in line number; do not assume they match). The Game target was orig
 it, and UBT refused to build with **zero** compile errors in 0.74 s — the refusal is quoted
 verbatim in the comment at `Source\GrandpaNight.Target.cs:14-24`.
 
-#### 🛑 FULL LTO — NOT PROVEN, NOT CLAIMED
+#### 🛑 FULL LTO — **REFUTED** (was: "NOT PROVEN, NOT CLAIMED"). Corrected 2026-10-04.
 
-The objective asks for *"full LTO"*. **This project cannot evidence it, and this report does not
-claim it.** Three measured reasons, not three opinions:
+> The objective asks for *"full LTO"*. **This project cannot evidence it, and this report does not
+> claim it.** Three measured reasons, not three opinions:
+>
+> 1. **`bAllowLTCG = true` is permission, not proof.** It lets the link perform LTCG. It says
+>    nothing about whether whole-program optimisation happened.
+> 2. **No build log contains an `LTCG` or `/GL` line.** All **24** build logs from 30.09 were
+>    scanned: **zero hits.** The flag's presence is established from the `.rsp` files, never from
+>    a log.
+> 3. **The structure forbids it.** The current link consumes **6** project objects against **22
+>    prebuilt engine/plugin import libraries** (`UnrealEditor-{Core, CoreUObject, Engine,
+>    RenderCore, RHI, Slate, SlateCore, UMG, NavigationSystem, AIModule, GameplayTasks, Json,
+>    LevelSequence, MovieScene, MovieSceneTracks, AudioMixer, AudioExtensions, ImageCore,
+>    InputCore, EnhancedInput, Niagara, StreamlineDLSSGBlueprint}.lib`). LTCG cannot optimise
+>    across an import library's opaque boundary, so "full LTO in the sense an outcome list means
+>    it" is not what happens here — and could not be observed if it were.
 
-1. **`bAllowLTCG = true` is permission, not proof.** It lets the link perform LTCG. It says
-   nothing about whether whole-program optimisation happened.
-2. **No build log contains an `LTCG` or `/GL` line.** All **24** build logs from 30.09 were
-   scanned: **zero hits.** The flag's presence is established from the `.rsp` files, never from
-   a log.
-3. **The structure forbids it.** The current link consumes **6** project objects against **22
-   prebuilt engine/plugin import libraries** (`UnrealEditor-{Core, CoreUObject, Engine,
-   RenderCore, RHI, Slate, SlateCore, UMG, NavigationSystem, AIModule, GameplayTasks, Json,
-   LevelSequence, MovieScene, MovieSceneTracks, AudioMixer, AudioExtensions, ImageCore,
-   InputCore, EnhancedInput, Niagara, StreamlineDLSSGBlueprint}.lib`). LTCG cannot optimise
-   across an import library's opaque boundary, so "full LTO in the sense an outcome list means
-   it" is not what happens here — and could not be observed if it were.
+**⛑ THE THREE REASONS ABOVE ARE RETAINED AS HISTORY AND TWO OF THEM ARE NOW MEASURED WRONG.
+The corrected verdict is below; read it instead.**
 
-**What is genuinely proven, and is the whole of the claim:**
-> `/GL` is on every one of the 6 project objects in the current link. `/LTCG` is on both the DLL
-> and the import-library link steps. `Generating code` / `Finished generating code` appear
-> **between** the link and `WriteMetadata` in both newest logs, which is the linker executing
-> LTCG codegen.
+| Original reason | Status after the 2026-10-04 measurement |
+|---|---|
+| 1 — "`bAllowLTCG` is permission, not proof" | ✅ **still true** and still the right reason to distrust the flag alone. It is no longer the whole answer, because the `.rsp` files carry more than the flag |
+| 2 — "no build log contains an `LTCG` or `/GL` line" | ✅ **still true of the 30.09 logs**, and it remains true that the flag's presence is established from `.rsp`, never from a log. But it was read as evidence *against* LTCG, and that inference is withdrawn — the answer is in the object counts, not in log greps |
+| 3 — "**22** prebuilt engine import libraries block it" | ⛔ **WRONG LINK.** Those 22 are the **Editor** link's `UnrealEditor-*.lib`. Measured this pass, the **Shipping** link consumes **123** libraries of which **ZERO** are engine modules, and **1 161** `.obj` — engine code arriving as objects, which is a completely different structure and the actual reason |
+
+**The corrected verdict, with the measurement:**
+
+> **The project module IS whole-program optimised, and LTO does not span the engine.**
+>
+> 🚨 **RE-MEASURED 2026-10-04 (late). The verdict is unchanged; four of the supporting figures
+> MOVED, because the response files were regenerated by 54 commits of rebuilds.** The corrected
+> census is in the **top block** of this file and is the one to quote. The figures below are kept
+> as the 10-04 measurement, because a superseded count is history, not an error:
+>
+> | Instrument | 10-04 (below) | **Re-measured (top block)** |
+> |---|---:|---:|
+> | `.rsp` under `Intermediate\` | 101 | **113** |
+> | files containing `/GL` | 25 | **26** |
+> | `/Ox` / `/Ot` / `/LTCG` | 25 / 25 / 3 | **25 / 25 / 3** |
+> | **`/O2`** | **0** | **0** ✅ unchanged, and it never changes |
+> | Shipping link `.rsp` lines | 1 377 | **1 378** |
+> | **`.obj` into the Shipping link** | ⛔ 1 161 | **1 162** |
+> | `.lib` into the Shipping link | 123 | **123** |
+> | engine modules among them | ZERO | **ZERO** ✅ |
+> | project objects among the `.obj` | ⛔ 11 | **12** |
+> | `.obj` into the **Editor** link | 6 | **11** |
+>
+> - `/GL` in **25** of the **101** `.rsp` files under `Intermediate\`, all of them under
+>   `Intermediate\Build\Win64\x64\`. `/Ox` **25**, `/Ot` **25**, `/LTCG` **3**.
+> - **⛔ `/O2` appears in ZERO of the 101.** The optimisation flags are `/Ox /Ot`. **"Whole-program
+>   optimised" therefore does not mean `/O2` and must never be quoted as if it did.**
+> - The Shipping link response file
+>   (`Intermediate\Build\Win64\x64\GrandpaNight\Shipping\GrandpaNight-Win64-Shipping.exe.rsp`,
+>   1 377 lines) carries **1 161** `.obj` and **123** `.lib`, and `/LTCG` once as the link flag.
+>   Only **11** of the 1 161 are project objects.
+> - **Engine code arrives as those 1 161 `.obj`, not as libraries.** An object is inside the
+>   whole-program unit's reach; a prebuilt import library is not. That is the measured boundary.
+>
+> ⚠ **`UNVERIFIED` in the 10-04 lane: the "35 of 1 161 objects are LTCG" split.** LTCG-ness is
+> a per-object compile property and is **not recorded in the link `.rsp`** — the file carries
+> `/LTCG` once, as the link flag, and no per-object marker. The 35 / 1 126 figures are
+> **inherited**, sourced to `docs\topic\build-and-toolchain.md:79-81`, and are marked rather than
+> restated as measured. The 1 161, the 123, the zero engine modules and the zero `/O2` **were**
+> measured and stand alone.
+>
+> ⛔ **The 10-04 `UNVERIFIED` marking is CARRIED FORWARD UNCHANGED, and it now carries a second
+> defect.** The split is not re-derivable from the link `.rsp`, **and it sums to 1 161 — the
+> retired object count.** Against today's 1 162 it is therefore either stale or one object is
+> uncounted. **Do not repair that by arithmetic.** What is proven, and is the whole of the claim,
+> is unchanged: `/GL` is on the project's objects, `/LTCG` is on the link steps (Shipping `:15`,
+> Editor `:14`), `/O2` is nowhere, and engine code arrives as objects rather than libraries.
+> **The bare phrase "full LTO" still must not travel into a summary.**
+
+**What remains genuinely proven, and is the whole of the claim:**
+> `/GL` is on the project's objects. `/LTCG` is on the link steps. `Generating code` /
+> `Finished generating code` appear **between** the link and `WriteMetadata` in both newest
+> logs, which is the linker executing LTCG codegen.
 
 Separately: **full LTO in UE is a runtime configuration concern** (plugin and console-variable
 state), not a compile flag. Nothing in this pass observed a runtime configuration, because no
 session was run against the current binaries.
 
-> 🚫 **Do not spend a lane trying to achieve full LTO here.** It is not available against 22
-> prebuilt import libraries. If the outcome requires it, the requirement is unsatisfiable on
-> this architecture and should be renegotiated, not re-attempted.
+> 🚫 **Do not spend a lane trying to achieve full LTO here.** It is not available, because LTO
+> cannot reach engine code that arrives as prebuilt objects outside the project module. If the
+> outcome requires it, the requirement is unsatisfiable on this architecture and should be
+> renegotiated, not re-attempted. **Write it as "the project module is whole-program optimised;
+> LTO does not span the engine" — the bare phrase "full LTO" must not travel into a summary.**
 
 ### 0.1.4 The build exit code — stated honestly
 
@@ -459,7 +1815,43 @@ deadline. Recorded, not patched.
 > listed above rather than omitted. A receipt that hides them is the failure mode this project
 > has been bitten by repeatedly.
 
-### 0.1.6 Tests — ⛔ **161 found / 156 Success / 5 Fail** - **SUPERSEDED**, see the 2026-10-02 receipt at the top of this file
+### 0.1.6 Tests — ⛔ **161 found / 156 Success / 5 Fail** — **FOUR TIMES SUPERSEDED**: by the 2026-10-02 receipt, then the 2026-10-04 receipt, then the **late-2026-10-04 receipt**, and now by the **21:34 receipt at the very top of this file**
+
+> ⛔ **SUPERSEDED A THIRD TIME.** The current suite is **206 found / 206 completed / 197 Success /
+> 9 Fail** under `-nullrhi` and **212 / 212 / 203 / 9** with RHI up. Both receipts are
+> `_staging\testrun_unbreak_nullrhi.log` (`Found 206` at **`:2672`**, exit `-1` at **`:5931`**) and
+> `_staging\testrun_unbreak_rhi.log` (`Found 212` at **`:3192`**, exit `-1` at **`:6553`**). The
+> counts were **re-derived from the logs on disk in this pass**, after a bounded-retry copy, and
+> each population was counted from **its own** `Test Completed` lines. All nine failures are named
+> with both populations' line numbers in the top block.
+>
+> ⛔ **The `212 − 206 = 6` delta is now measured WITHIN that one pair**, which retires the
+> cross-run hazard that used to sit in this section: `testrun_b29_nullrhi.log` `Found 123` against
+> `testrun_b28_rhi.log` `Found 129` (01-10 00:12) is **retired as the source of the delta**, because
+> it paired two different trees thirty minutes apart. The six are **absent under `-nullrhi`, not
+> skipped**, so they cannot appear in any `-nullrhi` count. **Never pair a count from one
+> population with a delta from the other** — the rule stands; only this instance of its violation
+> is closed.
+>
+> ⚠ **The nine are a different nine from the five the block above names, and three of them are new
+> non-cloth reds.** Six are `GrandpaNight.Cloth.*` (one cause: `CA_GN_Cloak.uasset` is a **5 279 B**
+> stub). The other three — `GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels`,
+> `Menu.Widget.EveryStringHasARussianTranslation`, `Menu.Widget.RowValueColumnCannotOverdrawItsLabel`
+> — are **identical in both populations**, so they are product and not harness, and they are
+> **undiagnosed in this pass**.
+
+> ⛔ **SUPERSEDED 2026-10-04.** The suite was then **184 found / 184 completed /
+> 179 Success / 5 Fail / 0 without a verdict**, receipt
+> `_staging\testrun_yawcorrect_nullrhi.log` — `Found 184` at **`:2673`**, exit `-1` at
+> **`:5521`**. **The 5 failures are a different 5 from the ones listed below**, and the change is
+> *not* a regression: `a3f2e7b` added 6 cloth tests, so `-nullrhi` found 178 + 6 = 184, and five
+> of the new six are **red by design** because `CA_GN_Cloak.uasset` does not exist. Enumerated
+> by name and by log line in the 10-04 block:
+> `AssetHasSimulationData` `:3384` · `AssetIsAClothAssetNotAMaterial` `:3395` ·
+> `CensusFailsLoudlyOnAMaterial` `:3409` · `PinMaskRoundTrips` `:3424` ·
+> `SuspensionFlagRoundTrips` `:3445`. `Tests\GNClothAssetTests.cpp:72` names the absent asset.
+> **The five gameplay-characterisation failures listed further down were all fixed by `99099cf`
+> and are no longer red.**
 
 > **This section was rewritten 2026-09-30 at 16:00.** The `68/68` below was never
 > 68 of the whole suite: `Automation RunTests NightWithGrandpa` filters on the leading
@@ -697,11 +2089,25 @@ output. Re-run with `-RenderOffscreen` for those.
 
 ### 0.1.7 Content on disk
 
-`Get-ChildItem E:\GNight\Content -Recurse` — **306 `.uasset`**, **4 `.umap`**.
+> **⛔ THE `Content\` TOTALS BELOW ARE RETIRED — re-measured 2026-10-04.**
+> `Get-ChildItem E:\GNight\Content -Recurse` now returns **642 `.uasset`** and **4 `.umap`**,
+> against the **306** recorded on 30.09. Per directory, measured this pass:
+> **`Art` 479** (was 143), **`Audio` 78** (unchanged), **`Audio_Lossy` 61** (unchanged),
+> **`GN_Character` 21** (unchanged), **`GrandpaNight` 3** (unchanged). The growth is entirely in
+> `Art\` — the ambientCG / Poly Haven ingest of 2026-10-01/02. **The 306 is not wrong; it is old.**
+> ⚠ **Do not copy a `Content\` count out of a document without re-running the command** — this
+> is the same rotation trap as the DLL and `.umap` chains, and it has now fired three times in
+> three different tables.
+>
+> ⚠ **`GN_Character` is 21 and `CA_GN_Cloak.uasset` is NOT among them.** The directory holds
+> `GN_Cloth.uasset` (13 797 B), which is a **`UMaterial`**, not a cloth asset. Verified by
+> directory listing, 2026-10-04.
+
+`Get-ChildItem E:\GNight\Content -Recurse` — **306 `.uasset`**, **4 `.umap`** *(measured 2026-09-30 02:19; see the retirement note above)*.
 
 | Path | `.uasset` |
 |---|---|
-| `Art` | 143 — incl. `Factory` 11, `Park` 5, `Home` 20, `Tower` 18, `PH_Props` 10, `PH_Industrial` 10, `LevelMats` 26, `Foliage` 1, ambientCG 5+5+5 |
+| `Art` | 143 *(→ 479)* — incl. `Factory` 11, `Park` 5, `Home` 20, `Tower` 18, `PH_Props` 10, `PH_Industrial` 10, `LevelMats` 26, `Foliage` 1, ambientCG 5+5+5 |
 | `Audio` | **78** — SFX 49 + Music 12 + Reverb 9 + Attenuation 4 + MetaSound 4 |
 | `Audio_Lossy` | 61 — SFX 49 + Music 12 (OPUS mirror) |
 | `GN_Character` | 21 — Grandpa mesh, skeleton, PhysicsAsset, 4 AnimSequences, `BP_Threat` |
@@ -750,9 +2156,17 @@ same file `:61` → `F=6`. Against `Config\DefaultEngine.ini:495` `r.NGX.DLSS.Pr
 `.Mode=1`** · `:585-586` `bEnableDLSSInEditorViewports=True`,
 `bEnableDLSSInPlayInEditorViewports=True`.
 
-**Plugins installed** (`E:\GNight\Plugins\`): `DLSS`, `Streamline`, `StreamlineCore`,
-`StreamlineDLSSG`, `StreamlineReflex`, `StreamlineNGXCommon`, `StreamlineDeepDVC`, `NIS`,
-`DLSSMoviePipelineSupport`.
+**Plugins installed** (`E:\GNight\Plugins\`, re-listed 2026-10-04 — 9 directories, matching this
+list exactly): `DLSS`, `Streamline`, `StreamlineCore`, `StreamlineDLSSG`, `StreamlineReflex`,
+`StreamlineNGXCommon`, `StreamlineDeepDVC`, `NIS`, `DLSSMoviePipelineSupport`.
+
+> ⚠ **`Plugins\EpicReflex` does NOT exist** — `Test-Path E:\GNight\Plugins\EpicReflex` returns
+> **`False`** (2026-10-04). This is consistent with the retraction above rather than a second
+> defect: Reflex reaches this project through **Streamline's `t.Streamline.Reflex.*`**, and the
+> Epic plugin's `r.Streamline.Reflex.*` namespace is not part of this install. **Do not list the
+> Epic Reflex plugin as a missing mount** — it was never the mechanism here. What *is* open is
+> the reverse direction: whether the shipped Reflex **preset and mode** reach the player through
+> a settings row, which is `UNVERIFIED` and appears in the 10-04 OPEN list.
 
 #### ⛔ RETRACTED — twice, independently. Read before touching any DLSS claim.
 
@@ -793,11 +2207,27 @@ Extended, never reset. A retired figure is not wrong, it is old.
 | 1 946 624 | 2026-09-29 03:37:16 | **RETIRED** — real and measured, superseded 4 h later. |
 | 2 075 648 | 2026-09-29 07:39:25 | **RETIRED** — real and measured, superseded the same day. |
 | 2 224 640 | 2026-09-29 17:34:12 | **RETIRED 2026-09-30** — the archived §0.17.2 "live" figure. |
-| **2 452 480** | **2026-09-30 02:14:46** | **CURRENT — measured this pass** |
+| 2 452 480 | 2026-09-30 02:14:46 | **RETIRED 2026-10-04** — real and measured, superseded by four days of rebuilds. |
+| 3 428 864 | 2026-10-03 20:01:05 | **RETIRED 2026-10-04 (late)** — real and measured, superseded by ~19 h of rebuilds. |
+| **3 944 960** | **2026-10-04 15:23:08** | **CURRENT — measured 2026-10-04 (late)**, `Get-Item` |
 
 > 🚨 **These rows rotate on every rebuild.** Do not copy a number out of this table without
 > running: `Get-Item E:\GNight\Binaries\Win64\UnrealEditor-GrandpaNight.dll | Select-Object
-> Length, LastWriteTime`. Seven figures are now retired.
+> Length, LastWriteTime`. **Nine figures are now retired.**
+>
+> ⚠ **The chain rotated three times in four days** (2 224 640 → 2 452 480 → 3 428 864) and the
+> report recorded only the first step for a week. That is the argument for the standing rule
+> below, not against it: **a live figure is only true on the day it was measured, and a document
+> that calls one "CURRENT" without a date is lying by construction.**
+>
+> 🚨 **AND IT ROTATED TWICE INSIDE THIS PASS, WHICH IS THE STRONGEST ARGUMENT IN THE FILE.**
+> Read at **14:29:35** the Editor DLL was **3 941 376 B**. Re-read at **15:23:08** it was
+> **3 944 960 B** — a different number, 3 584 B apart, for the same path, twenty minutes later,
+> with no build in between that this lane ran. **Both readings were real; neither was wrong; only
+> one of them is current.** Any document — including this one — that quotes a live binary size
+> without its timestamp is quoting a number that was true for a window and is now a historical
+> fact. `GrandpaNightEditor.target` and `UnrealEditor.modules` carry the same **15:23:08** mtime,
+> so the whole Editor module was relinked at that moment.
 
 **The current link's object list — 6 objects** (was 5 in archived §0.17.5, 9 in §0.0.2),
 from `UnrealEditor-GrandpaNight.dll.rsp:44-49`:
@@ -811,14 +2241,25 @@ GNMenuWidgetRenderTests.cpp.obj
 
 `Module.GrandpaNight.4.cpp.obj` is new — a fourth unity blob from the 30.09 source growth.
 
+> 🚨 **That list is now doubly stale, and the correction is in the top block.** Re-measured
+> 2026-10-04 (late) from the regenerated
+> `Intermediate\Build\Win64\x64\UnrealEditor\Development\GrandpaNight\UnrealEditor-GrandpaNight.dll.rsp`
+> (**115 lines, mtime 04.10.2026 15:22:40**): the Editor link now carries **11** objects, not 6 —
+> **eight** `Module.GrandpaNight.N.cpp.obj` unity blobs (`:46`-`:53`), plus
+> `GNMenuWidget.cpp.obj` (`:54`) and `GNMenuWidgetTests.cpp.obj` (`:55`), over
+> `SharedPCH.UnrealEd…` (`:45`). `/LTCG` is at **`:14`**; `/O2` and `/GL` appear **nowhere** in the
+> link response file, which is expected — `/GL` is a compile flag, not a link flag.
+> The **Shipping** link's counts were measured in the same pass and are in the top block
+> (**1 162** `.obj`, **123** `.lib`, **zero** engine modules, **12** project objects).
+
 ### 0.1.10 `UNVERIFIED` register — this pass
 
 Nothing below is asserted anywhere in §0.1. Each item names its closing action.
 
 | # | Item | Closing action |
 |---|---|---|
-| 1 | **Full LTO.** `/GL` + `/LTCG` confirmed; whole-program LTO neither proven nor available against 22 import libraries. | **Unclosable on this architecture.** Renegotiate the requirement; do not re-attempt. |
-| 2 | **Numeric build exit code.** Not recorded in any of the 24 logs from 30.09, and `rebuild_and_launch.ps1:16` filters the code away by design. | Emit `$LASTEXITCODE` on its own line in `rebuild_and_launch.ps1`. |
+| 1 | ~~**Full LTO.** `/GL` + `/LTCG` confirmed; whole-program LTO neither proven nor available against 22 import libraries.~~ **⛔ CORRECTED 2026-10-04: not `UNVERIFIED` — REFUTED, and the 22 belongs to the EDITOR link.** The honest claim is *"the project module is whole-program optimised; LTO does not span the engine"*, from **1 161** Shipping `.obj` / **123** libs / **zero** engine modules, all measured. | **Unclosable on this architecture.** Renegotiate the requirement; do not re-attempt. ⚠ The **35-of-1 161** per-object LTCG split remains `UNVERIFIED` here — it is not recorded in the link `.rsp`. |
+| 2 | **Numeric build exit code.** Not recorded in any of the 24 logs from 30.09, and `rebuild_and_launch.ps1:16` filters the code away by design. | Emit `$LASTEXITCODE` on its own line in `rebuild_and_launch.ps1`. **⛔ RE-CHECKED 2026-10-04 (late) and STILL OPEN — this is the item most likely to be closed by mistake.** The two newest Shipping logs were read in full: `unbreak_shipping_build2.log` (36 lines) and `build_shipping_final.log` (63 lines). **Neither records a numeric exit code.** Both end at `Result: Succeeded` / `Total execution time: …`. **"Shipping exits 0" is therefore not a claim this file can make**, and the top block states the receipt as `Result: Succeeded` for exactly that reason. |
 | 3 | **16 `GrandpaNight.*` tests never executed** (8 audio, 8 voice/subtitle) — silently skipped by the documented run command. | `Automation Runtests GrandpaNight; Quit`, or run both roots. **One command.** |
 | 4 | **`NightWithGrandpa.Menu.Widget.SettingsRenders` never executed** — declared after the last run. | Re-run the suite; expect 69. |
 | 5 | **DLSS/Reflex runtime evidence predates the current DLL** by ~9 h. | One PIE or render session on the 30.09 binaries. |
@@ -847,24 +2288,57 @@ Added to §0.1.10, not merged into it. Full context: `Research\truth_pass_2026-1
 ### 0.1.10c Retired-figure chain, extended — **the level sizes**
 
 The §0.1.9 chain above is DLL sizes. **The `.umap` sizes rotate on the same principle and every
-document figure for them was stale.** Measured from disk 2026-10-01:
+document figure for them was stale.** Measured from disk 2026-10-01, **re-measured 2026-10-04**:
 
-| Map | Retired figure (30.09) | **Current** | Δ |
-|---|---:|---:|---|
-| `L_ParkNight` | 216 250 | **666 675** | **×3.08** |
-| `L_FactoryNight` | 263 119 | **445 803** | ×1.69 |
-| `L_TowerNight` | 156 333 | **219 482** | ×1.40 |
-| `L_HomeDawn` | 145 245 | **195 999** | ×1.35 |
+| Map | Retired figure (30.09) | 2026-10-01 | **2026-10-04 (current)** | mtime |
+|---|---:|---:|---:|---|
+| `L_ParkNight` | 216 250 | **666 675** | **666 675** | 01.10.2026 08:15:18 |
+| `L_FactoryNight` | 263 119 | **445 803** | **445 803** | 01.10.2026 05:32:48 |
+| `L_TowerNight` | 156 333 | 219 482 | **219 867** | 02.10.2026 17:19:22 |
+| `L_HomeDawn` | 145 245 | 195 999 | **147 520** | 02.10.2026 17:19:21 |
 
 > 🚨 **The park nearly tripled and no document noticed.** That is `known-false-claims.md`
 > standing rule 20 in its purest form — except here the value moved too, and the document did
 > not. **Do not copy any `.umap` size out of a document without `Get-Item`.**
+>
+> ⚠ **`L_HomeDawn` moved the OTHER way and by a lot: 195 999 → 147 520, −24.7 %.** That is the
+> `d220efd` resave (adding `TP_Stairwell` then compacting — the resave compacted 25 % and the
+> actor census is proven identical). **A file that shrinks after an edit is not evidence that
+> content was lost**, and this is the second time in this project that a byte-count drop has been
+> read as damage. `L_TowerNight` grew 385 B over the same window.
+> ⚠ **Both figures were re-measured this pass with `Get-Item`, not inherited from `AGENTS.md`
+> §4**, which still carries the 10-01 pair.
 >
 > ⚠ **A `PlayerStart` name inside a `.umap` is not a `PlayerStart` actor.** Stale FName entries
 > outlive geometry in this project — `TP_Stairwell` and `Zone_Corridor` are live markers for a
 > stairwell that was never built (`gameplay_home_2026-09-30.md` §1b). **Any actor count that
 > matters must come from a full census, and `find_actors(name=…)` filters on LABEL and cannot be
 > that census.**
+>
+> ✅ **RE-CONFIRMED UNCHANGED 2026-10-04 (late), `Get-Item`:** `L_ParkNight` **666 675** ·
+> `L_FactoryNight` **445 803** · `L_TowerNight` **219 867** · `L_HomeDawn` **147 520**. **No level
+> was rewritten in the 64 commits**, so this table needed no correction — only confirmation. The
+> mtimes still read 01.10 for the park and factory and 02.10 17:19 for the tower and Home.
+> **That is the exception that proves the rule: a table of rotating figures that did not rotate is
+> still re-measured, because the alternative is a table nobody trusts.**
+
+### 0.1.10d `UNVERIFIED` register — added by the late-2026-10-04 pass
+
+Added to §0.1.10, not merged into it. The full statements are in the **top block**; this is the
+index. Per §0.4 trap 2, each of these is a claim this lane could **not** re-derive and therefore
+marked rather than restated.
+
+| # | Item | Closing action |
+|---:|---|---|
+| A | **The per-object LTCG split (35 / 1 126).** Not recorded in the link `.rsp`, and it sums to the **retired** 1 161 rather than today's 1 162 | Re-derive from the compile logs. ⛔ **Do not repair by arithmetic** — that would manufacture a number |
+| B | **"The eye gate was aimed at the vertebral stack at the back of the hood."** No such phrasing in the artefact. The sweep at `eyes_flicker_gate_e4_2026-10-03.md:44-47` shows the wrong aims were **`+0`** and **`+180`**, and the rod at `+90` is across the **brow** | Locate the lane note that used the phrase, or drop it. **The band and the statistic are unaffected** — `min ≥ 0.55·max` and criterion 1 = 0.285 were re-verified |
+| C | **"The engine's own comment at `MovieSceneSequenceExtensions.cpp:87`."** **No such file on this machine** — zero hits across `Engine\Source`. The *substance* is carried on `MovieScene.cpp:1379` | Cite `MovieScene.cpp:1379`. ⛔ **Never cite `:87` of a file that is not on disk** |
+| D | **The `git checkout` at 13:32:58.** `git reflog --date=iso -20` returns 20 `commit:` entries and **no `checkout:` or `reset:`** — the repository's history cannot corroborate it. Only `Research\subtitle_audible_capture_2026-10-04.md:12-13` records it | Accept it as a lane's account of its own lane. **Do not cite it as a git fact** |
+| E | **Whether `CA_GN_Cloak` regenerates correctly.** `54f1187` closes with *"Runtime: NOT VERIFIED… The fix is not claimed to work"*, and nothing since has run the author to a fresh-process census. The asset on disk is a **5 279 B** stub | One author run + one census from a fresh process |
+| F | **Whether ray tracing actually runs now.** `GNGameUserSettings.cpp:1503` began writing `r.RayTracing.Scene.BuildMode` at **14:28 on 04.10**; **no RT run has been measured since** | One PIE at the RT tier with a log line proving an RT pass |
+| G | **The 652 changed paths in the working tree**, and which of them are another lane's in-flight work | An orchestrator decision, not a documentation one. **Live hazard: this file is uncommitted** |
+| H | **`GNMenuButtonAnimTests.cpp` has no `WITH_DEV_AUTOMATION_TESTS` guard** — 1 585 lines, zero `#if`. 22 of 23 test files are guarded | One guard, or a gate in `GNModuleBoundaryTests.cpp` that asserts *every* file in `Tests\` is guarded. **Not this lane's file** |
+| I | **The three new non-cloth reds** (`EscapeAndLoseGatesResolveAgainstRealLevels`, `EveryStringHasARussianTranslation`, `RowValueColumnCannotOverdrawItsLabel`) | Read the comment above each assertion **before** changing code to satisfy it — `AGENTS.md` §3 trap 8 records four tests in this project that asserted the opposite of their own stated design |
 
 ---
 
@@ -888,11 +2362,55 @@ and names what replaced it.
 | Both `RecastNavMesh` agents ran at an authored 35/190 | Live was the **engine default 144/35**; nothing was ever serialised. Correct value 44/192 in `NavigationSystemV1 > SupportedAgents` | archived §0.13.3; `AGENTS.md` §2.4 |
 | clang 23.1.1 as the toolchain | MSVC 14.44.35207 is the only working path; `-2022` selects it | archived §3.2 |
 | A stray duplicate map in the ini | **RETRACTED** — the duplicate does not exist | archived §4.4 |
-| **Full LTO** (implied by the objective) | **`/GL` + `/LTCG` confirmed; full LTO not proven and not claimed** | **§0.1.3, this pass** |
+| **Full LTO** (implied by the objective) | ~~`/GL` + `/LTCG` confirmed; full LTO not proven and not claimed~~ → **REFUTED, not unproven**: the project module *is* whole-program optimised and LTO does not span the engine (**1 162** Shipping `.obj`, 123 libs, **zero** engine modules) | **§0.1.3, corrected 2026-10-04 and re-measured in the top block**; `docs/topic/build-and-toolchain.md:72-94` |
+| **"The Shipping link consumes 22 prebuilt engine import libraries"** | **Those 22 are the EDITOR link's `UnrealEditor-*.lib`.** Shipping consumes **123** libs, **none** of them an engine module | §0.1.3, corrected 2026-10-04 |
 | **"Build exit 0"** | `Result: Succeeded` only; no numeric code in any artefact | **§0.1.4, this pass** |
 | **"The audio director and the 44 voice lines are test-covered"** | **16 tests covering exactly those areas are never executed** | **§0.1.6, this pass** |
 | **Live DLL 2 224 640 B** | **2 452 480 B**, 30.09 02:14:46 | **§0.1.9, this pass** |
+| **Live DLL 2 452 480 B** | **3 428 864 B**, 03.10 20:01:05 | **§0.1.9, corrected 2026-10-04** |
 | **Test suite 52/52** | **68/68** against 85 declared | **§0.1.6, this pass** |
+
+**Added 2026-10-04 — claims killed by the ten commits.** Each was true once, is false now, and
+names what replaced it. The left column is preserved verbatim so a reader who remembers the
+claim can recognise it.
+
+| Retracted claim | Replaced by | Where it was killed |
+|---|---|---|
+| "The HDR nits calibration screen is unreachable" | **REFUTED — it is reachable.** `CalibrationWidgetClass` is `UPROPERTY(Transient)` (`GNMenuSystem.h:806-807`) and had **zero** callers, so `OpenNitsCalibration` always refused at `GNMenuSystem.cpp:734-738` with `no-widget-class`. Fixed by one line at `GrandpaNightGameMode.cpp:380` | `ba7981c` · ⚠ **a player pressing it is still `UNVERIFIED`** |
+| `EyeEmissive` is whatever the asset ships | It shipped at **64.0**, eight times the authored value, and the gate's own sanity range assumed 8.0. Restored to **8.0**, then retuned to **4.0** by `04ce2dd`. `MaterialEditingLibrary.h:296` declares only the **getter**, so the node's `DefaultValue` is the writable handle | `ffc5f5c` → `04ce2dd` |
+| "The eye-flicker material is inert / the chain is not wired" | **REFUTED.** `Clamp ← Add ← Sine ← Multiply(1.382) ← Time` is confirmed by input closure. The Clamp's Min/Max were unconnected (default 0..1, ceiling read exactly **1.000**), now `FlickerMin 0.55` / `FlickerMax 1.45` | `04ce2dd` · `a8b9494` |
+| **"The breath does not flicker because the material's Time node evaluates to a constant"** | **REFUTED, and the real cause is the PAUSE.** `is_game_paused` → `True`; `GetTimeSeconds()` is exactly **0.0 on 30/30** samples while real time advances **33.1599 s**; both Time nodes carry `bIgnorePause=False`. Criterion 1 = **0.31 / 0.285 / 0.261 IN BAND** with the clock running, against **0.02 / 0.04 / 0.05 / 0.05 FAIL** stopped | `cc9b89c` → `a8b9494` |
+| **"The gate is measuring the wrong pixels and `63%` of the frame is what moves"** | The **patch** was the problem, not the aim: a 60×60 two-eye box is 98 % dark hood and can satisfy both criteria only via the **level's** lighting on the mask | `b15fbe9` |
+| "The emissive sweep's symmetric blob pair at az 240–300 is the eyes" | **REFUTED — it is a two-row DENTAL ARCADE plus the bronze endoskeleton.** The antagonist does have two emissive eyes; they were absent from those frames because of exposure and because the face pointed at az 270 | `e1b2a49` (retracting `66236f2`'s own closing claim) |
+| "Grandpa's mesh faces 90° off his nose, so he moon-walks" | ✅ **TRUE, and still true** — but the **fix** was wrong twice: `66236f2`'s **+90** is off by 180°, and it **never reached `BP_Threat_C`** (a Blueprint re-initialises components from the archetype **after** the native constructor). Correct value **−90.000**, absolute assignment, applied in `BeginPlay` | `66236f2` → `e1b2a49`; receipt `Saved\Logs\NightWithGrandpa.log:3300` |
+| **`mesh yaw-180` is protected hard state** (`Research\WAVE_BRIEF_2026-09-30.md:41`) | ⛔ **REFUTED — a doc claim with no measurement.** A corrected float64 scan found `+180` once and **never** `-180`; 125 commits contain no yaw line for `BP_Threat` or `GNThreat.cpp`. The shipped 180 was a **defect** (270° face azimuth), not state to preserve | `e1b2a49` · ⚠ **that file is not this lane's — reported, not edited** |
+| **"The bone yaw is `-90.00` on `spine_02`/`spine_03`/`neck`/`head`/`jaw`"** | **UNVERIFIED as cited** — no artefact on disk carried it. Re-derived from bone **ORIENTATION** instead: the rig's face points at **+90.000°**, two routes **0.000°** apart. A yaw cannot be recovered from bone **positions** at all: a rotation about Z leaves a vertical spine vertical | `66236f2`'s own message concedes it; `e1b2a49` replaced it |
+| "The audio registry total should equal `GExpectedClipCount`" | **REFUTED — a false red.** The live `registry=` total is **61** (49 generated + 12 music) and `GExpectedClipCount` is **49** (`GNAudioDirectorTests.cpp:129`), mirroring the generated lane only. Now asserted as `LiveRegistryClips == LiveGeneratedClips + LiveMusicClips` | `49dede3`; the reasoning at `:2352-2367` |
+| "The cutscene voice table has 22 entries" | **REFUTED by one phantom row.** UHT appends a **`_MAX` sentinel** to every `UENUM`; the skip was by VALUE and caught only `None` (0), so ordinal **23** became the key `egnvoicelineid_max` — `MISMATCH derived=23 expected=22`, quoted at `GNCutsceneReceiver.cpp:150` | `49dede3` |
+| "`Config\` freezes material time" | **REFUTED by grep.** `MaterialTime` appears in **0 of 6** `Config\*.ini`. The one suggestive line, `DefaultEngine.ini:857 bTickWhilePaused=False`, is inside `[/Script/NavigationSystem.NavigationSystemV1]` (header **`:850`**) — a **navigation** field, a false lead quoted alone | `a8b9494` |
+| "The pre/post face-hunt comparison was controlled" | **REFUTED.** `e4` and `e5` record the same orbit, aim, distance and FOV in both — but **both spawn in the EDITOR world, where `BeginPlay` never runs**, which is why they are geometrically identical and differ only in exposure | `e1b2a49` |
+| "The brief's 5×-slower-breath probe isolates the Time node" | **REFUTED as confounded.** At `EyeEmissive 4.0` both breath extremes clip to the same **251**, so the mean cannot move whether or not Time ticks. Substituted two stronger tests — remove the saturation, start the clock | `a8b9494` |
+| `lowE4`'s `c1 = 0.431 "PASS"` | **VOID.** Un-pausing walks the antagonist **324.63 cm** off spawn and the locked camera photographs empty park — caught by *looking at the frame*, which is entirely black. Re-aiming fixed it (drift then 0.93–1.14 cm) | `a8b9494` |
+
+**Added 2026-10-04 (late) — claims killed or corrected by the 64 commits.** Each was true once, is
+false now, and names what replaced it. The left column is preserved so a reader who remembers the
+claim can recognise it.
+
+| Retracted claim | Replaced by | Where it was killed |
+|---|---|---|
+| **"The Shipping build is red / `UnrealEd` is in the runtime module."** | ✅ **REFUTED — Shipping is green.** `Result: Succeeded` at `unbreak_shipping_build2.log:34`, `.exe` **180 765 184 B**. The dependency was **deleted**, not guarded: `UPackage::SavePackage` is **CoreUObject** (`UObject/SavePackage.h`, `GNClothCollectionAuthor.cpp:43`) and `FAssetToolsModule` is referenced nowhere in the module | `2637598`; the gate is `3e76cf5` |
+| **"An Editor-target build would have caught the Shipping break."** | ⛔ **REFUTED, and it is the most important structural fact of the 64 commits.** `UnrealEd` **does not fail to compile** — `UnrealEd.Build.cs:12-15` throws `BuildException` for `!Target.bCompileAgainstEditor`, which only fires on a non-editor target. **Both breaks were invisible to every Editor build this project has ever run**, and the target that builds 95 % of the time was blind to both | `UnrealEd.Build.cs:12-15`, measured this pass |
+| **"The camera-cut counter reported zero cuts, so the cutscenes have none."** | ⛔ **The counter was wrong, not the asset.** `UMovieScene` keeps the camera-cut track in a **dedicated field**, outside the root track list — `MovieScene.cpp:1379` `GetCameraCutTrack()`, `:1381` returns that member, `:1397` `SetCameraCutTrack`. A counter walking the root list **cannot** see a cut. ⛔ And the file this was handed as proof, `MovieSceneSequenceExtensions.cpp`, **does not exist on this machine** | `c6913dd`; `MovieScene.cpp:1379` |
+| **"`CA_GN_Cloak` was authored correctly and `save` passed."** | ⛔ **REFUTED — it was authored into nothing.** `Build()` aliases `GetClothCollectionsInternal()`, `Reset()`s it at `ClothAsset.cpp:438`, and the copy loop at `:446` runs **zero** times; Build then **succeeds on nothing** and the save writes that. Two gates were green and both were right to be: the per-LOD copy was skipped, and `IsClean` was satisfied by **zero** vertices because every clause was guarded by `> 0` | `54f1187`; the asset on disk is **5 279 B** |
+| **"The physics gates prove the antagonist has collision bodies."** | ⛔ **They proved `BodyCount >= 1` and a resolving bone name — both satisfiable by a body that blocks nothing.** `BodyInstance.cpp:4789-4804` demotes a `BodyCollision_Disabled` body to `ECR_Ignore` on every channel and to `PhysicsOnly`, while it stays a present entry in `SkeletalBodySetups`. The gates now read **runtime enablement** (`MeshKeepsCollisionBodies`) and **authored state** (`GrandpaMeshesCarryPhysics`) | `7ee99d2` |
+| **"The `AGENTS.md` §2.4 `DefaultEngine.ini` line numbers are current."** | ⛔ **ALL FOUR ARE STALE.** The file is **898 lines**: header **`:850`** (doc says `:816`), `bForceRebuildOnLoad=True` **`:848`** (`:814`), `!SupportedAgents=ClearArray` **`:895`** (`:861`), agent values **`:896`** (`:862`). **The values are unchanged and the authoring is NOT to be redone** — only the pointers moved | measured this pass · ⚠ **`AGENTS.md` is not this lane's file** |
+| **"`bCanJump=False` in `SupportedAgents` is what stops him jumping the tower gap."** | ⛔ **INERT — it never reaches the movement component.** `GNThreat.cpp:878` sets `GetCharacterMovement()->JumpZVelocity = 0.0f`. The actor's movement component decides, and it decides by velocity. The flag reads like a control and is not one — while `AgentStepHeight=45.000000` on the same line **is** load-bearing, because the tower climb is measured against it | measured this pass |
+| **"The RT soak is ray-tracing proof."** | ⛔ **IT IS NOT.** The soak ran at the project's own tier, where `r.RayTracing.Scene.BuildMode=0` — `DefaultScalability.ini:256` inside `[GlobalIlluminationQuality@2]`, and `ApplyQualityTier` maps Reference → 2. *"No RT scene, no RT passes, whatever these three writable cvars say"* (`GNMenuSystem.cpp:1572-1574`). ⚠ The gap was closed in code **after** the soak (`GNGameUserSettings.cpp:1503`), and **no RT run has been measured since** — so the soak proves **stability**, not ray tracing | `c12b622` / `9ad3174` |
+| **"Path Tracing is a menu row that switches ray tracing on."** | ⛔ **REFUTED — in 5.8 it is a VIEW MODE, not a render switch.** `r.PathTracing` is `ECVF_ReadOnly`, and `VMI_PathTracing` is bound only by **editor** surfaces (`GNMenuSystem.cpp:1786`, `GNMenuSystem.h:261-267`). The menu **probes** it and can never turn it on. The row is honest about this, which is why it survives as a row | `be81321`; `GNMenuSystem.cpp:1594-1602` |
+| **"`GN_Grandpa_v43` is unused and the shipped mesh is `GN_Grandpa`."** | ⛔ **REFUTED — v43 IS shipped**, via a C++ override in `BeginPlay` (`GNThreat.cpp:1085` desired path, `:1104` `SetSkeletalMesh`), with a guard at `:1079-1080` so it cannot double-apply. Both face defects are gone by eye: the shipped mesh showed *"a long thin vertical rod down the centre of the face"* and *"an unmistakable orange halftone dot grid"*; v43 shows a modelled face. ⚠ The swap was one line away from taking the antagonist from **2 collision bodies to 0** with no log line | `3f08860` · `ef9cb23` · `8d1e477` |
+| **"A shared file path between two lanes is a coordination problem."** | ⛔ **It is a data race with a human scheduler, and it has now cost work twice.** A `git checkout` destroyed one lane's output at **13:32:58** on 04.10 (`Research\subtitle_audible_capture_2026-10-04.md:12-13`), after the 29.09 `GNCharacter.*` / `GrandpaNightGameMode.*` collision. ⛔ `git reflog` shows **no** `checkout:`/`reset:` entry — **the destruction is invisible in the repository's history precisely because it destroyed uncommitted work** | `AGENTS.md` §2.1 rule 4 |
+| **"Two test files were left unguarded, so the module boundary is enforced."** | ⛔ **The gate now exists and passes** — `GrandpaNight.Module.GateDetectsUnrealEd` and `…NoEditorOnlyDependency` (`testrun_unbreak_rhi.log:4202`, `:4209`), the second with a **positive control** over a synthetic `UnrealEd` list. 🚨 **But one file is still unguarded**: `GNMenuButtonAnimTests.cpp`, 1 585 lines, zero `#if`, the only one of 23. **The gate covers `Build.cs`; it does not cover the test files' own guards** | `3e76cf5`; the gap measured this pass |
+| **"The eye gate was aimed at the vertebral stack at the back of the hood."** | ⛔ **NOT WHAT THE RECORD SAYS.** The sweep at `eyes_flicker_gate_e4_2026-10-03.md:44-47` reads: `+0` "smooth white cone, dark speckled patch" · `+90` "bronze rod **across the brow**" · `+180` "cone from behind" · **`+270` the face, two glowing eyes**. The wrong aims were `+0` and `+180`; the rod is a **brow** feature, not a back-of-hood one | the sweep table · ⚠ **no "vertebral stack" phrasing exists in the artefact** |
 
 ---
 
@@ -915,7 +2433,12 @@ numbers given.
 | 2026-09-28 | §0.14 | PIE ran; a six-hour night completed to `OnNightSurvived`; 39-slot material ingest; crash inventory. | ✅ |
 | 2026-09-29 | §0.15-§0.16 | 52/52; the citation break; the navmesh contradiction. | ⛔ counts retired · ✅ the citation rules survive |
 | 2026-09-29 17:40 | §0.17 | DLL 2 224 640 B; evidence base moved to `_staging`; 9 corrections to its own predecessors. | ⛔ DLL figure retired · ✅ the citation rules survive |
-| **2026-09-30** | **§0.1** | **This receipt.** Shipping `.exe` receipted; 68/68; the 17 never-run tests; full LTO bounded; exit code bounded. | ✅ |
+| **2026-09-30** | **§0.1** | **This receipt.** Shipping `.exe` receipted; 68/68; the 17 never-run tests; full LTO bounded; exit code bounded. | ⛔ **§0.1's LTO reasoning corrected 2026-10-04 — the 22 libs were the wrong link** |
+| 2026-10-01 | §0.1.6, §0.1.10b | Green in both populations: **178/178** `-nullrhi`, **184/184** RHI. Four product defects fixed, six backwards tests corrected. PIE on all four levels. | ✅ the counts were right **until 10-03** |
+| 2026-10-02 | top block | Art + texture pass; the six downscaled textures; the wall `Wetness`; texture resolution closed by measurement | ✅ |
+| **2026-10-03 → 10-04** | **top block (10-04)** | **Ten commits.** HDR calibration made reachable; `EyeEmissive` restored and the breath authored; the Chaos Cloth author made to compile; six unfailable assertions made real; the face yaw measured and corrected; and **the paused clock found after 20+ fruitless runs.** Suite is now **179/184 with 5 known-red cloth tests** | ⛔ **the 178/178 green pair is RETIRED — not a regression, `a3f2e7b` added 6 tests** |
+| **2026-10-04 (late, 14:23→15:23)** | top block | **Sixty-four commits.** ⛔ **Two Shipping breaks found, both invisible to every Editor build, both fixed** — `UnrealEd` deleted (it never needed to be there) and the one unguarded test file guarded, with a **discriminating** module-boundary gate. ⛔ **The eye gate's three instrument faults separated**: a paused clock (20+ runs), a band only a **spatially flat** patch can satisfy (0.378 on a 60×60 two-eye patch whose nested eye core read **0.003**), and a wrong aim. **v43 shipped** and both face defects are gone by eye. **Camera cuts on all three cutscenes**, and the counter that could not see them. **Cloth authored into nothing** — `Build()` succeeded on an empty collection. Suite is **206/197-9** `-nullrhi` and **212/203-9** RHI | ⛔ **the 179/184 pair is RETIRED**; ⛔ **four LTO census figures moved** (1 161→**1 162** `.obj`, 11→**12** project objects, 101→**113** `.rsp`, 6→**11** Editor-link objects); ⛔ **the Editor DLL rotated twice inside this pass**; ⛔ **and four of its figures moved AGAIN within six hours** — see the block above |
+| **2026-10-04 (21:34, evening)** | **top block (this pass)** | **Seventy-three commits.** ⛔ **Suite re-derived in both populations and the reds are now NAMED: 207/203/4 `-nullrhi`, 213/209/4 RHI**, four identical failures, and the 6 render tests proven **absent** (not skipped) by a set difference whose reverse is empty. 🚨 **A failed run that looks like a receipt** — `testrun_clothrender_rhi.log` announces `Found 213`, completes 117, and carries **zero** `TEST COMPLETE` markers. ⛔ **LTO REFUTED and re-measured: four more census figures moved** (1 162→**1 165** `.obj`, 12→**15** project objects, 113→**114** `.rsp`, and the Editor link's `UnrealEditor-*.lib` count is **31** — which is where "22" lived). ⛔ **The newest `.exe` post-dates every Shipping build log**, so binary and receipt cannot be paired. 🔒 `BP_Threat` re-hashed, unchanged. 🔊 **The audio caps are both 32** and the config now says *why* at `:629-646`. 🧭 **Tower "UNVERIFIED" retracted a second time — the brief repeated a retired retraction.** 👁 **THE RENDER GATE RUN FIRST-HAND: four screens, and `Back` is below the fold on a page whose two `Back` tests are green** | ✅ current · ⚠ **this block will itself be superseded; read the standing rules, not its figures** |
 
 ---
 
@@ -944,6 +2467,118 @@ numbers given.
 7. **Mesh scale is invisible to bounds checks.** Park meshes are authored in **metres** and sit
    at actor scale 100; everything else is in **centimetres** at scale 1. Place a new mesh beside
    the 164 cm player capsule and look.
+8. **⛔ A PAUSED WORLD IS A PERFECTLY GREEN MEASUREMENT OF NOTHING.** Found 2026-10-04, and it
+   is the most expensive instrument error this project has made: **20+ runs** concluded the eye
+   material was inert. `GameplayStatics.is_game_paused(world)` was `True` throughout, and while
+   paused `GetTimeSeconds()` is **exactly 0.0 on 30/30 samples** while real time advances
+   **33.1599 s** over a **32.431 s** wall span. Any `MaterialExpressionTime` node with
+   `bIgnorePause=False` — the default — freezes by design. **The front end pauses the world on
+   boot** (`[GNLog] menu world paused=1`), so *every* measurement taken behind a menu, and every
+   measurement taken in the editor world where `BeginPlay` never runs, is a reading of a stopped
+   clock. **A gate that reports a suspiciously stable number must have its pause state read
+   before its statistic is believed.** Corollary: a control that un-pauses may move the
+   antagonist 324 cm off spawn and photograph empty park — that is a camera problem, and only
+   looking at the frame catches it.
+9. **⛔ UHT appends a `_MAX` sentinel to EVERY `UENUM`.** A count over `GetValueByIndex` is off
+   by one against any hand-written expectation, and the sentinel turns into a phantom enum key
+   (`egnvoicelineid_max`). Quoted at `GNCutsceneReceiver.cpp:150`. **Skip by name, or enumerate
+   `<Enum>::GetMax()` and stop before it.**
+10. **⛔ UE 5.8's `FString::Find` binds a second positional `int32` as `InSubStrLen`, not as an
+    out-parameter — and it COMPILES.** Passing `StartAt` there hands the engine an
+    `INDEX_NONE` as a *length*: `Assertion failed: SubStrLen >= 0 [String.cpp.inl:466]`. The
+    surviving overloads are `Find(SubStr, SearchCase, SearchDir, StartPosition) -> int32` and
+    `Find(const ElementType*, int32 InSubStrLen, SearchCase, SearchDir, StartPosition) -> int32`.
+    **Do not trust the type-checker on this overload set.** Paired with it:
+    **`if (!Line.Find(...))` is inverted**, because `Find` returns an *index* — `!0` means
+    "found at 0" and `!(-1)` means "not found". And `FString` has **no `LeftWhile`**.
+11. **⛔ The 30.09 warning "no build log shows LTCG running" was read as evidence AGAINST LTCG.
+    It was evidence about the LOG FORMAT.** See §0.1.3: the answer is in the object counts
+    (**1 162** `.obj` into the Shipping link), not in a grep. **A log that does not print a flag is
+    not a measurement that the flag is absent.**
+12. **⛔ A Blueprint re-initialises its components from the archetype AFTER the native
+    constructor runs.** So a component transform written in a C++ constructor **never reaches
+    the shipping actor** — it lands on the bare C++ class and is discarded on the Blueprint
+    instance, with no error anywhere. Measured: `AGNThreat` read `rel_yaw 90.0`, `BP_Threat_C`
+    read `180.0`. **Write instance-only state in `BeginPlay`, as an absolute assignment, and log
+    the readback** — `AddLocalRotation` is not idempotent, so "call it once more in `BeginPlay`"
+    is the wrong fix for the wrong reason. The log line is the only thing that catches a
+    Blueprint construction script overwriting it later.
+    **Paired cost, stated by the code that depends on it** (`GNThreat.cpp:1067-1069`): the `BeginPlay`
+    fix is **invisible to an editor-world capture, because `BeginPlay` does not run there.** Every
+    acceptance capture for this class of change is PIE, without exception — and trap 8 says a PIE
+    capture must first prove the clock is running.
+13. **⛔ THE TARGET THAT BUILDS 95 % OF THE TIME IS BLIND TO AN EDITOR-ONLY DEPENDENCY.** Found
+    2026-10-04, and it is the most expensive blind spot in the project's build story. `UnrealEd`
+    **does not fail to compile** in an Editor target: `UnrealEd.Build.cs:12-15` is
+    `if(!Target.bCompileAgainstEditor) { throw new BuildException(...); }`, and the throw only fires
+    on a **non-editor** target. So a module can carry `UnrealEd` through any number of green Editor
+    builds and break only the Shipping link.
+    **Measured, not remembered: `a3f2e7b` at 2026-10-03 18:58:53 added `UnrealEd` to
+    `GrandpaNight.Build.cs`; `49dede3` at 19:00:49 broke Shipping a second, independent way —
+    `git log` puts them 116 seconds apart.** Two breaks, one evening, two minutes apart.
+    And the last green Shipping receipt before them, `_staging\build_shipping9.log:36`
+    `Result: Succeeded`, is dated **2026-09-30 02:09:48** — **89 hours earlier.** ⛔ **So Shipping
+    was broken for three days and seventeen hours and nothing said so, because the target that runs
+    constantly was structurally incapable of noticing.** Every Editor build in between was
+    perfectly green: `WITH_DEV_AUTOMATION_TESTS` is 1 there and the missing accessor exists.
+    **A green Editor build is a statement about a different macro, not about a Shipping build.**
+    ⛔ The second break was worse than invisible: the automation macros do not exist in Shipping, so
+    a file that compiled fine in the Editor could not compile at all in Shipping.
+    **The fix for the first was DELETION, not a guard**, because `UPackage::SavePackage` is
+    CoreUObject (`UObject/SavePackage.h`) and `FAssetToolsModule` was never referenced — guarding a
+    dependency that was never needed preserves a lie. **Corollary: an Editor-only dependency is not
+    a compile error, it is a Shipping-only error, so the gate that catches it must read the BUILD
+    FILE and not the compiler output.** `Tests\GNModuleBoundaryTests.cpp` now does, with a positive
+    control, because a gate that has never failed is not a gate. 🚨 **And it is not total: the gate
+    covers `Build.cs`, not the test files' own guards — `GNMenuButtonAnimTests.cpp` is still
+    unguarded, 1 585 lines, the only one of 23.**
+14. **⛔ A SHARED FILE PATH BETWEEN TWO LANES IS A DATA RACE WITH A HUMAN SCHEDULER.** It has cost
+    this project work **twice**: the 29.09 `GNCharacter.*` / `GrandpaNightGameMode.*` collision, and
+    a `git checkout` at **13:32:58** on 04.10 that destroyed one lane's output mid-run
+    (`Research\subtitle_audible_capture_2026-10-04.md:12-13`). ⛔ **The second fact is worse than the
+    first: `git reflog` shows no `checkout:`/`reset:` entry at all** — because a checkout that
+    destroys *uncommitted* work leaves no trace in the repository's own history. **The repository
+    cannot corroborate the failure it caused.** `AGENTS.md` §2.1 rule 4 already requires strict
+    single-owner paths; this is the receipt for that rule, not a restatement of it.
+15. **⛔ A BAND THAT ONLY A FLAT PATCH CAN SATISFY IS A BAND NO PATCH SATISFIES.** Found
+    2026-10-04. Criterion 1's flat-patch precondition, `min ≥ 0.55·max`, is satisfiable only by a
+    **spatially flat** region — and a rect containing two eyes *and the dark hood between them*
+    never is. Measured consequence: a 60×60 **two-eye** patch **passed at 0.378** while the
+    **on-eye core nested inside it read 0.003**
+    (`Research\emissive_headroom_result_2026-10-04.md:169-171`, `:422-425`). ⛔ **A pass at 0.378 on
+    a core reading 0.003 is a level-mask-lighting statistic wearing the costume of an eye
+    measurement.** The repaired gate now **refuses to report a criterion verdict on a non-flat
+    patch** rather than producing a number — which is the correct behaviour for an instrument that
+    cannot answer the question. **Generalise: before believing a ratio, ask what shape of region
+    can satisfy it, and check that the region you measured is that shape.**
+16. **⛔ A STALE LINE NUMBER IS WORSE THAN NO LINE NUMBER, because it reads as permission not to
+    look.** Found 2026-10-04, ninth instance. `AGENTS.md` §2.4's four `DefaultEngine.ini` pointers
+    were all off by **34 lines** (`:816`→`:850`, `:814`→`:848`, `:861`→`:895`, `:862`→`:896`) after
+    the file grew to 898 lines — **while the values they point at never changed and the authoring
+    was never wrong.** That is the exact failure mode this rule exists to prevent: a reader checks
+    `:861`, finds a comment, concludes the navmesh config is wrong, and redoes finished work.
+    The same pass found a citation pointing at `MovieSceneSequenceExtensions.cpp:87` — a file
+    that does not exist on this machine. Both halves of a citation are load-bearing: *the file is
+    on disk* and *the line is in it*.
+17. **⛔ A GREEN ASSERTION ABOUT A ROW IS NOT A CLAIM THAT THE ROW IS ON SCREEN.** Found
+    2026-10-04 20:39, by looking. `Saved\shots\gn_settings.png` shows the settings page with **10
+    labelled rows and no `Back` row** — `Reflections` is clipped by the bottom edge — while
+    `SettingsLastRowIsBackAndSaysSo` (`:6403`) and `SettingsBackRowNavigatesInsteadOfCycling`
+    (`:6395`) are **both green**. The `UScrollBox` fix is real **in the widget tree** and the row is
+    **below the fold in the frame**. ⛔ **`FWidgetRenderer` returns a byte-identical capture whether
+    or not the scrollbar draws, so no test in this suite can settle it.** *A passing assertion is a
+    claim about a field; a render is the only claim about the screen.* Full procedure and the other
+    three screens: the render-gate section in the top block.
+18. **⛔ A `git checkout` IS INVISIBLE IN THE REFLOG EXACTLY WHEN IT DESTROYS WORK — and a receipt
+    with no terminator is not a receipt.** Two halves of one lesson, both measured 2026-10-04.
+    `git reflog --date=iso -20` returns **20 `commit:` entries and not one `checkout:` or
+    `reset:`**, so the 13:32:58 destruction of one lane's output left **no trace in the
+    repository's own history** — the repository cannot corroborate the failure it caused. And
+    `_staging\testrun_clothrender_rhi.log` announces `Found 213 automation tests`, completes 117,
+    has the right filename and **zero `**** TEST COMPLETE ****` markers** where both complete logs
+    carry exactly one. **It was killed mid-run and it looks exactly like a receipt.** *A receipt
+    needs its terminator; a count without one is arithmetic on a partial file.*
+
 
 ---
 
@@ -951,19 +2586,61 @@ numbers given.
 
 | Fact class | File |
 |---|---|
-| Shipping build receipt | `_staging\build_shipping9.log` — `Result: Succeeded` |
-| Editor build receipt | `_staging\build_setrender.log` — `Result: Succeeded` |
-| The 30.09 error ledger | `_staging\build_*.log`, 24 files, `Result:` lines |
-| Test suite receipt | `_staging\testrun_pc.log` — 68/0, `:2680`, `:3770` |
-| Compile flags | `Intermediate\…\GrandpaNight\GrandpaNight.Shared.rsp:21-24` |
-| Link flags + object list | `Intermediate\…\UnrealEditor-GrandpaNight.dll.rsp:14`, `:44-49`; `.lib.rsp:5` |
-| LTCG permission | `Source\GrandpaNight.Target.cs:13`, `Source\GrandpaNightEditor.Target.cs:13` |
-| `bOverrideBuildEnvironment` | `Source\GrandpaNightEditor.Target.cs:14`, `Source\GrandpaNight.Target.cs:25` |
-| Engine version | `C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\Build.version` |
-| Canonical build wrapper | `.buildfix\build-msvc.ps1` · `_staging\rebuild_and_launch.ps1` |
-| DLSS / Reflex runtime | `Saved\Logs\NightWithGrandpa.log:2931`, `:2959`, `:1553` |
-| DLSS preset enums | `Plugins\DLSS\Source\DLSS\Public\DLSSSettings.h:43`, `:61` |
-| DLSS config | `Config\DefaultEngine.ini:485`, `:495`, `:500`, `:577-578` |
-| This pass's verification log | `Research/build_report_rewrite_2026-09-30.md` |
+| ⛔ **CURRENT suite receipt — `-nullrhi`** | **`_staging\testrun_affilcrouch_nullrhi.log`** — `Found 207` `:2672`, **203 Success / 4 Fail**, `**** TEST COMPLETE ****` `:5935` `EXIT CODE: -1` |
+| ⛔ **CURRENT suite receipt — RHI up** | **`_staging\testrun_clothrender2_rhi.log`** — `Found 213` `:3186`, **209 Success / 4 Fail**, `**** TEST COMPLETE ****` `:6552` `EXIT CODE: -1` |
+| ⛔ **The four failures, both populations** | Same four names — `-nullrhi` `:3441`/`:3479`/`:3498`/`:4144`; RHI `:3959`/`:3997`/`:4016`/`:4672`. Table in the top block |
+| ⛔ **NOT a receipt** | **`_staging\testrun_clothrender_rhi.log`** — `Found 213`, **117** completed, **zero** `TEST COMPLETE` markers, last line `:5003` `Received RunTests EV100Reference`. Killed mid-run, one minute before the real RHI receipt |
+| ⛔ **The 6 render tests absent under `-nullrhi`** | `RendersThePatch` `:4344` · `RendersWithMeasuredContrast` `:6141` · `MainHoverRendersTheAnimatedState` `:6221` · `PausePageRenders` `:6273` · `RendersPixels` `:6293` · `SettingsRenders` `:6434` — **all in the RHI log, in neither `-nullrhi` path set; the reverse difference is empty** |
+| 🚨 **The `-ExecCmds` quoting rule** | `_staging\run_suite.ps1` (**151 lines**) — carries the quotes, prints the filter **as the engine receives it**, fails loudly on found=0. Broken form: `GrandpaNight+N`. Receipt of the working form: `testrun_affilcrouch_nullrhi.log:569` |
+| 🚨 **Kill → build → relaunch** | `_staging\rebuild_and_launch.ps1` (**51 lines**) — kill, sleep 6, build, re-arm `PackageRestoreData.json`, launch, poll `http://127.0.0.1:8000/mcp` for HTTP 200 |
+| ✅ **CURRENT Shipping build receipt** | **`_staging\build_shipping_engfix.log:36`** `Result: Succeeded`, 41.77 s `:37`, link `:28`. ⛔ **the `.exe` on disk is 21:10:17 and post-dates it — pair them only as two separate facts** |
+| ✅ **Binaries NOW** | `.exe` **180 784 640 B** @ 04.10.2026 **21:10:17** · `UnrealEditor-GrandpaNight.dll` **3 982 336 B** @ **20:35:28**. Both supersede the 15:23 figures |
+| ⛔ **No numeric build exit code exists** | Every build log read in full; none records one. **§0.1.10 item 2 stands** |
+| 🚩 **RENDER-GATE receipts, all 04.10.2026 20:39** | `Saved\shots\gn_menu_main.png` · `gn_settings.png` (**`Back` below the fold**) · `gn_calib_screen.png` (**left-edge clipping GONE, no tick labels**) · `gn_loading_screen.png`. ⚠ **`Saved\` is gitignored — commit the image with the claim** |
+| 🔒 **`BP_Threat` protected state** | SHA256 **`109DEDAC27FD9C49F3CC60790374B45EBA965B931EF8C31C92856ACFC43C4D3D`**, **77 735 B**, mtime **30.09.2026 11:39:56**, clean vs HEAD |
+| 🛑 **The Shipping-break gate** | `Tests\GNModuleBoundaryTests.cpp` (588 lines, `3e76cf5`); `GrandpaNight.Module.GateDetectsUnrealEd` `testrun_clothrender2_rhi.log:4201`, `…NoEditorOnlyDependency` `:4208`. 🚨 **and `GNMenuButtonAnimTests.cpp` is still unguarded — 1 585 lines, zero `#if`, 1 of 23** |
+| 🛑 **The engine's throw** | `C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Editor\UnrealEd\UnrealEd.Build.cs:12-15` — `if` `:12`, `throw` `:14` |
+| ✅ **v43 is shipped** | `GNThreat.cpp:1131` desired path · **`:1150`** `SetSkeletalMesh(V43)` · **`:1158`** the readback log. ⚠ **the 14:23 block's `:1085`/`:1104` are stale — the file is 2 206 lines** |
+| **Face azimuth, two routes** | `GNThreat.cpp:1120` citing `_staging\build\face_azimuth_measure_GN_Grandpa_v43.json` (`"verdict": "PASS"`) — `Route A +90.000 deg and Route B +90.000 deg … agreement 0.000`. `UNVERIFIED (inherited)`: the 14:23 block cited `GNThreat.cpp:1072-1073`, which has moved |
+| **Camera cut is a dedicated field** | `MovieScene.cpp:1379` `GetCameraCutTrack()` · `:1381` · `:1397` `SetCameraCutTrack` · `MovieSceneTimeHelpers.cpp:133` counts it **outside** the root list. ⛔ **NOT `MovieSceneSequenceExtensions.cpp` — that file does not exist here** |
+| **Nav agent values + the false lead** | `Config\DefaultEngine.ini:896` (44 / 192 / step 45 / `bCanJump=False`) · header `:850` · `ClearArray` `:895` · **`bForceRebuildOnLoad=True` `:848`** · `bTickWhilePaused=False` false lead `:857` · the **wrong** `RecastNavMesh` pair `:801-802` under header `:800` |
+| **`bCanJump=False` is inert** | **`GNThreat.cpp:924`** `GetCharacterMovement()->JumpZVelocity = 0.0f;` — ⛔ **not `:878`, and not `known-false-claims.md` §53's `:694`** |
+| **Park navmesh** | `_staging\nav_island_report.txt` — `441/441`, `840 tried / 840 linked`, `ISLANDS=1 sizes=[441]`, EDITOR **and** PIE, `agent_radius=44.0; agent_height=192.0` |
+| **Home navmesh** | `_staging\homecol_final4.json` — `tested=441 on_mesh=418`, `z=[0.0..260.0]`, with a 441/441 park control. ⛔ **its `ISLANDS=418` and `adjacency=0/840` are the broken-pathfinder artefact** |
+| ⛔ **Tower navmesh — RETRACTED, it bakes** | `known-false-claims.md` §52 citing `_staging\pie_L_TowerNight.log:2907` / `:3218` (`agent radius 44.0`), `:3236` (`build time: 7.67s`) — `UNVERIFIED (inherited)` |
+| **RT scene BuildMode by tier** | `Config\DefaultScalability.ini:170` `:206` `:256` = **0** (GI tiers 0-2) · `:305` = **1** (tier 3) · written by `GNGameUserSettings.cpp:1503` — `UNVERIFIED (inherited)` |
+| **Path Tracing is a view mode** | `GNMenuSystem.h:261-267` · `GNMenuSystem.cpp:1786` (`VMI_PathTracing`, editor-bound) · `:1594-1602` (probe only) — `UNVERIFIED (inherited)` |
+| **Tower cannot be climbed** | `Research\tower_audit_2026-10-04.md:689` (40 cm over 105 links) · `:313`/`:686` (45 cm step) · `:310`/`:762` (**274.4 cm** worst shortfall, 6 of 15 gaps) — `UNVERIFIED (inherited)`. ⚠ **orthogonal to the retraction above: the tower *bakes* and the tower still *cannot be climbed*** |
+| **Factory has no second floor** | `Research\factory_audit_2026-10-04.md:493` · `factory_second_floor_2026-10-04.md:209` (deck top `-520.0`) — `UNVERIFIED (inherited)` |
+| **Cloth stub** | `Content\GN_Character\CA_GN_Cloak.uasset` **5 279 B** mtime **04.10.2026 12:59:00** — `UNVERIFIED (inherited)`; `54f1187`; `Tests\GNClothAssetTests.cpp:72`. ⚠ **the asset was NOT re-measured this pass** |
+| **The `git checkout` incident** | `Research\subtitle_audible_capture_2026-10-04.md:12-13` — ⛔ **`git reflog` cannot corroborate it** (20 `commit:` entries, zero `checkout:`/`reset:`); it is a lane's account |
+| ⛔ **the eye-gate flat-patch band** | `Research\emissive_headroom_result_2026-10-04.md:169-171`, `:422-425` · `emissive_headroom_plan_2026-10-04.md:549`/`:556`/`:637` |
+| ⛔ **the azimuth sweep** | `Research\eyes_flicker_gate_e4_2026-10-03.md:44-47` — the face is at **`az=270`** |
+| ⛔ **wrong-sign predecessor** | `_staging\testrun_yawfix_nullrhi.log:3980` — `rel_yaw=90.000` |
+| **Face yaw PIE receipt** | `Saved\Logs\NightWithGrandpa.log:3300` — `threat face yaw applied=1 rel_yaw=-90.000` — `UNVERIFIED (inherited)`, ⛔ **the live log truncates on every editor launch** |
+| **Eye breath verdict** | **`Research\eyes_flicker_time_verdict_2026-10-04.md`** — paused clock `:38-40`, controlled comparison `:79-90`, saturation `:96-98` |
+| **Eye breath authoring** | `_staging\build\eyes_flicker_author_e5_result.json`, `eyes_repair_breath_w_result.json` |
+| **`EyeEmissive` cold verify** | `_staging\build\eye_emissive_cold_verify.json` — `cold_read_via_gate_path: 8.0`, `verdict: PASS` |
+| **Eye-gate instrument failure** | `_staging\build\e4_instrument_check.json` — `criterion1_measurable: false` |
+| **Face yaw reasoning + controls** | `Research\face_yaw_verdict_2026-10-03.md` |
+| **Cloth author** | `Source\GrandpaNight\GNClothCollectionAuthor.h` / `.cpp`; `SavePackage` at `.cpp:1440`, include `:43` |
+| ✅ **HDR calibration reachability** | `GNMenuSystem.h:564-566`; the refusal at `GNMenuSystem.cpp:921-925` `LogRefusal(…, TEXT("no-widget-class"))`; the fix `GrandpaNightGameMode.cpp:380`; the row `GNMenuWidget.cpp:2258`. ✅ **re-derived this pass** — ⛔ **the 14:23 block's `GNMenuSystem.h:806-807` / `.cpp:734-738` / `GameMode.cpp:369-380` are stale pointers to the same facts** |
+| LTCG permission | `Source\GrandpaNight.Target.cs:13`, `Source\GrandpaNightEditor.Target.cs:13` — `UNVERIFIED (inherited)` |
+| `bOverrideBuildEnvironment` | `Source\GrandpaNightEditor.Target.cs:14`, `Source\GrandpaNight.Target.cs:25` — `UNVERIFIED (inherited)` |
+| ⛔ **The render gate — the procedure itself** | `docs\topic\known-false-claims.md` §38 — *"The render gate needs no written procedure"*, recorded as an **absence** on 30.09 |
+| ⛔ **The `EditorStartupMap` trap** | `Config\DefaultEngine.ini:2` `GameDefaultMap` · **`:3` `EditorStartupMap`** — both `L_ParkNight`. Any measuring script must `load_level` and assert the map name **three** ways |
+| ⛔ **The `query_extent` default** | `(0,0,0)` matches nothing → **1 681** false "no floor" readings. Docstring at `_staging\homecol_final2.json:5`; `known-false-claims.md` §40, §60 |
+| **Shipping link census** | `Intermediate\Build\Win64\x64\GrandpaNight\Shipping\GrandpaNight-Win64-Shipping.exe.rsp` — **1 381 lines**, **1 165** `.obj`, **123** `.lib`, `/LTCG` `:15`, **15** project objects, mtime 04.10.2026 **16:03:48** |
+| **Editor link census** | `Intermediate\Build\Win64\x64\UnrealEditor\Development\GrandpaNight\UnrealEditor-GrandpaNight.dll.rsp` — **117** lines, **13** `.obj`, **56** `.lib` of which **31** are `UnrealEditor-*.lib` (**this is where "22" lived**), `/LTCG` `:14`, mtime **20:29:50** |
+| Compile flags | **114** `.rsp` under `Intermediate\` — `/GL` in **26**, `/Ox` **25**, `/Ot` **25**, `/LTCG` **3**, **`/O2` 0** |
+| 🔒 **Voice licence** | `AUDIO_SOURCES.md:17-24` — **VoxCPM2 / Apache-2.0**, **not** CPML; `:114` the 44 lines `YES*`; `:127-128` the headline. Archive `Audio\Voice_Upgrade\_archive_xttsv2_cpml_20260928` is **SUPERSEDED, does not ship** |
+| 🔊 **Audio caps** | `DefaultEngine.ini:26` `AudioMaxChannels=32` · **`:654`** `+QualityLevels=(…,MaxChannels=32)` · `:618-619` voice-cap-not-speakers · `:621-627` the two 8s are unrelated · `:629-646` why 8 was silent and culled · `:648-653` why 32. Fixed by `2249ad2` |
+| ⛔ **retired receipts, kept not deleted** | `testrun_unbreak_nullrhi.log` / `_rhi.log` (206/197-9, 212/203-9) · `testrun_yawcorrect_nullrhi.log` (184/179/5) · `testrun_texrestore_nullrhi.log` (178/178) · `testrun_wave_full.log` (161/156/5) · `testrun_full_100.log` (100/100) · `build_shipping_final.log` (the 11:46 link) |
+| ⛔ **older receipts, kept not deleted** | `Editor build receipt` — `_staging\build_setrender.log`, `Result: Succeeded` · `The 30.09 error ledger` — `_staging\build_*.log`, **24** files, `Result:` lines · `Test suite receipt` — `_staging\testrun_pc.log`, **68/0**, `:2680`, `:3770` · `Link flags + object list` — `Intermediate\…\UnrealEditor-GrandpaNight.dll.rsp:14`, `:44-49`; `.lib.rsp:5` · `This pass's verification log` — `Research\build_report_rewrite_2026-09-30.md`. ⚠ **all six are `UNVERIFIED (inherited)` — carried forward unverified from the 2026-09-30 index, and all superseded by the receipts above** |
+| Engine version | `C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\Build.version` — ✅ **engine source IS on this machine** at `C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source` |
+| Canonical build wrappers | `.buildfix\build-msvc.ps1` · `_staging\rebuild_and_launch.ps1` · `_staging\run_suite.ps1` · `fa322e3`'s repeatable Shipping script |
+| DLSS / Reflex runtime | `Saved\Logs\NightWithGrandpa.log:2931`, `:2959`, `:1553` — `UNVERIFIED (inherited)`, **the live log rotates on every launch** |
+| DLSS config | `Config\DefaultEngine.ini:485`, `:495`, `:500`, `:577-578` — `UNVERIFIED (inherited)` |
+| ⛔ **this pass's register** | **the top block's `UNVERIFIED` table**, items A-L |
 | Archived 4 201-line text | `git show 82b6a00:BUILD_REPORT.md` |
-| Retraction register | `docs/topic/known-false-claims.md` |
+| Retraction register | `docs/topic\known-false-claims.md` — ⚠ **§51's closing sentence and §53's `:694` both carry stale pointers; see the top block** |

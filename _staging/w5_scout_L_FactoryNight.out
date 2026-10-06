@@ -1,0 +1,25 @@
+
+==============================================================================
+== SCOUT L_FactoryNight : 8 candidate poses
+==============================================================================
+  launch -ExecCmds=-ExecCmds="py E:\GNight\_staging\build\w5_load_level.py"
+  MCP serving
+  loader says LOADED L_FactoryNight : True 
+  assert ch1  get_current_level contains 'L_FactoryNight' : True
+               raw: {"returnValue":"/Game/GrandpaNight/Maps/L_FactoryNight"}
+  assert ch2  engine log RESOLVED the level asset        : True
+               mentions: 13, of which refusals: 0
+               last good line: [2026.10.04-23.49.06:580][  0]LogPython: [W5LOAD] LOADED L_FactoryNight (settled)
+  assert ch3  L_FactoryNight.umap exists on disk (445803 B)        : True
+  ==> all three agree: measuring L_FactoryNight
+  CS_02_Factory_f000                   926829 B   aims at subject (-5600,5600,103), 29.76 m away. 29.8 m out, the room and the figure in it
+  CS_02_Factory_f120                   897592 B   aims at subject (-5412,5207,103), 23.27 m away. 24.6 m, easing in while he crosses
+  CS_02_Factory_f210                   893775 B   aims at subject (-5310,4995,103), 16.98 m away. 18.6 m -- by now he is over 100 px tall and his stop reads
+  CS_02_Factory_f299                   847885 B   aims at subject (-5319,4656,103), 15.65 m away. hold
+  CS_02_Factory_f102_interp            913022 B   interpolated transform at frame 102, 24.13 m from the subject
+  CS_02_Factory_f201_interp            895461 B   interpolated transform at frame 201, 17.60 m from the subject
+  BASELINE_CS_02_Factory_f000         1053254 B   the key that shipped
+  BASELINE_CS_02_Factory_f210         1397181 B   the key that shipped
+
+scout images under E:\GNight\Research\evidence\cutscene_camcut_pie\scout_<Level>\
+

@@ -1,0 +1,28 @@
+{
+ "started_utc": "2026-10-03T20:50:13Z",
+ "warnings": [],
+ "failures": [],
+ "transcript": [
+  "requested breath frequency = 0.300000 rad/s",
+  "Multiply const_b census: [1.0, 1.0, 0.41999998688697815, 1.3819999694824219, 0.029999999329447746, 45.869998931884766]",
+  "structural matches (DIRECT Time child, 1.0 <= const_b < 10): 1",
+  "const_b 1.382000 -> 0.300000   save=True",
+  "period = 2*pi/0.3000 = 20.9440 s   (0.0477 Hz)"
+ ],
+ "target": 0.3,
+ "census": [
+  1.0,
+  1.0,
+  0.41999998688697815,
+  1.3819999694824219,
+  0.029999999329447746,
+  45.869998931884766
+ ],
+ "result": {
+  "before": 1.3819999694824219,
+  "after": 0.30000001192092896,
+  "saved": true,
+  "period_s": 20.943950191694146
+ },
+ "done": true
+}

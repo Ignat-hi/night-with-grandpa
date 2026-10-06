@@ -1,0 +1,438 @@
+{
+  "mode": "REAL",
+  "level": "L_ParkNight",
+  "started_utc": "2026-10-03T11:10:59Z",
+  "elapsed_s": 19.27,
+  "camera": {},
+  "locate": {
+    "frame": [
+      1526,
+      862
+    ],
+    "px_per_cm": 6.024105786646737,
+    "analysis": {
+      "box": [
+        463,
+        131,
+        600
+      ],
+      "p50_255": 5.972,
+      "threshold": 82.126,
+      "component_count": 297,
+      "components": [
+        {
+          "area_px": 984,
+          "peak_255": 174.441,
+          "peak_px": [
+            513,
+            288
+          ],
+          "centroid_px": [
+            597.1,
+            319.7
+          ],
+          "bbox_px": [
+            463,
+            281,
+            272,
+            91
+          ]
+        },
+        {
+          "area_px": 414,
+          "peak_255": 172.256,
+          "peak_px": [
+            1056,
+            303
+          ],
+          "centroid_px": [
+            943.6,
+            316.7
+          ],
+          "bbox_px": [
+            825,
+            302,
+            238,
+            30
+          ]
+        },
+        {
+          "area_px": 333,
+          "peak_255": 173.583,
+          "peak_px": [
+            985,
+            253
+          ],
+          "centroid_px": [
+            970.4,
+            255.5
+          ],
+          "bbox_px": [
+            877,
+            239,
+            186,
+            34
+          ]
+        },
+        {
+          "area_px": 263,
+          "peak_255": 173.469,
+          "peak_px": [
+            519,
+            461
+          ],
+          "centroid_px": [
+            542.5,
+            460.1
+          ],
+          "bbox_px": [
+            463,
+            457,
+            159,
+            7
+          ]
+        },
+        {
+          "area_px": 174,
+          "peak_255": 159.475,
+          "peak_px": [
+            921,
+            466
+          ],
+          "centroid_px": [
+            962.9,
+            467.6
+          ],
+          "bbox_px": [
+            906,
+            465,
+            114,
+            6
+          ]
+        },
+        {
+          "area_px": 169,
+          "peak_255": 172.398,
+          "peak_px": [
+            828,
+            281
+          ],
+          "centroid_px": [
+            829.6,
+            280.8
+          ],
+          "bbox_px": [
+            782,
+            272,
+            95,
+            19
+          ]
+        },
+        {
+          "area_px": 135,
+          "peak_255": 245.228,
+          "peak_px": [
+            963,
+            676
+          ],
+          "centroid_px": [
+            963.8,
+            676.0
+          ],
+          "bbox_px": [
+            957,
+            670,
+            15,
+            14
+          ]
+        },
+        {
+          "area_px": 84,
+          "peak_255": 145.105,
+          "peak_px": [
+            1023,
+            470
+          ],
+          "centroid_px": [
+            1041.2,
+            470.8
+          ],
+          "bbox_px": [
+            1020,
+            470,
+            43,
+            3
+          ]
+        },
+        {
+          "area_px": 82,
+          "peak_255": 226.886,
+          "peak_px": [
+            726,
+            509
+          ],
+          "centroid_px": [
+            729.6,
+            509.6
+          ],
+          "bbox_px": [
+            721,
+            506,
+            20,
+            7
+          ]
+        },
+        {
+          "area_px": 62,
+          "peak_255": 136.247,
+          "peak_px": [
+            813,
+            679
+          ],
+          "centroid_px": [
+            809.2,
+            679.4
+          ],
+          "bbox_px": [
+            788,
+            679,
+            39,
+            2
+          ]
+        }
+      ]
+    },
+    "qualifying": [
+      {
+        "area_px": 333,
+        "peak_255": 173.583,
+        "peak_px": [
+          985,
+          253
+        ],
+        "centroid_px": [
+          970.4,
+          255.5
+        ],
+        "bbox_px": [
+          877,
+          239,
+          186,
+          34
+        ]
+      },
+      {
+        "area_px": 263,
+        "peak_255": 173.469,
+        "peak_px": [
+          519,
+          461
+        ],
+        "centroid_px": [
+          542.5,
+          460.1
+        ],
+        "bbox_px": [
+          463,
+          457,
+          159,
+          7
+        ]
+      },
+      {
+        "area_px": 174,
+        "peak_255": 159.475,
+        "peak_px": [
+          921,
+          466
+        ],
+        "centroid_px": [
+          962.9,
+          467.6
+        ],
+        "bbox_px": [
+          906,
+          465,
+          114,
+          6
+        ]
+      },
+      {
+        "area_px": 169,
+        "peak_255": 172.398,
+        "peak_px": [
+          828,
+          281
+        ],
+        "centroid_px": [
+          829.6,
+          280.8
+        ],
+        "bbox_px": [
+          782,
+          272,
+          95,
+          19
+        ]
+      },
+      {
+        "area_px": 135,
+        "peak_255": 245.228,
+        "peak_px": [
+          963,
+          676
+        ],
+        "centroid_px": [
+          963.8,
+          676.0
+        ],
+        "bbox_px": [
+          957,
+          670,
+          15,
+          14
+        ]
+      },
+      {
+        "area_px": 84,
+        "peak_255": 145.105,
+        "peak_px": [
+          1023,
+          470
+        ],
+        "centroid_px": [
+          1041.2,
+          470.8
+        ],
+        "bbox_px": [
+          1020,
+          470,
+          43,
+          3
+        ]
+      },
+      {
+        "area_px": 82,
+        "peak_255": 226.886,
+        "peak_px": [
+          726,
+          509
+        ],
+        "centroid_px": [
+          729.6,
+          509.6
+        ],
+        "bbox_px": [
+          721,
+          506,
+          20,
+          7
+        ]
+      },
+      {
+        "area_px": 62,
+        "peak_255": 136.247,
+        "peak_px": [
+          813,
+          679
+        ],
+        "centroid_px": [
+          809.2,
+          679.4
+        ],
+        "bbox_px": [
+          788,
+          679,
+          39,
+          2
+        ]
+      }
+    ]
+  },
+  "rects": {
+    "EYE_SCR_L": [
+      512,
+      430,
+      60
+    ],
+    "EYE_SCR_R": [
+      940,
+      226,
+      60
+    ],
+    "BOTH": [
+      563,
+      323,
+      400,
+      50
+    ],
+    "GATE_RECT": [
+      739,
+      426,
+      60,
+      60
+    ]
+  },
+  "series": {},
+  "criteria": {},
+  "sampling": {},
+  "numpy": {
+    "available": true
+  },
+  "warnings": [],
+  "failures": [
+    "UNCAUGHT IndexError: tuple index out of range"
+  ],
+  "transcript": [
+    "  NOTE  unreal.EditorPythonScripting.set_keep_python_script_alive(True) -- the editor will NOT auto-quit after this script (EditorPythonExecuter.cpp:71-78)",
+    "  NOTE  post-tick callback registered; the run is now driven by the editor frame loop",
+    "",
+    "==============================================================================",
+    "H1  EYE RECT SERIES -- re-point the gate's rect at the eyes g2 measured",
+    "==============================================================================",
+    "  engine: 5.8.3-58210709+++UE5+Release-5.8   numpy in editor python: True",
+    "  MCP session 96ca49d340d9... (attempt 1)",
+    "  NOTE  level loaded: /Game/GrandpaNight/Maps/L_ParkNight",
+    "  subject BP_Threat_C_0 (BP_Threat_C) at (-2500.0, 1500.0, 116.0) yaw 45.0  head bone z=178.0",
+    "  added light intensity readback: 0.0 cd (this pass is a DARK pass)",
+    "",
+    "  camera az=270 r=70cm aim z=194 -> (-2446.3, 1446.3, 194.0)",
+    "",
+    "  frame 1526x862  6.0241 px/cm  frame p50=5.97",
+    "  qualifying compact blobs (peak>=60, 30<=area<=400): 8",
+    "    peak  173.58 @ [985, 253]   centroid [970.4, 255.5] area  333 bbox [877, 239, 186, 34]",
+    "    peak  173.47 @ [519, 461]   centroid [542.5, 460.1] area  263 bbox [463, 457, 159, 7]",
+    "    peak  159.47 @ [921, 466]   centroid [962.9, 467.6] area  174 bbox [906, 465, 114, 6]",
+    "    peak  172.40 @ [828, 281]   centroid [829.6, 280.8] area  169 bbox [782, 272, 95, 19]",
+    "    peak  245.23 @ [963, 676]   centroid [963.8, 676.0] area  135 bbox [957, 670, 15, 14]",
+    "    peak  145.10 @ [1023, 470]  centroid [1041.2, 470.8] area   84 bbox [1020, 470, 43, 3]",
+    "  screen-left  eye centroid (542.5, 460.1)",
+    "  screen-right eye centroid (970.4, 255.5)",
+    "  horizontal separation 427.9 px = 71.03 cm",
+    "",
+    "  FAIL  UNCAUGHT IndexError: tuple index out of range",
+    "        Traceback (most recent call last):",
+    "          File \"E:/GNight/_staging/build/eyes_rect_series_h1.py\", line 651, in _wrapped",
+    "            code = yield from _ret",
+    "                   ^^^^^^^^^^^^^^^",
+    "          File \"E:/GNight/_staging/build/eyes_rect_series_h1.py\", line 463, in run",
+    "            say(\"  %-9s x=%4d y=%4d  %dx%d\" % (k, r[0], r[1], r[2], r[3]))",
+    "                                                                    ~^^^",
+    "        IndexError: tuple index out of range"
+  ],
+  "_t0": 1791025859.0011082,
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "spawned_proxy": false,
+  "traceback": "Traceback (most recent call last):\n  File \"E:/GNight/_staging/build/eyes_rect_series_h1.py\", line 651, in _wrapped\n    code = yield from _ret\n           ^^^^^^^^^^^^^^^\n  File \"E:/GNight/_staging/build/eyes_rect_series_h1.py\", line 463, in run\n    say(\"  %-9s x=%4d y=%4d  %dx%d\" % (k, r[0], r[1], r[2], r[3]))\n                                                            ~^^^\nIndexError: tuple index out of range\n",
+  "mcp_contracts_applied": [
+    "CaptureViewport: all SIX annotations keys sent every call (gridSpacing, gridExtent, gridHeight, maxLabelDistance, classFilter, maxLabels). A partial object fails the schema and returns a different frame than the one asked for.",
+    "annotations.classFilter is a UCLASS refPath (/Script/Engine.StaticMeshActor), never an actor path -- an actor refPath raises \"is not valid Class for property 'ClassFilter'\".",
+    "Payload read at returnValue.image.data. returnValue.image is a DICT, so len() on it is 2 and looks exactly like an empty capture.",
+    "returnValue accepted as an object OR as a JSON string; the transport decides which and the script says which it got instead of assuming.",
+    "text/event-stream unwrapped: the JSON is on a 'data:' line.",
+    "Proxies disabled for the loopback endpoint (empty ProxyHandler), matching -NoProxy in the PowerShell wrapper.",
+    "set_actor_transform is NEVER called -- it treats omitted fields as identity and once zeroed 27 actors. SetCameraTransform is used instead, and GetCameraTransform reads it back.",
+    "base64 never leaves this process: decoded to bytes, measured, written as .png, and dropped.",
+    "One worker thread per run, reused and JOINED in _shutdown before the tick callback is unregistered; no exit path abandons an in-flight request. A thread per call, never joined, faulted inside pymalloc and took the editor down on 29.09 -- see Research/editor_crash_forensics_2026-09-29.md."
+  ]
+}

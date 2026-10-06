@@ -71,11 +71,21 @@
     "notes": "MaxDistance 0 == hard pin; grows to 60.0 cm at the hem"
    },
    {
+    "stage": "rendermesh",
+    "verdict": "passed=True",
+    "numbers": {
+     "render_verts": 4586.0,
+     "render_faces": 9000.0,
+     "render_patterns": 1.0
+    },
+    "notes": "group=1 verts=4586 faces=9000 (from sim2D=4586 simFaces=9000) zero_tangents=0 root_bound_before_7_5=4586 (expected: all of them -- ClothGeometryTools.cpp:852-853) uv=[0.0000,0.0000]..[1.0000,1.0000] material=/Engine/EditorMaterials/Cloth/CameraLitDoubleSided.CameraLitDoubleSided"
+   },
+   {
     "stage": "skinning",
     "verdict": "passed=True",
     "numbers": {
      "sim_verts": 4586.0,
-     "render_verts": 0.0,
+     "render_verts": 4586.0,
      "max_influences": 8.0,
      "engine_hard_max_influences": 12.0
     },
@@ -90,7 +100,7 @@
      "sim_degenerate_root": 0.0,
      "sim_empty": 0.0
     },
-    "notes": "sim_verts=4586 sim_empty=0 sim_degenerate_root=0 sim_out_of_skeleton=0 sim_bad_weight_sum=0 sim_over_8_influences=0 sim_skinned_to_nonzero=4586 render_verts=0 render_empty=0 render_degenerate_root=0 bones=[clavicle_L,clavicle_R,pelvis,shin_L,shin_R,spine_01,spine_02,spine_03,thigh_L,thigh_R,upperarm_L,upperarm_R]"
+    "notes": "sim_verts=4586 sim_empty=0 sim_degenerate_root=0 sim_out_of_skeleton=0 sim_bad_weight_sum=0 sim_over_8_influences=0 sim_skinned_to_nonzero=4586 render_patterns=1 render_verts=4586 render_faces=9000 render_empty=0 render_degenerate_root=0 render_data_valid=1 bones=[clavicle_L,clavicle_R,pelvis,shin_L,shin_R,spine_01,spine_02,spine_03,thigh_L,thigh_R,upperarm_L,upperarm_R]"
    },
    {
     "stage": "build",
@@ -101,7 +111,15 @@
      "build_out_collections": 1.0,
      "owned_in_collections": 1.0,
      "sim_verts": 4586.0,
-     "weight_maps": 3.0
+     "weight_maps": 3.0,
+     "render_verts": 4586.0,
+     "render_faces": 9000.0,
+     "render_patterns": 1.0,
+     "render_data_valid": 1.0,
+     "materials": 1.0,
+     "material_bound": 1.0,
+     "render_total_faces": 9000.0,
+     "render_sections": 1.0
     },
     "notes": ""
    },
@@ -110,7 +128,7 @@
     "verdict": "passed=True",
     "numbers": {
      "saved": 1.0,
-     "file_bytes": 691408.0
+     "file_bytes": 1241042.0
     },
     "notes": "E:/GNight/Content/GN_Character/CA_GN_Cloak.uasset"
    },
@@ -119,7 +137,7 @@
     "verdict": "passed=True",
     "numbers": {
      "sim_verts": 4586.0,
-     "render_verts": 0.0,
+     "render_verts": 4586.0,
      "weight_maps": 3.0,
      "tethers": 4586.0,
      "sim_data_valid": 1.0,
@@ -168,7 +186,7 @@
      "tethers": 4586.0,
      "weight_maps": 3.0,
      "sim_data_valid": 1.0,
-     "render_data_valid": 0.0
+     "render_data_valid": 1.0
     },
     "notes": "PinWeights,MaxDistance,TearMask"
    }

@@ -1,0 +1,238 @@
+{
+ "purpose": "displayed eye luma vs EyeEmissive; separates tonemapper saturation from a wrong material slot, and locates the shoulder",
+ "started_utc": "2026-10-03T20:07:46Z",
+ "level": "L_ParkNight",
+ "ladder_requested": [
+  8.0,
+  6.0,
+  5.0,
+  4.0,
+  3.0,
+  2.25,
+  1.5,
+  1.0,
+  0.75,
+  0.5
+ ],
+ "rungs": [],
+ "warnings": [],
+ "failures": [
+  "no eye core found in the aimed head box; the ladder has no subject"
+ ],
+ "map_assert": {
+  "requested": "/Game/GrandpaNight/Maps/L_ParkNight",
+  "names": {
+   "unreal_editor_subsystem": "L_ParkNight"
+  },
+  "assert_ok": true
+ },
+ "keep_python_script_alive": "EditorPythonScripting",
+ "pie": {
+  "entry_point": "editor_play_simulate",
+  "started": true
+ },
+ "threat": {
+  "actor": "BP_Threat_C_0",
+  "class": "BP_Threat_C",
+  "mesh_path": "/Game/GN_Character/GN_Grandpa.GN_Grandpa",
+  "world": "L_ParkNight",
+  "component": "CharacterMesh0",
+  "actor_loc": [
+   -2500.0,
+   1500.0,
+   116.0
+  ],
+  "actor_yaw": 45.0,
+  "rel_yaw": -90.0,
+  "mesh_slots": [
+   {
+    "index": 0,
+    "slot": "GN_Face",
+    "material": "/Game/GN_Character/GN_Face.GN_Face"
+   },
+   {
+    "index": 1,
+    "slot": "GN_Metal",
+    "material": "/Game/GN_Character/GN_Metal.GN_Metal"
+   },
+   {
+    "index": 2,
+    "slot": "GN_Cloth",
+    "material": "/Game/GN_Character/GN_Cloth.GN_Cloth"
+   }
+  ],
+  "component_override_materials": [],
+  "head_world": [
+   -2495.76,
+   1504.24,
+   178.0
+  ],
+  "jaw_world": [
+   -2495.62,
+   1504.38,
+   193.5
+  ]
+ },
+ "face_azimuth": {
+  "measured_rel_yaw": -90.0,
+  "derived_face_az_actor_deg": 0.0,
+  "delta_deg": 0.0
+ },
+ "camera": {
+  "head_world": [
+   -2495.76,
+   1504.24,
+   178.0
+  ],
+  "camera_world": [
+   -2389.69,
+   1610.31,
+   194.0
+  ],
+  "aim_world": [
+   -2495.76,
+   1504.24,
+   194.0
+  ],
+  "readback_delta_cm": 0.0
+ },
+ "cvars_before": {
+  "r.AntiAliasingMethod": "4",
+  "r.TemporalAA.Upsampling": "1",
+  "r.TemporalAA.Upscaler": "1",
+  "r.TSR.History.ScreenPercentage": "200",
+  "r.NGX.DLSS.Enable": "1",
+  "r.NGX.DLSS.Preset": "12",
+  "r.ScreenPercentage.Default": "100",
+  "r.DefaultFeature.AutoExposure": "1",
+  "r.DefaultFeature.AutoExposure.Method": "0",
+  "r.DefaultFeature.AntiAliasing": "",
+  "r.MSAACount": "2",
+  "r.CustomDepthTemporalAAJitter": "1"
+ },
+ "cvars_neutral": [
+  {
+   "cvar": "r.AntiAliasingMethod",
+   "before": "4",
+   "want": "1",
+   "after": "1",
+   "applied": true,
+   "ok": true,
+   "why": "AAM_FXAA=1: the first history-free method (SceneUtils.h:47, :56-60)",
+   "ini_hint": "Config\\DefaultEngine.ini:270 AND :391 -- both lines, they are written twice",
+   "error": null
+  },
+  {
+   "cvar": "r.TemporalAA.Upsampling",
+   "before": "1",
+   "want": "0",
+   "after": "0",
+   "applied": true,
+   "ok": true,
+   "why": "stop the temporal upsampler from claiming the frame",
+   "ini_hint": "Config\\DefaultEngine.ini:269",
+   "error": null
+  },
+  {
+   "cvar": "r.NGX.DLSS.Enable",
+   "before": "1",
+   "want": "0",
+   "after": "0",
+   "applied": true,
+   "ok": true,
+   "why": "DLSS-SR is a neural temporal reconstruction; off for the gate",
+   "ini_hint": "Config\\DefaultEngine.ini:485",
+   "error": null
+  },
+  {
+   "cvar": "r.TSR.History.ScreenPercentage",
+   "before": "200",
+   "want": "100",
+   "after": "100",
+   "applied": true,
+   "ok": true,
+   "why": "TSR history at 1:1 instead of the 2x the top quality tier asks for",
+   "ini_hint": "Config\\DefaultScalability.ini:662 (tier [AntiAliasingQuality@3])",
+   "error": null
+  },
+  {
+   "cvar": "r.ScreenPercentage.Default",
+   "before": "100",
+   "want": "100",
+   "after": "100",
+   "applied": true,
+   "ok": true,
+   "why": "no render-scale resample in front of the material",
+   "ini_hint": "Config\\DefaultEngine.ini:274",
+   "error": null
+  }
+ ],
+ "face_material": {
+  "path": "/Game/GN_Character/GN_Face.GN_Face",
+  "found_by": "mesh_slot[0] GN_Face",
+  "object": "<Object '/Game/GN_Character/GN_Face.GN_Face' (0x00000001B6967E00) Class 'Material'>"
+ },
+ "param_probe": {
+  "set_8": false,
+  "readback_8": null,
+  "error": "AttributeError: type object 'MaterialEditingLibrary' has no attribute 'set_material_scalar_parameter_value'"
+ },
+ "settle_hist": [
+  1.9059,
+  1.8758,
+  1.881,
+  1.8239
+ ],
+ "eye_core": {
+  "box": [
+   663,
+   331,
+   200,
+   200
+  ],
+  "box_max_255": 255.0,
+  "box_p99_255": 31.0,
+  "box_p50_255": 1.114,
+  "cluster_error": "TypeError: cannot convert dictionary update sequence element #0 to a sequence"
+ },
+ "elapsed_s": 12.21,
+ "transcript": [
+  "",
+  "== A  MAP ==",
+  "  map: {\"unreal_editor_subsystem\": \"L_ParkNight\"}",
+  "== B  KEEP ALIVE ==",
+  "== C  MCP ==",
+  "  MCP session 7aff8e674690... (attempt 1, 0.33s)",
+  "== D  PIE ==",
+  "  PIE started via editor_play_simulate",
+  "== E  THREAT AND FACE AZIMUTH ==",
+  "  mesh slot[0] GN_Face                    -> /Game/GN_Character/GN_Face.GN_Face",
+  "  mesh slot[1] GN_Metal                   -> /Game/GN_Character/GN_Metal.GN_Metal",
+  "  mesh slot[2] GN_Cloth                   -> /Game/GN_Character/GN_Cloth.GN_Cloth",
+  "  rel_yaw -90.000 -> derived face az +0.000  delta 0.000",
+  "  camera 150.0 cm off the nose; readback delta 0.0",
+  "== F  NEUTRALISE TEMPORAL AA ==",
+  "  r.AntiAliasingMethod               was 4            now 1           ",
+  "  r.TemporalAA.Upsampling            was 1            now 0           ",
+  "  r.NGX.DLSS.Enable                  was 1            now 0           ",
+  "  r.TSR.History.ScreenPercentage     was 200          now 100         ",
+  "  r.ScreenPercentage.Default         was 100          now 100         ",
+  "== G  THE MATERIAL ON THE FACE ==",
+  "  /Game/GN_Character/GN_Face.GN_Face  (by mesh_slot[0] GN_Face)",
+  "  set EyeEmissive=8.0 -> ok=False readback=None err=AttributeError: type object 'MaterialEditingLibrary' has no attribute 'set_material_scalar_parameter_value'",
+  "== H  SETTLE (auto-exposure must converge before any ladder number is read) ==",
+  "  settle  0  head mean 1.9059/255  (0.67s)",
+  "  settle  1  head mean 1.8758/255  (0.67s)",
+  "  settle  2  head mean 1.8810/255  (0.67s)",
+  "  settle  3  head mean 1.8239/255  (0.67s)",
+  "  -> converged after 4 captures",
+  "== I  LOCATE THE EYE CORE ==",
+  "  box_max_255    255.0",
+  "  box_p99_255    31.0",
+  "  box_p50_255    1.114",
+  "FAILURE: no eye core found in the aimed head box; the ladder has no subject",
+  "  PIE ended via editor_request_end_play"
+ ],
+ "done": true,
+ "stage": "final"
+}

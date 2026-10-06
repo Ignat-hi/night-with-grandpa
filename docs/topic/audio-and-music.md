@@ -50,7 +50,7 @@ forever, and a zero here looks exactly like a hard architectural fact.**
 
 | Impossible | Evidence | What it means for us |
 |---|---|---|
-| **7.1.4 (12 channels)** | `Engine/Source/Runtime/Engine/Public/Audio/AudioSpeakers.h:5-16` — `SPEAKER_Count = 8`, and the enum contains **no height speaker at all** | The 7.1.4 goal is unreachable **in principle**. Not "hard", not "needs a plugin" — the enum has eight members. **RETRACTED as a goal.** |
+| **7.1.4 (12 channels)** | `EAudioSpeakers` has **8** members and **no height speaker at all** — which is exactly 7.1, i.e. **UE 5.8 supports 7.1 *output*.** The cap is a statement about what the enum can *address*, not a refusal. ⛔ **CORRECTED 2026-10-05: "the engine refuses it / the enum caps `SPEAKER_Count`" was the WRONG CAUSE.** | The 7.1.4 goal is unreachable **on this machine**, because the output path is 2 channels and the platform mixer downmixes (§1.0) — **not in principle, and not for want of a plugin.** **RETRACTED as a goal.** |
 | **24-bit multichannel** | `SoundWave.cpp:1812-1817` — `if (Bits != 16) return false;` | 24 bits are rejected. Mix in 24, **export in 16**. |
 | **Choosing a 2.0 / 5.1 / 7.1 output layout** | `Runtime/Windows/AudioMixerXAudio2/Private/AudioMixerPlatformXAudio2.cpp:621` — `OutInfo.NumChannels = FMath::Clamp((int32)WaveFormatEx->nChannels, 2, 8)`, the channel count is read **from the OS device**; the comment at `:624-625` says XAudio2 does the conversion | **No cvar, no ini key, no property exists on this path.** A menu row reading "output layout: 2.0 / 5.1 / 7.1" would be a lie in a project that already shipped four dead cvars. The honest row is **"Open Windows sound settings."** |
 
@@ -59,22 +59,58 @@ The multichannel test is an exact equality
 (`check(ChannelOffsets.Num() == SPEAKER_Count)`, `SoundWave.cpp:1822-1823`), so 6-channel and
 2-channel files do not import as multichannel `USoundWave` **at all**.
 
-### 1.0 ⛔ 7.1.4 is not "unconfigured" — it is IMPOSSIBLE, and the endpoint proves it first
+### 1.0 ⛔ 7.1.4 is not "unconfigured" — it is IMPOSSIBLE, and the endpoint is the reason
 
-The enum cap (§1's first row) is the second reason. **The first reason is measured, and it is on
-this machine:** the Windows render endpoint is **2 channels**.
+⛔ **The reason was wrong until 2026-10-05, and the fix matters because a wrong reason invites a
+wrong fix.** It is **not** that the engine refuses 7.1: **`EAudioSpeakers` has 8 members with no
+height speaker, which is exactly 7.1, so UE 5.8 supports 7.1 *output*.** 7.1.4 is 12 channels,
+and 12 channels are unreachable **because the platform mixer downmixes to an endpoint that only
+carries 2** — a property of this machine's audio device, not of the engine.
+
+**The reason is measured, and it is on this machine:** the Windows render endpoint is
+**2 channels**.
 `_staging\build\art_pass_park_capture.log:2446` —
 `FAudioMixerWasapiRenderStream::InitializeHardware audio mixer requested num channels: 2, Wasapi
 render stream hardware supports num channels: 2`, and `:2448` `FAudioMixerWasapi initialized:
 SampleRate=48000 NumChannels=2 NumDirectOutChannels=0 bIsAggregateDevice=0`.
 
-**Therefore the honest deliverable is binaural / HRTF STEREO.** Not "7.1.4 later" — the output
-path this machine has cannot carry 12 channels, and `AudioSpeakers.h:5-16` caps `SPEAKER_Count`
-at 8 with no height speaker at all.
+**Therefore the honest deliverable is binaural / HRTF STEREO** — and §1.3 gives a **stronger**
+reason for that than "7.1.4 is impossible": **Steam Audio's binaural path REQUIRES a 2-channel
+output, and multichannel sources in UE are 2D-only.** HRTF stereo is therefore the only mode in
+which a sound is **both placed in space and spatialized**; a 7.1 source would be placed but not
+spatialized. Not "7.1.4 later" — the output path this machine has cannot carry 12 channels.
 
 ⛔ **The 44 real 12-channel WAVs are therefore ARCHIVE-ONLY.** They are the source masters and
 they must be kept, but they cannot reach this machine's output and must never be described as a
 7.1.4 deliverable. Shipping them as the mix is a false claim in the audio, not a config gap.
+
+### 1.0b Which mastered tree ships, and why `Mastered_714` must not be used
+
+**`Audio\Mastered_dcfix` is the shipped tree. `Audio\Mastered_714` is rejected** — measured, not
+preferred:
+
+1. **Stereo, and this is the decisive one.** `Mastered_714` is **155/155 files MONO**. The music
+   sources are natively stereo, so 714 **mono-folds all 12 music cues** — an irreversible
+   regression of 596 s of source music. `Mastered_dcfix` keeps all 12 stereo.
+2. **Level.** Mean true peak **−11.12 dBTP (dcfix) vs −19.38 (714)**; dcfix max is **−4.04 dBTP**,
+   sitting *on* the −4 ceiling exactly as a master should. UE applies no per-asset normalisation,
+   so 714 would ship a uniformly quiet game.
+3. dcfix is globally clean (**124/124**); 714 has 2 DC failures outside the 61.
+
+Receipt: `_staging\W6_RECEIPT.md:17-35` (tree choice) and `:74-80` (loudness).
+
+### 1.0c Loudness of the shipped tree — and where "44 over ceiling" came from
+
+The 61 game assets were re-imported from `Mastered_dcfix` on 10-05. Before the re-import the
+sources measured **53/61 PASS, 7 OVER_CEILING and 0 clipped** (worst `MUS_Ambient_Factory` at
+**−0.08 dBTP**), plus 1 `NO_DC` (`STG_Death`). After: **61/61 PASS**, worst true peak
+**−4.04 dBTP**. Receipt `_staging\W6_RECEIPT.md:74-80`.
+
+⛔ **"44 of 61 breach −4 dBTP and 5 clip" is RETRACTED.** The **44 is the voice-line file count**
+— a different asset class (`Audio\Mastered_714\Voice\`, archive-only 12-channel masters, not in
+`Content\Audio\`) — and there was **no clipping anywhere**. Note the internal incoherence of the
+old claim: −4 dBTP true peak is *under* the ceiling, so "breach −4 dBTP" could not describe a file
+that is also described as clipping. Receipt for the retraction is the same `W6_RECEIPT.md:78-80`.
 
 ### 1.1 `AudioMaxChannels=32` — one half of a **minimum**, and the other half was 8
 
@@ -146,8 +182,10 @@ uniformly absent**. Do not attribute silence-through-walls to Resonance Audio mi
 
 ### 1.3 "Ray-traced audio" does not exist
 
-NVIDIA's own `developer.nvidia.com/rtx-kit` page lists **14** RTX technologies and **no audio
-one**; the UE 5.8 release notes have **0** matches for `RTX Audio`, `spatializ`, `binaural`,
+⛔ **CORRECTED 2026-10-05: "NVIDIA RTX Audio" is not an unverified candidate — the product does
+not exist.** `developer.nvidia.com/rtx-audio` returns **404**. The page that does exist,
+`developer.nvidia.com/rtx-kit`, lists **14** RTX technologies and **no audio one**; the UE 5.8
+release notes have **0** matches for `RTX Audio`, `spatializ`, `binaural`,
 `HRTF`. The only NVIDIA audio SDK is Maxine AFX, and it is declared *"for **broadcast** use
 cases"* with explicit "use outside these scenarios is officially unsupported."
 
@@ -158,6 +196,13 @@ cases"* with explicit "use outside these scenarios is officially unsupported."
 ⚠ **Epic's bundled copy must not be shipped** — it labels itself *"Steam Audio (Deprecated)"*
 and `LibPhonon.tps` says *"Custom agreement between Valve/Epic"*. If taken, use the zip from
 Valve.
+
+✅ **And this is not merely "the nearest available thing" — it is a hard technical requirement,
+and it is the STRONGER argument for stereo in §1.0:** **Steam Audio's binaural output REQUIRES a
+2-channel output device**, and **multichannel sources in UE are 2D-only** (they are never passed
+through a spatialiser). So HRTF stereo is the **only** mode in which a sound is simultaneously
+**placed** in the world and **spatialized**. Prefer it to a 7.1 layout not because 7.1.4 is
+impossible, but because 7.1 would place the sound and drop the spatialisation.
 
 ## 2. What is on disk
 
@@ -290,6 +335,15 @@ and the `MUS_Chase_1` → `MUS_Chase_2` pair.
   normalises its own output to full scale. The level is the model's, not a truncation
   introduced here. **But it means zero headroom**, so any gain ride on these will clip; they
   want a limiter or a trim.
+  ✅ **Re-verified 2026-10-05 against the project's own `verify_content.py`, and this is where
+  the "5 clip" figure came from and where it is wrong:** the sources measure **7 OVER_CEILING and
+  0 clipped**, worst `MUS_Ambient_Factory` at **−0.08 dBTP** — i.e. at full scale, consistent with
+  "five at 0.00 dBFS" plus two more above the ceiling. ⛔ **0 clipped is the load-bearing half:
+  there is no clipping anywhere.** Receipt `_staging\W6_RECEIPT.md:74-80`; see §1.0c.
+  🚨 **And the project's "do not compress" constraint was satisfied for free:** the FabFilter
+  Pro-L 2 preset *"Gentle and Musical"* in `Audio/REAPER/*.rpp` **contains no compressor** — it is
+  a limiter preset. ⛔ FabFilter permits 16x/32x oversampling **for offline rendering only**, which
+  is exactly what this pipeline is.
 - **RMS spread is 11 dB** (−16.36 to −28.17). Deliberate gain staging, left alone deliberately —
   that is an audio-pass decision, not a generation one.
 
@@ -423,9 +477,11 @@ temperature/speed/reference sweeps until they passed. **Result: 44/44 final file
 6. **Both SFX 12-channel masters are 10/12 digitally empty.** 30/30 projects rendered, and the
    7.1 deliverable is a narrower mix in a 12-channel wrapper. Re-fold or stop shipping 7.1.
    ⛔ **And "stop shipping 7.1" is no longer a preference — §1.0 makes it arithmetic.** The render
-   endpoint is 2 channels and `AudioSpeakers.h:5-16` caps `SPEAKER_Count` at 8, so **the
-   12-channel WAVs are ARCHIVE-ONLY masters and binaural/HRTF stereo is the deliverable.** Do not
-   re-open this as a mix question.
+   endpoint is 2 channels and the platform mixer downmixes, so **the
+   12-channel WAVs are ARCHIVE-ONLY masters and binaural/HRTF stereo is the deliverable** — and §1.3
+   makes stereo the *only* mode that places **and** spatializes a sound. Do not
+   re-open this as a mix question. ⛔ And do not re-open it as a "the engine forbids 7.1" question
+   either: UE 5.8 supports 7.1 output; it is the 2-channel endpoint that decides this.
 7. **The rain beds are a stopgap, not a master.** 10–12 s beds repeat **30–50× per 6-minute
    night** (`MANIFEST.md:207`, the SFX lane's own words). Synthesis removes the licence blocker,
    not the sound-design task. LUFS is unmeasured.

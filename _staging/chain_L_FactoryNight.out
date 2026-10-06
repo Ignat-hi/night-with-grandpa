@@ -1,0 +1,144 @@
+=== L_FactoryNight / CS_02_Factory ===
+  window 44s (cut 10s + 34s cue-latency allowance)   night 430s
+  log : E:\GNight\_staging\camcut_L_FactoryNight_031925.log
+  MCP serving
+  get_current_level : {"returnValue":"/Game/GrandpaNight/Maps/L_FactoryNight"}
+  config rewritten with editor_world_confirmed=L_FactoryNight
+  PIE started (PlayMode_InViewPort)
+
+=== log lines: 5786 ===
+  Cmd: ENTRIES : 2
+    Cmd: gn.night.autoplay
+    Cmd: py E:\GNight\_staging\build\cutscene_camcut_pie.py
+
+=== MAP (three independent ways + the engine's own UEDPIE line) ===
+  MAP_ASSERT : 5
+    [2026.10.04-22.19.47:199][  0]LogPython: [GNCAM] map_assert.editor_world_at_script_start = 'L_ParkNight'
+    [2026.10.04-22.20.01:632][ 51]LogPython: [GNCAM] map_assert.editor_world_at_script_start = 'L_ParkNight'
+    [2026.10.04-22.20.01:633][ 51]LogPython: [GNCAM] map_assert.pie_world                    = 'L_FactoryNight'
+    [2026.10.04-22.20.01:633][ 51]LogPython: [GNCAM] map_assert.world_path_name              = '/Game/GrandpaNight/Maps/UEDPIE_0_L_FactoryNight.L_FactoryNight'
+    [2026.10.04-22.20.01:633][ 51]LogPython: [GNCAM] map_assert (two-way fallback) AGREE = True
+5
+  MAP_CONFIRM : 5
+    [2026.10.04-22.20.01:468][ 51]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_FactoryNight
+    [2026.10.04-22.20.01:486][ 51]LogPlayLevel: PIE: Created PIE world by copying editor world from /Game/GrandpaNight/Maps/L_FactoryNight.L_FactoryNight to /Game/GrandpaNight/Maps/UEDPIE_0_L_FactoryNight.L_FactoryNight (0.018218s)
+    [2026.10.04-22.20.01:558][ 51]LogWorld: Bringing World /Game/GrandpaNight/Maps/UEDPIE_0_L_FactoryNight.L_FactoryNight up for play (max tick rate 3) at 2026.10.05-03.20.01
+    [2026.10.04-22.20.01:633][ 51]LogPython: [GNCAM] map_assert.world_path_name              = '/Game/GrandpaNight/Maps/UEDPIE_0_L_FactoryNight.L_FactoryNight'
+    autoplay world=L_FactoryNight map=UEDPIE_0_L_FactoryNight menu_open=1 paused=1 -> menu_open=0 paused=0 attempt=1
+5
+
+=== PAWN (the dawn gate) ===
+  PAWN_START : 1
+    [2026.10.04-22.20.01:633][ 51]LogPython: [GNCAM] pawn at start = {"player_controller": "GNMenuPlayerController_0", "pawn_source": "PlayerController.get_controlled_pawn", "pawn": "GNCharacter_0", "pawn_class": "GNCharacter", "loc": [5600.0, -5600.0, 200.0]}
+1
+  SPAWN_WARN : NONE
+0
+
+=== CUTSCENE ===
+  CS : 4
+    cutscene endpoint BEGIN level=L_FactoryNight cue=CS_02_Factory mirror=1 auto=1 receiver=GNCutsceneReceiver
+    cutscene endpoint SPAWNED endpoint='GNCutsceneEndpoint_0' level=L_FactoryNight
+    cutscene endpoint PLAN cutscene='None' path='/Game/GrandpaNight/Cutscenes/CS_02_Factory' event_keys=7 engine_bound=0 driver=cxx-mirror mirror=1
+    cutscene endpoint FINISHED cutscene='CS_02_Factory' mirrored_events=7 engine_bound=0
+4
+
+=== THE SAMPLES (one field line each, paired with a PNG) ===
+  sample lines : 68
+    t= 15.31  vt=CineCameraActor  cine=1  threat_d=5937.1    shot=L_FactoryNight_CS_02_Factory_cut_000.png
+    t= 14.90  vt=CineCameraActor  cine=1  threat_d=5937.1    shot=L_FactoryNight_CS_02_Factory_cut_000.png
+    t= 14.49  vt=CineCameraActor  cine=1  threat_d=5937.1    shot=L_FactoryNight_CS_02_Factory_cut_000.png
+    t= 14.12  vt=CineCameraActor  cine=1  threat_d=5937.1    shot=L_FactoryNight_CS_02_Factory_cut_000.png
+    t= 16.02  vt=CineCameraActor  cine=1  threat_d=5893.1    shot=L_FactoryNight_CS_02_Factory_cut_004.png
+    t= 16.56  vt=CineCameraActor  cine=1  threat_d=5866.0    shot=L_FactoryNight_CS_02_Factory_cut_005.png
+    t= 17.07  vt=CineCameraActor  cine=1  threat_d=5855.9    shot=L_FactoryNight_CS_02_Factory_cut_006.png
+    t= 17.61  vt=CineCameraActor  cine=1  threat_d=5859.8    shot=L_FactoryNight_CS_02_Factory_cut_007.png
+    ...
+    t= 42.42  vt=GNCharacter      cine=0  threat_d=-         shot=L_FactoryNight_CS_02_Factory_cut_064.png
+    t= 42.83  vt=GNCharacter      cine=0  threat_d=-         shot=L_FactoryNight_CS_02_Factory_cut_065.png
+    t= 43.26  vt=GNCharacter      cine=0  threat_d=-         shot=L_FactoryNight_CS_02_Factory_cut_066.png
+    t= 43.69  vt=GNCharacter      cine=0  threat_d=-         shot=L_FactoryNight_CS_02_Factory_cut_067.png
+
+  CUT_SUMMARY : 46
+    [2026.10.04-22.26.57:997][921]LogPython: [GNCAM] CUT {"frames_total": 68, "frames_with_cine_view_target": 29, "frames_with_pawn_view_target": 39, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "cine_actor_names_in_world": ["CS_02_Factory_Cam_0"], "first_cine_t": 15.31, "last_cine_t": 27.11, "cine_span_s": 11.8, "cine_cam_transforms": [{"n": 0, "t": 15.31, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.9, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.49, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.12, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 4, "t": 16.02, "loc": [-593.9, 2389.4, 199.8], "rot": [-5.9, -139.7, 0.0], "fov": 37.5, "threat_dist_cm": 5893.1}, {"n": 5, "t": 16.56, "loc": [-576.7, 2359.5, 199.3], "rot": [-5.7, -139.0, 0.0], "fov": 37.5, "threat_dist_cm": 5866.0}, {"n": 6, "t": 17.07, "loc": [-549.6, 2313.6, 198.6], "rot": [-5.4, -137.8, -0.0], "fov": 37.5, "threat_dist_cm": 5855.9}, {"n": 7, "t": 17.61, "loc": [-514.1, 2254.6, 197.6], "rot": [-5.0, -136.4, -0.0], "fov": 37.5, "threat_dist_cm": 5859.8}, {"n": 8, "t": 18.1, "loc": [-471.4, 2185.7, 196.4], "rot": [-4.5, -134.6, -0.0], "fov": 37.5, "threat_dist_cm": 5875.1}, {"n": 9, "t": 18.46, "loc": [-423.1, 2109.9, 195.2], "rot": [-4.0, -132.7, 0.0], "fov": 37.5, "threat_dist_cm": 5898.8}, {"n": 10, "t": 18.95, "loc": [-375.3, 2037.6, 194.0], "rot": [-3.5, -130.9, -0.0], "fov": 37.5, "threat_dist_cm": 5925.3}, {"n": 11, "t": 19.36, "loc": [-319.8, 1957.3, 192.6], "rot": [-3.0, -128.9, -0.0], "fov": 37.5, "threat_dist_cm": 5957.5}], "screenshots_requested": 68}
+    [2026.10.04-22.26.58:333][922]LogPython: [GNCAM] CUT {"frames_total": 68, "frames_with_cine_view_target": 29, "frames_with_pawn_view_target": 39, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "cine_actor_names_in_world": ["CS_02_Factory_Cam_0"], "first_cine_t": 15.31, "last_cine_t": 27.11, "cine_span_s": 11.8, "cine_cam_transforms": [{"n": 0, "t": 15.31, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.9, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.49, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.12, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 4, "t": 16.02, "loc": [-593.9, 2389.4, 199.8], "rot": [-5.9, -139.7, 0.0], "fov": 37.5, "threat_dist_cm": 5893.1}, {"n": 5, "t": 16.56, "loc": [-576.7, 2359.5, 199.3], "rot": [-5.7, -139.0, 0.0], "fov": 37.5, "threat_dist_cm": 5866.0}, {"n": 6, "t": 17.07, "loc": [-549.6, 2313.6, 198.6], "rot": [-5.4, -137.8, -0.0], "fov": 37.5, "threat_dist_cm": 5855.9}, {"n": 7, "t": 17.61, "loc": [-514.1, 2254.6, 197.6], "rot": [-5.0, -136.4, -0.0], "fov": 37.5, "threat_dist_cm": 5859.8}, {"n": 8, "t": 18.1, "loc": [-471.4, 2185.7, 196.4], "rot": [-4.5, -134.6, -0.0], "fov": 37.5, "threat_dist_cm": 5875.1}, {"n": 9, "t": 18.46, "loc": [-423.1, 2109.9, 195.2], "rot": [-4.0, -132.7, 0.0], "fov": 37.5, "threat_dist_cm": 5898.8}, {"n": 10, "t": 18.95, "loc": [-375.3, 2037.6, 194.0], "rot": [-3.5, -130.9, -0.0], "fov": 37.5, "threat_dist_cm": 5925.3}, {"n": 11, "t": 19.36, "loc": [-319.8, 1957.3, 192.6], "rot": [-3.0, -128.9, -0.0], "fov": 37.5, "threat_dist_cm": 5957.5}], "screenshots_requested": 68}
+    [2026.10.04-22.26.58:664][923]LogPython: [GNCAM] CUT {"frames_total": 68, "frames_with_cine_view_target": 29, "frames_with_pawn_view_target": 39, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "cine_actor_names_in_world": ["CS_02_Factory_Cam_0"], "first_cine_t": 15.31, "last_cine_t": 27.11, "cine_span_s": 11.8, "cine_cam_transforms": [{"n": 0, "t": 15.31, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.9, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.49, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.12, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 4, "t": 16.02, "loc": [-593.9, 2389.4, 199.8], "rot": [-5.9, -139.7, 0.0], "fov": 37.5, "threat_dist_cm": 5893.1}, {"n": 5, "t": 16.56, "loc": [-576.7, 2359.5, 199.3], "rot": [-5.7, -139.0, 0.0], "fov": 37.5, "threat_dist_cm": 5866.0}, {"n": 6, "t": 17.07, "loc": [-549.6, 2313.6, 198.6], "rot": [-5.4, -137.8, -0.0], "fov": 37.5, "threat_dist_cm": 5855.9}, {"n": 7, "t": 17.61, "loc": [-514.1, 2254.6, 197.6], "rot": [-5.0, -136.4, -0.0], "fov": 37.5, "threat_dist_cm": 5859.8}, {"n": 8, "t": 18.1, "loc": [-471.4, 2185.7, 196.4], "rot": [-4.5, -134.6, -0.0], "fov": 37.5, "threat_dist_cm": 5875.1}, {"n": 9, "t": 18.46, "loc": [-423.1, 2109.9, 195.2], "rot": [-4.0, -132.7, 0.0], "fov": 37.5, "threat_dist_cm": 5898.8}, {"n": 10, "t": 18.95, "loc": [-375.3, 2037.6, 194.0], "rot": [-3.5, -130.9, -0.0], "fov": 37.5, "threat_dist_cm": 5925.3}, {"n": 11, "t": 19.36, "loc": [-319.8, 1957.3, 192.6], "rot": [-3.0, -128.9, -0.0], "fov": 37.5, "threat_dist_cm": 5957.5}], "screenshots_requested": 68}
+    [2026.10.04-22.26.58:997][924]LogPython: [GNCAM] CUT {"frames_total": 68, "frames_with_cine_view_target": 29, "frames_with_pawn_view_target": 39, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "cine_actor_names_in_world": ["CS_02_Factory_Cam_0"], "first_cine_t": 15.31, "last_cine_t": 27.11, "cine_span_s": 11.8, "cine_cam_transforms": [{"n": 0, "t": 15.31, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.9, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.49, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.12, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 4, "t": 16.02, "loc": [-593.9, 2389.4, 199.8], "rot": [-5.9, -139.7, 0.0], "fov": 37.5, "threat_dist_cm": 5893.1}, {"n": 5, "t": 16.56, "loc": [-576.7, 2359.5, 199.3], "rot": [-5.7, -139.0, 0.0], "fov": 37.5, "threat_dist_cm": 5866.0}, {"n": 6, "t": 17.07, "loc": [-549.6, 2313.6, 198.6], "rot": [-5.4, -137.8, -0.0], "fov": 37.5, "threat_dist_cm": 5855.9}, {"n": 7, "t": 17.61, "loc": [-514.1, 2254.6, 197.6], "rot": [-5.0, -136.4, -0.0], "fov": 37.5, "threat_dist_cm": 5859.8}, {"n": 8, "t": 18.1, "loc": [-471.4, 2185.7, 196.4], "rot": [-4.5, -134.6, -0.0], "fov": 37.5, "threat_dist_cm": 5875.1}, {"n": 9, "t": 18.46, "loc": [-423.1, 2109.9, 195.2], "rot": [-4.0, -132.7, 0.0], "fov": 37.5, "threat_dist_cm": 5898.8}, {"n": 10, "t": 18.95, "loc": [-375.3, 2037.6, 194.0], "rot": [-3.5, -130.9, -0.0], "fov": 37.5, "threat_dist_cm": 5925.3}, {"n": 11, "t": 19.36, "loc": [-319.8, 1957.3, 192.6], "rot": [-3.0, -128.9, -0.0], "fov": 37.5, "threat_dist_cm": 5957.5}], "screenshots_requested": 68}
+    [2026.10.04-22.26.59:331][925]LogPython: [GNCAM] CUT {"frames_total": 68, "frames_with_cine_view_target": 29, "frames_with_pawn_view_target": 39, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "cine_actor_names_in_world": ["CS_02_Factory_Cam_0"], "first_cine_t": 15.31, "last_cine_t": 27.11, "cine_span_s": 11.8, "cine_cam_transforms": [{"n": 0, "t": 15.31, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.9, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.49, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.12, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 4, "t": 16.02, "loc": [-593.9, 2389.4, 199.8], "rot": [-5.9, -139.7, 0.0], "fov": 37.5, "threat_dist_cm": 5893.1}, {"n": 5, "t": 16.56, "loc": [-576.7, 2359.5, 199.3], "rot": [-5.7, -139.0, 0.0], "fov": 37.5, "threat_dist_cm": 5866.0}, {"n": 6, "t": 17.07, "loc": [-549.6, 2313.6, 198.6], "rot": [-5.4, -137.8, -0.0], "fov": 37.5, "threat_dist_cm": 5855.9}, {"n": 7, "t": 17.61, "loc": [-514.1, 2254.6, 197.6], "rot": [-5.0, -136.4, -0.0], "fov": 37.5, "threat_dist_cm": 5859.8}, {"n": 8, "t": 18.1, "loc": [-471.4, 2185.7, 196.4], "rot": [-4.5, -134.6, -0.0], "fov": 37.5, "threat_dist_cm": 5875.1}, {"n": 9, "t": 18.46, "loc": [-423.1, 2109.9, 195.2], "rot": [-4.0, -132.7, 0.0], "fov": 37.5, "threat_dist_cm": 5898.8}, {"n": 10, "t": 18.95, "loc": [-375.3, 2037.6, 194.0], "rot": [-3.5, -130.9, -0.0], "fov": 37.5, "threat_dist_cm": 5925.3}, {"n": 11, "t": 19.36, "loc": [-319.8, 1957.3, 192.6], "rot": [-3.0, -128.9, -0.0], "fov": 37.5, "threat_dist_cm": 5957.5}], "screenshots_requested": 68}
+    [2026.10.04-22.26.59:664][926]LogPython: [GNCAM] CUT {"frames_total": 68, "frames_with_cine_view_target": 29, "frames_with_pawn_view_target": 39, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "cine_actor_names_in_world": ["CS_02_Factory_Cam_0"], "first_cine_t": 15.31, "last_cine_t": 27.11, "cine_span_s": 11.8, "cine_cam_transforms": [{"n": 0, "t": 15.31, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.9, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.49, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 0, "t": 14.12, "loc": [-600.0, 2400.0, 200.0], "rot": [-6.0, -140.0, -0.0], "fov": 37.5, "threat_dist_cm": 5937.1}, {"n": 4, "t": 16.02, "loc": [-593.9, 2389.4, 199.8], "rot": [-5.9, -139.7, 0.0], "fov": 37.5, "threat_dist_cm": 5893.1}, {"n": 5, "t": 16.56, "loc": [-576.7, 2359.5, 199.3], "rot": [-5.7, -139.0, 0.0], "fov": 37.5, "threat_dist_cm": 5866.0}, {"n": 6, "t": 17.07, "loc": [-549.6, 2313.6, 198.6], "rot": [-5.4, -137.8, -0.0], "fov": 37.5, "threat_dist_cm": 5855.9}, {"n": 7, "t": 17.61, "loc": [-514.1, 2254.6, 197.6], "rot": [-5.0, -136.4, -0.0], "fov": 37.5, "threat_dist_cm": 5859.8}, {"n": 8, "t": 18.1, "loc": [-471.4, 2185.7, 196.4], "rot": [-4.5, -134.6, -0.0], "fov": 37.5, "threat_dist_cm": 5875.1}, {"n": 9, "t": 18.46, "loc": [-423.1, 2109.9, 195.2], "rot": [-4.0, -132.7, 0.0], "fov": 37.5, "threat_dist_cm": 5898.8}, {"n": 10, "t": 18.95, "loc": [-375.3, 2037.6, 194.0], "rot": [-3.5, -130.9, -0.0], "fov": 37.5, "threat_dist_cm": 5925.3}, {"n": 11, "t": 19.36, "loc": [-319.8, 1957.3, 192.6], "rot": [-3.0, -128.9, -0.0], "fov": 37.5, "threat_dist_cm": 5957.5}], "screenshots_requested": 68}
+46
+  VERDICT : 46
+    [2026.10.04-22.26.57:996][921]LogPython: [GNCAM] VERDICT {"CAMERA_CUT_TOOK_VIEW_TARGET": true, "samples": 68, "cine_frames": 29, "pawn_frames": 39, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "screenshots_requested": 68, "errors": 1, "map_all_three_agree": true}
+    [2026.10.04-22.26.58:333][922]LogPython: [GNCAM] VERDICT {"CAMERA_CUT_TOOK_VIEW_TARGET": true, "samples": 68, "cine_frames": 29, "pawn_frames": 39, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "screenshots_requested": 68, "errors": 2, "map_all_three_agree": true}
+    [2026.10.04-22.26.58:664][923]LogPython: [GNCAM] VERDICT {"CAMERA_CUT_TOOK_VIEW_TARGET": true, "samples": 68, "cine_frames": 29, "pawn_frames": 39, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "screenshots_requested": 68, "errors": 3, "map_all_three_agree": true}
+    [2026.10.04-22.26.58:997][924]LogPython: [GNCAM] VERDICT {"CAMERA_CUT_TOOK_VIEW_TARGET": true, "samples": 68, "cine_frames": 29, "pawn_frames": 39, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "screenshots_requested": 68, "errors": 4, "map_all_three_agree": true}
+    [2026.10.04-22.26.59:331][925]LogPython: [GNCAM] VERDICT {"CAMERA_CUT_TOOK_VIEW_TARGET": true, "samples": 68, "cine_frames": 29, "pawn_frames": 39, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "screenshots_requested": 68, "errors": 5, "map_all_three_agree": true}
+    [2026.10.04-22.26.59:664][926]LogPython: [GNCAM] VERDICT {"CAMERA_CUT_TOOK_VIEW_TARGET": true, "samples": 68, "cine_frames": 29, "pawn_frames": 39, "distinct_view_targets": ["CineCameraActor", "GNCharacter"], "screenshots_requested": 68, "errors": 6, "map_all_three_agree": true}
+46
+
+=== PRODUCT BUCKETS (the night itself) ===
+  AUTOPLAY : 2
+    autoplay armed on the core ticker
+    autoplay OK: front end dismissed, world unpaused. The lines below are the engine playing the night.
+2
+  THREAT : 77
+    threat state -> Wander
+    threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'
+    threat move request state=Wander result=RequestSuccessful dest=(-5453,4620,10) dist=995cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=93cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=1 actor=(-5600,5600,103) nav_agent=(-5600,5600,7) nav_mesh=(-5600,5600,10) agent_vs_mesh=3.3cm walkable=1 floor_impact_z=4.6 floor_normal_z=1.00 capsule_bottom_z=6.7 bottom_vs_mesh=-3.3cm
+    threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'
+    threat move request state=Wander result=RequestSuccessful dest=(-5852,4969,10) dist=625cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=93cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=1 actor=(-5319,4655,103) nav_agent=(-5319,4655,7) nav_mesh=(-5319,4655,10) agent_vs_mesh=3.3cm walkable=1 floor_impact_z=4.6 floor_normal_z=1.00 capsule_bottom_z=6.7 bottom_vs_mesh=-3.3cm
+    threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Walk' looping=1 len=1.30s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Walk'
+77
+  CHASE : 4
+    chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=60.2s player=(5600,-5600,89) threat=(-4358,4130,103) contact=13923cm threatState=Wander expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1
+    chase end beat=CHASE_1_YardSprint outcome=LosesHim elapsed=3.00s of 20.0s player=(5600,-5600,89) threat=(-4412,4027,103) contact=13889cm threatState=Wander outOfContact=3.00s stamina=6.00/6.00 gate=0
+    chase start beat=CHASE_2_TowerClimb trigger=clock-3.00h elapsed=180.2s player=(5600,-5600,89) threat=(-4885,5100,103) contact=14981cm threatState=Wander expectedState=Stalk pool=8.0s recovery=10.0s escape=0cm/1960cm lose=3000cm/2.0s gate=1
+    chase end beat=CHASE_2_TowerClimb outcome=LosesHim elapsed=2.00s of 26.0s player=(5600,-5600,89) threat=(-5026,5189,103) contact=15143cm threatState=Wander outOfContact=2.00s stamina=8.00/8.00 gate=0
+4
+  NIGHT : 1
+    night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.003 elapsed_s=360.171 event=OnNightSurvived
+1
+  WARNINGS : 38
+    nav snap refused reason=no-polygon-in-slab desired_z=106.0 travel_z=0.0 snap_cm=200.0 folded=0
+    cutscene input released controller=GNMenuPlayerController_0
+    nav snap refused reason=no-polygon-in-slab desired_z=106.0 travel_z=0.0 snap_cm=200.0 folded=2
+    nav snap refused reason=no-polygon-in-slab desired_z=106.0 travel_z=0.0 snap_cm=200.0 folded=1
+    nav snap refused reason=no-polygon-in-slab desired_z=106.0 travel_z=0.0 snap_cm=200.0 folded=5
+    nav snap refused reason=no-polygon-in-slab desired_z=106.0 travel_z=0.0 snap_cm=200.0 folded=0
+38
+  errors/ensures : 45
+    [GNCAM] Traceback (most recent call last):
+    [GNCAM] Traceback (most recent call last):
+    [GNCAM] Traceback (most recent call last):
+    [GNCAM] Traceback (most recent call last):
+    [GNCAM] Traceback (most recent call last):
+    [GNCAM] Traceback (most recent call last):
+    [GNCAM] Traceback (most recent call last):
+    [GNCAM] Traceback (most recent call last):
+    [GNCAM] Traceback (most recent call last):
+    [GNCAM] Traceback (most recent call last):
+
+=== PNGs ON DISK ===
+  L_FactoryNight PNGs : 65
+    L_FactoryNight_CS_02_Factory_cut_000.png  397664 B
+    L_FactoryNight_CS_02_Factory_cut_004.png  290057 B
+    L_FactoryNight_CS_02_Factory_cut_005.png  310490 B
+    L_FactoryNight_CS_02_Factory_cut_006.png  338945 B
+    L_FactoryNight_CS_02_Factory_cut_007.png  368871 B
+    ... (65 total)
+
+=== VERDICT FROM result.json ===
+{
+  "CAMERA_CUT_TOOK_VIEW_TARGET": true,
+  "samples": 68,
+  "cine_frames": 29,
+  "pawn_frames": 39,
+  "distinct_view_targets": [
+    "CineCameraActor",
+    "GNCharacter"
+  ],
+  "screenshots_requested": 68,
+  "errors": 48,
+  "map_all_three_agree": true
+}
+
+  log: E:\GNight\_staging\camcut_L_FactoryNight_031925.log

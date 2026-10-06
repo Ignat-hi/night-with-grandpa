@@ -1,0 +1,619 @@
+{
+ "line1": 61,
+ "line2_mastered": 0,
+ "line2_original": 0,
+ "line2_both": 0,
+ "line2_inconclusive": 61,
+ "rows": [
+  {
+   "asset": "/Game/Audio/SFX/Bucket_Drop.Bucket_Drop",
+   "base": "Bucket_Drop",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Bucket_Drop.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Chain_Rattle.Chain_Rattle",
+   "base": "Chain_Rattle",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Chain_Rattle.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Distant_Thunder.Distant_Thunder",
+   "base": "Distant_Thunder",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Distant_Thunder.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Distant_Thunder_Close.Distant_Thunder_Close",
+   "base": "Distant_Thunder_Close",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Distant_Thunder_Close.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Door_Swing.Door_Swing",
+   "base": "Door_Swing",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Door_Swing.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Endo_Jaw_Clack.Endo_Jaw_Clack",
+   "base": "Endo_Jaw_Clack",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Endo_Jaw_Clack.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Endo_Jaw_Open.Endo_Jaw_Open",
+   "base": "Endo_Jaw_Open",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Endo_Jaw_Open.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Endo_Metal_Impact.Endo_Metal_Impact",
+   "base": "Endo_Metal_Impact",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Endo_Metal_Impact.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Endo_Servo_Whine.Endo_Servo_Whine",
+   "base": "Endo_Servo_Whine",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Endo_Servo_Whine.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Endo_Step_Metal_01.Endo_Step_Metal_01",
+   "base": "Endo_Step_Metal_01",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Endo_Step_Metal_01.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Endo_Step_Metal_02.Endo_Step_Metal_02",
+   "base": "Endo_Step_Metal_02",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Endo_Step_Metal_02.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Endo_Step_Metal_03.Endo_Step_Metal_03",
+   "base": "Endo_Step_Metal_03",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Endo_Step_Metal_03.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Endo_Step_Metal_04.Endo_Step_Metal_04",
+   "base": "Endo_Step_Metal_04",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Endo_Step_Metal_04.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Factory_RoomTone.Factory_RoomTone",
+   "base": "Factory_RoomTone",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Factory_RoomTone.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_Gravel_01.Footstep_Gravel_01",
+   "base": "Footstep_Gravel_01",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_Gravel_01.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_Gravel_02.Footstep_Gravel_02",
+   "base": "Footstep_Gravel_02",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_Gravel_02.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_Gravel_03.Footstep_Gravel_03",
+   "base": "Footstep_Gravel_03",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_Gravel_03.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_Gravel_04.Footstep_Gravel_04",
+   "base": "Footstep_Gravel_04",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_Gravel_04.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_Gravel_05.Footstep_Gravel_05",
+   "base": "Footstep_Gravel_05",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_Gravel_05.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_Gravel_06.Footstep_Gravel_06",
+   "base": "Footstep_Gravel_06",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_Gravel_06.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_MetalGrate_01.Footstep_MetalGrate_01",
+   "base": "Footstep_MetalGrate_01",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_MetalGrate_01.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_MetalGrate_02.Footstep_MetalGrate_02",
+   "base": "Footstep_MetalGrate_02",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_MetalGrate_02.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_MetalGrate_03.Footstep_MetalGrate_03",
+   "base": "Footstep_MetalGrate_03",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_MetalGrate_03.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_MetalGrate_04.Footstep_MetalGrate_04",
+   "base": "Footstep_MetalGrate_04",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_MetalGrate_04.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_MetalGrate_05.Footstep_MetalGrate_05",
+   "base": "Footstep_MetalGrate_05",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_MetalGrate_05.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_MetalGrate_06.Footstep_MetalGrate_06",
+   "base": "Footstep_MetalGrate_06",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_MetalGrate_06.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_WetConcrete_01.Footstep_WetConcrete_01",
+   "base": "Footstep_WetConcrete_01",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_WetConcrete_01.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_WetConcrete_02.Footstep_WetConcrete_02",
+   "base": "Footstep_WetConcrete_02",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_WetConcrete_02.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_WetConcrete_03.Footstep_WetConcrete_03",
+   "base": "Footstep_WetConcrete_03",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_WetConcrete_03.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_WetConcrete_04.Footstep_WetConcrete_04",
+   "base": "Footstep_WetConcrete_04",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_WetConcrete_04.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_WetConcrete_05.Footstep_WetConcrete_05",
+   "base": "Footstep_WetConcrete_05",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_WetConcrete_05.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Footstep_WetConcrete_06.Footstep_WetConcrete_06",
+   "base": "Footstep_WetConcrete_06",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Footstep_WetConcrete_06.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Glass_Break.Glass_Break",
+   "base": "Glass_Break",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Glass_Break.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Ladder_Rung.Ladder_Rung",
+   "base": "Ladder_Rung",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Ladder_Rung.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Metal_Creak_01.Metal_Creak_01",
+   "base": "Metal_Creak_01",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Metal_Creak_01.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Metal_Creak_02.Metal_Creak_02",
+   "base": "Metal_Creak_02",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Metal_Creak_02.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Metal_Creak_03.Metal_Creak_03",
+   "base": "Metal_Creak_03",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Metal_Creak_03.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Paper_Rustle.Paper_Rustle",
+   "base": "Paper_Rustle",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Paper_Rustle.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Park_Ambience.Park_Ambience",
+   "base": "Park_Ambience",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Park_Ambience.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Rain_Bed_Heavy.Rain_Bed_Heavy",
+   "base": "Rain_Bed_Heavy",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Rain_Bed_Heavy.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Rain_Bed_Medium.Rain_Bed_Medium",
+   "base": "Rain_Bed_Medium",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Rain_Bed_Medium.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Ratchet_Clank.Ratchet_Clank",
+   "base": "Ratchet_Clank",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Ratchet_Clank.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Stinger_Approach.Stinger_Approach",
+   "base": "Stinger_Approach",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Stinger_Approach.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Stinger_Death.Stinger_Death",
+   "base": "Stinger_Death",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Stinger_Death.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Stinger_Jumpscare.Stinger_Jumpscare",
+   "base": "Stinger_Jumpscare",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Stinger_Jumpscare.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Stinger_Whisper.Stinger_Whisper",
+   "base": "Stinger_Whisper",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Stinger_Whisper.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Valve_Hiss.Valve_Hiss",
+   "base": "Valve_Hiss",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Valve_Hiss.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Wind_Bed_Gusty.Wind_Bed_Gusty",
+   "base": "Wind_Bed_Gusty",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Wind_Bed_Gusty.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/SFX/Wind_Bed_Low.Wind_Bed_Low",
+   "base": "Wind_Bed_Low",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Generated/Wind_Bed_Low.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/Music/CS_FINALE_Escape_Dawn.CS_FINALE_Escape_Dawn",
+   "base": "CS_FINALE_Escape_Dawn",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Music/CS_FINALE_Escape_Dawn.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/Music/CS_INTRO_Arrival.CS_INTRO_Arrival",
+   "base": "CS_INTRO_Arrival",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Music/CS_INTRO_Arrival.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/Music/CS_MIDPOINT_Discovery.CS_MIDPOINT_Discovery",
+   "base": "CS_MIDPOINT_Discovery",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Music/CS_MIDPOINT_Discovery.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/Music/MUS_Ambient_Factory.MUS_Ambient_Factory",
+   "base": "MUS_Ambient_Factory",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Music/MUS_Ambient_Factory.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/Music/MUS_Ambient_Park.MUS_Ambient_Park",
+   "base": "MUS_Ambient_Park",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Music/MUS_Ambient_Park.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/Music/MUS_Chase_1.MUS_Chase_1",
+   "base": "MUS_Chase_1",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Music/MUS_Chase_1.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/Music/MUS_Chase_2.MUS_Chase_2",
+   "base": "MUS_Chase_2",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Music/MUS_Chase_2.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/Music/MUS_Menu_Title.MUS_Menu_Title",
+   "base": "MUS_Menu_Title",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Music/MUS_Menu_Title.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/Music/STG_Death.STG_Death",
+   "base": "STG_Death",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Music/PCM16/STG_Death.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/Music/STG_Jumpscare.STG_Jumpscare",
+   "base": "STG_Jumpscare",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Music/PCM16/STG_Jumpscare.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/Music/STG_Lose.STG_Lose",
+   "base": "STG_Lose",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Music/PCM16/STG_Lose.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  },
+  {
+   "asset": "/Game/Audio/Music/STG_Win_Dawn.STG_Win_Dawn",
+   "base": "STG_Win_Dawn",
+   "source_file": "E:/GNight/Audio/Mastered_dcfix/Music/PCM16/STG_Win_Dawn.wav",
+   "from_mastered_tree": true,
+   "detail": "",
+   "slice_in_master": false,
+   "slice_in_original": false,
+   "probe": "INCONCLUSIVE(compressed?)"
+  }
+ ]
+}
