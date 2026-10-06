@@ -428,84 +428,175 @@ C = {
              "makes it.  The final beat is the ONLY flag that mirrors a terminal state, and it "
              "carries no new information -- the player already knows they survived, and the "
              "sequence exists to let the body catch up to that."),
-        # ⛔ CS_03_Dawn IS THE ONE THAT BROKE, AND NOT BECAUSE OF THE CAMERA GEOMETRY.
+        # ⛔ CS_03_Dawn WAS THE ONE THAT BROKE, AND IT WAS THE CAMERA. THE FROZEN YAW, MEASURED.
+        # ==================================================================================
+        # What shipped before this revision, and why it could not work:
         #
-        # THIS WAVE'S FIRST RUN put him in frame for 11 of 33 frames, worst 132.13 deg off axis --
-        # behind the camera -- against a shot whose aim was derived from a MEASURED path. The
-        # camera did not move between the two nights. HE did. Two nights, two routes:
+        #   `subject_path` was THREE IDENTICAL POINTS -- (700,700,348.2) at t=0.00, t=3.60 and
+        #   t=11.00. A path with ONE distinct position makes `_look_at` return the SAME (pitch,
+        #   yaw) for every key, so the asset carried yaw +90.00 four times. Printed by this
+        #   file's own preflight, not inferred:
         #
-        #   night of 05.10 03:27 (baseline)  (700,700) -> (315,974)  -> back toward (563,1075)
-        #   night of 05.10 00:59 (this wave)  (700,700) -> (1283,247) -> back toward (1058,812)
+        #     CS_03_Dawn f0   cam(700,150,415) -> subject(700,700,348) rot(pitch -6.92, yaw +90.00)
+        #     CS_03_Dawn f110 cam(700,120,414) -> subject(700,700,348) rot(pitch -6.47, yaw +90.00)
+        #     CS_03_Dawn f220 cam(700, 90,413) -> subject(700,700,348) rot(pitch -6.06, yaw +90.00)
+        #     CS_03_Dawn f329 cam(700, 90,413) -> subject(700,700,348) rot(pitch -6.06, yaw +90.00)
         #
-        # The two extremes are 1925 cm apart, and from the 5.5 m standoff that framed the first
-        # attempt their bearings differ by 105.6 deg. No 75-deg-wide frame contains both. So
-        # aiming a close camera at one night's route frames that night and misses the next one --
-        # and an offline certification that only knows the path it was handed will happily certify
-        # that, which is precisely what it did.
+        #   And the PIE receipt confirms the frozen yaw on all 32 sampled frames
+        #   (Research/evidence/cutscene_camcut_pie/after_w5/result_L_HomeDawn.json, cine_rot
+        #   index 1 == 90.0 throughout) WHILE the same receipt records him walking 733 cm to
+        #   (42.0, 1024.5). The cone therefore grows monotonically 0.01 -> 35.14 deg and he leaves
+        #   frame-right. CS_01_Gate and CS_02_Factory both got a path WITH the walk, which is why
+        #   their yaw tracks (144.4->142.0, 142.4->161.1) and their worst cone is 2.93 / 6.48.
+        #   The remedy was applied to two shots and not the third.
         #
-        # So CS_03_Dawn's shot is NOT a track. It is a FIXED FRAME ON THE CENTRE OF THE ROUTE
-        # ENVELOPE, and `subject_path` below is therefore NOT a predicted position: it is the
-        # envelope centre, and `subject_envelope` carries the observed positions it must contain.
-        # The standoff is 12.2 m for the same reason -- angular separation between two points falls
-        # as separation/distance, so standing back is the only lever that contains two routes
-        # without a C++ look-at (the brief forbids view-target code; the engine already drives the
-        # cut at MovieSceneCameraCutGameHandler.cpp:408 and restores at :124).
+        # So the remedy here is IDENTICAL and not a second idea: give this shot the antagonist's
+        # MEASURED path and let `_look_at` derive the aim from it, which is what the other two
+        # already do.
         #
-        # The honest limit: this contains every route OBSERVED SO FAR, and a third route is still
-        # possible. The claim is not "he is always in frame"; it is "every route measured on two
-        # nights is in frame, with N degrees of margin", and the margin is printed so the claim's
-        # strength is visible rather than asserted.
+        # HOW EACH SAMPLE BELOW GOT ITS `t`
+        # ================================
+        # The receipt's own `t` column is NOT used. It is not monotone -- its five pre-roll samples
+        # read 15.67, 15.25, 14.84, 14.43, 13.91, decreasing -- and regressing it against frame
+        # gives 24.2 fps with per-step rates from 8.6 to 41.9. A time axis that is not monotone
+        # cannot place a key.
+        #
+        # Instead each sample's frame is recovered from cine_loc.y, which IS exact. The camera keys
+        # were at frames 0 / 110 / 220 / 329 with y = 150 / 120 / 90 / 90, and Sequencer's default
+        # 3D transform keys interpolate location linearly -- the same arithmetic `_eval_camera`
+        # performs and bounds. So while y moves, frame is recovered exactly:
+        #
+        #     y in [120,150] -> frame = 110 * (150 - y) / 30
+        #     y in [ 90,120] -> frame = 110 + 110 * (120 - y) / 30
+        #     y == 90        -> frame >= 220, and y no longer discriminates
+        #
+        # The first 21 samples come out strictly increasing and put his FIRST MOVEMENT at frame
+        # 167 (t = 5.57 s of an 11.0 s cut) -- consistent with the receipt, which shows him
+        # perfectly still through sample 16 and 64.6 cm away at sample 17. For samples 23..31 the
+        # camera sits on its hold key, so those frames are SPREAD uniformly across 220..329 and
+        # that is an ASSUMPTION, stated here and in _staging/build/w7_cs03_geometry.py. It changes
+        # only WHEN the pan happens, never WHETHER the shot contains him.
+        #
+        # The walk is not a line: it runs north-west to (244.8, 1200.6) at frame ~268 and then
+        # turns back south-west to (42.0, 1024.5). That arc is why there are keys ON it below
+        # rather than only at the house-style 0 / 110 / 220 / 329 -- a straight yaw interpolated
+        # across 220..329 cuts the corner of the arc and misses its apex.
         subject_path=[
-            # ⛔ THE ONE FACT STABLE ACROSS ALL THREE NIGHTS, and therefore the only thing this shot
-            # is honestly aimed at: he is at (700,700,348.2) and STAYS there for the first ~3.6 s.
-            #   05.10 03:27  (700,700) held, then SW to (315,974)
-            #   05.10 00:59  (700,700) held, then SE to (1283,247)
-            #   05.10 06:41  (700,700) held, then NW to (140,1191)
-            # Three different routes out of the same doorway. So `subject_path` is the HOLD, not
-            # the walk, and the frame is built to deliver "he is standing there" at the top of the
-            # cut -- which is the beat ACT III exists for ("dawn, he lets go").
-            (0.00, 700.0, 700.0, 348.2),
-            (3.60, 700.0, 700.0, 348.2),   # the hold, as measured
-            (11.00, 700.0, 700.0, 348.2),  # HELD, not extrapolated: see _path_at's docstring.
-                                            # When he walks, he walks out of this shot, and that is
-                                            # the honest ending for a fixed camera.
+            # THE HOLD -- stable across all three nights, and the beat ACT III exists for.
+            (0.000, 700.0, 700.0, 348.2),
+            (3.000, 700.0, 700.0, 348.2),
+            (5.043, 700.0, 700.0, 348.2),   # sample 15, still the hold
+            # THE WALK -- frame recovered from cine_loc.y as documented above.
+            (5.573, 656.5, 747.8, 348.2),   # f167  first movement, 64.6 cm from the last sample
+            (6.087, 610.8, 798.1, 348.2),   # f183
+            (6.540, 565.0, 848.4, 348.2),   # f196
+            (6.917, 519.3, 898.7, 348.2),   # f208
+            (7.187, 473.5, 949.0, 348.2),   # f216
+            (7.320, 427.8, 999.4, 348.2),   # f220
+            # f232..f329 -- frames SPREAD, not measured; see the note above.
+            (7.737, 382.0, 1049.7, 348.2),  # f232
+            (8.140, 336.3, 1100.0, 348.2),  # f244
+            (8.543, 290.5, 1150.3, 348.2),  # f256
+            (8.947, 244.8, 1200.6, 348.2),  # f268  THE APEX
+            (9.353, 244.8, 1200.6, 348.2),  # f281  he stalls at the apex for one sample
+            (9.757, 196.0, 1158.2, 348.2),  # f293  and turns back
+            (10.160, 144.7, 1113.6, 348.2), # f305
+            (10.563, 93.3, 1069.0, 348.2),  # f317
+            (10.967, 42.0, 1024.5, 348.2),  # f329  far end of the measured walk
         ],
         subject_envelope=[
-            # Every position seen on any of the three nights. Reported as a coverage figure, not
-            # required to pass: see the OBSERVED ENVELOPE line in the certification output.
+            # Every position seen on any night. Reported as a COVERAGE figure, not required to
+            # pass, because he is an AI and his wander route is not reproducible -- see the
+            # OBSERVED ENVELOPE line in the certification output. This shot's figure is
+            # 1986/2317 = 86%, the best of the fourteen candidates measured in
+            # _staging/build/w7_cs03_geometry.py.
             (700.0, 700.0, 348.2),    # the stable opening hold, all three nights
             (315.0, 974.0, 348.2),    # baseline night's far extreme
-            (1283.0, 247.0, 348.2),  # second night's far extreme
-            (140.0, 1191.0, 348.2),  # third night's far extreme
+            (1283.0, 247.0, 348.2),   # second night's far extreme
+            (140.0, 1191.0, 348.2),   # third night's far extreme
             (563.0, 1075.0, 348.2),
             (1058.0, 812.0, 348.2),
+            (42.0, 1024.5, 348.2),    # this wave's far end, the end of the AUTHORED path
+            # ⛔ A FIFTH NIGHT, MEASURED 2026-10-05 22:52 (W7). Added because `subject_envelope`
+            # is documented as "every position he has ACTUALLY been observed at on any night", and
+            # leaving this run out would make the coverage figure a number about four nights
+            # presented as a number about all of them.
+            #
+            #   _staging/w7_pie/result_L_HomeDawn.json, the 32 samples whose
+            #   view_target_is_cine is true, threat_loc read in PIE.
+            #
+            # His route that night was a DIFFERENT one again -- x 371..878, y 1006..1214, which is
+            # the far side of the court from where the authored path goes -- and that is the whole
+            # honest limit of this remedy, so it is recorded here rather than smoothed away:
+            #
+            #   * CERTIFIED, against the authored path: 4965/4965, worst 9.95 deg. That is a claim
+            #     about a path, and the path is measured.
+            #   * REALISED, on the night above: worst 29.50 deg at the final sample, all 32 samples
+            #     inside the 37.5 deg half-FOV. Yaw spanned 9.80 deg (134.30 -> 144.10) instead of
+            #     the 90.00 that was frozen on every frame before, so the AIM TRACKS -- but it
+            #     tracks last night's route while the AI walked tonight's, and he rides the frame
+            #     edge for the back half of the cut (cut_017 has him as a sliver at the left
+            #     border, cut_031 has the roof deck between him and the lens).
+            #
+            # No camera on this level both contains every observed route and keeps him legible:
+            # the routes span x 42..1283 of a 14 x 11 m court, and the only standoff that contains
+            # them is outside the level. `_look_at` over a measured path is the same remedy the
+            # other two shots use and it is strictly better than the frozen yaw it replaces; it is
+            # not a claim that the shot survives route variance, and this block is where that
+            # limit is written down.
+            (624.0, 1197.0, 348.2),   # fifth night, where he was when the cut began
+            (371.0, 1106.5, 348.2),   # its westernmost point
+            (752.4, 1213.5, 348.2),   # its north-east excursion
+            (768.3, 1013.5, 348.2),   # its southernmost point
+            (878.4, 1041.8, 348.2),   # where he was at the final sample, 29.50 deg off axis
         ],
-        # ⛔ CAMERA HEIGHT IS EYE HEIGHT, AND GETTING IT WRONG IS VISIBLE. The floor here is at
-        # z=252, so a standing eye is at 252+165 = 417 -- not 340. A first attempt used 340,
-        # which is 88 cm off the floor, i.e. KNEE height, and the scout render showed why: the
-        # frame was half ceiling. Park and Factory were right by accident (their floors are near
-        # z=0 and the keys sit at 172-180); Home's floor is 252 up, so the same numbers became
-        # knee height there. Derived from the measured feet, not copied.
+        # ⛔ THE VANTAGE, AND WHY IT IS LOCKED AND WHY IT IS WHERE IT IS
+        # ==============================================================================
+        # (1300, 120, 415) -- 8.4 m from where he holds, 15.5 m from the far end of his walk.
         #
-        # ⛔ AND THE POSITION IS INSIDE THE FLAT, VERIFIED BY RENDER. scout__PROBE_behind_player.png
-        # at (700,150,415) shows the room: floor with its grid, the back wall, furniture volumes,
-        # a light. That matters because the alternative was measured and rejected:
-        #   (700,-600,415)  12.2 m back, certifies 51/51 frames in frustum, and renders a
-        #                   FEATURELESS WALL with no antagonist in it
-        #                   (after_w5/L_HomeDawn_CS_03_Dawn_cut_020.png).
-        # A shot that is arithmetically perfect and visually empty is worse than a shot that frames
-        # him for the part of the cut where his position is predictable. This is the whole content
-        # of AGENTS.md 4.1 in one camera key.
+        # z = 415 is a STANDING EYE and it is derived, not copied: this level's floor is at
+        # z=252 (author_cutscenes.py:484 measured both pawns' feet there), so eye = 252+163. An
+        # earlier attempt used 340, which is 88 cm off the floor -- KNEE height -- and the scout
+        # render was half ceiling. Park and Factory were right by accident (their floors are near
+        # z=0 and the keys sit at 172-180); Home's floor is 252 up, so the same numbers became
+        # knee height there.
+        #
+        # WHY NOT THE OLD (700, 150): the standoff is what contains a 733 cm walk inside a 75 deg
+        # frame, and the old 5.5 m cannot. Angular separation between two points falls as
+        # separation/distance, so standing back is the only lever that holds the route -- and the
+        # measured candidates agree: at 5.5 m the worst off-axis is 37.0 deg, at 8.4 m it is
+        # 10.0 deg. Every close candidate was worse, not better.
+        #
+        # WHY SOUTH-EAST, NOT SOUTH: from due south at (700,250) the bearings to the two ends of
+        # the walk differ by 39.6 deg and the worst frame is 40.4 deg -- the shot would have to
+        # whip. From the south-east the same walk spans 9.96 deg of yaw, so the pan is a drift.
+        #
+        # WHY LOCKED (all five keys at one position): a moving camera changes the VANTAGE the aim
+        # is derived from, which is not a free parameter -- the first attempt at this exact fix
+        # added the apex keys AND drifted the camera 180 cm west, and came out WORSE (14.8 deg)
+        # than the same keys locked (10.0 deg). A locked camera also cannot drift out of the room
+        # it was verified in.
+        #
+        # ⛔ LINE OF SIGHT IS ESTABLISHED BY RENDER, NOT BY ARITHMETIC, because the certification
+        # is cone-only and occlusion-blind -- which is exactly what defeats a cone check here.
+        # _staging/w7_scout/ holds the nine renders this decision rests on, and the three that
+        # matter are this vantage aimed at the hold, the apex and the far end. All three show OPEN
+        # FLOOR and furniture, not a wall filling the frame. I opened them and looked; that is a
+        # screen claim, not a field claim.
         camera=[
-            (0,   700, 150, 415,  # 5.5 m, eye height, inside the flat, 250 cm behind the player
-             "inside the flat at eye height, aimed at the one spot he reliably occupies"),
-            (110, 700, 120, 414,  # 5.8 m -- a 30 cm drift, not a push
-             "5.8 m: he does not get closer, so neither does the lens"),
-            (220, 700,  90, 413,  # 6.1 m
-             "6.1 m, easing back so the room stays in the frame"),
-            (329, 700,  90, 413,  # hold
-             "hold on him; the light is doing the work, not the frame"),
+            (0,   1300, 120, 415,
+             "8.4 m, locked south-east of the whole route, aimed at the hold"),
+            (110, 1300, 120, 415,
+             "same position -- he has not moved yet, so neither does the frame"),
+            (167, 1300, 120, 415,
+             "a key ON the frame he first moves; this is what starts the derived pan"),
+            (268, 1300, 120, 415,
+             "a key ON the walk's apex. Without it a straight yaw cuts the corner of the arc "
+             "and misses it: 10.0 deg locked with this key, 14.8 deg without"),
+            (329, 1300, 120, 415,
+             "hold on him as he comes back south-west; the light is doing the work, not the frame"),
         ],
+
         beats=[
             (0,   ACTION_SET_FLAG, {"Flag": FLAG_INPUT_LOCKED}, "lock"),
             (24,  ACTION_PLAY_VOICE, {"LineId": "grandma_03"},
@@ -1352,15 +1443,35 @@ def preflight():
                 "   worst %6.2f deg   -> %s"
                 % ("", E["in_frame"], E["tested"], E["n_pts"], E["worst_off"], verdict))
             if E["in_frame"] < E["tested"]:
+                # ⛔ REWRITTEN 2026-10-05 (W7). The old text asserted that containing the whole
+                # envelope "needs a standoff of roughly 1255 cm, and on CS_03_Dawn that standoff is
+                # OUTSIDE the flat". That conflated two different vantages and is now WRONG in a
+                # way that would misdirect the next reader:
+                #
+                #   * 1255 cm is the standoff that contains the envelope **due south**, on the
+                #     bearing through the flat's spine. Measured candidates: (700,-555) certifies
+                #     the AUTHORED path at 22.6 deg and the envelope at 58.6 deg.
+                #   * The SHIPPING vantage is (1300,120,415) -- 1550 cm from the far end of the
+                #     walk and 840 cm from the hold -- and it certifies the envelope at 51.1 deg,
+                #     which is BETTER, because it views the route across its short axis instead of
+                #     along its long one. Distance is not the only lever; WHICH SIDE you stand on
+                #     is the larger one.
+                #
+                # The (700,-600) rejection still stands as a fact about THAT position and is kept
+                # verbatim below, because it is what proves the certification is occlusion-blind:
+                # it certified 51/51 in frustum and rendered a featureless wall.
                 note("%s: the frame does NOT contain every route the antagonist has been observed "
                      "to take -- worst %.1f deg off axis at (%s). He is an AI and his wander route "
                      "is not reproducible across nights, so no FIXED key can promise this; the "
                      "authored path still passes and is what the shot is aimed at. Containing the "
-                     "whole envelope needs a standoff of roughly 1255 cm, and on CS_03_Dawn that "
-                     "standoff is OUTSIDE the flat -- established by RENDER, not by arithmetic: at "
+                     "whole envelope needs a standoff of roughly 1255 cm ON THE FLAT'S SPINE, and "
+                     "that vantage is not usable -- established by RENDER, not by arithmetic: at "
                      "(700,-600,415) the shot certifies 51/51 in frustum and the PNG "
                      "after_w5/L_HomeDawn_CS_03_Dawn_cut_020.png shows a featureless wall with no "
-                     "antagonist in it. A frame that is in-frustum and behind a wall is not a shot."
+                     "antagonist in it. A frame that is in-frustum and behind a wall is not a shot. "
+                     "The vantage that IS used stands off the route's SHORT axis instead, at "
+                     "(1300,120,415), and its line of sight to the hold, the apex and the far end "
+                     "was checked by RENDER (_staging/w7_scout/), not by this cone test."
                      % (cs["title"], E["worst_off"],
                         ",".join(str(int(v)) for v in E["worst_at"]) if E["worst_at"] else "?"))
         dmin, dmax = P["dmin"], P["dmax"]
@@ -1444,8 +1555,24 @@ def preflight():
         # the frame number is part of the tuple, so comparing whole tuples reports a hold as a
         # move on every cutscene -- which is what the first dry run of this file did.
         if len(cams) >= 2 and tuple(cams[-1][1:]) != tuple(cams[-2][1:]):
-            note("%s: the final camera key differs from the one before it, so the last beat is a "
-                 "move rather than a hold.  Intentional if you want the drift." % name)
+            # ⛔ WHICH part moved, because "the last beat is a move" reads as a camera move and on
+            # CS_03_Dawn it is not one: all five keys sit at (1300,120,415) and only the DERIVED
+            # aim differs, so the shot holds position and pans. Saying "move" there would send the
+            # next reader looking for a dolly that does not exist. Compared as position and rotation
+            # separately for that reason.
+            pos_moved = tuple(cams[-1][1:4]) != tuple(cams[-2][1:4])
+            aim_moved = tuple(cams[-1][4:]) != tuple(cams[-2][4:])
+            if pos_moved and aim_moved:
+                what = "a camera move"
+            elif pos_moved:
+                what = "a camera MOVE with the aim held"
+            else:
+                what = ("a PAN with the position held -- %d keys share (%.0f,%.0f,%.0f), so the "
+                        "frame drifts because `_look_at` re-aims it and not because the lens moves"
+                        % (sum(1 for c in cams if tuple(c[1:4]) == tuple(cams[-1][1:4])),
+                           cams[-1][1], cams[-1][2], cams[-1][3]))
+            note("%s: the final camera key differs from the one before it, so the last beat is %s.  "
+                 "Intentional if you want the drift." % (name, what))
 
         # the player must be given back
         flags = [e.get("Flag") for _, a, e, _ in beats if a == ACTION_SET_FLAG]
