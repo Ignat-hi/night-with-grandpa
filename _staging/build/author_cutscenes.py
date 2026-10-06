@@ -739,6 +739,57 @@ SHOT_HALF_FOV_H_LO = 14.5       # 90% interval lower bound -- the value the gate
 SHOT_HALF_FOV_H_HI = 22.6       # 90% interval upper bound
 SHOT_ASPECT = 16.0 / 9.0
 
+# ==================== WHAT THE CAMERA COMPONENT MUST ACTUALLY BE TOLD ====================
+#
+# RESOLVED 2026-10-06, from engine source and then measured. Until now this file compared
+# SHOT_HALF_FOV_H against a number it never wrote, and its own comment at :754-756 recorded the
+# relationship as UNVERIFIED. Two values were in circulation for that component property -- a bare
+# ACineCameraActor measured at 90.0, and W7 measuring cine_fov=37.5 on 59 live samples -- and
+# nothing in the authoring path wrote either.
+#
+# 1. `UCameraComponent::FieldOfView` IS THE FULL HORIZONTAL FOV, NOT A HALF-ANGLE.
+#      CameraComponent.h:37          "The horizontal field of view (in degrees)"
+#      CameraStackTypes.cpp:331      HalfXFOV = DegreesToRadians(ViewInfo.FOV / 2.f)
+#      CameraStackTypes.cpp:339      MatrixHalfFOV = ViewInfo.FOV * PI / 360.0f, commented
+#                                    "division by 360 instead of 180 because we want the
+#                                     half-FOV"
+#      CineCameraComponent.cpp:272   tan(DegreesToRadians(InFieldOfView / 2.f))
+#      CineCameraComponent.cpp:301   RadiansToDegrees(2.f * Atan(SensorW / (2.f * FocalLength)))
+#    The half-angle is FieldOfView/2. So SHOT_HALF_FOV_H = 17.7 is authored as 35.4.
+#
+# 2. 37.5 WAS NEVER AUTHORED. It is the CineCamera DEFAULT, derived from film-back and focal
+#    length. Measured on a bare spawn (_staging/w11b_fov_truth.json):
+#      field_of_view 90.0 (base UCameraComponent default, CameraComponent.cpp:79, and a STALE
+#                    copy -- see 3)   current_focal_length 35.0 (the default lens)
+#      current_horizontal_fov 37.4974   get_horizontal_field_of_view() 37.4974
+#    which is 2*atan(23.76 / (2*35)) -- Super-35 film-back at a 35 mm lens. W7's 37.5 samples
+#    were reading the default, so every off-axis number in this file until now described a lens
+#    nobody chose.
+#
+# 3. ON A CineCameraComponent, `field_of_view` IS A DERIVED VALUE, SO A WRITE TO IT ALONE IS A
+#    SILENT NO-OP THAT SURVIVES SAVE AND RELOAD.
+#      CineCameraComponent.cpp:534   FieldOfView = GetHorizontalFieldOfViewInternal(false);
+#      :61 ctor, :134 PostInitProperties, :146 PostLoad  -- all call RecalcDerivedData().
+#    PostLoad runs AFTER deserialisation, so a saved field_of_view is unconditionally
+#    overwritten. THE AUTHORED VALUE IS THE FOCAL LENGTH; field_of_view is written alongside it so
+#    an in-memory read agrees without needing a recalc first. Both are verified below, and
+#    _author_camera_lens() FAILS the run if either does not read back.
+#
+# 4. A SPAWNABLE TEMPLATE'S CAMERA COMPONENT IS NOT REACHABLE VIA THE COMPONENT API. Measured on
+#    all three assets: get_components_by_class(CineCameraComponent) returns (ok, 0), as does
+#    CameraComponent and ActorComponent, and get_component_by_class returns found=False -- while the
+#    object graph shows the component present at
+#    `.../CS_01_Gate:MovieScene_0.CineCameraActor_0.CameraComponent`. The template's default
+#    subobject is not in OwnedComponents, so the component registry cannot see it and the
+#    reflected property can. Reporting "0 cameras" here would have been indistinguishable from
+#    "the sequences have no camera", which is false.
+#
+# The focal length is solved per camera by inverting the engine's own formula against the film-back
+# actually in use, rather than hardcoding a millimetre value, so the lens stays correct if the
+# project's film-back preset ever changes.
+SHOT_FOV_H_COMPONENT = SHOT_HALF_FOV_H * 2.0     # 35.4 -- what the component must carry
+SHOT_FOV_H_TOL = 0.05                            # deg, the round-trip assertion's tolerance
+
 # Which cutscenes this run is allowed to WRITE. None = all of them, which is the original
 # all-or-nothing behaviour and the default.
 #
@@ -2162,6 +2213,20 @@ def add_camera(seq, cs):
     except Exception:
         pass
 
+    # The lens, written here rather than after the fact, because add_camera_binding() PURGES every
+    # pre-existing spawnable camera binding and creates a fresh template. A fresh template carries
+    # the CineCamera DEFAULT (measured: focal 35.0 mm -> derived HFOV 37.4974), so authoring the
+    # lens anywhere else would be undone by the next run of this file. This is the only place that
+    # survives a re-author.
+    lens = _author_camera_lens(binding)
+    if lens[0] is None:
+        fail("%s: the certified lens could not be authored onto the camera binding, so the shot "
+             "would render at whatever lens the CineCamera default happens to be (measured: "
+             "37.4974 deg, i.e. an 18.75 deg half-angle) and every framing number below would "
+             "describe a frame nobody sees. Reason: %s. Not saving."
+             % (cs["title"], lens[1]))
+        return None
+
     if xform_cls is not None and dbl_cls is not None:
         keys = key_camera_transform(seq, binding, cs, xform_cls, dbl_cls)
         say("     transform keys written: %d of %d requested"
@@ -2175,6 +2240,106 @@ def add_camera(seq, cs):
     if cut_cls is not None:
         add_camera_cut(seq, binding, cut_cls, cs)
     return binding
+
+
+def _camera_component(binding):
+    """The spawnable template's UCineCameraComponent, or (None, why).
+
+    Written because get_components_by_class reports ZERO components on a spawnable template and
+    still returns ok -- measured on all three assets, see the constant block's item 4. The
+    component IS there; only the component registry cannot see it. This returns the first route
+    that actually yields a UCineCameraComponent and says which one it used, because "found
+    nothing" and "found nothing AND could not look" are different sentences.
+    """
+    try:
+        tmpl = binding.get_object_template()
+    except Exception as exc:                                    # noqa: BLE001
+        return None, "get_object_template raised %s: %s" % (type(exc).__name__, str(exc)[:90])
+    if tmpl is None:
+        return None, "get_object_template returned None"
+
+    try:
+        comps = tmpl.get_components_by_class(probe("CineCameraComponent",
+                                                   "CineCameraComponent"))
+        if comps:
+            return comps[0], "get_components_by_class"
+    except Exception:                                            # noqa: BLE001
+        pass
+
+    for prop in ("camera_component", "CameraComponent"):
+        try:
+            comp = tmpl.get_editor_property(prop)
+        except Exception:                                        # noqa: BLE001
+            continue
+        if comp is None:
+            continue
+        try:
+            if comp.get_class().get_name() == "CineCameraComponent":
+                return comp, "get_editor_property(%r)" % prop
+        except Exception:                                        # noqa: BLE001
+            continue
+    return None, "no UCineCameraComponent reachable (template class %s)" % (
+        tmpl.get_class().get_name() if hasattr(tmpl, "get_class") else "?")
+
+
+def _author_camera_lens(binding):
+    """Write the certified lens onto one spawnable camera and ASSERT it round-trips.
+
+    The focal length is solved by inverting CineCameraComponent.cpp:301 against the film-back and
+    default focal length actually present on this camera:
+        HFOV = 2*atan(W / (2f))   =>   W = 2*f*tan(HFOV/2)   and   f_target = W / (2*tan(FOV/2))
+    so no millimetre value is hardcoded and the lens follows the project's film-back preset.
+
+    Both properties are written, and both are read back. A `field_of_view` that does not read back
+    is a FAIL, not a warning: it is the exact silent-no-op-that-survives-reload shape this file
+    exists to catch, and a warning would let it reach disk again.
+
+    Returns (focal_mm, half_angle_deg) on success, (None, reason) on failure.
+    """
+    cam, route = _camera_component(binding)
+    if cam is None:
+        return None, route
+
+    try:
+        f_default = float(cam.get_editor_property("current_focal_length"))
+        hfov_default = float(cam.get_horizontal_field_of_view())
+    except Exception as exc:                                    # noqa: BLE001
+        return None, "cannot read the default lens: %s: %s" % (type(exc).__name__, str(exc)[:90])
+    if f_default <= 0.0 or hfov_default <= 0.0:
+        return None, "degenerate default lens focal=%r hfov=%r" % (f_default, hfov_default)
+
+    eff_w = 2.0 * f_default * math.tan(math.radians(hfov_default) / 2.0)
+    f_target = eff_w / (2.0 * math.tan(math.radians(SHOT_FOV_H_COMPONENT) / 2.0))
+
+    for prop, val in (("current_focal_length", round(f_target, 4)),
+                      ("field_of_view", SHOT_FOV_H_COMPONENT)):
+        try:
+            cam.set_editor_property(prop, val)
+        except Exception as exc:                                # noqa: BLE001
+            return None, "writing %s=%s raised %s: %s" % (
+                prop, val, type(exc).__name__, str(exc)[:90])
+
+    # THE ASSERTION. Both the property and the value the engine DERIVES from it must agree with
+    # the certified half-angle, because only the second one is the frame.
+    try:
+        read_prop = float(cam.get_editor_property("field_of_view"))
+        read_derived = float(cam.get_horizontal_field_of_view())
+    except Exception as exc:                                    # noqa: BLE001
+        return None, "cannot read the lens back: %s: %s" % (type(exc).__name__, str(exc)[:90])
+
+    if abs(read_prop - SHOT_FOV_H_COMPONENT) > SHOT_FOV_H_TOL:
+        return None, ("field_of_view read back %.3f, wanted %.3f (+-%.2f) via %s"
+                      % (read_prop, SHOT_FOV_H_COMPONENT, SHOT_FOV_H_TOL, route))
+    if abs(read_derived - SHOT_FOV_H_COMPONENT) > SHOT_FOV_H_TOL:
+        return None, ("the DERIVED horizontal FOV is %.3f, wanted %.3f (+-%.2f) via %s -- "
+                      "the property took but the lens does not, which means the focal length "
+                      "did not agree with it" % (read_derived, SHOT_FOV_H_COMPONENT,
+                                                 SHOT_FOV_H_TOL, route))
+
+    say("     lens AUTHORED via %s: focal %.4f mm, field_of_view %.1f, derived HFOV %.3f "
+        "-> half-angle %.2f deg" % (route, f_target, read_prop, read_derived,
+                                    read_derived / 2.0))
+    return (f_target, read_derived / 2.0)
 
 
 def _binding_count(seq):
