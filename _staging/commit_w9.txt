@@ -1,0 +1,32 @@
+The cloak is bound and verified, and the calibrated half-FOV is 17.7 not 37.5
+
+Three separate things were wrong and each is now measured rather than assumed.
+
+PhysicsCore was in no dependency list, so PhysicalMaterial.h compiled as a
+dllimport with nothing exporting it. The footstep work in a2dfbaa therefore
+shipped uncompiled; adding it as Public, since EPhysicalSurface appears in a
+public signature, gives 223/222/1 under nullrhi and 229/228/1 with RHI up.
+Deleting the single EmitPlayerFootsteps() call flips exactly the two emitter
+tests to red, and a live night logs player_steps 0 to 6 to 12 to 23.
+
+The cloth bind needed the section guid written BEFORE BindToSkeletalMesh, not
+after: UserSectionsData is authoritative and Sections is refreshed from it
+inside that call's post-edit-change destructor, so a guid written afterwards is
+destroyed before the call returns. GetSectionClothingAsset(0,2) is now non-null,
+reproduced twice, on GN_Grandpa_v43.
+
+That mesh is the shipped one. The log reads "threat mesh swapped GN_Grandpa ->
+GN_Grandpa_v43", which refutes the standing claim that v43 is unused. Its
+jaw-rod and flat-mask fixes are therefore on screen, and the audit that called
+v43 unreferenced was reading the wrong asset.
+
+The capture camera's half-FOV is about 17.7 degrees, not the 37.5 the
+certification assumed, because author_cutscenes.py:640 asserts that
+FieldOfView is a horizontal half-angle. CS_03_Dawn's worst 29.50 degrees is
+therefore OUT OF FRAME, and its five empty frames are aim, not occlusion. The
+derived "about 48.6 degrees" figure is struck: it multiplied a pixel ratio into
+an angle.
+
+AudioVolume sends are now proven audible. LogAudio Verbose shows the reverb wet
+mix moving 0.18 to 0.55 and back as the player enters and leaves the gazebo, so
+outcome 12's reverb half was true and had simply never been asked of the engine.

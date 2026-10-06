@@ -138,6 +138,53 @@ namespace GNFootstepTestPrivate
 				return false;
 			}
 
+			// THE FIXTURE WAS NOT PRODUCING A WORLD THAT HAD ACTORS INITIALIZED, and
+			// that is the defect behind every footstep failure in this file. Measured,
+			// not inferred:
+			//
+			//   AActor::PostActorConstruction (Actor.cpp:4430) computes
+			//       bool const bActorsInitialized = World && World->AreActorsInitialized();
+			//   (:4436) and then guards InitializeComponents() (:4446), the collision
+			//   pass (:4452) and - the one that matters here -
+			//       PostInitializeComponents();                       (:4501)
+			//   on it. So on a world where actors are not initialized, EVERY spawned
+			//   actor skips PostInitializeComponents entirely.
+			//
+			// For a controller that skip is fatal, because
+			// AController::PostInitializeComponents (Controller.cpp:303-309) is the ONLY
+			// caller that registers a controller on a normal spawn:
+			//       GetWorld()->AddController(this);
+			// UWorld::AddController (World.cpp:6552) is what fills PlayerControllerList,
+			// and GetPlayerControllerIterator is a bare CreateConstIterator over that
+			// list (World.cpp) - no filtering, no fallback. APlayerController's override
+			// adds SpawnPlayerCameraManager() on the same path.
+			//
+			// So the probe measured exactly that, and the numbers are the proof:
+			//   cam_mgr=0            -> APlayerController::PostInitializeComponents never ran
+			//   numPCs=0             -> UWorld::AddController never ran
+			//   iterator_count=0     -> ResolveLocalPlayerController() returns nullptr
+			//   direct PlaySurfaceStep=1 -> the audio path itself is completely healthy
+			//
+			// and ResolveLocalPlayerController gates on that iterator
+			// (GNAudioDirector.cpp:2708), so EmitPlayerFootsteps returned at its
+			// `if (!Pawn)` guard with no log line at all. The product was never broken.
+			// UGGameInstance::InitializeStandalone builds and InitWorld()s a world but
+			// does not take it the last step to "actors are initialized", which a real
+			// game reaches via InitializeActorsForPlay.
+			//
+			// So the fixture now takes that step. It is the same call UEngine/GameMode
+			// makes, it asserts its own effect below so this cannot silently regress,
+			// and it changes no product behaviour.
+			World->InitializeActorsForPlay(FURL());
+			if (!Test.TestTrue(TEXT("the fixture world reports its actors initialized - without this, "
+				"every spawned actor skips PostInitializeComponents (Actor.cpp:4436/4501), a controller "
+				"is never added to PlayerControllerList, and ResolveLocalPlayerController returns null"),
+				World->AreActorsInitialized()))
+			{
+				Destroy();
+				return false;
+			}
+
 			return Test.TestNotNull(TEXT("UGNAudioDirector is live on the standalone game instance"),
 				GetDirector());
 		}
@@ -323,7 +370,29 @@ bool FGNFootstepFiresOnPlayerMovementTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	if (!TestTrue(TEXT("a controller spawned in a standalone world is a local controller, which is what ResolveLocalPlayerController requires"),
+	// THE FIXTURE WAS WRONG HERE, and the assertion below is what caught it.
+	//
+	// A bare World->SpawnActor<APlayerController>() is NOT a local controller.
+	// APlayerController::IsLocalController() (PlayerController.cpp:304) takes its
+	// fast path on the private `bIsLocalPlayerController`, which is only ever set
+	// by an explicit designation - SpawnActor alone does not set it, and a
+	// standalone synthesized world has no ULocalPlayer to set it indirectly.
+	// So ResolveLocalPlayerController (GNAudioDirector.cpp:2696) walked the
+	// controller list, rejected this one on IsLocalController(), returned nullptr,
+	// and the emitter returned at its `if (!Pawn)` guard before reaching ANY of the
+	// logic this test is about. The failure it produced was honest and correctly
+	// attributed: "a controller spawned in a standalone world is a local
+	// controller" was a FALSE PREMISE in the fixture, not a product defect.
+	//
+	// The engine's own answer, and the exact sequence it uses: AGameModeBase::Login
+	// spawns the controller and then calls NewPC->SetAsLocalPlayerController()
+	// (GameModeBase.cpp:757-763). That setter is public
+	// (PlayerController.h:2242 `public:` -> :2279) and its comment says outright it
+	// exists "public for GameModeBase to use" - and a synthesized fixture IS
+	// standing in for a game mode, so this is the sanctioned path rather than a
+	// back door. It writes one private bool and touches no product behaviour.
+	PC->SetAsLocalPlayerController();
+	if (!TestTrue(TEXT("a controller designated local in a standalone world is a local controller, which is what ResolveLocalPlayerController requires"),
 		PC->IsLocalController()))
 	{
 		return false;
@@ -477,6 +546,14 @@ bool FGNFootstepRefusesUnknownPawnTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
+	// Without this the controller is not local (see the long note in
+	// FiresOnPlayerMovement) and this test passes VACUOUSLY: the emitter would
+	// return at its `if (!Pawn)` guard, never reach the not-an-AGNCharacter branch
+	// named below, and "no footstep" would be true because there was no controller
+	// at all rather than because the pawn was the wrong class. It would have
+	// passed with the whole emitter deleted. Same call the engine makes in
+	// AGameModeBase::Login, GameModeBase.cpp:763.
+	PC->SetAsLocalPlayerController();
 
 	// ADefaultPawn, deliberately: it IS a pawn and it IS possessable, and it is
 	// not an AGNCharacter. A bare APawn would not be possessable by a player
@@ -569,6 +646,12 @@ bool FGNFootstepRePrimesOnPawnSwapTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
+	// Same fixture defect as the two above, and here it is what makes the assertion
+	// at 'the first character's step registered' fail: with no local controller the
+	// emitter never emits, so StepsAfterFirstWalk stays 0. That assertion is the
+	// test's own guard against passing vacuously, and it did its job. See the long
+	// note in FiresOnPlayerMovement; engine precedent is GameModeBase.cpp:763.
+	PC->SetAsLocalPlayerController();
 
 	AGNCharacter* const First = TestWorld.World->SpawnActor<AGNCharacter>(
 		FVector::ZeroVector, FRotator::ZeroRotator);

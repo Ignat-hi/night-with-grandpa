@@ -46,7 +46,48 @@ public class GrandpaNight : ModuleRules
             // StreamlineReflexBlueprint.build.cs - not inferred from the folder.
             // Anchored on the "StreamlineDLSSGBlueprint" entry rather than on a
             // line number, because this file has grown under other lanes.
-            "StreamlineReflexBlueprint"
+            "StreamlineReflexBlueprint",
+            // PhysicsCore, for UPhysicalMaterial::DetermineSurfaceType, the one line
+            // in this module that reads a surface trace's real material (the
+            // ResolveFootstepSurface trace, GNAudioDirector.cpp:1364).
+            //
+            // WHY THIS WAS MISSING, because the header note at GNAudioDirector.h:151
+            // already argued the include through carefully and the link still broke.
+            // That argument was correct and incomplete: it reasoned about the
+            // COMPILE, and the failure was at LINK. Engine is a public dependency and
+            // names PhysicsCore, so `PhysicalMaterials/PhysicalMaterial.h` resolves
+            // through Engine's propagated include paths and the declaration compiles
+            // as `__declspec(dllimport)`. Nothing is exported without a link though,
+            // so the call became an unresolved `__imp_?DetermineSurfaceType@...`:
+            //
+            //   Module.GrandpaNight.1.cpp.obj : error LNK2001: unresolved external
+            //     symbol "__declspec(dllimport) public: static enum EPhysicalSurface
+            //     __cdecl UPhysicalMaterial::DetermineSurfaceType(class UPhysicalMaterial
+            //     const *)" ... fatal error LNK1120: 1 unresolved externals
+            //
+            // A header-only check cannot find this class of error, which is why the
+            // same failure mode is written down again for the Slate/RenderCore/RHI
+            // trio below.
+            //
+            // MEASURED, not assumed: the mangled name
+            // `?DetermineSurfaceType@UPhysicalMaterial@@SA?AW4EPhysicalSurface@@PEBV1@@Z`
+            // is present in UnrealEditor-PhysicsCore.dll's export-name table (it sits
+            // in a contiguous run of mangled names between ...FPhysicsShapeReference_
+            // Chaos@@ and ...EndCaptureChaosOverlap@), so the symbol IS exported and
+            // naming the module is the whole fix. Declared PHYSICSCORE_API at
+            // PhysicsCore/Public/PhysicalMaterials/PhysicalMaterial.h:242.
+            //
+            // PUBLIC and not private, because the type is not confined to a .cpp:
+            // GNAudioDirector.h:159 includes PhysicalMaterial.h and :653 declares
+            // `static EGNSurface SurfaceTypeToFootstepSurface(EPhysicalSurface)` on
+            // this class's interface. A private dep would let THIS module compile and
+            // fail every consumer of its own header.
+            //
+            // Safe for the Shipping target: PhysicsCore is a Runtime module
+            // (Engine/Source/Runtime/PhysicsCore, ModuleRules defaults to Runtime), so
+            // this does not reintroduce the Editor-module problem that broke Shipping
+            // on 2026-10-04 -- Tests/GNModuleBoundaryTests.cpp enforces that.
+            "PhysicsCore"
         });
 
         PublicIncludePaths.Add("GrandpaNight");
