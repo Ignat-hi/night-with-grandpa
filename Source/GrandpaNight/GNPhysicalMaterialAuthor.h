@@ -134,7 +134,7 @@ struct FGNPhysicalMaterialSpec
 	/** The EPhysicalSurface INTEGER, never its name. See the header's rename warning. */
 	UPROPERTY(BlueprintReadOnly, Category = "GN|Surface") int32 SurfaceOrdinal = 0;
 
-	/** e.g. "/Game/Art/LevelMats/PM_GN_WetConcrete". The .uasset path, no class suffix. */
+	/** e.g. "/Game/GrandpaNight/PhysicalMaterials/PM_GN_WetConcrete". The .uasset path, no class suffix. */
 	UPROPERTY(BlueprintReadOnly, Category = "GN|Surface") FString AssetPath;
 
 	/** A human label for the receipt. Carries no meaning to the engine. */

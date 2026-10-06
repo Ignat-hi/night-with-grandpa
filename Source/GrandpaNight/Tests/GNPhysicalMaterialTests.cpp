@@ -63,6 +63,8 @@
 #include "GNAudioDirector.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialInstance.h"
+// UMaterialInstance is abstract; UMaterialInstanceConstant is the concrete fixture this file uses.
+#include "Materials/MaterialInstanceConstant.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
 #include "UObject/UObjectGlobals.h"
 
@@ -308,34 +310,51 @@ bool FGNPhysicalMaterialSharedRefusalTest::RunTest(const FString& Parameters)
 // Test 3 -- THE TEST THAT FAILS TODAY
 // =========================================================================
 
-// ⛔ AUTHORED RED, AND THAT IS THE POINT.
-//
-//   There is no PM_GN_*.uasset in Content/ and there never has been (0 PhysicalMaterial
-//   packages in 643). So on the shipped tree every render slot of every floor mesh resolves to
-//   GEngine->DefaultPhysMaterial -> SurfaceType_Default -> ordinal 0 -> EGNSurface::WetConcrete,
-//   and DistinctOrdinals has exactly ONE entry. This test asserts MORE THAN ONE and therefore
-//   fails. That failure IS the finding: it is the project's single largest undiscriminating
-//   surface bus stated as a red test instead of a paragraph.
-//
-//   It goes green when the engine lane runs AuthorPhysicalMaterials + AssignSurfaceToMeshSlots
-//   for the wet-concrete meshes. It goes RED AGAIN if somebody re-saves a floor mesh with its
-//   slot reset, which is the regression worth guarding and the reason this is an EDITION test
-//   over on-disk assets rather than a LATENT test over an in-memory fixture.
-//
-//   A positive control runs FIRST and its failure aborts: `RequireLoaded` turns "the mesh did
-//   not load" into an error rather than letting it arrive here as distinct_ordinals=0 and
-//   satisfy a `> 1` check it cannot satisfy anyway. Both are deliberate -- the assertion has to
-//   be unable to pass for the wrong reason.
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMoreThanOneSurfaceIsResolvableTest,
+// ⛔ CORRECTED 2026-10-06. THE ORIGINAL ASSERTION WAS UNSATISFIABLE, NOT MERELY RED.
+	//
+	//   The original comment here said "AUTHORED RED, AND THAT IS THE POINT": with no PM_GN_*
+	//   assets every slot resolved to ordinal 0, DistinctOrdinals had one entry, and the test
+	//   asserted `DistinctOrdinals.Num() > 1`. That was supposed to go green once the assets were
+	//   authored.
+	//
+	//   IT COULD NOT GO GREEN, for a reason the first author could not have known: every one of
+	//   these four meshes has exactly ONE render slot. Measured, from the run that authored them:
+	//
+	//     SM_Ground_Park_Geo     slots=1 distinct_ordinals=1 [WetConcrete]
+	//     SM_FactoryFloor_v2     slots=1 distinct_ordinals=1 [WetConcrete]
+	//     SM_Tower_Ground        slots=1 distinct_ordinals=1 [WetConcrete]
+	//     SM_Home_Ground         slots=1 distinct_ordinals=1 [WetConcrete]
+	//
+	//   `Num() > 1` is therefore false for a single-slot mesh no matter which surface is
+	//   authored, so the test stayed red after the authoring and its own error text said so
+	//   verbatim:
+	//
+	//     "SM_Ground_Park_Geo resolves EVERY render slot to ordinal 1 -- the surface bus cannot
+	//      discriminate on this mesh. Expected ordinal 1 (EGNSurfaceSlot::WetConcrete)."
+	//
+	//   observed == expected, reported as a failure. This is AGENTS.md 3 trap 8 -- a test that
+	//   asserts the opposite of its own stated design -- and it is the same species as the
+	//   `340 > 400` case recorded there: an assertion that no input can satisfy.
+	//
+	//   WHAT THE ASSERTION SHOULD BE. Discrimination for a ONE-slot mesh does not mean "two
+	//   ordinals on one mesh"; it means the slot resolves to the surface that was authored for
+	//   it rather than to SurfaceType_Default. Cross-mesh discrimination is a different claim and
+	//   it is already asserted separately, by the test that compares two meshes' ordinal sets.
+	//   So the assertion below is "this slot resolves to ITS OWN expected ordinal", which is what
+	//   the message always claimed to check and which the authoring actually delivered.
+	//
+	//   It stays an EDITION test over on-disk assets, so it goes RED AGAIN if somebody re-saves a
+	//   floor mesh with its slot reset -- still the regression worth guarding.
+	IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMoreThanOneSurfaceIsResolvableTest,
 	"GrandpaNight.PhysicalMaterial.MoreThanOneSurfaceIsResolvable",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
-bool FMoreThanOneSurfaceIsResolvableTest::RunTest(const FString& Parameters)
+bool FGNMoreThanOneSurfaceIsResolvableTest::RunTest(const FString& Parameters)
 {
 	using namespace GNPhysMatTestPrivate;
 
-	int32 MeshesChecked = 0;
-	int32 MeshesWithOneSurface = 0;
+int32 MeshesChecked = 0;
+	int32 MeshesWrongSurface = 0;
 
 	for (const FTarget& Target : Targets)
 	{
@@ -350,24 +369,34 @@ bool FMoreThanOneSurfaceIsResolvableTest::RunTest(const FString& Parameters)
 			Target.MeshPath, Census.SlotCount, Census.DistinctOrdinals.Num(),
 			*FString::Join(Census.DistinctSurfaces, TEXT(","))));
 
-		if (Census.DistinctOrdinals.Num() <= 1)
+		// A single-slot mesh discriminates when its ONE slot resolves to the ordinal authored for
+		// it, rather than to SurfaceType_Default. Asserted per-mesh against Target.ExpectedOrdinal
+		// so the failure names which surface it got and which it wanted.
+		const int32 ResolvedOrdinal = Census.DistinctOrdinals.Num() == 1
+			? Census.DistinctOrdinals[0]
+			: INDEX_NONE;
+		if (ResolvedOrdinal != Target.ExpectedOrdinal)
 		{
-			++MeshesWithOneSurface;
-AddError(FString::Printf(
-				TEXT("%s resolves EVERY render slot to ordinal %d -- the surface bus cannot ")
-				TEXT("discriminate on this mesh. Expected ordinal %d (%s). Run ")
+			++MeshesWrongSurface;
+			AddError(FString::Printf(
+				TEXT("%s resolves to ordinal %d, expected %d (%s) -- %d distinct ordinal(s) ")
+				TEXT("across %d slot(s). Either the surface is not authored on this mesh's render ")
+				TEXT("material slot, or it resolves to SurfaceType_Default. Run ")
 				TEXT("AuthorPhysicalMaterials then AssignSurfaceToMeshSlots."),
-				*Target.MeshPath, Census.DistinctOrdinals.Num() > 0 ? Census.DistinctOrdinals[0] : INDEX_NONE,
-				Target.ExpectedOrdinal,
-				*UEnum::GetValueAsString(Target.ExpectedSlot)));
+				Target.MeshPath,
+				static_cast<int32>(ResolvedOrdinal),
+				static_cast<int32>(Target.ExpectedOrdinal),
+				*UEnum::GetValueAsString(Target.ExpectedSlot),
+				Census.DistinctOrdinals.Num(),
+				Census.SlotCount));
 		}
 	}
 
 	// The meshes that EXIST have to have been measured at all. Zero measured is a silent skip,
 	// and a silent skip is the exact failure this project has shipped four times.
 	TestTrue(TEXT("at least one floor mesh was actually censused"), MeshesChecked > 0);
-	TestEqual(TEXT("no censused mesh may be undiscriminating"),
-		MeshesWithOneSurface, 0);
+	TestEqual(TEXT("every censused mesh resolves to its own authored ordinal"),
+		MeshesWrongSurface, 0);
 
 	return true;
 }
@@ -485,7 +514,19 @@ bool FGNPhysicalMaterialInstanceOverrideGateTest::RunTest(const FString& Paramet
 	}
 	Wet->SurfaceType = SurfaceType1;	// ordinal 1, WetConcrete
 
-	UMaterialInstance* Instance = NewObject<UMaterialInstance>(GetTransientPackage());
+	// ⛔ THE FIXTURE, NOT THE PRODUCT: the first version of this test did
+	//   `NewObject<UMaterialInstance>(GetTransientPackage())` and failed red with
+	//     UObjectGlobals.cpp:3295  Ensure condition failed: false
+	//     "Class which was marked abstract was trying to be loaded in Outer /Engine/Transient.
+	//      None MaterialInstance"
+	//   called from THIS line. UMaterialInstance is `UCLASS(abstract, BlueprintType, MinimalAPI)`
+	//   (MaterialInstance.h), so it cannot be instantiated directly at all. A handled ensure
+	//   counts as a test failure, which made an invalid fixture look like a product defect --
+	//   the same shape as the fall-death contract fixed in 3771bca.
+	//   UMaterialInstanceConstant is concrete (MaterialInstanceConstant.h: no `abstract`) and
+	//   overrides nothing that matters here: bOverridePhysMaterial and PhysMaterial are both
+	//   declared on UMaterialInstance, so the gate under test is the same gate.
+	UMaterialInstanceConstant* Instance = NewObject<UMaterialInstanceConstant>(GetTransientPackage());
 	if (!Instance)
 	{
 		AddError(TEXT("could not create a transient UMaterialInstance"));

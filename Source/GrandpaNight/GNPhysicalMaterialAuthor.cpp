@@ -256,21 +256,21 @@ TArray<FGNPhysicalMaterialSpec> UGNPhysicalMaterialAuthorLibrary::GetPhysicalMat
 	FGNPhysicalMaterialSpec Wet;
 	Wet.Slot			= EGNSurfaceSlot::WetConcrete;
 	Wet.SurfaceOrdinal	= OrdWetConcrete;
-	Wet.AssetPath		= TEXT("/Game/Art/LevelMats/PM_GN_WetConcrete");
+	Wet.AssetPath		= TEXT("/Game/GrandpaNight/PhysicalMaterials/PM_GN_WetConcrete");
 	Wet.DisplayName		= TEXT("WetConcrete");
 	Specs.Add(Wet);
 
 	FGNPhysicalMaterialSpec Gravel;
 	Gravel.Slot			= EGNSurfaceSlot::Gravel;
 	Gravel.SurfaceOrdinal	= OrdGravel;
-	Gravel.AssetPath		= TEXT("/Game/Art/LevelMats/PM_GN_Gravel");
+	Gravel.AssetPath		= TEXT("/Game/GrandpaNight/PhysicalMaterials/PM_GN_Gravel");
 	Gravel.DisplayName		= TEXT("Gravel");
 	Specs.Add(Gravel);
 
 	FGNPhysicalMaterialSpec Grate;
 	Grate.Slot			= EGNSurfaceSlot::MetalGrate;
 	Grate.SurfaceOrdinal	= OrdMetalGrate;
-	Grate.AssetPath		= TEXT("/Game/Art/LevelMats/PM_GN_MetalGrate");
+	Grate.AssetPath		= TEXT("/Game/GrandpaNight/PhysicalMaterials/PM_GN_MetalGrate");
 	Grate.DisplayName	= TEXT("MetalGrate");
 	Specs.Add(Grate);
 
@@ -477,7 +477,9 @@ FGNPhysicalMaterialResult UGNPhysicalMaterialAuthorLibrary::AuthorPhysicalMateri
 	R.Failures	= Rec.JoinFailures();
 	R.bPassed	= (R.Failures.IsEmpty());
 
-	UE_LOG(LogGNPhysMat, Log, TEXT("[GNLog] physmat author %s created=%d reused=%d: %s"),
+	// Rec.Numbers is TMap<FString, float>, so FindRef returns a FLOAT. %d on a float trips
+	// UE's format-string checker (DNeedsIntegerArg); %.0f prints these counts as integers.
+	UE_LOG(LogGNPhysMat, Log, TEXT("[GNLog] physmat author %s created=%.0f reused=%.0f: %s"),
 		R.bPassed ? TEXT("PASSED") : TEXT("FAILED"),
 		Rec.Numbers.FindRef(TEXT("created_count")),
 		Rec.Numbers.FindRef(TEXT("reused_count")),
@@ -866,7 +868,7 @@ FGNSurfaceCensus UGNPhysicalMaterialAuthorLibrary::CensusMeshSurfaces(const FStr
 		// slots (StaticMesh.h:507). Reported so a refusal from AssignSurfaceToMeshSlots can be
 		// matched to a census row.
 		const TArray<FStaticMaterial>& RenderSlots = Mesh->GetStaticMaterials();
-		if (RenderSlots.IsValidIndex(Index) && RenderSlots[Index].MaterialInterface.IsValid())
+		if (RenderSlots.IsValidIndex(Index) && IsValid(RenderSlots[Index].MaterialInterface.Get()))
 		{
 			SlotReport.MaterialPath = RenderSlots[Index].MaterialInterface->GetPathName();
 		}
