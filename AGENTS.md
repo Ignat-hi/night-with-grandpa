@@ -206,13 +206,15 @@ Full detail and the log evidence: `docs/topic/build-and-toolchain.md`.
 > `:869` `bForceRebuildOnLoad=True`. A pointer that lands on a comment in a file you are about to
 > argue about reads as confirmation — that is how it survived one round.
 
-**The live value was 144 / 35**, and 144 is the *engine* default
-(`FallbackAgentRadius = 35.f`, `FallbackAgentHeight = 144.f` — `UNVERIFIED` in this
-environment: the engine source tree is not on this machine, so the file/line cannot be
-re-derived here; see `Research/ai_log_evidence_audit_2026-09-29.md` row 1). So **no agent
-value was ever serialised on either `RecastNavMesh`**. It ran shorter than the player's
-164 cm capsule — a silent AI blocker that presents as "the AI is dumb": no error, no log
-line, no assert.
+**CORRECTED 2026-10-07 (`Research/navmesh_agent_cause_2026-10-07.md`): the live values were SWAPPED.**
+The engine defaults are `FallbackAgentRadius = 35.f`, `FallbackAgentHeight = 144.f`
+(`Engine\Private\AI\Navigation\NavigationTypes.cpp:26-27`, measured this session, not
+`UNVERIFIED` — the engine source IS on this machine at `C:\Users\Ignat\UE5.8`). The
+`.ini` carried them the other way, and `+SupportedAgents=(…)` sat in the WRONG
+`[/Script/NavigationSystem.RecastNavMesh]` section (which has no such member), while the
+live `NavigationSystemV1` section had none — so no agent value was ever serialised where
+the engine reads it. **It ran shorter than the player's 164 cm capsule** — a silent AI
+blocker that presents as "the AI is dumb": no error, no log line, no assert.
 
 **The correct authored value is 44 / 192**, matched to `BP_Threat`'s collision capsule
 (`Source/GrandpaNight/GNThreat.cpp:850` `InitCapsuleSize(44.0f, 96.0f)` → 44 r / 192 h). ⛔ That
