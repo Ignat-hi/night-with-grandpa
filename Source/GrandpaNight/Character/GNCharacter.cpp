@@ -16,6 +16,8 @@
 #include "GrandpaNightGameMode.h"
 #include "Perception/AISense_Hearing.h"
 #include "Kismet/GameplayStatics.h"
+#include "Engine/World.h"
+#include "Engine/OverlapResult.h"
 
 // Stable, greppable band name, and the same construction — with the same
 // reason — as GNThreatStateName in GNThreat.cpp: UEnum::GetValueAsString
@@ -331,7 +333,15 @@ void AGNCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
-	// 0. Abilities FIRST, because both of them change what the later two read.
+	// 0. FLOOR CONTAINMENT FIRST, before anything that can read or move the
+	// pawn. Every other step in this Tick is about deciding what the player
+	// wants; this one is about whether there is still a world to want it in. A
+	// pawn 4 km below the park has a battery to drain and a sprint to run, and
+	// a containment step that ran last would spend this frame doing all three
+	// before noticing.
+	UpdateFloorContainment(DeltaSeconds);
+
+	// 1. Abilities, because both of them change what the later two read.
 	// UpdateAbilities ends a peek whose timer ran out, and UpdateFlashlightBattery
 	// can kill the light — and a sprint or a footstep that resolved before those
 	// facts were known would be a sprint or a footstep on a frame the player had
@@ -801,6 +811,321 @@ void AGNCharacter::Landed(const FHitResult& Hit)
 	if (!bDead)
 	{
 		MakeNoiseForAI(LandingNoiseLoudness, GetActorLocation());
+	}
+}
+
+// ============================================================================
+// FLOOR CONTAINMENT
+//
+// The measured defect this exists to end, quoted from the log rather than
+// paraphrased (_staging/pie_L_ParkNight_223254.log, 3 529 lines):
+//
+//   :3425  chase start CHASE_1  player=(-4090,  4400,    101)
+//   :3455  chase end   CHASE_1  player=(-8282,  4400, -14142)
+//   :3481  chase start CHASE_2  player=(-27251, 4400, -427516)
+//   :3490  chase end   CHASE_2  player=(-27251, 4400, -435547)
+//
+// Y is CONSTANT at 4400 across 23 161 cm of X and 435 546 cm of Z. The pawn was
+// not teleported and not shoved; it walked west until the ground ran out, and
+// then it fell for four kilometres without ever landing.
+//
+// WHY Landed() NEVER SAW IT, which is the part that made this a week-long
+// blind spot: `FallDeathHeight` (150 cm, GNCharacter.h) is checked in Landed(),
+// and Landed() runs ON LANDING. A pawn that leaves the world never lands. So
+// the product's own fall-death contract is structurally incapable of catching
+// this, and the night then resolved `OnNightSurvived` - a SURVIVAL RECEIPT BUILT
+// ON A PAWN THAT WAS NO LONGER IN THE GAME.
+//
+// WHERE THE GROUND ENDS, measured this session from the level itself rather
+// than inferred from the fall. One pass over every actor of L_ParkNight, map
+// asserted three ways (loaded World object's name; EditorLevelLibrary's editor
+// world name; its full path), 314 actors, 289 StaticMeshActors
+// (_staging/w13_park_census.json):
+//
+//   SM_Ground_Park (mesh SM_Ground_Park_Geo) world AABB  X[-6000, +6000]
+//                                                            Y[-6000, +6000]
+//
+// A 120 m square. The spawn the game used, (-2500, 4400), is therefore 3500 cm
+// from the west edge and 1600 cm from the north edge - and a stepping-out probe
+// from x=-2000 west in 250 cm steps finds its first uncovered x at -6250, which
+// is the -6000 face on a 250 cm grid. Two instruments, one answer, and it is
+// the same number the fall triangulates.
+//
+// WHY NOT A RECTANGULAR CLAMP. A hardcoded play rect was rejected, on
+// measurement rather than taste: the authored park content already spans
+// X[-2154, +2154] Y[-2355, +1574] (chain fence, 17 wall segments, gate), so any
+// rect that contains it must be authored per level; and there is no per-level
+// pawn asset to author it on - DefaultGame.ini sets no DefaultPawnClass override,
+// GrandpaNightGameMode.cpp:68 sets AGNCharacter::StaticClass() directly, and
+// there is NO GNCharacter Blueprint anywhere under Content/. A rectangle would
+// therefore be a single C++ default silently applied to four levels, three of
+// which have multi-floor geometry (the tower climbs 0 -> 1960 cm, the home has
+// a stairwell). Instead the boundary IS the walkable surface the level actually
+// has: prevention probes ahead of the pawn, so the rim is where the geometry
+// stops and not where a number says.
+// ============================================================================
+
+namespace GNFloorContainmentPrivate
+{
+	/**
+	 * One downward LINE TRACE and nothing else. Shared by both halves so the
+	 * datum and the probe can never disagree about the same world on the same
+	 * tick - the reason the driver's own note insists on one shared trace.
+	 *
+	 * @param OutFloorZ  the hit's impact Z on success, untouched on failure.
+	 * @return false when there is no blocking hit. A FALSE IS THE MEASUREMENT:
+	 *         this is a void, and the callers treat it as one.
+	 */
+	bool TraceDown(const UWorld& World, const FVector& From, double ReachCm,
+		FCollisionQueryParams& Query, float& OutFloorZ)
+	{
+		const FVector To = From - FVector(0.0, 0.0, ReachCm);
+		FHitResult Hit;
+		if (!World.LineTraceSingleByChannel(Hit, From, To, ECC_Visibility, Query))
+		{
+			return false;
+		}
+		// `Hit.ImpactPoint.Z` is a double in UE5 and OutFloorZ is a float
+		// throughout this class (it is a UPROPERTY-typed field and a
+		// BlueprintPure return), so this is an explicit narrowing and not an
+		// accident. The trip test further down does its own arithmetic in double
+		// for the reason GNVerbDriver.cpp gives: the value is four orders of
+		// magnitude away from zero.
+		OutFloorZ = static_cast<float>(Hit.ImpactPoint.Z);
+		return true;
+	}
+}
+
+bool AGNCharacter::TraceFloorUnder(const FVector& At, float& OutFloorZ) const
+{
+	const UWorld* const World = GetWorld();
+	if (World == nullptr)
+	{
+		return false;
+	}
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(GNCharacterFloorArm), /*bTraceComplex*/ false);
+	Query.AddIgnoredActor(this);
+	return GNFloorContainmentPrivate::TraceDown(
+		*World, At, FloorArmingTraceCm, Query, OutFloorZ);
+}
+
+bool AGNCharacter::TraceFloorAhead(const FVector& From, float& OutFloorZ) const
+{
+	const UWorld* const World = GetWorld();
+	if (World == nullptr)
+	{
+		return false;
+	}
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(GNCharacterFloorAhead), /*bTraceComplex*/ false);
+	Query.AddIgnoredActor(this);
+	// The probe starts at the pawn's origin height and reaches DOWN from a point
+	// already placed FloorProbeAheadCm ahead, so a probe point that is itself
+	// below the floor cannot happen.
+	return GNFloorContainmentPrivate::TraceDown(
+		*World, From, FloorProbeDownCm, Query, OutFloorZ);
+}
+
+void AGNCharacter::UpdateFloorContainment(float DeltaSeconds)
+{
+	(void)DeltaSeconds;
+
+	// A dead pawn is out of the game and its corpse is not a defect to police.
+	if (bDead)
+	{
+		return;
+	}
+
+	const FVector Location = GetActorLocation();
+	const FRotator Rotation = GetActorRotation();
+	UCharacterMovementComponent* const Move = GetCharacterMovement();
+
+	// `IsFalling()` rather than MovementMode, for the reason GNCharacter.cpp:776
+	// already gives: MovementMode is not exposed on the component and
+	// IsFalling() is the public accessor that also covers a custom falling mode.
+	const bool bFalling = (Move != nullptr) && Move->IsFalling();
+
+	// One trace, one answer, reused by every decision below.
+	float ProbedFloorZ = 0.0f;
+	const bool bFloorUnderPawn = TraceFloorUnder(Location, ProbedFloorZ);
+
+	// ---- PREVENTION ---------------------------------------------------------
+	// A separate block and deliberately NOT nested inside the invariant below:
+	// the probe must still be able to arm on a tick when the datum is already
+	// latched, because a pawn may spawn airborne and find ground a frame later.
+	if (!bFloorProbeArmed && bFloorUnderPawn)
+	{
+		bFloorProbeArmed = true;
+		if (!bFloorProbeArmLogged)
+		{
+			bFloorProbeArmLogged = true;
+			UE_LOG(LogGNLog, Log,
+				TEXT("[GNLog] character floor probe ARMED floor_z=%.1f pawn_origin_z=%.1f "
+					 "gap=%.1fcm - movement input is now gated on a floor %.1fcm ahead"),
+				ProbedFloorZ, Location.Z, Location.Z - ProbedFloorZ, FloorProbeAheadCm);
+		}
+	}
+
+	// ---- THE DATUM ----------------------------------------------------------
+	//
+	// The safety property, and it is this: THE DATUM NEVER FOLLOWS THE PAWN DOWN
+	// WHILE THE PAWN IS IN THE AIR. A datum that follows the pawn cannot catch
+	// the pawn. GNVerbDriver reached this the hard way - its own receipt records
+	// that a pawn PLACED off-world (bad spawn, level script, physics shove) is
+	// not in MOVE_Falling and so dragged an earlier re-following datum down with
+	// it, and the guard then measured the fall against itself and stayed silent.
+	//
+	// The rule here, stated once so it can be tested:
+	//
+	//   the datum moves DOWN only on a GROUNDED sample that has a CONFIRMED
+	//   floor under the pawn, and it never moves UP.
+	//
+	// Each clause is load-bearing:
+	//   * "grounded"     - a falling pawn's origin is not a floor, and latching
+	//                       one would set the datum in mid-air.
+	//   * "confirmed"    - this is the clause that a placed off-world pawn fails.
+	//                       It is 4 km down with nothing beneath it, so there is
+	//                       no floor to confirm and the datum stays put.
+	//   * "never up"     - ratcheting up on a jump would make every subsequent
+	//                       jump a fall, and the driver's tests already proved
+	//                       that shape fires on every jump in every night.
+	//
+	// The cost is stated rather than hidden, exactly as GNVerbDriver states its
+	// own: a level that descends more than the margin in one continuous stretch
+	// steps the datum down on its first grounded sample there, so unlike a
+	// strictly frozen datum this is correct on a multi-floor level - the tower
+	// (0 -> 1960 cm) and the home stairwell both work without a setter.
+	if (!bFalling && bFloorUnderPawn)
+	{
+		if (!bFloorDatumSet)
+		{
+			bFloorDatumSet = true;
+			// Set BEFORE the log, not after: the receipt prints the datum, and a
+			// datum that reads 0 on the one line that says it was latched is a
+			// receipt that disagrees with the object it was printed from.
+			FloorDatumZ = static_cast<float>(Location.Z);
+			FloorSafeLocation = Location;
+			UE_LOG(LogGNLog, Log,
+				TEXT("[GNLog] character floor datum latched floor_z=%.1f margin=%.1f "
+					 "probe_ahead=%.1f floor_under_pawn=1 from pawn origin at "
+					 "loc=(%.1f,%.1f,%.1f)"),
+				FloorDatumZ, FloorContainmentMarginCm, FloorProbeAheadCm,
+				Location.X, Location.Y, Location.Z);
+		}
+		else if (Location.Z < FloorDatumZ)
+		{
+			// A real, confirmed, grounded descent. Stepping the datum down here is
+			// what keeps the tower's upper deck and the home's stairwell legal.
+			FloorDatumZ = static_cast<float>(Location.Z);
+		}
+	}
+
+	// ---- THE RESCUE POINT ---------------------------------------------------
+	//
+	// Refreshed on every grounded, in-bounds sample, and separate from the datum
+	// for the reason it has to be: a rescue point that is only ever the spawn
+	// teleports the pawn back to t=0 and throws away wherever it had walked.
+	// "In-bounds" means at or above datum - margin, so an off-world position can
+	// never be recorded as safe.
+	if (!bFalling && Location.Z >= FloorDatumZ - FloorContainmentMarginCm)
+	{
+		FloorSafeLocation = Location;
+	}
+
+	// ---- THE INVARIANT ------------------------------------------------------
+	//
+	// Arithmetic, not a trace: it has to hold in a world with no geometry at
+	// all, which is what makes it testable headlessly and what makes it an
+	// invariant rather than a heuristic.
+	//
+	// `double`, not `float`: FVector is FVector3d in UE5, so Location.Z is a
+	// double and the depth here is four orders of magnitude away from zero.
+	const double Depth = (static_cast<double>(FloorDatumZ) - FloorContainmentMarginCm) - Location.Z;
+
+	if (Depth <= 0.0)
+	{
+		// ---- prevention fires on the way out ---------------------------------
+		//
+		// Only while the pawn is trying to move and is not already falling: a
+		// deliberate jump is not an attempt to walk off a ledge, and a falling
+		// pawn has no input left to drop.
+		//
+		// `Move->ConsumeInputVector()` rather than zeroing a field, because the
+		// accumulated input is the movement component's own `PawnInputVector` and
+		// ConsumeInputVector is the engine's own way to take it back: it returns
+		// the accumulated vector AND clears it, so the drop is complete rather
+		// than partial. (It is `UPawnMovementComponent::ConsumeInputVector`;
+		// there is no `APawn`/`AActor` function of that name, which the compiler
+		// reports as C3861 if you reach for one.)
+		//
+		// It is also ORDER-INDEPENDENT: whether this runs before or after the
+		// movement component consumes the vector, the pawn loses this tick's
+		// input, so it decelerates AT the rim. At WalkSpeed 240 cm/s one frame
+		// is ~4 cm, and at the rim it loses the input again every tick - which is
+		// the property that matters.
+		if (Move != nullptr && !bFalling && bFloorProbeArmed
+			&& !FloorSafeLocation.IsNearlyZero())
+		{
+			const FVector Ahead = Location + Rotation.Vector() * FloorProbeAheadCm;
+			float ProbeFloorZ = 0.0f;
+			if (!TraceFloorAhead(Ahead, ProbeFloorZ))
+			{
+				Move->ConsumeInputVector();
+				++FloorProbeBlocks;
+				UE_LOG(LogGNLog, Verbose,
+					TEXT("[GNLog] character floor probe BLOCKS blocks=%d floor_ahead=0 "
+						 "ahead=(%.1f,%.1f,%.1f) loc=(%.1f,%.1f,%.1f)"),
+					FloorProbeBlocks, Ahead.X, Ahead.Y, Ahead.Z,
+					Location.X, Location.Y, Location.Z);
+			}
+		}
+		return;
+	}
+
+	// ---- TRIP ---------------------------------------------------------------
+	//
+	// One Error line, carrying the whole receipt: the transform, the falling
+	// flag, the depth, the datum it was judged against, the restore point, and
+	// the velocity. A rescue that logs only "rescued" cannot be checked by a
+	// reader afterwards, and this is a line a run is quoted from.
+	++FloorContainmentTrips;
+
+	LastFloorContainmentLine = FString::Printf(
+		TEXT("[GNLog] character PAWN_BELOW_FLOOR trips=%d loc=(%.1f,%.1f,%.1f) "
+			 "rot=(pitch=%.2f,yaw=%.2f,roll=%.2f) vel=(%.1f,%.1f,%.1f) falling=%d "
+			 "floor_z=%.1f margin=%.1f below_by=%.1f restore=(%.1f,%.1f,%.1f)"),
+		FloorContainmentTrips,
+		Location.X, Location.Y, Location.Z,
+		Rotation.Pitch, Rotation.Yaw, Rotation.Roll,
+		GetVelocity().X, GetVelocity().Y, GetVelocity().Z,
+		bFalling ? 1 : 0,
+		FloorDatumZ, FloorContainmentMarginCm, Depth,
+		FloorSafeLocation.X, FloorSafeLocation.Y, FloorSafeLocation.Z);
+
+	UE_LOG(LogGNLog, Error, TEXT("%s"), *LastFloorContainmentLine);
+
+	// TeleportPhysics, not TeleportNone: the capsule must end the move outside
+	// the geometry it was in, not swept through it. The four-argument overload
+	// is `(Location, bSweep, OutSweepHitResult, TeleportType)` - the two-argument
+	// form takes a BOOL there, not an ETeleportType, and the compiler reports the
+	// mismatch as C2664 rather than saying so.
+	SetActorLocation(FloorSafeLocation, /*bSweep*/ false, /*OutSweepHitResult*/ nullptr,
+		ETeleportType::TeleportPhysics);
+
+	// StopMovement immediately, and then leave MOVE_Falling if we are in it. The
+	// second call is not belt-and-braces: a pawn rescued into MOVE_Falling with
+	// a cleared velocity falls again on the next movement tick, and the guard
+	// re-trips every frame - a log flood that gets the one Error line ignored.
+	if (Move != nullptr)
+	{
+		Move->StopMovementImmediately();
+		if (Move->IsFalling())
+		{
+			Move->SetMovementMode(MOVE_Walking);
+		}
+
+		// Drop this frame's input as well, so the rescue is not immediately
+		// undone by an input vector that was queued before the restore.
+		Move->ConsumeInputVector();
 	}
 }
 

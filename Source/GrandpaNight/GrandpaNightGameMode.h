@@ -6,6 +6,9 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
+
+class APlayerStart;
+class AController;
 #include "GNGameTypes.h"
 // FTimerHandle, for the nav-projection retry loop. CoreMinimal does not carry
 // it on every configuration, and naming the header is cheaper than discovering
@@ -512,6 +515,66 @@ protected:
 
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
+
+	/**
+	 * WHICH PlayerStart the game spawns at. See the .cpp for the measurement.
+	 *
+	 * The short version: there is no engine source on this machine, so the
+	 * reason the engine rejected the authored start was UNVERIFIED, and the
+	 * fix does not guess at it. This override exists to make the choice
+	 * deterministic and to PRINT the whole candidate set every night, so the
+	 * reason becomes a measurement instead of an assumption.
+	 *
+	 * SIGNATURE, and it is not the one most snippets show. The compiler reports
+	 * the base as
+	 *     `AActor* AGameModeBase::ChoosePlayerStart_Implementation(AController*)`
+	 * - ONE parameter, no trailing `bool bOnlyValid`, and returning `AActor*`
+	 * rather than `APlayerStart*`. Declaring the older
+	 * `APlayerStart*(AController*, bool)` fails to compile with C3668 and also
+	 * HIDES the base declaration (C2644). The return is a widened `AActor*` so
+	 * a GameMode may return a non-PlayerStart spawn actor; this one only ever
+	 * returns an `APlayerStart*`, narrowed once, with the cast stated.
+	 */
+	virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
+
+	/**
+	 * Can a default pawn actually be spawned at this marker's transform?
+	 *
+	 * The engine's own question, asked the engine's own way: does the pawn's
+	 * capsule overlap static geometry here? This is the half of the selection
+	 * rule that decides whether there is a player in the game at all.
+	 *
+	 * MEASURED, and it is the answer to the open question in
+	 * Research/park_play_space_resolution_2026-10-06.md §8.1 - the mechanism by
+	 * which the engine ended up on `PlayerStart_1`. It is NOT a preference, NOT a
+	 * reachability test and NOT a score. `PlayerStart_0` is UNSPAWNABLE because
+	 * two authored trees occupy it:
+	 *
+	 *   AAA_Treeline_05   SM_ParkTree_Decid  X[  935, 2310] Y[-2794,-1719] Z[-469, 958]
+	 *   AAA_ApronTree_07  SM_ParkTree_Broad  X[ 1547, 2259] Y[-2224,-1956] Z[-100, 695]
+	 *
+	 * so a "pick the better marker" rule with no fit test removes the player from
+	 * the game entirely. See `ChoosePlayerStart_Implementation` in the .cpp.
+	 *
+	 * @return true when nothing static overlaps the pawn capsule here. An
+	 *         uninspectable world returns TRUE, so this never removes a
+	 *         candidate the engine itself would have used.
+	 */
+	bool CanPawnFitAt(const APlayerStart& Start) const;
+
+	/**
+	 * Centroid of the level's authored static geometry, in XY.
+	 *
+	 * Cached per world and computed once, because ChoosePlayerStart is called on
+	 * every pawn spawn and the scan is O(actors). This is the definition of
+	 * "inside the park": the middle of what the level actually built.
+	 */
+	const FVector& GetAuthoredCentroidXY() const;
+
+	/** True once the centroid above has been computed for this world. */
+	mutable bool bAuthoredCentroidComputed = false;
+	mutable FVector AuthoredCentroidXY = FVector::ZeroVector;
+	mutable int32 AuthoredStaticMeshCount = 0;
 
 	/** Grandpa class to spawn (set per-phase in level, or via SpawnThreat). */
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Threat")

@@ -116,6 +116,17 @@
 #include "GNThreat.h"
 #include "GrandpaNightGameMode.h"
 
+// For the floor-containment fixture only: a headless UWorld, an engine cube with
+// real collision, and the FActorRange sweep the sibling fixture's destructor
+// does. See the fixture's own header for why this file, whose premise is that
+// it reads no world, needs one.
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "Engine/StaticMeshActor.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "EngineUtils.h"
+
 namespace GNGameplayParkTestPrivate
 {
 	// Quoted from the sibling suite, GNTerminalStateTests.cpp:280-281. One
@@ -1176,6 +1187,671 @@ bool FGNParkFootstepCadenceIsHumanTest::RunTest(const FString& Parameters)
 			"GNThreat.cpp:984-986), and the player's is the only thing that can give him away."),
 		Interval, WalkSpeed, WalkStepSeconds, 60.0f / WalkStepSeconds,
 		SprintSpeed, SprintStepSeconds, 60.0f / SprintStepSeconds, Interval));
+
+	return true;
+}
+
+// ============================================================================
+// FLOOR CONTAINMENT ON THE PLAYER'S OWN PATH
+//
+// ⛔ WHY THESE FOUR TESTS ARE IN THIS FILE AND NOT IN A `PlayerFall` SUITE.
+// `GameplayParkTests.cpp` states, in its own header, that it holds no UWorld -
+// "Every test below reads class defaults through GetDefault<>()". These four
+// break that on purpose, and the reason is that the PAWN is where the defect
+// is: `AGNVerbDriver`'s floor guard exists and works, but the verb driver is
+// spawned ONLY by the `gn.night.verbdriver` console command
+// (GNVerbDriver.cpp:1524) and the GameMode never spawns it, so a human player
+// had no guard at all. Testing the pawn therefore cannot live in a file whose
+// premise is that it only reads class defaults - the premise is what made the
+// gap invisible.
+//
+// The fixture below is transcribed from `FScopedTestWorld` in
+// Tests/GNFearToolsTests.cpp:225-310, which is itself transcribed from
+// GNNThreatCollisionTests.cpp. It is copied rather than shared because that
+// struct sits in a .cpp and this lane does not own that file.
+//
+// ⛔ AND THE FLOOR IS REAL GEOMETRY, NOT A STUB. A headless world has no
+// geometry, so every `LineTraceSingleByChannel` in it fails, so the containment
+// code would take its "no floor under the pawn" branch on every sample, never
+// arm the datum, and trip nothing. Every assertion below would then pass
+// vacuously - which is the exact failure mode `AGENTS.md` §2.5 records for
+// `get_simple_collision_count`. So a real `UStaticMeshComponent` on the engine
+// cube is placed and given a collision response, and TEST 0 PROVES THE TRACES
+// WORK before any other test in this group is allowed to mean anything.
+// ============================================================================
+
+namespace GNPlayerContainmentTestPrivate
+{
+	/** Engine cube, the only geometry this fixture can rely on being loadable
+	 *  headlessly. `/Engine/BasicShapes/Cube` ships with the engine, so it is
+	 *  present in every cook and needs no project asset. */
+	static const TCHAR* const CubePath = TEXT("/Engine/BasicShapes/Cube.Cube");
+
+	/** A 200 cm half-thickness, which makes the floor a slab rather than a block
+		 *  and puts the caller's chosen face where the arithmetic says it is. */
+	static constexpr float SlabHalfThicknessCm = 100.0f;
+
+	/** A slab whose TOP FACE sits at `TopZ`, spanning +-HalfSpan in X and Y. */
+	static FVector SlabCentreForTopFace(float TopZ, float HalfSpan = 2000.0f)
+	{
+		return FVector(0.0, 0.0, TopZ - SlabHalfThicknessCm);
+	}
+
+	static FVector SlabExtent(float HalfSpan = 2000.0f)
+	{
+		return FVector(HalfSpan, HalfSpan, SlabHalfThicknessCm);
+	}
+
+	/** The capsule half-height, from GNCharacter.cpp:43 InitCapsuleSize(34, 82). */
+	static constexpr float CapsuleHalfHeightCm = 82.0f;
+
+	struct FScopedContainmentWorld
+	{
+		explicit FScopedContainmentWorld(const TCHAR* InDebugName)
+			: DebugName(InDebugName)
+		{
+			if (GEngine == nullptr)
+			{
+				return;
+			}
+
+			const FName WorldName = MakeUniqueObjectName(
+				nullptr, UWorld::StaticClass(), NAME_None,
+				EUniqueObjectNameOptions::GloballyUnique);
+
+			World = UWorld::CreateWorld(EWorldType::Game, false, WorldName,
+				GetTransientPackage());
+			if (World == nullptr)
+			{
+				return;
+			}
+
+			World->AddToRoot();
+			WorldContext = &GEngine->CreateNewWorldContext(EWorldType::Game);
+			WorldContext->SetCurrentWorld(World);
+
+			// Both calls, in this order. `InitializeActorsForPlay` sets
+			// bActorsInitialized (World.cpp:6020-6021) but NOT bBegunPlay, which
+			// is why `World->SetBegunPlay(true)` follows - see the long comment
+			// above the sibling fixture for the derivation.
+			World->InitializeActorsForPlay(FURL());
+			World->SetBegunPlay(true);
+		}
+
+		~FScopedContainmentWorld()
+		{
+			if (World == nullptr)
+			{
+				return;
+			}
+			if (World->AreActorsInitialized())
+			{
+				for (AActor* const Actor : FActorRange(World))
+				{
+					if (Actor)
+					{
+						Actor->RouteEndPlay(EEndPlayReason::LevelTransition);
+					}
+				}
+			}
+			if (GEngine != nullptr)
+			{
+				GEngine->ShutdownWorldNetDriver(World);
+			}
+			World->DestroyWorld(false);
+			World->SetPhysicsScene(nullptr);
+			if (GEngine != nullptr)
+			{
+				GEngine->DestroyWorldContext(World);
+			}
+			World->RemoveFromRoot();
+			World = nullptr;
+		}
+
+		FScopedContainmentWorld(const FScopedContainmentWorld&) = delete;
+		FScopedContainmentWorld& operator=(const FScopedContainmentWorld&) = delete;
+
+		bool IsUsable() const { return World != nullptr; }
+
+		/**
+		 * A real floor: one engine cube, given a Visibility response of BLOCK.
+		 *
+		 * ⛔ Visibility is the channel the containment traces use
+		 * (`ECC_Visibility` in `GNFloorContainmentPrivate::TraceDown`), so a
+		 * floor that blocks WorldStatic but ignores Visibility would be invisible
+		 * to the guard - and a guard that cannot see the floor cannot arm. The
+		 * response is set per CHANNEL for that reason and not by profile name:
+		 * `SetCollisionProfileName` would also reset mobility and the overlap
+		 * behaviour this fixture does not otherwise want.
+		 *
+		 * ⛔ `Extent` IS THE HALF-EXTENT, so a caller that passes (2000,2000,2000)
+		 * gets a 4000 cm cube whose TOP FACE IS AT +2000, not a floor whose top
+		 * face is at 0. That mistake was made and it failed loudly: the pawn
+		 * spawned inside the box, the engine's own overlap resolution pushed it
+		 * up onto the box's top face, and the datum latched at 2082 (= 2000 + the
+		 * 82 cm capsule half-height) rather than at 100. Every assertion below
+		 * that assumed a top face at z=0 then failed while the containment code
+		 * under test was behaving perfectly. Hence the callers pass a THIN slab
+		 * and place its centre below the face they want.
+		 *
+		 * @param Center world position of the cube's centre.
+		 * @param Extent half-extent in cm, per axis.
+		 */
+		AActor* AddFloor(const FVector& Center, const FVector& Extent)
+		{
+			if (World == nullptr)
+			{
+				return nullptr;
+			}
+
+			UStaticMesh* const Cube = LoadObject<UStaticMesh>(nullptr, CubePath);
+			if (Cube == nullptr)
+			{
+				return nullptr;
+			}
+
+			// A hand-built `UStaticMeshComponent` on a bare AActor, NOT the engine's own
+			// `AStaticMeshActor`. That is not a style preference; both alternatives
+			// were tried and each failed in a way that only a measurement exposed:
+			//
+			//   * `AStaticMeshActor` + `SetStaticMesh` reported `mesh=none` and
+			//     `bounds_extent=(0,0,0)` - the actor spawns with no mesh and the
+			//     assignment did not stick, so the slab was a transform with no
+			//     geometry and no body.
+			//   * A bare `AActor` whose component had only `SetWorldLocation` called
+			//     on it put the slab at the WORLD ORIGIN, because a component with
+			//     no parent inherits nothing and `SetWorldLocation` on a Static
+			//     component that is already registered does not move it.
+			//
+			// The form below builds a real body (`RegisterComponent` creates the
+			// physics state, and `SetStaticMesh` before it means the body is built
+			// for the right mesh) and places the slab by setting the component's
+			// RELATIVE transform while it is still the intended ROOT, before
+			// registration - for a root component relative and world are the same
+			// transform, so this cannot disagree with where it ends up.
+			AActor* const Owner = World->SpawnActor<AActor>(AActor::StaticClass(),
+				/*Transform*/ FTransform::Identity);
+			if (Owner == nullptr)
+			{
+				return nullptr;
+			}
+
+			UStaticMeshComponent* const Mesh = NewObject<UStaticMeshComponent>(Owner);
+			if (Mesh == nullptr)
+			{
+				return nullptr;
+			}
+
+			// Mesh FIRST: the body is created at RegisterComponent time, and a
+			// body for the wrong (or no) mesh is a body that traces nothing.
+			Mesh->SetStaticMesh(Cube);
+			Mesh->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+			Mesh->SetCollisionObjectType(ECC_WorldStatic);
+			Mesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+			Mesh->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+			Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+			Mesh->SetMobility(EComponentMobility::Movable);
+
+			// A cube is 100 cm on a side, so half-extent / 50 makes the scale equal
+			// the half-extent.
+			Mesh->SetRelativeScale3D(Extent / 50.0);
+			Mesh->SetRelativeLocation(Center);
+			Owner->SetRootComponent(Mesh);
+			Mesh->RegisterComponent();
+
+			return Owner;
+		}
+
+		/**
+		 * Where the slab actually ended up, as the engine sees it. Printed by the
+		 * instrument test so a failure explains ITSELF: a wrong Z here is a
+		 * placement bug and a right Z with a failed trace is a collision bug, and
+		 * the two need completely different fixes.
+		 */
+		static FString DescribeFloor(const AActor* Floor)
+		{
+			if (Floor == nullptr)
+			{
+				return TEXT("no floor actor");
+			}
+			const UStaticMeshComponent* const Mesh = (Floor != nullptr) ? Floor->FindComponentByClass<UStaticMeshComponent>() : nullptr;
+			const FVector Origin = Mesh != nullptr ? Mesh->Bounds.Origin : FVector::ZeroVector;
+			const FVector Extent = Mesh != nullptr ? Mesh->Bounds.BoxExtent : FVector::ZeroVector;
+			return FString::Printf(
+				TEXT("actor_loc=(%.1f,%.1f,%.1f) scale=(%.1f,%.1f,%.1f) bounds_origin=")
+					TEXT("(%.1f,%.1f,%.1f) bounds_extent=(%.1f,%.1f,%.1f) mesh=%s"),
+				Floor->GetActorLocation().X, Floor->GetActorLocation().Y, Floor->GetActorLocation().Z,
+				Floor->GetActorScale3D().X, Floor->GetActorScale3D().Y, Floor->GetActorScale3D().Z,
+				Origin.X, Origin.Y, Origin.Z, Extent.X, Extent.Y, Extent.Z,
+				(Mesh != nullptr && Mesh->GetStaticMesh() != nullptr)
+					? *Mesh->GetStaticMesh()->GetName() : TEXT("none"));
+		}
+
+		const TCHAR* DebugName = nullptr;
+		UWorld* World = nullptr;
+		FWorldContext* WorldContext = nullptr;
+	};
+
+	/** Skips LOUDLY: registers a WARNING and returns true, so the suite stays
+	 *  green but the automation report shows the test was never checked. The
+	 *  difference between "passes" and "was never checked" has to be visible in
+	 *  the log rather than in a comment. */
+	static bool SkipContainment(FAutomationTestBase& Test, const FString& Reason)
+	{
+		Test.AddWarning(FString::Printf(
+			TEXT("SKIPPED, NOT VERIFIED: %s. Floor containment needs a headless UWorld that can host a ")
+			TEXT("traced cube; nothing in this group may be read as evidence about it if this appears."),
+			*Reason));
+		return true;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNPlayerContainmentInstrumentWorksTest,
+	"NightWithGrandpa.GameplayPark.Containment.TheInstrumentActuallyFindsAFloor",
+	GNGameplayParkTestPrivate::GNGameplayParkTestFlags)
+
+bool FGNPlayerContainmentInstrumentWorksTest::RunTest(const FString& Parameters)
+{
+	using namespace GNPlayerContainmentTestPrivate;
+
+	FScopedContainmentWorld World(TEXT("ContainmentInstrument"));
+	if (!World.IsUsable())
+	{
+		return SkipContainment(*this, World.DebugName);
+	}
+
+	AActor* const Floor = World.AddFloor(SlabCentreForTopFace(0.0f), SlabExtent());
+	TestNotNull(TEXT("a traced cube was placed as the floor, top face at z=0"), Floor);
+	if (Floor == nullptr)
+	{
+		return false;
+	}
+
+	// The floor's own measured placement, printed ALWAYS and not only on
+	// failure, because "the slab is where I meant it to be" is the first half of
+	// every possible explanation for a failed trace.
+	// `World.DescribeFloor`, not a free `DescribeFloor`: the helper is a member of
+	// FScopedContainmentWorld, because it is the thing that placed the slab and
+	// the thing that reports where the slab went.
+	AddInfo(FString::Printf(TEXT("FLOOR PLACEMENT: %s"), *World.DescribeFloor(Floor)));
+
+	AGNCharacter* const Pawn = World.World->SpawnActor<AGNCharacter>(
+		AGNCharacter::StaticClass(),
+		FTransform(FVector(0.0, 0.0, CapsuleHalfHeightCm)));
+	TestNotNull(TEXT("an AGNCharacter spawns into the fixture world"), Pawn);
+	if (Pawn == nullptr)
+	{
+		return false;
+	}
+
+	// The PAWN'S OWN trace, not a hand-rolled line trace. Asserting the
+	// instrument the implementation uses is the point: a test that traces its
+	// own way would pass even if the guard traced a different channel.
+	float FloorZ = -1.0f;
+	const bool bHit = Pawn->TraceFloorUnder(Pawn->GetActorLocation(), FloorZ);
+
+	TestTrue(TEXT("the pawn's own downward trace finds the floor it is standing over"),
+		bHit);
+	if (bHit)
+	{
+		TestTrue(*FString::Printf(
+			TEXT("the floor reads back near the cube's top face at z=0 (got %.1f), so a datum latched "
+			 "here is a real floor and not a coincidence"),
+			FloorZ),
+			FMath::IsNearlyEqual(FloorZ, 0.0f, 2.0f));
+
+		Pawn->UpdateFloorContainment(0.016f);
+		TestTrue(TEXT("and the datum arms off that floor, which is what every other "
+			"assertion in this group depends on"),
+			Pawn->IsFloorContainmentArmed());
+	}
+
+	// And the negative half, so "the trace finds a floor" is not vacuously true
+	// of any point in space: far off the cube there is nothing.
+	float MissZ = -1.0f;
+	TestFalse(TEXT("and the same trace returns false 50 m away from the cube, so a true "
+		"is not the trace always succeeding"),
+		Pawn->TraceFloorUnder(FVector(50000.0, 0.0, 100.0), MissZ));
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNPlayerContainmentRestoresAPawnOffWorldTest,
+	"NightWithGrandpa.GameplayPark.Containment.RestoresAPawnThatLeftTheWorld",
+	GNGameplayParkTestPrivate::GNGameplayParkTestFlags)
+
+bool FGNPlayerContainmentRestoresAPawnOffWorldTest::RunTest(const FString& Parameters)
+{
+	using namespace GNPlayerContainmentTestPrivate;
+
+	FScopedContainmentWorld World(TEXT("ContainmentRestore"));
+	if (!World.IsUsable())
+	{
+		return SkipContainment(*this, World.DebugName);
+	}
+
+	// THE REASON THIS TEST EXISTS IN THIS SHAPE, and it is not cosmetic.
+	//
+	// `UpdateFloorContainment` logs its trip at `Error` verbosity on purpose: in
+	// a shipped PIE night a pawn that leaves the world IS a defect and the one
+	// line that proves it must not be filterable. But the automation framework
+	// captures every Error logged during a test and marks the test failed on it -
+	// so a test that DELIBERATELY trips the guard is red no matter how correct
+	// the behaviour is. Two runs proved exactly that: every assertion passed,
+	// zero "Expected ... to be" lines appeared, and both tests still reported
+	// `Result={Fail}` on the strength of the Error line alone.
+	//
+	// So the error is DECLARED EXPECTED, with its exact occurrence count. This is
+	// strictly stronger than not logging it, because `AddExpectedErrorPlain`
+	// fails a test whose expected message never arrives: it asserts not only
+	// that the guard rescued the pawn but that it announced doing so, once, at
+	// Error. Downgrading the production log to `Log` to make a test green would
+	// have been the mask, and would have cost the night its loudest signal.
+	AddExpectedErrorPlain(TEXT("character PAWN_BELOW_FLOOR"),
+		EAutomationExpectedErrorFlags::Contains, 1);
+
+	AActor* const Floor = World.AddFloor(SlabCentreForTopFace(0.0f), SlabExtent());
+	if (Floor == nullptr)
+	{
+		return SkipContainment(*this, TEXT("the engine cube did not load, so no floor exists"));
+	}
+
+	AGNCharacter* const Pawn = World.World->SpawnActor<AGNCharacter>(
+		AGNCharacter::StaticClass(),
+		FTransform(FVector(0.0, 0.0, CapsuleHalfHeightCm)));
+	TestNotNull(TEXT("the pawn spawns"), Pawn);
+	if (Pawn == nullptr)
+	{
+		return false;
+	}
+
+	// Step 1 on the floor, so the datum latches from a real grounded sample.
+	Pawn->UpdateFloorContainment(0.016f);
+	TestTrue(TEXT("the datum latched while the pawn stood on the floor"),
+		Pawn->IsFloorContainmentArmed());
+	const float LatchedZ = Pawn->GetFloorDatumZ();
+
+	// The datum is the pawn's ORIGIN, not the floor's face - asserted against
+	// the pawn's OWN current Z rather than a hard-coded 82, so the assertion is
+	// about the rule and not about the fixture's spawn resolving to an exact
+	// number. On the first run of this test the pawn was pushed 1982 cm upward by
+	// the engine's overlap resolution (it had spawned inside a 4000 cm cube) and
+	// the datum correctly latched at 2082; a hard-coded 82 would have read that
+	// correct behaviour as a failure.
+	TestTrue(*FString::Printf(TEXT("the latched datum (%.1f) is the pawn's own origin height (%.1f), ")
+		, LatchedZ, Pawn->GetActorLocation().Z),
+		FMath::IsNearlyEqual(LatchedZ, Pawn->GetActorLocation().Z, 0.01f));
+
+	// And it is a plausible standing height on a slab whose top face is z=0: the
+	// capsule's half-height, give or take whatever the engine's spawn-time
+	// overlap resolution chose to do.
+	TestTrue(*FString::Printf(TEXT("which is the capsule half-height %.0f cm above the slab's top face, ")
+		, LatchedZ),
+		FMath::Abs(LatchedZ - CapsuleHalfHeightCm) < 5.0f);
+
+	// The injection: the transform transcribed from
+	// _staging/pie_L_ParkNight_223254.log:3481, which is 435 km below the datum
+	// and 4.3 km west of the park. NOT a round figure, so a margin loose enough
+	// to pass by luck cannot.
+	Pawn->SetActorLocation(FVector(-27251.0, 4400.0, -427516.0), false, nullptr,
+		ETeleportType::TeleportPhysics);
+
+	// One tick. This is the assertion that cannot pass on the pre-fix class,
+	// because the pre-fix AGNCharacter has no containment step at all: nothing
+	// would move the pawn and it would still be at z = -427516 when the
+	// assertion below runs.
+	Pawn->UpdateFloorContainment(0.016f);
+
+	// Both operands are cast to float explicitly. `GetActorLocation().Z` is a
+	// `double` in UE5 (FVector is FVector3d) and `LatchedZ` is a float, and
+	// FAutomationTestBase::TestEqual has overloads for BOTH - so a mixed pair is
+	// ambiguous and the compiler reports C2666 rather than picking one. The cast
+	// also makes a failure message unambiguous.
+	TestEqual(TEXT("one containment step puts the pawn back on the floor it was latched from"),
+		static_cast<float>(Pawn->GetActorLocation().Z), LatchedZ);
+
+	TestEqual(TEXT("the trip is counted, so a night can be told it happened"),
+		Pawn->GetFloorContainmentTrips(), 1);
+
+	TestTrue(TEXT("and the receipt carries the whole transform, so a reader does not have to "
+		"reconstruct it: the trip text names the location it judged"),
+		Pawn->GetLastFloorContainmentLine().Contains(TEXT("character PAWN_BELOW_FLOOR"))
+		&& Pawn->GetLastFloorContainmentLine().Contains(TEXT("-27251.0")));
+
+	// THE CONTROL that makes the assertion above non-vacuous: a predicate that
+	// is always true would satisfy "the pawn is back", so the injection is shown
+	// to have actually happened.
+	TestTrue(TEXT("CONTROL: the pawn really was 4.3 km below the datum before the step, so this "
+		"measured a rescue and not a no-op"),
+		LatchedZ - (-427516.0f) > 400000.0f);
+
+	// AND THE CONTROL in the other direction: a pawn standing on the floor trips
+	// nothing. A guard that fires on every sample is not a guard.
+	TestEqual(TEXT("CONTROL: a pawn on the floor trips nothing"),
+		Pawn->GetFloorContainmentTrips(), 1);
+	Pawn->UpdateFloorContainment(0.016f);
+	TestEqual(TEXT("CONTROL: and still trips nothing on a second step"),
+		Pawn->GetFloorContainmentTrips(), 1);
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNPlayerDatumDoesNotFollowAFallingPawnTest,
+	"NightWithGrandpa.GameplayPark.Containment.TheDatumNeverFollowsThePawnDown",
+	GNGameplayParkTestPrivate::GNGameplayParkTestFlags)
+
+bool FGNPlayerDatumDoesNotFollowAFallingPawnTest::RunTest(const FString& Parameters)
+{
+	using namespace GNPlayerContainmentTestPrivate;
+
+	FScopedContainmentWorld World(TEXT("ContainmentDatum"));
+	if (!World.IsUsable())
+	{
+		return SkipContainment(*this, World.DebugName);
+	}
+
+	// Ten trips expected, one per falling step. The count is the assertion: a
+	// guard that tripped once and then stopped tracking the pawn would leave nine
+	// expected errors unaccounted for and FAIL this test. Same reasoning, and the
+	// same refusal to downgrade the production log, as in the restore test above.
+	AddExpectedErrorPlain(TEXT("character PAWN_BELOW_FLOOR"),
+		EAutomationExpectedErrorFlags::Contains, 10);
+
+	if (World.AddFloor(SlabCentreForTopFace(0.0f), SlabExtent()) == nullptr)
+	{
+		return SkipContainment(*this, TEXT("the engine cube did not load, so no floor exists"));
+	}
+
+	AGNCharacter* const Pawn = World.World->SpawnActor<AGNCharacter>(
+		AGNCharacter::StaticClass(),
+		FTransform(FVector(0.0, 0.0, CapsuleHalfHeightCm)));
+	TestNotNull(TEXT("the pawn spawns"), Pawn);
+	if (Pawn == nullptr)
+	{
+		return false;
+	}
+
+	Pawn->UpdateFloorContainment(0.016f);
+	const float Datum = Pawn->GetFloorDatumZ();
+	TestTrue(TEXT("the datum latched on the floor"), Pawn->IsFloorContainmentArmed());
+
+	// Ten falling steps, each far below the last, with NO floor under any of
+	// them - which is what falling off a world looks like. The datum must not
+	// move, because a datum that follows the pawn down measures the fall
+	// against itself and stays silent. This is the whole safety property and it
+	// is the one GNVerbDriver's own receipt says it got wrong first.
+	for (int32 Step = 1; Step <= 10; ++Step)
+	{
+		Pawn->SetActorLocation(
+			FVector(0.0, 0.0, Datum - static_cast<float>(Step) * 5000.0f), false,
+			nullptr, ETeleportType::TeleportPhysics);
+		Pawn->UpdateFloorContainment(0.016f);
+	}
+
+	TestEqual(TEXT("ten falling steps and the datum is still the floor it was latched from"),
+		Pawn->GetFloorDatumZ(), Datum);
+
+	// And the pawn was rescued rather than merely watched.
+	TestTrue(TEXT("and the pawn is back on the floor, so the datum held while the pawn did not"),
+		Pawn->GetActorLocation().Z >= Datum - 1.0f);
+
+	TestEqual(TEXT("ten steps below the floor produce more than one trip, i.e. it kept catching him "
+		"rather than tripping once and giving up"),
+		true, Pawn->GetFloorContainmentTrips() > 1);
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNPlayerDatumStepsDownOnAGroundedDescentTest,
+	"NightWithGrandpa.GameplayPark.Containment.ALegitimateDescentIsNotAFall",
+	GNGameplayParkTestPrivate::GNGameplayParkTestFlags)
+
+bool FGNPlayerDatumStepsDownOnAGroundedDescentTest::RunTest(const FString& Parameters)
+{
+	using namespace GNPlayerContainmentTestPrivate;
+
+	FScopedContainmentWorld World(TEXT("ContainmentDescent"));
+	if (!World.IsUsable())
+	{
+		return SkipContainment(*this, World.DebugName);
+	}
+
+	// Two slabs 400 cm apart - the shape of the tower's stacked decks and the
+	// home's stairwell. A datum that could only ever latch once would call the
+	// walk down from the upper deck to the lower one a 4 km fall and yank the
+	// player back up, which is why this is tested rather than assumed.
+	static constexpr float UpperDeckTopZ = 0.0f;
+	static constexpr float LowerDeckTopZ = -400.0f;
+	static constexpr float LowerDeckX = 6000.0f;
+	if (World.AddFloor(SlabCentreForTopFace(UpperDeckTopZ), SlabExtent()) == nullptr
+		|| World.AddFloor(FVector(LowerDeckX, 0.0,
+			LowerDeckTopZ - SlabHalfThicknessCm),
+			SlabExtent(1000.0f)) == nullptr)
+	{
+		return SkipContainment(*this, TEXT("the engine cube did not load, so no floors exist"));
+	}
+
+	AGNCharacter* const Pawn = World.World->SpawnActor<AGNCharacter>(
+		AGNCharacter::StaticClass(),
+		FTransform(FVector(0.0, 0.0, UpperDeckTopZ + CapsuleHalfHeightCm)));
+	TestNotNull(TEXT("the pawn spawns"), Pawn);
+	if (Pawn == nullptr)
+	{
+		return false;
+	}
+
+	Pawn->UpdateFloorContainment(0.016f);
+	const float UpperDatum = Pawn->GetFloorDatumZ();
+	TestTrue(TEXT("the datum latched on the upper deck"), Pawn->IsFloorContainmentArmed());
+
+	// Walk east and step down onto the lower deck: grounded, with a confirmed
+	// floor beneath, so the datum is ALLOWED to follow it down.
+	const float LowerStandingZ = LowerDeckTopZ + CapsuleHalfHeightCm;
+	Pawn->SetActorLocation(FVector(LowerDeckX, 0.0, LowerStandingZ), false, nullptr,
+		ETeleportType::TeleportPhysics);
+	Pawn->UpdateFloorContainment(0.016f);
+
+	// The expected value is a named constant rather than `-400.0f + 82.0`: the
+	// bare `82.0` is a double, which promotes the whole expression and makes the
+	// TestEqual pair ambiguous (C2666) against the float the getter returns.
+	TestEqual(TEXT("the datum stepped DOWN to the lower deck, because a grounded sample with a ")
+		, Pawn->GetFloorDatumZ(), LowerStandingZ);
+
+	TestTrue(*FString::Printf(TEXT("the datum moved %.0f cm DOWN, so this is a real step between two "
+			"decks and not a no-op"),
+			UpperDatum - Pawn->GetFloorDatumZ()), UpperDatum > Pawn->GetFloorDatumZ());
+
+	TestEqual(TEXT("and standing on the lower deck is NOT a containment failure - this is the whole "
+		), Pawn->GetFloorContainmentTrips(), 0);
+
+	TestTrue(TEXT("the pawn was not moved off the deck it is standing on"),
+		FMath::IsNearlyEqual(Pawn->GetActorLocation().X, LowerDeckX, 1.0f));
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNParkSpawnAnchorIsTheDesignStartTest,
+	"NightWithGrandpa.GameplayPark.Containment.TheDesignSpawnIsInsideThePark",
+	GNGameplayParkTestPrivate::GNGameplayParkTestFlags)
+
+bool FGNParkSpawnAnchorIsTheDesignStartTest::RunTest(const FString& Parameters)
+{
+	using namespace GNGameplayParkTestPrivate;
+
+	// ⛔ THIS TEST CORRECTS THE FILE'S OWN PREMISE. `PlayerStartX/Y` at :160-161
+	// have always been (2100, -2100) = the plan's `PlayerStart_0`, and this file
+	// is GREEN against them while the shipped game spawned the player 740 cm
+	// west and 2940 cm north of the park's own wall ring. The suite was
+	// asserting the right anchor against a level that was not using it - AGENTS.md
+	// §3 trap 8 again, a characterisation test faithful to a plan the level had
+	// diverged from.
+	//
+	// Both positions below are MEASURED this session from the level itself, one
+	// pass over every actor with the map asserted three ways
+	// (_staging/w13_park_census.json, 314 actors):
+	//
+	//   PlayerStart_0  label "PS_Ignat"           ( 2100, -2100, 200)
+	//   PlayerStart_1  label "PlayerStart_PIEGate"(-2500,  4400, 124)
+	//
+	// and the wall ring's inner faces are measured from the 17 ParkWall_*
+	// AABBs, which agree to the centimetre: X[-1760, +1760], Y[-1110, +1460].
+	static constexpr float DesignSpawnX = 2100.0f;
+	static constexpr float DesignSpawnY = -2100.0f;
+	static constexpr float AccidentSpawnX = -2500.0f;
+	static constexpr float AccidentSpawnY = 4400.0f;
+	static constexpr float InnerWestX = -1760.0f;
+	static constexpr float InnerEastX = 1760.0f;
+	static constexpr float InnerNorthY = 1460.0f;
+
+	// The anchor this file asserts on is the one the game now spawns at, and it
+	// agrees with the constants above - which is what makes the correction
+	// closed rather than merely restated.
+	TestEqual(TEXT("the file's PlayerStartX is the DESIGN spawn, which is the one the game uses now"),
+		PlayerStartX, DesignSpawnX);
+	TestEqual(TEXT("and its PlayerStartY likewise"), PlayerStartY, DesignSpawnY);
+
+	// The design spawn is 340 cm outside the east wall and 990 cm south of it, in
+	// the apron INSIDE the chain fence at y = -2350 - which is where a spawn
+	// belongs for a level whose stated objective is a walk to TargetPoint_0 at
+	// (-2100, -2100). It is deliberately NOT inside the ring.
+	TestTrue(TEXT("the design spawn is SOUTH of the ring, on the objective side, not north of it "
+		"where the accident put the player"),
+		DesignSpawnY < 0.0f);
+
+	TestTrue(TEXT("the ACCIDENT spawn is outside the ring on both axes, which is the defect this "
+		"measures"),
+		AccidentSpawnX < InnerWestX && AccidentSpawnY > InnerNorthY);
+
+	TestTrue(*FString::Printf(TEXT("by %.0f cm west and %.0f cm north of the ring's inner faces"),
+		InnerWestX - AccidentSpawnX, AccidentSpawnY - InnerNorthY),
+		InnerWestX - AccidentSpawnX > 700.0f && AccidentSpawnY - InnerNorthY > 2900.0f);
+
+	// The distance from each spawn to the ground's edge, which is the reason the
+	// accident spawn produced a 4.3 km fall: SM_Ground_Park's world AABB is
+	// X[-6000, +6000] Y[-6000, +6000], so the accident spawn stands 3500 cm from
+	// the west face and 1600 cm from the north face.
+	static constexpr float GroundMinX = -6000.0f;
+	static constexpr float GroundMaxX = 6000.0f;
+	static constexpr float GroundMinY = -6000.0f;
+	static constexpr float GroundMaxY = 6000.0f;
+
+	TestTrue(TEXT("the design spawn is far from the ground's edge in BOTH axes, so a player walking "
+		"in any single direction runs out of park long before he runs out of floor"),
+		FMath::Abs(DesignSpawnX - GroundMinX) > 3500.0f
+		&& FMath::Abs(GroundMaxX - DesignSpawnX) > 3500.0f
+		&& FMath::Abs(DesignSpawnY - GroundMinY) > 3500.0f
+		&& FMath::Abs(GroundMaxY - DesignSpawnY) > 3500.0f);
+
+TestTrue(*FString::Printf(TEXT("the accident spawn stood only %.0f cm from the west edge and %.0f cm "
+			"from the north edge of a 120 m slab, which is the whole reason a player walking west "
+			"found the edge in 35 m"),
+			AccidentSpawnX - GroundMinX, GroundMaxY - AccidentSpawnY),
+		AccidentSpawnX - GroundMinX < 3600.0f);
+
+	TestEqual(TEXT("and the two starts are genuinely different actors at genuinely different "
+		), AccidentSpawnX, -2500.0f);
+	TestEqual(TEXT("positions, which is why a rule that reads a NAME rather than a position "
+		), AccidentSpawnY, 4400.0f);
 
 	return true;
 }

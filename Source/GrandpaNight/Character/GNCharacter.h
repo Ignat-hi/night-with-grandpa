@@ -280,6 +280,123 @@ public:
 	void UpdateFlashlightBattery(float DeltaSeconds);
 
 	// ---------------------------------------------------------------------
+	// FLOOR CONTAINMENT - the pawn cannot leave the world.
+	//
+	// WHY THIS IS HERE AND NOT IN GNVerbDriver, which already has one.
+	// Measured this session, and it is the whole reason this block exists:
+	//
+	//   * `AGNVerbDriver` is referenced by exactly three files in the module -
+	//     GNVerbDriver.cpp and two test files. The GameMode never spawns it.
+	//   * Its ONLY spawn is the `gn.night.verbdriver` console command
+	//     (GNVerbDriver.cpp:1524, an FAutoConsoleCommand).
+	//   * `VerbDriver` occurs 0 times as ASCII in all four .umap files, so no
+	//     level places one.
+	//
+	// So the floor guard that shipped in 5bf3c84 runs ONLY on the scripted
+	// verification night. A human player pressing W in the shipped park has no
+	// guard on his path at all. That is why this is not a second guard stacked
+	// on the first: the first is a QA harness, and this is the product.
+	//
+	// WHY IT IS A PAWN AND NOT A DRIVER. The thing that falls is the pawn, and
+	// the ways it leaves the world are not only "a driver walked it off a
+	// ledge": player input, a bad spawn, a physics shove and a level script all
+	// end in the same place. One invariant on the pawn covers every path.
+	//
+	// WHY IT IS PUBLIC, honestly, for the reason UpdateFlashlightBattery is
+	// (see its own comment): the tests cannot drive a Tick, and a containment
+	// rule that no test can reach is a comment.
+	//
+	// WHAT IT DOES, in two halves that are deliberately not the same thing:
+	//   * PREVENTION  - a floor probe ahead; with no floor ahead this tick's
+	//     movement input is dropped, so the pawn decelerates AT the rim instead
+	//     of being launched over it. A heuristic, and it can be wrong at a
+	//     doorway or a navmesh seam.
+	//   * INVARIANT    - arithmetic against a floor datum. An invariant
+	//     implemented as a heuristic is not an invariant, so this half is
+	//     trace-free and holds in a world with no geometry at all.
+	// ---------------------------------------------------------------------
+
+	/**
+	 * One containment step. Called from Tick; public so the suite can drive it.
+	 *
+	 * @param DeltaSeconds Unused. Present because every other Tick step in this
+	 *        class takes one and because a future damping term should not
+	 *        silently change this call's signature; it is NOT read.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Movement")
+	void UpdateFloorContainment(float DeltaSeconds);
+
+	/** True once the datum has been latched from a grounded sample. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Movement")
+	bool IsFloorContainmentArmed() const { return bFloorDatumSet; }
+
+	/** The datum, or 0 before it is armed. Printed on every night. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Movement")
+	float GetFloorDatumZ() const { return FloorDatumZ; }
+
+	/** Depth in cm below the datum the pawn may be before a trip. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Movement")
+	float GetFloorContainmentMarginCm() const { return FloorContainmentMarginCm; }
+
+	/**
+	 * A DEFECT COUNTER, and deliberately not clearable at runtime.
+	 *
+	 * A containment counter a respawn can zero is a counter that can be made to
+	 * read zero by pressing the wrong button, so nothing here resets it. The
+	 * same reasoning GNVerbDriver applies to FloorGuardTrips.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Movement")
+	int32 GetFloorContainmentTrips() const { return FloorContainmentTrips; }
+
+	/** How many ticks the prevention half has dropped movement input. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Movement")
+	int32 GetFloorProbeBlocks() const { return FloorProbeBlocks; }
+
+	/** The full text of the last trip, or "" if none. A receipt, not a count. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Movement")
+	FString GetLastFloorContainmentLine() const { return LastFloorContainmentLine; }
+
+	/** The one-shot probe state, so a caller can tell "no floor ever found"
+	 *  from "the probe is not running". Never both, which is the ambiguity that
+	 *  makes "0 blocks" unreadable on its own. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Movement")
+	bool IsFloorProbeArmed() const { return bFloorProbeArmed; }
+
+	/**
+	 * The two traces, split out so the collision query shapes can be exercised
+	 * by the suite without driving the whole containment step.
+	 *
+	 * PUBLIC for the reason `UpdateFloorContainment` above is: an instrument no
+	 * test can reach is a comment, and the suite's first job is to PROVE these
+	 * traces can find a floor AND can fail to find one. In a headless world with
+	 * no geometry every one of them fails, so a containment rule tested only
+	 * against failing traces passes vacuously - which is the failure mode
+	 * `AGENTS.md` §2.5 records for `get_simple_collision_count`, an instrument
+	 * that reported a confident answer and did not admit it.
+	 *
+	 * Both write the hit's impact Z on success and leave the out-parameter
+	 * untouched on failure - so a FALSE IS UNAMBIGUOUS and a caller cannot read
+	 * a stale 0 as a floor at z = 0.
+	 *
+	 * NOT UFUNCTIONs, deliberately: reflection cannot express a `float&`
+	 * out-parameter, so marking them would either fail UHT or silently become a
+	 * copy. Plain public C++ is the honest form, and nothing needs them from
+	 * Blueprint.
+	 *
+	 * @param At    the point to trace downward from (already placed ahead, for
+	 *              TraceFloorAhead).
+	 * @param OutFloorZ  written only on success.
+	 */
+	bool TraceFloorUnder(const FVector& At, float& OutFloorZ) const;
+
+	/** See TraceFloorUnder. Separate because the two answer DIFFERENT questions
+	 *  and are measured independently: "is there ground under me" is the DATUM's
+	 *  question and its answer is what the invariant compares against; "is there
+	 *  ground in front of me" is the PROBE's question and its answer is what
+	 *  decides whether this tick's movement input survives. */
+	bool TraceFloorAhead(const FVector& At, float& OutFloorZ) const;
+
+	// ---------------------------------------------------------------------
 	// The model, as pure functions. World-free, side-effect-free, and the
 	// exact code Tick runs — the tests assert THESE, not a copy of them.
 	// ---------------------------------------------------------------------
@@ -1112,6 +1229,94 @@ private:
 
 	/** Actor Z when the current fall began; Landed() compares against it. */
 	float FallStartZ = 0.0f;
+
+	// ---------------------------------------------------------------------
+	// Floor-containment state. See the block in the public section for WHY this
+	// exists; this is only the storage.
+	// ---------------------------------------------------------------------
+
+	/**
+	 * Depth below the datum the pawn may reach before containment fires.
+	 *
+	 * The SAME number as `FallDeathHeight` (150 cm) and deliberately a SEPARATE
+	 * field, for the same reason two fields with one owner are a bug waiting to
+	 * happen - GNVerbDriver.h says so on `GetBatteryChargeSeconds`. They are
+	 * different contracts, not the same contract written twice:
+	 *
+	 *   * `FallDeathHeight` is a GAME rule ("GDD.md:167, falling is death"). It
+	 *     is measured in Landed(), so it only ever runs on a pawn that LANDS.
+	 *   * this margin is a SAFETY rule. It is measured every tick, and the pawn
+	 *     that leaves the world never lands at all - which is exactly why the
+	 *     fall-death contract never caught the 4.3 km fall.
+	 *
+	 * `>` and not `>=` at the trip test, so a pawn exactly this far below the
+	 * datum is inside the depth the product itself tolerates.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Movement")
+	float FloorContainmentMarginCm = 150.0f;
+
+	/**
+	 * How far ahead of the pawn the prevention probe looks, in cm.
+	 *
+	 * A property of the capsule, not a round number: the capsule radius is 34 cm
+	 * (GNCharacter.cpp:43 InitCapsuleSize(34, 82)), so 200 cm reaches 166 cm
+	 * past the leading edge, about five capsule radii. Retune this ratio if
+	 * either number moves - not this number alone.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Movement")
+	float FloorProbeAheadCm = 200.0f;
+
+	/**
+	 * How far DOWN the probe looks from the probe point, in cm.
+	 *
+	 * 400 cm is comfortably more than `MaxStepSize` (45 cm) and more than the
+	 * 150 cm margin, so a probe that finds nothing is finding a real void and not
+	 * a kerb the level means the player to step down.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Movement")
+	float FloorProbeDownCm = 400.0f;
+
+	/**
+	 * How far below the pawn the datum arming trace reaches, in cm.
+	 *
+	 * This one is deliberately generous (1000 cm) and for a specific reason: it
+	 * has to find the floor on the pawn's FIRST grounded sample, and a pawn can
+	 * spawn in the air. A short arming trace would leave `bFloorDatumSet` false
+	 * through the whole fall and arm the invariant only after the pawn is
+	 * already unrecoverable.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Movement")
+	float FloorArmingTraceCm = 1000.0f;
+
+	/** The absolute floor reference. Measured, compared, never derived from the
+	 *  pawn while it is in the air. See UpdateFloorContainment. */
+	float FloorDatumZ = 0.0f;
+
+	/** Set once the datum above has been latched. */
+	bool bFloorDatumSet = false;
+
+	/** Set once a floor has been found UNDER the pawn. Distinct from
+	 *  `bFloorDatumSet`: the datum can be latched from a placed pawn with no
+	 *  floor under it, and the two states answer different questions. */
+	bool bFloorProbeArmed = false;
+
+	/** Last known in-bounds, grounded position. Refreshed every qualifying
+	 *  sample, so it is where the pawn was legitimately standing - never where
+	 *  it was released. */
+	FVector FloorSafeLocation = FVector::ZeroVector;
+
+	/** Defect counters. See GetFloorContainmentTrips for why nothing clears
+	 *  these. */
+	int32 FloorContainmentTrips = 0;
+	int32 FloorProbeBlocks = 0;
+
+	/** Text of the last trip, kept whole so a harness can grep the receipt
+	 *  instead of reconstructing it from getters that may disagree. */
+	FString LastFloorContainmentLine;
+
+	/** True once the armed/not-armed line has been printed, so it is a single
+	 *  line per night rather than one per tick. */
+	bool bFloorProbeArmLogged = false;
 
 	FVector LastFootstepLocation = FVector::ZeroVector;
 

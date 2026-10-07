@@ -312,6 +312,8 @@ C = {
             (-2629.4, 1993.4, 115.3),   # baseline night's position after his walk
             (-2711.0, 2036.0, 115.0),   # this wave's night, where the CHASE_1 log left him
         ],
+        envelope_kind="formal",   # he stands still for the first third and walks 218 cm; see the
+                                  # comment on CS_02_Factory's envelope_kind for what this buys
         # An 18 m -> 13 m push that also PANS a few degrees to stay on him as he walks north-west.
         # The pan is small on purpose: the act's claim is that the camera never approaches, so this
         # must read as a locked-off observational frame that tightens, not as a chase.
@@ -388,6 +390,21 @@ C = {
             (-5319.1, 4655.5, 102.7),   # his stop, the beat ignat_08 names
             (-4876.0, 4379.0, 102.7),   # furthest he was seen this wave, at the end of the cut
         ],
+        # HOW MUCH THE ENVELOPE IS WORTH ON THIS SHOT. Stated here as DATA, because the gate that
+        # adjudicates `aim_locked` needs it and the sentence it used to live in was prose.
+        #
+        # "formal" -- the route is STABLE across nights (both extremes appear in both, per the
+        # comment above), so no camera can be asked to contain a route that does not vary, and a
+        # shot may spend accuracy here without losing anything a player would ever see.
+        # "load-bearing" -- the route is NOT reproducible, so containing it is the shot's job.
+        #
+        # This is the difference between CS_03_Dawn's shipped `aim_locked` and the same knob used
+        # as a cheat, and it is NOT arithmetic. Both convert a failing envelope into a passing one
+        # and both stay inside the frustum on every frame: CS_03 buys +741 tests for +6.87 deg of
+        # aim accuracy, a CS_02 cheat buys +25 tests for +5.11 deg. No threshold separates them,
+        # because they are the same SHAPE of trade and differ only in whether the trade is worth
+        # making. So the judgement is declared, printed, and reviewable instead of inferred.
+        envelope_kind="formal",
         # The comment this key used to carry said "pans with him, still no cut" while the old
         # yaw ran -140 -> -110, i.e. 75-100 degrees AWAY from his bearing of ~+147. It now pans
         # 18.7 degrees, which is the truth: he crosses 970 cm of floor inside a fixed room, so
@@ -559,6 +576,12 @@ C = {
             (768.3, 1013.5, 348.2),   # its southernmost point
             (878.4, 1041.8, 348.2),   # where he was at the final sample, 29.50 deg off axis
         ],
+        envelope_kind="load-bearing",   # THE ONLY SHOT WHERE IT IS. Five nights, and the cut starts
+                                        # and ENDS 578.5 cm apart -- (878.4, 1041.8) vs
+                                        # (320.6, 1195.2) -- from the same start point, so the
+                                        # route is demonstrably not reproducible and containing it
+                                        # is this shot's job rather than a formality. This
+                                        # declaration is what makes its `aim_locked` admissible.
         # THE ONE POINT THIS SHOT IS AIMED AT, for all 330 frames. Present only on CS_03_Dawn.
         #
         # (900, 700, 348.2) is 2.5 m north-east of the hold and on the far side of it from the
@@ -866,6 +889,36 @@ def _rot_forward(pitch, yaw):
     return (math.cos(p) * math.cos(y), math.cos(p) * math.sin(y), math.sin(p))
 
 
+def _angle_triple(loc, pitch, yaw, subj):
+    """(off_axis_3d, signed_az, signed_el, distance) for ONE camera/subject pair.
+
+    Extracted from `sweep` so the framewise claim and the cartesian claims are measured by the
+    SAME arithmetic.  Two claims that each carry their own copy of an acos/atan2 pair drift, and
+    a drift of a tenth of a degree in one of them is indistinguishable from a defect in a shot --
+    which is the reason the numbers below are re-derived from one place rather than two.
+
+    off  -- the 3-D angle between camera forward and the subject.  Containment in the cone.
+    az   -- the HORIZONTAL half, signed.  Taken in the horizontal plane only, so it cannot be
+            inflated by the pitch error.
+    el   -- the VERTICAL half, signed.  Taken in the vertical plane only, same reason.
+    dist -- metres are NOT divided here; callers convert, so no unit ever mixes.
+    """
+    d = (subj[0] - loc[0], subj[1] - loc[1], subj[2] - loc[2])
+    dist = math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2])
+    fwd = _rot_forward(pitch, yaw)
+    unit = (d[0] / dist, d[1] / dist, d[2] / dist)
+    c = max(-1.0, min(1.0, fwd[0] * unit[0] + fwd[1] * unit[1] + fwd[2] * unit[2]))
+    off = math.degrees(math.acos(c))
+    az = math.degrees(math.atan2(d[1], d[0])) - yaw
+    while az > 180.0:
+        az -= 360.0
+    while az < -180.0:
+        az += 360.0
+    horiz = math.hypot(d[0], d[1])
+    el = math.degrees(math.atan2(d[2], horiz)) - pitch
+    return off, az, el, dist
+
+
 def build_camera(cs):
     """Turn (frame, x, y, z, note) into the 7-tuple the transform track consumes.
 
@@ -973,7 +1026,10 @@ def compose_framing(cs):
     # number can be quietly traded against the other.
     vhalf = math.degrees(math.atan(math.tan(math.radians(SHOT_HALF_FOV_H)) / SHOT_ASPECT))
 
-    def sweep(pts):
+    def _sweep_cartesian(cam, pts, total, vhalf, label=""):
+        """The CROSS-PRODUCT claims: every position, every frame. `cam` is passed IN, not closed
+        over, so the same routine can be re-run against a hypothetical camera -- see
+        `_with_tracking`, which is the whole reason for the signature change."""
         worst = (0.0, 0, None)
         worst_h = (0.0, 0, None)
         worst_v = (0.0, 0, None)
@@ -984,28 +1040,15 @@ def compose_framing(cs):
         tested = 0
         dists = []
         for frame in range(total + 1):
-            loc, (pitch, yaw) = _eval_camera(cam7, frame)
+            loc, (pitch, yaw) = _eval_camera(cam, frame)
             for subj in pts:
-                d = (subj[0] - loc[0], subj[1] - loc[1], subj[2] - loc[2])
-                dist = math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2])
                 tested += 1
+                # Signed yaw error = the HORIZONTAL half of the off-axis angle, and signed pitch
+                # error = the VERTICAL half; `_angle_triple` takes each in its own plane so
+                # neither can be inflated by the other's contribution.
+                off, az, el, dist = _angle_triple(loc, pitch, yaw, subj)
                 if frame == 0:
                     dists.append(dist)
-                fwd = _rot_forward(pitch, yaw)
-                unit = (d[0] / dist, d[1] / dist, d[2] / dist)
-                c = max(-1.0, min(1.0, fwd[0] * unit[0] + fwd[1] * unit[1] + fwd[2] * unit[2]))
-                off = math.degrees(math.acos(c))
-                # Signed yaw error = the HORIZONTAL half of the off-axis angle, and signed pitch
-                # error = the VERTICAL half. Taken as the angle between the camera forward and the
-                # subject in the horizontal plane only / vertical plane only, so neither can be
-                # inflated by the other's contribution.
-                az = math.degrees(math.atan2(d[1], d[0])) - yaw
-                while az > 180.0:
-                    az -= 360.0
-                while az < -180.0:
-                    az += 360.0
-                horiz = math.hypot(d[0], d[1])
-                el = math.degrees(math.atan2(d[2], horiz)) - pitch
                 if off > worst[0]:
                     worst = (off, frame, subj)
                 if abs(az) > worst_h[0]:
@@ -1028,8 +1071,103 @@ def compose_framing(cs):
                 "in_frame_h": ok_h, "in_frame_v": ok_v, "in_frame_both": both,
                 "vhalf_deg": vhalf}
 
-    return {"path": sweep(path_pts), "envelope": sweep(env_pts) if env_pts else None,
-            "frames": total + 1}
+    def sweep_framewise(cam):
+        """THE SHOT'S OWN CLAIM, which neither of the two above is.
+
+        `path` asks "is EVERY position he ever occupied inside the cone on EVERY frame" and
+        `envelope` asks the same about positions seen on real nights. Both are CROSS PRODUCTS:
+        all positions, all frames. That is the robustness question, and it is NOT the question the
+        asset makes about itself.
+
+        The shot claims: "he is, WHERE HE STANDS ON THAT FRAME, inside the cone ON THAT FRAME."
+        One position per frame -- the position the path says he holds at that frame's timestamp --
+        checked against the camera transform that frame actually evaluates to. Hence `tested` is
+        the frame count (301 on CS_02), not frames x positions.
+
+        WHY IT IS ADDED AND NOT SUBSTITUTED. The cross product found 25 of 1505 misses on
+        CS_02_Factory, and every one of them was the SAME point: `subject_path[0]`, his f0
+        entry waypoint at (-5600, 5600), measured against the camera's final hold key at f299.
+        That is a position he occupied for a few frames at the START of a ten-second crossing,
+        tested against a lens parked 900 frames later. The framewise claim cannot manufacture that
+        miss, because at f299 he is long gone from (-5600, 5600) -- so the over-test is removed
+        from the gate's verdict rather than argued away, and it stays visible on the path line
+        above, which is where a route-coverage question belongs.
+
+        It is ADDITIVE: `path` and `envelope` keep their arithmetic and their printed figures, and
+        this is a third line beside them. A claim that replaced them would have moved CS_01's and
+        CS_03's numbers, and a moving number is how a receipt stops being a receipt.
+        """
+        worst = (0.0, 0, None)
+        worst_h = (0.0, 0, None)
+        worst_v = (0.0, 0, None)
+        ok = ok_h = ok_v = both = 0
+        tested = 0
+        dists = []
+        for frame in range(total + 1):
+            loc, (pitch, yaw) = _eval_camera(cam, frame)
+            # The ONE position this frame is about. Same interpolator, same held-at-both-ends
+            # rule as the camera evaluation, so neither end of the cut invents a position.
+            subj = _path_at(path, frame / DISPLAY_RATE)
+            tested += 1
+            off, az, el, dist = _angle_triple(loc, pitch, yaw, subj)
+            dists.append(dist)
+            if off > worst[0]:
+                worst = (off, frame, subj)
+            if abs(az) > worst_h[0]:
+                worst_h = (abs(az), frame, subj)
+            if abs(el) > worst_v[0]:
+                worst_v = (abs(el), frame, subj)
+            if off < SHOT_HALF_FOV_H:
+                ok += 1
+            if abs(az) < SHOT_HALF_FOV_H:
+                ok_h += 1
+            if abs(el) < vhalf:
+                ok_v += 1
+            if abs(az) < SHOT_HALF_FOV_H and abs(el) < vhalf:
+                both += 1
+        return {"worst_off": worst[0], "worst_frame": worst[1], "worst_at": worst[2],
+                "in_frame": ok, "tested": tested, "n_pts": tested,
+                "dmin": min(dists) if dists else 0.0, "dmax": max(dists) if dists else 0.0,
+                "worst_h_deg": worst_h[0], "worst_v_deg": worst_v[0],
+                "in_frame_h": ok_h, "in_frame_v": ok_v, "in_frame_both": both,
+                "vhalf_deg": vhalf}
+
+    def _claims(cam):
+        return {"path": _sweep_cartesian(cam, path_pts, total, vhalf),
+                "envelope": _sweep_cartesian(cam, env_pts, total, vhalf) if env_pts else None,
+                "framewise": sweep_framewise(cam)}
+
+    claims = _claims(cam7)
+    claims["frames"] = total + 1
+    claims["tracked"] = None
+    if cs.get("aim_locked") is not None:
+        claims["tracked"] = _with_tracking(cs, lambda cam: _claims(cam))
+    return claims
+
+
+def _with_tracking(cs, evaluate):
+    """Re-derive cs["camera"] with `aim_locked` SUPPRESSED, hand the result to `evaluate`, and put
+    the cutscene back exactly as it was -- including a rebuild, so nothing downstream can ever
+    read the hypothetical camera.
+
+    This exists because `aim_locked` is a TRADE, not a switch: it buys route robustness by giving
+    up aim accuracy. Measured on the shipped CS_03_Dawn it moves the framewise worst from 5.24 deg
+    (tracked) to 12.11 deg (locked) while moving the ENVELOPE from 3231/3972 to 3972/3972. A gate
+    that cannot see both sides of that trade can only ever forbid the knob or bless it blind, and
+    the first forbids a correct fix while the second is the trap. So the gate asks the only
+    question that separates them: did the lock buy robustness against a real night?
+    """
+    saved_lock = cs.get("aim_locked", None)
+    saved_cam = list(cs["camera"])
+    try:
+        cs.pop("aim_locked", None)
+        build_camera(cs)
+        return evaluate(list(cs["camera"]))
+    finally:
+        if saved_lock is not None:
+            cs["aim_locked"] = saved_lock
+        cs["camera"] = saved_cam
+        build_camera(cs)
 
 
 # Derived ONCE, here, at module scope -- not inside a stage of main().  Two consumers of
@@ -1635,7 +1773,7 @@ def preflight():
     say("      15/32-into-a-wall were all discovered in PIE, three runs and two editors later)")
     for cs in CUTSCENES:
         R = compose_framing(cs)
-        P, E = R["path"], R["envelope"]
+        P, E, F = R["path"], R["envelope"], R["framewise"]
         yaws = [k[6] for k in cs["camera"]]
         pitches = [k[5] for k in cs["camera"]]
         vfov = 2.0 * math.degrees(math.atan(math.tan(math.radians(SHOT_HALF_FOV_H)) / SHOT_ASPECT))
@@ -1652,6 +1790,15 @@ def preflight():
             say("     %-14s   worst case at (%d,%d,%d)   range %.2f .. %.2f m"
                 % ("", P["worst_at"][0], P["worst_at"][1], P["worst_at"][2],
                    P["dmin"] / 100.0, P["dmax"] / 100.0))
+        say("     %-14s FRAMEWISE     in-frame %4d / %4d  (one position per FRAME, the shot's own"
+            " claim)   worst off-axis %6.2f deg at f%d   margin %5.2f deg"
+            % (cs["title"], F["in_frame_both"], F["tested"], F["worst_off"],
+               F["worst_frame"], SHOT_HALF_FOV_H - F["worst_off"]))
+        say("     %-14s   AXES: horizontal %6.2f deg   vertical %6.2f deg against a %5.2f deg"
+            " half-height   aim %s"
+            % ("", F["worst_h_deg"], F["worst_v_deg"], F["vhalf_deg"],
+               "LOCKED to %s" % (cs["aim_locked"],) if cs.get("aim_locked")
+               else "derived per key (tracks the walk)"))
         if E:
             verdict = "all observed routes" if E["in_frame_both"] == E["tested"] else "PARTIAL"
             say("     %-14s OBSERVED ENVELOPE in-frame %4d / %4d  (%d positions ever seen)"
@@ -1756,6 +1903,97 @@ def preflight():
                      + msg)
             else:
                 fail(msg)
+
+        # -- FIX 1, GATE. The framewise claim is the shot's own contract, so a miss on it is a
+        # miss on the thing being certified, not on a route-coverage question. It is NOT scoped by
+        # AUTHOR_ONLY: the scope exists to stop an unauthored cutscene's DEBT from blocking an
+        # authored one, and this is not debt -- it is the claim itself.
+        if F["in_frame_both"] < F["tested"]:
+            fail("%s: on %d of %d FRAMES the antagonist is not inside BOTH frustum axes at the "
+                 "position he holds ON THAT FRAME (worst %0.1f deg, horizontal %0.1f, vertical "
+                 "%0.1f against a %0.1f deg half-height, at frame %d). This is the claim the asset "
+                 "makes about itself, so it is a miss on the shot and not on a route. Move the "
+                 "camera; do not adjust an angle."
+                 % (cs["title"], F["tested"] - F["in_frame_both"], F["tested"], F["worst_off"],
+                    F["worst_h_deg"], F["worst_v_deg"], F["vhalf_deg"], F["worst_frame"]))
+
+        # -- FIX 1, ANTI-DEGRADATION. The trap this whole block exists to close.
+        #
+        # `aim_locked` (read at build_camera) replaces the per-frame path sample with ONE fixed
+        # world point, so every key derives the SAME rotation and the camera stops following the
+        # walk. It is a legitimate authoring choice and it is ALSO the only knob in this file that
+        # can turn a RED certification GREEN. Measured, on CS_02_Factory, by sweeping the locked
+        # aim over the interior: 346 of 960 candidate aim points take the cross product from
+        # 1480/1505 to 1505/1505 -- and they cluster at a framewise worst of 10.05..10.58 deg
+        # against the tracked 5.08 deg. The certification went green because the shot got worse.
+        # Those 346 all still PASS the framewise containment claim, which is why the framewise
+        # gate above cannot be the thing that catches this and why this gate exists separately.
+        #
+        # THE RULE. `aim_locked` is a TRADE: it gives up aim accuracy to buy robustness against a
+        # night the AI will not repeat. Measured on the shipped CS_03_Dawn --
+        #
+        #     claim       locked        tracked
+        #     framewise   12.11 deg     5.24 deg      <- accuracy, 6.87 deg given up
+        #     path        12.11 deg     8.54 deg      <- accuracy
+        #     envelope    3972/3972     3231/3972     <- ROBUSTNESS, 741 tests bought
+        #
+        # So the lock is admissible on CS_03_Dawn because it converts a FAILING envelope into a
+        # passing one AND this cutscene declares its envelope load-bearing. It is inadmissible on
+        # CS_02_Factory on BOTH counts: the envelope is declared "formal" there because his route
+        # is stable across nights, and the lock buys +25 tests for +5.11 deg of aim accuracy -- a
+        # real trade, of a real kind, that buys nothing a player would ever see.
+        #
+        # ⛔ WHY THIS IS A DECLARATION AND NOT A THRESHOLD. It was tried as one first and it does
+        # not work, which is worth recording because the failure is instructive. Requiring the
+        # lock to improve the envelope by >= N tests: CS_03 buys +741 and a CS_02 cheat buys +25,
+        # so N=100 separates them -- and N=100 is a number with no source, sitting in a gate,
+        # deciding whether a shot may be authored. Any N above 25 permits a cheat worth up to N
+        # tests. A threshold cannot express "is this trade worth making", only "is it big", and
+        # those are different questions. The declaration states the former and the measured cost is
+        # printed beside it, so a reviewer sees the judgement AND its price in one line.
+        T = R.get("tracked")
+        if cs.get("aim_locked") is not None and T:
+            kind = cs.get("envelope_kind", "UNSTATED")
+            LE, TE = E, T["envelope"]
+            e_locked = LE["in_frame_both"] if LE else 0
+            e_tracked = TE["in_frame_both"] if TE else 0
+            bought = e_locked - e_tracked
+            cost = F["worst_off"] - T["framewise"]["worst_off"]
+            admissible = (kind == "load-bearing") and bought > 0
+            say("     %-14s   LOCK TRADE: envelope declared %-12s  %4d -> %4d of %4d (%+d tests)"
+                "   framewise worst %6.2f -> %6.2f deg (%+.2f)   -> %s"
+                % ("", kind, e_tracked, e_locked, (LE or TE)["tested"], bought,
+                   T["framewise"]["worst_off"], F["worst_off"], cost,
+                   "ADMISSIBLE" if admissible else "INADMISSIBLE"))
+            if kind == "UNSTATED":
+                fail("%s: aim_locked is set to %s but the cutscene does not declare envelope_kind. "
+                     "Every cutscene must declare it as \"load-bearing\" (his route is not "
+                     "reproducible, so containing it is the shot's job) or \"formal\" (his route is "
+                     "stable, so a shot may spend accuracy there). Without the declaration this "
+                     "gate cannot tell a justified lock from a knob that buys a green "
+                     "certification by degrading the shot."
+                     % (cs["title"], cs["aim_locked"]))
+            elif not admissible:
+                fail("%s: aim_locked is set to %s and this cutscene declares its envelope_kind "
+                     "\"%s\", so spending aim accuracy on route containment is buying nothing. The "
+                     "measured trade is %+.2f deg of framewise accuracy (%0.2f deg tracked -> %0.2f "
+                     "deg locked) for %+d tests of envelope containment (%d -> %d of %d). A locked "
+                     "aim is admissible ONLY against a load-bearing envelope -- one where his route "
+                     "is not reproducible across nights -- because that is the only case where the "
+                     "robustness is worth more than the accuracy. It must never be the thing that "
+                     "converts a red cross-product into a green one. Remove aim_locked, or add a "
+                     "camera key at the frame where the aim falls behind (CS_02_Factory: f258)."
+                     % (cs["title"], cs["aim_locked"], kind, cost,
+                        T["framewise"]["worst_off"], F["worst_off"], bought,
+                        e_tracked, e_locked, (LE or TE)["tested"]))
+            elif cost > 0.0:
+                note("%s: aim_locked trades %+.2f deg of framewise aim accuracy (%0.2f deg "
+                     "tracked -> %0.2f deg locked) for %+d tests of envelope containment against a "
+                     "declared load-bearing envelope. That is the intended direction of the trade -- "
+                     "he is an AI and the route is not reproducible -- and it is still inside the "
+                     "frustum on every frame, but it is a real cost and it is named here so it "
+                     "cannot be spent silently again."
+                     % (cs["title"], cost, T["framewise"]["worst_off"], F["worst_off"], bought))
         if max(yaws) - min(yaws) > 1.0:
             note("%s: yaw pans %.1f deg across the cut. That is now INTENTIONAL and derived -- "
                  "it is what 'pans with him' means when the subject walks -- but it does mean "

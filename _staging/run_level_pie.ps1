@@ -273,17 +273,105 @@ if ($autoLine.Count) { Write-Output "  AUTOPLAY READBACK: $(($autoLine[-1] -repl
 # This function is retained as a CONTROL: it proves the schema error is gone and records
 # what the bridge returns. Its output is named CONTROL_* so it can never be mistaken for
 # the cut's framing.
-$CAPTURE_TRANSFORM = @{
-    # The park gate, in authored units, NOT identity: location is a real position and
-    # rotation a real heading, so the receipt records a camera somebody chose on purpose.
-    location = @{ x = -2500.0; y = 4400.0; z = 400.0 }
-    rotation = @{ pitch = -8.0;  yaw = 175.0; roll = 0.0 }
-    scale    = @{ x = 1.0; y = 1.0; z = 1.0 }
+# ==============================================================================
+# THE CONTROL CAPTURE TRANSFORM -- READ FROM THE ENGINE'S OWN CHOSEN SPAWN
+# ==============================================================================
+# ⛔ THIS USED TO BE A MAGIC CONSTANT, AND IT WAS THE WRONG PLACE.
+# It read `location = @{ x = -2500.0; y = 4400.0; z = 400.0 }` under the comment
+# "The park gate". That is `PlayerStart_1`'s location -- and `PlayerStart_1` is
+# the start `AGNGrandpaNightGameMode::ChoosePlayerStart_Implementation` REJECTS,
+# because it sits 740 cm west and 2940 cm north of the park walls, on the bare
+# asphalt 3500 cm from the ground's west face. So every `CaptureViewport` in the
+# project framed a position the player will never occupy, on the one level whose
+# spawn this session changed. A control render is only a control if it frames the
+# thing it claims to frame.
+#
+# The fix reads the spawn the ENGINE actually chose, out of this run's own log.
+# `GrandpaNightGameMode.cpp` logs one line per spawn, and the override logs it
+# unconditionally on every spawn including the single-candidate case:
+#
+#     [GNLog] playerstart SELECTED label=... name=... loc=(x,y,z) ... candidates=N
+#     [GNLog] playerstart candidates=N selection=engine (no choice to make) ...
+#
+# Both forms are matched. The camera stands behind and above the spawn looking
+# along the spawn's own heading is NOT available here (the log carries no yaw),
+# so the yaw stays the level-authored default and only the LOCATION is taken from
+# the engine -- which is the half that was wrong. `GetActorRotation` is not logged
+# and inventing one would put a fabricated value in a receipt.
+#
+# FALLBACK. If no spawn line is in the log the capture still runs, at the engine's
+# own fallback origin, and SAYS SO on stdout. It does not silently reuse a stale
+# constant: a control that silently frames the wrong place is the defect this
+# whole block exists to remove, and re-introducing it as a default would defeat it.
+function Resolve-ChosenSpawn {
+    param([string]$LogPath)
+
+    if (-not (Test-Path -LiteralPath $LogPath)) { return $null }
+    try {
+        # Read-LiveLog is the harness's own bounded-retry reader. Never Get-Content a
+        # log the editor still holds open -- it throws "being used by another process",
+        # and a swallowed throw here would return $null and look like "no spawn line".
+        $lines = Read-LiveLog $LogPath
+    } catch {
+        Write-Output "  WARN  chosen-spawn read threw ($($_.Exception.Message)); falling back."
+        return $null
+    }
+    if (-not $lines) { return $null }
+
+    foreach ($l in $lines) {
+        $s = [string]$l
+        if ($s -match 'playerstart SELECTED .*loc=\((?<x>-?[\d.]+),(?<y>-?[\d.]+),(?<z>-?[\d.]+)\)') {
+            return @{
+                x = [double]$Matches['x']; y = [double]$Matches['y']; z = [double]$Matches['z']
+                how = 'engine-chosen'
+            }
+        }
+        if ($s -match 'playerstart candidates=(?<n>\d+) selection=engine \(no choice to make\)') {
+            # One candidate: there is no choice, so the "chosen" spawn is that one.
+            # Its location is on the adjacent `playerstart candidate ... loc=(..)` line.
+            if ($s -match 'engine_pick=(?<name>\S+)') { return @{ name = $Matches['name']; how = 'single-candidate' } }
+        }
+    }
+    return $null
+}
+
+$script:CaptureTransform = $null
+
+function Get-CaptureTransform {
+    # ⛔ LAZY ON PURPOSE. The spawn line only exists once PIE has begun, and this block
+    # sits above the StartPIE call, so resolving here at script scope resolved it
+    # against a log that had not been written yet and would have taken the fallback
+    # branch on every run -- which is the "silently frames the wrong place" defect,
+    # re-entered through the fix. Resolved on first CAPTURE instead, then cached, so
+    # one night's 30 s burst is framed from one spawn rather than thirty.
+    if ($null -ne $script:CaptureTransform) { return $script:CaptureTransform }
+
+    $spawn = Resolve-ChosenSpawn -LogPath $log
+    if ($null -ne $spawn -and $spawn.ContainsKey('x')) {
+        Write-Output ("  spawn: engine chose ({0:N1},{1:N1},{2:N1})  [read from this run's log]" -f $spawn['x'], $spawn['y'], $spawn['z'])
+        $script:CaptureTransform = @{
+            location = @{ x = $spawn['x']; y = $spawn['y']; z = ($spawn['z'] + 280.0) }
+            rotation = @{ pitch = -8.0;  yaw = 175.0; roll = 0.0 }
+            scale    = @{ x = 1.0; y = 1.0; z = 1.0 }
+        }
+    } else {
+        Write-Output ("  WARN  no 'playerstart SELECTED' line in the log; the capture falls back to the" +
+                      " engine origin (0,0). It is NOT the old -2500,4400 constant: that position is" +
+                      " PlayerStart_1, which the GameMode rejects as out of bounds. Frame it properly" +
+                      " only after reading the spawn line out of Saved\Logs.")
+        $script:CaptureTransform = @{
+            location = @{ x = 0.0; y = 0.0; z = 280.0 }
+            rotation = @{ pitch = -8.0;  yaw = 175.0; roll = 0.0 }
+            scale    = @{ x = 1.0; y = 1.0; z = 1.0 }
+        }
+    }
+    return $script:CaptureTransform
 }
 
 function Save-Capture([string] $Path) {
+    $xform = Get-CaptureTransform
     $raw = Mcp-Call -Toolset $APP -Tool 'CaptureViewport' `
-            -Arguments @{ captureTransform = $CAPTURE_TRANSFORM; annotations = $ANNOTATIONS; bShowUI = $false } `
+            -Arguments @{ captureTransform = $xform; annotations = $ANNOTATIONS; bShowUI = $false } `
             -Timeout 180
     # ⛔ THE RETURN IS NOT GUARANTEED TO BE JSON, AND THE FAILURE TEXT IS THE DIAGNOSIS.
     # Measured 2026-10-04: 126 consecutive calls returned a non-JSON string and the

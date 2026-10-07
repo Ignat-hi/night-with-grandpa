@@ -18,7 +18,12 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Engine/OverlapResult.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerStart.h"
+#include "Engine/StaticMeshActor.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/CapsuleComponent.h"
 // For AWorldSettings::KillZ, which the dawn gate reads as the world's own kill
 // plane. KillZ is a verified public `float` UPROPERTY on AWorldSettings —
 // "any actor falling below this level gets destroyed" (Epic 5.8 API docs,
@@ -233,6 +238,331 @@ AGrandpaNightGameMode::AGrandpaNightGameMode()
 	Tower.EscapeHeightCm = 1960.0f;
 	Tower.LoseDistanceCm = 3000.0f;
 	Tower.LoseGraceSeconds = 2.0f;
+}
+
+// ============================================================================
+// WHICH PlayerStart THE GAME SPAWNS AT
+//
+// The defect, measured rather than reported. One pass over every actor of
+// L_ParkNight, map asserted three ways (the loaded World object's name, the
+// EditorLevelLibrary editor world's name, and its full path), 314 actors of
+// which 289 are StaticMeshActors - _staging/w13_park_census.json:
+//
+//   PlayerStart_0   label "PS_Ignat"          ( 2100, -2100, 200)
+//   PlayerStart_1   label "PlayerStart_PIEGate" (-2500,  4400, 124)
+//   TargetPoint_0   label "TP_GrandpaSpawn"   (-2100, -2100, 200)
+//   SM_Ground_Park  world AABB X[-6000,+6000] Y[-6000,+6000]
+//
+// The game spawns at PlayerStart_1. It has done so in 103 logged occurrences
+// across 30 PIE logs, and PlayerStart_1 was placed there by commit d0fe322 whose
+// own message reads "Placed PlayerStart_1 at (-2500, 4400, 124). The errors
+// vanish and the night is real." - i.e. it was a fix for spawn ERRORS, not a
+// design decision.
+//
+// WHY THAT IS THE WORST-LOCATED SPAWN IN THE GAME, against the same census:
+//
+//   * 3500 cm from the ground's west face and 1600 cm from its north face. That
+//     is the walk to the void that produced z = -445 819.
+//   * The authored park is a walled ring whose inner faces are at
+//     X[-1760,+1760] Y[-1110,+1460] (measured from the 17 ParkWall_* world
+//     AABBs, which agree to the centimetre: E walls span X[1760,1840], W walls
+//     X[-1840,-1760], N walls Y[1460,1540], S walls Y[-1190,-1110]). The spawn
+//     is 740 cm WEST and 2940 cm NORTH of that - outside his own park.
+//
+// ⛔ WHY THE ENGINE REJECTED PlayerStart_0 IS **NOT** ASSERTED HERE. There is no
+// engine source on this machine, so the mechanism behind
+// `AGameModeBase::ChoosePlayerStart` - ordering, reachability, collision, or a
+// score - is UNVERIFIED, and this project's own rule is that a mechanism is not
+// asserted without a measurement. So this override does not pretend to know it.
+// It (a) makes the choice deterministic and (b) PRINTS the entire candidate set
+// and what the engine's own implementation would have returned, on every spawn.
+// One PIE night then answers the question from a log line instead of from a
+// reconstruction, and it answers it about the SHIPPED level, which a
+// reconstruction about engine source would not be.
+//
+// THE RULE ITSELF, in one sentence: the player spawns at the PlayerStart
+// nearest the centroid of the level's authored static geometry - inside the
+// park, not beside it.
+//
+// WHY NOT A NAME. `PlayerStart_0` is the design and `PlayerStart_1` is the
+// accident, but a name is a label an artist can retype in a level, and a rule
+// that reads a label is a rule that breaks silently and reads as a crash. The
+// centroid rule says what it means and happens to agree with the names today:
+//
+//     park centroid, measured: the ring is symmetric about X=0 and spans
+//     Y[-1190,+1540], the fence is at Y=-2350, so the authored mass centres at
+//     roughly (0, -300).
+//       PlayerStart_0 -> hypot(2100, -1800) =  2766 cm
+//       PlayerStart_1 -> hypot(-2500, 4700) =  5323 cm
+//     PlayerStart_0 is the nearer, by 2557 cm, so the rule picks the design.
+//
+// FALLBACKS, and each one exists for a stated reason:
+//   * zero or one PlayerStart -> Super's choice, untouched. A level with a
+//     single start must not be given a rule that could disagree with the engine.
+//   * no static geometry at all -> Super's choice. A rule that needs a centroid
+//     and invents one when there is nothing to centre is worse than no rule.
+//   * Super returns null but we found candidates -> the nearest, because
+//     returning null spawns the pawn at the origin, which on this park is the
+//     void itself and is the pre-d0fe322 failure.
+//
+// ============================================================================
+// ⛔ AND NOW THE ACTUAL MECHANISM, MEASURED - the question the brief called the
+//    single highest-value line in the report
+// ============================================================================
+//
+// The first run of this override answered it, and the answer is NOT the one the
+// rule above was written expecting. `soakpie_arm1_051153.log`:
+//
+//   [GNLog] playerstart candidate label=PS_Ignat name=PlayerStart_0
+//           loc=(2100.0,-2100.0,200.0) dist_to_centroid=2971.3cm authored_meshes=289
+//   [GNLog] playerstart candidate label=PlayerStart_PIEGate name=PlayerStart_1
+//           loc=(-2500.0,4400.0,124.0) dist_to_centroid=5073.6cm authored_meshes=289
+//   [GNLog] playerstart SELECTED ... engine_would_have_picked=PlayerStart_1
+//
+//   LogSpawn:   Warning: SpawnActor failed because of collision at the spawn
+//               location [X=2100.000 Y=-2100.000 Z=200.000] for [GNCharacter]
+//   LogGameMode: Warning: SpawnDefaultPawnAtTransform: Couldn't spawn Pawn of
+//               type GNCharacter at Rotation: Pitch 0.000000 Yaw 0.000000
+//
+// ⛔ SO THE ENGINE DID NOT PREFER PlayerStart_1, and it did not reject
+// PlayerStart_0 for reachability, collision ordering or a score. IT COULD NOT
+// SPAWN A PAWN THERE. And the run proved the consequence: `player=(0,0,0)` on
+// every chase line and NOT ONE `character floor datum latched` line in 3 308
+// lines of log - because there was no pawn for the guard to protect. A "pick the
+// better marker" rule with no spawnability test is therefore not a small
+// refinement, it is a rule that deletes the player from the game.
+//
+// WHY PlayerStart_0 IS UNSPAWNABLE, from the level itself
+// (_staging/w13_park_census.json, every mesh whose world AABB covers 2100,-2100):
+//
+//   AAA_Treeline_05   SM_ParkTree_Decid  X[  935, 2310] Y[-2794,-1719] Z[-469, 958]
+//   AAA_ApronTree_07  SM_ParkTree_Broad  X[ 1547, 2259] Y[-2224,-1956] Z[-100, 695]
+//
+// The design marker is inside TWO TREES. `PlayerStart_1` at (-2500, 4400) is
+// covered by exactly one AABB - `SM_Ground_Park` - and the ground is what it
+// should be covered by, so it spawns cleanly.
+//
+// ⛔ AND THIS IS WHY commit `d0fe322` ADDED PlayerStart_1. Its own message is
+// "Placed PlayerStart_1 at (-2500, 4400, 124). The errors vanish and the night
+// is real." The "errors" were precisely these two spawn-collision warnings. That
+// lane diagnosed the SYMPTOM (noisy warnings, no pawn) and moved the marker; it
+// never established that the marker it left behind was inside two trees. The
+// marker is a floor-level annotation in a treeline and the trees are where the
+// art pass put them.
+//
+// So the rule below is the corrected one, and it is still one sentence: the
+// player spawns at the PlayerStart nearest the centroid of the level's authored
+// geometry THAT A PAWN ACTUALLY FITS IN. The spawnability half is not a
+// nicety - it is the half that decides whether there is a player at all.
+// ============================================================================
+
+bool AGrandpaNightGameMode::CanPawnFitAt(const APlayerStart& Start) const
+{
+	UWorld* const World = GetWorld();
+	if (World == nullptr)
+	{
+		// Unknown is treated as "fits", so a world this method cannot inspect
+		// never removes a candidate the engine might have used.
+		return true;
+	}
+
+	// The capsule the pawn will actually have, read off the pawn class this
+	// GameMode spawns - not a hardcoded 34/82, because DefaultPawnClass is
+	// `AGNCharacter::StaticClass()` at GrandpaNightGameMode.cpp:68 and a hardcoded
+	// radius would silently disagree with it if that ever changed.
+	float Radius = 34.0f;
+	float HalfHeight = 82.0f;
+	if (DefaultPawnClass != nullptr)
+	{
+		if (const ACharacter* const CharCDO = Cast<ACharacter>(DefaultPawnClass->GetDefaultObject()))
+		{
+			if (const UCapsuleComponent* const Capsule = CharCDO->GetCapsuleComponent())
+			{
+				float CapRadius = Radius;
+				float CapHalfHeight = HalfHeight;
+				Capsule->GetScaledCapsuleSize(CapRadius, CapHalfHeight);
+				Radius = FMath::Max(1.0f, CapRadius);
+				HalfHeight = FMath::Max(1.0f, CapHalfHeight);
+			}
+		}
+	}
+
+	// The same question the engine asks in `SpawnDefaultPawnAtTransform`: does the
+	// pawn's capsule overlap anything at this transform? Channel ECC_Pawn
+	// against static geometry, because the pawn capsule's own profile is what
+	// blocks WorldStatic. No actor is ignored - the pawn does not exist yet.
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(GNPlayerStartFit), /*bTraceComplex*/ false);
+	FCollisionObjectQueryParams ObjectParams;
+	ObjectParams.AddObjectTypesToQuery(ECC_WorldStatic);
+
+	TArray<FOverlapResult> Overlaps;
+	const bool bOverlapped = World->OverlapMultiByObjectType(
+		Overlaps, Start.GetActorLocation(), FQuat::Identity,
+		ObjectParams, FCollisionShape::MakeCapsule(Radius, HalfHeight), Query);
+
+	return !bOverlapped;
+}
+
+const FVector& AGrandpaNightGameMode::GetAuthoredCentroidXY() const
+{
+	if (!bAuthoredCentroidComputed)
+	{
+		bAuthoredCentroidComputed = true;
+		AuthoredCentroidXY = FVector::ZeroVector;
+		AuthoredStaticMeshCount = 0;
+
+		UWorld* const World = GetWorld();
+		if (World != nullptr)
+		{
+			// Only STATIC meshes. A PlayerStart, a light and a sky sphere are not
+			// "authored geometry" and must not drag the centroid toward the
+			// origin or toward a corner.
+			for (TActorIterator<AStaticMeshActor> It(World); It; ++It)
+			{
+				const AStaticMeshActor* const Mesh = *It;
+				if (Mesh == nullptr || Mesh->GetStaticMeshComponent() == nullptr)
+				{
+					continue;
+				}
+				AuthoredCentroidXY += Mesh->GetActorLocation();
+				++AuthoredStaticMeshCount;
+			}
+
+			if (AuthoredStaticMeshCount > 0)
+			{
+				AuthoredCentroidXY /= static_cast<double>(AuthoredStaticMeshCount);
+			}
+		}
+	}
+
+	return AuthoredCentroidXY;
+}
+
+AActor* AGrandpaNightGameMode::ChoosePlayerStart_Implementation(AController* Player)
+{
+	// What the ENGINE would have chosen, captured before anything here runs.
+	// This is the measurement, and it is why the override is safe to ship: the
+	// engine's answer is still obtained and still printed on every spawn.
+	AActor* const SuperPick = Super::ChoosePlayerStart_Implementation(Player);
+
+	UWorld* const World = GetWorld();
+	if (World == nullptr)
+	{
+		return SuperPick;
+	}
+
+	// Enumerate by CLASS, never by `find_actors(name=...)`. That MCP helper
+	// filters on LABEL rather than actor name and silently returns nothing when
+	// given both a name and an actor_type, which is the shape that manufactures
+	// work instead of reporting it.
+	TArray<APlayerStart*> Candidates;
+	for (TActorIterator<APlayerStart> It(World); It; ++It)
+	{
+		if (APlayerStart* const Start = *It)
+		{
+			Candidates.Add(Start);
+		}
+	}
+
+	if (Candidates.Num() <= 1)
+	{
+		// Nothing to choose between. Say so, because "0 candidates" and "1
+		// candidate" are different states and this line is the only record of
+		// which one a night hit.
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] playerstart candidates=%d selection=engine "
+				 "(no choice to make) engine_pick=%s"),
+			Candidates.Num(), SuperPick != nullptr ? *SuperPick->GetName() : TEXT("none"));
+		return SuperPick;
+	}
+
+	const FVector& Centroid = GetAuthoredCentroidXY();
+	if (AuthoredStaticMeshCount == 0)
+	{
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] playerstart candidates=%d selection=engine "
+				 "reason=no-authored-static-geometry engine_pick=%s"),
+			Candidates.Num(), SuperPick != nullptr ? *SuperPick->GetName() : TEXT("none"));
+		return SuperPick;
+	}
+
+	// The nearest candidate, and the nearest SPAWNABLE candidate, are tracked
+	// separately. On this park they are different actors, and conflating them is
+	// the bug the first run of this function exposed.
+	APlayerStart* Best = nullptr;
+	double BestDistSq = TNumericLimits<double>::Max();
+	APlayerStart* NearestAny = nullptr;
+	double NearestAnyDistSq = TNumericLimits<double>::Max();
+
+	// The full candidate set is printed every spawn: distance, the spawnability
+	// verdict and all. The `pawn_fits` column is what makes this line a DIAGNOSIS
+	// rather than a preference - a reader can see which marker is blocked, and how
+	// much further the rule had to walk to find one that is not.
+	for (const APlayerStart* const Start : Candidates)
+	{
+		const FVector Loc = Start->GetActorLocation();
+		const double DistSq = FVector::DistSquared2D(Loc, Centroid);
+		const bool bFits = CanPawnFitAt(*Start);
+
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] playerstart candidate label=%s name=%s loc=(%.1f,%.1f,%.1f) ")
+			TEXT("dist_to_centroid=%.1fcm pawn_fits=%d authored_meshes=%d centroid=(%.1f,%.1f)"),
+			*Start->GetActorLabel(), *Start->GetName(),
+			Loc.X, Loc.Y, Loc.Z, FMath::Sqrt(DistSq),
+			bFits ? 1 : 0, AuthoredStaticMeshCount, Centroid.X, Centroid.Y);
+
+		// `<` and not `<=`, so a tie keeps the FIRST candidate in world
+		// iteration order - a deterministic winner without inventing a tiebreak
+		// rule that would itself need justifying.
+		if (NearestAny == nullptr || DistSq < NearestAnyDistSq)
+		{
+			NearestAny = const_cast<APlayerStart*>(Start);
+			NearestAnyDistSq = DistSq;
+		}
+
+		// A blocked marker is NOT a candidate. Returning one produces a spawn
+		// collision, no pawn, and a night that logs a survival receipt for an
+		// empty world - see CanPawnFitAt's own header for the measured run.
+		if (!bFits)
+		{
+			continue;
+		}
+
+		if (Best == nullptr || DistSq < BestDistSq)
+		{
+			Best = const_cast<APlayerStart*>(Start);
+			BestDistSq = DistSq;
+		}
+	}
+
+// NOTHING fits. Returning the nearest anyway would recreate exactly the
+	// failure this function exists to end - a spawn collision, NO pawn, and a
+	// night that logs a survival receipt for a world with nobody in it. So the
+	// engine's choice is returned, the engine's own error is allowed to stand,
+	// and the reason is named at Error verbosity so it cannot be skimmed past.
+	if (Best == nullptr)
+	{
+		UE_LOG(LogGNLog, Error,
+			TEXT("[GNLog] playerstart candidates=%d selection=engine ")
+			TEXT("reason=NO-CANDIDATE-A-PAWN-FITS-IN - nearest marker %s is blocked, so no pawn will ")
+			TEXT("spawn here at all; moving a marker out of a tree is a LEVEL edit, not something this ")
+			TEXT("rule can do"),
+			Candidates.Num(),
+			NearestAny != nullptr ? *NearestAny->GetName() : TEXT("none"));
+		return SuperPick;
+	}
+
+	const FVector Loc = Best->GetActorLocation();
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] playerstart SELECTED label=%s name=%s loc=(%.1f,%.1f,%.1f) "
+			 "dist_to_centroid=%.1fcm candidates=%d authored_meshes=%d "
+			 "engine_would_have_picked=%s"),
+		*Best->GetActorLabel(), *Best->GetName(),
+		Loc.X, Loc.Y, Loc.Z, FMath::Sqrt(BestDistSq),
+		Candidates.Num(), AuthoredStaticMeshCount,
+		SuperPick != nullptr ? *SuperPick->GetName() : TEXT("none"));
+
+	return Best;
 }
 
 void AGrandpaNightGameMode::BeginPlay()
