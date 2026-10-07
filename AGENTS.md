@@ -224,9 +224,9 @@ value never moved.
 **The correct config location is `[/Script/NavigationSystem.NavigationSystemV1] SupportedAgents`.**
 `ARecastNavMesh` has **no `SupportedAgents` property at all** — writing one there produces two
 lines of silent no-op that read like a fix. The only nearby `SupportedAgents` is an
-agent-*index selector* on `ANavMeshBoundsVolume` (`NavMeshBoundsVolume.h:22`, `UNVERIFIED` —
-engine source absent), a different thing entirely. And `RecastNavMesh.cpp:4246` says outright
-*(`UNVERIFIED` — engine source absent; the sentence is restated on disk at
+agent-*index selector* on `ANavMeshBoundsVolume` (`NavMeshBoundsVolume.h:22`, measured
+2026-10-07 — an agent-index mask, a different thing entirely). And `RecastNavMesh.cpp:4246`
+says outright *(measured 2026-10-07 from `C:\Users\Ignat\UE5.8`, restated on disk at
 `Config\DefaultEngine.ini:807-810`, not the `:752-755` this section used to cite)*: *"Changing
 AgentRadius directly on RecastNavMesh instance is unsupported. Please use Project Settings >
 NavigationSystem > SupportedAgents to change AgentRadius."*
