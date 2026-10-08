@@ -798,7 +798,7 @@ def plan_placement():
             continue
         plan.append({"name": "AAA_DeadTrunk_%02d" % (i + 1), "mesh": "PH_dead_tree_trunk",
                      "mat": "bark", "x": round(x, 1), "y": round(y, 1), "z": 0.0,
-                     "yaw": round(37.0 * i, 1), "scale": DEAD_TRUNK_SCALE})
+                     "yaw": round(37.0 * i, 1)})
 
     # ---- shrubs and grass to break the flat plane ------------------------------
     k = 0
@@ -845,7 +845,11 @@ TREE_CLEARANCE_CM = 300.0
 SHRUB_COUNT = 34
 MAX_PLAN_ENTRIES = 400         # a hard ceiling; reported, never silently exceeded
 LAMP_SCALE = 100.0
-DEAD_TRUNK_SCALE = 100.0
+# DEAD_TRUNK_SCALE was 100.0 here and was ALSO put on the trunk plan entry.  That
+# entry's "scale" key made EXPLICIT_SCALE["PH_dead_tree_trunk"] = 1.2 dead code: apply()
+# does entry.get("scale", rec["scale"]), 100.0 is truthy, so the fallback never ran and
+# the trunk shipped at 305.1 cm x 100 = 30510 cm = 305 m.  The trunk now takes its scale
+# from EXPLICIT_SCALE alone -- one source of truth.
 
 # The park's own material vocabulary, measured by the probe:
 #   SM_ParkWall -> M_Concrete002, SM_Gazebo -> M_Concrete002, SM_Carousel -> M_MetalPlates006
@@ -996,7 +1000,11 @@ def _tick(delta):
         # -60 pitch looks UP in this API, so a downward look is more negative
         unreal.EditorLevelLibrary.set_level_viewport_camera_info(
             unreal.Vector(loc[0], loc[1], loc[2]),
-            unreal.Rotator(-60.0 - pitch, yaw, 0.0))
+            # KEYWORDS, never positionally: FRotator has HasNativeMake=MakeRotator
+        # (NoExportTypes.h:831) and MakeStruct short-circuits onto it before the
+        # reflection path (PyWrapperStruct.cpp:359-363), so positional args follow
+        # MakeRotator's (Roll, Pitch, Yaw) order -- KismetMathLibrary.h:2253-2256.
+        unreal.Rotator(pitch=-60.0 - pitch, yaw=yaw, roll=0.0))
         out("")
         out("=== %s  loc=%s yaw=%.0f pitch=%.0f ===" % (label, loc, yaw, pitch))
         _flush()
@@ -1503,8 +1511,8 @@ def apply():
         if len(matkeys) < len(meshes):
             matkeys = list(matkeys) + [matkeys[-1]] * (len(meshes) - len(matkeys))
         loc = unreal.Vector(entry["x"], entry["y"], entry["z"])
-        rot = unreal.Rotator(entry.get("pitch", 0.0), entry.get("yaw", 0.0),
-                             entry.get("roll", 0.0))
+        rot = unreal.Rotator(pitch=entry.get("pitch", 0.0), yaw=entry.get("yaw", 0.0),
+                             roll=entry.get("roll", 0.0))
         for i, mesh_name in enumerate(meshes):
             rec = imported.get(mesh_name)
             if rec is None:

@@ -384,9 +384,48 @@ Plus six that behave like contracts, **four of them measured on 2026-10-01**:
   `BoxSphereBounds`, not a 2-tuple. And a bare `except: return None` around it turns a crash into
   a silent "bounds unreadable"** 80 lines later — **never swallow an exception silently.**
 
-And five that behave like contracts, unchanged:
-- **`set_actor_transform` treats OMITTED fields as IDENTITY, not "no change".** A scale-only
-  call silently zeroed 27 factory actors. Always send the complete transform.
+**Four more, verified 2026-10-07 against engine source** (all pointers re-read this pass;
+`Research/standing_rule_corrections_2026-10-07.md`):
+- ⛔ **`AActor::EncroachingBlockingGeometry` does not exist — it is `UWorld::`**
+  (`World.h:3942`, impl `LevelActor.cpp:1443`). It queries the pawn's **own** object channel
+  (`PrimComp->GetCollisionObjectType()`, `LevelActor.cpp:1271`), **blocking-only**, with the shape
+  **shrunk by `p.EncroachEpsilon` = 0.15 cm** (`LevelActor.cpp:37-42`). And
+  `GameModeBase.cpp:1116-1123` shows `pawn_fits=0` **only demotes a start into
+  `OccupiedStartPoints`** — a **preference flag, not a spawn block**. ⛔ **A lone `pawn_fits=0`
+  cannot explain a fallback spawn**, and any level fix justified by it is fixing the wrong thing.
+- ⛔ **`unreal.Rotator` Python argument order is `(roll, pitch, yaw)`**, even though the reflected
+  `UPROPERTY` order is `Pitch, Yaw, Roll` (`NoExportTypes.h:835-844`) — because
+  `NoExportTypes.h:831` carries `HasNativeMake=KismetMathLibrary.MakeRotator` and
+  `PyWrapperStruct.cpp:360-363` short-circuits onto the native make **before** the
+  reflection-order path. **Keywords are accepted** (`PyGenUtil.cpp:1087-1096`) and are the safe
+  form. ⛔ **Do not "fix" call sites by transposing to `(pitch, yaw, roll)`** — that swaps one real
+  bug for another. A sweep found **27 bugged construction sites**.
+- **`unreal.Transform` keywords are `location`/`scale` — NOT `translation`/`scale3d`.** The
+  reflected names are `Translation`/`Scale3D` (`NoExportTypes.h:2105`/`:2109`), but
+  `HasNativeMake=MakeTransform` (`:2116`) routes through the same native-make short-circuit, and
+  `MakeTransform`'s parameters are `Location`/`Rotation`/`Scale`.
+- ⛔ **`bShouldTick` does NOT exist in UE 5.8 Chaos Cloth** (0 hits across the whole
+  `ChaosClothAsset` plugin — and a non-existent search path returns 0 hits *silently*, so that
+  zero was proven with a control). The real tick gate is the CVar **`p.ClothPhysics`** (default 1,
+  `SkeletalMeshComponentPhysics.cpp:59`). Separately, the finite-check guard is
+  **`bSimulationDataCheckFinite`** (CVar `p.ChaosClothAsset.SimulationDataCheckFinite`, default
+  `true`, `ClothSimulationProxy.cpp:55`) — **off ⇒ silent**, because the warning *and* the
+  `ensure` both sit inside `if (bSimulationDataCheckFinite)` (`ClothSimulationProxy.cpp:986-992`).
+  And `NumSubsteps` is a **solver property key** set via `SolverPropertyFacade->SetValue(…)`
+  (`ClothAssetSKMClothingSimulation.cpp:276`) and populated by a Dataflow node
+  (`SimulationSolverConfigNode.cpp:23`) — **not a Project Settings field**.
+
+And five that behave like contracts:
+- ⛔ **REFUTED 2026-10-07 — "`set_actor_transform` treats OMITTED fields as IDENTITY" is FALSE,
+  and the "27 factory actors zeroed" incident is now UNEXPLAINED, not explained.** The signature
+  is `(actor, xform, worldspace=True)` with **no per-component parameters at all**
+  (`Engine\Plugins\Experimental\Toolsets\EditorToolset\Content\Python\editor_toolset\toolsets\actor.py:122-123`),
+  so there is no omitted field to omit; and an omitted scale cannot become `(0,0,0)` because
+  `PyWrapperStruct.cpp:476` pre-seeds every argument from the declared C++ default and
+  `MakeTransform`'s `scale` default is **`FVector(1,1,1)`** (`KismetMathLibrary.h:3932`).
+  ⛔ **Do not cite this as the cause of the zeroing** — and do not invent a replacement cause.
+  ✅ **The part that survives: the parameter is `xform`, not `transform`.** Keep sending the
+  complete transform. Receipt: `Research/standing_rule_corrections_2026-10-07.md`.
 - **Actor paths must use the world's real outer name**, or the tool returns `null`, not an error.
 - **`AssetTools.create_asset` wants a factory INSTANCE, not the class.** Passing
   `unreal.MaterialFactoryNew` raises `Cannot nativize 'MaterialFactoryNew' as 'Factory'

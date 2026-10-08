@@ -91,14 +91,22 @@ FOUR DEFECTS IN v1 THAT v2 IS BUILT AROUND  (all from the code, cited)
        s = float(entry.get("scale", rec.get("scale", 100.0)))
        if not entry.get("scale"):
            s = float(rec.get("scale", 100.0))
-   but plan_placement() ALWAYS sets entry["scale"] (LAMP_SCALE at :847 and
-   :789, DEAD_TRUNK_SCALE at :848 and :801, and 100.0*jitter for the conifers),
-   so the first branch always wins and rec["scale"] is dead code.  For the two
+   but plan_placement() used to ALWAYS set entry["scale"] (LAMP_SCALE at :847 and
+   :789, and 100.0*jitter for the conifers), so the first branch always won and
+   rec["scale"] was dead code.  For the two
    DOWNLOADED FBX that means actor scale 100 on a FAMILY B asset, i.e. 100x a
    real prop.  For PH_street_lamp_01 the auto-scale that would have produced
    1.0 was thrown away for 100.0.  v2 has ONE field, PLAN SCALE, and it is the
    FAMILY B derived value; the metres-family scale lives in a different table
    that --mode=apply never reads.
+#
+# >>> FIXED 2026-10-08, lane W19-4, in art_pass_park.py itself.  The trunk's
+# duplicate source of truth is gone: DEAD_TRUNK_SCALE (was :848) and the plan
+# entry's "scale" key (was :801) were both deleted, so the trunk now falls through
+# to rec["scale"] = EXPLICIT_SCALE["PH_dead_tree_trunk"] = 1.2.  Measured before
+# and after by _staging/w17_trunk_apply.json: 30510.2 cm -> 366.1 cm.
+# The LAMP_SCALE / conifer-jitter entries above are NOT fixed and still beat
+# rec["scale"] -- that is a separate open item.
 
 3. NO STAGE GATE.  A stage could place zero and the run still exited 0.
    art_pass_park.py:1580 returns non-zero only if `failed` is non-zero, and a
@@ -332,11 +340,15 @@ ASSETS = {
             "measured this mesh long in X and flat in Z."),
     "dead_tree_trunk_02": dict(
         fbx="dead_tree_trunk_02_1k.fbx", dest="SM_Park_DeadTrunk2",
-        target_h=520.0, foot_r=30.0, mat="bark", axis="z",
-        why="second dead trunk. ORIENTATION UNVERIFIED: v1 measured only "
-            "dead_tree_trunk, not this one. It is placed on the Z axis like a "
-            "standing trunk and Phase B must read the printed size_cm and, if it "
-            "comes out long in X, switch this entry to axis='x'."),
+        target_h=520.0, foot_r=30.0, mat="bark", axis="x",
+        why="second dead trunk, and NOW MEASURED rather than assumed. The census "
+            "reads SM_Park_DeadTrunk2 at aabb_span [1999.9, 521.3, 519.8] cm "
+            "(_staging/w13_park_census.json, actor AAA_Dead_02) -- ~20 m long in X, "
+            "flat in Y and Z -- so it is a FALLEN trunk like its sibling, not a "
+            "standing one. axis='x' makes the target a LENGTH and derives the scale "
+            "from the X extent: 520 / 1999.9 = 0.260, giving a 5.2 m log. Under the "
+            "old axis='z' it scaled 1.0 off the 520 cm Z extent and shipped as a "
+            "20 m object against its sibling DeadLog's measured 365.9 cm."),
     "grass_bermuda_01": dict(
         fbx="grass_bermuda_01_1k.fbx", dest="SM_Park_GrassA", target_h=40.0,
         foot_r=30.0, mat="grass",
@@ -1103,9 +1115,11 @@ def preflight(verbose=True):
     out("    -- long in X, flat in Z -- so it is a FALLEN LOG, and a Z-extent")
     out("    auto-scale on it would have produced a 65 m log. v1 worked around")
     out("    that with a hand-typed EXPLICIT_SCALE; v2 derives it from the right")
-    out("    axis instead. dead_tree_trunk_02 has axis='z' because NOBODY HAS")
-    out("    MEASURED IT. That is UNVERIFIED, not an assumption, and _place()")
-    out("    prints a NOTE at apply time if its bounds come out long in X.")
+    out("    axis instead. dead_tree_trunk_02 is NOW MEASURED too: the census reads")
+    out("    SM_Park_DeadTrunk2 at aabb_span [1999.9, 521.3, 519.8] cm, ~20 m")
+    out("    long in X, so it is a FALLEN trunk like its sibling and it now")
+    out("    carries axis='x' as well. _place() still prints a NOTE at apply")
+    out("    time on any axis='z' asset that comes out long in X.")
     out("    NOTE the derived scales above are computed from the LABELLED")
     out("    NOMINAL_IMPORT_H, which exists only so this table can be printed")
     out("    without an engine. At apply time get_bounds() supplies the real")
@@ -1692,7 +1706,14 @@ def _place(eas, entry, recs, mats):
     if sm is None:
         return False, entry["name"], "load_asset(%s) is None" % recs[entry["key"]]["path"]
     loc = unreal.Vector(entry["x"], entry["y"], entry["z"])
-    rot = unreal.Rotator(entry["pitch"], entry["yaw"], entry["roll"])
+    # KEYWORDS, never positionally.  FRotator carries
+    # HasNativeMake=KismetMathLibrary.MakeRotator (NoExportTypes.h:831), and
+    # FPyWrapperStruct::MakeStruct short-circuits onto that native make BEFORE the
+    # reflection-order path (PyWrapperStruct.cpp:359-363), so the positional order is
+    # MakeRotator's (Roll, Pitch, Yaw) -- KismetMathLibrary.h:2253-2256 -- NOT the
+    # reflected UPROPERTY order (Pitch, Yaw, Roll).  Do NOT "fix" this by transposing
+    # to (pitch, yaw, roll); keywords are the only unambiguous form.
+    rot = unreal.Rotator(roll=entry["roll"], pitch=entry["pitch"], yaw=entry["yaw"])
     # >>> THE ONE SCALE.  Derived from the measured import, FAMILY B, ~1.0.
     # The AXIS matters.  v1 measured dead_tree_trunk at [305.1, 27.8, 29.0] cm
     # -- long in X, flat in Z -- and auto-scaling on Z produced a 65 m log.
