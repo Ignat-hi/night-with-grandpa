@@ -259,7 +259,20 @@ public class GrandpaNight : ModuleRules
   //                            FTransferBoneWeights::Validate() returns
   //                            (TransferBoneWeights.h:230). Read it unqualified -- it is not
   //                            inside UE::Geometry, and spelling it UE::Geometry:: would fail.
-  "GeometryCore"
+  "GeometryCore",
+  //   "ClothingSystemRuntimeInterface"  FClothingSimulationInstance::
+  //                            FillContextAndPrepareTick, the call the cloth sim test
+  //                            (Tests/GNClothAssetTests.cpp, Test 9) drives directly.
+  //                            Declared in ClothingSimulationInstance.h (which
+  //                            compiles on include) but DEFINED out-of-line in the
+  //                            module -- without this the test links LNK2001 on
+  //                            __imp_?FillContextAndPrepareTick (measured), the same
+  //                            declare-vs-define class the PhysicsCore note at :50-90
+  //                            records. Inline siblings (AppendSimulationData,
+  //                            GetNumCloths) need no link, which is why only this
+  //                            call exposes it. Runtime module, so Shipping-safe,
+  //                            and GNModuleBoundaryTests only bars Editor/Developer.
+  "ClothingSystemRuntimeInterface"
   });
     }
 }

@@ -1,6 +1,7 @@
 // GNClothAssetTests.cpp -- IN THE MODULE as of 2026-10-03. D4 test added 2026-10-04.
 //
-// ✅ THE SEVENTH TEST IS THE ONE THAT COULD SEE D4, AND THERE ARE NOW EIGHT.
+// ✅ THE SEVENTH TEST IS THE ONE THAT COULD SEE D4, THERE ARE NOW NINE,
+//   AND THE NINTH IS THE FIRST THAT TICKS. Test 8 ...
 //   Test 8, RenderMeshIsPopulatedAndSkinned (added 2026-10-04), is the eighth: the last real
 //   cloth gap. Test 7 proved the SIM mesh is skinned to real bones; nothing proved the RENDER
 //   mesh existed at all, and it did not -- CA_GN_Cloak simulated 4,586 vertices and rendered
@@ -43,7 +44,7 @@
 // outcome #9 has no automated coverage at all, and every claim about it is a log line a
 // human has to read.
 //
-// WHY THESE EIGHT AND NOT MORE
+// WHY THESE NINE AND NOT MORE
 // Every test below is aimed at a failure mode that this project has ALREADY shipped, or at
 // a documented engine no-op. A test that cannot fail on a real defect is a count, not a
 // gate -- and the project has been counting wrong things all session (161/156/5, and a
@@ -70,6 +71,19 @@
 
 #include "Misc/AutomationTest.h"
 
+#include "Animation/SkeletalMeshActor.h"
+#include "ClothingSimulationInstance.h"
+// Test 9 reads the RUNNING sim through the public instance method, not the
+// protected interface (IClothingSimulationInterface::AppendSimulationData is
+// protected behind `friend struct FClothingSimulationInstance`; the public
+// FClothingSimulationInstance::AppendSimulationData forwards). Both headers
+// live in ClothingSystemRuntimeInterface/Public -- the same directory as
+// ClothingAssetBase.h, whose reachability through this module's include path
+// is proven by the green build (GNClothCollectionAuthor.cpp:28-37 documents
+// the chain; ClothAssetSKMClothingSimulation.h:5 already pulls this directory
+// in). No Build.cs change.
+#include "ClothingSimulationInstance.h"
+#include "ClothingSystemRuntimeTypes.h"
 #include "Dom/JsonObject.h"
 #include "GeometryCollection/ManagedArrayCollection.h"
 #include "ChaosClothAsset/ClothAsset.h"
@@ -79,7 +93,10 @@
 #include "ChaosClothAsset/ClothGeometryTools.h"
 #include "ChaosClothAsset/CollectionClothFacade.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GNClothCollectionAuthor.h"
 #include "HAL/IConsoleManager.h"
 #include "Materials/MaterialInterface.h"
@@ -89,6 +106,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "UObject/Package.h"
+#include "UObject/UObjectGlobals.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -2073,6 +2091,304 @@ bool FGNClothRenderMeshIsPopulatedAndSkinnedTest::RunTest(const FString& Paramet
 		         TEXT("reads no bone index."));
 	}
 	return true;
+}
+// ---- Test 9: the RUNNING sim stays finite and bounded while ticking ---------
+// WHY THIS TEST EXISTS, and why it ticks a world when GNFearToolsTests.cpp:22-35
+// says that takes runs down. Three PIE nights (6 + 2 + 2 non-finite write-backs
+// at ClothSimulationProxy.cpp:989) prove the RUNNING sim diverges while tests
+// 1-8 stay green: the divergence is entirely outside static coverage. The fear
+// file's danger is a check-fatal inside UWorld::Tick; 10 observed NaN events
+// with zero takedowns say the cloth path fails ensure-loud, not check-fatal
+// (full analysis: _staging/w25_CLOTH_SIM_SPEC.md corrections 2-3). If this test
+// ever takes a run down instead of failing, that reads as a dead run with a
+// truncated log -- never as a pass -- and the design is wrong, not the data.
+// WHAT IT ASSERTS. Every 10th tick it reads the live sim positions through the
+// engine's own path -- WaitForExistingParallelClothSimulation_GameThread then
+// GetCurrentClothingData_GameThread (SkeletalMeshComponent.h:1693-1699, public;
+// same struct the write-back ensure validates) -- and checks (a) every position finite -- the
+// :989 ensure, in-suite; (b) bbox span <= 400 cm -- tonight's defect renders
+// ~800 cm+ while a healthy cloak spans ~2 m; (c) data present on every sample
+// and moving with the actor -- a frozen or empty read proves nothing and must
+// fail, not pass. EXPECTED TODAY: RED. A test never seen red has not been
+// shown to detect its defect; this one will be red on its first run.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNClothSimStaysFiniteAndBoundedTest,
+	"GrandpaNight.Cloth.SimStaysFiniteAndBounded",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
+{
+	if (GEngine == nullptr)
+	{
+		AddError(TEXT("no GEngine: no world, no sim, no evidence"));
+		return false;
+	}
+	// Fixture transcribed from GNCutsceneEndpointTests.cpp:1348-1385 (CreateWorld
+	// + GameInstance + InitializeActorsForPlay + SetBegunPlay), because that is
+	// the pattern this suite already runs green.
+	const FName WorldName = MakeUniqueObjectName(nullptr, UWorld::StaticClass(), NAME_None,
+		EUniqueObjectNameOptions::GloballyUnique);
+	UWorld* const World = UWorld::CreateWorld(EWorldType::Game, false, WorldName,
+		GetTransientPackage());
+	if (!TestNotNull(TEXT("test world created"), World))
+	{
+		return false;
+	}
+	// Without explicit InitializationValues, CreateWorld hard-codes
+	// ShouldSimulatePhysics(false) (World.cpp, CreateWorld: the default IVS
+	// chain reads `.ShouldSimulatePhysics(false)`), and with the flag false
+	// RecreateClothingActors bails at its first gate
+	// (SkeletalMeshComponentPhysics.cpp:3146-3153) -- measured in-suite
+	// (bShouldSimulatePhysics=0 with a live physics scene). The flag is public
+	// (World.h:1290) and PIE worlds carry it true; a test world that never sets
+	// it can never host a sim, and asserting on the result would blame the
+	// binding for a fixture that refused physics.
+	World->bShouldSimulatePhysics = true;
+	World->AddToRoot();
+	FWorldContext* const Context = &GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context->SetCurrentWorld(World);
+	UGameInstance* const GameInstance = NewObject<UGameInstance>(GEngine);
+	if (!TestNotNull(TEXT("game instance for the world"), GameInstance))
+	{
+		World->DestroyWorld(false);
+		World->RemoveFromRoot();
+		return false;
+	}
+	GameInstance->AddToRoot();
+	GameInstance->Init();
+	Context->OwningGameInstance = GameInstance;
+	World->SetGameInstance(GameInstance);
+	World->InitializeActorsForPlay(FURL());
+	World->SetBegunPlay(true);
+
+	struct FLocalWorldCleanup
+	{
+		UWorld* World = nullptr;
+		UGameInstance* OwningGameInstance = nullptr;
+		~FLocalWorldCleanup()
+		{
+			if (World == nullptr)
+			{
+				return;
+			}
+			if (World->AreActorsInitialized())
+			{
+				for (AActor* const Actor : FActorRange(World))
+				{
+					if (Actor)
+					{
+						Actor->RouteEndPlay(EEndPlayReason::LevelTransition);
+					}
+				}
+			}
+			if (GEngine != nullptr)
+			{
+				GEngine->ShutdownWorldNetDriver(World);
+			}
+			World->DestroyWorld(false);
+			World->SetPhysicsScene(nullptr);
+			if (GEngine != nullptr)
+			{
+				GEngine->DestroyWorldContext(World);
+			}
+			World->RemoveFromRoot();
+			if (OwningGameInstance != nullptr)
+			{
+				OwningGameInstance->RemoveFromRoot();
+			}
+		}
+	} Cleanup;
+	Cleanup.World = World;
+	Cleanup.OwningGameInstance = GameInstance;
+
+	// v43: the mesh GNThreat.cpp:1131 hard-codes as the runtime mesh -- NOT the
+	// kSkeletonMeshPath GN_Grandpa the static tests census. The binding under
+	// test must be the one that ships on screen; if section 2 is bound anywhere
+	// else, the instances gate below fails loudly and that is itself a finding.
+	USkeletalMesh* const Mesh = LoadObject<USkeletalMesh>(nullptr,
+		TEXT("/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43"));
+	if (!TestNotNull(TEXT("v43 runtime mesh loads"), Mesh))
+	{
+		return false;
+	}
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride =
+		ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	ASkeletalMeshActor* const Actor = World->SpawnActor<ASkeletalMeshActor>(
+		FVector(0.f, 0.f, 100.f), FRotator::ZeroRotator, SpawnParams);
+	if (!TestNotNull(TEXT("mesh actor spawns (no AI, no navmesh: the sim is the subject)"), Actor))
+	{
+		return false;
+	}
+	USkeletalMeshComponent* const Comp = Actor->GetSkeletalMeshComponent();
+	if (!TestNotNull(TEXT("actor has a skeletal mesh component"), Comp))
+	{
+		return false;
+	}
+	Comp->SetSkeletalMesh(Mesh);
+	// The engine's reader refuses without this: GetCurrentClothingData_GameThread
+	// "requires that property bWaitForParallelClothTask be set to true"
+	// (measured in-suite as a Warning + empty map). Public UPROPERTY
+	// (SkeletalMeshComponent.h:976-977); the game never sets it because only
+	// rendering reads the data there.
+	Comp->bWaitForParallelClothTask = true;
+
+	// Clothing actors are created ONCE, not per tick, and only when the world is
+	// ready: RecreateClothingActors bails when the physics scene is missing
+	// (SkeletalMeshComponentPhysics.cpp:3144-3153: bShouldSimulatePhysics,
+	// GetPhysicsScene, bAllowClothActors, p.ClothPhysics). A hand-built world
+	// may not have its physics scene on the first tick, so the call goes AFTER
+	// warmup, never before. Calling it right after SetSkeletalMesh was measured
+	// in-suite to yield zero instances (the call is a silent no-op then).
+	for (int32 Warm = 0; Warm < 30; ++Warm)
+	{
+		World->Tick(ELevelTick::LEVELTICK_All, 1.f / 60.f);
+	}
+	AddInfo(FString::Printf(TEXT("world ready: bShouldSimulatePhysics=%d physics_scene=%d"),
+		World->bShouldSimulatePhysics ? 1 : 0,
+		World->GetPhysicsScene() != nullptr ? 1 : 0));
+	// Public ENGINE_API (SkeletalMeshComponent.h:2557). Rebuilds the clothing
+	// actors (and their simulation instances) from the mesh assigned above; the
+	// PIE threat never needs it because its mesh comes from the Blueprint.
+	Comp->RecreateClothingActors();
+	const TArray<FClothingSimulationInstance>& Instances =
+		Comp->GetClothingSimulationInstances();
+	if (!TestTrue(TEXT("clothing simulation instances exist (section-2 binding live in the test world)"),
+		Instances.Num() > 0))
+	{
+		return false;
+	}
+	// Diagnostic, not a gate (yet): why a bound, physics-enabled component might
+	// still produce no data. IsClothingSimulationSuspended is public ENGINE_API
+	// (SkeletalMeshComponent.h:1411); the component tick flag is the other half.
+	AddInfo(FString::Printf(TEXT("cloth state: suspended=%d tick_enabled=%d tick_interval=%.3f"),
+		Comp->IsClothingSimulationSuspended() ? 1 : 0,
+		Comp->IsComponentTickEnabled() ? 1 : 0,
+		Comp->GetComponentTickInterval()));
+	// Deeper branch: instances exist, but do they hold any simulated cloth?
+	// GetNumCloths/GetNumDynamicParticles are public virtuals on
+	// IClothingSimulationInterface itself -- no downcast needed. Zero cloths
+	// here means the actors were never built despite the instance array being
+	// populated.
+	for (const FClothingSimulationInstance& InstDiag : Instances)
+	{
+		const IClothingSimulationInterface* const SimIf = InstDiag.GetClothingSimulation();
+		AddInfo(FString::Printf(TEXT("cloth sim object: has_sim=%d cloths=%d dynamic=%d"),
+			SimIf != nullptr ? 1 : 0,
+			SimIf != nullptr ? SimIf->GetNumCloths() : -1,
+			SimIf != nullptr ? SimIf->GetNumDynamicParticles() : -1));
+	}
+
+	// 600 ticks with a deterministic 1 cm/tick walk (6 m out-and-back legs):
+	// the kinematic particles move so the sim must follow. Gravity does the rest.
+	const int32 TotalTicks = 600;
+	const float Dt = 1.f / 60.f;
+	int32 Samples = 0;
+	int32 BadFinite = 0;
+	int32 BadBounds = 0;
+	int32 EmptySamples = 0;
+	float WorstSpanCm = 0.f;
+	FVector PrevCentroid(0.f);
+	bool bHavePrev = false;
+	float MovedCm = 0.f;
+	for (int32 T = 0; T < TotalTicks; ++T)
+	{
+		const float Step = (((T / 150) % 2) == 0) ? 1.f : -1.f;
+		Actor->SetActorLocation(Actor->GetActorLocation() + FVector(Step, 0.f, 0.f),
+			false, nullptr, ETeleportType::TeleportPhysics);
+		World->Tick(ELevelTick::LEVELTICK_All, Dt);
+		if (T % 10 != 0)
+		{
+			continue;
+		}
+		// Read path: the INSTANCE's AppendSimulationData into our own map -- NOT the
+		// component's GetCurrentClothingData_GameThread. Measured in-suite: the
+		// component reader returns an empty map here (60/60 empty) even with
+		// bWaitForParallelClothTask=true and a ticking, unsuspended sim -- its
+		// write-back rides an end-tick that does not deliver in this fixture.
+		// The instance call reads the simulation object directly and is public
+		// (ClothingSimulationInstance.h:157-164); leader is nullptr (no leader
+		// pose). Called after World->Tick returns, on the game thread.
+		TMap<int32, FClothSimulData> Data;
+		// Drive the cycle explicitly: FillContext sets CurrentOwnerLODIndex from
+		// the predicted LOD (without it ShouldSimulateLOD has nothing to say yes
+		// to), Simulate steps the proxy, Append reads it back. This duplicates
+		// what the component tick does every frame
+		// (SkeletalMeshComponent.cpp:2727-2739) in case the manual world tick
+		// does not reach it; a double-stepped sim is still a sim, and the
+		// asserts below are about finiteness and bounds, not step counts.
+		TArray<FClothingSimulationInstance>& LiveInstances =
+			Comp->GetClothingSimulationInstances();
+		for (FClothingSimulationInstance& Inst : LiveInstances)
+		{
+			Inst.FillContextAndPrepareTick(Comp, Dt, false);
+			Inst.Simulate();
+			Inst.AppendSimulationData(Data, Comp, nullptr);
+		}
+		int32 N = 0;
+		int32 FiniteN = 0;
+		FBox Box(ForceInit);
+		for (const auto& KV : Data)
+		{
+			for (const FVector3f& P : KV.Value.Positions)
+			{
+				++N;
+				if (!FMath::IsFinite(P.X) || !FMath::IsFinite(P.Y) || !FMath::IsFinite(P.Z))
+				{
+					++BadFinite;
+					continue;
+				}
+				++FiniteN;
+				Box += FVector(P);
+			}
+		}
+		if (N == 0)
+		{
+			++EmptySamples;
+			continue;
+		}
+		++Samples;
+		if (FiniteN > 0)
+		{
+			const float Span = Box.GetSize().Size();
+			WorstSpanCm = FMath::Max(WorstSpanCm, Span);
+			if (Span > 400.f)
+			{
+				++BadBounds;
+			}
+			const FVector C = Box.GetCenter();
+			if (bHavePrev)
+			{
+				MovedCm = FMath::Max(MovedCm, FVector::Dist(C, PrevCentroid));
+			}
+			PrevCentroid = C;
+			bHavePrev = true;
+		}
+	}
+	AddInfo(FString::Printf(
+		TEXT("sim samples=%d/60 worst_span=%.1fcm moved=%.1fcm nonfinite=%d overbounds=%d empty=%d"),
+		Samples, WorstSpanCm, MovedCm, BadFinite, BadBounds, EmptySamples));
+	bool bOk = true;
+	if (!TestTrue(TEXT("sim produced particle data on every sample (an empty read proves nothing)"),
+		Samples == 60 && EmptySamples == 0))
+	{
+		bOk = false;
+	}
+	if (!TestTrue(TEXT("sim centroid moved with the walking actor (a frozen read proves nothing)"),
+		MovedCm > 1.f))
+	{
+		bOk = false;
+	}
+	if (!TestTrue(TEXT("every sampled sim position is finite (ClothSimulationProxy.cpp:989, in-suite)"),
+		BadFinite == 0))
+	{
+		bOk = false;
+	}
+	if (!TestTrue(TEXT("sim bbox span stays within 400 cm (tonight's defect renders ~800 cm+)"),
+		BadBounds == 0))
+	{
+		bOk = false;
+	}
+	return bOk;
 }
 
 #endif  // WITH_DEV_AUTOMATION_TESTS
