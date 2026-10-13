@@ -100,12 +100,12 @@ P("  location (%.1f, %.1f, %.1f)  yaw=%.1f  scale=(%.2f,%.2f,%.2f)"
 for k in ("wander_radius", "attack_distance"):
     P("  %-16s = %s" % (k, t.get_editor_property(k)))
 
-# ---- apply. Three explicit calls, never a partial transform: an omitted field
-#      in a transform reads as IDENTITY, not "leave it alone".
+# ---- apply. Three explicit calls, each with a full value, then read back.
+#      (unreal.Rotator positional order is roll,pitch,yaw, so use keywords.)
 P("")
 P("=== APPLY ===")
 t.set_actor_location(unreal.Vector(NEW_X, NEW_Y, NEW_Z), False, True)
-t.set_actor_rotation(unreal.Rotator(rot0.pitch, rot0.yaw, rot0.roll), False)
+t.set_actor_rotation(unreal.Rotator(roll=rot0.roll, pitch=rot0.pitch, yaw=rot0.yaw), False)
 t.set_actor_scale3d(unreal.Vector(scl0.x, scl0.y, scl0.z))
 t.set_editor_property("wander_radius", NEW_WANDER)
 t.set_editor_property("attack_distance", NEW_ATTACK)

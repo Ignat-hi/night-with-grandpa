@@ -1242,7 +1242,7 @@ def print_placement_table():
     say("for r in PLACEMENTS:")
     say("    s = r['scale']")
     say("    loc = unreal.Vector(r['loc'][0], r['loc'][1], r['loc'][2])")
-    say("    rot = unreal.Rotator(0.0, r['yaw'], 0.0)")
+    say("    rot = unreal.Rotator(roll=0.0, pitch=0.0, yaw=r['yaw'])")
     say("    mesh = unreal.load_asset('/Game/Art/Park/Foliage/' + r['asset'] + '.' + r['asset'])")
     say("    assert mesh is not None, r['asset']")
     say("    a = actor_sub.spawn_actor_from_class(unreal.StaticMeshActor, loc, rot)")
