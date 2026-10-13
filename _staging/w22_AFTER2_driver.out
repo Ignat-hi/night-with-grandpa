@@ -1,0 +1,125 @@
+=== L_HomeDawn / CS_03_Dawn ===
+  window 45s (cut 11s + 34s cue-latency allowance)   night 420s
+  log : E:\GNight\_staging\w22_sweep_L_HomeDawn_213102.log
+  MCP serving
+  get_current_level : {"returnValue":"/Game/GrandpaNight/Maps/L_HomeDawn"}
+  config rewritten with editor_world_confirmed=L_HomeDawn
+  PIE started (PlayMode_InViewPort)
+
+=== log lines: 4746 ===
+  Cmd: ENTRIES : 2
+    Cmd: gn.night.autoplay
+    Cmd: py E:\GNight\_staging\w22_sweep_probe.py
+
+=== MAP (three independent ways + the engine's own UEDPIE line) ===
+  MAP_ASSERT : 5
+    [2026.10.13-16.31.35:312][  0]LogPython: [W22CAM] map_assert.editor_world_at_script_start = 'L_ParkNight'
+    [2026.10.13-16.31.46:332][622]LogPython: [W22CAM] map_assert.editor_world_at_script_start = 'L_ParkNight'
+    [2026.10.13-16.31.46:332][622]LogPython: [W22CAM] map_assert.pie_world                    = 'L_HomeDawn'
+    [2026.10.13-16.31.46:333][622]LogPython: [W22CAM] map_assert.world_path_name              = '/Game/GrandpaNight/Maps/UEDPIE_0_L_HomeDawn.L_HomeDawn'
+    [2026.10.13-16.31.46:333][622]LogPython: [W22CAM] map_assert (two-way fallback) AGREE = True
+5
+  MAP_CONFIRM : 5
+    [2026.10.13-16.31.46:028][622]LogPlayLevel: Creating play world package: /Game/GrandpaNight/Maps/UEDPIE_0_L_HomeDawn
+    [2026.10.13-16.31.46:037][622]LogPlayLevel: PIE: Created PIE world by copying editor world from /Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn to /Game/GrandpaNight/Maps/UEDPIE_0_L_HomeDawn.L_HomeDawn (0.007987s)
+    [2026.10.13-16.31.46:115][622]LogWorld: Bringing World /Game/GrandpaNight/Maps/UEDPIE_0_L_HomeDawn.L_HomeDawn up for play (max tick rate 0) at 2026.10.13-21.31.46
+    [2026.10.13-16.31.46:333][622]LogPython: [W22CAM] map_assert.world_path_name              = '/Game/GrandpaNight/Maps/UEDPIE_0_L_HomeDawn.L_HomeDawn'
+    autoplay world=L_HomeDawn map=UEDPIE_0_L_HomeDawn menu_open=1 paused=1 -> menu_open=0 paused=0 attempt=1
+5
+
+=== PAWN (the dawn gate) ===
+  PAWN_START : 1
+    [2026.10.13-16.31.46:334][622]LogPython: [W22CAM] pawn at start = {"player_controller": "GNMenuPlayerController_0", "pawn_source": "PlayerController.get_controlled_pawn", "pawn": "GNCharacter_0", "pawn_class": "GNCharacter", "loc": [700.0, 400.0, 334.2]}
+1
+  SPAWN_WARN : NONE
+0
+
+=== CUTSCENE ===
+  CS : 4
+    cutscene endpoint BEGIN level=L_HomeDawn cue=CS_03_Dawn mirror=1 auto=1 receiver=GNCutsceneReceiver
+    cutscene endpoint SPAWNED endpoint='GNCutsceneEndpoint_0' level=L_HomeDawn
+    cutscene endpoint PLAN cutscene='None' path='/Game/GrandpaNight/Cutscenes/CS_03_Dawn' event_keys=7 engine_bound=0 driver=cxx-mirror mirror=1
+    cutscene endpoint FINISHED cutscene='CS_03_Dawn' mirrored_events=7 engine_bound=0
+4
+
+=== THE SAMPLES (one field line each, paired with a PNG) ===
+  sample lines : 55
+    t=  0.05 g=000 LIVE threat=[624.0, 1197.0, 348.2] lens_ok=True
+    t=  0.05 g=001 LIVE threat=[624.0, 1197.0, 348.2] lens_ok=True
+    t=  0.05 g=002 LIVE threat=[624.0, 1197.0, 348.2] lens_ok=True
+    t=  0.05 g=003 LIVE threat=[624.0, 1197.0, 348.2] lens_ok=True
+    t=  0.05 g=004 LIVE threat=[624.0, 1197.0, 348.2] lens_ok=True
+    t=  0.05 g=005 LIVE threat=[624.0, 1197.0, 348.2] lens_ok=True
+    t=  0.05 g=006 LIVE threat=[624.0, 1197.0, 348.2] lens_ok=True
+    t=  0.05 g=007 LIVE threat=[624.0, 1197.0, 348.2] lens_ok=True
+    ...
+    t= 10.01 g=051 LIVE threat=[624.1, 1201.2, 348.2] lens_ok=True
+    t= 10.25 g=052 LIVE threat=[662.5, 1185.8, 348.2] lens_ok=True
+    t= 10.50 g=053 LIVE threat=[702.0, 1169.9, 348.2] lens_ok=True
+    t= 10.75 g=054 LIVE threat=[742.2, 1153.7, 348.2] lens_ok=True
+
+  CUT_SUMMARY : 1
+    [2026.10.13-16.38.36:000][134]LogPython: [W22CAM] CUT {"frames_total": 55, "frames_with_cine_view_target": 55, "frames_with_pawn_view_target": 0, "distinct_view_targets": ["CineCameraActor"], "cine_actor_names_in_world": [], "first_cine_t": 0.053, "last_cine_t": 10.755, "cine_span_s": 10.7, "cine_cam_transforms": [{"n": 0, "t": 0.053, "loc": [1550.0, 60.0, 415.0], "rot": [-4.19, 135.44, -0.0], "fov": null, "threat_dist_cm": 1467.9}, {"n": 0, "t": 0.053, "loc": [1550.0, 60.0, 415.0], "rot": [-4.19, 135.44, -0.0], "fov": null, "threat_dist_cm": 1467.9}, {"n": 0, "t": 0.053, "loc": [1550.0, 60.0, 415.0], "rot": [-4.19, 135.44, -0.0], "fov": null, "threat_dist_cm": 1467.9}, {"n": 0, "t": 0.053, "loc": [1550.0, 60.0, 415.0], "rot": [-4.19, 135.44, -0.0], "fov": null, "threat_dist_cm": 1467.9}, {"n": 0, "t": 0.053, "loc": [1550.0, 60.0, 415.0], "rot": [-4.19, 135.44, -0.0], "fov": null, "threat_dist_cm": 1467.9}, {"n": 5, "t": 0.053, "loc": [1550.0, 60.0, 415.0], "rot": [-4.19, 135.44, -0.0], "fov": null, "threat_dist_cm": 1467.9}, {"n": 0, "t": 0.053, "loc": [1550.0, 60.0, 415.0], "rot": [-4.19, 135.44, -0.0], "fov": null, "threat_dist_cm": 1467.9}, {"n": 0, "t": 0.053, "loc": [1550.0, 60.0, 415.0], "rot": [-4.19, 135.44, -0.0], "fov": null, "threat_dist_cm": 1467.9}, {"n": 0, "t": 0.053, "loc": [1550.0, 60.0, 415.0], "rot": [-4.19, 135.44, -0.0], "fov": null, "threat_dist_cm": 1467.9}, {"n": 9, "t": 0.053, "loc": [1550.0, 60.0, 415.0], "rot": [-4.19, 135.44, -0.0], "fov": null, "threat_dist_cm": 1467.9}, {"n": 10, "t": 0.053, "loc": [1550.0, 60.0, 415.0], "rot": [-4.19, 135.44, -0.0], "fov": null, "threat_dist_cm": 1467.9}, {"n": 11, "t": 0.053, "loc": [1550.0, 60.0, 415.0], "rot": [-4.19, 135.44, -0.0], "fov": null, "threat_dist_cm": 1467.9}], "screenshots_requested": 55}
+1
+  VERDICT : 1
+    [2026.10.13-16.38.36:000][134]LogPython: [W22CAM] VERDICT {"CAMERA_CUT_TOOK_VIEW_TARGET": true, "samples": 55, "cine_frames": 55, "pawn_frames": 0, "distinct_view_targets": ["CineCameraActor"], "screenshots_requested": 55, "errors": 1, "map_all_three_agree": true}
+1
+
+=== PRODUCT BUCKETS (the night itself) ===
+  AUTOPLAY : 2
+    autoplay armed on the core ticker
+    autoplay OK: front end dismissed, world unpaused. The lines below are the engine playing the night.
+2
+  THREAT : 110
+    threat state -> Wander
+    threat anim play 'GN_Grandpa_Anim_GN_Endo_GN_Idle' looping=1 len=2.97s mode=1 live='GN_Grandpa_Anim_GN_Endo_GN_Idle'
+    threat move request state=Wander result=RequestSuccessful dest=(458,935,260) dist=322cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=88cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move move=Moving partial=0 actor=(624,1197,348) nav_agent=(624,1197,252) nav_mesh=(624,1197,260) agent_vs_mesh=7.8cm walkable=1 floor_impact_z=250.0 floor_normal_z=1.00 capsule_bottom_z=252.2 bottom_vs_mesh=-7.8cm
+    threat move request state=Wander result=RequestSuccessful dest=(1071,1216,260) dist=282cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=88cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=1 move=Moving partial=0 actor=(804,1193,348) nav_agent=(804,1193,252) nav_mesh=(804,1193,260) agent_vs_mesh=7.8cm walkable=1 floor_impact_z=250.0 floor_normal_z=1.00 capsule_bottom_z=252.2 bottom_vs_mesh=-7.8cm
+    threat move request state=Wander result=RequestSuccessful dest=(857,1108,260) dist=303cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=88cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=1 move=Moving partial=0 actor=(588,1216,348) nav_agent=(588,1216,252) nav_mesh=(588,1216,260) agent_vs_mesh=7.8cm walkable=1 floor_impact_z=250.0 floor_normal_z=1.00 capsule_bottom_z=252.2 bottom_vs_mesh=-7.8cm
+    threat move request state=Wander result=RequestSuccessful dest=(583,1112,260) dist=201cm accept=-1.0cm threat_nav=on-mesh threat_nav_travel=88cm goal_nav=on-mesh goal_nav_travel=0cm probe=200cm cause=ok - the path following component owns this move folded_since_last_line=2 move=Moving partial=0 actor=(762,1135,348) nav_agent=(762,1135,252) nav_mesh=(762,1135,260) agent_vs_mesh=7.8cm walkable=1 floor_impact_z=250.0 floor_normal_z=1.00 capsule_bottom_z=252.2 bottom_vs_mesh=-7.8cm
+110
+  CHASE : 4
+    chase start beat=CHASE_1_YardSprint trigger=clock-1.00h elapsed=60.0s player=(700,400,334) threat=(699,1077,348) contact=677cm threatState=Wander expectedState=Charge pool=6.0s recovery=12.0s escape=6000cm/0cm lose=4500cm/3.0s gate=1
+    chase end beat=CHASE_1_YardSprint outcome=Timeout elapsed=20.00s of 20.0s player=(700,400,334) threat=(831,1074,348) contact=687cm threatState=Wander outOfContact=0.00s stamina=6.00/6.00 gate=0
+    chase start beat=CHASE_2_TowerClimb trigger=clock-3.00h elapsed=180.0s player=(700,400,334) threat=(754,884,348) contact=487cm threatState=Wander expectedState=Stalk pool=8.0s recovery=10.0s escape=0cm/1960cm lose=3000cm/2.0s gate=1
+    chase end beat=CHASE_2_TowerClimb outcome=Timeout elapsed=26.00s of 26.0s player=(700,400,334) threat=(669,879,348) contact=480cm threatState=Wander outOfContact=0.00s stamina=8.00/8.00 gate=0
+4
+  NIGHT : 1
+    night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.000 elapsed_s=360.005 event=OnNightSurvived
+1
+  WARNINGS : 41
+    nav snap refused reason=no-polygon-in-slab desired_z=356.0 travel_z=0.0 snap_cm=200.0 folded=1
+    cutscene input released controller=GNMenuPlayerController_0
+    nav snap refused reason=no-polygon-in-slab desired_z=356.0 travel_z=0.0 snap_cm=200.0 folded=0
+    nav snap refused reason=no-polygon-in-slab desired_z=356.0 travel_z=0.0 snap_cm=200.0 folded=1
+    nav snap refused reason=no-polygon-in-slab desired_z=356.0 travel_z=0.0 snap_cm=200.0 folded=5
+    nav snap refused reason=no-polygon-in-slab desired_z=356.0 travel_z=0.0 snap_cm=200.0 folded=1
+41
+  errors/ensures : 2
+    Error: Ensure condition failed: bSimDataIsFinite  [File:D:\build\++UE5\Sync\Engine\Plugins\ChaosClothAsset\Source\ChaosClothAssetEngine\Private\ChaosClothAsset\ClothSimulationProxy.cpp] [Line: 989] 
+    [2026.10.13-16.32.07:844][449]EnsureFailed: Error: Ensure condition failed: bSimDataIsFinite  [File:D:\build\++UE5\Sync\Engine\Plugins\ChaosClothAsset\Source\ChaosClothAssetEngine\Private\ChaosClothAsset\ClothSimulationProxy.cpp] [Line: 989] 
+
+=== PNGs ON DISK ===
+  W22 PNGs in w16_pie : 117
+    AFTER1_W22_g000.png  189134 B
+    AFTER1_W22_g014.png  194738 B
+    AFTER1_W22_g020.png  197613 B
+    AFTER1_W22_g021.png  201812 B
+    AFTER1_W22_g022.png  203413 B
+    ... (117 total)
+
+=== VERDICT FROM result.json ===
+{
+  "CAMERA_CUT_TOOK_VIEW_TARGET": true,
+  "samples": 55,
+  "cine_frames": 55,
+  "pawn_frames": 0,
+  "distinct_view_targets": [
+    "CineCameraActor"
+  ],
+  "screenshots_requested": 55,
+  "errors": 1,
+  "map_all_three_agree": true
+}
+
+  log: E:\GNight\_staging\w22_sweep_L_HomeDawn_213102.log
