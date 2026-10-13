@@ -68,7 +68,32 @@ with its OWN map, since `CurrentSimulationData` is protected and has no getter.
 - Includes: `ClothingSimulationInstance.h` + `ClothingSystemRuntimeTypes.h`
   (Interface module, same documented chain — still no new dependency).
 
-## Out of scope for the lane
+## CORRECTION 2, 2026-10-13 — the ticking test collides with a recorded rule
+`GNFearToolsTests.cpp:22-35` deliberately does NOT tick hand-built worlds:
+"a failure inside UWorld::Tick on a hand-built world is an ensure/check, which
+takes the whole automation run down." A 120-tick cloth test walks straight
+into that guardrail, and here the danger is SPECIFIC, not theoretical: the
+defect produces NaN particles, and if any `check` (fatal, unlike `ensure`)
+sits in the solver-iteration path the suite runner dies mid-run and every
+later test goes uncounted (`completed != found`).
+- What saves the design IF the lane confirms it: the write-back `ensure`
+  (`ClothSimulationProxy.cpp:989`) fails a test LOUDLY without killing the
+  run — ensure-as-error is the desired gate behavior. The open question is
+  only whether the SOLVE path (before write-back) contains a `check` that a
+  NaN particle can trip. The lane's first job is to answer that by reading
+  the iteration path, not by running it.
+- Containment to design in: `bSimulationDataResetOnNonFinite`
+  (`ClothSimulationProxy.cpp:990-993`) resets the sim when the write-back
+  detects non-finite data. If the lane enables it for the test, NaN cannot
+  accumulate across ticks — but then the test must ALSO prove it would have
+  seen the defect (e.g. assert the reset path engaged, or run a control span
+  with it off). An uncontained ticking test must not land.
+- Alternative if containment fails: a latent command test in a PIE session via
+  the night machinery (expensive, flaky — priced, not recommended first).
+- None of this changes the call chain above; it constrains HOW the test may
+  tick. Do not implement the sketch without the check-vs-ensure answer.
+
+## Out of scope for the lane (appended, not renumbered)
 Solver-prop readback, tear behavior, section-2 identity (`w24_CLOTH_TRIAGE.md`
 §Unknowns) — diagnostics, not this test. This test is the gate; the unknowns
 are the fix's inputs.
