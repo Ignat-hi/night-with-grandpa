@@ -1,0 +1,112 @@
+{
+ "intent": {
+  "label": "Rim_CS03_Dawn",
+  "tag": "W22_RimLight",
+  "class": "/Script/Engine.SpotLight",
+  "loc": [
+   400.0,
+   1400.0,
+   700.0
+  ],
+  "yaw": -47.18,
+  "pitch": -38.36,
+  "roll": 0.0,
+  "props": {
+   "Intensity": 800.0,
+   "LightColor": {
+    "r": 1.0,
+    "g": 0.88,
+    "b": 0.72,
+    "a": 1.0
+   },
+   "AttenuationRadius": 5000.0,
+   "OuterConeAngle": 65.0,
+   "InnerConeAngle": 30.0,
+   "CastShadows": true,
+   "Mobility": "Stationary",
+   "IndirectLightingIntensity": 1.0,
+   "VolumetricScatteringIntensity": 0.0
+  }
+ },
+ "guards": {
+  "bp_sha_start": "109dedac27fd9c49f3cc60790374b45eba965b931ef8c31c92856acfc43c4d3d",
+  "umap_before": {
+   "bytes": 147622,
+   "sha256": "5bf971305286a80e5f85c30889e09eeeee2b8e95ad1c622a57e29907b25ced12",
+   "mtime": 1791708684.1521344
+  },
+  "umap_after": {
+   "bytes": 147622,
+   "sha256": "5bf971305286a80e5f85c30889e09eeeee2b8e95ad1c622a57e29907b25ced12",
+   "mtime": 1791708684.1521344
+  },
+  "umap_changed": false,
+  "bp_sha_end": "109dedac27fd9c49f3cc60790374b45eba965b931ef8c31c92856acfc43c4d3d",
+  "bp_unchanged": true
+ },
+ "map_assert_1": {
+  "returnValue": "/Game/GrandpaNight/Maps/L_HomeDawn"
+ },
+ "map_assert_controls": {
+  "PlayerStart": [
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PlayerStart_0"
+  ],
+  "BIRCH": [],
+  "all_n": 57
+ },
+ "removed_before": [],
+ "created_refPath": "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SpotLight_0",
+ "components": [
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SpotLight_0.LightComponent0",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SpotLight_0.ArrowComponent0",
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SpotLight_0.BillboardComponent_0"
+ ],
+ "verified": {
+  "transform": {
+   "location": {
+    "x": 400,
+    "y": 1400,
+    "z": 700
+   },
+   "rotation": {
+    "pitch": -38.36000000000001,
+    "yaw": -47.180000000000014,
+    "roll": 0
+   },
+   "scale": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   }
+  },
+  "label": "Rim_CS03_Dawn",
+  "tags": [
+   "W22_RimLight"
+  ],
+  "properties": {}
+ },
+ "rim_light_after_save": [
+  "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SpotLight_0"
+ ],
+ "all_light_classes_after": {
+  "/Script/Engine.SpotLight": [
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SpotLight_0"
+  ],
+  "/Script/Engine.PointLight": [
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_0",
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_1",
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_2",
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_3",
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_4",
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_5",
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_6",
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.PointLight_7"
+  ],
+  "/Script/Engine.DirectionalLight": [
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.DirectionalLight_0"
+  ],
+  "/Script/Engine.SkyLight": [
+   "/Game/GrandpaNight/Maps/L_HomeDawn.L_HomeDawn:PersistentLevel.SkyLight_0"
+  ]
+ }
+}
