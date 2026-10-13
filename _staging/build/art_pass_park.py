@@ -1544,11 +1544,12 @@ def apply():
                 failed += 1
                 continue
             comps[0].set_editor_property("static_mesh", sm)
-            # COMPLETE transform, every field.  set_actor_transform treats OMITTED fields
-            # as IDENTITY and a scale-only call once silently zeroed 27 factory actors.
-            s = float(entry.get("scale", rec.get("scale", 100.0)))
-            if not entry.get("scale"):
-                s = float(rec.get("scale", 100.0))
+            # COMPLETE transform, every field, set explicitly. (The old comment here
+            # claimed set_actor_transform treats omitted fields as IDENTITY and blamed
+            # it for a 27-actor zeroing; both claims were refuted 2026-10-07 — the
+            # parameter is xform-complete with scale default (1,1,1), and the zeroing
+            # cause is unknown. Explicit-everything stays as hygiene, not as a fix.)
+            s = float(entry["scale"] if entry.get("scale") is not None else rec.get("scale", 100.0))
             a.set_actor_scale3d(unreal.Vector(s, s, s))
             a.set_actor_rotation(rot, False)   # 2nd arg teleport_physics is REQUIRED here
             a.set_actor_location(loc, False, True)
