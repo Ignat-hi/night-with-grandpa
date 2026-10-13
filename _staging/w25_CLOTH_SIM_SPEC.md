@@ -93,7 +93,28 @@ later test goes uncounted (`completed != found`).
 - None of this changes the call chain above; it constrains HOW the test may
   tick. Do not implement the sketch without the check-vs-ensure answer.
 
-## Out of scope for the lane (appended, not renumbered)
+## CORRECTION 3, 2026-10-13 — the check-vs-ensure answer, from evidence
+Correction 2 asked the lane to answer check-vs-ensure "by reading". The
+stronger answer is already measured: **10 non-finite write-backs across three
+full PIE nights (6 park r0 + 2 HomeDawn AFTER2 + 2 HomeDawn NOTHREAT2), zero
+run takedowns, all three nights completed to `OnNightSurvived`.** The engine
+code that a test-world tick would execute is the same code that already
+swallowed 10 NaN events and kept going. A fatal `check` in the NaN's path
+would have killed at least one of those nights visibly; none died.
+- What this does NOT cover: ticking a HAND-BUILT world generally — the fear
+  file's scenario (setup asserts in `UWorld::Tick`, physics-scene init) is
+  untouched by cloth evidence and still stands. Spawning actors in created
+  worlds is precedented (`GNFearToolsTests.cpp:1439` spawns `AGNThreat`); only
+  the tick is novel.
+- Blast-radius rule for the lane: if the first ticked run dies, it dies LOUDLY
+  (truncated log, `completed != found`) and takes down nothing committed — one
+  dead run is the priced cost of the answer, not a suite corruption. Do not
+  firewall it with a hand-rolled `-ExecCmds` filter (trap 5b); run the full
+  suite and read the counts.
+- With this, the lane's entry order is: (1) write the test per the call chain
+  above, (2) full-suite run, (3) read counts. No reading assignment remains.
+
+## Out of scope for the lane
 Solver-prop readback, tear behavior, section-2 identity (`w24_CLOTH_TRIAGE.md`
 §Unknowns) — diagnostics, not this test. This test is the gate; the unknowns
 are the fix's inputs.
