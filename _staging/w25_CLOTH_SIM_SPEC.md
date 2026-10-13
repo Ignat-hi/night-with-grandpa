@@ -49,6 +49,25 @@ ClothingSystemRuntimeCommon → PublicIncludePath `ClothingSystemRuntimeInterfac
 - Thread note (from the interface docstring): methods may be called while the
   simulation runs — sample between ticks, never hold the map across one.
 
+## CORRECTION 2026-10-13 — call the INSTANCE method, not the interface
+Step 3 as written is wrong in one precise way: `IClothingSimulationInterface::
+AppendSimulationData` is PROTECTED (`friend struct FClothingSimulationInstance`).
+Test code cannot call it. The PUBLIC method is
+`FClothingSimulationInstance::AppendSimulationData(TMap<int32,FClothSimulData>&,
+const USkeletalMeshComponent*, const USkinnedMeshComponent*) const`
+(`ClothingSimulationInstance.h:157-164`), which forwards internally. The
+engine's own call site passes `OverrideComponent` (nullptr without leader
+pose) at `SkeletalMeshComponent.cpp:2794`, inside
+`WritebackClothingSimulationData()` (:2767-2795) — the test mirrors that call
+with its OWN map, since `CurrentSimulationData` is protected and has no getter.
+- Sync caveat (from the member's own docstring): reads belong on the game
+  thread after the parallel cloth task completes. `HandleExistingParallelClothSimulation`
+  is not public; mitigation is tick-driven sync (the component tick completes
+  its own task at :2763) plus the gross failure mode — a frame-lag artifact
+  cannot fake a finite-and-bounded pass on exploding data, nor hide one.
+- Includes: `ClothingSimulationInstance.h` + `ClothingSystemRuntimeTypes.h`
+  (Interface module, same documented chain — still no new dependency).
+
 ## Out of scope for the lane
 Solver-prop readback, tear behavior, section-2 identity (`w24_CLOTH_TRIAGE.md`
 §Unknowns) — diagnostics, not this test. This test is the gate; the unknowns
