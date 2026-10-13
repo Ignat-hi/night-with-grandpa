@@ -1,0 +1,3398 @@
+{
+  "map_wanted": "L_HomeDawn",
+  "cutscene_expected": "CS_03_Dawn",
+  "config": {
+    "map": "L_HomeDawn",
+    "cutscene": "CS_03_Dawn",
+    "cs_seconds": 11.0,
+    "window_s": 45.0,
+    "night_s": 420,
+    "sample_gap_s": 0.3,
+    "shot_w": 640,
+    "shot_h": 360,
+    "dwell_ticks": 1,
+    "full_night": true,
+    "run_tag": "NOTHREAT",
+    "hold_editor": true
+  },
+  "shot_w": 640,
+  "shot_h": 360,
+  "cs_seconds_measured_for_window": 11.0,
+  "hold_editor": true,
+  "map_assert": {
+    "editor_world_at_script_start": "L_ParkNight",
+    "pie_world": "L_HomeDawn",
+    "world_path_name": "/Game/GrandpaNight/Maps/UEDPIE_0_L_HomeDawn.L_HomeDawn",
+    "asserted_on": "pie_world + world_path_name (no editor_world_confirmed in config)",
+    "all_three_agree": true
+  },
+  "api": {
+    "AutomationLibrary": true,
+    "take_high_res_screenshot": true,
+    "take_high_res_screenshot_doc": "X.take_high_res_screenshot(res_x, res_y, filename, camera=None, mask_enabled=False, capture_hdr=False, comparison_tolerance=ComparisonTolerance.LOW, comparison_notes=\"\", delay=0.000000, force_game_vie",
+    "EditorLevelLibrary.get_pie_worlds": true,
+    "UnrealEditorSubsystem.get_game_world": true,
+    "PlayerController.get_view_target": true,
+    "CineCameraActor": true
+  },
+  "pie_started": false,
+  "autoplay_issued": true,
+  "pawn": {
+    "at_start": {
+      "player_controller": "GNMenuPlayerController_0",
+      "pawn_source": "PlayerController.get_controlled_pawn",
+      "pawn": "GNCharacter_0",
+      "pawn_class": "GNCharacter",
+      "loc": [
+        700.0,
+        400.0,
+        334.2
+      ]
+    },
+    "samples": [
+      {
+        "t": 10.0,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 15.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 20.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 25.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 30.2,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 35.9,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 40.9,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 45.9,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 50.9,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 55.9,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 60.9,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 65.9,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 70.9,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 75.9,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 80.9,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 86.0,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 91.0,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 96.0,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 101.0,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 106.0,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 111.0,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 116.0,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 121.0,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 126.0,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 131.0,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 136.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 141.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 146.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 151.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 156.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 161.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 166.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 171.1,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 176.2,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 181.2,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 186.2,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 191.2,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 196.2,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 201.2,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 206.2,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 211.2,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 216.2,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 221.2,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 226.2,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 231.2,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 236.2,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 241.2,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 246.3,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 251.3,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 256.3,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 261.3,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 266.3,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 271.3,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 276.3,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 281.3,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 286.3,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 291.3,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 296.3,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 301.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 306.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 311.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 316.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 321.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 326.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 331.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 336.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 341.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 346.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 351.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 356.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 361.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 366.4,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 371.5,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 376.5,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 381.5,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 386.5,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 391.5,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 396.5,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 401.5,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 406.5,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 411.5,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      },
+      {
+        "t": 416.5,
+        "player_controller": "GNMenuPlayerController_0",
+        "pawn_source": "PlayerController.get_controlled_pawn",
+        "pawn": "GNCharacter_0",
+        "pawn_class": "GNCharacter",
+        "loc": [
+          700.0,
+          400.0,
+          334.2
+        ]
+      }
+    ]
+  },
+  "samples": [
+    {
+      "n": 0,
+      "t": 0.021,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 0,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "threat_dist_cm": 1467.9
+    },
+    {
+      "n": 0,
+      "t": 0.021,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 0,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "threat_dist_cm": 1467.9
+    },
+    {
+      "n": 0,
+      "t": 0.021,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 0,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "threat_dist_cm": 1467.9
+    },
+    {
+      "n": 0,
+      "t": 0.021,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 0,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "threat_dist_cm": 1467.9
+    },
+    {
+      "n": 0,
+      "t": 0.021,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 0,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "threat_dist_cm": 1467.9
+    },
+    {
+      "n": 0,
+      "t": 0.021,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 0,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "threat_dist_cm": 1467.9,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 6,
+      "t": 0.021,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 6,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g006.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "threat_dist_cm": 1467.9
+    },
+    {
+      "n": 0,
+      "t": 0.021,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 0,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "threat_dist_cm": 1467.9
+    },
+    {
+      "n": 0,
+      "t": 0.021,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 0,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "threat_dist_cm": 1467.9,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 9,
+      "t": 0.021,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 9,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g009.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "threat_dist_cm": 1467.9,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 10,
+      "t": 0.021,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 10,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g010.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "threat_dist_cm": 1467.9,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 11,
+      "t": 0.021,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 11,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g011.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "threat_dist_cm": 1467.9,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 12,
+      "t": 0.021,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 12,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g012.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "threat_dist_cm": 1467.9
+    },
+    {
+      "n": 0,
+      "t": 0.021,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 0,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "threat_dist_cm": 1467.9,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 14,
+      "t": 0.421,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 14,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g014.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        624.0,
+        1197.0,
+        348.2
+      ],
+      "threat_dist_cm": 1467.9,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 15,
+      "t": 0.616,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 15,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g015.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        639.3,
+        1171.6,
+        348.2
+      ],
+      "threat_dist_cm": 1438.6,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 16,
+      "t": 0.91,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 16,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g016.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        665.2,
+        1128.8,
+        348.2
+      ],
+      "threat_dist_cm": 1389.1,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 17,
+      "t": 1.201,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 17,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g017.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        690.9,
+        1086.4,
+        348.2
+      ],
+      "threat_dist_cm": 1340.2,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 18,
+      "t": 1.485,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 18,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g018.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        715.8,
+        1045.1,
+        348.2
+      ],
+      "threat_dist_cm": 1292.6,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 19,
+      "t": 1.75,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 19,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g019.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        739.1,
+        1006.6,
+        348.2
+      ],
+      "threat_dist_cm": 1248.2,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 20,
+      "t": 2.0,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 20,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g020.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        761.1,
+        970.2,
+        348.2
+      ],
+      "threat_dist_cm": 1206.3,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 21,
+      "t": 2.24,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 21,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g021.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        782.2,
+        935.3,
+        348.2
+      ],
+      "threat_dist_cm": 1166.2,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 22,
+      "t": 2.496,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 22,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g022.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        804.7,
+        898.1,
+        348.2
+      ],
+      "threat_dist_cm": 1123.5,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 23,
+      "t": 2.754,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 23,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g023.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        827.4,
+        860.5,
+        348.2
+      ],
+      "threat_dist_cm": 1080.5,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 24,
+      "t": 3.017,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 24,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g024.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        827.4,
+        860.5,
+        348.2
+      ],
+      "threat_dist_cm": 1080.5,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 25,
+      "t": 3.267,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 25,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g025.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        788.9,
+        867.4,
+        348.2
+      ],
+      "threat_dist_cm": 1111.6,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 26,
+      "t": 3.507,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 26,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g026.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        748.7,
+        874.7,
+        348.2
+      ],
+      "threat_dist_cm": 1144.6,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 27,
+      "t": 3.793,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 27,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g027.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        700.8,
+        883.3,
+        348.2
+      ],
+      "threat_dist_cm": 1184.6,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 28,
+      "t": 4.045,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 28,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g028.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        658.7,
+        890.8,
+        348.2
+      ],
+      "threat_dist_cm": 1220.3,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 29,
+      "t": 4.292,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 29,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g029.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        617.3,
+        898.2,
+        348.2
+      ],
+      "threat_dist_cm": 1255.8,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 30,
+      "t": 4.55,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 30,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g030.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        574.2,
+        906.0,
+        348.2
+      ],
+      "threat_dist_cm": 1293.2,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 31,
+      "t": 4.815,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 31,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g031.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        529.8,
+        914.0,
+        348.2
+      ],
+      "threat_dist_cm": 1332.1,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 32,
+      "t": 5.058,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 32,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g032.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        489.2,
+        921.2,
+        348.2
+      ],
+      "threat_dist_cm": 1368.1,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 33,
+      "t": 5.314,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 33,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g033.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        446.4,
+        928.9,
+        348.2
+      ],
+      "threat_dist_cm": 1406.2,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 34,
+      "t": 5.556,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 34,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g034.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        405.8,
+        936.2,
+        348.2
+      ],
+      "threat_dist_cm": 1442.7,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 35,
+      "t": 5.801,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 35,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g035.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        364.9,
+        943.6,
+        348.2
+      ],
+      "threat_dist_cm": 1479.8,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 36,
+      "t": 6.044,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 36,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g036.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        324.3,
+        950.8,
+        348.2
+      ],
+      "threat_dist_cm": 1516.7,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 37,
+      "t": 6.308,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 37,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g037.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        280.1,
+        958.8,
+        348.2
+      ],
+      "threat_dist_cm": 1557.2,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 38,
+      "t": 6.564,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 38,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g038.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        280.1,
+        958.8,
+        348.2
+      ],
+      "threat_dist_cm": 1557.2,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 39,
+      "t": 6.814,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 39,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g039.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        319.2,
+        958.0,
+        348.2
+      ],
+      "threat_dist_cm": 1525.0,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 40,
+      "t": 7.057,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 40,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g040.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        360.6,
+        957.3,
+        348.2
+      ],
+      "threat_dist_cm": 1491.4,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 41,
+      "t": 7.307,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 41,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g041.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        403.0,
+        956.5,
+        348.2
+      ],
+      "threat_dist_cm": 1457.3,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 42,
+      "t": 7.573,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 42,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g042.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        448.3,
+        955.6,
+        348.2
+      ],
+      "threat_dist_cm": 1421.4,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 43,
+      "t": 7.816,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 43,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g043.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        489.6,
+        954.9,
+        348.2
+      ],
+      "threat_dist_cm": 1389.2,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 44,
+      "t": 8.072,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 44,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g044.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        532.9,
+        954.0,
+        348.2
+      ],
+      "threat_dist_cm": 1355.8,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 45,
+      "t": 8.323,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 45,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g045.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        575.8,
+        953.2,
+        348.2
+      ],
+      "threat_dist_cm": 1323.4,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 46,
+      "t": 8.569,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 46,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g046.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        617.4,
+        952.5,
+        348.2
+      ],
+      "threat_dist_cm": 1292.6,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 47,
+      "t": 8.822,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 47,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g047.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        660.5,
+        951.7,
+        348.2
+      ],
+      "threat_dist_cm": 1261.3,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 48,
+      "t": 9.107,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 48,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g048.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        708.9,
+        950.8,
+        348.2
+      ],
+      "threat_dist_cm": 1227.0,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 49,
+      "t": 9.356,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 49,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g049.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        751.3,
+        950.0,
+        348.2
+      ],
+      "threat_dist_cm": 1197.7,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 50,
+      "t": 9.607,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 50,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g050.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        793.9,
+        949.2,
+        348.2
+      ],
+      "threat_dist_cm": 1169.1,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 51,
+      "t": 9.85,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 51,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g051.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        835.2,
+        948.4,
+        348.2
+      ],
+      "threat_dist_cm": 1142.2,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 52,
+      "t": 10.106,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 52,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g052.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        835.2,
+        948.4,
+        348.2
+      ],
+      "threat_dist_cm": 1142.2,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 53,
+      "t": 10.37,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 53,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g053.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        872.8,
+        930.9,
+        348.2
+      ],
+      "threat_dist_cm": 1105.2,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 54,
+      "t": 10.613,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 54,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g054.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        910.3,
+        913.6,
+        348.2
+      ],
+      "threat_dist_cm": 1068.8,
+      "vt_after_world_tick": "CS_03_Dawn_Cam_0",
+      "vt_ok": true
+    },
+    {
+      "n": 55,
+      "t": 10.863,
+      "world": "L_HomeDawn",
+      "label": "LIVE",
+      "group": 55,
+      "want_vt": "CS_03_Dawn_Cam_0",
+      "view_target": "CineCameraActor",
+      "view_target_is_cine": true,
+      "view_target_actor": "CS_03_Dawn_Cam_0",
+      "cine_actors": [],
+      "shot": "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g055.png",
+      "cine_loc": [
+        1550.0,
+        60.0,
+        415.0
+      ],
+      "cine_rot": [
+        -4.19,
+        135.44,
+        -0.0
+      ],
+      "lens": {
+        "focal_mm": 37.224998474121094,
+        "fov_prop": 35.39996337890625,
+        "fov_derived": 35.39996337890625
+      },
+      "lens_ok": true,
+      "threat_loc": [
+        948.9,
+        895.7,
+        348.2
+      ],
+      "threat_dist_cm": 1031.6,
+      "vt_after_world_tick": "GNCharacter_0",
+      "vt_ok": false
+    }
+  ],
+  "cut": {
+    "frames_total": 56,
+    "frames_with_cine_view_target": 56,
+    "frames_with_pawn_view_target": 0,
+    "distinct_view_targets": [
+      "CineCameraActor"
+    ],
+    "cine_actor_names_in_world": [],
+    "first_cine_t": 0.021,
+    "last_cine_t": 10.863,
+    "cine_span_s": 10.84,
+    "cine_cam_transforms": [
+      {
+        "n": 0,
+        "t": 0.021,
+        "loc": [
+          1550.0,
+          60.0,
+          415.0
+        ],
+        "rot": [
+          -4.19,
+          135.44,
+          -0.0
+        ],
+        "fov": null,
+        "threat_dist_cm": 1467.9
+      },
+      {
+        "n": 0,
+        "t": 0.021,
+        "loc": [
+          1550.0,
+          60.0,
+          415.0
+        ],
+        "rot": [
+          -4.19,
+          135.44,
+          -0.0
+        ],
+        "fov": null,
+        "threat_dist_cm": 1467.9
+      },
+      {
+        "n": 0,
+        "t": 0.021,
+        "loc": [
+          1550.0,
+          60.0,
+          415.0
+        ],
+        "rot": [
+          -4.19,
+          135.44,
+          -0.0
+        ],
+        "fov": null,
+        "threat_dist_cm": 1467.9
+      },
+      {
+        "n": 0,
+        "t": 0.021,
+        "loc": [
+          1550.0,
+          60.0,
+          415.0
+        ],
+        "rot": [
+          -4.19,
+          135.44,
+          -0.0
+        ],
+        "fov": null,
+        "threat_dist_cm": 1467.9
+      },
+      {
+        "n": 0,
+        "t": 0.021,
+        "loc": [
+          1550.0,
+          60.0,
+          415.0
+        ],
+        "rot": [
+          -4.19,
+          135.44,
+          -0.0
+        ],
+        "fov": null,
+        "threat_dist_cm": 1467.9
+      },
+      {
+        "n": 0,
+        "t": 0.021,
+        "loc": [
+          1550.0,
+          60.0,
+          415.0
+        ],
+        "rot": [
+          -4.19,
+          135.44,
+          -0.0
+        ],
+        "fov": null,
+        "threat_dist_cm": 1467.9
+      },
+      {
+        "n": 6,
+        "t": 0.021,
+        "loc": [
+          1550.0,
+          60.0,
+          415.0
+        ],
+        "rot": [
+          -4.19,
+          135.44,
+          -0.0
+        ],
+        "fov": null,
+        "threat_dist_cm": 1467.9
+      },
+      {
+        "n": 0,
+        "t": 0.021,
+        "loc": [
+          1550.0,
+          60.0,
+          415.0
+        ],
+        "rot": [
+          -4.19,
+          135.44,
+          -0.0
+        ],
+        "fov": null,
+        "threat_dist_cm": 1467.9
+      },
+      {
+        "n": 0,
+        "t": 0.021,
+        "loc": [
+          1550.0,
+          60.0,
+          415.0
+        ],
+        "rot": [
+          -4.19,
+          135.44,
+          -0.0
+        ],
+        "fov": null,
+        "threat_dist_cm": 1467.9
+      },
+      {
+        "n": 9,
+        "t": 0.021,
+        "loc": [
+          1550.0,
+          60.0,
+          415.0
+        ],
+        "rot": [
+          -4.19,
+          135.44,
+          -0.0
+        ],
+        "fov": null,
+        "threat_dist_cm": 1467.9
+      },
+      {
+        "n": 10,
+        "t": 0.021,
+        "loc": [
+          1550.0,
+          60.0,
+          415.0
+        ],
+        "rot": [
+          -4.19,
+          135.44,
+          -0.0
+        ],
+        "fov": null,
+        "threat_dist_cm": 1467.9
+      },
+      {
+        "n": 11,
+        "t": 0.021,
+        "loc": [
+          1550.0,
+          60.0,
+          415.0
+        ],
+        "rot": [
+          -4.19,
+          135.44,
+          -0.0
+        ],
+        "fov": null,
+        "threat_dist_cm": 1467.9
+      }
+    ],
+    "screenshots_requested": 56
+  },
+  "screenshot": {
+    "method": "take_high_res_screenshot",
+    "fires": 56,
+    "files": [
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g006.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g009.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g010.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g011.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g012.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g000.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g014.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g015.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g016.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g017.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g018.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g019.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g020.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g021.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g022.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g023.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g024.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g025.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g026.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g027.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g028.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g029.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g030.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g031.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g032.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g033.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g034.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g035.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g036.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g037.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g038.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g039.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g040.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g041.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g042.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g043.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g044.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g045.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g046.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g047.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g048.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g049.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g050.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g051.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g052.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g053.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g054.png",
+      "E:\\GNight\\_staging\\w16_pie\\NOTHREAT_W22_g055.png"
+    ],
+    "bytes": []
+  },
+  "errors": [
+    "keep_python_script_alive: AttributeError: module 'unreal' has no attribute 'EditorPythonScriptingLibrary'"
+  ],
+  "night": {},
+  "verdict": {
+    "CAMERA_CUT_TOOK_VIEW_TARGET": true,
+    "samples": 56,
+    "cine_frames": 56,
+    "pawn_frames": 0,
+    "distinct_view_targets": [
+      "CineCameraActor"
+    ],
+    "screenshots_requested": 56,
+    "errors": 1,
+    "map_all_three_agree": true
+  },
+  "keep_alive_set": "EXC module 'unreal' has no attribute 'EditorPythonScriptingLibrary'",
+  "rim_lights_at_first_cine_frame": [
+    {
+      "name": "SpotLight_0",
+      "err": "TypeError: 'Vector' object is not iterable"
+    }
+  ],
+  "sweep_lens": {
+    "live": {
+      "focal_mm": 37.224998474121094,
+      "fov_prop": 35.39996337890625,
+      "fov_derived": 35.39996337890625
+    }
+  },
+  "finished": true
+}
