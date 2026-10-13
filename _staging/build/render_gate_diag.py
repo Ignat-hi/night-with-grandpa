@@ -381,7 +381,7 @@ def run():
     try:
         cls = unreal.load_class(None, "/Script/Engine.DirectionalLight")
         a = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).spawn_actor_from_class(
-            cls, unreal.Vector(600.0, 600.0, 1800.0), unreal.Rotator(-55.0, 45.0, 0.0))
+            cls, unreal.Vector(600.0, 600.0, 1800.0), unreal.Rotator(roll=0.0, pitch=-55.0, yaw=45.0))
         log("  spawned: %s" % (a.get_name() if a else None))
         comp = a.get_component_by_class(unreal.DirectionalLightComponent)
         log("  component: %s" % (type(comp).__name__ if comp else None))

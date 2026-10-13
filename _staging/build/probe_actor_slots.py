@@ -844,7 +844,7 @@ def run_capture():
         try:
             cam = unreal.EditorLevelLibrary.spawn_actor_from_class(
                 unreal.CameraActor, unreal.Vector(loc[0], loc[1], loc[2]),
-                unreal.Rotator(pitch, yaw, 0.0))
+                unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw))
         except Exception as _e:
             say("  !! %s  camera spawn failed: %s" % (name, _e))
             continue

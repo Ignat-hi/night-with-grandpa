@@ -47,7 +47,7 @@ def ew():
 
 def place_cam(loc, pitch, yaw):
     les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
-    les.set_level_viewport_camera_info(unreal.Vector(loc), unreal.Rotator(pitch, yaw, 0.0))
+    les.set_level_viewport_camera_info(unreal.Vector(loc), unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw))
 
 
 def setup():
@@ -70,7 +70,7 @@ def setup():
         gcls, SPAWN, unreal.Rotator(0, 0, 0))
     say("spawned={}".format(proxy.get_name() if proxy else None))
     if proxy:
-        # set_actor_transform treats OMITTED fields as IDENTITY, so send a complete transform.
+        # Send a complete transform (all three components with full values), then read back.
         proxy.set_actor_transform(
             unreal.Transform(unreal.Rotator(0, 0, 0), SPAWN, unreal.Vector(1, 1, 1)), False, True)
         for c in (proxy.get_components_by_class(unreal.SkeletalMeshComponent) or []):

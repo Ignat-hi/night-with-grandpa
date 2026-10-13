@@ -472,7 +472,7 @@ def discover():
 def spawn_light(x, y, z, intensity):
     cls = unreal.load_class(None, "/Script/Engine.DirectionalLight")
     a = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).spawn_actor_from_class(
-        cls, unreal.Vector(x, y, z), unreal.Rotator(-58.0, 40.0, 0.0))
+        cls, unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=-58.0, yaw=40.0))
     comp = a.get_component_by_class(unreal.DirectionalLightComponent)
     comp.set_editor_property("intensity", intensity)
     comp.set_editor_property("light_color", unreal.Color(255, 255, 255, 255))

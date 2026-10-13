@@ -89,7 +89,7 @@ def tick(dt):
                 comp.set_editor_property("field_of_view", HALF)
                 CAM.set_actor_location(unreal.Vector(cx, cy, cz))
                 y, pi = yaw_pitch_to((cx, cy, cz), SUBJ)
-                CAM.set_actor_rotation(unreal.Rotator(pi, y, 0.0))
+                CAM.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=pi, yaw=y))
                 if PC: PC.set_view_target(CAM)
                 S["phase"] = "draw"; S["t"] = 0.0; S["wait"] = 0.7
             except Exception as e:

@@ -63,7 +63,7 @@ def begin(name, loc, pitch):
     try:
         les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
         les.set_level_viewport_camera_info(unreal.Vector(*loc),
-                                           unreal.Rotator(pitch, 0.0, 0.0))
+                                           unreal.Rotator(roll=0.0, pitch=pitch, yaw=0.0))
         say("pose %s cam=%s pitch=%.1f" % (name, loc, pitch))
     except Exception as e:
         say("camera set raised %s: %s" % (type(e).__name__, str(e)[:120]))

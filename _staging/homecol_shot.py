@@ -44,7 +44,7 @@ def place_cam(loc, pitch):
     try:
         les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
         v = unreal.Vector(*loc)
-        les.set_level_viewport_camera_info(v, unreal.Rotator(pitch, 0.0, 0.0))
+        les.set_level_viewport_camera_info(v, unreal.Rotator(roll=0.0, pitch=pitch, yaw=0.0))
         say("camera at %s pitch=%.1f" % (loc, pitch))
         return True
     except Exception as e:

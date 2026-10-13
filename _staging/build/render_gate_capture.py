@@ -649,12 +649,12 @@ def spawn_light(x, y, z, intensity):
     a = None
     try:
         a = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).spawn_actor_from_class(
-            cls, unreal.Vector(x, y, z), unreal.Rotator(-55.0, 35.0, 0.0))
+            cls, unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=-55.0, yaw=35.0))
     except Exception as exc:                              # noqa: BLE001
         log("  spawn via EditorActorSubsystem failed: %s: %s" % (type(exc).__name__, exc))
         try:
             a = unreal.EditorLevelLibrary.spawn_actor_from_class(
-                cls, unreal.Vector(x, y, z), unreal.Rotator(-55.0, 35.0, 0.0))
+                cls, unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=-55.0, yaw=35.0))
         except Exception as exc2:                         # noqa: BLE001
             log("  spawn via EditorLevelLibrary failed: %s" % exc2)
             return None

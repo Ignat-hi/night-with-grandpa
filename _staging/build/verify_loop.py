@@ -1020,7 +1020,7 @@ def _face_towards(pawn, target):
     if abs(delta.x) > 1e-3 or abs(delta.y) > 1e-3:
         import math
         yaw = math.degrees(math.atan2(delta.y, delta.x))
-    ctx_rot = unreal.Rotator(0.0, yaw, 0.0)
+    ctx_rot = unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw)
     try:
         controller = unreal.GameplayStatics.get_player_controller(pawn.get_world(), 0)
     except Exception:
@@ -1911,7 +1911,7 @@ def _build_shot_lists(ctx):
                 camera_location=unreal.Vector(origin.x + 200.0 * (beat_index + 1),
                                              origin.y + 120.0 * beat_index,
                                              origin.z + 150.0 + 40.0 * beat_index),
-                camera_rotation=unreal.Rotator(-10.0, 20.0 * beat_index, 0.0),
+                camera_rotation=unreal.Rotator(roll=0.0, pitch=-10.0, yaw=20.0 * beat_index),
                 fov=90.0,
                 tts_line_id=line or "",
                 b_spawn_actor=False,
