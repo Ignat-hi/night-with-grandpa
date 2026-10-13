@@ -2122,6 +2122,42 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 		AddError(TEXT("no GEngine: no world, no sim, no evidence"));
 		return false;
 	}
+	// Static reads first: authored sim positions bbox + tether reference lengths
+	// off the asset (same ConstColls pattern as tests 2/7/8). If the authored
+	// positions already span metres, the defect is a metre/cm slip in the
+	// author pipeline, not solver dynamics; if they span ~1 m, the explosion
+	// happens at runtime. Tether max decides the same for the long-range
+	// constraint (receipt claims 0..60 cm at the hem).
+	UChaosClothAsset* const ClothAsset = LoadObject<UChaosClothAsset>(nullptr,
+		TEXT("/Game/GN_Character/CA_GN_Cloak"));
+	if (!TestNotNull(TEXT("cloak asset loads"), ClothAsset))
+	{
+		return false;
+	}
+	FBox AuthoredBox(ForceInit);
+	float TetherMax = 0.f;
+	int32 TetherN = 0;
+	for (const TSharedRef<const FManagedArrayCollection>& C :
+		GNClothTestPrivate::ConstColls(ClothAsset))
+	{
+		UE::Chaos::ClothAsset::FCollectionClothConstFacade F(C);
+		for (const FVector3f& P : F.GetSimPosition3D())
+		{
+			AuthoredBox += FVector(P);
+		}
+		for (const TArray<float>& TL : F.GetTetherReferenceLength())
+		{
+			for (float L : TL)
+			{
+				++TetherN;
+				TetherMax = FMath::Max(TetherMax, L);
+			}
+		}
+	}
+	AddInfo(FString::Printf(TEXT("authored sim bbox min=(%.1f,%.1f,%.1f) max=(%.1f,%.1f,%.1f) span=%.1fcm tethers=%d max=%.1f"),
+		AuthoredBox.Min.X, AuthoredBox.Min.Y, AuthoredBox.Min.Z,
+		AuthoredBox.Max.X, AuthoredBox.Max.Y, AuthoredBox.Max.Z,
+		AuthoredBox.GetSize().Size(), TetherN, TetherMax));
 	// Fixture transcribed from GNCutsceneEndpointTests.cpp:1348-1385 (CreateWorld
 	// + GameInstance + InitializeActorsForPlay + SetBegunPlay), because that is
 	// the pattern this suite already runs green.
@@ -2287,14 +2323,49 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 	int32 BadBounds = 0;
 	int32 EmptySamples = 0;
 	float WorstSpanCm = 0.f;
+	// Flyaway analysis, kept space-free on purpose: the instance read returns
+	// PRE-transform sim positions, so nothing here may be compared against
+	// actor/world coordinates -- only particle-to-particle distances (bbox
+	// span, distance from centroid) are meaningful. Beyond3m counts particles
+	// farther than 300 cm from their own sample centroid: a handful means a
+	// torn/untethered subset, a majority means a global frame/scale failure.
+	int32 WorstBeyond3m = 0;
+	float WorstFarCm = 0.f;
+	// Kinematic-follow check: the ~256 kinematic (pinned) particles must track
+	// the body 1:1. Snapshot first-sample positions, compare at the last
+	// sample: how many particles moved ~6 m with the actor vs ~0 m? If NONE
+	// track the walk, even the bone-follow is broken (mapping/reference-frame
+	// fault); if ~256 track it, the frame is fine and only the free particles
+	// diverge (solver/tether fault). Same space both ends, so the comparison is
+	// frame-safe whatever space the sim uses.
+	TArray<FVector> FirstPositions;
+	TArray<FVector> PeakPositions;
+	int32 MovedWithActor = 0;
+	int32 FrozenParticles = 0;
+	// Stationary-vs-walking split: the 1 cm/tick TeleportPhysics walk is a
+	// pathological input (perpetual teleport-reset), so it may be DRIVING the
+	// explosion rather than revealing it. First 300 ticks stand still, next 300
+	// walk. If only the walking half explodes, the stimulus is the defect's
+	// accomplice and the fixture must change; if both do, the walk is innocent.
+	float WorstSpanStillCm = 0.f;
+	float WorstSpanWalkCm = 0.f;
+	// Axis breakdown of the worst sample: free-fall-through-the-world explodes
+	// along -Z (nothing below the actor in this fixture, and possibly nothing
+	// collidable in the nights either), while pressure/ballooning explodes on
+	// all axes. Direction discriminates mechanism; span alone does not.
+	FVector WorstMin(0.f);
+	FVector WorstMax(0.f);
 	FVector PrevCentroid(0.f);
 	bool bHavePrev = false;
 	float MovedCm = 0.f;
 	for (int32 T = 0; T < TotalTicks; ++T)
 	{
-		const float Step = (((T / 150) % 2) == 0) ? 1.f : -1.f;
-		Actor->SetActorLocation(Actor->GetActorLocation() + FVector(Step, 0.f, 0.f),
-			false, nullptr, ETeleportType::TeleportPhysics);
+		if (T >= 300)
+		{
+			const float Step = (((T / 150) % 2) == 0) ? 1.f : -1.f;
+			Actor->SetActorLocation(Actor->GetActorLocation() + FVector(Step, 0.f, 0.f),
+				false, nullptr, ETeleportType::TeleportPhysics);
+		}
 		World->Tick(ELevelTick::LEVELTICK_All, Dt);
 		if (T % 10 != 0)
 		{
@@ -2347,15 +2418,86 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 			continue;
 		}
 		++Samples;
+		// Kinematic-follow snapshots. T==150 is peak excursion of leg 0
+		// (+150 cm actor motion); sample 1 is the baseline. Pairwise by index
+		// (same cloth, same order, same space both ends). Counts reported at
+		// the end; sizes must match or the comparison is void.
+		if (Samples == 1)
+		{
+			for (const auto& KV : Data)
+			{
+				for (const FVector3f& P : KV.Value.Positions)
+				{
+					if (FMath::IsFinite(P.X) && FMath::IsFinite(P.Y) && FMath::IsFinite(P.Z))
+					{
+						FirstPositions.Add(FVector(P));
+					}
+				}
+			}
+		}
+		if (T == 150)
+		{
+			for (const auto& KV : Data)
+			{
+				for (const FVector3f& P : KV.Value.Positions)
+				{
+					if (FMath::IsFinite(P.X) && FMath::IsFinite(P.Y) && FMath::IsFinite(P.Z))
+					{
+						PeakPositions.Add(FVector(P));
+					}
+				}
+			}
+		}
 		if (FiniteN > 0)
 		{
 			const float Span = Box.GetSize().Size();
-			WorstSpanCm = FMath::Max(WorstSpanCm, Span);
+			if (Span > WorstSpanCm)
+			{
+				WorstSpanCm = Span;
+				WorstMin = Box.Min;
+				WorstMax = Box.Max;
+			}
+			if (T < 300)
+			{
+				WorstSpanStillCm = FMath::Max(WorstSpanStillCm, Span);
+			}
+			else
+			{
+				WorstSpanWalkCm = FMath::Max(WorstSpanWalkCm, Span);
+			}
+			// Progression, not just worst: does the cloud START exploded (init /
+			// teleport fault) or GROW into it (divergence dynamics)? First three
+			// samples only -- the full series would bury the log.
+			if (Samples <= 3)
+			{
+				AddInfo(FString::Printf(TEXT("span sample %d: %.1fcm"),
+					Samples, Span));
+			}
 			if (Span > 400.f)
 			{
 				++BadBounds;
 			}
 			const FVector C = Box.GetCenter();
+			int32 Beyond3m = 0;
+			float FarCm = 0.f;
+			for (const auto& KV : Data)
+			{
+				for (const FVector3f& P : KV.Value.Positions)
+				{
+					if (!FMath::IsFinite(P.X) || !FMath::IsFinite(P.Y) || !FMath::IsFinite(P.Z))
+					{
+						continue;
+					}
+					const float D = FVector::Dist(FVector(P), C);
+					FarCm = FMath::Max(FarCm, D);
+					if (D > 300.f)
+					{
+						++Beyond3m;
+					}
+				}
+			}
+			WorstBeyond3m = FMath::Max(WorstBeyond3m, Beyond3m);
+			WorstFarCm = FMath::Max(WorstFarCm, FarCm);
 			if (bHavePrev)
 			{
 				MovedCm = FMath::Max(MovedCm, FVector::Dist(C, PrevCentroid));
@@ -2364,9 +2506,31 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 			bHavePrev = true;
 		}
 	}
+	if (FirstPositions.Num() == PeakPositions.Num() && FirstPositions.Num() > 0)
+	{
+		for (int32 I = 0; I < FirstPositions.Num(); ++I)
+		{
+			const float D = FVector::Dist(FirstPositions[I], PeakPositions[I]);
+			if (D > 100.f)
+			{
+				++MovedWithActor;
+			}
+			else if (D < 10.f)
+			{
+				++FrozenParticles;
+			}
+		}
+	}
 	AddInfo(FString::Printf(
-		TEXT("sim samples=%d/60 worst_span=%.1fcm moved=%.1fcm nonfinite=%d overbounds=%d empty=%d"),
-		Samples, WorstSpanCm, MovedCm, BadFinite, BadBounds, EmptySamples));
+		TEXT("follow: tracked=%d frozen=%d of %d (actor +150cm by T=150)"),
+		MovedWithActor, FrozenParticles, FirstPositions.Num()));
+	AddInfo(FString::Printf(
+		TEXT("sim samples=%d/60 worst_span=%.1fcm still=%.1fcm walk=%.1fcm moved=%.1fcm nonfinite=%d overbounds=%d empty=%d beyond3m worst=%d far=%.1fcm"),
+		Samples, WorstSpanCm, WorstSpanStillCm, WorstSpanWalkCm, MovedCm, BadFinite, BadBounds, EmptySamples,
+		WorstBeyond3m, WorstFarCm));
+	AddInfo(FString::Printf(
+		TEXT("worst box min=(%.0f,%.0f,%.0f) max=(%.0f,%.0f,%.0f)"),
+		WorstMin.X, WorstMin.Y, WorstMin.Z, WorstMax.X, WorstMax.Y, WorstMax.Z));
 	bool bOk = true;
 	if (!TestTrue(TEXT("sim produced particle data on every sample (an empty read proves nothing)"),
 		Samples == 60 && EmptySamples == 0))
