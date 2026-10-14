@@ -2151,6 +2151,21 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 		{
 			AuthoredBox += FVector(P);
 		}
+		// Fabric scalars, same pass: the solver explodes with receipt-sane
+		// gravity/damping/substeps, so read EVERYTHING else the solver eats --
+		// especially pressure (ballooning) and collision thickness vs the
+		// 0.82 cm min edge (self-repulsion). Aniso printed weft/warp/bias.
+		for (int32 FI = 0; FI < F.GetNumFabrics(); ++FI)
+		{
+			const auto Fab = F.GetFabric(FI);
+			const auto Stretch = Fab.GetStretchStiffness();
+			const auto Bend = Fab.GetBendingStiffness();
+			AddInfo(FString::Printf(TEXT("fabric %d: stretch=(%.1f,%.1f,%.1f) bend=(%.1f,%.1f,%.1f) buckle_ratio=%.2f density=%.3f damping=%.3f friction=%.2f pressure=%.3f layer=%d thickness=%.3f"),
+				FI, Stretch.Weft, Stretch.Warp, Stretch.Bias,
+				Bend.Weft, Bend.Warp, Bend.Bias, Fab.GetBucklingRatio(),
+				Fab.GetDensity(), Fab.GetDamping(), Fab.GetFriction(),
+				Fab.GetPressure(), Fab.GetLayer(), Fab.GetCollisionThickness()));
+		}
 		// Triangle quality in the same pass: GetSimIndices3D are the sim faces
 		// (FIntVector3 triples). Area via half cross product, cm^2.
 		const TConstArrayView<FVector3f> AP = F.GetSimPosition3D();

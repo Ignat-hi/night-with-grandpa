@@ -41,6 +41,26 @@ Fix lives in solver-side params (substeps/timestep/stiffness/damping retune);
 the test gate shows it as shrinking worst-spans. Nights are the same
 instability on a longer timescale, not a second defect.
 
+## Fabric fully read in-suite: balloon hypothesis DEAD
+`fabric 0: stretch=(100,100,100) bend=(100,100,100) buckle=0.50 density=0.350
+damping=0.100 friction=0.80 pressure=0.000 layer=-1 thickness=1.000`.
+Pressure 0 kills pressure-ballooning. Thickness 1.0 cm vs 0.82 cm min edge is
+marginal but self-collision needs to be ON to matter (unstated). Triangle
+quality clean (9000 tris, min 0.847 cm^2, 0 degenerate) kills slivers.
+Authored solver numbers (gravity -980.66, substeps 4, damping) were already
+receipt-green. Every static number the solver eats is now verified sane --
+twice (author receipt + live read).
+
+## What is left (runtime-only, narrowed)
+- Wind at runtime (no solver-prop read exists yet; `FSKMClothingSimulation::
+  GetSolverProperties()` at ClothAssetSKMClothingSimulation.h:147 is the
+  pointer — returns `FChaosClothSimulationProperties`, wind presumably among
+  them).
+- Self-collision on/off + effective thickness behavior.
+- Why 512 tethers for 4586 verts holds nothing (tether enforcement at runtime).
+- Pin frame: the 256 frozen particles' location (never logged; tells whether
+  the kinematic frame sits on the body).
+
 ## Fixture notes (for the lane that continues)
 - Read path that works: instance FillContext+Simulate+Append into own map.
 - Component `GetCurrentClothingData_GameThread` reads EMPTY here (its
