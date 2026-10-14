@@ -2146,10 +2146,38 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 	for (const TSharedRef<const FManagedArrayCollection>& C :
 		GNClothTestPrivate::ConstColls(ClothAsset))
 	{
-		UE::Chaos::ClothAsset::FCollectionClothConstFacade F(C);
-		for (const FVector3f& P : F.GetSimPosition3D())
+	UE::Chaos::ClothAsset::FCollectionClothConstFacade F(C);
+		const TConstArrayView<FVector3f> APos = F.GetSimPosition3D();
+		for (const FVector3f& P : APos)
 		{
 			AuthoredBox += FVector(P);
+		}
+		// Authored pin centroid: MaxDistance==0 verts are the hard pins. Same
+		// collection, index-aligned arrays (ManagedArrayCollection.h:36-37) --
+		// compare against the RUNTIME frozen centroid to see whether the
+		// kinematic frame sits on the body or is dislocated.
+		if (F.HasWeightMap(FName(TEXT("MaxDistance"))))
+		{
+			const TConstArrayView<float> MD = F.GetWeightMap(FName(TEXT("MaxDistance")));
+			if (MD.Num() == APos.Num())
+			{
+				FVector PinSum(0.f);
+				int32 PinN = 0;
+				for (int32 VI = 0; VI < MD.Num(); ++VI)
+				{
+					if (MD[VI] < 1e-6f && APos.IsValidIndex(VI))
+					{
+						PinSum += FVector(APos[VI]);
+						++PinN;
+					}
+				}
+				if (PinN > 0)
+				{
+					const FVector PinC = PinSum / float(PinN);
+					AddInfo(FString::Printf(TEXT("authored pins: n=%d centroid=(%.1f,%.1f,%.1f)"),
+						PinN, PinC.X, PinC.Y, PinC.Z));
+				}
+			}
 		}
 		// Fabric scalars, same pass: the solver explodes with receipt-sane
 		// gravity/damping/substeps, so read EVERYTHING else the solver eats --
@@ -2549,6 +2577,7 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 	}
 	if (FirstPositions.Num() == PeakPositions.Num() && FirstPositions.Num() > 0)
 	{
+		FVector FrozenSum(0.f);
 		for (int32 I = 0; I < FirstPositions.Num(); ++I)
 		{
 			const float D = FVector::Dist(FirstPositions[I], PeakPositions[I]);
@@ -2559,7 +2588,18 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 			else if (D < 10.f)
 			{
 				++FrozenParticles;
+				FrozenSum += FirstPositions[I];
 			}
+		}
+		// Where the frozen (kinematic/pinned) mass sits, in sim space: on the
+		// body it anchors the sheet; anywhere else the reference frame itself
+		// is dislocated. Compare against the actor spawn (0,0,100) loosely --
+		// exact coincidence is not required, kilometers are disqualifying.
+		if (FrozenParticles > 0)
+		{
+			const FVector FrozenC = FrozenSum / float(FrozenParticles);
+			AddInfo(FString::Printf(TEXT("frozen centroid: (%.0f,%.0f,%.0f) n=%d"),
+				FrozenC.X, FrozenC.Y, FrozenC.Z, FrozenParticles));
 		}
 	}
 	AddInfo(FString::Printf(

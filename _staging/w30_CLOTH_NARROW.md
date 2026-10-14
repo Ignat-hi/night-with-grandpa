@@ -61,6 +61,21 @@ twice (author receipt + live read).
 - Pin frame: the 256 frozen particles' location (never logged; tells whether
   the kinematic frame sits on the body).
 
+## Kinematic frame dislocated ~148 cm (measured both ends, this turn)
+- Authored pins (MaxDistance==0, n=128): centroid **(0, 0, 143.1)** — collar.
+- Runtime frozen (n=256, never move while the actor walks): centroid
+  **(0, -23, -5)** — under the feet, 23 back.
+- Same skeleton everywhere (`GN_Grandpa_Skeleton` byte-confirmed in
+  GN_Grandpa, v43, AND the cloak asset), so bone order/names cannot explain
+  it. The pins the sim holds are ~1.5 m from the seats they were authored
+  for; every tether/constraint starts violated, which is a complete
+  mechanical account of a monotonic explosion from a sane sheet with sane
+  params. Static audit stays green because the authored seats ARE correct --
+  the runtime frame is not.
+- Next read (runtime-only): the cloth's reference bone index + its transform
+  composition (the sim frame definition). Not publicly reachable; needs the
+  proxy/cloth object or a night-side probe, not another static audit.
+
 ## Fixture notes (for the lane that continues)
 - Read path that works: instance FillContext+Simulate+Append into own map.
 - Component `GetCurrentClothingData_GameThread` reads EMPTY here (its
