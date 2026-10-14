@@ -2137,6 +2137,12 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 	FBox AuthoredBox(ForceInit);
 	float TetherMax = 0.f;
 	int32 TetherN = 0;
+	// Triangle quality accumulators (loop below): sliver (near-zero area)
+	// triangles get near-zero mass, and an XPBD solver injects energy through
+	// them every substep -- a localized instability that spreads sheet-wide.
+	float TriMin = 1e30f;
+	int32 TriN = 0;
+	int32 TriDegenerate = 0;
 	for (const TSharedRef<const FManagedArrayCollection>& C :
 		GNClothTestPrivate::ConstColls(ClothAsset))
 	{
@@ -2144,6 +2150,26 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 		for (const FVector3f& P : F.GetSimPosition3D())
 		{
 			AuthoredBox += FVector(P);
+		}
+		// Triangle quality in the same pass: GetSimIndices3D are the sim faces
+		// (FIntVector3 triples). Area via half cross product, cm^2.
+		const TConstArrayView<FVector3f> AP = F.GetSimPosition3D();
+		for (const FIntVector3& Tri : F.GetSimIndices3D())
+		{
+			if (!AP.IsValidIndex(Tri.X) || !AP.IsValidIndex(Tri.Y) || !AP.IsValidIndex(Tri.Z))
+			{
+				continue;
+			}
+			const FVector A(AP[Tri.X]);
+			const FVector B(AP[Tri.Y]);
+			const FVector Cc(AP[Tri.Z]);
+			const float Area = 0.5f * FVector::CrossProduct(B - A, Cc - A).Size();
+			++TriN;
+			TriMin = FMath::Min(TriMin, Area);
+			if (Area < 1e-4f)
+			{
+				++TriDegenerate;
+			}
 		}
 		for (const TArray<float>& TL : F.GetTetherReferenceLength())
 		{
@@ -2154,10 +2180,10 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 			}
 		}
 	}
-	AddInfo(FString::Printf(TEXT("authored sim bbox min=(%.1f,%.1f,%.1f) max=(%.1f,%.1f,%.1f) span=%.1fcm tethers=%d max=%.1f"),
+	AddInfo(FString::Printf(TEXT("authored sim bbox min=(%.1f,%.1f,%.1f) max=(%.1f,%.1f,%.1f) span=%.1fcm tethers=%d max=%.1f tris=%d minarea=%.6fcm2 degenerate=%d"),
 		AuthoredBox.Min.X, AuthoredBox.Min.Y, AuthoredBox.Min.Z,
 		AuthoredBox.Max.X, AuthoredBox.Max.Y, AuthoredBox.Max.Z,
-		AuthoredBox.GetSize().Size(), TetherN, TetherMax));
+		AuthoredBox.GetSize().Size(), TetherN, TetherMax, TriN, TriMin, TriDegenerate));
 	// Fixture transcribed from GNCutsceneEndpointTests.cpp:1348-1385 (CreateWorld
 	// + GameInstance + InitializeActorsForPlay + SetBegunPlay), because that is
 	// the pattern this suite already runs green.
@@ -2531,6 +2557,59 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 	AddInfo(FString::Printf(
 		TEXT("worst box min=(%.0f,%.0f,%.0f) max=(%.0f,%.0f,%.0f)"),
 		WorstMin.X, WorstMin.Y, WorstMin.Z, WorstMax.X, WorstMax.Y, WorstMax.Z));
+	// dt-sweep, diagnostic only (no gates): does the explosion scale with the
+	// timestep? Stationary actor (walk dropped to isolate dt), teleport home
+	// first so each pass starts from the skinned pose. A dt-proportional blowup
+	// is numerical instability (stiffness/substep vs step); a dt-independent
+	// one is a wrong force or frame (pressure, rest-scale, gravity).
+	// 1/60 is covered by the canonical run above; the sweep adds its halves.
+	{
+		const float DiagDts[2] = { 1.f / 120.f, 1.f / 30.f };
+		for (int32 Pass = 0; Pass < 2; ++Pass)
+		{
+			Actor->SetActorLocation(FVector(0.f, 0.f, 100.f),
+				false, nullptr, ETeleportType::TeleportPhysics);
+			float PassWorst = 0.f;
+			TArray<FClothingSimulationInstance>& SweepInstances =
+				Comp->GetClothingSimulationInstances();
+			// Hard reset per pass: the previous pass leaves the sim exploded and
+			// the teleport above does not reliably clear it (measured: pass
+			// order confounded the first sweep). Public inline, no link needed.
+			for (FClothingSimulationInstance& Rst : SweepInstances)
+			{
+				Rst.HardResetSimulation();
+			}
+			for (int32 T = 0; T < 300; ++T)
+			{
+				World->Tick(ELevelTick::LEVELTICK_All, DiagDts[Pass]);
+				if (T % 10 != 0)
+				{
+					continue;
+				}
+				TMap<int32, FClothSimulData> D2;
+				for (FClothingSimulationInstance& Inst : SweepInstances)
+				{
+					Inst.FillContextAndPrepareTick(Comp, DiagDts[Pass], false);
+					Inst.Simulate();
+					Inst.AppendSimulationData(D2, Comp, nullptr);
+				}
+				FBox B2(ForceInit);
+				for (const auto& KV : D2)
+				{
+					for (const FVector3f& P : KV.Value.Positions)
+					{
+						if (FMath::IsFinite(P.X) && FMath::IsFinite(P.Y) && FMath::IsFinite(P.Z))
+						{
+							B2 += FVector(P);
+						}
+					}
+				}
+				PassWorst = FMath::Max(PassWorst, B2.GetSize().Size());
+			}
+			AddInfo(FString::Printf(TEXT("dt-sweep dt=1/%d worst_span=%.1fcm"),
+				FMath::RoundToInt(1.f / DiagDts[Pass]), PassWorst));
+		}
+	}
 	bool bOk = true;
 	if (!TestTrue(TEXT("sim produced particle data on every sample (an empty read proves nothing)"),
 		Samples == 60 && EmptySamples == 0))

@@ -28,6 +28,19 @@ being asked to drape on nothing; whether the blow-up is collision-response or
 unconstrained dynamics is the next read, and it is a sim-side read, not
 another static audit.
 
+## dt-sweep: monotonic in timestep (measured, reset between passes)
+Stationary actor, hard reset per pass (`HardResetSimulation`, public inline),
+teleport home, 300 ticks each:
+- dt=1/120 → worst 3841 cm; dt=1/60 → 5934 cm; dt=1/30 → 12387 cm.
+Monotonic and strong: the blow-up scales with step size. This is NUMERICAL
+INSTABILITY, not a wrong force or frame — a wrong unit/pressure/gravity would
+not care about dt. (First sweep attempt without reset was confounded by pass
+order; teleport alone does not clear the sim. Recorded so the next sweep
+doesn't re-learn it.)
+Fix lives in solver-side params (substeps/timestep/stiffness/damping retune);
+the test gate shows it as shrinking worst-spans. Nights are the same
+instability on a longer timescale, not a second defect.
+
 ## Fixture notes (for the lane that continues)
 - Read path that works: instance FillContext+Simulate+Append into own map.
 - Component `GetCurrentClothingData_GameThread` reads EMPTY here (its
