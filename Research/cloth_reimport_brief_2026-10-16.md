@@ -47,6 +47,21 @@ the unblocker for the CS_03 re-shoot (the chrome masses are this defect).
   prove the flag reaches the parser (e.g. a file where exactly one side is
   valid). Node data stays as-is — it is UE-verified good.
 
+## cm28: nodes ×100, Pose cm-clean (proper JSON parse, w34)
+
+- `w34_nodeaudit.py` (proper `Properties70` parse, not byte-hunting) on cm28:
+  node translations read ×100 (pelvis 9500) while its Pose reads cm-clean
+  (pelvis (0,0,95), uniform-100 diagonals) and its mesh is cm-correct — the
+  mismatch UE warns about, localized to node Transl records.
+- My Transl byte-parser is RETIRED as unreliable (5.2 array encoding; it wrote
+  to misparsed offsets on cm25/cm26 — cm25's Pose garbage is likely my own
+  corruption, not the exporter's; cm25's NODES verify clean by proper parse).
+- Next lane (small, decisive): divide ONLY cm28's node `Lcl Translation`
+  triples by 100 using a JSON-structure-aware writer (never byte-hunting),
+  leave Pose/mesh/scales/units alone, UE-import, check warnings + bounds +
+  scales. If clean → live-replacement candidate. If Pose still mismatches, the
+  Pose needs the same treatment via its own records (never by inference).
+
 ## Predictive model + recovery (w34, this turn)
 
 - Import rule (all observations fit): `U_trans = B_file × D_declared`,
