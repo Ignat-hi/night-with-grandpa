@@ -28,6 +28,25 @@ the unblocker for the CS_03 re-shoot (the chrome masses are this defect).
 - `_staging/blender/out/GN_Cloak_Sim.fbx`, `Art/WIP/out/GN_Cloth_Source.fbx`
   (cloth side, if re-transfer is needed).
 
+## CORRECTION — "reimport with correct settings" is REFUTED, do not execute it
+
+- Dry runs (w33r8 default + w33r9 `convert_scene_unit=True` + `use_t0_as_ref_pose=False`,
+  `_staging/w33_reimport_probe[89].json`): the fresh import is IDENTICAL to live
+  in every measured channel (`GN_Endo` s=100, 24 others s=1, translations
+  metre-numbers). The FbxImportUI flags show NO effect — FBX goes through the
+  Interchange pipeline (`LogInterchangeEngine`), which these flags do not steer.
+- Blender reads its own file CLEAN (metre A-pose, all scales 1.0,
+  `_staging/w33_blender_inspect.json`): pelvis head z=0.95, spine_02 z=1.18,
+  mesh 1.92 m. The corruption (root ×100, axis-mangled ~zero translations) is
+  introduced deterministically by UE's FBX→skeleton translation, not by a wrong
+  checkbox and not by bad source data.
+- THEREFORE the viable repair is Blender-side, not import-dialog-side: headless
+  Blender 5.2 loads the FBX clean → bake cm + applied scale-1 throughout (bones,
+  armature object, mesh) → re-export → UE import → verify (`rawall` all scales
+  1.0, translations cm-sane, Test 9 green). Blender is installed and scripted
+  import/export already works from this machine. Do NOT run a settings-only
+  reimport — proven inert (and the default yields a 1.9 cm rig).
+
 ## Dry-run verdict (8 headless probe runs, w33r–w33r8, all save=False)
 
 - Scripted import works: `AssetImportTask` + `FbxImportUI` imports v43 to a temp
