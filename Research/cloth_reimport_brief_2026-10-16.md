@@ -28,6 +28,35 @@ the unblocker for the CS_03 re-shoot (the chrome masses are this defect).
 - `_staging/blender/out/GN_Cloak_Sim.fbx`, `Art/WIP/out/GN_Cloth_Source.fbx`
   (cloth side, if re-transfer is needed).
 
+## REPAIRED FILE PROVEN (w33r19, this turn) — execution lane starts here
+
+`_staging/blender/out/GN_Grandpa_v43_cm.fbx` imports with **all 30 bones scale
+1.0 (MAX 1.0, GN_Endo included)** and cm-sane translations (pelvis -95, head
+-156.6, foot -42). Recipe (all committed, all re-runnable):
+
+1. Blender 5.2 headless (`_staging/build/w33_blender_repair2.py`): fresh import
+   of `Art/GN_Grandpa_v43.fbx` (clean metre rig) → delete junk (Camera/Light/
+   Cube) → mesh verts ×100 → edit-bone head/tail ×100 (rolls preserved) → cm
+   scene → export with `apply_scale_options="FBX_SCALE_NONE"`,
+   `apply_unit_scale=False`, `bake_anim=False`. (SCALE_ALL variant scales bones
+   ×100 while passing verts through — measured, do not use. Exporter adds 5 tip
+   bones regardless — see 4.)
+2. Byte-surgery (`_staging/build/w33_fbxfix.py`): divide ONLY `Lcl Translation`
+   triples with max|v|>1000 by 100 (26 triples, offsets printed); set the two
+   unit doubles (`UnitScaleFactor`, `OriginalUnitScaleFactor`, NAME-anchored) to
+   1.0. NEVER blind-scan for 100.0 (a blind pass patched 79 doubles incl.
+   legitimate data — caught by re-scan, file regenerated).
+3. Zero the two `Lcl Scaling` (100,100,100) triples
+   (`_staging/build/w33_fbxscalex.py`; exactly 2 exist, matching the original).
+4. Verify by UE temp import + `AnimPose` dump (`w33_reimport_probe10.py`):
+   MAX scale 1.0, translations cm-sane, mesh payload counts match source.
+5. STILL OPEN for the execution lane: suppress the 5 exporter-added tip bones
+   (`*_end`) for a 25-bone skeleton match (anims/physics/cloth bind target the
+   shared 25-bone skeleton — a 30-bone import is a different skeleton and
+   breaks all three); verify mesh extents ~190 cm + weights; then replace live
+   assets, re-derive cloth (D4), Test 9 green, PIE night zero write-backs,
+   eyes-gate render. `Art/` sources and `BP_Threat.uasset` untouched throughout.
+
 ## CORRECTION — "reimport with correct settings" is REFUTED, do not execute it
 
 - Dry runs (w33r8 default + w33r9 `convert_scene_unit=True` + `use_t0_as_ref_pose=False`,

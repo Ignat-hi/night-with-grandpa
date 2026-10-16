@@ -1,0 +1,40 @@
+{
+ "deleted": [
+  "Camera",
+  "Light",
+  "Cube"
+ ],
+ "scaled": {
+  "meshes": [
+   {
+    "name": "GN_Grandpa",
+    "verts": 25999,
+    "obj_scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  ],
+  "armatures": [
+   {
+    "name": "GN_Endo",
+    "bones": 24,
+    "obj_scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  ]
+ },
+ "errors": [],
+ "export": {
+  "file": "E:\\GNight\\_staging\\blender\\out\\GN_Grandpa_v43_cm.fbx",
+  "apply_unit_scale": false,
+  "global_scale": 1.0,
+  "apply_scale_options": "FBX_SCALE_ALL",
+  "bake_anim": false,
+  "why": "numbers are already cm post-repair; exporter must pass them through unchanged. 5.2 API: apply_unit_scale, not apply_unit. Verification decides."
+ }
+}
