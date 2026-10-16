@@ -1,0 +1,24 @@
+{
+ "flag": {
+  "name": "bConsiderClusterBeforePoseForMeshBindPose",
+  "before": false,
+  "after": true
+ },
+ "pose": {
+  "bones": 25,
+  "max_scale": 1.0
+ },
+ "bounds": {
+  "ext": [
+   2254.8,
+   7751.4,
+   364.3
+  ],
+  "org": [
+   -0.0,
+   -7714.5,
+   245.9
+  ]
+ },
+ "errors": []
+}

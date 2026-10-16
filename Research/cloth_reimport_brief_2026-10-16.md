@@ -28,6 +28,25 @@ the unblocker for the CS_03 re-shoot (the chrome masses are this defect).
 - `_staging/blender/out/GN_Cloak_Sim.fbx`, `Art/WIP/out/GN_Cloth_Source.fbx`
   (cloth side, if re-transfer is needed).
 
+## Flag experiment: settable, no effect (w34, this turn)
+
+- `bConsiderClusterBeforePoseForMeshBindPose` lives on
+  `UInterchangeFbxTranslatorSettings` (default false, NOT config-backed, NOT on
+  FbxImportUI) and steers BOTH parsers (UFBX `UfbxScene.cpp:745`, FBXSDK via
+  `FbxAPI.h:155`). The CDO is python-reachable:
+  `get_default_object()` + `set_editor_property-exact-C++-name` + `save_settings()`
+  flipped False→True with zero errors (`_staging/build/w34_flagflip.py`).
+- Reimport with flag True: 25 bones, scales 1.0, bounds IDENTICALLY garbage
+  (2254.8, 7751.4, 364.3), warnings persist (`_staging/w34_flagflip.json`).
+  Two readings, undecided: (a) the flag didn't reach the parser instance, or
+  (b) BOTH cluster and pose records are stale so either choice explodes.
+- The warning text itself is emitted on mismatch regardless of flag value
+  (`UfbxScene.cpp:766-770`), so warnings persisting proves nothing either way.
+- Next lane: make cluster AND pose agree with nodes at the byte level (Pose
+  4×4s + cluster TransformLinks recomputed from the verified node chain), OR
+  prove the flag reaches the parser (e.g. a file where exactly one side is
+  valid). Node data stays as-is — it is UE-verified good.
+
 ## Predictive model + recovery (w34, this turn)
 
 - Import rule (all observations fit): `U_trans = B_file × D_declared`,
