@@ -28,6 +28,22 @@ the unblocker for the CS_03 re-shoot (the chrome masses are this defect).
 - `_staging/blender/out/GN_Cloak_Sim.fbx`, `Art/WIP/out/GN_Cloth_Source.fbx`
   (cloth side, if re-transfer is needed).
 
+## File-side facts (binary scrape this turn, `_staging/build/w33_fbxunits.py`)
+
+- BOTH FBX files are Blender exports (`Blender` ×6 in bytes, `Kaydara FBX Binary`),
+  `UnitScaleFactor = 1.0` (bytes `D \x00\x00\x00\x00\x00\x00\xf0?` = LE double 1.0
+  in both files at the same offsets — same exporter, same settings).
+- Geometry is METRE-scale: max |coordinate| 1.892 (GN_Grandpa, 271127 verts) and
+  1.896 (v43, 25999 verts) — a 1.9 m figure. The file declares NO unit beyond the
+  1.0 factor, so the m→cm ×100 decision lives ENTIRELY in the UE import path.
+- What the import did wrong is visible in-engine: translations converted correctly
+  (spine_02 composed at z=118 ≈ 1.18 m × 100) while the scale channel ALSO took
+  ×100 on exactly one bone (`GN_Endo`). Double application, scale channel only.
+- Lane consequence: do not trust any "convert units" checkbox label — the file
+  gives the importer nothing to convert FROM. Verify the RESULT in-engine with
+  Test 9's own diagnostics (`rawall`: all bone scales 1.0; `composed` translations
+  cm-sane; `pin seats` mean_err single cm) before touching the cloak derivation.
+
 ## Localization update (Test 9 `rawall`, suite w33, 2026-10-16)
 
 - The 100× lives on EXACTLY ONE bone: raw index 0 `GN_Endo` =
