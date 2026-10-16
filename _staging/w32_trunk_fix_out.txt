@@ -1,0 +1,24 @@
+MAP ASSERT PASS: /Game/GrandpaNight/Maps/L_ParkNight
+trunk labels found: ['AAA_DeadTrunk_01', 'AAA_DeadTrunk_02', 'AAA_DeadTrunk_03', 'AAA_DeadTrunk_04']
+Traceback (most recent call last):
+  File "E:\GNight\_staging\build\w32_trunk_fix.py", line 25, in rv
+    return json.loads(r["result"]["content"][0]["text"]).get("returnValue")
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python313\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Program Files\Python313\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python313\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\GNight\_staging\build\w32_trunk_fix.py", line 80, in <module>
+    saved = rv(m.call(SCENE, "save_actor", {"actor": {"refPath": ref}}))
+  File "E:\GNight\_staging\build\w32_trunk_fix.py", line 27, in rv
+    raise RuntimeError("unparseable MCP return: %s" % type(exc).__name__)
+RuntimeError: unparseable MCP return: JSONDecodeError

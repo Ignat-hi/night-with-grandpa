@@ -1744,7 +1744,12 @@ def stage_lights(unreal, A, P):
             cz = A["ceil_z"] or (loc.z + 700.0)
             try:
                 st, a = _spawn(unreal, sub, unreal.SpotLight, label,
-                               (loc.x, loc.y, cz - 60.0), (-62.0, 18.0, 0.0), 1.0)
+                               (loc.x, loc.y, cz - 60.0),
+                               # (roll,pitch,yaw): task light aims 62 deg down,
+                               # turned 18 deg. Was (-62,18,0) positional, which
+                               # fed roll=-62/pitch=+18 (ceiling-aimed).
+                               # Sweep 2026-10-16, map NOT re-run.
+                               (0.0, -62.0, 18.0), 1.0)
             except Exception as exc:                    # noqa: BLE001
                 fail("%s: SpotLight spawn raised %s: %s"
                      % (label, type(exc).__name__, exc))

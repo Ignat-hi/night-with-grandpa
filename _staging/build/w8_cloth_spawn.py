@@ -92,7 +92,10 @@ def main():
 
     add_light(unreal.DirectionalLight, [unreal.DirectionalLightComponent],
               (SPOT[0] - 600.0, SPOT[1] - 900.0, SPOT[2] + 1400.0),
-              (-28.0, 38.0, 0.0), 8.0)
+              # (roll,pitch,yaw): test sun 28 deg down, turned 38 deg. Was
+              # (-28,38,0) positional = roll-28/pitch+38 (sun from below).
+              # Sweep 2026-10-16. Test-world only, never shipped.
+              (0.0, -28.0, 38.0), 8.0)
     # The point light's component class is named differently across builds, so the base class is
     # tried as well rather than assuming one spelling.
     add_light(unreal.PointLight,
