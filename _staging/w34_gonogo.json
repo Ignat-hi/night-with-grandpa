@@ -1,0 +1,29 @@
+{
+ "checks": {
+  "bone_count": 25,
+  "names_match_live": true,
+  "bad_scales": [],
+  "max_abs_translation": 156.63,
+  "mesh_extent": [
+   2254.8,
+   7751.4,
+   364.3
+  ],
+  "mesh_origin": [
+   -0.0,
+   -7714.5,
+   245.9
+  ],
+  "live_extent": [
+   35.6,
+   25.8,
+   96.0
+  ],
+  "live_origin": [
+   1.3,
+   0.5,
+   93.5
+  ]
+ },
+ "errors": []
+}

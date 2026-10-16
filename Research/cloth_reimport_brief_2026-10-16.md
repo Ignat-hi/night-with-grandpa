@@ -43,6 +43,11 @@ the unblocker for the CS_03 re-shoot (the chrome masses are this defect).
   weights on the temp import → replace live `GN_Grandpa_v43` (+ decide `GN_Grandpa`
   original: same disease, same recipe) → re-derive cloth (D4) → Test 9 green →
   PIE night zero write-backs → eyes-gate render. `Art/` + `BP_Threat` untouched.
+- UPDATE w34: mesh extents on the skeletal temp import read 45×155×7 m garbage
+  while the STATIC import of the same file reads the live magnitudes
+  (`_staging/w34_bisect.json`) — vertex data GOOD, skeletal BIND broken. UE warns
+  "invalid pose bindings; zero-time pose used". Next: valid bind pose from the
+  Blender export (rest/pose audit pre-export; the ×100 edit is prime suspect).
 
 ## REPAIRED FILE PROVEN (w33r19, this turn) — execution lane starts here
 
