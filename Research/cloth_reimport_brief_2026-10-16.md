@@ -48,6 +48,11 @@ the unblocker for the CS_03 re-shoot (the chrome masses are this defect).
   (`_staging/w34_bisect.json`) — vertex data GOOD, skeletal BIND broken. UE warns
   "invalid pose bindings; zero-time pose used". Next: valid bind pose from the
   Blender export (rest/pose audit pre-export; the ×100 edit is prime suspect).
+- UPDATE w34 later: that bisect ran on the 30-bone cm file. The cm25 verdict
+  above (25 bones, scales 1.0, cm translations, zero errors) SUPERSEDES the file
+  half of it — but the mesh-extents check was NOT re-run on cm25. The execution
+  lane's first act is the bisect pattern against cm25 (static bounds ≈ live
+  magnitudes = GO; garbage = stop and re-derive bind).
 
 ## REPAIRED FILE PROVEN (w33r19, this turn) — execution lane starts here
 
