@@ -76,6 +76,32 @@ twice (author receipt + live read).
   composition (the sim frame definition). Not publicly reachable; needs the
   proxy/cloth object or a night-side probe, not another static audit.
 
+## ROOT CAUSE (engine source + in-suite numbers, this turn)
+- The Chaos cloth sim frame is explicitly RIGID: `ChaosClothingSimulationCloth.cpp:1005-1006`
+  `ReferenceSpaceTransform = Mesh->GetReferenceBoneTransform(); ReferenceSpaceTransform.SetScale3D(FVec3(1.f));`
+  (same at `:1296-1297`; type is `FRigidTransform3` -- scale cannot exist there). The engine
+  ASSUMES scale-1 bones, true for every healthy asset.
+- Our bone chain carries scale 100 with cm translations (metre->cm unit conversion baked as
+  bone scale at FBX import): composed spine_02 rows magnitude 100/100/100, origin (0,2,118);
+  BOTH meshes (v43 AND original GN_Grandpa); runtime component-space spine_02 scale
+  (100,100,100) (`runtime spine02` line); `ClothGeometryScale=1.0` so no compensation anywhere.
+- Init maps authored pins through the stripped frame: R^-1(A-T) with NO /100. Predicted pin
+  seats: (0,-24.55,-5.08). Measured frozen: (0,-23,-5). Match within rounding -- the 128
+  MaxDistance==0 pins are infinite-mass (Cloth.cpp:296-300, threshold 0.1) frozen at WRONG
+  initial seats, 100x too far from the refbone. Constraints drag the sane-initialized dynamics
+  (sample-1 span 216cm) toward them: monotonic 216->5934cm, dt-scaling, NaN by ~21s in nights.
+- Companion artifact in the same files: BOTH RefBonePose arrays (skeleton asset AND mesh)
+  all-identity (25/25 present, max 0.95) while the stored composed cache/RefBases carry the
+  real layout -- consistent with a broken FBX import (unit-as-scale + ref-pose handling).
+- Solver is CM-native (Solver.cpp:1605-1606 "convert to kg/cm^3 for solver"); no /100 exists
+  on the position path for anyone. The 100 is purely ours (bones), not the engine's (units).
+- FIX (asset-side, no engine/C++ change): reimport with correct unit conversion so bone
+  scales are 1.0, then re-derive/re-bind the cloak (D4 recipe); Test 9 goes green as proof.
+  SOURCES IN REPO: `Art/GN_Grandpa.fbx`, `Art/GN_Grandpa_v43.fbx` (+ `GN_Cloth_Source.fbx`,
+  `_staging/blender/out/GN_Cloak_Sim.fbx`). NOT this turn: reimport touches the working
+  render AND the anim root tracks (likely carry the same 100) AND the 2-body physics asset --
+  it needs its own eyes-gated lane. Test 9 stays RED until then, correctly.
+
 ## Fixture notes (for the lane that continues)
 - Read path that works: instance FillContext+Simulate+Append into own map.
 - Component `GetCurrentClothingData_GameThread` reads EMPTY here (its

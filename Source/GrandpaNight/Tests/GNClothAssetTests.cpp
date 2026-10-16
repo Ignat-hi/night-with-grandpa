@@ -72,6 +72,8 @@
 #include "Misc/AutomationTest.h"
 
 #include "Animation/SkeletalMeshActor.h"
+#include "Animation/Skeleton.h"
+#include "ReferenceSkeleton.h"
 #include "ClothingSimulationInstance.h"
 // Test 9 reads the RUNNING sim through the public instance method, not the
 // protected interface (IClothingSimulationInterface::AppendSimulationData is
@@ -2137,6 +2139,14 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 	FBox AuthoredBox(ForceInit);
 	float TetherMax = 0.f;
 	int32 TetherN = 0;
+	// Per-index pin seats (filled in the loop): pin sim-index -> authored
+	// position, for the runtime seat check at T==150. Declared here, not in
+	// the loop, so the check after the tick loop can see them.
+	TArray<int32> AuthoredPinIdx;
+	TArray<FVector> AuthoredPinPos;
+	FName RefBoneName(NAME_None);
+	FMatrix SkelComp(FMatrix::Identity);
+	FMatrix RootComp(FMatrix::Identity);
 	// Triangle quality accumulators (loop below): sliver (near-zero area)
 	// triangles get near-zero mass, and an XPBD solver injects energy through
 	// them every substep -- a localized instability that spreads sheet-wide.
@@ -2148,14 +2158,28 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 	{
 	UE::Chaos::ClothAsset::FCollectionClothConstFacade F(C);
 		const TConstArrayView<FVector3f> APos = F.GetSimPosition3D();
+		// Reference bone + solver constants: the sim frame is defined off
+		// the reference bone, so the authored-vs-runtime pin comparison is
+		// only meaningful relative to it. Gravity/timestep sanity included:
+		// a 100x gravity would explode a correct sheet just as well.
+		const FName LoopRefBone = F.GetReferenceBoneName();
+		if (RefBoneName.IsNone())
+		{
+			RefBoneName = LoopRefBone;
+		}
+		const FVector3f& Grav = F.GetSolverGravity();
+		AddInfo(FString::Printf(TEXT("refbone='%s' solver_gravity=(%.1f,%.1f,%.1f) timestep=%.4f"),
+			*RefBoneName.ToString(), Grav.X, Grav.Y, Grav.Z, F.GetSolverTimeStep()));
 		for (const FVector3f& P : APos)
 		{
 			AuthoredBox += FVector(P);
 		}
-		// Authored pin centroid: MaxDistance==0 verts are the hard pins. Same
-		// collection, index-aligned arrays (ManagedArrayCollection.h:36-37) --
-		// compare against the RUNTIME frozen centroid to see whether the
-		// kinematic frame sits on the body or is dislocated.
+	// Authored pin centroid: MaxDistance==0 verts are the hard pins. Same
+	// collection, index-aligned arrays (ManagedArrayCollection.h:36-37) --
+	// compare against the RUNTIME frozen centroid to see whether the
+	// kinematic frame sits on the body or is dislocated.
+	// (Per-index seats live in AuthoredPinIdx/AuthoredPinPos, declared at
+	// function scope above, for the runtime seat check at T==150.)
 		if (F.HasWeightMap(FName(TEXT("MaxDistance"))))
 		{
 			const TConstArrayView<float> MD = F.GetWeightMap(FName(TEXT("MaxDistance")));
@@ -2169,6 +2193,8 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 					{
 						PinSum += FVector(APos[VI]);
 						++PinN;
+						AuthoredPinIdx.Add(VI);
+						AuthoredPinPos.Add(FVector(APos[VI]));
 					}
 				}
 				if (PinN > 0)
@@ -2330,6 +2356,130 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	Comp->SetSkeletalMesh(Mesh);
+	// Frame-path narrowing: ClothGeometryScale feeds LocalSpaceScale
+	// (1/value; ClothingSimulation.cpp:189-191).
+	AddInfo(FString::Printf(TEXT("clothgeomscale=%.4f"), Comp->ClothGeometryScale));
+	// Bind-pose anchor for the pin comparison: the reference bone's mesh-space
+	// bind transform, resolved through the RUNTIME mesh's own skeleton
+	// (USkeleton -> FReferenceSkeleton; all public). Authored pins expressed
+	// relative to it are directly comparable with the runtime frozen centroid
+	// IF the sim frame is reference-bone space -- which this decides.
+	FTransform RefBind(FTransform::Identity);
+	if (!RefBoneName.IsNone() && Mesh->GetSkeleton() != nullptr)
+	{
+		const FReferenceSkeleton& RefSkel = Mesh->GetSkeleton()->GetReferenceSkeleton();
+		const int32 RefIdx = RefSkel.FindBoneIndex(RefBoneName);
+		if (RefSkel.GetRefBonePose().IsValidIndex(RefIdx))
+		{
+			RefBind = RefSkel.GetRefBonePose()[RefIdx];
+		}
+		AddInfo(FString::Printf(TEXT("refbone bind: idx=%d pos=(%.1f,%.1f,%.1f)"),
+			RefIdx, RefBind.GetLocation().X, RefBind.GetLocation().Y, RefBind.GetLocation().Z));
+		// Full bind-pose map: every bone's mesh-space position. The
+		// skeleton's vertical layout (feet? head? hands?) decides where a
+		// 140 cm cloak SHOULD hang -- without it the +143 authored pins
+		// cannot be reconciled with a chest bone bound at z=0.
+		FString BindMap;
+		const TArray<FTransform>& Poses = RefSkel.GetRefBonePose();
+		for (int32 BI = 0; BI < RefSkel.GetRawBoneNum(); ++BI)
+		{
+			const FMeshBoneInfo& BIfo = RefSkel.GetRawRefBoneInfo()[BI];
+			const FVector BP = Poses.IsValidIndex(BI) ? Poses[BI].GetLocation() : FVector(0.f);
+			BindMap += FString::Printf(TEXT("%s=(%.0f,%.0f,%.0f) "), *BIfo.Name.ToString(), BP.X, BP.Y, BP.Z);
+		}
+		AddInfo(TEXT("bindmap: ") + BindMap);
+		// Control: the MESH's own reference skeleton (USkeletalMesh::RefSkeleton,
+		// the import-time bind pose the renderer and the anim runtime actually
+		// use). If the mesh is a proper A-pose while the skeleton asset reads
+		// all-zero, the skeleton asset's reference pose is degenerate and the
+		// bindmap above is real data, not a read artifact. Same load path, so
+		// a pending-load artifact would zero both.
+		FString MeshMap;
+		const FReferenceSkeleton& MeshRef = Mesh->GetRefSkeleton();
+		const TArray<FTransform>& MeshPoses = MeshRef.GetRefBonePose();
+		for (int32 BI = 0; BI < MeshRef.GetRawBoneNum(); ++BI)
+		{
+			const FMeshBoneInfo& BIfo = MeshRef.GetRawRefBoneInfo()[BI];
+			const FVector BP = MeshPoses.IsValidIndex(BI) ? MeshPoses[BI].GetLocation() : FVector(0.f);
+			MeshMap += FString::Printf(TEXT("%s=(%.0f,%.0f,%.0f) "), *BIfo.Name.ToString(), BP.X, BP.Y, BP.Z);
+		}
+		AddInfo(TEXT("meshmap: ") + MeshMap);
+		// Artifact control: if the pose arrays are EMPTY, the zeros above are
+		// a read artifact, not data. And the matrices the renderer actually
+		// skins with (import-time composed ref pose) decide what "bind pose"
+		// means for anything bone-driven.
+		AddInfo(FString::Printf(TEXT("posecount: skel=%d mesh=%d rawbones=%d"),
+			RefSkel.GetRefBonePose().Num(), MeshPoses.Num(), MeshRef.GetRawBoneNum()));
+		SkelComp = Mesh->GetComposedRefPoseMatrix(TEXT("spine_02"));
+		RootComp = Mesh->GetComposedRefPoseMatrix(TEXT("root"));
+		// Full-matrix dump: the frozen-in-mesh number came out at 24 m, so
+		// either this matrix carries a wild scale/rotation or the FTransform
+		// path mangles it. Rows + extracted scale decide which.
+		{
+			const FVector SRow0(SkelComp.M[0][0], SkelComp.M[0][1], SkelComp.M[0][2]);
+			const FVector SRow1(SkelComp.M[1][0], SkelComp.M[1][1], SkelComp.M[1][2]);
+			const FVector SRow2(SkelComp.M[2][0], SkelComp.M[2][1], SkelComp.M[2][2]);
+			const FVector SOrg(SkelComp.M[3][0], SkelComp.M[3][1], SkelComp.M[3][2]);
+			AddInfo(FString::Printf(TEXT("spine02mat: r0=(%.2f,%.2f,%.2f) r1=(%.2f,%.2f,%.2f) r2=(%.2f,%.2f,%.2f) o=(%.1f,%.1f,%.1f)"),
+				SRow0.X, SRow0.Y, SRow0.Z, SRow1.X, SRow1.Y, SRow1.Z,
+				SRow2.X, SRow2.Y, SRow2.Z, SOrg.X, SOrg.Y, SOrg.Z));
+		}
+		AddInfo(FString::Printf(TEXT("composed: spine_02=(%.1f,%.1f,%.1f) root=(%.1f,%.1f,%.1f)"),
+			SkelComp.GetOrigin().X, SkelComp.GetOrigin().Y, SkelComp.GetOrigin().Z,
+			RootComp.GetOrigin().X, RootComp.GetOrigin().Y, RootComp.GetOrigin().Z));
+		// Unit-conversion localization: GetRefPoseMatrix = the RAW local the
+		// composed cache is built from (SkeletalMesh.cpp:2566). If root-local
+		// carries scale 100 and children carry ~1, the metre->cm conversion
+		// was baked as a root scale at import -- the precise defect.
+		for (const TCHAR* BN : { TEXT("root"), TEXT("pelvis"), TEXT("spine_02"), TEXT("clavicle_L") })
+		{
+			const int32 BI = Mesh->GetRefSkeleton().FindBoneIndex(BN);
+			if (BI != INDEX_NONE)
+			{
+				const FMatrix LM = Mesh->GetRefPoseMatrix(BI);
+				AddInfo(FString::Printf(TEXT("rawlocal %s: s=(%.2f,%.2f,%.2f) t=(%.1f,%.1f,%.1f)"),
+					BN,
+					FVector(LM.M[0][0], LM.M[0][1], LM.M[0][2]).Size(),
+					FVector(LM.M[1][0], LM.M[1][1], LM.M[1][2]).Size(),
+					FVector(LM.M[2][0], LM.M[2][1], LM.M[2][2]).Size(),
+					LM.M[3][0], LM.M[3][1], LM.M[3][2]));
+			}
+		}
+		// Scope control: the ORIGINAL mesh. If its composed rows are ~1.0
+		// with a real ref pose, the disease is v43's import alone (and there
+		// is a healthy fallback mesh); if it is sick too, the import
+		// pipeline or the shared skeleton is the patient, not one file.
+		USkeletalMesh* const OrigMesh = LoadObject<USkeletalMesh>(nullptr,
+			TEXT("/Game/GN_Character/GN_Grandpa"));
+		if (OrigMesh != nullptr)
+		{
+			const FMatrix OM = OrigMesh->GetComposedRefPoseMatrix(TEXT("spine_02"));
+			const TArray<FTransform>& OP = OrigMesh->GetRefSkeleton().GetRefBonePose();
+			float OMax = 0.f;
+			for (const FTransform& T : OP)
+			{
+				OMax = FMath::Max(OMax, T.GetLocation().Size());
+			}
+			AddInfo(FString::Printf(TEXT("orig: r0=%.2f r1=%.2f r2=%.2f o=(%.1f,%.1f,%.1f) repose_n=%d reposemax=%.2f"),
+				FVector(OM.M[0][0], OM.M[0][1], OM.M[0][2]).Size(),
+				FVector(OM.M[1][0], OM.M[1][1], OM.M[1][2]).Size(),
+				FVector(OM.M[2][0], OM.M[2][1], OM.M[2][2]).Size(),
+				OM.M[3][0], OM.M[3][1], OM.M[3][2],
+				OP.Num(), OMax));
+		}
+	}
+	if (AuthoredPinPos.Num() > 0)
+	{
+		FVector RelSum(0.f);
+		const FTransform RefInv = RefBind.Inverse();
+		for (const FVector& P : AuthoredPinPos)
+		{
+			RelSum += RefInv.TransformPosition(P);
+		}
+		const FVector RelC = RelSum / float(AuthoredPinPos.Num());
+		AddInfo(FString::Printf(TEXT("authored pins rel-refbone: (%.1f,%.1f,%.1f)"),
+			RelC.X, RelC.Y, RelC.Z));
+	}
 	// The engine's reader refuses without this: GetCurrentClothingData_GameThread
 	// "requires that property bWaitForParallelClothTask be set to true"
 	// (measured in-suite as a Warning + empty map). Public UPROPERTY
@@ -2351,6 +2501,20 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 	AddInfo(FString::Printf(TEXT("world ready: bShouldSimulatePhysics=%d physics_scene=%d"),
 		World->bShouldSimulatePhysics ? 1 : 0,
 		World->GetPhysicsScene() != nullptr ? 1 : 0));
+	// Runtime bone scale (after warmup poses the bones): if spine_02 carries
+	// scale ~100 in component space, the 100 lives ON THE BONES at runtime
+	// and the engine cloth path drops it downstream; if ~1, runtime bones
+	// are clean and the 100 was baked into the asset offsets at authoring.
+	{
+		const int32 SpBI = Comp->GetBoneIndex(TEXT("spine_02"));
+		if (Comp->GetComponentSpaceTransforms().IsValidIndex(SpBI))
+		{
+			const FTransform SB = Comp->GetComponentSpaceTransforms()[SpBI];
+			AddInfo(FString::Printf(TEXT("runtime spine02: s=(%.2f,%.2f,%.2f) t=(%.1f,%.1f,%.1f)"),
+				SB.GetScale3D().X, SB.GetScale3D().Y, SB.GetScale3D().Z,
+				SB.GetLocation().X, SB.GetLocation().Y, SB.GetLocation().Z));
+		}
+	}
 	// Public ENGINE_API (SkeletalMeshComponent.h:2557). Rebuilds the clothing
 	// actors (and their simulation instances) from the mesh assigned above; the
 	// PIE threat never needs it because its mesh comes from the Blueprint.
@@ -2409,6 +2573,7 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 	// frame-safe whatever space the sim uses.
 	TArray<FVector> FirstPositions;
 	TArray<FVector> PeakPositions;
+	TArray<FVector> PeakFlat;
 	int32 MovedWithActor = 0;
 	int32 FrozenParticles = 0;
 	// Stationary-vs-walking split: the 1 cm/tick TeleportPhysics walk is a
@@ -2506,6 +2671,9 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 		}
 		if (T == 150)
 		{
+			// PeakFlat is INDEX-ALIGNED (every position, finite or not) so
+			// authored pin indices address it directly; PeakPositions stays
+			// finite-only for the follow counts.
 			for (const auto& KV : Data)
 			{
 				for (const FVector3f& P : KV.Value.Positions)
@@ -2514,6 +2682,40 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 					{
 						PeakPositions.Add(FVector(P));
 					}
+					PeakFlat.Add(FVector(P));
+				}
+			}
+			// Seat check: the 128 authored pins, same indices, runtime vs
+			// authored seats. Small = frame right, pins seated. Meters =
+			// the kinematic frame is dislocated (or the mapping is).
+			if (AuthoredPinIdx.Num() > 0)
+			{
+				float PinErrSum = 0.f;
+				int32 PinErrN = 0;
+				float PinErrMax = 0.f;
+				// NOTE: the loop counter is PinI, not PI -- PI is a preprocessor
+				// macro (3.14159...) in this translation unit and `int32 PI`
+				// fails with C2106/C2105. Measured, not folklore.
+				for (int32 PinI = 0; PinI < AuthoredPinIdx.Num(); ++PinI)
+				{
+					const int32 VI = AuthoredPinIdx[PinI];
+					if (PeakFlat.IsValidIndex(VI) && AuthoredPinPos.IsValidIndex(PinI))
+					{
+						const FVector& RP = PeakFlat[VI];
+						if (!FMath::IsFinite(RP.X) || !FMath::IsFinite(RP.Y) || !FMath::IsFinite(RP.Z))
+						{
+							continue;
+						}
+						const float D = FVector::Dist(RP, AuthoredPinPos[PinI]);
+						PinErrSum += D;
+						++PinErrN;
+						PinErrMax = FMath::Max(PinErrMax, D);
+					}
+				}
+				if (PinErrN > 0)
+				{
+					AddInfo(FString::Printf(TEXT("pin seats: n=%d mean_err=%.1fcm max_err=%.1fcm"),
+						PinErrN, PinErrSum / float(PinErrN), PinErrMax));
 				}
 			}
 		}
@@ -2600,6 +2802,17 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 			const FVector FrozenC = FrozenSum / float(FrozenParticles);
 			AddInfo(FString::Printf(TEXT("frozen centroid: (%.0f,%.0f,%.0f) n=%d"),
 				FrozenC.X, FrozenC.Y, FrozenC.Z, FrozenParticles));
+			// Common-frame verdict: sim space is reference-bone-local (the
+			// write-back routes sim->world through the reference bone), so
+			// map the frozen centroid into MESH space with the composed
+			// (renderer-truth) bone transform and compare against the
+			// authored pins, which are mesh-space. Coincidence (~cm) =
+			// correctly seated pins and the dislocation theory is DEAD;
+			// meters = dislocation CONFIRMED in one common frame.
+			const FTransform RefComp(SkelComp);
+			const FVector FrozenInMesh = RefComp.TransformPosition(FrozenC);
+			AddInfo(FString::Printf(TEXT("frozen in mesh space: (%.1f,%.1f,%.1f)"),
+				FrozenInMesh.X, FrozenInMesh.Y, FrozenInMesh.Z));
 		}
 	}
 	AddInfo(FString::Printf(
