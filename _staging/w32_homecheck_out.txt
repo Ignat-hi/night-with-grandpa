@@ -1,0 +1,3 @@
+MAP ASSERT PASS: /Game/GrandpaNight/Maps/L_HomeDawn
+actors enumerated: 58
+wrote E:\GNight\_staging\w32_homecheck.json 58 records
