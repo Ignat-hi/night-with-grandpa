@@ -28,6 +28,21 @@ the unblocker for the CS_03 re-shoot (the chrome masses are this defect).
 - `_staging/blender/out/GN_Cloak_Sim.fbx`, `Art/WIP/out/GN_Cloth_Source.fbx`
   (cloth side, if re-transfer is needed).
 
+## Localization update (Test 9 `rawall`, suite w33, 2026-10-16)
+
+- The 100× lives on EXACTLY ONE bone: raw index 0 `GN_Endo` =
+  scale (100,100,100), translation 0. The other 24 bones read scale 1.0.
+- AND every raw local translation is ~zero (`tmax=0.9`): the current raw locals
+  are degenerate while the composed cache still carries the real layout
+  (spine_02 at (0,2,118)) — so the cache/RefBases are import-time leftovers and
+  the locals were zeroed afterwards (ref-pose handling at import is suspect #1).
+- Consequence for the lane: a fresh reimport from FBX repairs locals, cache, and
+  ref pose in one pass. Do NOT attempt a surgical single-bone scale edit — the
+  runtime (skinning, anims) is self-consistent around the 100 and a partial edit
+  breaks that consistency without fixing the zeroed translations.
+- Suite at this commit: 2 reds, both expected (Test 9 + intentional chase test),
+  `FAIL[1] COMPLETE` = real finished run.
+
 ## Prescription (lane fills in exact dialog values; guesses below are UNVERIFIED)
 
 1. Reimport v43 (runtime mesh) with unit handling that yields scale-1 bones:

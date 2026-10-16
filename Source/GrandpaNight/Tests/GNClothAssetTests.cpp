@@ -2428,9 +2428,34 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 			SkelComp.GetOrigin().X, SkelComp.GetOrigin().Y, SkelComp.GetOrigin().Z,
 			RootComp.GetOrigin().X, RootComp.GetOrigin().Y, RootComp.GetOrigin().Z));
 		// Unit-conversion localization: GetRefPoseMatrix = the RAW local the
-		// composed cache is built from (SkeletalMesh.cpp:2566). If root-local
-		// carries scale 100 and children carry ~1, the metre->cm conversion
-		// was baked as a root scale at import -- the precise defect.
+		// composed cache is built from (SkeletalMesh.cpp:2566). The 4-bone
+		// sample read scale-1/zero-translation while the composed cache reads
+		// 100 -- either the cache is an import-time leftover (locals zeroed
+		// later) or the 100 lives somewhere this sample cannot see. Full raw
+		// dump decides: raw indices direct (GetRefPoseMatrix takes raw), names
+		// from the raw info array, no final-index mapping assumed.
+		{
+			const FReferenceSkeleton& MRS = Mesh->GetRefSkeleton();
+			const int32 NR = MRS.GetRawBoneNum();
+			const TArray<FMeshBoneInfo>& RI = MRS.GetRawRefBoneInfo();
+			FString RawAll;
+			float RawSMax = 0.f;
+			float RawTMax = 0.f;
+			for (int32 RBI = 0; RBI < NR && RBI < RI.Num(); ++RBI)
+			{
+				const FMatrix LM = Mesh->GetRefPoseMatrix(RBI);
+				const float S0 = FVector(LM.M[0][0], LM.M[0][1], LM.M[0][2]).Size();
+				const float S1 = FVector(LM.M[1][0], LM.M[1][1], LM.M[1][2]).Size();
+				const float S2 = FVector(LM.M[2][0], LM.M[2][1], LM.M[2][2]).Size();
+				const float T = FVector(LM.M[3][0], LM.M[3][1], LM.M[3][2]).Size();
+				RawSMax = FMath::Max(RawSMax, FMath::Max(S0, FMath::Max(S1, S2)));
+				RawTMax = FMath::Max(RawTMax, T);
+				RawAll += FString::Printf(TEXT("%s:s%.1f,%.1f,%.1f/t%.0f "),
+					*RI[RBI].Name.ToString(), S0, S1, S2, T);
+			}
+			AddInfo(FString::Printf(TEXT("rawall n=%d smax=%.2f tmax=%.1f"), NR, RawSMax, RawTMax));
+			AddInfo(TEXT("rawall: ") + RawAll);
+		}
 		for (const TCHAR* BN : { TEXT("root"), TEXT("pelvis"), TEXT("spine_02"), TEXT("clavicle_L") })
 		{
 			const int32 BI = Mesh->GetRefSkeleton().FindBoneIndex(BN);
