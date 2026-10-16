@@ -28,6 +28,29 @@ the unblocker for the CS_03 re-shoot (the chrome masses are this defect).
 - `_staging/blender/out/GN_Cloak_Sim.fbx`, `Art/WIP/out/GN_Cloth_Source.fbx`
   (cloth side, if re-transfer is needed).
 
+## Predictive model + recovery (w34, this turn)
+
+- Import rule (all observations fit): `U_trans = B_file × D_declared`,
+  `U_scale = S_file` (kept). Original (B=0.95, D=1.0): U_trans 0.95, U_scale 100
+  (renders correct via root, cloth broken). cm25-good (B=95, D=1.0): U_trans 95,
+  U_scale 1.0 (verified: 25 bones, MAX 1.0, zero errors, w33r27).
+- Blender 5.2 exporter behavior (measured, do not assume otherwise): mesh verts
+  pass through; bone translations get ×100 in cm scenes; node Lcl Scaling 100s
+  written; tips added unless direct `save()` with `add_leaf_bones=False`. My
+  Transl byte-scans of 5.2 array-encoded records are VOID (misparsed headers) —
+  trust UE reads only.
+- Recovery incident: a repair re-export clobbered the good cm25 on disk; the
+  git-committed copy restored byte-different content and re-verified good
+  (w33r27). Rule: never re-export over a verified file — always write a new
+  filename (cm26/cm27/cm28 pattern), verify, then promote.
+- Remaining defect on good-cm25: stale Pose/cluster bind records (UE warns
+  cluster-vs-pose mismatch + invalid bindings → zero-time fallback → garbage
+  skeletal bounds; mesh data verified good by static import). Next lane options:
+  (1) find the `bConsiderClusterBeforePoseForMeshBindPose` surface
+  (`CacheFbxTranslatorSettings`, NOT on FbxImportUI — engine source located at
+  `Interchange/.../UfbxScene.cpp:745` + `InterchangeFbxTranslator.cpp:310`);
+  (2) byte-consistent Pose fixup; (3) Pose-strip forcing node-built bind.
+
 ## READY FILE (w33r25): `_staging/blender/out/GN_Grandpa_v43_cm25.fbx`
 
 - Temp import: **25 bones** (tip-free), **all scales 1.0 (MAX 1.0, GN_Endo
