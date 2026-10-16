@@ -28,6 +28,22 @@ the unblocker for the CS_03 re-shoot (the chrome masses are this defect).
 - `_staging/blender/out/GN_Cloak_Sim.fbx`, `Art/WIP/out/GN_Cloth_Source.fbx`
   (cloth side, if re-transfer is needed).
 
+## READY FILE (w33r25): `_staging/blender/out/GN_Grandpa_v43_cm25.fbx`
+
+- Temp import: **25 bones** (tip-free), **all scales 1.0 (MAX 1.0, GN_Endo
+  included)**, cm-sane translations (pelvis -95, head -156.6, foot -42).
+- Produced by: repair v4 (cm bake + direct `save()` with `add_leaf_bones=False`
+  — the operator hides the flag, `export_fbx_bin.save()` honors it) +
+  `w33_fbxfix.py` (26 translation triples ÷100, parametrized by path) +
+  `w33_fbxscalex.py` (2 scale triples →1.0, parametrized) + unit doubles 1.0.
+- Two exporter behaviors future lanes must know: `FBX_SCALE_ALL` scales bones
+  ×100 while passing verts through; `use_armature_deform_only` does NOT drop
+  generated tips (only `add_leaf_bones=False` via direct `save()` does).
+- Execution lane (live .uasset writes, NOT done): verify mesh extents ~190 cm +
+  weights on the temp import → replace live `GN_Grandpa_v43` (+ decide `GN_Grandpa`
+  original: same disease, same recipe) → re-derive cloth (D4) → Test 9 green →
+  PIE night zero write-backs → eyes-gate render. `Art/` + `BP_Threat` untouched.
+
 ## REPAIRED FILE PROVEN (w33r19, this turn) — execution lane starts here
 
 `_staging/blender/out/GN_Grandpa_v43_cm.fbx` imports with **all 30 bones scale
