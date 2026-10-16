@@ -1,0 +1,48 @@
+treeline hits: 23
+AAA_Treeline_01 | loc=(-2083,-2500,0) scl=(6.92,6.92,6.92)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkFir.SM_ParkFir"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, "projectionSol
+AAA_Treeline_02 | loc=(-1250,-2500,0) scl=(2.64,2.64,2.64)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkTree_Decid.SM_ParkTree_Decid"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, 
+AAA_Treeline_03 | loc=(-417,-2500,0) scl=(2.76,2.76,2.76)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkTree_Broad.SM_ParkTree_Broad"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, 
+AAA_Treeline_04 | loc=(417,-2500,0) scl=(6.92,6.92,6.92)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkFir.SM_ParkFir"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, "projectionSol
+AAA_Treeline_05 | loc=(-1900,-3000,0) scl=(2.64,2.64,2.64)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkTree_Decid.SM_ParkTree_Decid"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, 
+AAA_Treeline_06 | loc=(2083,-2500,0) scl=(2.76,2.76,2.76)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkTree_Broad.SM_ParkTree_Broad"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, 
+AAA_Treeline_07 | loc=(-2083,2500,0) scl=(6.92,6.92,6.92)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkFir.SM_ParkFir"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, "projectionSol
+AAA_Treeline_08 | loc=(-1250,2500,0) scl=(2.64,2.64,2.64)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkTree_Decid.SM_ParkTree_Decid"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, 
+AAA_Treeline_09 | loc=(-417,2500,0) scl=(2.76,2.76,2.76)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkTree_Broad.SM_ParkTree_Broad"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, 
+AAA_Treeline_10 | loc=(417,2500,0) scl=(6.92,6.92,6.92)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkFir.SM_ParkFir"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, "projectionSol
+AAA_Treeline_11 | loc=(1250,2500,0) scl=(2.64,2.64,2.64)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkTree_Decid.SM_ParkTree_Decid"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, 
+AAA_Treeline_12 | loc=(2083,2500,0) scl=(2.76,2.76,2.76)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkTree_Broad.SM_ParkTree_Broad"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, 
+AAA_Treeline_13 | loc=(-2500,-2083,0) scl=(6.92,6.92,6.92)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkFir.SM_ParkFir"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, "projectionSol
+AAA_Treeline_14 | loc=(-2500,-1250,0) scl=(2.64,2.64,2.64)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkTree_Decid.SM_ParkTree_Decid"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, 
+AAA_Treeline_15 | loc=(-2500,-417,0) scl=(2.76,2.76,2.76)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkTree_Broad.SM_ParkTree_Broad"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, 
+AAA_Treeline_16 | loc=(-2500,417,0) scl=(6.92,6.92,6.92)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkFir.SM_ParkFir"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, "projectionSol
+AAA_Treeline_17 | loc=(-2500,2083,0) scl=(2.64,2.64,2.64)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkTree_Decid.SM_ParkTree_Decid"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, 
+AAA_Treeline_18 | loc=(2500,-2083,0) scl=(2.76,2.76,2.76)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkTree_Broad.SM_ParkTree_Broad"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, 
+AAA_Treeline_19 | loc=(2500,-1250,0) scl=(6.92,6.92,6.92)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkFir.SM_ParkFir"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, "projectionSol
+AAA_Treeline_20 | loc=(2500,-417,0) scl=(2.64,2.64,2.64)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkTree_Decid.SM_ParkTree_Decid"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, 
+AAA_Treeline_21 | loc=(2500,417,0) scl=(2.76,2.76,2.76)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkTree_Broad.SM_ParkTree_Broad"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, 
+AAA_Treeline_22 | loc=(2500,1250,0) scl=(6.92,6.92,6.92)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkFir.SM_ParkFir"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, "projectionSol
+AAA_Treeline_23 | loc=(2500,2083,0) scl=(2.64,2.64,2.64)
+   comp: {"StaticMesh": {"StaticMesh": {"refPath": "/Game/Art/Park/SM_ParkTree_Decid.SM_ParkTree_Decid"}}, "CollisionEnabled": {"error": "RuntimeError"}, "CollisionProfileName": {"error": "RuntimeError"}, "BodyInstance": {"BodyInstance": {"positionSolverIterationCount": 8, "velocitySolverIterationCount": 2, 
+wrote w32_treeline.json

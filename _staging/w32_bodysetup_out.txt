@@ -1,0 +1,6 @@
+### AggGeom OK len= 3798
+### CollisionTraceFlag OK len= 40
+### DoubleSidedGeometry FAIL RuntimeError
+### DefaultInstance OK len= 1866
+### CollisionReponse OK len= 45
+wrote w32_bodysetup.json

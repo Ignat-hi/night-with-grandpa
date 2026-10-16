@@ -1,0 +1,15 @@
+MAP ASSERT A (get_current_level) PASS: /Game/GrandpaNight/Maps/L_ParkNight
+  log lines already in copy: 0
+
+  StartPIE (PlayMode_InViewPort) ...
+  PIE started; waiting for the spawn lines
+
+--- the engine's own playerstart lines (verbatim, with log line numbers) ---
+  7737: [2026.10.16-18.38.57:468][752]LogGNLog: [GNLog] playerstart candidate label=PS_Ignat name=PlayerStart_0 loc=(2100.0,-2100.0,200.0) dist_to_centroid=2975.1cm pawn_fits=1 authored_meshes=289 centroid=(-44.4,-37.7)
+  7738: [2026.10.16-18.38.57:468][752]LogGNLog: [GNLog] playerstart candidate label=PlayerStart_PIEGate name=PlayerStart_1 loc=(-2500.0,4400.0,124.0) dist_to_centroid=5071.8cm pawn_fits=1 authored_meshes=289 centroid=(-44.4,-37.7)
+  7739: [2026.10.16-18.38.57:468][752]LogGNLog: [GNLog] playerstart SELECTED label=PS_Ignat name=PlayerStart_0 loc=(2100.0,-2100.0,200.0) dist_to_centroid=2975.1cm candidates=2 authored_meshes=289 engine_would_have_picked=PlayerStart_1
+
+  IsPIERunning: True
+  stopping PIE
+
+WROTE _staging/w32_ps0_night.json
