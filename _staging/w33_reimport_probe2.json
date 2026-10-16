@@ -1,0 +1,20 @@
+{
+ "survey": {
+  "mesh_boneish": [
+   "get_bone_children",
+   "get_bone_parent",
+   "skeleton"
+  ],
+  "skel_boneish": [
+   "copy_bones_from_skeleton",
+   "get_reference_pose"
+  ]
+ },
+ "reads": {
+  "mesh.get_ref_skeleton": "RAISED AttributeError",
+  "mesh.get_skeleton": "RAISED AttributeError",
+  "mesh.get_ref_pose_matrix": "RAISED AttributeError",
+  "mesh.ref_skeleton": "RAISED AttributeError",
+  "mesh.skeleton": "<Object '/Game/TempW33/Probe_Grandpa_v43_Skeleton.Probe_Grandpa_v43_Skeleton' (0x000000010EAFC600) Class 'Skeleton'>"
+ }
+}

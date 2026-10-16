@@ -28,6 +28,33 @@ the unblocker for the CS_03 re-shoot (the chrome masses are this defect).
 - `_staging/blender/out/GN_Cloak_Sim.fbx`, `Art/WIP/out/GN_Cloth_Source.fbx`
   (cloth side, if re-transfer is needed).
 
+## Dry-run verdict (8 headless probe runs, w33r–w33r8, all save=False)
+
+- Scripted import works: `AssetImportTask` + `FbxImportUI` imports v43 to a temp
+  package in ~2 s (Interchange path: `LogInterchangeEngine` — FbxImportUI options
+  may or may not apply under it, UNVERIFIED). Temp assets load via
+  `EditorAssetLibrary.list_assets` + `load_asset(listed_path)`; constructed
+  `/Game/TempW33.Probe...` paths do NOT resolve (missing asset-name segment).
+  Bone reads: `mesh.skeleton` property works; `Skeleton.get_reference_pose()`
+  returns `AnimPose` with `get_bone_names()` + `get_ref_bone_pose()`.
+  (`get_composed_ref_pose_matrix`, `get_ref_skeleton`, `get_skeleton` are NOT
+  exposed on the python SkeletalMesh. `save_actor` cannot persist level actors.)
+- **A fresh DEFAULT-settings import reproduces the disease EXACTLY**: `GN_Endo`
+  s=(100,100,100), 24 others scale-1, all translations ~0 (tmax 0.4). The 100 is
+  FBX-side (Blender metre scene: bone translations are metre-numbers 0.1–0.4 =
+  10–40 cm segments; root carries the ×100), NOT an importer-checkbox incident.
+  No checkbox flips this — the file must be repaired Blender-side OR the
+  centimeter conversion done as a post-import data fix with anims retargeted.
+- **Live grenade**: the live meshes are cm-sane (spine_02 z=118), but the current
+  importer default is `convert_scene_unit=False` — a naive reimport yields a
+  1.9 cm figure AND keeps GN_Endo=100. Reimporting to "fix" without the
+  Blender-side repair makes everything worse, not better.
+- **Blender 5.2 IS installed**: `C:\Program Files\Blender Foundation\Blender
+  5.2\blender.exe` (headless-capable). The lane is fully executable here; no
+  external tool hunt needed. Whether a v43 `.blend` source exists in-repo is
+  UNVERIFIED (`Art/WIP/GN_Endo_v*.blend` are endo WIPs, not proven v43 sources)
+  — the lane may work from the FBX round-trip (import → apply scale → export).
+
 ## File-side facts (binary scrape this turn, `_staging/build/w33_fbxunits.py`)
 
 - BOTH FBX files are Blender exports (`Blender` ×6 in bytes, `Kaydara FBX Binary`),
