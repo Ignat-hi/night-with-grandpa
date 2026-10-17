@@ -1,0 +1,32 @@
+[
+  {
+    "pose": "T1_front",
+    "file": "E:\\GNight\\Research\\evidence\\cloth_w40\\settled_T1_front.png",
+    "bytes": 2031078
+  },
+  {
+    "pose": "T2_3q",
+    "file": "E:\\GNight\\Research\\evidence\\cloth_w40\\settled_T2_3q.png",
+    "bytes": 1675638
+  },
+  {
+    "pose": "T3_side",
+    "file": "E:\\GNight\\Research\\evidence\\cloth_w40\\settled_T3_side.png",
+    "bytes": 1383063
+  },
+  {
+    "pose": "T4_back",
+    "file": "E:\\GNight\\Research\\evidence\\cloth_w40\\settled_T4_back.png",
+    "bytes": 1937697
+  },
+  {
+    "pose": "T5_back3q",
+    "file": "E:\\GNight\\Research\\evidence\\cloth_w40\\settled_T5_back3q.png",
+    "bytes": 1926304
+  },
+  {
+    "pose": "T6_torso",
+    "file": "E:\\GNight\\Research\\evidence\\cloth_w40\\settled_T6_torso.png",
+    "bytes": 2402657
+  }
+]
