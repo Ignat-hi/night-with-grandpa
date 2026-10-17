@@ -47,6 +47,28 @@ the unblocker for the CS_03 re-shoot (the chrome masses are this defect).
   prove the flag reaches the parser (e.g. a file where exactly one side is
   valid). Node data stays as-is — it is UE-verified good.
 
+## Proper-parse verdicts (w34): file anatomy settled, corruption vector found
+
+- PROPER parse (fbx2json + name-matched P-records — the ONLY trustworthy reader;
+  all byte-hunting of Transl values is VOID on array-encoded records):
+  - ORIGINAL Art file nodes: metre translations (pelvis 0.95), ALL scales 1.0.
+    UE ADDS root-100 itself (unit compensation) — it is in NO file. Every
+    "Lcl Scaling 100" byte-scan hit was a misparsed array header.
+  - cm28 nodes: translations ×100 (pelvis 9500 — exporter did this, Blender data
+    was 0.95); cm28 Pose: cm-clean (pelvis (0,0,95)) with UNIFORM-100 diagonals.
+  - cm25 nodes: cm-sane (pelvis 95 — the Transl patches LANDED correctly despite
+    the broken parser); cm25 Pose: garbage (950000-scale) — almost certainly MY
+    byte-patches landing in Pose-adjacent bytes via misaligned offsets.
+- CONSEQUENCE: cm25's bind warnings are self-inflicted corruption, not exporter
+  behavior. Pristine Blender exports (cm28) draw ZERO warnings.
+- NEXT (repair8, specified not executed): Blender cm-bake for BOTH bones and
+  verts, direct-save no-tips, NO Transl byte-patches (verify via proper parse
+  instead of patching); name-anchored unit/scale patches only (proven safe);
+  UE import must show 25 bones, scales 1.0, translations ~95, NO warnings, sane
+  bounds. Only then live replacement.
+- Standing rules earned this turn: never byte-patch array-encoded records by
+  pattern-hunting; fbx2json first, verify by re-parse, UE import decides.
+
 ## cm28: nodes ×100, Pose cm-clean (proper JSON parse, w34)
 
 - `w34_nodeaudit.py` (proper `Properties70` parse, not byte-hunting) on cm28:
