@@ -1,0 +1,890 @@
+{
+ "map_expected": "/Game/GrandpaNight/Maps/L_ParkNight",
+ "stations": {
+  "plaza_ne": {
+   "requested": {
+    "location": {
+     "x": 1838.4771374238571,
+     "y": 1838.4771374238571,
+     "z": 559.96
+    },
+    "rotation": {
+     "pitch": -9.926245506651707,
+     "yaw": -135.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 40.5082,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1913366
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 41.3067,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1929862
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 41.238,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1926367
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\lamp_w41\\plaza_ne.png",
+   "png_bytes": 1926367,
+   "ramp": [
+    40.5082,
+    41.3067,
+    41.238
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "plaza_nw": {
+   "requested": {
+    "location": {
+     "x": -1838.4771374238571,
+     "y": 1838.4771374238571,
+     "z": 559.96
+    },
+    "rotation": {
+     "pitch": -9.926245506651707,
+     "yaw": -45.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 40.9304,
+     "min_lum": 0.0,
+     "max_lum": 253.412,
+     "bytes": 2114332
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 41.0195,
+     "min_lum": 0.0,
+     "max_lum": 253.339,
+     "bytes": 2116192
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 41.0301,
+     "min_lum": 0.0,
+     "max_lum": 253.267,
+     "bytes": 2112497
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\lamp_w41\\plaza_nw.png",
+   "png_bytes": 2112497,
+   "ramp": [
+    40.9304,
+    41.0195,
+    41.0301
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "plaza_sw": {
+   "requested": {
+    "location": {
+     "x": -1838.4771374238571,
+     "y": -1838.4771374238571,
+     "z": 559.96
+    },
+    "rotation": {
+     "pitch": -9.926245506651707,
+     "yaw": 45.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 38.5162,
+     "min_lum": 0.0,
+     "max_lum": 254.206,
+     "bytes": 1914586
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 38.5538,
+     "min_lum": 0.0,
+     "max_lum": 254.495,
+     "bytes": 1915913
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 38.605,
+     "min_lum": 0.0,
+     "max_lum": 254.495,
+     "bytes": 1916772
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\lamp_w41\\plaza_sw.png",
+   "png_bytes": 1916772,
+   "ramp": [
+    38.5162,
+    38.5538,
+    38.605
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "plaza_se": {
+   "requested": {
+    "location": {
+     "x": 1838.4771374238571,
+     "y": -1838.4771374238571,
+     "z": 559.96
+    },
+    "rotation": {
+     "pitch": -9.926245506651707,
+     "yaw": 135.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 33.971,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1842023
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 33.9629,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1844459
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 33.9703,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1841208
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\lamp_w41\\plaza_se.png",
+   "png_bytes": 1841208,
+   "ramp": [
+    33.971,
+    33.9629,
+    33.9703
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "sconce_05": {
+   "requested": {
+    "location": {
+     "x": 200.0,
+     "y": 60.0,
+     "z": 620.0
+    },
+    "rotation": {
+     "pitch": -12.804897792080247,
+     "yaw": 135.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 29.5886,
+     "min_lum": 0.0,
+     "max_lum": 253.123,
+     "bytes": 1607009
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 29.6309,
+     "min_lum": 0.0,
+     "max_lum": 253.267,
+     "bytes": 1610963
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 29.6059,
+     "min_lum": 0.0,
+     "max_lum": 253.123,
+     "bytes": 1606817
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\lamp_w41\\sconce_05.png",
+   "png_bytes": 1606817,
+   "ramp": [
+    29.5886,
+    29.6309,
+    29.6059
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "sconce_06": {
+   "requested": {
+    "location": {
+     "x": 0.0,
+     "y": 60.0,
+     "z": 620.0
+    },
+    "rotation": {
+     "pitch": -17.81888891452278,
+     "yaw": 90.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 39.0511,
+     "min_lum": 0.0,
+     "max_lum": 253.412,
+     "bytes": 1815649
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 38.9193,
+     "min_lum": 0.0,
+     "max_lum": 253.484,
+     "bytes": 1815771
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 38.8794,
+     "min_lum": 0.0,
+     "max_lum": 253.484,
+     "bytes": 1815014
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\lamp_w41\\sconce_06.png",
+   "png_bytes": 1815014,
+   "ramp": [
+    39.0511,
+    38.9193,
+    38.8794
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "sconce_07": {
+   "requested": {
+    "location": {
+     "x": -200.0,
+     "y": 60.0,
+     "z": 620.0
+    },
+    "rotation": {
+     "pitch": -12.804897792080247,
+     "yaw": 45.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 32.8772,
+     "min_lum": 0.0,
+     "max_lum": 252.978,
+     "bytes": 1564904
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 32.8738,
+     "min_lum": 0.0,
+     "max_lum": 253.051,
+     "bytes": 1564650
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 32.8881,
+     "min_lum": 0.0,
+     "max_lum": 252.906,
+     "bytes": 1564178
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\lamp_w41\\sconce_07.png",
+   "png_bytes": 1564178,
+   "ramp": [
+    32.8772,
+    32.8738,
+    32.8881
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "sconce_08": {
+   "requested": {
+    "location": {
+     "x": 200.0,
+     "y": 290.0,
+     "z": 620.0
+    },
+    "rotation": {
+     "pitch": -12.804897792080247,
+     "yaw": -135.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 19.6782,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1163644
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 19.6942,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1163982
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 19.679,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1162228
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\lamp_w41\\sconce_08.png",
+   "png_bytes": 1162228,
+   "ramp": [
+    19.6782,
+    19.6942,
+    19.679
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "sconce_09": {
+   "requested": {
+    "location": {
+     "x": -200.0,
+     "y": 290.0,
+     "z": 620.0
+    },
+    "rotation": {
+     "pitch": -12.804897792080247,
+     "yaw": -45.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 20.2566,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1101178
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 20.2529,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1099726
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 20.2461,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1099875
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\lamp_w41\\sconce_09.png",
+   "png_bytes": 1099875,
+   "ramp": [
+    20.2566,
+    20.2529,
+    20.2461
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "sconce_10": {
+   "requested": {
+    "location": {
+     "x": -360.0,
+     "y": -1000.0,
+     "z": 620.0
+    },
+    "rotation": {
+     "pitch": -12.804897792080247,
+     "yaw": 135.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 27.6925,
+     "min_lum": 0.0,
+     "max_lum": 252.978,
+     "bytes": 1637078
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 27.7905,
+     "min_lum": 0.0,
+     "max_lum": 253.051,
+     "bytes": 1638821
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 27.6717,
+     "min_lum": 0.0,
+     "max_lum": 252.834,
+     "bytes": 1637104
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\lamp_w41\\sconce_10.png",
+   "png_bytes": 1637104,
+   "ramp": [
+    27.6925,
+    27.7905,
+    27.6717
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "sconce_11": {
+   "requested": {
+    "location": {
+     "x": 360.0,
+     "y": -1000.0,
+     "z": 620.0
+    },
+    "rotation": {
+     "pitch": -12.804897792080247,
+     "yaw": 45.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 34.8165,
+     "min_lum": 0.0,
+     "max_lum": 251.043,
+     "bytes": 1754641
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 34.875,
+     "min_lum": 0.0,
+     "max_lum": 252.184,
+     "bytes": 1752907
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 34.7921,
+     "min_lum": 0.0,
+     "max_lum": 252.112,
+     "bytes": 1754909
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\lamp_w41\\sconce_11.png",
+   "png_bytes": 1754909,
+   "ramp": [
+    34.8165,
+    34.875,
+    34.7921
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "ps1_authored": {
+   "requested": {
+    "location": {
+     "x": -2500.0,
+     "y": 4400.0,
+     "z": 284.0
+    },
+    "rotation": {
+     "pitch": 0.0,
+     "yaw": 180.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 27.7166,
+     "min_lum": 0.0,
+     "max_lum": 205.16,
+     "bytes": 1177441
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 27.6593,
+     "min_lum": 0.0,
+     "max_lum": 205.16,
+     "bytes": 1177751
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 27.6546,
+     "min_lum": 0.0,
+     "max_lum": 205.16,
+     "bytes": 1178361
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\lamp_w41\\ps1_authored.png",
+   "png_bytes": 1178361,
+   "ramp": [
+    27.7166,
+    27.6593,
+    27.6546
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "ps1_plaza": {
+   "requested": {
+    "location": {
+     "x": -2500.0,
+     "y": 4400.0,
+     "z": 284.0
+    },
+    "rotation": {
+     "pitch": -0.95094904970501,
+     "yaw": -60.39554925399509,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 32.5849,
+     "min_lum": 0.0,
+     "max_lum": 236.589,
+     "bytes": 1575407
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 32.5767,
+     "min_lum": 0.0,
+     "max_lum": 236.589,
+     "bytes": 1573364
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 32.4983,
+     "min_lum": 0.0,
+     "max_lum": 236.589,
+     "bytes": 1571316
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\lamp_w41\\ps1_plaza.png",
+   "png_bytes": 1571316,
+   "ramp": [
+    32.5849,
+    32.5767,
+    32.4983
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "plaza_overhead": {
+   "requested": {
+    "location": {
+     "x": 0.0,
+     "y": 0.0,
+     "z": 3000.0
+    },
+    "rotation": {
+     "pitch": -90.0,
+     "yaw": 0.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 59.2163,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 2312417
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 59.2124,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 2311343
+    },
+    {
+     "width": 1526,
+     "height": 862,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 59.1908,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 2318345
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\lamp_w41\\plaza_overhead.png",
+   "png_bytes": 2318345,
+   "ramp": [
+    59.2163,
+    59.2124,
+    59.1908
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  }
+ },
+ "errors": [],
+ "decoder_selftest": {
+  "passed": true,
+  "known_rgb": [
+   100,
+   150,
+   200
+  ],
+  "expected_lum": 142.98,
+  "decoded_mean_lum": 142.98,
+  "size": [
+   7,
+   5
+  ]
+ },
+ "shot_dir": "E:\\GNight\\Research\\evidence\\lamp_w41",
+ "assert_current_level": "/Game/GrandpaNight/Maps/L_ParkNight"
+}
