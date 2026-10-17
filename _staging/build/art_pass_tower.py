@@ -435,11 +435,11 @@ PLACEMENTS = [
          loc=(0, 150, 1980), rot=(0, 0, 25), scale=(1, 1, 1)),
     # spec beat 6, Z3 VALVE GALLERY: handwheels on the ring, both walls
     dict(label="Tower_Valve_Z3_a", mesh="/Game/Art/Tower/SM_Tower_ValveWheel",
-         loc=(-185, -150, 1200), rot=(90, 0, 0), scale=(1, 1, 1)),
+         loc=(-185, -150, 1200), rot=(0, 90, 0), scale=(1, 1, 1)),
     dict(label="Tower_Valve_Z3_b", mesh="/Game/Art/Tower/SM_Tower_ValveWheel",
-         loc=(-185, 150, 1200), rot=(-90, 0, 0), scale=(1, 1, 1)),
+         loc=(-185, 150, 1200), rot=(0, -90, 0), scale=(1, 1, 1)),
     dict(label="Tower_Valve_Z3_c", mesh="/Game/Art/Tower/SM_Tower_ValveWheel",
-         loc=(185, -150, 1200), rot=(90, 0, 180), scale=(1, 1, 1)),
+         loc=(185, -150, 1200), rot=(0, 90, 180), scale=(1, 1, 1)),
     # [D9] services brackets: two per deck per long wall, at the ceiling of the
     # services zone (deck bottom - SERV_H).  These are what the PH pipes hang on.
     dict(label="Tower_SvcBr_Z0_L1", mesh="/Game/Art/Tower/SM_Tower_ServicesBracket",
@@ -478,9 +478,9 @@ PH_KIT = [
     dict(label="Tower_Sconce_Z0_b", mesh="/Game/Art/PH_Industrial/SM_industrial_caged_sconce",
          loc=(540, 0, 200), rot=(0, 0, 180), scale=(1, 1, 1)),
     dict(label="Tower_Sconce_Z2", mesh="/Game/Art/PH_Industrial/SM_industrial_caged_sconce",
-         loc=(0, -440, 780), rot=(-90, 0, 0), scale=(1, 1, 1)),
+         loc=(0, -440, 780), rot=(0, -90, 0), scale=(1, 1, 1)),
     dict(label="Tower_Sconce_Z3", mesh="/Game/Art/PH_Props/SM_industrial_wall_lamp",
-         loc=(0, 440, 1180), rot=(90, 0, 0), scale=(1, 1, 1)),
+         loc=(0, 440, 1180), rot=(0, 90, 0), scale=(1, 1, 1)),
     # Z1 landing, spec beat 4
     dict(label="Tower_Ladder_Z1", mesh="/Game/Art/PH_Industrial/SM_wooden_ladder",
          loc=(250, 0, 400), rot=(0, 0, -90), scale=(1, 1, 1)),

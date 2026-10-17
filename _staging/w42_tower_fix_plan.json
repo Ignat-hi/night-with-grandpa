@@ -1,0 +1,249 @@
+[
+ {
+  "label": "Tower_Gauge_Z3_a",
+  "mesh": "SM_Tower_Gauge",
+  "loc": [
+   250.0,
+   -60.0,
+   1295.0
+  ],
+  "now": [
+   90.0,
+   0.0,
+   0.0
+  ],
+  "new": [
+   0.0,
+   90.0,
+   0.0
+  ]
+ },
+ {
+  "label": "Tower_Gauge_Z3_b",
+  "mesh": "SM_Tower_Gauge",
+  "loc": [
+   -250.0,
+   70.0,
+   1295.0
+  ],
+  "now": [
+   -90.0,
+   0.0,
+   0.0
+  ],
+  "new": [
+   0.0,
+   -90.0,
+   0.0
+  ]
+ },
+ {
+  "label": "Tower_Kit_PipeLamp_Z3",
+  "mesh": "SM_FacAAA_industrial_pipe_lamp",
+  "loc": [
+   0.0,
+   250.0,
+   1350.0
+  ],
+  "now": [
+   -90.0,
+   0.0,
+   0.0
+  ],
+  "new": [
+   0.0,
+   -90.0,
+   0.0
+  ]
+ },
+ {
+  "label": "Tower_Kit_PowerBox",
+  "mesh": "SM_FacAAA_power_box_01",
+  "loc": [
+   -520.0,
+   0.0,
+   90.0
+  ],
+  "now": [
+   90.0,
+   0.0,
+   0.0
+  ],
+  "new": [
+   0.0,
+   90.0,
+   0.0
+  ]
+ },
+ {
+  "label": "Tower_Kit_UtilBox_Z1",
+  "mesh": "SM_FacAAA_utility_box_01",
+  "loc": [
+   -250.0,
+   -80.0,
+   310.0
+  ],
+  "now": [
+   90.0,
+   0.0,
+   0.0
+  ],
+  "new": [
+   0.0,
+   90.0,
+   0.0
+  ]
+ },
+ {
+  "label": "Tower_Kit_UtilBox_Z3",
+  "mesh": "SM_FacAAA_utility_box_01",
+  "loc": [
+   250.0,
+   80.0,
+   1110.0
+  ],
+  "now": [
+   -90.0,
+   0.0,
+   0.0
+  ],
+  "new": [
+   0.0,
+   -90.0,
+   0.0
+  ]
+ },
+ {
+  "label": "Tower_Sconce_Z2",
+  "mesh": "SM_industrial_caged_sconce",
+  "loc": [
+   0.0,
+   -440.0,
+   780.0
+  ],
+  "now": [
+   -90.0,
+   0.0,
+   0.0
+  ],
+  "new": [
+   0.0,
+   -90.0,
+   0.0
+  ]
+ },
+ {
+  "label": "Tower_Sconce_Z3",
+  "mesh": "SM_industrial_wall_lamp",
+  "loc": [
+   0.0,
+   440.0,
+   1180.0
+  ],
+  "now": [
+   90.0,
+   0.0,
+   0.0
+  ],
+  "new": [
+   0.0,
+   90.0,
+   0.0
+  ]
+ },
+ {
+  "label": "Tower_Sign_Z3",
+  "mesh": "SM_Tower_SignPlate",
+  "loc": [
+   0.0,
+   -250.0,
+   1310.0
+  ],
+  "now": [
+   -90.0,
+   0.0,
+   0.0
+  ],
+  "new": [
+   0.0,
+   -90.0,
+   0.0
+  ]
+ },
+ {
+  "label": "Tower_Valve_Z3_a",
+  "mesh": "SM_Tower_ValveWheel",
+  "loc": [
+   -185.0,
+   -150.0,
+   1200.0
+  ],
+  "now": [
+   90.0,
+   0.0,
+   0.0
+  ],
+  "new": [
+   0.0,
+   90.0,
+   0.0
+  ]
+ },
+ {
+  "label": "Tower_Valve_Z3_b",
+  "mesh": "SM_Tower_ValveWheel",
+  "loc": [
+   -185.0,
+   150.0,
+   1200.0
+  ],
+  "now": [
+   -90.0,
+   0.0,
+   0.0
+  ],
+  "new": [
+   0.0,
+   -90.0,
+   0.0
+  ]
+ },
+ {
+  "label": "Tower_Valve_Z3_c",
+  "mesh": "SM_Tower_ValveWheel",
+  "loc": [
+   185.0,
+   -150.0,
+   1200.0
+  ],
+  "now": [
+   90.0,
+   0.0,
+   180.0
+  ],
+  "new": [
+   0.0,
+   90.0,
+   180.0
+  ]
+ },
+ {
+  "label": "Tower_Vent_Z2",
+  "mesh": "SM_Tower_VentLouvre",
+  "loc": [
+   -250.0,
+   0.0,
+   920.0
+  ],
+  "now": [
+   90.0,
+   0.0,
+   0.0
+  ],
+  "new": [
+   0.0,
+   90.0,
+   0.0
+  ]
+ }
+]

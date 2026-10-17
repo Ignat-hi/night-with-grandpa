@@ -786,7 +786,11 @@ def plan_placement():
             # FBX origin is at the asset's own pivot; drop it so the post meets the ground
             "x": round(float(l.x), 1), "y": round(float(l.y), 1), "z": 0.0,
             "yaw": a.get_actor_rotation().yaw,
-            "scale": LAMP_SCALE,
+            # NO explicit "scale" here.  It used to be LAMP_SCALE = 100.0 -- the
+            # metres->cm factor, wrongly applied to a CENTIMETRE mesh.  The lamp
+            # scale now comes from the record the IMPORT loop derives from
+            # TARGET_H_CM["PH_street_lamp_01"] = 700 (note at :1412-1417), which
+            # is this file's one source of truth for asset scale.
         })
     notes.append("lamp housings placed: %d" % lamps)
 
@@ -844,7 +848,13 @@ PLAZA_KEEPOUT_CM = 900.0       # 9 m clear around the carousel AND the gazebo, w
 TREE_CLEARANCE_CM = 300.0
 SHRUB_COUNT = 34
 MAX_PLAN_ENTRIES = 400         # a hard ceiling; reported, never silently exceeded
-LAMP_SCALE = 100.0
+# LAMP_SCALE = 100.0 was here, and the lamp plan entry was its ONLY consumer.
+# REMOVED 2026-10-17.  It multiplied a CENTIMETRE mesh (PH_street_lamp_01) by 100.
+# The shipped map's lamps are `SM_Park_Lamp` at scale 1.808318 and
+# `SM_industrial_wall_lamp` at scale 1; the old x100 lamp actors are not in the
+# map.  The lamp now takes its scale from the record derived in the IMPORT loop
+# (TARGET_H_CM["PH_street_lamp_01"] = 700), the same source every other import
+# uses -- one source of truth.
 # DEAD_TRUNK_SCALE was 100.0 here and was ALSO put on the trunk plan entry.  That
 # entry's "scale" key made EXPLICIT_SCALE["PH_dead_tree_trunk"] = 1.2 dead code: apply()
 # does entry.get("scale", rec["scale"]), 100.0 is truthy, so the fallback never ran and
@@ -1549,7 +1559,24 @@ def apply():
             # it for a 27-actor zeroing; both claims were refuted 2026-10-07 — the
             # parameter is xform-complete with scale default (1,1,1), and the zeroing
             # cause is unknown. Explicit-everything stays as hygiene, not as a fix.)
-            s = float(entry["scale"] if entry.get("scale") is not None else rec.get("scale", 100.0))
+            # SCALE, one source of truth (see :848-852).  The old fallback here was
+            # rec.get("scale", 100.0) -- the metres->cm factor as a silent default,
+            # which would shrink a CENTIMETRE mesh to a dot.  A metre mesh and a cm
+            # mesh are both legal, so neither 100.0 nor 1.0 is a safe guess.  Prefer
+            # the plan entry's own scale, else the scale the IMPORT loop derived
+            # from TARGET_H_CM / EXPLICIT_SCALE, and if the asset's scale is unknown,
+            # REFUSE loudly rather than assume.
+            if entry.get("scale") is not None:
+                s = float(entry["scale"])
+            elif rec.get("scale") is not None:
+                s = float(rec["scale"])
+            else:
+                out("  SKIP %-30s no known scale for mesh %s -- refusing the metres "
+                    "default of 100 (it would shrink a cm mesh).  Add the asset to "
+                    "TARGET_H_CM or EXPLICIT_SCALE." % (entry["name"], mesh_name))
+                eas.destroy_actor(a)
+                failed += 1
+                continue
             a.set_actor_scale3d(unreal.Vector(s, s, s))
             a.set_actor_rotation(rot, False)   # 2nd arg teleport_physics is REQUIRED here
             a.set_actor_location(loc, False, True)

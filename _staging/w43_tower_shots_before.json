@@ -1,0 +1,395 @@
+{
+ "tag": "before",
+ "map_expected": "/Game/GrandpaNight/Maps/L_TowerNight",
+ "stations": {
+  "before_vent_z2": {
+   "requested": {
+    "location": {
+     "x": 270.0,
+     "y": 0.0,
+     "z": 920.0
+    },
+    "rotation": {
+     "pitch": 0.0,
+     "yaw": 180.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 52.1521,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1230178
+    },
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 52.1183,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1230426
+    },
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 52.2088,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1226376
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\tower_w43\\before_vent_z2.png",
+   "png_bytes": 1226376,
+   "ramp": [
+    52.1521,
+    52.1183,
+    52.2088
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "before_sconce_z2": {
+   "requested": {
+    "location": {
+     "x": 0.0,
+     "y": 80.0,
+     "z": 780.0
+    },
+    "rotation": {
+     "pitch": 0.0,
+     "yaw": -90.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 50.8408,
+     "min_lum": 0.787,
+     "max_lum": 250.941,
+     "bytes": 1184287
+    },
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 50.6157,
+     "min_lum": 1.86,
+     "max_lum": 250.728,
+     "bytes": 1185003
+    },
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 50.6169,
+     "min_lum": 1.86,
+     "max_lum": 250.728,
+     "bytes": 1186642
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\tower_w43\\before_sconce_z2.png",
+   "png_bytes": 1186642,
+   "ramp": [
+    50.8408,
+    50.6157,
+    50.6169
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "before_valve_z3_a": {
+   "requested": {
+    "location": {
+     "x": 218.9129893341419,
+     "y": 177.497018379034,
+     "z": 1200.0
+    },
+    "rotation": {
+     "pitch": 0.0,
+     "yaw": -140.96448710125313,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 40.0932,
+     "min_lum": 0.0,
+     "max_lum": 254.787,
+     "bytes": 1056585
+    },
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 40.7108,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1064204
+    },
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 40.8594,
+     "min_lum": 0.0,
+     "max_lum": 255.0,
+     "bytes": 1062719
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\tower_w43\\before_valve_z3_a.png",
+   "png_bytes": 1062719,
+   "ramp": [
+    40.0932,
+    40.7108,
+    40.8594
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "before_gauge_z3_a": {
+   "requested": {
+    "location": {
+     "x": -255.6413970298691,
+     "y": 61.35393528716858,
+     "z": 1295.0
+    },
+    "rotation": {
+     "pitch": 0.0,
+     "yaw": -13.495733280795811,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 48.0611,
+     "min_lum": 0.0,
+     "max_lum": 242.669,
+     "bytes": 1195258
+    },
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 47.7596,
+     "min_lum": 0.0,
+     "max_lum": 242.669,
+     "bytes": 1207720
+    },
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 47.7442,
+     "min_lum": 0.0,
+     "max_lum": 242.669,
+     "bytes": 1213567
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\tower_w43\\before_gauge_z3_a.png",
+   "png_bytes": 1213567,
+   "ramp": [
+    48.0611,
+    47.7596,
+    47.7442
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "before_pipe_z3": {
+   "requested": {
+    "location": {
+     "x": 0.0,
+     "y": -370.0,
+     "z": 1350.0
+    },
+    "rotation": {
+     "pitch": 0.0,
+     "yaw": 90.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 58.2074,
+     "min_lum": 0.86,
+     "max_lum": 254.787,
+     "bytes": 1119468
+    },
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 58.5221,
+     "min_lum": 1.072,
+     "max_lum": 254.787,
+     "bytes": 1125039
+    },
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 58.4147,
+     "min_lum": 1.144,
+     "max_lum": 254.787,
+     "bytes": 1121467
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\tower_w43\\before_pipe_z3.png",
+   "png_bytes": 1121467,
+   "ramp": [
+    58.2074,
+    58.5221,
+    58.4147
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  },
+  "before_z3_deck": {
+   "requested": {
+    "location": {
+     "x": 700.0,
+     "y": 700.0,
+     "z": 1450.0
+    },
+    "rotation": {
+     "pitch": -13.07976812298097,
+     "yaw": -135.0,
+     "roll": 0.0
+    },
+    "scale": {
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0
+    }
+   },
+   "cam_delta_cm": 0.0,
+   "frames": [
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 64.4298,
+     "min_lum": 1.072,
+     "max_lum": 245.651,
+     "bytes": 999751
+    },
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 66.7316,
+     "min_lum": 1.072,
+     "max_lum": 246.864,
+     "bytes": 1018493
+    },
+    {
+     "width": 772,
+     "height": 880,
+     "channels": 4,
+     "crc_ok": true,
+     "mean_lum": 66.6229,
+     "min_lum": 1.144,
+     "max_lum": 246.864,
+     "bytes": 1015881
+    }
+   ],
+   "error": null,
+   "png": "E:\\GNight\\Research\\evidence\\tower_w43\\before_z3_deck.png",
+   "png_bytes": 1015881,
+   "ramp": [
+    64.4298,
+    66.7316,
+    66.6229
+   ],
+   "settled": true,
+   "verdict": "FRAME-OK"
+  }
+ },
+ "errors": [],
+ "decoder_selftest": {
+  "passed": true,
+  "known_rgb": [
+   100,
+   150,
+   200
+  ],
+  "expected_lum": 142.98,
+  "decoded_mean_lum": 142.98,
+  "size": [
+   7,
+   5
+  ]
+ },
+ "shot_dir": "E:\\GNight\\Research\\evidence\\tower_w43",
+ "assert_current_level": "/Game/GrandpaNight/Maps/L_TowerNight"
+}

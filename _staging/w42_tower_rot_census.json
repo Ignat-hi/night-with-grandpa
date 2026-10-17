@@ -1,0 +1,1468 @@
+{
+ "map": "L_TowerNight",
+ "rows": [
+  {
+   "label": "Tower_Decks",
+   "mesh": "SM_TowerDecks",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Tank",
+   "mesh": "SM_Tower_Tank",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_RoofDeck",
+   "mesh": "SM_TowerRoofDeck",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_LampRoomGlass",
+   "mesh": "SM_TowerLampRoom_Glass",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Finial",
+   "mesh": "SM_TowerFinial",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Z7_Bridge",
+   "mesh": "SM_TowerBridge",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_ShopWindow",
+   "mesh": "SM_TowerWindow",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_ShopWindow_Glass",
+   "mesh": "SM_TowerWindow_Glass",
+   "loc": [
+    0.0,
+    146.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_WindowGlowCard",
+   "mesh": "SM_WindowGlowPlane",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Ladder_Z0_Z1",
+   "mesh": "SM_TowerLadder",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Ladder_Z1_Z2",
+   "mesh": "SM_TowerLadder",
+   "loc": [
+    0.0,
+    0.0,
+    400.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Ladder_Z2_Z3",
+   "mesh": "SM_TowerLadder",
+   "loc": [
+    0.0,
+    0.0,
+    800.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Ladder_Z3_Z4",
+   "mesh": "SM_TowerLadder",
+   "loc": [
+    0.0,
+    0.0,
+    1200.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Ladder_Z4_Z5",
+   "mesh": "SM_TowerLadder",
+   "loc": [
+    0.0,
+    0.0,
+    1600.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    0.285714
+   ]
+  },
+  {
+   "label": "Tower_Ladder_Z5_Z6",
+   "mesh": "SM_TowerLadder",
+   "loc": [
+    0.0,
+    -300.0,
+    1720.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    0.571429
+   ]
+  },
+  {
+   "label": "Tower_ServiceSlot_Yard",
+   "mesh": "SM_TowerServiceSlot",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_ServiceSlot_S1_Z2Z1",
+   "mesh": "SM_TowerServiceSlot",
+   "loc": [
+    0.0,
+    52.0,
+    695.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_ServiceSlot_S2_Z3Z2",
+   "mesh": "SM_TowerServiceSlot",
+   "loc": [
+    0.0,
+    52.0,
+    1095.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_ServiceSlot_S3_Z4Z3",
+   "mesh": "SM_TowerServiceSlot",
+   "loc": [
+    0.0,
+    52.0,
+    1495.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_PumpHall",
+   "mesh": "SM_TowerPumpHall",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Shaft",
+   "mesh": "SM_TowerShaft",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "SM_Tower_ShaftShell",
+   "mesh": "SM_Tower_ShaftShell_V2",
+   "loc": [
+    0.0,
+    0.0,
+    991.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "SM_Tower_Ground",
+   "mesh": "SM_Tower_Ground",
+   "loc": [
+    0.0,
+    0.0,
+    -33.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Pipe_Z1",
+   "mesh": "SM_modular_industrial_pipes_01",
+   "loc": [
+    -250.0,
+    0.0,
+    252.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Pipe_Z2",
+   "mesh": "SM_modular_industrial_pipes_01",
+   "loc": [
+    250.0,
+    0.0,
+    652.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Pipe_Z3",
+   "mesh": "SM_modular_industrial_pipes_01",
+   "loc": [
+    -250.0,
+    0.0,
+    1052.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Duct_Z2",
+   "mesh": "SM_modular_airduct_rectangular_01",
+   "loc": [
+    0.0,
+    0.0,
+    630.0
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    90.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Propane_Z2",
+   "mesh": "SM_propane_tank",
+   "loc": [
+    185.0,
+    -195.0,
+    800.0
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    15.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Sconce_Z0_a",
+   "mesh": "SM_industrial_caged_sconce",
+   "loc": [
+    -540.0,
+    0.0,
+    200.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Sconce_Z0_b",
+   "mesh": "SM_industrial_caged_sconce",
+   "loc": [
+    540.0,
+    0.0,
+    200.0
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    180.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Sconce_Z2",
+   "mesh": "SM_industrial_caged_sconce",
+   "loc": [
+    0.0,
+    -440.0,
+    780.0
+   ],
+   "rot": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Sconce_Z3",
+   "mesh": "SM_industrial_wall_lamp",
+   "loc": [
+    0.0,
+    440.0,
+    1180.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Ladder_Z1",
+   "mesh": "SM_wooden_ladder",
+   "loc": [
+    250.0,
+    0.0,
+    400.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -90.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Valve_Z3_a",
+   "mesh": "SM_Tower_ValveWheel",
+   "loc": [
+    -185.0,
+    -150.0,
+    1200.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Valve_Z3_b",
+   "mesh": "SM_Tower_ValveWheel",
+   "loc": [
+    -185.0,
+    150.0,
+    1200.0
+   ],
+   "rot": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Valve_Z3_c",
+   "mesh": "SM_Tower_ValveWheel",
+   "loc": [
+    185.0,
+    -150.0,
+    1200.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    180.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Winch_Z6",
+   "mesh": "SM_Tower_Winch",
+   "loc": [
+    0.0,
+    150.0,
+    1980.0
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    25.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Plinth",
+   "mesh": "SM_Tower_Plinth",
+   "loc": [
+    0.0,
+    0.0,
+    1600.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_VentCap",
+   "mesh": "SM_Tower_VentCap",
+   "loc": [
+    0.0,
+    0.0,
+    2160.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_SvcBr_Z0_L1",
+   "mesh": "SM_Tower_ServicesBracket",
+   "loc": [
+    -250.0,
+    -180.0,
+    110.0
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    90.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_SvcBr_Z0_R1",
+   "mesh": "SM_Tower_ServicesBracket",
+   "loc": [
+    250.0,
+    180.0,
+    110.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -90.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_SvcBr_Z400_1",
+   "mesh": "SM_Tower_ServicesBracket",
+   "loc": [
+    -250.0,
+    -180.0,
+    270.0
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    90.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_SvcBr_Z400_2",
+   "mesh": "SM_Tower_ServicesBracket",
+   "loc": [
+    250.0,
+    180.0,
+    270.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -90.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_SvcBr_Z800_1",
+   "mesh": "SM_Tower_ServicesBracket",
+   "loc": [
+    -250.0,
+    -180.0,
+    670.0
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    90.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_SvcBr_Z800_2",
+   "mesh": "SM_Tower_ServicesBracket",
+   "loc": [
+    250.0,
+    180.0,
+    670.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -90.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_SvcBr_Z1200_1",
+   "mesh": "SM_Tower_ServicesBracket",
+   "loc": [
+    -250.0,
+    -180.0,
+    1070.0
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    90.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_SvcBr_Z1200_2",
+   "mesh": "SM_Tower_ServicesBracket",
+   "loc": [
+    250.0,
+    180.0,
+    1070.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -90.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Gauge_Z3_a",
+   "mesh": "SM_Tower_Gauge",
+   "loc": [
+    250.0,
+    -60.0,
+    1295.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Gauge_Z3_b",
+   "mesh": "SM_Tower_Gauge",
+   "loc": [
+    -250.0,
+    70.0,
+    1295.0
+   ],
+   "rot": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Sign_Z3",
+   "mesh": "SM_Tower_SignPlate",
+   "loc": [
+    0.0,
+    -250.0,
+    1310.0
+   ],
+   "rot": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Vent_Z2",
+   "mesh": "SM_Tower_VentLouvre",
+   "loc": [
+    -250.0,
+    0.0,
+    920.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Conduit_Z1",
+   "mesh": "SM_Tower_ConduitRun",
+   "loc": [
+    -250.0,
+    0.0,
+    210.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Conduit_Z2",
+   "mesh": "SM_Tower_ConduitRun",
+   "loc": [
+    250.0,
+    0.0,
+    610.0
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    180.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Tray_Z2",
+   "mesh": "SM_Tower_CableTray",
+   "loc": [
+    -230.0,
+    0.0,
+    670.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Tray_Z3",
+   "mesh": "SM_Tower_CableTray",
+   "loc": [
+    230.0,
+    0.0,
+    1070.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Drum_Z2",
+   "mesh": "SM_Tower_CableDrum",
+   "loc": [
+    -150.0,
+    150.0,
+    800.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Drum_Z3",
+   "mesh": "SM_Tower_CableDrum",
+   "loc": [
+    150.0,
+    150.0,
+    1200.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Antenna",
+   "mesh": "SM_Tower_AntennaMast",
+   "loc": [
+    0.0,
+    0.0,
+    2160.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Insul_a",
+   "mesh": "SM_Tower_Insulator",
+   "loc": [
+    130.0,
+    0.0,
+    2280.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Insul_b",
+   "mesh": "SM_Tower_Insulator",
+   "loc": [
+    -130.0,
+    0.0,
+    2280.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_Compressor",
+   "mesh": "SM_FacAAA_old_military_compressor",
+   "loc": [
+    -320.0,
+    -260.0,
+    0.0
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    24.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_DrillPress",
+   "mesh": "SM_FacAAA_drill_press_01",
+   "loc": [
+    -320.0,
+    300.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -12.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_ToolChest",
+   "mesh": "SM_FacAAA_metal_tool_chest",
+   "loc": [
+    300.0,
+    280.0,
+    0.0
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    8.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_HandTruck",
+   "mesh": "SM_FacAAA_hand_truck",
+   "loc": [
+    120.0,
+    -330.0,
+    0.0
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    70.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_CrateA",
+   "mesh": "SM_FacAAA_old_military_crate",
+   "loc": [
+    -60.0,
+    330.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -5.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_CrateB",
+   "mesh": "SM_FacAAA_wooden_military_crate",
+   "loc": [
+    90.0,
+    340.0,
+    0.0
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    16.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_PowerBox",
+   "mesh": "SM_FacAAA_power_box_01",
+   "loc": [
+    -520.0,
+    0.0,
+    90.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_Cable_Z0",
+   "mesh": "SM_FacAAA_modular_electric_cables",
+   "loc": [
+    -250.0,
+    0.0,
+    150.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_Cable_Z2",
+   "mesh": "SM_FacAAA_modular_electric_cables",
+   "loc": [
+    250.0,
+    0.0,
+    950.0
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    180.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_UtilBox_Z1",
+   "mesh": "SM_FacAAA_utility_box_01",
+   "loc": [
+    -250.0,
+    -80.0,
+    310.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_UtilBox_Z3",
+   "mesh": "SM_FacAAA_utility_box_01",
+   "loc": [
+    250.0,
+    80.0,
+    1110.0
+   ],
+   "rot": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_Rack_Z2",
+   "mesh": "SM_FacAAA_steel_frame_shelves_01",
+   "loc": [
+    -190.0,
+    0.0,
+    800.0
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    90.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_ToolCart_Z1",
+   "mesh": "SM_FacAAA_tool_cart",
+   "loc": [
+    190.0,
+    0.0,
+    400.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -20.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_Crate_Z3",
+   "mesh": "SM_FacAAA_old_military_crate",
+   "loc": [
+    -150.0,
+    -150.0,
+    1200.0
+   ],
+   "rot": [
+    -0.0,
+    0.0,
+    11.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_FireEscape",
+   "mesh": "SM_FacAAA_modular_fire_escape",
+   "loc": [
+    0.0,
+    -250.0,
+    400.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_PipeLamp_Z3",
+   "mesh": "SM_FacAAA_industrial_pipe_lamp",
+   "loc": [
+    0.0,
+    250.0,
+    1350.0
+   ],
+   "rot": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "Tower_Kit_HangLamp_Z0",
+   "mesh": "SM_FacAAA_hanging_industrial_lamp",
+   "loc": [
+    0.0,
+    0.0,
+    220.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

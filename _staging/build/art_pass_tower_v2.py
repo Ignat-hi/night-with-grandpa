@@ -523,23 +523,28 @@ BUILDERS = [
 
 
 # ---------------------------------------------------------------------------
-# PLACEMENT TABLE.  World cm, Z-up, yaw in degrees.  rot is a UE Rotator
-# (pitch, yaw, roll).  A prop authored with its face along local +Z is
-# turned to a wall by pitch 90 (X-facing) or -90 (Y-facing), the same
-# convention v1 used in the field.  EXACT FACING IS FOR THE RENDER GATE --
-# v2 prints the derived facing so Phase B can check it by eye, and does not
-# claim it.
+# PLACEMENT TABLE.  World cm, Z-up.  `rot` is the positional argument tuple
+# handed to `unreal.Rotator(*rot)`, whose TRUE order is (roll, pitch, yaw) --
+# proven at runtime: `unreal.Rotator(1,2,3)` -> roll=1.0 pitch=2.0 yaw=3.0.
+# So slot 0 is ROLL, slot 1 is PITCH, slot 2 is YAW.  A wall-turn (turning a
+# prop authored face-on +Z so it lies flat against a wall) is a PITCH of +90
+# (X-facing) or -90 (Y-facing), so the value belongs in slot 1.  Z-turns are
+# YAW and use slot 2.  (This header formerly claimed the order was
+# (pitch, yaw, roll) and that a wall-turn was a slot-0 pitch -- that was wrong,
+# and it put 13 wall-turned props into roll.)  EXACT FACING IS FOR THE RENDER
+# GATE -- v2 prints the derived facing so Phase B can check it by eye, and
+# does not claim it.
 # ---------------------------------------------------------------------------
 PLACEMENTS = [
     # --- the valve gallery, Z3 deck (1200): the spec's beat-6 room ----------
     dict(label="Tower_Gauge_Z3_a", mesh="/Game/Art/Tower/SM_Tower_Gauge",
-         loc=(COL_IN, -60, 1200 + 95), rot=(90, 0, 0), scale=(1, 1, 1)),
+         loc=(COL_IN, -60, 1200 + 95), rot=(0, 90, 0), scale=(1, 1, 1)),
     dict(label="Tower_Gauge_Z3_b", mesh="/Game/Art/Tower/SM_Tower_Gauge",
-         loc=(-COL_IN, 70, 1200 + 95), rot=(-90, 0, 0), scale=(1, 1, 1)),
+         loc=(-COL_IN, 70, 1200 + 95), rot=(0, -90, 0), scale=(1, 1, 1)),
     dict(label="Tower_Sign_Z3", mesh="/Game/Art/Tower/SM_Tower_SignPlate",
-         loc=(0, -COL_IN, 1200 + 110), rot=(-90, 0, 0), scale=(1, 1, 1)),
+         loc=(0, -COL_IN, 1200 + 110), rot=(0, -90, 0), scale=(1, 1, 1)),
     dict(label="Tower_Vent_Z2", mesh="/Game/Art/Tower/SM_Tower_VentLouvre",
-         loc=(-COL_IN, 0, 800 + 120), rot=(90, 0, 0), scale=(1, 1, 1)),
+         loc=(-COL_IN, 0, 800 + 120), rot=(0, 90, 0), scale=(1, 1, 1)),
     # --- the services zone: conduit and tray under each deck ---------------
     dict(label="Tower_Conduit_Z1", mesh="/Game/Art/Tower/SM_Tower_ConduitRun",
          loc=(-COL_IN, 0, 400 - SERV_H - 60), rot=(0, 0, 0), scale=(1, 1, 1)),
@@ -583,16 +588,16 @@ KIT_PLACEMENTS = [
     dict(label="Tower_Kit_CrateB", mesh="/Game/Art/PH_Props/SM_FacAAA_wooden_military_crate",
          loc=(90, 340, 0), rot=(0, 0, 16), scale=(1, 1, 1)),
     dict(label="Tower_Kit_PowerBox", mesh="/Game/Art/PH_Props/SM_FacAAA_power_box_01",
-         loc=(-HALL_IX / 2.0 + 30, 0, 90), rot=(90, 0, 0), scale=(1, 1, 1)),
+         loc=(-HALL_IX / 2.0 + 30, 0, 90), rot=(0, 90, 0), scale=(1, 1, 1)),
     # cable runs in the shaft, hugging the wall at +-COL_IN
     dict(label="Tower_Kit_Cable_Z0", mesh="/Game/Art/PH_Props/SM_FacAAA_modular_electric_cables",
          loc=(-COL_IN, 0, 150), rot=(0, 0, 0), scale=(1, 1, 1)),
     dict(label="Tower_Kit_Cable_Z2", mesh="/Game/Art/PH_Props/SM_FacAAA_modular_electric_cables",
          loc=(COL_IN, 0, 950), rot=(0, 0, 180), scale=(1, 1, 1)),
     dict(label="Tower_Kit_UtilBox_Z1", mesh="/Game/Art/PH_Props/SM_FacAAA_utility_box_01",
-         loc=(-COL_IN, -80, 400 - SERV_H + 40), rot=(90, 0, 0), scale=(1, 1, 1)),
+         loc=(-COL_IN, -80, 400 - SERV_H + 40), rot=(0, 90, 0), scale=(1, 1, 1)),
     dict(label="Tower_Kit_UtilBox_Z3", mesh="/Game/Art/PH_Props/SM_FacAAA_utility_box_01",
-         loc=(COL_IN, 80, 1200 - SERV_H + 40), rot=(-90, 0, 0), scale=(1, 1, 1)),
+         loc=(COL_IN, 80, 1200 - SERV_H + 40), rot=(0, -90, 0), scale=(1, 1, 1)),
     # deck landings
     dict(label="Tower_Kit_Rack_Z2", mesh="/Game/Art/PH_Props/SM_FacAAA_steel_frame_shelves_01",
          loc=(-190, 0, 800), rot=(0, 0, 90), scale=(1, 1, 1)),
@@ -605,7 +610,7 @@ KIT_PLACEMENTS = [
          loc=(0, -COL_IN, 400), rot=(0, 0, 0), scale=(1, 1, 1)),
     # the one warm light in the level sits on the antagonist at Z0
     dict(label="Tower_Kit_PipeLamp_Z3", mesh="/Game/Art/PH_Props/SM_FacAAA_industrial_pipe_lamp",
-         loc=(0, COL_IN, 1200 + 150), rot=(-90, 0, 0), scale=(1, 1, 1)),
+         loc=(0, COL_IN, 1200 + 150), rot=(0, -90, 0), scale=(1, 1, 1)),
     dict(label="Tower_Kit_HangLamp_Z0", mesh="/Game/Art/PH_Props/SM_FacAAA_hanging_industrial_lamp",
          loc=(0, 0, Z0_CLEAR - 20), rot=(0, 0, 0), scale=(1, 1, 1)),
 ]
