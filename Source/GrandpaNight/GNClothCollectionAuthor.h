@@ -412,4 +412,55 @@ public:
 		UPARAM(DisplayName = "Fbx Path On Disk") const FString& FbxPath,
 		UPARAM(DisplayName = "Pin JSON Path") const FString& JsonPath,
 		UPARAM(DisplayName = "Failures") FString& Failures);
+
+	/**
+	 * Make a skeletal mesh's INLINE reference skeleton identical to its skeleton's -- the one
+	 * write the cloak's unit defect needs, and the one the skeleton-side fix provably could not make.
+	 *
+	 * ? THE DEFECT, MEASURED, AND WHY THE SKELETON-SIDE REPAIR WAS NOT ENOUGH
+	 * ======================================================================
+	 * GN_Grandpa_v43 ships a bind chain whose ROOT carries scale (100,100,100) while the other 24
+	 * bones sit at scale 1 with METRE-valued locals (live rawl pelvis t=(0,-0.9,0)). Chaos strips
+	 * refbone scale to 1 (ChaosClothingSimulationCloth.cpp:1005-1006, FRigidTransform3), so the
+	 * 128 infinite-mass cloak pins freeze 100x off their authored seat -- predicted (0,-24.55,-5.08),
+	 * measured (0,-23,-5) -- and the sheet is dragged 216 -> 5934 cm.
+	 *
+	 * The 100x lives on the MESH's OWN inline FReferenceSkeleton, and the RUNTIME does not read the
+	 * USkeleton's:
+	 *   BoneContainer.cpp:150             RefSkeleton = &AssetSkeletalMeshObj->GetRefSkeleton();
+	 *   SkeletalMesh.cpp:4185-4199        PostLoad -> FReferenceSkeleton::RebuildRefSkeleton
+	 *   ReferenceSkeleton.cpp:484-495     copies RAW -> FINAL, and nothing else but virtual bones
+	 * So repairing the USkeleton's ref pose (the 2026-10-16 skeleton apply) left the runtime
+	 * composing from the mesh's RAW 100x root, and the defect survived byte-for-byte.
+	 *
+	 * ? WHAT IT DOES, AND THE ONE API TRAP
+	 * ====================================
+	 *   Mesh->SetRefSkeleton(Skel->GetReferenceSkeleton());  then  Mesh->CalculateInvRefMatrices();
+	 * SetRefSkeleton (SkeletalMesh.h:2073) does ONLY `RefSkeleton = InRefSkeleton;` plus
+	 * GetSkeleton()->RemoveLinkup(this) -- measured, not assumed -- so it does NOT refresh the
+	 * inverse-bind matrices, and they must be recomputed here while the package is dirty, or the
+	 * saved asset persists inv matrices computed for the OLD pose. RebuildRefSkeletonNameToIndexMap
+	 * (SkeletalMesh.h:2933) is deliberately NOT called: it sits in the private block opened at :2865
+	 * and is unneeded, because SetRefSkeleton copies the skeleton's FReferenceSkeleton WHOLESALE
+	 * (RawNameToIndexMap included) and PostLoad rebuilds Final from Raw anyway.
+	 *
+	 * ? IT REFUSES, WITHOUT SAVING, unless the two bone lists match 1:1 on NAME and PARENT.
+	 * Skin weights address bones BY INDEX, so a reordered copy would silently repoint every vertex's
+	 * weight to the wrong bone -- strictly worse than the 100x, because it survives every
+	 * count-based check. It also refuses if the SOURCE skeleton is itself not all-scale-1, so a
+	 * mis-pointed skeleton cannot launder a bad pose into the mesh.
+	 *
+	 * The mesh's clothing binding, materials, LODs and sockets are untouched: this writes ONE field
+	 * and re-derives two arrays from it. Pair it with BindClothAssetToSection (which already exists)
+	 * as the verification that the inline garment still resolves after the write.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "GN|Cloth",
+		meta = (DisplayName = "Sync Mesh Ref Skeleton To Skeleton", AutoCreateRefTerm = "Failures"))
+	static FGNClothAuthorResult SyncMeshRefSkeletonToSkeleton(
+		UPARAM(DisplayName = "Skeletal Mesh") const FString& SkeletalMeshPath,
+		// Failures comes BEFORE the defaulted argument, for the same language reason documented on
+		// AuthorClothAsset above: a reference cannot carry a meaningful default, and once one
+		// parameter has a default every later one must too, so the out-param moves up.
+		UPARAM(DisplayName = "Failures") FString& Failures,
+		UPARAM(DisplayName = "Skeleton") FString SkeletonPath = TEXT("/Game/GN_Character/GN_Grandpa_Skeleton"));
 };

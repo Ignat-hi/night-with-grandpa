@@ -40,6 +40,12 @@
 #include "ChaosClothAsset/CollectionClothFabricFacade.h"
 #include "ChaosClothAsset/CollectionClothSimPatternFacade.h"
 #include "Engine/SkeletalMesh.h"
+// Added 2026-10-16 for SyncMeshRefSkeletonToSkeleton. USkeleton::GetReferenceSkeleton()
+// (Animation/Skeleton.h:366) is the source of truth copied onto the mesh; Engine/Classes is an
+// include root, so the include is "Animation/Skeleton.h", the same root the ASkeletalMeshActor
+// include below uses. The type must be complete: GetReferenceSkeleton() is called on a USkeleton*
+// and its returned FReferenceSkeleton& is handed to USkeletalMesh::SetRefSkeleton(const&).
+#include "Animation/Skeleton.h"
 // ASkeletalMeshActor lives in Engine/Classes/Animation/SkeletalMeshActor.h on this
 // build. Engine/Classes is an include root, so the include is
 // "Animation/SkeletalMeshActor.h" - which is what the engine's own callers use
@@ -4121,6 +4127,192 @@ FGNClothAuthorResult UGNClothAuthorLibrary::BindClothAssetToSection(
 	return R;
 }
 
+FGNClothAuthorResult UGNClothAuthorLibrary::SyncMeshRefSkeletonToSkeleton(
+	const FString& SkeletalMeshPath, FString& Failures, FString SkeletonPath)
+{
+	using namespace GNClothAuthorPrivate;
+	FGNClothAuthorResult R;
+	R.AssetPath = SkeletalMeshPath;
+
+	USkeletalMesh* const Mesh = LoadObject<USkeletalMesh>(nullptr, *SkeletalMeshPath);
+	if (!Mesh)
+	{
+		Fail(R, FString::Printf(TEXT("no USkeletalMesh at '%s'"), *SkeletalMeshPath));
+		Failures = R.Failures;
+		return R;
+	}
+	USkeleton* const Skel = LoadObject<USkeleton>(nullptr, *SkeletonPath);
+	if (!Skel)
+	{
+		Fail(R, FString::Printf(TEXT("no USkeleton at '%s'"), *SkeletonPath));
+		Failures = R.Failures;
+		return R;
+	}
+
+	const FReferenceSkeleton& SkelRef = Skel->GetReferenceSkeleton();
+	const FReferenceSkeleton& MeshRef = Mesh->GetRefSkeleton();
+	const TArray<FMeshBoneInfo>& MB = MeshRef.GetRawRefBoneInfo();
+	const TArray<FMeshBoneInfo>& SB = SkelRef.GetRawRefBoneInfo();
+	const TArray<FTransform>& SBPose = SkelRef.GetRawRefBonePose();
+
+	// ---- [1] COMPATIBILITY. Refuse, do not save. -------------------------------------------
+	{
+		TMap<FString, float> N;
+		N.Add(TEXT("mesh_bones"), float(MB.Num()));
+		N.Add(TEXT("skeleton_bones"), float(SB.Num()));
+		if (MB.Num() != SB.Num())
+		{
+			Fail(R, FString::Printf(
+				TEXT("bone COUNT differs: mesh %d, skeleton %d. Copying a ref skeleton across a "
+				     "different bone list would repoint every skin weight by index, which is worse "
+				     "than the 100x because it survives every count-based check."),
+				MB.Num(), SB.Num()));
+			Failures = R.Failures;
+			return R;
+		}
+		int32 Mismatched = 0;
+		FString FirstBad;
+		for (int32 i = 0; i < MB.Num(); ++i)
+		{
+			const bool bName = (MB[i].Name != SB[i].Name);
+			const bool bParent = (MeshRef.GetParentIndex(i) != SkelRef.GetParentIndex(i));
+			if (bName || bParent)
+			{
+				++Mismatched;
+				if (FirstBad.IsEmpty())
+				{
+					FirstBad = FString::Printf(TEXT("[%d mesh='%s' parent=%d | skel='%s' parent=%d]"),
+						i, *MB[i].Name.ToString(), MeshRef.GetParentIndex(i),
+						*SB[i].Name.ToString(), SkelRef.GetParentIndex(i));
+				}
+			}
+		}
+		N.Add(TEXT("mismatched"), float(Mismatched));
+		if (Mismatched > 0)
+		{
+			Fail(R, FString::Printf(
+				TEXT("%d of %d bone(s) differ in name or parent, first %s. Skin weights address bones "
+				     "by index, so this copy would silently repoint them."),
+				Mismatched, MB.Num(), *FirstBad));
+			Failures = R.Failures;
+			return R;
+		}
+		Pass(R, TEXT("bone_list"), N, TEXT("names and parents match 1:1"));
+	}
+
+	// ---- [2] SOURCE. A bad skeleton must not be laundered into the mesh. -------------------
+	{
+		float MaxAbs = 0.0f;
+		int32 Bad = 0;
+		for (int32 i = 0; i < SBPose.Num(); ++i)
+		{
+			const FVector S = SBPose[i].GetScale3D();
+			const float D = float(FMath::Max3(FMath::Abs(S.X - 1.0), FMath::Abs(S.Y - 1.0),
+			                                  FMath::Abs(S.Z - 1.0)));
+			if (D > 1e-4f) { ++Bad; }
+			MaxAbs = FMath::Max(MaxAbs, D);
+		}
+		TMap<FString, float> N;
+		N.Add(TEXT("skeleton_bones_with_scale_not_one"), float(Bad));
+		N.Add(TEXT("skeleton_max_abs_scale_minus_one"), MaxAbs);
+		if (Bad != 0)
+		{
+			Fail(R, FString::Printf(
+				TEXT("the SOURCE skeleton '%s' has %d bone(s) at scale != 1 (max |s-1| = %g). "
+				     "Refusing to copy a bad pose into the mesh -- point this at the repaired "
+				     "GN_Grandpa_Skeleton."),
+				*SkeletonPath, Bad, MaxAbs));
+			Failures = R.Failures;
+			return R;
+		}
+		Pass(R, TEXT("source_skeleton"), N, TEXT("source ref pose is all scale 1.0"));
+	}
+
+	// ---- [3] BEFORE. The defect is a scale on the root; measure it, do not assume it. ------
+	{
+		const TArray<FTransform>& MBPose = MeshRef.GetRawRefBonePose();
+		float MaxAbs = 0.0f;
+		int32 Bad = 0;
+		int32 Spine = INDEX_NONE;
+		for (int32 i = 0; i < MBPose.Num(); ++i)
+		{
+			const FVector S = MBPose[i].GetScale3D();
+			const float D = float(FMath::Max3(FMath::Abs(S.X - 1.0), FMath::Abs(S.Y - 1.0),
+			                                  FMath::Abs(S.Z - 1.0)));
+			if (D > 1e-4f) { ++Bad; }
+			MaxAbs = FMath::Max(MaxAbs, D);
+			if (MB[i].Name == FName(TEXT("spine_02"))) { Spine = i; }
+		}
+		TMap<FString, float> N;
+		N.Add(TEXT("bones_with_scale_not_one"), float(Bad));
+		N.Add(TEXT("max_abs_scale_minus_one"), MaxAbs);
+		N.Add(TEXT("root_scale_x"), float(MBPose.Num() ? MBPose[0].GetScale3D().X : 0.0));
+		N.Add(TEXT("spine02_index"), float(Spine));
+		Pass(R, TEXT("before"), N, TEXT("mesh inline ref pose, measured off the asset"));
+	}
+
+	// ---- [4] WRITE. One field; the rest is derived. ----------------------------------------
+	Mesh->Modify();
+	Mesh->SetRefSkeleton(SkelRef);
+	// SetRefSkeleton does NOT do this (measured: it only assigns + GetSkeleton()->RemoveLinkup),
+	// and the package is about to be saved, so the inverse-bind matrices must be refreshed here or
+	// the asset would persist matrices computed for the old pose.
+	Mesh->CalculateInvRefMatrices();
+
+	// ---- [5] AFTER. Re-read off the mesh, not off the intent. ------------------------------
+	{
+		const TArray<FTransform>& NowPose = Mesh->GetRefSkeleton().GetRawRefBonePose();
+		float MaxAbs = 0.0f;
+		int32 Bad = 0;
+		int32 FirstBad = INDEX_NONE;
+		for (int32 i = 0; i < NowPose.Num(); ++i)
+		{
+			const FVector S = NowPose[i].GetScale3D();
+			const float D = float(FMath::Max3(FMath::Abs(S.X - 1.0), FMath::Abs(S.Y - 1.0),
+			                                  FMath::Abs(S.Z - 1.0)));
+			if (D > 1e-4f) { ++Bad; if (FirstBad == INDEX_NONE) { FirstBad = i; } }
+			MaxAbs = FMath::Max(MaxAbs, D);
+		}
+		TMap<FString, float> N;
+		N.Add(TEXT("bones_with_scale_not_one"), float(Bad));
+		N.Add(TEXT("max_abs_scale_minus_one"), MaxAbs);
+		N.Add(TEXT("root_scale_x"), float(NowPose.Num() ? NowPose[0].GetScale3D().X : 0.0));
+		Pass(R, TEXT("after"), N, TEXT("mesh inline ref pose, re-read from the asset"));
+		if (Bad != 0)
+		{
+			Fail(R, FString::Printf(
+				TEXT("%d bone(s) still at scale != 1 after the copy (first index %d, max |s-1| = %g). "
+				     "Refusing to save: the cloak's pins would still freeze 100x off-seat."),
+				Bad, FirstBad, MaxAbs));
+		}
+	}
+
+	// ---- [6] SAVE. Never on a failure (same gate and idiom as BindClothAssetToSection). ----
+	if (R.Failures.IsEmpty())
+	{
+		Mesh->MarkPackageDirty();
+		const FString Pkg = Mesh->GetOutermost()->GetName();
+		const FString File = FPackageName::LongPackageNameToFilename(
+			Pkg, FPackageName::GetAssetPackageExtension());
+		FSavePackageArgs SaveArgs;
+		SaveArgs.TopLevelFlags = RF_Public | RF_Standalone;
+		SaveArgs.SaveFlags = SAVE_NoError;
+		const bool bSaved = UPackage::SavePackage(Mesh->GetOutermost(), Mesh, *File, SaveArgs);
+		TMap<FString, float> N;
+		N.Add(TEXT("saved"), bSaved ? 1.0f : 0.0f);
+		N.Add(TEXT("file_bytes"), bSaved ? float(IFileManager::Get().FileSize(*File)) : 0.0f);
+		Pass(R, TEXT("save"), N, File);
+		if (!bSaved)
+		{
+			Fail(R, FString::Printf(TEXT("SavePackage(%s) failed"), *File));
+		}
+	}
+
+	R.bPassed = R.Failures.IsEmpty();
+	Failures = R.Failures;
+	return R;
+}
+
 #else // !WITH_EDITOR -- the SHIPPING stub
 
 FGNClothAuthorResult UGNClothAuthorLibrary::BindClothAssetToSection(
@@ -4142,6 +4334,27 @@ FGNClothAuthorResult UGNClothAuthorLibrary::BindClothAssetToSection(
 		     "(GrandpaNight.Build.cs:128-148). Bind in the editor; the result is saved INTO the "
 		     "mesh and needs no editor at runtime."),
 		*ClothAssetPath, *SkeletalMeshPath, MeshLodIndex, SectionIndex, ClothLodIndex));
+	R.bPassed = false;
+	Failures = R.Failures;
+	return R;
+}
+
+FGNClothAuthorResult UGNClothAuthorLibrary::SyncMeshRefSkeletonToSkeleton(
+	const FString& SkeletalMeshPath, FString& Failures, FString SkeletonPath)
+{
+	using namespace GNClothAuthorPrivate;
+	FGNClothAuthorResult R;
+	R.AssetPath = SkeletalMeshPath;
+	// The parameters are named in the refusal so the receipt says which call was attempted.
+	Fail(R, FString::Printf(
+		TEXT("SyncMeshRefSkeletonToSkeleton is an AUTHORING operation and is compiled out of a "
+		     "non-editor build: %s <- %s. It overwrites the mesh's INLINE reference skeleton, which "
+		     "is saved INTO the mesh and needs no editor at runtime; the write itself is "
+		     "USkeletalMesh::SetRefSkeleton + CalculateInvRefMatrices, both non-editor, but like "
+		     "every other authoring tool in this file it is gated WITH_EDITOR so the SHIPPING "
+		     "target never grows an editor dependency again (GrandpaNight.Build.cs:128-148). "
+		     "Run it in the editor."),
+		*SkeletalMeshPath, *SkeletonPath));
 	R.bPassed = false;
 	Failures = R.Failures;
 	return R;
