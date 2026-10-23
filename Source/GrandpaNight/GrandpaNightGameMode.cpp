@@ -438,6 +438,25 @@ const FVector& AGrandpaNightGameMode::GetAuthoredCentroidXY() const
 	return AuthoredCentroidXY;
 }
 
+/**
+ * The actor's LABEL in the editor, its NAME in a packaged build.
+ *
+ * AActor::GetActorLabel() is `WITH_EDITOR` only -- it does not exist in Shipping, and calling it
+ * unguarded is why the first `BuildCookRun` on 2026-10-23 failed to compile at all:
+ *   GrandpaNightGameMode.cpp(507,3): error C2039: 'GetActorLabel': is not a member of 'APlayerStart'
+ *   GrandpaNightGameMode.cpp(556,2): error C2039: 'GetActorLabel': is not a member of 'APlayerStart'
+ * The spawn diagnostic is worth keeping in BOTH configurations, so the fallback is the actor's own
+ * name rather than an empty string: a shipped night must still be able to say which marker it chose.
+ */
+static FString GNSpawnLabel(const AActor* A)
+{
+#if WITH_EDITOR
+	return A ? A->GetActorLabel() : FString(TEXT("none"));
+#else
+	return A ? A->GetName() : FString(TEXT("none"));
+#endif
+}
+
 AActor* AGrandpaNightGameMode::ChoosePlayerStart_Implementation(AController* Player)
 {
 	// What the ENGINE would have chosen, captured before anything here runs.
@@ -507,7 +526,7 @@ AActor* AGrandpaNightGameMode::ChoosePlayerStart_Implementation(AController* Pla
 		UE_LOG(LogGNLog, Log,
 			TEXT("[GNLog] playerstart candidate label=%s name=%s loc=(%.1f,%.1f,%.1f) ")
 			TEXT("dist_to_centroid=%.1fcm pawn_fits=%d authored_meshes=%d centroid=(%.1f,%.1f)"),
-			*Start->GetActorLabel(), *Start->GetName(),
+			*GNSpawnLabel(Start), *Start->GetName(),
 			Loc.X, Loc.Y, Loc.Z, FMath::Sqrt(DistSq),
 			bFits ? 1 : 0, AuthoredStaticMeshCount, Centroid.X, Centroid.Y);
 
@@ -557,7 +576,7 @@ AActor* AGrandpaNightGameMode::ChoosePlayerStart_Implementation(AController* Pla
 		TEXT("[GNLog] playerstart SELECTED label=%s name=%s loc=(%.1f,%.1f,%.1f) "
 			 "dist_to_centroid=%.1fcm candidates=%d authored_meshes=%d "
 			 "engine_would_have_picked=%s"),
-		*Best->GetActorLabel(), *Best->GetName(),
+		*GNSpawnLabel(Best), *Best->GetName(),
 		Loc.X, Loc.Y, Loc.Z, FMath::Sqrt(BestDistSq),
 		Candidates.Num(), AuthoredStaticMeshCount,
 		SuperPick != nullptr ? *SuperPick->GetName() : TEXT("none"));

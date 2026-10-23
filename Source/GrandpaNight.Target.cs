@@ -23,6 +23,21 @@ public class GrandpaNightTarget : TargetRules
         // GrandpaNightEditor.Target.cs already carries bOverrideBuildEnvironment
         // for exactly this reason, so the Game target was simply missing it.
         bOverrideBuildEnvironment = true;
+
+        // ⛔ bUseLoggingInShipping = true is NOT usable in this project, and the failure is
+        // instructive rather than incidental. Logging is compiled out of Shipping by default
+        // (Build.h:323: NO_LOGGING is (!USE_LOGGING_IN_SHIPPING)), so a packaged game cannot
+        // write a log even with -log -abslog=... . Turning the flag on recompiles THIS module
+        // with logging but leaves the engine modules shared with UnrealGame, so the link dies:
+        //
+        //   Module.GrandpaNight.2.cpp.obj : error LNK2001: unresolved external symbol
+        //     "struct FLogCategoryLogTemp LogTemp"
+        //     Hint: "struct FNoLoggingCategory LogTemp"   <- what Core actually defines
+        //
+        // Only 74 actions rebuilt; Core was not among them. Making it link means a full engine
+        // rebuild for a unique build environment, which is not worth it for a friends-only beta.
+        // The packaged build is therefore verified from screenshots, not from its own log.
+
         ExtraModuleNames.Add("GrandpaNight");
     }
 }

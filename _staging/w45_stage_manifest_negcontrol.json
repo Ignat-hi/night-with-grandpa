@@ -1,0 +1,26 @@
+﻿{
+    "root":  "E:\\GNight\\_ship\\Beta0\\Windows\\NightWithGrandpa\\Binaries",
+    "exe":  "E:\\GNight\\_ship\\Beta0\\Windows\\NightWithGrandpa\\Binaries\\Win64\\GrandpaNight-Win64-Shipping.exe",
+    "exe_bytes":  180857344,
+    "exe_mtime":  "2026-10-23T14:33:06.4764361+05:00",
+    "exe_sha256":  "AE3DCBE4A59CE95287DFA1AA7752500C78ECE333EAE71CCBAF685E88A783C098",
+    "pak_count":  0,
+    "ucas_count":  0,
+    "utoc_count":  0,
+    "pak_MB":  0,
+    "toc_MB":  0,
+    "loose_uasset":  0,
+    "voice_dir":  null,
+    "voice_wav":  0,
+    "voice_subtitles":  false,
+    "maps_dir_loose":  0,
+    "dll_D3D12Core.dll":  1,
+    "dll_dxcompiler.dll":  0,
+    "dll_dxil.dll":  0,
+    "problems":  [
+                     "no .pak anywhere under the archive root -- -pak did not run",
+                     "no .ucas anywhere -- the IoStore payload is missing",
+                     "no .utoc anywhere -- the IoStore index is missing",
+                     "Audio\\Voice NOT staged anywhere near the exe -- the packaged game is MUTE"
+                 ]
+}

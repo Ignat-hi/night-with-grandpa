@@ -14,6 +14,10 @@
 Binaries/
 Intermediate/
 DerivedDataCache/
+# Packaged/archived builds (RunUAT BuildCookRun -archive). Regenerated output,
+# hundreds of MB of cooked paks -- never source. The beta RECEIPT and manifest
+# are committed from _staging/ and Research/; the archive itself is not.
+/_ship/
 # UE's generated Build/ tree is at the project ROOT only. This MUST stay
 # anchored: an unanchored `Build/` also matched `_staging/build/`, which holds
 # the level generators (gen_tower.py, gen_home.py), run_tower_home.ps1 and

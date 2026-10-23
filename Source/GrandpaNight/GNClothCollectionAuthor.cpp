@@ -4399,6 +4399,7 @@ FGNClothAuthorResult UGNClothAuthorLibrary::CensusClothBinding(
 	// count is the sum of the section's triangles (SkeletalMeshLODModel.h, FSkelMeshSection), which
 	// is what actually gets handed to the solver. A section reporting 0 triangles is provably free
 	// of body geometry, and that is the only evidence a "bind here" decision should be made on.
+#if WITH_EDITOR
 	if (FSkeletalMeshModel* const Imported = Mesh->GetImportedModel())
 	{
 		N.Add(TEXT("lod_models"), float(Imported->LODModels.Num()));
@@ -4448,6 +4449,22 @@ FGNClothAuthorResult UGNClothAuthorLibrary::CensusClothBinding(
 		N.Add(TEXT("lod_models"), 0.0f);
 		Fail(R, TEXT("the mesh has no imported model, so it has no sections and no cloth can bind"));
 	}
+#else // !WITH_EDITOR
+	// ⛔ A PACKAGED BUILD HAS NO IMPORTED MODEL TO READ, AND THAT IS NOT A DEFECT.
+	// USkeletalMesh::GetImportedModel() and FSkeletalMeshModel / FSkeletalMeshLODModel /
+	// FSkelMeshSection are editor-only DATA -- the same gate this file already documents for the
+	// authoring stage. A shipped build has no cooked source model, so the per-section triangle table
+	// (which exists to choose a SAFE SECTION TO BIND AT AUTHORING TIME) cannot be produced here.
+	// Record the absence as -1, not 0: 0 is a real answer ("the mesh has no imported model") and
+	// conflating the two would make a shipping run look like a binding defect that does not exist.
+	// The stage still passes with its reason attached, because every other number in this census
+	// (clothing array, HasActiveClothingAssets, the resolved section) IS runtime-readable and is
+	// reported above.
+	N.Add(TEXT("lod_models"), -1.0f);
+	Pass(R, TEXT("section_table"), N,
+	     TEXT("not readable in a non-editor build: GetImportedModel/FSkeletalMeshModel are "
+	          "WITH_EDITORONLY_DATA. Run this census in the editor for the per-section table."));
+#endif // WITH_EDITOR
 
 	if (Found)
 	{

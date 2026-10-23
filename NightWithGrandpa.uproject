@@ -44,7 +44,7 @@
 		},
 		{
 			"Name": "OptiXDenoise",
-			"Enabled": true
+			"Enabled": false
 		},
 		{
 			"Name": "RivermaxSync",

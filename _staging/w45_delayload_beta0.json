@@ -1,0 +1,70 @@
+﻿{
+    "exe":  "E:\\GNight\\_ship\\Beta0\\Windows\\NightWithGrandpa\\Binaries\\Win64\\GrandpaNight-Win64-Shipping.exe",
+    "root":  "E:\\GNight\\_ship\\Beta0",
+    "imports":  15,
+    "missing":  [
+
+                ],
+    "table":  [
+                  {
+                      "dll":  "d3d11.dll",
+                      "found_in":  "SYSTEM32"
+                  },
+                  {
+                      "dll":  "d3d12.dll",
+                      "found_in":  "SYSTEM32"
+                  },
+                  {
+                      "dll":  "XINPUT1_4.dll",
+                      "found_in":  "SYSTEM32"
+                  },
+                  {
+                      "dll":  "libvorbis_64.dll",
+                      "found_in":  "ARCHIVE"
+                  },
+                  {
+                      "dll":  "libvorbisfile_64.dll",
+                      "found_in":  "ARCHIVE"
+                  },
+                  {
+                      "dll":  "GFSDK_Aftermath_Lib.x64.dll",
+                      "found_in":  "ARCHIVE"
+                  },
+                  {
+                      "dll":  "dvp.dll",
+                      "found_in":  "ARCHIVE"
+                  },
+                  {
+                      "dll":  "DirectML.dll",
+                      "found_in":  "ARCHIVE"
+                  },
+                  {
+                      "dll":  "opencv_world455.dll",
+                      "found_in":  "ARCHIVE"
+                  },
+                  {
+                      "dll":  "dbghelp.dll",
+                      "found_in":  "ARCHIVE"
+                  },
+                  {
+                      "dll":  "MFPlat.DLL",
+                      "found_in":  "SYSTEM32"
+                  },
+                  {
+                      "dll":  "XAudio2_9.dll",
+                      "found_in":  "SYSTEM32"
+                  },
+                  {
+                      "dll":  "MFReadWrite.dll",
+                      "found_in":  "SYSTEM32"
+                  },
+                  {
+                      "dll":  "SHLWAPI.dll",
+                      "found_in":  "SYSTEM32"
+                  },
+                  {
+                      "dll":  "MF.dll",
+                      "found_in":  "SYSTEM32"
+                  }
+              ]
+}
