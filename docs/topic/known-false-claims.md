@@ -2056,6 +2056,31 @@ and it is why no entry in §47-§59 cites another entry of §47-§59 by line num
 
 ---
 
+## 61. Two readings of one packaged night were wrong the same way - a number was trusted without a control - 10-26
+
+Both were written as findings in `Research\beta0_receipt_2026-10-23.md`, and both were refuted by the
+very files they came from:
+
+1. **"The night measures mean 4.73/255, close to black."** Re-measured on a fresh packaged run, the
+   first frame after PLAY is **mean 28.61** and the night holds at **30.2-30.3**
+   (`_staging\w45_veil_measure.py`, content area `x 4..1276, y 31..720` = 876 408 px). The 4.73 came
+   from a frame aimed up into the palm canopy, and a full 360 s night at that pose measures **4.32 on
+   every one of its 19 samples** (`beta0_canopy_view.png` vs `beta0_night_settled.png` at 28.61).
+   **A whole-frame mean is a statement about where the camera points, not about how the scene is lit.**
+   The explanation stacked on top of it - "the first frame is the un-adapted exposure, so the opening
+   second is darker" - died with it: at +4 s the frame is **28.61**, at +20 s **30.33**, at 360 s
+   **30.26**. There was no gap to explain.
+2. **"`PrintWindow` returned a torn frame: the window caption was repeated six times."** A pixel scan
+   of the title band finds exactly **one** caption - glyph ink confined to `x <= 136`, **zero**
+   non-white pixels past `x = 200` - and **155 of 155 captures across six runs** pass
+   `_staging\w45_tear_check.py`. The repetition was *seen*, not measured. **A near-black frame is
+   exactly where the eye supplies structure**, and "the OS caption drawn six times" is the kind of
+   detail that feels too specific to have been invented.
+
+**Rule:** a global statistic and a visual impression are both claims that need a control before they
+earn a sentence. Both controls here were one command: a second pose for the mean, and a column scan for
+the caption.
+
 ## Standing rules that keep this file from needing another entry
 
 1. **A retraction is never a silent deletion.** Struck through, with the evidence, in place.
