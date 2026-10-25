@@ -1,0 +1,272 @@
+START 2026-10-23T14:29:03.9252989+05:00
+Running AutomationTool...
+Using bundled DotNet SDK version: 10.0 win-x64
+Starting AutomationTool...
+Parsing command line: BuildCookRun -project=E:\GNight\NightWithGrandpa.uproject -noP4 -platform=Win64 -clientconfig=Shipping -build -cook -stage -pak -archive -archivedirectory=E:\GNight\_ship\Beta0 -map=/Game/GrandpaNight/Maps/L_ParkNight+/Game/GrandpaNight/Maps/L_FactoryNight+/Game/GrandpaNight/Maps/L_TowerNight+/Game/GrandpaNight/Maps/L_HomeDawn -unattended -utf8output -nocompileeditor
+Initializing script modules...
+Total script module initialization time: 0.23 s.
+Using C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe
+Executing commands...
+Setting up ProjectParams for E:\GNight\NightWithGrandpa.uproject
+********** BUILD COMMAND STARTED **********
+Running: C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\ThirdParty\DotNet\10.0\win-x64\dotnet.exe "C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" GrandpaNight Win64 Shipping -Project=E:\GNight\NightWithGrandpa.uproject  -remoteini="E:\GNight"   -log="C:\Users\Ignat\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Users+Ignat+UE5.8+UE_5.8\UBA-GrandpaNight-Win64-Shipping.txt"
+Log file: C:\Users\Ignat\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Users+Ignat+UE5.8+UE_5.8\UBA-GrandpaNight-Win64-Shipping.txt
+Determining max actions to execute in parallel (12 physical cores, 20 logical cores)
+  Executing up to 12 processes, one per physical core
+Using 'git status' to determine working set for adaptive non-unity build (E:\GNight).
+Creating makefile for GrandpaNight (Build.version is newer)
+UbaServer - Listening on 0.0.0.0:1345
+NGX Using Lib Dir x64 Platform Dir Win64
+UHT compiled-in object format Default
+Building GrandpaNight...
+===== Toolchain Information =====
+Using ISPC compiler (C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2)
+Using Visual Studio 14.44.35229 toolchain (C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207) and Windows 10.0.22621.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+[Adaptive Build] Excluded from DLSSUtility unity file: BiasCurrentColorPass.cpp, DLSSUtility.cpp, GBufferResolvePass.cpp, VelocityCombinePass.cpp
+[Adaptive Build] Excluded from NGXD3D11RHI unity file: NGXD3D11RHI.cpp
+[Adaptive Build] Excluded from StreamlineShaders unity file: StreamlineShaders.cpp, UIHintExtractionPass.cpp, VelocityCombinePass.cpp
+[Adaptive Build] Excluded from StreamlineDXGIRHI unity file: StreamlineDXGIRHI.cpp, StreamlineDXGISwapchainProxy.cpp
+[Adaptive Build] Excluded from NGXVulkanRHI unity file: NGXVulkanRHI.cpp
+[Adaptive Build] Excluded from DLSS unity file: DLSS.cpp, DLSSDenoiser.cpp, DLSSUpscaler.cpp, DLSSUpscalerHistory.cpp, DLSSUpscalerModularFeature.cpp, DLSSTest.cpp
+[Adaptive Build] Excluded from StreamlineReflexBlueprint unity file: StreamlineLibraryReflex.cpp
+[Adaptive Build] Excluded from StreamlineD3D12RHI unity file: StreamlineD3D12RHI.cpp
+[Adaptive Build] Excluded from StreamlineNGXCommon unity file: StreamlineNGXCommon.cpp
+[Adaptive Build] Excluded from StreamlineBlueprint unity file: StreamlineLibrary.cpp
+[Adaptive Build] Excluded from NGXRHI unity file: NGXRHI.cpp
+[Adaptive Build] Excluded from StreamlineDLSSGBlueprint unity file: StreamlineLibraryDLSSG.cpp
+[Adaptive Build] Excluded from StreamlineRHI unity file: StreamlineAPI.cpp, StreamlineRHI.cpp, StreamlineSecureLoad.cpp
+[Adaptive Build] Excluded from StreamlineD3D11RHI unity file: StreamlineD3D11RHI.cpp
+[Adaptive Build] Excluded from NGXD3D12RHI unity file: NGXD3D12RHI.cpp
+[Adaptive Build] Excluded from DLSSMoviePipelineSupport unity file: DLSSMoviePipelineSupportModule.cpp, MoviePipelineDLSSSetting.cpp, MovieGraphDLSSRenderPassNode.cpp
+[Adaptive Build] Excluded from StreamlineExtension unity file: StreamlineExtension.cpp, StreamlineFeatureSupport.cpp
+[Adaptive Build] Excluded from StreamlineCore unity file: StreamlineCore.cpp, StreamlineDeepDVC.cpp, StreamlineDLSSG.cpp, StreamlineDLSSGCustomPresent.cpp, StreamlineReflex.cpp, StreamlineViewExtension.cpp, StreamlineViewTracking.cpp
+[Adaptive Build] Excluded from NGXVulkanRHIPreInit unity file: NGXVulkanRHIPreInit.cpp
+[Adaptive Build] Excluded from DLSSBlueprint unity file: DLSSLibrary.cpp, DLSSUpscalerModularFeatureTest.cpp
+[Adaptive Build] Excluded from NISShaders unity file: NISShaders.cpp
+[Adaptive Build] Excluded from NISCore unity file: NISCore.cpp, NISUpscaler.cpp
+[Adaptive Build] Excluded from NISBlueprint unity file: NISLibrary.cpp
+[Adaptive Build] Excluded from StreamlineDeepDVCBlueprint unity file: StreamlineLibaryDeepDVC.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 77 action(s)
+  CPU 12 physical cores, 20 logical cores
+  Memory 31.74 GB physical, 14.65 GB/47.37 GB committed
+  UBA Storage capacity 40 GB
+[1/77] Copy tbbmalloc.dll
+[2/77] Copy tbb12.dll
+[3/77] Copy d3d12SDKLayers.dll
+[4/77] Copy D3D12Core.dll
+[5/77] Compile Resource [x64] GrandpaNight-Win64-Shipping-Default.rc2
+[6/77] Copy DirectML.dll
+[7/77] Compile [x64] SharedPCH.Core.Project.ValApi.ValExpApi.Cpp20.cpp
+[8/77] Compile [x64] StreamlineFeatureSupport.cpp
+[9/77] Compile [x64] StreamlineExtension.cpp
+[10/77] Compile [x64] SharedPCH.CoreUObject.Project.ValApi.ValExpApi.Cpp20.cpp
+[11/77] Compile [x64] StreamlineDXGIRHI.cpp
+[12/77] Compile [x64] StreamlineDXGISwapchainProxy.cpp
+[13/77] Compile [x64] SharedPCH.Engine.Project.ValApi.ValExpApi.Cpp20.cpp
+[14/77] Compile [x64] Module.GrandpaNight.9.cpp
+[15/77] Compile [x64] Module.GrandpaNight.5.cpp
+[16/77] Compile [x64] Module.GrandpaNight.8.cpp
+[17/77] Compile [x64] DLSSMoviePipelineSupportModule.cpp
+[18/77] Compile [x64] Module.GrandpaNight.7.cpp
+[19/77] Compile [x64] Module.GrandpaNight.4.cpp
+E:\GNight\Source\GrandpaNight\GrandpaNightGameMode.cpp(507,3): error C2039: 'GetActorLabel': is not a member of 'APlayerStart'
+		UE_LOG(LogGNLog, Log,
+		^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Classes\GameFramework\PlayerStart.h(17,7): note: see declaration of 'APlayerStart'
+class APlayerStart : public ANavigationObjectBase
+      ^
+E:\GNight\Source\GrandpaNight\GrandpaNightGameMode.cpp(556,2): error C2039: 'GetActorLabel': is not a member of 'APlayerStart'
+	UE_LOG(LogGNLog, Log,
+	^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Classes\GameFramework\PlayerStart.h(17,7): note: see declaration of 'APlayerStart'
+class APlayerStart : public ANavigationObjectBase
+      ^
+[20/77] Compile [x64] Module.DLSSBlueprint.cpp
+[21/77] Compile [x64] DLSSLibrary.cpp
+[22/77] Compile [x64] DLSSUpscalerModularFeatureTest.cpp
+[23/77] Compile [x64] Module.DLSSMPS.cpp
+[24/77] Compile [x64] MoviePipelineDLSSSetting.cpp
+[25/77] Compile [x64] DLSSUtility.cpp
+[26/77] Compile [x64] Module.GrandpaNight.3.cpp
+[27/77] Compile [x64] MovieGraphDLSSRenderPassNode.cpp
+[28/77] Compile [x64] BiasCurrentColorPass.cpp
+[29/77] Compile [x64] Module.GrandpaNight.2.cpp
+[30/77] Compile [x64] Module.GrandpaNight.1.cpp
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4402,49): error C2039: 'GetImportedModel': is not a member of 'USkeletalMesh'
+	if (FSkeletalMeshModel* const Imported = Mesh->GetImportedModel())
+	                                               ^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\SkeletalMesh.h(439,7): note: see declaration of 'USkeletalMesh'
+class USkeletalMesh : public USkinnedAsset, public IInterface_CollisionDataProvider, public IInterface_AssetUserData, public INodeMappingProviderInterface
+      ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4402,32): error C2737: 'Imported': const object must be initialized
+	if (FSkeletalMeshModel* const Imported = Mesh->GetImportedModel())
+	                              ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4404,35): error C2027: use of undefined type 'FSkeletalMeshModel'
+		N.Add(TEXT("lod_models"), float(Imported->LODModels.Num()));
+		                                ^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\SkeletalMesh.h(47,7): note: see declaration of 'FSkeletalMeshModel'
+class FSkeletalMeshModel;
+      ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4405,7): error C2027: use of undefined type 'FSkeletalMeshModel'
+		if (Imported->LODModels.IsValidIndex(MeshLodIndex))
+		    ^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\SkeletalMesh.h(47,7): note: see declaration of 'FSkeletalMeshModel'
+class FSkeletalMeshModel;
+      ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4407,39): error C2027: use of undefined type 'FSkeletalMeshModel'
+			const FSkeletalMeshLODModel& LOD = Imported->LODModels[MeshLodIndex];
+			                                   ^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\SkeletalMesh.h(47,7): note: see declaration of 'FSkeletalMeshModel'
+class FSkeletalMeshModel;
+      ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4407,37): error C2530: 'LOD': references must be initialized
+			const FSkeletalMeshLODModel& LOD = Imported->LODModels[MeshLodIndex];
+			                                 ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4408,41): error C2027: use of undefined type 'FSkeletalMeshLODModel'
+			N.Add(TEXT("sections_in_lod"), float(LOD.Sections.Num()));
+			                                     ^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Public\SkeletalMeshReductionSettings.h(14,7): note: see declaration of 'FSkeletalMeshLODModel'
+class FSkeletalMeshLODModel;
+      ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4412,26): error C2027: use of undefined type 'FSkeletalMeshLODModel'
+			for (int32 i = 0; i < LOD.Sections.Num(); ++i)
+			                      ^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Public\SkeletalMeshReductionSettings.h(14,7): note: see declaration of 'FSkeletalMeshLODModel'
+class FSkeletalMeshLODModel;
+      ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4414,33): error C2027: use of undefined type 'FSkeletalMeshLODModel'
+				const FSkelMeshSection& S = LOD.Sections[i];
+				                            ^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Public\SkeletalMeshReductionSettings.h(14,7): note: see declaration of 'FSkeletalMeshLODModel'
+class FSkeletalMeshLODModel;
+      ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4414,31): error C2530: 'S': references must be initialized
+				const FSkelMeshSection& S = LOD.Sections[i];
+				                          ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4422,30): error C2027: use of undefined type 'FSkelMeshSection'
+				const int32 Tris = int32(S.NumTriangles);
+				                         ^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\SkinnedAssetCommon.h(24,8): note: see declaration of 'FSkelMeshSection'
+struct FSkelMeshSection;
+       ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4424,25): error C2027: use of undefined type 'FSkelMeshSection'
+				const bool bBound = S.HasClothingData();
+				                    ^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\SkinnedAssetCommon.h(24,8): note: see declaration of 'FSkelMeshSection'
+struct FSkelMeshSection;
+       ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4424,16): error C2737: 'bBound': const object must be initialized
+				const bool bBound = S.HasClothingData();
+				           ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4432,15): error C2027: use of undefined type 'FSkelMeshSection'
+					i, int32(S.MaterialIndex), Tris, S.GetNumVertices(),
+					         ^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\SkinnedAssetCommon.h(24,8): note: see declaration of 'FSkelMeshSection'
+struct FSkelMeshSection;
+       ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4432,39): error C2027: use of undefined type 'FSkelMeshSection'
+					i, int32(S.MaterialIndex), Tris, S.GetNumVertices(),
+					                                 ^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\SkinnedAssetCommon.h(24,8): note: see declaration of 'FSkelMeshSection'
+struct FSkelMeshSection;
+       ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4431,28): error C7595: 'UE::Core::Private::FormatStringSan::TCheckedFormatStringPrivate<FString::FmtCharType,int,int,int,const FString::ElementType *,const FString::ElementType *>::TCheckedFormatStringPrivate': call to immediate function is not a constant expression
+				Row += FString::Printf(TEXT("[%d mat=%d tris=%d verts=%d%s%s] "),
+				                       ^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Core\Public\String\FormatStringSanErrors.inl(41,1): note: failure was caused by call of undefined function or one not declared 'constexpr'
+X(DNeedsIntegerArg, "'%d' expects integral arg (eg. `char`, `int`, `long`, etc.)")
+^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Core\Public\String\FormatStringSanErrors.inl(41,1): note: see usage of 'UE::Core::Private::FormatStringSan::TCheckedFormatStringPrivate<FString::FmtCharType,int,int,int,const FString::ElementType *,const FString::ElementType *>::PRINTF_FORMAT_STRING_ERROR'
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4431,28): note: the call stack of the evaluation (the oldest call first) is
+				Row += FString::Printf(TEXT("[%d mat=%d tris=%d verts=%d%s%s] "),
+				                       ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4431,28): note: while evaluating function 'UE::Core::Private::FormatStringSan::TCheckedFormatStringPrivate<FString::FmtCharType,int,int,int,const FString::ElementType *,const FString::ElementType *>::TCheckedFormatStringPrivate<34>(const CharType (&)[34])'
+        with
+        [
+            CharType=FString::FmtCharType
+        ]
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Core\Public\String\FormatStringSanErrors.inl(41,1): note: while evaluating function 'void UE::Core::Private::FormatStringSan::TCheckedFormatStringPrivate<FString::FmtCharType,int,int,int,const FString::ElementType *,const FString::ElementType *>::PRINTF_FORMAT_STRING_ERROR(const char *)'
+X(DNeedsIntegerArg, "'%d' expects integral arg (eg. `char`, `int`, `long`, etc.)")
+^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4443,19): error C2027: use of undefined type 'FSkeletalMeshModel'
+				MeshLodIndex, Imported->LODModels.Num()));
+				              ^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\SkeletalMesh.h(47,7): note: see declaration of 'FSkeletalMeshModel'
+class FSkeletalMeshModel;
+      ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4442,28): error C7595: 'UE::Core::Private::FormatStringSan::TCheckedFormatStringPrivate<FString::FmtCharType,int>::TCheckedFormatStringPrivate': call to immediate function is not a constant expression
+			Fail(R, FString::Printf(TEXT("LOD %d is out of range; the mesh has %d LODs"),
+			                        ^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Core\Public\String\FormatStringSanErrors.inl(39,1): note: failure was caused by call of undefined function or one not declared 'constexpr'
+X(NotEnoughArguments, "not enough arguments provided to format string.")
+^
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Core\Public\String\FormatStringSanErrors.inl(39,1): note: see usage of 'UE::Core::Private::FormatStringSan::TCheckedFormatStringPrivate<FString::FmtCharType,int>::PRINTF_FORMAT_STRING_ERROR'
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4442,28): note: the call stack of the evaluation (the oldest call first) is
+			Fail(R, FString::Printf(TEXT("LOD %d is out of range; the mesh has %d LODs"),
+			                        ^
+E:\GNight\Source\GrandpaNight\GNClothCollectionAuthor.cpp(4442,28): note: while evaluating function 'UE::Core::Private::FormatStringSan::TCheckedFormatStringPrivate<FString::FmtCharType,int>::TCheckedFormatStringPrivate<45>(const CharType (&)[45])'
+        with
+        [
+            CharType=FString::FmtCharType
+        ]
+C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\Core\Public\String\FormatStringSanErrors.inl(39,1): note: while evaluating function 'void UE::Core::Private::FormatStringSan::TCheckedFormatStringPrivate<FString::FmtCharType,int>::PRINTF_FORMAT_STRING_ERROR(const char *)'
+X(NotEnoughArguments, "not enough arguments provided to format string.")
+^
+[31/77] Compile [x64] Module.GrandpaNight.6.cpp
+[32/77] Compile [x64] VelocityCombinePass.cpp
+[33/77] Compile [x64] DLSSTest.cpp
+[34/77] Compile [x64] Module.DLSS.cpp
+[35/77] Compile [x64] DLSSUpscalerModularFeature.cpp
+[36/77] Compile [x64] DLSS.cpp
+[37/77] Compile [x64] DLSSUpscalerHistory.cpp
+[38/77] Compile [x64] NGXD3D11RHI.cpp
+[39/77] Compile [x64] NGXRHI.cpp
+[40/77] Compile [x64] NGXVulkanRHIPreInit.cpp
+[41/77] Compile [x64] Module.NISBlueprint.cpp
+[42/77] Compile [x64] GBufferResolvePass.cpp
+[43/77] Compile [x64] NGXVulkanRHI.cpp
+[44/77] Compile [x64] NGXD3D12RHI.cpp
+[45/77] Compile [x64] Module.StreamlineBlueprint.cpp
+[46/77] Compile [x64] NISCore.cpp
+[47/77] Compile [x64] NISUpscaler.cpp
+[48/77] Compile [x64] StreamlineLibrary.cpp
+[49/77] Compile [x64] DLSSDenoiser.cpp
+[50/77] Compile [x64] DLSSUpscaler.cpp
+[51/77] Compile [x64] NISLibrary.cpp
+[52/77] Compile [x64] StreamlineCore.cpp
+[53/77] Compile [x64] StreamlineDLSSGCustomPresent.cpp
+[54/77] Compile [x64] Module.StreamlineRHI.cpp
+[55/77] Compile [x64] StreamlineReflex.cpp
+[56/77] Compile [x64] NISShaders.cpp
+[57/77] Compile [x64] StreamlineD3D11RHI.cpp
+[58/77] Compile [x64] StreamlineAPI.cpp
+[59/77] Compile [x64] StreamlineShaders.cpp
+[60/77] Compile [x64] StreamlineD3D12RHI.cpp
+[61/77] Compile [x64] StreamlineRHI.cpp
+[62/77] Compile [x64] Module.StreamlineDLSSGBlueprint.cpp
+[63/77] Compile [x64] StreamlineSecureLoad.cpp
+[64/77] Compile [x64] UIHintExtractionPass.cpp
+[65/77] Compile [x64] StreamlineDeepDVC.cpp
+[66/77] Compile [x64] Module.StreamlineDeepDVCBlueprint.cpp
+[67/77] Compile [x64] StreamlineViewTracking.cpp
+[68/77] Compile [x64] StreamlineLibraryDLSSG.cpp
+[69/77] Compile [x64] StreamlineLibaryDeepDVC.cpp
+[70/77] Compile [x64] StreamlineNGXCommon.cpp
+[71/77] Compile [x64] Module.StreamlineReflexBlueprint.cpp
+[72/77] Compile [x64] StreamlineDLSSG.cpp
+[73/77] Compile [x64] StreamlineViewExtension.cpp
+[74/77] Compile [x64] StreamlineLibraryReflex.cpp
+[75/77] Compile [x64] VelocityCombinePass.cpp
+Total time in Unreal Build Accelerator local executor: 43.76 seconds
+
+Result: Failed (OtherCompilationError)
+Total execution time: 50.96 seconds
+Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 36.9kb
+Took 51,33s to run dotnet.exe, ExitCode=6
+UnrealBuildTool failed. See log for more details. (C:\Users\Ignat\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Users+Ignat+UE5.8+UE_5.8\UBA-GrandpaNight-Win64-Shipping.txt)
+AutomationTool executed for 0h 0m 52s
+AutomationTool exiting with ExitCode=6 (6)
+BUILD FAILED
+EXITCODE=6

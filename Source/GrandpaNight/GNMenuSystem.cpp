@@ -93,6 +93,13 @@
 
 #include "GNMenuSystem.h"
 
+// The screen decides whether the front end is visible, and it does that by
+// calling SetVisibility/ShowPage on the widget it was handed - so this file
+// needs the concrete type, not just the UUserWidget base. The include is
+// one-way: GNMenuWidget.h already includes GNMenuSystem.h (GNMenuWidget.h:68),
+// which is the direction that must stay possible.
+#include "GNMenuWidget.h"
+
 #include "Blueprint/UserWidget.h"
 #include "Components/Widget.h"
 #include "Engine/Engine.h"
@@ -906,6 +913,65 @@ void UGNMenuSystem::SetScreen(EGNMenuScreen NewScreen)
 		return;
 	}
 
+	// =======================================================================
+	// THE WIDGET FOLLOWS THE SCREEN. Until this existed, nothing did.
+	// =======================================================================
+	//
+	// MEASURED, on the packaged Shipping build, before this block was written:
+	// clicking PLAY closed the screen, unpaused the world and re-seated the
+	// input mode - holding W for 3 s moved the player (102 448 sampled pixels
+	// changed, park edges included) and a mouse sweep turned the camera
+	// (144 245 changed) - and the front end stayed drawn on top of the running
+	// night, because CloseMenu() changed a FACT and no code changed a PIXEL.
+	// From outside that reads as "PLAY does nothing", which is how it read for
+	// four rounds of measurement.
+	//
+	// HIDDEN, NOT REMOVED, and that half is load-bearing. GNCharacter binds
+	// Escape to OpenPauseMenu() (Character/GNCharacter.cpp:774), so a pause has
+	// to be able to bring the SAME widget back: removing it here would trade a
+	// stale frame for a paused world with no menu and no cursor, i.e. a
+	// soft-lock. Collapsed is enough to take it out of layout, out of hit
+	// testing and off the screen.
+	//
+	// The PAGE is derived from the screen for the same reason. Without it a
+	// pause would show whichever page was presented last - the main menu's
+	// PLAY/SETTINGS/QUIT over a paused night - so the only way out would be to
+	// press PLAY, which is the wrong verb and the wrong handler.
+	if (PresentedWidget != nullptr)
+	{
+		const bool bWantVisible = (NewScreen != EGNMenuScreen::Closed);
+
+		PresentedWidget->SetVisibility(bWantVisible ? ESlateVisibility::Visible
+			: ESlateVisibility::Collapsed);
+
+		if (bWantVisible)
+		{
+			EGNMenuPage Page = EGNMenuPage::MainMenu;
+			switch (NewScreen)
+			{
+			case EGNMenuScreen::MainMenu:  Page = EGNMenuPage::MainMenu;  break;
+			case EGNMenuScreen::PauseMenu: Page = EGNMenuPage::PauseMenu; break;
+			case EGNMenuScreen::Settings:  Page = EGNMenuPage::Settings;  break;
+			default: break;
+			}
+
+			// Cast rather than a stored UGNMenuWidget*: PresentScreen() takes a
+			// UUserWidget*, and a caller that ever presents something else must
+			// still be able to hide it without this file assuming its class.
+			if (UGNMenuWidget* const MenuWidget = Cast<UGNMenuWidget>(PresentedWidget))
+			{
+				MenuWidget->ShowPage(Page);
+			}
+		}
+
+		// The receipt for this transition. It is the one line that says the
+		// front end left the screen, which is what a player sees and what no
+		// screen-state log alone could prove.
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu widget visible=%d screen=%s"),
+			bWantVisible ? 1 : 0,
+			GNMenuScreenName(NewScreen));
+	}
+
 	UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu state=%s paused=%d origin=%s"),
 		GNMenuScreenName(NewScreen),
 		bPauseRequested ? 1 : 0,
@@ -1169,6 +1235,16 @@ bool UGNMenuSystem::PresentScreen(UUserWidget* InWidget, int32 ZOrder)
 	if (PresentedWidget && !PresentedWidget->IsInViewport())
 	{
 		PresentedWidget->AddToViewport(ZOrder);
+	}
+
+	// A PRESENTED widget is visible by definition. SetScreen() collapses the
+	// front end when the screen closes and deliberately keeps the object alive
+	// for the next pause, so presenting it again has to undo that collapse
+	// explicitly - otherwise a front end that was closed once could never be
+	// shown a second time.
+	if (PresentedWidget)
+	{
+		PresentedWidget->SetVisibility(ESlateVisibility::Visible);
 	}
 
 	// A new widget is the thing that should own keyboard focus, so the input

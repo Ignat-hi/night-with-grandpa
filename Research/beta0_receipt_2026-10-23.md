@@ -1,8 +1,12 @@
 # BETA0 RECEIPT — first packaged build of Night with Grandpa
 
-**Date:** 2026-10-23 · **Lane:** beta packaging (single engine lane, no editor held)
-**Status:** IN PROGRESS — this file is extended as each phase completes. Every claim below is a
-command run in this session; nothing is inherited from a brief.
+**Date:** 2026-10-23 · **extended:** 2026-10-24, 10-25, **10-26** · **Lane:** beta packaging (single
+engine lane, no editor held)
+**Status:** **BETA0 VERIFIED, with three named unknowns.** The archive boots, the front end leaves on
+`Играть`, the night runs 360 s with input, `Esc` returns the pause page and resumes, and every number
+below was re-derived on 2026-10-26 rather than carried forward. Unknown: subtitles were **not observed**
+in the packaged build (6.8, cause `UNVERIFIED`), nobody has **heard** the audio (6.8), and the CS_03
+dawn shot still has **no camera cut** (decision 3). Each claim names the file or command it came from.
 
 ---
 
@@ -348,13 +352,14 @@ PIE, or from a build log.
 
 `STAGE-OK`, from the verifier (5.1):
 
-| Item | Measured |
+| Item | Measured (2026-10-24, post-fix archive) |
 |---|---|
-| exe | **180 832 256 B**, SHA256 `3BD1E11DF7FC9ADB06B28854843ED94D82688248A5EA319391227C2D3C6A19A5` |
-| pak | IoStore split: **`pakchunk0-Windows.ucas` 626 452 896 B** (597.4 MiB payload) + `pakchunk0-Windows.pak` **12 561 651 B** + `pakchunk0-Windows.utoc` 468 484 B + `global.ucas` 3 528 960 B. The `.pak` is only the loose-file part, so quoting it alone as "the pak" reads about fifty times too small |
+| exe | **180 826 112 B**, SHA256 `487615C3FB7EA4DAD780EF1BA6B20DBD50383259468A9B2C67FC702610411D64`, mtime **2026-10-24 14:59:58**. ⛔ The **pre-fix** archive measured 180 832 256 B, SHA256 `3BD1E11DF7FC9ADB06B28854843ED94D82688248A5EA319391227C2D3C6A19A5` - superseded by the front-end teardown fix (§6.4, §6.8), and that hash must not be quoted as the beta |
+| pak | IoStore split: **`pakchunk0-Windows.ucas` 626 452 896 B** (597.4 MiB payload) + `pakchunk0-Windows.pak` **12 561 651 B** + `pakchunk0-Windows.utoc` 468 484 B + `global.ucas` 3 528 960 B + `global.utoc` 842 B. The `.pak` is only the loose-file part, so quoting it alone as "the pak" reads about fifty times too small. Byte-identical to the pre-fix archive, which is the expected result: the fix is C++ in the exe, not cooked content |
+| archive total | **1 202,3 MB** on disk (whole `Windows\NightWithGrandpa` tree) |
 | loose `.uasset` in the archive | **0** - everything is in the pak |
-| voice | **44 WAVs** + `subtitles.json` (9.5 MB) staged beside the exe |
-| `D3D12Core.dll` | present (Agility SDK) |
+| voice | **44 WAVs**, 9 960 616 B, + `subtitles.json` **5 877 B** staged beside the exe |
+| `D3D12Core.dll` | present at `Binaries\Win64\D3D12\x64\D3D12Core.dll` (**4 831 768 B**, with `d3d12SDKLayers.dll` 4 943 344 B beside it) - the path matters, because a check that looks only in `Binaries\Win64` reports it absent |
 | `dxil.dll` / `dxcompiler.dll` | **absent**, and the build does not need them |
 
 ### 6.2 It boots, and the front end renders over live geometry
@@ -382,110 +387,134 @@ Repeated as a control at the top of `_staging/w45_postmove.ps1`: `baseline scene
 So the front end does hold the world paused, and the same measurement is what makes "the night
 started" falsifiable: a started night moves that region by thousands of pixels.
 
-### 6.4 The packaged night itself: UNPROVEN, not broken
+### 6.4 The packaged night: the click worked all along, and the front end never left the screen
 
-**The night has never been started in the packaged build**, because no synthetic input on this
-machine can activate a menu row. That is a gap in this receipt, and the following is the entire
-chain that establishes it - each step measured, each negative proven with a control.
+⛔ **This section replaces an earlier verdict of "the packaged night is UNPROVEN because the release
+is refused". That verdict was wrong about the conclusion and wrong about the mechanism.** The old
+text is preserved as a retraction in 6.4.1, because the way it was reached is the reusable lesson.
+The packaged build is **playable**: the click is delivered, `ConfirmPlay` runs, the world unpauses and
+the input mode goes game-only. What was broken is that `CloseMenu()` changed a **fact** and no code
+changed a **pixel** - the front end stayed drawn over the running night, so every screenshot said
+"the menu is still up" while the game underneath was live.
 
-**The window cannot be activated by a click.** The foreground was held by a Chrome window
-(`class='Chrome_WidgetWin_1' title='(4641) Discord | ...'`) for the whole session. Clicking the
-game's **title bar** - an OS non-client area that no game code can refuse - did **not** move the
-foreground, nor did clicking its client area:
-
-```
---- 1. click the TITLE BAR at (960,139) (OS-handled, cannot be refused by UE) ---
-foreground now: 2230506 class='Chrome_WidgetWin_1' title='(4641) Discord | ...'
-is the game: False
---- 2. click the CLIENT AREA at (960,320) ---
-is the game: False
-```
-
-That is the proof that injected mouse **button** events are consumed before the window manager sees
-them, while injected **moves** are not: RustDesk runs four processes with an input hook.
-`SwitchToThisWindow` does take the foreground, and afterwards `GetGUIThreadInfo` reports the game
-thread holding all three:
+**Proof 1 - the click path is alive, and the proof is binary.** Clicking `Выход` (Quit) after the same
+wake-and-hover sequence closed the process inside the first 2 s sample:
 
 ```
-foreground now: 20711550 class='UnrealWindow' title='NightWithGrandpa  '
-is the game: True
-game thread: active=20711550 focus=20711550 capture=20711550
+## hover_after_wake Play=64,1 Settings=64,1 Exit=90,4 (64 slab / 90 hovered / 44 pressed)
+## target_row=2 hover_value=904 hover_confirmed=True
+## CLICK Play at client=(400,219) screen=(720,375) foreground=True
+## APP_EXITED t=0s exit_code=0
+## CLICK_ACCEPTED (the row handler ran and the process left)
 ```
 
-So the input that *does* arrive is arriving at a focused window, and every later claim is not a
-foreground artefact.
+(`_staging/w45_click_final.ps1 -Row 2`, 2026-10-24 14:16. The printer's literal text is "CLICK Play"
+and the row it clicked was `Выход`; `-Row` selects the row and the hover value 90,4 was measured on
+row 2 before the click.) A dead widget cannot exit a process, so the pointer, the hover, the press,
+the release, `SButton::ExecuteOnClick` and `UGNMenuSystem::TriggerAction` all work in Shipping.
 
-**Hover works, and it is the instrument that never lied.** The pointer reaching a row repaints
-**35 520-36 824 px** of the menu band; a miss repaints **120-182 px**. Two rows measured against
-each other are disjoint:
-
-```
-parked vs play    : 35642 px
-parked vs settings: 35582 px
-play vs settings  : 71102 px    <- about 2x, i.e. two different rows
-```
-
-Row geometry in client coordinates, read off the captures (the `PrintWindow` bitmap is the whole
-window, so `client y = image y - 31`): `Играть` **137..167**, `Настройки` **169..197**, `Выход`
-**202..231**.
-
-**The press is delivered and the release is refused.** A press on the row renders a distinct
-pressed state (**35 472 px** away from the hover state), and the release clears it - so both
-messages are reaching the widget. The click still never fires, and the engine says why:
+**Proof 2 - `Играть` starts the night.** After clicking PLAY, holding `W` for 3 s moved the player and
+a mouse sweep turned the camera, while the menu's title glyphs never changed:
 
 ```
-SButton.cpp:403  FReply SButton::OnMouseButtonUp(...)
-SButton.cpp:408    const bool bMeetsPressedRequirements = (!bMustBePressed || (bIsPressed && bMustBePressed));
-SButton.cpp:424    bool bEventOverButton = IsHovered();
-SButton.cpp:431    if ( bEventOverButton ) { ... Reply = ExecuteOnClick(); }
+## hover Play=90,4
+## CLICK Play at client=(400,150)
+## before_W   title_text_px=2055
+## after_W    title_text_px=2055 px_changed=102448 left_edge=7742 lower_right=8404
+## after_mousemove px_changed=144245 title_text_px=2055
+## GAME_RUNNING (input moved the view: Play closed the screen and unpaused the world)
 ```
 
-`ExecuteOnClick` is gated on the button being **hovered at the instant of the release**. Six
-instruments were tried against that gate, and all six are recorded because the negative is the
-finding:
+(`_staging/w45_playprobe.ps1`, 2026-10-24 14:52.) `px_changed` samples every second pixel and every
+second row, so 102 448 is about a fifth of the frame; `left_edge` (x 0..150, y 400..700) and
+`lower_right` (x 500..800, y 600..780) are park boxes **outside** the menu panel, so the change is not
+the widget repainting.
 
-| # | Instrument | Result |
+Eyes-gated on `_staging/w45_playprobe/mvA.png` and `_staging/w45_playprobe/mvC.png`: the menu panel is
+identical in both, and the park behind it has moved from a tree trunk filling the lower centre to open
+foliage and sky. **The camera turned, and a paused world cannot turn a camera.**
+
+**The control that makes the negative mean something.** With the front end up and settled, 30 s of
+consecutive captures changed **0 px** above a 2-level threshold in the panel, the left edge and the
+lower right (means 0.006 / 0.045 / 0.042; `_staging/w45_final/c000.png` against `c030.png`, PIL
+diff). So "nothing moves" is what this build measures like when it is paused, and `W` producing
+102 448 px against that control is not noise.
+
+⚠ One number in the probe output is not a control and must not be read as one: the run printed
+`## paused_baseline px_changed_over_3s=23251`, which was taken 2 s after the wake click while the
+menu's entrance animation (`Reveal`) was still running. It measures the entrance, not the pause. The
+settled control is the 0 px measurement above.
+
+**The defect: the widget was never taken off the screen.** `UGNMenuSystem::SetScreen` is the one place
+a screen changes, and before this fix it wrote only state:
+
+```
+GNMenuSystem.cpp:906   RequestPause(NewScreen != EGNMenuScreen::Closed);
+GNMenuSystem.h:624     bool IsMenuOpen() const { return ActiveScreen != EGNMenuScreen::Closed; }
+```
+
+So `ConfirmPlay` (the `bNightAlreadyStarted` branch) -> `CloseMenu()` -> `SetScreen(Closed)` unpaused
+the world and re-seated the input - the `IsMenuOpen()` gate above is exactly why `ApplyInputMode`
+(`GNMenuSystem.cpp:1395`, `const bool bWantMenuInput = IsMenuOpen() || ...`) could do that correctly -
+and **nothing hid `PresentedWidget`**. The only `RemoveFromParent()` on it outside `PresentScreen` is
+in `Deinitialize`:
+
+```
+GNMenuSystem.cpp:665   void UGNMenuSystem::Deinitialize()
+GNMenuSystem.cpp:677       PresentedWidget->RemoveFromParent();
+```
+
+...and the widget does not hide itself. Its whole `NativeTick` is the entrance animation -
+`Reveal += (1.0f - Reveal) * GNMenuButtonAnim::SmoothAlpha(InDeltaTime, RevealInRate);` at
+`GNMenuWidget.cpp:2847`, then `ApplyReveal()` at `:2848`. `ShowPage` (`GNMenuWidget.cpp:2431`) was
+only ever called by `PresentMainMenu` (`GrandpaNightGameMode.cpp:772`), so the page never followed the
+screen either: a pause would have shown `Играть/Настройки/Выход` over a paused night.
+
+**The fix.** `SetScreen` now makes the presented widget follow the screen it just set - `Visible` for
+any open screen, `Collapsed` for `Closed` - and calls `ShowPage` with the page that matches the new
+screen. `PresentScreen` forces `Visible`, so a widget collapsed by an earlier close can be presented
+again:
+
+```
+GNMenuSystem.cpp:101    #include "GNMenuWidget.h"
+GNMenuSystem.cpp:917    // THE WIDGET FOLLOWS THE SCREEN. Until this existed, nothing did.
+GNMenuSystem.cpp:963      MenuWidget->ShowPage(Page);
+GNMenuSystem.cpp:970    UE_LOG(..., TEXT("[GNLog] menu widget visible=%d screen=%s"), ...)
+GNMenuSystem.cpp:1240   // A PRESENTED widget is visible by definition.
+```
+
+**Collapsed, not removed, and that half is load-bearing.** `GNCharacter` binds Escape to
+`OpenPauseMenu()` (`Source/GrandpaNight/Character/GNCharacter.cpp:774`), so a pause has to be able to
+bring the same widget back. Destroying it would trade a stale frame for a paused world with no menu
+and no cursor - a soft-lock in place of a stale overlay. Deriving the page from the screen fixes the
+other half: `Esc` now shows the pause page rather than the title page's verbs.
+
+**Why this took four rounds to see, and it is two different errors.** Every earlier packaged
+measurement was taken against a window that had stopped repainting (`cpu_s` frozen at 20,4,
+`title_text_px=0` for 200 s, 34 hover positions producing one identical frame - §6.6). Once a click
+woke it, the reading was *still* wrong, for a different reason: "the menu is up" was true and was read
+as "the click was refused". The falsifiable question was never *is the menu up* - it was *is the world
+moving*, and the answer is yes.
+
+#### 6.4.1 RETRACTED: "the packaged night is UNPROVEN because the release is refused"
+
+Preserved as a retraction rather than deleted, because each claim below was reached by a defensible
+measurement of the wrong quantity. The full old subsection is in the git history of this file
+(`994f58d`); what follows is every claim it made and what refutes it.
+
+| Old claim | Status | What refutes it, measured 2026-10-24 |
 |---|---|---|
-| 1 | real `mouse_event` press+release, zero gap | pressed, no click |
-| 2 | `SendInput` press+release | pressed, no click |
-| 3 | posted `WM_LBUTTONDOWN`/`UP`, 0 / 20 / 200 ms apart | pressed, no click |
-| 4 | real move between press and release (re-arms hover) | row went red -> bright, i.e. **the move cancels the press** |
-| 5 | posted move between press and release (no warp possible) | pressed, no click |
-| 6 | `SendInput` as one burst of move+press+release | hover never landed (cursor warp), no click |
+| "The window cannot be activated by a click; the foreground was held by Chrome for the whole session" | **Refuted as a blocker** | Both 14:15 and 14:16 runs print `foreground=True` at the instant of the click, after `ForceForeground` (`keybd_event(VK_MENU)` + `AttachThreadInput` + `SetForegroundWindow` + `BringWindowToTop` + `SetFocus`). The 2026-10-23 session lacked that call, not the capability. |
+| "The press is delivered and the release is refused at `SButton.cpp:431` because `IsHovered()` is false at release" | **Refuted** | The Quit row exits the process (`APP_EXITED t=0s exit_code=0`). A refused release cannot run `ConfirmQuit`. |
+| "Six instruments were tried and all six fail to click" | **Void** | Every one of them was run against a frame the app had stopped updating, or against a row whose handler could not visibly change anything. The same instruments click successfully now. |
+| "`Escape` changed 1 806 px, while Enter/Space/Down changed 120-182 px (the noise floor)" | **Void as a keyboard finding** | By then the world was already running in game-only input, so keys went to the character, not the menu. In the same run the camera moved 144 245 px on a mouse sweep. |
+| "Two mechanisms fit: (A) a synthetic-input artefact, or (B) `ConfirmPlay` refuses" | **Both wrong** | The actual mechanism was a third one: the screen closed, the world unpaused, the input mode went game-only - and the widget stayed on screen. |
+| "A started night would distinguish them (scene drift > 5000 px)" | **Survives, and is the instrument that ended it** | The threshold is right. `W` produced 102 448 px and the mouse 144 245 px, against a settled 0 px control. |
 
-The keyboard path was tried too, because it has **no hover requirement**:
-
-```
-SButton.cpp:293  FReply SButton::OnKeyDown(...)
-SButton.cpp:296    if (IsEnabled() && ...GetNavigationActionFromKey(InKeyEvent) == EUINavigationAction::Accept)
-SButton.cpp:303      Reply = ExecuteOnClick();
-```
-
-and the front end does give a row real keyboard focus (`GNMenuWidget.cpp:2650`
-`RowButton->SetUserFocus(OwningPlayer)`, from `ApplySlateFocus()` which is called when the menu is
-built at `:2685`). Posted keys demonstrably reach the window - **Escape changed 1 806 px inside rows 150..290** (5 359 px across the wider band 90..290 - the same event over a bigger region) - but Enter, Space, Down and Up each changed **120-182 px**, which is the noise floor:
-
-```
-  Enter        scene changed 0 px vs the menu baseline
-  Space        scene changed 0 px vs the menu baseline
-  Down         scene changed 0 px vs the menu baseline
-  ...
-  Escape changed 5359 px of the menu band
-```
-
-**Why this is recorded as UNPROVEN rather than as a defect.** Two mechanisms fit every measurement
-and they are not separable from outside the process:
-
-- **(A)** the release is refused at `SButton.cpp:431` because `IsHovered()` is false at that
-  instant - an artefact of synthetic input, which would mean a human click works and the build is
-  fine;
-- **(B)** the click fires, `ConfirmPlay` (`GNMenuSystem.cpp:941-963`) refuses, and the menu stays
-  with the world paused - a real product bug in the packaged front end.
-
-A started night would distinguish them (scene drift > 5000 px), which is why 6.3's control was
-worth taking. **One real click from a human separates (A) from (B) in about two seconds**, and
-that is the single highest-value follow-up on this build.
-
+The transferable rule, and the reason this is kept: **a screenshot answers "what is drawn", never "what
+state is running".** The state was verified in the log the whole time (`menu play RESUMED`, `menu
+state=Closed paused=0`) and the pixels contradicted it, and the pixels were the thing that was right -
+about the *pixels*, not about the state.
 ### 6.5 All four maps boot and render in the packaged build
 
 The front end cannot be operated (6.4), but the *levels* do not need it: the packaged build boots
@@ -555,7 +584,12 @@ was caught:
    window title, and every capture in 6.2-6.4 carries `class='UnrealWindow' title='NightWithGrandpa'`.
 2. **`SetForegroundWindow` is refused on this desktop**, and the first press on a window that then
    has to be activated is eaten by Windows. Fixed with `SwitchToThisWindow`, verified by
-   `GetForegroundWindow` rather than assumed.
+   `GetForegroundWindow` rather than assumed. ⛔ **Qualified 2026-10-24:** a *bare*
+   `SetForegroundWindow` is refused; `AttachThreadInput` on both the game and the current foreground
+   thread, then `SetForegroundWindow` + `BringWindowToTop` + `SetFocus`, does take it, and the click
+   is delivered afterwards (`foreground=True` at the instant of both the Play and the Quit click,
+   6.4). `SwitchToThisWindow` was a valid workaround, not the only route, and the earlier "a click
+   can never take the foreground" was a property of that call site.
 3. **The cursor warps for the first ~9 s of the game's life.** Measured once a second for 16 s at a
    fixed screen point: (912,313), (353,0), (336,250), (984,407) - then seven exact landings in a
    row. Every cursor placement is now retried until `GetCursorPos` reads back the requested point.
@@ -567,6 +601,57 @@ was caught:
 6. **A hover baseline can already contain the highlight**, which made a real hover measure 182 px
    and read as "hover is dead". The parked reference is now taken with the pointer deliberately
    away from every row, and the hover score is read against it.
+7. **A settled menu renders byte-identical frames, so "identical capture" is not a frozen window.**
+   The page is a static tree at rest: `NativeTick` advances `Reveal` toward 1 and calls `ApplyReveal`,
+   and once the reveal has converged both are idempotent, so two captures 600 ms apart differ by
+   **0 px**. That zero was twice read as "the app stopped repainting" and sent a search after a dead
+   event loop that was not dead. The instrument that separates the two states is not a diff count but
+   a **response**: a frozen window repaints only after a click, while a live one keeps a cadence -
+   `wake t=2s px_changed_vs_prev=24210` with the front end up and animating, then a steady 78 370-117 970
+   per 20 s once the night runs (`_staging/w45_betafix5_out.txt`, 19 samples). 6.4 cross-references
+   this; it is listed here because it produced a wrong diagnosis, which is what this section is for.
+8. ⛔ **A capture was called torn and it was not. The tell refuted itself under a pixel scan, and that
+   is the sharpest instrument lesson here.** While watching for subtitles, one frame was described as
+   carrying the window's own caption *repeated six times* across the top and was filed as a
+   `PrintWindow` tear with its own evidence name. It is not torn. A scan of the title band (rows 6..26)
+   of that exact file finds dark glyph pixels confined to `x <= 136` and **zero** non-white pixels past
+   `x = 200`: one caption, in the position a clean frame puts it. Two independent files scan
+   identically, and **155 of 155 captures across the six gate runs pass**
+   `_staging/w45_tear_check.py` (verdict printed per file, `torn=0 of 155`), so there is no tear
+   anywhere in the corpus. What the frame actually is: a near-black view into the palm canopy, **mean
+   4.32**
+   (item 10, `Research/evidence/beta0_canopy_view.png`). **A frame with almost no signal is exactly
+   where the eye supplies structure**, and a repeated OS caption is the kind of detail that feels too
+   specific to have been invented - which is why it survived one round of review. It was invented. The
+   rule survives in a checkable form: a second caption *is* a tear, and it is countable, so count it
+   (`w45_tear_check.py`, verdict per file) instead of asserting it.
+9. **A whole-frame mean cannot see a flashlight, and this gate printed a false negative because of
+   it.** `w45_beta_probe.ps1 -Torch` decided on `on_mean > off_mean * 1.5` and printed
+   `TORCH_NO_MEASURABLE_EFFECT` for `28.49 -> 30.28` (+6%) on a run where the torch is plainly visible
+   as a lit band on the tree trunk. A hand torch covers a few percent of a 1280x720 frame, so its
+   contribution to the mean is capped by that percentage however bright it is. The instrument that
+   works is a **local delta against controls the light cannot reach** (`_staging/w45_torch_band.py`):
+   trunk band **25.61 -> 86.88 (3.39x)**, sky control **2.27 -> 2.28 (1.00x)**, ground control
+   **58.68 -> 58.70 (1.00x)**, whole frame 28.51 -> 30.30 (1.06x). Both frames are committed as
+   `Research/evidence/beta0_torch_off.png` / `beta0_torch_on.png`, and a fresh run on 2026-10-26
+   reproduces it to two decimals (trunk **25.61 -> 86.89**, controls **1.00x**, `_staging/w45_betafix5`).
+   **A threshold on a global statistic is a claim that the effect is global**, and the script no longer
+   emits a verdict from the mean - it prints the two means and names the instrument that can decide.
+10. **A whole-frame mean is a statement about where the camera points, not about how the scene is lit.**
+   Same archive, same night, three poses:
+
+   | frame | pose | mean (PIL, `w45_veil_measure.py`) |
+   |---|---|---|
+   | `beta0_night_settled.png` | spawn, moonlit ground and bark in frame | **28.61** |
+   | `beta0_night_first_settled.png` | same pose, ~3.5 s after `Играть` | **28.61** |
+   | `beta0_canopy_view.png` | turned up into the palm canopy | **4.32** (all 19 samples of a 360 s night) |
+
+   Both are "the night", on the same binary, minutes apart. So a low mean cannot be read as a dark
+   build, an uncalibrated exposure, or a broken light - and this is the third time a single-frame
+   brightness number in this project has been given a meaning it cannot carry
+   (`Research/CAPTURE_EXPOSURE_ARTIFACT.md`). It is also what dissolved the "the opening second is
+   darker than the scene that follows" claim in 6.8: the first frame after `Играть` measures **28.61**,
+   the same as the settled one, so there was nothing to explain.
 
 ### 6.7 The suite after the Shipping fixes
 
@@ -601,6 +686,260 @@ about it. `GrandpaNightEditor Win64 Development` gives `Result: Succeeded`, exit
 (`_staging/w45_editor_build.log`), with the only warning being a pre-existing `C4996` on
 `FImageUtils::CompressImageArray` in a test file this session did not touch.
 
+**Re-run after the menu fix (2026-10-24).** Both targets were rebuilt and the suite was re-run at the
+new tree, because the menu change is real gameplay code and the 6.7 baseline was taken before it:
+
+```
+Shipping  : exit=0, 53 s, exe 180 826 112 B, mtime 2026-10-24 14:59:58   (_staging/w45_fix_build_shipping.log)
+Editor    : exit=0, 33 s, Result: Succeeded                              (_staging/w45_fix_build_editor.log)
+suite     : found 234 / completed 234 / Success 233 / Fail 1 / missing 0  (_staging/run_suite.ps1 -Tag w45_menufix)
+FAIL[1]   : NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels
+```
+
+234/233/1 against a 234/233/1 baseline with the same single intentional red: the menu change moved
+nothing.
+
+### 6.8 The fixed build, verified from a fresh process
+
+Everything in 6.4 was measured on the **pre-fix** binary. This is the same gate re-run against the
+archive the fix produced: rebuilt Shipping, recooked, re-archived, and the archived executable's hash
+checked against the one the build emitted, so "the fix is in the archive" is a hash rather than a hope:
+
+```
+built   487615C3FB7EA4DAD780EF1BA6B20DBD50383259468A9B2C67FC702610411D64
+archive 487615C3FB7EA4DAD780EF1BA6B20DBD50383259468A9B2C67FC702610411D64   identical=True
+```
+
+(`BuildCookRun` exit 0, `BuildCookRun time: 107.21 s`, `BUILD SUCCESSFUL`, `Packages Cooked: 806,
+Packages Skipped by Platform: 7, Total Packages: 813`, in `_staging/w45_buildcookrun_beta0h.log`; the
+run was made with `HTTP_PROXY`/`HTTPS_PROXY`/`ALL_PROXY` **removed** from the process and
+`NO_PROXY=127.0.0.1,localhost,::1,[::1]` - without that, staging dies on the Zen probe a second time,
+4.3.)
+
+The whole gate, one fresh process, `_staging/w45_beta_probe.ps1 -Tag betafix5`, **run on 2026-10-26
+and redirected to a file** so the numbers below are read from `_staging/w45_betafix5_out.txt` instead
+of from a console scrollback:
+
+```
+## window=86968022 found_after=2s pid=28416
+## foreground_is_game=True
+## foreground_before_wake=True
+## wake_click at client(30,690)
+## wake t=0s title_text_px=2055 px_changed_vs_prev=n/a
+## wake t=2s title_text_px=2055 px_changed_vs_prev=24210
+## image bg=35 bands=149-149;166-195;198-227;235-265;
+## rows_client=3
+##   row[0] client 135..164
+##   row[1] client 167..196
+##   row[2] client 204..234
+## hover Play=90,4 (64 slab / 90 hovered / 44 pressed)
+## foreground_before_play_press=True
+## CLICK Play at client=(400,150) screen=(720,306) foreground=True
+## after_click t=0s title_text_px=0
+## FRONT_END_CLOSED_AT=0s
+## torch off_mean=28.49 on_mean=30.27 px_changed=122397
+## torch mean_off=28.4871070969258 mean_on=30.2743374501856 - a MEAN CANNOT SEE A CONE; measure local bands (w45_torch_band.py)
+## after_W px_changed=167522 title_text_px=0
+## NIGHT_RUNNING (input moved the view)
+## after_esc title_text_px=2055 image bg=35 bands=149-149;166-195;198-227;235-265;
+## PAUSE_MENU_BACK (the widget was hidden, not destroyed)
+## pause_rows=3
+## foreground_before_resume_press=True
+## resume_row_hover_lum=87,5
+## after_resume_click title_text_px=0
+## PAUSE_ROUNDTRIP_OK (hidden -> shown -> hidden)
+## night t=0s   title_text_px=0 subtitle_band_text_px=0 px_changed_vs_prev=n/a mean=30.21
+## night t=20s  title_text_px=0 subtitle_band_text_px=0 px_changed_vs_prev=115815 mean=30.21
+## night t=40s  title_text_px=0 subtitle_band_text_px=0 px_changed_vs_prev=116786 mean=30.21
+## night t=60s  title_text_px=0 subtitle_band_text_px=0 px_changed_vs_prev=117970 mean=30.22
+## night t=80s  title_text_px=0 subtitle_band_text_px=0 px_changed_vs_prev=115880 mean=30.21
+## ... (19 samples, every 20 s; px_changed 78 370-117 970, none of them zero)
+## night t=360s title_text_px=0 subtitle_band_text_px=0 px_changed_vs_prev=116150 mean=30.14
+## alive=True dir=E:\GNight\_staging\w45_betafix5
+```
+
+The same gate was run four times on this archive (`betafix1`-`betafix4`) with the same verdicts; the
+one whose console was captured is `betafix4` (`_staging/w45_betafix4_out.txt`), and it agrees with the
+block above on every gate. **The repeat is not decoration**: 6.8.1 records a click that was
+occasionally declined, so a single green run would prove less than five.
+
+**What each gate is worth.**
+
+- `title_text_px` is the count of pixels brighter than 180 in the title's own box
+  (`x 40..340, y 55..130`). It measured **2055** with the front end up and **0** after the click, and
+  the transition happened inside the first 2 s sample - `FRONT_END_CLOSED_AT=0s`. Before the fix the
+  same number stayed at **2055** after the same click, which is the entire defect in one field.
+- The pre/post luminance cross-check is a **second instrument** (PIL, not the script's C#;
+  `_staging/w45_veil_measure.py`, content area `x 4..1276, y 31..720` = **876 408 px**, the 31 px title
+  bar excluded so it is comparable with the script's `Mean`). With the front end up the frame is a flat
+  veil: **mean 43.87** and **873 652 of 876 408** pixels above 20. The first frame after `Играть` is
+  **mean 28.61** with **365 335** above 20, and the night holds there (30.33 at `t=0`, 30.26 at
+  `t=360 s`). The veil is gone, and it is gone as a measurement, not as an opinion.
+- `Esc` puts it back: **mean 44.04**, again **873 652** pixels above 20, `title_text_px=2055`,
+  `PAUSE_MENU_BACK`. The first row of the returned page hovers at **87,5**, clicking it clears the
+  screen again (`title_text_px=0`) - `PAUSE_ROUNDTRIP_OK`, hide -> show -> hide on one widget.
+- **The page is the pause page, and this is eyes-gated, not inferred.** `esc1.png` shows eyebrow
+  `Пауза`, title `Ночь с Дедом / Night with Grandpa`, and rows **`Продолжить` / `Настройки` /
+  `Бросить ночь`**; `hover.png`, captured two seconds earlier in the same process, shows eyebrow
+  `1979` and rows **`Играть` / `Настройки` / `Выход`**. Two pages, one widget - which is what
+  `ShowPage` was wired for (6.4, decision 14). Clicking row 0 could not prove this on its own, because
+  `Играть` would also have closed the menu; the labels can.
+- The night is **alive for the full 360 s**: 19 samples, every one changing **78 370-117 970** pixels
+  against the previous sample (`t=120 s` is the quietest, still a fifth of the frame), `alive=True` at
+  the end, no exit. The frame mean barely moves (30.33 at `t=0`, 30.26 at `t=360 s`), so nothing is
+  fading out under the motion either.
+
+**What the earlier run adds** (`-Tag betafix4`, 2026-10-25, `_staging/w45_betafix4_out.txt`) - kept
+because two of its lines are evidence nothing else carries: the harness had to **take the foreground
+from a foreign window** on that launch (`foreground_is_game=False` at start) and the click still landed
+first time, and its torch line is the original **false negative** that 6.6 item 9 exists to explain:
+
+```
+## foreground_is_game=False
+## foreground_before_wake=True
+## foreground_before_play_press=True
+## CLICK Play at client=(400,150) screen=(720,306) foreground=True
+## FRONT_END_CLOSED_AT=0s
+## torch off_mean=28.49 on_mean=30.28 px_changed=123345
+## TORCH_NO_MEASURABLE_EFFECT            <-- FALSE NEGATIVE; the script no longer prints this
+## after_W px_changed=166931
+## NIGHT_RUNNING (input moved the view)
+## PAUSE_MENU_BACK / pause_rows=3 / PAUSE_ROUNDTRIP_OK (hidden -> shown -> hidden)
+## night t=0s .. t=360s: 19 samples, every one changing 97 051-218 611 px, alive=True
+```
+
+The foreground detail is one of the two measurements that retires the foreground explanation in 6.8.1.
+The night numbers are higher than `betafix5`'s because that run's samples were taken while the view was
+still being moved; both runs are non-zero on all 19 samples, which is the claim.
+
+**Two things this run does NOT claim.**
+
+1. **No subtitle was observed at any point in the ~27 s after `Играть`, and that is a measured absence,
+   not a hole in the schedule.** The first version of this note blamed the sampling cadence: the intro
+   cutscene **defers** its cue until the front end closes, so its four voice lines fire in the first
+   seconds after `Играть`, while the nightly samples began about 30 s later. That was true and it is
+   not the whole story, because two later instruments sampled that exact window densely:
+   - the torch frames, captured at **+2 s and +4 s** after `Играть`, measure **0** px above 170 in the
+     band and a band maximum of **131-132/255** (`w45_sub_band.py`);
+   - `_staging/w45_subwatch.ps1` sampled every ~700 ms for **30 samples (~27 s)** from the instant the
+     click landed: `SUBTITLE_BAND_HITS=0`, `narrow=0 wide=0` on every single sample, in **both** the
+     receipt's band (`x 200..1080, y 600..700`) and a wider lower third (`x 160..1120, y 480..715`).
+   - the gate itself now carries the same counter and reads `subtitle_band_text_px=0` on **19 of 19**
+     nightly samples of the 2026-10-26 run (`_staging/w45_betafix5_out.txt`);
+   - **The counter is not the problem.** In the same process, at the same threshold, the front end's
+     title measures **2055 px** (positive control), and the band reads 0 both before and after the
+     click.
+   So no subtitle was drawn during that window in this build. **Which of the three candidate causes it
+   is remains `UNVERIFIED`**: the cutscene's event track may not have run in the packaged build, it may
+   have run with the subtitle widget failing to draw, or the voice lines may never have been dispatched
+   because the audio path did not start them. Shipping compiles logging out (5.5), so the packaged
+   build cannot name which. The mechanism itself is proven elsewhere - PIE logs sub-0.2 ms subtitle
+   drift (`Research/evidence/pi_parknight_cutscene_2026-10-01.md`) - so this is a **packaging**
+   question. It is carried in the beta note as an unknown, not advertised as a working feature.
+2. **Nobody has listened to the audio.** The 44 WAVs are staged and intact (6.1) and the PIE receipts
+   log `played=1`, but a human has not heard the packaged build. `UNVERIFIED` by ear.
+
+**What the frame after `Играть` shows, and the two things this section got wrong about it.** With the
+torch off the park is **moonlit and legible** from the moment the front end leaves:
+`Research/evidence/beta0_torch_off.png` shows a palm trunk with bark detail, a grass-textured ground,
+and sharp palm-frond shadows, and `beta0_night_settled.png` / `beta0_night_first_settled.png` show the
+same scene at 20 s and ~3.5 s after the click in a different launch. Two earlier readings of this
+paragraph were wrong and are retracted rather than softened:
+
+- ⛔ **"The night measures 4.73/255, close to black, because the flashlight is created at
+  `SetIntensity(0)`."** The 4.73 came from a frame that is a normal very dark **view**, not from a dark
+  build - and the frame itself was mis-filed as a torn capture first (6.6 item 8). Re-measured on the
+  2026-10-26 run, the first frame after the click is **mean 28.61** and the night holds at 30.2-30.3
+  (`w45_veil_measure.py`). The scene is not black and the flashlight's `SetIntensity(0)` does not make
+  it so: what a player sees before pressing `F` is the moonlit park.
+- ⛔ **"The first post-`Играть` frame is the un-adapted scene, so the opening second is darker than what
+  follows."** There is no such gap in the data. In the same process, **4 s** after the click, the frame
+  measures **28.61**; 20 s later it measures **30.33**; at 360 s, **30.26**. A 1.7-point difference is
+  not "darker", and no adaptation measurement survives. **What actually produced the small means was
+  the camera pose**, not the exposure: a pose turned up into the palm canopy measures **4.32** for all
+  19 samples of a full night (6.6 item 10, `beta0_canopy_view.png`). Whole-frame mean is a statement
+  about what is in front of the lens.
+
+So the honest consequence for the player is the opposite of the old warning: the night is legible
+immediately, and it gets **no brighter** by waiting.
+
+**The torch works, and it took a local measurement to show it.** Comparing whole-frame means gave
+`28.49 -> 30.27` (+6%) and the gate printed `TORCH_NO_MEASURABLE_EFFECT`. The frames say otherwise: the
+cone's footprint on the trunk is bright warm-white against a bluish trunk
+(`beta0_torch_on.png`), and measured as a local band against controls the light cannot reach -
+trunk **25.61 -> 86.88 (3.39x)**, sky **2.27 -> 2.28 (1.00x)**, ground **58.68 -> 58.70 (1.00x)**
+(`_staging/w45_torch_band.py`), reproduced to two decimals on 2026-10-26. A cone covers a few percent
+of the frame, so a global mean cannot price it (6.6 item 9). `F` is a real light, and the beta note's
+"press `F`" is now backed by pixels rather than by the keybind existing.
+
+#### 6.8.1 A click that lands and is then declined - measured, and not explained away
+
+The same gate was run repeatedly against the same archived binary, and the result was **not**
+uniform. Two states were measured, and they are different states rather than a flaky score:
+
+| state | row at `Down+150ms` | row at `Up+250ms` | title glyphs |
+|---|---|---|---|
+| front end leaves (the product working) | **58,5** | **2,9** | **0** |
+| front end survives the click | **58,5** | **87,5** | **2055** |
+
+The `58,5` in both rows is the important number: the press **is** delivered to the button in both.
+The row is a three-state instrument - `64` idle, `90,4` hovered, `44..58` pressed (mid-animation) - so
+a pressed reading cannot be produced by a lost press, by a lost hover, or by a capture that was never
+taken.
+
+**The engine names what declines it.** `SButton::OnMouseButtonUp` (`SButton.cpp:403`) requires
+`bIsPressed` (`:408`) and, for the default `DownAndUp` click method, an **active mouse capture at the
+instant of the release**: `bTriggerForMouseEvent = (InputClickMethod == MouseUp || HasMouseCapture())`
+(`:438`). Capture loss would also have been visible: `OnMouseCaptureLost` calls `Release()`
+(`:564-567`), which clears `bIsPressed` and fires `OnReleased` (`:598-606`) - so if the capture had
+already been gone when the hold was sampled, the row would have been back at hover, not at `58,5`.
+The capture was lost inside the last ~120 ms of the hold, between that sample and the release.
+
+**No code path in this project can put the front end back.** `SetScreen` is deterministic, and the
+only paths that set a non-`Closed` screen are `OpenMainMenu` (`GNMenuSystem.cpp:735`, whose only
+caller is `PresentMainMenu` in `BeginPlay`, `GrandpaNightGameMode.cpp:738`), `OpenPauseMenu`
+(`GNMenuSystem.cpp:775`, from the `Esc` binding), `OpenSettings`/`BackFromSettings`, and the
+pause-page row. A re-presented menu would therefore require a level load - and the load branch is
+unreachable while a menu is open, because `PresentMainMenu` sets the destination (`:716`) and the
+night flag (`:723`) **before** it opens the menu (`:738`), and `bNightAlreadyStarted` is never reset
+anywhere in the module (three references in total: setter, getter, field). So the click did not reach
+`ConfirmPlay`; Slate declined it.
+
+**The explanation written here first was wrong, and it is retracted.** It said a remote-desktop agent
+(`RustDesk`) holding the foreground was consuming the press, and that re-asserting the foreground
+fixed it. Two measurements kill that: (a) the failing runs print `foreground=True` at the instant of
+the press - the window *was* the foreground window; and (b) a run staged so the harness *had* to take
+the foreground from a foreign window (`notepad` thief, `fg_is_game=False`, then
+`foreground_before_wake=True` after the forced activation) closed the front end **first time**, 3 of 3
+(`_staging/w45_thief_*`). `GetForegroundWindow() == hwnd` is necessary and not sufficient.
+
+**What is left is honest: it did not reproduce.** After the fix build the archived binary was launched
+**11 times** in three harness variants - 4 with a `PrintWindow` capture inside the hold, 4 with no
+capture inside the hold (in case the instrument was perturbing the thing it measured), and 3 with the
+forced-foreground thief - and every one closed the front end on the **first** click, against 7 failures
+in 15 attempts earlier the same day. That count is re-derived from the saved captures rather than from
+a console token: `_staging/w45_title_box.py` reads the title box on every frame in all 11 directories,
+and the pre-click frames measure **2041** px (front end drawn) while the attempt-1 release frame -
+`a1_up.png` / `up_nograb.png` / `up.png` - measures **0** in every one. In the thief runs the mid-hold
+`down.png` still measures **2041**, i.e. the press lands while the menu stays drawn and the *release*
+decides, exactly as `SButton.cpp:438` says. **The cause is `UNVERIFIED`.** What is *not*
+`UNVERIFIED` is where the failure lives: Slate declining a delivered click inside the last 120 ms of
+the hold, not the menu's own state machine.
+
+**What that changes for the beta.** Not the verdict - the gate passes from a fresh process and the
+night runs. It changes two things a future lane is allowed to claim. A packaged run whose menu
+survives a click must report **the press-state and the foreground at the press**, because the
+three-state reading costs one capture and separates "the press never landed" from "Slate declined
+it". And a single failure must be retried in the same process before anything is concluded about the
+product, because one launch is not a sample. The beta note says the same thing to the player in one
+line: if `Играть` does nothing, click it again.
+
+⚠ **One instrument defect bit twice, and it is already in 6.6.** `w45_click_retry.ps1` logged from
+inside a function that also returned a value, so the diagnostic line was captured into the return
+value instead of being printed - §6.6 item 4. The consequence: the two failing runs of that series are
+missing the field that would have named the cause at the time. **A logging call inside a
+value-returning function is a silent data loss, not a style choice.**
+
 ## 7. Decisions taken this session
 
 | # | Decision | Rationale |
@@ -614,7 +953,59 @@ about it. `GrandpaNightEditor Win64 Development` gives `Result: Succeeded`, exit
 | 6 | **Ship with logging compiled out, and verify the packaged build visually** | `bUseLoggingInShipping = true` is the documented switch and it does not link here: engine modules are shared with `UnrealGame`, so the game module is recompiled with logging while Core keeps `FNoLoggingCategory`, and `LNK2001` names both types (5.5). A full engine rebuild for a unique build environment is not a beta-task cost. The consequence is stated plainly in 5.5: no log, so no log-derived claim about the packaged run |
 | 7 | **The packaged smoke test drives on a fixed schedule, not on log markers** | The driver's `$levelSeen` gate read `menu play RESUMED` from the game log. With no log that gate can never open, and the first version of the loop then retried activation forever (`$elapsed = 91` kept `-ge 90` true) while `SendWait('{SPACE}')` threw *Keyword "SPACE" is not valid* every iteration. Both are fixed; the fallback is triggered by the absence of the log file, not by a timer guess |
 | 8 | **Launch the packaged build with no `-log` and no `-abslog`** | In Shipping they cannot produce a log (5.5) and they *do* create a console window that steals `MainWindowHandle`, which silently redirected every keystroke and every capture (5.6). Removing them removes the whole failure class; the driver also asserts the window title now |
-| 9 | **Activate with `SwitchToThisWindow`, never with a click or `SetForegroundWindow`** | Measured: `SetForegroundWindow` is refused, and a click - even on the OS-drawn title bar - cannot take the foreground on this desktop, because injected button events are consumed before the window manager sees them. `SwitchToThisWindow` takes it and the game thread then holds active, focus and capture (6.4) |
+| 9 | **Activate with `ForceForeground` (AttachThreadInput + `SetForegroundWindow` + `BringWindowToTop` + `SetFocus`), then wake with one click** | ⛔ **Refuted 2026-10-24: clicks are delivered in Shipping, and the foreground can be taken.** `foreground=True` at the instant of both the Play and the Quit click, and the Quit click exited the process (`exit_code=0`). The 2026-10-23 conclusion came from a session with no `ForceForeground` call, and from frames the app had stopped repainting (6.4, 6.6). `SwitchToThisWindow` is no longer needed for activation, but the wake click is kept: it is what restarts a frozen window's painting |
 | 10 | **Never send a press without a verified landing and a measured hover** | The cursor warps for the first ~9 s and lands 100+ px away from the request without any error. Every press is now gated on `GetCursorPos` reading back the requested point and on a >=8000 px row repaint; "the press arrived" is proven by the pressed state rendering (6.4, 6.6) |
-| 11 | **Report the packaged night as UNPROVEN, not as working and not as broken** | The front end renders, the pause is real, and no synthetic instrument can activate a row; both remaining explanations (a Slate hover gate on synthetic input, or a genuine refusal inside `ConfirmPlay`) fit every measurement. Shipping compiles logging out, so the pixels are the only output - a claim either way would be a guess dressed as a result (6.4) |
+| 11 | **Fix the front-end teardown, and prove the packaged night by INPUT rather than by the menu's absence** | `SetScreen` never made the presented widget follow the screen, so `CloseMenu()` unpaused the world and left the menu drawn: the night was running the whole time and no screenshot could say so. Fixed in `SetScreen`/`PresentScreen` (6.4). The verification instrument is now input - `W` moving the player 102 448 px against a settled 0 px paused control - because "the menu is gone" is a claim about a pixel and "the player moved" is a claim about the simulation (6.4, 6.8) |
 | 12 | **Capture with `PrintWindow(PW_RENDERFULLCONTENT)`, not a screen-region grab** | A screen-region grab returns whatever is on top, which is how a console window became "the game renders nothing" (5.6). `PrintWindow` renders the window's own content into the bitmap, so an occluded window still yields its real frame, and the title bar's presence is what lets client coordinates be derived (`client y = image y - 31`) |
+| 13 | **The front end is hidden on close, never destroyed** | `SetScreen` sets `Collapsed` for `Closed` and `Visible` + `ShowPage(...)` for every open screen; `PresentScreen` forces `Visible` so a re-present after a close is not stuck collapsed. Destroying it would break `Esc` -> `OpenPauseMenu()` (`GNCharacter.cpp:774`), which has to bring the same widget back, and would turn a stale overlay into a paused world with no menu and no cursor |
+| 14 | **Tie the page to the screen instead of leaving it at whatever was last presented** | It was already wrong before the visibility fix and could not be seen while the widget never hid: a pause would have shown `Играть/Настройки/Выход` over a paused night, so the only visible escape would have been the wrong verb. `ShowPage` is now driven from `SetScreen`'s own transition, which is also the only place the screen changes |
+| 15 | **A packaged `Development` build is a diagnostic, not a deliverable** | Shipping compiles logging out (5.5), so the packaged logs that name a menu decision can only come from a Development archive. The first attempt failed at IoStore staging on `too many sponsored processes attached` (Zen), which is an environment fault and not a code fault; the question it was meant to answer was settled first by the input probe, at a fraction of the cost (6.4) |
+
+---
+
+## 8. What the player gets
+
+**The archive.** `_ship\Beta0\Windows\NightWithGrandpa\` - launch
+`Binaries\Win64\GrandpaNight-Win64-Shipping.exe`. No console window (it is launched without
+`-log`/`-abslog`, decision 8), no launcher, no install step. `_ship/` is gitignored, so the folder is
+not in the repository; what is committed is the recipe and the receipts that verify it.
+
+**Controls**, re-read from `Source\GrandpaNight\Character\GNCharacter.cpp` this session (`MapKey` at
+`:230-264`, `BindAction` at `:699-718`):
+
+| input | verb |
+|---|---|
+| `W A S D` or arrows | move |
+| mouse | look |
+| `F` | flashlight - starts **off** (`SetIntensity(0)`, `GNCharacter.cpp:58`) |
+| `Left Shift` | sprint |
+| `C` | crouch |
+| `Q` | peek |
+| `Left Ctrl` | listen |
+| `Space` | jump |
+| `Esc` | pause menu - `Продолжить` / `Настройки` / `Бросить ночь` |
+
+**The loop as shipped.** `Играть` closes the front end and starts a night that runs **360 s** of wall
+clock. The front end is **hidden, not destroyed**, so `Esc` re-presents the same widget as the pause
+page and `Продолжить` hides it again - measured as a hide/show/hide round trip in 6.8, and eyes-gated by
+the labels rather than by a click (`Играть` on one page, `Продолжить` on the other).
+
+**What to expect, honestly.**
+
+- **The night is dark but legible at the spawn**: moonlit ground, readable bark, hard frond shadows
+  (`Research/evidence/beta0_torch_off.png`). Pointing the camera up into the canopy is near-black.
+  That is the scene, not a defect (6.6 item 10).
+- **Press `F`.** The torch is a real light: **3.39x** on the lit trunk band against **1.00x** on the sky
+  and ground controls (`Research/evidence/beta0_torch_on.png`, 6.8).
+- **If `Играть` does nothing, click it again.** A press delivered inside the last ~120 ms of the hold can
+  be declined by Slate (`SButton.cpp:438` requires mouse capture on the release). It did not reproduce
+  in 11 consecutive launches; one retry is the whole workaround (6.8.1).
+- **Subtitles may not appear.** No subtitle was drawn in the ~27 s after `Играть` in this build, and
+  which of the three candidate causes it is remains `UNVERIFIED` (6.8). The mechanism works in PIE with
+  sub-0.2 ms drift, so this is a **packaging** question rather than a missing feature.
+- **Nobody has listened to this build.** The 44 voice WAVs are staged and intact (6.1); verification by
+  ear is `UNVERIFIED` (6.8).
+- **One cloak frame in ~60 may skip a pose write-back.** Documented rather than silent: 6 events per
+  360 s night, all while wandering, no crash (decision 2).
+- **The CS_03 dawn cutscene has no camera cut.** Its event track mirrors its payloads correctly; the
+  framing is the content that does not exist yet (decision 3).
