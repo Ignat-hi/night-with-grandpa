@@ -572,8 +572,14 @@ bool UGNCutsceneReceiver::PlayCueById(const FString& CueId, const FString& Site)
 	// the prefix test cannot miss one.
 	const bool bMusicLane = Id.StartsWith(TEXT("MUS_")) || Id.StartsWith(TEXT("CS_")) || Id.StartsWith(TEXT("STG_"));
 
+	// The music trim is passed explicitly rather than left to the 0.0 default.
+	// Until this was fixed, the cutscene path was the only music caller that did
+	// not apply the authored trim, so CS_INTRO_Arrival played 3 dB louder over
+	// the intro dialogue than its own play-map row specified. The value is named
+	// rather than cited by line, because a line number here would drift and this
+	// project has already shipped three wrong pointers that way.
 	const bool bPlayed = bMusicLane
-		? Director->PlayMusicOneShot(FName(*Id))
+		? Director->PlayMusicOneShot(FName(*Id), UGNAudioDirector::MusicStingerTrimDb)
 		: Director->PlayOneShot(FName(*Id));
 
 	if (bPlayed)

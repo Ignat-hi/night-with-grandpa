@@ -1,0 +1,452 @@
+{
+  "root": "Audio\\Voice",
+  "ceiling_dbtp": -4.0,
+  "count": 44,
+  "pass_": 44,
+  "fail": 0,
+  "manifest_files": 44,
+  "missing": [],
+  "extra": [],
+  "rows": [
+    {
+      "file": "grandma_01_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 3.119,
+      "sample_peak_dbfs": -4.022,
+      "true_peak_dbtp": -4.022,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandma_01_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 3.351,
+      "sample_peak_dbfs": -4.011,
+      "true_peak_dbtp": -4.011,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandma_02_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 1.883,
+      "sample_peak_dbfs": -4.032,
+      "true_peak_dbtp": -4.032,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandma_02_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 1.961,
+      "sample_peak_dbfs": -4.012,
+      "true_peak_dbtp": -4.012,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandma_03_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 3.706,
+      "sample_peak_dbfs": -4.022,
+      "true_peak_dbtp": -4.022,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandma_03_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.039,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandma_04_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 1.811,
+      "sample_peak_dbfs": -4.072,
+      "true_peak_dbtp": -4.072,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandma_04_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 1.757,
+      "sample_peak_dbfs": -4.022,
+      "true_peak_dbtp": -4.022,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandpa_01_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 1.466,
+      "sample_peak_dbfs": -4.022,
+      "true_peak_dbtp": -4.022,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandpa_01_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 0.87,
+      "sample_peak_dbfs": -4.632,
+      "true_peak_dbtp": -4.632,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandpa_02_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 1.258,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandpa_02_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 1.05,
+      "sample_peak_dbfs": -4.012,
+      "true_peak_dbtp": -4.012,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandpa_03_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 1.698,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandpa_03_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 1.526,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandpa_04_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.771,
+      "sample_peak_dbfs": -4.012,
+      "true_peak_dbtp": -4.012,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandpa_04_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.36,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandpa_05_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.121,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandpa_05_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 1.578,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandpa_06_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.745,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandpa_06_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.112,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandpa_07_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.945,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandpa_07_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.023,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandpa_08_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.701,
+      "sample_peak_dbfs": -4.042,
+      "true_peak_dbtp": -4.042,
+      "verdict": "PASS"
+    },
+    {
+      "file": "grandpa_08_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.465,
+      "sample_peak_dbfs": -4.022,
+      "true_peak_dbtp": -4.022,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_01_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 1.779,
+      "sample_peak_dbfs": -4.022,
+      "true_peak_dbtp": -4.022,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_01_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 1.838,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_02_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.973,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_02_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.239,
+      "sample_peak_dbfs": -4.012,
+      "true_peak_dbtp": -4.012,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_03_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 3.065,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_03_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.796,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_04_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.929,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_04_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.68,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_05_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.828,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_05_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 3.882,
+      "sample_peak_dbfs": -4.011,
+      "true_peak_dbtp": -4.011,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_06_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 3.19,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_06_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.251,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_07_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 1.788,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_07_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 1.688,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_08_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.205,
+      "sample_peak_dbfs": -4.011,
+      "true_peak_dbtp": -4.011,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_08_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.289,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_09_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.355,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_09_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 3.518,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_10_en.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 3.211,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    },
+    {
+      "file": "ignat_10_ru.wav",
+      "rate": 48000,
+      "bits": 16,
+      "ch": 1,
+      "dur_s": 2.92,
+      "sample_peak_dbfs": -4.002,
+      "true_peak_dbtp": -4.002,
+      "verdict": "PASS"
+    }
+  ]
+}

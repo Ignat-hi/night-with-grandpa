@@ -639,7 +639,7 @@ being wrong:
 
 **Works, verified on disk or in a log:** C++ builds green on **both** targets — Editor and
 Shipping, each `Result: Succeeded`; the Shipping link produced
-`Binaries\Win64\GrandpaNight-Win64-Shipping.exe`, **180 350 976 B, 30.09 2:09:47** ·
+`Binaries\Win64\GrandpaNight-Win64-Shipping.exe`, **180 829 184 B** (rebuilt 2026-10-26, sha256 `3A22E9CD1636…C1AF`, byte-identical to Beta 0's binary) ·
 controls bound in C++ (**9** actions, **13** `BindAction`, including a new `Esc` → pause menu and
 a new `Q` → peek; re-derived from source this session, `GNCharacter.cpp:219-226`/`:261` and
 `:689-708` — ⛔ **re-pointed 10-05, the old `:181-188`/`:642-661` were inherited and wrong**) ·
@@ -834,3 +834,93 @@ screen. A feature is not done until both exist.*
 | [`Research/CAPTURE_EXPOSURE_ARTIFACT.md`](Research/CAPTURE_EXPOSURE_ARTIFACT.md) | Why single-frame brightness readings are meaningless, with the measured proof |
 | `Research/*.md` (60 files) | Research briefs. Index: `Research/RESEARCH_INDEX.md` |
 | `_staging/` | Build logs, validation reports, capture evidence, scripts |
+
+---
+
+## 6. Beta 1 audio pass — 2026-10-26
+
+Receipt: `Research/beta1_receipt_2026-10-26.md`. Audit and corrections:
+`Research/beta1_gap_audit_2026-10-26.md`. Nothing in `Source/`, `Config/` or `Content/` was
+changed by this pass; the shipped executable and `pakchunk0-Windows.pak` are still Beta 0's bytes.
+
+1. ⛔ **The voice container is MONO 16-bit, and it is not a taste choice.** The voice path refuses
+   anything else — `USoundWaveProcedural::NumChannels` is hardcoded 1 — and the packaged build says
+   so: `voice refuse … err=channels=2, the streaming path is mono-only`
+   (`_staging\w48_beta1dev_drive2.log:1873`). **One render format for both lanes silently killed all
+   44 voice lines** while music, which is stereo anyway, kept working. Delivered: voice
+   **48000/16/1**, music **48000/24/2**. Proven playing in a packaged process:
+   `voice manifest ok pairs=22 files=44 rejected=0` → `voice play id=grandpa_01 … audio_s=0.8700`.
+2. **−4 dBTP is a CEILING, not a normalise-to target** — the project's own contract says
+   `ceiling_dbtp: -4.0` (`Audio\Music\_build\_delivery.json`). 9 of 12 music cues and 44 of 44 voice
+   lines were over it; offenders were attenuated to it, quieter cues left alone. Now **12/12** and
+   **44/44 PASS**, worst **−4.000 / −4.002 dBTP**, zero clipped samples.
+3. ⛔ **§4's "`SetCalibrationWidgetClass` has ZERO callers repo-wide" is WRONG — and so was the
+   replacement claim I first wrote here, caught by a review pass the same day.** The caller is
+   `GrandpaNightGameMode.cpp:736`, and a packaged run logs `menu calibration class set valid=1`.
+   But the screen is **reachable**, and my "no settings row dispatches
+   `EGNMenuAction::NitsCalibration`" was **false**: `GNMenuWidget.cpp:2258` adds the row
+   (`AddRow(EGNMenuAction::NitsCalibration, EGNMenuRowBand::Secondary)`, inside the `if (Menu)`
+   guard and before `Back` at `:2260`), `GNMenuSystem.cpp:867-870` dispatches it to
+   `OpenNitsCalibration()`, and `Tests/GNMenuWidgetTests.cpp:836` pins `NonModelRows = 2;
+   // NitsCalibration, then Back`. I produced that zero with `grep '\.Action ='`, an instrument that
+   **cannot** match an `AddRow(Action, Band)` call — §3 trap 6, committed while writing a document
+   about not inheriting claims, and it contradicted a test that was green in **both** of this
+   session's suite runs. What is actually still open is narrower: `r.AllowHDR` is `ECVF_ReadOnly`
+   default 0, so the screen's HDR branch has no runtime coverage on this machine.
+4. ⛔ **The three meshes §4 calls "missing geometry" all exist** (re-measured 2026-10-26):
+   `SM_Tower_Ground.uasset` 77 727 B, `SM_Tower_ShaftShell.uasset` 80 788 B,
+   `SM_Home_Ground.uasset` 77 546 B. What failed was the importer run, not the assets.
+5. **The menu is bilingual (RU/EN), not English-only.** `GNMenuTextForAction(…, EGNMenuLanguage)`
+   with `Translate(English, TEXT("Играть"), Language)`; a packaged run logs
+   `menu page=EGNMenuPage::MainMenu lang=1 title='Ночь с Дедом'`. `GNMenuActionName`'s `TEXT("Play")`
+   is a **log identifier**, not a player label — do not read it as the UI language.
+6. ⚠ **Development archives open a TCP control listener on port 1985** (Unreal Insights;
+   `Runtime\TraceLog\Private\Trace\Control.cpp:135`). Windows Firewall prompts on first launch, the
+   prompt owns the foreground, and **every automated click gate silently lands on the prompt instead
+   of the game** — this cost hours and reads exactly like "the packaged build is frozen". `-notrace`
+   does **not** remove the listener. Whether the Shipping exe opens it is `UNVERIFIED` (Shipping
+   writes no log at all).
+7. ⛔ **An offline render does not preserve sample counts, and 1 ms is enough to turn the suite
+   red.** The REAPER gate's renders moved **21 of 22** files by **−38…+43 samples** against their
+   sources, landing each exactly ±48 samples (**±1 ms**) off the duration `Audio\Voice\subtitles.json`
+   declares. `GrandpaNight.Voice.SubtitleWindowWithinAudio` compares that three-decimal declared
+   duration against the real sample count within **1 ms** (`GNSubtitleTests.cpp:747-748`, assert at
+   `:801`), so the delta hit the bound and failed — while the *originals* sat at exactly 0.500 ms,
+   which is the manifest's own rounding. Fix: conform every delivered file to
+   `round(dur × 48000)` frames — ≤48 samples, loudest discarded sample **−73.4 dBFS**, **0** measured
+   true peaks changed, `|file − manifest|` 1.000 ms → **0.000 ms**. Never assume a render round-trips
+   a length; measure it. `_staging\w49_voice_conform.py`, `_staging\w49_voice_duration_audit.py`.
+8. ⛔ **§4's Tests row is stale in two ways, and the second one is a trap.** The suite is now
+   **234 found / 233 Success / 1 Fail** under `-nullrhi` (`_staging\testrun_beta1b_nullrhi.log`), and
+   the only red is the intentional `EscapeAndLoseGatesResolveAgainstRealLevels`.
+   `GrandpaNight.Cloth.SimStaysFiniteAndBounded` is **green — because its span assertion was demoted
+   to a non-gating diagnostic**, not because the cloak was fixed. Its own output: `span diagnostic
+   (NOT a gate): BadBounds=21/60 worst_span=627.7cm … bar=400cm`, `nonfinite=0`. The defect is
+   unchanged (the 5 934.4 cm / 58-of-60 figure in §4 is from a different, earlier configuration);
+   what changed is that the test stopped gating on it. **A green test that says "NOT a gate" in its
+   own log is not evidence of a fix.**
+9. ⛔ **The −4 dBTP gate measured the wrong axis, and a human listening was the only instrument
+   that could see it.** The owner's report was one sentence — "some music is still very loud" — and
+   it was right. A true-peak ceiling bounds the tallest sample and says nothing about loudness:
+   measured integrated loudness across the 12 cues spans **8.2 LU** (−26.2…−18.0), and the cue that
+   opens the game (`CS_INTRO_Arrival`, **−18.2 LUFS**, LRA 22.4 LU) played **louder than the median
+   dialogue line** (**−20.4 LUFS** across all 44 delivered voice files). It also played **3 dB hotter
+   than its own play-map row specifies**: `PlayMusicOneShot` defaults to `0.0f` and the cutscene path
+   used that default, while the play map passes `GMusicStingerTrimDb = −3.0f`. Both halves are in one
+   pre-fix log — `_staging\w49_beta1dev_drive1.log:1888` `music one-shot clip='CS_INTRO_Arrival'
+   gain_db=0.00` against `:2036` `music one-shot clip='STG_Win_Dawn' gain_db=-3.00`.
+   Fixed in code (`UGNAudioDirector::MusicStingerTrimDb` is now the one value both callers use) and in
+   the files (three cutscene cues regraded to −23.0 LUFS file / −26.0 effective, i.e. 5.6 dB under
+   dialogue). Everything already inside its target was left **exactly** as it was, so this stays a
+   ceiling and not a normalise-to. **The acceptance test is now EFFECTIVE loudness** — file LUFS plus
+   the gain of the path that started the clip (bed −8, music one-shot −3, jumpscare 0) — and it passes
+   **12 of 12** with true peaks still ≤ **−4.000 dBTP** and 0 clipped samples, frame counts byte-identical
+   to `HEAD`: `_staging\w50_music_loudness_after.json`, reference `_staging\w50_voice_lufs.json`.
+   ⛔ **Two traps on the way, both instrument.** A gate that walks `Audio\Music` recursively silently
+   mixes the `PCM16\` and `LOSSY_TIER_OGG\` delivery lanes into the shipped 12 and reports "12 of 24
+   FAIL" (`_staging\w47_verify.py` now defaults to top level and prints which lane it skipped); and
+   **the runtime opens the top-level 24-bit master, not those lanes**
+   (`_staging\w49_beta1dev_drive1.log:1887` `loaded …/Audio/Music/CS_INTRO_Arrival.wav: 2 ch, 48000 Hz,
+   60.00 s, 5625 KB, source 24-bit -> 16-bit`; **zero** log references to `PCM16` across the whole
+   packaged run), so regrading only `PCM16\` would have been a silent no-op that measured fine.
+

@@ -1,0 +1,49 @@
+file                     declared   before    after    dFrames   cut peak
+ignat_01_ru.wav             1.838    88224    88224       +0          -
+ignat_01_en.wav             1.779    85392    85392       +0          -
+ignat_02_ru.wav             2.239   107424   107472      +48          -
+ignat_02_en.wav             2.973   142704   142704       +0          -
+ignat_03_ru.wav             2.796   134208   134208       +0          -
+ignat_03_en.wav             3.065   147120   147120       +0          -
+ignat_04_ru.wav             2.680   128640   128640       +0          -
+ignat_04_en.wav             2.929   140544   140592      +48          -
+ignat_05_ru.wav             3.882   186336   186336       +0          -
+ignat_05_en.wav             2.828   135744   135744       +0          -
+ignat_06_ru.wav             2.251   108048   108048       +0          -
+ignat_06_en.wav             3.190   153120   153120       +0          -
+ignat_07_ru.wav             1.688    80976    81024      +48          -
+ignat_07_en.wav             1.788    85824    85824       +0          -
+ignat_08_ru.wav             2.289   109872   109872       +0          -
+ignat_08_en.wav             2.205   105840   105840       +0          -
+ignat_09_ru.wav             3.518   168864   168864       +0          -
+ignat_09_en.wav             2.355   113040   113040       +0          -
+ignat_10_ru.wav             2.920   140160   140160       +0          -
+ignat_10_en.wav             3.211   154080   154128      +48          -
+grandpa_01_ru.wav           0.870    41760    41760       +0          -
+grandpa_01_en.wav           1.466    70368    70368       +0          -
+grandpa_02_ru.wav           1.050    50400    50400       +0          -
+grandpa_02_en.wav           1.258    60432    60384      -48 -90.3 dBFS
+grandpa_03_ru.wav           1.526    73248    73248       +0          -
+grandpa_03_en.wav           1.698    81504    81504       +0          -
+grandpa_04_ru.wav           2.360   113280   113280       +0          -
+grandpa_04_en.wav           2.771   132960   133008      +48          -
+grandpa_05_ru.wav           1.578    75744    75744       +0          -
+grandpa_05_en.wav           2.121   101808   101808       +0          -
+grandpa_06_ru.wav           2.112   101424   101376      -48 -90.3 dBFS
+grandpa_06_en.wav           2.745   131760   131760       +0          -
+grandpa_07_ru.wav           2.023    97104    97104       +0          -
+grandpa_07_en.wav           2.945   141360   141360       +0          -
+grandpa_08_ru.wav           2.465   118320   118320       +0          -
+grandpa_08_en.wav           2.701   129696   129648      -48 -73.4 dBFS
+grandma_01_ru.wav           3.351   160848   160848       +0          -
+grandma_01_en.wav           3.119   149664   149712      +48          -
+grandma_02_ru.wav           1.961    94128    94128       +0          -
+grandma_02_en.wav           1.883    90384    90384       +0          -
+grandma_03_ru.wav           2.039    97824    97872      +48          -
+grandma_03_en.wav           3.706   177888   177888       +0          -
+grandma_04_ru.wav           1.757    84336    84336       +0          -
+grandma_04_en.wav           1.811    86928    86928       +0          -
+
+files: 44   not on target: 0
+loudest sample discarded by any trim: -73.4 dBFS (grandpa_08_en.wav)
+  - below -60 dBFS means the trim removed nothing audible

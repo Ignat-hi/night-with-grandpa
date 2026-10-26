@@ -1,0 +1,51 @@
+manifest rows: 22   top-level keys: -
+
+file                     HEAD frames now frames    dFrames HEAD d_ms  now d_ms
+grandma_01_en.wav            149688     149712        +24    -0.500    +0.000
+grandma_01_ru.wav            160849     160848         -1    +0.021    +0.000
+grandma_02_en.wav             90377      90384         +7    -0.146    +0.000
+grandma_02_ru.wav             94121      94128         +7    -0.146    +0.000
+grandma_03_en.wav            177884     177888         +4    -0.083    +0.000
+grandma_03_ru.wav             97859      97872        +13    -0.271    +0.000
+grandma_04_en.wav             86910      86928        +18    -0.375    +0.000
+grandma_04_ru.wav             84323      84336        +13    -0.271    +0.000
+grandpa_01_en.wav             70367      70368         +1    -0.021    +0.000
+grandpa_01_ru.wav             41760      41760         +0    +0.000    +0.000
+grandpa_02_en.wav             60400      60384        -16    +0.333    +0.000
+grandpa_02_ru.wav             50400      50400         +0    +0.000    +0.000
+grandpa_03_en.wav             81498      81504         +6    -0.125    +0.000
+grandpa_03_ru.wav             73248      73248         +0    +0.000    +0.000
+grandpa_04_en.wav            132991     133008        +17    -0.354    +0.000
+grandpa_04_ru.wav            113281     113280         -1    +0.021    +0.000
+grandpa_05_en.wav            101808     101808         +0    +0.000    +0.000
+grandpa_05_ru.wav             75744      75744         +0    +0.000    +0.000
+grandpa_06_en.wav            131755     131760         +5    -0.104    +0.000
+grandpa_06_ru.wav            101395     101376        -19    +0.396    +0.000
+grandpa_07_en.wav            141380     141360        -20    +0.417    +0.000
+grandpa_07_ru.wav             97124      97104        -20    +0.417    +0.000
+grandpa_08_en.wav            129653     129648         -5    +0.104    +0.000
+grandpa_08_ru.wav            118320     118320         +0    +0.000    +0.000
+ignat_01_en.wav               85384      85392         +8    -0.167    +0.000
+ignat_01_ru.wav               88234      88224        -10    +0.208    +0.000
+ignat_02_en.wav              142688     142704        +16    -0.333    +0.000
+ignat_02_ru.wav              107463     107472         +9    -0.188    +0.000
+ignat_03_en.wav              147103     147120        +17    -0.354    +0.000
+ignat_03_ru.wav              134201     134208         +7    -0.146    +0.000
+ignat_04_en.wav              140572     140592        +20    -0.417    +0.000
+ignat_04_ru.wav              128640     128640         +0    +0.000    +0.000
+ignat_05_en.wav              135752     135744         -8    +0.167    +0.000
+ignat_05_ru.wav              186339     186336         -3    +0.062    +0.000
+ignat_06_en.wav              153108     153120        +12    -0.250    +0.000
+ignat_06_ru.wav              108036     108048        +12    -0.250    +0.000
+ignat_07_en.wav               85817      85824         +7    -0.146    +0.000
+ignat_07_ru.wav               81000      81024        +24    -0.500    +0.000
+ignat_08_en.wav              105862     105840        -22    +0.458    +0.000
+ignat_08_ru.wav              109850     109872        +22    -0.458    +0.000
+ignat_09_en.wav              113047     113040         -7    +0.146    +0.000
+ignat_09_ru.wav              168848     168864        +16    -0.333    +0.000
+ignat_10_en.wav              154118     154128        +10    -0.208    +0.000
+ignat_10_ru.wav              140143     140160        +17    -0.354    +0.000
+
+frame delta: min -22  max +24   files changed: 37/44
+|HEAD - manifest| worst 0.500 ms   |now - manifest| worst 0.000 ms
+containers now: [(1, 16, 48000)]

@@ -725,7 +725,21 @@ public:
 	FName GetPlayingMusicId() const { return MusicChannel.Incoming.ClipId; }
 
 	/**
-	 * Plays a music-lane clip ONCE, on the dry 2D bus — the stingers and the
+	 * The authored trim for a music ONE-SHOT: the cutscene cues and the stingers.
+	 *
+	 * It lives here rather than in GNAudioPlayMap.cpp because two callers need the
+	 * same number and they disagreed. GNAudioPlayMap.cpp authored -3 dB for every
+	 * music one-shot row, while the cutscene path called PlayMusicOneShot with its
+	 * 0.0 dB default and logged `music one-shot ... gain_db=0.00`. Measured in a
+	 * packaged run, that made the opening cue CS_INTRO_Arrival (the loudest asset
+	 * in the game at -18.2 LUFS integrated, LRA 22.4 LU) play 3 dB hotter over the
+	 * intro dialogue than the same file did under the play map - which is what
+	 * "some music is still very loud" turned out to be.
+	 */
+	static constexpr float MusicStingerTrimDb = -3.0f;
+
+	/**
+	 * Plays a music-lane clip ONCE, on the dry 2D bus - the stingers and the
 	 * three cutscene cues, which are not beds.
 	 *
 	 * 24-bit stereo sources are downconverted to 16-bit on load, because the

@@ -80,7 +80,10 @@ namespace GNPlayMapPrivate
 	// one person with headphones, not another table.
 	// -------------------------------------------------------------------------
 	constexpr float GMusicBedTrimDb = -8.0f;
-	constexpr float GMusicStingerTrimDb = -3.0f;
+	// One source of truth for the music one-shot trim, shared with the cutscene
+	// path (UGNAudioDirector::MusicStingerTrimDb) so the same file cannot play at
+	// two different levels depending on which caller reached it.
+	constexpr float GMusicStingerTrimDb = UGNAudioDirector::MusicStingerTrimDb;
 
 	const FGNBeatRow GBeatTable[] =
 	{
