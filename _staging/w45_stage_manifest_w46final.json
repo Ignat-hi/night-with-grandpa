@@ -1,0 +1,24 @@
+﻿{
+    "root":  "E:\\GNight\\_ship\\Beta0\\Windows\\NightWithGrandpa",
+    "exe":  "E:\\GNight\\_ship\\Beta0\\Windows\\NightWithGrandpa\\Binaries\\Win64\\GrandpaNight-Win64-Shipping.exe",
+    "exe_bytes":  180829184,
+    "exe_mtime":  "2026-10-26T00:38:42.9777502+05:00",
+    "exe_sha256":  "3A22E9CD1636F05B09E7789978DD98C705C8C06EE706BCB37B80E872CAA3C1AF",
+    "pak_count":  1,
+    "ucas_count":  2,
+    "utoc_count":  2,
+    "pak_MB":  701.7,
+    "toc_MB":  0.47,
+    "loose_uasset":  0,
+    "voice_dir":  "E:\\GNight\\_ship\\Beta0\\Windows\\NightWithGrandpa\\Audio\\Voice",
+    "voice_wav":  44,
+    "voice_subtitles":  true,
+    "voice_MB":  9.5,
+    "maps_dir_loose":  0,
+    "dll_D3D12Core.dll":  1,
+    "dll_dxcompiler.dll":  0,
+    "dll_dxil.dll":  0,
+    "problems":  [
+
+                 ]
+}

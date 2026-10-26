@@ -1233,9 +1233,41 @@ Development (diagnostic only)  _ship\Beta0Dev\...\GrandpaNight.exe
           360 203 264 B   sha256 53A33046FA4450F9C9ADCB644023EAE260EFF54D2A5916D76CFE7D4BB3E1328C
 ```
 
-⚠ The 2026-10-26 clock is why the mtime reads `00:38:42` while the pak reads `00:54:39`: the exe is
-rebuilt by UBT before the cook, and the pak only changes when content does. The manifest with every
-staged file and its size is `_staging/w46_beta_manifest.txt`.
+**The exe in the archive is the exe that compiled these sources — and that took three measurements,
+because the last two `BuildCookRun` runs compiled nothing.** They did not need to:
+`_staging/w46_buildcookrun_shipping3.log:17` `Invalidating makefile for GrandpaNight (DefaultGame.ini
+modified)`, `:19` `Target is up to date`, `:28` `No build products were made` — the config change
+invalidated UBT's makefile, UBT then found no source newer than its own output, and the run went
+straight on to cook. So "the exe's timestamp postdates the build start" is **not** the proof available
+here, and taken at face value it would read backwards: that log started at 00:53:43 while the exe is
+stamped 00:38:42. What actually proves it:
+
+| claim | measurement |
+|---|---|
+| the changed source is in the binary | `_staging/w46_buildcookrun_shipping.log:55` `[1/7] Compile [x64] GNCutsceneEndpoint.cpp`, `:66` `Output binary: E:\GNight\Binaries\Win64\GrandpaNight-Win64-Shipping.exe`, `:68` `Result: Succeeded`, `:69` `Total execution time: 50.75 seconds` |
+| every current source predates it | newest file under `Source/` is `GNCutsceneEndpoint.cpp` at **00:31:58**; the exe is **00:38:42**, 180 829 184 B |
+| the archived copy *is* that binary | `Binaries\Win64\GrandpaNight-Win64-Shipping.exe` and the archived one both hash **3A22E9CD1636F05B09E7789978DD98C705C8C06EE706BCB37B80E872CAA3C1AF** |
+
+The pak's later mtime (`00:54:39`) is the cook and stage phases of that same run: content and staging
+changed after the link, so the exe and the pak are written by different phases and are not expected to
+share a timestamp. Every staged file and its size is in `_staging/w46_beta_manifest.txt`.
+
+**The staging gate, re-run against this archive** (it was first satisfied in 5.1 on an earlier build;
+this is the final artifact, `_staging/w46_stageverify_final.txt`, exit 0):
+
+```
+exe_bytes 180829184   exe_sha256 3A22E9CD1636F05B09E7789978DD98C705C8C06EE706BCB37B80E872CAA3C1AF
+exe_mtime 2026-10-26T00:38:42
+pak_count 1   ucas_count 2   utoc_count 2   pak_MB 701,7   toc_MB 0,47
+loose_uasset 0   maps_dir_loose 0
+voice_dir ...\NightWithGrandpa\Audio\Voice   voice_wav 44   voice_subtitles True   voice_MB 9,5
+VERDICT: STAGE-OK
+```
+
+`loose_uasset 0` is the measurement that says the cook actually cooked rather than leaving a `Content/`
+tree beside the exe, and `voice_wav 44` + `voice_subtitles True` is the hard gate from 5.1:
+`UGNVoiceSubsystem` resolves those through the real filesystem, never through the pak, so a pak-only
+archive would be a mute game.
 
 ## 7. Decisions taken this session
 
