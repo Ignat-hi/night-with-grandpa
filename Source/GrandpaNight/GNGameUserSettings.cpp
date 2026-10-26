@@ -864,6 +864,13 @@ TArray<EGN_AAMode> UGNGameUserSettings::GetSelectableAAModes() const
 	// already stores one of them keeps working with no migration. Both plugin
 	// rows are probe-gated and absent on this build (no FSR plugin is installed),
 	// which is why the list is three rows here and four on a machine with DLSS.
+	//
+	// ⚠ "Keeps working" is about APPLYING, and it was silently false about
+	// NAMING: nothing outside this function could turn a stored alias into the
+	// row that represents it, so the menu asked for the raw ordinal, found
+	// nothing, and printed "not set" over a live DLSS mode. GetRepresentativeAAMode
+	// is that missing half, and both arms below now read it so there is still
+	// exactly one definition of the collapse.
 	TArray<EGN_AAMode> Rows;
 	Rows.Reserve(5);
 	Rows.Add(EGN_AAMode::Off);
@@ -871,13 +878,30 @@ TArray<EGN_AAMode> UGNGameUserSettings::GetSelectableAAModes() const
 	Rows.Add(EGN_AAMode::TSR);
 	if (IsDLSSAvailable())
 	{
-		Rows.Add(GNRepresentativeDLSSRow);
+		Rows.Add(GetRepresentativeAAMode(EGN_AAMode::DLSSQuality));
 	}
 	if (IsFSRAvailable())
 	{
-		Rows.Add(EGN_AAMode::FSRQuality);
+		Rows.Add(GetRepresentativeAAMode(EGN_AAMode::FSRQuality));
 	}
 	return Rows;
+}
+
+EGN_AAMode UGNGameUserSettings::GetRepresentativeAAMode(EGN_AAMode Mode) const
+{
+	if (IsGNDLSSRow(Mode))
+	{
+		return GNRepresentativeDLSSRow;
+	}
+	if (IsGNFSRRow(Mode))
+	{
+		return EGN_AAMode::FSRQuality;
+	}
+	// Native rows, and ordinals that name no row at all. Returning those
+	// unchanged is the point: the caller's "not set" placeholder is the honest
+	// answer for a garbage value, and mapping it onto a real row would claim the
+	// machine is doing something it was never asked to do.
+	return Mode;
 }
 
 bool UGNGameUserSettings::IsAAModeResolutionDriven() const

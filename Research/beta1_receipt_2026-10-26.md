@@ -540,6 +540,38 @@ luminance 29.02/255, which is a deliberately dark night scene rather than a fail
 the same pillar. This gate certifies "the packaged build draws a coherent scene and the front end
 is legible and exitable". It does not certify park art quality.
 
+### 5.1 The gate's second catch — a row that named a mode as `not set`
+
+The whole-page settings render (§2.2) was captured for the volume rows, and reading it turned up a
+row nobody was looking for: **`Anti-Aliasing / Upscaling … not set`**, on a machine whose config
+says `AAMode=DLSSUltraPerf` (`Saved\Config\WindowsEditor\GameUserSettings.ini:42`). Every assertion
+in `GNMenuWidgetTests.cpp` was green at the time — `GNMenuTextForOption` has its own test that
+`INDEX_NONE` renders as "not set" and must not guess (`:1411-1416`), and that test was *right*.
+The defect was one level up: nothing could turn a stored DLSS **alias** into the row that
+represents it, so the menu asked for the raw ordinal, matched nothing, and told the player the
+setting was unset.
+
+The collapse is deliberate — `GetSelectableAAModes()` offers **one row per delivered behaviour**,
+because all six DLSS ordinals write the same cvar pair — so the fix was not to un-collapse the
+list. It was to give the class the operation it was missing:
+`UGNGameUserSettings::GetRepresentativeAAMode()`, which the AA arm falls back to **only** when the
+raw ordinal matched nothing. A garbage ordinal still renders `not set`, because a hand-edited
+config must not be papered over with a mode nobody selected.
+
+| | |
+|---|---|
+| before | `62d1ca0`'s `Saved\shots\gn_settings_full.png` — `Anti-Aliasing / Upscaling … not set` |
+| after | same file, re-rendered — `Anti-Aliasing / Upscaling … DLSS Super Resolution` |
+| logged | `_staging\testrun_w52_aa_alias_rhi.log.copy` `config holds DLSSUltraPerf (6), row shows 'DLSS Super Resolution'` |
+| tests | +2 (`AAModeAliasesResolveToTheirDeliveredRow`, `AARowNamesAStoredDLSSAlias`); suite **246 found / 245 Success / 1 Fail**, the red being the intentional `EscapeAndLoseGatesResolveAgainstRealLevels` |
+
+⛔ **Three other values in the same column look wrong and are not**: `NVIDIA Reflex: Off` matches
+`ReflexMode=Off`; `Nanite: 1` is `bNaniteEnabled=True` rendered as a raw bool; `Resolution Scale: 0`
+follows `bUseDynamicResolution=False` / `DynamicResolutionFrameTarget=0`, and
+`GetResolutionScaleInformationEx` derives the scale from `GetScreenResolution()`, which a headless
+renderer does not have — so 0 can be the fixture. **Whether a windowed packaged process shows a
+non-zero scale is `UNVERIFIED`**, and it is recorded as a readability note rather than a lie.
+
 ---
 
 ## 6. Known issues carried by Beta 1

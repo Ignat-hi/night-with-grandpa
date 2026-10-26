@@ -3491,4 +3491,181 @@ bool FGNMenuRowValueColumnCannotOverdrawItsLabel::RunTest(const FString& Paramet
 	return true;
 }
 
+// ---------------------------------------------------------------------------
+// P1-7: the value column printed "not set" over a mode that was running.
+//
+// Found by opening the committed whole-page render, not by a test - every
+// assertion in this file was green while the Anti-Aliasing row said "not set"
+// with `AAMode=DLSSUltraPerf` in the config it was reading. The cause is a
+// COLLAPSE that is correct by itself: GetSelectableAAModes() offers ONE row per
+// delivered behaviour, so five of the six DLSS ordinals are aliases that appear
+// in no list, and the menu's FindIndex on the raw stored ordinal finds nothing.
+// ---------------------------------------------------------------------------
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNAAModeAliasResolvesToRow,
+	"GrandpaNight.Menu.Settings.AAModeAliasesResolveToTheirDeliveredRow",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNAAModeAliasResolvesToRow::RunTest(const FString& Parameters)
+{
+	UGNGameUserSettings* const Settings = NewObject<UGNGameUserSettings>();
+	if (!TestNotNull(TEXT("a settings object to ask"), Settings))
+	{
+		return false;
+	}
+
+	// All six DLSS ordinals are the same delivered behaviour (the class comment
+	// on GetSelectableAAModes states it), so each must resolve to the one row
+	// the list offers. That resolution is what lets the menu NAME a config that
+	// stores an alias.
+	const EGN_AAMode DlssRows[] =
+	{
+		EGN_AAMode::DLSSQuality,
+		EGN_AAMode::DLSSBalanced,
+		EGN_AAMode::DLSSPerformance,
+		EGN_AAMode::DLSSUltraPerf,
+		EGN_AAMode::DLSSUltraQuality,
+		EGN_AAMode::DLSSDLAA,
+	};
+	for (const EGN_AAMode Row : DlssRows)
+	{
+		TestEqual(
+			FString::Printf(TEXT("DLSS ordinal %d resolves to the one DLSS row the menu offers"),
+				static_cast<int32>(Row)),
+			Settings->GetRepresentativeAAMode(Row), EGN_AAMode::DLSSQuality);
+	}
+
+	const EGN_AAMode FsrRows[] =
+	{
+		EGN_AAMode::FSRQuality,
+		EGN_AAMode::FSRBalanced,
+		EGN_AAMode::FSRPerformance,
+	};
+	for (const EGN_AAMode Row : FsrRows)
+	{
+		TestEqual(
+			FString::Printf(TEXT("FSR ordinal %d resolves to the one FSR row the menu offers"),
+				static_cast<int32>(Row)),
+			Settings->GetRepresentativeAAMode(Row), EGN_AAMode::FSRQuality);
+	}
+
+	// The native rows are their own row, unchanged: a mapping that rewrote TSR
+	// would be a new lie in place of the old one.
+	TestEqual(TEXT("Off is its own row"), Settings->GetRepresentativeAAMode(EGN_AAMode::Off), EGN_AAMode::Off);
+	TestEqual(TEXT("TAA is its own row"), Settings->GetRepresentativeAAMode(EGN_AAMode::TAA), EGN_AAMode::TAA);
+	TestEqual(TEXT("TSR is its own row"), Settings->GetRepresentativeAAMode(EGN_AAMode::TSR), EGN_AAMode::TSR);
+
+	// And a value that names no row stays unresolvable, so the "not set"
+	// placeholder survives for a hand-edited config instead of being papered
+	// over with a real mode the machine never selected.
+	const EGN_AAMode Garbage = static_cast<EGN_AAMode>(200);
+	TestEqual(TEXT("an ordinal that names no row resolves to nothing, not to a guess"),
+		static_cast<int32>(Settings->GetRepresentativeAAMode(Garbage)), 200);
+
+	// The representative has to actually BE in the list, or the menu's fallback
+	// lookup lands on INDEX_NONE again and this whole change is decoration.
+	const TArray<EGN_AAMode> Selectable = Settings->GetSelectableAAModes();
+	TestTrue(TEXT("the list is not empty"),
+		Selectable.Num() > 0);
+	if (Settings->IsDLSSAvailable())
+	{
+		TestTrue(TEXT("the DLSS representative is one of the offered rows"),
+			Selectable.Contains(Settings->GetRepresentativeAAMode(EGN_AAMode::DLSSUltraPerf)));
+		TestFalse(TEXT("and the alias itself is not - the list is still one row per behaviour"),
+			Selectable.Contains(EGN_AAMode::DLSSUltraPerf));
+	}
+	else
+	{
+		AddInfo(TEXT("DLSS probe failed on this machine, so the DLSS arm of the row list "
+			"is absent and its two assertions cannot run"));
+	}
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNAARowNamesStoredAlias,
+	"GrandpaNight.Menu.Settings.AARowNamesAStoredDLSSAlias",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNAARowNamesStoredAlias::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	FStandaloneMenuFixture Fixture;
+	if (!Fixture.Create(*this))
+	{
+		return false;
+	}
+
+	bool bOk = true;
+	UGNMenuSystem* const Menu = Fixture.GetMenu();
+	UGNGameUserSettings* const Settings = UGNGameUserSettings::GetGNSettings();
+
+	if (!TestNotNull(TEXT("the settings object the menu resolves"), Settings)
+		|| !TestNotNull(TEXT("the menu subsystem"), Menu))
+	{
+		Fixture.Destroy();
+		return false;
+	}
+
+	// The row under test is the real one, built by the real builder from the real
+	// settings object - not a hand-made FGNSettingsRow that mirrors the code.
+	//
+	// ⚠ SetAAMode is the product's own API and it does two things: it stores the
+	// mode (what this test needs) and it latches bGNDLSSSurfaceOwned, which is
+	// ONE-WAY and is the "the player has taken the DLSS surface from the ini"
+	// handover. The latch is NOT restored - it cannot be - so this test leaves the
+	// object as any menu interaction would. That is safe here because nothing
+	// asserts the latch and the suite runs in its own process; if a future test
+	// reads it, it must run before this one or assert on a fresh object.
+	const EGN_AAMode Original = Settings->GetAAMode();
+
+	if (Settings->IsDLSSAvailable())
+	{
+		Settings->SetAAMode(EGN_AAMode::DLSSUltraPerf);
+		const FGNSettingsRow AliasRow = Menu->DescribeSetting(EGNSettingKind::AntiAliasing);
+
+		bOk &= TestTrue(TEXT("a stored non-representative DLSS row selects a row on the page"),
+			AliasRow.SelectedIndex != INDEX_NONE);
+		if (AliasRow.OptionValues.IsValidIndex(AliasRow.SelectedIndex))
+		{
+			bOk &= TestEqual(TEXT("and the row it selects is the DLSS representative"),
+				AliasRow.OptionValues[AliasRow.SelectedIndex],
+				static_cast<int32>(EGN_AAMode::DLSSQuality));
+
+			const FString Shown = GNMenuTextForOption(AliasRow, AliasRow.SelectedIndex).ToString();
+			AddInfo(FString::Printf(
+				TEXT("config holds DLSSUltraPerf (%d), row shows '%s'"), 
+				static_cast<int32>(EGN_AAMode::DLSSUltraPerf), *Shown));
+			bOk &= TestFalse(TEXT("the value column no longer says 'not set' over a running mode"),
+				Shown.Equals(TEXT("not set"), ESearchCase::IgnoreCase));
+			bOk &= TestTrue(TEXT("it names DLSS instead"),
+				Shown.Contains(TEXT("DLSS"), ESearchCase::IgnoreCase));
+		}
+	}
+	else
+	{
+		AddInfo(TEXT("DLSS probe failed on this machine: the alias case cannot be exercised here."));
+	}
+
+	// Control: a native mode still names itself, so the fallback above cannot be
+	// satisfied by an implementation that always answers with one fixed row.
+	Settings->SetAAMode(EGN_AAMode::TSR);
+	const FGNSettingsRow NativeRow = Menu->DescribeSetting(EGNSettingKind::AntiAliasing);
+	if (TestTrue(TEXT("TSR selects a row"), NativeRow.SelectedIndex != INDEX_NONE))
+	{
+		bOk &= TestEqual(TEXT("and the row it selects IS TSR, not the DLSS representative"),
+			NativeRow.OptionValues[NativeRow.SelectedIndex], static_cast<int32>(EGN_AAMode::TSR));
+		bOk &= TestEqual(TEXT("and it renders as TSR"),
+			GNMenuTextForOption(NativeRow, NativeRow.SelectedIndex).ToString(), FString(TEXT("TSR")));
+	}
+
+	// Leave the machine as it was found: this object writes to the config on
+	// shutdown, so an unrestored AAMode would be a test mutating shipped state.
+	Settings->SetAAMode(Original);
+
+	Fixture.Destroy();
+	return bOk;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

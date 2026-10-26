@@ -1866,6 +1866,22 @@ FGNSettingsRow UGNMenuSystem::DescribeSetting(EGNSettingKind Kind) const
 		}
 		Row.SelectedIndex = GNMenuPrivate::FindIndex(
 			Row.OptionValues, static_cast<int32>(Settings->GetAAMode()));
+		// ⛔ THE STORED VALUE CAN BE AN ALIAS, AND THE ROW USED TO LIE ABOUT IT.
+		// The list above is one entry per delivered behaviour, so a config that
+		// stores one of the five non-representative DLSS rows (legal, and kept
+		// legal on purpose) matches nothing here, FindIndex returns INDEX_NONE,
+		// and GNMenuWidget.cpp:875-881 renders INDEX_NONE as "not set" — while
+		// DLSS Super Resolution is exactly what is running. Measured on the
+		// committed whole-page render against `AAMode=DLSSUltraPerf`
+		// (Saved\Config\WindowsEditor\GameUserSettings.ini:42), audit P1-7.
+		//
+		// Resolving the alias is the settings class's job — see the comment on
+		// the list two blocks up for why this file must not re-derive it.
+		if (Row.SelectedIndex == INDEX_NONE)
+		{
+			Row.SelectedIndex = GNMenuPrivate::FindIndex(Row.OptionValues,
+				static_cast<int32>(Settings->GetRepresentativeAAMode(Settings->GetAAMode())));
+		}
 		if (Row.OptionValues.Num() == 0)
 		{
 			Row.bSelectable = false;

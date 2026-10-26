@@ -597,6 +597,30 @@ public:
 	TArray<EGN_AAMode> GetSelectableAAModes() const;
 
 	/**
+	 * The row in GetSelectableAAModes()' list that delivers `Mode`'s behaviour.
+	 *
+	 * The list is de-duplicated by DELIVERED BEHAVIOUR, so five of the six DLSS
+	 * rows and two of the three FSR rows are aliases of a representative that is
+	 * the only one in the list. A config can still legitimately store an alias —
+	 * the ordinals were kept for exactly that — and a menu that looks only for
+	 * the raw ordinal finds nothing, cannot name the mode, and renders its own
+	 * "not set" placeholder while that mode is running.
+	 *
+	 * ⛔ This is here, and not in the menu, because the collapse rule lives here:
+	 * GNMenuSystem.cpp re-deriving which rows are one behaviour is the drift the
+	 * comment above exists to prevent. Measured defect it closes: a config with
+	 * `AAMode=DLSSUltraPerf` (`Saved\Config\WindowsEditor\GameUserSettings.ini:42`)
+	 * rendered the Anti-Aliasing value as "not set" (`Saved\shots\gn_settings_full.png`,
+	 * audit P1-7) while DLSS Super Resolution was the mode in force.
+	 *
+	 * Returns `Mode` unchanged for a native row (Off / TAA / TSR) and for a value
+	 * that matches nothing, so "not set" survives as the honest answer for a
+	 * garbage ordinal.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Graphics")
+	EGN_AAMode GetRepresentativeAAMode(EGN_AAMode Mode) const;
+
+	/**
 	 * True when the currently selected row's UPSCALING QUALITY is decided by the
 	 * render resolution rather than by this class, so the menu should show its
 	 * own explanatory line for it. No copy is supplied here on purpose: every
