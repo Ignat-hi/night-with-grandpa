@@ -520,6 +520,230 @@ ear**: what this section proves is that the code and the files now carry the int
 that the mix is finally right. What changed audibly is 3 dB of routing plus 4.84 dB of file gain on
 the opening cue; §2.1 keeps the per-cue numbers so the next adjustment is arithmetic.
 
+### 4.3 Re-cooked from HEAD, and the settings page proven in a real packaged window
+
+The two archives below are no longer Beta 0's bytes. Both were rebuilt **twice** from the same
+source today: once after the three code changes of this session (§2.1 music trim, §2.2 volume rows,
+§5.1 AA alias), and **again after the floor fix of §4.4** — because the second cook has to carry the
+fix, not merely the third of it that was in the tree when the first one ran.
+
+| Artifact | Beta 0 | Beta 1 (re-cooked 2026-10-26 21:15-21:17) |
+|---|---|---|
+| `Windows\NightWithGrandpa\Binaries\Win64\GrandpaNight-Win64-Shipping.exe` | 180 829 184 B, sha `3A22E9CD.C1AF` | **180 833 792 B** (+4 608), sha `35245AA0176B7FDB016D8405A0BA6FE57AEDF6ACF36215F55FCF848A51FF75B5`, mtime 21:15:14 |
+| `Windows\NightWithGrandpa\Binaries\Win64\GrandpaNight.exe` (Development) | - | **360 235 520 B**, sha `509977B3B032040FE336079E9829A762A54FC1EA1CDD03CE2C1F7C850DE69D67`, mtime 21:17:32 |
+| `Windows\GrandpaNight.exe` (launcher shim) | - | 171 520 B, sha `1E653D722436CD7C54B6D84D1BE59F9C90494C48DADC31EA58067A3F4795FBFF` |
+| `Windows\NightWithGrandpa\Content\Paks\pakchunk0-Windows.pak` | 12 565 945 B, sha `42A23CDA.C7057` | **identical bytes**, 12 565 945 B, sha `42A23CDA72F0456236B760D4575DE1FD00FC6247F592106717D42830728C7057` |
+| `…\pakchunk0-Windows.ucas` | 719 676 480 B | **identical bytes** (sha256 compared, not just size) |
+| `…\pakchunk0-Windows.utoc` | 494 414 B | **identical bytes** |
+| `…\global.ucas` | 3 529 136 B | ⛔ **NOT identical: 3 529 440 B (+304)**, sha `BF31B89B3BF9A4DDA03BF497D1D3D99FC947E75B88E408DA053B595013BE5E56` |
+| `…\global.utoc` | 842 B | ⛔ **NOT identical**: same size 842 B, sha `40F1E9C38550E6C0BF8D1F0FB2AE2BAA8592569FF4700B5234DD2711A2F317FB` |
+
+⛔ **The earlier version of this table said "so did `.ucas`, `.utoc` and `global.*`", and that was
+wrong about the global container.** It is corrected above by hashing `_ship\Beta0` and `_ship\Beta1`
+side by side in one command: the **content chunk** — pak, `.ucas`, `.utoc` — is byte-identical, which
+is the claim that matters, because every audio and voice file ships inside it; but **`global.ucas`
+grew 304 B and `global.utoc` changed bytes at the same length**. What is in the global container and
+why the cook changed it in a C++-only change is **not determined**, so it is recorded as a
+measurement, not explained. The old sentence also appears in the audit (§1 row 10) and is corrected
+there too.
+
+✅ **What proves the shipped exe carries the floor fix — two independent checks, both on the bytes
+that actually ship:**
+
+1. **Archive == project build.** `sha256(Binaries\Win64\GrandpaNight-Win64-Shipping.exe)` equals
+   `sha256(_ship\Beta1\…\GrandpaNight-Win64-Shipping.exe)`, and the same equality holds for the
+   Development pair. So the archive is not a stale copy of an older link.
+2. **The fix's own reflected name is in the binary.** The Shipping executable contains the ASCII
+   string `FloorSafeBandCm` — the property §4.4 adds — while a deliberate negative control
+   (`ZZZ_NegativeControl_NotPresent`) is **absent**, so the scan is not matching everything.
+   `FloorContainmentMarginCm` (pre-existing, also a `UPROPERTY`) is present too; the private,
+   non-reflected `FloorSafeLocation` is absent, which is what reflection-name survival predicts.
+
+⚠ **A hash is not a build identity across cooks, and this table is not a place to compare one.**
+Two cooks of the *same* source produced the **same size and different bytes** for both executables,
+so the sha above identifies exactly this pair of files at 21:15-21:17 and nothing else. Prove
+"the archive is the current build" by the archive-vs-`Binaries` equality, never by remembering a
+hash from an earlier cook. (The PE headers carry a zeroed link timestamp, so the difference is not a
+link clock; its cause is not determined and does not need to be for shipping.)
+
+Receipts: `_staging\w54_buildcookrun_shipping.log` `Took 46,58s to run dotnet.exe, ExitCode=0` /
+`BUILD SUCCESSFUL` / `EXITCODE=0 at 2026-10-26T21:16:32`; `_staging\w54_buildcookrun_dev.log`
+`EXITCODE=0`.
+
+Then the **settings page was driven in a packaged window on both archives** by
+`_staging\w53_packaged_settings.ps1`: hover-verified clicks (a row must repaint before it is
+clicked), a real wheel scroll, `Back` located from the last rendered band, then Play.
+
+| | Development (`w53_dev_*`) | Shipping (`w53_ship_*`) |
+|---|---|---|
+| Settings row hovered | 35 642 px repaint | 35 580 px |
+| page change after the press | 604 880 px | 604 856 px |
+| scroll wheel (`−5`, then `−30` notches) | 344 128 / 400 140 px | 344 127 / 400 132 px |
+| `Back` | hover 36 977 px, then 835 045 px page change | 835 740 px page change |
+| Play → front end closed, night ran, process alive | yes (30 s) | yes (20 s, scene motion 902 134 px) |
+
+Development log (`_staging\w53_dev_settings.log`, 1 909 lines) shows the same sequence in text:
+`:1861` `menu page=EGNMenuPage::Settings lang=1 title='?????????' rows=24`, `:1863`
+`menu state=Settings paused=1 origin=MainMenu`, `:1868` `menu state=Closed paused=0 origin=Closed`,
+`:1907` `cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0`.
+
+⚠ **That `title='?????????'` is not a defect in the UI, and it is also not evidence of one.** The
+packaged log writer does not carry UTF-8, so the Cyrillic title is destroyed at the log boundary —
+measured, not assumed: the file's own bytes contain `?????????` and no `Настройки` anywhere. The
+Cyrillic is proven by the render (§5.2), never by this line.
+
+✅ **The music row is wired end to end in a packaged process.** The Development archive's own
+persisted config (`_ship\Beta1Dev\Windows\NightWithGrandpa\Saved\Config\Windows\GameUserSettings.ini:3`
+`MusicLoudnessDb=-6.000000`, left there by an earlier test) is read back into the row **and** into the
+audio path:
+
+```
+:1877 [GNLog] music trim applied trim_db=-6.00 gain=0.5012 delta_db=-6.00
+:1888 [GNLog] music one-shot clip='CS_INTRO_Arrival' gain_db=-3.00 pitch=1.00 played=1 … trim_db=-6.00
+:1881 [GNLog] voice play id=grandpa_01 … audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00 … audible=1
+```
+
+So a value the player set in a previous session reached the mixer of the next launch. ⚠ **And it is
+why the shipped archive must not carry a `Saved` folder**: `_ship\Beta1` has none (measured — the
+only `GameUserSettings.ini` under either archive is the Dev one), so the shipping default is 0 dB,
+which is what the shipping render in §5.2 shows.
+
+### 4.4 The safety net was not safe: a rescue point with no floor under it
+
+The 360 s packaged night on the Development archive was run for audio reasons, and it found a
+movement defect on the way. At t≈200 s the driver — which only ever holds W — walks the pawn east
+until the ground ends, and the guard that exists to catch exactly that made it worse:
+
+```
+:2007 character PAWN_BELOW_FLOOR trips=1  loc=(6164.1,-2260.1,-51.7) vel=(240.0,0.0,-488.3) falling=1
+      floor_z=99.4 margin=150.0 below_by=1.2  restore=(6043.0,-2260.1,69.9)
+:2008 character PAWN_BELOW_FLOOR trips=2  loc=(6139.2,-2260.1,-51.4) vel=(240.0,0.0,-477.8) falling=1
+      floor_z=99.4 margin=150.0 below_by=0.8  restore=(6043.9,-2260.1,65.1)
+:2009 character PAWN_BELOW_FLOOR trips=3  loc=(6091.0,-2260.1,-52.8) vel=(107.2,0.0,-479.5) falling=1
+      floor_z=99.4 margin=150.0 below_by=2.2  restore=(6043.9,-2260.1,64.5)
+```
+
+**23 trips in 55 s, and every one of them restored the pawn to the same place** —
+`restore=(6043.9,-2260.1,64.5)` against a floor at `99.4`. The rescue point was **35 cm below the
+floor it was supposed to rescue onto**, so the pawn was put back into the void, fell again, and
+re-tripped one to two seconds later. On screen that is the last third of the night: mean frame
+luminance collapses from 31.4 → 29.3 → 18.6 → **2.7** and never recovers
+(`w45_w53_ship_t249.png`, `w45_w53_devnight_t249.png`).
+
+**The cause is one clause, and it is not a tolerance.** The rescue point was refreshed on
+
+```cpp
+if (!bFalling && Location.Z >= FloorDatumZ - FloorContainmentMarginCm)  // 150 cm
+```
+
+which asks **only about height**. A pawn that has just stepped off the edge is still `!bFalling` for
+several frames (the movement component has not switched modes yet) and is still inside
+`datum − 150`, so **the frames with no ground under them at all were recorded as the safe place to
+return to**. Height is not evidence of a floor.
+
+**The fix** holds the rescue point to the same standard the datum already uses — a confirmed floor
+under the pawn — plus a narrow band, because a rescue point one step below the floor is a rescue
+into a fall:
+
+```cpp
+if (!bFalling && bFloorUnderPawn && Location.Z >= FloorDatumZ - FloorSafeBandCm)  // 30 cm
+```
+
+`bFloorUnderPawn` is the trace the datum block already takes at the top of the same function, so this
+costs no extra trace. `FloorSafeBandCm = 30.0f` is a new property with the measurement written into
+its comment, and the legitimate descent is unaffected: the datum steps down **two blocks earlier in
+the same tick**, so the band moves with the pawn — which is what
+`NightWithGrandpa.GameplayPark.Containment.ALegitimateDescentIsNotAFall` already pins.
+
+The new test is `NightWithGrandpa.GameplayPark.Containment.ARescuePointWithoutAFloorIsNeverUsed`. It
+is written to **fail on the pre-fix code**: the pawn steps sideways off the slab at *exactly* the
+safe standing height (so the old rule records it), is then dropped 5 000 cm, and the assertion is on
+**where the rescue lands** — over the slab, not over the hole. An assertion that only checked "the
+pawn is back on the floor" would pass either way.
+
+That is not a hope, it was measured in both directions. Restoring the two old clauses, rebuilding and
+running the single test:
+
+```
+found=1  started/completed 1 / 1  Success / Fail 0 / 1
+Verbose: character PAWN_BELOW_FLOOR trips=1 loc=(3000.0,0.0,-4918.0) … restore=(3000.0,0.0,82.0)
+Error: Expected 'the rescue landed on the slab (x=3000.0 of an off-slab x=3000.0) …' to be true.
+```
+
+— the rescue landed at **x=3000**, which is the off-slab position, i.e. over nothing. With the fix
+back in, the same test is `Success / Fail 1 / 0` and the guard's own line reads
+`restore=(0.0,0.0,82.0)`. Receipts: `_staging\onetest_revertold_nullrhi.log.copy`,
+`_staging\onetest_fixed_nullrhi.log.copy`, driven by `_staging\w53_one_test.ps1` (a narrowed run, so
+it is quoted as **one test's verdict, never as a suite count**).
+
+Full suite after the fix, `_staging\testrun_floorband2_nullrhi.log`: **241 found / 240 Success /
+1 Fail**, found=241 verdict=241 missing=0, and the one red is the intentional
+`EscapeAndLoseGatesResolveAgainstRealLevels`.
+
+⛔ **Correction to my own first read of the fix, measured.** The pre-fix luminance sequence above is
+right, and I briefly thought it was not: my first instrument sampled the **whole window**, title bar
+included, and read `39.5 / 37.7 / 27.5 / 12.9 / 13.1 / 13.0` — flat, no collapse. Cropping to the
+**client area** (start 31 px down, the title bar height) reproduces the recorded numbers exactly:
+`31.19 / 29.09 / 19.03 / 2.65`. The bar is a bright 25 px stripe that holds the mean up by ~10; the
+scene under it is black. So the number in this section stands, my re-reading was the faulty
+instrument, and the crop is now part of how this measurement is described.
+
+**And the fix, executed in a packaged process rather than asserted from source.** The same 360 s
+Development night, same driver, same held-W cadence, re-cooked archive
+(`_ship\Beta1Dev`, run `_staging\w54_devnight.log`, 2 043 lines, `alive=True elapsed_s=369`,
+`scene motion 347 078 px`, `night survived … elapsed_s=360.001 event=OnNightSurvived` at `:2040`):
+
+| | pre-fix (`w53_devnight.log`) | post-fix (`w54_devnight.log`) |
+|---|---|---|
+| trips | 23, `:2007`–`:2048` | 15, `:2001`–`:2034` |
+| `restore.z − floor_z` | **−34.9 cm** (64.5 / 65.1 / 69.9 vs `floor_z=99.4`) | **0.0 cm** (99.5 vs `floor_z=99.5`, every trip) |
+| re-fell inside the same second | 10 of 22 gaps | 3 of 14 gaps |
+| client-area mean luma at t=249 / t=369 | 2.65 / 2.75 | **3.44 / 3.79** |
+
+So the arithmetic of the rescue changed exactly as designed: **every rescue now lands on the floor**,
+where before every one landed 35 cm under it, and the frame-rate re-fall cadence drops by half.
+
+⛔ **But the player-visible symptom did not change, and this section must not imply that it did.**
+Client-area luminance at the same timestamps is 3.44 / 3.79 against 2.65 / 2.75 — still black by any
+measure, including the eye (`w45_w54_devnight_t369.png` is a black frame with a title bar, exactly
+like `w45_w53_devnight_final.png`). The pawn is now put back **on** the floor at `x≈6010`, and the
+camera at that spot looks east at a world that ends at `x≈6100`: the ground is under the player and
+nothing is in front of him. **The black screen was never caused by the containment loop** — the loop
+was one entry in the log, and the darkness is the park's open eastern edge. What the fix bought is
+that a player who walks off is returned to solid ground instead of being dropped into the void at
+frame rate.
+
+⚠ **And the trips still happen, for an honest reason: the driver holds W.** All 15 fall inside three
+input bursts (`16:29:11-12`, `16:30:13-17`, `16:31:08-12`) separated by 61 s and 51 s with **zero**
+trips in between — the guard does not loop on its own, the instruction walks back over the edge. A
+real player who stops walking stays put. The edge is still unfenced, and the honest fix is geometry
+or a rim blocker; it is recorded as open, not claimed closed.
+
+### 4.5 The instrument that reported "no game window" while the window was on screen
+
+The first attempt at the 360 s Development night ended in `ABORT: no game window` and left the game
+running in its front end for four minutes. It was not the game. `Process.MainWindowHandle` returned
+`[IntPtr]::Zero` for the whole 120 s of the driver's wait while the process owned a **visible**
+top-level window — measured by enumerating the window manager directly, not by trusting the .NET
+property:
+
+```
+visible=True  rect=(312,125)-(1608,884)  title='NightWithGrandpa (64-bit Development PCD3D_SM6)'
+```
+
+`_staging\w45_beta_driver.ps1` now falls back to `EnumWindows` and picks the largest visible window
+whose title contains `NightWithGrandpa` **and** whose owner process is a `GrandpaNight`, so a splash
+or a tooltip cannot win; `MainWindowHandle` stays only as the fast path. `_staging\w53_packaged_settings.ps1`
+carried the same probe and got the same fallback, in the same shape, because the defect was in the
+probe and not in either script's purpose. Re-run on the same archive:
+`window=13895328 waited=3s title='NightWithGrandpa (64-bit Development PCD3D_SM6)'`, menu
+screenshot, hover-verified Play (`hover repaint=35642 px`), `the rows are gone -- the menu closed`,
+`night started: True`.
+
+⛔ **Same species as the click bugs documented above the P/Invokes in that file** — an instrument
+fault that reads exactly like a product defect, and the only thing that distinguished them was
+proving the probe before believing its verdict.
+
 ## 5. Render gate (native vision, not a VLM)
 
 `Research\evidence\beta1_front_end.png` — title **«Ночь с Дедом»**, subtitle "Night with Grandpa",
@@ -569,18 +793,49 @@ config must not be papered over with a mode nobody selected.
 `ReflexMode=Off`; `Nanite: 1` is `bNaniteEnabled=True` rendered as a raw bool; `Resolution Scale: 0`
 follows `bUseDynamicResolution=False` / `DynamicResolutionFrameTarget=0`, and
 `GetResolutionScaleInformationEx` derives the scale from `GetScreenResolution()`, which a headless
-renderer does not have — so 0 can be the fixture. **Whether a windowed packaged process shows a
-non-zero scale is `UNVERIFIED`**, and it is recorded as a readability note rather than a lie.
+renderer does not have — so 0 can be the fixture. **Measured now in a real windowed packaged
+process on both archives** (`_staging\w53_dev_settings_top.png`, `_staging\w53_ship_settings_top.png`,
+1280×720 window, live swapchain): the row **still reads `0`**. So it is not a headless artifact, it
+is what this build returns; it stays a readability note rather than a lie, and it is fixed by giving
+the row a human-readable fallback, not by changing the setting.
+
+### 5.2 The settings page, in both packaged archives
+
+`_staging\w53_dev_settings_top.png` / `_staging\w53_dev_settings_bottom.png` (Development
+`097e2f7` archive) and `_staging\w53_ship_settings_top.png` / `_staging\w53_ship_settings_bottom.png`
+(**Shipping**). Same three questions, answered from the images:
+
+* **Does it render?** Yes — a real Slate page over the live park backdrop: title **«Настройки»**,
+  a two-column row list with right-aligned values, and a **visible scrollbar** on the right edge.
+* **Can the player leave it?** Yes, on both archives, and measured rather than assumed: `Back` was
+  located from the last rendered band, hover-confirmed, and pressing it changed 835 045 px
+  (Development) / 835 740 px (Shipping) of the page.
+* **Can the player read it?** Yes — every row legible, and the disabled rows say *why* they are
+  disabled instead of going blank: `FrameGeneration (Не поддерживается этим компьютером)`,
+  `Вывод HDR (Не работает на этом дисплее)`, `Трассировка путей (NotInThisBuild)`.
+
+The two rows this session added are on the page in the **shipped** build, with their bounds spelled
+out: `Громкость музыки (дБ) 0 (−24 – 6)` and `Общая громкость (дБ) 0 (−60 – 12)`, directly above
+`Калибровка нитс` and `Назад`. The Development render shows `−6` where Shipping shows `0`, which is
+exactly the persisted-config difference §4.3 describes — the same code, two different saved states.
+
+This closes the audit's **P2-5 (scrollbar visually unverified)** and the packaged half of **P1-7**:
+the page had only ever been rendered through `FWidgetRenderer`, where the scrollbar was byte-identical
+whether visible or not. A live Slate window is the instrument that could see it, and it sees it.
 
 ---
 
 ## 6. Known issues carried by Beta 1
 
 1. **Shipping writes no log.** `-abslog=` produces no file from the Shipping executable, so the
-   packaged proof has to come from the Development archive. The two archives differ in their
-   executable only; the audio data is hash-identical in both (`44/44` voice, `12/12` music), and
-   the Shipping exe and pak are bit-for-bit Beta 0's — but the honest statement is "proven in
-   Development, hash-verified in Shipping", not "proven in Shipping".
+   packaged proof has to come from the Development archive. ⚠ **Corrected 2026-10-26: the two
+   archives no longer share an executable.** Only the **pak** is still bit-for-bit Beta 0's
+   (`42A23CDA…C7057`, content untouched); the Shipping exe is **+4 608 B** because three code fixes
+   landed (§4.3). It keeps its old property of stripping log literals — re-verified this session by
+   scanning the Shipping binary as ASCII *and* UTF-16 for `music trim applied` and `music bed clip=`:
+   neither is present, while the reflection names `MusicLoudnessDb` and `GetRepresentativeAAMode`
+   are. The honest statement is therefore "**behaviour proven in Development; Shipping judged by
+   pixels and by input**" (§4.3, §5.2), not "proven in Shipping".
 2. **The Development build opens a TCP control listener on port 1985** (`LogTrace: Display: Control
    listening on port 1985`, engine `Runtime\TraceLog\Private\Trace\Control.cpp:135`), which makes
    Windows Firewall prompt on first launch. While that prompt is up it owns the foreground and
@@ -607,14 +862,30 @@ non-zero scale is `UNVERIFIED`**, and it is recorded as a readability note rathe
 6. **Audio has been measured, not listened to.** Every number here is an instrument reading. No
    human has played Beta 1 with speakers on, and "nothing clips" is a claim about dBTP, not a
    claim about how it sounds.
+7. **The park's ground still ends near x≈6100 on the y≈−2260 line, and the edge is open geometry.**
+   The guard now returns the player to solid ground instead of dropping him into a 23-trip fall
+   loop (§4.4), so this stopped being a black-screen soft-lock — but a player who walks east for
+   two minutes will still be bounced rather than stopped, and the honest fix is level geometry (or
+   a rim blocker), not C++. Measured from `_staging\w53_devnight.log:2007`-`:2048`.
+8. **Death is a fade to black with no death screen.** `PlayDeathFadeToBlack()` runs, then
+   `OnDeathCommitted()` fires as a presentation hook with **no C++ implementer and no Blueprint
+   behind it**, so the screen stays black with no text. It is recoverable — Escape opens the pause
+   menu and `AbandonNight` returns to the front end — but a player is told nothing. Recording it as
+   a gap rather than papering over it: the fix is a widget, not a log line.
 
 ---
 
 ## 7. Not done, and why
 
-* **No C++ changes.** The tree's code is Beta 0's, which keeps the executable byte-identical and
-  makes the audio delta the only variable. The open code-adjacent items (camera-cut content, the HDR
-  branch's missing runtime coverage) are documented with their exact fix sites instead.
+* ~~**No C++ changes.** The tree's code is Beta 0's, which keeps the executable byte-identical and
+  makes the audio delta the only variable.~~ **Superseded 2026-10-26 by three deliberate code fixes,
+  each committed separately and each with a test or a render behind it:** the music trim's single
+  source of truth (`65ae158`), the player-owned music/master volume rows (`62d1ca0`), and the AA
+  row's alias fallback (`097e2f7`). That "byte-identical executable" was a deliberate Beta 0
+  constraint — it kept the audio measurement clean — and it is now spent: Beta 1's executable is a
+  different binary on purpose, and every delta it carries is named in §2.1, §2.2 and §5.1. The open
+  code-adjacent items (camera-cut content, the HDR branch's missing runtime coverage) are still
+  documented with their exact fix sites instead of being attempted blind.
 * **No third-party normalisation or loudnorm pass.** Gain staging only, so no cue's internal
   dynamics were rewritten. Pro‑L 2 stayed at a 0 dBFS safety threshold and never engaged as a
   compressor.

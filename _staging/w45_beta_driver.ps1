@@ -53,6 +53,49 @@ public class W45D {
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
     [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
 
+    // MEASURED 2026-10-26: Process.MainWindowHandle can read [IntPtr]::Zero for two minutes while
+    // the process owns a perfectly visible top-level window -- the dev build's was on screen at
+    // (312,125)-(1608,884) titled "NightWithGrandpa (64-bit Development PCD3D_SM6)" and the old
+    // wait loop gave up with "ABORT: no game window" and left the game running. That is the same
+    // species of failure as every other input bug in this file: an instrument fault wearing the
+    // costume of a product defect. So the handle is enumerated from the window manager instead,
+    // and MainWindowHandle is only the fast path.
+    [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowsProc cb, IntPtr l);
+    public delegate bool EnumWindowsProc(IntPtr h, IntPtr l);
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] public static extern int GetWindowTextLength(IntPtr h);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);
+    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+
+    // Largest visible top-level window whose title says NightWithGrandpa and whose owner is a
+    // GrandpaNight process. Title is matched, pid is checked, and size breaks ties, so a splash or
+    // a tooltip cannot win.
+    public static IntPtr FindGameWindow() {
+        IntPtr best = IntPtr.Zero;
+        int bestArea = 0;
+        EnumWindows(delegate(IntPtr h, IntPtr l) {
+            if (!IsWindowVisible(h)) return true;
+            int n = GetWindowTextLength(h);
+            if (n <= 0) return true;
+            System.Text.StringBuilder sb = new System.Text.StringBuilder(n + 2);
+            GetWindowText(h, sb, sb.Capacity);
+            if (sb.ToString().IndexOf("NightWithGrandpa", StringComparison.OrdinalIgnoreCase) < 0) return true;
+            uint pid;
+            GetWindowThreadProcessId(h, out pid);
+            bool ours = false;
+            try { ours = System.Diagnostics.Process.GetProcessById((int)pid).ProcessName.StartsWith("GrandpaNight", StringComparison.OrdinalIgnoreCase); }
+            catch { ours = false; }
+            if (!ours) return true;
+            RECT r;
+            if (!GetWindowRect(h, out r)) return true;
+            int area = (r.Right - r.Left) * (r.Bottom - r.Top);
+            if (area > bestArea) { bestArea = area; best = h; }
+            return true;
+        }, IntPtr.Zero);
+        return best;
+    }
+
     public static string Capture(IntPtr h, string path) {
         RECT cr;
         if (!GetClientRect(h, out cr)) return null;
@@ -194,6 +237,18 @@ GameDefaultMap=/Game/GrandpaNight/Maps/$DefaultMapOverride.$DefaultMapOverride
         $p.Refresh()
         if ($p.HasExited) { Write-Output "EXITED_EARLY code=$($p.ExitCode) after ${i}s"; break }
         if ($p.MainWindowHandle -ne [IntPtr]::Zero) { $h = $p.MainWindowHandle; break }
+    }
+    if ($h -eq [IntPtr]::Zero) {
+        # MainWindowHandle stayed zero. That is not "no window" -- ask the window manager.
+        for ($k = 0; $k -lt 60; $k++) {
+            $cand = [W45D]::FindGameWindow()
+            if ($cand -ne [IntPtr]::Zero) {
+                $h = $cand
+                Write-Output "window=$h from EnumWindows after MainWindowHandle read 0 for ${i}s"
+                break
+            }
+            Start-Sleep -Seconds 1
+        }
     }
     if ($h -eq [IntPtr]::Zero) { Write-Output 'ABORT: no game window'; exit 2 }
     Write-Output "window=$h waited=${i}s title='$($p.MainWindowTitle)'"

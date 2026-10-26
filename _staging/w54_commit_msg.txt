@@ -1,0 +1,66 @@
+character: a rescue point needs a floor under it, not just the right height
+
+A 360 s packaged night on Development walked off the park's ground at x ~= 6100 and the
+containment guard made it worse: 23 PAWN_BELOW_FLOOR trips in 55 s, every one of them
+restoring the pawn to (6043.9, -2260.1, 64.5) against a floor at 99.4. The rescue point was
+35 cm BELOW the floor it was supposed to rescue onto, so the pawn was put back into the void,
+fell again, and re-tripped one to two seconds later. The last third of that night is a black
+screen with the game still running (mean frame luminance 31.4 -> 29.3 -> 18.6 -> 2.7).
+
+The cause is one clause and it is not a tolerance. The rescue point was refreshed on
+
+    if (!bFalling && Location.Z >= FloorDatumZ - FloorContainmentMarginCm)   // 150 cm
+
+which asks only about HEIGHT. A pawn that has just stepped off the edge is still !bFalling for
+several frames while the movement component has not switched modes, and is still inside
+datum - 150, so the frames with no ground under them at all were recorded as the safe place to
+return to. Height is not evidence of a floor.
+
+The rescue point is now held to the standard the datum already uses -- a confirmed floor under
+the pawn (bFloorUnderPawn, the trace the same function already takes at the top, so no extra
+cost) -- plus a narrow band (FloorSafeBandCm = 30.0f, new property, measurement in its comment).
+A legitimate descent is unaffected: the datum steps down two blocks earlier in the same tick,
+so the band moves with the pawn. NightWithGrandpa.GameplayPark.Containment.ALegitimateDescentIsNotAFall
+already pins that, and it stays green.
+
+New test NightWithGrandpa.GameplayPark.Containment.ARescuePointWithoutAFloorIsNeverUsed, and it
+is proven load-bearing in both directions by reverting the two clauses and rebuilding:
+
+    pre-fix : Fail   restore=(3000.0,0.0,82.0)   <- the off-slab position, over nothing
+              "Expected 'the rescue landed on the slab (x=3000.0 of an off-slab x=3000.0) ...'"
+    fixed   : Success restore=(0.0,0.0,82.0)     <- the slab
+
+Receipts: _staging/onetest_revertold_nullrhi.log.copy, _staging/onetest_fixed_nullrhi.log.copy.
+
+Suite (both directions measured with run_suite.ps1, not a narrowed filter):
+241 found / 240 Success / 1 Fail under -nullrhi -- _staging/testrun_floorband2_nullrhi.log.
+The single red is the intentional EscapeAndLoseGatesResolveAgainstRealLevels.
+
+NOT fixed, and recorded as such: the ground still ends near x ~= 6100 on that line. A player who
+walks off it is now bounced back to solid ground instead of being dropped into a loop; the edge
+itself is a level/content defect (geometry or a rim blocker), not a code one.
+
+MEASURED AFTERWARDS, IN A PACKAGED PROCESS, AND ONE CLAIM WITHDRAWN
+
+The same 360 s night was re-run on the re-cooked Development archive
+(_staging/w54_devnight.log, 2043 lines, win at :2040):
+
+    restore.z - floor_z : -34.9 cm  ->  0.0 cm   (every trip now lands ON the floor)
+    same-second re-falls : 10 of 22 gaps  ->  3 of 14 gaps
+    trips                : 23  ->  15
+
+and all 15 post-fix trips fall inside three input bursts (16:29:11, 16:30:13, 16:31:08) with
+61 s and 51 s of ZERO trips between them -- the guard does not loop on its own, the held W walks
+back over the edge.
+
+WITHDRAWN: the sentence above implying the black screen was the loop. It was not. Client-area
+mean luminance at t=249 / t=369 is 3.44 / 3.79 after the fix against 2.65 / 2.75 before -- still
+black to the eye. The pawn is now returned onto the floor at x ~= 6010, where the ground is under
+him and the world ends in front of him at x ~= 6100, so the darkness is the park's open eastern
+edge and never was the containment bug. That edge is still open; this commit fixes where a rescue
+lands, not what the player sees there.
+
+ALSO IN THIS COMMIT: the 44 conformed voice WAVs, which were delivered to both archives but never
+committed (65ae158 carried 0 voice files); and the window-probe fix in the two packaged drivers,
+where Process.MainWindowHandle read zero for 120 s while the game's window was on screen
+(rect=(312,125)-(1608,884)) and a whole run was lost to "ABORT: no game window".

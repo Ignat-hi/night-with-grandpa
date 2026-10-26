@@ -1770,6 +1770,102 @@ bool FGNPlayerDatumStepsDownOnAGroundedDescentTest::RunTest(const FString& Param
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNPlayerRescuePointNeedsAFloorUnderItTest,
+	"NightWithGrandpa.GameplayPark.Containment.ARescuePointWithoutAFloorIsNeverUsed",
+	GNGameplayParkTestPrivate::GNGameplayParkTestFlags)
+
+bool FGNPlayerRescuePointNeedsAFloorUnderItTest::RunTest(const FString& Parameters)
+{
+	using namespace GNPlayerContainmentTestPrivate;
+
+	// THE DEFECT THIS PINS, measured in a shipped-archive night rather than imagined:
+	// a pawn that steps into a gap in the floor is still `!bFalling` for a few frames,
+	// and those frames used to be recorded as the place to rescue to. The guard then
+	// restored the pawn INTO the gap and re-tripped every 1-2 s - 23 `PAWN_BELOW_FLOOR`
+	// lines in one 360 s night, every one of them with
+	// `restore=(6043.9,-2260.1,64.5)` against `floor_z=99.4`
+	// (`_staging\w53_devnight.log:2007`-`:2048`).
+	//
+	// So the assertion that matters is about WHERE the rescue lands, and the position
+	// it must not land on is one step outside the floor with the same height as the
+	// floor. Height alone passed the old test; it must not pass this one.
+
+	FScopedContainmentWorld World(TEXT("ContainmentNoFloorRescue"));
+	if (!World.IsUsable())
+	{
+		return SkipContainment(*this, World.DebugName);
+	}
+
+	// Two trips below, so two expected Error lines. Declared rather than silenced,
+	// for the reason the sibling test states in full: the guard logs at Error on
+	// purpose, and the automation framework fails a test on any undeclared Error.
+	AddExpectedErrorPlain(TEXT("character PAWN_BELOW_FLOOR"),
+		EAutomationExpectedErrorFlags::Contains, 2);
+
+	if (World.AddFloor(SlabCentreForTopFace(0.0f), SlabExtent()) == nullptr)
+	{
+		return SkipContainment(*this, TEXT("the engine cube did not load, so no floor exists"));
+	}
+
+	AGNCharacter* const Pawn = World.World->SpawnActor<AGNCharacter>(
+		AGNCharacter::StaticClass(),
+		FTransform(FVector(0.0, 0.0, CapsuleHalfHeightCm)));
+	TestNotNull(TEXT("the pawn spawns"), Pawn);
+	if (Pawn == nullptr)
+	{
+		return false;
+	}
+
+	Pawn->UpdateFloorContainment(0.016f);
+	TestTrue(TEXT("the datum latched while the pawn stood on the floor"),
+		Pawn->IsFloorContainmentArmed());
+	const float Datum = Pawn->GetFloorDatumZ();
+
+	// Step sideways off the slab's edge and stay at the SAME height: grounded-looking,
+	// at the exact height of a place that is safe, and standing over nothing. This is
+	// the frame the old rule recorded, because it asked only about height.
+	static constexpr float OffSlabX = 3000.0f;   // slab half-span is 2000
+	Pawn->SetActorLocation(FVector(OffSlabX, 0.0, Datum), false, nullptr,
+		ETeleportType::TeleportPhysics);
+	Pawn->UpdateFloorContainment(0.016f);
+
+	TestEqual(TEXT("CONTROL: standing outside the floor is not itself a containment failure, ")
+		, Pawn->GetFloorContainmentTrips(), 0);
+
+	// Now drop him. Whatever the rescue point is, it has to be over the slab.
+	Pawn->SetActorLocation(FVector(OffSlabX, 0.0, Datum - 5000.0f), false, nullptr,
+		ETeleportType::TeleportPhysics);
+	Pawn->UpdateFloorContainment(0.016f);
+
+	TestEqual(TEXT("the fall tripped the guard exactly once"), Pawn->GetFloorContainmentTrips(), 1);
+
+	// The discriminating assertion. On the pre-fix rule the rescue point had been
+	// refreshed to (3000, 0, datum) one step earlier, so the pawn came back out over
+	// nothing and this reads 3000. With the floor clause it comes back to the last
+	// place a floor was confirmed under it, which is the slab.
+	TestTrue(*FString::Printf(TEXT("the rescue landed on the slab (x=%.1f of an off-slab x=%.1f), ")
+		"so the rescue point needs a floor under it and not merely the right height",
+		static_cast<float>(Pawn->GetActorLocation().X), OffSlabX),
+		FMath::Abs(static_cast<float>(Pawn->GetActorLocation().X)) <= 2000.0f);
+
+	TestTrue(TEXT("and the rescued pawn is at the floor's own standing height, not below it"),
+		static_cast<float>(Pawn->GetActorLocation().Z) >= Datum - 1.0f);
+
+	// A rescue point is also what the prevention probe keys on (`FloorSafeLocation`
+	// being non-zero), so a rule that stopped refreshing it entirely would silently
+	// disable the probe. This proves the walk on the slab still refreshes it.
+	Pawn->SetActorLocation(FVector(0.0, 0.0, Datum), false, nullptr,
+		ETeleportType::TeleportPhysics);
+	Pawn->UpdateFloorContainment(0.016f);
+	Pawn->SetActorLocation(FVector(OffSlabX, 0.0, Datum - 5000.0f), false, nullptr,
+		ETeleportType::TeleportPhysics);
+	Pawn->UpdateFloorContainment(0.016f);
+	TestTrue(TEXT("CONTROL: after a grounded step the rescue point is refreshed again")
+		, FMath::Abs(static_cast<float>(Pawn->GetActorLocation().X)) <= 2000.0f);
+
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNParkSpawnAnchorIsTheDesignStartTest,
 	"NightWithGrandpa.GameplayPark.Containment.TheDesignSpawnIsInsideThePark",
 	GNGameplayParkTestPrivate::GNGameplayParkTestFlags)

@@ -1288,6 +1288,24 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Grandpa|Movement")
 	float FloorArmingTraceCm = 1000.0f;
 
+	/**
+	 * The band around the datum within which a position may be recorded as the
+	 * rescue point, in cm.
+	 *
+	 * ⛔ 30, not `FloorContainmentMarginCm` (150), and the difference is a measured
+	 * defect rather than a preference. The rescue point used to be refreshed on
+	 * `!bFalling && Z >= datum - margin`, which asks nothing about whether a floor
+	 * exists under it. On a 360 s packaged night the pawn walked into a gap in the
+	 * park floor at x≈6100 and the guard recorded the frames just after it left the
+	 * ground - still `!bFalling`, still "within the margin" - as SAFE. Restoring
+	 * there put the pawn back into the void, so the guard re-tripped every 1-2 s:
+	 * 23 `PAWN_BELOW_FLOOR` lines, all with `restore=(6043.9,-2260.1,64.5)` against
+	 * `floor_z=99.4` (`_staging\w53_devnight.log:2007`-`:2048`). A rescue point 35 cm
+	 * under the floor it is meant to rescue onto is not a rescue.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Grandpa|Movement")
+	float FloorSafeBandCm = 30.0f;
+
 	/** The absolute floor reference. Measured, compared, never derived from the
 	 *  pawn while it is in the air. See UpdateFloorContainment. */
 	float FloorDatumZ = 0.0f;

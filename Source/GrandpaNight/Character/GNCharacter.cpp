@@ -1024,9 +1024,24 @@ void AGNCharacter::UpdateFloorContainment(float DeltaSeconds)
 	// Refreshed on every grounded, in-bounds sample, and separate from the datum
 	// for the reason it has to be: a rescue point that is only ever the spawn
 	// teleports the pawn back to t=0 and throws away wherever it had walked.
-	// "In-bounds" means at or above datum - margin, so an off-world position can
-	// never be recorded as safe.
-	if (!bFalling && Location.Z >= FloorDatumZ - FloorContainmentMarginCm)
+	//
+	// ⛔ "In-bounds" used to mean `Z >= datum - margin` and nothing else, and that
+	// was the defect, not a tolerance. Height is not evidence of a floor: a pawn
+	// that has just stepped into a hole is ABOVE `datum - margin` for several
+	// frames while `IsFalling()` has not flipped yet, so those frames - the ones
+	// with no ground under them at all - were recorded as the place to rescue to.
+	// The guard then restored the pawn into the void and re-tripped 1-2 s later,
+	// 23 times in one packaged night (`_staging\w53_devnight.log:2007`-`:2048`,
+	// `restore=(6043.9,-2260.1,64.5)` against `floor_z=99.4`).
+	//
+	// So the rescue point is now held to the SAME standard the datum is: a
+	// confirmed floor under the pawn (`bFloorUnderPawn`, the one trace already
+	// taken above) and a narrow band around the datum (`FloorSafeBandCm`), because
+	// a rescue point even one step below the floor is a rescue into a fall. A
+	// legitimate descent still records here - the datum steps down first, two
+	// blocks above, so the band moves with it.
+	if (!bFalling && bFloorUnderPawn
+		&& Location.Z >= FloorDatumZ - FloorSafeBandCm)
 	{
 		FloorSafeLocation = Location;
 	}
