@@ -1269,6 +1269,39 @@ tree beside the exe, and `voice_wav 44` + `voice_subtitles True` is the hard gat
 `UGNVoiceSubsystem` resolves those through the real filesystem, never through the pak, so a pak-only
 archive would be a mute game.
 
+#### 6.9.8 What the packaged run logs about the things packaging usually breaks
+
+One 45 s packaged session with RHI up and logging compiled in (Development archive, decision 18),
+1910 lines (`_staging/w46_dev_cutscene3.snap.log`):
+
+**It reaches the game, and the map it reaches is the authored one.** The classic packaged failures in
+this area are a GameMode that only exists in editor config and a default map that was never cooked; both
+would show here, and neither does:
+
+```
+:1712 UEngine::Browse Started Browse: "/Game/GrandpaNight/Maps/L_ParkNight?Name=Player"
+:1714 LogLoad: LoadMap: /Game/GrandpaNight/Maps/L_ParkNight?Name=Player
+:1721 LogAudio: Display: Audio Device (ID: 1) registered with world 'L_ParkNight'.
+:1723 LogLoad: Game class is 'GrandpaNightGameMode'
+:1724 LogWorld: Bringing World /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight up for play (max tick rate 0)
+```
+
+`Config/DefaultEngine.ini:2` `GameDefaultMap=/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight` is the
+setting the archive is obeying, and `:1723` shows the GameMode resolved from the cook.
+
+| what a package usually breaks | measured in that run |
+|---|---|
+| a cloth asset that exists only in editor data | `:1742` `LogChaosClothAsset: Display: [CA_GN_Cloak] Serialize: cooked load.` and `:1743` `LogSkeletalMesh: USkeletalMeshComponent: Recreating Clothing Actors for 'CharacterMesh0' with 'GN_Grandpa_v43'` — the cloak loads **from the cook** and is bound to the shipped mesh |
+| plugins that do not mount outside the editor | `:303`..`:309` mount `DLSS`, `StreamlineDLSSG`, `StreamlineNGXCommon`, `DLSSMoviePipelineSupport`; `LogPluginManager: Error` = **0** |
+| packages a loaded map asks for and the pak lacks | exactly **one**, twice: `:1563` `LogStreaming: Warning: LoadPackage: SkipPackage: /ResonanceAudio/ResonanceSubmixDefault (0x30C8723EB0E7B477) - The package to load does not exist on disk or in the loader` and `:1564` its `Failed to find object` twin. Same pair, once per map, in the four-map rotation (6.9.3); this project does not use that submix |
+| shader/PSO failure on a first launch | **70** `LogRHI: Display: Encountered a new graphics PSO: N (PSOPrecacheState: Missed)` lines, first at `:1792` — precache **misses**, which are the ordinary first-launch path, and no pipeline-state failure line exists |
+| crashes, asserts, ensures | `LogWindows: Error` **0**, `Fatal error` **0**, `Ensure condition failed` **0** — with the instruments proved against logs that carry them: `_staging/b41.log` holds `fatal error C1083`, `_staging/w45_devpost.log` holds one `Ensure condition failed` |
+| the accepted cloth write-back skips | **0** in this window, instrument proved on `_staging/w44_cloth_postM4_night.log` (**6** hits). The known issue is a *rate* — about 6 per 360 s night — so a 45 s session is not expected to carry one, and this zero does not refute it |
+
+That last row is the honest form of "the cloth defect is unchanged": the packaged build loads the
+cooked cloth asset and binds it to the mesh, and the write-back skips remain a measured rate in a long
+night rather than a packaging symptom.
+
 ## 7. Decisions taken this session
 
 | # | Decision | Rationale |
