@@ -376,11 +376,25 @@ namespace GNRenderTestsPrivate
 	bool RenderWidgetToPng(WidgetType* Widget, const TCHAR* FileName,
 						   int32& OutTextPixels, int32& OutOpaquePixels,
 						   TArray<FColor>* OutPixels = nullptr,
-						   int32* OutHotPixels = nullptr)
+						   int32* OutHotPixels = nullptr,
+						   int32 Width = DrawW, int32 Height = DrawH)
 	{
 		OutTextPixels = 0;
 		OutOpaquePixels = 0;
 		int32 HotPixels = 0;
+
+		// Width/Height default to the 1280x720 frame every existing caller wants,
+		// and exist as parameters for ONE reason: a page taller than 720 px can
+		// only be photographed whole on a taller canvas. The settings page is now
+		// such a page (21 rows, ~1200 px of content), and its LAST rows - the
+		// volume rows and the Back row that lets a player leave - are exactly the
+		// ones a 720 px capture cannot show. A gate that cannot see the bottom of
+		// the page is a gate with a blind spot at the one row that is a soft-lock
+		// if it is missing.
+		if (Width <= 0 || Height <= 0)
+		{
+			return false;
+		}
 
 		if (!CanRenderHere())
 		{
@@ -421,7 +435,7 @@ namespace GNRenderTestsPrivate
 		FWidgetRenderer Renderer(/*bUseGammaCorrection*/ false,
 								 /*bInClearTarget*/ true);
 		UTextureRenderTarget2D* Target =
-			Renderer.DrawWidget(Widget->TakeWidget(), FVector2D(DrawW, DrawH));
+			Renderer.DrawWidget(Widget->TakeWidget(), FVector2D(Width, Height));
 		if (Target == nullptr)
 		{
 			return false;
@@ -438,7 +452,7 @@ namespace GNRenderTestsPrivate
 		// ReadLinearColor would hand back HDR float data; an 8-bit BGRA read is
 		// what a PNG wants and what "is this pixel white" is decidable from.
 		const bool bRead = Resource->ReadPixels(Pixels, FReadSurfaceDataFlags(RCM_UNorm));
-		if (!bRead || Pixels.Num() != DrawW * DrawH)
+		if (!bRead || Pixels.Num() != Width * Height)
 		{
 			return false;
 		}
@@ -483,7 +497,7 @@ namespace GNRenderTestsPrivate
 		// TArray<uint8>, not TArray64: FImageUtils::CompressImageArray takes the
 		// 32-bit allocator and a TArray64 argument is C2664, not a truncation.
 		TArray<uint8> Compressed;
-		FImageUtils::CompressImageArray(DrawW, DrawH, Pixels, Compressed);
+		FImageUtils::CompressImageArray(Width, Height, Pixels, Compressed);
 		const FString Path = FPaths::ProjectSavedDir() / TEXT("shots") / FileName;
 		if (!FFileHelper::SaveArrayToFile(Compressed, *Path))
 		{
@@ -1123,6 +1137,87 @@ bool FGNMenuSettingsRenders::RunTest(const FString& Parameters)
 	// one alone is not enough.
 	TestTrue(TEXT("the settings page drew something on screen"),
 		White > 0);
+
+	// ---- THE BOTTOM OF THE PAGE, WHICH A 720p FRAME CANNOT SHOW --------------
+	//
+	// WHY A SECOND CAPTURE AND NOT A BIGGER ONE. gn_settings.png is a 1280x720
+	// frame and the page is ~1200 px of content, so that PNG shows the title and
+	// the first nine rows - Display Mode through Reflections - and stops. Every
+	// row added to the END of the page is therefore invisible to the only render
+	// anyone looks at, which is how two new volume rows could have shipped
+	// unphotographed. It also puts the Back row below the fold, and "can the
+	// player leave?" is the question this gate was written for.
+	//
+	// So the same page, same frame width, on a canvas tall enough to hold all of
+	// it. Nothing is scrolled and no state is poked: the ScrollBox simply has
+	// nothing to scroll because the canvas is taller than the content. That is
+	// the difference between photographing the page and photographing the top of
+	// the page.
+	//
+	// ⚠ It is NOT a replacement. gn_settings.png stays at 720p and keeps its
+	// assertions, because "the first screenful looks right" is a real claim about
+	// what a player sees first.
+	//
+	// ⛔ 1600 WAS NOT ENOUGH, AND THE ARITHMETIC SAID IT WAS. Measured: the first
+	// attempt used a 1600 px canvas, `GetContentHeight()` reported 1148 px, the
+	// assertion `1148 <= 1600` passed - and the PNG still ended at "Nits
+	// Calibration" with the Back row cut off. GetContentHeight is the height the
+	// page asks for at the frame it was laid out in (720 here), not the height it
+	// paints on a taller canvas, where the title block and the rows take more
+	// room. So the canvas is sized generously and the CROP IS JUDGED BY EYES,
+	// not by an assertion about a number that describes a different layout.
+	const int32 FullHeight = 1900;
+	TArray<FColor> FullPixels;
+	int32 FullText = 0;
+	int32 FullOpaque = 0;
+	if (!RenderWidgetToPng(Widget, TEXT("gn_settings_full.png"), FullText, FullOpaque,
+		&FullPixels, nullptr, DrawW, FullHeight))
+	{
+		AddError(TEXT("the settings page could not be rendered whole on a tall canvas"));
+		Fixture.Destroy();
+		return false;
+	}
+
+	// What the tall capture is supposed to contain, named here so the receipt
+	// records the rows rather than "some pixels". The visual verdict is taken by
+	// a human (or a vision read) of Saved/shots/gn_settings_full.png; these are
+	// the facts the picture has to agree with.
+	UGNMenuSystem* const Menu = Fixture.GameInstance->GetSubsystem<UGNMenuSystem>();
+	if (!TestNotNull(TEXT("the menu model is reachable from the built page"), Menu))
+	{
+		Fixture.Destroy();
+		return false;
+	}
+	const FGNScalarSetting MusicRow = Menu->DescribeScalar(EGNScalarKind::MusicVolume);
+	const FGNScalarSetting MasterRow = Menu->DescribeScalar(EGNScalarKind::MasterVolume);	AddInfo(FString::Printf(
+		TEXT("full-page capture: %.0f px of content in a %dx%d canvas, %d light pixels. The last "
+			 "four rows are, in order: %s, %s, %s, %s. Music row value %.1f dB on %.1f..%.1f "
+			 "(selectable=%d), master row value %.1f dB on %.1f..%.1f (selectable=%d)"),
+		Widget->GetContentHeight(), DrawW, FullHeight, FullText,
+		*GNMenuTextForScalar(EGNScalarKind::MusicVolume, EGNMenuLanguage::English).ToString(),
+		*GNMenuTextForScalar(EGNScalarKind::MasterVolume, EGNMenuLanguage::English).ToString(),
+		*GNMenuTextForAction(EGNMenuAction::NitsCalibration, EGNMenuLanguage::English).ToString(),
+		*GNMenuTextForAction(EGNMenuAction::Back, EGNMenuLanguage::English).ToString(),
+		MusicRow.Value, MusicRow.MinValue, MusicRow.MaxValue, MusicRow.bSelectable ? 1 : 0,
+		MasterRow.Value, MasterRow.MinValue, MasterRow.MaxValue, MasterRow.bSelectable ? 1 : 0));
+
+	// Both rows MUST be selectable on this machine. HDR is off for good here
+	// (r.AllowHDR is ECVF_ReadOnly, default 0), and the pre-existing gate made
+	// every scalar row HDR-only - so an inherited gate would grey both of these
+	// and the capture would show two dead controls. Asserted rather than reported
+	// because a greyed row still renders, which is exactly the failure a picture
+	// cannot distinguish from a working one.
+	TestTrue(TEXT("the music row is usable on this SDR display, i.e. not caught by the HDR gate"),
+		MusicRow.bSelectable);
+	TestTrue(TEXT("and so is the master row"), MasterRow.bSelectable);
+
+	// ⛔ NOT a crop proof - see the note above FullHeight. GetContentHeight is the
+	// page's OWN asked-for height at the layout it was measured in, and on this
+	// page it under-reports what a taller canvas paints. What it does prove is
+	// that the canvas is larger than the page the model describes, which is the
+	// weaker half; the PNG is the authority for the stronger half.
+	TestTrue(TEXT("the canvas is larger than the height the page itself reports asking for"),
+		Widget->GetContentHeight() <= static_cast<float>(FullHeight));
 
 	// A page that overflows 720px silently loses its bottom rows - and the bottom
 	// row is the way out. MEASURED on 2026-09-30: 18 rows at 55px plus the title

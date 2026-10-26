@@ -169,6 +169,94 @@ before and after the fix. That is the shape of a gate measuring the wrong axis �
 human listening to catch it, which is why §5's render gate exists for pixels and this section now
 exists for loudness.
 
+### 2.2 The half a player owns — a music volume row, and the dead API it was hiding
+
+§2.1 fixed **this** mix. It could not fix the next listener: a subjective "too loud" is a
+**ratio**, and only the player knows where they want it. So the second half of the answer is a
+control — and the product had none.
+
+**The gap, measured, not assumed.** `UGNGameUserSettings` carried `MasterLoudnessDb` with the
+whole chain behind it: `UPROPERTY(Config)` persistence, a setter that marshals itself onto the
+audio thread through `FAudioDevice::SetTransientPrimaryVolume`, and an apply pass
+(`GNGameUserSettings.cpp:3093`, `:3101`). **Nothing ever called it.** A repo-wide search for
+`SetMasterLoudnessDb|GetMasterLoudnessDb|MasterLoudnessDb` returns 17 hits, every one of them
+inside the class's own declaration or definition — zero callers in the menu, the game mode, or a
+player controller. A knob with plumbing and no caller is not a feature; it is an unreachable
+control that reads as one in every status table.
+
+**Why a master knob is not the answer either.** Master scales the whole mixer, so it moves the
+music/dialogue **ratio by zero** — a player who finds one cue hot against the dialogue cannot
+express that with it. Hence two rows, not one:
+
+| row | what it moves | applier |
+|---|---|---|
+| **Music Volume (dB)** | `EGNVoiceRole::Music` only — beds, cutscene cues, stingers | `UGNAudioDirector::PlayerRoleTrimDb` |
+| **Master Volume (dB)** | the whole mixer | `FAudioDevice::SetTransientPrimaryVolume` (the existing, previously unreachable path) |
+
+**What was added.** `UGNGameUserSettings::MusicLoudnessDb` — `UPROPERTY(Config)`, default **0.0**,
+clamped **-24…+6 dB** (`GNGameUserSettings.h`, next to `MasterLoudnessDb`). 0 dB is
+byte-identical to the mix as REAPER rendered it, so a player who never touches the row hears
+exactly what §2 produced. The trim is applied at **one** place — `StartClipOnVoice`'s
+`VolumeDb += EarModeGainAdjustmentDb(Role)` carrier (`GNAudioDirector.cpp:2052`) — so it rides the
+same carrier as the ear-mode offset and the state trim and **cannot square** against
+`FActiveSound::GetVolume`, which is the failure mode the two `SetVolumeMultiplier` comments in
+that file exist to prevent. `RefreshPlayerMusicTrim()` (called from `Tick` before the bed pumps)
+re-levels a **playing** bed when the value moves, so dragging the slider is audible on a 60 s cue
+instead of waiting for the next one.
+
+`EGNScalarKind::MusicVolume` and `EGNScalarKind::MasterVolume` were **appended** (ordinals 3 and
+4) — these ordinals are written into player configs, so inserting beside the audio-related HDR
+rows would have renumbered nothing visible and silently re-pointed two stored values.
+
+**The defect that fixing this exposed, and it is the interesting one.** Every scalar row used to
+be an **HDR** row, so "grey the scalars when HDR is inactive" was correct by accident. `r.AllowHDR`
+is `ECVF_ReadOnly` with default 0, so **on this machine — and on any SDR machine — both new rows
+would have shipped permanently grey**: visible, named, and unusable. A greyed row still renders,
+so no PNG and no tree assertion would have caught it. The gate was narrowed to a predicate,
+`UGNMenuSystem::IsHDROnlyScalar()`, and asserted directly
+(`GrandpaNight.Audio.Volume.VolumeRowsAreNotHDROnly`).
+
+**Evidence, in the order a reviewer should check it.**
+
+1. **Persistence, through the product's own save path** (not a hand-written key):
+   `Saved\Config\WindowsEditor\GameUserSettings.ini:87` `MusicLoudnessDb=0.000000`.
+2. **The rows render, are readable, are not gated, and the page can still be left** —
+   `Saved\shots\gn_settings_full.png` (committed). Music Volume reads `0 (-24 - 6)`, Master
+   Volume `0 (-60 - 12)`, both in the live (white) style, while the HDR rows directly above them
+   are grey and say *"(Not active on this display)"*. `Back` is the last row and is visible.
+3. **The chain works in a fresh packaged process.** The Development archive's
+   `Saved\Config\Windows\GameUserSettings.ini` was given `MusicLoudnessDb=-6.000000` (a key the
+   cooked config did not even contain — a pre-feature config, exactly like a returning player's),
+   then the game was launched, the menu clicked, and a night played:
+
+```
+_staging\w51_musictrim_dev.log:1876
+  [GNLog] music trim applied trim_db=-6.00 gain=0.5012 delta_db=-6.00
+_staging\w51_musictrim_dev.log:1890
+  [GNLog] music one-shot clip='CS_INTRO_Arrival' gain_db=-3.00 pitch=1.00 played=1 trim_db=-6.00
+_staging\w51_musictrim_dev.log:1967
+  [GNLog] music bed clip='MUS_Chase_1' gain_db=-8.00 fade=4.00 ear=0 started=1 trim_db=-6.00
+```
+
+   The two authored trims are still the authored trims (-3 one-shot, -8 bed) and the player's
+   -6 dB sits **on top** of each. `gain=0.5012` is the amplitude conversion, not the power one —
+   `10^(-6/20)`.
+4. **No regression:** suite **238 found / 237 Success / 1 Fail** under `-nullrhi`
+   (`_staging\testrun_w51b_volume_nullrhi.log`) and **244 / 243 / 1** with RHI up
+   (`_staging\testrun_w51e_volume_rhi.log`) — four new tests, the render population unchanged at
+   7, and the only red is the intentional `EscapeAndLoseGatesResolveAgainstRealLevels`.
+
+⛔ **And the render gate itself had a blind spot, found by using it.** `gn_settings.png` is a
+1280×720 frame and this page is ~1150 px of content, so the capture stopped at the ninth row and
+**every row appended to the end of the page was invisible to the only render anyone looks at** —
+including `Back`, whose absence is the soft-lock this gate exists to catch. `RenderWidgetToPng`
+now takes a canvas size (defaults unchanged, so no existing test moved) and a second capture,
+`gn_settings_full.png`, photographs the whole page on a 1280×1900 canvas. The first attempt used
+1600 px, the assertion `GetContentHeight() ≤ 1600` **passed**, and the PNG still cut off `Back`:
+`GetContentHeight()` reports the height the page asks for in the layout it was measured in, not
+the height it paints on a taller canvas. **The crop is now judged by eyes on the PNG, not by an
+assertion about a number that describes a different layout.**
+
 ---
 
 ## 3. Voice — the container was wrong, and the packaged build is what caught it

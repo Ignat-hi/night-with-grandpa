@@ -1103,6 +1103,30 @@ private:
 	/** The gain, in dB, that a role plays at while ear mode is ON. */
 	float EarModeGainAdjustmentDb(EGNVoiceRole Role) const;
 
+	// --- player music trim (settings) ---------------------------------------
+
+	/**
+	 * The player's music-lane trim in dB, folded into every `EGNVoiceRole::Music`
+	 * voice at the point its gain is finalised. 0 by default and 0 for every
+	 * other role, so a build with the row untouched is bit-identical to the mix
+	 * as rendered.
+	 *
+	 * Kept on the director rather than read per call so a live slider change is
+	 * ONE re-level of the voices that are already playing, not a settings lookup
+	 * inside the audio start path.
+	 */
+	float PlayerMusicTrimDb = 0.0f;
+
+	/** Re-reads `UGNGameUserSettings::GetMusicLoudnessDb()` and, if it moved,
+	 *  re-levels the playing music voices so a slider takes effect without
+	 *  waiting for the next cue. Called from Tick; a no-op when nothing changed,
+	 *  which is every frame the player is not dragging. */
+	void RefreshPlayerMusicTrim();
+
+	/** The per-role part of that trim. Music only: this knob exists to move the
+	 *  music/dialogue RATIO, so applying it to beds or the Endo would defeat it. */
+	float PlayerRoleTrimDb(EGNVoiceRole Role) const;
+
 	/**
 	 * Re-aims the voices that are already playing when the mode changes. Only
 	 * the long ones (three beds + the music bus, plus the outgoing voice of each

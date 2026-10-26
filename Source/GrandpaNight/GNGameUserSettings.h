@@ -1456,6 +1456,31 @@ protected:
 	float MasterLoudnessDb = 0.0f;
 
 	/**
+	 * Music-lane trim, in dB, on top of the authored mix.
+	 *
+	 * A SECOND loudness knob, and deliberately not a duplicate of the one above.
+	 * `MasterLoudnessDb` scales the whole mixer through the audio device; this
+	 * one scales ONLY `EGNVoiceRole::Music`, which is the lane the owner's
+	 * listening report was about ("some music is still very loud"). A player who
+	 * finds one cue hot needs the music/dialogue RATIO moved, and a master-only
+	 * control cannot express that: it moves the ratio by zero.
+	 *
+	 * Applied by `UGNAudioDirector`, not by the audio device. It is folded into
+	 * the gain of every music voice at the single place that gain is finalised,
+	 * so a looping bed, a cutscene cue and a stinger all move together, and so
+	 * nothing can square against `FActiveSound::GetVolume` the way a
+	 * `SetVolumeMultiplier` would.
+	 *
+	 * Boundary is -24..+6 dB. Above +6 the -4 dBTP ceiling the files were
+	 * mastered to stops meaning anything (it is headroom of at most 4.3 dB, and
+	 * the limiter that would catch the rest is in REAPER, not in the runtime);
+	 * below -24 a cue is effectively gone, and a full mute is the master row's
+	 * job, not this one's.
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = "Audio", meta = (ClampMin = "-24.0", ClampMax = "6.0", UIMin = "-24.0", UIMax = "6.0"))
+	float MusicLoudnessDb = 0.0f;
+
+	/**
 	 * Which imported audio asset set the game plays from.
 	 *
 	 * Default Lossless, per the project owner ("we have to have lossless sources
@@ -1573,6 +1598,31 @@ protected:
 	 *  returns rather than dereferencing a null mixer. */
 	UFUNCTION(BlueprintCallable, Category = "Audio")
 	void ApplyMasterLoudness();
+
+	// --- music-lane loudness --------------------------------------------------
+	//
+	// See the `MusicLoudnessDb` property block for why this is not the master
+	// row: that one scales the mixer, this one scales the music lane, and the
+	// ratio between music and dialogue is the thing a listener actually
+	// complains about.
+
+	/** Set the music-lane trim, clamped to -24..+6 dB. No device side effect:
+	 *  `UGNAudioDirector` reads this value and folds it into the music gain, so
+	 *  the effect lands on the next music voice and on the tick that re-levels a
+	 *  playing bed. */
+	UFUNCTION(BlueprintCallable, Category = "Audio")
+	void SetMusicLoudnessDb(float dB);
+
+	UFUNCTION(BlueprintPure, Category = "Audio")
+	float GetMusicLoudnessDb() const { return MusicLoudnessDb; }
+
+	/** Linear gain for the current MusicLoudnessDb, i.e. 10^(dB/20). Exposed so
+	 *  tests can assert the conversion without an audio device. */
+	UFUNCTION(BlueprintPure, Category = "Audio")
+	float GetMusicLoudnessGain() const;
+
+	static float GetMinMusicLoudnessDb() { return -24.0f; }
+	static float GetMaxMusicLoudnessDb() { return 6.0f; }
 
 	// --- audio quality tier ---------------------------------------------------
 	//

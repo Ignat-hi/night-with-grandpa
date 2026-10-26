@@ -3147,6 +3147,38 @@ void UGNGameUserSettings::ApplyMasterLoudness()
 }
 
 // ---------------------------------------------------------------------------
+// Music-lane loudness — the knob the ratio complaint needed.
+//
+// Not an audio-device call, and that is the whole difference from the master
+// row above: FAudioDevice::SetTransientPrimaryVolume has no per-lane form, and
+// the sound-class route needs a USoundClass asset this project does not ship
+// (see ApplyMasterLoudness). So the trim is carried on the VALUE and applied by
+// the one place that finalises a music voice's gain,
+// UGNAudioDirector::StartClipOnVoice, through EGNVoiceRole::Music.
+// ---------------------------------------------------------------------------
+
+float UGNGameUserSettings::GetMusicLoudnessGain() const
+{
+	// Amplitude convention, /20 rather than /10 — same reason as the master
+	// conversion above: -6 dB must read as exactly half the amplitude.
+	return FMath::Pow(10.0f, MusicLoudnessDb / 20.0f);
+}
+
+void UGNGameUserSettings::SetMusicLoudnessDb(float dB)
+{
+	// Clamped to the same pair the UPROPERTY meta advertises, so a corrupted
+	// config or a Blueprint cannot drive the lane anywhere the ceiling comment
+	// did not reason about.
+	MusicLoudnessDb = FMath::Clamp(dB, GetMinMusicLoudnessDb(), GetMaxMusicLoudnessDb());
+
+	// Logged, and it is the only runtime evidence this setting has: the director
+	// prints the effective gain on the music lines, so a packaged run can be
+	// told apart from one where the slider wrote a value nobody read.
+	UE_LOG(LogTemp, Log, TEXT("GN audio: music loudness %.1f dB -> gain %.4f (linear)"),
+		MusicLoudnessDb, GetMusicLoudnessGain());
+}
+
+// ---------------------------------------------------------------------------
 // Audio quality tier
 //
 // ⛔ WHAT THIS SECTION IS NOT, restated once here because the whole file's

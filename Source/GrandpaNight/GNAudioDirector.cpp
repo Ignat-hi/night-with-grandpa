@@ -12,6 +12,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
+#include "GNGameUserSettings.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -522,6 +523,10 @@ void UGNAudioDirector::Tick(float /*DeltaTime*/)
 	}
 
 	UpdateListener();
+	// Before the pumps, so a slider moved this frame is already in the gain the
+	// pumps re-apply. See RefreshPlayerMusicTrim: it is a compare-and-return on
+	// every frame the value did not move.
+	RefreshPlayerMusicTrim();
 	PumpBedLoops();
 	// The music bus is a looped bed like any other and starves the same way if
 	// nobody re-queues it: a 60 s chase cue played once through a
@@ -1510,7 +1515,8 @@ bool UGNAudioDirector::SetMusicBed(FName MusicClipId, float GainDb, float FadeSe
 		// frame is the documented caller.
 		if (MusicChannel.Incoming.Component)
 		{
-			const float Effective = GainDb + EarModeGainAdjustmentDb(EGNVoiceRole::Music);
+			const float Effective = GainDb + EarModeGainAdjustmentDb(EGNVoiceRole::Music)
+				+ PlayerRoleTrimDb(EGNVoiceRole::Music);
 			MusicChannel.Incoming.Component->SetVolumeMultiplier(1.0f);
 			MusicChannel.Incoming.Component->AdjustVolume(Fade,
 				GNDirectorPrivate::DbToLinear(Effective), EAudioFaderCurve::SCurve);
@@ -1530,8 +1536,9 @@ bool UGNAudioDirector::SetMusicBed(FName MusicClipId, float GainDb, float FadeSe
 		/*WorldLocation*/ FVector::ZeroVector, /*FalloffCm*/ 0.0f,
 		/*Role*/ EGNVoiceRole::Music);
 
-	UE_LOG(LogGNLog, Log, TEXT("[GNLog] music bed clip='%s' gain_db=%.2f fade=%.2f ear=%d started=%d"),
-		*MusicClipId.ToString(), GainDb, Fade, bEarMode ? 1 : 0, bStarted ? 1 : 0);
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] music bed clip='%s' gain_db=%.2f fade=%.2f ear=%d started=%d trim_db=%.2f"),
+		*MusicClipId.ToString(), GainDb, Fade, bEarMode ? 1 : 0, bStarted ? 1 : 0,
+		PlayerRoleTrimDb(EGNVoiceRole::Music));
 	return bStarted;
 }
 
@@ -1601,8 +1608,9 @@ bool UGNAudioDirector::PlayMusicOneShot(FName MusicClipId, float VolumeDb, float
 		/*bLooped*/ false, /*bDry2D*/ true, /*FadeSeconds*/ 0.0f,
 		FVector::ZeroVector, /*FalloffCm*/ 0.0f, EGNVoiceRole::Music);
 
-	UE_LOG(LogGNLog, Log, TEXT("[GNLog] music one-shot clip='%s' gain_db=%.2f pitch=%.2f played=%d"),
-		*MusicClipId.ToString(), VolumeDb, Pitch, bPlayed ? 1 : 0);
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] music one-shot clip='%s' gain_db=%.2f pitch=%.2f played=%d trim_db=%.2f"),
+		*MusicClipId.ToString(), VolumeDb, Pitch, bPlayed ? 1 : 0,
+		PlayerRoleTrimDb(EGNVoiceRole::Music));
 	return bPlayed;
 }
 
@@ -1638,6 +1646,55 @@ float UGNAudioDirector::EarModeGainAdjustmentDb(EGNVoiceRole Role) const
 	default:
 		return 0.0f;
 	}
+}
+
+float UGNAudioDirector::PlayerRoleTrimDb(EGNVoiceRole Role) const
+{
+	// Music ONLY, and that is the design rather than an omission. The knob exists
+	// because the music/dialogue RATIO was wrong (Research/beta1_receipt_2026-10-26.md
+	// section 2.1); a trim that also moved the beds and the Endo would rescale the
+	// whole mix and leave the ratio exactly where it was.
+	return Role == EGNVoiceRole::Music ? PlayerMusicTrimDb : 0.0f;
+}
+
+void UGNAudioDirector::RefreshPlayerMusicTrim()
+{
+	// The cast is a per-frame cost this subsystem can afford, and it is cheaper
+	// than the alternative (an event from the settings object into the director,
+	// which would need a delegate the project does not otherwise keep). Cached
+	// would be faster and wrong: GEngine can replace the settings object.
+	const UGNGameUserSettings* const Settings =
+		GEngine ? Cast<UGNGameUserSettings>(GEngine->GetGameUserSettings()) : nullptr;
+	const float Desired = Settings ? Settings->GetMusicLoudnessDb() : 0.0f;
+
+	if (FMath::IsNearlyEqual(Desired, PlayerMusicTrimDb, 0.01f))
+	{
+		return;
+	}
+
+	const float Delta = Desired - PlayerMusicTrimDb;
+	PlayerMusicTrimDb = Desired;
+
+	// Re-level the voices that are ALREADY playing, so dragging the slider
+	// audibly moves a 60 s bed instead of waiting for the next cue. TargetGainDb
+	// is the effective gain this voice was started with (StartClipOnVoice writes
+	// it after the ear-mode offset), so adding the delta lands on the same
+	// carrier and cannot square. A short fade, because a step would click.
+	const float Step = 0.15f;
+	for (FGNDirectorVoice* Voice : { &MusicChannel.Incoming, &MusicChannel.Outgoing })
+	{
+		if (Voice->Component == nullptr || Voice->ClipId.IsNone())
+		{
+			continue;
+		}
+		Voice->Component->SetVolumeMultiplier(1.0f);
+		Voice->Component->AdjustVolume(Step,
+			GNDirectorPrivate::DbToLinear(Voice->TargetGainDb + Delta), EAudioFaderCurve::SCurve);
+		Voice->TargetGainDb += Delta;
+	}
+
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] music trim applied trim_db=%.2f gain=%.4f delta_db=%+.2f"),
+		PlayerMusicTrimDb, GNDirectorPrivate::DbToLinear(Desired), Delta);
 }
 
 void UGNAudioDirector::ApplyEarModeTo(UAudioComponent& Component, EGNVoiceRole Role)
@@ -2050,6 +2107,10 @@ bool UGNAudioDirector::StartClipOnVoice(FGNDirectorVoice& Voice, FName ClipId, f
 	// square. For the Endo this is the GDD.md:45 payoff — he gets LOUDER while
 	// the world gets quieter.
 	VolumeDb += EarModeGainAdjustmentDb(Role);
+	// The player's music trim rides the SAME carrier as the ear-mode offset, for
+	// the same reason: it must not square against FActiveSound::GetVolume. Zero
+	// for every role except Music, so this is a no-op for beds, props and steps.
+	VolumeDb += PlayerRoleTrimDb(Role);
 
 	Component.SetPitchMultiplier(FMath::Clamp(Pitch, 0.05f, 4.0f));
 

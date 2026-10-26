@@ -718,6 +718,8 @@ FText GNMenuTextForScalar(EGNScalarKind Kind, EGNMenuLanguage Language)
 	case EGNScalarKind::HDRPaperWhiteNits:	return FText::AsCultureInvariant(TEXT("HDR: белая точка (нитс)"));
 	case EGNScalarKind::HDRPeakNits:		return FText::AsCultureInvariant(TEXT("HDR: пиковая яркость (нитс)"));
 	case EGNScalarKind::HDRUILevel:			return FText::AsCultureInvariant(TEXT("Уровень интерфейса HDR"));
+	case EGNScalarKind::MusicVolume:			return FText::AsCultureInvariant(TEXT("Громкость музыки (дБ)"));
+	case EGNScalarKind::MasterVolume:		return FText::AsCultureInvariant(TEXT("Общая громкость (дБ)"));
 	default:								return English;
 	}
 }

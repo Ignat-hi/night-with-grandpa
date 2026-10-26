@@ -1581,7 +1581,12 @@ TArray<EGNScalarKind> UGNMenuSystem::GetScalarSettingRows() const
 	{
 		EGNScalarKind::HDRPaperWhiteNits,
 		EGNScalarKind::HDRPeakNits,
-		EGNScalarKind::HDRUILevel
+		EGNScalarKind::HDRUILevel,
+		// Appended, and FIRST of the two in reading order on purpose: music is
+		// the lane a player reaches for after a night, master is the one they
+		// reach for once. See the enum comments for why appending is mandatory.
+		EGNScalarKind::MusicVolume,
+		EGNScalarKind::MasterVolume
 	};
 }
 
@@ -2348,6 +2353,20 @@ Settings.SetHDROutput(Value != 0, Settings.GetPeakNits());
 // Settings: the scalar rows
 // ===========================================================================
 
+bool UGNMenuSystem::IsHDROnlyScalar(EGNScalarKind Kind)
+{
+	// The gate, as one predicate rather than a condition inside DescribeScalar,
+	// because it is now a question with two possible answers and a test that can
+	// see it: every scalar row used to be an HDR row, so "gate the scalars" was
+	// correct by accident. The volume rows are the first non-HDR scalars, and on
+	// this machine (HDR off for good: r.AllowHDR is ECVF_ReadOnly, default 0)
+	// inheriting the gate would make both of them permanently grey - a control
+	// the player can see and cannot use.
+	return Kind == EGNScalarKind::HDRPaperWhiteNits
+		|| Kind == EGNScalarKind::HDRPeakNits
+		|| Kind == EGNScalarKind::HDRUILevel;
+}
+
 FGNScalarSetting UGNMenuSystem::DescribeScalar(EGNScalarKind Kind) const
 {
 	FGNScalarSetting Scalar;
@@ -2386,14 +2405,45 @@ FGNScalarSetting UGNMenuSystem::DescribeScalar(EGNScalarKind Kind) const
 		Scalar.MinValue = 1.0f;
 		Scalar.MaxValue = 4.0f;
 		break;
+
+	case EGNScalarKind::MusicVolume:
+		// The lane the ratio complaint was about. Range and clamp come from the
+		// settings class itself, so the row cannot advertise a value its own
+		// setter would refuse to reproduce.
+		Scalar.Value = Settings->GetMusicLoudnessDb();
+		Scalar.MinValue = UGNGameUserSettings::GetMinMusicLoudnessDb();
+		Scalar.MaxValue = UGNGameUserSettings::GetMaxMusicLoudnessDb();
+		break;
+
+	case EGNScalarKind::MasterVolume:
+		// -60..+12, the pair MasterLoudnessDb's own UPROPERTY meta advertises.
+		// -60 is the mute floor the class documents; +12 is the same modest
+		// boost ceiling, and both are stated here rather than read back because
+		// the class has no min/max accessors for this one.
+		Scalar.Value = Settings->GetMasterLoudnessDb();
+		Scalar.MinValue = -60.0f;
+		Scalar.MaxValue = 12.0f;
+		break;
 	}
 
-	// All three are HDR-OUTPUT numbers. On an SDR path they are stored but not
-	// emitted, so a live slider there would move a number the frame does not
-	// read — which is the failure UGNNitCalibration's own doc calls "the
-	// player's slider is decorative" (GNNitCalibration.h:22-26). Grey them, and
-	// report WHICH state the display is in rather than leaving a dead control.
-	if (Settings->IsHDRActive())
+	// The three HDR-* rows are HDR-OUTPUT numbers. On an SDR path they are
+	// stored but not emitted, so a live slider there would move a number the
+	// frame does not read — which is the failure UGNNitCalibration's own doc
+	// calls "the player's slider is decorative" (GNNitCalibration.h:22-26).
+	// Grey them, and report WHICH state the display is in rather than leaving a
+	// dead control.
+	//
+	// ⛔ The VOLUME rows must not inherit that gate, and before they existed it
+	// could not be told apart: every scalar was an HDR scalar, so "gate the
+	// scalars" and "gate the HDR rows" were the same sentence. They are not any
+	// more. On this machine HDR is off for good (r.AllowHDR is ECVF_ReadOnly,
+	// default 0 — rendering-and-dlss.md section 4), so an inherited gate would
+	// have shipped a volume slider that cannot be moved on exactly the build a
+	// player has, which is the decorative-slider defect this comment exists to
+	// prevent.
+	const bool bIsHDRRow = IsHDROnlyScalar(Kind);
+
+	if (!bIsHDRRow || Settings->IsHDRActive())
 	{
 		Scalar.bSelectable = true;
 		Scalar.Blocker = EGNSettingBlocker::Available;
@@ -2455,6 +2505,21 @@ bool UGNMenuSystem::SetScalar(EGNScalarKind Kind, float Value)
 
 	case EGNScalarKind::HDRUILevel:
 		Settings->SetHDRUILevel(Clamped);
+		break;
+
+	case EGNScalarKind::MusicVolume:
+		// Stored, clamped by the setter to the same pair the row advertised, and
+		// picked up by UGNAudioDirector::RefreshPlayerMusicTrim on the next tick.
+		// Deliberately NOT pushed into the director here: the menu knows nothing
+		// about the audio subsystem, and one pull per frame is the cheaper and
+		// less brittle direction.
+		Settings->SetMusicLoudnessDb(Clamped);
+		break;
+
+	case EGNScalarKind::MasterVolume:
+		// Has an immediate device side effect by design (SetMasterLoudnessDb ->
+		// SetTransientPrimaryVolume), which is why this row needs no tick path.
+		Settings->SetMasterLoudnessDb(Clamped);
 		break;
 	}
 

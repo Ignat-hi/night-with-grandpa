@@ -277,7 +277,22 @@ enum class EGNScalarKind : uint8
 	/** r.HDR.UI.Level. 1.0 is the engine default and reads washed out; 1.5-2
 	 *  is Epic's recommendation, and this is a GAIN multiplied into UI
 	 *  luminance, not a replacement for it (GNGameUserSettings.h:954-958). */
-	HDRUILevel			UMETA(DisplayName = "HDR UI Level")
+	HDRUILevel			UMETA(DisplayName = "HDR UI Level"),
+	/** ⛔ APPENDED, ordinal 3, and appended rather than inserted beside the audio
+	 *  rows for the rule stated above this enum: these ordinals are written into
+	 *  configs already on player disks.
+	 *
+	 *  The music-lane trim, in dB. NOT a duplicate of the master row below: this
+	 *  one moves the music/dialogue RATIO, which is the thing a listener means by
+	 *  "the music is too loud" (Research/beta1_receipt_2026-10-26.md section 2.1).
+	 *  Applied by UGNAudioDirector to EGNVoiceRole::Music only. */
+	MusicVolume			UMETA(DisplayName = "Music Volume (dB)"),
+	/** ⛔ APPENDED, ordinal 4. The global mixer trim, -60..+12 dB, applied through
+	 *  FAudioDevice::SetTransientPrimaryVolume. This row is the reason the class
+	 *  carries MasterLoudnessDb with full plumbing and no caller: the setter,
+	 *  the applier and the persistence all existed, and nothing ever exposed
+	 *  them, so the knob was unreachable by a player. */
+	MasterVolume		UMETA(DisplayName = "Master Volume (dB)")
 };
 
 // ⛔ EGN_ReflexMode USED TO BE DECLARED HERE, immediately above this line, and
@@ -678,6 +693,14 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu|Graphics")
 	FGNScalarSetting DescribeScalar(EGNScalarKind Kind) const;
+
+	/** True for the scalar rows that are HDR-OUTPUT numbers, i.e. the ones that
+	 *  are (correctly) greyed on an SDR display. Static and public so the gate
+	 *  can be asserted without a world: the failure it prevents — a volume
+	 *  slider that cannot be moved on the build a player has — is invisible to
+	 *  every other test because a greyed row still renders. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu|Graphics")
+	static bool IsHDROnlyScalar(EGNScalarKind Kind);
 
 	/** Write a scalar, clamped into the settings class's own bounds, then
 	 *  apply. Returns false when the value was not finite — a NaN reaching a
