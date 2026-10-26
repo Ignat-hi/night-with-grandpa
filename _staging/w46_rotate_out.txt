@@ -1,0 +1,37 @@
+saved-config dir: E:\GNight\_ship\Beta0Dev\Windows\NightWithGrandpa\Saved\Config\Windows
+
+--- L_ParkNight (default map, no override) ---
+  title='NightWithGrandpa (64-bit Development PCD3D_SM6) ' capture=E:\GNight\_staging\w45_rotpost_L_ParkNight.png
+
+--- L_FactoryNight (override written to E:\GNight\_ship\Beta0Dev\Windows\NightWithGrandpa\Saved\Config\Windows\Engine.ini) ---
+  title='NightWithGrandpa (64-bit Development PCD3D_SM6) ' capture=E:\GNight\_staging\w45_rotpost_L_FactoryNight.png
+
+--- L_TowerNight (override written to E:\GNight\_ship\Beta0Dev\Windows\NightWithGrandpa\Saved\Config\Windows\Engine.ini) ---
+  title='NightWithGrandpa (64-bit Development PCD3D_SM6) ' capture=E:\GNight\_staging\w45_rotpost_L_TowerNight.png
+
+--- L_HomeDawn (override written to E:\GNight\_ship\Beta0Dev\Windows\NightWithGrandpa\Saved\Config\Windows\Engine.ini) ---
+  title='NightWithGrandpa (64-bit Development PCD3D_SM6) ' capture=E:\GNight\_staging\w45_rotpost_L_HomeDawn.png
+
+override removed: True
+
+=== pairwise scene diff (client y 320..700, region 1280x380 = 486400 px) ===
+  L_ParkNight      vs L_FactoryNight  : 339471 px
+  L_ParkNight      vs L_TowerNight    : 396912 px
+  L_ParkNight      vs L_HomeDawn      : 448188 px
+  L_FactoryNight   vs L_TowerNight    : 161804 px
+  L_FactoryNight   vs L_HomeDawn      : 255778 px
+  L_TowerNight     vs L_HomeDawn      : 296776 px
+
+=== content gaps per map (engine log scan) ===
+  L_ParkNight      log_lines=1861   gap_lines=2
+      [2026.10.25-19.58.14:810][  0]LogStreaming: Warning: LoadPackage: SkipPackage: /ResonanceAudio/ResonanceSubmixDefault (0x30C8723EB0E7B477) - The package to load does not exist on disk or in the loader
+      [2026.10.25-19.58.14:810][  0]LogUObjectGlobals: Warning: Failed to find object 'Object /ResonanceAudio/ResonanceSubmixDefault.ResonanceSubmixDefault'
+  L_FactoryNight   log_lines=1865   gap_lines=2
+      [2026.10.25-19.58.33:172][  0]LogStreaming: Warning: LoadPackage: SkipPackage: /ResonanceAudio/ResonanceSubmixDefault (0x30C8723EB0E7B477) - The package to load does not exist on disk or in the loader
+      [2026.10.25-19.58.33:172][  0]LogUObjectGlobals: Warning: Failed to find object 'Object /ResonanceAudio/ResonanceSubmixDefault.ResonanceSubmixDefault'
+  L_TowerNight     log_lines=1857   gap_lines=2
+      [2026.10.25-19.58.52:086][  0]LogStreaming: Warning: LoadPackage: SkipPackage: /ResonanceAudio/ResonanceSubmixDefault (0x30C8723EB0E7B477) - The package to load does not exist on disk or in the loader
+      [2026.10.25-19.58.52:086][  0]LogUObjectGlobals: Warning: Failed to find object 'Object /ResonanceAudio/ResonanceSubmixDefault.ResonanceSubmixDefault'
+  L_HomeDawn       log_lines=1839   gap_lines=2
+      [2026.10.25-19.59.11:216][  0]LogStreaming: Warning: LoadPackage: SkipPackage: /ResonanceAudio/ResonanceSubmixDefault (0x30C8723EB0E7B477) - The package to load does not exist on disk or in the loader
+      [2026.10.25-19.59.11:216][  0]LogUObjectGlobals: Warning: Failed to find object 'Object /ResonanceAudio/ResonanceSubmixDefault.ResonanceSubmixDefault'

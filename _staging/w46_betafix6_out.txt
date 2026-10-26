@@ -1,0 +1,46 @@
+## window=1311618 found_after=3s pid=100972
+## foreground_is_game=True
+## foreground_before_wake=True
+## wake_click at client(30,690)
+## wake t=0s title_text_px=2055 px_changed_vs_prev=n/a
+## wake t=2s title_text_px=2055 px_changed_vs_prev=23666
+## image bg=35 bands=149-149;166-195;198-227;235-265;
+## rows_client=3
+##   row[0] client 135..164
+##   row[1] client 167..196
+##   row[2] client 204..234
+## attempt 1 hover Play=90,4 (parsed 90.4; 64 slab / 90 hovered / 44 pressed)
+## foreground_before_play_press=True
+## CLICK Play at client=(400,150) screen=(720,306) foreground=True
+## after_click t=0s attempt=1 title_text_px=0
+## FRONT_END_CLOSED_AT=0s attempt=1
+## after_W px_changed=208955 title_text_px=0
+## NIGHT_RUNNING (input moved the view)
+## after_esc title_text_px=2064 image bg=37 bands=100-119;145-227;235-265;
+## PAUSE_MENU_BACK (the widget was hidden, not destroyed)
+## pause_rows=1
+## foreground_before_resume_press=True
+## resume_row_hover_lum=90,4
+## after_resume_click title_text_px=2055
+## PAUSE_ROUNDTRIP_FAILED (resume left the menu up)
+## night t=0s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=n/a mean=43.8
+## night t=20s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=23961 mean=43.79
+## night t=40s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=23897 mean=43.8
+## night t=60s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=23326 mean=43.8
+## night t=80s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=23208 mean=43.79
+## night t=100s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=23840 mean=43.8
+## night t=120s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=23765 mean=43.79
+## night t=140s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=16806 mean=43.8
+## night t=160s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=17042 mean=43.79
+## night t=180s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=16191 mean=43.8
+## night t=200s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=22909 mean=43.79
+## night t=220s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=16481 mean=43.8
+## night t=240s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=23868 mean=43.79
+## night t=260s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=24163 mean=43.8
+## night t=280s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=22546 mean=43.79
+## night t=300s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=32784 mean=42.67
+## night t=320s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=20043 mean=42.67
+## night t=340s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=23307 mean=42.67
+## night t=360s title_text_px=2055 subtitle_band_text_px=0 px_changed_vs_prev=15244 mean=42.67
+## alive=True dir=E:\GNight\_staging\w45_betafix6
+## done

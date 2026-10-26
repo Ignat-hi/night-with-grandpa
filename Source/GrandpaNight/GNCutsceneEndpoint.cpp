@@ -4,7 +4,12 @@
 #include "Engine/GameInstance.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "Dom/JsonObject.h"
+#include "Dom/JsonValue.h"
 #include "UObject/UObjectGlobals.h"
 
 #include "GNCutsceneReceiver.h"
@@ -385,6 +390,100 @@ bool AGNCutsceneEndpoint::DescribeEventPayload(UObject* SequenceAsset, int32 Eve
 }
 
 // ===========================================================================
+// The cooked-form script table
+// ===========================================================================
+
+FString AGNCutsceneEndpoint::ScriptTablePath(FName CutsceneName)
+{
+	if (CutsceneName.IsNone())
+	{
+		return FString();
+	}
+	// ProjectDir(), not a pak path: the directory is staged as UFS
+	// (Config/DefaultGame.ini, DirectoriesToAlwaysStageAsUFS), so the pak is mounted at the
+	// project root and an ordinary read finds the file in both a loose stage and an archive.
+	// UGNVoiceSubsystem resolves its loose WAVs the same way.
+	return FPaths::Combine(FPaths::ProjectDir(), TEXT("CutsceneScripts"),
+		FString::Printf(TEXT("%s.json"), *CutsceneName.ToString()));
+}
+
+int32 AGNCutsceneEndpoint::LoadScriptTable(FName CutsceneName,
+	TArray<FGNCutsceneScriptEvent>& OutEvents, FString& OutRefusal)
+{
+	OutEvents.Reset();
+	OutRefusal.Reset();
+
+	const FString File = ScriptTablePath(CutsceneName);
+	if (File.IsEmpty())
+	{
+		OutRefusal = TEXT("script-table-name-none");
+		return 0;
+	}
+
+	FString Raw;
+	if (!FFileHelper::LoadFileToString(Raw, *File))
+	{
+		OutRefusal = FString::Printf(TEXT("script-table-missing path='%s'"), *File);
+		return 0;
+	}
+
+	TSharedPtr<FJsonObject> Root;
+	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Raw);
+	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid())
+	{
+		OutRefusal = FString::Printf(TEXT("script-table-malformed path='%s'"), *File);
+		return 0;
+	}
+
+	const TArray<TSharedPtr<FJsonValue>>* Events = nullptr;
+	if (!Root->TryGetArrayField(TEXT("events"), Events) || Events == nullptr)
+	{
+		OutRefusal = FString::Printf(TEXT("script-table-malformed path='%s' field=events"), *File);
+		return 0;
+	}
+
+	for (const TSharedPtr<FJsonValue>& Value : *Events)
+	{
+		const TSharedPtr<FJsonObject>* Object = nullptr;
+		if (!Value.IsValid() || !Value->TryGetObject(Object) || Object == nullptr)
+		{
+			continue;
+		}
+
+		FGNCutsceneScriptEvent Event;
+		// Numbers first: a key with no time can never fire, so it is worse than absent.
+		if (!(*Object)->TryGetNumberField(TEXT("index"), Event.Index) ||
+			!(*Object)->TryGetNumberField(TEXT("time_seconds"), Event.TimeSeconds))
+		{
+			continue;
+		}
+		// Optional, and only for diffing the table against the asset.
+		(*Object)->TryGetNumberField(TEXT("frame"), Event.Frame);
+
+		// The six strings are FLAT in the row, not nested, so a key the author never set is
+		// visibly missing in the file instead of hiding inside an empty object. A missing key
+		// stays an empty string, which is the receiver's own encoding for "this beat does not
+		// use that key" (GNCutsceneReceiver.h:103-105) - never guessed (see ReadKey).
+		(*Object)->TryGetStringField(TEXT("Action"), Event.Payload.Action);
+		(*Object)->TryGetStringField(TEXT("LineId"), Event.Payload.LineId);
+		(*Object)->TryGetStringField(TEXT("CueId"), Event.Payload.CueId);
+		(*Object)->TryGetStringField(TEXT("Flag"), Event.Payload.Flag);
+		(*Object)->TryGetStringField(TEXT("Value"), Event.Payload.Value);
+		(*Object)->TryGetStringField(TEXT("IntArg"), Event.Payload.IntArg);
+
+		OutEvents.Add(Event);
+	}
+
+	if (OutEvents.Num() == 0)
+	{
+		OutRefusal = FString::Printf(TEXT("script-table-empty path='%s'"), *File);
+		return 0;
+	}
+
+	return OutEvents.Num();
+}
+
+// ===========================================================================
 // Lifecycle
 // ===========================================================================
 
@@ -636,24 +735,76 @@ bool AGNCutsceneEndpoint::PlayCutsceneByName(FName CutsceneName)
 		return false;
 	}
 
-#if !WITH_EDITORONLY_DATA
-	// In a cooked build the payload map does not exist
-	// (MovieSceneEvent.h:80-84), so unless the editor bound the endpoints there
-	// is provably no route. Say that instead of playing a mute cutscene.
-	if (EngineBoundEventCount == 0)
-	{
-		LastRefusalReason = TEXT("payloads-editor-only-data");
-		Player->Stop();
-		SequenceActor = nullptr;
-		SequencePlayer = nullptr;
-		UE_LOG(LogGNLog, Warning,
-			TEXT("[GNLog] cutscene endpoint REFUSED reason=payloads-editor-only-data cutscene='%s' event_keys=%d engine_bound=0"),
-			*CutsceneName.ToString(), EventKeys);
-		return false;
-	}
-#endif
+	// ---- THE COOKED ROUTE -------------------------------------------------------
+	//
+	// ⛔ THIS IS THE PACKAGED-BETA DEFECT, AND IT IS NOT A LOG LINE.
+	// PayloadVariables lives inside `#if WITH_EDITORONLY_DATA` (MovieSceneEvent.h:80-84,
+	// measured 2026-10-26). A cook therefore keeps the TIMES and strips every STRING, and
+	// the packaged beta refused in its own words:
+	//
+	//   _staging/w45_devpost.log:1868
+	//   [GNLog] cutscene endpoint REFUSED reason=payloads-editor-only-data cutscene='CS_01_Gate' event_keys=7 engine_bound=0
+	//
+	// The player-visible consequence was no intro voice line and no subtitle in the shipped
+	// build, while the editor mirrored six events per cutscene. The table below is generated
+	// FROM this same sequence (_staging/build/bake_cutscene_scripts.py), so the asset stays
+	// the single source of truth and the runtime never invents a beat. It is read ONLY when
+	// the sequence cannot speak for itself, so the two routes can never both fire.
+	ScriptEvents.Reset();
+	bUseScriptTable = false;
+	ScriptTableEventCount = 0;
 
-	LogPlaybackPlan(Path, EventKeys, EngineBoundEventCount);
+	if (EngineBoundEventCount == 0 && bMirrorEventPayloads)
+	{
+		bool bTableMayDrive = bPreferScriptTable;
+#if !WITH_EDITORONLY_DATA
+		// No payload map exists in a cooked build, so the table is the ONLY route left.
+		// This is not an override of an explicit setting: bPreferScriptTable exists for
+		// the editor, where there are two working routes to choose between.
+		bTableMayDrive = true;
+#endif
+		if (bTableMayDrive)
+		{
+			FString TableRefusal;
+			ScriptTableEventCount = LoadScriptTable(CutsceneName, ScriptEvents, TableRefusal);
+
+			if (ScriptTableEventCount > 0)
+			{
+				bUseScriptTable = true;
+				UE_LOG(LogGNLog, Log,
+					TEXT("[GNLog] cutscene endpoint PLAN cutscene='%s' path='%s' event_keys=%d engine_bound=0 driver=script-table table_events=%d table='%s'"),
+					*CutsceneName.ToString(), *Path, EventKeys, ScriptTableEventCount,
+					*ScriptTablePath(CutsceneName));
+			}
+			else
+			{
+				// Name BOTH halves: the payload map is unavailable and the file that should
+				// stand in for it is unusable, with the reason and the path that was tried.
+				LastRefusalReason = FString::Printf(
+					TEXT("payloads-editor-only-data; %s"), *TableRefusal);
+#if WITH_EDITORONLY_DATA
+				// An editor build that explicitly asked for the table still has the authored
+				// payload map, so a missing table must not break PIE. Loud, then fall through.
+				UE_LOG(LogGNLog, Warning,
+					TEXT("[GNLog] cutscene endpoint script table unavailable cutscene='%s' reason='%s' - falling back to the sequence's own payload map"),
+					*CutsceneName.ToString(), *TableRefusal);
+#else
+				Player->Stop();
+				SequenceActor = nullptr;
+				SequencePlayer = nullptr;
+				UE_LOG(LogGNLog, Warning,
+					TEXT("[GNLog] cutscene endpoint REFUSED reason=payloads-editor-only-data cutscene='%s' event_keys=%d engine_bound=0 table_reason='%s'"),
+					*CutsceneName.ToString(), EventKeys, *TableRefusal);
+				return false;
+#endif
+			}
+		}
+	}
+
+	if (!bUseScriptTable)
+	{
+		LogPlaybackPlan(Path, EventKeys, EngineBoundEventCount);
+	}
 
 	MirroredEventCount = 0;
 	MirroredUpToSeconds = FirstWindowOpenBoundSeconds;
@@ -714,6 +865,54 @@ bool AGNCutsceneEndpoint::KeyFallsInMirrorWindow(double FromSeconds, double ToSe
 int32 AGNCutsceneEndpoint::MirrorEventsInWindow(double FromSeconds, double ToSeconds)
 {
 	using namespace GNCutsceneEndpointPrivate;
+
+	// THE COOKED ROUTE'S MIRROR. Dispatches the JSON table's events in the same half-open
+	// window the sequence mirror uses, so the once-per-playthrough guarantee is the same
+	// expression and not a second implementation of it. Deliberately BEFORE the asset walk:
+	// a cooked build has no payload map to walk, and the table needs no asset at all.
+	if (bUseScriptTable)
+	{
+		UGNCutsceneReceiver* const TableReceiver = Cast<UGNCutsceneReceiver>(Receiver);
+		if (TableReceiver == nullptr)
+		{
+			UE_LOG(LogGNLog, Warning,
+				TEXT("[GNLog] cutscene REFUSED at cutscene='%s' reason=no-receiver (script table payloads have nowhere to go)"),
+				*ActiveCutsceneName.ToString());
+			return 0;
+		}
+
+		int32 TableFired = 0;
+		for (const FGNCutsceneScriptEvent& Event : ScriptEvents)
+		{
+			if (!KeyFallsInMirrorWindow(FromSeconds, ToSeconds, Event.TimeSeconds))
+			{
+				continue;
+			}
+
+			const bool bHandled = TableReceiver->HandleCutsceneEvent(
+				Event.Payload.Action, Event.Payload.LineId, Event.Payload.CueId,
+				Event.Payload.Flag, Event.Payload.Value, Event.Payload.IntArg);
+
+			++TableFired;
+			// Two calls, not a ternary, for the reason recorded in the sequence mirror below:
+			// UE_LOG's verbosity argument is consumed by the macro.
+			if (bHandled)
+			{
+				UE_LOG(LogGNLog, Log,
+					TEXT("[GNLog] cutscene mirrored cutscene='%s' event_index=%d t=%.3fs action='%s' line_id='%s' flag='%s' accepted=1 driver=script-table"),
+					*ActiveCutsceneName.ToString(), Event.Index, Event.TimeSeconds,
+					*Event.Payload.Action, *Event.Payload.LineId, *Event.Payload.Flag);
+			}
+			else
+			{
+				UE_LOG(LogGNLog, Warning,
+					TEXT("[GNLog] cutscene mirrored cutscene='%s' event_index=%d t=%.3fs action='%s' line_id='%s' flag='%s' accepted=0 driver=script-table"),
+					*ActiveCutsceneName.ToString(), Event.Index, Event.TimeSeconds,
+					*Event.Payload.Action, *Event.Payload.LineId, *Event.Payload.Flag);
+			}
+		}
+		return TableFired;
+	}
 
 	// The asset comes off the PLAYER, not off SequenceActor: SequenceActor is the
 	// ALevelSequenceActor and carries no asset reference worth reading here.

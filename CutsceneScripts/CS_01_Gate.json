@@ -1,0 +1,93 @@
+{
+  "cutscene": "CS_01_Gate",
+  "display_rate": {
+    "denominator": 1,
+    "numerator": 30
+  },
+  "event_keys": 7,
+  "events": [
+    {
+      "Action": "SetGameplayFlag",
+      "CueId": "",
+      "Flag": "GN_InputLocked",
+      "IntArg": "",
+      "LineId": "",
+      "Value": "",
+      "frame": 0,
+      "index": 0,
+      "time_seconds": 0.0
+    },
+    {
+      "Action": "PlayVoiceLine",
+      "CueId": "",
+      "Flag": "",
+      "IntArg": "",
+      "LineId": "grandpa_01",
+      "Value": "",
+      "frame": 9600,
+      "index": 1,
+      "time_seconds": 0.4
+    },
+    {
+      "Action": "SetGameplayFlag",
+      "CueId": "",
+      "Flag": "GN_InputFree",
+      "IntArg": "",
+      "LineId": "",
+      "Value": "",
+      "frame": 24000,
+      "index": 2,
+      "time_seconds": 1.0
+    },
+    {
+      "Action": "PlaySting",
+      "CueId": "CS_INTRO_Arrival",
+      "Flag": "",
+      "IntArg": "",
+      "LineId": "",
+      "Value": "",
+      "frame": 38400,
+      "index": 3,
+      "time_seconds": 1.6
+    },
+    {
+      "Action": "PlayVoiceLine",
+      "CueId": "",
+      "Flag": "",
+      "IntArg": "",
+      "LineId": "ignat_02",
+      "Value": "",
+      "frame": 76800,
+      "index": 4,
+      "time_seconds": 3.2
+    },
+    {
+      "Action": "PlayVoiceLine",
+      "CueId": "",
+      "Flag": "",
+      "IntArg": "",
+      "LineId": "ignat_03",
+      "Value": "",
+      "frame": 120000,
+      "index": 5,
+      "time_seconds": 5.0
+    },
+    {
+      "Action": "PlayVoiceLine",
+      "CueId": "",
+      "Flag": "",
+      "IntArg": "",
+      "LineId": "grandpa_02",
+      "Value": "",
+      "frame": 168000,
+      "index": 6,
+      "time_seconds": 7.0
+    }
+  ],
+  "generated_by": "_staging/build/bake_cutscene_scripts.py",
+  "source_asset": "/Game/GrandpaNight/Cutscenes/CS_01_Gate",
+  "tick_resolution": {
+    "denominator": 1,
+    "numerator": 24000
+  }
+}

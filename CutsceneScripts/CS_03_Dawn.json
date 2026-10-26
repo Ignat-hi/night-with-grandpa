@@ -1,0 +1,93 @@
+{
+  "cutscene": "CS_03_Dawn",
+  "display_rate": {
+    "denominator": 1,
+    "numerator": 30
+  },
+  "event_keys": 7,
+  "events": [
+    {
+      "Action": "SetGameplayFlag",
+      "CueId": "",
+      "Flag": "GN_InputLocked",
+      "IntArg": "",
+      "LineId": "",
+      "Value": "",
+      "frame": 0,
+      "index": 0,
+      "time_seconds": 0.0
+    },
+    {
+      "Action": "PlayVoiceLine",
+      "CueId": "",
+      "Flag": "",
+      "IntArg": "",
+      "LineId": "grandma_03",
+      "Value": "",
+      "frame": 19200,
+      "index": 1,
+      "time_seconds": 0.8
+    },
+    {
+      "Action": "PlaySting",
+      "CueId": "CS_FINALE_Escape_Dawn",
+      "Flag": "",
+      "IntArg": "",
+      "LineId": "",
+      "Value": "",
+      "frame": 80000,
+      "index": 2,
+      "time_seconds": 3.333333
+    },
+    {
+      "Action": "SetGameplayFlag",
+      "CueId": "",
+      "Flag": "GN_Dawn",
+      "IntArg": "",
+      "LineId": "",
+      "Value": "",
+      "frame": 112000,
+      "index": 3,
+      "time_seconds": 4.666667
+    },
+    {
+      "Action": "SetGameplayFlag",
+      "CueId": "",
+      "Flag": "GN_ScareArmed",
+      "IntArg": "",
+      "LineId": "",
+      "Value": "0.75",
+      "frame": 136000,
+      "index": 4,
+      "time_seconds": 5.666667
+    },
+    {
+      "Action": "PlayVoiceLine",
+      "CueId": "",
+      "Flag": "",
+      "IntArg": "",
+      "LineId": "grandpa_08",
+      "Value": "",
+      "frame": 164000,
+      "index": 5,
+      "time_seconds": 6.833333
+    },
+    {
+      "Action": "SetGameplayFlag",
+      "CueId": "",
+      "Flag": "GN_InputFree",
+      "IntArg": "",
+      "LineId": "",
+      "Value": "",
+      "frame": 224000,
+      "index": 6,
+      "time_seconds": 9.333333
+    }
+  ],
+  "generated_by": "_staging/build/bake_cutscene_scripts.py",
+  "source_asset": "/Game/GrandpaNight/Cutscenes/CS_03_Dawn",
+  "tick_resolution": {
+    "denominator": 1,
+    "numerator": 24000
+  }
+}

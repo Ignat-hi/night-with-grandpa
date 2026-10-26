@@ -1,0 +1,40 @@
+## window=0x2D0904 found_after=4s pid=11308
+## foreground_before_wake=True
+## wake t=0s title_text_px=2055
+## wake t=2s title_text_px=2055
+## image bg=35 bands=149-149;166-195;198-227;235-265; rows_client=3
+## hover Play=90,4 title_text_px=2055
+## CLICKED Play
+## sub s=0 narrow=0 wide=0 title_text_px=2055 mean=42.46
+## sub s=1 narrow=197 wide=197 title_text_px=0 mean=32.17  <== TEXT IN THE BAND
+## sub s=2 narrow=0 wide=0 title_text_px=0 mean=32.99
+## sub s=3 narrow=0 wide=0 title_text_px=0 mean=33.58
+## sub s=4 narrow=0 wide=0 title_text_px=0 mean=33.81
+## sub s=5 narrow=1287 wide=1287 title_text_px=0 mean=34.17  <== TEXT IN THE BAND
+## sub s=6 narrow=1284 wide=1284 title_text_px=0 mean=34.87  <== TEXT IN THE BAND
+## sub s=7 narrow=1293 wide=1293 title_text_px=0 mean=30.27  <== TEXT IN THE BAND
+## sub s=8 narrow=1290 wide=1290 title_text_px=0 mean=27.28  <== TEXT IN THE BAND
+## sub s=9 narrow=1290 wide=1290 title_text_px=0 mean=26.27  <== TEXT IN THE BAND
+## sub s=10 narrow=447 wide=447 title_text_px=0 mean=29.41  <== TEXT IN THE BAND
+## sub s=11 narrow=0 wide=29961 title_text_px=0 mean=82.56  <== TEXT IN THE BAND
+## sub s=12 narrow=0 wide=0 title_text_px=0 mean=27.61
+## sub s=13 narrow=0 wide=0 title_text_px=0 mean=28.28
+## sub s=14 narrow=0 wide=0 title_text_px=0 mean=28.27
+## sub s=15 narrow=0 wide=0 title_text_px=0 mean=28.26
+## sub s=16 narrow=0 wide=0 title_text_px=0 mean=28.25
+## sub s=17 narrow=0 wide=0 title_text_px=0 mean=28.23
+## sub s=18 narrow=0 wide=0 title_text_px=0 mean=28.22
+## sub s=19 narrow=0 wide=0 title_text_px=0 mean=25.36
+## sub s=20 narrow=0 wide=0 title_text_px=0 mean=15.5
+## sub s=21 narrow=0 wide=0 title_text_px=0 mean=9.64
+## sub s=22 narrow=0 wide=0 title_text_px=0 mean=7.05
+## sub s=23 narrow=0 wide=0 title_text_px=0 mean=5.44
+## sub s=24 narrow=0 wide=0 title_text_px=0 mean=4.36
+## sub s=25 narrow=0 wide=0 title_text_px=0 mean=3.56
+## sub s=26 narrow=0 wide=0 title_text_px=0 mean=5.56
+## sub s=27 narrow=0 wide=0 title_text_px=0 mean=0.26
+## sub s=28 narrow=0 wide=0 title_text_px=0 mean=0.07
+## sub s=29 narrow=0 wide=0 title_text_px=0 mean=1.43
+## SUBTITLE_BAND_HITS=8
+## alive=True dir=E:\GNight\_staging\w45_subpost
+## done

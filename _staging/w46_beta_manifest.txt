@@ -1,0 +1,52 @@
+BETA0 PACKAGED MANIFEST - Night with Grandpa (UE 5.8.3, Win64 Shipping)
+generated 2026-10-26 01:57:14 by measuring the artefacts on disk; no number here is inherited
+
+ARCHIVE (the deliverable)
+  root  : E:\GNight\_ship\Beta0\Windows\NightWithGrandpa
+  files : 369
+  bytes : 1683317746
+  MB    : 1605.3
+
+  key files (size / mtime / sha256)
+  Binaries\Win64\GrandpaNight-Win64-Shipping.exe
+    size=180829184  mtime=2026-10-26 00:38:42
+    sha256=3A22E9CD1636F05B09E7789978DD98C705C8C06EE706BCB37B80E872CAA3C1AF
+  Content\Paks\pakchunk0-Windows.pak
+    size=12565945  mtime=2026-10-26 00:54:39
+    sha256=42A23CDA72F0456236B760D4575DE1FD00FC6247F592106717D42830728C7057
+  Content\Paks\pakchunk0-Windows.ucas
+    size=719676480  mtime=2026-10-26 00:54:47
+    sha256=7C919E14978D1C160779C261B057CC22975BCB854EB69EA962F6E74341161EF8
+  Content\Paks\pakchunk0-Windows.utoc
+    size=494414  mtime=2026-10-26 00:54:47
+    sha256=FF69BBB1F0E1DC50714CC3C4006C260A5DCB77B3C3CB8172F711BC63D897533C
+
+LOOSE PAYLOAD (read through the real filesystem by the game; NOT through the pak)
+  Audio\Voice          44 files       9960616 bytes
+  Audio\Generated      49 files      10000560 bytes
+  Audio\Music          12 wav  171683088 bytes  (+2 other files; the recursive lane totals 65 files / 286.8 MB, of which 123.0 MB are subdirs the game never opens)
+  Audio\Voice\subtitles.json   1 file           5877 bytes
+  CutsceneScripts       3 files (inside the pak only: staged as UFS, not loose on disk; 6.9.1)
+
+COOKED CONTENT (measured from UnrealPak -List of the archived pak/utoc)
+  authored .uasset in pak : 286 of 658 on disk
+  absent                  : 372 = Art 243 / Audio_Lossy 61 / Audio 57 / TempW35* 10  (none referenced by a cooked map: 6.9.3)
+  maps in pak             : 4 of 4
+  cutscene sequences      : 3   GN_Character: 29   PhysicalMaterials: 4   Audio/Music entries: 24
+
+SOURCE MAPS (re-measured this session in Content\GrandpaNight\Maps)
+  L_FactoryNight.umap         445803 bytes   2026-10-17 15:14:36
+  L_HomeDawn.umap             200583 bytes   2026-10-17 15:14:36
+  L_ParkNight.umap            669675 bytes   2026-10-17 15:14:36
+  L_TowerNight.umap           244861 bytes   2026-10-18 00:12:55
+
+DEVELOPMENT ARCHIVE (diagnostic only: Shipping compiles logging out)
+  E:\GNight\_ship\Beta0Dev\Windows\NightWithGrandpa\Binaries\Win64\GrandpaNight.exe
+    size=360203264  mtime=2026-10-26 00:46:10
+    sha256=53A33046FA4450F9C9ADCB644023EAE260EFF54D2A5916D76CFE7D4BB3E1328C
+
+PROTECTED FILE (must never be written by packaging)
+  E:\GNight\Content\GN_Character\BP_Threat.uasset
+    size=77735  sha256=109DEDAC27FD9C49F3CC60790374B45EBA965B931EF8C31C92856ACFC43C4D3D
+
+

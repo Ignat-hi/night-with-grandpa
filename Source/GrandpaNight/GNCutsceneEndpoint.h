@@ -100,6 +100,46 @@ struct FGNCutscenePayload
 };
 
 /**
+ * One authored cutscene event, in COOKED form.
+ *
+ * ⛔ WHY THIS TYPE EXISTS, AND IT IS THE PACKAGED-BETA DEFECT.
+ * The authored event keys carry their strings in FMovieSceneEvent::PayloadVariables, which
+ * lives inside `#if WITH_EDITORONLY_DATA` (MovieSceneEvent.h:80-84, measured 2026-10-26 in
+ * C:\Users\Ignat\UE5.8). A cook strips that block, so a packaged build keeps the TIMES (the
+ * channel is cooked) and NONE OF THE STRINGS. The endpoint refuses honestly -
+ * `REFUSED reason=payloads-editor-only-data` (_staging/w45_devpost.log:1868) - and the
+ * consequence is that the packaged beta played no intro voice line and drew no subtitle
+ * while the editor mirrored 6 events per cutscene.
+ *
+ * The payload therefore has to exist in a form a cook does not eat. It is generated FROM
+ * the sequence - the .uasset stays the single source of truth - by
+ * _staging/build/bake_cutscene_scripts.py, which reads the keys back through the editor's
+ * own Sequencer API and writes one JSON table per cutscene under <ProjectDir>/CutsceneScripts/.
+ * The runtime reads that table ONLY when the sequence carries no engine-bound events, so the
+ * editor/PIE route is unchanged and the two can never both fire.
+ */
+USTRUCT(BlueprintType)
+struct FGNCutsceneScriptEvent
+{
+	GENERATED_BODY()
+
+	/** Key index in the sequence's flattened event-key order; matches event_index in the log. */
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Cutscene")
+	int32 Index = -1;
+
+	/** Raw tick-resolution frame as authored, so a table can be diffed against the asset. */
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Cutscene")
+	int32 Frame = 0;
+
+	/** Frame converted with the sequence's own tick resolution: the second the mirror compares. */
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Cutscene")
+	double TimeSeconds = 0.0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Cutscene")
+	FGNCutscenePayload Payload;
+};
+
+/**
  * Owns one cutscene's playback and the payload hand-off, and can fall back to the
  * code-driven AGNShotDirectorActor when a sequence asset is absent.
  *
@@ -153,6 +193,21 @@ public:
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Grandpa|Cutscene|Endpoint")
 	bool bAutoCueOnMenuClose = true;
+
+	/**
+	 * Read the JSON script table even where the sequence's own payload map still exists.
+	 *
+	 * Default FALSE, so the editor keeps using the authored asset and nothing about the
+	 * PIE route changes. Flip it in a test (or in a PIE session) to exercise the cooked
+	 * route without packaging - which is the only way that code is ever covered before
+	 * an archive exists.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Grandpa|Cutscene|Endpoint")
+	bool bPreferScriptTable = false;
+
+	/** Events the last playback mirrored out of the JSON script table (0 = the sequence was used). */
+	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Cutscene|Endpoint")
+	int32 ScriptTableEventCount = 0;
 
 	/** Name of the cutscene most recently asked for, NAME_None before the first. */
 	UPROPERTY(BlueprintReadOnly, Category = "Grandpa|Cutscene|Endpoint")
@@ -227,6 +282,29 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Cutscene|Endpoint")
 	static bool DescribeEventPayload(UObject* SequenceAsset, int32 EventIndex,
 		FGNCutscenePayload& OutPayload, FString& OutRefusal);
+
+	/**
+	 * <ProjectDir>/CutsceneScripts/<CutsceneName>.json, or "" for NAME_None.
+	 *
+	 * Staged as UFS from Config/DefaultGame.ini so it travels inside the pak, and read
+	 * through the ordinary file manager - which works identically in the editor, in a
+	 * loose stage and in a paked archive. That is why the route is exercised in PIE too
+	 * and not only in the one build that can log.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Cutscene|Endpoint")
+	static FString ScriptTablePath(FName CutsceneName);
+
+	/**
+	 * Parses a cutscene's script table. Returns the number of events read, 0 when the
+	 * table is absent or unusable, with OutRefusal naming which (`script-table-missing`,
+	 * `script-table-unreadable`, `script-table-malformed`, `script-table-empty`).
+	 *
+	 * A BlueprintCallable static so the packaged route has a headless test: the parse is
+	 * the part that can be wrong in a build no log can inspect.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Cutscene|Endpoint")
+	static int32 LoadScriptTable(FName CutsceneName,
+		TArray<FGNCutsceneScriptEvent>& OutEvents, FString& OutRefusal);
 
 	/**
 	 * The open bound the FIRST mirror window is seeded with.
@@ -318,6 +396,18 @@ private:
 
 	/** Cached so Tick does not re-read the level name every frame. */
 	FName PendingCueName = NAME_None;
+
+	/**
+	 * The cooked-form script for the playback in flight, and whether it is the driver.
+	 *
+	 * Only one of the two routes is ever live: bUseScriptTable is set in
+	 * PlayCutsceneByName and MirrorEventsInWindow branches on it, so the sequence mirror
+	 * cannot ALSO dispatch the same key.
+	 */
+	TArray<FGNCutsceneScriptEvent> ScriptEvents;
+
+	/** True when ScriptEvents is the driver for the current playback. */
+	bool bUseScriptTable = false;
 
 	bool bPlaying = false;
 	bool bAutoCueDone = false;

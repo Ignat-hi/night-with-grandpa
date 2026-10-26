@@ -2,11 +2,14 @@
 
 **Date:** 2026-10-23 · **extended:** 2026-10-24, 10-25, **10-26** · **Lane:** beta packaging (single
 engine lane, no editor held)
-**Status:** **BETA0 VERIFIED, with three named unknowns.** The archive boots, the front end leaves on
-`Играть`, the night runs 360 s with input, `Esc` returns the pause page and resumes, and every number
-below was re-derived on 2026-10-26 rather than carried forward. Unknown: subtitles were **not observed**
-in the packaged build (6.8, cause `UNVERIFIED`), nobody has **heard** the audio (6.8), and the CS_03
-dawn shot still has **no camera cut** (decision 3). Each claim names the file or command it came from.
+**Status:** **BETA0 VERIFIED, with two named unknowns — and one that was an unknown in the first pass
+and is now a named, fixed defect.** The archive boots, the front end leaves on `Играть`, the night runs
+360 s with input, `Esc` returns the pause page and its first row resumes it, subtitles and voice render
+on the **Shipping** build, and the 12 music cues play. Every number below was re-derived rather than
+carried forward. Still unknown: nobody has **heard** the audio, and the CS_03 dawn shot has **no camera
+cut** (decision 3). Missing subtitles are no longer an unknown: they were a packaged-cook defect, named
+and fixed in 6.9.1 — the event payload is `WITH_EDITORONLY_DATA`, so a cook stripped every string. Each
+claim names the file or command it came from.
 
 ---
 
@@ -836,6 +839,15 @@ still being moved; both runs are non-zero on all 19 samples, which is the claim.
    build cannot name which. The mechanism itself is proven elsewhere - PIE logs sub-0.2 ms subtitle
    drift (`Research/evidence/pi_parknight_cutscene_2026-10-01.md`) - so this is a **packaging**
    question. It is carried in the beta note as an unknown, not advertised as a working feature.
+   > ⛔ **RESOLVED 2026-10-26 — and all three candidates were wrong.** The cause was a fourth thing:
+   > `FMovieSceneEvent::PayloadVariables` is `WITH_EDITORONLY_DATA`, so the cook kept the seven event
+   > keys and stripped every payload string, and the packaged endpoint had nothing to dispatch
+   > (`_staging/w45_devpost.log:1868` `REFUSED reason=payloads-editor-only-data ... event_keys=7
+   > engine_bound=0`). Named, fixed and proven in Shipping in **6.9.1** — `SUBTITLE_BAND_HITS` goes
+   > from `0` here to **8** there, with the lines visible in `_staging/w45_subpost/s006.png` and
+   > `s009.png`. The paragraph above is kept because the method it demonstrates is the point: three
+   > plausible causes, no instrument that could separate them, and a fourth cause that no amount of
+   > log-reading in Shipping could ever have produced.
 2. **Nobody has listened to the audio.** The 44 WAVs are staged and intact (6.1) and the PIE receipts
    log `played=1`, but a human has not heard the packaged build. `UNVERIFIED` by ear.
 
@@ -940,6 +952,291 @@ value instead of being printed - §6.6 item 4. The consequence: the two failing 
 missing the field that would have named the cause at the time. **A logging call inside a
 value-returning function is a silent data loss, not a style choice.**
 
+### 6.9 Second packaged pass (2026-10-26): three defects the archive exposed, and the proof for each
+
+The archive verified in 6.8 boots, plays a night and returns from `Esc`. It also had **three shipped
+features doing nothing**, and none of them raised an error anywhere a player or a tester would look.
+They share a shape: **invisible in the editor, silent at runtime, and each one makes a finished system
+inert.** One of them voids 6.8 item 1 — the "no subtitle was observed" unknown that section 8 carried
+as a caveat to the player.
+
+| # | what the player would see | mechanism | fix |
+|---|---|---|---|
+| A | no subtitles, no voice, no sting in any cutscene | `FMovieSceneEvent::PayloadVariables` is `WITH_EDITORONLY_DATA`, so a cook strips every payload string | baked JSON script table generated from the sequences, staged UFS, read only when the engine bound zero events |
+| B | **all 12 music cues silent** | `Audio/Music` was never staged; the director reads those WAVs as loose files | `+DirectoriesToAlwaysStageAsNonUFS=(Path="../Audio/Music")` |
+| C | (invisible to the player) 372 of 658 authored assets absent from the pak | uncooked and unreferenced families, not a runtime gap | audited, per-family, and recorded — see 6.9.3 |
+
+#### 6.9.1 The cutscene script does not survive a cook, which is why no subtitle was ever drawn
+
+Measured on the engine source that built this binary, not inferred from behaviour: the sequencer event
+payload lives in `FMovieSceneEvent::PayloadVariables`, and that member sits **inside
+`#if WITH_EDITORONLY_DATA`** —
+`C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\Runtime\MovieSceneTracks\Public\Channels\MovieSceneEvent.h:80`
+(`#if WITH_EDITORONLY_DATA`) and `:84`
+(`TMap<FName, FMovieSceneEventPayloadVariable> PayloadVariables;`). A cook keeps the track, the key
+times and the object bindings and **strips every payload string**.
+
+The packaged endpoint therefore saw the keys and nothing to say with them:
+
+```
+[2026.10.25-11.09.28:869][601]LogGNLog: Warning: [GNLog] cutscene endpoint REFUSED
+  reason=payloads-editor-only-data cutscene='CS_01_Gate' event_keys=7 engine_bound=0
+                                              _staging/w45_devpost.log:1868
+```
+
+`event_keys=7 engine_bound=0` is the whole defect in one line: seven events exist and none can be
+dispatched. No voice line was requested, so no subtitle widget was ever asked to draw — **all three
+candidate causes in 6.8 item 1 were wrong** ("the track did not run / the widget failed to draw / the
+audio path did not start the lines"), because nothing ever asked the widget for anything.
+
+**The fix is a baked script table generated from the sequences themselves.**
+`_staging/build/bake_cutscene_scripts.py` opens each `ULevelSequence`, walks its `MovieSceneEventTrack`,
+and writes one flat JSON per cutscene: the action, the six payload strings as literal text, and
+`index` / `frame` / `time_seconds`. It cross-checks display time against tick time, because
+`key.get_time()` defaults to `EMovieSceneTimeUnit::DISPLAY_RATE` and these sequences run a **24000/1**
+tick resolution against a **30/1** display rate — an 800x error that is silent if the unit is assumed.
+The generator passes the unit explicitly and asserts the two agree to <=1e-4 s.
+
+The route is chosen at runtime and **only one route is ever live** (`GNCutsceneEndpoint.h:403`,
+`Only one of the two routes is ever live: bUseScriptTable is set in`): the table is consulted only when
+the engine bound zero events — `GNCutsceneEndpoint.cpp:759` `bool bTableMayDrive = bPreferScriptTable;`,
+`:760` `#if !WITH_EDITORONLY_DATA`, `:769`
+`ScriptTableEventCount = LoadScriptTable(CutsceneName, ScriptEvents, TableRefusal);`, `:773`
+`bUseScriptTable = true;`. Editor and PIE keep the payload route they already proved, so the packaged
+path can neither double-fire an event nor silently override an authored one.
+
+| step | receipt |
+|---|---|
+| generator | `_staging/w46_bake.log:2308` `[bake] RESULT: PASS 3 cutscene(s)`, `:2309` `[bake] BAKE_EXIT=0`, `:2310` `Python script executed successfully`; 7 events each, with **4 / 3 / 2** voice lines |
+| editor build | `_staging/w46_build_editor.log:47` `[1/8] Compile [x64] GNCutsceneEndpoint.cpp`, `:61` `Result: Succeeded`, `:62` `Total execution time: 32.55 seconds` |
+| staged into the pak | `Config/DefaultGame.ini:164` `+DirectoriesToAlwaysStageAsUFS=(Path="../CutsceneScripts")`, proven by listing the finished pak — `_staging/w46_paklist_pak2.txt:1808` `"NightWithGrandpa/CutsceneScripts/CS_01_Gate.json" offset: 12369098, size: 533 bytes, ... compression: Oodle.`, `:1809` CS_02_Factory (546 B), `:1810` CS_03_Dawn (555 B), `:1832` `1827 files (11853608 bytes), (0 filtered bytes).` |
+| Shipping rebuild | `_staging/w46_buildcookrun_shipping3.log:937` `BUILD SUCCESSFUL`, `:939` `AutomationTool exiting with ExitCode=0 (Success)` |
+
+**Proof from a fresh packaged process.** Log proof has to come from the Development archive, because
+Shipping compiles logging out (5.5, decision 6). One launch, one cutscene, end to end:
+
+```
+:1861 cutscene endpoint PLAN cutscene='CS_01_Gate' path='/Game/GrandpaNight/Cutscenes/CS_01_Gate'
+      event_keys=7 engine_bound=0 driver=script-table table_events=7
+      table='../../../NightWithGrandpa/CutsceneScripts/CS_01_Gate.json'
+:1874 cutscene mirrored cutscene='CS_01_Gate' event_index=0 t=0.000s action='SetGameplayFlag'
+      line_id='' flag='GN_InputLocked' accepted=1 driver=script-table
+:1880 voice manifest ok pairs=22 files=44 rejected=0 path=.../Audio/Voice/subtitles.json
+:1881 voice play id=grandpa_01 line=EGNVoiceLineId::Grandpa01 ordinal=11 lang=ru
+      file=grandpa_01_ru.wav audio_s=0.8700 manifest_s=0.870 drift_ms=+0.00
+      subtitle_s=0.8700 audible=1 chars=9
+:1884 [GNSubtitle] line bound: bound=1 chars=9 text='Тс-с-с...'
+:1890 music one-shot clip='CS_INTRO_Arrival' gain_db=0.00 pitch=1.00 played=1
+:1907 cutscene endpoint FINISHED cutscene='CS_01_Gate' mirrored_events=7 engine_bound=0
+```
+
+(`_staging/w46_dev_cutscene3.snap.log`; **seven** `cutscene mirrored` lines, the first at `:1874`, all
+`accepted=1`. Note the `driver=script-table` field: the payload route is not what ran.)
+
+**In Shipping there is no log, so the proof is pixels.** `_staging/w45_subwatch.ps1` launched the
+archived **Shipping** exe, clicked `Играть`, and measured a text-thresholded count inside the subtitle
+band (`x 200..1080, y 600..700`) plus a wider lower third every ~700 ms:
+
+```
+## sub s=1  narrow=197  wide=197    <== TEXT IN THE BAND
+## sub s=5  narrow=1287 wide=1287   <== TEXT IN THE BAND
+## sub s=6  narrow=1284 wide=1284   <== TEXT IN THE BAND      (_staging/w46_subpost_out.txt:14)
+## sub s=7  narrow=1293 wide=1293   <== TEXT IN THE BAND
+## sub s=8  narrow=1290 wide=1290   <== TEXT IN THE BAND
+## sub s=9  narrow=1290 wide=1290   <== TEXT IN THE BAND      (_staging/w46_subpost_out.txt:17)
+## sub s=10 narrow=447  wide=447    <== TEXT IN THE BAND
+## SUBTITLE_BAND_HITS=8                                       (_staging/w46_subpost_out.txt:38)
+```
+
+Eyes-gated, not just counted: `_staging/w45_subpost/s006.png` shows
+**"Только не шуми... он идёт на звук."** and `_staging/w45_subpost/s009.png` shows
+**"До шести утра... всего шесть часов."**, both rendered by the archived Shipping executable. Before
+the fix the same instrument read `SUBTITLE_BAND_HITS=0` with `narrow=0 wide=0` on 30 of 30 samples
+(6.8 item 1); the counter's own positive control in the same process is the front end's title at
+**2055 px** (`_staging/w46_subpost_out.txt:3`).
+
+⚠ **One honest caveat about that harness window.** The same run's samples decay toward black from
+s≈20 to s=29 (`mean=15.5` at s=20, `mean=0.07` at s=28), and the subtitle proof rests on **s=1..10**,
+which is exactly when the first four voice lines fire. The decay is **not** a product black-out: it is
+not reproduced by the full-night gate on the same archive (6.9.6), whose frames keep their content to
+t=360 s, and its cause inside a 30-sample window in an idle desktop session is marked `UNVERIFIED`
+rather than explained. It is recorded because a reader who opens `w45_subpost/s020.png` deserves the
+reason it is dark.
+
+#### 6.9.2 The music lane was never staged, so all 12 cues were silent
+
+`GNAudioDirector` resolves music through the **real filesystem**, `<ProjectDir>/Audio/Music/*.wav`, the
+same loose-file contract as the voice lines (6.1). `Config/DefaultGame.ini` staged `../Audio/Voice`
+(`:63`) and `../Audio/Generated` (`:81`) and **not** `../Audio/Music`, so the director was asked for
+cues that were not next to the exe:
+
+```
+:1888 LogStreaming: Warning: Failed to read file
+      'E:/GNight/_ship/Beta0Dev/Windows/NightWithGrandpa/Audio/Music/CS_INTRO_Arrival.wav' error.
+:1890 [GNLog] music one-shot clip='CS_INTRO_Arrival' gain_db=0.00 pitch=1.00 played=0
+:1891 [GNLog] Warning: [GNLog] cutscene REFUSED at seq='CS_01_Gate' frame=48 action=PlaySting
+      cue_id='CS_INTRO_Arrival' reason=director-refused
+                                    (_staging/w46_dev_cutscene2.log:1888, :1890, :1891)
+```
+
+A second, independent cue failed the same way four seconds later —
+`:1960` `Failed to read file '.../Audio/Music/MUS_Chase_1.wav' error.` — so this was the whole lane,
+not one asset. The failure is **silent by design**: a missing music file logs a streaming warning and
+the director refuses the cue, which is correct behaviour for a director and invisible to a player.
+
+**Fix and proof:** one directive, `Config/DefaultGame.ini:107` `+DirectoriesToAlwaysStageAsNonUFS=(Path="../Audio/Music")`. Both
+archives now carry **12** WAVs, and the same packaged process reads them:
+
+```
+:1890 [GNLog] music one-shot clip='CS_INTRO_Arrival' gain_db=0.00 pitch=1.00 played=1
+                                    (_staging/w46_dev_cutscene3.snap.log:1890)
+```
+
+`played=0 -> played=1` on the identical cue in the identical cutscene is the whole claim. The
+directive is recursive, so the 286.8 MB lane includes ~123 MB of subdirectories the game never opens
+(hysteresis loops and alternates); accepting that was cheaper and more honest than adding a second
+cooked-asset playback path beside the loose-file one (decision 17).
+
+#### 6.9.3 What the finished pak contains, and what is deliberately absent
+
+Listed with `UnrealPak.exe <pak> -List` against the archived artefact (not against the staging
+directory, which can disagree with what shipped):
+
+| measurement | value |
+|---|---|
+| authored `.uasset` present | **286 of 658** on disk (`_staging/w46_paklist_shipping2.txt`) |
+| absent | **372**, and they are four known families: **243** `Art/` (unreferenced imports and legacy routes), **61** `Audio_Lossy/`, **57** `Audio/` (`SFX` 49 + `MetaSound` 4 orphan menus + 4 misc), **10** `TempW35*` |
+| maps | **4 of 4** — `L_ParkNight`, `L_FactoryNight`, `L_TowerNight`, `L_HomeDawn` |
+| GN_Character | **29** entries |
+| Cutscenes | **3** sequences + the 3 JSON script tables (above) |
+| Audio/Music | **24** entries (12 cues + cues' subfolders) |
+| PhysicalMaterials | **4** |
+| loose payload | `Audio/Voice` 44 WAVs + `subtitles.json`, `Audio/Generated` 49, `Audio/Music` 12 |
+
+**A miss only matters if a cooked map references it, and the runtime log is the instrument that
+decides that.** The four-map rotation in 6.9.5 prints exactly **two** content-gap lines per map, and
+they are the same benign pair on all four — a `ResonanceAudio` default submix that the plugin looks for
+by name and this project does not use:
+
+```
+L_ParkNight   log_lines=1861  gap_lines=2
+  LogStreaming: Warning: LoadPackage: SkipPackage: /ResonanceAudio/ResonanceSubmixDefault (0x30C8723EB0E7B477)
+    - The package to load does not exist on disk or in the loader
+  LogUObjectGlobals: Warning: Failed to find object 'Object /ResonanceAudio/ResonanceSubmixDefault.ResonanceSubmixDefault'
+                                    (_staging/w46_rotate_out.txt:26-35, once per map)
+```
+
+#### 6.9.4 The suite after the change: no regression, and the cloth invariant is green
+
+```
+-nullrhi : found 234 / verdict 234 (Success 233 + Fail 1)   (_staging/w46_suite_nullrhi.txt:27-28)
+RHI      : found 240 / verdict 240 (Success 239 + Fail 1)   (_staging/w46_suite_rhi.txt:42-43)
+```
+
+Both runs' single red is the same intentional one,
+`NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels`. The RHI population is
+**better** than the recorded W29 baseline (240 / 238 / 2): the second red then was
+`GrandpaNight.Cloth.SimStaysFiniteAndBounded`, and in this run it reports
+`Result={Success}` (`_staging/testrun_w46post_rhi.log.copy:4138`). ⚠ That is a statement about the
+**synthetic invariant**, not about the giant-chrome render defect, which is a runtime appearance
+claim measured elsewhere and is untouched by anything in this pass.
+
+#### 6.9.5 Four maps, four boots, four frames - from the packaged archive
+
+The rotation launches the archived exe once per level (`-ExecCmds` map override), captures one frame
+each, and compares the frames pairwise so "it booted" cannot be satisfied by four copies of the same
+screen:
+
+```
+L_ParkNight      vs L_FactoryNight  : 339471 px      (of 486400)
+L_ParkNight      vs L_TowerNight    : 396912 px
+L_ParkNight      vs L_HomeDawn      : 448188 px
+L_FactoryNight   vs L_TowerNight    : 161804 px
+L_FactoryNight   vs L_HomeDawn      : 255778 px
+L_TowerNight     vs L_HomeDawn      : 296776 px      (_staging/w46_rotate_out.txt:18-23)
+```
+
+Every pair differs by at least a third of the frame, so each map is its own scene. The Home frame was
+eyes-gated (`_staging/w45_rotpost_L_HomeDawn.png`): the front end (`Играть / Настройки / Выход`) is
+drawn over the house's geometry, with the roof line, windows and the gate readable.
+
+#### 6.9.6 The full-night gate on the final archive, from a cold process
+
+Two runs. The first one is kept because it failed, and the failure was not the product.
+
+**Run 1 — `betafix6`, 01:45 — partial pass, then the gate broke itself.** The front end left at
+**0 s on the first press**, `W` moved the view **208 955 px** (`NIGHT_RUNNING`), and `Esc`
+re-presented a page that is drawn correctly — eyes-gated `_staging/w45_betafix6/esc1.png`: `Пауза`,
+`Ночь с Дедом / Night with Grandpa`, and exactly three rows, `Продолжить` / `Настройки` /
+`Бросить ночь`. Then the gate printed `PAUSE_ROUNDTRIP_FAILED (resume left the menu up)`, and every
+"night" sample after it was **the front end**: `_staging/w45_betafix6/n000.png` is `1979 / Играть /
+Настройки / Выход` with its third row hovered, the mean sits at 43.8 on all 19 samples, and each frame
+is ~307 KB — the size of the menu captures, against ~900 KB for a park frame.
+
+The cause was the probe, and it is the second instrument defect of this pass, in two parts:
+
+- **It clicked the wrong row.** `pause_rows=1`: the detector kept only slab bands 20-60 px tall, and
+  on the pause page rows 2 and 3 merge into one 82 px band (`bands=100-119;145-227;235-265`), so the
+  single band it kept was the **third** row. It clicked that band's midpoint, client y 219, which is
+  `Бросить ночь` — and abandoning the night correctly returns to the front end.
+- **Its verdict could not have caught the mistake.** `title_text_px` reads **2064** on the pause page
+  and **2055** on the front end, because both pages draw the game title across image y 55..130. So
+  "the title is still drawn" was true both of "the pause page is up" and of "the night was thrown
+  away", and the old check would have **passed** the second state if the click had produced it.
+
+**The fix, in `_staging/w45_beta_probe.ps1`** (ASCII-only, `parse_errors=0`): the resume click is
+anchored to the row rect measured on the front end *before* `PLAY` (`rows[0]`, client 135..164) — the
+two pages are one widget with one row geometry, and the captures agree (front end row 0 at 135..164,
+pause row 0 at 133..161) — a label must be measured in that band before any click is sent, the hover
+is re-checked, and the verdict now requires **the world to take input**, not merely a title to be
+absent.
+
+**Run 2 — `betafix7`, 01:56, cold process, same archive** (`_staging/w46_betafix7_out.txt`):
+
+```
+## FRONT_END_CLOSED_AT=0s attempt=1
+## after_W px_changed=208866 title_text_px=0
+## NIGHT_RUNNING (input moved the view)
+## after_esc title_text_px=2064 image bg=37 bands=100-119;146-227;235-265;
+## pause_row0 client=135..164 label_text_px=397
+## resume_row_hover_lum=87,5 target_client=(720,306) parsed=87.5
+## after_resume_click title_text_px=0 vs_night_px=218707 input_moved_px=150510
+## PAUSE_ROUNDTRIP_OK (pause page drawn, Resume dismissed it, the world took input)
+## night t=0s .. t=360s  19 samples, px_changed 108 818-215 607, title_text_px=0 on every one
+## alive=True dir=E:\GNight\_staging\w45_betafix7
+```
+
+Every sample of the night changes at least **108 818** px of a 486 400 px scene region, none reads a
+title, and the process is alive at t=360 s. The frames separate the two states by size as well as by
+pixels: the front-end captures are ~307 KB (`k000.png`, `live.png`), the resumed world is
+**858-905 KB** (`esc2.png`, `walkC.png`, `n100..n360.png`). The six smaller night frames
+(167-349 KB, `n000..n080`) are the camera pointing at the ground right after the resume's mouse warp —
+the same rule as 6.6 item 10, that a whole-frame mean is where the camera points: the mean runs
+**5.96 / 3.23 / 27.69 / 8.08 / 16.92** over the first five samples and settles at **28.81-28.82** from
+t=100 s to t=360 s, against the **28.61** spawn mean recorded in 6.6 for the same scene.
+
+So the beta's central claim is measured on the artefact that ships, not on the editor and not on an
+earlier archive: the front end leaves on the first press of `Играть` in 0 s, the night answers input,
+`Esc` brings back a page whose first row is `Продолжить`, that row dismisses it, and the night runs
+the full 360 s with the process alive.
+
+#### 6.9.7 This archive, measured
+
+```
+Shipping  _ship\Beta0\Windows\NightWithGrandpa\Binaries\Win64\GrandpaNight-Win64-Shipping.exe
+          180 829 184 B   26.10.2026 00:38:42   sha256 3A22E9CD1636F05B09E7789978DD98C705C8C06EE706BCB37B80E872CAA3C1AF
+          Content\Paks\pakchunk0-Windows.pak      12 565 945 B   sha256 42A23CDA72F0456236B760D4575DE1FD00FC6247F592106717D42830728C7057
+          Content\Paks\pakchunk0-Windows.ucas    719 676 480 B   sha256 7C919E14978D1C160779C261B057CC22975BCB854EB69EA962F6E74341161EF8
+          Content\Paks\pakchunk0-Windows.utoc        494 414 B   sha256 FF69BBB1F0E1DC50714CC3C4006C260A5DCB77B3C3CB8172F711BC63D897533C
+          369 files, 1 683 317 746 B, 1605.3 MB   (written 2026-10-26 01:57 from the tree itself)
+Development (diagnostic only)  _ship\Beta0Dev\...\GrandpaNight.exe
+          360 203 264 B   sha256 53A33046FA4450F9C9ADCB644023EAE260EFF54D2A5916D76CFE7D4BB3E1328C
+```
+
+⚠ The 2026-10-26 clock is why the mtime reads `00:38:42` while the pak reads `00:54:39`: the exe is
+rebuilt by UBT before the cook, and the pak only changes when content does. The manifest with every
+staged file and its size is `_staging/w46_beta_manifest.txt`.
+
 ## 7. Decisions taken this session
 
 | # | Decision | Rationale |
@@ -960,6 +1257,11 @@ value-returning function is a silent data loss, not a style choice.**
 | 13 | **The front end is hidden on close, never destroyed** | `SetScreen` sets `Collapsed` for `Closed` and `Visible` + `ShowPage(...)` for every open screen; `PresentScreen` forces `Visible` so a re-present after a close is not stuck collapsed. Destroying it would break `Esc` -> `OpenPauseMenu()` (`GNCharacter.cpp:774`), which has to bring the same widget back, and would turn a stale overlay into a paused world with no menu and no cursor |
 | 14 | **Tie the page to the screen instead of leaving it at whatever was last presented** | It was already wrong before the visibility fix and could not be seen while the widget never hid: a pause would have shown `Играть/Настройки/Выход` over a paused night, so the only visible escape would have been the wrong verb. `ShowPage` is now driven from `SetScreen`'s own transition, which is also the only place the screen changes |
 | 15 | **A packaged `Development` build is a diagnostic, not a deliverable** | Shipping compiles logging out (5.5), so the packaged logs that name a menu decision can only come from a Development archive. The first attempt failed at IoStore staging on `too many sponsored processes attached` (Zen), which is an environment fault and not a code fault; the question it was meant to answer was settled first by the input probe, at a fraction of the cost (6.4) |
+| 16 | **Ship the cutscene script as a JSON table generated from the sequences, not as a `UDataAsset`, and not by binding editor events** | The payload is `WITH_EDITORONLY_DATA` (6.9.1), so *something* must carry the strings into the cook. A hand-authored data asset is a second source of truth that drifts from the sequences silently; binding the events in the editor cannot be done from C++ and would need per-asset work in a lane that does not exist yet. The generator re-derives the table from the sequences (`bake_cutscene_scripts.py`, one command, fails loudly), and the runtime route is gated on `engine_bound == 0` so the editor path is byte-for-byte the path it already proved. Only one route can be live (`GNCutsceneEndpoint.h:403`), so the table can never override an authored payload |
+| 17 | **Stage `../Audio/Music` as NonUFS instead of teaching `GNAudioDirector` a second, cooked-asset playback path** | The director already reads its cues as loose files in the editor, and the voice lines already ship that way (`:63`), so NonUFS keeps **one** loading path in both builds — the class of bug this pass is about is exactly "the editor path and the packaged path differ". The cost is accepted and measured: the directive is recursive, so 286.8 MB stages of which ~123 MB (subdirectories the game never opens) is dead weight in a 1.6 GB archive. The alternative was two code paths and a new silent-failure mode |
+| 18 | **Every log-derived claim about the packaged build is made on the Development archive; the Shipping archive is judged by pixels and by input** | Shipping has logging compiled out and `bUseLoggingInShipping = true` does not link here (5.5, decision 6). Mixing the two would be the same error as pairing a test count from one run with a delta from another: the artefact that produces the log is not the artefact that ships |
+| 19 | **The pause round trip is judged by the world taking input, and its first row is anchored to the rect measured on the front end** | `title_text_px` reads **2064** on the pause page and **2055** on the front end — one instrument, two states, nine pixels apart — so "the title is still drawn" was true both for "the pause page is up" and for "the night was thrown away", and the old verdict passed the second. The fix is two-part: click the row whose rect was measured before PLAY and prove a label is drawn there first, and require `W` to move the view after the resume. That is the same rule as decision 11 — a simulated pawn answering input is a claim about the game, a pixel title is a claim about a pixel (6.9.6) |
+| 20 | **The two `L_TowerNight` frames stay labelled `EXPOSURE-NOT-SETTLED`, not "fixed" and not "explained"** | The tower frame is cold blue-grey and low-mean, and a whole-frame mean cannot separate "this level is cold and dim by design" from "a light is broken" (6.6 item 10 — the trap that produced three earlier false readings in this project). The instrument that *can* separate them is a lit/unlit pair at a fixed pose measured against controls the light cannot reach, which is how the torch was proved (6.6 item 9), and it has not been run on the tower. Nothing in the beta depends on the answer: the level boots, renders its own distinct scene (**397 007** px from the park, 6.5) and is not on the critical path of a night. The honest state is a label with its reason attached rather than a guess |
 
 ---
 
@@ -1000,11 +1302,20 @@ the labels rather than by a click (`Играть` on one page, `Продолжи
 - **If `Играть` does nothing, click it again.** A press delivered inside the last ~120 ms of the hold can
   be declined by Slate (`SButton.cpp:438` requires mouse capture on the release). It did not reproduce
   in 11 consecutive launches; one retry is the whole workaround (6.8.1).
-- **Subtitles may not appear.** No subtitle was drawn in the ~27 s after `Играть` in this build, and
-  which of the three candidate causes it is remains `UNVERIFIED` (6.8). The mechanism works in PIE with
-  sub-0.2 ms drift, so this is a **packaging** question rather than a missing feature.
-- **Nobody has listened to this build.** The 44 voice WAVs are staged and intact (6.1); verification by
-  ear is `UNVERIFIED` (6.8).
+- **Subtitles and voice now work in the packaged build, and the cause of their absence was named.**
+  The sequencer event payload is `WITH_EDITORONLY_DATA`, so a cook kept the event times and stripped
+  every string: the packaged endpoint had `event_keys=7 engine_bound=0` and nothing to dispatch
+  (6.9.1). With the baked script table shipped, the archived **Shipping** exe draws the lines —
+  `_staging/w45_subpost/s006.png` reads **"Только не шуми... он идёт на звук."**, `s009.png` reads
+  **"До шести утра... всего шесть часов."** — and the band counter moves from
+  `SUBTITLE_BAND_HITS=0` before the fix to **8** after it. The four intro voice lines fire in the first
+  ten seconds after `Играть`.
+- **The music plays.** All 12 cues were silent in the previous archive because `Audio/Music` was never
+  staged; the same cue logged `played=0` then and `played=1` after (6.9.2). Nothing else about the
+  music changed, which is what makes the pair a proof rather than a coincidence.
+- **Nobody has listened to this build.** The 44 voice WAVs and the 12 music cues are staged and intact
+  (6.1, 6.9.2) and the packaged build logs `audible=1` / `played=1` for them, but a human has not heard
+  it. Verification by ear is `UNVERIFIED` (6.8).
 - **One cloak frame in ~60 may skip a pose write-back.** Documented rather than silent: 6 events per
   360 s night, all while wandering, no crash (decision 2).
 - **The CS_03 dawn cutscene has no camera cut.** Its event track mirrors its payloads correctly; the

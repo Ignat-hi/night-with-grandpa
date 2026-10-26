@@ -1,0 +1,93 @@
+{
+  "cutscene": "CS_02_Factory",
+  "display_rate": {
+    "denominator": 1,
+    "numerator": 30
+  },
+  "event_keys": 7,
+  "events": [
+    {
+      "Action": "SetGameplayFlag",
+      "CueId": "",
+      "Flag": "GN_InputLocked",
+      "IntArg": "",
+      "LineId": "",
+      "Value": "",
+      "frame": 0,
+      "index": 0,
+      "time_seconds": 0.0
+    },
+    {
+      "Action": "PlayVoiceLine",
+      "CueId": "",
+      "Flag": "",
+      "IntArg": "",
+      "LineId": "ignat_05",
+      "Value": "",
+      "frame": 16000,
+      "index": 1,
+      "time_seconds": 0.666667
+    },
+    {
+      "Action": "PlaySting",
+      "CueId": "CS_MIDPOINT_Discovery",
+      "Flag": "",
+      "IntArg": "",
+      "LineId": "",
+      "Value": "",
+      "frame": 64000,
+      "index": 2,
+      "time_seconds": 2.666667
+    },
+    {
+      "Action": "SetGameplayFlag",
+      "CueId": "",
+      "Flag": "GN_ChaseArmed",
+      "IntArg": "1",
+      "LineId": "",
+      "Value": "",
+      "frame": 112000,
+      "index": 3,
+      "time_seconds": 4.666667
+    },
+    {
+      "Action": "PlayVoiceLine",
+      "CueId": "",
+      "Flag": "",
+      "IntArg": "",
+      "LineId": "ignat_08",
+      "Value": "",
+      "frame": 136000,
+      "index": 4,
+      "time_seconds": 5.666667
+    },
+    {
+      "Action": "PlayVoiceLine",
+      "CueId": "",
+      "Flag": "",
+      "IntArg": "",
+      "LineId": "grandpa_04",
+      "Value": "",
+      "frame": 172000,
+      "index": 5,
+      "time_seconds": 7.166667
+    },
+    {
+      "Action": "SetGameplayFlag",
+      "CueId": "",
+      "Flag": "GN_InputFree",
+      "IntArg": "",
+      "LineId": "",
+      "Value": "",
+      "frame": 216000,
+      "index": 6,
+      "time_seconds": 9.0
+    }
+  ],
+  "generated_by": "_staging/build/bake_cutscene_scripts.py",
+  "source_asset": "/Game/GrandpaNight/Cutscenes/CS_02_Factory",
+  "tick_resolution": {
+    "denominator": 1,
+    "numerator": 24000
+  }
+}
