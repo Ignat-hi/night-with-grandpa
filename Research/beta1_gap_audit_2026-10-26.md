@@ -184,32 +184,90 @@ refused **every voice line it reached** — 6 `voice refuse` events across the 4
    `Research\evidence\gn_menu_result_caught.png`, the contract test and the single call site, because
    no deterministic packaged loss can be driven from outside the process. Do not write "both
    outcomes were seen in a packaged build".
-9. ⛔ **Whether the English menu copy is degraded in a cooked build — mechanism PROVEN, measurement
-   ABSENT.** `GNMenuTextForAction` / `GNMenuTextForSetting` take their English side from
-   `GNMenuWidgetPrivate::EnumText` (`GNMenuWidget.cpp:170-182`), which is
-   `UEnum::GetDisplayNameTextByValue`. Read in the engine source this session:
-   `UEnum::GetDisplayNameTextByIndex` consults `UMETA(DisplayName)` **only inside `#if WITH_EDITOR`**
+9. ✅ **CONFIRMED AND FIXED — the English menu copy WAS degraded in a cooked build, and the
+   degradation was much wider than the prediction.**
+
+   **The prediction, from engine source read before the experiment:** `GNMenuTextForAction` /
+   `GNMenuTextForSetting` / `GNMenuTextForScalar` / `GNMenuTextForBlocker` / the option column all
+   took their English side from `GNMenuWidgetPrivate::EnumText`, i.e.
+   `UEnum::GetDisplayNameTextByValue`. `UEnum::GetDisplayNameTextByIndex` consults
+   `UMETA(DisplayName)` **only inside `#if WITH_EDITOR`**
    (`Runtime\CoreUObject\Private\UObject\Enum.cpp:880-900`) and otherwise falls through to
-   `FText::FromString(RawName)` (`:907`), i.e. the bare entry name. A cooked client has
-   `WITH_EDITOR == 0`, so the reading predicts `ReturnToMenu` / `OpenSettings` / `AbandonNight` on
-   screen for an English player — while **every green test runs in the editor**, where the metadata
-   exists, which is exactly the structural blind spot that hid the DLSS preset and the mono-voice
-   defect.
-   ⛔ **And the first instrument I aimed at it reported the wrong thing, which is why this stays in
-   the register.** A UTF-16 string scan found `Return to Menu` present in the Development executable
-   and absent from Shipping, and that looked like confirmation. The control refuted it: three
-   strings that exist **only** in automation-test code are present in Development and absent from
-   Shipping, because Shipping compiles automation tests out — and enum entry names live in the
-   **narrow** `FName` table and are never UTF-16 at all, so no such scan could have answered the
-   question either way. Receipt §4.7 records the same trap.
-   **The settling experiment:** run the packaged Development build — same `WITH_EDITOR == 0` as
-   Shipping — and flip the language from inside it. The console command exists for exactly this:
-   `gn.voice.lang ru|en` (`GNVoiceSubsystem.cpp:811-829` → `UGNVoiceSubsystem::SetLanguage`), and
-   the widget resolves the menu language from the voice subsystem (`GNMenuWidget.cpp:467`). Then
-   **read the rows from pixels**, not from a string scan. ⚠ `GNMenuLoc::SetOverride`
-   (`GNMenuWidget.h:811`, `:510`) is *not* the route for that run: its only four call sites are in
-   test files, so a packaged process cannot reach it. Until the experiment is run, do not write
-   "the English menu is broken in Shipping", and do not write that it is fine.
+   `FText::FromString(RawName)` (`:907`). A cooked client has `WITH_EDITOR == 0`, so the prediction
+   was `OpenSettings` / `ReturnToMenu` / `AbandonNight` on screen for an English player, with every
+   green test passing because every test runs in the editor.
+
+   **The instrument, and why it is not the console command:** the entry proposed here was
+   `gn.voice.lang ru|en`. The cleaner route is the file `UGNVoiceSubsystem::SetLanguage` itself
+   writes: `Initialize` reads `Saved\GNVoice.ini` `[Audio] Language` (`GNVoiceSubsystem.cpp:249-254`)
+   and `SetLanguage` writes the same file (`:284-286`). Pre-writing that ini selects the language at
+   launch with no synthesized keystrokes and no console, so the run has fewer moving parts than the
+   proposal — and it is the same code path a player's saved preference takes.
+   Probe: `_staging\w67_lang_probe.ps1` → `_staging\w67_lang_probe_out.txt`, exit 0, two runs
+   (en then ru) against **the same** cooked Development archive, which is the A/B control.
+
+   **The product's own claim about the language, from its log:**
+   `menu page=EGNMenuPage::MainMenu lang=0 title='Night with Grandpa' rows=3` and
+   `menu page=EGNMenuPage::Settings lang=0 title='Settings' rows=24` in the English run, against
+   `lang=1` with the Russian title in the control run. So the language selection worked and the
+   question was answerable.
+
+   **The pixels, which are the only thing that answers a question about text nothing logs:**
+   * `_staging\w67_lang_menu_en.png` — the front end reads `Play`, **`OpenSettings`**, `Quit`.
+     Confirmed exactly as predicted, on the row whose entry name has two words.
+   * `_staging\w67_lang_settings_en.png` — sixteen rows, of which these are the raw entry names:
+     `DisplayMode`, `ResolutionScale`, `FrameRateLimit`, `QualityTier`, `HardwareRayTracing`,
+     `GlobalIllumination`, `AntiAliasing`, `RayReconstruction`, `FrameGeneration`, `HDROutput`,
+     `PathTracing`, `HDRPaperWhiteNits`; the disable reasons read `(NotOnThisHardware)`,
+     `(NotActiveOnThisDisplay)`, `(NotInThisBuild)`; and **the value column degrades too** —
+     `LumenHW`, `RayTraced`. Single-word members (`Resolution`, `VSync`, `Reflections`, `Shadows`,
+     `Reflex`, `Nanite`) prove nothing either way, which is why the two-word ones are the
+     discriminator.
+   * `_staging\w67_lang_settings_ru.png` — the control, and it exposed two more things:
+     the three deliberately-delegated NVIDIA rows read `RayReconstruction` and `FrameGeneration`
+     **in Russian**, because a delegated row returns `English` — **the same root cause, not a
+     missing translation**; and `«Трассировка путей (NotInThisBuild)»` is a Russian label beside an
+     English reason, because `EGNSettingBlocker::NotInThisBuild` had no Russian arm and fell to
+     `default: return English`.
+
+   **Two readings of the frames that were wrong, recorded so they are not repeated:**
+   * The English title over the Russian subtitle «Ночь с Дедом» is **the design**, not a defect:
+     `GNMenuTextForGameTitleSubtitle` (`GNMenuWidget.cpp:544-555`) returns the *other* language's
+     title on purpose, and its comment says so.
+   * The Settings page title survived in English as `Settings` because its entry name and its
+     DisplayName are the same single word. That is a coincidence, not evidence that the mechanism
+     is sound — and it is why only multi-word members are worth citing.
+
+   **The fix, in the working tree:** `GNMenuEnglishLabel` overloads (Action / SettingKind /
+   ScalarKind / Blocker) and `GNMenuOptionEnglishLabel` (the 7 option enums, 37 values) author the
+   English per member from the headers' own `UMETA` text, and `EnumText` now derives from the entry
+   name in **both** populations instead of reading metadata, so editor and cook agree by
+   construction. The Russian arm for `NotInThisBuild` exists. The price of retyping is
+   `NightWithGrandpa.Menu.Widget.EnglishLabelsAgreeWithTheEnumMetadata`, which walks every member of
+   all eleven enums and fails if a literal and its header part company, and the blocker census now
+   walks **five** members instead of four.
+   ⚠ That test's blind spot is named rather than hidden: it runs in an editor context, where the
+   metadata exists, so it cannot fail for a cook-specific reason. What makes a cook correct is that
+   the text functions no longer consult metadata at all.
+
+   **And the change immediately paid for itself by exposing a tautology.** The first build after the
+   fix turned `NightWithGrandpa.Menu.Widget.OptionColumnNamesEveryEnumRow` red in both populations —
+   five failures, all of the shape `Expected 'EGN_GIMode option 3' to be "EGN MAX", but it was
+   "EGN GIMode:: EGN MAX"`. Two genuine defects behind one red:
+   (a) that census filtered the `_MAX` sentinel by bare name while the reflected sentinel is
+   `<EnumName>_MAX`, so it had been walking a sentinel as if it were a setting value — the correct
+   suffix rule had already been applied and documented at four sibling sites in the same file;
+   (b) `EnumText`'s fallback was rendering the **fully qualified** entry name, because
+   `UEnum::GetNameByValue` returns `Names[].Key` (`Enum.cpp:356-367`) and `GetNameStringByIndex`
+   is the call that strips the scope (`:769-786`). It now uses `GetAuthoredNameStringByValue`, whose
+   stated contract is *"consistent in cooked and editor builds"* (`Class.h:3029-3041`).
+   ⛔ **Why neither could surface before: the old assertion compared the product's English to
+   `GetDisplayNameTextByValue` — the same call the product made. It was unfailable for any input.**
+   The moment the English became authored, that line became a real authored-vs-metadata comparison
+   and failed twice in one afternoon. A test that compares the product to the same function the
+   product calls is not coverage; it reads like coverage. Receipt:
+   `Research/w68_english_menu_receipt_2026-11-01.md` §8.
+
 
 ---
 

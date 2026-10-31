@@ -748,9 +748,14 @@ bool FGNMenuSettingsLastRowIsBackAndSaysSo::RunTest(const FString& Parameters)
 	TestEqual(TEXT("the Back row renders the label 'Back'"),
 		RenderedLabel(Row), FString(TEXT("Back")));
 
-	// Sourced from the enum rather than retyped, so a rename of the DisplayName is
-	// caught here and not mistaken for a UI regression (see TextComesFromTheEnums).
-	TestEqual(TEXT("that label is the enum's own DisplayName"),
+	// ⛔ "SOURCED FROM THE ENUM RATHER THAN RETYPED" WAS THE OLD RULE HERE, AND IT
+	// IS RETRACTED. GNMenuTextForAction now returns an authored literal
+	// (GNMenuWidget.cpp, GNMenuEnglishLabel) because a cook cannot read UMETA text
+	// (Enum.cpp:880-900), so this line no longer guards a DisplayName rename.
+	// What it still asserts is worth keeping: the row renders exactly what the
+	// text function returns, so a row wired to the wrong action fails. The
+	// literal-vs-metadata check lives in EnglishLabelsAgreeWithTheEnumMetadata.
+	TestEqual(TEXT("that label is the action's own text"),
 		RenderedLabel(Row), GNMenuTextForAction(EGNMenuAction::Back).ToString());
 
 	// The tripwire for the residual hazard lives in
@@ -1494,10 +1499,15 @@ bool FGNMenuPagesAreTitledWithTheGame::RunTest(const FString& Parameters)
 			// its widget name" - rather than showing two unequal strings and
 			// leaving the reader to work out which one is wrong.
 			//
-			// Read through the enum's reflection rather than retyped, for the same
-			// reason every other label in this file is: a retype is a second source
-			// to drift, and a rename of the DisplayName would then fail HERE
-			// instead of being caught as the copy change it is.
+			// Read through the enum's reflection rather than retyped - still true for
+			// THIS assertion, which has to show that the title is not the page's
+			// widget name, and must therefore read the widget name from somewhere
+			// that is not the product's own table.
+			// ⛔ The tail of this comment used to read "for the same reason every
+			// other label in this file is", and that is no longer true: the shipped
+			// labels are authored literals now (a cook cannot read UMETA text,
+			// Enum.cpp:880-900) and are held to the metadata by
+			// EnglishLabelsAgreeWithTheEnumMetadata instead.
 			// ⛔ AN INSTANCE CALL, NOT A STATIC ONE. GetDisplayNameTextByValue is a
 			// member of UEnum taking ONE value - `FText GetDisplayNameTextByValue(
 			// int64 InValue) const` (Class.h:3024). There is no overload that takes
@@ -2545,6 +2555,142 @@ bool FGNMenuEntranceArrivesAndIsReversible::RunTest(const FString& Parameters)
 // (GNVoiceSubsystem.h:223) and every menu string was English.
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// THE ENGLISH HALF IS AUTHORED IN GNMenuWidget.cpp NOW, AND THIS KEEPS IT HONEST.
+//
+// ⛔ MEASURED 2026-10-31 in the cooked Development archive, not inferred: every
+// English row label came out as the raw enum entry name - "OpenSettings",
+// "DisplayMode", "HardwareRayTracing", and the blocker suffix
+// "(NotActiveOnThisDisplay)" (_staging\w67_lang_menu_en.png,
+// _staging\w67_lang_settings_en.png) - because UMETA(DisplayName) is editor-only
+// (Enum.cpp:880-900) and a cook returns the entry name (:907). The fix spells
+// the English out per member; THIS test is the price of that: it reads the
+// metadata in the editor, where it exists, and fails when the table and the
+// headers part company.
+//
+// ⚠ ITS BLIND SPOT IS NAMED SO NOBODY TRUSTS IT TOO FAR: it cannot fail for a
+// cook-specific reason, because it runs in an editor context where the metadata
+// is present. What makes a cook safe is that GNMenuTextFor* no longer consults
+// metadata at all; what this test protects is the DRIFT that retyping
+// introduces.
+// ---------------------------------------------------------------------------
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuEnglishLabelsAgreeWithTheEnumMetadata,
+	"NightWithGrandpa.Menu.Widget.EnglishLabelsAgreeWithTheEnumMetadata",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuEnglishLabelsAgreeWithTheEnumMetadata::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	int32 MembersChecked = 0;
+
+	// A member with no authored English falls back to EnumText, which derives a
+	// readable name from the FName. That is not a crash - it is a label that no
+	// longer matches its header, which is invisible on screen and is exactly what
+	// this comparison sees.
+	auto Check = [this, &MembersChecked](const UEnum* Enum, const TCHAR* EnumLabel, auto WidgetText)
+	{
+		int32 Local = 0;
+		for (int32 Index = 0; Index < Enum->NumEnums(); ++Index)
+		{
+			const FString Entry = Enum->GetNameByIndex(Index).ToString();
+			// The reflected sentinel, skipped BY SUFFIX: the Russian census below
+			// had to learn this the hard way after an exact-name skip missed the
+			// one sentinel this build reflects.
+			if (Entry.EndsWith(TEXT("_MAX")) || Entry == TEXT("MAX") || Entry == TEXT("MAXHidden"))
+			{
+				continue;
+			}
+			const int64 Value = Enum->GetValueByIndex(Index);
+			const FString Authored = Enum->GetDisplayNameTextByValue(Value).ToString();
+			const FString Shipped = WidgetText(Value);
+			TestEqual(*FString::Printf(TEXT("%s::%s ships the English its header authors"),
+				EnumLabel, *Entry), Shipped, Authored);
+			++Local;
+		}
+		// A loop that matched nothing passes every assertion inside it.
+		TestTrue(*FString::Printf(TEXT("%s was actually walked (%d members)"), EnumLabel, Local),
+			Local > 0);
+		MembersChecked += Local;
+	};
+
+	Check(StaticEnum<EGNMenuAction>(), TEXT("EGNMenuAction"), [](int64 Value)
+	{
+		return GNMenuTextForAction(static_cast<EGNMenuAction>(Value),
+			EGNMenuLanguage::English).ToString();
+	});
+	Check(StaticEnum<EGNSettingKind>(), TEXT("EGNSettingKind"), [](int64 Value)
+	{
+		return GNMenuTextForSetting(static_cast<EGNSettingKind>(Value),
+			EGNMenuLanguage::English).ToString();
+	});
+	Check(StaticEnum<EGNScalarKind>(), TEXT("EGNScalarKind"), [](int64 Value)
+	{
+		return GNMenuTextForScalar(static_cast<EGNScalarKind>(Value),
+			EGNMenuLanguage::English).ToString();
+	});
+	Check(StaticEnum<EGNSettingBlocker>(), TEXT("EGNSettingBlocker"), [](int64 Value)
+	{
+		return GNMenuTextForBlocker(static_cast<EGNSettingBlocker>(Value),
+			EGNMenuLanguage::English).ToString();
+	});
+
+	// THE VALUE COLUMN, through the PUBLIC function with a one-option row, so this
+	// compares the path the settings page actually takes rather than a private
+	// table that might not be the one being drawn.
+	auto ValueRow = [](EGNSettingKind Kind, int32 Value)
+	{
+		FGNSettingsRow Row;
+		Row.Kind = Kind;
+		Row.OptionValues = { Value };
+		Row.SelectedIndex = 0;
+		return Row;
+	};
+	Check(StaticEnum<EGN_GIMode>(), TEXT("EGN_GIMode"), [&ValueRow](int64 Value)
+	{
+		return GNMenuTextForOption(ValueRow(EGNSettingKind::GlobalIllumination,
+			static_cast<int32>(Value)), 0, EGNMenuLanguage::English).ToString();
+	});
+	Check(StaticEnum<EGN_Reflections>(), TEXT("EGN_Reflections"), [&ValueRow](int64 Value)
+	{
+		return GNMenuTextForOption(ValueRow(EGNSettingKind::Reflections,
+			static_cast<int32>(Value)), 0, EGNMenuLanguage::English).ToString();
+	});
+	Check(StaticEnum<EGN_Shadows>(), TEXT("EGN_Shadows"), [&ValueRow](int64 Value)
+	{
+		return GNMenuTextForOption(ValueRow(EGNSettingKind::Shadows,
+			static_cast<int32>(Value)), 0, EGNMenuLanguage::English).ToString();
+	});
+	Check(StaticEnum<EGN_QualityTier>(), TEXT("EGN_QualityTier"), [&ValueRow](int64 Value)
+	{
+		return GNMenuTextForOption(ValueRow(EGNSettingKind::QualityTier,
+			static_cast<int32>(Value)), 0, EGNMenuLanguage::English).ToString();
+	});
+	Check(StaticEnum<EGN_AAMode>(), TEXT("EGN_AAMode"), [&ValueRow](int64 Value)
+	{
+		return GNMenuTextForOption(ValueRow(EGNSettingKind::AntiAliasing,
+			static_cast<int32>(Value)), 0, EGNMenuLanguage::English).ToString();
+	});
+	Check(StaticEnum<EGN_FrameGenMode>(), TEXT("EGN_FrameGenMode"), [&ValueRow](int64 Value)
+	{
+		return GNMenuTextForOption(ValueRow(EGNSettingKind::FrameGeneration,
+			static_cast<int32>(Value)), 0, EGNMenuLanguage::English).ToString();
+	});
+	Check(StaticEnum<EGN_ReflexMode>(), TEXT("EGN_ReflexMode"), [&ValueRow](int64 Value)
+	{
+		return GNMenuTextForOption(ValueRow(EGNSettingKind::Reflex,
+			static_cast<int32>(Value)), 0, EGNMenuLanguage::English).ToString();
+	});
+
+	// The floor is a DROPPED-FAMILY detector, not a count of members: 9 actions +
+	// 17 settings + 5 scalars + 5 blockers + 37 option values were walked when
+	// this was written, and it can only grow. A family removed from the block
+	// above takes the total under the floor and goes red.
+	TestTrue(*FString::Printf(TEXT("every label family was walked (%d strings)"), MembersChecked),
+		MembersChecked >= 73);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuEveryStringHasARussianTranslation,
 	"NightWithGrandpa.Menu.Widget.EveryStringHasARussianTranslation",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
@@ -2792,9 +2938,16 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 		TestNotEqual(*FString::Printf(TEXT("scalar '%s' is actually translated"), *En),
 			GNMenuTextForScalar(Kind, EGNMenuLanguage::Russian).ToString(), En);
 	}
+	// ⛔ FIVE, NOT FOUR. This loop used to stop at QueryFailed, so the one blocker
+	// that had NO Russian arm - NotInThisBuild, which PathTracing carries - was the
+	// one blocker no test looked at. Measured 2026-10-31 in the cooked archive:
+	// a Russian player read "Трассировка путей (NotInThisBuild)"
+	// (_staging\w67_lang_settings_ru.png), and this census was green throughout
+	// because it never asked. A census that skips the gap is a census that
+	// certifies the gap.
 	for (const EGNSettingBlocker Blocker : { EGNSettingBlocker::Available,
 		EGNSettingBlocker::NotOnThisHardware, EGNSettingBlocker::NotActiveOnThisDisplay,
-		EGNSettingBlocker::QueryFailed })
+		EGNSettingBlocker::QueryFailed, EGNSettingBlocker::NotInThisBuild })
 	{
 		const FString En = GNMenuTextForBlocker(Blocker, EGNMenuLanguage::English).ToString();
 		TestNotEqual(*FString::Printf(TEXT("blocker '%s' is actually translated"), *En),
@@ -2933,6 +3086,55 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 		// would actually have read.
 		TestNotEqual(TEXT("Frame Generation 4X is not the boolean 'On' in Russian either"),
 			GNMenuTextForOption(FrameGen, 5, EGNMenuLanguage::Russian).ToString(), FString(TEXT("Вкл.")));
+	}
+
+	// -- Nanite: the two-state row that printed its ORDINAL --------------------
+	// ? PRE-EXISTING DEFECT, FOUND IN A PIXEL RATHER THAN BY AN ASSERTION. The
+	// shipped settings page read the label "Nanite" beside the value "1" - in
+	// English and in Russian alike - because the row is a genuine toggle
+	// ({0,1}, GNMenuSystem.cpp:2214-2215) that IsBooleanRow did not list and
+	// OptionEnumFor returns nullptr for, so GNMenuTextForOption fell through to
+	// EnumText(nullptr, 1) and rendered the number. "1" is not empty, so every
+	// existing assertion passed it: the exact shape the comment at :3008
+	// describes, made real one row further down.
+	//
+	// The reference is VSync rather than a literal, deliberately. Both rows are
+	// two-state, so a wording change to the boolean words must move BOTH or
+	// neither, and this holds under either decision without pinning English or
+	// Cyrillic copy in a test.
+	{
+		FGNSettingsRow Nanite;
+		Nanite.Kind = EGNSettingKind::Nanite;
+		Nanite.OptionValues = { 0, 1 };
+		Nanite.SelectedIndex = 1;
+
+		FGNSettingsRow VSync;
+		VSync.Kind = EGNSettingKind::VSync;
+		VSync.OptionValues = { 0, 1 };
+		VSync.SelectedIndex = 0;
+
+		for (int32 Index = 0; Index < 2; ++Index)
+		{
+			TestNotEqual(FString::Printf(TEXT("Nanite option %d is not a bare number"), Index),
+				GNMenuTextForOption(Nanite, Index, EGNMenuLanguage::English).ToString(),
+				FString::FromInt(Nanite.OptionValues[Index]));
+
+			TestEqual(FString::Printf(
+				TEXT("Nanite option %d reads like the same state on VSync (English)"), Index),
+				GNMenuTextForOption(Nanite, Index, EGNMenuLanguage::English).ToString(),
+				GNMenuTextForOption(VSync, Index, EGNMenuLanguage::English).ToString());
+
+			TestEqual(FString::Printf(
+				TEXT("Nanite option %d reads like the same state on VSync (Russian)"), Index),
+				GNMenuTextForOption(Nanite, Index, EGNMenuLanguage::Russian).ToString(),
+				GNMenuTextForOption(VSync, Index, EGNMenuLanguage::Russian).ToString());
+		}
+
+		// And the two states must read DIFFERENTLY, which a collapse to one word
+		// would break - the same property the Frame Generation block asserts.
+		TestNotEqual(TEXT("Nanite's On and Off read differently"),
+			GNMenuTextForOption(Nanite, 1, EGNMenuLanguage::English).ToString(),
+			GNMenuTextForOption(Nanite, 0, EGNMenuLanguage::English).ToString());
 	}
 
 	// -- and the RUSSIAN OPTION COLUMN ----------------------------------------
@@ -3224,9 +3426,19 @@ bool FGNMenuOptionColumnNamesEveryEnumRow::RunTest(const FString& Parameters)
 		Probe.Kind = Row.Kind;
 		for (int32 Index = 0; Index < Row.OptionEnum->NumEnums(); ++Index)
 		{
+			// ⛔ THE SUFFIX RULE, NOT A LIST OF BARE NAMES. This census carried the
+			// old list ("_MAX", "MAX", "MAXHidden") until 2026-11-01, and the
+			// sentinel this build reflects is "<EnumName>_MAX" - "EGN_AAMode_MAX" -
+			// which none of those three match. So the sentinel was walked as though
+			// it were an option, for as long as this test has existed.
+			// The four sibling walks in this file were corrected and documented when
+			// the spelling was measured (:2807-2813, :3665-3673, :3791-3797). This
+			// one was missed for a reason worth recording: it could not fail, because
+			// assertion 3 below compared the product to the same reflection the
+			// product used. See the note at that assertion.
 			const FName Name = Row.OptionEnum->GetNameByIndex(Index);
-			if (Name == FName(TEXT("_MAX")) || Name == FName(TEXT("MAX"))
-				|| Name == FName(TEXT("MAXHidden")))
+			if (Name == FName(TEXT("MAX")) || Name == FName(TEXT("MAXHidden"))
+				|| Name.ToString().EndsWith(TEXT("_MAX")))
 			{
 				continue;
 			}
@@ -3255,10 +3467,20 @@ bool FGNMenuOptionColumnNamesEveryEnumRow::RunTest(const FString& Parameters)
 			// FString::FromInt(Value), which satisfies 1 forever.
 			TestNotEqual(Prefix, English, FString::FromInt(Probe.OptionValues[Index]));
 			TestNotEqual(Prefix, Russian, FString::FromInt(Probe.OptionValues[Index]));
-			// 3. And it is the enum's OWN DisplayName in English, read through
-			// reflection rather than retyped - which is the file's rule at
-			// GNMenuWidget.cpp:3 and the reason no string in this file is a
-			// hand-typed English option name.
+			// 3. And it is the enum's OWN DisplayName in English.
+			// ⛔ THE SENTENCE HERE USED TO READ "read through reflection rather than
+			// retyped - which is the file's rule at GNMenuWidget.cpp:3 and the reason
+			// no string in this file is a hand-typed English option name." THAT IS
+			// RETRACTED, and with it the tautology it described: while the product's
+			// English WAS GetDisplayNameTextByValue, both sides of this TestEqual were
+			// the same call, so the line could not fail for any input - including the
+			// sentinel this loop was wrongly walking, and including the qualified-name
+			// defect the new fallback had.
+			// The English is now authored per member (a cook cannot read UMETA text:
+			// Enum.cpp:880-900), so the same line became a real comparison of authored
+			// text against the header's metadata. It is the option-column counterpart
+			// of EnglishLabelsAgreeWithTheEnumMetadata, and it is what turned this
+			// test red on the first build after the change. Keep it.
 			TestEqual(Prefix, English,
 				Row.OptionEnum->GetDisplayNameTextByValue(Probe.OptionValues[Index]).ToString());
 			if (English != Russian)

@@ -1,0 +1,66 @@
+  exe: E:\GNight\_ship\Beta1Dev\Windows\NightWithGrandpa\Binaries\Win64\GrandpaNight.exe
+  log: E:\GNight\_ship\Beta1Dev\Windows\NightWithGrandpa\Saved\Logs\NightWithGrandpa.log
+
+=== RUN lang=en
+    ini E:\GNight\_ship\Beta1Dev\Windows\NightWithGrandpa\Saved\GNVoice.ini: [[Audio] Language=en]
+    foreground=True client=(320,156)
+    front-end shot: E:\GNight\_staging\w67_lang_menu_en.png
+    log page : [2026.10.31-19.57.20:058][  0]LogGNLog: Display: [GNLog] menu page=EGNMenuPage::MainMenu lang=0 title='Night with Grandpa' rows=3
+    log voice: 
+    live noise floor over the row band = 182 px; a hover must beat 4000 px
+    y=136: repaint=35642 px  <- hover
+    y=142: repaint=35580 px  <- hover
+    y=148: repaint=35642 px  <- hover
+    y=154: repaint=35642 px  <- hover
+    y=160: repaint=35642 px  <- hover
+    y=172: repaint=35642 px  <- hover
+    y=178: repaint=35642 px  <- hover
+    y=184: repaint=35642 px  <- hover
+    y=190: repaint=35642 px  <- hover
+    y=196: repaint=35580 px  <- hover
+    y=208: repaint=36824 px  <- hover
+    y=214: repaint=36824 px  <- hover
+    y=220: repaint=36824 px  <- hover
+    y=226: repaint=36764 px  <- hover
+    y=232: repaint=36824 px  <- hover
+    row bands begin at: 136, 172, 208
+    row 2 (Settings) band starts at y=172; clicking it
+  settings y=176: hover repaint=35580 px, cursor verified
+    Click-Row -> y=176
+    log after click: [2026.10.31-19.57.47:251][446]LogGNLog: Display: [GNLog] menu page=EGNMenuPage::Settings lang=0 title='Settings' rows=24
+    settings shot: E:\GNight\_staging\w67_lang_settings_en.png
+
+=== RUN lang=ru
+    ini E:\GNight\_ship\Beta1Dev\Windows\NightWithGrandpa\Saved\GNVoice.ini: [[Audio] Language=ru]
+    foreground=True client=(320,156)
+    front-end shot: E:\GNight\_staging\w67_lang_menu_ru.png
+    log page : [2026.10.31-19.58.00:198][  0]LogGNLog: Display: [GNLog] menu page=EGNMenuPage::MainMenu lang=1 title='???? ? ?????' rows=3
+    log voice: 
+    live noise floor over the row band = 120 px; a hover must beat 4000 px
+    y=136: repaint=35642 px  <- hover
+    y=142: repaint=35580 px  <- hover
+    y=148: repaint=35580 px  <- hover
+    y=154: repaint=35580 px  <- hover
+    y=160: repaint=35520 px  <- hover
+    y=172: repaint=35642 px  <- hover
+    y=178: repaint=35642 px  <- hover
+    y=184: repaint=35642 px  <- hover
+    y=190: repaint=35642 px  <- hover
+    y=196: repaint=35582 px  <- hover
+    y=208: repaint=36824 px  <- hover
+    y=214: repaint=36824 px  <- hover
+    y=220: repaint=36764 px  <- hover
+    y=226: repaint=36824 px  <- hover
+    y=232: repaint=36764 px  <- hover
+    row bands begin at: 136, 172, 208
+    row 2 (Settings) band starts at y=172; clicking it
+  settings y=176: hover repaint=35582 px, cursor verified
+    Click-Row -> y=176
+    log after click: [2026.10.31-19.58.28:611][557]LogGNLog: Display: [GNLog] menu page=EGNMenuPage::Settings lang=1 title='?????????' rows=24
+    settings shot: E:\GNight\_staging\w67_lang_settings_ru.png
+
+ini removed: True
+SUMMARY
+  en: ini ok, page="[2026.10.31-19.57.20:058][  0]LogGNLog: Display: [GNLog] menu page=EGNMenuPage::MainMenu lang=0 title='Night with Grandpa' rows=3"
+  ru: ini ok, page="[2026.10.31-19.58.00:198][  0]LogGNLog: Display: [GNLog] menu page=EGNMenuPage::MainMenu lang=1 title='???? ? ?????' rows=3"
+PROBE_EXIT=0

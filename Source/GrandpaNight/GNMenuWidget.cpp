@@ -101,8 +101,15 @@ namespace GNMenuWidgetPrivate
 	 *  EGN_FrameGenMode values and all three EGN_ReflexMode values, and falls
 	 *  back to the English DisplayName for anything it does not know - so a
 	 *  missing translation degrades to correct English, never to a bare integer.
-	 *  The English half of that function is the SAME EnumText call this fall-
-	 *  through made, so the English rendering is provably unchanged. Read that
+	 *  ⛔ THE SENTENCE THAT FOLLOWED IS RETRACTED. It read: "The English half of
+	 *  that function is the SAME EnumText call this fall-through made, so the
+	 *  English rendering is provably unchanged." That was true of the CODE and
+	 *  false of the BUILD: the call read UMETA metadata, which a cook cannot see
+	 *  (Enum.cpp:880-900), so the shipped English was the RAW ENTRY NAME -
+	 *  "HardwareRayTracing" where the editor showed "Hardware Ray Tracing". The
+	 *  English is authored per member now (GNMenuEnglishLabel /
+	 *  GNMenuOptionEnglishLabel) and the fallback derives from the enum's
+	 *  AUTHORED name, so editor and cook agree by construction. Read that
 	 *  function before changing anything here.
 	 *
 	 *  ⛔ Reflex is deliberately NOT here, and must not be added. It has THREE
@@ -116,6 +123,19 @@ namespace GNMenuWidgetPrivate
 		case EGNSettingKind::HardwareRayTracing:
 		case EGNSettingKind::RayReconstruction:
 		case EGNSettingKind::HDROutput:
+		// ⛔ NANITE IS HERE BECAUSE THE ROW IS TWO-STATE AND THE MENU SAID SO IN
+		// DIGITS. DescribeSetting builds OptionValues {0,1} and calls the row "A
+		// GENUINE TWO-STATE ROW" (GNMenuSystem.cpp:2173, :2214-2215), and
+		// CommitRow reads it as `Value != 0` (:2450) - so there is no third state
+		// for a boolean collapse to erase, which is the entire reason Reflex is
+		// not here. Without this case the row fell past OptionEnumFor (nullptr for
+		// Nanite) into EnumText(nullptr, Value) and printed the ORDINAL: the
+		// shipped settings page read the label "Nanite" beside the value "1" in
+		// English and in Russian, measured in pixels
+		// (_staging\w68_prefix_nanite_row.png). That is
+		// PRE-EXISTING, not caused by the English-copy fix, and it was invisible
+		// to every assertion because "1" is not empty.
+		case EGNSettingKind::Nanite:
 			return true;
 		default:
 			return false;
@@ -167,17 +187,49 @@ namespace GNMenuWidgetPrivate
 		}
 	}
 
+	/** The fallback for a value that no authored table names.
+	 *
+	 *  ⛔ IT USED TO RETURN GetDisplayNameTextByValue, AND THAT IS THE DEFECT THIS
+	 *  FILE NOW AVOIDS BY CONSTRUCTION. That metadata text exists only under
+	 *  WITH_EDITOR (Enum.cpp:880-900); a cook returns the RAW ENTRY NAME
+	 *  (:907). So this derives from the entry name in BOTH populations instead
+	 *  of reading metadata:
+	 *    * the editor and the cook therefore agree - one string, not two;
+	 *    * a missing table entry becomes VISIBLE rather than silently shipped.
+	 *      The drift test (NightWithGrandpa.Menu.Widget.
+	 *      EnglishLabelsAgreeWithTheEnumMetadata) compares this file's labels
+	 *      with the headers' UMETA text, so a member with no table entry renders
+	 *      this derived form, differs from the authored metadata, and goes red.
+	 *
+	 *  "HardwareRayTracing" -> "Hardware Ray Tracing": readable and LOSSY - the
+	 *  authored "(composite)" is not recoverable from a name - which is exactly
+	 *  why no shipped row relies on this path.
+	 */
 	FText EnumText(const UEnum* Enum, int64 Value)
 	{
-		if (Enum != nullptr)
+		if (Enum != nullptr && Enum->IsValidEnumValue(Value))
 		{
-			const FText Name = Enum->GetDisplayNameTextByValue(Value);
-			if (!Name.IsEmpty())
-			{
-				return Name;
-			}
+			// IsValidEnumValue rather than IsEmpty on the display text: a member
+			// genuinely named "None" has the same FName as NAME_None, and an
+			// ordinal outside the enum is the only case that must not be named.
+			//
+			// ⛔ GetAuthoredNameStringByValue, NOT GetNameByValue, and the
+			// difference is one qualifier that reaches a player's screen.
+			// GetNameByValue returns Names[].Key, the FULLY QUALIFIED entry
+			// (Enum.cpp:356-367) - "EGN_GIMode::EGN_MAX" - and NameToDisplayString
+			// turns that into "EGN GIMode:: EGN MAX". The AUTHORED name is the
+			// short one: GetNameStringByIndex strips the scope unless the enum was
+			// declared in the plain "enum" form (Enum.cpp:769-786), and that is
+			// what the engine's own display-name fallback feeds to
+			// NameToDisplayString (Enum.cpp:892-893). A UENUM enum class is not
+			// the plain form, so the short name is what this must produce too.
+			// Class.h:3029-3041 states the contract outright: the authored name is
+			// "consistent in cooked and editor builds", which is the only property
+			// this function promises.
+			const FString Authored = Enum->GetAuthoredNameStringByValue(Value);
+			return FText::AsCultureInvariant(FName::NameToDisplayString(Authored, false));
 		}
-		// No display name: show the value. A number is honest; a guess is not.
+		// No name at all: show the value. A number is honest; a guess is not.
 		return FText::FromString(FString::Printf(TEXT("%lld"), Value));
 	}
 
@@ -638,10 +690,126 @@ FText GNMenuTextForPaused(EGNMenuLanguage Language)
 		NSLOCTEXT("GrandpaNight", "Paused", "Paused"), TEXT("Пауза"), Language);
 }
 
+// ===========================================================================
+// THE ENGLISH HALF IS AUTHORED HERE NOW, AND IT USED TO BE REFLECTED. THAT RULE
+// WAS TRUE IN THE EDITOR AND FALSE IN A SHIPPED BUILD.
+//
+// Every English label in this file used to come from
+// `Enum->GetDisplayNameTextByValue(...)` (EnumText, :170), on the stated
+// reasoning further down that such a table "can only ever ADD Russian" and
+// "cannot make the English wrong, and cannot drift from it".
+//
+// The rule fails for one mechanical reason: GetDisplayNameTextByValue reads
+// UMETA(DisplayName) only #if WITH_EDITOR
+// (Engine\Source\Runtime\CoreUObject\Private\UObject\Enum.cpp:880-900) and
+// otherwise returns THE RAW ENTRY NAME (:907). The raw name lives in the FName
+// table and always ships; the DisplayName text does not.
+//
+// MEASURED, NOT INFERRED, in the cooked Development archive, language selected
+// through Saved\GNVoice.ini:
+//   _staging\w67_lang_menu_en.png      row 2 reads "OpenSettings"
+//   _staging\w67_lang_settings_en.png  reads "DisplayMode", "ResolutionScale",
+//                                      "FrameRateLimit", "HardwareRayTracing",
+//                                      "GlobalIllumination", "AntiAliasing",
+//                                      "RayReconstruction", and the blocker
+//                                      suffix reads "(NotActiveOnThisDisplay)"
+//   _staging\w67_lang_settings_ru.png  shows the three deliberately-delegated
+//                                      NVIDIA rows as "RayReconstruction" and
+//                                      "FrameGeneration" - THE SAME ROOT CAUSE,
+//                                      because a delegated row returns `English`
+//
+// So the English is spelled out per member, exactly as the Russian already was.
+// The literals are the enums' own UMETA text and are kept in step with the
+// headers by NightWithGrandpa.Menu.Widget.EnglishLabelsAgreeWithTheEnumMetadata,
+// which reads the metadata in the editor and fails on any drift.
+//
+// WHY NOT DERIVE IT INSTEAD: FName::NameToDisplayString("HardwareRayTracing")
+// gives "Hardware Ray Tracing" and loses "(composite)", drops "DLSS" from
+// "RayReconstruction", and turns "NotOnThisHardware" into "Not On This
+// Hardware". Readable, but a silent rewrite of authored copy that agrees with
+// neither the header nor the cook.
+// ===========================================================================
+
+static FText GNMenuEnglishLabel(EGNMenuAction Action)
+{
+	switch (Action)
+	{
+	case EGNMenuAction::Play:				return FText::AsCultureInvariant(TEXT("Play"));
+	case EGNMenuAction::OpenSettings:		return FText::AsCultureInvariant(TEXT("Open Settings"));
+	case EGNMenuAction::Quit:				return FText::AsCultureInvariant(TEXT("Quit"));
+	case EGNMenuAction::Resume:				return FText::AsCultureInvariant(TEXT("Resume"));
+	case EGNMenuAction::AbandonNight:		return FText::AsCultureInvariant(TEXT("Abandon Night"));
+	case EGNMenuAction::Back:				return FText::AsCultureInvariant(TEXT("Back"));
+	case EGNMenuAction::NitsCalibration:	return FText::AsCultureInvariant(TEXT("Nits Calibration"));
+	case EGNMenuAction::ReturnToMenu:		return FText::AsCultureInvariant(TEXT("Return to Menu"));
+	case EGNMenuAction::None:
+	default:
+		// Not dead copy: None IS rendered, as the label of a row that has not
+		// been configured yet.
+		return FText::AsCultureInvariant(TEXT("None"));
+	}
+}
+
+static FText GNMenuEnglishLabel(EGNSettingKind Kind)
+{
+	switch (Kind)
+	{
+	case EGNSettingKind::DisplayMode:			return FText::AsCultureInvariant(TEXT("Display Mode"));
+	case EGNSettingKind::Resolution:			return FText::AsCultureInvariant(TEXT("Resolution"));
+	case EGNSettingKind::ResolutionScale:		return FText::AsCultureInvariant(TEXT("Resolution Scale"));
+	case EGNSettingKind::VSync:					return FText::AsCultureInvariant(TEXT("VSync"));
+	case EGNSettingKind::FrameRateLimit:		return FText::AsCultureInvariant(TEXT("Frame Rate Limit"));
+	case EGNSettingKind::QualityTier:			return FText::AsCultureInvariant(TEXT("Quality Tier"));
+	case EGNSettingKind::HardwareRayTracing:	return FText::AsCultureInvariant(TEXT("Hardware Ray Tracing (composite)"));
+	case EGNSettingKind::GlobalIllumination:	return FText::AsCultureInvariant(TEXT("Global Illumination"));
+	case EGNSettingKind::Reflections:			return FText::AsCultureInvariant(TEXT("Reflections"));
+	case EGNSettingKind::Shadows:				return FText::AsCultureInvariant(TEXT("Shadows"));
+	case EGNSettingKind::AntiAliasing:			return FText::AsCultureInvariant(TEXT("Anti-Aliasing / Upscaling"));
+	case EGNSettingKind::RayReconstruction:		return FText::AsCultureInvariant(TEXT("DLSS Ray Reconstruction"));
+	case EGNSettingKind::FrameGeneration:		return FText::AsCultureInvariant(TEXT("DLSS Frame Generation"));
+	case EGNSettingKind::HDROutput:				return FText::AsCultureInvariant(TEXT("HDR Output"));
+	case EGNSettingKind::Reflex:				return FText::AsCultureInvariant(TEXT("NVIDIA Reflex"));
+	case EGNSettingKind::Nanite:				return FText::AsCultureInvariant(TEXT("Nanite"));
+	case EGNSettingKind::PathTracing:			return FText::AsCultureInvariant(TEXT("Path Tracing"));
+	default:									break;
+	}
+	// An ordinal from a newer build that no table here names. EnumText derives a
+	// readable name from the enum entry, so this degrades to something a player
+	// can read rather than to "HardwareRayTracing" or to a bare integer.
+	return GNMenuWidgetPrivate::EnumText(StaticEnum<EGNSettingKind>(), static_cast<int64>(Kind));
+}
+
+static FText GNMenuEnglishLabel(EGNScalarKind Kind)
+{
+	switch (Kind)
+	{
+	case EGNScalarKind::HDRPaperWhiteNits:	return FText::AsCultureInvariant(TEXT("HDR Paper White (nits)"));
+	case EGNScalarKind::HDRPeakNits:		return FText::AsCultureInvariant(TEXT("HDR Peak Brightness (nits)"));
+	case EGNScalarKind::HDRUILevel:			return FText::AsCultureInvariant(TEXT("HDR UI Level"));
+	case EGNScalarKind::MusicVolume:		return FText::AsCultureInvariant(TEXT("Music Volume (dB)"));
+	case EGNScalarKind::MasterVolume:		return FText::AsCultureInvariant(TEXT("Master Volume (dB)"));
+	default:								break;
+	}
+	return GNMenuWidgetPrivate::EnumText(StaticEnum<EGNScalarKind>(), static_cast<int64>(Kind));
+}
+
+static FText GNMenuEnglishLabel(EGNSettingBlocker Blocker)
+{
+	switch (Blocker)
+	{
+	case EGNSettingBlocker::Available:				return FText::AsCultureInvariant(TEXT("Available"));
+	case EGNSettingBlocker::NotOnThisHardware:		return FText::AsCultureInvariant(TEXT("Not available on this hardware"));
+	case EGNSettingBlocker::NotActiveOnThisDisplay:	return FText::AsCultureInvariant(TEXT("Not active on this display"));
+	case EGNSettingBlocker::QueryFailed:			return FText::AsCultureInvariant(TEXT("The platform query failed"));
+	case EGNSettingBlocker::NotInThisBuild:			return FText::AsCultureInvariant(TEXT("Not available in this build"));
+	default:										break;
+	}
+	return GNMenuWidgetPrivate::EnumText(StaticEnum<EGNSettingBlocker>(), static_cast<int64>(Blocker));
+}
+
 FText GNMenuTextForAction(EGNMenuAction Action, EGNMenuLanguage Language)
 {
-	const FText English = GNMenuWidgetPrivate::EnumText(StaticEnum<EGNMenuAction>(),
-		static_cast<int64>(Action));
+	const FText English = GNMenuEnglishLabel(Action);
 
 	// ⛔ EXHAUSTIVE BY CONSTRUCTION, AND THE TEST IS WHAT KEEPS IT THAT WAY.
 	//
@@ -685,8 +853,7 @@ FText GNMenuTextForAction(EGNMenuAction Action, EGNMenuLanguage Language)
 
 FText GNMenuTextForSetting(EGNSettingKind Kind, EGNMenuLanguage Language)
 {
-	const FText English = GNMenuWidgetPrivate::EnumText(StaticEnum<EGNSettingKind>(),
-		static_cast<int64>(Kind));
+	const FText English = GNMenuEnglishLabel(Kind);
 	if (!GNMenuLocPrivate::WantsRussian(Language))
 	{
 		return English;
@@ -762,8 +929,7 @@ FText GNMenuTextForSetting(EGNSettingKind Kind, EGNMenuLanguage Language)
 
 FText GNMenuTextForScalar(EGNScalarKind Kind, EGNMenuLanguage Language)
 {
-	const FText English = GNMenuWidgetPrivate::EnumText(StaticEnum<EGNScalarKind>(),
-		static_cast<int64>(Kind));
+	const FText English = GNMenuEnglishLabel(Kind);
 	if (!GNMenuLocPrivate::WantsRussian(Language))
 	{
 		return English;
@@ -781,8 +947,7 @@ FText GNMenuTextForScalar(EGNScalarKind Kind, EGNMenuLanguage Language)
 
 FText GNMenuTextForBlocker(EGNSettingBlocker Blocker, EGNMenuLanguage Language)
 {
-	const FText English = GNMenuWidgetPrivate::EnumText(StaticEnum<EGNSettingBlocker>(),
-		static_cast<int64>(Blocker));
+	const FText English = GNMenuEnglishLabel(Blocker);
 	if (!GNMenuLocPrivate::WantsRussian(Language))
 	{
 		return English;
@@ -796,6 +961,13 @@ FText GNMenuTextForBlocker(EGNSettingBlocker Blocker, EGNMenuLanguage Language)
 	case EGNSettingBlocker::NotOnThisHardware:		return FText::AsCultureInvariant(TEXT("Не поддерживается этим компьютером"));
 	case EGNSettingBlocker::NotActiveOnThisDisplay:	return FText::AsCultureInvariant(TEXT("Не работает на этом дисплее"));
 	case EGNSettingBlocker::QueryFailed:			return FText::AsCultureInvariant(TEXT("Не удалось опросить систему"));
+	// RETRACTION: THE FIFTH ONE, which this switch did not have and the census did not check.
+	// PathTracing's blocker fell to `default: return English`, so a Russian player read a
+	// Russian row label beside an English reason - the half-translated shape this file exists
+	// to prevent. Measured in _staging\w67_lang_settings_ru.png before this fix. Adding it
+	// also closes the census hole: the blocker loop in GNMenuWidgetTests.cpp walked four of
+	// the five members.
+	case EGNSettingBlocker::NotInThisBuild:			return FText::AsCultureInvariant(TEXT("«Недоступно в этой сборке»"));
 	default:										return English;
 	}
 }
@@ -819,28 +991,143 @@ FText GNMenuTextForBlocker(EGNSettingBlocker Blocker, EGNMenuLanguage Language)
  *  immediately before its only caller - the same position GNMenuTextForSetting
  *  occupies at :613.
  *
- *  THE ENGLISH HALF IS READ FROM REFLECTION, NEVER RETYPED. `English` is
- *  EnumText(OptionEnumFor(Kind), Value) - the identical call the untranslated
- *  path made. That is the file's own rule (GNMenuWidget.cpp:3, and the
- *  WindowModeText comment at :120-121 records the one place it is broken), and
- *  it has a second consequence worth stating: this table can only ever ADD
- *  Russian. It cannot make the English wrong, and it cannot drift from it,
- *  because it never holds an English string of its own.
+ *  ⛔ RETRACTED, AND BY MEASUREMENT RATHER THAN BY TASTE: "THE ENGLISH HALF IS
+ *  READ FROM REFLECTION, NEVER RETYPED ... it cannot make the English wrong,
+ *  and it cannot drift from it" WAS FALSE IN A COOK.
  *
- *  ⛔ THE FALLBACK IS THE CONTRACT, and it is why this is not a table lookup that
- *  must be complete. `return English` at the bottom is reached by:
- *   1. a value this table does not know - an ordinal written into a config by a
- *      build whose option list was longer, which FGNSettingsRow::SelectedIndex's
- *      own doc calls a real case (GNMenuSystem.h:310-315);
- *   2. any Kind this function does not name, which is five of the seven
- *      option-column enums today.
- *  So a gap degrades to the CORRECT ENGLISH UMETA DisplayName. It never degrades
- *  to a bare integer, and never to an empty cell.
+ *  Reading the English from reflection is precisely what broke it: the metadata
+ *  text is editor-only (Enum.cpp:880-900) and a cook returns the raw entry name
+ *  (:907), so the `return English` at the bottom of this function shipped
+ *  "LumenHW" and "RayTraced" to an English player while every editor test was
+ *  green (_staging\w67_lang_settings_en.png). A shared source is not a guarantee
+ *  that the shared source is CORRECT IN THE BUILD BEING SHIPPED.
+ *
+ *  So the English is authored in GNMenuOptionEnglishLabel above, per value, and
+ *  the drift test compares it against the headers' UMETA text so the two cannot
+ *  part company silently. What survives from the paragraph above, and is still
+ *  the point: this table can only ever ADD Russian.
+ *
+ *  ⛔ THE FALLBACK IS STILL THE CONTRACT. `return English` at the bottom is
+ *  reached by:
+ *   1. a value GNMenuOptionEnglishLabel does not know - an ordinal written into a
+ *      config by a build whose option list was longer, which
+ *      FGNSettingsRow::SelectedIndex's own doc calls a real case
+ *      (GNMenuSystem.h:310-315);
+ *   2. any Kind that function does not name.
+ *  It degrades to the name derived by EnumText - readable, never a bare entry
+ *  name, never a bare integer, never an empty cell.
  */
+// THE VALUE COLUMN'S ENGLISH, AUTHORED FOR THE SAME MEASURED REASON AS THE ROW
+// LABELS ABOVE: UMETA(DisplayName) does not survive a cook, so
+// GetDisplayNameTextByValue returns the entry name and the column reads
+// "LumenHW" / "RayTraced" instead of "Lumen (Hardware RT)" / "Ray Traced (HW)".
+// Both of those were read off the shipped page in _staging\w67_lang_settings_en.png.
+//
+// The values are the enums' own UMETA text, and
+// NightWithGrandpa.Menu.Widget.EnglishLabelsAgreeWithTheEnumMetadata fails if a
+// header's DisplayName and this table drift apart.
+//
+// A value this table does not know - an ordinal written into a config by a build
+// whose option list was longer (GNMenuSystem.h:310-315) - falls through to
+// EnumText, which now derives a readable first name rather than a bare entry
+// name. It never degrades to a bare integer and never to an empty cell.
+static FText GNMenuOptionEnglishLabel(EGNSettingKind Kind, int32 Value)
+{
+	// static_cast through uint8, not straight from int32: every one of these
+	// enums is uint8-backed, and a value outside its range has to be a
+	// well-defined fall-through to `default` rather than a narrowing conversion
+	// whose behaviour is the compiler's choice.
+	const uint8 Ordinal = static_cast<uint8>(Value);
+	switch (Kind)
+	{
+	case EGNSettingKind::GlobalIllumination:
+		switch (static_cast<EGN_GIMode>(Ordinal))
+		{
+		case EGN_GIMode::LumenSW:		return FText::AsCultureInvariant(TEXT("Lumen (Software)"));
+		case EGN_GIMode::LumenHW:		return FText::AsCultureInvariant(TEXT("Lumen (Hardware RT)"));
+		case EGN_GIMode::PathTracing:	return FText::AsCultureInvariant(TEXT("Path Tracing (Reference)"));
+		default:						break;
+		}
+		break;
+	case EGNSettingKind::Reflections:
+		switch (static_cast<EGN_Reflections>(Ordinal))
+		{
+		case EGN_Reflections::ScreenSpace:	return FText::AsCultureInvariant(TEXT("Screen Space"));
+		case EGN_Reflections::Lumen:		return FText::AsCultureInvariant(TEXT("Lumen"));
+		case EGN_Reflections::RayTraced:	return FText::AsCultureInvariant(TEXT("Ray Traced (HW)"));
+		default:							break;
+		}
+		break;
+	case EGNSettingKind::Shadows:
+		switch (static_cast<EGN_Shadows>(Ordinal))
+		{
+		case EGN_Shadows::CSM:			return FText::AsCultureInvariant(TEXT("Shadow Maps (CSM)"));
+		case EGN_Shadows::VSM:			return FText::AsCultureInvariant(TEXT("Virtual Shadow Maps"));
+		case EGN_Shadows::RayTraced:	return FText::AsCultureInvariant(TEXT("Ray Traced Shadows (HW)"));
+		default:						break;
+		}
+		break;
+	case EGNSettingKind::QualityTier:
+		switch (static_cast<EGN_QualityTier>(Ordinal))
+		{
+		case EGN_QualityTier::Low:			return FText::AsCultureInvariant(TEXT("Low (No RTX Features)"));
+		case EGN_QualityTier::Medium:		return FText::AsCultureInvariant(TEXT("Medium"));
+		case EGN_QualityTier::High:			return FText::AsCultureInvariant(TEXT("High"));
+		case EGN_QualityTier::Ultra:		return FText::AsCultureInvariant(TEXT("Ultra"));
+		case EGN_QualityTier::Reference:	return FText::AsCultureInvariant(TEXT("Reference (Ampere 8 GB)"));
+		default:							break;
+		}
+		break;
+	case EGNSettingKind::AntiAliasing:
+		switch (static_cast<EGN_AAMode>(Ordinal))
+		{
+		case EGN_AAMode::Off:				return FText::AsCultureInvariant(TEXT("Off"));
+		case EGN_AAMode::TAA:				return FText::AsCultureInvariant(TEXT("TAA"));
+		case EGN_AAMode::TSR:				return FText::AsCultureInvariant(TEXT("TSR"));
+		case EGN_AAMode::DLSSQuality:		return FText::AsCultureInvariant(TEXT("DLSS Super Resolution"));
+		case EGN_AAMode::DLSSBalanced:		return FText::AsCultureInvariant(TEXT("DLSS Super Resolution (legacy Balanced)"));
+		case EGN_AAMode::DLSSPerformance:	return FText::AsCultureInvariant(TEXT("DLSS Super Resolution (legacy Performance)"));
+		case EGN_AAMode::DLSSUltraPerf:		return FText::AsCultureInvariant(TEXT("DLSS Super Resolution (legacy Ultra Performance)"));
+		case EGN_AAMode::DLSSUltraQuality:	return FText::AsCultureInvariant(TEXT("DLSS Super Resolution (legacy Ultra Quality)"));
+		case EGN_AAMode::DLSSDLAA:			return FText::AsCultureInvariant(TEXT("DLSS Super Resolution (legacy DLAA)"));
+		case EGN_AAMode::FSRQuality:		return FText::AsCultureInvariant(TEXT("FSR Quality"));
+		case EGN_AAMode::FSRBalanced:		return FText::AsCultureInvariant(TEXT("FSR Balanced"));
+		case EGN_AAMode::FSRPerformance:	return FText::AsCultureInvariant(TEXT("FSR Performance"));
+		default:							break;
+		}
+		break;
+	case EGNSettingKind::FrameGeneration:
+		switch (static_cast<EGN_FrameGenMode>(Ordinal))
+		{
+		case EGN_FrameGenMode::Off:		return FText::AsCultureInvariant(TEXT("Off"));
+		case EGN_FrameGenMode::Auto:	return FText::AsCultureInvariant(TEXT("Auto"));
+		case EGN_FrameGenMode::Dynamic:	return FText::AsCultureInvariant(TEXT("Dynamic (scales to refresh rate)"));
+		case EGN_FrameGenMode::X2:		return FText::AsCultureInvariant(TEXT("2X"));
+		case EGN_FrameGenMode::X3:		return FText::AsCultureInvariant(TEXT("3X"));
+		case EGN_FrameGenMode::X4:		return FText::AsCultureInvariant(TEXT("4X"));
+		case EGN_FrameGenMode::X5:		return FText::AsCultureInvariant(TEXT("5X"));
+		case EGN_FrameGenMode::X6:		return FText::AsCultureInvariant(TEXT("6X"));
+		default:						break;
+		}
+		break;
+	case EGNSettingKind::Reflex:
+		switch (static_cast<EGN_ReflexMode>(Ordinal))
+		{
+		case EGN_ReflexMode::Off:	return FText::AsCultureInvariant(TEXT("Off"));
+		case EGN_ReflexMode::On:	return FText::AsCultureInvariant(TEXT("On"));
+		case EGN_ReflexMode::Boost:	return FText::AsCultureInvariant(TEXT("Boost"));
+		default:					break;
+		}
+		break;
+	default:
+		break;
+	}
+	return GNMenuWidgetPrivate::EnumText(GNMenuWidgetPrivate::OptionEnumFor(Kind), Value);
+}
+
 static FText GNMenuOptionEnumText(EGNSettingKind Kind, int32 Value, EGNMenuLanguage Language)
 {
-	const UEnum* const Enum = GNMenuWidgetPrivate::OptionEnumFor(Kind);
-	const FText English = GNMenuWidgetPrivate::EnumText(Enum, Value);
+	const FText English = GNMenuOptionEnglishLabel(Kind, Value);
 	if (!GNMenuLocPrivate::WantsRussian(Language))
 	{
 		// Not "no table entry means English" - the whole table is unreachable in
@@ -918,8 +1205,9 @@ static FText GNMenuOptionEnumText(EGNSettingKind Kind, int32 Value, EGNMenuLangu
 	default:
 		// The five option-column enums with no Russian: EGN_GIMode,
 		// EGN_Reflections, EGN_Shadows, EGN_QualityTier, EGN_AAMode. They fall
-		// through to the same EnumText call the whole menu used before, so this
-		// is a no-op for them and not a behaviour change.
+		// through to the authored English, which they use in BOTH languages by
+		// design (the product-name argument in the test census), so this is a
+		// no-op for them and not a behaviour change.
 		break;
 	}
 	return English;
