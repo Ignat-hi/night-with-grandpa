@@ -126,7 +126,36 @@ enum class EGNMenuScreen : uint8
 	/** RESUME, SETTINGS, ABANDON NIGHT. */
 	PauseMenu		UMETA(DisplayName = "Pause Menu"),
 	/** The graphics/display screen. Reachable from either menu. */
-	Settings		UMETA(DisplayName = "Settings")
+	Settings		UMETA(DisplayName = "Settings"),
+	/** APPENDED, ordinal 4. The end-of-night screen: who won, and the way out.
+	 *
+	 *  It is a SCREEN and not a pause with a different title because the two
+	 *  answer different questions. A pause asks "do you want to continue"; this
+	 *  one states a fact the night has already recorded and offers the only two
+	 *  things left to do with it (leave, or quit). GetPauseBlocker's own comment
+	 *  (GNMenuSystem.cpp:1384-1390) has named this screen as the owner of the
+	 *  frame since before it existed: "A win or a death screen owns that frame,
+	 *  and pausing over it would freeze the presentation that exists to end the
+	 *  night." */
+	NightResult		UMETA(DisplayName = "Night Result")
+};
+
+/** How the night ended, as the RESULT SCREEN needs it. Deliberately NOT
+ *  EGNTerminalState: that enum carries the presentation's internal beats
+ *  (Jumpscare, Death, then Lose) and a widget that switched on it would have to
+ *  decide what "Jumpscare" looks like. This one has exactly the two answers a
+ *  player can be shown, and the game mode maps its terminal state onto it in
+ *  one place. */
+UENUM(BlueprintType)
+enum class EGNMenuResult : uint8
+{
+	/** No result to show. The screen is not the result screen, or the night is
+	 *  still running. */
+	None		UMETA(DisplayName = "None"),
+	/** Survived to 6:00. */
+	Survived	UMETA(DisplayName = "Survived the night"),
+	/** Caught. */
+	Caught		UMETA(DisplayName = "Caught")
 };
 
 /** A thing the player pressed. One enum rather than a function per button, so a
@@ -142,7 +171,18 @@ enum class EGNMenuAction : uint8
 	Resume				UMETA(DisplayName = "Resume"),
 	AbandonNight		UMETA(DisplayName = "Abandon Night"),
 	Back				UMETA(DisplayName = "Back"),
-	NitsCalibration		UMETA(DisplayName = "Nits Calibration")
+	NitsCalibration		UMETA(DisplayName = "Nits Calibration"),
+	/** APPENDED, ordinal 7. "Return to Menu" on the end-of-night screen.
+	 *
+	 *  Not AbandonNight, and the difference is not a synonym: abandoning is
+	 *  something you do to a night that is still running, and after a win the
+	 *  player did not abandon anything. The two also take DIFFERENT blocker
+	 *  answers - AbandonNight refuses once the night has a result
+	 *  (GetAbandonBlocker), while this action exists precisely for that state.
+	 *  Sharing one action would mean either a lie in the copy or a second
+	 *  meaning smuggled into the blocker, and this file's rule is that an action
+	 *  is one verb. */
+	ReturnToMenu		UMETA(DisplayName = "Return to Menu")
 };
 
 /** Why a row cannot be used. A value, not a sentence: the UI owns the words. */
@@ -505,6 +545,46 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
 	void OpenSettings();
 
+	/** THE END-OF-NIGHT SCREEN, and the ONLY screen control here that ignores
+	 *  GetPauseBlocker on purpose.
+	 *
+	 *  ⛔ It has to, and this is the defect it closes: the night's result is
+	 *  recorded first (ResolveWin / ResolveLose latch bNightOver), so by the time
+	 *  anything wants to show the player what happened, GetPauseBlocker answers
+	 *  NightAlreadyOver and OpenPauseMenu refuses. Before this function existed
+	 *  a dead player sat in front of a black screen with NO reachable UI at all -
+	 *  not even Abandon Night, which refuses on the same answer. A soft-lock is
+	 *  exactly what that comment at GetPauseBlocker:1384-1390 describes as the
+	 *  thing this screen exists to prevent; the screen itself was never written.
+	 *
+	 *  It does NOT pause. The night is over, so there is nothing to protect the
+	 *  world from, and the two presentations that run at this instant - the death
+	 *  fade on the PlayerCameraManager and the dawn beat - are driven by the
+	 *  world tick. Pausing would freeze them mid-transition, which is the exact
+	 *  failure the blocker's comment warns about, arrived at from the other side.
+	 *  On death the pawn cannot walk anyway: AGNCharacter::TriggerDeath calls
+	 *  DisableInput (GNCharacter.cpp:2076-2079).
+	 *
+	 *  Idempotent, and TOTAL: a second call with the same result is a no-op, and
+	 *  a second call with a DIFFERENT result is REFUSED rather than drawn. The
+	 *  recorded outcome is what the page says, so letting a later call overwrite
+	 *  it would leave GetNightResult() disagreeing with the sentence on screen -
+	 *  and the night can only end once, because ResolveWin and ResolveLose both
+	 *  latch bNightOver (GrandpaNightGameMode.cpp:1792-1796), so a conflicting
+	 *  call is a bug upstream and is logged as one.
+	 *
+	 *  There is deliberately NO "already left" latch. Returning to the front end
+	 *  closes the screen, and a later call would reopen it. Nothing can make
+	 *  that call - FinishNight is the only caller and it runs once per night -
+	 *  but this sentence is here so the next reader does not assume a guard
+	 *  exists that does not. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void OpenNightResult(EGNMenuResult Result);
+
+	/** Which result the screen is showing. None unless OpenNightResult ran. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu")
+	EGNMenuResult GetNightResult() const { return NightResult; }
+
 	/** Closes whichever screen is up: restores game-only input, unpauses, and
 	 *  fires OnMenuHidden. Refuses when nothing is open. */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
@@ -565,6 +645,17 @@ public:
 	 *  destination. */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
 	void ConfirmAbandonNight();
+
+	/** The result screen's way out: travel to the destination map after the
+	 *  night has already recorded a result.
+	 *
+	 *  Same travel as ConfirmAbandonNight, different blocker answer - see
+	 *  GetAbandonBlocker's bAllowFinishedNight. Separate function rather than a
+	 *  parameter on ConfirmAbandonNight because a Blueprint row binds to one
+	 *  zero-argument callable, and a row that has to pass "true" through a
+	 *  K2Node is a row that will one day pass false. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void ConfirmReturnToMenu();
 
 	/** Quit the game. Goes through the platform's own request, which is what
 	 *  honours a console's close button and the engine's own save-on-exit. */
@@ -638,6 +729,24 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu")
 	bool IsMenuOpen() const { return ActiveScreen != EGNMenuScreen::Closed; }
 
+	/** True when the screen that is up must take input AWAY from the game rather
+	 *  than share it, i.e. ApplyInputMode should seat FInputModeUIOnly.
+	 *
+	 *  Exactly one screen qualifies: the end-of-night result. Every other screen
+	 *  here arrives over a paused world, where GameAndUI cannot leak input to
+	 *  anything. The result screen does not pause (SetScreen's NightResult arm)
+	 *  and on a win nothing disables the pawn, so sharing input there means the
+	 *  mouse turns the camera and WASD walks the park behind the page.
+	 *
+	 *  A named predicate rather than an inline comparison, for the reason this
+	 *  file keeps repeating: the rule is then testable without a
+	 *  PlayerController. The test proves it is not always-true by asking two
+	 *  other screens the same question - the main menu and the settings page -
+	 *  and NOT the pause menu, because OpenPauseMenu refuses in the standalone
+	 *  fixture world the tests use (GetPauseBlocker answers NotANightLevel), so
+	 *  a pause-menu control there would be a test of the fixture. */
+	bool WantsUiOnlyInput() const { return ActiveScreen == EGNMenuScreen::NightResult; }
+
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu")
 	bool IsNitsCalibrationOpen() const { return CalibrationWidget != nullptr; }
 
@@ -656,9 +765,19 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu")
 	EGNMenuBlocker GetPauseBlocker() const;
 
-	/** Whether ConfirmAbandonNight would be accepted, and why not. */
+	/** Whether ConfirmAbandonNight would be accepted, and why not.
+	 *
+	 *  bAllowFinishedNight is what separates the pause menu's ABANDON NIGHT from
+	 *  the result screen's RETURN TO MENU. Abandoning a night that already has a
+	 *  result is nonsense (there is nothing left to abandon, and the result is
+	 *  already recorded) so the pause menu keeps the refusal. LEAVING a finished
+	 *  night is the only thing there is to do, so the result screen passes true
+	 *  and the night-over answer stops being a prohibition. Every other blocker
+	 *  still applies to both - no destination level is still no destination
+	 *  level, and a travel with nowhere to go is the bug this predicate exists
+	 *  to prevent. */
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Menu")
-	EGNMenuBlocker GetAbandonBlocker() const;
+	EGNMenuBlocker GetAbandonBlocker(bool bAllowFinishedNight = false) const;
 
 	// ---------------------------------------------------------------------
 	// Settings binding. Every value is read from and written to
@@ -755,6 +874,12 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Menu")
 	void OnSettingsShown();
 
+	/** The end-of-night screen came up, and which way the night ended. Its own
+	 *  seam rather than a reuse of OnPauseMenuShown: a Blueprint that shows a
+	 *  pause layout would draw RESUME over a night that cannot be resumed. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Menu")
+	void OnNightResultShown(EGNMenuResult Result);
+
 	UFUNCTION(BlueprintImplementableEvent, Category = "Grandpa|Menu")
 	void OnMenuHidden();
 
@@ -797,6 +922,14 @@ private:
 	APlayerController* ResolveLocalPlayerController() const;
 	AGrandpaNightGameMode* ResolveNightGameMode() const;
 	UGNGameUserSettings* ResolveSettings() const;
+
+	/** The one travel out of a night. Both public exits - ConfirmAbandonNight
+	 *  and ConfirmReturnToMenu - are this function with a different answer to
+	 *  "is a finished night a reason to refuse". Kept in one place because the
+	 *  two must unpause, close and travel in the same order: a copy that got
+	 *  the order wrong would travel from a paused world and freeze the loading
+	 *  screen, which is the bug the comment at ConfirmAbandonNight describes. */
+	void LeaveNight(EGNMenuAction Action, bool bAllowFinishedNight);
 
 	/** The single writer of ActiveScreen, bPauseRequested and the dirty flags.
 	 *  Split out so the four public screen calls cannot disagree about the
@@ -863,6 +996,12 @@ private:
 	// ---------------------------------------------------------------------
 
 	EGNMenuScreen ActiveScreen = EGNMenuScreen::Closed;
+
+	/** How the night ended, for the result screen's copy. Lives here rather than
+	 *  on the widget for the same reason the screen does: the subsystem is what
+	 *  the game mode talks to, and a widget that guessed the outcome from the
+	 *  game mode would be reading a second source. */
+	EGNMenuResult NightResult = EGNMenuResult::None;
 
 	/** The menu the settings screen was opened from, so BackFromSettings has
 	 *  somewhere real to go. */

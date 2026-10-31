@@ -419,6 +419,15 @@ int32 GNMenuLayout::BandsForPage(EGNMenuPage Page, EGNMenuRowBand* Out, int32 Ma
 		// settings screen is the least destructive thing a player can do there.
 		Count = 1;
 		break;
+	case EGNMenuPage::NightResult:
+		// Return to Menu, then Quit. The first is Primary because after a
+		// night ends it is the only thing a player is expected to do; Quit is
+		// Destructive because it closes the game, and it is last so the row a
+		// tired player reaches for by reflex is not the one that exits.
+		Local[0] = EGNMenuRowBand::Primary;
+		Local[1] = EGNMenuRowBand::Destructive;
+		Count = 2;
+		break;
 	}
 
 	if (Out == nullptr)
@@ -545,7 +554,7 @@ FText GNMenuTextForGameTitleSubtitle(EGNMenuLanguage Language)
 	return FText::AsCultureInvariant(TEXT("Ночь с Дедом"));
 }
 
-FText GNMenuTextForPage(EGNMenuPage Page, EGNMenuLanguage Language)
+FText GNMenuTextForPage(EGNMenuPage Page, EGNMenuLanguage Language, EGNMenuResult Result)
 {
 	const FText English = GNMenuWidgetPrivate::EnumText(StaticEnum<EGNMenuPage>(),
 		static_cast<int64>(Page));
@@ -571,10 +580,50 @@ FText GNMenuTextForPage(EGNMenuPage Page, EGNMenuLanguage Language)
 		// two screens reading as one product.
 		return GNMenuTextForGameTitle(Language);
 	case EGNMenuPage::Settings:
-	default:
 		// The one page whose name IS its title. A settings screen with the
 		// game's name in 46px above a list of frame-rate options is a splash
 		// screen wearing a menu's clothes.
+		return GNMenuLocPrivate::Translate(English, TEXT("Настройки"), Language);
+	case EGNMenuPage::NightResult:
+		// The title IS the outcome, so it cannot come from the enum's
+		// DisplayName - "Night Result" would be the widget naming itself, which
+		// is the same mistake "Main Menu" was above.
+		//
+		// None is not a result and must not borrow either sentence: a page
+		// reached with no result is a bug upstream, and the honest thing to
+		// draw is the neutral one rather than a coin flip between "you won"
+		// and "you died".
+		// ⛔ THE ENGLISH TEXT IS PASSED EXPLICITLY, NOT THE ENUM'S DisplayName.
+		//
+		// The other pages can pass `English` because their DisplayName is a
+		// reasonable English title ("Main Menu" is wrong for a title screen and
+		// is overridden above, but "Settings" is right). This page's DisplayName
+		// is "Night Result", and using it would make BOTH outcomes read "Night
+		// Result" in English while the Russian said "Ночь пережита" or "Вас
+		// поймали". A player would be told which night it was and never how it
+		// ended - which is the single thing this screen exists to say, and it
+		// would have passed every row count and every "the title is non-empty"
+		// assertion in this suite.
+		switch (Result)
+		{
+		case EGNMenuResult::Survived:
+			return GNMenuLocPrivate::Translate(
+				NSLOCTEXT("GrandpaNight", "ResultTitleSurvived", "You Survived"),
+				TEXT("Ночь пережита"), Language);
+		case EGNMenuResult::Caught:
+			return GNMenuLocPrivate::Translate(
+				NSLOCTEXT("GrandpaNight", "ResultTitleCaught", "Caught"),
+				TEXT("Вас поймали"), Language);
+		case EGNMenuResult::None:
+			break;
+		}
+		return GNMenuLocPrivate::Translate(
+			NSLOCTEXT("GrandpaNight", "ResultTitleUnknown", "Night Over"),
+			TEXT("Ночь окончена"), Language);
+	default:
+		// An unknown page from a newer build. Settings is the answer it has
+		// always given, and it is still the least wrong one: a page with a
+		// name is better than a blank header over a row list.
 		return GNMenuLocPrivate::Translate(English, TEXT("Настройки"), Language);
 	}
 }
@@ -622,6 +671,12 @@ FText GNMenuTextForAction(EGNMenuAction Action, EGNMenuLanguage Language)
 		return GNMenuLocPrivate::Translate(English, TEXT("Назад"), Language);
 	case EGNMenuAction::NitsCalibration:
 		return GNMenuLocPrivate::Translate(English, TEXT("Калибровка нитс"), Language);
+	case EGNMenuAction::ReturnToMenu:
+		// "To the main menu", not "quit": the row leaves a finished night for
+		// the front end, where the player can start another one. The quit word
+		// here would be read as closing the game, which is the next row down on
+		// exactly this page.
+		return GNMenuLocPrivate::Translate(English, TEXT("В главное меню"), Language);
 	case EGNMenuAction::None:
 	default:
 		return GNMenuLocPrivate::Translate(English, TEXT("Нет"), Language);
@@ -2222,6 +2277,14 @@ void UGNMenuWidget::RebuildRows()
 		AddRow(EGNMenuAction::AbandonNight, BandAt(Index++));
 		break;
 
+	case EGNMenuPage::NightResult:
+		// Two rows, and NOT Resume/Settings: there is nothing to resume and
+		// nothing to configure about a night that already ended. The first row
+		// is the way out to the front end, the second closes the game.
+		AddRow(EGNMenuAction::ReturnToMenu, BandAt(Index++));
+		AddRow(EGNMenuAction::Quit, BandAt(Index++));
+		break;
+
 	case EGNMenuPage::Settings:
 		if (Menu != nullptr)
 		{
@@ -2433,6 +2496,19 @@ UGNMenuRowWidget* UGNMenuWidget::AddScalarRow(EGNScalarKind Kind)
 void UGNMenuWidget::ShowPage(EGNMenuPage InPage)
 {
 	Page = InPage;
+
+	// The result page's copy is the OUTCOME, and the widget cannot derive it
+	// from the page. Read it from the subsystem at the one moment the page is
+	// shown, so the widget never holds a stale verdict - and leave whatever a
+	// caller set with SetNightResult alone when there is no subsystem (the
+	// render tests' case, where there is no GameInstance at all).
+	if (InPage == EGNMenuPage::NightResult)
+	{
+		if (const UGNMenuSystem* const Menu = ResolveMenu())
+		{
+			NightResult = Menu->GetNightResult();
+		}
+	}
 	// Build the tree if Initialize has not run yet, so ShowPage is safe to call
 	// on a freshly constructed widget rather than assuming an order.
 	BuildTree();
@@ -2525,7 +2601,10 @@ void UGNMenuWidget::ShowPage(EGNMenuPage InPage)
 
 FText UGNMenuWidget::TitleTextForPage() const
 {
-	return GNMenuTextForPage(Page, ResolveLanguage());
+	// The result travels with the page. Passing it rather than letting the copy
+	// function read a member is what makes "the win screen says you were caught"
+	// impossible to reach and trivial to test.
+	return GNMenuTextForPage(Page, ResolveLanguage(), NightResult);
 }
 
 FText UGNMenuWidget::EyebrowTextForPage() const
@@ -2545,6 +2624,14 @@ FText UGNMenuWidget::EyebrowTextForPage() const
 		// they are at the front door.
 		return GNMenuTextForPaused(Language);
 	}
+	if (Page == EGNMenuPage::NightResult)
+	{
+		// Nothing above the result. The eyebrow's job on the other pages is to
+		// say which frame this is (1979 / Paused); this page's title already IS
+		// the frame, and a second label above it would be the widget introducing
+		// the sentence it is about to say.
+		return FText::GetEmpty();
+	}
 	// CultureInvariant because a year is the same word in both languages, and
 	// because this is the project's setting as its own AGENTS.md states it: a
 	// rain-soaked Soviet-styled park and factory, 1979. No month, no city, no
@@ -2556,11 +2643,35 @@ FText UGNMenuWidget::EyebrowTextForPage() const
 
 FText UGNMenuWidget::SubtitleTextForPage() const
 {
+	const EGNMenuLanguage Language = ResolveLanguage();
 	if (Page == EGNMenuPage::Settings)
 	{
 		return FText::GetEmpty();
 	}
-	return GNMenuTextForGameTitleSubtitle(ResolveLanguage());
+	if (Page == EGNMenuPage::NightResult)
+	{
+		// The subtitle is the SENTENCE under the verdict, and on this page it is
+		// the only place the outcome is stated in full: the title is two words
+		// and the rows are commands. Same three-way split as the title, for the
+		// same reason - a result page with no result must not guess.
+		switch (NightResult)
+		{
+		case EGNMenuResult::Survived:
+			return GNMenuLocPrivate::Translate(
+				NSLOCTEXT("GrandpaNight", "ResultSurvivedLine", "You made it to six o'clock."),
+				TEXT("Вы дожили до шести утра."), Language);
+		case EGNMenuResult::Caught:
+			return GNMenuLocPrivate::Translate(
+				NSLOCTEXT("GrandpaNight", "ResultCaughtLine", "Grandpa caught you."),
+				TEXT("Дед догнал вас."), Language);
+		case EGNMenuResult::None:
+			break;
+		}
+		return GNMenuLocPrivate::Translate(
+			NSLOCTEXT("GrandpaNight", "ResultUnknownLine", "The night is over."),
+			TEXT("Ночь окончена."), Language);
+	}
+	return GNMenuTextForGameTitleSubtitle(Language);
 }
 
 EGNMenuLanguage UGNMenuWidget::ResolveLanguage() const
@@ -2871,8 +2982,14 @@ float UGNMenuWidget::GetContentHeight() const
 	// render test's honest move is to compare THAT against a frame height instead
 	// of counting bright columns and calling the count "the rows".
 	const bool bSettings = (Page == EGNMenuPage::Settings);
+	// The result page draws a subtitle but no eyebrow: EyebrowTextForPage
+	// returns empty for it and ShowPage collapses that block. Counting an
+	// eyebrow that is not drawn over-states the page by one 13px line plus its
+	// gap - the safe direction for a "does it fit" test, and the wrong number
+	// to hand anything that lays the page out.
+	const bool bHasEyebrow = !bSettings && (Page != EGNMenuPage::NightResult);
 	return GNMenuLayout::PageContentHeight(Rows.Num(), RowBands.GetData(),
-		RowBands.Num(), /*bHasEyebrow*/ !bSettings, /*bHasSubtitle*/ !bSettings);
+		RowBands.Num(), bHasEyebrow, /*bHasSubtitle*/ !bSettings);
 }
 
 int32 UGNMenuWidget::GetBuiltWidgetCount() const

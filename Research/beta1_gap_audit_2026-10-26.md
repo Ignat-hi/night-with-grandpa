@@ -42,12 +42,14 @@ face; P1 = visibly wrong, with a named cause; P2 = polish or unverified.
 | P0-3 | **The −4 dBTP gate measured PEAK, not loudness — and the owner heard it.** A true-peak ceiling bounds the tallest single sample; it cannot express "the music is too loud under the dialogue". Measured integrated loudness across the 12 cues spans **8.2 LU** (−26.2…−18.0), and the cue that opens the game (`CS_INTRO_Arrival`, **−18.2 LUFS**, LRA 22.4 LU) played **louder than the median dialogue line** (**−20.4 LUFS** over all 44 delivered voice files). It also played **3 dB hotter than its own play-map row specifies**, because the cutscene path called `PlayMusicOneShot` with its `0.0f` default while the play map passes `GMusicStingerTrimDb = −3.0f` | **FIXED (code + files).** (a) One source of truth: `UGNAudioDirector::MusicStingerTrimDb = −3.0f`, used by both `GNAudioPlayMap.cpp` and `GNCutsceneReceiver.cpp`. (b) The three cutscene cues regraded to **−23.0 LUFS file / −26.0 effective**, i.e. 5.6 dB under the dialogue median; beds and stingers already inside their targets were left **exactly** as they were. Re-measured from disk: **12 of 12 PASS on effective loudness**, true peaks still ≤ **−4.000 dBTP**, 0 clipped samples, and the frame count of all three regraded files is byte-identical to `HEAD` | `_staging\w50_music_loudness_after.json`, `_staging\w50_voice_lufs.json`; both halves of the routing defect in one pre-fix log: `_staging\w49_beta1dev_drive1.log:1888` `music one-shot clip='CS_INTRO_Arrival' gain_db=0.00` versus `:2036` `music one-shot clip='STG_Win_Dawn' gain_db=-3.00` |
 | P0-4 | **The mix was not player-adjustable, and the API that would have made it so was dead code.** P0-3 fixed *this* mix; a subjective "too loud" is a **ratio**, so it also needs a control — and there was none. `UGNGameUserSettings::MasterLoudnessDb` had the whole chain (`UPROPERTY(Config)`, a setter marshalling onto the audio thread via `SetTransientPrimaryVolume`, an apply pass) and **zero callers**: a repo-wide search for `SetMasterLoudnessDb\|GetMasterLoudnessDb\|MasterLoudnessDb` returned 17 hits, all inside the class's own declaration/definition. A master knob alone is also the wrong answer — it moves the music/dialogue ratio by zero | **FIXED (code + build + packaged proof).** New `MusicLoudnessDb` (`UPROPERTY(Config)`, default **0.0**, clamp **−24…+6 dB**) applied at the **single** gain chokepoint `VolumeDb += EarModeGainAdjustmentDb(Role)` (`GNAudioDirector.cpp:2052`), music role only, plus `RefreshPlayerMusicTrim()` in `Tick` so a playing bed re-levels. Two rows appended — `EGNScalarKind::MusicVolume` (3) and `MasterVolume` (4) — because ordinals persist in player configs. ⛔ **And the fix exposed a real defect:** every scalar used to be an HDR row, so "grey the scalars when HDR is inactive" was only accidentally right — with `r.AllowHDR` `ECVF_ReadOnly` default 0, both new rows would have shipped **permanently grey on every SDR machine** and no tree assertion would have caught it (a gated row still renders). Gate narrowed to `UGNMenuSystem::IsHDROnlyScalar()` and asserted directly | `Saved\Config\WindowsEditor\GameUserSettings.ini:87` `MusicLoudnessDb=0.000000` (written by the product's own save path); render `Saved\shots\gn_settings_full.png` (both rows live/white, HDR rows grey with the reason, `Back` last and visible); **fresh packaged process** `_staging\w51_musictrim_dev.log:1876` `music trim applied trim_db=-6.00 gain=0.5012 delta_db=-6.00`, `:1890` `music one-shot clip='CS_INTRO_Arrival' gain_db=-3.00 … trim_db=-6.00`, `:1967` `music bed clip='MUS_Chase_1' gain_db=-8.00 … trim_db=-6.00`; suite **238/237/1** `-nullrhi` (`_staging\testrun_w51b_volume_nullrhi.log`), **244/243/1** RHI (`_staging\testrun_w51e_volume_rhi.log`) |
 
+| P0-5 | **A finished night presented nothing, and both exits were refused — a soft-lock with no button on it.** Both outcomes converge on `FinishNight(bool)` (`ResolveWin` `GrandpaNightGameMode.cpp:1781`, `ResolveLose` `:1807`), which presented nothing a player could see: the two hooks are `BlueprintImplementableEvent`s with no C++ implementer and no Widget Blueprint. And the frame was **sealed**, not just silent — `GetPauseBlocker()` answers `NightAlreadyOver` the moment `IsNightOver()` (`GNMenuSystem.cpp:1384-1390`) and `OpenPauseMenu` refuses on it (`:762-763`), while `GetAbandonBlocker` answers the same (`:1157-1161`), so **Escape did nothing and ABANDON NIGHT could not rescue it**. ⛔ The receipt's known-issue 8 called this "recoverable"; it was not | **FIXED (code + build + packaged proof of the exit).** One page, `EGNMenuPage::NightResult` + `EGNMenuScreen::NightResult` + `EGNMenuResult {None, Survived, Caught}`, rows `ReturnToMenu` (Primary) + `Quit` (Destructive), RU «Ночь пережита»/«Вас поймали» and EN `You Survived`/`Caught` as **explicit `NSLOCTEXT`** (the first draft rendered "Night Result" for both outcomes; a test now pins it). `OpenNightResult` deliberately **ignores `GetPauseBlocker`** and **does not pause** (`SetScreen` exempts `NightResult`) — a paused result page is a result page over a frame frozen mid-transition. Called from `FinishNight` **before** the Blueprint hooks. Two new tests (`NightResultPageStatesTheOutcome`, `NightResultPageRenders`). **Packaged proof:** `_staging\w60_p3_out.txt` → `menu state=NightResult paused=0 origin=Closed`, the row hover-confirmed at **36 704 px against a 62 px live-world noise floor**, clicked, and `menu leave action=ReturnToMenu level=L_ParkNight` with the front end back up and the process alive. **A review pass afterwards found the one defect the packaged run could not see:** the page is the only menu screen over a *live* world and it was seating `FInputModeGameAndUI`, so on a win — where nothing calls `DisableInput`, that is the death path only — the mouse still turned the camera and WASD still walked the park behind the words. Fixed at `ApplyInputMode` with a named predicate `WantsUiOnlyInput()` (`FInputModeUIOnly` for this one screen) and pinned by `Menu.Widget.NightResultOwnsTheInputMode`, which asks the main menu and the settings page the same question first so an always-true predicate cannot pass; the same pass made the re-open guard total (a conflicting second result is refused rather than stored-but-not-drawn). ⚠ **The caught branch has no packaged run** — no deterministic packaged loss exists to drive — so it rests on the render, the test and the single call site | `_staging\w60_p3_out.txt`, `Research\evidence\gn_menu_result_packaged_win.png`, `Research\evidence\gn_menu_result_packaged_after_leave.png`, `Research\evidence\gn_menu_result_{survived,caught}.png`; receipt §4.6 and §5.3. ⛔ **Three instruments had to be repaired first, each of which had already produced a confident wrong answer:** `w57_result4` measured `foreground=False` and called the page unclickable (control: `_staging\w58_click_diag_out.txt`, pause rows repaint 35 582 px); `w59` used `ReadAllLines` on a log UE holds **exclusively** and turned twelve throws into "the screen never appeared"; `PrintWindow` puts the title bar inside the capture, so **screenshot y = client y + 29** |
+
 ### P1 — visibly wrong, cause known
 
 | ID | Gap | State | Evidence |
 |---|---|---|---|
 | P1-1 | **The three cutscenes have no camera cuts.** The scripts carry dialogue, stings and gameplay flags — no camera key exists in the data | Open; needs editor authoring (Camera Cut track + spawnable `CineCameraActor`) or the existing `AGNShotDirectorActor` shot list, which is implemented but has zero callers | `CutsceneScripts\CS_0{1,2,3}.json` re-counted 2026-10-26: `PlayVoiceLine` **9** (4/3/2), `PlaySting` **3**, `SetGameplayFlag` **9**, `CameraCut` **0**. ⛔ The earlier "PlayVoiceLine 3" was the per-file count read as a total |
-| P1-2 | **One red test, not two** (corrected 2026-10-26 by running the suite; counts re-measured again after the floor fix) | **241 found / 240 Success / 1 Fail** under `-nullrhi` (`_staging\testrun_floorband2_nullrhi.log`); was **234 / 233 / 1** before this session's two new tests. The red is `NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels`, red on purpose. `GrandpaNight.Cloth.SimStaysFiniteAndBounded` reads Success only because its span assert became a diagnostic (P0-2) — see the receipt §3.1 | `_staging\testrun_floorband2_nullrhi.log`, counted by `_staging\run_suite.ps1` (found=241, verdict=241, missing=0); `GNClothAssetTests.cpp:2116`, `GNChaseTests.cpp:1736` |
+| P1-2 | **One red test, not two** — and the suite is now **243 / 242 / 1** under `-nullrhi` and **250 / 249 / 1** with RHI up, counted from each log's own `Test Completed` lines | **Green except one, both populations.** The red is `NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels`, red on purpose. ⛔ **This row has now been wrong three times, always by being left behind:** the 10-26 figures (**241 / 240 / 1**) were superseded by the end-of-night screen's two tests (P0-5), those (**242 / 249**) by the 10-31 review pass's `Menu.Widget.NightResultOwnsTheInputMode` (**+1 in BOTH populations**, because the input-mode rule applies whatever the renderer is doing), and each is counted from its own log rather than carried forward. The 7-test gap between the rows is the **render** tests, which `-nullrhi` never *lists* (they cannot appear in a count at all). ⛔ **Never pair a count from one population with a delta from the other.** `GrandpaNight.Cloth.SimStaysFiniteAndBounded` reads Success only because its span assert became a diagnostic (P0-2) — see the receipt §3.1 | `_staging\testrun_w65_nullrhi_nullrhi.log` (found=243, verdict=243, success=242, fail=1, MISSING 0), `_staging\testrun_w65_rhi_rhi.log` (found=250, verdict=250, success=249, fail=1, MISSING 0), both counted by `_staging\run_suite.ps1` under `_staging\w65_suite.ps1`; `GNClothAssetTests.cpp:2116`, `GNChaseTests.cpp:1736` |
 | P1-3 | ~~**The HDR calibration screen is unreachable from the UI**~~ — **REFUTED 2026-10-26 (my own claim, retracted).** The row exists and is dispatched: `GNMenuWidget.cpp:2258` `AddRow(EGNMenuAction::NitsCalibration, EGNMenuRowBand::Secondary)` inside the `if (Menu)` guard, `GNMenuSystem.cpp:867-870` → `OpenNitsCalibration()`, widget class set at `GrandpaNightGameMode.cpp:736`, row count pinned by `GNMenuWidgetTests.cpp:836` | **Reachable.** The real remaining gap is that its HDR branch cannot be exercised here: `r.AllowHDR` is `ECVF_ReadOnly` default 0, so the screen calibrates SDR on this machine and nobody has seen its HDR path run | `GNMenuWidget.cpp:2242-2260`, `GNMenuSystem.cpp:867`, `:1135`; instrument failure explained in §1 row 2 |
 | P1-4 | **Four MetaSound assets are orphans** — zero parameters bound, zero C++ references. `GNAudioDirector.h:35` now says the "MetaSound families" description "WAS ITSELF THE FICTION, and it has been cut" | Open (dead content shipped) or delete them; content decision, not a code defect | `Content\Audio\MetaSound\MS_GN_{Ambience,Footstep,Stinger,Whisper}.uasset` (48–54 KB each); `Source` mentions `MetaSound` only in 2 comment lines |
 | P1-5 | **Settings menu honesty**: recorded scoreboard is 14 work / 1 silently ignored / 4 not implemented | `INHERITED — not re-verified this session` | `AGENTS.md` §4 |
@@ -75,16 +77,35 @@ face; P1 = visibly wrong, with a named cause; P2 = polish or unverified.
 
 Confirmed present in the archive this session:
 
-* **Executable**: `Binaries\Win64\GrandpaNight-Win64-Shipping.exe`, **180 833 792 B**,
-  `sha256 35245AA0176B7FDB016D8405A0BA6FE57AEDF6ACF36215F55FCF848A51FF75B5`, mtime
-  2026-10-26 21:15:14 - **re-cooked twice from the current tree** (the second cook after the
-  floor fix of P1-8), and the archive copy is **byte-identical to `Binaries\Win64`** - that
-  equality, not a remembered hash, is what proves the archive is the current build. +4 608 B
-  over Beta 0 (180 829 184 B / `3A22E9CD...C1AF`). The Development twin is
-  `Binaries\Win64\GrandpaNight.exe`, **360 235 520 B**, sha `509977B3...9D67`, likewise
-  byte-identical to its archive copy. ⚠ Two cooks of the same source gave **the same size and
-  different bytes** for both executables, so a hash in this file identifies one cook and must
-  never be used to claim "the archive is unchanged since".
+* **Executable**: `Binaries\Win64\GrandpaNight-Win64-Shipping.exe`, **180 838 912 B**,
+  `sha256 85C6A5BCCA4DE376C20E6374E71D5B89F926E63512F3EDB5C5438D7ADB2367F1`, mtime
+  2026-10-31 13:36:45 — **re-built and re-cooked from the tree that carries the end-of-night result
+  screen plus its review-pass input-mode fix** (receipt §4.6, §4.7 and §4.8), and the archive copy is
+  **byte-identical to `Binaries\Win64`** — that equality, not a remembered hash, is what proves the
+  archive is the current build. +9 728 B over Beta 0 (180 829 184 B / `3A22E9CD...C1AF`). The
+  Development twin is `Binaries\Win64\GrandpaNight.exe`, **360 257 536 B**, sha
+  `5ADC64568B54EEF186F00160F729C6CBEB78E53D737A3BEA66635BB6770C3497`, likewise byte-identical to its
+  archive copy. ⚠ Cooks of the same source gave **the same size and different bytes** for both
+  executables, so a hash in this file identifies one cook and must never be used to claim "the
+  archive is unchanged since".
+  ⛔ **The figures this row used to carry — 180 833 792 B / `35245AA0...75B5` and
+  360 235 520 B / `509977B3...9D67` (the 10-26 cook), then 180 838 400 B / `21C13437...DF8F2` and
+  360 254 464 B / `7B321F0F...8BFF3` (the 10-30 cook), then 180 838 400 B / `09883B2D...F59F` and
+  360 254 464 B / `4C3D1672...3AFF` (10-31 pass 1) — are all superseded.** Every one was re-measured
+  in its own session rather than inherited; the *method* the row states (archive copy vs
+  `Binaries\Win64`, both hashed) is unchanged and is the part that matters.
+  ⛔ **Both 10-31 rebuilds were forced by edits that a reader would call cosmetic** — pass 1 by four
+  COMMENT-ONLY citations re-pointed, pass 2 by a comment correction landing mid-build. Pass 1 came
+  back at the **same size and a different hash** (`7B321F0F...` → `4C3D1672...`); pass 2 came back at
+  a **different size and a different hash** (`4C3D1672...` → `5ADC6456...`, +3 072 B, the new test).
+  A rebuild therefore silently breaks the archive equality, and there is no way to detect that from
+  a hash; it has to be re-established by re-cooking.
+  ✅ **The pak did NOT move, and that is the expected result rather than a missed cook:**
+  `pakchunk0-Windows.pak` is **12 565 945 B / `42A23CDA72F04562...`** and
+  `pakchunk0-Windows.ucas` **719 676 480 B / `7C919E14978D1C16...`** in **both** `_ship\Beta1` and
+  `_ship\Beta0` — because the result screen is pure C++ plus a widget built in code, so it adds no
+  `.uasset` and cannot change a pak hash. A cook that leaves the pak alone is the correct outcome
+  here, not evidence that the cook was skipped.
 * **Content container**: `pakchunk0-Windows.pak` 12 565 945 B (`sha256 42A23CDA72F04562...C7057`),
   `pakchunk0-Windows.ucas` 719 676 480 B, `.utoc` 494 414 B - **all three are byte-identical to
   Beta 0, compared by sha256 against `_ship\Beta0` in one command this session**, so the re-cook
@@ -105,14 +126,25 @@ Confirmed present in the archive this session:
   direction: nothing touched the SFX, and this session regraded/reconformed every music and voice
   file.
 * **Total, with the root named**: **`Windows\NightWithGrandpa` payload = 369 files,
-  1 683 371 730 B**; Beta 0's same subtree = 369 files, 1 683 317 746 B, so the delta is
-  **+53 984 B**, and it now decomposes per file because both trees exist on disk:
-  `GrandpaNight-Win64-Shipping.pdb` **+40 960 B**, `…-Shipping.exe` **+4 608 B**,
-  `Content\Paks\global.ucas` **+304 B**, and the 49 audio files **+8 112 B** (each music cue
-  **+646 B**, the voice files a few frames each - the conform of P0-3). The whole `_ship\Beta1`
-  directory is **396 files, 1 797 055 432 B** including the launcher shim at the root and
-  `README-FIRST.txt`; Beta 0's is 395 files, 1 796 994 650 B. ⛔ **A count without a root is not
-  a count** - state which subtree it came from.
+  1 683 483 218 B**; Beta 0's same subtree = 369 files, 1 683 317 746 B, so the delta is
+  **+165 472 B**, and it decomposes per file because both trees exist on disk and were diffed
+  file-by-file in one command: `GrandpaNight-Win64-Shipping.pdb` **+147 456 B**,
+  `…-Shipping.exe` **+9 216 B**, `Content\Paks\global.ucas` **+688 B**, and the audio lanes
+  **+8 112 B** (each music cue **+646 B**, the voice files a few frames each — the conform of
+  P0-3). 52 files differ in total, which is the pdb, the exe, `global.ucas`, the 12 music cues and
+  **37 of the 44** voice files. ⛔ **The 10-26 decomposition (+53 984 B: pdb +40 960, exe +4 608,
+  global.ucas +304, audio +8 112) is superseded** — the exe delta doubled because the result
+  screen is real code, and the **pdb delta grew 3.6× (+147 456)**, which is where most of the
+  extra 111 488 B lives. A count without a root is not a count, and a delta without a per-file
+  decomposition is not a delta.
+* ⛔ **`global.ucas` is the one artifact whose size delta is NOT stable across cooks:**
+  **+304 B** on 2026-10-26, **+688 B** on 2026-10-31, from source changes that touched no content
+  at all. Nobody can claim "the global container is unchanged" without hashing both archives in the
+  same command, and this file has already said the opposite once (see the correction above).
+* **The whole archive, root named:** `_ship\Beta1` = **396 files, 1 797 166 920 B** including the
+  launcher shim at the root and `README-FIRST.txt`; `_ship\Beta0` = 395 files, 1 796 994 650 B.
+  The +1 file and the delta are the same facts the payload row decomposes; ⛔ **a count without a
+  root is not a count**, which is why both roots are named here rather than "the archive".
 * ⛔ **The "-19 MB is the mono 16-bit voice" framing was wrong twice.** Beta 0's voice lane was
   *already* mono 16-bit (44 files, 48 kHz/16/1, measured from `HEAD` by
   `_staging\w49_baseline_measure.py`), so the mono conversion has no delta against Beta 0; the
@@ -137,12 +169,47 @@ refused **every voice line it reached** — 6 `voice refuse` events across the 4
 2. ~~The red/green state of the two tests, and the current suite count~~ — **VERIFIED 2026-10-26,
    twice**: 234 found / 232 Success / 2 Fail before the voice conform, **234 / 233 / 1** after, the
    one red being the intentional `EscapeAndLoseGatesResolveAgainstRealLevels`. Detail in
-   `Research\beta1_receipt_2026-10-26.md` §3.1.
+   `Research\beta1_receipt_2026-10-26.md` §3.1. **Superseded 2026-10-31, twice over: now 243 / 242 / 1
+   under `-nullrhi` and 250 / 249 / 1 with RHI up**, counted this session from each log's own
+   `Test Completed` lines by `run_suite.ps1` (P1-2). The +1 over the earlier 10-31 figure is
+   `NightWithGrandpa.Menu.Widget.NightResultOwnsTheInputMode`, and it is +1 in **both** populations —
+   an input-mode rule is not a render.
 3. The settings-toggle scoreboard (14 / 1 / 4).
 4. Park art quality; `L_TowerNight` navmesh bake.
 5. ~~Whether the settings scrollbar is visible in a real render~~ — **VERIFIED 2026-10-26**: visible in a live packaged Slate window on both archives (P2-5).
 6. `antag.png` provenance and any licence attached to it.
 7. Whether the video/audio device on this machine reports HDR capability at the EDID level.
+8. **The caught branch of the end-of-night screen in a packaged process** (P0-5). The win branch is
+   proven in `_ship\Beta1Dev` (`_staging\w60_p4_out.txt`); the caught branch is proven by
+   `Research\evidence\gn_menu_result_caught.png`, the contract test and the single call site, because
+   no deterministic packaged loss can be driven from outside the process. Do not write "both
+   outcomes were seen in a packaged build".
+9. ⛔ **Whether the English menu copy is degraded in a cooked build — mechanism PROVEN, measurement
+   ABSENT.** `GNMenuTextForAction` / `GNMenuTextForSetting` take their English side from
+   `GNMenuWidgetPrivate::EnumText` (`GNMenuWidget.cpp:170-182`), which is
+   `UEnum::GetDisplayNameTextByValue`. Read in the engine source this session:
+   `UEnum::GetDisplayNameTextByIndex` consults `UMETA(DisplayName)` **only inside `#if WITH_EDITOR`**
+   (`Runtime\CoreUObject\Private\UObject\Enum.cpp:880-900`) and otherwise falls through to
+   `FText::FromString(RawName)` (`:907`), i.e. the bare entry name. A cooked client has
+   `WITH_EDITOR == 0`, so the reading predicts `ReturnToMenu` / `OpenSettings` / `AbandonNight` on
+   screen for an English player — while **every green test runs in the editor**, where the metadata
+   exists, which is exactly the structural blind spot that hid the DLSS preset and the mono-voice
+   defect.
+   ⛔ **And the first instrument I aimed at it reported the wrong thing, which is why this stays in
+   the register.** A UTF-16 string scan found `Return to Menu` present in the Development executable
+   and absent from Shipping, and that looked like confirmation. The control refuted it: three
+   strings that exist **only** in automation-test code are present in Development and absent from
+   Shipping, because Shipping compiles automation tests out — and enum entry names live in the
+   **narrow** `FName` table and are never UTF-16 at all, so no such scan could have answered the
+   question either way. Receipt §4.7 records the same trap.
+   **The settling experiment:** run the packaged Development build — same `WITH_EDITOR == 0` as
+   Shipping — and flip the language from inside it. The console command exists for exactly this:
+   `gn.voice.lang ru|en` (`GNVoiceSubsystem.cpp:811-829` → `UGNVoiceSubsystem::SetLanguage`), and
+   the widget resolves the menu language from the voice subsystem (`GNMenuWidget.cpp:467`). Then
+   **read the rows from pixels**, not from a string scan. ⚠ `GNMenuLoc::SetOverride`
+   (`GNMenuWidget.h:811`, `:510`) is *not* the route for that run: its only four call sites are in
+   test files, so a packaged process cannot reach it. Until the experiment is run, do not write
+   "the English menu is broken in Shipping", and do not write that it is fine.
 
 ---
 

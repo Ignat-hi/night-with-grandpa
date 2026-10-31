@@ -1,0 +1,20 @@
+  exe: E:\GNight\_ship\Beta1Dev\Windows\NightWithGrandpa\Binaries\Win64\GrandpaNight.exe
+  log: E:\GNight\_ship\Beta1Dev\Windows\NightWithGrandpa\Saved\Logs\NightWithGrandpa.log
+  foreground=True client=(320,156)
+  menu shot: E:\GNight\_staging\w59_p1_menu.png
+  play y=152: hover repaint=35520 px, cursor verified
+  Play clicked at y=152, band repaint=229786 px
+  waiting for the night to end (up to 400 s)
+  t=60s shot=E:\GNight\_staging\w59_p1_night_t60.png
+  t=120s shot=E:\GNight\_staging\w59_p1_night_t120.png
+  t=180s shot=E:\GNight\_staging\w59_p1_night_t180.png
+  t=240s shot=E:\GNight\_staging\w59_p1_night_t240.png
+  t=300s shot=E:\GNight\_staging\w59_p1_night_t300.png
+  t=360s shot=E:\GNight\_staging\w59_p1_night_t360.png
+the result screen never appeared within 400 s
+At E:\GNight\_staging\w59_result_probe.ps1:331 char:27
++ ... ult -eq '') { throw 'the result screen never appeared within 400 s' }
++                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (the result scre...ed within 400 s:String) [], RuntimeException
+    + FullyQualifiedErrorId : the result screen never appeared within 400 s
+ 

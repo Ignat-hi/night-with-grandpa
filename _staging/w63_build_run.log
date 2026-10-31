@@ -1,0 +1,8 @@
+KILL at 2026-10-31T13:35:05.0529944+05:00
+BUILD target=GrandpaNightEditor config=Development log=_staging\w63_build_editor.log start=2026-10-31T13:35:11.1216308+05:00
+EXITCODE=0 RESULT=Result: Succeeded
+BUILD target=GrandpaNight config=Development log=_staging\w63_build_game.log start=2026-10-31T13:35:25.6860014+05:00
+EXITCODE=0 RESULT=Result: Succeeded
+BUILD target=GrandpaNight config=Shipping log=_staging\w63_build_ship.log start=2026-10-31T13:35:57.0491581+05:00
+EXITCODE=0 RESULT=Result: Succeeded
+ALL BUILDS OK at 2026-10-31T13:36:47.0118868+05:00

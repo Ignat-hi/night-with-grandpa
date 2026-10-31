@@ -2399,6 +2399,37 @@ void AGrandpaNightGameMode::FinishNight(bool bSurvived)
 		Threat->SetThreatEnabled(false);
 	}
 
+	// ⛔ THE END-OF-NIGHT SCREEN, AND WHY IT IS HERE RATHER THAN IN THE HOOKS.
+	//
+	// FinishNight is the ONE place both outcomes converge: ResolveWin calls it
+	// (GrandpaNightGameMode.cpp:1781) and ResolveLose calls it (:1807), and both
+	// have already latched bNightOver. So this is the first frame on which the
+	// night's result is a recorded fact, which is exactly what a result screen
+	// has to state. Before it existed, both outcomes presented NOTHING: the two
+	// hooks below are BlueprintImplementableEvents with no C++ implementer and
+	// no Widget Blueprint in Content/, so a win ended on a dawn with no words
+	// and a death ended on a black frame whose only exits were Alt+F4 - Esc
+	// reaches OpenPauseMenu, which refuses with night-already-over, and the
+	// pause menu's own ABANDON NIGHT refuses on the same answer.
+	//
+	// C++ FIRST, BLUEPRINT SECOND - the same ordering contract as
+	// CommitDeath (:1467-1470) and GNThreat::SetState: the screen is up before
+	// a Blueprint is told the night ended, so a hook that wants to react to it
+	// reacts to something that exists.
+	//
+	// Safe when there is no menu subsystem (a headless test world, a dedicated
+	// server): ResolveMenuSystem returns null and nothing happens, which is the
+	// same degradation PresentMainMenu already relies on.
+	//
+	// The lookup is per call and not cached, deliberately: FinishNight runs once
+	// per night, so a member pointer would buy nothing and would be one more
+	// thing that can go stale across a level travel. ResolveAudioDirector caches
+	// for the opposite reason - it is asked once per beat.
+	if (UGNMenuSystem* const Menu = ResolveMenuSystem())
+	{
+		Menu->OpenNightResult(bSurvived ? EGNMenuResult::Survived : EGNMenuResult::Caught);
+	}
+
 	if (bSurvived)
 	{
 		OnNightSurvived();

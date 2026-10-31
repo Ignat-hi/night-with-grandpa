@@ -538,6 +538,11 @@ fix, not merely the third of it that was in the tree when the first one ran.
 | `…\global.ucas` | 3 529 136 B | ⛔ **NOT identical: 3 529 440 B (+304)**, sha `BF31B89B3BF9A4DDA03BF497D1D3D99FC947E75B88E408DA053B595013BE5E56` |
 | `…\global.utoc` | 842 B | ⛔ **NOT identical**: same size 842 B, sha `40F1E9C38550E6C0BF8D1F0FB2AE2BAA8592569FF4700B5234DD2711A2F317FB` |
 
+⛔ **That table is the 2026-10-26 cook and is superseded.** The archive was rebuilt and re-cooked on
+**2026-10-31** after four comment-only edits; the current figures, and why a comment edit forces a
+re-cook at all, are in **§4.7**. The 10-26 numbers are kept because they are the record of what that
+cook produced, not because they describe the archive on disk.
+
 ⛔ **The earlier version of this table said "so did `.ucas`, `.utoc` and `global.*`", and that was
 wrong about the global container.** It is corrected above by hashing `_ship\Beta0` and `_ship\Beta1`
 side by side in one command: the **content chunk** — pak, `.ucas`, `.utoc` — is byte-identical, which
@@ -744,6 +749,215 @@ screenshot, hover-verified Play (`hover repaint=35642 px`), `the rows are gone -
 fault that reads exactly like a product defect, and the only thing that distinguished them was
 proving the probe before believing its verdict.
 
+### 4.6 The night used to end with no screen at all — and the exit was a `NightAlreadyOver` refusal
+
+**The defect, in the product's own terms.** Both outcomes converge on one function —
+`AGrandpaNightGameMode::FinishNight(bool)` — from `ResolveWin` (`GrandpaNightGameMode.cpp:1781`)
+and `ResolveLose` (`:1807`). Before this section's work, `FinishNight` did nothing a player could
+see: a win ended on a dawn with no words, and a death ended on a black frame, because
+`OnNightSurvived` / `OnNightFailed` are `BlueprintImplementableEvent`s with **no C++ implementer
+and no Widget Blueprint behind them**. And the frame was not merely silent, it was **sealed**:
+
+* `UGNMenuSystem::GetPauseBlocker()` answers `EGNMenuBlocker::NightAlreadyOver` as soon as
+  `GameMode->IsNightOver()` (`GNMenuSystem.cpp:1384-1390`), and `OpenPauseMenu` refuses on that
+  answer (`:762-763`, `night-already-over`). So **Escape did nothing** after a finished night.
+* `GetAbandonBlocker(...)` answers the same (`:1157-1161`) — so the pause menu's own
+  **ABANDON NIGHT** could not rescue it either, even if a pause had been reachable.
+
+Net effect: the night's last frame had **no reachable row anywhere**. The only exit was Alt+F4.
+That is a soft-lock with no button on it, and it is the reason this is a P0 gap rather than polish.
+
+**The fix, and why it had to sit at `FinishNight`.** `FinishNight` is the single place where both
+outcomes are already a recorded fact (`bNightOver` is latched by both resolvers before the call),
+so it is the first frame on which a result screen can honestly state the result. It now calls
+`Menu->OpenNightResult(bSurvived ? EGNMenuResult::Survived : EGNMenuResult::Caught)`
+(`GrandpaNightGameMode.cpp:2423-2426`), **before** the two Blueprint hooks — the same
+C++-first-Blueprint-second ordering `CommitDeath` already relies on, so a Blueprint that reacts to
+the night ending reacts to a screen that exists.
+
+**Two deliberate refusals to follow the existing rules, each for a stated reason:**
+
+1. `OpenNightResult` **does not consult `GetPauseBlocker`** (`GNMenuSystem.cpp:808-818`). The
+   blocker's own comment names "a win or a death screen" as the thing that owns that frame; this is
+   that screen arriving. Refusing it on the answer that was written for it is the soft-lock.
+2. `SetScreen` **exempts `NightResult` from the pause request** (`:961-962`). A paused world still
+   draws Slate on top, so a paused result page is not invisible — it is a result page over a frame
+   frozen mid-transition, which freezes the death fade and the dawn beat, i.e. exactly the two
+   things that must keep running on this screen. `paused=0` is therefore the design, and it is
+   visible in the log line below.
+
+**What the page is.** One page, two rows: `ReturnToMenu` (Primary) and `Quit` (Destructive). RU
+**«Ночь пережита» / «Вы дожили до шести утра.»** and **«Вас поймали» / «Дед догнал вас.»**; EN
+**"You Survived" / "Caught"** as **explicit `NSLOCTEXT`**, not the `EGNMenuResult` `DisplayName` —
+the first draft rendered "Night Result" for both outcomes, which a test now pins.
+
+**The evidence, and the three instruments that had to be repaired before any of it counted.**
+
+| Claim | Evidence |
+|---|---|
+| The page appears at the end of a real night, in a packaged process | `_staging\w60_p4_out.txt` — the run against the **final re-cooked 2026-10-31 archive** (§4.7), not an earlier build: `outcome: … night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.000 elapsed_s=360.006 event=OnNightSurvived`, `state: … menu state=NightResult paused=0 origin=Closed` |
+| It is drawn, and the player can read it | `Research\evidence\gn_menu_result_packaged_win.png` (the packaged frame the click test then acted on): «Ночь пережита / Вы дожили до шести утра. / В главное меню / Выход» over a **live, dimmed** park |
+| **The player can leave it** | `menu leave action=ReturnToMenu level=L_ParkNight`, then `menu widget visible=1 screen=MainMenu` / `menu state=MainMenu paused=1 origin=MainMenu` — the game is back at the front end with the process still alive (`Research\evidence\gn_menu_result_packaged_after_leave.png`) |
+| The row is really interactive, not just painted | Hover map on the live page: rows repaint **36 704 px** under the cursor against a **62 px** live-world noise floor, i.e. 592× the floor. This row is also the proof that §4.8's `FInputModeUIOnly` change **did not cost mouse input on this screen** — the same probe that measured it then clicked the row and the game travelled |
+| The caught branch states its outcome | `Research\evidence\gn_menu_result_caught.png`; `NightWithGrandpa.Menu.Widget.NightResultPageStatesTheOutcome` asserts both RU/EN copies, the bands, the two rows and that the labels differ from `AbandonNight` |
+
+**The three instrument failures, because each one produced a confident wrong answer first.**
+
+1. ⛔ **`w57_result4` reported "the page is drawn but not clickable" and the page was innocent.**
+   Its own first line reads `foreground=False client origin=(320,156)`
+   (`_staging\w57_result4.log:6`). An unfocused window receives no `WM_MOUSEMOVE`, so it cannot
+   highlight a row, and a cursor parked over another application's window is a cursor the OS is
+   entitled to move back — which is what "cursor would not stay on the row" actually measured.
+   The control that settles it (`_staging\w58_click_diag_out.txt`, same executable, **after**
+   gameplay had started, `foreground=True`): the **pause** page's rows repaint **35 582 px**, the
+   same magnitude as the main menu's Play row, and DOWN/ENTER move focus and resume the world
+   (38 473 / 553 048 px). The widget, `SetScreen`, `ApplyInputMode` and the mouse instrument all
+   work once focus is real. `w60` therefore treats focus as a **precondition** and aborts rather
+   than reporting a click it cannot trust.
+2. ⛔ **`w59` reported "the result screen never appeared within 400 s" for a night whose log said,
+   in four consecutive lines, that it had.** `[System.IO.File]::ReadAllLines` cannot open the live
+   log at all — UE holds it exclusively — and the probe's `catch` turned twelve throws into an
+   empty array, which makes "the needle is absent" and "I could not look" the same answer.
+   Re-measured directly: every attempt throws *"The process cannot access the file … because it is
+   being used by another process."* The reader now opens with `FileShare::ReadWrite` (proven
+   against a live process: `lines=1878` read while the game ran) and **throws** on total failure.
+3. **A capture offset that reads as a geometry contradiction.** `PrintWindow` renders the whole
+   window into a client-sized bitmap, so the title bar sits at the top and **screenshot y = client
+   y + 29**. The hover map's hits (client y 130-146 and 162-178) and the rendered bars
+   (screenshot y 148-182 and 184-214) are the same two rows, not two different layouts. Recorded
+   because the next reader will otherwise re-derive the contradiction.
+
+**Not proven, and stated rather than implied:** the caught branch has **no packaged run**, because
+no deterministic packaged loss exists to drive — the loss path is the jumpscare handoff
+(`CommitDeath` → `ResolveLose`) or the dawn gate (`ResolveWin` → `ResolveLose`, `:1764-1769`), and
+neither can be triggered on demand from outside the process. It is proven by the headless render,
+the contract test and the single call site, which is weaker than the win's packaged proof and is
+labelled as such.
+
+### 4.7 Re-built and re-cooked **twice** on 2026-10-31, and why each pass forced it
+
+**Pass 1 — four stale `file:line` citations.** §4.6's source carried four pointers that no longer
+resolved: three (`GNMenuSystem.h:136`, `:557`, `GNMenuSystem.cpp:817`) named a `GetPauseBlocker`
+range that had moved, and a fourth (`GNMenuSystem.cpp:1388`) named
+`AGrandpaNightGameMode.h:331-333`. Re-read this session: **`GetPauseBlocker` begins at
+`GNMenuSystem.cpp:1388`** and **`RealSecondsPerGameHour` is declared at
+`AGrandpaNightGameMode.h:331`**, so the first three pointed at the wrong function and the fourth at a
+line of a still-correct file. All four were re-pointed to the comments that hold those symbols
+today. **The edit was comment-only, and it still invalidated both archives**, which is the part
+worth recording.
+
+**Pass 2 — §4.8's review findings, which are not comment-only.** The input-mode fix, the total
+re-open guard and a new test all change compiled code, so pass 1's archives were already stale
+before they were measured. Two further comment corrections landed while pass 2 was building (the
+`DisableInput` citation, and the header's claim that the test's control is the pause menu), and the
+pass was restarted from scratch rather than shipping archives one comment away from the tree they
+claim to carry — the same rule that justifies pass 1 at all.
+
+| Step (final pass) | Result | Receipt |
+|---|---|---|
+| Editor module rebuild | `Result: Succeeded`, `Total execution time: 14.34 seconds` | `_staging\w63_build_editor.log` |
+| Development target rebuild | `Result: Succeeded`, 31.09 s | `_staging\w63_build_game.log` |
+| Shipping target rebuild | `Result: Succeeded`, 49.72 s | `_staging\w63_build_ship.log` |
+| Development cook+stage+pak+archive | `BUILD SUCCESSFUL`, `AutomationTool exiting with ExitCode=0 (Success)`, 46.30 s editor | `_staging\w63_cook_dev.log`, `DEV_EXIT=0` |
+| Shipping cook+stage+pak+archive | `BUILD SUCCESSFUL`, `AutomationTool exiting with ExitCode=0 (Success)`, 49.94 s editor | `_staging\w63_cook_ship.log`, `SHIP_EXIT=0` |
+
+The whole chain is one command, `_staging\w64_final_build_cook.ps1` → `_staging\w64_final.log`
+`FINAL PASS OK`: kill → three builds → both cooks, stopping at the first failure, because building
+Shipping on a broken Development module produces a second confusing log for one defect.
+
+⛔ **Two different non-reproducibility facts, and only one of them is mundane.** Pass 1 → pass 2
+changed size and hash (`Development 360 254 464 B / 4C3D1672…3AFF` → `360 257 536 B / 5ADC6456…B54EE`;
+`Shipping 180 838 400 B / 09883B2D…F59F` → `180 838 912 B / 85C6A5BC…4DE3`), which is expected —
+pass 2 changed compiled code. The one that is *not* expected: **pass 1 alone moved the Development
+executable from `7B321F0F…8BFF3` to `4C3D1672…3AFF` at an identical size, from a comment-only edit**,
+and the editor module went 44.85 s → 14.34 s between the same two passes. This is the
+non-reproducibility §4.3 already records, and it means **a rebuild silently breaks the
+archive-vs-`Binaries` equality that proves an archive is current.** There is no way to tell from a
+hash that a cook is still valid; the equality has to be re-established by re-cooking.
+
+| Artifact (final pass, 2026-10-31) | Size | sha256 (first 16) | vs Beta 0 |
+|---|---|---|---|
+| `…\Binaries\Win64\GrandpaNight-Win64-Shipping.exe` | 180 838 912 B | `85C6A5BCCA4DE376` | +9 728 B |
+| `…\Binaries\Win64\GrandpaNight.exe` (Development) | 360 257 536 B | `5ADC64568B54EEF1` | — |
+| `…\Content\Paks\pakchunk0-Windows.pak` | 12 565 945 B | `42A23CDA72F04562` | **byte-identical** |
+| `…\Content\Paks\pakchunk0-Windows.ucas` | 719 676 480 B | `7C919E14978D1C16` | **byte-identical** |
+| `…\Content\Paks\pakchunk0-Windows.utoc` | 494 414 B | `FF69BBB1F0E1DC50` | **byte-identical** |
+| `…\Content\Paks\global.ucas` | 3 529 824 B | `6F4E80347864B42B` | +688 B |
+| `…\Content\Paks\global.utoc` | 842 B | `4FA339E1511D8524` | same size, different bytes |
+| `Windows\GrandpaNight.exe` (launcher shim) | 171 520 B | `1E653D722436CD7C` | byte-identical |
+
+Both archive copies are **byte-identical to `Binaries\Win64`** (Shipping `85C6A5BC…` at
+`13:36:45` on both sides, Development `5ADC6456…` at `13:35:54` on both) — that equality,
+re-established after the cook, is the proof that the archives carry this build; the hashes above
+only identify which cook produced them. ✅ **The content chunk is still Beta 0's, and that is the
+expected result, not a skipped cook:** the end-of-night screen is C++ plus a widget built in code,
+so it adds no `.uasset` and cannot move a pak hash.
+
+⛔ **The global container moved +304 B on the 10-26 cook and +688 B on the first 10-31 cook, and
+then came back BYTE-IDENTICAL across the last three cooks while both executables changed twice.**
+Both halves matter, and neither licenses a shortcut: a +688 B growth from C++-only source is
+already proof that this container does not track content alone, and the three-way stability is a
+measurement, not a property. **Hash both archives in the same command, every time.**
+
+**Re-verified on the FINAL binaries, not inherited.** All seven result-page strings (`Ночь
+пережита`, `Вас поймали`, `В главное меню`, `Вы дожили до шести утра`, `You Survived`, `Caught`,
+`Дед догнал вас`) are present as **UTF-16** in both the final Shipping executable (`85C6A5BC…`)
+and the final Development executable (`5ADC6456…`), read by a chunked byte scan with a 512-byte
+overlap. String presence proves the copy shipped; it does not prove the screen renders, which is
+why §5.3 and the packaged run exist.
+
+⛔ **And the scan produced a confident wrong answer first, which is worth keeping.** A one-pass
+`Select-String -Encoding Unicode` reported `Return to Menu` **ABSENT** from Shipping and present in
+Development, and the obvious reading — "the enum `DisplayName` metadata is editor-only, so the
+English row label degrades in a cooked build" — is *mechanically plausible* and was **not what that
+measurement showed**. The control settles it: three strings that exist **only** in automation-test
+code (`the return row says Return to Menu in English`, `NightResultOwnsTheInputMode`, `the result
+page takes input away from the live world`) are present in the Development executable and **absent**
+from the Shipping one, because Shipping compiles automation tests out. The missing literal was test
+code, not product code. And it could not have settled the question either way: enum entry names live
+in the **narrow** `FName` table and are never stored as UTF-16, so no UTF-16 scan can see
+`ReturnToMenu` at all. The `DisplayName` question stays a **mechanism-proven hypothesis with no
+measurement behind it** and is recorded as such in `beta1_gap_audit_2026-10-26.md` §4 item 9.
+
+---
+
+### 4.8 A review pass after the screen was already proven, and what it found
+
+The page was green in both populations and exitable in a packaged process **before** this section
+existed, and it still shipped a player-facing defect. That is the argument for the pass, not an
+aside about it: a packaged proof answers "can the player leave", and it cannot answer "what else
+still reaches the player while the page is up".
+
+| # | What the review found | Verdict and fix |
+|---|---|---|
+| 1 | ⛔ **The page shared input with a LIVE world.** `ApplyInputMode` seats `FInputModeGameAndUI` and justifies it with "the world is paused, so game input cannot reach anything" — true for every other screen here and **false for this one**, which deliberately does not pause, and on a **win** nothing calls `DisableInput` either (one call site in the whole character, `GNCharacter.cpp:2078` inside `TriggerDeath` at `:2041`, which is the death path only). The mouse turned the camera and WASD walked the park behind the words | **Real, fixed.** A named predicate `WantsUiOnlyInput()` seats `FInputModeUIOnly` for this one screen. Named rather than inlined so the rule is testable without a `PlayerController`, which is the only way it gets a test at all |
+| 2 | A second `OpenNightResult` with a **different** result stored the new outcome and left the old sentence: `SetScreen` returns at its `if (!bChanged)` arm before it tells the widget which page to show | **Real, fixed.** The guard is now total: the first result wins and a conflicting call is refused and logged, because the night ends once (`bNightOver` latches in both resolvers) |
+| 3 | The header claimed "a call after the player already left for the front end does nothing". No such latch existed | **Doc was wrong; corrected.** It now states the real behaviour and why a latch is unnecessary (`FinishNight` is the only caller and runs once) |
+| 4 | The malformed-call refusal was logged against `EGNMenuAction::Resume`, in a function that is not Resume | **Real, fixed** → `EGNMenuAction::None`: no action was refused, the call was malformed |
+| 5 | A test comment cited `GNMenuWidgetTests.cpp(2091)` as the line where an assertion failed — and that line is now an `AddInfo` call, i.e. the citation had **already** drifted | **Real, fixed.** Cited by assertion text instead, and the drift recorded in the comment |
+| 6 | `SetScreen`'s comment says the death fade "must keep running", but on a death the page is up on the fade's **first** frame (`CommitDeath` starts the fade and calls `ResolveLose` in one frame) and its own panel covers the middle of the frame | **Intended presentation, now stated.** The fade runs behind the page; the comment said otherwise by omission |
+
+**Three suggestions were declined, and the reasons are recorded so the next reader does not
+re-litigate them:** extracting the outcome→sentence switch into a `GNMenuTextForResult` free
+function, tightening `GNMenuTextForPage(Page, Language, Result)` so three of its four pages do not
+carry an unused parameter, and a `ScreenPausesWorld()` predicate for the `RequestPause` exception.
+None is a defect, all three are readability, and each would widen a 700-line diff on a green
+feature — the payoff is real but it is not this pass's.
+
+**Both new tests were checked against the question that matters — would each fail on the
+pre-change code? — and both would.** `NightResultPageStatesTheOutcome` fails on the copy (the
+pre-change English came from the enum `DisplayName` and rendered "Night Result" for both outcomes),
+and `NightResultPageRenders` fails on the copy, the eyebrow and the row count. The review also
+named the weaker half of the first: `TestNotEqual(ReturnLabelEn, AbandonLabelEn)` **alone** would
+pass on unimplemented copy, since the `default:` arm returns "No" — non-empty, and different from
+"Abandon Night". **That was fixed rather than just noted:** the English label is now pinned to
+`Return to Menu` by a literal, so both languages gate the new action, and the test says in its own
+comment why the literal is the point. ⛔ **And the fix is also why §4.7's string scan had to be
+re-read**: the new literal is a *test* string, which is compiled into Development and stripped from
+Shipping — the exact instrument trap recorded there.
+
+---
+
 ## 5. Render gate (native vision, not a VLM)
 
 `Research\evidence\beta1_front_end.png` — title **«Ночь с Дедом»**, subtitle "Night with Grandpa",
@@ -823,6 +1037,29 @@ This closes the audit's **P2-5 (scrollbar visually unverified)** and the package
 the page had only ever been rendered through `FWidgetRenderer`, where the scrollbar was byte-identical
 whether visible or not. A live Slate window is the instrument that could see it, and it sees it.
 
+### 5.3 The end-of-night page, through the same three questions
+
+`Research\evidence\gn_menu_result_packaged_win.png` (packaged Development, the frame the click
+test then acted on, and **the final re-cooked 2026-10-31 archive**, §4.7)
+and the two headless renders `Research\evidence\gn_menu_result_survived.png` /
+`gn_menu_result_caught.png`:
+
+* **Does it render?** Yes — title, sentence, two rows, and the park still drawn behind it, dimmed.
+  Both headless renders are 1280×720 and **100 % opaque** (230 400 of 230 400 sampled pixels at a
+  2 px stride), with 2 273 / 2 077 near-white text pixels respectively. It fits 720p: the whole
+  page is 207 px tall.
+* **Can the player leave it?** Yes, and this is the answer the field assertion could never give:
+  the primary row was hover-confirmed (**36 704 px** of repaint against a **62 px** live-world
+  noise floor) and clicked, and the game logged `menu leave action=ReturnToMenu level=L_ParkNight`
+  and came back to the front end with the process alive. §4.6.
+* **Can the player read it?** Yes — «Ночь пережита», «Вы дожили до шести утра.», «В главное меню»,
+  «Выход», all legible, no clipping at the viewport edge, and the accent bar marks the primary row
+  so the destructive one is not the default.
+
+This is the section's own thesis in one screen: the widget-tree assertions were green while the
+screen did not exist at all, and the three questions are what turned "it renders" into "a player
+can get out of it".
+
 ---
 
 ## 6. Known issues carried by Beta 1
@@ -830,8 +1067,10 @@ whether visible or not. A live Slate window is the instrument that could see it,
 1. **Shipping writes no log.** `-abslog=` produces no file from the Shipping executable, so the
    packaged proof has to come from the Development archive. ⚠ **Corrected 2026-10-26: the two
    archives no longer share an executable.** Only the **pak** is still bit-for-bit Beta 0's
-   (`42A23CDA…C7057`, content untouched); the Shipping exe is **+4 608 B** because three code fixes
-   landed (§4.3). It keeps its old property of stripping log literals — re-verified this session by
+   (`42A23CDA…C7057`, content untouched); the Shipping exe is **+9 728 B** over Beta 0's
+   180 829 184 B at the final 10-31 pass — §4.7's artifact table is the authority, and that number
+   moves with every code fix, so do not quote it from here. It keeps its old property of stripping
+   log literals — re-verified this session by
    scanning the Shipping binary as ASCII *and* UTF-16 for `music trim applied` and `music bed clip=`:
    neither is present, while the reflection names `MusicLoudnessDb` and `GetRepresentativeAAMode`
    are. The honest statement is therefore "**behaviour proven in Development; Shipping judged by
@@ -867,11 +1106,17 @@ whether visible or not. A live Slate window is the instrument that could see it,
    loop (§4.4), so this stopped being a black-screen soft-lock — but a player who walks east for
    two minutes will still be bounced rather than stopped, and the honest fix is level geometry (or
    a rim blocker), not C++. Measured from `_staging\w53_devnight.log:2007`-`:2048`.
-8. **Death is a fade to black with no death screen.** `PlayDeathFadeToBlack()` runs, then
-   `OnDeathCommitted()` fires as a presentation hook with **no C++ implementer and no Blueprint
-   behind it**, so the screen stays black with no text. It is recoverable — Escape opens the pause
-   menu and `AbandonNight` returns to the front end — but a player is told nothing. Recording it as
-   a gap rather than papering over it: the fix is a widget, not a log line.
+8. ~~**Death is a fade to black with no death screen.**~~ **FIXED 2026-10-31, and the row it replaces
+   also carried a false claim about recoverability.** `PlayDeathFadeToBlack()` still runs, but
+   `FinishNight(false)` now opens the end-of-night page — «Вас поймали / Дед догнал вас.» with
+   **В главное меню** and **Выход** (§4.6). ⛔ **"It is recoverable — Escape opens the pause menu
+   and `AbandonNight` returns to the front end" was WRONG**, and it was the reason this read as a
+   cosmetic gap: `GetPauseBlocker()` answers `NightAlreadyOver` the moment `IsNightOver()`
+   (`GNMenuSystem.cpp:1384-1390`) and `OpenPauseMenu` refuses on it (`:762-763`), while
+   `GetAbandonBlocker` answers the same (`:1157-1161`). Both exits were closed, so the honest
+   classification was **soft-lock**, not "a player is told nothing". ⚠ What remains open is the
+   packaged proof of the **caught** branch specifically — the win branch is proven in a packaged
+   process, the caught branch by render + test + call site only (§4.6).
 
 ---
 

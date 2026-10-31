@@ -1,0 +1,5 @@
+COOK config=Development archive=E:\GNight\_ship\Beta1Dev start=2026-10-31T13:36:47.9738555+05:00
+DEV_EXIT=0
+COOK config=Shipping archive=E:\GNight\_ship\Beta1 start=2026-10-31T13:38:55.8702123+05:00
+SHIP_EXIT=0
+ALL COOKS OK

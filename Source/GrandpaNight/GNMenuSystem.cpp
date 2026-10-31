@@ -429,6 +429,7 @@ const TCHAR* UGNMenuSystem::GNMenuActionName(EGNMenuAction Action)
 	case EGNMenuAction::AbandonNight:		return TEXT("AbandonNight");
 	case EGNMenuAction::Back:				return TEXT("Back");
 	case EGNMenuAction::NitsCalibration:	return TEXT("NitsCalibration");
+	case EGNMenuAction::ReturnToMenu:		return TEXT("ReturnToMenu");
 	case EGNMenuAction::None:
 		break;
 	}
@@ -445,6 +446,7 @@ const TCHAR* UGNMenuSystem::GNMenuScreenName(EGNMenuScreen Screen)
 	case EGNMenuScreen::MainMenu:	return TEXT("MainMenu");
 	case EGNMenuScreen::PauseMenu:	return TEXT("PauseMenu");
 	case EGNMenuScreen::Settings:	return TEXT("Settings");
+	case EGNMenuScreen::NightResult:	return TEXT("NightResult");
 	}
 	return TEXT("Unknown");
 }
@@ -792,6 +794,62 @@ void UGNMenuSystem::OpenSettings()
 	SetScreen(EGNMenuScreen::Settings);
 }
 
+void UGNMenuSystem::OpenNightResult(EGNMenuResult Result)
+{
+	// A screen with nothing to say is not a screen. None is the value the
+	// subsystem starts with, and a caller that reached here with it has a bug
+	// upstream; saying so beats drawing an empty result page.
+	if (Result == EGNMenuResult::None)
+	{
+		// None, not Resume: no action was refused here. The call itself was
+		// malformed, and naming a verb would send the next reader looking for a
+		// row that never existed.
+		LogRefusal(EGNMenuAction::None, TEXT("OpenNightResult"), TEXT("no-result"));
+		return;
+	}
+
+	// ⛔ NO GetPauseBlocker HERE, and that is the whole point of this function.
+	//
+	// The night's result is recorded before anything presents it: ResolveWin /
+	// ResolveLose set bNightOver and then call FinishNight, which is where the
+	// game mode calls this. So by now GetPauseBlocker answers NightAlreadyOver
+	// and OpenPauseMenu refuses - correctly, because a pause over a finished
+	// night would freeze the presentation. But refusing THIS screen on the same
+	// answer is the soft-lock: the player is left on a black frame with no
+	// reachable row anywhere, since Abandon Night refuses on it too. The
+	// blocker's own comment (GetPauseBlocker:1384-1390) names "a win or a death
+	// screen" as the thing that owns this frame; this is that screen arriving.
+	if (ActiveScreen == EGNMenuScreen::NightResult)
+	{
+		// Idempotent when the result matches. FinishNight is latched, but a retry
+		// from a Blueprint is not, and re-opening the same result must not
+		// restart its entrance.
+		if (NightResult != Result)
+		{
+			// ⛔ REFUSED, not redrawn, and the reason is that SetScreen cannot
+			// express this case: the screen does not change, so it returns at
+			// its `if (!bChanged)` arm before it ever tells the widget to show a
+			// page - the stored result would move and the sentence on screen
+			// would not, which is the one inconsistency this screen cannot
+			// afford. First result wins because the night ends once: ResolveWin
+			// and ResolveLose both latch bNightOver (GrandpaNightGameMode.cpp
+			// :1792-1796), so a conflicting second call is a bug upstream.
+			LogRefusal(EGNMenuAction::None, TEXT("OpenNightResult"),
+				TEXT("result-already-shown"));
+		}
+		return;
+	}
+
+	NightResult = Result;
+
+	// Unpausing is not the same as "not pausing": a player who opened the pause
+	// menu and then died would otherwise get a result screen over a frozen
+	// world, with the death fade stuck at whatever alpha the scare left it.
+	// SetScreen requests the pause from the screen, so the exemption is stated
+	// there once (see the NightResult arm) rather than here.
+	SetScreen(EGNMenuScreen::NightResult);
+}
+
 void UGNMenuSystem::CloseMenu()
 {
 	if (ActiveScreen == EGNMenuScreen::Closed)
@@ -864,6 +922,10 @@ void UGNMenuSystem::TriggerAction(EGNMenuAction Action)
 		ConfirmAbandonNight();
 		break;
 
+	case EGNMenuAction::ReturnToMenu:
+		ConfirmReturnToMenu();
+		break;
+
 	case EGNMenuAction::NitsCalibration:
 		// OpenNitsCalibration logs each of its own refusals, so calling it
 		// bare is what keeps a refusal to a single line.
@@ -903,7 +965,26 @@ void UGNMenuSystem::SetScreen(EGNMenuScreen NewScreen)
 	// Unconditional rather than gated on bChanged: the whole point of keeping
 	// the pause as a separate fact is that the screen and the pause can never
 	// be written in two places and drift, so the request is made every time.
-	RequestPause(NewScreen != EGNMenuScreen::Closed);
+	//
+	// ⛔ EXCEPT FOR THE RESULT SCREEN, and the exception is the design. Every
+	// other screen exists to interrupt a running world, and freezing that world
+	// is what makes the interruption honest. This one arrives AFTER the night
+	// ended, so there is nothing left to interrupt - and the two things that
+	// must keep running are exactly the two a pause would freeze: the death fade
+	// on the PlayerCameraManager and the dawn beat. A paused world still draws
+	// Slate on top, so a paused result screen is not invisible; it is a result
+	// screen over a frame frozen mid-transition, which is the failure
+	// GetPauseBlocker's comment describes, reached from the other side.
+	//
+	// ⚠ The fade therefore runs BEHIND the page rather than in front of it: on a
+	// death, CommitDeath starts PlayDeathFadeToBlack and ResolveLose calls
+	// FinishNight in the same frame (GrandpaNightGameMode.cpp:1504-1524), so the
+	// page is up on the fade's first frame and its own panel covers the middle of
+	// the frame. That is the intended presentation - the outcome arrives with the
+	// world darkening behind it - and it is stated here because "the fade must
+	// keep running" reads as though the player watches it unobstructed.
+	RequestPause(NewScreen != EGNMenuScreen::Closed
+		&& NewScreen != EGNMenuScreen::NightResult);
 
 	if (!bChanged)
 	{
@@ -952,6 +1033,7 @@ void UGNMenuSystem::SetScreen(EGNMenuScreen NewScreen)
 			case EGNMenuScreen::MainMenu:  Page = EGNMenuPage::MainMenu;  break;
 			case EGNMenuScreen::PauseMenu: Page = EGNMenuPage::PauseMenu; break;
 			case EGNMenuScreen::Settings:  Page = EGNMenuPage::Settings;  break;
+			case EGNMenuScreen::NightResult: Page = EGNMenuPage::NightResult; break;
 			default: break;
 			}
 
@@ -989,6 +1071,13 @@ void UGNMenuSystem::SetScreen(EGNMenuScreen NewScreen)
 
 	case EGNMenuScreen::Settings:
 		OnSettingsShown();
+		break;
+
+	case EGNMenuScreen::NightResult:
+		// The result travels with the event. A Blueprint that had to ask the
+		// subsystem would be reading state that another screen could have
+		// overwritten in between.
+		OnNightResultShown(NightResult);
 		break;
 
 	case EGNMenuScreen::Closed:
@@ -1053,32 +1142,52 @@ void UGNMenuSystem::ConfirmPlay()
 
 void UGNMenuSystem::ConfirmAbandonNight()
 {
-	switch (GetAbandonBlocker())
+	// A night that already has a result cannot be abandoned - there is nothing
+	// left to give up and the result is already recorded. The result screen's
+	// exit is ConfirmReturnToMenu, which passes true here.
+	LeaveNight(EGNMenuAction::AbandonNight, /*bAllowFinishedNight=*/false);
+}
+
+void UGNMenuSystem::ConfirmReturnToMenu()
+{
+	// The one exit from the end-of-night screen. Everything the abandon path
+	// does is still done - unpause, close, travel - and the only difference is
+	// that a finished night is the REASON for the travel rather than a reason
+	// to refuse it.
+	LeaveNight(EGNMenuAction::ReturnToMenu, /*bAllowFinishedNight=*/true);
+}
+
+void UGNMenuSystem::LeaveNight(EGNMenuAction Action, bool bAllowFinishedNight)
+{
+	switch (GetAbandonBlocker(bAllowFinishedNight))
 	{
 	case EGNMenuBlocker::Available:
 		break;
 
 	case EGNMenuBlocker::NoDestinationLevel:
-		LogRefusal(EGNMenuAction::AbandonNight, GNMenuActionName(EGNMenuAction::AbandonNight), TEXT("no-destination-level"));
+		LogRefusal(Action, GNMenuActionName(Action), TEXT("no-destination-level"));
 		return;
 
 	case EGNMenuBlocker::NoWorld:
-		LogRefusal(EGNMenuAction::AbandonNight, GNMenuActionName(EGNMenuAction::AbandonNight), TEXT("no-world"));
+		LogRefusal(Action, GNMenuActionName(Action), TEXT("no-world"));
 		return;
 
 	case EGNMenuBlocker::NoPlayerController:
 		// NOT a refusal: a travel is legal without a local controller, and
 		// blocking it on one would make ABANDON NIGHT impossible on exactly
 		// the screen the player is most likely to be looking at.
-		UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu abandon with no local player controller"));
+		UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu leave with no local player controller"));
 		break;
 
 	case EGNMenuBlocker::NightAlreadyOver:
-		LogRefusal(EGNMenuAction::AbandonNight, GNMenuActionName(EGNMenuAction::AbandonNight), TEXT("night-already-over"));
+		// Reachable only from the abandon path. The result screen's exit
+		// cannot get here, because it asked with bAllowFinishedNight=true and
+		// GetAbandonBlocker does not answer NightAlreadyOver to that call.
+		LogRefusal(Action, GNMenuActionName(Action), TEXT("night-already-over"));
 		return;
 
 	case EGNMenuBlocker::NotANightLevel:
-		LogRefusal(EGNMenuAction::AbandonNight, GNMenuActionName(EGNMenuAction::AbandonNight), TEXT("not-a-night-level"));
+		LogRefusal(Action, GNMenuActionName(Action), TEXT("not-a-night-level"));
 		return;
 	}
 
@@ -1094,7 +1203,8 @@ void UGNMenuSystem::ConfirmAbandonNight()
 		CloseMenu();
 	}
 
-	UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu abandon level=%s"), *DestinationLevelName.ToString());
+	UE_LOG(LogGNLog, Log, TEXT("[GNLog] menu leave action=%s level=%s"),
+		GNMenuActionName(Action), *DestinationLevelName.ToString());
 
 	if (World != nullptr)
 	{
@@ -1300,14 +1410,14 @@ EGNMenuBlocker UGNMenuSystem::GetPauseBlocker() const
 	{
 		// The night has a result. A win or a death screen owns that frame, and
 		// pausing over it would freeze the presentation that exists to end the
-		// night. AGrandpaNightGameMode.h:331-333.
+		// night. AGrandpaNightGameMode.h:501-507.
 		return EGNMenuBlocker::NightAlreadyOver;
 	}
 
 	return EGNMenuBlocker::Available;
 }
 
-EGNMenuBlocker UGNMenuSystem::GetAbandonBlocker() const
+EGNMenuBlocker UGNMenuSystem::GetAbandonBlocker(bool bAllowFinishedNight) const
 {
 	if (DestinationLevelName.IsNone())
 	{
@@ -1325,8 +1435,13 @@ EGNMenuBlocker UGNMenuSystem::GetAbandonBlocker() const
 		return EGNMenuBlocker::NotANightLevel;
 	}
 
-	if (GameMode->IsNightOver())
+	if (GameMode->IsNightOver() && !bAllowFinishedNight)
 	{
+		// The pause menu's ABANDON NIGHT refuses here, and that is right: a
+		// night with a recorded result has nothing left to abandon. The
+		// bAllowFinishedNight caller is the RESULT SCREEN's exit, where the
+		// finished night is the reason for the travel rather than a reason to
+		// refuse it - see LeaveNight.
 		return EGNMenuBlocker::NightAlreadyOver;
 	}
 
@@ -1400,6 +1515,42 @@ void UGNMenuSystem::ApplyInputMode(APlayerController& PC)
 		PC.bShowMouseCursor = false;
 		PC.bEnableClickEvents = false;
 		PC.bEnableMouseOverEvents = false;
+		return;
+	}
+
+	// ⛔ THE RESULT SCREEN IS THE ONE MENU SCREEN OVER A LIVE, CONTROLLABLE WORLD,
+	// so it is the one that cannot use FInputModeGameAndUI.
+	//
+	// Every other screen here arrives over a paused world, which is what makes
+	// GameAndUI safe for them: game input cannot reach anything. The result
+	// screen deliberately does not pause (SetScreen's NightResult arm), and on a
+	// WIN nothing disables the pawn either - DisableInput has exactly one call
+	// site in the whole character, GNCharacter.cpp:2078 inside TriggerDeath
+	// (:2041), which is the death path only. Under GameAndUI the
+	// mouse would still turn the camera and WASD would still walk the park while
+	// the player reads the outcome, so the backdrop would slide under the words.
+	// UIOnly is the mode that matches the design: the page is the only thing the
+	// player may touch until they choose a row.
+	if (WantsUiOnlyInput())
+	{
+		FInputModeUIOnly UiMode;
+		// No SetHideCursorDuringCapture here: FInputModeUIOnly has no such
+		// switch - PlayerController.h:126-147 gives it exactly two setters,
+		// SetWidgetToFocus and SetLockMouseToViewportBehavior. The cursor itself
+		// is the controller's bShowMouseCursor, set below. DoNotLock is stated
+		// rather than assumed because a row is a target the player is allowed to
+		// miss, and a cursor pinned to the viewport edge cannot miss.
+		UiMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+
+		if (UUserWidget* const ResultFocus = PresentedWidget.Get())
+		{
+			UiMode.SetWidgetToFocus(ResultFocus->TakeWidget());
+		}
+
+		PC.SetInputMode(UiMode);
+		PC.bShowMouseCursor = true;
+		PC.bEnableClickEvents = true;
+		PC.bEnableMouseOverEvents = true;
 		return;
 	}
 

@@ -1916,6 +1916,286 @@ bool FGNMenuPagesGroupTheDestructiveRow::RunTest(const FString& Parameters)
 }
 
 // ---------------------------------------------------------------------------
+// THE END-OF-NIGHT PAGE. This is the screen that closes the only soft-lock the
+// project ever shipped, and the assertions below are the ones that would have
+// caught its two failure modes: a page that says nothing, and a page whose two
+// outcomes say the SAME thing.
+// ---------------------------------------------------------------------------
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuNightResultPageStatesTheOutcome,
+	"NightWithGrandpa.Menu.Widget.NightResultPageStatesTheOutcome",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuNightResultPageStatesTheOutcome::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	UGNMenuWidget* Widget = MakeWidget(nullptr);
+	if (!TestNotNull(TEXT("the menu widget is constructed"), Widget))
+	{
+		return false;
+	}
+
+	// THE SHAPE: two rows, two bands. The way back to the front end, then the way
+	// out of the game.
+	//
+	// ⛔ AND NOT Resume, which is not a polish judgement: Resume closes the menu
+	// and hands the player back to the world. After a night has ended that world
+	// is a night that cannot be resumed - the same soft-lock this page closes,
+	// wearing a different label. Nor Settings: nothing about a finished night is
+	// configurable. The row list is the claim that the page has only two honest
+	// things to offer.
+	EGNMenuRowBand Bands[4] = { EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary,
+		EGNMenuRowBand::Secondary, EGNMenuRowBand::Secondary };
+	TestEqual(TEXT("the result page declares two bands"),
+		GNMenuLayout::BandsForPage(EGNMenuPage::NightResult, Bands, UE_ARRAY_COUNT(Bands)), 2);
+	TestEqual(TEXT("the first is the one the player is meant to press"),
+		Bands[0], EGNMenuRowBand::Primary);
+	TestEqual(TEXT("and the second is the one that closes the game, quarantined below it"),
+		Bands[1], EGNMenuRowBand::Destructive);
+
+	Widget->ShowPage(EGNMenuPage::NightResult);
+	if (!TestEqual(TEXT("the result page draws two rows"), Widget->GetRows().Num(), 2))
+	{
+		return false;
+	}
+	const EGNMenuAction ExpectedRows[] = { EGNMenuAction::ReturnToMenu, EGNMenuAction::Quit };
+	for (int32 Index = 0; Index < 2; ++Index)
+	{
+		UGNMenuRowWidget* const Row = Widget->GetRows()[Index].Get();
+		if (!TestNotNull(*FString::Printf(TEXT("result row %d exists"), Index), Row))
+		{
+			continue;
+		}
+		TestEqual(*FString::Printf(TEXT("result row %d is the right action"), Index),
+			Row->GetAction(), ExpectedRows[Index]);
+	}
+
+	// ⛔ THE ASSERTION THE PAGE EXISTS FOR: THE TITLE IS THE OUTCOME, IT DIFFERS
+	// BETWEEN THE TWO OUTCOMES, AND IT IS NOT THE PAGE'S OWN NAME.
+	//
+	// This pins a defect that was live in the first draft of this page and that
+	// every assertion above still passed. The title went through
+	// GNMenuTextForPage's English fallback, which is the ENUM'S DisplayName -
+	// "Night Result" - so BOTH outcomes read "Night Result" in English while the
+	// Russian distinguished them. The screen would have told a player which night
+	// it was and never how it ended, which is the one thing it exists to say.
+	const UEnum* const PageEnum = StaticEnum<EGNMenuPage>();
+	if (!TestNotNull(TEXT("EGNMenuPage has reflection to read its own name"), PageEnum))
+	{
+		return false;
+	}
+	const FString PageName = PageEnum->GetDisplayNameTextByValue(
+		static_cast<int64>(EGNMenuPage::NightResult)).ToString();
+
+	FString SurvivedTitleRu, CaughtTitleRu, SurvivedLineRu, CaughtLineRu;
+	FString SurvivedTitleEn, CaughtTitleEn, Eyebrow;
+	{
+		FScopedLanguage const Russian(EGNMenuLanguage::Russian);
+
+		// SetNightResult BEFORE ShowPage, which is also the order the game uses:
+		// UGNMenuSystem::OpenNightResult stores the result and then changes the
+		// screen. ShowPage reads it from the subsystem when there is one and
+		// leaves a caller-set value alone when there is not - this test has no
+		// GameInstance, so it is exercising that second half as well.
+		Widget->SetNightResult(EGNMenuResult::Survived);
+		Widget->ShowPage(EGNMenuPage::NightResult);
+		SurvivedTitleRu = Widget->GetRenderedText(TEXT("GNMenuTitle"));
+		SurvivedLineRu = Widget->GetRenderedText(TEXT("GNMenuSubtitle"));
+
+		Widget->SetNightResult(EGNMenuResult::Caught);
+		Widget->ShowPage(EGNMenuPage::NightResult);
+		CaughtTitleRu = Widget->GetRenderedText(TEXT("GNMenuTitle"));
+		CaughtLineRu = Widget->GetRenderedText(TEXT("GNMenuSubtitle"));
+
+		// The eyebrow is deliberately empty on this page: the title already IS
+		// the frame, so a label above it would be the widget introducing the
+		// sentence it is about to say. Asserted rather than assumed, because the
+		// main menu's eyebrow is the DATE and inheriting it here would put "1979"
+		// over a death screen.
+		Eyebrow = Widget->GetRenderedText(TEXT("GNMenuEyebrow"));
+	}
+	{
+		FScopedLanguage const English(EGNMenuLanguage::English);
+		Widget->SetNightResult(EGNMenuResult::Survived);
+		Widget->ShowPage(EGNMenuPage::NightResult);
+		SurvivedTitleEn = Widget->GetRenderedText(TEXT("GNMenuTitle"));
+
+		Widget->SetNightResult(EGNMenuResult::Caught);
+		Widget->ShowPage(EGNMenuPage::NightResult);
+		CaughtTitleEn = Widget->GetRenderedText(TEXT("GNMenuTitle"));
+	}
+
+	AddInfo(FString::Printf(
+		TEXT("result page: RU survived='%s'/'%s' caught='%s'/'%s'; EN survived='%s' caught='%s'; "
+			 "eyebrow='%s'; page name='%s'"),
+		*SurvivedTitleRu, *SurvivedLineRu, *CaughtTitleRu, *CaughtLineRu,
+		*SurvivedTitleEn, *CaughtTitleEn, *Eyebrow, *PageName));
+
+	TestFalse(TEXT("the survived title is not empty"), SurvivedTitleRu.IsEmpty());
+	TestFalse(TEXT("the caught title is not empty"), CaughtTitleRu.IsEmpty());
+	TestNotEqual(TEXT("surviving and being caught do not share a Russian title"),
+		SurvivedTitleRu, CaughtTitleRu);
+	TestNotEqual(TEXT("surviving and being caught do not share an English title"),
+		SurvivedTitleEn, CaughtTitleEn);
+	TestFalse(TEXT("the survived subtitle states the outcome in a sentence"),
+		SurvivedLineRu.IsEmpty());
+	TestNotEqual(TEXT("and the two outcomes do not share a subtitle either"),
+		SurvivedLineRu, CaughtLineRu);
+
+	// Pinned copy, both languages, so a rename is a red line rather than a
+	// screenshot somebody has to read.
+	TestEqual(TEXT("the Russian survived title is the sentence the design asks for"),
+		SurvivedTitleRu, FString(TEXT("Ночь пережита")));
+	TestEqual(TEXT("the Russian caught title is the sentence the design asks for"),
+		CaughtTitleRu, FString(TEXT("Вас поймали")));
+	TestEqual(TEXT("the English survived title is the outcome, not the page's name"),
+		SurvivedTitleEn, FString(TEXT("You Survived")));
+	TestEqual(TEXT("the English caught title is the outcome, not the page's name"),
+		CaughtTitleEn, FString(TEXT("Caught")));
+
+	// The generic form of the same claim, so a future copy change cannot
+	// reintroduce the defect by renaming the page.
+	TestNotEqual(TEXT("the English title is not the page's own name"), SurvivedTitleEn, PageName);
+	TestNotEqual(TEXT("and neither outcome is"), CaughtTitleEn, PageName);
+
+	TestTrue(TEXT("the result page has no eyebrow, so no other page's label bleeds onto it"),
+		Eyebrow.IsEmpty());
+
+	// THE FIT. Two rows and a title block against the smallest frame the project
+	// supports; the render test measures the real page against a 720p buffer, and
+	// this is the arithmetic version that fails without an RHI.
+	AddInfo(FString::Printf(TEXT("result page content %.0f px against a 720 px frame"),
+		Widget->GetContentHeight()));
+	TestTrue(TEXT("the result page fits a 720p frame without a scroll box"),
+		Widget->GetContentHeight() < 720.0f);
+
+	// AND THE COPY THAT MOTIVATED A NEW ACTION. "Return to Menu" is not
+	// "Abandon Night": after a win the player abandoned nothing, and the two
+	// labels must not be the same string or the new action would have been a
+	// rename with extra plumbing.
+	//
+	// ⛔ THE LANGUAGE IS PASSED EXPLICITLY, AND THAT IS NOT REDUNDANT WITH THE
+	// SCOPE GUARD ABOVE. FScopedLanguage sets GNMenuLoc's override, which
+	// ResolveLanguage() reads - i.e. it steers the WIDGET. These copy functions
+	// take their language as an argument with an English default, and they never
+	// consult the override. Measured: the assertion "the return row is translated
+	// rather than left in English" failed with "Expected 'В главное меню', but it
+	// was 'Return to Menu'" - the Russian block was reading English because the
+	// call had one argument. ⛔ Cited by assertion TEXT, not by line: this comment
+	// used to name GNMenuWidgetTests.cpp(2091), and that line is now an AddInfo
+	// call. A line number inside the file it sits in is a pointer that drifts on
+	// the next edit, which is the failure this repo has paid for repeatedly. The
+	// scope guard is still kept, because a widget read inside the same block
+	// would need it.
+	const FString ReturnLabelEn = GNMenuTextForAction(
+		EGNMenuAction::ReturnToMenu, EGNMenuLanguage::English).ToString();
+	const FString AbandonLabelEn = GNMenuTextForAction(
+		EGNMenuAction::AbandonNight, EGNMenuLanguage::English).ToString();
+	AddInfo(FString::Printf(TEXT("labels: return='%s' abandon='%s'"),
+		*ReturnLabelEn, *AbandonLabelEn));
+	TestFalse(TEXT("the return row has an English label"), ReturnLabelEn.IsEmpty());
+	TestNotEqual(TEXT("returning to the menu is not abandoning a night that already ended"),
+		ReturnLabelEn, AbandonLabelEn);
+
+	// ⛔ PINNED, NOT MERELY NON-EMPTY, and the difference is load-bearing. Every
+	// assertion in this block would still pass if GNMenuTextForAction(ReturnToMenu,
+	// English) fell through to the switch's `default:` arm and returned "No":
+	// "No" is not empty, and "No" is not "Abandon Night". The English copy is the
+	// one a reader of the source checks least - it looks like the source - so it
+	// is the one that needs a literal to hold it still.
+	TestEqual(TEXT("the return row says Return to Menu in English"),
+		ReturnLabelEn, FString(TEXT("Return to Menu")));
+
+	const FString ReturnLabelRu = GNMenuTextForAction(
+		EGNMenuAction::ReturnToMenu, EGNMenuLanguage::Russian).ToString();
+	const FString AbandonLabelRu = GNMenuTextForAction(
+		EGNMenuAction::AbandonNight, EGNMenuLanguage::Russian).ToString();
+	AddInfo(FString::Printf(TEXT("labels, Russian: return='%s' abandon='%s'"),
+		*ReturnLabelRu, *AbandonLabelRu));
+	TestEqual(TEXT("the return row is translated rather than left in English"),
+		ReturnLabelRu, FString(TEXT("В главное меню")));
+	TestNotEqual(TEXT("and it is not a borrowed abandon label"), ReturnLabelRu, AbandonLabelRu);
+
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// WHO OWNS INPUT ON THE RESULT PAGE. The page is the one screen that does not
+// pause the world, and on a win nothing disables the pawn either - so the
+// default menu input mode would have let the player walk the park and turn the
+// camera behind the words. The predicate is public and named so this rule can
+// be asserted without a PlayerController, which is the only way it gets a test
+// at all: ApplyInputMode itself needs a controller and a viewport.
+// ---------------------------------------------------------------------------
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuNightResultOwnsTheInputMode,
+	"NightWithGrandpa.Menu.Widget.NightResultOwnsTheInputMode",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuNightResultOwnsTheInputMode::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+#if !WITH_DEV_AUTOMATION_TESTS
+	return true;
+#else
+	FStandaloneMenuFixture Fixture;
+	if (!Fixture.Create(*this))
+	{
+		return false;
+	}
+
+	UGNMenuSystem* const Menu = Fixture.GetMenu();
+	if (!TestNotNull(TEXT("UGNMenuSystem is live on the standalone game instance"), Menu))
+	{
+		Fixture.Destroy();
+		return false;
+	}
+
+	// ⛔ THE CONTROLS COME FIRST, because a predicate that answered true
+	// everywhere would otherwise pass this test. Two screens, both over a world
+	// the menu may not touch input to, and both must answer false.
+	Menu->OpenMainMenu();
+	TestEqual(TEXT("the front end is up"), Menu->GetActiveScreen(), EGNMenuScreen::MainMenu);
+	TestFalse(TEXT("the front end shares input with whatever is behind it"),
+		Menu->WantsUiOnlyInput());
+
+	Menu->OpenSettings();
+	TestEqual(TEXT("the settings page is up"), Menu->GetActiveScreen(), EGNMenuScreen::Settings);
+	TestFalse(TEXT("a settings page shares input with the paused world"),
+		Menu->WantsUiOnlyInput());
+
+	// The case this test exists for. The night's result is recorded before the
+	// page appears, so OpenNightResult is the only way in.
+	Menu->OpenNightResult(EGNMenuResult::Survived);
+	TestEqual(TEXT("the result page is up"), Menu->GetActiveScreen(), EGNMenuScreen::NightResult);
+	TestEqual(TEXT("and it recorded the outcome"),
+		Menu->GetNightResult(), EGNMenuResult::Survived);
+	TestTrue(TEXT("the result page takes input away from the live world"),
+		Menu->WantsUiOnlyInput());
+
+	// ⛔ THE STORED OUTCOME AND THE DRAWN SENTENCE ARE ONE FACT. A second call
+	// with a DIFFERENT result must not overwrite it: SetScreen returns at its
+	// `if (!bChanged)` arm when the screen did not change, so the stored result
+	// would move and the words on screen would not.
+	Menu->OpenNightResult(EGNMenuResult::Caught);
+	TestEqual(TEXT("a conflicting second result does not replace the first"),
+		Menu->GetNightResult(), EGNMenuResult::Survived);
+
+	// Leaving must hand the game its input back, or the front end would keep the
+	// cursor and the world would stay deaf.
+	Menu->CloseMenu();
+	TestEqual(TEXT("closing the result page leaves the menu"),
+		Menu->GetActiveScreen(), EGNMenuScreen::Closed);
+	TestFalse(TEXT("and the game gets its input back"), Menu->WantsUiOnlyInput());
+
+	Fixture.Destroy();
+	return true;
+#endif
+}
+
+// ---------------------------------------------------------------------------
 // KEYBOARD AND GAMEPAD SELECTION. Before this, the row animation had a focus
 // state and nothing in the project ever put a row into it.
 // ---------------------------------------------------------------------------

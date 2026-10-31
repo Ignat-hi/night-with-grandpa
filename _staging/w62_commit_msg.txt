@@ -1,0 +1,85 @@
+End-of-night result screen: the night now ends with a page and an exit
+
+A finished night presented nothing and refused every exit. ResolveWin and
+ResolveLose both converge on FinishNight(bool), whose two hooks are
+BlueprintImplementableEvents with no implementer and no Widget Blueprint, and
+the frame was sealed rather than merely silent: GetPauseBlocker answers
+NightAlreadyOver the moment IsNightOver(), and GetAbandonBlocker answers the
+same, so Escape did nothing and ABANDON NIGHT could not rescue it. A soft-lock
+with no button on it.
+
+One page, EGNMenuPage::NightResult + EGNMenuScreen::NightResult + EGNMenuResult
+{None, Survived, Caught}; rows ReturnToMenu (Primary) + Quit (Destructive);
+RU "Ночь пережита" / "Вас поймали" and EN "You Survived" / "Caught" as
+explicit NSLOCTEXT per outcome -- the first draft fell through to the enum
+DisplayName and rendered "Night Result" for both, so a test now pins the pair.
+
+OpenNightResult ignores GetPauseBlocker on purpose and does not pause (SetScreen
+exempts NightResult): a paused result page is a page over a frame frozen
+mid-transition. GetAbandonBlocker gained a defaulted bAllowFinishedNight, so the
+pause menu still refuses while the result page's own exit passes true through
+ConfirmReturnToMenu -> LeaveNight. Called from FinishNight before the Blueprint
+hooks.
+
+A review pass then found the defect the packaged proof could not see, and it is
+in this commit rather than in a follow-up:
+
+- The page is the one menu screen over a LIVE world, and it was seating
+  FInputModeGameAndUI on the justification that "the world is paused" -- true
+  for every other screen here, false for this one, and on a WIN nothing calls
+  DisableInput either (one call site in the whole character,
+  GNCharacter.cpp:2078 inside TriggerDeath). The mouse turned the camera and
+  WASD walked the park behind the words. A named predicate WantsUiOnlyInput()
+  now seats FInputModeUIOnly for this screen only, named rather than inlined so
+  the rule is testable without a PlayerController.
+- A second OpenNightResult with a different result stored the new outcome and
+  left the old sentence, because SetScreen returns at its !bChanged arm before
+  it tells the widget. The guard is now total: the first result wins.
+- The malformed-call refusal logged EGNMenuAction::Resume in a function that is
+  not Resume; it logs None.
+- The English return label is pinned by a literal, not merely asserted
+  non-empty and not-equal-to-abandon: the default arm returns "No", which would
+  have passed both.
+
+Verified on the FINAL re-cooked 2026-10-31 archives, not on an earlier build:
+
+- builds: editor 14.34 s, Development 31.09 s, Shipping 49.72 s, each
+  "Result: Succeeded" (_staging/w63_build_{editor,game,ship}.log); cooks both
+  BUILD SUCCESSFUL, DEV_EXIT=0 SHIP_EXIT=0 (_staging/w63_cook_{dev,ship}.log),
+  driven by _staging/w64_final_build_cook.ps1 -> _staging/w64_final.log
+  "FINAL PASS OK"
+- nullrhi 243 found / 243 verdict (242 Success + 1 intentional Fail), MISSING 0
+  (_staging/testrun_w65_nullrhi_nullrhi.log)
+- RHI 250 found / 250 verdict (249 Success + 1 intentional Fail), MISSING 0
+  (_staging/testrun_w65_rhi_rhi.log) -- +1 over the previous 242/249 in BOTH
+  populations, which is NightResultOwnsTheInputMode
+- packaged Dev: "night survived ... elapsed_s=360.006", "menu state=NightResult
+  paused=0", the primary row hover-confirmed at 36 704 px against a 62 px
+  live-world noise floor (also the proof that UIOnly did not cost mouse input),
+  clicked, "menu leave action=ReturnToMenu level=L_ParkNight", front end back up,
+  process alive (_staging/w60_p4_out.txt)
+- archive == Binaries by sha256 in both configs: Shipping 180 838 912 B /
+  85C6A5BC..., Dev 360 257 536 B / 5ADC6456...; paks byte-identical to Beta 0's,
+  which is expected because this feature adds no .uasset
+- the two headless renders came back byte-identical to the committed ones
+  (8E821DEB... / 4F69F785...), so the widget render is reproducible even though
+  the executable is not
+- eyes gate on the shipped frame: _staging/w60_p4_result_page.png
+
+Known gaps, recorded rather than implied:
+
+- The caught branch has no packaged run, because no deterministic packaged loss
+  exists to drive it. It rests on the render, the contract test and the single
+  call site.
+- Whether the English menu copy is degraded in a cooked build is an OPEN
+  hypothesis with no measurement: UEnum::GetDisplayNameTextByIndex reads
+  UMETA(DisplayName) only under WITH_EDITOR (Enum.cpp:880-900) and otherwise
+  returns the raw entry name (:907), and every green test runs in the editor. A
+  UTF-16 scan appeared to confirm it and did not -- the missing literal was test
+  code, which Shipping strips. Settling experiment and the trap are in
+  beta1_gap_audit_2026-10-26.md §4 item 9.
+
+Docs: the receipt's §4.6/§4.7/§4.8/§5.3 and the gap audit's P0-5/P1-2/§3/§4 now
+carry these numbers, AGENTS.md's Tests row is re-measured (243/250, ONE red --
+the cloth test is green only because its span check became a diagnostic), and
+four stale file:line citations inside GNMenuSystem.{h,cpp} were re-pointed.

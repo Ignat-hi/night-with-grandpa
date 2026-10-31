@@ -1434,4 +1434,113 @@ bool FGNMenuPausePageRenders::RunTest(const FString& Parameters)
 	return true;
 }
 
+// ---------------------------------------------------------------------------
+// THE END-OF-NIGHT PAGE, IN PIXELS.
+//
+// The contract test asserts the shape and the copy. This one asserts what a
+// player actually sees, and it writes the two PNGs the eyes gate reads - because
+// the one thing this project has learned about tests is that a passing assertion
+// is a claim about a field and a render is the only claim about the screen. The
+// page exists because a dead player had NO reachable UI; a page that renders the
+// wrong sentence, or renders nothing, is the same soft-lock with a different
+// cause.
+// ---------------------------------------------------------------------------
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuNightResultPageRenders,
+	"NightWithGrandpa.Menu.Widget.NightResultPageRenders",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter
+		| EAutomationTestFlags::NonNullRHI)
+
+bool FGNMenuNightResultPageRenders::RunTest(const FString& Parameters)
+{
+	using namespace GNRenderTestsPrivate;
+
+	if (!CanRenderHere())
+	{
+		return ReportRenderUnavailable(*this, TEXT("the result page's pixels - "
+												 "Saved/shots/gn_menu_result_survived.png and "
+												 "gn_menu_result_caught.png"));
+	}
+
+	UGNMenuWidget* Widget = NewObject<UGNMenuWidget>(GetTransientPackage());
+	if (Widget == nullptr)
+	{
+		AddError(TEXT("the menu widget could not be constructed"));
+		return false;
+	}
+
+	// The shipped language on this box is Russian (a packaged run logs
+	// `menu page=EGNMenuPage::MainMenu lang=1`), so the eyes gate should read the
+	// page the player will read. The English copy is pinned in the contract test;
+	// this one is about what the frame looks like.
+	GNMenuLoc::SetOverride(EGNMenuLanguage::Russian);
+
+	const struct
+	{
+		EGNMenuResult Result;
+		const TCHAR* File;
+		const TCHAR* ExpectedTitle;
+	} Cases[] = {
+		{ EGNMenuResult::Survived, TEXT("gn_menu_result_survived.png"), TEXT("Ночь пережита") },
+		{ EGNMenuResult::Caught,   TEXT("gn_menu_result_caught.png"),   TEXT("Вас поймали") },
+	};
+
+	bool bAllRendered = true;
+	for (const auto& Case : Cases)
+	{
+		Widget->SetNightResult(Case.Result);
+		Widget->ShowPage(EGNMenuPage::NightResult);
+
+		// Converged, not guessed: 0.9 s is 4.1 time constants of a 1/0.22 rate,
+		// which is what the pause page's test had to be corrected for.
+		constexpr float SettleTarget = UE_KINDA_SMALL_NUMBER * 0.01f;
+		for (int32 Step = 0; Step < 64 && FMath::Abs(1.0f - Widget->GetReveal()) > SettleTarget; ++Step)
+		{
+			Widget->AdvanceReveal(0.25f, 12);
+		}
+
+		if (!TestEqual(*FString::Printf(TEXT("%s: two rows"), Case.File), Widget->GetRows().Num(), 2))
+		{
+			bAllRendered = false;
+			continue;
+		}
+
+		const FString Title = Widget->GetRenderedText(TEXT("GNMenuTitle"));
+		const FString Subtitle = Widget->GetRenderedText(TEXT("GNMenuSubtitle"));
+		const FString Eyebrow = Widget->GetRenderedText(TEXT("GNMenuEyebrow"));
+		AddInfo(FString::Printf(TEXT("%s: eyebrow='%s' title='%s' subtitle='%s' rows=%d content=%.0fpx"),
+			Case.File, *Eyebrow, *Title, *Subtitle, Widget->GetRows().Num(),
+			Widget->GetContentHeight()));
+
+		TestEqual(*FString::Printf(TEXT("%s: the page states the outcome"), Case.File),
+			Title, FString(Case.ExpectedTitle));
+		TestTrue(*FString::Printf(TEXT("%s: the eyebrow stays empty"), Case.File),
+			Eyebrow.IsEmpty());
+		TestFalse(*FString::Printf(TEXT("%s: the sentence under it is not empty"), Case.File),
+			Subtitle.IsEmpty());
+
+		int32 White = 0;
+		int32 Opaque = 0;
+		if (!RenderWidgetToPng(Widget, Case.File, White, Opaque, nullptr))
+		{
+			AddError(FString::Printf(TEXT("%s could not be rendered to a PNG"), Case.File));
+			bAllRendered = false;
+			continue;
+		}
+		AddInfo(FString::Printf(
+			TEXT("%s: %d opaque (%.1f%%), %d light pixels. PNG at %s"),
+			Case.File, Opaque, 100.0 * Opaque / (DrawW * DrawH), White,
+			*(FPaths::ProjectSavedDir() / TEXT("shots") / Case.File)));
+
+		TestTrue(*FString::Printf(TEXT("%s: the page drew light text on screen"), Case.File),
+			White > 0);
+		TestTrue(*FString::Printf(TEXT("%s: the backdrop covers the frame, so the world behind "
+			"it is dimmed rather than competing"), Case.File),
+			Opaque > (DrawW * DrawH) / 2);
+	}
+
+	GNMenuLoc::ClearOverride();
+	return bAllRendered;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

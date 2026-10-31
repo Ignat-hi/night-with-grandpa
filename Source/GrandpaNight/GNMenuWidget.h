@@ -88,7 +88,17 @@ enum class EGNMenuPage : uint8
 {
 	MainMenu	UMETA(DisplayName = "Main Menu"),
 	PauseMenu	UMETA(DisplayName = "Pause Menu"),
-	Settings	UMETA(DisplayName = "Settings")
+	Settings	UMETA(DisplayName = "Settings"),
+	/** APPENDED, ordinal 3. The end-of-night screen: the outcome in words, and
+	 *  the two things left to do with it (return to the front end, or quit).
+	 *
+	 *  ⛔ IT IS A PAGE AND NOT A NEW WIDGET CLASS, because the page already
+	 *  carries everything this screen needs - an eyebrow, a title, a subtitle,
+	 *  a rule and a row list - and a second widget class would be a second
+	 *  copy of the type scale, the band policy and the entrance animation.
+	 *  The copy is the only thing that differs, and GNMenuTextForPage is where
+	 *  copy already lives. */
+	NightResult	UMETA(DisplayName = "Night Result")
 };
 
 /**
@@ -548,6 +558,20 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
 	EGNMenuPage GetPage() const { return Page; }
 
+	/** Which way the night ended, for the result page's copy.
+	 *
+	 *  The widget OWNS this copy rather than reading it from the subsystem at
+	 *  draw time, because the render tests build a widget with no GameInstance
+	 *  at all - and a screen whose title depends on a subsystem that is not
+	 *  there would render "None" and still pass every count assertion. The
+	 *  subsystem's OpenNightResult is what sets it in game; this setter is how a
+	 *  test (or a Blueprint preview) states the same fact without one. */
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	void SetNightResult(EGNMenuResult InResult) { NightResult = InResult; }
+
+	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
+	EGNMenuResult GetNightResult() const { return NightResult; }
+
 	/** The rows currently on screen, in order.
 	 *
 	 *  Returns TArray<TObjectPtr<...>>& and NOT const TArray<UGNMenuRowWidget*>&,
@@ -723,6 +747,10 @@ private:
 	TArray<EGNMenuRowBand> RowBands;
 
 	EGNMenuPage Page = EGNMenuPage::MainMenu;
+	/** Which way the night ended. Only the NightResult page reads it, and its
+	 *  default is None so a page that is not the result page cannot accidentally
+	 *  render a result. */
+	EGNMenuResult NightResult = EGNMenuResult::None;
 	bool bTreeBuilt = false;
 
 	/** 0..1, advanced by the tick. Starts at 1 so a tree that was built and
@@ -793,9 +821,17 @@ GRANDPANIGHT_API FText GNMenuTextForGameTitleSubtitle(EGNMenuLanguage Language =
 
 /** Page titles. Read from EGNMenuPage's own DisplayName on the settings page,
  *  and from GNMenuTextForGameTitle / the paused word on the other two - see
- *  UGNMenuWidget::TitleTextForPage. */
+ *  UGNMenuWidget::TitleTextForPage.
+ *
+ *  Result is only read by the NightResult page, where the title IS the outcome.
+ *  It is a parameter rather than a member read for the reason the whole copy
+ *  layer is free functions: a title that a caller could not state is a title a
+ *  test cannot pin, and "the win screen says the player was caught" is a defect
+ *  no widget count would ever catch. Defaulting it to None keeps every existing
+ *  two-argument call compiling and keeps the neutral fallback explicit. */
 GRANDPANIGHT_API FText GNMenuTextForPage(EGNMenuPage Page,
-	EGNMenuLanguage Language = EGNMenuLanguage::English);
+	EGNMenuLanguage Language = EGNMenuLanguage::English,
+	EGNMenuResult Result = EGNMenuResult::None);
 /** The word a paused game says. Its own function because it is not a page name
  *  and reusing one would put "Pause Menu" back on the pause screen. */
 GRANDPANIGHT_API FText GNMenuTextForPaused(EGNMenuLanguage Language = EGNMenuLanguage::English);

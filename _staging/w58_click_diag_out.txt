@@ -1,0 +1,35 @@
+  exe: E:\GNight\_ship\Beta1Dev\Windows\NightWithGrandpa\Binaries\Win64\GrandpaNight.exe
+  foreground=True client=(320,156) window rect=(312,125) 1296x759
+  menu shot: E:\GNight\_staging\w58_diag1_menu.png
+  play y=152: hover repaint=35582 px, cursor verified
+  Play clicked at y=152, band repaint=229798 px
+  letting the night run 20 s, then pressing Escape
+  after Escape: foreground=True client=(320,156) window rect=(312,125) 1296x759
+  pause shot: E:\GNight\_staging\w58_diag1_pause.png   frame delta vs the running night = 850282 px
+  y=100: placed=True cursorNow=(x=400,y=100) repaint=122 px
+  y=120: placed=True cursorNow=(x=400,y=120) repaint=122 px
+  y=140: placed=True cursorNow=(x=400,y=140) repaint=35582 px
+  y=150: placed=True cursorNow=(x=400,y=150) repaint=35460 px
+  y=160: placed=True cursorNow=(x=400,y=160) repaint=35582 px
+  y=170: placed=True cursorNow=(x=400,y=170) repaint=35582 px
+  y=180: placed=True cursorNow=(x=400,y=180) repaint=35582 px
+  y=190: placed=True cursorNow=(x=400,y=190) repaint=35582 px
+  y=200: placed=True cursorNow=(x=400,y=200) repaint=122 px
+  y=210: placed=True cursorNow=(x=400,y=210) repaint=36764 px
+  y=220: placed=True cursorNow=(x=400,y=220) repaint=36764 px
+  y=240: placed=True cursorNow=(x=400,y=240) repaint=122 px
+  y=260: placed=True cursorNow=(x=400,y=260) repaint=60 px
+  y=280: placed=True cursorNow=(x=400,y=280) repaint=60 px
+  y=300: placed=True cursorNow=(x=400,y=300) repaint=122 px
+  y=320: placed=True cursorNow=(x=400,y=320) repaint=122 px
+  y=340: placed=True cursorNow=(x=400,y=340) repaint=122 px
+  y=360: placed=True cursorNow=(x=400,y=360) repaint=122 px
+  y=380: placed=True cursorNow=(x=400,y=380) repaint=122 px
+  y=400: placed=True cursorNow=(x=400,y=400) repaint=122 px
+  y=420: placed=True cursorNow=(x=400,y=420) repaint=122 px
+  y=440: placed=True cursorNow=(x=400,y=440) repaint=122 px
+  y=460: placed=True cursorNow=(x=400,y=460) repaint=122 px
+  rows that responded to hover: 140, 150, 160, 170, 180, 190, 210, 220
+  pressing DOWN then ENTER on the pause page
+  DOWN repainted 38473 px
+  ENTER repainted 553048 px over the whole frame

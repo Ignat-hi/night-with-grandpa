@@ -1,0 +1,37 @@
+log: E:\GNight\_ship\Beta1Dev\Windows\NightWithGrandpa\Saved\Logs\NightWithGrandpa.log
+pre-launch log: 2053 lines (the game rewinds this file on launch)
+launch wall clock: 2026.10.30-17.14.46
+launch: E:\GNight\_ship\Beta1Dev\Windows\NightWithGrandpa\Binaries\Win64\GrandpaNight.exe -windowed -ResX=1280 -ResY=720 -nosplash
+window=460394 title='NightWithGrandpa (64-bit Development PCD3D_SM6) '
+foreground=False client origin=(320,156)
+menu screenshot: E:\GNight\_staging\w57_result4_menu.png
+  play1 y=152: cursor would not stay on the row -- skipped
+  play1 y=145: cursor would not stay on the row -- skipped
+  play1 y=160: cursor would not stay on the row -- skipped
+  play2 y=152: cursor would not stay on the row -- skipped
+  play2 y=145: cursor would not stay on the row -- skipped
+  play2 y=160: hover repaint=122 px, cursor verified
+  play3 y=152: hover repaint=35642 px, cursor verified
+  after press: band=229572 px
+  the rows are gone -- the menu closed
+night started: True
+t=61s shot=E:\GNight\_staging\w57_result4_night_t061.png
+t=121s shot=E:\GNight\_staging\w57_result4_night_t121.png
+t=182s shot=E:\GNight\_staging\w57_result4_night_t182.png
+t=243s shot=E:\GNight\_staging\w57_result4_night_t243.png
+t=304s shot=E:\GNight\_staging\w57_result4_night_t304.png
+t=359s the log announced the result screen
+  outcome: [2026.10.30-12.21.34:082][987]LogGNLog: [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.000 elapsed_s=360.002 event=OnNightSurvived
+result screenshot: E:\GNight\_staging\w57_result4_result_page.png
+  state: [2026.10.30-12.21.34:083][987]LogGNLog: [GNLog] menu widget visible=1 screen=NightResult
+  state: [2026.10.30-12.21.34:083][987]LogGNLog: [GNLog] menu state=NightResult paused=0 origin=Closed
+--- clicking the primary row ---
+  return y=165: cursor would not stay on the row -- skipped
+  return y=172: cursor would not stay on the row -- skipped
+  return y=158: hover repaint=0 px, cursor verified
+  return y=178: cursor would not stay on the row -- skipped
+  return y=162: cursor would not stay on the row -- skipped
+  return y=170: cursor would not stay on the row -- skipped
+  return y=168: cursor would not stay on the row -- skipped
+VERDICT: no row repainted under the cursor -- the page may be drawn but not clickable
+VERDICT: result-screen-shown, no-clickable-row

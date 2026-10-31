@@ -1,0 +1,42 @@
+  exe: E:\GNight\_ship\Beta1Dev\Windows\NightWithGrandpa\Binaries\Win64\GrandpaNight.exe
+  log: E:\GNight\_ship\Beta1Dev\Windows\NightWithGrandpa\Saved\Logs\NightWithGrandpa.log
+  foreground=True client=(320,156)
+  menu shot: E:\GNight\_staging\w60_p3_menu.png
+  play y=152: hover repaint=35580 px, cursor verified
+  Play clicked at y=152, band repaint=229762 px
+  waiting for the night to end (up to 400 s)
+  t=60s shot=E:\GNight\_staging\w60_p3_night_t60.png
+  t=121s shot=E:\GNight\_staging\w60_p3_night_t120.png
+  t=181s shot=E:\GNight\_staging\w60_p3_night_t180.png
+  t=241s shot=E:\GNight\_staging\w60_p3_night_t240.png
+  t=302s shot=E:\GNight\_staging\w60_p3_night_t300.png
+  t=359s the log announced the result screen
+  outcome: [2026.10.31-00.11.19:865][579]LogGNLog: [GNLog] night survived state=Win trigger=dawn_timer outcome=Survived night_hours=6.000 elapsed_s=360.003 event=OnNightSurvived
+  state: [2026.10.31-00.11.19:865][579]LogGNLog: [GNLog] menu state=NightResult paused=0 origin=Closed
+  result screenshot: E:\GNight\_staging\w60_p3_result_page.png
+  at the result page: foreground=True client=(320,156)
+  live-world noise floor over the page band = 62 px; a row must beat 8000 px
+  y=130: placed=True cursorNow=(x=400,y=130) repaint=36704 px
+  y=138: placed=True cursorNow=(x=400,y=138) repaint=36704 px
+  y=146: placed=True cursorNow=(x=400,y=146) repaint=36704 px
+  y=154: placed=True cursorNow=(x=400,y=154) repaint=0 px
+  y=162: placed=True cursorNow=(x=400,y=162) repaint=36704 px
+  y=170: placed=True cursorNow=(x=400,y=170) repaint=36704 px
+  y=178: placed=True cursorNow=(x=400,y=178) repaint=36704 px
+  y=186: placed=True cursorNow=(x=400,y=186) repaint=62 px
+  y=194: placed=True cursorNow=(x=400,y=194) repaint=62 px
+  y=202: placed=True cursorNow=(x=400,y=202) repaint=62 px
+  y=210: placed=True cursorNow=(x=400,y=210) repaint=62 px
+  y=218: placed=True cursorNow=(x=400,y=218) repaint=62 px
+  y=226: placed=True cursorNow=(x=400,y=226) repaint=62 px
+  rows that responded to hover: 130, 138, 146, 162, 170, 178
+  clicking the first responsive row at y=130
+  return y=130: hover repaint=36704 px, cursor verified
+  Click-Row returned 130
+  process alive=True
+  last widget line: [2026.10.31-00.11.30:424][954]LogGNLog: [GNLog] menu widget visible=1 screen=MainMenu
+  last state  line: [2026.10.31-00.11.30:424][954]LogGNLog: [GNLog] menu state=MainMenu paused=1 origin=MainMenu
+  LEAVE LINE: [2026.10.31-00.11.30:178][954]LogGNLog: [GNLog] menu leave action=ReturnToMenu level=L_ParkNight
+  post-click screenshot: E:\GNight\_staging\w60_p3_after_leave.png
+VERDICT: result-screen-exitable (ReturnToMenu was dispatched and the game travelled)
+PROBE_EXIT=0
