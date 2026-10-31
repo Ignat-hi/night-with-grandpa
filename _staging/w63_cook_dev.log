@@ -1,11 +1,11 @@
-START 2026-10-31T13:36:48.9089145+05:00 config=Development archive=E:\GNight\_ship\Beta1Dev [proxy env cleared; NO_PROXY=127.0.0.1,localhost,::1,[::1]]
+START 2026-11-01T03:36:24.4784438+05:00 config=Development archive=E:\GNight\_ship\Beta1Dev [proxy env cleared; NO_PROXY=127.0.0.1,localhost,::1,[::1]]
 CMD C:\Users\Ignat\UE5.8\UE_5.8\Engine\Build\BatchFiles\RunUAT.bat BuildCookRun -project=E:\GNight\NightWithGrandpa.uproject -noP4 -platform=Win64 -clientconfig=Development -build -cook -stage -pak -archive -archivedirectory=E:\GNight\_ship\Beta1Dev -map=/Game/GrandpaNight/Maps/L_ParkNight+/Game/GrandpaNight/Maps/L_FactoryNight+/Game/GrandpaNight/Maps/L_TowerNight+/Game/GrandpaNight/Maps/L_HomeDawn -unattended -utf8output -nocompileeditor
 Running AutomationTool...
 Using bundled DotNet SDK version: 10.0 win-x64
 Starting AutomationTool...
 Parsing command line: BuildCookRun -project=E:\GNight\NightWithGrandpa.uproject -noP4 -platform=Win64 -clientconfig=Development -build -cook -stage -pak -archive -archivedirectory=E:\GNight\_ship\Beta1Dev -map=/Game/GrandpaNight/Maps/L_ParkNight+/Game/GrandpaNight/Maps/L_FactoryNight+/Game/GrandpaNight/Maps/L_TowerNight+/Game/GrandpaNight/Maps/L_HomeDawn -unattended -utf8output -nocompileeditor
 Initializing script modules...
-Total script module initialization time: 0.18 s.
+Total script module initialization time: 0.19 s.
 Using C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe
 Executing commands...
 Setting up ProjectParams for E:\GNight\NightWithGrandpa.uproject
@@ -20,22 +20,22 @@ Creating makefile for GrandpaNight (command line arguments changed)
 NGX Using Lib Dir x64 Platform Dir Win64
 Target is up to date
 Using Unreal Build Accelerator local executor to run 0 action(s)
-Total time in Unreal Build Accelerator local executor: 0.08 seconds
+Total time in Unreal Build Accelerator local executor: 0.09 seconds
 Output binary: E:\GNight\Binaries\Win64\GrandpaNight.exe
 
 Result: Succeeded
-Total execution time: 1.99 seconds
+Total execution time: 1.89 seconds
 Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 2.8kb
-Took 2,14s to run dotnet.exe, ExitCode=0
+Took 2,07s to run dotnet.exe, ExitCode=0
 No build products were made
-Build command time: 2.15 s
+Build command time: 2.07 s
 ********** BUILD COMMAND COMPLETED **********
 ********** COOK COMMAND STARTED **********
 HasMapsToCook /Game/GrandpaNight/Maps/L_ParkNight+/Game/GrandpaNight/Maps/L_FactoryNight+/Game/GrandpaNight/Maps/L_TowerNight+/Game/GrandpaNight/Maps/L_HomeDawn
 Params.HasMapsToCook /Game/GrandpaNight/Maps/L_ParkNight+/Game/GrandpaNight/Maps/L_FactoryNight+/Game/GrandpaNight/Maps/L_TowerNight+/Game/GrandpaNight/Maps/L_HomeDawn
 Running UnrealEditor Cook for project E:\GNight\NightWithGrandpa.uproject
-Commandlet log file is C:\Users\Ignat\UE5.8\UE_5.8\Engine\Programs\AutomationTool\Saved\Cook-2026.10.31-13.36.52.txt
-Running: C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe "E:\GNight\NightWithGrandpa.uproject" -run=Cook -Map=/Game/GrandpaNight/Maps/L_ParkNight+/Game/GrandpaNight/Maps/L_FactoryNight+/Game/GrandpaNight/Maps/L_TowerNight+/Game/GrandpaNight/Maps/L_HomeDawn -TargetPlatform=Windows  -unversioned -fileopenlog -abslog="C:\Users\Ignat\UE5.8\UE_5.8\Engine\Programs\AutomationTool\Saved\Cook-2026.10.31-13.36.52.txt" -stdout -CrashForUAT -unattended -NoLogTimes
+Commandlet log file is C:\Users\Ignat\UE5.8\UE_5.8\Engine\Programs\AutomationTool\Saved\Cook-2026.11.01-03.36.28.txt
+Running: C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe "E:\GNight\NightWithGrandpa.uproject" -run=Cook -Map=/Game/GrandpaNight/Maps/L_ParkNight+/Game/GrandpaNight/Maps/L_FactoryNight+/Game/GrandpaNight/Maps/L_TowerNight+/Game/GrandpaNight/Maps/L_HomeDawn -TargetPlatform=Windows  -unversioned -fileopenlog -abslog="C:\Users\Ignat\UE5.8\UE_5.8\Engine\Programs\AutomationTool\Saved\Cook-2026.11.01-03.36.28.txt" -stdout -CrashForUAT -unattended -NoLogTimes
 LogInit: Display: Running engine for game: NightWithGrandpa
 LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
 LogTrace: Display: Control listening on port 1985
@@ -52,7 +52,7 @@ LogCsvProfiler: Display: Metadata set : ltoenabled="0"
 LogCsvProfiler: Display: Metadata set : asan="0"
 LogCsvProfiler: Display: Metadata set : mergedmodules="0"
 LogCsvProfiler: Display: Metadata set : compacttset="0"
-LogCsvProfiler: Display: Metadata set : commandline="" E:\GNight\NightWithGrandpa.uproject -run=Cook -Map=/Game/GrandpaNight/Maps/L_ParkNight+/Game/GrandpaNight/Maps/L_FactoryNight+/Game/GrandpaNight/Maps/L_TowerNight+/Game/GrandpaNight/Maps/L_HomeDawn -TargetPlatform=Windows -unversioned -fileopenlog -abslog=C:\Users\Ignat\UE5.8\UE_5.8\Engine\Programs\AutomationTool\Saved\Cook-2026.10.31-13.36.52.txt -stdout -CrashForUAT -unattended -NoLogTimes""
+LogCsvProfiler: Display: Metadata set : commandline="" E:\GNight\NightWithGrandpa.uproject -run=Cook -Map=/Game/GrandpaNight/Maps/L_ParkNight+/Game/GrandpaNight/Maps/L_FactoryNight+/Game/GrandpaNight/Maps/L_TowerNight+/Game/GrandpaNight/Maps/L_HomeDawn -TargetPlatform=Windows -unversioned -fileopenlog -abslog=C:\Users\Ignat\UE5.8\UE_5.8\Engine\Programs\AutomationTool\Saved\Cook-2026.11.01-03.36.28.txt -stdout -CrashForUAT -unattended -NoLogTimes""
 LogCsvProfiler: Display: Metadata set : loginid="0aec1aa44f09f3bb4261cd92e34c2d6a"
 LogCsvProfiler: Display: Metadata set : llm="0"
 LogCsvProfiler: Display: Metadata set : zenstreaming="0"
@@ -60,20 +60,29 @@ LogCsvProfiler: Display: Metadata set : systemresolution.resx="1280"
 LogCsvProfiler: Display: Metadata set : systemresolution.resy="720"
 LogAudio: Display: Audio Device Manager not initializing due to all audio being disabled. If this is not intentional, please check command line arguments for "-nosound".
 LogAssetRegistry: Display: FindShardedCacheFiles: 1 via .ref, 0 via migration fallback, 1 total
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" -Mode=ValidatePlatforms -OutputSDKs  -AllPlatforms  -project="E:/GNight/NightWithGrandpa.uproject" -log="E:/GNight/Saved/Logs/AutoSDKInfo.txt" -verbose -timestamps
 LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PreLoad): 1 .ref files found, 1 referenced binaries
 LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
 LogAssetRegistry: Display: LoadCacheFiles: loading 1 cache files, memory-mapping=enabled
-Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" -Mode=ValidatePlatforms -OutputSDKs  -AllPlatforms  -project="E:/GNight/NightWithGrandpa.uproject" -log="E:/GNight/Saved/Logs/AutoSDKInfo.txt" -verbose -timestamps
-LogConfig: Display: Loading VulkanPC ini files took 0.04 seconds
-LogConfig: Display: Loading Windows ini files took 0.04 seconds
+LogConfig: Display: Loading Android ini files took 0.03 seconds
 LogConfig: Display: Loading IOS ini files took 0.04 seconds
-LogConfig: Display: Loading Android ini files took 0.04 seconds
+LogConfig: Display: Loading VulkanPC ini files took 0.04 seconds
 LogConfig: Display: Loading Mac ini files took 0.04 seconds
-LogConfig: Display: Loading Unix ini files took 0.04 seconds
 LogConfig: Display: Loading TVOS ini files took 0.04 seconds
+LogConfig: Display: Loading Unix ini files took 0.04 seconds
 LogConfig: Display: Loading VisionOS ini files took 0.04 seconds
-LogConfig: Display: Loading Linux ini files took 0.04 seconds
+LogConfig: Display: Loading Windows ini files took 0.04 seconds
+LogConfig: Display: Loading Linux ini files took 0.05 seconds
+LogAssetRegistry: Display: Asset registry cache read as 121.6 MiB from E:/GNight/Intermediate/CachedAssetRegistry/CachedAssetRegistry_0_5295E9F64080D7D16D19DC8140067E1E.bin (memory-mapped=yes)
 Log file: E:\GNight\Saved\Logs\AutoSDKInfo.txt
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Log is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.CSV is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Horde is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Log is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.CSV is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Horde is disabled for this application
+LogAsyncCompilation: Display: MemorySharingInfo: UsedMemory=362MiB, MaxMemoryAvailable=48505MiB
+RenderDocPlugin: Display: RenderDoc plugin will not be loaded. Use '-AttachRenderDoc' on the cmd line or enable 'renderdoc.AutoAttach' in the plugin settings.
 ##PlatformValidate: Win64 VALID 10.0.22621.0
 ##PlatformValidate: Mac INVALID 26.1.1
 ##PlatformValidate: IOS INVALID 26.1.1
@@ -84,16 +93,7 @@ Log file: E:\GNight\Saved\Logs\AutoSDKInfo.txt
 ##PlatformValidate: VisionOS INVALID <UNKNOWN>
 Unable to find required SDK version 'MainVersion' for platform LinuxArm64. Check your SDK.json files
 Unable to find required SDK version 'MainVersion' for platform VisionOS. Check your SDK.json files
-Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 300b
-RenderDocPlugin: Display: RenderDoc plugin will not be loaded. Use '-AttachRenderDoc' on the cmd line or enable 'renderdoc.AutoAttach' in the plugin settings.
-LogAnalytics: Display: Provider StudioTelemetry.Provider.Log is disabled for this application
-LogAnalytics: Display: Provider StudioTelemetry.Provider.CSV is disabled for this application
-LogAnalytics: Display: Provider StudioTelemetry.Provider.Horde is disabled for this application
-LogAnalytics: Display: Provider StudioTelemetry.Provider.Log is disabled for this application
-LogAnalytics: Display: Provider StudioTelemetry.Provider.CSV is disabled for this application
-LogAnalytics: Display: Provider StudioTelemetry.Provider.Horde is disabled for this application
-LogAssetRegistry: Display: Asset registry cache read as 121.6 MiB from E:/GNight/Intermediate/CachedAssetRegistry/CachedAssetRegistry_0_5FA9A04C40991F8B5B18D1BDAC25E269.bin (memory-mapped=yes)
-LogAsyncCompilation: Display: MemorySharingInfo: UsedMemory=381MiB, MaxMemoryAvailable=48505MiB
+Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 295b
 LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
 LogHAL: Display: Platform has ~ 32 GB [34084962304 / 34359738368 / 32], which maps to Largest [LargestMinGB=32, LargerMinGB=12, DefaultMinGB=8, SmallerMinGB=6, SmallestMinGB=0)
 LogCsvProfiler: Display: Metadata set : extradevelopmentmemorymb="0"
@@ -131,10 +131,10 @@ LogZenServiceInstance: Display: Writing plugin version info to 'C:/Users/Ignat/A
 LogZenServiceInstance: Display: Read zen version cache file from 'C:/Users/Ignat/AppData/Local/UnrealEngine/5.8/Saved/Zen/zen.version', version: '5.8.13-202605190912-windows-x64-release-094f62c2'
 LogZenServiceInstance: Display: Read zen version cache file from 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/zen.version', version: '5.8.13-202605190912-windows-x64-release-094f62c2'
 LogZenServiceInstance: Display: Installed service at 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/zenserver.exe' is up to date
-LogZenServiceInstance: Display: Launching executable 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/zenserver.exe', working dir 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install', data dir 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Data', args '--port 8558 --data-dir C:\Users\Ignat\AppData\Local\UnrealEngine\Common\Zen\Data --http asio --gc-cache-duration-seconds 1209600 --gc-interval-seconds 21600 --gc-low-diskspace-threshold 2147483648 --cache-bucket-limit-overwrites --quiet --restrict-content-types --allow-external-oidctoken-exe=false --plugins-config "C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/zen_plugins_v1.json" --security-config-path "C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/security-config.json" --owner-pid 55176  --child-id Zen_55176_Startup'
+LogZenServiceInstance: Display: Launching executable 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/zenserver.exe', working dir 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install', data dir 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Data', args '--port 8558 --data-dir C:\Users\Ignat\AppData\Local\UnrealEngine\Common\Zen\Data --http asio --gc-cache-duration-seconds 1209600 --gc-interval-seconds 21600 --gc-low-diskspace-threshold 2147483648 --cache-bucket-limit-overwrites --quiet --restrict-content-types --allow-external-oidctoken-exe=false --plugins-config "C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/zen_plugins_v1.json" --security-config-path "C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/security-config.json" --owner-pid 77496  --child-id Zen_77496_Startup'
 LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
 LogDerivedDataCache: Display: ZenLocal: Using ZenServer HTTP service at [::1] with namespace ue.ddc. Status: OK!.
-LogDerivedDataCache: Display: C:/Users/Ignat/AppData/Local/UnrealEngine/Common/DerivedDataCache: Performance: Latency=0.07ms. RandomReadSpeed=345.56MBs, RandomWriteSpeed=346.99MBs. Assigned SpeedClass 'Local'
+LogDerivedDataCache: Display: C:/Users/Ignat/AppData/Local/UnrealEngine/Common/DerivedDataCache: Performance: Latency=0.05ms. RandomReadSpeed=310.93MBs, RandomWriteSpeed=748.12MBs. Assigned SpeedClass 'Local'
 LogUbaHorde: Display: UBA/Horde Configuration [Uba.Provider.Horde]: Not Enabled
 LogShaderCompilers: Display: No distributed shader compiler controller found
 LogShaderCompilers: Display: Using 17 local workers for shader compilation
@@ -162,14 +162,14 @@ LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
 LogVirtualization: Display: VirtualizationSystem name found in ini file: None
 LogVirtualization: Display: FNullVirtualizationSystem mounted, virtualization will be disabled
 LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize started...
-LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize took 8.911 ms
+LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize took 1.870 ms
 LogMetaSound: Display: MetaSound Page Target Initialized to 'Default'
 LogAudio: Display: Registering Engine Module Parameter Interfaces...
 LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
 LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
 LogCUDA: Display: CUDA module ready pending PostEngineInit.
 LogToolsetRegistry: Display: Registering Toolset ToolsetRegistry.AgentSkillToolset
-LogGameFeatures: Display: Total built in plugin load time 0.0017s
+LogGameFeatures: Display: Total built in plugin load time 0.0011s
 LogCsvProfiler: Display: Metadata set : largeworldcoordinates="1"
 LogCUDA: Display: RHI device not NVIDIA unloading CUDA support
 LogCsvProfiler: Display: Metadata set : raytracing="0"
@@ -177,22 +177,22 @@ LogToolsetRegistry: Display: Registering Toolset AutomationTestToolset.Automatio
 LogToolsetRegistry: Display: Registering Toolset ConfigSettingsToolset.ConfigSettingsToolset
 LogToolsetRegistry: Display: Registering Toolset DataflowAgent.DataflowAgentToolset
 LogToolsetRegistry: Display: Registering Toolset DataRegistryToolset.DataRegistryTools
-LogToolsetRegistry: Display: Registering Toolset GameFeaturesToolset.GameFeaturesToolset
 LogToolsetRegistry: Display: Registering Toolset EditorToolset.EditorAppToolset
 LogToolsetRegistry: Display: Registering Toolset EditorToolset.LogsToolset
+LogToolsetRegistry: Display: Registering Toolset GameFeaturesToolset.GameFeaturesToolset
 LogToolsetRegistry: Display: Registering Toolset GameplayTagsToolset.GameplayTagsToolset
 LogToolsetRegistry: Display: Registering Toolset GASToolsets.GameplayCueToolset
 LogToolsetRegistry: Display: Registering Toolset GASToolsets.AttributeSetToolset
 LogToolsetRegistry: Display: Registering Toolset GASToolsets.AbilitySystemInspectorToolset
+LogToolsetRegistry: Display: Registering Toolset PCGToolset.PCGToolset
+LogToolsetRegistry: Display: Registering Toolset PCGToolset.PCGSpatialToolset
 LogToolsetRegistry: Display: Registering Toolset NiagaraToolsets.NiagaraToolset_Info
 LogToolsetRegistry: Display: Registering Toolset NiagaraToolsets.NiagaraToolset_Component
 LogToolsetRegistry: Display: Registering Toolset NiagaraToolsets.NiagaraToolset_Blueprint
 LogToolsetRegistry: Display: Registering Toolset NiagaraToolsets.NiagaraToolset_System
 LogToolsetRegistry: Display: Registering Toolset NiagaraToolsets.NiagaraToolset_Assets
-LogToolsetRegistry: Display: Registering Toolset PCGToolset.PCGToolset
-LogToolsetRegistry: Display: Registering Toolset PCGToolset.PCGSpatialToolset
-LogToolsetRegistry: Display: Registering Toolset PluginToolset.PluginToolset
 LogToolsetRegistry: Display: Registering Toolset PhysicsToolsets.PhysicsAssetToolset
+LogToolsetRegistry: Display: Registering Toolset PluginToolset.PluginToolset
 LogToolsetRegistry: Display: Registering Toolset SemanticSearchToolset.SemanticSearchToolset
 LogToolsetRegistry: Display: Registering Toolset SlateInspectorToolset.SlateInspectorToolset
 LogToolsetRegistry: Display: Registering Toolset WorldConditionsToolset.WorldConditionTools
@@ -218,7 +218,7 @@ LogAssetRegistry: Display: Starting OnFilesLoaded.Broadcast
 LogAssetRegistry: Display: Completed OnFilesLoaded.Broadcast: 0.012s
 LogAssetRegistry: Display: Asset registry cache written as 121.6 MiB to E:/GNight/Intermediate/CachedAssetRegistry/CachedAssetRegistry_*.ref
 LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
-LogAssetRegistry: Display:   CachedAssetRegistry_0_5FA9A04C40991F8B5B18D1BDAC25E269.bin: deleted (orphaned, unreferenced by any .ref)
+LogAssetRegistry: Display:   CachedAssetRegistry_0_5295E9F64080D7D16D19DC8140067E1E.bin: deleted (orphaned, unreferenced by any .ref)
 LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 2 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 1 orphans deleted, 0 orphans locked (kept)
 LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
 LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
@@ -318,25 +318,25 @@ LogCook: Display: Discovering localized assets for cultures: en
 LogCook: Display: Found 0 localized assets
 LogCook: Display: ---- Post Content Initialisation: End ----
 LogCook: Display: Cooked packages 0 Packages Remain 522 Total 522
-LogCook: Display: Cook Diagnostics: OpenFileHandles=297, VirtualMemory=2606MiB, VirtualMemoryAvailable=31231MiB
+LogCook: Display: Cook Diagnostics: OpenFileHandles=297, VirtualMemory=2603MiB, VirtualMemoryAvailable=29769MiB
 LogCook: Display: Garbage collection triggered (Soft). Triggered by conditions:
   CookSettings.SoftGCTimeTrigger: Periodic triggering of SoftGC: No duration data.
 LogCookCommandlet: Display: GarbageCollection... (Periodic GC)
-LogSkinnedAsset: Display: ????????????????????: ?????????????????? ?????????????? 0/1 (GN_Grandpa)...
-LogCook: Display: Cooked packages 80 Packages Remain 755 Total 835
+LogSkinnedAsset: Display: ??????????: ????????? ??????? 0/1 (GN_Grandpa)...
+LogCook: Display: Cooked packages 128 Packages Remain 707 Total 835
 LogChaosClothAsset: Display: [CA_GN_Cloak] Serialize: cooked save for [Windows] (key=7C08D89C41A628636DF375A998B6B403256002784DBEEB34FBC4872EE5E88586C701A).
 LogChaosClothAsset: Display: TrimOnCook[ON] /Game/GN_Character/CA_GN_Cloak:[0] [1600712 -> 58968, saved 1541744 bytes]
 LogChaosClothAsset: Display: [CA_GN_Cloak] Serialize: cooked save for [Windows] (key=7C08D89C41A628636DF375A998B6B403256002784DBEEB34FBC4872EE5E88586C701A).
 LogChaosClothAsset: Display: [CA_GN_Cloak] Cleared cached cooked platform data.
-LogCook: Display: Cooked packages 378 Packages Remain 457 Total 835
-LogCook: Display: Cooked packages 624 Packages Remain 211 Total 835
+LogCook: Display: Cooked packages 395 Packages Remain 440 Total 835
 LogTextureFormatOodle: Display: Oodle Texture loading DLL: oo2tex_win64_2.9.7.dll
+LogCook: Display: Cooked packages 672 Packages Remain 163 Total 835
 LogTextureFormatOodle: Display: Oodle Texture loading DLL: oo2tex_win64_2.9.11.dll
 LogTextureFormatOodle: Display: Oodle Texture loading DLL: oo2tex_win64_2.9.12.dll
 LogTextureFormatOodle: Display: Oodle Texture loading DLL: oo2tex_win64_2.9.15.dll
 LogTextureFormatOodle: Display: Oodle Texture loading DLL: oo2tex_win64_2.9.13.dll
 LogCook: Display: Cooked packages 835 Packages Remain 0 Total 835
-LogCook: Display: Cook Diagnostics: OpenFileHandles=5591, VirtualMemory=3691MiB, VirtualMemoryAvailable=30150MiB
+LogCook: Display: Cook Diagnostics: OpenFileHandles=5591, VirtualMemory=3642MiB, VirtualMemoryAvailable=28783MiB
 LogCook: Display: ---- Finalisation: Start ----
 LogCook: Display: CookArtifact 'E:/GNight/Saved/Cooked/Windows/NightWithGrandpa/Metadata/ValidationCookArtifact.json' saved.
 LogShaderLibrary: Display:
@@ -404,60 +404,58 @@ LogShaderLibrary: Display: =================
 LogAssetRegistryGenerator: Display: Saving asset registry v24.
 LogAssetRegistryGenerator: Display: Generated development asset registry E:/GNight/Saved/Cooked/Windows/NightWithGrandpa/Metadata/DevelopmentAssetRegistry.bin num assets 845, size is 697.38kb, XxHash64[LE] = 0x642383E59CBF2123, waited on hash 0.00 seconds
 LogAssetRegistryGenerator: Display: Generated asset registry num assets 838, size is 261.35kb
-LogCook: Display: Dependent plugin "SteamShared" referenced by "EOS Shared" wasn't found in enabled plugins list when creating cook metadata file... skipping
 LogCook: Display: Dependent plugin "UAF" referenced by "IK Rig" wasn't found in enabled plugins list when creating cook metadata file... skipping
 LogCook: Display: Dependent plugin "UAFAnimGraph" referenced by "IK Rig" wasn't found in enabled plugins list when creating cook metadata file... skipping
+LogCook: Display: Dependent plugin "SteamShared" referenced by "EOS Shared" wasn't found in enabled plugins list when creating cook metadata file... skipping
 LogCook: Display: Finalize package store(s)...
 LogZenStoreWriter: Display: Flushing...
 LogZenStoreWriter: Display: Saving Zen filesystem manifest 'E:/GNight/Saved/Cooked/Windows/NightWithGrandpa/Metadata/zenfs.manifest'
 LogZenStoreWriter: Display: Output:	53642 Public runtime script objects
-LogCook: Display: Cook by the book total time in tick 7.108589s total time 29.710890
-LogCook: Display: Peak Used virtual 3833 MiB Peak Used physical 3910 MiB
+LogCook: Display: Cook by the book total time in tick 8.762366s total time 35.635334
+LogCook: Display: Peak Used virtual 3779 MiB Peak Used physical 3859 MiB
 LogCook: Display: Packages Cooked: 828, Packages Incrementally Skipped: 0, Packages Skipped by Platform: 7, Total Packages: 835
 LogCookStats: Display: Hierarchy Timer Information:
 LogCookStats: Display:   Root: 0.000s (0)
 LogCookStats: Display:     CleanSandbox: 4.699s (1)
 LogCookStats: Display:     CollectFilesToCook: 0.003s (1)
 LogCookStats: Display:       CookModificationDelegate: 0.000s (1)
-LogCookStats: Display:     GenerateLongPackageName: 0.000s (1)
-LogCookStats: Display:     TickMainCookLoop: 7.109s (2)
-LogCookStats: Display:       PumpPollables: 0.004s (2)
-LogCookStats: Display:       PumpRequests: 0.016s (27)
-LogCookStats: Display:       LoadPackageForCooking: 1.819s (4146)
+LogCookStats: Display:     GenerateLongPackageName: 0.001s (1)
+LogCookStats: Display:     TickMainCookLoop: 8.762s (2)
+LogCookStats: Display:       PumpPollables: 0.002s (2)
+LogCookStats: Display:       PumpRequests: 0.017s (27)
+LogCookStats: Display:       LoadPackageForCooking: 1.594s (4145)
 LogCookStats: Display:       ValidateSourcePackage: 0.000s (835)
-LogCookStats: Display:       SavingPackages: 5.143s (100)
-LogCookStats: Display:         PollPendingCookedPlatformDatas: 0.184s (3679)
-LogCookStats: Display:         PrepareSave: 0.884s (2939)
-LogCookStats: Display:         PrecachePlatformDataForNextPackage: 0.834s (834)
-LogCookStats: Display:           PrepareSave: 0.834s (1054)
-LogCookStats: Display:         SaveCookedPackage: 3.216s (835)
-LogCookStats: Display:           GEditorSavePackage: 3.043s (835)
+LogCookStats: Display:       SavingPackages: 7.044s (92)
+LogCookStats: Display:         PollPendingCookedPlatformDatas: 0.177s (3267)
+LogCookStats: Display:         PrepareSave: 0.854s (2526)
+LogCookStats: Display:         PrecachePlatformDataForNextPackage: 0.975s (834)
+LogCookStats: Display:           PrepareSave: 0.974s (1049)
+LogCookStats: Display:         SaveCookedPackage: 5.014s (835)
+LogCookStats: Display:           GEditorSavePackage: 4.846s (835)
 LogCookStats: Display:             VerifyCanCookPackage: 0.002s (828)
-LogCookStats: Display:           TargetDomainDependencies: 0.103s (835)
+LogCookStats: Display:           TargetDomainDependencies: 0.104s (835)
 LogCookStats: Display:         ClearAllCachedCookedPlatformData: 0.018s (835)
 LogCookStats: Display:       PostLoadPackageFixup: 0.000s (5)
-LogCookStats: Display:       WaitForAsync: 0.025s (3291)
-LogCookStats: Display:     CookByTheBookFinished: 1.257s (1)
-LogCookStats: Display:       SavingCurrentIniSettings: 0.028s (1)
+LogCookStats: Display:       WaitForAsync: 0.008s (766)
+LogCookStats: Display:     CookByTheBookFinished: 5.237s (1)
+LogCookStats: Display:       SavingCurrentIniSettings: 0.026s (1)
 LogCookStats: Display:         ProcessingAccessedStrings: 0.002s (1)
 LogCookStats: Display:       ChunkGeneration: 0.008s (1)
-LogCookStats: Display:       FinishPopulateShaderLibrary: 0.001s (1)
+LogCookStats: Display:       FinishPopulateShaderLibrary: 0.000s (1)
 LogCookStats: Display:       CalculateReferencedSet: 0.000s (1)
-LogCookStats: Display:       CookArtifacts.UpdateOplogPackages: 0.007s (1)
+LogCookStats: Display:       CookArtifacts.UpdateOplogPackages: 0.018s (1)
 LogCookStats: Display:       PruneShaderLibrary: 0.001s (1)
 LogCookStats: Display:       GeneratorPreSave: 0.000s (1)
-LogCookStats: Display:       BuildChunkManifest: 0.011s (1)
+LogCookStats: Display:       BuildChunkManifest: 0.010s (1)
 LogCookStats: Display:         FixupPackageDependenciesForChunks: 0.004s (1)
-LogCookStats: Display:       SaveManifests: 0.985s (1)
-LogCookStats: Display:       SaveAssetRegistry: 0.039s (1)
+LogCookStats: Display:       SaveManifests: 5.010s (1)
+LogCookStats: Display:       SaveAssetRegistry: 0.036s (1)
 LogCookStats: Display:       WriteCookerOpenOrder: 0.003s (1)
 LogCookStats: Display:       WriteCookMetadata: 0.001s (1)
 LogCookStats: Display:       WriteReferencedSet: 0.001s (1)
-LogCookStats: Display:       FinalizePackageStore: 0.153s (1)
+LogCookStats: Display:       FinalizePackageStore: 0.101s (1)
 LogCookStats: Display: Misc Cook Stats
 LogCookStats: Display: ===============
-LogCookStats: Display: Validation
-LogCookStats: Display:     Stats=[]
 LogCookStats: Display: Niagara
 LogCookStats: Display:     NiagaraScriptTranslationCount=0
 LogCookStats: Display:     NiagaraCpuScriptCompileCount=0
@@ -467,6 +465,8 @@ LogCookStats: Display:     NiagaraGpuScriptCompileCount=0
 LogCookStats: Display:     NiagaraGpuScriptDdcCacheHitCount=0
 LogCookStats: Display:     NiagaraGpuScriptDdcCacheMissCount=0
 LogCookStats: Display:     NiagaraSystemWaitForCompilationCompleteTime=0.000000
+LogCookStats: Display: Validation
+LogCookStats: Display:     Stats=[]
 LogCookStats: Display: ComputeKernelShader.Misc
 LogCookStats: Display:     ShadersCompiled=0
 LogCookStats: Display: OpenColorIOShader.Misc
@@ -474,15 +474,15 @@ LogCookStats: Display:     ShadersCompiled=0
 LogCookStats: Display: NiagaraShader.Misc
 LogCookStats: Display:     ShadersCompiled=0
 LogCookStats: Display: ShaderCompiler
-LogCookStats: Display:     BlockingTimeSec=0.000136
+LogCookStats: Display:     BlockingTimeSec=0.000142
 LogCookStats: Display:     AsyncCompileTimeSec=0.000000
 LogCookStats: Display:     GlobalBeginCompileShaderTimeSec=0.000000
 LogCookStats: Display:     GlobalBeginCompileShaderCalls=0
-LogCookStats: Display:     ProcessAsyncResultsTimeSec=0.000175
+LogCookStats: Display:     ProcessAsyncResultsTimeSec=0.000178
 LogCookStats: Display: GlobalShader.Misc
 LogCookStats: Display:     ShadersCompiled=0
 LogCookStats: Display: Material
-LogCookStats: Display:     FinishCacheShadersSec=0.396694
+LogCookStats: Display:     FinishCacheShadersSec=0.408421
 LogCookStats: Display: Cook.Profile.Params
 LogCookStats: Display:     CookProject=NightWithGrandpa
 LogCookStats: Display:     CookCultures=
@@ -495,20 +495,20 @@ LogCookStats: Display:     IsIterativeCook=false
 LogCookStats: Display:     IsFastCook=false
 LogCookStats: Display:     IsUnversioned=true
 LogCookStats: Display: CookOnTheFlyServer.Package.Load
-LogCookStats: Display:     NumRequestedLoads=3463
+LogCookStats: Display:     NumRequestedLoads=3465
 LogCookStats: Display:     NumPackagesLoaded=3628
-LogCookStats: Display:     NumInlineLoads=165
+LogCookStats: Display:     NumInlineLoads=163
 LogCookStats: Display: CookOnTheFlyServer.Package.Save
 LogCookStats: Display:     NumPackagesIncrementallySkipped=0
 LogCookStats: Display: CookOnTheFlyServer.QueueSize
 LogCookStats: Display:     PeakRequest=834
 LogCookStats: Display:     PeakLoad=64
-LogCookStats: Display:     PeakSave=101
+LogCookStats: Display:     PeakSave=94
 LogCookStats: Display: Package.Load
-LogCookStats: Display:     LoadPackageTimeSec=2.158849
+LogCookStats: Display:     LoadPackageTimeSec=1.738363
 LogCookStats: Display: Package.Save
 LogCookStats: Display:     NumPackagesSaved=835
-LogCookStats: Display:     SavePackageTimeSec=2.763457
+LogCookStats: Display:     SavePackageTimeSec=4.666726
 LogCookStats: Display:     TagPackageExportsPresaveTimeSec=0.000000
 LogCookStats: Display:     TagPackageExportsTimeSec=0.000000
 LogCookStats: Display:     FullyLoadLoadersTimeSec=0.000000
@@ -518,7 +518,7 @@ LogCookStats: Display:     TagPackageExportsGetObjectsWithMarks=0.000000
 LogCookStats: Display:     SerializeImportsTimeSec=0.000000
 LogCookStats: Display:     SortExportsSeekfreeInnerTimeSec=0.000000
 LogCookStats: Display:     SerializeExportsTimeSec=0.000000
-LogCookStats: Display:     SerializeBulkDataTimeSec=0.006154
+LogCookStats: Display:     SerializeBulkDataTimeSec=0.005461
 LogCookStats: Display:     AsyncWriteTimeSec=0.000000
 LogCookStats: Display:     MBWritten=0.000000
 LogCookStats: Display: Package.DifferentPackagesSizeMBPerAsset
@@ -538,25 +538,25 @@ LogCookStats: Display:     BitfieldWasteKB=0
 LogCookStats: Display:
 LogCookStats: Display: Cook Profile
 LogCookStats: Display: ============
-LogCookStats: Display:  0.CookWallTimeSec=42.722983
-LogCookStats: Display:  0. 0.StartupWallTimeSec=12.870917
-LogCookStats: Display:  0. 1.CookProcessingTime=29.852067
-LogCookStats: Display:  0. 1. 1.StartCookByTheBookTimeSec=21.378164
-LogCookStats: Display:  0. 1. 1. 0.BlockOnAssetRegistryTimeSec=1.439202
-LogCookStats: Display:  0. 1. 1. 1.GameCookModificationDelegateTimeSec=0.000256
-LogCookStats: Display:  0. 1. 2.TickCookOnTheSideTimeSec=0.303535
-LogCookStats: Display:  0. 1. 2. 0.TickCookOnTheSideLoadPackagesTimeSec=1.819520
-LogCookStats: Display:  0. 1. 2. 1.TickCookOnTheSideSaveCookedPackageTimeSec=3.215708
+LogCookStats: Display:  0.CookWallTimeSec=43.759306
+LogCookStats: Display:  0. 0.StartupWallTimeSec=7.989034
+LogCookStats: Display:  0. 1.CookProcessingTime=35.770272
+LogCookStats: Display:  0. 1. 1.StartCookByTheBookTimeSec=21.737431
+LogCookStats: Display:  0. 1. 1. 0.BlockOnAssetRegistryTimeSec=1.408587
+LogCookStats: Display:  0. 1. 1. 1.GameCookModificationDelegateTimeSec=0.000262
+LogCookStats: Display:  0. 1. 2.TickCookOnTheSideTimeSec=0.306967
+LogCookStats: Display:  0. 1. 2. 0.TickCookOnTheSideLoadPackagesTimeSec=1.594827
+LogCookStats: Display:  0. 1. 2. 1.TickCookOnTheSideSaveCookedPackageTimeSec=5.013918
 LogCookStats: Display:  0. 1. 2. 1. 0.TickCookOnTheSideResolveRedirectorsTimeSec=0.000000
-LogCookStats: Display:  0. 1. 2. 2.TickCookOnTheSidePrepareSaveTimeSec=1.718628
-LogCookStats: Display:  0. 1. 3.TickLoopGCTimeSec=0.093051
+LogCookStats: Display:  0. 1. 2. 2.TickCookOnTheSidePrepareSaveTimeSec=1.828050
+LogCookStats: Display:  0. 1. 3.TickLoopGCTimeSec=0.019455
 LogCookStats: Display:  0. 1. 4.TickLoopRecompileShaderRequestsTimeSec=0.000000
 LogCookStats: Display:  0. 1. 5.TickLoopShaderProcessAsyncResultsTimeSec=0.000005
 LogCookStats: Display:  0. 1. 6.TickLoopProcessDeferredCommandsTimeSec=0.000002
-LogCookStats: Display:  0. 1. 7.TickLoopTickCommandletStatsTimeSec=0.000000
-LogCookStats: Display:  0. 1. 8.TickLoopFlushRenderingCommandsTimeSec=0.003544
+LogCookStats: Display:  0. 1. 7.TickLoopTickCommandletStatsTimeSec=0.000001
+LogCookStats: Display:  0. 1. 8.TickLoopFlushRenderingCommandsTimeSec=0.002146
 LogCookStats: Display:  0. 1. 9.ShaderFlushTimeSec=0.000000
-LogCookStats: Display:  0. 1. 10.ValidationTimeSec=0.000101
+LogCookStats: Display:  0. 1. 10.ValidationTimeSec=0.000106
 LogCookStats: Display:
 LogCookStats: Display: DDC Summary Stats
 LogCookStats: Display: =================
@@ -594,9 +594,9 @@ LogCookStats: Display: ZenRemoteLatency=  0.000000
 LogCookStats: Display: CloudGetHits    =         0
 LogCookStats: Display: CloudGetTotal   =         0
 LogCookStats: Display: CloudGetHitPct  =  0.000000
-LogCookStats: Display: LocalLatency    = 43.234425
-LogCookStats: Display: LocalReadSpeed  =187.987054
-LogCookStats: Display: LocalWriteSpeed =511.270369
+LogCookStats: Display: LocalLatency    = 43.817515
+LogCookStats: Display: LocalReadSpeed  =185.760149
+LogCookStats: Display: LocalWriteSpeed =544.887737
 LogCookStats: Display: SharedLatency   =  0.000000
 LogCookStats: Display: SharedReadSpeed =  0.000000
 LogCookStats: Display: SharedWriteSpeed=  0.000000
@@ -608,18 +608,18 @@ LogCookStats: Display: DDC Resource Stats
 LogCookStats: Display: =======================================================================================================
 LogCookStats: Display: Asset Type                          Total Time (Sec)  GameThread Time (Sec)  Assets Built  MB Processed
 LogCookStats: Display: ----------------------------------  ----------------  ---------------------  ------------  ------------
-LogCookStats: Display: GlobalShader                                    8.19                   0.07             0        420.80
-LogCookStats: Display: MaterialShader                                  1.75                   0.38             0        107.03
-LogCookStats: Display: STREAMEDAUDIO                                   1.49                   0.00             0         93.17
-LogCookStats: Display: BulkDataList                                    1.14                   0.00             0          0.58
-LogCookStats: Display: Texture                                         0.69                   0.00             0         52.60
-LogCookStats: Display: StaticMesh                                      0.32                   0.00             0         80.18
-LogCookStats: Display: DistanceField                                   0.24                   0.00             0          4.91
-LogCookStats: Display: NavCollision                                    0.21                   0.00             0          0.17
-LogCookStats: Display: Audio                                           0.21                   0.02             0         93.11
-LogCookStats: Display: CardRepresentation                              0.12                   0.00             0          0.06
-LogCookStats: Display: BodySetup                                       0.11                   0.00             0         21.24
-LogCookStats: Display: SkeletalMesh                                    0.09                   0.00             0         54.33
+LogCookStats: Display: GlobalShader                                    7.30                   0.07             0        420.80
+LogCookStats: Display: MaterialShader                                  1.52                   0.39             0        107.03
+LogCookStats: Display: STREAMEDAUDIO                                   1.44                   0.00             0         93.17
+LogCookStats: Display: BulkDataList                                    0.78                   0.00             0          0.58
+LogCookStats: Display: Texture                                         0.35                   0.00             0         52.60
+LogCookStats: Display: Audio                                           0.26                   0.02             0         93.11
+LogCookStats: Display: StaticMesh                                      0.23                   0.00             0         80.18
+LogCookStats: Display: DistanceField                                   0.17                   0.00             0          4.91
+LogCookStats: Display: NavCollision                                    0.16                   0.00             0          0.17
+LogCookStats: Display: BodySetup                                       0.12                   0.00             0         21.24
+LogCookStats: Display: CardRepresentation                              0.09                   0.00             0          0.06
+LogCookStats: Display: SkeletalMesh                                    0.07                   0.00             0         54.33
 LogCookStats: Display: CKERSM                                          0.01                   0.00             0          0.31
 LogCookStats: Display: AnimationSequence                               0.00                   0.00             0          0.01
 LogCookStats: Display: CHAOSCLOTH                                      0.00                   0.00             1          0.00
@@ -627,26 +627,26 @@ LogCookStats: Display:
 LogCookStats: Display: Accumulated DDC Resource Stats Per Asset Type
 LogCookStats: Display: =======================================================================================================
 LogCookStats: Display: AnimationSequence                               0.00                   0.00             0          0.01
-LogCookStats: Display: Audio                                           0.21                   0.02             0         93.11
-LogCookStats: Display: CardRepresentation                              0.12                   0.00             0          0.06
-LogCookStats: Display: DistanceField                                   0.24                   0.00             0          4.91
-LogCookStats: Display: MaterialShader                                  1.75                   0.38             0        107.03
+LogCookStats: Display: Audio                                           0.26                   0.02             0         93.11
+LogCookStats: Display: CardRepresentation                              0.09                   0.00             0          0.06
+LogCookStats: Display: DistanceField                                   0.17                   0.00             0          4.91
+LogCookStats: Display: MaterialShader                                  1.52                   0.39             0        107.03
 LogCookStats: Display: MaterialTranslation                             0.00                   0.00             0          0.00
 LogCookStats: Display: NiagaraScript                                   0.00                   0.00             0          0.00
-LogCookStats: Display: SkeletalMesh                                    0.09                   0.00             0         54.33
-LogCookStats: Display: StaticMesh                                      0.32                   0.00             0         80.18
-LogCookStats: Display: Texture                                         0.69                   0.00             0         52.60
-LogCookStats: Display: Other                                          11.15                   0.07             1        536.26
-LogPackageBuildDependencyTracker: Display: Package Accesses (423 referencing packages with a total of 3032 unique accesses)
+LogCookStats: Display: SkeletalMesh                                    0.07                   0.00             0         54.33
+LogCookStats: Display: StaticMesh                                      0.23                   0.00             0         80.18
+LogCookStats: Display: Texture                                         0.35                   0.00             0         52.60
+LogCookStats: Display: Other                                           9.81                   0.07             1        536.26
+LogPackageBuildDependencyTracker: Display: Package Accesses (423 referencing packages with a total of 3075 unique accesses)
 LogConfigBuildDependencyTracker: Display: Config Accesses (578 referencing packages with a total of 1937 unique accesses). 2051 unique accesses that were not associated with a package.
 LogCook: Display: ---- Finalisation: End ----
 LogCook: Display: Done!
-LogSavePackage: Display: Took 0.000980s to verify the EDL loading graph.
+LogSavePackage: Display: Took 0.000988s to verify the EDL loading graph.
 LogInit: Display:
 LogInit: Display: Success - 0 error(s), 0 warning(s)
 LogInit: Display:
 
-Execution of commandlet took:  29.86 seconds, PeakPhysMemoryMB=3910 MB, PeakVirtMemoryMB=3833 MB
+Execution of commandlet took:  35.77 seconds, PeakPhysMemoryMB=3859 MB, PeakVirtMemoryMB=3779 MB
 LogToolsetRegistry: Display: Unregistering Toolset ToolsetRegistry.AgentSkillToolset
 LogToolsetRegistry: Display: Unregistering Toolset AutomationTestToolset.AutomationTestToolset
 LogToolsetRegistry: Display: Unregistering Toolset SlateInspectorToolset.SlateInspectorToolset
@@ -656,8 +656,8 @@ LogStreaming: Display: ============ Loader Stats ============
 LogStreaming: Display: Unique Partial Flushes: 0
 LogStreaming: Display: ============ Loader Stats End ============
 LogShaderCompilers: Display: Exiting ShaderCompilingThread
-Took 46,30s to run UnrealEditor-Cmd.exe, ExitCode=0
-Cook command time: 46.38 s
+Took 47,97s to run UnrealEditor-Cmd.exe, ExitCode=0
+Cook command time: 48.03 s
 ********** COOK COMMAND COMPLETED **********
 ********** STAGE COMMAND STARTED **********
 Creating Staging Manifest...
@@ -675,59 +675,59 @@ Add resource 201, length 98 (True)
 Add resource 202, length 34 (True)
 Add resource 205, length 2 (True)
 End update resource (True/0)
-Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\Keywords.ini
-Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\PortableObjectExport.ini
-Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseEditorSettings.ini
-Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseLightmass.ini
+Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\Category.ini
+Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\RepairData.ini
+Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\ToolTips.ini
+Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BasePakFileRules.ini
 Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Windows\WindowsEditorPerProjectUserSettings.ini
+Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseLightmass.ini
+Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\Editor.ini
+Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\Engine.ini
+Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseSourceControlSettings.ini
+Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseEditorSettings.ini
+Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseUnrealInsightsSettings.ini
 Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\PortableObjectImport.ini
-Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Windows\WindowsEditorSettings.ini
+Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\PropertyNames.ini
+Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\WordCount.ini
 Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseEditor.ini
 Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseEditorKeyBindings.ini
 Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseEditorPerProjectUserSettings.ini
-Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\Editor.ini
-Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\Engine.ini
-Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BasePakFileRules.ini
-Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\Category.ini
-Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\PropertyNames.ini
-Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\WordCount.ini
-Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\RepairData.ini
-Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseSourceControlSettings.ini
-Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\ToolTips.ini
-Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseUnrealInsightsSettings.ini
+Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\Keywords.ini
+Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Windows\WindowsEditorSettings.ini
+Excluding config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Localization\PortableObjectExport.ini
 Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\VulkanPC\DataDrivenPlatformInfo.ini
-Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseScalability.ini
-Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseRuntimeOptions.ini
 Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseGame.ini
 Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseEngine.ini
-Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseMaterialExpressions.ini
-Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseInstallBundle.ini
+Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Windows\WindowsInput.ini
+Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Windows\WindowsGame.ini
+Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\ConsoleVariables.ini
+Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\ConfigRedirects.ini
+Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Layouts\DefaultLayout.ini
+Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\PluginBase.ini
 Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseInput.ini
 Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseHardware.ini
 Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseGameUserSettings.ini
-Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Windows\WindowsInput.ini
-Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Windows\WindowsGame.ini
-Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Layouts\UE4ClassicLayout.ini
-Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Windows\DataDrivenPlatformInfo.ini
-Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Windows\BaseWindowsInput.ini
 Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Windows\BaseWindowsGame.ini
 Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Windows\BaseWindowsEngine.ini
-Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Layouts\DefaultLayout.ini
-Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\PluginBase.ini
+Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseScalability.ini
+Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseRuntimeOptions.ini
+Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseInstallBundle.ini
+Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Layouts\UE4ClassicLayout.ini
+Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseMaterialExpressions.ini
 Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseDeviceProfiles.ini
 Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\BaseCompat.ini
 Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Base.ini
-Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\ConsoleVariables.ini
-Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\ConfigRedirects.ini
+Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Windows\DataDrivenPlatformInfo.ini
+Including config file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Config\Windows\BaseWindowsInput.ini
 Excluding config file E:\GNight\Config\DefaultEditor.ini
-Including config file E:\GNight\Config\DefaultEngine.ini
-Including config file E:\GNight\Config\DefaultGame.ini
 Including config file E:\GNight\Config\DefaultScalability.ini
 Including config file E:\GNight\Config\DefaultInput.ini
+Including config file E:\GNight\Config\DefaultGame.ini
+Including config file E:\GNight\Config\DefaultEngine.ini
 Including config file E:\GNight\Config\DefaultDeviceProfiles.ini
 Reading oplog from Zen...
-Running UnrealPak with arguments: "E:\GNight\NightWithGrandpa.uproject" IoStore -StartZenServerForStage -SponsorProcessID=52560 -ProjectStore="E:\GNight\Saved\Cooked\Windows\ue.projectstore" -unattended
-Running: C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealPak.exe "E:\GNight\NightWithGrandpa.uproject" IoStore -StartZenServerForStage -SponsorProcessID=52560 -ProjectStore="E:\GNight\Saved\Cooked\Windows\ue.projectstore" -unattended
+Running UnrealPak with arguments: "E:\GNight\NightWithGrandpa.uproject" IoStore -StartZenServerForStage -SponsorProcessID=74528 -ProjectStore="E:\GNight\Saved\Cooked\Windows\ue.projectstore" -unattended
+Running: C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealPak.exe "E:\GNight\NightWithGrandpa.uproject" IoStore -StartZenServerForStage -SponsorProcessID=74528 -ProjectStore="E:\GNight\Saved\Cooked\Windows\ue.projectstore" -unattended
 LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
 LogPakFile: Display: ProjectDir: E:/GNight/
 LogIoStore: Display: ==================== IoStore Utils ====================
@@ -737,11 +737,11 @@ LogZenServiceInstance: Display: Writing plugin version info to 'C:/Users/Ignat/A
 LogZenServiceInstance: Display: Read zen version cache file from 'C:/Users/Ignat/AppData/Local/UnrealEngine/5.8/Saved/Zen/zen.version', version: '5.8.13-202605190912-windows-x64-release-094f62c2'
 LogZenServiceInstance: Display: Read zen version cache file from 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/zen.version', version: '5.8.13-202605190912-windows-x64-release-094f62c2'
 LogZenServiceInstance: Display: Installed service at 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/zenserver.exe' is up to date
-LogZenServiceInstance: Display: Launching executable 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/zenserver.exe', working dir 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install', data dir 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Data', args '--port 8558 --data-dir C:\Users\Ignat\AppData\Local\UnrealEngine\Common\Zen\Data --http asio --gc-cache-duration-seconds 1209600 --gc-interval-seconds 21600 --gc-low-diskspace-threshold 2147483648 --cache-bucket-limit-overwrites --quiet --restrict-content-types --allow-external-oidctoken-exe=false --plugins-config "C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/zen_plugins_v1.json" --security-config-path "C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/security-config.json" --owner-pid 55228  --child-id Zen_55228_Startup'
+LogZenServiceInstance: Display: Launching executable 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/zenserver.exe', working dir 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install', data dir 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Data', args '--port 8558 --data-dir C:\Users\Ignat\AppData\Local\UnrealEngine\Common\Zen\Data --http asio --gc-cache-duration-seconds 1209600 --gc-interval-seconds 21600 --gc-low-diskspace-threshold 2147483648 --cache-bucket-limit-overwrites --quiet --restrict-content-types --allow-external-oidctoken-exe=false --plugins-config "C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/zen_plugins_v1.json" --security-config-path "C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/security-config.json" --owner-pid 54604  --child-id Zen_54604_Startup'
 LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
 LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
-LogPakFile: Display: UnrealPak executed in 7.305153 seconds
-Took 7,64s to run UnrealPak.exe, ExitCode=0
+LogPakFile: Display: UnrealPak executed in 3.900357 seconds
+Took 4,14s to run UnrealPak.exe, ExitCode=0
 Reading oplog from http://[::1]:8558/prj/NightWithGrandpa.d3b8218c/oplog/Windows/entries?trim_by_referencedset=true
 Parsed 830 package entries from oplog.
 Cleaning Stage Directory: E:\GNight\Saved\StagedBuilds\Windows
@@ -769,9 +769,9 @@ LogZenServiceInstance: Display: Read zen version cache file from 'C:/Users/Ignat
 LogZenServiceInstance: Display: Installed service at 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/zenserver.exe' is up to date
 LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
 LogZenStore: Display: Opening oplog NightWithGrandpa.d3b8218c / Windows
-LogIoStore: Display: Fetched 831 oplog items from Zen in 1.25 seconds
+LogIoStore: Display: Fetched 831 oplog items from Zen in 1.34 seconds
 LogIoStore: Display: Parsed 831 oplog items 0.01 seconds, 4075 chunks
-LogIoStore: Display: Loaded 1173 chunk hashes from Zen in 0.10 seconds, 1173 hashes updated in 0.00 seconds
+LogIoStore: Display: Loaded 1173 chunk hashes from Zen in 0.08 seconds, 1173 hashes updated in 0.00 seconds
 LogPakFile: Display: Oodle enabled on 'NoPluginCompression' files
 LogPakFile: Display: Loading response file C:\Users\Ignat\UE5.8\UE_5.8\Engine\Programs\AutomationTool\Saved\ResponseFiles\PakList_pakchunk0-Windows.txt
 LogPakFile: Display: Added 1834 entries to add to pak file.
@@ -789,8 +789,8 @@ LogPakFile: Display: Compression summary: 29.92% of original size. Compressed Si
 LogPakFile: Display: Encryption - DISABLED
 LogPakFile: Display:
 LogPakFile: Display: Writer and Compression Threads exited.
-LogPakFile: Display: UnrealPak executed in 1.532010 seconds
-Took 1,71s to run UnrealPak.exe, ExitCode=0
+LogPakFile: Display: UnrealPak executed in 1.549408 seconds
+Took 1,73s to run UnrealPak.exe, ExitCode=0
 Running UnrealPak with arguments: "E:\GNight\NightWithGrandpa.uproject" E:\GNight\NightWithGrandpa.uproject -CreateGlobalContainer="E:\GNight\Saved\StagedBuilds\Windows\NightWithGrandpa\Content\Paks\global.utoc" -ProjectStore="E:\GNight\Saved\Cooked\Windows\ue.projectstore" -CookedDirectory="E:\GNight\Saved\Cooked\Windows" -Commands="C:\Users\Ignat\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Users+Ignat+UE5.8+UE_5.8\IoStoreCommands.txt" -patchpaddingalign=2048 -compressionformats=Oodle -compresslevel=4 -compressmethod=Kraken   -cryptokeys="E:\GNight\Saved\Cooked\Windows\NightWithGrandpa\Metadata\Crypto.json" -compressionMinBytesSaved=1024 -compressionMinPercentSaved=5 -WriteBackMetadataToAssetRegistry=Disabled -platform=Windows  -unattended
 Running: C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealPak.exe "E:\GNight\NightWithGrandpa.uproject" E:\GNight\NightWithGrandpa.uproject -CreateGlobalContainer="E:\GNight\Saved\StagedBuilds\Windows\NightWithGrandpa\Content\Paks\global.utoc" -ProjectStore="E:\GNight\Saved\Cooked\Windows\ue.projectstore" -CookedDirectory="E:\GNight\Saved\Cooked\Windows" -Commands="C:\Users\Ignat\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Users+Ignat+UE5.8+UE_5.8\IoStoreCommands.txt" -patchpaddingalign=2048 -compressionformats=Oodle -compresslevel=4 -compressmethod=Kraken   -cryptokeys="E:\GNight\Saved\Cooked\Windows\NightWithGrandpa\Metadata\Crypto.json" -compressionMinBytesSaved=1024 -compressionMinPercentSaved=5 -WriteBackMetadataToAssetRegistry=Disabled -platform=Windows  -unattended
 OodleDataCompression: Display: Oodle v2.9.16 format for pak/iostore with method=Kraken, level=4=Normal
@@ -819,7 +819,7 @@ LogZenServiceInstance: Display: Read zen version cache file from 'C:/Users/Ignat
 LogZenServiceInstance: Display: Installed service at 'C:/Users/Ignat/AppData/Local/UnrealEngine/Common/Zen/Install/zenserver.exe' is up to date
 LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
 LogZenStore: Display: Opening oplog NightWithGrandpa.d3b8218c / Windows
-LogIoStore: Display: Fetched 831 oplog items from Zen in 0.62 seconds
+LogIoStore: Display: Fetched 831 oplog items from Zen in 0.52 seconds
 LogIoStore: Display: Parsed 831 oplog items 0.00 seconds, 4075 chunks
 LogIoStore: Display: Loaded 1173 chunk hashes from Zen in 0.00 seconds, 1173 hashes updated in 0.00 seconds
 LogIoStore: Display: Searching for cooked assets in folder 'E:\GNight\Saved\Cooked\Windows'
@@ -845,18 +845,18 @@ LogIoStore: Display: Save IoStoreShaderCodeArchive 'NightWithGrandpa_Chunk0-SF_V
 LogShaderLibrary: Display: Created IoStoreShaderArchive header: shaders grouped in 276 groups (47 of them didn't need new indices), average uncompressed size 189060 bytes, min 2378 bytes, max 1026752 bytes (r.ShaderCodeLibrary.MaxShaderGroupSize=1048576)
 LogIoStore: Display: NightWithGrandpa_Chunk0-PCD3D_SM6(PCD3D_SM6): Recompressed 3248 shaders as 276 groups. Library size changed from 38510 KB (1.32 : 1 ratio) to 24835 KB (2.05 : 1 ratio), 64.49% of previous.
 LogIoStore: Display: Save IoStoreShaderCodeArchive 'NightWithGrandpa_Chunk0-PCD3D_SM6-PCD3D_SM6' with ChunkId 'c916497198d2049200000008' for target file 'E:/GNight/Saved/Cooked/Windows/NightWithGrandpa/Content/ShaderArchive-NightWithGrandpa_Chunk0-PCD3D_SM6-PCD3D_SM6.ushaderbytecode'
-LogIoStore: Display: Shaders processed in 4.01 seconds
+LogIoStore: Display: Shaders processed in 3.09 seconds
 LogIoStore: Display: Initialized WriteRequestManager with MaxConcurrentSourceReads=10 (20 cores), MaxSourceBufferMemory=3072MiB
 LogIoStore: Display: Processing redirects...
 LogIoStore: Display: Creating disk layout...
 LogIoStore: Display: Ordered 828 packages using fallback bundle order
 LogIoStore: Display: Disabled WriteRequestManager memory throttling, MaxConcurrentSourceReads=10 (20 cores)
 LogIoStore: Display: Writing container(s)...
-LogIoStore: Display: Writing and compressing took 1.97 seconds, writes to disk took 1.96 seconds for 723,206,304 bytes @ 369,263,372 bytes per second.
+LogIoStore: Display: Writing and compressing took 1.90 seconds, writes to disk took 1.89 seconds for 723,206,304 bytes @ 383,527,644 bytes per second.
 LogIoStore: Display: global: Found perfect hashmap for 1 items.
 LogIoStore: Display: pakchunk0-Windows: Found perfect hashmap for 4545 items.
-LogIoStore: Display: Finalize took 0.0 seconds for 2 writers to write 495,256 bytes, 64,529,318 bytes per second
-LogIoStore: Display: Writing tocs... [Physical: 1691 MiB, Virtual: 3998 MiB]
+LogIoStore: Display: Finalize took 0.0 seconds for 2 writers to write 495,256 bytes, 76,824,373 bytes per second
+LogIoStore: Display: Writing tocs... [Physical: 1694 MiB, Virtual: 4023 MiB]
 LogIoStore: Display: 1,173 / 4,546 hashes were loaded from the hash database, by type:
 LogIoStore: Display:     ExportBundleData           828
 LogIoStore: Display:     BulkData                   345
@@ -933,21 +933,21 @@ LogIoStore: Display: Output:        0 Public runtime script objects
 LogIoStore: Display: Output:     3.37 MiB InitialLoadData
 LogIoStore: Display:
 LogIoStore: Display: Success
-LogPakFile: Display: UnrealPak executed in 6.702534 seconds
-Took 8,34s to run UnrealPak.exe, ExitCode=0
+LogPakFile: Display: UnrealPak executed in 5.613044 seconds
+Took 7,28s to run UnrealPak.exe, ExitCode=0
 DumpManifest: C:\Users\Ignat\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Users+Ignat+UE5.8+UE_5.8\FinalCopyWin64_UFSFiles.txt, NumItems: 3014
 DumpManifest: C:\Users\Ignat\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Users+Ignat+UE5.8+UE_5.8\FinalCopyWin64_NonUFSFiles.txt, NumItems: 413
 DumpManifest: C:\Users\Ignat\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Users+Ignat+UE5.8+UE_5.8\FinalCopyWin64_NonUFSFilesDebug.txt, NumItems: 9
 Copying NonUFSFiles to staging directory: E:\GNight\Saved\StagedBuilds\Windows
 Copying DebugFiles to staging directory: E:\GNight\Saved\StagedBuilds\Windows
-Stage command time: 57.23 s
+Stage command time: 49.69 s
 ********** STAGE COMMAND COMPLETED **********
 ********** ARCHIVE COMMAND STARTED **********
 Archiving to E:\GNight\_ship\Beta1Dev
-Archive command time: 19.41 s
+Archive command time: 15.77 s
 ********** ARCHIVE COMMAND COMPLETED **********
-BuildCookRun time: 126.08 s
+BuildCookRun time: 116.46 s
 BUILD SUCCESSFUL
-AutomationTool executed for 0h 2m 6s
+AutomationTool executed for 0h 1m 57s
 AutomationTool exiting with ExitCode=0 (Success)
-EXITCODE=0 at 2026-10-31T13:38:55.8250474+05:00
+EXITCODE=0 at 2026-11-01T03:38:21.9213372+05:00

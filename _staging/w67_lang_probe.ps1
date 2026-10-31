@@ -3,16 +3,29 @@
 # THE HYPOTHESIS, AND WHY IT CANNOT BE ANSWERED IN THE EDITOR
 # -------------------------------------------------------------
 # UEnum::GetDisplayNameTextByValue reads UMETA(DisplayName) only #if WITH_EDITOR
-# (Enum.cpp:880-900) and otherwise returns the raw entry name (:907). Every action label on
-# the main and pause pages takes its English half from exactly that call
-# (GNMenuWidget.cpp:643-644, and GNMenuTextForSetting returns it raw at :690-693), and every
-# green test runs in the editor. So the prediction is a specific string, not a vibe:
+# (Enum.cpp:880-900) and otherwise returns the raw entry name (:907). AT THE TIME THIS PROBE WAS
+# WRITTEN, every action label on the main and pause pages took its English half from exactly
+# that call (GNMenuWidget.cpp, the pre-2026-11-01 fall-through - the pointers once cited here,
+# :643-644 and :690-693, no longer name it), and every green test runs in the editor.
+# So the prediction is a specific string, not a vibe:
 #
 #     OpenSettings  ->  "OpenSettings"     (not "Open Settings")
 #     DisplayMode   ->  "DisplayMode"      (not "Display Mode")
 #
 # Single-word members (Play, Quit, Back, Resume) have entry name == display name and prove
 # nothing either way. The discriminator is a MEMBER WITH TWO WORDS.
+#
+# WHAT CHANGED AFTER THIS PROBE RAN (2026-11-01, commit 510e26c)
+# -------------------------------------------------------------
+# The prediction was CONFIRMED in the cooked build, and the PRODUCT was fixed rather than the
+# probe. The English half is now AUTHORED per member in GNMenuEnglishLabel
+# (GNMenuWidget.cpp:733 Action, :753 SettingKind, :782 ScalarKind, :796 Blocker; options at
+# :1034), and every string in it reproduces that enum's own UMETA(DisplayName) - a cook cannot
+# read UMETA text, so the table restores the editor's labels to the package.
+#
+# This probe still earns its keep: it is now the REGRESSION gate. It must print, from a cooked
+# build, the same English the editor shows. Section 9.4 of
+# Research\w68_english_menu_receipt_2026-11-01.md is that run.
 #
 # THE INSTRUMENT IS THE INI, NOT THE KEYBOARD
 # ------------------------------------------

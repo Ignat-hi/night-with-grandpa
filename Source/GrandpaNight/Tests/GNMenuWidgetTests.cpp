@@ -2735,12 +2735,12 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 	// CONSEQUENCE, and only the second half has changed. "so their options render
 	// in English inside a Russian menu" was true of all seven when written.
 	// TWO are now Russian - EGN_FrameGenMode's eight values and EGN_ReflexMode's
-	// three, in GNMenuOptionEnumText (GNMenuWidget.cpp:747). The other FIVE
+	// three, in GNMenuOptionEnumText (GNMenuWidget.cpp:1128). The other FIVE
 	// (EGN_GIMode, EGN_Reflections, EGN_Shadows, EGN_QualityTier, EGN_AAMode)
 	// still render their values in English, and the reason they were not taken
 	// at the same time is a copy one rather than a structural one: four of the
 	// five are dominated by product names that the SAME rule which keeps
-	// "DLSS Ray Reconstruction" Latin (:2396-2405 below) keeps Latin - Lumen,
+	// "DLSS Ray Reconstruction" Latin (:2904-2931 below) keeps Latin - Lumen,
 	// TSR, TAA, DLSS Super Resolution, FSR, Virtual Shadow Maps - so a partial
 	// translation would produce a mixed string ("DLSS Super Resolution
 	// (качественный)") that is worse for a player than either language whole.
@@ -3154,7 +3154,7 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 	// ⚠ THE ARITHMETIC THAT MAKES THESE ASSERTIONS NON-TRIVIAL: five of FG's
 	// eight Russian strings are the SAME as their English ("2X".."6X" - a
 	// multiplier is a number and a unit, the same argument the "144 FPS"
-	// FrameRateLimit row makes above at :2452-2457). So "the Russian column is
+	// FrameRateLimit row makes above at :2970-2982). So "the Russian column is
 	// translated" is NOT true of all eight, and an assertion that demanded it
 	// would be wrong. What is demanded, per value, is below.
 	FGNSettingsRow FrameGenRu;
@@ -3205,9 +3205,16 @@ bool FGNMenuEveryStringHasARussianTranslation::RunTest(const FString& Parameters
 				FString::FromInt(Index));
 		}
 	}
-	// ⚠ ENGLISH MUST BE UNCHANGED BY ALL OF THAT. GNMenuOptionEnumText returns
-	// the same EnumText call the old fall-through made when the language is
-	// English, and an assertion is worth more than that claim.
+	// ⚠ "ENGLISH MUST BE UNCHANGED BY ALL OF THAT" IS RETRACTED, and it held in the
+	// EDITOR while failing in the COOKED BUILD - which is the only build a player
+	// runs. It rested on "GNMenuOptionEnumText returns the same EnumText call the
+	// old fall-through made when the language is English". That call is
+	// GetDisplayNameTextByValue, which yields UMETA(DisplayName) only
+	// #if WITH_EDITOR (Enum.cpp:880-900) and the raw entry name otherwise (:907) -
+	// so this row read "Dynamic (scales to refresh rate)" in the editor and
+	// "Dynamic" in the cook. The assertions below pin the authored English
+	// EXACTLY, which is what turns a silent wording change into a red test
+	// instead of a surprise in a screenshot.
 	TestEqual(TEXT("and the English column is still the enum's own DisplayName"),
 		GNMenuTextForOption(FrameGenRu, 2, EGNMenuLanguage::English).ToString(),
 		FString(TEXT("Dynamic (scales to refresh rate)")));
@@ -3625,7 +3632,7 @@ bool FGNMenuRowValueColumnCannotOverdrawItsLabel::RunTest(const FString& Paramet
 	// ⛔ FAILS ON THE PRE-FIX TREE, and this is the assertion that fails: the
 	// value was added straight to the overlay with no container, so there is no
 	// widget of this name to find. The reason the name is read rather than a
-	// count compared is this file's own rule at :228 - "Reading a name CAN tell
+	// count compared is this file's own rule at :243 - "Reading a name CAN tell
 	// them apart, and can go red when a widget is deleted", and the six/seven
 	// GetBuiltWidgetCount assertions elsewhere cannot see this widget at all,
 	// because that function counts seven NAMED MEMBERS rather than walking the
@@ -3934,7 +3941,7 @@ bool FGNMenuRowValueColumnCannotOverdrawItsLabel::RunTest(const FString& Paramet
 
 	// ---- 5. A LONG VALUE DOES NOT SILENTLY RENDER EMPTY ------------------
 	//
-	// The failure this names is quoted from this file at :1334 - "a screen full
+	// The failure this names is quoted from this file at :1354 - "a screen full
 	// of empty rows is invisible - which is the same failure as a missing tree,
 	// reached a different way". A width cap is exactly the kind of change that
 	// could introduce it, so the cap's own worst case is asserted rather than

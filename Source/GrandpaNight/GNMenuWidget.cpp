@@ -695,7 +695,7 @@ FText GNMenuTextForPaused(EGNMenuLanguage Language)
 // WAS TRUE IN THE EDITOR AND FALSE IN A SHIPPED BUILD.
 //
 // Every English label in this file used to come from
-// `Enum->GetDisplayNameTextByValue(...)` (EnumText, :170), on the stated
+// `Enum->GetDisplayNameTextByValue(...)` (EnumText, :208), on the stated
 // reasoning further down that such a table "can only ever ADD Russian" and
 // "cannot make the English wrong, and cannot drift from it".
 //
@@ -904,14 +904,14 @@ FText GNMenuTextForSetting(EGNSettingKind Kind, EGNMenuLanguage Language)
 	//
 	//  * PathTracing is a RENDERING TECHNIQUE, not a trademark, and its own
 	//    sibling one row up is already translated - HardwareRayTracing is
-	//    "Трассировка лучей" at :653. Translating the parent while leaving the
+	//    "Трассировка лучей" at :875. Translating the parent while leaving the
 	//    child Latin would be the inconsistency, not the translation.
 	//  * Nanite is EPIC's, and it has no Russian word: Epic ships it Latin in
 	//    every locale, so there is nothing to translate TO. Inventing a
 	//    neologism for it would be worse than useless.
 	//
 	// ⛔ SO NANITE KEEPS ITS LATIN NAME AND GAINS A RUSSIAN GLOSS, which is the
-	// same shape AntiAliasing already uses at :657 ("Сглаживание / Апскейл"):
+	// same shape AntiAliasing already uses at :879 ("Сглаживание / Апскейл"):
 	// the proper noun a player will search for stays findable, and the row also
 	// says in Russian what the thing IS. That is a genuine translation - the
 	// Russian string differs from the English one and carries Russian words, so
@@ -983,13 +983,13 @@ FText GNMenuTextForBlocker(EGNSettingBlocker Blocker, EGNMenuLanguage Language)
  *  ⛔ WHY THIS IS A SEPARATE FUNCTION AND NOT A `case` INSIDE
  *  GNMenuTextForOption. It has to be, and the reason is where the two
  *  namespaces sit: GNMenuWidgetPrivate (which owns OptionEnumFor and EnumText)
- *  opens at :33 and GNMenuLocPrivate (which owns Translate) opens at :450, so a
+ *  opens at :34 and GNMenuLocPrivate (which owns Translate) opens at :529, so a
  *  helper inside the first namespace cannot call into the second one. A table
- *  written at :33 would have had to forward-declare Translate or reimplement it,
+ *  written at :34 would have had to forward-declare Translate or reimplement it,
  *  and a second Translate is how two half-tables become one half-translated
  *  menu. So this is a file-scope function, placed after both namespaces and
  *  immediately before its only caller - the same position GNMenuTextForSetting
- *  occupies at :613.
+ *  occupies at :854.
  *
  *  ⛔ RETRACTED, AND BY MEASUREMENT RATHER THAN BY TASTE: "THE ENGLISH HALF IS
  *  READ FROM REFLECTION, NEVER RETYPED ... it cannot make the English wrong,
@@ -1130,9 +1130,25 @@ static FText GNMenuOptionEnumText(EGNSettingKind Kind, int32 Value, EGNMenuLangu
 	const FText English = GNMenuOptionEnglishLabel(Kind, Value);
 	if (!GNMenuLocPrivate::WantsRussian(Language))
 	{
-		// Not "no table entry means English" - the whole table is unreachable in
-		// English, deliberately, so English is the SAME call the old fall-through
-		// made and the English rendering cannot have changed.
+		// Not "no table entry means English" - the whole translation table is
+		// unreachable in English, deliberately, so a missing Russian arm can
+		// never leak into the English column.
+		//
+		// ⛔ "AND THE ENGLISH RENDERING CANNOT HAVE CHANGED" IS RETRACTED. It
+		// was true in the EDITOR and false in a COOKED BUILD, which is the whole
+		// subject of this file. English used to come from EnumText, which calls
+		// GetDisplayNameTextByValue - and that reads UMETA(DisplayName) only
+		// #if WITH_EDITOR (Enum.cpp:880-900), returning the RAW ENTRY NAME
+		// otherwise (Enum.cpp:907). So this row printed "Dynamic (scales to
+		// refresh rate)" in the editor and "Dynamic" in the package, which is
+		// exactly what _staging\w68_prefix_settings_en.png shows.
+		// GNMenuOptionEnglishLabel authors that UMETA text per member so the cook
+		// matches the editor, and it invents nothing (GNGameUserSettings.h:245).
+		// The invariant that survives is narrower and is the one worth keeping:
+		// any enum GNMenuOptionEnglishLabel does not name falls to
+		// EnumText(OptionEnumFor(Kind), Value) in its default arm, and THAT is
+		// the old fall-through. Measured in pixels, both languages:
+		// Research\w68_english_menu_receipt_2026-11-01.md.
 		return English;
 	}
 
@@ -1155,10 +1171,10 @@ static FText GNMenuOptionEnumText(EGNSettingKind Kind, int32 Value, EGNMenuLangu
 			return GNMenuLocPrivate::Translate(English, TEXT("Авто"), Language);
 		case EGN_FrameGenMode::Dynamic:
 			// SHORTER THAN ITS ENGLISH SOURCE, on the reasoning WindowModeText
-			// already uses at :123-126: "полноэкранный режим" was rejected there
+			// already applied to a rejected candidate: "полноэкранный режим" was rejected
 			// because it meant two different modes, and a long word is worse still
 			// in a value column with no width cap and no ellipsis (the value text
-			// block sets AutoWrapText(false) at :1078 and no SizeBox ever wraps
+			// block sets AutoWrapText(false) at :1781 and no SizeBox ever wraps
 			// it). "масштабируется под частоту обновления" is the accurate
 			// rendering; at 18px in a right-aligned overlay slot it would share
 			// the row with the label, and "по частоте обновления" carries the
@@ -1182,7 +1198,7 @@ static FText GNMenuOptionEnumText(EGNSettingKind Kind, int32 Value, EGNMenuLangu
 	case EGNSettingKind::Reflex:
 		// EGN_ReflexMode, all three. Reflex's ROW label is English on purpose -
 		// "NVIDIA Reflex" is a product name, same rule as DLSS (GNMenuWidget.cpp
-		// :641-650) - and this table does not touch that. What it does is make the
+		// :522-523) - and this table does not touch that. What it does is make the
 		// three VALUES readable, which is what a player comparing On against Boost
 		// actually has to do.
 		switch (static_cast<EGN_ReflexMode>(static_cast<uint8>(Value)))
@@ -1282,16 +1298,28 @@ FText GNMenuTextForOption(const FGNSettingsRow& Row, int32 OptionIndex, EGNMenuL
 	// was open for FrameGeneration's eight names and Reflex's three. Taking them
 	// together is what GNMenuOptionEnumText (immediately above) does, so this
 	// call is no longer a bare EnumText: it is EnumText plus a Russian table for
-	// exactly two of the seven enums. The five that remain - GI, Reflections,
-	// Shadows, QualityTier, AntiAliasing - reach the identical EnumText through
-	// that function's `return English`, so their rendering is unchanged.
+	// exactly two of the seven enums.
+	//
+	// ⛔ "THE FIVE THAT REMAIN REACH THE IDENTICAL EnumText ... SO THEIR RENDERING
+	// IS UNCHANGED" IS RETRACTED, and it was retracted by the BUILD POPULATION
+	// rather than by the retype. It read: "The five that remain - GI,
+	// Reflections, Shadows, QualityTier, AntiAliasing - reach the identical
+	// EnumText through that function's `return English`, so their rendering is
+	// unchanged." In the editor that was true. In a cook it was FALSE, because
+	// EnumText's GetDisplayNameTextByValue returns the raw entry name outside
+	// WITH_EDITOR (Enum.cpp:880-900 vs :907), so those five printed "LumenHW",
+	// "VSM", "Reference" - the prefix frames - where the editor printed their
+	// UMETA text. GNMenuOptionEnglishLabel now authors that UMETA text for all
+	// five ("Lumen (Hardware RT)", "Virtual Shadow Maps", "Reference (Ampere
+	// 8 GB)"), reproducing the enum's own metadata rather than inventing copy.
+	// Pixels, both languages: Research\w68_english_menu_receipt_2026-11-01.md.
 	//
 	// ⚠ WHAT IS STILL TRUE AND STILL MATTERS: EGN_GIMode, EGN_Reflections,
 	// EGN_Shadows, EGN_QualityTier and EGN_AAMode render their VALUES in English
 	// in a Russian menu, and that is a KNOWN GAP rather than a fixed one. Their
-	// row labels are Russian (:627-652), so those five rows are a Russian name
+	// row labels are Russian (:869-924), so those five rows are a Russian name
 	// beside an English value. Four of the five are dominated by product names
-	// that the same "NVIDIA product names stay Latin" rule (:641-650) already
+	// that the same "NVIDIA product names stay Latin" rule (:522-523) already
 	// keeps untranslated - Lumen, TSR, DLSS Super Resolution, FSR, VSM - so
 	// translating their qualifiers would produce a MIXED string
 	// ("DLSS Super Resolution (качественный)") which is worse than either. They
@@ -2863,7 +2891,7 @@ void UGNMenuWidget::ShowPage(EGNMenuPage InPage)
 	// Night, so the first keypress a gamepad player makes after pausing is a
 	// destructive one they did not aim at.
 	//
-	// Clearing to INDEX_NONE first routes through the :2168 branch instead, which
+	// Clearing to INDEX_NONE first routes through the :3105 branch instead, which
 	// is the branch that actually means "from nothing" and which already skips
 	// refused rows. The index is stale by construction here anyway - RebuildRows
 	// above replaced the whole Rows array - so keeping it across a page change was
