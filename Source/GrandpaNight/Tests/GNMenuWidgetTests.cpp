@@ -878,16 +878,23 @@ bool FGNMenuSettingsBackRowNavigatesInsteadOfCycling::RunTest(const FString& Par
 		Menu->DescribeSetting(EGNSettingKind::DisplayMode).SelectedIndex,
 		DisplayModeBefore);
 
-	TestNotEqual(TEXT("and the player is no longer on the settings screen"),
-		Menu->GetActiveScreen(), EGNMenuScreen::Settings);
+	// ⛔ THE DESTINATION IS THE ASSERTION, and the old one was too weak to see
+	// the defect it was guarding. It asserted `!= Settings`, which `Closed`
+	// satisfies - and `Closed` was exactly what the row did: it closed the menu
+	// and started the night. A player pressing Back over a paused night got the
+	// night. Only naming the screen can tell "returned to the menu" from "left
+	// the menu"; the product's log said `menu state=Closed paused=0`
+	// (_staging\w72_back_reach_run.log:1883) while this line passed.
+	TestEqual(TEXT("and the player is back on the main menu"),
+		Menu->GetActiveScreen(), EGNMenuScreen::MainMenu);
 
-	// The escape path the row could never reach (GNMenuSystem.cpp:528-537). It is
-	// asserted separately so a future break of BackFromSettings is caught by
+	// The escape path the row could never reach (UGNMenuSystem::BackFromSettings).
+	// It is asserted separately so a future break of BackFromSettings is caught by
 	// something even if the row stops being built.
 	Menu->OpenSettings();
 	Menu->TriggerAction(EGNMenuAction::Back);
-	TestNotEqual(TEXT("Back from the settings screen leaves the settings screen"),
-		Menu->GetActiveScreen(), EGNMenuScreen::Settings);
+	TestEqual(TEXT("Back from the settings screen returns to the main menu"),
+		Menu->GetActiveScreen(), EGNMenuScreen::MainMenu);
 
 	// The tripwire for the residual hazard, asked of a REAL subsystem.
 	//

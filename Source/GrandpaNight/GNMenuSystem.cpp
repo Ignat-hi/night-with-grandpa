@@ -881,10 +881,10 @@ void UGNMenuSystem::BackFromSettings()
 
 	const bool bReturnToPause = (SettingsOriginScreen == EGNMenuScreen::PauseMenu);
 
-	SettingsOriginScreen = EGNMenuScreen::Closed;
-
 	if (bReturnToPause)
 	{
+		SettingsOriginScreen = EGNMenuScreen::Closed;
+
 		// SetScreen fires OnPauseMenuShown itself, on the change. Firing it
 		// again here would make a Blueprint rebuild its layout twice on one
 		// keypress.
@@ -892,10 +892,25 @@ void UGNMenuSystem::BackFromSettings()
 		return;
 	}
 
-	// Settings opened from the main menu, so "back" lands on the main menu,
-	// which is the same end state as a close. Routed through CloseMenu so the
-	// input mode and the pause are still derived in exactly one place.
-	CloseMenu();
+	// ⛔ BACK LANDS ON THE MAIN MENU. It used to call CloseMenu() here, on the
+	// theory that the two were "the same end state", and they are not.
+	//
+	// MEASURED, on the packaged Development archive, with the old call: one
+	// click on Back logged `menu world paused=0`, `menu widget visible=0
+	// screen=Closed`, `menu state=Closed paused=0`, and the row called Back
+	// STARTED THE NIGHT - CS_01_Gate planned and grandpa_01 played
+	// (_staging\w72_back_reach_run.log:1879, :1882-1883, :1885, :1896). The
+	// main menu is presented OVER the night level with the world paused
+	// (GrandpaNightGameMode.cpp:680-740), so there is no front end for a close
+	// to return to: unpausing here drops the player into the night they were
+	// reading a menu on top of.
+	//
+	// OpenMainMenu() rather than a bare SetScreen(MainMenu): it is the same
+	// entry point the game mode presents through
+	// (GrandpaNightGameMode.cpp:738), so the pause and the input mode are still
+	// derived in exactly one place - which is the half of the old comment that
+	// was right.
+	OpenMainMenu();
 }
 
 void UGNMenuSystem::TriggerAction(EGNMenuAction Action)

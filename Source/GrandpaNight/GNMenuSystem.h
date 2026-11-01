@@ -590,8 +590,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
 	void CloseMenu();
 
-	/** Back out of settings to the menu it was opened from. Same end state as
-	 *  CloseMenu when the origin was the main menu. */
+	/** Back out of settings to the menu it was opened from: the pause menu, or
+	 *  the main menu. ⛔ NOT the same as CloseMenu for a main-menu origin - a
+	 *  close unpauses into the night, because the main menu is presented over
+	 *  the running level rather than standing in for a front-end map. */
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Menu")
 	void BackFromSettings();
 
