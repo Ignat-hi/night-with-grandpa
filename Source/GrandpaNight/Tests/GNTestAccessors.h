@@ -40,6 +40,7 @@
 // need the complete type - otherwise every accessor body fails with
 // C2027 "use of undefined type 'AGNCharacter'".
 #include "Character/GNCharacter.h"
+#include "InputActionValue.h"
 #include "GrandpaNightGameMode.h"
 #include "GNThreat.h"
 #include "Perception/AIPerceptionTypes.h"
@@ -64,6 +65,19 @@ struct FGNCharacterTestAccessor
 	static float GetListenStaminaDrainRate(const AGNCharacter& Character)
 	{
 		return Character.GetListenStaminaDrainRate();
+	}
+
+	/** Drive the real move handler.
+	 *
+	 *  WHY THE HANDLER AND NOT ONLY THE HELPER. `ComputeCameraRelativeMove` is
+	 *  pure and easy to assert, but it is not the thing that moved the player:
+	 *  the call site is. A test that only calls the helper stays green if
+	 *  HandleMove is reverted to world axes, because the helper is then simply
+	 *  unused. This reaches the handler so the assertion can read back the vector
+	 *  the engine would actually consume. */
+	static void HandleMove(AGNCharacter& Character, const FVector2D& Axis)
+	{
+		Character.HandleMove(FInputActionValue(Axis));
 	}
 };
 

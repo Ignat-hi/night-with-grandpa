@@ -116,10 +116,12 @@
 // needed here. EKeys comes with InputCoreTypes.
 #include "InputAction.h"
 #include "InputMappingContext.h"
+#include "InputModifiers.h"
 #include "InputCoreTypes.h"
 
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 #include "EngineUtils.h"
 #include "UObject/UObjectGlobals.h"
 
@@ -1666,6 +1668,214 @@ bool FGNInputBindingsTest::RunTest(const FString& Parameters)
 	// (WASD + arrows, Mouse2D + X + Y), so key count is not a stable number.
 	TestEqual(TEXT("the character declares exactly nine input actions"),
 		NumMapped, 9);
+
+	return true;
+}
+
+// ===========================================================================
+// MOVEMENT: the 2026-11-01 playtest report, both halves.
+//
+// The report was "pressing any of W/A/S/D always walks backwards, and the
+// direction does not follow the camera". That is TWO defects wearing one symptom,
+// and neither is visible from the other:
+//
+//   1. THE MAPPING. A key mapped to an Axis2D action with no modifiers emits
+//      (1, 0) - a key is a button, not an axis. All eight movement keys were
+//      mapped bare, so W, A, S, D and the four arrows were literally the same
+//      input. Nothing in HandleMove could tell them apart afterwards.
+//   2. THE HANDLER. It applied that value along the WORLD axes (+X forward), so
+//      even a correct axis would never follow the view. At the park's authored
+//      PlayerStart_0 the camera faces roughly -X, which is why the symptom read
+//      as "backwards" rather than "sideways".
+//
+// This test asserts BOTH, and it runs the modifier chain the engine runs rather
+// than checking that modifier objects exist: a chain of the wrong modifiers would
+// pass a presence check and still move the player the wrong way.
+// ===========================================================================
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMovementFollowsCameraTest,
+	"NightWithGrandpa.GNFearTools.Input.MovementFollowsTheCamera",
+	GNFearToolsTestPrivate::GNFearToolsTestFlags)
+
+bool FGNMovementFollowsCameraTest::RunTest(const FString& Parameters)
+{
+	const AGNCharacter* CDO = GetDefault<AGNCharacter>();
+	if (!TestNotNull(TEXT("the AGNCharacter class default object"), CDO))
+	{
+		return false;
+	}
+
+	const UInputMappingContext* IMC = CDO->DefaultMappingContext;
+	if (!TestNotNull(TEXT("GNRuntimeIMC was built in the constructor"), IMC))
+	{
+		return false;
+	}
+
+	// The raw value the engine produces for a digital key on an Axis2D action.
+	const FVector2D Raw(1.0f, 0.0f);
+
+	struct FKeyExpectation
+	{
+		FKey Key;
+		const TCHAR* Name;
+		FVector2D Expected;
+	};
+
+	// Axis.X = strafe, Axis.Y = forward. This table IS the contract.
+	const FKeyExpectation Expectations[] =
+	{
+		{ EKeys::W,     TEXT("W"),     FVector2D( 0.0f,  1.0f) },
+		{ EKeys::S,     TEXT("S"),     FVector2D( 0.0f, -1.0f) },
+		{ EKeys::A,     TEXT("A"),     FVector2D(-1.0f,  0.0f) },
+		{ EKeys::D,     TEXT("D"),     FVector2D( 1.0f,  0.0f) },
+		{ EKeys::Up,    TEXT("Up"),    FVector2D( 0.0f,  1.0f) },
+		{ EKeys::Down,  TEXT("Down"),  FVector2D( 0.0f, -1.0f) },
+		{ EKeys::Left,  TEXT("Left"),  FVector2D(-1.0f,  0.0f) },
+		{ EKeys::Right, TEXT("Right"), FVector2D( 1.0f,  0.0f) },
+	};
+
+	int32 Checked = 0;
+	for (const FKeyExpectation& E : Expectations)
+	{
+		const FEnhancedActionKeyMapping* Found = IMC->GetMappings().FindByPredicate(
+			[CDO, &E](const FEnhancedActionKeyMapping& M)
+			{
+				return M.Action == CDO->MoveAction && M.Key.GetFName() == E.Key.GetFName();
+			});
+
+		if (!TestNotNull(FString::Printf(TEXT("%s is mapped to the move action"), E.Name), Found))
+		{
+			continue;
+		}
+
+		// Run the chain in order, exactly as UEnhancedPlayerInput would.
+		FInputActionValue Value(Raw);
+		for (const TObjectPtr<UInputModifier>& Modifier : Found->Modifiers)
+		{
+			if (Modifier)
+			{
+				// nullptr PlayerInput: Swizzle and Negate are pure value
+				// transforms and read no player state (InputModifiers.h).
+				Value = Modifier->ModifyRaw(nullptr, Value, 0.0f);
+			}
+		}
+
+		const FVector2D Actual = Value.Get<FVector2D>();
+		TestTrue(FString::Printf(
+			TEXT("%s produces (%.1f, %.1f), got (%.2f, %.2f) - a key with no modifier "
+			     "on an Axis2D action emits (1, 0), which is why every movement key "
+			     "used to mean the same direction"),
+			E.Name, E.Expected.X, E.Expected.Y, Actual.X, Actual.Y),
+			Actual.Equals(E.Expected, KINDA_SMALL_NUMBER));
+		++Checked;
+	}
+
+	TestEqual(TEXT("all eight movement keys were checked"), Checked, 8);
+
+	// --- half 2: the handler's arithmetic, as the pure function it now is ------
+	struct FYawExpectation
+	{
+		float Yaw;
+		FVector2D Axis;
+		const TCHAR* What;
+		FVector Expected;
+	};
+
+	const FYawExpectation YawCases[] =
+	{
+		{   0.0f, FVector2D(0.0f,  1.0f), TEXT("W at yaw 0 walks along +X"),                  FVector( 1.0f,  0.0f, 0.0f) },
+		{  90.0f, FVector2D(0.0f,  1.0f), TEXT("W at yaw 90 walks along +Y, i.e. it turned"), FVector( 0.0f,  1.0f, 0.0f) },
+		{ 180.0f, FVector2D(0.0f,  1.0f), TEXT("W at yaw 180 walks along -X"),                FVector(-1.0f,  0.0f, 0.0f) },
+		{   0.0f, FVector2D(0.0f, -1.0f), TEXT("S at yaw 0 walks along -X"),                   FVector(-1.0f,  0.0f, 0.0f) },
+		{   0.0f, FVector2D( 1.0f, 0.0f), TEXT("D at yaw 0 walks along +Y (right of +X)"),     FVector( 0.0f,  1.0f, 0.0f) },
+		{   0.0f, FVector2D(-1.0f, 0.0f), TEXT("A at yaw 0 walks along -Y"),                   FVector( 0.0f, -1.0f, 0.0f) },
+	};
+
+	for (const FYawExpectation& C : YawCases)
+	{
+		const FVector Actual = AGNCharacter::ComputeCameraRelativeMove(C.Axis, C.Yaw);
+		TestTrue(FString::Printf(TEXT("%s (got %s)"), C.What, *Actual.ToCompactString()),
+			Actual.Equals(C.Expected, KINDA_SMALL_NUMBER));
+	}
+
+	// A diagonal must not be faster than a straight line.
+	const FVector Diagonal = AGNCharacter::ComputeCameraRelativeMove(FVector2D(1.0f, 1.0f), 0.0f);
+	TestTrue(TEXT("W+D is a unit vector, so a diagonal walk is not 1.41x faster"),
+		FMath::IsNearlyEqual(Diagonal.Size(), 1.0f, KINDA_SMALL_NUMBER));
+
+	// Looking up must not lift the walk off the floor.
+	const FVector Forward = AGNCharacter::ComputeCameraRelativeMove(FVector2D(0.0f, 1.0f), 37.0f);
+	TestTrue(TEXT("the direction stays horizontal at a non-zero yaw"),
+		FMath::IsNearlyZero(Forward.Z, KINDA_SMALL_NUMBER));
+
+	// --- half 2, the call site: does HandleMove actually READ the control yaw? -
+	//
+	// Every assertion above would still pass if HandleMove had been reverted to
+	// the world axes, because they call the helper directly and a reverted
+	// handler simply leaves the helper unused. So this drives the real handler on
+	// a possessed pawn and reads back the vector the movement component would
+	// consume. On the reverted code W at yaw 90 measured (1.00, 0.00) - the
+	// playtest symptom, in the suite.
+	using namespace GNFearToolsTestPrivate;
+
+	FScopedTestWorld World(TEXT("movement call site"));
+	if (World.World == nullptr)
+	{
+		AddError(TEXT("no test world, so the call-site half of this test did not run"));
+		return false;
+	}
+
+	AGNCharacter* Pawn = SpawnPlayer(World);
+	if (!TestNotNull(TEXT("a spawned AGNCharacter"), Pawn))
+	{
+		return false;
+	}
+
+	// A real controller, because APawn::GetControlRotation() returns
+	// FRotator::ZeroRotator when the pawn is unpossessed (Pawn.cpp:610-613) - a
+	// yaw-90 case with no controller would assert nothing at all.
+	APlayerController* PC = World.World->SpawnActor<APlayerController>(
+		FVector::ZeroVector, FRotator::ZeroRotator);
+	if (!TestNotNull(TEXT("a spawned APlayerController"), PC))
+	{
+		return false;
+	}
+
+	PC->Possess(Pawn);
+	TestEqual(TEXT("the pawn is possessed, so GetControlRotation reads the controller's yaw"),
+		Pawn->GetController() == PC, true);
+
+	struct FCallSiteCase
+	{
+		float Yaw;
+		FVector2D Axis;
+		FVector Expected;
+		const TCHAR* What;
+	};
+
+	const FCallSiteCase CallSite[] =
+	{
+		{   0.0f, FVector2D(0.0f, 1.0f), FVector( 1.0f,  0.0f, 0.0f), TEXT("W with the camera at yaw 0 pushes along +X") },
+		{  90.0f, FVector2D(0.0f, 1.0f), FVector( 0.0f,  1.0f, 0.0f), TEXT("W with the camera at yaw 90 pushes along +Y") },
+		{ 180.0f, FVector2D(0.0f, 1.0f), FVector(-1.0f,  0.0f, 0.0f), TEXT("W with the camera at yaw 180 pushes along -X") },
+		{   0.0f, FVector2D(1.0f, 0.0f), FVector( 0.0f,  1.0f, 0.0f), TEXT("D at yaw 0 pushes along +Y, i.e. to the right") },
+		{   0.0f, FVector2D(0.0f, -1.0f), FVector(-1.0f, 0.0f, 0.0f), TEXT("S at yaw 0 pushes along -X, i.e. backwards") },
+	};
+
+	for (const FCallSiteCase& C : CallSite)
+	{
+		PC->SetControlRotation(FRotator(0.0f, C.Yaw, 0.0f));
+
+		// Drop anything a previous iteration left in the accumulator; the vector
+		// is consumed by the movement component's tick, and a test world does not
+		// tick between these calls.
+		Pawn->ConsumeMovementInputVector();
+		FGNCharacterTestAccessor::HandleMove(*Pawn, C.Axis);
+
+		const FVector Pending = Pawn->GetPendingMovementInputVector();
+		TestTrue(FString::Printf(TEXT("%s (got %s)"), C.What, *Pending.ToCompactString()),
+			Pending.Equals(C.Expected, 0.01f));
+	}
 
 	return true;
 }

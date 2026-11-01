@@ -279,6 +279,23 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Grandpa|Flashlight")
 	void UpdateFlashlightBattery(float DeltaSeconds);
 
+	/**
+	 * Camera-relative walk direction, in world space, from a 2D move axis.
+	 *
+	 * PUBLIC AND STATIC so the suite can assert the arithmetic without a
+	 * controller, a camera or a world. The mapping's job is to deliver the axis;
+	 * this function's job is to turn that axis into a world direction; so the
+	 * second half is a pure function and is tested as one.
+	 *
+	 * @param Axis              X = strafe (D positive), Y = forward (W positive).
+	 * @param ControlYawDegrees The controller's yaw. Pitch and roll are ignored on
+	 *        purpose: a walk that tilted with the camera would lift the pawn off
+	 *        the floor when the player looked at the sky.
+	 * @return A world-space direction of length <= 1. Diagonals are clamped, so
+	 *         holding W+D is not 1.41x faster than holding W.
+	 */
+	static FVector ComputeCameraRelativeMove(const FVector2D& Axis, float ControlYawDegrees);
+
 	// ---------------------------------------------------------------------
 	// FLOOR CONTAINMENT - the pawn cannot leave the world.
 	//

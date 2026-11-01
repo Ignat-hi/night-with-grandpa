@@ -3397,4 +3397,112 @@ bool FGNClothSimStaysFiniteAndBoundedTest::RunTest(const FString& Parameters)
 	return bOk;
 }
 
+// =====================================================================================
+// 12. THE CLOAK RENDERS WITH THE PROJECT'S CLOTH MATERIAL, NOT THE ENGINE'S PREVIEW ONE
+//
+// THE DEFECT THIS PINS, measured 2026-11-01 from the shipped asset object:
+//
+//     CA_GN_Cloak materials = 1 x /Engine/EditorMaterials/Cloth/CameraLitDoubleSided
+//
+// That is the engine's cloth EDITOR preview material: untextured, and editor-only, so it
+// cannot cook. In a packaged build the slot resolves to nothing and the cloak renders as an
+// untextured sheet -- which is what the playtest saw ("dark brown/orange mass with no
+// readable face"). The cause was one hard-coded string:
+// DefaultClothRenderMaterialPath() in GNClothCollectionAuthor.cpp returned the engine path.
+//
+// WHY AN ASSET-LEVEL ASSERTION AND NOT A CODE-LEVEL ONE. DefaultClothRenderMaterialPath is
+// file-static, so a test cannot call it. What CAN be asserted is the thing that actually
+// reaches the renderer: UChaosClothAsset::GetMaterials(), which Build() repopulates from the
+// render pattern's stored path (ClothAsset.cpp:440-442 resets it, :477-495 refills it,
+// TryLoad at :487). This assertion therefore fails in BOTH of the silent-failure shapes:
+//   * the default is pointed back at the engine preview material, and
+//   * the path is written but does not load, because ClothAsset.cpp:493 still emits a
+//     count-correct NULL slot when TryLoad fails -- so a null check is not enough either.
+//
+// LOAD-BEARING, checked by construction: restoring the old engine path and rebuilding the
+// asset turns this test red; it cannot pass on the pre-fix state, because the pre-fix state
+// is exactly the first clause below.
+// =====================================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNClothRenderMaterialIsTheProjectsClothTest,
+	"GrandpaNight.Cloth.RenderMaterialIsTheProjectsCloth",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNClothRenderMaterialIsTheProjectsClothTest::RunTest(const FString& Parameters)
+{
+	using namespace GNClothTestPrivate;
+
+	UChaosClothAsset* Asset = LoadChecked<UChaosClothAsset>(*this, TEXT("cloth asset"),
+	                                                        kClothAssetPath);
+	if (!Asset)
+	{
+		return false;
+	}
+
+	UMaterialInterface* const Expected =
+		LoadChecked<UMaterialInterface>(*this, TEXT("cloth material"), kMaterialPath);
+	if (!Expected)
+	{
+		return false;
+	}
+
+	const TArray<FSkeletalMaterial>& Mats = Asset->GetMaterials();
+	AddInfo(FString::Printf(TEXT("CA_GN_Cloak: %d material slot(s), expected '%s'"),
+	                        Mats.Num(), *Expected->GetPathName()));
+
+	if (Mats.Num() == 0)
+	{
+		AddError(TEXT("the cloth asset carries ZERO material slots, so the cloak has nothing "
+		              "to render with. Build() fills this array from the render pattern's "
+		              "RenderMaterialSoftObjectPathName (ClothAsset.cpp:477-495); zero here "
+		              "means the render pattern has no material path at all."));
+		return false;
+	}
+
+	int32 Matches = 0;
+	for (int32 Index = 0; Index < Mats.Num(); ++Index)
+	{
+		const UMaterialInterface* const Mat = Mats[Index].MaterialInterface;
+		if (Mat == nullptr)
+		{
+			// The failure mode ClothAsset.cpp:493 produces and no count can see.
+			AddError(FString::Printf(
+				TEXT("material slot %d is NULL. The array length is still correct, which is ")
+				TEXT("why a count-based check cannot catch this: a path that fails to load ")
+				TEXT("yields a correctly-sized array of nothing."), Index));
+			continue;
+		}
+		AddInfo(FString::Printf(TEXT("  slot %d: %s"), Index, *Mat->GetPathName()));
+
+		if (Mat->GetPathName() == Expected->GetPathName())
+		{
+			++Matches;
+			continue;
+		}
+
+		// Named explicitly rather than left to the mismatch message: this is the exact string
+		// the asset shipped with, and reading it back by name is the difference between
+		// "wrong material" and "the editor preview material was used again".
+		if (Mat->GetPathName().Contains(TEXT("/Engine/EditorMaterials/")))
+		{
+			AddError(FString::Printf(
+				TEXT("material slot %d is an ENGINE EDITOR material ('%s'). Editor-only ")
+				TEXT("materials do not cook, so this does not merely look wrong in the editor ")
+				TEXT("-- in a packaged build the slot resolves to nothing and the cloak ")
+				TEXT("renders untextured. DefaultClothRenderMaterialPath() must return a ")
+				TEXT("/Game/ material."), Index, *Mat->GetPathName()));
+		}
+	}
+
+	if (Matches == 0)
+	{
+		AddError(FString::Printf(
+			TEXT("no material slot equals '%s'. The cloak is not rendering with the ")
+			TEXT("project's cloth material (T_GNCloth_BaseColor_Dark + normal + ORM on ")
+			TEXT("MSM_CLOTH), so whatever the playtest saw on screen was not cloth."),
+			*Expected->GetPathName()));
+	}
+
+	return true;
+}
+
 #endif  // WITH_DEV_AUTOMATION_TESTS

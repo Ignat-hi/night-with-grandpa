@@ -1,0 +1,23 @@
+{
+ "notes": [
+  "cloth asset class: ChaosClothAsset",
+  "target material: GN_Cloth (Material)",
+  "materials array type=Array len=1",
+  "method 1 (in-place + write back) applied",
+  "material write DID NOT take; a C++ setter is required"
+ ],
+ "errors": [],
+ "before": [
+  {
+   "name": "CameraLitDoubleSided",
+   "path": "/Engine/EditorMaterials/Cloth/CameraLitDoubleSided.CameraLitDoubleSided"
+  }
+ ],
+ "after": [
+  {
+   "name": "CameraLitDoubleSided",
+   "path": "/Engine/EditorMaterials/Cloth/CameraLitDoubleSided.CameraLitDoubleSided"
+  }
+ ],
+ "fixed": false
+}

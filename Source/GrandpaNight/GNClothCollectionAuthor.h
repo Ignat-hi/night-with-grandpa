@@ -292,6 +292,31 @@ public:
 		UPARAM(DisplayName = "Asset") const FString& AssetPath);
 
 	/**
+	 * Point an EXISTING cloth asset's render material at a game material, in place.
+	 *
+	 * This is the material half of authoring, split out because re-running AuthorClothAsset
+	 * to change one string re-derives the whole bind chain -- 4,586 skinned vertices, the D4
+	 * audit, SetClothCollections -- for no benefit. It writes
+	 * RenderMaterialSoftObjectPathName on every render pattern of every collection, calls
+	 * UChaosClothAsset::Build from an OWNED copy of the collection array, verifies the
+	 * result on Asset->GetMaterials(), and only then saves.
+	 *
+	 * Why splitting it is safe: Build() owns GetMaterials() (ClothAsset.cpp:440-442), and its
+	 * only per-material input is the pattern's stored path (:487). Writing that path and
+	 * re-Building is therefore the complete operation, not a partial one.
+	 *
+	 * Fails loudly, and does not save, when: the asset path is not a UChaosClothAsset, the
+	 * material path does not load, the asset holds no collections, no render pattern exists
+	 * to write on, Build reports an error, or Build leaves no slot equal to the requested
+	 * material (the count-correct-NULL-material shape that every count check passes).
+	 */
+	UFUNCTION(BlueprintCallable, Category = "GN|Cloth",
+		meta = (DisplayName = "Set GN Cloth Render Material"))
+	static FGNClothAuthorResult SetClothRenderMaterial(
+		UPARAM(DisplayName = "Asset") const FString& AssetPath,
+		UPARAM(DisplayName = "Material") const FString& MaterialPath);
+
+	/**
 	 * Bind a cloth asset to ONE SECTION of a skeletal mesh's LOD 0 -- the operation Epic's own
 	 * Cloth panel performs, and the thing a cloth asset on disk is NOT until it happens.
 	 *

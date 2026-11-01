@@ -1,0 +1,25 @@
+{
+ "errors": [
+  "type object 'EditorAssetLibrary' has no attribute 'unload_asset'"
+ ],
+ "fields": {
+  "bPassed": true,
+  "b_passed": "<no: GNClothAuthorResult: Failed to find property 'b_passed' for attribute 'b_passed'>",
+  "Passed": true,
+  "passed": true,
+  "Failures": "",
+  "failures": "",
+  "AssetPath": "/Game/GN_Character/CA_GN_Cloak.CA_GN_Cloak",
+  "asset_path": "/Game/GN_Character/CA_GN_Cloak.CA_GN_Cloak",
+  "Stages": "[{stage: \"write\", passed: True, numbers: ((\"collections\", 1.000000),(\"collections_with_patterns\", 1.000000),(\"render_materials_written\", 1.000000)), notes: \"/Game/GN_Character/GN_Cloth.GN_Cloth\"}, {stage: \"material_readback\", passed: True, numbers: ((\"num_materials\", 1.000000),(\"matching_target\", 1.000000)), notes: \"/Game/GN_Character/GN_Cloth.GN_Cloth\"}, {stage: \"save\", passed: True, numbers: ((\"saved\", 1.000000),(\"file_bytes_before\", 1241007.000000),(\"file_bytes_after\", 1241007.000000)), notes: \"E:/GNight/Content/GN_Character/CA_GN_Cloak.uasset\"}]",
+  "stages": "[{stage: \"write\", passed: True, numbers: ((\"collections\", 1.000000),(\"collections_with_patterns\", 1.000000),(\"render_materials_written\", 1.000000)), notes: \"/Game/GN_Character/GN_Cloth.GN_Cloth\"}, {stage: \"material_readback\", passed: True, numbers: ((\"num_materials\", 1.000000),(\"matching_target\", 1.000000)), notes: \"/Game/GN_Character/GN_Cloth.GN_Cloth\"}, {stage: \"save\", passed: True, numbers: ((\"saved\", 1.000000),(\"file_bytes_before\", 1241007.000000),(\"file_bytes_after\", 1241007.000000)), notes: \"E:/GNight/Content/GN_Character/CA_GN_Cloak.uasset\"}]"
+ },
+ "stages": [],
+ "materials": [],
+ "materials_before": [
+  "/Game/GN_Character/GN_Cloth.GN_Cloth"
+ ],
+ "materials_after": [
+  "/Game/GN_Character/GN_Cloth.GN_Cloth"
+ ]
+}

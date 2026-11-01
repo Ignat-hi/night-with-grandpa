@@ -998,20 +998,34 @@ namespace GNClothAuthorPrivate
 	 *     the failure surfaces later as a NULL material -- not as a count mismatch. Stage
 	 *     [7.4] therefore TryLoad()s it and refuses to continue if it does not resolve.
 	 *
-	 * WHY THE ENGINE'S OWN EDITOR MATERIAL. There is no M_GNCloth in this project: measured,
-	 * the only cloth-named assets under Content\ are GN_Cloth.uasset -- which is a UMaterial,
-	 * the exact confusion Cloth.AssetIsAClothAssetNotAMaterial exists to catch -- and four
-	 * T_GNCloth_* textures. So the honest first choice is the fallback the engine itself uses
-	 * at ClothAsset.cpp:786-788 and CopySimulationToRenderMeshNode.cpp:36-38, which is
-	 * measured to exist on disk at Engine/Content/EditorMaterials/Cloth/CameraLitDoubleSided
-	 * .uasset (16,625 B). It is an EDITOR material and must not be mistaken for a shipped one:
-	 * authoring M_GNCloth and binding the four textures is separate work and is NOT a
-	 * prerequisite for the render group existing.
+	 * WHY THE PROJECT'S OWN MATERIAL, CORRECTED 2026-11-01. This function used to return
+	 * the engine's cloth EDITOR preview material,
+	 * /Engine/EditorMaterials/Cloth/CameraLitDoubleSided, on the reasoning that no M_GNCloth
+	 * existed. That reasoning was half right and its conclusion was wrong, and the cost was
+	 * visible on screen: the cloak rendered as an untextured white sheet over the whole
+	 * character, so the antagonist read as a brown-orange mass with no face (playtest
+	 * report). Measured this session, from the shipped asset object itself:
+	 *   CA_GN_Cloak materials = 1 x CameraLitDoubleSided
+	 *   (/Engine/EditorMaterials/Cloth/CameraLitDoubleSided.CameraLitDoubleSided).
+	 *
+	 * The missing piece was never a material -- it was the word "Cloth" in its name.
+	 * GN_Cloth.uasset IS a UMaterial, and it is fully wired: BaseColor
+	 * T_GNCloth_BaseColor_Dark, plus T_GNCloth_Normal and T_GNCloth_ORM, on MSM_CLOTH
+	 * (measured in _staging/w74_mat_facts.json). It is also already the material on the
+	 * skeletal mesh's cloth slot. So a real, textured, cookable game material existed the
+	 * whole time; the engine editor material was chosen in preference to it.
+	 *
+	 * Two consequences worth keeping in view:
+	 *   * An editor-only material does not cook. In a packaged build the slot resolves to
+	 *     nothing and the cloth falls back further -- so this was not merely an ugly editor
+	 *     preview, it was the shipped build as well.
+	 *   * The engine fallback is still reachable deliberately, for a cloth asset being
+	 *     previewed with no game material, but it must never be the default for a shipped
+	 *     character. Passing it explicitly is the way to get it.
 	 */
 	static FSoftObjectPath DefaultClothRenderMaterialPath()
 	{
-		return FSoftObjectPath(
-			TEXT("/Engine/EditorMaterials/Cloth/CameraLitDoubleSided.CameraLitDoubleSided"));
+		return FSoftObjectPath(TEXT("/Game/GN_Character/GN_Cloth.GN_Cloth"));
 	}
 
 	/**
@@ -1387,6 +1401,205 @@ FGNClothAuthorResult UGNClothAuthorLibrary::CensusClothAsset(const FString& Asse
 					*WeightMapMaxDistance.ToString(), MD.Num(), F.GetNumSimVertices3D()));
 			}
 		}
+	}
+
+	R.bPassed = R.Failures.IsEmpty();
+	return R;
+}
+
+/**
+ * Point an EXISTING cloth asset's render material at a game material -- without
+ * re-authoring the cloak.
+ *
+ * WHY THIS EXISTS RATHER THAN "just re-run AuthorClothAsset". The author rebuilds the
+ * whole asset from the sim sheet, and its bind chain (stages [7.4]/[7.5], the D4 skinweight
+ * audit, SetClothCollections) is the most delicate sequence in this module. A material is
+ * one soft path per render pattern. Re-deriving 4,586 skinned vertices to change one string
+ * is a blast radius that buys nothing.
+ *
+ * Neither of the two obvious shortcuts works, and both were measured this session:
+ *   * Setting the asset's Materials array directly is a NO-OP, silently. UChaosClothAsset
+ *     ::Build (ClothAsset.cpp:440-442) does GetMaterials().Reset() and repopulates from the
+ *     COLLECTION's per-pattern RenderMaterialSoftObjectPathName (:477-495, TryLoad at :487).
+ *     From Python the reflected `materials` property accepts the write, reads back the OLD
+ *     value, and reports no error (_staging/w74_cloth_mat_fix.json: method 1 applied,
+ *     after == before, fixed=false). That is the bare-False shape this file keeps rejecting.
+ *   * Writing only the pattern path without Build leaves the asset's Materials array stale,
+ *     because that array is Build's output, not its input.
+ *
+ * So this function does exactly the two halves Build needs: write the path on every render
+ * pattern of every collection, then Build from an OWNED copy of the collection array.
+ *
+ * THE OWNED-COPY RULE IS NOT CEREMONY. See the long note in AuthorClothAsset at the
+ * SetClothCollections call: `Build(ConstColls(Asset), ...)` aliases the asset's own member
+ * array, and Build's `OutClothCollections.Reset()` (ClothAsset.cpp:438) empties the array
+ * its own LOD loop then iterates -- zero iterations, an empty collection, a save that
+ * writes 5,279 bytes, and every count-based gate still green. Handing Build a separate
+ * array of the same shared refs is what makes its loop run.
+ *
+ * Refuses to save unless the material is verifiable on the far side of Build: a path that
+ * does not resolve still yields a slot of the right count (ClothAsset.cpp:493), which is a
+ * NULL material, which is invisible to every count. The read-back below is the only thing
+ * that sees the difference between "one material" and "one material I chose".
+ */
+FGNClothAuthorResult UGNClothAuthorLibrary::SetClothRenderMaterial(
+	const FString& AssetPath, const FString& MaterialPath)
+{
+	using namespace GNClothAuthorPrivate;
+	using namespace UE::Chaos::ClothAsset;
+
+	FGNClothAuthorResult R;
+	R.AssetPath = AssetPath;
+
+	UObject* const Raw = LoadObject<UObject>(nullptr, *AssetPath);
+	UChaosClothAsset* const Asset = Cast<UChaosClothAsset>(Raw);
+	if (Asset == nullptr)
+	{
+		// The wrong-way-round case is called out by name because it is the one this project
+		// has already made: GN_Cloth is a UMaterial, and pointing a cloth call at it (or at a
+		// material path where an asset path belongs) must say so rather than fail generically.
+		Empty(R, TEXT("load"), FString::Printf(
+			TEXT("'%s' did not load as a UChaosClothAsset (got %s). Note GN_Cloth is a ")
+			TEXT("UMATERIAL, not a cloth asset -- pass it as MaterialPath, not AssetPath."),
+			*AssetPath, Raw != nullptr ? *Raw->GetClass()->GetName() : TEXT("null")));
+		return R;
+	}
+
+	UMaterialInterface* const Material =
+		Cast<UMaterialInterface>(LoadObject<UObject>(nullptr, *MaterialPath));
+	if (Material == nullptr)
+	{
+		Fail(R, FString::Printf(
+			TEXT("material '%s' did not load. Build() stores this path on the render pattern ")
+			TEXT("(ClothGeometryTools.cpp:543) and TryLoad()s it into the asset at ")
+			TEXT("ClothAsset.cpp:487; :493 still emits a slot when the load fails, so a dead ")
+			TEXT("path yields a NULL material of the CORRECT count -- which every count-based ")
+			TEXT("check passes. Refusing to write it."),
+			*MaterialPath));
+		return R;
+	}
+
+	const FSoftObjectPath NewMaterialPath(Material);
+
+	// A COPY of the array. The collection objects are shared with the asset on purpose --
+	// that is what makes the write land -- but the ARRAY must be private so Build's Reset
+	// on the asset's own member cannot reach it (see the function comment).
+	TArray<TSharedRef<const FManagedArrayCollection>> OwnedColls = ConstColls(Asset);
+	if (OwnedColls.Num() == 0)
+	{
+		Fail(R, TEXT("the cloth asset holds ZERO collections. There is no render pattern to ")
+		        TEXT("write a material onto, and Build would have nothing to build from."));
+		return R;
+	}
+
+	int32 CollectionsTouched = 0;
+	int32 PatternsWritten = 0;
+	for (const TSharedRef<const FManagedArrayCollection>& Coll : OwnedColls)
+	{
+		// The facade requires a non-const collection; the data IS the asset's own mutable
+		// collection, reached through a const-ref array. This is the same object, not a copy.
+		const TSharedRef<FManagedArrayCollection> Mutable =
+			ConstCastSharedRef<FManagedArrayCollection>(Coll);
+		FCollectionClothFacade Cloth(Mutable);
+		if (Cloth.GetNumRenderPatterns() <= 0)
+		{
+			continue;
+		}
+		TArrayView<FSoftObjectPath> Paths = Cloth.GetRenderMaterialSoftObjectPathName();
+		for (FSoftObjectPath& P : Paths)
+		{
+			P = NewMaterialPath;
+			++PatternsWritten;
+		}
+		++CollectionsTouched;
+	}
+
+	{
+		TMap<FString, float> N;
+		N.Add(TEXT("collections"), float(OwnedColls.Num()));
+		N.Add(TEXT("collections_with_patterns"), float(CollectionsTouched));
+		N.Add(TEXT("render_materials_written"), float(PatternsWritten));
+		Pass(R, TEXT("write"), N, NewMaterialPath.ToString());
+	}
+
+	if (PatternsWritten <= 0)
+	{
+		Fail(R, TEXT("no render pattern existed to write on. The render group would have to be ")
+		        TEXT("rebuilt from the sim mesh (stage [7.4]) before a material can be set."));
+		return R;
+	}
+
+	// ---- BUILD. This is the half that turns the pattern path into Asset->GetMaterials().
+	FText ErrorText;
+	FText VerboseText;
+	Asset->Build(OwnedColls, nullptr, &ErrorText, &VerboseText);
+	if (!ErrorText.IsEmpty())
+	{
+		Fail(R, FString::Printf(TEXT("UChaosClothAsset::Build reported: %s"),
+		                        *ErrorText.ToString()));
+		return R;
+	}
+
+	// ---- READ BACK OFF THE ASSET. Build is the only consumer that matters: the array it
+	// ---- leaves behind is the one the renderer indexes. Checking my own input instead
+	// ---- would verify the write, not the result.
+	const TArray<FSkeletalMaterial>& Mats = Asset->GetMaterials();
+	int32 Matches = 0;
+	TArray<FString> Got;
+	for (const FSkeletalMaterial& M : Mats)
+	{
+		FString Path = TEXT("<NULL>");
+		if (M.MaterialInterface != nullptr)
+		{
+			if (M.MaterialInterface->GetPathName() == Material->GetPathName())
+			{
+				++Matches;
+			}
+			Path = M.MaterialInterface->GetPathName();
+		}
+		Got.Add(Path);
+	}
+	{
+		TMap<FString, float> N;
+		N.Add(TEXT("num_materials"), float(Mats.Num()));
+		N.Add(TEXT("matching_target"), float(Matches));
+		Pass(R, TEXT("material_readback"), N, FString::Join(Got, TEXT(" | ")));
+	}
+
+	if (Matches <= 0)
+	{
+		Fail(R, FString::Printf(
+			TEXT("Build left NO material equal to '%s' on the asset (%d slots: %s). This is ")
+			TEXT("the silent shape: a count-correct array of the wrong material. Refusing to ")
+			TEXT("save."),
+			*Material->GetPathName(), Mats.Num(), *FString::Join(Got, TEXT(" | "))));
+		return R;
+	}
+
+	// ---- SAVE, then report the bytes. The size is the cheap probe that caught the empty
+	// ---- collection (5,279 B) in this file's history; it costs one stat() and it is the
+	// ---- only number that comes from DISK rather than from the object.
+	UPackage* const Package = Asset->GetOutermost();
+	const FString Pkg = FPackageName::LongPackageNameToFilename(
+		Package->GetName(), FPackageName::GetAssetPackageExtension());
+	const int32 BytesBefore = IFileManager::Get().FileSize(*Pkg);
+	Package->MarkPackageDirty();
+	FSavePackageArgs SaveArgs;
+	SaveArgs.TopLevelFlags = RF_Public | RF_Standalone;
+	SaveArgs.SaveFlags = SAVE_NoError;
+	const bool bSaved = UPackage::SavePackage(Package, Asset, *Pkg, SaveArgs);
+	{
+		TMap<FString, float> N;
+		N.Add(TEXT("saved"), bSaved ? 1.0f : 0.0f);
+		N.Add(TEXT("file_bytes_before"), float(BytesBefore));
+		N.Add(TEXT("file_bytes_after"),
+		      bSaved ? float(IFileManager::Get().FileSize(*Pkg)) : 0.0f);
+		Pass(R, TEXT("save"), N, Pkg);
+	}
+	if (!bSaved)
+	{
+		Fail(R, FString::Printf(TEXT("SavePackage(%s) failed"), *Pkg));
+		return R;
 	}
 
 	R.bPassed = R.Failures.IsEmpty();

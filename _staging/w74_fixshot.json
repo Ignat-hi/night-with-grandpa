@@ -1,0 +1,17 @@
+{
+ "notes": [
+  "mesh now GN_Grandpa_v43"
+ ],
+ "errors": [
+  "cloth readback: 'AssetData' object is not iterable",
+  "shot fix_front_400_lit never appeared"
+ ],
+ "shots": [],
+ "phase": "boot",
+ "editor_world": "L_ParkNight",
+ "actor_loc": [
+  -2500.0,
+  1500.0,
+  116.0
+ ]
+}

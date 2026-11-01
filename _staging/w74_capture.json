@@ -1,0 +1,25 @@
+{
+ "notes": [
+  "mesh now GN_Grandpa_v43",
+  "restored GN_Grandpa"
+ ],
+ "errors": [
+  "fix_front_400_lit: PNG did not land",
+  "fix_front_400_parklit: PNG did not land",
+  "fix_face_220_lit: PNG did not land",
+  "fix_side_300_lit: PNG did not land",
+  "fix_back_300_lit: PNG did not land"
+ ],
+ "shots": [],
+ "phase": "done",
+ "editor_world": "L_ParkNight",
+ "actor_loc": [
+  -2500.0,
+  1500.0,
+  116.0
+ ],
+ "orig_mesh": "GN_Grandpa",
+ "cloth_materials": [
+  "/Game/GN_Character/GN_Cloth.GN_Cloth"
+ ]
+}

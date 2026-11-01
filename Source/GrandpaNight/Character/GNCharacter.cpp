@@ -10,6 +10,8 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
+#include "InputModifiers.h"
+#include "Math/RotationMatrix.h"
 #include "GameFramework/PlayerController.h"
 #include "GNAudioDirector.h"
 #include "GNMenuSystem.h"
@@ -227,13 +229,53 @@ void AGNCharacter::InitializeInputBootstrap()
 	SprintAction = MakeAction(TEXT("GNIA_Sprint"), EInputActionValueType::Boolean);
 	JumpAction = MakeAction(TEXT("GNIA_Jump"), EInputActionValueType::Boolean);
 
-	const FKey WASD[] = { EKeys::W, EKeys::S, EKeys::A, EKeys::D };
-	const FKey Arrows[] = { EKeys::Up, EKeys::Down, EKeys::Left, EKeys::Right };
-	for (int32 i = 0; i < 4; ++i)
+	// W/S/A/D AND the arrows, one mapping per key, each carrying its own sign and
+	// axis.
+	//
+	// WHY THE MODIFIERS ARE NOT OPTIONAL. A key mapped to an Axis2D action with NO
+	// modifiers emits (1, 0) - the key is a button, not an axis. The previous loop
+	// mapped all eight keys bare, so W, A, S, D, Up, Down, Left and Right were
+	// LITERALLY THE SAME INPUT: "push along +X". That is half of the 2026-11-01
+	// playtest report ("any movement key moves you the same way"), and it cannot be
+	// repaired in HandleMove, because by the time the handler runs the two
+	// directions have already collapsed into one value.
+	//
+	// Swizzle YXZ moves a key's 1 onto Y, so W/S live on the forward axis; Negate
+	// flips it for S and A. Enhanced Input sums the per-key values of one action,
+	// which is what makes W+D a diagonal rather than a race.
+	//
+	// The modifier objects MUST be CreateDefaultSubobject: this runs inside the
+	// constructor, where an empty-named NewObject is a hard fatal (see the ordering
+	// note above).
+	auto MapMoveKey = [this, IMC](const FKey& Key, bool bNegate, bool bSwizzleToY)
 	{
-		IMC->MapKey(MoveAction, WASD[i]);
-		IMC->MapKey(MoveAction, Arrows[i]);
-	}
+		FEnhancedActionKeyMapping& Mapping = IMC->MapKey(MoveAction, Key);
+
+		if (bSwizzleToY)
+		{
+			// (1,0,0) -> (0,1,0).
+			UInputModifierSwizzleAxis* Swizzle = CreateDefaultSubobject<UInputModifierSwizzleAxis>(
+				*FString::Printf(TEXT("GNMoveSwizzle_%s"), *Key.ToString()));
+			Swizzle->Order = EInputAxisSwizzle::YXZ;
+			Mapping.Modifiers.Add(Swizzle);
+		}
+
+		if (bNegate)
+		{
+			UInputModifierNegate* Negate = CreateDefaultSubobject<UInputModifierNegate>(
+				*FString::Printf(TEXT("GNMoveNegate_%s"), *Key.ToString()));
+			Mapping.Modifiers.Add(Negate);
+		}
+	};
+
+	MapMoveKey(EKeys::W,     /*bNegate*/ false, /*bSwizzleToY*/ true);
+	MapMoveKey(EKeys::S,     /*bNegate*/ true,  /*bSwizzleToY*/ true);
+	MapMoveKey(EKeys::A,     /*bNegate*/ true,  /*bSwizzleToY*/ false);
+	MapMoveKey(EKeys::D,     /*bNegate*/ false, /*bSwizzleToY*/ false);
+	MapMoveKey(EKeys::Up,    /*bNegate*/ false, /*bSwizzleToY*/ true);
+	MapMoveKey(EKeys::Down,  /*bNegate*/ true,  /*bSwizzleToY*/ true);
+	MapMoveKey(EKeys::Left,  /*bNegate*/ true,  /*bSwizzleToY*/ false);
+	MapMoveKey(EKeys::Right, /*bNegate*/ false, /*bSwizzleToY*/ false);
 	IMC->MapKey(LookAction, EKeys::Mouse2D);
 	IMC->MapKey(LookAction, EKeys::MouseX);
 	IMC->MapKey(LookAction, EKeys::MouseY);
@@ -1168,8 +1210,39 @@ void AGNCharacter::HandleMove(const FInputActionValue& Value)
 		return;
 	}
 
-	AddMovementInput(FVector(1.0f, 0.0f, 0.0f), Axis.X);
-	AddMovementInput(FVector(0.0f, 1.0f, 0.0f), Axis.Y);
+	// CAMERA-RELATIVE. The shipped body added input along the WORLD axes:
+	//
+	//     AddMovementInput(FVector(1.0f, 0.0f, 0.0f), Axis.X);
+	//     AddMovementInput(FVector(0.0f, 1.0f, 0.0f), Axis.Y);
+	//
+	// so "forward" was +X no matter where the player was looking. At the park's
+	// authored PlayerStart_0 the view faces roughly -X, which is why the
+	// 2026-11-01 playtest report reads as "every key walks BACKWARDS" rather than
+	// "walks the wrong way": the direction was fixed in the world, and the world
+	// happened to be behind him. The mapping half of the same report is fixed in
+	// InitializeInputBootstrap, and neither half alone is enough - that one made
+	// all eight keys one value, this one ignored the camera.
+	AddMovementInput(ComputeCameraRelativeMove(Axis, GetControlRotation().Yaw), 1.0f);
+}
+
+FVector AGNCharacter::ComputeCameraRelativeMove(const FVector2D& Axis, float ControlYawDegrees)
+{
+	// Yaw only. bUseControllerRotationYaw (constructor) keeps the capsule facing
+	// the same yaw, so this is the body's frame as well as the eye's. Pitch is
+	// deliberately dropped: a walk that tilted with the camera would lift the pawn
+	// off the floor the moment the player looked at the sky.
+	const FRotator YawOnly(0.0f, ControlYawDegrees, 0.0f);
+	const FVector Forward = FRotationMatrix(YawOnly).GetUnitAxis(EAxis::X);
+	const FVector Right = FRotationMatrix(YawOnly).GetUnitAxis(EAxis::Y);
+
+	// Axis.Y is W/S and Axis.X is A/D - the per-key modifiers in
+	// InitializeInputBootstrap swizzle W/S onto Y and negate A/S, so this function
+	// is the only place that has to know which component means what.
+	//
+	// Clamped to 1 so W+D is not 1.41x faster than W. UCharacterMovementComponent's
+	// ScaleInputAcceleration clamps the same way, but relying on that would leave
+	// the helper's own contract untestable, and this one is asserted directly.
+	return (Forward * Axis.Y + Right * Axis.X).GetClampedToMaxSize(1.0f);
 }
 
 void AGNCharacter::HandleLook(const FInputActionValue& Value)
