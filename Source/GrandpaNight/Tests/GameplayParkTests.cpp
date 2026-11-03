@@ -174,16 +174,29 @@ namespace GNGameplayParkTestPrivate
 	/**
 	 * PlayerStart_0, label "PS_Ignat".
 	 *
-	 * RE-MEASURED 2026-11-02 at (-240, -1050), INSIDE the walled park, 60 cm
-	 * behind the south wall's inner face and facing the plaza (yaw 90).
-	 * `art_pass_park_v2.py:251` authored it at (2100, -2100) - 2975 cm from the
-	 * park's mesh centroid, on the bare moonlit apron, facing +X, i.e. AWAY from
-	 * the park. The shipped game spawned the player on an empty lit slab with the
-	 * actual level 30 m behind him and its only gate shut
-	 * (_staging/w76_park_fix.json, .before / .after).
+	 * RE-MEASURED 2026-11-03 at (0, -1000) - dead centre of the park's only
+	 * doorway (opening X[-165, +165]), 110 cm inside the south wall's inner face,
+	 * facing the plaza (yaw 90).
+	 *
+	 * Two corrections preceded this one, and each was a real level defect:
+	 *   - `art_pass_park_v2.py:251` authored it at (2100, -2100): 2975 cm from the
+	 *     park's mesh centroid, on the bare moonlit apron, facing +X, i.e. AWAY
+	 *     from the park with its only gate shut (_staging/w76_park_fix.json).
+	 *   - 2026-11-02 moved it to (-240, -1050), 60 cm inside the south wall. That
+	 *     was inside the park, but the camera landed INSIDE a conifer's branch
+	 *     volume: `_staging/w77_art_probe.json` measures ZERO clearance from that
+	 *     point to AAA_Canopy_14's foliage AABB, and the packaged first frame
+	 *     (`_staging/w76_c_spawn.png`) shows the result - a flat teal surface
+	 *     filling the lower-left of the screen.
 	 */
-	static constexpr float PlayerStartX = -240.0f;
-	static constexpr float PlayerStartY = -1050.0f;
+	static constexpr float PlayerStartX = 0.0f;
+	static constexpr float PlayerStartY = -1000.0f;
+
+	/** The park's only doorway, measured from the two south-wall segments:
+	 *  opening X[-165, +165]. A spawn outside this span cannot walk straight in
+	 *  or out, which is what the 2026-11-03 gate-court pass fixed. */
+	static constexpr float GateOpeningWestX = -165.0f;
+	static constexpr float GateOpeningEastX = 165.0f;
 
 	/** TargetPoint_0 - the park's authored goal. art_pass_park_v2.py:252. */
 	static constexpr float TargetPointX = -2100.0f;
@@ -888,14 +901,15 @@ bool FGNParkObjectiveIsATenthOfTheNightTest::RunTest(const FString& Parameters)
 
 	// PlayerStart_0 -> TargetPoint_0, straight line, from the authored anchors.
 	//
-	// RE-POINTED 2026-11-02. PlayerStart_0 moved from (2100, -2100) to
-	// (-240, -1050) - inside the park, facing the plaza - so the objective is now
-	// 2136 cm away instead of 4200, and the corridor note below is stale for the
-	// first leg: the player no longer walks playerstart->gate 2305 cm, he starts
-	// inside the gate. The conclusion is unchanged and is stronger: the crossing
-	// is SHORTER, so the clock is even less able to be the pressure. The ratio
-	// below remains an OPTIMISTIC bound on the real route, which is the point -
-	// the conclusion does not depend on the exact route.
+	// RE-POINTED 2026-11-03. PlayerStart_0 is now (0, -1000): the centre of the
+	// park's only doorway, so the objective is 2371 cm away. (2026-11-02 had it at
+	// (-240, -1050) = 2136 cm; the original (2100, -2100) gave 4200.) The corridor
+	// note below is stale for the first leg in every case: the player starts
+	// inside the gate, so there is no playerstart->gate walk at all. The
+	// conclusion is unchanged and is stronger: the crossing is SHORTER, so the
+	// clock is even less able to be the pressure. The ratio below remains an
+	// OPTIMISTIC bound on the real route, which is the point - the conclusion
+	// does not depend on the exact route.
 	const float ObjectiveCm = PlanarDistanceCm(
 		PlayerStartX, PlayerStartY, TargetPointX, TargetPointY);
 	const float WalkSeconds = ObjectiveCm / Character->GetWalkSpeed();
@@ -911,7 +925,8 @@ bool FGNParkObjectiveIsATenthOfTheNightTest::RunTest(const FString& Parameters)
 	ParkFinding(*this, FString::Printf(
 		TEXT("Why L_ParkNight needs a gate and not a timer. Objective: PlayerStart (%.0f, %.0f) -> "
 			"TargetPoint (%.0f, %.0f) = %.0f cm straight line [art_pass_park_v2.py:251-252]; the authored "
-			"corridors are longer (playerstart->gate 2305, gate->plaza 1150 cm [art_pass_park_v2_plan.txt:83-84]). "
+			"corridors are longer (gate->plaza 1150 cm [art_pass_park_v2_plan.txt:83-84]; the spawn now sits "
+			"IN the doorway, so there is no playerstart->gate leg at all). "
 			"At WalkSpeed %.0f cm/s that is %.1f s of walking against a %.0f s night (6 h x "
 			"RealSecondsPerGameHour %.0f [GrandpaNightGameMode.h:327]) = %.1f %%. A player who never stops wins "
 			"in under a minute; a careful player who hides and waits for him to pass still finishes inside minute "
@@ -1885,8 +1900,8 @@ bool FGNParkSpawnAnchorIsTheDesignStartTest::RunTest(const FString& Parameters)
 {
 	using namespace GNGameplayParkTestPrivate;
 
-	// ? THIS TEST HAS NOW BEEN REWRITTEN TWICE, and the second rewrite is the
-	// one that matters.
+	// ? THIS TEST HAS NOW BEEN REWRITTEN THREE TIMES, and each rewrite is a level
+	// defect the previous one could not see.
 	//
 	// WRITE 1 (2026-10-01) corrected the file's premise: `PlayerStartX/Y` had
 	// always been (2100, -2100), the plan's `PlayerStart_0`, and the file was
@@ -1904,18 +1919,32 @@ bool FGNParkSpawnAnchorIsTheDesignStartTest::RunTest(const FString& Parameters)
 	// and it is the load-bearing one in this file - reverting the constant to
 	// (2100, -2100) turns it RED.
 	//
+	// WRITE 3 (2026-11-03) is the same class of defect one layer in, and only a
+	// RENDER could see it. (-240, -1050) is inside the ring, but it is inside a
+	// conifer: `_staging/w77_art_probe.json` measures ZERO clearance from that
+	// point to AAA_Canopy_14's foliage AABB (SM_ParkFir, X[-316.9..761.9]
+	// Y[-1104.8..-536] Z[-760.6..243.5]), and the packaged first frame
+	// `_staging/w76_c_spawn.png` shows a flat teal surface filling the lower-left
+	// of the screen. Worse, a spruce stood dead centre 300 cm inside the doorway
+	// (AAA_Spruce_02_Canopy at (0,-850)), so walking in put the camera inside it -
+	// `_staging/w76_j_inside_again.png`, whole screen teal. A clearance sweep of
+	// the whole gate approach band x[-160..160] y[-1080..-680] found NO point
+	// above 0 cm, so no spawn value could fix it: `_staging/w77_gate_court.py`
+	// moved the fir and the spruce out to the apron and put the spawn in the
+	// doorway. Clearance at the spawn went 0 -> 251 cm.
+	//
 	// Both starts below are MEASURED from the level, one pass over every actor
 	// with the map asserted three ways:
 	//
-	//   PlayerStart_0  label "PS_Ignat"           (-240, -1050, 103.1) yaw 90
-	//       _staging/w76_park_fix.json (.after._starts), 2026-11-02
+	//   PlayerStart_0  label "PS_Ignat"           (0, -1000, 103.1) yaw 90
+	//       _staging/w77_gate_court.json (.edits), 2026-11-03
 	//   PlayerStart_1  label "PlayerStart_PIEGate"(-2500, 4400, 124)
 	//       _staging/w13_park_census.json, 2026-09-30
 	//
 	// and the wall ring's inner faces are measured from the 17 ParkWall_*
 	// AABBs, which agree to the centimetre: X[-1760, +1760], Y[-1110, +1460].
-	static constexpr float DesignSpawnX = -240.0f;
-	static constexpr float DesignSpawnY = -1050.0f;
+	static constexpr float DesignSpawnX = 0.0f;
+	static constexpr float DesignSpawnY = -1000.0f;
 	static constexpr float AccidentSpawnX = -2500.0f;
 	static constexpr float AccidentSpawnY = 4400.0f;
 	static constexpr float InnerWestX = -1760.0f;
@@ -1952,6 +1981,19 @@ bool FGNParkSpawnAnchorIsTheDesignStartTest::RunTest(const FString& Parameters)
 			"%.0f cm from the north one), so the plaza is ahead of the player rather than behind him"),
 		DesignSpawnY - InnerSouthY, InnerNorthY - DesignSpawnY),
 		DesignSpawnY < InnerSouthY + 0.35f * (InnerNorthY - InnerSouthY));
+
+	// ---- THE OTHER LOAD-BEARING ASSERTION OF THE 2026-11-03 PASS ------------
+	//
+	// Inside the ring is not enough: the spawn must be inside the DOORWAY's
+	// x-span, or the only way in and out is behind a wall. At (-240, -1050) the
+	// player stood 75 cm west of the opening's west edge; holding S into the wall
+	// produced -17 cm of travel in 3.5 s (`_staging/w76_run4.log:1998` versus
+	// `:2086`), which is how the miss was measured.
+	TestTrue(*FString::Printf(
+		TEXT("the spawn sits inside the only doorway's x-span: (%.0f, %.0f) against the opening "
+			"X[%.0f..%.0f]. Walking north or south from here goes THROUGH the gate, not into the wall."),
+		DesignSpawnX, DesignSpawnY, GateOpeningWestX, GateOpeningEastX),
+		DesignSpawnX > GateOpeningWestX && DesignSpawnX < GateOpeningEastX);
 
 	TestTrue(TEXT("the ACCIDENT spawn is outside the ring on both axes, which is the defect this "
 		"measures"),

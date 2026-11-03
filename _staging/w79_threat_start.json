@@ -1,0 +1,301 @@
+{
+ "map_assert": {
+  "requested": "/Game/GrandpaNight/Maps/L_ParkNight",
+  "level_name": "L_ParkNight",
+  "full_path": "/Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight"
+ },
+ "projections_before": [
+  {
+   "name": "plaza",
+   "query": [
+    0.0,
+    0.0
+   ],
+   "hit": false,
+   "at": null
+  },
+  {
+   "name": "spawn",
+   "query": [
+    0.0,
+    -1000.0
+   ],
+   "hit": false,
+   "at": null
+  },
+  {
+   "name": "threat_old",
+   "query": [
+    300.0,
+    900.0
+   ],
+   "hit": false,
+   "at": null
+  },
+  {
+   "name": "threat_new",
+   "query": [
+    0.0,
+    2600.0
+   ],
+   "hit": false,
+   "at": null
+  },
+  {
+   "name": "north",
+   "query": [
+    0.0,
+    4000.0
+   ],
+   "hit": false,
+   "at": null
+  },
+  {
+   "name": "west",
+   "query": [
+    -1200.0,
+    600.0
+   ],
+   "hit": false,
+   "at": null
+  },
+  {
+   "name": "east",
+   "query": [
+    1200.0,
+    600.0
+   ],
+   "hit": false,
+   "at": null
+  }
+ ],
+ "hits_before": 0,
+ "notes": [
+  "keep-alive set: True",
+  "map assert: L_ParkNight | /Game/GrandpaNight/Maps/L_ParkNight.L_ParkNight",
+  "projections before: hits=0 err=None",
+  "post-tick poller registered; waiting for the navmesh to answer",
+  "tick 1 request 1: 0 of 7 on the navmesh",
+  "tick 16 request 2: 0 of 7 on the navmesh",
+  "tick 31 request 3: 0 of 7 on the navmesh",
+  "tick 46 request 4: 0 of 7 on the navmesh",
+  "tick 61 request 5: 0 of 7 on the navmesh",
+  "tick 76 request 6: 0 of 7 on the navmesh",
+  "tick 91 request 7: 0 of 7 on the navmesh",
+  "tick 106 request 8: 0 of 7 on the navmesh",
+  "tick 121 request 9: 0 of 7 on the navmesh",
+  "tick 136 request 10: 0 of 7 on the navmesh",
+  "tick 151 request 11: 6 of 7 on the navmesh",
+  "navmesh answered (6 hits) -- doing the work",
+  "MOVE GN_Grandpa_Threat [300.0, 900.0, 103.1] -> [0.0, 2600.0, 103.1] moved=True  dist_to_spawn 1924.0 -> 3600.0 cm",
+  "post-edit rebake: hits 0 -> 6 err=None",
+  "save routes: {\"level_editor_subsystem.save_current_level\": true, \"level_editor_subsystem.save_all_dirty_levels\": true, \"EditorLoadingAndSavingUtils.save_map\": true, \"EditorAssetLibrary.save_asset\": true}",
+  "threat start moved: [300.0, 900.0, 103.1] -> [0.0, 2600.0, 103.1], distance to spawn 1924.0 -> 3600.0 cm, threat_new on navmesh=True, nav hits 0 -> 6"
+ ],
+ "projections_live": [
+  {
+   "name": "plaza",
+   "query": [
+    0.0,
+    0.0
+   ],
+   "hit": true,
+   "at": [
+    53.2,
+    -106.4,
+    20.0
+   ]
+  },
+  {
+   "name": "spawn",
+   "query": [
+    0.0,
+    -1000.0
+   ],
+   "hit": true,
+   "at": [
+    -0.0,
+    -1000.0,
+    20.0
+   ]
+  },
+  {
+   "name": "threat_old",
+   "query": [
+    300.0,
+    900.0
+   ],
+   "hit": true,
+   "at": [
+    300.0,
+    900.0,
+    20.0
+   ]
+  },
+  {
+   "name": "threat_new",
+   "query": [
+    0.0,
+    2600.0
+   ],
+   "hit": true,
+   "at": [
+    -0.0,
+    2600.0,
+    20.0
+   ]
+  },
+  {
+   "name": "north",
+   "query": [
+    0.0,
+    4000.0
+   ],
+   "hit": true,
+   "at": [
+    -0.0,
+    4000.0,
+    20.0
+   ]
+  },
+  {
+   "name": "west",
+   "query": [
+    -1200.0,
+    600.0
+   ],
+   "hit": false,
+   "at": null
+  },
+  {
+   "name": "east",
+   "query": [
+    1200.0,
+    600.0
+   ],
+   "hit": true,
+   "at": [
+    1200.0,
+    608.0,
+    170.0
+   ]
+  }
+ ],
+ "edit": {
+  "label": "GN_Grandpa_Threat",
+  "before": [
+   300.0,
+   900.0,
+   103.1
+  ],
+  "after": [
+   0.0,
+   2600.0,
+   103.1
+  ],
+  "moved": true,
+  "distance_to_spawn_before_cm": 1924.0,
+  "distance_to_spawn_after_cm": 3600.0
+ },
+ "projections_after": [
+  {
+   "name": "plaza",
+   "query": [
+    0.0,
+    0.0
+   ],
+   "hit": true,
+   "at": [
+    53.2,
+    -106.4,
+    20.0
+   ]
+  },
+  {
+   "name": "spawn",
+   "query": [
+    0.0,
+    -1000.0
+   ],
+   "hit": true,
+   "at": [
+    -0.0,
+    -1000.0,
+    20.0
+   ]
+  },
+  {
+   "name": "threat_old",
+   "query": [
+    300.0,
+    900.0
+   ],
+   "hit": true,
+   "at": [
+    300.0,
+    900.0,
+    20.0
+   ]
+  },
+  {
+   "name": "threat_new",
+   "query": [
+    0.0,
+    2600.0
+   ],
+   "hit": true,
+   "at": [
+    -0.0,
+    2600.0,
+    20.0
+   ]
+  },
+  {
+   "name": "north",
+   "query": [
+    0.0,
+    4000.0
+   ],
+   "hit": true,
+   "at": [
+    -0.0,
+    4000.0,
+    20.0
+   ]
+  },
+  {
+   "name": "west",
+   "query": [
+    -1200.0,
+    600.0
+   ],
+   "hit": false,
+   "at": null
+  },
+  {
+   "name": "east",
+   "query": [
+    1200.0,
+    600.0
+   ],
+   "hit": true,
+   "at": [
+    1200.0,
+    608.0,
+    170.0
+   ]
+  }
+ ],
+ "hits_after": 6,
+ "finished_because": "navmesh answered",
+ "elapsed_s": 2.6,
+ "build_requests": 12,
+ "ticks": 151,
+ "save_routes": {
+  "level_editor_subsystem.save_current_level": true,
+  "level_editor_subsystem.save_all_dirty_levels": true,
+  "EditorLoadingAndSavingUtils.save_map": true,
+  "EditorAssetLibrary.save_asset": true
+ },
+ "verdict": "threat start moved: [300.0, 900.0, 103.1] -> [0.0, 2600.0, 103.1], distance to spawn 1924.0 -> 3600.0 cm, threat_new on navmesh=True, nav hits 0 -> 6"
+}

@@ -398,6 +398,29 @@ AGrandpaNightGameMode::AGrandpaNightGameMode()
 // full census in `w18_RECEIPT.md` moved the one tree that encumbered
 // `PlayerStart_0` and `pawn_fits=1` is now the measured state.
 //
+// ? CORRECTION 2026-11-03 - THE SPAWN MOVED AGAIN, and again the rule was right.
+//    The 11-02 position (-240, -1050) was inside the ring but inside a CONIFER:
+//    `_staging/w77_art_probe.json` measured ZERO clearance from it to
+//    AAA_Canopy_14's foliage AABB, and the packaged first frame
+//    (`_staging/w76_c_spawn.png`) is a flat teal surface filling the lower-left.
+//    A spruce also stood dead centre 300 cm inside the only doorway, so walking
+//    in put the camera inside it (`_staging/w76_j_inside_again.png`). A
+//    clearance sweep of the whole gate approach found no usable ground at all,
+//    so `_staging/w77_gate_court.py` opened the court - fir and spruce moved out
+//    to the apron - and put the spawn in the doorway:
+//
+//      PlayerStart_0   (-240, -1050, 103.1) -> (0, -1000, 103.1)   yaw 90
+//      AAA_Canopy_14   ( 584,  -810, 0)     -> (900, -1600, 0)      SM_ParkFir
+//      AAA_Spruce_02_Canopy / _Trunk (0, -850, 0) -> (400, -1500, 0)
+//
+//    Clearance at the spawn went 0 -> 251 cm, the navmesh rebuild after the
+//    moves still answered 5 of 6 standing points, and the .umap changed by
+//    -240 B rather than the -77 559 B that a save-before-bake produces. The
+//    lesson for this rule: "the nearest marker the pawn fits in" is a statement
+//    about COLLISION, and collision cannot see that the camera is inside a bush.
+//    Rectangle-inside and capsule-fits are both satisfiable by a spawn no player
+//    can see out of; only a render answers that.
+//
 // ============================================================================
 
 bool AGrandpaNightGameMode::CanPawnFitAt(const APlayerStart& Start) const
