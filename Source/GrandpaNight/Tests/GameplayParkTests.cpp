@@ -1,4 +1,4 @@
-// Night with Grandpa - L_ParkNight gameplay contracts.
+﻿// Night with Grandpa - L_ParkNight gameplay contracts.
 //
 // LANE: gameplay, L_ParkNight. Phase A. Author 2026-09-30.
 //
@@ -153,23 +153,37 @@ namespace GNGameplayParkTestPrivate
 	static constexpr float ParkLongAxisCm = ParkWallEastX - ParkWallWestX;
 
 	/**
-	 * BP_Threat_C_0. art_pass_park_v2.py:253 and :163.
+	 * BP_Threat_C_0. art_pass_park_v2.py:253 and :163 for the ORIGINAL value;
+	 * RE-MEASURED 2026-11-02 (_staging/w76_park_fix.json) at (300, 900).
 	 *
-	 * THIS IS THE NUMBER THE WHOLE PATROL FINDING RESTS ON, and it is 741 cm
-	 * OUTSIDE the wall: the west inner face is at X = -1760 and he is at
-	 * X = -2500, so he is 740 cm beyond it, plus 40 cm past the north face.
-	 * Read the sign carefully - the first arithmetic pass in this session wrote
-	 * `spawn.X - EastX` and got 4260 cm, which would place him 42.6 m out and
-	 * make the overlap area read as zero. The correct nearest interior point is
-	 * (ParkWallWestX, ParkWallNorthY) = (-1760, 1460). That is why the helper
-	 * below CLAMPS the spawn into the rect instead of subtracting.
+	 * THE PLACEMENT DEFECT IS NOW CLOSED, and the history matters more than the
+	 * number. He was authored at (-2500, 1500): the west inner face is at
+	 * X = -1760, so he stood 740 cm beyond it plus 40 cm past the north face,
+	 * i.e. 741 cm OUTSIDE his own park, and his 1800 cm patrol disc therefore
+	 * covered only the north-west corner of the walled interior. `w76_park_fix.py`
+	 * moved him to (300, 900), which is inside the ring.
+	 *
+	 * Read the sign carefully - the first arithmetic pass wrote `spawn.X - EastX`
+	 * and got 4260 cm, which would place him 42.6 m out and make the overlap area
+	 * read as zero. The correct nearest interior point is the spawn CLAMPED into
+	 * the rect, which is what the helper below does.
 	 */
-	static constexpr float ThreatSpawnX = -2500.0f;
-	static constexpr float ThreatSpawnY = 1500.0f;
+	static constexpr float ThreatSpawnX = 300.0f;
+	static constexpr float ThreatSpawnY = 900.0f;
 
-	/** PlayerStart_0, art_pass_park_v2.py:251. */
-	static constexpr float PlayerStartX = 2100.0f;
-	static constexpr float PlayerStartY = -2100.0f;
+	/**
+	 * PlayerStart_0, label "PS_Ignat".
+	 *
+	 * RE-MEASURED 2026-11-02 at (-240, -1050), INSIDE the walled park, 60 cm
+	 * behind the south wall's inner face and facing the plaza (yaw 90).
+	 * `art_pass_park_v2.py:251` authored it at (2100, -2100) - 2975 cm from the
+	 * park's mesh centroid, on the bare moonlit apron, facing +X, i.e. AWAY from
+	 * the park. The shipped game spawned the player on an empty lit slab with the
+	 * actual level 30 m behind him and its only gate shut
+	 * (_staging/w76_park_fix.json, .before / .after).
+	 */
+	static constexpr float PlayerStartX = -240.0f;
+	static constexpr float PlayerStartY = -1050.0f;
 
 	/** TargetPoint_0 - the park's authored goal. art_pass_park_v2.py:252. */
 	static constexpr float TargetPointX = -2100.0f;
@@ -516,70 +530,63 @@ bool FGNParkPatrolDiscMissesThePlazaTest::RunTest(const FString& Parameters)
 	const float InteriorArea = ParkLongAxisCm * ParkShortAxisCm;
 	const float CoveragePercent = 100.0f * CoveredArea / InteriorArea;
 
-	// ---- THE CHARACTERISATION ASSERTIONS --------------------------------
+	// ---- THE ASSERTIONS, NOW THAT THE LEVEL IS FIXED (2026-11-02) --------
 	//
-	// These are TestFalse on purpose. They are TRUE today, and they are the most
-	// important measurements in this file: they are the reason the park needs a
-	// gameplay pass at all.
+	// This block used to be three TestFalse CHARACTERISATION assertions, and its
+	// own comment said: "If the level is fixed - and it should be - this test goes
+	// RED, which is CORRECT: it forces whoever fixes it to come here and update the
+	// finding and the report." That is exactly what happened. `_staging/
+	// w76_park_fix.py` moved BP_Threat_C_0 from (-2500, 1500) to (300, 900), the
+	// old assertions went red against the new value, and they are re-stated here as
+	// the behaviour the level now has.
 	//
-	// The antagonist's spawn sits 741 cm OUTSIDE the park wall
-	// (art_pass_park_v2.py:253 -> X -2500 against a west inner face at -1760). His
-	// WanderRadius is 1800 cm (GNThreat.h:42). Three consequences, all measured:
-	//
-	//   1. The disc penetrates the walled interior by 1059 cm, covering at most
-	//      27.6 % of it, and that 27.6 % is the NORTH-WEST CORNER only.
-	//   2. The plaza - carousel, gazebo and horse statue all at (0,0,0), the centre
-	//      of the level and the only place with a 560 cm no-plant keep-out - is
-	//      2915 cm away, which is 1116 cm OUTSIDE the disc. He does not patrol the
-	//      middle of his own level.
-	//   3. The objective, TargetPoint_0 at (-2100,-2100), is 3622 cm away: 1822 cm
-	//      outside the disc. The thing the player walks toward is never patrolled.
-	//
-	// WHY THIS IS TestFalse AND NOT A FAILED ASSERTION. If the level is fixed -
-	// and it should be, that is the whole point of the patch proposal - this test
-	// goes RED, which is CORRECT: it forces whoever fixes it to come here and
-	// update the finding and the report. The alternative, asserting the desired
-	// behaviour, ships a failing test into a suite whose value is that it is
-	// 100/100 green, and a red suite is a suite nobody reads.
-	// _staging/build/gameplay_park.py --preflight is the instrument that fails on
-	// this, loudly, with a non-zero exit code.
-	TestFalse(*FString::Printf(
-		TEXT("CHARACTERISATION (fix me): his %.0f cm patrol disc does NOT reach the plaza. He spawns "
-			"(%.0f, %.0f), which is %.0f cm OUTSIDE the west wall, and the plaza is at (0,0) - %.0f cm away, "
-			"%.0f cm beyond the disc. The level's centre, and the only place with a keep-out, is never "
-			"patrolled."),
-		Radius, ThreatSpawnX, ThreatSpawnY, ToWall, ToPlaza, ToPlaza - Radius),
+	// Measured at the new spawn (WanderRadius 1800 cm, GNThreat.h:42):
+	//   1. the plaza at (0,0) is 949 cm away - INSIDE the disc. The level's centre,
+	//      and the only place with a 560 cm keep-out, is patrolled for the first
+	//      time.
+	//   2. the objective, TargetPoint_0 at (-2100,-2100), is 3842 cm away and is
+	//      STILL 2042 cm outside the disc. That stays open on purpose: the marker
+	//      sits on the apron outside the walls, and "the thing the player walks
+	//      toward is never patrolled" is a level-design decision (where the
+	//      objective belongs), not something a spawn move can settle.
+	//   3. ToWall is now 0 cm - he is inside the ring.
+	TestTrue(*FString::Printf(
+		TEXT("FIXED 2026-11-02: his %.0f cm patrol disc NOW REACHES the plaza. He spawns (%.0f, %.0f), "
+			"which is %.0f cm inside the walled interior, and the plaza at (0,0) is %.0f cm away - "
+			"%.0f cm INSIDE the disc. It used to be 1116 cm outside it, from a spawn 741 cm beyond the "
+			"west wall."),
+		Radius, ThreatSpawnX, ThreatSpawnY, Radius - ToPlaza, ToPlaza, Radius - ToPlaza),
 		ToPlaza <= Radius);
 
 	TestFalse(*FString::Printf(
-		TEXT("CHARACTERISATION (fix me): his %.0f cm patrol disc does NOT reach the objective. TargetPoint_0 "
-			"(-2100,-2100) is %.0f cm from his spawn, %.0f cm beyond the disc, so the thing the player walks "
-			"toward all night is never patrolled."),
+		TEXT("STILL OPEN: his %.0f cm patrol disc does NOT reach the objective. TargetPoint_0 "
+			"(-2100,-2100) is %.0f cm from his spawn, %.0f cm beyond the disc. The marker is on the apron "
+			"outside the walls, so this is a question about where the objective belongs, not about the "
+			"antagonist's placement - the spawn move above cannot reach it."),
 		Radius, ToObjective, ToObjective - Radius),
 		ToObjective <= Radius);
 
-	// The spawn itself, which is the root of both findings and the cheapest thing
-	// in the level to change.
+	// The spawn itself - the root of both findings above, and a pure level edit.
 	TestTrue(*FString::Printf(
-		TEXT("his spawn is OUTSIDE the park wall - %.0f cm beyond the nearest interior point - which is the "
-			"root cause of both findings above. %.0f cm is a level edit (BP_Threat_C_0's transform), not a code "
-			"change, and it is the single highest-yield gameplay change available in L_ParkNight"),
-		ToWall, ToWall),
-		ToWall > 0.0f);
+		TEXT("FIXED 2026-11-02: his spawn is INSIDE the park wall (%.0f cm beyond the nearest interior "
+			"point, i.e. clamped onto it). He used to stand 741 cm OUTSIDE it, which is why his patrol "
+			"covered only the north-west corner. That was a level edit (BP_Threat_C_0's transform), not a "
+			"code change."),
+		ToWall),
+		ToWall <= 1.0f);
 
 	ParkFinding(*this, FString::Printf(
-		TEXT("L_ParkNight patrol geometry. Spawn (-2500, 1500) [art_pass_park_v2.py:253]; walled interior "
-			"X[-1760..1760] Y[-1110..1460] = %.0f x %.0f cm [art_pass_park_v2_plan.txt:115]. Spawn to "
-			"nearest interior point: %.0f cm. Spawn to plaza: %.0f cm. Spawn to objective: %.0f cm. Spawn to "
-			"PlayerStart: %.0f cm. WanderRadius: %.0f cm [GNThreat.h:42]. The disc therefore penetrates the "
-			"playable envelope by %.0f cm, covering at most %.0f cm^2 of %.0f cm^2 = %.1f %%, all of it in "
-			"the north-west corner, and both the plaza (%.0f cm) and the objective (%.0f cm) are outside it. "
-			"Wander samples a box of +/- WanderRadius around SpawnAnchor and projects each sample onto the "
-			"navmesh (GNThreat.cpp:1440-1456), so the effective patch is the disc INTERSECTED WITH the walkable "
-			"world - the figure above is the upper bound. This is the only test in the project that makes a "
-			"level-relative claim about the antagonist."),
-		ParkLongAxisCm, ParkShortAxisCm, ToWall, ToPlaza, ToObjective, ToPlayerStart, Radius,
-		Radius - ToWall, CoveredArea, InteriorArea, CoveragePercent, ToPlaza, ToObjective));
+		TEXT("L_ParkNight patrol geometry, re-measured 2026-11-02. Spawn (%.0f, %.0f) [was (-2500, 1500); "
+			"moved by _staging/w76_park_fix.py]; walled interior X[-1760..1760] Y[-1110..1460] = %.0f x "
+			"%.0f cm [art_pass_park_v2_plan.txt:115]. Spawn to nearest interior point: %.0f cm. Spawn to "
+			"plaza: %.0f cm (INSIDE the %.0f cm disc). Spawn to objective: %.0f cm (still outside it). "
+			"Spawn to PlayerStart: %.0f cm. The disc now covers %.0f cm^2 of %.0f cm^2 = %.1f %% of the "
+			"playable envelope and it is centred on the level instead of on the north-west corner. Wander "
+			"samples a box of +/- WanderRadius around SpawnAnchor and projects each sample onto the navmesh "
+			"(GNThreat.cpp:1440-1456), so the effective patch is the disc INTERSECTED WITH the walkable "
+			"world - the figure above is the upper bound."),
+		ThreatSpawnX, ThreatSpawnY, ParkLongAxisCm, ParkShortAxisCm, ToWall, ToPlaza, Radius,
+		ToObjective, ToPlayerStart, CoveredArea, InteriorArea, CoveragePercent));
 
 	return true;
 }
@@ -880,11 +887,15 @@ bool FGNParkObjectiveIsATenthOfTheNightTest::RunTest(const FString& Parameters)
 	const float NightSeconds = 6.0f * SecondsPerGameHour;
 
 	// PlayerStart_0 -> TargetPoint_0, straight line, from the authored anchors.
-	// This UNDERSTATES the route - art_pass_park_v2_plan.txt:83-87 measures the real
-	// corridors as playerstart->gate 2305 cm, gate->plaza 1150 cm, plaza->north
-	// 1310 cm - so the true crossing is longer and the ratio below is an OPTIMISTIC
-	// bound. Stating it that way is the point: the conclusion does not depend on
-	// the exact route.
+	//
+	// RE-POINTED 2026-11-02. PlayerStart_0 moved from (2100, -2100) to
+	// (-240, -1050) - inside the park, facing the plaza - so the objective is now
+	// 2136 cm away instead of 4200, and the corridor note below is stale for the
+	// first leg: the player no longer walks playerstart->gate 2305 cm, he starts
+	// inside the gate. The conclusion is unchanged and is stronger: the crossing
+	// is SHORTER, so the clock is even less able to be the pressure. The ratio
+	// below remains an OPTIMISTIC bound on the real route, which is the point -
+	// the conclusion does not depend on the exact route.
 	const float ObjectiveCm = PlanarDistanceCm(
 		PlayerStartX, PlayerStartY, TargetPointX, TargetPointY);
 	const float WalkSeconds = ObjectiveCm / Character->GetWalkSpeed();
@@ -1874,29 +1885,42 @@ bool FGNParkSpawnAnchorIsTheDesignStartTest::RunTest(const FString& Parameters)
 {
 	using namespace GNGameplayParkTestPrivate;
 
-	// ⛔ THIS TEST CORRECTS THE FILE'S OWN PREMISE. `PlayerStartX/Y` at :160-161
-	// have always been (2100, -2100) = the plan's `PlayerStart_0`, and this file
-	// is GREEN against them while the shipped game spawned the player 740 cm
-	// west and 2940 cm north of the park's own wall ring. The suite was
-	// asserting the right anchor against a level that was not using it - AGENTS.md
-	// §3 trap 8 again, a characterisation test faithful to a plan the level had
-	// diverged from.
+	// ? THIS TEST HAS NOW BEEN REWRITTEN TWICE, and the second rewrite is the
+	// one that matters.
 	//
-	// Both positions below are MEASURED this session from the level itself, one
-	// pass over every actor with the map asserted three ways
-	// (_staging/w13_park_census.json, 314 actors):
+	// WRITE 1 (2026-10-01) corrected the file's premise: `PlayerStartX/Y` had
+	// always been (2100, -2100), the plan's `PlayerStart_0`, and the file was
+	// GREEN against it while the shipped game rejected that start and spawned the
+	// player at the engine fallback instead. That was AGENTS.md 3 trap 8, a
+	// characterisation test faithful to a plan the level had diverged from.
 	//
-	//   PlayerStart_0  label "PS_Ignat"           ( 2100, -2100, 200)
-	//   PlayerStart_1  label "PlayerStart_PIEGate"(-2500,  4400, 124)
+	// WRITE 2 (2026-11-02) is the one the playtest forced. The old assertion was
+	// "the design spawn is SOUTH of the ring and deliberately NOT inside it",
+	// which was true and WAS the bug: a player who starts 30 m from the park, on
+	// an empty slab, facing AWAY from it - with the only gate shut - has no
+	// gameplay to find. `_staging/w76_park_fix.py` moved `PS_Ignat` from
+	// (2100, -2100) to (-240, -1050): 60 cm inside the south wall's inner face,
+	// facing the plaza (yaw 90). The assertion is therefore inverted on purpose,
+	// and it is the load-bearing one in this file - reverting the constant to
+	// (2100, -2100) turns it RED.
+	//
+	// Both starts below are MEASURED from the level, one pass over every actor
+	// with the map asserted three ways:
+	//
+	//   PlayerStart_0  label "PS_Ignat"           (-240, -1050, 103.1) yaw 90
+	//       _staging/w76_park_fix.json (.after._starts), 2026-11-02
+	//   PlayerStart_1  label "PlayerStart_PIEGate"(-2500, 4400, 124)
+	//       _staging/w13_park_census.json, 2026-09-30
 	//
 	// and the wall ring's inner faces are measured from the 17 ParkWall_*
 	// AABBs, which agree to the centimetre: X[-1760, +1760], Y[-1110, +1460].
-	static constexpr float DesignSpawnX = 2100.0f;
-	static constexpr float DesignSpawnY = -2100.0f;
+	static constexpr float DesignSpawnX = -240.0f;
+	static constexpr float DesignSpawnY = -1050.0f;
 	static constexpr float AccidentSpawnX = -2500.0f;
 	static constexpr float AccidentSpawnY = 4400.0f;
 	static constexpr float InnerWestX = -1760.0f;
 	static constexpr float InnerEastX = 1760.0f;
+	static constexpr float InnerSouthY = -1110.0f;
 	static constexpr float InnerNorthY = 1460.0f;
 
 	// The anchor this file asserts on is the one the game now spawns at, and it
@@ -1906,13 +1930,28 @@ bool FGNParkSpawnAnchorIsTheDesignStartTest::RunTest(const FString& Parameters)
 		PlayerStartX, DesignSpawnX);
 	TestEqual(TEXT("and its PlayerStartY likewise"), PlayerStartY, DesignSpawnY);
 
-	// The design spawn is 340 cm outside the east wall and 990 cm south of it, in
-	// the apron INSIDE the chain fence at y = -2350 - which is where a spawn
-	// belongs for a level whose stated objective is a walk to TargetPoint_0 at
-	// (-2100, -2100). It is deliberately NOT inside the ring.
-	TestTrue(TEXT("the design spawn is SOUTH of the ring, on the objective side, not north of it "
-		"where the accident put the player"),
-		DesignSpawnY < 0.0f);
+	// ---- THE LOAD-BEARING ASSERTION OF THE WHOLE FILE ------------------------
+	//
+	// The player must start INSIDE the walled park. Everything else in this file
+	// is a claim about numbers; this one is the claim the playtest was about, and
+	// it is the assertion that fails on the old level.
+	TestTrue(*FString::Printf(
+		TEXT("FIXED 2026-11-02: the spawn the game uses is INSIDE the walled park "
+			"- (%.0f, %.0f) against the inner rect X[%.0f..%.0f] Y[%.0f..%.0f]. It used to be "
+			"(2100, -2100): %.0f cm past the east face and %.0f cm south of the south face, "
+			"on the bare apron, facing away from the level."),
+		DesignSpawnX, DesignSpawnY, InnerWestX, InnerEastX, InnerSouthY, InnerNorthY,
+		2100.0f - InnerEastX, InnerSouthY - (-2100.0f)),
+		DesignSpawnX > InnerWestX && DesignSpawnX < InnerEastX
+		&& DesignSpawnY > InnerSouthY && DesignSpawnY < InnerNorthY);
+
+	// Inside, but not in the middle of the plaza: the spawn sits in the south
+	// third of the envelope, behind the gate, so the walk north IS the level.
+	TestTrue(*FString::Printf(
+		TEXT("and it sits in the SOUTH third of the envelope (%.0f cm north of the south inner face, "
+			"%.0f cm from the north one), so the plaza is ahead of the player rather than behind him"),
+		DesignSpawnY - InnerSouthY, InnerNorthY - DesignSpawnY),
+		DesignSpawnY < InnerSouthY + 0.35f * (InnerNorthY - InnerSouthY));
 
 	TestTrue(TEXT("the ACCIDENT spawn is outside the ring on both axes, which is the defect this "
 		"measures"),

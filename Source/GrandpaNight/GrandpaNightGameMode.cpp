@@ -354,6 +354,50 @@ AGrandpaNightGameMode::AGrandpaNightGameMode()
 // player spawns at the PlayerStart nearest the centroid of the level's authored
 // geometry THAT A PAWN ACTUALLY FITS IN. The spawnability half is not a
 // nicety - it is the half that decides whether there is a player at all.
+//
+// ============================================================================
+// ? CORRECTION 2026-11-02 - THE PLACEMENT WAS FIXED, SO EVERY POSITION ABOVE IS
+//    NOW HISTORY. The RULE is unchanged and still correct; the COORDINATES in
+//    this block are stale and are recorded as stale rather than deleted.
+// ============================================================================
+//
+// A playtest report - "where is the gameplay, and why can't I get into the
+// park?" - sent a lane into the packaged build with real input instead of into
+// this comment, and the answer was that the rule above is doing exactly what it
+// says on a level whose inputs were wrong:
+//
+//   * `PlayerStart_0` was outside the park, 2975 cm from the geometry centroid,
+//     facing +X, i.e. AWAY from the level. The centroid rule therefore PICKED
+//     the right marker - the nearest one - and the player spawned on an empty
+//     moonlit slab with the park 30 m behind him.
+//   * The park's only gate was CLOSED and its 330 cm opening was filled by a
+//     295 cm leaf, leaving 17.5 cm a side against a 44 cm agent radius. The
+//     park was sealed to the navmesh, not merely to the eye.
+//   * `BP_Threat_C_0` at (-2500, 1500) was 741 cm OUTSIDE the wall ring, so his
+//     1800 cm patrol disc covered only the north-west corner of a park nobody
+//     could enter.
+//
+// `_staging/w76_park_fix.py` (result: `_staging/w76_park_fix.json`) moved all
+// three, in the LEVEL, with no change to this rule and no change to any
+// spawnability test:
+//
+//   PlayerStart_0   (2100, -2100, 200) yaw 0    -> (-240, -1050, 103.1) yaw 90
+//   BP_Threat_C_0   (-2500, 1500, 116)          -> (300, 900, 103.1)
+//   ParkGate        (0, -1150, 0) yaw 0         -> (-147.5, -1297.5, 0) yaw -90
+//
+// `PlayerStart_0` is now 60 cm inside the south wall's inner face and faces the
+// plaza; the gate leaf hangs OUTWARD down the apron and leaves a measured
+// 306.3 cm clear doorway; the antagonist is inside his own park with the plaza
+// inside his disc. The old `dist_to_centroid=2971.3cm` line above is therefore
+// the receipt for the defect, not for the current level.
+//
+// WHAT DID NOT CHANGE: the centroid rule, `CanPawnFitAt`, the fallback order,
+// and the fact that a marker a pawn does not fit in is demoted rather than
+// used. `PlayerStart_1` at (-2500, 4400) is untouched and remains the fallback
+// for an empty world - it is simply no longer the operative start, because the
+// full census in `w18_RECEIPT.md` moved the one tree that encumbered
+// `PlayerStart_0` and `pawn_fits=1` is now the measured state.
+//
 // ============================================================================
 
 bool AGrandpaNightGameMode::CanPawnFitAt(const APlayerStart& Start) const
