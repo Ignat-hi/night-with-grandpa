@@ -242,3 +242,129 @@ clock running. A legend that soft-locked the page would have shown here.
 | `Research/evidence/w89d_settings_legend_ru.png` | the shipped legend |
 | `Research/evidence/w89d_back_returns_mainmenu.png` | Back still returns to the main menu |
 | `Research/evidence/w89d_play_resumes_night.png` | the menu still starts the night (clock 00:03) |
+
+---
+
+## 9. Review pass, 2026-11-04 — five holes closed and proven able to fail
+
+A cold read of `6ce7e02` was run against the shipped code. It found no crash and no
+wrong text on screen, and it found that **three of the assertions which were supposed to keep
+this section honest could not fail for the reason the section exists**. That is the same defect
+class as the settings soft-lock: the field is set, the screen is wrong. All five are closed;
+two are proven by reverting the product and watching the named test go red.
+
+### 9.1 What was holey, and what now closes it
+
+| # | The hole | Why it mattered | The fix |
+|---|---|---|---|
+| 1 | `Claimed ⊆ Bound` was asserted **per key, over a hand-written list of nine actions** | A **tenth** action's key is in `Bound` and never in `Claimed`; the loop never looks at it. Adding a verb is exactly how this project grows — peek arrived as one `MapKey` call | `TestEqual(Claimed.Num(), Bound.Num())` — subset is already asserted, so equal size is equal sets |
+| 2 | Nothing compared **legend rows to verbs** | Two verbs merged into one line lose a verb and keep every key claimed, so every per-key assertion stays green | `TestEqual(ControlLegend().Num(), Actions.Num())` |
+| 3 | No test ever set a language | `Row.Keys` is the **English** label. Reverting the selection at `GNMenuWidget.cpp:2780` to `Row.Keys` reproduces the shipped frame defect — "arrows"/"mouse" on a Russian page — and **every assertion still passed** | Two `FScopedLanguage` blocks, one per language, asserting the labels *move* — and that the other language's words are absent |
+| 4 | `Body.Contains(Row.Keys)` | `"C"` is inside `"Ctrl"`. The crouch line could vanish and the check still pass | The block is split on `\n` (`ParseIntoArray`) and each line must **start** with one of that row's two labels **and contain its verb**; the verbs are distinct, so the pair identifies the row |
+| 5 | `GetControlsLegendBody()` — the **member that fed** the block | It is assigned before the `UTextBlock` exists and before it is added to the page, so "the page carries the legend" could pass with no widget in the tree at all | `GetRenderedText("GNMenuControlsLegend")` / `("GNMenuControlsHeading")`, which asks the widget tree |
+
+Four smaller ones went with them: the block no longer ends in a **trailing newline** (the loop
+appended one after every line, so an uncounted empty tenth line rode along — and `Lines.Num() == 9`
+now pins its absence); the numeral scan covers `KeysRu` as well as the other three fields; a dead
+`if (!bOk) break;` is gone; and `ControlsLegendBody` / `ControlsLegendLineCount` are **reset before**
+the `PageBox` guard rather than after it, so "cleared by every `RebuildRows`" is true instead of
+nearly true.
+
+### 9.2 The height metric now has one owner, and the test pins the measured number
+
+`4*GroupGap + LineCount*LegendLineHeight + 16` existed **three times** — in the section (with two
+literal `8`s), in `GetContentHeight` (with a literal `16` that restated those two `8`s), and again
+in the test. Restyling the heading's padding would have moved the painted page and left every
+assertion green. It is now `GNMenuLayout::LegendBlockHeight(int32)`, read by the widget's two slots
+and by `GetContentHeight`, and the test asserts (a) `GetContentHeight() == RowsOnly + LegendBlockHeight(n)`
+and (b) **`LegendBlockHeight(10) == 288`** — the number the render test measured against the page
+(`settings page content: 1436 px for 24 rows`, rows alone 1148). (b) is deliberately a pinned
+constant: it is the page-height metric the scroll box and the fit tests depend on, so moving it
+should cost a deliberate edit.
+
+`LegendLineHeight()` is still **one metric for two faces** (body 18 px, heading 21 px). The honest
+statement, now in the comment: 24 is right for the body, the heading's real line box is a few px
+taller, and nothing counts it separately — the page fits with room to spare, so the approximation
+errs in the safe direction. **Do not read it as a measurement of the heading.**
+
+### 9.3 The revert, and what it costs to prove it
+
+Both product reverts were applied **together** — the label selection forced to `Row.Keys`, and the
+`Q` row given `{ EKeys::Q, EKeys::SpaceBar }` with the `Space` row commented out — so that one build
+and one run would show two attributable reds. Assertion strings are unique per hole, so the
+attribution is unambiguous:
+
+```
+_staging\testrun_w89e_revert_nullrhi_nullrhi.log
+:6256  Expected 'one legend line per bound verb (a merged pair would hide a verb)'
+       to be 9, but it was 8.                      [GNMenuWidgetTests.cpp(4303)]
+:6499  Expected 'a Russian page names the arrows in Russian' to be true.
+                                                     [GNMenuWidgetTests.cpp(4523)]
+:6501  Expected 'and does not print the English words the shipped frame had'
+       to be false.                                  [GNMenuWidgetTests.cpp(4527)]
+```
+
+**255 found / 252 Success / 3 Fail** — the deliberate `EscapeAndLoseGates…` red plus exactly
+`ControlsLegendMatchesTheRealBindings` and `SettingsPageCarriesTheControlsLegend`. Restored →
+**255 / 254 / 1**.
+
+⛔ **Hole 4 was not proven by a separate revert, and the reason is worth writing down:** deleting a
+legend row now also trips hole 2's cardinality assertion, so a row-deletion run cannot separate
+"the line-wise check fired" from "the count check fired". The discrimination is structural —
+`StartsWith` on a per-line basis cannot be satisfied by `"C"` inside `"Ctrl"` — and the two
+assertions above it cover the same ground twice over. Marking it **proven-by-construction**, not
+proven-by-revert.
+
+### 9.4 Verification after restoration
+
+| Check | Result |
+|---|---|
+| Build, all three targets (`_staging\w63_build_all.ps1 -Tag w89f`) | `EXITCODE=0` each, `ALL BUILDS OK` |
+| Suite, `-nullrhi` | **255 found / 254 Success / 1 Fail**, `MISSING 0` — only the deliberate red |
+| Suite, RHI up | **262 found / 261 Success / 1 Fail**, `MISSING 0` — only the deliberate red |
+| Cook, Dev + Shipping | `DEV_EXIT=0`, `SHIP_EXIT=0`, `ALL COOKS OK`; archive exes SHA256-identical to the built binaries |
+| Cook, Dev + Shipping | `DEV_EXIT=0`, `SHIP_EXIT=0`, `ALL COOKS OK`; archive exes SHA256-identical to the built binaries (Dev `FF00FBA49AA6B678…`, Ship `38E9E15E2B9C2FF0…`, 180 867 072 B) |
+| Packaged gate, real mouse (`_staging\w73_back_fix_proof.ps1`, Dev archive, 1920×1080) | Settings reached (`rows=24`), legend legible at the scroll bottom, «Назад» at y=1017 → `menu state=MainMenu paused=1 origin=MainMenu` with **0** `menu world paused=0` lines; «Играть» at y=225 → `menu play RESUMED a night already in progress (no level travel)` |
+
+**The frame was read at native vision, and it is the third time it has earned its keep** —
+`Research\evidence\w89f_settings_legend_ru.png`: the heading «Управление» clears «Калибровка нитс»
+by a real seam, the nine lines sit ~24 px apart, the two device rows read «стрелки» and «мышь»
+(not "arrows"/"mouse"), and there is no dead space between «Esc — меню» and «Назад». The other two
+frames are `w89f_back_returns_mainmenu.png` and `w89f_play_resumes_night.png`.
+
+⚠ **The witness for the DESTINATION is the transition line, not the frame.** A screenshot of the
+main menu cannot show "the night is still paused" — the log can, and `menu world paused=0` was
+exactly the shape of the original defect.
+
+### 9.5 Also corrected in this pass, and it is the project's top defect class
+
+* `GNCharacter.h:80-82` justified the file-scope struct with **"a plain struct inside a UCLASS body
+  is the kind of declaration that is legal C++ and a UHT error"** — inherited lore, stated as fact,
+  never tested. Replaced with the two real reasons (it matches what this header already does for a
+  reflection-free type, and every caller can spell it `FGNControlLegendRow`).
+* Two prose `file:line` citations inside source comments (`GNCharacter.cpp:250-306`,
+  `:223-308`) became "the `MapKey` calls above". A line number in a source comment is the same
+  trap as one in a document: it reads as verified and is never re-opened.
+* `GetPalette().Label` → `Palette.Label` in the new lines, matching the surrounding file.
+
+### 9.6 Files changed by this pass
+
+| File | Change |
+|---|---|
+| `Source/GrandpaNight/Character/GNCharacter.h` | the file-scope comment tells the truth about why |
+| `Source/GrandpaNight/GNMenuWidget.h` | `LegendSectionGap()` / `LegendBlockPad()` / `LegendBlockHeight(int32)` declared beside `LegendLineHeight()` |
+| `Source/GrandpaNight/GNMenuWidget.cpp` | the three metric functions; both slots and `GetContentHeight` read them; trailing newline removed; legend reset moved above the guard; `Palette.` |
+| `Source/GrandpaNight/Tests/GNMenuWidgetTests.cpp` | two cardinalities; line-wise rendering; widget-tree read-back; two-direction language blocks; pinned 288 px |
+| `Research/evidence/w89f_settings_legend_ru.png` | the shipped legend after the review pass, read at native vision |
+| `Research/evidence/w89f_back_returns_mainmenu.png` | «Назад» landed on the main menu, still paused |
+| `Research/evidence/w89f_play_resumes_night.png` | «Играть» resumed the night: no soft-lock |
+
+The shipped table itself (`AGNCharacter::ControlLegend()`) was **not touched** by this pass — the
+five holes were all in what was checking it.
+
+### 9.7 What this still does not prove
+
+Unchanged from §7, and repeated because a green suite invites the wrong inference: **the legend is
+not on the HUD**, so a player who never opens the menu still learns nothing from it; there are no
+**gamepad** labels; there is no **rebind** screen; and the heading's line box is approximated
+rather than measured.

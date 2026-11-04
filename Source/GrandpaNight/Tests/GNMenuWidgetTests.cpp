@@ -4211,7 +4211,7 @@ bool FGNMenuControlsLegendMatchesTheRealBindings::RunTest(const FString& Paramet
 	return true;
 #else
 	// The CDO, not a spawned pawn: the constructor is what builds the mapping
-	// context (GNCharacter.cpp:223-308), and it runs once, for the CDO.
+	// context, and it runs once, for the CDO.
 	const AGNCharacter* const CDO = GetDefault<AGNCharacter>();
 	if (!TestNotNull(TEXT("the character CDO exists"), CDO))
 	{
@@ -4244,6 +4244,16 @@ bool FGNMenuControlsLegendMatchesTheRealBindings::RunTest(const FString& Paramet
 	// exist"; this says "every key of every action the pawn binds is on the
 	// screen". A new action, a rebound key, or a legend line deleted on its own
 	// each break it, and each is a real way for the help screen to lie.
+	//
+	// ? AND THAT IS NOT ENOUGH ON ITS OWN - found in review, and it is the hole
+	// on the path a developer actually walks. Claimed is built from the legend
+	// and Bound from the mapping context, so "every key of THESE NINE actions is
+	// claimed" passes for a TENTH action nobody wrote a line for: its key is in
+	// Bound, never in Claimed, and the loop never looks at it. Adding a verb is
+	// exactly how this project grows - peek was added as one MapKey call. The
+	// two cardinalities below close it: Claimed subset-of Bound is asserted
+	// above, so equal size means equal sets, and one line per action means two
+	// verbs cannot be merged into one row and lose a verb between them.
 	const TArray<UInputAction*> Actions = {
 		CDO->MoveAction, CDO->LookAction, CDO->FlashlightAction, CDO->ListenAction,
 		CDO->PeekAction, CDO->CrouchAction, CDO->SprintAction, CDO->JumpAction,
@@ -4251,10 +4261,6 @@ bool FGNMenuControlsLegendMatchesTheRealBindings::RunTest(const FString& Paramet
 	};
 	for (const UInputAction* Action : Actions)
 	{
-		if (!bOk)
-		{
-			break;
-		}
 		if (!TestNotNull(TEXT("the constructor created this input action"), Action))
 		{
 			bOk = false;
@@ -4290,6 +4296,13 @@ bool FGNMenuControlsLegendMatchesTheRealBindings::RunTest(const FString& Paramet
 			TEXT("the legend names %s and the pawn really binds it"), *Key.ToString()),
 			Bound.Contains(Key));
 	}
+
+	bOk &= TestEqual(
+		TEXT("the legend claims exactly the keys the pawn binds (subset is asserted above, so equal size is equal sets)"),
+		Claimed.Num(), Bound.Num());
+	bOk &= TestEqual(
+		TEXT("one legend line per bound verb (a merged pair would hide a verb)"),
+		AGNCharacter::ControlLegend().Num(), Actions.Num());
 
 	return bOk;
 #endif
@@ -4349,7 +4362,7 @@ bool FGNMenuControlsLegendIsBilingualAndHasNoNumerals::RunTest(const FString& Pa
 		bOk &= TestNotEqual(FString::Printf(TEXT("'%s' is translated, not copied"), *Row.Keys),
 			Row.VerbRu, Row.VerbEn);
 
-		for (const TCHAR* Field : { *Row.Keys, *Row.VerbRu, *Row.VerbEn })
+		for (const TCHAR* Field : { *Row.Keys, *Row.KeysRu, *Row.VerbRu, *Row.VerbEn })
 		{
 			for (int32 Index = 0; Field[Index] != TEXT('\0'); ++Index)
 			{
@@ -4413,22 +4426,40 @@ bool FGNMenuSettingsPageCarriesTheControlsLegend::RunTest(const FString& Paramet
 
 	bool bOk = true;
 
-	// THE LEGEND REACHED THE PAGE. A table that nothing renders is the same
-	// defect as a table that is wrong, and the row-count assertions elsewhere in
-	// this file would not notice either: the legend is text blocks, not rows.
+	// THE LEGEND REACHED THE PAGE - and it is read back from the WIDGET TREE, not
+	// from the member that fed it. GetControlsLegendBody() is assigned BEFORE the
+	// UTextBlock is constructed and before it is added to the page, so an
+	// assertion on it passes even if the block was never built: that is the
+	// "a table nobody renders" defect this test names, one indirection short of
+	// catching it. GetRenderedText asks the tree.
 	const FString Body = Widget->GetControlsLegendBody();
 	bOk &= TestFalse(TEXT("the settings page built a controls legend"), Body.IsEmpty());
+	const FString Rendered = Widget->GetRenderedText(TEXT("GNMenuControlsLegend"));
+	bOk &= TestFalse(TEXT("and the block is IN THE TREE, not only in the member"),
+		Rendered.IsEmpty());
+	bOk &= TestFalse(TEXT("with a heading above it"),
+		Widget->GetRenderedText(TEXT("GNMenuControlsHeading")).IsEmpty());
+
+	// ? LINE-WISE, NOT SUBSTRING. Body.Contains("C") is satisfied by "Ctrl", so a
+	// per-row substring check let the crouch line vanish in silence - it was the
+	// one row whose label is a prefix of another. Each line must START with one of
+	// that row's two labels and CONTAIN its verb, and the verbs are distinct, so
+	// the pair identifies the row and no other line can satisfy it.
+	TArray<FString> Lines;
+	Rendered.ParseIntoArray(Lines, TEXT("\n"), /*InCullEmpty*/ false);
 	for (const FGNControlLegendRow& Row : AGNCharacter::ControlLegend())
 	{
-		// The VERB identifies the line, not the key label: the label is
-		// language-dependent for the two rows that name a device rather than a
-		// key cap, so a test that pinned the English label would fail on a Russian
-		// page for the wrong reason - and pass with the line missing.
-		bOk &= TestTrue(FString::Printf(TEXT("the page prints the line for '%s'"), *Row.VerbEn),
-			Body.Contains(Row.VerbRu) || Body.Contains(Row.VerbEn));
-		bOk &= TestTrue(FString::Printf(TEXT("and the key label for '%s'"), *Row.VerbEn),
-			Body.Contains(Row.Keys) || (!Row.KeysRu.IsEmpty() && Body.Contains(Row.KeysRu)));
+		const bool bLinePresent = Lines.ContainsByPredicate([&Row](const FString& Line)
+		{
+			const bool bLabel = Line.StartsWith(Row.Keys)
+				|| (!Row.KeysRu.IsEmpty() && Line.StartsWith(Row.KeysRu));
+			return bLabel && (Line.Contains(Row.VerbRu) || Line.Contains(Row.VerbEn));
+		});
+		bOk &= TestTrue(FString::Printf(TEXT("one rendered line reads '<keys> - %s'"), *Row.VerbEn),
+			bLinePresent);
 	}
+	bOk &= TestEqual(TEXT("the rendered block is one line per verb, and has no empty tenth line"),
+		Lines.Num(), AGNCharacter::ControlLegend().Num());
 	bOk &= TestEqual(TEXT("the legend is a heading plus one line per verb"),
 		Widget->GetControlsLegendLineCount(), AGNCharacter::ControlLegend().Num() + 1);
 
@@ -4441,19 +4472,24 @@ bool FGNMenuSettingsPageCarriesTheControlsLegend::RunTest(const FString& Paramet
 	bOk &= TestEqual(TEXT("the legend did not add a row, so it is not a focus stop"),
 		Widget->GetRows().Num(), ExpectedRows);
 
-	// The page's own height now counts the block - see GetContentHeight. Without
-	// this the number the fit tests read would under-report the one page that
-	// scrolls by about 240px, and the arithmetic would be the thing that lies.
+	// The page's own height now counts the block, and the metric has ONE owner.
 	const float RowsOnly = GNMenuLayout::PageContentHeight(Widget->GetRows().Num(),
 		nullptr, 0, /*bHasEyebrow*/ false, /*bHasSubtitle*/ false);
-	const float ExpectedWithLegend = RowsOnly
-		+ GNMenuLayout::Spacing().GroupGap * 4.0f
-		+ static_cast<float>(Widget->GetControlsLegendLineCount()) * GNMenuLayout::LegendLineHeight()
-		+ 16.0f;
+	const float LegendHeight =
+		GNMenuLayout::LegendBlockHeight(Widget->GetControlsLegendLineCount());
 	bOk &= TestTrue(FString::Printf(
 		TEXT("the settings height counts the legend (%.1f px, rows alone %.1f)"),
 		Widget->GetContentHeight(), RowsOnly),
-		FMath::IsNearlyEqual(Widget->GetContentHeight(), ExpectedWithLegend, 1.0f));
+		FMath::IsNearlyEqual(Widget->GetContentHeight(), RowsOnly + LegendHeight, 1.0f));
+
+	// ? AND THE METRIC IS THE SHIPPED ONE, not merely self-consistent: 32 above
+	// the heading, ten lines of 24, 8 under the heading and 8 under the block =
+	// 288. That number is measured against the real page - "settings page content:
+	// 1436 px for 24 rows" with rows alone at 1148 - so a restyle that moves the
+	// section break has to move this line too, deliberately.
+	bOk &= TestTrue(FString::Printf(
+		TEXT("the legend contributes 288 px for ten lines, not %.1f"), LegendHeight),
+		FMath::IsNearlyEqual(LegendHeight, 288.0f, 1.0f));
 
 	// And it belongs to the page that built it. A legend left behind on the main
 	// menu would be a paragraph under Play.
@@ -4461,6 +4497,36 @@ bool FGNMenuSettingsPageCarriesTheControlsLegend::RunTest(const FString& Paramet
 	bOk &= TestTrue(TEXT("the legend is gone when the page is"), Widget->GetControlsLegendBody().IsEmpty());
 	bOk &= TestEqual(TEXT("and its line count went with it"),
 		Widget->GetControlsLegendLineCount(), 0);
+
+	// ? AND THE TWO LABELS, IN BOTH DIRECTIONS - because NOTHING ABOVE CAN SEE
+	// THEM. The per-row assertions accept either label, so they pass on a Russian
+	// page whose "mouse" row still says "mouse": that was the defect the packaged
+	// frame caught (Research/evidence/w89_settings_legend_before_ru.png), and a
+	// revert of the label selection would leave every assertion above green. So
+	// the page is rebuilt under an explicit override in each language and the
+	// labels are asserted to MOVE.
+	{
+		FScopedLanguage English(EGNMenuLanguage::English);
+		Widget->ShowPage(EGNMenuPage::Settings);
+		const FString EnglishBody = Widget->GetRenderedText(TEXT("GNMenuControlsLegend"));
+		bOk &= TestTrue(TEXT("an English page names the arrows in English"),
+			EnglishBody.Contains(TEXT("arrows")));
+		bOk &= TestTrue(TEXT("and the mouse device in English"),
+			EnglishBody.Contains(TEXT("mouse")));
+		bOk &= TestFalse(TEXT("and does not print the Russian label"),
+			EnglishBody.Contains(TEXT("\u0441\u0442\u0440\u0435\u043b\u043a\u0438")));
+	}
+	{
+		FScopedLanguage Russian(EGNMenuLanguage::Russian);
+		Widget->ShowPage(EGNMenuPage::Settings);
+		const FString RussianBody = Widget->GetRenderedText(TEXT("GNMenuControlsLegend"));
+		bOk &= TestTrue(TEXT("a Russian page names the arrows in Russian"),
+			RussianBody.Contains(TEXT("\u0441\u0442\u0440\u0435\u043b\u043a\u0438")));
+		bOk &= TestTrue(TEXT("and the mouse device in Russian"),
+			RussianBody.Contains(TEXT("\u043c\u044b\u0448\u044c")));
+		bOk &= TestFalse(TEXT("and does not print the English words the shipped frame had"),
+			RussianBody.Contains(TEXT("arrows")) || RussianBody.Contains(TEXT("mouse")));
+	}
 
 	Fixture.Destroy();
 	return bOk;

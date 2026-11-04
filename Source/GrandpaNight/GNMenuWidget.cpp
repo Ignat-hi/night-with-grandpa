@@ -411,7 +411,43 @@ float GNMenuLayout::LegendLineHeight()
 	// the legend is not a row - it has no inset, no slab and no value column -
 	// so it cannot borrow RowHeight's 55px, and a legend measured as rows would
 	// over-report the page by about 280px on the one page that already scrolls.
+	//
+	// ? ONE METRIC FOR TWO FACES, and it is an approximation the receipt says so
+	// about: the BODY is drawn at TypeScale().Value (18) and the HEADING at
+	// TypeScale().Row (21). 24 is right for the body; the heading's real line box
+	// is a few px taller and nothing counts it separately. The rendered frame
+	// shows the page fits with room to spare (the scroll box is there for the
+	// overflow it already had), so the approximation is safe in the direction it
+	// errs - but do not read this number as a measurement of the heading.
 	return 24.0f;
+}
+
+float GNMenuLayout::LegendSectionGap()
+{
+	// Four GroupGaps above the heading. The destructive band uses ONE GroupGap to
+	// say "this row is not like the others"; a section is a bigger claim than a
+	// row, so it gets four.
+	return Spacing().GroupGap * 4.0f;
+}
+
+float GNMenuLayout::LegendBlockPad()
+{
+	// Under the heading and under the block: the same 8px twice, named once.
+	return Spacing().GroupGap;
+}
+
+float GNMenuLayout::LegendBlockHeight(int32 LineCount)
+{
+	// ? THE LEGEND'S WHOLE CONTRIBUTION TO THE PAGE, IN ONE FUNCTION. It is
+	// computed here and nowhere else because it was first written THREE times -
+	// once in the section (with literal 8s), once in GetContentHeight (with a
+	// literal 16 that restates those two 8s) and once in the test (a third copy
+	// of the whole formula). Changing the heading's bottom padding then moved the
+	// painted page and left every assertion green, which is the "a test that
+	// asserts a copy" defect this file's own layout comment rejects.
+	return LegendSectionGap()
+		+ static_cast<float>(LineCount) * LegendLineHeight()
+		+ 2.0f * LegendBlockPad();
 }
 
 float GNMenuLayout::PageContentHeight(int32 RowCount, const EGNMenuRowBand* Bands,
@@ -2559,6 +2595,14 @@ void UGNMenuWidget::BuildTree()
 
 void UGNMenuWidget::RebuildRows()
 {
+	// ? THE LEGEND IS CLEARED BEFORE THE GUARD, NOT AFTER IT. The header says
+	// "cleared by every RebuildRows", and a legend left behind on a page that
+	// then failed to rebuild would be text from the PREVIOUS page - the exact
+	// stale-state shape this reset exists to prevent. Unreachable today (a null
+	// PageBox means a WBP owns the tree, in which case this was never set), but
+	// the doc should be true rather than nearly true.
+	ControlsLegendBody.Reset();
+	ControlsLegendLineCount = 0;
 	if (PageBox == nullptr)
 	{
 		return;
@@ -2566,11 +2610,10 @@ void UGNMenuWidget::RebuildRows()
 	PageBox->ClearChildren();
 	Rows.Reset();
 	RowBands.Reset();
-	// The legend is page furniture, not a row, so it is reset here beside the
-	// two arrays that ARE the page. A stale line count would inflate the height
-	// of whichever page was built next.
-	ControlsLegendBody.Reset();
-	ControlsLegendLineCount = 0;
+	// The legend is page furniture, not a row, so it is reset beside the two
+	// arrays that ARE the page. A stale line count would inflate the height of
+	// whichever page was built next. (Reset at the top of this function - see
+	// there - so the guard cannot return with a stale body.)
 
 	UGNMenuSystem* Menu = ResolveMenu();
 
@@ -2703,7 +2746,7 @@ void UGNMenuWidget::AddControlsLegendSection()
 	{
 		Heading->SetText(FText::FromString(bRussian ? TEXT("Управление") : TEXT("Controls")));
 		Heading->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Row));
-		Heading->SetColorAndOpacity(FSlateColor(GetPalette().Label));
+		Heading->SetColorAndOpacity(FSlateColor(Palette.Label));
 		if (UVerticalBoxSlot* HeadingSlot = PageBox->AddChildToVerticalBox(Heading))
 		{
 			// ? FOUR GROUP GAPS, NOT FOUR ROW GAPS. The first version wrote
@@ -2713,9 +2756,10 @@ void UGNMenuWidget::AddControlsLegendSection()
 			// row. A row gap separates two rows; a section is a GroupGap (8px),
 			// and four of those is 32 - the same unit the destructive band uses
 			// to say "this row is not like the others", multiplied because a
-			// section is a bigger claim than a row.
+			// section is a bigger claim than a row. The two figures are read from
+			// LegendSectionGap/LegendBlockPad, so GetContentHeight cannot disagree.
 			HeadingSlot->SetPadding(FMargin(0.0f,
-				GNMenuLayout::Spacing().GroupGap * 4.0f, 0.0f, 8.0f));
+				GNMenuLayout::LegendSectionGap(), 0.0f, GNMenuLayout::LegendBlockPad()));
 			HeadingSlot->SetHorizontalAlignment(HAlign_Left);
 			HeadingSlot->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
 		}
@@ -2739,6 +2783,12 @@ void UGNMenuWidget::AddControlsLegendSection()
 		Body += TEXT("\n");
 		++ControlsLegendLineCount;
 	}
+	// ? NO TRAILING NEWLINE. The loop appends one after every line, so the block
+	// would end with an empty tenth line that nothing counts - and an under-count
+	// is the unsafe direction on the one page whose height is compared against a
+	// frame. Rendered impact of the empty line was UNVERIFIED; removing it costs
+	// nothing either way.
+	Body.RemoveFromEnd(TEXT("\n"));
 	ControlsLegendBody = Body;
 
 	UTextBlock* Block = WidgetTree->ConstructWidget<UTextBlock>(
@@ -2747,13 +2797,13 @@ void UGNMenuWidget::AddControlsLegendSection()
 	{
 		Block->SetText(FText::FromString(Body));
 		Block->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Value));
-		Block->SetColorAndOpacity(FSlateColor(GetPalette().Value));
+		Block->SetColorAndOpacity(FSlateColor(Palette.Value));
 		// No wrapping: every line is short, and a wrapped key line would break
 		// the one-to-one reading between a key and its verb.
 		Block->SetAutoWrapText(false);
 		if (UVerticalBoxSlot* BlockSlot = PageBox->AddChildToVerticalBox(Block))
 		{
-			BlockSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, 8.0f));
+			BlockSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, GNMenuLayout::LegendBlockPad()));
 			BlockSlot->SetHorizontalAlignment(HAlign_Left);
 			BlockSlot->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
 		}
@@ -3419,13 +3469,11 @@ float UGNMenuWidget::GetContentHeight() const
 	// function whose job is the honest page height under-report the page by the
 	// whole block - and the block is ~240px, on the page that already scrolls.
 	//
-	// The gap above the heading is the same four-group-gap figure the widget
-	// applied, read from the same function, so the arithmetic and the layout
-	// cannot disagree about what a section break costs.
+	// The gap above the heading, the line height and the padding are NOT restated
+	// here: LegendBlockHeight owns them, and the widget's two slots read the same
+	// two functions. This used to be a third copy of the formula.
 	const float LegendHeight = (ControlsLegendLineCount > 0)
-		? GNMenuLayout::Spacing().GroupGap * 4.0f
-			+ static_cast<float>(ControlsLegendLineCount) * GNMenuLayout::LegendLineHeight()
-			+ 16.0f	// the 8px under the heading and the 8px under the block
+		? GNMenuLayout::LegendBlockHeight(ControlsLegendLineCount)
 		: 0.0f;
 
 	return RowsHeight + LegendHeight;

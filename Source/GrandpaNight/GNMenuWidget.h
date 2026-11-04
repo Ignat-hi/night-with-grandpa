@@ -324,6 +324,21 @@ namespace GNMenuLayout
 	 *  arithmetic exists to be the honest one. */
 	GRANDPANIGHT_API float LegendLineHeight();
 
+	/** The section break above the legend heading: four GroupGaps. The widget's
+	 *  heading slot and GetContentHeight both read it, so a restyled section
+	 *  moves the painted page and the arithmetic together. */
+	GRANDPANIGHT_API float LegendSectionGap();
+
+	/** The padding under the heading and under the block - the same 8 px twice,
+	 *  named once, for the same reason. */
+	GRANDPANIGHT_API float LegendBlockPad();
+
+	/** The legend's whole contribution to the page height, from the three
+	 *  figures above. ONE owner: this was first written three times (widget,
+	 *  GetContentHeight, and a test copy), and changing the heading's padding
+	 *  then moved the painted page while every assertion stayed green. */
+	GRANDPANIGHT_API float LegendBlockHeight(int32 LineCount);
+
 	/** The bands the two pages are laid out in, in reading order. Public so a
 	 *  test can ask the page's own policy what its grouping is, instead of
 	 *  hardcoding a list that would drift from RebuildRows. */

@@ -77,9 +77,13 @@ enum class EGNBatteryBand : uint8
  * One line of the controls legend: the key caps as a player reads them, the
  * verb in both languages, and the FKeys the line claims are bound.
  *
- * Declared at file scope, above the UCLASS, like EGNBatteryBand above it: UHT
- * parses this header, and a plain struct inside a UCLASS body is the kind of
- * declaration that is legal C++ and a UHT error.
+ * Declared at file scope, above the UCLASS, like EGNBatteryBand above it. Two
+ * reasons, and NEITHER of them is "UHT would reject it": a nested struct of a
+ * UCLASS is ordinary C++ and this project has no evidence that UHT objects to
+ * one. File scope matches what this header already does for a reflection-free
+ * type, and it lets every caller spell it FGNControlLegendRow instead of
+ * AGNCharacter::FGNControlLegendRow - the table is read by the menu widget and
+ * by a test, neither of which otherwise needs the character class.
  */
 struct FGNControlLegendRow
 {
@@ -184,8 +188,8 @@ public:
 	// CALLS IN THE .cpp.
 	// ---------------------------------------------------------------------
 	//
-	// The keys a player can press ARE the MapKey calls in the constructor
-	// (GNCharacter.cpp:250-306). A legend written anywhere else is a SECOND copy
+	// The keys a player can press ARE the MapKey calls in the constructor, a few
+	// dozen lines above this. A legend written anywhere else is a SECOND copy
 	// of that list, and a second copy is a list that goes stale the first time a
 	// verb is rebound - silently, because nothing compares the two.
 	//
