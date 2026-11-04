@@ -1,4 +1,4 @@
-// Night with Grandpa — GameMode implementation.
+﻿// Night with Grandpa — GameMode implementation.
 
 #include "GrandpaNightGameMode.h"
 
@@ -12,6 +12,7 @@
 #include "GNThreat.h"
 #include "GNShotDirector.h"
 #include "GNCutsceneEndpoint.h"
+#include "GNHudWidget.h"
 #include "Kismet/GameplayStatics.h"
 #include "NavigationSystem.h"
 #include "Camera/PlayerCameraManager.h"
@@ -1303,6 +1304,11 @@ void AGrandpaNightGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
+	// The HUD comes up before anything else in the frame, so the very first
+	// visible frame of the night already has its clock. Deferred from BeginPlay
+	// because CreateWidget needs a local controller - see EnsureHudWidget().
+	EnsureHudWidget();
+
 	// The scare beat runs FIRST and ABOVE the night-over early-out below.
 	//
 	// This ordering is load-bearing and is the fix for the scare having no
@@ -1382,6 +1388,42 @@ void AGrandpaNightGameMode::Tick(float DeltaSeconds)
 	// (verify_loop.py:1518-1519), which would make anything derived from
 	// CurrentGameHour disagree with the wall clock it claims to describe.
 	NightElapsedSeconds += DeltaSeconds;
+
+	// The objective line, once, after the intro cutscene has had its say
+	// (UI_SPEC.md 5.2: "past the intro cutscene"). Guarded on the same
+	// early-outs as everything below it, so a night that is already lost never
+	// reveals an instruction the player cannot use.
+	//
+	// The delay is a MINIMUM and the cutscene is a veto. A delay alone put the
+	// line on screen 61 frames before `CS_01_Gate` reported FINISHED, over the
+	// cutscene's last shot (`_staging/w84_hud.log:1936` vs `:1942`) - the render
+	// gate caught it, not an assertion, because "the line was shown" and "the
+	// line was shown at the right moment" are different claims.
+	if (HudWidget && !bObjectiveShown)
+	{
+		const bool bCutscenePlaying = IsCutscenePlaying();
+		if (UGNHudWidget::ShouldRevealObjective(
+				NightElapsedSeconds, ObjectiveRevealDelaySeconds, bCutscenePlaying))
+		{
+			bObjectiveShown = true;
+			HudWidget->ShowObjective();
+			UE_LOG(LogGNLog, Log,
+				TEXT("[GNLog] hud objective revealed elapsed_s=%.3f delay_s=%.2f cutscene=0"),
+				NightElapsedSeconds, ObjectiveRevealDelaySeconds);
+		}
+		else if (bCutscenePlaying
+			&& !bObjectiveDeferredLogged
+			&& NightElapsedSeconds >= ObjectiveRevealDelaySeconds)
+		{
+			// Logged once. Without this line the deferral is invisible in the
+			// receipt: the reveal line alone cannot distinguish "waited for the
+			// cutscene" from "the delay was simply longer".
+			bObjectiveDeferredLogged = true;
+			UE_LOG(LogGNLog, Log,
+				TEXT("[GNLog] hud objective deferred reason=cutscene-playing elapsed_s=%.3f delay_s=%.2f"),
+				NightElapsedSeconds, ObjectiveRevealDelaySeconds);
+		}
+	}
 
 	CheckHourBoundary();
 
@@ -2558,6 +2600,83 @@ bool AGrandpaNightGameMode::ClearLiveCutscene()
 		return true;
 	}
 	return false;
+}
+
+bool AGrandpaNightGameMode::IsCutscenePlaying() const
+{
+	// Iteration, not a cached pointer: SpawnCutsceneEndpoint() (:2635-2637)
+	// refuses to cache one for the same reason, and a cache field would be null
+	// in exactly the case that matters - a level that placed its own endpoint.
+	// The caller stops asking once the objective has been revealed, so this is
+	// bounded to the first ~10 s of a night rather than paid every frame.
+	UWorld* const World = GetWorld();
+	if (World == nullptr)
+	{
+		return false;
+	}
+	for (TActorIterator<AGNCutsceneEndpoint> It(World); It; ++It)
+	{
+		if (const AGNCutsceneEndpoint* const Endpoint = *It)
+		{
+			if (Endpoint->IsPlaying())
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+void AGrandpaNightGameMode::EnsureHudWidget()
+{
+	if (HudWidget)
+	{
+		return;
+	}
+
+	UWorld* const World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+
+	// A local controller with a valid Player is the precondition CreateWidget
+	// actually checks; GetFirstPlayerController alone is not enough during the
+	// first frames of a level load.
+	APlayerController* const PC = World->GetFirstPlayerController();
+	if (!PC || !PC->GetLocalPlayer())
+	{
+		return; // retry next frame
+	}
+
+	UGNHudWidget* const Widget = CreateWidget<UGNHudWidget>(PC, UGNHudWidget::StaticClass());
+	if (!Widget)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] hud widget creation FAILED level=%s reason=CreateWidget-returned-null"),
+			*GetWorld()->GetMapName());
+		return;
+	}
+
+	Widget->SetClockOpacity(HudClockOpacity);
+
+	// Z 10: above the game, below the pause menu (200) and the main menu (100),
+	// which is the order UI_SPEC.md §3 fixes. AddToPlayerScreen rather than
+	// AddToViewport for the reason the main menu records at :841-851 — it returns
+	// a bool, so a silent failure is impossible.
+	if (!Widget->AddToPlayerScreen(/*ZOrder*/ 10))
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] hud widget FAILED level=%s reason=AddToPlayerScreen-returned-false"),
+			*GetWorld()->GetMapName());
+		return;
+	}
+
+	HudWidget = Widget;
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] hud widget added zorder=10 clock_opacity=%.2f objective_delay_s=%.2f"),
+		HudClockOpacity, ObjectiveRevealDelaySeconds);
 }
 
 void AGrandpaNightGameMode::SpawnCutsceneEndpoint()

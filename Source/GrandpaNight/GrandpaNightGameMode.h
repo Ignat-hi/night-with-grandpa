@@ -1,4 +1,4 @@
-// Night with Grandpa — survival GameMode.
+﻿// Night with Grandpa — survival GameMode.
 // The loop: survive from midnight to 6 AM. Grandpa hunts by sound.
 // Flashlight at range scares him; light in his eyes up close kills you.
 
@@ -22,6 +22,7 @@ class UGNMenuSystem;
 class UUserWidget;
 class UGNAudioDirector;
 class AGNCutsceneEndpoint;
+class UGNHudWidget;
 
 /**
  * Where the night has got to.
@@ -515,6 +516,73 @@ protected:
 
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
+
+	/**
+	 * Creates the night HUD once a local PlayerController exists, and adds it at
+	 * Z 10 — above the game, below the pause menu (200) and the main menu (100).
+	 *
+	 * Deferred to Tick for the reason UGNVoiceSubsystem::EnsureSubtitleWidget
+	 * records (GNVoiceSubsystem.cpp:678-686): AGameModeBase::BeginPlay is not
+	 * guaranteed to run after controller creation, and CreateWidget returns
+	 * nullptr without a local controller that has a Player. A nullptr there is
+	 * how a HUD stays invisible for a whole build.
+	 */
+	void EnsureHudWidget();
+
+	/** The night HUD. UPROPERTY so the viewport's reference keeps it alive. */
+	UPROPERTY(Transient)
+	TObjectPtr<UGNHudWidget> HudWidget;
+
+	/**
+	 * Render opacity of the night clock. 0.5 is the Phase 1 value: UI_SPEC.md
+	 * §3.2 rules that in `L_ParkNight` the clock is atmosphere, not a countdown
+	 * the player is being timed against (GDD.md:43 — Phase 1 is "any time").
+	 * A property here rather than a branch on the level's name inside the
+	 * widget, which the spec forbids.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|HUD")
+	float HudClockOpacity = 0.5f;
+
+	/**
+	 * MINIMUM real seconds of night before the objective line appears.
+	 *
+	 * UI_SPEC.md 5.2 puts the line "past the intro cutscene". This delay alone
+	 * does NOT achieve that, and the claim it used to carry here - "the
+	 * cutscene ends about five seconds after the click" - was inherited and
+	 * wrong. Measured in a packaged process: `menu play RESUMED` at frame 171
+	 * and `cutscene endpoint FINISHED` at frame 710, so `CS_01_Gate` runs about
+	 * 9.0 s, and an 8.0 s delay revealed the line at frame 649 - 61 frames
+	 * BEFORE the cutscene ended, on top of its last shot
+	 * (`_staging/w84_hud.log:1936` reveal vs `:1942` FINISHED).
+	 *
+	 * So the delay is a floor and IsCutscenePlaying() is a veto: see
+	 * UGNHudWidget::ShouldRevealObjective. Eight seconds stays the floor
+	 * because the intro releases input at 1.0 s, so a cutscene shorter than
+	 * that must still not put the line up the instant the player can move.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|HUD")
+	float ObjectiveRevealDelaySeconds = 8.0f;
+
+	/** One reveal per night; the widget refuses a second while one is running. */
+	bool bObjectiveShown = false;
+
+	/**
+	 * True once the deferral has been logged, so the reason the line is late
+	 * appears exactly once instead of every frame the cutscene outlasts it.
+	 * A log throttle, never a behaviour switch.
+	 */
+	bool bObjectiveDeferredLogged = false;
+
+	/**
+	 * True while a `CS_*` cutscene owns the camera.
+	 *
+	 * Iterates rather than reading a cached pointer, for the reason
+	 * SpawnCutsceneEndpoint() records (:2635-2637): a level may place an
+	 * endpoint by hand and a cache would be null in exactly the case that
+	 * matters. Only called until the objective has been revealed once, so the
+	 * cost is bounded to the first ten seconds of a night.
+	 */
+	bool IsCutscenePlaying() const;
 
 	/**
 	 * WHICH PlayerStart the game spawns at. See the .cpp for the measurement.
