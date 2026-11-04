@@ -314,6 +314,16 @@ namespace GNMenuLayout
 	GRANDPANIGHT_API float PageContentHeight(int32 RowCount, const EGNMenuRowBand* Bands,
 		int32 BandCount, bool bHasEyebrow, bool bHasSubtitle);
 
+	/** One line of the controls legend, in pixels: 24 = the 18px value face plus
+	 *  6px of leading, on the 4px module.
+	 *
+	 *  The legend is a BLOCK of text rather than nine rows - it has no action, no
+	 *  value column and no slot padding - so Rows.Num() cannot see it and
+	 *  PageContentHeight cannot count it. GetContentHeight adds this per line, or
+	 *  the settings page's height would under-report by the whole block, and this
+	 *  arithmetic exists to be the honest one. */
+	GRANDPANIGHT_API float LegendLineHeight();
+
 	/** The bands the two pages are laid out in, in reading order. Public so a
 	 *  test can ask the page's own policy what its grouping is, instead of
 	 *  hardcoding a list that would drift from RebuildRows. */
@@ -666,6 +676,16 @@ public:
 	 *  page's 1120px overflow is the reason that question is asked at all. */
 	float GetContentHeight() const;
 
+	/** The controls legend as the Settings page drew it, or an empty string on
+	 *  any other page. Public so a test can prove the legend reached the SCREEN
+	 *  rather than merely the class that owns it: a table nobody renders is the
+	 *  same defect as a table that is wrong. */
+	const FString& GetControlsLegendBody() const { return ControlsLegendBody; }
+
+	/** How many text lines the legend occupied on the page just built. Zero on
+	 *  every page that does not carry one. GetContentHeight counts these. */
+	int32 GetControlsLegendLineCount() const { return ControlsLegendLineCount; }
+
 protected:
 	virtual bool Initialize() override;
 	/** The page's entrance. A native UUserWidget with no Widget Blueprint counts
@@ -710,6 +730,15 @@ private:
 	 *  above a destructive row in one of them. */
 	UGNMenuRowWidget* AttachRow(UGNMenuRowWidget* Row, EGNMenuRowBand Band);
 	UGNMenuSystem* ResolveMenu() const;
+
+	/** The controls legend: a heading and one line per verb, as TEXT BLOCKS in
+	 *  PageBox rather than rows. Not rows on purpose - a row is a button with a
+	 *  value column and a click, and none of those are true here, and a
+	 *  non-selectable row would put a keyboard focus stop on a paragraph.
+	 *
+	 *  The text comes from AGNCharacter::ControlLegend(), which is defined under
+	 *  the MapKey calls it describes. Nothing here knows a key name. */
+	void AddControlsLegendSection();
 
 	/** Puts Slate's focus on the selected row, if there is one and if this
 	 *  widget has an owning player. Silently does nothing without a player
@@ -770,6 +799,12 @@ private:
 	static constexpr float RevealRowTravel = 12.0f;
 
 	int32 SelectedRowIndex = INDEX_NONE;
+
+	/** The legend's body text as it was drawn on the last Settings page, and how
+	 *  many lines it took. Cleared by every RebuildRows so a stale count cannot
+	 *  inflate another page's height. */
+	FString ControlsLegendBody;
+	int32 ControlsLegendLineCount = 0;
 
 	FGNMenuButtonPalette Palette;
 	/** UNCHANGED from the measured-correct value of 2026-09-30

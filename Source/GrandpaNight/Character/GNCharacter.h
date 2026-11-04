@@ -31,6 +31,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "InputCoreTypes.h"	// FKey, for the controls legend's own key list
 #include "GNCharacter.generated.h"
 
 class UCameraComponent;
@@ -70,6 +71,29 @@ enum class EGNBatteryBand : uint8
 	/** No charge. The light is dead and cannot be re-armed until the charge
 	 *  climbs back to the low threshold. */
 	Empty
+};
+
+/**
+ * One line of the controls legend: the key caps as a player reads them, the
+ * verb in both languages, and the FKeys the line claims are bound.
+ *
+ * Declared at file scope, above the UCLASS, like EGNBatteryBand above it: UHT
+ * parses this header, and a plain struct inside a UCLASS body is the kind of
+ * declaration that is legal C++ and a UHT error.
+ */
+struct FGNControlLegendRow
+{
+	/** "W A S D", "Ctrl", "Esc" - what is printed on the key caps. */
+	FString Keys;
+	/** The same label in Russian, WHERE THE LABEL IS A WORD RATHER THAN A CAP.
+	 *  "mouse" and "arrows" are English words on an otherwise Russian page, and
+	 *  the shipped frame showed exactly that; "F" and "Ctrl" are the same in both
+	 *  languages, so they leave this empty and Keys is used. */
+	FString KeysRu;
+	FString VerbRu;
+	FString VerbEn;
+	/** Every FKey this line names. The comparison test reads these. */
+	TArray<FKey> MappedKeys;
 };
 
 UCLASS()
@@ -154,6 +178,32 @@ public:
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Input")
 	TObjectPtr<UInputAction> MenuAction;
+
+	// ---------------------------------------------------------------------
+	// The controls legend. WHY IT IS DECLARED HERE AND DEFINED UNDER THE MapKey
+	// CALLS IN THE .cpp.
+	// ---------------------------------------------------------------------
+	//
+	// The keys a player can press ARE the MapKey calls in the constructor
+	// (GNCharacter.cpp:250-306). A legend written anywhere else is a SECOND copy
+	// of that list, and a second copy is a list that goes stale the first time a
+	// verb is rebound - silently, because nothing compares the two.
+	//
+	// So the table is defined about twenty lines under the calls it describes,
+	// and NightWithGrandpa.Menu.Widget.ControlsLegendMatchesTheRealBindings
+	// compares it against the mapping context this constructor actually builds.
+	// A key added to the context with no legend row, or a legend row naming a key
+	// that is not bound, is a red test instead of a wrong sentence on the
+	// settings screen.
+	//
+	// UI_SPEC.md 7 calls this the "Controls tab". This menu has no tab mechanism
+	// at all - one page, one scroll box - so the legend renders as a SECTION on
+	// the Settings page, which is the reachable honest form of the same content.
+	// See Research/w89_controls_legend_2026-11-04.md.
+
+	/** The legend, in reading order: nine verbs - move, look, flashlight, listen,
+	 *  crouch, sprint, peek, jump, menu. */
+	static const TArray<FGNControlLegendRow>& ControlLegend();
 
 	/** --- State queries for UI / audio --- */
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Flashlight")

@@ -95,6 +95,7 @@
 #include "Misc/AutomationTest.h"
 
 #include "Blueprint/WidgetTree.h"
+#include "Character/GNCharacter.h"	// AGNCharacter::ControlLegend - the legend's only source
 #include "Components/Border.h"
 #include "Components/Button.h"
 #include "Components/ScrollBox.h"
@@ -108,6 +109,8 @@
 #include "GNMenuButtonAnim.h"
 #include "GNMenuSystem.h"
 #include "GNMenuWidget.h"
+#include "EnhancedActionKeyMapping.h"	// FEnhancedActionKeyMapping - the legend-vs-bindings test
+#include "InputMappingContext.h"		// UInputMappingContext::GetMappings
 #include "Styling/SlateTypes.h"	// ETextOverflowPolicy, explicitly rather than transitively
 
 
@@ -4182,6 +4185,286 @@ bool FGNAARowNamesStoredAlias::RunTest(const FString& Parameters)
 
 	Fixture.Destroy();
 	return bOk;
+}
+
+// ---------------------------------------------------------------------------
+// THE CONTROLS LEGEND - the second half of the 2026-11-01 playtest report.
+//
+// "Where is the gameplay" has a second reading that the HUD does not answer:
+// the park is enterable and the objective is on screen, and a player still does
+// not know that Ctrl listens, Q peeks or C crouches. Nothing in the game said
+// so, and the settings page - the only screen with room for it - had no legend.
+//
+// The three tests below split the claim the way the defect splits:
+//   1. the legend agrees with the bindings (a wrong legend is worse than none),
+//   2. it is bilingual and carries no numerals (UI_SPEC.md 1.2),
+//   3. it actually reaches the Settings page, and leaves when the page does.
+// ---------------------------------------------------------------------------
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuControlsLegendMatchesTheRealBindings,
+	"NightWithGrandpa.Menu.Widget.ControlsLegendMatchesTheRealBindings",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuControlsLegendMatchesTheRealBindings::RunTest(const FString& Parameters)
+{
+#if !WITH_DEV_AUTOMATION_TESTS
+	return true;
+#else
+	// The CDO, not a spawned pawn: the constructor is what builds the mapping
+	// context (GNCharacter.cpp:223-308), and it runs once, for the CDO.
+	const AGNCharacter* const CDO = GetDefault<AGNCharacter>();
+	if (!TestNotNull(TEXT("the character CDO exists"), CDO))
+	{
+		return false;
+	}
+	const UInputMappingContext* const IMC = CDO->DefaultMappingContext;
+	if (!TestNotNull(TEXT("and its constructor built a mapping context"), IMC))
+	{
+		return false;
+	}
+
+	TSet<FKey> Bound;
+	for (const FEnhancedActionKeyMapping& Mapping : IMC->GetMappings())
+	{
+		Bound.Add(Mapping.Key);
+	}
+
+	TSet<FKey> Claimed;
+	for (const FGNControlLegendRow& Row : AGNCharacter::ControlLegend())
+	{
+		for (const FKey& Key : Row.MappedKeys)
+		{
+			Claimed.Add(Key);
+		}
+	}
+
+	bool bOk = true;
+
+	// ? ONE ASSERTION PER ACTION, NOT A ROW COUNT. A count says "nine lines
+	// exist"; this says "every key of every action the pawn binds is on the
+	// screen". A new action, a rebound key, or a legend line deleted on its own
+	// each break it, and each is a real way for the help screen to lie.
+	const TArray<UInputAction*> Actions = {
+		CDO->MoveAction, CDO->LookAction, CDO->FlashlightAction, CDO->ListenAction,
+		CDO->PeekAction, CDO->CrouchAction, CDO->SprintAction, CDO->JumpAction,
+		CDO->MenuAction
+	};
+	for (const UInputAction* Action : Actions)
+	{
+		if (!bOk)
+		{
+			break;
+		}
+		if (!TestNotNull(TEXT("the constructor created this input action"), Action))
+		{
+			bOk = false;
+			break;
+		}
+		TArray<FKey> ActionKeys;
+		for (const FEnhancedActionKeyMapping& Mapping : IMC->GetMappings())
+		{
+			if (Mapping.Action == Action)
+			{
+				ActionKeys.Add(Mapping.Key);
+			}
+		}
+		if (!TestTrue(FString::Printf(TEXT("%s is bound to at least one key"),
+			*Action->GetName()), ActionKeys.Num() > 0))
+		{
+			bOk = false;
+			break;
+		}
+		for (const FKey& Key : ActionKeys)
+		{
+			bOk &= TestTrue(FString::Printf(
+				TEXT("%s is bound to %s, and the legend names that key"),
+				*Action->GetName(), *Key.ToString()), Claimed.Contains(Key));
+		}
+	}
+
+	// And the reverse direction. Without it the legend could name a key nobody
+	// binds - "press G to whistle" - and every assertion above would still pass.
+	for (const FKey& Key : Claimed)
+	{
+		bOk &= TestTrue(FString::Printf(
+			TEXT("the legend names %s and the pawn really binds it"), *Key.ToString()),
+			Bound.Contains(Key));
+	}
+
+	return bOk;
+#endif
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuControlsLegendIsBilingualAndHasNoNumerals,
+	"NightWithGrandpa.Menu.Widget.ControlsLegendIsBilingualAndHasNoNumerals",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuControlsLegendIsBilingualAndHasNoNumerals::RunTest(const FString& Parameters)
+{
+#if !WITH_DEV_AUTOMATION_TESTS
+	return true;
+#else
+	// UI_SPEC.md 1.2: the ONLY numerals permitted in the HUD are the night clock
+	// and the settings menu's values. A legend is neither, so "1 - flashlight"
+	// would be a rule break - and it is the kind of rule break that arrives as a
+	// helpful edit, not as a mistake.
+	const TArray<FGNControlLegendRow>& Legend = AGNCharacter::ControlLegend();
+	if (!TestTrue(TEXT("the legend is not empty"), Legend.Num() > 0))
+	{
+		return false;
+	}
+
+	bool bOk = true;
+	for (const FGNControlLegendRow& Row : Legend)
+	{
+		bOk &= TestFalse(FString::Printf(TEXT("'%s' has key caps"), *Row.Keys), Row.Keys.IsEmpty());
+
+		// A Russian label exists only where the label is a WORD ("arrows",
+		// "mouse"). Where it exists it must be a translation, not a copy: the
+		// shipped first frame had both of those words in English on a Russian
+		// page, and a field that is filled in twice would look fixed and not be.
+		if (!Row.KeysRu.IsEmpty())
+		{
+			bOk &= TestNotEqual(FString::Printf(TEXT("'%s' has a translated key label"), *Row.Keys),
+				Row.KeysRu, Row.Keys);
+			bool bLabelCyrillic = false;
+			for (int32 Index = 0; Index < Row.KeysRu.Len(); ++Index)
+			{
+				const TCHAR Ch = Row.KeysRu[Index];
+				if (Ch >= 0x0400 && Ch <= 0x04FF)
+				{
+					bLabelCyrillic = true;
+					break;
+				}
+			}
+			bOk &= TestTrue(FString::Printf(TEXT("the key label '%s' is written in Cyrillic"), *Row.KeysRu),
+				bLabelCyrillic);
+		}
+		bOk &= TestFalse(FString::Printf(TEXT("'%s' has a Russian verb"), *Row.Keys), Row.VerbRu.IsEmpty());
+		bOk &= TestFalse(FString::Printf(TEXT("'%s' has an English verb"), *Row.Keys), Row.VerbEn.IsEmpty());
+
+		// A "translation" that is the English string copied is not a translation,
+		// and it is the failure a bilingual table gets when a row is added in a
+		// hurry: both fields filled, one of them twice.
+		bOk &= TestNotEqual(FString::Printf(TEXT("'%s' is translated, not copied"), *Row.Keys),
+			Row.VerbRu, Row.VerbEn);
+
+		for (const TCHAR* Field : { *Row.Keys, *Row.VerbRu, *Row.VerbEn })
+		{
+			for (int32 Index = 0; Field[Index] != TEXT('\0'); ++Index)
+			{
+				bOk &= TestFalse(FString::Printf(TEXT("'%s' carries no numerals"), Field),
+					FChar::IsDigit(Field[Index]));
+			}
+		}
+
+		// The Russian column really is Russian: at least one Cyrillic letter, so a
+		// Latin transliteration ("idti") cannot pass as the Russian verb.
+		bool bHasCyrillic = false;
+		for (int32 Index = 0; Index < Row.VerbRu.Len(); ++Index)
+		{
+			const TCHAR Ch = Row.VerbRu[Index];
+			if (Ch >= 0x0400 && Ch <= 0x04FF)
+			{
+				bHasCyrillic = true;
+				break;
+			}
+		}
+		bOk &= TestTrue(FString::Printf(TEXT("'%s' is written in Cyrillic"), *Row.VerbRu),
+			bHasCyrillic);
+	}
+	return bOk;
+#endif
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuSettingsPageCarriesTheControlsLegend,
+	"NightWithGrandpa.Menu.Widget.SettingsPageCarriesTheControlsLegend",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuSettingsPageCarriesTheControlsLegend::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+#if !WITH_DEV_AUTOMATION_TESTS
+	return true;
+#else
+	FStandaloneMenuFixture Fixture;
+	if (!Fixture.Create(*this))
+	{
+		return false;
+	}
+
+	UGNMenuSystem* const Menu = Fixture.GetMenu();
+	if (!TestNotNull(TEXT("UGNMenuSystem is live on the standalone game instance"), Menu))
+	{
+		Fixture.Destroy();
+		return false;
+	}
+	Menu->OpenMainMenu();
+	Menu->OpenSettings();
+
+	UGNMenuWidget* const Widget = NewObject<UGNMenuWidget>(Fixture.World);
+	if (!TestNotNull(TEXT("a world-backed menu widget"), Widget))
+	{
+		Fixture.Destroy();
+		return false;
+	}
+	Widget->ShowPage(EGNMenuPage::Settings);
+
+	bool bOk = true;
+
+	// THE LEGEND REACHED THE PAGE. A table that nothing renders is the same
+	// defect as a table that is wrong, and the row-count assertions elsewhere in
+	// this file would not notice either: the legend is text blocks, not rows.
+	const FString Body = Widget->GetControlsLegendBody();
+	bOk &= TestFalse(TEXT("the settings page built a controls legend"), Body.IsEmpty());
+	for (const FGNControlLegendRow& Row : AGNCharacter::ControlLegend())
+	{
+		// The VERB identifies the line, not the key label: the label is
+		// language-dependent for the two rows that name a device rather than a
+		// key cap, so a test that pinned the English label would fail on a Russian
+		// page for the wrong reason - and pass with the line missing.
+		bOk &= TestTrue(FString::Printf(TEXT("the page prints the line for '%s'"), *Row.VerbEn),
+			Body.Contains(Row.VerbRu) || Body.Contains(Row.VerbEn));
+		bOk &= TestTrue(FString::Printf(TEXT("and the key label for '%s'"), *Row.VerbEn),
+			Body.Contains(Row.Keys) || (!Row.KeysRu.IsEmpty() && Body.Contains(Row.KeysRu)));
+	}
+	bOk &= TestEqual(TEXT("the legend is a heading plus one line per verb"),
+		Widget->GetControlsLegendLineCount(), AGNCharacter::ControlLegend().Num() + 1);
+
+	// ? AND IT ADDED NO ROWS. This is the assertion that keeps the legend from
+	// quietly becoming nine focus stops on the keyboard path: the settings page
+	// is still every model row plus the calibration row and Back.
+	const int32 ExpectedRows = 2
+		+ Menu->GetDiscreteSettingRows().Num()
+		+ Menu->GetScalarSettingRows().Num();
+	bOk &= TestEqual(TEXT("the legend did not add a row, so it is not a focus stop"),
+		Widget->GetRows().Num(), ExpectedRows);
+
+	// The page's own height now counts the block - see GetContentHeight. Without
+	// this the number the fit tests read would under-report the one page that
+	// scrolls by about 240px, and the arithmetic would be the thing that lies.
+	const float RowsOnly = GNMenuLayout::PageContentHeight(Widget->GetRows().Num(),
+		nullptr, 0, /*bHasEyebrow*/ false, /*bHasSubtitle*/ false);
+	const float ExpectedWithLegend = RowsOnly
+		+ GNMenuLayout::Spacing().GroupGap * 4.0f
+		+ static_cast<float>(Widget->GetControlsLegendLineCount()) * GNMenuLayout::LegendLineHeight()
+		+ 16.0f;
+	bOk &= TestTrue(FString::Printf(
+		TEXT("the settings height counts the legend (%.1f px, rows alone %.1f)"),
+		Widget->GetContentHeight(), RowsOnly),
+		FMath::IsNearlyEqual(Widget->GetContentHeight(), ExpectedWithLegend, 1.0f));
+
+	// And it belongs to the page that built it. A legend left behind on the main
+	// menu would be a paragraph under Play.
+	Widget->ShowPage(EGNMenuPage::MainMenu);
+	bOk &= TestTrue(TEXT("the legend is gone when the page is"), Widget->GetControlsLegendBody().IsEmpty());
+	bOk &= TestEqual(TEXT("and its line count went with it"),
+		Widget->GetControlsLegendLineCount(), 0);
+
+	Fixture.Destroy();
+	return bOk;
+#endif
 }
 
 #endif // WITH_DEV_AUTOMATION_TESTS

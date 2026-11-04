@@ -5,6 +5,7 @@
 #include "GNMenuWidget.h"
 
 #include "GNAudioDirector.h"		// LogGNLog - the project's own category, for the page-change line
+#include "Character/GNCharacter.h"	// AGNCharacter::ControlLegend - the controls legend's only source
 #include "GNGameUserSettings.h"
 #include "GNMenuSystem.h"
 #include "GNVoiceSubsystem.h"
@@ -402,6 +403,15 @@ float GNMenuLayout::RowHeight()
 	// and below; the number is unchanged, it is just named now, and a test can
 	// ask whether the page fits instead of a human asking a screenshot.
 	return static_cast<float>(TypeScale().Row) + 2.0f * Spacing().RowInsetY;
+}
+
+float GNMenuLayout::LegendLineHeight()
+{
+	// 24: the 18px value face plus 6px of leading, on the 4px module. A line of
+	// the legend is not a row - it has no inset, no slab and no value column -
+	// so it cannot borrow RowHeight's 55px, and a legend measured as rows would
+	// over-report the page by about 280px on the one page that already scrolls.
+	return 24.0f;
 }
 
 float GNMenuLayout::PageContentHeight(int32 RowCount, const EGNMenuRowBand* Bands,
@@ -2556,6 +2566,11 @@ void UGNMenuWidget::RebuildRows()
 	PageBox->ClearChildren();
 	Rows.Reset();
 	RowBands.Reset();
+	// The legend is page furniture, not a row, so it is reset here beside the
+	// two arrays that ARE the page. A stale line count would inflate the height
+	// of whichever page was built next.
+	ControlsLegendBody.Reset();
+	ControlsLegendLineCount = 0;
 
 	UGNMenuSystem* Menu = ResolveMenu();
 
@@ -2637,6 +2652,21 @@ void UGNMenuWidget::RebuildRows()
 		// Banded Secondary explicitly, like Back below and for the same reason
 		// BandsForPage gives this page one band: nothing here ends anything.
 		AddRow(EGNMenuAction::NitsCalibration, EGNMenuRowBand::Secondary);
+
+		// THE CONTROLS LEGEND, and it is the answer to the second half of the
+		// 2026-11-01 playtest report: a player who enters the park with a clock
+		// and an objective still does not know that Ctrl listens, Q peeks or C
+		// crouches, and no screen anywhere said so.
+		//
+		// Inside the guard and before Back, for the same two reasons the
+		// calibration row is: a no-subsystem page stays one row (the way out),
+		// and Back stays last.
+		//
+		// The text is NOT written here. AGNCharacter::ControlLegend() is defined
+		// under the MapKey calls it describes, and
+		// NightWithGrandpa.Menu.Widget.ControlsLegendMatchesTheRealBindings
+		// compares that table against the mapping context the pawn builds.
+		AddControlsLegendSection();
 	}
 	AddRow(EGNMenuAction::Back, EGNMenuRowBand::Secondary);
 	break;
@@ -2650,6 +2680,82 @@ void UGNMenuWidget::RebuildRows()
 		if (Row != nullptr)
 		{
 			Row->RefreshFromMenu();
+		}
+	}
+}
+
+void UGNMenuWidget::AddControlsLegendSection()
+{
+	if (PageBox == nullptr || WidgetTree == nullptr)
+	{
+		return;
+	}
+
+	const bool bRussian = (ResolveLanguage() == EGNMenuLanguage::Russian);
+	const TArray<FGNControlLegendRow>& Legend = AGNCharacter::ControlLegend();
+
+	// The heading, in ROW-sized type and the label colour. Not a second title: a
+	// 46px line here would compete with the page's own title, and the type
+	// scale's whole hierarchy exists to stop two sizes fighting on one screen.
+	UTextBlock* Heading = WidgetTree->ConstructWidget<UTextBlock>(
+		UTextBlock::StaticClass(), TEXT("GNMenuControlsHeading"));
+	if (Heading != nullptr)
+	{
+		Heading->SetText(FText::FromString(bRussian ? TEXT("Управление") : TEXT("Controls")));
+		Heading->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Row));
+		Heading->SetColorAndOpacity(FSlateColor(GetPalette().Label));
+		if (UVerticalBoxSlot* HeadingSlot = PageBox->AddChildToVerticalBox(Heading))
+		{
+			// ? FOUR GROUP GAPS, NOT FOUR ROW GAPS. The first version wrote
+			// SlotTopPaddingFor(Secondary) * 4, and Secondary is RowGap = 2px, so
+			// the "section break" was 8px: the shipped frame put "Управление"
+			// close enough under "Калибровка нитс" that it read as part of that
+			// row. A row gap separates two rows; a section is a GroupGap (8px),
+			// and four of those is 32 - the same unit the destructive band uses
+			// to say "this row is not like the others", multiplied because a
+			// section is a bigger claim than a row.
+			HeadingSlot->SetPadding(FMargin(0.0f,
+				GNMenuLayout::Spacing().GroupGap * 4.0f, 0.0f, 8.0f));
+			HeadingSlot->SetHorizontalAlignment(HAlign_Left);
+			HeadingSlot->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
+		}
+		++ControlsLegendLineCount;
+	}
+
+	// One line per verb: the keys, then the verb, in the VALUE face - cool
+	// against the warm labels above, which is the same "this is data beside a
+	// name" rule the settings rows follow.
+	FString Body;
+	for (const FGNControlLegendRow& Row : Legend)
+	{
+		// The label, which is not always the caps: "arrows" and "mouse" are
+		// WORDS, and on a Russian page they were the only two English words on an
+		// otherwise translated screen - measured in the first frame of this
+		// section, Research/evidence/w89_settings_legend_before_ru.png. KeysRu is
+		// empty for every label that is a key cap, because "F" is "F" in both.
+		Body += (bRussian && !Row.KeysRu.IsEmpty()) ? Row.KeysRu : Row.Keys;
+		Body += TEXT("  —  ");
+		Body += bRussian ? Row.VerbRu : Row.VerbEn;
+		Body += TEXT("\n");
+		++ControlsLegendLineCount;
+	}
+	ControlsLegendBody = Body;
+
+	UTextBlock* Block = WidgetTree->ConstructWidget<UTextBlock>(
+		UTextBlock::StaticClass(), TEXT("GNMenuControlsLegend"));
+	if (Block != nullptr)
+	{
+		Block->SetText(FText::FromString(Body));
+		Block->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Value));
+		Block->SetColorAndOpacity(FSlateColor(GetPalette().Value));
+		// No wrapping: every line is short, and a wrapped key line would break
+		// the one-to-one reading between a key and its verb.
+		Block->SetAutoWrapText(false);
+		if (UVerticalBoxSlot* BlockSlot = PageBox->AddChildToVerticalBox(Block))
+		{
+			BlockSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, 8.0f));
+			BlockSlot->SetHorizontalAlignment(HAlign_Left);
+			BlockSlot->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
 		}
 	}
 }
@@ -3304,8 +3410,25 @@ float UGNMenuWidget::GetContentHeight() const
 	// gap - the safe direction for a "does it fit" test, and the wrong number
 	// to hand anything that lays the page out.
 	const bool bHasEyebrow = !bSettings && (Page != EGNMenuPage::NightResult);
-	return GNMenuLayout::PageContentHeight(Rows.Num(), RowBands.GetData(),
+	const float RowsHeight = GNMenuLayout::PageContentHeight(Rows.Num(), RowBands.GetData(),
 		RowBands.Num(), bHasEyebrow, /*bHasSubtitle*/ !bSettings);
+
+	// ? THE LEGEND IS COUNTED HERE BECAUSE IT IS NOT A ROW. It has no action, no
+	// value column and no slot padding, so Rows.Num() cannot see it and
+	// PageContentHeight cannot know about it. Leaving it out would make the one
+	// function whose job is the honest page height under-report the page by the
+	// whole block - and the block is ~240px, on the page that already scrolls.
+	//
+	// The gap above the heading is the same four-group-gap figure the widget
+	// applied, read from the same function, so the arithmetic and the layout
+	// cannot disagree about what a section break costs.
+	const float LegendHeight = (ControlsLegendLineCount > 0)
+		? GNMenuLayout::Spacing().GroupGap * 4.0f
+			+ static_cast<float>(ControlsLegendLineCount) * GNMenuLayout::LegendLineHeight()
+			+ 16.0f	// the 8px under the heading and the 8px under the block
+		: 0.0f;
+
+	return RowsHeight + LegendHeight;
 }
 
 int32 UGNMenuWidget::GetBuiltWidgetCount() const

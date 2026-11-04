@@ -308,6 +308,63 @@ void AGNCharacter::InitializeInputBootstrap()
 	DefaultMappingContext = IMC;
 }
 
+const TArray<FGNControlLegendRow>& AGNCharacter::ControlLegend()
+{
+	// ? THIS TABLE IS THE SETTINGS SCREEN'S ONLY SOURCE, AND IT SITS UNDER THE
+	// MapKey CALLS ABOVE ON PURPOSE. Two copies of the key list - one that binds
+	// and one that prints - is the classic "the help screen lies" defect, and it
+	// is invisible until a player presses a key that is not on the screen.
+	// NightWithGrandpa.Menu.Widget.ControlsLegendMatchesTheRealBindings walks the
+	// mapping context the constructor above actually built and compares it to
+	// MappedKeys here, so the two cannot drift without a red test.
+	//
+	// Keys is the key CAP, not the verb: "Ctrl" and "Shift" rather than
+	// "LeftControl" and "LeftShift", because a player reads a keyboard, not an
+	// FKey enum. The FKey truth lives in MappedKeys.
+	//
+	// Order is reading order, most-used first: a player who reads one line reads
+	// "move".
+	static const TArray<FGNControlLegendRow> Rows = []()
+	{
+		TArray<FGNControlLegendRow> Out;
+		// (caps, the same caps in Russian or nullptr, the verb in both languages,
+		// and the FKeys). KeysRu is nullptr for every label that is a key CAP -
+		// "F" is "F" in both languages - and carries a word only where the label
+		// IS a word: "arrows" and "mouse" were the two English words that shipped
+		// on a Russian page in the first frame of this section.
+		auto Add = [&Out](const TCHAR* Keys, const TCHAR* KeysRu, const TCHAR* VerbRu,
+			const TCHAR* VerbEn, TArray<FKey> BoundKeys)
+		{
+			FGNControlLegendRow Row;
+			Row.Keys = Keys;
+			Row.KeysRu = (KeysRu != nullptr) ? KeysRu : TEXT("");
+			Row.VerbRu = VerbRu;
+			Row.VerbEn = VerbEn;
+			Row.MappedKeys = MoveTemp(BoundKeys);
+			Out.Add(MoveTemp(Row));
+		};
+
+		// The arrows are the same verb and the same eight mappings as WASD
+		// (:271-278). One line, because they are one verb to the player.
+		Add(TEXT("W A S D / arrows"), TEXT("W A S D / стрелки"), TEXT("идти"), TEXT("move"),
+			{ EKeys::W, EKeys::S, EKeys::A, EKeys::D,
+			  EKeys::Up, EKeys::Down, EKeys::Left, EKeys::Right });
+		// Look is three mappings for one physical device (:279-281).
+		Add(TEXT("mouse"), TEXT("мышь"), TEXT("смотреть"), TEXT("look"),
+			{ EKeys::Mouse2D, EKeys::MouseX, EKeys::MouseY });
+		Add(TEXT("F"), nullptr, TEXT("фонарь"), TEXT("flashlight"), { EKeys::F });
+		Add(TEXT("Ctrl"), nullptr, TEXT("слушать"), TEXT("listen"), { EKeys::LeftControl });
+		Add(TEXT("C"), nullptr, TEXT("присесть"), TEXT("crouch"), { EKeys::C });
+		Add(TEXT("Shift"), nullptr, TEXT("бежать"), TEXT("sprint"), { EKeys::LeftShift });
+		Add(TEXT("Q"), nullptr, TEXT("выглянуть"), TEXT("peek"), { EKeys::Q });
+		Add(TEXT("Space"), nullptr, TEXT("прыгнуть"), TEXT("jump"), { EKeys::SpaceBar });
+		Add(TEXT("Esc"), nullptr, TEXT("меню"), TEXT("menu"), { EKeys::Escape });
+
+		return Out;
+	}();
+	return Rows;
+}
+
 void AGNCharacter::BeginPlay()
 {
 	Super::BeginPlay();
