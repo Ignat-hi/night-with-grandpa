@@ -230,6 +230,83 @@ page: charge `520 cm/s` (`GNThreat.h:169`) against sprint `400 cm/s`
 CHASE_1's 20 s, which is exactly why a charging threat is survivable on paper and why the beat
 must not be judged on capture alone.
 
+## 9. The other half of the loop - dawn, the win page, and what it says about balance
+
+Run E (`_staging/w92_runE.log`, 2 502 lines, copied after the process was killed) is the first
+packaged night that ENDS IN THE OTHER DIRECTION.
+
+**The method, stated plainly because it is half the finding.** The player held `S` for 8 s from
+the authored spawn and then did nothing at all for 352 s: `player=(-0,-2912,101)` in the first
+chase line and in the last (`:2039`, `:2178`). No sprint, no crouch, no look-around, no noise
+after the walk back.
+
+**Dawn fired on the timer, not on a kill:**
+`_staging\w92_runE.log:2381` - `night survived state=Win trigger=dawn_timer outcome=Survived
+night_hours=6.000 elapsed_s=359.939 event=OnNightSurvived`, and the clock line immediately after
+it (`:2391`) reads `[GNHud] clock 06:00`. The result page followed in the same frame:
+`:2385` `menu page=EGNMenuPage::NightResult lang=1 title='...' rows=2`, `:2387`
+`menu state=NightResult paused=0 origin=Closed`.
+
+**The win page renders, is readable, and is leaveable.** Frame
+`Research/evidence/w92_dawn_win_screen.png` shows «Ночь пережита» / «Вы дожили до шести утра.»
+over two rows. One `Down` moves the focus ring (`w92_win_focus_down.png`), and a real click on
+«В главное меню» logs `:2396` `menu leave action=ReturnToMenu level=L_ParkNight`, then `:2484`
+`menu state=MainMenu paused=1 origin=MainMenu` - so the loop closes from the win side exactly as
+it does from the death side, by the same input path.
+
+**Both chases ran and neither touched the player.** `:2039` `chase start beat=CHASE_1_YardSprint
+... contact=2386cm threatState=Wander expectedState=Charge` -> `:2068` `outcome=Timeout
+elapsed=20.00s of 20.0s ... contact=2553cm outOfContact=0.00s`; `:2178` `chase start
+beat=CHASE_2_TowerClimb ... contact=5071cm` -> `:2189` `outcome=LosesHim elapsed=2.00s of 26.0s
+... contact=5208cm`. The threat's own position barely moves across the night: `(346,-551)` ->
+`(477,-404)` -> `(-23,2296)`.
+
+### 9.1 The amber clock: reachable, measured, and fainter than its own spec
+
+This sat in the open register as "the amber clock cannot be shown at runtime". It can, and the
+read is the evidence: three frames, one instrument, the clock glyph core sampled in a 90x34 px
+box at x 915-1005, y 38-72 (`System.Drawing`, brightest pixel per frame).
+
+| Frame | Clock | Brightest glyph pixel | R-B | R/B |
+|---|---|---|---|---|
+| `w92_midnight.png` | 01:09 | `116,115,112` | 4 | 1.036 |
+| `w92_night_end.png` | 02:49 | `116,115,112` | 4 | 1.036 |
+| `w92_dawn_amber.png` | 05:05 | `119,115,102` | **17** | **1.167** |
+
+The switch is real and in the authored direction. Authored: `#C8C2B4` (200,194,180, R-B 20) ->
+`#D8C89A` (216,200,154, R-B 62) once `NightProgress >= 5/6` (`GNHudWidget.cpp:23`/`:26`/`:35`,
+applied at `:181`). The single scalar that maps the bone colour onto the measured midnight
+pixels (k ~ 0.226 in linear space, then the sRGB encode) maps the amber colour onto
+`(121,117,103)`; the measured 05:05 pixel is `(119,115,102)`, within one rounding step of that
+prediction. So the widget draws exactly the authored amber - the compression is the render
+transform, not the colour choice.
+
+**Why it does not read as gold.** The clock is drawn at `HudClockOpacity = 0.5f`
+(`GrandpaNightGameMode.h:544`, pushed at `GrandpaNightGameMode.cpp:2661`), and that half-opacity
+is a documented Phase 1 decision - `GrandpaNightGameMode.h:536-542` cites UI_SPEC.md §3.2 and
+GDD.md:43, "the clock is atmosphere, not a countdown". At half opacity the authored 42-unit
+R-B gap arrives as 13 units: visibly warmer, not amber. The eye verdict agrees with the pixels -
+at 3x, the 05:05 glyph reads pale khaki-grey beside the 01:09 glyph's neutral grey.
+
+**Verdict:** the switch works and is now observed; "sodium amber, the last hour only" is true of
+the colour it draws and NOT of what a player sees. If the last hour is meant to be legible as a
+warning, the lever is `HudClockOpacity` (a Phase 1 tunable) or a more saturated final-hour
+colour. A product decision, not a bug. No code was changed.
+
+### 9.2 The balance consequence, stated because it is now measured
+
+An idle player AT THE SPAWN dies - twice, at `190.189 s` and `254.440 s` (runs A/B). A player who
+walks 19 m back and then stands still survives for six minutes, because:
+
+1. the beats' gates measure distance from the player (`escape=6000cm/0cm` and
+   `lose=4500cm/3.0s` on CHASE_1; `lose=3000cm/2.0s` on CHASE_2), and
+2. the wanderer never comes within 5 208 cm of that spot this night (`:2189`), and both of this
+   night's beats resolved on the gate rather than on contact.
+
+So the night is winnable by doing nothing, once you are 19 m south of the start. Same root cause
+as §8(a): the beat declares an expected threat state and does not command the AI, so distance is
+the only thing that ever resolves it. Recorded, not fixed.
+
 ## Evidence inventory
 
 | Artefact | What it is |
@@ -240,4 +317,9 @@ must not be judged on capture alone.
 | `_staging/w92_runA.log` | Packaged run A — CHASE_1 `Timeout`, CHASE_2 `Captured` 10.18 s, death `190.189 s` |
 | `_staging/w92_runB.log` | Packaged run B — CHASE_2 `LosesHim` 2.01 s, death `254.440 s`, `ReturnToMenu` |
 | `_staging/w92_runC.log` | Packaged run C — **sprint → `Charge` in the same tick**, 2 951 cm commit, 12.0 s charge |
-| `_staging/w92_runD.log` | Packaged run D — CHASE_1 opened at `7030 cm`, `LosesHim` in 3.00 s |
+| `_staging/w92_runD.log` | Packaged run D - CHASE_1 opened at `7030 cm`, `LosesHim` in 3.00 s |
+| `_staging/w92_runE.log` (2 502 lines) | Packaged run E - **dawn** at `359.939 s`, both chases without contact, win page, `ReturnToMenu` |
+| `Research/evidence/w92_dawn_amber_clock.png` | Clock `05:05` - the last hour, first runtime observation, measured `119,115,102` (faint khaki) |
+| `Research/evidence/w92_dawn_win_screen.png` | `NightResult` after dawn - «Ночь пережита» / «Вы дожили до шести утра.» over two rows |
+| `Research/evidence/w92_win_focus_down.png` | The same page after one `Down` - the focus ring moved |
+| `Research/evidence/w92_after_win_back_to_menu.png` | Main menu after a real click on «В главное меню» (`menu leave action=ReturnToMenu`) |
