@@ -676,6 +676,21 @@ public:
 	 *  reports a comparable stamina figure. */
 	void RefillSprintStamina();
 
+	/** Reports a chase beat's opening noise at this actor's own position.
+	 *
+	 *  WHY A WRAPPER AND NOT A PUBLIC MakeNoiseForAI. The ReportNoiseEvent path
+	 *  stays owned by the character, next to the gait ladder that produces
+	 *  every other noise this game emits; the chase beat asks the owner for a
+	 *  noise instead of reaching past it. Nothing here writes AI state - the
+	 *  antagonist's own perception decides what the stimulus means, exactly as
+	 *  it does for a sprint footstep.
+	 *
+	 *  Added for the beat's lure (GrandpaNightGameMode.h, bChaseEmitsLure):
+	 *  measured in w92 run E, a silent player standing 19 m back won the night
+	 *  with both beats resolving on their gates and the antagonist never
+	 *  approaching. */
+	void ReportChaseLureNoise(float Loudness);
+
 	/** Bridge for a real Enhanced Input action once IMC assets exist
 	 *  (todo #0). Until then the runtime bootstrap in InitializeInputBootstrap
 	 *  binds Shift. */

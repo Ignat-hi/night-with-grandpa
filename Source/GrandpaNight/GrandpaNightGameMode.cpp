@@ -1,4 +1,4 @@
-﻿// Night with Grandpa — GameMode implementation.
+// Night with Grandpa — GameMode implementation.
 
 #include "GrandpaNightGameMode.h"
 
@@ -2195,6 +2195,10 @@ void AGrandpaNightGameMode::StartChaseBeat(EGNChaseBeat Beat)
 	ActiveChaseBeat = Beat;
 	ChaseElapsedSeconds = 0.0f;
 	ChaseOutOfContactSeconds = 0.0f;
+	// A beat starts with no contact established. See the member's comment: the
+	// out-of-contact clock may not run until the gap has been inside the lose
+	// distance once, so a beat cannot open already "lost".
+	bChaseContactEstablished = false;
 	// The origin is the PLAYER at the moment the beat opens, not the threat and
 	// not the beat's author. Every escape gate is measured from here, so this is
 	// the only definition of "the gates" that does not need a level to hand one
@@ -2243,6 +2247,43 @@ void AGrandpaNightGameMode::StartChaseBeat(EGNChaseBeat Beat)
 		Rule->EscapeHeightCm,
 		Rule->LoseDistanceCm,
 		Rule->LoseGraceSeconds);
+
+	// THE BEAT MAKES ITSELF HEARD. The header's comment on bChaseEmitsLure is
+	// the why; in one line: the antagonist only ever moves on what he hears,
+	// so a beat that never reports a noise is music and a stamina refill.
+	//
+	// Reported at the PLAYER's position through AGNCharacter::ReportChaseLureNoise,
+	// which forwards to the real UAISense_Hearing event and is the same seam the
+	// footstep ladder uses - so the loudness thresholds, the Stalk/Charge gate
+	// and the stimulus lifetime are all the ones already in the product, and
+	// nothing here writes the threat's state.
+	if (bChaseEmitsLure && PlayerCharacter)
+	{
+		const FVector LureLocation = PlayerCharacter->GetActorLocation();
+
+		// Reach is the authored quantity and loudness is derived from it, not
+		// the other way round. The first version authored the loudness and the
+		// packaged run opened CHASE_1 at contact=6676cm against a 6 600 cm
+		// reach - 76 cm short, so the beat was silent in practice while looking
+		// correct in the table. HearingRange stays owned by the threat: Epic's
+		// rule is HearingRange x Loudness (GNThreat.h:83-85), so dividing by it
+		// here is the only place that relation is written outside GNThreat.
+		const float HearingRangeCm = (Threat && Threat->HearingRange > 0.0f) ? Threat->HearingRange : 4000.0f;
+		const float LureLoudness = ChaseLureReachCm / HearingRangeCm;
+		const float ReachCm = LureLoudness * HearingRangeCm;
+
+		++ChaseLureCount;
+		PlayerCharacter->ReportChaseLureNoise(LureLoudness);
+
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] chase lure beat=%s loudness=%.2f reach=%.0fcm hearing_range=%.0fcm at=(%.0f,%.0f,%.0f) count=%d"),
+			GNChaseBeatName(Beat),
+			LureLoudness,
+			ReachCm,
+			HearingRangeCm,
+			LureLocation.X, LureLocation.Y, LureLocation.Z,
+			ChaseLureCount);
+	}
 
 	OnChaseBeatStarted(Beat);
 
@@ -2373,15 +2414,25 @@ void AGrandpaNightGameMode::UpdateChase(float DeltaSeconds)
 	// as LosesHim would report a gameplay outcome for a setup failure.
 	if (Threat && GetChaseContactDistance() > Rule->LoseDistanceCm)
 	{
-		ChaseOutOfContactSeconds += DeltaSeconds;
-		if (ChaseOutOfContactSeconds >= Rule->LoseGraceSeconds)
+		// ...but only once the gap has been INSIDE the lose distance at least
+		// once. A beat that opens at 6 676 cm against lose=4500cm/3.0s used to
+		// resolve LosesHim at exactly 3.00 s with the gap still at 6 279 cm
+		// (_staging/w93_lure_run1.log:2048 then :2060): a success outcome
+		// awarded for standing still, on a beat nobody was ever in. The grace
+		// period only means something if there was contact to break.
+		if (bChaseContactEstablished)
 		{
-			EndChaseBeat(EGNChaseOutcome::LosesHim);
-			return;
+			ChaseOutOfContactSeconds += DeltaSeconds;
+			if (ChaseOutOfContactSeconds >= Rule->LoseGraceSeconds)
+			{
+				EndChaseBeat(EGNChaseOutcome::LosesHim);
+				return;
+			}
 		}
 	}
 	else
 	{
+		bChaseContactEstablished = true;
 		ChaseOutOfContactSeconds = 0.0f;
 	}
 

@@ -242,6 +242,57 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Chase")
 	TArray<FGNChaseBeatRule> ChaseBeatRules;
 
+	/** Does opening a beat make a NOISE at the player's position?
+	 *
+	 *  WHY THIS EXISTS, and it is a correction measured in a packaged build
+	 *  (w92 run E, 2026-11-05): a beat used to change the music, open the
+	 *  sprint gate and write its evidence line, and the antagonist - who only
+	 *  ever moves on what he HEARS - was told nothing. A player who walked
+	 *  19 m back and then stood still won the night with both beats resolving
+	 *  on their gates (`_staging/w92_runE.log:2039`/`:2178`,
+	 *  `night survived ... elapsed_s=359.939` at `:2381`). A scheduled chase
+	 *  that cannot reach a silent player is not a chase; it is a stinger.
+	 *
+	 *  This does NOT force the AI's state. That contract is unchanged and
+	 *  still asserted (`Tests/GNChaseTests.cpp:81-82`,
+	 *  NightWithGrandpa.GNChase.Beats.ThreatStateMappingIsDeclaredNotForced):
+	 *  the beat reports a hearing stimulus through the real sense, exactly as
+	 *  a sprint footstep does, and the AI decides what to make of it. The
+	 *  loudness derived from the reach below is sprint-class on purpose - the
+	 *  beat hands the player a sprint pool, so the antagonist answering a
+	 *  sprint-class noise is the rule the player already lives under.
+	 *
+	 *  One property, defaulted on, so turning it off is one edit and no code
+	 *  archaeology. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Chase")
+	bool bChaseEmitsLure = true;
+
+	/** How far the beat's opening noise must carry, in cm.
+	 *
+	 *  A REACH, not a loudness, and that distinction is the first version's
+	 *  bug: `ChaseLureLoudness = 1.65` carried 1.65 x HearingRange = 6 600 cm,
+	 *  and the packaged run opened CHASE_1 at `contact=6676cm` - 76 cm past the
+	 *  reach, so the antagonist never heard the beat at all
+	 *  (`_staging/w93_lure_run1.log:2048` `contact=6676cm`, `:2049`
+	 *  `chase lure ... reach=6600cm`, `:2060` the beat ends with him still in
+	 *  `threatState=Wander`). A threshold that is 76 cm short is
+	 *  indistinguishable from no threshold at all.
+	 *
+	 *  8 000 is the park's own span, not a round number chosen for comfort:
+	 *  the observed worst opening is 6 676 cm, the park's wander box spans
+	 *  roughly y = -3 000..4 500 against the spawn, and CHASE_1's own escape
+	 *  radius is 6 000. The loudness is computed at emission from
+	 *  AGNThreat::HearingRange (Epic's rule is `HearingRange x Loudness`,
+	 *  GNThreat.h:83-85), so the range stays owned by the threat and is never
+	 *  restated here. Pinned by
+	 *  NightWithGrandpa.GNChase.Beats.ChaseLureReachesItsOwnGates. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Chase")
+	float ChaseLureReachCm = 8000.0f;
+
+	/** How many lures the night has emitted. Evidence for the test and the
+	 *  [GNLog] line; not a gameplay value. */
+	int32 ChaseLureCount = 0;
+
 	/** True while a beat is running. */
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Chase")
 	bool IsChaseActive() const { return ActiveChaseBeat != EGNChaseBeat::None; }
@@ -268,6 +319,15 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Grandpa|Chase")
 	float GetChaseContactDistance() const;
 
+	/** Has the running beat ever had the player inside its own lose distance?
+	 *
+	 *  Public because the gate it unlocks is the difference between a beat you
+	 *  survived and a beat you were never in; GNChaseTests.cpp asserts both
+	 *  halves through it. See bChaseContactEstablished, private below, for the
+	 *  packaged-run measurement that made it necessary. */
+	UFUNCTION(BlueprintPure, Category = "Grandpa|Chase")
+	bool HasChaseContactBeenEstablished() const { return bChaseContactEstablished; }
+
 	/** The rule row for a beat, or nullptr when the level authored none. Public
 	 *  so GNChaseTests.cpp walks the same accessor the runtime does — that is
 	 *  what stops the test asserting against a fiction.
@@ -288,12 +348,19 @@ public:
 	 *  CHASE_1 in Charge and GDD.md:169 has CHASE_2 following up a ladder.
 	 *  AGNThreat::SetState is private to GNThreat.cpp — outside this change set
 	 *  — and forcing it would be wrong anyway: a chase that dragged the AI into
-	 *  Charge by fiat would delete the noise ladder the stealth game runs on,
-	 *  and would make a chase reachable by a completely silent player. So the
-	 *  mapping is data, GNChaseTests.cpp asserts it, and the [GNLog] chase
-	 *  lines print the threat's ACTUAL state beside it — strictly more useful
-	 *  than a forced state, because a mismatch between "the beat wanted" and
-	 *  "he actually did" is exactly what a PIE run needs to see. */
+	 *  Charge by fiat would delete the noise ladder the stealth game runs on.
+	 *  So the mapping stays data, GNChaseTests.cpp asserts it, and the [GNLog]
+	 *  chase lines print the threat's ACTUAL state beside it — strictly more
+	 *  useful than a forced state, because a mismatch between "the beat wanted"
+	 *  and "he actually did" is exactly what a PIE run needs to see.
+	 *
+	 *  What the beat DOES do is make itself heard: bChaseEmitsLure reports a
+	 *  sprint-class noise at the player's position through the real hearing
+	 *  sense, so a player who stands still is still hunted by a beat that is
+	 *  scheduled to hunt them. The AI's state is written by its own perception
+	 *  and nothing else. This paragraph used to argue that reaching a silent
+	 *  player would be wrong; a packaged run showed the opposite failure — a
+	 *  night won by standing still — and the lure is the correction. */
 	void StartChaseBeat(EGNChaseBeat Beat);
 
 	/** Closes a beat and records how it went. The only caller of
@@ -748,6 +815,30 @@ private:
 	 *  Compared against LoseGraceSeconds, so one bad corner cannot end a
 	 *  20-second beat. */
 	float ChaseOutOfContactSeconds = 0.0f;
+
+	/** Has the gap been inside the rule's LoseDistanceCm at least once this
+	 *  beat?
+	 *
+	 *  THE GATE THIS EXISTS FOR, measured in a packaged build (w93, 2026-11-05):
+	 *  CHASE_1 opened at `contact=6676cm` against `lose=4500cm/3.0s` and
+	 *  resolved `outcome=LosesHim elapsed=3.00s of 20.0s` while the gap had
+	 *  never been under 6 279 cm (`_staging/w93_lure_run1.log:2048`, `:2060`).
+	 *  He had not been near the player, was not charging, and the beat still
+	 *  awarded "you lost him" - a success outcome handed out for a distance the
+	 *  player was standing at when the bell rang.
+	 *
+	 *  The same run's CHASE_2 is the sharper case, because there he DID hear:
+	 *  the beat opened at `contact=3641cm`, the lure promoted him
+	 *  (`:2186` then `:2195` `threat state -> Charge`), and the beat still
+	 *  resolved `outcome=LosesHim elapsed=2.02s of 26.0s ... contact=3901cm
+	 *  threatState=Charge` (`:2209`) - a charging antagonist, closing, scored
+	 *  as lost. A gap that was never closed cannot be broken: the
+	 *  out-of-contact clock may only run after contact has been established
+	 *  once. Until then the beat can only end Escape, Captured or Timeout, and
+	 *  the antagonist has the whole beat to actually arrive.
+	 *
+	 *  Reset in StartChaseBeat, latched in UpdateChase, never cleared mid-beat. */
+	bool bChaseContactEstablished = false;
 
 	/** Where the beat began. The escape gate is measured from HERE, while the
 	 *  lose gate is measured from the threat — two different references on

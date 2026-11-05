@@ -114,6 +114,29 @@ struct FGNGameModeTestAccessor
 	{
 		GameMode.PlayerCharacter = InPlayer;
 	}
+
+	/** Evaluate the chase gates for one step, without running the rest of the
+	 *  GameMode's clock.
+	 *
+	 *  WHY THIS EXISTS. The contact latch (bChaseContactEstablished) lives in
+	 *  UpdateChase, which the GameMode's Tick calls along with the dawn clock,
+	 *  the hour boundary and the terminal-state machine. A test about one
+	 *  branch should drive one branch: ticking the whole mode would let a dawn
+	 *  boundary or a terminal transition end the night mid-assertion and
+	 *  report it as a chase failure. This calls the real function the runtime
+	 *  calls, not a copy of its arithmetic. */
+	static void UpdateChase(AGrandpaNightGameMode& GameMode, float DeltaSeconds)
+	{
+		GameMode.UpdateChase(DeltaSeconds);
+	}
+
+	/** Move the latched threat, for the gate tests. One setter rather than
+	 *  reaching into the actor from each test. */
+	static void MoveThreat(AGNThreat& Threat, const FVector& Location)
+	{
+		Threat.SetActorLocation(Location, /*bSweep=*/false, /*OutSweepHitResult=*/nullptr,
+			ETeleportType::TeleportPhysics);
+	}
 };
 
 /** FRIEND DECLARED at GNThreat.h, next to the other WITH_DEV_AUTOMATION_TESTS

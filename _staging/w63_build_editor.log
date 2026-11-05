@@ -5,55 +5,52 @@ Determining max actions to execute in parallel (12 physical cores, 20 logical co
   Executing up to 12 processes, one per physical core
 Using 'git status' to determine working set for adaptive non-unity build (E:\GNight).
 UbaServer - Listening on 0.0.0.0:1345
-Creating makefile for GrandpaNightEditor (command line arguments changed)
-NGX Using Lib Dir x64 Platform Dir Win64
 Building GrandpaNightEditor...
 ===== Toolchain Information =====
 Using ISPC compiler (C:\Users\Ignat\UE5.8\UE_5.8\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
   Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
 Using Visual Studio 2022 14.44.35229 toolchain (C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207) and Windows 10.0.22621.0 SDK (C:\Program Files (x86)\Windows Kits\10).
-[Adaptive Build] Excluded from NGXD3D12RHI unity file: NGXD3D12RHI.cpp
-[Adaptive Build] Excluded from NISShaders unity file: NISShaders.cpp
-[Adaptive Build] Excluded from DLSSBlueprint unity file: DLSSLibrary.cpp, DLSSUpscalerModularFeatureTest.cpp
-[Adaptive Build] Excluded from NGXRHI unity file: NGXRHI.cpp
-[Adaptive Build] Excluded from GrandpaNight unity file: GNClothCollectionAuthor.cpp, GNCharacter.cpp, GNClothAssetTests.cpp, GNFearToolsTests.cpp
-[Adaptive Build] Excluded from NISCore unity file: NISCore.cpp, NISUpscaler.cpp
-[Adaptive Build] Excluded from DLSSUtility unity file: BiasCurrentColorPass.cpp, DLSSUtility.cpp, GBufferResolvePass.cpp, VelocityCombinePass.cpp
-[Adaptive Build] Excluded from NGXVulkanRHI unity file: NGXVulkanRHI.cpp
-[Adaptive Build] Excluded from NGXVulkanRHIPreInit unity file: NGXVulkanRHIPreInit.cpp
-[Adaptive Build] Excluded from StreamlineBlueprint unity file: StreamlineLibrary.cpp
-[Adaptive Build] Excluded from StreamlineCore unity file: StreamlineCore.cpp, StreamlineDeepDVC.cpp, StreamlineDLSSG.cpp, StreamlineDLSSGCustomPresent.cpp, StreamlineReflex.cpp, StreamlineViewExtension.cpp, StreamlineViewTracking.cpp
-[Adaptive Build] Excluded from StreamlineShaders unity file: StreamlineShaders.cpp, UIHintExtractionPass.cpp, VelocityCombinePass.cpp
 [Adaptive Build] Excluded from NISBlueprint unity file: NISLibrary.cpp
-[Adaptive Build] Excluded from DLSSMoviePipelineSupport unity file: DLSSMoviePipelineSupportModule.cpp, MoviePipelineDLSSSetting.cpp, MovieGraphDLSSRenderPassNode.cpp
+[Adaptive Build] Excluded from StreamlineShaders unity file: StreamlineShaders.cpp, UIHintExtractionPass.cpp, VelocityCombinePass.cpp
+[Adaptive Build] Excluded from NGXRHI unity file: NGXRHI.cpp
+[Adaptive Build] Excluded from GrandpaNight unity file: GrandpaNightGameMode.cpp, GNCharacter.cpp, GNChaseTests.cpp
+[Adaptive Build] Excluded from NISShaders unity file: NISShaders.cpp
+[Adaptive Build] Excluded from DLSSEditor unity file: DLSSEditor.cpp
 [Adaptive Build] Excluded from StreamlineExtension unity file: StreamlineExtension.cpp, StreamlineFeatureSupport.cpp
 [Adaptive Build] Excluded from DLSS unity file: DLSS.cpp, DLSSDenoiser.cpp, DLSSUpscaler.cpp, DLSSUpscalerHistory.cpp, DLSSUpscalerModularFeature.cpp, DLSSTest.cpp
+[Adaptive Build] Excluded from NGXVulkanRHI unity file: NGXVulkanRHI.cpp
+[Adaptive Build] Excluded from NGXVulkanRHIPreInit unity file: NGXVulkanRHIPreInit.cpp
 [Adaptive Build] Excluded from NGXD3D11RHI unity file: NGXD3D11RHI.cpp
-[Adaptive Build] Excluded from DLSSEditor unity file: DLSSEditor.cpp
+[Adaptive Build] Excluded from NISCore unity file: NISCore.cpp, NISUpscaler.cpp
+[Adaptive Build] Excluded from DLSSMoviePipelineSupport unity file: DLSSMoviePipelineSupportModule.cpp, MoviePipelineDLSSSetting.cpp, MovieGraphDLSSRenderPassNode.cpp
+[Adaptive Build] Excluded from DLSSUtility unity file: BiasCurrentColorPass.cpp, DLSSUtility.cpp, GBufferResolvePass.cpp, VelocityCombinePass.cpp
+[Adaptive Build] Excluded from StreamlineBlueprint unity file: StreamlineLibrary.cpp
+[Adaptive Build] Excluded from NGXD3D12RHI unity file: NGXD3D12RHI.cpp
+[Adaptive Build] Excluded from StreamlineCore unity file: StreamlineCore.cpp, StreamlineDeepDVC.cpp, StreamlineDLSSG.cpp, StreamlineDLSSGCustomPresent.cpp, StreamlineReflex.cpp, StreamlineViewExtension.cpp, StreamlineViewTracking.cpp
+[Adaptive Build] Excluded from DLSSBlueprint unity file: DLSSLibrary.cpp, DLSSUpscalerModularFeatureTest.cpp
+[Adaptive Build] Excluded from StreamlineNGXCommon unity file: StreamlineNGXCommon.cpp
+[Adaptive Build] Excluded from StreamlineDeepDVCBlueprint unity file: StreamlineLibaryDeepDVC.cpp
 [Adaptive Build] Excluded from StreamlineD3D12RHI unity file: StreamlineD3D12RHI.cpp
+[Adaptive Build] Excluded from StreamlineD3D11RHI unity file: StreamlineD3D11RHI.cpp
 [Adaptive Build] Excluded from StreamlineDLSSGBlueprint unity file: StreamlineLibraryDLSSG.cpp
 [Adaptive Build] Excluded from StreamlineRHI unity file: StreamlineAPI.cpp, StreamlineRHI.cpp, StreamlineSecureLoad.cpp
-[Adaptive Build] Excluded from StreamlineD3D11RHI unity file: StreamlineD3D11RHI.cpp
-[Adaptive Build] Excluded from StreamlineDeepDVCBlueprint unity file: StreamlineLibaryDeepDVC.cpp
-[Adaptive Build] Excluded from StreamlineNGXCommon unity file: StreamlineNGXCommon.cpp
 [Adaptive Build] Excluded from StreamlineReflexBlueprint unity file: StreamlineLibraryReflex.cpp
 [Adaptive Build] Excluded from StreamlineDXGIRHI unity file: StreamlineDXGIRHI.cpp, StreamlineDXGISwapchainProxy.cpp
 ===== End Toolchain Information =====
-Using Unreal Build Accelerator local executor to run 5 action(s)
+Using Unreal Build Accelerator local executor to run 4 action(s)
   CPU 12 physical cores, 20 logical cores
-  Memory 31.74 GB physical, 18.93 GB/47.37 GB committed
+  Memory 31.74 GB physical, 20.6 GB/47.37 GB committed
   UBA Storage capacity 40 GB
-[1/5] Compile [x64] Module.GrandpaNight.6.cpp
-[2/5] Compile [x64] GNClothAssetTests.cpp
-[3/5] Link [x64] UnrealEditor-GrandpaNight.lib
-[4/5] Link [x64] UnrealEditor-GrandpaNight.dll
+[1/4] Compile [x64] GrandpaNightGameMode.cpp
+[2/4] Link [x64] UnrealEditor-GrandpaNight.lib
+[3/4] Link [x64] UnrealEditor-GrandpaNight.dll
 Generating code
 Finished generating code
-[5/5] WriteMetadata GrandpaNightEditor.target [NoUba]
+[4/4] WriteMetadata GrandpaNightEditor.target [NoUba]
 
-Total time in Unreal Build Accelerator local executor: 29.35 seconds
+Total time in Unreal Build Accelerator local executor: 14.52 seconds
 Output binary: C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
 
 Result: Succeeded
-Total execution time: 31.57 seconds
-Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 8.3kb
+Total execution time: 15.39 seconds
+Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 6.3kb

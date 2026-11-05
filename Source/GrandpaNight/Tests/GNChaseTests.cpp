@@ -2356,4 +2356,250 @@ bool FGNChaseThreatStateMappingIsDeclaredNotForcedTest::RunTest(const FString& P
 	return true;
 }
 
+// ===========================================================================
+// 11. THE BEAT MAKES ITSELF HEARD.
+// ===========================================================================
+//
+// The defect this pins was measured in a packaged build on 2026-11-05 (w92
+// run E): a player held S for 8 s from spawn, then stood still, and won the
+// night - both beats resolved on their own gates without the antagonist ever
+// approaching (`_staging/w92_runE.log:2039`/`:2178`, `night survived ...
+// elapsed_s=359.939` at `:2381`). A beat that changes the music and hands the
+// player a sprint pool but never makes a sound is not a chase.
+//
+// WHAT IS ASSERTED, and why each half can fail:
+//   1. The loudness is at least the charge threshold, so the stimulus the beat
+//      emits can actually promote a Wanderer - the same gate a sprint footstep
+//      passes (GNThreat.cpp:1787).
+//   2. Loudness x HearingRange covers EVERY gate the beat sets, so the sound
+//      arrives from outside the beat's own lose and escape radii. This is the
+//      half that fails first if the rows are retuned against a fixed loudness:
+//      6 600 cm against CHASE_1's 6 000 cm escape is 600 cm of margin, and
+//      the test prints both numbers rather than trusting them.
+//   3. Opening a beat emits exactly one lure, and bChaseEmitsLure=false emits
+//      none - the property is the off switch, so it is asserted as one.
+//
+// WHAT IS NOT ASSERTED HERE: that the AI *hears* it. That needs a ticking
+// perception system, which this fixture does not have (it never calls
+// World->Tick). The behavioural proof is the packaged run, and the honest
+// statement of it lives in the receipt, not in this file.
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseLureReachesItsOwnGatesTest,
+	"NightWithGrandpa.GNChase.Beats.ChaseLureReachesItsOwnGates",
+	GNChaseTestPrivate::GNChaseTestFlags)
+
+bool FGNChaseLureReachesItsOwnGatesTest::RunTest(const FString& Parameters)
+{
+	using namespace GNChaseTestPrivate;
+
+	FScopedChaseWorld World(TEXT("chase_lure"));
+	if (!World.IsUsable())
+	{
+		return GNChaseTestPrivate::SkipWithReason(*this, *World.UnusableReason());
+	}
+
+	AGNThreat* Threat = World.World->SpawnActor<AGNThreat>(
+		AGNThreat::StaticClass(), FVector(1500.0f, 0.0f, 0.0f), FRotator::ZeroRotator, ChaseSpawnParams());
+	TestNotNull(TEXT("an AGNThreat spawns"), Threat);
+	if (Threat == nullptr)
+	{
+		return false;
+	}
+
+	AGrandpaNightGameMode* GameMode = World.World->SpawnActor<AGrandpaNightGameMode>(ChaseSpawnParams());
+	TestNotNull(TEXT("an AGrandpaNightGameMode spawns"), GameMode);
+	if (GameMode == nullptr)
+	{
+		return false;
+	}
+
+	// The lure is emitted at the player's position, so a pawn has to exist.
+	// A null PlayerCharacter is what test 10 runs with, and that is exactly why
+	// test 10 stays green with the lure in place: the beat still does not write
+	// the threat's state, it only reports a noise.
+	AGNCharacter* Player = World.World->SpawnActor<AGNCharacter>(
+		AGNCharacter::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, ChaseSpawnParams());
+	TestNotNull(TEXT("an AGNCharacter spawns"), Player);
+	if (Player == nullptr)
+	{
+		return false;
+	}
+	FGNGameModeTestAccessor::SetPlayerCharacter(*GameMode, Player);
+
+	// (1) The loudness DERIVED from the reach still clears the first rung that
+	// can promote. The loudness is not authored any more (w93: authoring it is
+	// how the beat ended up 76 cm short of its own opening distance), so this
+	// asserts the derivation, not a constant.
+	const float LureLoudness = GameMode->ChaseLureReachCm / Threat->HearingRange;
+	TestTrue(TEXT("the beat's derived lure loudness is heard as a sprint (>= ChargeHearingThreshold)"),
+		LureLoudness >= Threat->ChargeHearingThreshold);
+	TestTrue(TEXT("and therefore well past the stalk threshold"),
+		LureLoudness >= Threat->StalkHearingThreshold);
+
+	// (2) Reach against every row's own gates, and against the distance a beat
+	// was MEASURED opening at. 6 676 cm is `contact=6676cm` in
+	// _staging/w93_lure_run1.log:2048, where the shipped 6 600 cm reach
+	// (`chase lure ... reach=6600cm` at `:2049`) missed by 76 cm and the
+	// antagonist never heard the beat: a threshold that is 76 cm short is
+	// indistinguishable from no threshold at all.
+	const float ReachCm = GameMode->ChaseLureReachCm;
+	AddInfo(FString::Printf(TEXT("lure reach %.0f cm = loudness %.2f x hearing range %.0f cm"),
+		ReachCm, LureLoudness, Threat->HearingRange));
+
+	constexpr float MeasuredWorstOpeningCm = 6676.0f;
+	TestTrue(TEXT("the lure carries to the worst opening distance measured in a packaged run (6676 cm)"),
+		ReachCm >= MeasuredWorstOpeningCm);
+
+	const EGNChaseBeat Beats[] = { EGNChaseBeat::YardSprint, EGNChaseBeat::TowerClimb };
+	for (const EGNChaseBeat Beat : Beats)
+	{
+		const FGNChaseBeatRule* Rule = GameMode->FindChaseBeatRule(Beat);
+		TestNotNull(TEXT("the beat has a rule row on the instance"), Rule);
+		if (Rule == nullptr)
+		{
+			continue;
+		}
+
+		if (Rule->LoseDistanceCm > 0.0f)
+		{
+			const FString Message = FString::Printf(
+				TEXT("%s: the lure is audible from its own lose distance (reach %.0f cm >= lose %.0f cm)"),
+				AGrandpaNightGameMode::GNChaseBeatName(Beat), ReachCm, Rule->LoseDistanceCm);
+			TestTrue(*Message, ReachCm >= Rule->LoseDistanceCm);
+		}
+		if (Rule->EscapeRadiusCm > 0.0f)
+		{
+			const FString Message = FString::Printf(
+				TEXT("%s: the lure is audible from its own escape radius (reach %.0f cm >= escape %.0f cm)"),
+				AGrandpaNightGameMode::GNChaseBeatName(Beat), ReachCm, Rule->EscapeRadiusCm);
+			TestTrue(*Message, ReachCm >= Rule->EscapeRadiusCm);
+		}
+	}
+
+	// (3) One lure per beat, and the off switch works.
+	const int32 Before = GameMode->ChaseLureCount;
+	GameMode->StartChaseBeat(EGNChaseBeat::YardSprint);
+	TestEqual(TEXT("opening a beat emits exactly one lure"), GameMode->ChaseLureCount, Before + 1);
+	TestFalse(TEXT("the lure did not put the threat into a state of its own accord"),
+		Threat->GetThreatState() == EGNThreatState::Charge);
+	GameMode->EndChaseBeat(EGNChaseOutcome::Timeout);
+
+	const int32 Quiet = GameMode->ChaseLureCount;
+	GameMode->bChaseEmitsLure = false;
+	GameMode->StartChaseBeat(EGNChaseBeat::TowerClimb);
+	TestEqual(TEXT("bChaseEmitsLure=false emits none, so the property is a real off switch"),
+		GameMode->ChaseLureCount, Quiet);
+	GameMode->EndChaseBeat(EGNChaseOutcome::Timeout);
+	GameMode->bChaseEmitsLure = true;
+
+	return true;
+}
+
+// ===========================================================================
+// 12. A BEAT CANNOT LOSE A PLAYER IT NEVER HAD.
+// ===========================================================================
+//
+// The defect, measured in a packaged build on 2026-11-05 (w93):
+// `chase start beat=CHASE_1_YardSprint ... contact=6676cm ... lose=4500cm/3.0s`
+// (_staging/w93_lure_run1.log:2048) followed by `chase end ... outcome=LosesHim
+// elapsed=3.00s of 20.0s ... contact=6279cm threatState=Wander` (`:2060`). The
+// gap never came within 6 279 cm of the player, the antagonist was in Wander the
+// whole time, and the beat still awarded the SUCCESS outcome "you lost him" -
+// for a distance the player was already standing at when the bell rang.
+// The same run's CHASE_2 is sharper still: he DID hear that one (`:2186` opens
+// at contact=3641cm, `:2195` `threat state -> Charge`) and the beat still
+// resolved `outcome=LosesHim elapsed=2.02s ... contact=3901cm threatState=Charge`
+// (`:2209`) - a charging antagonist scored as lost. w92 run B and run D show
+// the same shape at 3 182 cm and 7 030 cm (Research/w92_end_of_night §8b).
+//
+// The latch is asserted from both sides, because only one side can fail on the
+// old code: the "not yet" half is the regression, and the "and then it can"
+// half stops a fix that simply deletes the lose gate.
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseContactMustBeEstablishedTest,
+	"NightWithGrandpa.GNChase.Beats.ContactMustBeEstablishedBeforeItCanBeLost",
+	GNChaseTestPrivate::GNChaseTestFlags)
+
+bool FGNChaseContactMustBeEstablishedTest::RunTest(const FString& Parameters)
+{
+	using namespace GNChaseTestPrivate;
+
+	FScopedChaseWorld World(TEXT("contact_latch"));
+	if (!World.IsUsable())
+	{
+		return GNChaseTestPrivate::SkipWithReason(*this, *World.UnusableReason());
+	}
+
+	// Far from the bell on purpose: 7 000 cm against CHASE_1's 4 500 cm lose
+	// distance. That is the shape of the packaged run that produced this test.
+	AGNThreat* Threat = World.World->SpawnActor<AGNThreat>(
+		AGNThreat::StaticClass(), FVector(7000.0f, 0.0f, 0.0f), FRotator::ZeroRotator, ChaseSpawnParams());
+	TestNotNull(TEXT("an AGNThreat spawns"), Threat);
+	if (Threat == nullptr)
+	{
+		return false;
+	}
+
+	AGrandpaNightGameMode* GameMode = World.World->SpawnActor<AGrandpaNightGameMode>(ChaseSpawnParams());
+	TestNotNull(TEXT("an AGrandpaNightGameMode spawns"), GameMode);
+	if (GameMode == nullptr)
+	{
+		return false;
+	}
+
+	AGNCharacter* Player = World.World->SpawnActor<AGNCharacter>(
+		AGNCharacter::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, ChaseSpawnParams());
+	TestNotNull(TEXT("an AGNCharacter spawns"), Player);
+	if (Player == nullptr)
+	{
+		return false;
+	}
+	FGNGameModeTestAccessor::SetPlayerCharacter(*GameMode, Player);
+
+	const FGNChaseBeatRule* Yard = GameMode->FindChaseBeatRule(EGNChaseBeat::YardSprint);
+	TestNotNull(TEXT("CHASE_1 has a rule row"), Yard);
+	if (Yard == nullptr)
+	{
+		return false;
+	}
+
+	GameMode->StartChaseBeat(EGNChaseBeat::YardSprint);
+	TestTrue(TEXT("the beat is open"), GameMode->IsChaseActive());
+	TestFalse(TEXT("no contact is established at the bell"), GameMode->HasChaseContactBeenEstablished());
+	TestTrue(TEXT("and the opening gap really is beyond the rule's own lose distance"),
+		GameMode->GetChaseContactDistance() > Yard->LoseDistanceCm);
+
+	// (1) THE REGRESSION. Run past the grace period with the gap never closed.
+	// The old code ends the beat here as LosesHim at exactly 3.00 s.
+	const float Step = 0.25f;
+	const int32 PastGraceSteps = FMath::CeilToInt(Yard->LoseGraceSeconds / Step) + 4;
+	for (int32 i = 0; i < PastGraceSteps; ++i)
+	{
+		FGNGameModeTestAccessor::UpdateChase(*GameMode, Step);
+	}
+	TestTrue(TEXT("a beat that was never in contact is still running after its grace period"),
+		GameMode->IsChaseActive());
+	TestEqual(TEXT("and nothing has been recorded as LosesHim"),
+		ChaseOutcomeToInt(GameMode->GetLastChaseOutcome()), ChaseOutcomeToInt(EGNChaseOutcome::None));
+
+	// (2) Bring him inside the lose distance once. Contact establishes.
+	FGNGameModeTestAccessor::MoveThreat(*Threat, FVector(1000.0f, 0.0f, 0.0f));
+	FGNGameModeTestAccessor::UpdateChase(*GameMode, Step);
+	TestTrue(TEXT("contact latches once the gap is inside the lose distance"),
+		GameMode->HasChaseContactBeenEstablished());
+
+	// (3) NOW he can lose you. This half stops the fix from becoming "delete
+	// the lose gate": a real break of a real contact still resolves LosesHim.
+	FGNGameModeTestAccessor::MoveThreat(*Threat, FVector(7000.0f, 0.0f, 0.0f));
+	for (int32 i = 0; i < PastGraceSteps; ++i)
+	{
+		FGNGameModeTestAccessor::UpdateChase(*GameMode, Step);
+	}
+	TestFalse(TEXT("the beat has resolved"), GameMode->IsChaseActive());
+	TestEqual(TEXT("and it resolved as LosesHim, which is what the gate is for"),
+		ChaseOutcomeToInt(GameMode->GetLastChaseOutcome()), ChaseOutcomeToInt(EGNChaseOutcome::LosesHim));
+
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

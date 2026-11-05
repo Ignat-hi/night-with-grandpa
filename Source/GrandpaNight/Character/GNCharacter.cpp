@@ -2168,6 +2168,14 @@ void AGNCharacter::MakeNoiseForAI(float Loudness, FVector Location)
 	UAISense_Hearing::ReportNoiseEvent(GetWorld(), Location, Loudness, this);
 }
 
+void AGNCharacter::ReportChaseLureNoise(float Loudness)
+{
+	// One line on purpose: the beat asks for a noise at the player, and the
+	// report stays on this side of the fence so ReportNoiseEvent keeps exactly
+	// one owner (see the header comment).
+	MakeNoiseForAI(Loudness, GetActorLocation());
+}
+
 void AGNCharacter::TriggerDeath()
 {
 	// Idempotent by contract: the lethal beam and the proximity check can both
