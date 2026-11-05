@@ -2409,10 +2409,13 @@ void AGrandpaNightGameMode::UpdateChase(float DeltaSeconds)
 	// footrace: sprint for the gates to escape, but not so far that you break
 	// contact. The grace period is what stops a single corner from ending it.
 	//
-	// A missing threat does not count as out of contact. If he failed to adopt
-	// or spawn, "he is far away" is a bug in SpawnThreat, and resolving the beat
-	// as LosesHim would report a gameplay outcome for a setup failure.
-	if (Threat && GetChaseContactDistance() > Rule->LoseDistanceCm)
+	// A missing threat does not count as out of contact, AND it does not count
+	// as contact either. If he failed to adopt or spawn, "he is far away" is a
+	// bug in SpawnThreat, and resolving the beat as LosesHim would report a
+	// gameplay outcome for a setup failure - while latching contact off a null
+	// pointer would leave the beat claiming a contact that never happened.
+	const bool bHasThreat = Threat != nullptr;
+	if (bHasThreat && GetChaseContactDistance() > Rule->LoseDistanceCm)
 	{
 		// ...but only once the gap has been INSIDE the lose distance at least
 		// once. A beat that opens at 6 676 cm against lose=4500cm/3.0s used to
@@ -2430,9 +2433,13 @@ void AGrandpaNightGameMode::UpdateChase(float DeltaSeconds)
 			}
 		}
 	}
-	else
+	else if (bHasThreat)
 	{
 		bChaseContactEstablished = true;
+		ChaseOutOfContactSeconds = 0.0f;
+	}
+	else
+	{
 		ChaseOutOfContactSeconds = 0.0f;
 	}
 

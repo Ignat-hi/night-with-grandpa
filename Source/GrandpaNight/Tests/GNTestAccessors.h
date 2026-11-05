@@ -137,6 +137,15 @@ struct FGNGameModeTestAccessor
 		Threat.SetActorLocation(Location, /*bSweep=*/false, /*OutSweepHitResult=*/nullptr,
 			ETeleportType::TeleportPhysics);
 	}
+
+	/** Forget the latched threat, to exercise the "he failed to adopt or spawn"
+	 *  path. A headless world cannot produce a null Threat any other way: the
+	 *  GameMode spawns its own when a level placed none
+	 *  (GrandpaNightGameMode.cpp:985). */
+	static void ClearThreat(AGrandpaNightGameMode& GameMode)
+	{
+		GameMode.Threat = nullptr;
+	}
 };
 
 /** FRIEND DECLARED at GNThreat.h, next to the other WITH_DEV_AUTOMATION_TESTS

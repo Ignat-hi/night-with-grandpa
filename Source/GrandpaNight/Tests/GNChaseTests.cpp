@@ -2436,18 +2436,26 @@ bool FGNChaseLureReachesItsOwnGatesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("and therefore well past the stalk threshold"),
 		LureLoudness >= Threat->StalkHearingThreshold);
 
-	// (2) Reach against every row's own gates, and against the distance a beat
-	// was MEASURED opening at. 6 676 cm is `contact=6676cm` in
-	// _staging/w93_lure_run1.log:2048, where the shipped 6 600 cm reach
-	// (`chase lure ... reach=6600cm` at `:2049`) missed by 76 cm and the
-	// antagonist never heard the beat: a threshold that is 76 cm short is
-	// indistinguishable from no threshold at all.
+	// (2) Reach against every row's own gates, and against the widest opening a
+	// beat has been MEASURED at in a packaged run.
+	//
+	// The floor is measured, and it has already moved once: 6 676 cm was the
+	// widest on the first attempt (`contact=6676cm`, _staging/w93_lure_run1.log:
+	// 2048), and a later run with the SAME input opened at 6 883 cm
+	// (`_staging/w93_lure_run2.log:2050`) - 2 058 cm wider than the run that
+	// produced a kill. The beat's opening distance depends on where the wanderer
+	// happens to be when the clock reaches the hour, so the reach has to be
+	// authored against the park's span, not against one lucky run.
+	//
+	// The first version authored the loudness instead (1.65 -> 6 600 cm) and
+	// missed the very first measured opening by 76 cm: a threshold that is 76 cm
+	// short is indistinguishable from no threshold at all.
 	const float ReachCm = GameMode->ChaseLureReachCm;
 	AddInfo(FString::Printf(TEXT("lure reach %.0f cm = loudness %.2f x hearing range %.0f cm"),
 		ReachCm, LureLoudness, Threat->HearingRange));
 
-	constexpr float MeasuredWorstOpeningCm = 6676.0f;
-	TestTrue(TEXT("the lure carries to the worst opening distance measured in a packaged run (6676 cm)"),
+	constexpr float MeasuredWorstOpeningCm = 6883.0f;
+	TestTrue(TEXT("the lure carries to the widest opening distance measured in a packaged run (6883 cm)"),
 		ReachCm >= MeasuredWorstOpeningCm);
 
 	const EGNChaseBeat Beats[] = { EGNChaseBeat::YardSprint, EGNChaseBeat::TowerClimb };
@@ -2598,6 +2606,79 @@ bool FGNChaseContactMustBeEstablishedTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("the beat has resolved"), GameMode->IsChaseActive());
 	TestEqual(TEXT("and it resolved as LosesHim, which is what the gate is for"),
 		ChaseOutcomeToInt(GameMode->GetLastChaseOutcome()), ChaseOutcomeToInt(EGNChaseOutcome::LosesHim));
+
+	return true;
+}
+
+// ===========================================================================
+// 13. A MISSING THREAT IS NOT CONTACT.
+// ===========================================================================
+//
+// The latch in 12 has two sides, and the null one is the one that is easy to
+// get wrong: `if (Threat && far) {...} else { latch = true; }` latches contact
+// off a null pointer, so a beat whose threat failed to adopt or spawn would
+// still believe it had been in contact - the exact setup-failure-as-gameplay
+// outcome the surrounding comment says it refuses to report. The gate must
+// require a threat before it may claim contact.
+//
+// This cannot be arranged by "not spawning a threat": the GameMode spawns its
+// own when the level placed none (GrandpaNightGameMode.cpp:985), so the fixture
+// clears the latch instead.
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNChaseNoThreatIsNotContactTest,
+	"NightWithGrandpa.GNChase.Beats.NoThreatIsNotContact",
+	GNChaseTestPrivate::GNChaseTestFlags)
+
+bool FGNChaseNoThreatIsNotContactTest::RunTest(const FString& Parameters)
+{
+	using namespace GNChaseTestPrivate;
+
+	FScopedChaseWorld World(TEXT("no_threat"));
+	if (!World.IsUsable())
+	{
+		return GNChaseTestPrivate::SkipWithReason(*this, *World.UnusableReason());
+	}
+
+	AGrandpaNightGameMode* GameMode = World.World->SpawnActor<AGrandpaNightGameMode>(ChaseSpawnParams());
+	TestNotNull(TEXT("an AGrandpaNightGameMode spawns"), GameMode);
+	if (GameMode == nullptr)
+	{
+		return false;
+	}
+
+	AGNCharacter* Player = World.World->SpawnActor<AGNCharacter>(
+		AGNCharacter::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, ChaseSpawnParams());
+	TestNotNull(TEXT("an AGNCharacter spawns"), Player);
+	if (Player == nullptr)
+	{
+		return false;
+	}
+	FGNGameModeTestAccessor::SetPlayerCharacter(*GameMode, Player);
+
+	FGNGameModeTestAccessor::ClearThreat(*GameMode);
+
+	const FGNChaseBeatRule* Yard = GameMode->FindChaseBeatRule(EGNChaseBeat::YardSprint);
+	TestNotNull(TEXT("CHASE_1 has a rule row"), Yard);
+	if (Yard == nullptr)
+	{
+		return false;
+	}
+
+	GameMode->StartChaseBeat(EGNChaseBeat::YardSprint);
+	TestTrue(TEXT("the beat is open"), GameMode->IsChaseActive());
+
+	const float Step = 0.25f;
+	const int32 PastGraceSteps = FMath::CeilToInt(Yard->LoseGraceSeconds / Step) + 4;
+	for (int32 i = 0; i < PastGraceSteps; ++i)
+	{
+		FGNGameModeTestAccessor::UpdateChase(*GameMode, Step);
+	}
+
+	TestFalse(TEXT("a missing threat does not latch contact"), GameMode->HasChaseContactBeenEstablished());
+	TestTrue(TEXT("and the beat is still running rather than resolving against nothing"),
+		GameMode->IsChaseActive());
+	TestEqual(TEXT("with no outcome recorded"), ChaseOutcomeToInt(GameMode->GetLastChaseOutcome()),
+		ChaseOutcomeToInt(EGNChaseOutcome::None));
 
 	return true;
 }
