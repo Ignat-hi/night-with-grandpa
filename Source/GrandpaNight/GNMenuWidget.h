@@ -333,11 +333,13 @@ namespace GNMenuLayout
 	 *  named once, for the same reason. */
 	GRANDPANIGHT_API float LegendBlockPad();
 
-	/** The legend's whole contribution to the page height, from the three
-	 *  figures above. ONE owner: this was first written three times (widget,
-	 *  GetContentHeight, and a test copy), and changing the heading's padding
-	 *  then moved the painted page while every assertion stayed green. */
-	GRANDPANIGHT_API float LegendBlockHeight(int32 LineCount);
+	/** ONE section's whole contribution to the page height: the section gap, its
+	 *  lines, and the padding above and below. ONE owner, because this was first
+	 *  written three times (the widget, GetContentHeight and a test copy), and
+	 *  changing the heading's padding then moved the painted page while every
+	 *  assertion stayed green. Named TextSection rather than Legend because the
+	 *  Pause page's objective is a section of the same shape. */
+	GRANDPANIGHT_API float TextSectionHeight(int32 LineCount);
 
 	/** The bands the two pages are laid out in, in reading order. Public so a
 	 *  test can ask the page's own policy what its grouping is, instead of
@@ -701,6 +703,18 @@ public:
 	 *  every page that does not carry one. GetContentHeight counts these. */
 	int32 GetControlsLegendLineCount() const { return ControlsLegendLineCount; }
 
+	/** The night's objective as the Pause page drew it, or empty on every other
+	 *  page. ⛔ THE TEXT IS NOT A SECOND COPY: it is
+	 *  UGNHudWidget::ObjectiveTextForLanguage's own string. The HUD states the
+	 *  night's goal once, for four seconds (UI_SPEC.md §5.2 forbids a persistent
+	 *  HUD tracker), and a player who looked away had no way to ask again. The
+	 *  pause menu is the place they ask - player-invoked by definition, and not
+	 *  on screen while play is running. */
+	FText GetObjectiveLine() const { return ObjectiveLine; }
+
+	/** How many lines the objective section took. GetContentHeight counts it. */
+	int32 GetObjectiveLineCount() const { return ObjectiveLineCount; }
+
 protected:
 	virtual bool Initialize() override;
 	/** The page's entrance. A native UUserWidget with no Widget Blueprint counts
@@ -754,6 +768,17 @@ private:
 	 *  The text comes from AGNCharacter::ControlLegend(), which is defined under
 	 *  the MapKey calls it describes. Nothing here knows a key name. */
 	void AddControlsLegendSection();
+
+	/** The night's objective, on the Pause page: a heading and one line, built
+	 *  exactly like the legend above (text blocks, not rows) so the page gains no
+	 *  focus stop and no row count change.
+	 *
+	 *  WHY IT EXISTS. The HUD shows the objective once, four seconds after the
+	 *  cutscene, and then clears it - UI_SPEC.md §5.2 forbids a persistent
+	 *  tracker, and the 2026-11-04 cold-launch run confirmed the shipped
+	 *  behaviour is exactly that. What the spec does not forbid is the player
+	 *  ASKING for it: this page is only on screen while the night is paused. */
+	void AddObjectiveSection();
 
 	/** Puts Slate's focus on the selected row, if there is one and if this
 	 *  widget has an owning player. Silently does nothing without a player
@@ -820,6 +845,12 @@ private:
 	 *  inflate another page's height. */
 	FString ControlsLegendBody;
 	int32 ControlsLegendLineCount = 0;
+
+	/** The objective as the Pause page drew it, and how many lines it took.
+	 *  Cleared by every RebuildRows, like the legend above and for the same
+	 *  reason: a stale value would report text from the previous page. */
+	FText ObjectiveLine;
+	int32 ObjectiveLineCount = 0;
 
 	FGNMenuButtonPalette Palette;
 	/** UNCHANGED from the measured-correct value of 2026-09-30

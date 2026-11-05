@@ -7,6 +7,7 @@
 #include "GNAudioDirector.h"		// LogGNLog - the project's own category, for the page-change line
 #include "Character/GNCharacter.h"	// AGNCharacter::ControlLegend - the controls legend's only source
 #include "GNGameUserSettings.h"
+#include "GNHudWidget.h"			// UGNHudWidget::ObjectiveTextForLanguage - the pause page's objective is the HUD's own string
 #include "GNMenuSystem.h"
 #include "GNVoiceSubsystem.h"
 
@@ -436,15 +437,20 @@ float GNMenuLayout::LegendBlockPad()
 	return Spacing().GroupGap;
 }
 
-float GNMenuLayout::LegendBlockHeight(int32 LineCount)
+float GNMenuLayout::TextSectionHeight(int32 LineCount)
 {
-	// ? THE LEGEND'S WHOLE CONTRIBUTION TO THE PAGE, IN ONE FUNCTION. It is
+	// ⛔ ONE SECTION'S WHOLE CONTRIBUTION TO THE PAGE, IN ONE FUNCTION. It is
 	// computed here and nowhere else because it was first written THREE times -
 	// once in the section (with literal 8s), once in GetContentHeight (with a
 	// literal 16 that restates those two 8s) and once in the test (a third copy
 	// of the whole formula). Changing the heading's bottom padding then moved the
 	// painted page and left every assertion green, which is the "a test that
 	// asserts a copy" defect this file's own layout comment rejects.
+	//
+	// The three figures keep their Legend names: LegendSectionGap is the section
+	// break, LegendLineHeight is one text line, LegendBlockPad is the padding
+	// above and below. Both sections - the controls legend and the pause page's
+	// objective - are that shape, so both are priced by this function.
 	return LegendSectionGap()
 		+ static_cast<float>(LineCount) * LegendLineHeight()
 		+ 2.0f * LegendBlockPad();
@@ -2603,6 +2609,8 @@ void UGNMenuWidget::RebuildRows()
 	// the doc should be true rather than nearly true.
 	ControlsLegendBody.Reset();
 	ControlsLegendLineCount = 0;
+	ObjectiveLine = FText::GetEmpty();
+	ObjectiveLineCount = 0;
 	if (PageBox == nullptr)
 	{
 		return;
@@ -2649,6 +2657,9 @@ void UGNMenuWidget::RebuildRows()
 		AddRow(EGNMenuAction::Resume, BandAt(Index++));
 		AddRow(EGNMenuAction::OpenSettings, BandAt(Index++));
 		AddRow(EGNMenuAction::AbandonNight, BandAt(Index++));
+		// The night's goal, below the rows, for the player who did not read it in
+		// the four seconds the HUD allows it. Not a row: see AddObjectiveSection.
+		AddObjectiveSection();
 		break;
 
 	case EGNMenuPage::NightResult:
@@ -2800,6 +2811,66 @@ void UGNMenuWidget::AddControlsLegendSection()
 		Block->SetColorAndOpacity(FSlateColor(Palette.Value));
 		// No wrapping: every line is short, and a wrapped key line would break
 		// the one-to-one reading between a key and its verb.
+		Block->SetAutoWrapText(false);
+		if (UVerticalBoxSlot* BlockSlot = PageBox->AddChildToVerticalBox(Block))
+		{
+			BlockSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, GNMenuLayout::LegendBlockPad()));
+			BlockSlot->SetHorizontalAlignment(HAlign_Left);
+			BlockSlot->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
+		}
+	}
+}
+
+void UGNMenuWidget::AddObjectiveSection()
+{
+	if (PageBox == nullptr || WidgetTree == nullptr)
+	{
+		return;
+	}
+
+	const bool bRussian = (ResolveLanguage() == EGNMenuLanguage::Russian);
+
+	// The heading, announced exactly as the controls legend's is: row-sized type in
+	// the label colour, on the same section gap. A section is not a second title.
+	UTextBlock* Heading = WidgetTree->ConstructWidget<UTextBlock>(
+		UTextBlock::StaticClass(), TEXT("GNMenuObjectiveHeading"));
+	if (Heading != nullptr)
+	{
+		Heading->SetText(FText::FromString(bRussian ? TEXT("Задача") : TEXT("Objective")));
+		Heading->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Row));
+		Heading->SetColorAndOpacity(FSlateColor(Palette.Label));
+		if (UVerticalBoxSlot* HeadingSlot = PageBox->AddChildToVerticalBox(Heading))
+		{
+			HeadingSlot->SetPadding(FMargin(0.0f,
+				GNMenuLayout::LegendSectionGap(), 0.0f, GNMenuLayout::LegendBlockPad()));
+			HeadingSlot->SetHorizontalAlignment(HAlign_Left);
+			HeadingSlot->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
+		}
+		++ObjectiveLineCount;
+	}
+
+	// ⛔ THE SENTENCE IS NOT WRITTEN HERE. It is UGNHudWidget::ObjectiveTextForLanguage's
+	// own string - the same call the HUD makes when it reveals the objective at the end
+	// of the intro - so the page and the HUD cannot drift. A second hand-written copy is
+	// the "help text that describes verbs the game does not bind" defect, one screen over.
+	const FText Line = UGNHudWidget::ObjectiveTextForLanguage(bRussian);
+	ObjectiveLine = Line;
+	// The body line counts even if the block fails to construct, for the legend's
+	// reason: the counter feeds GetContentHeight, and an under-count is the unsafe
+	// direction on the one page whose height is compared against a frame.
+	++ObjectiveLineCount;
+
+	UTextBlock* Block = WidgetTree->ConstructWidget<UTextBlock>(
+		UTextBlock::StaticClass(), TEXT("GNMenuObjectiveLine"));
+	if (Block != nullptr)
+	{
+		Block->SetText(Line);
+		Block->SetFontSize(static_cast<float>(GNMenuLayout::TypeScale().Value));
+		Block->SetColorAndOpacity(FSlateColor(Palette.Value));
+		// No wrapping, for the legend's reason: the sentence is one measured line at
+		// this page's width, and ObjectiveLineCount prices it as one. A wrap would be a
+		// second line the height arithmetic cannot see, and an under-count is the unsafe
+		// direction on the one page whose height is compared against a frame.
 		Block->SetAutoWrapText(false);
 		if (UVerticalBoxSlot* BlockSlot = PageBox->AddChildToVerticalBox(Block))
 		{
@@ -3470,13 +3541,19 @@ float UGNMenuWidget::GetContentHeight() const
 	// whole block - and the block is ~240px, on the page that already scrolls.
 	//
 	// The gap above the heading, the line height and the padding are NOT restated
-	// here: LegendBlockHeight owns them, and the widget's two slots read the same
+	// here: TextSectionHeight owns them, and the widget's two slots read the same
 	// two functions. This used to be a third copy of the formula.
 	const float LegendHeight = (ControlsLegendLineCount > 0)
-		? GNMenuLayout::LegendBlockHeight(ControlsLegendLineCount)
+		? GNMenuLayout::TextSectionHeight(ControlsLegendLineCount)
 		: 0.0f;
 
-	return RowsHeight + LegendHeight;
+	// The Pause page's objective section, same shape, same function. Zero on
+	// every other page, so this costs nothing where it does not apply.
+	const float ObjectiveHeight = (ObjectiveLineCount > 0)
+		? GNMenuLayout::TextSectionHeight(ObjectiveLineCount)
+		: 0.0f;
+
+	return RowsHeight + LegendHeight + ObjectiveHeight;
 }
 
 int32 UGNMenuWidget::GetBuiltWidgetCount() const

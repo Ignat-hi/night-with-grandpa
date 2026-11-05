@@ -85,3 +85,86 @@ exists and is player-requested by definition.
   still not listened to them on this build.
 * **One level.** `GameDefaultMap` is `L_ParkNight`; Factory, Tower and Home remain unreachable from
   the front end, which is unchanged and out of scope here.
+
+---
+
+# §6 — the recall, shipped (2026-11-05)
+
+**The decision §4 left open was taken: the pause page.** It is player-invoked by definition (the
+player pressed Esc and the night is paused), it does not put anything on the HUD while play is
+running, and it costs no new keybind. `UI_SPEC.md §5.2` forbids a persistent *tracker*; a page that
+only exists while the game is stopped is not one. This is a reading of the spec, written down as
+such — if it is the wrong reading, the fix is one `AddObjectiveSection()` call to delete.
+
+## 6.1 What was built
+
+| Where | What |
+|---|---|
+| `GNMenuWidget.h` | `AddObjectiveSection()`; `GetObjectiveLine()` / `GetObjectiveLineCount()` as the test seams; members `ObjectiveLine` / `ObjectiveLineCount` |
+| `GNMenuWidget.cpp` | the section: heading `GNMenuObjectiveHeading`, body `GNMenuObjectiveLine`, added by `case EGNMenuPage::PauseMenu:` **after** the three rows |
+| `GNMenuWidget.cpp` | `GNMenuLayout::LegendBlockHeight` → **`TextSectionHeight`**, because the pause page's objective is a section of the same shape and a second copy of `32 + n*24 + 16` would be the third-copy defect that function exists to prevent |
+| `GNMenuWidget.cpp` | `GetContentHeight()` adds `TextSectionHeight(ObjectiveLineCount)`; both counters reset above the `PageBox` guard |
+| `Tests/GNMenuWidgetTests.cpp` | `NightWithGrandpa.Menu.Widget.PausePageStatesTheObjective` |
+
+**The sentence is not written twice.** `AddObjectiveSection` calls
+`UGNHudWidget::ObjectiveTextForLanguage(bRussian)` — the same public static the HUD calls when it
+reveals the objective — and the test compares the rendered block against that function in both
+languages, character for character. A hand-written copy is the "help text describes verbs the game
+does not bind" defect one screen over, and it is the exact failure this assertion can see.
+
+## 6.2 Two defects in the first version of this work, both mine
+
+1. **The body line never incremented the counter**, so `ObjectiveLineCount` was 1 where the section
+   is 2 and the height term was 24 px light. Caught by the test on its first run: `Expected 'the
+   objective section is a heading and one line' to be 2, but it was 1`.
+2. **The test then priced the page without its bands and without its eyebrow/subtitle** — 46 px, then
+   6 px short — and the 6 px is the *destructive band's* extra gap, the same "came out 6px short"
+   that `GetContentHeight`'s own header records from the first version of the height arithmetic.
+   Fixed by reading the band array from `GetRowBand(i)` instead of passing `nullptr`, and by pricing
+   the pause page with eyebrow + subtitle, which is what that page carries.
+
+Neither was a product defect: the page height was right both times, and the test was measuring a
+different page.
+
+## 6.3 Load-bearing, measured
+
+The product line was reverted to a hand-written literal —
+`FText::FromString(TEXT("Wait for dawn."))` — and rebuilt:
+
+```
+Error: Expected 'the Russian page prints the HUD's own objective, character for character'
+       to be "Дождись рассвета. Не дай Деду найти тебя.", but it was "Wait for dawn."
+Error: Expected 'the English page prints the HUD's own objective, character for character'
+       to be "Survive until dawn. Do not let Grandpa find you.", but it was "Wait for dawn."
+```
+
+→ **254 success / 2 fail** (`_staging\testrun_w91d_nullrhi.log`), the second red being the deliberate
+chase test. Restored → **256 / 255 / 1**.
+
+## 6.4 Evidence
+
+| What | Result |
+|---|---|
+| Builds | `_staging\w63_build_all.ps1 -Tag w91e` → Editor, Game, Shipping all `Result: Succeeded` |
+| `-nullrhi` suite | **256 found / 255 Success / 1 Fail** (`_staging\testrun_w91e_nullrhi.log`) |
+| RHI suite | **263 found / 262 Success / 1 Fail** (`_staging\testrun_w91e_rhi.log`) |
+| The one red | `NightWithGrandpa.GNChase.Geometry.EscapeAndLoseGatesResolveAgainstRealLevels` — unchanged, deliberate |
+| Cooks | `DEV_EXIT=0`, `SHIP_EXIT=0`, `ALL COOKS OK` |
+| Archives | byte-identical to the built binaries: Dev `2C36FA98…B388E` 360 384 512 B, Ship `B82A084C…D5D1` 180 869 632 B |
+| Packaged run | `menu page=EGNMenuPage::PauseMenu lang=1 title='…' rows=3` — **three rows, unchanged** |
+| Frame | `Research/evidence/w91_pause_objective.png` |
+
+**The frame is the gate, and it passes on all three questions.** It renders (heading «Задача» in the
+label colour, the sentence in the value colour, one line, not clipped), the player can leave it
+(«Продолжить» is the first row and the page is the same page that was proven leaveable in w73), and
+it can be read: the objective sits 32 px under the three rows as its own section, and the dimmed
+`00:15` clock is visible through the veil behind it.
+
+## 6.5 What this does not do
+
+* **It is not on the HUD**, and there is still no keybind for "show me the objective" — the player
+  has to open the pause page. That is deliberate: a keybind is a new verb and would have to appear
+  in the controls legend, which is a bigger change than this one.
+* **It shows the night objective only** — the static "survive until dawn" line. Per-hour prompts are
+  not a thing the game has, so there is nothing else to recall.
+* **Two languages, no rebind screen, no gamepad labels** — unchanged from the legend's own limits.

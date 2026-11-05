@@ -106,6 +106,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GNGameUserSettings.h"	// GetSelectableAAModes - the AA row's own reachability filter
+#include "GNHudWidget.h"		// UGNHudWidget::ObjectiveTextForLanguage - the pause page's objective
 #include "GNMenuButtonAnim.h"
 #include "GNMenuSystem.h"
 #include "GNMenuWidget.h"
@@ -4476,7 +4477,7 @@ bool FGNMenuSettingsPageCarriesTheControlsLegend::RunTest(const FString& Paramet
 	const float RowsOnly = GNMenuLayout::PageContentHeight(Widget->GetRows().Num(),
 		nullptr, 0, /*bHasEyebrow*/ false, /*bHasSubtitle*/ false);
 	const float LegendHeight =
-		GNMenuLayout::LegendBlockHeight(Widget->GetControlsLegendLineCount());
+		GNMenuLayout::TextSectionHeight(Widget->GetControlsLegendLineCount());
 	bOk &= TestTrue(FString::Printf(
 		TEXT("the settings height counts the legend (%.1f px, rows alone %.1f)"),
 		Widget->GetContentHeight(), RowsOnly),
@@ -4531,6 +4532,121 @@ bool FGNMenuSettingsPageCarriesTheControlsLegend::RunTest(const FString& Paramet
 	Fixture.Destroy();
 	return bOk;
 #endif
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNMenuPausePageStatesTheObjective,
+	"NightWithGrandpa.Menu.Widget.PausePageStatesTheObjective",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNMenuPausePageStatesTheObjective::RunTest(const FString& Parameters)
+{
+	using namespace GNMenuWidgetTestsPrivate;
+
+	UGNMenuWidget* Widget = MakeWidget(nullptr);
+	if (Widget == nullptr)
+	{
+		AddError(TEXT("the menu widget could not be constructed"));
+		return false;
+	}
+
+	bool bOk = true;
+
+	// ? WHY THIS TEST EXISTS. The HUD states the night's goal once, four seconds
+	// after the intro, and then clears it - UI_SPEC.md 5.2 forbids a persistent
+	// tracker, and the 2026-11-04 cold-launch run measured exactly that in the
+	// shipped build (Research/w90_cold_launch_acceptance_2026-11-04.md: revealed
+	// at 9.0s, gone at 13.0s, absent 38s later). A player who looked away had no
+	// way to ask again. The pause page is the ask - it is only on screen while
+	// the night is paused, so it is not a tracker.
+	Widget->ShowPage(EGNMenuPage::PauseMenu);
+
+	// ? AND IT ADDED NO ROWS. Same rule as the controls legend: the pause page is
+	// three focus stops, and a paragraph is not one of them.
+	bOk &= TestEqual(TEXT("the pause page still has exactly its three rows"),
+		Widget->GetRows().Num(), 3);
+
+	// READ BACK FROM THE TREE, not from the member: ObjectiveLine is assigned
+	// before the block is constructed, so an assertion on it passes even if
+	// nothing was ever added to the page.
+	bOk &= TestFalse(TEXT("the pause page built the objective line"),
+		Widget->GetRenderedText(TEXT("GNMenuObjectiveLine")).IsEmpty());
+	bOk &= TestFalse(TEXT("with a heading above it"),
+		Widget->GetRenderedText(TEXT("GNMenuObjectiveHeading")).IsEmpty());
+	bOk &= TestEqual(TEXT("the objective section is a heading and one line"),
+		Widget->GetObjectiveLineCount(), 2);
+
+	// ? THE SENTENCE IS THE HUD'S OWN, IN BOTH LANGUAGES. A test that only
+	// asserted "something is there" would pass on a second hand-written copy that
+	// had already drifted from the HUD - the exact defect the controls legend was
+	// built to avoid. Both directions, because a language-independent literal
+	// would satisfy either one alone.
+	{
+		FScopedLanguage Russian(EGNMenuLanguage::Russian);
+		Widget->ShowPage(EGNMenuPage::PauseMenu);
+		const FString Page = Widget->GetRenderedText(TEXT("GNMenuObjectiveLine"));
+		const FString Hud = UGNHudWidget::ObjectiveTextForLanguage(/*bRussian*/ true).ToString();
+		bOk &= TestEqual(
+			TEXT("the Russian page prints the HUD's own objective, character for character"),
+			Page, Hud);
+		bOk &= TestFalse(TEXT("and it is not empty"), Page.IsEmpty());
+	}
+	{
+		FScopedLanguage English(EGNMenuLanguage::English);
+		Widget->ShowPage(EGNMenuPage::PauseMenu);
+		const FString Page = Widget->GetRenderedText(TEXT("GNMenuObjectiveLine"));
+		const FString Hud = UGNHudWidget::ObjectiveTextForLanguage(/*bRussian*/ false).ToString();
+		bOk &= TestEqual(
+			TEXT("the English page prints the HUD's own objective, character for character"),
+			Page, Hud);
+	}
+
+	// ? AND THE HEIGHT COUNTS IT, through the one metric both sections use. The
+	// number is not restated here - TextSectionHeight owns it - so a restyle that
+	// moves the section break moves the page and this assertion together.
+	{
+		FScopedLanguage Russian(EGNMenuLanguage::Russian);
+		Widget->ShowPage(EGNMenuPage::PauseMenu);
+		// The pause page carries an eyebrow AND a subtitle - GetContentHeight's own
+		// flags are "every page but Settings and NightResult" - so the rows-only
+		// figure is priced with both. Passing false/false was the first version of
+		// this assertion and came out 46 px short of the product's number.
+		//
+		// And the BANDS come from the widget, not a null array: Abandon Night sits in
+		// the destructive band and its extra gap is 6 px, which a nullptr band list
+		// silently drops - the same "6 px short" that GetContentHeight's own header
+		// records from the first version of the height arithmetic.
+		TArray<EGNMenuRowBand> Bands;
+		for (int32 Index = 0; Index < Widget->GetRows().Num(); ++Index)
+		{
+			Bands.Add(Widget->GetRowBand(Index));
+		}
+		const float RowsOnly = GNMenuLayout::PageContentHeight(Widget->GetRows().Num(),
+			Bands.GetData(), Bands.Num(), /*bHasEyebrow*/ true, /*bHasSubtitle*/ true);
+		const float ObjectiveHeight =
+			GNMenuLayout::TextSectionHeight(Widget->GetObjectiveLineCount());
+		bOk &= TestTrue(FString::Printf(
+			TEXT("the pause page height counts the objective (%.1f px, rows alone %.1f)"),
+			Widget->GetContentHeight(), RowsOnly),
+			FMath::IsNearlyEqual(Widget->GetContentHeight(), RowsOnly + ObjectiveHeight, 1.0f));
+		bOk &= TestTrue(TEXT("and the section is not free, so the term is real"),
+			ObjectiveHeight > 0.0f);
+	}
+
+	// Its page and no other: a paragraph about the night under Play, or under the
+	// settings rows, would be a sentence with no context.
+	Widget->ShowPage(EGNMenuPage::MainMenu);
+	bOk &= TestTrue(TEXT("the objective is gone from the main menu"),
+		Widget->GetObjectiveLine().IsEmpty());
+	bOk &= TestEqual(TEXT("and its line count went with it"),
+		Widget->GetObjectiveLineCount(), 0);
+	bOk &= TestTrue(TEXT("and no block is left in the tree"),
+		Widget->GetRenderedText(TEXT("GNMenuObjectiveLine")).IsEmpty());
+
+	Widget->ShowPage(EGNMenuPage::Settings);
+	bOk &= TestEqual(TEXT("the settings page carries the legend, not the objective"),
+		Widget->GetObjectiveLineCount(), 0);
+
+	return bOk;
 }
 
 #endif // WITH_DEV_AUTOMATION_TESTS
