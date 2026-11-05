@@ -2501,6 +2501,19 @@ bool FGNChaseLureReachesItsOwnGatesTest::RunTest(const FString& Parameters)
 		Threat->GetThreatState() == EGNThreatState::Charge);
 	GameMode->EndChaseBeat(EGNChaseOutcome::Timeout);
 
+	// (4) The gate observes the DERIVATION, not today's value. Assertion (3)
+	// pins ChaseLureReachCm / 4000, so a literal `2.0f` at the call site would
+	// still pass it. Halving the range the loudness is derived from must double
+	// what the character is asked to report; a constant cannot follow.
+	Threat->HearingRange = 2000.0f;
+	const int32 BeforeNarrowEars = GameMode->ChaseLureCount;
+	GameMode->StartChaseBeat(EGNChaseBeat::YardSprint);
+	TestEqual(TEXT("a second beat emits its own lure"), GameMode->ChaseLureCount, BeforeNarrowEars + 1);
+	TestTrue(TEXT("the loudness follows the hearing range it is derived from, so a literal cannot pass"),
+		FMath::IsNearlyEqual(Player->LastChaseNoiseLoudness, GameMode->ChaseLureReachCm / 2000.0f, 1.e-3f));
+	GameMode->EndChaseBeat(EGNChaseOutcome::Timeout);
+	Threat->HearingRange = 4000.0f;
+
 	const int32 Quiet = GameMode->ChaseLureCount;
 	GameMode->bChaseEmitsLure = false;
 	GameMode->StartChaseBeat(EGNChaseBeat::TowerClimb);

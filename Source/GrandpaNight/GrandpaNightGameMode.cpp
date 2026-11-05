@@ -2257,7 +2257,12 @@ void AGrandpaNightGameMode::StartChaseBeat(EGNChaseBeat Beat)
 	// footstep ladder uses - so the loudness thresholds, the Stalk/Charge gate
 	// and the stimulus lifetime are all the ones already in the product, and
 	// nothing here writes the threat's state.
-	if (bChaseEmitsLure && PlayerCharacter)
+	//
+	// Nobody to hear it, no lure: with no threat - or one whose range is unset -
+	// there is no loudness that means anything, and inventing a `4000` fallback
+	// here would be a SECOND owner of a value GNThreat.h:98 already defines.
+	// A beat that failed to adopt a threat is NoThreatIsNotContact's subject.
+	if (bChaseEmitsLure && PlayerCharacter && Threat && Threat->HearingRange > 0.0f)
 	{
 		const FVector LureLocation = PlayerCharacter->GetActorLocation();
 
@@ -2269,9 +2274,8 @@ void AGrandpaNightGameMode::StartChaseBeat(EGNChaseBeat Beat)
 		// engine's own test is linear (`HearingRange * Loudness`,
 		// AISense_Hearing.cpp:147, restated at GNThreat.h:81-86), so dividing by
 		// it here is the only place that relation is written outside GNThreat.
-		const float HearingRangeCm = (Threat && Threat->HearingRange > 0.0f) ? Threat->HearingRange : 4000.0f;
+		const float HearingRangeCm = Threat->HearingRange;
 		const float LureLoudness = ChaseLureReachCm / HearingRangeCm;
-		const float ReachCm = LureLoudness * HearingRangeCm;
 
 		++ChaseLureCount;
 		PlayerCharacter->ReportChaseLureNoise(LureLoudness);
@@ -2280,7 +2284,11 @@ void AGrandpaNightGameMode::StartChaseBeat(EGNChaseBeat Beat)
 			TEXT("[GNLog] chase lure beat=%s loudness=%.2f reach=%.0fcm hearing_range=%.0fcm at=(%.0f,%.0f,%.0f) count=%d"),
 			GNChaseBeatName(Beat),
 			LureLoudness,
-			ReachCm,
+			// The authored reach, printed as authored. Multiplying the derived
+			// loudness back out here would round-trip to this same number and
+			// could therefore never disagree with it - a log field that cannot
+			// fail is not evidence.
+			ChaseLureReachCm,
 			HearingRangeCm,
 			LureLocation.X, LureLocation.Y, LureLocation.Z,
 			ChaseLureCount);

@@ -2170,9 +2170,10 @@ void AGNCharacter::MakeNoiseForAI(float Loudness, FVector Location)
 
 void AGNCharacter::ReportChaseLureNoise(float Loudness)
 {
-	// One line on purpose: the beat asks for a noise at the player, and the
-	// report stays on this side of the fence so ReportNoiseEvent keeps exactly
-	// one owner (see the header comment).
+	// Deliberately two statements: record first (so a test can read what the
+	// beat ASKED for), then forward. The report itself stays on this side of
+	// the fence so ReportNoiseEvent keeps exactly one owner (see the header
+	// comment).
 	LastChaseNoiseLoudness = Loudness;
 	MakeNoiseForAI(Loudness, GetActorLocation());
 }

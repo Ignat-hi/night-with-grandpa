@@ -287,9 +287,11 @@ public:
 	 *  using the engine's own linear test — `HearingRange * Loudness` is the
 	 *  audible distance, quoted from AISense_Hearing.cpp:147 at
 	 *  GNThreat.h:81-86 — so the range stays owned by the threat and is never
-	 *  restated here. Pinned by
-	 *  NightWithGrandpa.GNChase.Beats.ChaseLureReachesItsOwnGates, which now
-	 *  reads the loudness the character was actually asked to report. */
+	 *  restated here: a beat with no threat (or an unset range) emits no lure
+	 *  rather than falling back to a copy of GNThreat's default. Pinned by
+	 *  NightWithGrandpa.GNChase.Beats.ChaseLureReachesItsOwnGates, which reads
+	 *  the loudness the character was actually asked to report and re-checks it
+	 *  against a second hearing range so a constant cannot pass. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Chase")
 	float ChaseLureReachCm = 8000.0f;
 

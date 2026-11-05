@@ -39,7 +39,7 @@ Using Visual Studio 2022 14.44.35229 toolchain (C:\Program Files\Microsoft Visua
 ===== End Toolchain Information =====
 Using Unreal Build Accelerator local executor to run 4 action(s)
   CPU 12 physical cores, 20 logical cores
-  Memory 31.74 GB physical, 20.84 GB/47.37 GB committed
+  Memory 31.74 GB physical, 20.77 GB/47.37 GB committed
   UBA Storage capacity 40 GB
 [1/4] Compile [x64] GrandpaNightGameMode.cpp
 [2/4] Link [x64] UnrealEditor-GrandpaNight.lib
@@ -48,9 +48,9 @@ Generating code
 Finished generating code
 [4/4] WriteMetadata GrandpaNightEditor.target [NoUba]
 
-Total time in Unreal Build Accelerator local executor: 14.56 seconds
+Total time in Unreal Build Accelerator local executor: 34.58 seconds
 Output binary: C:\Users\Ignat\UE5.8\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
 
 Result: Succeeded
-Total execution time: 15.46 seconds
-Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 6.3kb
+Total execution time: 35.80 seconds
+Trace written to file C:\Users\Ignat\AppData\Local\UnrealBuildTool\Trace.uba with size 8.3kb

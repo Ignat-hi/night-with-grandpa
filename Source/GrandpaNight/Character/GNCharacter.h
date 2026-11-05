@@ -699,7 +699,12 @@ public:
 	 *  what arrived here is the only way to assert what the product DID rather
 	 *  than re-derive what it should have done from the same inputs (the
 	 *  "formula exists three times" defect, AGENTS.md §4.1). Not a gameplay
-	 *  value: nothing reads it outside tests. */
+	 *  value: nothing reads it outside tests.
+	 *
+	 *  STICKY on purpose: it records the last lure this character was asked to
+	 *  report and is never reset, so a reader must not treat `0.0f` as "a beat
+	 *  emitted nothing" - it is "nothing was ever asked of this pawn". A test
+	 *  that needs the latter must reset it or read ChaseLureCount instead. */
 	float LastChaseNoiseLoudness = 0.0f;
 
 	/** Bridge for a real Enhanced Input action once IMC assets exist
