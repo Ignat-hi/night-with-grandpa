@@ -2265,9 +2265,10 @@ void AGrandpaNightGameMode::StartChaseBeat(EGNChaseBeat Beat)
 		// the other way round. The first version authored the loudness and the
 		// packaged run opened CHASE_1 at contact=6676cm against a 6 600 cm
 		// reach - 76 cm short, so the beat was silent in practice while looking
-		// correct in the table. HearingRange stays owned by the threat: Epic's
-		// rule is HearingRange x Loudness (GNThreat.h:83-85), so dividing by it
-		// here is the only place that relation is written outside GNThreat.
+		// correct in the table. HearingRange stays owned by the threat: the
+		// engine's own test is linear (`HearingRange * Loudness`,
+		// AISense_Hearing.cpp:147, restated at GNThreat.h:81-86), so dividing by
+		// it here is the only place that relation is written outside GNThreat.
 		const float HearingRangeCm = (Threat && Threat->HearingRange > 0.0f) ? Threat->HearingRange : 4000.0f;
 		const float LureLoudness = ChaseLureReachCm / HearingRangeCm;
 		const float ReachCm = LureLoudness * HearingRangeCm;

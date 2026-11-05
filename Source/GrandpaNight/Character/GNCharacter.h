@@ -691,6 +691,17 @@ public:
 	 *  approaching. */
 	void ReportChaseLureNoise(float Loudness);
 
+	/** The loudness the last chase lure actually asked this character to report.
+	 *
+	 *  Exists because the first shape of the gate was not a gate: the test
+	 *  recomputed `ChaseLureReachCm / HearingRange` and compared it with itself,
+	 *  so a hardcoded literal at the beat's call site stayed green. Recording
+	 *  what arrived here is the only way to assert what the product DID rather
+	 *  than re-derive what it should have done from the same inputs (the
+	 *  "formula exists three times" defect, AGENTS.md §4.1). Not a gameplay
+	 *  value: nothing reads it outside tests. */
+	float LastChaseNoiseLoudness = 0.0f;
+
 	/** Bridge for a real Enhanced Input action once IMC assets exist
 	 *  (todo #0). Until then the runtime bootstrap in InitializeInputBootstrap
 	 *  binds Shift. */

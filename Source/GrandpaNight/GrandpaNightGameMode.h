@@ -279,13 +279,17 @@ public:
 	 *  indistinguishable from no threshold at all.
 	 *
 	 *  8 000 is the park's own span, not a round number chosen for comfort:
-	 *  the observed worst opening is 6 676 cm, the park's wander box spans
-	 *  roughly y = -3 000..4 500 against the spawn, and CHASE_1's own escape
-	 *  radius is 6 000. The loudness is computed at emission from
-	 *  AGNThreat::HearingRange (Epic's rule is `HearingRange x Loudness`,
-	 *  GNThreat.h:83-85), so the range stays owned by the threat and is never
+	 *  the WORST opening measured across the two packaged runs is 6 883 cm
+	 *  (`_staging/w93_lure_run2.log:2050`; run A opened 2 058 cm nearer at
+	 *  `_staging/w93_lure_run.log:2045`), the park's wander box spans roughly
+	 *  y = -3 000..4 500 against the spawn, and CHASE_1's own escape radius is
+	 *  6 000. The loudness is computed at emission from AGNThreat::HearingRange
+	 *  using the engine's own linear test — `HearingRange * Loudness` is the
+	 *  audible distance, quoted from AISense_Hearing.cpp:147 at
+	 *  GNThreat.h:81-86 — so the range stays owned by the threat and is never
 	 *  restated here. Pinned by
-	 *  NightWithGrandpa.GNChase.Beats.ChaseLureReachesItsOwnGates. */
+	 *  NightWithGrandpa.GNChase.Beats.ChaseLureReachesItsOwnGates, which now
+	 *  reads the loudness the character was actually asked to report. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grandpa|Chase")
 	float ChaseLureReachCm = 8000.0f;
 

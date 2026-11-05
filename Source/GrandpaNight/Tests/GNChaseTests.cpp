@@ -2488,6 +2488,15 @@ bool FGNChaseLureReachesItsOwnGatesTest::RunTest(const FString& Parameters)
 	const int32 Before = GameMode->ChaseLureCount;
 	GameMode->StartChaseBeat(EGNChaseBeat::YardSprint);
 	TestEqual(TEXT("opening a beat emits exactly one lure"), GameMode->ChaseLureCount, Before + 1);
+
+	// What the beat ACTUALLY asked the character to report, not a second
+	// computation of the same formula. Without this the loudness could be
+	// hardcoded at the call site - which is precisely how the first version
+	// shipped a 6 600 cm reach against a 6 676 cm opening - and every assertion
+	// above would stay green, because they all re-derive from ChaseLureReachCm.
+	TestTrue(TEXT("the emitted loudness is the derived one, not a literal at the call site"),
+		FMath::IsNearlyEqual(Player->LastChaseNoiseLoudness, LureLoudness, 1.e-3f));
+
 	TestFalse(TEXT("the lure did not put the threat into a state of its own accord"),
 		Threat->GetThreatState() == EGNThreatState::Charge);
 	GameMode->EndChaseBeat(EGNChaseOutcome::Timeout);
@@ -2504,8 +2513,18 @@ bool FGNChaseLureReachesItsOwnGatesTest::RunTest(const FString& Parameters)
 }
 
 // ===========================================================================
-// 12. A BEAT CANNOT LOSE A PLAYER IT NEVER HAD.
+// 12. A BEAT CANNOT LOSE A GAP IT NEVER HAD - outside its own lose radius.
 // ===========================================================================
+//
+// SCOPE, because the heading overstates the mechanism if it says "a player".
+// The latch arms on `distance <= Rule->LoseDistanceCm` (<= 45 m for CHASE_1,
+// <= 30 m for CHASE_2), not on contact. That is the right line: the lose gate
+// is "outside LoseDistanceCm for GraceSeconds", so "was inside the lose
+// distance once" is exactly "there was a gap this beat could lose". An opening
+// INSIDE the radius still latches on the first tick and can still resolve
+// LosesHim after the grace with the player standing still - and it should,
+// because inside that radius is by definition the band where the beat counts
+// the player as live. What this fixes is the multi-kilometre case below.
 //
 // The defect, measured in a packaged build on 2026-11-05 (w93):
 // `chase start beat=CHASE_1_YardSprint ... contact=6676cm ... lose=4500cm/3.0s`
