@@ -16,6 +16,20 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "GeometryCollection/ManagedArrayCollection.h"
+// Chaos/CollectionPropertyFacade.h: the SOLVER CONFIG the runtime actually reads. The typed
+// FCollectionClothFacade setters (SetSolverGravity etc.) write the "Solver" attribute group,
+// and NOTHING in the simulation reads that group -- the dataflow nodes convert it into a
+// "Property" group entry (SimulationGravityConfigNode.cpp:27) and
+// FChaosClothSimulationProperties::Initialize copies only the Property group
+// (ClothComponent.cpp:26-40). So a constraint that is authored as an attribute is authored
+// into a hole. MaxDistance and TetherStiffness live here.
+#include "Chaos/CollectionPropertyFacade.h"
+// ClothTetherData.h: FClothTetherData::GenerateTethers, the engine's own long-range
+// attachment generator. KinematicDistanceThreshold (0.1) is its cutoff and the tuple order is
+// (Kinematic, Dynamic, RefLength) -- see ClothEngineTools.cpp:44-56. Reachable through
+// ChaosClothAssetEngine's PUBLIC dependency on ClothingSystemRuntimeCommon
+// (ChaosClothAssetEngine.Build.cs:12-18).
+#include "ClothTetherData.h"
 #include "ChaosClothAsset/ClothAsset.h"
 #include "ChaosClothAsset/ClothComponent.h"
 // Stage [7.4] calls FClothGeometryTools::CopySimMeshToRenderMesh (ClothGeometryTools.h:43) and
@@ -181,8 +195,16 @@ namespace GNClothAuthorPrivate
 		S.Numbers = Nums;
 		S.Notes = Notes;
 		R.Stages.Add(S);
-		UE_LOG(LogGNClothAuthor, Display, TEXT("[GNCloth] PASS %s (%d numbers) %s"),
-		       *Stage, Nums.Num(), *Notes);
+		// The numbers go into the LOG LINE, not only into the returned struct. A receipt that
+		// says "(9 numbers)" and keeps them in memory is unreadable from a log file, and the
+		// log is what survives a session -- the struct does not.
+		FString NumText;
+		for (const TPair<FString, float>& Pair : Nums)
+		{
+			NumText += FString::Printf(TEXT(" %s=%.3f"), *Pair.Key, Pair.Value);
+		}
+		UE_LOG(LogGNClothAuthor, Display, TEXT("[GNCloth] PASS %s%s %s"),
+		       *Stage, *NumText, *Notes);
 	}
 
 	/** An empty stage is a failure. A stage that reports nothing is how the settings page
@@ -224,6 +246,346 @@ namespace GNClothAuthorPrivate
 		{
 			Fail(R, FString::Printf(TEXT("stage '%s' produced nothing: %s"), *Stage, *Why));
 		}
+	}
+
+	// ---- Read-only verification of the constraints ------------------------------------------
+	// Split out from ApplySimulationConstraints so the REPAIR path can run the SAME check on
+	// the asset's own collections AFTER UChaosClothAsset::Build. That distinction is not
+	// cosmetic: Build copies the input collection into a NEW FManagedArrayCollection and
+	// re-appends the Property group (ClothAsset.cpp:428-500), so "the write succeeded" and
+	// "the asset carries the write" are two different claims and only the second one ships.
+	static bool VerifySimulationConstraints(
+		const TSharedRef<const FManagedArrayCollection>& Coll,
+		FGNClothAuthorResult& R,
+		const FString& StagePrefix,
+		const float HemMaxDistanceCm)
+	{
+		using namespace UE::Chaos::ClothAsset;
+		using namespace ::Chaos::Softs;
+
+		const FCollectionClothConstFacade Cloth(Coll);
+		const int32 Need = Cloth.GetNumSimVertices3D();
+		if (Need <= 0 || !Cloth.HasWeightMap(WeightMapMaxDistance))
+		{
+			Empty(R, StagePrefix + TEXT(".verify"),
+			      FString::Printf(TEXT("%d sim vertices, MaxDistance map present=%d"),
+			                      Need, Cloth.HasWeightMap(WeightMapMaxDistance) ? 1 : 0));
+			return false;
+		}
+		const TConstArrayView<float> MaxD = Cloth.GetWeightMap(WeightMapMaxDistance);
+		if (MaxD.Num() != Need)
+		{
+			Empty(R, StagePrefix + TEXT(".verify"),
+			      FString::Printf(TEXT("MaxDistance map has %d entries, expected %d"),
+			                      MaxD.Num(), Need));
+			return false;
+		}
+		const TConstArrayView<TArray<int32>> TetherIdx = Cloth.GetTetherKinematicIndex();
+		const TConstArrayView<TArray<float>> TetherLen = Cloth.GetTetherReferenceLength();
+		if (TetherIdx.Num() < Need || TetherLen.Num() < Need)
+		{
+			Empty(R, StagePrefix + TEXT(".verify"),
+			      FString::Printf(TEXT("tether arrays are %d/%d, need at least %d"),
+			                      TetherIdx.Num(), TetherLen.Num(), Need));
+			return false;
+		}
+
+		int32 NumKinematic = 0;
+		int32 NumDynamic = 0;
+		int32 NumTethers = 0;
+		int32 NumUntetheredDynamic = 0;
+		int32 NumBadAnchor = 0;
+		float MaxTetherCm = 0.0f;
+		float MaxDistanceAtHemCm = 0.0f;
+		for (int32 i = 0; i < Need; ++i)
+		{
+			const bool bKinematic = MaxD[i] < FClothTetherData::KinematicDistanceThreshold;
+			if (bKinematic)
+			{
+				++NumKinematic;
+			}
+			else
+			{
+				++NumDynamic;
+				if (TetherIdx[i].Num() <= 0)
+				{
+					++NumUntetheredDynamic;
+				}
+			}
+			NumTethers += TetherIdx[i].Num();
+			for (int32 k = 0; k < TetherIdx[i].Num() && k < TetherLen[i].Num(); ++k)
+			{
+				const int32 Kin = TetherIdx[i][k];
+				if (!MaxD.IsValidIndex(Kin) ||
+				    MaxD[Kin] >= FClothTetherData::KinematicDistanceThreshold)
+				{
+					++NumBadAnchor;
+				}
+				MaxTetherCm = FMath::Max(MaxTetherCm, TetherLen[i][k]);
+			}
+			MaxDistanceAtHemCm = FMath::Max(MaxDistanceAtHemCm, MaxD[i] * 100.0f);
+		}
+
+		// Read the properties back off the collection, so the stage proves what the engine
+		// will see rather than what the writer intended.
+		const FCollectionPropertyConstFacade ConstProps(
+			ConstCastSharedRef<const FManagedArrayCollection>(Coll));
+		const int32 MDKey = ConstProps.GetKeyNameIndex(FName(TEXT("MaxDistance")));
+		const int32 TSKey = ConstProps.GetKeyNameIndex(FName(TEXT("TetherStiffness")));
+		const int32 SCKey = ConstProps.GetKeyNameIndex(FName(TEXT("TetherScale")));
+		const bool bMaxDEnabled = MDKey != INDEX_NONE && ConstProps.IsEnabled(MDKey);
+		const bool bTetherEnabled = TSKey != INDEX_NONE && ConstProps.IsEnabled(TSKey);
+		const bool bScaleEnabled = SCKey != INDEX_NONE && ConstProps.IsEnabled(SCKey);
+
+		{
+			TMap<FString, float> N;
+			N.Add(TEXT("sim_verts"), float(Need));
+			N.Add(TEXT("kinematic"), float(NumKinematic));
+			N.Add(TEXT("dynamic"), float(NumDynamic));
+			N.Add(TEXT("tethers"), float(NumTethers));
+			N.Add(TEXT("untethered_dynamic"), float(NumUntetheredDynamic));
+			N.Add(TEXT("bad_anchor"), float(NumBadAnchor));
+			N.Add(TEXT("max_tether_cm"), MaxTetherCm);
+			N.Add(TEXT("maxdistance_high"), MDKey != INDEX_NONE
+				? ConstProps.GetHighValue<float>(MDKey) : -1.0f);
+			N.Add(TEXT("maxdistance_hem_cm"), MaxDistanceAtHemCm);
+			Pass(R, StagePrefix + TEXT(".constraints"), N,
+			     FString::Printf(TEXT("MaxDistance enabled=%d TetherStiffness enabled=%d "
+			                          "map='%s'"),
+			                     bMaxDEnabled ? 1 : 0, bTetherEnabled ? 1 : 0,
+			                     MDKey != INDEX_NONE
+			                         ? *ConstProps.GetStringValue(MDKey) : TEXT("<absent>")));
+		}
+
+		if (!bMaxDEnabled)
+		{
+			Fail(R, FString::Printf(
+				TEXT("stage '%s': the 'MaxDistance' solver property is absent or disabled. "
+				     "FPBDSphericalConstraint::IsEnabled then returns false and the max-distance "
+				     "clamp is never created -- the cloth is free to stretch without limit."),
+				*StagePrefix));
+		}
+		if (!bTetherEnabled)
+		{
+			Fail(R, FString::Printf(
+				TEXT("stage '%s': the 'TetherStiffness' solver property is absent or disabled. "
+				     "FPBDLongRangeConstraints::IsEnabled then returns false and every tether "
+				     "below is inert."),
+				*StagePrefix));
+		}
+		if (!bScaleEnabled)
+		{
+			Fail(R, FString::Printf(
+				TEXT("stage '%s': the 'TetherScale' solver property is absent or disabled. "
+				     "FPBDLongRangeConstraints::IsScaleEnabled then returns false, so every "
+				     "tether length is ignored and the attachment only re-projects."),
+				*StagePrefix));
+		}
+		if (NumTethers <= 0)
+		{
+			Fail(R, FString::Printf(
+				TEXT("stage '%s': ZERO tethers for %d dynamic vertices."),
+				*StagePrefix, NumDynamic));
+		}
+		if (NumUntetheredDynamic > 0)
+		{
+			Fail(R, FString::Printf(
+				TEXT("stage '%s': %d of %d dynamic vertices have no tether. A dynamic vertex "
+				     "with no long-range attachment is held only by its edge springs."),
+				*StagePrefix, NumUntetheredDynamic, NumDynamic));
+		}
+		if (NumBadAnchor > 0)
+		{
+			Fail(R, FString::Printf(
+				TEXT("stage '%s': %d tethers anchor on a vertex whose MaxDistance >= 0.1, i.e. "
+				     "on a DYNAMIC vertex. The attachment then follows the thing it is meant to "
+				     "hold and constrains nothing."), *StagePrefix, NumBadAnchor));
+		}
+		if (MaxDistanceAtHemCm > 0.0f &&
+		    FMath::Abs(MaxDistanceAtHemCm - HemMaxDistanceCm) > 1.0f)
+		{
+			Fail(R, FString::Printf(
+				TEXT("stage '%s': the MaxDistance weight map resolves to %.1f cm but the "
+				     "authored hem distance is %.1f cm. The property range (0..100) and the "
+				     "map have drifted apart."), *StagePrefix, MaxDistanceAtHemCm,
+				HemMaxDistanceCm));
+		}
+		return R.Failures.IsEmpty();
+	}
+
+	// ---- Canonical Chaos Cloth solver constraints ------------------------------------------
+	// THE DEFECT THIS CLOSES (found 2026-11-07, on a rendered frame, not in a test).
+	//
+	// The first authoring pass wrote a MaxDistance WEIGHT MAP and nothing that reads it. Two
+	// solver PROPERTIES were never authored, and each one is a hard "the constraint does not
+	// exist" switch, so both failures were silent in the only way that matters: a clean build,
+	// a green suite, and a cloak that stretches from a 144 cm sheet into 6 m sails.
+	//
+	//   MaxDistance     FPBDSphericalConstraint::IsEnabled == IsMaxDistanceEnabled(...)
+	//                   (PBDSphericalConstraint.h:56-59 + CollectionPropertyFacade.h:881).
+	//                   Property absent => CreateMaxDistanceConstraints() creates NOTHING
+	//                   (ChaosClothConstraints.cpp:989-1016, whose only branch is that
+	//                   IsEnabled call). Its documented job is "the maximum distance a
+	//                   simulated particle can reach from its animated skinned cloth mesh
+	//                   position" (SimulationMaxDistanceConfigNode.h:20-25) -- the clamp that
+	//                   stops a sheet becoming a sail.
+	//   TetherStiffness FPBDLongRangeConstraints::IsEnabled == IsTetherStiffnessEnabled(...)
+	//                   (PBDLongRangeConstraints.h:24-27). Property absent => the long-range
+	//                   constraint is never constructed (ChaosClothConstraints.cpp:955-987),
+	//                   so every authored tether is INERT -- and FClothTetherData is only
+	//                   ever consulted through it.
+	//
+	// AND THE TETHERS WERE AUTHORED AGAINST THE WRONG MASK. The engine's generator sorts
+	// KINEMATIC nodes by MaxDistance < KinematicDistanceThreshold (0.1, ClothTetherData.h:24-29)
+	// and then tethers EVERY dynamic node to its nearest kinematic one. The old code
+	// self-tethered only the PinWeights>0 collar to ITSELF, with a length derived from
+	// MaxDistance. A vertex tethered to itself with length 0 is a vertex that never moves, and
+	// the ~90% of the sheet below the collar got no tether at all.
+	//
+	// Values are Epic's own, read from the dataflow nodes that author the same properties in
+	// the Cloth Asset editor -- not chosen here:
+	//   SimulationMaxDistanceConfigNode.h:25   { true, 0.f, 100.f, "MaxDistance" }
+	//   SimulationLongRangeAttachmentConfigNode.h  TetherStiffness { true, 1.f, 1.f },
+	//                                               TetherScale { true, 1.f, 1.f },
+	//                                               bUseGeodesicTethers = true
+	// High=100 is the RANGE, not the distance: the value is Low + (High-Low)*weight, and this
+	// sheet's weight map is 0 at the collar and 0.6 at the hem, i.e. exactly the authored
+	// HemMaxDistanceCm = 60 cm. That identity is asserted below rather than assumed.
+	static bool ApplySimulationConstraints(
+		const TSharedRef<FManagedArrayCollection>& Coll,
+		FGNClothAuthorResult& R,
+		const FString& StagePrefix,
+		const float HemMaxDistanceCm)
+	{
+		using namespace UE::Chaos::ClothAsset;
+		using namespace ::Chaos::Softs;
+
+		// ---- [a] the properties -----------------------------------------------------------
+		{
+			FCollectionPropertyMutableFacade Props(Coll);
+			Props.DefineSchema();  // idempotent: AddAttribute returns the existing array
+
+			// AddProperty() ALWAYS appends an element (CollectionPropertyFacade.cpp:311-330),
+			// it does not look the key up. So a second call would leave two "MaxDistance"
+			// entries and the reader would bind whichever the map found first. Look first.
+			auto EnsureWeighted = [&Props](const FName& Key, const float Low, const float High,
+			                               const ECollectionPropertyFlags Flags) -> int32
+			{
+				const int32 Existing = Props.GetKeyNameIndex(Key);
+				if (Existing != INDEX_NONE)
+				{
+					Props.SetWeightedValue(Existing, Low, High);
+					Props.SetEnabled(Existing, true);
+					return Existing;
+				}
+				return Props.AddWeightedValue(Key, Low, High, Flags);
+			};
+
+			const ECollectionPropertyFlags IntrinsicFlags =
+				ECollectionPropertyFlags::Enabled | ECollectionPropertyFlags::Intrinsic;
+
+			// Intrinsic, like the dataflow node: changing it changes which vertices are
+			// kinematic, which the simulation model has to be rebuilt to see.
+			const int32 MaxDKey = EnsureWeighted(TEXT("MaxDistance"), 0.0f, 100.0f, IntrinsicFlags);
+			// The property's STRING value is the weight map name
+			// (ChaosClothingSimulationConfig.cpp:241 does the same for the legacy path).
+			Props.SetStringValue(MaxDKey, WeightMapMaxDistance.ToString());
+			EnsureWeighted(TEXT("TetherStiffness"), 1.0f, 1.0f, ECollectionPropertyFlags::Enabled);
+			EnsureWeighted(TEXT("TetherScale"), 1.0f, 1.0f, ECollectionPropertyFlags::Enabled);
+		}
+
+		// ---- [b] read the collection back and generate the tethers ------------------------
+		// The facade is built AFTER the property writes on purpose: AddProperty grows the
+		// Property group and can reallocate, and a cached weight-map view would then point at
+		// freed memory -- which reads as plausible numbers rather than as a crash.
+		FCollectionClothFacade Cloth(Coll);
+		const int32 Need = Cloth.GetNumSimVertices3D();
+		if (Need <= 0)
+		{
+			Empty(R, StagePrefix + TEXT(".verts"), TEXT("collection has zero sim vertices"));
+			return false;
+		}
+		if (!Cloth.HasWeightMap(WeightMapMaxDistance))
+		{
+			Empty(R, StagePrefix + TEXT(".maxdistance_map"),
+			      FString::Printf(TEXT("weight map '%s' is missing. The MaxDistance property "
+			                          "would then resolve to no map and every particle would "
+			                          "read the Low value."),
+			                      *WeightMapMaxDistance.ToString()));
+			return false;
+		}
+		const TArrayView<float> MaxD = Cloth.GetWeightMap(WeightMapMaxDistance);
+		if (MaxD.Num() != Need)
+		{
+			Empty(R, StagePrefix + TEXT(".maxdistance_map"),
+			      FString::Printf(TEXT("weight map '%s' has %d entries, expected %d"),
+			                      *WeightMapMaxDistance.ToString(), MaxD.Num(), Need));
+			return false;
+		}
+
+		TArray<uint32> SimIndices;
+		SimIndices.Reserve(Cloth.GetNumSimFaces() * 3);
+		for (const FIntVector3& Face : Cloth.GetSimIndices3D())
+		{
+			if (Face[0] != INDEX_NONE && Face[1] != INDEX_NONE && Face[2] != INDEX_NONE &&
+			    Face[0] != Face[1] && Face[0] != Face[2] && Face[1] != Face[2])
+			{
+				SimIndices.Add(uint32(Face[0]));
+				SimIndices.Add(uint32(Face[1]));
+				SimIndices.Add(uint32(Face[2]));
+			}
+		}
+		if (SimIndices.IsEmpty())
+		{
+			Empty(R, StagePrefix + TEXT(".faces"), TEXT("no non-degenerate sim faces"));
+			return false;
+		}
+
+		FClothTetherData TetherData;
+		TetherData.GenerateTethers(Cloth.GetSimPosition3D(),
+		                           TConstArrayView<uint32>(SimIndices),
+		                           TConstArrayView<float>(MaxD),
+		                           /*bUseGeodesicDistance=*/true);
+
+		TArrayView<TArray<int32>> TetherIdx = Cloth.GetTetherKinematicIndex();
+		TArrayView<TArray<float>> TetherLen = Cloth.GetTetherReferenceLength();
+		if (TetherIdx.Num() < Need || TetherLen.Num() < Need)
+		{
+			Empty(R, StagePrefix + TEXT(".tethers"),
+			      FString::Printf(TEXT("tether arrays are %d/%d, need at least %d"),
+			                      TetherIdx.Num(), TetherLen.Num(), Need));
+			return false;
+		}
+		for (int32 i = 0; i < Need; ++i)
+		{
+			TetherIdx[i].Reset();
+			TetherLen[i].Reset();
+		}
+
+		int32 NumTethers = 0;
+		for (const TArray<TTuple<int32, int32, float>>& Batch : TetherData.Tethers)
+		{
+			for (const TTuple<int32, int32, float>& T : Batch)
+			{
+				// ClothEngineTools.cpp:44-56 spells the order out: "Tuple is Kinematic,
+				// Dynamic, RefLength". Reading it the other way round writes every tether
+				// onto the wrong vertex and still produces a full, plausible array.
+				const int32 Kin = T.Get<0>();
+				const int32 Dyn = T.Get<1>();
+				if (!TetherIdx.IsValidIndex(Dyn) || !TetherIdx.IsValidIndex(Kin) || Dyn == Kin)
+				{
+					continue;
+				}
+				TetherIdx[Dyn].Add(Kin);
+				TetherLen[Dyn].Add(T.Get<2>());
+				++NumTethers;
+			}
+		}
+
+		// ---- [c] verify on the data the solver will read ---------------------------------
+		// The same function the repair path runs AFTER Build, so "I wrote it" and "the
+		// asset carries it" can never be two different claims.
+		return VerifySimulationConstraints(Coll, R, StagePrefix, HemMaxDistanceCm);
 	}
 
 	/** The CONST GetClothCollections() overload, ClothAsset.h:90-96.
@@ -1606,6 +1968,192 @@ FGNClothAuthorResult UGNClothAuthorLibrary::SetClothRenderMaterial(
 	return R;
 }
 
+/**
+ * Repair the SOLVER CONSTRAINTS of an existing cloth asset, in place.
+ *
+ * WHY THIS EXISTS RATHER THAN "just re-run AuthorClothAsset". The author rebuilds the whole
+ * asset from the sim sheet, and its bind chain (stages [7.4]/[7.5], the D4 skinweight audit,
+ * SetClothCollections) is the most delicate sequence in this module -- the same reason
+ * SetClothRenderMaterial exists. The 100x bone-scale bind chain was repaired on 2026-11-06
+ * (commit 626d964) and re-deriving it to add two properties would be a blast radius that buys
+ * nothing. The two halves that matter here -- which vertices are kinematic and how the tethers
+ * hang off them -- are functions of the weight map and the rest pose, both of which are
+ * already in the collection.
+ *
+ * WHAT IT FIXES, in one sentence: the shipped asset carried a MaxDistance WEIGHT MAP and none
+ * of the three solver PROPERTIES that make the engine read it, so the max-distance clamp was
+ * never created and every authored tether was inert -- and the tethers it did carry were
+ * self-attachments on the collar. The full derivation, with the engine call sites, is in the
+ * comment block above ApplySimulationConstraints().
+ *
+ * The mutation is idempotent (EnsureWeighted looks the key up before adding; the tether arrays
+ * are cleared before regeneration), so running it twice is safe and the second run's receipt
+ * is a re-measurement rather than a second application.
+ *
+ * Refuses to save when any stage fails, and verifies on Asset->GetClothCollections() AFTER
+ * Build -- because Build copies the input collection into a NEW FManagedArrayCollection
+ * (ClothAsset.cpp:428-500), and a write that did not survive Build is a write that never
+ * reached the solver.
+ */
+FGNClothAuthorResult UGNClothAuthorLibrary::RepairClothSimConstraints(
+	const FString& AssetPath, float HemMaxDistanceCm)
+{
+	using namespace GNClothAuthorPrivate;
+	using namespace UE::Chaos::ClothAsset;
+
+	FGNClothAuthorResult R;
+	R.AssetPath = AssetPath;
+
+	UObject* const Raw = LoadObject<UObject>(nullptr, *AssetPath);
+	UChaosClothAsset* const Asset = Cast<UChaosClothAsset>(Raw);
+	if (Asset == nullptr)
+	{
+		Empty(R, TEXT("load"), FString::Printf(
+			TEXT("'%s' did not load as a UChaosClothAsset (got %s)."),
+			*AssetPath, Raw != nullptr ? *Raw->GetClass()->GetName() : TEXT("null")));
+		return R;
+	}
+
+	// A COPY of the array, for the reason spelled out above SetClothRenderMaterial: Build's
+	// OutClothCollections.Reset() (ClothAsset.cpp:438) empties the array it is handed, so
+	// passing ConstColls(Asset) makes its own LOD loop run zero times.
+	TArray<TSharedRef<const FManagedArrayCollection>> OwnedColls = ConstColls(Asset);
+	if (OwnedColls.IsEmpty())
+	{
+		Empty(R, TEXT("collections"), TEXT("the asset holds no cloth collections"));
+		return R;
+	}
+
+	// ---- BEFORE. The receipt has to be able to say what was wrong, not only that it is now
+	// ---- right: "3 properties present" after a repair is unreadable without the number that
+	// ---- preceded it, and a later reader has no way to tell a fix from a no-op.
+	{
+		int32 LodsWithMaxD = 0;
+		int32 LodsWithTetherStiffness = 0;
+		int32 LodsWithTetherScale = 0;
+		int32 Verts = 0;
+		int32 Tethers = 0;
+		int32 SelfTethers = 0;
+		for (const TSharedRef<const FManagedArrayCollection>& Lod : OwnedColls)
+		{
+			const FCollectionClothConstFacade C(Lod);
+			const ::Chaos::Softs::FCollectionPropertyConstFacade P(Lod);
+			Verts += C.GetNumSimVertices3D();
+			LodsWithMaxD += P.IsEnabled(FName(TEXT("MaxDistance"))) ? 1 : 0;
+			LodsWithTetherStiffness += P.IsEnabled(FName(TEXT("TetherStiffness"))) ? 1 : 0;
+			LodsWithTetherScale += P.IsEnabled(FName(TEXT("TetherScale"))) ? 1 : 0;
+			const TConstArrayView<TArray<int32>> Idx = C.GetTetherKinematicIndex();
+			for (int32 i = 0; i < Idx.Num(); ++i)
+			{
+				Tethers += Idx[i].Num();
+				for (int32 k = 0; k < Idx[i].Num(); ++k)
+				{
+					SelfTethers += (Idx[i][k] == i) ? 1 : 0;
+				}
+			}
+		}
+		TMap<FString, float> N;
+		N.Add(TEXT("lods"), float(OwnedColls.Num()));
+		N.Add(TEXT("sim_verts"), float(Verts));
+		N.Add(TEXT("lods_maxdistance_enabled"), float(LodsWithMaxD));
+		N.Add(TEXT("lods_tetherstiffness_enabled"), float(LodsWithTetherStiffness));
+		N.Add(TEXT("lods_tetherscale_enabled"), float(LodsWithTetherScale));
+		N.Add(TEXT("tethers"), float(Tethers));
+		N.Add(TEXT("self_tethers"), float(SelfTethers));
+		Pass(R, TEXT("before"), N,
+		     FString::Printf(TEXT("%d/%d lod(s) had MaxDistance enabled, %d/%d had "
+		                          "TetherStiffness, %d tethers of which %d were "
+		                          "self-attachments"),
+		                     LodsWithMaxD, OwnedColls.Num(), LodsWithTetherStiffness,
+		                     OwnedColls.Num(), Tethers, SelfTethers));
+	}
+
+
+	// The collection OBJECTS stay shared with the asset -- that is what makes the write land.
+	// Only the array is private.
+	for (int32 LodIndex = 0; LodIndex < OwnedColls.Num(); ++LodIndex)
+	{
+		TSharedRef<FManagedArrayCollection> Mutable =
+			ConstCastSharedRef<FManagedArrayCollection>(OwnedColls[LodIndex]);
+		const FString Stage = FString::Printf(TEXT("lod%d"), LodIndex);
+		ApplySimulationConstraints(Mutable, R, Stage, HemMaxDistanceCm);
+	}
+	if (!R.Failures.IsEmpty())
+	{
+		// Do not Build and do not save a half-repaired asset: a saved asset whose property
+		// group is right but whose tethers are missing would pass the property check below
+		// and still sail.
+		return R;
+	}
+
+	// ---- BUILD. This is the half that turns the collection into the asset's collections.
+	FText ErrorText;
+	FText VerboseText;
+	Asset->Build(OwnedColls, nullptr, &ErrorText, &VerboseText);
+	if (!ErrorText.IsEmpty())
+	{
+		Fail(R, FString::Printf(TEXT("UChaosClothAsset::Build reported: %s"),
+		                        *ErrorText.ToString()));
+		return R;
+	}
+
+	// ---- READ BACK OFF THE ASSET. The collections Build leaves behind are NEW objects
+	// ---- (ClothAsset.cpp:455-460), so this is a check of the shipped data, not of my input.
+	{
+		const TArray<TSharedRef<const FManagedArrayCollection>>& After = ConstColls(Asset);
+		int32 NumVerified = 0;
+		for (int32 LodIndex = 0; LodIndex < After.Num(); ++LodIndex)
+		{
+			const FString Stage = FString::Printf(TEXT("lod%d"), LodIndex);
+			if (VerifySimulationConstraints(After[LodIndex], R, Stage, HemMaxDistanceCm))
+			{
+				++NumVerified;
+			}
+		}
+		TMap<FString, float> N;
+		N.Add(TEXT("lods"), float(After.Num()));
+		N.Add(TEXT("lods_verified"), float(NumVerified));
+		Pass(R, TEXT("readback"), N,
+		     TEXT("verification ran on Asset->GetClothCollections(), i.e. after Build"));
+		if (NumVerified != After.Num())
+		{
+			Fail(R, FString::Printf(
+				TEXT("%d of %d collections did not carry the constraints through Build. "
+				     "Refusing to save."), After.Num() - NumVerified, After.Num()));
+			return R;
+		}
+	}
+
+	// ---- SAVE, then report the bytes. The size is the cheap probe that caught the empty
+	// ---- collection (5,279 B) in this file's history; it costs one stat() and it is the
+	// ---- only number that comes from DISK rather than from the object.
+	UPackage* const Package = Asset->GetOutermost();
+	const FString Pkg = FPackageName::LongPackageNameToFilename(
+		Package->GetName(), FPackageName::GetAssetPackageExtension());
+	const int32 BytesBefore = IFileManager::Get().FileSize(*Pkg);
+	Package->MarkPackageDirty();
+	FSavePackageArgs SaveArgs;
+	SaveArgs.TopLevelFlags = RF_Public | RF_Standalone;
+	SaveArgs.SaveFlags = SAVE_NoError;
+	const bool bSaved = UPackage::SavePackage(Package, Asset, *Pkg, SaveArgs);
+	{
+		TMap<FString, float> N;
+		N.Add(TEXT("saved"), bSaved ? 1.0f : 0.0f);
+		N.Add(TEXT("file_bytes_before"), float(BytesBefore));
+		N.Add(TEXT("file_bytes_after"),
+		      bSaved ? float(IFileManager::Get().FileSize(*Pkg)) : 0.0f);
+		Pass(R, TEXT("save"), N, Pkg);
+	}
+	if (!bSaved)
+	{
+		Fail(R, FString::Printf(TEXT("SavePackage(%s) failed"), *Pkg));
+		return R;
+	}
+
+	R.bPassed = R.Failures.IsEmpty();
+	return R;
+}
+
 FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 	const FString& SkeletalMeshPath, const FString& OutputAssetPath,
 	FString& Failures, FName ReferenceBone, FString PhysicsAssetPath)
@@ -1880,62 +2428,19 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 		}
 	}
 
-	// ---- [6] tethers from the pin mask ---------------------------------------------------
-	// A pin in 5.8 is a TETHER, not a flag:
-	//   ClothCollectionAttribute.h:76  TetherKinematicIndex
-	//   ClothCollectionAttribute.h:77  TetherReferenceLength
-	//   CollectionClothFacade.h:337/:338   GetTetherKinematicIndex / GetTetherReferenceLength
-	//   ClothCollection.h:23  MaxNumTetherAttachments = 4
-	// KinematicIndex >= 0 means "attach this vertex to a kinematic (pinned) position";
-	// ReferenceLength is the maximum distance it may travel, 0 == hard pin.
-	TArrayView<TArray<int32>> TetherIdx = Cloth.GetTetherKinematicIndex();
-	TArrayView<TArray<float>> TetherLen = Cloth.GetTetherReferenceLength();
+	// ---- [6] solver constraints: the properties AND the tethers ---------------------------
+	// This used to be "tethers from the pin mask", and that block is the reason the cloak
+	// stretched into sails on screen while every number in this file looked healthy:
+	//   * it never authored the two PROPERTIES that switch the constraints on, so both
+	//     constraints were never created at all, and the tethers it wrote were inert;
+	//   * it self-tethered only the PinWeights>0 collar to itself, which anchors nothing and
+	//     leaves the whole sheet below the collar with no long-range attachment.
+	// ApplySimulationConstraints() carries the derivation and the verification. It is shared
+	// with RepairClothSimConstraints() so the author path and the repair path cannot drift.
+	if (!ApplySimulationConstraints(Collection, R, TEXT("6"), GClothSimSheetCache.HemMaxDistanceCm))
 	{
-		const int32 Need = Cloth.GetNumSimVertices3D();
-		if (TetherIdx.Num() < Need || TetherLen.Num() < Need)
-		{
-			Empty(R, TEXT("tethers"),
-			      FString::Printf(TEXT("tether arrays are %d/%d, need at least %d"),
-			                      TetherIdx.Num(), TetherLen.Num(), Need));
-			Failures = R.Failures;
-			return R;
-		}
-		const TArrayView<float> Pin = Cloth.GetWeightMap(WeightMapPin);
-		const TArrayView<float> MaxD = Cloth.GetWeightMap(WeightMapMaxDistance);
-		int32 NumTethers = 0;
-		for (int32 i = 0; i < Need; ++i)
-		{
-			if (Pin[i] <= 0.0f)
-			{
-				TetherIdx[i].Reset();
-				TetherLen[i].Reset();
-				continue;
-			}
-			// One attachment per sim vertex. The first anchor is the skinned position of the
-			// same vertex (self-tether), which is what makes a partially-weighted pin: the
-			// fraction of Pin[i] is how much of the pin it takes.
-			TetherIdx[i].Reset();
-			TetherLen[i].Reset();
-			TetherIdx[i].Add(i);
-			TetherLen[i].Add(MaxD[i] * 100.0f * (1.0f - Pin[i]));
-			++NumTethers;
-		}
-		TMap<FString, float> N;
-		N.Add(TEXT("tethers"), float(NumTethers));
-		// ClothCollection.h:23  static constexpr int8 MaxNumTetherAttachments = 4;
-		// That header is under ChaosClothAsset/Private, so the constant cannot be named from
-		// a game module. One attachment per vertex is well inside it, and the value is
-		// recorded here so a future reader knows the limit was checked, not assumed.
-		N.Add(TEXT("max_num_attachments"), 4.0f);
-		Pass(R, TEXT("tethers"), N,
-		     FString::Printf(TEXT("MaxDistance 0 == hard pin; grows to %.1f cm at the hem"),
-		                      GClothSimSheetCache.HemMaxDistanceCm));
-		if (NumTethers < 8)
-		{
-			Fail(R, FString::Printf(TEXT("only %d tethers. Fewer than 8 means the pin band "
-			                             "did not survive; the cloak is unpinned."),
-			                        NumTethers));
-		}
+		Failures = R.Failures;
+		return R;
 	}
 
 	// ---- [7] build the asset --------------------------------------------------------------

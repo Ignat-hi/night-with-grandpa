@@ -1193,6 +1193,49 @@ void AGNThreat::BeginPlay()
 												  : TEXT("<none>"));
 		}	}
 
+	// THE MESH IS 1.70x TOO BIG, AND THAT IS AN ASSET DEFECT MEASURED IN FOUR PLACES.
+	//
+	// w94 reimported this rig to remove a 100x metre->cm bake (626d964) and the
+	// reimport landed at the wrong size. Measured 2026-11-08 by loading the assets
+	// and reading USkeletalMesh::GetBounds() (receipt _staging/w95_mesh_cmp.json):
+	//   GN_Grandpa_v43   BoxExtent.Z 162.554 -> 325.1 cm tall
+	//   GN_Grandpa       BoxExtent.Z  95.830 -> 191.7 cm tall   (same character)
+	//   the FBX          authored for 187.6 cm (Research/w94_anim_fix_2026-11-07.md)
+	//   THIS ACTOR       InitCapsuleSize(44, 96) -> 192 cm       (GNThreat.cpp:850)
+	// Actor and component scale at runtime were both 1.0, so nothing compensated.
+	// In PIE the result was a figure whose head sat above a 300 cm frame aimed at
+	// his chest, and a jumpscare that framed his shins rather than his face.
+	//
+	// SO THE CORRECTION IS DERIVED, NEVER TYPED. The factor is recomputed from the
+	// asset's own bounds against this actor's capsule height, which buys two things
+	// a hard-coded 0.59 cannot:
+	//   * it repairs the asset that ships today (325.1 -> 192) without carrying a
+	//     constant that would silently shrink a correct one, and
+	//   * if the asset is ever reimported at the right size the factor becomes 1.0
+	//     on its own instead of turning a 1.9 m antagonist into a 1.1 m one.
+	// Scale lives on the COMPONENT, not the actor: scaling the actor would scale the
+	// capsule and the movement speed with it, and 192 cm of collision is correct.
+	// Gated by NightWithGrandpa.GNThreat.Mesh.RenderedHeightMatchesTheCapsule, which
+	// is proven load-bearing by deleting this block.
+	{
+		USkeletalMeshComponent* const MeshComp = GetMesh();
+		const USkeletalMesh* const MeshAsset = MeshComp ? MeshComp->GetSkeletalMeshAsset() : nullptr;
+		const UCapsuleComponent* const Capsule = GetCapsuleComponent();
+		if (MeshComp != nullptr && MeshAsset != nullptr && Capsule != nullptr)
+		{
+			const double MeshHeightCm = 2.0 * MeshAsset->GetBounds().BoxExtent.Z;
+			const double TargetHeightCm = 2.0 * Capsule->GetScaledCapsuleHalfHeight();
+			if (MeshHeightCm > 1.0 && TargetHeightCm > 1.0)
+			{
+				const double Scale = TargetHeightCm / MeshHeightCm;
+				MeshComp->SetRelativeScale3D(FVector(Scale));
+				UE_LOG(LogGNLog, Display,
+					TEXT("[GNLog] threat mesh scale %.4f: mesh %.1f cm -> capsule %.1f cm"),
+					Scale, MeshHeightCm, TargetHeightCm);
+			}
+		}
+	}
+
 	// Re-apply the endoskeleton collision here, and the reason is MECHANICAL, not
 	// symmetry with the hearing re-apply further down.
 	//

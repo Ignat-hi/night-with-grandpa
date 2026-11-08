@@ -166,6 +166,14 @@ public class GrandpaNight : ModuleRules
   "Chaos",
   "ChaosClothAsset",
   "ChaosClothAssetEngine",
+  // ClothingSystemRuntimeCommon: FClothTetherData, the engine's own long-range-attachment
+  // tether generator (ClothTetherData.h). MEASURED 2026-11-07: the include resolves without
+  // this line -- ChaosClothAssetEngine names it as a PUBLIC dependency
+  // (ChaosClothAssetEngine.Build.cs:12-18), so the header is on our include path -- but the
+  // SYMBOL does not, and the build failed at LINK with
+  //   LNK2001 unresolved external symbol __imp_?GenerateTethers@FClothTetherData@@QEAAX...
+  // A header-only check cannot find this class of failure, which is why it is written down.
+  "ClothingSystemRuntimeCommon",
   // ⛔ "UnrealEd" WAS HERE AND IT BROKE THE SHIPPING TARGET. REMOVED 2026-10-04; read this
   // before adding any editor-only module back.
   //

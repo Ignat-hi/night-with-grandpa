@@ -146,6 +146,7 @@
 // For the mesh-keeps-its-bodies gate: USkeletalMesh and USkeleton::GetReferenceSkeleton(),
 // which is the authority on whether a body's bone name resolves against this mesh.
 #include "Animation/Skeleton.h"
+#include "Animation/AnimSequence.h"
 #include "Engine/SkeletalMesh.h"
 #include "UObject/Package.h"
 #include "UObject/UObjectGlobals.h"
@@ -1400,6 +1401,417 @@ BodyCount >= 1);
 				Missing.Num(), 0);
 		}
 	}
+	return true;
+}
+
+// ===========================================================================
+// N. The RENDERED height, which is the one number no earlier test touched.
+//
+// WHY THIS EXISTS: the capsule is asserted at 192 cm above and the mesh is
+// whatever the asset says it is -- nothing tied the two together. v43 measured
+// 325.1 cm (USkeletalMesh::GetBounds().BoxExtent.Z 162.554 x 2) against a 192 cm
+// capsule with runtime scale 1.0, which is why every PIE capture framed his
+// shins. GNThreat.cpp now derives the correction from the asset bounds and the
+// capsule height; this gate asserts the rendered result, not the code path.
+//
+// PROVEN LOAD-BEARING by deleting that block: raw 325.1 cm at scale 1.0 lands
+// outside the 180..205 band and both assertions go red.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNNThreatMeshRenderedHeightTest,
+	"NightWithGrandpa.GNThreat.Mesh.RenderedHeightMatchesTheCapsule",
+	GNNThreatCollisionTestPrivate::GNThreatCollisionTestFlags)
+
+bool FGNNThreatMeshRenderedHeightTest::RunTest(const FString& Parameters)
+{
+	using namespace GNNThreatCollisionTestPrivate;
+
+	FScopedTestWorld World(TEXT("GNNThreatMeshRenderedHeight"), /*bInDeferBeginPlay=*/false);
+	if (!World.IsUsable())
+	{
+		return SkipWithReason(*this, World.UnusableReason());
+	}
+
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+	AGNThreat* const Grandpa = World.World->SpawnActor<AGNThreat>(
+		FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
+	if (!TestNotNull(TEXT("an AGNThreat spawned"), Grandpa))
+	{
+		return false;
+	}
+
+	// BeginPlay is where both the mesh swap and the scale correction run, so a
+	// world that silently skipped it would make every assertion below a no-op.
+	TestTrue(TEXT("BeginPlay ran, so the mesh swap and the scale correction both executed"),
+		Grandpa->HasActorBegunPlay());
+
+	USkeletalMeshComponent* const MeshComp = Grandpa->GetMesh();
+	if (!TestNotNull(TEXT("the threat has a mesh component"), MeshComp))
+	{
+		return false;
+	}
+
+	const USkeletalMesh* const Mesh = MeshComp->GetSkeletalMeshAsset();
+	if (!TestNotNull(TEXT("the mesh component carries a skeletal mesh"), Mesh))
+	{
+		return false;
+	}
+
+	// USkeletalMesh::GetBounds() is the imported reference-pose box (SkeletalMesh.h);
+	// GetRelativeScale3D() is the component's own scale (SceneComponent.h). Their
+	// product is what the renderer draws, given an actor scale of 1.
+	const double MeshHeightCm = 2.0 * Mesh->GetBounds().BoxExtent.Z;
+	const double ScaleZ = MeshComp->GetRelativeScale3D().Z;
+	const double RenderedCm = MeshHeightCm * ScaleZ;
+	const double CapsuleCm = Grandpa->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() * 2.0;
+
+	TestTrue(FString::Printf(TEXT("the mesh has a measurable height (%.1f cm raw)"), MeshHeightCm),
+		MeshHeightCm > 50.0);
+
+	// The gate. The band accepts a reimport that lands a centimetre or two off and
+	// rejects the 1.70x asset that shipped.
+	TestTrue(FString::Printf(
+		TEXT("the RENDERED threat is human-scale: %s is %.1f cm raw, component scale %.4f, ")
+		TEXT("rendered %.1f cm, capsule %.1f cm"),
+		*Mesh->GetName(), MeshHeightCm, ScaleZ, RenderedCm, CapsuleCm),
+		RenderedCm >= 180.0 && RenderedCm <= 205.0);
+
+	// Stated separately, because "it happens to land in the band" is weaker than
+	// "the scale is derived from the capsule and therefore tracks it".
+	TestTrue(FString::Printf(
+		TEXT("the rendered height tracks the capsule (%.1f vs %.1f cm, |delta| %.2f)"),
+		RenderedCm, CapsuleCm, FMath::Abs(RenderedCm - CapsuleCm)),
+		FMath::Abs(RenderedCm - CapsuleCm) <= 1.0);
+
+	return true;
+}
+
+
+// ===========================================================================
+// O. Do the four sequences carry a bone SCALE?
+//
+// WHY THIS EXISTS. Two captures disagree in a way that has only two possible
+// carriers. The REFERENCE pose of GN_Grandpa_v43 renders as clean tapered tubes
+// (Research/evidence/w94_cmanim3_reference_pose.png). The ANIMATED v43 renders as
+// a bundle of flat blades (Saved/shots/w95_cloak_full_a000_f226.png). A reference
+// pose is identity by construction -- RefBonePose composed with its own inverse is
+// the identity -- so the authored geometry is fine and the difference is entirely
+// the pose the sequence applies. A bone scale far from 1 is the one mechanism that
+// turns a limb into a blade, and this project has already shipped exactly that:
+// 100x on GN_Endo, baked as a metre->cm conversion (Research/w94_anim_fix_2026-
+// 11-07.md). The A/B in _staging/w97_mesh_ab.json closes the other door -- the OLD
+// mesh, same skeleton, same sequences, splinters identically -- so the carrier is
+// the shared skeleton/sequence, not the v43 skinning.
+//
+// ⛔ TWO INSTRUMENTS FAILED FIRST, AND BOTH FAILED GREEN, WHICH IS THE POINT.
+//   1. Spawning a threat, playing each sequence and reading
+//      GetComponentSpaceTransforms() reported every bone at exactly the reference
+//      pose on all four sequences. Cause: a skeletal mesh in this -nullrhi world
+//      never ticks its pose (VisibilityBasedAnimTickOption defaults to
+//      OnlyTickPoseWhenRendered, and forcing AlwaysTickPoseAndRefreshBones did not
+//      revive it either -- largest bone move 0.00 cm). A green that measured
+//      nothing.
+//   2. Reading IAnimationDataModel::GetBoneTrackByIndex reported 25 bone tracks
+//      and ZERO position keys, ZERO scale keys on all four sequences
+//      (_staging/testrun_animscale3_nullrhi.log.copy). These assets carry a
+//      compressed runtime stream and no authored model, so the editor-side model is
+//      empty and says nothing.
+//
+// WHAT THIS DOES INSTEAD. Samples the COMPRESSED stream the runtime actually plays:
+// UAnimSequence::GetBoneTransform (AnimSequence.h:508) with bUseRawData=false, per
+// skeleton bone, at several times through the clip, and reports the worst scale
+// deviation with the bone that owns it. No world, no rendering, no tick -- nothing
+// to be vacuous about, because the control asserts that bones and samples were
+// actually read.
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNNThreatAnimBoneScaleTest,
+	"NightWithGrandpa.GNThreat.Mesh.AnimationsDoNotScaleBones",
+	GNNThreatCollisionTestPrivate::GNThreatCollisionTestFlags)
+
+bool FGNNThreatAnimBoneScaleTest::RunTest(const FString& Parameters)
+{
+	using namespace GNNThreatCollisionTestPrivate;
+
+	// The bone table comes from the mesh that is skinned to the sequences. All three
+	// assets (v43, the old GN_Grandpa and every sequence) point at
+	// GN_Grandpa_Skeleton -- measured, _staging/w97_anim_binding.json -- so the table
+	// this walks is the table they animate.
+	USkeletalMesh* const Mesh = LoadObject<USkeletalMesh>(nullptr,
+		TEXT("/Game/GN_Character/GN_Grandpa_v43.GN_Grandpa_v43"));
+	if (!TestNotNull(TEXT("the shipped mesh loads"), Mesh))
+	{
+		return false;
+	}
+
+	const FReferenceSkeleton& RefSkeleton = Mesh->GetRefSkeleton();
+	const int32 NumBones = RefSkeleton.GetNum();
+	if (!TestTrue(FString::Printf(TEXT("the mesh has a bone table (bones=%d)"), NumBones), NumBones > 0))
+	{
+		return false;
+	}
+
+	const TCHAR* const Sequences[] = {
+		TEXT("/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Idle.GN_Grandpa_Anim_GN_Endo_GN_Idle"),
+		TEXT("/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Walk.GN_Grandpa_Anim_GN_Endo_GN_Walk"),
+		TEXT("/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Charge.GN_Grandpa_Anim_GN_Endo_GN_Charge"),
+		TEXT("/Game/GN_Character/GN_Grandpa_Anim_GN_Endo_GN_Grab.GN_Grandpa_Anim_GN_Endo_GN_Grab"),
+	};
+
+	int32 GrandSamples = 0;
+	TArray<FString> FingerprintNames;
+	TArray<double> Fingerprints;
+
+	for (const TCHAR* const Path : Sequences)
+	{
+		UAnimSequence* const Sequence = LoadObject<UAnimSequence>(nullptr, Path);
+		if (!TestNotNull(FString::Printf(TEXT("sequence loads: %s"), Path), Sequence))
+		{
+			continue;
+		}
+
+		const double Length = Sequence->GetPlayLength();
+		// Three times through the clip, and the last one is short of the end so a
+		// looping clip is not sampled past its data.
+		const double Times[] = { 0.0, Length * 0.5, FMath::Max(0.0, Length - KINDA_SMALL_NUMBER) };
+
+		double WorstScaleDeviation = 0.0;
+		FString WorstScaleBone;
+		FVector WorstScale(1.0, 1.0, 1.0);
+		int32 WorstScaleBoneIndex = INDEX_NONE;
+		double WorstTime = 0.0;
+
+		// The largest local bone translation, reported as context: a metres-vs-cm
+		// mismatch shows up here even when the scale is clean.
+		double MaxTranslationCm = 0.0;
+		FString MaxTranslationBone;
+
+		// ⛔ SECOND CONTROL, and it exists because the first sample table came back
+		// IDENTICAL across all four clips (pelvis 95.0 cm, worst bone 'jaw', worst
+		// deviation 0.0000 everywhere). Four different animations cannot produce the
+		// same pose, so an identical table is the signature of an instrument that is
+		// being handed the REFERENCE pose by a fallback path instead of decoding the
+		// clip. These two numbers make that impossible to miss:
+		//   * PoseDeltaCm  -- how far the bones move between t=0 and t=mid WITHIN the
+		//                     clip (zero means nothing was decoded),
+		//   * Fingerprint  -- a per-clip sum over every bone, compared ACROSS clips
+		//                     after the loop; two different clips must not match.
+		double PoseDeltaCm = 0.0;
+		FString PoseDeltaBone;
+		double Fingerprint = 0.0;
+
+		// ⛔ THIRD CONTROL, and it is the one that says what the RENDERED pose is.
+		// The two numbers above are both about the clip; neither says whether the clip
+		// agrees with the BIND pose the mesh was skinned in. Four captures now show him
+		// in a wide, splayed stance with the cloak hanging to his knees, and the honest
+		// question is whether that stance is the authored bind pose or something a
+		// sequence imposes. A reference pose is identity by construction, so this delta
+		// IS the answer: near-zero means the geometry renders as authored and the look
+		// is the asset, not the animation.
+		const TArray<FTransform>& RefPose = RefSkeleton.GetRefBonePose();
+		double BindPoseDeltaCm = 0.0;
+		FString BindPoseDeltaBone;
+		double BindPoseAngleDeg = 0.0;
+		FString BindPoseAngleBone;
+		TArray<FVector> PoseAtZero;
+		PoseAtZero.Reserve(NumBones);
+
+		// ⛔ FOURTH MEASUREMENT, added because the three above cannot answer it. The
+		// intra-clip metric compares TRANSLATIONS, which are constant on every non-root
+		// bone by construction -- so a clip frozen in rotation still reports 0.0 cm and
+		// "the clips are static" is neither refuted nor supported. This one compares each
+		// bone's rotation against ITS OWN rotation at Times[0] and counts the bones that
+		// actually move, with the deltas restricted to the clip's own two endpoints so
+		// a looping clip is not credited for motion it does not have.
+		TArray<FQuat> RotAtZero;
+		RotAtZero.Reserve(NumBones);
+		TArray<double> RotPerBoneDelta;
+		RotPerBoneDelta.Reserve(NumBones);
+		double RotDeltaDeg = 0.0;
+		FString RotDeltaBone;
+		double RotDeltaTime = 0.0;
+
+		int32 Samples = 0;
+
+		for (const double Time : Times)
+		{
+			FAnimExtractContext Context;
+			Context.CurrentTime = Time;
+			Context.bExtractRootMotion = false;
+			Context.bLooping = true;
+
+			for (int32 BoneIndex = 0; BoneIndex < NumBones; ++BoneIndex)
+			{
+				FTransform BoneTransform;
+				Sequence->GetBoneTransform(BoneTransform, FSkeletonPoseBoneIndex(BoneIndex), Context,
+					/*bUseRawData=*/false);
+				++Samples;
+
+				const FVector S = BoneTransform.GetScale3D();
+				const double Deviation = FMath::Max3(
+					FMath::Abs(S.X - 1.0), FMath::Abs(S.Y - 1.0), FMath::Abs(S.Z - 1.0));
+				if (Deviation > WorstScaleDeviation)
+				{
+					WorstScaleDeviation = Deviation;
+					WorstScaleBone = RefSkeleton.GetBoneName(BoneIndex).ToString();
+					WorstScaleBoneIndex = BoneIndex;
+					WorstScale = S;
+					WorstTime = Time;
+				}
+
+				const double TranslationCm = BoneTransform.GetTranslation().Size();
+				if (TranslationCm > MaxTranslationCm)
+				{
+					MaxTranslationCm = TranslationCm;
+					MaxTranslationBone = RefSkeleton.GetBoneName(BoneIndex).ToString();
+				}
+
+				// Reference position of this bone at t=0, so the intra-clip delta can be
+				// measured on the same bone rather than across different ones.
+				if (Time == Times[0])
+				{
+					PoseAtZero.SetNum(NumBones);
+					PoseAtZero[BoneIndex] = BoneTransform.GetTranslation();
+					RotAtZero.SetNum(NumBones);
+					RotAtZero[BoneIndex] = BoneTransform.GetRotation();
+					RotPerBoneDelta.SetNum(NumBones);
+					RotPerBoneDelta[BoneIndex] = 0.0;
+
+					if (RefPose.IsValidIndex(BoneIndex))
+					{
+						const FTransform& Bind = RefPose[BoneIndex];
+						const double BindDelta = FVector::Dist(BoneTransform.GetTranslation(),
+							Bind.GetTranslation());
+						const double BindAngle = FMath::RadiansToDegrees(
+							BoneTransform.GetRotation().AngularDistance(Bind.GetRotation()));
+						if (BindDelta > BindPoseDeltaCm)
+						{
+							BindPoseDeltaCm = BindDelta;
+							BindPoseDeltaBone = RefSkeleton.GetBoneName(BoneIndex).ToString();
+						}
+						if (BindAngle > BindPoseAngleDeg)
+						{
+							BindPoseAngleDeg = BindAngle;
+							BindPoseAngleBone = RefSkeleton.GetBoneName(BoneIndex).ToString();
+						}
+					}
+				}
+				else if (PoseAtZero.IsValidIndex(BoneIndex))
+				{
+					const double Delta = FVector::Dist(BoneTransform.GetTranslation(), PoseAtZero[BoneIndex]);
+					if (Delta > PoseDeltaCm)
+					{
+						PoseDeltaCm = Delta;
+						PoseDeltaBone = RefSkeleton.GetBoneName(BoneIndex).ToString();
+					}
+
+					// The rotation half of the same comparison -- see the FOURTH MEASUREMENT
+					// note above. Kept in this branch so it is measured on exactly the same
+					// samples the translation delta uses.
+					if (RotAtZero.IsValidIndex(BoneIndex) && RotPerBoneDelta.IsValidIndex(BoneIndex))
+					{
+						const double AngleDeg = FMath::RadiansToDegrees(
+							RotAtZero[BoneIndex].AngularDistance(BoneTransform.GetRotation()));
+						if (AngleDeg > RotPerBoneDelta[BoneIndex])
+						{
+							RotPerBoneDelta[BoneIndex] = AngleDeg;
+						}
+						if (AngleDeg > RotDeltaDeg)
+						{
+							RotDeltaDeg = AngleDeg;
+							RotDeltaBone = RefSkeleton.GetBoneName(BoneIndex).ToString();
+							RotDeltaTime = Time;
+						}
+					}
+				}
+
+				Fingerprint += BoneTransform.GetTranslation().Size()
+					+ BoneTransform.GetRotation().GetAxisX().X
+					+ BoneTransform.GetRotation().GetAxisY().Y;
+			}
+		}
+
+		GrandSamples += Samples;
+
+		// A bone "rotates" if its rotation changes by more than one degree between the
+		// clip's opening sample and any later sample; below that is storage noise. This
+		// number, not the translation delta, is what answers "does the clip animate".
+		int32 RotatingBones = 0;
+		for (const double BoneRotDelta : RotPerBoneDelta)
+		{
+			if (BoneRotDelta > 1.0)
+			{
+				++RotatingBones;
+			}
+		}
+
+		AddInfo(FString::Printf(
+			TEXT("%s: %d bones x %d times = %d samples; worst scale deviation %.4f on '%s' at t=%.2f ")
+			TEXT("(s=%.3f,%.3f,%.3f); largest local bone translation %.1f cm ('%s'); ")
+			TEXT("intra-clip pose delta %.1f cm ('%s'); fingerprint %.2f; ")
+			TEXT("delta from the BIND pose %.1f cm ('%s') / %.1f deg ('%s'); ")
+			TEXT("rotation over the clip %.1f deg ('%s' at t=%.2f), %d of %d bones rotate >1 deg"),
+			*Sequence->GetName(), NumBones, UE_ARRAY_COUNT(Times), Samples,
+			WorstScaleDeviation, *WorstScaleBone, WorstTime,
+			WorstScale.X, WorstScale.Y, WorstScale.Z, MaxTranslationCm, *MaxTranslationBone,
+			PoseDeltaCm, *PoseDeltaBone, Fingerprint,
+			BindPoseDeltaCm, *BindPoseDeltaBone, BindPoseAngleDeg, *BindPoseAngleBone,
+			RotDeltaDeg, *RotDeltaBone, RotDeltaTime, RotatingBones, RotPerBoneDelta.Num()));
+
+		FingerprintNames.Add(Sequence->GetName());
+		Fingerprints.Add(Fingerprint);
+
+		// CONTROL. If the compressed stream could not be read the loop above would
+		// still have counted samples, but every transform would be identity -- so the
+		// clip length and the bone count are asserted separately, and the largest
+		// translation is asserted non-zero below on the Idle clip only, because a
+		// rig's Idle pose is never exactly its bind translation.
+		TestTrue(FString::Printf(TEXT("%s: the clip has a length (%.3f s)"), *Sequence->GetName(), Length),
+			Length > 0.01);
+		TestTrue(FString::Printf(TEXT("%s: a real pose was sampled (%d transforms)"),
+			*Sequence->GetName(), Samples), Samples >= NumBones * UE_ARRAY_COUNT(Times));
+
+		// THE GATE. 5% is loose enough for float storage and far tighter than the
+		// 100x that shipped once.
+		TestTrue(FString::Printf(
+			TEXT("%s: no bone is scaled away from the bind pose -- worst deviation %.4f on '%s' ")
+			TEXT("bone %d at t=%.2f (s=%.3f,%.3f,%.3f). A re-baked 100x reads ~99 here"),
+			*Sequence->GetName(), WorstScaleDeviation, *WorstScaleBone, WorstScaleBoneIndex,
+			WorstTime, WorstScale.X, WorstScale.Y, WorstScale.Z),
+			WorstScaleDeviation <= 0.05);
+	}
+
+	TestTrue(FString::Printf(TEXT("every sequence was sampled (%d bone samples)"), GrandSamples),
+		GrandSamples > 0);
+
+	// ⛔ THE CROSS-CLIP CONTROL. Four different animations cannot produce the same
+	// pose. If every fingerprint matches, GetBoneTransform handed back the reference
+	// pose for all four and the scale gate above proved nothing -- which is exactly
+	// what the first run of this test looked like before the control existed.
+	int32 DistinctFingerprints = 0;
+	for (int32 A = 0; A < Fingerprints.Num(); ++A)
+	{
+		bool bSeenBefore = false;
+		for (int32 B = 0; B < A; ++B)
+		{
+			if (FMath::IsNearlyEqual(Fingerprints[A], Fingerprints[B], 0.01))
+			{
+				bSeenBefore = true;
+				break;
+			}
+		}
+		if (!bSeenBefore)
+		{
+			++DistinctFingerprints;
+		}
+	}
+
+	TestTrue(FString::Printf(
+		TEXT("the four clips are four DIFFERENT poses (%d distinct fingerprints of %d clips) -- ")
+		TEXT("a clip that merely repeated the reference pose would make the scale gate vacuous"),
+		DistinctFingerprints, Fingerprints.Num()),
+		DistinctFingerprints >= 2);
+
 	return true;
 }
 

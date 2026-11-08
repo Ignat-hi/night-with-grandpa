@@ -88,6 +88,15 @@
 #include "ClothingSystemRuntimeTypes.h"
 #include "Dom/JsonObject.h"
 #include "GeometryCollection/ManagedArrayCollection.h"
+// Test 10 reads the solver PROPERTY group (Chaos/CollectionPropertyFacade.h) -- the group
+// FChaosClothSimulationProperties::Initialize copies into the runtime config
+// (ClothComponent.cpp:26-40). The typed FCollectionClothFacade setters write the "Solver"
+// attribute group instead, which nothing in the simulation reads; a test that checked those
+// would be checking a hole.
+#include "Chaos/CollectionPropertyFacade.h"
+// FClothTetherData::KinematicDistanceThreshold (0.1) -- the engine's own kinematic cutoff,
+// used by both the generator and test 10.
+#include "ClothTetherData.h"
 #include "ChaosClothAsset/ClothAsset.h"
 #include "ChaosClothAsset/ClothComponent.h"
 // Test 8 reads FClothGeometryTools::HasRenderMesh (ClothGeometryTools.cpp:479-483), the
@@ -545,29 +554,41 @@ bool FGNClothPinMaskRoundTripsTest::RunTest(const FString& Parameters)
 		}
 
 		// CollectionClothFacade.h:120 -- tethers, i.e. what the pin actually became.
-		const TConstArrayView<TArray<float>> TetherLen = F.GetTetherReferenceLength();
+		const TConstArrayView<TArray<int32>> TetherIdx = F.GetTetherKinematicIndex();
 
 		for (int32 i = 0; i < NumVerts; ++i)
 		{
 			if (Pin[i] >= 1.0f - KINDA_SMALL_NUMBER)
 			{
 				++FullyPinned;
-				// A fully pinned vertex must have a ZERO-length tether: that is what "pinned"
-				// means to the solver. Anything else is a soft pin wearing a hard pin's name.
-				if (TetherLen.IsValidIndex(i) && !TetherLen[i].IsEmpty() &&
-				    TetherLen[i][0] <= 0.0f)
+				// ? THIS USED TO DEMAND A ZERO-LENGTH SELF-TETHER, and that assertion was
+				// written against the old authoring code instead of against the engine.
+				// "Pinned" to the Chaos Cloth solver means KINEMATIC -- MaxDistance below
+				// FClothTetherData::KinematicDistanceThreshold (0.1). The old code never
+				// authored the MaxDistance PROPERTY, so the constraint that reads this mask
+				// was never created, and the only thing holding the collar was a vertex
+				// tethered to ITSELF with length 0. The assertion described that workaround
+				// and so blessed a model that sailed. Measured on the shipped asset after
+				// the 2026-11-07 repair: all 128 fully-pinned vertices have MaxDistance 0.0.
+				if (MaxDist.IsValidIndex(i) &&
+				    MaxDist[i] < FClothTetherData::KinematicDistanceThreshold)
 				{
 					++HardPins;
 				}
 			}
-			if (Pin[i] > 0.0f && TetherLen.IsValidIndex(i) && !TetherLen[i].IsEmpty())
+			// The pin RAMP (0 < Pin < 1) is dynamic by design, and under the canonical
+			// authoring it must carry a long-range attachment rather than a self-tether.
+			if (Pin[i] > 0.0f && MaxDist.IsValidIndex(i) &&
+			    MaxDist[i] >= FClothTetherData::KinematicDistanceThreshold &&
+			    TetherIdx.IsValidIndex(i) && TetherIdx[i].Num() > 0)
 			{
 				++WithTethers;
 			}
 		}
 	}
 
-	AddInfo(FString::Printf(TEXT("fully pinned=%d  with tethers=%d  hard pins (len 0)=%d"),
+	AddInfo(FString::Printf(TEXT("fully pinned=%d  pin ramp tethered=%d  fully-pinned "
+	                             "kinematic (MaxDistance<0.1)=%d"),
 	                        FullyPinned, WithTethers, HardPins));
 
 	if (FullyPinned == 0)
@@ -578,13 +599,15 @@ bool FGNClothPinMaskRoundTripsTest::RunTest(const FString& Parameters)
 	}
 	if (HardPins == 0)
 	{
-		AddError(TEXT("no vertex has a zero-length tether. Pin weight 1.0 without a 0.0 "
-		              "MaxDistance is a soft pin; the collar will still move."));
+		AddError(TEXT("no fully-pinned vertex is KINEMATIC (MaxDistance < 0.1). A pin weight "
+		              "of 1.0 over a dynamic vertex is a soft pin: the collar will still move, "
+		              "and the max-distance clamp that is supposed to stop the sheet stretching "
+		              "is not holding it either."));
 	}
 	if (WithTethers == 0)
 	{
-		AddError(TEXT("TetherReferenceLength is empty everywhere: the pin weights were never "
-		              "converted into tethers."));
+		AddError(TEXT("no vertex in the pin ramp carries a long-range attachment. The ramp is "
+		              "dynamic by design, so nothing but its edge springs holds it."));
 	}
 	return true;
 }
@@ -3500,6 +3523,265 @@ bool FGNClothRenderMaterialIsTheProjectsClothTest::RunTest(const FString& Parame
 			TEXT("project's cloth material (T_GNCloth_BaseColor_Dark + normal + ORM on ")
 			TEXT("MSM_CLOTH), so whatever the playtest saw on screen was not cloth."),
 			*Expected->GetPathName()));
+	}
+
+	return true;
+}
+
+// =====================================================================================
+// 10. THE SOLVER CONSTRAINTS ARE AUTHORED  -- the gate that would have caught the sails
+//
+// TARGET: two engine "the constraint does not exist" switches, both silent.
+//
+//   FPBDSphericalConstraint::IsEnabled is literally IsMaxDistanceEnabled(Properties)
+//   (PBDSphericalConstraint.h:56-59). With the MaxDistance PROPERTY absent,
+//   ChaosClothConstraints.cpp:989-1016 creates no max-distance constraint at all -- so the
+//   documented clamp on "the maximum distance a simulated particle can reach from its
+//   animated skinned cloth mesh position" (SimulationMaxDistanceConfigNode.h:20-25) does
+//   not exist, and a 144 cm sheet is free to stretch into 6 m sails.
+//
+//   FPBDLongRangeConstraints::IsEnabled is IsTetherStiffnessEnabled(Properties)
+//   (PBDLongRangeConstraints.h:24-27). With TetherStiffness absent, the long-range
+//   constraint is never constructed (ChaosClothConstraints.cpp:955-987) and every tether in
+//   the collection is INERT -- it is only ever read through that constraint.
+//
+// WHY NO EXISTING TEST SAW IT. Test 3 (PinMaskRoundTrips) read the MaxDistance WEIGHT MAP
+// and the tether ARRAYS. Both were present and both were plausible: 512 self-tethers on the
+// collar. The properties that decide whether either is ever consulted live in a different
+// group of the same collection and were never read by any test. The asset had a weight map
+// and no reader for it. That is the same shape as the settings page that shipped with one
+// row: every field assertion green, the screen broken.
+//
+// ? THIS IS ALSO WHY THE TEST IS WRITTEN AGAINST THE SHIPPED ASSET AND NOT AGAINST THE
+//   AUTHOR FUNCTION. A repair that only works in the author path would leave the on-disk
+//   asset exactly as broken as it was, and the on-disk asset is what ships.
+// =====================================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGNClothSimConstraintsAreAuthoredTest,
+	"GrandpaNight.Cloth.SimConstraintsAreAuthored",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGNClothSimConstraintsAreAuthoredTest::RunTest(const FString& Parameters)
+{
+	using namespace GNClothTestPrivate;
+
+	UChaosClothAsset* Asset = LoadChecked<UChaosClothAsset>(*this, TEXT("cloth asset"),
+	                                                       kClothAssetPath);
+	if (!Asset)
+	{
+		return false;
+	}
+	const TArray<TSharedRef<const FManagedArrayCollection>>& Colls = ConstColls(Asset);
+	if (Colls.IsEmpty())
+	{
+		AddError(TEXT("the asset holds no cloth collections"));
+		return false;
+	}
+
+	const FName KeyMaxDistance(TEXT("MaxDistance"));
+	const FName KeyTetherStiffness(TEXT("TetherStiffness"));
+	const FName KeyTetherScale(TEXT("TetherScale"));
+
+	// The authored values, from the dataflow nodes that write the same properties in the
+	// Cloth Asset editor (SimulationMaxDistanceConfigNode.h:25,
+	// SimulationLongRangeAttachmentConfigNode.h). They are NOT tuned here.
+	constexpr float kMaxDistanceLow = 0.0f;
+	constexpr float kMaxDistanceHigh = 100.0f;
+	constexpr float kHemCm = 60.0f;      // 100 * the weight map's 0.6 at the hem
+	constexpr float kTetherStiffness = 1.0f;
+	constexpr float kTetherScale = 1.0f;
+
+	int32 LodIndex = 0;
+	for (const TSharedRef<const FManagedArrayCollection>& C : Colls)
+	{
+		UE::Chaos::ClothAsset::FCollectionClothConstFacade F(C);
+		const ::Chaos::Softs::FCollectionPropertyConstFacade P(C);
+		const int32 NumVerts = F.GetNumSimVertices3D();
+
+		// ---- the three properties ------------------------------------------------------
+		const int32 MDKey = P.GetKeyNameIndex(KeyMaxDistance);
+		if (MDKey == INDEX_NONE)
+		{
+			AddError(FString::Printf(
+				TEXT("lod %d: the 'MaxDistance' solver PROPERTY is absent. The weight map of "
+				     "the same name is then read by nobody: "
+				     "FPBDSphericalConstraint::IsEnabled is IsMaxDistanceEnabled(Properties) "
+				     "(PBDSphericalConstraint.h:56-59) and CreateMaxDistanceConstraints "
+				     "returns early on it (ChaosClothConstraints.cpp:989-1016). The cloth has "
+				     "no bound on how far it may travel from its skinned position."),
+				LodIndex));
+		}
+		else
+		{
+			if (!P.IsEnabled(MDKey))
+			{
+				AddError(FString::Printf(
+					TEXT("lod %d: 'MaxDistance' exists but is DISABLED; IsMaxDistanceEnabled "
+					     "returns false and the constraint is still never created."), LodIndex));
+			}
+			const float Low = P.GetLowValue<float>(MDKey);
+			const float High = P.GetHighValue<float>(MDKey);
+			if (!FMath::IsNearlyEqual(Low, kMaxDistanceLow, 1.0e-3f) ||
+			    !FMath::IsNearlyEqual(High, kMaxDistanceHigh, 1.0e-3f))
+			{
+				AddError(FString::Printf(
+					TEXT("lod %d: 'MaxDistance' range is %.2f..%.2f, expected %.2f..%.2f "
+					     "(SimulationMaxDistanceConfigNode.h:25). The value at a vertex is "
+					     "Low + (High-Low)*weight, so a different range silently rescales the "
+					     "whole clamp."), LodIndex, Low, High, kMaxDistanceLow, kMaxDistanceHigh));
+			}
+			if (P.GetStringValue(MDKey) != KeyMaxDistance.ToString())
+			{
+				AddError(FString::Printf(
+					TEXT("lod %d: 'MaxDistance' names weight map '%s', expected '%s'. A "
+					     "property pointing at a map that does not exist resolves to no map, "
+					     "which reads as the Low value everywhere."),
+					LodIndex, *P.GetStringValue(MDKey), *KeyMaxDistance.ToString()));
+			}
+		}
+
+		auto CheckUnity = [&](const FName& Key)
+		{
+			const int32 Idx = P.GetKeyNameIndex(Key);
+			if (Idx == INDEX_NONE)
+			{
+				AddError(FString::Printf(
+					TEXT("lod %d: the '%s' solver PROPERTY is absent. "
+					     "FPBDLongRangeConstraints::IsEnabled is "
+					     "IsTetherStiffnessEnabled(Properties) (PBDLongRangeConstraints.h:24-27), "
+					     "so with it missing the long-range constraint is never constructed "
+					     "(ChaosClothConstraints.cpp:955-987) and every tether in this "
+					     "collection is inert."), LodIndex, *Key.ToString()));
+				return;
+			}
+			if (!P.IsEnabled(Idx))
+			{
+				AddError(FString::Printf(
+					TEXT("lod %d: '%s' exists but is DISABLED; the constraint is never "
+					     "created."), LodIndex, *Key.ToString()));
+			}
+			if (!FMath::IsNearlyEqual(P.GetLowValue<float>(Idx), 1.0f, 1.0e-3f) ||
+			    !FMath::IsNearlyEqual(P.GetHighValue<float>(Idx), 1.0f, 1.0e-3f))
+			{
+				AddError(FString::Printf(
+					TEXT("lod %d: '%s' is %.3f..%.3f, expected 1..1."),
+					LodIndex, *Key.ToString(),
+					P.GetLowValue<float>(Idx), P.GetHighValue<float>(Idx)));
+			}
+		};
+		CheckUnity(KeyTetherStiffness);
+		CheckUnity(KeyTetherScale);
+
+		// ---- the tethers those properties switch on ------------------------------------
+		if (NumVerts == 0)
+		{
+			AddError(FString::Printf(TEXT("lod %d reports 0 sim vertices; every coverage "
+			                              "check below would pass vacuously."), LodIndex));
+			++LodIndex;
+			continue;
+		}
+		const TConstArrayView<float> MaxD = F.GetWeightMap(KeyMaxDistance);
+		if (MaxD.Num() != NumVerts)
+		{
+			AddError(FString::Printf(TEXT("lod %d: MaxDistance map has %d entries, expected %d."),
+			                         LodIndex, MaxD.Num(), NumVerts));
+			++LodIndex;
+			continue;
+		}
+		const TConstArrayView<TArray<int32>> TetherIdx = F.GetTetherKinematicIndex();
+		const TConstArrayView<TArray<float>> TetherLen = F.GetTetherReferenceLength();
+		if (TetherIdx.Num() < NumVerts || TetherLen.Num() < NumVerts)
+		{
+			AddError(FString::Printf(
+				TEXT("lod %d: tether arrays are %d/%d, expected at least %d."),
+				LodIndex, TetherIdx.Num(), TetherLen.Num(), NumVerts));
+			++LodIndex;
+			continue;
+		}
+
+		int32 Kinematic = 0;
+		int32 Dynamic = 0;
+		int32 Tethers = 0;
+		int32 UntetheredDynamic = 0;
+		int32 BadAnchor = 0;
+		float MaxTetherCm = 0.0f;
+		float MaxDistanceAtHemCm = 0.0f;
+		for (int32 i = 0; i < NumVerts; ++i)
+		{
+			const bool bKinematic = MaxD[i] < FClothTetherData::KinematicDistanceThreshold;
+			if (bKinematic)
+			{
+				++Kinematic;
+			}
+			else
+			{
+				++Dynamic;
+				if (TetherIdx[i].Num() <= 0)
+				{
+					++UntetheredDynamic;
+				}
+			}
+			Tethers += TetherIdx[i].Num();
+			for (int32 k = 0; k < TetherIdx[i].Num() && k < TetherLen[i].Num(); ++k)
+			{
+				const int32 Anchor = TetherIdx[i][k];
+				if (!MaxD.IsValidIndex(Anchor) ||
+				    MaxD[Anchor] >= FClothTetherData::KinematicDistanceThreshold)
+				{
+					++BadAnchor;
+				}
+				MaxTetherCm = FMath::Max(MaxTetherCm, TetherLen[i][k]);
+			}
+			MaxDistanceAtHemCm = FMath::Max(MaxDistanceAtHemCm, MaxD[i] * kMaxDistanceHigh);
+		}
+
+		AddInfo(FString::Printf(
+			TEXT("lod %d: verts=%d kinematic=%d dynamic=%d tethers=%d untethered=%d "
+			     "bad_anchor=%d max_tether=%.1fcm hem_max_distance=%.1fcm"),
+			LodIndex, NumVerts, Kinematic, Dynamic, Tethers, UntetheredDynamic, BadAnchor,
+			MaxTetherCm, MaxDistanceAtHemCm));
+
+		if (Kinematic == 0)
+		{
+			AddError(FString::Printf(
+				TEXT("lod %d: ZERO kinematic vertices. The long-range attachment has nothing "
+				     "to anchor to, so every tether would point at a dynamic vertex."), LodIndex));
+		}
+		if (Tethers == 0)
+		{
+			AddError(FString::Printf(TEXT("lod %d: ZERO tethers for %d dynamic vertices."),
+			                         LodIndex, Dynamic));
+		}
+		if (UntetheredDynamic > 0)
+		{
+			AddError(FString::Printf(
+				TEXT("lod %d: %d of %d dynamic vertices carry NO tether. A dynamic vertex held "
+				     "only by its edge springs is exactly what stretched into a sail."),
+				LodIndex, UntetheredDynamic, Dynamic));
+		}
+		if (BadAnchor > 0)
+		{
+			AddError(FString::Printf(
+				TEXT("lod %d: %d tethers anchor on a DYNAMIC vertex (MaxDistance >= 0.1). The "
+				     "attachment then moves with the thing it is meant to hold, which is the "
+				     "self-tether shape that anchored nothing."), LodIndex, BadAnchor));
+		}
+		// A tether is a rest-pose distance. The sheet is ~144 cm tall, so anything approaching
+		// its height means the generator walked somewhere other than the surface.
+		if (MaxTetherCm > 300.0f)
+		{
+			AddError(FString::Printf(
+				TEXT("lod %d: longest tether is %.1f cm on a ~144 cm sheet. The geodesic walk "
+				     "did not follow the surface."), LodIndex, MaxTetherCm));
+		}
+		if (!FMath::IsNearlyEqual(MaxDistanceAtHemCm, kHemCm, 1.0f))
+		{
+			AddError(FString::Printf(
+				TEXT("lod %d: the MaxDistance weight map resolves to %.1f cm at its maximum, "
+				     "but the authored hem distance is %.1f cm. The property range and the map "
+				     "have drifted apart, so the clamp is not the size the author intended."),
+				LodIndex, MaxDistanceAtHemCm, kHemCm));
+		}
+		++LodIndex;
 	}
 
 	return true;
