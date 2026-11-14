@@ -354,6 +354,81 @@ public:
 		UPARAM(DisplayName = "Hem Max Distance Cm") float HemMaxDistanceCm = 60.0f);
 
 	/**
+	 * Write the SOLVER configuration (gravity, air damping, time step, sub-steps) into an
+	 * EXISTING cloth asset, verify it off the built asset, and save.
+	 *
+	 * WHY A SEPARATE ENTRY POINT AND NOT "just re-author". Re-authoring re-derives the whole bind
+	 * chain for four floats, which is the blast radius SetClothRenderMaterial() exists to avoid.
+	 * The solver group is a handful of attributes on a collection that is already complete, so the
+	 * repair is: write, Build from an OWNED copy of the collection array, read back off the asset.
+	 *
+	 * WHY IT VERIFIES BY READ-BACK. The four typed getters fall back to `FDefaultSolver` when the
+	 * collection has no Solvers element (CollectionClothFacade.cpp:221-240), and three of this
+	 * project's authored values ARE those defaults -- so "the asset says 0.033 / 1 sub-step" is
+	 * what a NEVER-WRITTEN asset looks like. A check that cannot tell a write from a silence is the
+	 * exact trap that let a cloak integrate at 33 ms with one sub-step through five receipts.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "GN|Cloth",
+		Meta = (DisplayName = "Configure Cloth Solver"))
+	static FGNClothAuthorResult ConfigureClothSolver(
+		UPARAM(DisplayName = "Asset") const FString& AssetPath);
+
+	/**
+	 * Retune the MaxDistance budget on an existing cloth asset, rebuild its simulation model and
+	 * save it -- no re-author, no re-bind.
+	 *
+	 * WHAT THE BUDGET IS, measured on this build: `ClothEngineTools.cpp:198-211` resolves the
+	 * property into `Low + weight * (High - Low)` centimetres per vertex, and
+	 * `ClothGeometryTools.cpp:1820-1829` pins every vertex under `KinematicDistanceThreshold`
+	 * (0.1 cm, `ClothTetherData.h:32`) as kinematic. Tether lengths are geodesic and their mask is
+	 * the WEIGHT MAP, not this range (`ClothTetherData.cpp:72-84`), so retuning does not disturb
+	 * the authored tethers.
+	 *
+	 * WHY IT EXISTS. The authored range was 0..100 cm, i.e. a hem vertex could sit a metre from
+	 * its animated position; measured, the simulated sheet hung 45 cm below the character's feet
+	 * and spanned 144 cm in Y against a 47 cm rest box. Section 2 of the skeletal mesh is bound to
+	 * that sheet with 55.7 % of its vertices skinned (`0xffff`) and 44.3 % following the sheet, so
+	 * the seam between them is what renders as metre-scale plates. A budget small enough to hold
+	 * the sheet on the body closes the seam while keeping the simulation live -- which is the
+	 * requirement: the sim must drive the real cape, not a proxy and not nothing.
+	 *
+	 * FAILS LOUDLY when the collection has no `MaxDistance` key (adding one would leave a second
+	 * entry bound by name) and when the read-back off the ASSET does not match the request.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "GN|Cloth",
+		Meta = (DisplayName = "Apply Cloth MaxDistance"))
+	static FGNClothAuthorResult ApplyClothMaxDistance(
+		UPARAM(DisplayName = "Asset") const FString& AssetPath,
+		UPARAM(DisplayName = "LowCm") float LowCm,
+		UPARAM(DisplayName = "HighCm") float HighCm,
+		FString& Failures);
+
+	/**
+	 * Re-run the cloak's skin-weight transfer against the GARMENT's own surface, on the asset
+	 * already on disk, and refuse to save unless the hem stops riding the legs.
+	 *
+	 * ? WHY THIS EXISTS (2026-11-14, w226). The transfer sampled the WHOLE body, so the nearest
+	 * body triangle to a floor-length hem vertex is an ANKLE. Measured on the shipped asset:
+	 * `foot_L:130@1.00 foot_R:125@1.00 shin_R:101 shin_L:86` plus 117 arm vertices, out of 5 153
+	 * sim vertices -- 442 hem vertices rigidly bound to the legs. The cloth A/B proves the
+	 * consequence without any solver in the loop: skinned is clean, and with the solver fully
+	 * kinematic the same sheet renders metre-scale chrome blades, so the blades are the WEIGHTS,
+	 * not simulation drift. The garment's own weights were measured clean in the authored FBX
+	 * (`_staging/w226_cape_weights.json`: pelvis / head / clavicle.L,R / spine_01..03 / neck,
+	 * zero below the hips), so the correct weights already existed next to the wrong ones.
+	 *
+	 * Touches only SimBoneIndices/SimBoneWeights (and the render pair), then `Build(nullptr)`, so
+	 * the solver configuration and the MaxDistance budget survive. Refuses to save on: a failed
+	 * transfer on any LOD, any surviving limb-bound sim vertex, a failed skin-weight audit, zero
+	 * simulation models after the rebuild, or a failed SavePackage.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "GN|Cloth",
+		Meta = (DisplayName = "Reskin Cloth Asset To Garment"))
+	static FGNClothAuthorResult ReskinClothAssetToGarment(
+		UPARAM(DisplayName = "Asset") const FString& AssetPath,
+		UPARAM(DisplayName = "Skeletal Mesh") const FString& SkeletalMeshPath);
+
+	/**
 	 * Bind a cloth asset to ONE SECTION of a skeletal mesh's LOD 0 -- the operation Epic's own
 	 * Cloth panel performs, and the thing a cloth asset on disk is NOT until it happens.
 	 *
@@ -411,6 +486,39 @@ public:
 		UPARAM(DisplayName = "Skeletal Mesh") const FString& SkeletalMeshPath,
 		UPARAM(DisplayName = "Mesh LOD Index") int32 MeshLodIndex,
 		UPARAM(DisplayName = "Section Index") int32 SectionIndex);
+
+	/**
+	 * Rebind the section's EXISTING cloth wrapper, which is what regenerates the sim->render
+	 * mapping (`FSkelMeshSection::ClothMappingDataLODs`) that the renderer actually walks.
+	 *
+	 * ⛔ WHY THIS EXISTS, MEASURED. `USkeletalMesh::Build()` does NOT rebind anything: every
+	 * `BindToSkeletalMesh` call site in the engine is editor tooling
+	 * (`SkeletalMeshClothingSystemUtilities.cpp:66`, `PersonaMeshDetails.cpp:6937`,
+	 * `LODUtilities.cpp:3562`). So the mapping -- one `FMeshToMeshVertData` per RENDER vertex,
+	 * carrying the three sim-vertex indices plus the static/cloth blend that
+	 * `ComputeVertexContributions` (`ClothingMeshUtils.cpp:1150-1180`) baked from the
+	 * `MaxDistance` map -- is frozen at whatever the geometry and the budget were when the
+	 * section was last bound. Changing the budget afterwards cannot reach the renderer.
+	 *
+	 * The measurement that proved it mattered: with the simulation pinned fully kinematic
+	 * (`MaxDistance` 0..0, so every cloth vertex follows the animation exactly) and
+	 * `cloth_blend_weight = 1`, the garment STILL renders as metre-scale blades. Physics that
+	 * cannot move cannot tear anything, so the tear is in the mapping, not in the solver.
+	 *
+	 * This is a DATA repair on the skeletal mesh: no wrapper is created (that is what
+	 * BindClothAssetToSection does, and it grows the array on every call), no reimport, no new
+	 * geometry. It reports the mapping's own statistics before and after -- entry count against
+	 * the section's vertex count, the static/cloth/blend split, and whether any sim index the
+	 * mapping names is outside the sim model -- and refuses to save unless every one of those is
+	 * clean afterwards.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "GN|Cloth",
+		meta = (DisplayName = "Rebind GN Cloth Section Mapping"))
+	static FGNClothAuthorResult RebindClothSectionMapping(
+		UPARAM(DisplayName = "Skeletal Mesh") const FString& SkeletalMeshPath,
+		UPARAM(DisplayName = "Mesh LOD Index") int32 MeshLodIndex,
+		UPARAM(DisplayName = "Section Index") int32 SectionIndex,
+		UPARAM(DisplayName = "Save") bool bSave);
 
 	/**
 	 * Decode GN_CloakCloth_sim.fbx + GN_CloakCloth_sim.pin.json into GClothSimSheetCache.
@@ -525,4 +633,44 @@ public:
 		// parameter has a default every later one must too, so the out-param moves up.
 		UPARAM(DisplayName = "Failures") FString& Failures,
 		UPARAM(DisplayName = "Skeleton") FString SkeletonPath = TEXT("/Game/GN_Character/GN_Grandpa_Skeleton"));
+
+	/**
+	 * READ THE SIMULATED PARTICLE POSITIONS off a live component and report their span.
+	 *
+	 * ⛔ WHY THIS EXISTS, AND WHY NOTHING ELSE COULD ANSWER IT. Every instrument used on this
+	 * cloak until 2026-11-14 measures the ASSET -- the collection's `SimPosition3D`, the tethers,
+	 * the skin weights, the solver group -- and all of those are measured clean (w212). Meanwhile
+	 * the rendered cloak tears into metre-scale blades (w213), and the levers around it are all
+	 * measurably INERT: `ClothMaxDistanceScale` (w203), `ClothGeometryScale` (w205), the physics
+	 * asset (w211), and now the solver itself, whose configuration is proven written, saved and
+	 * re-read as `dt=0.01667 substeps=4` (w214) while the blades are unchanged.
+	 *
+	 * "The asset is right and the picture is wrong" leaves exactly two mechanisms, and they are
+	 * distinguished by ONE number that nothing in this project has read yet:
+	 *
+	 *   SIM EXPLODES      the reference frame holds ~131 cm (`w212`: 71.25 x 47.23 x 131.29) and
+	 *                     the simulated particles are metres apart -> the integrator, the
+	 *                     kinematic set, or the space the sheet is solved in.
+	 *   MAPPING IS WRONG  the particles stay ~131 cm and the SKM section still tears -> the defect
+	 *                     is `GenerateMeshToMeshVertData` (ClothAssetSKMClothingAsset.cpp:427-476),
+	 *                     which is the path taken whenever the section's vertex count differs from
+	 *                     the cloth asset's render pattern -- 32 590 tris of section 2 against
+	 *                     5 153 render-pattern vertices, so that is OUR path.
+	 *
+	 * The read is `USkeletalMeshComponent::GetClothSimulatedPosition_GameThread`
+	 * (SkeletalMeshComponent.h:2587, implementation SkeletalMeshComponentPhysics.cpp:3794-3818):
+	 * it walks `GetCurrentClothingData_GameThread()` by CLOTHING ASSET INDEX and returns the
+	 * positions the render deformer is about to consume, in WORLD space. Sampling index 0..N-1
+	 * through it needs no proxy, no module link and no engine change.
+	 *
+	 * THE ANSWER IS A SPAN, NOT A COUNT. A count proves the buffer exists; only the extent says
+	 * whether the sheet left the body. `local_span` is the same box in COMPONENT space, which is
+	 * the only space in which the 131.29 cm rest span is a meaningful comparison -- world space
+	 * inflates under the actor's rotation.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "GN|Cloth",
+		meta = (DisplayName = "Measure Cloth Simulation"))
+	static FString MeasureClothSimulation(
+		UPARAM(DisplayName = "Mesh Component") USkeletalMeshComponent* MeshComponent,
+		UPARAM(DisplayName = "Sample Cap") int32 SampleCap = 40000);
 };

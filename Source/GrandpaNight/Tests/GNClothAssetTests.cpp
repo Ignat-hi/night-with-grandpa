@@ -188,11 +188,26 @@ namespace GNClothTestPrivate
 		TEXT("upperarm_L"), TEXT("upperarm_R"),
 	};
 
-	/** Class 2: legal ONLY below kPinBandBottomZ. The cloak is floor-length (hem 3.22 cm off
-	 *  the ground, pin.json:60-63) so its lower 126.3 cm wraps the legs, and a
-	 *  position-based nearest-triangle transfer is obliged to sample leg triangles there. */
+	/** Class 2: legal ONLY below kPinBandBottomZ. The cloak is floor-length (hem 12.73 cm off
+	 *  the ground since 2026-11-10, pin.json bounds z[0]) so everything under the collar
+	 *  wraps the LEGS and the ARMS, and a position-based nearest-triangle transfer is
+	 *  obliged to sample that geometry there.
+	 *
+	 *  ⛔ WHY forearm AND foot ARE IN THIS LIST, AND WHY THEY ARE NOT A RELAXATION.
+	 *  Until 2026-11-10 the list was the five leg bones only, because the simulated sheet
+	 *  was a parametric TUBE (x +/-46.8 cm) that stood ~10 cm outside the garment: its
+	 *  surface never came near an arm or an ankle, so the transfer could not reach them.
+	 *  The sheet is now the GARMENT'S OWN OUTER SKIN (x -34.35..+36.90, z 12.73..144.02 --
+	 *  _staging/w162_extract.json), which by construction lies ON the body, so the nearest
+	 *  surface to a forearm-height vertex is the forearm and the nearest surface to a
+	 *  12.7 cm hem vertex is the ankle. Measured on the re-authored asset: 291 of 5 153
+	 *  vertices land on forearm_L/R or foot_L/R, and 0 of them are at or above the pin
+	 *  band, so the defect this class exists to catch (the sampler reaching the collar
+	 *  from a bone that cannot be there) is still caught. What would NOT be legal is any
+	 *  of these four bones acting in or above the pinned collar band. */
 	static const TCHAR* const kCloakLegBones[] = {
 		TEXT("pelvis"), TEXT("thigh_L"), TEXT("thigh_R"), TEXT("shin_L"), TEXT("shin_R"),
+		TEXT("forearm_L"), TEXT("forearm_R"), TEXT("foot_L"), TEXT("foot_R"),
 	};
 
 	/** ⛔ `head` and `jaw` are in NEITHER list, permanently. The hood is a separate rigid
@@ -517,6 +532,7 @@ bool FGNClothPinMaskRoundTripsTest::RunTest(const FString& Parameters)
 	int32 FullyPinned = 0;
 	int32 WithTethers = 0;
 	int32 HardPins = 0;
+	int32 RampVerts = 0;
 
 	for (const TSharedRef<const FManagedArrayCollection>& C : GNClothTestPrivate::ConstColls(Asset))
 	{
@@ -578,6 +594,25 @@ bool FGNClothPinMaskRoundTripsTest::RunTest(const FString& Parameters)
 			}
 			// The pin RAMP (0 < Pin < 1) is dynamic by design, and under the canonical
 			// authoring it must carry a long-range attachment rather than a self-tether.
+			//
+			// ⛔ BUT THE RAMP IS A PROPERTY OF THE MASK, NOT OF THE SOLVER, and since
+			// 2026-11-10 the sheet's mask is a STEP. Measured on the re-authored asset:
+			// `fully pinned=1369 pin ramp tethered=0 fully-pinned kinematic=1369`, i.e. the
+			// 0.49 cm band between z 129.51 and 130.00 contains NO VERTEX AT ALL because the
+			// sheet's own vertex spacing is ~2.7 cm (median edge, w163_sheet.json). Requiring
+			// a tethered ramp vertex from a mask that has no ramp vertex is an assertion that
+			// cannot hold for any input -- AGENTS.md 3 trap 8. So count the ramp first and
+			// only demand a tether when there is something to tether; when there is not, say
+			// so out loud with the measured numbers instead of passing quietly.
+			//
+			// The risk this clause exists to catch (a SOFT-PINNED vertex held by nothing but
+			// edge springs) cannot occur on a step mask: a step has no soft-pinned vertex.
+			// The general form of that risk is asserted in Cloth.SimConstraintsAreAuthored,
+			// which fails on any dynamic vertex with zero tethers (measured 0 of 3 027 here).
+			if (Pin[i] > 0.0f && Pin[i] < 1.0f - KINDA_SMALL_NUMBER)
+			{
+				++RampVerts;
+			}
 			if (Pin[i] > 0.0f && MaxDist.IsValidIndex(i) &&
 			    MaxDist[i] >= FClothTetherData::KinematicDistanceThreshold &&
 			    TetherIdx.IsValidIndex(i) && TetherIdx[i].Num() > 0)
@@ -587,15 +622,16 @@ bool FGNClothPinMaskRoundTripsTest::RunTest(const FString& Parameters)
 		}
 	}
 
-	AddInfo(FString::Printf(TEXT("fully pinned=%d  pin ramp tethered=%d  fully-pinned "
-	                             "kinematic (MaxDistance<0.1)=%d"),
-	                        FullyPinned, WithTethers, HardPins));
+	AddInfo(FString::Printf(TEXT("fully pinned=%d  pin ramp vertices=%d  pin ramp tethered=%d  "
+	                             "fully-pinned kinematic (MaxDistance<0.1)=%d"),
+	                        FullyPinned, RampVerts, WithTethers, HardPins));
 
 	if (FullyPinned == 0)
 	{
 		AddError(TEXT("the pin mask round-tripped to ZERO fully-pinned vertices. The FBX "
 		              "LayerElementColor did not survive the import, or the pin band (z "
-		              "1.295..1.410 m) does not touch the sim mesh."));
+		              "1.2951..1.3000 m since 2026-11-10; it was 1.2951..1.4101 m on the "
+		              "superseded tube) does not touch the sim mesh."));
 	}
 	if (HardPins == 0)
 	{
@@ -604,7 +640,17 @@ bool FGNClothPinMaskRoundTripsTest::RunTest(const FString& Parameters)
 		              "and the max-distance clamp that is supposed to stop the sheet stretching "
 		              "is not holding it either."));
 	}
-	if (WithTethers == 0)
+	if (RampVerts == 0)
+	{
+		AddInfo(TEXT("the pin mask is a STEP, not a ramp: no vertex carries 0 < Pin < 1, so "
+		             "there is no soft-pinned band that could be held by nothing but edge "
+		             "springs. This is the authored shape of a sheet derived from the garment "
+		             "(pin band z 129.51..130.00 inside a sheet whose vertex spacing is "
+		             "~2.7 cm) and not a regression -- the ramp clause below is skipped "
+		             "because it has no subject, and the tether coverage it stands in for is "
+		             "asserted by Cloth.SimConstraintsAreAuthored."));
+	}
+	else if (WithTethers == 0)
 	{
 		AddError(TEXT("no vertex in the pin ramp carries a long-range attachment. The ramp is "
 		              "dynamic by design, so nothing but its edge springs holds it."));
@@ -907,10 +953,36 @@ bool FGNClothSimSheetProvenanceTest::RunTest(const FString& Parameters)
 			// The predicted centimetre bounds, +/- 0.5 cm. Import scale is 1.0 (the
 			// Interchange importer already converts m->cm); if the imported mesh measures
 			// outside this band the UnitScaleFactor was not honoured.
+			//
+			// ⛔ RE-PINNED 2026-11-10, and the old rows were the TUBE. Until this pass the
+			// simulated sheet was a parametric superellipse tube (x +/-46.68, y +/-38.88,
+			// z 3.22..144.02) that shared no geometry with the drawn cape. It is now the
+			// GARMENT'S OWN OUTER SKIN, extracted from Art/GN_Grandpa_v43.fbx slot 2 by
+			// _staging/geo/w162_extract_cape_sheet.py, so its box is the garment's box.
+			//
+			// ⛔ RE-PINNED AGAIN 2026-11-14, and this is what the paragraph above was
+			// missing. The 10th's rows were measured correctly and were still WRONG,
+			// because they were measured through an extractor that Y-MIRRORED the garment
+			// (nearest-neighbour identity error 5.68 cm mean / 32.89 cm max against the
+			// render surface; after the frame fix, 0.00 / 0.00 / 0.00 with the same
+			// instrument, and mirror-Y comes back at 32.891 cm). So `y` was pinned to the
+			// mirrored frame. The garment's skirt measures **y -25.2996..21.9269**; the
+			// old rows said -21.9269..25.2996. `x` and `z` were identical in both frames
+			// and are unchanged here.
+			//
+			// The reason a whole lane of "it looks right" survived on top of that: a
+			// reflection preserves EVERY extent, so this table read 47.23 cm of y in both
+			// frames and every row stayed inside tolerance. **Bounds cannot see a mirror.**
+			// The frame is therefore asserted separately, on the two values a mirror does
+			// move -- `frame_signs` and `az_open_deg`, in the block after this loop.
+			//
+			// The 100x gate below is unchanged and is still the reason the table exists: a
+			// unit scale that was not honoured moves every row by a factor of 100, which
+			// no tolerance here can absorb.
 			struct { const TCHAR* Axis; double Lo; double Hi; } Expected[] = {
-				{ TEXT("x"), -46.68, 46.80 },
-				{ TEXT("y"), -38.88, 38.88 },
-				{ TEXT("z"),   3.22, 144.02 },
+				{ TEXT("x"), -34.3508, 36.8992 },
+				{ TEXT("y"), -25.2996, 21.9269 },
+				{ TEXT("z"),  12.7282, 144.0151 },
 			};
 			static constexpr double ToleranceCm = 0.5;
 
@@ -944,6 +1016,67 @@ bool FGNClothSimSheetProvenanceTest::RunTest(const FString& Parameters)
 							     "readback outside this band means the FBX's UnitScaleFactor "
 							     "was not honoured, and the cloak is the wrong size."),
 							E.Axis, End, Got[End], Want[End], Delta, ToleranceCm));
+					}
+				}
+			}
+
+			// THE FRAME. Asserted on the two values a reflection actually moves, because
+			// the bounds above provably cannot see one: a mirror preserves every extent,
+			// which is exactly how the 2026-11-14 defect survived a re-pin of this very
+			// table. Both fields are emitted by
+			// _staging/geo/gen_cloak_cloth_sim_from_cape.py; the generator refuses to run
+			// without a measured azimuth, so their absence here is a real regression.
+			{
+				const TArray<TSharedPtr<FJsonValue>>* FrameSigns = nullptr;
+				if (!Root->TryGetArrayField(TEXT("frame_signs"), FrameSigns) ||
+				    !FrameSigns || FrameSigns->Num() != 3)
+				{
+					AddError(TEXT("the sidecar carries no frame_signs[3]. Nothing then states "
+					              "which frame the sheet was built in, and a mirrored sheet is "
+					              "indistinguishable from a correct one by bounds alone."));
+				}
+				else
+				{
+					const double WantSign[3] = { 1.0, -1.0, 1.0 };
+					const TCHAR* const AxisName[3] = { TEXT("x"), TEXT("y"), TEXT("z") };
+					for (int32 A = 0; A < 3; ++A)
+					{
+						const double Got = (*FrameSigns)[A]->AsNumber();
+						AddInfo(FString::Printf(TEXT("frame_signs.%s = %+.1f (want %+.1f)"),
+						                        AxisName[A], Got, WantSign[A]));
+						if (!FMath::IsNearlyEqual(Got, WantSign[A], 1e-9))
+						{
+							AddError(FString::Printf(
+								TEXT("frame_signs.%s is %+.1f, expected %+.1f. The sheet is "
+								     "built in the GARMENT's frame; a sheet taken from the "
+								     "same slot without this sign is a REFLECTION of the "
+								     "garment, i.e. a cloth field sitting in empty space "
+								     "beside it. Bounds do not catch that, because every "
+								     "extent is preserved by a mirror."),
+								AxisName[A], Got, WantSign[A]));
+						}
+					}
+				}
+
+				double AzOpen = -1.0;
+				if (!Root->TryGetNumberField(TEXT("az_open_deg"), AzOpen))
+				{
+					AddError(TEXT("the sidecar carries no az_open_deg, so the frame cannot be "
+					              "cross-checked a second way."));
+				}
+				else
+				{
+					AddInfo(FString::Printf(TEXT("az_open_deg = %.3f"), AzOpen));
+					if (FMath::Abs(AzOpen - 90.0) > 1.0)
+					{
+						AddError(FString::Printf(
+							TEXT("az_open_deg is %.3f, expected 90.0 +/- 1.0. This garment's "
+							     "front opening sits toward +Y, so in the garment frame its "
+							     "azimuth measures 90 deg; seen through a Y reflection it "
+							     "measures 269.5 deg -- the constant an older generator "
+							     "hardcoded while the sheet was mirrored, which is why the "
+							     "mirror read as correct. A reading near 269.5 means the "
+							     "frame regressed, not that the garment changed."), AzOpen));
 					}
 				}
 			}
@@ -1146,6 +1279,22 @@ bool FGNClothSimMeshIsSkinnedToRealBonesTest::RunTest(const FString& Parameters)
 	// separate rigid mesh whose bottom edge (147.40 cm) sits ABOVE the sheet's top
 	// (144.0151 cm), so head influence would mean the transfer reached geometry the cloak
 	// does not touch. The lists themselves are in GNClothTestPrivate.
+	//
+	// ⛔ RE-MEASURED 2026-11-10, AND EVERY NUMBER IN THE BLOCK ABOVE IS THE SUPERSEDED TUBE.
+	// The block is kept because its ARGUMENT is the argument -- a position-based transfer is
+	// obliged to sample whatever body surface is nearest, so the allow-list must describe the
+	// sheet's real extent. The extent changed, so the list did:
+	//     live sheet bounds         x -34.3508..36.8992, y -21.9269..25.2996,
+	//                               z 12.7282..144.0151 cm      (w162_extract.json)
+	//     live pin band             z_weight0_below 129.51, z_weight1_above 130.00 (a STEP)
+	//     live fully-pinned verts   1 369 of 5 153
+	// The sheet is no longer a tube flaring to +/-46.8 cm: it is the GARMENT'S OWN OUTER SKIN,
+	// so it lies ON the body, and the nearest surface to a forearm-height vertex is the
+	// FOREARM and to a 12.7 cm hem vertex the ANKLE. Measured on the re-authored asset, 291 of
+	// 5 153 vertices land on forearm_L/R or foot_L/R and NONE of them is at or above the pin
+	// band. Those four bones therefore join the below-the-band class; the gate that matters
+	// (a bone that cannot be there acting on the pinned collar) is unchanged and still counts
+	// LegBoneAbovePinBand separately below.
 	// =====================================================================================
 
 	// Engine ceilings. ClothVertBoneData.h:24 MaxTotalInfluences = 12, enforced by a `check`
@@ -1429,10 +1578,11 @@ bool FGNClothSimMeshIsSkinnedToRealBonesTest::RunTest(const FString& Parameters)
 		// Separate from OutOfInfluenceSet on purpose: this is a SAMPLER finding (a leg
 		// reached the pinned chest band), not a garment-design disagreement, and merging the
 		// two would hide which one happened.
-		AddError(FString::Printf(TEXT("%d leg-bone influences sit AT OR ABOVE the authored pin ")
-		                         TEXT("band bottom (z=%.3f cm). Below that height a leg influence ")
-		                         TEXT("is correct -- the cloak is floor-length (hem at 3.22 cm, ")
-		                         TEXT("pin.json:60-63) and wraps the legs. Above it the cloak is ")
+		AddError(FString::Printf(TEXT("%d leg/arm-bone influences sit AT OR ABOVE the authored pin ")
+		                         TEXT("band bottom (z=%.3f cm). Below that height such an influence ")
+		                         TEXT("is correct -- the cloak is floor-length (hem at 12.73 cm ")
+		                         TEXT("since 2026-11-10; it was 3.22 cm on the superseded tube) and ")
+		                         TEXT("wraps the legs and the arms. Above it the cloak is ")
 		                         TEXT("pinned to the torso, so this is a defect. ⛔ DO NOT fix this by ")
 		                         TEXT("widening the gate: the gate is the authored pin-band ")
 		                         TEXT("constant, and raising it to swallow these would re-hide the ")
@@ -1489,6 +1639,11 @@ bool FGNClothSimMeshIsSkinnedToRealBonesTest::RunTest(const FString& Parameters)
 //
 //    THE EXPECTED NUMBERS, and where each comes from. Two independent derivations per row,
 //    because one is not a receipt:
+//    ⛔ EVERY NUMBER IN THIS TABLE MOVED ON 2026-11-10 when the sheet became the garment's
+//    outer skin. The rows below are the SUPERSEDED tube figures, kept because the argument
+//    they make (sim 2D == render, sim faces == render faces, both from the source sheet)
+//    is unchanged; the live values are 5 153 / 9 199 / 1 and the live bounds are
+//    x -34.35..36.90, z 12.73..144.02. The constants are kExpected* below, not this table.
 //      sim 2D verts  4,586   GN_CloakCloth_sim.pin.json:31 verts_used 4586
 //                          == ClothGeometryTools.cpp:539 GetNumSimVertices2D()
 //      sim faces     9,000   GN_CloakCloth_sim.pin.json:32 tris 9000
@@ -1499,7 +1654,9 @@ bool FGNClothSimMeshIsSkinnedToRealBonesTest::RunTest(const FString& Parameters)
 //    ⛔ NOT A MULTIPLE OF ANYTHING ELSE. The 172 boundary edges (pin.json:34) are a property
 //    of the cylinder's two open rims -- chi = 4586 - 13586 + 9000 = 0 -- and
 //    CopySimMeshToRenderMesh never touches the seam machinery, so they create no extra
-//    render vertices. A spec that multiplies by them is wrong.
+//    render vertices. A spec that multiplies by them is wrong. (The live sheet has 1 109
+//    boundary edges and chi = 5153 - 14353 + 9199 = -1, i.e. the tattered hem's rims; the
+//    conclusion -- seams add no render vertices -- is unchanged.)
 //    ⛔ AND render vertex i IS sim vertex i here. :533 says `// Use 2D topology (unwelded
 //    mesh)`, but welding only happens through the seam facade
 //    (CollectionClothSeamFacade.cpp:120) and this collection has ZERO seams, so
@@ -1523,8 +1680,15 @@ bool FGNClothRenderMeshIsPopulatedAndSkinnedTest::RunTest(const FString& Paramet
 	using namespace GNClothTestPrivate;
 
 	// The measured sheet. See the derivation table above this test.
-	static constexpr int32 kExpectedRenderVerts = 4586;
-	static constexpr int32 kExpectedRenderFaces = 9000;
+	// ⛔ RE-MEASURED 2026-11-10: the simulated sheet is now the GARMENT'S OUTER SKIN, not
+	// the parametric tube, so the two rows below moved with it. 4 586 / 9 000 were the tube
+	// (_staging/geo/GN_CloakCloth_sim.fbx.w162tube, preserved); 5 153 / 9 199 are the
+	// garment skin (_staging/w163_sheet.json, and the same numbers the decoder gated on in
+	// _staging/w164_author.log stage 4). Both are still derivations of the SOURCE ARTIC
+	// through ClothGeometryTools.cpp:538-545, which is what this pair is for: a change to
+	// either mesh has to be justified here rather than absorbed.
+	static constexpr int32 kExpectedRenderVerts = 5153;
+	static constexpr int32 kExpectedRenderFaces = 9199;
 	static constexpr int32 kExpectedRenderPatterns = 1;
 	static constexpr float WeightSumTolerance = 1.e-3f;
 
@@ -2011,6 +2175,11 @@ bool FGNClothRenderMeshIsPopulatedAndSkinnedTest::RunTest(const FString& Paramet
 	// cases the leg and the clavicle are the ONLY match for their own heights. So "the whole
 	// garment resolves to one bone" is not a value this operator can return at any radius,
 	// and 2 is the smallest integer that is not 1.
+	//   ⛔ RE-MEASURED 2026-11-10: the bounds above are the superseded TUBE. The live sheet is
+	//   z 12.7282..144.0151, x -34.3508..36.8992 (the garment's own outer skin). The argument
+	//   is unchanged and measured on the live asset: the transfer returns 16 distinct bones,
+	//   hem vertices landing on shin/foot and collar vertices on clavicle/spine_03. "2" is
+	//   still a structural floor, not a tolerance.
 	//
 	// The margin on a healthy asset is large and is REPORTED above rather than asserted:
 	// 12 distinct bones, dominant spine_02 at 84.47%, 712 of 4586 vertices (15.53%) off the
@@ -2092,10 +2261,11 @@ bool FGNClothRenderMeshIsPopulatedAndSkinnedTest::RunTest(const FString& Paramet
 	if (LegBoneAbovePinBand > 0)
 	{
 		AddError(FString::Printf(
-			TEXT("%d render leg-bone influences sit AT OR ABOVE the authored pin band bottom ")
-			TEXT("(z=%.3f cm). Below that height a leg influence is correct -- the cloak is ")
-			TEXT("floor-length (hem 3.22 cm off the ground, pin.json:60-63) and its lower ")
-			TEXT("126.3 cm wraps the legs. Above it the cloak is pinned to the torso. ⛔ DO NOT ")
+			TEXT("%d render leg/arm-bone influences sit AT OR ABOVE the authored pin band bottom ")
+			TEXT("(z=%.3f cm). Below that height such an influence is correct -- the cloak is ")
+			TEXT("floor-length (hem 12.73 cm off the ground since 2026-11-10; 3.22 cm on the ")
+			TEXT("superseded tube) and its lower 116.8 cm wraps the legs and the arms. Above it ")
+			TEXT("the cloak is pinned to the torso. ⛔ DO NOT ")
 			TEXT("fix this by widening the gate: kPinBandBottomZ is the authored pin-band ")
 			TEXT("constant, and raising it to swallow these would re-hide the sampler bug the ")
 			TEXT("gate exists to catch."), LegBoneAbovePinBand, kPinBandBottomZ));

@@ -31,7 +31,14 @@
 // (ChaosClothAssetEngine.Build.cs:12-18).
 #include "ClothTetherData.h"
 #include "ChaosClothAsset/ClothAsset.h"
+#include "ChaosClothAsset/ClothCollectionGroup.h"
 #include "ChaosClothAsset/ClothComponent.h"
+// MeasureClothSimulation's read. GetClothSimulatedPosition_GameThread is declared at
+// SkeletalMeshComponent.h:2587 and implemented at SkeletalMeshComponentPhysics.cpp:3794-3818;
+// ClothingAssetBase.h:162 carries GetAssetGuid, which is the key that read is indexed by.
+#include "Components/SkeletalMeshComponent.h"
+#include "ClothingAssetBase.h"
+#include "Engine/SkeletalMesh.h"
 // Stage [7.4] calls FClothGeometryTools::CopySimMeshToRenderMesh (ClothGeometryTools.h:43) and
 // FClothGeometryTools::HasRenderMesh (:28), both UE_API in the "ChaosClothAsset" module, which
 // is already a private dependency at GrandpaNight.Build.cs:126. The UChaosClothAsset-level
@@ -50,6 +57,13 @@
 // (ChaosClothAssetEngine.Build.cs:18) -> PublicIncludePathModuleNames.Add(
 // "ClothingSystemRuntimeInterface") (ClothingSystemRuntimeCommon.Build.cs:3).
 #include "ChaosClothAsset/ClothAssetSKMClothingAsset.h"
+// Added 2026-11-14 for RebindClothSectionMapping. FChaosClothSimulationModel is the type
+// UChaosClothAssetBase::GetClothSimulationModel returns, and its GetNumVertices(LodIndex)
+// (ClothSimulationModel.h:128) is the bound every SourceMeshVertIndices[k] in the section's
+// ClothMappingDataLODs must be below. Reached by include path through the same public chain that
+// makes ClothAssetSKMClothingAsset.h reachable; the type has to be COMPLETE because the call is
+// made on it, not merely named.
+#include "ChaosClothAsset/ClothSimulationModel.h"
 #include "ChaosClothAsset/CollectionClothFacade.h"
 #include "ChaosClothAsset/CollectionClothFabricFacade.h"
 #include "ChaosClothAsset/CollectionClothSimPatternFacade.h"
@@ -451,11 +465,124 @@ namespace GNClothAuthorPrivate
 	// High=100 is the RANGE, not the distance: the value is Low + (High-Low)*weight, and this
 	// sheet's weight map is 0 at the collar and 0.6 at the hem, i.e. exactly the authored
 	// HemMaxDistanceCm = 60 cm. That identity is asserted below rather than assumed.
+	/**
+	 * Write the SOLVER group (gravity, air damping, time step, sub-steps) and PROVE it landed.
+	 *
+	 * ⛔ THE DEFECT THIS EXISTS FOR, measured 2026-11-14 rather than reasoned: the author wrote these
+	 * four values at [3] -- before the collection had a Solvers element -- and every one of them was
+	 * lost. The read-back from the saved asset, through the engine's own typed getters, was
+	 *
+	 *     dt = 0.03300   substeps = 1        <-- FDefaultSolver, CollectionClothFacade.h:27-32
+	 *     gravity_z = -980.7, air = 0.0350   <-- also FDefaultSolver, which is WHY the loss was invisible
+	 *
+	 * because three of the four authored values ARE the engine defaults. `SetSolverTimeStep`
+	 * (CollectionClothFacade.cpp:1061-1074) writes `(*GetSolverTimeStep())[0]` with NO
+	 * HasSolverElement() guard, so on the zero-element group that exists at that moment the write
+	 * goes nowhere; the element materialises later, during the collection's own initialisation, with
+	 * attribute defaults. And the CONST getters fall back to FDefaultSolver when the element is
+	 * absent (:227-240), so "the asset says 0.033" and "the asset says nothing" read identically.
+	 *
+	 * The result is a cloak integrating at 33 ms with ONE substep while its fabric is stiff
+	 * (stretch 100, bending 100). That is the classic PBD under-resolution failure: the sheet does
+	 * not run away to infinity, it writhes and throws metre-scale spikes and comes back -- exactly
+	 * what the w213 time series shows, and exactly what no amount of constraint tuning can fix.
+	 *
+	 * Two consequences, both deliberate:
+	 *   * it is written LATE, when the Solvers element is guaranteed to exist;
+	 *   * it VERIFIES BY READ-BACK and fails the caller on a mismatch, because the getters' fallback
+	 *     to the engine default is a measurement that cannot tell a write from a silence.
+	 */
+	static bool ApplySolverConfiguration(
+		const TSharedRef<FManagedArrayCollection>& Coll,
+		FGNClothAuthorResult& R,
+		const FString& StagePrefix)
+	{
+		using namespace UE::Chaos::ClothAsset;
+
+		{
+			FCollectionClothFacade Cloth(Coll);
+			if (!Cloth.HasSolverElement())
+			{
+				Fail(R, FString::Printf(
+					TEXT("stage '%s.solver': the collection has no Solvers element "
+					     "(GetNumElements(Solvers) != 1), so SetSolver* would write "
+					     "(*Array)[0] on a ZERO-element array -- an unchecked write that goes "
+					     "nowhere and leaves FDefaultSolver in charge. Refusing to report a "
+					     "configuration that cannot land."), *StagePrefix));
+				return false;
+			}
+			Cloth.SetSolverGravity(SolverGravity);
+			Cloth.SetSolverAirDamping(SolverAirDamping);
+			Cloth.SetSolverTimeStep(SolverTimeStep);
+			Cloth.SetSolverSubSteps(SolverSubSteps);
+		}
+
+		// Read back through the CONST facade: the same object the solver's model builder uses.
+		const FCollectionClothConstFacade After(Coll);
+		const FVector3f GotGravity = After.GetSolverGravity();
+		const float GotAir = After.GetSolverAirDamping();
+		const float GotTimeStep = After.GetSolverTimeStep();
+		const int32 GotSubSteps = After.GetSolverSubSteps();
+
+		const bool bGravityOk = FMath::IsNearlyEqual(GotGravity.Z, SolverGravity.Z, 0.01f);
+		const bool bAirOk = FMath::IsNearlyEqual(GotAir, SolverAirDamping, 1.0e-6f);
+		const bool bTimeStepOk = FMath::IsNearlyEqual(GotTimeStep, SolverTimeStep, 1.0e-6f);
+		const bool bSubStepsOk = (GotSubSteps == SolverSubSteps);
+
+		TMap<FString, float> N;
+		N.Add(TEXT("gravity_z"), GotGravity.Z);
+		N.Add(TEXT("air_damping"), GotAir);
+		N.Add(TEXT("time_step"), GotTimeStep);
+		N.Add(TEXT("sub_steps"), float(GotSubSteps));
+		// The two element counts that decide whether a LATER copy of this collection keeps the
+		// group: `Initialize` gates on `Other.IsValid(Solvers)`, and that includes
+		// `GetNumElements(Lods) == 1` (CollectionClothFacade.cpp:23-26, :748). Reporting them
+		// here is what turns "Build dropped it" from a guess into a measurement.
+		N.Add(TEXT("solver_elements"), float(Coll->NumElements(ClothCollectionGroup::Solvers)));
+		N.Add(TEXT("lods_elements"), float(Coll->NumElements(ClothCollectionGroup::Lods)));
+		N.Add(TEXT("expected_time_step"), SolverTimeStep);
+		N.Add(TEXT("expected_sub_steps"), float(SolverSubSteps));
+		N.Add(TEXT("verified"), (bGravityOk && bAirOk && bTimeStepOk && bSubStepsOk) ? 1.0f : 0.0f);
+		Pass(R, StagePrefix + TEXT(".solver"), N, FString::Printf(
+			TEXT("read back gravity_z=%.1f air=%.4f dt=%.5f substeps=%d "
+			     "(engine defaults are dt=0.03300 substeps=1)"),
+			GotGravity.Z, GotAir, GotTimeStep, GotSubSteps));
+
+		if (!bTimeStepOk)
+		{
+			Fail(R, FString::Printf(
+				TEXT("stage '%s.solver': time step reads back as %.5f, authored %.5f. The write "
+				     "did not reach the collection."), *StagePrefix, GotTimeStep, SolverTimeStep));
+		}
+		if (!bSubStepsOk)
+		{
+			Fail(R, FString::Printf(
+				TEXT("stage '%s.solver': sub-steps read back as %d, authored %d. This is the "
+				     "difference between a PBD solve that holds and one that throws spikes."),
+				*StagePrefix, GotSubSteps, SolverSubSteps));
+		}
+		if (!bAirOk || !bGravityOk)
+		{
+			Fail(R, FString::Printf(
+				TEXT("stage '%s.solver': gravity/air damping read back as (%.3f, %.4f), authored "
+				     "(%.3f, %.4f)."), *StagePrefix, GotGravity.Z, GotAir, SolverGravity.Z,
+				SolverAirDamping));
+		}
+		return bGravityOk && bAirOk && bTimeStepOk && bSubStepsOk;
+	}
+
 	static bool ApplySimulationConstraints(
 		const TSharedRef<FManagedArrayCollection>& Coll,
 		FGNClothAuthorResult& R,
 		const FString& StagePrefix,
-		const float HemMaxDistanceCm)
+		const float HemMaxDistanceCm,
+		// The distance budget is the ONE number that decides whether the sheet hangs where the
+		// animation put it or falls away from the body: `ClothEngineTools.cpp:205-211` turns
+		// Low/High into a per-vertex max distance and `ClothGeometryTools.cpp:1820-1829` pins every
+		// vertex whose distance is below 0.1 cm. Defaults are the authored ones so every existing
+		// call site keeps its meaning, and the repair path can pass a tighter budget.
+		const float MaxDistanceLowCm = 0.0f,
+		const float MaxDistanceHighCm = 100.0f)
 	{
 		using namespace UE::Chaos::ClothAsset;
 		using namespace ::Chaos::Softs;
@@ -486,7 +613,8 @@ namespace GNClothAuthorPrivate
 
 			// Intrinsic, like the dataflow node: changing it changes which vertices are
 			// kinematic, which the simulation model has to be rebuilt to see.
-			const int32 MaxDKey = EnsureWeighted(TEXT("MaxDistance"), 0.0f, 100.0f, IntrinsicFlags);
+			const int32 MaxDKey = EnsureWeighted(
+				TEXT("MaxDistance"), MaxDistanceLowCm, MaxDistanceHighCm, IntrinsicFlags);
 			// The property's STRING value is the weight map name
 			// (ChaosClothingSimulationConfig.cpp:241 does the same for the legacy path).
 			Props.SetStringValue(MaxDKey, WeightMapMaxDistance.ToString());
@@ -606,6 +734,234 @@ namespace GNClothAuthorPrivate
 		return Asset->GetClothCollections();
 	}
 
+	/**
+	 * Write the solver group into the ASSET'S OWN collections, rebuild the simulation model from
+	 * them, and verify the values by read-back.
+	 *
+	 * ⛔ WHY "WRITE INTO THE INPUT COLLECTION AND LET Build COPY IT" DOES NOT WORK -- measured
+	 * 2026-11-14, and this is the second half of the same defect. The write demonstrably landed
+	 * (`[dt=0.01667 sub=4]` read back off the collection that was handed to Build), and the asset
+	 * read `[dt=0.03300 sub=1]` immediately afterwards. `UChaosClothAsset::Build(InClothCollections,
+	 * ...)` (ClothAsset.cpp:446-475) does not pass the input through: it allocates a NEW collection
+	 * per LOD, calls `DefineSchema()` on it with NO optional schemas (:451), and then
+	 * `ClothFacade.Initialize(InClothFacade)` (:475). `Initialize` copies the Solvers group only
+	 * when `Other.IsValid(EClothCollectionExtendedSchemas::Solvers) && Other.HasSolverElement()`
+	 * (CollectionClothFacade.cpp:748); when that gate is false, `Reset()` (:723-741) has already
+	 * left the new collection with no group at all, `Append` (:759) has no Solvers section, and the
+	 * four const getters answer with `FDefaultSolver` (:221-240) -- which reads exactly like a
+	 * configured asset at dt=0.033 / 1 sub-step.
+	 *
+	 * So the order is inverted on purpose: the collections are patched IN PLACE, and `Build(nullptr)`
+	 * (ClothAsset.h:118, deprecated in 5.6 but the only public way to re-run it against the asset's
+	 * own data) rebuilds `ClothSimulationModel` from `GetClothCollections()` (:636). Without that
+	 * call the saved collections would be right and the model that actually simulates would be
+	 * stale -- a green read-back on an asset that still explodes.
+	 */
+	static bool ApplySolverToAsset(
+		UChaosClothAsset* Asset,
+		FGNClothAuthorResult& R,
+		const FString& StagePrefix,
+		const bool bRebuildSimulationModel)
+	{
+		const TArray<TSharedRef<const FManagedArrayCollection>>& Colls = ConstColls(Asset);
+		if (Colls.IsEmpty())
+		{
+			Fail(R, FString::Printf(
+				TEXT("stage '%s': the asset holds no collections to configure."), *StagePrefix));
+			return false;
+		}
+
+		bool bAllWrote = true;
+		for (int32 LodIndex = 0; LodIndex < Colls.Num(); ++LodIndex)
+		{
+			// Same object the asset owns, reached through a mutable ref: no array structure is
+			// changed, so SetClothCollections is not needed and its copy must not be paid for.
+			TSharedRef<FManagedArrayCollection> Mutable =
+				ConstCastSharedRef<FManagedArrayCollection>(Colls[LodIndex]);
+			bAllWrote &= ApplySolverConfiguration(
+				Mutable, R, FString::Printf(TEXT("%s.lod%d"), *StagePrefix, LodIndex));
+		}
+		if (!bAllWrote)
+		{
+			return false;
+		}
+
+		if (bRebuildSimulationModel)
+		{
+			PRAGMA_DISABLE_DEPRECATION_WARNINGS
+			Asset->Build(nullptr);
+			PRAGMA_ENABLE_DEPRECATION_WARNINGS
+		}
+
+		// The gate is the ASSET, not the ref we just wrote through -- if any future engine change
+		// re-copies the collections behind us, this is the line that notices.
+		int32 Good = 0;
+		FString Row;
+		for (const TSharedRef<const FManagedArrayCollection>& Lod : ConstColls(Asset))
+		{
+			const UE::Chaos::ClothAsset::FCollectionClothConstFacade C(Lod);
+			const bool bOk =
+				FMath::IsNearlyEqual(C.GetSolverTimeStep(), SolverTimeStep, 1.0e-6f) &&
+				C.GetSolverSubSteps() == SolverSubSteps;
+			Good += bOk ? 1 : 0;
+			Row += FString::Printf(TEXT("[dt=%.5f sub=%d %s] "), C.GetSolverTimeStep(),
+			                       C.GetSolverSubSteps(), bOk ? TEXT("OK") : TEXT("STALE"));
+		}
+		const int32 NumAfter = ConstColls(Asset).Num();
+		{
+			TMap<FString, float> N;
+			N.Add(TEXT("sim_models"), float(Asset->GetNumClothSimulationModels()));
+			N.Add(TEXT("lods"), float(NumAfter));
+			N.Add(TEXT("lods_ok"), float(Good));
+			Pass(R, StagePrefix + TEXT(".readback"), N, Row);
+		}
+		if (Good != NumAfter)
+		{
+			Fail(R, FString::Printf(
+				TEXT("stage '%s': %d of %d collection(s) hold the solver configuration after the "
+				     "rebuild. Refusing to continue."), *StagePrefix, NumAfter - Good, NumAfter));
+			return false;
+		}
+		if (bRebuildSimulationModel && Asset->GetNumClothSimulationModels() == 0)
+		{
+			Fail(R, FString::Printf(
+				TEXT("stage '%s': GetNumClothSimulationModels() == 0 after the rebuild, so the "
+				     "configured collections never reached a model that simulates."), *StagePrefix));
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Retune the cloth's MaxDistance budget IN PLACE, then rebuild the simulation model.
+	 *
+	 * WHAT THE NUMBER MEANS, measured against this engine build rather than assumed:
+	 *   * `ClothEngineTools.cpp:198-211` resolves the property into a per-vertex maximum distance
+	 *     of `Low + weight * (High - Low)`, so the weight map decides which vertices may travel;
+	 *   * `ClothGeometryTools.cpp:1820-1829` then pins as KINEMATIC every vertex whose resolved
+	 *     distance is under `KinematicDistanceThreshold = 0.1` cm (`ClothTetherData.h:32`);
+	 *   * `FClothTetherData::GenerateTethers` takes the weight map only as a MASK for that same
+	 *     cutoff (`ClothTetherData.cpp:72-84`) and derives tether LENGTHS geodesically from the
+	 *     reference pose. So retuning the budget does NOT invalidate the authored tethers, and
+	 *     this function deliberately does not touch them.
+	 *
+	 * WHY THE AUTHORED VALUE IS A DEFECT AND NOT A TASTE. Low 0 / High 100 cm let a hem vertex
+	 * sit a metre from its animated position. Measured (w217/w218/w220/w222): the simulated sheet
+	 * starts 45 cm BELOW the character's feet and spans 144 cm in Y against a 47 cm rest box.
+	 * Section 2 of the skeletal mesh is bound to that sheet, and 9 301 of its 16 704 vertices are
+	 * `0xffff` (skinned, `SkeletalMeshTypes.h:107-110`) while 7 403 follow the sheet -- so the
+	 * seam between those two groups is stretched into the metre-scale plates in
+	 * `Saved/shots/w222_s4_front_front.png`. A budget small enough to keep the sheet on the body
+	 * closes that seam WITHOUT removing the simulation, which is the point of the fix.
+	 */
+	static bool ApplyMaxDistanceToAsset(
+		UChaosClothAsset* Asset,
+		FGNClothAuthorResult& R,
+		const FString& StagePrefix,
+		const float LowCm,
+		const float HighCm,
+		const bool bRebuildSimulationModel)
+	{
+		using namespace UE::Chaos::ClothAsset;
+		using namespace ::Chaos::Softs;
+
+		const FName KeyName(TEXT("MaxDistance"));
+		const TArray<TSharedRef<const FManagedArrayCollection>>& Colls = ConstColls(Asset);
+		if (Colls.IsEmpty())
+		{
+			Fail(R, FString::Printf(
+				TEXT("stage '%s': the asset holds no collections to retune."), *StagePrefix));
+			return false;
+		}
+
+		for (int32 LodIndex = 0; LodIndex < Colls.Num(); ++LodIndex)
+		{
+			TSharedRef<FManagedArrayCollection> Mutable =
+				ConstCastSharedRef<FManagedArrayCollection>(Colls[LodIndex]);
+			FCollectionPropertyMutableFacade Props(Mutable);
+			Props.DefineSchema();  // idempotent
+
+			const int32 Key = Props.GetKeyNameIndex(KeyName);
+			if (Key == INDEX_NONE)
+			{
+				// AddProperty/AddWeightedValue ALWAYS appends (CollectionPropertyFacade.cpp:311-330).
+				// Creating the key here would leave the asset with a second "MaxDistance" entry
+				// while the reader binds whichever the name map found first -- a write that reads
+				// back fine and configures nothing.
+				Fail(R, FString::Printf(
+					TEXT("stage '%s.lod%d': the collection has no 'MaxDistance' property to "
+					     "retune. Refusing to add one, because a second key would be bound by "
+					     "name and the first one would still win."), *StagePrefix, LodIndex));
+				return false;
+			}
+
+			// The STRING value names the weight map. Leaving it alone is what preserves the
+			// per-vertex ramp; only the Low/High range moves.
+			const FString MapName = Props.GetStringValue(Key);
+			Props.SetWeightedValue(Key, LowCm, HighCm);
+			Props.SetEnabled(Key, true);
+			{
+				TMap<FString, float> N;
+				N.Add(TEXT("lod"), float(LodIndex));
+				N.Add(TEXT("low_cm"), LowCm);
+				N.Add(TEXT("high_cm"), HighCm);
+				Pass(R, FString::Printf(TEXT("%s.lod%d.write"), *StagePrefix, LodIndex), N,
+				     FString::Printf(TEXT("MaxDistance %.2f..%.2f cm via weight map '%s'"),
+				                     LowCm, HighCm, *MapName));
+			}
+		}
+
+		if (bRebuildSimulationModel)
+		{
+			// The property is Intrinsic, and the kinematic set is decided at MODEL BUILD time
+			// (ClothGeometryTools.cpp:1803). Without this the collections would be right and the
+			// model that simulates would still carry the old budget.
+			PRAGMA_DISABLE_DEPRECATION_WARNINGS
+			Asset->Build(nullptr);
+			PRAGMA_ENABLE_DEPRECATION_WARNINGS
+		}
+
+		// Gate on the ASSET's own collections, not on the refs written above.
+		int32 Good = 0;
+		FString Row;
+		for (const TSharedRef<const FManagedArrayCollection>& Lod : ConstColls(Asset))
+		{
+			const FCollectionPropertyConstFacade P(Lod);
+			const int32 Key = P.GetKeyNameIndex(KeyName);
+			const bool bOk = Key != INDEX_NONE &&
+				FMath::IsNearlyEqual(P.GetLowValue<float>(Key), LowCm, 1.0e-3f) &&
+				FMath::IsNearlyEqual(P.GetHighValue<float>(Key), HighCm, 1.0e-3f);
+			Good += bOk ? 1 : 0;
+			Row += FString::Printf(TEXT("[%.2f..%.2f %s] "),
+			                       Key != INDEX_NONE ? P.GetLowValue<float>(Key) : -1.0f,
+			                       Key != INDEX_NONE ? P.GetHighValue<float>(Key) : -1.0f,
+			                       bOk ? TEXT("OK") : TEXT("STALE"));
+		}
+		const int32 NumAfter = ConstColls(Asset).Num();
+		{
+			TMap<FString, float> N;
+			N.Add(TEXT("sim_models"), float(Asset->GetNumClothSimulationModels()));
+			N.Add(TEXT("lods"), float(NumAfter));
+			N.Add(TEXT("lods_ok"), float(Good));
+			Pass(R, StagePrefix + TEXT(".readback"), N, Row);
+		}
+		if (Good != NumAfter)
+		{
+			Fail(R, FString::Printf(
+				TEXT("stage '%s': %d of %d collection(s) hold the retuned budget after the "
+				     "rebuild. Refusing to continue."), *StagePrefix, NumAfter - Good, NumAfter));
+			return false;
+		}
+		if (bRebuildSimulationModel && Asset->GetNumClothSimulationModels() == 0)
+		{
+			Fail(R, FString::Printf(
+				TEXT("stage '%s': GetNumClothSimulationModels() == 0 after the rebuild, so the "
+				     "retuned budget never reached a model that simulates."), *StagePrefix));
+			return false;
+		}
+		return true;
+	}
+
 	// ---- D4: influence budget and the audit ------------------------------------------------
 	// TransferSkinWeightsNode.cpp:60 uses 8. The engine's HARD ceiling is 12 --
 	// Engine/Source/Runtime/ClothingSystemRuntimeInterface/Public/ClothVertBoneData.h:24
@@ -692,6 +1048,28 @@ namespace GNClothAuthorPrivate
 		// Cloth.RenderMeshIsPopulatedAndSkinned; mixing the two here would make one name list
 		// that cannot say which mesh it describes.
 		TSet<FString> BonesObserved;
+		/**
+		 * ? ADDED 2026-11-14 (w226). PER-BONE INFLUENCE HISTOGRAM for the sim mesh.
+		 *
+		 * WHY A COUNT WAS NOT ENOUGH. `SimDistinctBones=16` and the sorted `bones=[...]` list
+		 * both answered "how many" and "which names", and neither can distinguish a CORRECT
+		 * 16-bone distribution (pelvis + the spine chain + clavicles + thighs, which is what a
+		 * floor-length cape legitimately needs) from a BROKEN one where 5 100 hem vertices ride
+		 * the spine and 40 ride `hand.L`. The defect being chased is exactly the second shape:
+		 * `AuthorClothAsset` transfers weights with `FTransferBoneWeights` from the WHOLE body
+		 * (see :1454-1463), so a hem vertex whose nearest body triangle is a hand inherits that
+		 * hand's weights, and during an animation it is carried a metre out of the garment --
+		 * which renders as the chrome blades the cloth A/B shows. The failure is a small subset,
+		 * so the statistic that finds it is `count` per bone, not the set of names.
+		 *
+		 * Counts only vertices whose weight on that bone exceeds the printed floor (see the
+		 * `0.01f` gate in the walk below), so a bone touched at 1e-4 by rounding does not
+		 * masquerade as a supporter. MaxWeight is reported next to each count because
+		 * `hand.L:3@1.00` and `hand.L:3@0.02` are different diagnoses: the first is a rigid
+		 * mis-attachment, the second is a blend artefact worth ignoring.
+		 */
+		TMap<FString, int32> SimBoneVertexCount;
+		TMap<FString, float> SimBoneMaxWeight;
 
 		/**
 		 * True only when the cloak is genuinely skinned. Every clause names the defect it
@@ -784,18 +1162,43 @@ namespace GNClothAuthorPrivate
 			// unordered bone list makes every diff noisy for no informational gain.
 			TArray<FString> Sorted = BonesObserved.Array();
 			Sorted.Sort();
+			// Per-bone counts, DESCENDING by count then alphabetical, so the receipt's first
+			// entries are the bones that actually carry the garment and a mis-attached limb
+			// sits at the tail where it is visible instead of buried in iteration order.
+			TArray<TPair<FString, int32>> Histogram;
+			Histogram.Reserve(SimBoneVertexCount.Num());
+			for (const TPair<FString, int32>& Pair : SimBoneVertexCount)
+			{
+				Histogram.Add(Pair);
+			}
+			Histogram.Sort([](const TPair<FString, int32>& A, const TPair<FString, int32>& B)
+			{
+				if (A.Value != B.Value)
+				{
+					return A.Value > B.Value;
+				}
+				return A.Key < B.Key;
+			});
+			TArray<FString> HistogramParts;
+			for (const TPair<FString, int32>& Pair : Histogram)
+			{
+				const float* MaxWeight = SimBoneMaxWeight.Find(Pair.Key);
+				HistogramParts.Add(FString::Printf(TEXT("%s:%d@%.2f"), *Pair.Key, Pair.Value,
+				                                   MaxWeight ? *MaxWeight : 0.0f));
+			}
 			return FString::Printf(
 				TEXT("sim_verts=%d sim_empty=%d sim_degenerate_root=%d sim_out_of_skeleton=%d ")
 				TEXT("sim_bad_weight_sum=%d sim_over_%d_influences=%d sim_skinned_to_nonzero=%d ")
 			TEXT("render_patterns=%d render_verts=%d render_faces=%d render_empty=%d ")
 			TEXT("render_degenerate_root=%d render_distinct_bones=%d render_data_valid=%d "
-			     "render_z=[%.2f,%.2f] bones=[%s]"),
+			     "render_z=[%.2f,%.2f] bones=[%s] sim_bone_hist=[%s]"),
 				SimVerts, SimEmptyEntries, SimDegenerateRoot, SimOutOfSkeleton,
 				SimBadWeightSum, MaxClothInfluences, SimOverInfluence,
 				SimSkinnedToNonZeroBone, RenderPatterns, RenderVerts, RenderFaces,
 				RenderEmptyEntries, RenderDegenerateRoot, RenderDistinctBones,
 				bAllRenderDataValid ? 1 : 0, RenderZMin, RenderZMax,
-				*FString::Join(Sorted, TEXT(",")));
+				*FString::Join(Sorted, TEXT(",")),
+				*FString::Join(HistogramParts, TEXT(",")));
 		}
 	};
 
@@ -887,7 +1290,17 @@ namespace GNClothAuthorPrivate
 					// ReferenceSkeleton.h:273 GetRawRefBoneInfo, indexed by RAW bone index --
 					// the same index space ClothSimulationModel.cpp:310 writes into
 					// FClothVertBoneData::BoneIndices.
-					Out.BonesObserved.Add(RefSkeleton.GetRawRefBoneInfo()[BoneIndex].Name.ToString());
+					const FString BoneName =
+						RefSkeleton.GetRawRefBoneInfo()[BoneIndex].Name.ToString();
+					Out.BonesObserved.Add(BoneName);
+					// w226 histogram: one increment per VERTEX per bone, so the value is a
+					// vertex count and not an influence count.
+					if (Weights[Influence] > 0.01f)
+					{
+						Out.SimBoneVertexCount.FindOrAdd(BoneName) += 1;
+						float& BoneMaxWeight = Out.SimBoneMaxWeight.FindOrAdd(BoneName, 0.0f);
+						BoneMaxWeight = FMath::Max(BoneMaxWeight, Weights[Influence]);
+					}
 					if (BoneIndex != 0)
 					{
 						++Out.SimSkinnedToNonZeroBone;
@@ -1003,6 +1416,35 @@ namespace GNClothAuthorPrivate
 	}
 
 	/**
+	 * The material slot the CLOAK'S GARMENT occupies, or INDEX_NONE.
+	 *
+	 * ? ADDED 2026-11-14 (w226), and this substring is the only thing on the whole path that
+	 * identifies the garment. `GN_Cloth` is the slot the sheet itself was extracted from
+	 * (_staging/geo/w162_extract_cape_sheet.py filters FBX `material_index == 2`), and the
+	 * mesh's own slot order is measured by CensusClothBinding as
+	 * `[0 mat=0 GN_Face] [1 mat=1 GN_Metal] [2 mat=2 GN_Cloth BOUND]`. Substring rather than
+	 * equality so `GN_Cloth_Trim` still resolves; a miss is REPORTED by the caller instead of
+	 * falling back to the whole body in silence, because that fallback IS the defect.
+	 */
+	static int32 FindGarmentMaterialSlot(const USkeletalMesh* Mesh)
+	{
+		if (Mesh == nullptr)
+		{
+			return INDEX_NONE;
+		}
+		const TArray<FSkeletalMaterial>& Slots = Mesh->GetMaterials();
+		for (int32 SlotIndex = 0; SlotIndex < Slots.Num(); ++SlotIndex)
+		{
+			const UMaterialInterface* const SlotMaterial = Slots[SlotIndex].MaterialInterface;
+			if (SlotMaterial != nullptr && SlotMaterial->GetName().Contains(TEXT("Cloth")))
+			{
+				return SlotIndex;
+			}
+		}
+		return INDEX_NONE;
+	}
+
+	/**
 	 * Populate SimBoneIndices/SimBoneWeights (and the render pair when a render group
 	 * exists) from the body's own skin weights, SAMPLED BY POSITION.
 	 *
@@ -1084,7 +1526,10 @@ namespace GNClothAuthorPrivate
 				FSkeletalMeshLODRenderDataToDynamicMesh::ConversionOptions Opts;
 				Opts.bWantUVs = false;
 				Opts.bWantVertexColors = false;
-				Opts.bWantMaterialIDs = false;
+				// ? TRUE SINCE w226, because the source mesh is FILTERED DOWN to the garment's
+				// own triangles below. Without the material attribute there is no way to tell a
+				// cape triangle from an ankle triangle in the converted mesh.
+				Opts.bWantMaterialIDs = true;
 				Opts.bWantSkinWeights = true;   // TransferSkinWeightsNode.cpp:121
 				bHaveSourceBody = FSkeletalMeshLODRenderDataToDynamicMesh::Convert(
 					&RenderData->LODRenderData[0], RefSkeleton, Opts, SourceBodyMesh);
@@ -1099,6 +1544,113 @@ namespace GNClothAuthorPrivate
 				TEXT("could not build a DynamicMesh3 from %s LOD0 (Convert=%d, tris=%d). Without ")
 				TEXT("the body there is nothing to sample and the cloak has no bones to bind to."),
 				*Mesh->GetPathName(), bHaveSourceBody ? 1 : 0, SourceBodyMesh.TriangleCount());
+			return false;
+		}
+
+		// ---------------------------------------------------------------------------------
+		// ? w226: SAMPLE THE GARMENT, NOT THE WHOLE BODY. This is the root-cause fix for the
+		// metre-scale chrome blades the cloak renders when simulation is enabled.
+		//
+		// WHAT WAS WRONG. The operator below answers "which body triangle is nearest to this
+		// point", and the source mesh was the ENTIRE LOD0 body (face + metal + cloth, 51 606
+		// triangles). The sheet is a floor-length garment whose hem sits at z = 12.7 cm, i.e.
+		// at ankle height, so for hundreds of hem vertices the nearest body surface is an
+		// ANKLE and they inherit the foot's weights. Measured on the shipped asset after the
+		// w226 census learned to count per bone (sim_bone_hist, 5 153 sim vertices):
+		//
+		//     pelvis:2294 clavicle_L:676 clavicle_R:670 spine_01:500 spine_02:485 spine_03:231
+		//     thigh_R:193 thigh_L:173 foot_L:130@1.00 foot_R:125@1.00 shin_R:101 shin_L:86
+		//     upperarm_R:64 forearm_L:20 upperarm_L:19 forearm_R:14
+		//
+		// 442 hem vertices rigidly attached at weight 1.00 to feet and shins, plus 117 to the
+		// arms. A hem ring that is 85 % weighted to the pelvis and 15 % to the feet is torn
+		// into tapered blades the moment the legs move, and that is exactly what the cloth
+		// A/B in Saved/shots shows (skinned clean, cloth enabled -> blades) -- with MaxDistance
+		// at 0..0, i.e. with the solver fully kinematic, so the blades are NOT solver drift.
+		//
+		// WHY THE FIX IS "FILTER THE SOURCE" AND NOT A RETUNED BUDGET. The garment's own skin
+		// weights are measured CLEAN (_staging/w226_cape_weights.json, read from the authored
+		// FBX, slot 2, 16 693 verts): pelvis / head / clavicle.L,R / spine_01..03 / neck, with
+		// ZERO vertices on feet, shins, thighs or arms. So the correct weights already exist --
+		// they are just on the cape, and the transfer was sampling the boot next to it. Keeping
+		// only the garment's triangles makes the nearest surface to a cape vertex the cape.
+		// ---------------------------------------------------------------------------------
+		int32 GarmentTriangles = 0;
+		int32 DroppedTriangles = 0;
+		const int32 GarmentSlot = FindGarmentMaterialSlot(Mesh);
+		if (GarmentSlot == INDEX_NONE)
+		{
+			TArray<FString> SlotNames;
+			for (const FSkeletalMaterial& Slot : Mesh->GetMaterials())
+			{
+				SlotNames.Add(Slot.MaterialInterface != nullptr
+					? Slot.MaterialInterface->GetName()
+					: FString(TEXT("<none>")));
+			}
+			OutError += FString::Printf(
+				TEXT("[w226 GARMENT NOT FOUND] no material slot of %s is named *Cloth*, so the ")
+				TEXT("transfer sampled the WHOLE body and hem vertices can inherit a foot's ")
+				TEXT("weights. Slots: [%s]. "),
+				*Mesh->GetPathName(), *FString::Join(SlotNames, TEXT(", ")));
+		}
+		else if (FDynamicMeshAttributeSet* const SourceAttrs = SourceBodyMesh.Attributes())
+		{
+			// `GetMaterialID()`, NOT `GetMaterialIDAttribute()` -- DynamicMeshAttributeSet.h:364
+			// declares the former and the latter does not exist; and the conversion at
+			// SkeletalMeshLODRenderDataToDynamicMesh.cpp:126-129 calls `EnableMaterialID()`
+			// then `GetMaterialID()` on the same `bWantMaterialIDs` flag this path now sets.
+			FDynamicMeshMaterialAttribute* const MaterialIDs =
+				SourceAttrs->GetMaterialID();
+			if (MaterialIDs == nullptr)
+			{
+				// bWantMaterialIDs was set, so this is a real finding and not a forgotten flag.
+				OutError += TEXT(
+					"[w226 NO MATERIAL IDS] the converted body mesh carries no material-id "
+					"attribute, so the garment could not be isolated and the transfer sampled "
+					"the whole body. ");
+			}
+			else
+			{
+				TArray<int32> DropTriangles;
+				// MaxTriangleID / IsTriangle rather than an iterator: both are unambiguous
+				// accessors on FDynamicMesh3, and a triangle ID is dense here anyway
+				// (a render-data conversion writes ids 0..N-1, DynamicMesh3.h AppendTriangle).
+				for (int32 TriangleID = 0; TriangleID < SourceBodyMesh.MaxTriangleID(); ++TriangleID)
+				{
+					if (!SourceBodyMesh.IsTriangle(TriangleID))
+					{
+						continue;
+					}
+					if (MaterialIDs->GetValue(TriangleID) == GarmentSlot)
+					{
+						++GarmentTriangles;
+					}
+					else
+					{
+						DropTriangles.Add(TriangleID);
+					}
+				}
+				for (const int32 TriangleID : DropTriangles)
+				{
+					SourceBodyMesh.RemoveTriangle(TriangleID);
+					++DroppedTriangles;
+				}
+			}
+		}
+		if (GarmentSlot != INDEX_NONE)
+		{
+			OutError += FString::Printf(
+				TEXT("[w226 garment source] kept %d garment triangles and dropped %d body ")
+				TEXT("triangles before the transfer (slot %d, %d remain in the source mesh). "),
+				GarmentTriangles, DroppedTriangles, GarmentSlot,
+				SourceBodyMesh.TriangleCount());
+		}
+		if (SourceBodyMesh.TriangleCount() == 0)
+		{
+			OutError += FString::Printf(
+				TEXT("[w226 EMPTY SOURCE] the garment filter left 0 triangles, so no vertex can ")
+				TEXT("be skinned and the audit's SimSkinnedToNonZeroBone would read 0. ")
+				TEXT("Slot=%d kept=%d."), GarmentSlot, GarmentTriangles);
 			return false;
 		}
 
@@ -1731,6 +2283,332 @@ FGNClothAuthorResult UGNClothAuthorLibrary::CensusClothAsset(const FString& Asse
 	M.Add(TEXT("render_data_valid"), bAllRenderValid ? 1.0f : 0.0f);
 	Pass(R, TEXT("collections"), M, FString::Join(WeightMapNames, TEXT(",")));
 
+	// ── [measure] THE ASSET'S OWN REST NUMBERS, IN CENTIMETRES ──────────────────────
+	//
+	// WHY THIS STAGE EXISTS. Every lever AROUND this asset has been swept and measured
+	// inert while the cloak still tears into ribbons the moment simulation is switched on:
+	// ClothMaxDistanceScale 1.0/0.5/0.2/0.0 (w203), ClothGeometryScale
+	// 1.0/0.01/0.001/0.1/100 (w205), collision bodies removed in memory (w211), and a full
+	// re-author through the proven w164 sequence (w209). None moved the picture.
+	//
+	// The one input nobody has read is the asset's OWN stored rest geometry. Three candidate
+	// causes remain and they are distinguished by A SINGLE NUMBER:
+	//   131 cm    the geometry is right, the solver is at fault
+	//   1.31 cm   the x100 unit gate is lying (metres baked as centimetres)
+	//   13100 cm  the x100 was applied twice
+	// A receipt that cannot separate those three is not a diagnosis, so print all of them:
+	// the sim sheet's AABB, the render group's AABB (a mismatch between the two is a mapping
+	// fault, not a solver fault), and the tether reference lengths that are supposed to hold
+	// the sheet to its animated rest pose.
+	//
+	// Reports, never gates. CensusClothAsset's verdict is consumed by
+	// FGNClothCensusFailsLoudlyOnAMaterial and the cloth tests; adding a new failure branch
+	// here would change their colour for a measurement they did not ask for.
+	{
+		const float Big = TNumericLimits<float>::Max();
+		FVector3f SimMin(Big, Big, Big), SimMax(-Big, -Big, -Big);
+		FVector3f RenMin(Big, Big, Big), RenMax(-Big, -Big, -Big);
+		int32 SimCount = 0;
+		int32 RenCount = 0;
+		int32 TetheredVerts = 0;
+		float TetherMin = Big;
+		float TetherMax = 0.0f;
+		// Skin-weight statistics. THIS IS THE SECOND HALF OF THE MEASUREMENT, and it is here
+		// because of what the failure frame looks like rather than because of a theory: the
+		// sheet is torn into tapered blades radiating from the body, which is the shape of
+		// vertices being dragged toward DIFFERENT references, not the shape of generic solver
+		// noise. If the cloth's own sim weights are empty, one-bone, or index a bone the
+		// skeleton does not have, the animated reference pose is wrong and nothing about the
+		// solver will ever save it.
+		int32 SimEmptyWeights = 0;
+		float SimWeightSumMin = Big;
+		float SimWeightSumMax = 0.0f;
+		int32 SimBoneMaxIndex = -1;
+		TSet<int32> SimBones;
+		int32 KinematicVerts = 0;
+		int32 DynamicVerts = 0;
+		/**
+		 * ? ADDED 2026-11-14 (w226). Per-bone vertex histogram for the sim sheet.
+		 *
+		 * WHY A BONE COUNT CANNOT FIND THIS. `bones=16` and `maxidx=24` were both green while
+		 * the sheet rendered blades metres long, because the defect is a SMALL SUBSET: the
+		 * cloth author transfers weights through `FTransferBoneWeights` from the WHOLE body
+		 * (see the `:1454` block), so a hem vertex whose nearest body triangle is a hand
+		 * inherits that hand's weights and is carried a metre away by any animation. Both
+		 * statistics above are invariant to that -- 16 bones is a plausible cape, and
+		 * max-index 24 is also 24 whether the 24th vertex rides `jaw` or 2 000 ride it.
+		 * A COUNT PER BONE separates "5 100 verts on spine_02, 40 on hand.L" from a correct
+		 * "pelvis / spine_01..03 / neck / clavicles / thighs" distribution, so this is the
+		 * statistic that can name the defect instead of gesturing at it.
+		 */
+		TMap<int32, int32> SimBoneVertexCount;
+		TMap<int32, float> SimBoneMaxWeight;
+
+		for (const TSharedRef<const FManagedArrayCollection>& C : Colls)
+		{
+			UE::Chaos::ClothAsset::FCollectionClothConstFacade F(C);
+
+			const TConstArrayView<TArray<int32>> SimBoneIdx = F.GetSimBoneIndices();
+			const TConstArrayView<TArray<float>> SimBoneW = F.GetSimBoneWeights();
+			for (int32 VertexIndex = 0; VertexIndex < SimBoneIdx.Num(); ++VertexIndex)
+			{
+				const TArray<int32>& Idx = SimBoneIdx[VertexIndex];
+				const TArray<float>& Wt = VertexIndex < SimBoneW.Num() ? SimBoneW[VertexIndex] : TArray<float>();
+				float Sum = 0.0f;
+				for (int32 k = 0; k < Idx.Num(); ++k)
+				{
+					SimBones.Add(Idx[k]);
+					SimBoneMaxIndex = FMath::Max(SimBoneMaxIndex, Idx[k]);
+					if (k < Wt.Num())
+					{
+						Sum += Wt[k];
+						if (Wt[k] > 0.01f)
+						{
+							++SimBoneVertexCount.FindOrAdd(Idx[k]);
+							float& BoneMax = SimBoneMaxWeight.FindOrAdd(Idx[k], 0.0f);
+							BoneMax = FMath::Max(BoneMax, Wt[k]);
+						}
+					}
+				}
+				if (Idx.IsEmpty())
+				{
+					++SimEmptyWeights;
+				}
+				SimWeightSumMin = FMath::Min(SimWeightSumMin, Sum);
+				SimWeightSumMax = FMath::Max(SimWeightSumMax, Sum);
+			}
+
+			// The engine's own kinematic/dynamic split: a vertex is kinematic when its
+			// MaxDistance weight is below KinematicDistanceThreshold (0.1), read from
+			// ClothTetherData.h:24-29 and used verbatim by the tether generator. Printing the
+			// split rather than asserting it is the point -- "512 of 5153 pinned" and "5120
+			// pinned" produce completely different cloth from the same sheet.
+			const TConstArrayView<float> MDMap = F.GetWeightMap(WeightMapMaxDistance);
+			for (const float MaxDistValue : MDMap)
+			{
+				if (MaxDistValue < 0.1f)
+				{
+					++KinematicVerts;
+				}
+				else
+				{
+					++DynamicVerts;
+				}
+			}
+
+			const TConstArrayView<FVector3f> SimPos = F.GetSimPosition3D();
+			for (const FVector3f& P : SimPos)
+			{
+				SimMin = FVector3f(FMath::Min(SimMin.X, P.X), FMath::Min(SimMin.Y, P.Y), FMath::Min(SimMin.Z, P.Z));
+				SimMax = FVector3f(FMath::Max(SimMax.X, P.X), FMath::Max(SimMax.Y, P.Y), FMath::Max(SimMax.Z, P.Z));
+				++SimCount;
+			}
+
+			const TConstArrayView<FVector3f> RenPos = F.GetRenderPosition();
+			for (const FVector3f& P : RenPos)
+			{
+				RenMin = FVector3f(FMath::Min(RenMin.X, P.X), FMath::Min(RenMin.Y, P.Y), FMath::Min(RenMin.Z, P.Z));
+				RenMax = FVector3f(FMath::Max(RenMax.X, P.X), FMath::Max(RenMax.Y, P.Y), FMath::Max(RenMax.Z, P.Z));
+				++RenCount;
+			}
+
+			// TetherReferenceLength is per SIM VERTEX, not per tether: a value of 0 means
+			// that vertex has no long-range constraint at all (which is the w98 defect this
+			// project already fixed once, so it is worth re-measuring rather than assuming).
+			const TConstArrayView<TArray<float>> TetherLens = F.GetTetherReferenceLength();
+			for (const TArray<float>& Lens : TetherLens)
+			{
+				bool bAny = false;
+				for (const float L : Lens)
+				{
+					if (L > 0.0f)
+					{
+						bAny = true;
+						TetherMin = FMath::Min(TetherMin, L);
+						TetherMax = FMath::Max(TetherMax, L);
+					}
+				}
+				if (bAny)
+				{
+					++TetheredVerts;
+				}
+			}
+		}
+
+		TMap<FString, float> Q;
+		Q.Add(TEXT("sim_verts_read"), float(SimCount));
+		Q.Add(TEXT("render_verts_read"), float(RenCount));
+		if (SimCount > 0)
+		{
+			Q.Add(TEXT("sim_span_x_cm"), SimMax.X - SimMin.X);
+			Q.Add(TEXT("sim_span_y_cm"), SimMax.Y - SimMin.Y);
+			Q.Add(TEXT("sim_span_z_cm"), SimMax.Z - SimMin.Z);
+			Q.Add(TEXT("sim_span_max_cm"), FMath::Max3(SimMax.X - SimMin.X, SimMax.Y - SimMin.Y, SimMax.Z - SimMin.Z));
+			Q.Add(TEXT("sim_min_z_cm"), SimMin.Z);
+			Q.Add(TEXT("sim_max_z_cm"), SimMax.Z);
+		}
+		if (RenCount > 0)
+		{
+			Q.Add(TEXT("render_span_x_cm"), RenMax.X - RenMin.X);
+			Q.Add(TEXT("render_span_y_cm"), RenMax.Y - RenMin.Y);
+			Q.Add(TEXT("render_span_z_cm"), RenMax.Z - RenMin.Z);
+			Q.Add(TEXT("render_span_max_cm"), FMath::Max3(RenMax.X - RenMin.X, RenMax.Y - RenMin.Y, RenMax.Z - RenMin.Z));
+			Q.Add(TEXT("render_min_z_cm"), RenMin.Z);
+			Q.Add(TEXT("render_max_z_cm"), RenMax.Z);
+		}
+		Q.Add(TEXT("tethered_sim_verts"), float(TetheredVerts));
+		if (TetheredVerts > 0)
+		{
+			Q.Add(TEXT("tether_ref_min_cm"), TetherMin);
+			Q.Add(TEXT("tether_ref_max_cm"), TetherMax);
+		}
+		Q.Add(TEXT("sim_empty_weights"), float(SimEmptyWeights));
+		Q.Add(TEXT("sim_distinct_bones"), float(SimBones.Num()));
+		Q.Add(TEXT("sim_bone_max_index"), float(SimBoneMaxIndex));
+		if (SimCount > 0)
+		{
+			Q.Add(TEXT("sim_weight_sum_min"), SimWeightSumMin);
+			Q.Add(TEXT("sim_weight_sum_max"), SimWeightSumMax);
+		}
+		Q.Add(TEXT("kinematic_verts"), float(KinematicVerts));
+		Q.Add(TEXT("dynamic_verts"), float(DynamicVerts));
+
+		// ---- [solver + fabric] the numbers the integrator runs on ---------------------------
+		// The last question in this file that has never been asked FROM THE ASSET: do the
+		// constants AuthorClothAsset writes (gravity -980.665, air damping 0.035, time step
+		// 1/60, sub-steps 4 -- .cpp:162-165, written at :2456-2459) survive into the collection
+		// the solver reads? The engine defaults are different and stingier: FDefaultSolver
+		// (CollectionClothFacade.h:27-32) is SubSteps = 1 and TimeStep = 0.033f, and
+		// FDefaultFabric (CollectionClothFabricFacade.h:11-26) is Damping 0.1 with Density 0.35.
+		// "The writer intended" and "the solver reads" have been two different values in this
+		// project before, so print the read-back instead of trusting the write.
+		if (Colls.Num() > 0)
+		{
+			const TSharedRef<const FManagedArrayCollection>& C0 = Colls[0];
+			UE::Chaos::ClothAsset::FCollectionClothConstFacade F0(C0);
+			if (F0.HasSolverElement())
+			{
+				const FVector3f G = F0.GetSolverGravity();
+				Q.Add(TEXT("solver_gravity_z"), G.Z);
+				Q.Add(TEXT("solver_air_damping"), F0.GetSolverAirDamping());
+				Q.Add(TEXT("solver_time_step"), F0.GetSolverTimeStep());
+				Q.Add(TEXT("solver_sub_steps"), float(F0.GetSolverSubSteps()));
+			}
+			if (F0.GetNumFabrics() > 0)
+			{
+				const UE::Chaos::ClothAsset::FCollectionClothFabricConstFacade Fab = F0.GetFabric(0);
+				const FVector3f Stretch = Fab.GetStretchStiffness().GetVectorDatas();
+				const FVector3f Bend = Fab.GetBendingStiffness().GetVectorDatas();
+				Q.Add(TEXT("fabric_density"), Fab.GetDensity());
+				Q.Add(TEXT("fabric_damping"), Fab.GetDamping());
+				Q.Add(TEXT("fabric_friction"), Fab.GetFriction());
+				Q.Add(TEXT("fabric_stretch_weft"), Stretch.X);
+				Q.Add(TEXT("fabric_stretch_warp"), Stretch.Y);
+				Q.Add(TEXT("fabric_bending_weft"), Bend.X);
+				Q.Add(TEXT("fabric_collision_thickness"), Fab.GetCollisionThickness());
+				Q.Add(TEXT("fabric_layers"), float(Fab.GetLayer()));
+			}
+		}
+
+		// The collection's reference bone is the space the solver runs in. It is printed
+		// because it is the one binding-side input that is neither geometry nor weights: a
+		// collection whose reference bone does not exist on the bound skeleton simulates in a
+		// space the render mesh never uses, and no amount of constraint tuning repairs that.
+		FString RefBone = TEXT("<none>");
+		FString SolverRow = TEXT("<none>");
+		for (const TSharedRef<const FManagedArrayCollection>& C : Colls)
+		{
+			UE::Chaos::ClothAsset::FCollectionClothConstFacade F(C);
+			const FName N2 = F.GetReferenceBoneName();
+			if (RefBone == TEXT("<none>"))
+			{
+				RefBone = N2.IsNone() ? TEXT("<none>") : N2.ToString();
+			}
+			if (SolverRow == TEXT("<none>") && F.HasSolverElement() && F.GetNumFabrics() > 0)
+			{
+				const FVector3f G = F.GetSolverGravity();
+				const UE::Chaos::ClothAsset::FCollectionClothFabricConstFacade Fab = F.GetFabric(0);
+				const FVector3f Stretch = Fab.GetStretchStiffness().GetVectorDatas();
+				SolverRow = FString::Printf(
+					TEXT("gravity_z=%.1f air=%.4f dt=%.5f substeps=%d | density=%.3f damping=%.3f ")
+					TEXT("friction=%.3f stretch=%.1f bend=%.1f thickness=%.3f layer=%d"),
+					G.Z, F.GetSolverAirDamping(), F.GetSolverTimeStep(), F.GetSolverSubSteps(),
+					Fab.GetDensity(), Fab.GetDamping(), Fab.GetFriction(), Stretch.X,
+					Fab.GetBendingStiffness().GetVectorDatas().X, Fab.GetCollisionThickness(),
+					Fab.GetLayer());
+			}
+		}
+
+		// w226: resolve the per-bone histogram to NAMES and order it. Descending count then
+		// ascending index, so the tail of the list is where a mis-attached limb shows up.
+		FString BoneHistRow = TEXT("<none>");
+		{
+			const FReferenceSkeleton& BoneRefSkeleton = Asset->GetRefSkeleton();
+			const TArray<FMeshBoneInfo>& RawBones = BoneRefSkeleton.GetRawRefBoneInfo();
+			TArray<TPair<int32, int32>> Ordered;
+			Ordered.Reserve(SimBoneVertexCount.Num());
+			for (const TPair<int32, int32>& Pair : SimBoneVertexCount)
+			{
+				Ordered.Add(Pair);
+			}
+			Ordered.Sort([](const TPair<int32, int32>& A, const TPair<int32, int32>& B)
+			{
+				if (A.Value != B.Value)
+				{
+					return A.Value > B.Value;
+				}
+				return A.Key < B.Key;
+			});
+			TArray<FString> Parts;
+			Parts.Reserve(Ordered.Num());
+			for (const TPair<int32, int32>& Pair : Ordered)
+			{
+				const FString BoneName = RawBones.IsValidIndex(Pair.Key)
+					? RawBones[Pair.Key].Name.ToString()
+					: FString::Printf(TEXT("#%d"), Pair.Key);
+				const float* BoneMaxWeight = SimBoneMaxWeight.Find(Pair.Key);
+				Parts.Add(FString::Printf(TEXT("%s:%d@%.2f"), *BoneName, Pair.Value,
+				                          BoneMaxWeight ? *BoneMaxWeight : 0.0f));
+			}
+			BoneHistRow = FString::Join(Parts, TEXT(","));
+		}
+
+		const FString Detail = FString::Printf(
+			TEXT("sim[%d] x=%.3f y=%.3f z=%.3f .. x=%.3f y=%.3f z=%.3f | span=(%.3f, %.3f, %.3f) max=%.3f | ")
+			TEXT("render[%d] span=(%.3f, %.3f, %.3f) max=%.3f z=%.3f..%.3f | tethers %d/%d ref=%.3f..%.3f | ")
+			TEXT("skim empty=%d bones=%d maxidx=%d wsum=%.4f..%.4f | kinematic=%d dynamic=%d | refbone=%s | %s ")
+			TEXT("| simbone_hist=[%s]"),
+			SimCount,
+			SimCount > 0 ? SimMin.X : 0.0f, SimCount > 0 ? SimMin.Y : 0.0f, SimCount > 0 ? SimMin.Z : 0.0f,
+			SimCount > 0 ? SimMax.X : 0.0f, SimCount > 0 ? SimMax.Y : 0.0f, SimCount > 0 ? SimMax.Z : 0.0f,
+			SimCount > 0 ? SimMax.X - SimMin.X : 0.0f,
+			SimCount > 0 ? SimMax.Y - SimMin.Y : 0.0f,
+			SimCount > 0 ? SimMax.Z - SimMin.Z : 0.0f,
+			SimCount > 0 ? FMath::Max3(SimMax.X - SimMin.X, SimMax.Y - SimMin.Y, SimMax.Z - SimMin.Z) : 0.0f,
+			RenCount,
+			RenCount > 0 ? RenMax.X - RenMin.X : 0.0f,
+			RenCount > 0 ? RenMax.Y - RenMin.Y : 0.0f,
+			RenCount > 0 ? RenMax.Z - RenMin.Z : 0.0f,
+			RenCount > 0 ? FMath::Max3(RenMax.X - RenMin.X, RenMax.Y - RenMin.Y, RenMax.Z - RenMin.Z) : 0.0f,
+			RenCount > 0 ? RenMin.Z : 0.0f,
+			RenCount > 0 ? RenMax.Z : 0.0f,
+			TetheredVerts,
+			TotalSimVerts,
+			TetheredVerts > 0 ? TetherMin : 0.0f,
+			TetheredVerts > 0 ? TetherMax : 0.0f,
+			SimEmptyWeights,
+			SimBones.Num(),
+			SimBoneMaxIndex,
+			SimCount > 0 ? SimWeightSumMin : 0.0f,
+			SimCount > 0 ? SimWeightSumMax : 0.0f,
+			KinematicVerts,
+			DynamicVerts,
+			*RefBone,
+			*SolverRow,
+			*BoneHistRow);
+		Pass(R, TEXT("measure"), Q, Detail);
+	}
+
 	if (!bAllSimValid)
 	{
 		Fail(R, TEXT("HasValidSimulationData() is false on at least one collection "
@@ -2154,6 +3032,343 @@ FGNClothAuthorResult UGNClothAuthorLibrary::RepairClothSimConstraints(
 	return R;
 }
 
+FGNClothAuthorResult UGNClothAuthorLibrary::ConfigureClothSolver(const FString& AssetPath)
+{
+	using namespace GNClothAuthorPrivate;
+	using namespace UE::Chaos::ClothAsset;
+
+	FGNClothAuthorResult R;
+	R.AssetPath = AssetPath;
+
+	UObject* const Raw = LoadObject<UObject>(nullptr, *AssetPath);
+	UChaosClothAsset* const Asset = Cast<UChaosClothAsset>(Raw);
+	if (Asset == nullptr)
+	{
+		Empty(R, TEXT("load"), FString::Printf(
+			TEXT("'%s' did not load as a UChaosClothAsset (got %s)."),
+			*AssetPath, Raw != nullptr ? *Raw->GetClass()->GetName() : TEXT("null")));
+		return R;
+	}
+
+	// ---- BEFORE -- so a later reader can tell a fix from a no-op -----------------------------
+	{
+		const FCollectionClothConstFacade C(ConstColls(Asset)[0]);
+		TMap<FString, float> N;
+		N.Add(TEXT("before_time_step"), C.GetSolverTimeStep());
+		N.Add(TEXT("before_sub_steps"), float(C.GetSolverSubSteps()));
+		Pass(R, TEXT("before"), N, FString::Printf(
+			TEXT("dt=%.5f substeps=%d (engine defaults: dt=0.03300 substeps=1)"),
+			C.GetSolverTimeStep(), C.GetSolverSubSteps()));
+	}
+
+	// ---- WRITE INTO THE ASSET'S OWN COLLECTIONS, THEN REBUILD THE MODEL ---------------------
+	// ⛔ NOT "write, then Build()": Build allocates NEW collections and its Initialize() only
+	// copies the solver group when the input passes `IsValid(Solvers) && HasSolverElement()`
+	// (CollectionClothFacade.cpp:748). Measured 2026-11-14: the write landed on the input
+	// ([dt=0.01667 sub=4]) and the asset read [dt=0.03300 sub=1] straight after. ApplySolverToAsset()
+	// carries the full derivation, inverts the order, and re-runs Build only to rebuild the model.
+	if (!ApplySolverToAsset(Asset, R, TEXT("asset"), /*bRebuildSimulationModel=*/true))
+	{
+		// Do not save: a solver group that did not survive is saved as "configured" and then
+		// simulates at the engine defaults again -- which is precisely how this defect hid.
+		return R;
+	}
+
+	// ---- SAVE + the byte count that comes from DISK rather than from the object --------------
+	UPackage* const Package = Asset->GetOutermost();
+	const FString Pkg = FPackageName::LongPackageNameToFilename(
+		Package->GetName(), FPackageName::GetAssetPackageExtension());
+	const int32 BytesBefore = IFileManager::Get().FileSize(*Pkg);
+	Package->MarkPackageDirty();
+	FSavePackageArgs SaveArgs;
+	SaveArgs.TopLevelFlags = RF_Public | RF_Standalone;
+	SaveArgs.SaveFlags = SAVE_NoError;
+	const bool bSaved = UPackage::SavePackage(Package, Asset, *Pkg, SaveArgs);
+	{
+		TMap<FString, float> N;
+		N.Add(TEXT("saved"), bSaved ? 1.0f : 0.0f);
+		N.Add(TEXT("file_bytes_before"), float(BytesBefore));
+		N.Add(TEXT("file_bytes_after"),
+		      bSaved ? float(IFileManager::Get().FileSize(*Pkg)) : 0.0f);
+		Pass(R, TEXT("save"), N, Pkg);
+	}
+	if (!bSaved)
+	{
+		Fail(R, FString::Printf(TEXT("SavePackage(%s) failed"), *Pkg));
+		return R;
+	}
+
+	R.bPassed = R.Failures.IsEmpty();
+	return R;
+}
+
+/**
+ * ? ADDED 2026-11-14 (w226). Re-run the skin-weight transfer on an EXISTING cloak against the
+ * GARMENT surface only, and refuse to save unless the hem stops riding the legs.
+ *
+ * WHY A SEPARATE ENTRY POINT INSTEAD OF RE-AUTHORING. `AuthorClothAsset` would also produce the
+ * corrected weights, because the fix lives inside `TransferBodySkinWeightsToCloth` and therefore
+ * applies to both. But a full re-author rebuilds the sheet, the render group, the materials, the
+ * solver configuration and the MaxDistance budget, and the last measured re-author (w209) landed
+ * the asset BACK at the exploded state and needed w214 + w223 to be re-applied by hand. This
+ * function touches exactly the two weight arrays the defect lives in and nothing else, so the
+ * solver (dt 0.01667 / 4 substeps) and the retuned MaxDistance budget survive it.
+ *
+ * THE GATE IS THE POINT. It does not merely re-read the arrays it wrote: it re-audits the asset's
+ * OWN collections with `AuditClothSkinweights` and refuses to save if ANY sim vertex is still
+ * carried by a foot, shin, thigh, upper arm, forearm or hand. That is the defect, stated as a
+ * predicate, so a future rig change or a material rename that silently defeats the garment filter
+ * fails here instead of shipping blades. The per-bone histogram is printed before AND after, so a
+ * receipt can show the change rather than assert it.
+ */
+FGNClothAuthorResult UGNClothAuthorLibrary::ReskinClothAssetToGarment(
+	const FString& AssetPath, const FString& SkeletalMeshPath)
+{
+	using namespace GNClothAuthorPrivate;
+	using namespace UE::Chaos::ClothAsset;
+
+	FGNClothAuthorResult R;
+	R.AssetPath = AssetPath;
+
+	UObject* const RawAsset = LoadObject<UObject>(nullptr, *AssetPath);
+	UChaosClothAsset* const Asset = Cast<UChaosClothAsset>(RawAsset);
+	if (Asset == nullptr)
+	{
+		Empty(R, TEXT("load_asset"), FString::Printf(
+			TEXT("'%s' did not load as a UChaosClothAsset (got %s)."),
+			*AssetPath, RawAsset != nullptr ? *RawAsset->GetClass()->GetName() : TEXT("null")));
+		return R;
+	}
+	UObject* const RawMesh = LoadObject<UObject>(nullptr, *SkeletalMeshPath);
+	USkeletalMesh* const Mesh = Cast<USkeletalMesh>(RawMesh);
+	if (Mesh == nullptr)
+	{
+		Empty(R, TEXT("load_mesh"), FString::Printf(
+			TEXT("'%s' did not load as a USkeletalMesh (got %s). The garment surface has to come ")
+			TEXT("from the mesh the cloth is bound to, or the weights describe a different rig."),
+			*SkeletalMeshPath, RawMesh != nullptr ? *RawMesh->GetClass()->GetName() : TEXT("null")));
+		return R;
+	}
+
+	// ---- BEFORE: the audit as it stands, so the change is a measurement ---------------------
+	{
+		FGNClothSkinweightAudit Before;
+		AuditClothSkinweights(Mesh->GetRefSkeleton(), ConstColls(Asset), Before);
+		TMap<FString, float> N;
+		N.Add(TEXT("sim_distinct_bones"), float(Before.BonesObserved.Num()));
+		N.Add(TEXT("sim_verts"), float(Before.SimVerts));
+		N.Add(TEXT("clean"), Before.IsClean() ? 1.0f : 0.0f);
+		Pass(R, TEXT("skinning_before"), N, Before.Describe());
+	}
+
+	// ---- WRITE: transfer per LOD, in place, on the asset's own collections ------------------
+	int32 LodsWritten = 0;
+	for (const TSharedRef<const FManagedArrayCollection>& Coll : ConstColls(Asset))
+	{
+		const TSharedRef<FManagedArrayCollection> Mutable =
+			ConstCastSharedRef<FManagedArrayCollection>(Coll);
+		FCollectionClothFacade Cloth(Mutable);
+		if (!Cloth.IsValid())
+		{
+			Fail(R, FString::Printf(
+				TEXT("collection %d is not a valid cloth collection, so its sim weights cannot be ")
+				TEXT("written. Refusing a partial reskin."), LodsWritten));
+			return R;
+		}
+		FString TransferNotes;
+		if (!TransferBodySkinWeightsToCloth(Mesh, Cloth, TransferNotes))
+		{
+			Fail(R, FString::Printf(TEXT("lod%d: the garment-restricted transfer failed: %s"),
+			                        LodsWritten, *TransferNotes));
+			return R;
+		}
+		if (!TransferNotes.IsEmpty())
+		{
+			// Non-fatal notes are SURFACED, never swallowed: they carry the garment triangle
+			// counts, and a GARMENT NOT FOUND note is the difference between this fix and the
+			// defect it removes.
+			Pass(R, FString::Printf(TEXT("lod%d.transfer"), LodsWritten), {}, TransferNotes);
+		}
+		++LodsWritten;
+	}
+	if (LodsWritten == 0)
+	{
+		Fail(R, TEXT("the asset holds 0 collections; nothing was reskinned."));
+		return R;
+	}
+
+	// ---- REBUILD: the simulation model carries its own copy of the bone arrays --------------
+	PRAGMA_DISABLE_DEPRECATION_WARNINGS
+	Asset->Build(nullptr);
+	PRAGMA_ENABLE_DEPRECATION_WARNINGS
+
+	// ---- AFTER: re-audit the ASSET, not the refs written above ------------------------------
+	FGNClothSkinweightAudit After;
+	AuditClothSkinweights(Mesh->GetRefSkeleton(), ConstColls(Asset), After);
+	{
+		TMap<FString, float> N;
+		N.Add(TEXT("sim_distinct_bones"), float(After.BonesObserved.Num()));
+		N.Add(TEXT("sim_verts"), float(After.SimVerts));
+		N.Add(TEXT("sim_skinned_to_nonzero"), float(After.SimSkinnedToNonZeroBone));
+		N.Add(TEXT("sim_models"), float(Asset->GetNumClothSimulationModels()));
+		N.Add(TEXT("clean"), After.IsClean() ? 1.0f : 0.0f);
+		Pass(R, TEXT("skinning_after"), N, After.Describe());
+	}
+
+	// The gate: no sim vertex may ride a limb. Prefix match because the rig names them
+	// `foot_L` / `shin_R` / `hand_L`, and a hard-coded full name list would go stale on the
+	// first side swap -- which is the shape of failure this project has already paid for.
+	const TCHAR* const LimbPrefixes[] = {
+		TEXT("foot_"), TEXT("shin_"), TEXT("thigh_"),
+		TEXT("upperarm_"), TEXT("forearm_"), TEXT("hand_") };
+	int32 LimbBoundVertices = 0;
+	TArray<FString> LimbRows;
+	for (const TPair<FString, int32>& BoneRow : After.SimBoneVertexCount)
+	{
+		for (const TCHAR* const Prefix : LimbPrefixes)
+		{
+			if (BoneRow.Key.StartsWith(Prefix))
+			{
+				LimbBoundVertices += BoneRow.Value;
+				LimbRows.Add(FString::Printf(TEXT("%s:%d"), *BoneRow.Key, BoneRow.Value));
+				break;
+			}
+		}
+	}
+	{
+		TMap<FString, float> N;
+		N.Add(TEXT("limb_bound_vertices"), float(LimbBoundVertices));
+		N.Add(TEXT("limb_bones"), float(LimbRows.Num()));
+		Pass(R, TEXT("garment_gate"), N,
+		     LimbRows.IsEmpty() ? FString(TEXT("no sim vertex rides a limb"))
+		                        : FString::Join(LimbRows, TEXT(",")));
+	}
+	if (LimbBoundVertices > 0)
+	{
+		Fail(R, FString::Printf(
+			TEXT("%d sim vertices are still carried by limb bones after the garment-restricted ")
+			TEXT("transfer (%s). The sheet's hem rides the legs, which tears it into blades as ")
+			TEXT("soon as the legs move. NOT saved."),
+			LimbBoundVertices, *FString::Join(LimbRows, TEXT(","))));
+		return R;
+	}
+	if (!After.IsClean())
+	{
+		Fail(R, TEXT("the reskinned asset does not pass the skin-weight audit. NOT saved."));
+		return R;
+	}
+	if (Asset->GetNumClothSimulationModels() == 0)
+	{
+		Fail(R, TEXT("GetNumClothSimulationModels() == 0 after the rebuild, so the new weights ")
+		            TEXT("never reached a model that simulates. NOT saved."));
+		return R;
+	}
+
+	// ---- SAVE + a byte count that comes from DISK rather than from the object ----------------
+	UPackage* const Package = Asset->GetOutermost();
+	const FString Pkg = FPackageName::LongPackageNameToFilename(
+		Package->GetName(), FPackageName::GetAssetPackageExtension());
+	const int32 BytesBefore = IFileManager::Get().FileSize(*Pkg);
+	Package->MarkPackageDirty();
+	FSavePackageArgs SaveArgs;
+	SaveArgs.TopLevelFlags = RF_Public | RF_Standalone;
+	SaveArgs.SaveFlags = SAVE_NoError;
+	const bool bSaved = UPackage::SavePackage(Package, Asset, *Pkg, SaveArgs);
+	{
+		TMap<FString, float> N;
+		N.Add(TEXT("saved"), bSaved ? 1.0f : 0.0f);
+		N.Add(TEXT("file_bytes_before"), float(BytesBefore));
+		N.Add(TEXT("file_bytes_after"),
+		      bSaved ? float(IFileManager::Get().FileSize(*Pkg)) : 0.0f);
+		Pass(R, TEXT("save"), N, Pkg);
+	}
+	if (!bSaved)
+	{
+		Fail(R, FString::Printf(TEXT("SavePackage(%s) failed"), *Pkg));
+		return R;
+	}
+
+	R.bPassed = R.Failures.IsEmpty();
+	return R;
+}
+
+FGNClothAuthorResult UGNClothAuthorLibrary::ApplyClothMaxDistance(
+	const FString& AssetPath, const float LowCm, const float HighCm, FString& Failures)
+{
+	using namespace GNClothAuthorPrivate;
+	using namespace UE::Chaos::ClothAsset;
+	using namespace ::Chaos::Softs;
+
+	FGNClothAuthorResult R;
+	R.AssetPath = AssetPath;
+
+	UObject* const Raw = LoadObject<UObject>(nullptr, *AssetPath);
+	UChaosClothAsset* const Asset = Cast<UChaosClothAsset>(Raw);
+	if (Asset == nullptr)
+	{
+		Empty(R, TEXT("load"), FString::Printf(
+			TEXT("'%s' did not load as a UChaosClothAsset (got %s)."),
+			*AssetPath, Raw != nullptr ? *Raw->GetClass()->GetName() : TEXT("null")));
+		Failures = R.Failures;
+		return R;
+	}
+
+	// ---- BEFORE -- a later reader must be able to tell a fix from a no-op --------------------
+	const FName KeyName(TEXT("MaxDistance"));
+	for (const TSharedRef<const FManagedArrayCollection>& Lod : ConstColls(Asset))
+	{
+		const FCollectionPropertyConstFacade P(Lod);
+		const int32 Key = P.GetKeyNameIndex(KeyName);
+		TMap<FString, float> N;
+		N.Add(TEXT("low_cm"), Key != INDEX_NONE ? P.GetLowValue<float>(Key) : -1.0f);
+		N.Add(TEXT("high_cm"), Key != INDEX_NONE ? P.GetHighValue<float>(Key) : -1.0f);
+		Pass(R, TEXT("before"), N, FString::Printf(
+			TEXT("MaxDistance %.2f..%.2f cm (weight map '%s')"),
+			Key != INDEX_NONE ? P.GetLowValue<float>(Key) : -1.0f,
+			Key != INDEX_NONE ? P.GetHighValue<float>(Key) : -1.0f,
+			Key != INDEX_NONE ? *P.GetStringValue(Key) : TEXT("<missing>")));
+		break;  // one row is enough to state the before-state; the write loop covers every LOD
+	}
+
+	if (!ApplyMaxDistanceToAsset(Asset, R, TEXT("asset"), LowCm, HighCm,
+	                             /*bRebuildSimulationModel=*/true))
+	{
+		// Do not save: a budget that did not survive the rebuild is saved as "retuned" and then
+		// simulates with the old model -- exactly the shape of the solver defect that hid for days.
+		Failures = R.Failures;
+		return R;
+	}
+
+	// ---- SAVE + a byte count that comes from DISK rather than from the object ---------------
+	UPackage* const Package = Asset->GetOutermost();
+	const FString Pkg = FPackageName::LongPackageNameToFilename(
+		Package->GetName(), FPackageName::GetAssetPackageExtension());
+	const int32 BytesBefore = IFileManager::Get().FileSize(*Pkg);
+	Package->MarkPackageDirty();
+	FSavePackageArgs SaveArgs;
+	SaveArgs.TopLevelFlags = RF_Public | RF_Standalone;
+	SaveArgs.SaveFlags = SAVE_NoError;
+	const bool bSaved = UPackage::SavePackage(Package, Asset, *Pkg, SaveArgs);
+	{
+		TMap<FString, float> N;
+		N.Add(TEXT("saved"), bSaved ? 1.0f : 0.0f);
+		N.Add(TEXT("file_bytes_before"), float(BytesBefore));
+		N.Add(TEXT("file_bytes_after"),
+		      bSaved ? float(IFileManager::Get().FileSize(*Pkg)) : 0.0f);
+		Pass(R, TEXT("save"), N, Pkg);
+	}
+	if (!bSaved)
+	{
+		Fail(R, FString::Printf(TEXT("SavePackage(%s) failed"), *Pkg));
+		Failures = R.Failures;
+		return R;
+	}
+
+	Failures = R.Failures;
+	R.bPassed = R.Failures.IsEmpty();
+	return R;
+}
+
 FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 	const FString& SkeletalMeshPath, const FString& OutputAssetPath,
 	FString& Failures, FName ReferenceBone, FString PhysicsAssetPath)
@@ -2237,6 +3452,11 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 	Cloth.SetReferenceBoneName(ReferenceBone);
 
 	// Solvers. CollectionClothFacade.h:318-324.
+	// ⛔ THIS WRITE IS NOT SUFFICIENT AND MUST NOT BE TRUSTED. It runs before the collection has
+	// a Solvers element, and SetSolverTimeStep (:1061-1074) writes (*Array)[0] with NO element
+	// guard, so all four values below are LOST here -- measured 2026-11-14: the saved asset reads
+	// back dt=0.03300 substeps=1, i.e. FDefaultSolver. The authoritative write is [6b], through
+	// ApplySolverConfiguration(), which runs once the element exists and verifies by read-back.
 	Cloth.SetSolverGravity(SolverGravity);
 	Cloth.SetSolverAirDamping(SolverAirDamping);
 	Cloth.SetSolverTimeStep(SolverTimeStep);
@@ -2442,6 +3662,17 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 		Failures = R.Failures;
 		return R;
 	}
+
+	// ---- [6b] solver configuration -- DELIBERATELY MOVED BEYOND [7] ------------------------
+	// The four values used to be written here, then at [3], and in both positions they were
+	// lost: `UChaosClothAsset::Build(InClothCollections, ...)` does NOT carry the input across.
+	// It allocates a NEW collection per LOD and copies the Solvers group only when the input
+	// passes `IsValid(Solvers) && HasSolverElement()` (CollectionClothFacade.cpp:748), and
+	// `Append` (:759) has no Solvers section at all -- so after Build the asset reads
+	// dt=0.03300 / 1 sub-step, i.e. `FDefaultSolver`, which is what the shipped asset did for
+	// five receipts. The authoritative write is now in [9], AFTER the build, through
+	// ApplySolverToAsset(), which patches the asset's own collections and re-runs the model
+	// build. Do not move it back here.
 
 	// ---- [7] build the asset --------------------------------------------------------------
 	// Deliberately NOT via UChaosClothAssetFactory: ClothAssetFactory.cpp:41-52 opens a modal
@@ -2812,6 +4043,21 @@ FGNClothAuthorResult UGNClothAuthorLibrary::AuthorClothAsset(
 	{
 		Fail(R, FString::Printf(TEXT("UChaosClothAsset::Build reported: %s"),
 		                        *ErrorText.ToString()));
+	}
+
+	// ---- [9] solver configuration, AFTER the build ------------------------------------------
+	// After, not before, and the difference is the whole defect: `Build` above constructs new
+	// collections and copies the Solvers group only through `Initialize`, gated on
+	// `Other.IsValid(Solvers) && Other.HasSolverElement()` (CollectionClothFacade.cpp:748).
+	// Writing earlier therefore leaves the ASSET's collections at `FDefaultSolver`, i.e.
+	// dt=0.03300 with ONE sub-step, while every read-back taken before Build reports the
+	// authored values. ApplySolverToAsset() patches the asset's own collections and re-runs
+	// `Build(nullptr)`, which is the call that rebuilds `ClothSimulationModel` from them
+	// (ClothAsset.cpp:610, :636) -- the values must be in the model, not just in the data.
+	if (!ApplySolverToAsset(Asset, R, TEXT("solver"), /*bRebuildSimulationModel=*/true))
+	{
+		Failures = R.Failures;
+		return R;
 	}
 	// The gate is re-evaluated, not cached from the readback above: Build() at the line above
 	// is another engine call that could in principle touch the collections, so the condition
@@ -4845,6 +6091,798 @@ FGNClothAuthorResult UGNClothAuthorLibrary::BindClothAssetToSection(
 	return R;
 }
 
+// ---- the sim->render mapping, measured rather than assumed -----------------------------------
+// `FSkelMeshSection::ClothMappingDataLODs[0]` holds one `FMeshToMeshVertData` per RENDER vertex of
+// the section (SkeletalMeshTypes.h:94-116). Each entry names three SIM vertices and a barycentric
+// plus a static flag in `SourceMeshVertIndices[3]` (0xFFFF = normal skinning, anything else = use
+// the sim). `ComputeVertexContributions` (ClothingMeshUtils.cpp:1150-1201) decides that flag at
+// BIND time from the `MaxDistance` weight map, and the engine only ever regenerates the array from
+// editor tooling -- so this struct's numbers are the state the renderer is actually walking.
+namespace GNClothMappingPrivate
+{
+	struct FStats
+	{
+		int32 Entries = 0;
+		int32 Static = 0;
+		int32 Cloth = 0;
+		int32 Blend = 0;
+		int32 MaxSrc = -1;
+		int32 OutOfRange = 0;
+		int32 NonFinite = 0;
+
+		// ---- NON-DEGENERACY: well-formed is not the same as useful -------------------------------
+		// Every gate above can pass on a mapping that renders the garment as flat panes: an entry
+		// whose three indices name a VALID triangle, with a finite barycentric that sums to 1, is
+		// well-formed even if ten thousand render vertices all name the SAME triangle. Three
+		// quantities separate the two cases, and none of them was ever read here:
+		//   DistinctTris  how many different sim triangles the section is spread over. A decimated
+		//                 proxy of ~5.1k vertices has ~10k triangles; thousands of render vertices
+		//                 sharing a handful of triangles is a collapsed mapping.
+		//   UniqueSimVerts how many distinct sim vertices are referenced at all.
+		//   BaryNeg/BaryNegWorst  entries whose barycentric is NEGATIVE. A negative barycentric is
+		//                 not an error in itself -- GenerateMeshToMeshVertData legitimately
+		//                 extrapolates a vertex slightly outside its triangle -- but the resolved
+		//                 position is then OUTSIDE the triangle's plane, and with a coarse proxy
+		//                 triangle that extrapolation is metres long. What a blade is.
+		int32 DistinctTris = 0;
+		int32 UniqueSimVerts = 0;
+		int32 BaryNeg = 0;
+		float BaryNegWorst = 0.f;
+		int32 BarySumBad = 0;
+
+		FString Describe() const
+		{
+			return FString::Printf(
+				TEXT("entries=%d static=%d cloth=%d blend=%d max_src_index=%d out_of_range=%d "
+				     "nonfinite=%d distinct_tris=%d unique_sim_verts=%d bary_neg=%d "
+				     "bary_neg_worst=%.3f bary_sum_bad=%d"),
+				Entries, Static, Cloth, Blend, MaxSrc, OutOfRange, NonFinite, DistinctTris,
+				UniqueSimVerts, BaryNeg, BaryNegWorst, BarySumBad);
+		}
+	};
+
+	// `SimVerts` may be 0/negative when the sim model could not be read; the index-range check is
+	// then skipped rather than reported as zero overflows, because "no bound to compare against"
+	// and "nothing out of range" are different claims.
+	static FStats Measure(const FSkelMeshSection& Section, const int32 SimVerts)
+	{
+		FStats S;
+		if (Section.ClothMappingDataLODs.Num() == 0)
+		{
+			return S;
+		}
+		const TArray<FMeshToMeshVertData>& Map = Section.ClothMappingDataLODs[0];
+		S.Entries = Map.Num();
+		TSet<uint64> Tris;
+		TSet<uint16> SimVertsSeen;
+		Tris.Reserve(Map.Num());
+		SimVertsSeen.Reserve(Map.Num());
+		for (const FMeshToMeshVertData& D : Map)
+		{
+			if (D.SourceMeshVertIndices[3] == 0xFFFF)
+			{
+				++S.Static;
+			}
+			else if (D.SourceMeshVertIndices[3] == 0)
+			{
+				++S.Cloth;
+			}
+			else
+			{
+				++S.Blend;
+			}
+			for (int32 k = 0; k < 3; ++k)
+			{
+				const int32 Idx = int32(D.SourceMeshVertIndices[k]);
+				S.MaxSrc = FMath::Max(S.MaxSrc, Idx);
+				SimVertsSeen.Add(D.SourceMeshVertIndices[k]);
+				if (SimVerts > 0 && Idx >= SimVerts)
+				{
+					++S.OutOfRange;
+				}
+			}
+			// The triangle's identity as the three indices in the order the binder wrote them.
+			Tris.Add((uint64(D.SourceMeshVertIndices[0]) << 32)
+				| (uint64(D.SourceMeshVertIndices[1]) << 16)
+				| uint64(D.SourceMeshVertIndices[2]));
+			const FVector4f& P = D.PositionBaryCoordsAndDist;
+			if (!FMath::IsFinite(P.X) || !FMath::IsFinite(P.Y) || !FMath::IsFinite(P.Z)
+				|| !FMath::IsFinite(P.W))
+			{
+				++S.NonFinite;
+			}
+			else
+			{
+				const float Worst = FMath::Min3(P.X, P.Y, P.Z);
+				if (Worst < 0.f)
+				{
+					++S.BaryNeg;
+					S.BaryNegWorst = FMath::Min(S.BaryNegWorst, Worst);
+				}
+				if (FMath::Abs(P.X + P.Y + P.Z - 1.f) > 0.01f)
+				{
+					++S.BarySumBad;
+				}
+			}
+		}
+		S.DistinctTris = Tris.Num();
+		S.UniqueSimVerts = SimVertsSeen.Num();
+		return S;
+	}
+
+	// ---- does each entry actually land on its own render vertex? -------------------------------
+	// The strongest correspondence test there is, and it needs no simulation: resolve the mapping
+	// against the sheet's REST positions and compare with the vertex's own rest position. A render
+	// vertex the sheet genuinely covers resolves within a fraction of a centimetre (the sheet is
+	// the garment's OUTER skin, so its partner on the inner skin sits ~0.5 cm away). A vertex the
+	// sheet does not cover resolves metres away -- the hood is 45 cm above the sheet's top, and
+	// `bary_neg_worst=-274.35` is that distance in triangle-widths.
+	//
+	// `W` (the offset along the sim triangle's normal) is deliberately ignored: it is 1-3 cm on
+	// this sheet and including it would need the triangle's reconstructed normal, while the
+	// quantity that matters -- covered vs not covered -- is decided by tens of centimetres.
+	struct FResolve
+	{
+		int32 Tested = 0;
+		int32 SkippedStatic = 0;
+		float MaxErr = 0.f;
+		float AvgErr = 0.f;
+		int32 Over1 = 0;
+		int32 Over2 = 0;
+		int32 Over5 = 0;
+		int32 Over10 = 0;
+		int32 Over20 = 0;
+
+		// STATIC entries are measured too, because "the binder flagged it static" and "the sheet
+		// covers it" are different claims and the first does not imply the second. Whatever the
+		// binder decided, a vertex whose rest position is 45 cm from its own sim triangle tells you
+		// the sheet does not reach it.
+		int32 StaticTested = 0;
+		int32 StaticOver2 = 0;
+		float StaticMaxErr = 0.f;
+
+		// Per-height buckets, because the two halves of this section live at different z: the skirt
+		// (and its lining) below ~144, the hood above ~147. A single max error cannot say which half
+		// failed, and the remedy is completely different for each.
+		static constexpr int32 NumBands = 6;
+		static int32 BandOf(const float Z)
+		{
+			if (Z < 40.f) { return 0; }
+			if (Z < 80.f) { return 1; }
+			if (Z < 120.f) { return 2; }
+			if (Z < 144.5f) { return 3; }
+			if (Z < 170.f) { return 4; }
+			return 5;
+		}
+		static const TCHAR* BandName(const int32 i)
+		{
+			static const TCHAR* const Names[NumBands] =
+				{ TEXT("<40"), TEXT("40-80"), TEXT("80-120"), TEXT("120-144"), TEXT("144-170"),
+				  TEXT(">=170") };
+			return Names[i];
+		}
+		int32 DynBandN[NumBands] = {};
+		int32 DynBandOver2[NumBands] = {};
+		int32 StatBandN[NumBands] = {};
+		int32 StatBandOver2[NumBands] = {};
+
+		FString Describe() const
+		{
+			FString DynBands, StatBands;
+			for (int32 i = 0; i < NumBands; ++i)
+			{
+				DynBands += FString::Printf(TEXT("%s%s:%d/%d"), i ? TEXT(" ") : TEXT(""),
+					BandName(i), DynBandOver2[i], DynBandN[i]);
+				StatBands += FString::Printf(TEXT("%s%s:%d/%d"), i ? TEXT(" ") : TEXT(""),
+					BandName(i), StatBandOver2[i], StatBandN[i]);
+			}
+			return FString::Printf(
+				TEXT("tested=%d static_skipped=%d max_err=%.2f avg_err=%.2f over1=%d over2=%d "
+				     "over5=%d over10=%d over20=%d | static_tested=%d static_over2=%d "
+				     "static_max_err=%.2f | dyn_over2/n[%s] | stat_over2/n[%s]"),
+				Tested, SkippedStatic, MaxErr, AvgErr, Over1, Over2, Over5, Over10, Over20,
+				StaticTested, StaticOver2, StaticMaxErr, *DynBands, *StatBands);
+		}
+	};
+
+	static FResolve MeasureResolve(const TArray<FMeshToMeshVertData>& Map,
+		const TArray<FVector3f>& SimRest, const TArray<FVector3f>& Target)
+	{
+		FResolve Out;
+		const int32 N = FMath::Min(Map.Num(), Target.Num());
+		double Sum = 0.0;
+		for (int32 i = 0; i < N; ++i)
+		{
+			const FMeshToMeshVertData& D = Map[i];
+			const int32 I0 = int32(D.SourceMeshVertIndices[0]);
+			const int32 I1 = int32(D.SourceMeshVertIndices[1]);
+			const int32 I2 = int32(D.SourceMeshVertIndices[2]);
+			if (!SimRest.IsValidIndex(I0) || !SimRest.IsValidIndex(I1) || !SimRest.IsValidIndex(I2))
+			{
+				continue;
+			}
+			const FVector4f& B = D.PositionBaryCoordsAndDist;
+			if (!FMath::IsFinite(B.X) || !FMath::IsFinite(B.Y) || !FMath::IsFinite(B.Z))
+			{
+				continue;
+			}
+			const FVector3f Resolved = SimRest[I0] * B.X + SimRest[I1] * B.Y + SimRest[I2] * B.Z;
+			const float Err = (Resolved - Target[i]).Size();
+			const int32 Band = FResolve::BandOf(Target[i].Z);
+			const bool bStatic = D.SourceMeshVertIndices[3] == 0xFFFF;
+			if (bStatic)
+			{
+				++Out.StaticTested;
+				Out.StatBandN[Band] += 1;
+				if (Err > 2.f)
+				{
+					++Out.StaticOver2;
+					Out.StatBandOver2[Band] += 1;
+				}
+				Out.StaticMaxErr = FMath::Max(Out.StaticMaxErr, Err);
+				++Out.SkippedStatic;
+				continue;
+			}
+			++Out.Tested;
+			Out.DynBandN[Band] += 1;
+			if (Err > 2.f)
+			{
+				Out.DynBandOver2[Band] += 1;
+			}
+			Sum += double(Err);
+			Out.MaxErr = FMath::Max(Out.MaxErr, Err);
+			Out.Over1 += Err > 1.f ? 1 : 0;
+			Out.Over2 += Err > 2.f ? 1 : 0;
+			Out.Over5 += Err > 5.f ? 1 : 0;
+			Out.Over10 += Err > 10.f ? 1 : 0;
+			Out.Over20 += Err > 20.f ? 1 : 0;
+		}
+		Out.AvgErr = Out.Tested > 0 ? float(Sum / double(Out.Tested)) : 0.f;
+		return Out;
+	}
+}
+
+FGNClothAuthorResult UGNClothAuthorLibrary::RebindClothSectionMapping(
+	const FString& SkeletalMeshPath, const int32 MeshLodIndex, const int32 SectionIndex,
+	const bool bSave)
+{
+	using namespace GNClothAuthorPrivate;
+	FGNClothAuthorResult R;
+	R.AssetPath = SkeletalMeshPath;
+
+#if !WITH_EDITOR
+	// The mapping lives on FSkeletalMeshLODModel / FSkelMeshSection, both WITH_EDITORONLY_DATA.
+	// Refused with its reason rather than passed quietly: a packaged build cannot regenerate this
+	// data, and a silent success would make an inert run look like a repair.
+	Empty(R, TEXT("editor_only"),
+		TEXT("RebindClothSectionMapping is an AUTHORING operation: ClothMappingDataLODs lives on "
+		     "FSkelMeshSection (WITH_EDITORONLY_DATA). Run it in the editor; the mapping it writes "
+		     "is saved INTO the mesh and needs no editor at runtime."));
+	R.bPassed = false;
+	return R;
+#else
+	USkeletalMesh* const Mesh = LoadObject<USkeletalMesh>(nullptr, *SkeletalMeshPath);
+	if (!Mesh)
+	{
+		Empty(R, TEXT("mesh"),
+			FString::Printf(TEXT("skeletal mesh %s did not load"), *SkeletalMeshPath));
+		return R;
+	}
+	FSkeletalMeshModel* const Imported = Mesh->GetImportedModel();
+	if (!Imported || !Imported->LODModels.IsValidIndex(MeshLodIndex))
+	{
+		Empty(R, TEXT("lod"), FString::Printf(
+			TEXT("LOD %d is not in the imported model (%d LOD model(s))"),
+			MeshLodIndex, Imported ? Imported->LODModels.Num() : 0));
+		return R;
+	}
+	FSkeletalMeshLODModel& LOD = Imported->LODModels[MeshLodIndex];
+	if (!LOD.Sections.IsValidIndex(SectionIndex))
+	{
+		Empty(R, TEXT("section"), FString::Printf(
+			TEXT("section %d is not in LOD %d (%d section(s))"),
+			SectionIndex, MeshLodIndex, LOD.Sections.Num()));
+		return R;
+	}
+
+	// The wrapper is resolved through the ENGINE'S OWN lookup, which is the same path the renderer
+	// and FSkeletalMeshClothingSystemUtilities walk. A guid read back from a field we wrote
+	// ourselves would only prove that assignment works.
+	UClothingAssetBase* const Binding = Mesh->GetSectionClothingAsset(MeshLodIndex, SectionIndex);
+	if (!Binding)
+	{
+		Empty(R, TEXT("binding"), FString::Printf(
+			TEXT("section %d of LOD %d resolves no cloth asset, so there is no mapping to rebuild. "
+			     "This function re-binds an EXISTING wrapper; BindClothAssetToSection is what "
+			     "creates one."), SectionIndex, MeshLodIndex));
+		return R;
+	}
+
+	// The cloth LOD the section was bound to, and the sim model's vertex count. The second number
+	// is the bound every source index has to be below -- without it, "index 16692" looks like an
+	// ordinary number instead of an out-of-range read.
+	const FSkelMeshSourceSectionUserData& UserData =
+		FSkelMeshSourceSectionUserData::GetSourceSectionUserData(LOD.UserSectionsData,
+			LOD.Sections[SectionIndex]);
+	const int32 ClothLod = int32(UserData.ClothingData.AssetLodIndex);
+
+	int32 SimVerts = 0;
+	int32 SimModelIndex = INDEX_NONE;
+	// ---- do the two surfaces even occupy the same place? --------------------------------------
+	// `BindToSkeletalMesh` builds the mapping from exactly two vertex sets
+	// (ClothAssetSKMClothingAsset.cpp:432-476): the SKM section's `SoftVertices` as the TARGET, and
+	// `ClothSimulationModel->GetPositions()` as the SOURCE, matched by a 100 cm kernel that is
+	// allowed to EXTRAPOLATE. When the two coincide, every render vertex has a triangle under it
+	// and its barycentric stays inside [0,1]. When the source sits somewhere else, the kernel finds
+	// the nearest patch instead of the right one and the generation extrapolates -- which is the
+	// measured `bary_neg_worst=-274.35`. Reporting both boxes in one stage is the only measurement
+	// that separates "the binder is broken" from "the two surfaces disagree", and the remedy is
+	// different for each.
+	FVector3f SimMin(1.0e30f, 1.0e30f, 1.0e30f), SimMax(-1.0e30f, -1.0e30f, -1.0e30f), SimC(0.f);
+	FVector3f TarMin(1.0e30f, 1.0e30f, 1.0e30f), TarMax(-1.0e30f, -1.0e30f, -1.0e30f), TarC(0.f);
+	int32 SimN = 0;
+	int32 TarN = 0;
+	TArray<FVector3f> SimPts;
+	TArray<FVector3f> TarPts;
+	if (const UChaosClothAssetSKMClothingAsset* const Wrapper =
+			Cast<UChaosClothAssetSKMClothingAsset>(Binding))
+	{
+		SimModelIndex = Wrapper->GetClothSimulationModelIndex();
+		if (const UChaosClothAssetBase* const Inner = Wrapper->GetAsset())
+		{
+			if (SimModelIndex != INDEX_NONE)
+			{
+				if (const TSharedPtr<const FChaosClothSimulationModel> Model =
+						Inner->GetClothSimulationModel(SimModelIndex))
+				{
+					SimVerts = Model->GetNumVertices(ClothLod);
+					const TConstArrayView<FVector3f> Source = Model->GetPositions(ClothLod);
+					SimPts.Reserve(Source.Num());
+					for (const FVector3f& P : Source)
+					{
+						SimPts.Add(P);
+						SimMin = FVector3f(FMath::Min(SimMin.X, P.X), FMath::Min(SimMin.Y, P.Y),
+							FMath::Min(SimMin.Z, P.Z));
+						SimMax = FVector3f(FMath::Max(SimMax.X, P.X), FMath::Max(SimMax.Y, P.Y),
+							FMath::Max(SimMax.Z, P.Z));
+						SimC += P;
+					}
+					SimN = SimPts.Num();
+					if (SimN > 0)
+					{
+						SimC /= float(SimN);
+					}
+				}
+			}
+		}
+	}
+	{
+		const FSkelMeshSection& TarSec = LOD.Sections[SectionIndex];
+		TarPts.Reserve(TarSec.SoftVertices.Num());
+		for (const FSoftSkinVertex& V : TarSec.SoftVertices)
+		{
+			const FVector3f& P = V.Position;
+			TarPts.Add(P);
+			TarMin = FVector3f(FMath::Min(TarMin.X, P.X), FMath::Min(TarMin.Y, P.Y),
+				FMath::Min(TarMin.Z, P.Z));
+			TarMax = FVector3f(FMath::Max(TarMax.X, P.X), FMath::Max(TarMax.Y, P.Y),
+				FMath::Max(TarMax.Z, P.Z));
+			TarC += P;
+		}
+		TarN = TarSec.SoftVertices.Num();
+		if (TarN > 0)
+		{
+			TarC /= float(TarN);
+		}
+	}
+	if (SimN > 0 && TarN > 0)
+	{
+		// What each section IS, not just how many vertices it has. A cloth binding is PER SECTION,
+		// so the only question that decides the remedy is whether the cloak is alone in section 2 or
+		// shares it with the rest of the body: if it shares it, the sheet can never cover the
+		// section, the binder must extrapolate somewhere, and no mapping repair can fix that.
+		FString Table;
+		const TArray<FSkeletalMaterial>& Mats = Mesh->GetMaterials();
+		for (int32 SI = 0; SI < LOD.Sections.Num(); ++SI)
+		{
+			const FSkelMeshSection& Sec = LOD.Sections[SI];
+			const int32 Slot = int32(Sec.MaterialIndex);
+			const FString MatName = Mats.IsValidIndex(Slot) && Mats[Slot].MaterialInterface
+				? Mats[Slot].MaterialInterface->GetName()
+				: FString(TEXT("null"));
+			FVector3f Lo(1.0e30f, 1.0e30f, 1.0e30f), Hi(-1.0e30f, -1.0e30f, -1.0e30f);
+			for (const FSoftSkinVertex& V : Sec.SoftVertices)
+			{
+				Lo = FVector3f(FMath::Min(Lo.X, V.Position.X), FMath::Min(Lo.Y, V.Position.Y),
+					FMath::Min(Lo.Z, V.Position.Z));
+				Hi = FVector3f(FMath::Max(Hi.X, V.Position.X), FMath::Max(Hi.Y, V.Position.Y),
+					FMath::Max(Hi.Z, V.Position.Z));
+			}
+			Table += FString::Printf(
+				TEXT("[%d slot=%d mat=%s verts=%d tris=%d z=%.1f..%.1f y=%.1f..%.1f x=%.1f..%.1f] "),
+				SI, Slot, *MatName, Sec.GetNumVertices(), int32(Sec.NumTriangles),
+				Lo.Z, Hi.Z, Lo.Y, Hi.Y, Lo.X, Hi.X);
+		}
+		TMap<FString, float> N;
+		N.Add(TEXT("sections"), float(LOD.Sections.Num()));
+		Pass(R, TEXT("sections"), N, Table);
+	}
+	if (SimN > 0 && TarN > 0)
+	{
+		// Source vertices that fall inside the target's own box. A decimated copy of the garment
+		// scores ~100 %; a source in another frame or at another size scores low, and that is the
+		// number that names the defect.
+		int32 Covered = 0;
+		for (const FVector3f& P : SimPts)
+		{
+			if (P.X >= TarMin.X && P.X <= TarMax.X && P.Y >= TarMin.Y && P.Y <= TarMax.Y
+				&& P.Z >= TarMin.Z && P.Z <= TarMax.Z)
+			{
+				++Covered;
+			}
+		}
+		// ---- is the sheet in the garment's own frame? ------------------------------------------
+		// A bounding box cannot answer this. A cloak that flares backwards and a hood that overhangs
+		// forwards produce the same two y extremes as a Y-MIRRORED sheet does, so `sim_in_target_box`
+		// reads 97.5 % in both cases and a mirror is invisible to the instrument that was used.
+		// A nearest-neighbour distance is not: if the sheet is the garment's own outer skin, every
+		// sheet vertex has a garment vertex within a few millimetres; if it is mirrored it lands on
+		// the far side of a 47 cm deep body and reads centimetres. The two reflected arms are
+		// measured on purpose -- an instrument that cannot report the failure it is looking for is
+		// not evidence -- and the x-mirror is the specificity control, because the garment is not
+		// symmetric in x.
+		auto NearestStats = [](const TArray<FVector3f>& From, const TArray<FVector3f>& To,
+			const bool bMirrorY, const bool bMirrorX, float& Mean, float& P90, float& Max)
+		{
+			TArray<float> D;
+			D.Reserve(From.Num());
+			for (const FVector3f& A : From)
+			{
+				const float AX = bMirrorX ? -A.X : A.X;
+				const float AY = bMirrorY ? -A.Y : A.Y;
+				float Best = 1.0e30f;
+				for (const FVector3f& B : To)
+				{
+					const float DX = AX - B.X, DY = AY - B.Y, DZ = A.Z - B.Z;
+					const float S = DX * DX + DY * DY + DZ * DZ;
+					if (S < Best) { Best = S; }
+				}
+				D.Add(FMath::Sqrt(Best));
+			}
+			D.Sort();
+			Mean = 0.f;
+			if (D.Num() > 0)
+			{
+				double Sum = 0.0;
+				for (const float V : D) { Sum += double(V); }
+				Mean = float(Sum / double(D.Num()));
+				P90 = D[FMath::Clamp(int32(D.Num() * 9 / 10), 0, D.Num() - 1)];
+				Max = D.Last();
+			}
+			else
+			{
+				P90 = 0.f;
+				Max = 0.f;
+			}
+		};
+		float NnIdMean = 0.f, NnIdP90 = 0.f, NnIdMax = 0.f;
+		float NnMyMean = 0.f, NnMyP90 = 0.f, NnMyMax = 0.f;
+		float NnMxMean = 0.f, NnMxP90 = 0.f, NnMxMax = 0.f;
+		NearestStats(SimPts, TarPts, false, false, NnIdMean, NnIdP90, NnIdMax);
+		NearestStats(SimPts, TarPts, true, false, NnMyMean, NnMyP90, NnMyMax);
+		NearestStats(SimPts, TarPts, false, true, NnMxMean, NnMxP90, NnMxMax);
+
+		TMap<FString, float> N;
+		N.Add(TEXT("sim_n"), float(SimN));
+		N.Add(TEXT("target_n"), float(TarN));
+		N.Add(TEXT("sim_in_target_box"), float(Covered));
+		N.Add(TEXT("sim_in_target_box_pct"),
+			float(100.0 * double(Covered) / double(SimN)));
+		N.Add(TEXT("centroid_dx"), SimC.X - TarC.X);
+		N.Add(TEXT("centroid_dy"), SimC.Y - TarC.Y);
+		N.Add(TEXT("centroid_dz"), SimC.Z - TarC.Z);
+		N.Add(TEXT("centroid_dist"), (SimC - TarC).Size());
+		N.Add(TEXT("nn_identity_mean_cm"), NnIdMean);
+		N.Add(TEXT("nn_identity_p90_cm"), NnIdP90);
+		N.Add(TEXT("nn_identity_max_cm"), NnIdMax);
+		N.Add(TEXT("nn_mirrorY_mean_cm"), NnMyMean);
+		N.Add(TEXT("nn_mirrorY_p90_cm"), NnMyP90);
+		N.Add(TEXT("nn_mirrorY_max_cm"), NnMyMax);
+		N.Add(TEXT("nn_mirrorX_mean_cm"), NnMxMean);
+		N.Add(TEXT("nn_mirrorX_p90_cm"), NnMxP90);
+		N.Add(TEXT("nn_mirrorX_max_cm"), NnMxMax);
+		N.Add(TEXT("sim_span_x"), SimMax.X - SimMin.X);
+		N.Add(TEXT("sim_span_y"), SimMax.Y - SimMin.Y);
+		N.Add(TEXT("sim_span_z"), SimMax.Z - SimMin.Z);
+		N.Add(TEXT("target_span_x"), TarMax.X - TarMin.X);
+		N.Add(TEXT("target_span_y"), TarMax.Y - TarMin.Y);
+		N.Add(TEXT("target_span_z"), TarMax.Z - TarMin.Z);
+		Pass(R, TEXT("surfaces"), N, FString::Printf(
+			TEXT("source(sim) n=%d box=(%.1f,%.1f,%.1f)..(%.1f,%.1f,%.1f) c=(%.1f,%.1f,%.1f) | ")
+			TEXT("target(section) n=%d box=(%.1f,%.1f,%.1f)..(%.1f,%.1f,%.1f) c=(%.1f,%.1f,%.1f) | ")
+			TEXT("source_inside_target=%.1f%% centroid_dist=%.1f | ")
+			TEXT("nn identity mean=%.2f p90=%.2f max=%.2f | mirrorY mean=%.2f p90=%.2f max=%.2f | ")
+			TEXT("mirrorX mean=%.2f p90=%.2f max=%.2f"),
+			SimN, SimMin.X, SimMin.Y, SimMin.Z, SimMax.X, SimMax.Y, SimMax.Z,
+			SimC.X, SimC.Y, SimC.Z,
+			TarN, TarMin.X, TarMin.Y, TarMin.Z, TarMax.X, TarMax.Y, TarMax.Z,
+			TarC.X, TarC.Y, TarC.Z,
+			100.0 * double(Covered) / double(SimN), (SimC - TarC).Size(),
+			NnIdMean, NnIdP90, NnIdMax, NnMyMean, NnMyP90, NnMyMax, NnMxMean, NnMxP90, NnMxMax));
+	}
+
+	const GNClothMappingPrivate::FStats Before =
+		GNClothMappingPrivate::Measure(LOD.Sections[SectionIndex], SimVerts);
+	{
+		TMap<FString, float> N;
+		N.Add(TEXT("section_verts"), float(LOD.Sections[SectionIndex].GetNumVertices()));
+		N.Add(TEXT("sim_verts"), float(SimVerts));
+		N.Add(TEXT("cloth_lod"), float(ClothLod));
+		N.Add(TEXT("sim_model_index"), float(SimModelIndex));
+		N.Add(TEXT("entries"), float(Before.Entries));
+		N.Add(TEXT("static"), float(Before.Static));
+		N.Add(TEXT("cloth"), float(Before.Cloth));
+		N.Add(TEXT("blend"), float(Before.Blend));
+		N.Add(TEXT("max_src_index"), float(Before.MaxSrc));
+		N.Add(TEXT("out_of_range"), float(Before.OutOfRange));
+		N.Add(TEXT("nonfinite"), float(Before.NonFinite));
+		Pass(R, TEXT("mapping.before"), N, Before.Describe());
+	}
+
+	Mesh->Modify();
+	Binding->Modify();
+	// Called through UClothingAssetBase, not the concrete type: the override is PRIVATE on
+	// UChaosClothAssetSKMClothingAsset (ClothAssetSKMClothingAsset.h:62), so a direct call is
+	// C2248. This is the same static type Epic's own binder uses.
+	UClothingAssetBase* const AsBase = Binding;
+	if (!AsBase->BindToSkeletalMesh(Mesh, MeshLodIndex, SectionIndex, ClothLod))
+	{
+		Fail(R, FString::Printf(
+			TEXT("BindToSkeletalMesh(LOD %d, section %d, cloth LOD %d) returned false; see the "
+			     "ensure log for which of its checks fired."),
+			MeshLodIndex, SectionIndex, ClothLod));
+		return R;
+	}
+
+	// `Mesh->Build()` follows the bind for the same reason BindClothAssetToSection calls it, and
+	// the section is re-read through the imported model afterwards rather than reusing the
+	// reference taken above, because the model's arrays are not promised to survive a rebuild.
+	Mesh->Build();
+	FSkeletalMeshModel* const Rebuilt = Mesh->GetImportedModel();
+	if (!Rebuilt || !Rebuilt->LODModels.IsValidIndex(MeshLodIndex)
+		|| !Rebuilt->LODModels[MeshLodIndex].Sections.IsValidIndex(SectionIndex))
+	{
+		Fail(R, TEXT("the imported model or its section disappeared across Build()"));
+		return R;
+	}
+	FSkelMeshSection& After_Section = Rebuilt->LODModels[MeshLodIndex].Sections[SectionIndex];
+	const GNClothMappingPrivate::FStats After =
+		GNClothMappingPrivate::Measure(After_Section, SimVerts);
+	{
+		TMap<FString, float> N;
+		N.Add(TEXT("section_verts"), float(After_Section.GetNumVertices()));
+		N.Add(TEXT("sim_verts"), float(SimVerts));
+		N.Add(TEXT("entries"), float(After.Entries));
+		N.Add(TEXT("static"), float(After.Static));
+		N.Add(TEXT("cloth"), float(After.Cloth));
+		N.Add(TEXT("blend"), float(After.Blend));
+		N.Add(TEXT("max_src_index"), float(After.MaxSrc));
+		N.Add(TEXT("out_of_range"), float(After.OutOfRange));
+		N.Add(TEXT("nonfinite"), float(After.NonFinite));
+		Pass(R, TEXT("mapping.after"), N, After.Describe());
+	}
+
+	// ---- hand the vertices the sheet does not cover to normal skinning -------------------------
+	// `mapping.after` proves the mapping is WELL-FORMED: one entry per render vertex, every source
+	// index inside the sim buffer, every barycentric finite. It proves nothing about whether an
+	// entry is RIGHT, and on this asset it was not: 68.5 % of the garment's render vertices
+	// resolve outside their own sim triangle, worst -274.35 triangle-widths. A barycentric blown
+	// out that far places the vertex a multiple of the garment's own size from where it belongs,
+	// which is what a blade is.
+	//
+	// The cause is coverage, not arithmetic. The sheet is the garment's OUTER skin and it is the
+	// SKIRT only -- `gen_cloak_cloth_sim_from_cape.py:65-85`, USE_COMPONENTS = (0,), a documented
+	// decision. It tops out at z=144.0. The BOUND SECTION is the whole of material slot 2, which
+	// runs to z=189.6 because it contains the hood on its own component. Those 6 384 hood vertices
+	// are inside the section, so the binder maps them onto a sheet that has no hood and must
+	// extrapolate them 45 cm to do it. "Not in the sheet" is not "not bound to the sheet".
+	//
+	// A vertex the sheet cannot cover at REST can never be simulated correctly in motion, so this
+	// is settled with rest data alone: resolve each entry against the sheet's rest positions and
+	// compare with that vertex's own rest position. Entries beyond CoverageTolCm get
+	// SourceMeshVertIndices[3] = 0xFFFF, the engine's own encoding for "no simulation, normal
+	// skinning" (SkeletalMeshTypes.h:108-111; SkeletalRenderCPUSkin.cpp:924/:988 computes
+	// VertexBlend = ClothBlendWeight * (1 - flag/65535), so 0xFFFF draws skinning only). That is
+	// the documented intent for the hood -- rigid geometry riding the skeleton -- which the
+	// generated mapping did not implement.
+	//
+	// The tolerance is 2 cm because the sheet is the outer skin while the section carries BOTH
+	// skins: the inner lining sits ~0.5 cm behind the sheet and must stay cloth-driven, or the
+	// two layers separate at the hem.
+	constexpr float CoverageTolCm = 2.0f;
+	TArray<FVector3f> ResolveTarget;
+	ResolveTarget.Reserve(After_Section.SoftVertices.Num());
+	for (const FSoftSkinVertex& V : After_Section.SoftVertices)
+	{
+		ResolveTarget.Add(V.Position);
+	}
+
+	if (After_Section.ClothMappingDataLODs.Num() > 0 && SimPts.Num() > 0)
+	{
+		const GNClothMappingPrivate::FResolve CoverBefore = GNClothMappingPrivate::MeasureResolve(
+			After_Section.ClothMappingDataLODs[0], SimPts, ResolveTarget);
+		{
+			TMap<FString, float> N;
+			N.Add(TEXT("entries"), float(After_Section.ClothMappingDataLODs[0].Num()));
+			N.Add(TEXT("tested"), float(CoverBefore.Tested));
+			N.Add(TEXT("static_skipped"), float(CoverBefore.SkippedStatic));
+			N.Add(TEXT("max_err_cm"), CoverBefore.MaxErr);
+			N.Add(TEXT("avg_err_cm"), CoverBefore.AvgErr);
+			N.Add(TEXT("over1"), float(CoverBefore.Over1));
+			N.Add(TEXT("over2"), float(CoverBefore.Over2));
+			N.Add(TEXT("over5"), float(CoverBefore.Over5));
+			N.Add(TEXT("over10"), float(CoverBefore.Over10));
+			N.Add(TEXT("over20"), float(CoverBefore.Over20));
+			N.Add(TEXT("static_tested"), float(CoverBefore.StaticTested));
+			N.Add(TEXT("static_over2"), float(CoverBefore.StaticOver2));
+			N.Add(TEXT("static_max_err_cm"), CoverBefore.StaticMaxErr);
+			Pass(R, TEXT("resolve.before"), N, CoverBefore.Describe());
+		}
+
+		int32 ForcedStatic = 0;
+		{
+			TArray<FMeshToMeshVertData>& Map = After_Section.ClothMappingDataLODs[0];
+			const int32 N = FMath::Min(Map.Num(), ResolveTarget.Num());
+			for (int32 i = 0; i < N; ++i)
+			{
+				FMeshToMeshVertData& D = Map[i];
+				if (D.SourceMeshVertIndices[3] == 0xFFFF)
+				{
+					continue;
+				}
+				const int32 I0 = int32(D.SourceMeshVertIndices[0]);
+				const int32 I1 = int32(D.SourceMeshVertIndices[1]);
+				const int32 I2 = int32(D.SourceMeshVertIndices[2]);
+				if (!SimPts.IsValidIndex(I0) || !SimPts.IsValidIndex(I1) || !SimPts.IsValidIndex(I2))
+				{
+					// An out-of-range entry is caught by the gates below; flagging it here would hide
+					// it behind a legitimate-looking static count.
+					continue;
+				}
+				const FVector4f& B = D.PositionBaryCoordsAndDist;
+				if (!FMath::IsFinite(B.X) || !FMath::IsFinite(B.Y) || !FMath::IsFinite(B.Z))
+				{
+					continue;
+				}
+				const FVector3f Resolved =
+					SimPts[I0] * B.X + SimPts[I1] * B.Y + SimPts[I2] * B.Z;
+				if ((Resolved - ResolveTarget[i]).Size() > CoverageTolCm)
+				{
+					D.SourceMeshVertIndices[3] = 0xFFFF;
+					++ForcedStatic;
+				}
+			}
+		}
+
+		const GNClothMappingPrivate::FResolve CoverAfter = GNClothMappingPrivate::MeasureResolve(
+			After_Section.ClothMappingDataLODs[0], SimPts, ResolveTarget);
+		{
+			TMap<FString, float> N;
+			N.Add(TEXT("forced_static"), float(ForcedStatic));
+			N.Add(TEXT("tested"), float(CoverAfter.Tested));
+			N.Add(TEXT("static_skipped"), float(CoverAfter.SkippedStatic));
+			N.Add(TEXT("max_err_cm"), CoverAfter.MaxErr);
+			N.Add(TEXT("avg_err_cm"), CoverAfter.AvgErr);
+			N.Add(TEXT("over1"), float(CoverAfter.Over1));
+			N.Add(TEXT("over2"), float(CoverAfter.Over2));
+			N.Add(TEXT("over5"), float(CoverAfter.Over5));
+			N.Add(TEXT("over10"), float(CoverAfter.Over10));
+			N.Add(TEXT("over20"), float(CoverAfter.Over20));
+			N.Add(TEXT("static_tested"), float(CoverAfter.StaticTested));
+			N.Add(TEXT("static_over2"), float(CoverAfter.StaticOver2));
+			N.Add(TEXT("static_max_err_cm"), CoverAfter.StaticMaxErr);
+			Pass(R, TEXT("resolve.after"), N, CoverAfter.Describe());
+		}
+
+		// Gates. The first is "the sheet corresponds where it claims to": after the flag pass no
+		// simulated entry may resolve further than the tolerance, or the pass did not work.
+		if (CoverAfter.Over2 > 0)
+		{
+			Fail(R, FString::Printf(
+				TEXT("%d entries still resolve further than %.1f cm from their own render vertex "
+				     "after the coverage pass (worst %.2f cm). Those vertices are simulated by a "
+				     "sheet that does not cover them, which is exactly what renders as blades."),
+				CoverAfter.Over2, CoverageTolCm, CoverAfter.MaxErr));
+		}
+		// The second is that the pass left something to simulate. If the sheet corresponds to
+		// almost nothing, the honest reading is "this sheet is the wrong sheet", not "the garment
+		// is now rigid".
+		const int32 SimulatedAfter = After.Entries - ForcedStatic - After.Static;
+		const float SimulatedPct = After.Entries > 0
+			? 100.0f * float(SimulatedAfter) / float(After.Entries)
+			: 0.f;
+		{
+			TMap<FString, float> N;
+			N.Add(TEXT("simulated"), float(SimulatedAfter));
+			N.Add(TEXT("simulated_pct"), SimulatedPct);
+			Pass(R, TEXT("coverage"), N, FString::Printf(
+				TEXT("forced_static=%d simulated=%d of %d (%.1f%%) tol=%.1f cm"),
+				ForcedStatic, SimulatedAfter, After.Entries, SimulatedPct, CoverageTolCm));
+		}
+		if (SimulatedPct < 25.f)
+		{
+			Fail(R, FString::Printf(
+				TEXT("only %.1f %% of the section would still be cloth-driven after the coverage pass "
+				     "(%d of %d vertices). At that point the sheet does not correspond to the "
+				     "garment and flagging the rest static would make the cloak rigid by accident. "
+				     "The sheet has to be regenerated to cover the bound section "
+				     "(gen_cloak_cloth_sim_from_cape.py USE_COMPONENTS), not papered over here."),
+				SimulatedPct, SimulatedAfter, After.Entries));
+		}
+	}
+	else
+	{
+		Fail(R, TEXT("no cloth mapping or no sim rest positions to measure coverage against, so "
+		             "the correspondence between this sheet and this section was never checked."));
+	}
+
+	// ---- the gates: properties the renderer depends on, checked AFTER the rebuild --------------
+	// One entry per RENDER vertex. The shader indexes this array by the section's vertex index, so
+	// a short array is an out-of-bounds read and a long one is dead data.
+	const int32 SectionVerts = After_Section.GetNumVertices();
+	if (After.Entries != SectionVerts)
+	{
+		Fail(R, FString::Printf(
+			TEXT("the mapping has %d entries but the section has %d vertices. The renderer indexes "
+			     "the mapping by render vertex, so the difference is %d vertices of undefined "
+			     "position -- which is what a blade is."),
+			After.Entries, SectionVerts, FMath::Abs(After.Entries - SectionVerts)));
+	}
+	if (SimVerts > 0 && After.OutOfRange > 0)
+	{
+		Fail(R, FString::Printf(
+			TEXT("%d of %d source indices name a vertex outside the %d-vertex simulation model "
+			     "(max index seen %d). Each one reads whatever follows the sim buffer."),
+			After.OutOfRange, After.Entries * 3, SimVerts, After.MaxSrc));
+	}
+	if (After.NonFinite > 0)
+	{
+		Fail(R, FString::Printf(
+			TEXT("%d mapping entries carry a non-finite barycentric coordinate, so the resolved "
+			     "vertex position is undefined."), After.NonFinite));
+	}
+	if (SimVerts <= 0)
+	{
+		Fail(R, TEXT("the sim model's vertex count could not be read, so the source index range "
+		             "could not be checked. Not saving a mapping whose indices were never "
+		             "validated."));
+	}
+
+	if (bSave && R.Failures.IsEmpty())
+	{
+		Mesh->MarkPackageDirty();
+		const FString Pkg = Mesh->GetOutermost()->GetName();
+		const FString File = FPackageName::LongPackageNameToFilename(
+			Pkg, FPackageName::GetAssetPackageExtension());
+		FSavePackageArgs SaveArgs;
+		SaveArgs.TopLevelFlags = RF_Public | RF_Standalone;
+		SaveArgs.SaveFlags = SAVE_NoError;
+		const bool bSaved = UPackage::SavePackage(Mesh->GetOutermost(), Mesh, *File, SaveArgs);
+		TMap<FString, float> N;
+		N.Add(TEXT("saved"), bSaved ? 1.0f : 0.0f);
+		N.Add(TEXT("file_bytes"), bSaved ? float(IFileManager::Get().FileSize(*File)) : 0.0f);
+		Pass(R, TEXT("save"), N, File);
+		if (!bSaved)
+		{
+			Fail(R, FString::Printf(TEXT("SavePackage(%s) failed"), *File));
+		}
+	}
+
+	R.bPassed = R.Failures.IsEmpty();
+	return R;
+#endif // WITH_EDITOR
+}
+
 FGNClothAuthorResult UGNClothAuthorLibrary::SyncMeshRefSkeletonToSkeleton(
 	const FString& SkeletalMeshPath, FString& Failures, FString SkeletonPath)
 {
@@ -5210,6 +7248,208 @@ FGNClothAuthorResult UGNClothAuthorLibrary::CensusClothBinding(
 		Pass(R, TEXT("binding"), N, FString::Printf(
 			TEXT("LOD %d section %d -> UNBOUND"), MeshLodIndex, SectionIndex));
 	}
+
+	// ---- the MAPPING the render deformer consumes -------------------------------------------
+	// ⛔ THIS IS THE ONE STRUCTURE THAT SITS BETWEEN A HEALTHY SIMULATION AND A TORN PICTURE, AND
+	// IT WAS THE LAST THING MEASURED. Everything upstream is clean: the asset's rest sheet is
+	// 71.25 x 47.23 x 131.29 cm (w212) and the SIMULATED particles measure 144.14 x 70.40 x
+	// 133.69 cm at runtime (w215, `MeasureClothSimulation`) -- i.e. the solver is NOT exploding,
+	// which is why every solver-side lever from w203 to w214 was inert. The picture still tears.
+	//
+	// What is left is `FSkelMeshSection::ClothMappingDataLODs`, the wrap-deformer data that turns
+	// simulated sim-mesh positions into SKM section vertices. Its contract is in
+	// SkeletalMeshTypes.h:94-131, and it has three ways to produce metre-scale blades with no
+	// warning at all -- all of which are visible in the numbers below:
+	//
+	//   * length mismatch -- the deformer indexes one entry per SECTION VERTEX. An array shorter
+	//     than `GetNumVertices()` means uninitialised reads, i.e. arbitrary positions.
+	//   * `SourceMeshVertIndices[3] == 0xffff` means "use no simulation, skin normally"
+	//     (SkeletalMeshTypes.h:107-110). A large count of those is a section that is half-skinned
+	//     and half-simulated, and the seams between the halves are the blades.
+	//   * `SourceMeshVertIndices[0..2]` outside the sim mesh's vertex count, or a non-finite
+	//     barycentric offset, makes the deformer read another buffer's memory.
+	//
+	// Report, never gate: this stage exists to be quoted in a receipt, and a FAIL here on a
+	// section that renders correctly would teach the next reader to ignore the gate.
+#if WITH_EDITOR
+	if (FSkeletalMeshModel* const ImportedModel = Mesh->GetImportedModel())
+	{
+		if (ImportedModel->LODModels.IsValidIndex(MeshLodIndex) &&
+			ImportedModel->LODModels[MeshLodIndex].Sections.IsValidIndex(SectionIndex))
+		{
+			const FSkelMeshSection& S = ImportedModel->LODModels[MeshLodIndex].Sections[SectionIndex];
+			TMap<FString, float> M;
+			M.Add(TEXT("verts"), float(S.GetNumVertices()));
+			M.Add(TEXT("mapping_lods"), float(S.ClothMappingDataLODs.Num()));
+			const int32 MappingLen = S.ClothMappingDataLODs.Num() > 0
+				? S.ClothMappingDataLODs[0].Num() : 0;
+			M.Add(TEXT("mapping_len"), float(MappingLen));
+
+			int32 NoSim = 0;         // SourceMeshVertIndices[3] == 0xffff -> skinned, not simulated
+			int32 ZeroTri = 0;       // all three indices == 0xffff
+			int32 ZeroWeight = 0;    // Weight <= 0
+			int32 WeirdWeight = 0;   // Weight outside (0, 1]
+			int32 NonFinite = 0;     // any non-finite barycentric component
+			int32 MaxIndex = -1;
+			float MinWeight = TNumericLimits<float>::Max();
+			float MaxWeight = -TNumericLimits<float>::Max();
+			FString Sample;
+			for (int32 i = 0; i < MappingLen; ++i)
+			{
+				const FMeshToMeshVertData& Data = S.ClothMappingDataLODs[0][i];
+				if (Data.SourceMeshVertIndices[3] == 0xffff) { ++NoSim; }
+				if (Data.SourceMeshVertIndices[0] == 0xffff &&
+					Data.SourceMeshVertIndices[1] == 0xffff &&
+					Data.SourceMeshVertIndices[2] == 0xffff) { ++ZeroTri; }
+				for (int32 k = 0; k < 3; ++k)
+				{
+					if (Data.SourceMeshVertIndices[k] != 0xffff)
+					{
+						MaxIndex = FMath::Max(MaxIndex, int32(Data.SourceMeshVertIndices[k]));
+					}
+				}
+				if (Data.Weight <= 0.0f) { ++ZeroWeight; }
+				if (Data.Weight > 1.0f + KINDA_SMALL_NUMBER) { ++WeirdWeight; }
+				MinWeight = FMath::Min(MinWeight, Data.Weight);
+				MaxWeight = FMath::Max(MaxWeight, Data.Weight);
+				const FVector4f& P = Data.PositionBaryCoordsAndDist;
+				if (!FMath::IsFinite(P.X) || !FMath::IsFinite(P.Y) ||
+					!FMath::IsFinite(P.Z) || !FMath::IsFinite(P.W)) { ++NonFinite; }
+				if (i < 3)
+				{
+					Sample += FString::Printf(TEXT("[%d tri=%u,%u,%u w=%.3f pos=(%.2f,%.2f,%.2f,%.2f)] "), i,
+						unsigned(Data.SourceMeshVertIndices[0]), unsigned(Data.SourceMeshVertIndices[1]),
+						unsigned(Data.SourceMeshVertIndices[2]), Data.Weight,
+						P.X, P.Y, P.Z, P.W);
+				}
+			}
+			M.Add(TEXT("no_sim_entries"), float(NoSim));
+			M.Add(TEXT("zero_tri_entries"), float(ZeroTri));
+			M.Add(TEXT("zero_weight_entries"), float(ZeroWeight));
+			M.Add(TEXT("weight_above_one"), float(WeirdWeight));
+			M.Add(TEXT("non_finite"), float(NonFinite));
+			M.Add(TEXT("max_sim_index"), float(MaxIndex));
+			if (MappingLen > 0)
+			{
+				M.Add(TEXT("weight_min"), MinWeight);
+				M.Add(TEXT("weight_max"), MaxWeight);
+			}
+			Pass(R, TEXT("mapping"), M, FString::Printf(
+				TEXT("len=%d of %d verts | no_sim=%d zero_tri=%d zero_w=%d w>1=%d nonfinite=%d "
+				     "max_index=%d | %s"),
+				MappingLen, S.GetNumVertices(), NoSim, ZeroTri, ZeroWeight, WeirdWeight,
+				NonFinite, MaxIndex, *Sample));
+		}
+	}
+#endif
+
 	R.bPassed = R.Failures.IsEmpty();
 	return R;
+}
+
+// ---- the runtime measurement the asset-side instruments could not make ----------------------
+// Header doc carries the full derivation. The short version: every asset-side number is clean,
+// every component-side lever is inert, and the picture still tears -- so the next number has to
+// come from the SIMULATION, not from the data it was built from.
+FString UGNClothAuthorLibrary::MeasureClothSimulation(
+	USkeletalMeshComponent* MeshComponent, const int32 SampleCap)
+{
+	if (MeshComponent == nullptr)
+	{
+		return TEXT("component=null");
+	}
+	const USkeletalMesh* const Mesh = MeshComponent->GetSkeletalMeshAsset();
+	if (Mesh == nullptr)
+	{
+		return TEXT("mesh=null");
+	}
+
+	// `bDisableClothSimulation` and `ClothBlendWeight` are reported because both DESTROY the
+	// meaning of the number: with simulation off the buffer is stale, and with blend weight 0
+	// the render path ignores it entirely (SkeletalMeshComponentPhysics.cpp:2635-2636). A span
+	// read in either state is not a measurement of the simulation.
+	FString Out = FString::Printf(
+		TEXT("sim_disabled=%d blend_weight=%.3f assets=%d"),
+		MeshComponent->bDisableClothSimulation ? 1 : 0, MeshComponent->ClothBlendWeight,
+		Mesh->GetMeshClothingAssets().Num());
+
+	const FTransform& ComponentToWorld = MeshComponent->GetComponentTransform();
+
+	const TArray<UClothingAssetBase*>& Assets = Mesh->GetMeshClothingAssets();
+	for (int32 AssetIndex = 0; AssetIndex < Assets.Num(); ++AssetIndex)
+	{
+		const UClothingAssetBase* const Asset = Assets[AssetIndex];
+		if (Asset == nullptr)
+		{
+			Out += FString::Printf(TEXT("\nasset[%d] null"), AssetIndex);
+			continue;
+		}
+
+		const FGuid Guid = Asset->GetAssetGuid();
+		int32 Found = 0;
+		int32 MissStreak = 0;
+		FBox WorldBox(ForceInit);
+		// The buffer arrives in component space (measured, w217) -- no inverse transform is taken
+		// here on purpose, because doing so was the error that produced a phantom 18 m offset.
+
+		FString FirstRaw;
+		for (int32 Index = 0; Index < SampleCap && MissStreak < 64; ++Index)
+		{
+			FVector WorldPos;
+			if (!MeshComponent->GetClothSimulatedPosition_GameThread(Guid, Index, WorldPos))
+			{
+				++MissStreak;
+				continue;
+			}
+			MissStreak = 0;
+			if (Found < 3)
+			{
+				FirstRaw += FString::Printf(TEXT("[%d=(%.1f,%.1f,%.1f)] "), Index,
+					WorldPos.X, WorldPos.Y, WorldPos.Z);
+			}
+			++Found;
+			WorldBox += WorldPos;
+		}
+
+		if (Found == 0)
+		{
+			// NOT zero-length geometry -- an unpopulated buffer. The distinction matters: this
+			// read is empty before the first cloth tick completes, so a zero here on frame 1 is
+			// a harness error, not a finding.
+			Out += FString::Printf(TEXT("\nasset[%d] %s count=0 (no simulated positions: buffer empty)"),
+			                       AssetIndex, *Asset->GetName());
+			continue;
+		}
+
+		// ⛔ THE SPACE WAS MEASURED, NOT ASSUMED, AND THE FIRST ASSUMPTION WAS WRONG. I labelled this
+		// buffer "world" and inverse-transformed it to get component space; the resulting box sat
+		// 3 708 cm from the component and read as an 18 m displacement (w215), which looked like a
+		// reference-frame defect. It is not one. `GetClothSimulatedPosition_GameThread`
+		// (SkeletalMeshComponentPhysics.cpp:3794-3818) returns `ActorData->Positions[i]` VERBATIM,
+		// and that buffer is COMPONENT SPACE: the actor sat at (-805.7, 3662.2, 113.7) while the
+		// buffer reported x -28.4..30.1, i.e. within a metre of the component origin (w217). The
+		// "18 m" was my inverse transform applied to data that was already local.
+		//
+		// So the box below is reported in the space it arrives in, labelled `buf_`, and the world
+		// box is the FORWARD transform of it -- the direction that cannot double-count. The two
+		// numbers that matter are the SHEET's extent (does it explode) and its offset from the
+		// authored rest box (12.728..144.015 in z, w212: does it hang where it was built).
+		const FBox WorldBoxTransformed = WorldBox.TransformBy(ComponentToWorld);
+		const FVector BufSpan = WorldBox.GetSize();
+		const FVector CompLoc = ComponentToWorld.GetLocation();
+		const FVector BufCenter = WorldBox.GetCenter();
+		Out += FString::Printf(
+			TEXT("\nasset[%d] %s count=%d comp_loc=(%.1f,%.1f,%.1f) buf_min=(%.2f,%.2f,%.2f) ")
+			TEXT("buf_max=(%.2f,%.2f,%.2f) buf_center=(%.2f,%.2f,%.2f) buf_span=(%.2f,%.2f,%.2f) ")
+			TEXT("world_center=(%.1f,%.1f,%.1f) raw=%s"),
+			AssetIndex, *Asset->GetName(), Found,
+			CompLoc.X, CompLoc.Y, CompLoc.Z,
+			WorldBox.Min.X, WorldBox.Min.Y, WorldBox.Min.Z,
+			WorldBox.Max.X, WorldBox.Max.Y, WorldBox.Max.Z,
+			BufCenter.X, BufCenter.Y, BufCenter.Z,
+			BufSpan.X, BufSpan.Y, BufSpan.Z,
+			WorldBoxTransformed.GetCenter().X, WorldBoxTransformed.GetCenter().Y,
+			WorldBoxTransformed.GetCenter().Z, *FirstRaw);
+	}
+	return Out;
 }
