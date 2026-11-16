@@ -1,0 +1,523 @@
+{
+ "materials": {
+  "GN_Cloth": {
+   "path": "/Game/GN_Character/GN_Cloth.GN_Cloth",
+   "class": "Material",
+   "props": {
+    "base_color": {
+     "node": {
+      "class": "MaterialExpressionTextureSample",
+      "desc": "",
+      "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_COLOR: 0>",
+      "const_coordinate": 0,
+      "mip_value_mode": "<TextureMipValueMode.TMVM_NONE: 0>",
+      "texture": "T_GNCloth_BaseColor_Dark"
+     },
+     "error": null
+    },
+    "metallic": {
+     "node": {
+      "class": "MaterialExpressionComponentMask",
+      "desc": "",
+      "r": false,
+      "g": true,
+      "b": false,
+      "a": false
+     },
+     "error": null
+    },
+    "specular": {
+     "node": null,
+     "error": null
+    },
+    "roughness": {
+     "node": {
+      "class": "MaterialExpressionComponentMask",
+      "desc": "",
+      "r": false,
+      "g": false,
+      "b": true,
+      "a": false
+     },
+     "error": null
+    },
+    "normal": {
+     "node": {
+      "class": "MaterialExpressionTextureSample",
+      "desc": "",
+      "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>",
+      "const_coordinate": 0,
+      "mip_value_mode": "<TextureMipValueMode.TMVM_NONE: 0>",
+      "texture": "T_GNCloth_Normal"
+     },
+     "error": null
+    },
+    "ambient_occlusion": {
+     "node": null,
+     "error": null
+    },
+    "emissive_color": {
+     "node": null,
+     "error": null
+    },
+    "opacity": {
+     "node": null,
+     "error": null
+    },
+    "opacity_mask": {
+     "node": null,
+     "error": null
+    }
+   },
+   "expressions": [
+    {
+     "class": "MaterialExpressionTextureSample",
+     "desc": "",
+     "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_COLOR: 0>",
+     "const_coordinate": 0,
+     "mip_value_mode": "<TextureMipValueMode.TMVM_NONE: 0>",
+     "texture": "T_GNCloth_BaseColor_Dark"
+    },
+    {
+     "class": "MaterialExpressionTextureSample",
+     "desc": "",
+     "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>",
+     "const_coordinate": 0,
+     "mip_value_mode": "<TextureMipValueMode.TMVM_NONE: 0>",
+     "texture": "T_GNCloth_Normal"
+    },
+    {
+     "class": "MaterialExpressionTextureSample",
+     "desc": "",
+     "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_MASKS: 4>",
+     "const_coordinate": 0,
+     "mip_value_mode": "<TextureMipValueMode.TMVM_NONE: 0>",
+     "texture": "T_GNCloth_ORM"
+    },
+    {
+     "class": "MaterialExpressionComponentMask",
+     "desc": "",
+     "r": false,
+     "g": true,
+     "b": false,
+     "a": false
+    },
+    {
+     "class": "MaterialExpressionComponentMask",
+     "desc": "",
+     "r": false,
+     "g": false,
+     "b": true,
+     "a": false
+    }
+   ],
+   "shading_model": "<MaterialShadingModel.MSM_CLOTH: 8>",
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "two_sided": "True",
+   "used_with_skeletal_mesh": "True",
+   "used_with_static_lighting": "False",
+   "opacity_mask_clip_value": "0.33329999446868896",
+   "dithered_lod_transition": "False",
+   "expr_api": "get_material_expressions"
+  },
+  "GN_Metal": {
+   "path": "/Game/GN_Character/GN_Metal.GN_Metal",
+   "class": "Material",
+   "props": {
+    "base_color": {
+     "node": {
+      "class": "MaterialExpressionTextureSample",
+      "desc": "",
+      "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_COLOR: 0>",
+      "const_coordinate": 0,
+      "mip_value_mode": "<TextureMipValueMode.TMVM_NONE: 0>",
+      "texture": "T_GNMetal_BaseColor"
+     },
+     "error": null
+    },
+    "metallic": {
+     "node": {
+      "class": "MaterialExpressionComponentMask",
+      "desc": "",
+      "r": false,
+      "g": true,
+      "b": false,
+      "a": false
+     },
+     "error": null
+    },
+    "specular": {
+     "node": null,
+     "error": null
+    },
+    "roughness": {
+     "node": {
+      "class": "MaterialExpressionComponentMask",
+      "desc": "",
+      "r": false,
+      "g": false,
+      "b": true,
+      "a": false
+     },
+     "error": null
+    },
+    "normal": {
+     "node": {
+      "class": "MaterialExpressionTextureSample",
+      "desc": "",
+      "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>",
+      "const_coordinate": 0,
+      "mip_value_mode": "<TextureMipValueMode.TMVM_NONE: 0>",
+      "texture": "T_GNMetal_Normal"
+     },
+     "error": null
+    },
+    "ambient_occlusion": {
+     "node": null,
+     "error": null
+    },
+    "emissive_color": {
+     "node": null,
+     "error": null
+    },
+    "opacity": {
+     "node": null,
+     "error": null
+    },
+    "opacity_mask": {
+     "node": null,
+     "error": null
+    }
+   },
+   "expressions": [
+    {
+     "class": "MaterialExpressionTextureSample",
+     "desc": "",
+     "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_COLOR: 0>",
+     "const_coordinate": 0,
+     "mip_value_mode": "<TextureMipValueMode.TMVM_NONE: 0>",
+     "texture": "T_GNMetal_BaseColor"
+    },
+    {
+     "class": "MaterialExpressionTextureSample",
+     "desc": "",
+     "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_NORMAL: 3>",
+     "const_coordinate": 0,
+     "mip_value_mode": "<TextureMipValueMode.TMVM_NONE: 0>",
+     "texture": "T_GNMetal_Normal"
+    },
+    {
+     "class": "MaterialExpressionTextureSample",
+     "desc": "",
+     "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_MASKS: 4>",
+     "const_coordinate": 0,
+     "mip_value_mode": "<TextureMipValueMode.TMVM_NONE: 0>",
+     "texture": "T_GNMetal_ORM"
+    },
+    {
+     "class": "MaterialExpressionComponentMask",
+     "desc": "",
+     "r": false,
+     "g": true,
+     "b": false,
+     "a": false
+    },
+    {
+     "class": "MaterialExpressionComponentMask",
+     "desc": "",
+     "r": false,
+     "g": false,
+     "b": true,
+     "a": false
+    }
+   ],
+   "shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "two_sided": "True",
+   "used_with_skeletal_mesh": "True",
+   "used_with_static_lighting": "False",
+   "opacity_mask_clip_value": "0.33329999446868896",
+   "dithered_lod_transition": "False",
+   "expr_api": "get_material_expressions"
+  },
+  "GN_Face": {
+   "path": "/Game/GN_Character/GN_Face.GN_Face",
+   "class": "Material",
+   "props": {
+    "base_color": {
+     "node": {
+      "class": "MaterialExpressionTextureSample",
+      "desc": "",
+      "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_COLOR: 0>",
+      "const_coordinate": 0,
+      "mip_value_mode": "<TextureMipValueMode.TMVM_NONE: 0>",
+      "texture": "antag_face_4k"
+     },
+     "error": null
+    },
+    "metallic": {
+     "node": null,
+     "error": null
+    },
+    "specular": {
+     "node": null,
+     "error": null
+    },
+    "roughness": {
+     "node": {
+      "class": "MaterialExpressionLinearInterpolate",
+      "desc": ""
+     },
+     "error": null
+    },
+    "normal": {
+     "node": null,
+     "error": null
+    },
+    "ambient_occlusion": {
+     "node": null,
+     "error": null
+    },
+    "emissive_color": {
+     "node": {
+      "class": "MaterialExpressionMultiply",
+      "desc": ""
+     },
+     "error": null
+    },
+    "opacity": {
+     "node": null,
+     "error": null
+    },
+    "opacity_mask": {
+     "node": null,
+     "error": null
+    }
+   },
+   "expressions": [
+    {
+     "class": "MaterialExpressionTextureSample",
+     "desc": "",
+     "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_COLOR: 0>",
+     "const_coordinate": 0,
+     "mip_value_mode": "<TextureMipValueMode.TMVM_NONE: 0>",
+     "texture": "antag_face_4k"
+    },
+    {
+     "class": "MaterialExpressionTime",
+     "desc": ""
+    },
+    {
+     "class": "MaterialExpressionMultiply",
+     "desc": ""
+    },
+    {
+     "class": "MaterialExpressionSine",
+     "desc": ""
+    },
+    {
+     "class": "MaterialExpressionMultiply",
+     "desc": ""
+    },
+    {
+     "class": "MaterialExpressionAdd",
+     "desc": ""
+    },
+    {
+     "class": "MaterialExpressionTime",
+     "desc": ""
+    },
+    {
+     "class": "MaterialExpressionMultiply",
+     "desc": ""
+    },
+    {
+     "class": "MaterialExpressionSine",
+     "desc": ""
+    },
+    {
+     "class": "MaterialExpressionMultiply",
+     "desc": ""
+    },
+    {
+     "class": "MaterialExpressionAdd",
+     "desc": ""
+    },
+    {
+     "class": "MaterialExpressionClamp",
+     "desc": ""
+    },
+    {
+     "class": "MaterialExpressionTextureSample",
+     "desc": "",
+     "sampler_type": "<MaterialSamplerType.SAMPLERTYPE_COLOR: 0>",
+     "const_coordinate": 0,
+     "mip_value_mode": "<TextureMipValueMode.TMVM_NONE: 0>",
+     "texture": "antag_eye_mask_4k"
+    },
+    {
+     "class": "MaterialExpressionScalarParameter",
+     "desc": "",
+     "parameter_name": "EyeEmissive",
+     "param": "EyeEmissive"
+    },
+    {
+     "class": "MaterialExpressionMultiply",
+     "desc": ""
+    },
+    {
+     "class": "MaterialExpressionMultiply",
+     "desc": ""
+    },
+    {
+     "class": "MaterialExpressionConstant",
+     "desc": "",
+     "r": 0.5
+    },
+    {
+     "class": "MaterialExpressionConstant",
+     "desc": "",
+     "r": 0.05000000074505806
+    },
+    {
+     "class": "MaterialExpressionLinearInterpolate",
+     "desc": ""
+    },
+    {
+     "class": "MaterialExpressionScalarParameter",
+     "desc": "E4 breath window FlickerMin (wired to the emissive Clamp)",
+     "parameter_name": "FlickerMin",
+     "param": "FlickerMin"
+    },
+    {
+     "class": "MaterialExpressionScalarParameter",
+     "desc": "E4 breath window FlickerMax (wired to the emissive Clamp)",
+     "parameter_name": "FlickerMax",
+     "param": "FlickerMax"
+    }
+   ],
+   "shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+   "two_sided": "True",
+   "used_with_skeletal_mesh": "True",
+   "used_with_static_lighting": "False",
+   "opacity_mask_clip_value": "0.33329999446868896",
+   "dithered_lod_transition": "False",
+   "expr_api": "get_material_expressions"
+  }
+ },
+ "errors": [],
+ "api": {
+  "get_material_expressions": true,
+  "get_num_material_expressions": true,
+  "get_material_expression": false,
+  "get_material_property_input_node": true,
+  "get_inputs_for_material_expression": true,
+  "get_material_input_node_output_name": false,
+  "get_connected_expressions": false,
+  "recompile_material": true,
+  "layout_material_expressions": true
+ },
+ "material_editing_library": [
+  "acquire_editor_element_handle",
+  "call_method",
+  "cast",
+  "clear_all_material_instance_parameters",
+  "connect_material_expressions",
+  "connect_material_property",
+  "create_material_expression",
+  "create_material_expression_in_function",
+  "delete_all_material_expressions",
+  "delete_all_material_expressions_in_function",
+  "delete_material_expression",
+  "delete_material_expression_in_function",
+  "delete_unused_expressions",
+  "disconnect_material_expressions",
+  "disconnect_material_property",
+  "duplicate_material_expression",
+  "get_child_instances",
+  "get_class",
+  "get_default_object",
+  "get_editor_property",
+  "get_fname",
+  "get_full_name",
+  "get_input_node_output_name_for_material_expression",
+  "get_inputs_for_material_expression",
+  "get_inputs_for_material_function_expression",
+  "get_material_default_scalar_parameter_value",
+  "get_material_default_static_switch_parameter_value",
+  "get_material_default_texture_parameter_value",
+  "get_material_default_vector_parameter_value",
+  "get_material_expression_input_names",
+  "get_material_expression_input_types",
+  "get_material_expression_node_position",
+  "get_material_expression_output_names",
+  "get_material_expressions",
+  "get_material_function_expressions",
+  "get_material_instance_runtime_virtual_texture_parameter_value",
+  "get_material_instance_scalar_parameter_value",
+  "get_material_instance_sparse_volume_texture_parameter_value",
+  "get_material_instance_static_switch_parameter_value",
+  "get_material_instance_texture_parameter_value",
+  "get_material_instance_vector_parameter_value",
+  "get_material_property_input_node",
+  "get_material_property_input_node_output_name",
+  "get_material_selected_nodes",
+  "get_material_used_textures",
+  "get_materials_referencing_function",
+  "get_name",
+  "get_nanite_override_material",
+  "get_num_material_expressions",
+  "get_num_material_expressions_in_function",
+  "get_num_shader_types",
+  "get_outer",
+  "get_outermost",
+  "get_package",
+  "get_path_name",
+  "get_scalar_parameter_names",
+  "get_scalar_parameter_source",
+  "get_static_switch_parameter_names",
+  "get_static_switch_parameter_source",
+  "get_statistics",
+  "get_texture_parameter_names",
+  "get_texture_parameter_source",
+  "get_typed_outer",
+  "get_used_textures",
+  "get_vector_parameter_names",
+  "get_vector_parameter_source",
+  "get_world",
+  "has_material_usage",
+  "has_material_usage_override",
+  "is_editor_property_overridden",
+  "is_material_instance_parameter_overridden",
+  "is_package_external",
+  "layout_material_expressions",
+  "layout_material_function_expressions",
+  "list_shaders",
+  "modify",
+  "recompile_material",
+  "refresh_material_editor",
+  "refresh_material_function_editor",
+  "refresh_material_instance_editor",
+  "rename",
+  "rename_material_function_parameter_group",
+  "rename_material_parameter_group",
+  "reset_editor_property",
+  "set_base_material_usage",
+  "set_editor_properties",
+  "set_editor_property",
+  "set_material_instance_parameter_override",
+  "set_material_instance_parent",
+  "set_material_instance_runtime_virtual_texture_parameter_value",
+  "set_material_instance_scalar_parameter_value",
+  "set_material_instance_sparse_volume_texture_parameter_value",
+  "set_material_instance_static_switch_parameter_value",
+  "set_material_instance_texture_parameter_value",
+  "set_material_instance_vector_parameter_value",
+  "set_material_usage",
+  "set_material_usage_override",
+  "static_class",
+  "update_material_function",
+  "update_material_instance"
+ ]
+}

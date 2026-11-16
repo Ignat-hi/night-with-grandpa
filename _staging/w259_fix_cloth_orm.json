@@ -1,0 +1,42 @@
+{
+ "path": "/Game/GN_Character/GN_Cloth.GN_Cloth",
+ "before": {
+  "metallic": {
+   "class": "MaterialExpressionComponentMask",
+   "r": false,
+   "g": true,
+   "b": false,
+   "a": false
+  },
+  "roughness": {
+   "class": "MaterialExpressionComponentMask",
+   "r": false,
+   "g": false,
+   "b": true,
+   "a": false
+  }
+ },
+ "after": {
+  "metallic": {
+   "class": "MaterialExpressionComponentMask",
+   "r": false,
+   "g": false,
+   "b": true,
+   "a": false
+  },
+  "roughness": {
+   "class": "MaterialExpressionComponentMask",
+   "r": false,
+   "g": true,
+   "b": false,
+   "a": false
+  }
+ },
+ "changes": [
+  "metallic mask   G -> B  (roughness channel -> metallic channel, 0.00)",
+  "roughness mask  B -> G  (metallic channel -> roughness channel, 0.85)",
+  "recompiled"
+ ],
+ "errors": [],
+ "saved": true
+}

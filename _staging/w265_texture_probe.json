@@ -1,0 +1,158 @@
+{
+ "assets": {
+  "T_GNCloth_BaseColor": {
+   "path": "/Game/GN_Character/T_GNCloth_BaseColor",
+   "class": "<Object '/Script/Engine.Texture2D' (0x00007FF47E0773F0) Class 'Class'>",
+   "size_x": 2048,
+   "size_y": 2048,
+   "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+   "compression_no_alpha": false,
+   "srgb": true,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "lod_bias": 0,
+   "never_stream": false,
+   "virtual_texture_streaming": false,
+   "import_data": {
+    "first": "E:/GNight/_staging/tex/T_GNCloth_BaseColor.jpg",
+    "count": 0,
+    "all": []
+   },
+   "export_error": "'AssetTools' object has no attribute 'export_asset_tasks'"
+  },
+  "T_GNCloth_BaseColor_Dark": {
+   "path": "/Game/GN_Character/T_GNCloth_BaseColor_Dark",
+   "class": "<Object '/Script/Engine.Texture2D' (0x00007FF47E0773F0) Class 'Class'>",
+   "size_x": 2048,
+   "size_y": 2048,
+   "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+   "compression_no_alpha": false,
+   "srgb": true,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "lod_bias": 0,
+   "never_stream": false,
+   "virtual_texture_streaming": false,
+   "import_data": {
+    "first": "E:/GNight/_staging/tex/T_GNCloth_BC2.jpg",
+    "count": 0,
+    "all": []
+   },
+   "export_error": "'AssetTools' object has no attribute 'export_asset_tasks'"
+  },
+  "T_GNCloth_Normal": {
+   "path": "/Game/GN_Character/T_GNCloth_Normal",
+   "class": "<Object '/Script/Engine.Texture2D' (0x00007FF47E0773F0) Class 'Class'>",
+   "size_x": 2048,
+   "size_y": 2048,
+   "compression": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+   "compression_no_alpha": false,
+   "srgb": false,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD_NORMAL_MAP: 1>",
+   "lod_bias": 0,
+   "never_stream": false,
+   "virtual_texture_streaming": false,
+   "import_data": {
+    "first": "E:/GNight/_staging/tex/T_GNCloth_Normal.jpg",
+    "count": 0,
+    "all": []
+   },
+   "export_error": "'AssetTools' object has no attribute 'export_asset_tasks'"
+  },
+  "T_GNCloth_ORM": {
+   "path": "/Game/GN_Character/T_GNCloth_ORM",
+   "class": "<Object '/Script/Engine.Texture2D' (0x00007FF47E0773F0) Class 'Class'>",
+   "size_x": 2048,
+   "size_y": 2048,
+   "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+   "compression_no_alpha": false,
+   "srgb": false,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "lod_bias": 0,
+   "never_stream": false,
+   "virtual_texture_streaming": false,
+   "import_data": {
+    "first": "E:/GNight/_staging/tex/T_GNCloth_ORM_FIXED.png",
+    "count": 0,
+    "all": []
+   },
+   "export_error": "'AssetTools' object has no attribute 'export_asset_tasks'"
+  },
+  "T_GNMetal_BaseColor": {
+   "path": "/Game/GN_Character/T_GNMetal_BaseColor",
+   "class": "<Object '/Script/Engine.Texture2D' (0x00007FF47E0773F0) Class 'Class'>",
+   "size_x": 2048,
+   "size_y": 2048,
+   "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+   "compression_no_alpha": false,
+   "srgb": true,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "lod_bias": 0,
+   "never_stream": false,
+   "virtual_texture_streaming": false,
+   "import_data": {
+    "first": "E:/GNight/_staging/tex/T_GNMetal_BaseColor.jpg",
+    "count": 0,
+    "all": []
+   },
+   "export_error": "'AssetTools' object has no attribute 'export_asset_tasks'"
+  },
+  "T_GNMetal_Normal": {
+   "path": "/Game/GN_Character/T_GNMetal_Normal",
+   "class": "<Object '/Script/Engine.Texture2D' (0x00007FF47E0773F0) Class 'Class'>",
+   "size_x": 2048,
+   "size_y": 2048,
+   "compression": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+   "compression_no_alpha": false,
+   "srgb": false,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD_NORMAL_MAP: 1>",
+   "lod_bias": 0,
+   "never_stream": false,
+   "virtual_texture_streaming": false,
+   "import_data": {
+    "first": "E:/GNight/_staging/tex/T_GNMetal_Normal.jpg",
+    "count": 0,
+    "all": []
+   },
+   "export_error": "'AssetTools' object has no attribute 'export_asset_tasks'"
+  },
+  "T_GNMetal_ORM": {
+   "path": "/Game/GN_Character/T_GNMetal_ORM",
+   "class": "<Object '/Script/Engine.Texture2D' (0x00007FF47E0773F0) Class 'Class'>",
+   "size_x": 2048,
+   "size_y": 2048,
+   "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+   "compression_no_alpha": false,
+   "srgb": false,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "lod_bias": 0,
+   "never_stream": false,
+   "virtual_texture_streaming": false,
+   "import_data": {
+    "first": "E:/GNight/_staging/tex/T_GNMetal_ORM.png",
+    "count": 0,
+    "all": []
+   },
+   "export_error": "'AssetTools' object has no attribute 'export_asset_tasks'"
+  }
+ },
+ "export_ok": [],
+ "export_files": [],
+ "errors": [
+  "export T_GNCloth_BaseColor: 'AssetTools' object has no attribute 'export_asset_tasks'",
+  "export T_GNCloth_BaseColor_Dark: 'AssetTools' object has no attribute 'export_asset_tasks'",
+  "export T_GNCloth_Normal: 'AssetTools' object has no attribute 'export_asset_tasks'",
+  "export T_GNCloth_ORM: 'AssetTools' object has no attribute 'export_asset_tasks'",
+  "export T_GNMetal_BaseColor: 'AssetTools' object has no attribute 'export_asset_tasks'",
+  "export T_GNMetal_Normal: 'AssetTools' object has no attribute 'export_asset_tasks'",
+  "export T_GNMetal_ORM: 'AssetTools' object has no attribute 'export_asset_tasks'"
+ ],
+ "sentinel": true,
+ "registry_names": [
+  "T_GNCloth_BaseColor",
+  "T_GNCloth_BaseColor_Dark",
+  "T_GNCloth_Normal",
+  "T_GNCloth_ORM",
+  "T_GNMetal_BaseColor",
+  "T_GNMetal_Normal",
+  "T_GNMetal_ORM"
+ ]
+}
