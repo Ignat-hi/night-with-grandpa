@@ -3754,9 +3754,21 @@ bool FGNClothSimConstraintsAreAuthoredTest::RunTest(const FString& Parameters)
 	// The authored values, from the dataflow nodes that write the same properties in the
 	// Cloth Asset editor (SimulationMaxDistanceConfigNode.h:25,
 	// SimulationLongRangeAttachmentConfigNode.h). They are NOT tuned here.
+	// ⛔ THE BUDGET IS A BOUND HERE, NOT A LITERAL, AND THAT IS MEASURED (2026-11-16).
+	// This test used to require the range `0..100` and a 60 cm hem budget EXACTLY. Those are the
+	// dataflow node's defaults, and `ApplyClothMaxDistance`'s own contract calls that range the
+	// defect: "a hem vertex could sit a metre from its animated position ... 55.7 % of its
+	// vertices skinned and 44.3 % following the sheet, so the seam between them is what renders
+	// as metre-scale plates". Measured as a render A/B with the animation clock frozen and no
+	// per-tick transform writes (`_staging/w271_cape_sep.py`, `_staging/w272_maxdistance.py`):
+	// at 0..100 the lower garment tears into three ragged rows of comb teeth; at 0..12 those rows
+	// are gone and only small notches remain; the cloth-disabled control is clean in both. A
+	// literal here would have made the suite DEMAND the tearing configuration.
+	// So: Low stays exactly 0 (that is what makes the pins kinematic) and High only has to be
+	// small enough to hold the sheet on a ~190 cm body.
 	constexpr float kMaxDistanceLow = 0.0f;
-	constexpr float kMaxDistanceHigh = 100.0f;
-	constexpr float kHemCm = 60.0f;      // 100 * the weight map's 0.6 at the hem
+	constexpr float kMaxDistanceHighMax = 20.0f;   // cm
+	constexpr float kHemMaxCmMax = 12.0f;          // cm at the heaviest weight
 	constexpr float kTetherStiffness = 1.0f;
 	constexpr float kTetherScale = 1.0f;
 
@@ -3768,6 +3780,10 @@ bool FGNClothSimConstraintsAreAuthoredTest::RunTest(const FString& Parameters)
 		const int32 NumVerts = F.GetNumSimVertices3D();
 
 		// ---- the three properties ------------------------------------------------------
+		// The budget this collection actually carries, so the hem check below reads the asset's
+		// own range instead of the test's constant. Seeded to the BAR, so a missing property
+		// cannot make the hem check pass by defaulting to zero.
+		float UsedHighCm = kMaxDistanceHighMax;
 		const int32 MDKey = P.GetKeyNameIndex(KeyMaxDistance);
 		if (MDKey == INDEX_NONE)
 		{
@@ -3790,14 +3806,24 @@ bool FGNClothSimConstraintsAreAuthoredTest::RunTest(const FString& Parameters)
 			}
 			const float Low = P.GetLowValue<float>(MDKey);
 			const float High = P.GetHighValue<float>(MDKey);
-			if (!FMath::IsNearlyEqual(Low, kMaxDistanceLow, 1.0e-3f) ||
-			    !FMath::IsNearlyEqual(High, kMaxDistanceHigh, 1.0e-3f))
+			UsedHighCm = High;
+			if (!FMath::IsNearlyEqual(Low, kMaxDistanceLow, 1.0e-3f))
 			{
 				AddError(FString::Printf(
-					TEXT("lod %d: 'MaxDistance' range is %.2f..%.2f, expected %.2f..%.2f "
-					     "(SimulationMaxDistanceConfigNode.h:25). The value at a vertex is "
-					     "Low + (High-Low)*weight, so a different range silently rescales the "
-					     "whole clamp."), LodIndex, Low, High, kMaxDistanceLow, kMaxDistanceHigh));
+					TEXT("lod %d: 'MaxDistance' low is %.2f, expected %.2f. Low is the value a "
+					     "zero weight resolves to, i.e. the pinned vertices -- a non-zero low "
+					     "leaves the pins kinematic nowhere and the sheet unanchored."),
+					LodIndex, Low, kMaxDistanceLow));
+			}
+			if (High <= 0.0f || High > kMaxDistanceHighMax)
+			{
+				AddError(FString::Printf(
+					TEXT("lod %d: 'MaxDistance' high is %.2f cm, outside (0, %.2f]. The value at "
+					     "a vertex is Low + (High-Low)*weight, so High is the largest distance "
+					     "any vertex may travel from its skinned position -- a metre (the "
+					     "dataflow default, 100) lets the seam between skinned and simulated "
+					     "vertices open into ragged rows."),
+					LodIndex, High, kMaxDistanceHighMax));
 			}
 			if (P.GetStringValue(MDKey) != KeyMaxDistance.ToString())
 			{
@@ -3901,7 +3927,7 @@ bool FGNClothSimConstraintsAreAuthoredTest::RunTest(const FString& Parameters)
 				}
 				MaxTetherCm = FMath::Max(MaxTetherCm, TetherLen[i][k]);
 			}
-			MaxDistanceAtHemCm = FMath::Max(MaxDistanceAtHemCm, MaxD[i] * kMaxDistanceHigh);
+			MaxDistanceAtHemCm = FMath::Max(MaxDistanceAtHemCm, MaxD[i] * UsedHighCm);
 		}
 
 		AddInfo(FString::Printf(
@@ -3943,13 +3969,14 @@ bool FGNClothSimConstraintsAreAuthoredTest::RunTest(const FString& Parameters)
 				TEXT("lod %d: longest tether is %.1f cm on a ~144 cm sheet. The geodesic walk "
 				     "did not follow the surface."), LodIndex, MaxTetherCm));
 		}
-		if (!FMath::IsNearlyEqual(MaxDistanceAtHemCm, kHemCm, 1.0f))
+		if (MaxDistanceAtHemCm <= 0.0f || MaxDistanceAtHemCm > kHemMaxCmMax)
 		{
 			AddError(FString::Printf(
 				TEXT("lod %d: the MaxDistance weight map resolves to %.1f cm at its maximum, "
-				     "but the authored hem distance is %.1f cm. The property range and the map "
-				     "have drifted apart, so the clamp is not the size the author intended."),
-				LodIndex, MaxDistanceAtHemCm, kHemCm));
+				     "outside (0, %.1f]. Either the map is uniformly zero (every vertex "
+				     "kinematic, so nothing simulates) or the clamp is wide enough to let the "
+				     "hem separate from the body by more than a hand's width."),
+				LodIndex, MaxDistanceAtHemCm, kHemMaxCmMax));
 		}
 		++LodIndex;
 	}
