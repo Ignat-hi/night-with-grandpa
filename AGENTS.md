@@ -639,7 +639,7 @@ being wrong:
 
 **Works, verified on disk or in a log:** C++ builds green on **both** targets — Editor and
 Shipping, each `Result: Succeeded`; the Shipping link produced
-`Binaries\Win64\GrandpaNight-Win64-Shipping.exe`, **180 829 184 B** (rebuilt 2026-10-26, sha256 `3A22E9CD1636…C1AF`, byte-identical to Beta 0's binary) ·
+`Binaries\Win64\GrandpaNight-Win64-Shipping.exe`, **180 968 960 B** (rebuilt 2026-11-22 18:54:26 by the w299 cook, sha256 `13349323FCE2330044060889C881481FA25409FCFD63B6FCDCCF468FEECED259`, archived byte-identical to the built binary -- the 180 829 184 B / 2026-10-26 figure was inherited; the on-disk archives are stamped 08.11.2026, so the target broke between 08.11 and the function's 14.11 arrival, not on 26.10) ·
 controls bound in C++ (**9** actions, **13** `BindAction`, including a new `Esc` → pause menu and
 a new `Q` → peek; re-derived from source this session, `GNCharacter.cpp:219-226`/`:261` and
 `:689-708` — ⛔ **re-pointed 10-05, the old `:181-188`/`:642-661` were inherited and wrong**) ·

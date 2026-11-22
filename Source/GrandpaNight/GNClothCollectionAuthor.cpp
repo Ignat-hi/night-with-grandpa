@@ -7116,6 +7116,34 @@ FGNClothAuthorResult UGNClothAuthorLibrary::SyncMeshRefSkeletonToSkeleton(
 	return R;
 }
 
+FGNClothAuthorResult UGNClothAuthorLibrary::RebindClothSectionMapping(
+	const FString& SkeletalMeshPath, const int32 MeshLodIndex, const int32 SectionIndex,
+	const bool bSave)
+{
+	using namespace GNClothAuthorPrivate;
+	FGNClothAuthorResult R;
+	R.AssetPath = SkeletalMeshPath;
+	// WHY THIS STUB EXISTS AT ALL, and it is a LINK failure rather than a style choice.
+	// Measured 2026-11-22: the SHIPPING link failed with
+	//   Module.GrandpaNight.1.cpp.obj : error LNK2001: unresolved external symbol
+	//   "UGNClothAuthorLibrary::RebindClothSectionMapping(FString const &, int, int, bool)"
+	// The body lives inside `#if WITH_EDITOR` (it writes FSkelMeshSection::ClothMappingDataLODs,
+	// which is WITH_EDITORONLY_DATA), but the HEADER declares it unconditionally and it carries
+	// UFUNCTION(BlueprintCallable) -- so UHT emits an exec thunk into every configuration, and
+	// the thunk references a symbol that a non-editor build never defines. Declaring it
+	// conditionally would hide it from the Blueprint palette and from UHT; a refusal stub keeps
+	// the surface identical in both targets and cannot silently report success.
+	Fail(R, FString::Printf(
+		TEXT("RebindClothSectionMapping is an AUTHORING operation and is compiled out of a "
+		     "non-editor build: %s LOD %d section %d (save=%d). ClothMappingDataLODs lives on "
+		     "FSkelMeshSection, which is WITH_EDITORONLY_DATA, so a packaged build cannot "
+		     "regenerate it. The mapping it writes is saved INTO the mesh and needs no editor at "
+		     "runtime -- run it in the editor."),
+		*SkeletalMeshPath, MeshLodIndex, SectionIndex, bSave ? 1 : 0));
+	R.bPassed = false;
+	return R;
+}
+
 #endif // WITH_EDITOR
 
 FGNClothAuthorResult UGNClothAuthorLibrary::CensusClothBinding(

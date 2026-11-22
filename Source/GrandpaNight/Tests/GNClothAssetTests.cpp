@@ -979,43 +979,92 @@ bool FGNClothSimSheetProvenanceTest::RunTest(const FString& Parameters)
 			// The 100x gate below is unchanged and is still the reason the table exists: a
 			// unit scale that was not honoured moves every row by a factor of 100, which
 			// no tolerance here can absorb.
-			struct { const TCHAR* Axis; double Lo; double Hi; } Expected[] = {
-				{ TEXT("x"), -34.3508, 36.8992 },
-				{ TEXT("y"), -25.2996, 21.9269 },
-				{ TEXT("z"),  12.7282, 144.0151 },
-			};
-			static constexpr double ToleranceCm = 0.5;
+			// ⛔ THE HARDCODED TABLE IS GONE, BECAUSE IT WAS MEASURING THE WRONG THING.
+			// Measured 2026-11-22: until this pass `Got` came from the SIDECAR and `Want`
+			// from a table of constants, so the assertion compared the sidecar against its
+			// own November copy and NEVER TOUCHED THE ASSET -- while its message claimed
+			// "a bounds readback outside this band means the FBX's UnitScaleFactor was not
+			// honoured". Two consequences, both measured:
+			//   * it went RED on the v4 garment (x -54.7131 against -34.3508) with the
+			//     import perfectly correct -- the garment is legitimately wider;
+			//   * it would have gone GREEN on a 100x unit error, which is the one failure
+			//     it exists to catch, because a 100x asset never reaches this loop.
+			// The comparison that matches the prose: the ASSET's own sim vertices (cm)
+			// against the SIDECAR's prediction for them. The sidecar is generated from the
+			// same source art as the sheet, so an art change moves both and a unit error
+			// moves only the asset.
+			struct FAssetBox
+			{
+				double Lo[3] = { 1.e9, 1.e9, 1.e9 };
+				double Hi[3] = { -1.e9, -1.e9, -1.e9 };
+				int32 Verts = 0;
+			} Box;
+			{
+				UChaosClothAsset* const BoundsAsset =
+					LoadChecked<UChaosClothAsset>(*this, TEXT("cloth asset"), kClothAssetPath);
+				if (BoundsAsset == nullptr)
+				{
+					return false;
+				}
+				for (const TSharedRef<const FManagedArrayCollection>& C : ConstColls(BoundsAsset))
+				{
+					UE::Chaos::ClothAsset::FCollectionClothConstFacade F(C);
+					const TConstArrayView<FVector3f> Positions = F.GetSimPosition3D();
+					for (const FVector3f& V : Positions)
+					{
+						const double Cm[3] = { V.X, V.Y, V.Z };
+						for (int32 A = 0; A < 3; ++A)
+						{
+							Box.Lo[A] = FMath::Min(Box.Lo[A], Cm[A]);
+							Box.Hi[A] = FMath::Max(Box.Hi[A], Cm[A]);
+						}
+						++Box.Verts;
+					}
+				}
+				AddInfo(FString::Printf(
+					TEXT("asset sim bounds from %d vertices: x %.4f..%.4f  y %.4f..%.4f  "
+					     "z %.4f..%.4f cm"),
+					Box.Verts, Box.Lo[0], Box.Hi[0], Box.Lo[1], Box.Hi[1], Box.Lo[2], Box.Hi[2]));
+				if (Box.Verts == 0)
+				{
+					AddError(TEXT("the asset's collections hold no sim positions, so the "
+					              "bounds gate below would compare nothing and report a clean "
+					              "run. Failing loudly instead."));
+				}
+			}
 
-			for (const auto& E : Expected)
+			const TCHAR* const AxisLetter[3] = { TEXT("x"), TEXT("y"), TEXT("z") };
+			static constexpr double ToleranceCm = 0.5;
+			for (int32 A = 0; A < 3; ++A)
 			{
 				const TArray<TSharedPtr<FJsonValue>>* Pair = nullptr;
-				if (!(*Predicted)->TryGetArrayField(E.Axis, Pair) || !Pair || Pair->Num() != 2)
+				if (!(*Predicted)->TryGetArrayField(AxisLetter[A], Pair) || !Pair ||
+				    Pair->Num() != 2)
 				{
 					AddError(FString::Printf(
 						TEXT("bounds_cm_predicted.%s is missing or is not a 2-element array."),
-						E.Axis));
+						AxisLetter[A]));
 					continue;
 				}
-				const double Got[2] = {
-					(*Pair)[0]->AsNumber(), (*Pair)[1]->AsNumber()
-				};
-				const double Want[2] = { E.Lo, E.Hi };
+				const double Want[2] = { (*Pair)[0]->AsNumber(), (*Pair)[1]->AsNumber() };
+				const double Got[2] = { Box.Lo[A], Box.Hi[A] };
 				for (int32 End = 0; End < 2; ++End)
 				{
 					const double Delta = FMath::Abs(Got[End] - Want[End]);
 					AddInfo(FString::Printf(
-						TEXT("bounds_cm %s[%d] measured %.6f, expected %.6f, delta %.6f cm "
+						TEXT("bounds_cm %s[%d] asset %.6f, sidecar %.6f, delta %.6f cm "
 						     "(tolerance %.2f)"),
-						E.Axis, End, Got[End], Want[End], Delta, ToleranceCm));
+						AxisLetter[A], End, Got[End], Want[End], Delta, ToleranceCm));
 					if (Delta > ToleranceCm)
 					{
 						AddError(FString::Printf(
-							TEXT("bounds_cm_predicted.%s[%d] is %.6f, expected %.6f -- off by "
-							     "%.4f cm, past the %.2f cm tolerance. Import scale is 1.0 "
-							     "because Interchange already converts m->cm; a bounds "
-							     "readback outside this band means the FBX's UnitScaleFactor "
-							     "was not honoured, and the cloak is the wrong size."),
-							E.Axis, End, Got[End], Want[End], Delta, ToleranceCm));
+							TEXT("the asset's sim bounds %s[%d] are %.6f cm, the sidecar "
+							     "predicts %.6f -- off by %.4f cm, past the %.2f cm "
+							     "tolerance. Import scale is 1.0 because Interchange "
+							     "already converts m->cm; a mismatch means the FBX's "
+							     "UnitScaleFactor was not honoured (100x) or the asset was "
+							     "built from a different sheet than the sidecar records."),
+							AxisLetter[A], End, Got[End], Want[End], Delta, ToleranceCm));
 					}
 				}
 			}
@@ -1086,18 +1135,42 @@ bool FGNClothSimSheetProvenanceTest::RunTest(const FString& Parameters)
 			// re-minifies the generator, the compact form starts matching and this fires --
 			// at which point the grep above would be asserting against the file's layout
 			// again, and this assertion is the tripwire for that.
-			for (const auto& E : Expected)
+			//
+			// ⛔ IT NO LONGER RECONSTRUCTS THE STRING FROM A TABLE OF NUMBERS, and that is a
+			// fix rather than a refactor. The old version built `"x": [-34.3508, 36.8992]`
+			// from the hardcoded bounds, so it could only ever fire on the OLD garment's
+			// numbers -- a re-minified generator writing the NEW bounds would have sailed
+			// through it. The discriminator is now the LAYOUT alone, which is what the
+			// comment above always claimed: the pretty form puts `"x": [` on its own line
+			// and the values on the lines below, so anything after the bracket on the same
+			// line means the generator re-minified.
 			{
-				const FString Compact = FString::Printf(TEXT("\"%s\": [%.6g, %.6g]"),
-				                                        E.Axis, E.Lo, E.Hi);
-				if (Raw.Contains(Compact))
+				const TCHAR* const TripwireAxis[3] = { TEXT("x"), TEXT("y"), TEXT("z") };
+				TArray<FString> Lines;
+				Raw.ParseIntoArrayLines(Lines, /*bCullEmpty*/ false);
+				for (const TCHAR* Axis : TripwireAxis)
 				{
-					AddError(FString::Printf(
-						TEXT("the sidecar now contains the COMPACT form \"%s\". This test reads "
-						     "the JSON, not the layout, so this is harmless -- but it means "
-						     "the generator's formatting changed, and any other check that "
-						     "greps for compact JSON has just gone quietly false."),
-						*Compact));
+					const FString Head = FString::Printf(TEXT("\"%s\": ["), Axis);
+					for (const FString& Line : Lines)
+					{
+						const FString Trimmed = Line.TrimStartAndEnd();
+						if (!Trimmed.StartsWith(Head))
+						{
+							continue;
+						}
+						const FString Tail = Trimmed.Mid(Head.Len()).TrimStartAndEnd();
+						if (!Tail.IsEmpty() && Tail[0] != TEXT(']'))
+						{
+							AddError(FString::Printf(
+								TEXT("the sidecar now contains the COMPACT form for \"%s\" "
+								     "(values on the same line as the key). This test reads "
+								     "the JSON, not the layout, so this is harmless -- but it "
+								     "means the generator's formatting changed, and any other "
+								     "check that greps for compact JSON has just gone quietly "
+								     "false. Offending line: %s"),
+								Axis, *Trimmed.Left(160)));
+						}
+					}
 				}
 			}
 		}
@@ -1687,8 +1760,23 @@ bool FGNClothRenderMeshIsPopulatedAndSkinnedTest::RunTest(const FString& Paramet
 	// _staging/w164_author.log stage 4). Both are still derivations of the SOURCE ARTIC
 	// through ClothGeometryTools.cpp:538-545, which is what this pair is for: a change to
 	// either mesh has to be justified here rather than absorbed.
-	static constexpr int32 kExpectedRenderVerts = 5153;
-	static constexpr int32 kExpectedRenderFaces = 9199;
+	//
+	// RE-PINNED 2026-11-22 for the v4 garment. This pair is a CHANGE DETECTOR, not a defect
+	// gate -- which is why re-pinning is the right maintenance and why it is written down.
+	// The sheet was regenerated from the widened garment by
+	// _staging/gen_cloak_cloth_sim_from_cape.py: 5 198 verts / 9 258 tris, 1 component,
+	// 39/39 checks passed, and the sidecar it wrote agrees (`counts.verts_used` 5198,
+	// `counts.tris` 9258, _staging/geo/GN_CloakCloth_sim.pin.json). The asset's own
+	// authoring census read back the same pair (5198 / 9258), so source, sidecar and import
+	// all agree. The old 5 153 / 9 199 belong to the previous, narrower garment.
+	//
+	// The prose that used to sit in the failure message -- "NOT a multiple of the 172
+	// boundary edges, chi = 4586 - 13586 + 9000 = 0, the sheet is a cylinder" -- described
+	// the TUBE. The v4 sheet carries 1 142 boundary edges (sidecar) because the garment has
+	// a real open front and a tattered hem, so the cylinder argument no longer applies and
+	// has been removed rather than carried forward.
+	static constexpr int32 kExpectedRenderVerts = 5198;
+	static constexpr int32 kExpectedRenderFaces = 9258;
 	static constexpr int32 kExpectedRenderPatterns = 1;
 	static constexpr float WeightSumTolerance = 1.e-3f;
 
