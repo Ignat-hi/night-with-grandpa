@@ -1,0 +1,27 @@
+{
+ "errors": [],
+ "mesh_slots": [
+  {
+   "material_interface": "/Game/GN_Character/GN_Face.GN_Face",
+   "slot_name": "GN_Face"
+  },
+  {
+   "material_interface": "/Game/GN_Character/GN_Metal.GN_Metal",
+   "slot_name": "GN_Metal"
+  },
+  {
+   "material_interface": "/Game/GN_Character/GN_Cloth.GN_Cloth",
+   "slot_name": "GN_Cloth"
+  }
+ ],
+ "cloth": {
+  "class": "ChaosClothAsset",
+  "material_count": 1,
+  "material_elements": [
+   "<Struct 'SkeletalMaterial' (0x000000030D1F5640) {material_interface: \"/Script/Engine.Material'/Game/GN_Character/GN_Cloth.GN_Cloth'\", material_slot_name: \"GN_Cloth\", uv_channel_data: {}, overlay_material_interface: None}>"
+  ],
+  "hints": {}
+ },
+ "referencers": [],
+ "children": []
+}

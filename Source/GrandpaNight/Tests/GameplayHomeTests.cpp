@@ -1257,10 +1257,10 @@ bool FGNHomeAgentFitsStairwellTest::RunTest(const FString& Parameters)
 		TEXT("Authored nav agent: radius %.1f cm, height %.1f cm (row 0 of %d)."),
 		Agent.AgentRadius, Agent.AgentHeight, Agents.Num()));
 
-	// THE PIN. 44 r / 192 h, matched to BP_Threat's collision capsule and
+	// THE PIN. 44 r / 196 h, matched to BP_Threat's collision capsule and
 	// authored in the NavigationSystemV1 section of Config/DefaultEngine.ini.
 	TestEqual(TEXT("the authored agent radius is 44 cm"), Agent.AgentRadius, 44.0f);
-	TestEqual(TEXT("the authored agent height is 192 cm"), Agent.AgentHeight, 192.0f);
+	TestEqual(TEXT("the authored agent height is 196 cm"), Agent.AgentHeight, 196.0f);
 
 	// The geometry test this file exists to make possible.
 	const float ConsumedWidthCm = Agent.AgentRadius * 2.0f;
@@ -1278,7 +1278,7 @@ bool FGNHomeAgentFitsStairwellTest::RunTest(const FString& Parameters)
 		SlackCm > 0.0f);
 
 	// And the HEIGHT, which decides whether an agent can walk UNDER a landing.
-	// 192 cm of agent against a 280 cm rise leaves 88 cm of headroom beneath a
+	// 196 cm of agent against a 280 cm rise leaves 84 cm of headroom beneath a
 	// flight, which is LESS than the agent. So an agent cannot walk beneath a
 	// landing, and the spine must be a pure single-file climb with no
 	// under-route. That is a design constraint rather than a defect, and it is

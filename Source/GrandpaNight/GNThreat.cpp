@@ -847,7 +847,22 @@ AGNThreat::AGNThreat()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
-	GetCapsuleComponent()->InitCapsuleSize(44.0f, 96.0f);
+	// 98, not 96: +4 cm of standing height (192 -> 196 cm), asked for 2026-11-23.
+	//
+	// This one number is the WHOLE height change, and it is the reason the mesh follows for
+	// free. The mesh component's scale is derived at BeginPlay as
+	//   TargetHeightCm = 2 * GetScaledCapsuleHalfHeight()      (GNThreat.cpp:1242)
+	//   Scale          = TargetHeightCm / MeshHeightCm          = 196 / 325.1 = 0.60289
+	// so raising the capsule raises the RENDERED height by exactly the same amount, with the
+	// feet still on the ground: the derivation maps the mesh's half-height onto the capsule's,
+	// and a UE capsule is centred on the actor origin, so the mesh's lowest point lands on the
+	// capsule's bottom at any scale. Nothing about the mesh, its weights or the cloth bind is
+	// touched -- the 325.1 cm asset is unchanged and the 0.5906 -> 0.60289 factor absorbs it.
+	//
+	// The scale is a COMPONENT scale, not an actor scale, so movement speed and the AI's turn
+	// rates are unaffected; the collision extent and the rendered figure move together, which
+	// is the whole point.
+	GetCapsuleComponent()->InitCapsuleSize(44.0f, 98.0f);
 
 	ApplyEndoskeletonCollision();
 

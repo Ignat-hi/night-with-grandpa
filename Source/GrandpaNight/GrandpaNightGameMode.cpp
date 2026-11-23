@@ -16,15 +16,21 @@
 #include "Kismet/GameplayStatics.h"
 #include "NavigationSystem.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Engine/OverlapResult.h"
+#include "Misc/Parse.h"
+#include "GameFramework/Controller.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
 #include "Engine/StaticMeshActor.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 // For AWorldSettings::KillZ, which the dawn gate reads as the world's own kill
 // plane. KillZ is a verified public `float` UPROPERTY on AWorldSettings —
 // "any actor falling below this level gets destroyed" (Epic 5.8 API docs,
@@ -659,6 +665,12 @@ void AGrandpaNightGameMode::BeginPlay()
 	PlayerCharacter = Cast<AGNCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
 	SpawnThreat();
 
+	// The photo harness, immediately after the threat exists and before the menu
+	// pauses the world. It only ARMS a timer; the placement itself runs on the
+	// first unpaused second, so the control rotation it reads is the
+	// PlayerStart's authored yaw rather than an uninitialised one.
+	ArmPhotoCapture();
+
 	// Third, and last: the director. Order matters only in that the audio bed
 	// should not come up before there is a world to play into, and BeginPlay is
 	// the first frame there is one. The call is self-contained — it resolves,
@@ -986,6 +998,261 @@ void AGrandpaNightGameMode::SpawnThreat()
 	if (Threat)
 	{
 		Threat->SetGameMode(this);
+	}
+}
+
+void AGrandpaNightGameMode::ArmPhotoCapture()
+{
+	// A DETERMINISTIC SUBJECT FOR A PACKAGED CAPTURE, AND NOTHING ELSE.
+	//
+	// Why this exists at all: a cloak colour and a 4 cm height change cannot be
+	// checked by assertion, and letting the AI bring him into frame is not
+	// reliable enough to gate a visual change on. A 12 s Charge buys roughly
+	// 2.9-3.1 km, while beats open 4.8-7.0 km away (w93), so two 360-degree
+	// camera sweeps in the shipped build caught him zero times in 160 s. A
+	// capture gate that only sometimes has a subject is not a gate.
+	//
+	// INERT WITHOUT THE SWITCH. FParse::Param matches one literal command-line
+	// parameter, so a normal launch - editor, PIE, or the shipped exe - never
+	// reaches either function below. Same class of affordance as gn.night.autoplay
+	// (GNMenuSystem.cpp:2908): a capture tool that ships and does nothing.
+	if (!FParse::Param(FCommandLine::Get(), TEXT("gnphoto")))
+	{
+		return;
+	}
+
+	// One second AFTER the front end closes rather than at BeginPlay.
+	// PresentMainMenu() pauses the world and a paused world does not tick
+	// timers, so this fires on the first unpaused second - which is also the
+	// first second the control rotation is the PlayerStart's authored yaw.
+	GetWorldTimerManager().SetTimer(
+		PhotoCaptureTimer, this, &AGrandpaNightGameMode::PlaceThreatForPhotoCapture, 1.0f, false);
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] photo capture ARMED flag=-gnphoto delay_s=1.00 subject=threat "
+			 "reason=a-visual-change-cannot-be-gated-on-an-arrival-that-may-not-happen"));
+}
+
+void AGrandpaNightGameMode::PlaceThreatForPhotoCapture()
+{
+	if (!Threat || !PlayerCharacter)
+	{
+		UE_LOG(LogGNLog, Warning,
+			TEXT("[GNLog] photo capture SKIPPED threat=%s player=%s - nothing placed, so the night is unchanged"),
+			Threat ? TEXT("present") : TEXT("null"),
+			PlayerCharacter ? TEXT("present") : TEXT("null"));
+		return;
+	}
+
+
+	// WHY THE CAMERA MOVES AND THE SUBJECT DOES NOT.
+	//
+	// Five captures on 2026-11-23 failed to put a 196 cm body in a frame, and the last
+	// three had already been "fixed" by searching for somewhere the PLAYER could see:
+	//   * `forward * 420` with a 250 cm nav snap spent ten frames on a parapet - the snap
+	//     dropped him onto the court three metres below the gate wall;
+	//   * refusing any floor that was not on the player's own plane then placed him
+	//     nowhere at all: every bearing failed, the camera was never turned, and the
+	//     frames were the same parapet;
+	//   * keeping the best candidate and aiming in 3D placed him on the player's own
+	//     plane and aimed at him correctly - and framed the gate fence, because its slats
+	//     are thin enough that a line trace passes straight between them;
+	//   * starting the fan at 180 degrees, away from the authored view, found no navmesh
+	//     behind the spawn at all and fell back to forward: the same fence. That run also
+	//     showed the other half of the problem - 450 cm is inside his reach, so `_pfront`
+	//     was the "you were caught" page rather than a photograph.
+	//
+	// The mistake was anchoring the shot to the player. The spawn is a narrow apron
+	// between a fence and the edge of the navmesh, and nothing about the shot needs it.
+	// So the subject stays where the level already put him - the spot BeginPlay projected
+	// onto the navmesh, which four full PACKAGED nights have walked - and the CAMERA is
+	// spawned at a measured range and bearing from him. A camera actor is not tied to the
+	// navmesh, so there is no spot to search and nothing to fall back to.
+	float PhotoBearing = 0.0f;
+	FParse::Value(FCommandLine::Get(), TEXT("gnphotobearing="), PhotoBearing);
+	float PhotoSubjectYaw = 0.0f;
+	FParse::Value(FCommandLine::Get(), TEXT("gnphotoside="), PhotoSubjectYaw);
+	const bool bPhotoWalk = FParse::Param(FCommandLine::Get(), TEXT("gnphotowalk"));
+	const bool bLetHimMove = bPhotoWalk || FParse::Param(FCommandLine::Get(), TEXT("gnphotomove"));
+
+	// Feet, not capsule centre: GetNavAgentLocation on a character is the capsule's
+	// bottom, so chest height is a fixed offset from a known datum instead of a number
+	// that moves with the capsule this pass changed.
+	const FVector Subject = Threat->GetNavAgentLocation();
+	const FVector Chest = Subject + FVector(0.0f, 0.0f, 110.0f);
+
+	// Range and lift are switches because the 2026-11-23 sweep produced eight frames of a
+	// fence from eight different bearings: either the subject is not where his own nav
+	// location says, or this is not the view being rendered. A 20 m aerial view, and a
+	// screen-projection readout of the subject below, separate those two answers in one run
+	// instead of another afternoon of guesses.
+	float PhotoCamDistanceCm = 520.0f;
+	FParse::Value(FCommandLine::Get(), TEXT("gnphotodist="), PhotoCamDistanceCm);
+	float PhotoCamLiftCm = 25.0f;
+	FParse::Value(FCommandLine::Get(), TEXT("gnphotolift="), PhotoCamLiftCm);
+
+	// Walking shot: the camera goes on the line between him and the player, which is the line
+	// he is about to walk down. A fixed camera anywhere else photographs his back receding.
+	//
+	// And he has to be ENABLED to walk at all. The night leaves him disabled until the first
+	// chase beat (GNThreat.cpp:1474 is `SetActorHiddenInGame(!bEnabled)`), and a disabled
+	// threat neither walks nor animates - the 15:37 run took eight frames of a standing man at
+	// 20 m, which is a portrait, not a walking frame.
+	if (bPhotoWalk && Threat)
+	{
+		Threat->SetThreatEnabled(true);
+	}
+	if (bPhotoWalk && PlayerCharacter)
+	{
+		PhotoBearing = (PlayerCharacter->GetActorLocation() - Subject).Rotation().Yaw;
+	}
+
+	FVector CamLoc = Chest
+		+ FRotator(0.0f, PhotoBearing, 0.0f).Vector() * PhotoCamDistanceCm
+		+ FVector(0.0f, 0.0f, PhotoCamLiftCm);
+	bool bCamClear = false;
+
+	// Body-width sweep, not a pin trace. A 45 cm sphere cannot pass between gate slats the
+	// way a ray can, which is the failure this fixes; and the bearings are tried outward
+	// from the requested one, so a wall behind him costs a step rather than the run.
+	{
+		FCollisionQueryParams SightParams(TEXT("GNPhotoSight"), false, PlayerCharacter);
+		SightParams.AddIgnoredActor(Threat);
+
+		static const float SightBearings[7] = { 0.0f, 35.0f, -35.0f, 70.0f, -70.0f, 105.0f, -105.0f };
+		for (const float Extra : SightBearings)
+		{
+			const float Bearing = PhotoBearing + Extra;
+			const FVector Candidate = Chest
+				+ FRotator(0.0f, Bearing, 0.0f).Vector() * PhotoCamDistanceCm
+				+ FVector(0.0f, 0.0f, PhotoCamLiftCm);
+
+			FHitResult Sight;
+			const bool bBlocked = GetWorld()->SweepSingleByChannel(
+				Sight, Candidate, Chest, FQuat::Identity, ECC_Visibility,
+				FCollisionShape::MakeSphere(45.0f), SightParams);
+			if (!bBlocked)
+			{
+				CamLoc = Candidate;
+				PhotoBearing = Bearing;
+				bCamClear = true;
+				break;
+			}
+		}
+	}
+
+	const FRotator CamRot = (Chest - CamLoc).Rotation();
+
+	// A real camera actor through the game's own view target: no free-camera debug
+	// affordance, no change to the pawn, and the HUD keeps drawing, so the frame is the
+	// frame a player would see.
+	FActorSpawnParameters CameraSpawn;
+	CameraSpawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	ACameraActor* const PhotoCamera = GetWorld() ? GetWorld()->SpawnActor<ACameraActor>(
+		ACameraActor::StaticClass(), CamLoc, CamRot, CameraSpawn) : nullptr;
+	if (PhotoCamera)
+	{
+		PhotoCamera->GetCameraComponent()->SetFieldOfView(55.0f);
+		if (APlayerController* const PhotoController = Cast<APlayerController>(PlayerCharacter->GetController()))
+		{
+			PhotoController->SetViewTargetWithBlend(PhotoCamera, 0.0f);
+
+			UE_LOG(LogGNLog, Log,
+				TEXT("[GNLog] photo capture VIEWTARGET requested=%s actual=%s"),
+				*GetNameSafe(PhotoCamera), *GetNameSafe(PhotoController->GetViewTarget()));
+
+			FVector2D SubjectScreen(-1.0f, -1.0f);
+			const bool bSubjectOnScreen =
+				PhotoController->ProjectWorldLocationToScreen(Threat->GetActorLocation(), SubjectScreen);
+			UE_LOG(LogGNLog, Log,
+				TEXT("[GNLog] photo capture SUBJECT_VIEW on_screen=%d screen=(%.0f,%.0f) ")
+				TEXT("actor=(%.1f,%.1f,%.1f) hidden=%d mesh_visible=%d"),
+				bSubjectOnScreen ? 1 : 0, SubjectScreen.X, SubjectScreen.Y,
+				Threat->GetActorLocation().X,
+				Threat->GetActorLocation().Y,
+				Threat->GetActorLocation().Z,
+				Threat->IsHidden() ? 1 : 0,
+				(Threat->GetMesh() && Threat->GetMesh()->IsVisible()) ? 1 : 0);
+
+			// AND RE-ASSERT IT. One write at t+1 s is a race, not a setting: the cutscene
+			// endpoint and the menu both call SetViewTarget on their own schedule, and the
+			// 14:40 run photographed the pawn's own view - the gate fence - while this
+			// function had already returned having "set" the camera. A half-second loop
+			// makes the shot survive whoever else writes the view target.
+			//
+			// The same loop re-shows the subject. GNThreat.cpp:1474 is
+			// `SetActorHiddenInGame(!bEnabled)`, and the night leaves him disabled until the
+			// first chase beat - so eight cameras were aimed at his chest on 2026-11-23 and
+			// photographed a fence, because he was in the level and hidden in game. Nothing
+			// about that is a camera problem, and no amount of bearing search can fix it.
+			TWeakObjectPtr<ACameraActor> WeakCamera(PhotoCamera);
+			TWeakObjectPtr<AGNThreat> WeakThreat(Threat);
+			FTimerHandle HoldHandle;
+			GetWorldTimerManager().SetTimer(HoldHandle, FTimerDelegate::CreateWeakLambda(this, [WeakCamera, WeakThreat]()
+			{
+				ACameraActor* const Cam = WeakCamera.Get();
+				if (!Cam)
+				{
+					return;
+				}
+				if (AGNThreat* const Shown = WeakThreat.Get())
+				{
+					Shown->SetActorHiddenInGame(false);
+				}
+				if (APlayerController* const Held = Cast<APlayerController>(Cam->GetWorld()->GetFirstPlayerController()))
+				{
+					Held->SetViewTargetWithBlend(Cam, 0.0f);
+				}
+			}), 0.5f, true);
+		}
+	}
+
+	// Standing still keeps the shot a portrait and keeps him out of the player's reach -
+	// the run that ended on the death page had him 450 cm away and closing. The AI
+	// controller is stopped too, because otherwise it turns him back towards the player
+	// every tick and the portrait becomes a three-quarter of his shoulder.
+	//
+	// For the walking frame the caller asks for all of this to be left alone, and the
+	// burst is then fast enough to catch him mid-stride before he crosses the 520 cm.
+	if (!bLetHimMove)
+	{
+		if (UCharacterMovementComponent* const Move = Threat->GetCharacterMovement())
+		{
+			Move->StopMovementImmediately();
+			Move->DisableMovement();
+		}
+		if (AController* const ThreatController = Threat->GetController())
+		{
+			ThreatController->SetActorTickEnabled(false);
+		}
+		Threat->SetActorRotation(FRotator(0.0f, (CamLoc - Subject).Rotation().Yaw + PhotoSubjectYaw, 0.0f));
+	}
+
+	// Shown once here as well as in the hold loop, so the very first frame after placement -
+	// the one `_pfront` is taken from - cannot land in the window before the loop's first
+	// half second.
+	Threat->SetActorHiddenInGame(false);
+	if (USkeletalMeshComponent* const ThreatMesh = Threat->GetMesh())
+	{
+		ThreatMesh->SetVisibility(true, true);
+	}
+
+	UE_LOG(LogGNLog, Log,
+		TEXT("[GNLog] photo capture CAMERA subject=(%.1f,%.1f,%.1f) cam=(%.1f,%.1f,%.1f) ")
+		TEXT("dist=%.1fcm bearing=%.1f clear=%d fov=55.0 move=%d"),
+		Subject.X, Subject.Y, Subject.Z, CamLoc.X, CamLoc.Y, CamLoc.Z,
+		FVector::Dist(CamLoc, Chest), PhotoBearing, bCamClear ? 1 : 0, bLetHimMove ? 1 : 0);
+
+	// The height claim this capture exists to show, restated where the camera can see it.
+	// The derivation that turns this number into the mesh's component scale is
+	// GNThreat.cpp:1242; the capsule it divides into is the one this pass moved from 96
+	// to 98.
+	if (const UCapsuleComponent* const Capsule = Threat->FindComponentByClass<UCapsuleComponent>())
+	{
+		UE_LOG(LogGNLog, Log,
+			TEXT("[GNLog] photo capture SUBJECT capsule_half_height=%.1fcm standing_height=%.1fcm"),
+			Capsule->GetUnscaledCapsuleHalfHeight(),
+			Capsule->GetUnscaledCapsuleHalfHeight() * 2.0f);
 	}
 }
 

@@ -497,7 +497,7 @@ bool FGTowerNavAgentCannotLinkDecksTest::RunTest(const FString& Parameters)
 	// Authored agent values, re-read from the project's own ini this session:
 	// Config/DefaultEngine.ini:862, the +SupportedAgents=(...) row under the
 	// [/Script/NavigationSystem.NavigationSystemV1] header at :816.
-	//   AgentRadius=44  AgentHeight=192  AgentStepHeight=45
+	//   AgentRadius=44  AgentHeight=196  AgentStepHeight=45
 	//   bCanWalk=True   bCanJump=False   bCanCrouch=False
 	//
 	// This test deliberately does NOT read the ini. A test that parses project
@@ -530,8 +530,8 @@ bool FGTowerNavAgentCannotLinkDecksTest::RunTest(const FString& Parameters)
 
 	// The agent's capsule matches the antagonist's, which is the one thing
 	// about this configuration that is CORRECT and must stay that way: the
-	// nav agent is 44 r / 192 h and AGNThreat's capsule is InitCapsuleSize(44,
-	// 96) = 44 r / 192 h (GNThreat.cpp:582). If these drift apart, the bake is
+	// nav agent is 44 r / 196 h and AGNThreat's capsule is InitCapsuleSize(44,
+	// 98) = 44 r / 196 h (GNThreat.cpp:865). If these drift apart, the bake is
 	// sized for a body the antagonist does not have. Asserted as the pairing,
 	// because the pairing IS the claim - two numbers that happen to match tell
 	// you nothing, two numbers that must match tell you when they stop.
@@ -545,7 +545,7 @@ bool FGTowerNavAgentCannotLinkDecksTest::RunTest(const FString& Parameters)
 			TEXT("and 2 x the capsule half-height is the agent's AgentHeight (2 x %.0f = %.0f), "
 				 "so the bake is sized for the body that actually walks on it"),
 			CapsuleHalfHeight, CapsuleHalfHeight * 2.0f),
-		CapsuleHalfHeight * 2.0f, 192.0f);
+		CapsuleHalfHeight * 2.0f, 196.0f);
 
 	// Therefore: three independent mechanisms each independently prevent the
 	// decks from being connected for pathing - the agent's 45 cm step, the

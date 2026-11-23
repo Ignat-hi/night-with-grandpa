@@ -790,6 +790,23 @@ private:
 	/** The loop that re-arms the projection. Cleared on success and on give-up. */
 	FTimerHandle NavProjectionRetryTimer;
 
+	/**
+	 * PHOTO HARNESS - a deterministic subject for a packaged capture.
+	 *
+	 * Armed only when the process was launched with -gnphoto, and then only once:
+	 * one second after the front end closes, the adopted Grandpa is re-positioned
+	 * in front of the player at a fixed distance and left to his own AI. Nothing
+	 * else changes, and a process without the switch never reaches either body.
+	 *
+	 * See the .cpp for the measurement that made this necessary: letting a charge
+	 * bring him into frame is not reliable enough to gate a visual change on.
+	 */
+	void ArmPhotoCapture();
+	void PlaceThreatForPhotoCapture();
+
+	/** One-shot handle for the placement above. */
+	FTimerHandle PhotoCaptureTimer;
+
 	/** How long between attempts, and how many.
 	 *
 	 *  Sized from a measurement, not a guess. The park bake logged

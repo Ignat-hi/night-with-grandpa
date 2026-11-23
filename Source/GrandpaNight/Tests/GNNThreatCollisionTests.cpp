@@ -694,20 +694,20 @@ bool FGNNThreatCapsuleSizesTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// GNThreat.cpp:44 — InitCapsuleSize(44.0f, 96.0f). UCapsuleComponent's
+	// GNThreat.cpp:865 - InitCapsuleSize(44.0f, 98.0f). UCapsuleComponent's
 	// accessor pair is CapsuleComponent.h:202 and :208.
 	TestEqual(TEXT("Grandpa capsule radius is 44"), GrandpaCapsule->GetScaledCapsuleRadius(), 44.0f);
-	TestEqual(TEXT("Grandpa capsule HALF-height is 96"), GrandpaCapsule->GetScaledCapsuleHalfHeight(), 96.0f);
+	TestEqual(TEXT("Grandpa capsule HALF-height is 98"), GrandpaCapsule->GetScaledCapsuleHalfHeight(), 98.0f);
 
-	// Stated separately and deliberately: 96 is the half-height, so 192 is the
+	// Stated separately and deliberately: 98 is the half-height, so 196 is the
 	// TOTAL. PHYSICS_REBUILD.md 6.3 records that an earlier audit read 192 as a
 	// half-height and was wrong by 2x; this assertion exists so that mistake
 	// cannot be reintroduced silently.
-	TestEqual(TEXT("Grandpa capsule total height is 192, NOT a half-height of 192"),
-		GrandpaCapsule->GetScaledCapsuleHalfHeight() * 2.0f, 192.0f);
+	TestEqual(TEXT("Grandpa capsule total height is 196, NOT a half-height of 196"),
+		GrandpaCapsule->GetScaledCapsuleHalfHeight() * 2.0f, 196.0f);
 
 	// The other half of the pair, so the asymmetry the design leans on is pinned:
-	// a 192 cm antagonist against a 164 cm child, with the child's capsule
+	// a 196 cm antagonist against a 164 cm child, with the child's capsule
 	// 10 cm narrower.
 	AGNCharacter* const Player = World.World->SpawnActor<AGNCharacter>(FVector(500.0f, 0.0f, 0.0f), FRotator::ZeroRotator, SpawnParams);
 	if (!TestNotNull(TEXT("an AGNCharacter spawned"), Player))

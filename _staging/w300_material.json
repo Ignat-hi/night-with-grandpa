@@ -1,0 +1,145 @@
+{
+ "material": "/Game/GN_Character/GN_Cloth.GN_Cloth",
+ "srgb": [
+  57,
+  57,
+  62
+ ],
+ "errors": [],
+ "before": {
+  "base_color": {
+   "property": "base_color",
+   "connected": true,
+   "class": "MaterialExpressionTextureSample",
+   "detail": {
+    "texture": "/Game/GN_Character/T_GNCloth_BaseColor_Dark.T_GNCloth_BaseColor_Dark"
+   }
+  },
+  "metallic": {
+   "property": "metallic",
+   "connected": true,
+   "class": "MaterialExpressionComponentMask",
+   "detail": {
+    "r": "False"
+   }
+  },
+  "roughness": {
+   "property": "roughness",
+   "connected": true,
+   "class": "MaterialExpressionComponentMask",
+   "detail": {
+    "r": "False"
+   }
+  },
+  "specular": {
+   "property": "specular",
+   "connected": false,
+   "class": null,
+   "detail": null
+  }
+ },
+ "after": {
+  "base_color": {
+   "property": "base_color",
+   "connected": true,
+   "class": "MaterialExpressionConstant3Vector",
+   "detail": {
+    "constant": "<Struct 'LinearColor' (0x000000030A7784E8) {r: 0.040915, g: 0.040915, b: 0.048172, a: 1.000000}>"
+   }
+  },
+  "metallic": {
+   "property": "metallic",
+   "connected": true,
+   "class": "MaterialExpressionConstant",
+   "detail": {
+    "r": "0.0"
+   }
+  },
+  "roughness": {
+   "property": "roughness",
+   "connected": true,
+   "class": "MaterialExpressionConstant",
+   "detail": {
+    "r": "0.8999999761581421"
+   }
+  },
+  "specular": {
+   "property": "specular",
+   "connected": true,
+   "class": "MaterialExpressionConstant",
+   "detail": {
+    "r": "0.15000000596046448"
+   }
+  }
+ },
+ "cleanup": {
+  "total_before": 5,
+  "total_before_reported": "5",
+  "orphaned_count": 4,
+  "orphaned_classes": [
+   "MaterialExpressionComponentMask",
+   "MaterialExpressionTextureSample"
+  ],
+  "deleted_individual": 0,
+  "delete_unused_returned": "None",
+  "total_after": 5,
+  "total_after_reported": "5",
+  "removed": 0,
+  "expected_after": 5,
+  "sweep_ok": true,
+  "still_reachable_after": 5
+ },
+ "api": {
+  "has_get_material_expression": false,
+  "has_get_num_material_expressions": true,
+  "has_delete_material_expression": true,
+  "has_delete_unused_expressions": true,
+  "expression_members": [
+   "connect_material_expressions",
+   "create_material_expression",
+   "create_material_expression_in_function",
+   "delete_all_material_expressions",
+   "delete_all_material_expressions_in_function",
+   "delete_material_expression",
+   "delete_material_expression_in_function",
+   "delete_unused_expressions",
+   "disconnect_material_expressions",
+   "duplicate_material_expression",
+   "get_input_node_output_name_for_material_expression",
+   "get_inputs_for_material_expression",
+   "get_inputs_for_material_function_expression",
+   "get_material_expression_input_names",
+   "get_material_expression_input_types",
+   "get_material_expression_node_position",
+   "get_material_expression_output_names",
+   "get_material_expressions",
+   "get_material_function_expressions",
+   "get_num_material_expressions",
+   "get_num_material_expressions_in_function",
+   "layout_material_expressions",
+   "layout_material_function_expressions"
+  ]
+ },
+ "shading_model": "<MaterialShadingModel.MSM_CLOTH: 8>",
+ "blend_mode": "<BlendMode.BLEND_OPAQUE: 0>",
+ "two_sided": "True",
+ "old_closure_count": 4,
+ "linear": [
+  0.040915,
+  0.040915,
+  0.048172
+ ],
+ "linear_round_trip": [
+  57.0,
+  57.0,
+  62.0
+ ],
+ "connect": {
+  "base_color": true,
+  "metallic": true,
+  "roughness": true,
+  "specular": true
+ },
+ "saved": true,
+ "phase": "done"
+}
